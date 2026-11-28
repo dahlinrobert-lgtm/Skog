@@ -4,6 +4,7 @@ from unittest.mock import Mock
 from scripts.diagnose_planned_harvest_feature_batches import (
     deterministic_sample,
     fetch_sample,
+    run_diagnostic,
 )
 
 
@@ -74,6 +75,47 @@ class FeatureBatchDiagnosticTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Duplicate OBJECTID"):
             fetch_sample(session, [1], 100)
 
+
+    def test_two_complete_feature_passes_match(self):
+        session = Mock()
+        session.headers = {}
+        metadata = {"currentVersion": 11.1, "objectIdField": "OBJECTID", "maxRecordCount": 2000,
+                    "advancedQueryCapabilities": {"supportsPagination": True, "supportsOrderBy": True}}
+        session.get.side_effect = [
+            Mock(raise_for_status=lambda: None, json=lambda: metadata),
+            Mock(raise_for_status=lambda: None, json=lambda: {"count": 3}),
+            Mock(raise_for_status=lambda: None, json=lambda: {"objectIds": [1, 2, 3]}),
+            Mock(raise_for_status=lambda: None, json=lambda: {"objectIds": [1, 2, 3]}),
+            Mock(raise_for_status=lambda: None, json=lambda: {"count": 3}),
+        ]
+        session.post.side_effect = [
+            Mock(raise_for_status=lambda: None, json=lambda: {"features": [feature(1), feature(2), feature(3)]}),
+            Mock(raise_for_status=lambda: None, json=lambda: {"features": [feature(1), feature(2), feature(3)]}),
+        ]
+        report = run_diagnostic(sample_size=3, batch_size=3, session=session)
+        self.assertEqual(report["status"], "complete")
+        self.assertTrue(all(report["checks"].values()))
+        self.assertEqual(report["method"]["first_pass_sha256"], report["method"]["second_pass_sha256"])
+
+    def test_changed_feature_between_passes_is_inconsistent(self):
+        session = Mock()
+        session.headers = {}
+        metadata = {"currentVersion": 11.1, "objectIdField": "OBJECTID", "maxRecordCount": 2000,
+                    "advancedQueryCapabilities": {"supportsPagination": True, "supportsOrderBy": True}}
+        session.get.side_effect = [
+            Mock(raise_for_status=lambda: None, json=lambda: metadata),
+            Mock(raise_for_status=lambda: None, json=lambda: {"count": 2}),
+            Mock(raise_for_status=lambda: None, json=lambda: {"objectIds": [1, 2]}),
+            Mock(raise_for_status=lambda: None, json=lambda: {"objectIds": [1, 2]}),
+            Mock(raise_for_status=lambda: None, json=lambda: {"count": 2}),
+        ]
+        session.post.side_effect = [
+            Mock(raise_for_status=lambda: None, json=lambda: {"features": [feature(1, "A"), feature(2, "A")]}),
+            Mock(raise_for_status=lambda: None, json=lambda: {"features": [feature(1, "B"), feature(2, "A")]}),
+        ]
+        report = run_diagnostic(sample_size=2, batch_size=2, session=session)
+        self.assertEqual(report["status"], "inconsistent")
+        self.assertFalse(report["checks"]["two_feature_passes_identical"])
 
 if __name__ == "__main__":
     unittest.main()
