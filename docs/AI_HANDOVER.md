@@ -2769,6 +2769,6 @@ Första testet ska vara kort, olåst och endast använda syntetiska blobbar, man
 
 **Status:** dokumentationsleverans. Ingen Azure-policy har skapats, ändrats eller låsts. Inga riktiga Skogsstyrelsen-data har laddats upp. Git-publicering, nationell produktionsinsamling, befintliga snapshots, Storage Account-inställningar och gemensam OIDC-identitet är oförändrade.
 
-**Nästa konkreta steg:** granska och merge:a dokumentations-PR:n. Därefter krävs separat uttryckligt godkännande och en ny read-only-förkontroll av Azure innan den syntetiska olåsta WORM-testsekvensen får köras. Ingen låst policy ska aktiveras i den sekvensen.
+**Nästa konkreta steg efter merge av PR #752 (2026-11-28):** genomför en separat read-only-förkontroll av Azure för exakt Storage Account/container, befintlig immutability-policy, containerinnehåll och rolltilldelningar. Förkontrollen får inte skapa eller ändra resurser. Om den visar förväntat läge ska testplanen presenteras för separat uttryckligt godkännande innan någon olåst policy eller syntetisk testsekvens aktiveras. Ingen låst policy ska aktiveras i den första testsekvensen.
 
 **Dokumentationsstatus:** Documented för Azure WORM-bedömningen. `SKOGSKOLL_SOURCE_STATUS.md` och `SKOGSKOLL_DATA_OVERVIEW.md` är bedömda som Assessed – no update required: inga källrättigheter, källstatusar, produktionsdata eller kundvisningsbeslut har ändrats.
