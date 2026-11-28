@@ -42,4 +42,16 @@ jobs:
             --query "[].{name:name,size:properties.contentLength,lastModified:properties.lastModified,etag:properties.etag,blobType:properties.blobType}" \
             --output json
 
+          echo "=== ACTIVE CONTAINER IMMUTABILITY POLICY ==="
+          az storage container immutability-policy show \\
+            --account-name "$ACCOUNT" \\
+            --container-name "$CONTAINER" \\
+            --output json
+
+          echo "=== CONTAINER LEGAL HOLD ==="
+          az storage container legal-hold show \\
+            --account-name "$ACCOUNT" \\
+            --container-name "$CONTAINER" \\
+            --output json
+
           echo "Read-only inventory completed."
