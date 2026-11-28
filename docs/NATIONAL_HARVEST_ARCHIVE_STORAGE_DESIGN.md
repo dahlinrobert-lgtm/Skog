@@ -323,3 +323,20 @@ Efter separat godkännande skapades en container-level time-based immutability p
 **Teknisk status:** policykonfiguration verifierad; server-side overwrite-skydd ännu ej verifierat. Olåst container-WORM ger inte delete-skydd. Delete denial från writer-identitet ska fortsatt klassas som RBAC.
 
 **Nästa steg:** workflowet ska efter uppladdning av en ny syntetisk kedja vänta minst 40 sekunder, försöka skriva ändrade bytes till samma latest.json.gz-blob med overwrite aktiverat, kräva felkod BlobImmutableDueToPolicy, och läsa tillbaka originalet för cmp-verifiering. Därefter full manifest/SHA-256/restore-audit med reader. Policyn ska inte låsas eller tas bort som del av detta test.
+
+
+## 17. Azure server-side WORM overwrite verifierat – syntetiskt test #3 (2026-11-28)
+
+[Nationellt avverkningsarkivets syntetiska Azure WORM-kedjetest #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46182519266) avslutades `completed/success` efter merge av PR #759.
+
+Verifierade resultat från jobbloggen:
+- Lokal fixture-audit: `status=ok`, exakt en full snapshot och två deltas.
+- Dedikerad writer-OIDC loggade in och laddade upp fem syntetiska objekt under `synthetic/worm-chain-46182519266/`.
+- Efter 40 sekunder nekade Azure overwrite av samma `latest.json.gz` med exakt `BlobImmutableDueToPolicy`.
+- Originalblobben lästes tillbaka och `cmp` bekräftade oförändrade bytes.
+- Manifestet jämfördes byte-för-byte efter restore.
+- Fixture-verifiering: `status=ok`, `objects_verified=4`, en full snapshot, två deltas och inga auditfel. Hela kedjan återställdes byte-för-byte.
+
+**Slutsats:** server-side overwrite-skyddet är verifierat för den olåsta container-level WORM-policyn. Detta bevisar inte delete-skydd; olåst container-WORM ger inte sådant skydd. Ingen delete, cleanup, policyändring/låsning, RBAC-/konto-/nätverksändring, källdatauppladdning eller produktionsmigrering skedde.
+
+**Nästa steg:** separat read-only reader-inventering efter test #3, dokumentera exakt containertillstånd och besluta separat om fortsatt hantering av den olåsta policyn. Ingen automatisk låsning, policyborttagning eller cleanup.
