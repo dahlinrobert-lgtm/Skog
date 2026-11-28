@@ -9,7 +9,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-try:\n    from scripts.monitor_national import apply_delta, canonical_hash, feature_map, read_gzip_json\nexcept ModuleNotFoundError:  # direct execution from the scripts/ directory\n    from monitor_national import apply_delta, canonical_hash, feature_map, read_gzip_json
+try:
+    from scripts.monitor_national import apply_delta, canonical_hash, feature_map, read_gzip_json
+except ModuleNotFoundError:  # direct execution from the scripts/ directory
+    from monitor_national import apply_delta, canonical_hash, feature_map, read_gzip_json
 
 
 def read_raw(path: Path) -> tuple[dict[str, Any], int]:
