@@ -3,7 +3,7 @@
 **Beslutsdatum:** 2026-11-28  
 **Måldatum:** 2026-12-28 (en kalendermånad efter beslutet)  
 **Omfattning:** Storage Account `stskogkolldata`, container `skogsstyrelsen-national-harvest`  
-**Status:** Villkorat beslut dokumenterat; automatisk låsning är ännu inte implementerad eller aktiverad.
+**Status:** Villkorad auto-lock är implementerad men fortfarande inaktiv fram till datumgrinden. GitHub Actions OIDC, Azure read-only inventory/policy readback och vänteläget `WAIT` verifierades i körning [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) den 2026-11-28. Ingen policy låstes eller ändrades.
 
 ## 1. Beslut
 
@@ -100,3 +100,16 @@ En implementeringsgren `feat/national-harvest-worm-auto-lock` förbereder följa
 Rollen behöver `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read` som DataAction för att kunna lista och jämföra inventeringen. Den kan därmed även läsa blobinnehåll inom den exakta container-scope:n, men den kan inte skriva eller radera blobbar. Policy-låsningen är den enda policyändring den får göra. Detta är den minsta behörighet som den nuvarande lösningen har identifierat för att göra inventering och låsning i samma OIDC-jobb.
 
 **Kvar före aktivering:** granska PR och tester; kör från repo-roten `bash scripts/bootstrap_national_harvest_worm_locker.sh` i Azure Cloud Shell med ett konto som har nödvändiga Entra-appregistreringsrättigheter samt Owner/Role Based Access Administrator för roll/assignment; verifiera federated credential och role assignment read-only; konfigurera repository-level Actions variable `AZURE_WORM_LOCK_CLIENT_ID`; kör workflow manuellt före måldatumet för att verifiera säker `WAIT`-status. Ingen faktisk låsning får testas före måldatumet.
+
+## GitHub Actions-kontroll #23 – OIDC och WAIT verifierade (2026-11-28)
+
+Den manuella körningen [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) från `main` (commit `de52e2cf17b8d78085398d4f3cb7afc7e814971f`) avslutades `success`.
+
+Jobbet `conditional-lock` loggade in med den dedikerade Azure-identiteten via OIDC, satte prenumerationen, läste aktuell blobinventering och container-/policyegenskaper och körde fail-closed-guarden. Guardens faktiska utdata var `status=WAIT`, `ready=false`, med orsak att låsdatumet ännu inte inträffat och tidigaste datum är 2026-12-28.
+
+Låsningssteget och verifieringen efter låsning var `skipped` enligt avsikt. Loggen säger uttryckligen `No Azure policy mutation was performed.`
+
+**Verifierat:** GitHub-to-Azure OIDC, Azure CLI-login, read-only-avläsning och fail-closed-datumgrind.  
+**Inte verifierat/inte utfört:** själva lock-operationen och post-lock readback.  
+**Status:** policyn kvarstår olåst. Fortsätt låta workflowets dagliga kontroll övervaka att baslinjen och policyförutsättningarna är oförändrade. Låsning före 2026-12-28 är inte tillåten.
+
