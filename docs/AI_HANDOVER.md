@@ -2757,3 +2757,18 @@ Både de dedikerade OIDC-identiteterna är nu live-verifierade med syntetiska da
 - Writer [run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175605189): OIDC-login, syntetisk upload och readback lyckades; SHA-256 matchade (`e5fc972d727a52b6d2119f99d563377b3b381ba7e2725651603f4b2c7e42cf41`); delete nekades av RBAC. Testblob finns kvar: `synthetic/writer-oidc-smoke-46175605189.txt`.
 
 Detta verifierar de separata läsar-/skrivarbehörigheterna och write/readback/deny-delete för writer. Det är **inte** ett fullständigt arkiv-audit eller restore-test. Writer-rollens `blobs/write` möjliggör fortfarande overwrite på behörighetsnivå; klientflaggan `--overwrite false` är inte ett server-side skydd. Nästa steg är att utreda immutability/versionshantering, därefter syntetiskt end-to-end audit/restore. Ingen riktig Skogsstyrelsen-data får laddas upp innan permanent historisk lagringsrätt har bedömts separat. Kommersiell användning och kundvisning hålls också separata. Git-publicering och produktionsinsamling lämnas oförändrade.
+
+
+## Nationellt avverkningsarkiv – Container-level WORM-bedömning (2026-11-28)
+
+Den dokumenterade rekommendationen är att först utreda container-level time-based WORM på den befintliga dedikerade containern `skogsstyrelsen-national-harvest` i `stskogkolldata`. Bedömning, jämförelse, kostnadsnoteringar och syntetisk testplan finns i [NATIONAL_HARVEST_AZURE_WORM_ASSESSMENT.md](NATIONAL_HARVEST_AZURE_WORM_ASSESSMENT.md).
+
+**Viktig verifierad Azure-nyans:** en olåst container-level policy skyddar mot overwrite men ger inte delete-skydd enligt Microsofts detaljerade container-WORM-dokumentation. Nuvarande writer nekas delete av RBAC; det negativa delete-testet bevisar därför RBAC, inte WORM. En låst policy skyddar mot både overwrite och delete, men kan inte tas bort eller kortas. Containern måste vara tom innan den kan tas bort. Låsning ingår inte i första testet och kräver separat uttryckligt beslut.
+
+Första testet ska vara kort, olåst och endast använda syntetiska blobbar, manifest och en full-/delta-kedja. Verifiera server-side overwrite-denial, reader/writer-separation, manifest-/SHA-256-audit och byte-for-byte restore. Läs aktuell policy och containerinventering före aktivering; vänta minst 35 sekunder efter policyändring innan negativa tester. Testresultat ska tydligt skilja WORM-effekt från RBAC-effekt.
+
+**Status:** dokumentationsleverans. Ingen Azure-policy har skapats, ändrats eller låsts. Inga riktiga Skogsstyrelsen-data har laddats upp. Git-publicering, nationell produktionsinsamling, befintliga snapshots, Storage Account-inställningar och gemensam OIDC-identitet är oförändrade.
+
+**Nästa konkreta steg:** granska och merge:a dokumentations-PR:n. Därefter krävs separat uttryckligt godkännande och en ny read-only-förkontroll av Azure innan den syntetiska olåsta WORM-testsekvensen får köras. Ingen låst policy ska aktiveras i den sekvensen.
+
+**Dokumentationsstatus:** Documented för Azure WORM-bedömningen. `SKOGSKOLL_SOURCE_STATUS.md` och `SKOGSKOLL_DATA_OVERVIEW.md` är bedömda som Assessed – no update required: inga källrättigheter, källstatusar, produktionsdata eller kundvisningsbeslut har ändrats.
