@@ -61,7 +61,7 @@ jobs:
             exit 1
           fi
 
-          if ! grep -Eqi 'AuthorizationPermissionMismatch|authorization permission|not authorized|403' <<< "$WRITE_OUTPUT"; then
+          if ! grep -Eqi 'AuthorizationPermissionMismatch|authorization permission|not authorized|403|You do not have the required permissions needed to perform this operation' <<< "$WRITE_OUTPUT"; then
             echo "Unexpected upload failure; cannot classify it as an RBAC denial:" >&2
             printf '%s\n' "$WRITE_OUTPUT" >&2
             exit 1
