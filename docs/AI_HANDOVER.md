@@ -2767,7 +2767,50 @@ Efter uppladdningen passerade [reader read-only inventory #4](https://github.com
 
 **Verifierat:** syntetisk writer upload/readback, manifest byte-jämförelse, fixture-/arkivaudit samt oberoende reader-inventering. **Inte verifierat:** aktivt server-side WORM-overwrite-/delete-skydd. Ingen immutability-policy har skapats eller ändrats, inga riktiga källdata har använts och produktionsinsamling/Git-publicering är oförändrade.
 
-**Nästa steg:** uppdaterad read-only-förkontroll av konto, container, immutability/legal-hold state och RBAC. Tolka inte null som false. Först därefter presenteras en separat godkännandepunkt för kort olåst WORM-policy. Ingen låsning.
+## Nationellt avverkningsarkiv – Azure WORM read-only-förkontroll verifierad (2026-11-28)
+
+Den uppdaterade Azure-förkontrollen genomfördes med användarens Cloud Shell och separata reader-OIDC-inventering. Ingen Azure-resurs, policy, rolltilldelning eller produktionsinställning ändrades.
+
+### Storage Account och container
+
+- Subscription: `e758647f-da18-4063-adfd-f1ce79d5d2af`.
+- Storage Account: `stskogkolldata`, Resource Group `rg-skogskoll-data`, region `swedencentral`, SKU `Standard_LRS`.
+- Container: `skogsstyrelsen-national-harvest`; container-ID verifierat mot rätt konto.
+- `hasImmutabilityPolicy=false`, `immutabilityPolicy=null`, `hasLegalHold=false`, legal-hold tags tomma. Separat immutability-policy-show gav ingen JSON-payload; container-resursens uttryckliga false-värden och legal-hold-showens false/tomma resultat ger live-evidens för att ingen policy/legal hold är aktiv vid kontrollen.
+- Container public access `None`, lease `Available/Unlocked`.
+- Storage Account: blobversionering enabled; blob soft delete 14 dagar; container soft delete 14 dagar. HTTPS-only, min TLS 1.2, account public blob access disabled. Public network access är Enabled och nätverksreglernas default action är Allow; detta är observerat och inte ändrat.
+
+### RBAC och writer role
+
+Cloud Shells container-scope-rollinventering redovisade:
+- Användaren: Owner på subscription-scope.
+- Gemensam principal `skogskoll-github-actions`: Storage Blob Data Contributor på hela Storage Account. Den breda rolltilldelningen får inte återanvändas eller ändras i detta arbete.
+- Dedikerad reader client `6348d03f-5b10-45b8-8e50-40022b901b49`: Storage Blob Data Reader på exakt container-scope.
+- Dedikerad writer client `67c08a68-0d58-4968-bb70-e3ed81b2c036`: custom role `Skog National Harvest Archive Writer` på exakt container-scope.
+
+Writer role definition ID `02e62334-b204-4607-afbb-586a087e4e2c`, assignable scope Resource Group `rg-skogskoll-data`. Definitionen innehåller management action endast för container read samt dataActions `blobs/read` och `blobs/write`; `notDataActions` och `notActions` är tomma och ingen delete-action finns i definitionen. Beskrivningen utesluter även container management, move, add och delegation keys. Väsentlig nyans: `blobs/write` medger fortfarande overwrite i RBAC; olåst WORM behövs för server-side overwrite-skydd under retention. Denna roll saknar delete, men det är RBAC, inte WORM-delete-skydd.
+
+### Reader inventory #5
+
+[Nationell avverkningsarkivets reader read-only inventory #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181738249) avslutades `completed/success` 2026-11-28. Reader-OIDC loggade in och listade exakt sex BlockBlob-objekt, samma sex som i run #4, utan ytterligare objekt:
+1. `synthetic/worm-chain-46181104835/latest.json.gz` – 393 byte.
+2. `synthetic/worm-chain-46181104835/manifest.json` – 1 320 byte.
+3. `synthetic/worm-chain-46181104835/snapshots/20260101T000000Z.json.gz` – 380 byte.
+4. `synthetic/worm-chain-46181104835/snapshots/20260102T000000Z.json.gz` – 500 byte.
+5. `synthetic/worm-chain-46181104835/snapshots/20260103T000000Z.json.gz` – 503 byte.
+6. `synthetic/writer-oidc-smoke-46175605189.txt` – 69 byte.
+
+### Slutsats och kvarvarande beslut
+
+Read-only-förkontrollen är genomförd: rätt Azure-resurs, ingen aktiv policy/legal hold, endast de sex dokumenterade syntetiska objekten, avgränsad reader/writer och granskad writer-roll. Oväntat bred account-level shared principal är dokumenterad och lämnas orörd. Accountens öppna nätverksstandard är också dokumenterad och lämnas oförändrad.
+
+**Inte verifierat:** server-side WORM overwrite-skydd eftersom ingen policy är aktiv; WORM delete-skydd ingår inte i ett olåst test och writer delete denial är RBAC; aktuell praktisk nätverksreachability/brandväggstest ingick inte. Ingen riktig Skogsstyrelsen-data har laddats upp. Git-publicering och produktionsinsamling är oförändrade.
+
+**Nästa steg:** separat beslut krävs innan en kort, olåst container-level time-based WORM-policy skapas. Policyn gäller hela containern inklusive befintliga sex syntetiska objekt. Förslaget ska ange retention, exakt testfönster, server-side overwrite-negativtest, hash-verifiering, restore och hur retentionpolicyn lämnas efter testet. Ingen låsning, ingen delete eller cleanup, inga RBAC-/kontoändringar, ingen riktig källdata. Azure-konfiguration ändras inte utan uttryckligt separat godkännande.
+
+---
+
+**Nästa steg:** invänta separat uttryckligt godkännande efter att retention, testfönster, effekter på alla sex syntetiska blobbar, overwrite-test och restore-plan presenterats. Aktivera ingen policy utan det godkännandet. Ingen låsning.
 
 ---
 
