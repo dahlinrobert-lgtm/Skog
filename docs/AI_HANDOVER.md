@@ -3013,3 +3013,12 @@ PR [#775](https://github.com/dahlinrobert-lgtm/Skog/pull/775) är mergad till `m
 - 400 jämnt fördelade OBJECTID hämtades i fyra POST-`objectIds`-batchar à 100, två kompletta pass. Båda passen returnerade 400 unika objekt och identisk feature SHA-256 `28f4f671d286bd8892781847cbe92c953c3396926d71dbefc2e7ee366161f2e2`.
 - Alla rapportkontroller passerade. Detta verifierar en bounded sample, inte full nationell feature retrieval, full snapshot eller långsiktig stabilitet. Offset-paginering användes inte. Inga snapshots/larm/kundposter skrevs.
 - Nästa steg: utforma fullständig nationell hämtning med befintlig ID-batcharkitektur, fullständighetskontroller, retries, fail-closed och manifest; verifiera därefter två kompletta jämförbara observationer. Rättighetsgrinden och spärren för kundvisning/larm kvarstår.
+
+
+## Senaste arbetssteg – PM-023 nationell avverkningsdiagnostik (2026-11-29)
+
+PR [#778](https://github.com/dahlinrobert-lgtm/Skog/pull/778) är mergad till `main` (merge commit `35522862e35b6a517f2f13c1feb690c69d38e59a`). Read-only-verktyget `scripts/diagnose_missing_harvest_feature_ids.py`, dess manuella workflow och sex tester finns på main. Korrigerad CI-körning [#46204068500](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204068500) passerade; 458 tester kördes.
+
+Nästa konkreta arbetssteg: starta workflowen **Diagnose missing planned harvest feature IDs (read-only)** manuellt med de 20 ID som finns dokumenterade i `docs/SKOGSKOLL_DATA_OVERVIEW.md`, plus några närliggande kontroll-ID:n. Den misslyckade nationella körningen #18 angav 51 olösta ID, men produktionssamlaren begränsade felmeddelandet till `unresolved[:20]`; de övriga 31 finns inte i den bevarade loggen. Bedöm därför resultatet som diagnostik av de 20 återfunna ID-numren, inte som en fullständig uppföljning av alla 51. Förbättra därefter felrapporteringen så framtida körningar bevarar samtliga olösta ID:n/diagnostik som artifact. Ändra inte fail-closed-reglerna, publicera inte ofullständiga snapshots och använd aldrig föregående snapshot för att fylla luckor.
+
+Workflow-dispatch kan inte startas via tillgänglig GitHub-integration i denna chatt; starta den via GitHub Actions UI. Ingen live-diagnostik har ännu körts.
