@@ -2886,6 +2886,23 @@ Reader-identiteten kunde även läsa containerstatus via ARM read-only:
 **Nästa beslut:** besluta separat om den olåsta en-dagars policyn ska lämnas aktiv för fortsatt teknisk utvärdering eller tas bort efter granskning av retentioneffekten. Ingen låsning, borttagning, cleanup, källdataflytt eller produktionsmigrering är godkänd genom inventeringen. Permanent historisk lagring, kommersiell användning och kundvisning kräver fortsatt separat rättighetsbedömning.
 
 
+
+
+## 2026-11-28 – GitHub Actions OIDC och villkorad WORM-kontroll verifierade
+
+[National harvest conditional Azure WORM auto-lock #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) kördes manuellt från `main` på commit `de52e2cf17b8d78085398d4f3cb7afc7e814971f` och avslutades `success`.
+
+Jobbet `conditional-lock` verifierade:
+- Dedikerad WORM-locker-identitet loggade in i Azure med GitHub Actions OIDC; loggen bekräftar `Azure CLI login succeeds by using OIDC.`
+- Azure-prenumerationen sattes korrekt.
+- Identiteten läste blobinventeringen och container-/immutability-policy via Azure CLI med login-baserad autentisering.
+- Python-guarden kördes mot den faktiska policyavläsningen och blobinventeringen och returnerade `status=WAIT`, `ready=false`, med orsak: `Lock date has not arrived; earliest allowed date is 2026-12-28.`
+- Låssteget och post-lock-verifieringen hoppades över enligt villkoren. Loggen bekräftar uttryckligen: `No Azure policy mutation was performed.`
+
+**Slutsats:** GitHub repository-variabeln, Environment/OIDC-federationen, Azure-identiteten och dess tilldelade läs-/låsningsroll fungerar tillräckligt för att workflowet ska autentisera och genomföra read-only-kontroller. Detta verifierar inte att policy-lock fungerar efter datumgrinden; själva låsningen har inte testats eller utförts. Inget ändrades i Azure av körning #23.
+
+**Fortsatt skyddsräcke:** policyn ska ligga kvar olåst fram till tidigast 2026-12-28. Auto-lock får endast ske om samtliga dokumenterade baseline-, policy-, identitets- och datumkontroller passerar. Avvikelse eller fel ska fortsatt blockera låsning. Ingen riktig Skogsstyrelsen-data har flyttats till containern; ingen källrättighet, kundvisning eller produktionspublicering ändras av denna verifiering.
+
 ## 2026-11-28 – Villkorad WORM auto-lock för nationella avverkningsarkivet
 
 PR #764 är mergad. Beslutet är att behålla den befintliga container-level WORM-policyn olåst under en månads utvärdering och låsa den automatiskt tidigast 2026-12-28 endast om samtliga förutsättningar är oförändrade. Policyn är fortfarande retention 1 dag, state `Unlocked`, ETag `8df4d86f534b96a`. Ingen automatisk låsning är ännu aktiv.
