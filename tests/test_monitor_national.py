@@ -182,6 +182,18 @@ class NationalCollectorTests(unittest.TestCase):
         self.assertEqual(diagnostics["batch_count"], 2)
         self.assertEqual(diagnostics["inventory_checks"], 2)
         self.assertTrue(diagnostics["inventory_stable"])
+        self.assertEqual(diagnostics["transfer_limit_checks"], 2)
+        self.assertFalse(diagnostics["transfer_limit_exceeded"])
+        self.assertEqual(
+            [item["requested_count"] for item in diagnostics["batch_diagnostics"]],
+            [250, 1],
+        )
+        self.assertEqual(
+            [item["returned_count"] for item in diagnostics["batch_diagnostics"]],
+            [250, 1],
+        )
+        self.assertTrue(all(item["missing_count"] == 0 for item in diagnostics["batch_diagnostics"]))
+        self.assertTrue(all(item["response_format"] == "geojson" for item in diagnostics["batch_diagnostics"]))
         self.assertEqual(get_json.call_count, 4)
         self.assertEqual(get_json.call_args_list[1].kwargs, {"use_post": True})
         self.assertEqual(get_json.call_args_list[2].kwargs, {"use_post": True})
@@ -221,6 +233,31 @@ class NationalCollectorTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, r"11: ArcGIS returned an empty feature list"):
             fetch_nationwide_features()
         self.assertEqual(get_json.call_count, 5)
+
+    @patch("scripts.monitor_national.get_json")
+    def test_transfer_limit_response_fails_closed(self, get_json):
+        get_json.side_effect = [
+            {"objectIds": [1, 2]},
+            {"features": [feature(1)], "exceededTransferLimit": True},
+        ]
+
+        with self.assertRaisesRegex(RuntimeError, "exceededTransferLimit=true"):
+            fetch_nationwide_features()
+        self.assertEqual(get_json.call_count, 2)
+
+    @patch("scripts.monitor_national.time.sleep", return_value=None)
+    @patch("scripts.monitor_national.get_json")
+    def test_transfer_limit_on_individual_retry_fails_closed(self, get_json, _sleep):
+        get_json.side_effect = [
+            {"objectIds": [1, 2]},
+            {"features": [feature(1)]},
+            {"features": [], "exceededTransferLimit": "true"},
+            {"features": [feature(2)]},
+        ]
+
+        with self.assertRaisesRegex(RuntimeError, "single-ID retry 2 reported exceededTransferLimit=true"):
+            fetch_nationwide_features()
+        self.assertEqual(get_json.call_count, 4)
 
     @patch("scripts.monitor_national.get_json")
     def test_duplicate_feature_ids_fail_closed(self, get_json):
