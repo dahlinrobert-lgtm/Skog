@@ -2,6 +2,11 @@ name: Planned harvest service diagnostics (read-only)
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/planned-harvest-service-diagnostics.yml"
+      - "skogskoll/scripts/diagnose-planned-harvest-service.mjs"
+      - "tests/planned-harvest-service-diagnostics.test.mjs"
 
 permissions:
   contents: read
@@ -22,9 +27,10 @@ jobs:
       - name: Run diagnostic unit tests
         run: node --test tests/planned-harvest-service-diagnostics.test.mjs
       - name: Inspect ArcGIS metadata and object IDs (no feature download)
+        if: github.event_name == 'workflow_dispatch'
         run: node skogskoll/scripts/diagnose-planned-harvest-service.mjs
       - name: Upload diagnostic report
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: planned-harvest-service-diagnostics-${{ github.run_id }}
