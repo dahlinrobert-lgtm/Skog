@@ -24,7 +24,7 @@ class WormLockConfigurationTests(unittest.TestCase):
         script = Path("scripts/bootstrap_national_harvest_worm_locker.sh").read_text(encoding="utf-8")
         self.assertIn('CONTAINER="skogsstyrelsen-national-harvest"', script)
         self.assertIn('GITHUB_ENVIRONMENT="national-harvest-worm-lock"', script)
-        self.assertIn("immutabilityPolicies/lock/action", script)
+        self.assertIn('ROLE_FILE="config/azure/skog-national-harvest-worm-locker-role.json"', script)
         self.assertNotIn("Storage Blob Data Contributor", script)
 
 
