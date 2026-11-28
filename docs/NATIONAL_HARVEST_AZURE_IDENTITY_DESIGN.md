@@ -122,3 +122,14 @@ Ingen ändring görs nu i `scripts/monitor_national.py`, `.github/workflows/nati
 3. Först därefter, med uttryckligt godkännande, skapa container, separata identiteter, federerade credentials och minsta RBAC.
 4. Kör enbart syntetisk end-to-end-verifiering.
 5. Uppdatera denna design och `STORAGE_INVENTORY.md` med faktisk evidens innan någon produktionsmigrering övervägs.
+
+
+## 10. Container-level WORM – rekommenderad nästa säkerhetsgrind (2026-11-28)
+
+Den separata bedömningen och syntetiska testplanen finns i [NATIONAL_HARVEST_AZURE_WORM_ASSESSMENT.md](NATIONAL_HARVEST_AZURE_WORM_ASSESSMENT.md).
+
+Förstahandsalternativet är en olåst, kort time-based immutability policy på endast `skogsstyrelsen-national-harvest`. Container-level WORM kräver inte att blobversionering aktiveras och skyddar befintliga och nya blobbar i containern mot overwrite när policyn är aktiv.
+
+**Viktig precisering från Microsoft Learn:** en olåst containerpolicy ger inte delete-skydd. Den kan användas för att verifiera server-side overwrite-skydd, medan nuvarande negativa delete-test med writer endast verifierar RBAC. WORM-skydd mot delete kräver låst policy. Låsning är irreversibel i den meningen att policyn inte kan tas bort eller kortas; containern måste vara tom före borttagning. Låsning är därför en separat, ännu inte godkänd driftbeslutspunkt.
+
+Ingen policy har skapats eller ändrats. Ingen riktig källdata har laddats upp. Git-publicering, snapshots, produktionsinsamling och gemensam Storage Account-konfiguration är oförändrade.
