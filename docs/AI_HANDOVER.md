@@ -2723,3 +2723,8 @@ Sökningen fann ingen direkt runtime-referens till data/national/latest.json.gz 
 **Slutsats:** Det finns ingen identifierad intern kund-/webbkonsument som kräver att latest.json.gz fortsätter vara en full payload. Men insamlaren och auditverktyget är beroende av nuvarande format, och workflowen publicerar båda filtyperna. En eventuell pekarlösning behöver därför utformas som ett separat, versionssatt manifest med explicit läs-/restore-adapter; byt inte direkt sökvägens innehåll till ett nytt schema utan samtidig kod- och teständring.
 
 **Nästa steg:** utred en källspecifik Azure-container och separat least-privilege-identitet, men börja med syntetiska testobjekt. Bevara Git-filerna och fortsätt nuvarande publicering tills Azure write/readback/audit/restore är verifierat och rätt till permanent historisk lagring är dokumenterad.
+
+
+## Nationellt avverkningsarkiv – Azure-identitetsdesign (2026-11-28)
+
+Efter PR #742 är den interna konsumentinventeringen dokumenterad. Nästa tekniska grind är en syntetisk Azure-pilot med separat writer- och reader-identitet på container-scope. Designförslaget finns i [NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md](NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md). Den gemensamma identiteten `skogskoll-github-actions` har fortsatt bred Storage Account-scope och ska inte återanvändas eller ändras. Ingen Azure-resurs, identitet, RBAC, GitHub environment eller secret har skapats/ändrats. Ingen riktig källdata får flyttas innan både syntetisk write/readback/audit/restore är verifierad och rätt till permanent historisk lagring är dokumenterad. Nästa steg är att verifiera Resource Group/container i Azure och därefter invänta uttryckligt godkännande innan resurser skapas.
