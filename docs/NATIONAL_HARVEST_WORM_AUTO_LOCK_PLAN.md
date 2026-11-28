@@ -45,7 +45,7 @@ Om ett enda villkor inte kan bekräftas ska körningen rapportera `SKIPPED`/fel 
 
 Befintlig writer-identitet ska inte utökas. Den ska inte heller ersättas av den gemensamma Storage Account-scope-identiteten.
 
-En separat låsidentitet behöver utredas med minsta möjliga Azure-behörighet: readback av container/policy och objektinventering samt endast den nödvändiga policy-lock-operationen på exakt container-scope. Den exakta ARM-actionen och om Azure tillåter den som separat custom role ska verifieras mot aktuell Azure-dokumentation och ett read-only RBAC-underlag innan roll skapas.
+En separat låsidentitet behöver utredas med minsta möjliga Azure-behörighet: readback av container/policy och objektinventering samt endast den nödvändiga policy-lock-operationen på exakt container-scope. Microsofts aktuella Storage RBAC-lista anger lock-actionen som `Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies/lock/action`. Azure CLI-kommandot `az storage container immutability-policy lock` kräver `--if-match` med policy-ETag. Det återstår att verifiera att den exakta custom role-definitionen kan kombineras med nödvändiga read-actions och att en container-scope-tilldelning fungerar i denna miljö innan rollen skapas. Se [Microsofts Storage RBAC-actions](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage) och [Azure CLI lock-kommandot](https://learn.microsoft.com/en-us/cli/azure/storage/container/immutability-policy).
 
 **Ingen ny identitet, roll eller rolltilldelning har skapats.** Detta är en Azure-konfigurationsändring och kräver separat uttryckligt godkännande innan den genomförs. Ingen workflow får använda en bred befintlig identitet som genväg.
 
