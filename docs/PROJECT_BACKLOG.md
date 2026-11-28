@@ -241,13 +241,13 @@ Avsluta inte en uppgift enbart för att en PR mergats. Kontrollera acceptanskrit
 | Fält | Värde |
 |---|---|
 | Prioritet | P1 |
-| Status | Första månatliga pilotkörning och PR-baserad snapshotpublicering verifierade; planned-harvest fullscan återstår |
+| Status | Gräsmyr-pilotens PR-publicering verifierad; planerade avverkningsanmälningar är fortsatt endast bounded probe. Read-only metadata-/ID-diagnostik förbereds; fullständig snapshot är inte implementerad. |
 | Mål | Fånga nya/ändrade ärenden löpande och kontrollera historikens fullständighet med periodiska snapshots för planerade avverkningar, Samråd och utförda avverkningar |
 | Evidens | [SKOGSSTYRELSEN_CASE_CHANGE_MONITORING.md](SKOGSSTYRELSEN_CASE_CHANGE_MONITORING.md); workflow [skogsstyrelsen-monthly-source-audit.yml](../.github/workflows/skogsstyrelsen-monthly-source-audit.yml) |
 | Scope | Gräsmyr pilotområde, 10 km radie. Planerade avverkningsanmälningar är endast bounded probe i första versionen. |
 | Acceptanskriterier | Månatligt workflow lyckas; Samråd tre lager hämtas komplett; utförda avverkningar arkiveras med scope-hash; probe för planerade anmälningar sparas; fel/partial ger ingen giltig kontrollpunkt eller borttagningsslutsats |
 | Beroenden | ArcGIS metadata/edit tracking-verifiering; full paginerad planned-harvest snapshot; jämförbara månadssnapshots |
-| Nästa steg | Verifiera ArcGIS edit tracking/datumfält och implementera fullständig paginerad snapshot för planerade anmälningar; följ upp jämförbarhet vid nästa månadskörning |
+| Nästa steg | Kör manuell read-only-diagnostik för ArcGIS-lagermetadata och komplett OBJECTID-inventering utan featurehämtning. Bedöm därefter edit tracking, pagination/query capabilities och om en kontrollerad fullscan kan genomföras. Implementera inte fullscan förrän kapacitet, fullständighetskontroll och stabilitet är verifierade. |
 | Rättigheter/drift | Endast teknisk pilotkontroll; ingen kundvisning eller kundavisering aktiveras |
 
 ## PM-023 uppföljning – publiceringsflöde behöver korrigeras
@@ -504,3 +504,10 @@ Källinsamling, sökfraser, paginerings-/avstämningsregler, snapshotformat och 
 Båda körningarna var diagnostics-only, utan persistence. De 36 kompletta manifestintervallen och 36 snapshotfilerna är oförändrade. Ingen utökad arkivgeografi eller kund-/kommersiell rätt följer av diagnostiken. `risk_assessed=false` kvarstår.
 
 **Nästa steg:** verifiera run #148 och dess eventuella data-PR; därefter körs/avvaktas nästa read-only inventory för att bekräfta att sju manuellt kuraterade profiler läses in. Inventory #45 föregår PM-PR #105/#106.
+
+
+### PM-023 – read-only fördiagnostik för planerade avverkningsanmälningar (2026-11-28)
+
+En avgränsad diagnostik förbereds i separat PR. Den ska läsa ArcGIS service-/lagermetadata, inklusive edit tracking, datumfält och avancerade query capabilities, samt hämta enbart OBJECTID-listan mellan två count-only-kontroller. Den ska inte hämta feature-attribut/geometrier, skriva källdata, skapa snapshots eller aktivera larm. Diagnostiken körs manuellt och sparar en tidsbegränsad Actions-artifact. En ID-lista som stämmer med count är endast punkt-i-tid-evidens; den bevisar inte stabila ID:n mellan körningar eller en komplett feature-snapshot.
+
+Historisk verifiering från run #6 visar 132 594 poster och en tidigare bounded probe på 300 poster/tre sidor (complete_scan=false). Nästa beslut om fullständig paginering tas först efter livegranskning av metadata och ID-inventering. Inkomdatum ska fortsatt inte beskrivas som ändringstid utan separat källbevis.
