@@ -7,7 +7,6 @@ on:
     paths:
       - "scripts/monitor_national.py"
       - "tests/test_monitor_national.py"
-      - "tests/test_monitor_national.py"
       - ".github/workflows/national-monitor.yml"
   pull_request:
     paths:
