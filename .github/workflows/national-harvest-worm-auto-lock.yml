@@ -6,6 +6,9 @@ on:
       - ".github/workflows/national-harvest-worm-auto-lock.yml"
       - "scripts/national_harvest_worm_lock_guard.py"
       - "tests/test_national_harvest_worm_lock_guard.py"
+      - "tests/test_national_harvest_worm_lock_configuration.py"
+      - "config/azure/skog-national-harvest-worm-locker-role.json"
+      - "scripts/bootstrap_national_harvest_worm_locker.sh"
       - "data/national_harvest_worm_lock_baseline.json"
   workflow_dispatch:
   schedule:
@@ -31,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run fail-closed guard tests
-        run: python -m unittest discover -s tests -p "test_national_harvest_worm_lock_guard.py" -v
+        run: python -m unittest discover -s tests -p "test_national_harvest_worm_lock*.py" -v
 
   identity-not-configured:
     if: github.event_name != 'pull_request' && vars.AZURE_WORM_LOCK_CLIENT_ID == ''
