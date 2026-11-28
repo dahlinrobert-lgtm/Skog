@@ -295,4 +295,17 @@ Detta verifierar syntetisk uppladdning, OIDC-separation, byte-for-byte-readback 
 
 Ingen riktig Skogsstyrelsen-data har använts eller laddats upp. Ingen Azure-policy, RBAC, Storage Account-inställning eller produktionsinsamling har ändrats. Git-publicering och befintliga snapshots är oförändrade.
 
-**Nästa konkreta steg:** genomför en uppdaterad read-only-förkontroll av exakt Storage Account/container, policy state, innehåll och rolltilldelningar. Förkontrollen måste bekräfta att den enda innehållsmängden fortfarande är de sex dokumenterade syntetiska objekten och att policy-/legal-hold-läget är känt (null-värden får inte tolkas som false). Presentera därefter en separat, uttrycklig beslutspunkt för en kort olåst container-level WORM-policy. Aktivera ingen policy utan det godkännandet. Ingen låst policy ingår.
+## 14. Azure WORM read-only-förkontroll verifierad (2026-11-28)
+
+Cloud Shell-förkontrollen och reader-inventering #5 har verifierat aktuellt Azure-läge. Se detaljerad evidens och exakt objektlista i `docs/AI_HANDOVER.md`, avsnittet ”Azure WORM read-only-förkontroll verifierad”. Sammanfattning:
+- Rätt konto/container; ingen aktiv container immutability policy eller legal hold; containern privat och lease unlocked.
+- Blobversionering och 14 dagars blob-/container-soft-delete är aktiverade. Accountens public network access är Enabled/default network action Allow; ingen nätverksändring gjordes.
+- Reader har container-scope Storage Blob Data Reader. Writer har container-scope custom role med container read och blob read/write, utan delete-action. Blob write kan fortfarande overwrite på RBAC-nivå; WORM server-side overwrite-skydd är ännu inte testat.
+- Shared `skogskoll-github-actions` har Storage Blob Data Contributor på Storage Account-scope och ska lämnas orörd.
+- [Reader inventory #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181738249) lyckades och visade exakt samma sex dokumenterade syntetiska BlockBlob-objekt som run #4.
+
+**Nästa beslutspunkt:** separat uttryckligt godkännande av eventuell kort olåst container-level WORM-policy. Den gäller hela containern, inklusive de sex befintliga objekten. Presentera retention, testfönster, overwrite-negativtest, hash- och restore-kontroller samt eftertestets policyhantering innan godkännande. Ingen låsning, radering/cleanup, RBAC-/kontoändring eller uppladdning av riktiga källdata.
+
+---
+
+**Nästa konkreta steg:** presentera en separat beslutspunkt för kort olåst container-level WORM-policy med retention, påverkan på alla sex blobbar, testfönster, overwrite-negativtest och restore-plan. Kräv uttryckligt godkännande innan policy skapas. Ingen låst policy ingår.
