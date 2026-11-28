@@ -250,9 +250,30 @@ Detta verifierar OIDC-inloggning, containerlistning och negativ skrivbehörighet
 ### Aktuell Azure-pilotstatus
 
 - Dedikerad reader: containeravgränsad `Storage Blob Data Reader`; OIDC smoke test godkänt i run #3.
-- Dedikerad writer: separat OIDC-identitet med egen containeravgränsad anpassad roll som medger listning/läsning/skrivning men inte delete; rolltilldelningen har verifierats via Azure CLI. **Live OIDC write/readback/deny-delete-test återstår.**
+- Dedikerad writer: separat OIDC-identitet med egen containeravgränsad anpassad roll som medger listning/läsning/skrivning men inte delete; rolltilldelningen har verifierats via Azure CLI. **Live OIDC write/readback/deny-delete-test godkänt i run #1; se avsnitt 14.**
 - Den anpassade writer-rollens `blobs/write` tillåter även overwrite på behörighetsnivå. Workflowets `--overwrite false` är klientbeteende, inte en RBAC-garanti om create-only. Detta måste hanteras i separat design/test, exempelvis med versions-/immutability-kontroller, innan arkivet betraktas som skyddat mot överskrivning.
 - Inga riktiga Skogsstyrelsen-data har laddats upp. Rätt till permanent historisk lagring, kommersiell användning och kundvisning är fortfarande separata, ej godkända grindar.
 - Git-publicering, befintliga snapshots och produktionsinsamling är oförändrade.
 
-**Nästa steg:** kör [writer OIDC smoke test](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-writer-oidc-smoke-test.yml) på `main`. Granska att syntetisk upload och SHA-256-readback lyckas samt att delete nekas av RBAC. Lämna kvar det lilla syntetiska testobjektet för audit. Därefter utred overwrite-skydd och genomför samlat syntetiskt audit/restore-test. Rör inte verkliga källdata innan permanent historisk lagringsrätt har dokumenterats.
+**Nästa steg:** utred overwrite-/immutability-skydd och genomför samlat syntetiskt audit/restore-test. Rör inte verkliga källdata innan permanent historisk lagringsrätt har dokumenterats.
+
+
+## 14. Azure-pilot: writer OIDC live-verifierad (2026-11-28)
+
+[Writer OIDC smoke test run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175605189) avslutades `success` den 2026-11-28 (job `writer-smoke-test`, job-id `141073450305`). Loggen verifierar:
+- Azure OIDC-inloggning lyckades med den dedikerade writer-klientidentiteten `67c08a68-0d58-4968-bb70-e3ed81b2c036`; issuer, subject för `national-harvest-archive` och audience stämde.
+- En syntetisk blob laddades upp till den privata containern `skogsstyrelsen-national-harvest` via Entra/OIDC.
+- Blobben lästes tillbaka. SHA-256 var identisk: `e5fc972d727a52b6d2119f99d563377b3b381ba7e2725651603f4b2c7e42cf41`.
+- Försök att radera samma blob nekades och klassificerades som behörighetsavslag.
+- Testblobben lämnades kvar för audit: `synthetic/writer-oidc-smoke-46175605189.txt`.
+
+Därmed är writer-identitetens OIDC-login, upload, readback-integritet och negativa delete-test live-verifierade. Tillsammans med reader run #3 är separationen reader-read-only respektive writer-write-without-delete verifierad med syntetiska tester.
+
+### Kvarstående säkerhetsgrindar
+
+- **Overwrite:** writer-rollens `blobs/write` omfattar fortfarande möjligheten att skriva över existerande blobbar. `--overwrite false` i testworkflowet förhindrar endast oavsiktlig overwrite i klientkommandot; det är inte en RBAC-begränsning. Testa och besluta om versionshantering, immutability/WORM eller annan server-side kontroll innan arkivet används för historiskt originalmaterial.
+- **Audit/restore:** writer-smoketestet bevisar readback av ett enskilt syntetiskt objekt, inte full arkivmanifest-audit, återställning av snapshot/delta-kedja eller oberoende restore.
+- **Rättigheter:** ingen riktig Skogsstyrelsen-data har laddats upp. Permanent historisk lagring, kommersiell användning och kundvisning kräver separata dokumenterade bedömningar.
+- Befintlig Git-publicering, nationell insamling och snapshots är oförändrade.
+
+**Nästa konkreta steg:** utred server-side overwrite-/immutability-skydd med kostnads- och återställningskonsekvenser; därefter bygg och kör ett syntetiskt end-to-end audit/restore-test med manifest och kontrollsummor. Först därefter kan en separat rättighetsgrind tas upp. Ingen produktionsdata får flyttas dessförinnan.
