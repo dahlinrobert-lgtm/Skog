@@ -1613,3 +1613,19 @@ PR [#775](https://github.com/dahlinrobert-lgtm/Skog/pull/775) lägger till ett s
 Detta testar **ID-baserad batchhämtning**, inte ArcGIS offset-paginering (`resultOffset/resultRecordCount`). Den nationella produktionsinsamlaren använder redan ID-batchning i `scripts/monitor_national.py`; därför återanvänds den befintliga arkitekturen i stället för att införa en parallell offset-lösning. Livekörning är manuell och har ännu inte körts. PR-event kör endast syntetiska enhetstester. Artifacten behålls 30 dagar. Inga snapshots, manifest, källdata, kundposter eller larm skrivs.
 
 **Nästa steg:** efter merge kör den manuella workflowen med standardurval 400 och batchstorlek 100. Godkänt stickprov stärker evidensen för den befintliga hämtmetoden men ersätter inte separat fullständig nationell snapshot, två kompletta jämförbara körningar eller rättighetsbedömning. Partial/failed får aldrig skapa frånvaroevidens.
+
+
+## PM-023 – nationell planned-harvest feature batch live-diagnostik (2026-11-28)
+
+[Manuell read-only workflow-körning #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057) kördes från `main` på merge-commit `e04b0f5e22a56939fed908828a725a33c8e442c3` och avslutades `success` 2026-11-28 22:47 UTC. Båda jobben passerade: enhetstesterna (`test`) och live-diagnostiken (`live-diagnostic`). Artifact [planned-harvest-feature-batch-diagnostics-46198304057](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057/artifacts/15284890340), ID `15284890340`, SHA-256 `9150514e26f4e32a2c275df1d9119187714f6d98282b7c8769f0c4c6eddb8a45`, innehåller rapporten. Artifactets retention är till 2026-12-28.
+
+**Verifierade resultat från rapporten:**
+- `status=complete`; källans count var 133 471 både före och efter uttaget. ID-inventeringen innehöll 133 471 ID:n båda gångerna och dess SHA-256 var identisk: `6ee9a4d577da2b88e9ed0daf5cd51b3e6591d8ba1f8e9e5bc153eb90288a036a`.
+- Ett deterministiskt, jämnt fördelat urval med 400 OBJECTID (inklusive första och sista ID) hämtades i fyra POST-`objectIds`-batchar à 100 i vardera av två kompletta feature-pass.
+- Båda passen gav 400 objekt och 400 unika ID:n. Feature-payloadens SHA-256 var identisk mellan passen: `28f4f671d286bd8892781847cbe92c953c3396926d71dbefc2e7ee366161f2e2`.
+- Samtliga rapporterade kontroller var `true`: count mot ID-inventering före/efter, stabil full ID-inventering, unika sample-ID:n, kompletta första/andra pass och identiska feature-pass.
+- Källmetadata: ArcGIS Server 11.1, `maxRecordCount=2000`, stöd för pagination/orderBy. `objectIdField` rapporterades som null. Den använda metoden var `returnIdsOnly` följt av POST `objectIds`-batchar; `resultOffset/resultRecordCount` användes inte.
+
+**Tolkning och avgränsning:** Detta är stark evidens för att den befintliga ID-batchmetoden kan hämta ett representativt urval komplett och konsekvent under denna körning. Det är inte en fullständig nationell feature-snapshot, och urvalet omfattar endast cirka 0,30 % av den inventerade mängden. Två identiska urvalspass visar inte att alla 133 471 geometrier/attribut har hämtats eller att hela källan är stabil över längre tid. Diagnostiken skriver inga snapshots, arkivmanifest, kundposter eller larm. Den verifierar inte offset-paginering. Kundvisning, kundavisering och rättighetsstatus påverkas inte.
+
+**Nästa tekniska steg:** bygg vidare på befintlig `returnIdsOnly` + POST-`objectIds`-metod, inte en parallell offset-insamlare. Utforma ett kontrollerat, fullständigt nationellt uttag med fullständig feature-ID-avstämning, batch-/retry-spårbarhet, count och ID-inventering före/efter, fail-closed vid transfer-limit eller drift, samt beständig snapshot/manifestpublicering. Kör först därefter minst två kompletta jämförbara nationella observationer. Ingen kundfeed eller kundavisering aktiveras före separat källrättighets- och produktgranskning.
