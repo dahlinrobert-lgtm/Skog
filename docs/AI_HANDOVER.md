@@ -2979,3 +2979,12 @@ Projektledarrepots PR [#119](https://github.com/dahlinrobert-lgtm/skogskoll-proj
 **Begränsning:** PM-adaptern läser endast JSON-manifest och Git-trädets filmetadata. Den laddar inte ned gzip-payloads eller räknar om deras SHA-256. Arkivets separata integritetsaudit är fortsatt auktoritativ för payloadintegritet.
 
 **Nästa konkreta steg:** efter att manifestet faktiskt finns på Skog `main`, verifiera båda refererade gzip-filerna och manifestets byte counts; kör därefter en read-only inventory från projektledarrepots `main` och granska artifacten. Bekräfta nationell `latest_complete_snapshot`/freshness och att Gräsmyr ligger separat. Om manifest saknas eller valideringen fallerar ska nationell freshness förbli `unknown`. Ingen kundfeed, kundwrite, alert, källkadens eller rättighetsstatus ändras.
+
+
+## 2026-11-28 – PM-023 nästa steg: read-only ArcGIS-fördiagnostik
+
+PM-023 är fortsatt P1. Skogsstyrelsens planned-harvest-probe visar historiskt 132 594 poster, medan befintlig probe avsiktligt läser högst 300 poster och rapporterar complete_scan=false. Den verifierar därför inte en fullständig historik.
+
+En separat manuell diagnostik förbereds i branch feat/planned-harvest-service-diagnostics. Den läser service-/lagermetadata (bland annat editFieldsInfo, timeInfo, advancedQueryCapabilities och fältdefinitioner) samt en OBJECTID-lista mellan två count-only-frågor. Inga feature-attribut eller geometrier hämtas; inga snapshots, källdata, kundflöden eller larm ändras. PR-valideringen ska endast köra enhetstester; livefrågan mot ArcGIS körs endast via uttrycklig workflow_dispatch och sparar en tidsbegränsad artifact.
+
+Nästa konkreta steg: färdigställ PR och invänta tester. Efter merge, kör diagnostiken manuellt och bedöm om en fullständig paginerad snapshot kan byggas med stabil sortering, count-/ID-avstämning, dubblettkontroll och fail-closed-skydd. Ingen fullscan eller larmaktivering innan separat verifiering.
