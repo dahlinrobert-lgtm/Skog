@@ -1,5 +1,4 @@
 import unittest
-from unittest.mock import Mock
 
 from scripts.diagnose_missing_harvest_feature_ids import response_summary, parse_ids
 
