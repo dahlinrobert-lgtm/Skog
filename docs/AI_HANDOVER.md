@@ -2696,3 +2696,30 @@ PR [#740](https://github.com/dahlinrobert-lgtm/Skog/pull/740) är mergad. `read_
 2. Behåll Git-arkivet och 30-dagars checkpoint tills fler jämförbara körningar ger bättre underlag.
 3. Utred separat Azure-container och least-privilege-identitet; rör inte den gemensamma Storage Account-scope-identiteten.
 4. Kör syntetiskt Azure write/readback/audit/restore-test först. Ladda inte upp riktiga källdata innan permanent historisk lagring har separat rättighetsbedömts.
+
+
+## 9. Konsumentinventering för nationellt avverkningsarkiv (2026-11-28)
+
+En sökning i repots aktuella main efter data/national, national/latest.json.gz, national/snapshots/, latest.json.gz och monitor_national.py har genomförts inför eventuell ersättning av den stora latest-filen.
+
+**Verifierade direkta referenser i repot:**
+
+| Komponent | Användning | Bedömning |
+|---|---|---|
+| scripts/monitor_national.py | Skriver data/national/latest.json.gz och daterade filer under data/national/snapshots/; läser latest och spelar upp snapshots före nästa publicering. | Produktionsskrivare och intern återläsare. Kräver samordnad ändring om formatet ändras. |
+| .github/workflows/national-monitor.yml | Kör insamlaren och skapar data-PR med båda sökvägarna i add-paths. | Publiceringsflöde, inte en läsande kundkonsument. |
+| scripts/audit_national_archive.py | Läser latest och alla daterade snapshots för read-only-integritetsgranskning. | Diagnostik-/auditkonsument. |
+| tests/test_monitor_national.py, tests/test_audit_national_archive.py | Skapar temporära arkiv och testar återspelning/audit. | Testfixturer, inte runtime-konsumenter. |
+
+Sökningen fann ingen direkt runtime-referens till data/national/latest.json.gz eller data/national/snapshots/ i webbgränssnitt, kundapp eller andra produktionsskript i detta repo.
+
+**Viktiga närliggande men separata flöden:**
+- scripts/monitor.py, scripts/analyze_changes.py, scripts/build_harvest_event_bundle.py, scripts/property_lookup_pilot.py och docs/index.html använder den lokala/pilotbaserade data/latest.json eller data/latest_web.json. De ska inte ändras som del av en migrering av data/national/.
+- docs/bevakning.html läser data/national_afo_dashboard.json från det separata repot alg-grasmyr. Det är en AFO-dashboard och inte det nationella avverkningsanmälanarkivet.
+- data/skogsstyrelsen/harvest_notifications/grasmyr/ är en separat geografiskt avgränsad pilot och ska inte kopplas om av en ändring i det nationella arkivet.
+
+**Begränsning:** GitHub-kodsökningen täcker det aktuella repot och dess indexerade standardgren. Den bevisar inte frånvaro av externa kloner, manuella nedladdare, tredjepartsintegrationer eller konsumenter i andra repos/utanför GitHub. Sådana användningar måste kontrolleras separat före borttagning eller namn-/formatändring.
+
+**Slutsats:** Det finns ingen identifierad intern kund-/webbkonsument som kräver att latest.json.gz fortsätter vara en full payload. Men insamlaren och auditverktyget är beroende av nuvarande format, och workflowen publicerar båda filtyperna. En eventuell pekarlösning behöver därför utformas som ett separat, versionssatt manifest med explicit läs-/restore-adapter; byt inte direkt sökvägens innehåll till ett nytt schema utan samtidig kod- och teständring.
+
+**Nästa steg:** utred en källspecifik Azure-container och separat least-privilege-identitet, men börja med syntetiska testobjekt. Bevara Git-filerna och fortsätt nuvarande publicering tills Azure write/readback/audit/restore är verifierat och rätt till permanent historisk lagring är dokumenterad.

@@ -212,3 +212,12 @@ Skyddet är verifierat i CI, men en schemalagd insamling från uppdaterad `main`
 Fas 1 read-only benchmark och rekonstruktionsgranskning är genomförd för nuvarande tre daterade snapshots. Den visar att deltaformatet hittills ger begränsad komprimerad besparing. Behåll befintligt format och 30-dagars checkpoint tills fler kompletta observationer finns; optimera inte enbart på detta lilla urval.
 
 Nästa steg är att inventera alla läsare av `data/national/latest.json.gz` och `data/national/snapshots/`, därefter utreda separat least-privilege Azure-behörighet och endast syntetiskt write/readback/audit/restore-test. Ingen riktig källdata flyttas innan rättigheten till permanent historisk lagring är dokumenterad. Befintlig Git-publicering och historik ska fortsätta oförändrat.
+
+
+## 10. Konsumentinventering och påverkan på latest-pekare (2026-11-28)
+
+Kodsökning på aktuell main identifierade endast producenten scripts/monitor_national.py, dess workflow .github/workflows/national-monitor.yml, read-only-audit scripts/audit_national_archive.py och motsvarande tester som direkta beroenden av data/national/latest.json.gz / data/national/snapshots/. Ingen intern runtime-konsument i webb- eller kundgränssnitt hittades.
+
+De befintliga lokala pilotflödena använder i stället data/latest.json/data/latest_web.json; AFO-dashboarden använder data/national_afo_dashboard.json från alg-grasmyr. Dessa är separata produkter och får inte påverkas av migreringen.
+
+Detta är endast en inventering av indexerad kod i detta repo. Externa konsumenter och andra repos är inte täckta. Slutsatsen är därför att en liten manifestpekare kan utredas, inte att latest-payloaden kan tas bort redan nu. Producent, audit, workflow och tester måste migreras tillsammans med versionssatt manifestformat och verifierad restore. Befintlig Git-publicering ska fortsätta oförändrad tills Azure-pilotens write/readback/audit/restore är godkänd.

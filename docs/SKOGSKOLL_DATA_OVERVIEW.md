@@ -1566,3 +1566,24 @@ Deltafilen 2026-11-01 är 96 754 321 byte (92,27 MiB), endast cirka 3,1 % mindre
 PR [#740](https://github.com/dahlinrobert-lgtm/Skog/pull/740) gjorde arkivåterspelningen fail-closed. Korrupt snapshot, saknad/ogiltig delta-bas, saknad/duplicerad `checked_at`, ogiltig full snapshot eller avvikande feature count stoppar nu återspelningen i stället för att en delvis kedja används. Riktade regressionstester, hela snapshot-testsviten och read-only-audit passerade i Actions #11, #618 och #5. Arkivjobbet i PR #740 var `skipped` enligt avsikt på PR-event; ingen produktionsinsamling startades.
 
 Ingen snapshot, latest-fil, Git-historik, Azure-resurs eller RBAC ändrades av dessa PR:er. Git-publiceringen fortsätter tills separat Azure-lösning är verifierad end-to-end och rätt till permanent historisk lagring är bedömd.
+
+
+## Nationellt avverkningsarkiv – konsumentinventering (2026-11-28)
+
+GitHub-sökning på aktuell main har identifierat följande direkta konsumenter av data/national/latest.json.gz och data/national/snapshots/:
+
+- scripts/monitor_national.py: producerar latest och daterade snapshots, och läser/återspelar båda vid nästa körning.
+- .github/workflows/national-monitor.yml: kör producenten och lägger båda sökvägarna i data-PR.
+- scripts/audit_national_archive.py: läser båda sökvägarna för read-only audit.
+- Testerna tests/test_monitor_national.py och tests/test_audit_national_archive.py använder temporära arkiv.
+
+Ingen direkt runtime-konsument i webb-/kundgränssnitt eller annat produktionsskript hittades i det här repot. Detta är en avgränsad kodsökning, inte bevis på att externa kloner, tredjepartssystem eller andra repos saknar beroenden.
+
+Förväxla inte arkivet med:
+- data/latest.json / data/latest_web.json, som hör till den geografiskt avgränsade pilotens befintliga webbflöde.
+- data/skogsstyrelsen/harvest_notifications/grasmyr/, som är en separat Gräsmyr-pilot.
+- data/national_afo_dashboard.json i repot alg-grasmyr, som används av AFO-dashboarden i docs/bevakning.html.
+
+**Konsekvens:** en liten Git-manifestpekare är tekniskt möjlig utan identifierad intern kund-UI-konsument, men producenten, auditverktyget och publiceringsworkflowen behöver en gemensam, versionssatt övergång och restore-adapter. Ändra inte befintliga filer eller publicering ännu.
+
+**Nästa steg:** syntetiskt Azure write/readback/audit/restore-test med separat least-privilege-behörighet. Ingen riktig källdata får flyttas innan permanent historisk lagring har separat rättighetsbedömts.
