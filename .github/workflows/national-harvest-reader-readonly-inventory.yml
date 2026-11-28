@@ -42,16 +42,12 @@ jobs:
             --query "[].{name:name,size:properties.contentLength,lastModified:properties.lastModified,etag:properties.etag,blobType:properties.blobType}" \
             --output json
 
-          echo "=== ACTIVE CONTAINER IMMUTABILITY POLICY ==="
-          az storage container immutability-policy show \\
-            --account-name "$ACCOUNT" \\
-            --container-name "$CONTAINER" \\
-            --output json
-
-          echo "=== CONTAINER LEGAL HOLD ==="
-          az storage container legal-hold show \\
-            --account-name "$ACCOUNT" \\
-            --container-name "$CONTAINER" \\
+          echo "=== CONTAINER POLICY AND LEGAL HOLD STATE (ARM READ-ONLY) ==="
+          az storage container-rm show \
+            --storage-account "$ACCOUNT" \
+            --name "$CONTAINER" \
+            --resource-group "rg-skogskoll-data" \
+            --query '{hasImmutabilityPolicy:hasImmutabilityPolicy,immutabilityPolicy:immutabilityPolicy,hasLegalHold:hasLegalHold,legalHold:legalHold,leaseState:leaseState,publicAccess:publicAccess}' \
             --output json
 
           echo "Read-only inventory completed."
