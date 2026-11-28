@@ -132,27 +132,84 @@ def apply_delta(base: dict[str, Any], delta_snapshot: dict[str, Any]) -> dict[st
 
 
 def read_archive_rows(directory: Path) -> list[tuple[str, dict[str, Any]]]:
+    """Reconstruct every dated archive file or fail closed.
+
+    Skipping a corrupt snapshot or a delta with a missing parent can make a
+    later delta appear usable even though it was calculated from a different
+    state. Publishing from that partial history would create a broken chain.
+    """
     raw_rows = []
     for path in directory.glob("*.json.gz"):
         raw = read_gzip_json(path)
-        if raw is not None:
-            raw_rows.append((path.name, raw))
-    raw_rows.sort(key=lambda row: str(row[1].get("checked_at") or row[0]))
+        if raw is None:
+            raise RuntimeError(
+                f"Cannot read archive snapshot {path.name}; refusing to publish."
+            )
+        checked_at = str(raw.get("checked_at") or "")
+        if not checked_at:
+            raise RuntimeError(
+                f"Archive snapshot {path.name} has no checked_at; refusing to publish."
+            )
+        raw_rows.append((path.name, raw))
+
+    raw_rows.sort(key=lambda row: str(row[1]["checked_at"]))
     states: dict[str, dict[str, Any]] = {}
     rows = []
+    seen_checked_at: set[str] = set()
     for name, raw in raw_rows:
+        checked_at = str(raw["checked_at"])
+        if checked_at in seen_checked_at:
+            raise RuntimeError(
+                f"Duplicate archive checked_at {checked_at} ({name}); refusing to publish."
+            )
+        seen_checked_at.add(checked_at)
+
         if raw.get("snapshot_format") != "feature-delta-v1":
-            if isinstance((raw.get("cutting_notifications") or {}).get("features"), list):
-                states[name] = raw
-                rows.append((name, raw))
+            features = (raw.get("cutting_notifications") or {}).get("features")
+            if not isinstance(features, list):
+                raise RuntimeError(
+                    f"Full archive snapshot {name} has no feature list; refusing to publish."
+                )
+            states[name] = raw
+            rows.append((name, raw))
             continue
-        base = states.get(str(raw.get("base_snapshot") or ""))
+
+        base_name = str(raw.get("base_snapshot") or "")
+        base = states.get(base_name)
         if base is None:
-            continue
-        current = apply_delta(base, raw)
+            raise RuntimeError(
+                f"Delta archive snapshot {name} has missing or invalid base "
+                f"{base_name!r}; refusing to publish."
+            )
+
+        delta = raw.get("feature_delta")
+        if not isinstance(delta, dict):
+            raise RuntimeError(
+                f"Delta archive snapshot {name} has no valid feature_delta; refusing to publish."
+            )
+        before_count = len(feature_map(base))
+        if delta.get("feature_count_before") != before_count:
+            raise RuntimeError(
+                f"Delta archive snapshot {name} declares feature_count_before="
+                f"{delta.get('feature_count_before')}, but its base has {before_count}; "
+                "refusing to publish."
+            )
+        try:
+            current = apply_delta(base, raw)
+        except Exception as exc:
+            raise RuntimeError(
+                f"Cannot apply delta archive snapshot {name}: {type(exc).__name__}: {exc}"
+            ) from exc
+        after_count = len(feature_map(current))
+        if delta.get("feature_count_after") != after_count:
+            raise RuntimeError(
+                f"Delta archive snapshot {name} declares feature_count_after="
+                f"{delta.get('feature_count_after')}, but reconstruction has {after_count}; "
+                "refusing to publish."
+            )
         states[name] = current
         rows.append((name, current))
-    rows.sort(key=lambda row: str(row[1].get("checked_at") or row[0]))
+
     return rows
 
 

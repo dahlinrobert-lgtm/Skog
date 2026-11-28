@@ -67,6 +67,45 @@ class NationalArchiveTests(unittest.TestCase):
             write_gzip_json(path, expected)
             self.assertTrue(path.stat().st_size > 0)
             self.assertEqual(read_archive_rows(path.parent)[0][1]["checked_at"], expected["checked_at"])
+    
+    def test_corrupt_snapshot_fails_closed_instead_of_being_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            write_gzip_json(
+                directory / "20260101T050000Z.json.gz",
+                snapshot("2026-01-01T05:00:00Z", [feature(1)]),
+            )
+            (directory / "20260102T050000Z.json.gz").write_bytes(b"not a gzip file")
+
+            with self.assertRaisesRegex(RuntimeError, "Cannot read archive snapshot"):
+                read_archive_rows(directory)
+
+    def test_delta_with_missing_parent_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            first = snapshot("2026-01-01T05:00:00Z", [feature(1)])
+            second = snapshot("2026-01-02T05:00:00Z", [feature(1, status="B")])
+            write_gzip_json(
+                directory / "20260102T050000Z.json.gz",
+                create_delta(first, second, "missing-parent.json.gz"),
+            )
+
+            with self.assertRaisesRegex(RuntimeError, "missing or invalid base"):
+                read_archive_rows(directory)
+
+    def test_delta_feature_count_mismatch_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            first_name = "20260101T050000Z.json.gz"
+            first = snapshot("2026-01-01T05:00:00Z", [feature(1)])
+            second = snapshot("2026-01-02T05:00:00Z", [feature(1, status="B")])
+            write_gzip_json(directory / first_name, first)
+            delta = create_delta(first, second, first_name)
+            delta["feature_delta"]["feature_count_after"] = 999
+            write_gzip_json(directory / "20260102T050000Z.json.gz", delta)
+
+            with self.assertRaisesRegex(RuntimeError, "feature_count_after"):
+                read_archive_rows(directory)
 
 
 class NationalCollectorTests(unittest.TestCase):
