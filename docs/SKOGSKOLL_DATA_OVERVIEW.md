@@ -1593,3 +1593,12 @@ En separat liten metadatafil `data/national/latest-manifest.json` är implemente
 
 
 **PM-027-adapteruppdatering (2026-11-28):** Projektledarrepots PR #119 är mergad och PR-/post-merge-tester passerade. Den nationella manifestadaptern kräver komplett nationellt scope och håller Gräsmyr-piloten separat. Den läser bara JSON-manifest och Git-trädsmetadata; gzip-payloads hämtas inte och SHA-256 räknas inte om. Eftersom manifestfilen ännu saknas på Skog `main` och ingen read-only inventory efter merge har körts är nationell freshness fortfarande ej liveverifierad och ska förbli `unknown` tills giltigt manifest finns. Nästa steg är att verifiera manifest och båda gzip-filerna efter första faktiska publicering och därefter köra en ny read-only inventory.
+
+
+## PM-023 – planerade avverkningsanmälningar: read-only fördiagnostik (2026-11-28)
+
+Den befintliga Skogskoll-proben är avsiktligt begränsad till högst 300 poster (100 poster × 3 sidor). Historisk körning rapporterade 132 594 poster och complete_scan=false; detta är inte en fullständig snapshot. Inkomdatum är ett inkomstdatum och får inte tolkas som senaste ändringstid.
+
+En separat manuell diagnostik förbereds för att läsa ArcGIS service-/lagermetadata, edit-tracking-/tidsfält och query capabilities samt hämta enbart OBJECTID-listan mellan två count-only-kontroller. Diagnostiken hämtar inte feature-attribut eller geometrier och skriver inte till källarkivet. Rapporten sparas som tidsbegränsad Actions-artifact. Även om count och ID-lista matchar är detta endast punkt-i-tid-evidens, inte en fullständig feature-snapshot eller bevis på stabila ID:n mellan körningar.
+
+Fullständig paginerad insamling ska utformas först efter granskning av live-resultatet. Den måste ha deterministisk sortering, count-/ID-avstämning, dubblettkontroll, stabilitetstest och fail-closed-beteende. Partial/failed får aldrig ersätta senaste kompletta snapshot eller skapa frånvaroevidens. Kundvisning, kommersiella rättigheter och aviseringar förblir separata.
