@@ -513,3 +513,10 @@ PR [#772](https://github.com/dahlinrobert-lgtm/Skog/pull/772) och dokumentations
 Lagret annonserar `maxRecordCount=2000`, `supportsPagination=true` och `supportsOrderBy=true`; edit tracking, timeInfo och GlobalID saknas/null. Diagnostiken använde `returnIdsOnly=true` och hämtade inga feature-attribut eller geometrier. Den verifierar alltså inte faktisk feature-paginering, full snapshot eller ID-stabilitet mellan olika körningar. `Inkomdatum` är inte verifierat som ändringstid.
 
 **Nästa steg:** separat begränsat read-only feature-pagineringstest med fast OBJECTID-sortering, test av sidgränser/luckor/överlapp/dubbletter, count före/efter och två identiska genomläsningar. Full featurehämtning och arkivering avvaktar. Partial/failed får aldrig ersätta senaste kompletta snapshot eller skapa frånvaroevidens. Rättigheter för historisk lagring, kommersiell användning, kundvisning och aviseringar bedöms separat.
+
+
+### PM-023 – test av faktisk feature-batchhämtning (2026-11-28)
+
+[PR #775](https://github.com/dahlinrobert-lgtm/Skog/pull/775) introducerar en manuell read-only diagnostik för befintlig `returnIdsOnly + objectIds POST-batch`-metod. Standardurvalet är 400 jämnt fördelade ID:n och hämtas två gånger med batchstorlek 100. Testet jämför fullständiga feature-payloads inklusive geometrier, kontrollerar exakt ID-täckning per batch och avstämmer nationell count/ID-inventering före och efter. PR-körning testar endast enhetstester; livefrågan körs manuellt och rapporteras som 30-dagars artifact.
+
+Detta är inte offset-paginering och ska inte skapa en parallell insamlingsmetod. Befintlig nationell insamlare använder redan ID-batchning. **Status: implementation i PR, liveverifiering återstår.** Efter merge: kör workflowen manuellt och granska count, inventeringshashar, två feature-pass-hashar och samtliga kontrollflaggor. Ingen snapshot eller kund-/larmpublicering följer av diagnostiken.
