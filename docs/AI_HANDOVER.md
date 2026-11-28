@@ -2994,3 +2994,12 @@ Lagret är ArcGIS Server 11.1, polygonlager med `OBJECTID`, `maxRecordCount=2000
 **Viktig metodavgränsning:** diagnostikskriptet använder ArcGIS `returnIdsOnly=true` för ID-inventeringen. Det hämtar inte feature-attribut eller geometrier och testar inte paginerad featurehämtning. Att tjänsten annonserar pagination/orderBy är positiv metadata, men inte tillräckligt bevis för att en full feature-snapshot fungerar korrekt.
 
 **Nästa konkreta steg:** bygg ett separat, begränsat read-only test av faktisk feature-paginering med fast sortering på `OBJECTID`, liten sidstorlek och ett begränsat/repeterbart urval. Testet ska kontrollera offset-/sidgränser, överlapp/luckor, dubbletter, fältvärden/geometriflaggor, stabil count före/efter och att två oberoende genomläsningar ger samma ID-sekvens. Först därefter beslutas full nationell featurehämtning. Ingen full arkivering, kundvisning eller avisering aktiveras av diagnostiken. Partial/failed får aldrig ersätta senaste kompletta snapshot eller skapa frånvaroevidens; kommersiell rätt, historisk lagring och kundvisning bedöms separat.
+
+
+## 2026-11-28 – PM-023 avgränsad feature-batchdiagnostik implementerad
+
+PR [feature-batch-diagnostics](https://github.com/dahlinrobert-lgtm/Skog/pull/775) lägger till ett manuellt, read-only test av den faktiska insamlingsmetoden som redan används i `scripts/monitor_national.py`: `returnIdsOnly` följt av POST-frågor med `objectIds` i batchar. Testet väljer som standard 400 jämnt fördelade OBJECTID över hela nationella ID-inventeringen, hämtar attribut och geometrier två gånger och jämför kanonisk SHA-256 för resultatet. Count och hela ID-inventeringen kontrolleras före och efter.
+
+Detta är avsiktligt **inte** offset-paginering via `resultOffset/resultRecordCount`. Den befintliga nationella insamlaren använder ID-batchning, och en parallell offset-insamlare ska inte införas utan behov. Workflowen `Planned harvest feature batch diagnostics (read-only)` kör enhetstester på PR-event och livefråga endast vid manuell `workflow_dispatch`. Den publicerar en 30-dagars artifact och skriver inga snapshots, manifest, källdata, kundposter eller larm.
+
+**Liveverifiering återstår:** PR-checkarna validerar endast tester. Kör workflowen manuellt efter merge och granska att count/ID-inventering är stabil, två feature-pass har samma hash och samtliga batchar är kompletta. Ett lyckat stickprov är inte en ny nationell snapshot eller rättighets-/kundvisningsgodkännande.
