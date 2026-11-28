@@ -2897,6 +2897,6 @@ Utvecklingsbranch `feat/national-harvest-worm-auto-lock` förbereder:
 - Azure Cloud Shell bootstrap-script för dedikerad Entra-app/service principal och GitHub OIDC,
 - GitHub Actions-workflow med daglig kontroll, datumgrind, dubbla inventerings-/policykontroller, ETag `--if-match` och readback efter låsning.
 
-Azure-anslutning finns inte tillgänglig i denna arbetsmiljö. Därför har ingen Entra-app, service principal, federated credential eller Azure role assignment skapats. Bootstrap-scriptet måste köras manuellt i Azure Cloud Shell. Därefter ska `AZURE_WORM_LOCK_CLIENT_ID` sättas som variabel i GitHub Environment `national-harvest-worm-lock`. Workflowet skippar säkert om variabeln saknas. Ingen Azure-konfiguration har ändrats i denna utvecklingsgren.
+Azure-anslutning finns inte tillgänglig i denna arbetsmiljö. Därför har ingen Entra-app, service principal, federated credential eller Azure role assignment skapats. Bootstrap-scriptet måste köras manuellt i Azure Cloud Shell. Därefter ska `AZURE_WORM_LOCK_CLIENT_ID` sättas som repository-level Actions variable i GitHub. Workflow-jobbet använder GitHub Environment `national-harvest-worm-lock` för OIDC-subject och skippar säkert om repository-variabeln saknas. Ingen Azure-konfiguration har ändrats i denna utvecklingsgren.
 
 Se [NATIONAL_HARVEST_WORM_AUTO_LOCK_PLAN.md](NATIONAL_HARVEST_WORM_AUTO_LOCK_PLAN.md) för exakta grindar, baseline och instruktioner. Källstatus och dataöversikt har inte ändrats eftersom inga datakällor eller produktionsflöden har ändrats.
