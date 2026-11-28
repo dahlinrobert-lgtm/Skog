@@ -179,3 +179,36 @@ Manifest för varje observation bör innehålla minst:
 - Externa konsumenter av `data/national/latest.json.gz` har ännu inte verifierats fullständigt.
 
 **Nästa konkreta steg:** genomför Fas 1 som en read-only granskning/benchmark av befintliga filer och deltafunktioner. Ändra inte insamlingsschema, publicering, Azure-resurser eller källrättighetsstatus innan resultatet är dokumenterat och granskat.
+
+
+## 8. Verifierad read-only-granskning och återspelningsskydd (2026-11-28)
+
+PR [#739](https://github.com/dahlinrobert-lgtm/Skog/pull/739) införde ett read-only-verktyg för att läsa de faktiska gzip-filerna, återspela full-/delta-kedjan och jämföra resultatet med `latest.json.gz`. PR [#740](https://github.com/dahlinrobert-lgtm/Skog/pull/740) gjorde den ordinarie återspelningsfunktionen fail-closed. Båda är mergade till `main`.
+
+Read-only-audit [run #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46162316748) avslutades `success` och rapporterade:
+- 3/3 daterade snapshots giltiga; 2 fulla och 1 delta.
+- 133 468 features i senaste tillståndet.
+- Samtliga kedjelänkar kunde återspelas och `latest.json.gz` matchade det sista daterade tillståndet.
+- Kanonisk SHA-256 för senaste rekonstruerade tillståndet: `af8d363731b38cdc82286cda6a5b2547b0871546ef08583f9938c1dfe199e60a`.
+- 0 auditfel.
+
+Storleksmätningen visar att deltafilen från 2026-11-01 är 96 754 321 byte (92,27 MiB), medan fullsnapshoten 2026-10-24 är 99 824 572 byte (95,20 MiB): endast cirka 3,1 % mindre. Deltat omfattar 105 234 tillagda, 16 199 ändrade och 104 738 borttagna objekt, vilket visar hög omsättning mellan de två observationerna. Fullsnapshoten 2026-11-28 är 104 609 996 byte (99,76 MiB). De tre daterade filerna omfattar tillsammans 301 188 889 byte komprimerat. Detta är ett litet observerat urval och räcker inte för att välja ett nytt checkpoint-intervall.
+
+Auditens rekonstruktion är en kanonisk tillståndsrekonstruktion, inte en byte-för-byte-jämförelse av ursprunglig gzip-payload. Ingen separat oberoende restore av råpayload till annat lagringssystem har genomförts.
+
+### Fail-closed-skydd
+
+PR #740 ändrade `read_archive_rows()` så att den avbryter om en daterad gzip/JSON-fil är oläsbar, saknar `checked_at`, har duplicerad tidsstämpel, saknar fullständig feature-lista, refererar till saknad/ogiltig delta-bas eller har felaktigt feature-antal före/efter återspelning. Regressionstester täcker korrupt fil, saknad bas och felaktig efterräkning.
+
+PR-körningarna för #740:
+- [Nationwide planned harvest archive #11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46162316787): testjobbet `success`; arkivjobbet `skipped` eftersom PR-event inte ska köra insamling.
+- [Snapshot storage tests #618](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46162316724): `success`.
+- [Read-only archive audit #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46162316748): `success`.
+
+Skyddet är verifierat i CI, men en schemalagd insamling från uppdaterad `main` efter merge har ännu inte observerats. Ingen produktionssnapshot eller historik ändrades av PR #739 eller #740.
+
+### Uppdaterad fasbedömning
+
+Fas 1 read-only benchmark och rekonstruktionsgranskning är genomförd för nuvarande tre daterade snapshots. Den visar att deltaformatet hittills ger begränsad komprimerad besparing. Behåll befintligt format och 30-dagars checkpoint tills fler kompletta observationer finns; optimera inte enbart på detta lilla urval.
+
+Nästa steg är att inventera alla läsare av `data/national/latest.json.gz` och `data/national/snapshots/`, därefter utreda separat least-privilege Azure-behörighet och endast syntetiskt write/readback/audit/restore-test. Ingen riktig källdata flyttas innan rättigheten till permanent historisk lagring är dokumenterad. Befintlig Git-publicering och historik ska fortsätta oförändrat.
