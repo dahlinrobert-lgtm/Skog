@@ -340,3 +340,19 @@ Verifierade resultat från jobbloggen:
 **Slutsats:** server-side overwrite-skyddet är verifierat för den olåsta container-level WORM-policyn. Detta bevisar inte delete-skydd; olåst container-WORM ger inte sådant skydd. Ingen delete, cleanup, policyändring/låsning, RBAC-/konto-/nätverksändring, källdatauppladdning eller produktionsmigrering skedde.
 
 **Nästa steg:** separat read-only reader-inventering efter test #3, dokumentera exakt containertillstånd och besluta separat om fortsatt hantering av den olåsta policyn. Ingen automatisk låsning, policyborttagning eller cleanup.
+
+
+## 18. Post-test reader-inventering #6 verifierad (2026-11-28)
+
+[Azure reader read-only inventory #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46183045642) lyckades med dedikerad reader-OIDC.
+
+- Exakt 11 BlockBlob-objekt listades: sex tidigare dokumenterade objekt samt fem nya från WORM chain run #3 under `synthetic/worm-chain-46182519266/`.
+- Inga andra objekt redovisades.
+- ARM container-read returnerade `hasImmutabilityPolicy=true`, retention en dag, `state=Unlocked`, `hasLegalHold=false`, lease `Available` och `publicAccess=None`.
+- Policy ETag var fortsatt `8df4d86f534b96a`.
+
+Detta verifierar post-run-3 inventering och att reader-identiteten kan läsa policy-/legal-hold-status med sin container-read-behörighet utan skrivoperationer.
+
+**Samlad teststatus:** syntetisk upload, server-side overwrite denial med `BlobImmutableDueToPolicy`, byte-for-byte-readback av original, manifest/SHA-256-audit, full-/deltakedje-restore och oberoende reader-inventering är verifierade. Testet omfattar inte WORM-delete-skydd; policyn är olåst.
+
+**Nästa beslut:** separat hantering av aktiv olåst policy. Ingen låsning, policyborttagning, cleanup eller produktionsmigrering sker utan nytt uttryckligt beslut. Rättighetsbedömning för permanent historisk lagring och kundvisning är fortsatt separat.
