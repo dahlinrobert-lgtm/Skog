@@ -233,3 +233,26 @@ Efter konsumentinventeringen i avsnitt 10 finns ett separat designförslag i [NA
 [Actions #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46164053008) kördes på `main`-commit `fc939ecad5cf6f90e87f87e22ea1efcd517e730d` efter merge av PR #740 och avslutades `completed/success`. `test`- och `archive`-jobben passerade, inklusive safeguards-testet, nationell hämtning och skapande/uppdatering av data-PR. Denna körning ger första verifieringen av den nya fail-closed-återspelningskoden i en riktig nationell insamlingskörning. Jobbsammanfattningen som granskats innehåller inte objektantal eller data-PR-nummer; dessa är inte fastställda i denna dokumentationsnotering.
 
 PR #743 är mergad och dokumenterar separat OIDC writer/reader med containeravgränsad behörighet. Ingen Azure-resurs eller identitet har ännu skapats. Nästa steg är read-only-verifiering i Azure Portal/CLI av Resource Group och befintlig container, följt av separat godkännande innan resurser eller RBAC ändras. Nuvarande Git-publicering och historik lämnas orörda.
+
+
+## 13. Azure-pilot: läsaridentitet live-verifierad (2026-11-28)
+
+Den separata läsaridentiteten är nu live-verifierad från GitHub Actions. [Reader OIDC smoke test, run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175296730) avslutades `success` (job `reader-smoke-test`, job-id `141072512996`).
+
+Verifierade steg och loggevidens:
+- GitHub OIDC-token hade issuer `https://token.actions.githubusercontent.com`, avsett immutable subject för miljön `national-harvest-archive` och audience `api://AzureADTokenExchange`.
+- Azure CLI-inloggning lyckades med den dedikerade reader-klientidentiteten `6348d03f-5b10-45b8-8e50-40022b901b49`.
+- Läsaren kunde lista containern `skogsstyrelsen-national-harvest`; listningen returnerade 0 blobbar vid kontrolltillfället.
+- Försök att ladda upp ett syntetiskt testobjekt nekades och klassificerades som behörighetsavslag. Loggen avslutades med `PASS: container listing succeeded and blob upload was denied.`
+
+Detta verifierar OIDC-inloggning, containerlistning och negativ skrivbehörighet för läsaren. Det verifierar inte writer-identiteten, fullständig audit/restore, eller att containerinnehåll kan användas för produktionsarkivering. Writer-testet har ett separat workflow och måste köras separat.
+
+### Aktuell Azure-pilotstatus
+
+- Dedikerad reader: containeravgränsad `Storage Blob Data Reader`; OIDC smoke test godkänt i run #3.
+- Dedikerad writer: separat OIDC-identitet med egen containeravgränsad anpassad roll som medger listning/läsning/skrivning men inte delete; rolltilldelningen har verifierats via Azure CLI. **Live OIDC write/readback/deny-delete-test återstår.**
+- Den anpassade writer-rollens `blobs/write` tillåter även overwrite på behörighetsnivå. Workflowets `--overwrite false` är klientbeteende, inte en RBAC-garanti om create-only. Detta måste hanteras i separat design/test, exempelvis med versions-/immutability-kontroller, innan arkivet betraktas som skyddat mot överskrivning.
+- Inga riktiga Skogsstyrelsen-data har laddats upp. Rätt till permanent historisk lagring, kommersiell användning och kundvisning är fortfarande separata, ej godkända grindar.
+- Git-publicering, befintliga snapshots och produktionsinsamling är oförändrade.
+
+**Nästa steg:** kör [writer OIDC smoke test](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-writer-oidc-smoke-test.yml) på `main`. Granska att syntetisk upload och SHA-256-readback lyckas samt att delete nekas av RBAC. Lämna kvar det lilla syntetiska testobjektet för audit. Därefter utred overwrite-skydd och genomför samlat syntetiskt audit/restore-test. Rör inte verkliga källdata innan permanent historisk lagringsrätt har dokumenterats.

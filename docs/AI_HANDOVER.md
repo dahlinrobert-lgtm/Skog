@@ -2737,3 +2737,14 @@ Efter merge av PR [#740](https://github.com/dahlinrobert-lgtm/Skog/pull/740) kö
 PR [#743](https://github.com/dahlinrobert-lgtm/Skog/pull/743) om separat Azure writer-/reader-identitet är mergad (merge commit `f53b91ccec2b72e073983627e592da279764acd6`). Den är dokumentation/design, inte en Azure-resursleverans. Ingen Azure-container, Resource Group-kartläggning, identitet, federerad credential, RBAC-tilldelning, GitHub environment eller secret har skapats eller live-verifierats. Git-publiceringen fortsätter oförändrad; inga riktiga källdata får laddas upp förrän syntetisk Azure write/readback/audit/restore är verifierad och rätten till permanent historisk lagring är dokumenterad.
 
 **Nästa steg:** Azure-portal/CLI-inventering av Storage Account `stskogkolldata`, Resource Group och eventuell befintlig container med read-only-åtkomst. GitHub-integrationen som används här saknar Azure Resource Manager/Blob-inventering, så denna kontroll måste göras via Azure Portal/CLI av användaren eller via en separat Azure-integration. Därefter krävs uttryckligt godkännande före någon resurs- eller behörighetsändring.
+
+
+## Nationellt avverkningsarkiv – separat Azure-pilot (2026-11-28)
+
+Azure-piloten använder separat privat container `skogsstyrelsen-national-harvest` i Storage Account `stskogkolldata` (Sweden Central), med GitHub OIDC och separata writer-/reader-identiteter. Resurs-, identitets- och RBAC-detaljer samt säkerhetsgrindar finns i [lagringsdesignen](NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md), avsnitt 11–13.
+
+**Senast verifierat:** [Reader OIDC smoke test run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175296730) lyckades 2026-11-28. Loggen visar OIDC-login med reader, lyckad listning av containern (0 objekt) och uttryckligt nekad upload. Reader-identitetens negativa skrivtest är därmed live-verifierat.
+
+**Writer-testet är ännu inte verifierat live.** Workflowet finns på main efter PR [#748](https://github.com/dahlinrobert-lgtm/Skog/pull/748): [National harvest archive Azure writer OIDC smoke test](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-writer-oidc-smoke-test.yml). Kör det manuellt och kontrollera syntetisk upload, SHA-256-readback och RBAC-avslag för delete. Custom writer role tillåter `blobs/write`, vilket även kan ge overwrite; workflowets `--overwrite false` är inte en RBAC-gräns. Utred versions-/immutability-skydd före verklig arkivering.
+
+**Hårda begränsningar:** använd inte riktig Skogsstyrelsen-data i Azure-piloten innan permanent historisk lagringsrätt har bedömts separat. Kommersiell användning och kundvisning kräver också separata bedömningar. Ändra inte nuvarande Git-publicering eller produktionsinsamling i detta steg.
