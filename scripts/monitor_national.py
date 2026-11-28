@@ -474,6 +474,8 @@ def fetch_nationwide_features() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                     raise RuntimeError("ArcGIS returned a feature that did not match the requested ID")
                 last_error = "ArcGIS returned an empty feature list for this ID"
             except Exception as exc:
+                if isinstance(exc, RuntimeError) and "exceededTransferLimit=true" in str(exc):
+                    raise
                 last_error = f"{type(exc).__name__}: {exc}"
             if attempt < attempts:
                 time.sleep(attempt * 1.0)
