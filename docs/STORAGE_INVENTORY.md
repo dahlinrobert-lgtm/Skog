@@ -364,3 +364,6 @@ PR [#604](https://github.com/dahlinrobert-lgtm/Skog/pull/604) mergades 2026-11-2
 
 
 | 2026-11-28 | Nationellt avverkningsarkiv: dokumenterad designgranskning av fulla snapshots, befintliga feature-deltan/checkpoints, innehållsadresserad deduplicering och databasalternativ. Rekommenderar återanvändning av befintligt deltaformat och framtida Azure Blob-arkiv med små manifest/pekare efter read-only benchmark, rättighets- och RBAC-grind. Ingen lagringsplats, container, identitet eller data har ändrats. | Branch `docs/national-harvest-delta-storage-design`; `docs/NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md` |
+
+
+| 2026-11-28 | Read-only-audit av nationellt avverkningsarkiv: 3/3 daterade snapshots giltiga, 2 fulla + 1 delta, 133 468 features; senaste rekonstruerade tillstånd matchar latest och 0 auditfel. Deltat är 96 754 321 byte mot föregående fullsnapshot 99 824 572 byte (cirka 3,1 % mindre); fortsatt Git-lagringsrisk kvarstår. PR #739/#740 mergade; fail-closed-återspelning testad i CI. Ingen lagringsmigrering eller Azure-ändring utförd. | Actions #5, #11 och #618; PR #739 och #740 |
