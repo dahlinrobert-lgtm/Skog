@@ -277,3 +277,22 @@ Därmed är writer-identitetens OIDC-login, upload, readback-integritet och nega
 - Befintlig Git-publicering, nationell insamling och snapshots är oförändrade.
 
 **Nästa konkreta steg:** utred server-side overwrite-/immutability-skydd med kostnads- och återställningskonsekvenser; därefter bygg och kör ett syntetiskt end-to-end audit/restore-test med manifest och kontrollsummor. Först därefter kan en separat rättighetsgrind tas upp. Ingen produktionsdata får flyttas dessförinnan.
+
+## 15. Syntetisk Azure-kedja och oberoende reader-inventering verifierade (2026-11-28)
+
+Den korrigerade workflow-versionen efter PR [#756](https://github.com/dahlinrobert-lgtm/Skog/pull/756) har nu genomfört det syntetiska end-to-end-testet.
+
+- [National harvest archive Azure synthetic WORM chain test #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181104835) avslutades `completed/success` på `main`-commit `4ba4f18eb013373e3f97ed0881ee5871140d5b4d`.
+- Lokal fixture byggdes med manifest `synthetic_only=true` och `source_data_used=false`. Arkiv-auditen rapporterade `status=ok`, tre giltiga snapshots (en full och två deltas), inga auditfel och att `latest` motsvarar sista daterade snapshoten.
+- Dedikerad writer-OIDC `67c08a68-0d58-4968-bb70-e3ed81b2c036` loggade in. Fem objekt laddades upp under `synthetic/worm-chain-46181104835/`: fyra dataobjekt (latest, fullsnapshot och två deltafiler) samt manifest.
+- Samtliga fem objekt lästes tillbaka. Manifestet jämfördes byte-för-byte med `cmp`; fixture-verifieringen rapporterade `status=ok`, `objects_verified=4`, tre giltiga snapshots, en full och två deltas, inga auditfel och samma rekonstruerade latest-tillstånd.
+- Oberoende [reader read-only inventory #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181295124) avslutades `completed/success`. Dedikerad reader-OIDC `6348d03f-5b10-45b8-8e50-40022b901b49` kunde lista containern utan skriv-/policy-/rolloperationer.
+- Inventeringen visade exakt sex objekt i containern: de fem objekten under `synthetic/worm-chain-46181104835/` samt den tidigare `synthetic/writer-oidc-smoke-46175605189.txt` (69 byte). Inga andra objekt redovisades.
+
+### Vad testet bevisar – och inte bevisar
+
+Detta verifierar syntetisk uppladdning, OIDC-separation, byte-for-byte-readback av manifest, kontrollsumme-/manifestbaserad fixture-audit och att reader-identiteten kan inventera alla befintliga objekt. Det visar **inte** server-side WORM-skydd: ingen immutability-policy var aktiverad eller ändrad, inget overwrite-försök mot en aktiv policy gjordes och inget WORM-delete-skydd testades. Writer-rollens delete-denial är fortfarande RBAC, inte belägg för WORM. 
+
+Ingen riktig Skogsstyrelsen-data har använts eller laddats upp. Ingen Azure-policy, RBAC, Storage Account-inställning eller produktionsinsamling har ändrats. Git-publicering och befintliga snapshots är oförändrade.
+
+**Nästa konkreta steg:** genomför en uppdaterad read-only-förkontroll av exakt Storage Account/container, policy state, innehåll och rolltilldelningar. Förkontrollen måste bekräfta att den enda innehållsmängden fortfarande är de sex dokumenterade syntetiska objekten och att policy-/legal-hold-läget är känt (null-värden får inte tolkas som false). Presentera därefter en separat, uttrycklig beslutspunkt för en kort olåst container-level WORM-policy. Aktivera ingen policy utan det godkännandet. Ingen låst policy ingår.
