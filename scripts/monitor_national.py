@@ -93,6 +93,19 @@ def build_snapshot_manifest(
     change_counts: dict[str, int],
 ) -> dict[str, Any]:
     """Describe one complete national observation without embedding source features."""
+    id_count = diagnostics.get("object_id_count")
+    feature_count = diagnostics.get("feature_count")
+    if not (
+        diagnostics.get("inventory_stable") is True
+        and diagnostics.get("inventory_checks") == 2
+        and isinstance(id_count, int)
+        and id_count > 0
+        and feature_count == id_count
+        and diagnostics.get("missing_after_retry") == 0
+        and diagnostics.get("duplicate_feature_ids") == 0
+        and diagnostics.get("unexpected_feature_ids") == 0
+    ):
+        raise RuntimeError("Refusing to create a complete national manifest without reconciled inventory evidence")
     cuts = result["cutting_notifications"]
     return {
         "schema_version": 1,
