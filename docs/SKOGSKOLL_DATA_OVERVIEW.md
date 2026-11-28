@@ -1604,3 +1604,12 @@ Lagret annonserar `maxRecordCount=2000`, `supportsPagination=true` och `supports
 **Avgränsning:** liveinventeringen använde `returnIdsOnly=true`; inga feature-attribut eller geometrier hämtades. Den testar därmed inte faktisk feature-paginering eller fullständighet i en feature-snapshot. Matchande count och ID-lista är punkt-i-tid-evidens, inte stabilitet mellan körningar.
 
 **Nästa steg:** ett separat litet read-only test av faktisk feature-paginering, fast sortering på OBJECTID, sidgränser, luckor/överlapp, dubbletter, stabil count och två identiska genomläsningar. Full feature-hämtning och arkivering avvaktar detta test. Partial/failed får aldrig ersätta senaste kompletta snapshot eller skapa frånvaroevidens. Kundvisning, kommersiell rätt, historisk lagring och aviseringar är fortsatt separata.
+
+
+## PM-023 – read-only diagnostik av faktisk feature-batchhämtning (2026-11-28)
+
+PR [#775](https://github.com/dahlinrobert-lgtm/Skog/pull/775) lägger till ett separat read-only diagnostikflöde för den befintliga nationella hämtmetoden. Det använder en full `returnIdsOnly`-inventering, väljer som standard 400 jämnt fördelade OBJECTID från hela ID-intervallet och hämtar dessa features två gånger med POST `objectIds`-batchar om 100. Alla fält och geometrier ingår i jämförelsen. Resultatet validerar batcharnas exakta ID-mängd, dubbletter, transfer-limit, count/ID före och efter samt identisk SHA-256 mellan två genomläsningar.
+
+Detta testar **ID-baserad batchhämtning**, inte ArcGIS offset-paginering (`resultOffset/resultRecordCount`). Den nationella produktionsinsamlaren använder redan ID-batchning i `scripts/monitor_national.py`; därför återanvänds den befintliga arkitekturen i stället för att införa en parallell offset-lösning. Livekörning är manuell och har ännu inte körts. PR-event kör endast syntetiska enhetstester. Artifacten behålls 30 dagar. Inga snapshots, manifest, källdata, kundposter eller larm skrivs.
+
+**Nästa steg:** efter merge kör den manuella workflowen med standardurval 400 och batchstorlek 100. Godkänt stickprov stärker evidensen för den befintliga hämtmetoden men ersätter inte separat fullständig nationell snapshot, två kompletta jämförbara körningar eller rättighetsbedömning. Partial/failed får aldrig skapa frånvaroevidens.
