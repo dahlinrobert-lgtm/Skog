@@ -19,12 +19,24 @@ Detta är en daglig informationsprodukt och driftkontroll – inte ett krav att 
 | Fält | Värde |
 |---|---|
 | Prioritet | P0 – högsta operativa prioritet |
-| Status | PM-profilregistret innehåller nu sju manuellt kuraterade drift-/riskprofiler efter PM-PR #105 för Länsstyrelsens diarier. Inventory #45 verifierar fortfarande sex (före #105); nästa inventory ska bekräfta den sjunde profilen. Samråd: 4 kompletta jämförbara körningar; Älgdata: 3; Torvkarta/SIS: 2 vardera och pilot_recurring med review_expansion; Trafikverkets två produkter: 1 baslinje vardera. Avverkningsanmälningarnas workflow-discovery ger korrekt unknown med candidate_run separat. Full daglig rapport för samtliga 53 source_id och relevanta produkter/lager återstår; registry_status=seed. |
+| Status | PM-027:s cadence-aware freshness och nationella avverkningsmanifestadapter är implementerade och mergade i projektledarrepots `main`. PR #119 är mergad; PR-CI och post-merge unit tests passerade. Senaste verifierade read-only inventory är #56 och kördes före PR #119. Nationellt manifest saknas ännu på Skog `main`, och ingen post-merge inventory har verifierat adaptern live. Full rapport för samtliga 53 `source_id` och relevanta produkter/lager återstår; `registry_status=seed`. |
 | Mål | Daglig read-only status över snapshots och insamlingsflöden för alla registrerade källor och separata produkter/lager |
 | Ska visa | Senaste kompletta snapshot; senaste körningsförsök; running/success/partial/failed; stale-status; källans kadens; scope/täckning; antal; jämförbarhet; förändringar; blockerare; granskningsbehov; evidenslänkar |
 | Acceptanskriterier | Daglig rapport; alla källor/lager med; senaste kompletta snapshot skild från senaste försök; okända statusar förblir okända; fel/partial synliggörs; read-only; inga kundwrites eller kundaviseringar |
 | Beroenden | Källregister, workflow-run inventory, snapshotinventering, manifest/artifactlänkar, normaliserad statusmodell |
-| Nästa steg | Följ post-merge daglig diariekörning #148 och granska eventuell data-PR mot audit innan merge. PM-PR #106 har kompletterat diariets profil med högvolymspaginering från diagnostics-only; bekräfta den sjunde profilen i nästa read-only inventory (inventory #45 verifierar fortfarande sex). Fortsätt käll-för-käll-mappningen, granska Trafikverkets nästa snapshot per produkt mot 2026-11-25-baslinjen och verifiera Torvkarta/SIS schemalagda körning 2026-11-30 04:23 UTC. Behåll risk- och rättighetsgrindarna. |
+| Nästa steg | Kör och granska nästa read-only inventory efter att `data/national/latest-manifest.json` publicerats av en komplett nationell körning. Verifiera att manifestet och båda gzip-filerna finns och att storlekarna matchar; kontrollera att nationell `latest_complete_snapshot`/freshness baseras på manifestet och att Gräsmyr-piloten ligger separat. Fram till dess ska nationell freshness vara `unknown`. Parallellt fortsätter käll-för-käll-mappningen och verifiering av nästa Trafikverket-snapshot per produkt samt Torvkarta/SIS schemalagda körning 2026-11-30 04:23 UTC. Behåll risk- och rättighetsgrindarna. |
+
+#### PM-027 – nationell avverkningsmanifestadapter mergad (2026-11-28)
+
+Projektledarrepots PR [#119](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/119) är mergad i commit `4f30b733b4a6088f9da1eb506954a3f9736a4cfa`. Adaptern läser Skogs `data/national/latest-manifest.json` metadata-only och validerar schema-/käll-/produktidentitet, komplett nationellt Sverige-scope, två stabila ID-inventeringar, reconciled antal, noll saknade/duplicerade/oväntade ID:n, tillåtna arkivreferenser, filstorlekar i Git-trädet, SHA-256-format och workflow-run-ID. Gräsmyr-piloten bevaras som separat `pilot_snapshot` och får inte styra nationell freshness.
+
+- PR-kontroller: [Project manager tests #202](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46196333106) och [Synthetic append-only tests #265](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46196333122) passerade på slutlig PR-head.
+- Post-merge [Project manager tests #268](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46196369645) passerade på merge commit.
+- Senaste read-only inventory är fortfarande [#56](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46195675431), körd före PR #119. Ingen post-merge inventory har verifierat den nya adaptern.
+- Kontroll mot Skog `main` 2026-11-28 gav 404 för `data/national/latest-manifest.json`; första livepublicering saknas därför fortfarande. Den planerade nationella körningen 2026-12-01 är nästa förväntade möjlighet, inte bevis på att manifestet kommer att publiceras.
+- PM-adaptern laddar inte ned gzip-payloads och räknar inte om deras SHA-256; den kontrollerar manifestformat och Git-trädets storleksmetadata. Payloadintegritet behöver fortsatt verifieras separat av källarkivets audit.
+
+**Dokumentationsbedömning:** PM-027-implementationen och CI-statusen är verifierade. Live nationell freshness, publicering av manifestet och read-only inventory efter merge är ännu ej verifierade. Källstatus, insamlingskadens, rättigheter och kundvisning ändras inte.
 
 
 #### PM-027 inventory #44 och workflow-discovery-korrigering – 2026-11-27
