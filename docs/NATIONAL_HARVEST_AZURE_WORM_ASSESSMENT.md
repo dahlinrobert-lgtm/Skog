@@ -215,3 +215,10 @@ PR [#764](https://github.com/dahlinrobert-lgtm/Skog/pull/764) dokumenterar beslu
 En separat implementering förbereds i `feat/national-harvest-worm-auto-lock`. Den använder en fryst inventeringsbaslinje, fail-closed-kontroller, en separat container-scope-identitet och ETag-villkorad låsning. Den nya rollen har ingen blob write/delete, ingen policy create/update/delete/extend och ingen legal-hold-behörighet. Den behöver endast blob-read för inventering, container-/policy-read och policy lock-action.
 
 Azure-identiteten och rolltilldelningen har ännu inte skapats; det kräver manuell körning av det granskade bootstrap-scriptet i Azure Cloud Shell eftersom arbetsmiljön saknar direkt Azure-kontrollplansanslutning. Inga Azure-resurser eller inställningar har ändrats av denna implementering.
+
+## 2026-11-28 – GitHub Actions WORM-locker OIDC verifierad
+
+Workflow [National harvest conditional Azure WORM auto-lock #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) lyckades logga in med den dedikerade locker-identiteten via GitHub Actions OIDC. Azure CLI bekräftade lyckad OIDC-inloggning och korrekt vald prenumeration. Jobbet läste containerinventeringen och immutability-policy och den fail-closed-baserade Python-guarden returnerade `WAIT` eftersom tidigaste låsdatum är 2026-12-28. Låsningssteg och post-lock-verifiering kördes inte; loggen bekräftar att ingen Azure-policyändring utfördes.
+
+Detta kompletterar tidigare verifiering av federerad credential och container-scope rolltilldelning med en faktisk lyckad GitHub Actions-autentisering och read-only-kontroll. Det bevisar inte ännu att lock-action och efterföljande readback fungerar. Policyn är fortsatt `Unlocked`; behåll den så fram till datumgrinden och lås endast om samtliga villkor i planen fortfarande är uppfyllda. Ingen riktig källdata har laddats upp och kommersiella rättigheter/kundvisning påverkas inte.
+
