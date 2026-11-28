@@ -2827,3 +2827,18 @@ Första testet ska vara kort, olåst och endast använda syntetiska blobbar, man
 **Nästa konkreta steg efter merge av PR #752 (2026-11-28):** genomför en separat read-only-förkontroll av Azure för exakt Storage Account/container, befintlig immutability-policy, containerinnehåll och rolltilldelningar. Förkontrollen får inte skapa eller ändra resurser. Om den visar förväntat läge ska testplanen presenteras för separat uttryckligt godkännande innan någon olåst policy eller syntetisk testsekvens aktiveras. Ingen låst policy ska aktiveras i den första testsekvensen.
 
 **Dokumentationsstatus:** Documented för Azure WORM-bedömningen. `SKOGSKOLL_SOURCE_STATUS.md` och `SKOGSKOLL_DATA_OVERVIEW.md` är bedömda som Assessed – no update required: inga källrättigheter, källstatusar, produktionsdata eller kundvisningsbeslut har ändrats.
+
+
+## Nationellt avverkningsarkiv – olåst Azure WORM-policy aktiverad (2026-11-28)
+
+Efter separat uttryckligt godkännande skapades container-level time-based immutability policy i Azure för stskogkolldata/skogsstyrelsen-national-harvest.
+
+- Read-only-förkontrollen omedelbart före ändringen verifierade rätt subscription, Storage Account, Resource Group och container. hasImmutabilityPolicy=false, hasLegalHold=false, container privat och lease Available/Unlocked.
+- Azure CLI bekräftade att policyn skapades: immutabilityPeriodSinceCreationInDays=1, state=Unlocked, allowProtectedAppendWrites=null och allowProtectedAppendWritesAll=null.
+- En separat read-back med az storage container immutability-policy show bekräftade samma policyegenskaper och ETag 8df4d86f534b96a.
+- Policyn gäller hela containern, inklusive tidigare sex syntetiska objekt. Den ger overwrite-skydd under retention men inget delete-skydd i olåst läge. Writer-identitetens delete-begränsning är fortsatt RBAC och ska inte beskrivas som WORM.
+- Ingen policy har låsts. Inga blobbar har raderats. Inga riktiga Skogsstyrelsen-data har laddats upp. Inga RBAC-, nätverks-, Storage Account-, Git-publicerings- eller produktionsinsamlingsinställningar har ändrats.
+
+**Verifieringsstatus:** policyns existens, retention och olåsta tillstånd är verifierade. Server-side overwrite-denial är ännu inte testad. GitHub-workflowet kompletteras med ett negativt overwrite-försök som kräver Azure-felkoden BlobImmutableDueToPolicy, följt av byte-for-byte-readback av originalobjektet. Testet använder endast en unik syntetisk kedja och väntar minst 40 sekunder före försöket.
+
+**Nästa steg:** granska och mergea PR med workflowtestet, kör det manuellt och verifiera att Azure nekar overwrite på serversidan. Därefter reader-inventering och manifest-/SHA-256-/restore-audit. Lämna policyn olåst och aktiv tills dess fortsatta hantering beslutats separat. Ingen automatisk policyborttagning eller cleanup.
