@@ -365,6 +365,12 @@ def fetch_nationwide_features() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 continue
             found[key] = feature
 
+    batch_diagnostics: list[dict[str, Any]] = []
+
+    def transfer_limit_exceeded(data: dict[str, Any]) -> bool:
+        value = data.get("exceededTransferLimit")
+        return value is True or (isinstance(value, str) and value.strip().lower() == "true")
+
     def fetch_batch(batch: list[int], label: str) -> None:
         params = {
             "objectIds": ",".join(map(str, batch)),
@@ -374,12 +380,46 @@ def fetch_nationwide_features() -> tuple[list[dict[str, Any]], dict[str, Any]]:
             "outSR": "4326",
             "f": "geojson",
         }
+        response_format = "geojson"
+        attempts = 1
         try:
             data = get_json(params, use_post=True)
         except Exception as exc:
             print(f"{label} GeoJSON failed: {exc}; retrying as ArcGIS JSON.", flush=True)
+            response_format = "json"
+            attempts = 2
             data = get_json({**params, "f": "json"}, use_post=True)
-        accept_features(data.get("features"), label)
+
+        if transfer_limit_exceeded(data):
+            raise RuntimeError(
+                f"ArcGIS {label} reported exceededTransferLimit=true; "
+                "refusing to treat a truncated batch as complete."
+            )
+
+        items = data.get("features")
+        if not isinstance(items, list):
+            raise RuntimeError(f"ArcGIS {label} had no feature list.")
+        requested = {str(value) for value in batch}
+        returned = [feature_id(item) for item in items if isinstance(item, dict)]
+        returned_set = {value for value in returned if value}
+        batch_diagnostics.append({
+            "batch": len(batch_diagnostics) + 1,
+            "requested_count": len(batch),
+            "returned_count": len(items),
+            "returned_unique_id_count": len(returned_set),
+            "missing_count": len(requested - returned_set),
+            "unexpected_count": len(returned_set - requested),
+            "requested_ids_sha256": hashlib.sha256(
+                ",".join(sorted(requested)).encode("utf-8")
+            ).hexdigest(),
+            "returned_ids_sha256": hashlib.sha256(
+                ",".join(sorted(returned_set)).encode("utf-8")
+            ).hexdigest(),
+            "response_format": response_format,
+            "request_attempts": attempts,
+            "exceeded_transfer_limit": False,
+        })
+        accept_features(items, label)
 
     for batch_index, start in enumerate(range(0, len(object_ids), BATCH_SIZE), start=1):
         fetch_batch(object_ids[start:start + BATCH_SIZE], f"batch {batch_index}/{batch_count}")
@@ -412,6 +452,11 @@ def fetch_nationwide_features() -> tuple[list[dict[str, Any]], dict[str, Any]]:
             }
             try:
                 data = get_json(params, use_post=True)
+                if transfer_limit_exceeded(data):
+                    raise RuntimeError(
+                        f"ArcGIS single-ID retry {missing_id} reported "
+                        "exceededTransferLimit=true; refusing to publish."
+                    )
                 items = data.get("features")
                 if not isinstance(items, list):
                     raise RuntimeError("ArcGIS response had no feature list")
@@ -429,6 +474,8 @@ def fetch_nationwide_features() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                     raise RuntimeError("ArcGIS returned a feature that did not match the requested ID")
                 last_error = "ArcGIS returned an empty feature list for this ID"
             except Exception as exc:
+                if isinstance(exc, RuntimeError) and "exceededTransferLimit=true" in str(exc):
+                    raise
                 last_error = f"{type(exc).__name__}: {exc}"
             if attempt < attempts:
                 time.sleep(attempt * 1.0)
@@ -477,6 +524,9 @@ def fetch_nationwide_features() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         "feature_count": len(features),
         "batch_size": BATCH_SIZE,
         "batch_count": batch_count,
+        "batch_diagnostics": batch_diagnostics,
+        "transfer_limit_checks": batch_count,
+        "transfer_limit_exceeded": False,
         "missing_after_retry": 0,
         "missing_id_retry_count": len(missing_retry_diagnostics),
         "missing_id_retry_diagnostics": missing_retry_diagnostics,
