@@ -226,3 +226,10 @@ Detta är endast en inventering av indexerad kod i detta repo. Externa konsument
 ## 11. Separat Azure-identitet och container-RBAC – designförslag (2026-11-28)
 
 Efter konsumentinventeringen i avsnitt 10 finns ett separat designförslag i [NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md](NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md). Förslaget använder separata OIDC-identiteter för skrivning respektive audit/restore och begränsar behörigheten till en dedikerad container. Writer-rollen ska sakna delete-behörighet; exakta Azure `dataActions` måste verifieras med negativa tester innan tilldelning. Resource Group, container, identiteter, RBAC och GitHub environment är ännu inte skapade eller live-verifierade. Befintlig gemensam identitet och nuvarande Git-publicering lämnas oförändrade. Nästa steg är Azure-inventering och uttryckligt godkännande före någon resursändring.
+
+
+## 12. Första nationella körning efter fail-closed-merge och identitetsdesign (2026-11-28)
+
+[Actions #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46164053008) kördes på `main`-commit `fc939ecad5cf6f90e87f87e22ea1efcd517e730d` efter merge av PR #740 och avslutades `completed/success`. `test`- och `archive`-jobben passerade, inklusive safeguards-testet, nationell hämtning och skapande/uppdatering av data-PR. Denna körning ger första verifieringen av den nya fail-closed-återspelningskoden i en riktig nationell insamlingskörning. Jobbsammanfattningen som granskats innehåller inte objektantal eller data-PR-nummer; dessa är inte fastställda i denna dokumentationsnotering.
+
+PR #743 är mergad och dokumenterar separat OIDC writer/reader med containeravgränsad behörighet. Ingen Azure-resurs eller identitet har ännu skapats. Nästa steg är read-only-verifiering i Azure Portal/CLI av Resource Group och befintlig container, följt av separat godkännande innan resurser eller RBAC ändras. Nuvarande Git-publicering och historik lämnas orörda.
