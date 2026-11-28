@@ -54,11 +54,12 @@ jobs:
           delete-branch: true
           add-paths: |
             data/national/latest.json.gz
+            data/national/latest-manifest.json
             data/national/snapshots
           commit-message: "Update nationwide planned harvest archive"
           title: "data: update nationwide planned harvest archive"
           body: |
             Automated nationwide planned-harvest archive update.
-            Review the complete-scan diagnostics and archive delta before merging.
+            Review the complete-scan diagnostics, small metadata manifest and archive delta before merging.
             Failed or unstable scans do not publish changes and must not be interpreted as removals.
           labels: automated, data

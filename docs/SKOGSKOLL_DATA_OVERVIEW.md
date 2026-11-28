@@ -1587,3 +1587,6 @@ Förväxla inte arkivet med:
 **Konsekvens:** en liten Git-manifestpekare är tekniskt möjlig utan identifierad intern kund-UI-konsument, men producenten, auditverktyget och publiceringsworkflowen behöver en gemensam, versionssatt övergång och restore-adapter. Ändra inte befintliga filer eller publicering ännu.
 
 **Nästa steg:** syntetiskt Azure write/readback/audit/restore-test med separat least-privilege-behörighet. Ingen riktig källdata får flyttas innan permanent historisk lagring har separat rättighetsbedömts.
+
+**Nationellt arkivmanifest – under införande (2026-11-28)**  
+En separat liten metadatafil `data/national/latest-manifest.json` förbereds i Skog [PR #769](https://github.com/dahlinrobert-lgtm/Skog/pull/769) (under granskning). Avsikten är att ge PM-027 nationellt scope, tidpunkt, inventerings-/kompletthetsbevis, antal, full-/deltaformat, filreferenser, byteantal och SHA-256 utan att läsa featurepayloaden. Manifestet ska endast skrivas efter komplett och stabil nationell skanning; ofullständiga körningar ska lämna senaste manifestet orört. Funktionen är inte liveverifierad och PM-adaptern är ännu inte kopplad till den nationella manifestfilen. Befintliga snapshots och deltaformat bevaras.

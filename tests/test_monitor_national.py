@@ -4,7 +4,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 from scripts.monitor_national import (
-    apply_delta, create_delta, fetch_nationwide_features, read_archive_rows, write_gzip_json
+    apply_delta, build_snapshot_manifest, create_delta, fetch_nationwide_features, read_archive_rows, write_gzip_json
 )
 
 
@@ -31,6 +31,62 @@ def snapshot(checked_at, features):
 
 
 class NationalArchiveTests(unittest.TestCase):
+    def test_national_snapshot_manifest_records_complete_scope_and_hashes(self):
+        result = snapshot("2026-11-28T05:47:00Z", [feature(1), feature(2)])
+        diagnostics = {
+            "object_id_count": 2,
+            "feature_count": 2,
+            "inventory_checks": 2,
+            "inventory_stable": True,
+            "missing_after_retry": 0,
+            "duplicate_feature_ids": 0,
+            "unexpected_feature_ids": 0,
+        }
+        manifest = build_snapshot_manifest(
+            result=result,
+            diagnostics=diagnostics,
+            archive_path="data/national/snapshots/20261128T054700Z.json.gz",
+            archive_format="full",
+            archive_bytes=1234,
+            archive_sha256="a" * 64,
+            latest_bytes=2345,
+            latest_sha256="b" * 64,
+            change_counts={"added": 2, "updated": 0, "removed": 0},
+        )
+        self.assertEqual(manifest["status"], "complete")
+        self.assertEqual(manifest["scope"]["type"], "national")
+        self.assertEqual(manifest["completeness"]["id_count"], 2)
+        self.assertEqual(manifest["completeness"]["feature_count"], 2)
+        self.assertTrue(manifest["completeness"]["inventory_stable"])
+        self.assertEqual(manifest["archive_snapshot"]["sha256"], "a" * 64)
+        self.assertEqual(manifest["latest_complete_state"]["sha256"], "b" * 64)
+        self.assertNotIn("features", manifest)
+        self.assertEqual(manifest["archive_snapshot"]["change_counts"]["added"], 2)
+
+    def test_national_manifest_rejects_unreconciled_inventory(self):
+        result = snapshot("2026-11-28T05:47:00Z", [feature(1)])
+        diagnostics = {
+            "object_id_count": 2,
+            "feature_count": 1,
+            "inventory_checks": 2,
+            "inventory_stable": True,
+            "missing_after_retry": 1,
+            "duplicate_feature_ids": 0,
+            "unexpected_feature_ids": 0,
+        }
+        with self.assertRaisesRegex(RuntimeError, "Refusing to create a complete national manifest"):
+            build_snapshot_manifest(
+                result=result,
+                diagnostics=diagnostics,
+                archive_path="data/national/snapshots/20261128T054700Z.json.gz",
+                archive_format="full",
+                archive_bytes=1234,
+                archive_sha256="a" * 64,
+                latest_bytes=2345,
+                latest_sha256="b" * 64,
+                change_counts={"added": 1, "updated": 0, "removed": 0},
+            )
+
     def test_delta_round_trip_add_update_remove(self):
         first = snapshot("2026-01-01T05:00:00Z", [feature(1), feature(2)])
         second = snapshot("2026-01-02T05:00:00Z", [feature(1, status="B"), feature(3)])

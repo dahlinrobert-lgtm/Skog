@@ -375,3 +375,6 @@ PR [#604](https://github.com/dahlinrobert-lgtm/Skog/pull/604) mergades 2026-11-2
 ### AZ-06 – Nationellt avverkningsarkiv (planerad, ej skapad)
 
 Föreslagen container: `skogsstyrelsen-national-harvest` i `stskogkolldata` / `swedencentral`. Separata GitHub OIDC-writer- och reader-identiteter med containeravgränsad RBAC föreslås i `docs/NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md`. Resource Group, container, identiteter, federerade credentials, GitHub environment och rolltilldelningar är inte verifierade eller skapade. Ingen källdata har laddats upp. Gemensam Storage Account-scope-identitet ska inte återanvändas eller ändras. Permanent historisk lagring kräver separat rättighetsbedömning.
+
+
+| 2026-11-28 | Förberett litet `data/national/latest-manifest.json` för det nationella avverkningsarkivet. Manifestet avses innehålla nationellt scope, kompletthets-/inventeringsbevis, snapshot- och latest-referenser, byteantal och SHA-256 utan featurepayload. PR är öppen; inget manifest har ännu skapats av en livekörning och PM-adaptern är ännu inte ansluten till denna manifestväg. | Skog PR för nationellt snapshotmanifest – under granskning |
