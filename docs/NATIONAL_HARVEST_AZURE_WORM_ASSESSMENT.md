@@ -165,3 +165,12 @@ En låst policy ska inte användas som ett experimentellt sätt att upptäcka re
 ---
 
 **Dokumentationsstatus:** Bedömning och testplan dokumenterade. Ingen Azure-policy har skapats, ändrats eller låsts. Inga riktiga Skogsstyrelsen-data har laddats upp.
+
+
+## 10. Genomförd aktivering – olåst en-dagars container-WORM (2026-11-28)
+
+Efter uttryckligt godkännande och ny read-only-förkontroll skapades policyn för stskogkolldata/skogsstyrelsen-national-harvest med Azure CLI. Skapanderesultat och separat read-back bekräftar immutabilityPeriodSinceCreationInDays=1, state=Unlocked och append-write-inställningar null. Policy ETag: 8df4d86f534b96a.
+
+Policyn gäller hela containern, även de sex befintliga syntetiska objekten. Inga riktiga källdata har laddats upp. Inga blobbar har raderats, policyn har inte låsts och inga konto-/RBAC-/nätverks-/produktionsinställningar har ändrats. Olåst container-WORM skyddar mot overwrite men ger inte delete-skydd.
+
+**Återstår:** köra ett syntetiskt negativt overwrite-test som kräver felkoden BlobImmutableDueToPolicy och verifierar att originalbytes är oförändrade, därefter reader-baserad manifest-/SHA-256-/restore-audit. Policyn ska inte låsas eller tas bort utan separat beslut.

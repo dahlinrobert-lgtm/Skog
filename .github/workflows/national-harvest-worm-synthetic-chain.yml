@@ -63,6 +63,57 @@ jobs:
               --output none
           done < <(find "$ROOT" -type f -print0 | sort -z)
 
+      - name: Verify server-side WORM overwrite denial
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACCOUNT="stskogkolldata"
+          CONTAINER="skogsstyrelsen-national-harvest"
+          ROOT="$RUNNER_TEMP/worm-fixture"
+          BLOB="synthetic/worm-chain-${GITHUB_RUN_ID}/latest.json.gz"
+          ORIGINAL="$ROOT/latest.json.gz"
+          TAMPERED="$RUNNER_TEMP/worm-overwrite-attempt.bin"
+          READBACK="$RUNNER_TEMP/worm-overwrite-readback.bin"
+
+          # Allow the container-level policy to propagate before the negative test.
+          sleep 40
+          printf 'synthetic WORM overwrite probe %s\n' "$GITHUB_RUN_ID" > "$TAMPERED"
+
+          set +e
+          OVERWRITE_OUTPUT="$(az storage blob upload \
+            --account-name "$ACCOUNT" \
+            --container-name "$CONTAINER" \
+            --name "$BLOB" \
+            --file "$TAMPERED" \
+            --auth-mode login \
+            --overwrite true \
+            --only-show-errors \
+            --output none 2>&1)"
+          OVERWRITE_STATUS=$?
+          set -e
+
+          if [ "$OVERWRITE_STATUS" -eq 0 ]; then
+            echo "FAIL: Azure accepted an overwrite while container WORM should be active."
+            exit 1
+          fi
+          if ! grep -q "BlobImmutableDueToPolicy" <<< "$OVERWRITE_OUTPUT"; then
+            echo "FAIL: overwrite failed, but not with the expected WORM policy error."
+            printf '%s\n' "$OVERWRITE_OUTPUT"
+            exit 1
+          fi
+
+          az storage blob download \
+            --account-name "$ACCOUNT" \
+            --container-name "$CONTAINER" \
+            --name "$BLOB" \
+            --file "$READBACK" \
+            --auth-mode login \
+            --overwrite true \
+            --only-show-errors \
+            --output none
+          cmp "$ORIGINAL" "$READBACK"
+          echo "PASS: Azure rejected overwrite with BlobImmutableDueToPolicy and original bytes remained unchanged."
+
       - name: Read back every object and verify byte-for-byte restore
         shell: bash
         run: |

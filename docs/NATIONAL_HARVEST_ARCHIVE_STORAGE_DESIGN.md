@@ -309,3 +309,17 @@ Cloud Shell-förkontrollen och reader-inventering #5 har verifierat aktuellt Azu
 ---
 
 **Nästa konkreta steg:** presentera en separat beslutspunkt för kort olåst container-level WORM-policy med retention, påverkan på alla sex blobbar, testfönster, overwrite-negativtest och restore-plan. Kräv uttryckligt godkännande innan policy skapas. Ingen låst policy ingår.
+
+
+## 16. Olåst container-level WORM-policy aktiverad – overwrite-test återstår (2026-11-28)
+
+Efter separat godkännande skapades en container-level time-based immutability policy för stskogkolldata/skogsstyrelsen-national-harvest.
+
+- Förkontroll omedelbart före aktivering: rätt subscription/account/container; hasImmutabilityPolicy=false, hasLegalHold=false, container privat och lease Available/Unlocked.
+- Azure CLI create och efterföljande read-back bekräftade retention 1 dag, state=Unlocked, append-write flags null. Policy ETag: 8df4d86f534b96a.
+- Policyn omfattar hela containern och därmed även de sex befintliga syntetiska blobbarna. Ingen riktig källdata fanns i den dokumenterade reader-inventeringen.
+- Ingen låsning, blob-delete, cleanup, RBAC-/konto-/nätverksändring eller produktionsmigrering har genomförts.
+
+**Teknisk status:** policykonfiguration verifierad; server-side overwrite-skydd ännu ej verifierat. Olåst container-WORM ger inte delete-skydd. Delete denial från writer-identitet ska fortsatt klassas som RBAC.
+
+**Nästa steg:** workflowet ska efter uppladdning av en ny syntetisk kedja vänta minst 40 sekunder, försöka skriva ändrade bytes till samma latest.json.gz-blob med overwrite aktiverat, kräva felkod BlobImmutableDueToPolicy, och läsa tillbaka originalet för cmp-verifiering. Därefter full manifest/SHA-256/restore-audit med reader. Policyn ska inte låsas eller tas bort som del av detta test.
