@@ -33,7 +33,7 @@ export function summarizeLayerMetadata(layer) {
 
 export function validateIdInventory({ countBefore, countAfter, objectIds }) {
   const validArray = Array.isArray(objectIds);
-  const ids = validArray ? objectIds.map(value => String(value)).filter(value => value.trim() !== "") : [];
+  const ids = validArray ? objectIds.filter(value => value !== null && value !== undefined).map(value => String(value)).filter(value => value.trim() !== "") : [];
   const unique = new Set(ids);
   const duplicates = ids.length - unique.size;
   const stableCount = Number.isInteger(countBefore) && countBefore >= 0 && countBefore === countAfter;
