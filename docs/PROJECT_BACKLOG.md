@@ -506,10 +506,10 @@ Båda körningarna var diagnostics-only, utan persistence. De 36 kompletta manif
 **Nästa steg:** verifiera run #148 och dess eventuella data-PR; därefter körs/avvaktas nästa read-only inventory för att bekräfta att sju manuellt kuraterade profiler läses in. Inventory #45 föregår PM-PR #105/#106.
 
 
-### PM-023 – read-only fördiagnostik för planerade avverkningsanmälningar (2026-11-28)
+### PM-023 – read-only ArcGIS-diagnostik och nästa pagineringstest (2026-11-28)
 
-[PR #772](https://github.com/dahlinrobert-lgtm/Skog/pull/772) är mergad i commit c9dfc871cb77f93804327c198cbf7fe0eff41bd1. Alla fyra PR-kontroller passerade. Diagnostiken läser service-/lagermetadata och enbart OBJECTID-listan mellan två count-only-kontroller. Inga feature-attribut eller geometrier hämtas, inga snapshots skapas och källdata skrivs inte.
+PR [#772](https://github.com/dahlinrobert-lgtm/Skog/pull/772) och dokumentations-PR [#773](https://github.com/dahlinrobert-lgtm/Skog/pull/773) är mergade. Livekörning [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46197560336) avslutades `success`; fem enhetstester passerade. Rapport-artifacten visar 133 471 i count före/efter, 133 471 unika OBJECTID, 0 dubbletter och 0 saknade/tomma ID:n. Sorterad ID-SHA-256: `61651379cb3449d6c2414c34c434c7998cf389d87766293e27c99b6b9a114442`.
 
-Livekörning återstår och startas manuellt via [Planned harvest service diagnostics](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/planned-harvest-service-diagnostics.yml). Resultatet sparas som tidsbegränsad Actions-artifact. En count-/ID-matchning är endast punkt-i-tid-evidens, inte bevis på stabila ID:n mellan körningar eller en komplett feature-snapshot.
+Lagret annonserar `maxRecordCount=2000`, `supportsPagination=true` och `supportsOrderBy=true`; edit tracking, timeInfo och GlobalID saknas/null. Diagnostiken använde `returnIdsOnly=true` och hämtade inga feature-attribut eller geometrier. Den verifierar alltså inte faktisk feature-paginering, full snapshot eller ID-stabilitet mellan olika körningar. `Inkomdatum` är inte verifierat som ändringstid.
 
-Historisk verifiering från run #6 visar 132 594 poster och en tidigare bounded probe på 300 poster/tre sidor (complete_scan=false). Inkomdatum ska fortsatt inte beskrivas som ändringstid utan separat källbevis. Nästa beslut om fullständig paginering tas först efter granskning av live-resultatet. Fullscan får inte ersätta senaste kompletta snapshot vid partial/failed och får inte skapa frånvaroevidens.
+**Nästa steg:** separat begränsat read-only feature-pagineringstest med fast OBJECTID-sortering, test av sidgränser/luckor/överlapp/dubbletter, count före/efter och två identiska genomläsningar. Full featurehämtning och arkivering avvaktar. Partial/failed får aldrig ersätta senaste kompletta snapshot eller skapa frånvaroevidens. Rättigheter för historisk lagring, kommersiell användning, kundvisning och aviseringar bedöms separat.
