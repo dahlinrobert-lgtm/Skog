@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Read-only integrity and storage benchmark for the national harvest archive."""
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+try:
+    from scripts.monitor_national import apply_delta, canonical_hash, feature_map, read_gzip_json
+except ModuleNotFoundError:  # direct execution from the scripts/ directory
+    from monitor_national import apply_delta, canonical_hash, feature_map, read_gzip_json
+
+
+def read_raw(path: Path) -> tuple[dict[str, Any], int]:
+    with gzip.open(path, "rb") as stream:
+        payload = stream.read()
+    value = json.loads(payload.decode("utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"{path.name}: top-level JSON value is not an object")
+    return value, len(payload)
+
+
+def audit_archive(data_dir: Path) -> dict[str, Any]:
+    snapshots_dir = data_dir / "snapshots"
+    latest_path = data_dir / "latest.json.gz"
+    if not snapshots_dir.is_dir():
+        raise RuntimeError(f"Snapshot directory not found: {snapshots_dir}")
+    if not latest_path.is_file():
+        raise RuntimeError(f"Latest file not found: {latest_path}")
+
+    files = sorted(snapshots_dir.glob("*.json.gz"))
+    if not files:
+        raise RuntimeError("No dated snapshots found")
+
+    states: dict[str, dict[str, Any]] = {}
+    rows: list[dict[str, Any]] = []
+    errors: list[str] = []
+    seen_checked_at: set[str] = set()
+
+    for path in files:
+        try:
+            raw, uncompressed_bytes = read_raw(path)
+        except Exception as exc:
+            errors.append(f"{path.name}: unreadable gzip/JSON: {type(exc).__name__}: {exc}")
+            continue
+
+        checked_at = str(raw.get("checked_at") or "")
+        if not checked_at:
+            errors.append(f"{path.name}: missing checked_at")
+        if checked_at in seen_checked_at:
+            errors.append(f"{path.name}: duplicate checked_at {checked_at}")
+        seen_checked_at.add(checked_at)
+
+        compressed_bytes = path.stat().st_size
+        row: dict[str, Any] = {
+            "file": path.name,
+            "checked_at": checked_at,
+            "format": raw.get("snapshot_format", "full"),
+            "compressed_bytes": compressed_bytes,
+            "uncompressed_bytes": uncompressed_bytes,
+            "compressed_mib": round(compressed_bytes / 1024 / 1024, 3),
+        }
+
+        if raw.get("snapshot_format") == "feature-delta-v1":
+            base_name = str(raw.get("base_snapshot") or "")
+            base = states.get(base_name)
+            if base is None:
+                errors.append(f"{path.name}: missing or invalid base_snapshot {base_name!r}")
+                rows.append(row)
+                continue
+            delta = raw.get("feature_delta") or {}
+            before_count = len(feature_map(base))
+            declared_before = delta.get("feature_count_before")
+            if declared_before != before_count:
+                errors.append(
+                    f"{path.name}: feature_count_before={declared_before}, reconstructed base has {before_count}"
+                )
+            try:
+                state = apply_delta(base, raw)
+            except Exception as exc:
+                errors.append(f"{path.name}: delta apply failed: {type(exc).__name__}: {exc}")
+                rows.append(row)
+                continue
+            after_count = len(feature_map(state))
+            declared_after = delta.get("feature_count_after")
+            if declared_after != after_count:
+                errors.append(
+                    f"{path.name}: feature_count_after={declared_after}, reconstructed state has {after_count}"
+                )
+            row.update({
+                "base_snapshot": base_name,
+                "added": len(delta.get("added") or []),
+                "updated": len(delta.get("updated") or []),
+                "removed": len(delta.get("removed") or []),
+                "feature_count_before": before_count,
+                "feature_count_after": after_count,
+            })
+        else:
+            cuts = raw.get("cutting_notifications") or {}
+            if not isinstance(cuts.get("features"), list):
+                errors.append(f"{path.name}: full snapshot has no feature list")
+                rows.append(row)
+                continue
+            state = raw
+            row.update({
+                "feature_count_before": None,
+                "feature_count_after": len(feature_map(state)),
+                "added": None,
+                "updated": None,
+                "removed": None,
+            })
+
+        states[path.name] = state
+        row["reconstructed_state_sha256"] = canonical_hash(state)
+        rows.append(row)
+
+    try:
+        latest, latest_uncompressed_bytes = read_raw(latest_path)
+        latest_features = feature_map(latest)
+        latest_hash = canonical_hash(latest)
+    except Exception as exc:
+        errors.append(f"latest.json.gz: unreadable: {type(exc).__name__}: {exc}")
+        latest = {}
+        latest_features = {}
+        latest_hash = ""
+
+    valid_rows = [row for row in rows if row["file"] in states]
+    valid_rows.sort(key=lambda row: row["checked_at"] or row["file"])
+    latest_archive = states.get(valid_rows[-1]["file"]) if valid_rows else None
+    latest_matches_archive = bool(latest_archive is not None and canonical_hash(latest_archive) == latest_hash)
+    if latest_archive is not None and not latest_matches_archive:
+        errors.append("latest.json.gz does not match the last reconstructed dated archive state")
+
+    full_rows = [row for row in valid_rows if row["format"] != "feature-delta-v1"]
+    delta_rows = [row for row in valid_rows if row["format"] == "feature-delta-v1"]
+    total_compressed = sum(row["compressed_bytes"] for row in rows)
+    total_uncompressed = sum(row["uncompressed_bytes"] for row in rows)
+    total_delta_bytes = sum(row["compressed_bytes"] for row in delta_rows)
+    total_full_bytes = sum(row["compressed_bytes"] for row in full_rows)
+    latest_size = latest_path.stat().st_size if latest_path.exists() else 0
+
+    return {
+        "status": "failed" if errors else "ok",
+        "data_dir": str(data_dir),
+        "snapshot_file_count": len(files),
+        "valid_snapshot_count": len(valid_rows),
+        "full_snapshot_count": len(full_rows),
+        "delta_snapshot_count": len(delta_rows),
+        "feature_count_latest": len(latest_features),
+        "latest_compressed_bytes": latest_size,
+        "latest_uncompressed_bytes": latest_uncompressed_bytes if latest else None,
+        "dated_snapshots_compressed_bytes": total_compressed,
+        "dated_snapshots_uncompressed_bytes": total_uncompressed,
+        "dated_full_compressed_bytes": total_full_bytes,
+        "dated_delta_compressed_bytes": total_delta_bytes,
+        "latest_matches_last_dated_snapshot": latest_matches_archive,
+        "latest_state_sha256": latest_hash,
+        "snapshots": rows,
+        "errors": errors,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", type=Path, default=Path("data/national"))
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    report = audit_archive(args.data_dir)
+    rendered = json.dumps(report, ensure_ascii=False, indent=2)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(rendered + "\n", encoding="utf-8")
+    print(rendered)
+    return 0 if report["status"] == "ok" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
