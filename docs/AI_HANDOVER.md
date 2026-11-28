@@ -1,6 +1,6 @@
 # Skog / Skogskoll – överlämning för fortsatt arbete
 
-**Senast uppdaterad:** 2026-11-27  
+**Senast uppdaterad:** 2026-11-28  
 **Syfte:** Detta dokument är en kompakt startpunkt för fortsatt utveckling, även när arbetet fortsätter i en ny ChatGPT-chatt.
 
 > Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
@@ -2934,3 +2934,24 @@ Projektledarrepots [PR #114](https://github.com/dahlinrobert-lgtm/skogskoll-proj
 **Kvarstående verifiering:** kör en ny manuell read-only inventory från PM-repots `main` med `manage_alert_issue=false`. Granska artifacten och kontrollera att freshness-fältet finns för samtliga 53 registrerade källor och att källor med okänd/manuell kadens får rätt status. GitHub-integrationen i denna arbetsyta har ingen workflow-dispatch-åtgärd; körningen behöver startas via [Project manager inventory workflow](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/workflows/project-manager-inventory.yml).
 
 **Dokumentationsbedömning:** `docs/AI_HANDOVER.md` uppdateras eftersom PM-027:s funktionalitet och nästa verifieringssteg har ändrats. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` är Assessed – no update required: inga källor, källdata, datatäckningar, insamlingsflöden eller rättighetsbedömningar ändrades av PM-dashboardens aktualitetsfunktion.
+
+
+## PM-027 – verifiering av källspecifik freshness i read-only inventory #55 (2026-11-28)
+
+Projektledarens inventory [run #55](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46193168737) kördes från PM-repots `main` (commit `ce89046d1c9d0e1c4c238408cc71d99679c418f1`) och avslutades `completed/success`. Collector-jobbet passerade 129 Python-tester, `node --check dashboard/app.js`, read-only-tokenkontroll, separat Azure OIDC-inloggning för Police-arkivets läsidentitet, insamling av 3/3 registrerade repos och artifact-upload. Den write-enabled centrala alert-jobben var `skipped`.
+
+Inventory-artifact [project-manager-inventory-46193168737](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46193168737/artifacts/15282259339), artifact ID `15282259339`, SHA-256 `87697f877430cdf9fa7bb585589262faa752c11c6f5cffb89e6c5a7aa07eb835`, innehåller `dashboard-data.json`. Den är observerad `2026-11-28T21:45:34.748650Z` och läser källregistret från Skog `main`, commit `2ec0cff4477e70e1ed2cb472ed45cb2b92520c55`.
+
+**Verifierat resultat:**
+- Freshness-fält finns för samtliga **53/53** registrerade källor; inga källrader tappades.
+- **9/53** källor har adapterevidens och **44/53** saknar källspecifik snapshotadapter. Täckningsstatus är därför korrekt `adapter_coverage_incomplete`, inte komplett.
+- Freshnessfördelning: **7 fresh**, **2 stale**, **10 not_scheduled**, **34 unknown**.
+- De två driftvarningarna är Skogsstyrelsens avverkningsanmälningar (146,3 h mot 12 h) och Länsstyrelsens publika diarium (287,16 h mot 48 h).
+- Källor utan verifierad komplett snapshot får inte färskstatus enbart från senaste workflow-försök. Saknad adapter/tidsstämpel och okänd eller ej stödd kadens förblir `unknown`; manuella/on-demand- och produktversionsstyrda poster blir `not_scheduled`.
+- Inventoryn var read-only: `source_feature_data_downloaded=false`, `source_repository_writes=false`; inga källfiler eller kundpublicering ändrades.
+
+**Viktig avgränsning för fortsatt granskning:** `skogsstyrelsen.harvest_notifications` visar som senaste kompletta snapshot en 165-posters Gräsmyr 10 km-pilot från 2026-11-22, medan senaste workflow-försöket pekar på nationella `national-monitor.yml` run #10 (2026-11-28). Freshnessvärdet 146,3 h gäller alltså den adapter som i nuläget läser Gräsmyr-pilotens manifest; det får inte tolkas som en bedömning av det separata nationella avverkningsarkivet. Källans scope-/kadensmodell behöver granskas innan dashboarden används för att jämföra dessa två flöden.
+
+**Nästa steg:** avgränsa och korrigera (om nödvändigt) harvest-adaptern så att nationellt arkiv och Gräsmyr-pilot inte blandas i samma freshness-bedömning. Därefter granska varför diariets senaste kompletta intervall är äldre än senaste lyckade sökförsök. Behåll 44 adapterlösa källor som `unknown` tills faktisk evidens och separata adapters finns. Ingen utökning av adaptertäckning ska ske genom antaganden.
+
+**Dokumentationsstatus:** Documented – post-merge inventory #55 och artifactgranskning verifierar freshness-fält för 53 källor; två scope-/aktualitetsfrågor kvarstår.
