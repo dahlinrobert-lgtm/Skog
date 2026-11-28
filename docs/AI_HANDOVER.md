@@ -2860,3 +2860,27 @@ Jobbet `synthetic-chain` (ID `141095053338`) genomförde samtliga steg framgång
 **Begränsningar och skyddsräcken:** testet bevisar inte WORM-delete-skydd eftersom policyn är olåst. Writer-rollens delete-denial är RBAC. Ingen blob har raderats, policyn har inte låsts eller tagits bort, ingen riktig Skogsstyrelsen-data har laddats upp och inga RBAC-/konto-/nätverks-/Git-publicerings-/produktionsinställningar har ändrats.
 
 **Nästa steg:** separat read-only reader-inventering efter run #3 för att kontrollera exakt antal och namn på nya syntetiska objekt. Därefter separat beslut om hur den olåsta policyn ska hanteras. Låsning, policyborttagning och cleanup kräver separata uttryckliga beslut.
+
+
+## Nationellt avverkningsarkiv – post-test reader-inventering verifierad (2026-11-28)
+
+[National harvest archive Azure reader read-only inventory #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46183045642) avslutades `completed/success`. Jobbet `reader-inventory` (ID `141096723438`) använde dedikerad reader-OIDC och genomförde endast läsoperationer.
+
+Inventeringen visade exakt 11 BlockBlob-objekt:
+- De sex tidigare dokumenterade objekten: fem under `synthetic/worm-chain-46181104835/` och `synthetic/writer-oidc-smoke-46175605189.txt`.
+- De fem nya objekten under `synthetic/worm-chain-46182519266/`: `latest.json.gz` (393 byte), `manifest.json` (1 320 byte) och tre snapshots (380, 500 respektive 503 byte).
+- Inga ytterligare objekt redovisades.
+
+Reader-identiteten kunde även läsa containerstatus via ARM read-only:
+- `hasImmutabilityPolicy=true`.
+- `immutabilityPeriodSinceCreationInDays=1`.
+- `state=Unlocked`.
+- `hasLegalHold=false`, legal-hold tags tomma.
+- Container lease `Available`; `publicAccess=None`.
+- Policy ETag fortsatt `8df4d86f534b96a`; ingen policyändring skedde i inventeringen.
+
+**Slutsats:** reader/writer-separationen fungerar för den avsedda läs-/skrivuppdelningen; reader kan inventera alla 11 objekt och verifiera policy-/legal-hold-status utan att få skrivbehörighet. Tillsammans med test #3 är syntetisk upload, server-side overwrite denial, readback, manifest-/SHA-256-audit och restore verifierade.
+
+**Skyddsräcken:** inventory #6 gjorde ingen upload, overwrite, delete eller policy-/roll-/kontoperation. Ingen riktig Skogsstyrelsen-data har laddats upp. Policyn är fortsatt olåst och aktiv. Olåst container-WORM ger inte delete-skydd.
+
+**Nästa beslut:** besluta separat om den olåsta en-dagars policyn ska lämnas aktiv för fortsatt teknisk utvärdering eller tas bort efter granskning av retentioneffekten. Ingen låsning, borttagning, cleanup, källdataflytt eller produktionsmigrering är godkänd genom inventeringen. Permanent historisk lagring, kommersiell användning och kundvisning kräver fortsatt separat rättighetsbedömning.
