@@ -70,7 +70,7 @@ jobs:
           ACCOUNT="stskogkolldata"
           CONTAINER="skogsstyrelsen-national-harvest"
           ROOT="$RUNNER_TEMP/worm-fixture"
-          BLOB="synthetic/worm-chain-\${GITHUB_RUN_ID}/latest.json.gz"
+          BLOB="synthetic/worm-chain-${GITHUB_RUN_ID}/latest.json.gz"
           ORIGINAL="$ROOT/latest.json.gz"
           TAMPERED="$RUNNER_TEMP/worm-overwrite-attempt.bin"
           READBACK="$RUNNER_TEMP/worm-overwrite-readback.bin"
