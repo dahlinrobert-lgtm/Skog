@@ -221,3 +221,8 @@ Kodsökning på aktuell main identifierade endast producenten scripts/monitor_na
 De befintliga lokala pilotflödena använder i stället data/latest.json/data/latest_web.json; AFO-dashboarden använder data/national_afo_dashboard.json från alg-grasmyr. Dessa är separata produkter och får inte påverkas av migreringen.
 
 Detta är endast en inventering av indexerad kod i detta repo. Externa konsumenter och andra repos är inte täckta. Slutsatsen är därför att en liten manifestpekare kan utredas, inte att latest-payloaden kan tas bort redan nu. Producent, audit, workflow och tester måste migreras tillsammans med versionssatt manifestformat och verifierad restore. Befintlig Git-publicering ska fortsätta oförändrad tills Azure-pilotens write/readback/audit/restore är godkänd.
+
+
+## 11. Separat Azure-identitet och container-RBAC – designförslag (2026-11-28)
+
+Efter konsumentinventeringen i avsnitt 10 finns ett separat designförslag i [NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md](NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md). Förslaget använder separata OIDC-identiteter för skrivning respektive audit/restore och begränsar behörigheten till en dedikerad container. Writer-rollen ska sakna delete-behörighet; exakta Azure `dataActions` måste verifieras med negativa tester innan tilldelning. Resource Group, container, identiteter, RBAC och GitHub environment är ännu inte skapade eller live-verifierade. Befintlig gemensam identitet och nuvarande Git-publicering lämnas oförändrade. Nästa steg är Azure-inventering och uttryckligt godkännande före någon resursändring.
