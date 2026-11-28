@@ -65,6 +65,8 @@ def read_ids(session: requests.Session) -> list[int]:
 
 
 def deterministic_sample(ids: list[int], sample_size: int) -> list[int]:
+    if sample_size > 1000:
+        raise ValueError("sample_size must not exceed 1000")
     if not ids:
         raise RuntimeError("Cannot sample an empty ID inventory")
     if sample_size < 2:
@@ -80,6 +82,8 @@ def deterministic_sample(ids: list[int], sample_size: int) -> list[int]:
 
 
 def fetch_sample(session: requests.Session, ids: list[int], batch_size: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    if batch_size > 250:
+        raise ValueError("batch_size must not exceed 250")
     if batch_size < 1:
         raise ValueError("batch_size must be positive")
     features_by_id: dict[int, dict[str, Any]] = {}
@@ -128,6 +132,10 @@ def fetch_sample(session: requests.Session, ids: list[int], batch_size: int) -> 
 
 
 def run_diagnostic(sample_size: int = 400, batch_size: int = 100, session: requests.Session | None = None) -> dict[str, Any]:
+    if sample_size < 2 or sample_size > 1000:
+        raise ValueError("sample_size must be between 2 and 1000")
+    if batch_size < 1 or batch_size > 250:
+        raise ValueError("batch_size must be between 1 and 250")
     own_session = session is None
     session = session or requests.Session()
     session.headers.update({"User-Agent": USER_AGENT})
