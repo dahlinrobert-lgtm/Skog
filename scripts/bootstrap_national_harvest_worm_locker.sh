@@ -44,25 +44,9 @@ JSON
 az ad app federated-credential create --id "$APP_OBJECT_ID" --parameters "@$FEDERATED_FILE" --output none
 rm -f "$FEDERATED_FILE"
 
-ROLE_FILE="$(mktemp)"
-cat > "$ROLE_FILE" <<JSON
-{
-  "Name": "$ROLE_NAME",
-  "IsCustom": true,
-  "Description": "List/read blobs, read the target container and immutability policy, and lock that policy only. No blob write/delete or policy mutation other than lock.",
-  "Actions": [
-    "Microsoft.Storage/storageAccounts/blobServices/containers/read",
-    "Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies/read",
-    "Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies/lock/action"
-  ],
-  "NotActions": [],
-  "DataActions": [\n    "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read"\n  ],
-  "NotDataActions": [],
-  "AssignableScopes": ["/subscriptions/$SUBSCRIPTION_ID"]
-}
-JSON
+ROLE_FILE="config/azure/skog-national-harvest-worm-locker-role.json"
+test -f "$ROLE_FILE"
 az role definition create --role-definition "@$ROLE_FILE" --output none
-rm -f "$ROLE_FILE"
 ROLE_ID="$(az role definition list --name "$ROLE_NAME" --query '[0].name' -o tsv)"
 az role assignment create --assignee-object-id "$SP_OBJECT_ID" --assignee-principal-type ServicePrincipal --role "$ROLE_ID" --scope "$SCOPE" --output none
 
