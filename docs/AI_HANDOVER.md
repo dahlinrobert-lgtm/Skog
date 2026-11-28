@@ -2959,7 +2959,7 @@ Inventory-artifact [project-manager-inventory-46193168737](https://github.com/da
 
 ## 2026-11-28 – nationellt metadata-manifest för avverkningsarkivet (PR under granskning)
 
-Skog PR [#<escape>PR_NUMBER</escape>](https://github.com/dahlinrobert-lgtm/Skog/pulls) förbereder ett litet `data/national/latest-manifest.json` som publiceras efter att både daterad arkivfil och `latest.json.gz` har skrivits. Manifestet innehåller käll-/produkt-ID, snapshot-ID och UTC-tid, `scope.type=national`, kompletthetsbevis från två stabila ID-inventeringar, antal, arkivtyp (full/delta), filreferenser, byteantal och SHA-256 för daterad snapshot samt senaste kompletta tillstånd. Featuredata bäddas inte in i manifestet.
+Skog PR [#769](https://github.com/dahlinrobert-lgtm/Skog/pull/769) förbereder ett litet `data/national/latest-manifest.json` som publiceras efter att både daterad arkivfil och `latest.json.gz` har skrivits. Manifestet innehåller käll-/produkt-ID, snapshot-ID och UTC-tid, `scope.type=national`, kompletthetsbevis från två stabila ID-inventeringar, antal, arkivtyp (full/delta), filreferenser, byteantal och SHA-256 för daterad snapshot samt senaste kompletta tillstånd. Featuredata bäddas inte in i manifestet.
 
 Manifestbyggaren failar stängt om inventeringen inte är stabil, antalen inte stämmer, saknade/duplicerade/oväntade ID:n inte är noll eller två inventeringskontroller saknas. Manifestet skrivs atomiskt först efter lyckad komplett insamling och båda gzip-filerna. Workflowet ska publicera manifestet tillsammans med arkivuppdateringen.
 
