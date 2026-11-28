@@ -82,3 +82,21 @@ GitHub Actions schemalagda körningar kan försenas. Därför är måldatumet ti
 5. Aktivera den schemalagda låsningen först när identitet, behörighet, villkor och workflow är granskade.
 
 **Ingen automatisk låsning är aktiv genom denna dokumentation. Ingen Azure-konfiguration har ändrats av denna dokumentationsändring.**
+
+
+## 8. Förberedd fail-closed-automation (2026-11-28)
+
+En implementeringsgren `feat/national-harvest-worm-auto-lock` förbereder följande komponenter:
+
+- `data/national_harvest_worm_lock_baseline.json`: exakt baslinje från reader inventory #6 med policy-ETag och alla 11 blobbar, inklusive namn, storlek, blob-ETag och typ.
+- `scripts/national_harvest_worm_lock_guard.py`: fail-closed-villkorskontroll. Den tillåter `READY` först 2026-12-28 eller senare och endast när policy, retention, legal hold, lease, publik åtkomst och hela blobinventeringen matchar baslinjen.
+- `tests/test_national_harvest_worm_lock_guard.py`: regressionstester för datumgrind, policy-/ETag-avvikelse, ändrad retention, nya/saknade/ändrade blobbar, legal hold, lease och publik åtkomst.
+- `config/azure/skog-national-harvest-worm-locker-role.json`: custom role med endast container-read, immutability-policy-read, policy-lock-action samt blob-read för inventering. Inga write/delete/dataändringsbehörigheter.
+- `scripts/bootstrap_national_harvest_worm_locker.sh`: manuell engångsbootstrap för separat Entra-app/service principal, GitHub OIDC federated credential och container-scope role assignment.
+- `.github/workflows/national-harvest-worm-auto-lock.yml`: PR-tester, säker avbrytning när OIDC-variabel saknas, daglig schemaläggning och villkorad låsning från tidigast 2026-12-28. Låsningen använder aktuell policy-ETag som `--if-match` och läser tillbaka `Locked` samt oförändrad retention.
+
+**Viktigt:** detta är ännu en öppen utvecklingsgren, inte en aktiv låsning. Azure-identiteten/rolltilldelningen har inte skapats eftersom denna arbetsmiljö saknar direkt Azure-kontrollplansanslutning. Bootstrap-scriptet är förberett för manuell körning i Azure Cloud Shell efter granskning. När det har körts ska dess utskrivna `AZURE_WORM_LOCK_CLIENT_ID` läggas som **repository-level Actions variable** `AZURE_WORM_LOCK_CLIENT_ID` i GitHub. Workflow-jobbet använder samtidigt GitHub Environment `national-harvest-worm-lock`, vilket måste matcha OIDC-federationens subject. Ingen client secret behövs; autentisering sker via OIDC.
+
+Rollen behöver `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read` som DataAction för att kunna lista och jämföra inventeringen. Den kan därmed även läsa blobinnehåll inom den exakta container-scope:n, men den kan inte skriva eller radera blobbar. Policy-låsningen är den enda policyändring den får göra. Detta är den minsta behörighet som den nuvarande lösningen har identifierat för att göra inventering och låsning i samma OIDC-jobb.
+
+**Kvar före aktivering:** granska PR och tester; kör från repo-roten `bash scripts/bootstrap_national_harvest_worm_locker.sh` i Azure Cloud Shell med ett konto som har nödvändiga Entra-appregistreringsrättigheter samt Owner/Role Based Access Administrator för roll/assignment; verifiera federated credential och role assignment read-only; konfigurera repository-level Actions variable `AZURE_WORM_LOCK_CLIENT_ID`; kör workflow manuellt före måldatumet för att verifiera säker `WAIT`-status. Ingen faktisk låsning får testas före måldatumet.

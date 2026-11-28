@@ -2884,3 +2884,19 @@ Reader-identiteten kunde även läsa containerstatus via ARM read-only:
 **Skyddsräcken:** inventory #6 gjorde ingen upload, overwrite, delete eller policy-/roll-/kontoperation. Ingen riktig Skogsstyrelsen-data har laddats upp. Policyn är fortsatt olåst och aktiv. Olåst container-WORM ger inte delete-skydd.
 
 **Nästa beslut:** besluta separat om den olåsta en-dagars policyn ska lämnas aktiv för fortsatt teknisk utvärdering eller tas bort efter granskning av retentioneffekten. Ingen låsning, borttagning, cleanup, källdataflytt eller produktionsmigrering är godkänd genom inventeringen. Permanent historisk lagring, kommersiell användning och kundvisning kräver fortsatt separat rättighetsbedömning.
+
+
+## 2026-11-28 – Villkorad WORM auto-lock för nationella avverkningsarkivet
+
+PR #764 är mergad. Beslutet är att behålla den befintliga container-level WORM-policyn olåst under en månads utvärdering och låsa den automatiskt tidigast 2026-12-28 endast om samtliga förutsättningar är oförändrade. Policyn är fortfarande retention 1 dag, state `Unlocked`, ETag `8df4d86f534b96a`. Ingen automatisk låsning är ännu aktiv.
+
+Utvecklingsbranch `feat/national-harvest-worm-auto-lock` förbereder:
+- exakt 11-objektsinventering från reader run #6 som JSON-baslinje,
+- fail-closed Python-guard och regressionstester,
+- separat container-scope custom role för blob read/list, container/policy read och endast policy lock,
+- Azure Cloud Shell bootstrap-script för dedikerad Entra-app/service principal och GitHub OIDC,
+- GitHub Actions-workflow med daglig kontroll, datumgrind, dubbla inventerings-/policykontroller, ETag `--if-match` och readback efter låsning.
+
+Azure-anslutning finns inte tillgänglig i denna arbetsmiljö. Därför har ingen Entra-app, service principal, federated credential eller Azure role assignment skapats. Bootstrap-scriptet måste köras manuellt i Azure Cloud Shell. Därefter ska `AZURE_WORM_LOCK_CLIENT_ID` sättas som repository-level Actions variable i GitHub. Workflow-jobbet använder GitHub Environment `national-harvest-worm-lock` för OIDC-subject och skippar säkert om repository-variabeln saknas. Ingen Azure-konfiguration har ändrats i denna utvecklingsgren.
+
+Se [NATIONAL_HARVEST_WORM_AUTO_LOCK_PLAN.md](NATIONAL_HARVEST_WORM_AUTO_LOCK_PLAN.md) för exakta grindar, baseline och instruktioner. Källstatus och dataöversikt har inte ändrats eftersom inga datakällor eller produktionsflöden har ändrats.

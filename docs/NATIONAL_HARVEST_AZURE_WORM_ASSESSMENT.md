@@ -206,3 +206,12 @@ Reader läste också containerstatus via ARM: immutability policy finns, retenti
 **Samlad teknisk verifiering:** syntetisk writer-upload, Azure server-side overwrite denial (`BlobImmutableDueToPolicy`), oförändrade originalbytes, manifest byte-för-byte, fyra payload-objekt med SHA-256, en full snapshot + två deltas, restore/audit `status=ok` och separat reader-inventering av samtliga objekt/policystatus är godkända.
 
 **Begränsningar och återstående beslut:** olåst container-WORM ger inte delete-skydd. Ingen riktig källdata har laddats upp. Policyn är fortfarande olåst och aktiv. Beslut krävs separat om den ska lämnas aktiv eller tas bort; varken låsning, borttagning eller cleanup ingår i denna verifiering. Permanent historisk lagring, kommersiell användning och kundvisning kräver separat rättighetsbedömning.
+
+
+## 13. Villkorad automatisk låsning efter utvärderingsmånad (2026-11-28)
+
+PR [#764](https://github.com/dahlinrobert-lgtm/Skog/pull/764) dokumenterar beslutet att behålla den olåsta en-dagars policyn under en månad och låsa den tidigast 2026-12-28 endast om policy och samtliga 11 objekt i reader inventory #6 är oförändrade. Policyn är fortsatt olåst; ingen automatisk låsning är aktiv.
+
+En separat implementering förbereds i `feat/national-harvest-worm-auto-lock`. Den använder en fryst inventeringsbaslinje, fail-closed-kontroller, en separat container-scope-identitet och ETag-villkorad låsning. Den nya rollen har ingen blob write/delete, ingen policy create/update/delete/extend och ingen legal-hold-behörighet. Den behöver endast blob-read för inventering, container-/policy-read och policy lock-action.
+
+Azure-identiteten och rolltilldelningen har ännu inte skapats; det kräver manuell körning av det granskade bootstrap-scriptet i Azure Cloud Shell eftersom arbetsmiljön saknar direkt Azure-kontrollplansanslutning. Inga Azure-resurser eller inställningar har ändrats av denna implementering.
