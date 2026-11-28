@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   guard-tests:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -40,14 +40,14 @@ jobs:
         run: python -m unittest discover -s tests -p "test_national_harvest_worm_lock*.py" -v
 
   identity-not-configured:
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.AZURE_WORM_LOCK_CLIENT_ID == ''
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.AZURE_WORM_LOCK_CLIENT_ID == '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Report that Azure OIDC bootstrap is pending
         run: echo "Safe skip: AZURE_WORM_LOCK_CLIENT_ID is not configured; no Azure login or policy operation was attempted."
 
   conditional-lock:
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.AZURE_WORM_LOCK_CLIENT_ID != ''
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.AZURE_WORM_LOCK_CLIENT_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: national-harvest-worm-lock
