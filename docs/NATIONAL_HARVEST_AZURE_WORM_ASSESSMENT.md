@@ -174,3 +174,22 @@ Efter uttryckligt godkännande och ny read-only-förkontroll skapades policyn f�
 Policyn gäller hela containern, även de sex befintliga syntetiska objekten. Inga riktiga källdata har laddats upp. Inga blobbar har raderats, policyn har inte låsts och inga konto-/RBAC-/nätverks-/produktionsinställningar har ändrats. Olåst container-WORM skyddar mot overwrite men ger inte delete-skydd.
 
 **Återstår:** köra ett syntetiskt negativt overwrite-test som kräver felkoden BlobImmutableDueToPolicy och verifierar att originalbytes är oförändrade, därefter reader-baserad manifest-/SHA-256-/restore-audit. Policyn ska inte låsas eller tas bort utan separat beslut.
+
+
+## 11. Server-side overwrite-skydd och restore verifierade – test #3 (2026-11-28)
+
+GitHub Actions [National harvest archive Azure synthetic WORM chain test #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46182519266) avslutades `completed/success`.
+
+Azure nekade försöket att skriva ändrade bytes till samma `latest.json.gz`-blob med felkoden `BlobImmutableDueToPolicy`. Därefter lästes originalet tillbaka och jämfördes byte-för-byte utan avvikelse. Detta är direkt evidens för server-side overwrite-skydd, inte endast klientens create-only-beteende eller RBAC.
+
+Efterföljande restore/audit passerade:
+- manifest byte-för-byte identiskt,
+- `status=ok`,
+- `objects_verified=4`,
+- en full snapshot och två deltas,
+- inga auditfel,
+- hela syntetiska kedjan återställd byte-för-byte.
+
+Testet använde endast syntetiska objekt under `synthetic/worm-chain-46182519266/`. Inga riktiga källdata användes eller laddades upp. Inga blobbar raderades och policyn är fortsatt olåst. Olåst container-level WORM ger inte delete-skydd.
+
+**Återstår:** separat read-only reader-inventering efter run #3 samt ett separat beslut om policyhantering efter avslutat test. Låsning, borttagning av policyn och cleanup är inte godkända genom denna verifiering.

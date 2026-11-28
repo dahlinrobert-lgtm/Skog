@@ -2842,3 +2842,21 @@ Efter separat uttryckligt godkännande skapades container-level time-based immut
 **Verifieringsstatus:** policyns existens, retention och olåsta tillstånd är verifierade. Server-side overwrite-denial är ännu inte testad. GitHub-workflowet kompletteras med ett negativt overwrite-försök som kräver Azure-felkoden BlobImmutableDueToPolicy, följt av byte-for-byte-readback av originalobjektet. Testet använder endast en unik syntetisk kedja och väntar minst 40 sekunder före försöket.
 
 **Nästa steg:** granska och mergea PR med workflowtestet, kör det manuellt och verifiera att Azure nekar overwrite på serversidan. Därefter reader-inventering och manifest-/SHA-256-/restore-audit. Lämna policyn olåst och aktiv tills dess fortsatta hantering beslutats separat. Ingen automatisk policyborttagning eller cleanup.
+
+
+## Nationellt avverkningsarkiv – Azure WORM server-side overwrite verifierat (2026-11-28)
+
+[National harvest archive Azure synthetic WORM chain test #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46182519266) avslutades `completed/success` på main efter merge av PR #759.
+
+Jobbet `synthetic-chain` (ID `141095053338`) genomförde samtliga steg framgångsrikt:
+- Byggde och lokalauditerade en syntetisk full-/deltakedja med en full snapshot och två deltas; lokal rapport `status=ok`.
+- Loggade in med dedikerad writer-OIDC och laddade upp fem objekt under prefixet `synthetic/worm-chain-46182519266/` med create-only-klientsemantik.
+- Efter 40 sekunder försökte workflowet skriva ändrade bytes till samma `latest.json.gz`-blob med `overwrite=true`.
+- Azure avvisade overwrite med exakt felkod `BlobImmutableDueToPolicy`. Workflowet läste därefter tillbaka originalblobben och `cmp` verifierade byte-identiska originalbytes. Loggen innehåller `PASS: Azure rejected overwrite with BlobImmutableDueToPolicy and original bytes remained unchanged.`
+- Samtliga objekt lästes tillbaka. Manifestet jämfördes byte-för-byte. Fixture-verifieringen rapporterade `status=ok`, `objects_verified=4`, `full_snapshot_count=1`, `delta_snapshot_count=2` och inga auditfel. Loggen bekräftar `PASS: synthetic full/delta chain restored byte-for-byte and passed archive audit.`
+
+**Slutsats:** server-side overwrite-skyddet från den olåsta container-level WORM-policyn är empiriskt verifierat för testcontainern. Azure svarade med den specifika immutability-felkoden. Syntetisk manifest-/SHA-256-audit och byte-for-byte restore passerade.
+
+**Begränsningar och skyddsräcken:** testet bevisar inte WORM-delete-skydd eftersom policyn är olåst. Writer-rollens delete-denial är RBAC. Ingen blob har raderats, policyn har inte låsts eller tagits bort, ingen riktig Skogsstyrelsen-data har laddats upp och inga RBAC-/konto-/nätverks-/Git-publicerings-/produktionsinställningar har ändrats.
+
+**Nästa steg:** separat read-only reader-inventering efter run #3 för att kontrollera exakt antal och namn på nya syntetiska objekt. Därefter separat beslut om hur den olåsta policyn ska hanteras. Låsning, policyborttagning och cleanup kräver separata uttryckliga beslut.
