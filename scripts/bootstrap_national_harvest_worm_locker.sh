@@ -49,14 +49,14 @@ cat > "$ROLE_FILE" <<JSON
 {
   "Name": "$ROLE_NAME",
   "IsCustom": true,
-  "Description": "Read the target container and its immutability policy and lock that policy only. No blob data actions or policy mutation other than lock.",
+  "Description": "List/read blobs, read the target container and immutability policy, and lock that policy only. No blob write/delete or policy mutation other than lock.",
   "Actions": [
     "Microsoft.Storage/storageAccounts/blobServices/containers/read",
     "Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies/read",
     "Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies/lock/action"
   ],
   "NotActions": [],
-  "DataActions": [],
+  "DataActions": [\n    "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read"\n  ],
   "NotDataActions": [],
   "AssignableScopes": ["/subscriptions/$SUBSCRIPTION_ID"]
 }
