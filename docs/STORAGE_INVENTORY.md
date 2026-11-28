@@ -367,3 +367,6 @@ PR [#604](https://github.com/dahlinrobert-lgtm/Skog/pull/604) mergades 2026-11-2
 
 
 | 2026-11-28 | Read-only-audit av nationellt avverkningsarkiv: 3/3 daterade snapshots giltiga, 2 fulla + 1 delta, 133 468 features; senaste rekonstruerade tillstånd matchar latest och 0 auditfel. Deltat är 96 754 321 byte mot föregående fullsnapshot 99 824 572 byte (cirka 3,1 % mindre); fortsatt Git-lagringsrisk kvarstår. PR #739/#740 mergade; fail-closed-återspelning testad i CI. Ingen lagringsmigrering eller Azure-ändring utförd. | Actions #5, #11 och #618; PR #739 och #740 |
+
+
+| 2026-11-28 | Konsumentinventering av GH-17: producent scripts/monitor_national.py, publiceringsworkflow .github/workflows/national-monitor.yml, read-only-audit scripts/audit_national_archive.py samt tester identifierade. Ingen intern runtime-konsument i webb-/kundgränssnitt hittades i repots indexerade main. Separata pilotflöden data/latest.json och AFO-dashboarden alg-grasmyr är inte beroenden. Externa repos/kloner är ej täckta. Ingen publicering eller lagring ändrad. | GitHub code search på main, 2026-11-28 |
