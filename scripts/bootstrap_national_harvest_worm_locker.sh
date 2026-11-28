@@ -25,6 +25,11 @@ if az ad app list --display-name "$APP_NAME" --query '[0].appId' -o tsv | grep -
   exit 2
 fi
 
+ROLE_FILE="config/azure/skog-national-harvest-worm-locker-role.json"
+test -f "$ROLE_FILE"
+az role definition create --role-definition "@$ROLE_FILE" --output none
+ROLE_ID="$(az role definition list --name "$ROLE_NAME" --query '[0].name' -o tsv)"
+
 APP_JSON="$(az ad app create --display-name "$APP_NAME" --sign-in-audience AzureADMyOrg -o json)"
 APP_ID="$(python -c 'import json,sys; print(json.load(sys.stdin)["appId"])' <<< "$APP_JSON")"
 APP_OBJECT_ID="$(python -c 'import json,sys; print(json.load(sys.stdin)["id"])' <<< "$APP_JSON")"
@@ -44,12 +49,8 @@ JSON
 az ad app federated-credential create --id "$APP_OBJECT_ID" --parameters "@$FEDERATED_FILE" --output none
 rm -f "$FEDERATED_FILE"
 
-ROLE_FILE="config/azure/skog-national-harvest-worm-locker-role.json"
-test -f "$ROLE_FILE"
-az role definition create --role-definition "@$ROLE_FILE" --output none
-ROLE_ID="$(az role definition list --name "$ROLE_NAME" --query '[0].name' -o tsv)"
-az role assignment create --assignee-object-id "$SP_OBJECT_ID" --assignee-principal-type ServicePrincipal --role "$ROLE_ID" --scope "$SCOPE" --output none
 
+az role assignment create --assignee-object-id "$SP_OBJECT_ID" --assignee-principal-type ServicePrincipal --role "$ROLE_ID" --scope "$SCOPE" --output none
 echo
 echo "Bootstrap completed. Verify the role assignment and federated credential before configuring GitHub."
 echo "AZURE_WORM_LOCK_CLIENT_ID=$APP_ID"
