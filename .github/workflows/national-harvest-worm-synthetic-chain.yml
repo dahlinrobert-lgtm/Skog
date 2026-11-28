@@ -88,6 +88,7 @@ jobs:
               --only-show-errors \
               --output none
           done < <(find "$ROOT" -type f -print0 | sort -z)
+          cmp "$ROOT/manifest.json" "$RESTORE/manifest.json"
           python scripts/national_harvest_worm_fixture.py \
             --output-dir "$RESTORE" \
             --blob-prefix "$PREFIX" \
