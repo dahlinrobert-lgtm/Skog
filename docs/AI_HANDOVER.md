@@ -2955,3 +2955,14 @@ Inventory-artifact [project-manager-inventory-46193168737](https://github.com/da
 **Nästa steg:** avgränsa och korrigera (om nödvändigt) harvest-adaptern så att nationellt arkiv och Gräsmyr-pilot inte blandas i samma freshness-bedömning. Därefter granska varför diariets senaste kompletta intervall är äldre än senaste lyckade sökförsök. Behåll 44 adapterlösa källor som `unknown` tills faktisk evidens och separata adapters finns. Ingen utökning av adaptertäckning ska ske genom antaganden.
 
 **Dokumentationsstatus:** Documented – post-merge inventory #55 och artifactgranskning verifierar freshness-fält för 53 källor; två scope-/aktualitetsfrågor kvarstår.
+
+
+## 2026-11-28 – nationellt metadata-manifest för avverkningsarkivet (PR under granskning)
+
+Skog PR [#<escape>PR_NUMBER</escape>](https://github.com/dahlinrobert-lgtm/Skog/pulls) förbereder ett litet `data/national/latest-manifest.json` som publiceras efter att både daterad arkivfil och `latest.json.gz` har skrivits. Manifestet innehåller käll-/produkt-ID, snapshot-ID och UTC-tid, `scope.type=national`, kompletthetsbevis från två stabila ID-inventeringar, antal, arkivtyp (full/delta), filreferenser, byteantal och SHA-256 för daterad snapshot samt senaste kompletta tillstånd. Featuredata bäddas inte in i manifestet.
+
+Manifestbyggaren failar stängt om inventeringen inte är stabil, antalen inte stämmer, saknade/duplicerade/oväntade ID:n inte är noll eller två inventeringskontroller saknas. Manifestet skrivs atomiskt först efter lyckad komplett insamling och båda gzip-filerna. Workflowet ska publicera manifestet tillsammans med arkivuppdateringen.
+
+**Ändringsomfattning:** endast metadata/pekare; befintliga gzip-snapshots, deltaformat, schema, insamlingskadens och källrättighetsstatus ändras inte. `docs/SKOGSKOLL_SOURCE_STATUS.md` är Assessed – no update required eftersom operativ källstatus och rättighetsbedömning inte ändras. `docs/SKOGSKOLL_DATA_OVERVIEW.md` beskriver manifestets avsedda roll; detta är ännu inte liveverifierat.
+
+**Efter merge:** kör den ordinarie nationella arkivworkflowen vid nästa schemalagda tillfälle eller en kontrollerad manuell körning; verifiera manifestets SHA-256 mot faktiska gzip-filer och att inventoryn kan läsa manifestet metadata-only. Därefter uppdateras PM-027 harvest-adaptern att prioritera nationellt manifest och behålla Gräsmyr-pilotens evidens separat. Kör ny read-only inventory och kontrollera att nationell freshness endast baseras på verifierad nationell snapshot.
