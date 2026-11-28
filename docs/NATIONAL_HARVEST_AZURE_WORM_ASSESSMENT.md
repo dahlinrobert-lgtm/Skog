@@ -193,3 +193,16 @@ Efterföljande restore/audit passerade:
 Testet använde endast syntetiska objekt under `synthetic/worm-chain-46182519266/`. Inga riktiga källdata användes eller laddades upp. Inga blobbar raderades och policyn är fortsatt olåst. Olåst container-level WORM ger inte delete-skydd.
 
 **Återstår:** separat read-only reader-inventering efter run #3 samt ett separat beslut om policyhantering efter avslutat test. Låsning, borttagning av policyn och cleanup är inte godkända genom denna verifiering.
+
+
+## 12. Oberoende reader-inventering efter WORM-test #3 (2026-11-28)
+
+GitHub Actions [National harvest archive Azure reader read-only inventory #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46183045642) avslutades `completed/success`.
+
+Reader-identiteten listade exakt 11 BlockBlob-objekt: sex tidigare objekt och fem nya under `synthetic/worm-chain-46182519266/`. Inga ytterligare blobbar redovisades.
+
+Reader läste också containerstatus via ARM: immutability policy finns, retention en dag, `state=Unlocked`, legal hold inaktiv (`hasLegalHold=false`, tomma tags), lease `Available`, public access `None`; policy ETag `8df4d86f534b96a`.
+
+**Samlad teknisk verifiering:** syntetisk writer-upload, Azure server-side overwrite denial (`BlobImmutableDueToPolicy`), oförändrade originalbytes, manifest byte-för-byte, fyra payload-objekt med SHA-256, en full snapshot + två deltas, restore/audit `status=ok` och separat reader-inventering av samtliga objekt/policystatus är godkända.
+
+**Begränsningar och återstående beslut:** olåst container-WORM ger inte delete-skydd. Ingen riktig källdata har laddats upp. Policyn är fortfarande olåst och aktiv. Beslut krävs separat om den ska lämnas aktiv eller tas bort; varken låsning, borttagning eller cleanup ingår i denna verifiering. Permanent historisk lagring, kommersiell användning och kundvisning kräver separat rättighetsbedömning.
