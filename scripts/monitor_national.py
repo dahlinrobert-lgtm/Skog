@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "national"
 SNAPSHOTS = DATA / "snapshots"
 LATEST = DATA / "latest.json.gz"
+LATEST_MANIFEST = DATA / "latest-manifest.json"
 BASE_URL = "https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer/0/query"
 BATCH_SIZE = 250
 CHECKPOINT_DAYS = 30
@@ -62,6 +63,78 @@ def write_gzip_json(path: Path, value: dict[str, Any]) -> int:
         json.dump(value, stream, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, path)
     return path.stat().st_size
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_json_atomic(path: Path, value: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as stream:
+        json.dump(value, stream, ensure_ascii=False, indent=2, sort_keys=True)
+        stream.write("\\n")
+    os.replace(tmp, path)
+
+
+def build_snapshot_manifest(
+    result: dict[str, Any],
+    diagnostics: dict[str, Any],
+    archive_path: str,
+    archive_format: str,
+    archive_bytes: int,
+    archive_sha256: str,
+    latest_bytes: int,
+    latest_sha256: str,
+    change_counts: dict[str, int],
+) -> dict[str, Any]:
+    """Describe one complete national observation without embedding source features."""
+    cuts = result["cutting_notifications"]
+    return {
+        "schema_version": 1,
+        "source_id": "skogsstyrelsen.harvest_notifications",
+        "product_id": "skogsstyrelsen.avverkningsanmalan",
+        "snapshot_id": Path(archive_path).name.removesuffix(".json.gz"),
+        "captured_at_utc": result["checked_at"],
+        "status": "complete",
+        "scope": {
+            "type": "national",
+            "geography": "Sweden",
+            "query_scope": {"where": "1=1", "spatial_filter": False},
+        },
+        "completeness": {
+            "complete_scan": True,
+            "inventory_stable": diagnostics.get("inventory_stable") is True,
+            "inventory_checks": diagnostics.get("inventory_checks"),
+            "id_count": diagnostics.get("object_id_count"),
+            "feature_count": diagnostics.get("feature_count"),
+            "missing_after_retry": diagnostics.get("missing_after_retry"),
+            "duplicate_feature_ids": diagnostics.get("duplicate_feature_ids"),
+            "unexpected_feature_ids": diagnostics.get("unexpected_feature_ids"),
+        },
+        "records": cuts.get("count"),
+        "archive_snapshot": {
+            "path": archive_path,
+            "format": archive_format,
+            "bytes": archive_bytes,
+            "sha256": archive_sha256,
+            "change_counts": change_counts,
+        },
+        "latest_complete_state": {
+            "path": "data/national/latest.json.gz",
+            "bytes": latest_bytes,
+            "sha256": latest_sha256,
+        },
+        "diagnostics": diagnostics,
+        "workflow": {
+            "run_id": os.environ.get("GITHUB_RUN_ID"),
+            "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+        },
+    }
 
 
 def feature_map(snapshot: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -452,10 +525,25 @@ def main() -> None:
             "removed": len(delta["removed"]),
         }
 
-    archive_bytes = write_gzip_json(SNAPSHOTS / filename, archive_payload)
+    archive_path = SNAPSHOTS / filename
+    archive_bytes = write_gzip_json(archive_path, archive_payload)
     latest_bytes = write_gzip_json(LATEST, result)
+    manifest = build_snapshot_manifest(
+        result=result,
+        diagnostics=diagnostics,
+        archive_path=f"data/national/snapshots/{filename}",
+        archive_format=archive_format,
+        archive_bytes=archive_bytes,
+        archive_sha256=sha256_file(archive_path),
+        latest_bytes=latest_bytes,
+        latest_sha256=sha256_file(LATEST),
+        change_counts=change_counts,
+    )
+    write_json_atomic(LATEST_MANIFEST, manifest)
     print(json.dumps({
         "checked_at": result["checked_at"],
+        "manifest": str(LATEST_MANIFEST.relative_to(ROOT)),
+        "manifest_status": manifest["status"],
         "scope": result["scope"],
         "status": "ok",
         **diagnostics,
