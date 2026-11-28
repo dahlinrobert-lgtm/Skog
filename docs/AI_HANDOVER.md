@@ -2681,3 +2681,18 @@ Uploaderkoden laddar ned blobben inom samma körning, gzip-dekomprimerar och ver
 PR #734 är mergad. En efterföljande designgranskning finns i [NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md](NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md). Viktig upptäckt: `scripts/monitor_national.py` har redan feature-delta, återspelning och 30-dagars full checkpoint. Rekommendationen är att återanvända detta format och flytta framtida råpayloads till Azure Blob efter read-only benchmark, rättighetsbedömning och separat least-privilege-behörighet. Den stora `latest.json.gz`-kopian bör på sikt ersättas av en liten manifestpekare, men endast efter konsumentinventering och verifierad restore. Inga kod-/workflow-/Azure-/RBAC- eller datalagringsändringar har gjorts i denna design-PR.
 
 **Nästa steg:** Fas 1 read-only: benchmarka faktiska full-/deltafiler, granska rekonstruktionskedjan och verifiera konsumenter av `latest.json.gz`. Behåll Git-publiceringen och alla historiska filer oförändrade.
+
+
+## Nationellt avverkningsarkiv – read-only-audit och fail-closed återspelning (2026-11-28)
+
+PR [#739](https://github.com/dahlinrobert-lgtm/Skog/pull/739) är mergad och tillför `scripts/audit_national_archive.py`, regressionstester och ett manuellt/PR-baserat read-only-workflow. Den faktiska granskningen [Actions #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46162316748) gav `status=ok`: 3/3 daterade snapshots giltiga, 2 fulla + 1 delta, 133 468 features, 0 fel och senaste rekonstruerade tillstånd matchar `latest.json.gz`. Senaste kanoniska tillståndshash är `af8d363731b38cdc82286cda6a5b2547b0871546ef08583f9938c1dfe199e60a`.
+
+Faktisk delta från 2026-11-01 är 96 754 321 byte (92,27 MiB), jämfört med fullsnapshot 2026-10-24 på 99 824 572 byte (95,20 MiB), cirka 3,1 % mindre. Deltat innehåller 105 234 added, 16 199 updated och 104 738 removed. Detta urval är för litet för att ändra checkpointstrategin.
+
+PR [#740](https://github.com/dahlinrobert-lgtm/Skog/pull/740) är mergad. `read_archive_rows()` failar nu stängt vid korrupt/oläsbar snapshot, saknad eller ogiltig bas, saknad/duplicerad `checked_at`, ogiltig full snapshot eller avvikande feature count. Regressionstesterna och hela snapshot-testsviten passerade. Actions #11 testjob `success`, archive-job `skipped` på PR-event; Actions #618 `success`; read-only audit #5 `success`. Ingen insamling startades av PR-eventet och ingen produktionsdata ändrades.
+
+**Nästa konkreta steg:**
+1. Inventera alla konsumenter av `data/national/latest.json.gz` och `data/national/snapshots/` innan formatet/pekaren ändras.
+2. Behåll Git-arkivet och 30-dagars checkpoint tills fler jämförbara körningar ger bättre underlag.
+3. Utred separat Azure-container och least-privilege-identitet; rör inte den gemensamma Storage Account-scope-identiteten.
+4. Kör syntetiskt Azure write/readback/audit/restore-test först. Ladda inte upp riktiga källdata innan permanent historisk lagring har separat rättighetsbedömts.
