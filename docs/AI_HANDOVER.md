@@ -2917,3 +2917,20 @@ Utvecklingsbranch `feat/national-harvest-worm-auto-lock` förbereder:
 Azure-anslutning finns inte tillgänglig i denna arbetsmiljö. Därför har ingen Entra-app, service principal, federated credential eller Azure role assignment skapats. Bootstrap-scriptet måste köras manuellt i Azure Cloud Shell. Därefter ska `AZURE_WORM_LOCK_CLIENT_ID` sättas som repository-level Actions variable i GitHub. Workflow-jobbet använder GitHub Environment `national-harvest-worm-lock` för OIDC-subject och skippar säkert om repository-variabeln saknas. Ingen Azure-konfiguration har ändrats i denna utvecklingsgren.
 
 Se [NATIONAL_HARVEST_WORM_AUTO_LOCK_PLAN.md](NATIONAL_HARVEST_WORM_AUTO_LOCK_PLAN.md) för exakta grindar, baseline och instruktioner. Källstatus och dataöversikt har inte ändrats eftersom inga datakällor eller produktionsflöden har ändrats.
+
+
+## 2026-11-28 – PM-027: källspecifik snapshot-aktualitet mergad
+
+Projektledarrepots [PR #114](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/114) är mergad 2026-11-28 i merge commit `361d061d055252ce4681a041118ad0c3e8f4fa3c`.
+
+- PM read-only collector beräknar nu `freshness` per registrerad källa utifrån senaste kompletta snapshot och källregistrets kadens.
+- Varningsgränserna är två kadensintervall: 12 timmar för var sjätte timme, 48 timmar för daglig, 14 dagar för veckovis och 62 dagar för månadsvis.
+- Manuella/on-demand- och produktversionsstyrda poster får `not_scheduled`; saknad/ogiltig tidsstämpel, framtida tidsstämpel och ej stödd kadens ger `unknown`.
+- Senaste workflow-försök används inte som ersättning för en saknad komplett snapshot. Stale är en driftvarning, inte en slutsats om ofullständighet eller borttagning.
+- Dashboarden visar status, ålder och varningsgräns per källa.
+- PR-CI: Project manager tests #251 passerade 127 tester och dashboardens JavaScript-syntaxkontroll på den första PR-commiten; Synthetic append-only tests #194 passerade 129 tester på slutlig PR-head.
+- PM-repots `docs/PM027_ADAPTER_SPIKE.md` är uppdaterad med policy och evidens.
+
+**Kvarstående verifiering:** kör en ny manuell read-only inventory från PM-repots `main` med `manage_alert_issue=false`. Granska artifacten och kontrollera att freshness-fältet finns för samtliga 53 registrerade källor och att källor med okänd/manuell kadens får rätt status. GitHub-integrationen i denna arbetsyta har ingen workflow-dispatch-åtgärd; körningen behöver startas via [Project manager inventory workflow](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/workflows/project-manager-inventory.yml).
+
+**Dokumentationsbedömning:** `docs/AI_HANDOVER.md` uppdateras eftersom PM-027:s funktionalitet och nästa verifieringssteg har ändrats. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` är Assessed – no update required: inga källor, källdata, datatäckningar, insamlingsflöden eller rättighetsbedömningar ändrades av PM-dashboardens aktualitetsfunktion.
