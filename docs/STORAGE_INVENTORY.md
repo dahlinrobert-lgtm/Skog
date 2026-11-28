@@ -370,3 +370,8 @@ PR [#604](https://github.com/dahlinrobert-lgtm/Skog/pull/604) mergades 2026-11-2
 
 
 | 2026-11-28 | Konsumentinventering av GH-17: producent scripts/monitor_national.py, publiceringsworkflow .github/workflows/national-monitor.yml, read-only-audit scripts/audit_national_archive.py samt tester identifierade. Ingen intern runtime-konsument i webb-/kundgränssnitt hittades i repots indexerade main. Separata pilotflöden data/latest.json och AFO-dashboarden alg-grasmyr är inte beroenden. Externa repos/kloner är ej täckta. Ingen publicering eller lagring ändrad. | GitHub code search på main, 2026-11-28 |
+
+
+### AZ-06 – Nationellt avverkningsarkiv (planerad, ej skapad)
+
+Föreslagen container: `skogsstyrelsen-national-harvest` i `stskogkolldata` / `swedencentral`. Separata GitHub OIDC-writer- och reader-identiteter med containeravgränsad RBAC föreslås i `docs/NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md`. Resource Group, container, identiteter, federerade credentials, GitHub environment och rolltilldelningar är inte verifierade eller skapade. Ingen källdata har laddats upp. Gemensam Storage Account-scope-identitet ska inte återanvändas eller ändras. Permanent historisk lagring kräver separat rättighetsbedömning.
