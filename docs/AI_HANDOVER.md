@@ -3003,3 +3003,13 @@ PR [feature-batch-diagnostics](https://github.com/dahlinrobert-lgtm/Skog/pull/77
 Detta är avsiktligt **inte** offset-paginering via `resultOffset/resultRecordCount`. Den befintliga nationella insamlaren använder ID-batchning, och en parallell offset-insamlare ska inte införas utan behov. Workflowen `Planned harvest feature batch diagnostics (read-only)` kör enhetstester på PR-event och livefråga endast vid manuell `workflow_dispatch`. Den publicerar en 30-dagars artifact och skriver inga snapshots, manifest, källdata, kundposter eller larm.
 
 **Liveverifiering återstår:** PR-checkarna validerar endast tester. Kör workflowen manuellt efter merge och granska att count/ID-inventering är stabil, två feature-pass har samma hash och samtliga batchar är kompletta. Ett lyckat stickprov är inte en ny nationell snapshot eller rättighets-/kundvisningsgodkännande.
+
+
+## PM-023 – verifierad nationell feature batch-diagnostik (2026-11-28)
+
+PR [#775](https://github.com/dahlinrobert-lgtm/Skog/pull/775) är mergad till `main` (merge commit `e04b0f5e22a56939fed908828a725a33c8e442c3`). Live workflow [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057) avslutades `success`; både `test` och `live-diagnostic` passerade. Artifact [15284890340](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057/artifacts/15284890340) innehåller rapporten (retention till 2026-12-28).
+
+- Nationellt count och ID-inventering: 133 471 före/efter, identisk ID-inventering SHA-256 `6ee9a4d577da2b88e9ed0daf5cd51b3e6591d8ba1f8e9e5bc153eb90288a036a`.
+- 400 jämnt fördelade OBJECTID hämtades i fyra POST-`objectIds`-batchar à 100, två kompletta pass. Båda passen returnerade 400 unika objekt och identisk feature SHA-256 `28f4f671d286bd8892781847cbe92c953c3396926d71dbefc2e7ee366161f2e2`.
+- Alla rapportkontroller passerade. Detta verifierar en bounded sample, inte full nationell feature retrieval, full snapshot eller långsiktig stabilitet. Offset-paginering användes inte. Inga snapshots/larm/kundposter skrevs.
+- Nästa steg: utforma fullständig nationell hämtning med befintlig ID-batcharkitektur, fullständighetskontroller, retries, fail-closed och manifest; verifiera därefter två kompletta jämförbara observationer. Rättighetsgrinden och spärren för kundvisning/larm kvarstår.

@@ -241,13 +241,13 @@ Avsluta inte en uppgift enbart för att en PR mergats. Kontrollera acceptanskrit
 | Fält | Värde |
 |---|---|
 | Prioritet | P1 |
-| Status | Gräsmyr-pilotens PR-publicering verifierad; planerade avverkningsanmälningar är fortsatt endast bounded probe. Read-only metadata-/ID-diagnostik förbereds; fullständig snapshot är inte implementerad. |
+| Status | Read-only nationell feature-batchdiagnostik verifierad med 400/400 objekt i två identiska pass; fullständig nationell snapshot/historik återstår. |
 | Mål | Fånga nya/ändrade ärenden löpande och kontrollera historikens fullständighet med periodiska snapshots för planerade avverkningar, Samråd och utförda avverkningar |
 | Evidens | [SKOGSSTYRELSEN_CASE_CHANGE_MONITORING.md](SKOGSSTYRELSEN_CASE_CHANGE_MONITORING.md); workflow [skogsstyrelsen-monthly-source-audit.yml](../.github/workflows/skogsstyrelsen-monthly-source-audit.yml) |
 | Scope | Gräsmyr pilotområde, 10 km radie. Planerade avverkningsanmälningar är endast bounded probe i första versionen. |
 | Acceptanskriterier | Månatligt workflow lyckas; Samråd tre lager hämtas komplett; utförda avverkningar arkiveras med scope-hash; probe för planerade anmälningar sparas; fel/partial ger ingen giltig kontrollpunkt eller borttagningsslutsats |
 | Beroenden | ArcGIS metadata/edit tracking-verifiering; full paginerad planned-harvest snapshot; jämförbara månadssnapshots |
-| Nästa steg | Kör manuell read-only-diagnostik för ArcGIS-lagermetadata och komplett OBJECTID-inventering utan featurehämtning. Bedöm därefter edit tracking, pagination/query capabilities och om en kontrollerad fullscan kan genomföras. Implementera inte fullscan förrän kapacitet, fullständighetskontroll och stabilitet är verifierade. |
+| Nästa steg | Utforma en kontrollerad fullständig nationell feature-hämtning via befintlig `returnIdsOnly` + POST `objectIds`-batchmetod. Lägg till full ID-/feature-avstämning, batch- och retryspårning, count/ID-inventering före/efter och fail-closed vid transfer-limit eller källdrift. Kör därefter två kompletta jämförbara snapshots. Live stickprovet från 2026-11-28 är evidens för bounded sample, inte fullscan. |
 | Rättigheter/drift | Endast teknisk pilotkontroll; ingen kundvisning eller kundavisering aktiveras |
 
 ## PM-023 uppföljning – publiceringsflöde behöver korrigeras
@@ -520,3 +520,8 @@ Lagret annonserar `maxRecordCount=2000`, `supportsPagination=true` och `supports
 [PR #775](https://github.com/dahlinrobert-lgtm/Skog/pull/775) introducerar en manuell read-only diagnostik för befintlig `returnIdsOnly + objectIds POST-batch`-metod. Standardurvalet är 400 jämnt fördelade ID:n och hämtas två gånger med batchstorlek 100. Testet jämför fullständiga feature-payloads inklusive geometrier, kontrollerar exakt ID-täckning per batch och avstämmer nationell count/ID-inventering före och efter. PR-körning testar endast enhetstester; livefrågan körs manuellt och rapporteras som 30-dagars artifact.
 
 Detta är inte offset-paginering och ska inte skapa en parallell insamlingsmetod. Befintlig nationell insamlare använder redan ID-batchning. **Status: implementation i PR, liveverifiering återstår.** Efter merge: kör workflowen manuellt och granska count, inventeringshashar, två feature-pass-hashar och samtliga kontrollflaggor. Ingen snapshot eller kund-/larmpublicering följer av diagnostiken.
+
+
+### PM-023 – nationell feature-batchdiagnostik liveverifierad (2026-11-28)
+
+[Workflow run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057) passerade med båda jobben success. Artifact [15284890340](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057/artifacts/15284890340) visar count/ID-inventering 133 471 före och efter med identisk SHA-256, samt 400/400 unika objekt i vardera två feature-pass med identisk payload-SHA-256. Fyra POST-batcher per pass, batch size 100. Alla checks true. Ingen offset-paginering, snapshot, arkivskrivning eller kundlarm. Detta ersätter tidigare status om att diagnostiken endast förbereddes; det ändrar inte behovet av full nationell feature retrieval och två jämförbara kompletta snapshots.
