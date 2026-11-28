@@ -1,5 +1,4 @@
 import json
-import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,6 +35,23 @@ class WormLockGuardTests(unittest.TestCase):
     def test_exact_baseline_is_ready_on_or_after_date(self):
         status, _ = evaluate(POLICY, BLOBS, AFTER_DATE, BASELINE)
         self.assertEqual(status, "READY")
+
+    def test_committed_azure_inventory_baseline_passes_guard(self):
+        baseline = json.loads(Path("data/national_harvest_worm_lock_baseline.json").read_text(encoding="utf-8"))
+        policy = {
+            "hasImmutabilityPolicy": True,
+            "immutabilityPolicy": {
+                "etag": f'"{baseline["policyEtag"]}"',
+                "immutabilityPeriodSinceCreationInDays": baseline["retentionDays"],
+                "state": "Unlocked",
+            },
+            "hasLegalHold": False,
+            "leaseState": "Available",
+            "publicAccess": "None",
+        }
+        status, reason = evaluate(policy, baseline["objects"], AFTER_DATE, baseline)
+        self.assertEqual(status, "READY", reason)
+        self.assertEqual(len(baseline["objects"]), 11)
 
     def test_policy_etag_change_blocks(self):
         changed = json.loads(json.dumps(POLICY))
