@@ -257,7 +257,7 @@ class NationalCollectorTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "single-ID retry 2 reported exceededTransferLimit=true"):
             fetch_nationwide_features()
-        self.assertEqual(get_json.call_count, 4)
+        self.assertEqual(get_json.call_count, 3)
 
     @patch("scripts.monitor_national.get_json")
     def test_duplicate_feature_ids_fail_closed(self, get_json):
