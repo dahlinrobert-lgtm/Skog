@@ -2748,3 +2748,12 @@ Azure-piloten använder separat privat container `skogsstyrelsen-national-harves
 **Writer-testet är ännu inte verifierat live.** Workflowet finns på main efter PR [#748](https://github.com/dahlinrobert-lgtm/Skog/pull/748): [National harvest archive Azure writer OIDC smoke test](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-writer-oidc-smoke-test.yml). Kör det manuellt och kontrollera syntetisk upload, SHA-256-readback och RBAC-avslag för delete. Custom writer role tillåter `blobs/write`, vilket även kan ge overwrite; workflowets `--overwrite false` är inte en RBAC-gräns. Utred versions-/immutability-skydd före verklig arkivering.
 
 **Hårda begränsningar:** använd inte riktig Skogsstyrelsen-data i Azure-piloten innan permanent historisk lagringsrätt har bedömts separat. Kommersiell användning och kundvisning kräver också separata bedömningar. Ändra inte nuvarande Git-publicering eller produktionsinsamling i detta steg.
+
+
+## Nationellt avverkningsarkiv – Azure-pilot, writer-test godkänt (2026-11-28)
+
+Både de dedikerade OIDC-identiteterna är nu live-verifierade med syntetiska data:
+- Reader [run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175296730): OIDC-login och containerlistning lyckades; upload nekades; containern var tom vid kontrolltillfället.
+- Writer [run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175605189): OIDC-login, syntetisk upload och readback lyckades; SHA-256 matchade (`e5fc972d727a52b6d2119f99d563377b3b381ba7e2725651603f4b2c7e42cf41`); delete nekades av RBAC. Testblob finns kvar: `synthetic/writer-oidc-smoke-46175605189.txt`.
+
+Detta verifierar de separata läsar-/skrivarbehörigheterna och write/readback/deny-delete för writer. Det är **inte** ett fullständigt arkiv-audit eller restore-test. Writer-rollens `blobs/write` möjliggör fortfarande overwrite på behörighetsnivå; klientflaggan `--overwrite false` är inte ett server-side skydd. Nästa steg är att utreda immutability/versionshantering, därefter syntetiskt end-to-end audit/restore. Ingen riktig Skogsstyrelsen-data får laddas upp innan permanent historisk lagringsrätt har bedömts separat. Kommersiell användning och kundvisning hålls också separata. Git-publicering och produktionsinsamling lämnas oförändrade.
