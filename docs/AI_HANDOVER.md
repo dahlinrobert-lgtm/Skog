@@ -2759,6 +2759,18 @@ Både de dedikerade OIDC-identiteterna är nu live-verifierade med syntetiska da
 Detta verifierar de separata läsar-/skrivarbehörigheterna och write/readback/deny-delete för writer. Det är **inte** ett fullständigt arkiv-audit eller restore-test. Writer-rollens `blobs/write` möjliggör fortfarande overwrite på behörighetsnivå; klientflaggan `--overwrite false` är inte ett server-side skydd. Nästa steg är att utreda immutability/versionshantering, därefter syntetiskt end-to-end audit/restore. Ingen riktig Skogsstyrelsen-data får laddas upp innan permanent historisk lagringsrätt har bedömts separat. Kommersiell användning och kundvisning hålls också separata. Git-publicering och produktionsinsamling lämnas oförändrade.
 
 
+## Nationellt avverkningsarkiv – syntetisk Azure-kedja verifierad (2026-11-28)
+
+Efter PR [#756](https://github.com/dahlinrobert-lgtm/Skog/pull/756) passerade [synthetic WORM chain test #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181104835). Lokal audit gav 3/3 giltiga snapshots (1 full, 2 delta); writer-OIDC laddade upp fem enbart syntetiska objekt; samtliga återlästes och manifestet jämfördes byte-för-byte. Återläst fixture rapporterade `status=ok`, 4 verifierade dataobjekt, inga auditfel och latest matchade sista daterade snapshoten. Manifestet anger `synthetic_only=true` och `source_data_used=false`.
+
+Efter uppladdningen passerade [reader read-only inventory #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181295124). Reader-OIDC listade exakt sex objekt: fem under `synthetic/worm-chain-46181104835/` plus `synthetic/writer-oidc-smoke-46175605189.txt` (69 byte). Inga andra objekt redovisades.
+
+**Verifierat:** syntetisk writer upload/readback, manifest byte-jämförelse, fixture-/arkivaudit samt oberoende reader-inventering. **Inte verifierat:** aktivt server-side WORM-overwrite-/delete-skydd. Ingen immutability-policy har skapats eller ändrats, inga riktiga källdata har använts och produktionsinsamling/Git-publicering är oförändrade.
+
+**Nästa steg:** uppdaterad read-only-förkontroll av konto, container, immutability/legal-hold state och RBAC. Tolka inte null som false. Först därefter presenteras en separat godkännandepunkt för kort olåst WORM-policy. Ingen låsning.
+
+---
+
 ## Nationellt avverkningsarkiv – Container-level WORM-bedömning (2026-11-28)
 
 Den dokumenterade rekommendationen är att först utreda container-level time-based WORM på den befintliga dedikerade containern `skogsstyrelsen-national-harvest` i `stskogkolldata`. Bedömning, jämförelse, kostnadsnoteringar och syntetisk testplan finns i [NATIONAL_HARVEST_AZURE_WORM_ASSESSMENT.md](NATIONAL_HARVEST_AZURE_WORM_ASSESSMENT.md).
