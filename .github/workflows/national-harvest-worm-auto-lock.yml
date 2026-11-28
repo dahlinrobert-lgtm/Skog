@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run fail-closed guard tests
-        run: python -m unittest tests.test_national_harvest_worm_lock_guard -v
+        run: python -m unittest discover -s tests -p "test_national_harvest_worm_lock_guard.py" -v
 
   conditional-lock:
     if: github.event_name != 'pull_request'
@@ -103,10 +103,14 @@ jobs:
             --output json)"
           printf '%s\n' "$BLOBS" > "$RUNNER_TEMP/worm-lock-blobs-final.json"
 
-          python scripts/national_harvest_worm_lock_guard.py \
+          RESULT="$(python scripts/national_harvest_worm_lock_guard.py \
             --policy "$RUNNER_TEMP/worm-lock-policy-final.json" \
-            --blobs "$RUNNER_TEMP/worm-lock-blobs-final.json"
+            --blobs "$RUNNER_TEMP/worm-lock-blobs-final.json")"
+          printf '%s\n' "$RESULT"
+          READY="$(python -c 'import json,sys; print(str(json.load(sys.stdin)["ready"]).lower())' <<< "$RESULT")"
+          test "$READY" = "true" || { echo "ABORT: final guard did not return READY."; exit 1; }
 
+          POLICY_ETAG="$(python -c 'import json,sys; print(json.load(sys.stdin)["immutabilityPolicy"]["etag"].strip(chr(34)))' < "$RUNNER_TEMP/worm-lock-policy-final.json")"
           ETAG="$(az storage container immutability-policy show \
             --account-name "$ACCOUNT" \
             --container-name "$CONTAINER" \
@@ -114,6 +118,7 @@ jobs:
             --query etag --output tsv)"
           ETAG="${ETAG//\"/}"
           test -n "$ETAG"
+          test "$ETAG" = "$POLICY_ETAG" || { echo "ABORT: policy ETag changed between the final read and lock request."; exit 1; }
 
           echo "Locking only the existing policy using its current ETag."
           az storage container immutability-policy lock \
