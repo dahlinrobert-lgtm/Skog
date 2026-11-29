@@ -7,6 +7,8 @@ on:
       - 'scripts/enrich_police_nvr_geography.py'
       - 'scripts/extract_police_wildlife_incidents.py'
       - 'scripts/match_police_nvr_temporal.py'
+      - 'scripts/audit_nvr_multiday_absence.py'
+      - 'tests/test_audit_nvr_multiday_absence.py'
       - 'scripts/inspect_ortnamn_geopackage.py'
       - 'scripts/inspect_nvdb_network_schema.py'
       - 'scripts/match_points_to_nvdb_roads.py'
@@ -60,6 +62,7 @@ jobs:
           tests.test_enrich_police_nvr_geography
           tests.test_extract_police_wildlife_incidents
           tests.test_match_police_nvr_temporal
+          tests.test_audit_nvr_multiday_absence
           tests.test_inspect_nvdb_network_schema
           tests.test_match_points_to_nvdb_roads
           tests.test_build_nvdb_validation_report
