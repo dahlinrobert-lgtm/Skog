@@ -3022,3 +3022,12 @@ PR [#778](https://github.com/dahlinrobert-lgtm/Skog/pull/778) är mergad till `m
 Nästa konkreta arbetssteg: starta workflowen **Diagnose missing planned harvest feature IDs (read-only)** manuellt med de 20 ID som finns dokumenterade i `docs/SKOGSKOLL_DATA_OVERVIEW.md`, plus några närliggande kontroll-ID:n. Den misslyckade nationella körningen #18 angav 51 olösta ID, men produktionssamlaren begränsade felmeddelandet till `unresolved[:20]`; de övriga 31 finns inte i den bevarade loggen. Bedöm därför resultatet som diagnostik av de 20 återfunna ID-numren, inte som en fullständig uppföljning av alla 51. Förbättra därefter felrapporteringen så framtida körningar bevarar samtliga olösta ID:n/diagnostik som artifact. Ändra inte fail-closed-reglerna, publicera inte ofullständiga snapshots och använd aldrig föregående snapshot för att fylla luckor.
 
 Workflow-dispatch kan inte startas via tillgänglig GitHub-integration i denna chatt; starta den via GitHub Actions UI. Ingen live-diagnostik har ännu körts.
+
+## 2026-11-29 – PM-023 olösta OBJECTID: read-only-utfall och fullständig felartifact
+
+PR [#779](https://github.com/dahlinrobert-lgtm/Skog/pull/779) är mergad i commit `f71dcd52e99e4e9e924dcc3a07629a2d68f5900c`. Den manuella read-only-diagnostiken [Actions #46204335329](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204335329) avslutades `success`; artifact [15287485132](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204335329/artifacts/15287485132) har SHA-256 `f9b121fdd808eed70f0db62567a86a5ab1b28be11d4a4453b83d892e54a995ac`.
+
+Rapporten testade 20 dokumenterade OBJECTID med GET/POST och GeoJSON/ArcGIS JSON: 80 förfrågningar, HTTP 200 på samtliga och 0 features för samtliga ID. ID-inventeringen var 133 392 både före och efter, med identisk SHA-256 `e22b305c0346e6d2beb6c907521900181d590091815d11ad3ea247b5d4081f73`. Inga kontroll-ID:n angavs (`neighbour_control_count=0`). Resultatet bevisar inte borttagning/avregistrering eller avverkning och omfattar inte de 31 ID som saknas i den äldre produktionsloggen.
+
+Nästa kodändring kompletterar den befintliga nationella insamlarens felrapportering: vid olösta feature-ID:n skrivs samtliga ID:n, retry-status, ursprunglig ID-inventering och batchdiagnostik till en separat JSON-rapport som laddas upp som 30-dagars GitHub Actions-artifact även när insamlingsjobbet misslyckas. Rapporten ingår inte i data-PR:n eller arkivet. Fail-closed-beteendet och bevarandet av senaste kompletta data ska vara oförändrat.
+
