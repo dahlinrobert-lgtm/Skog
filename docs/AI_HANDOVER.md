@@ -116,11 +116,16 @@ Statusar är operativ projektinformation, inte juridiska beslut.
 - `trafikverket.open_data` är endast en katalog-/paraplypost, inte ett bevis på en gemensam insamling eller licens.
 
 ### NVR – viltolyckor
-- Historiskt material 2015–2026 har hämtats och delats upp per år.
-- Äldre händelsearkiv och djurbaserat material hanteras separat.
-- Importen 2026-11-09 hade status `partial`; fullständighet/jämförbarhet var inte intygad och saknade händelser undertrycktes.
-- Backup med SHA-256-verifiering genomfördes 2026-11-10.
-- Ett 30-dagars dagligt observationstest pågår. Kontrollera dagsarkiv, jämförbarhet och dokumenterat godkännande/ändamål innan status höjs.
+- Historiskt material 2015–2026 finns arkiverat; legacy-händelser 2015–2021 och djurpostdata 2022–2026 hålls åtskilda. Backup med SHA-256-verifiering genomfördes 2026-11-10.
+- Det avtalade 30-dagarstestet löper 2026-11-11–2026-12-10 och ska inte ändra månatlig produktionsimport eller historisk checkpoint.
+- OneDrive `Skogskoll/viltolycka_NVR/daily-observation/runs` innehåller 10 verifierade, sammanhängande dagkörningar 2026-11-20–29: 68 625 (baseline), 69 071, 69 341, 69 641, 70 156, 70 590, 71 026, 71 377, 71 680 och 71 929 djurposter. Run-ID:n finns i `docs/SKOGSKOLL_DATA_OVERVIEW.md`.
+- Alla 10 dagars råexport jämfördes med djurpostexporten: byte-identiska, samma kolumner, unika `DjurID`, inga saknade ID:n eller dubbletter. Samtliga auditfiler anger read-only och ingen produktionsimport.
+- ID-nivågranskning av CSV 20–29 nov identifierade `DjurID=793921` / `OlycksID=377670`: närvarande 20–22 nov, frånvarande i både rå- och djurpostexport 23–29 nov. Posten avser en dovhjort i Lund 2026-11-15 02:35 och var märkt "Bedöms oskadat" den 22 nov. Ihållande frånvaro bevisar inte radering eller avslutad händelse.
+- Deltafilen jämför bara två på varandra följande dagar: den visar en frånvaro 23 nov och noll 24–29 nov eftersom posten redan saknas i föregående dags export. Noll frånvaro i senare delta är inte en återkomstsignal; historisk frånvaro måste jämföras mot äldre referens.
+- Körningar 2026-11-11–19 har inte återfunnits i den aktuella `daily-observation/runs`-katalogen. Kontrollera annan arkivplats; räkna inte automatiskt dessa dagar som verifierade.
+- 2026-11-29-exporten innehöll 71 929 poster och senast registrerade händelsedatum 2026-11-28 trots begärt slutdatum 2026-11-29. Beakta källans rapporterings-/publiceringsfördröjning.
+- Importen 2026-11-09 hade status `partial`; den får inte användas som komplett baslinje. Frånvaro i senare uttag är inte bevis på borttagning eller avslutad olyckshändelse.
+- Polismyndighetens skriftliga besked tillåter återkommande hämtning/arkivering för egen geografisk analys och statistik med källhänvisning NVR; vidare distribution av rådata är inte uttryckligen godkänd.
 
 ### Luleå Police–NVR geografisk granskning (intern pilot)
 - Separat arbetsbranch: `feat/nvr-police-geographic-review`. Kontrollera alltid branchens relation till aktuell `main` före fortsatt arbete.
