@@ -1,7 +1,7 @@
 # Nationellt avverkningsarkiv – bedömning av Container-level WORM
 
 **Datum:** 2026-11-28  
-**Status:** Dokumenterad rekommendation och testplan – ingen Azure-konfiguration har ändrats  
+**Status:** Syntetisk WORM-testkedja verifierad. Senast verifierat genom reader inventory #6: en-dagars containerpolicy är olåst och 11 syntetiska objekt finns i containern. Ingen riktig källdata har laddats upp och policyn har inte låsts. 
 **Omfattning:** Endast den dedikerade containern `skogsstyrelsen-national-harvest` i Storage Account `stskogkolldata`. Endast syntetiska testobjekt får användas.
 
 ## 1. Rekommendation
