@@ -138,7 +138,7 @@ def verify_manifest_payloads(data_dir: Path) -> tuple[dict[str, Any], list[str]]
     return result, errors
 
 
-def audit_archive(data_dir: Path) -> dict[str, Any]:
+def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, Any]:
     snapshots_dir = data_dir / "snapshots"
     latest_path = data_dir / "latest.json.gz"
     if not snapshots_dir.is_dir():
@@ -153,8 +153,16 @@ def audit_archive(data_dir: Path) -> dict[str, Any]:
     states: dict[str, dict[str, Any]] = {}
     rows: list[dict[str, Any]] = []
     errors: list[str] = []
-    manifest_integrity, manifest_errors = verify_manifest_payloads(data_dir)
-    errors.extend(manifest_errors)
+    if verify_manifest:
+        manifest_integrity, manifest_errors = verify_manifest_payloads(data_dir)
+        errors.extend(manifest_errors)
+    else:
+        manifest_integrity = {
+            "status": "not_applicable",
+            "reason": "Synthetic fixture uses its own WORM manifest contract",
+            "checks": [],
+            "errors": [],
+        }
     seen_checked_at: set[str] = set()
 
     for path in files:
