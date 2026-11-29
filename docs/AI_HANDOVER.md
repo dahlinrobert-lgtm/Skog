@@ -3355,3 +3355,17 @@ Efter merge av projektledarrepots PR #130 har [Project manager read-only invento
 **Beslut:** PM-027:s separata freshness-modell är nu liveverifierad i inventory #64. Behåll de tre statusarna separata. Ingen ändring av Skogs källregister, insamling, snapshots, historik, rättigheter, kundvisning eller larm gjordes.
 
 **Nästa konkreta steg:** bedöm om payload-readback och oberoende SHA-256-omräkning ska läggas till som en separat integritetskontroll. Först görs en kostnads-, volym- och åtkomstbedömning. Blanda inte ihop payloadintegritet med manifestkompletthet eller freshness.
+
+## 2026-11-29 – PM-027 #64 klar; nästa steg payloadintegritet
+
+Dokumentations-PR [projektledarrepo #132](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/132) och [Skog #807](https://github.com/dahlinrobert-lgtm/Skog/pull/807) är mergade. PM-027 inventory #64 ([run 46300873854](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46300873854)) är direkt artifactgranskad: 3/3 repositories, 0 fel; 10/53 källor med adapterevidens och 43 utan. Avverkningsanmälningar: nationalarkivets freshness `fresh`, källradens freshness `unknown`, Gräsmyr-pilotens `not_scheduled`. 133 392 poster och två matchande ID-inventeringar, utan saknade efter retry, dubbletter eller oväntade ID:n.
+
+**Payloadintegritet:** `latest.json.gz` var 104 600 699 byte (99,755 MiB), endast 256 901 byte under GitHubs hårda 100 MiB-gräns. Senaste deltafil var 46 183 byte. PM-029 inventory kör var femte minut i aktiva fönster och varje timme utanför; att läsa latest-payload i varje inventory skulle innebära cirka 451 GB/månad vid nuvarande storlek. Payloadkontroll ska därför inte läggas i PM-collectorn.
+
+Befintliga `scripts/audit_national_archive.py` gör gzip-/JSON-kontroll, full-/delta-rekonstruktion och jämförelse mot latest, men jämför inte faktisk komprimerad filstorlek/SHA-256 med manifestet. `national-archive-readonly-audit.yml` är manuell/PR-triggad, inte data-push-triggad.
+
+**Rekommenderad nästa implementation:** utöka den befintliga read-only-auditen med manifestbaserad byte- och SHA-256-kontroll av `latest.json.gz` och manifestpekad snapshot, behåll kedje-/gzip-audit och lägg till push-trigger på `data/national/**` först efter manuell verifiering. Rapportera integritet separat från completeness/freshness. Full auditens nuvarande checkout omfattar cirka 387 MiB; mät runtime och faktisk överföring.
+
+**Rättighets-/lagringsgräns:** ingen riktig källdata har flyttats till Azure. Den befintliga Azure WORM-kedjan är syntetisk. Permanent historisk lagring och kopiering kräver separat datasetsspecifikt rättighetsbeslut. Ingen insamling, snapshot, historik, PM-adapter eller kundvisning ändras i denna bedömning.
+
+**Nästa konkreta steg:** implementera och testa manifestbaserad checksumma i befintlig read-only-audit och kör en manuell kontroll mot `main`. Därefter kan push-trigger beslutas.
