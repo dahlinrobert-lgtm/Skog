@@ -75,15 +75,15 @@ GitHub Actions schemalagda körningar kan försenas. Därför är måldatumet ti
 
 ## 7. Nästa steg
 
-1. Granska och mergea PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786), som flyttar datumgrinden efter policy- och blobinventeringsjämförelsen och lägger regressionstester för drift före måldatum.
-2. Efter merge: kör workflow manuellt före måldatumet och verifiera `WAIT` för oförändrad Azure-baslinje. Avvikelsegrenarna verifieras med syntetiska fixtures i CI.
-4. Närmare 2026-12-28: gör en separat read-only Azure-inventering av policy, alla blobbar, identitet och rolltilldelning. Ingen faktisk låsning utan att samtliga grindar fortfarande passerar.
-5. Lås endast tidigast 2026-12-28 och endast genom den ETag-villkorade workflowen. Ingen manuell genväg eller bred identitet.
+1. Kör [National harvest conditional Azure WORM auto-lock](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-worm-auto-lock.yml) manuellt från `main` före måldatumet. Med oförändrad Azure-baslinje ska workflowen nu kontrollera samtliga villkor och därefter returnera `WAIT`; avvikelse ska ge `BLOCKED`.
+2. Kontrollera den dagliga monitor-körningen och spara evidens för policy-/inventeringsstatus.
+3. Närmare 2026-12-28: gör en separat read-only Azure-inventering av policy, alla blobbar, identitet och rolltilldelning.
+4. Lås endast tidigast 2026-12-28 och endast genom den ETag-villkorade workflowen. Ingen manuell genväg eller bred identitet.
 
 **Ingen policy-låsning har utförts.** Workflow och separat OIDC-identitet är konfigurerade, men faktisk låsning är fortsatt spärrad före 2026-12-28. Ingen Azure-konfiguration ändras av dokumentationsändringen.
 
 
-## 8. Förberedd fail-closed-automation (2026-11-28)
+## 8. Implementerad fail-closed-automation (2026-11-28)
 
 PR [#765](https://github.com/dahlinrobert-lgtm/Skog/pull/765) mergade den 2026-11-28 den villkorade auto-lock-implementeringen till `main`. Följande komponenter finns nu i main:
 
