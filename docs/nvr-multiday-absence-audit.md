@@ -15,7 +15,7 @@
 En körning räknas endast om verktyget kan verifiera allt följande:
 
 1. Exakt en djurpostmanifestfil och en råmanifestfil hittas i körningens förväntade mappstruktur.
-2. `audit/comparison.json` anger `status=identical`, `byte_identical=true`, `read_only=true` och `production_import_performed=false`.
+2. `audit/comparison.json` anger `status=identical`, `comparison.byte_identical=true`, `read_only=true` och `production_import_performed=false`. Fältet `byte_identical` ligger i objektet `comparison`, inte på JSON-filens rotnivå.
 3. Båda manifesten anger HTTP 200, fullständig valideringsräknare, kolumner, filnamn, byteantal och SHA-256.
 4. Rå- och djurpostmanifesten har samma källa, år, filter, kolumnschema, radantal och SHA-256.
 5. Båda CSV-filerna finns, har rätt byteantal och SHA-256, och filerna är byte-identiska.

@@ -148,10 +148,33 @@ def make_run(root, day, run_id, ids, identical=True, corrupt=False):
     (animal_dir / "manifest.json").write_text(json.dumps(animal_manifest), encoding="utf-8")
     (raw_dir / "manifest.json").write_text(json.dumps(raw_manifest), encoding="utf-8")
     (audit_dir / "comparison.json").write_text(json.dumps({
+        "schema_version": "1.0",
         "status": "identical" if identical else "different",
-        "byte_identical": identical,
         "read_only": True,
         "production_import_performed": False,
+        "raw": {
+            "bytes": len((raw_dir / "raw.csv").read_bytes()),
+            "sha256": raw_hash,
+            "rows": len(ids),
+            "columns": columns,
+        },
+        "animal": {
+            "bytes": len((animal_dir / "animal.csv").read_bytes()),
+            "sha256": animal_hash,
+            "rows": len(ids),
+            "columns": columns,
+        },
+        "comparison": {
+            "byte_identical": identical,
+            "same_column_order": identical,
+            "common_djurid": len(ids) if identical else 0,
+            "only_in_raw": 0 if identical else len(ids),
+            "only_in_animal": 0,
+            "identical_rows_by_djurid": len(ids) if identical else 0,
+            "different_rows_by_djurid": 0 if identical else len(ids),
+            "field_difference_counts": {},
+            "safe_to_treat_as_same_export": identical,
+        },
     }), encoding="utf-8")
     return run
 
