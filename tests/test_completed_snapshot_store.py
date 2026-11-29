@@ -3,8 +3,12 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
 
 from scripts.completed_snapshot_store import compare_completed_latest, read_completed_archives, write_completed_archive
+from scripts import snapshot_completed
 
 
 def feature(oid, status="A", x=0):
@@ -88,6 +92,47 @@ class CompletedSnapshotStoreTests(unittest.TestCase):
         self.assertEqual(result["comparison_status"], "previous_snapshot_incomplete")
         self.assertEqual(result["new_ids"], [])
         self.assertEqual(result["missing_ids"], [])
+
+    def test_snapshot_completed_main_writes_scope_baseline_without_name_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            snapshots_dir = data_dir / "snapshots"
+            data_dir.mkdir()
+            feature_row = feature(99)
+            payload = {"type": "FeatureCollection", "features": [feature_row]}
+            archive_result = {
+                "filename": "completed_test.geojson.gz",
+                "format": "full",
+                "archive_bytes": 100,
+                "full_compressed_bytes": 100,
+                "estimated_savings_pct": 0.0,
+                "added": 1,
+                "updated": 0,
+                "removed": 0,
+                "geometry_omitted": 0,
+            }
+            with (
+                patch.object(snapshot_completed, "ROOT", root),
+                patch.object(snapshot_completed, "DATA", data_dir),
+                patch.object(snapshot_completed, "SNAPSHOTS", snapshots_dir),
+                patch.object(snapshot_completed, "fetch", return_value=(payload, "https://example.test/query")),
+                patch.object(snapshot_completed, "read_completed_archives", return_value=[]),
+                patch.object(snapshot_completed, "write_completed_archive", return_value=archive_result),
+            ):
+                output = StringIO()
+                with redirect_stdout(output):
+                    snapshot_completed.main()
+
+            run_result = json.loads(output.getvalue())
+            latest = json.loads((data_dir / "completed_latest.json").read_text(encoding="utf-8"))
+            self.assertEqual(run_result["comparison_status"], "baseline")
+            self.assertTrue(run_result["baseline"])
+            self.assertEqual(run_result["new_ids"], 0)
+            self.assertEqual(run_result["missing_ids"], 0)
+            self.assertEqual(latest["comparison_status"], "baseline")
+            self.assertEqual(latest["new_ids"], [])
+            self.assertEqual(latest["missing_ids"], [])
 
     def test_round_trip_add_update_remove_and_geometry_reuse(self):
         with tempfile.TemporaryDirectory() as tmp:
