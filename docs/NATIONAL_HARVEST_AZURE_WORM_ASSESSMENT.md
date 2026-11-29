@@ -1,7 +1,7 @@
 # Nationellt avverkningsarkiv – bedömning av Container-level WORM
 
 **Datum:** 2026-11-28  
-**Status:** Dokumenterad rekommendation och testplan – ingen Azure-konfiguration har ändrats  
+**Status:** Syntetisk WORM-testkedja verifierad. Senast verifierat genom reader inventory #6: en-dagars containerpolicy är olåst och 11 syntetiska objekt finns i containern. Ingen riktig källdata har laddats upp och policyn har inte låsts. 
 **Omfattning:** Endast den dedikerade containern `skogsstyrelsen-national-harvest` i Storage Account `stskogkolldata`. Endast syntetiska testobjekt får användas.
 
 ## 1. Rekommendation
@@ -229,3 +229,8 @@ Detta kompletterar tidigare verifiering av federerad credential och container-sc
 Kodgranskning efter den lyckade OIDC-körningen #23 visade att `evaluate()` i `scripts/national_harvest_worm_lock_guard.py` returnerade `WAIT` om datumet var före 2026-12-28 innan den jämförde policy-ETag, retention, legal hold, lease, publik åtkomst och blobinventering mot den frysta baslinjen. Workflow #23 genomförde Azure read-only-anropen, men guardens resultat bevisar därför inte att dessa värden matchade baslinjen. Den dagliga schemaläggningen skulle annars rapportera WAIT utan att upptäcka drift före måldatumet.
 
 PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) flyttar datumgrinden efter samtliga read-only-baslinjekontroller. Oförändrad baslinje ska fortsatt ge WAIT före måldatumet; varje avvikelse ska ge BLOCKED. Låssteget förblir villkorat av READY och får inte köras före 2026-12-28. Inga Azure-inställningar eller blobbar ändras av kodfixen.
+
+
+## 15. Datumgrindsfix mergad – 2026-11-29
+
+PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) mergades till main i commit `80d3837c62a61b54ea7d74e195dc4d88fc27da41`. Datumgrinden ligger nu efter kontrollerna av policy, ETag, retention, legal hold, lease, public access och exakt blobinventering. Regressionstesterna verifierar att oförändrad baslinje före 2026-12-28 ger WAIT och att policy-/blobdrift ger BLOCKED. PR-körningen passerade 18 guardtester och 461 tester totalt. Post-merge build, test, customer UI och deploy passerade. Ingen Azure-policy eller blob ändrades. Nästa livekontroll är en manuell workflow-dispatch från main; den ska ge WAIT om baslinjen fortfarande är oförändrad. Faktisk låsning är fortsatt förbjuden före 2026-12-28.

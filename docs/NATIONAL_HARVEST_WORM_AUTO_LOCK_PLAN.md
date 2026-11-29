@@ -3,7 +3,7 @@
 **Beslutsdatum:** 2026-11-28  
 **Måldatum:** 2026-12-28 (en kalendermånad efter beslutet)  
 **Omfattning:** Storage Account `stskogkolldata`, container `skogsstyrelsen-national-harvest`  
-**Status:** Villkorad auto-lock-workflow är mergad till `main` och har en fungerande dedikerad OIDC-identitet. Körning [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) den 2026-11-28 bekräftade OIDC-login, Azure CLI-prenumeration och lyckade read-only-anrop för blobinventering samt container-/policyegenskaper. Guarden returnerade `WAIT`; ingen policy låstes eller ändrades. En efterföljande kodgranskning upptäckte att datumgrinden returnerar före jämförelse av policy och blobinventering. Den dagliga kontrollen upptäcker därför ännu inte baslinjeavvikelser före 2026-12-28. Korrigering och regressionstester genomförs i separat PR.
+**Status:** Villkorad auto-lock-workflow är mergad till `main` och har en fungerande dedikerad OIDC-identitet. Körning [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) den 2026-11-28 bekräftade OIDC-login, Azure CLI-prenumeration och lyckade read-only-anrop för blobinventering samt container-/policyegenskaper, men guarden returnerade `WAIT` innan baslinjen jämfördes. PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) är nu mergad i commit 80d3837c62a61b54ea7d74e195dc4d88fc27da41 och flyttar datumgrinden efter alla policy-/inventeringskontroller. PR-körningen verifierade 18 guardtester och 461 tester totalt; post-merge build, full testsvit, customer UI och deploy har passerat. En read-only workflow-dispatch från main återstår för att verifiera live-`WAIT` på aktuell Azure-baslinje. Ingen policy har låsts eller ändrats.
 
 ## 1. Beslut
 
@@ -41,7 +41,7 @@ Automatisk låsning får endast ske om samtliga följande kontroller passerar:
 
 Om ett enda villkor inte kan bekräftas ska körningen rapportera `SKIPPED`/fel med orsaken och **inte** försöka låsa.
 
-## 4. Identitet och behörighet – blockerande förutsättning
+## 4. Identitet och behörighet – OIDC verifierad, lock-action ej live-testad
 
 Befintlig writer-identitet ska inte utökas. Den ska inte heller ersättas av den gemensamma Storage Account-scope-identiteten.
 
@@ -75,15 +75,15 @@ GitHub Actions schemalagda körningar kan försenas. Därför är måldatumet ti
 
 ## 7. Nästa steg
 
-1. Granska och mergea PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786), som flyttar datumgrinden efter policy- och blobinventeringsjämförelsen och lägger regressionstester för drift före måldatum.
-2. Efter merge: kör workflow manuellt före måldatumet och verifiera `WAIT` för oförändrad Azure-baslinje. Avvikelsegrenarna verifieras med syntetiska fixtures i CI.
-4. Närmare 2026-12-28: gör en separat read-only Azure-inventering av policy, alla blobbar, identitet och rolltilldelning. Ingen faktisk låsning utan att samtliga grindar fortfarande passerar.
-5. Lås endast tidigast 2026-12-28 och endast genom den ETag-villkorade workflowen. Ingen manuell genväg eller bred identitet.
+1. Kör [National harvest conditional Azure WORM auto-lock](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-worm-auto-lock.yml) manuellt från `main` före måldatumet. Med oförändrad Azure-baslinje ska workflowen nu kontrollera samtliga villkor och därefter returnera `WAIT`; avvikelse ska ge `BLOCKED`.
+2. Kontrollera den dagliga monitor-körningen och spara evidens för policy-/inventeringsstatus.
+3. Närmare 2026-12-28: gör en separat read-only Azure-inventering av policy, alla blobbar, identitet och rolltilldelning.
+4. Lås endast tidigast 2026-12-28 och endast genom den ETag-villkorade workflowen. Ingen manuell genväg eller bred identitet.
 
 **Ingen policy-låsning har utförts.** Workflow och separat OIDC-identitet är konfigurerade, men faktisk låsning är fortsatt spärrad före 2026-12-28. Ingen Azure-konfiguration ändras av dokumentationsändringen.
 
 
-## 8. Förberedd fail-closed-automation (2026-11-28)
+## 8. Implementerad fail-closed-automation (2026-11-28)
 
 PR [#765](https://github.com/dahlinrobert-lgtm/Skog/pull/765) mergade den 2026-11-28 den villkorade auto-lock-implementeringen till `main`. Följande komponenter finns nu i main:
 

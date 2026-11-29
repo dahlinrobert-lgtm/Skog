@@ -1,6 +1,6 @@
 # Skog / Skogskoll – överlämning för fortsatt arbete
 
-**Senast uppdaterad:** 2026-11-28  
+**Senast uppdaterad:** 2026-11-29  
 **Syfte:** Detta dokument är en kompakt startpunkt för fortsatt utveckling, även när arbetet fortsätter i en ny ChatGPT-chatt.
 
 > Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
@@ -3113,3 +3113,10 @@ Efter PM-027 inventory #60 granskades WORM auto-lock-workflowen på Skog main. P
 **Kontrollgap identifierat:** `scripts/national_harvest_worm_lock_guard.py` returnerar WAIT för datum före 2026-12-28 innan den jämför policy och blobinventering med den frysta baslinjen. Därmed upptäcker de dagliga körningarna inte baslinjeavvikelser före datumgrinden, trots att Azure-data läses. PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) innehåller fixen som flyttar datumkontrollen efter policy- och blobjämförelsen samt regressionstester: intakt baslinje före datumet => WAIT; policy- eller blobdrift före datumet => BLOCKED. PR-kontroller återstår. Låsning ska fortsatt vara omöjlig före 2026-12-28.
 
 Ingen Azure-policy, blob, roll eller identitet ska ändras som del av denna kodfix. Efter merge ska workflowen köras read-only manuellt för att bekräfta WAIT på oförändrad baslinje. Närmare måldatumet krävs ny read-only-inventering och separat verifiering av identitet/rolltilldelning. Ingen låsning eller cleanup är godkänd nu.
+
+
+## 2026-11-29 – WORM datumgrindsfix mergad
+
+PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) är mergad i commit `80d3837c62a61b54ea7d74e195dc4d88fc27da41`. Fixen flyttar datumkontrollen efter policy- och blobinventeringsjämförelsen. Oförändrad baslinje före 2026-12-28 ger WAIT; avvikande policy eller blobinventering ger BLOCKED. PR-kontrollerna verifierade 18 WORM-guardtester och 461 tester totalt. Post-merge build, test, customer UI och deploy är success. Main-monitor-workflowen som triggas av scriptändringen kör separat och är inte del av guardens testsvit.
+
+**Nästa steg:** kör [National harvest conditional Azure WORM auto-lock](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-worm-auto-lock.yml) manuellt från main före 2026-12-28. För oförändrad Azure-baslinje ska den nu passera policy-/inventeringsjämförelsen och därefter returnera WAIT. Om den returnerar BLOCKED ska orsaken granskas; lås inte. Ingen Azure-policy, blob, roll eller identitet får ändras i denna verifiering. Själva låsningen får ske tidigast 2026-12-28 och endast om samtliga villkor fortfarande passerar.
