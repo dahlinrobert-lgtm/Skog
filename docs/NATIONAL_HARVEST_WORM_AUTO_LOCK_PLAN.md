@@ -45,7 +45,7 @@ Om ett enda villkor inte kan bekräftas ska körningen rapportera `SKIPPED`/fel 
 
 Befintlig writer-identitet ska inte utökas. Den ska inte heller ersättas av den gemensamma Storage Account-scope-identiteten.
 
-En separat låsidentitet behöver utredas med minsta möjliga Azure-behörighet: readback av container/policy och objektinventering samt endast den nödvändiga policy-lock-operationen på exakt container-scope. Microsofts aktuella Storage RBAC-lista anger lock-actionen som `Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies/lock/action`. Azure CLI-kommandot `az storage container immutability-policy lock` kräver `--if-match` med policy-ETag. Det återstår att verifiera att den exakta custom role-definitionen kan kombineras med nödvändiga read-actions och att en container-scope-tilldelning fungerar i denna miljö innan rollen skapas. Se [Microsofts Storage RBAC-actions](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage) och [Azure CLI lock-kommandot](https://learn.microsoft.com/en-us/cli/azure/storage/container/immutability-policy).
+En separat låsidentitet är konfigurerad och användes i workflow #23. Loggen visar OIDC-login, vald prenumeration, lyckad blob-listning och lyckad läsning av container-/policyegenskaper. Detta bekräftar att federationen och nödvändig läsbehörighet fungerar. Själva policy-lock-actionen har ännu inte körts och dess behörighet är därför inte liveverifierad genom en lock-operation. En separat read-only-granskning av Entra-appens federerade credential och container-scope role assignment återstår. Azure CLI-kommandot `az storage container immutability-policy lock` ska fortsatt använda `--if-match` med aktuell policy-ETag. Se [Microsofts Storage RBAC-actions](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage) och [Azure CLI lock-kommandot](https://learn.microsoft.com/en-us/cli/azure/storage/container/immutability-policy).
 
 **Verifierad konfiguration:** workflow #23 använde en dedikerad client ID (`071b823e-18a8-442b-9d53-493d4c150817`) via OIDC-subject för environment `national-harvest-worm-lock`. Azure CLI-login, subscription selection, blob-listning och läsning av container-/policyegenskaper lyckades. Detta visar att den separata identiteten/federationen och nödvändig läsbehörighet är konfigurerade. Loggen är inte en fullständig separat export av Entra-appens rolltilldelning; sådan inventering kan fortfarande göras read-only. Den gemensamma identiteten får inte användas.
 
@@ -75,13 +75,12 @@ GitHub Actions schemalagda körningar kan försenas. Därför är måldatumet ti
 
 ## 7. Nästa steg
 
-1. Flytta datumgrinden i `national_harvest_worm_lock_guard.py` efter policy- och blobinventeringsjämförelsen så att dagliga körningar före 2026-12-28 upptäcker drift men fortfarande returnerar `WAIT` när baslinjen är intakt.
-2. Lägg regressionstester som visar att policy-/inventeringsavvikelser före måldatum ger `BLOCKED`, medan oförändrad baslinje ger `WAIT`.
-3. Efter merge: kör workflow manuellt före måldatumet och verifiera både `WAIT` för oförändrad baslinje och `BLOCKED` för syntetiskt avvikande fixtures i CI.
+1. Granska och mergea PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786), som flyttar datumgrinden efter policy- och blobinventeringsjämförelsen och lägger regressionstester för drift före måldatum.
+2. Efter merge: kör workflow manuellt före måldatumet och verifiera `WAIT` för oförändrad Azure-baslinje. Avvikelsegrenarna verifieras med syntetiska fixtures i CI.
 4. Närmare 2026-12-28: gör en separat read-only Azure-inventering av policy, alla blobbar, identitet och rolltilldelning. Ingen faktisk låsning utan att samtliga grindar fortfarande passerar.
 5. Lås endast tidigast 2026-12-28 och endast genom den ETag-villkorade workflowen. Ingen manuell genväg eller bred identitet.
 
-**Ingen automatisk låsning är aktiv genom denna dokumentation. Ingen Azure-konfiguration har ändrats av denna dokumentationsändring.**
+**Ingen policy-låsning har utförts.** Workflow och separat OIDC-identitet är konfigurerade, men faktisk låsning är fortsatt spärrad före 2026-12-28. Ingen Azure-konfiguration ändras av dokumentationsändringen.
 
 
 ## 8. Förberedd fail-closed-automation (2026-11-28)
