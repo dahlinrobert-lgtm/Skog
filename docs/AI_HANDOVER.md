@@ -3369,3 +3369,13 @@ Befintliga `scripts/audit_national_archive.py` gör gzip-/JSON-kontroll, full-/d
 **Rättighets-/lagringsgräns:** ingen riktig källdata har flyttats till Azure. Den befintliga Azure WORM-kedjan är syntetisk. Permanent historisk lagring och kopiering kräver separat datasetsspecifikt rättighetsbeslut. Ingen insamling, snapshot, historik, PM-adapter eller kundvisning ändras i denna bedömning.
 
 **Nästa konkreta steg:** implementera och testa manifestbaserad checksumma i befintlig read-only-audit och kör en manuell kontroll mot `main`. Därefter kan push-trigger beslutas.
+
+## 2026-11-29 – Nationellt avverkningsarkiv: manifestbaserad payloadintegritet i PR
+
+Efter merge av dokumentations-PR #808 har implementationen påbörjats i separat branch `feat/national-archive-manifest-checksums`. Målet är att utöka befintlig read-only-audit, inte PM-inventoryn.
+
+Ändringen lägger till kontroll av manifestets `latest_complete_state` och `archive_snapshot`: säkra repo-relativa sökvägar inom `data/national/`, faktisk komprimerad filstorlek och oberoende SHA-256 av gzip-bytes. Kontrollen är read-only och fail-closed. Befintlig gzip/JSON-, delta-kedje- och latest-state-audit behålls. Workflowet får fortsatt endast PR- och manuell trigger i denna PR; automatisk push-trigger avvaktar manuell liveverifiering efter merge.
+
+Tester utökas för giltigt manifest, byte-/hashavvikelse, saknad referens, path traversal och symlink-escape. CI och faktisk auditrapport ska granskas innan implementationen markeras verifierad.
+
+**Avgränsning:** ingen insamling, snapshot, historik, PM-collector, Azure-resurs, kommersiell rätt eller kundvisning ändras.
