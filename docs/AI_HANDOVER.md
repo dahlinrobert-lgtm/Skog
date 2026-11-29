@@ -3370,6 +3370,18 @@ Befintliga `scripts/audit_national_archive.py` gör gzip-/JSON-kontroll, full-/d
 
 **Nästa konkreta steg:** implementera och testa manifestbaserad checksumma i befintlig read-only-audit och kör en manuell kontroll mot `main`. Därefter kan push-trigger beslutas.
 
+## 2026-11-29 – Nationellt avverkningsarkiv: manifestintegritet verifierad på main
+
+Efter merge av PR [#809](https://github.com/dahlinrobert-lgtm/Skog/pull/809) i commit [a8c00564](https://github.com/dahlinrobert-lgtm/Skog/commit/a8c00564c9098e6b89e4e76a4564d45c1485ec4e) kördes den manuella read-only-auditen på `main`: workflow [National harvest archive read-only audit](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-archive-readonly-audit.yml), run #25, avslutades `completed/success` enligt användarens rapport 2026-11-29.
+
+Detta slutför den tidigare kvarstående liveverifieringsgrinden efter merge. PR-head-auditen #46309949303 var tidigare godkänd, och den separata manuella körningen #25 bekräftar nu att den mergade implementationen kan köras framgångsrikt från main. Auditen är fortsatt read-only; den kontrollerar manifestdeklarerade byteantal och SHA-256 för `latest_complete_state` och `archive_snapshot`, säkra sökvägar, gzip/JSON samt full-/deltaåterspelning och latest-state-konsistens.
+
+**Verifieringsgräns:** här har endast workflowets slutstatus för run #25 bekräftats från användarens GitHub-notering. Artifactens detaljerade hashvärden, snapshotantal, featureantal och auditfel har inte granskats i denna uppföljning och ska inte anges som verifierade utifrån #25.
+
+**Nästa konkreta steg:** lägg till en avgränsad read-only `push`-trigger för `data/national/**` i `.github/workflows/national-archive-readonly-audit.yml`, samtidigt som `workflow_dispatch` och PR-trigger behålls. Kontrollera triggerns avgränsning, behåll `contents: read`, undvik skriv-/publiceringssteg och verifiera en push-utlöst audit efter merge. Mät faktisk runtime och överföring; auditens fulla checkout omfattar hela nationalarkivet. PM-027:s femminutersinventering ska fortsatt vara metadata-only och ska inte belastas med payload-readback.
+
+Ingen insamling, snapshot, historik, Azure-resurs, källrättighet, kundvisning eller kundavisering ändras av denna verifiering.
+
 ## 2026-11-29 – Nationellt avverkningsarkiv: manifestbaserad payloadintegritet i PR
 
 Efter merge av dokumentations-PR #808 har implementationen påbörjats i separat branch `feat/national-archive-manifest-checksums`. Målet är att utöka befintlig read-only-audit, inte PM-inventoryn.
