@@ -3,7 +3,7 @@
 **Beslutsdatum:** 2026-11-28  
 **Måldatum:** 2026-12-28 (en kalendermånad efter beslutet)  
 **Omfattning:** Storage Account `stskogkolldata`, container `skogsstyrelsen-national-harvest`  
-**Status:** Villkorad auto-lock-workflow är mergad till `main` och har en fungerande dedikerad OIDC-identitet. Körning [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) den 2026-11-28 bekräftade OIDC-login, Azure CLI-prenumeration och lyckade read-only-anrop för blobinventering samt container-/policyegenskaper. Guarden returnerade `WAIT`; ingen policy låstes eller ändrades. En efterföljande kodgranskning upptäckte att datumgrinden returnerar före jämförelse av policy och blobinventering. Den dagliga kontrollen upptäcker därför ännu inte baslinjeavvikelser före 2026-12-28. Korrigering och regressionstester genomförs i separat PR.
+**Status:** Villkorad auto-lock-workflow är mergad till `main` och har en fungerande dedikerad OIDC-identitet. Körning [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) den 2026-11-28 bekräftade OIDC-login, Azure CLI-prenumeration och lyckade read-only-anrop för blobinventering samt container-/policyegenskaper, men guarden returnerade `WAIT` innan baslinjen jämfördes. PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) är nu mergad i commit 80d3837c62a61b54ea7d74e195dc4d88fc27da41 och flyttar datumgrinden efter alla policy-/inventeringskontroller. PR-körningen verifierade 18 guardtester och 461 tester totalt; post-merge build, full testsvit, customer UI och deploy har passerat. En read-only workflow-dispatch från main återstår för att verifiera live-`WAIT` på aktuell Azure-baslinje. Ingen policy har låsts eller ändrats.
 
 ## 1. Beslut
 
@@ -41,7 +41,7 @@ Automatisk låsning får endast ske om samtliga följande kontroller passerar:
 
 Om ett enda villkor inte kan bekräftas ska körningen rapportera `SKIPPED`/fel med orsaken och **inte** försöka låsa.
 
-## 4. Identitet och behörighet – blockerande förutsättning
+## 4. Identitet och behörighet – OIDC verifierad, lock-action ej live-testad
 
 Befintlig writer-identitet ska inte utökas. Den ska inte heller ersättas av den gemensamma Storage Account-scope-identiteten.
 
