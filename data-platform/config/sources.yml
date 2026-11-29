@@ -814,8 +814,8 @@ sources:
       commercial_use_status: conditional
       customer_display_status: pending_product_description_check
       last_verified: "2026-11-26"
-      next_action: "Verifiera nästa schemalagda geodata-timeline-körning 2026-11-30 04:23 UTC efter PR-baserad publiceringsfix. Utred separat de äldre dokumenterade metadataövervakningsfelen 13–14 november; de är inte förklarade av de senare GH013-pushfelen."
-      evidence_reference: "Weekly Skogsdatalabbet data timeline runs #6 (45200233833), #7 (45907306447), #8 (45908028278); PR #682 and data PR #683; docs/SKOGSKOLL_DATA_OVERVIEW.md"
+      next_action: "Verifiera en schemalagd körning av poll-skogsstyrelsen-scan-metadata.yml efter POST-, felhanterings- och PR-publiceringsfixarna; ingen post-fix-schemakörning har identifierats i Actions-historiken efter 2026-11-15. Verifiera separat geodata-timeline-schemat 2026-11-30 04:23 UTC. Granska SIS-produktbeskrivningens licens-/erkännandesektion innan slutlig kommersiell bedömning."
+      evidence_reference: "SIS timeline runs #6 (45200233833), #7 (45907306447), #8 (45908028278), PR #682 and data PR #683. Separate laser-scan metadata poll failures #10 (43430481162), #11 (43593381790), #12 (43715274196) traced to large GET objectIds requests returning HTTP 404; fixes in commits 247dbe81, 11e1df71 and 57754769. Initial metadata baseline published 2026-11-26: 146637 features, content SHA-256 53946c72a00f21ed7e638203e07898c41622478a00dc55e43eea4481146f95b9."
     notes:
       - "SIS means site index estimated from site properties; it is distinct from stand-based SIH."
       - "Separate products exist for spruce and pine."
