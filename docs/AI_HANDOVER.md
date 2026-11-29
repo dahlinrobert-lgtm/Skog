@@ -3182,3 +3182,14 @@ Eftergranskning av mergad data:
 **Kvalitetsrisk att åtgärda:** `scripts/monitor.py` beräknar `new_cut_features` genom att jämföra aktuell query enbart med ID:n i föregående `data/latest.json`. Den använder inte den separata historikens tidigare observerade ID:n för att skilja en genuint första observation från en återkomst. När källuttaget växlar mellan två ID-grupper kan tidigare kända ärenden därför åter märkas som nya i latest-utdata. `scripts/notification_history.py` bevarar återkomst som en separat händelse, men dess historik används inte i denna beräkning.
 
 Detta är inte bevis för att externa e-post-/pushlarm har skickats; det som är verifierat är att latest-utdata kan återklassificera återkommande ID:n som nya. Nästa konkreta steg är att ändra nyhets-/larmkandidater så att endast första observation inom samma scope räknas som ny, medan återkomst redovisas separat. Lägg till regressionstest med alternerande snapshotmängder A/B/A och kontrollera att samma ID inte blir nytt igen. Behåll full historik och skapa inga borttagningsslutsatser från `not_returned`.
+
+
+## 2026-11-29 – Persistent classification of planned-harvest notifications (PR #795)
+
+PR [#795](https://github.com/dahlinrobert-lgtm/Skog/pull/795) introduces history-based classification in `scripts/monitor.py`. First-observed IDs are determined against the durable `data/notification_history.json` register rather than only the preceding `data/latest.json` snapshot. IDs whose last durable state is `not_returned` are exposed separately as `reappeared_cutting_notification_ids_after_absence`; they are not added to the new-notification candidate list. The first history baseline is silent.
+
+The previous `latest.json` ID set is retained as a safety net when a run has published latest output but failed before the later workflow step rebuilt notification history. An unreadable or absent history register fails closed to baseline classification. `scope_changed` is not treated as a return after absence. No interpretation of `not_returned` as felling, cancellation, deletion or expiry is introduced.
+
+Regression tests added in `tests/test_monitor_notification_classification.py` cover silent baseline, A/B/A reappearance, genuinely unseen IDs, stale-history protection, scope change and previous-latest protection. The existing `Snapshot storage tests` pull-request workflow runs the full unittest discovery suite for changes to `scripts/monitor.py` and `tests/**`.
+
+**Status at handover:** implementation and tests are in PR #795; CI and merge are pending. No live monitor run has been used to validate the new classification yet. After CI passes and the PR is merged, inspect the next scheduled monitor output and its subsequent notification-history rebuild. Confirm that the first baseline stays silent, first-seen IDs are classified once, and known returns are separate. No customer alerts are enabled by this change.

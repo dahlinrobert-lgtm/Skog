@@ -142,15 +142,46 @@ def load_scene_index():
         return None
 
 
+def classify_cutting_notifications(features, history, previous_features=None, history_available=True):
+    """Classify first observations separately from returns after recorded absence.
+
+    The first history baseline is silent. A known ID never becomes new merely
+    because it was absent from the immediately preceding snapshot. Previous
+    latest IDs are also treated as known to cover a run that wrote latest.json
+    but failed before rebuilding the durable history register.
+    """
+    if not history_available or not isinstance(history, dict) or not isinstance(history.get("cases"), dict):
+        return [], [], "initial_baseline"
+
+    cases = history["cases"]
+    previously_in_latest = {
+        feature_identity(feature)
+        for feature in (previous_features or [])
+        if feature_identity(feature)
+    }
+    new_features = []
+    reappeared_features = []
+    for feature in features or []:
+        notification_id = feature_identity(feature)
+        if not notification_id:
+            continue
+        record = cases.get(notification_id)
+        if record is None and notification_id not in previously_in_latest:
+            new_features.append(feature)
+        elif (
+            isinstance(record, dict)
+            and record.get("observation_status") == "not_returned"
+            and notification_id not in previously_in_latest
+        ):
+            reappeared_features.append(feature)
+
+    return new_features, reappeared_features, "history_based"
+
+
 def main():
     now = utc_now()
     old_path = DATA / "latest.json"
     old = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else {}
-    old_cut_ids = {
-        feature_identity(feature)
-        for feature in old.get("cutting_notifications", {}).get("features", [])
-        if feature_identity(feature)
-    }
     prior_index = load_scene_index()
     index_is_baseline = prior_index is not None
 
@@ -190,12 +221,31 @@ def main():
             if recent_acquisition or published_since_last_check:
                 new_scenes.append(scene)
 
+    # The durable notification register is updated later in this workflow. Use
+    # its last completed state here, while also including latest.json as a
+    # safety net if a previous run wrote latest but failed before rebuilding
+    # notification_history.json.
+    history_path = DATA / "notification_history.json"
+    history_available = False
+    notification_history = {}
+    if history_path.exists():
+        try:
+            loaded_history = json.loads(history_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_history, dict) and isinstance(loaded_history.get("cases"), dict):
+                notification_history = loaded_history
+                history_available = True
+        except (OSError, json.JSONDecodeError):
+            # Fail closed: an unreadable history must not produce alert candidates.
+            notification_history = {}
+
+    new_cut_features, reappeared_cut_features, classification_status = classify_cutting_notifications(
+        cuts.get("features", []),
+        notification_history,
+        previous_features=old.get("cutting_notifications", {}).get("features", []),
+        history_available=history_available,
+    )
     recent_days = int(CONFIG.get("source_filters", {}).get("recent_cutting_notification_days", 60))
     recent_cutoff = now - timedelta(days=recent_days)
-    new_cut_features = [
-        feature for feature in cuts.get("features", [])
-        if feature_identity(feature) and feature_identity(feature) not in old_cut_ids
-    ]
     recent_new_cut_features = [
         feature for feature in new_cut_features
         if feature_date(feature) is not None and feature_date(feature) >= recent_cutoff
@@ -208,8 +258,10 @@ def main():
         "initial_run": initial_run,
         "scene_index_baseline_available": index_is_baseline,
         "cutting_notifications": cuts,
-        "new_cutting_notification_ids_since_previous_run": new_cut_features if not initial_run else [],
-        "recent_new_cutting_notification_ids_since_previous_run": recent_new_cut_features if not initial_run else [],
+        "cutting_notification_classification": classification_status,
+        "new_cutting_notification_ids_since_previous_run": new_cut_features,
+        "recent_new_cutting_notification_ids_since_previous_run": recent_new_cut_features,
+        "reappeared_cutting_notification_ids_after_absence": reappeared_cut_features,
         "sentinel1": sentinel1,
         "sentinel2": sentinel2,
         "new_scenes_since_previous_run": new_scenes if index_is_baseline else [],
@@ -241,8 +293,10 @@ def main():
         "scene_index_baseline_available": index_is_baseline,
         "cutting_status": cuts["status"],
         "cutting_count": cuts["count"],
+        "cutting_notification_classification": classification_status,
         "new_cutting_notification_count": len(result["new_cutting_notification_ids_since_previous_run"]),
         "recent_new_cutting_notification_count": len(result["recent_new_cutting_notification_ids_since_previous_run"]),
+        "reappeared_cutting_notification_count": len(result["reappeared_cutting_notification_ids_after_absence"]),
         "sentinel1_status": sentinel1["status"],
         "sentinel1_count": sentinel1["count"],
         "sentinel2_status": sentinel2["status"],
