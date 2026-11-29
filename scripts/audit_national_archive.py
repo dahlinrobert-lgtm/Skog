@@ -264,9 +264,10 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
             data_dir.resolve() / "snapshots" / valid_rows[-1]["file"]
         ).relative_to(data_dir.resolve().parent.parent).as_posix()
         if manifest_archive["path"] != expected_archive_path:
-            errors.append(
-                "latest-manifest.json archive_snapshot does not reference the latest dated archive snapshot"
-            )
+            message = "latest-manifest.json archive_snapshot does not reference the latest dated archive snapshot"
+            errors.append(message)
+            manifest_integrity["errors"].append(message)
+            manifest_integrity["status"] = "failed"
     latest_matches_archive = bool(latest_archive is not None and canonical_hash(latest_archive) == latest_hash)
     if latest_archive is not None and not latest_matches_archive:
         errors.append("latest.json.gz does not match the last reconstructed dated archive state")
