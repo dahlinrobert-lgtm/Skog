@@ -98,7 +98,7 @@ PR [#765](https://github.com/dahlinrobert-lgtm/Skog/pull/765) mergade den 2026-1
 
 Rollen behöver `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read` som DataAction för att kunna lista och jämföra inventeringen. Den kan därmed även läsa blobinnehåll inom den exakta container-scope:n, men den kan inte skriva eller radera blobbar. Policy-låsningen är den enda policyändring den får göra. Detta är den minsta behörighet som den nuvarande lösningen har identifierat för att göra inventering och låsning i samma OIDC-jobb.
 
-**Kvar före eventuell låsning:** verifiera den dagliga baslinjekontrollen efter guard-fixen; gör read-only-granskning av den befintliga identitetens federated credential och container-scope role assignment; bekräfta policy-ETag och samtliga 11 blobbar på nytt närmare måldatumet. Ingen faktisk låsning får testas före 2026-12-28.
+**Kvar före eventuell låsning:** den korrigerade baslinjekontrollen har verifierats live i workflow #27; gör read-only-granskning av den befintliga identitetens federated credential och container-scope role assignment; bekräfta policy-ETag och samtliga 11 blobbar på nytt närmare måldatumet. Ingen faktisk låsning får testas före 2026-12-28.
 
 ## GitHub Actions-kontroll #23 – OIDC och WAIT verifierade (2026-11-28)
 
@@ -112,3 +112,8 @@ Låsningssteget och verifieringen efter låsning var `skipped` enligt avsikt. Lo
 **Inte verifierat/inte utfört:** själva lock-operationen och post-lock readback.  
 **Status:** policyn kvarstår olåst. Fortsätt låta workflowets dagliga kontroll övervaka att baslinjen och policyförutsättningarna är oförändrade. Låsning före 2026-12-28 är inte tillåten.
 
+
+
+## 10. Live status efter workflow #27 – 2026-11-29
+
+Workflow #27 gav success och guard `WAIT` på oförändrad baslinje före 2026-12-28. OIDC och read-only Azure-inventering fungerade; lock-/post-lock-stegen hoppades över och ingen policy mutation utfördes. Lock-actionen är fortsatt inte live-verifierad.
