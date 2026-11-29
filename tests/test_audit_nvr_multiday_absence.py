@@ -1,0 +1,109 @@
+import csv
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.audit_nvr_multiday_absence import (
+    Observation, analyze_target, build_report, read_observation
+)
+
+
+def obs(day, present=False, scope="scope-a"):
+    return Observation(day, f"run-{day}", scope, {"793921"} if present else {"other"}, 1)
+
+
+class NvrMultidayAbsenceTests(unittest.TestCase):
+    def test_first_missing_is_streak_one_after_presence(self):
+        report = analyze_target([obs("2026-11-22", True), obs("2026-11-23")], "793921")
+        self.assertEqual(report["active_episode"]["valid_missing_observations"], 1)
+        self.assertEqual(report["active_episode"]["classification"], "FIRST_ABSENCE")
+
+    def test_three_complete_missing_observations_are_persistent(self):
+        report = analyze_target([obs("20", True), obs("21"), obs("22"), obs("23")], "793921")
+        self.assertEqual(report["active_episode"]["valid_missing_observations"], 3)
+        self.assertEqual(report["active_episode"]["classification"], "PERSISTENT_ABSENCE")
+
+    def test_seven_missing_observations_are_long_term(self):
+        report = analyze_target([obs("00", True)] + [obs(str(i)) for i in range(1, 8)], "793921")
+        self.assertEqual(report["active_episode"]["classification"], "LONG_TERM_ABSENCE")
+
+    def test_absent_without_presence_baseline_never_alarms(self):
+        report = analyze_target([obs("20"), obs("21")], "793921")
+        self.assertIsNone(report["active_episode"])
+        self.assertEqual(report["timeline"][-1]["status"], "UNANCHORED_ABSENCE")
+
+    def test_reappearance_closes_episode_and_preserves_history(self):
+        report = analyze_target([obs("20", True), obs("21"), obs("22"), obs("23", True)], "793921")
+        self.assertIsNone(report["active_episode"])
+        self.assertEqual(report["closed_episodes"][0]["end_reason"], "returned")
+        self.assertEqual(report["timeline"][-1]["status"], "RETURNED")
+
+    def test_scope_change_resets_baseline_without_false_return(self):
+        report = analyze_target([obs("20", True), obs("21", False, "scope-b")], "793921")
+        self.assertIsNone(report["active_episode"])
+        self.assertEqual(report["timeline"][-1]["status"], "UNANCHORED_SCOPE_BASELINE")
+
+    def test_rejected_partial_run_does_not_count(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            # One valid synthetic run, then a run with an explicitly non-identical comparison.
+            make_run(root, "2026-11-20", "run1", ["793921"], identical=True)
+            make_run(root, "2026-11-21", "run2", ["other"], identical=False)
+            make_run(root, "2026-11-22", "run3", ["other"], identical=True)
+            report = build_report(root, "793921")
+            self.assertEqual(report["complete_observations_used"], 2)
+            self.assertEqual(report["rejected_run_count"], 1)
+            self.assertEqual(report["active_episode"]["valid_missing_observations"], 1)
+
+    def test_bad_checksum_fails_closed_for_that_run(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            make_run(root, "2026-11-20", "run1", ["793921"], identical=True, corrupt=True)
+            report = build_report(root, "793921")
+            self.assertEqual(report["complete_observations_used"], 0)
+            self.assertEqual(report["rejected_run_count"], 1)
+            self.assertIsNone(report["active_episode"])
+
+
+def make_run(root, day, run_id, ids, identical=True, corrupt=False):
+    run = root / day / run_id
+    animal_dir = run / "animal" / "2026" / "animal-export"
+    raw_dir = run / "raw" / "raw-export"
+    audit_dir = run / "audit"
+    for folder in (animal_dir, raw_dir, audit_dir):
+        folder.mkdir(parents=True)
+    columns = ["DjurID", "Viltslag"]
+    csv_bytes = ("DjurID,Viltslag\n" + "".join(f"{value},Rådjur\n" for value in ids)).encode("cp1252")
+    (animal_dir / "animal.csv").write_bytes(csv_bytes)
+    (raw_dir / "raw.csv").write_bytes(csv_bytes if identical else csv_bytes + b" ")
+    animal_hash = hashlib.sha256((animal_dir / "animal.csv").read_bytes()).hexdigest()
+    raw_hash = hashlib.sha256((raw_dir / "raw.csv").read_bytes()).hexdigest()
+    if corrupt:
+        animal_hash = "0" * 64
+
+    def manifest(filename, digest, records):
+        return {
+            "source": "Nationella Viltolycksrådet (NVR)",
+            "selected_year": 2026,
+            "filters": {"region": "all"},
+            "http_status": 200,
+            "status": "staged_pending_manual_review",
+            "filename": filename,
+            "bytes": (animal_dir / filename).stat().st_size if filename == "animal.csv" else (raw_dir / filename).stat().st_size,
+            "sha256": digest,
+            "validation": {"records": records, "columns": columns},
+        }
+    (animal_dir / "manifest.json").write_text(json.dumps(manifest("animal.csv", animal_hash, len(ids))), encoding="utf-8")
+    (raw_dir / "manifest.json").write_text(json.dumps(manifest("raw.csv", raw_hash, len(ids))), encoding="utf-8")
+    (audit_dir / "comparison.json").write_text(json.dumps({
+        "status": "identical" if identical else "different",
+        "byte_identical": identical,
+        "read_only": True,
+        "production_import_performed": False,
+    }), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    unittest.main()
