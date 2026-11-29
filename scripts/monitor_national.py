@@ -21,6 +21,7 @@ DATA = ROOT / "data" / "national"
 SNAPSHOTS = DATA / "snapshots"
 LATEST = DATA / "latest.json.gz"
 LATEST_MANIFEST = DATA / "latest-manifest.json"
+FAILURE_DIAGNOSTICS = ROOT / "national-scan-diagnostics.json"
 BASE_URL = "https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer/0/query"
 BATCH_SIZE = 250
 CHECKPOINT_DAYS = 30
@@ -494,16 +495,44 @@ def fetch_nationwide_features() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         )
     unresolved = [item for item in missing_retry_diagnostics if item["status"] == "unresolved"]
     if unresolved:
+        inventory_digest = hashlib.sha256(
+            ",".join(sorted(expected)).encode("utf-8")
+        ).hexdigest()
+        failure_report = {
+            "schema_version": 1,
+            "status": "partial",
+            "mode": "failed_national_harvest_scan_diagnostics",
+            "checked_at_utc": stamp(now_utc()),
+            "source": BASE_URL,
+            "source_inventory": {
+                "initial_id_count": len(object_ids),
+                "initial_id_sha256": inventory_digest,
+                "final_inventory_check": "not_run_after_unresolved_feature_retries",
+            },
+            "feature_retrieval": {
+                "fetched_count": len(found),
+                "expected_count": len(object_ids),
+                "unresolved_count": len(unresolved),
+                "unresolved_ids": unresolved,
+                "batch_count": batch_count,
+                "batch_diagnostics": batch_diagnostics,
+            },
+            "safety": {
+                "snapshot_written": False,
+                "manifest_written": False,
+                "archive_changed": False,
+                "last_known_good_data_preserved": True,
+                "customer_data_written": False,
+                "alerts_published": False,
+            },
+        }
+        write_json_atomic(FAILURE_DIAGNOSTICS, failure_report)
         object_ids_text = ", ".join(str(item["object_id"]) for item in unresolved[:20])
-        error_detail = "; ".join(
-            f'{item["object_id"]}: {item.get("last_error", "unknown error")}'
-            for item in unresolved[:20]
-        )
         raise RuntimeError(
             f"Incomplete nationwide result: {len(found)}/{len(object_ids)} IDs fetched; "
             f"{len(unresolved)} IDs unresolved after individual retries. "
-            f"Unresolved IDs: {object_ids_text}. Details: {error_detail}. "
-            "Last known-good data preserved."
+            f"All unresolved IDs and retry details written to {FAILURE_DIAGNOSTICS.name}. "
+            f"First unresolved IDs: {object_ids_text}. Last known-good data preserved."
         )
 
     # A second independent inventory detects additions/removals while the feature
