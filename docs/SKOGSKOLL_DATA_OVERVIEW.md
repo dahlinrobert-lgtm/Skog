@@ -1687,3 +1687,8 @@ Historik/snapshots bevaras. Fail-closed-skyddet gäller fortfarande: partial/fai
 Monitor #636 returnerade 1 631 features från completed-harvest-lagret. Körningens snapshotrapport visade 1 057 nya och 1 057 saknade ID:n, men kodens latest-jämförelse saknade krav på identisk query-scope fingerprint. Talen är därför observationsskillnader, inte verifierade tillkomster eller bortfall.
 
 En separat fix inför scopegrind och full checkpoint när query scope ändras eller saknas. Vid identisk scope behålls delta-/historikbeteendet. Historiska arkiv skrivs inte om eller raderas.
+
+
+## 2026-11-29 – Scope-skydd och snapshot baseline-fix
+
+PR #788 införde krav på identisk query-scope fingerprint för completed-harvest latest-jämförelser, full checkpoint vid scope-byte och stopp vid korrupt latest. PR #791 korrigerade en kvarvarande variabelreferens i snapshotens utdata och lade till integrationstest av hela `snapshot_completed.main()`-flödet. Monitor #637 föll före latest-/arkivskrivning; därför publicerades inga data från dess completed-harvest-steg. Ändringarna bevarar befintliga historiska arkiv och skapar inte borttagningsbevis från icke jämförbara körningar.

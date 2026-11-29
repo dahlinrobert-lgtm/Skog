@@ -234,3 +234,8 @@ PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) flyttar datumgrind
 ## 15. Datumgrindsfix mergad – 2026-11-29
 
 PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) mergades till main i commit `80d3837c62a61b54ea7d74e195dc4d88fc27da41`. Datumgrinden ligger nu efter kontrollerna av policy, ETag, retention, legal hold, lease, public access och exakt blobinventering. Regressionstesterna verifierar att oförändrad baslinje före 2026-12-28 ger WAIT och att policy-/blobdrift ger BLOCKED. PR-körningen passerade 18 guardtester och 461 tester totalt. Post-merge build, test, customer UI och deploy passerade. Ingen Azure-policy eller blob ändrades. Nästa livekontroll är en manuell workflow-dispatch från main; den ska ge WAIT om baslinjen fortfarande är oförändrad. Faktisk låsning är fortsatt förbjuden före 2026-12-28.
+
+
+## 17. WORM livekontroll #27 – 2026-11-29
+
+Workflow #27 bekräftade dedikerad OIDC-login, policy-/blobinventering och guardresultat `WAIT` på oförändrad baslinje före låsdatumet 2026-12-28. Lock och post-lock readback hoppades över och loggen bekräftar att ingen Azure policy mutation utfördes. Detta verifierar read-only-kontrollen, inte lock-actionen.
