@@ -557,3 +557,12 @@ Adaptern kontrollerar rapportens exakta källager, count reconciliation, förän
 **Status:** implementation mergad och CI-verifierad; ännu inte liveverifierad i read-only inventory. Den tidigare källrapporten på Skog `main` (observerad 2026-11-17) anger 339/339 objekt och en post utan geometri.
 
 **Nästa steg:** granska nästa kompletta inventory-artifact från projektledarrepots `main`. Först när read model visar giltig Life2Taiga-evidens räknas adaptern som liveverifierad. Fortsätt hålla ej verifierade källor som `unknown`.
+
+
+#### Källregisterdashboard – adapterstatus och Life2Taiga (2026-11-29)
+
+Projektledarrepots [PR #128](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/128) är mergad (commit `dbd8a85fffec64b7d0e974dd4944f6bdb0fc8af6`). Källregistervyn visar 53 registrerade källor, 16 med operativt `operations`-block och 37 utan, enligt Skog `sources.yml` (registerkontroll 2026-11-18). Adapterstatus visas separat från registerstatus.
+
+Projektledarrepots `main` innehåller nu 10 källspecifika adapterimplementationer. Senaste verifierade inventory är fortfarande run #61, före Life2Taiga-adapterns merge, och innehåller därför endast 9 adapterposter. Life2Taiga räknas inte som liveverifierad förrän nästa kompletta inventory har bekräftat projektlagerrapporten och snapshotmetadata.
+
+**Nästa steg:** granska nästa schemalagda inventory efter merge #126. Behåll status okänd vid saknad/inkonsistent evidens. Separera även fortsättningsvis registerstatus, implementation, snapshotfullständighet, aktualitet och kommersiella rättigheter/kundvisning.
