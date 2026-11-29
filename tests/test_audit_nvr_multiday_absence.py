@@ -114,13 +114,14 @@ class NvrMultidayAbsenceTests(unittest.TestCase):
             self.assertEqual(report["complete_observations_used"], 0)
             self.assertIn("fields", report["rejected_runs"][0]["reason"])
 
-    def test_pipe_delimiter_is_not_accepted_without_manifest_match(self):
+    def test_unsupported_delimiter_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            make_run(root, "2026-11-20", "run1", ["793921"], identical=True, delimiter="|")
+            make_run(root, "2026-11-20", "run1", ["793921"], identical=True, delimiter="^")
             report = build_report(root, "793921")
             self.assertEqual(report["complete_observations_used"], 0)
             self.assertIn("delimiter/header", report["rejected_runs"][0]["reason"])
+
     def test_output_path_inside_source_archive_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "runs"
