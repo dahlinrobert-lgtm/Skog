@@ -24,9 +24,6 @@ def _normal_etag(value: Any) -> str:
 def evaluate(policy_doc: dict, blob_rows: list[dict], now: datetime, baseline: dict) -> tuple[str, str]:
     if now.tzinfo is None:
         return "BLOCKED", "Current timestamp must include a timezone."
-    if now.date() < LOCK_NOT_BEFORE:
-        return "WAIT", f"Lock date has not arrived; earliest allowed date is {LOCK_NOT_BEFORE.isoformat()}."
-
     if policy_doc.get("hasImmutabilityPolicy") is not True:
         return "BLOCKED", "Container immutability policy is missing."
     policy = policy_doc.get("immutabilityPolicy") or {}
@@ -61,6 +58,8 @@ def evaluate(policy_doc: dict, blob_rows: list[dict], now: datetime, baseline: d
         missing = sorted(expected - actual)
         unexpected = sorted(actual - expected)
         return "BLOCKED", f"Blob inventory differs from baseline (missing={len(missing)}, changed_or_unexpected={len(unexpected)})."
+    if now.date() < LOCK_NOT_BEFORE:
+        return "WAIT", f"Baseline is unchanged; lock date has not arrived; earliest allowed date is {LOCK_NOT_BEFORE.isoformat()}."
     return "READY", "Policy and all 11 synthetic blobs exactly match the approved baseline."
 
 
