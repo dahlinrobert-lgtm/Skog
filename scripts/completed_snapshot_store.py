@@ -35,6 +35,58 @@ def _feature_map(collection: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return result
 
 
+
+def compare_completed_latest(
+    previous: dict[str, Any] | None,
+    current_features_by_id: dict[str, dict[str, Any]],
+    current_scope_sha256: str,
+) -> dict[str, Any]:
+    """Compare latest completed-layer IDs only across an identical query scope."""
+    previous_scope = (previous or {}).get("query_scope_sha256")
+    previous_features = (previous or {}).get("features_by_id")
+    same_scope = bool(previous and previous_scope and previous_scope == current_scope_sha256)
+    comparable = same_scope and isinstance(previous_features, dict)
+
+    if comparable:
+        previous_ids = set(previous_features)
+        current_ids = set(current_features_by_id)
+        new_ids = sorted(current_ids - previous_ids)
+        missing_ids = sorted(previous_ids - current_ids)
+        changed_geometry_ids = sorted(
+            key for key in current_ids & previous_ids
+            if current_features_by_id[key].get("geometry_sha256")
+            != previous_features[key].get("geometry_sha256")
+        )
+        status = "comparable"
+        transition = "same"
+    else:
+        new_ids = []
+        missing_ids = []
+        changed_geometry_ids = []
+        if previous is None:
+            status = "baseline"
+            transition = "initial"
+        elif not previous_scope:
+            status = "scope_unknown"
+            transition = "unknown"
+        elif previous_scope != current_scope_sha256:
+            status = "scope_changed"
+            transition = "changed"
+        else:
+            status = "previous_snapshot_incomplete"
+            transition = "incomplete"
+
+    return {
+        "baseline": not comparable,
+        "comparable": comparable,
+        "comparison_status": status,
+        "scope_transition": transition,
+        "new_ids": new_ids,
+        "missing_ids": missing_ids,
+        "changed_geometry_ids": changed_geometry_ids,
+    }
+
+
 def _read_raw(path: Path) -> dict[str, Any] | None:
     try:
         with gzip.open(path, "rt", encoding="utf-8") as stream:
