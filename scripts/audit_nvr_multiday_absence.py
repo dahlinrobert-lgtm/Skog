@@ -286,6 +286,15 @@ def build_report(runs_root: Path, target_id: str) -> dict[str, Any]:
     return report
 
 
+
+def validate_output_path(runs_root: Path, output_path: Path) -> None:
+    """Prevent the report from being written into the immutable source archive."""
+    root = runs_root.resolve()
+    output = output_path.resolve()
+    if output == root or root in output.parents:
+        raise AuditError("output path must be outside the source runs-root")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs-root", type=Path, required=True,
@@ -294,6 +303,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True, help="Separate JSON report path")
     args = parser.parse_args()
     try:
+        validate_output_path(args.runs_root, args.output)
         report = build_report(args.runs_root, args.djurid)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
