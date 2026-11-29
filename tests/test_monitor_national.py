@@ -234,6 +234,35 @@ class NationalCollectorTests(unittest.TestCase):
             fetch_nationwide_features()
         self.assertEqual(get_json.call_count, 5)
 
+    @patch("scripts.monitor_national.time.sleep", return_value=None)
+    @patch("scripts.monitor_national.get_json")
+    def test_all_unresolved_ids_are_written_to_failure_diagnostics(self, get_json, _sleep):
+        with tempfile.TemporaryDirectory() as tmp:
+            report_path = Path(tmp) / "national-scan-diagnostics.json"
+            get_json.side_effect = [
+                {"objectIds": [11, 12]},
+                {"features": []},
+                {"features": []}, {"features": []}, {"features": []},
+                {"features": []}, {"features": []}, {"features": []},
+            ]
+            with patch("scripts.monitor_national.FAILURE_DIAGNOSTICS", report_path):
+                with self.assertRaisesRegex(RuntimeError, "All unresolved IDs and retry details written"):
+                    fetch_nationwide_features()
+
+            report = __import__("json").loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["status"], "partial")
+            self.assertEqual(report["feature_retrieval"]["expected_count"], 2)
+            self.assertEqual(report["feature_retrieval"]["fetched_count"], 0)
+            self.assertEqual(report["feature_retrieval"]["unresolved_count"], 2)
+            self.assertEqual(
+                [item["object_id"] for item in report["feature_retrieval"]["unresolved_ids"]],
+                ["11", "12"],
+            )
+            self.assertTrue(report["safety"]["last_known_good_data_preserved"])
+            self.assertFalse(report["safety"]["snapshot_written"])
+            self.assertFalse(report["safety"]["manifest_written"])
+            self.assertFalse(report["safety"]["archive_changed"])
+
     @patch("scripts.monitor_national.get_json")
     def test_transfer_limit_response_fails_closed(self, get_json):
         get_json.side_effect = [

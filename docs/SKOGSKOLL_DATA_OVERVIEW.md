@@ -1640,3 +1640,17 @@ Den korrigerade PR-revisionens [Actions #46204068500](https://github.com/dahlinr
 **Viktig loggbegränsning upptäckt vid uppföljning:** den misslyckade nationella körningen [#18](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46199271341) rapporterade 51 olösta ID:n, men `scripts/monitor_national.py` begränsar felmeddelandets ID-lista och detaljrader till `unresolved[:20]`. Därför innehåller den bevarade loggen endast de första 20 ID-numren, inte samtliga 51. De 20 tillgängliga ID-numren är: `4934851, 4945822, 4945825, 4956473, 4956503, 4962021, 4962600, 4962601, 4962646, 4962650, 4982644, 4989405, 4989410, 4998575, 4998576, 5021953, 5028602, 5035738, 5039798, 5055822`. De övriga 31 kan inte återskapas från den logg som finns tillgänglig.
 
 **Nästa steg:** kör den manuella read-only-diagnostiken för de 20 dokumenterade ID-numren och ett litet urval närliggande kontroll-ID:n. Separat förbättring bör göra framtida felrapportering komplett eller skriva en särskild diagnostikartifact med samtliga olösta ID:n och försök. Ingen produktionsinsamling ska ändras för att acceptera saknade ID:n; fail-closed och bevarande av senaste kompletta arkiv gäller fortsatt. Workflow-dispatch kan inte startas via tillgänglig GitHub-integration i denna chatt och måste startas via GitHub Actions-gränssnittet. Live-resultatet är ännu inte verifierat.
+
+## PM-023 – olösta nationella feature-ID:n: live-diagnostik och felrapportering (2026-11-29)
+
+Den manuella read-only-körningen [Actions #46204335329](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204335329) avslutades `success`. Artifact [missing-harvest-feature-id-diagnostics](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204335329/artifacts/15287485132), digest `sha256:f9b121fdd808eed70f0db62567a86a5ab1b28be11d4a4453b83d892e54a995ac`, visar:
+
+- 20 tidigare loggade OBJECTID testades med fyra metod-/formatkombinationer vardera (GET/POST, GeoJSON/ArcGIS JSON), totalt 80 förfrågningar.
+- Samtliga förfrågningar gav HTTP 200 och feature-lista; samtliga 80 svar innehöll 0 features och 0 matchande ID:n.
+- ID-inventeringen var stabil under körningen: 133 392 före och efter, identisk SHA-256 `e22b305c0346e6d2beb6c907521900181d590091815d11ad3ea247b5d4081f73`.
+- Inga närliggande kontroll-ID:n skickades (`neighbour_control_count=0`). Resultatet kan därför inte skilja mellan ID-specifik frånvaro och andra käll-/tjänstegenskaper. Det bevisar inte att posterna avregistrerats, tagits bort eller avverkats. De 31 ID som saknades i produktionskörning #18 kan inte rekonstrueras från dess bevarade logg.
+
+**Implementation i PR [#780](https://github.com/dahlinrobert-lgtm/Skog/pull/780):** `scripts/monitor_national.py` skriver vid olösta feature-ID:n samtliga ID:n, retry-detaljer, ursprunglig ID-inventering och batchdiagnostik till en separat JSON-rapport. `.github/workflows/national-monitor.yml` laddar upp rapporten som artifact även när insamlingssteget misslyckas. Artifacten ingår inte i data-PR, snapshots eller manifest. Regressionstest verifierar att hela ID-listan sparas. CI och post-merge-verifiering återstår. Nästa steg efter merge är att granska artifacten vid nästa naturliga misslyckade nationella körning; skapa inte ett avsiktligt produktionsfel.
+
+Körningen ändrade inga snapshots, manifest, arkivdata, kundposter eller aviseringar. Källstatusrapporten behöver inte ändras: detta är ett tekniskt diagnostik-/rapporteringssteg, inte en ändring av källåtkomst eller rättighetsstatus.
+
