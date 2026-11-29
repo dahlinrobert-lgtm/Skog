@@ -3214,3 +3214,19 @@ Liveutdata från monitor #640:
 Monitor #640 skapade data-PR [#796](https://github.com/dahlinrobert-lgtm/Skog/pull/796), som är mergad. Den verifierade livekörningen visar att history-based-läget används och att historikregistret byggdes om. Att antal nya/återkomna var noll är endast ett resultat för denna observation; det bevisar inte A/B/A-återkomst i verkliga källdata. A/B/A är verifierat genom regressionstest. `not_returned` och `scope_changed` får inte tolkas som avverkning, avbokning, radering eller utgång.
 
 **Nästa konkreta steg:** granska nästa schemalagda monitor-körning efter #640 och jämför klassificering samt historikräknare. Vid partial/failed eller inkomparabel scope ska ingen frånvaroslutsats dras. Den Actions-lista som kontrollerades innehöll ingen monitor-körning senare än #640.
+
+## 2026-11-29 – Samråd #639: uppdaterad arkivinventering och avslutande bedömning
+
+Den read-only inventeringen kördes igen i [Skog Actions run #46280354804](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46280354804), som avslutades `completed/success`. Artifact [samrad-snapshot-inventory-46280354804](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46280354804) har digest `sha256:7a999888869b9459a95701ef2531efc190a763e12fae8075890945515b414996`. Körningen gjordes på en PR-head, men samtliga relevanta indata verifierades byte-/objektidentiskt mot aktuell `main`: de 29 arkivfilernas Git blob-SHA, `data/harvest_event_bundle.json`, `data/samrad_latest_manifest.json`, historikbyggaren, inventeringsskriptet och dess tester.
+
+- Arkivet innehåller nu 29 daterade gzip-snapshots: 5 `eligible`, 24 `excluded`, 0 `unreadable`.
+- De fem godkända snapshotarna är 2026-11-25 15:19:17, 16:03:41, 16:41:33 och 17:26:34 UTC samt 2026-11-27 16:50:48 UTC. Alla har samma scope-hash `9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a`.
+- Aktuell event bundle (`data/harvest_event_bundle.json`, blob SHA `3de5c828b21326724507a0738d820456ee67bded`) innehåller fem Samråd source runs, 21 Samråd-observationer och 21 Samråd-händelser. De 21 stabila `layer:ObjectId`-identiteterna och 21 case/event-identiteterna från godkända arkivsnapshots matchar bundle exakt; inga differenser finns inom fullständighetsgrinden.
+- De 24 äldre snapshotarna från 2026-11-02–2026-11-22 saknar per lager `records_outside_scope`, `records_missing_geometry` och `records_geometry_error`. De äldre collector-versionerna kunde hoppa över saknad/felaktig geometri utan att redovisa detta. De 24 originalfilerna bevaras därför oförändrade och exkluderas från verifierad historik och frånvarobedömning.
+- De tre äldre ärendegrupperna `S 9480-2021`, `S 9481-2021` och `S 8667-2021` finns kvar som råa positiva observationer i arkivet, men får inte återföras som verifierade event utan oberoende fullständighetsbevis.
+
+**Beslut:** ingen ändring av event-bundle-byggaren, fullständighetsgrinden eller historikmodellen. Ingen kompatibilitetsadapter införs. Samråd #639:s utrednings- och acceptanskriterier är uppfyllda med konservativt utfall; frågan kan stängas. Källrättigheter, kommersiell användning, kundvisning, nationell täckning och kundaviseringar påverkas inte.
+
+**Nästa konkreta steg:** fortsätt med nästa prioriterade projektuppgift; behåll Samråds fem kompletta snapshotar i den befintliga historikmodellen och låt äldre snapshots förbli exkluderade om inte oberoende evidens tillkommer.
+
+**Dokumentationsstatus:** Documented – verifierad inventering och beslut registrerade här. `docs/SKOGSKOLL_SOURCE_STATUS.md` behöver inte ändras eftersom åtkomst-, snapshot-, rättighets- och kundvisningsstatus inte ändras.

@@ -1741,3 +1741,11 @@ Completed-harvest-snapshoten omfattade 1 631 features, med `comparison_status=co
 **Verifieringsgräns:** livekörningen bekräftar att history-based-klassificeringen användes och att historiksteget genomfördes. Noll nya/återkomna kandidater är endast körningens observerade utfall; detta visar inte att ett verkligt A/B/A-förlopp har inträffat. A/B/A-beteendet täcks av kodens regressionstest. `not_returned` och `scope_changed` är historikstatusar, inte bevis för avverkning, avbokning, radering eller utgång. Ingen slutsats om frånvaro får dras från ofullständiga körningar eller inkomparabel scope.
 
 Nästa kontroll är nästa schemalagda monitor-körning efter #640. I den Actions-lista som kontrollerades fanns ingen monitor-körning senare än #640.
+
+### 2026-11-29 – Samråd #639: uppdaterad historikverifiering
+
+Den uppdaterade read-only inventeringen [Actions run #46280354804](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46280354804) omfattar 29 daterade gzip-snapshots: 5 passerar den befintliga produktionsgrinden, 24 äldre snapshots exkluderas och 0 är oläsbara. De fem godkända snapshotarna (2026-11-25 15:19, 16:03, 16:41, 17:26 UTC samt 2026-11-27 16:50 UTC) delar samma scope-hash.
+
+Aktuell `data/harvest_event_bundle.json` innehåller fem Samråd source runs, 21 observationer och 21 händelser. De stabila `layer:ObjectId`-identiteterna och case/event-identiteterna från de fem godkända arkivfilerna matchar bundle exakt. De 24 äldre filerna saknar per-lager räknare för poster utanför scope, saknad geometri och geometrifel. Eftersom äldre collector-versioner kunde hoppa över geometri som saknades eller inte kunde behandlas utan att räkna dessa poster kan fullständighet inte bevisas retroaktivt.
+
+**Beslut:** originalarkiven bevaras oförändrade men förblir exkluderade från verifierad historik och frånvarobedömning. Ingen kompatibilitetsadapter, ändring av event bundle eller parallell historikmodell införs. De tre äldre ärendegrupperna som finns i råarkivet men inte i bundle får inte återföras som verifierade händelser utan oberoende fullständighetsbevis. Utredningen i [issue #639](https://github.com/dahlinrobert-lgtm/Skog/issues/639) är därmed färdig. Detta ändrar inte rättighetsstatus, nationell täckning eller kundvisning.
