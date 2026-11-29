@@ -1707,3 +1707,18 @@ Completed-harvest snapshot, körd 2026-11-29T14:04:28Z:
 Samma scope är nu uttryckligen verifierat för just denna körning. ID-talen är fortfarande skillnader mellan två observationer; `missing_ids` är inte i sig bevis för radering eller avverkning. De ska tolkas tillsammans med eventkedjor och övrig evidens, och inga historiska objekt raderas av snapshotprocessen.
 
 Monitor #638:s event bundle- och snapshot-PR-steg avslutades success. Kvarvarande steg är att granska den automatiskt uppdaterade PR:n och kontrollera eventbundle-/snapshotartefakterna, inte att reparera snapshotkoden.
+
+
+## 2026-11-29 – Monitor #638 snapshot-PR #732 mergad och eftergranskad
+
+Den automatiskt skapade data-PR:n [#732](https://github.com/dahlinrobert-lgtm/Skog/pull/732) mergades 2026-11-29 kl. 15:03:50 UTC i commit `cd25fcbdeb025fd5c25adcfe9956b69a29ee3850`. Den uppdaterade 11 datafiler, bland annat planned/completed latest, change analysis, notification history, event bundle och två snapshotarkiv. Inventory-kontrollen för PR-head avslutades success; merge-commitens Pages build/deployment avslutades också success. Detta är verifiering av publicering/build, inte en separat semantisk kvalitetskontroll av samtliga historiska ID-skillnader.
+
+Eftergranskning av mergad data:
+- `change_analysis.json` läste 386 planned snapshots, med 30 jämförda persistence-par och ett par som uttryckligen markerats inkomparabelt på grund av scope-byte.
+- 18 av de 30 jämförda paren visar cirka 159–160 ID:n tillkomna och lika många saknade. Exempelvis hade snapshots 20261026T201132Z och 20261026T202137Z båda 164 features, men delta innehöll 159 tillkomna och 159 borttagna ID:n.
+- `notification_history_events.jsonl` innehåller 6 195 härledda händelser: 3 052 `reappeared_or_newly_observed`, 3 053 `not_returned`, 89 `scope_changed` och en `comparison_skipped_scope_changed`. Semantiken anger uttryckligen att frånvaro inte betyder avverkning, avbokning, radering eller utgång.
+- Eventbundle innehåller 184 observationer, 184 events, 184 evidence-poster, 8 relationer och 163 kedjor. Samtliga 163 kedjors event- och observationsreferenser kunde matchas; inga dubbletter av event-/observations-ID hittades. Innehållet omfattar 163 avverkningsanmälningar och 21 samrådsärenden.
+
+**Kvalitetsrisk att åtgärda:** `scripts/monitor.py` beräknar `new_cut_features` genom att jämföra aktuell query enbart med ID:n i föregående `data/latest.json`. Den använder inte den separata historikens tidigare observerade ID:n för att skilja en genuint första observation från en återkomst. När källuttaget växlar mellan två ID-grupper kan tidigare kända ärenden därför åter märkas som nya i latest-utdata. `scripts/notification_history.py` bevarar återkomst som en separat händelse, men dess historik används inte i denna beräkning.
+
+Detta är inte bevis för att externa e-post-/pushlarm har skickats; det som är verifierat är att latest-utdata kan återklassificera återkommande ID:n som nya. Nästa konkreta steg är att ändra nyhets-/larmkandidater så att endast första observation inom samma scope räknas som ny, medan återkomst redovisas separat. Lägg till regressionstest med alternerande snapshotmängder A/B/A och kontrollera att samma ID inte blir nytt igen. Behåll full historik och skapa inga borttagningsslutsatser från `not_returned`.
