@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from scripts.audit_nvr_multiday_absence import (
-    Observation, analyze_target, build_report, read_observation
+    AuditError, Observation, analyze_target, build_report, read_observation, validate_output_path
 )
 
 
@@ -133,6 +133,14 @@ def make_run(root, day, run_id, ids, identical=True, corrupt=False):
             self.assertEqual(report["complete_observations_used"], 0)
             self.assertIn("scopes differ", report["rejected_runs"][0]["reason"])
 
+
+
+    def test_output_path_inside_source_archive_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "runs"
+            root.mkdir()
+            with self.assertRaises(AuditError):
+                validate_output_path(root, root / "report.json")
 
 
 if __name__ == "__main__":
