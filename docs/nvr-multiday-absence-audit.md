@@ -19,7 +19,7 @@ En körning räknas endast om verktyget kan verifiera allt följande:
 3. Båda manifesten anger HTTP 200, fullständig valideringsräknare, kolumner, filnamn, byteantal och SHA-256.
 4. Rå- och djurpostmanifesten har samma källa, år, filter, kolumnschema, radantal och SHA-256.
 5. Båda CSV-filerna finns, har rätt byteantal och SHA-256, och filerna är byte-identiska.
-6. Djurpost-CSV har manifestets kolumnordning, exakt förväntat antal rader, icke-tomma och unika `DjurID`.
+6. Djurpost-CSV avkodas som UTF-8 med BOM eller Windows-1252. En unik avgränsare måste ge manifestets exakta kolumnordning. Ett avslutande tomfält accepteras endast om både rubrik och varje datarad har exakt samma enda tomma slutfält. Antal fält per rad, förväntat radantal samt icke-tomma och unika `DjurID` kontrolleras.
 
 Körningar som inte passerar grinden avvisas och redovisas i `rejected_runs`. De får inte öka eller nollställa frånvarostreaken. Scope-byte startar en ny baslinje; ID-frånvaro i den nya scopen räknas inte innan ID:t har observerats där.
 
@@ -46,10 +46,10 @@ python scripts/audit_nvr_multiday_absence.py `
   --output "C:\path\to\NVR-analysis\djurid-793921-absence-report.json"
 ```
 
-Rapporten innehåller använda kompletta observationer, avvisade körningar med orsak, tidslinje, aktiv frånvaroperiod och bevarade avslutade perioder. Använd inte rapporten som produktionsinput.
+Rapporten innehåller använda kompletta observationer, avvisade körningar med orsak, tidslinje, aktiv frånvaroperiod och bevarade avslutade perioder. CSV-tolkningen anpassas till manifestet; godtyckliga extra fält tas inte bort. Använd inte rapporten som produktionsinput.
 
 ## Tester och avgränsningar
 
-Regressionstester finns i `tests/test_audit_nvr_multiday_absence.py` och körs i `.github/workflows/police-nvr-matching-tests.yml`. De täcker första frånvaro, tre- och sjufaldig frånvaro, tyst baslinje utan tidigare närvaro, återkomst, scope-byte, avvisad körning och felaktig checksumma.
+Regressionstester finns i `tests/test_audit_nvr_multiday_absence.py` och körs i `.github/workflows/police-nvr-matching-tests.yml`. De täcker frånvaroklassificering, tyst baslinje, återkomst, scope-byte, avvisad körning, checksumma, UTF-8/Windows-1252, avgränsardetektering samt konsekvent respektive inkonsekvent avslutande tomfält.
 
 Verktyget är avsiktligt lokalt och läser inte OneDrive API direkt. En användare måste först synka eller kopiera arkivet. Det publicerar inga NVR-rådata till GitHub.
