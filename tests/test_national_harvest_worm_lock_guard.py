@@ -32,6 +32,27 @@ class WormLockGuardTests(unittest.TestCase):
         status, _ = evaluate(POLICY, BLOBS, datetime(2026, 12, 27, 23, 59, tzinfo=timezone.utc), BASELINE)
         self.assertEqual(status, "WAIT")
 
+    def test_policy_drift_blocks_even_before_lock_date(self):
+        changed = json.loads(json.dumps(POLICY))
+        changed["immutabilityPolicy"]["etag"] = '"different"'
+        status, reason = evaluate(
+            changed,
+            BLOBS,
+            datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc),
+            BASELINE,
+        )
+        self.assertEqual(status, "BLOCKED", reason)
+
+    def test_blob_inventory_drift_blocks_even_before_lock_date(self):
+        changed = BLOBS + [{"name": "synthetic/unexpected.txt", "size": 1, "etag": "0xnew", "blobType": "BlockBlob"}]
+        status, reason = evaluate(
+            POLICY,
+            changed,
+            datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc),
+            BASELINE,
+        )
+        self.assertEqual(status, "BLOCKED", reason)
+
     def test_exact_baseline_is_ready_on_or_after_date(self):
         status, _ = evaluate(POLICY, BLOBS, AFTER_DATE, BASELINE)
         self.assertEqual(status, "READY")
