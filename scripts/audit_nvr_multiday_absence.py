@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import sys
 from dataclasses import dataclass
@@ -127,18 +128,22 @@ def read_observation(day_dir: Path, run_dir: Path) -> Observation:
 
     expected_columns = animal["validation"]["columns"]
     try:
-        with animal_csv.open("r", encoding="cp1252", newline="") as stream:
-            reader = csv.DictReader(stream)
-            if reader.fieldnames != expected_columns:
-                raise AuditError("CSV column order differs from manifest")
-            ids: list[str] = []
-            for row in reader:
-                value = (row.get("DjurID") or "").strip()
-                if not value:
-                    raise AuditError("CSV contains blank DjurID; cannot use for absence")
-                ids.append(value)
-    except UnicodeDecodeError as exc:
-        raise AuditError(f"CSV encoding is not readable as cp1252: {exc}") from exc
+        payload = animal_csv.read_bytes()
+        try:
+            decoded = payload.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            decoded = payload.decode("cp1252")
+        reader = csv.DictReader(io.StringIO(decoded, newline=""))
+        if reader.fieldnames != expected_columns:
+            raise AuditError("CSV column order differs from manifest")
+        ids: list[str] = []
+        for row in reader:
+            value = (row.get("DjurID") or "").strip()
+            if not value:
+                raise AuditError("CSV contains blank DjurID; cannot use for absence")
+            ids.append(value)
+    except (OSError, UnicodeDecodeError) as exc:
+        raise AuditError(f"CSV encoding/read error: {exc}") from exc
 
     expected_records = animal["validation"]["records"]
     if len(ids) != expected_records:
