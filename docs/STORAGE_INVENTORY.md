@@ -378,3 +378,12 @@ Föreslagen container: `skogsstyrelsen-national-harvest` i `stskogkolldata` / `s
 
 
 | 2026-11-28 | Implementationen av `data/national/latest-manifest.json` för det nationella avverkningsarkivet är mergad via PR #769 (merge commit `b6d16687fac23a268d20751efcb3e45d796e715a`). Manifestet innehåller nationellt scope, kompletthets-/inventeringsbevis, snapshot- och latest-referenser, byteantal och SHA-256 utan featurepayload. Ingen körning efter merge har ännu skapat/liveverifierat manifestfilen; PM-adaptern är ännu inte ansluten. | Skog PR #769 |
+
+
+## 2026-11-29 – GH-17: uppmätt latest-state efter PM-027 inventory #64
+
+PM-027 inventory #64 rapporterade manifestets `latest_complete_state.bytes=104600699` för `data/national/latest.json.gz`, vilket motsvarar 99,755 MiB. Mot GitHubs hårda 100 MiB-gräns (104 857 600 byte) återstår endast 256 901 byte (0,245 MiB). Senaste daterade snapshot är för närvarande ett delta på 46 183 byte. Detta bekräftar att storleksrisken kvarstår och marginalen är mycket liten.
+
+PM-029 inventorykadens innebär cirka 4 315 insamlingskörningar per genomsnittsmånad. Att läsa tillbaka 104,6 MB latest-state i varje inventory skulle överföra cirka 451 GB/månad; payloadintegritet ska därför kontrolleras i en separat, lågfrekvent read-only-arkivaudit, inte i PM-collectorn.
+
+Planerad auditförbättring: kontrollera manifestets byteantal och SHA-256 mot faktiska komprimerade latest- och snapshotfiler i befintlig `scripts/audit_national_archive.py`, med separat push-trigger efter publicerade `data/national/**`-ändringar. Ingen sådan kontroll eller workflow-trigger är implementerad ännu. Ingen Azure-migrering eller överföring av riktig källdata har skett.
