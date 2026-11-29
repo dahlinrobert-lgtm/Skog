@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.completed_snapshot_store import read_completed_archives, write_completed_archive
+from scripts.completed_snapshot_store import compare_completed_latest, read_completed_archives, write_completed_archive
 
 
 def feature(oid, status="A", x=0):
@@ -32,6 +32,63 @@ def collection(checked_at, features, scope="scope-A"):
 
 
 class CompletedSnapshotStoreTests(unittest.TestCase):
+    def test_latest_comparison_scope_change_suppresses_new_and_missing_ids(self):
+        previous = {
+            "query_scope_sha256": "scope-A",
+            "features_by_id": {
+                "old-1": {"geometry_sha256": "geom-1"},
+                "old-2": {"geometry_sha256": "geom-2"},
+            },
+        }
+        current = {"new-1": {"geometry_sha256": "geom-3"}}
+        result = compare_completed_latest(previous, current, "scope-B")
+        self.assertTrue(result["baseline"])
+        self.assertFalse(result["comparable"])
+        self.assertEqual(result["comparison_status"], "scope_changed")
+        self.assertEqual(result["new_ids"], [])
+        self.assertEqual(result["missing_ids"], [])
+        self.assertEqual(result["changed_geometry_ids"], [])
+
+    def test_latest_comparison_same_scope_reports_real_id_differences(self):
+        previous = {
+            "query_scope_sha256": "scope-A",
+            "features_by_id": {
+                "1": {"geometry_sha256": "old"},
+                "2": {"geometry_sha256": "same"},
+            },
+        }
+        current = {
+            "1": {"geometry_sha256": "new"},
+            "3": {"geometry_sha256": "added"},
+        }
+        result = compare_completed_latest(previous, current, "scope-A")
+        self.assertFalse(result["baseline"])
+        self.assertTrue(result["comparable"])
+        self.assertEqual(result["comparison_status"], "comparable")
+        self.assertEqual(result["new_ids"], ["3"])
+        self.assertEqual(result["missing_ids"], ["2"])
+        self.assertEqual(result["changed_geometry_ids"], ["1"])
+
+    def test_latest_comparison_unknown_scope_suppresses_differences(self):
+        previous = {"features_by_id": {"old": {"geometry_sha256": "old"}}}
+        result = compare_completed_latest(
+            previous,
+            {"new": {"geometry_sha256": "new"}},
+            "scope-A",
+        )
+        self.assertTrue(result["baseline"])
+        self.assertEqual(result["comparison_status"], "scope_unknown")
+        self.assertEqual(result["new_ids"], [])
+        self.assertEqual(result["missing_ids"], [])
+
+    def test_latest_comparison_missing_feature_map_is_unavailable(self):
+        previous = {"query_scope_sha256": "scope-A"}
+        result = compare_completed_latest(previous, {"new": {}}, "scope-A")
+        self.assertTrue(result["baseline"])
+        self.assertEqual(result["comparison_status"], "previous_snapshot_incomplete")
+        self.assertEqual(result["new_ids"], [])
+        self.assertEqual(result["missing_ids"], [])
+
     def test_round_trip_add_update_remove_and_geometry_reuse(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
@@ -154,6 +211,31 @@ class CompletedSnapshotStoreTests(unittest.TestCase):
             by_id = {item["id"]: item for item in latest[1]["features"]}
             self.assertEqual(set(by_id), {"1"})
             self.assertEqual(by_id["1"]["properties"]["ArendeStatus"], "B")
+
+    def test_scope_change_starts_full_checkpoint_without_removals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            first = collection("2026-01-01T05:00:00Z", [feature(1), feature(2)], "scope-A")
+            write_completed_archive(first, directory)
+            changed_scope = collection("2026-01-02T05:00:00Z", [feature(3)], "scope-B")
+            result = write_completed_archive(changed_scope, directory, previous_collection=None, previous_filename=None)
+            self.assertEqual(result["format"], "full")
+            self.assertEqual(result["removed"], 0)
+            latest = read_completed_archives(directory)[-1][1]
+            self.assertEqual(latest["query_scope_sha256"], "scope-B")
+            self.assertEqual({item["id"] for item in latest["features"]}, {"3"})
+
+    def test_same_scope_delta_still_records_real_removed_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            first = collection("2026-01-01T05:00:00Z", [feature(1), feature(2)], "scope-A")
+            first_result = write_completed_archive(first, directory)
+            second = collection("2026-01-02T05:00:00Z", [feature(1)], "scope-A")
+            result = write_completed_archive(second, directory, previous_collection=first, previous_filename=first_result["filename"], prefer_delta=True)
+            self.assertEqual(result["format"], "delta")
+            self.assertEqual(result["removed"], 1)
+            latest = read_completed_archives(directory)[-1][1]
+            self.assertEqual({item["id"] for item in latest["features"]}, {"1"})
 
     def test_scope_change_forces_checkpoint(self):
         with tempfile.TemporaryDirectory() as tmp:

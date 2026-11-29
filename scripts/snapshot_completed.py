@@ -8,9 +8,9 @@ from pathlib import Path
 import requests
 
 try:
-    from scripts.completed_snapshot_store import read_completed_archives, write_completed_archive
+    from scripts.completed_snapshot_store import compare_completed_latest, read_completed_archives, write_completed_archive
 except ModuleNotFoundError:  # Direct execution as `python scripts/snapshot_completed.py`.
-    from completed_snapshot_store import read_completed_archives, write_completed_archive
+    from completed_snapshot_store import compare_completed_latest, read_completed_archives, write_completed_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config/area.json").read_text(encoding="utf-8"))
@@ -100,38 +100,48 @@ def main():
         }
 
     current_path = DATA / "completed_latest.json"
-    old = {}
+    current_scope = scope_metadata()
+    old_data = None
     if current_path.exists():
         try:
             old_data = json.loads(current_path.read_text(encoding="utf-8"))
-            old = old_data.get("features_by_id", {})
-        except (OSError, json.JSONDecodeError):
-            old = {}
-    old_ids, current_ids = set(old), set(compact)
-    is_baseline = not current_path.exists()
+            if not isinstance(old_data, dict):
+                raise ValueError("previous latest snapshot is not a JSON object")
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            raise RuntimeError(
+                "Previous completed-harvest latest snapshot is unreadable; refusing to publish or infer a new baseline."
+            ) from exc
+
+    comparison = compare_completed_latest(
+        old_data,
+        compact,
+        current_scope["query_scope_sha256"],
+    )
+    scope_transition = comparison["scope_transition"]
+    comparable = comparison["comparable"]
     result = {
         "checked_at": now.isoformat().replace("+00:00", "Z"),
         "source": URL,
         "request_url": request_url,
         "area": {"latitude": LAT, "longitude": LON, "radius_m": RADIUS_M},
-        **scope_metadata(),
+        **current_scope,
         "count": len(features),
-        "baseline": is_baseline,
-        "new_ids": [] if is_baseline else sorted(current_ids - old_ids),
-        "missing_ids": [] if is_baseline else sorted(old_ids - current_ids),
-        "changed_geometry_ids": [] if is_baseline else sorted(
-            key for key in current_ids & old_ids
-            if compact[key]["geometry_sha256"] != old[key].get("geometry_sha256")
-        ),
+        "baseline": comparison["baseline"],
+        "comparison_status": comparison["comparison_status"],
+        "new_ids": comparison["new_ids"],
+        "missing_ids": comparison["missing_ids"],
+        "changed_geometry_ids": comparison["changed_geometry_ids"],
         "features_by_id": compact,
-        "note": "Current public-layer snapshot. Missing IDs mean absent from this query, not proof of deletion or felling; service coverage, filtering and source revisions may also explain changes."
+        "note": "Current public-layer snapshot. Comparisons are emitted only when consecutive successful snapshots have the same query-scope fingerprint. Missing IDs mean absent from this query, not proof of deletion or felling; service coverage, filtering and source revisions may also explain changes."
     }
     current_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    # Keep reconstructable feature geometry history, but only persist the features
-    # that changed between comparable runs. Full compressed checkpoints are retained.
+    # Chain only from a previous successful archive with the same query scope.
     previous_archives = read_completed_archives(SNAPSHOTS)
     previous_filename = previous_archives[-1][0] if previous_archives else None
     previous_collection = previous_archives[-1][1] if previous_archives else None
+    if previous_collection and previous_collection.get("query_scope_sha256") != current_scope["query_scope_sha256"]:
+        previous_filename = None
+        previous_collection = None
     archive_result = write_completed_archive({
         "type": "FeatureCollection",
         "name": "Skogsstyrelsen Utförda avverkningar",
@@ -156,6 +166,8 @@ def main():
         "updated_features": archive_result["updated"],
         "removed_features": archive_result["removed"],
         "geometry_omitted_for_attribute_updates": archive_result["geometry_omitted"],
+        "comparison_status": result["comparison_status"],
+        "scope_transition": scope_transition,
     }, ensure_ascii=False))
 
 
