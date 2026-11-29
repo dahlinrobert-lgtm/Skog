@@ -115,6 +115,8 @@ Statusar är operativ projektinformation, inte juridiska beslut.
 - `trafikverket.nvdb.road_network_lastkajen`: lokalt vägnätsunderlag med dokumenterad baslinje; återkommande versionshistorik är ännu inte verifierad.
 - `trafikverket.open_data` är endast en katalog-/paraplypost, inte ett bevis på en gemensam insamling eller licens.
 
+
+- En fristående read-only frånvarokontroll har lagts till i branch `feat/nvr-multiday-absence-audit`: `scripts/audit_nvr_multiday_absence.py`. Den verifierar manifest, jämförelse, byteantal, SHA-256, kolumnschema, radantal och unika DjurID innan en observation får räknas. Rapporten är separat från produktionsimporten; se `docs/nvr-multiday-absence-audit.md`. Regressionstester läggs till i NVR-testworkflowet. PR/CI-verifiering återstår.
 ### NVR – viltolyckor
 - Historiskt material 2015–2026 finns arkiverat; legacy-händelser 2015–2021 och djurpostdata 2022–2026 hålls åtskilda. Backup med SHA-256-verifiering genomfördes 2026-11-10.
 - Det avtalade 30-dagarstestet löper 2026-11-11–2026-12-10 och ska inte ändra månatlig produktionsimport eller historisk checkpoint.
