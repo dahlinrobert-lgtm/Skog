@@ -3386,6 +3386,6 @@ Tester utökas för giltigt manifest, byte-/hashavvikelse, saknad referens, path
 - `latest_complete_state`: 104 600 699 byte; manifestets och den oberoende SHA-256-kontrollens värde matchar: `1d452eb6a4d65f41c83a9f68720186836728b3c70b817ed0e3b623b12068210e`.
 - `archive_snapshot`: 46 183 byte; manifestets och den oberoende SHA-256-kontrollens värde matchar: `866e7a41a0c8102daa5aa2d23321563f9b43666ad204a219a140a0408c599d00`.
 - 4/4 daterade snapshots giltiga (2 fulla, 2 delta), 133 392 features och `latest_matches_last_dated_snapshot=true`.
-- Read-only-audit [Actions #46309949303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46309949303) avslutades success och artifact [15329401841](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46309949303/artifacts/15329401841) laddades upp.
+- Read-only-audit [Actions #46309949303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46309949303) avslutades success och artifact [15330020357](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46309949303/artifacts/15329401841) laddades upp.
 
 **Avgränsning och nästa steg:** detta är en PR-triggerad körning på PR-head med samma oförändrade arkivdata som main; en separat manuell `workflow_dispatch` mot main återstår efter merge. Automatisk push-trigger är inte aktiverad. Ingen insamling, snapshot, historik, PM-collector, Azure-resurs, rättighet eller kundvisning ändras.
