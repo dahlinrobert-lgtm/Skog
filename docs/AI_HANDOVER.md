@@ -3323,7 +3323,7 @@ Länsstyrelsen Västmanlands officiella projektinformation anger att myndigheten
 
 Ny fördjupad granskning: [docs/source-rights-reviews/2026-11-29-life2taiga.md](source-rights-reviews/2026-11-29-life2taiga.md). Den dokumenterar vad som är verifierat, vad som saknas och tio konkreta frågor om dataägare, licens, kommersiell användning, historisk lagring, derivat, kundvisning, redistribution, attribution, tredje mans rättigheter och tekniska villkor.
 
-**Beslut:** rights-status remains amber; commercial use, historical storage, derivatives and redistribution remain unknown. No new external publication, customer display or redistribution is approved. The public project page and unauthenticated ArcGIS access are not treated as a reuse licence. The ArcGIS REST layer metadata could not be retrieved with the available browser access; no conclusions are drawn from unread metadata fields.
+**Beslut:** rättighetsstatusen förblir gul; kommersiell användning, historisk lagring, derivat och vidare distribution är fortsatt okända. Ingen ny extern publicering, kundvisning eller vidare distribution godkänns. Den publika projektsidan och åtkomst till ArcGIS-tjänsten betraktas inte som en återanvändningslicens. ArcGIS REST-lagermetadata kunde inte hämtas med tillgänglig webbläsaråtkomst; inga slutsatser dras från metadatafält som inte har kunnat läsas.
 
 **Nästa konkreta steg:** skicka den dokumenterade frågelistan till projektkontakten och begär skriftligt svar från behörig dataägare. Verifiera därefter lagermetadata och eventuella partner-/projektavtal innan separata rättighetsbeslut uppdateras. Ändra inte `data-platform/config/sources.yml` till grön status innan datasetsspecifikt underlag finns.
 
