@@ -3136,3 +3136,12 @@ Verifierade utdata:
 **QA-avvikelse:** completed-harvest-utdata rapporterade 1 057 nya och 1 057 saknade ID:n, men koden jämförde ID-mängder utan att kontrollera identisk query-scope fingerprint. Värdena är därför inte verifierade tillkomster eller bortfall. Notification history har en separat scope-grind för anmälningar; den skyddar inte completed-harvest-lagret.
 
 Separat fixgren inför jämförbarhetsgrind på query scope, ny baseline vid ändrad/okänd scope, stopp vid korrupt tidigare latest och full checkpoint vid scope-byte. Oförändrad scope behåller vanlig delta-/historikfunktion.
+
+
+## 2026-11-29 – Liveverifiering av WORM auto-lock och scope-säkring för utförda avverkningar
+
+**WORM workflow #27:** [körning #27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46255318264) från main avslutades success. Dedikerad OIDC-login, Azure subscription selection och read-only policy-/blobinventering passerade. Den korrigerade guarden returnerade `WAIT` med orsaken att baslinjen var oförändrad och låsdatumet är 2026-12-28. Låsnings- och post-lock-stegen var skipped; loggen bekräftar att ingen Azure policy mutation utfördes. Faktisk lock-action är fortfarande inte live-testad; ingen låsning har utförts.
+
+**Monitor #636:** [körning #636](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46254741755) avslutades success. Den uppdaterade canonical event bundle klarade schema-valideringen (184 canonical events, 163 chains, 8 candidate relationships). Completed-harvest snapshot rapporterade 1 057 nya och 1 057 saknade ID:n, men dessa råa skillnader var inte skyddade av en explicit latest-scope-grind. PR [#788](https://github.com/dahlinrobert-lgtm/Skog/pull/788) har därför infört en testad query-scope-komparator: endast samma scope ger new/missing/geometry-diff; ändrad/okänd scope skapar baseline utan differensbevis; korrupt latest stoppar körningen; archive scope-byte blir full checkpoint.
+
+PR #788 är mergad i commit `1a3af4e15ab67278a1c6779fec1d66579e67c4ed`. Efter merge kör main CI och monitor #637 som post-merge-verifiering.
