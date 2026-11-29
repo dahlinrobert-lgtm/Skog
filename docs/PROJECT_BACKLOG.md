@@ -19,12 +19,12 @@ Detta är en daglig informationsprodukt och driftkontroll – inte ett krav att 
 | Fält | Värde |
 |---|---|
 | Prioritet | P0 – högsta operativa prioritet |
-| Status | PM-027:s cadence-aware freshness och nationella avverkningsmanifestadapter är implementerade och mergade i projektledarrepots `main`. PR #119 är mergad; PR-CI och post-merge unit tests passerade. Senaste verifierade read-only inventory är #56 och kördes före PR #119. Nationellt manifest saknas ännu på Skog `main`, och ingen post-merge inventory har verifierat adaptern live. Full rapport för samtliga 53 `source_id` och relevanta produkter/lager återstår; `registry_status=seed`. |
+| Status | PM-027:s cadence-aware freshness, fullständig 53-raders källrepresentation och nationella avverkningsmanifestadapter är implementerade och mergade i projektledarrepots `main`. Inventory #60 (2026-11-29) verifierade post-merge live: 3/3 repositories, 138 tester, 9/53 källor med adapterevidens och 44/53 uttryckligen `unknown`. Freshness: 8 fresh, 10 not_scheduled, 35 unknown. Nationellt avverkningsmanifest visas som `manifest_complete_national`/fresh; Gräsmyr-piloten hålls separat. Käll-/produkt-/lageradaptertäckningen är fortfarande ofullständig (9/53 med adapterevidens); projektregistret `data/projects.json` har fortfarande `registry_status=seed`. Full daglig rapport och liveautentiserad dashboardrendering är inte slutverifierade. |
 | Mål | Daglig read-only status över snapshots och insamlingsflöden för alla registrerade källor och separata produkter/lager |
 | Ska visa | Senaste kompletta snapshot; senaste körningsförsök; running/success/partial/failed; stale-status; källans kadens; scope/täckning; antal; jämförbarhet; förändringar; blockerare; granskningsbehov; evidenslänkar |
 | Acceptanskriterier | Daglig rapport; alla källor/lager med; senaste kompletta snapshot skild från senaste försök; okända statusar förblir okända; fel/partial synliggörs; read-only; inga kundwrites eller kundaviseringar |
 | Beroenden | Källregister, workflow-run inventory, snapshotinventering, manifest/artifactlänkar, normaliserad statusmodell |
-| Nästa steg | Kör och granska nästa read-only inventory efter att `data/national/latest-manifest.json` publicerats av en komplett nationell körning. Verifiera att manifestet och båda gzip-filerna finns och att storlekarna matchar; kontrollera att nationell `latest_complete_snapshot`/freshness baseras på manifestet och att Gräsmyr-piloten ligger separat. Fram till dess ska nationell freshness vara `unknown`. Parallellt fortsätter käll-för-käll-mappningen och verifiering av nästa Trafikverket-snapshot per produkt samt Torvkarta/SIS schemalagda körning 2026-11-30 04:23 UTC. Behåll risk- och rättighetsgrindarna. |
+| Nästa steg | Verifiera en schedule-triggad PM-029 inventory med collect-jobb och komplett artifact (inventory #60 var manuell). Fortsätt därefter källspecifik adaptermappning från 9/53, med separata produkt-/lageridentiteter och oförändrade fail-closed-grindar. Verifiera även autentiserad dashboardrendering i avsedd miljö. Följ nästa schemalagda Torvkarta/SIS-körning och kommande Trafikverket-snapshots per produkt; jämför endast identiska scope. Ingen kundfeed, kundavisering eller rättighetsstatus ändras. |
 
 #### PM-027 – nationell avverkningsmanifestadapter mergad (2026-11-28)
 
@@ -525,3 +525,14 @@ Detta är inte offset-paginering och ska inte skapa en parallell insamlingsmetod
 ### PM-023 – nationell feature-batchdiagnostik liveverifierad (2026-11-28)
 
 [Workflow run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057) passerade med båda jobben success. Artifact [15284890340](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057/artifacts/15284890340) visar count/ID-inventering 133 471 före och efter med identisk SHA-256, samt 400/400 unika objekt i vardera två feature-pass med identisk payload-SHA-256. Fyra POST-batcher per pass, batch size 100. Alla checks true. Ingen offset-paginering, snapshot, arkivskrivning eller kundlarm. Detta ersätter tidigare status om att diagnostiken endast förbereddes; det ändrar inte behovet av full nationell feature retrieval och två jämförbara kompletta snapshots.
+
+
+#### PM-027 – read-model och dashboard verifierade i inventory #60 (2026-11-29)
+
+Den manuella [inventory #60](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945) verifierade PM-027-adaptern efter merge av PR #121. Artifact [15307415664](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945/artifacts/15307415664), SHA-256 `77c160888c51cb0fa9767d33d9de8530aea26824248b03668af12c44cffdabe1`, innehåller 53 källrader: 9 med adapterevidens och 44 utan. Freshness-fördelningen är 8 `fresh`, 10 `not_scheduled` och 35 `unknown`. Okända poster behåller null-antal och förklarande text.
+
+Nationellt avverkningsmanifest visas som komplett och fresh med 133 392 features; Gräsmyr-piloten är separat. Samråd är komplett endast inom konfigurerat Gräsmyr 10 km-scope. Diariets query-interval-observation ger inte nationell freshness. 138 tester och dashboardens JS-syntaxkontroll passerade; 3/3 repositories samlades in. Alert-jobbet var skipped och inventoryn var read-only.
+
+**Viktig driftkorrigering:** inventory #60 var `workflow_dispatch`, inte en schemalagd körning. PM-029-koden använder femminuters-trigger och lokal tidsgrind: vardagar 16:00–01:00, helger 10:00–01:00, samt timvis utanför dessa fönster. README och Operations Center i projektledarrepot har korrigerats från den tidigare felaktiga 07:17-beskrivningen. Schemalagd körning och autentiserad dashboardrendering återstår att liveverifiera.
+
+**Nästa steg:** verifiera en schedule-triggad inventory med komplett artifact och fortsätt källspecifik adaptertäckning från 9/53. Behåll pilot/nationell separation, okända statusar och separata rättighetsgrindar.
