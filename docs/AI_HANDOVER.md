@@ -3213,4 +3213,4 @@ Liveutdata från monitor #640:
 
 Monitor #640 skapade data-PR [#796](https://github.com/dahlinrobert-lgtm/Skog/pull/796), som är mergad. Den verifierade livekörningen visar att history-based-läget används och att historikregistret byggdes om. Att antal nya/återkomna var noll är endast ett resultat för denna observation; det bevisar inte A/B/A-återkomst i verkliga källdata. A/B/A är verifierat genom regressionstest. `not_returned` och `scope_changed` får inte tolkas som avverkning, avbokning, radering eller utgång.
 
-**Nästa konkreta steg:** granska nästa schemalagda monitor-körning efter #640 och jämför klassificering samt historikräknare. Vid partial/failed eller inkomparabel scope ska ingen frånvar slutsats dras. Den Actions-lista som kontrollerades innehöll ingen monitor-körning senare än #640.
+**Nästa konkreta steg:** granska nästa schemalagda monitor-körning efter #640 och jämför klassificering samt historikräknare. Vid partial/failed eller inkomparabel scope ska ingen frånvaroslutsats dras. Den Actions-lista som kontrollerades innehöll ingen monitor-körning senare än #640.
