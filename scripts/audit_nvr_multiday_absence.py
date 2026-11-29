@@ -188,6 +188,7 @@ def parse_animal_csv(payload: bytes, expected_columns: list[str]) -> list[str]:
         raise AuditError("CSV contains duplicate DjurID values")
     return ids
 
+
 def read_observation(day_dir: Path, run_dir: Path) -> Observation:
     animal_manifest_path, raw_manifest_path, comparison_path = locate_manifest_files(run_dir)
     animal = load_json(animal_manifest_path)
