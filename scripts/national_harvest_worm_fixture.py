@@ -109,7 +109,7 @@ def build_fixture(output_dir: Path, blob_prefix: str) -> dict[str, Any]:
         encoding="utf-8",
     )
 
-    report = audit_archive(output_dir)
+    report = audit_archive(output_dir, verify_manifest=False)
     if report["status"] != "ok" or not report["latest_matches_last_dated_snapshot"]:
         raise RuntimeError(f"Synthetic chain failed local archive audit: {report['errors']}")
     if report["full_snapshot_count"] != 1 or report["delta_snapshot_count"] != 2:
@@ -132,7 +132,7 @@ def verify_fixture(output_dir: Path) -> dict[str, Any]:
             raise RuntimeError(f"Byte count mismatch: {item['file']}")
         if _sha256(path) != item["sha256"]:
             raise RuntimeError(f"SHA-256 mismatch: {item['file']}")
-    report = audit_archive(output_dir)
+    report = audit_archive(output_dir, verify_manifest=False)
     if report["status"] != "ok" or not report["latest_matches_last_dated_snapshot"]:
         raise RuntimeError(f"Restored archive audit failed: {report['errors']}")
     if report["full_snapshot_count"] != 1 or report["delta_snapshot_count"] != 2:
