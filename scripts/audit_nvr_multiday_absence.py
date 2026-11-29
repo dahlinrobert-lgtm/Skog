@@ -100,6 +100,8 @@ def read_observation(day_dir: Path, run_dir: Path) -> Observation:
         validation = manifest.get("validation")
         if not isinstance(validation, dict) or not isinstance(validation.get("records"), int):
             raise AuditError(f"{label} manifest lacks validated record count")
+        if validation["records"] <= 0:
+            raise AuditError(f"{label} manifest has no validated records")
         if not manifest.get("sha256") or not manifest.get("filename"):
             raise AuditError(f"{label} manifest lacks filename or SHA-256")
 
@@ -138,6 +140,8 @@ def read_observation(day_dir: Path, run_dir: Path) -> Observation:
             raise AuditError("CSV column order differs from manifest")
         ids: list[str] = []
         for row in reader:
+            if None in row or any(value is None for value in row.values()):
+                raise AuditError("CSV contains rows with missing or extra columns")
             value = (row.get("DjurID") or "").strip()
             if not value:
                 raise AuditError("CSV contains blank DjurID; cannot use for absence")
