@@ -3370,6 +3370,14 @@ Befintliga `scripts/audit_national_archive.py` gör gzip-/JSON-kontroll, full-/d
 
 **Nästa konkreta steg:** implementera och testa manifestbaserad checksumma i befintlig read-only-audit och kör en manuell kontroll mot `main`. Därefter kan push-trigger beslutas.
 
+## 2026-11-29 – Nationellt avverkningsarkiv: automatisk audit efter publicering
+
+Efter PR [#810](https://github.com/dahlinrobert-lgtm/Skog/pull/810) mergades dokumentationen av den lyckade manuella main-auditen #25. Nästa steg implementeras i separat branch `feat/national-archive-push-audit`: workflowet `.github/workflows/national-archive-readonly-audit.yml` får en avgränsad `push`-trigger för `main` med path-filter `data/national/**`. Befintlig PR-trigger och `workflow_dispatch` behålls. Behörigheten förblir `contents: read`; inga skrivsteg eller dataändringar införs.
+
+Syftet är att köra samma fullständiga read-only-integritetskontroll efter att nationella arkivdata publicerats på main. PM-027:s metadata-only inventory och femminuterskadens lämnas orörda. Den befintliga auditens runtime och överföring ska observeras i första push-utlösta körningen innan eventuell optimering.
+
+**Verifiering återstår:** PR-kontroller för workflowändringen och efter merge en push-utlöst körning på main. Ingen produktionsverifiering pågår ännu. Källrättigheter, kundvisning, kundavisering, insamling, snapshots och Azure påverkas inte.
+
 ## 2026-11-29 – Nationellt avverkningsarkiv: manifestintegritet verifierad på main
 
 Efter merge av PR [#809](https://github.com/dahlinrobert-lgtm/Skog/pull/809) i commit [a8c00564](https://github.com/dahlinrobert-lgtm/Skog/commit/a8c00564c9098e6b89e4e76a4564d45c1485ec4e) kördes den manuella read-only-auditen på `main`: workflow [National harvest archive read-only audit](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-archive-readonly-audit.yml), run #25, avslutades `completed/success` enligt användarens rapport 2026-11-29.

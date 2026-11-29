@@ -374,6 +374,10 @@ Detta verifierar post-run-3 inventering och att reader-identiteten kan läsa pol
 
 `.github/workflows/national-archive-readonly-audit.yml` körs vid relevanta PR:er och manuellt (`workflow_dispatch`), men har ingen `push`-trigger för publicerade data på `main`.
 
+### Implementationsstatus – push-trigger (2026-11-29)
+
+En avgränsad implementation pågår i branch `feat/national-archive-push-audit`: workflowet behåller PR- och manuell trigger och kompletteras med `push` på `main` filtrerad till `data/national/**`. Behörigheten förblir `contents: read`. PM-027 fortsätter vara metadata-only. PR-kontroller och en första push-utlöst livekörning efter merge återstår.
+
 ### Rekommenderad lösning
 
 1. Behåll PM-027 inventory metadata-only. Lägg inte payload-readback i PM-collectorn eller dashboardens vanliga 5-minuterskadens.

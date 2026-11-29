@@ -1,6 +1,11 @@
 name: National harvest archive read-only audit
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "data/national/**"
   pull_request:
     paths:
       - "scripts/audit_national_archive.py"
