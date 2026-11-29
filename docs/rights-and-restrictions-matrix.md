@@ -211,6 +211,7 @@ Följande rapporter innehåller mer detaljerade bedömningar för enskilda käll
 
 - [Länsstyrelsernas diarier och Kungjort/Premex – rättighetsgranskning 2026-11-02](source-rights-reviews/2026-11-02-lansstyrelsen-kungjort.md)
 - [Länsstyrelsernas geodatatjänster, Vindbrukskollen och Naturvårdsregistret – rättighetsgranskning 2026-11-02](source-rights-reviews/2026-11-02-geodata-lansstyrelsen-vindbrukskollen-naturvardsverket.md)
+- [Life2Taiga – rättighetsgranskning av naturvårdsåtgärdslager 2026-11-29](source-rights-reviews/2026-11-29-life2taiga.md)
 
 **Viktig status:** Vindbrukskollens verifierade CC0-datamängd är skild från bakgrundskartorna. Länsstyrelsernas WMS-villkor ska tillämpas per datamängd enligt metadata. Naturvårdsregistrets centrala tjänstepost anger okända användningsvillkor; kommersiell publicering ska därför vänta tills exakt lagerlicens är verifierad.
 
