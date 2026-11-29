@@ -1,6 +1,6 @@
 # Lagringsregister – vad finns var?
 
-**Senast inventerat:** 2026-11-24  
+**Senast inventerat:** 2026-11-30  
 **Status:** Första samlade inventering med kompletterande lokal miljö- och schemaläggningskontroll 2026-11-24. Inventeringen är fortfarande avgränsad; ej kontrollerade lagringsplatser är fortsatt markerade som ej inventerade. Poster märkta *bekräftad* bygger på känd sökväg eller verifierad projekt-/molnkonfiguration. *Delvis känd* betyder att projektet eller lagringen är känd men exakt sökväg/container ännu inte är dokumenterad. *Ej inventerad* betyder att platsen måste kontrolleras.
 
 > **Syfte:** Detta är huvudregistret för var projekt, originaldata, historik, säkerhetskopior och arbetskopior lagras. Det ersätter inte källregistret i `data-platform/config/sources.yml` eller datakälledokumentationen i `docs/SKOGSKOLL_DATA_OVERVIEW.md`.
@@ -387,3 +387,21 @@ PM-027 inventory #64 rapporterade manifestets `latest_complete_state.bytes=10460
 PM-029 inventorykadens innebär cirka 4 315 insamlingskörningar per genomsnittsmånad. Att läsa tillbaka 104,6 MB latest-state i varje inventory skulle överföra cirka 451 GB/månad; payloadintegritet ska därför kontrolleras i en separat, lågfrekvent read-only-arkivaudit, inte i PM-collectorn.
 
 Planerad auditförbättring: kontrollera manifestets byteantal och SHA-256 mot faktiska komprimerade latest- och snapshotfiler i befintlig `scripts/audit_national_archive.py`, med separat push-trigger efter publicerade `data/national/**`-ändringar. Ingen sådan kontroll eller workflow-trigger är implementerad ännu. Ingen Azure-migrering eller överföring av riktig källdata har skett.
+
+## 8. PM-031 – backup- och återställningskontroll (2026-11-30)
+
+Denna komplettering är en read-only inventering av dokumenterade skydd och återställningstester. Den innebär inte att någon ny backup har skapats eller att någon restore har körts i denna arbetsomgång.
+
+| Dataklass/system | Auktoritativ plats / backup | Verifierad återställning | Kvarstående risk |
+|---|---|---|---|
+| NVR original och historik | OneDrive som produktionsplats; USB-backup 2026-11-13; Google Drive-kopia 2026-11-10 | USB-paket 44 filer / 909 928 362 byte verifierat och återställt till separat katalog; Google Drive-kopia 22 filer / 712 774 943 byte verifierad efter nedladdning | Ingen bekräftad återkommande backupkadens; Google Drive-kopian är äldre än USB-paketet. Se privata `bear-data/docs/nvr-production-baseline-and-operations.md`. |
+| Polisens råarkiv | Azure Blob `police-events` med manifest och run-segment | End-to-end restore passerade 2026-11-11, run [43050217200](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43050217200); kvartalsvis workflow finns | Senaste dokumenterade restore-resultat är 2026-11-11; nästa schemalagda körning 2027-01-01 05:17 UTC. |
+| Viltdata | Azure Blob-container `viltdata-kill-statistics` skapad; endast syntetisk payload/manifest | Syntetisk write/readback SHA-256-verifierad | Ingen källdata uppladdad; ingen live-restore. Rättighetsgrind kvarstår. |
+| Skog-kod och Git-historik | GitHub-repot `dahlinrobert-lgtm/Skog`; lokal klon finns enligt tidigare inventering | GitHub ruleset för `main` aktivt: branch deletion och non-fast-forward blockerade, PR krävs | Ingen oberoende full repo-backup/restore verifierad. Ruleset är inte backup; PR kräver 0 godkännanden. |
+| Projektledarhistorik | Privat repo `skogskoll-project-manager-history` | Aktiva rulesets på `main` blockerar deletion/non-fast-forward och kräver PR | Ingen oberoende full repo-backup/restore verifierad; PR-regeln kräver 0 godkännanden. |
+| Nationellt avverkningsarkiv | GitHub `data/national/` | Read-only arkivaudit av snapshots dokumenterad separat | Cirka 387 MiB i aktuell trädyta och latest nära 100 MiB-gränsen; separat Azure-arkiv inte etablerat. Bevara nuvarande filer/historik. |
+| Azure Storage Account-skydd | Blobversionering; 14 dagars soft delete för blobbar/containrar | Portalinställningar verifierade 2026-11-23 | Azure Backup, point-in-time restore, Change Feed och immutability avstängda. Versions-/soft-delete-skydd ersätter inte extern backup. |
+
+**Första prioriterade test:** återanvänd det befintliga read-only workflowet `.github/workflows/police-events-azure-restore.yml`. Det kontrollerar manifest, blobmetadata, komprimerad och rå SHA-256, byteantal och poster innan återställd JSONL-artifact publiceras. Workflowet kan startas manuellt eller körs kvartalsvis. Ingen dispatch har gjorts i denna inventering.
+
+**Skyddsregel:** inga befintliga original, snapshots, Git-historik, blobbar eller backupkopior får gallras eller skrivas över som del av PM-031. Partiella/failed inventeringar får inte tolkas som saknade data.
