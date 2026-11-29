@@ -140,6 +140,7 @@ def make_run(root, day, run_id, ids, identical=True, corrupt=False):
         "read_only": True,
         "production_import_performed": False,
     }), encoding="utf-8")
+    return run
 
 
 if __name__ == "__main__":
