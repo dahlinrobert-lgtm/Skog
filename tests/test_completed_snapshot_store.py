@@ -155,6 +155,31 @@ class CompletedSnapshotStoreTests(unittest.TestCase):
             self.assertEqual(set(by_id), {"1"})
             self.assertEqual(by_id["1"]["properties"]["ArendeStatus"], "B")
 
+    def test_scope_change_starts_full_checkpoint_without_removals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            first = collection("2026-01-01T05:00:00Z", [feature(1), feature(2)], "scope-A")
+            write_completed_archive(first, directory)
+            changed_scope = collection("2026-01-02T05:00:00Z", [feature(3)], "scope-B")
+            result = write_completed_archive(changed_scope, directory, previous_collection=None, previous_filename=None)
+            self.assertEqual(result["format"], "full")
+            self.assertEqual(result["removed"], 0)
+            latest = read_completed_archives(directory)[-1][1]
+            self.assertEqual(latest["query_scope_sha256"], "scope-B")
+            self.assertEqual({item["id"] for item in latest["features"]}, {"3"})
+
+    def test_same_scope_delta_still_records_real_removed_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            first = collection("2026-01-01T05:00:00Z", [feature(1), feature(2)], "scope-A")
+            first_result = write_completed_archive(first, directory)
+            second = collection("2026-01-02T05:00:00Z", [feature(1)], "scope-A")
+            result = write_completed_archive(second, directory, previous_collection=first, previous_filename=first_result["filename"], prefer_delta=True)
+            self.assertEqual(result["format"], "delta")
+            self.assertEqual(result["removed"], 1)
+            latest = read_completed_archives(directory)[-1][1]
+            self.assertEqual({item["id"] for item in latest["features"]}, {"1"})
+
     def test_scope_change_forces_checkpoint(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
