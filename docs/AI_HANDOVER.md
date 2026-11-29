@@ -3341,3 +3341,17 @@ CI före merge passerade: Project manager tests #46300292339 (143 tester) och Sy
 **Viktig verifieringsgräns:** ingen read-only inventory efter merge har ännu observerats. Senaste inventory som kunde verifieras är #62 (run 46296933846), före ändringen. Den nya freshness-modellen är därför implementation- och CI-verifierad, men ännu inte liveverifierad i inventory-artifact.
 
 **Nästa konkreta steg:** kör `Project manager read-only inventory` från projektledarrepots `main` (utan `manage_alert_issue`), granska artifacten och verifiera att nationalarkivets freshness, källnivåns `unknown` och Gräsmyr-pilotens `not_scheduled` visas separat. Kontrollera samtidigt att inventory är komplett för 3/3 repositorier. Payload-readback och oberoende SHA-256-verifiering är fortsatt utanför adaptern.
+
+## 2026-11-29 – PM-027 liveverifiering av separat freshness, inventory #64
+
+Efter merge av projektledarrepots PR #130 har [Project manager read-only inventory #64](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46300873854) körts från `main` (head `2d999a03b63576b056611b95a7126a0bfa3323c2`). Körningen avslutades success 2026-11-29 19:27:42 UTC. Artifact [15325898165](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46300873854/artifacts/15325898165) har laddats ned och `dashboard-data.json` granskats direkt.
+
+**Inventering:** success, 3/3 repositories och 0 failed. Source registry status success; 53 registrerade källor (16 med operations, 37 utan). PM-027-adaptercoverage är 10/53, med 43 källor utan adapterevidens. Detta är adaptertäckning, inte färsk payloadtäckning.
+
+**Liveverifierat för `skogsstyrelsen.harvest_notifications`:** nationalarkivets separata freshness är `fresh` (`twice_monthly`, 19,26 timmar, varningsgräns 768 timmar/32 dygn); den överordnade källradens freshness är `unknown`; Gräsmyr-pilotens freshness är `not_scheduled` (`manual_on_demand`). Nationalmanifestet avser Sverige, snapshot `20261129T001104Z`, 133 392 poster. Två ID-inventeringar matchar (133 392/133 392), 0 saknade efter retry, 0 dubbletter och 0 oväntade ID:n. Piloten är separat med 165 poster i senaste snapshot 2026-11-22 och påverkar inte nationalarkivets freshness.
+
+**Verifieringsgräns:** artifacten är metadata-only. Gzip-payloaden har inte laddats ned av adaptern eller SHA-256-omräknats (`checksum_verified_by_adapter=false`). Manifestets deklarerade checksumma är inte oberoende payloadverifierad.
+
+**Beslut:** PM-027:s separata freshness-modell är nu liveverifierad i inventory #64. Behåll de tre statusarna separata. Ingen ändring av Skogs källregister, insamling, snapshots, historik, rättigheter, kundvisning eller larm gjordes.
+
+**Nästa konkreta steg:** bedöm om payload-readback och oberoende SHA-256-omräkning ska läggas till som en separat integritetskontroll. Först görs en kostnads-, volym- och åtkomstbedömning. Blanda inte ihop payloadintegritet med manifestkompletthet eller freshness.
