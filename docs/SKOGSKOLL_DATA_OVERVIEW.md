@@ -1680,3 +1680,10 @@ Historik/snapshots bevaras. Fail-closed-skyddet gäller fortfarande: partial/fai
 
 **Nästa steg:** kör en ny read-only inventory från projektledarrepots main och verifiera att PM-027-adaptern nu läser nationellt `latest_complete_snapshot`/freshness från manifestet och håller Gräsmyr-piloten separat.
 
+
+
+## 2026-11-29 – Completed-harvest jämförbarhet
+
+Monitor #636 returnerade 1 631 features från completed-harvest-lagret. Körningens snapshotrapport visade 1 057 nya och 1 057 saknade ID:n, men kodens latest-jämförelse saknade krav på identisk query-scope fingerprint. Talen är därför observationsskillnader, inte verifierade tillkomster eller bortfall.
+
+En separat fix inför scopegrind och full checkpoint när query scope ändras eller saknas. Vid identisk scope behålls delta-/historikbeteendet. Historiska arkiv skrivs inte om eller raderas.
