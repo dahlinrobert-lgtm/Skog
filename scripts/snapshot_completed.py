@@ -153,7 +153,7 @@ def main():
     print(json.dumps({
         "checked_at": result["checked_at"],
         "count": len(features),
-        "baseline": is_baseline,
+        "baseline": comparison["baseline"],
         "new_ids": len(result["new_ids"]),
         "missing_ids": len(result["missing_ids"]),
         "changed_geometry_ids": len(result["changed_geometry_ids"]),
