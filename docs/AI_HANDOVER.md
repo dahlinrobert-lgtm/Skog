@@ -3230,3 +3230,22 @@ Den read-only inventeringen kördes igen i [Skog Actions run #46280354804](https
 **Nästa konkreta steg:** fortsätt med nästa prioriterade projektuppgift; behåll Samråds fem kompletta snapshotar i den befintliga historikmodellen och låt äldre snapshots förbli exkluderade om inte oberoende evidens tillkommer.
 
 **Dokumentationsstatus:** Documented – verifierad inventering och beslut registrerade här. `docs/SKOGSKOLL_SOURCE_STATUS.md` behöver inte ändras eftersom åtkomst-, snapshot-, rättighets- och kundvisningsstatus inte ändras.
+
+
+## 2026-11-29 – PM-027 read-model och dashboard: inventory #60 granskad
+
+Projektledarrepots [inventory #60](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945) verifierades efter merge av PM-adaptern för nationellt avverkningsmanifest. Körningen var manuell `workflow_dispatch`, completed/success, från projektledarrepots `main` på commit `03086c296dd9757259dddecfd2addd5c38916b44`. Artifact [15307415664](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945/artifacts/15307415664) har SHA-256 `77c160888c51cb0fa9767d33d9de8530aea26824248b03668af12c44cffdabe1`.
+
+- 3/3 repositories samlades in; 138 tester, dashboardens JavaScript-syntaxkontroll, read-only-tokenkontroll och Azure OIDC-login passerade. Alert-jobbet var skipped.
+- Källregistret omfattade 53 source_id; 9 hade adapterevidens och 44 saknade adapter. De 44 visas som unknown med null-antal och förklarande begränsning.
+- Freshness: 8 fresh, 10 not_scheduled, 35 unknown. Inga källor klassades stale i denna observation.
+- Nationella avverkningsarkivet visas som manifest_complete_national/fresh med 133 392 features och två stabila ID-inventeringar. Gräsmyr 10 km-piloten visas separat med 165 features och påverkar inte nationell freshness.
+- Samråd visas som komplett inom Gräsmyr 10 km-scope, med 29 arkivposter och separata lagerantal. Nationell täckning och source-total är inte verifierade.
+- Länsstyrelsens diariearkiv behåller unknown på nationell freshness eftersom den senaste kompletta observationen är ett avgränsat county/search-term/registration-period-intervall.
+- Read model visar 20 senaste workflow-körningar per repository; detta är ett begränsat triagefönster, inte fullständig historik.
+
+**Driftkadens:** aktuell PM-029-kod använder cron var femte minut och lokal gate: vardagar 16:00–01:00 samt helger 10:00–01:00 med femminuterskadens, timvis utanför dessa fönster. Inventory #60 var manuell och verifierar inte schemalagd drift. Dokumentationen i projektledarrepots README och Operations Center har korrigerats från den tidigare felaktiga uppgiften om daglig körning 07:17.
+
+**Begränsningar:** PM-adaptern läser manifest- och Git-trädsmetadata, inte gzip-featurepayloads; payloadhashar verifierades inte genom readback. Ingen autentiserad live-rendering av dashboarden har verifierats. Inga källfeatures laddades ned, inga källrepon skrevs och ingen alert-issue-sidoeffekt kördes. Källrättigheter, kundvisning och aviseringstillstånd ändras inte.
+
+**Nästa konkreta steg:** verifiera en schedule-triggad inventory med collect-jobb och komplett artifact. Fortsätt därefter källspecifik adaptermappning från 9/53 och verifiera autentiserad dashboardrendering i avsedd miljö.
