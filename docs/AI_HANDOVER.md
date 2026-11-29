@@ -3268,3 +3268,14 @@ Projektledarrepots [Project manager read-only inventory #61](https://github.com/
 **Nästa steg:** fortsätt PM-027-adaptermappning från 9/53 källor med strikt unknown för ej adaptertäckta poster. Verifiera separat autentiserad dashboardrendering och publiceringsväg. Följ ytterligare schedule-runs innan långsiktig kadens betraktas som etablerad.
 
 **Dokumentationsstatus:** Documented – schemalagd drift, artifactinnehåll, begränsningar och nästa steg har registrerats efter liveverifiering.
+
+
+## 2026-11-29 – PM-027 Life2Taiga-adaptern mergad
+
+Projektledarrepots [PR #126](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/126) är mergad 2026-11-29 18:28:41 UTC i commit `53f523a5e689509563a57ffd44794eb18f5c2438`. Adaptern för `lansstyrelsen.lifetaiga_actions` finns verifierat på projektledarrepots `main`. PR:ens `unit-tests` och `synthetic-append-only` passerade success.
+
+Adaptern läser endast källrapport och Git-trädsmetadata. Den kräver matchande käll-URL/lager, positivt och avstämt expected/returned count, giltiga förändringsräknare samt aktuell gzip-fil i trädet. Count mismatch eller saknad snapshot ger `unknown`. Källan redovisas enbart som Life2Taiga-projektlager, inte nationellt register. En post saknar geometri. Gzip-payloaden läses inte tillbaka och dess kontrollsumma verifieras inte av adaptern. Rättigheter, kundvisning och status som planerad/pågående/genomförd påverkas inte.
+
+**Status:** implementation mergad och CI-verifierad; ännu inte liveverifierad genom ny inventory från projektledarrepots `main`. Föregående rapport på Skog `main` är observerad 2026-11-17 och visar 339/339 objekt, varav ett utan geometri. Detta är historisk källevidens, inte bekräftelse på aktuell freshness.
+
+**Nästa steg:** granska nästa kompletta read-only inventory-artifact efter merge. Bekräfta att adaptern returnerar `collector_report_complete_for_project_layer`, rätt scope, 339 poster enligt den då aktuella rapporten och separat latest-attempt-evidens. Behåll `unknown` vid saknad rapport/snapshot eller avvikande antal. Ändra inte källans rättighetsstatus eller kundvisning.
