@@ -356,3 +356,32 @@ Detta verifierar post-run-3 inventering och att reader-identiteten kan läsa pol
 **Samlad teststatus:** syntetisk upload, server-side overwrite denial med `BlobImmutableDueToPolicy`, byte-for-byte-readback av original, manifest/SHA-256-audit, full-/deltakedje-restore och oberoende reader-inventering är verifierade. Testet omfattar inte WORM-delete-skydd; policyn är olåst.
 
 **Nästa beslut:** separat hantering av aktiv olåst policy. Ingen låsning, policyborttagning, cleanup eller produktionsmigrering sker utan nytt uttryckligt beslut. Rättighetsbedömning för permanent historisk lagring och kundvisning är fortsatt separat.
+
+
+## 19. PM-027 inventory #64 – payloadintegritet och lämplig verifieringskadens (2026-11-29)
+
+[PM-027 inventory #64](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46300873854) bekräftar live att freshness-separationen fungerar. Den visar samtidigt varför payload-readback inte ska läggas i den vanliga PM-inventoryn:
+
+- `data/national/latest.json.gz`: 104 600 699 byte = 99,755 MiB. GitHubs dokumenterade hårda filgräns är 100 MiB (104 857 600 byte); marginalen är endast 256 901 byte, cirka 0,245 MiB.
+- Senaste manifestpekade snapshot är ett delta på 46 183 byte. `data/national/` omfattar enligt aktuell storage-inventering cirka 387 MiB totalt.
+- PM-029 kör inventory var femte minut i aktiva fönster (vardagar 16:00–01:00, helger 10:00–01:00) och varje timme utanför. Det motsvarar cirka 993 schemalagda insamlingskörningar per vecka eller cirka 4 315 per genomsnittsmånad.
+- Om varje PM-inventory skulle läsa tillbaka endast `latest.json.gz` blir överföringen cirka 451 GB per månad med nuvarande filstorlek. Det är inte en rimlig placering för payloadkontrollen.
+- En separat kontroll efter de två nationella publiceringarna per månad skulle läsa cirka 209 MB/månad för latest-state. Därtill kommer arkivsnapshoten: ett fullständigt checkpoint är i storleksordningen 100 MiB, medan ett delta i inventory #64 var 46 KB. Grov planeringsnivå blir cirka 314 MB/månad vid en full checkpoint och en delta-publicering; faktisk volym ska mätas.
+
+### Befintlig audit och saknad kontroll
+
+`scripts/audit_national_archive.py` gör redan en read-only fullständig gzip-/JSON-läsning av daterade snapshots och `latest.json.gz`, återspelar full-/delta-kedjan, jämför rekonstruerat senaste tillstånd med latest och rapporterar lagringsstorlekar. Den jämför däremot inte de komprimerade filernas faktiska byteantal och SHA-256 med `data/national/latest-manifest.json`.
+
+` .github/workflows/national-archive-readonly-audit.yml` (utan inledande blanksteg i filvägen: `.github/workflows/national-archive-readonly-audit.yml`) körs vid relevanta PR:er och manuellt (`workflow_dispatch`), men har ingen `push`-trigger för publicerade data på `main`.
+
+### Rekommenderad lösning
+
+1. Behåll PM-027 inventory metadata-only. Lägg inte payload-readback i PM-collectorn eller dashboardens vanliga 5-minuterskadens.
+2. Utöka befintliga `scripts/audit_national_archive.py` med kontroll av manifestets `latest_complete_state` och `archive_snapshot`: säker sökväg, faktisk filstorlek och SHA-256 över de komprimerade byten. Kontrollera även gzip-integritet och behåll befintlig full-/delta-/latest-rekonstruktion.
+3. Lägg till en read-only `push`-trigger i `national-archive-readonly-audit.yml` för `data/national/**`, så att auditen körs efter publicering på `main`. Behåll `workflow_dispatch` för kontrollerad manuell körning och PR-trigger för tester.
+4. Rapportera hash-/storleksresultat separat från completeness, freshness och rättighetsstatus. Fel ska ge failed audit och artifactevidens; får inte skriva, reparera eller ersätta källdata.
+5. Mät faktisk runtime och överföring. Full auditens nuvarande checkout omfattar hela nationella arkivträdet (cirka 387 MiB), så förväntad publiceringskadens är viktig. Optimera checkout först om benchmark visar behov.
+
+**Grindar:** detta är en designrekommendation, inte implementerad kod. Ingen ändring har gjorts i insamling, snapshots, Git-historik, PM-adaptern, Azure eller kundvisning. Riktiga avverkningsdata ska inte flyttas till Azure förrän rättighetsbedömningen för permanent historisk lagring och kopiering är separat godkänd. Den befintliga Azure WORM-piloten är syntetisk.
+
+**Nästa konkreta steg:** implementera och testa manifestbaserad byte-/SHA-256-verifiering i den befintliga read-only-auditen och kör den manuellt mot `main` innan push-triggern aktiveras.
