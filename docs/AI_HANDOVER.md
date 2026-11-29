@@ -3279,3 +3279,22 @@ Adaptern läser endast källrapport och Git-trädsmetadata. Den kräver matchand
 **Status:** implementation mergad och CI-verifierad; ännu inte liveverifierad genom ny inventory från projektledarrepots `main`. Föregående rapport på Skog `main` är observerad 2026-11-17 och visar 339/339 objekt, varav ett utan geometri. Detta är historisk källevidens, inte bekräftelse på aktuell freshness.
 
 **Nästa steg:** granska nästa kompletta read-only inventory-artifact efter merge. Bekräfta att adaptern returnerar `collector_report_complete_for_project_layer`, rätt scope, 339 poster enligt den då aktuella rapporten och separat latest-attempt-evidens. Behåll `unknown` vid saknad rapport/snapshot eller avvikande antal. Ändra inte källans rättighetsstatus eller kundvisning.
+
+
+## 2026-11-29 – Källregisterdashboard uppdaterad med PM-027-adapterstatus
+
+Projektledarrepots [PR #128](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/128) är mergad 2026-11-29 18:36:52 UTC i commit `dbd8a85fffec64b7d0e974dd4944f6bdb0fc8af6`. Dashboardens källregistervy är konsoliderad till en enda ruta; tidigare dubbla HTML-ID:n är borttagna. En separat statusrad skiljer adapterimplementationer från adapterposter i senaste inventory.
+
+Verifierade registeruppgifter från Skog `main`:
+- 53 registrerade källor.
+- 16 med ett `operations`-block och 37 utan.
+- `registry_checked_on=2026-11-18`.
+- Källa: `data-platform/config/sources.yml`.
+
+Verifierad adapterimplementation på projektledarrepots `main`: 10 källspecifika adapterkonfigurationer, inklusive `lansstyrelsen.lifetaiga_actions`. Senaste inventory som kunde verifieras är fortfarande schemalagd run #61 (2026-11-29 10:54 UTC, success), alltså före Life2Taiga-merge #126 kl. 18:28 UTC. Inventory #61 har därför 9 adapterposter; 10/53 implementationer får inte beskrivas som 10 liveverifierade adapterresultat.
+
+**Life2Taiga:** implementerad och CI-verifierad, men ännu inte liveverifierad i post-merge inventory. Källans senast granskade collector-rapport var observerad 2026-11-17 med 339/339 objekt, ett utan geometri. Detta är historisk källevidens och inte färskhetsbevis.
+
+**Verifiering av dashboardändringen:** PR #128:s unit tests och synthetic append-only tester passerade; JavaScript syntaxkontroll passerade. HTML-ID:n för källregistersummering, källista och adapterstatus kontrollerades unika. Själva autentiserade browser-renderingen och GitHub Pages-publiceringen är inte separat verifierade i denna arbetsuppgift.
+
+**Nästa steg:** kontrollera nästa kompletta schemalagda read-only inventory efter PR #126/#128. Verifiera Life2Taiga som `collector_report_complete_for_project_layer` endast om rapport, antal och snapshotmetadata matchar. Uppdatera därefter dashboardens inventoryräknare via ny artifact, inte genom antagande. Behåll skillnaden mellan registerstatus, adapterimplementation, live snapshot-evidens och rättighets-/kundvisningsstatus.
