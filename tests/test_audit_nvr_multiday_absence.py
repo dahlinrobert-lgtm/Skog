@@ -104,7 +104,7 @@ class NvrMultidayAbsenceTests(unittest.TestCase):
             report = build_report(root, "793921")
             self.assertEqual(report["complete_observations_used"], 1)
             self.assertEqual(report["rejected_run_count"], 0)
-            self.assertEqual(report["timeline"][0]["status"], "PRESENT_SCOPE_BASELINE")
+            self.assertEqual(report["timeline"][0]["status"], "PRESENT")
 
     def test_trailing_empty_field_must_be_consistent_in_header_and_rows(self):
         with tempfile.TemporaryDirectory() as temp:
