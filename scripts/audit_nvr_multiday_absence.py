@@ -126,6 +126,68 @@ def validate_raw_scope(raw: dict[str, Any], animal: dict[str, Any]) -> None:
                 raise AuditError(f"raw {key} is outside its requested date interval")
 
 
+def parse_animal_csv(payload: bytes, expected_columns: list[str]) -> list[str]:
+    """Parse archived animal CSV while preserving strict manifest validation.
+
+    The observed NVR export is Windows-1252, semicolon-delimited, and has a
+    trailing delimiter creating one empty final field in both header and rows.
+    Only a unique delimiter matching the manifest, optionally with that one
+    consistently empty final field, is accepted.
+    """
+    if not isinstance(expected_columns, list) or not expected_columns:
+        raise AuditError("manifest validation.columns is missing or invalid")
+    if "DjurID" not in expected_columns:
+        raise AuditError("manifest columns do not include DjurID")
+
+    try:
+        decoded = payload.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        decoded = payload.decode("cp1252")
+
+    delimiters = (",", ";", "\t", "|")
+    matches: list[tuple[str, bool]] = []
+    for delimiter in delimiters:
+        try:
+            reader = csv.reader(io.StringIO(decoded, newline=""), delimiter=delimiter, strict=True)
+            header = next(reader, None)
+        except csv.Error:
+            continue
+        if header == expected_columns:
+            matches.append((delimiter, False))
+        elif header == expected_columns + [""]:
+            matches.append((delimiter, True))
+
+    if not matches:
+        raise AuditError("CSV delimiter/header does not match manifest columns")
+    if len(matches) != 1:
+        raise AuditError("CSV delimiter is ambiguous for manifest columns")
+
+    delimiter, has_trailing_empty_field = matches[0]
+    reader = csv.reader(io.StringIO(decoded, newline=""), delimiter=delimiter, strict=True)
+    next(reader, None)
+    ids: list[str] = []
+    expected_width = len(expected_columns) + int(has_trailing_empty_field)
+    djurid_index = expected_columns.index("DjurID")
+
+    try:
+        for row_number, row in enumerate(reader, start=2):
+            if len(row) != expected_width:
+                raise AuditError(f"CSV row {row_number} has {len(row)} fields; expected {expected_width}")
+            if has_trailing_empty_field:
+                if row[-1] != "":
+                    raise AuditError(f"CSV row {row_number} has a non-empty trailing field")
+                row = row[:-1]
+            value = (row[djurid_index] or "").strip()
+            if not value:
+                raise AuditError("CSV contains blank DjurID; cannot use for absence")
+            ids.append(value)
+    except csv.Error as exc:
+        raise AuditError(f"CSV parse error: {exc}") from exc
+
+    if len(set(ids)) != len(ids):
+        raise AuditError("CSV contains duplicate DjurID values")
+    return ids
+
 def read_observation(day_dir: Path, run_dir: Path) -> Observation:
     animal_manifest_path, raw_manifest_path, comparison_path = locate_manifest_files(run_dir)
     animal = load_json(animal_manifest_path)
@@ -177,22 +239,8 @@ def read_observation(day_dir: Path, run_dir: Path) -> Observation:
     expected_columns = animal["validation"]["columns"]
     try:
         payload = animal_csv.read_bytes()
-        try:
-            decoded = payload.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            decoded = payload.decode("cp1252")
-        reader = csv.DictReader(io.StringIO(decoded, newline=""))
-        if reader.fieldnames != expected_columns:
-            raise AuditError("CSV column order differs from manifest")
-        ids: list[str] = []
-        for row in reader:
-            if None in row or any(value is None for value in row.values()):
-                raise AuditError("CSV contains rows with missing or extra columns")
-            value = (row.get("DjurID") or "").strip()
-            if not value:
-                raise AuditError("CSV contains blank DjurID; cannot use for absence")
-            ids.append(value)
-    except (OSError, UnicodeDecodeError) as exc:
+        ids = parse_animal_csv(payload, expected_columns)
+    except OSError as exc:
         raise AuditError(f"CSV encoding/read error: {exc}") from exc
 
     expected_records = animal["validation"]["records"]
