@@ -222,3 +222,10 @@ Workflow [National harvest conditional Azure WORM auto-lock #23](https://github.
 
 Detta kompletterar tidigare verifiering av federerad credential och container-scope rolltilldelning med en faktisk lyckad GitHub Actions-autentisering och read-only-kontroll. Det bevisar inte ännu att lock-action och efterföljande readback fungerar. Policyn är fortsatt `Unlocked`; behåll den så fram till datumgrinden och lås endast om samtliga villkor i planen fortfarande är uppfyllda. Ingen riktig källdata har laddats upp och kommersiella rättigheter/kundvisning påverkas inte.
 
+
+
+## 14. Guardens datumgrind – kontrollgap identifierat (2026-11-29)
+
+Kodgranskning efter den lyckade OIDC-körningen #23 visade att `evaluate()` i `scripts/national_harvest_worm_lock_guard.py` returnerade `WAIT` om datumet var före 2026-12-28 innan den jämförde policy-ETag, retention, legal hold, lease, publik åtkomst och blobinventering mot den frysta baslinjen. Workflow #23 genomförde Azure read-only-anropen, men guardens resultat bevisar därför inte att dessa värden matchade baslinjen. Den dagliga schemaläggningen skulle annars rapportera WAIT utan att upptäcka drift före måldatumet.
+
+PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) flyttar datumgrinden efter samtliga read-only-baslinjekontroller. Oförändrad baslinje ska fortsatt ge WAIT före måldatumet; varje avvikelse ska ge BLOCKED. Låssteget förblir villkorat av READY och får inte köras före 2026-12-28. Inga Azure-inställningar eller blobbar ändras av kodfixen.

@@ -3,7 +3,7 @@
 **Beslutsdatum:** 2026-11-28  
 **Måldatum:** 2026-12-28 (en kalendermånad efter beslutet)  
 **Omfattning:** Storage Account `stskogkolldata`, container `skogsstyrelsen-national-harvest`  
-**Status:** Villkorad auto-lock är implementerad men fortfarande inaktiv fram till datumgrinden. GitHub Actions OIDC, Azure read-only inventory/policy readback och vänteläget `WAIT` verifierades i körning [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) den 2026-11-28. Ingen policy låstes eller ändrades.
+**Status:** Villkorad auto-lock-workflow är mergad till `main` och har en fungerande dedikerad OIDC-identitet. Körning [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) den 2026-11-28 bekräftade OIDC-login, Azure CLI-prenumeration och lyckade read-only-anrop för blobinventering samt container-/policyegenskaper. Guarden returnerade `WAIT`; ingen policy låstes eller ändrades. En efterföljande kodgranskning upptäckte att datumgrinden returnerar före jämförelse av policy och blobinventering. Den dagliga kontrollen upptäcker därför ännu inte baslinjeavvikelser före 2026-12-28. Korrigering och regressionstester genomförs i separat PR.
 
 ## 1. Beslut
 
@@ -45,15 +45,15 @@ Om ett enda villkor inte kan bekräftas ska körningen rapportera `SKIPPED`/fel 
 
 Befintlig writer-identitet ska inte utökas. Den ska inte heller ersättas av den gemensamma Storage Account-scope-identiteten.
 
-En separat låsidentitet behöver utredas med minsta möjliga Azure-behörighet: readback av container/policy och objektinventering samt endast den nödvändiga policy-lock-operationen på exakt container-scope. Microsofts aktuella Storage RBAC-lista anger lock-actionen som `Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies/lock/action`. Azure CLI-kommandot `az storage container immutability-policy lock` kräver `--if-match` med policy-ETag. Det återstår att verifiera att den exakta custom role-definitionen kan kombineras med nödvändiga read-actions och att en container-scope-tilldelning fungerar i denna miljö innan rollen skapas. Se [Microsofts Storage RBAC-actions](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage) och [Azure CLI lock-kommandot](https://learn.microsoft.com/en-us/cli/azure/storage/container/immutability-policy).
+En separat låsidentitet är konfigurerad och användes i workflow #23. Loggen visar OIDC-login, vald prenumeration, lyckad blob-listning och lyckad läsning av container-/policyegenskaper. Detta bekräftar att federationen och nödvändig läsbehörighet fungerar. Själva policy-lock-actionen har ännu inte körts och dess behörighet är därför inte liveverifierad genom en lock-operation. En separat read-only-granskning av Entra-appens federerade credential och container-scope role assignment återstår. Azure CLI-kommandot `az storage container immutability-policy lock` ska fortsatt använda `--if-match` med aktuell policy-ETag. Se [Microsofts Storage RBAC-actions](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage) och [Azure CLI lock-kommandot](https://learn.microsoft.com/en-us/cli/azure/storage/container/immutability-policy).
 
-**Ingen ny identitet, roll eller rolltilldelning har skapats.** Detta är en Azure-konfigurationsändring och kräver separat uttryckligt godkännande innan den genomförs. Ingen workflow får använda en bred befintlig identitet som genväg.
+**Verifierad konfiguration:** workflow #23 använde en dedikerad client ID (`071b823e-18a8-442b-9d53-493d4c150817`) via OIDC-subject för environment `national-harvest-worm-lock`. Azure CLI-login, subscription selection, blob-listning och läsning av container-/policyegenskaper lyckades. Detta visar att den separata identiteten/federationen och nödvändig läsbehörighet är konfigurerade. Loggen är inte en fullständig separat export av Entra-appens rolltilldelning; sådan inventering kan fortfarande göras read-only. Den gemensamma identiteten får inte användas.
 
-## 5. Automationsdesign – ännu inte aktiverad
+## 5. Automationsdesign – workflow aktiv, låsning villkorad
 
 Föreslagen GitHub Actions-lösning:
 
-- Daglig schemalagd kontroll från och med 2026-12-28, med möjlighet till manuell read-only-diagnostik.
+- Daglig schemalagd kontroll är konfigurerad i main (cron 10:17 UTC), med möjlighet till manuell read-only-diagnostik. Före datumgrinden ska den endast verifiera och rapportera baslinjen; faktisk låsning får ske tidigast 2026-12-28.
 - Separat GitHub Environment och OIDC-federation för låsidentiteten.
 - Första steget gör endast read-only-kontroller och skriver ut policy-/inventeringsfingeravtryck.
 - Ett separat, strikt villkorat låssteg får köras endast efter att alla kontroller i avsnitt 3 passerat.
@@ -75,18 +75,17 @@ GitHub Actions schemalagda körningar kan försenas. Därför är måldatumet ti
 
 ## 7. Nästa steg
 
-1. Granska och mergea denna dokumentation.
-2. Genomför separat read-only-verifiering av exakt policy, blobinventering och RBAC närmare måldatumet.
-3. Föreslå separat, minsta möjliga Azure-låsidentitet/roll och begär uttryckligt godkännande innan Azure-konfiguration ändras.
-4. Implementera och testa workflowets samtliga avbrottsgrenar med mockad/syntetisk policydata. Testa inte faktisk låsning i testmiljö med den riktiga policyn.
-5. Aktivera den schemalagda låsningen först när identitet, behörighet, villkor och workflow är granskade.
+1. Granska och mergea PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786), som flyttar datumgrinden efter policy- och blobinventeringsjämförelsen och lägger regressionstester för drift före måldatum.
+2. Efter merge: kör workflow manuellt före måldatumet och verifiera `WAIT` för oförändrad Azure-baslinje. Avvikelsegrenarna verifieras med syntetiska fixtures i CI.
+4. Närmare 2026-12-28: gör en separat read-only Azure-inventering av policy, alla blobbar, identitet och rolltilldelning. Ingen faktisk låsning utan att samtliga grindar fortfarande passerar.
+5. Lås endast tidigast 2026-12-28 och endast genom den ETag-villkorade workflowen. Ingen manuell genväg eller bred identitet.
 
-**Ingen automatisk låsning är aktiv genom denna dokumentation. Ingen Azure-konfiguration har ändrats av denna dokumentationsändring.**
+**Ingen policy-låsning har utförts.** Workflow och separat OIDC-identitet är konfigurerade, men faktisk låsning är fortsatt spärrad före 2026-12-28. Ingen Azure-konfiguration ändras av dokumentationsändringen.
 
 
 ## 8. Förberedd fail-closed-automation (2026-11-28)
 
-En implementeringsgren `feat/national-harvest-worm-auto-lock` förbereder följande komponenter:
+PR [#765](https://github.com/dahlinrobert-lgtm/Skog/pull/765) mergade den 2026-11-28 den villkorade auto-lock-implementeringen till `main`. Följande komponenter finns nu i main:
 
 - `data/national_harvest_worm_lock_baseline.json`: exakt baslinje från reader inventory #6 med policy-ETag och alla 11 blobbar, inklusive namn, storlek, blob-ETag och typ.
 - `scripts/national_harvest_worm_lock_guard.py`: fail-closed-villkorskontroll. Den tillåter `READY` först 2026-12-28 eller senare och endast när policy, retention, legal hold, lease, publik åtkomst och hela blobinventeringen matchar baslinjen.
@@ -95,11 +94,11 @@ En implementeringsgren `feat/national-harvest-worm-auto-lock` förbereder följa
 - `scripts/bootstrap_national_harvest_worm_locker.sh`: manuell engångsbootstrap för separat Entra-app/service principal, GitHub OIDC federated credential och container-scope role assignment.
 - `.github/workflows/national-harvest-worm-auto-lock.yml`: PR-tester, säker avbrytning när OIDC-variabel saknas, daglig schemaläggning och villkorad låsning från tidigast 2026-12-28. Låsningen använder aktuell policy-ETag som `--if-match` och läser tillbaka `Locked` samt oförändrad retention.
 
-**Viktigt:** detta är ännu en öppen utvecklingsgren, inte en aktiv låsning. Azure-identiteten/rolltilldelningen har inte skapats eftersom denna arbetsmiljö saknar direkt Azure-kontrollplansanslutning. Bootstrap-scriptet är förberett för manuell körning i Azure Cloud Shell efter granskning. När det har körts ska dess utskrivna `AZURE_WORM_LOCK_CLIENT_ID` läggas som **repository-level Actions variable** `AZURE_WORM_LOCK_CLIENT_ID` i GitHub. Workflow-jobbet använder samtidigt GitHub Environment `national-harvest-worm-lock`, vilket måste matcha OIDC-federationens subject. Ingen client secret behövs; autentisering sker via OIDC.
+**Viktigt:** workflowen är aktiv i main och den dedikerade identiteten är live-verifierad i körning #23. GitHub Actions använder repository variable `AZURE_WORM_LOCK_CLIENT_ID` och environment `national-harvest-worm-lock`. Azure-login och read-only-inventering lyckades. Ingen client secret används; autentisering sker via OIDC. Låsning är fortsatt spärrad före 2026-12-28.
 
 Rollen behöver `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read` som DataAction för att kunna lista och jämföra inventeringen. Den kan därmed även läsa blobinnehåll inom den exakta container-scope:n, men den kan inte skriva eller radera blobbar. Policy-låsningen är den enda policyändring den får göra. Detta är den minsta behörighet som den nuvarande lösningen har identifierat för att göra inventering och låsning i samma OIDC-jobb.
 
-**Kvar före aktivering:** granska PR och tester; kör från repo-roten `bash scripts/bootstrap_national_harvest_worm_locker.sh` i Azure Cloud Shell med ett konto som har nödvändiga Entra-appregistreringsrättigheter samt Owner/Role Based Access Administrator för roll/assignment; verifiera federated credential och role assignment read-only; konfigurera repository-level Actions variable `AZURE_WORM_LOCK_CLIENT_ID`; kör workflow manuellt före måldatumet för att verifiera säker `WAIT`-status. Ingen faktisk låsning får testas före måldatumet.
+**Kvar före eventuell låsning:** verifiera den dagliga baslinjekontrollen efter guard-fixen; gör read-only-granskning av den befintliga identitetens federated credential och container-scope role assignment; bekräfta policy-ETag och samtliga 11 blobbar på nytt närmare måldatumet. Ingen faktisk låsning får testas före 2026-12-28.
 
 ## GitHub Actions-kontroll #23 – OIDC och WAIT verifierade (2026-11-28)
 

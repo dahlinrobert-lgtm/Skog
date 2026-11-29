@@ -3104,3 +3104,12 @@ PM-027:s read model exponerar nu:
 Källregistret på Skog main anger fortsatt kommersiell status conditional och kundvisning pending_product_layer_check för Skogsstyrelsens avverkningsanmälningar. Inventory #60 ändrar inte rättigheter, kundvisning eller aviseringstillstånd.
 
 **Status:** PM-027:s manifeststorleksfix är kodmässigt mergad, CI-verifierad och liveverifierad genom inventory #60. Nästa separata arbetsområde är fortsatt integritets-/arkiveringsgranskning inför Azure/WORM; denna inventory är inte en WORM- eller payload-restore-audit.
+
+
+## 2026-11-29 – WORM auto-lock: datumgrindens ordning behöver korrigeras
+
+Efter PM-027 inventory #60 granskades WORM auto-lock-workflowen på Skog main. PR #765 är mergad och workflow [run #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) visar lyckad OIDC-login med separat locker-identitet (client ID 071b823e-18a8-442b-9d53-493d4c150817), vald Azure-prenumeration samt lyckade read-only-anrop för blobinventering och container-/policyegenskaper. Ingen policyändring gjordes; guard status WAIT eftersom tidigaste låsdatum är 2026-12-28.
+
+**Kontrollgap identifierat:** `scripts/national_harvest_worm_lock_guard.py` returnerar WAIT för datum före 2026-12-28 innan den jämför policy och blobinventering med den frysta baslinjen. Därmed upptäcker de dagliga körningarna inte baslinjeavvikelser före datumgrinden, trots att Azure-data läses. PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) innehåller fixen som flyttar datumkontrollen efter policy- och blobjämförelsen samt regressionstester: intakt baslinje före datumet => WAIT; policy- eller blobdrift före datumet => BLOCKED. PR-kontroller återstår. Låsning ska fortsatt vara omöjlig före 2026-12-28.
+
+Ingen Azure-policy, blob, roll eller identitet ska ändras som del av denna kodfix. Efter merge ska workflowen köras read-only manuellt för att bekräfta WAIT på oförändrad baslinje. Närmare måldatumet krävs ny read-only-inventering och separat verifiering av identitet/rolltilldelning. Ingen låsning eller cleanup är godkänd nu.
