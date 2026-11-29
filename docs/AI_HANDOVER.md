@@ -3424,3 +3424,17 @@ Felsökning mot GitHub Actions-loggarna för Skogsdatalabbets befintliga workflo
 **Nästa verifiering:** den schemalagda körningen måndag 2026-11-30 04:23 UTC ska bekräfta att schedule-eventet fungerar efter PR-publiceringsfixen och skapar en granskningsbar data-PR. Därefter identifieras de äldre 13–14 november-felen separat och SIS-produktbeskrivningens licens-/erkännandesektion granskas. Ingen nationell rasterhämtning, kundvisning eller rättighetsändring görs.
 
 **Dokumentationsbedömning:** Project Backlog PM-004 och SIS-källans nästa åtgärd uppdateras. `SKOGSKOLL_SOURCE_STATUS.md` behåller försiktig snapshotstatus `metadata_monitoring_needs_repair` tills både äldre fel och schemalagd drift har bedömts. Källans kommersiella och kundvisningsstatus ändras inte.
+
+
+## 2026-11-29 – SIS: äldre laserskanningsmetadatafel identifierade
+
+Återgranskning av Skogsstyrelsens separata nationella metadata-poller, inte SIS ImageServer-rasterflödet:
+
+- Poll-workflow [#10](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43430481162), [#11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43593381790) och [#12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43715274196) (13–15 november) misslyckades när 500 object IDs skickades som HTTP GET i ArcGIS-frågan. Tjänsten svarade HTTP 404 på batchfrågan.
+- Rotorsaken är åtgärdad i main: [247dbe8](https://github.com/dahlinrobert-lgtm/Skog/commit/247dbe81e4ad8a98ea5e552df5018e3cbedcdf8f) använder POST-formdata för stora batchar; [11e1df7](https://github.com/dahlinrobert-lgtm/Skog/commit/11e1df71c6b788329ef22b30d9676cf841b9ba6c) gör shell-pipelinen fail-fast och hanterar tom staging; [5775476](https://github.com/dahlinrobert-lgtm/Skog/commit/57754769c228902dd2ad18a918e12c90de554a0f) ersätter direktpush med PR-publicering.
+- Main innehåller initialt metadata-baseline-arkiv från 2026-11-26: 146 637 features, SHA-256 för kanoniskt innehåll `53946c72a00f21ed7e638203e07898c41622478a00dc55e43eea4481146f95b9`, fil `data/skogsstyrelsen/laser_scan_metadata/snapshots/20261126T162720Z_53946c72a00f.json.gz`. Detta är laserskanningsområdesmetadata, inte SIS-rasterdata.
+- Ingen post-fix-schemakörning för metadata-pollern har kunnat verifieras i Actions-historiken efter 2026-11-15. Baselinefilens publicering bekräftar att en baseline finns, men ersätter inte verifiering av schemalagd drift och PR-flöde.
+
+**Separat SIS/Torvkarta-grind:** geodata-timeline-workflowets schemalagda körning 2026-11-30 04:23 UTC ska fortfarande verifieras för schedule-event, rasterhämtning, jämförbarhet och PR-publicering. Gräsmyr-provet får inte beskrivas som nationell rastertäckning.
+
+**Rättigheter:** SIS-produktbeskrivningens särskilda licens-/erkännandesektion är ännu inte verifierad i fulltext. Behåll därför kommersiell användning och kundvisning i befintligt villkorat läge. Ingen rättighets-, lagrings- eller publiceringsstatus ändras.
