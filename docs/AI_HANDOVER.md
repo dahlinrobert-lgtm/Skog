@@ -3120,3 +3120,19 @@ Ingen Azure-policy, blob, roll eller identitet ska ändras som del av denna kodf
 PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) är mergad i commit `80d3837c62a61b54ea7d74e195dc4d88fc27da41`. Fixen flyttar datumkontrollen efter policy- och blobinventeringsjämförelsen. Oförändrad baslinje före 2026-12-28 ger WAIT; avvikande policy eller blobinventering ger BLOCKED. PR-kontrollerna verifierade 18 WORM-guardtester och 461 tester totalt. Post-merge build, test, customer UI och deploy är success. Main-monitor-workflowen som triggas av scriptändringen kör separat och är inte del av guardens testsvit.
 
 **Nästa steg:** kör [National harvest conditional Azure WORM auto-lock](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-worm-auto-lock.yml) manuellt från main före 2026-12-28. För oförändrad Azure-baslinje ska den nu passera policy-/inventeringsjämförelsen och därefter returnera WAIT. Om den returnerar BLOCKED ska orsaken granskas; lås inte. Ingen Azure-policy, blob, roll eller identitet får ändras i denna verifiering. Själva låsningen får ske tidigast 2026-12-28 och endast om samtliga villkor fortfarande passerar.
+
+
+## 2026-11-29 – Monitor #636 och completed-harvest scope-grind
+
+[Regional forest-change monitoring validation #636](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46254741755) avslutades success. Alla steg passerade: monitor, web dataset, completed-harvest snapshot, notification history, change analysis, canonical event bundle och uppdatering av snapshot-PR #732.
+
+Verifierade utdata:
+- Completed-harvest-frågan returnerade 1 631 features.
+- Snapshotarkivet skrev ett delta på 4 620 632 byte (uppskattad besparing 25,7 % mot full komprimerad snapshot).
+- Analysen läste 386 planerade snapshots utan oläsbara filer och 1 631 completed geometries.
+- Event bundle: 184 canonical events, 163 event chains, 8 candidate relationships; schema validation passed. Satellitindikationer ingår inte.
+- PR #732 uppdaterades med nya datafiler och snapshotarkiv.
+
+**QA-avvikelse:** completed-harvest-utdata rapporterade 1 057 nya och 1 057 saknade ID:n, men koden jämförde ID-mängder utan att kontrollera identisk query-scope fingerprint. Värdena är därför inte verifierade tillkomster eller bortfall. Notification history har en separat scope-grind för anmälningar; den skyddar inte completed-harvest-lagret.
+
+Separat fixgren inför jämförbarhetsgrind på query scope, ny baseline vid ändrad/okänd scope, stopp vid korrupt tidigare latest och full checkpoint vid scope-byte. Oförändrad scope behåller vanlig delta-/historikfunktion.
