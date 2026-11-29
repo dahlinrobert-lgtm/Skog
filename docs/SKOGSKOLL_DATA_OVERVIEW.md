@@ -1661,4 +1661,22 @@ Den manuella read-only-körningen [Actions #46204335329](https://github.com/dahl
 Nästa steg är att granska artifacten vid nästa naturliga misslyckade nationella körning; skapa inte ett avsiktligt produktionsfel.
 
 Körningen ändrade inga snapshots, manifest, arkivdata, kundposter eller aviseringar. Källstatusrapporten behöver inte ändras: detta är ett tekniskt diagnostik-/rapporteringssteg, inte en ändring av källåtkomst eller rättighetsstatus.
+ 
+## 2026-11-29 – Nationellt avverkningsarkiv: första publicerade manifestet och godkänd arkivaudit
+
+Skogsstyrelsens nationella insamlingsworkflow [run #22](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46205050488) avslutades `success` och publicerade data genom [PR #744](https://github.com/dahlinrobert-lgtm/Skog/pull/744), mergad 2026-11-29 i commit [`18f300cbe7bbcb75c8ffa715d7c11e968f914d9c`](https://github.com/dahlinrobert-lgtm/Skog/commit/18f300cbe7bbcb75c8ffa715d7c11e968f914d9c). Det är den första livepublicerade `data/national/latest-manifest.json`-filen efter manifestimplementationen.
+
+Manifestet beskriver nationellt scope (Sverige, `where=1=1`, utan spatialt filter), 133 392 features och 133 392 ID:n, två stabila inventeringskontroller, noll saknade ID:n efter retry, noll dubbletter och noll oväntade ID:n. Samtliga 534 batchar passerade; 133 392 begärda/returnerade ID:n stämde, inga transfer limits överskreds. Snapshoten `20261129T001104Z` är ett delta på 46 183 byte (18 added, 8 updated, 94 removed). Detta är ett komplett källuttag enligt insamlarens kontroller, inte ett påstående om att borttagna anmälningar är avverkade.
+
+Read-only-audit [run #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46206023385) avslutades `success`; de tre audit-enhetstesterna passerade och återspelningen gav:
+- `status=ok`, 4/4 giltiga daterade snapshots (2 fulla, 2 delta).
+- 133 392 rekonstruerade features och 0 auditfel.
+- `latest_matches_last_dated_snapshot=true`; rekonstruerad latest-state SHA-256 `0209da1a6baae4a003376ceb86c48edb057abd7dc57bf630d9f315f618da3b89`.
+- 301 235 072 byte komprimerad storlek för daterade snapshots totalt; den senaste deltafilen är 46 183 byte.
+
+Manifestets angivna byteantal matchar Git-objektens rapporterade storlekar. Auditrapporten läser dock inte manifestets filreferenser och räknar om respektive gzip-payloads SHA-256; payloadhasharna är därför inte oberoende verifierade av denna audit. Separat verifiering krävs innan det påstås.
+
+Historik/snapshots bevaras. Fail-closed-skyddet gäller fortfarande: partial/failed får aldrig ersätta latest eller skapa falska borttagningar. `SKOGSKOLL_SOURCE_STATUS.md` bedöms inte behöva ändras eftersom teknisk källåtkomst och rättighetsstatus är oförändrade. Manifest-/arkivpubliceringen ändrar inte kommersiella rättigheter, kundvisning eller aviseringstillstånd.
+
+**Nästa steg:** kör en ny read-only inventory från projektledarrepots main och verifiera att PM-027-adaptern nu läser nationellt `latest_complete_snapshot`/freshness från manifestet och håller Gräsmyr-piloten separat.
 
