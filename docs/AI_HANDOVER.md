@@ -3328,3 +3328,16 @@ Ny fördjupad granskning: [docs/source-rights-reviews/2026-11-29-life2taiga.md](
 **Nästa konkreta steg:** skicka den dokumenterade frågelistan till projektkontakten och begär skriftligt svar från behörig dataägare. Verifiera därefter lagermetadata och eventuella partner-/projektavtal innan separata rättighetsbeslut uppdateras. Ändra inte `data-platform/config/sources.yml` till grön status innan datasetsspecifikt underlag finns.
 
 **Dokumentationsstatus:** denna förundersökning ändrar inte källåtkomst, datainsamling, snapshot, freshness eller kundvisning. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` lämnas oförändrade.
+
+
+## 2026-11-29 – PM-027: separat freshness för nationellt avverkningsarkiv mergad
+
+I projektledarrepot `dahlinrobert-lgtm/skogskoll-project-manager-history` har [PR #130](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/130) mergats i `main` 2026-11-29 19:20:43 UTC (merge commit `0676816888b31ade9ec63cf2007d74b0173268f0`). Korrigeringen separerar den registrerade källkadensen `every_6_hours` från nationalarkivets faktiska schema 05:47 UTC den 1:a och 16:e varje månad (`twice_monthly`) och Gräsmyrs manuella pilot.
+
+Nationalarkivets freshness beräknas nu separat med 32 dygns varningsgräns. Den sammansatta källradens freshness är `unknown`; Gräsmyr-pilotens freshness är `not_scheduled`. Dashboarden visar dessa bedömningar separat. Ändringen påverkar inte Skogs källregister, insamlingsflöden, snapshots, historik, rättigheter eller kundvisning.
+
+CI före merge passerade: Project manager tests #46300292339 (143 tester) och Synthetic append-only tests #46300292314 (143 tester); dashboardens JavaScript-syntaxkontroll passerade. Push-kontrollen på merge commit #46300365663 avslutades success.
+
+**Viktig verifieringsgräns:** ingen read-only inventory efter merge har ännu observerats. Senaste inventory som kunde verifieras är #62 (run 46296933846), före ändringen. Den nya freshness-modellen är därför implementation- och CI-verifierad, men ännu inte liveverifierad i inventory-artifact.
+
+**Nästa konkreta steg:** kör `Project manager read-only inventory` från projektledarrepots `main` (utan `manage_alert_issue`), granska artifacten och verifiera att nationalarkivets freshness, källnivåns `unknown` och Gräsmyr-pilotens `not_scheduled` visas separat. Kontrollera samtidigt att inventory är komplett för 3/3 repositorier. Payload-readback och oberoende SHA-256-verifiering är fortsatt utanför adaptern.
