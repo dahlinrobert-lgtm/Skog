@@ -182,11 +182,6 @@ def main():
     now = utc_now()
     old_path = DATA / "latest.json"
     old = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else {}
-    old_cut_ids = {
-        feature_identity(feature)
-        for feature in old.get("cutting_notifications", {}).get("features", [])
-        if feature_identity(feature)
-    }
     prior_index = load_scene_index()
     index_is_baseline = prior_index is not None
 
