@@ -3197,3 +3197,20 @@ The monitor run generated data PR [#796](https://github.com/dahlinrobert-lgtm/Sk
 **Verification boundary:** the successful monitor workflow and its stages are verified, as are the code-level A/B/A regression tests. The detailed live classification counts and individual IDs from the latest large JSON outputs have not been independently audited in this handover; do not claim that live A/B/A behavior or specific new/reappeared counts have been confirmed from those files. No customer alerts are enabled by this change.
 
 **Next concrete step:** inspect the next scheduled regional monitor run and its notification-history rebuild. Verify that the output reports the history-based classification mode, genuinely unseen IDs are classified once, known returns are separate, and incomplete/failed collection cannot create disappearance conclusions. Preserve the existing history and snapshot archives.
+
+## 2026-11-29 – Liveverifiering av persistent notification classification (monitor #640)
+
+Efter PR #795 har den senaste regionala monitor-körningen i den kontrollerade Actions-listan varit [#640](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46277502830), körd 2026-11-29 15:16:46–15:47:15 UTC. Den var push-triggad på merge-committen för PR #795 och avslutades `completed/success`. Jobbet `monitor` och samtliga 11 arbetssteg avslutades success, inklusive `scripts/monitor.py`, `scripts/notification_history.py`, change analysis, event bundle och skapande av snapshot-PR.
+
+Liveutdata från monitor #640:
+- `checked_at=2026-11-29T15:17:31.733099Z`, `cutting_status=ok`, 163 observerade avverkningsanmälningar.
+- `cutting_notification_classification=history_based`.
+- 0 nya notiskandidater, 0 nyligen nya kandidater och 0 återkomna ID:n i just denna körning.
+- Planerad snapshot: 163 features, delta med 0 added, 0 updated och 0 removed.
+- Historiksteget avslutades success och rapporterade 387 lyckade snapshots, 455 kända anmälningar, 163 aktuellt observerade, 89 scope_changed, 203 not_returned och 6 195 härledda händelser.
+- Completed-harvest snapshot: 1 631 features, comparable/same scope, 0 nya, 0 saknade och 0 geometriändrade ID:n.
+- Event bundle validerades med `schema_validation=passed`, 184 källobservationer/events och 163 eventkedjor.
+
+Monitor #640 skapade data-PR [#796](https://github.com/dahlinrobert-lgtm/Skog/pull/796), som är mergad. Den verifierade livekörningen visar att history-based-läget används och att historikregistret byggdes om. Att antal nya/återkomna var noll är endast ett resultat för denna observation; det bevisar inte A/B/A-återkomst i verkliga källdata. A/B/A är verifierat genom regressionstest. `not_returned` och `scope_changed` får inte tolkas som avverkning, avbokning, radering eller utgång.
+
+**Nästa konkreta steg:** granska nästa schemalagda monitor-körning efter #640 och jämför klassificering samt historikräknare. Vid partial/failed eller inkomparabel scope ska ingen frånvaroslutsats dras. Den Actions-lista som kontrollerades innehöll ingen monitor-körning senare än #640.
