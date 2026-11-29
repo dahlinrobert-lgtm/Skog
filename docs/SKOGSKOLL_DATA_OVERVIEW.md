@@ -690,7 +690,7 @@ I bevakningsprototypen ska NVR visas som individuella händelser, inte som Trafi
 
 En fristående read-only CLI, `scripts/audit_nvr_multiday_absence.py`, har lagts till i PR #817. Den läser lokala kopior av `daily-observation/runs`, verifierar rå-/djurpostmanifest, fullständighet, jämförbar scope, SHA-256, byteidentitet och unika `DjurID` innan en observation får räknas. Frånvarostreaken räknar endast godkända observationer; avvisade körningar påverkar inte räknaren. Återkomst stänger och bevarar tidigare frånvaroperiod. Scope-byte skapar en ny baslinje, och en frånvaro utan tidigare närvaro i samma scope klassas inte som larm.
 
-Verktyget producerar endast en separat diagnostisk JSON-rapport. Det ändrar inte rådata, arkiv, produktionsimport, historisk checkpoint eller kundaviseringar. Det är inte automatiserat mot OneDrive; användaren måste först synka/kopiera arkivet lokalt. Körinstruktioner och klassificering finns i [NVR multi-day absence audit](nvr-multiday-absence-audit.md). PR-CI kör syntetiska tester; körning mot den faktiska lokala arkivkopian återstår.
+Verktyget producerar endast en separat diagnostisk JSON-rapport. Det ändrar inte rådata, arkiv, produktionsimport, historisk checkpoint eller kundaviseringar. Det är inte automatiserat mot OneDrive; användaren måste först synka/kopiera arkivet lokalt. Körinstruktioner och klassificering finns i [NVR multi-day absence audit](nvr-multiday-absence-audit.md). Syntetiska tester passerade: 12/12 NVR-tester i Actions #39 och 492/492 tester i full svit Actions #689; Skogskoll UI-test #602 passerade. Körning mot den faktiska lokala arkivkopian återstår.
 
 
 ## Police–NVR – nationell NVDB-närmaste-väg-prototyp (2026-11-16)
