@@ -3078,3 +3078,29 @@ Vid granskning ska följande bekräftas i artifact/read model:
 4. ingen gzip-featurepayload har hämtats av PM-adaptern och ingen issue-sidoeffekt har körts.
 
 Fram till dess är PM-027-kodändringen mergad och CI-verifierad, men liveinventeringens nationella freshness-resultat är **inte verifierat**. Ingen kommersiell rätt, kundvisning eller avisering aktiveras av denna ändring.
+
+
+## 2026-11-29 – PM-027 liveverifiering godkänd (inventory #60)
+
+Den manuella [Project manager read-only inventory #60](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945) avslutades completed/success från projektledarrepots main, commit 03086c296dd9757259dddecfd2addd5c38916b44.
+
+Verifierad körning:
+- PM-029-kadensgrinden passerade.
+- Collector-enhetstester: 138/138 godkända.
+- Dashboardens JavaScript-syntaxkontroll passerade.
+- Read-only token fanns konfigurerad och Azure OIDC-inloggningen lyckades.
+- Collect registered repositories avslutades success med 3/3 repositories.
+- Inventory-artifact [project-manager-inventory-46253906945](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945/artifacts/15307415664) laddades upp (39 274 byte; SHA-256 för ZIP-artifacten 77c160888c51cb0fa9767d33d9de8530aea26824248b03668af12c44cffdabe1).
+- Alert-jobbet Central inventory alert (hourly/write-enabled) var skipped; ingen issue-sidoeffekt kördes.
+
+PM-027:s read model exponerar nu:
+- skogsstyrelsen.harvest_notifications.latest_complete_snapshot med scope national, status manifest_complete_national och freshness fresh.
+- Snapshot 20261129T001104Z, 133 392 features; manifestets inventory checks omfattar 2 kontroller och rapporterar 0 saknade, 0 dubbletter och 0 oväntade ID:n.
+- Snapshotålder 10,59 timmar vid inventoryn, mot freshness-tröskel 12 timmar.
+- Gräsmyr redovisas separat som local_pilot, 165 features. Piloten driver inte nationell freshness.
+
+**Avgränsning:** PM-027 läser manifestmetadata och Git-trädets filreferens-/storleksmetadata. Den hämtar inte gzip-featurepayloads och utför inte en oberoende readback/hashkontroll av gzip-innehållet. Inventory-resultatet verifierar därför manifestets metadata-/kompletthetskontrakt och freshness, inte payloadintegritet genom full återläsning.
+
+Källregistret på Skog main anger fortsatt kommersiell status conditional och kundvisning pending_product_layer_check för Skogsstyrelsens avverkningsanmälningar. Inventory #60 ändrar inte rättigheter, kundvisning eller aviseringstillstånd.
+
+**Status:** PM-027:s manifeststorleksfix är kodmässigt mergad, CI-verifierad och liveverifierad genom inventory #60. Nästa separata arbetsområde är fortsatt integritets-/arkiveringsgranskning inför Azure/WORM; denna inventory är inte en WORM- eller payload-restore-audit.
