@@ -3152,3 +3152,18 @@ Separat fixgren fix/completed-harvest-snapshot-baseline-result ändrar utdatafä
 **Monitor #636 och scope-fix:** Monitor #636 hämtade 1 631 completed-harvest features och uppdaterade PR #732. Siffrorna 1 057 nya/1 057 saknade ID:n var inte tillräckligt underlag för att dra slutsatser om källförändringar. PR [#788](https://github.com/dahlinrobert-lgtm/Skog/pull/788) är mergad i commit `1a3af4e15ab67278a1c6779fec1d66579e67c4ed` och kräver identisk query-scope fingerprint för latest-jämförelser; scope-byte skapar full checkpoint utan removal-delta.
 
 **Post-merge regression:** Monitor #637 föll med `NameError: is_baseline is not defined` efter att jämförelselogiken flyttats. Körningen avbröts innan completed latest eller arkiv skrevs och efterföljande analyssteg hoppades över. PR [#791](https://github.com/dahlinrobert-lgtm/Skog/pull/791) är nu mergad i commit `ecbb94c5f5e2e7430403075e713d7a5c69c689aa`. Fixen använder `comparison["baseline"]` och ett integrationstest kör `snapshot_completed.main()` med mockad källa. PR-kontroller: 13 completed snapshot-store-tester, 7 evidence transition-tester, 468 tester i bredare svit, audit och customer UI alla success. Post-merge monitor #638 återstår att granska.
+
+
+## 2026-11-29 – Post-merge monitor #638 verifierad
+
+[Regional forest-change monitoring validation #638](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46270710300) efter merge av PR #791 avslutades `completed/success`. Samtliga steg passerade: monitor, web dataset, completed-harvest snapshot, historical notification register, change analysis, canonical planned-harvest event bundle och create/update snapshot PR.
+
+Completed-harvest snapshot, körd 2026-11-29T14:04:28Z:
+- 1 631 features.
+- `comparison_status=comparable`, `scope_transition=same`.
+- 1 057 nya ID:n, 1 057 saknade ID:n och 1 ändrad geometri.
+- Arkiv `data/snapshots/completed_20261129T140428Z.geojson.gz`, deltaformat, 4 620 630 byte mot uppskattat 6 215 404 byte fullkomprimerat (25,7 % besparing).
+
+Samma scope är nu uttryckligen verifierat för just denna körning. ID-talen är fortfarande skillnader mellan två observationer; `missing_ids` är inte i sig bevis för radering eller avverkning. De ska tolkas tillsammans med eventkedjor och övrig evidens, och inga historiska objekt raderas av snapshotprocessen.
+
+Monitor #638:s event bundle- och snapshot-PR-steg avslutades success. Kvarvarande steg är att granska den automatiskt uppdaterade PR:n och kontrollera eventbundle-/snapshotartefakterna, inte att reparera snapshotkoden.

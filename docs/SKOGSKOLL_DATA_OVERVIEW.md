@@ -1692,3 +1692,18 @@ En separat fix inför scopegrind och full checkpoint när query scope ändras el
 ## 2026-11-29 – Scope-skydd och snapshot baseline-fix
 
 PR #788 införde krav på identisk query-scope fingerprint för completed-harvest latest-jämförelser, full checkpoint vid scope-byte och stopp vid korrupt latest. PR #791 korrigerade en kvarvarande variabelreferens i snapshotens utdata och lade till integrationstest av hela `snapshot_completed.main()`-flödet. Monitor #637 föll före latest-/arkivskrivning; därför publicerades inga data från dess completed-harvest-steg. Ändringarna bevarar befintliga historiska arkiv och skapar inte borttagningsbevis från icke jämförbara körningar.
+
+
+## 2026-11-29 – Post-merge monitor #638 verifierad
+
+[Regional forest-change monitoring validation #638](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46270710300) efter merge av PR #791 avslutades `completed/success`. Samtliga steg passerade: monitor, web dataset, completed-harvest snapshot, historical notification register, change analysis, canonical planned-harvest event bundle och create/update snapshot PR.
+
+Completed-harvest snapshot, körd 2026-11-29T14:04:28Z:
+- 1 631 features.
+- `comparison_status=comparable`, `scope_transition=same`.
+- 1 057 nya ID:n, 1 057 saknade ID:n och 1 ändrad geometri.
+- Arkiv `data/snapshots/completed_20261129T140428Z.geojson.gz`, deltaformat, 4 620 630 byte mot uppskattat 6 215 404 byte fullkomprimerat (25,7 % besparing).
+
+Samma scope är nu uttryckligen verifierat för just denna körning. ID-talen är fortfarande skillnader mellan två observationer; `missing_ids` är inte i sig bevis för radering eller avverkning. De ska tolkas tillsammans med eventkedjor och övrig evidens, och inga historiska objekt raderas av snapshotprocessen.
+
+Monitor #638:s event bundle- och snapshot-PR-steg avslutades success. Kvarvarande steg är att granska den automatiskt uppdaterade PR:n och kontrollera eventbundle-/snapshotartefakterna, inte att reparera snapshotkoden.
