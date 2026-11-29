@@ -187,7 +187,9 @@ Skogligt grundunderlag, volymindikatorer och jämförelser över tid. Ingen komp
 **Produkter:** SIS Gran och SIS Tall. Produktbeskrivningen är daterad 2026-10-02.
 
 **Nuvarande läge**
-Produkten och tjänsten är identifierade. Metadataövervakning och återkommande geodataflöde har byggts/undersökts. I projektloggen finns misslyckade metadataövervakningskörningar 13–14 november som behöver felsökas; detta ska inte beskrivas som ett verifierat fungerande nationellt rasterarkiv.
+Produkten och tjänsten är identifierade. Det befintliga veckoflödet i `.github/workflows/geodata-timeline.yml` samplar både Torvkarta och SIS inom Gräsmyrs fasta 1 km × 1 km-fönster. De senare körningarna #6 (2026-11-23) och #7 (2026-11-26) hämtade båda tjänsterna och genomförde pixeljämförelser utan källfel, men misslyckades när de försökte pusha direkt till skyddade `main` (GitHub GH013: ändringar måste gå via pull request). PR [#682](https://github.com/dahlinrobert-lgtm/Skog/pull/682) ersatte direktpush med den befintliga PR-publiceringsmodellen. Körning [#8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278) avslutades därefter success och skapade data-PR [#683](https://github.com/dahlinrobert-lgtm/Skog/pull/683), som mergades. Snapshoten 2026-11-26 visar `status=ok` för SIS och en jämförbar 80 × 80 × 2 int16-sampling med 0 ändrade pixlar mot 2026-11-16.
+
+Detta förklarar publiceringsfelen i körning #6 och #7, men inte de äldre misslyckade metadataövervakningskörningar som källregistret anger för 13–14 november. De äldre försöken är ännu inte identifierade med säkra run-/felreferenser och ska inte betraktas som lösta. Nästa schemalagda körning efter publiceringsfixen är planerad till 2026-11-30 04:23 UTC och ska verifiera att schedule-eventet skapar en data-PR. Det nuvarande flödet är fortfarande ett Gräsmyr-prov, inte ett nationellt rasterarkiv.
 
 **Historik/tidsserie**
 Målet är återkommande metadata- och rasterversioner. Bevara produktversion och rasterfil, och jämför endast versioner med kompatibel täckning, upplösning och definition.
@@ -199,7 +201,7 @@ De generella geodatavillkoren anger CC0 1.0 om inget annat anges. SIS-produktbes
 Ståndortsunderlag för fastighetsspecifik skoglig analys. SIS ska inte blandas ihop med SIH, som baseras på mätningar i befintligt bestånd.
 
 **Nästa steg**
-Felsök workflow, kontrollera konto-/tjänstevillkor och dokumentera exakt vilka raster som går att hämta och arkivera.
+Verifiera den schemalagda körningen 2026-11-30 04:23 UTC efter PR-publiceringsfixen. Identifiera separat de äldre felen 13–14 november och kontrollera produkt-/kontovillkor innan någon utökning.
 
 ### 4.5 SLU – Torvkarta 1.0
 
@@ -527,7 +529,7 @@ Identifiera relevanta myndighetsärenden och beslut. Börja eventuell nationell 
 | Lantmäteriet Fastighetsindelning Direkt | Verifiera beslut, behörighet och tillåtna användningar i LM2026/171963 och LM2026/171968 | Kontrollera Geotorget och spara beslut/villkor |
 | Lantmäteriet fastighetsprisregister | Separat uttag och användningsvillkor | Följ upp ansökan och dokumentera beslut |
 | SLU Torvkarta | Ny produkt väntas i december 2026 | Kontrollera publicering, CC0, metadata och raster |
-| SIS | Misslyckade metadataövervakningskörningar 13–14 november; särskild licenssektion | Felsök workflow och läs produktvillkor |
+| SIS | PR-publicering är liveverifierad i manuell körning #8; schemalagd körning efter fix återstår. Äldre fel 13–14 november är ännu inte identifierade; särskild licenssektion kvarstår | Granska schemalagd körning 2026-11-30 04:23 UTC, utred de äldre försöken och läs produktvillkoren |
 | NVR | Dagligt 30-dagarstest, fullständighet och dokumenterat godkännande | Kontrollera dagliga arkiv och exportjämförelser |
 | Skogsstyrelsen avverkningsanmälningar | Fullständig ingestion och validerad baslinje | Jämför kompletta skanningar |
 | Samråd | Verifiera snapshotstatus per lager | Kontrollera manifests, körningar och täckning |
