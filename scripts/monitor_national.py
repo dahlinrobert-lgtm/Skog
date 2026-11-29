@@ -528,11 +528,16 @@ def fetch_nationwide_features() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         }
         write_json_atomic(FAILURE_DIAGNOSTICS, failure_report)
         object_ids_text = ", ".join(str(item["object_id"]) for item in unresolved[:20])
+        first_error_detail = "; ".join(
+            f'{item["object_id"]}: {item.get("last_error", "unknown error")}'
+            for item in unresolved[:20]
+        )
         raise RuntimeError(
             f"Incomplete nationwide result: {len(found)}/{len(object_ids)} IDs fetched; "
             f"{len(unresolved)} IDs unresolved after individual retries. "
             f"All unresolved IDs and retry details written to {FAILURE_DIAGNOSTICS.name}. "
-            f"First unresolved IDs: {object_ids_text}. Last known-good data preserved."
+            f"First unresolved IDs: {object_ids_text}. Details: {first_error_detail}. "
+            "Last known-good data preserved."
         )
 
     # A second independent inventory detects additions/removals while the feature
