@@ -536,3 +536,13 @@ Nationellt avverkningsmanifest visas som komplett och fresh med 133 392 features
 **Viktig driftkorrigering:** inventory #60 var `workflow_dispatch`, inte en schemalagd körning. PM-029-koden använder femminuters-trigger och lokal tidsgrind: vardagar 16:00–01:00, helger 10:00–01:00, samt timvis utanför dessa fönster. README och Operations Center i projektledarrepot har korrigerats från den tidigare felaktiga 07:17-beskrivningen. Schemalagd körning och autentiserad dashboardrendering återstår att liveverifiera.
 
 **Nästa steg:** verifiera en schedule-triggad inventory med komplett artifact och fortsätt källspecifik adaptertäckning från 9/53. Behåll pilot/nationell separation, okända statusar och separata rättighetsgrindar.
+
+#### PM-027/PM-029 – första schemalagda read-only inventory liveverifierad – 2026-11-29
+
+[Projektledarrepots inventory #61](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46254612052) är den första verifierade schedule-triggade körningen efter inventory #60. Run avslutades completed/success på projektledarrepos main. Schedule-gate och collect-jobb passerade; 138 tester, JS-syntaxkontroll, read-only-tokenkontroll och Azure OIDC-login passerade. 3/3 repositories samlades in med success. Artifact [15307551361](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46254612052/artifacts/15307551361) har SHA-256 `31a46de2ae872e5275a8aa6b8c20a352cb64d67e0ae1a2b858c8c0044e99486e`.
+
+Read model visar 53 source_id, 9 med adapterevidens och 44 utan; de 44 förblir unknown med null-antal. Source registry status är success. Projektregistret har separat toppnivåstatus seed; detta ska inte sammanblandas med källregistrets status. Tre projekt har success och 20 senaste workflow-runs vardera. Prioriterad backlogg lästes in med 10 poster; upprepade PM-ID:n flaggades.
+
+Ingen källfeaturedata laddades ned och inga källrepon skrevs. Manifest-/Git-trädsmetadata lästes, men gzip-payloads eller deras hashvärden verifierades inte genom readback. Ingen slutsats om kommersiell rätt, kundvisning eller kundavisering följer av inventoryn.
+
+**Nästa steg:** källspecifik adaptermappning från 9/53 med fortsatt unknown för övriga, samt separat liveverifiering av autentiserad dashboard-rendering och publiceringsväg. Fortsätt följa återkommande schedule-runs.

@@ -3249,3 +3249,22 @@ Projektledarrepots [inventory #60](https://github.com/dahlinrobert-lgtm/skogskol
 **Begränsningar:** PM-adaptern läser manifest- och Git-trädsmetadata, inte gzip-featurepayloads; payloadhashar verifierades inte genom readback. Ingen autentiserad live-rendering av dashboarden har verifierats. Inga källfeatures laddades ned, inga källrepon skrevs och ingen alert-issue-sidoeffekt kördes. Källrättigheter, kundvisning och aviseringstillstånd ändras inte.
 
 **Nästa konkreta steg:** verifiera en schedule-triggad inventory med collect-jobb och komplett artifact. Fortsätt därefter källspecifik adaptermappning från 9/53 och verifiera autentiserad dashboardrendering i avsedd miljö.
+
+## 2026-11-29 – PM-029 första schemalagda inventory liveverifierad (run #61)
+
+Projektledarrepots [Project manager read-only inventory #61](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46254612052) är den första verifierade schemalagda körningen efter att PM-029-kadensen dokumenterats. Run hade `event=schedule`, kördes från projektledarrepos `main` på commit `6ee48b79ed784e9268928281795ab68a87b0da9a` och avslutades `completed/success` 2026-11-29 10:56:07 UTC.
+
+- Schedule-gate-jobbet passerade och collect-jobbet kördes.
+- 138 Python-tester, dashboardens JS-syntaxkontroll, read-only-tokenkontroll och dedikerad Azure OIDC-login passerade.
+- Collectorloggen rapporterade 3/3 repositorier, success. Artifact [15307551361](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46254612052/artifacts/15307551361) laddades upp (39 193 byte; SHA-256 `31a46de2ae872e5275a8aa6b8c20a352cb64d67e0ae1a2b858c8c0044e99486e`). Alert-jobbet var skipped.
+- Artifactens källregister har 53 poster, 16 operations-block och 37 utan. PM-027-adaptrarna täcker 9/53; 44 saknar adapter och förblir uttryckligen `unknown`. Source registry-status är success.
+- Samtliga tre projektinventeringar har success och 20 senaste workflow-runs vardera. Det är ett begränsat triagefönster, inte full historik.
+- Projektbackloggen lästes framgångsrikt: 10 strukturerade uppgifter; duplicerade PM-IDs PM-023, PM-024 och PM-027 flaggades utan att sammanfogas.
+
+**Viktig distinktion:** toppnivåns `registry_status=seed` avser `data/projects.json`/projektregistret och ska inte läsas som källregistrets status. Källregistrets separata status är `success`.
+
+**Verifieringsgräns:** read model är read-only; inga källfeatures laddades ned eller källrepon skrevs. Gzip-payloads lästes inte tillbaka och deras SHA-256 verifierades inte av PM-adaptern. Körningen verifierar inte autentiserad browser-rendering eller Azure-publicering av dashboard-snapshot. Kundrättigheter, kommersiell användning, kundvisning och aviseringar påverkas inte.
+
+**Nästa steg:** fortsätt PM-027-adaptermappning från 9/53 källor med strikt unknown för ej adaptertäckta poster. Verifiera separat autentiserad dashboardrendering och publiceringsväg. Följ ytterligare schedule-runs innan långsiktig kadens betraktas som etablerad.
+
+**Dokumentationsstatus:** Documented – schemalagd drift, artifactinnehåll, begränsningar och nästa steg har registrerats efter liveverifiering.
