@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
+import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 try:
@@ -24,7 +26,119 @@ def read_raw(path: Path) -> tuple[dict[str, Any], int]:
     return value, len(payload)
 
 
-def audit_archive(data_dir: Path) -> dict[str, Any]:
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def verify_manifest_payloads(data_dir: Path) -> tuple[dict[str, Any], list[str]]:
+    """Verify manifest-declared compressed payload bytes and SHA-256 without writing."""
+    manifest_path = data_dir / "latest-manifest.json"
+    errors: list[str] = []
+    checks: list[dict[str, Any]] = []
+    result: dict[str, Any] = {
+        "status": "failed",
+        "manifest_file": str(manifest_path),
+        "checks": checks,
+        "errors": errors,
+    }
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        errors.append(f"latest-manifest.json: unreadable: {type(exc).__name__}: {exc}")
+        return result, errors
+
+    if not isinstance(manifest, dict):
+        errors.append("latest-manifest.json: top-level JSON value is not an object")
+        return result, errors
+    if manifest.get("status") != "complete":
+        errors.append("latest-manifest.json: status is not complete")
+
+    resolved_data_dir = data_dir.resolve()
+    if resolved_data_dir.name != "national" or resolved_data_dir.parent.name != "data":
+        errors.append("data directory must be the repository's data/national directory")
+        return result, errors
+    repo_root = resolved_data_dir.parent.parent
+
+    for role in ("latest_complete_state", "archive_snapshot"):
+        reference = manifest.get(role)
+        if not isinstance(reference, dict):
+            errors.append(f"latest-manifest.json: missing or invalid {role} reference")
+            continue
+
+        raw_path = reference.get("path")
+        declared_bytes = reference.get("bytes")
+        declared_hash = reference.get("sha256")
+        if not isinstance(raw_path, str) or not raw_path:
+            errors.append(f"latest-manifest.json: {role}.path is missing or invalid")
+            continue
+        if "\\" in raw_path or raw_path.startswith("/"):
+            errors.append(f"latest-manifest.json: unsafe {role}.path {raw_path!r}")
+            continue
+        parts = raw_path.split("/")
+        if any(part in ("", ".", "..") for part in parts) or parts[:2] != ["data", "national"]:
+            errors.append(f"latest-manifest.json: unsafe {role}.path {raw_path!r}")
+            continue
+
+        if role == "latest_complete_state" and raw_path != "data/national/latest.json.gz":
+            errors.append("latest-manifest.json: latest_complete_state must reference data/national/latest.json.gz")
+            continue
+        if role == "archive_snapshot" and (
+            not raw_path.startswith("data/national/snapshots/") or not raw_path.endswith(".json.gz")
+        ):
+            errors.append(f"latest-manifest.json: archive_snapshot must reference a dated gzip under data/national/snapshots/: {raw_path!r}")
+            continue
+
+        relative_path = PurePosixPath(raw_path)
+        try:
+            payload_path = (repo_root / Path(*relative_path.parts)).resolve(strict=True)
+            payload_path.relative_to(resolved_data_dir)
+        except (OSError, ValueError):
+            errors.append(f"latest-manifest.json: {role}.path is missing or outside data/national: {raw_path!r}")
+            continue
+        if not payload_path.is_file():
+            errors.append(f"latest-manifest.json: {role}.path is not a file: {raw_path!r}")
+            continue
+
+        if isinstance(declared_bytes, bool) or not isinstance(declared_bytes, int) or declared_bytes < 0:
+            errors.append(f"latest-manifest.json: {role}.bytes is missing or invalid")
+            continue
+        if not isinstance(declared_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", declared_hash):
+            errors.append(f"latest-manifest.json: {role}.sha256 is missing or invalid")
+            continue
+
+        actual_bytes = payload_path.stat().st_size
+        actual_hash = sha256_file(payload_path)
+        bytes_match = actual_bytes == declared_bytes
+        hash_match = actual_hash == declared_hash
+        check = {
+            "role": role,
+            "path": raw_path,
+            "declared_bytes": declared_bytes,
+            "actual_bytes": actual_bytes,
+            "bytes_match": bytes_match,
+            "declared_sha256": declared_hash,
+            "actual_sha256": actual_hash,
+            "sha256_match": hash_match,
+            "status": "ok" if bytes_match and hash_match else "failed",
+        }
+        checks.append(check)
+        if not bytes_match:
+            errors.append(
+                f"{role}: byte count mismatch (manifest={declared_bytes}, actual={actual_bytes})"
+            )
+        if not hash_match:
+            errors.append(f"{role}: SHA-256 mismatch")
+
+    result["status"] = "ok" if not errors and len(checks) == 2 else "failed"
+    return result, errors
+
+
+def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, Any]:
     snapshots_dir = data_dir / "snapshots"
     latest_path = data_dir / "latest.json.gz"
     if not snapshots_dir.is_dir():
@@ -39,6 +153,16 @@ def audit_archive(data_dir: Path) -> dict[str, Any]:
     states: dict[str, dict[str, Any]] = {}
     rows: list[dict[str, Any]] = []
     errors: list[str] = []
+    if verify_manifest:
+        manifest_integrity, manifest_errors = verify_manifest_payloads(data_dir)
+        errors.extend(manifest_errors)
+    else:
+        manifest_integrity = {
+            "status": "not_applicable",
+            "reason": "Synthetic fixture uses its own WORM manifest contract",
+            "checks": [],
+            "errors": [],
+        }
     seen_checked_at: set[str] = set()
 
     for path in files:
@@ -131,6 +255,19 @@ def audit_archive(data_dir: Path) -> dict[str, Any]:
     valid_rows = [row for row in rows if row["file"] in states]
     valid_rows.sort(key=lambda row: row["checked_at"] or row["file"])
     latest_archive = states.get(valid_rows[-1]["file"]) if valid_rows else None
+    manifest_archive = next(
+        (item for item in manifest_integrity["checks"] if item["role"] == "archive_snapshot"),
+        None,
+    )
+    if latest_archive is not None and manifest_archive is not None:
+        expected_archive_path = (
+            data_dir.resolve() / "snapshots" / valid_rows[-1]["file"]
+        ).relative_to(data_dir.resolve().parent.parent).as_posix()
+        if manifest_archive["path"] != expected_archive_path:
+            message = "latest-manifest.json archive_snapshot does not reference the latest dated archive snapshot"
+            errors.append(message)
+            manifest_integrity["errors"].append(message)
+            manifest_integrity["status"] = "failed"
     latest_matches_archive = bool(latest_archive is not None and canonical_hash(latest_archive) == latest_hash)
     if latest_archive is not None and not latest_matches_archive:
         errors.append("latest.json.gz does not match the last reconstructed dated archive state")
@@ -146,6 +283,7 @@ def audit_archive(data_dir: Path) -> dict[str, Any]:
     return {
         "status": "failed" if errors else "ok",
         "data_dir": str(data_dir),
+        "manifest_integrity": manifest_integrity,
         "snapshot_file_count": len(files),
         "valid_snapshot_count": len(valid_rows),
         "full_snapshot_count": len(full_rows),
