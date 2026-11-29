@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+from datetime import date
 import io
 import json
 import sys
@@ -81,6 +82,50 @@ def locate_manifest_files(run_dir: Path) -> tuple[Path, Path, Path]:
     return animal_manifests[0], raw_manifests[0], comparisons[0]
 
 
+
+def validate_raw_scope(raw: dict[str, Any], animal: dict[str, Any]) -> None:
+    """Validate raw-export scope against the animal export's selected-year scope.
+
+    The raw date-range manifest intentionally has a different schema from the
+    animal-level webform manifest. Byte identity and matching content metadata
+    are checked separately; here we verify that its requested interval belongs
+    to the same selected year and does not report out-of-range rows.
+    """
+    if raw.get("source") != animal.get("source"):
+        raise AuditError("raw and animal source identifiers differ")
+    raw_validation = raw.get("validation", {})
+    animal_validation = animal.get("validation", {})
+    if raw_validation.get("columns") != animal_validation.get("columns"):
+        raise AuditError("raw and animal column schemas differ")
+
+    selected_year = animal.get("selected_year")
+    if not isinstance(selected_year, int):
+        raise AuditError("animal manifest selected_year is invalid")
+    if raw.get("selected_year") is not None and raw.get("selected_year") != selected_year:
+        raise AuditError("raw and animal selected years differ")
+    if raw.get("filters") is not None and raw.get("filters") != animal.get("filters"):
+        raise AuditError("raw and animal filters differ")
+
+    if raw.get("selected_year") is None or raw.get("filters") is None:
+        try:
+            date_from = date.fromisoformat(raw["requested_date_from"])
+            date_to = date.fromisoformat(raw["requested_date_to"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise AuditError("raw manifest lacks a valid requested date interval") from exc
+        if date_from != date(selected_year, 1, 1) or date_to.year != selected_year or date_to < date_from:
+            raise AuditError("raw requested date interval is not year-to-date for the animal scope")
+        if raw_validation.get("rows_outside_requested_interval") != 0:
+            raise AuditError("raw export reports rows outside its requested interval")
+        for key in ("event_date_min", "event_date_max"):
+            value = raw_validation.get(key)
+            try:
+                event_date = date.fromisoformat(value)
+            except (TypeError, ValueError) as exc:
+                raise AuditError(f"raw manifest has invalid {key}") from exc
+            if event_date < date_from or event_date > date_to:
+                raise AuditError(f"raw {key} is outside its requested date interval")
+
+
 def read_observation(day_dir: Path, run_dir: Path) -> Observation:
     animal_manifest_path, raw_manifest_path, comparison_path = locate_manifest_files(run_dir)
     animal = load_json(animal_manifest_path)
@@ -106,9 +151,7 @@ def read_observation(day_dir: Path, run_dir: Path) -> Observation:
             raise AuditError(f"{label} manifest lacks filename or SHA-256")
 
     animal_scope = scope_signature(animal)
-    raw_scope = scope_signature(raw)
-    if animal_scope != raw_scope:
-        raise AuditError("raw and animal export scopes differ")
+    validate_raw_scope(raw, animal)
     if animal.get("sha256") != raw.get("sha256"):
         raise AuditError("raw and animal manifest checksums differ")
     if animal.get("validation", {}).get("records") != raw.get("validation", {}).get("records"):
