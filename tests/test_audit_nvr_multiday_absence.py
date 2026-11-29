@@ -97,6 +97,31 @@ class NvrMultidayAbsenceTests(unittest.TestCase):
     
     
     
+    def test_semicolon_cp1252_with_consistent_trailing_empty_field_is_accepted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            make_run(root, "2026-11-20", "run1", ["793921"], identical=True, delimiter=";", trailing_empty_header=True, trailing_empty_rows=True)
+            report = build_report(root, "793921")
+            self.assertEqual(report["complete_observations_used"], 1)
+            self.assertEqual(report["rejected_run_count"], 0)
+            self.assertEqual(report["timeline"][0]["status"], "PRESENT")
+
+    def test_trailing_empty_field_must_be_consistent_in_header_and_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            make_run(root, "2026-11-20", "run1", ["793921"], identical=True, delimiter=";", trailing_empty_header=True, trailing_empty_rows=False)
+            report = build_report(root, "793921")
+            self.assertEqual(report["complete_observations_used"], 0)
+            self.assertIn("fields", report["rejected_runs"][0]["reason"])
+
+    def test_unsupported_delimiter_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            make_run(root, "2026-11-20", "run1", ["793921"], identical=True, delimiter="^")
+            report = build_report(root, "793921")
+            self.assertEqual(report["complete_observations_used"], 0)
+            self.assertIn("delimiter/header", report["rejected_runs"][0]["reason"])
+
     def test_output_path_inside_source_archive_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "runs"
@@ -104,7 +129,7 @@ class NvrMultidayAbsenceTests(unittest.TestCase):
             with self.assertRaises(AuditError):
                 validate_output_path(root, root / "report.json")
 
-def make_run(root, day, run_id, ids, identical=True, corrupt=False):
+def make_run(root, day, run_id, ids, identical=True, corrupt=False, delimiter=",", trailing_empty_header=False, trailing_empty_rows=False):
     run = root / day / run_id
     animal_dir = run / "animal" / "2026" / "animal-export"
     raw_dir = run / "raw" / "raw-export"
@@ -112,7 +137,9 @@ def make_run(root, day, run_id, ids, identical=True, corrupt=False):
     for folder in (animal_dir, raw_dir, audit_dir):
         folder.mkdir(parents=True)
     columns = ["DjurID", "Viltslag"]
-    csv_bytes = ("DjurID,Viltslag\n" + "".join(f"{value},Rådjur\n" for value in ids)).encode("cp1252")
+    header = delimiter.join(columns) + (delimiter if trailing_empty_header else "")
+    rows = "".join(delimiter.join((value, "Rådjur")) + (delimiter if trailing_empty_rows else "") + "\n" for value in ids)
+    csv_bytes = (header + "\n" + rows).encode("cp1252")
     (animal_dir / "animal.csv").write_bytes(csv_bytes)
     (raw_dir / "raw.csv").write_bytes(csv_bytes if identical else csv_bytes + b" ")
     animal_hash = hashlib.sha256((animal_dir / "animal.csv").read_bytes()).hexdigest()

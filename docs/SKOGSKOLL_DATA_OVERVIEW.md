@@ -692,6 +692,8 @@ En fristående read-only CLI, `scripts/audit_nvr_multiday_absence.py`, har lagts
 
 Verktyget producerar endast en separat diagnostisk JSON-rapport. Det ändrar inte rådata, arkiv, produktionsimport, historisk checkpoint eller kundaviseringar. Det är inte automatiserat mot OneDrive; användaren måste först synka/kopiera arkivet lokalt. Körinstruktioner och klassificering finns i [NVR multi-day absence audit](nvr-multiday-absence-audit.md). Syntetiska tester passerade: 12/12 NVR-tester i Actions #39 och 492/492 tester i full svit Actions #689; Skogskoll UI-test #602 passerade. Körning mot den faktiska lokala arkivkopian återstår.
 
+**Faktisk arkivfelsökning (2026-11-29):** Den lokala auditkörningen efter PR #819 avvisade alla 10 dagobservationer med CSV column order differs from manifest. Kontroll av körning 44738940365 visade 22 manifestkolumner och en CSV med semikolon som avgränsare, Windows-1252-kodning samt ett avslutande semikolon som skapar ett extra tomt fält i både rubrik och datarader. Detta är exportformatet, inte en ändring av arkivdata. Parserfixen implementeras i PR #821: välj entydigt avgränsare mot manifestets kolumnlista och acceptera endast ett konsekvent avslutande tomfält; alla övriga radbredds-, radantal-, checksumme- och DjurID-kontroller behålls. **Ännu ej verifierat:** att alla 10 verkliga observationer godkänns efter fixen.
+
 
 ## Police–NVR – nationell NVDB-närmaste-väg-prototyp (2026-11-16)
 
