@@ -546,3 +546,14 @@ Read model visar 53 source_id, 9 med adapterevidens och 44 utan; de 44 förblir 
 Ingen källfeaturedata laddades ned och inga källrepon skrevs. Manifest-/Git-trädsmetadata lästes, men gzip-payloads eller deras hashvärden verifierades inte genom readback. Ingen slutsats om kommersiell rätt, kundvisning eller kundavisering följer av inventoryn.
 
 **Nästa steg:** källspecifik adaptermappning från 9/53 med fortsatt unknown för övriga, samt separat liveverifiering av autentiserad dashboard-rendering och publiceringsväg. Fortsätt följa återkommande schedule-runs.
+
+
+#### PM-027 – Life2Taiga-adapter mergad, liveverifiering återstår (2026-11-29)
+
+Projektledarrepots [PR #126](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/126) är mergad i commit `53f523a5e689509563a57ffd44794eb18f5c2438`. Adaptern `lansstyrelsen.lifetaiga_actions` är därmed implementerad på projektledarrepots `main`. Både `unit-tests` och `synthetic-append-only` passerade.
+
+Adaptern kontrollerar rapportens exakta källager, count reconciliation, förändringsräknare och förekomst av aktuell snapshotfil. Den exponerar bara ett projektlager och bevarar begränsningarna: inte nationell täckning, en post utan geometri, ingen payload-readback/hashverifiering och ingen slutsats om åtgärdernas faktiska genomförandestatus. Kommersiella rättigheter och kundvisning är separata och oförändrade.
+
+**Status:** implementation mergad och CI-verifierad; ännu inte liveverifierad i read-only inventory. Den tidigare källrapporten på Skog `main` (observerad 2026-11-17) anger 339/339 objekt och en post utan geometri.
+
+**Nästa steg:** granska nästa kompletta inventory-artifact från projektledarrepots `main`. Först när read model visar giltig Life2Taiga-evidens räknas adaptern som liveverifierad. Fortsätt hålla ej verifierade källor som `unknown`.
