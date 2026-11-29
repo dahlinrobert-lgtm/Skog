@@ -89,11 +89,11 @@ class NvrMultidayAbsenceTests(unittest.TestCase):
             run = make_run(root, "2026-11-20", "run1", ["793921"], identical=True)
             raw_manifest = run / "raw" / "raw-export" / "manifest.json"
             data = json.loads(raw_manifest.read_text(encoding="utf-8"))
-            data["filters"] = {"region": "different"}
+            data["requested_date_from"] = "2025-01-01"
             raw_manifest.write_text(json.dumps(data), encoding="utf-8")
             report = build_report(root, "793921")
             self.assertEqual(report["complete_observations_used"], 0)
-            self.assertIn("scopes differ", report["rejected_runs"][0]["reason"])
+            self.assertIn("year-to-date", report["rejected_runs"][0]["reason"])
     
     
     
@@ -132,8 +132,21 @@ def make_run(root, day, run_id, ids, identical=True, corrupt=False):
             "sha256": digest,
             "validation": {"records": records, "columns": columns},
         }
-    (animal_dir / "manifest.json").write_text(json.dumps(manifest("animal.csv", animal_hash, len(ids))), encoding="utf-8")
-    (raw_dir / "manifest.json").write_text(json.dumps(manifest("raw.csv", raw_hash, len(ids))), encoding="utf-8")
+    animal_manifest = manifest("animal.csv", animal_hash, len(ids))
+    raw_manifest = manifest("raw.csv", raw_hash, len(ids))
+    # The real raw-export manifest uses a requested date interval rather than
+    # the animal webform's selected_year/filters fields.
+    raw_manifest.pop("selected_year")
+    raw_manifest.pop("filters")
+    raw_manifest["requested_date_from"] = "2026-01-01"
+    raw_manifest["requested_date_to"] = "2026-11-30"
+    raw_manifest["validation"].update({
+        "event_date_min": "2026-01-01",
+        "event_date_max": "2026-11-20",
+        "rows_outside_requested_interval": 0,
+    })
+    (animal_dir / "manifest.json").write_text(json.dumps(animal_manifest), encoding="utf-8")
+    (raw_dir / "manifest.json").write_text(json.dumps(raw_manifest), encoding="utf-8")
     (audit_dir / "comparison.json").write_text(json.dumps({
         "status": "identical" if identical else "different",
         "byte_identical": identical,
