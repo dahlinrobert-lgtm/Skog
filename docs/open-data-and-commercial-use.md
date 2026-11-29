@@ -110,9 +110,12 @@ Dessa lager är registrerade som separata datakällor eftersom de har egna produ
 
 ### Life2Taiga
 
-Naturvårdsåtgärdslager som används i projektet hämtas från en extern ArcGIS FeatureServer. Eftersom värdskap och dataägande inte nödvändigtvis är samma sak är licensen tills vidare okänd. Innan data används i en kommersiell produkt behöver projektets dataägare och eventuella finansierings-/partneravtal identifieras. Tills dess: ingen vidare distribution eller kommersiell publicering av råa geometrier.
+Naturvårdsåtgärdslager som används i projektet hämtas från en extern ArcGIS FeatureServer. Den publika projektinformationen identifierar Länsstyrelsen Västmanland som projektkoordinator för samarbetet mellan 17 länsstyrelser, Naturvårdsverket och Metsähallitus (2022–2028). Det identifierar en kontaktväg men bevisar inte vem som äger eller får licensiera det specifika lagret `WP_2_Restoration_measures` (FeatureServer layer 13).
+
+Rättighetsstatusen är fortsatt gul: ingen datasetsspecifik licens eller skriftlig rätt att lagra historik, bearbeta, använda kommersiellt, visa för betalande kunder eller distribuera vidare har verifierats. Ingen kommersiell kundvisning eller vidare distribution av rågeometrier godkänns innan dataägare och projektvillkor bekräftats skriftligen. Se [rättighetsgranskningen 2026-11-29](source-rights-reviews/2026-11-29-life2taiga.md) för verifierade fakta och konkreta frågor till projektledningen.
 
 - Layer 13: https://ext-hostedgeodata.lansstyrelsen.se/arcgis/rest/services/Hosted/Life2Taiga_v3_Extern/FeatureServer/13
+- Officiell projektkontakt: life2taiga@lansstyrelsen.se
 
 ### SLU Torvkarta 1.0
 
