@@ -3314,3 +3314,17 @@ Artifactens rapporterade metadata har jämförts mot filerna på Skog main: late
 **Beslut och nästa steg:** PM-027 Life2Taiga-adaptern kan nu markeras som implementation + live inventory-metadata verifierad. Behåll freshness unknown och rättighets-/kundvisningsstatus oförändrade. Nästa konkreta steg är att separat bedöma produktens återanvändningsvillkor och kundvisning samt avgöra om payload-readback/checksum-verifiering behövs; definiera inte freshness före ett dokumenterat uppdateringsintervall. Dashboardens inventeringsräknare ska bygga på artifacten, medan 10/53 inte får beskrivas som 10 källor med verifierad färsk payload.
 
 **Dokumentationsstatus:** denna verifiering registreras i handover. docs/SKOGSKOLL_SOURCE_STATUS.md och docs/SKOGSKOLL_DATA_OVERVIEW.md ändras inte: källåtkomst, källdata och rättighets-/kundvisningsbeslut ändras inte.
+
+## 2026-11-29 – Life2Taiga: rättighetsutredning inledd
+
+Efter liveverifiering av PM-027-adaptern i inventory #62 har den separata rättighetsutredningen påbörjats. Skog main och källposten `lansstyrelsen.lifetaiga_actions` har granskats tillsammans med den befintliga kommersiella användningspolicyn och rättighetsmatrisen.
+
+Länsstyrelsen Västmanlands officiella projektinformation anger att myndigheten koordinerar Life2Taiga, ett samarbete mellan 17 länsstyrelser, Naturvårdsverket och Metsähallitus under 2022–2028. Officiell kontaktväg är `life2taiga@lansstyrelsen.se`. Detta identifierar rätt första kontakt men fastställer inte dataägarskap eller licens för `WP_2_Restoration_measures`, FeatureServer layer 13.
+
+Ny fördjupad granskning: [docs/source-rights-reviews/2026-11-29-life2taiga.md](source-rights-reviews/2026-11-29-life2taiga.md). Den dokumenterar vad som är verifierat, vad som saknas och tio konkreta frågor om dataägare, licens, kommersiell användning, historisk lagring, derivat, kundvisning, redistribution, attribution, tredje mans rättigheter och tekniska villkor.
+
+**Beslut:** rights-status remains amber; commercial use, historical storage, derivatives and redistribution remain unknown. No new external publication, customer display or redistribution is approved. The public project page and unauthenticated ArcGIS access are not treated as a reuse licence. The ArcGIS REST layer metadata could not be retrieved with the available browser access; no conclusions are drawn from unread metadata fields.
+
+**Nästa konkreta steg:** skicka den dokumenterade frågelistan till projektkontakten och begär skriftligt svar från behörig dataägare. Verifiera därefter lagermetadata och eventuella partner-/projektavtal innan separata rättighetsbeslut uppdateras. Ändra inte `data-platform/config/sources.yml` till grön status innan datasetsspecifikt underlag finns.
+
+**Dokumentationsstatus:** denna förundersökning ändrar inte källåtkomst, datainsamling, snapshot, freshness eller kundvisning. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` lämnas oförändrade.
