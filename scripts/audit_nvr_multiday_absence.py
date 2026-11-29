@@ -132,7 +132,10 @@ def read_observation(day_dir: Path, run_dir: Path) -> Observation:
     raw = load_json(raw_manifest_path)
     comparison = load_json(comparison_path)
 
-    if comparison.get("status") != "identical" or comparison.get("byte_identical") is not True:
+    comparison_details = comparison.get("comparison")
+    if not isinstance(comparison_details, dict):
+        raise AuditError("comparison metadata object is missing")
+    if comparison.get("status") != "identical" or comparison_details.get("byte_identical") is not True:
         raise AuditError("raw/animal comparison is not explicitly byte-identical")
     if comparison.get("read_only") is not True or comparison.get("production_import_performed") is not False:
         raise AuditError("comparison does not confirm read-only/no production import")
