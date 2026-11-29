@@ -175,6 +175,42 @@ class NationalArchiveAuditTests(unittest.TestCase):
             self.assertEqual(report["manifest_integrity"]["status"], "failed")
             self.assertTrue(any("outside data/national" in item for item in report["errors"]))
 
+    def test_manifest_requires_exact_latest_state_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = archive_root(tmp)
+            name = "20260101T050000Z.json.gz"
+            full = snapshot("2026-01-01T05:00:00Z", [feature(1)])
+            write_gzip_json(data / "snapshots" / name, full)
+            write_gzip_json(data / "latest.json.gz", full)
+            write_manifest(data, name)
+            manifest_path = data / "latest-manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["latest_complete_state"]["path"] = f"data/national/snapshots/{name}"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+            report = audit_archive(data)
+
+            self.assertEqual(report["manifest_integrity"]["status"], "failed")
+            self.assertTrue(any("must reference data/national/latest.json.gz" in item for item in report["errors"]))
+
+    def test_manifest_archive_reference_must_be_latest_dated_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = archive_root(tmp)
+            first_name = "20260101T050000Z.json.gz"
+            second_name = "20260102T050000Z.json.gz"
+            first = snapshot("2026-01-01T05:00:00Z", [feature(1)])
+            second = snapshot("2026-01-02T05:00:00Z", [feature(1), feature(2)])
+            write_gzip_json(data / "snapshots" / first_name, first)
+            write_gzip_json(data / "snapshots" / second_name, second)
+            write_gzip_json(data / "latest.json.gz", second)
+            write_manifest(data, first_name)
+
+            report = audit_archive(data)
+
+            self.assertEqual(report["manifest_integrity"]["status"], "ok")
+            self.assertEqual(report["status"], "failed")
+            self.assertTrue(any("does not reference the latest dated archive snapshot" in item for item in report["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()
