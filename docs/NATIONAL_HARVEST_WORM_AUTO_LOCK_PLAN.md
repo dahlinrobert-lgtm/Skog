@@ -75,12 +75,12 @@ GitHub Actions schemalagda körningar kan försenas. Därför är måldatumet ti
 
 ## 7. Nästa steg
 
-1. Kör [National harvest conditional Azure WORM auto-lock](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-worm-auto-lock.yml) manuellt från `main` före måldatumet. Med oförändrad Azure-baslinje ska workflowen nu kontrollera samtliga villkor och därefter returnera `WAIT`; avvikelse ska ge `BLOCKED`.
-2. Kontrollera den dagliga monitor-körningen och spara evidens för policy-/inventeringsstatus.
-3. Närmare 2026-12-28: gör en separat read-only Azure-inventering av policy, alla blobbar, identitet och rolltilldelning.
-4. Lås endast tidigast 2026-12-28 och endast genom den ETag-villkorade workflowen. Ingen manuell genväg eller bred identitet.
+1. **Genomfört 2026-11-29:** manuell read-only-kontroll [workflow #27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46255318264) från main. OIDC-login, policy-/blobinventering och guard lyckades. Baslinjen var oförändrad och guarden returnerade `WAIT`. Låsning och post-lock-verifiering hoppades över.
+2. Fortsätt med daglig baslinjekontroll och granska varje `BLOCKED`- eller körningsfel; en lyckad `WAIT` är inte en låsning.
+3. Närmare 2026-12-28: gör en ny read-only Azure-inventering av policy, alla 11 blobbar, identitet och container-scope role assignment.
+4. Lås endast tidigast 2026-12-28 och endast genom den ETag-villkorade workflowen om samtliga villkor fortfarande passerar. Ingen manuell genväg eller bred identitet.
 
-**Ingen policy-låsning har utförts.** Workflow och separat OIDC-identitet är konfigurerade, men faktisk låsning är fortsatt spärrad före 2026-12-28. Ingen Azure-konfiguration ändras av dokumentationsändringen.
+**Ingen policy-låsning har utförts i workflow #27.** Loggen bekräftar `No Azure policy mutation was performed.` Ingen Azure-konfiguration ändrades av verifieringen.
 
 
 ## 8. Implementerad fail-closed-automation (2026-11-28)
@@ -112,3 +112,21 @@ Låsningssteget och verifieringen efter låsning var `skipped` enligt avsikt. Lo
 **Inte verifierat/inte utfört:** själva lock-operationen och post-lock readback.  
 **Status:** policyn kvarstår olåst. Fortsätt låta workflowets dagliga kontroll övervaka att baslinjen och policyförutsättningarna är oförändrade. Låsning före 2026-12-28 är inte tillåten.
 
+
+
+## 9. Liveverifiering #27 efter datumgrindsfixen – 2026-11-29
+
+Manuell [National harvest conditional Azure WORM auto-lock #27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46255318264) kördes från main commit `b2fe4bcdc784218d96ac10796fc68b1892202f6a` och avslutades `completed/success`.
+
+Verifierade steg i `conditional-lock`:
+- Dedikerad Azure OIDC-login: success.
+- Subscription selection: success.
+- Read policy and inventory immediately before lock decision: success.
+- Guarden returnerade `status=WAIT`, `ready=false`.
+- Skälet var: `Baseline is unchanged; lock date has not arrived; earliest allowed date is 2026-12-28.`
+- Låsningssteget och verifiering efter låsning: `skipped`.
+- Safe-skip-steget: success och loggen bekräftar `No Azure policy mutation was performed.`
+
+Workflowens jobb `identity-not-configured` och `guard-tests` var `skipped` eftersom körningen var en manuell dispatch med konfigurerad identitet. PR-körningen hade redan verifierat guardens tester. Detta är live-evidens för OIDC, Azure read-only-avläsning och den korrigerade datumgrinden, inte för själva lock-actionen.
+
+**Slutsats:** datumgrindsfixen fungerar live på den aktuella oförändrade Azure-baslinjen. Ingen Azure-policy eller blob ändrades. Låsning är fortsatt spärrad före 2026-12-28.
