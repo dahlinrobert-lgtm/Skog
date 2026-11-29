@@ -3136,3 +3136,10 @@ Verifierade utdata:
 **QA-avvikelse:** completed-harvest-utdata rapporterade 1 057 nya och 1 057 saknade ID:n, men koden jämförde ID-mängder utan att kontrollera identisk query-scope fingerprint. Värdena är därför inte verifierade tillkomster eller bortfall. Notification history har en separat scope-grind för anmälningar; den skyddar inte completed-harvest-lagret.
 
 Separat fixgren inför jämförbarhetsgrind på query scope, ny baseline vid ändrad/okänd scope, stopp vid korrupt tidigare latest och full checkpoint vid scope-byte. Oförändrad scope behåller vanlig delta-/historikfunktion.
+
+
+## 2026-11-29 – Post-merge monitor #637: snapshot baseline regression
+
+Post-merge [Regional forest-change monitoring validation #637](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46268995307) stoppade i Snapshot completed-harvest polygons. Rotorsak: NameError: name 'is_baseline' is not defined i scripts/snapshot_completed.py. Jämförelsefunktionen hade redan flyttats till compare_completed_latest(), men snapshotutdata refererade fortfarande till den borttagna lokala variabeln. Snapshotsteget avbröt innan latest/arkiv skrevs; efterföljande notification history, change analysis och event bundle kördes därför inte.
+
+Separat fixgren fix/completed-harvest-snapshot-baseline-result ändrar utdatafältet till comparison[baseline] och lägger ett integrationstest som kör snapshot_completed.main() med mockad source response och arkivskrivare. Det säkerställer att baseline-körningen faktiskt skriver completed_latest.json med status baseline och tomma new/missing-listor utan NameError. Ingen källdata eller tidigare historik ändras.
