@@ -372,7 +372,7 @@ Detta verifierar post-run-3 inventering och att reader-identiteten kan läsa pol
 
 `scripts/audit_national_archive.py` gör redan en read-only fullständig gzip-/JSON-läsning av daterade snapshots och `latest.json.gz`, återspelar full-/delta-kedjan, jämför rekonstruerat senaste tillstånd med latest och rapporterar lagringsstorlekar. Den jämför däremot inte de komprimerade filernas faktiska byteantal och SHA-256 med `data/national/latest-manifest.json`.
 
-` .github/workflows/national-archive-readonly-audit.yml` (utan inledande blanksteg i filvägen: `.github/workflows/national-archive-readonly-audit.yml`) körs vid relevanta PR:er och manuellt (`workflow_dispatch`), men har ingen `push`-trigger för publicerade data på `main`.
+`.github/workflows/national-archive-readonly-audit.yml` körs vid relevanta PR:er och manuellt (`workflow_dispatch`), men har ingen `push`-trigger för publicerade data på `main`.
 
 ### Rekommenderad lösning
 
