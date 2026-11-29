@@ -317,17 +317,21 @@ Vägidentifiering, avståndsberäkning, olycksmatchning och geografisk kontext. 
 **Prioritet:** Hög
 
 **Nuvarande läge**
-- Historiskt material från 2015–2026 har hämtats och delats upp per år.
-- Äldre händelsearkiv och djurbaserat material hanteras separat.
-- Backup med SHA-256-kontroll har genomförts.
-- Ett 30-dagars dagligt observationstest har startats.
-- Importkörningen 2026-11-09 rapporterades som `partial`; fullständighet/jämförbarhet var inte intygad och saknade händelser undertrycktes.
+- Historiskt material från 2015–2026 har hämtats och delats upp per år. Äldre händelsearkiv och djurbaserade uttag hålls åtskilda.
+- Backup med SHA-256-kontroll genomfördes 2026-11-10.
+- Ett 30-dagars dagligt observationstest är avtalat för 2026-11-11–2026-12-10. Testet ska inte ändra den månatliga produktionsimporten eller den historiska produktionscheckpointen.
+- Den verifierade OneDrive-katalogen `Skogskoll/viltolycka_NVR/daily-observation/runs` innehåller för närvarande 10 sammanhängande körningar 2026-11-20–29 (run-ID: 44738940365, 44903604249, 45022206476, 45192773150, 45417248856, 45630244718, 45831805500, 46009095487, 46146623041 och 46265951172). Körningar för 2026-11-11–19 återfanns inte i denna katalog; kontrollera om de finns på annan arkivplats innan testfönstrets täckning fastställs.
+- Samtliga 10 dagars `comparison.json` visar att den oberoende råexporten och djurpostexporten är byte-identiska, med samma kolumnordning, unika `DjurID`, noll saknade ID:n och noll dubbletter. Samtliga jämförelser är read-only och anger att ingen produktionsimport utförts.
+- Djurpostantal per observation: 2026-11-20 baseline 68 625; 11-21 69 071; 11-22 69 341; 11-23 69 641; 11-24 70 156; 11-25 70 590; 11-26 71 026; 11-27 71 377; 11-28 71 680; 11-29 71 929.
+- Delta-auditen 2026-11-23 redovisar en `ABSENT_FROM_CURRENT_OBSERVATION`. Det är endast en observationsskillnad, inte en radering eller `MISSING`-händelse. Körningen 2026-11-24 redovisar noll frånvarande ID:n, men det bevisar inte att samma ID återkommit; jämförelse av exakta `DjurID` mellan 22–24 november återstår.
+- Den 2026-11-29 hämtades 71 929 djurposter (11 019 748 byte, SHA-256 `d60d2e6d6b1e89fd5fc63a3b26fb74f55b4eabcee0e8bdd1bc197c72ef4030f5`). Råexportens begärda slutdatum var 2026-11-29 men senaste händelsedatum i filen var 2026-11-28. Detta visar en dags observerad publiceringsfördröjning i just det uttaget, inte att alla händelser fram till uttagsdagen måste finnas.
+- Den historiska importen 2026-11-09 rapporterades som `partial`; den får inte användas som komplett jämförelsebaslinje och saknade händelser undertrycks.
 
 **Historik/tidsserie**
-Dagliga observationer testas för att mäta hur snabbt nya olyckor blir tillgängliga. Kontrollera exportjämförelser, dagsarkiv och att ofullständiga uttag inte skapar falska borttagningar.
+Fortsätt dagliga observationer till 2026-12-10. Bevara varje originalexport och manifest oförändrat. Kontrollera exporternas byte-/rad-/ID-jämförbarhet och jämför stabila `DjurID` mellan körningar. En frånvaro i en observation är diagnostik och får inte skapa borttagning, radering eller avslutad händelse.
 
 **Rättigheter och åtkomst**
-Dokumentera uttryckligt godkännande, kontakt, datum, ändamål, historisk åtkomst och tillåtelse till återkommande hämtning. Bedöm separat lagring, bearbetning, kundvisning och vidare distribution.
+Polismyndighetens skriftliga besked 2026-11-15 tillåter återkommande hämtning och arkivering för egen geografisk analys och statistik med källhänvisningen **Nationella viltolycksrådet (NVR)**. Beskedet omfattar inte uttryckligen vidare distribution av rådata eller en fristående rådatatjänst. Bedöm lagring, bearbetning, kommersiell användning, kundvisning och vidare distribution separat.
 
 **Framtida användning**
 Faktiska olyckshändelser, djurslag, historiska mönster och geografisk matchning. NVR ska hållas åtskilt från Trafikverkets aggregerade vägsegmentdata.
