@@ -234,3 +234,12 @@ PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) flyttar datumgrind
 ## 15. Datumgrindsfix mergad – 2026-11-29
 
 PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) mergades till main i commit `80d3837c62a61b54ea7d74e195dc4d88fc27da41`. Datumgrinden ligger nu efter kontrollerna av policy, ETag, retention, legal hold, lease, public access och exakt blobinventering. Regressionstesterna verifierar att oförändrad baslinje före 2026-12-28 ger WAIT och att policy-/blobdrift ger BLOCKED. PR-körningen passerade 18 guardtester och 461 tester totalt. Post-merge build, test, customer UI och deploy passerade. Ingen Azure-policy eller blob ändrades. Nästa livekontroll är en manuell workflow-dispatch från main; den ska ge WAIT om baslinjen fortfarande är oförändrad. Faktisk låsning är fortsatt förbjuden före 2026-12-28.
+
+
+## 16. Liveverifiering av korrigerad WORM-guard – workflow #27 (2026-11-29)
+
+Manuell [workflow #27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46255318264) från main commit `b2fe4bcdc784218d96ac10796fc68b1892202f6a` avslutades `completed/success`.
+
+Dedikerad OIDC-login och subscription selection lyckades. Azure-steget för policy och blobinventering lyckades. Den korrigerade guarden kontrollerade baslinjen och returnerade `WAIT` eftersom den var oförändrad och låsdatumet 2026-12-28 ännu inte inträffat. Låsningssteget och post-lock-readback var `skipped`; loggen bekräftar `No Azure policy mutation was performed.`
+
+Detta är live-evidens för att datumgrinden ligger efter baslinjevalideringen och att en oförändrad baslinje hanteras säkert. Det bevisar inte att lock-action eller post-lock-readback fungerar, eftersom de inte kördes. Ingen Azure-policy, blob, RBAC eller Storage Account-inställning ändrades.
