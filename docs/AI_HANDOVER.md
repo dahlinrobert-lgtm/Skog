@@ -3058,3 +3058,23 @@ Den fullständiga nationella körningen [Nationwide planned harvest archive #22]
 
 Git-historik och tidigare snapshots har bevarats. Ofullständiga körningar ska fortsatt inte ersätta latest eller skapa frånvaroevidens. Manifestet och snapshotpubliceringen ger inte i sig kommersiell rätt, kundvisning eller aviseringstillstånd. Nästa steg är att verifiera PM-027-adaptern genom en read-only inventory på projektledarrepots main, inklusive nationell `latest_complete_snapshot` och att Gräsmyr-piloten ligger separat. Azure-arkivmigrering och WORM-grindar är separata fortsatta arbeten.
 
+
+
+## 2026-11-29 – PM-027 manifeststorlek korrigerad och mergad
+
+Projektledarrepots PR [#121](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/121) är mergad till dess `main` 2026-11-29 10:42 UTC i commit `03086c296dd9757259dddecfd2addd5c38916b44`. Ändringen höjer PM-027-adapterns övre gräns för JSON-manifest från 100 000 till 1 000 000 byte; den separata 100 000-byte-gränsen för JSONL-index är oförändrad. Regressionstester täcker manifeststorleken 274 567 byte och avvisning över 1 MB.
+
+Verifierade kontroller:
+- PR [Project manager tests #46253518151](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253518151): success, 138 tester.
+- PR [Synthetic append-only tests #46253518202](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253518202): success, 138 tester.
+- Post-merge [Project manager tests #46253622627](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253622627): success.
+
+**Liveverifiering återstår:** read-only inventory #59 ([run 46253206203](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253206203)) misslyckades före ändringen. En ny manuell körning av workflowen `Project manager read-only inventory` måste startas från projektledarrepots `main`, med `manage_alert_issue=false`. Denna chatt har ingen GitHub Actions workflow-dispatch-åtgärd; starta körningen via [GitHub Actions](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/workflows/project-manager-inventory.yml).
+
+Vid granskning ska följande bekräftas i artifact/read model:
+1. inventory avslutas `completed/success` och artifact laddas upp;
+2. `skogsstyrelsen.harvest_notifications.latest_complete_snapshot` får nationell status endast om manifestets alla befintliga valideringar passerar;
+3. Gräsmyr-piloten redovisas separat och driver inte nationell freshness;
+4. ingen gzip-featurepayload har hämtats av PM-adaptern och ingen issue-sidoeffekt har körts.
+
+Fram till dess är PM-027-kodändringen mergad och CI-verifierad, men liveinventeringens nationella freshness-resultat är **inte verifierat**. Ingen kommersiell rätt, kundvisning eller avisering aktiveras av denna ändring.
