@@ -3409,3 +3409,18 @@ Tester utökas för giltigt manifest, byte-/hashavvikelse, saknad referens, path
 - Read-only-audit [Actions #46309949303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46309949303) avslutades success och artifact [15330020357](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46309949303/artifacts/15330020357) laddades upp.
 
 **Avgränsning och nästa steg:** detta är en PR-triggerad körning på PR-head med samma oförändrade arkivdata som main; en separat manuell `workflow_dispatch` mot main återstår efter merge. Automatisk push-trigger är inte aktiverad. Ingen insamling, snapshot, historik, PM-collector, Azure-resurs, rättighet eller kundvisning ändras.
+
+
+## 2026-11-29 – SIS: rotorsak för senare publiceringsfel verifierad
+
+Felsökning mot GitHub Actions-loggarna för Skogsdatalabbets befintliga workflow `.github/workflows/geodata-timeline.yml`:
+
+- Schemalagda run #6 ([45200233833](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45200233833), 2026-11-23) och manuella run #7 ([45907306447](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45907306447), 2026-11-26) passerade beroendeinstallation, tester och `Capture weekly baseline or changes`. Loggarna visar `status=ok` för både Torvkarta och SIS, med jämförbara pixeljämförelser. Båda körningarna föll först i steget `Commit timeline snapshots and events`: push till `main` avvisades med GH013 eftersom repository rules kräver pull request.
+- PR [#682](https://github.com/dahlinrobert-lgtm/Skog/pull/682) ersatte direktpush med `peter-evans/create-pull-request@v7`, på en separat automation-branch och med manuell merge. PR [#683](https://github.com/dahlinrobert-lgtm/Skog/pull/683) innehöll snapshoten och mergades.
+- Manuell run #8 ([45908028278](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278)) passerade samtliga steg och skapade data-PR #683. Publicerad snapshot `20261126T225821Z` visar Torvkarta och SIS `status=ok`, jämförbar grid och 0 ändrade pixlar i samtliga fyra band. SIS-sample är 80 × 80 × 2 int16 inom Gräsmyrs 1 km × 1 km-fönster.
+
+**Viktig avgränsning:** dessa loggar förklarar GH013-publiceringsfelen i run #6 och #7, inte de äldre misslyckade metadataövervakningsförsök som tidigare dokumenterats för 13–14 november. Dessa äldre försök är ännu inte säkert identifierade och förblir öppna i PM-004. Ändra inte källstatus till fullt verifierad och dra inte slutsatser om nationell rastertäckning.
+
+**Nästa verifiering:** den schemalagda körningen måndag 2026-11-30 04:23 UTC ska bekräfta att schedule-eventet fungerar efter PR-publiceringsfixen och skapar en granskningsbar data-PR. Därefter identifieras de äldre 13–14 november-felen separat och SIS-produktbeskrivningens licens-/erkännandesektion granskas. Ingen nationell rasterhämtning, kundvisning eller rättighetsändring görs.
+
+**Dokumentationsbedömning:** Project Backlog PM-004 och SIS-källans nästa åtgärd uppdateras. `SKOGSKOLL_SOURCE_STATUS.md` behåller försiktig snapshotstatus `metadata_monitoring_needs_repair` tills både äldre fel och schemalagd drift har bedömts. Källans kommersiella och kundvisningsstatus ändras inte.
