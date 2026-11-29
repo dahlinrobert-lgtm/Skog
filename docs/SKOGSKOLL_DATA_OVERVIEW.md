@@ -686,6 +686,13 @@ Polismyndigheten har bekräftat att NVR-materialet är offentlig information, at
 I bevakningsprototypen ska NVR visas som individuella händelser, inte som Trafikverkets aggregerade vägsegmentfrekvenser. Synlig källtext: **Källa: Nationella viltolycksrådet (NVR)**. En kontrollerad, skrivskyddad publiceringsendpoint med manifest och fullständighetsstatus krävs innan GitHub Pages kan läsa arkivet från OneDrive.
 
 
+## NVR – flerdagars frånvarokontroll (2026-11-29)
+
+En fristående read-only CLI, `scripts/audit_nvr_multiday_absence.py`, har lagts till i PR #817. Den läser lokala kopior av `daily-observation/runs`, verifierar rå-/djurpostmanifest, fullständighet, jämförbar scope, SHA-256, byteidentitet och unika `DjurID` innan en observation får räknas. Frånvarostreaken räknar endast godkända observationer; avvisade körningar påverkar inte räknaren. Återkomst stänger och bevarar tidigare frånvaroperiod. Scope-byte skapar en ny baslinje, och en frånvaro utan tidigare närvaro i samma scope klassas inte som larm.
+
+Verktyget producerar endast en separat diagnostisk JSON-rapport. Det ändrar inte rådata, arkiv, produktionsimport, historisk checkpoint eller kundaviseringar. Det är inte automatiserat mot OneDrive; användaren måste först synka/kopiera arkivet lokalt. Körinstruktioner och klassificering finns i [NVR multi-day absence audit](nvr-multiday-absence-audit.md). PR-CI kör syntetiska tester; körning mot den faktiska lokala arkivkopian återstår.
+
+
 ## Police–NVR – nationell NVDB-närmaste-väg-prototyp (2026-11-16)
 
 En separat prototyp har lagts till i utvecklingsbranch `feat/national-nvdb-road-proximity`: `scripts/match_points_to_nvdb_roads.py`. Den kan läsa flera länsvisa GeoPackage-filer och söka efter vägnummerobjekt i ett lokalt, meterbaserat sökfönster runt varje WGS84-händelsekoordinat. Resultatet innehåller närmaste vägnummerobjekt, avstånd och alternativa vägkandidater.
