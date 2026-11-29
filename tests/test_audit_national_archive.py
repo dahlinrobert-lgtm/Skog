@@ -207,9 +207,9 @@ class NationalArchiveAuditTests(unittest.TestCase):
 
             report = audit_archive(data)
 
-            self.assertEqual(report["manifest_integrity"]["status"], "ok")
+            self.assertEqual(report["manifest_integrity"]["status"], "failed")
             self.assertEqual(report["status"], "failed")
-            self.assertTrue(any("does not reference the latest dated archive snapshot" in item for item in report["errors"]))
+            self.assertTrue(any("does not reference the latest dated archive snapshot" in item for item in report["manifest_integrity"]["errors"]))
 
 
 if __name__ == "__main__":
