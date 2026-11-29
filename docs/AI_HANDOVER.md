@@ -3040,4 +3040,21 @@ PR [#780](https://github.com/dahlinrobert-lgtm/Skog/pull/780) implementerar den 
 - [Regional forest-change monitoring validation](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46205050587) – `success`.
 
 Nästa steg är att granska den fullständiga diagnostikartifacten vid nästa naturliga misslyckade nationella körning; skapa inte ett avsiktligt produktionsfel.
+ 
+## 2026-11-29 – PM-023 nationellt avverkningsmanifest publicerat och arkivkedjan auditerad
+
+Den fullständiga nationella körningen [Nationwide planned harvest archive #22](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46205050488) från commit `b83c4f01fb9d3a67d330972c3f400ed880946fbd` skapade snapshot `20261129T001104Z` och manifest `data/national/latest-manifest.json`. Data-PR [#744](https://github.com/dahlinrobert-lgtm/Skog/pull/744) mergades 2026-11-29 i commit [`18f300cbe7bbcb75c8ffa715d7c11e968f914d9c`](https://github.com/dahlinrobert-lgtm/Skog/commit/18f300cbe7bbcb75c8ffa715d7c11e968f914d9c).
+
+**Verifierad insamling och manifest:**
+- `status=complete`, nationellt Sverige-scope, `where=1=1`, utan spatialt filter.
+- 133 392 objekt/ID, två stabila ID-inventeringar, noll saknade efter retry, noll duplicerade och noll oväntade ID:n.
+- 534 batchar om högst 250; samtliga 133 392 begärda ID:n returnerades exakt en gång. Ingen transfer-limit överskreds.
+- Delta `data/national/snapshots/20261129T001104Z.json.gz`: 46 183 byte, SHA-256 `866e7a41a0c8102daa5aa2d23321563f9b43666ad204a219a140a0408c599d00`; 18 tillagda, 8 uppdaterade och 94 borttagna enligt en komplett körning.
+- Manifestets latest-state pekar på `data/national/latest.json.gz`, 104 600 699 byte, SHA-256 `1d452eb6a4d65f41c83a9f68720186836728b3c70b817ed0e3b623b12068210e`.
+
+**Read-only audit:** [National harvest archive read-only audit #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46206023385) avslutades `success`. Jobbet passerade auditens tre enhetstester och den faktiska återspelningen/auditen. Artifact [15305750674](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46206023385/artifacts/15305750674), digest `sha256:9ca7706e3a97587e5e1b66e0f18c63d0c09da1f63fc75130393ceb7cca2f1a55`, rapporterar `status=ok`, 4/4 giltiga daterade snapshots (2 fulla + 2 delta), 133 392 rekonstruerade features, noll auditfel och `latest_matches_last_dated_snapshot=true`. Rekonstruerad kanonisk state-hash är `0209da1a6baae4a003376ceb86c48edb057abd7dc57bf630d9f315f618da3b89`.
+
+**Avgränsning:** auditverktyget verifierar gzip/JSON-läsbarhet, delta-bas/återspelning, featureantal och att latest motsvarar sista daterade arkivstate. Det rapporterar inte en oberoende omräkning av manifestets SHA-256 för gzip-filerna. Manifestets deklarerade byteantal matchar Git-objektens storlekar i PR-head, men payloadhasharna ska inte beskrivas som separat readback-verifierade av auditrapporten.
+
+Git-historik och tidigare snapshots har bevarats. Ofullständiga körningar ska fortsatt inte ersätta latest eller skapa frånvaroevidens. Manifestet och snapshotpubliceringen ger inte i sig kommersiell rätt, kundvisning eller aviseringstillstånd. Nästa steg är att verifiera PM-027-adaptern genom en read-only inventory på projektledarrepots main, inklusive nationell `latest_complete_snapshot` och att Gräsmyr-piloten ligger separat. Azure-arkivmigrering och WORM-grindar är separata fortsatta arbeten.
 
