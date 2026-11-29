@@ -84,6 +84,15 @@ def verify_manifest_payloads(data_dir: Path) -> tuple[dict[str, Any], list[str]]
             errors.append(f"latest-manifest.json: unsafe {role}.path {raw_path!r}")
             continue
 
+        if role == "latest_complete_state" and raw_path != "data/national/latest.json.gz":
+            errors.append("latest-manifest.json: latest_complete_state must reference data/national/latest.json.gz")
+            continue
+        if role == "archive_snapshot" and (
+            not raw_path.startswith("data/national/snapshots/") or not raw_path.endswith(".json.gz")
+        ):
+            errors.append(f"latest-manifest.json: archive_snapshot must reference a dated gzip under data/national/snapshots/: {raw_path!r}")
+            continue
+
         relative_path = PurePosixPath(raw_path)
         try:
             payload_path = (repo_root / Path(*relative_path.parts)).resolve(strict=True)
@@ -238,6 +247,18 @@ def audit_archive(data_dir: Path) -> dict[str, Any]:
     valid_rows = [row for row in rows if row["file"] in states]
     valid_rows.sort(key=lambda row: row["checked_at"] or row["file"])
     latest_archive = states.get(valid_rows[-1]["file"]) if valid_rows else None
+    manifest_archive = next(
+        (item for item in manifest_integrity["checks"] if item["role"] == "archive_snapshot"),
+        None,
+    )
+    if latest_archive is not None and manifest_archive is not None:
+        expected_archive_path = (
+            data_dir.resolve() / "snapshots" / valid_rows[-1]["file"]
+        ).relative_to(data_dir.resolve().parent.parent).as_posix()
+        if manifest_archive["path"] != expected_archive_path:
+            errors.append(
+                "latest-manifest.json archive_snapshot does not reference the latest dated archive snapshot"
+            )
     latest_matches_archive = bool(latest_archive is not None and canonical_hash(latest_archive) == latest_hash)
     if latest_archive is not None and not latest_matches_archive:
         errors.append("latest.json.gz does not match the last reconstructed dated archive state")
