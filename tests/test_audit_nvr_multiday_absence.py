@@ -67,6 +67,44 @@ class NvrMultidayAbsenceTests(unittest.TestCase):
             self.assertIsNone(report["active_episode"])
 
 
+def test_duplicate_djurid_fails_closed(self):
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        make_run(root, "2026-11-20", "run1", ["793921", "793921"], identical=True)
+        report = build_report(root, "793921")
+        self.assertEqual(report["complete_observations_used"], 0)
+        self.assertIn("duplicate DjurID", report["rejected_runs"][0]["reason"])
+
+def test_blank_djurid_fails_closed(self):
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        make_run(root, "2026-11-20", "run1", [""], identical=True)
+        report = build_report(root, "793921")
+        self.assertEqual(report["complete_observations_used"], 0)
+        self.assertIn("blank DjurID", report["rejected_runs"][0]["reason"])
+
+def test_raw_animal_scope_mismatch_fails_closed(self):
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        run = make_run(root, "2026-11-20", "run1", ["793921"], identical=True)
+        raw_manifest = run / "raw" / "raw-export" / "manifest.json"
+        data = json.loads(raw_manifest.read_text(encoding="utf-8"))
+        data["filters"] = {"region": "different"}
+        raw_manifest.write_text(json.dumps(data), encoding="utf-8")
+        report = build_report(root, "793921")
+        self.assertEqual(report["complete_observations_used"], 0)
+        self.assertIn("scopes differ", report["rejected_runs"][0]["reason"])
+
+
+
+def test_output_path_inside_source_archive_is_rejected(self):
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp) / "runs"
+        root.mkdir()
+        with self.assertRaises(AuditError):
+            validate_output_path(root, root / "report.json")
+
+
 def make_run(root, day, run_id, ids, identical=True, corrupt=False):
     run = root / day / run_id
     animal_dir = run / "animal" / "2026" / "animal-export"
@@ -103,44 +141,6 @@ def make_run(root, day, run_id, ids, identical=True, corrupt=False):
         "read_only": True,
         "production_import_performed": False,
     }), encoding="utf-8")
-
-
-    def test_duplicate_djurid_fails_closed(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            make_run(root, "2026-11-20", "run1", ["793921", "793921"], identical=True)
-            report = build_report(root, "793921")
-            self.assertEqual(report["complete_observations_used"], 0)
-            self.assertIn("duplicate DjurID", report["rejected_runs"][0]["reason"])
-
-    def test_blank_djurid_fails_closed(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            make_run(root, "2026-11-20", "run1", [""], identical=True)
-            report = build_report(root, "793921")
-            self.assertEqual(report["complete_observations_used"], 0)
-            self.assertIn("blank DjurID", report["rejected_runs"][0]["reason"])
-
-    def test_raw_animal_scope_mismatch_fails_closed(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            run = make_run(root, "2026-11-20", "run1", ["793921"], identical=True)
-            raw_manifest = run / "raw" / "raw-export" / "manifest.json"
-            data = json.loads(raw_manifest.read_text(encoding="utf-8"))
-            data["filters"] = {"region": "different"}
-            raw_manifest.write_text(json.dumps(data), encoding="utf-8")
-            report = build_report(root, "793921")
-            self.assertEqual(report["complete_observations_used"], 0)
-            self.assertIn("scopes differ", report["rejected_runs"][0]["reason"])
-
-
-
-    def test_output_path_inside_source_archive_is_rejected(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp) / "runs"
-            root.mkdir()
-            with self.assertRaises(AuditError):
-                validate_output_path(root, root / "report.json")
 
 
 if __name__ == "__main__":
