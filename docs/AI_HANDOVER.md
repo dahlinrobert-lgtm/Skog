@@ -3671,8 +3671,8 @@ Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärn
 
 **Viktiga begränsningar och kvarstående arbete:**
 1. Källfilen ligger kvar i OneDrive; varken GeoPackage eller byggt sökindex ska checkas in i GitHub eller publiceras i Pages.
-2. Kör byggskriptet mot den faktiska GeoPackage-filen och verifiera 290 partitioner, totalt 990 073 poster, SHA-256 och komprimerad storlek. Kontrollera särskilt Luleå 2580 och några andra kommuner mot originalet.
-3. Välj privat server-side lagring/API för indexet efter arkitektur- och kostnadsbedömning. Ingen endpoint eller hosting har ännu aktiverats.
+2. Full körning av `scripts/build_ortnamn_search_index.py` är verifierad lokalt: 290 partitioner, 990 073 poster, 14 180 154 byte komprimerad partitiondata och manifest-SHA-256 `b0f7f0d6244f84dddd3237f4df5ef3f773290736aed46ad57984ec74f9dc8a10`. Fem syntetiska tester passerade 5/5. Luleå-partitionen innehåller 6 239 poster; Notviken förekommer i 10 poster och Södra Sunderbyn i 2.
+3. Indexet är endast en lokal arbetsartefakt och har inte laddats upp till Azure/OneDrive. Välj privat server-side lagring/API efter arkitektur- och kostnadsbedömning. Ingen endpoint eller hosting har ännu aktiverats.
 4. Integrera därefter kommunväljare och ortnamnsautocomplete i både `skogskoll/index.html` och `docs/skogskoll/index.html`. Visa Lantmäteriet-attribution och markera att punkten är kartografisk textplacering; låt användaren justera punkten innan bevakningen sparas.
 5. Verifiera att befintlig radie-/Supabase-logik fungerar oförändrad och testa på mobil samt publicerad Pages.
 
