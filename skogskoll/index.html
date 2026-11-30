@@ -71,7 +71,16 @@
 <div id="historyList" class="empty" style="margin-top:12px">Ingen verifierad observation att visa ännu. Vi visar inte påhittade avverkningsanmälningar i historiken.</div>
 </section>
 <section class="card" id="account">
-<h2>Konto och aviseringar</h2><p class="muted">Välj önskad kanal och vilka typer av händelser du vill få se. Inställningarna är en lokal prototyp och skickar ingenting.</p>
+<h2>Konto och aviseringar</h2>
+<div class="empty" style="margin-bottom:12px">
+  <strong>Inloggning till testmiljön</strong>
+  <p class="muted">Skapa konto eller logga in för att spara bevakningsområden i Supabase. Dina områden skyddas av användarens inloggning och RLS.</p>
+  <label for="authEmail">E-post</label><input id="authEmail" type="email" autocomplete="email" required>
+  <label for="authPassword">Lösenord</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+  <div class="actions"><button id="signIn">Logga in</button><button id="signUp" class="secondary">Skapa konto</button><button id="signOut" class="secondary" hidden>Logga ut</button></div>
+  <p id="authStatus" class="muted" role="status" aria-live="polite">Kontrollerar inloggning…</p>
+</div>
+<p class="muted">Aviseringsinställningarna nedan är fortfarande lokala önskemål. E-post och push skickas inte.</p>
 <div class="toggle"><input id="emailPref" type="checkbox"><label for="emailPref">E-postaviseringar (önskad inställning)</label></div>
 <div class="toggle"><input id="pushPref" type="checkbox"><label for="pushPref">Pushaviseringar (önskad inställning)</label></div>
 <div class="toggle"><input id="newPref" type="checkbox" checked><label for="newPref">Visa när en avverkningsanmälan upptäcks första gången</label></div>
