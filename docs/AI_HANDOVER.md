@@ -3665,6 +3665,7 @@ Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärn
 - OneDrive ZIP hämtad read-only: `Skogskoll/lantmateriet/ortnamn/source-2026-11-13/ortnamn_se.zip`, 58 553 634 byte, SHA-256 `dced7cba816d84596dddb1c5721acfa1757967ff6dfab433fb1cfa2efc29718c`.
 - Extraherad GeoPackage: 156 000 256 byte, SHA-256 `3a3d26bc3ec95142f47208cc6afaff45a70e5ee04417f770d058777a5465a92d`.
 - Read-only-inspektion: 990 073 Point-objekt, EPSG:3006, 290 unika kommunkoder (alla fyrsiffriga, inga null), 13 råa `detaljtyp`-värden, 0 null/tomma/ogiltiga geometrier.
+- Fullständigt Luleå-urval (`kommunkod=2580`): 6 239 poster; Notviken förekommer i 10 poster med olika detaljtyper, Södra Sunderbyn i 2. Ett äldre avgränsat namnträffsutdrag visade 6 Notviken-poster; det var inte hela kommunens namnmatchning.
 - SCB:s officiella kommunförteckning 2026 är versionerad i `data-platform/reference/municipality_codes_scb_2026.csv` (290 poster, CC0). Kommunkodsmängden matchar exakt de 290 koderna i Ortnamn-filen; inga saknade eller extra koder.
 - `scripts/build_ortnamn_search_index.py` bygger gzip-komprimerade per-kommunpartitioner med WGS84-koordinater, SCB-namn och manifest. Syntetiska tester finns i `tests/test_build_ortnamn_search_index.py`.
 
