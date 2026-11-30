@@ -3577,3 +3577,14 @@ Efter lyckad Auth-registrering/inloggning har användaren skapat ett cirkulärt 
 **Verifierat av användarens liveprov:** inloggat konto kan skapa ett bevakningsområde och det visas i kontots bevakningslista från testdatabasen.
 
 **Inte ännu verifierat:** att posten finns kvar efter omladdning/ny session, uppdatering, borttagning samt tvåkontos-RLS-isolering. Nästa steg är att ladda om sidan och kontrollera att området finns kvar. Därefter testas redigering och borttagning innan separat konto B används för ägarisolering.
+
+
+## 2026-11-30 – Live feedback: redigering och kartvisning saknades
+
+Användaren rapporterade att "Redigera" inte fungerade och "Visa i kartan" inte visade någon karta. Kodgranskning av publicerade `docs/skogskoll/index.html` bekräftade:
+- Redigering laddade formulärvärden och satte `selectedAreaId`, men UI:t bytte inte spara-knappens etikett, visade ingen avbryt-funktion och gav otillräcklig återkoppling om uppdateringsläget.
+- `mapArea()` var uttryckligen en placeholder som sade att kundkartan ännu inte var ansluten. Därför var "Visa i kartan" inte implementerad.
+
+PR under arbete: `fix/skogskoll-watch-area-edit-map`. Den gör redigeringsläget tydligt (Spara ändringar/Avbryt redigering), implementerar kundkarta med Leaflet och OpenStreetMap för cirklar och GeoJSON-polygoner samt uppdaterar UI-tester. Kartan öppnar inte interna Skog-sidor. Verifiera CI och publicerad Pages innan live-test.
+
+**Live-teststatus före denna korrigering:** skapa, lista och återläsning efter sidomladdning har bekräftats av användaren. Borttagning är ännu inte verifierad; skärmbilden visade endast webbläsarens bekräftelsedialog, inte ett slutfört borttag. Tvåkontos-RLS är inte testad.
