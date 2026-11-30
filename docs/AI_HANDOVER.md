@@ -3663,7 +3663,7 @@ Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärn
 
 **Viktiga begränsningar och kvarstående arbete:**
 1. OneDrive-källfilen finns i `Skogskoll/lantmateriet/ortnamn/source-2026-11-13/extracted/ortnamn_se.gpkg` (156 000 256 byte). Den har inte kopierats till GitHub.
-2. Kommunnamn saknas som verifierad crosswalk i det befintliga kundflödet. Skapa en separat auktoritativ, versionssatt kommunkod–kommunnamn-referens innan dropdownen byggs.
+2. Kommunnamn saknas som verifierad crosswalk i det befintliga kundflödet. Skapa en separat auktoritativ, versionssatt kommunkod–kommunnamn-referens innan dropdownen byggs. En möjlig officiell källa är Lantmäteriets **Kommun, Län och Rike Direkt** (OAPIF) eller Nedladdning (STAC); produktspecifikationen anger fyrsiffrig `kommunkod` och `beslutat namn`. Datamängdens specifikation är fortfarande märkt Test och åtkomst på användarens konto har inte verifierats. Se https://geotorget.lantmateriet.se/geodataprodukter/kommun-lan-rike-direkt-api och https://www.lantmateriet.se/sv/nationella-geodataplattformen/datamangder/kommun-lan-och-rike/.
 3. Bygg kompakt sökindex eller server-side API från GeoPackage. Exponera aldrig STAC-autentisering i webbläsaren och publicera inte nationella GeoPackage-filen på Pages.
 4. Integrera därefter kommunväljare och ortnamnsautocomplete i både `skogskoll/index.html` och `docs/skogskoll/index.html`. Visa attribution och markera att punkten är en kartografisk textplacering; låt användaren justera punkten innan bevakningen sparas.
 5. Verifiera att befintlig radie-/Supabase-logik fungerar oförändrad och testa på mobil samt publicerad Pages.
