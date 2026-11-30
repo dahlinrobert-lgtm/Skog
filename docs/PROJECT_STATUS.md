@@ -144,3 +144,9 @@ PR [#633](https://github.com/dahlinrobert-lgtm/Skog/pull/633) och privata projek
 CI verifierat före merge: private Project manager tests #132, private Synthetic append-only tests #114, Skog Website JavaScript syntax #307, Snapshot storage tests #562 och Skogskoll AI project manager run #26 – samtliga success.
 
 Livepublicering av ny payload och autentiserad browser-rendering återstår att verifiera. Backloggen förblir enda sanningskällan; ingen ny lagrings- eller behörighetsmodell infördes.
+
+
+## Namnstatus – uppdatering 2026-12-01
+
+PR [#854](https://github.com/dahlinrobert-lgtm/Skog/pull/854) har infört Skogssikt som synligt produktnamn på de publika kundsidorna och i navigationen. PR:n mergades 2026-11-30 i commit `5519f3b6fb5848d1687ff933dab8180c2c92e8ce`; de sju kopplade Actions-körningarna avslutades med success. Denna projektstatusfil är en historisk baslinje från 2026-11-18 och ska inte läsas som ett aktuellt fullständigt nuläge.\n
+Den interna namn- och beroendemigreringen är inte färdig. Skog är dataplattformen; Skogssikt är kundprodukten. Äldre `Skogskoll`-namn i tekniska identifierare, kataloger, URL:er och historik behålls tills separat kompatibilitetsplan och verifiering finns. Följ [issue #853](https://github.com/dahlinrobert-lgtm/Skog/issues/853).\n
