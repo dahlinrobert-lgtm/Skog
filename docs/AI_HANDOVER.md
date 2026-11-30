@@ -3627,3 +3627,13 @@ Användaren testade "Visa i kartan" efter PR #840. Kartan visades inte; kundsida
 Kodgranskning visar att kundsidan laddade Leaflet som ESM via esm.sh och skapade kartinstansen utan ett initialt kartläge (`L.map("customerMap")`) innan cirkel/polygon och kartlager lades till. Felet uppträder i Leaflet vid kart-/lagerinitiering. Orsaken är ännu inte live-verifierad isolerat, men implementationen ändras för att använda Leaflets officiella UMD-script och initiera kartan med `setView(initialCenter, 10)` innan lager läggs till.
 
 PR under arbete: `fix/skogskoll-leaflet-map-initialization`. Den uppdaterar både källsidan och publicerade Pages-sidan samt UI-testet. Vänta på CI och Pages-publicering och upprepa därefter live-testet. Uppdatering av bevakning och namnvalidering är live-verifierade; kartvisning är ännu inte verifierad.
+
+## 2026-11-30 – Liveverifierad kundkarta efter PR #843
+
+Användaren har efter publicering testat "Visa i kartan" för bevakningsområdet `ändrad område`. Skärmbilden visar att OpenStreetMap-underlaget laddas, att Leaflet-kartan visas och att bevakningsområdet återges som en cirkel. Kartans statusrad anger `Visar: ändrad område. Kartunderlag © OpenStreetMap.`
+
+Detta verifierar att kartvisningen fungerar i den publicerade kundmiljön efter PR #843. Tidigare Leaflet-felet `this._map is undefined` är därmed löst i det testade cirkelfallet.
+
+**Liveverifierat hittills:** skapa/lista, redigera och spara namn, avvisa tomt/blankt namn samt visa ett cirkulärt bevakningsområde på kundkartan.
+
+**Kvar före kundpilot:** verifiera att uppdaterat namn finns kvar efter omladdning (om inte redan separat bekräftat), slutförd borttagning samt tvåkontos-RLS: konto B ska inte kunna läsa, ändra eller ta bort konto A:s bevakningsområden. Test av polygon på kundkartan är inte dokumenterat som livegenomfört.

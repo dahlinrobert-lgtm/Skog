@@ -158,3 +158,14 @@ CI på PR-head: Customer UI tests #660 och source probe #333 = success.
 Efter PR #840 rapporterade användaren felet `can't access property "layerPointToLatLng", this._map is undefined` vid "Visa i kartan". Kodgranskning visar att Leaflet importerades via esm.sh och kartan skapades utan initial `setView` innan kartlager tillfördes. Korrigeringen i branch `fix/skogskoll-leaflet-map-initialization` byter till officiellt Leaflet UMD-script, initierar kartan med ett initialt center/zoom och därefter lägger till cirkel/polygon. Detta är en sannolik rotorsaksåtgärd, inte ännu live-verifierad.
 
 Efter CI och Pages-publicering behöver användaren upprepa karttestet. Kartvisning är ännu inte verifierad.
+
+## Liveverifiering – kundkartan fungerar (2026-11-30)
+
+Användaren har efter PR #843 testat "Visa i kartan" för `ändrad område`. Skärmbilden visar OpenStreetMap-kartunderlag, Leaflet-kontroller och bevakningsområdet som en cirkel. Statusraden visar `Visar: ändrad område. Kartunderlag © OpenStreetMap.`
+
+Kundkartan är därmed live-verifierad för cirkulärt bevakningsområde efter korrigeringen i PR #843. Polygonvisning är inte live-verifierad i denna testomgång.
+
+Kvar att testa:
+1. Att det uppdaterade namnet finns kvar efter sidomladdning.
+2. Slutförd borttagning och att posten försvinner ur kontots lista.
+3. Tvåkontos-RLS: konto B får inte läsa, ändra eller ta bort konto A:s bevakningsområden.
