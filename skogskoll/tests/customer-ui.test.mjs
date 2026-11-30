@@ -66,3 +66,17 @@ test("auth actions validate credentials before calling Supabase", () => {
   assert.ok(signUp.indexOf("readAuthCredentials()") < signUp.indexOf("supabase.auth.signUp"));
   assert.match(signUp, /if\(!credentials\)return/);
 });
+
+
+test("deleting the mapped watch area clears only that area from the customer map", () => {
+  for (const html of [sourceHtml, publishedHtml]) {
+    assert.match(html, /let customerMap=null,customerMapLayer=null,customerMapAreaId=null,leafletPromise=null/);
+    assert.match(html, /customerMapAreaId=area\.id/);
+    assert.match(html, /if\(customerMapAreaId===area\.id\)/);
+    assert.match(html, /customerMap\.removeLayer\(customerMapLayer\)/);
+    assert.match(html, /customerMapLayer=null/);
+    assert.match(html, /customerMapAreaId=null/);
+    assert.match(html, /Bevakningen har tagits bort\. Kartan har uppdaterats\./);
+    assert.match(html, /Kunde inte ta bort bevakningen:/);
+  }
+});
