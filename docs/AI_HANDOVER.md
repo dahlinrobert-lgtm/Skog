@@ -3652,22 +3652,29 @@ Regressionstest finns för både källsidan och publicerad kundsida. Main-kontro
 
 Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärna genom att först välja kommun och därefter ortnamn. Samma ortnamn kan förekomma i flera kommuner och flera ortnamnsposter kan finnas inom samma kommun.
 
-**GitHub main kontrollerad:** `docs/AI_HANDOVER.md`, `docs/SKOGSKOLL_SOURCE_STATUS.md`, `docs/SKOGSKOLL_DATA_OVERVIEW.md`; main HEAD vid arbetets start var `e45b809a4d772003b3c178245118ce0814c4bf55`. Kundformuläret finns i `skogskoll/index.html` och publicerad kopia i `docs/skogskoll/index.html`; befintlig radie-/Supabase-modell lagrar WGS84-punkt och radie och ska återanvändas.
+**GitHub main kontrollerad:** `docs/AI_HANDOVER.md`, `docs/SKOGSKOLL_SOURCE_STATUS.md`, `docs/SKOGSKOLL_DATA_OVERVIEW.md`. PR #847 är mergad 2026-11-30 kl. 21:55:20 UTC i commit `c2bb2380c845135b5cb2978adf0397f8210f4610`.
 
-**Rättighetsgranskning:** Ortnamn Nedladdning, vektor är avgiftsfri och omfattas av CC BY 4.0 enligt Lantmäteriets användningsvillkor för värdefulla datamängder (DNR LM2025/009266, version 1.0). Kommersiell användning, bearbetning och spridning är tillåten med produktnamn, ©Lantmäteriet, uppgift om bearbetning och CC BY 4.0. Se `docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md`. Bedömningen gäller endast Ortnamn-produkten.
+**Rättighetsgranskning:** Ortnamn Nedladdning, vektor omfattas av CC BY 4.0 enligt Lantmäteriets användningsvillkor för värdefulla datamängder (DNR LM2025/009266, version 1.0). Kommersiell användning, bearbetning och spridning är tillåten med produktnamn, ©Lantmäteriet, uppgift om bearbetning och CC BY 4.0. Bedömningen gäller endast Ortnamn-produkten.
 
-**Implementation i PR-grenen `feat/ortnamn-place-search-core`:**
+**Implementation i PR #847:**
 - `skogskoll/src/ortnamn-search.mjs`: ren domänmodul för accentokänslig sökning, kommunlista, kommunfiltrering, dubbletthantering och explicita tillstånd `choose_municipality`, `choose_place`, `ready` och `no_results`.
-- `skogskoll/tests/ortnamn-search.test.mjs`: syntetiska tester för namn som förekommer i flera kommuner, flera poster inom samma kommun, svenska diakritiska tecken och ogiltiga koordinater.
-- Modulen accepterar bara WGS84-koordinater. Backend måste transformera EPSG:3006 till EPSG:4326 och leverera ett auktoritativt kommunnamn. Den använder inte `lopnummer` eller `source_row_index` som beständig identitet.
+- `skogskoll/tests/ortnamn-search.test.mjs`: 11 syntetiska regressionstester; lokal körning passerade 11/11.
+- Modulen accepterar bara WGS84-koordinater. Backend måste transformera EPSG:3006 till EPSG:4326. Den använder inte `lopnummer` eller `source_row_index` som beständig identitet.
+
+**Ny verifiering av källdata 2026-11-30:**
+- OneDrive ZIP hämtad read-only: `Skogskoll/lantmateriet/ortnamn/source-2026-11-13/ortnamn_se.zip`, 58 553 634 byte, SHA-256 `dced7cba816d84596dddb1c5721acfa1757967ff6dfab433fb1cfa2efc29718c`.
+- Extraherad GeoPackage: 156 000 256 byte, SHA-256 `3a3d26bc3ec95142f47208cc6afaff45a70e5ee04417f770d058777a5465a92d`.
+- Read-only-inspektion: 990 073 Point-objekt, EPSG:3006, 290 unika kommunkoder (alla fyrsiffriga, inga null), 13 råa `detaljtyp`-värden, 0 null/tomma/ogiltiga geometrier.
+- SCB:s officiella kommunförteckning 2026 är versionerad i `data-platform/reference/municipality_codes_scb_2026.csv` (290 poster, CC0). Kommunkodsmängden matchar exakt de 290 koderna i Ortnamn-filen; inga saknade eller extra koder.
+- `scripts/build_ortnamn_search_index.py` bygger gzip-komprimerade per-kommunpartitioner med WGS84-koordinater, SCB-namn och manifest. Syntetiska tester finns i `tests/test_build_ortnamn_search_index.py`.
 
 **Viktiga begränsningar och kvarstående arbete:**
-1. OneDrive-källfilen finns i `Skogskoll/lantmateriet/ortnamn/source-2026-11-13/extracted/ortnamn_se.gpkg` (156 000 256 byte). Den har inte kopierats till GitHub.
-2. Kommunnamn saknas som verifierad crosswalk i det befintliga kundflödet. Skapa en separat auktoritativ, versionssatt kommunkod–kommunnamn-referens innan dropdownen byggs. En möjlig officiell källa är Lantmäteriets **Kommun, Län och Rike Direkt** (OAPIF) eller Nedladdning (STAC); produktspecifikationen anger fyrsiffrig `kommunkod` och `beslutat namn`. Datamängdens specifikation är fortfarande märkt Test och åtkomst på användarens konto har inte verifierats. Se https://geotorget.lantmateriet.se/geodataprodukter/kommun-lan-rike-direkt-api och https://www.lantmateriet.se/sv/nationella-geodataplattformen/datamangder/kommun-lan-och-rike/.
-3. Bygg kompakt sökindex eller server-side API från GeoPackage. Exponera aldrig STAC-autentisering i webbläsaren och publicera inte nationella GeoPackage-filen på Pages.
-4. Integrera därefter kommunväljare och ortnamnsautocomplete i både `skogskoll/index.html` och `docs/skogskoll/index.html`. Visa attribution och markera att punkten är en kartografisk textplacering; låt användaren justera punkten innan bevakningen sparas.
+1. Källfilen ligger kvar i OneDrive; varken GeoPackage eller byggt sökindex ska checkas in i GitHub eller publiceras i Pages.
+2. Kör byggskriptet mot den faktiska GeoPackage-filen och verifiera 290 partitioner, totalt 990 073 poster, SHA-256 och komprimerad storlek. Kontrollera särskilt Luleå 2580 och några andra kommuner mot originalet.
+3. Välj privat server-side lagring/API för indexet efter arkitektur- och kostnadsbedömning. Ingen endpoint eller hosting har ännu aktiverats.
+4. Integrera därefter kommunväljare och ortnamnsautocomplete i både `skogskoll/index.html` och `docs/skogskoll/index.html`. Visa Lantmäteriet-attribution och markera att punkten är kartografisk textplacering; låt användaren justera punkten innan bevakningen sparas.
 5. Verifiera att befintlig radie-/Supabase-logik fungerar oförändrad och testa på mobil samt publicerad Pages.
 
-**Status:** Domänmodul och syntetiska regressionstester tillagda i PR-gren; ingen kund-UI, endpoint eller live datahämtning har aktiverats ännu.
+**Status:** PR #847 är mergad. SCB-crosswalk och indexbyggare är tillagda i nästa PR-gren. Kund-UI, serverendpoint och publicering är ännu inte implementerade.
 
-**Verifiering och åtkomst vid senaste uppdatering:** De 11 nya Node-testerna kördes lokalt med Node 22.16.0 och passerade (11/11). GitHub Actions för aktuell PR-head var ännu `in_progress` vid kontrollen. OneDrive-listning bekräftade att GeoPackage-filen finns på angiven sökväg, men försök att hämta råfilen via OneDrive-connectorn gav HTTP 403 (`Database Is Read Only`). Filens innehåll har därför inte lästs eller ändrats i denna session; användaren kan behöva tillhandahålla en lokal/åtkomlig export eller återställa connectorns läsbehörighet inför indexbygget.
+**Åtkomstnotering:** OneDrive-fetchen av den extraherade 156 MB GeoPackage-filen överskred connectorns gräns på 100 MiB, men original-ZIP-filen på 58,6 MB kunde hämtas via dess WebDAV-länk. Detta är inte ett kvarstående 403/behörighetsproblem.
