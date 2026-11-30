@@ -144,11 +144,10 @@ Ordningen kan ändras efter användarvärde, beroenden, kvalitet, driftkostnad o
 
 | Källspår | Föreslagen modul/version | Roll | Öppna frågor |
 |---|---|---|---|
-| Lantmäteriet Ortnamn | Trafik v1.3 | Kompletterande | Geokodning/platsreferens; egen registerpost och exakta användningsvillkor behöver hanteras |
 | Rovbase | Vilt v1.1, kandidat | Primär historisk källa | Kvalitetsvalidering, koordinatsystem, rättigheter och återkommande uttag ej verifierade |
 | Brottsplatskartan | Trafik v1.3, kandidat | Primär händelsekälla | Separat insamlings- och historikspår från Polisens officiella API |
 
-De tre kandidatspåren ingår inte i de 53 klassificerade registerposterna. De ska inte få påhittade source_id eller betraktas som produktionsklara.
+De två återstående kandidatspåren ingår inte i de 54 klassificerade registerposterna. Ortnamn är nu registrerad separat som `lantmateriet.ortnamn`; dess kundvisning är villkorad av korrekt CC BY 4.0-attribution och den exakta produktens omfattning. Den är inte produktionsintegrerad.
 
 ## 6. Kompletterande källrelationer och beroenden
 
