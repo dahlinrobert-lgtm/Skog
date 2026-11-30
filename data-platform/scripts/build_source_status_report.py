@@ -95,7 +95,7 @@ def build_report(data: dict[str, Any]) -> str:
     operational = [s for s in sources if isinstance(s.get("operations"), dict)]
     unassessed = len(sources) - len(operational)
     lines = [
-        "# Skogskoll – automatisk status för datakällor",
+        "# Skog / Skogssikt – automatisk status för datakällor",
         "",
         f"**Register kontrollerat:** {md(data.get('registry_checked_on', 'Ej angivet'))}  ",
         f"**Underlag:** data-platform/config/sources.yml",
