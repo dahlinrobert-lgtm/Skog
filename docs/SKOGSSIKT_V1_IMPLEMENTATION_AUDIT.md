@@ -1,16 +1,20 @@
 # Skogssikt v1.0 – kodbaserad kundflödesinventering
 
-**Granskad mot:** `main`, commit `36927c61a8d32af09e1476995790118b37a7c614` (2026-11-30)  
-**Omfattning:** Kundfrontend, bevakningsområden, matchning, historik/feed, Supabase-gräns och testtäckning.  
+**Granskad mot:** `main`, efter PR #829 (merge commit `7e7619431a8ea90f411a200986a31a77716b1475`) den 2026-11-30  
+**Omfattning:** Kundfrontend, Auth/CRUD, bevakningsområden, worker/ingestion, matchning, historik/feed, rättigheter och testtäckning. Se även [verifierbar v1.0-specifikation](SKOGSSIKT_V1_SPECIFICATION.md).  
 **Ändringstyp:** Dokumentation och arkitekturverifiering. Ingen applikationskod, databas eller driftkonfiguration ändrad.
 
 ## 1. Sammanfattande bedömning
 
-Skogskoll har en fungerande lokal prototyp för att skapa, spara, redigera, ta bort och förhandsvisa bevakningsområden. Databasmodell, ägarbaserad RLS, PostGIS-matchnings-RPC och server-side worker-/snapshotgrund finns också i repot och har dokumenterade tester i den separata `skogskoll-test`-miljön.
+Skogssikt har nu ett kundflöde med Supabase Auth och ett repository för autentiserad CRUD mot den befintliga `watch_areas`-tabellen. Ägargränsen bygger på Auth-sessionen och befintlig RLS. PR #828 är mergad; Customer UI tests #634 och source probe #324 passerade på PR-head. PR #829 har därefter uppdaterat dokumentationen.
 
-Kundfrontend är däremot inte ansluten till Supabase. Den använder fortfarande LocalStorage och syntetiska observationer. Ingen verifierad kedja finns från en komplett worker-scan via PostGIS-matchning till en kundsynlig aktivitet eller leverans av e-post/push.
+Detta är en teknisk grund, inte en verifierad livekundtjänst. Supabase Dashboard-konfiguration, live Auth, e-postbekräftelse, faktisk CRUD och isolering mellan två riktiga konton återstår. Bevakningsområdenas "Visa i kartan" är ännu en statusplatshållare; ingen riktig kundkarta finns.
 
-**Slutsats:** återanvänd befintlig UI-prototyp, `watch_areas`, `source_observations`, `source_observation_history`, snapshot-envelope och PostGIS-RPC. Nästa tekniska leverans bör vara en avgränsad, autentiserad bevakningsområdesintegration mot `skogskoll-test`, inte en ny datamodell eller parallell insamlare.
+Kundens dag-för-dag-flöde är ett tomt/frånkopplat skal. Lokal syntetisk matchningspreview och lokala aviseringspreferenser finns kvar, men ingen riktig kundfeed, historisk matchning eller e-post-/pushleverans är ansluten.
+
+Serverbaserad ingestion, append-only observation history, snapshot-envelope och en service-role-begränsad PostGIS-RPC finns. Worker-körvägen är manuell och opt-in, inte schemalagd. RPC:n matchar nuvarande observationer men skapar inte kundhändelser. Den historiska feeden kräver en server-side läsmodell som återanvänder befintliga historik- och snapshotstrukturer.
+
+**Lanseringsspärr:** källstatusrapporten anger 0 källor uttryckligen godkända för kundvisning. Skogsstyrelsens avverkningsanmälningar väntar fortfarande på lagerkontroll. Inga verkliga avverkningsanmälningar får visas eller aviseras innan exakt produkt/lager har dokumenterat godkännande.
 
 ## 2. Kundfrontend – verifierat nuläge
 
@@ -36,13 +40,26 @@ Granskade filer:
 - Kundnavigation utan länkar till interna Skog-sidor.
 - Delade CSS-token och app-shell-stilar har redan införts.
 
-### Inte anslutet
+### Anslutet efter PR #828
 
-Granskning av `skogskoll/index.html` fann ingen Supabase-klient, `createClient`, `fetch()`, Authorization-header eller referens till DB-tabellerna `watch_areas`/`alert_events`. Sidan importerar endast `createLocalMatchPreview` från den lokala modulen. Sökning i repot fann endast worker-konfiguration med `SUPABASE_URL` och `SUPABASE_SERVICE_ROLE_KEY`; ingen frontend-variabel eller anon/publishable key-konfiguration hittades. Den syntetiska worker-smoketestkoden kontrollerar hosten `jdfekakdxmltaccslrkp.supabase.co`, men det är inte en färdig eller verifierad browserkonfiguration.
+- Supabase JS `2.86.0` laddas från versionspinnad ESM-import.
+- Kundklienten använder projektets publishable key; ingen service-role-nyckel finns i klienten.
+- E-post/lösenordsregistrering, inloggning, sessionsåterställning och utloggning finns.
+- `createWatchAreaRepository` hanterar list/create/update/delete mot `watch_areas`.
+- `user_id` hämtas via `auth.getUser()`; RLS är den auktoritativa ägargränsen.
+- Kundens sparade bevakningslista hämtas från databasen efter inloggning.
 
-Områden och preferenser sparas med `localStorage`. Matchningsförhandsvisningen läser lokala mock-observationer. Den skickar inga anrop till Supabase och skapar inga aviseringar.
+### Fortfarande inte anslutet eller liveverifierat
 
-`toDatabaseArea(area, userId)` i `watch-area-preview.mjs` mappar redan radie till GeoJSON Point + `radius_m`, och polygon till GeoJSON-geometri + null `radius_m`. Den är en ren mappningsfunktion, inte en databasadapter; kundsidan anropar den inte och inget `userId` hämtas från en autentiserad session.
+- Supabase Dashboard: Email-provider/signup, Site URL, redirect allowlist och e-postbekräftelse.
+- Live signup/login/session/CRUD mot `skogskoll-test` och tvåkontos-RLS.
+- Kundkarta: "Visa i kartan" visar endast ett statusmeddelande.
+- Kundfeed: dag-för-dag-vyn visar ett tomt läge; ingen feed-API eller server-side läsmodell finns.
+- Historik: lokal syntetisk preview, inte verkliga historikposter.
+- E-post/push: lokala önskemål, ingen leverans.
+- Pausa/återaktivera bevakning: databasen har `enabled`, men kundgränssnittet saknar en färdig kontroll.
+
+Lokal matchningspreview och lokala preferenser ska hållas åtskilda från serverlagrade bevakningsområden. Demoobjekt får aldrig blandas in i kundens riktiga lista eller feed.
 
 ### Status per funktion
 
@@ -52,11 +69,11 @@ Områden och preferenser sparas med `localStorage`. Matchningsförhandsvisningen
 | Lista/redigera/ta bort lokala områden | Implementerat lokalt |
 | Geometrivalidering i prototyp | Implementerat, grundläggande |
 | Mappa område till DB-format | Ren funktion + enhetstest |
-| Autentisering och session | Saknas/inte verifierat i kundfrontend |
-| Spara/hämta egna områden i Supabase | Saknas i kundfrontend |
-| Kundkarta som visar sparat område | Inte ansluten |
-| Kundfeed från riktiga observationer | Inte ansluten |
-| E-post/push | Inte anslutet |
+| Autentisering och session | Implementerat i klientkod; liveinställningar ej verifierade |
+| Spara/hämta egna områden i Supabase | Repository + UI-koppling implementerad; live CRUD ej verifierad |
+| Kundkarta som visar sparat område | Inte implementerad; statusplatshållare |
+| Kundfeed från riktiga observationer | Inte implementerad; tomt flöde |
+| E-post/push | Inte anslutet; lokala preferenser endast |
 
 ## 3. Databas och integrationsgränser
 
@@ -103,22 +120,23 @@ Befintliga testfiler täcker:
 
 Workflow `.github/workflows/skogskoll-source-probe.yml` kör `node --test skogskoll/tests/*.test.mjs`, SQL-strukturkontroller och syntaxkontroll av kundsidans inline-script, utöver read-only källprober.
 
-**Vad denna granskning verifierar:** testernas existens och vad de är skrivna att kontrollera, samt dokumenterade tidigare resultat från `skogskoll-test`.
+**CI verifierad för PR #828:** Customer UI tests #634 och Skogskoll source probe #324 avslutades `success` för PR-head `50bdaed4d7e33ce13f5111e0ab80a98f83bfebb0`. PR #828 mergades i commit `7f23a8f2ef9e591ac0e950894340e798f28d0131`.
 
-**Vad denna granskning inte verifierar:** att testerna kördes på den aktuella main-committen, att autentisering fungerar i en riktig webbläsarsession, att kundens CRUD fungerar mot Supabase, eller att hela worker→matchning→feed→leverans fungerar live. GitHub Actions kunde inte startas via den tillgängliga åtgärden i denna granskning.
+**Verifieringsgräns:** dessa CI-resultat och mockade repositorytester bevisar inte live Auth, Dashboard-konfiguration, e-postbekräftelse, live CRUD eller tvåkontos-RLS. Befintligt SQL-test kontrollerar grants, ägarbaserad läsning och nekad främmande INSERT i en transaktion, men inte fullständigt tvåkontos UPDATE/DELETE i den hostade miljön. Worker-/DB-tester och dokumenterade tidigare smoke-resultat är inte bevis för en aktiv schemalagd ingestion eller kundfeed.
 
 ## 5. Minsta säkra integrationsordning
 
-### Steg A – autentiserad bevakningsområdespersistens (nästa implementation)
+### Steg A – slutför liveverifiering och kundens områdeshantering
 
-1. Bekräfta att testprojektets URL är `https://jdfekakdxmltaccslrkp.supabase.co` (hosten finns i den syntetiska worker-smoketesten) och bestäm hur URL + publik anon/publishable key ska tillföras Pages-klienten utan hemligheter i Git. Ingen service-role-nyckel i klienten. Ingen anon/publishable key hittades i repot.
-2. Verifiera auth/sessionflöde i `skogskoll-test`.
-3. Lägg till ett litet klient-/repositorylager för `watch_areas`; återanvänd `toDatabaseArea` och befintlig tabell/RLS.
-4. Koppla befintliga skapa/lista/redigera/pausa/ta bort-kontroller till CRUD.
-5. Behåll lokal prototyp endast som uttryckligt demo-/fallbackläge; blanda aldrig lokala testområden med riktiga kundområden.
-6. Lägg till integrationstester för ägare A/B, CRUD, ogiltig geometri, session som saknas/upphör och nätverksfel.
+PR #828 har implementerat auth och CRUD i koden. Nästa steg är inte att skapa ett nytt repository eller en ny tabell, utan att verifiera den befintliga integrationen:
 
-Acceptans: inloggad användare kan skapa, läsa, uppdatera, inaktivera och ta bort egna områden i testinstansen; annan användare kan inte läsa eller ändra dem; inga service-role-hemligheter finns i klientkod eller byggartefakter.
+1. Kontrollera Email-provider/signup, Site URL, redirect allowlist och e-postbekräftelse i Supabase Dashboard enligt `SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
+2. Genomför live signup/login/confirmation/logout och faktisk list/create/update/delete i `skogskoll-test`.
+3. Testa två separata användare: A får inte läsa, uppdatera eller ta bort B:s bevakningar; testa även främmande INSERT och omvänd riktning.
+4. Komplettera UI och tester för paus/återaktivering via befintligt `enabled`-fält, flera bevakningar, session som saknas/upphör, nätverksfel och delete utan träff.
+5. Behåll lokal syntetisk preview separat och märk testläget tydligt.
+
+Acceptans: live auth och CRUD fungerar i testmiljön, ägarisolering är bevisad med två konton, och inga service-role-hemligheter exponeras i klient eller browsertrafik.
 
 ### Steg B – kundfeedens läsmodell
 
@@ -163,3 +181,16 @@ Detta är ännu inte en verifierad liveintegration. Auth-provider, signup, e-pos
 PR #828 är mergad i `main` (merge commit `7f23a8f2ef9e591ac0e950894340e798f28d0131`). GitHub Actions för PR-head avslutades med success: Skogskoll customer UI tests #634 och Skogskoll source probe #324.
 
 Detta verifierar automatiserade tester och source probe, men inte Supabase Auth-konfiguration i Dashboard eller live-CRUD/RLS med två separata användare. Dessa livekontroller är fortsatt obligatoriska före kundpilot. Kundvisning av avverkningsanmälningar och kundaviseringar är fortsatt avstängda.
+
+
+## 7. Uppdaterad v1.0-specifikation (2026-11-30)
+
+Den sammanhållna, verifierbara kravbilden finns i [SKOGSSIKT_V1_SPECIFICATION.md](SKOGSSIKT_V1_SPECIFICATION.md). Den skiljer mellan:
+- befintlig kundkonto-/bevakningsområdesimplementation,
+- worker och källornas fullständighet,
+- historisk matchning och kundfeed,
+- rättighetsgrind för exakt produkt/lager,
+- kart-, historik- och aviseringsfunktioner,
+- lanseringsacceptans och ordningsföljd.
+
+Viktigaste beslutet är att ingen riktig avverkningsanmälan får visas i kundflödet innan källstatus och snapshot-envelope har uttryckligt godkännande. Den nuvarande källstatusrapporten anger noll godkända källor för kundvisning.
