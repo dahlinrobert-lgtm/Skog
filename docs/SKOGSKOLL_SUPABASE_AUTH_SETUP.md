@@ -118,14 +118,16 @@ Kvar att verifiera:
 4. Tvåkontos-RLS – konto B ska inte kunna läsa, ändra eller ta bort konto A:s post.
 
 
-## UI-fel rapporterade och korrigering under arbete – 2026-11-30
+## Redigering och kundkarta implementerade – PR #840 (2026-11-30)
 
-Användaren rapporterade att redigering inte fungerade och att "Visa i kartan" inte visade en karta. Kodgranskning bekräftade att kartfunktionen var en avsiktlig placeholder och att redigeringsläget saknade tydlig UI-återkoppling (spara-knappen behöll texten "Spara bevakning" och det fanns ingen avbryt-funktion).
+PR [#840](https://github.com/dahlinrobert-lgtm/Skog/pull/840) är mergad till main (merge commit `d1054d5734859079a5cb113a92372b55ab624418`).
 
-Korrigering i PR `fix/skogskoll-watch-area-edit-map`:
-- tydligt redigeringsläge med knappen "Spara ändringar" och "Avbryt redigering"
-- Leaflet-kundkarta med OpenStreetMap-underlag för cirklar och GeoJSON Polygon/MultiPolygon
-- kartan visas på kundsidan och öppnar inte interna Skog-sidor
-- riktade UI-tester för redigeringsflöde och kartvisning
+- Redigeringsläge med "Spara ändringar" och "Avbryt redigering".
+- Leaflet-kundkarta med OpenStreetMap-underlag för cirklar och GeoJSON Polygon/MultiPolygon.
+- Kartan visas i kundsidan och öppnar inte interna Skog-sidor.
+- UI-tester för redigeringsflöde och kartvisning.
 
-Invänta godkända CI-körningar och Pages-publicering innan live-test. Borttagning är inte bekräftad av användaren: skärmbilden visade endast bekräftelsedialogen. Tvåkontos-RLS återstår.
+GitHub Actions på PR-head: Customer UI tests #654 och source probe #331 = success.
+
+**Detta är kod- och CI-verifiering, inte liveverifiering.** Efter Pages-publicering ska uppdatering, persistens, faktisk kartladdning/-visning och borttagning testas. Tvåkontos-RLS återstår.
+
