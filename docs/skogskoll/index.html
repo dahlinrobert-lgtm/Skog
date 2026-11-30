@@ -225,6 +225,31 @@ async function refreshRemoteAreas(){
  remoteAreas=rows;
  renderAreas();
 }
+function readAuthCredentials(){
+ const email=byId("authEmail").value.trim();
+ const password=byId("authPassword").value;
+ if(!email){
+  byId("authStatus").textContent="Ange din e-postadress.";
+  byId("authEmail").focus();
+  return null;
+ }
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  byId("authStatus").textContent="Ange en giltig e-postadress.";
+  byId("authEmail").focus();
+  return null;
+ }
+ if(!password){
+  byId("authStatus").textContent="Ange ditt lösenord.";
+  byId("authPassword").focus();
+  return null;
+ }
+ if(password.length<8){
+  byId("authStatus").textContent="Lösenordet måste innehålla minst 8 tecken.";
+  byId("authPassword").focus();
+  return null;
+ }
+ return {email,password};
+}
 function renderAuth(session){
  currentSession=session;
  byId("signOut").hidden=!session;
@@ -235,13 +260,17 @@ function renderAuth(session){
  byId("areaStatus").textContent=session?"Bevakningar sparas till ditt konto i testdatabasen.":"Logga in för att spara bevakningsområden.";
 }
 byId("signIn").addEventListener("click",async()=>{
+ const credentials=readAuthCredentials();
+ if(!credentials)return;
  byId("authStatus").textContent="Loggar in…";
- const {error}=await supabase.auth.signInWithPassword({email:byId("authEmail").value.trim(),password:byId("authPassword").value});
+ const {error}=await supabase.auth.signInWithPassword(credentials);
  if(error){byId("authStatus").textContent="Inloggningen misslyckades: "+error.message;return}
 });
 byId("signUp").addEventListener("click",async()=>{
+ const credentials=readAuthCredentials();
+ if(!credentials)return;
  byId("authStatus").textContent="Skapar konto…";
- const {data,error}=await supabase.auth.signUp({email:byId("authEmail").value.trim(),password:byId("authPassword").value,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+ const {data,error}=await supabase.auth.signUp({email:credentials.email,password:credentials.password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
  if(error){byId("authStatus").textContent="Kunde inte skapa konto: "+error.message;return}
  byId("authStatus").textContent=data.session?"Kontot skapades och du är inloggad.":"Kontot skapades. Kontrollera e-posten för att bekräfta kontot och logga sedan in.";
 });
