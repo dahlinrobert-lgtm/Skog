@@ -228,3 +228,19 @@ Föreslagen migration 006 på branch `fix/skogskoll-explicit-api-grants-rls-2026
 - `source_observations`, `source_observation_history`, `scan_seen_ids` och `snapshot_envelopes`: inga direkta API-privilegier; snapshotregistret förblir append-only och RPC-skyddat.
 
 Nytt SQL-test kontrollerar privilegier, ägarisolering och workerläsning med ROLLBACK. Migrationen är ännu inte applicerad i Supabase-testprojektet och får inte beskrivas som produktionssatt. Kundfeed, källvisning och e-post/push förblir avstängda.
+
+
+## 10. Uppdaterad kodverifiering – kundfrontend och v1.0-integration (2026-11-30)
+
+Den separata kodgranskningen finns i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md). Den uppdaterar delar av nulägesbeskrivningen ovan, som ursprungligen granskades 2026-11-22.
+
+- Kundsidan har nu delad CSS-grund i `assets/css/tokens.css` och `assets/css/app-shell.css`, kundnavigation och ett dag-för-dag-feed-skal med tydligt frånkopplat/tomt läge. Detta är redan implementerat; bygg inte om det som nästa steg.
+- `index.html` använder fortfarande LocalStorage för bevakningsområden och preferenser samt syntetiska observationer via `createLocalMatchPreview`. Ingen Supabase-klient, auth-session, DB-fetch eller Authorization-header finns i kundsidan.
+- `toDatabaseArea` mappar redan radie/polygon till DB-format men används inte i ett beständigt kund-API.
+- `watch_areas` och ägarbaserad RLS + migration 006 ger grund för autentiserad CRUD. Klientens user_id måste skyddas av auth-session/RLS.
+- Migration 004:s PostGIS-RPC matchar current-state-observationer och skapar inte alerts. Den är service-role-only.
+- `source_observation_history` är befintlig historik. `alert_events` är kanal-/leveransorienterad, inte i sig ett komplett aktivitetsflöde.
+- Historisk feed kräver en server-side läsmodell som kopplar historikens geometri/tid till bevakningsområden och snapshot-/rättighetsevidens. Återanvänd befintlig historik; skapa inte parallell historiktabell utan särskild motivering.
+- Kund-UI-, geometri-, preview-, SQL- och worker-tester finns. Granskningen har verifierat testdefinitionerna men inte kört aktuell Actions-pipeline eller live kundflöde.
+
+**Nästa konkreta implementation:** autentiserad bevakningsområdes-CRUD mot `skogskoll-test` genom ett litet klient-/repositorylager, med befintlig `watch_areas`, RLS och `toDatabaseArea`. Behåll lokal demo tydligt separerad. Ingen service-role-nyckel i frontend. Därefter designas feed-läsmodellen mot change-feed-kontraktet. Kundvisning/avisering för avverkningsanmälningar är fortsatt spärrad tills exakt käll-/produktbedömning är dokumenterad.
