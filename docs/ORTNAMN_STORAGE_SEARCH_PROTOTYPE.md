@@ -25,7 +25,7 @@ reference-data/
   ortnamn/
     <index-version>/
       manifest.json
-      municipalities/
+      places/
         2580.json.gz
 ```
 
