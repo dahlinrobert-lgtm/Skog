@@ -298,11 +298,11 @@ Rättighetsunderlaget för den exakta Ortnamn-produkten finns i `docs/source-rig
 ### Prototypgrindar
 
 1. **Klart:** privat bucket `reference-data` skapad i `skogskoll-test` via migration `create_private_reference_data_bucket` (version `20261130223123`). Verifierat `public=false`, filstorleksgräns ej satt, MIME allowlist för JSON/gzip. Inga `storage.objects`-policies finns; direkt klientåtkomst är därmed inte beviljad. Edge Function ska läsa server-side efter JWT-verifiering.
-2. Ladda endast upp en kommunpartition (2580) och dess manifest i en testversion; kontrollera SHA-256 mot lokalt byggresultat och bevara objektet immutabelt genom versionssatt path.
+2. **Förberett, ej uppladdat:** testartefakten `20261130-lulea-test` innehåller manifest och Luleåpartition (6 239 poster). Partitionens SHA-256 är `77f9b5c5d0369a9919422fd0ab3fe373ff48d16fd4e866833a88675873a45785`. Paketet finns som `ortnamn-lulea-test-upload.zip`; ladda upp dess två filer till versionssatt path och läs tillbaka för verifiering.
 3. Bevisa nekad anon/public access och lyckad autentiserad Edge Function-åtkomst.
 4. Testa kommunfiltrerat sök, globalt sök, accentnormalisering, dubbletter, gränsfall, ogiltiga indata, tomma träffar och resultatgräns.
 5. Mät svarstid, bytes, cachebeteende och kostnad. Globalt sök över 290 gzip-partitioner är en öppen prestandafråga.
 6. Först efter godkända tester får hela indexet laddas upp och kund-UI integreras. Ingen kund-UI eller GitHub Pages-publicering av indexfiler i denna prototyp.
 
-**Status 2026-11-30:** Privat bucket är skapad och verifierad i testprojektet. Ingen Edge Function, indexuppladdning eller kundintegration har skapats. Denna sektion dokumenterar föreslagen prototyp och verifierat nuläge, inte driftsatt funktion.
+**Status 2026-11-30:** Privat bucket är skapad och verifierad i testprojektet. Luleå-testartefakten är byggd och lokalt kontrollerad men ännu inte uppladdad. Ingen Edge Function eller kundintegration har skapats. Denna sektion dokumenterar föreslagen prototyp och verifierat nuläge, inte driftsatt funktion.
 
