@@ -38,7 +38,7 @@ Granskade filer:
 
 ### Inte anslutet
 
-Granskning av `skogskoll/index.html` fann ingen Supabase-klient, `createClient`, `fetch()`, Authorization-header eller referens till DB-tabellerna `watch_areas`/`alert_events`. Sidan importerar endast `createLocalMatchPreview` från den lokala modulen.
+Granskning av `skogskoll/index.html` fann ingen Supabase-klient, `createClient`, `fetch()`, Authorization-header eller referens till DB-tabellerna `watch_areas`/`alert_events`. Sidan importerar endast `createLocalMatchPreview` från den lokala modulen. Sökning i repot fann endast worker-konfiguration med `SUPABASE_URL` och `SUPABASE_SERVICE_ROLE_KEY`; ingen frontend-variabel eller anon/publishable key-konfiguration hittades. Den syntetiska worker-smoketestkoden kontrollerar hosten `jdfekakdxmltaccslrkp.supabase.co`, men det är inte en färdig eller verifierad browserkonfiguration.
 
 Områden och preferenser sparas med `localStorage`. Matchningsförhandsvisningen läser lokala mock-observationer. Den skickar inga anrop till Supabase och skapar inga aviseringar.
 
@@ -111,7 +111,7 @@ Workflow `.github/workflows/skogskoll-source-probe.yml` kör `node --test skogsk
 
 ### Steg A – autentiserad bevakningsområdespersistens (nästa implementation)
 
-1. Fastställ var Supabase-projektets publika URL och anon/publishable key ska konfigureras utan att lägga hemligheter i GitHub Pages. Ingen service-role-nyckel i klienten.
+1. Bekräfta att testprojektets URL är `https://jdfekakdxmltaccslrkp.supabase.co` (hosten finns i den syntetiska worker-smoketesten) och bestäm hur URL + publik anon/publishable key ska tillföras Pages-klienten utan hemligheter i Git. Ingen service-role-nyckel i klienten. Ingen anon/publishable key hittades i repot.
 2. Verifiera auth/sessionflöde i `skogskoll-test`.
 3. Lägg till ett litet klient-/repositorylager för `watch_areas`; återanvänd `toDatabaseArea` och befintlig tabell/RLS.
 4. Koppla befintliga skapa/lista/redigera/pausa/ta bort-kontroller till CRUD.
