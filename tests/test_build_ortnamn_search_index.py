@@ -45,13 +45,13 @@ class OrtnamnSearchIndexBuilderTests(unittest.TestCase):
         with gzip.open(output / "places" / "2580.json.gz", "rt", encoding="utf-8") as stream:
             records = json.load(stream)
         self.assertEqual(len(records), 2)
-        self.assertEqual(records[0]["name"], "Sunderbyn")
-        self.assertEqual(records[0]["municipalityCode"], "2580")
-        self.assertEqual(records[0]["municipalityName"], "Luleå")
-        self.assertGreater(records[0]["longitude"], 10)
-        self.assertLess(records[0]["longitude"], 30)
-        self.assertGreater(records[0]["latitude"], 50)
-        self.assertLess(records[0]["latitude"], 70)
+        sunderbyn = next(record for record in records if record["name"] == "Sunderbyn")
+        self.assertEqual(sunderbyn["municipalityCode"], "2580")
+        self.assertEqual(sunderbyn["municipalityName"], "Luleå")
+        self.assertGreater(sunderbyn["longitude"], 10)
+        self.assertLess(sunderbyn["longitude"], 30)
+        self.assertGreater(sunderbyn["latitude"], 50)
+        self.assertLess(sunderbyn["latitude"], 70)
         self.assertEqual(manifest["source"]["coordinateSemantics"], "cartographic_label_position")
 
     def test_fails_closed_when_crosswalk_does_not_cover_source_codes(self):
