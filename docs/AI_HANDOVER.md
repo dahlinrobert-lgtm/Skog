@@ -3534,3 +3534,12 @@ Projektet `skogskoll-test` har kontrollerats visuellt i Supabase Dashboard. Se `
 Detta är en manuell visuell kontroll av konfigurationsvärden, inte ett liveprov av mejlleverans, bekräftelselänk, session eller databasåtkomst. Ingen användare har registrerats i denna kontroll och inga bevakningsområden har skapats.
 
 **Nästa konkreta steg:** genomför en kontrollerad registrering med en testadress som användaren har åtkomst till. Bekräfta att mejlet kommer fram, öppna länken och kontrollera att den landar på kundsidan. Logga därefter in och testa att en bevakning kan skapas, listas, uppdateras och tas bort. Efter första kontot skapas ett separat andra testkonto för RLS-isolering. Dela aldrig lösenord eller engångskoder i chatten.
+
+
+## 2026-11-30 – Auth-formulär: validering före Supabase-anrop
+
+Efter att den nya kundsidan publicerats visade användarens skärmbild feltexten `Anonymous sign-ins are disabled` vid registrering och tomma e-post-/lösenordsfält. Dashboard hade tidigare verifierats med Email-provider och signup aktiverade, Confirm email aktiverat och anonymous sign-ins avstängt.
+
+Kodgranskningen visade att fälten låg utanför ett HTML `form`; `required`-attributen gav därför ingen inbyggd formulärvalidering innan knappens JavaScript-handler kördes. Korrigering görs för att stoppa tom/ogiltig e-post och tomt/kort lösenord lokalt före både signup och login. Anonymous sign-ins ska förbli avstängt.
+
+**Nästa steg:** kör Customer UI-testerna, merga korrigeringen och invänta Pages-deploy. Därefter prova registrering med ifylld testadress och lösenord på minst 8 tecken. Bekräfta mejlet och testa login. Om Supabase fortfarande returnerar fel med ifyllda uppgifter, samla den exakta feltexten och felsök projekt-/API-konfigurationen; ändra inte anonymous sign-ins som workaround.
