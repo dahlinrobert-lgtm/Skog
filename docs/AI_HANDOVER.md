@@ -3515,3 +3515,22 @@ Google Workspace Business Starter är valt som framtida e-postlösning för `sko
 4. Jämför därefter den befintliga nationella manifestkedjan med Skogskolls worker och snapshot-envelope. Välj återanvändning/adapter innan någon ny pipeline eller feedkod byggs.
 
 Ingen källvisning, kundavisering, produktionsingestion eller DNS-ändring aktiveras av dokumentationsarbetet.
+
+
+## 2026-11-30 – Supabase Auth Dashboard manuellt verifierad
+
+Projektet `skogskoll-test` har kontrollerats visuellt i Supabase Dashboard. Se `docs/SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
+
+**Verifierade Dashboard-värden:**
+- Email-provider enabled.
+- Allow new users to sign up enabled.
+- Confirm email enabled.
+- Secure email change enabled.
+- Minimum password length 8.
+- Magic links/email OTP enabled.
+- Manual linking och anonymous sign-ins disabled.
+- Site URL och Redirect URL båda satta till `https://dahlinrobert-lgtm.github.io/Skog/skogskoll/`.
+
+Detta är en manuell visuell kontroll av konfigurationsvärden, inte ett liveprov av mejlleverans, bekräftelselänk, session eller databasåtkomst. Ingen användare har registrerats i denna kontroll och inga bevakningsområden har skapats.
+
+**Nästa konkreta steg:** genomför en kontrollerad registrering med en testadress som användaren har åtkomst till. Bekräfta att mejlet kommer fram, öppna länken och kontrollera att den landar på kundsidan. Logga därefter in och testa att en bevakning kan skapas, listas, uppdateras och tas bort. Efter första kontot skapas ett separat andra testkonto för RLS-isolering. Dela aldrig lösenord eller engångskoder i chatten.

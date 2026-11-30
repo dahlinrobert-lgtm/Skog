@@ -51,8 +51,8 @@ Granskade filer:
 
 ### Fortfarande inte anslutet eller liveverifierat
 
-- Supabase Dashboard: Email-provider/signup, Site URL, redirect allowlist och e-postbekräftelse.
-- Live signup/login/session/CRUD mot `skogskoll-test` och tvåkontos-RLS.
+- Dashboardinställningar för Email-provider/signup, Site URL, redirect allowlist och e-postbekräftelse har manuellt verifierats 2026-11-30; se `SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
+- Live signup/login/session/CRUD mot `skogskoll-test` och tvåkontos-RLS är fortfarande inte verifierade.
 - Kundkarta: "Visa i kartan" visar endast ett statusmeddelande.
 - Kundfeed: dag-för-dag-vyn visar ett tomt läge; ingen feed-API eller server-side läsmodell finns.
 - Historik: lokal syntetisk preview, inte verkliga historikposter.
@@ -130,7 +130,7 @@ Workflow `.github/workflows/skogskoll-source-probe.yml` kör `node --test skogsk
 
 PR #828 har implementerat auth och CRUD i koden. Nästa steg är inte att skapa ett nytt repository eller en ny tabell, utan att verifiera den befintliga integrationen:
 
-1. Kontrollera Email-provider/signup, Site URL, redirect allowlist och e-postbekräftelse i Supabase Dashboard enligt `SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
+1. Dashboardinställningarna är manuellt verifierade; använd `SKOGSKOLL_SUPABASE_AUTH_SETUP.md` som registrerad konfiguration.
 2. Genomför live signup/login/confirmation/logout och faktisk list/create/update/delete i `skogskoll-test`.
 3. Testa två separata användare: A får inte läsa, uppdatera eller ta bort B:s bevakningar; testa även främmande INSERT och omvänd riktning.
 4. Komplettera UI och tester för paus/återaktivering via befintligt `enabled`-fält, flera bevakningar, session som saknas/upphör, nätverksfel och delete utan träff.
