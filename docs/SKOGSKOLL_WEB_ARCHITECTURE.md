@@ -243,4 +243,15 @@ Den separata kodgranskningen finns i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOG
 - Historisk feed kräver en server-side läsmodell som kopplar historikens geometri/tid till bevakningsområden och snapshot-/rättighetsevidens. Återanvänd befintlig historik; skapa inte parallell historiktabell utan särskild motivering.
 - Kund-UI-, geometri-, preview-, SQL- och worker-tester finns. Granskningen har verifierat testdefinitionerna men inte kört aktuell Actions-pipeline eller live kundflöde.
 
-**Nästa konkreta implementation:** autentiserad bevakningsområdes-CRUD mot `skogskoll-test` genom ett litet klient-/repositorylager, med befintlig `watch_areas`, RLS och `toDatabaseArea`. Behåll lokal demo tydligt separerad. Ingen service-role-nyckel i frontend. Därefter designas feed-läsmodellen mot change-feed-kontraktet. Kundvisning/avisering för avverkningsanmälningar är fortsatt spärrad tills exakt käll-/produktbedömning är dokumenterad.
+**Implementationsstatus:** PR #828 implementerar autentiserad bevakningsområdes-CRUD mot `skogskoll-test` med befintlig `watch_areas`, RLS och `toDatabaseArea`. CI och live Auth/tvåkontos-RLS är ännu inte verifierade. Nästa steg är att slutföra dessa kontroller. Därefter designas feed-läsmodellen mot change-feed-kontraktet. Kundvisning/avisering för avverkningsanmälningar är fortsatt spärrad tills exakt käll-/produktbedömning är dokumenterad.
+
+
+## Supabase Auth och kundägda bevakningsområden (2026-11-30, under verifiering)
+
+Den statiska kundsidan använder en versionspinnad Supabase JS-klient med projektets publika publishable key. Auth-sessionen lagras/återställs av Supabase-klienten. Registrering, e-post/lösenordsinloggning och utloggning finns i kundsidans kontoavsnitt.
+
+`skogskoll/src/watch-area-repository.mjs` är kundklientadaptern för CRUD mot `public.watch_areas`. Den kräver en giltig användare via `auth.getUser()`, härleder `user_id` från sessionen och översätter appens radie-/polygonmodell till databasens GeoJSON-geometri. Uppdatering och borttagning begränsas till radens UUID; ägarskap verkställs av RLS. Ingen service-role-nyckel används i webbläsaren.
+
+Lokal matchningspreview och aviseringspreferenser är fortfarande separata prototypfunktioner i localStorage. Flöde, historik, källobservationer, matchnings-RPC och larm är fortsatt avstängda.
+
+**Verifieringsstatus:** adaptertester finns, men live Auth, Dashboard redirect-/providerkonfiguration och RLS med två användare måste verifieras före kundpilot.

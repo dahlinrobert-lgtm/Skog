@@ -3479,12 +3479,24 @@ Källregistret har kompletterats med `product_priority`, `product_role`, `produc
 Klassificeringen omfattar de 53 befintliga posterna. Ortnamn, Rovbase och Brottsplatskartan är separata kandidatspår som ännu saknar egna poster. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan konsolidering. Releaseplacering är inte ett tekniskt eller juridiskt klartecken.
 
 
-## 2026-11-30 – Skogssikt v1.0 kundflödesinventering
+## 2026-11-30 – Skogssikt v1.0 kundflöde och Supabase-integration
 
-Kodbaserad inventering av kundfrontend och integrationsgränser dokumenterad i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md). Kundsidan har lokalt skapa/lista/redigera/ta bort för radie och GeoJSON-polygon, lokala preferenser, syntetisk matchningspreview, kundnavigation och dag-för-dag-feed-skal. CSS-token och app-shell finns redan. Kundfrontend saknar däremot Supabase-klient, autentisering/session och nätverksanrop; all bevakningspersistens sker i LocalStorage.
+Kodbaserad inventering finns i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md). Kundsidan har flöde, karta, bevakningsområden och konto. PR #828 på separat branch implementerar Supabase Auth och autentiserad CRUD mot befintlig `watch_areas`-tabell med migration 006 och ägar-RLS. Kundklienten använder publishable key; ingen service-role-nyckel exponeras. Repository-adaptern härleder `user_id` från den autentiserade sessionen.
 
-DB-grunden finns: `watch_areas` med ägar-RLS och migration 006, PostGIS-matchnings-RPC i migration 004, current state + append-only `source_observation_history`, snapshot-envelope och `alert_events`/`push_subscriptions`. Matchnings-RPC:n är read-only och service-role-only; den skapar inte alerts. `alert_events` är kanal-/leveransorienterad och inte ett komplett aktivitetsflöde. Historisk kundfeed behöver en server-side läsmodell över befintlig historik och bevakningsområden, utan parallell historikmodell.
+Lokal syntetisk matchningspreview och aviseringspreferenser hålls åtskilda från serverlagrade bevakningsområden. Flöde, historik, källobservationer, matchnings-RPC och kundaviseringar är fortsatt avstängda.
 
-**Nästa konkreta steg:** implementera autentiserad CRUD för bevakningsområden mot den separata `skogskoll-test`-instansen via ett litet klient-/repositorylager och befintlig `watch_areas`/RLS. Återanvänd `toDatabaseArea`; håll demo-LocalStorage tydligt separerad. Förutsättning: bekräfta testprojektets URL `https://jdfekakdxmltaccslrkp.supabase.co` (hosten finns i den syntetiska worker-smoketesten) och verifiera hur publik anon/publishable key ska tillföras Pages-klienten; någon sådan frontend-konfiguration hittades inte. Endast worker-konfiguration med service-role finns dokumenterad, och den får aldrig exponeras. Därefter definieras historisk feed-läsmodell mot change-feed-kontraktet. Inga kundaviseringar eller kundvisning aktiveras före rättighetsbesked för exakt datalager.
+**Ej verifierat:** GitHub Actions för PR #828, Supabase Auth-provider/signup/redirect-konfiguration, live CRUD och RLS med två separata testkonton. Se [Supabase Auth setup](SKOGSKOLL_SUPABASE_AUTH_SETUP.md).
 
-**Verifieringsgräns:** granskningen har läst kod och testdefinitioner på main. Den har inte kört GitHub Actions på aktuell commit, gjort live auth/CRUD mot Supabase eller verifierat worker→matchning→feed→leverans end-to-end.
+**Nästa konkreta steg:** verifiera PR #828:s CI och kodgranskning. Därefter kontrollera Auth-inställningarna i `skogskoll-test` och genomför tvåkontostest innan kundpilot.
+
+## 2026-11-30 – Skogssikt v1: Supabase Auth och bevakningsområden (PR under verifiering)
+
+- Utvecklingsbranch: `feat/skogssikt-supabase-auth-watch-areas`.
+- Kundklienten använder Supabase JS `2.86.0` via versionspinnad ESM-import och projektets publika publishable key. Ingen service-role-nyckel finns i klienten.
+- Kontoformulär för e-post/lösenord, registrering, inloggning, sessionsåterställning och utloggning är implementerade. Redirect för e-postbekräftelse pekar mot aktuell kundsida; Supabase Dashboard måste konfigureras med motsvarande Site URL/Redirect URL.
+- Ny `skogskoll/src/watch-area-repository.mjs` hanterar list/create/update/delete för `watch_areas`. `user_id` hämtas från `auth.getUser()`; RLS är fortsatt auktoritativ ägargräns.
+- Kundsidans bevakningslista är kopplad till databasen efter inloggning. Lokal syntetisk matchningspreview och aviseringspreferenser ligger kvar separat i localStorage.
+- Nytt test: `skogskoll/tests/watch-area-repository.test.mjs`. Ny guide: `docs/SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
+- **Ej verifierat:** Dashboard-inställningar, live-inloggning, tvåkontos-RLS, e-postbekräftelse och faktisk CRUD mot `skogskoll-test`. CI-resultat inväntas.
+- Ingen kundvisning av avverkningsanmälningar, matchnings-RPC eller e-post-/pushaviseringar aktiveras.
+- **Nästa steg:** granska PR/CI, verifiera Auth-inställningarna och genomför tvåkontostest i `skogskoll-test`.
