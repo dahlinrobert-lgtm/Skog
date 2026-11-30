@@ -43,7 +43,8 @@ test("watch-area edit mode exposes an explicit save and cancel flow", () => {
 
 test("saved watch areas render on the customer map without opening internal Skog pages", () => {
   assert.match(publishedHtml, /id="customerMap"/);
-  assert.match(publishedHtml, /import\("https:\/\/esm\.sh\/leaflet@1\.9\.4"\)/);
+  assert.match(publishedHtml, /script\.src="https:\/\/unpkg\.com\/leaflet@1\.9\.4\/dist\/leaflet\.js"/);
+  assert.match(publishedHtml, /L\.map\("customerMap"\)\.setView\(initialCenter,10\)/);
   assert.match(publishedHtml, /L\.circle\(\[area\.center\[1\],area\.center\[0\]\]/);
   assert.match(publishedHtml, /L\.geoJSON\(area\.geometry/);
   assert.doesNotMatch(publishedHtml, /window\.open|docs\/karta\.html/);

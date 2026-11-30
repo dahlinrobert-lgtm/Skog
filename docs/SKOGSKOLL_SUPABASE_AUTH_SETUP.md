@@ -144,3 +144,10 @@ Kvar att testa:
 2. Faktisk kartladdning och visning av område.
 3. Slutförd borttagning.
 4. Tvåkontos-RLS-isolering.
+
+
+## Kundkarta – fel observerat och korrigering under arbete (2026-11-30)
+
+Efter PR #840 rapporterade användaren felet `can't access property "layerPointToLatLng", this._map is undefined` vid "Visa i kartan". Kodgranskning visar att Leaflet importerades via esm.sh och kartan skapades utan initial `setView` innan kartlager tillfördes. Korrigeringen i branch `fix/skogskoll-leaflet-map-initialization` byter till officiellt Leaflet UMD-script, initierar kartan med ett initialt center/zoom och därefter lägger till cirkel/polygon. Detta är en sannolik rotorsaksåtgärd, inte ännu live-verifierad.
+
+Efter CI och Pages-publicering behöver användaren upprepa karttestet. Kartvisning är ännu inte verifierad.

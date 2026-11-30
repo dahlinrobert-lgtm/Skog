@@ -3605,3 +3605,12 @@ Användaren testade redigering av ett befintligt cirkulärt bevakningsområde ef
 **Verifierat live hittills:** skapa, lista, återläsning efter sidomladdning, uppdatering av namn samt validering av tomt/blankt namn.
 
 **Kvar:** kontrollera uppdaterat namn efter sidomladdning, testa faktisk kartvisning efter PR #840, slutföra borttagning och verifiera tvåkontos-RLS. Borttagning är fortfarande inte bekräftad; tidigare skärmbild visade endast bekräftelsedialogen.
+
+
+## 2026-11-30 – Kundkarta: livefel vid Leaflet-initiering och korrigering under arbete
+
+Användaren testade "Visa i kartan" efter PR #840. Kartan visades inte; kundsidan rapporterade `can't access property "layerPointToLatLng", this._map is undefined`.
+
+Kodgranskning visar att kundsidan laddade Leaflet som ESM via esm.sh och skapade kartinstansen utan ett initialt kartläge (`L.map("customerMap")`) innan cirkel/polygon och kartlager lades till. Felet uppträder i Leaflet vid kart-/lagerinitiering. Orsaken är ännu inte live-verifierad isolerat, men implementationen ändras för att använda Leaflets officiella UMD-script och initiera kartan med `setView(initialCenter, 10)` innan lager läggs till.
+
+PR under arbete: `fix/skogskoll-leaflet-map-initialization`. Den uppdaterar både källsidan och publicerade Pages-sidan samt UI-testet. Vänta på CI och Pages-publicering och upprepa därefter live-testet. Uppdatering av bevakning och namnvalidering är live-verifierade; kartvisning är ännu inte verifierad.

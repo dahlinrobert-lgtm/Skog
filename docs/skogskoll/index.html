@@ -163,27 +163,42 @@ function loadArea(area){
 }
 function toggleType(){const polygon=byId("areaType").value==="polygon";byId("radiusFields").hidden=polygon;byId("polygonFields").hidden=!polygon}
 let customerMap=null,customerMapLayer=null,leafletPromise=null;
+function loadLeaflet(){
+ if(window.L)return Promise.resolve(window.L);
+ leafletPromise??=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  script.crossOrigin="anonymous";
+  script.onload=()=>window.L?resolve(window.L):reject(new Error("Leaflet laddades men kartbiblioteket saknas."));
+  script.onerror=()=>reject(new Error("Kunde inte hämta Leaflet från kartleverantören."));
+  document.head.appendChild(script);
+ });
+ return leafletPromise;
+}
 async function mapArea(area){
  byId("mapStatus").textContent="Laddar karta…";
  try{
-  leafletPromise??=import("https://esm.sh/leaflet@1.9.4");
-  const leafletModule=await leafletPromise;
-  const L=leafletModule.default??leafletModule;
+  const L=await loadLeaflet();
+  const initialCenter=area.type==="radius"
+   ?[area.center[1],area.center[0]]
+   :L.geoJSON(area.geometry).getBounds().getCenter();
   if(!customerMap){
    byId("customerMap").innerHTML="";
-   customerMap=L.map("customerMap");
+   customerMap=L.map("customerMap").setView(initialCenter,10);
    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(customerMap);
   }
   if(customerMapLayer)customerMap.removeLayer(customerMapLayer);
   if(area.type==="radius"){
-   customerMapLayer=L.circle([area.center[1],area.center[0]],{radius:area.radiusM,color:"#176b42",fillColor:"#2e9b65",fillOpacity:.18,weight:2}).addTo(customerMap);
+   customerMapLayer=L.circle([area.center[1],area.center[0]],{radius:area.radiusM,color:"#176b42",fillColor:"#2e9b65",fillOpacity:.18,weight:2});
   }else{
-   customerMapLayer=L.geoJSON(area.geometry,{style:{color:"#176b42",fillColor:"#2e9b65",fillOpacity:.18,weight:2}}).addTo(customerMap);
+   customerMapLayer=L.geoJSON(area.geometry,{style:{color:"#176b42",fillColor:"#2e9b65",fillOpacity:.18,weight:2}});
   }
-  customerMap.fitBounds(customerMapLayer.getBounds().pad(.2));
+  customerMapLayer.addTo(customerMap);
+  const bounds=customerMapLayer.getBounds();
+  if(bounds.isValid())customerMap.fitBounds(bounds.pad(.2),{maxZoom:14});
   byId("mapStatus").textContent="Visar: "+area.name+". Kartunderlag © OpenStreetMap.";
   byId("map-preview").scrollIntoView({behavior:"smooth",block:"start"});
-  setTimeout(()=>customerMap.invalidateSize(),150);
+  requestAnimationFrame(()=>customerMap.invalidateSize());
  }catch(error){
   byId("mapStatus").textContent="Kartan kunde inte laddas: "+error.message;
   throw error;
