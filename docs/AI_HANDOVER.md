@@ -3680,11 +3680,17 @@ Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärn
 
 **Åtkomstnotering:** OneDrive-fetchen av den extraherade 156 MB GeoPackage-filen överskred connectorns gräns på 100 MiB, men original-ZIP-filen på 58,6 MB kunde hämtas via dess WebDAV-länk. Detta är inte ett kvarstående 403/behörighetsproblem.
 
+## 2026-11-30 – Ortnamn privat Storage: testbucket skapad
+
+Efter PR #850 skapades den privata Storage-bucketen `reference-data` i `skogskoll-test` via migration `create_private_reference_data_bucket` (version `20261130223123`). Liveverifiering: bucket finns, `public=false`, tillåtna MIME-typer är JSON och gzip, ingen filstorleksgräns är satt. `storage.objects` saknar policies; inga direkta klientoperationer har beviljats. Ingen fil har laddats upp och ingen Edge Function har skapats. Supabase dokumentation bekräftar att privata buckets skyddas av RLS och att serverns service key kringgår RLS; den ska därför endast användas i Edge Function efter separat JWT-verifiering.
+
+**Viktig path-korrigering:** byggskriptet skapar `manifest.json` och `places/<kommunkod>.json.gz`, inte `municipalities/<kommunkod>.json.gz`. Testobjektets avsedda sökväg ska därför vara `ortnamn/<index-version>/places/2580.json.gz`.
+
 ## 2026-11-30 – Ortnamn privat Storage/Edge Function: liveinventering och nästa steg
 
-Supabase-integrationen har verifierat det aktiva testprojektet `skogskoll-test` (ref `jdfekakdxmltaccslrkp`, `eu-west-1`, PostgreSQL 17.12). Inventeringen visade 0 Edge Functions, 0 registrerade migrationer i Supabase-migrationsvyn och 0 Storage-buckets/objekt. Befintliga kund-, observations- och historiktabeller ska inte återanvändas för ortnamnsposter. Ingen liveändring har gjorts.
+Supabase-integrationen har verifierat det aktiva testprojektet `skogskoll-test` (ref `jdfekakdxmltaccslrkp`, `eu-west-1`, PostgreSQL 17.12). Efter bucketmigreringen finns en privat bucket `reference-data`; 0 Edge Functions finns och inga objekt har laddats upp. Befintliga kund-, observations- och historiktabeller ska inte återanvändas för ortnamnsposter.
 
 Supabase Security Advisor rapporterar kritisk RLS-avvikelse på `public.spatial_ref_sys` samt varningar för publikt exekverbara SECURITY DEFINER-funktioner. Detta är separat säkerhetsarbete och får inte auto-remedieras utan konsekvens-/policybedömning.
 
-**Nästa konkreta steg:** skapa en isolerad prototyp med privat Storage-bucket, en enda Luleåpartition (2580) + manifest och autentiserad Edge Function. Verifiera SHA-256, anon-denial, autentiserad läsning, sökresultat/dubbletter och global sökprestanda innan hela indexet eller kund-UI ansluts. Se `SKOGSKOLL_WEB_ARCHITECTURE.md` avsnitt 13 och den separata prototypbeskrivningen när den skapats.
+**Nästa konkreta steg:** tillgängliggör lokalt byggda `manifest.json` och `places/2580.json.gz` för uppladdning till privat bucket. Därefter implementeras och testas Edge Function innan deployment. Verifiera SHA-256, anon-denial, autentiserad läsning, sökresultat/dubbletter och global sökprestanda innan hela indexet eller kund-UI ansluts. Se `SKOGSKOLL_WEB_ARCHITECTURE.md` avsnitt 13 och den separata prototypbeskrivningen när den skapats.
 
