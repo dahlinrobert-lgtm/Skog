@@ -489,7 +489,7 @@ sources:
       evidence_reference: "docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md; OneDrive Skogskoll/lantmateriet/ortnamn/source-2026-11-13; authenticated STAC download and read-only GeoPackage inspection"
     notes:
       - "The national source GeoPackage is retained in OneDrive; do not commit the 156 MB GeoPackage or the national source ZIP to Git."
-      - "kommunkod is a four-digit string. Municipality display names require a separate authoritative, versioned crosswalk."
+      - "kommunkod is a four-digit string. Municipality names use the versioned SCB 2026 crosswalk in data-platform/reference/municipality_codes_scb_2026.csv; revalidate the code set when refreshing Ortnamn or the crosswalk."
       - "Preserve detailtyp as a source code until the current official code list has been verified."
       - "Do not use lopnummer or source_row_index as a persistent application identifier."
       - "Coordinates are cartographic label placements. They are not locality boundaries, guaranteed centres, property locations or incident coordinates."
