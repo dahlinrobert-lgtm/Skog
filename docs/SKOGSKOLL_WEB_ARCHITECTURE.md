@@ -257,3 +257,20 @@ Lokal matchningspreview och aviseringspreferenser är fortfarande separata proto
 **Merge/CI:** implementationen är mergad via PR #828 i commit `7f23a8f2ef9e591ac0e950894340e798f28d0131`. Customer UI tests #634 och source probe #324 passerade på PR-head.
 
 **Verifieringsstatus:** live Auth, Dashboard redirect-/providerkonfiguration och RLS med två användare måste fortfarande verifieras före kundpilot.
+
+
+## 12. Ortnamnssökning – kommunfilter och servergräns (2026-11-30)
+
+Lantmäteriet Ortnamn Nedladdning, vektor kan användas som kompletterande platsreferens i bevakningsformuläret. Sökningen ska ske i två steg: kommunval (valfritt initialt) och ortnamnssökning inom vald kommun. Om användaren söker utan kommun och samma namn finns i flera kommuner ska klienten kräva kommunval. Om flera poster finns inom samma kommun ska klienten visa separata alternativ med kommunnamn, källans `detaljtyp` och tydlig geografisk kontext; den får aldrig välja första träffen automatiskt.
+
+En testbar domänmodul finns i `skogskoll/src/ortnamn-search.mjs`. Den är ren klient-/domänlogik och gör ingen nätverksåtkomst. Den förutsätter att en kontrollerad backend levererar:
+- auktoritativt fyrsiffrigt kommunkodvärde och kommunnamn från en separat, versionssatt crosswalk,
+- ortnamn och rå `detaljtyp`,
+- koordinater transformerade från EPSG:3006 till WGS84/EPSG:4326,
+- käll-/produktversion och attribution.
+
+STAC-credentials och källhämtning ligger server-side. Den nationella GeoPackage-filen ska inte publiceras i GitHub Pages. Ortnamnspunkter avser kartografisk textplacering, inte garanterat ortscentrum eller ortsgräns. När en träff väljs fylls radieformulärets koordinater; användaren ska kunna justera punkten innan befintlig radie-/Supabase-sparning används.
+
+Rättighetsunderlaget för den exakta Ortnamn-produkten finns i `docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md`. CC BY 4.0 kräver produktnamn, ©Lantmäteriet, uppgift om bearbetning och licens vid spridning. Detta gäller inte andra Lantmäteriet-produkter eller bakgrundskartor.
+
+**Nästa steg:** skapa kommunkod–kommunnamn-crosswalk, bygga kompakt server-side sökindex/API, testa EPSG-transformation mot kontrollpunkter och därefter koppla UI:t.
