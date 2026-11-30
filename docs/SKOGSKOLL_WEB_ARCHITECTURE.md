@@ -243,7 +243,7 @@ Den separata kodgranskningen finns i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOG
 - Historisk feed kräver en server-side läsmodell som kopplar historikens geometri/tid till bevakningsområden och snapshot-/rättighetsevidens. Återanvänd befintlig historik; skapa inte parallell historiktabell utan särskild motivering.
 - Kund-UI-, geometri-, preview-, SQL- och worker-tester finns. Granskningen har verifierat testdefinitionerna men inte kört aktuell Actions-pipeline eller live kundflöde.
 
-**Nästa konkreta implementation:** autentiserad bevakningsområdes-CRUD mot `skogskoll-test` genom ett litet klient-/repositorylager, med befintlig `watch_areas`, RLS och `toDatabaseArea`. Behåll lokal demo tydligt separerad. Ingen service-role-nyckel i frontend. Därefter designas feed-läsmodellen mot change-feed-kontraktet. Kundvisning/avisering för avverkningsanmälningar är fortsatt spärrad tills exakt käll-/produktbedömning är dokumenterad.
+**Implementationsstatus:** PR #828 implementerar autentiserad bevakningsområdes-CRUD mot `skogskoll-test` med befintlig `watch_areas`, RLS och `toDatabaseArea`. CI och live Auth/tvåkontos-RLS är ännu inte verifierade. Nästa steg är att slutföra dessa kontroller. Därefter designas feed-läsmodellen mot change-feed-kontraktet. Kundvisning/avisering för avverkningsanmälningar är fortsatt spärrad tills exakt käll-/produktbedömning är dokumenterad.
 
 
 ## Supabase Auth och kundägda bevakningsområden (2026-11-30, under verifiering)
