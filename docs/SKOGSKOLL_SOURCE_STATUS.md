@@ -7,14 +7,14 @@
 
 ## Sammanfattning
 
-- Registrerade datakällor: **53**
-- Källor med operativ status: **16**
+- Registrerade datakällor: **54**
+- Källor med operativ status: **17**
 - Källor som ännu inte har operativ status: **37**
-- Åtkomst: Auktoriserad åtkomst använd: 1, Delvis verifierad: 5, Ej verifierad: 2, Teknisk probe: 1, Verifierad: 7
-- Snapshots: 30-dagars dagligt test: 1, Endast baslinje: 1, Inte startad: 4, Metadatabevakning behöver repareras: 1, Pilot: 9
-- Historik: Delvis historik: 6, Delvis historiskt arkiv: 1, Ej verifierad: 5, Endast metadataserie: 1, Ingen: 3
-- Kommersiellt: Inväntar produktvillkor: 1, Okänd: 2, Verifierad med källhänvisning: 2, Villkorad: 5, Villkorad av attribution/källomfattning: 1, Villkorad per handling/post: 1, Villkorad per produkt: 4
-- Kundvisning: Ej bedömd: 2, Inväntar dokumentgranskning: 1, Inväntar lagerkontroll: 2, Inväntar produktbedömning: 5, Inväntar produktbeskrivning: 1, Inväntar skriftligt/beställt scope: 1, Villkorad: 1, Villkorad av attribution/källomfattning: 3
+- Åtkomst: Auktoriserad åtkomst använd: 1, Delvis verifierad: 5, Ej verifierad: 2, Teknisk probe: 1, Verifierad: 8
+- Snapshots: 30-dagars dagligt test: 1, Endast baslinje: 2, Inte startad: 4, Metadatabevakning behöver repareras: 1, Pilot: 9
+- Historik: Delvis historik: 6, Delvis historiskt arkiv: 1, Ej verifierad: 5, Endast metadataserie: 1, Ingen: 4
+- Kommersiellt: Inväntar produktvillkor: 1, Okänd: 2, Verifierad med källhänvisning: 3, Villkorad: 5, Villkorad av attribution/källomfattning: 1, Villkorad per handling/post: 1, Villkorad per produkt: 4
+- Kundvisning: Ej bedömd: 2, Inväntar dokumentgranskning: 1, Inväntar lagerkontroll: 2, Inväntar produktbedömning: 5, Inväntar produktbeskrivning: 1, Inväntar skriftligt/beställt scope: 1, Villkorad: 1, Villkorad av attribution/källomfattning: 4
 - Uttryckligen godkända för kundvisning i registret: **0**
 
 ## Operativ status per datakälla
@@ -24,11 +24,12 @@
 | Skogsstyrelsen – avverkningsanmälningar | skogsstyrelsen.harvest_notifications | Verifierad | Pilot | Delvis historik | Villkorad | Inväntar lagerkontroll | 2026-11-15 |
 | Skogsstyrelsen – Samråd point, line and area layers | skogsstyrelsen.samrad | Verifierad | Pilot | Delvis historik | Villkorad | Inväntar lagerkontroll | 2026-11-14 |
 | Länsstyrelsen – offentliga diarier och ärendehandlingar | lansstyrelsen.public_diary | Delvis verifierad | Pilot | Delvis historik | Villkorad per handling/post | Inväntar dokumentgranskning | 2026-11-16 |
+| Lantmäteriet – Ortnamn Nedladdning, vektor | lantmateriet.ortnamn | Verifierad | Endast baslinje | Ingen | Verifierad med källhänvisning | Villkorad av attribution/källomfattning | 2026-11-30 |
 | SLU Torvkarta 1.0 – klassad och kontinuerlig | slu.peat_map.v1 | Verifierad | Pilot | Endast metadataserie | Verifierad med källhänvisning | Villkorad av attribution/källomfattning | 2026-11-14 |
 | Skogliga grunddata – Ståndortsindex SIS (gran och tall) | skogsstyrelsen.standortsindex_sis | Delvis verifierad | Metadatabevakning behöver repareras | Ej verifierad | Villkorad | Inväntar produktbeskrivning | 2026-11-26 |
 | Trafikverket – öppna data | trafikverket.open_data | Ej verifierad | Inte startad | Ej verifierad | Villkorad per produkt | Inväntar produktbedömning | 2026-11-14 |
 | Lantmäteriet – Fastighetsindelning Direkt (OAPIF) | lantmateriet.fastighetsindelning_direkt | Teknisk probe | Inte startad | Ingen | Inväntar produktvillkor | Inväntar skriftligt/beställt scope | 2026-11-14 |
-| Nationella Viltolycksrådet – historiska och löpande viltolyckor | nvr.wildlife_collisions | Auktoriserad åtkomst använd | 30-dagars dagligt test | Delvis historiskt arkiv | Villkorad | Villkorad | 2026-11-15 |
+| Nationella Viltolycksrådet – historiska och löpande viltolyckor | nvr.wildlife_collisions | Auktoriserad åtkomst använd | 30-dagars dagligt test | Delvis historiskt arkiv | Villkorad | Villkorad | 2026-11-29 |
 | Länsstyrelsernas Älgdata – avskjutning per älgförvaltningsområde | lansstyrelsen.elk_harvest_statistics | Verifierad | Pilot | Delvis historik | Verifierad med källhänvisning | Villkorad av attribution/källomfattning | 2026-11-25 |
 | Länsstyrelserna – nationella älgförvaltningsområden (JaktAdm) | lansstyrelsen.elk_afo_boundaries | Verifierad | Inte startad | Ingen | Villkorad av attribution/källomfattning | Villkorad av attribution/källomfattning | 2026-11-16 |
 | Trafikverket – Miljöwebb Landskap | trafikverket.miljoweb_landskap | Delvis verifierad | Pilot | Delvis historik | Villkorad per produkt | Inväntar produktbedömning | 2026-11-14 |
@@ -43,11 +44,12 @@
 - **Skogsstyrelsen – avverkningsanmälningar:** Verifiera komplett paginering och minst två kompletta jämförbara körningar; skilj nya anmälningar från äldre baslinje och bortfall.
 - **Skogsstyrelsen – Samråd point, line and area layers:** Verifiera fullständighet separat för punkt-, linje- och polygonlagren och fortsätt bevara dagliga snapshots.
 - **Länsstyrelsen – offentliga diarier och ärendehandlingar:** Upprepa en avgränsad, manuell månadskörning för att verifiera reproducerbarhet; dokumentera läns-/frasomfattning och utred Länsstyrelsens tekniska begränsningar innan återkommande drift. Granska dokument/bilagor separat från metadata.
+- **Lantmäteriet – Ortnamn Nedladdning, vektor:** The municipality-partitioned search index has been built and locally verified from the current source: 290 gzip partitions, 990073 features, 14.18 MB compressed payload plus manifest. Next assess private server-side hosting/API, access control, CORS and refresh cadence before uploading or exposing it. Do not publish the national GeoPackage or derived index in GitHub Pages; keep STAC credentials server-side.
 - **SLU Torvkarta 1.0 – klassad och kontinuerlig:** Fortsätt versions-/metadatasnapshots; spara SLU:s skriftliga besked och kontrollera den nya produktens licens vid publicering.
-- **Skogliga grunddata – Ståndortsindex SIS (gran och tall):** Verifiera schemalagd geodata-timeline-körning 2026-11-30 04:23 UTC efter PR-publiceringsfixen. Utred separat de äldre dokumenterade metadataövervakningsfelen 13–14 november; de är inte förklarade av de senare GH013-pushfelen.
+- **Skogliga grunddata – Ståndortsindex SIS (gran och tall):** Verifiera en schemalagd körning av poll-skogsstyrelsen-scan-metadata.yml efter POST-, felhanterings- och PR-publiceringsfixarna; ingen post-fix-schemakörning har identifierats i Actions-historiken efter 2026-11-15. Verifiera separat geodata-timeline-schemat 2026-11-30 04:23 UTC. Granska SIS-produktbeskrivningens licens-/erkännandesektion innan slutlig kommersiell bedömning.
 - **Trafikverket – öppna data:** Använd de tre separata produktposterna nedan för faktisk åtkomst, snapshotstatus, historik och rättighetsbedömning; uppdatera denna post endast om Trafikverket inför en ny gemensam produkt eller tjänst.
 - **Lantmäteriet – Fastighetsindelning Direkt (OAPIF):** Hämta och granska beslut/villkor för ärendena LM2026/171963 och LM2026/171968; verifiera kundvisning, lagring, historik och kommersiell användning.
-- **Nationella Viltolycksrådet – historiska och löpande viltolyckor:** Följ upp 30-dagarstestet och etablera en kontrollerad, skrivskyddad publiceringsendpoint för NVR-händelser med manifest, fullständighetsstatus och källhänvisning. Rådata får inte publiceras direkt från OneDrive eller GitHub Pages utan separat publiceringskontroll.
+- **Nationella Viltolycksrådet – historiska och löpande viltolyckor:** Fortsätt det avtalade 30-dagarstestet 2026-11-11–2026-12-10 utan att ändra produktionsimporten. I daily-observation/runs finns 10 sammanhängande arkiverade körningar 2026-11-20–29; kontrollera om körningar 2026-11-11–19 finns i annan arkivplats. DjurID 793921 (OlycksID 377670) finns 2026-11-20–22 men saknas i båda exporterna 2026-11-23–29; granska orsaken och behåll frånvaro som diagnostik, inte borttagning. Den dagliga deltafilen jämför bara mot föregående körning och visar därför inte fortsatt frånvaro efter första dagen. Rådata får inte publiceras utan separat publiceringskontroll.
 - **Länsstyrelsernas Älgdata – avskjutning per älgförvaltningsområde:** Continue immutable national snapshots in alg-grasmyr, link exact Actions run IDs for later complete batches in PM-027, and validate future comparable batches. Keep the row-level audit read-only; assess exact product scope and attribution before any Skog/Skogskoll integration.
 - **Länsstyrelserna – nationella älgförvaltningsområden (JaktAdm):** Retrieve the exact geodata metadata record when available and check for layer-specific restrictions; keep Länsstyrelsen attribution and do not offer raw geometry downloads.
 - **Trafikverket – Miljöwebb Landskap:** Verifiera vilka lager som ingår i Gräsmyr-piloten, kontrollera antal/geografisk täckning och spara senaste två kompletta snapshots med manifest och kontrollsummor.
@@ -55,7 +57,7 @@
 - **Trafikverket – NVDB vägnät och Lastkajen:** Dokumentera vilken NVDB-produktversion som finns lokalt, kontrollera Lastkajens beställnings- och licensvillkor och bygg ett versionsstyrt uppdateringsflöde innan vägnätsförändringar används i kundhistorik.
 - **Viltdata.se – nationell avskjutningsstatistik:** Fortsätt manuella kompletta snapshots med tidsbegränsad GitHub Actions-artifact. Invänta skriftligt besked om historisk lagring/arkivering av exakt avskjutningsstatistikprodukt och avsedda användningar. Azure-region är verifierad som swedencentral; GitHub OIDC-identiteten har Storage Blob Data Contributor på Storage Account-scope. Efter dokumenterat rättighetsbesked: besluta om arkivering och eventuell separat least-privilege-identitet, kör därefter upload, audit och restore live. Ingen schemaläggning eller kundvisning före separat bedömning.
 - **Länsstyrelserna – eldningsförbud i skog och mark (EXT):** Kör den manuella metadata-only-inspektionen, verifiera lager, fält, täckning, objektidentitet och tjänstegränser. Planera separat beslut om första baslinje och schemaläggning tidigast 2027-01-24.
-- **Polismyndigheten – officiellt API över polisens händelser:** Första kompletta snapshot verifierad 2026-11-28 (500 poster, 43 Norrbotten; run 46134508242). Fortsätt 30-dagarsutvärderingen från 2026-11-28 med minst 25 lyckade dagliga snapshots som mål. Jämför överlapp, unika händelser, aktualitet, schema, tillgänglighet och källbegränsningar. Första snapshoten är en tyst baslinje utan historiska larm.
+- **Polismyndigheten – officiellt API över polisens händelser:** Continue the 30-day parallel source evaluation from first verified immutable snapshot 2026-11-28 (run 46134508242; 500 records, 43 Norrbotten). Target at least 25 successful daily snapshots; compare content and operational quality without merging source history.
 
 ## Tolkning och begränsningar
 
