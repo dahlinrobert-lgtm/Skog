@@ -8,36 +8,45 @@
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2922;background:#f3f6f1;line-height:1.5}*{box-sizing:border-box}body{margin:0}header{background:#173d2b;color:#fff;padding:26px max(18px,calc((100% - 1050px)/2))}h1{margin:0;font-size:clamp(1.8rem,4vw,2.5rem)}header p{margin:.4rem 0 0;color:#dce9df}main{max-width:1050px;margin:auto;padding:20px 16px 48px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:white;border:1px solid #dce4dd;border-radius:14px;padding:18px;min-width:0}.wide{grid-column:1/-1}h2{font-size:1.15rem;margin:0 0 10px}.muted{color:#607066;font-size:.92rem}.status{border-left:4px solid #d97706;padding:10px 12px;background:#fff7e6;border-radius:5px}.pill{display:inline-block;border-radius:999px;padding:4px 9px;background:#fff0d1;color:#7c3f00;font-size:.8rem;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f1f6f0;border-radius:10px;padding:12px}.stat strong{display:block;font-size:1.2rem;color:#145b37}label{display:block;font-size:.9rem;font-weight:600;margin:10px 0 5px}input,select,button,textarea{font:inherit}input,select,textarea{width:100%;padding:10px;border:1px solid #c9d5cb;border-radius:8px;background:#fff}textarea{min-height:100px;resize:vertical;font-family:ui-monospace,monospace;font-size:.85rem}button{border:0;border-radius:8px;background:#1d6840;color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#e7efe8;color:#20432e}button.danger{background:#f8e9e6;color:#8a2e20}button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.list{padding-left:20px}.list li{margin:6px 0}.saved-item,.history-item{border:1px solid #e0e7e1;border-radius:10px;padding:12px;margin-top:9px}.saved-item strong,.history-item strong{display:block}.item-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.empty{padding:14px;border-radius:10px;background:#f4f7f3;color:#607066}.toggle{display:flex;align-items:flex-start;gap:9px;margin:10px 0}.toggle input{width:auto;margin-top:5px}.toggle label{margin:0;font-weight:500}.small{font-size:.82rem}footer{margin-top:14px;font-size:.82rem;color:#607066}@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
 </style>
-<style id="skog-global-nav-style">
-.skog-global-nav{position:relative;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px max(16px,calc((100% - 1250px)/2));background:#102f22;color:#fff;border-bottom:1px solid rgba(255,255,255,.14);font:600 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}
-.skog-global-nav a{color:#e6efe7;text-decoration:none;white-space:nowrap}
-.skog-global-nav a:hover,.skog-global-nav a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px}
-.skog-global-nav .skog-nav-brand{font-weight:800;font-size:15px;color:#fff;flex:0 0 auto}
-.skog-global-nav .skog-nav-links{display:flex;align-items:center;gap:clamp(9px,1.5vw,20px);min-width:0;flex-wrap:wrap}
-.skog-global-nav .skog-nav-links a[aria-current="page"]{color:#fff;text-decoration:underline;text-decoration-color:#d7ad67;text-decoration-thickness:2px;text-underline-offset:5px}
-@media(max-width:760px){.skog-global-nav{align-items:flex-start;flex-direction:column;gap:7px;padding:10px 14px}.skog-global-nav .skog-nav-links{width:100%;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 0 5px;gap:17px;scrollbar-width:thin}.skog-global-nav .skog-nav-links a{font-size:13px}}
-</style>
-<script>try{const t=localStorage.getItem("skog.theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark"}catch(e){}</script>
-<link rel="stylesheet" href="../skog-theme.css">
-<script src="../skog-theme.js" defer></script>
+<link rel="stylesheet" href="./assets/css/tokens.css">
+<link rel="stylesheet" href="./assets/css/app-shell.css">
 </head>
 <body>
-<nav class="skog-global-nav" aria-label="Huvudmeny"><a class="skog-nav-brand" href="../index.html">🌲 Skog</a><div class="skog-nav-links">
-      <a href="../index.html">Översikt</a>
-      <a href="../bevakning.html">Bevakning</a>
-      <a href="../karta.html">Karta</a>
-      <a href="../utforda.html">Utförda</a>
-      <a href="../händelsekedjor.html">Händelsekedjor</a>
-      <a href="../historik.html">Historik</a>
-      <a href="./index.html" aria-current="page">Skogskoll</a>
-    </div><button class="skog-theme-toggle" type="button" aria-pressed="false" aria-label="Byt till mörkt läge"><span aria-hidden="true">🌙</span><span>Mörkt läge</span></button></nav>
-<header><h1>🌲 Skogskoll</h1><p>Håll koll på avverkningsanmälningar som berör din skog.</p></header>
+<nav class="skog-global-nav" aria-label="Skogskolls huvudnavigation">
+  <a class="skog-nav-brand" href="#flow">🌲 Skogskoll</a>
+  <div class="skog-nav-links">
+    <a href="#flow" aria-current="page">Flöde</a>
+    <a href="#map-preview">Karta</a>
+    <a href="#watch-areas">Bevakningar</a>
+    <a href="#history">Historik</a>
+    <a href="#account">Konto</a>
+  </div>
+</nav>
+<header><h1>🌲 Skogskoll</h1><p>Följ förändringar i skogen – dag för dag.</p></header>
 <main>
 <div class="status"><span class="pill">TESTLÄGE</span> Larm och riktig datainläsning är avstängda medan datakällan och databasen verifieras. Dina inställningar sparas endast lokalt i den här webbläsaren.</div>
 <div class="grid" style="margin-top:14px">
-<section class="card">
+<section class="card wide feed-card" id="flow" aria-labelledby="flow-title">
+  <div class="feed-heading"><div><p class="eyebrow">SKOGSKOLLS KÄRNA</p>
+    <h2 id="flow-title">Förändringar – dag för dag</h2>
+    <p class="muted">Ett sammanhängande flöde byggt av daterade snapshots. Följ vad som tillkommer, ändras och senare kan försvinna ur källorna – med karta och historik kopplade till varje observation.</p>
+  </div><span class="pill">PROTOTYP · EJ ANSLUTEN</span></div>
+  <div class="feed-controls"><div><label for="flowDate">Visa dag</label><input id="flowDate" type="date"></div>
+    <div class="feed-date-actions"><button type="button" class="secondary" id="previousFeedDay" aria-label="Föregående dag">← Föregående</button><button type="button" class="secondary" id="nextFeedDay" aria-label="Nästa dag">Nästa →</button></div>
+  </div>
+  <div class="snapshot-strip" aria-label="Snapshotstatus">
+    <div><span class="small muted">Dagens snapshot</span><strong id="feedSnapshotStatus">Inte ansluten</strong></div>
+    <div><span class="small muted">Jämförelse</span><strong>Ej tillgänglig</strong></div>
+    <div><span class="small muted">Verifierade händelser</span><strong>Inga publicerade</strong></div>
+  </div>
+  <div class="feed-empty" id="feedDayState" aria-live="polite"><strong>Inga verifierade snapshots är anslutna ännu</strong>
+    <p>Dag-för-dag-flödet aktiveras när det finns kompletta, jämförbara snapshots med verifierad kundvisningsrätt. Vi visar inte syntetiska eller obekräftade händelser som verkliga upptäckter.</p>
+  </div>
+  <p class="feed-footnote">Varje framtida händelse ska kunna följas tillbaka till källa, snapshot, körnings-ID och upptäcktsdatum. Ofullständiga körningar får aldrig skapa falska borttagningar.</p>
+</section>
+<section class="card" id="watch-areas">
 <h2>Skapa bevakning</h2>
-<p class="muted">Börja med en radie runt en punkt. Fastighetssökning med automatisk polygonhämtning är nästa steg; den ska kopplas till Lantmäteriets officiella API efter att åtkomst och användningsvillkor är ordnade. Inget skickas till en server i den här prototypen.</p><div class="empty"><strong>Fastighetspolygon – nästa funktion</strong><br>Sök på fastighetsbeteckning, välj rätt träff och kontrollera polygonen på kartan. En fastighet kan bestå av flera områden. För appintegration ska vi använda Lantmäteriets officiella API, inte bygga produkten på Min kartas interna endpoint. API-åtkomst kräver beställning och juridisk prövning.<p><a href="https://geotorget.lantmateriet.se/geodataprodukter/fastighetsindelning-direkt-api" target="_blank" rel="noopener noreferrer">Läs om Fastighetsindelning Direkt och begär åtkomst ↗</a></p></div>
+<p class="muted">Skapa en radie eller importera en GeoJSON-polygon. Spara och synka bevakningsområden kräver inloggning till testmiljön. Fastighetssökning kopplas senare till Lantmäteriets officiella API efter åtkomst- och rättighetsprövning.</p><div class="empty"><strong>Fastighetspolygon – nästa funktion</strong><br>Sök på fastighetsbeteckning, välj rätt träff och kontrollera polygonen på kartan. En fastighet kan bestå av flera områden. För appintegration ska vi använda Lantmäteriets officiella API, inte bygga produkten på Min kartas interna endpoint. API-åtkomst kräver beställning och juridisk prövning.<p><a href="https://geotorget.lantmateriet.se/geodataprodukter/fastighetsindelning-direkt-api" target="_blank" rel="noopener noreferrer">Läs om Fastighetsindelning Direkt och begär åtkomst ↗</a></p></div>
 <label for="areaName">Namn på bevakningen</label><input id="areaName" maxlength="80" placeholder="Ex. Skiftet vid sjön">
 <div id="radiusFields">
 <div class="row"><div><label for="lat">Latitud</label><input id="lat" type="number" min="-90" max="90" step=".00001" value="63.74646"></div><div><label for="lon">Longitud</label><input id="lon" type="number" min="-180" max="180" step=".00001" value="19.66455"></div></div>
@@ -45,13 +54,13 @@
 </div>
 <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:650">Avancerat: importera egen polygon</summary><p class="muted small">Använd bara om du redan har en geometri i GeoJSON med koordinater i WGS84/EPSG:4326. Lantmäteriets koordinater i SWEREF99 TM kan inte klistras in direkt.</p><label for="areaType">Typ av område</label><select id="areaType"><option value="radius">Radie runt en punkt</option><option value="polygon">Egen polygon (GeoJSON)</option></select>
 <div id="polygonFields" hidden><label for="polygonJson">Polygon som GeoJSON-geometry</label><textarea id="polygonJson" placeholder='{"type":"Polygon","coordinates":[[[19.6,63.7],[19.7,63.7],[19.7,63.8],[19.6,63.8],[19.6,63.7]]]} '></textarea><p class="muted small">Koordinater ska vara [longitud, latitud] i WGS84/EPSG:4326. Polygonens ring måste vara sluten.</p></div></details>
-<div class="actions"><button id="saveArea">Spara bevakning lokalt</button><button id="preview" class="secondary">Visa i kartan</button></div>
-<p id="areaStatus" class="muted" aria-live="polite">Välj område och spara en lokal testbevakning.</p>
+<div class="actions"><button id="saveArea">Spara bevakning</button><button id="preview" class="secondary">Visa i kartan</button></div>
+<p id="areaStatus" class="muted" aria-live="polite">Logga in för att spara bevakningsområden i testdatabasen.</p>
 </section>
-<section class="card">
-<h2>Mina bevakningsområden</h2><p class="muted">Dessa områden finns bara i den här webbläsaren. De synkas inte mellan enheter.</p><div id="savedAreas"><div class="empty">Inga sparade bevakningar ännu.</div></div>
+<section class="card" id="saved-areas">
+<h2>Mina bevakningsområden</h2><p class="muted">Dina bevakningsområden hämtas från ditt konto i testdatabasen.</p><div id="savedAreas"><div class="empty">Inga sparade bevakningar ännu.</div></div>
 </section>
-<section class="card wide">
+<section class="card wide" id="history">
 <h2>Historik och upptäckter</h2>
 <p class="muted">Testa den nya matchningslogiken mot egna, lokala syntetiska observationer utan att ansluta databasen.</p>
 <div class="actions"><button id="runMatchPreview" class="secondary">Kör lokal matchningstest</button><button id="seedMatchDemo" class="secondary">Lägg till syntetiska testposter</button><button id="clearMatchDemo" class="secondary">Rensa testposter</button></div>
@@ -61,8 +70,17 @@
 <div class="stats"><div class="stat"><strong>Inte ansluten</strong><span class="small">Datakälla</span></div><div class="stat"><strong>Testläge</strong><span class="small">Historik</span></div><div class="stat"><strong>0</strong><span class="small">Verifierade larm</span></div></div>
 <div id="historyList" class="empty" style="margin-top:12px">Ingen verifierad observation att visa ännu. Vi visar inte påhittade avverkningsanmälningar i historiken.</div>
 </section>
-<section class="card">
-<h2>Kommande aviseringar</h2><p class="muted">Välj önskad kanal och vilka typer av händelser du vill få se. Inställningarna är en lokal prototyp och skickar ingenting.</p>
+<section class="card" id="account">
+<h2>Konto och aviseringar</h2>
+<div class="empty" style="margin-bottom:12px">
+  <strong>Inloggning till testmiljön</strong>
+  <p class="muted">Skapa konto eller logga in för att spara bevakningsområden i Supabase. Dina områden skyddas av användarens inloggning och RLS.</p>
+  <label for="authEmail">E-post</label><input id="authEmail" type="email" autocomplete="email" required>
+  <label for="authPassword">Lösenord</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+  <div class="actions"><button id="signIn">Logga in</button><button id="signUp" class="secondary">Skapa konto</button><button id="signOut" class="secondary" hidden>Logga ut</button></div>
+  <p id="authStatus" class="muted" role="status" aria-live="polite">Kontrollerar inloggning…</p>
+</div>
+<p class="muted">Aviseringsinställningarna nedan är fortfarande lokala önskemål. E-post och push skickas inte.</p>
 <div class="toggle"><input id="emailPref" type="checkbox"><label for="emailPref">E-postaviseringar (önskad inställning)</label></div>
 <div class="toggle"><input id="pushPref" type="checkbox"><label for="pushPref">Pushaviseringar (önskad inställning)</label></div>
 <div class="toggle"><input id="newPref" type="checkbox" checked><label for="newPref">Visa när en avverkningsanmälan upptäcks första gången</label></div>
@@ -70,16 +88,25 @@
 <div class="toggle"><input id="matchPref" type="checkbox" checked><label for="matchPref">Kräv geografisk matchning mot bevakningsområdet</label></div>
 <div class="actions"><button id="savePrefs">Spara inställningar</button></div><p id="prefStatus" class="muted" aria-live="polite">Inga aviseringar skickas i testläget.</p>
 </section>
-<section class="card">
-<h2>Verifiering</h2>
+<section class="card" id="map-preview">
+<h2>Karta och datakvalitet</h2>
 <ul class="list"><li>Källproben läser bara ett begränsat urval.</li><li>Första upptäckt betyder inte att ärendet är nytt.</li><li>Ofullständig skanning får aldrig markera ej sedda poster som borttagna.</li><li>Geografisk matchning visar närhet/överlapp, inte ägande eller juridisk rådighet.</li></ul>
-<p><a href="https://dahlinrobert-lgtm.github.io/Skog/karta.html">Öppna befintlig Skog-karta ↗</a></p>
+<p class="muted">Kundkartan byggs som en del av Skogskoll och ska visa samma valda dag och händelse som flödet. Den interna Skog-kartan är inte en kundvy.</p>
 </section>
 </div>
 <footer>Skogskoll är en prototyp. Lokala testinställningar är inte en säkerhetskopia och försvinner om webbläsarens lokala webbplatsdata rensas.</footer>
 </main>
 <script type="module">
 import { createLocalMatchPreview } from "./src/watch-area-preview.mjs";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
+import { createWatchAreaRepository } from "./src/watch-area-repository.mjs";
+
+const SUPABASE_URL = "https://jdfekakdxmltaccslrkp.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_O0N0bBjP9pEGk0JinZF20g_U7TOcuyO";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const watchAreaRepository = createWatchAreaRepository(supabase);
 "use strict";
 const AREA_KEY="skogskoll.watchAreas.v1";
 const PREF_KEY="skogskoll.alertPreferences.v1";
@@ -88,7 +115,9 @@ const readJson=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))
 const saveJson=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 let selectedAreaId=null;
-function getAreas(){const value=readJson(AREA_KEY,[]);return Array.isArray(value)?value:[]}
+let remoteAreas=[];
+let currentSession=null;
+function getAreas(){return remoteAreas}
 function getCurrentArea(){
  const name=byId("areaName").value.trim();
  if(!name) throw new Error("Ange ett namn på bevakningen.");
@@ -118,24 +147,19 @@ function loadArea(area){
 }
 function toggleType(){const polygon=byId("areaType").value==="polygon";byId("radiusFields").hidden=polygon;byId("polygonFields").hidden=!polygon}
 function mapArea(area){
- if(area.type==="radius"){
-  const url="https://dahlinrobert-lgtm.github.io/Skog/docs/karta.html?lat="+encodeURIComponent(area.center[1])+"&lon="+encodeURIComponent(area.center[0])+"&radius="+encodeURIComponent(area.radiusM);
-  window.open(url,"_blank","noopener");
-  byId("areaStatus").textContent="Öppnade kartan för punkt/radie. Polygon visas ännu inte direkt i kartvyn.";
- }else{
-  byId("areaStatus").textContent="Polygonen är sparad lokalt. Kartvyn tar ännu inte emot polygonen som URL-parameter.";
- }
+ const detail=area.type==="radius"?"punkt/radie":"polygon";
+ byId("areaStatus").textContent="Kundkartan är ännu inte ansluten. Området ("+detail+") är sparat lokalt i testläget; ingen intern Skog-vy öppnas.";
 }
 byId("areaType").addEventListener("change",toggleType);
-byId("saveArea").addEventListener("click",()=>{
+byId("saveArea").addEventListener("click",async()=>{
  try{
-  const current=getCurrentArea(),areas=getAreas(),now=new Date().toISOString();
-  const area={...current,id:selectedAreaId??(crypto.randomUUID?crypto.randomUUID():String(Date.now())),createdAt:now,updatedAt:now};
-  const index=areas.findIndex(item=>item.id===area.id);
-  if(index>=0){area.createdAt=areas[index].createdAt;areas[index]=area}else areas.unshift(area);
-  saveJson(AREA_KEY,areas);selectedAreaId=area.id;renderAreas();
-  byId("areaStatus").textContent="Sparad lokalt: "+area.name+". Ingen server har kontaktats.";
- }catch(error){byId("areaStatus").textContent=error.message}
+  if(!currentSession){byId("areaStatus").textContent="Logga in innan du sparar ett bevakningsområde.";return}
+  const area=getCurrentArea();
+  if(selectedAreaId) await watchAreaRepository.update(selectedAreaId,area);
+  else await watchAreaRepository.create(area);
+  await refreshRemoteAreas();
+  byId("areaStatus").textContent="Bevakningen har sparats i ditt konto.";
+ }catch(error){byId("areaStatus").textContent="Kunde inte spara bevakningen: "+error.message}
 });
 byId("preview").addEventListener("click",()=>{
  try{const area=getCurrentArea();byId("areaStatus").textContent=area.name+": "+summary(area)+". Förhandsgranskning sker i testläge.";mapArea(area)}catch(error){byId("areaStatus").textContent=error.message}
@@ -145,7 +169,7 @@ byId("savedAreas").addEventListener("click",event=>{
  const areas=getAreas();
  if(load){const area=areas.find(item=>item.id===load.dataset.load);if(area)loadArea(area)}
  if(map){const area=areas.find(item=>item.id===map.dataset.map);if(area)mapArea(area)}
- if(del){const area=areas.find(item=>item.id===del.dataset.delete);if(area&&confirm("Ta bort den lokala bevakningen '"+area.name+"'?")){saveJson(AREA_KEY,areas.filter(item=>item.id!==area.id));if(selectedAreaId===area.id)selectedAreaId=null;renderAreas()}}
+ if(del){const area=areas.find(item=>item.id===del.dataset.delete);if(area&&confirm("Ta bort bevakningen '"+area.name+"' från ditt konto?")){watchAreaRepository.remove(area.id).then(async()=>{if(selectedAreaId===area.id)selectedAreaId=null;await refreshRemoteAreas();byId("areaStatus").textContent="Bevakningen har tagits bort."}).catch(error=>{byId("areaStatus").textContent="Kunde inte ta bort bevakningen: "+error.message})}}
 });
 const prefFields=["emailPref","pushPref","newPref","changePref","matchPref"];
 function loadPrefs(){const prefs=readJson(PREF_KEY,{});for(const id of prefFields)byId(id).checked=typeof prefs[id]==="boolean"?prefs[id]:byId(id).checked}
@@ -172,12 +196,68 @@ byId("runMatchPreview").addEventListener("click",()=>{
  try{
   const areas=getAreas();
   if(!areas.length){byId("matchPreviewStatus").textContent="Skapa först minst ett lokalt bevakningsområde.";return}
-  const results=matchPreview.run();
+  const results=matchPreview.run({areas});
   byId("matchPreviewStatus").textContent="Matchning klar: "+results.length+" matchande område/post-par. Beräkningen kördes lokalt; inga nätverksanrop eller aviseringar gjordes.";
   byId("matchPreviewResults").innerHTML=results.length?results.map(item=>'<article class="history-item"><strong>'+escapeHtml(item.observationLabel)+'</strong><span class="muted small">Bevakning: '+escapeHtml(item.areaName)+' · '+(item.match?'Geografisk match':'Ingen geografisk match')+'</span><span class="muted small">ID: '+escapeHtml(item.observationId??'saknas')+' · syntetisk testdata</span></article>').join(""):'<div class="empty">Inga matchningar för de sparade lokala testposterna.</div>';
  }catch(error){byId("matchPreviewStatus").textContent="Matchningstestet misslyckades: "+error.message}
 });
+const flowDate=byId("flowDate");
+function setFeedDay(date){
+ const year=date.getFullYear(),month=String(date.getMonth()+1).padStart(2,"0"),day=String(date.getDate()).padStart(2,"0");
+ flowDate.value=year+"-"+month+"-"+day;
+ byId("feedDayState").querySelector("strong").textContent="Inga verifierade snapshots för vald dag";
+}
+flowDate.addEventListener("change",()=>{
+ if(flowDate.value){const [year,month,day]=flowDate.value.split("-").map(Number);setFeedDay(new Date(year,month-1,day));}
+});
+byId("previousFeedDay").addEventListener("click",()=>{
+ const [year,month,day]=flowDate.value.split("-").map(Number);setFeedDay(new Date(year,month-1,day-1));
+});
+byId("nextFeedDay").addEventListener("click",()=>{
+ const [year,month,day]=flowDate.value.split("-").map(Number);setFeedDay(new Date(year,month-1,day+1));
+});
+setFeedDay(new Date());
 toggleType();renderAreas();loadPrefs();
+
+async function refreshRemoteAreas(){
+ if(!currentSession){remoteAreas=[];renderAreas();return}
+ const rows=await watchAreaRepository.list();
+ remoteAreas=rows;
+ renderAreas();
+}
+function renderAuth(session){
+ currentSession=session;
+ byId("signOut").hidden=!session;
+ byId("signIn").hidden=!!session;
+ byId("signUp").hidden=!!session;
+ byId("authStatus").textContent=session?"Inloggad: "+session.user.email+" · testmiljö":"Inte inloggad. Logga in eller skapa konto.";
+ byId("saveArea").disabled=!session;
+ byId("areaStatus").textContent=session?"Bevakningar sparas till ditt konto i testdatabasen.":"Logga in för att spara bevakningsområden.";
+}
+byId("signIn").addEventListener("click",async()=>{
+ byId("authStatus").textContent="Loggar in…";
+ const {error}=await supabase.auth.signInWithPassword({email:byId("authEmail").value.trim(),password:byId("authPassword").value});
+ if(error){byId("authStatus").textContent="Inloggningen misslyckades: "+error.message;return}
+});
+byId("signUp").addEventListener("click",async()=>{
+ byId("authStatus").textContent="Skapar konto…";
+ const {data,error}=await supabase.auth.signUp({email:byId("authEmail").value.trim(),password:byId("authPassword").value,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+ if(error){byId("authStatus").textContent="Kunde inte skapa konto: "+error.message;return}
+ byId("authStatus").textContent=data.session?"Kontot skapades och du är inloggad.":"Kontot skapades. Kontrollera e-posten för att bekräfta kontot och logga sedan in.";
+});
+byId("signOut").addEventListener("click",async()=>{
+ const {error}=await supabase.auth.signOut();
+ if(error) byId("authStatus").textContent="Utloggningen misslyckades: "+error.message;
+});
+supabase.auth.onAuthStateChange((_event,session)=>{
+ renderAuth(session);
+ if(session) queueMicrotask(()=>refreshRemoteAreas().catch(error=>{byId("areaStatus").textContent="Kunde inte läsa dina bevakningar: "+error.message}));
+ else {remoteAreas=[];selectedAreaId=null;renderAreas()}
+});
+const {data:{session},error:sessionError}=await supabase.auth.getSession();
+if(sessionError) byId("authStatus").textContent="Kunde inte läsa inloggningsstatus: "+sessionError.message;
+renderAuth(session);
+if(session) await refreshRemoteAreas().catch(error=>{byId("areaStatus").textContent="Kunde inte läsa dina bevakningar: "+error.message});
 </script>
 </body>
 </html>
