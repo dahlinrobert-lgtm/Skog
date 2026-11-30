@@ -3559,3 +3559,12 @@ Verifierade körningar på merge commit:
 Testet kontrollerar nu den publicerade kundsidan i `docs/skogskoll/index.html`, inklusive Auth-fälten och valideringsflödet. Det kontrollerar även att publicerad kundsida innehåller förväntad Auth-/bevakningsintegration utan att kräva byte-identitet med källfilen.
 
 **Kvar:** live-registrering med en riktig testadress, mottagning och öppning av bekräftelsemejl, login/session, bevakningsområdenas CRUD och tvåkontos-RLS. CI/Pages-resultaten verifierar inte dessa live-egenskaper. Anonymous sign-ins ska fortsatt vara avstängt.
+
+
+## 2026-11-30 – Första liveprov av Supabase Auth genomfört
+
+Användaren har genomfört registrering med sin egen e-postadress i den publicerade Skogskoll-sidan. Bekräftelsemejl från Supabase Auth (`noreply@mail.app.supabase.io`) kom fram. Användaren kunde därefter skapa konto och logga in; kundsidan visade inloggad session. Detta verifierar ett första end-to-end-prov av signup, e-postleverans, bekräftelse och login i testprojektet.
+
+**Inte ännu verifierat:** bevakningsområdenas live CRUD, session restore efter omladdning/ny webbläsarsession samt tvåkontos-RLS-isolering.
+
+**E-post inför produktion:** nuvarande Supabase-standardavsändare är endast testlösning. Före extern pilot/produktion ska Supabase Auth konfigureras med custom SMTP och en verifierad avsändare på `skogssikt.se`, föreslaget `service@skogssikt.se`. Konfigurera SPF, DKIM och DMARC enligt vald leverantör. Google Workspace Business Starter är fortsatt planerad för mänsklig e-post och ska inte aktiveras förrän v1.0 närmar sig lansering. Välj separat transaktionell e-postleverantör för Auth-utskick; aktivera inte DNS/MX eller SMTP förrän leverantör och lanseringsfönster är beslutade.
