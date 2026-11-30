@@ -45,6 +45,13 @@ OPERATIONAL_ALLOWED = {
         "pending_scope_confirmation", "not_assessed",
     },
 }
+PRODUCT_PRIORITY_ALLOWED = {"A", "B", "C"}
+PRODUCT_ROLE_ALLOWED = {"primary", "complementary", "both"}
+PRODUCT_MODULE_ALLOWED = {"core", "forest", "wildlife", "nature", "traffic", "analysis", "authority", "partner"}
+TARGET_RELEASE_PATTERN = __import__("re").compile(r"^\d+\.\d+$")
+RELEASE_CRITICALITY_ALLOWED = {"required", "optional", "not_planned"}
+RELEASE_STATUS_ALLOWED = {"planned", "in_development", "technical_pilot", "rights_pending", "ready_for_release", "released", "deferred", "not_planned"}
+
 OPERATIONAL_REQUIRED = {
     "access_status", "snapshot_status", "history_status",
     "commercial_use_status", "customer_display_status", "last_verified",
@@ -111,6 +118,31 @@ def main() -> None:
         for key in ("name", "source_type", "provider"):
             if not non_empty(source.get(key)):
                 errors.append(f"{source_id}: missing non-empty '{key}'")
+
+        priority = source.get("product_priority")
+        if priority not in PRODUCT_PRIORITY_ALLOWED:
+            errors.append(f"{source_id}: unsupported product_priority {priority!r}")
+        role = source.get("product_role")
+        if role not in PRODUCT_ROLE_ALLOWED:
+            errors.append(f"{source_id}: unsupported product_role {role!r}")
+        modules = source.get("product_modules")
+        if (not isinstance(modules, list) or not modules or
+                any(module not in PRODUCT_MODULE_ALLOWED for module in modules) or
+                len(set(modules)) != len(modules)):
+            errors.append(f"{source_id}: product_modules must be a non-empty list of unique supported modules")
+        target = source.get("target_release")
+        if target is not None and (not isinstance(target, str) or not TARGET_RELEASE_PATTERN.fullmatch(target)):
+            errors.append(f"{source_id}: target_release must be null or major.minor")
+        criticality = source.get("release_criticality")
+        if criticality not in RELEASE_CRITICALITY_ALLOWED:
+            errors.append(f"{source_id}: unsupported release_criticality {criticality!r}")
+        release_status = source.get("release_status")
+        if release_status not in RELEASE_STATUS_ALLOWED:
+            errors.append(f"{source_id}: unsupported release_status {release_status!r}")
+        if target is None and (criticality != "not_planned" or release_status != "not_planned"):
+            errors.append(f"{source_id}: null target_release requires not_planned criticality and status")
+        if target is not None and (criticality == "not_planned" or release_status == "not_planned"):
+            errors.append(f"{source_id}: planned target_release cannot use not_planned criticality/status")
 
         rights = source.get("rights")
         if not isinstance(rights, dict):
