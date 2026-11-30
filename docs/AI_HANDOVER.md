@@ -3489,7 +3489,7 @@ Lokal syntetisk matchningspreview och aviseringspreferenser hålls åtskilda fr�
 
 **Nästa konkreta steg:** verifiera PR #828:s CI och kodgranskning. Därefter kontrollera Auth-inställningarna i `skogskoll-test` och genomför tvåkontostest innan kundpilot.
 
-## 2026-11-30 – Skogssikt v1: Supabase Auth och bevakningsområden (PR under verifiering)
+## 2026-11-30 – Skogssikt v1: Supabase Auth och bevakningsområden (PR #828 mergad)
 
 - Utvecklingsbranch: `feat/skogssikt-supabase-auth-watch-areas`.
 - Kundklienten använder Supabase JS `2.86.0` via versionspinnad ESM-import och projektets publika publishable key. Ingen service-role-nyckel finns i klienten.
@@ -3497,6 +3497,7 @@ Lokal syntetisk matchningspreview och aviseringspreferenser hålls åtskilda fr�
 - Ny `skogskoll/src/watch-area-repository.mjs` hanterar list/create/update/delete för `watch_areas`. `user_id` hämtas från `auth.getUser()`; RLS är fortsatt auktoritativ ägargräns.
 - Kundsidans bevakningslista är kopplad till databasen efter inloggning. Lokal syntetisk matchningspreview och aviseringspreferenser ligger kvar separat i localStorage.
 - Nytt test: `skogskoll/tests/watch-area-repository.test.mjs`. Ny guide: `docs/SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
-- **Ej verifierat:** Dashboard-inställningar, live-inloggning, tvåkontos-RLS, e-postbekräftelse och faktisk CRUD mot `skogskoll-test`. CI-resultat inväntas.
+- **CI verifierad:** Customer UI tests #634 och Skogskoll source probe #324 avslutades båda `success` för PR-head `50bdaed4d7e33ce13f5111e0ab80a98f83bfebb0`. PR #828 mergades 2026-11-30 i merge commit `7f23a8f2ef9e591ac0e950894340e798f28d0131`.
+- **Ej verifierat:** Supabase Dashboard-inställningar, live-inloggning, tvåkontos-RLS, e-postbekräftelse och faktisk CRUD mot `skogskoll-test`.
 - Ingen kundvisning av avverkningsanmälningar, matchnings-RPC eller e-post-/pushaviseringar aktiveras.
-- **Nästa steg:** granska PR/CI, verifiera Auth-inställningarna och genomför tvåkontostest i `skogskoll-test`.
+- **Nästa steg:** verifiera Auth-inställningarna och genomför tvåkontostest i `skogskoll-test` innan kundpilot.
