@@ -32,3 +32,20 @@ test("map preview never opens the internal Skog map", () => {
   assert.doesNotMatch(mapArea, /window\.open|docs\/karta\.html/);
   assert.match(mapArea, /Kundkartan är ännu inte ansluten/);
 });
+
+
+test("auth actions validate credentials before calling Supabase", () => {
+  const credentialReader = html.match(/function readAuthCredentials\(\)\{[\s\S]*?\n\}/)?.[0] ?? "";
+  assert.ok(credentialReader, "missing shared auth credential validation");
+  assert.match(credentialReader, /if\(!email\)/);
+  assert.match(credentialReader, /giltig e-postadress/);
+  assert.match(credentialReader, /if\(!password\)/);
+  assert.match(credentialReader, /password\.length<8/);
+
+  const signIn = html.match(/byId\("signIn"\)\.addEventListener\("click",async\(\)=>\{[\s\S]*?\n\}\);/)?.[0] ?? "";
+  const signUp = html.match(/byId\("signUp"\)\.addEventListener\("click",async\(\)=>\{[\s\S]*?\n\}\);/)?.[0] ?? "";
+  assert.ok(signIn && signUp, "missing auth click handlers");
+  assert.ok(signIn.indexOf("readAuthCredentials()") < signIn.indexOf("supabase.auth.signInWithPassword"));
+  assert.ok(signUp.indexOf("readAuthCredentials()") < signUp.indexOf("supabase.auth.signUp"));
+  assert.match(signUp, /if\(!credentials\)return/);
+});
