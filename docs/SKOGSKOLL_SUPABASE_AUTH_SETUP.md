@@ -169,3 +169,10 @@ Kvar att testa:
 1. Att det uppdaterade namnet finns kvar efter sidomladdning.
 2. Slutförd borttagning och att posten försvinner ur kontots lista.
 3. Tvåkontos-RLS: konto B får inte läsa, ändra eller ta bort konto A:s bevakningsområden.
+
+
+## Kundkarta uppdateras vid borttagning – PR under arbete
+
+Kundklienten håller reda på ID:t för det bevakningsområde som visas i Leaflet-lagret. När borttagningen i Supabase lyckas tas just det områdets lager bort om det är det som visas på kartan. Om ett annat område visas lämnas kartlagret orört. Kartans statusrad bekräftar att kartan har uppdaterats. Om databasborttagningen misslyckas behålls kartan; om listuppdateringen därefter misslyckas anges separat att posten redan har tagits bort.
+
+Detta är en klientbaserad UX-uppdatering och ändrar inte RLS, databasmodell eller käll-/kundvisningsrättigheter. Regressionstest kontrollerar att både källsidan och publicerad Pages-sida innehåller borttagningskopplingen. Liveverifiering efter Pages-publicering återstår.
