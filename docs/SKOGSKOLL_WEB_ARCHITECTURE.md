@@ -287,7 +287,7 @@ Rättighetsunderlaget för den exakta Ortnamn-produkten finns i `docs/source-rig
 ### Arkitekturbeslut för prototyp
 - Lantmäteriets Ortnamn Nedladdning, vektor hämtas vid källuppdatering. Kundens tangenttryckningar ska inte anropa Lantmäteriet.
 - Egen bearbetad sökversion lagras i en privat Supabase Storage-bucket. Original-GeoPackage och tidigare publicerade indexversioner bevaras separat/oförändrade.
-- Föreslaget bucketnamn: `reference-data` (private). Versionssatta objekt, exempelvis `ortnamn/<index-version>/manifest.json` och `ortnamn/<index-version>/municipalities/2580.json.gz`. Exakta objektformat/filnamn måste följa builderns faktiska output och verifieras innan uppladdning.
+- Föreslaget bucketnamn: `reference-data` (private). Versionssatta objekt, exempelvis `ortnamn/<index-version>/manifest.json` och `ortnamn/<index-version>/places/2580.json.gz`. Buildern använder `manifest.json` och `places/<kommunkod>.json.gz`; paths ska spegla den verifierade outputen.
 - En autentiseringsskyddad Edge Function läser objekt från privat Storage server-side och anropar/återanvänder `skogskoll/src/ortnamn-search.mjs` eller en kompatibel adapter. Service-role får endast finnas som serverhemlighet och får aldrig skickas till kundklienten.
 - Kundklienten skickar söktext och valfritt fyrsiffrigt kommunkodvärde. Funktionen validerar JWT, normaliserar/validerar indata, begränsar resultatmängd och returnerar endast nödvändiga fält samt Lantmäteriets attribution.
 - Behåll `verify_jwt` aktiverat. Funktionen ska också verifiera användaren i handlern innan den använder privilegierad Storage-åtkomst. Ingen publik bucket eller offentlig URL.
@@ -295,13 +295,14 @@ Rättighetsunderlaget för den exakta Ortnamn-produkten finns i `docs/source-rig
 - Sökning ska inte returnera valda koordinater automatiskt vid tvetydighet. Befintlig domänlogik kräver kommun-/platsval när dubbletter finns. Koordinater är kartografisk etikettplacering, inte ortscentrum eller gräns.
 - Attribution i resultat: `Källa: Ortnamn Nedladdning, vektor, ©Lantmäteriet. Bearbetad information. CC BY 4.0.`
 
-### Prototypgrindar – inga liveändringar ännu
-1. Skapa privat bucket och nödvändiga Storage-policies i testprojekt först efter separat granskning av SQL/behörigheter.
+### Prototypgrindar
+
+1. **Klart:** privat bucket `reference-data` skapad i `skogskoll-test` via migration `create_private_reference_data_bucket` (version `20261130223123`). Verifierat `public=false`, filstorleksgräns ej satt, MIME allowlist för JSON/gzip. Inga `storage.objects`-policies finns; direkt klientåtkomst är därmed inte beviljad. Edge Function ska läsa server-side efter JWT-verifiering.
 2. Ladda endast upp en kommunpartition (2580) och dess manifest i en testversion; kontrollera SHA-256 mot lokalt byggresultat och bevara objektet immutabelt genom versionssatt path.
 3. Bevisa nekad anon/public access och lyckad autentiserad Edge Function-åtkomst.
 4. Testa kommunfiltrerat sök, globalt sök, accentnormalisering, dubbletter, gränsfall, ogiltiga indata, tomma träffar och resultatgräns.
 5. Mät svarstid, bytes, cachebeteende och kostnad. Globalt sök över 290 gzip-partitioner är en öppen prestandafråga.
 6. Först efter godkända tester får hela indexet laddas upp och kund-UI integreras. Ingen kund-UI eller GitHub Pages-publicering av indexfiler i denna prototyp.
 
-**Status 2026-11-30:** Supabase-projektet är inventerat; ingen bucket, Edge Function, migration, indexuppladdning eller kundintegration har skapats. Denna sektion dokumenterar föreslagen prototyp och verifierat nuläge, inte driftsatt funktion.
+**Status 2026-11-30:** Privat bucket är skapad och verifierad i testprojektet. Ingen Edge Function, indexuppladdning eller kundintegration har skapats. Denna sektion dokumenterar föreslagen prototyp och verifierat nuläge, inte driftsatt funktion.
 
