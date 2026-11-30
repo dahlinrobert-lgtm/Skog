@@ -233,7 +233,7 @@ function readAuthCredentials(){
   byId("authEmail").focus();
   return null;
  }
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
   byId("authStatus").textContent="Ange en giltig e-postadress.";
   byId("authEmail").focus();
   return null;
