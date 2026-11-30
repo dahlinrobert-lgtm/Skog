@@ -102,12 +102,17 @@ export function resolvePlaceSearch(records, query, { municipalityCode = null, li
     return { status: "idle", results: [], municipalities: [] };
   }
 
-  const results = searchPlaceNames(records, query, { municipalityCode, limit });
-  if (!results.length) {
+  const allResults = searchPlaceNames(records, query, {
+    municipalityCode,
+    limit: Number.MAX_SAFE_INTEGER
+  });
+  if (!allResults.length) {
     return { status: "no_results", results: [], municipalities: [] };
   }
 
-  const municipalities = [...new Map(results.map(record => [
+  const safeLimit = Number.isInteger(limit) && limit > 0 ? limit : DEFAULT_LIMIT;
+  const results = allResults.slice(0, safeLimit);
+  const municipalities = [...new Map(allResults.map(record => [
     record.municipalityCode,
     { code: record.municipalityCode, name: record.municipalityName }
   ])).values()].sort((a, b) => a.name.localeCompare(b.name, "sv"));
@@ -115,7 +120,7 @@ export function resolvePlaceSearch(records, query, { municipalityCode = null, li
   if (!municipalityCode && municipalities.length > 1) {
     return { status: "choose_municipality", results, municipalities };
   }
-  if (results.length > 1) {
+  if (allResults.length > 1) {
     return { status: "choose_place", results, municipalities };
   }
   return {
