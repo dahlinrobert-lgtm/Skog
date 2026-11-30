@@ -91,6 +91,8 @@ def build_index(frame: gpd.GeoDataFrame, crosswalk: dict[str, str], output_dir: 
             if not (-180 <= longitude <= 180 and -90 <= latitude <= 90):
                 raise ValueError(f"Out-of-range WGS84 coordinate for municipality {code}")
             records.append({
+                "municipalityCode": str(code),
+                "municipalityName": crosswalk[str(code)],
                 "name": str(row.ortnamn).strip(),
                 "detailType": str(row.detaljtyp or "").strip(),
                 "longitude": round(longitude, 6),
