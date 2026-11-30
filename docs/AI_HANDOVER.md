@@ -3669,3 +3669,5 @@ Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärn
 5. Verifiera att befintlig radie-/Supabase-logik fungerar oförändrad och testa på mobil samt publicerad Pages.
 
 **Status:** Domänmodul och syntetiska regressionstester tillagda i PR-gren; ingen kund-UI, endpoint eller live datahämtning har aktiverats ännu.
+
+**Verifiering och åtkomst vid senaste uppdatering:** De 11 nya Node-testerna kördes lokalt med Node 22.16.0 och passerade (11/11). GitHub Actions för aktuell PR-head var ännu `in_progress` vid kontrollen. OneDrive-listning bekräftade att GeoPackage-filen finns på angiven sökväg, men försök att hämta råfilen via OneDrive-connectorn gav HTTP 403 (`Database Is Read Only`). Filens innehåll har därför inte lästs eller ändrats i denna session; användaren kan behöva tillhandahålla en lokal/åtkomlig export eller återställa connectorns läsbehörighet inför indexbygget.
