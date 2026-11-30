@@ -3479,25 +3479,39 @@ Källregistret har kompletterats med `product_priority`, `product_role`, `produc
 Klassificeringen omfattar de 53 befintliga posterna. Ortnamn, Rovbase och Brottsplatskartan är separata kandidatspår som ännu saknar egna poster. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan konsolidering. Releaseplacering är inte ett tekniskt eller juridiskt klartecken.
 
 
-## 2026-11-30 – Skogssikt v1.0 kundflöde och Supabase-integration
+## 2026-11-30 – Skogssikt v1.0: verifierbar nulägesbild och nästa grind
 
-Kodbaserad inventering finns i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md). Kundsidan har flöde, karta, bevakningsområden och konto. PR #828 på separat branch implementerar Supabase Auth och autentiserad CRUD mot befintlig `watch_areas`-tabell med migration 006 och ägar-RLS. Kundklienten använder publishable key; ingen service-role-nyckel exponeras. Repository-adaptern härleder `user_id` från den autentiserade sessionen.
+Den verifierbara kravbilden finns i [SKOGSSIKT_V1_SPECIFICATION.md](SKOGSSIKT_V1_SPECIFICATION.md), med kodbaserad inventering i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md).
 
-Lokal syntetisk matchningspreview och aviseringspreferenser hålls åtskilda från serverlagrade bevakningsområden. Flöde, historik, källobservationer, matchnings-RPC och kundaviseringar är fortsatt avstängda.
+### Mergad implementation
 
-**Ej verifierat:** GitHub Actions för PR #828, Supabase Auth-provider/signup/redirect-konfiguration, live CRUD och RLS med två separata testkonton. Se [Supabase Auth setup](SKOGSKOLL_SUPABASE_AUTH_SETUP.md).
+- PR #828 är mergad i `main` i commit `7f23a8f2ef9e591ac0e950894340e798f28d0131`.
+- Customer UI tests #634 och Skogskoll source probe #324 passerade på PR-head `50bdaed4d7e33ce13f5111e0ab80a98f83bfebb0`.
+- PR #829, som uppdaterade dokumentationen efter #828, är mergad i commit `7e7619431a8ea90f411a200986a31a77716b1475`.
+- Kundklienten har Supabase JS 2.86.0, e-post/lösenords-auth, sessionsåterställning och autentiserad CRUD via `skogskoll/src/watch-area-repository.mjs`.
+- Bevakningsområden använder befintlig `watch_areas`, migration 006 och ägar-RLS. `user_id` hämtas från auth-sessionen. Ingen service-role-nyckel finns i klienten.
 
-**Nästa konkreta steg:** verifiera PR #828:s CI och kodgranskning. Därefter kontrollera Auth-inställningarna i `skogskoll-test` och genomför tvåkontostest innan kundpilot.
+### Kvarvarande verifieringsgrindar
 
-## 2026-11-30 – Skogssikt v1: Supabase Auth och bevakningsområden (PR #828 mergad)
+- Supabase Dashboard: Email-provider/signup, Site URL, redirect allowlist och e-postbekräftelse.
+- Live signup/login/logout och faktisk CRUD i `skogskoll-test`.
+- Två separata riktiga konton som verifierar att A inte kan läsa, uppdatera eller ta bort B:s områden (och omvänt).
+- UI-stöd för paus/återaktivering av bevakningsområde och bättre hantering av session-/nätverksfel.
+- Kundkartan är ännu inte implementerad; "Visa i kartan" är en statusplatshållare.
+- Dag-för-dag-flöde och historik är fortfarande frånkopplade. Lokal syntetisk preview och lokala aviseringspreferenser är inte kunddata.
+- Worker har bounded scan, checkpoints, atomiska sidcommits och snapshot-envelope, men den manuella körvägen är opt-in och inte schemalagd. Ingen verifierad kedja går från komplett nationellt uttag till kundfeed.
+- Migration 004:s PostGIS-RPC matchar current-state-observationer och skapar inte kundhändelser. Historisk feed kräver en server-side läsmodell som återanvänder befintlig `source_observation_history` och `snapshot_envelopes`.
+- Källstatusrapporten anger 0 källor uttryckligen godkända för kundvisning. Skogsstyrelsens avverkningsanmälningar väntar på lagerkontroll. Ingen verklig avverkningsanmälan får visas eller aviseras före separat dokumenterat rättighetsbeslut.
 
-- Utvecklingsbranch: `feat/skogssikt-supabase-auth-watch-areas`.
-- Kundklienten använder Supabase JS `2.86.0` via versionspinnad ESM-import och projektets publika publishable key. Ingen service-role-nyckel finns i klienten.
-- Kontoformulär för e-post/lösenord, registrering, inloggning, sessionsåterställning och utloggning är implementerade. Redirect för e-postbekräftelse pekar mot aktuell kundsida; Supabase Dashboard måste konfigureras med motsvarande Site URL/Redirect URL.
-- Ny `skogskoll/src/watch-area-repository.mjs` hanterar list/create/update/delete för `watch_areas`. `user_id` hämtas från `auth.getUser()`; RLS är fortsatt auktoritativ ägargräns.
-- Kundsidans bevakningslista är kopplad till databasen efter inloggning. Lokal syntetisk matchningspreview och aviseringspreferenser ligger kvar separat i localStorage.
-- Nytt test: `skogskoll/tests/watch-area-repository.test.mjs`. Ny guide: `docs/SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
-- **CI verifierad:** Customer UI tests #634 och Skogskoll source probe #324 avslutades båda `success` för PR-head `50bdaed4d7e33ce13f5111e0ab80a98f83bfebb0`. PR #828 mergades 2026-11-30 i merge commit `7f23a8f2ef9e591ac0e950894340e798f28d0131`.
-- **Ej verifierat:** Supabase Dashboard-inställningar, live-inloggning, tvåkontos-RLS, e-postbekräftelse och faktisk CRUD mot `skogskoll-test`.
-- Ingen kundvisning av avverkningsanmälningar, matchnings-RPC eller e-post-/pushaviseringar aktiveras.
-- **Nästa steg:** verifiera Auth-inställningarna och genomför tvåkontostest i `skogskoll-test` innan kundpilot.
+### E-postbeslut
+
+Google Workspace Business Starter är valt som framtida e-postlösning för `skogssikt.se`, men abonnemanget ska inte aktiveras förrän v1.0 närmar sig lansering. DNS/MX ska lämnas orörda tills dess.
+
+### Nästa konkreta arbetssteg
+
+1. Kontrollera Supabase Dashboard enligt `SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
+2. Genomför live auth och tvåkontostest inklusive CRUD och ägarisolering.
+3. Komplettera tester/UI för paus/återaktivering och fel-/sessionstillstånd.
+4. Jämför därefter den befintliga nationella manifestkedjan med Skogskolls worker och snapshot-envelope. Välj återanvändning/adapter innan någon ny pipeline eller feedkod byggs.
+
+Ingen källvisning, kundavisering, produktionsingestion eller DNS-ändring aktiveras av dokumentationsarbetet.
