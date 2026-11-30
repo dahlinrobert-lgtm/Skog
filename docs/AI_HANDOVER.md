@@ -21,7 +21,8 @@ GitHub Pages: https://dahlinrobert-lgtm.github.io/Skog/
 3. [Data platform architecture](data-platform-architecture.md) – teknisk målarkitektur.
 4. [Open data and commercial use](open-data-and-commercial-use.md) – rättighetsprinciper och bedömningar.
 5. [Data platform README](../data-platform/README.md) – register, scheman, scripts och flöden.
-6. Vid behov: [Product inspiration and roadmap](product-inspiration-and-roadmap.md).
+6. [Produktversioner och releaseplan](PRODUCT_RELEASE_ROADMAP.md) – versioner, moduler, källplacering och lanseringsgrindar.
+7. Vid behov: [Product inspiration and roadmap](product-inspiration-and-roadmap.md).
 
 ## 3. Viktiga arkitektur- och säkerhetsbeslut
 
@@ -3465,3 +3466,14 @@ Read-only-kontrollen av aktuell `main`, lagringsregistret, Azure-konfigurationen
 **Nästa konkreta steg:** genomför polisarkivets manuella restore-test och granska restore-report/artifact mot manifesten; dokumentera ny körning, hashvärden och avvikelser. Därefter inventera oberoende backup/restore för GitHub-repon. PM-031 är inte färdig.
 
 **Dokumentationsstatus:** Documented – read-only-inventeringen och nästa testkandidat registreras här och i `docs/STORAGE_INVENTORY.md`. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedöms Assessed – no update required: inga källor, insamlingsflöden, rättigheter eller kundvisningsstatus har ändrats.
+
+
+## 15. Produktversioner och releaseplan (2026-11-30)
+
+Produktens versionsmodell finns i [docs/PRODUCT_RELEASE_ROADMAP.md](PRODUCT_RELEASE_ROADMAP.md). Den skiljer mellan Skogs dataplattform och Skogskolls kundprodukt, gemensam produktkärna och stegvisa moduler, produktprioritet A/B/C, källroll, modul, planerad release och teknisk/rättslig beredskap.
+
+v1.0 är planerad med skogsägaren som första lanseringsprofil och en gemensam bevakningskärna. Avverkningsanmälningar är första obligatoriska källan i den föreslagna v1.0-modulen; Samråd är planerat som valfri/kompletterande händelsetyp. Manuell geometri ska kunna användas om Fastighetsindelning Direkt inte är tillgänglig eller rättighetsmässigt klar. v1.1–v1.5 är planeringshypoteser, inte tidsatta åtaganden.
+
+Källregistret har kompletterats med `product_priority`, `product_role`, `product_modules`, `target_release`, `release_criticality` och `release_status`. Dessa fält ersätter inte befintlig `status`, `operations`, `rights`, `provenance` eller complianceinformation. Se `data-platform/README.md` och `data-platform/scripts/validate_source_registry.py`.
+
+Klassificeringen omfattar de 53 befintliga posterna. Ortnamn, Rovbase och Brottsplatskartan är separata kandidatspår som ännu saknar egna poster. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan konsolidering. Releaseplacering är inte ett tekniskt eller juridiskt klartecken.
