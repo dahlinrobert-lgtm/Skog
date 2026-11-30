@@ -46,6 +46,8 @@ class OrtnamnSearchIndexBuilderTests(unittest.TestCase):
             records = json.load(stream)
         self.assertEqual(len(records), 2)
         self.assertEqual(records[0]["name"], "Sunderbyn")
+        self.assertEqual(records[0]["municipalityCode"], "2580")
+        self.assertEqual(records[0]["municipalityName"], "Luleå")
         self.assertGreater(records[0]["longitude"], 10)
         self.assertLess(records[0]["longitude"], 30)
         self.assertGreater(records[0]["latitude"], 50)
