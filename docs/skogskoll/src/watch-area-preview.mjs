@@ -73,8 +73,8 @@ export function createLocalMatchPreview({
       const observations = safeRead(storage, observationKey, []);
       return Array.isArray(observations) ? observations : [];
     },
-    run() {
-      const areas = this.listAreas();
+    run({ areas: suppliedAreas } = {}) {
+      const areas = suppliedAreas ?? this.listAreas();
       const observations = this.listObservations();
       const preferences = safeRead(storage, prefsKey, {});
       const requireMatch = preferences.matchPref !== false;
