@@ -131,3 +131,16 @@ GitHub Actions på PR-head: Customer UI tests #654 och source probe #331 = succe
 
 **Detta är kod- och CI-verifiering, inte liveverifiering.** Efter Pages-publicering ska uppdatering, persistens, faktisk kartladdning/-visning och borttagning testas. Tvåkontos-RLS återstår.
 
+
+
+## Liveprov – uppdatering och namnvalidering (2026-11-30)
+
+Efter PR #840 har användaren testat redigering av ett befintligt bevakningsområde. Formuläret gick in i redigeringsläge med befintliga värden och knappen "Spara ändringar". Användaren ändrade namnet till `ändrad område`; listan visade därefter det nya namnet och kundsidan bekräftade "Ändringarna har sparats i ditt konto." Detta verifierar ett lyckat liveprov av uppdatering.
+
+Användaren testade också att spara utan namn och med enbart blanksteg. Båda fallen avvisades med meddelandet "Kunde inte spara bevakningen: Ange ett namn på bevakningen." Detta verifierar att tomma/blankstegsvärden stoppas i kundflödet.
+
+Kvar att testa:
+1. Att det uppdaterade namnet finns kvar efter sidomladdning.
+2. Faktisk kartladdning och visning av område.
+3. Slutförd borttagning.
+4. Tvåkontos-RLS-isolering.
