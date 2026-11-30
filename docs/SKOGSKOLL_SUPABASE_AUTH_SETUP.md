@@ -54,3 +54,12 @@ Detta verifierar Dashboard-värdena som visades i skärmbilderna den 2026-11-30.
 ## Verifiering
 
 Enhetstester använder en mockad Supabase-klient och verifierar auth-krav, användar-ID från sessionen, CRUD-anrop och GeoJSON-mappning. De bekräftar inte live-auth, e-postleverans, Dashboard-inställningar eller RLS i den hostade miljön. Dessa måste testas med två separata testkonton innan kundpilot.
+
+
+## Registreringsfel – klientvalidering tillagd
+
+Efter publiceringen av Auth-formuläret rapporterades feltexten `Anonymous sign-ins are disabled` vid klick på Skapa konto. Skärmbilden visade tomma e-post- och lösenordsfält. I den tidigare implementationen låg fälten utanför ett `form`-element; HTML-attributen `required` stoppade därför inte knappens JavaScript-handler från att anropa Supabase.
+
+Klienten validerar nu e-postadress och lösenord (minst 8 tecken) före både signup och login. Saknade eller ogiltiga värden stoppas lokalt och skickas inte till Supabase. Anonym inloggning ska fortsatt vara avstängd.
+
+Detta är en kodbaserad förebyggande korrigering. Den bevisar inte i sig att live-registrering, mejlleverans eller Supabase-konfiguration fungerar; det måste verifieras efter publicering med ifyllda testuppgifter.
