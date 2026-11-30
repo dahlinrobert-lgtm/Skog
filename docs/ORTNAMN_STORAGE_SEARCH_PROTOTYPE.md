@@ -126,16 +126,19 @@ Mät p50/p95-latens, antal Storage-läsningar, komprimerade/okompresserade bytes
 - Manifest: `manifest.json`, anger en kommun och 6 239 poster. Testversion `20261130-lulea-test`.
 - Paket: `ortnamn-lulea-test-upload.zip`, 90 234 byte, SHA-256 `7e9d556175cb5db7ca1afa1a67a09a417adc8529e4a2013c998d5cc971229379`.
 - Gzip round-trip, JSON-parsning, postantal, koordinatintervall och partitionens SHA-256 verifierades lokalt. Detta är inte en full ny körning av originalbuildern från GeoPackage; det är en avgränsad återuppbyggnad från den kontrollerade kommunexporten.
-- Paketet är ännu inte uppladdat till Supabase Storage.
+- Uppladdning verifierad i Supabase Storage genom `storage.objects`: `ortnamn/20261130-lulea-test/places/2580.json.gz` (89 091 byte, `application/x-gzip`) och `ortnamn/manifest.json` (1 431 byte, `application/json`). Bucket `reference-data` är privat (`public=false`).
+- Supabase innehåller även `ortnamn/20261130-lulea-test/places/.emptyFolderPlaceholder` (0 byte), skapat av Dashboard när mappen skapades; det är inte en indexpost och ska ignoreras.
+- **Avvikelse före funktionsimplementation:** manifestet ligger på `ortnamn/manifest.json`, inte i versionskatalogen `ortnamn/20261130-lulea-test/manifest.json` som kontraktet anger. Flytta manifestet i Dashboard till versionskatalogen utan att skriva över partitionen. Läs därefter tillbaka manifestet och verifiera att dess versions-/path-/SHA-256-fält pekar på `places/2580.json.gz`. Storage-metadata visar objektens existens och storlek men verifierar inte innehållets SHA-256.
+- Inga Edge Functions finns ännu. Ingen kundintegration är aktiverad.
 
 ## 7. Genomförandeordning
 
 1. Kontrollera faktisk lokal builder-output och manifestformat.
 2. Granska Storage bucket-/policy-SQL innan någon liveändring.
 3. Skapa privat bucket i testprojektet.
-4. Ladda upp enbart Luleåpartition + manifest med versionssatt path.
-5. Läs tillbaka objekt, verifiera gzip, postantal och SHA-256.
-6. Skapa Edge Function med JWT-krav och server-side Storage-läsning.
+4. **Delvis klart:** Luleåpartitionen och manifestet är uppladdade; flytta manifestet till den versionssatta katalogen.
+5. Läs tillbaka båda objekten server-side och verifiera gzip, postantal, manifestkoppling och SHA-256.
+6. Skapa Edge Function med JWT-krav och server-side Storage-läsning först efter verifierad manifest-/objektkoppling.
 7. Kör säkerhets-, funktionella och prestandatester.
 8. Dokumentera mätresultat och beslut innan full nationell uppladdning.
 
@@ -147,7 +150,7 @@ Mät p50/p95-latens, antal Storage-läsningar, komprimerade/okompresserade bytes
 - Rättighetsbedömningen avser exakt Ortnamn Nedladdning, vektor och CC BY 4.0. Den ska inte generaliseras till andra Lantmäteriet-produkter.
 - Källans koordinater representerar kartografisk textplacering, inte garanterat ortscentrum eller ortsgräns.
 
-- Bucketverifiering efter skapande: `reference-data` finns med `public=false`, tillåtna MIME-typer `application/json`, `application/gzip`, `application/x-gzip`; ingen filstorleksgräns satt. `storage.objects` har inga policies, så ingen direkt klientåtkomst har beviljats. Inga objekt har laddats upp och ingen Edge Function har skapats.
+- Bucketverifiering efter skapande: `reference-data` finns med `public=false`, tillåtna MIME-typer `application/json`, `application/gzip`, `application/x-gzip`; ingen filstorleksgräns satt. `storage.objects` har inga policies, så ingen direkt klientåtkomst har beviljats. Partition och manifest har laddats upp, men manifestet ligger ännu på fel nivå i sökvägsträdet. Ingen Edge Function har skapats.
 
 ## 9. Definition of Done
 
