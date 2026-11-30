@@ -3607,8 +3607,21 @@ Användaren testade redigering av ett befintligt cirkulärt bevakningsområde ef
 **Kvar:** kontrollera uppdaterat namn efter sidomladdning, testa faktisk kartvisning efter PR #840, slutföra borttagning och verifiera tvåkontos-RLS. Borttagning är fortfarande inte bekräftad; tidigare skärmbild visade endast bekräftelsedialogen.
 
 
-## 2026-11-30 – Kundkarta: livefel vid Leaflet-initiering och korrigering under arbete
+## 2026-11-30 – Kundkarta: korrigering mergad, liveprov återstår
 
+Användaren testade "Visa i kartan" efter PR #840. Kartan visades inte; kundsidan rapporterade `can't access property "layerPointToLatLng", this._map is undefined`.
+
+Kodgranskning visade att Leaflet laddades som ESM via esm.sh och kartan skapades utan initialt kartläge innan lager lades till. PR [#843](https://github.com/dahlinrobert-lgtm/Skog/pull/843) är nu mergad till main 2026-11-30, merge commit `8a420bf64d934739c1c572c04984e3bff44edff5`.
+
+Korrigeringen:
+- laddar Leaflet 1.9.4 via officiellt UMD-script
+- återanvänder `window.L` eller laddar scriptet en gång
+- initierar kartan med center och zoom innan tile-/geometrilager läggs till
+- visar cirklar och GeoJSON Polygon/MultiPolygon och uppdaterar kartans storlek efter visning.
+
+**CI verifierad:** Customer UI tests #660 och Skogskoll source probe #333 = success på PR-head `f3b776b8727e69ad7d66bd854dcff8c75fd849a7`.
+
+**Återstår live-verifiering:** användaren behöver efter GitHub Pages-publicering klicka "Visa i kartan" för det sparade området och bekräfta att kartunderlag och 5 km-cirkel visas på rätt plats. Om kartan fortfarande misslyckas behövs den nya feltexten/skärmbilden. Uppdatering av namn och tom/blank namnvalidering är live-verifierade; kartvisning är ännu inte verifierad. Slutförd borttagning och tvåkontos-RLS återstår.
 Användaren testade "Visa i kartan" efter PR #840. Kartan visades inte; kundsidan rapporterade `can't access property "layerPointToLatLng", this._map is undefined`.
 
 Kodgranskning visar att kundsidan laddade Leaflet som ESM via esm.sh och skapade kartinstansen utan ett initialt kartläge (`L.map("customerMap")`) innan cirkel/polygon och kartlager lades till. Felet uppträder i Leaflet vid kart-/lagerinitiering. Orsaken är ännu inte live-verifierad isolerat, men implementationen ändras för att använda Leaflets officiella UMD-script och initiera kartan med `setView(initialCenter, 10)` innan lager läggs till.
