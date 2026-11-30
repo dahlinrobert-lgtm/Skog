@@ -103,3 +103,16 @@ Supabase kräver SMTP-uppgifter från en leverantör som stöder SMTP. Domänen 
 Google Workspace Business Starter är valt som framtida lösning för mänsklig e-post, men ska inte aktiveras förrän v1.0 närmar sig lansering. Det beslutet låser inte valet av separat transaktionell SMTP-leverantör. Lämna DNS/MX orörda tills leverantör och lanseringstidpunkt är bestämda.
 
 Supabase standard-SMTP är begränsad och avsedd för test: den skickar endast till förhandsgodkända adresser och har en låg gräns (för närvarande 2 mejl/timme enligt Supabase dokumentation). Därför krävs custom SMTP före extern användning.
+
+
+## Första liveprov av bevakningsområden – skapa och lista
+
+2026-11-30 skapade användaren ett cirkulärt bevakningsområde efter inloggning i den publicerade Skogskoll-kundsidan. Skärmbilden visar området i listan "Mina bevakningsområden" och att listan hämtas från kontots testdatabas. Testposten heter `dfgfd`, med radie 5 km och koordinater cirka 63.74646, 19.66455.
+
+Detta verifierar första liveanropet för skapa och lista i testprojektet.
+
+Kvar att verifiera:
+1. Omladdning/ny session – posten ska finnas kvar.
+2. Uppdatering av namn/område.
+3. Borttagning.
+4. Tvåkontos-RLS – konto B ska inte kunna läsa, ändra eller ta bort konto A:s post.

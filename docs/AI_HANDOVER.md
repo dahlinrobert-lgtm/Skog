@@ -3568,3 +3568,12 @@ Användaren har genomfört registrering med sin egen e-postadress i den publicer
 **Inte ännu verifierat:** bevakningsområdenas live CRUD, session restore efter omladdning/ny webbläsarsession samt tvåkontos-RLS-isolering.
 
 **E-post inför produktion:** nuvarande Supabase-standardavsändare är endast testlösning. Före extern pilot/produktion ska Supabase Auth konfigureras med custom SMTP och en verifierad avsändare på `skogssikt.se`, föreslaget `service@skogssikt.se`. Konfigurera SPF, DKIM och DMARC enligt vald leverantör. Google Workspace Business Starter är fortsatt planerad för mänsklig e-post och ska inte aktiveras förrän v1.0 närmar sig lansering. Välj separat transaktionell e-postleverantör för Auth-utskick; aktivera inte DNS/MX eller SMTP förrän leverantör och lanseringsfönster är beslutade.
+
+
+## 2026-11-30 – Första liveprov av bevakningsområde: skapa och lista
+
+Efter lyckad Auth-registrering/inloggning har användaren skapat ett cirkulärt bevakningsområde i den publicerade Skogskoll-kundsidan. Skärmbild visar området i listan "Mina bevakningsområden" och kundsidans text anger att områdena hämtas från kontot i testdatabasen. Testobjektets namn i skärmbilden är `dfgfd`, radie 5 km, koordinater cirka 63.74646, 19.66455.
+
+**Verifierat av användarens liveprov:** inloggat konto kan skapa ett bevakningsområde och det visas i kontots bevakningslista från testdatabasen.
+
+**Inte ännu verifierat:** att posten finns kvar efter omladdning/ny session, uppdatering, borttagning samt tvåkontos-RLS-isolering. Nästa steg är att ladda om sidan och kontrollera att området finns kvar. Därefter testas redigering och borttagning innan separat konto B används för ägarisolering.
