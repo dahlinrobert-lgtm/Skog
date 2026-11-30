@@ -34,9 +34,9 @@ test("same place name in several municipalities requires municipality selection"
 });
 
 test("municipality filter resolves a unique result without confusing another municipality", () => {
-  const result = resolvePlaceSearch(records, "Sunderbyn", { municipalityCode: "2580" });
+  const result = resolvePlaceSearch(records, "Södra", { municipalityCode: "2580" });
   assert.equal(result.status, "ready");
-  assert.equal(result.selected.municipalityName, "Luleå");
+  assert.equal(result.selected.name, "Södra Sunderbyn");
   assert.equal(result.selected.coordinateSemantics, "cartographic_label_position");
 });
 
