@@ -156,3 +156,10 @@ Snapshot-envelope för avverkningsanmälningar sätter fortfarande `customer_vis
 En separat utvecklingsgren implementerar Supabase Auth och CRUD för kundens bevakningsområden. Kodändringen återanvänder befintlig `watch_areas`-tabell, migration 006 och ägar-RLS; ingen parallell tabell eller insamlingspipeline skapas. Klienten använder en publik publishable key och härleder `user_id` från Auth-sessionen.
 
 Detta är ännu inte en verifierad liveintegration. Auth-provider, signup, e-postbekräftelse och redirect-URL måste kontrolleras i Supabase Dashboard. Två separata testkonton måste sedan bevisa att användare A inte kan läsa, ändra eller ta bort användare B:s bevakningar. Ingen källmatchning, historikvisning eller kundavisering aktiveras.
+
+
+## Efter merge av PR #828 – status 2026-11-30
+
+PR #828 är mergad i `main` (merge commit `7f23a8f2ef9e591ac0e950894340e798f28d0131`). GitHub Actions för PR-head avslutades med success: Skogskoll customer UI tests #634 och Skogskoll source probe #324.
+
+Detta verifierar automatiserade tester och source probe, men inte Supabase Auth-konfiguration i Dashboard eller live-CRUD/RLS med två separata användare. Dessa livekontroller är fortsatt obligatoriska före kundpilot. Kundvisning av avverkningsanmälningar och kundaviseringar är fortsatt avstängda.
