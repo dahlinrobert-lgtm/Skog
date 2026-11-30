@@ -251,7 +251,7 @@ byId("signOut").addEventListener("click",async()=>{
 });
 supabase.auth.onAuthStateChange((_event,session)=>{
  renderAuth(session);
- if(session) refreshRemoteAreas().catch(error=>{byId("areaStatus").textContent="Kunde inte läsa dina bevakningar: "+error.message});
+ if(session) queueMicrotask(()=>refreshRemoteAreas().catch(error=>{byId("areaStatus").textContent="Kunde inte läsa dina bevakningar: "+error.message}));
  else {remoteAreas=[];selectedAreaId=null;renderAreas()}
 });
 const {data:{session},error:sessionError}=await supabase.auth.getSession();
