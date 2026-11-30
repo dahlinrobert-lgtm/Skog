@@ -235,7 +235,7 @@ Nytt SQL-test kontrollerar privilegier, ägarisolering och workerläsning med RO
 Den separata kodgranskningen finns i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md). Den uppdaterar delar av nulägesbeskrivningen ovan, som ursprungligen granskades 2026-11-22.
 
 - Kundsidan har nu delad CSS-grund i `assets/css/tokens.css` och `assets/css/app-shell.css`, kundnavigation och ett dag-för-dag-feed-skal med tydligt frånkopplat/tomt läge. Detta är redan implementerat; bygg inte om det som nästa steg.
-- `index.html` använder fortfarande LocalStorage för bevakningsområden och preferenser samt syntetiska observationer via `createLocalMatchPreview`. Ingen Supabase-klient, auth-session, DB-fetch eller Authorization-header finns i kundsidan.
+- `index.html` använder fortfarande LocalStorage för bevakningsområden och preferenser samt syntetiska observationer via `createLocalMatchPreview`. Ingen Supabase-klient, auth-session, DB-fetch eller Authorization-header finns i kundsidan. Repot visar endast worker-konfiguration med service-role; ingen anon/publishable key-konfiguration för frontend hittades. Hosten för testprojektet finns i den syntetiska worker-smoketesten (`jdfekakdxmltaccslrkp.supabase.co`), men är inte konfigurerad i kundappen.
 - `toDatabaseArea` mappar redan radie/polygon till DB-format men används inte i ett beständigt kund-API.
 - `watch_areas` och ägarbaserad RLS + migration 006 ger grund för autentiserad CRUD. Klientens user_id måste skyddas av auth-session/RLS.
 - Migration 004:s PostGIS-RPC matchar current-state-observationer och skapar inte alerts. Den är service-role-only.
