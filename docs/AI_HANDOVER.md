@@ -3637,3 +3637,12 @@ Detta verifierar att kartvisningen fungerar i den publicerade kundmiljön efter 
 **Liveverifierat hittills:** skapa/lista, redigera och spara namn, avvisa tomt/blankt namn samt visa ett cirkulärt bevakningsområde på kundkartan.
 
 **Kvar före kundpilot:** verifiera att uppdaterat namn finns kvar efter omladdning (om inte redan separat bekräftat), slutförd borttagning samt tvåkontos-RLS: konto B ska inte kunna läsa, ändra eller ta bort konto A:s bevakningsområden. Test av polygon på kundkartan är inte dokumenterat som livegenomfört.
+
+
+## 2026-11-30 – Kundkarta rensas vid borttagning av bevakningsområde
+
+Användaren live-testade borttagning av bevakningsområdet och observerade att posten försvann ur listan och förblev borta efter sidomladdning, men att den redan renderade Leaflet-cirkeln låg kvar tills omladdning. Kodgranskning av `docs/skogskoll/index.html` bekräftade att borttagningsflödet uppdaterade Supabase och listan men inte det separata `customerMapLayer`.
+
+PR under arbete: [fix/clear-customer-map-after-watch-area-delete](https://github.com/dahlinrobert-lgtm/Skog/tree/fix/clear-customer-map-after-watch-area-delete). Ändringen håller reda på ID:t för det område som visas på kartan och tar bort enbart det lagret efter bekräftad databasborttagning. Om ett annat område visas påverkas inte kartan. Kartstatusen visar att området tagits bort och kartan uppdaterats. Fel vid databasborttagning behåller kartan; fel vid omläsning av listan skiljs från själva borttagningen.
+
+Regressionstest läggs till för både källsidan och publicerad kundsida. Ingen databasmodell, RLS-policy, ingestion eller rättighetsstatus ändras. Liveverifiering efter Pages-publicering återstår.
