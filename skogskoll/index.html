@@ -210,15 +210,10 @@ byId("nextFeedDay").addEventListener("click",()=>{
 setFeedDay(new Date());
 toggleType();renderAreas();loadPrefs();
 
-function fromDatabaseArea(row){
- const geom=row.geom;
- if(row.radius_m!=null) return {id:row.id,name:row.name,type:"radius",center:geom.coordinates,radiusM:row.radius_m,enabled:row.enabled,createdAt:row.created_at,updatedAt:row.updated_at};
- return {id:row.id,name:row.name,type:"polygon",geometry:geom,enabled:row.enabled,createdAt:row.created_at,updatedAt:row.updated_at};
-}
 async function refreshRemoteAreas(){
  if(!currentSession){remoteAreas=[];renderAreas();return}
  const rows=await watchAreaRepository.list();
- remoteAreas=rows.map(fromDatabaseArea);
+ remoteAreas=rows;
  renderAreas();
 }
 function renderAuth(session){
