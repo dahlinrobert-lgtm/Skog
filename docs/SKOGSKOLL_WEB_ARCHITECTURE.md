@@ -243,7 +243,7 @@ Den separata kodgranskningen finns i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOG
 - Historisk feed kräver en server-side läsmodell som kopplar historikens geometri/tid till bevakningsområden och snapshot-/rättighetsevidens. Återanvänd befintlig historik; skapa inte parallell historiktabell utan särskild motivering.
 - Kund-UI-, geometri-, preview-, SQL- och worker-tester finns. Granskningen har verifierat testdefinitionerna men inte kört aktuell Actions-pipeline eller live kundflöde.
 
-**Implementationsstatus:** PR #828 implementerar autentiserad bevakningsområdes-CRUD mot `skogskoll-test` med befintlig `watch_areas`, RLS och `toDatabaseArea`. CI och live Auth/tvåkontos-RLS är ännu inte verifierade. Nästa steg är att slutföra dessa kontroller. Därefter designas feed-läsmodellen mot change-feed-kontraktet. Kundvisning/avisering för avverkningsanmälningar är fortsatt spärrad tills exakt käll-/produktbedömning är dokumenterad.
+**Implementationsstatus:** PR #828 har mergat autentiserad bevakningsområdes-CRUD mot `skogskoll-test` med befintlig `watch_areas`, RLS och `toDatabaseArea`. CI är verifierad; live Auth/tvåkontos-RLS är ännu inte verifierade. Nästa steg är att slutföra dessa kontroller. Därefter designas feed-läsmodellen mot change-feed-kontraktet. Kundvisning/avisering för avverkningsanmälningar är fortsatt spärrad tills exakt käll-/produktbedömning är dokumenterad.
 
 
 ## Supabase Auth och kundägda bevakningsområden (2026-11-30, under verifiering)
@@ -254,4 +254,6 @@ Den statiska kundsidan använder en versionspinnad Supabase JS-klient med projek
 
 Lokal matchningspreview och aviseringspreferenser är fortfarande separata prototypfunktioner i localStorage. Flöde, historik, källobservationer, matchnings-RPC och larm är fortsatt avstängda.
 
-**Verifieringsstatus:** adaptertester finns, men live Auth, Dashboard redirect-/providerkonfiguration och RLS med två användare måste verifieras före kundpilot.
+**Merge/CI:** implementationen är mergad via PR #828 i commit `7f23a8f2ef9e591ac0e950894340e798f28d0131`. Customer UI tests #634 och source probe #324 passerade på PR-head.
+
+**Verifieringsstatus:** live Auth, Dashboard redirect-/providerkonfiguration och RLS med två användare måste fortfarande verifieras före kundpilot.
