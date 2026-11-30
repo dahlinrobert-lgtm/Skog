@@ -71,6 +71,20 @@ test("invalid municipality codes and missing coordinates are rejected", () => {
   assert.throws(() => searchPlaceNames([{ ...records[0], longitude: null }], "Sund"), /coordinates are required/);
 });
 
+test("municipality ambiguity is detected even beyond the displayed result limit", () => {
+  const crowded = [
+    ...Array.from({ length: 12 }, (_, index) => ({
+      ...records[0],
+      longitude: 22 + index / 1000
+    })),
+    records[2]
+  ];
+  const result = resolvePlaceSearch(crowded, "Sunderbyn");
+  assert.equal(result.status, "choose_municipality");
+  assert.equal(result.results.length, 12);
+  assert.deepEqual(new Set(result.municipalities.map(item => item.code)), new Set(["2580", "2480"]));
+});
+
 test("place option labels expose municipality and source detail type", () => {
   assert.equal(formatPlaceOption(records[0]), "Sunderbyn · Luleå · TRAKTTX");
 });
