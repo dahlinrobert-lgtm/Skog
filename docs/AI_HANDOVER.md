@@ -75,7 +75,7 @@ Validerare: `data-platform/scripts/validate_source_registry.py`
 Rapportgenerator: `data-platform/scripts/build_source_status_report.py`  
 Rapport: `docs/SKOGSKOLL_SOURCE_STATUS.md`
 
-Källregistret har 53 källposter. Den aktuella genererade källstatusrapporten redovisar 16 poster med ett operativt `operations`-block och 37 utan. Rapportens `registry_checked_on` är fortfarande 2026-11-18; enskilda källrader har verifierats/uppdaterats senare, bland annat Älgdata 2026-11-25. Datumet ska därför inte tolkas som senaste verifieringsdatum för varje rad. Saknat operations-block betyder **inte bedömd**, inte nekad åtkomst eller förbjuden användning.
+Källregistret har 54 källposter. Den uppdaterade automatiskt genererade källstatusrapporten i PR [#727](https://github.com/dahlinrobert-lgtm/Skog/pull/727) redovisar 17 poster med ett operativt `operations`-block och 37 utan. PR #727 är öppen för granskning/merge; `main`-versionen av rapporten är därför ännu äldre. Rapportens `registry_checked_on` är fortfarande 2026-11-18; enskilda källrader har verifierats/uppdaterats senare, bland annat Älgdata 2026-11-25. Datumet ska därför inte tolkas som senaste verifieringsdatum för varje rad. Saknat operations-block betyder **inte bedömd**, inte nekad åtkomst eller förbjuden användning.
 
 Rapporten visar åtkomst, snapshots, historik, kommersiell användning, kundvisning och nästa åtgärd. Den ska uppdateras automatiskt när källregistret ändras via workflowet för källregistervalidering. Om rapporten blir inaktuell kan den byggas lokalt:
 
@@ -3476,7 +3476,7 @@ v1.0 är planerad med skogsägaren som första lanseringsprofil och en gemensam 
 
 Källregistret har kompletterats med `product_priority`, `product_role`, `product_modules`, `target_release`, `release_criticality` och `release_status`. Dessa fält ersätter inte befintlig `status`, `operations`, `rights`, `provenance` eller complianceinformation. Se `data-platform/README.md` och `data-platform/scripts/validate_source_registry.py`.
 
-Klassificeringen omfattar de 53 befintliga posterna. Ortnamn, Rovbase och Brottsplatskartan är separata kandidatspår som ännu saknar egna poster. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan konsolidering. Releaseplacering är inte ett tekniskt eller juridiskt klartecken.
+Klassificeringen omfattar 54 poster. Ortnamn är nu registrerad som `lantmateriet.ortnamn`; Rovbase och Brottsplatskartan är separata kandidatspår som ännu saknar egna poster. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan konsolidering. Releaseplacering är inte ett tekniskt eller juridiskt klartecken.
 
 
 ## 2026-11-30 – Skogssikt v1.0: verifierbar nulägesbild och nästa grind
