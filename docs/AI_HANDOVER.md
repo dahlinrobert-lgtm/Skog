@@ -1,4 +1,4 @@
-# Skog / Skogskoll – överlämning för fortsatt arbete
+# Skog / Skogssikt – överlämning för fortsatt arbete
 
 **Senast uppdaterad:** 2026-11-29  
 **Syfte:** Detta dokument är en kompakt startpunkt för fortsatt utveckling, även när arbetet fortsätter i en ny ChatGPT-chatt.
@@ -8,13 +8,13 @@
 ## 1. Projektets uppdelning
 
 - **Skog** är den bredare dataplattformen: källinventering, insamling, snapshots, historik, analys, validering och dokumentation.
-- **Skogskoll** är den tänkta kundprodukten: fastighets-/områdesbevakning för privata skogsägare, geografisk matchning, historik och relevanta aviseringar.
+- **Skogssikt** är kundprodukten: fastighets-/områdesbevakning för privata skogsägare, geografisk matchning, historik och relevanta aviseringar.
 - Skog-repot innehåller flera pilot- och analysflöden som inte automatiskt är produktionsklara eller avsedda för kundvisning.
 
 Repository: https://github.com/dahlinrobert-lgtm/Skog  
 GitHub Pages: https://dahlinrobert-lgtm.github.io/Skog/
 
-## 2. Läsordning i en ny chatt
+## 1A. Namn och migreringsprinciper (beslutade 2026-12-01)\n\n- **Skog** är dataplattformen och det övergripande GitHub-projektet.\n- **Skogssikt** är kundprodukten och ska användas i publikt material, kundgränssnitt och ny produkt-/processdokumentation.\n- **Skogskoll** är ett äldre tekniskt namn. Det behålls tills vidare i befintliga kataloger, URL:er, workflow-/miljövariabler, Supabase-projekt/schema/RPC, localStorage-nycklar, Azure-identiteter, snapshot-/persistenskontrakt och historiska dokument där ett byte kan bryta kompatibilitet eller historik.\n- Ett tekniskt legacy-namn är inte ett alternativt publikt produktnamn. Nya kundtexter ska säga Skogssikt. Nya tekniska komponenter ska använda neutrala eller Skogssikt-baserade namn när det inte skapar migrationsrisk.\n- PR [#854](https://github.com/dahlinrobert-lgtm/Skog/pull/854) införde första publika namnfasen och är mergad 2026-11-30 (merge commit `5519f3b6fb5848d1687ff933dab8180c2c92e8ce`). Kundens befintliga Pages-sökväg och localStorage-nycklar bevarades.\n- Fortsatt migrering ska ske beroende för beroende, med tester och bakåtkompatibilitet. Katalog-/URL-byte, auth-redirects, databasidentiteter och externa konton kräver separata verifierade planer. Se [migreringsissue #853](https://github.com/dahlinrobert-lgtm/Skog/issues/853).\n\n## 2. Läsordning i en ny chatt
 
 1. [Automatisk status för datakällor](SKOGSKOLL_SOURCE_STATUS.md) – sammanfattning av maskinläsbara statusfält.
 2. [Datakällor, åtkomst och användning](SKOGSKOLL_DATA_OVERVIEW.md) – den fullständiga källinventeringen, nuläget och färdplanen.
