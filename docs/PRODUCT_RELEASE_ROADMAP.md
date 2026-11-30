@@ -147,7 +147,7 @@ Ordningen kan ändras efter användarvärde, beroenden, kvalitet, driftkostnad o
 | Rovbase | Vilt v1.1, kandidat | Primär historisk källa | Kvalitetsvalidering, koordinatsystem, rättigheter och återkommande uttag ej verifierade |
 | Brottsplatskartan | Trafik v1.3, kandidat | Primär händelsekälla | Separat insamlings- och historikspår från Polisens officiella API |
 
-De två återstående kandidatspåren ingår inte i de 54 klassificerade registerposterna. Ortnamn är nu registrerad separat som `lantmateriet.ortnamn`; dess kundvisning är villkorad av korrekt CC BY 4.0-attribution och den exakta produktens omfattning. Den är inte produktionsintegrerad.
+De två återstående kandidatspåren ingår inte i de 54 klassificerade registerposterna. Ortnamn är registrerad separat som `lantmateriet.ortnamn` för Core v1.0 som kompletterande platsreferens. Den exakta produkten har granskats enligt CC BY 4.0 med obligatorisk attribution. SCB:s 2026-crosswalk matchar samtliga 290 kommunkoder i den kontrollerade Ortnamn-källfilen. Sökindex, server-API och kundintegration är ännu inte produktionsintegrerade.
 
 ## 6. Kompletterande källrelationer och beroenden
 

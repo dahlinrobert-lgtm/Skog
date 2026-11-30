@@ -485,11 +485,11 @@ sources:
       commercial_use_status: verified_with_attribution
       customer_display_status: conditional_on_attribution_and_source_scope
       last_verified: "2026-11-30"
-      next_action: "Create an authoritative municipality-code/name crosswalk and a compact server-side search index/API. Transform EPSG:3006 to WGS84 server-side, test known control points, and implement customer search with visible CC BY 4.0 attribution. Do not expose STAC credentials or publish the national GeoPackage in the customer frontend."
+      next_action: "The municipality-partitioned search index has been built and locally verified from the current source: 290 gzip partitions, 990073 features, 14.18 MB compressed payload plus manifest. Next assess private server-side hosting/API, access control, CORS and refresh cadence before uploading or exposing it. Do not publish the national GeoPackage or derived index in GitHub Pages; keep STAC credentials server-side."
       evidence_reference: "docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md; OneDrive Skogskoll/lantmateriet/ortnamn/source-2026-11-13; authenticated STAC download and read-only GeoPackage inspection"
     notes:
       - "The national source GeoPackage is retained in OneDrive; do not commit the 156 MB GeoPackage or the national source ZIP to Git."
-      - "kommunkod is a four-digit string. Municipality display names require a separate authoritative, versioned crosswalk."
+      - "kommunkod is a four-digit string. Municipality names use the versioned SCB 2026 crosswalk in data-platform/reference/municipality_codes_scb_2026.csv; revalidate the code set when refreshing Ortnamn or the crosswalk."
       - "Preserve detailtyp as a source code until the current official code list has been verified."
       - "Do not use lopnummer or source_row_index as a persistent application identifier."
       - "Coordinates are cartographic label placements. They are not locality boundaries, guaranteed centres, property locations or incident coordinates."
