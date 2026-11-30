@@ -18,7 +18,7 @@
 
 Bucket: `reference-data`, `public=false`.
 
-Exempel på versionssatta paths (måste stämmas av mot faktisk builder-output innan uppladdning):
+Verifierad builder-output använder `manifest.json` och `places/<kommunkod>.json.gz`. Exempel på versionssatta paths:
 
 ```text
 reference-data/
@@ -132,11 +132,13 @@ Mät p50/p95-latens, antal Storage-läsningar, komprimerade/okompresserade bytes
 
 ## 8. Kända begränsningar och separata risker
 
-- Supabase-liveinventeringen 2026-11-30 visade inga buckets, Edge Functions eller registrerade migrationer. Inga resurser har skapats i projektet.
+- Supabase-liveinventeringen 2026-11-30 visade inga buckets, Edge Functions eller registrerade migrationer. Den 2026-11-30 skapades därefter testbucketen `reference-data` som privat bucket via migration `create_private_reference_data_bucket` (version `20261130223123`).
 - Security Advisor rapporterade RLS avstängt på `public.spatial_ref_sys` och varningar om publikt exekverbara SECURITY DEFINER-funktioner. Ortnamn-prototypen får inte tyst ändra dessa befintliga objekt; separat granskning krävs.
 - Liveprojektets fullständiga Dashboard-konfiguration, lagringskvoter och faktiska funktionsgränser är ännu inte verifierade.
 - Rättighetsbedömningen avser exakt Ortnamn Nedladdning, vektor och CC BY 4.0. Den ska inte generaliseras till andra Lantmäteriet-produkter.
 - Källans koordinater representerar kartografisk textplacering, inte garanterat ortscentrum eller ortsgräns.
+
+- Bucketverifiering efter skapande: `reference-data` finns med `public=false`, tillåtna MIME-typer `application/json`, `application/gzip`, `application/x-gzip`; ingen filstorleksgräns satt. `storage.objects` har inga policies, så ingen direkt klientåtkomst har beviljats. Inga objekt har laddats upp och ingen Edge Function har skapats.
 
 ## 9. Definition of Done
 
