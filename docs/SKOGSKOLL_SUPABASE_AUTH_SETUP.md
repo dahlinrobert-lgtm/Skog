@@ -146,8 +146,15 @@ Kvar att testa:
 4. Tvåkontos-RLS-isolering.
 
 
-## Kundkarta – fel observerat och korrigering under arbete (2026-11-30)
+## Kundkarta – Leaflet-initiering korrigerad i PR #843 (2026-11-30)
 
+PR [#843](https://github.com/dahlinrobert-lgtm/Skog/pull/843) är mergad till main (merge commit `8a420bf64d934739c1c572c04984e3bff44edff5`).
+
+Livefelet var `can't access property "layerPointToLatLng", this._map is undefined`. Korrigeringen byter Leaflet-laddning från ESM via esm.sh till officiellt Leaflet 1.9.4 UMD-script och initierar kartan med center/zoom innan geometri- och tilelager läggs till.
+
+CI på PR-head: Customer UI tests #660 och source probe #333 = success.
+
+**Inte ännu live-verifierat:** upprepa "Visa i kartan" efter GitHub Pages-publicering. Bekräfta att kartunderlag och cirkel/polygon visas. Slutförd borttagning och tvåkontos-RLS återstår.
 Efter PR #840 rapporterade användaren felet `can't access property "layerPointToLatLng", this._map is undefined` vid "Visa i kartan". Kodgranskning visar att Leaflet importerades via esm.sh och kartan skapades utan initial `setView` innan kartlager tillfördes. Korrigeringen i branch `fix/skogskoll-leaflet-map-initialization` byter till officiellt Leaflet UMD-script, initierar kartan med ett initialt center/zoom och därefter lägger till cirkel/polygon. Detta är en sannolik rotorsaksåtgärd, inte ännu live-verifierad.
 
 Efter CI och Pages-publicering behöver användaren upprepa karttestet. Kartvisning är ännu inte verifierad.
