@@ -427,6 +427,64 @@ sources:
     notes:
       - "Register each product separately before ingestion."
 
+  - source_id: lantmateriet.ortnamn
+    # Product-specific record; do not infer rights from the Lantmäteriet umbrella entry.
+    product_priority: B
+    product_role: complementary
+    product_modules: [core]
+    target_release: "1.0"
+    release_criticality: optional
+    release_status: technical_pilot
+    name: "Lantmäteriet – Ortnamn Nedladdning, vektor"
+    source_type: geographic_name_reference
+    provider: Lantmäteriet
+    access_method: stac_vector_download
+    connector: lantmateriet_stac
+    status: pilot
+    cadence: weekly_source_update
+    geography: Sweden
+    format: [GeoPackage]
+    rights:
+      licence: "CC BY 4.0 under Lantmäteriet's terms for valuable datasets"
+      licence_url: "https://www.lantmateriet.se/globalassets/geodata/geodataprodukter/anvandningsvillkor_for_vardefulla_datamangder.pdf"
+      review_status: green_with_attribution_for_exact_product
+      commercial_use: yes_with_attribution
+      historical_storage: yes_with_attribution
+      derivatives: yes_with_attribution
+      redistribution: yes_with_attribution
+      attribution: "Source: Ortnamn Nedladdning, vektor, ©Lantmäteriet. State if the information has been processed and identify CC BY 4.0."
+      api_or_service_constraints: "STAC API requires authorised access. Keep credentials server-side. Product is updated weekly. Do not infer rights for other Lantmäteriet products or basemaps."
+      evidence_checked_on: "2026-11-30"
+      caveat: "This assessment applies only to Ortnamn Nedladdning, vektor and its CC BY 4.0 terms. Coordinates represent cartographic label placement, not locality boundaries or guaranteed centres."
+    compliance:
+      secrecy_review: check_if_source_contains_protected_information
+      personal_data_review: assess_fields_and_linkage_risk
+      gdpr_lawful_basis: required_if_personal_data_is_processed
+      map_and_geodata_rights: verified_cc_by_4_0_for_exact_product
+      research_material_status: not_assumed_research_data_check_if_applicable
+      third_party_rights: check_provider_chain_attachments_and_embedded_material
+      publication_gate: require_attribution_and_exact_product_scope
+      assessment_scope: access_storage_derivatives_customer_display_and_redistribution_separately
+      evidence_reference: "docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md"
+      reviewed_on: "2026-11-30"
+      next_review: when_source_product_terms_or_use_changes_and_at_least_annually
+    operations:
+      access_status: verified
+      snapshot_status: baseline_only
+      history_status: none
+      commercial_use_status: verified_with_attribution
+      customer_display_status: conditional_on_attribution_and_source_scope
+      last_verified: "2026-11-30"
+      next_action: "Create an authoritative municipality-code/name crosswalk and a compact server-side search index/API. Transform EPSG:3006 to WGS84 server-side, test known control points, and implement customer search with visible CC BY 4.0 attribution. Do not expose STAC credentials or publish the national GeoPackage in the customer frontend."
+      evidence_reference: "docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md; OneDrive Skogskoll/lantmateriet/ortnamn/source-2026-11-13; authenticated STAC download and read-only GeoPackage inspection"
+    notes:
+      - "The national source GeoPackage is retained in OneDrive; do not commit the 156 MB GeoPackage or the national source ZIP to Git."
+      - "kommunkod is a four-digit string. Municipality display names require a separate authoritative, versioned crosswalk."
+      - "Preserve detailtyp as a source code until the current official code list has been verified."
+      - "Do not use lopnummer or source_row_index as a persistent application identifier."
+      - "Coordinates are cartographic label placements. They are not locality boundaries, guaranteed centres, property locations or incident coordinates."
+      - "The browser must call a controlled search endpoint/index; STAC credentials and source ingestion remain server-side."
+
   - source_id: lantmateriet.property_reference
     # Product roadmap metadata; separate from operational and legal status.
     product_priority: B
