@@ -263,8 +263,8 @@ Lokal matchningspreview och aviseringspreferenser är fortfarande separata proto
 
 Lantmäteriet Ortnamn Nedladdning, vektor kan användas som kompletterande platsreferens i bevakningsformuläret. Sökningen ska ske i två steg: kommunval (valfritt initialt) och ortnamnssökning inom vald kommun. Om användaren söker utan kommun och samma namn finns i flera kommuner ska klienten kräva kommunval. Om flera poster finns inom samma kommun ska klienten visa separata alternativ med kommunnamn, källans `detaljtyp` och tydlig geografisk kontext; den får aldrig välja första träffen automatiskt.
 
-En testbar domänmodul finns i `skogskoll/src/ortnamn-search.mjs`. Den är ren klient-/domänlogik och gör ingen nätverksåtkomst. Den förutsätter att en kontrollerad backend levererar:
-- auktoritativt fyrsiffrigt kommunkodvärde och kommunnamn från en separat, versionssatt crosswalk, möjlig källa är Lantmäteriets Kommun, Län och Rike Direkt (OAPIF) eller Nedladdning (STAC); åtkomst och produktionsspecifikation ska verifieras eftersom publicerad specifikation fortfarande är märkt Test,
+En testbar domänmodul finns i `skogskoll/src/ortnamn-search.mjs`. Ett separat byggskript `scripts/build_ortnamn_search_index.py` skapar gzip-komprimerade kommunpartitioner från GeoPackage + SCB-crosswalk och ett manifest. Den är ren klient-/domänlogik och gör ingen nätverksåtkomst. Den förutsätter att en kontrollerad backend levererar:
+- auktoritativt fyrsiffrigt kommunkodvärde och kommunnamn från `data-platform/reference/municipality_codes_scb_2026.csv` (SCB:s officiella 2026-förteckning, CC0). Den matchar exakt samtliga 290 kommunkoder i den kontrollerade Ortnamn-källfilen. Lantmäteriets Kommun, Län och Rike kan utvärderas senare om administrativ geometri behövs; den nuvarande specifikationen är märkt Test,
 - ortnamn och rå `detaljtyp`,
 - koordinater transformerade från EPSG:3006 till WGS84/EPSG:4326,
 - käll-/produktversion och attribution.
