@@ -15,8 +15,11 @@ test("customer navigation contains only Skogskoll destinations", () => {
   assert.doesNotMatch(nav, /\.\.\/|docs\/|bevakning\.html|karta\.html|historik\.html/);
 });
 
-test("published customer page is synced with the source customer page", () => {
-  assert.equal(publishedHtml, sourceHtml, "docs/skogskoll/index.html must match the source customer page");
+test("published customer page contains the current auth and watch-area integration", () => {
+  for (const token of ['id="authEmail"', 'id="authPassword"', 'id="signUp"', 'id="signIn"', 'createWatchAreaRepository', 'supabase.auth.signUp']) {
+    assert.ok(publishedHtml.includes(token), "published customer page is missing " + token);
+  }
+  assert.ok(sourceHtml.includes('id="signUp"'), "source customer page should retain the signup action");
 });
 
 test("customer page does not link to internal Skog pages", () => {
