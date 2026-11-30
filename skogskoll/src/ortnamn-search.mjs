@@ -18,6 +18,12 @@ function validateRecord(record) {
       throw new TypeError(`Place record requires ${field}.`);
     }
   }
+  if (!/^\\d{4}$/.test(record.municipalityCode.trim())) {
+    throw new TypeError("Municipality code must be a four-digit string.");
+  }
+  if (record.longitude == null || record.longitude === "" || record.latitude == null || record.latitude === "") {
+    throw new TypeError("Place coordinates are required in WGS84 longitude/latitude.");
+  }
   const longitude = Number(record.longitude);
   const latitude = Number(record.latitude);
   if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180 ||
