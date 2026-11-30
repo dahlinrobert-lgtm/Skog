@@ -12,16 +12,35 @@ Den statiska GitHub Pages-klienten använder projektets URL och en Supabase publ
 
 Supabase JS laddas från en versionspinnad ESM-distribution (`@supabase/supabase-js@2.86.0`). Om CDN eller nätverksåtkomst blockeras fungerar inte inloggning; detta påverkar inte worker-flödena.
 
-## Dashboardinställningar som måste verifieras
+## Dashboardinställningar – manuellt verifierade 2026-11-30
 
-I Supabase Dashboard för `skogskoll-test`:
+Följande inställningar har kontrollerats visuellt i Supabase Dashboard för projektet `skogskoll-test`:
 
-1. Authentication → Sign In / Providers: verifiera att Email är aktiverat och att signup är tillåtet.
-2. Authentication → URL Configuration: sätt Site URL till den publicerade kundsidans exakta GitHub Pages-origin/sökväg och lägg till den som tillåten redirect URL.
-3. Bestäm om e-postbekräftelse ska vara aktiverad. Om den är aktiverad visar klienten att användaren behöver bekräfta e-post innan inloggning.
-4. Kontrollera att migration 006 är installerad och att `watch_areas` har ägar-RLS-policyn från schema/migrationerna.
+### Authentication → Sign In / Providers
 
-Dashboardinställningarna har inte kunnat läsas eller ändras av denna kodändring och kräver manuell verifiering.
+- Email-provider: enabled.
+- Allow new users to sign up: enabled.
+- Confirm email: enabled.
+- Allow manual linking: disabled.
+- Allow anonymous sign-ins: disabled.
+- Secure email change: enabled.
+- Minimum password length: 8 characters.
+- Enable magic links and email OTP: enabled.
+
+### Authentication → URL Configuration
+
+- Site URL: `https://dahlinrobert-lgtm.github.io/Skog/skogskoll/`
+- Redirect URL allowlist innehåller samma exakta URL.
+
+Detta verifierar Dashboard-värdena som visades i skärmbilderna den 2026-11-30. Det verifierar inte att ett bekräftelsemejl faktiskt levereras eller att länken slutför ett liveflöde i webbläsaren.
+
+### Återstår att verifiera
+
+1. Kontrollera att migration 006 är installerad och att `watch_areas` har ägar-RLS-policyn från schema/migrationerna.
+2. Genomför live signup, e-postbekräftelse, login, session restore och logout.
+3. Genomför faktisk list/create/update/delete mot `skogskoll-test`.
+4. Testa två separata konton och verifiera att användare A inte kan läsa, uppdatera eller ta bort användare B:s områden (och omvänt).
+5. Kontrollera e-postleveransens begränsningar innan externa användare bjuds in; Dashboard-värdena är inte i sig ett bevis på produktionsklar e-postleverans.
 
 ## Säkerhetsmodell
 
