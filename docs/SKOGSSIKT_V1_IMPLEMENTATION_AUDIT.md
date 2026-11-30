@@ -149,3 +149,10 @@ Snapshot-envelope för avverkningsanmälningar sätter fortfarande `customer_vis
 | E-post/push | Återanvänd `alert_events`/`push_subscriptions` som grund; leveransmotor saknas |
 | Insamling | Återanvänd befintlig worker; ingen parallell collector |
 
+
+
+## Supabase Auth och kundflöde – uppföljning 2026-11-30
+
+En separat utvecklingsgren implementerar Supabase Auth och CRUD för kundens bevakningsområden. Kodändringen återanvänder befintlig `watch_areas`-tabell, migration 006 och ägar-RLS; ingen parallell tabell eller insamlingspipeline skapas. Klienten använder en publik publishable key och härleder `user_id` från Auth-sessionen.
+
+Detta är ännu inte en verifierad liveintegration. Auth-provider, signup, e-postbekräftelse och redirect-URL måste kontrolleras i Supabase Dashboard. Två separata testkonton måste sedan bevisa att användare A inte kan läsa, ändra eller ta bort användare B:s bevakningar. Ingen källmatchning, historikvisning eller kundavisering aktiveras.
