@@ -3593,3 +3593,15 @@ Användaren rapporterade att "Redigera" inte fungerade och "Visa i kartan" inte 
 
 **Återstår live-verifiering efter Pages-publicering:** testa uppdatering av namn/område och kontrollera persistens efter omladdning, testa att kartan faktiskt laddar och visar rätt cirkel/polygon, samt verifiera borttagning. Tvåkontos-RLS är fortsatt inte testad. Skärmbilden före korrigeringen visade endast webbläsarens borttagningsdialog, inte slutförd borttagning.
 
+
+
+## 2026-11-30 – Liveprov: uppdatering och namnvalidering för bevakningsområde
+
+Användaren testade redigering av ett befintligt cirkulärt bevakningsområde efter PR #840:
+- Gick in i redigeringsläge; formuläret visade befintligt namn, koordinater och radie samt knapparna "Spara ändringar" och "Avbryt redigering".
+- Ändrade namnet till `ändrad område`. Kundsidan visade därefter posten med det nya namnet och statusmeddelandet "Ändringarna har sparats i ditt konto." Detta är ett lyckat liveprov av uppdateringsanropet.
+- Testade även att spara utan namn och med endast blanksteg. Kundsidan avvisade båda och visade "Kunde inte spara bevakningen: Ange ett namn på bevakningen." Ingen tom/blank namnpost skapades enligt visad återkoppling.
+
+**Verifierat live hittills:** skapa, lista, återläsning efter sidomladdning, uppdatering av namn samt validering av tomt/blankt namn.
+
+**Kvar:** kontrollera uppdaterat namn efter sidomladdning, testa faktisk kartvisning efter PR #840, slutföra borttagning och verifiera tvåkontos-RLS. Borttagning är fortfarande inte bekräftad; tidigare skärmbild visade endast bekräftelsedialogen.
