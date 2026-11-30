@@ -485,7 +485,7 @@ sources:
       commercial_use_status: verified_with_attribution
       customer_display_status: conditional_on_attribution_and_source_scope
       last_verified: "2026-11-30"
-      next_action: "SCB 2026 municipality-code/name crosswalk is now versioned in data-platform/reference/municipality_codes_scb_2026.csv and exactly matches all 290 codes in the current Ortnamn source. Build and verify the municipality-partitioned search index with scripts/build_ortnamn_search_index.py, then assess private server-side hosting/API. Do not publish the national GeoPackage or derived index in GitHub Pages; keep STAC credentials server-side."
+      next_action: "The municipality-partitioned search index has been built and locally verified from the current source: 290 gzip partitions, 990073 features, 14.18 MB compressed payload plus manifest. Next assess private server-side hosting/API, access control, CORS and refresh cadence before uploading or exposing it. Do not publish the national GeoPackage or derived index in GitHub Pages; keep STAC credentials server-side."
       evidence_reference: "docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md; OneDrive Skogskoll/lantmateriet/ortnamn/source-2026-11-13; authenticated STAC download and read-only GeoPackage inspection"
     notes:
       - "The national source GeoPackage is retained in OneDrive; do not commit the 156 MB GeoPackage or the national source ZIP to Git."
