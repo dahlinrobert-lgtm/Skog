@@ -1,4 +1,4 @@
-# Skogskoll – automatisk status för datakällor
+# Skog / Skogssikt – automatisk status för datakällor
 
 **Register kontrollerat:** 2026-11-29  
 **Underlag:** data-platform/config/sources.yml
