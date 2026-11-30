@@ -3579,12 +3579,17 @@ Efter lyckad Auth-registrering/inloggning har användaren skapat ett cirkulärt 
 **Inte ännu verifierat:** att posten finns kvar efter omladdning/ny session, uppdatering, borttagning samt tvåkontos-RLS-isolering. Nästa steg är att ladda om sidan och kontrollera att området finns kvar. Därefter testas redigering och borttagning innan separat konto B används för ägarisolering.
 
 
-## 2026-11-30 – Live feedback: redigering och kartvisning saknades
+## 2026-11-30 – Redigering och kartvisning implementerade (PR #840)
 
-Användaren rapporterade att "Redigera" inte fungerade och "Visa i kartan" inte visade någon karta. Kodgranskning av publicerade `docs/skogskoll/index.html` bekräftade:
-- Redigering laddade formulärvärden och satte `selectedAreaId`, men UI:t bytte inte spara-knappens etikett, visade ingen avbryt-funktion och gav otillräcklig återkoppling om uppdateringsläget.
-- `mapArea()` var uttryckligen en placeholder som sade att kundkartan ännu inte var ansluten. Därför var "Visa i kartan" inte implementerad.
+Användaren rapporterade att "Redigera" inte fungerade och "Visa i kartan" inte visade någon karta. Kodgranskning bekräftade att kartfunktionen var en placeholder och att redigeringsläget saknade tydlig UI-återkoppling.
 
-PR under arbete: `fix/skogskoll-watch-area-edit-map`. Den gör redigeringsläget tydligt (Spara ändringar/Avbryt redigering), implementerar kundkarta med Leaflet och OpenStreetMap för cirklar och GeoJSON-polygoner samt uppdaterar UI-tester. Kartan öppnar inte interna Skog-sidor. Verifiera CI och publicerad Pages innan live-test.
+**Åtgärd:** PR [#840](https://github.com/dahlinrobert-lgtm/Skog/pull/840) är mergad till main 2026-11-30, merge commit `d1054d5734859079a5cb113a92372b55ab624418`.
+- Redigeringsläge visar "Spara ändringar" och "Avbryt redigering".
+- Kundkarta implementerad med Leaflet och OpenStreetMap för cirklar och GeoJSON Polygon/MultiPolygon.
+- Kartan stannar i Skogskolls kundvy; interna Skog-sidor öppnas inte.
+- UI-tester uppdaterade.
 
-**Live-teststatus före denna korrigering:** skapa, lista och återläsning efter sidomladdning har bekräftats av användaren. Borttagning är ännu inte verifierad; skärmbilden visade endast webbläsarens bekräftelsedialog, inte ett slutfört borttag. Tvåkontos-RLS är inte testad.
+**CI verifierad:** Customer UI tests #654 och Skogskoll source probe #331 avslutades med success på PR-head `75debec35a5495a95cf9894c5dcaafe2ce014bb8`.
+
+**Återstår live-verifiering efter Pages-publicering:** testa uppdatering av namn/område och kontrollera persistens efter omladdning, testa att kartan faktiskt laddar och visar rätt cirkel/polygon, samt verifiera borttagning. Tvåkontos-RLS är fortsatt inte testad. Skärmbilden före korrigeringen visade endast webbläsarens borttagningsdialog, inte slutförd borttagning.
+
