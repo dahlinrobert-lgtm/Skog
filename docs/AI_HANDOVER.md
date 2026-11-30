@@ -3477,3 +3477,14 @@ v1.0 är planerad med skogsägaren som första lanseringsprofil och en gemensam 
 Källregistret har kompletterats med `product_priority`, `product_role`, `product_modules`, `target_release`, `release_criticality` och `release_status`. Dessa fält ersätter inte befintlig `status`, `operations`, `rights`, `provenance` eller complianceinformation. Se `data-platform/README.md` och `data-platform/scripts/validate_source_registry.py`.
 
 Klassificeringen omfattar de 53 befintliga posterna. Ortnamn, Rovbase och Brottsplatskartan är separata kandidatspår som ännu saknar egna poster. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan konsolidering. Releaseplacering är inte ett tekniskt eller juridiskt klartecken.
+
+
+## 2026-11-30 – Skogssikt v1.0 kundflödesinventering
+
+Kodbaserad inventering av kundfrontend och integrationsgränser dokumenterad i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md). Kundsidan har lokalt skapa/lista/redigera/ta bort för radie och GeoJSON-polygon, lokala preferenser, syntetisk matchningspreview, kundnavigation och dag-för-dag-feed-skal. CSS-token och app-shell finns redan. Kundfrontend saknar däremot Supabase-klient, autentisering/session och nätverksanrop; all bevakningspersistens sker i LocalStorage.
+
+DB-grunden finns: `watch_areas` med ägar-RLS och migration 006, PostGIS-matchnings-RPC i migration 004, current state + append-only `source_observation_history`, snapshot-envelope och `alert_events`/`push_subscriptions`. Matchnings-RPC:n är read-only och service-role-only; den skapar inte alerts. `alert_events` är kanal-/leveransorienterad och inte ett komplett aktivitetsflöde. Historisk kundfeed behöver en server-side läsmodell över befintlig historik och bevakningsområden, utan parallell historikmodell.
+
+**Nästa konkreta steg:** implementera autentiserad CRUD för bevakningsområden mot den separata `skogskoll-test`-instansen via ett litet klient-/repositorylager och befintlig `watch_areas`/RLS. Återanvänd `toDatabaseArea`; håll demo-LocalStorage tydligt separerad. Förutsättning: verifiera hur Supabase URL och publik anon/publishable key ska tillföras Pages-klienten utan service-role-hemligheter. Därefter definieras historisk feed-läsmodell mot change-feed-kontraktet. Inga kundaviseringar eller kundvisning aktiveras före rättighetsbesked för exakt datalager.
+
+**Verifieringsgräns:** granskningen har läst kod och testdefinitioner på main. Den har inte kört GitHub Actions på aktuell commit, gjort live auth/CRUD mot Supabase eller verifierat worker→matchning→feed→leverans end-to-end.
