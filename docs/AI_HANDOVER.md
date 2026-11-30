@@ -3643,6 +3643,29 @@ Detta verifierar att kartvisningen fungerar i den publicerade kundmiljön efter 
 
 Användaren live-testade borttagning av bevakningsområdet och observerade att posten försvann ur listan och förblev borta efter sidomladdning, men att den redan renderade Leaflet-cirkeln låg kvar tills omladdning. Kodgranskning av `docs/skogskoll/index.html` bekräftade att borttagningsflödet uppdaterade Supabase och listan men inte det separata `customerMapLayer`.
 
-PR under arbete: [fix/clear-customer-map-after-watch-area-delete](https://github.com/dahlinrobert-lgtm/Skog/tree/fix/clear-customer-map-after-watch-area-delete). Ändringen håller reda på ID:t för det område som visas på kartan och tar bort enbart det lagret efter bekräftad databasborttagning. Om ett annat område visas påverkas inte kartan. Kartstatusen visar att området tagits bort och kartan uppdaterats. Fel vid databasborttagning behåller kartan; fel vid omläsning av listan skiljs från själva borttagningen.
+PR [#846](https://github.com/dahlinrobert-lgtm/Skog/pull/846) är mergad 2026-11-30 i main, merge commit `e45b809a4d772003b3c178245118ce0814c4bf55`. Ändringen håller reda på ID:t för det område som visas på kartan och tar bort enbart det lagret efter bekräftad databasborttagning. Om ett annat område visas påverkas inte kartan. Kartstatusen visar att området tagits bort och kartan uppdaterats. Fel vid databasborttagning behåller kartan; fel vid omläsning av listan skiljs från själva borttagningen.
 
-Regressionstest läggs till för både källsidan och publicerad kundsida. Ingen databasmodell, RLS-policy, ingestion eller rättighetsstatus ändras. Liveverifiering efter Pages-publicering återstår.
+Regressionstest finns för både källsidan och publicerad kundsida. Main-kontrollerna för build, deploy, customer UI tests, probe och report-build-status rapporterades success. Liveverifiering efter Pages-publicering är fortfarande separat från CI-verifieringen. Ingen databasmodell, RLS-policy eller ingestion ändrades.
+
+
+## 2026-11-30 – Lantmäteriet Ortnamn och kommunmedveten ortssökning
+
+Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärna genom att först välja kommun och därefter ortnamn. Samma ortnamn kan förekomma i flera kommuner och flera ortnamnsposter kan finnas inom samma kommun.
+
+**GitHub main kontrollerad:** `docs/AI_HANDOVER.md`, `docs/SKOGSKOLL_SOURCE_STATUS.md`, `docs/SKOGSKOLL_DATA_OVERVIEW.md`; main HEAD vid arbetets start var `e45b809a4d772003b3c178245118ce0814c4bf55`. Kundformuläret finns i `skogskoll/index.html` och publicerad kopia i `docs/skogskoll/index.html`; befintlig radie-/Supabase-modell lagrar WGS84-punkt och radie och ska återanvändas.
+
+**Rättighetsgranskning:** Ortnamn Nedladdning, vektor är avgiftsfri och omfattas av CC BY 4.0 enligt Lantmäteriets användningsvillkor för värdefulla datamängder (DNR LM2025/009266, version 1.0). Kommersiell användning, bearbetning och spridning är tillåten med produktnamn, ©Lantmäteriet, uppgift om bearbetning och CC BY 4.0. Se `docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md`. Bedömningen gäller endast Ortnamn-produkten.
+
+**Implementation i PR-grenen `feat/ortnamn-place-search-core`:**
+- `skogskoll/src/ortnamn-search.mjs`: ren domänmodul för accentokänslig sökning, kommunlista, kommunfiltrering, dubbletthantering och explicita tillstånd `choose_municipality`, `choose_place`, `ready` och `no_results`.
+- `skogskoll/tests/ortnamn-search.test.mjs`: syntetiska tester för namn som förekommer i flera kommuner, flera poster inom samma kommun, svenska diakritiska tecken och ogiltiga koordinater.
+- Modulen accepterar bara WGS84-koordinater. Backend måste transformera EPSG:3006 till EPSG:4326 och leverera ett auktoritativt kommunnamn. Den använder inte `lopnummer` eller `source_row_index` som beständig identitet.
+
+**Viktiga begränsningar och kvarstående arbete:**
+1. OneDrive-källfilen finns i `Skogskoll/lantmateriet/ortnamn/source-2026-11-13/extracted/ortnamn_se.gpkg` (156 000 256 byte). Den har inte kopierats till GitHub.
+2. Kommunnamn saknas som verifierad crosswalk i det befintliga kundflödet. Skapa en separat auktoritativ, versionssatt kommunkod–kommunnamn-referens innan dropdownen byggs.
+3. Bygg kompakt sökindex eller server-side API från GeoPackage. Exponera aldrig STAC-autentisering i webbläsaren och publicera inte nationella GeoPackage-filen på Pages.
+4. Integrera därefter kommunväljare och ortnamnsautocomplete i både `skogskoll/index.html` och `docs/skogskoll/index.html`. Visa attribution och markera att punkten är en kartografisk textplacering; låt användaren justera punkten innan bevakningen sparas.
+5. Verifiera att befintlig radie-/Supabase-logik fungerar oförändrad och testa på mobil samt publicerad Pages.
+
+**Status:** Domänmodul och syntetiska regressionstester tillagda i PR-gren; ingen kund-UI, endpoint eller live datahämtning har aktiverats ännu.
