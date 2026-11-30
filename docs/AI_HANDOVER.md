@@ -3679,3 +3679,12 @@ Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärn
 **Status efter merge:** PR #847 är mergad i commit `c2bb2380c845135b5cb2978adf0397f8210f4610`. PR #848 är också mergad 2026-11-30 i commit `2ed6d7128a954bfe1ddbf1e3de8ca2a5578d23bb`; den tillför SCB-crosswalk och indexbyggare. PR #727 är mergad i commit `eef97bb0c232bde68319ec99632ed1341c402d11`. Kund-UI, serverendpoint och publicering är ännu inte implementerade.
 
 **Åtkomstnotering:** OneDrive-fetchen av den extraherade 156 MB GeoPackage-filen överskred connectorns gräns på 100 MiB, men original-ZIP-filen på 58,6 MB kunde hämtas via dess WebDAV-länk. Detta är inte ett kvarstående 403/behörighetsproblem.
+
+## 2026-11-30 – Ortnamn privat Storage/Edge Function: liveinventering och nästa steg
+
+Supabase-integrationen har verifierat det aktiva testprojektet `skogskoll-test` (ref `jdfekakdxmltaccslrkp`, `eu-west-1`, PostgreSQL 17.12). Inventeringen visade 0 Edge Functions, 0 registrerade migrationer i Supabase-migrationsvyn och 0 Storage-buckets/objekt. Befintliga kund-, observations- och historiktabeller ska inte återanvändas för ortnamnsposter. Ingen liveändring har gjorts.
+
+Supabase Security Advisor rapporterar kritisk RLS-avvikelse på `public.spatial_ref_sys` samt varningar för publikt exekverbara SECURITY DEFINER-funktioner. Detta är separat säkerhetsarbete och får inte auto-remedieras utan konsekvens-/policybedömning.
+
+**Nästa konkreta steg:** skapa en isolerad prototyp med privat Storage-bucket, en enda Luleåpartition (2580) + manifest och autentiserad Edge Function. Verifiera SHA-256, anon-denial, autentiserad läsning, sökresultat/dubbletter och global sökprestanda innan hela indexet eller kund-UI ansluts. Se `SKOGSKOLL_WEB_ARCHITECTURE.md` avsnitt 13 och den separata prototypbeskrivningen när den skapats.
+
