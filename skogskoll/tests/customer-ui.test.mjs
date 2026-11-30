@@ -6,8 +6,8 @@ const sourceHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8
 const publishedHtml = readFileSync(new URL("../../docs/skogskoll/index.html", import.meta.url), "utf8");
 const nav = publishedHtml.match(/<nav class="skog-global-nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
 
-test("customer navigation contains only Skogskoll destinations", () => {
-  assert.match(nav, /Skogskoll/);
+test("customer navigation contains only Skogssikt destinations", () => {
+  assert.match(nav, /Skogssikt/);
   for (const href of ["#flow", "#map-preview", "#watch-areas", "#history", "#account"]) {
     assert.ok(nav.includes('href="' + href + '"'), "missing customer destination " + href);
     assert.match(publishedHtml, new RegExp('id="' + href.slice(1) + '"'));
