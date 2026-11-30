@@ -18,7 +18,7 @@ function validateRecord(record) {
       throw new TypeError(`Place record requires ${field}.`);
     }
   }
-  if (!/^\\d{4}$/.test(record.municipalityCode.trim())) {
+  if (!/^\d{4}$/.test(record.municipalityCode.trim())) {
     throw new TypeError("Municipality code must be a four-digit string.");
   }
   if (record.longitude == null || record.longitude === "" || record.latitude == null || record.latitude === "") {
