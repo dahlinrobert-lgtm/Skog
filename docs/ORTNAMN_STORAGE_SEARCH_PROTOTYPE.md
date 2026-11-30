@@ -1,0 +1,143 @@
+# Ortnamn – prototypkontrakt för privat sökindex
+
+**Status:** Designunderlag, ej driftsatt  
+**Datum:** 2026-11-30  
+**Miljö:** Supabase `skogskoll-test`  
+**Syfte:** Avgränsad teknisk prototyp för att lagra och söka i Lantmäteriets Ortnamn-index utan att anropa Lantmäteriet vid varje kundsökning.
+
+## 1. Mål och avgränsning
+
+- Hämta Lantmäteriets Ortnamn Nedladdning, vektor vid separat källuppdatering.
+- Bygg befintligt kommunpartitionerat gzip-index med `scripts/build_ortnamn_search_index.py`.
+- Lagra en versionssatt bearbetad kopia i privat Supabase Storage.
+- Låt en autentiserad Edge Function utföra sökningen.
+- Återanvänd domänreglerna i `skogskoll/src/ortnamn-search.mjs`.
+- Prototypen ska endast använda Luleåpartitionen (kommunkod `2580`) och manifestet. Ingen full nationell uppladdning, kund-UI-anslutning eller GitHub Pages-publicering ingår.
+
+## 2. Föreslagen Storage-struktur
+
+Bucket: `reference-data`, `public=false`.
+
+Exempel på versionssatta paths (måste stämmas av mot faktisk builder-output innan uppladdning):
+
+```text
+reference-data/
+  ortnamn/
+    <index-version>/
+      manifest.json
+      municipalities/
+        2580.json.gz
+```
+
+Varje version ska vara append-only: en ny käll-/indexversion får en ny katalog. Skriv inte över tidigare versioner och radera inte historik automatiskt. Manifestet ska innehålla källprodukt, källversion/hämtningstid, builder-version, schema-/identitetsversion, antal kommuner/poster, filstorlek och SHA-256 per partition samt attribution.
+
+Original-GeoPackage bevaras separat och oförändrad. Storage-indexet är en bearbetad sökprodukt, inte originalarkivet.
+
+## 3. Edge Function-kontrakt
+
+Föreslaget namn: `search-ortnamn`.
+
+**Metod:** POST  
+**Auth:** Supabase user JWT krävs; `verify_jwt=true`. Handlern ska verifiera användaren innan privilegierad Storage-läsning. Service-role, om den behövs för privat objektläsning, får endast finnas som Edge Function-secret och aldrig i webbläsaren.
+
+Begäran:
+
+```json
+{
+  "query": "lule",
+  "municipalityCode": "2580",
+  "limit": 12
+}
+```
+
+- `query`: trimmas och valideras; minst två normaliserade tecken.
+- `municipalityCode`: valfritt, exakt fyra siffror.
+- `limit`: heltal, serverhårt max 12.
+- Okända fält ignoreras eller avvisas konsekvent; välj ett beteende och testa det.
+
+Svar (skiss):
+
+```json
+{
+  "status": "choose_place",
+  "results": [
+    {
+      "name": "Luleå",
+      "municipalityCode": "2580",
+      "municipalityName": "Luleå",
+      "detailType": "<source value>",
+      "longitude": 22.1547,
+      "latitude": 65.5848,
+      "coordinateSemantics": "cartographic_label_position"
+    }
+  ],
+  "municipalities": [
+    {"code": "2580", "name": "Luleå"}
+  ],
+  "attribution": "Källa: Ortnamn Nedladdning, vektor, ©Lantmäteriet. Bearbetad information. CC BY 4.0."
+}
+```
+
+Detta är ett kontraktsexempel, inte verifierade koordinater eller ett faktiskt API-svar. Implementationen ska returnera endast fält som finns i källindexet och ska inte hitta på `detailType` eller koordinater.
+
+Statusvärden från domänlogiken: `idle`, `no_results`, `choose_municipality`, `choose_place`, `ready`. Tvetydiga träffar får aldrig auto-väljas.
+
+## 4. Global sökning – uttrycklig prestandagrind
+
+Kommunfiltrerat sök ska läsa en enda partition. Global sökning kan inte utan mätning implementeras genom att läsa alla 290 gzip-filer vid varje tangenttryckning.
+
+Prototypen ska jämföra:
+1. Full partitionsgenomsökning (endast benchmark, inte automatiskt produktionsval).
+2. Kompakt prefix-/namnindex eller annan cachebar global uppslagstabell.
+3. Cache av partitionsdata i Edge Function-runtime, med dokumenterade begränsningar för kallstart och instanslivslängd.
+
+Mät p50/p95-latens, antal Storage-läsningar, komprimerade/okompresserade bytes, cache-hit och fel. Ange testmiljö och antal repetitioner. Välj strategi först när data finns.
+
+## 5. Säkerhets- och integritetstester
+
+- Bucket är privat; inga publika URL:er eller publika objekt.
+- Anonym begäran till Edge Function nekas.
+- Ogiltig/utgången JWT nekas.
+- Inloggad användare kan söka via Edge Function.
+- Webbläsarkoden innehåller ingen service-role/secret key.
+- Söktext, kommunkod och limit valideras server-side.
+- Resultat begränsas till max 12.
+- CORS tillåter endast relevanta app-origin när detta konfigureras; CORS ersätter inte autentisering.
+- Fel i Storage, korrupt gzip, felaktig manifesthash och saknad partition ger kontrollerat fel; de får inte ge ett skenbart tomt sökresultat.
+- Manifestets SHA-256 verifieras mot uppladdad Luleåpartition.
+- Attribution följer varje svar.
+
+## 6. Funktionella regressionstester
+
+- Accentokänslig normalisering och svenska tecken.
+- Minst två tecken krävs.
+- Exakt träff prioriteras före prefix och delsträng.
+- Kommunfilter returnerar endast rätt fyrsiffriga kommunkod.
+- Samma namn i flera kommuner ger `choose_municipality`.
+- Flera poster inom samma kommun ger `choose_place`.
+- Inga träffar ger `no_results`.
+- Resultatgränsen kan inte kringgås med klientvärde.
+- Koordinater märks som kartografisk etikettplacering och auto-val sker endast vid entydig träff enligt befintlig domänlogik.
+
+## 7. Genomförandeordning
+
+1. Kontrollera faktisk lokal builder-output och manifestformat.
+2. Granska Storage bucket-/policy-SQL innan någon liveändring.
+3. Skapa privat bucket i testprojektet.
+4. Ladda upp enbart Luleåpartition + manifest med versionssatt path.
+5. Läs tillbaka objekt, verifiera gzip, postantal och SHA-256.
+6. Skapa Edge Function med JWT-krav och server-side Storage-läsning.
+7. Kör säkerhets-, funktionella och prestandatester.
+8. Dokumentera mätresultat och beslut innan full nationell uppladdning.
+
+## 8. Kända begränsningar och separata risker
+
+- Supabase-liveinventeringen 2026-11-30 visade inga buckets, Edge Functions eller registrerade migrationer. Inga resurser har skapats i projektet.
+- Security Advisor rapporterade RLS avstängt på `public.spatial_ref_sys` och varningar om publikt exekverbara SECURITY DEFINER-funktioner. Ortnamn-prototypen får inte tyst ändra dessa befintliga objekt; separat granskning krävs.
+- Liveprojektets fullständiga Dashboard-konfiguration, lagringskvoter och faktiska funktionsgränser är ännu inte verifierade.
+- Rättighetsbedömningen avser exakt Ortnamn Nedladdning, vektor och CC BY 4.0. Den ska inte generaliseras till andra Lantmäteriet-produkter.
+- Källans koordinater representerar kartografisk textplacering, inte garanterat ortscentrum eller ortsgräns.
+
+## 9. Definition of Done
+
+Prototypen är klar först när privat åtkomst, JWT-verifiering, Luleåpartitionens checksumma, sökfunktionens regressionstester, dubbletthantering, felhantering och prestandamätning är dokumenterade med reproducerbara resultat. Skapad bucket/funktion i testmiljön får inte beskrivas som kundproduktion.
