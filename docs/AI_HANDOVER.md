@@ -3577,3 +3577,14 @@ Efter lyckad Auth-registrering/inloggning har användaren skapat ett cirkulärt 
 **Verifierat av användarens liveprov:** inloggat konto kan skapa ett bevakningsområde och det visas i kontots bevakningslista från testdatabasen.
 
 **Inte ännu verifierat:** att posten finns kvar efter omladdning/ny session, uppdatering, borttagning samt tvåkontos-RLS-isolering. Nästa steg är att ladda om sidan och kontrollera att området finns kvar. Därefter testas redigering och borttagning innan separat konto B används för ägarisolering.
+
+
+## 2026-11-30 – Liveprov: bevakningsområde finns kvar efter omladdning
+
+Användaren laddade om den publicerade Skogskoll-sidan efter att ha skapat bevakningsområdet `dfgfd`. Den bifogade skärmbilden efter omladdningen visar samma område i listan "Mina bevakningsområden" (cirkel, 5 km, koordinater cirka 63.74646, 19.66455). Detta verifierar att posten hämtas från Supabase efter en ny sidladdning och inte enbart finns i sidans tillfälliga klienttillstånd.
+
+Efter PR #838 passerade Customer UI tests och GitHub Pages deployment på merge commit `250c5aefb3ad3b4e59bb593761f143fb48f74f8b`.
+
+**Verifierat live hittills:** skapa, lista och återhämtning efter sidomladdning för bevakningsområde i det inloggade testkontot.
+
+**Återstår:** redigera och spara befintligt område; ta bort testområdet; därefter separat konto B och tvåkontos-RLS-isolering (B får inte läsa, uppdatera eller ta bort A:s rader). Ny webbläsarsession/session restore är inte separat verifierad.

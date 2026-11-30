@@ -116,3 +116,19 @@ Kvar att verifiera:
 2. Uppdatering av namn/område.
 3. Borttagning.
 4. Tvåkontos-RLS – konto B ska inte kunna läsa, ändra eller ta bort konto A:s post.
+
+
+## Liveprov – beständighet efter sidomladdning
+
+Efter att användaren skapade bevakningsområdet `dfgfd` laddades kundsidan om. Den nya skärmbilden visar samma område kvar i "Mina bevakningsområden". Det verifierar att området återhämtas från testdatabasen efter sidomladdning.
+
+Verifierat hittills:
+- skapa bevakningsområde
+- lista bevakningsområde
+- återläsning efter sidomladdning
+
+Kvar:
+- uppdatera befintligt område
+- ta bort område
+- tvåkontos-RLS: konto B ska inte kunna läsa, ändra eller ta bort konto A:s område
+- session restore i separat ny webbläsarsession är inte separat verifierad
