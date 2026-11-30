@@ -116,3 +116,16 @@ Kvar att verifiera:
 2. Uppdatering av namn/område.
 3. Borttagning.
 4. Tvåkontos-RLS – konto B ska inte kunna läsa, ändra eller ta bort konto A:s post.
+
+
+## UI-fel rapporterade och korrigering under arbete – 2026-11-30
+
+Användaren rapporterade att redigering inte fungerade och att "Visa i kartan" inte visade en karta. Kodgranskning bekräftade att kartfunktionen var en avsiktlig placeholder och att redigeringsläget saknade tydlig UI-återkoppling (spara-knappen behöll texten "Spara bevakning" och det fanns ingen avbryt-funktion).
+
+Korrigering i PR `fix/skogskoll-watch-area-edit-map`:
+- tydligt redigeringsläge med knappen "Spara ändringar" och "Avbryt redigering"
+- Leaflet-kundkarta med OpenStreetMap-underlag för cirklar och GeoJSON Polygon/MultiPolygon
+- kartan visas på kundsidan och öppnar inte interna Skog-sidor
+- riktade UI-tester för redigeringsflöde och kartvisning
+
+Invänta godkända CI-körningar och Pages-publicering innan live-test. Borttagning är inte bekräftad av användaren: skärmbilden visade endast bekräftelsedialogen. Tvåkontos-RLS återstår.

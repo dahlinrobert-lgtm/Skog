@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#173d2b">
 <title>Skogskoll – bevaka din skog</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2922;background:#f3f6f1;line-height:1.5}*{box-sizing:border-box}body{margin:0}header{background:#173d2b;color:#fff;padding:26px max(18px,calc((100% - 1050px)/2))}h1{margin:0;font-size:clamp(1.8rem,4vw,2.5rem)}header p{margin:.4rem 0 0;color:#dce9df}main{max-width:1050px;margin:auto;padding:20px 16px 48px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:white;border:1px solid #dce4dd;border-radius:14px;padding:18px;min-width:0}.wide{grid-column:1/-1}h2{font-size:1.15rem;margin:0 0 10px}.muted{color:#607066;font-size:.92rem}.status{border-left:4px solid #d97706;padding:10px 12px;background:#fff7e6;border-radius:5px}.pill{display:inline-block;border-radius:999px;padding:4px 9px;background:#fff0d1;color:#7c3f00;font-size:.8rem;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f1f6f0;border-radius:10px;padding:12px}.stat strong{display:block;font-size:1.2rem;color:#145b37}label{display:block;font-size:.9rem;font-weight:600;margin:10px 0 5px}input,select,button,textarea{font:inherit}input,select,textarea{width:100%;padding:10px;border:1px solid #c9d5cb;border-radius:8px;background:#fff}textarea{min-height:100px;resize:vertical;font-family:ui-monospace,monospace;font-size:.85rem}button{border:0;border-radius:8px;background:#1d6840;color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#e7efe8;color:#20432e}button.danger{background:#f8e9e6;color:#8a2e20}button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.list{padding-left:20px}.list li{margin:6px 0}.saved-item,.history-item{border:1px solid #e0e7e1;border-radius:10px;padding:12px;margin-top:9px}.saved-item strong,.history-item strong{display:block}.item-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.empty{padding:14px;border-radius:10px;background:#f4f7f3;color:#607066}.toggle{display:flex;align-items:flex-start;gap:9px;margin:10px 0}.toggle input{width:auto;margin-top:5px}.toggle label{margin:0;font-weight:500}.small{font-size:.82rem}footer{margin-top:14px;font-size:.82rem;color:#607066}@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2922;background:#f3f6f1;line-height:1.5}*{box-sizing:border-box}body{margin:0}header{background:#173d2b;color:#fff;padding:26px max(18px,calc((100% - 1050px)/2))}h1{margin:0;font-size:clamp(1.8rem,4vw,2.5rem)}header p{margin:.4rem 0 0;color:#dce9df}main{max-width:1050px;margin:auto;padding:20px 16px 48px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:white;border:1px solid #dce4dd;border-radius:14px;padding:18px;min-width:0}.wide{grid-column:1/-1}h2{font-size:1.15rem;margin:0 0 10px}.muted{color:#607066;font-size:.92rem}.status{border-left:4px solid #d97706;padding:10px 12px;background:#fff7e6;border-radius:5px}.pill{display:inline-block;border-radius:999px;padding:4px 9px;background:#fff0d1;color:#7c3f00;font-size:.8rem;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f1f6f0;border-radius:10px;padding:12px}.stat strong{display:block;font-size:1.2rem;color:#145b37}label{display:block;font-size:.9rem;font-weight:600;margin:10px 0 5px}input,select,button,textarea{font:inherit}input,select,textarea{width:100%;padding:10px;border:1px solid #c9d5cb;border-radius:8px;background:#fff}textarea{min-height:100px;resize:vertical;font-family:ui-monospace,monospace;font-size:.85rem}button{border:0;border-radius:8px;background:#1d6840;color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#e7efe8;color:#20432e}button.danger{background:#f8e9e6;color:#8a2e20}button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.list{padding-left:20px}.list li{margin:6px 0}.saved-item,.history-item{border:1px solid #e0e7e1;border-radius:10px;padding:12px;margin-top:9px}.saved-item strong,.history-item strong{display:block}.item-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.empty{padding:14px;border-radius:10px;background:#f4f7f3;color:#607066}.toggle{display:flex;align-items:flex-start;gap:9px;margin:10px 0}.toggle input{width:auto;margin-top:5px}.toggle label{margin:0;font-weight:500}.small{font-size:.82rem}#customerMap{height:340px;min-height:260px;border:1px solid #dce4dd;border-radius:10px;overflow:hidden;background:#eef3ed;margin:10px 0}#customerMap[hidden]{display:none}footer{margin-top:14px;font-size:.82rem;color:#607066}@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="./assets/css/tokens.css">
 <link rel="stylesheet" href="./assets/css/app-shell.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 <nav class="skog-global-nav" aria-label="Skogskolls huvudnavigation">
@@ -54,7 +55,7 @@
 </div>
 <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:650">Avancerat: importera egen polygon</summary><p class="muted small">Använd bara om du redan har en geometri i GeoJSON med koordinater i WGS84/EPSG:4326. Lantmäteriets koordinater i SWEREF99 TM kan inte klistras in direkt.</p><label for="areaType">Typ av område</label><select id="areaType"><option value="radius">Radie runt en punkt</option><option value="polygon">Egen polygon (GeoJSON)</option></select>
 <div id="polygonFields" hidden><label for="polygonJson">Polygon som GeoJSON-geometry</label><textarea id="polygonJson" placeholder='{"type":"Polygon","coordinates":[[[19.6,63.7],[19.7,63.7],[19.7,63.8],[19.6,63.8],[19.6,63.7]]]} '></textarea><p class="muted small">Koordinater ska vara [longitud, latitud] i WGS84/EPSG:4326. Polygonens ring måste vara sluten.</p></div></details>
-<div class="actions"><button id="saveArea">Spara bevakning</button><button id="preview" class="secondary">Visa i kartan</button></div>
+<div class="actions"><button id="saveArea">Spara bevakning</button><button id="cancelAreaEdit" class="secondary" type="button" hidden>Avbryt redigering</button><button id="preview" class="secondary" type="button">Visa i kartan</button></div>
 <p id="areaStatus" class="muted" aria-live="polite">Logga in för att spara bevakningsområden i testdatabasen.</p>
 </section>
 <section class="card" id="saved-areas">
@@ -90,6 +91,8 @@
 </section>
 <section class="card" id="map-preview">
 <h2>Karta och datakvalitet</h2>
+<p class="muted" id="mapStatus" aria-live="polite">Välj ”Visa i kartan” för att visa ett sparat område.</p>
+<div id="customerMap" role="region" aria-label="Karta över valt bevakningsområde"><p class="muted" style="padding:14px">Kartan visas när du väljer ett bevakningsområde.</p></div>
 <ul class="list"><li>Källproben läser bara ett begränsat urval.</li><li>Första upptäckt betyder inte att ärendet är nytt.</li><li>Ofullständig skanning får aldrig markera ej sedda poster som borttagna.</li><li>Geografisk matchning visar närhet/överlapp, inte ägande eller juridisk rådighet.</li></ul>
 <p class="muted">Kundkartan byggs som en del av Skogskoll och ska visa samma valda dag och händelse som flödet. Den interna Skog-kartan är inte en kundvy.</p>
 </section>
@@ -139,36 +142,78 @@ function renderAreas(){
  if(!areas.length){byId("savedAreas").innerHTML='<div class="empty">Inga sparade bevakningar ännu.</div>';return}
  byId("savedAreas").innerHTML=areas.map(area=>'<article class="saved-item"><strong>'+escapeHtml(area.name)+'</strong><span class="muted small">'+escapeHtml(summary(area))+'</span><div class="item-actions"><button class="secondary" data-load="'+escapeHtml(area.id)+'">Redigera</button><button class="secondary" data-map="'+escapeHtml(area.id)+'">Visa i kartan</button><button class="danger" data-delete="'+escapeHtml(area.id)+'">Ta bort</button></div></article>').join("");
 }
+function clearAreaEditor(){
+ selectedAreaId=null;
+ byId("areaName").value="";
+ byId("areaType").value="radius";
+ byId("lat").value="63.74646";byId("lon").value="19.66455";byId("radius").value="5000";
+ byId("polygonJson").value="";
+ toggleType();
+ byId("saveArea").textContent="Spara bevakning";
+ byId("cancelAreaEdit").hidden=true;
+}
 function loadArea(area){
  selectedAreaId=area.id;byId("areaName").value=area.name;byId("areaType").value=area.type;toggleType();
  if(area.type==="radius"){byId("lon").value=area.center[0];byId("lat").value=area.center[1];byId("radius").value=String(area.radiusM)}
  else byId("polygonJson").value=JSON.stringify(area.geometry);
- byId("areaStatus").textContent="Redigerar: "+area.name;
+ byId("saveArea").textContent="Spara ändringar";
+ byId("cancelAreaEdit").hidden=false;
+ byId("areaStatus").textContent="Redigerar: "+area.name+". Ändra uppgifterna och välj Spara ändringar.";
+ byId("watch-areas").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function toggleType(){const polygon=byId("areaType").value==="polygon";byId("radiusFields").hidden=polygon;byId("polygonFields").hidden=!polygon}
-function mapArea(area){
- const detail=area.type==="radius"?"punkt/radie":"polygon";
- byId("areaStatus").textContent="Kundkartan är ännu inte ansluten. Området ("+detail+") är sparat lokalt i testläget; ingen intern Skog-vy öppnas.";
+let customerMap=null,customerMapLayer=null,leafletPromise=null;
+async function mapArea(area){
+ byId("mapStatus").textContent="Laddar karta…";
+ try{
+  leafletPromise??=import("https://esm.sh/leaflet@1.9.4");
+  const leafletModule=await leafletPromise;
+  const L=leafletModule.default??leafletModule;
+  if(!customerMap){
+   byId("customerMap").innerHTML="";
+   customerMap=L.map("customerMap");
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(customerMap);
+  }
+  if(customerMapLayer)customerMap.removeLayer(customerMapLayer);
+  if(area.type==="radius"){
+   customerMapLayer=L.circle([area.center[1],area.center[0]],{radius:area.radiusM,color:"#176b42",fillColor:"#2e9b65",fillOpacity:.18,weight:2}).addTo(customerMap);
+  }else{
+   customerMapLayer=L.geoJSON(area.geometry,{style:{color:"#176b42",fillColor:"#2e9b65",fillOpacity:.18,weight:2}}).addTo(customerMap);
+  }
+  customerMap.fitBounds(customerMapLayer.getBounds().pad(.2));
+  byId("mapStatus").textContent="Visar: "+area.name+". Kartunderlag © OpenStreetMap.";
+  byId("map-preview").scrollIntoView({behavior:"smooth",block:"start"});
+  setTimeout(()=>customerMap.invalidateSize(),150);
+ }catch(error){
+  byId("mapStatus").textContent="Kartan kunde inte laddas: "+error.message;
+  throw error;
+ }
 }
 byId("areaType").addEventListener("change",toggleType);
 byId("saveArea").addEventListener("click",async()=>{
  try{
   if(!currentSession){byId("areaStatus").textContent="Logga in innan du sparar ett bevakningsområde.";return}
-  const area=getCurrentArea();
-  if(selectedAreaId) await watchAreaRepository.update(selectedAreaId,area);
+  const area=getCurrentArea(),editing=Boolean(selectedAreaId);
+  if(editing) await watchAreaRepository.update(selectedAreaId,area);
   else await watchAreaRepository.create(area);
   await refreshRemoteAreas();
-  byId("areaStatus").textContent="Bevakningen har sparats i ditt konto.";
+  clearAreaEditor();
+  byId("areaStatus").textContent=editing?"Ändringarna har sparats i ditt konto.":"Bevakningen har sparats i ditt konto.";
  }catch(error){byId("areaStatus").textContent="Kunde inte spara bevakningen: "+error.message}
 });
-byId("preview").addEventListener("click",()=>{
- try{const area=getCurrentArea();byId("areaStatus").textContent=area.name+": "+summary(area)+". Förhandsgranskning sker i testläge.";mapArea(area)}catch(error){byId("areaStatus").textContent=error.message}
+byId("cancelAreaEdit").addEventListener("click",()=>{
+ clearAreaEditor();
+ byId("areaStatus").textContent="Redigeringen avbröts.";
+});
+byId("preview").addEventListener("click",async()=>{
+ try{const area=getCurrentArea();await mapArea(area);byId("areaStatus").textContent=area.name+": visas på kartan."}
+ catch(error){byId("areaStatus").textContent="Kunde inte visa området på kartan: "+error.message}
 });
 byId("savedAreas").addEventListener("click",event=>{
  const load=event.target.closest("[data-load]"),map=event.target.closest("[data-map]"),del=event.target.closest("[data-delete]");
  const areas=getAreas();
  if(load){const area=areas.find(item=>item.id===load.dataset.load);if(area)loadArea(area)}
- if(map){const area=areas.find(item=>item.id===map.dataset.map);if(area)mapArea(area)}
+ if(map){const area=areas.find(item=>item.id===map.dataset.map);if(area)mapArea(area).catch(error=>{byId("areaStatus").textContent="Kunde inte visa området på kartan: "+error.message})}
  if(del){const area=areas.find(item=>item.id===del.dataset.delete);if(area&&confirm("Ta bort bevakningen '"+area.name+"' från ditt konto?")){watchAreaRepository.remove(area.id).then(async()=>{if(selectedAreaId===area.id)selectedAreaId=null;await refreshRemoteAreas();byId("areaStatus").textContent="Bevakningen har tagits bort."}).catch(error=>{byId("areaStatus").textContent="Kunde inte ta bort bevakningen: "+error.message})}}
 });
 const prefFields=["emailPref","pushPref","newPref","changePref","matchPref"];
