@@ -77,3 +77,29 @@ Efter merge passerade:
 Kundsidans validering stoppar tom/ogiltig e-post och tomt lösenord eller lösenord kortare än 8 tecken innan Supabase Auth anropas. Anonym inloggning ska fortsatt vara avstängd.
 
 Dessa CI- och deployresultat är inte ett liveprov av Supabase. Kvar att verifiera med användarens testadress är registrering, bekräftelsemejl, bekräftelselänk, login/session, bevakningsområdenas CRUD och tvåkontos-RLS.
+
+
+## Första liveprov – 2026-11-30
+
+Användaren har rapporterat att registrering och inloggning lyckades i den publicerade kundsidan. Skärmbilder visar att Supabase Auth skickade bekräftelsemeddelandet från `noreply@mail.app.supabase.io` och att kundsidan därefter visar en inloggad session. Detta är ett lyckat första liveprov av registrering, e-postbekräftelse och login i testprojektet.
+
+Kvar att testa:
+1. Session restore efter omladdning och ny webbläsarsession.
+2. Skapa, lista, uppdatera och ta bort bevakningsområden i databasen.
+3. Tvåkontos-RLS: konto A får inte läsa, uppdatera eller ta bort konto B:s rader.
+
+## Produktionsavsändare för Auth-mejl
+
+Supabase standardavsändare `noreply@mail.app.supabase.io` är acceptabel för det här avgränsade testet men ska inte användas som slutlig avsändare för Skogssikt.
+
+Inför extern pilot/produktion ska Supabase Auth konfigureras med en egen SMTP-leverantör och en verifierad avsändare på `skogssikt.se`, exempelvis:
+
+- Visningsnamn: `Skogssikt`
+- From: `service@skogssikt.se`
+- Reply-To: en bemannad kontaktadress, när sådan finns.
+
+Supabase kräver SMTP-uppgifter från en leverantör som stöder SMTP. Domänen ska verifieras hos leverantören och dess DNS-instruktioner för SPF och DKIM ska följas; publicera även en lämplig DMARC-policy. Behåll Auth-utskick separerade från marknadsföringsutskick och använd inte en personlig användarbrevlåda som standard för systemmeddelanden.
+
+Google Workspace Business Starter är valt som framtida lösning för mänsklig e-post, men ska inte aktiveras förrän v1.0 närmar sig lansering. Det beslutet låser inte valet av separat transaktionell SMTP-leverantör. Lämna DNS/MX orörda tills leverantör och lanseringstidpunkt är bestämda.
+
+Supabase standard-SMTP är begränsad och avsedd för test: den skickar endast till förhandsgodkända adresser och har en låg gräns (för närvarande 2 mejl/timme enligt Supabase dokumentation). Därför krävs custom SMTP före extern användning.
