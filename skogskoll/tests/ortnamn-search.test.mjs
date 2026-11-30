@@ -66,6 +66,11 @@ test("invalid WGS84 coordinates and conflicting municipality names fail closed",
   ]), /conflicting municipality names/);
 });
 
+test("invalid municipality codes and missing coordinates are rejected", () => {
+  assert.throws(() => searchPlaceNames([{ ...records[0], municipalityCode: "258" }], "Sund"), /four-digit/);
+  assert.throws(() => searchPlaceNames([{ ...records[0], longitude: null }], "Sund"), /coordinates are required/);
+});
+
 test("place option labels expose municipality and source detail type", () => {
   assert.equal(formatPlaceOption(records[0]), "Sunderbyn · Luleå · TRAKTTX");
 });
