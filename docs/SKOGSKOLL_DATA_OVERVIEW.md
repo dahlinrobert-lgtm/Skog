@@ -1,12 +1,12 @@
-# Skogskoll – datakällor, åtkomst och användning
+# Skogssikt – datakällor, åtkomst och användning
 
 **Dokumentdatum:** 2026-11-14  
 **Version:** 1.0  
-**Omfattning:** Skogskoll kundprodukt och de datakällor i Skog-repot som kan användas av produkten.
+**Omfattning:** Skogssikt kundprodukt och de datakällor i Skog-repot som kan användas av produkten.
 
 > **Statusprincip:** Detta dokument skiljer mellan (1) teknisk åtkomst, (2) faktisk insamling/snapshot, (3) verifierad historik, (4) rätt att lagra och bearbeta, och (5) rätt att visa eller distribuera till kunder. En fungerande API-probe är inte bevis för fullständig historik eller kommersiella rättigheter.
 
-## 1. Syfte och målbild
+## Namn- och kompatibilitetsprincip\n\nSkog är dataplattformen och Skogssikt är kundprodukten. Äldre tekniska identifierare med `skogskoll` behålls där de utgör kompatibilitetskontrakt, exempelvis befintliga kataloger, URL:er, Supabase-objekt, localStorage-nycklar, workflowreferenser och historiska snapshot-/workerformat. Dessa identifierare ska inte användas som publikt produktnamn. Ändringar kräver separat beroendeanalys, migrations-/fallbackstrategi och verifiering.\n\n## 1. Syfte och målbild
 
 ### Operativ huvudprioritet – dagligt snapshotinformationsflöde
 
@@ -16,7 +16,7 @@ Detta innebär inte att alla källor hämtas dagligen. Varje källa har en lämp
 
 En lång och heltäckande backlogg ska parallellt fånga framtida utveckling, men är sekundär till det dagliga informationsflödet och till att befintliga insamlingar fungerar tillförlitligt.
 
-Skogskoll ska vara en fristående, mobilanpassad bevakningstjänst för privata skogsägare. Användaren ska kunna registrera en eller flera fastigheter eller egna bevakningsområden och få relevanta händelser presenterade på karta och i en historik.
+Skogssikt ska vara en fristående, mobilanpassad bevakningstjänst för privata skogsägare. Användaren ska kunna registrera en eller flera fastigheter eller egna bevakningsområden och få relevanta händelser presenterade på karta och i en historik.
 
 Målet är att kombinera myndighetsdata, geodata, raster, statistik och historiska observationer för att kunna svara på:
 
@@ -26,7 +26,7 @@ Målet är att kombinera myndighetsdata, geodata, raster, statistik och historis
 - Berör händelsen ett bevakat område?
 - Är det en faktisk händelse, ett planeringsunderlag eller en statistisk riskindikator?
 
-Skogskoll ska i första hand sälja värdet av egen historik, bevakning, matchning, analys och programvara. Rådata ska bara distribueras vidare när rättigheterna uttryckligen medger det.
+Skogssikt ska i första hand sälja värdet av egen historik, bevakning, matchning, analys och programvara. Rådata ska bara distribueras vidare när rättigheterna uttryckligen medger det.
 
 ## Produktversioner och releaseplan
 
@@ -46,9 +46,9 @@ Skog-repot innehåller bredare insamlings- och analysflöden. Plattformen ska:
 
 Alla datakällor i Skog är inte automatiskt en del av Skogskolls första produktversion.
 
-### 2.2 Skogskoll – kundapplikation
+### 2.2 Skogssikt – kundapplikation
 
-Skogskoll ska:
+Skogssikt ska:
 - låta användaren skapa bevakningsområden,
 - matcha relevanta observationer mot dessa områden,
 - visa händelser och förändringar i en begriplig historik,
