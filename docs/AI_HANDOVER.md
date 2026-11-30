@@ -5,6 +5,14 @@
 
 > Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
 
+## 2026-11-30 – Ortnamn Storage-uppladdning verifierad, manifestplacering behöver korrigeras
+
+Efter PR #851 (mergad) har Supabase `storage.objects` kontrollerats direkt i `skogskoll-test`. Privat bucket `reference-data` har `public=false`. Följande objekt finns:
+- `ortnamn/20261130-lulea-test/places/2580.json.gz` – 89 091 byte, MIME `application/x-gzip`.
+- `ortnamn/manifest.json` – 1 431 byte, MIME `application/json`.
+- `ortnamn/20261130-lulea-test/places/.emptyFolderPlaceholder` – 0 byte, Dashboard-mappmarkör, inte data.
+Avvikelse: manifestet ska enligt versionskontraktet ligga i `ortnamn/20261130-lulea-test/manifest.json`. Flytta det i Dashboard innan Edge Function byggs. Metadata verifierar filstorlek och existens, inte innehåll eller SHA-256. Inga Edge Functions finns i projektet. Nästa steg: flytta manifestet, därefter server-side readback av manifest + partition, verifiera SHA-256/gzip/6 239 poster och först sedan implementera `search-ortnamn` med JWT-verifiering.
+
 ## 1. Projektets uppdelning
 
 - **Skog** är den bredare dataplattformen: källinventering, insamling, snapshots, historik, analys, validering och dokumentation.
