@@ -196,7 +196,7 @@ byId("runMatchPreview").addEventListener("click",()=>{
  try{
   const areas=getAreas();
   if(!areas.length){byId("matchPreviewStatus").textContent="Skapa först minst ett lokalt bevakningsområde.";return}
-  const results=matchPreview.run();
+  const results=matchPreview.run({areas});
   byId("matchPreviewStatus").textContent="Matchning klar: "+results.length+" matchande område/post-par. Beräkningen kördes lokalt; inga nätverksanrop eller aviseringar gjordes.";
   byId("matchPreviewResults").innerHTML=results.length?results.map(item=>'<article class="history-item"><strong>'+escapeHtml(item.observationLabel)+'</strong><span class="muted small">Bevakning: '+escapeHtml(item.areaName)+' · '+(item.match?'Geografisk match':'Ingen geografisk match')+'</span><span class="muted small">ID: '+escapeHtml(item.observationId??'saknas')+' · syntetisk testdata</span></article>').join(""):'<div class="empty">Inga matchningar för de sparade lokala testposterna.</div>';
  }catch(error){byId("matchPreviewStatus").textContent="Matchningstestet misslyckades: "+error.message}
