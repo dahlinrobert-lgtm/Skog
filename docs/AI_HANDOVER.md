@@ -3488,3 +3488,16 @@ DB-grunden finns: `watch_areas` med ägar-RLS och migration 006, PostGIS-matchni
 **Nästa konkreta steg:** implementera autentiserad CRUD för bevakningsområden mot den separata `skogskoll-test`-instansen via ett litet klient-/repositorylager och befintlig `watch_areas`/RLS. Återanvänd `toDatabaseArea`; håll demo-LocalStorage tydligt separerad. Förutsättning: bekräfta testprojektets URL `https://jdfekakdxmltaccslrkp.supabase.co` (hosten finns i den syntetiska worker-smoketesten) och verifiera hur publik anon/publishable key ska tillföras Pages-klienten; någon sådan frontend-konfiguration hittades inte. Endast worker-konfiguration med service-role finns dokumenterad, och den får aldrig exponeras. Därefter definieras historisk feed-läsmodell mot change-feed-kontraktet. Inga kundaviseringar eller kundvisning aktiveras före rättighetsbesked för exakt datalager.
 
 **Verifieringsgräns:** granskningen har läst kod och testdefinitioner på main. Den har inte kört GitHub Actions på aktuell commit, gjort live auth/CRUD mot Supabase eller verifierat worker→matchning→feed→leverans end-to-end.
+
+
+## 2026-11-30 – Skogssikt v1: Supabase Auth och bevakningsområden (PR under verifiering)
+
+- Utvecklingsbranch: `feat/skogssikt-supabase-auth-watch-areas`.
+- Kundklienten använder Supabase JS `2.86.0` via versionspinnad ESM-import och projektets publika publishable key. Ingen service-role-nyckel finns i klienten.
+- Kontoformulär för e-post/lösenord, registrering, inloggning, sessionsåterställning och utloggning är implementerade. Redirect för e-postbekräftelse pekar mot aktuell kundsida; Supabase Dashboard måste konfigureras med motsvarande Site URL/Redirect URL.
+- Ny `skogskoll/src/watch-area-repository.mjs` hanterar list/create/update/delete för `watch_areas`. `user_id` hämtas från `auth.getUser()`; RLS är fortsatt auktoritativ ägargräns.
+- Kundsidans bevakningslista är kopplad till databasen efter inloggning. Lokal syntetisk matchningspreview och aviseringspreferenser ligger kvar separat i localStorage.
+- Nytt test: `skogskoll/tests/watch-area-repository.test.mjs`. Ny guide: `docs/SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
+- **Ej verifierat:** Dashboard-inställningar, live-inloggning, tvåkontos-RLS, e-postbekräftelse och faktisk CRUD mot `skogskoll-test`. CI-resultat inväntas.
+- Ingen kundvisning av avverkningsanmälningar, matchnings-RPC eller e-post-/pushaviseringar aktiveras.
+- **Nästa steg:** granska PR/CI, verifiera Auth-inställningarna och genomför tvåkontostest i `skogskoll-test`.
