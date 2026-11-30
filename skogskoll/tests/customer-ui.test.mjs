@@ -34,11 +34,19 @@ test("daily change feed is primary and clearly marks disconnected data", () => {
   assert.match(publishedHtml, /kompletta, jämförbara snapshots/);
 });
 
-test("map preview never opens the internal Skog map", () => {
-  const mapArea = publishedHtml.match(/function mapArea\(area\)\{[\s\S]*?\n\}/)?.[0] ?? "";
-  assert.ok(mapArea);
-  assert.doesNotMatch(mapArea, /window\.open|docs\/karta\.html/);
-  assert.match(mapArea, /Kundkartan är ännu inte ansluten/);
+test("watch-area edit mode exposes an explicit save and cancel flow", () => {
+  assert.match(publishedHtml, /id="cancelAreaEdit"/);
+  assert.match(publishedHtml, /Spara ändringar/);
+  assert.match(publishedHtml, /watchAreaRepository\.update\(selectedAreaId,area\)/);
+  assert.match(publishedHtml, /clearAreaEditor\(\)/);
+});
+
+test("saved watch areas render on the customer map without opening internal Skog pages", () => {
+  assert.match(publishedHtml, /id="customerMap"/);
+  assert.match(publishedHtml, /import\("https:\/\/esm\.sh\/leaflet@1\.9\.4"\)/);
+  assert.match(publishedHtml, /L\.circle\(\[area\.center\[1\],area\.center\[0\]\]/);
+  assert.match(publishedHtml, /L\.geoJSON\(area\.geometry/);
+  assert.doesNotMatch(publishedHtml, /window\.open|docs\/karta\.html/);
 });
 
 
