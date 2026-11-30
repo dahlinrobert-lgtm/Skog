@@ -63,3 +63,17 @@ Efter publiceringen av Auth-formuläret rapporterades feltexten `Anonymous sign-
 Klienten validerar nu e-postadress och lösenord (minst 8 tecken) före både signup och login. Saknade eller ogiltiga värden stoppas lokalt och skickas inte till Supabase. Anonym inloggning ska fortsatt vara avstängd.
 
 Detta är en kodbaserad förebyggande korrigering. Den bevisar inte i sig att live-registrering, mejlleverans eller Supabase-konfiguration fungerar; det måste verifieras efter publicering med ifyllda testuppgifter.
+
+
+## PR #835 mergad – verifierad CI och publicering
+
+PR #835 (`fix: validate Skogskoll auth inputs before Supabase calls`) mergades 2026-11-30 i commit `d1329318e3cce233349b2ecb16a5780f96a5f0be`.
+
+Efter merge passerade:
+- Customer UI tests #643.
+- Skogskoll source probe #327.
+- GitHub Pages build/deployment.
+
+Kundsidans validering stoppar tom/ogiltig e-post och tomt lösenord eller lösenord kortare än 8 tecken innan Supabase Auth anropas. Anonym inloggning ska fortsatt vara avstängd.
+
+Dessa CI- och deployresultat är inte ett liveprov av Supabase. Kvar att verifiera med användarens testadress är registrering, bekräftelsemejl, bekräftelselänk, login/session, bevakningsområdenas CRUD och tvåkontos-RLS.
