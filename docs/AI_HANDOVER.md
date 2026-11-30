@@ -3680,11 +3680,17 @@ Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärn
 
 **Åtkomstnotering:** OneDrive-fetchen av den extraherade 156 MB GeoPackage-filen överskred connectorns gräns på 100 MiB, men original-ZIP-filen på 58,6 MB kunde hämtas via dess WebDAV-länk. Detta är inte ett kvarstående 403/behörighetsproblem.
 
+## 2026-11-30 – Ortnamn privat Storage: testbucket skapad
+
+Efter PR #850 skapades den privata Storage-bucketen `reference-data` i `skogskoll-test` via migration `create_private_reference_data_bucket` (version `20261130223123`). Liveverifiering: bucket finns, `public=false`, tillåtna MIME-typer är JSON och gzip, ingen filstorleksgräns är satt. `storage.objects` saknar policies; inga direkta klientoperationer har beviljats. Luleå-testartefakten har därefter byggts från den befintliga OneDrive-exporten `ortnamn-lulea-2580.csv` (6 239 rader; exportens kontrollrapport anger samma antal). Den gzip-komprimerade JSON-partitionen är 89 091 byte, SHA-256 `77f9b5c5d0369a9919422fd0ab3fe373ff48d16fd4e866833a88675873a45785`; paketet `ortnamn-lulea-test-upload.zip` är 90 234 byte, SHA-256 `7e9d556175cb5db7ca1afa1a67a09a417adc8529e4a2013c998d5cc971229379`. Gzip-roundtrip, JSON, postantal, koordinatintervall och checksumma är verifierade. Detta är en separat testbuild från CSV-exporten, inte en ny full körning av GeoPackage-buildern. Paketet är ännu inte uppladdat och ingen Edge Function har skapats. Supabase dokumentation bekräftar att privata buckets skyddas av RLS och att serverns service key kringgår RLS; den ska därför endast användas i Edge Function efter separat JWT-verifiering.
+
+**Viktig path-korrigering:** byggskriptet skapar `manifest.json` och `places/<kommunkod>.json.gz`, inte `municipalities/<kommunkod>.json.gz`. Testobjektets avsedda sökväg ska därför vara `ortnamn/<index-version>/places/2580.json.gz`.
+
 ## 2026-11-30 – Ortnamn privat Storage/Edge Function: liveinventering och nästa steg
 
-Supabase-integrationen har verifierat det aktiva testprojektet `skogskoll-test` (ref `jdfekakdxmltaccslrkp`, `eu-west-1`, PostgreSQL 17.12). Inventeringen visade 0 Edge Functions, 0 registrerade migrationer i Supabase-migrationsvyn och 0 Storage-buckets/objekt. Befintliga kund-, observations- och historiktabeller ska inte återanvändas för ortnamnsposter. Ingen liveändring har gjorts.
+Supabase-integrationen har verifierat det aktiva testprojektet `skogskoll-test` (ref `jdfekakdxmltaccslrkp`, `eu-west-1`, PostgreSQL 17.12). Efter bucketmigreringen finns en privat bucket `reference-data`; 0 Edge Functions finns och inga objekt har laddats upp. Befintliga kund-, observations- och historiktabeller ska inte återanvändas för ortnamnsposter.
 
 Supabase Security Advisor rapporterar kritisk RLS-avvikelse på `public.spatial_ref_sys` samt varningar för publikt exekverbara SECURITY DEFINER-funktioner. Detta är separat säkerhetsarbete och får inte auto-remedieras utan konsekvens-/policybedömning.
 
-**Nästa konkreta steg:** skapa en isolerad prototyp med privat Storage-bucket, en enda Luleåpartition (2580) + manifest och autentiserad Edge Function. Verifiera SHA-256, anon-denial, autentiserad läsning, sökresultat/dubbletter och global sökprestanda innan hela indexet eller kund-UI ansluts. Se `SKOGSKOLL_WEB_ARCHITECTURE.md` avsnitt 13 och den separata prototypbeskrivningen när den skapats.
+**Nästa konkreta steg:** ladda upp `manifest.json` och `places/2580.json.gz` från paketet till `reference-data/ortnamn/20261130-lulea-test/` via Supabase Dashboard (ingen Storage-uploadfunktion finns i den anslutna Supabase-integrationen). Läs tillbaka objekten och verifiera SHA-256. Därefter implementeras och testas Edge Function innan deployment. Verifiera SHA-256, anon-denial, autentiserad läsning, sökresultat/dubbletter och global sökprestanda innan hela indexet eller kund-UI ansluts. Se `SKOGSKOLL_WEB_ARCHITECTURE.md` avsnitt 13 och den separata prototypbeskrivningen när den skapats.
 
