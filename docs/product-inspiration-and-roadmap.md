@@ -198,3 +198,10 @@ Acceptanskriterier:
 ## 10. Scrollprototyp för bevakningsflödet
 
 En separat testvy, `docs/bevakning-test.html`, används för att utvärdera en mer berättande scrollupplevelse utan att ändra den ordinarie `docs/bevakning.html`. Prototypen behåller befintlig datainläsning, filtrering och kart-/ärendekoppling, men lägger till en vertikal händelsetidslinje, progressindikator, diskreta scrollinträden och synkronisering av vald händelse med kartpanelen. Kartan ligger bredvid flödet på större skärmar och staplas under flödet på mobil. Animationer ska respektera `prefers-reduced-motion`. Testvyn är experimentell och får inte bli officiell innan manuell kontroll av data, mobil, tillgänglighet och prestanda.
+
+
+## 11. Produktversioner och moduler
+
+Produktens planerade versionsindelning, källornas releaseplacering och gemensamma lanseringsgrindar styrs separat i [PRODUCT_RELEASE_ROADMAP.md](PRODUCT_RELEASE_ROADMAP.md).
+
+P0–P3 i detta dokument beskriver utvecklingsprioritering. De ska inte blandas ihop med v1.0, v1.1 osv., som beskriver när en kundmodul planeras att introduceras. En källa kan stödja flera moduler och vara kompletterande utan att skapa en egen händelsetyp. Planerad release innebär inte teknisk eller juridisk beredskap.

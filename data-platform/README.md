@@ -49,3 +49,14 @@ The Trafikverket umbrella record `trafikverket.open_data` is catalogue-only. Use
 - `../docs/open-data-and-commercial-use.md`: policy, source assessments and pre-publication checklist.
 
 - `scripts/inspect_lansstyrelsen_fire_ban_service.py`: manual metadata-only inspection of Länsstyrelsen's fire-ban FeatureServer. It does not query feature records, download geometries, create snapshots or schedule work; see `docs/SKOGSKOLL_DATA_OVERVIEW.md`.
+
+
+## Product release metadata
+
+The source registry also contains a separate product-planning layer:
+- `product_priority`, `product_role` and `product_modules` describe intended customer value and module fit.
+- `target_release`, `release_criticality` and `release_status` describe the planned product release.
+- These fields do not replace `status`, `operations`, `rights`, `provenance` or compliance checks. A planned release is not technical verification or legal approval.
+- The release plan is documented in [PRODUCT_RELEASE_ROADMAP.md](../docs/PRODUCT_RELEASE_ROADMAP.md).
+
+The registry validator checks required fields, controlled values and consistency between unplanned sources and their release fields.

@@ -28,6 +28,10 @@ Målet är att kombinera myndighetsdata, geodata, raster, statistik och historis
 
 Skogskoll ska i första hand sälja värdet av egen historik, bevakning, matchning, analys och programvara. Rådata ska bara distribueras vidare när rättigheterna uttryckligen medger det.
 
+## Produktversioner och releaseplan
+
+Den separata produktplanen finns i [PRODUCT_RELEASE_ROADMAP.md](PRODUCT_RELEASE_ROADMAP.md). Den anger vilka moduler och källor som preliminärt hör till respektive kundrelease. Källregistret har separata produktfält; de ersätter inte operativ status eller rättighetsbedömning. En planerad release betyder inte att källan är redo för kundvisning.
+
 ## 2. Två sammanhängande delar
 
 ### 2.1 Skog – dataplattform
@@ -1768,3 +1772,12 @@ Den uppdaterade read-only inventeringen [Actions run #46280354804](https://githu
 Aktuell `data/harvest_event_bundle.json` innehåller fem Samråd source runs, 21 observationer och 21 händelser. De stabila `layer:ObjectId`-identiteterna och case/event-identiteterna från de fem godkända arkivfilerna matchar bundle exakt. De 24 äldre filerna saknar per-lager räknare för poster utanför scope, saknad geometri och geometrifel. Eftersom äldre collector-versioner kunde hoppa över geometri som saknades eller inte kunde behandlas utan att räkna dessa poster kan fullständighet inte bevisas retroaktivt.
 
 **Beslut:** originalarkiven bevaras oförändrade men förblir exkluderade från verifierad historik och frånvarobedömning. Ingen kompatibilitetsadapter, ändring av event bundle eller parallell historikmodell införs. De tre äldre ärendegrupperna som finns i råarkivet men inte i bundle får inte återföras som verifierade händelser utan oberoende fullständighetsbevis. Utredningen i [issue #639](https://github.com/dahlinrobert-lgtm/Skog/issues/639) är därmed färdig. Detta ändrar inte rättighetsstatus, nationell täckning eller kundvisning.
+
+
+## 12. Produktversioner och releaseplan (2026-11-30)
+
+Releaseindelningen finns i [docs/PRODUCT_RELEASE_ROADMAP.md](PRODUCT_RELEASE_ROADMAP.md). Den skiljer produktversion från teknisk P0–P3-prioritering och från källornas operativa/rättsliga status. Planen utgår från en gemensam kärna och skogsägaren som första lanseringsprofil i v1.0; jakt/vilt, natur, trafik, analys och myndighetsbevakning föreslås tillkomma stegvis i v1.1–v1.5.
+
+Källregistret kompletteras med sex produktfält: `product_priority`, `product_role`, `product_modules`, `target_release`, `release_criticality` och `release_status`. Dessa beskriver avsedd produktplacering, inte rätt att lagra, bearbeta, visa eller distribuera data. Rättighetsbedömning ska fortsatt göras per exakt produkt/lager.
+
+Releaseplanen innehåller också oregistrerade kandidatspår (Ortnamn, Rovbase och Brottsplatskartan). De ska inte räknas in bland de 53 registerposterna förrän de har fått egna evidensbaserade källposter. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan eventuell konsolidering.

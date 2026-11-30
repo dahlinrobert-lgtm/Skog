@@ -15,6 +15,13 @@ default_rule: "Apply binding law and the legal hierarchy first. Silence or unkno
 
 sources:
   - source_id: skogsstyrelsen.volume.omdrev3
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: "1.4"
+    release_criticality: optional
+    release_status: planned
     name: "Skogsstyrelsen – Skogliga grunddata, volym omdrev 3"
     source_type: raster
     provider: Skogsstyrelsen
@@ -67,6 +74,13 @@ sources:
       - OneDrive authentication is handled by existing server-side workflow secrets.
 
   - source_id: skogsstyrelsen.harvest_notifications
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: primary
+    product_modules: [forest]
+    target_release: "1.0"
+    release_criticality: required
+    release_status: planned
     name: "Skogsstyrelsen – avverkningsanmälningar"
     source_type: vector_observations
     provider: Skogsstyrelsen
@@ -114,6 +128,13 @@ sources:
       - Do not duplicate or replace existing scan/session safety logic.
 
   - source_id: skogsstyrelsen.samrad
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: primary
+    product_modules: [forest]
+    target_release: "1.0"
+    release_criticality: optional
+    release_status: planned
     name: "Skogsstyrelsen – Samråd point, line and area layers"
     source_type: vector_observations
     provider: Skogsstyrelsen
@@ -163,6 +184,13 @@ sources:
       - "Absence from a later snapshot is not interpreted as cancellation, deletion or implementation."
 
   - source_id: skogsstyrelsen.statistics
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: "1.4"
+    release_criticality: optional
+    release_status: planned
     name: "Skogsstyrelsen – statistikdatabasen"
     source_type: statistics
     provider: Skogsstyrelsen
@@ -200,6 +228,13 @@ sources:
       - "Do not apply the statistics database licence to reports, images or other site content."
 
   - source_id: sakfraga.decisions
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: primary
+    product_modules: [authority]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Sakfråga – municipal decisions"
     source_type: decision_api
     provider: Sakfråga
@@ -239,6 +274,13 @@ sources:
       - Keep meeting, decision and document identifiers distinct.
 
   - source_id: lansstyrelsen.public_diary
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: primary
+    product_modules: [authority]
+    target_release: "1.5"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelsen – offentliga diarier och ärendehandlingar"
     source_type: authority_cases
     provider: Länsstyrelserna
@@ -287,6 +329,13 @@ sources:
       - Separate metadata, authority-authored decisions, maps, photographs and third-party attachments.
 
   - source_id: naturvardsverket.protected_areas
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Naturvårdsverket – skyddade områden"
     source_type: vector_reference
     provider: Naturvårdsverket
@@ -335,6 +384,13 @@ sources:
       - "Service metadata: https://ext-geodatakatalog-forv.lansstyrelsen.se/PlaneringsKatalogen/GetMetaDataById?id=50FE77C1-43A0-445A-B56C-6B729E21DC67_C"
 
   - source_id: lantmateriet.open_data
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [core]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Lantmäteriet – uttryckligen publicerade öppna geodata"
     source_type: geospatial_reference
     provider: Lantmäteriet
@@ -372,6 +428,13 @@ sources:
       - "Register each product separately before ingestion."
 
   - source_id: lantmateriet.property_reference
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [core]
+    target_release: "1.0"
+    release_criticality: optional
+    release_status: planned
     name: "Lantmäteriet – fastighetsinformation och avgiftsbelagda geodata"
     source_type: cadastral_reference
     provider: Lantmäteriet
@@ -409,6 +472,13 @@ sources:
       - "Keep distinct from the CC0 open-data product catalogue."
 
   - source_id: lantmateriet.ngp
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [core]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Lantmäteriet – Nationella geodataplattformen (NGP)"
     source_type: geospatial_reference
     provider: Lantmäteriet_and_connected_producers
@@ -446,6 +516,13 @@ sources:
       - "Record the producer as well as NGP as delivery platform."
 
   - source_id: smhi.open_data
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [nature, traffic]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "SMHI – öppna data"
     source_type: weather_climate_hydrology
     provider: SMHI
@@ -484,6 +561,13 @@ sources:
       - "Do not treat a successful API response as a service-level availability guarantee."
 
   - source_id: copernicus.sentinel
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: both
+    product_modules: [forest, nature, analysis]
+    target_release: "1.4"
+    release_criticality: optional
+    release_status: planned
     name: "Copernicus Data Space – Sentinel satellite data"
     source_type: satellite_imagery
     provider: European_Union_Copernicus
@@ -521,6 +605,13 @@ sources:
       - "Keep source scene IDs, acquisition time, publication time, processing baseline and checksums."
 
   - source_id: sgu.geodata
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "SGU – geologiska data"
     source_type: geospatial_reference
     provider: SGU
@@ -558,6 +649,13 @@ sources:
       - "Prioritise soil, bedrock, groundwater and mineral-resource products relevant to forest analysis."
 
   - source_id: sveaskog.data
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: both
+    product_modules: [partner]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Sveaskog – företagsdata och geodata"
     source_type: private_enterprise_data
     provider: Sveaskog
@@ -595,6 +693,13 @@ sources:
 
 
   - source_id: skogsstyrelsen.burned_areas
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: primary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Skogsstyrelsen – brandområden"
     source_type: vector_observations
     provider: Skogsstyrelsen
@@ -633,6 +738,13 @@ sources:
       - "Archive current source records and changes; retain the distinction between burn year, burn date and retrieval date."
 
   - source_id: skogsstyrelsen.rewetting_agreements
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: primary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Skogsstyrelsen – återvätningsavtal"
     source_type: vector_observations
     provider: Skogsstyrelsen
@@ -671,6 +783,13 @@ sources:
       - "The source product description and actual returned geographic coverage must both be retained."
 
   - source_id: lansstyrelsen.lifetaiga_actions
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: primary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Life2Taiga – naturvårdsåtgärder"
     source_type: vector_observations
     provider: Länsstyrelsen_or_project_partners
@@ -710,6 +829,13 @@ sources:
       - "Project information: https://www.lansstyrelsen.se/uppsala/natur-och-landsbygd/skyddad-natur/skotsel-av-skyddad-natur/life2taiga.html. Contact project coordinator/data owner for the exact layer terms."
 
   - source_id: slu.peat_map.v1
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature, analysis]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "SLU Torvkarta 1.0 – klassad och kontinuerlig"
     source_type: raster
     provider: SLU
@@ -770,6 +896,13 @@ sources:
       - "REST service: https://geodata.skogsstyrelsen.se/arcgis/rest/services/Skogsdatalabbet/Torvkarta_1_0/ImageServer."
 
   - source_id: skogsstyrelsen.standortsindex_sis
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: "1.4"
+    release_criticality: optional
+    release_status: planned
     name: "Skogliga grunddata – Ståndortsindex SIS (gran och tall)"
     source_type: raster
     provider: Skogsstyrelsen
@@ -824,6 +957,13 @@ sources:
       - "Skogsstyrelsen download catalogue: https://www.skogsstyrelsen.se/laddanergeodata."
 
   - source_id: sca.data
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: both
+    product_modules: [partner]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "SCA – företagsdata och geodata"
     source_type: private_enterprise_data
     provider: SCA
@@ -860,6 +1000,13 @@ sources:
       - "Treat as a commercial data-provider relationship, not a public open-data source."
 
   - source_id: naturvardsverket.nmd2023
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature, analysis]
+    target_release: "1.4"
+    release_criticality: optional
+    release_status: planned
     name: "Naturvårdsverket – Nationella Marktäckedata NMD2023"
     source_type: land_cover_raster
     provider: Naturvårdsverket_and_collaborating_producers
@@ -899,6 +1046,13 @@ sources:
       - "Product page: https://www.naturvardsverket.se/verktyg-och-tjanster/kartor-och-karttjanster/nationella-marktackedata"
 
   - source_id: naturvardsverket.vmi_vector
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Naturvårdsverket – Våtmarksinventeringen, vektoriserade objekt"
     source_type: wetland_inventory_vector
     provider: Naturvårdsverket
@@ -937,6 +1091,13 @@ sources:
       - "Download: https://geodata.naturvardsverket.se/nedladdning/VMI/"
 
   - source_id: sgu.soil_types_25_100k
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: "1.4"
+    release_criticality: optional
+    release_status: planned
     name: "SGU – Jordarter 1:25 000–1:100 000"
     source_type: soil_geology_vector
     provider: SGU
@@ -976,6 +1137,13 @@ sources:
       - "Open data product page: https://www.sgu.se/produkter-och-tjanster/geologiska-data/jordarter--geologiska-data/"
 
   - source_id: sgu.soil_depth_model
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: "1.4"
+    release_criticality: optional
+    release_status: planned
     name: "SGU – Jorddjupsmodell"
     source_type: soil_depth_raster
     provider: SGU
@@ -1015,6 +1183,13 @@ sources:
       - "Product page: https://www.sgu.se/produkter-och-tjanster/geologiska-data/jordarter--geologiska-data/jorddjupsdata/"
 
   - source_id: sgu.groundwater_occurrences
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [nature, analysis]
+    target_release: "1.4"
+    release_criticality: optional
+    release_status: planned
     name: "SGU – Grundvattenförekomster"
     source_type: groundwater_vector
     provider: SGU
@@ -1053,6 +1228,13 @@ sources:
       - "Potential context for wetland, hydrology and land-use analysis."
 
   - source_id: lansstyrelsen.vindbrukskollen_land
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Länsstyrelserna – Vindbrukskollen, landbaserade verk och projekteringsområden"
     source_type: vector_energy_planning
     provider: Länsstyrelserna_and_Energimyndigheten
@@ -1094,6 +1276,13 @@ sources:
       - "Metadata: https://ext-geodatakatalog-forv.lansstyrelsen.se/PlaneringsKatalogen/GetMetaDataById?id=c816bd1e-bc6c-487f-a962-770f05f677b6_C"
 
   - source_id: lansstyrelsen.actions_in_water
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: primary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelserna och Havs- och vattenmyndigheten – Åtgärder i vatten"
     source_type: water_restoration_actions
     provider: Länsstyrelserna_and_Havs_och_vattenmyndigheten
@@ -1143,6 +1332,13 @@ sources:
       - "Official information: https://www.atgarderivatten.se/ and https://atgarderivatten.lansstyrelsen.se/Atgarder/Hitta."
 
   - source_id: lansstyrelsen.ebh_external
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelserna – potentiellt förorenade områden, externt EBH-lager"
     source_type: contaminated_sites_reference
     provider: Länsstyrelserna
@@ -1182,6 +1378,13 @@ sources:
       - "Explanatory document: https://ext-dokument.lansstyrelsen.se/Gemensamt/Geodata/Externa%20dokument/EBH/2024-06-12%20F%C3%B6rklaring%20LST%20Potentiellt%20f%C3%B6rorenade%20omr%C3%A5den%20externt.pdf"
 
   - source_id: lansstyrelsen.gi_vg_small_waters
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [nature]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Länsstyrelsen Västra Götaland – Grön infrastruktur, småvatten värdekärnor"
     source_type: biodiversity_planning_vector
     provider: Länsstyrelsen_Västra_Götalands_län
@@ -1219,6 +1422,13 @@ sources:
       - "Metadata: https://ext-geodatakatalog-forv.lansstyrelsen.se/PlaneringsKatalogen/GetMetaDataById?id=b58be26d-ab66-4dd3-9894-fe2b8eb9fdf1_C"
 
   - source_id: lansstyrelsen.gi_vb_barrskog
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelsen Västerbotten – Grön infrastruktur, barrskog värdetrakter"
     source_type: biodiversity_planning_vector
     provider: Länsstyrelsen_Västerbottens_län
@@ -1257,6 +1467,13 @@ sources:
       - "Metadata: https://ext-geodatakatalog-forv.lansstyrelsen.se/PlaneringsKatalogen/GetMetaDataById?id=5e0d327e-d888-4946-bf5a-30e87036679b_C"
 
   - source_id: lansstyrelsen.life2taiga_burns
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: primary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelserna – Life2Taiga naturvårdsbränningar, externt FeatureServer-lager"
     source_type: forest_conservation_actions
     provider: Länsstyrelsen_Västmanland_and_Life2Taiga_partners
@@ -1297,6 +1514,13 @@ sources:
       - "Do not ingest for commercial redistribution until written terms are received."
 
   - source_id: lansstyrelsen.vb_valuable_nature_areas
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelsen Västerbotten – Värdefulla naturområden (extern karttjänst)"
     source_type: biodiversity_reference_vector
     provider: Länsstyrelsen_Västerbottens_län
@@ -1336,6 +1560,13 @@ sources:
       - "Public information: https://www.lansstyrelsen.se/vasterbotten/natur-och-landsbygd/skyddad-natur/bevara-naturvarden-och-fa-ersattning.html"
 
   - source_id: lansstyrelsen.norrbotten_gi_wetland_analysis
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelsen – GI andelsanalys våtmarker / värdefulla våtmarker"
     source_type: biodiversity_planning_analysis
     provider: Länsstyrelserna
@@ -1375,6 +1606,13 @@ sources:
       - "Public description: https://www.lansstyrelsen.se/norrbotten/samhalle/planera-bygga-och-bo/gron-infrastruktur/kartor-och-underlag-for-planeringsarbete-med-gron-infrastruktur.html"
 
   - source_id: lansstyrelsen.vb_forest_value_tracts_west
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature]
+    target_release: "1.2"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelsen Västerbotten – skogliga värdetrakter och nätverk, västra länsdelen"
     source_type: biodiversity_planning_vector
     provider: Länsstyrelsen_Västerbottens_län
@@ -1413,6 +1651,13 @@ sources:
       - "Public description: https://www.lansstyrelsen.se/vasterbotten/om-oss/nyheter-och-press/nyheter---vasterbotten/2026-01-12-skogliga-vardetrakter-i-vasterbottens-vastra-delar-i-lansstyrelsens-karttjanst.html"
 
   - source_id: lansstyrelsen.windbrukskollen
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Länsstyrelserna/Energimyndigheten – Vindbrukskollen data"
     source_type: vector_observations
     provider: Länsstyrelserna_and_Energimyndigheten
@@ -1451,6 +1696,13 @@ sources:
       - "Do not publish screenshots or background cartography from the map service as if they were open data."
 
   - source_id: scb.open_data
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "SCB – öppna data och Statistikdatabasens API"
     source_type: statistics_and_geodata
     provider: SCB_and_other_statistics_responsible_authorities
@@ -1488,6 +1740,13 @@ sources:
       - "SCB data may be corrected over time; retain retrieval date and version/snapshot."
 
   - source_id: kolada.api
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Kolada – API för nyckeltal"
     source_type: municipal_statistics
     provider: RKA_Kolada
@@ -1525,6 +1784,13 @@ sources:
       - "Store indicator ID, definition, unit, source and retrieval date."
 
   - source_id: trafikverket.open_data
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [traffic]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Trafikverket – öppna data"
     source_type: transport_and_infrastructure_data
     provider: Trafikverket
@@ -1572,6 +1838,13 @@ sources:
       - "Use the product-specific records below for operational decisions."
 
   - source_id: boverket.climate_database
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [analysis]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Boverket – Klimatdatabasen öppna data"
     source_type: building_climate_data
     provider: Boverket
@@ -1609,6 +1882,13 @@ sources:
       - "Separate the API data from Boverket reports, images and other web content."
 
   - source_id: msb.geodata
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [traffic, nature]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "MSB – geodata och WMS-lager"
     source_type: geospatial_reference
     provider: MSB
@@ -1646,6 +1926,13 @@ sources:
       - "Keep the source service endpoint and individual layer identifier in the registry."
 
   - source_id: kungjort.municipal_documents
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: primary
+    product_modules: [authority]
+    target_release: "1.5"
+    release_criticality: optional
+    release_status: planned
     name: "Kungjort – kommunala protokoll och beslutsdokument API"
     source_type: municipal_documents_api
     provider: Premex_Kungjort
@@ -1686,6 +1973,13 @@ sources:
       - "Require stable document IDs, diary-number linkage, source URLs and clarity on OCR text rights."
 
   - source_id: lantmateriet.fastighetsindelning_direkt
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: complementary
+    product_modules: [core]
+    target_release: "1.0"
+    release_criticality: optional
+    release_status: planned
     name: "Lantmäteriet – Fastighetsindelning Direkt (OAPIF)"
     source_type: cadastral_geometry
     provider: Lantmäteriet
@@ -1732,6 +2026,13 @@ sources:
       - "Product contains property and joint-property geometries; boundaries are not legally binding."
 
   - source_id: skogsindustrierna.data
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: both
+    product_modules: [partner]
+    target_release: null
+    release_criticality: not_planned
+    release_status: not_planned
     name: "Skogsindustrierna – karttjänster och geodata"
     source_type: private_or_industry_data
     provider: Skogsindustrierna
@@ -1768,6 +2069,13 @@ sources:
       - "Support contact identified in prior investigation: servicedesk@support.triona.se."
 
   - source_id: nvr.wildlife_collisions
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: primary
+    product_modules: [wildlife]
+    target_release: "1.1"
+    release_criticality: optional
+    release_status: planned
     name: "Nationella Viltolycksrådet – historiska och löpande viltolyckor"
     source_type: incident_observations
     provider: Nationella Viltolycksrådet
@@ -1803,6 +2111,13 @@ sources:
       - "Keep NVR individual incidents separate from Trafikverket's aggregated NVDB wildlife-collision frequency layers."
 
   - source_id: lansstyrelsen.elk_harvest_statistics
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: primary
+    product_modules: [wildlife]
+    target_release: "1.1"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelsernas Älgdata – avskjutning per älgförvaltningsområde"
     source_type: official_hunting_statistics
     provider: Länsstyrelserna
@@ -1841,6 +2156,13 @@ sources:
       - "A field-level difference is a change between cumulative snapshots; it is not an individual harvest event or exact harvest date."
 
   - source_id: lansstyrelsen.elk_afo_boundaries
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [wildlife]
+    target_release: "1.1"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelserna – nationella älgförvaltningsområden (JaktAdm)"
     source_type: administrative_boundary
     provider: Länsstyrelserna
@@ -1884,6 +2206,13 @@ sources:
       - "The 129-feature set was cross-checked against current portal IDs. Historical and inactive selector entries are excluded."
 
   - source_id: trafikverket.miljoweb_landskap
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [nature, analysis]
+    target_release: "1.4"
+    release_criticality: optional
+    release_status: planned
     name: "Trafikverket – Miljöwebb Landskap"
     source_type: environmental_and_landscape_geodata
     provider: Trafikverket
@@ -1932,6 +2261,13 @@ sources:
       - "Customer display remains blocked until the exact layer terms and attribution are confirmed."
 
   - source_id: trafikverket.nvdb.wildlife_collision_frequency
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: A
+    product_role: complementary
+    product_modules: [wildlife, traffic]
+    target_release: "1.3"
+    release_criticality: optional
+    release_status: planned
     name: "Trafikverket – NVDB Viltolyckor"
     source_type: aggregated_road_segment_statistics
     provider: Trafikverket
@@ -1980,6 +2316,13 @@ sources:
       - "Do not infer a new collision solely from a changed road-segment frequency value."
 
   - source_id: trafikverket.nvdb.road_network_lastkajen
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [traffic]
+    target_release: "1.3"
+    release_criticality: optional
+    release_status: planned
     name: "Trafikverket – NVDB vägnät och Lastkajen"
     source_type: road_network_reference_geodata
     provider: Trafikverket
@@ -2028,6 +2371,13 @@ sources:
       - "Do not mark a road segment as removed until a complete, comparable network release has been processed."
 
   - source_id: lansstyrelsen.elk_management_areas
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: C
+    product_role: complementary
+    product_modules: [wildlife]
+    target_release: "1.1"
+    release_criticality: optional
+    release_status: deferred
     name: "Länsstyrelserna – nationella älgförvaltningsområden (ÄFO)"
     source_type: vector_boundaries
     provider: Länsstyrelserna
@@ -2070,6 +2420,13 @@ sources:
       - "Do not use the Skogsstyrelsen ÄBIN layer as a substitute for the current national decision layer; its scope is inventory-related ÄFO."
 
   - source_id: viltdata.kill_statistics
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: primary
+    product_modules: [wildlife]
+    target_release: "1.1"
+    release_criticality: optional
+    release_status: planned
     name: "Viltdata.se – nationell avskjutningsstatistik"
     source_type: reported_hunting_bag_statistics
     provider: "Svenska Jägareförbundet (Viltdata.se)"
@@ -2107,6 +2464,13 @@ sources:
 
 
   - source_id: lansstyrelsen.fire_ban
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: primary
+    product_modules: [traffic, nature]
+    target_release: "1.3"
+    release_criticality: optional
+    release_status: planned
     name: "Länsstyrelserna – eldningsförbud i skog och mark (EXT)"
     source_type: public_authority_fire_restriction_status
     provider: Länsstyrelserna
@@ -2159,6 +2523,13 @@ sources:
       - "Planerad tidigaste start för schemaläggning och operativa snapshots: 2027-01-24; datumet är en plan, inte en aktiverad workflow."
 
   - source_id: polisen.events_official_api
+    # Product roadmap metadata; separate from operational and legal status.
+    product_priority: B
+    product_role: complementary
+    product_modules: [traffic]
+    target_release: "1.3"
+    release_criticality: optional
+    release_status: planned
     name: "Polismyndigheten – officiellt API över polisens händelser"
     source_type: public_police_event_notifications
     provider: Polismyndigheten
