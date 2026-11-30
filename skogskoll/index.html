@@ -162,7 +162,7 @@ function loadArea(area){
  byId("watch-areas").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function toggleType(){const polygon=byId("areaType").value==="polygon";byId("radiusFields").hidden=polygon;byId("polygonFields").hidden=!polygon}
-let customerMap=null,customerMapLayer=null,leafletPromise=null;
+let customerMap=null,customerMapLayer=null,customerMapAreaId=null,leafletPromise=null;
 function loadLeaflet(){
  if(window.L)return Promise.resolve(window.L);
  leafletPromise??=new Promise((resolve,reject)=>{
@@ -194,6 +194,7 @@ async function mapArea(area){
    customerMapLayer=L.geoJSON(area.geometry,{style:{color:"#176b42",fillColor:"#2e9b65",fillOpacity:.18,weight:2}});
   }
   customerMapLayer.addTo(customerMap);
+  customerMapAreaId=area.id;
   const bounds=customerMapLayer.getBounds();
   if(bounds.isValid())customerMap.fitBounds(bounds.pad(.2),{maxZoom:14});
   byId("mapStatus").textContent="Visar: "+area.name+". Kartunderlag © OpenStreetMap.";
@@ -229,7 +230,26 @@ byId("savedAreas").addEventListener("click",event=>{
  const areas=getAreas();
  if(load){const area=areas.find(item=>item.id===load.dataset.load);if(area)loadArea(area)}
  if(map){const area=areas.find(item=>item.id===map.dataset.map);if(area)mapArea(area).catch(error=>{byId("areaStatus").textContent="Kunde inte visa området på kartan: "+error.message})}
- if(del){const area=areas.find(item=>item.id===del.dataset.delete);if(area&&confirm("Ta bort bevakningen '"+area.name+"' från ditt konto?")){watchAreaRepository.remove(area.id).then(async()=>{if(selectedAreaId===area.id)selectedAreaId=null;await refreshRemoteAreas();byId("areaStatus").textContent="Bevakningen har tagits bort."}).catch(error=>{byId("areaStatus").textContent="Kunde inte ta bort bevakningen: "+error.message})}}
+ if(del){
+  const area=areas.find(item=>item.id===del.dataset.delete);
+  if(area&&confirm("Ta bort bevakningen '"+area.name+"' från ditt konto?")){
+   watchAreaRepository.remove(area.id).then(async()=>{
+    if(selectedAreaId===area.id)clearAreaEditor();
+    if(customerMapAreaId===area.id){
+     if(customerMap&&customerMapLayer)customerMap.removeLayer(customerMapLayer);
+     customerMapLayer=null;
+     customerMapAreaId=null;
+     byId("mapStatus").textContent="Bevakningen har tagits bort. Kartan har uppdaterats.";
+    }
+    try{
+     await refreshRemoteAreas();
+     byId("areaStatus").textContent="Bevakningen har tagits bort.";
+    }catch(error){
+     byId("areaStatus").textContent="Bevakningen har tagits bort, men listan kunde inte uppdateras: "+error.message;
+    }
+   }).catch(error=>{byId("areaStatus").textContent="Kunde inte ta bort bevakningen: "+error.message});
+  }
+ }
 });
 const prefFields=["emailPref","pushPref","newPref","changePref","matchPref"];
 function loadPrefs(){const prefs=readJson(PREF_KEY,{});for(const id of prefFields)byId(id).checked=typeof prefs[id]==="boolean"?prefs[id]:byId(id).checked}
