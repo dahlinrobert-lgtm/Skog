@@ -3540,6 +3540,22 @@ Detta är en manuell visuell kontroll av konfigurationsvärden, inte ett livepro
 
 Efter att den nya kundsidan publicerats visade användarens skärmbild feltexten `Anonymous sign-ins are disabled` vid registrering och tomma e-post-/lösenordsfält. Dashboard hade tidigare verifierats med Email-provider och signup aktiverade, Confirm email aktiverat och anonymous sign-ins avstängt.
 
-Kodgranskningen visade att fälten låg utanför ett HTML `form`; `required`-attributen gav därför ingen inbyggd formulärvalidering innan knappens JavaScript-handler kördes. Korrigering görs för att stoppa tom/ogiltig e-post och tomt/kort lösenord lokalt före både signup och login. Anonymous sign-ins ska förbli avstängt.
+Kodgranskningen visade att fälten låg utanför ett HTML `form`; `required`-attributen gav därför ingen inbyggd formulärvalidering innan knappens JavaScript-handler kördes. PR #835 är mergad i `main` i commit `d1329318e3cce233349b2ecb16a5780f96a5f0be`. Den publicerade kundsidan validerar nu e-post och lösenord före signup/login. Valideringen kräver en rimligt formaterad e-postadress och minst 8 tecken i lösenordet. Anonym inloggning förblir avstängd.
 
-**Nästa steg:** kör Customer UI-testerna, merga korrigeringen och invänta Pages-deploy. Därefter prova registrering med ifylld testadress och lösenord på minst 8 tecken. Bekräfta mejlet och testa login. Om Supabase fortfarande returnerar fel med ifyllda uppgifter, samla den exakta feltexten och felsök projekt-/API-konfigurationen; ändra inte anonymous sign-ins som workaround.
+**Verifierat efter merge:** Customer UI tests #643 passerade, Skogskoll source probe #327 passerade och GitHub Pages deployment passerade på merge commit `d1329318e3cce233349b2ecb16a5780f96a5f0be`.
+
+**Nästa steg:** prova live-registrering på den publicerade kundsidan med en testadress som användaren har åtkomst till och ett lösenord på minst 8 tecken. Bekräfta mejlet, öppna länken och testa inloggning. Testa därefter CRUD för bevakningsområden och tvåkontos-RLS. CI och Pages-deploy verifierar inte live-mejlleverans, session eller RLS. Om Supabase returnerar fel med ifyllda uppgifter, samla exakt feltext; ändra inte anonymous sign-ins som workaround.
+
+
+## 2026-11-30 – Auth-validering mergad och CI/Pages verifierade
+
+PR #835 (`fix: validate Skogskoll auth inputs before Supabase calls`) är mergad i `main`, merge commit `d1329318e3cce233349b2ecb16a5780f96a5f0be`.
+
+Verifierade körningar på merge commit:
+- Customer UI tests #643: success.
+- Skogskoll source probe #327: success.
+- GitHub Pages deployment: success.
+
+Testet kontrollerar nu den publicerade kundsidan i `docs/skogskoll/index.html`, inklusive Auth-fälten och valideringsflödet. Det kontrollerar även att publicerad kundsida innehåller förväntad Auth-/bevakningsintegration utan att kräva byte-identitet med källfilen.
+
+**Kvar:** live-registrering med en riktig testadress, mottagning och öppning av bekräftelsemejl, login/session, bevakningsområdenas CRUD och tvåkontos-RLS. CI/Pages-resultaten verifierar inte dessa live-egenskaper. Anonymous sign-ins ska fortsatt vara avstängt.
