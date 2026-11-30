@@ -18,7 +18,7 @@
 
 Bucket: `reference-data`, `public=false`.
 
-Verifierad builder-output använder `manifest.json` och `places/<kommunkod>.json.gz`. Exempel på versionssatta paths:
+Buildern använder `manifest.json` och `places/<kommunkod>.json.gz`. Testartefakten `20261130-lulea-test` har återskapats från den verifierade Luleå-CSV-exporten (6 239 rader) och transformerats från EPSG:3006 till EPSG:4326 med pyproj. Den är en separat testbuild, inte den fullständiga builder-körningens ursprungliga output. Paths:
 
 ```text
 reference-data/
@@ -118,6 +118,15 @@ Mät p50/p95-latens, antal Storage-läsningar, komprimerade/okompresserade bytes
 - Inga träffar ger `no_results`.
 - Resultatgränsen kan inte kringgås med klientvärde.
 - Koordinater märks som kartografisk etikettplacering och auto-val sker endast vid entydig träff enligt befintlig domänlogik.
+
+### Framställd Luleå-testartefakt (2026-11-30)
+
+- Källa: OneDrive `ortnamn-lulea-2580.csv`, 2 602 674 byte, 6 239 rader; tillhörande rapport anger 6 239 exporterade features från GeoPackage med SHA-256 `3a3d26bc3ec95142f47208cc6afaff45a70e5ee04417f770d058777a5465a92d`.
+- Skapad partition: `places/2580.json.gz`, 89 091 byte, SHA-256 `77f9b5c5d0369a9919422fd0ab3fe373ff48d16fd4e866833a88675873a45785`.
+- Manifest: `manifest.json`, anger en kommun och 6 239 poster. Testversion `20261130-lulea-test`.
+- Paket: `ortnamn-lulea-test-upload.zip`, 90 234 byte, SHA-256 `7e9d556175cb5db7ca1afa1a67a09a417adc8529e4a2013c998d5cc971229379`.
+- Gzip round-trip, JSON-parsning, postantal, koordinatintervall och partitionens SHA-256 verifierades lokalt. Detta är inte en full ny körning av originalbuildern från GeoPackage; det är en avgränsad återuppbyggnad från den kontrollerade kommunexporten.
+- Paketet är ännu inte uppladdat till Supabase Storage.
 
 ## 7. Genomförandeordning
 
