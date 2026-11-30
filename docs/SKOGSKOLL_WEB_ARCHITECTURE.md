@@ -274,3 +274,34 @@ STAC-credentials och källhämtning ligger server-side. Den nationella GeoPackag
 Rättighetsunderlaget för den exakta Ortnamn-produkten finns i `docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md`. CC BY 4.0 kräver produktnamn, ©Lantmäteriet, uppgift om bearbetning och licens vid spridning. Detta gäller inte andra Lantmäteriet-produkter eller bakgrundskartor.
 
 **Nästa steg:** välj privat server-side lagring och API för de verifierade partitionerna, fastställ åtkomst-/cache-/CORS-regler och refreshflöde, och koppla därefter UI:t till den kontrollerade endpointen. Publicera inte indexpartitionerna på GitHub Pages.
+
+## 13. Ortnamn – privat referensindex och sökprototyp (2026-11-30)
+
+### Verifierad Supabase-miljö
+- Supabase-integrationen har anslutits och liveprojektet `skogskoll-test` har inventerats skrivskyddat (projektref `jdfekakdxmltaccslrkp`, region `eu-west-1`, PostgreSQL 17.12, status `ACTIVE_HEALTHY`).
+- Projektet har inga registrerade Edge Functions, inga registrerade migrationer i Supabase-migrationsvyn och inga Storage-buckets/objekt i `storage.buckets` vid kontrollen 2026-11-30.
+- Befintliga tabeller omfattar bland annat `watch_areas`, observations-/historiktabeller, `poll_runs`, `scan_sessions`, `snapshot_envelopes`, `alert_events` och `push_subscriptions`. Ortnamn ska inte läggas i dessa kund-/observations-/händelsetabeller.
+- PostGIS är installerat. Supabase Security Advisor rapporterar en kritisk RLS-varning för `public.spatial_ref_sys` (RLS avstängt) samt varningar om publikt exekverbara SECURITY DEFINER-funktioner. Dessa har inte ändrats som del av Ortnamn-arbetet. Remedierings-SQL får inte köras automatiskt; utred påverkan och policybehov separat.
+- Liveinventeringen är en ögonblicksbild. Dashboardinställningar utöver vad API/SQL exponerar, lagringskvoter och faktiska Edge Function-gränser är inte fullständigt verifierade.
+
+### Arkitekturbeslut för prototyp
+- Lantmäteriets Ortnamn Nedladdning, vektor hämtas vid källuppdatering. Kundens tangenttryckningar ska inte anropa Lantmäteriet.
+- Egen bearbetad sökversion lagras i en privat Supabase Storage-bucket. Original-GeoPackage och tidigare publicerade indexversioner bevaras separat/oförändrade.
+- Föreslaget bucketnamn: `reference-data` (private). Versionssatta objekt, exempelvis `ortnamn/<index-version>/manifest.json` och `ortnamn/<index-version>/municipalities/2580.json.gz`. Exakta objektformat/filnamn måste följa builderns faktiska output och verifieras innan uppladdning.
+- En autentiseringsskyddad Edge Function läser objekt från privat Storage server-side och anropar/återanvänder `skogskoll/src/ortnamn-search.mjs` eller en kompatibel adapter. Service-role får endast finnas som serverhemlighet och får aldrig skickas till kundklienten.
+- Kundklienten skickar söktext och valfritt fyrsiffrigt kommunkodvärde. Funktionen validerar JWT, normaliserar/validerar indata, begränsar resultatmängd och returnerar endast nödvändiga fält samt Lantmäteriets attribution.
+- Behåll `verify_jwt` aktiverat. Funktionen ska också verifiera användaren i handlern innan den använder privilegierad Storage-åtkomst. Ingen publik bucket eller offentlig URL.
+- Kommunfiltrerat sök ska läsa en partition. Global sökning över alla 290 partitioner får inte antas vara tillräckligt snabb: prototypen ska mäta latens/bytes och jämföra full partitionsgenomsökning med ett kompakt prefix-/namnindex eller annan cachebar strategi. Välj först efter mätning.
+- Sökning ska inte returnera valda koordinater automatiskt vid tvetydighet. Befintlig domänlogik kräver kommun-/platsval när dubbletter finns. Koordinater är kartografisk etikettplacering, inte ortscentrum eller gräns.
+- Attribution i resultat: `Källa: Ortnamn Nedladdning, vektor, ©Lantmäteriet. Bearbetad information. CC BY 4.0.`
+
+### Prototypgrindar – inga liveändringar ännu
+1. Skapa privat bucket och nödvändiga Storage-policies i testprojekt först efter separat granskning av SQL/behörigheter.
+2. Ladda endast upp en kommunpartition (2580) och dess manifest i en testversion; kontrollera SHA-256 mot lokalt byggresultat och bevara objektet immutabelt genom versionssatt path.
+3. Bevisa nekad anon/public access och lyckad autentiserad Edge Function-åtkomst.
+4. Testa kommunfiltrerat sök, globalt sök, accentnormalisering, dubbletter, gränsfall, ogiltiga indata, tomma träffar och resultatgräns.
+5. Mät svarstid, bytes, cachebeteende och kostnad. Globalt sök över 290 gzip-partitioner är en öppen prestandafråga.
+6. Först efter godkända tester får hela indexet laddas upp och kund-UI integreras. Ingen kund-UI eller GitHub Pages-publicering av indexfiler i denna prototyp.
+
+**Status 2026-11-30:** Supabase-projektet är inventerat; ingen bucket, Edge Function, migration, indexuppladdning eller kundintegration har skapats. Denna sektion dokumenterar föreslagen prototyp och verifierat nuläge, inte driftsatt funktion.
+
