@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173d2b">
-<title>Skogskoll – bevaka din skog</title>
+<title>Skogssikt – bevaka din skog</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2922;background:#f3f6f1;line-height:1.5}*{box-sizing:border-box}body{margin:0}header{background:#173d2b;color:#fff;padding:26px max(18px,calc((100% - 1050px)/2))}h1{margin:0;font-size:clamp(1.8rem,4vw,2.5rem)}header p{margin:.4rem 0 0;color:#dce9df}main{max-width:1050px;margin:auto;padding:20px 16px 48px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:white;border:1px solid #dce4dd;border-radius:14px;padding:18px;min-width:0}.wide{grid-column:1/-1}h2{font-size:1.15rem;margin:0 0 10px}.muted{color:#607066;font-size:.92rem}.status{border-left:4px solid #d97706;padding:10px 12px;background:#fff7e6;border-radius:5px}.pill{display:inline-block;border-radius:999px;padding:4px 9px;background:#fff0d1;color:#7c3f00;font-size:.8rem;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f1f6f0;border-radius:10px;padding:12px}.stat strong{display:block;font-size:1.2rem;color:#145b37}label{display:block;font-size:.9rem;font-weight:600;margin:10px 0 5px}input,select,button,textarea{font:inherit}input,select,textarea{width:100%;padding:10px;border:1px solid #c9d5cb;border-radius:8px;background:#fff}textarea{min-height:100px;resize:vertical;font-family:ui-monospace,monospace;font-size:.85rem}button{border:0;border-radius:8px;background:#1d6840;color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#e7efe8;color:#20432e}button.danger{background:#f8e9e6;color:#8a2e20}button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.list{padding-left:20px}.list li{margin:6px 0}.saved-item,.history-item{border:1px solid #e0e7e1;border-radius:10px;padding:12px;margin-top:9px}.saved-item strong,.history-item strong{display:block}.item-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.empty{padding:14px;border-radius:10px;background:#f4f7f3;color:#607066}.toggle{display:flex;align-items:flex-start;gap:9px;margin:10px 0}.toggle input{width:auto;margin-top:5px}.toggle label{margin:0;font-weight:500}.small{font-size:.82rem}#customerMap{height:340px;min-height:260px;border:1px solid #dce4dd;border-radius:10px;overflow:hidden;background:#eef3ed;margin:10px 0}#customerMap[hidden]{display:none}footer{margin-top:14px;font-size:.82rem;color:#607066}@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
 </style>
@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
-<nav class="skog-global-nav" aria-label="Skogskolls huvudnavigation">
-  <a class="skog-nav-brand" href="#flow">🌲 Skogskoll</a>
+<nav class="skog-global-nav" aria-label="Skogssikts huvudnavigation">
+  <a class="skog-nav-brand" href="#flow">🌲 Skogssikt</a>
   <div class="skog-nav-links">
     <a href="#flow" aria-current="page">Flöde</a>
     <a href="#map-preview">Karta</a>
@@ -23,12 +23,12 @@
     <a href="#account">Konto</a>
   </div>
 </nav>
-<header><h1>🌲 Skogskoll</h1><p>Följ förändringar i skogen – dag för dag.</p></header>
+<header><h1>🌲 Skogssikt</h1><p>Följ förändringar i skogen – dag för dag.</p></header>
 <main>
 <div class="status"><span class="pill">TESTLÄGE</span> Larm och riktig datainläsning är avstängda medan datakällan och databasen verifieras. Dina inställningar sparas endast lokalt i den här webbläsaren.</div>
 <div class="grid" style="margin-top:14px">
 <section class="card wide feed-card" id="flow" aria-labelledby="flow-title">
-  <div class="feed-heading"><div><p class="eyebrow">SKOGSKOLLS KÄRNA</p>
+  <div class="feed-heading"><div><p class="eyebrow">SKOGSSIKTS KÄRNA</p>
     <h2 id="flow-title">Förändringar – dag för dag</h2>
     <p class="muted">Ett sammanhängande flöde byggt av daterade snapshots. Följ vad som tillkommer, ändras och senare kan försvinna ur källorna – med karta och historik kopplade till varje observation.</p>
   </div><span class="pill">PROTOTYP · EJ ANSLUTEN</span></div>
@@ -67,7 +67,7 @@
 <div class="actions"><button id="runMatchPreview" class="secondary">Kör lokal matchningstest</button><button id="seedMatchDemo" class="secondary">Lägg till syntetiska testposter</button><button id="clearMatchDemo" class="secondary">Rensa testposter</button></div>
 <p id="matchPreviewStatus" class="muted" aria-live="polite">Ingen matchning har körts. Testposter är endast lokala.</p>
 <div id="matchPreviewResults"></div>
-<p class="muted">Här kommer appen att visa första observation, senare ändringar och matchning mot dina områden. Vi skiljer alltid på när Skogskoll upptäckte en post och källans eget inkomdatum.</p>
+<p class="muted">Här kommer appen att visa första observation, senare ändringar och matchning mot dina områden. Vi skiljer alltid på när Skogssikt upptäckte en post och källans eget inkomdatum.</p>
 <div class="stats"><div class="stat"><strong>Inte ansluten</strong><span class="small">Datakälla</span></div><div class="stat"><strong>Testläge</strong><span class="small">Historik</span></div><div class="stat"><strong>0</strong><span class="small">Verifierade larm</span></div></div>
 <div id="historyList" class="empty" style="margin-top:12px">Ingen verifierad observation att visa ännu. Vi visar inte påhittade avverkningsanmälningar i historiken.</div>
 </section>
@@ -94,10 +94,10 @@
 <p class="muted" id="mapStatus" aria-live="polite">Välj ”Visa i kartan” för att visa ett sparat område.</p>
 <div id="customerMap" role="region" aria-label="Karta över valt bevakningsområde"><p class="muted" style="padding:14px">Kartan visas när du väljer ett bevakningsområde.</p></div>
 <ul class="list"><li>Källproben läser bara ett begränsat urval.</li><li>Första upptäckt betyder inte att ärendet är nytt.</li><li>Ofullständig skanning får aldrig markera ej sedda poster som borttagna.</li><li>Geografisk matchning visar närhet/överlapp, inte ägande eller juridisk rådighet.</li></ul>
-<p class="muted">Kundkartan byggs som en del av Skogskoll och ska visa samma valda dag och händelse som flödet. Den interna Skog-kartan är inte en kundvy.</p>
+<p class="muted">Kundkartan byggs som en del av Skogssikt och ska visa samma valda dag och händelse som flödet. Den interna Skog-kartan är inte en kundvy.</p>
 </section>
 </div>
-<footer>Skogskoll är en prototyp. Lokala testinställningar är inte en säkerhetskopia och försvinner om webbläsarens lokala webbplatsdata rensas.</footer>
+<footer>Skogssikt är en prototyp. Lokala testinställningar är inte en säkerhetskopia och försvinner om webbläsarens lokala webbplatsdata rensas.</footer>
 </main>
 <script type="module">
 import { createLocalMatchPreview } from "./src/watch-area-preview.mjs";
