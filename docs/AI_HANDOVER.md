@@ -75,7 +75,7 @@ Validerare: `data-platform/scripts/validate_source_registry.py`
 Rapportgenerator: `data-platform/scripts/build_source_status_report.py`  
 Rapport: `docs/SKOGSKOLL_SOURCE_STATUS.md`
 
-Källregistret har 54 källposter. Den uppdaterade automatiskt genererade källstatusrapporten i PR [#727](https://github.com/dahlinrobert-lgtm/Skog/pull/727) redovisar 17 poster med ett operativt `operations`-block och 37 utan. PR #727 är öppen för granskning/merge; `main`-versionen av rapporten är därför ännu äldre. Rapportens `registry_checked_on` är fortfarande 2026-11-18; enskilda källrader har verifierats/uppdaterats senare, bland annat Älgdata 2026-11-25. Datumet ska därför inte tolkas som senaste verifieringsdatum för varje rad. Saknat operations-block betyder **inte bedömd**, inte nekad åtkomst eller förbjuden användning.
+Källregistret har 54 källposter. Den uppdaterade automatiskt genererade källstatusrapporten i PR [#727](https://github.com/dahlinrobert-lgtm/Skog/pull/727) redovisar 17 poster med ett operativt `operations`-block och 37 utan. PR #727 är mergad 2026-11-30 i commit `eef97bb0c232bde68319ec99632ed1341c402d11`; den uppdaterade rapporten finns på `main`. Rapportens `registry_checked_on` är fortfarande 2026-11-18; enskilda källrader har verifierats/uppdaterats senare, bland annat Älgdata 2026-11-25. Datumet ska därför inte tolkas som senaste verifieringsdatum för varje rad. Saknat operations-block betyder **inte bedömd**, inte nekad åtkomst eller förbjuden användning.
 
 Rapporten visar åtkomst, snapshots, historik, kommersiell användning, kundvisning och nästa åtgärd. Den ska uppdateras automatiskt när källregistret ändras via workflowet för källregistervalidering. Om rapporten blir inaktuell kan den byggas lokalt:
 
@@ -3676,6 +3676,6 @@ Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärn
 4. Integrera därefter kommunväljare och ortnamnsautocomplete i både `skogskoll/index.html` och `docs/skogskoll/index.html`. Visa Lantmäteriet-attribution och markera att punkten är kartografisk textplacering; låt användaren justera punkten innan bevakningen sparas.
 5. Verifiera att befintlig radie-/Supabase-logik fungerar oförändrad och testa på mobil samt publicerad Pages.
 
-**Status:** PR #847 är mergad. SCB-crosswalk och indexbyggare är tillagda i nästa PR-gren. Kund-UI, serverendpoint och publicering är ännu inte implementerade.
+**Status efter merge:** PR #847 är mergad i commit `c2bb2380c845135b5cb2978adf0397f8210f4610`. PR #848 är också mergad 2026-11-30 i commit `2ed6d7128a954bfe1ddbf1e3de8ca2a5578d23bb`; den tillför SCB-crosswalk och indexbyggare. PR #727 är mergad i commit `eef97bb0c232bde68319ec99632ed1341c402d11`. Kund-UI, serverendpoint och publicering är ännu inte implementerade.
 
 **Åtkomstnotering:** OneDrive-fetchen av den extraherade 156 MB GeoPackage-filen överskred connectorns gräns på 100 MiB, men original-ZIP-filen på 58,6 MB kunde hämtas via dess WebDAV-länk. Detta är inte ett kvarstående 403/behörighetsproblem.
