@@ -3744,3 +3744,17 @@ SLU:s skriftliga svar i ärende `#SLU[1003]:32533` (återgivet av användaren 20
 - CORS-allowlist `ORTNAMN_ALLOWED_ORIGINS` är ännu inte konfigurerad/verifierad. Funktionen avvisar alla requests med en Origin-header som inte finns i allowlisten. Sätt inte wildcard; ange endast den faktiska kundappens origin när den är beslutad.
 - Supabase Security Issues-kontrollen visar befintliga projektvarningar: RLS avstängt på `public.spatial_ref_sys` (critical), fyra SECURITY DEFINER-funktioner exekverbara för anon/authenticated, läckta lösenords-skydd avstängt, PostGIS i public och tre funktioner med muterbar search_path. Dessa är separata befintliga databasfrågor och ändrades inte i denna uppgift.
 - Nästa steg: fastställ tillåten origin, kontrollera att nödvändiga servermiljövariabler finns utan att exponera värden, kör live-smoketester med anonym/ogiltig/giltig JWT samt index-/Storage-fel, mät svarstid och minnesanvändning. Därefter dokumentera resultat och först senare anslut kund-UI.
+
+
+## 2026-12-01 – SLU Nature data: systematiska artobservationer inventerade
+
+Kompletterande inventering finns i [docs/slu-artdatabanken-artobservations.md](slu-artdatabanken-artobservations.md), avsnitt 2.4. SLU beskriver Nature data – systematic species observations API som ett öppet REST-API för systematiska artobservationer inom Nationella datavärdskapet Naturdata. API:t söker på tre objekttyper: datasetmetadata, inventeringstillfällen (events) och artobservationer (occurrences), enligt DPS Naturdata – Systematiska artobservationer. SLU anger att samma produktprenumeration *Species Observations – multiple data resources* omfattar både SOS och Nature data.
+
+**Analytisk skillnad:** SOS/Artportalen används för breda observationssökningar, medan Nature data ger systematisk inventeringskontext och eventrelationer. Bevara dataset → event → occurrence. Jämför inte eller summera antal mellan program utan metod-, lokal- och insatskontroll. Fågel-/fjärilsdatavärdskapets information anger att data huvudsakligen består av antal individer vid en lokal och ett tillfälle; vissa dataset innehåller även ålder, kön, beteende eller väder.
+
+SLU:s datavärdskapssidor anger CC0 för data publicerade inom datavärdskapet, men datasetets faktiska omfattning, rättighetsmetadata och skyddade uppgifter ska verifieras per API-respons. Skyddsklass 4+ publiceras inte i öppna fågel-/fjärils-API:t enligt datavärdskapets information; vissa lokaler har diffuserade koordinater.
+
+**Snapshotförslag:** metadata-/datasetkatalog månadsvis; innehåll kvartalsvis eller efter publicerad batch, tills faktisk ändringstakt är uppmätt. Inget API-anrop, API-nyckeltest eller snapshot har genomförts. Exakta operation paths, paginering, ID-semantik, aktuella dataset och DPS-fält behöver verifieras i en read-only probe.
+
+**Nästa steg:** bekräfta att API-prenumerationen och nyckeln för *Species Observations – multiple data resources* finns; därefter läs API-definitionen i portalen och genomför en liten read-only probe av datasetkatalogen, följt av ett dataset → events → occurrences-urval. Spara råsvar, metadata, scope och antal utan att aktivera produktionsimport eller kundvisning.
+
