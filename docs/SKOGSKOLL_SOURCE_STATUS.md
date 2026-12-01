@@ -7,8 +7,8 @@
 
 ## Sammanfattning
 
-- Registrerade datakällor: **54**
-- Källor med operativ status: **17**
+- Registrerade datakällor: **55**
+- Källor med operativ status: **18**
 - Källor som ännu inte har operativ status: **37**
 - Åtkomst: Auktoriserad åtkomst använd: 1, Delvis verifierad: 5, Ej verifierad: 2, Teknisk probe: 1, Verifierad: 8
 - Snapshots: 30-dagars dagligt test: 1, Endast baslinje: 2, Inte startad: 4, Metadatabevakning behöver repareras: 1, Pilot: 9
@@ -38,6 +38,7 @@
 | Viltdata.se – nationell avskjutningsstatistik | viltdata.kill_statistics | Verifierad | Pilot | Ej verifierad | Okänd | Ej bedömd | 2026-11-18 |
 | Länsstyrelserna – eldningsförbud i skog och mark (EXT) | lansstyrelsen.fire_ban | Ej verifierad | Inte startad | Ingen | Okänd | Ej bedömd | 2026-11-24 |
 | Polismyndigheten – officiellt API över polisens händelser | polisen.events_official_api | Verifierad | Pilot | Ej verifierad | Villkorad | Inväntar produktbedömning | 2026-11-28 |
+| SLU Artdatabanken – artobservationsdata (SOS) | slu.species_observations | Ej verifierad | Inte startad | Ingen | Villkorad | Ej bedömd | 2026-12-01 |
 
 ## Nästa åtgärd
 
