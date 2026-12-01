@@ -12,6 +12,10 @@
 - Teknisk åtkomst eller en fungerande snapshot innebär inte automatiskt rätt till kommersiell användning, historisk lagring, bearbetning, kundvisning eller distribution.
 - Versionerna 1.0–1.5 är en ordningsföljd för planering, inte datum, full nationell täckning eller färdig rättighetsprövning.
 
+## 1.1 Behörighets- och publiceringsarkitektur
+
+Den föreslagna målarkitekturen för produktkatalog, stabila ID:n, moduler, funktioner, abonnemang, entitlements och separata datarättighetsgrindar beskrivs i [SKOGSSIKT_PRODUCT_ACCESS_MODEL.md](SKOGSSIKT_PRODUCT_ACCESS_MODEL.md). Produktmodulerna nedan är planeringsklassificering och får inte användas som ensam runtime-behörighet eller som godkännande för kundvisning.
+
 ## 2. Produktprinciper
 
 1. **Gemensam kärna, stegvis profilbreddning.** v1.0 riktas i första hand till skogsägare. Plattformen ska kunna stödja jakt/vilt, naturintresserade och en möjlig bilåkarprofil utan separata produkter.

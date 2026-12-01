@@ -5,6 +5,15 @@
 
 > Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
 
+## 2026-12-01 – Skogssikt produktbehörighet och publiceringsgrind dokumenterad
+
+- Ny målarkitektur dokumenterad i [docs/SKOGSSIKT_PRODUCT_ACCESS_MODEL.md](SKOGSSIKT_PRODUCT_ACCESS_MODEL.md).
+- Skiljer stabila ID:n för moduler, funktioner, sidor/sektioner, datakällor, dataset/lager, händelsetyper och källobjekt.
+- Entitlements kopplas primärt till funktioner/moduler; sid- och sektions-ID:n är normalt UI-identiteter och inte betalbehörigheter.
+- Kundens effektiva behörighet och datakällans exakta publicerings-/rättighetsstatus är två oberoende grindar. Aktiv betalning får aldrig kringgå saknad eller okänd rättighet.
+- Dokumentet beskriver logisk datamodell och implementeringsordning men ändrar inte SQL, Supabase, RLS, Edge Functions, kund-UI, priser eller betalningsintegration.
+- Nästa steg: read-only inventering av befintliga kundsidor/funktioner, Supabase-schema, RLS och Edge Functions; mappa befintliga funktioner mot ID-taxonomin och identifiera luckor innan implementation.
+
 ## 2026-12-01 – Skogssikt Auth: lösenordsåterställning mergad
 
 - PR [#863](https://github.com/dahlinrobert-lgtm/Skog/pull/863) är mergad till `main` 2026-12-01 16:55:48 UTC. Merge commit: `50ad9f6407dc293ed640d86e4492156dc48f092b`.

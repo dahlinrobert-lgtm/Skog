@@ -28,6 +28,10 @@ Målet är att kombinera myndighetsdata, geodata, raster, statistik och historis
 
 Skogssikt ska i första hand sälja värdet av egen historik, bevakning, matchning, analys och programvara. Rådata ska bara distribueras vidare när rättigheterna uttryckligen medger det.
 
+## Produktbehörighet och kundpublicering
+
+Skogssikts föreslagna produktkatalog, stabila funktions-ID:n, entitlements och separata publiceringsgrindar beskrivs i [SKOGSSIKT_PRODUCT_ACCESS_MODEL.md](SKOGSSIKT_PRODUCT_ACCESS_MODEL.md). Produktbehörighet får inte användas som ersättning för källans rättighets- och kundvisningsbedömning. En aktiv kundbehörighet ger aldrig i sig rätt att exponera en datakälla.
+
 ## Produktversioner och releaseplan
 
 Den separata produktplanen finns i [PRODUCT_RELEASE_ROADMAP.md](PRODUCT_RELEASE_ROADMAP.md). Den anger vilka moduler och källor som preliminärt hör till respektive kundrelease. Källregistret har separata produktfält; de ersätter inte operativ status eller rättighetsbedömning. En planerad release betyder inte att källan är redo för kundvisning.
