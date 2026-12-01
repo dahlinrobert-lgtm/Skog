@@ -1,5 +1,5 @@
 name: Skogskoll database tests
-# Migration 006 verifies least-privilege API grants and owner-scoped RLS.
+# Migrations 006-007 verify least-privilege API grants, owner-scoped RLS and PostGIS metadata access.
 on:
   push:
     branches: [main]
@@ -64,12 +64,15 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f skogskoll/db/migrations/004_watch_area_matching.sql
           psql -v ON_ERROR_STOP=1 -f skogskoll/db/migrations/005_snapshot_envelope_registry.sql
           psql -v ON_ERROR_STOP=1 -f skogskoll/db/migrations/006_explicit_api_grants.sql
+          psql -v ON_ERROR_STOP=1 -f skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql
       - name: Run PostGIS matching integration test
         run: psql -v ON_ERROR_STOP=1 -f skogskoll/db/tests/watch-area-matching.sql
       - name: Run transactional ingestion smoke test
         run: psql -v ON_ERROR_STOP=1 -f skogskoll/db/tests/smoke-atomic-ingestion.sql
       - name: Run API grants and RLS integration test
         run: psql -v ON_ERROR_STOP=1 -f skogskoll/db/tests/api-grants-rls.sql
+      - name: Run spatial_ref_sys least-privilege integration test
+        run: psql -v ON_ERROR_STOP=1 -f skogskoll/db/tests/spatial-ref-sys-security.sql
   static-sql-check:
     runs-on: ubuntu-latest
     steps:
@@ -85,6 +88,8 @@ jobs:
             const matching = readFileSync("skogskoll/db/migrations/004_watch_area_matching.sql", "utf8");
             const snapshot = readFileSync("skogskoll/db/migrations/005_snapshot_envelope_registry.sql", "utf8");
             const grants = readFileSync("skogskoll/db/migrations/006_explicit_api_grants.sql", "utf8");
+            const spatial = readFileSync("skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql", "utf8");
+            const spatialTest = readFileSync("skogskoll/db/tests/spatial-ref-sys-security.sql", "utf8");
             const grantsTest = readFileSync("skogskoll/db/tests/api-grants-rls.sql", "utf8");
             const smoke = readFileSync("skogskoll/db/tests/smoke-atomic-ingestion.sql", "utf8");
             const matchTest = readFileSync("skogskoll/db/tests/watch-area-matching.sql", "utf8");
@@ -101,6 +106,13 @@ jobs:
               if (!grants.includes(required)) throw new Error("Grant migration missing " + required);
               if (!grantsTest.includes(required)) throw new Error("Grant/RLS test missing " + required);
             }
+            for (const required of ["spatial_ref_sys", "enable row level security", "for select", "grant select"]) {
+              if (!spatial.toLowerCase().includes(required)) throw new Error("Spatial metadata migration missing " + required);
+            }
+            for (const required of ["ST_Transform", "anon", "authenticated", "service_role", "insufficient_privilege"]) {
+              if (!spatialTest.toLowerCase().includes(required.toLowerCase())) throw new Error("Spatial metadata test missing " + required);
+            }
+            if (!spatialTest.includes("begin;") || !spatialTest.trimEnd().endsWith("rollback;")) throw new Error("Spatial metadata test must be transactional + rollback");
             if (!grantsTest.includes("watch_areas RLS leaked") || !grantsTest.includes("push_subscriptions RLS leaked") || !grantsTest.includes("alert_events RLS leaked")) throw new Error("Owner RLS assertions are incomplete");
             if (!grantsTest.includes("begin;") || !grantsTest.trimEnd().endsWith("rollback;")) throw new Error("Grant/RLS test must be wrapped in transaction + rollback");
             for (const assertion of ["radius match expected 2", "polygon match expected 2", "disabled watch area must return no matches"]) {
