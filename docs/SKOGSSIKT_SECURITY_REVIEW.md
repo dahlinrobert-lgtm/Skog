@@ -228,3 +228,16 @@ Detta är ännu endast kod i en öppen PR. SQL-testet är inte lokalt kört efte
 PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) mergades 2026-12-01 21:10:58 UTC i commit `ea885a8fe34f5ee8ca65f8a1b56434e937c87b7b`. Migration `skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql` aktiverar RLS, skapar en SELECT-policy för `anon`, `authenticated` och `service_role`, återkallar tidigare tabellprivilegier från PUBLIC och dessa roller och beviljar endast SELECT. Testet `skogskoll/db/tests/spatial-ref-sys-security.sql` verifierar grants/policy, nekad UPDATE från anon och `ST_Transform` under de tre rollerna. Workflowen tillämpar migrationen och kör testet i PostGIS-container.
 
 PR-headens fyra kontroller avslutades success. Merge-commitens kontroller var fortfarande in progress vid senaste kontroll. **Ingen migration har körts i Supabase** och ingen livekonfiguration har ändrats. Nästa steg är att invänta gröna main-kontroller och därefter, efter separat godkännande, tillämpa migrationen i `skogskoll-test` och verifiera faktisk livefunktion. S2–S9 kvarstår som separata fynd.
+
+
+## 8. S1 live-verifiering – blockerad av PostGIS-extensionens ägarskap (2026-12-01)
+
+PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) och dokumentations-PR [#876](https://github.com/dahlinrobert-lgtm/Skog/pull/876) är mergade. Merge commit för #876 är `3c3a268d8d5d6316c0a5f42ece974ac62278e93d`; `build`, `customer-ui-tests`, `deploy` och `report-build-status` är verifierade `success`.
+
+Ett separat försök att köra migration 007 i testprojektet `skogskoll-test` (`jdfekakdxmltaccslrkp`) den 2026-12-01 avvisades med `ERROR: 42501: must be owner of table spatial_ref_sys`. Ingen migration tillämpades. Efterkontroll visade fortsatt RLS av, ingen policy och SELECT/INSERT/UPDATE/DELETE för `anon`, `authenticated` och `service_role`. Migration 007 registrerades inte i projektets migrationslista.
+
+Orsaken är verifierad i katalogerna: `public.spatial_ref_sys` ägs av `supabase_admin`, är medlem i PostGIS 3.3.7-extensionen och dess ACL har `supabase_admin` som grantor. MCP-anslutningen arbetar som `postgres`, vilken inte är superuser och inte är medlem i `supabase_admin`. Därför kan `postgres` inte aktivera RLS eller återkalla/ändra ACL för tabellen.
+
+**Beslut:** ingen ägarändring, `ALTER EXTENSION ... DROP`, eller annan kringgång av extension-/plattformsskydd ska göras. S1 är fortfarande öppen och risknivån kvarstår.
+
+**Nästa steg:** öppna ett supportärende hos Supabase och begär en plattformsstödd metod att ta bort skrivbehörigheter och/eller aktivera RLS på extension-ägda `spatial_ref_sys` utan att bryta PostGIS extension membership. Om Supabase inte stöder detta, utred en alternativ begränsning av exponering/åtkomst och dokumentera residualrisk innan kundlansering.
