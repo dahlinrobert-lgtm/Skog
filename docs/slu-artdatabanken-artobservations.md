@@ -1,0 +1,138 @@
+# SLU Artdatabanken – artobservationsdata och snapshotstrategi
+
+**Bedömningsdatum:** 2026-12-01  
+**Käll-ID:** `slu.species_observations`  
+**Status:** Källinventerad på dokumentationsnivå; API-åtkomst, faktisk fältsammansättning, fullständighet och snapshotdrift är ännu inte liveverifierade.
+
+## 1. Sammanfattning
+
+SLU Artdatabankens rekommenderade API för att hämta Artportalens data är **Species Observations – multiple data resources** (Species Observation System, SOS). Det samlar observationer från flera svenska dataleverantörer i ett gemensamt format. Det är skilt från det äldre/särskilda Artportalen-API:t, som inte är öppet och kräver särskilt godkännande. SLU anger att SOS-API:t är det rekommenderade alternativet om dess funktionalitet täcker behovet.
+
+Den 2026-12-01 mottogs ett skriftligt svar från SLU i ärendet `#SLU[1003]:32533`. Enligt den återgivna mejltexten krävs inget särskilt skriftligt godkännande utöver de ordinarie API-villkoren för den användning som beskrevs i förfrågan. SLU uppger samtidigt att personuppgifter fortfarande kan förekomma i API-svaren och att ansvaret för GDPR-hanteringen tills vidare ligger hos den som hämtar och behandlar uppgifterna. Detta besked ska sparas som rättighetsevidens; det ersätter inte API-villkoren, dataset-/postspecifika licenser eller GDPR-bedömningen.
+
+## 2. Vad API:et innehåller
+
+### 2.1 Observationer och metadata
+
+SOS använder en gemensam observationsmodell. Dokumenterade fält omfattar bland annat:
+
+- dataset-/leverantörsidentitet: `dataProviderId`, `datasetId`, `datasetName`, `collectionCode`;
+- observationens beständiga ID: `occurrence.occurrenceId` och källans katalognummer;
+- art/taxon: taxon-ID, vetenskapligt namn, svenskt namn och organismgrupp;
+- observationens status, antal individer/mängd och enhet;
+- händelsedatum och tid, eventuella start-/sluttider och inventeringsinformation;
+- geografi: latitud/longitud, SWEREF99 TM-koordinater, koordinatosäkerhet, län och kommun;
+- identifierings-/verifieringsuppgifter;
+- habitat, biotop, substrat, aktivitet, beteende, livsstadium och reproduktionsstatus;
+- projekt, projektmetadata, mätvärden, kommentarer, media-/bildreferenser och källhänvisningar;
+- ändringstid `modified`, licens-/rättighetsmetadata och känslighetsindikatorn `sensitive`.
+
+Fält varierar mellan dataleverantörer och dataset. Det gemensamma formatet är en minsta gemensam nämnare; frånvaro av ett fält betyder inte att informationen saknas i källdatabasen.
+
+**Personuppgiftsrisk:** SOS:s dokumenterade standardfältset `Minimum` innehåller bland annat `occurrence.recordedBy` och `occurrence.reportedBy`. Utökat fältset kan dessutom innehålla namn på identifierare/verifierare, projektägare och fritextfält. Använd därför inte standardfältset blint. Implementationen ska begära en uttrycklig allowlist med endast nödvändiga fält och filtrera även nästlade objekt, fritext, projektdata och media-/länkreferenser. Pseudonymisering är inte automatiskt anonymisering.
+
+### 2.2 Skyddade fynd
+
+SLU anger att skyddsklassade fynd kan döljas helt eller få diffuserade koordinater. Det öppna API:et ger inte tillgång till skyddade fynd i diffuserad form; behöriga inloggade användare kan ha särskild åtkomst. Skog ska inte försöka återskapa dolda koordinater. Kundvisning och intern lagring ska följa SLU:s skyddsklassning och tillämpliga villkor.
+
+## 3. Datasetinventering
+
+SLU:s informationssida listar följande dataset/datakällor för observations-API:t. SLU påpekar att källor kan tillkomma eller tas bort och att den uppräknade webblistan inte garanteras vara komplett. Namn och gruppering nedan återger SLU:s publicerade lista; faktisk aktualitet, leveransfrekvens, fält och licens måste verifieras per dataset.
+
+| Dataset enligt SLU | Preliminär relevans för Skogssikt | Snapshotbedömning |
+|---|---|---|
+| Artportalen | Mycket hög – fynd av arter i/kring skogsfastigheter | **Daglig ändringsdelta – förstahandsval** |
+| Databasen för provfiske vid kusten (KUL) | Låg för skogsfastighetsbevakning; möjlig vatten-/kustkontext | Månadsvis/kvartalsvis först efter ändringsmätning |
+| Nationellt Register över Sjöprovfisken (NORS) | Låg–medel, främst sjö-/vattenmiljö | Månadsvis/kvartalsvis |
+| Svenskt Elfiskeregister (SERS) | Medel nära vattendrag; fiskförekomst | Månadsvis/kvartalsvis |
+| Databasen för fiske i havet (Fiskdata2) | Låg för första skogsägarprodukten | Månadsvis/kvartalsvis |
+| Miljödata MVM (inkl. tidigare Musselportalen) | Medel i vattenmiljöer; datasetinnehåll behöver delas upp | Veckovis eller månadsvis efter mätning |
+| SHARK – Svenskt HavsARKiv | Låg för landbaserad skogsbevakning | Månadsvis/kvartalsvis |
+| Virtuella herbariet | Medel–hög för botanisk historik; samlingsdata kan vara äldre | Veckovis/månadsvis, inte automatiskt daglig |
+| Ringmärkningscentralen via GBIF | Låg–medel; fågeldata, men ofta annan geografisk/temporal karaktär | Veckovis/månadsvis efter leverantörskontroll |
+| Entomologiska samlingarna (NHRS) via GBIF | Medel som historiskt artunderlag; samlingsposter kan ändras i batch | Veckovis/månadsvis |
+| Svenska Malaisefälleprojektet (SMTP) via GBIF | Medel för insektsförekomst; inventerings-/projektbaserat | Veckovis/månadsvis |
+| Tumlare Observationsdatabasen (NRM) via GBIF | Låg för skogsfastigheter | Månadsvis/kvartalsvis |
+| Riksskogstaxeringen: vegetationsförekomst | **Hög ämnesrelevans** för skog, men inventeringsdata är inte ett dagligt händelseflöde | Månadsvis/kvartalsvis eller vid publicerad batch |
+| Observationsdatabasen | Oklar tills datasetets innehåll och ägare verifierats | Avvakta inventering |
+| Svensk Dagfjärilsövervakning via GBIF | Medel–hög naturvärdesrelevans; övervaknings-/säsongsdata | Veckovis under säsong, annars månadsvis |
+| Svensk Fågeltaxering: Standardrutter via GBIF | Hög naturvärdesrelevans men systematisk inventering | Månadsvis/kvartalsvis |
+| Svensk Fågeltaxering: Sommarpunktrutter via GBIF | Hög naturvärdesrelevans men systematisk inventering | Månadsvis/kvartalsvis |
+| Svensk Fågeltaxering: Nationell kustfågelövervakning via GBIF | Låg–medel för skogsfastigheter; främst kustmiljö | Månadsvis/kvartalsvis |
+| GDP Häckande Kustfåglar i Bottniska Viken via GBIF | Låg för generell skogsfastighetsbevakning; regional kustkontext | Månadsvis/kvartalsvis |
+| Nationell ängs- och betesmarksinventering (TUVA) via GBIF | Hög kompletterande naturvärdeskontext nära skog/öppna marker | Månadsvis/kvartalsvis eller vid ny batch |
+| Nationella inventeringar av landskapet i Sverige (NILS) | Hög ämnesrelevans, men stickprovs-/inventeringsbaserat | Vid publicerad batch, inte daglig |
+| iNaturalist Sverige | Hög potentiell observationsrelevans; användargenererat innehåll | Daglig/veckovis delta först efter verifierad ändringsfunktion och villkor |
+| Samlingar från Göteborgs naturhistoriska museum (GNM) via GBIF | Medel för historiska fynd; samlingsuppdateringar ofta batchvisa | Månadsvis/kvartalsvis |
+| Lunds universitets biologiska museum – faunistiska samlingar | Medel för historiska fynd; samlingsuppdateringar ofta batchvisa | Månadsvis/kvartalsvis |
+| Riksskogstaxeringen: vegetationsförekomst, upphört stickprov | Historisk referens; uttryckligen upphört stickprov | Endast baslinje/historiskt arkiv, ingen daglig polling |
+| Biologg | Potentiellt relevant men innehåll, täckning och uppdateringsmönster behöver verifieras | Avvakta inventering |
+
+Frekvensförslagen är en **prioriteringshypotes**, inte verifierade publiceringsscheman. Förutom Artportalens centrala användarflöde ska daglig kadens inte aktiveras förrän verkliga ändringar har mätts per dataset.
+
+## 4. Rekommenderad snapshotstrategi
+
+### Prioritet 1 – Artportalen: daglig ändringsdelta
+
+Artportalen är den tydligaste kandidaten eftersom den innehåller stora mängder löpande rapporterade artfynd och har direkt geografisk/taxonomisk relevans för Skogssikts bevakningsområden.
+
+Rekommenderat upplägg:
+1. Skapa en fullständig baslinje för valt scope (nationellt om teknisk kapacitet/rättigheter medger det, annars avgränsat geografiskt scope).
+2. Använd `POST /Observations/SearchByCursor` med stabil sortering `sortBy=modified`, `sortOrder=Asc` och cursor-paginering för större uttag.
+3. Använd `modifiedDate`-filter för att hämta ändrade poster sedan senaste säkra vattenstämpel, med överlapp (lookback) för att fånga sena uppdateringar.
+4. Deduplikera på `occurrence.occurrenceId`; bevara varje rå observation och varje ändringsversion som separat historik.
+5. Spara hämtningstid, källans `modified`, dataset/provider, körnings-ID, filter/scope, antal, cursor-slutstatus och kontrollsummor.
+6. Kör en återkommande avstämning av ett bredare tidsfönster/fullt scope. En deltafråga ensam upptäcker inte säkert raderingar eller poster som försvinner ur källan.
+7. Om sökningen överstiger cursor-endpointens gräns på två miljoner träffar ska scope delas upp deterministiskt (t.ex. geografi/tidsintervall) och varje del få separat manifest.
+
+SOS-dokumentationen varnar för att cursor-hämtning är en livevy: poster kan läggas till, ändras eller tas bort medan en paginering pågår. Dubbletter och missade poster kan därför uppstå. Använd överlapp, deduplicering och efterföljande avstämning; markera aldrig frånvaro som radering efter en ofullständig körning.
+
+### Prioritet 2 – iNaturalist Sverige och Biologg: kandidat för tät uppdatering
+
+Dessa är användar-/observationsorienterade källor och kan potentiellt förändras oftare än fasta inventeringsdataset. Men SLU:s publicerade översikt visar inte deras faktiska ändringstakt eller om ändringar exponeras tillförlitligt via `modified`. Börja med en 30-dagars read-only mätperiod: dagligt antal nya/ändrade poster, ändringsfördröjning, rättelser och återtagna fynd. Välj därefter daglig eller veckovis delta.
+
+### Prioritet 3 – övriga levande övervaknings- och vattenmiljödataset
+
+MVM, SERS, NORS, KUL, Fiskdata2, SHARK och övervakningsprogrammen för fjärilar/fåglar kan få nya data, men deras insamlings- och publiceringscykler kan vara säsongs- eller batchbaserade. Starta med veckovis eller månadsvis metadata-/ändringskontroll. Höj till daglig endast om mätdata visar återkommande dagliga förändringar som har produktvärde.
+
+### Prioritet 4 – samlings-, stickprovs- och inventeringsdataset
+
+Virtuella herbariet, museisamlingar via GBIF, Riksskogstaxeringen, NILS och TUVA är viktiga för naturvärdeskontext men är inte självklart dagligt föränderliga. Använd månadsvis/kvartalsvis kontroll eller kontroll vid publicerad ny version/batch. Det upphörda stickprovet från Riksskogstaxeringen ska arkiveras som historiskt underlag, inte pollas dagligen.
+
+## 5. Viktiga API-gränser och tekniska förutsättningar
+
+- Vanlig observationssökning returnerar högst 10 000 poster.
+- `SearchByCursor` kan hämta upp till 2 miljoner observationer per sökning; max 2 500 poster per sida.
+- Om en cursor-hämtning överstiger 2 miljoner träffar måste sökningen delas upp.
+- Cursor-flödet är inte en transaktionell snapshot av databasen. `totalCount` kan ändras under körning.
+- SLU dokumenterar `modified` som ändringstid och cursor-hämtning sorterad på `modified` som stöd för senare ändringshämtning.
+- API:et stödjer geografiska filter (polygoner, multipolygoner och områden), datumfilter, taxonfilter, listfilter och aggregering till grid.
+- Naturvårdslistor kan användas för att identifiera exempelvis rödlistade, fridlysta, habitatdirektivs- och invasiva arter. Taxonlistornas version/datum ska sparas separat; ändrad liststatus kan ändra en arts betydelse även om själva observationen inte ändras.
+- För fullständiga uttag av alla öppna observationer finns ett Darwin Core Archive på cirka 20 GB enligt SOS-dokumentationen; detta är en alternativ baslinjeväg, inte ett dagligt uttag.
+
+## 6. GDPR, skydd och rättigheter – obligatoriska grindar
+
+1. **Minimera data före beständig lagring.** Hämta endast fält som behövs. Bygg en explicit allowlist; använd inte `Minimum` eller `Extended` utan fältgranskning eftersom dokumenterade fältset innehåller observatörs-/rapportörsnamn.
+2. **Personuppgifter och fritext.** Ta bort eller isolera `recordedBy`, `reportedBy`, identifierar-/verifierarnamn, projektägare, kommentarer, fältanteckningar, fria beskrivningar och andra identifierande uppgifter. Granska även media, URL:er och projektmetadata. Fritext kan innehålla personuppgifter även när fältnamnet inte antyder det.
+3. **Rättslig grund och ansvar.** Dokumentera ändamål, rättslig grund, lagringstid, åtkomst, information/säkerhet och eventuell konsekvensbedömning innan personuppgifter behandlas. Pseudonymiserade data är fortfarande personuppgifter om återidentifiering är möjlig.
+4. **Skyddsklassade arter.** Respektera SLU:s skyddade/diffuserade fynd. Försök inte återskapa exakta koordinater; tillämpa separat publiceringsregel för art och koordinatprecision.
+5. **Licens per dataset/post.** Observationens dataset kan ha egen `license`, `rightsHolder` och `accessRights`. SLU:s generella besked om användningen ersätter inte kontroll av licensmetadata, tredjepartsrättigheter eller de ordinarie API-villkoren.
+6. **Kundvisning.** Visa endast godkända, minimerade och lämpligt generaliserade uppgifter. Visa källa, observationsdatum, hämtningstid och osäkerhet. Observation är ett rapporterat fynd, inte automatiskt ett verifierat naturvärde eller bevis på aktuell förekomst.
+
+## 7. Rekommenderad första leverans
+
+- Registrera SOS som en egen källa men håll den operativa statusen som ej verifierad tills API-nyckel, testanrop och fältprofil har kontrollerats.
+- Hämta och arkivera ordinarie API-villkor samt SLU:s skriftliga svar.
+- Genomför en read-only teknisk probe med ett litet geografiskt område och ett dataset i taget.
+- Inspektera alla returnerade fält mot GDPR-allowlist och datasetens licensmetadata.
+- Mät ändringstakt i 30 dagar för Artportalen, iNaturalist Sverige och Biologg innan produktionskadens bestäms.
+- Först efter komplett baslinje och verifierad cursor-/deltahantering: aktivera dagliga Artportalen-deltor. Ingen kundavisering innan fullständighet, rättigheter och GDPR-grindar är godkända.
+
+## 8. Källor och evidens
+
+- SLU: [API för artobservationer från flera dataset](https://www.slu.se/artdatabanken/rapportering-och-fynd/oppna-data-och-apier/om-slu-artdatabankens-apier/api-for-artobservationer-fran-flera-dataset/)
+- SLU: [Om SLU Artdatabankens API:er](https://www.slu.se/artdatabanken/rapportering-och-fynd/oppna-data-och-apier/om-slu-artdatabankens-apier/)
+- SLU: [FAQ om API:erna](https://www.slu.se/artdatabanken/rapportering-och-fynd/oppna-data-och-apier/faq-om-vara-apier/)
+- SLU utvecklarportal: [API portal](https://api-portal.artdatabanken.se/)
+- SOS teknisk dokumentation: [ObservationsByCursor](https://github.com/biodiversitydata-se/SOS/blob/master/Docs/ObservationsByCursor.md), [SearchFilter](https://github.com/biodiversitydata-se/SOS/blob/master/Docs/SearchFilter.md), [Observation fields](https://github.com/biodiversitydata-se/SOS/blob/master/Docs/Observation.md), [Field sets](https://github.com/biodiversitydata-se/SOS/blob/master/Docs/FieldSets.md), [Endpoints](https://github.com/biodiversitydata-se/SOS/blob/master/Docs/Endpoints.md)
+- Skriftligt SLU-svar: ärende `#SLU[1003]:32533`, mottaget 2026-12-01; användarens återgivna mejltext. Spara originalmejlet i projektets rättighetsunderlag innan produktionsbeslut.

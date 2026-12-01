@@ -1785,3 +1785,11 @@ Releaseindelningen finns i [docs/PRODUCT_RELEASE_ROADMAP.md](PRODUCT_RELEASE_ROA
 Källregistret kompletteras med sex produktfält: `product_priority`, `product_role`, `product_modules`, `target_release`, `release_criticality` och `release_status`. Dessa beskriver avsedd produktplacering, inte rätt att lagra, bearbeta, visa eller distribuera data. Rättighetsbedömning ska fortsatt göras per exakt produkt/lager.
 
 Releaseplanen innehåller också oregistrerade kandidatspår (Ortnamn, Rovbase och Brottsplatskartan). De ska inte räknas in bland de 53 registerposterna förrän de har fått egna evidensbaserade källposter. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan eventuell konsolidering.
+
+## SLU Artdatabanken – artobservationsdata
+
+SLU:s Species Observations – multiple data resources (SOS) är den rekommenderade API-vägen för Artportalen och flera andra svenska observationsdataset. Inventering av dataset, fält, skriftligt besked, GDPR-grindar och snapshotprioritering finns i [SLU Artdatabanken – artobservationsdata och snapshotstrategi](slu-artdatabanken-artobservations.md).
+
+**Preliminär rekommendation:** daglig ändringsdelta för Artportalen via `SearchByCursor`/`modifiedDate`, inte full daglig nedladdning. iNaturalist Sverige och Biologg är kandidater för tät uppdatering men ska först mätas under 30 dagar. Övervaknings-/vattenmiljödataset bör börja veckovis eller månadsvis; inventerings- och samlingsdataset månadsvis/kvartalsvis eller vid ny batch. Detta är en planeringsbedömning, inte liveverifierade ändringsfrekvenser.
+
+Källan är registrerad i `data-platform/config/sources.yml` som `slu.species_observations`. API-åtkomst, provpayload, datasetlicenser, GDPR-filtrering och snapshots är ännu inte verifierade. Se även SLU:s skriftliga svar i ärende `#SLU[1003]:32533` (2026-12-01).

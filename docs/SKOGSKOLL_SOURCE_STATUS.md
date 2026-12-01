@@ -1,20 +1,20 @@
 # Skog / Skogssikt – automatisk status för datakällor
 
-**Register kontrollerat:** 2026-11-29  
+**Register kontrollerat:** 2026-12-01  
 **Underlag:** data-platform/config/sources.yml
 
 > Rapporten är maskinellt sammanställd från källregistret. Den är en operativ översikt, inte ett juridiskt godkännande. Saknat operations-block betyder **inte bedömd**, inte nekad åtkomst eller förbjuden användning.
 
 ## Sammanfattning
 
-- Registrerade datakällor: **54**
-- Källor med operativ status: **17**
+- Registrerade datakällor: **55**
+- Källor med operativ status: **18**
 - Källor som ännu inte har operativ status: **37**
-- Åtkomst: Auktoriserad åtkomst använd: 1, Delvis verifierad: 5, Ej verifierad: 2, Teknisk probe: 1, Verifierad: 8
-- Snapshots: 30-dagars dagligt test: 1, Endast baslinje: 2, Inte startad: 4, Metadatabevakning behöver repareras: 1, Pilot: 9
-- Historik: Delvis historik: 6, Delvis historiskt arkiv: 1, Ej verifierad: 5, Endast metadataserie: 1, Ingen: 4
-- Kommersiellt: Inväntar produktvillkor: 1, Okänd: 2, Verifierad med källhänvisning: 3, Villkorad: 5, Villkorad av attribution/källomfattning: 1, Villkorad per handling/post: 1, Villkorad per produkt: 4
-- Kundvisning: Ej bedömd: 2, Inväntar dokumentgranskning: 1, Inväntar lagerkontroll: 2, Inväntar produktbedömning: 5, Inväntar produktbeskrivning: 1, Inväntar skriftligt/beställt scope: 1, Villkorad: 1, Villkorad av attribution/källomfattning: 4
+- Åtkomst: Auktoriserad åtkomst använd: 1, Delvis verifierad: 5, Ej verifierad: 3, Teknisk probe: 1, Verifierad: 8
+- Snapshots: 30-dagars dagligt test: 1, Endast baslinje: 2, Inte startad: 5, Metadatabevakning behöver repareras: 1, Pilot: 9
+- Historik: Delvis historik: 6, Delvis historiskt arkiv: 1, Ej verifierad: 5, Endast metadataserie: 1, Ingen: 5
+- Kommersiellt: Inväntar produktvillkor: 1, Okänd: 2, Verifierad med källhänvisning: 3, Villkorad: 6, Villkorad av attribution/källomfattning: 1, Villkorad per handling/post: 1, Villkorad per produkt: 4
+- Kundvisning: Ej bedömd: 3, Inväntar dokumentgranskning: 1, Inväntar lagerkontroll: 2, Inväntar produktbedömning: 5, Inväntar produktbeskrivning: 1, Inväntar skriftligt/beställt scope: 1, Villkorad: 1, Villkorad av attribution/källomfattning: 4
 - Uttryckligen godkända för kundvisning i registret: **0**
 
 ## Operativ status per datakälla
@@ -38,6 +38,7 @@
 | Viltdata.se – nationell avskjutningsstatistik | viltdata.kill_statistics | Verifierad | Pilot | Ej verifierad | Okänd | Ej bedömd | 2026-11-18 |
 | Länsstyrelserna – eldningsförbud i skog och mark (EXT) | lansstyrelsen.fire_ban | Ej verifierad | Inte startad | Ingen | Okänd | Ej bedömd | 2026-11-24 |
 | Polismyndigheten – officiellt API över polisens händelser | polisen.events_official_api | Verifierad | Pilot | Ej verifierad | Villkorad | Inväntar produktbedömning | 2026-11-28 |
+| SLU Artdatabanken – artobservationsdata (SOS) | slu.species_observations | Ej verifierad | Inte startad | Ingen | Villkorad | Ej bedömd | 2026-12-01 |
 
 ## Nästa åtgärd
 
