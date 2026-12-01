@@ -3,9 +3,9 @@ const DEFAULT_LIMIT = 12;
 export function normalizePlaceSearchText(value) {
   return String(value ?? "")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("sv-SE")
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
@@ -14,7 +14,7 @@ function validateRecord(record) {
   for (const field of ["municipalityCode", "municipalityName", "name", "detailType"]) {
     if (typeof record[field] !== "string" || !record[field].trim()) throw new TypeError(`Place record requires ${field}.`);
   }
-  if (!/^\\d{4}$/.test(record.municipalityCode.trim())) throw new TypeError("Municipality code must be a four-digit string.");
+  if (!/^\d{4}$/.test(record.municipalityCode.trim())) throw new TypeError("Municipality code must be a four-digit string.");
   if (record.longitude == null || record.longitude === "" || record.latitude == null || record.latitude === "") {
     throw new TypeError("Place coordinates are required in WGS84 longitude/latitude.");
   }
