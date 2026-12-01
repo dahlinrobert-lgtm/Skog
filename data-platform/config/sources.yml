@@ -484,8 +484,8 @@ sources:
       history_status: none
       commercial_use_status: verified_with_attribution
       customer_display_status: conditional_on_attribution_and_source_scope
-      last_verified: "2026-11-30"
-      next_action: "The municipality-partitioned search index has been built and locally verified from the current source: 290 gzip partitions, 990073 features, 14.18 MB compressed payload plus manifest. Next assess private server-side hosting/API, access control, CORS and refresh cadence before uploading or exposing it. Do not publish the national GeoPackage or derived index in GitHub Pages; keep STAC credentials server-side."
+      last_verified: "2026-12-01"
+      next_action: "The national index has 290 gzip partitions and 990073 features. The private Luleå test partition (20261130-lulea-test, 6239 features) is stored in Supabase Storage. search-ortnamn is deployed in skogskoll-test as ACTIVE version 1 with verify_jwt=true. Live valid-JWT search, private Storage read, allowed-origin CORS, error tests and customer UI integration remain unverified. Keep the index private and STAC credentials server-side."
       evidence_reference: "docs/source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md; OneDrive Skogskoll/lantmateriet/ortnamn/source-2026-11-13; authenticated STAC download and read-only GeoPackage inspection"
     notes:
       - "The national source GeoPackage is retained in OneDrive; do not commit the 156 MB GeoPackage or the national source ZIP to Git."

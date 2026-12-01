@@ -6,7 +6,13 @@
 
 > **Statusprincip:** Detta dokument skiljer mellan (1) teknisk åtkomst, (2) faktisk insamling/snapshot, (3) verifierad historik, (4) rätt att lagra och bearbeta, och (5) rätt att visa eller distribuera till kunder. En fungerande API-probe är inte bevis för fullständig historik eller kommersiella rättigheter.
 
-## Namn- och kompatibilitetsprincip\n\nSkog är dataplattformen och Skogssikt är kundprodukten. Äldre tekniska identifierare med `skogskoll` behålls där de utgör kompatibilitetskontrakt, exempelvis befintliga kataloger, URL:er, Supabase-objekt, localStorage-nycklar, workflowreferenser och historiska snapshot-/workerformat. Dessa identifierare ska inte användas som publikt produktnamn. Ändringar kräver separat beroendeanalys, migrations-/fallbackstrategi och verifiering.\n\n## 1. Syfte och målbild
+## Namn- och kompatibilitetsprincip\n\nSkog är dataplattformen och Skogssikt är kundprodukten. Äldre tekniska identifierare med `skogskoll` behålls där de utgör kompatibilitetskontrakt, exempelvis befintliga kataloger, URL:er, Supabase-objekt, localStorage-nycklar, workflowreferenser och historiska snapshot-/workerformat. Dessa identifierare ska inte användas som publikt produktnamn. Ändringar kräver separat beroendeanalys, migrations-/fallbackstrategi och verifiering.\n\n## 2026-12-01 – Aktuell status för Skogssikt kundapp och Ortnamn-testendpoint
+
+Read-only-inventeringen efter PR #866 finns i [SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md](SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md). Kundappen har en enda sida med sektionerna flöde, bevakningsområden, sparade områden, historik, konto och karta. Konto/Auth och CRUD för bevakningsområden använder Supabase-testprojektet; händelseflöde, verklig kundhistorik, e-post/push och kundkopplad ortnamnssökning är fortfarande frånkopplade eller prototyper.
+
+`search-ortnamn` är deployad i Supabase-projektet `skogskoll-test` som ACTIVE version 1 med `verify_jwt=true`. Det är en teknisk testmiljödeployment, inte en kundlansering. Giltig JWT, privat Storage-read, CORS-allowlist, verklig sökrespons och feltester återstår. Kund-UI:t anropar inte funktionen. Ingen separat produktionsmiljö kunde identifieras i den anslutna Supabase-projektlistan.
+
+## 1. Syfte och målbild
 
 ### Operativ huvudprioritet – dagligt snapshotinformationsflöde
 

@@ -5,6 +5,16 @@
 
 > Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
 
+## 2026-12-01 – Skogssikt kundytor och åtkomstmodell inventerade
+
+- Read-only-inventering genomförd från main efter merge av PR #866; inventeringsrapport: [docs/SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md](SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md).
+- Kundappen är en enda HTML-sida med sektionerna flöde, bevakningsområden, sparade områden, historik, konto och karta. Endast konto/Auth och CRUD för bevakningsområden är anslutna till Supabase-testprojektet; flöde/händelser, riktig historik, aviseringar och kundkopplad ortnamnssökning är inte aktiverade.
+- Supabase-projektet som kunde identifieras är `skogskoll-test` (ref `jdfekakdxmltaccslrkp`). Ingen separat produktionsmiljö visades i ansluten projektlista. Databasen har bevakningsområden, alert-/push-tabeller samt interna observation-, scan- och snapshot-tabeller. Ingen produktkatalog, abonnemangsmodell eller entitlement-implementation finns.
+- RLS är aktiverat på applikationstabellerna. Ägarpolicy finns för watch_areas, alert_events (SELECT) och push_subscriptions. Interna tabeller saknar klientgrants/policies. Åtta worker-RPC:er är SECURITY DEFINER och EXECUTE är begränsad till service_role.
+- `search-ortnamn` är nu verifierat som ACTIVE version 1 i testprojektet med `verify_jwt=true`; detta korrigerar äldre anteckningar om att den inte var deployad. Giltig JWT, privat Storage-read, CORS och faktisk sökrespons är ännu inte liveverifierade. Kund-UI är frånkopplat.
+- Nästa steg: ta fram en separat databas-/API-design med entitlement- och dataset-publiceringsgrindar, hotmodell och RLS-matris. Ingen schemaändring, betalningsintegration eller kundpublicering innan designen har granskats och godkänts.
+- **Dokumentationsstatus:** inventeringen dokumenterad; ingen implementation ändrad.
+
 ## 2026-12-01 – Skogssikt produktbehörighet och publiceringsgrind dokumenterad
 
 - Ny målarkitektur dokumenterad i [docs/SKOGSSIKT_PRODUCT_ACCESS_MODEL.md](SKOGSSIKT_PRODUCT_ACCESS_MODEL.md).
