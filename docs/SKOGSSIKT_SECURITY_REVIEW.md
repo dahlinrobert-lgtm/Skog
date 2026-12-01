@@ -114,7 +114,7 @@ Livekatalogen visar att de är vanliga triggerfunktioner (inte SECURITY DEFINER)
 
 **Rekommendation:** Hårdgör funktionerna med ett fast `search_path`, lämpligen `pg_catalog` om kodens beroenden bekräftas, och återkalla onödig EXECUTE från `PUBLIC`/API-roller. Ändringen ska testas tillsammans med befintliga trigger- och snapshottester. Detta är en hårdningsåtgärd, inte ett konstaterat direkt kunddatautlämnande.
 
-**Status:** Öppen. Ingen SQL har körts.
+**Status:** Kodåtgärd mergad i PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875), men inte driftsatt. Ingen live-SQL har körts.
 
 ### S5 – Varning: läckta lösenordsskydd är avstängt
 
@@ -221,3 +221,10 @@ Testet innehåller däremot inte uttryckliga försök från A att UPDATE:a eller
 PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) innehåller en separat migration som aktiverar RLS på `public.spatial_ref_sys`, skapar en SELECT-policy för `anon`, `authenticated` och `service_role`, återkallar tidigare privilegier från PUBLIC och dessa roller och beviljar endast SELECT. Testet provar `ST_Transform` under samtliga tre roller och kontrollerar att anon inte kan UPDATE:a tabellen. Databasworkflowen kör migrationen i en isolerad PostGIS 16-container.
 
 Detta är ännu endast kod i en öppen PR. SQL-testet är inte lokalt kört eftersom lokal PostgreSQL-/container-runtime saknas. Inga ändringar har gjorts i Supabase. Efter gröna CI-kontroller och merge ska migrationen granskas och köras separat i testprojektet, följt av liveverifiering. Ingen automatisk deployment eller produktionsåtgärd ingår.
+
+
+## 7. S1-uppföljning – migration 007 mergad
+
+PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) mergades 2026-12-01 21:10:58 UTC i commit `ea885a8fe34f5ee8ca65f8a1b56434e937c87b7b`. Migration `skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql` aktiverar RLS, skapar en SELECT-policy för `anon`, `authenticated` och `service_role`, återkallar tidigare tabellprivilegier från PUBLIC och dessa roller och beviljar endast SELECT. Testet `skogskoll/db/tests/spatial-ref-sys-security.sql` verifierar grants/policy, nekad UPDATE från anon och `ST_Transform` under de tre rollerna. Workflowen tillämpar migrationen och kör testet i PostGIS-container.
+
+PR-headens fyra kontroller avslutades success. Merge-commitens kontroller var fortfarande in progress vid senaste kontroll. **Ingen migration har körts i Supabase** och ingen livekonfiguration har ändrats. Nästa steg är att invänta gröna main-kontroller och därefter, efter separat godkännande, tillämpa migrationen i `skogskoll-test` och verifiera faktisk livefunktion. S2–S9 kvarstår som separata fynd.

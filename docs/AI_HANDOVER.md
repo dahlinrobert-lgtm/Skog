@@ -1,12 +1,11 @@
-## 2026-12-01 – S1 spatial_ref_sys: migrations-PR skapad
+## 2026-12-01 – S1 spatial_ref_sys: PR #875 mergad
 
-- PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) föreslår migration 007 för `public.spatial_ref_sys`.
-- Migrationen aktiverar RLS, lägger till en explicit SELECT-policy för `anon`, `authenticated` och `service_role`, återkallar tidigare privilegier från PUBLIC och dessa roller och beviljar endast SELECT.
-- Regressionstestet verifierar RLS/policy/grants, nekad UPDATE från anon och att `ST_Transform` fortsatt fungerar under anon, authenticated och service_role.
-- Databasworkflowen utökas till att tillämpa migration 007 och köra det nya testet i PostGIS 16.
-- **Viktigt:** PR:n är inte mergad och migrationen är inte körd i Supabase. Ingen live-databas, produktion, kundtabell, worker-RPC eller secret har ändrats.
-- Lokal SQL-körning kunde inte göras eftersom psql/container-runtime saknas i arbetsmiljön. GitHub Actions måste passera innan merge.
-- **Nästa steg:** granska CI-resultatet och eventuella SQL-fel. Efter merge krävs separat godkännande innan migrationen körs i `skogskoll-test`; verifiera därefter RLS, ACL, ST_Transform och nekade skrivförsök live. S2–S9 hanteras separat.
+- PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) är mergad i `main` 2026-12-01 21:10:58 UTC. Merge commit: `ea885a8fe34f5ee8ca65f8a1b56434e937c87b7b`.
+- Migration `skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql` och test `skogskoll/db/tests/spatial-ref-sys-security.sql` finns i main. Databasworkflowen tillämpar migration 007 efter 002–006 och kör testet.
+- PR-headens fyra kontroller `postgis-integration`, `static-sql-check`, `customer-ui-tests` och `probe` avslutades `success`. Main-merge-commitens kontroller hade ännu status `in_progress` vid dokumentationsuppdateringen.
+- Migrationen aktiverar RLS på `public.spatial_ref_sys`, skapar SELECT-policy för `anon`, `authenticated` och `service_role`, återkallar tidigare tabellprivilegier från PUBLIC och dessa roller och beviljar endast SELECT.
+- **Driftsättningsstatus:** migration 007 är inte bekräftad körd i Supabase. PR-merge ändrar inte live-databasen. Ingen Supabase-miljö, kunddata, worker-RPC eller secret har ändrats av PR:n.
+- **Nästa steg:** invänta gröna kontroller för merge-commit. Därefter separat godkännande innan migrationen körs i `skogskoll-test`. Efter eventuell körning verifieras live RLS, ACL, `ST_Transform` för anon/authenticated/service_role och nekade skrivförsök. Uppdatera därefter denna status med faktisk evidens. S2–S9 kvarstår separat.
 
 # Skog / Skogssikt – överlämning för fortsatt arbete
 
