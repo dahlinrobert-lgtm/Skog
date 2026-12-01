@@ -323,7 +323,7 @@ function renderAuth(session){
 }
 function validRecoveryEmail(){
   const email=byId("authEmail").value.trim();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
    byId("authStatus").textContent="Ange en giltig e-postadress innan du begär återställning.";
    byId("authEmail").focus();
    return null;
