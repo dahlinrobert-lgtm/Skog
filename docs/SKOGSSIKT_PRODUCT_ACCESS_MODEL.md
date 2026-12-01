@@ -258,4 +258,4 @@ Dessa beslut kräver separat produkt-, rättighets-, kostnads- och teknisk analy
 
 ## 14. Nästa konkreta arbetssteg
 
-Gör en read-only inventering av den nuvarande kundapplikationens sidor/funktioner, Supabase-schema, RLS och Edge Functions. Mappa befintliga funktioner mot föreslagna `page.*`, `section.*`, `module.*` och `feature.*`-ID:n. Redovisa luckor och beroenden innan någon databasändring eller betalningsintegration påbörjas.
+Read-only-inventeringen är genomförd och dokumenterad i [SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md](SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md). Den mer detaljerade databas-/API-designen finns i [SKOGSSIKT_ENTITLEMENT_API_DESIGN.md](SKOGSSIKT_ENTITLEMENT_API_DESIGN.md). Nästa steg är att granska hotmodell, RLS-matris och kund-API-väg samt fastställa första datasetets publiceringspolicy. Ingen databasändring eller betalningsintegration ska påbörjas innan designen har granskats och godkänts.

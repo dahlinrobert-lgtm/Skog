@@ -5,6 +5,14 @@
 
 > Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
 
+## 2026-12-01 – Teknisk design för entitlements och kund-API framtagen
+
+- PR #867 är mergad i main (merge commit `1df75aeefc0d577d953f2fcf34a9343b66a7fa7d`).
+- Ny teknisk design finns i [SKOGSSIKT_ENTITLEMENT_API_DESIGN.md](SKOGSSIKT_ENTITLEMENT_API_DESIGN.md). Den beskriver föreslagen katalog, användarbaserade abonnemang med modultillägg, entitlement-evaluator, separat dataset-/purpose-publiceringspolicy, kund-API, RLS/grants-matris, hotmodell och tester.
+- Designen rekommenderar att MVP börjar med `user_id`, utan entitlement-cache och utan betalningsleverantör. Kund-API ska kontrollera JWT, funktionstillgång, datasetpublicering och ägarskap innan data returneras.
+- Ingen SQL, migration, RLS-policy, Edge Function, betalningsintegration, prisnivå eller kundvisning har implementerats genom detta designarbete.
+- Nästa steg: granska hotmodell, RLS-matris och beslut om kund-API-väg. Därefter kan en minimal schema-/policy-migration och testsvit tas fram för separat godkännande.
+
 ## 2026-12-01 – Skogssikt kundytor och åtkomstmodell inventerade
 
 - Read-only-inventering genomförd från main efter merge av PR #866; inventeringsrapport: [docs/SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md](SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md).
