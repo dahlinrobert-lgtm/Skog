@@ -3799,3 +3799,15 @@ De fem returnerade exemplen omfattade bland annat Barrskogslandskapets gröna in
 **Inte verifierat:** fullständig paginering av alla 31 poster, om katalogens totalantal är stabilt, rättighets-/licensstatus för samtliga poster, event-endpointens sökformat, occurrence-endpointens sökformat, stabil ID-semantik, fullständighet, snapshotdrift eller kommersiell/kundrätt. Ingen data har importerats eller sparats i Skogs arkiv. API-nyckeln ska inte dokumenteras; GitHub Secret `SLU_API_KEY` är ännu inte etablerad eller använd av någon workflow.
 
 **Nästa steg:** genomför en andra manuell read-only kataloghämtning med `skip=5`, `take=5` och body `{}` för att verifiera paginering och att resultatmängden fortsätter utan överlapp. Därefter hämta återstående sidor (utan att lagra dem i produktionsarkiv), sammanställ metadata-/rättighetsfält per dataset och undersök API-definitionens events-operation. Först därefter byggs en minimal GitHub Actions-probe med ett fastställt secret-namn och begränsad artifact; ingen schemaläggning eller kundvisning.
+
+## 2026-12-01 – SLU Nature data: andra katalogsidan verifierad
+
+Användaren genomförde nästa manuella, read-only begäran mot POST /data-stewardship-api/v1/datasets med skip=5, take=5, tomt exportMode och JSON-body {}. API:t svarade HTTP 200 OK, count=5 och totalCount=31. Sidan innehöll fem poster: GDP Kryptogamer i ädellövskog, GDP Skyddsvärda träd, GDP Utter barmarksinventering, Grod- och kräldjur samt Hasselmus. Dessa är andra sidans poster och skiljer sig från de fem exempel som dokumenterades från första sidan.
+
+Samtliga fem poster på denna sida hade accessRights: Publik, license: null och eventIds: [] i de återgivna svaren. Tidsomfattningarna varierade: bland annat start 1919 för Skyddsvärda träd, 2001 för Grod- och kräldjur, 2007 för Kryptogamer i ädellövskog, 2009 för Utter barmarksinventering och 2016–2017 för Hasselmus. Dessa värden gäller enbart de fem returnerade posterna och är inte en fullständig rättighets- eller innehållsbedömning.
+
+**Verifierat:** två på varandra följande sidor (skip=0 och skip=5, båda take=5) gav vardera HTTP 200 och fem poster; API:t rapporterade fortsatt totalCount=31. Pagineringens grundläggande offsetbeteende fungerar för dessa två sidor. Inget bevis finns ännu för alla 31 poster eller för katalogens stabilitet över tid.
+
+**Inte verifierat:** återstående sidor, full kataloginventering, unika/stabila datasetidentifierare, datasetvisa licens-/accessvillkor, events-/occurrences-anrop, GDPR-fält, fullständighet eller rätt till kommersiell användning/kundvisning. accessRights: Publik ska inte tolkas som kommersiell licens; license: null betyder att licens inte framgår i dessa poster. Ingen data har importerats, arkiverats eller publicerats.
+
+**Nästa steg:** hämta tredje sidan med skip=10, take=5, tomt exportMode och body {}. Fortsätt därefter med offset 15, 20, 25 och 30 (sista sidan bör ge en post om totalantalet fortfarande är 31). Sammanställ först alla datasetmetadata och rättighetsfält; därefter undersöks ett representativt dataset med eventrelationer. Ingen schemaläggning, produktionsimport eller kundvisning.
