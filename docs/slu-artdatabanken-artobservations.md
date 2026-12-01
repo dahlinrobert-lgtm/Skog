@@ -35,6 +35,34 @@ Fält varierar mellan dataleverantörer och dataset. Det gemensamma formatet är
 
 SLU anger att skyddsklassade fynd kan döljas helt eller få diffuserade koordinater. Det öppna API:et ger inte tillgång till skyddade fynd i diffuserad form; behöriga inloggade användare kan ha särskild åtkomst. Skog ska inte försöka återskapa dolda koordinater. Kundvisning och intern lagring ska följa SLU:s skyddsklassning och tillämpliga villkor.
 
+## 2.3 Artinformation, taxonomi och naturvårdslistor – kompletterande API:er
+
+SLU:s utvecklarportal listar fler API:er än observations-API:t. De fyller olika roller och ska inte slås ihop till en enda observationskälla.
+
+| API | Funktion i Skog/Skogssikt | Rekommenderad användning och kadens |
+|---|---|---|
+| Species Observation System API (Public) | Observationer från Artportalen och flera dataset | Primär observationskälla. Daglig delta endast för dataset där ändringstakt och API-stöd har verifierats. |
+| Nature data – systematic species observations API | Dataset, inventeringstillfällen (events) och observationer (occurrences) från systematiska inventeringar genom nationella datavärdskap Naturdata | Separat observationsström. Hög potential för metodiskt dokumenterade inventeringar och trendanalys. Börja med dataset-/eventinventering och metadata-/ändringskontroll månadsvis; öka frekvens först efter verifierad publiceringskadens. |
+| Artfakta – Species Information API | Artinformation, ekologi, utbredning, biotoper, substrat, artfaktatexter och bedömningar | Referensdata per taxon. Inte en daglig observationskälla. Versions-/metadata-snapshot månadsvis eller vid publicerad förändring, med särskild hantering av avvecklade fält/endpoints. |
+| Dyntaxa Taxon Service API | Taxon-ID, klassificering, rekommenderade namn, synonymer och taxonomiska relationer | Gemensam taxonomisk referens för observationer. Spara version/metadata; kontrollera nya taxa och taxonomiska ändringar dagligen endast om det behövs för referenssynk. SLU anger att Dyntaxa-export i Darwin Core Archive uppdateras dagligen. |
+| Taxon List Service API v2 | Medlemskap i naturvårdslistor, exempelvis rödlistning, fridlysning och habitatdirektivsarter | Kritisk referens för klassning och filtrering av observationer. Spara listornas metadata och taxa som separata versionerade snapshots; kontrollera dagligen eller veckovis metadata, men hämta fullständiga listor när publicering/versionsmetadata ändras. |
+| Metodkatalog API | Utvärderade metoder för bekämpning av invasiva arter | Inte central för första naturvärdesmodulen. Möjlig framtida kunskapsreferens om invasiva arter; avvakta tills konkret produktbehov finns. |
+
+**Viktigt om Artfakta-avveckling:** SLU meddelade 2026-10-12 att följande avvecklas i januari 2027: `GET speciesdata/assessments`, `GET speciesdata/natureconservation` samt delarna `conservationAssessments` och `natureConservation` i svaret från `GET speciesdata`. För aktuella naturvårdslistor hänvisar SLU till Taxon List Service API v2. Det betyder inte att hela Artfakta Species Information API avvecklas. Undvik att implementera beroende av de aviserade fälten/endpoints; använd v2 för liststatus och verifiera aktuell API-definition före implementation.
+
+**API-prenumeration:** SLU:s utvecklarportal anger att konto och prenumeration på rätt produkt krävs. SLU:s informationssida anger att SOS-produkten *Species Observations – multiple data resources* även inkluderar Artfakta, Dyntaxa och Taxon List Service. Portalens separata API-produktposter ska ändå kontrolleras i inloggat läge innan vi antar att varje enskild prenumeration ger exakt samma kvoter eller produktåtkomst.
+
+### Roller i datamodellen
+
+- **Observation** är en tids- och platsbunden rapport eller inventeringshändelse.
+- **Taxon** är den stabiliserande art-/organismreferensen. Dyntaxa behövs för ID, namn, synonymi och klassificering.
+- **Naturvårdslistemedlemskap** är en daterad/versionerad bedömning, inte ett oföränderligt attribut på observationen.
+- **Artinformation** är referensmaterial kopplat till taxon, såsom biotop, substrat och ekologisk information. Det kan förändras utan att en observation ändras.
+- **Systematiska inventeringar** har dessutom dataset-, event- och metodkontext. Bevara dessa relationer i stället för att platta ut dem till vanliga spontana fynd.
+
+Följaktligen behöver Skog kunna följa både observationens ändringstid och versions-/publiceringsdatum för taxonomiska referenser, artinformation och naturvårdslistor. En omklassning av ett taxon eller en ändrad rödlistestatus kan påverka tidigare analyser även om observationsposten är oförändrad.
+
+
 ## 3. Datasetinventering
 
 SLU:s informationssida listar följande dataset/datakällor för observations-API:t. SLU påpekar att källor kan tillkomma eller tas bort och att den uppräknade webblistan inte garanteras vara komplett. Namn och gruppering nedan återger SLU:s publicerade lista; faktisk aktualitet, leveransfrekvens, fält och licens måste verifieras per dataset.
