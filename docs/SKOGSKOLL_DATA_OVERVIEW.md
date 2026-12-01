@@ -1859,3 +1859,14 @@ RLS-testet saknar uttryckliga cross-user UPDATE/DELETE-fall. `alert_events` har 
 ## 2026-12-01 – S1 spatial_ref_sys: migration 007 mergad
 
 PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) är mergad i main (merge commit `ea885a8fe34f5ee8ca65f8a1b56434e937c87b7b`). Migration 007 aktiverar RLS på `public.spatial_ref_sys`, ger explicit SELECT-policy till `anon`, `authenticated` och `service_role`, återkallar övriga privilegier från PUBLIC och dessa roller och beviljar endast SELECT. Regressionstest och databasworkflow är tillagda. PR-headens fyra kontroller passerade. Main-merge-commitens kontroller var ännu pågående vid senaste kontrollen. Migrationen är inte bekräftad körd i Supabase; ingen live-databas har ändrats. Efter gröna main-kontroller krävs separat godkännande och testmiljöverifiering innan liveändring.
+
+
+## 2026-12-01 – S1 liveförsök stoppat av Supabase/PostGIS-ägarskap
+
+PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) och [#876](https://github.com/dahlinrobert-lgtm/Skog/pull/876) är mergade och CI för #876 är grön. Migration 007 finns i repo men kunde inte tillämpas i testprojektet `skogskoll-test` (`jdfekakdxmltaccslrkp`): Supabase returnerade `ERROR: 42501: must be owner of table spatial_ref_sys`.
+
+Liveinventering före och efter försöket visar att inget ändrades: `public.spatial_ref_sys` har fortfarande RLS av, saknar policy och ger `anon`, `authenticated` och `service_role` SELECT/INSERT/UPDATE/DELETE. Migration 007 finns inte i projektets migrationslista.
+
+Katalogkontroll visar att tabellen ägs av `supabase_admin`, är medlem i PostGIS-extensionen 3.3.7 och att ACL-privilegierna beviljats av `supabase_admin`. Databasanslutningen kör som `postgres`, som inte är superuser och inte är medlem i `supabase_admin`. Försöket stoppades före någon DDL-ändring.
+
+**Status:** S1 är fortfarande en öppen kritisk avvikelse. Ändra inte tabellägare och koppla inte loss tabellen från extensionen som workaround. Nästa steg är att begära en officiellt stödd åtgärd från Supabase Support. Om plattformen inte medger ändring av extension-ägda objekt måste en annan åtkomst-/exponeringsstrategi utredas och dess residualrisk godkännas innan kundlansering.
