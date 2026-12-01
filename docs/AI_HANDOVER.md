@@ -7,11 +7,11 @@
 
 ## 2026-12-01 – Teknisk design för entitlements och kund-API framtagen
 
-- PR #867 är mergad i main (merge commit `1df75aeefc0d577d953f2fcf34a9343b66a7fa7d`).
-- Ny teknisk design finns i [SKOGSSIKT_ENTITLEMENT_API_DESIGN.md](SKOGSSIKT_ENTITLEMENT_API_DESIGN.md). Den beskriver föreslagen katalog, användarbaserade abonnemang med modultillägg, entitlement-evaluator, separat dataset-/purpose-publiceringspolicy, kund-API, RLS/grants-matris, hotmodell och tester.
-- Designen rekommenderar att MVP börjar med `user_id`, utan entitlement-cache och utan betalningsleverantör. Kund-API ska kontrollera JWT, funktionstillgång, datasetpublicering och ägarskap innan data returneras.
-- Ingen SQL, migration, RLS-policy, Edge Function, betalningsintegration, prisnivå eller kundvisning har implementerats genom detta designarbete.
-- Nästa steg: granska hotmodell, RLS-matris och beslut om kund-API-väg. Därefter kan en minimal schema-/policy-migration och testsvit tas fram för separat godkännande.
+- PR #867 (inventering av kundytor/åtkomst) och PR #869 (entitlement- och kund-API-design) är mergade i `main`. Den tekniska målbilden finns i [SKOGSSIKT_ENTITLEMENT_API_DESIGN.md](SKOGSSIKT_ENTITLEMENT_API_DESIGN.md).
+- Designen föreslår en gemensam produkt-/funktionskatalog, användarbaserade abonnemang med modultillägg, server-side entitlement-evaluator och separat publiceringspolicy per exakt dataset och ändamål. Saknad eller okänd behörighet/policy ska ge avslag.
+- Kund-API ska kontrollera JWT, funktionstillgång, datasetpublicering, attribution och ägarskap innan data returneras. Befintliga observations-, scan-, snapshot- och historiktabeller förblir interna; worker-RPC:er ska inte öppnas för klienter.
+- **Status:** endast design och dokumentation. Ingen SQL, migration, RLS-policy, Edge Function, kund-UI, betalningsintegration, prisnivå eller kundvisning har implementerats genom PR #869.
+- **Nästa steg:** genomför en separat hotmodell-/RLS-granskning och fatta beslut om kund-API:ts exekveringsmodell. Välj därefter ett första dataset och dokumentera evidensbaserad policy för `customer_display` och relevanta andra ändamål. Först efter uttryckligt godkännande tas minimal migration och testsvit fram.
 
 ## 2026-12-01 – Skogssikt kundytor och åtkomstmodell inventerade
 
