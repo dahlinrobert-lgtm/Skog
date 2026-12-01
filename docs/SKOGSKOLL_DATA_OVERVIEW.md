@@ -1854,3 +1854,8 @@ Read-only-granskningen finns i [docs/SKOGSSIKT_SECURITY_REVIEW.md](SKOGSSIKT_SEC
 Övriga öppna fynd är PostGIS `ST_EstimatedExtent`-overloads med publikt EXECUTE, `rls_auto_enable()` som event-trigger-funktion med publikt EXECUTE, tre triggerfunktioner utan fast `search_path`, avstängt leaked-password protection, samt PostGIS installerat i public. Kund-API-designen måste också ta hänsyn till att service_role inte har direkta grants på kundtabellerna. Worker-RPC:n `skogskoll_match_observations` ska inte exponeras för kundroller eftersom den inte själv verifierar ägarskap.
 
 RLS-testet saknar uttryckliga cross-user UPDATE/DELETE-fall. `alert_events` har separata FK för user_id och watch_area_id, inte en constraint som säkerställer att området tillhör samma användare. Ortnamn Edge Function är ACTIVE med verify_jwt=true, men rate limit, hårda resursgränser, timeout, CORS och live E2E återstår. Inga ändringar i databas eller drift har gjorts.
+
+
+## 2026-12-01 – S1 spatial_ref_sys: föreslagen least-privilege-migration
+
+PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) lägger till migration 007 och ett separat PostGIS-/RLS-integrationstest. Förslaget behåller SELECT för PostGIS-koordinattransformationer men tar bort skrivprivilegier från PUBLIC, anon, authenticated och service_role. RLS aktiveras med uttrycklig SELECT-policy för de tre rollerna. PR:n är öppen; migrationen har inte körts i Supabase och käll-/kunddata har inte ändrats. Efter CI och merge krävs separat godkännande och testmiljöverifiering innan någon liveändring.
