@@ -1832,3 +1832,8 @@ En manuell read-only portalbegäran mot `POST /data-stewardship-api/v1/datasets`
 ## 2026-12-01 – SLU Nature data: andra katalogsidan verifierad
 
 En andra manuell read-only-begäran mot POST /data-stewardship-api/v1/datasets med skip=5, take=5 och body {} returnerade HTTP 200 OK, fem poster och totalCount=31. Poster: GDP Kryptogamer i ädellövskog, GDP Skyddsvärda träd, GDP Utter barmarksinventering, Grod- och kräldjur samt Hasselmus. Samtliga fem svar hade accessRights: Publik, license: null och eventIds: []. Två offset-sidor har därmed verifierats; full katalog, licensstatus och events/occurrences är fortfarande ej verifierade. Ingen import eller snapshot har startats. Se detaljerad SLU-dokumentation.
+
+
+## 2026-12-01 – SLU Nature data: tredje katalogsidan verifierad
+
+En tredje manuell read-only-begäran mot POST /data-stewardship-api/v1/datasets med skip=10, take=5 och body {} returnerade HTTP 200 OK, fem poster och totalCount=31. Poster: Klarälvens strandarter, Kärlväxter, Landsnäckor, Mossor och lavar Eftersök i lämpliga miljöer samt Mossor och lavar Fynd utanför UE. Alla fem hade accessRights: Publik, license: null och eventIds: []. Tre sidor (15 poster) har nu verifierats; 16 poster återstår att inventera. Ingen import eller snapshot har startats. Se detaljerad SLU-dokumentation.
