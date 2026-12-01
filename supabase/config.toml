@@ -1,0 +1,4 @@
+project_id = "skogskoll-test"
+
+[functions.search-ortnamn]
+verify_jwt = true
