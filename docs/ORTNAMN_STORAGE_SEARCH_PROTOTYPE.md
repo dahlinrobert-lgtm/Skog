@@ -155,3 +155,20 @@ Mät p50/p95-latens, antal Storage-läsningar, komprimerade/okompresserade bytes
 ## 9. Definition of Done
 
 Prototypen är klar först när privat åtkomst, JWT-verifiering, Luleåpartitionens checksumma, sökfunktionens regressionstester, dubbletthantering, felhantering och prestandamätning är dokumenterade med reproducerbara resultat. Skapad bucket/funktion i testmiljön får inte beskrivas som kundproduktion.
+
+
+## 2026-12-01 – Readback verifierad och Edge Function-kod i separat PR
+
+### Lagringsverifiering
+- Manifestet flyttades till `ortnamn/20261130-lulea-test/manifest.json`. Liveinventering av `storage.objects` bekräftade den versionssatta sökvägen och att den gamla felaktiga `ortnamn/manifest.json`-posten inte längre finns.
+- Användaren laddade upp manifest och gzip-partition för oberoende innehållsverifiering. Manifestet anger `indexVersion=20261130-lulea-test`, kommunkod `2580`, 6 239 poster, fil `places/2580.json.gz`, 89 091 komprimerade byte och SHA-256 `77f9b5c5d0369a9919422fd0ab3fe373ff48d16fd4e866833a88675873a45785`. Samtliga värden matchade uppladdad partition.
+- Gzip-dekomprimering och JSON-parsning passerade. Alla 6 239 poster hade förväntat schema, kommunkod/kommunnamn och giltiga WGS84-koordinater; inga exakta dubblettposter hittades. Attributionen fanns i manifestet.
+
+### Kodförslag i branch
+- Branch: `feat/ortnamn-search-edge-function`.
+- Gemensam domänlogik ligger i `supabase/functions/_shared/ortnamn-search.mjs`; `skogskoll/src/ortnamn-search.mjs` återexporterar samma funktioner så Node-tester och klientlogik inte får två oberoende implementationer.
+- `supabase/functions/_shared/search-ortnamn-handler.mjs` implementerar POST, JWT-verifiering via Auth `/user` före privilegierad Storage-läsning, strikt requestvalidering, Luleå-scope, manifest-/hash-/gzip-/antal-/kommunkontroller, max 12 resultat, attribution och 503 vid indexfel.
+- `supabase/functions/search-ortnamn/index.ts` är Deno-entrypoint. `supabase/config.toml` anger explicit `verify_jwt = true`. CORS tillåter endast origins i serverhemligheten/miljövariabeln `ORTNAMN_ALLOWED_ORIGINS`; CORS är inte autentisering.
+- Node-regressionstester finns i `skogskoll/tests/ortnamn-search-edge.test.mjs` för auth-grind, Storage-läsordning, lyckad sökning, scopevalidering, felaktig hash och requestvalidering.
+
+**Statusgräns:** Koden är ännu inte driftsatt och testerna behöver köras i CI. Inga secrets har satts. Kund-UI är fortsatt frånkopplat. Före deployment ska Deno-import, deploy-paketets delade moduler, Edge Function secrets och tillåtna app-origins granskas. Testa anonym/ogiltig JWT, giltig JWT, hashfel, saknad partition och Storage-avbrott. Behåll bucket privat.
