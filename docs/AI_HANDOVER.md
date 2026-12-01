@@ -1,3 +1,13 @@
+## 2026-12-01 – S1 spatial_ref_sys: migrations-PR skapad
+
+- PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) föreslår migration 007 för `public.spatial_ref_sys`.
+- Migrationen aktiverar RLS, lägger till en explicit SELECT-policy för `anon`, `authenticated` och `service_role`, återkallar tidigare privilegier från PUBLIC och dessa roller och beviljar endast SELECT.
+- Regressionstestet verifierar RLS/policy/grants, nekad UPDATE från anon och att `ST_Transform` fortsatt fungerar under anon, authenticated och service_role.
+- Databasworkflowen utökas till att tillämpa migration 007 och köra det nya testet i PostGIS 16.
+- **Viktigt:** PR:n är inte mergad och migrationen är inte körd i Supabase. Ingen live-databas, produktion, kundtabell, worker-RPC eller secret har ändrats.
+- Lokal SQL-körning kunde inte göras eftersom psql/container-runtime saknas i arbetsmiljön. GitHub Actions måste passera innan merge.
+- **Nästa steg:** granska CI-resultatet och eventuella SQL-fel. Efter merge krävs separat godkännande innan migrationen körs i `skogskoll-test`; verifiera därefter RLS, ACL, ST_Transform och nekade skrivförsök live. S2–S9 hanteras separat.
+
 # Skog / Skogssikt – överlämning för fortsatt arbete
 
 **Senast uppdaterad:** 2026-12-01  
