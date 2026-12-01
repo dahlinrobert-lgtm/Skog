@@ -1819,3 +1819,8 @@ Deploymenten innebär inte att funktionen är liveverifierad end-to-end. Giltig 
 ## 2026-12-01 – SLU Nature data: autentiserad datasetkatalog verifierad
 
 En manuell read-only portalbegäran mot `POST /data-stewardship-api/v1/datasets` med `skip=0`, `take=5` och body `{}` returnerade `HTTP 200 OK`, fem poster och `totalCount=31`. Detta verifierar autentiserad åtkomst till just datasetkatalogens endpoint. Det verifierar inte hela katalogens paginering, events/occurrences, licensstatus för alla dataset, GDPR-filtrering eller rätt till kundvisning. Ingen snapshot eller produktionsimport har startats. Se [SLU-dokumentationen](slu-artdatabanken-artobservations.md) för fält, begränsningar och nästa steg.
+
+
+## 2026-12-01 – SLU Nature data: andra katalogsidan verifierad
+
+En andra manuell read-only-begäran mot POST /data-stewardship-api/v1/datasets med skip=5, take=5 och body {} returnerade HTTP 200 OK, fem poster och totalCount=31. Poster: GDP Kryptogamer i ädellövskog, GDP Skyddsvärda träd, GDP Utter barmarksinventering, Grod- och kräldjur samt Hasselmus. Samtliga fem svar hade accessRights: Publik, license: null och eventIds: []. Två offset-sidor har därmed verifierats; full katalog, licensstatus och events/occurrences är fortfarande ej verifierade. Ingen import eller snapshot har startats. Se detaljerad SLU-dokumentation.
