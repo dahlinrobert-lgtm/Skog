@@ -38,9 +38,11 @@
 | Viltdata.se – nationell avskjutningsstatistik | viltdata.kill_statistics | Verifierad | Pilot | Ej verifierad | Okänd | Ej bedömd | 2026-11-18 |
 | Länsstyrelserna – eldningsförbud i skog och mark (EXT) | lansstyrelsen.fire_ban | Ej verifierad | Inte startad | Ingen | Okänd | Ej bedömd | 2026-11-24 |
 | Polismyndigheten – officiellt API över polisens händelser | polisen.events_official_api | Verifierad | Pilot | Ej verifierad | Villkorad | Inväntar produktbedömning | 2026-11-28 |
-| SLU Artdatabanken – artobservationsdata (SOS) | slu.species_observations | Ej verifierad | Inte startad | Ingen | Villkorad | Ej bedömd | 2026-12-01 |
+| SLU Artdatabanken – artobservationsdata (SOS/Nature data) | slu.species_observations | Delvis verifierad – Nature data datasetkatalog HTTP 200 (31 poster) | Inte startad | Ingen | Villkorad | Ej bedömd | 2026-12-01 |
 
 ## Nästa åtgärd
+
+- **SLU Artdatabanken – Nature data:** Verifiera paginering av datasetkatalogen (31 poster rapporterade; första 5 hämtade med HTTP 200), därefter dokumentera rättighets-/licensmetadata per dataset och undersök events-/occurrences-operationerna. Ingen import, snapshot eller kundvisning är startad.
 
 - **Skogsstyrelsen – avverkningsanmälningar:** Verifiera komplett paginering och minst två kompletta jämförbara körningar; skilj nya anmälningar från äldre baslinje och bortfall.
 - **Skogsstyrelsen – Samråd point, line and area layers:** Verifiera fullständighet separat för punkt-, linje- och polygonlagren och fortsätt bevara dagliga snapshots.
