@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHash, gzipSync } from "node:zlib";
+import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { createSearchHandler } from "../../supabase/functions/_shared/search-ortnamn-handler.mjs";
 
 const records = [
