@@ -5,6 +5,14 @@
 
 > Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
 
+## 2026-12-01 – Ortnamn Edge Function PR #859 mergad
+
+- PR [#859](https://github.com/dahlinrobert-lgtm/Skog/pull/859) är mergad i `main` med merge commit `3932e4b91cbf5cce2ef44339596fcb59ea204468`. Head commit `79199edc2e27b9c28db5869695f71f7c1030e7d4`.
+- Efter rättning av testimporten (`createHash` från `node:crypto`, `gzipSync` från `node:zlib`) passerade båda relevanta GitHub Actions-körningarna på PR-head: source probe #348 och customer UI tests #696. Båda avslutades med success.
+- Kod och tester finns nu i main: gemensam domänlogik, `search-ortnamn` Edge Function, strikt JWT-/Auth-kontroll före privat Storage-läsning, manifest-/SHA-256-/gzip-/JSON-kontroller, Luleå-scope, attribution, 503 vid indexfel och `verify_jwt=true`.
+- **Viktigt: merge innebär inte deployment.** Senaste dokumenterade Supabase-inventering visade ingen deployad Edge Function och inga secrets för funktionen. Ingen deployment har genomförts i samband med PR-merge. Kund-UI är fortsatt frånkopplat.
+- Nästa steg: kontrollera aktuell Supabase-konfiguration/Edge Functions på nytt; granska Deno-runtime och deploymentfilpaketering; bestäm allowlist för `ORTNAMN_ALLOWED_ORIGINS`; sätt endast nödvändiga server-secrets; därefter separat testmiljödeployment med anonym/ogiltig/giltig JWT, felaktig/saknad partition, Storage-avbrott, hashverifiering och faktisk sökrespons. Gör ingen kundkoppling innan dessa tester och prestandamätning är godkända.
+
 ## 2026-12-01 – Ortnamn: privat index verifierat och Edge Function implementerad i PR
 
 - Användaren flyttade manifestet till `reference-data/ortnamn/20261130-lulea-test/manifest.json`. Liveinventering av `storage.objects` bekräftade versionssatt path och att den tidigare felaktiga `ortnamn/manifest.json`-pathen inte längre finns. Luleåpartitionen ligger kvar på `ortnamn/20261130-lulea-test/places/2580.json.gz`, 89 091 byte.
