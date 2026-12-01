@@ -42,7 +42,7 @@
 
 ## Nästa åtgärd
 
-- **SLU Artdatabanken – Nature data:** Verifiera paginering av datasetkatalogen (31 poster rapporterade; första 5 hämtade med HTTP 200), därefter dokumentera rättighets-/licensmetadata per dataset och undersök events-/occurrences-operationerna. Ingen import, snapshot eller kundvisning är startad.
+- **SLU Artdatabanken – Nature data:** Fortsätt paginering av datasetkatalogen (31 poster rapporterade; två sidor à 5 hämtade med HTTP 200), därefter dokumentera rättighets-/licensmetadata per dataset och undersök events-/occurrences-operationerna. Ingen import, snapshot eller kundvisning är startad.
 
 - **Skogsstyrelsen – avverkningsanmälningar:** Verifiera komplett paginering och minst två kompletta jämförbara körningar; skilj nya anmälningar från äldre baslinje och bortfall.
 - **Skogsstyrelsen – Samråd point, line and area layers:** Verifiera fullständighet separat för punkt-, linje- och polygonlagren och fortsätt bevara dagliga snapshots.
