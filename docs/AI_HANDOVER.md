@@ -5,6 +5,15 @@
 
 > Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
 
+## 2026-12-01 – Skogssikt Auth: lösenordsåterställning implementerad i PR
+
+- Påbörjad separat branch `fix/skogssikt-auth-password-recovery` för att komplettera befintlig Supabase Auth i kundsidan.
+- Både publicerad sida `docs/skogskoll/index.html` och källsidan `skogskoll/index.html` har nu stöd för ”Glömt lösenord?”, `resetPasswordForEmail` med redirect till sidans aktuella sökväg, hantering av `PASSWORD_RECOVERY`, formulär för nytt/bekräftat lösenord och `updateUser({ password })`.
+- Utgången/ogiltig återställningslänk (`otp_expired` / `access_denied`) visas som begripligt fel och den gamla URL-fragmentinformationen rensas från adressfältet.
+- Kund-UI-testet utökas för att kräva återställningsflödet i både käll- och publicerad HTML.
+- **Status:** implementation och statiska testassertions finns på branch; GitHub Actions och PR-granskning återstår. Ingen ändring har gjorts i Supabase URL Configuration, användarkontot eller Edge Function. Ingen lösenordsåterställning eller live-auth har ännu verifierats.
+- **Nästa steg:** låt kund-UI- och JavaScript-syntaxkontrollerna köras via PR. Efter godkänd merge ska GitHub Pages uppdateras; därefter begär användaren en ny återställningslänk från Skogssikt-sidan och testar flödet med sitt befintliga konto. Först när nytt lösenord har sparats hämtas JWT för ortnamnssmoketestet.
+
 ## 2026-12-01 – Ortnamn Edge Function PR #859 mergad
 
 - PR [#859](https://github.com/dahlinrobert-lgtm/Skog/pull/859) är mergad i `main` med merge commit `3932e4b91cbf5cce2ef44339596fcb59ea204468`. Head commit `79199edc2e27b9c28db5869695f71f7c1030e7d4`.
