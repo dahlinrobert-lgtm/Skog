@@ -1,0 +1,216 @@
+# Skogssikt – säkerhets- och RLS-granskning
+
+**Granskad:** 2026-12-01  
+**Kodbas:** GitHub `main`, med styrdokument och relevanta SQL-/Edge Function-filer hämtade från repot.  
+**Liveunderlag:** Supabase-testprojektet `skogskoll-test` (`jdfekakdxmltaccslrkp`), PostgreSQL 17.12.  
+**Granskningstyp:** Read-only kodgranskning, liveinventering och Security Advisor. Ingen SQL, migration, policy, grant, secret eller Edge Function ändrades.  
+**Begränsning:** Ingen separat produktionsmiljö kunde identifieras i den anslutna Supabase-projektlistan. Detta är inte en penetrationstestning eller ett formellt säkerhetsgodkännande.
+
+## 1. Sammanfattande bedömning
+
+Den befintliga applikationsdatabasen har en i huvudsak korrekt grundläggande separering mellan kunddata och workerdata:
+
+- De tre kundtabellspolicyerna begränsar bevakningsområden, aviseringsposter och push-prenumerationer till aktuell användare.
+- `anon` saknar direkta grants till kundtabellerna.
+- `authenticated` har CRUD på `watch_areas` och `push_subscriptions`, samt endast SELECT på `alert_events`.
+- De interna observations-, historik-, scan- och snapshot-tabellerna saknar direkta grants till klientrollerna.
+- Samtliga åtta `skogskoll_*`-RPC:er är exekverbara av `service_role`, inte av `anon` eller `authenticated`. RPC:erna är SECURITY DEFINER med fast `search_path=public, extensions`.
+
+**Kritisk avvikelse:** `public.spatial_ref_sys` har RLS avstängt samtidigt som `anon` och `authenticated` har SELECT, INSERT, UPDATE och DELETE. Supabase Security Advisor klassar detta som kritiskt. Tabellen innehåller PostGIS-koordinatsystemmetadata, inte kundernas bevakningsområden, men skrivbehörigheten innebär en risk för integriteten i geografiska operationer och måste utredas före kundlansering.
+
+Det finns också publikt exekverbara SECURITY DEFINER-funktioner från PostGIS/plattformen, lösenordsskydd som inte är aktiverat och mindre hårdnings-/testluckor. Dessa ska hanteras separat från de åtta worker-RPC:erna; de är inte samma behörighetsproblem.
+
+## 2. Verifierat nuläge
+
+### 2.1 Supabase-projekt
+
+- Projektet `skogskoll-test` är `ACTIVE_HEALTHY`, PostgreSQL 17.12, region `eu-west-1`.
+- En Edge Function finns: `search-ortnamn`, status `ACTIVE`, version 1, `verify_jwt=true`.
+- Databasen innehåller nio Skogssikt-applikationstabeller med RLS aktiverat.
+- `public.spatial_ref_sys` har RLS avstängt.
+- PostGIS är installerat i schemat `public`.
+- Supabase migrationslista visar endast `20261130223123 create_private_reference_data_bucket`; den är inte en fullständig redovisning av alla befintliga schemaobjekt och ska inte användas som enda schemahistorik.
+
+### 2.2 Kundtabeller och RLS
+
+Liveinventeringen visade följande tre applikationspolicies:
+
+| Tabell | Policy | Tillåten operation | Radvillkor |
+|---|---|---|---|
+| `watch_areas` | `owners manage own watch areas` | ALL | `auth.uid() = user_id` i USING och WITH CHECK |
+| `alert_events` | `owners read own alerts` | SELECT | `auth.uid() = user_id` |
+| `push_subscriptions` | `owners manage own push subscriptions` | ALL | `auth.uid() = user_id` i USING och WITH CHECK |
+
+Grants som verifierades live:
+
+- `authenticated`: SELECT/INSERT/UPDATE/DELETE på `watch_areas` och `push_subscriptions`; SELECT på `alert_events`.
+- `anon`: inga direkta grants på dessa tre kundtabeller.
+- `authenticated` och `anon`: inga direkta grants på interna observationer, historik, scanstatus eller snapshotregister.
+- `service_role`: endast direkta SELECT-grants på `poll_runs` och `scan_sessions` bland de granskade interna tabellerna. Worker-mutationer sker via avgränsade RPC:er.
+
+De sex interna tabellerna med RLS aktiverat men utan policies är avsiktligt stängda. Supabase Advisor visar detta som informationsnivå; i kombination med avsaknad av klientgrants är det inte i sig en avvikelse som ska åtgärdas genom att lägga till policies.
+
+### 2.3 Worker-RPC
+
+Livekontrollen av `has_function_privilege` bekräftade för samtliga åtta funktioner:
+
+- `skogskoll_start_scan`
+- `skogskoll_commit_page`
+- `skogskoll_finish_scan`
+- `skogskoll_fail_scan`
+- `skogskoll_recover_stale_scan`
+- `skogskoll_match_observations`
+- `skogskoll_register_snapshot`
+- `skogskoll_pending_snapshot_scans`
+
+Resultat: `anon=false`, `authenticated=false`, `service_role=true`. Deras `search_path` är fast. Detta är korrekt och ska bevaras.
+
+Särskilt viktigt: `skogskoll_match_observations(watch_area_id, since)` kontrollerar att området finns och är aktiverat, men gör inte en användarägarverifiering inne i RPC:n. Det är acceptabelt endast under nuvarande service-role-gräns och med betrodd serveranvändning. Den får inte öppnas direkt för `authenticated` eller återanvändas som kund-RPC utan en ny, explicit ägar- och publiceringskontroll.
+
+## 3. Säkerhetsfynd och rekommenderad hantering
+
+### S1 – Kritisk: RLS avstängt och breda grants på `public.spatial_ref_sys`
+
+**Verifierat live:**
+- `relrowsecurity=false`.
+- `anon` och `authenticated` har SELECT, INSERT, UPDATE och DELETE.
+- Tabellägare är `supabase_admin`.
+- Supabase Security Advisor rapporterar `RLS Disabled in Public` med severity `critical`.
+
+**Risk:** En anonym eller inloggad API-klient kan enligt nuvarande grants ändra eller ta bort koordinatsystemmetadata. Det kan påverka resultat och tillförlitlighet i geografiska operationer. Tabellen är inte en kundtabell och innehåller inte användarnas bevakningsområden, men skrivåtkomsten är onödigt bred.
+
+**Rekommendation:** Utred först vilka PostGIS-operationer i appen och databasen som kräver åtkomst till tabellen. Ta därefter fram en separat, testad minsta-privilegium-åtgärd: ta bort onödiga INSERT/UPDATE/DELETE från klientrollerna och behåll endast den läsåtkomst som faktiskt behövs, alternativt använd RLS med en avsiktlig läspolicy. Att enbart slå på RLS utan policy kan blockera legitim läsning. Flytt av PostGIS från `public` till annat schema är en separat, mer omfattande förändring och ska inte blandas ihop med den första åtgärden.
+
+**Status:** Öppen. Ingen SQL har körts.
+
+### S2 – Varning: PostGIS `ST_EstimatedExtent` är SECURITY DEFINER och körbar för klientroller
+
+Supabase Security Advisor identifierar tre överlagringar av `public.st_estimatedextent` som SECURITY DEFINER och exekverbara för både `anon` och `authenticated`.
+
+**Risk:** Funktionen kan returnera uppskattade geografiska utbredningar för angivna tabell-/kolumnnamn. Det kan avslöja spatial metadata som inte är avsedd som kund-API. Den är inte en del av Skogssikts avsedda kund-API.
+
+**Rekommendation:** Kontrollera om någon frontend eller annan legitim klient behöver dessa överlagringar. Om de inte behövs, föreslå att EXECUTE återkallas från `PUBLIC`, `anon` och `authenticated`, efter verifiering i en testmiljö. Flytta eller ändra inte PostGIS-funktionerna utan beroendeanalys.
+
+**Status:** Öppen. Ingen behörighet har ändrats.
+
+### S3 – Varning: `rls_auto_enable()` är SECURITY DEFINER och har EXECUTE för klientroller
+
+Supabase Security Advisor identifierar `public.rls_auto_enable()` som SECURITY DEFINER och exekverbar för `anon` och `authenticated`. Livekatalogen visar att funktionen är kopplad till det aktiverade event trigger-namnet `ensure_rls` och har `search_path=pg_catalog`.
+
+Funktionen har returtypen `event_trigger`, alltså är den avsedd att köras av PostgreSQLs DDL-event trigger-mekanism och inte som en vanlig kundfunktion. Advisor-varningen ska därför inte beskrivas som bevis för att en vanlig REST/RPC-klient kan köra dess DDL-logik.
+
+**Rekommendation:** Behåll event trigger-funktionen och dess avsedda DDL-skydd. Granska om EXECUTE kan återkallas från `PUBLIC`, `anon` och `authenticated` utan att påverka event trigger-körningen. Verifiera i testprojektet innan ändring.
+
+**Status:** Öppen. Ingen behörighet har ändrats.
+
+### S4 – Varning: tre triggerfunktioner saknar fast `search_path`
+
+Advisor identifierar:
+- `guard_skogskoll_scan_session()`
+- `guard_skogskoll_snapshot_metadata_immutable()`
+- `guard_skogskoll_snapshot_envelope_immutable()`
+
+Livekatalogen visar att de är vanliga triggerfunktioner (inte SECURITY DEFINER) och att deras `proconfig` saknar fast `search_path`. De har standard-EXECUTE för klientroller, men triggerfunktioner kan inte anropas som vanliga funktioner; de körs av sina triggers.
+
+**Rekommendation:** Hårdgör funktionerna med ett fast `search_path`, lämpligen `pg_catalog` om kodens beroenden bekräftas, och återkalla onödig EXECUTE från `PUBLIC`/API-roller. Ändringen ska testas tillsammans med befintliga trigger- och snapshottester. Detta är en hårdningsåtgärd, inte ett konstaterat direkt kunddatautlämnande.
+
+**Status:** Öppen. Ingen SQL har körts.
+
+### S5 – Varning: läckta lösenordsskydd är avstängt
+
+Supabase Security Advisor rapporterar att Auth-inställningen för kontroll mot kända komprometterade lösenord är avstängd.
+
+**Rekommendation:** Aktivera skyddet i Supabase Auth-inställningarna efter att ha kontrollerat eventuell påverkan på befintligt lösenordsflöde. Detta är en miljöinställning, inte en SQL-migration.
+
+**Status:** Öppen. Ingen Auth-inställning har ändrats.
+
+### S6 – Arkitekturbeslut: service role kan inte användas som generell genväg till kundtabellerna
+
+Migration 006 återkallar direkta grants till `service_role` på `watch_areas`, `alert_events` och `push_subscriptions`; endast de avsedda direkta worker-läsningarna på `poll_runs` och `scan_sessions` är beviljade. Att service role kringgår RLS innebär inte att den automatiskt har SQL-grants.
+
+**Konsekvens:** En framtida Edge Function som använder service-role-klient kan inte förutsätta att den kan läsa eller skriva kundtabeller direkt via REST. Lägg inte till breda grants för att lösa detta.
+
+**Rekommendation:** För kundens egna CRUD fortsätt i första hand med användar-JWT och RLS. För funktioner som kräver server-side entitlement och datasetpolicy ska exekveringsmodellen väljas uttryckligt: användar-JWT till en strikt RLS-/RPC-väg, eller service role bakom en smal serverfunktion/RPC med explicit användaridentitet, ägarskapskontroll och policykontroll. Dokumentera tillitsgränsen och testa direktanrop, cross-user och fail-closed. En SECURITY DEFINER-kundfunktion måste härleda eller verifiera identiteten på ett sätt som inte kan styras av klientens godtyckliga `user_id`.
+
+**Status:** Öppet designbeslut. Ingen implementation.
+
+### S7 – Hög prioritet före kundfeed: worker-matchnings-RPC saknar intern ägarkontroll
+
+`skogskoll_match_observations` tar ett `watch_area_id` och returnerar observationer för det området. Den kontrollerar inte `auth.uid()` eller ägarskap. Nuvarande EXECUTE-grant är korrekt begränsad till `service_role`.
+
+**Rekommendation:** Öppna aldrig denna RPC direkt för kundroller. Kundfeed ska använda en separat kundorienterad läsmodell/RPC som först verifierar användarens ägarskap och därefter entitlement, exakt datasetpolicy, geografiskt scope och dataminimering. Alternativt får en betrodd Edge Function utföra samtliga kontroller innan intern matchning anropas; detta ska då ha integrationstester som bevisar ordningen.
+
+**Status:** Säker med nuvarande grantgräns; blockerande krav för framtida kundfeed.
+
+### S8 – Dataintegritet: `alert_events` binder inte ihop användare och bevakningsområde i databasschemat
+
+Tabellen har separata FK till `auth.users` och `watch_areas`, men ingen sammansatt constraint som bevisar att `alert_events.user_id` äger det angivna `watch_area_id`. SELECT-policyn filtrerar på `user_id`. Kundrollen kan inte skriva tabellen, så detta är främst en framtida worker-/serverintegritetsrisk.
+
+**Rekommendation:** Innan worker börjar skapa alertposter, se till att `user_id` alltid härleds från det ägarverifierade bevakningsområdet och överväg en sammansatt FK/unik nyckel som garanterar relationen i databasen. Testa även att en felaktigt konstruerad alert inte kan koppla användare A till användare B:s område.
+
+**Status:** Öppen före alertimplementation.
+
+### S9 – Testlucka: RLS-testet täcker inte främmande UPDATE/DELETE
+
+`skogskoll/db/tests/api-grants-rls.sql` testar:
+- SELECT-isolering genom att användare A ser en rad, inte två.
+- att A inte kan INSERT:a ett område eller en push-prenumeration med användare B:s `user_id`.
+- grants och nekad direkt åtkomst till interna tabeller.
+
+Testet innehåller däremot inte uttryckliga försök från A att UPDATE:a eller DELETE:a B:s rader. Policyn `FOR ALL` ser korrekt ut, men testtäckningen bör bevisa samtliga CRUD-operationer.
+
+**Rekommendation:** Lägg till tvåkontosförsök för UPDATE/DELETE på `watch_areas` och `push_subscriptions`, inklusive kontroll att B:s rader är oförändrade. Lägg till negativt test för alert-events INSERT/UPDATE/DELETE och behåll testerna transaktionella med rollback.
+
+**Status:** Testförbättring föreslagen; inga tester har ändrats eller körts i denna granskning.
+
+## 4. Edge Function `search-ortnamn`
+
+### Positivt verifierat i kod och deployment
+
+- Livefunktion är ACTIVE version 1 med `verify_jwt=true`.
+- Deployad `index.ts` och delade handlern hämtades från Supabase. Koden motsvarar GitHub-versionens logik; deploymentens importväg är anpassad till den deployade filstrukturen.
+- Funktionen kontrollerar användarsession via Auth endpoint innan privat Storage läses.
+- Service-role-nyckeln används server-side för läsning ur privat bucket `reference-data`; den skickas inte till klienten.
+- Bucket och index-/filvägar är fasta; kommunen är låst till 2580.
+- Request body, querylängd och resultattak valideras. Resultat begränsas till 12.
+- Manifest, filstorlek, SHA-256, gzip/JSON, postantal och kommunkod kontrolleras.
+- Fel i indexet returnerar 503, inte ett falskt `no_results`.
+- Attribution från Lantmäteriet följer med svaret och cachekontrollen är `no-store`.
+
+### Kvarstående risker och verifieringsbehov
+
+1. **CORS:** `ORTNAMN_ALLOWED_ORIGINS` har inte verifierats i live secrets. En tom allowlist avvisar browser-origin-anrop och är fail-closed, men innebär att integrationen inte fungerar från kundsidan förrän exakt origin är beslutad och konfigurerad. Wildcard ska inte användas.
+2. **Rate limiting:** Ingen applikationsbaserad rate limit finns i handlern. Lägg till skydd innan endpointen exponeras brett; autentisering ensam hindrar inte en inloggad användare från att skicka många anrop.
+3. **Resursgränser:** Komprimerad filstorlek kontrolleras mot manifest, men det finns ingen explicit övre gräns för dekomprimerad storlek eller antal poster utöver manifestets värde. Lägg till absoluta gränser innan större index laddas.
+4. **Nätverksfel:** Auth-/Storage-fetch har inga explicita timeouts och Auth-fetch ligger utanför den generella felhanteringen. Lägg till timeout och kontrollerad felrespons.
+5. **Entitlement och publiceringspolicy:** Endpointen kräver autentiserad användare men kontrollerar inte en produkt-entitlement eller en separat versionsbar datasetpolicy. Kund-UI:t anropar den inte. Innan bred kundanvändning ska det beslutas om ortnamnssökning är en grundfunktion eller skyddad feature och publiceringsvillkoren för exakt index/dataset ska finnas dokumenterade och verkställas server-side.
+6. **Live E2E:** Giltig användarsession, verklig Storage-read/sökrespons, tillåten origin, nekad otillåten origin, rate limit och felbeteende har inte verifierats genom live-anrop i denna granskning.
+
+**Bedömning:** Nuvarande JWT-/privat-Storage-gräns är en rimlig testprototyp. Den är inte färdig för bred kundexponering förrän ovanstående drift- och produktgrindar är hanterade.
+
+## 5. Rekommenderad åtgärdsordning
+
+1. **S1:** Ta fram en separat, testbar minsta-privilegium-plan för `spatial_ref_sys`. Kontrollera PostGIS-beroenden innan grants eller RLS ändras.
+2. **S2–S5:** Granska och hårdgör exponerade PostGIS-/plattformfunktioner, triggerfunktionernas search_path och Auth lösenordsskydd. Separera miljöinställningar från SQL-migration.
+3. **S6–S7:** Besluta kund-API-exekveringsmodell. Behåll worker-RPC:erna service-role-only; designa en ägarbunden kundväg.
+4. **S8–S9:** Förbättra alert-relationens integritet och tvåkontos-RLS-testning innan aviseringar byggs.
+5. **Ortnamn:** verifiera CORS/secrets utan att exponera värden, lägg till rate-/resursgränser och genomför live E2E innan UI-koppling.
+6. **Entitlements/policy:** implementera inte betalning eller kundfeed förrän entitlement och dataset-publiceringspolicy finns och testas fail-closed.
+
+## 6. Genomförda kontroller och vad som inte gjorts
+
+**Genomfört:**
+- Hämtat aktuella styrdokument från GitHub `main`.
+- Lästs igenom entitlement-design, produktinventering, kundflödesrevision, grundschema och migrationerna 002–006.
+- Lästs RLS-/granttest och Ortnamn-handlerns tester.
+- Liveinventerat Supabase-projekt, tabeller/kolumner/FK, Edge Functions, migrationer och Security Advisor.
+- Kört read-only SQL-frågor mot katalogerna för policies, grants, RPC-exekvering, event triggers och PostGIS-schema.
+
+**Inte genomfört:**
+- Ingen SQL-DDL/DML, migration eller policyändring.
+- Ingen secret-läsning eller secret-ändring.
+- Inga live-anrop med kund-JWT.
+- Inga nya automatiserade tester och ingen CI-körning i denna dokumentationsgranskning.
+- Ingen penetrationstestning eller granskning av separat produktionsmiljö.
+
+**Slutsats:** Kundtabellernas nuvarande RLS-/grantgräns och worker-RPC-gräns ska bevaras. Den kritiska `spatial_ref_sys`-avvikelsen behöver prioriteras, men åtgärdas först efter PostGIS-beroendeanalys och separat godkännande. Ingen kundfeed, entitlement-implementation eller bred kundpublicering bör byggas ovanpå en odefinierad service-role-väg.

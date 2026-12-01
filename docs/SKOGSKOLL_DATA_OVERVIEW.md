@@ -1843,3 +1843,14 @@ En tredje manuell read-only-begäran mot POST /data-stewardship-api/v1/datasets 
 ## 2026-12-01 – SLU Nature data: fjärde katalogsidan verifierad
 
 Manuell read-only `POST /data-stewardship-api/v1/datasets` med `skip=15`, `take=5`, tomt `exportMode` och body `{}` returnerade HTTP 200, fem poster och `totalCount=31`. Poster: Mossor och lavar Uppföljning av kända populationer, Skogliga indikatorarter, Slåtterängar, Spillningslevande bladhorningar och Toppkonsumenter. Fyra poster hade `accessRights: Publik`, medan Toppkonsumenter hade `accessRights: Begränsad`; alla fem hade `license: null` och `eventIds: []`. Fyra katalogsidor (20 poster) är därmed granskade. Återstående offsetvärden är 20, 25 och 30. Ingen import, snapshot eller kundvisning har startats. Publik access rights är inte liktydigt med kommersiell licens.
+
+
+## 2026-12-01 – Säkerhetsgranskning av kundytor, RLS och Supabase-testprojekt
+
+Read-only-granskningen finns i [docs/SKOGSSIKT_SECURITY_REVIEW.md](SKOGSSIKT_SECURITY_REVIEW.md). Livekontroll av `skogskoll-test` bekräftade att kundtabellernas tre RLS-policyer och grants motsvarar den dokumenterade ägargränsen och att samtliga åtta `skogskoll_*`-RPC:er endast kan exekveras av `service_role`. Interna worker-/snapshot-tabeller saknar direkta klientgrants.
+
+**Kritisk avvikelse:** `public.spatial_ref_sys` har RLS avstängt och `anon`/`authenticated` har SELECT/INSERT/UPDATE/DELETE. Supabase Security Advisor rapporterar critical. Ändra inte RLS/grants innan PostGIS-beroenden och legitim läsåtkomst har testats; ENABLE RLS utan policy kan blockera funktionalitet.
+
+Övriga öppna fynd är PostGIS `ST_EstimatedExtent`-overloads med publikt EXECUTE, `rls_auto_enable()` som event-trigger-funktion med publikt EXECUTE, tre triggerfunktioner utan fast `search_path`, avstängt leaked-password protection, samt PostGIS installerat i public. Kund-API-designen måste också ta hänsyn till att service_role inte har direkta grants på kundtabellerna. Worker-RPC:n `skogskoll_match_observations` ska inte exponeras för kundroller eftersom den inte själv verifierar ägarskap.
+
+RLS-testet saknar uttryckliga cross-user UPDATE/DELETE-fall. `alert_events` har separata FK för user_id och watch_area_id, inte en constraint som säkerställer att området tillhör samma användare. Ortnamn Edge Function är ACTIVE med verify_jwt=true, men rate limit, hårda resursgränser, timeout, CORS och live E2E återstår. Inga ändringar i databas eller drift har gjorts.
