@@ -1797,3 +1797,10 @@ SLU:s Species Observations – multiple data resources (SOS) är den rekommender
 **Preliminär rekommendation:** daglig ändringsdelta för Artportalen via `SearchByCursor`/`modifiedDate`, inte full daglig nedladdning. iNaturalist Sverige och Biologg är kandidater för tät uppdatering men ska först mätas under 30 dagar. Övervaknings-/vattenmiljödataset bör börja veckovis eller månadsvis; inventerings- och samlingsdataset månadsvis/kvartalsvis eller vid ny batch. Detta är en planeringsbedömning, inte liveverifierade ändringsfrekvenser.
 
 Källan är registrerad i `data-platform/config/sources.yml` som `slu.species_observations`. API-åtkomst, provpayload, datasetlicenser, GDPR-filtrering och snapshots är ännu inte verifierade. Se även SLU:s skriftliga svar i ärende `#SLU[1003]:32533` (2026-12-01).
+
+
+## 2026-12-01 – Ortnamn Edge Function: deploymentstatus
+
+Tidigare uppgifter i detta dokument om att `search-ortnamn` inte är deployad avser status före 2026-12-01. Funktionen är nu deployad till testprojektet `skogskoll-test`, version 1, status `ACTIVE`, `verify_jwt=true`. Deployad kod består av `index.ts` och de två relativa `_shared`-modulerna. Supabase liveinventering efter deployment bekräftade metadata och deployat filinnehåll.
+
+Deploymenten innebär inte att funktionen är liveverifierad end-to-end. Giltig användar-JWT, Auth-anrop, privat Storage-läsning, faktisk sökträff, CORS, felvägar och prestanda återstår att testa. Kund-UI är inte anslutet. Se AI_HANDOVER för nästa steg.
