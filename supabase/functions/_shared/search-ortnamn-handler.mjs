@@ -32,7 +32,7 @@ async function fetchStorageObject(fetchImpl, baseUrl, serviceKey, path) {
   return new Uint8Array(await response.arrayBuffer());
 }
 export function createSearchHandler({ env, fetchImpl = fetch }) {
-  const baseUrl = env.SUPABASE_URL?.replace(/\\/$/, "");
+  const baseUrl = env.SUPABASE_URL?.replace(/\/$/, "");
   const anonKey = env.SUPABASE_ANON_KEY;
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
   const allowedOrigins = new Set((env.ORTNAMN_ALLOWED_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean));
@@ -83,7 +83,7 @@ export function createSearchHandler({ env, fetchImpl = fetch }) {
     if (req.method !== "POST") return json({ error: "Method not allowed." }, 405, cors || {});
     if (!baseUrl || !anonKey || !serviceKey) return json({ error: "Search service is not configured." }, 503, cors || {});
     const authorization = req.headers.get("authorization") || "";
-    const match = authorization.match(/^Bearer\\s+(.+)$/i);
+    const match = authorization.match(/^Bearer\s+(.+)$/i);
     if (!match) return json({ error: "Authentication required." }, 401, cors || {});
     const userResponse = await fetchImpl(`${baseUrl}/auth/v1/user`, { headers: { apikey: anonKey, authorization: `Bearer ${match[1]}` } });
     if (!userResponse.ok) return json({ error: "Invalid or expired user session." }, 401, cors || {});
