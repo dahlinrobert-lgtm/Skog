@@ -81,7 +81,7 @@ Särskilt viktigt: `skogskoll_match_observations(watch_area_id, since)` kontroll
 
 **Rekommendation:** Utred först vilka PostGIS-operationer i appen och databasen som kräver åtkomst till tabellen. Ta därefter fram en separat, testad minsta-privilegium-åtgärd: ta bort onödiga INSERT/UPDATE/DELETE från klientrollerna och behåll endast den läsåtkomst som faktiskt behövs, alternativt använd RLS med en avsiktlig läspolicy. Att enbart slå på RLS utan policy kan blockera legitim läsning. Flytt av PostGIS från `public` till annat schema är en separat, mer omfattande förändring och ska inte blandas ihop med den första åtgärden.
 
-**Status:** Öppen. Ingen SQL har körts.
+**Status:** Åtgärdsförslag i PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875), ännu inte mergad eller körd. Ingen live-SQL har körts.
 
 ### S2 – Varning: PostGIS `ST_EstimatedExtent` är SECURITY DEFINER och körbar för klientroller
 
@@ -214,3 +214,10 @@ Testet innehåller däremot inte uttryckliga försök från A att UPDATE:a eller
 - Ingen penetrationstestning eller granskning av separat produktionsmiljö.
 
 **Slutsats:** Kundtabellernas nuvarande RLS-/grantgräns och worker-RPC-gräns ska bevaras. Den kritiska `spatial_ref_sys`-avvikelsen behöver prioriteras, men åtgärdas först efter PostGIS-beroendeanalys och separat godkännande. Ingen kundfeed, entitlement-implementation eller bred kundpublicering bör byggas ovanpå en odefinierad service-role-väg.
+
+
+## 7. Uppföljning av S1 – föreslagen migration 007 (2026-12-01)
+
+PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) innehåller en separat migration som aktiverar RLS på `public.spatial_ref_sys`, skapar en SELECT-policy för `anon`, `authenticated` och `service_role`, återkallar tidigare privilegier från PUBLIC och dessa roller och beviljar endast SELECT. Testet provar `ST_Transform` under samtliga tre roller och kontrollerar att anon inte kan UPDATE:a tabellen. Databasworkflowen kör migrationen i en isolerad PostGIS 16-container.
+
+Detta är ännu endast kod i en öppen PR. SQL-testet är inte lokalt kört eftersom lokal PostgreSQL-/container-runtime saknas. Inga ändringar har gjorts i Supabase. Efter gröna CI-kontroller och merge ska migrationen granskas och köras separat i testprojektet, följt av liveverifiering. Ingen automatisk deployment eller produktionsåtgärd ingår.
