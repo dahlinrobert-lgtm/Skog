@@ -1837,3 +1837,9 @@ En andra manuell read-only-begäran mot POST /data-stewardship-api/v1/datasets m
 ## 2026-12-01 – SLU Nature data: tredje katalogsidan verifierad
 
 En tredje manuell read-only-begäran mot POST /data-stewardship-api/v1/datasets med skip=10, take=5 och body {} returnerade HTTP 200 OK, fem poster och totalCount=31. Poster: Klarälvens strandarter, Kärlväxter, Landsnäckor, Mossor och lavar Eftersök i lämpliga miljöer samt Mossor och lavar Fynd utanför UE. Alla fem hade accessRights: Publik, license: null och eventIds: []. Tre sidor (15 poster) har nu verifierats; 16 poster återstår att inventera. Ingen import eller snapshot har startats. Se detaljerad SLU-dokumentation.
+
+
+
+## 2026-12-01 – SLU Nature data: fjärde katalogsidan verifierad
+
+Manuell read-only `POST /data-stewardship-api/v1/datasets` med `skip=15`, `take=5`, tomt `exportMode` och body `{}` returnerade HTTP 200, fem poster och `totalCount=31`. Poster: Mossor och lavar Uppföljning av kända populationer, Skogliga indikatorarter, Slåtterängar, Spillningslevande bladhorningar och Toppkonsumenter. Fyra poster hade `accessRights: Publik`, medan Toppkonsumenter hade `accessRights: Begränsad`; alla fem hade `license: null` och `eventIds: []`. Fyra katalogsidor (20 poster) är därmed granskade. Återstående offsetvärden är 20, 25 och 30. Ingen import, snapshot eller kundvisning har startats. Publik access rights är inte liktydigt med kommersiell licens.

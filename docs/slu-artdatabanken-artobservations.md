@@ -292,3 +292,16 @@ De fem posterna hade accessRights: Publik, license: null och eventIds: [] i det 
 **Inte verifierat:** återstående sidor (skip=15, 20, 25, 30), katalogens stabilitet, datasetunika ID:n, fullständighet, rättighets-/licensstatus utanför de 15 posterna, events-/occurrences-anrop, GDPR-fält eller kommersiell användning/kundvisning. accessRights: Publik är inte i sig en kommersiell licens; license: null betyder att licens inte framgår i de fem posterna. Ingen data har importerats, arkiverats eller publicerats.
 
 **Nästa steg:** hämta fjärde sidan med skip=15, take=5, tomt exportMode och body {}. Fortsätt därefter med skip=20, 25 och 30. När samtliga 31 poster är inventerade, välj ett dataset med tillgängliga eventIds eller identifiera ett giltigt sökfilter för att undersöka GetEventsBySearch och därefter occurrences. Ingen schemaläggning, produktionsimport eller kundvisning.
+
+
+## 2026-12-01 – SLU Nature data: fjärde katalogsidan verifierad
+
+Manuell read-only `POST /data-stewardship-api/v1/datasets` med `skip=15`, `take=5`, tomt `exportMode` och body `{}` returnerade HTTP 200, fem poster och `totalCount=31`. Poster: Mossor och lavar Uppföljning av kända populationer, Skogliga indikatorarter, Slåtterängar, Spillningslevande bladhorningar och Toppkonsumenter.
+
+Fyra poster hade `accessRights: Publik`; Toppkonsumenter hade `accessRights: Begränsad`. Samtliga fem hade `license: null` och `eventIds: []`. Datumen omfattade startår 1999–2018; Slåtterängar och Spillningslevande bladhorningar hade slutdatum 2021-12-31. Skogliga indikatorarter beskriver regional övervakning av raggbock och långskägglav.
+
+**Verifierat:** fyra på varandra följande sidor (`skip=0, 5, 10, 15`; `take=5`) har returnerat HTTP 200, fem poster per sida och `totalCount=31`. 20 av 31 katalogposter har nu granskats. Den fjärde sidan visar minst en post med begränsade access rights.
+
+**Inte verifierat:** återstående sidor (`skip=20, 25, 30`), katalogens stabilitet, datasetunika ID:n, fullständighet, rättighets-/licensstatus utanför de 20 granskade posterna, events-/occurrences-anrop, GDPR-fält eller kommersiell användning/kundvisning. `accessRights: Publik` är inte i sig en kommersiell licens; `license: null` betyder att licens inte framgår. `eventIds: []` i datasetmetadata bevisar inte att events-API saknar poster. Ingen data har importerats, arkiverats eller publicerats.
+
+**Nästa steg:** hämta femte sidan med `skip=20`, `take=5`, tomt `exportMode` och body `{}`. Fortsätt därefter med `skip=25` och `skip=30`. När samtliga 31 poster är inventerade, undersök GetEventsBySearch och därefter occurrences med ett avgränsat dataset/filter. Ingen schemaläggning, produktionsimport eller kundvisning.
