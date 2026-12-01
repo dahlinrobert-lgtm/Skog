@@ -3830,3 +3830,10 @@ De fem posterna hade accessRights: Publik, license: null och eventIds: [] i det 
 **Inte verifierat:** återstående sidor (skip=15, 20, 25, 30), katalogens stabilitet, datasetunika ID:n, fullständighet, rättighets-/licensstatus utanför de 15 posterna, events-/occurrences-anrop, GDPR-fält eller kommersiell användning/kundvisning. accessRights: Publik är inte i sig en kommersiell licens; license: null betyder att licens inte framgår i de fem posterna. Ingen data har importerats, arkiverats eller publicerats.
 
 **Nästa steg:** hämta fjärde sidan med skip=15, take=5, tomt exportMode och body {}. Fortsätt därefter med skip=20, 25 och 30. När samtliga 31 poster är inventerade, välj ett dataset med tillgängliga eventIds eller identifiera ett giltigt sökfilter för att undersöka GetEventsBySearch och därefter occurrences. Ingen schemaläggning, produktionsimport eller kundvisning.
+
+
+## 2026-12-01 – SLU Nature data: fjärde katalogsidan verifierad
+
+Manuell read-only `POST /datasets` med `skip=15`, `take=5`, body `{}` gav HTTP 200, `count=5`, `totalCount=31`. Poster: Mossor och lavar Uppföljning av kända populationer, Skogliga indikatorarter, Slåtterängar, Spillningslevande bladhorningar och Toppkonsumenter. Fyra hade `accessRights: Publik`, Toppkonsumenter hade `Begränsad`; samtliga fem hade `license=null` och `eventIds=[]`. Totalt är 20 av 31 katalogposter nu manuellt granskade. Ingen import, snapshot eller kundvisning har startats.
+
+**Nästa steg:** hämta `skip=20`, `take=5`, därefter 25 och 30. Efter full kataloginventering: granska events-/occurrences-schemana och välj ett avgränsat dataset/filter för read-only-prov. Bevara GDPR-, licens- och kundpubliceringsgrindarna.
