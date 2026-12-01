@@ -172,3 +172,12 @@ Prototypen är klar först när privat åtkomst, JWT-verifiering, Luleåpartitio
 - Node-regressionstester finns i `skogskoll/tests/ortnamn-search-edge.test.mjs` för auth-grind, Storage-läsordning, lyckad sökning, scopevalidering, felaktig hash och requestvalidering.
 
 **Statusgräns:** Koden är ännu inte driftsatt och testerna behöver köras i CI. Inga secrets har satts. Kund-UI är fortsatt frånkopplat. Före deployment ska Deno-import, deploy-paketets delade moduler, Edge Function secrets och tillåtna app-origins granskas. Testa anonym/ogiltig JWT, giltig JWT, hashfel, saknad partition och Storage-avbrott. Behåll bucket privat.
+
+
+## 2026-12-01 – Edge Function PR #859 mergad
+
+PR [#859](https://github.com/dahlinrobert-lgtm/Skog/pull/859) är mergad i `main` (merge commit `3932e4b91cbf5cce2ef44339596fcb59ea204468`). Efter korrigering av testimporten passerade GitHub Actions source probe #348 och customer UI tests #696 på PR-head.
+
+Koden omfattar gemensam domänlogik, `search-ortnamn` Edge Function, `verify_jwt=true`, användarverifiering före privat Storage-läsning, manifest-/SHA-256-/gzip-/JSON-kontroller, Luleå-scope, max 12 resultat, attribution och felstatus 503 när indexet inte kan användas.
+
+**Deploymentstatus:** Funktionen är inte deployad. PR-merge ändrar inte Supabase-miljön. Inga nya secrets har satts och kund-UI är fortsatt frånkopplat. Före deployment krävs Deno-/paketeringsgranskning, aktuell inventering av Supabase Edge Functions, explicit origin-allowlist och säkerhetsprov med anonym/ogiltig/giltig JWT samt saknad/korrupt partition och Storage-avbrott. Mät även p50/p95, Storage-läsningar och cachebeteende innan globalt index övervägs.
