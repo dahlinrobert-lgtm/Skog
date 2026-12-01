@@ -18,7 +18,7 @@ Read-only-inventeringen efter PR #866 finns i [SKOGSSIKT_PRODUCT_SURFACE_INVENTO
 
 ## 2026-12-01 – Teknisk design för kundbehörigheter och publiceringspolicy
 
-En föreslagen databas-/API-design finns i [SKOGSSIKT_ENTITLEMENT_API_DESIGN.md](SKOGSSIKT_ENTITLEMENT_API_DESIGN.md). Den skiljer mellan kundens entitlement och publiceringsrätt för exakt dataset och användningsändamål, rekommenderar server-side kontroll och behåller interna worker-/observationskontrakt. Designen är inte implementerad. Inga migrationer, RLS-ändringar, kund-API:er eller betalningsintegrationer ska införas innan hotmodell, RLS-matris och datasetpolicy har granskats och godkänts.
+Den tekniska designen i [SKOGSSIKT_ENTITLEMENT_API_DESIGN.md](SKOGSSIKT_ENTITLEMENT_API_DESIGN.md) är mergad via PR #869. Den skiljer mellan kundens entitlement och publiceringsrätt för exakt dataset och användningsändamål, rekommenderar server-side kontroll och behåller interna worker-/observationskontrakt. **Status är fortsatt endast design:** inga migrationer, RLS-ändringar, kund-API:er eller betalningsintegrationer är implementerade. Nästa steg är separat hotmodell-/RLS-granskning, beslut om kund-API:ts exekveringsmodell och val av första dataset med evidensbaserad publiceringspolicy. Ingen implementation eller kundvisning före separat granskning och godkännande.
 
 ## 1. Syfte och målbild
 
