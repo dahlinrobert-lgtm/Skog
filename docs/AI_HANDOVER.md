@@ -5,6 +5,16 @@
 
 > Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
 
+## 2026-12-01 – Ortnamn: privat index verifierat och Edge Function implementerad i PR
+
+- Användaren flyttade manifestet till `reference-data/ortnamn/20261130-lulea-test/manifest.json`. Liveinventering av `storage.objects` bekräftade versionssatt path och att den tidigare felaktiga `ortnamn/manifest.json`-pathen inte längre finns. Luleåpartitionen ligger kvar på `ortnamn/20261130-lulea-test/places/2580.json.gz`, 89 091 byte.
+- Användaren laddade upp manifest och partition för oberoende readback. Manifestets version, kommun 2580, antal 6 239, partitionens filnamn, byteantal och SHA-256 matchar. Gzip/JSON, 6 239 poster, fältschema, kommunidentitet, koordinatintervall och frånvaro av exakta dubblettposter verifierades. SHA-256: `77f9b5c5d0369a9919422fd0ab3fe373ff48d16fd4e866833a88675873a45785`.
+- Supabaseprojekt `skogskoll-test` har privat bucket `reference-data`, MIME allowlist JSON/gzip och inga Edge Functions vid senaste inventering.
+- PR-branch `feat/ortnamn-search-edge-function` förbereder `search-ortnamn`: gemensam domänmodul under `supabase/functions/_shared/ortnamn-search.mjs`, återexport från befintlig klientmodul, autentiserings-/Storage-handler, Edge Function entrypoint, explicit `verify_jwt=true` och Node-regressionstester.
+- Handlern begränsar prototypen till Luleå (2580) och indexversion `20261130-lulea-test`; autentiserar JWT via Auth `/user` före service-role Storage-läsning; verifierar manifest, filstorlek, SHA-256, gzip, JSON, antal och kommunomfång; avvisar okända requestfält; max 12 resultat; skickar attribution; indexfel returneras som 503, aldrig `no_results`. CORS kräver uttrycklig `ORTNAMN_ALLOWED_ORIGINS`-allowlist. Service-role finns endast som Edge Function environment secret.
+- **Inte driftsatt.** Inga secrets har satts och ingen Edge Function har deployats. PR och tester måste granskas/köras innan eventuell deployment. Behåll kund-UI frånkopplat.
+- Nästa steg: verifiera kod och Node-tester i CI; granska import-/deploykompatibilitet för Deno och Supabase; skapa PR; därefter separat, uttryckligt godkännande innan testmiljödeployment och säkerhetsprov med anonym/ogiltig/giltig JWT.
+
 ## 2026-11-30 – Ortnamn Storage-uppladdning verifierad, manifestplacering behöver korrigeras
 
 Efter PR #851 (mergad) har Supabase `storage.objects` kontrollerats direkt i `skogskoll-test`. Privat bucket `reference-data` har `public=false`. Följande objekt finns:
