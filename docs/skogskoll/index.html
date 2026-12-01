@@ -78,7 +78,13 @@
   <p class="muted">Skapa konto eller logga in för att spara bevakningsområden i Supabase. Dina områden skyddas av användarens inloggning och RLS.</p>
   <label for="authEmail">E-post</label><input id="authEmail" type="email" autocomplete="email" required>
   <label for="authPassword">Lösenord</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
-  <div class="actions"><button id="signIn">Logga in</button><button id="signUp" class="secondary">Skapa konto</button><button id="signOut" class="secondary" hidden>Logga ut</button></div>
+  <div class="actions"><button id="signIn">Logga in</button><button id="signUp" class="secondary">Skapa konto</button><button id="resetPasswordRequest" class="secondary" type="button">Glömt lösenord?</button><button id="signOut" class="secondary" hidden>Logga ut</button></div>
+  <div id="passwordRecoveryForm" hidden>
+    <p class="muted">Välj ett nytt lösenord för ditt konto.</p>
+    <label for="newAuthPassword">Nytt lösenord</label><input id="newAuthPassword" type="password" autocomplete="new-password" minlength="8">
+    <label for="confirmAuthPassword">Bekräfta nytt lösenord</label><input id="confirmAuthPassword" type="password" autocomplete="new-password" minlength="8">
+    <button id="saveNewPassword" type="button">Spara nytt lösenord</button>
+  </div>
   <p id="authStatus" class="muted" role="status" aria-live="polite">Kontrollerar inloggning…</p>
 </div>
 <p class="muted">Aviseringsinställningarna nedan är fortfarande lokala önskemål. E-post och push skickas inte.</p>
@@ -335,11 +341,43 @@ function renderAuth(session){
  byId("signOut").hidden=!session;
  byId("signIn").hidden=!!session;
  byId("signUp").hidden=!!session;
+ byId("resetPasswordRequest").hidden=!!session;
  byId("authStatus").textContent=session?"Inloggad: "+session.user.email+" · testmiljö":"Inte inloggad. Logga in eller skapa konto.";
  byId("saveArea").disabled=!session;
  byId("areaStatus").textContent=session?"Bevakningar sparas till ditt konto i testdatabasen.":"Logga in för att spara bevakningsområden.";
 }
-byId("signIn").addEventListener("click",async()=>{
+function validRecoveryEmail(){
+  const email=byId("authEmail").value.trim();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+   byId("authStatus").textContent="Ange en giltig e-postadress innan du begär återställning.";
+   byId("authEmail").focus();
+   return null;
+  }
+  return email;
+ }
+ byId("resetPasswordRequest").addEventListener("click",async()=>{
+  const email=validRecoveryEmail();
+  if(!email)return;
+  byId("authStatus").textContent="Skickar återställningslänk…";
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+  byId("authStatus").textContent=error
+   ?"Kunde inte skicka återställningslänk: "+error.message
+   :"Om kontot finns skickas ett mejl med instruktioner för att välja ett nytt lösenord.";
+ });
+ byId("saveNewPassword").addEventListener("click",async()=>{
+  const password=byId("newAuthPassword").value;
+  const confirmation=byId("confirmAuthPassword").value;
+  if(password.length<8){byId("authStatus").textContent="Lösenordet måste innehålla minst 8 tecken.";byId("newAuthPassword").focus();return}
+  if(password!==confirmation){byId("authStatus").textContent="Lösenorden matchar inte.";byId("confirmAuthPassword").focus();return}
+  byId("authStatus").textContent="Uppdaterar lösenord…";
+  const {error}=await supabase.auth.updateUser({password});
+  if(error){byId("authStatus").textContent="Kunde inte uppdatera lösenordet: "+error.message;return}
+  byId("passwordRecoveryForm").hidden=true;
+  byId("newAuthPassword").value="";
+  byId("confirmAuthPassword").value="";
+  byId("authStatus").textContent="Lösenordet har uppdaterats. Du är inloggad.";
+ });
+ byId("signIn").addEventListener("click",async()=>{
  const credentials=readAuthCredentials();
  if(!credentials)return;
  byId("authStatus").textContent="Loggar in…";
@@ -358,11 +396,21 @@ byId("signOut").addEventListener("click",async()=>{
  const {error}=await supabase.auth.signOut();
  if(error) byId("authStatus").textContent="Utloggningen misslyckades: "+error.message;
 });
-supabase.auth.onAuthStateChange((_event,session)=>{
+supabase.auth.onAuthStateChange((event,session)=>{
  renderAuth(session);
+  if(event==="PASSWORD_RECOVERY"){
+   byId("passwordRecoveryForm").hidden=false;
+   byId("authStatus").textContent="Återställningslänken är godkänd. Välj ett nytt lösenord.";
+   byId("newAuthPassword").focus();
+  }
  if(session) queueMicrotask(()=>refreshRemoteAreas().catch(error=>{byId("areaStatus").textContent="Kunde inte läsa dina bevakningar: "+error.message}));
  else {remoteAreas=[];selectedAreaId=null;renderAreas()}
 });
+const authHash=new URLSearchParams(window.location.hash.replace(/^#/,""));
+if(authHash.get("error_code")==="otp_expired"||authHash.get("error")==="access_denied"){
+ byId("authStatus").textContent="Återställningslänken är ogiltig eller har gått ut. Begär en ny länk och öppna det senaste mejlet.";
+ window.history.replaceState(null,"",window.location.pathname+window.location.search);
+}
 const {data:{session},error:sessionError}=await supabase.auth.getSession();
 if(sessionError) byId("authStatus").textContent="Kunde inte läsa inloggningsstatus: "+sessionError.message;
 renderAuth(session);
