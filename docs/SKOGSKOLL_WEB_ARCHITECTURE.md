@@ -275,6 +275,15 @@ Rättighetsunderlaget för den exakta Ortnamn-produkten finns i `docs/source-rig
 
 **Nästa steg:** välj privat server-side lagring och API för de verifierade partitionerna, fastställ åtkomst-/cache-/CORS-regler och refreshflöde, och koppla därefter UI:t till den kontrollerade endpointen. Publicera inte indexpartitionerna på GitHub Pages.
 
+### Ortnamn privat Storage – uppladdning verifierad (2026-11-30)
+
+- `reference-data` finns i `skogskoll-test` med `public=false`.
+- Uppladdad Luleåpartition: `ortnamn/20261130-lulea-test/places/2580.json.gz`, 89 091 byte.
+- Manifest uppladdat som `ortnamn/manifest.json`, 1 431 byte. Det ligger ännu inte i versionskatalogen enligt kontraktet; flytta till `ortnamn/20261130-lulea-test/manifest.json`.
+- `.emptyFolderPlaceholder` är en tom Dashboard-mappmarkör och ska ignoreras.
+- Innehållshash, gzip och postantal är ännu inte verifierade från Supabase-readback. Ingen Edge Function är skapad eller driftsatt.
+- Nästa steg är att korrigera manifestplaceringen och därefter verifiera båda objektens innehåll server-side innan sökfunktionen implementeras.
+
 ## 13. Ortnamn – privat referensindex och sökprototyp (2026-11-30)
 
 ### Verifierad Supabase-miljö
