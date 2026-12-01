@@ -3694,3 +3694,14 @@ Supabase Security Advisor rapporterar kritisk RLS-avvikelse på `public.spatial_
 
 **Nästa konkreta steg:** ladda upp `manifest.json` och `places/2580.json.gz` från paketet till `reference-data/ortnamn/20261130-lulea-test/` via Supabase Dashboard (ingen Storage-uploadfunktion finns i den anslutna Supabase-integrationen). Läs tillbaka objekten och verifiera SHA-256. Därefter implementeras och testas Edge Function innan deployment. Verifiera SHA-256, anon-denial, autentiserad läsning, sökresultat/dubbletter och global sökprestanda innan hela indexet eller kund-UI ansluts. Se `SKOGSKOLL_WEB_ARCHITECTURE.md` avsnitt 13 och den separata prototypbeskrivningen när den skapats.
 
+## 2026-12-01 – SLU Artdatabanken / Species Observations inventerad
+
+Ny källpost `slu.species_observations` och dokumentet [docs/slu-artdatabanken-artobservations.md](slu-artdatabanken-artobservations.md) beskriver SOS-API:t, SLU:s datasetlista, datamodell, GDPR-/skyddsklassningsgrindar och snapshotprioritering.
+
+SLU:s skriftliga svar i ärende `#SLU[1003]:32533` (återgivet av användaren 2026-12-01) anger att separat skriftligt godkännande inte krävs utöver ordinarie API-villkor för den beskrivna användningen. SLU anger samtidigt att GDPR-ansvaret tills vidare ligger hos API-användaren. Detta är inte ett generellt tillstånd att distribuera rådata; datasetens egna licenser, villkor, känsliga fynd och personuppgifter ska hanteras separat.
+
+**Snapshotbedömning:** Artportalen är förstahandskandidat för daglig ändringsdelta via `SearchByCursor` sorterad på `modified` och `modifiedDate`-filter. Full daglig nationell nedladdning rekommenderas inte. iNaturalist Sverige och Biologg är kandidater för tätare delta men behöver 30 dagars read-only ändringstaktsmätning. Övriga övervaknings-/vattenmiljödataset bör initialt veckovis/månadsvis; inventerings-/samlingsdataset månadsvis/kvartalsvis eller vid publicerad batch. Faktisk ändringstakt är ännu inte uppmätt.
+
+**Viktigt:** SOS:s dokumenterade `Minimum`-fältset innehåller `recordedBy` och `reportedBy`; därför krävs explicit fältallowlist och filtrering av identifierande fritext/projekt/mediafält före beständig lagring. Pseudonymisering är inte liktydigt med anonymisering. Skyddsklassade fynd och koordinater får inte kringgås.
+
+**Nästa konkreta steg:** spara originalmejlet och ordinarie API-villkor som rättighetsevidens; kontrollera API-prenumeration/nyckel; gör en read-only provhämtning för Artportalen och inspektera fält/licensmetadata. Kör därefter 30 dagars mätning av ändringar för Artportalen, iNaturalist Sverige och Biologg innan kadens och produktionssnapshot fastställs. Ingen kundvisning eller avisering före godkända GDPR-/källrättighetsgrindar.
