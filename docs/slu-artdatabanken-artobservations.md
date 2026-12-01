@@ -63,6 +63,98 @@ SLU:s utvecklarportal listar fler API:er än observations-API:t. De fyller olika
 Följaktligen behöver Skog kunna följa både observationens ändringstid och versions-/publiceringsdatum för taxonomiska referenser, artinformation och naturvårdslistor. En omklassning av ett taxon eller en ändrad rödlistestatus kan påverka tidigare analyser även om observationsposten är oförändrad.
 
 
+
+## 2.4 Nature data – systematiska artobservationer
+
+### Vad API:t är
+
+SLU beskriver **Nature data – systematic species observations API** som ett öppet REST-API för systematiska artobservationer som samlas in inom Nationella datavärdskapet Naturdata. API:t låter användaren söka efter tre huvudobjekt:
+
+1. **Datasets** – datamängder/delprogram och deras metadata.
+2. **Events** – inventeringstillfällen.
+3. **Occurrences** – artobservationer kopplade till inventeringarna.
+
+API:t följer dataproduktspecifikationen **DPS Naturdata – Systematiska artobservationer**. SLU anger att samma produktprenumeration, *Species Observations – multiple data resources*, används för både SOS och Nature data-API:t. API-portalen visar Nature data som en separat API-produktpost, men SLU:s informationssida anger att produkten för åtkomst är densamma. Exakt prenumerationsstatus och operationer måste fortfarande verifieras i inloggat läge.
+
+### Skillnad mot SOS / Artportalen
+
+| Egenskap | SOS / Artportalen | Nature data |
+|---|---|---|
+| Huvudsyfte | Sökning i flera observationsdataset, inklusive spontant rapporterade fynd från Artportalen | Systematiska inventeringar inom nationella datavärdskap |
+| Primär struktur | Observationer med taxon, tid, plats och datasetidentitet | Datasetmetadata → inventeringstillfälle (event) → artobservation (occurrence) |
+| Typiskt analysvärde | Upptäcka rapporterade artfynd nära fastigheter | Analysera observationer i relation till standardiserade inventeringsprogram, lokaler och tillfällen |
+| Viktig jämförbarhet | Observationens källa, datum, position, validering och rapporteringsvillkor | Inventeringsmetod, program, lokal, eventtid, ansträngning/omständigheter och antal |
+| Föreslagen användning | Fyndkarta och bevakning av nya/ändrade fynd | Kompletterande trend- och miljöövervakningsunderlag |
+
+Detta är två separata API:er även om de delar produktprenumeration och delvis kan omfatta samma övergripande datavärdskapsmiljö. Vi ska inte slå ihop poster eller anta att identiteter och fält är direkt utbytbara mellan API:erna.
+
+### Datamängder och ämnesmässig relevans
+
+SLU:s information om datavärdskapet beskriver artdata som underlag för att följa förändringar i populationers storlek och arters utbredning. Det kan röra nationell/regional miljöövervakning och biogeografisk uppföljning. Datavärdskapet omfattar flera datavärdar och program. SLU anger att datamängderna inom artdelen återfinns i Artportalen; Naturdata: Fåglar och fjärilar beskriver bland annat följande program/datatyper i sin publicerade API-information:
+
+- Svensk Fågeltaxering: Standardrutter.
+- Svensk Dagfjärilsövervakning.
+- GDP Häckande kustfåglar i Bottniska viken.
+- Svensk Fågeltaxering: sommar- och vinterpunktrutter.
+- Kustfågelrutor / kustfågelövervakning.
+- Svensk sjöfågelinventering (september).
+
+Listan är exempel från datavärdarnas publicerade information, inte en verifierad komplett lista över vad Nature data API:t returnerar just nu. Exakt datasetkatalog, aktiva dataset, event- och occurrence-antal samt täckning ska hämtas ur API:t vid en read-only probe.
+
+**Relevans för Skogssikt:**
+- Fågel- och fjärilsövervakning kan ge ekologisk kontext kring skogslandskap och närliggande miljöer.
+- Standardiserade återkommande inventeringar kan vara bättre lämpade för jämförelser över tid än enbart spontana rapporter.
+- Dataset som är stickprovsbaserade eller knutna till särskilda lokaler får inte presenteras som heltäckande inventering av en enskild skogsfastighet.
+- Resultat från en inventeringslokal kan ligga utanför fastigheten eller representera ett större område; geografisk närhet är inte bevis för förekomst på kundens mark.
+
+### Fält- och metodmodell
+
+DPS:en beskriver en tredelad informationsmodell med metadata, inventeringstillfällen och artobservationer. Datavärdarna anger att huvudmodellen harmoniserar gemensamma attribut, men att enskilda datavärdar kan ha ytterligare datasetunika variabler. I praktiken ska vi därför bevara:
+- dataset-/programidentitet och metadata,
+- stabil identitet för event och occurrence,
+- eventets datum/tid och lokal/geografi,
+- taxonidentitet och rapporterat antal,
+- eventuella ålders-, köns- och beteendeuppgifter när de faktiskt finns,
+- metod-, kvalitets- och insatsuppgifter från DPS och datasetets kompletterande metadata,
+- källans publicerings-/ändringstid och vår egen hämtningstid.
+
+**Viktig analysregel:** antal från olika inventeringsprogram, metoder, lokaler eller ansträngningsnivåer får inte summeras eller jämföras rakt av utan att metodiken har bedömts. Bevara event och dataset som separata analysenheter. Dokumentera om en serie är jämförbar innan förändring i antal tolkas som populationsförändring.
+
+### Rättigheter, skydd och begränsningar
+
+SLU:s datavärdskapssida anger att publicerade data inom datavärdskapet får vidareutnyttjas enligt **CC0**. Den anger samtidigt att Naturvårdsverket, Länsstyrelserna och andra aktörer vanligtvis står som dataägare eftersom de finansierar övervakningen. För API-användning ska vi ändå spara datasetets egna rättighets-/källmetadata och kontrollera att den hämtade datamängden omfattas av den publicerade CC0-uppgiften. Detta är inte ett generellt tillstånd för andra SLU-API:er eller dataset utanför datavärdskapet.
+
+- Arter i skyddsklass 4 eller högre publiceras inte i det öppna fågel-/fjärilsdatavärdskapets API enligt datavärdskapets information.
+- Vissa skyddade lokaler redovisas med diffuserade koordinater.
+- SLU beskriver att fynd kan vara validerade eller underkända; underkända fynd tas inte bort men exponeras inte publikt på samma sätt.
+- Datavärdskapet framhåller att användaren måste förstå hur data samlats in och vilken typ av analys de lämpar sig för.
+- Metadata och metodbeskrivningar är därför en nödvändig del av dataleveransen, inte valfri bakgrundsinformation.
+
+### Snapshotstrategi
+
+Nature data bör inte få samma dagliga kadens som Artportalens ändringsdelta utan mätning. Systematiska inventeringar publiceras ofta efter programmens fältperioder, validering och dataleverans. Rekommenderat upplägg:
+
+1. **Första inventering (read-only):** hämta datasetkatalog och metadata, identifiera aktiva program, dataset-ID:n, datavärdar, tidsperioder, geografisk täckning och publicerings-/ändringsmetadata.
+2. **Baslinje per dataset:** hämta dataset-/event-/occurrence-antal och en begränsad representativ provmängd. Spara separata manifest och scope för varje dataset.
+3. **Metadataövervakning:** börja månadsvis för att upptäcka nya dataset, uppdaterad metadata och nya publiceringsversioner.
+4. **Innehållsövervakning:** börja kvartalsvis eller efter publicerad dataleverans för batchbaserade inventeringsprogram. Tätare kontroll endast om API-data visar faktisk återkommande publicering.
+5. **Historik:** bevara råa, oförändrade uttag och versioner. Deduplikera inte enbart på taxon + datum + lokal; använd API:ets stabila objektidentiteter och behåll event-relationen.
+6. **Fullständighet:** ett misslyckat eller ofullständigt dataset/event/occurrence-uttag får inte markera tidigare poster som borttagna. Frånvaro får bara klassificeras efter komplett, jämförbart scope och dokumenterad källsemantik.
+7. **Jämförbarhet:** spara metod- och metadatarevisioner så att en ändrad metod, lokal eller datadefinition inte felaktigt tolkas som biologisk förändring.
+
+### Vad som ännu inte är verifierat
+
+- Den fullständiga aktuella datasetkatalogen via API.
+- API:ets exakta operation paths, query-parametrar, paginering, sortering och eventuella delta-/modified-fält.
+- Stabilitet och semantik för dataset-, event- och occurrence-ID:n.
+- Faktiska fält, obligatoriska attribut och datasetunika tillägg enligt aktuell DPS-version.
+- Aktuella antal, geografisk täckning och senaste publiceringsdatum per dataset.
+- API-prenumeration, nyckel, kvoter och eventuella rate limits i användarens portalprofil.
+- Att varje dataset i den faktiska API-responsen omfattas av datavärdskapets CC0-villkor.
+
+**Ingen teknisk åtkomst eller snapshot är verifierad i detta dokumentationssteg.** Nästa steg är en liten read-only API-probe efter att prenumerationen/nyckeln bekräftats. Använd inte antagna endpoint paths eller fältnamn från sammanfattande webbsidor.
+
+
 ## 3. Datasetinventering
 
 SLU:s informationssida listar följande dataset/datakällor för observations-API:t. SLU påpekar att källor kan tillkomma eller tas bort och att den uppräknade webblistan inte garanteras vara komplett. Namn och gruppering nedan återger SLU:s publicerade lista; faktisk aktualitet, leveransfrekvens, fält och licens måste verifieras per dataset.
