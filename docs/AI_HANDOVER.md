@@ -1,11 +1,12 @@
-## 2026-12-01 – S1 spatial_ref_sys: PR #875 mergad
+## 2026-12-01 – S1 spatial_ref_sys: live-migration blocker efter PR #875
 
-- PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) är mergad i `main` 2026-12-01 21:10:58 UTC. Merge commit: `ea885a8fe34f5ee8ca65f8a1b56434e937c87b7b`.
-- Migration `skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql` och test `skogskoll/db/tests/spatial-ref-sys-security.sql` finns i main. Databasworkflowen tillämpar migration 007 efter 002–006 och kör testet.
-- PR-headens fyra kontroller `postgis-integration`, `static-sql-check`, `customer-ui-tests` och `probe` avslutades `success`. Main-merge-commitens kontroller hade ännu status `in_progress` vid dokumentationsuppdateringen.
-- Migrationen aktiverar RLS på `public.spatial_ref_sys`, skapar SELECT-policy för `anon`, `authenticated` och `service_role`, återkallar tidigare tabellprivilegier från PUBLIC och dessa roller och beviljar endast SELECT.
-- **Driftsättningsstatus:** migration 007 är inte bekräftad körd i Supabase. PR-merge ändrar inte live-databasen. Ingen Supabase-miljö, kunddata, worker-RPC eller secret har ändrats av PR:n.
-- **Nästa steg:** invänta gröna kontroller för merge-commit. Därefter separat godkännande innan migrationen körs i `skogskoll-test`. Efter eventuell körning verifieras live RLS, ACL, `ST_Transform` för anon/authenticated/service_role och nekade skrivförsök. Uppdatera därefter denna status med faktisk evidens. S2–S9 kvarstår separat.
+- PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) är mergad i `main` (merge commit `ea885a8fe34f5ee8ca65f8a1b56434e937c87b7b`). Dokumentations-PR [#876](https://github.com/dahlinrobert-lgtm/Skog/pull/876) är också mergad (merge commit `3c3a268d8d5d6316c0a5f42ece974ac62278e93d`); dess `build`, `customer-ui-tests`, `deploy` och `report-build-status` avslutades `success`.
+- Migration `skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql` och regressionstest `skogskoll/db/tests/spatial-ref-sys-security.sql` finns i main. CI-testet körs mot en isolerad PostGIS-container.
+- **Liveförsök 2026-12-01 i endast testprojektet** `skogskoll-test` (`jdfekakdxmltaccslrkp`, PostgreSQL 17.12, PostGIS 3.3.7) stoppades av databasen med `ERROR: 42501: must be owner of table spatial_ref_sys`. Ingen del av migrationen tillämpades.
+- Read-only-efterkontroll bekräftade oförändrat läge: RLS av, ingen policy, `anon`/`authenticated`/`service_role` har fortsatt SELECT/INSERT/UPDATE/DELETE. Migration 007 finns inte i Supabase migrationslista.
+- Orsak verifierad: `public.spatial_ref_sys` ägs av `supabase_admin` och är medlem i PostGIS-extensionen (`pg_depend.deptype='e'`). Anslutningen kör som `postgres`, som inte är superuser och inte är medlem i `supabase_admin`. ACL visar att tabellprivilegierna har beviljats av `supabase_admin`.
+- **Säkerhetsgräns:** byt inte ägare, koppla inte loss tabellen från PostGIS-extensionen och försök inte kringgå Supabase-rollmodellen. Gör inga fler DDL-försök på tabellen utan en plattformsstödd väg.
+- **Nästa steg:** eskalera till Supabase Support och fråga om de kan säkra skrivbehörigheterna/RLS på extension-ägda `spatial_ref_sys` i hosted-projekt utan att ändra extensionens ägarskap eller medlemskap. Om det inte stöds, utred en alternativ riskreducering och dokumentera kvarstående risk; kalla inte S1 åtgärdad. S2–S9 kvarstår separat.
 
 # Skog / Skogssikt – överlämning för fortsatt arbete
 
