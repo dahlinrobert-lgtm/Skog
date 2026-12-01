@@ -3776,3 +3776,16 @@ SLU:s datavärdskapssidor anger CC0 för data publicerade inom datavärdskapet, 
 
 **Nästa steg:** bekräfta att API-prenumerationen och nyckeln för *Species Observations – multiple data resources* finns; därefter läs API-definitionen i portalen och genomför en liten read-only probe av datasetkatalogen, följt av ett dataset → events → occurrences-urval. Spara råsvar, metadata, scope och antal utan att aktivera produktionsimport eller kundvisning.
 
+
+
+## 2026-12-01 – SLU Nature data: första autentiserade datasetkatalog-proben
+
+Användaren genomförde en manuell, read-only begäran i SLU:s API-portal mot `POST https://api.artdatabanken.se/data-stewardship-api/v1/datasets` med `skip=0`, `take=5`, tomt `exportMode` och JSON-body `{}`. API:t svarade `HTTP 200 OK` med `count=5` och `totalCount=31`. Detta verifierar att den valda prenumerationsnyckeln fungerar för denna endpoint och att datasetkatalogen innehåller 31 poster vid testtillfället.
+
+De fem returnerade exemplen omfattade bland annat Barrskogslandskapets gröna infrastruktur, Buskmus, Fladdermöss, Gaddsteklar i jordbrukslandskapet och GDP Fladdermöss. Fälten i svaret inkluderade bland annat `identifier`, `title`, `project`, `programmeArea`, `assigner`, `creator`, `ownerinstitutionCode`, `publisher`, `dataStewardship`, `purpose`, `methodology`, `startDate`, `endDate`, `spatial`, `accessRights` och `eventIds`. I dessa fem poster var `license` null och `eventIds` tomma; detta får inte generaliseras till övriga 26 dataset.
+
+**Verifierat:** autentiserad läsning av dataset-endpointen, HTTP 200, sidparametrarna och katalogens rapporterade totalantal 31.
+
+**Inte verifierat:** fullständig paginering av alla 31 poster, om katalogens totalantal är stabilt, rättighets-/licensstatus för samtliga poster, event-endpointens sökformat, occurrence-endpointens sökformat, stabil ID-semantik, fullständighet, snapshotdrift eller kommersiell/kundrätt. Ingen data har importerats eller sparats i Skogs arkiv. API-nyckeln ska inte dokumenteras; GitHub Secret `SLU_API_KEY` är ännu inte etablerad eller använd av någon workflow.
+
+**Nästa steg:** genomför en andra manuell read-only kataloghämtning med `skip=5`, `take=5` och body `{}` för att verifiera paginering och att resultatmängden fortsätter utan överlapp. Därefter hämta återstående sidor (utan att lagra dem i produktionsarkiv), sammanställ metadata-/rättighetsfält per dataset och undersök API-definitionens events-operation. Först därefter byggs en minimal GitHub Actions-probe med ett fastställt secret-namn och begränsad artifact; ingen schemaläggning eller kundvisning.
