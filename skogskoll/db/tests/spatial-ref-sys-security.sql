@@ -1,3 +1,5 @@
+begin;
+
 -- Verify least-privilege access to PostGIS coordinate-system metadata.
 -- Requires migrations 002-007 and a PostGIS-enabled disposable database.
 -- All statements are read-only; denied-write probes are caught explicitly.
@@ -98,3 +100,5 @@ begin
 end;
 $service_transform$;
 reset role;
+
+rollback;
