@@ -122,6 +122,7 @@ def write_checkpoint(rows, total, complete, out_path=OUT):
         "tile_results": rows,
     }
     tmp = out_path.with_suffix(".json.tmp")
+    tmp.parent.mkdir(parents=True, exist_ok=True)
     tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     os.replace(tmp, out_path)
     return payload["summary"]
