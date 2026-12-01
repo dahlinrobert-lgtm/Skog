@@ -80,3 +80,19 @@ test("deleting the mapped watch area clears only that area from the customer map
     assert.match(html, /Kunde inte ta bort bevakningen:/);
   }
 });
+
+
+test("password recovery is supported by the published and source customer pages", () => {
+  for (const html of [sourceHtml, publishedHtml]) {
+    assert.match(html, /id="resetPasswordRequest"/);
+    assert.match(html, /id="passwordRecoveryForm"/);
+    assert.match(html, /id="newAuthPassword"/);
+    assert.match(html, /id="confirmAuthPassword"/);
+    assert.match(html, /supabase\.auth\.resetPasswordForEmail/);
+    assert.match(html, /supabase\.auth\.updateUser\(\{password\}\)/);
+    assert.match(html, /event==="PASSWORD_RECOVERY"/);
+    assert.match(html, /error_code/);
+    assert.match(html, /otp_expired/);
+  }
+  assert.match(publishedHtml, /window\.location\.origin\+window\.location\.pathname/);
+});
