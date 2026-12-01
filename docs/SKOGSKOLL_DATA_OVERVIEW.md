@@ -431,6 +431,10 @@ Tolkningen har en kvarstående osäkerhet: polistexten anger Södra Sunderbyn, m
 
 Vägnummer-GPKG-filen har ett annat schema än NVDB-lagren som `scripts/enrich_police_nvr_geography.py` kräver. Den lokala analysen verifierar därför inte pipeline-skriptets reproducerbarhet. Nästa steg är att välja flera Luleå-testfall ur de lokala Police- och NVR-underlagen och genomföra separat regression av temporal matchning. Ingen automatisk matchning eller bekräftelse har gjorts.
 
+
+
+**Privat sökindex – verifierat 2026-12-01:** Luleå-testversionen `20261130-lulea-test` är uppladdad till privat Supabase Storage-bucket `reference-data`. Manifestet ligger under versionskatalogen och har lästs tillbaka tillsammans med `places/2580.json.gz`. Manifestets SHA-256, komprimerad storlek och antal (6 239) matchar partitionen; gzip/JSON, fältschema, kommunkod 2580 och WGS84-koordinater har verifierats. En separat branch för autentiserad Edge Function `search-ortnamn` har påbörjats. Funktionen är inte deployad, kund-UI är inte anslutet och ingen nationell söktjänst finns ännu.
+
 ### 4.14 Lantmäteriet – fastighetsprisregistret
 
 **Prioritet:** Separat analysmöjlighet
