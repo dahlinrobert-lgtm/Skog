@@ -1808,3 +1808,8 @@ Källan är registrerad i `data-platform/config/sources.yml` som `slu.species_ob
 Tidigare uppgifter i detta dokument om att `search-ortnamn` inte är deployad avser status före 2026-12-01. Funktionen är nu deployad till testprojektet `skogskoll-test`, version 1, status `ACTIVE`, `verify_jwt=true`. Deployad kod består av `index.ts` och de två relativa `_shared`-modulerna. Supabase liveinventering efter deployment bekräftade metadata och deployat filinnehåll.
 
 Deploymenten innebär inte att funktionen är liveverifierad end-to-end. Giltig användar-JWT, Auth-anrop, privat Storage-läsning, faktisk sökträff, CORS, felvägar och prestanda återstår att testa. Kund-UI är inte anslutet. Se AI_HANDOVER för nästa steg.
+
+
+## 2026-12-01 – SLU Nature data: autentiserad datasetkatalog verifierad
+
+En manuell read-only portalbegäran mot `POST /data-stewardship-api/v1/datasets` med `skip=0`, `take=5` och body `{}` returnerade `HTTP 200 OK`, fem poster och `totalCount=31`. Detta verifierar autentiserad åtkomst till just datasetkatalogens endpoint. Det verifierar inte hela katalogens paginering, events/occurrences, licensstatus för alla dataset, GDPR-filtrering eller rätt till kundvisning. Ingen snapshot eller produktionsimport har startats. Se [SLU-dokumentationen](slu-artdatabanken-artobservations.md) för fält, begränsningar och nästa steg.
