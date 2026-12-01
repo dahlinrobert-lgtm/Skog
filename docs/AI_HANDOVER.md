@@ -3731,3 +3731,16 @@ SLU:s skriftliga svar i ärende `#SLU[1003]:32533` (återgivet av användaren 20
 **Viktigt:** SOS:s dokumenterade `Minimum`-fältset innehåller `recordedBy` och `reportedBy`; därför krävs explicit fältallowlist och filtrering av identifierande fritext/projekt/mediafält före beständig lagring. Pseudonymisering är inte liktydigt med anonymisering. Skyddsklassade fynd och koordinater får inte kringgås.
 
 **Nästa konkreta steg:** spara originalmejlet och ordinarie API-villkor som rättighetsevidens; kontrollera API-prenumeration/nyckel; gör en read-only provhämtning för Artportalen och inspektera fält/licensmetadata. Kör därefter 30 dagars mätning av ändringar för Artportalen, iNaturalist Sverige och Biologg innan kadens och produktionssnapshot fastställs. Ingen kundvisning eller avisering före godkända GDPR-/källrättighetsgrindar.
+
+
+## 2026-12-01 – Ortnamn Edge Function deployad till Supabase testprojekt
+
+- Efter ny kontroll av de tre styrande dokumenten från GitHub main och liveinventering av Supabase-projektet `skogskoll-test` (`jdfekakdxmltaccslrkp`, region `eu-west-1`, `ACTIVE_HEALTHY`) deployades `search-ortnamn`.
+- Supabase före deployment rapporterade inga Edge Functions. Deployment skapade funktionens version 1, status `ACTIVE`, med `verify_jwt=true`.
+- Deployad filuppsättning: `index.ts`, `_shared/search-ortnamn-handler.mjs`, `_shared/ortnamn-search.mjs`. Entry point importerar den delade handlern med korrekt relativ sökväg `./_shared/...`.
+- Efter deployment hämtades funktionen tillbaka från Supabase. Metadata och samtliga tre deployade filers innehåll verifierades mot GitHub main. Detta bekräftar att rätt kodversion finns i projektet.
+- **Inte verifierat ännu:** live-anrop med giltig användarsession, Auth-/Storage-integrationen, faktisk sökträff, CORS från en tillåten webborigin, och felhantering under verklig drift. Webbläsarklient är fortfarande inte ansluten. Ingen kundlansering.
+- Supabase dokumentation bekräftar att Edge Functions har standardvariablerna `SUPABASE_URL`, `SUPABASE_ANON_KEY` och `SUPABASE_SERVICE_ROLE_KEY` tillgängliga i legacy-key-konfigurationen. Koden använder dessa. Nyckelvärden har inte lästs ut eller skrivits till dokumentation.
+- CORS-allowlist `ORTNAMN_ALLOWED_ORIGINS` är ännu inte konfigurerad/verifierad. Funktionen avvisar alla requests med en Origin-header som inte finns i allowlisten. Sätt inte wildcard; ange endast den faktiska kundappens origin när den är beslutad.
+- Supabase Security Issues-kontrollen visar befintliga projektvarningar: RLS avstängt på `public.spatial_ref_sys` (critical), fyra SECURITY DEFINER-funktioner exekverbara för anon/authenticated, läckta lösenords-skydd avstängt, PostGIS i public och tre funktioner med muterbar search_path. Dessa är separata befintliga databasfrågor och ändrades inte i denna uppgift.
+- Nästa steg: fastställ tillåten origin, kontrollera att nödvändiga servermiljövariabler finns utan att exponera värden, kör live-smoketester med anonym/ogiltig/giltig JWT samt index-/Storage-fel, mät svarstid och minnesanvändning. Därefter dokumentera resultat och först senare anslut kund-UI.

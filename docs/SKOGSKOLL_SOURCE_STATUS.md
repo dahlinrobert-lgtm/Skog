@@ -85,3 +85,10 @@ Generera lokalt med:
 Kontrollera att rapporten är aktuell med:
 
     python data-platform/scripts/build_source_status_report.py --check
+
+
+## 2026-12-01 – Lantmäteriet Ortnamn: Edge Function deployad i testprojekt
+
+`search-ortnamn` är nu deployad i Supabase-projektet `skogskoll-test` (ref `jdfekakdxmltaccslrkp`), version 1, status `ACTIVE`, med JWT-verifiering aktiverad (`verify_jwt=true`). Efter deployment hämtades funktionen tillbaka och entrypoint, handler och delad sökmodul verifierades mot GitHub main.
+
+Detta är en teknisk testmiljödeployment, inte en kundlansering. Live-anrop med giltig användarsession, privat Storage-read, verklig sökrespons, CORS från tillåten origin och feltester återstår. CORS-allowlist är ännu inte konfigurerad/verifierad och kund-UI är fortsatt frånkopplat. Källans kommersiella villkor/attribution är bedömda för denna exakta produkt; kundvisning kräver fortfarande en separat produktmässig kontroll av användningsflöde och korrekt attribution.
