@@ -202,17 +202,21 @@ def run_probe(
     if hasattr(client, "headers"):
         client.headers.update({"User-Agent": USER_AGENT})
     try:
-        metadata = request_json(client, {"f": "pjson"}, post=False)
-        oid_field = metadata.get("objectIdField")
+        # The completed-harvest service has previously returned HTTP 400 for
+        # the layer-root ?f=pjson metadata request. Query metadata through the
+        # established /query endpoint instead; request only one lightweight
+        # record and keep all feature processing read-only.
+        metadata = request_json(client, {
+            "where": "1=0", "returnIdsOnly": "true",
+            "returnGeometry": "false", "f": "json",
+        }, post=False)
+        oid_field = metadata.get("objectIdField") or metadata.get("objectIdFieldName")
         if not isinstance(oid_field, str) or not oid_field:
             raise RuntimeError("Layer metadata has no objectIdField")
-        if metadata.get("geometryType") != "esriGeometryPolygon":
-            raise RuntimeError(f"Unexpected geometry type: {metadata.get('geometryType')!r}")
-        fields = metadata.get("fields")
-        if not isinstance(fields, list) or oid_field not in {
-            item.get("name") for item in fields if isinstance(item, dict)
-        }:
-            raise RuntimeError("ObjectID field is absent from layer field metadata")
+        # ArcGIS query-only responses can omit geometryType and fields.
+        # Enforce polygon semantics from each returned feature's rings in
+        # validate_feature(), rather than trusting optional layer metadata.
+        # ObjectID is subsequently checked against every requested ID.
         ids_before = read_inventory(client)
         selected = deterministic_sample(ids_before, sample_size)
         first = fetch_sample(client, selected, oid_field, batch_size, delay, sleep)
@@ -237,7 +241,7 @@ def run_probe(
             "layer_metadata": {
                 "name": metadata.get("name"),
                 "object_id_field": oid_field,
-                "geometry_type": metadata.get("geometryType"),
+                "geometry_type": metadata.get("geometryType", "validated_per_feature"),
                 "max_record_count": metadata.get("maxRecordCount"),
                 "current_version": metadata.get("currentVersion"),
                 "spatial_reference": 3006,
