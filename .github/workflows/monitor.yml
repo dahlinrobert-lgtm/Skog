@@ -11,7 +11,6 @@ on:
   schedule:
     - cron: "17 5 * * *"
 permissions:
-  administration: read
   contents: write
   pull-requests: write
 concurrency:
@@ -30,9 +29,14 @@ jobs:
       - name: Restore cumulative regional snapshot history
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RULESET_READ_TOKEN: ${{ secrets.REGIONAL_HISTORY_RULESET_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
+          if [ -z "${RULESET_READ_TOKEN:-}" ]; then
+            echo "Missing REGIONAL_HISTORY_RULESET_TOKEN (fine-grained token with repository Administration: read); refusing history writes."
+            exit 1
+          fi
           history_branch="regional-monitor-history"
           history_dir="$RUNNER_TEMP/regional-monitor-history"
           ruleset_list="$RUNNER_TEMP/history-rulesets.json"
