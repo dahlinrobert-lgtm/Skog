@@ -1,3 +1,12 @@
+## 2026-12-02 – PM-033: konservativ nationell kapacitets- och partitionsplan framtagen
+
+- Utgångspunkt: benchmark #13 verifierade 10 000/10 000 features i 100 batchar à 100; inventeringen var 1 385 484 ObjectID och stabil före/efter.
+- Linjär uppräkning av samplet ger cirka 14.57 GB okomprimerat och 2.69 GB gzip för hela inventeringen. Detta är ett osäkert planeringsestimat, inte verifierad nationell payloadstorlek; ObjectID-urvalet är inte geografiskt stratifierat.
+- Föreslagen arbetsindelning: 139 partitioner om högst 10 000 ID (138 × 10 000 + 5 484), batchstorlek fortsatt högst 100, totalt högst 13 855 batchar. Ingen nationell latest-publicering per partition.
+- Nuvarande workflow-timeout är 30 minuter och runner-temp är flyktig; en full insamling får inte köras som ett enda benchmarkjobb eller förlita sig på runner-temp för återupptagning.
+- **Nästa grind:** bekräfta rätt till tillfällig fullskalig hämtning/staging separat från rätt till permanent historik och kommersiell kundvisning. Därefter kan en isolerad partitionerings-/resume-prototyp byggas med varaktig, godkänd staging och fail-closed reconciliation.
+- Planen startar ingen nationell insamling, publicering eller schemaläggning. Gräsmyr-piloten är orörd.
+
 ## 2026-12-02 – PM-033: 10 000-feature live stagingbenchmark verifierad (run #13)
 
 - Manuell [Completed-harvest temporary staging benchmark #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) på `main` avslutades `success` (head `b35aa380a0dcd0a36f25a419ccefc8e40d216d2e`). Samtliga jobbsteg passerade: staging-/resume-tester, bounded read-only stagingbenchmark och metrics-only artifact upload.

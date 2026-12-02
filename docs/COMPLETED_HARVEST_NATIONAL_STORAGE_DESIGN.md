@@ -157,3 +157,51 @@ Rapporten innehåller antal och byte-/hashmått, inklusive separat uppskattning 
 PR-test på föregående kodcommit passerade; en efterföljande säkerhetsjustering som förbjuder staging inuti repot har en pågående CI-körning. Ingen livebenchmark har ännu körts. Detta är inte en nationell insamlare och skapar inga snapshots, manifest, latest-pekare eller kundlarm. Kör inte livebenchmark förrän villkoren för tillfällig bearbetning av källdata är bekräftade.
 
 **Nästa steg:** efter merge, kör manuellt med sample 1 000 / batch 100, granska mätetalrapporten och bedöm om större representativa urval behövs innan någon full nationell scanner byggs.
+
+
+## 11. PM-033 – konservativ kapacitets- och partitionsplan (2026-12-02)
+
+### 11.1 Mätdata och grov storleksmodell
+
+Den enda verifierade nationella payloadmätningen är benchmark #13: 10 000 av 1 385 484 inventerade ObjectID, 100/100 batchar à 100. Urvalet var jämnt fördelat över sorterade ObjectID. Det gav 105 132 026 okomprimerade byte och 19 388 607 gzip-byte.
+
+En enkel linjär uppräkning av just detta urval ger följande **planeringsestimat, inte uppmätt nationell storlek**:
+
+- cirka 14,565,873,991 okomprimerade byte (cirka 14.57 GB decimal / 13.57 GiB)
+- cirka 2,686,260,478 gzip-byte (cirka 2.69 GB decimal / 2.50 GiB)
+- cirka 10.27 KiB okomprimerat respektive 1.89 KiB komprimerat per feature i samplet
+
+Osäkerheten är betydande: urvalet är baserat på sorterade ObjectID, inte ett stratifierat geografiskt urval eller en fullständig fördelning av polygonstorlekar. Objektstorlekar kan vara skeva och korrelerade med ID. Dimensionera därför inte lagring, kostnad eller körtid enbart efter dessa extrapolationer. Lägg minst 2x preliminär arbetsmarginal i kapacitetsdiskussionen tills mer representativa mätningar finns; detta är en planeringsmarginal, inte ett uppmätt behov.
+
+### 11.2 Föreslagen arbetsindelning
+
+- Behåll API-batchstorlek 100 som initialt tak, eftersom detta är den storlek som liveverifierats.
+- Dela den stabilt sorterade inventeringen i högst 10 000 ObjectID per arbets-partition. Med inventeringen 1 385 484 innebär det 139 partitioner: 138 med 10 000 och en sista med 5 484 objekt.
+- Detta motsvarar högst 13 855 batchanrop om varje batch innehåller 100 ID.
+- Varje partition ska få ett deterministiskt ID och fingerprint bundet till source/layer, inventeringshash, ObjectID-fält, partitioneringsversion, partitionens exakta ID-hash, fälturval och output-SR.
+- Partitionerna är en arbets- och återupptagningsgräns, inte en publiceringsgräns. Ingen partition får publiceras separat som nationellt latest.
+- Kör inte 139 partitioner parallellt som standard. Börja sekventiellt eller med uttryckligen begränsad samtidighet efter separat mätning av källans belastning, svarstider, 429/5xx och retry-beteende.
+
+### 11.3 Körningsmodell och checkpoint
+
+1. Ta två kompletta ObjectID-inventeringar och kräv identiskt sorterat ID-set och SHA-256 innan partitionering.
+2. Skapa ett unikt run-ID och ett immutable run-manifest som listar samtliga partition-ID:n, exakta ID-hashar, förväntat antal och fingerprint.
+3. Skriv varje batch atomiskt till run-scoped staging; efter skrivning läs tillbaka gzip-filen, kontrollera exakt ordnad ID-lista, antal, byte och SHA-256.
+4. Checkpointa endast verifierade batchar. Återupptagning måste kontrollera både fingerprint och filhashar; saknad, extra eller korrupt fil ska stoppa eller återhämtas genom ny hämtning, aldrig markeras färdig.
+5. Efter varje partition: verifiera unionen av returnerade ID mot partitionens exakta begärda ID-set och redovisa dubbletter mellan partitioner som fel.
+6. Efter samtliga partitioner: gör en ny full inventering och kräv samma ID-set/hash. Stäm av nationellt union-ID-set mot den första inventeringen; missing, unexpected och duplicate ska alla vara noll.
+7. Endast därefter kan en separat arkiv-/deltafas övervägas. Ingen publicering, latest-uppdatering eller larm ingår i denna plan.
+
+### 11.4 Timeout, lagring och operativ kapacitet
+
+Nuvarande manuella workflow har 30 minuters job-timeout och kör en benchmark om 10 000 features. En full körning med 13 855 batchar får **inte** läggas in som en enda motsvarande jobbkörning utan separat mätning och timeout-/resume-design. Använd partition-jobb med tydliga gränser och möjlighet att återuppta, men håll samtidigheten låg tills källans kapacitet är uppmätt. Runner-temp är flyktig; det är lämpligt för benchmark men inte tillräckligt för en återupptagbar nationell körning över flera jobb/runners. Varaktig staging kräver en godkänd lagringsplats och rättighetsbedömning innan implementation.
+
+### 11.5 Grindar före implementation och livekörning
+
+- Bekräfta skriftligt att villkoren täcker den tillfälliga fullständiga hämtningen och staging av detta lager; 10k-benchmarken är inte automatiskt ett tillstånd för 1,385m objekt.
+- Bedöm separat rätten till permanent historisk lagring, deltaarkiv, kommersiell användning och kundvisning.
+- Fastställ varaktig run-scoped staging, retention, kryptering, identitet/RBAC, readback och återställning.
+- Bygg syntetiska tester för partitionering, saknade/extra/dubbla ID, korrupt batch, avbruten partition, resume och att ingen partiell körning flyttar latest.
+- Gör först en mellanliggande read-only mätning på flera oberoende/stratifierade delurval eller hela mindre partitionsprov, och redovisa storleksfördelning (median, p90/p95, max) i stället för enbart medelvärde.
+
+**Beslut:** detta är en design- och kapacitetsplan. Den startar inte full nationell insamling, skapar ingen permanent lagring och ändrar inte Gräsmyr-piloten.
