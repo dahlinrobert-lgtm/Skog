@@ -222,3 +222,22 @@ Skog ska utvecklas till en dataplattform med verifierad nationell insamling för
 
 ### Första konkreta bevispunkt
 Den kompletta Gräsmyr 10 km-snapshoten för planerade avverkningsanmälningar från 2026-11-22 är arkiverad genom PR #524. Manifestet visar 165/165 ID:n/geometrier, stabil ID-inventering och complete_scan=true. Detta är en komplett pilotobservation, inte nationell täckning eller en jämförbar tidsserie. Nästa steg är observation nummer två.
+
+
+## Fas 6 – AI Business & Growth (framtida, efter produktgrindar)
+
+Syftet är att bygga en kontrollerad förmåga att validera marknaden, hitta relevanta kunder, sälja ett verifierat erbjudande och utveckla kundrelationer. Detta är ett framtida spår och ändrar inte ordningen eller acceptanskriterierna för M1–M5.
+
+Föreslagen logisk organisation:
+- **AI Business Manager:** samordnar affärsmål, plan, prioriteringar och rapportering.
+- **Sales Agent:** segmentering, prospekteringsunderlag, kvalificering och säljpipeline.
+- **Marketing Agent:** positionering, SEO, innehåll, kampanjutkast och kanalutvärdering.
+- **Customer Success Agent:** onboarding, FAQ, feedback och retention.
+- **Business Analyst:** tratt, konvertering, intäkter, kundanskaffningskostnad och retention.
+
+Rollerna ska i första hand återanvända projektets befintliga agent-/projektledarstruktur och behöver inte bli separata tjänster.
+
+**Grindar:** börja med intern planering och manuellt godkända utkast. Marknadsvalidering och kundintervjuer får starta efter separat beslut. Pilotförsäljning och lansering kräver verifierad produktfunktionalitet, källspecifika rättigheter för exakt kundvisning, säker kundåtkomst, villkor, integritet, support och beslutad kostnadsram.
+
+Ingen scraping, extern kontakt, publicering, annonsbudget, CRM-integration, prissättning eller autonom kommunikation aktiveras av att fasen dokumenteras. Se [AI_BUSINESS_GROWTH_PLAN.md](AI_BUSINESS_GROWTH_PLAN.md) och backloggpost PM-032.
+
