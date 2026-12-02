@@ -95,7 +95,7 @@ def response_summary(payload: dict[str, Any], requested_id: int | None) -> dict[
         "feature_list_present": True,
         "returned_count": len(features),
         "matching_id_count": returned_ids.count(str(requested_id)) if requested_id is not None else None,
-        "returned_ids": returned_ids[:25],
+        "returned_ids": returned_ids,
         "exceeded_transfer_limit": payload.get("exceededTransferLimit", False),
         "error": None,
     }
