@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import gzip
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,9 +47,6 @@ class FakeSession:
 
 class StagingBenchmarkTests(unittest.TestCase):
     def test_cli_script_imports_sibling_probe_module(self):
-        import subprocess
-        import sys
-
         script = Path(__file__).resolve().parents[1] / "scripts" / "benchmark_completed_harvest_staging.py"
         result = subprocess.run(
             [sys.executable, str(script), "--help"],
