@@ -1,3 +1,13 @@
+## 2026-12-02 – PM-033: provider-kontrakt för varaktig staging (under PR)
+
+- Separat branch `feat/pm033-durable-staging-provider-contract` introducerar `scripts/completed_harvest_staging_provider.py` och syntetiska kontraktstester.
+- Kontraktet definierar oföränderlig körningsidentitet (källa, plan-/inventerings-/schemafingerprint och partitionsversion), batchnycklar, receipts med storlek/SHA-256 samt ett `DurableStagingProvider`-protokoll.
+- Krav på framtida adapter: atomisk create-only batchcommit, identiska retries idempotenta, konflikter avvisade, read-after-write verifiering, atomiska compare-and-swap checkpoints och synlighet endast efter full commit.
+- Syntetiska tester täcker avbruten skrivning utan synlig batch, idempotens, konflikt vid overwrite, korrupt readback, checkpoint-CAS, hash och avvisad resume vid ändrad plan/schema.
+- **Viktig gräns:** endast protokoll, valideringshjälpare och in-memory testfixture. Ingen Azure-/Blob-/filsystemadapter, ingen nätverksåtkomst, ingen verklig payload, ingen workflowintegration och ingen publicering/latest.
+- Nästa steg efter CI: granska kontraktet och först därefter välja separat godkänd lagringsbackend. Tillfällig fullskalig bearbetning och lagringsplats måste vara klarlagda innan verklig payload får skrivas. Permanent historik, kommersiell användning och kundvisning är separata rättighetsbeslut.
+- PR ska invänta granskning/merge; Gräsmyr-piloten och befintliga arkiv lämnas orörda.
+
 ## 2026-12-02 – PM-033: partitionsprototypen mergad och CI verifierad (PR #930)
 
 - PR [#930](https://github.com/dahlinrobert-lgtm/Skog/pull/930) är mergad i `main` med merge commit `4ed28fa5ed794019d6a62374ec25f29dde0c3656`.
