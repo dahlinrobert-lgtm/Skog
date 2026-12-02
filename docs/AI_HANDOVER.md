@@ -1,3 +1,16 @@
+## 2026-12-02 – Nationellt planerade avverkningsanmälningar: arkivkedja liveverifierad efter PR #907
+
+- Nationell arkivkörning [#27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935593703) publicerade snapshoten `20261202T180727Z.json.gz`; data-PR [#907](https://github.com/dahlinrobert-lgtm/Skog/pull/907) mergades i main med merge commit `afacba6c0a7bcfb4b5012ee609cf827772e16d1d`.
+- Main-manifestet `data/national/latest-manifest.json` använder schema v2 och anger 133 809 poster, `complete_scan=true`, `inventory_stable=true`, två inventeringskontroller, 0 saknade efter retry, 0 dubbletter och 0 oväntade ID.
+- Snapshoten är `feature-delta-v1`, baserad på `20261129T001104Z.json.gz`: 1 916 added, 28 updated och 1 499 removed. Filen är 2 026 984 byte och dess SHA-256 är `2a05ac7824b5a012d81e5e6db5b1c9bd8a9771c55ae3bc8395e2d58892dd7d02`.
+- Manifestets kanoniska slutlägeshash är `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`; slutläget byggs från arkivkedjan (`reconstructed_from_archive_chain`), inte en separat latest-payload.
+- Read-only-audit [#29](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46946853587) och [#30](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46949847399) kördes efter merge på samma main-commit och avslutades `success`. Båda auditrapporterna har `status=ok`, `manifest_integrity.status=ok`, 5/5 giltiga daterade snapshots (2 fulla + 3 delta), `latest_matches_last_dated_snapshot=true`, 133 809 rekonstruerade poster, identisk kanonisk SHA-256 och `errors=[]`. Snapshotens deklarerade filstorlek och SHA-256 matchar faktisk fil.
+- Lagringsrapporten omfattar 303 262 056 komprimerade byte i daterade snapshots totalt (204 434 568 byte fullsnapshots; 98 827 488 byte delta). Det senaste deltat är cirka 1,93 MiB. Detta verifierar delta-kedjans integritet och aktuella rekonstruktion, men är inte skäl att gallra historik eller äldre fullsnapshots.
+- **Nästa konkreta steg:** behåll befintliga full-/delta-snapshots och Git-historik. Följ nästa nationella körning, granska dess fullständighetsdiagnostik och data-PR, och kontrollera att efterföljande audit åter ger matchande postantal/hash. Utvärdera separat framtida arkivlagring/checkpointstrategi utan att förväxla komprimeringsvinst i ett delta med total arkivkostnad.
+- Källans `removed`-antal är en skillnad mellan kompletta observationer och får inte ensamt tolkas som avverkning, avbokning eller historisk borttagning. Kommersiella villkor och kundvisning ändras inte av teknisk insamling eller audit.
+
+---
+
 ## 2026-12-02 – Nationellt planerade avverkningsanmälningar: read-only-diagnostik #3
 
 - PR [#905](https://github.com/dahlinrobert-lgtm/Skog/pull/905) är mergad i main (merge commit `8bc9e9f9a7f8b9e779cb1018337d27e5b9ec305c`). Utökad diagnostik [run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935157243) avslutades `success`; artefakt `missing-harvest-feature-id-diagnostics` (ID `15637078497`) granskad.

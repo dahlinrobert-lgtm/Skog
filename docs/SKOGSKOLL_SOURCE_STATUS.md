@@ -1,3 +1,12 @@
+## 2026-12-02 – Skogsstyrelsen planned-harvest-lager: nationell deltaarkivering verifierad
+
+- Efter merge av data-PR [#907](https://github.com/dahlinrobert-lgtm/Skog/pull/907) är main-manifestet schema v2 med en komplett och stabil nationell observation: 133 809 poster, två inventeringskontroller, 0 saknade efter retry, 0 dubbletter och 0 oväntade ID.
+- Daterad snapshot [20261202T180727Z.json.gz](https://github.com/dahlinrobert-lgtm/Skog/blob/main/data/national/snapshots/20261202T180727Z.json.gz) är ett delta från 2026-11-29 med 1 916 added, 28 updated och 1 499 removed. Storlek 2 026 984 byte; SHA-256 `2a05ac7824b5a012d81e5e6db5b1c9bd8a9771c55ae3bc8395e2d58892dd7d02`.
+- Read-only-audit [#29](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46946853587) och [#30](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46949847399) på main avslutades success. Båda rapporterade `status=ok`, 5/5 giltiga snapshots, 2 fulla + 3 delta, 133 809 rekonstruerade poster, matchande manifest-/snapshot-integritet och 0 fel. Kanonisk state SHA-256: `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
+- Arkivet omfattar i denna audit 303 262 056 komprimerade byte i daterade snapshots; deltafilerna står för 98 827 488 byte och fullsnapshots för 204 434 568 byte. Ett litet senaste delta innebär inte att historik kan tas bort.
+- **Operativ status:** teknisk nationell hämtning, delta-publicering och read-only-rekonstruktion är verifierade för observationen 2026-12-02. Kommersiell status är fortsatt `Villkorad` och kundvisning fortsatt `Inväntar lagerkontroll` enligt källregistret. Dessa rättighetsstatusar ändras inte av auditresultatet.
+- Bevara historik. Frånvaro mellan observationer och deltafältet `removed` får inte i sig generera avverknings-, avboknings- eller borttagningslarm.
+
 ## 2026-12-02 – Skogsstyrelsen planned-harvest-lager: diagnostik av inkonsistenta OBJECTID
 
 - Read-only-diagnostik run [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935157243) (efter merge av PR #905) visar att samtliga 69 OBJECTID som var olösta i national-monitor #26 nu saknas i aktuell `returnIdsOnly`-inventering (0/69). Inventeringen är stabil under diagnostiken: 133 809 ID och SHA-256 `7ebaf203479d2a3e35168870a058561112a641457a43e3194ea8d6033c71be02`.
