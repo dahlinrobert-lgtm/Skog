@@ -1,3 +1,15 @@
+## 2026-12-02 – Nationellt planerade avverkningsanmälningar: read-only-diagnostik #3
+
+- PR [#905](https://github.com/dahlinrobert-lgtm/Skog/pull/905) är mergad i main (merge commit `8bc9e9f9a7f8b9e779cb1018337d27e5b9ec305c`). Utökad diagnostik [run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935157243) avslutades `success`; artefakt `missing-harvest-feature-id-diagnostics` (ID `15637078497`) granskad.
+- Run #3 inventerade 133 809 ID före och efter med identisk SHA-256 `7ebaf203479d2a3e35168870a058561112a641457a43e3194ea8d6033c71be02`.
+- **Samtliga 69 OBJECTID från national-monitor #26 saknas i den aktuella inventeringen (0/69 finns kvar).** `where OBJECTID IN (...)` utan geometri returnerade 0 features både via GET och POST. Alla 64 automatiskt valda kontroll-ID finns i inventeringen och returnerade korrekt en feature vardera i samtliga fyra kombinationer (GET/POST × GeoJSON/ArcGIS JSON).
+- Detta ger stark evidens för att de 69 gamla OBJECTID har utgått ur källans nuvarande inventering mellan körningarna, inte att den aktuella query-metoden generellt misslyckas för dessa ID. **Det bevisar inte varför källan tog bort ID:na och får inte tolkas som att objekten är avverkade, avbokade eller historiskt borttagna.** Källans inventering kan ändras över tid.
+- Diagnostikkörningen var read-only: inga snapshots, manifest, arkivobjekt, kunddata eller larm skrevs.
+- **Nästa konkreta steg:** kör en ny fullständig [Nationwide planned harvest archive](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-monitor.yml) mot aktuell inventering. Verifiera att 133 809 (eller den nya vid körningstillfället aktuella inventeringen) samtliga hämtas, att två ID-inventeringar är identiska inom körningen, att v2 full-/delta-kedjan rekonstrueras och att audit/hash/postantal godkänns. Granska data-PR innan merge. Om ny körning åter misslyckas: jämför endast den körningens olösta ID med dess egen inventering och artefakt; återanvänd inte de 69 föråldrade ID:n som aktuella fel.
+- Bevara fail-closed-skyddet och all historik. Frånvaro i senare inventering får inte i sig generera raderings-/avverkningslarm.
+
+---
+
 ## 2026-12-02 – Nationellt planerade avverkningsanmälningar: kompletterad read-only-diagnostik
 
 - National-monitor run [#26](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46932650149) hämtade 133 737 av 133 806 inventerade features; 69 OBJECTID kunde inte hämtas efter retries. Körningen stoppade fail-closed före snapshot/manifest/arkivpublicering.
