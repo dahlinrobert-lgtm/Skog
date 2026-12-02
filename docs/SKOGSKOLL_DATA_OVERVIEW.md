@@ -4,7 +4,7 @@
 - PR [#932](https://github.com/dahlinrobert-lgtm/Skog/pull/932) är mergad i main, merge commit `849caf40a0264906959da581e962b96bbcd720c0`.
 - Backend-neutralt `DurableStagingProvider`-protokoll definierar körningsidentitet, batchnycklar, SHA-256/byte-receipts, readback-verifiering och atomisk checkpoint-CAS.
 - PR-headens Snapshot storage tests och Customer UI tests avslutades båda `success`: [snapshot #46984798988](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46984798988), [UI #46984798778](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46984798778).
-- Merge-commitens tre kontroller var fortfarande pågående vid senaste kontroll; följ upp dem innan slutlig CI-status fastställs.
+- Efter merge avslutades merge-commitens tre kontroller med `success`: [snapshot #46985148829](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46985148829), [UI #46985149078](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46985149078) och [Pages build #46985146755](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46985146755).
 - Endast protokoll och syntetisk in-memory testfixture. Ingen faktisk lagringsadapter, Azure-resurs, källdata/payload, workflowintegration eller nationell import.
 - Resume kräver exakt samma logiska run-ID, källa, planfingerprint, inventeringshash, schemafingerprint och partitionsversion. Fel/mismatch ska stoppa körningen.
 - Detta är inte bevis på backend-atomik eller rätt till tillfällig fullskalig bearbetning. Lagringsplats och bearbetningsvillkor måste godkännas innan verklig payloadlagring.
