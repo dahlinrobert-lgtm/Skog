@@ -1,3 +1,13 @@
+## 2026-12-02 – Nationellt planerade avverkningsanmälningar: kompletterad read-only-diagnostik
+
+- National-monitor run [#26](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46932650149) hämtade 133 737 av 133 806 inventerade features; 69 OBJECTID kunde inte hämtas efter retries. Körningen stoppade fail-closed före snapshot/manifest/arkivpublicering.
+- Read-only-diagnostik [run #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46934366966) testade alla 69 ID med GET/POST och GeoJSON/ArcGIS JSON: 276 förfrågningar, HTTP 200 men tom feature-lista i samtliga. ID-inventeringen var stabil före/efter (133 806 och SHA-256 `dcac4dd7cd3d50b3ae566bd543e2f6969ff3e5049098e38aed8e805c78828df1`). Inga närliggande kontroll-ID skickades i denna första diagnos.
+- Diagnostikrapportens `status=complete` betyder att diagnostikkörningen och inventeringsavstämningen slutfördes; det betyder inte att de saknade features återfanns.
+- **Nästa steg:** PR med utökad read-only-diagnostik testar `where OBJECTID IN (...)` utan geometri i GET/POST, verifierar om fel-ID fortfarande ingår i aktuell ID-inventering och väljer automatiskt närmaste existerande OBJECTID på var sida om varje ID-kluster som kontroll. Ingen ändring av national-monitor-insamling eller arkivdata ingår.
+- Bevara fail-closed-skyddet. Saknade features får inte hoppas över, och ofullständigt uttag får inte skapa snapshot, manifest, historikhändelser eller kundlarm.
+
+---
+
 ## 2026-12-02 – Nationellt avverkningsarkiv: delta-kedjan auktoritativ efter PR #891
 
 - PR [#891](https://github.com/dahlinrobert-lgtm/Skog/pull/891) mergades 2026-12-02 10:19:01 UTC (11:19 svensk tid), merge commit `68586790c5337a02519b993932fbe02913536a60`.
