@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Read-only diagnostics for OBJECTIDs that failed in a nationwide harvest scan.
+"""Read-only diagnostics for OBJECTIDs missing from a nationwide harvest scan.
 
-The tool rechecks explicitly supplied IDs using GeoJSON and ArcGIS JSON, in both
-GET and POST form, and compares small neighbour controls. It never writes
-snapshots, manifests, archive files, customer data, or alerts.
+Checks failed IDs individually through objectIds (GeoJSON and ArcGIS JSON, GET
+and POST), checks the whole failed-ID set through an OBJECTID IN query without
+geometry, and tests automatically selected neighbouring source IDs as controls.
+No archive, snapshot, manifest, customer data, or alert is written.
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ LAYER = (
 )
 QUERY_URL = LAYER + "/query"
 TIMEOUT = (20, 120)
-USER_AGENT = "Skogskoll-PM023-Missing-ID-Diagnostics/1.0"
+USER_AGENT = "Skogskoll-PM023-Missing-ID-Diagnostics/1.1"
 
 
 def canonical_hash(value: Any) -> str:
@@ -29,20 +30,11 @@ def canonical_hash(value: Any) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def request_json(
+def request_params(
     session: requests.Session,
-    object_id: int,
-    response_format: str,
+    params: dict[str, str],
     method: str,
 ) -> tuple[dict[str, Any], int]:
-    params = {
-        "objectIds": str(object_id),
-        "outFields": "*",
-        "returnGeometry": "true",
-        "returnTrueCurves": "false",
-        "outSR": "4326",
-        "f": response_format,
-    }
     if method == "POST":
         response = session.post(QUERY_URL, data=params, timeout=TIMEOUT)
     elif method == "GET":
@@ -58,7 +50,27 @@ def request_json(
     return payload, response.status_code
 
 
-def response_summary(payload: dict[str, Any], requested_id: int) -> dict[str, Any]:
+def request_json(
+    session: requests.Session,
+    object_id: int,
+    response_format: str,
+    method: str,
+) -> tuple[dict[str, Any], int]:
+    return request_params(
+        session,
+        {
+            "objectIds": str(object_id),
+            "outFields": "*",
+            "returnGeometry": "true",
+            "returnTrueCurves": "false",
+            "outSR": "4326",
+            "f": response_format,
+        },
+        method,
+    )
+
+
+def response_summary(payload: dict[str, Any], requested_id: int | None) -> dict[str, Any]:
     features = payload.get("features")
     if not isinstance(features, list):
         return {
@@ -82,14 +94,14 @@ def response_summary(payload: dict[str, Any], requested_id: int) -> dict[str, An
     return {
         "feature_list_present": True,
         "returned_count": len(features),
-        "matching_id_count": returned_ids.count(str(requested_id)),
-        "returned_ids": returned_ids[:10],
+        "matching_id_count": returned_ids.count(str(requested_id)) if requested_id is not None else None,
+        "returned_ids": returned_ids[:25],
         "exceeded_transfer_limit": payload.get("exceededTransferLimit", False),
         "error": None,
     }
 
 
-def read_inventory(session: requests.Session) -> tuple[int | None, str | None]:
+def read_inventory(session: requests.Session) -> tuple[list[int], str]:
     response = session.get(
         QUERY_URL,
         params={"where": "1=1", "returnIdsOnly": "true", "returnGeometry": "false", "f": "json"},
@@ -105,35 +117,61 @@ def read_inventory(session: requests.Session) -> tuple[int | None, str | None]:
     ids = sorted(int(value) for value in values)
     if len(ids) != len(set(ids)):
         raise RuntimeError("ArcGIS returned duplicate IDs")
-    return len(ids), canonical_hash(ids)
+    return ids, canonical_hash(ids)
+
+
+def select_neighbour_controls(inventory_ids: list[int], failed_ids: list[int]) -> list[int]:
+    """Select nearest present source IDs immediately outside each failed-ID cluster."""
+    available = set(inventory_ids)
+    failed = sorted(set(failed_ids))
+    clusters: list[list[int]] = []
+    for oid in failed:
+        if not clusters or oid - clusters[-1][-1] > 100:
+            clusters.append([oid])
+        else:
+            clusters[-1].append(oid)
+    controls: set[int] = set()
+    for cluster in clusters:
+        lower = [oid for oid in inventory_ids if oid < cluster[0]]
+        upper = [oid for oid in inventory_ids if oid > cluster[-1]]
+        if lower:
+            controls.add(lower[-1])
+        if upper:
+            controls.add(upper[0])
+    return sorted(controls - set(failed) & available)
 
 
 def run(ids: list[int], neighbours: list[int]) -> dict[str, Any]:
     session = requests.Session()
     session.headers.update({"User-Agent": USER_AGENT})
     try:
-        before = read_inventory(session)
-        checked = sorted(set(ids) | set(neighbours))
+        inventory_before, hash_before = read_inventory(session)
+        inventory_set = set(inventory_before)
+        auto_neighbours = select_neighbour_controls(inventory_before, ids)
+        controls = sorted((set(neighbours) | set(auto_neighbours)) - set(ids))
+        checked = sorted(set(ids) | set(controls))
         observations: list[dict[str, Any]] = []
+
         for oid in checked:
             requested = oid in ids
             for fmt in ("geojson", "json"):
                 for method in ("POST", "GET"):
                     try:
                         payload, status_code = request_json(session, oid, fmt, method)
-                        summary = response_summary(payload, oid)
                         observations.append({
                             "object_id": oid,
                             "requested_failure_id": requested,
+                            "probe": "objectIds_with_geometry",
                             "format": fmt,
                             "method": method,
                             "http_status": status_code,
-                            **summary,
+                            **response_summary(payload, oid),
                         })
                     except Exception as exc:
                         observations.append({
                             "object_id": oid,
                             "requested_failure_id": requested,
+                            "probe": "objectIds_with_geometry",
                             "format": fmt,
                             "method": method,
                             "http_status": None,
@@ -144,25 +182,71 @@ def run(ids: list[int], neighbours: list[int]) -> dict[str, Any]:
                             "exceeded_transfer_limit": None,
                             "error": f"{type(exc).__name__}: {exc}",
                         })
-        after = read_inventory(session)
+
+        where_results: list[dict[str, Any]] = []
+        if ids:
+            where_clause = "OBJECTID IN (" + ",".join(str(oid) for oid in sorted(set(ids))) + ")"
+            for method in ("POST", "GET"):
+                try:
+                    payload, status_code = request_params(
+                        session,
+                        {
+                            "where": where_clause,
+                            "outFields": "OBJECTID",
+                            "returnGeometry": "false",
+                            "f": "json",
+                        },
+                        method,
+                    )
+                    summary = response_summary(payload, None)
+                    returned = {
+                        int(value) for value in summary["returned_ids"]
+                        if value not in ("<malformed>", "<missing>") and str(value).isdigit()
+                    }
+                    where_results.append({
+                        "probe": "where_objectid_in_without_geometry",
+                        "method": method,
+                        "http_status": status_code,
+                        **summary,
+                        "matched_failed_ids": len(returned & set(ids)),
+                        "missing_failed_ids": sorted(set(ids) - returned),
+                    })
+                except Exception as exc:
+                    where_results.append({
+                        "probe": "where_objectid_in_without_geometry",
+                        "method": method,
+                        "http_status": None,
+                        "error": f"{type(exc).__name__}: {exc}",
+                    })
+
+        inventory_after, hash_after = read_inventory(session)
+        stable = (len(inventory_before), hash_before) == (len(inventory_after), hash_after)
         return {
-            "schema_version": 1,
-            "status": "complete" if before == after else "source_inventory_changed",
+            "schema_version": 2,
+            "status": "complete" if stable else "source_inventory_changed",
             "mode": "read_only_missing_feature_id_diagnostics",
             "checked_at_utc": datetime.now(timezone.utc).isoformat(),
             "layer_url": LAYER,
             "source_inventory": {
-                "id_count_before": before[0],
-                "id_sha256_before": before[1],
-                "id_count_after": after[0],
-                "id_sha256_after": after[1],
-                "stable": before == after,
+                "id_count_before": len(inventory_before),
+                "id_sha256_before": hash_before,
+                "id_count_after": len(inventory_after),
+                "id_sha256_after": hash_after,
+                "stable": stable,
+                "failed_ids_present_in_inventory": len(set(ids) & inventory_set),
+                "failed_ids_absent_from_inventory": sorted(set(ids) - inventory_set),
+                "automatic_neighbour_controls": auto_neighbours,
             },
-            "method": "single OBJECTID request using GET and POST, GeoJSON and ArcGIS JSON",
-            "failure_id_count": len(ids),
-            "neighbour_control_count": len(neighbours),
-            "request_count": len(observations),
+            "method": (
+                "individual objectIds with geometry in GET/POST and GeoJSON/JSON; "
+                "batch where OBJECTID IN without geometry in GET/POST; "
+                "nearest existing source IDs outside each failed-ID cluster as controls"
+            ),
+            "failure_id_count": len(set(ids)),
+            "neighbour_control_count": len(controls),
+            "request_count": len(observations) + len(where_results),
             "observations": observations,
+            "where_query_observations": where_results,
             "safety": {
                 "source_reads_only": True,
                 "snapshots_written": False,
@@ -193,7 +277,7 @@ def main() -> None:
         "--neighbours",
         type=parse_ids,
         default=[],
-        help="Optional nearby control IDs (comma-separated)",
+        help="Optional extra control IDs (comma-separated); nearest valid controls are selected automatically",
     )
     args = parser.parse_args()
     report = run(args.ids, args.neighbours)
