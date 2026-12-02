@@ -60,6 +60,7 @@ jobs:
           delete-branch: true
           add-paths: |
             data/samrad_latest.json
+            data/samrad_latest_manifest.json
             data/samrad_snapshots
             data/completed_latest.json
             data/snapshots
