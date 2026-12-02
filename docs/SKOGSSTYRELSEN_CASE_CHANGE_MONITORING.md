@@ -91,7 +91,7 @@ PR-checken [run #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45031
 - Alla jobb/steg passerade, inklusive tester, Samrådinsamling, completed-harvest snapshot, planned-harvest probe, skapande av snapshot-PR och artifact-uppladdning.
 - Automatiska data-PR:n är [PR #491](https://github.com/dahlinrobert-lgtm/Skog/pull/491), öppen och mergebar men ännu inte mergad. Den innehåller `data/samrad_latest.json`, `data/completed_latest.json` samt två nya komprimerade snapshotfiler. Granska PR:n manuellt innan merge.
 - Samråd, Gräsmyr-pilotens 10 km cirkulära scope: points 0; lines 20 hämtade i envelope, 11 kvar efter exakt cirkelfilter; areas 14 hämtade i envelope, 12 kvar efter exakt cirkelfilter. Status success för samtliga lager. Snapshot: `data/samrad_snapshots/samrad_20261122T143240Z.json.gz` (401 155 byte); scope hash `9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a`.
-- Utförda avverkningar: 1 631 objekt i aktuell fullständig kontroll inom 10 km-scope. Ingen baseline; 0 nya, 0 saknade och 0 geometriändrade ID:n. Arkivfilen `completed_20261122T143240Z.geojson.gz` är en delta på 479 byte med 0 tillagda/uppdaterade/borttagna objekt; detta betyder oförändrat läge, inte att lagret är tomt. Full komprimerad motsvarighet uppskattades till 6 217 406 byte.
+- Utförda avverkningar: 1 631 objekt i aktuell fullständig kontroll inom 10 km-scope. Föregående latest fanns (`baseline=false`), så jämförelsen gjordes mot föregående snapshot; 0 nya, 0 saknade och 0 geometriändrade ID:n. Arkivfilen `completed_20261122T143240Z.geojson.gz` är en delta på 479 byte med 0 tillagda/uppdaterade/borttagna objekt; detta betyder oförändrat läge, inte att lagret är tomt. Full komprimerad motsvarighet uppskattades till 6 217 406 byte.
 - Planerade avverkningsanmälningar: read-only-probe lyckades men är uttryckligen inte fullständig. Källan rapporterade 132 594 poster; proben läste 300 poster (3 sidor), capped=true, complete_scan=false, ca 0,0754 % av lagret. Den får inte användas som fullständig historik eller larmunderlag.
 - Probe-artifact: `skogsstyrelsen-monthly-source-audit-45033322810`, artifact ID 14758965735, SHA-256 `c7a63d038d180ace683e90f086b790857b63f9adfe293cf93506805516c987de`.
 - **Verifieringsstatus:** den nya PR-baserade publiceringsvägen är nu verifierad eftersom körningen skapade PR #491. Snapshotinnehållet är ännu inte beständigt i `main`; det sker först efter manuell granskning och merge av PR #491. Planerade avverkningsanmälningar är fortfarande endast en begränsad probe.
@@ -106,3 +106,21 @@ PR-checken [run #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45031
 - Publiceringskedjan via separat snapshot-PR är därmed verifierad för denna pilotkörning. Detta verifierar inte ännu flera månaders jämförbarhet.
 - Planerade avverkningsanmälningar är fortfarande endast 300 poster av cirka 132 594 i en bounded probe; fullständig paginerad snapshot saknas.
 - Nästa steg: verifiera ArcGIS edit tracking/datumfält och bygga en komplett paginerad snapshot med tydlig fullständighetskontroll för planerade avverkningsanmälningar.
+
+
+## 2026-12-02 – nästa schemalagda månadskontroll (run #36)
+
+- [Actions run #36](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46810195203) var `schedule`, `completed/success`, start 2026-12-02 04:29:17 UTC. Alla steg passerade. Senaste manuella `workflow_dispatch` för detta workflow är fortfarande run #6.
+- Cron är `17 7 1 * *`; run #36 startade cirka 21 timmar efter den avsedda tidpunkten 2026-12-01 07:17 UTC. Fördröjningen är noterad men ingen rotorsak är fastställd.
+- [Data-PR #885](https://github.com/dahlinrobert-lgtm/Skog/pull/885) skapades och är öppen. Den innehåller två latest-JSON och två nya gzip-snapshots.
+- Samråd: Gräsmyr 10 km, scope hash `9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a`; points 0; lines 18 i envelope/9 inom exakt cirkel; areas 14 i envelope/12 inom exakt cirkel.
+- Utförda avverkningar: 1 631; jämförbart mot föregående snapshot, 0 nya/0 saknade/0 geometriändrade. Delta `completed_20261202T043014Z.geojson.gz`, 479 byte, format `completed-feature-delta-v1`, bas `completed_20261129T151747Z.geojson.gz`; tom delta betyder oförändrat observerat läge.
+- Planerade avverkningsanmälningar: 133 654 uppskattade poster i källan, 300 hämtade, tre sidor, `capped=true`, `complete_scan=false`. Inte fullständig scan.
+- Artifact [15569529869](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46810195203/artifacts/15569529869) är 2 097 byte och dess ZIP-SHA-256 verifierades som `22f06def5ee8dab28604bf24b7975387982ad4ee3bc14d79312783d4585cc0e8`.
+- Arkivjämförelse mellan PR-bas och PR-head: Samråd 29→30 och completed 772→773 filer; endast respektive nya daterade snapshot tillkom. Inga äldre filer togs bort eller ändrades.
+
+### Manifestavvikelse – åtgärd krävs före merge
+
+`collect_samrad.py` genererar `data/samrad_latest_manifest.json`, men månadskontrollens `create-pull-request.add-paths` inkluderar inte filen. Därför saknades manifestet i PR #491 och saknas även i PR #885. Manifestet på `main` är fortfarande daterat 2026-11-27 och pekar på den tidigare snapshoten. [Korrigerings-PR #886](https://github.com/dahlinrobert-lgtm/Skog/pull/886) lägger till manifestet i publiceringslistan och ett regressionstest. Mergning av PR #885 avvaktar ett aktuellt manifest med verifierad snapshotreferens, byteantal och SHA-256.
+
+**Tolkning:** `baseline=false` i completed_latest betyder att föregående latest fanns och att jämförelsen gjordes; det betyder inte att baseline saknades. Frånvaro av objekt i en senare kontroll är aldrig bevis på borttagning, avbokning eller utförd avverkning. Ingen kundvisning eller avisering aktiveras.
