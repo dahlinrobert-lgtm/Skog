@@ -1,9 +1,10 @@
-## 2026-12-02 – PM-033: 10 000-sample regressionfix efter CI-fel
+## 2026-12-02 – PM-033: 10 000-sample stagingbenchmarktak mergat
 
-- PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) visade samma rotfel i både stagingbenchmarktestet och snapshot storage tests: benchmarkens 10 000-sample anropade den återanvända `deterministic_sample()` i completed-batchproben, vars separata maxgräns avsiktligt är 1 000.
-- Korrigering: stagingbenchmarken använder nu egen deterministisk jämnt fördelad urvalslogik efter egen validering. Batchprobens befintliga 1 000-tak ändras inte. Samma sorterade ID, endpointsampling, checkpointfingerprint och reconciliationprincip behålls.
-- Ingen livehämtning startas av denna fix. Nästa steg är ny PR-CI för stagingworkflow och snapshot storage tests; först efter gröna kontroller och bekräftade tillfälliga bearbetningsvillkor kan manuell 10 000-benchmark övervägas.
-- Ingen produktionspublicering, permanent lagring, kundvisning eller larm. Gräsmyr-piloten är orörd.
+- PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) mergad i `main`, merge commit `b35aa380a0dcd0a36f25a419ccefc8e40d216d2e`.
+- Benchmarkens maxsample är 10 000; batchstorleken är fortsatt max 100. Batchprobens fristående 1 000-tak är oförändrat.
+- Alla tre PR-kontroller passerade på head `58ced72be23a13d19defd42233ab794adbc54fb6`: [stagingbenchmark #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285887), [snapshot storage #740](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285889), [customer UI #797](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285942).
+- 10 000-feature livebenchmark är inte körd. Kräver först bekräftelse av tillfälliga bearbetningsvillkor; workflowet körs manuellt och laddar endast upp mätetalrapport.
+- Ingen permanent arkivering, produktionspublicering, kundvisning eller larm. Gräsmyr-piloten påverkas inte.
 
 ## 2026-12-02 – PM-033: utökat tak för temporär stagingbenchmark till 10 000 (PR under arbete)
 
