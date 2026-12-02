@@ -40,14 +40,14 @@ jobs:
           history_branch="regional-monitor-history"
           history_dir="$RUNNER_TEMP/regional-monitor-history"
           ruleset_list="$RUNNER_TEMP/history-rulesets.json"
-          curl -fsS -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" \
+          curl -fsS -H "Authorization: Bearer ${RULESET_READ_TOKEN}" -H "Accept: application/vnd.github+json" \
             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/rulesets" -o "$ruleset_list"
           ruleset_id="$(jq -r '.[] | select(.name == "Protect-regional-monitor-history") | .id' "$ruleset_list" | head -n 1)"
           if [ -z "$ruleset_id" ]; then
             echo "Missing required Protect-regional-monitor-history ruleset; refusing history writes."
             exit 1
           fi
-          curl -fsS -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" \
+          curl -fsS -H "Authorization: Bearer ${RULESET_READ_TOKEN}" -H "Accept: application/vnd.github+json" \
             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/rulesets/${ruleset_id}" -o "$RUNNER_TEMP/history-ruleset.json"
           jq -e --arg ref "refs/heads/${history_branch}" '
             .enforcement == "active" and
