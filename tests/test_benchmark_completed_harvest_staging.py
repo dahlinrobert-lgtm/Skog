@@ -44,6 +44,20 @@ class FakeSession:
 
 
 class StagingBenchmarkTests(unittest.TestCase):
+    def test_cli_script_imports_sibling_probe_module(self):
+        import subprocess
+        import sys
+
+        script = Path(__file__).resolve().parents[1] / "scripts" / "benchmark_completed_harvest_staging.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--staging-root", result.stdout)
+
     def test_stages_batches_and_reports_sizes_without_feature_payload(self):
         with tempfile.TemporaryDirectory() as tmp:
             session = FakeSession()
