@@ -245,3 +245,27 @@ PR-kandidaten lägger till ett Python `Protocol`, datatyper och verifieringsfunk
 
 Nästa fas är att välja en godkänd backend och implementera en separat adapter med backend-specifika atomiska operationer, read-after-write och restore-/avbrottstester. Ingen riktig payload får lagras innan villkoren för tillfällig bearbetning och godkänd lagringsplats är dokumenterade. Permanent historik, kommersiell användning och kundvisning förblir separata beslut. Befintliga snapshots, Gräsmyr-piloten och latest-pekare ändras inte av denna kontraktsfas.
 
+
+
+## 14. PM-033: Azure Blob staging-adapter (syntetisk verifieringsfas, 2026-12-02)
+
+En isolerad implementation av `AzureBlobStagingProvider` finns i `scripts/azure_completed_harvest_staging_provider.py`. Den implementerar det backend-neutrala protokollet från PR #932 mot en containerklient som anroparen redan har auktoriserat.
+
+- Batchobjekt använder unika run-/partition-/batchnycklar, block-blob upload med `overwrite=False`, receiptmetadata och create-only-semantik. Identisk retry accepteras endast om både receipt och payloadbytes matchar.
+- Checkpoint skapas create-only och uppdateras med ETag-villkorad skrivning (`IfNotModified`) som compare-and-swap. Checkpointidentiteten är bunden till samma run-ID och får inte bytas.
+- Läsning kontrollerar receipt, byteantal och SHA-256. Listning begär metadata och exponerar endast batchar med `commit_state=complete`.
+- Adaptern skapar inte containern, ändrar inte RBAC, väljer inte lagringskonto och publicerar inte manifest/latest. Den accepterar en redan skapad/auktoriserad container client. Inga secrets, credentials eller resursnamn hårdkodas.
+
+### Verifieringsgräns
+
+Testsviten använder en syntetisk in-memory Azure-liknande containerfixture. Den verifierar kontraktslogik och simulerar create-only/ETag-beteende, men bevisar inte Azure-tjänstens faktiska atomik, konsistens, behörighetsmodell, nätverk eller restore. Ingen Azure-resurs har skapats eller kontaktats och ingen verklig Skogsstyrelsen-payload har skrivits.
+
+Befintlig Viltdata-implementation är endast ett mönster för create-only upload/readback/audit. Den använder en gemensam OIDC-identitet med Storage Blob Data Contributor på Storage Account-scope; detta är bredare än önskat och ska inte återanvändas automatiskt för PM-033. PM-033 behöver separat container och least-privilege-identitet/RBAC, helst containeravgränsad. Rättighetsgrinden för tillfällig fullskalig bearbetning kvarstår.
+
+### Nästa steg
+
+1. Kör PR-CI och granska adapterkod/tester.
+2. Om syntetiska tester passerar: genomför en separat Azure-infrastruktur- och identitetsdesign med containeravgränsad RBAC, nätverk, retention, versionering/immutability och restore.
+3. Gör ett explicit godkänt syntetiskt write/readback/audit/restore-test mot en separat testcontainer innan någon källdata används.
+4. Tillåt inte verklig payload förrän skriftliga villkor för tillfällig staging och godkänd lagringsplats är dokumenterade. Permanent historik, kommersiell användning och kundvisning är separata beslut.
+
