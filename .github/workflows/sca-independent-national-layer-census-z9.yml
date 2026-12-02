@@ -2,10 +2,6 @@ name: SCA independent national layer census z9
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/sca_national_independent_layer_census_z9.py"
-      - ".github/workflows/sca-independent-national-layer-census-z9.yml"
 
 permissions:
   contents: read
