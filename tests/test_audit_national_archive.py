@@ -97,9 +97,12 @@ class NationalArchiveAuditTests(unittest.TestCase):
             second = snapshot("2026-01-02T05:00:00Z", [feature(1, status="B"), feature(3)])
             write_gzip_json(data / "snapshots" / first_name, first)
             write_gzip_json(data / "snapshots" / second_name, create_delta(first, second, first_name))
+            # The old schema-v1 payload may remain during migration; schema v2
+            # must ignore it and validate the reconstructed archive head instead.
+            write_gzip_json(data / "latest.json.gz", first)
             write_reconstructed_manifest(data, second_name, second)
 
-            self.assertFalse((data / "latest.json.gz").exists())
+            self.assertTrue((data / "latest.json.gz").exists())
             report = audit_archive(data)
 
             self.assertEqual(report["status"], "ok")
