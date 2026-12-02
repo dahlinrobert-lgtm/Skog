@@ -1,4 +1,10 @@
-## 2026-12-02 – PM-033: stagingbenchmarkens maxsample 10 000 mergat
+## 2026-12-02 – PM-033: 10 000-feature stagingbenchmark verifierad
+
+- Run [#13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) avslutades `success` med `status=complete`. Urvalet var 10 000 features i 100 batchar à 100; samtliga batchar var kompletta.
+- Källinventeringen före/efter var identisk: 1 385 484 ObjectID och SHA-256 `beab64d858537563e599eb1e48b72f1d25e2af8840a79f446e62a90317041a96`.
+- Temporär staging omfattade 105 132 026 okomprimerade byte och 19 388 607 komprimerade byte. Endast mätetalrapporten laddades upp, inte featurepayload.
+- Resultatet avser ett urval om cirka 0,72 % av lagrets ID och är inte en full nationell featureinsamling eller arkivimport. Körningen skrev inga produktionssnapshots, manifest, latest-pekare, permanent historik, kunddata eller larm.
+- Nästa tekniska steg är att använda mätningen till en konservativ partitions- och kapacitetsplan, med separat grind för bearbetningsvillkor och permanent lagring.
 
 - PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) mergad i `main` (merge commit `b35aa380a0dcd0a36f25a419ccefc8e40d216d2e`).
 - Benchmarken accepterar nu max 10 000 features i max 100 batchar. Den egna deterministiska urvalslogiken är frikopplad från batchprobens separata maxgräns 1 000.
