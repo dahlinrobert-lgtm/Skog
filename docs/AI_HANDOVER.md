@@ -3939,3 +3939,47 @@ För att undvika att kodändringar oavsiktligt startar en full nationell insamli
 - **Avvikelse:** workflowets `collect_samrad.py` skriver `data/samrad_latest_manifest.json`, men `create-pull-request`-stegets `add-paths` saknar den sökvägen. PR #491 saknade därför manifestet, och PR #885 saknar det också. `main` har fortfarande manifestet från 2026-11-27 (`samrad_20261127T165048Z.json.gz`, 400 407 byte, SHA-256 `a1dbf827259537d4680af1f650ee483d5fea4331d8b82726fa9a444f8f505a2a`), medan PR #885:s nya snapshot är från 2026-12-02. Manifestets snapshotpekare och checksumma är alltså inaktuella för den nya latest-filen.
 - Isolerad korrigering finns i [PR #886](https://github.com/dahlinrobert-lgtm/Skog/pull/886): inkludera manifestet i `add-paths` och lägg till regressionstest. PR #885 ska inte mergas förrän ett aktuellt manifest följer med och matchar snapshotens sökväg, byteantal och SHA-256.
 - **Rättighetsgrind:** inga kundflöden, kundvisning eller aviseringar aktiveras. Frånvaro i snapshots används inte som bevis för borttagning, avbokning eller utförd avverkning.
+
+## 2026-12-02 – Regional monitor #647–649 och skydd av snapshot-historik
+
+**Körningar verifierade i GitHub Actions:**
+- [Regional monitor #647](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46773532244), schedule-event, avslutades `completed/success` 2026-12-02 00:17:15Z. Samtliga elva arbetssteg inklusive event bundle och uppdatering av snapshot-PR passerade.
+- [Regional monitor #648](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46775220964), push-event efter merge av PR #878, avslutades `completed/success` 2026-12-02 00:44:04Z. Samtliga arbetssteg passerade och PR #815 uppdaterades.
+- [Regional monitor #649](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46859910186), push-event, avslutades `completed/success`. Den uppdaterade senare samma PR #815.
+
+**Aktuell snapshotdata i PR #815 efter #649:**
+- Scope är fortsatt pilotområdet Gräsmyr, Nordmalings kommun, radie 10 km. Detta är inte nationell täckning.
+- Senaste planerade källa: 2026-12-02 10:19:58Z, 164 features; query status `ok`.
+- Senaste completed-källa: 2026-12-02 10:20:16Z, 1 631 features.
+- 388 planerade snapshots lästa; 0 oläsbara.
+- Completed-evidence: 387 snapshots, 376 jämförbara par och 10 par hoppades över på grund av saknat/ändrat query-scope. 1 631 completed-geometrier laddades.
+- Change analysis: 0 `likely_completed`, 25 `likely_partial`, 47 `follow_up_no_detection`, 35 `old_no_detection` och 57 `awaiting_evidence`. Dessa är analysklasser, inte verifierade avverkningsbeslut.
+- Event bundle v1: 206 observations, 185 events (164 planned-harvest notifications och 21 forest consultations), 206 evidence records, 8 relationships och 164 chains.
+- Senaste notification-history-output innehåller två `reappeared_or_newly_observed` (6571073 och 6571113) och en `not_returned` (6563359). `not_returned` är endast frånvaro i den jämförbara frågan och betyder inte avverkning, avregistrering, borttagning eller utgång. Ansökningsdatum härleds inte från återkomst.
+
+**Snapshot-PR och historikspärr – viktigt:**
+- [PR #815](https://github.com/dahlinrobert-lgtm/Skog/pull/815) är fortfarande öppen och mergeable; nuvarande head är `7f816126cca97779b9b3d5e9a587210bac787940`.
+- #648 skapade `data/snapshots/20261202T001814Z.json` och `data/snapshots/completed_20261202T001830Z.geojson.gz` i commit `d86554451ed897885704523f1f0e163a85ec1ed5`.
+- De två filerna finns inte på `main` eller i PR #815:s nuvarande branch efter #649, men går fortfarande att hämta från commit SHA `d865544...`.
+- #648/#649-loggarna visar att den återanvända PR-branchen force-uppdateras från en ny arbetsgren baserad på aktuell `main`. Vid #648 hade den befintliga automationsbranchen 41 commits ahead of main innan reset; efter reset innehöll den bara den nygenererade snapshot-committen. #649 ersatte sedan #648-head `d865544` med `7f816126`.
+- Det innebär att snapshotfiler som bara finns i en ännu inte mergad PR kan försvinna vid nästa körning. Det är en risk för förlorade mellanliggande observationer, även om själva workflowen avslutas success.
+- [Issue #893](https://github.com/dahlinrobert-lgtm/Skog/issues/893) spårar en säker kumulativ lösning och återställning av mellanliggande snapshots. **Merg:a inte PR #815 och skriv inte över relevanta refs innan historiken har reconcilerats.** Behåll principen att tidigare observationer och snapshot-payloads ska bevaras.
+
+## 2026-12-02 – National planned-harvest archive #25 fail-closed
+
+[Workflow run #25](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46859910164) startades av ett push-event. Testjobbet passerade; archive-jobbet misslyckades under `Fetch all planned notifications nationwide`.
+
+- Initial inventory: 133 708 IDs.
+- Hämtade: 133 703; olösta: 5 efter tre individuella försök vardera.
+- Samtliga fem gav `ArcGIS returned an empty feature list for this ID`: 6550372, 6550670, 6565546, 6571201 och 6572040.
+- Diagnostikartefakt: [national-scan-failure-diagnostics](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46859910164/artifacts/15592614576), 25 881 byte.
+- `final_inventory_check=not_run_after_unresolved_feature_retries`.
+- Säkerhetsflaggor: `archive_changed=false`, `manifest_written=false`, `snapshot_written=false`, `customer_data_written=false`, `alerts_published=false`, `last_known_good_data_preserved=true`.
+
+Detta är en korrekt fail-closed-failure; ingen ofullständig nationell arkivversion publicerades och senaste kända godkända data bevarades. De fem tomma svaren är inte bevis för att posterna är avregistrerade eller borttagna.
+[Issue #894](https://github.com/dahlinrobert-lgtm/Skog/issues/894) spårar read-only-jämförelse mot källtjänsten och bedömning av ArcGIS-svaren. Behåll fullständighetsgrinden; ignorera inte ID:n och publicera inte partiella data innan orsaken är utredd.
+
+**Nästa konkreta steg:**
+1. Lös issue #893: återställ och bevara #647/#648:s mellanliggande snapshotfiler och bygg ett test för flera på varandra följande körningar medan samma PR är öppen.
+2. Lös issue #894: undersök de fem olösta ArcGIS-ID:na med diagnostikartefakten. Ingen okontrollerad omkörning eller relaxation av fullständighetsgrinden.
+3. Granska och merge:a inte PR #815 förrän snapshot-historiken är reconcilerad.
