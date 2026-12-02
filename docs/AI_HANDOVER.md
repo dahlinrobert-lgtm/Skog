@@ -1,3 +1,18 @@
+## 2026-12-02 – PM-033: verifierat befintligt nationellt avverkningsarkiv och publiceringsblockerare
+
+- Korrigering av den första PM-033-planen: nationell insamling av **planerade avverkningsanmälningar finns redan** i `scripts/monitor_national.py` med workflow `.github/workflows/national-monitor.yml`. Bygg inte en parallell scanner.
+- Senaste publicerade kompletta manifest i main är från 2026-11-29, run ID `46205050488`: 133 392 poster, 534 batchar à 250, två identiska ObjectID-inventeringar, 133 392/133 392 features, 0 saknade efter retry, 0 dubbletter, 0 oväntade ID:n och 0 transfer-limit-fel. Manifestet anger nationellt Sverige-scope och `complete_scan=true`.
+- **P0/P1 driftblockerare:** schemalagd national-monitor run [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46778745369), 2026-12-02 00:25 UTC, klarade tester och nationell insamling men misslyckades vid PR-publicering. Loggen visar att `data/national/latest.json.gz` var 100.02 MB och överskred GitHubs filgräns 100.00 MB. Ingen ny data-PR kunde publiceras. Main-manifestet är därför fortsatt senast publicerade observation 2026-11-29; körningens färska payload är inte publicerad.
+- Nuvarande latest i manifestet är 104 600 699 byte (99,76 MiB), mycket nära gränsen. Run #23 bekräftar att marginalen nu är förbrukad. Ändra inte `add-paths` så att latest-payload utelämnas utan att samtidigt införa och verifiera en auktoritativ alternativ lagring och en liten manifestpekare; annars blir manifestet inkonsistent.
+- Viktig kodprecisering: `CHECKPOINT_DAYS=30` i `monitor_national.py` styr när en **full arkivkontrollpunkt** skapas. Den är inte en återupptagbar per-batch-checkpoint. En avbruten scan måste i nuläget köras om från början; resumable staging/checkpoints saknas i den granskade koden.
+- Lagringsdesignen `docs/NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md` föreslår Azure Blob för payload och GitHub för små manifest/pekare. `docs/NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md` anger dock att nationalcontainer, separata identiteter/RBAC och verklig dataöverföring inte är verifierade. Inga riktiga payloads flyttas till Azure innan rättighets- och RBAC-grindarna är dokumenterat godkända.
+- PM-033 ska därför omfatta: (0) konsolidera befintlig nationell planned-harvest; (1) lösa arkivpublicering/storleksgräns och verifiera restore; (2) utvärdera återupptagbara batch-checkpoints; (3) nationell insamling av utförda avverkningar; (4) nationell Samråd point/line/area; (5) minst två kompletta jämförbara observationer innan ny schemaläggning eller historisk klassificering.
+- Utförda avverkningar är fortfarande Gräsmyr 10 km via `scripts/snapshot_completed.py`; Samråd är fortfarande Gräsmyr 10 km via `scripts/collect_samrad.py`. Dessa är ännu inte nationella.
+- **Nästa konkreta steg:** isolerad lagrings-/publiceringsåtgärd för den redan nationella planned-harvest-kedjan. Bevara Git-historiken; ta inte bort eller skriv om befintliga snapshots. Utred Azure först med verifierad rätt till permanent historisk lagring och containeravgränsad identitet. Därefter fortsätt med nationellt utförda avverkningar och Samråd.
+- Ingen kundvisning eller kundavisering aktiveras. Frånvaro i senare uttag får inte i sig tolkas som borttagning, avbokning eller utförd avverkning.
+
+---
+
 ## 2026-12-02 – PM-033: nationell insamlingsmotor planerad
 
 - GitHub-issue [#888 – PM-033](https://github.com/dahlinrobert-lgtm/Skog/issues/888) skapad för att stegvis bygga nationell insamling av Skogsstyrelsens avverkningsanmälningar, utförda avverkningar och Samråd point/line/area.
