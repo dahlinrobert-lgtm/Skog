@@ -44,7 +44,7 @@ def atomic_json(path: Path, value: dict[str, Any]) -> None:
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_bytes(json.dumps(
         value, ensure_ascii=False, sort_keys=True, indent=2,
-    ).encode("utf-8") + b"\\n")
+    ).encode("utf-8") + b"\n")
     temporary.replace(path)
 
 
@@ -140,7 +140,7 @@ def stage_one_batch(
         missing = sorted(set(requested_ids) - set(by_id))
         unexpected = sorted(set(by_id) - set(requested_ids))
         raise RuntimeError(f"Staging batch ID mismatch: missing={missing[:10]}, unexpected={unexpected[:10]}")
-    raw = b"".join(canonical_bytes(by_id[oid]) + b"\\n" for oid in requested_ids)
+    raw = b"".join(canonical_bytes(by_id[oid]) + b"\n" for oid in requested_ids)
     compressed = gzip.compress(raw, mtime=0)
     batch_path.parent.mkdir(parents=True, exist_ok=True)
     temporary = batch_path.with_suffix(batch_path.suffix + ".tmp")
@@ -299,7 +299,7 @@ def main() -> int:
         args.batch_size, args.delay,
     )
     Path(args.report).write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
