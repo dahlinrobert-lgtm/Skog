@@ -3996,7 +3996,7 @@ Efter merge har följande kontrollerats mot `main`:
 - `data/snapshots/20261202T101958Z.json` finns.
 - `data/snapshots/20261202T001814Z.json` saknas fortfarande.
 - `data/snapshots/completed_20261202T001830Z.geojson.gz` saknas fortfarande.
-- Den senare completed-filen från #649 finns på main men är binär/gzip och kunde inte läsas med text-endpointen; dess existens ska kontrolleras med Git-träd/blob-metadata, inte behandlas som saknad.
+- Den senare completed-filen från #649 är binär/gzip och kunde inte verifieras via text-endpointen. Dess existens på main är därför ännu inte fastställd; kontrollera Git-träd/blob-metadata innan slutsats dras.
 - #648:s två mellanliggande snapshotfiler är fortfarande återfinnbara från commit `d86554451ed897885704523f1f0e163a85ec1ed5`. De ska återställas/reconcileras på ett spårbart sätt, inte rekonstrueras från antaganden.
 
 [Issue #893](https://github.com/dahlinrobert-lgtm/Skog/issues/893) är fortfarande öppen och ska driva kumulativ snapshot-hantering samt återställning av #648-filerna. Merged PR #815 ska inte betraktas som att denna fråga är löst.
