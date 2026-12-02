@@ -1,4 +1,13 @@
-## 2026-12-02 – PM-033: provider-kontrakt för varaktig staging (under PR)
+## 2026-12-02 – PM-033: provider-kontrakt för varaktig staging mergat (PR #932)
+
+- PR [#932](https://github.com/dahlinrobert-lgtm/Skog/pull/932) är mergad i `main`; merge commit `849caf40a0264906959da581e962b96bbcd720c0`.
+- Nya filer: `scripts/completed_harvest_staging_provider.py` och `tests/test_completed_harvest_staging_provider.py`. Ändrar även AI_HANDOVER, dataöversikt och nationell lagringsdesign.
+- Kontraktet binder logiskt run-ID till källa, plan-/inventerings-/schemafingerprint och partitionsversion. Batchreceipts verifierar SHA-256 och byteantal; framtida backend måste erbjuda atomisk create-only commit, readback-verifiering och checkpoint compare-and-swap.
+- PR-headens kontroller är verifierade gröna: [Snapshot storage tests #46984798988](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46984798988) och [Customer UI tests #46984798778](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46984798778).
+- Merge-commitens efterföljande kontroller var fortfarande `in_progress` vid senaste kontroll: [Snapshot storage #46985148829](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46985148829), [Customer UI #46985149078](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46985149078), [Pages build #46985146755](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46985146755). Följ upp innan status markeras helt verifierad.
+- **Gräns:** endast protokoll, valideringshjälpare och syntetisk in-memory fixture. Ingen konkret Azure-/Blob-/filsystemadapter, ingen workflowintegration, ingen verklig payloadlagring, ingen nationell insamling och ingen publicering/latest.
+- **Nästa konkreta steg:** granska befintliga Azure Blob-/lagringskonventioner och ta fram en isolerad adapterdesign med mockade/syntetiska tester. Ingen verklig payload får skrivas innan tillfälliga bearbetningsvillkor och godkänd stagingplats är dokumenterade. Permanent historik, kommersiell användning och kundvisning är separata rättighetsbeslut.
+- Gräsmyr-piloten och befintliga arkiv är orörda.
 
 - Separat branch `feat/pm033-durable-staging-provider-contract` introducerar `scripts/completed_harvest_staging_provider.py` och syntetiska kontraktstester.
 - Kontraktet definierar oföränderlig körningsidentitet (källa, plan-/inventerings-/schemafingerprint och partitionsversion), batchnycklar, receipts med storlek/SHA-256 samt ett `DurableStagingProvider`-protokoll.
