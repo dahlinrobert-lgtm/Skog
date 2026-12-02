@@ -18,7 +18,10 @@ from typing import Any
 
 import requests
 
-from scripts.probe_skogsstyrelsen_completed_batches import (
+# The CLI runs this file directly (python scripts/benchmark_...). In that mode,
+# the scripts directory is on sys.path, but the repository root is not a package.
+# Import the sibling probe module directly so both CLI and test imports work.
+from probe_skogsstyrelsen_completed_batches import (
     LAYER,
     QUERY_URL,
     USER_AGENT,
