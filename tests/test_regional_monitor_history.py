@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Regression tests for cumulative, immutable regional monitor history."""
-import gzip
 import json
 import tempfile
 import unittest
@@ -12,7 +11,7 @@ from scripts.regional_monitor_history import append, restore
 from scripts.snapshot_store import read_snapshot_rows
 
 
-def planned_snapshot(stamp, features, base=None):
+def planned_snapshot(stamp, features):
     value = {
         "checked_at": stamp,
         "area": {"latitude": 63.7, "longitude": 19.6, "radius_km": 10},
@@ -114,8 +113,14 @@ class RegionalMonitorHistoryTests(unittest.TestCase):
             source, target = root / "source", root / "target"
             source.mkdir()
             target.mkdir()
-            (source / "same.json").write_text('{"value":"A"}', encoding="utf-8")
-            (target / "same.json").write_text('{"value":"B"}', encoding="utf-8")
+            (source / "same.json").write_text(
+                json.dumps(planned_snapshot("2026-12-02T01:00:00Z", [feature("A")])),
+                encoding="utf-8",
+            )
+            (target / "same.json").write_text(
+                json.dumps(planned_snapshot("2026-12-02T01:00:00Z", [feature("B")])),
+                encoding="utf-8",
+            )
             with self.assertRaisesRegex(RuntimeError, "Immutable snapshot conflict"):
                 append(source, target)
 
