@@ -18,20 +18,19 @@ from typing import Any
 
 import requests
 
-# The CLI runs this file directly (python scripts/benchmark_...). In that mode,
-# the scripts directory is on sys.path, but the repository root is not a package.
-# Import the sibling probe module directly so both CLI and test imports work.
-from probe_skogsstyrelsen_completed_batches import (
-    LAYER,
-    QUERY_URL,
-    USER_AGENT,
-    canonical_bytes,
-    deterministic_sample,
-    read_inventory,
-    request_json,
-    sha256_json,
-    validate_feature,
-)
+# Support both invocation modes:
+# - python scripts/benchmark_completed_harvest_staging.py (scripts/ on sys.path)
+# - import scripts.benchmark_completed_harvest_staging from tests (repo root on sys.path)
+try:
+    from .probe_skogsstyrelsen_completed_batches import (
+        LAYER, QUERY_URL, USER_AGENT, canonical_bytes, deterministic_sample,
+        read_inventory, request_json, sha256_json, validate_feature,
+    )
+except ImportError:
+    from probe_skogsstyrelsen_completed_batches import (
+        LAYER, QUERY_URL, USER_AGENT, canonical_bytes, deterministic_sample,
+        read_inventory, request_json, sha256_json, validate_feature,
+    )
 
 MAX_SAMPLE_SIZE = 1000
 MAX_BATCH_SIZE = 100
