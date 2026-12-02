@@ -1,3 +1,12 @@
+## 2026-12-02 – PM-033: utökat tak för temporär stagingbenchmark till 10 000 (PR under arbete)
+
+- Utgångspunkt på main: commit `3d2843c75748f3487b815f6f76f19569669d890f`; den tidigare livebenchmarken verifierade 1 000 av 1 385 484 OBJECTID.
+- Separat branch `feat/pm033-10k-staging-benchmark` höjer endast benchmarkens tillåtna sample från 1 000 till 10 000. Batchtaket ligger kvar på 100. Workflowet är fortsatt manuellt och laddar endast upp mätetalrapport.
+- Regressionstester tillkommer för att köra exakt 10 000 syntetiska features över 100 batchar samt avvisa 10 001 innan något källanrop.
+- **Säkerhets-/rättighetsgrind:** denna kodändring ger inte i sig klartecken att köra större livehämtning. Innan en 10 000-feature livebenchmark startas ska villkoren för den tillfälliga bearbetningen av detta källager vara bekräftade. Ingen livekörning, permanent lagring, produktionssnapshot, manifest, historik, kundvisning eller larm ingår i denna PR.
+- Gräsmyr-piloten lämnas orörd.
+- Nästa steg: verifiera PR-CI och invänta/fastställ tillfälligt bearbetningsutrymme innan manuell workflow_dispatch med sample 10 000 och batch 100.
+
 ## 2026-12-02 – PM-033: första live stagingbenchmarken lyckades (run #7)
 
 - [Benchmark run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46975658336) avslutades `success`; tester, bounded livehämtning/staging samt metrics-only artifact upload passerade.
