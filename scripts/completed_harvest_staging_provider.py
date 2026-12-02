@@ -69,7 +69,7 @@ class BatchKey:
     def __post_init__(self) -> None:
         if not self.run_id.strip() or not self.partition_id.strip():
             raise ValueError("run_id and partition_id are required")
-        if isinstance(self.batch_ordinal, bool) or self.batch_ordinal < 1:
+        if isinstance(self.batch_ordinal, bool) or not isinstance(self.batch_ordinal, int) or self.batch_ordinal < 1:
             raise ValueError("batch_ordinal must be a positive integer")
 
 
