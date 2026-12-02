@@ -205,3 +205,17 @@ Nuvarande manuella workflow har 30 minuters job-timeout och kör en benchmark om
 - Gör först en mellanliggande read-only mätning på flera oberoende/stratifierade delurval eller hela mindre partitionsprov, och redovisa storleksfördelning (median, p90/p95, max) i stället för enbart medelvärde.
 
 **Beslut:** detta är en design- och kapacitetsplan. Den startar inte full nationell insamling, skapar ingen permanent lagring och ändrar inte Gräsmyr-piloten.
+
+## 12. PM-033 – isolerad partitions- och reconciliationprototyp (PR under arbete)
+
+En ren, syntetiskt testbar komponent `scripts/completed_harvest_partition_plan.py` introduceras separat från stagingbenchmarken.
+
+- Sorterar och validerar inventeringens ObjectID, avvisar tomma inventeringar, negativa/icke-heltal och dubbletter.
+- Skapar deterministiska arbetspartitioner med högst 10 000 ID och batchräkning med högst 100 ID per batch. Partitionens ID och fingerprint binds till dess exakta ID-sekvens; planens fingerprint binds till källa/lager, ObjectID-fält, inventeringshash, gränser och partitionsversion.
+- Reconciliation kontrollerar saknade, oväntade och dubbla ID per partition, okända partitioner, samtliga partitioners fullständighet samt oförändrad inventeringshash efter körningen.
+- Resultatet heter `reconciliation_complete`; det är inte ett publiceringsbeslut. Resultatet anger uttryckligen `publication_performed=false` och `latest_pointer_changed=false`.
+
+**Avgränsning:** komponenten gör ingen nätverksåtkomst eller I/O, skriver inga checkpoints eller payloads, har ingen varaktig staging/resume-provider och skapar inga snapshots, delta, arkivmanifest eller latest-pekare. Den är en syntetisk planerings-/avstämningsprototyp, inte en nationell insamlare.
+
+Syntetiska acceptanstester inkluderar determinism, felaktiga inventeringar, missing/extra/duplicate ID, saknad eller inkonsistent partition, okänd partition, förändrad efterinventering och storlekskontroll för 1 385 484 ID (139 partitioner och 13 855 batchar). Rättighetsgrinden för tillfällig fullskalig bearbetning/staging och separat rätt till permanent lagring kvarstår. Ingen livehämtning eller produktionspublicering får startas genom denna prototyp.
+
