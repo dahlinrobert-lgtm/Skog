@@ -3953,4 +3953,18 @@ PR [#912](https://github.com/dahlinrobert-lgtm/Skog/pull/912) införde en manuel
 
 PR:ens första testkörning #721 misslyckades på en felaktigt ordnad testfixtur. Fixturen korrigerades och efterföljande probe-workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091951) passerade; den fulla repo-testsviten [#722](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091956) passerade också. PR #912 mergades i commit `431681591639b6e56be359512e42ee7a375ebb4b`.
 
-Dessa PR-kontroller körde inte liveinventeringen: workflow-stegen för nationell probe och artifact-upload var `skipped`. Nästa steg är manuell `workflow_dispatch` och granskning av rapporten. En fullständig ObjectID-lista är inte i sig bevis på komplett geometrihämtning. Ett partiellt resultat får inte tolkas som tomt lager eller borttagning; kommersiella villkor och kundvisning förblir separat bedömning.
+Dessa PR-kontroller körde inte liveinventeringen: workflow-stegen för nationell probe och artifact-upload var `skipped`. Den senare manuella liveinventeringen genomfördes i run #3; se nedanstående resultat. En fullständig ObjectID-lista är inte i sig bevis på komplett geometrihämtning. Ett partiellt resultat får inte tolkas som tomt lager eller borttagning; kommersiella villkor och kundvisning förblir separat bedömning.
+
+
+## 2026-12-02 – PM-033: nationell ObjectID-inventering – första liveutfall
+
+[Workflow run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46956578670) genomförde den första manuella liveinventeringen och avslutades `success`. JSON-artefakten rapporterar `status=complete`, fyra kompletta lager och inga fel eller dubbletter:
+
+| Skogsstyrelsenlager | ObjectID | Unika | Dubbletter |
+|---|---:|---:|---:|
+| Utförda avverkningar | 1 385 484 | 1 385 484 | 0 |
+| Samråd punkt | 89 | 89 | 0 |
+| Samråd linje | 17 626 | 17 626 | 0 |
+| Samråd polygon | 5 899 | 5 899 | 0 |
+
+Inventeringen använde `returnIdsOnly=true`, `returnGeometry=false`. Den är ett verifierat ID-census vid en tidpunkt, inte en geometri-/attributhämtning. Följande steg är separat batchhämtning med begärda/returnerade ID kontrollerade per batch. Avvikande eller ofullständiga batchresultat ska ge `partial/failed`, aldrig publiceras som komplett. Ingen snapshot, historik eller kundvisning aktiverades av denna probe.

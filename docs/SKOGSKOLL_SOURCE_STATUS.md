@@ -116,6 +116,22 @@ Detta är en teknisk testmiljödeployment, inte en kundlansering. Live-anrop med
 
 PR [#912](https://github.com/dahlinrobert-lgtm/Skog/pull/912) är mergad i main (merge commit `431681591639b6e56be359512e42ee7a375ebb4b`). Den read-only-proben omfattar utförda avverkningar samt Samråd punkt-, linje- och polygonlager. Den frågar endast efter ObjectID med `returnIdsOnly=true` och `returnGeometry=false` och sparar aggregerad diagnostik, inte råa ID-listor eller geometrier.
 
-Tester passerade efter korrigering av en testfixtur: probe-workflow PR-run [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091951) och full testsvit [#722](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091956). PR-run #2 hoppade över liveinventering och artifact-upload eftersom den utlöstes av pull request. **Källinventeringen är alltså ännu inte körd/verifierad.** Kommersiell status och kundvisning ändras inte av denna tekniska implementation.
+Tester passerade efter korrigering av en testfixtur: probe-workflow PR-run [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091951) och full testsvit [#722](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091956). PR-run #2 hoppade över liveinventering och artifact-upload eftersom den utlöstes av pull request. Den manuella liveinventeringen genomfördes senare i run #3; se nedanstående resultat. Kommersiell status och kundvisning ändras inte av denna tekniska implementation.
 
 Nästa steg är manuell `workflow_dispatch` av [national ObjectID probe](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-national-id-probe.yml), därefter granskning av rapporten per lager. `partial` får aldrig tolkas som tomt lager eller bevis på borttagning.
+
+
+## 2026-12-02 – Skogsstyrelsen: nationell ObjectID-inventering verifierad
+
+Manuell read-only-probe [run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46956578670) avslutades `success` med `status=complete`, fyra kompletta lagerresultat, `failures={}` och noll dubbletter. Resultaten den 2026-12-02:
+
+| Lager | Antal ObjectID | Unika | Dubbletter |
+|---|---:|---:|---:|
+| Utförda avverkningar | 1 385 484 | 1 385 484 | 0 |
+| Samråd punkt | 89 | 89 | 0 |
+| Samråd linje | 17 626 | 17 626 | 0 |
+| Samråd polygon | 5 899 | 5 899 | 0 |
+
+Proben använder `returnIdsOnly=true` och `returnGeometry=false`; artifacten innehåller aggregerade antal, ID-intervall och hash av sorterade ID. Den innehåller inte råa ID-listor eller geometrier. Detta är teknisk åtkomst/inventering, inte verifierad batchhämtning av geometrier och inte ett beslut om kommersiell användning eller kundvisning. Källans rättighetsstatus ändras inte av körningen.
+
+Nästa steg är en separat begränsad batchhämtning med exakt ID-reconciliation för utförda avverkningar. Ofullständiga batchar ska ge `partial/failed` och får inte publiceras eller tolkas som saknade källobjekt.
