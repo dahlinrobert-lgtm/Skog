@@ -213,11 +213,10 @@ def run_probe(
         oid_field = metadata.get("objectIdField") or metadata.get("objectIdFieldName")
         if not isinstance(oid_field, str) or not oid_field:
             raise RuntimeError("Layer metadata has no objectIdField")
-        if metadata.get("geometryType") != "esriGeometryPolygon":
-            raise RuntimeError(f"Unexpected geometry type: {metadata.get('geometryType')!r}")
-        # Some ArcGIS query responses omit layer fields/type metadata.
-        # Validate the OID name against the inventory and actual feature data;
-        # geometry type is still enforced per returned feature below.
+        # ArcGIS query-only responses can omit geometryType and fields.
+        # Enforce polygon semantics from each returned feature's rings in
+        # validate_feature(), rather than trusting optional layer metadata.
+        # ObjectID is subsequently checked against every requested ID.
         ids_before = read_inventory(client)
         selected = deterministic_sample(ids_before, sample_size)
         first = fetch_sample(client, selected, oid_field, batch_size, delay, sleep)
