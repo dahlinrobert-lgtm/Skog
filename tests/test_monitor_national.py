@@ -4,7 +4,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 from scripts.monitor_national import (
-    apply_delta, build_snapshot_manifest, create_delta, fetch_nationwide_features, read_archive_rows, write_gzip_json
+    apply_delta, build_snapshot_manifest, canonical_hash, create_delta, fetch_nationwide_features, read_archive_rows, write_gzip_json
 )
 
 
@@ -49,8 +49,7 @@ class NationalArchiveTests(unittest.TestCase):
             archive_format="full",
             archive_bytes=1234,
             archive_sha256="a" * 64,
-            latest_bytes=2345,
-            latest_sha256="b" * 64,
+            latest_state_sha256=canonical_hash(result),
             change_counts={"added": 2, "updated": 0, "removed": 0},
         )
         self.assertEqual(manifest["status"], "complete")
@@ -59,7 +58,9 @@ class NationalArchiveTests(unittest.TestCase):
         self.assertEqual(manifest["completeness"]["feature_count"], 2)
         self.assertTrue(manifest["completeness"]["inventory_stable"])
         self.assertEqual(manifest["archive_snapshot"]["sha256"], "a" * 64)
-        self.assertEqual(manifest["latest_complete_state"]["sha256"], "b" * 64)
+        self.assertEqual(manifest["latest_complete_state"]["storage"], "reconstructed_from_archive_chain")
+        self.assertEqual(manifest["latest_complete_state"]["canonical_sha256"], canonical_hash(result))
+        self.assertEqual(manifest["latest_complete_state"]["head_snapshot"], "data/national/snapshots/20261128T054700Z.json.gz")
         self.assertNotIn("features", manifest)
         self.assertEqual(manifest["archive_snapshot"]["change_counts"]["added"], 2)
 
@@ -82,8 +83,7 @@ class NationalArchiveTests(unittest.TestCase):
                 archive_format="full",
                 archive_bytes=1234,
                 archive_sha256="a" * 64,
-                latest_bytes=2345,
-                latest_sha256="b" * 64,
+                latest_state_sha256=canonical_hash(result),
                 change_counts={"added": 1, "updated": 0, "removed": 0},
             )
 
