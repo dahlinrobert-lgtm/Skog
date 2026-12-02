@@ -272,7 +272,10 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
     latest_uncompressed_bytes = None
     latest_features: dict[str, dict[str, Any]] = {}
     latest_hash = ""
-    if latest_path.is_file():
+    # Schema v2 treats the dated archive chain as authoritative. A legacy
+    # latest.json.gz may remain in Git history/tree during migration, but it is
+    # deliberately ignored so a stale duplicate cannot invalidate the new head.
+    if manifest.get("schema_version", 1) == 1 and latest_path.is_file():
         try:
             latest, latest_uncompressed_bytes = read_raw(latest_path)
             latest_features = feature_map(latest)
