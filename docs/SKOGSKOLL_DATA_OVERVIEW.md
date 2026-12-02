@@ -3920,3 +3920,10 @@ PR #885 bevarar alla tidigare snapshotfiler: 29→30 Samråd-filer och 772→773
 **Publiceringsavvikelse:** `data/samrad_latest_manifest.json` saknas i PR #885 eftersom månadskontrollens `add-paths` inte inkluderar filen som `collect_samrad.py` skapar. Manifestet på `main` pekar fortfarande på 2026-11-27-snapshoten och dess gamla checksumma. PR #886 lägger till sökvägen och regressionstest; PR #885 ska inte mergas förrän manifestet för 2026-12-02-snapshoten finns och är kontrollerat.
 
 Den tidigare texten om completed-harvest `Ingen baseline` har korrigerats: `baseline=false` betydde att föregående latest fanns och jämförelsen kunde göras. Frånvaro i ett uttag är fortfarande aldrig bevis på borttagning, avbokning eller avverkning.
+
+
+## Regional monitor – beständig snapshot-historik (PR #898, 2026-12-02)
+
+Den regionala Gräsmyr-monitorns snapshots ska inte längre vara beroende av den omskrivbara automationens snapshot-PR-branch. PR [#898](https://github.com/dahlinrobert-lgtm/Skog/pull/898) inför en separat append-only historikbranch, `regional-monitor-history`. Före varje körning återställs samtliga snapshotobjekt därifrån; notification history byggs om från de återställda snapshots innan nya notifikationer klassificeras. Efter lyckad pipeline append-persistas nya objekt med SHA-256-kontroll. Befintliga filnamn med avvikande byte och ofullständiga planerade/completed-delta-kedjor stoppar körningen. Historikbranchen är skild från PR-branchen som publicerar senaste data.
+
+**Aktiveringsgrind:** livepersistens får ske först när ett aktivt ruleset `Protect-regional-monitor-history` skyddar exakt `refs/heads/regional-monitor-history` mot branch deletion och non-fast-forward, utan bypass. Workflowen verifierar rulesetet och avbryter fail-closed om det saknas. PR #898 är öppen; CI, ruleset och live A/B-verifiering återstår. Issue #893 ska hållas öppen tills två körningar medan samma PR är öppen har bevisat att planerade snapshots, completed-delta-kedjan och notification history kan rekonstrueras.
