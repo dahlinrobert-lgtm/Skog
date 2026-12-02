@@ -4009,3 +4009,14 @@ Efter merge har följande kontrollerats mot `main`:
 - Dessa körningar ska följas upp innan den nya main-versionen betraktas som helt verifierad.
 
 **Nästa konkreta arbetssteg:** kontrollera efterföljande UI-test och Pages-deployment; därefter arbeta med issue #893 för att säkra och återställa mellanliggande snapshot-historik. Fortsätt därefter med issue #894.
+
+
+## 2026-12-02 – Återställning av mellanliggande regionala monitor-snapshots
+
+Issue [#893](https://github.com/dahlinrobert-lgtm/Skog/issues/893) undersöktes efter merge av PR #896. De två mellanliggande snapshotobjekten från monitor-run #648 återställdes i en separat branch genom att återanvända deras verifierade Git blob-identiteter från commit `d86554451ed897885704523f1f0e163a85ec1ed5`:
+- `data/snapshots/20261202T001814Z.json` – blob `077f0f2e18325ad9eafa1ffde6e64ff647070a55`, 129 921 byte.
+- `data/snapshots/completed_20261202T001830Z.geojson.gz` – blob `52ebf41e7fdca7db0bef54ef6c4df53b0fa7be51`, 478 byte.
+
+Båda filerna saknades i main före återställningen och finns nu som oförändrade Git-objekt i arbetsbranchen `fix/preserve-regional-monitor-snapshot-history`. Återställningen ändrar inte innehåll eller rekonstruerar data. Den har ännu inte mergats; verifiera PR-diffen och filernas blob-SHA efter att PR skapats.
+
+**Kvar i issue #893:** rotorsaken i `.github/workflows/monitor.yml` är fortfarande att den uppdaterade snapshot-PR-branchen byggs om från basgrenen. Den nuvarande workflowen kör monitor- och historikskript från checkout av main utan att först återföra tidigare ommergade snapshot-objekt från automationens öppna PR-branch. En separat kumulativ och konfliktsäker strategi samt regressionstest för A → PR-uppdatering → B behövs innan issue kan stängas. Ingen nationell insamling har startats.
