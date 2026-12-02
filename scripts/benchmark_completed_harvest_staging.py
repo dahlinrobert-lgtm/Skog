@@ -169,7 +169,11 @@ def run_benchmark(
     client = session or requests.Session()
     if hasattr(client, "headers"):
         client.headers.update({"User-Agent": USER_AGENT})
-    run_dir = Path(staging_root) / run_id
+    repository_root = Path(__file__).resolve().parents[1]
+    staging_root_path = Path(staging_root).resolve()
+    if staging_root_path == repository_root or repository_root in staging_root_path.parents:
+        raise ValueError("staging_root must be outside the repository to prevent accidental source-data commits")
+    run_dir = staging_root_path / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     checkpoint_path = run_dir / "checkpoint.json"
     try:
