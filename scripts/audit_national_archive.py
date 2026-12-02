@@ -173,6 +173,12 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
     states: dict[str, dict[str, Any]] = {}
     rows: list[dict[str, Any]] = []
     errors: list[str] = []
+    try:
+        manifest = json.loads((data_dir / "latest-manifest.json").read_text(encoding="utf-8"))
+        if not isinstance(manifest, dict):
+            manifest = {}
+    except Exception:
+        manifest = {}
     if verify_manifest:
         manifest_integrity, manifest_errors = verify_manifest_payloads(data_dir)
         errors.extend(manifest_errors)
