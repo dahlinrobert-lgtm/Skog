@@ -36,14 +36,8 @@ class FakeSession:
         self.fail_mode = None
 
     def get(self, url, params, timeout):
-        if params == {"f": "pjson"}:
-            return FakeResponse({
-                "name": "Completed harvest",
-                "objectIdField": "OBJECTID",
-                "geometryType": "esriGeometryPolygon",
-                "maxRecordCount": 2000,
-                "fields": [{"name": "OBJECTID"}],
-            })
+        if params.get("where") == "1=0" and params.get("returnIdsOnly") == "true":
+            return FakeResponse({"objectIdField": "OBJECTID"})
         self.inventory_calls += 1
         ids = self.ids if self.fail_mode != "inventory_changes" or self.inventory_calls == 1 else [1, 2, 4]
         return FakeResponse({"objectIds": ids})
