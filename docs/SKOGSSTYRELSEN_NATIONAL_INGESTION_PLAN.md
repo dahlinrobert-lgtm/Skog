@@ -1,6 +1,6 @@
 # PM-033 – Nationell insamlingsmotor för Skogsstyrelsens avverkningsdata
 
-**Status:** Designfas. Ingen nationell insamling eller schemaläggning aktiverad.
+**Status:** Pågående. Nationell planned-harvest-insamling finns redan; dess 2026-12-02 publicering blockerades av GitHubs 100 MB-filgräns. Completed-harvest och Samråd är fortfarande Gräsmyr-piloter.
 **Issue:** [#888](https://github.com/dahlinrobert-lgtm/Skog/issues/888)
 **Senast uppdaterad:** 2026-12-02
 
@@ -11,7 +11,7 @@ Etablera en gemensam, verifierbar metod för nationell insamling och historik av
 
 | Källa | Nuvarande implementation | Begränsning |
 |---|---|---|
-| Planerade avverkningsanmälningar | `skogskoll/scripts/probe-source.mjs` | 3 × 100 poster, bounded QA-probe, `complete_scan=false`; inte fullständig insamling |
+| Planerade avverkningsanmälningar | `scripts/monitor_national.py` + `.github/workflows/national-monitor.yml` | Nationell fullscan finns; senast publicerat manifest 2026-11-29: 133 392 objekt, 534 batchar, två stabila ID-inventeringar och 0 saknade/dubbletter/oväntade ID:n. Publicering blockerad 2026-12-02 av GitHub 100 MB-gräns. `skogskoll/scripts/probe-source.mjs` är separat bounded QA-probe om 3 × 100. |
 | Utförda avverkningar | `scripts/snapshot_completed.py` | En geografisk fråga runt Gräsmyr med 10 km radie; ingen nationell partitionering eller fullständig nationell pagination |
 | Samråd | `scripts/collect_samrad.py` | Separat pagination för tre lager, exakt cirkelfilter i EPSG:3006, scope-hash och SHA-256-manifest; konfigurerad för en pilotgeografi |
 
@@ -30,19 +30,19 @@ Skogsstyrelsens brandområdesarkiv (`scripts/collect_skogsstyrelsen_burn_areas.p
 
 ## Genomförandeordning
 
-### Fas 0 – read-only teknisk inventering
-- Läs service- och layer-metadata för planned-harvest.
-- Verifiera OID-fält, maxRecordCount, returnIdsOnly, pagination (offset/orderBy), transfer-limit, geometri, fält och edit-tracking.
-- Testa små, deterministiska read-only-frågor och dokumentera om totalantal och ID-inventering är stabila.
-- Bedöm om hela nationella lagret kan hämtas via ObjectID-batcher eller om partitionering krävs.
-- Ingen beständig import, ingen schemaläggning.
+### Fas 0 – konsolidera verifierad nationell planned-harvest
+- Återanvänd `scripts/monitor_national.py`; bygg ingen parallell scanner.
+- Verifiera senaste manifestet och befintlig auditkedja mot aktuell main.
+- Följ upp publiceringsfel run #23: insamling passerade men PR-publicering blockerades av GitHubs 100 MB-gräns för `latest.json.gz`.
+- Granska Azure Blob-design, exakt lagringsrätt, containerexistens, separata OIDC-identiteter/RBAC samt audit/restore innan verklig payload flyttas.
+- Skilj periodisk full arkivkontrollpunkt (`CHECKPOINT_DAYS=30`) från återupptagbar batch-checkpoint; den senare saknas i nuvarande kod.
+- Ingen ändring av befintlig historik, ingen payloadmigrering och ingen ny schemaläggning innan verifieringsgrindarna passerat.
 
-### Fas 1 – planned-harvest scanner
-- Ny scanner separerad från den befintliga 300-radersproben.
-- Full ID-inventering eller verifierad uttömmande pagination.
-- Checkpointad batchhämtning och fullständig avstämning.
-- Först efter komplett körning skapas versionssatt snapshot och manifest.
-- Testa avbrott, återupptagning, tomma svar, ändrad schemahash, transfer limit, dubbletter och ID-avvikelser.
+### Fas 1 – planned-harvest publicering och återhämtning
+- Lös payloadstorleksgränsen med en rättighetsgodkänd arkivlösning; GitHub behåller kod och små manifest/pekare när restore och konsumenter är verifierade.
+- Lägg till återupptagbara staging-/batch-checkpoints endast efter design och tester; nuvarande 30-dagars fullsnapshot är inte en resumable checkpoint.
+- Behåll dubbla ID-inventeringar, batchavstämning, retry, fail-closed-publicering och oberoende SHA-256/audit.
+- Den befintliga 300-radersproben fortsätter som separat bounded QA.
 
 ### Fas 2 – utförda avverkningar
 - Välj och verifiera nationell query-/partitioneringsmetod.
@@ -80,4 +80,4 @@ Skogsstyrelsens brandområdesarkiv (`scripts/collect_skogsstyrelsen_burn_areas.p
 
 ## Nästa konkreta arbetssteg
 
-Genomför en read-only probe av planned-harvest service/layer metadata och querybeteende. Dokumentera råa svar, tidpunkt, parametrar, antal och hash. Därefter välj ObjectID-batchning eller partitionering med verifierade data, och skapa separat implementation-PR.
+Åtgärda först publiceringsblockeraren för den redan nationella planned-harvest-kedjan. Kör inte om samma publicering oförändrad: den kommer att träffa GitHubs 100 MB-gräns igen. Granska rättighets- och Azure-identitetsunderlaget, verifiera om resurserna faktiskt finns, och ta fram en separat PR för en säker lagrings-/manifestövergång med testad audit och restore. Därefter implementeras nationell completed-harvest och nationell Samråd i separata källspecifika arbeten.

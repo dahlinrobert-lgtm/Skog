@@ -1,3 +1,17 @@
+### PM-033 – Nationell insamlingsmotor och täckning för Skogsstyrelsens avverkningsdata
+
+| Fält | Värde |
+|---|---|
+| Prioritet | P1 – nationell täckning, fullständighet och arkivdrift |
+| Status | In progress – planned-harvest finns nationellt; publicering blockerad av GitHub 100 MB-filgräns. Completed-harvest och Samråd är fortfarande Gräsmyr-piloter. |
+| Issue | [#888 – PM-033](https://github.com/dahlinrobert-lgtm/Skog/issues/888) |
+| Befintlig planned-harvest | `scripts/monitor_national.py` + `.github/workflows/national-monitor.yml`. Senast publicerat komplett manifest 2026-11-29: 133 392 poster, 534 batchar, två identiska ObjectID-inventeringar, 0 saknade/dubbletter/oväntade ID:n och `complete_scan=true`. |
+| Senaste blockerare | Schemalagd run [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46778745369) 2026-12-02: insamlingen passerade, PR-publicering misslyckades eftersom `latest.json.gz` var 100.02 MB och överskred GitHubs 100.00 MB-gräns. |
+| Viktig begränsning | `CHECKPOINT_DAYS=30` betyder periodisk full arkivkontrollpunkt, inte återupptagbar per-batch checkpoint. |
+| Nästa steg | 1) Lös säker payloadlagring/publicering och verifiera audit/restore. 2) Bedöm återupptagbara batch-checkpoints. 3) Utöka utförda avverkningar nationellt. 4) Utöka Samråd point/line/area nationellt. 5) Två kompletta jämförbara körningar före schemaläggning. |
+| Acceptanskriterier | Befintligt nationalarkiv och Git-historik bevaras; latest/manifest/payload är konsekventa; fullständighet verifieras; alternativ lagring har rättighets- och RBAC-evidens; restore är verifierad; varje nytt lager har eget nationellt scope, manifest och kompletthetsbevis. |
+| Stoppregler | Ingen ofullständig körning ersätter senaste kompletta snapshot. Frånvaro är inte bevis på borttagning, avbokning eller utförd avverkning. Ingen kundvisning eller kundavisering. |
+
 # Skog/Skogskoll – prioriterad projektbacklogg
 
 **Baslinje:** 2026-11-18  
