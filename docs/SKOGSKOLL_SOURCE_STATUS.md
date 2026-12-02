@@ -1,3 +1,10 @@
+## 2026-12-02 – PM-033: temporär stagingbenchmark under införande
+
+- PR [#923](https://github.com/dahlinrobert-lgtm/Skog/pull/923) innehåller en separat bounded benchmark för completed-harvest: tillfälliga gzip-JSONL-batcher, run-scoped checkpoint, inventerings-/batchreconciliation och byte-/hashrapport.
+- Max sample 1 000 och batchstorlek 100. Staging-root måste ligga utanför repot. Workflow är manuell och publicerar endast mätetalrapport; ingen featurepayload laddas upp.
+- CI på föregående kodcommit passerade; efterföljande säkerhetsjustering körs fortfarande. Livebenchmark ej körd. Detta ändrar inte statusen att full nationell featurehämtning ännu inte är verifierad.
+
+---
 ## 2026-12-02 – Skogsstyrelsen utförda avverkningar: 1 000-feature batchprobe liveverifierad
 
 - Manuell [workflow run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46968687318) på `main` avslutades `success`; både unit tests, bounded liveprobe och artifact-upload passerade.
