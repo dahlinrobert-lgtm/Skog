@@ -63,8 +63,30 @@ def verify_manifest_payloads(data_dir: Path) -> tuple[dict[str, Any], list[str]]
         errors.append("data directory must be the repository's data/national directory")
         return result, errors
     repo_root = resolved_data_dir.parent.parent
+    schema_version = manifest.get("schema_version", 1)
+    if schema_version not in (1, 2):
+        errors.append(f"latest-manifest.json: unsupported schema_version {schema_version!r}")
+        return result, errors
 
-    for role in ("latest_complete_state", "archive_snapshot"):
+    if schema_version == 2:
+        state_ref = manifest.get("latest_complete_state")
+        archive_ref = manifest.get("archive_snapshot")
+        if not isinstance(state_ref, dict):
+            errors.append("latest-manifest.json: missing or invalid latest_complete_state reference")
+        else:
+            if state_ref.get("storage") != "reconstructed_from_archive_chain":
+                errors.append("latest-manifest.json: unsupported latest_complete_state storage")
+            if not isinstance(archive_ref, dict) or state_ref.get("head_snapshot") != archive_ref.get("path"):
+                errors.append("latest-manifest.json: latest_complete_state head_snapshot must match archive_snapshot.path")
+            count = state_ref.get("records")
+            if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+                errors.append("latest-manifest.json: latest_complete_state.records is missing or invalid")
+            digest = state_ref.get("canonical_sha256")
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                errors.append("latest-manifest.json: latest_complete_state.canonical_sha256 is missing or invalid")
+
+    roles = ("archive_snapshot",) if schema_version == 2 else ("latest_complete_state", "archive_snapshot")
+    for role in roles:
         reference = manifest.get(role)
         if not isinstance(reference, dict):
             errors.append(f"latest-manifest.json: missing or invalid {role} reference")
@@ -134,7 +156,8 @@ def verify_manifest_payloads(data_dir: Path) -> tuple[dict[str, Any], list[str]]
         if not hash_match:
             errors.append(f"{role}: SHA-256 mismatch")
 
-    result["status"] = "ok" if not errors and len(checks) == 2 else "failed"
+    expected_checks = 1 if schema_version == 2 else 2
+    result["status"] = "ok" if not errors and len(checks) == expected_checks else "failed"
     return result, errors
 
 
@@ -143,9 +166,6 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
     latest_path = data_dir / "latest.json.gz"
     if not snapshots_dir.is_dir():
         raise RuntimeError(f"Snapshot directory not found: {snapshots_dir}")
-    if not latest_path.is_file():
-        raise RuntimeError(f"Latest file not found: {latest_path}")
-
     files = sorted(snapshots_dir.glob("*.json.gz"))
     if not files:
         raise RuntimeError("No dated snapshots found")
@@ -242,15 +262,17 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
         row["reconstructed_state_sha256"] = canonical_hash(state)
         rows.append(row)
 
-    try:
-        latest, latest_uncompressed_bytes = read_raw(latest_path)
-        latest_features = feature_map(latest)
-        latest_hash = canonical_hash(latest)
-    except Exception as exc:
-        errors.append(f"latest.json.gz: unreadable: {type(exc).__name__}: {exc}")
-        latest = {}
-        latest_features = {}
-        latest_hash = ""
+    latest = None
+    latest_uncompressed_bytes = None
+    latest_features: dict[str, dict[str, Any]] = {}
+    latest_hash = ""
+    if latest_path.is_file():
+        try:
+            latest, latest_uncompressed_bytes = read_raw(latest_path)
+            latest_features = feature_map(latest)
+            latest_hash = canonical_hash(latest)
+        except Exception as exc:
+            errors.append(f"latest.json.gz: unreadable: {type(exc).__name__}: {exc}")
 
     valid_rows = [row for row in rows if row["file"] in states]
     valid_rows.sort(key=lambda row: row["checked_at"] or row["file"])
@@ -268,9 +290,21 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
             errors.append(message)
             manifest_integrity["errors"].append(message)
             manifest_integrity["status"] = "failed"
-    latest_matches_archive = bool(latest_archive is not None and canonical_hash(latest_archive) == latest_hash)
-    if latest_archive is not None and not latest_matches_archive:
-        errors.append("latest.json.gz does not match the last reconstructed dated archive state")
+    reconstructed_hash = canonical_hash(latest_archive) if latest_archive is not None else ""
+    if latest is not None:
+        latest_matches_archive = bool(latest_archive is not None and reconstructed_hash == latest_hash)
+        if latest_archive is not None and not latest_matches_archive:
+            errors.append("latest.json.gz does not match the last reconstructed dated archive state")
+    else:
+        latest_matches_archive = bool(latest_archive is not None)
+    if verify_manifest and manifest.get("schema_version", 1) == 2 and latest_archive is not None:
+        state_ref = manifest.get("latest_complete_state") or {}
+        if state_ref.get("canonical_sha256") != reconstructed_hash:
+            errors.append("latest-manifest.json canonical_sha256 does not match reconstructed latest state")
+        if state_ref.get("records") != len(feature_map(latest_archive)):
+            errors.append("latest-manifest.json records does not match reconstructed latest state")
+    if verify_manifest and manifest.get("schema_version", 1) == 1 and latest is None:
+        errors.append("latest.json.gz is required by manifest schema_version 1")
 
     full_rows = [row for row in valid_rows if row["format"] != "feature-delta-v1"]
     delta_rows = [row for row in valid_rows if row["format"] == "feature-delta-v1"]
@@ -278,7 +312,7 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
     total_uncompressed = sum(row["uncompressed_bytes"] for row in rows)
     total_delta_bytes = sum(row["compressed_bytes"] for row in delta_rows)
     total_full_bytes = sum(row["compressed_bytes"] for row in full_rows)
-    latest_size = latest_path.stat().st_size if latest_path.exists() else 0
+    latest_size = latest_path.stat().st_size if latest_path.is_file() else 0
 
     return {
         "status": "failed" if errors else "ok",
@@ -290,13 +324,13 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
         "delta_snapshot_count": len(delta_rows),
         "feature_count_latest": len(latest_features),
         "latest_compressed_bytes": latest_size,
-        "latest_uncompressed_bytes": latest_uncompressed_bytes if latest else None,
+        "latest_uncompressed_bytes": latest_uncompressed_bytes,
         "dated_snapshots_compressed_bytes": total_compressed,
         "dated_snapshots_uncompressed_bytes": total_uncompressed,
         "dated_full_compressed_bytes": total_full_bytes,
         "dated_delta_compressed_bytes": total_delta_bytes,
         "latest_matches_last_dated_snapshot": latest_matches_archive,
-        "latest_state_sha256": latest_hash,
+        "latest_state_sha256": reconstructed_hash if latest is None else latest_hash,
         "snapshots": rows,
         "errors": errors,
     }
