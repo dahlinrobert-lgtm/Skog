@@ -61,7 +61,6 @@ jobs:
           branch: automation/national-planned-harvest-archive
           delete-branch: true
           add-paths: |
-            data/national/latest.json.gz
             data/national/latest-manifest.json
             data/national/snapshots
           commit-message: "Update nationwide planned harvest archive"

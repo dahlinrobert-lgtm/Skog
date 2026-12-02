@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from scripts.audit_national_archive import audit_archive
-from scripts.monitor_national import create_delta, write_gzip_json
+from scripts.monitor_national import canonical_hash, create_delta, write_gzip_json
 
 
 def feature(oid, status="A", x=0):
@@ -47,6 +47,26 @@ def write_manifest(data, archive_name):
     )
 
 
+def write_reconstructed_manifest(data, archive_name, state):
+    archive_path = data / "snapshots" / archive_name
+    manifest = {
+        "schema_version": 2,
+        "status": "complete",
+        "archive_snapshot": {
+            "path": archive_path.relative_to(data.parents[1]).as_posix(),
+            "bytes": archive_path.stat().st_size,
+            "sha256": hashlib.sha256(archive_path.read_bytes()).hexdigest(),
+        },
+        "latest_complete_state": {
+            "storage": "reconstructed_from_archive_chain",
+            "head_snapshot": archive_path.relative_to(data.parents[1]).as_posix(),
+            "records": len(state["cutting_notifications"]["features"]),
+            "canonical_sha256": canonical_hash(state),
+        },
+    }
+    (data / "latest-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+
 class NationalArchiveAuditTests(unittest.TestCase):
     def test_full_and_delta_chain_matches_latest_and_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -67,6 +87,31 @@ class NationalArchiveAuditTests(unittest.TestCase):
             self.assertEqual(len(report["manifest_integrity"]["checks"]), 2)
             self.assertTrue(report["latest_matches_last_dated_snapshot"])
             self.assertEqual(report["feature_count_latest"], 2)
+
+    def test_reconstructed_latest_state_needs_no_duplicate_payload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = archive_root(tmp)
+            first_name = "20260101T050000Z.json.gz"
+            second_name = "20260102T050000Z.json.gz"
+            first = snapshot("2026-01-01T05:00:00Z", [feature(1), feature(2)])
+            second = snapshot("2026-01-02T05:00:00Z", [feature(1, status="B"), feature(3)])
+            write_gzip_json(data / "snapshots" / first_name, first)
+            write_gzip_json(data / "snapshots" / second_name, create_delta(first, second, first_name))
+            # The old schema-v1 payload may remain during migration; schema v2
+            # must ignore it and validate the reconstructed archive head instead.
+            write_gzip_json(data / "latest.json.gz", first)
+            write_reconstructed_manifest(data, second_name, second)
+
+            self.assertTrue((data / "latest.json.gz").exists())
+            report = audit_archive(data)
+
+            self.assertEqual(report["status"], "ok")
+            self.assertEqual(report["manifest_integrity"]["status"], "ok")
+            self.assertEqual(len(report["manifest_integrity"]["checks"]), 1)
+            self.assertTrue(report["latest_matches_last_dated_snapshot"])
+            self.assertEqual(report["feature_count_latest"], 2)
+            self.assertEqual(report["latest_compressed_bytes"], 0)
+            self.assertEqual(report["latest_state_sha256"], canonical_hash(second))
 
     def test_missing_delta_parent_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
