@@ -44,6 +44,8 @@ class SyntheticProvider:
 
     def put_checkpoint(self, identity, checkpoint, *, expected_previous_sha256):
         existing = self.checkpoints.get(identity.run_id)
+        if existing is not None and existing[0] != identity:
+            raise ValueError("checkpoint identity is immutable for a logical run")
         current_hash = existing[2] if existing else None
         if current_hash != expected_previous_sha256:
             raise ValueError("checkpoint compare-and-swap conflict")
