@@ -1,9 +1,11 @@
-## 2026-12-02 – PM-033: 10 000-sample regressionfix efter CI-fel
+## 2026-12-02 – PM-033: 10 000-sample stagingbenchmarktak mergat (PR #927)
 
-- PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) visade samma rotfel i både stagingbenchmarktestet och snapshot storage tests: benchmarkens 10 000-sample anropade den återanvända `deterministic_sample()` i completed-batchproben, vars separata maxgräns avsiktligt är 1 000.
-- Korrigering: stagingbenchmarken använder nu egen deterministisk jämnt fördelad urvalslogik efter egen validering. Batchprobens befintliga 1 000-tak ändras inte. Samma sorterade ID, endpointsampling, checkpointfingerprint och reconciliationprincip behålls.
-- Ingen livehämtning startas av denna fix. Nästa steg är ny PR-CI för stagingworkflow och snapshot storage tests; först efter gröna kontroller och bekräftade tillfälliga bearbetningsvillkor kan manuell 10 000-benchmark övervägas.
-- Ingen produktionspublicering, permanent lagring, kundvisning eller larm. Gräsmyr-piloten är orörd.
+- PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) är mergad i `main`; merge commit `b35aa380a0dcd0a36f25a419ccefc8e40d216d2e`.
+- Höjer stagingbenchmarkens tak från 1 000 till 10 000 features. Batchtaket är fortsatt 100; workflowet är manuellt, staging ligger i run-scoped temporär katalog utanför repot och endast mätetalrapport laddas upp.
+- Regressionfixen separerar benchmarkens deterministiska urval från completed-batchprobens avsiktliga 1 000-tak. Den fristående batchproben är därmed oförändrad.
+- PR-CI passerade på head `58ced72be23a13d19defd42233ab794adbc54fb6`: [stagingbenchmark #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285887), [snapshot storage tests #740](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285889), [customer UI tests #797](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285942).
+- **Nästa steg:** genomför en separat kontroll av att villkoren täcker den utökade, tillfälliga bearbetningen innan manuell livebenchmark med `sample_size=10000` och `batch_size=100`. Ingen sådan 10 000-feature livekörning är ännu verifierad eller startad.
+- Ingen produktionssnapshot, manifest, latest-pekare, permanent historik, kundvisning eller larm skapas av denna ändring. Gräsmyr-piloten är orörd.
 
 ## 2026-12-02 – PM-033: utökat tak för temporär stagingbenchmark till 10 000 (PR under arbete)
 
