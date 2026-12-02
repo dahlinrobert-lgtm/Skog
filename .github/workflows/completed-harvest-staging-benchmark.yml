@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       sample_size:
-        description: Bounded sample size (maximum 1000)
+        description: Bounded sample size (maximum 10000)
         required: false
         default: "1000"
         type: string

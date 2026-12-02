@@ -72,6 +72,28 @@ class StagingBenchmarkTests(unittest.TestCase):
             self.assertEqual(len(files), 2)
             self.assertTrue(gzip.decompress(files[0].read_bytes()).startswith(b'{"attributes"'))
 
+    def test_maximum_sample_size_10000_is_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            session = FakeSession(ids=range(1, 10001))
+            report = run_benchmark(
+                tmp, "max-sample-run", sample_size=10000, batch_size=100,
+                delay=0, session=session, sleep=lambda _: None,
+            )
+            self.assertEqual(report["status"], "complete")
+            self.assertEqual(report["sample"]["actual_count"], 10000)
+            self.assertEqual(report["sample"]["batch_count"], 100)
+            self.assertEqual(len(session.posts), 100)
+
+    def test_sample_size_above_maximum_is_rejected_before_source_access(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            session = FakeSession()
+            with self.assertRaisesRegex(ValueError, "between 1 and 10000"):
+                run_benchmark(
+                    tmp, "too-large-run", sample_size=10001, batch_size=100,
+                    delay=0, session=session, sleep=lambda _: None,
+                )
+            self.assertEqual(session.posts, [])
+
     def test_completed_checkpoint_resumes_without_refetching_batches(self):
         with tempfile.TemporaryDirectory() as tmp:
             session = FakeSession()
