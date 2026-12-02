@@ -1,969 +1,1039 @@
-# Skogssikt – datakällor, åtkomst och användning
+## 2026-12-02 – Skogsstyrelsen brandområden: nationell insamling och arkivpublicering verifierade
 
-**Dokumentdatum:** 2026-11-14  
-**Version:** 1.0  
-**Omfattning:** Skogssikt kundprodukt och de datakällor i Skog-repot som kan användas av produkten.
+Workflowet `.github/workflows/skogsstyrelsen-burn-area-archive.yml` hämtar lagret `GeodataportalVisaBrand/MapServer/0` från Skogsstyrelsens ArcGIS-tjänst. Den tidigare schemalagda körningen #41 (2026-12-01) misslyckades vid direktpush till skyddade `main`, trots att insamling/validering lyckats. PR [#880](https://github.com/dahlinrobert-lgtm/Skog/pull/880) ändrade endast publiceringsmekanismen till automatisk data-PR via `peter-evans/create-pull-request@v7`; insamlingsscriptet lämnades oförändrat. PR-körningar kör tester men hoppar över liveinsamling.
 
-> **Statusprincip:** Detta dokument skiljer mellan (1) teknisk åtkomst, (2) faktisk insamling/snapshot, (3) verifierad historik, (4) rätt att lagra och bearbeta, och (5) rätt att visa eller distribuera till kunder. En fungerande API-probe är inte bevis för fullständig historik eller kommersiella rättigheter.
+Manuell körning [#43](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46777754341) på `main` avslutades `success`: tester, nationell insamling, validering, PR-publicering och rapportartifact passerade. Den skapade data-PR [#881](https://github.com/dahlinrobert-lgtm/Skog/pull/881), som mergades 2026-12-02. Rapporten i `data/skogsstyrelsen-brandomraden/latest-report.json` visar 1 751/1 751 objekt, inga saknade eller oväntade ObjectIDs, 0 nya, 0 ändrade och 0 borttagna objekt, `baseline_created=false` och 0 historikhändelser. Det innebär att den nationella observationen var komplett men oförändrad jämfört med föregående arkivobservation. Den enda filen i data-PR:n var rapportfilen; ingen snapshot eller historikfil ändrades.
 
-## Namn- och kompatibilitetsprincip
+**Driftstatus:** manuell livekörning och PR-baserad publicering är verifierade. Nästa schemalagda körning efter fixen återstår. Detta verifierar teknisk insamling och arkivering, inte automatiskt kommersiell användning eller kundvisningsrätt; se källregistret `skogsstyrelsen.burned_areas` och bedöm exakt lager/attribut separat.
 
-Skog är dataplattformen och Skogssikt är kundprodukten. Äldre tekniska identifierare med `skogskoll` behålls där de utgör kompatibilitetskontrakt, exempelvis befintliga kataloger, URL:er, Supabase-objekt, localStorage-nycklar, workflowreferenser och historiska snapshot-/workerformat. Dessa identifierare ska inte användas som publikt produktnamn. Ändringar kräver separat beroendeanalys, migrations-/fallbackstrategi och verifiering.
+## 2026-12-01 – S1 spatial_ref_sys: live-migration blocker efter PR #875
 
-## 2026-12-01 – Aktuell status för Skogssikt kundapp och Ortnamn-testendpoint
+- PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) är mergad i `main` (merge commit `ea885a8fe34f5ee8ca65f8a1b56434e937c87b7b`). Dokumentations-PR [#876](https://github.com/dahlinrobert-lgtm/Skog/pull/876) är också mergad (merge commit `3c3a268d8d5d6316c0a5f42ece974ac62278e93d`); dess `build`, `customer-ui-tests`, `deploy` och `report-build-status` avslutades `success`.
+- Migration `skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql` och regressionstest `skogskoll/db/tests/spatial-ref-sys-security.sql` finns i main. CI-testet körs mot en isolerad PostGIS-container.
+- **Liveförsök 2026-12-01 i endast testprojektet** `skogskoll-test` (`jdfekakdxmltaccslrkp`, PostgreSQL 17.12, PostGIS 3.3.7) stoppades av databasen med `ERROR: 42501: must be owner of table spatial_ref_sys`. Ingen del av migrationen tillämpades.
+- Read-only-efterkontroll bekräftade oförändrat läge: RLS av, ingen policy, `anon`/`authenticated`/`service_role` har fortsatt SELECT/INSERT/UPDATE/DELETE. Migration 007 finns inte i Supabase migrationslista.
+- Orsak verifierad: `public.spatial_ref_sys` ägs av `supabase_admin` och är medlem i PostGIS-extensionen (`pg_depend.deptype='e'`). Anslutningen kör som `postgres`, som inte är superuser och inte är medlem i `supabase_admin`. ACL visar att tabellprivilegierna har beviljats av `supabase_admin`.
+- **Säkerhetsgräns:** byt inte ägare, koppla inte loss tabellen från PostGIS-extensionen och försök inte kringgå Supabase-rollmodellen. Gör inga fler DDL-försök på tabellen utan en plattformsstödd väg.
+- **Nästa steg:** eskalera till Supabase Support och fråga om de kan säkra skrivbehörigheterna/RLS på extension-ägda `spatial_ref_sys` i hosted-projekt utan att ändra extensionens ägarskap eller medlemskap. Om det inte stöds, utred en alternativ riskreducering och dokumentera kvarstående risk; kalla inte S1 åtgärdad. S2–S9 kvarstår separat.
 
-Read-only-inventeringen efter PR #866 finns i [SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md](SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md). Kundappen har en enda sida med sektionerna flöde, bevakningsområden, sparade områden, historik, konto och karta. Konto/Auth och CRUD för bevakningsområden använder Supabase-testprojektet; händelseflöde, verklig kundhistorik, e-post/push och kundkopplad ortnamnssökning är fortfarande frånkopplade eller prototyper.
+# Skog / Skogssikt – överlämning för fortsatt arbete
 
-`search-ortnamn` är deployad i Supabase-projektet `skogskoll-test` som ACTIVE version 1 med `verify_jwt=true`. Det är en teknisk testmiljödeployment, inte en kundlansering. Giltig JWT, privat Storage-read, CORS-allowlist, verklig sökrespons och feltester återstår. Kund-UI:t anropar inte funktionen. Ingen separat produktionsmiljö kunde identifieras i den anslutna Supabase-projektlistan.
+**Senast uppdaterad:** 2026-12-01  
+**Syfte:** Detta dokument är en kompakt startpunkt för fortsatt utveckling, även när arbetet fortsätter i en ny ChatGPT-chatt.
 
-## 2026-12-01 – Teknisk design för kundbehörigheter och publiceringspolicy
+> Läs detta dokument först i en ny chatt. Läs därefter den automatiska källstatusrapporten och den fullständiga datakälleöversikten. Kontrollera alltid aktuella filer och GitHub Actions innan du påstår att en körning eller status fortfarande gäller.
 
-Den tekniska designen i [SKOGSSIKT_ENTITLEMENT_API_DESIGN.md](SKOGSSIKT_ENTITLEMENT_API_DESIGN.md) är mergad via PR #869. Den skiljer mellan kundens entitlement och publiceringsrätt för exakt dataset och användningsändamål, rekommenderar server-side kontroll och behåller interna worker-/observationskontrakt. **Status är fortsatt endast design:** inga migrationer, RLS-ändringar, kund-API:er eller betalningsintegrationer är implementerade. Nästa steg är separat hotmodell-/RLS-granskning, beslut om kund-API:ts exekveringsmodell och val av första dataset med evidensbaserad publiceringspolicy. Ingen implementation eller kundvisning före separat granskning och godkännande.
+## 2026-12-01 – Teknisk design för entitlements och kund-API framtagen
 
-## 1. Syfte och målbild
+- PR #867 (inventering av kundytor/åtkomst) och PR #869 (entitlement- och kund-API-design) är mergade i `main`. Den tekniska målbilden finns i [SKOGSSIKT_ENTITLEMENT_API_DESIGN.md](SKOGSSIKT_ENTITLEMENT_API_DESIGN.md).
+- Designen föreslår en gemensam produkt-/funktionskatalog, användarbaserade abonnemang med modultillägg, server-side entitlement-evaluator och separat publiceringspolicy per exakt dataset och ändamål. Saknad eller okänd behörighet/policy ska ge avslag.
+- Kund-API ska kontrollera JWT, funktionstillgång, datasetpublicering, attribution och ägarskap innan data returneras. Befintliga observations-, scan-, snapshot- och historiktabeller förblir interna; worker-RPC:er ska inte öppnas för klienter.
+- **Status:** endast design och dokumentation. Ingen SQL, migration, RLS-policy, Edge Function, kund-UI, betalningsintegration, prisnivå eller kundvisning har implementerats genom PR #869.
+- **Nästa steg:** genomför en separat hotmodell-/RLS-granskning och fatta beslut om kund-API:ts exekveringsmodell. Välj därefter ett första dataset och dokumentera evidensbaserad policy för `customer_display` och relevanta andra ändamål. Först efter uttryckligt godkännande tas minimal migration och testsvit fram.
 
-### Operativ huvudprioritet – dagligt snapshotinformationsflöde
+## 2026-12-01 – Skogssikt kundytor och åtkomstmodell inventerade
 
-Skog ska varje dag ge en samlad, read-only bild av senaste status för alla registrerade datakällor och separata produkter/lager. Informationen ska omfatta senaste kompletta snapshot, senaste körningsförsök, status/fullständighet, aktualitet, geografiskt scope/täckning, antal, jämförbarhet och avvikelser samt länkar till manifest, körning och arkiverat resultat.
+- Read-only-inventering genomförd från main efter merge av PR #866; inventeringsrapport: [docs/SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md](SKOGSSIKT_PRODUCT_SURFACE_INVENTORY.md).
+- Kundappen är en enda HTML-sida med sektionerna flöde, bevakningsområden, sparade områden, historik, konto och karta. Endast konto/Auth och CRUD för bevakningsområden är anslutna till Supabase-testprojektet; flöde/händelser, riktig historik, aviseringar och kundkopplad ortnamnssökning är inte aktiverade.
+- Supabase-projektet som kunde identifieras är `skogskoll-test` (ref `jdfekakdxmltaccslrkp`). Ingen separat produktionsmiljö visades i ansluten projektlista. Databasen har bevakningsområden, alert-/push-tabeller samt interna observation-, scan- och snapshot-tabeller. Ingen produktkatalog, abonnemangsmodell eller entitlement-implementation finns.
+- RLS är aktiverat på applikationstabellerna. Ägarpolicy finns för watch_areas, alert_events (SELECT) och push_subscriptions. Interna tabeller saknar klientgrants/policies. Åtta worker-RPC:er är SECURITY DEFINER och EXECUTE är begränsad till service_role.
+- `search-ortnamn` är nu verifierat som ACTIVE version 1 i testprojektet med `verify_jwt=true`; detta korrigerar äldre anteckningar om att den inte var deployad. Giltig JWT, privat Storage-read, CORS och faktisk sökrespons är ännu inte liveverifierade. Kund-UI är frånkopplat.
+- Nästa steg: ta fram en separat databas-/API-design med entitlement- och dataset-publiceringsgrindar, hotmodell och RLS-matris. Ingen schemaändring, betalningsintegration eller kundpublicering innan designen har granskats och godkänts.
+- **Dokumentationsstatus:** inventeringen dokumenterad; ingen implementation ändrad.
 
-Detta innebär inte att alla källor hämtas dagligen. Varje källa har en lämplig kadens utifrån uppdateringsmönster, tekniska begränsningar och rättigheter. Den dagliga rapporten visar källans kadens och ålder på senaste kompletta snapshot. En dagsrapport får aldrig dölja en misslyckad/partiell körning eller presentera en gammal snapshot som aktuell.
+## 2026-12-01 – Skogssikt produktbehörighet och publiceringsgrind dokumenterad
 
-En lång och heltäckande backlogg ska parallellt fånga framtida utveckling, men är sekundär till det dagliga informationsflödet och till att befintliga insamlingar fungerar tillförlitligt.
+- Ny målarkitektur dokumenterad i [docs/SKOGSSIKT_PRODUCT_ACCESS_MODEL.md](SKOGSSIKT_PRODUCT_ACCESS_MODEL.md).
+- Skiljer stabila ID:n för moduler, funktioner, sidor/sektioner, datakällor, dataset/lager, händelsetyper och källobjekt.
+- Entitlements kopplas primärt till funktioner/moduler; sid- och sektions-ID:n är normalt UI-identiteter och inte betalbehörigheter.
+- Kundens effektiva behörighet och datakällans exakta publicerings-/rättighetsstatus är två oberoende grindar. Aktiv betalning får aldrig kringgå saknad eller okänd rättighet.
+- Dokumentet beskriver logisk datamodell och implementeringsordning men ändrar inte SQL, Supabase, RLS, Edge Functions, kund-UI, priser eller betalningsintegration.
+- Nästa steg: read-only inventering av befintliga kundsidor/funktioner, Supabase-schema, RLS och Edge Functions; mappa befintliga funktioner mot ID-taxonomin och identifiera luckor innan implementation.
 
-Skogssikt ska vara en fristående, mobilanpassad bevakningstjänst för privata skogsägare. Användaren ska kunna registrera en eller flera fastigheter eller egna bevakningsområden och få relevanta händelser presenterade på karta och i en historik.
+## 2026-12-01 – Skogssikt Auth: lösenordsåterställning mergad
 
-Målet är att kombinera myndighetsdata, geodata, raster, statistik och historiska observationer för att kunna svara på:
+- PR [#863](https://github.com/dahlinrobert-lgtm/Skog/pull/863) är mergad till `main` 2026-12-01 16:55:48 UTC. Merge commit: `50ad9f6407dc293ed640d86e4492156dc48f092b`.
+- Både `docs/skogskoll/index.html` (publicerad GitHub Pages-sida) och `skogskoll/index.html` (källsida) innehåller återställningsflödet: ”Glömt lösenord?”, Supabase `resetPasswordForEmail`, `PASSWORD_RECOVERY`, formulär för nytt/bekräftat lösenord, `updateUser({ password })` samt hantering av utgångna/ogiltiga länkar.
+- Kund-UI-regressionstesterna täcker både källsidan och publicerad HTML.
+- **Verifierat:** PR-kontrollerna `customer-ui-tests` och `probe` avslutades med success på PR-head `ad7d2f36c673e7ef7113d279fa02257142efe55f`. Main-pushens motsvarande kontroller och GitHub Pages-publiceringen hade startat men var ännu `in_progress` vid senaste kontrollen.
+- **Inte verifierat ännu:** faktisk leverans av uppdaterad GitHub Pages, utskick av återställningsmejl, länkens återkomst till rätt sida och genomfört lösenordsbyte med befintligt konto. Ingen Supabase URL Configuration, Edge Function, secret eller användardata ändrades i PR:n.
+- **Nästa steg:** kontrollera att main-kontrollerna och Pages-deployen blir gröna. Därefter användaren testar ”Glömt lösenord?” med sitt befintliga konto. Efter bekräftat lösenordsbyte hämtas JWT för ortnamnssmoketestet. Håll kundkopplingen till ortnamn frånkopplad tills Edge Function separat har deployats och säkerhets-/prestandatesterna är godkända.
 
-- Vad har tillkommit, ändrats eller försvunnit i närheten av min skog?
-- När upptäckte Skogskoll förändringen?
-- Vilken källa och vilken observation bygger informationen på?
-- Berör händelsen ett bevakat område?
-- Är det en faktisk händelse, ett planeringsunderlag eller en statistisk riskindikator?
+## 2026-12-01 – Ortnamn Edge Function PR #859 mergad
 
-Skogssikt ska i första hand sälja värdet av egen historik, bevakning, matchning, analys och programvara. Rådata ska bara distribueras vidare när rättigheterna uttryckligen medger det.
+- PR [#859](https://github.com/dahlinrobert-lgtm/Skog/pull/859) är mergad i `main` med merge commit `3932e4b91cbf5cce2ef44339596fcb59ea204468`. Head commit `79199edc2e27b9c28db5869695f71f7c1030e7d4`.
+- Efter rättning av testimporten (`createHash` från `node:crypto`, `gzipSync` från `node:zlib`) passerade båda relevanta GitHub Actions-körningarna på PR-head: source probe #348 och customer UI tests #696. Båda avslutades med success.
+- Kod och tester finns nu i main: gemensam domänlogik, `search-ortnamn` Edge Function, strikt JWT-/Auth-kontroll före privat Storage-läsning, manifest-/SHA-256-/gzip-/JSON-kontroller, Luleå-scope, attribution, 503 vid indexfel och `verify_jwt=true`.
+- **Viktigt: merge innebär inte deployment.** Senaste dokumenterade Supabase-inventering visade ingen deployad Edge Function och inga secrets för funktionen. Ingen deployment har genomförts i samband med PR-merge. Kund-UI är fortsatt frånkopplat.
+- Nästa steg: kontrollera aktuell Supabase-konfiguration/Edge Functions på nytt; granska Deno-runtime och deploymentfilpaketering; bestäm allowlist för `ORTNAMN_ALLOWED_ORIGINS`; sätt endast nödvändiga server-secrets; därefter separat testmiljödeployment med anonym/ogiltig/giltig JWT, felaktig/saknad partition, Storage-avbrott, hashverifiering och faktisk sökrespons. Gör ingen kundkoppling innan dessa tester och prestandamätning är godkända.
 
-## Produktbehörighet och kundpublicering
+## 2026-12-01 – Ortnamn: privat index verifierat och Edge Function implementerad i PR
 
-Skogssikts föreslagna produktkatalog, stabila funktions-ID:n, entitlements och separata publiceringsgrindar beskrivs i [SKOGSSIKT_PRODUCT_ACCESS_MODEL.md](SKOGSSIKT_PRODUCT_ACCESS_MODEL.md). Produktbehörighet får inte användas som ersättning för källans rättighets- och kundvisningsbedömning. En aktiv kundbehörighet ger aldrig i sig rätt att exponera en datakälla.
+- Användaren flyttade manifestet till `reference-data/ortnamn/20261130-lulea-test/manifest.json`. Liveinventering av `storage.objects` bekräftade versionssatt path och att den tidigare felaktiga `ortnamn/manifest.json`-pathen inte längre finns. Luleåpartitionen ligger kvar på `ortnamn/20261130-lulea-test/places/2580.json.gz`, 89 091 byte.
+- Användaren laddade upp manifest och partition för oberoende readback. Manifestets version, kommun 2580, antal 6 239, partitionens filnamn, byteantal och SHA-256 matchar. Gzip/JSON, 6 239 poster, fältschema, kommunidentitet, koordinatintervall och frånvaro av exakta dubblettposter verifierades. SHA-256: `77f9b5c5d0369a9919422fd0ab3fe373ff48d16fd4e866833a88675873a45785`.
+- Supabaseprojekt `skogskoll-test` har privat bucket `reference-data`, MIME allowlist JSON/gzip och inga Edge Functions vid senaste inventering.
+- PR-branch `feat/ortnamn-search-edge-function` förbereder `search-ortnamn`: gemensam domänmodul under `supabase/functions/_shared/ortnamn-search.mjs`, återexport från befintlig klientmodul, autentiserings-/Storage-handler, Edge Function entrypoint, explicit `verify_jwt=true` och Node-regressionstester.
+- Handlern begränsar prototypen till Luleå (2580) och indexversion `20261130-lulea-test`; autentiserar JWT via Auth `/user` före service-role Storage-läsning; verifierar manifest, filstorlek, SHA-256, gzip, JSON, antal och kommunomfång; avvisar okända requestfält; max 12 resultat; skickar attribution; indexfel returneras som 503, aldrig `no_results`. CORS kräver uttrycklig `ORTNAMN_ALLOWED_ORIGINS`-allowlist. Service-role finns endast som Edge Function environment secret.
+- **Inte driftsatt.** Inga secrets har satts och ingen Edge Function har deployats. PR och tester måste granskas/köras innan eventuell deployment. Behåll kund-UI frånkopplat.
+- Nästa steg: verifiera kod och Node-tester i CI; granska import-/deploykompatibilitet för Deno och Supabase; skapa PR; därefter separat, uttryckligt godkännande innan testmiljödeployment och säkerhetsprov med anonym/ogiltig/giltig JWT.
 
-## Produktversioner och releaseplan
+## 2026-11-30 – Ortnamn Storage-uppladdning verifierad, manifestplacering behöver korrigeras
 
-Den separata produktplanen finns i [PRODUCT_RELEASE_ROADMAP.md](PRODUCT_RELEASE_ROADMAP.md). Den anger vilka moduler och källor som preliminärt hör till respektive kundrelease. Källregistret har separata produktfält; de ersätter inte operativ status eller rättighetsbedömning. En planerad release betyder inte att källan är redo för kundvisning.
+Efter PR #851 (mergad) har Supabase `storage.objects` kontrollerats direkt i `skogskoll-test`. Privat bucket `reference-data` har `public=false`. Följande objekt finns:
+- `ortnamn/20261130-lulea-test/places/2580.json.gz` – 89 091 byte, MIME `application/x-gzip`.
+- `ortnamn/manifest.json` – 1 431 byte, MIME `application/json`.
+- `ortnamn/20261130-lulea-test/places/.emptyFolderPlaceholder` – 0 byte, Dashboard-mappmarkör, inte data.
+Avvikelse: manifestet ska enligt versionskontraktet ligga i `ortnamn/20261130-lulea-test/manifest.json`. Flytta det i Dashboard innan Edge Function byggs. Metadata verifierar filstorlek och existens, inte innehåll eller SHA-256. Inga Edge Functions finns i projektet. Nästa steg: flytta manifestet, därefter server-side readback av manifest + partition, verifiera SHA-256/gzip/6 239 poster och först sedan implementera `search-ortnamn` med JWT-verifiering.
 
-## 2. Två sammanhängande delar
+## 1. Projektets uppdelning
 
-### 2.1 Skog – dataplattform
+- **Skog** är den bredare dataplattformen: källinventering, insamling, snapshots, historik, analys, validering och dokumentation.
+- **Skogssikt** är kundprodukten: fastighets-/områdesbevakning för privata skogsägare, geografisk matchning, historik och relevanta aviseringar.
+- Skog-repot innehåller flera pilot- och analysflöden som inte automatiskt är produktionsklara eller avsedda för kundvisning.
 
-Skog-repot innehåller bredare insamlings- och analysflöden. Plattformen ska:
-- hämta data från identifierade källor,
-- bevara originalfiler och snapshots,
-- registrera källa, produkt, tidpunkt, version och kontrollsumma,
-- upptäcka förändringar och bortfall,
-- kvalitetssäkra och normalisera geometrier och attribut,
-- dokumentera licenser, tekniska villkor och proveniens.
+Repository: https://github.com/dahlinrobert-lgtm/Skog  
+GitHub Pages: https://dahlinrobert-lgtm.github.io/Skog/
 
-Alla datakällor i Skog är inte automatiskt en del av Skogskolls första produktversion.
+## 1A. Namn och migreringsprinciper (beslutade 2026-12-01)\n\n- **Skog** är dataplattformen och det övergripande GitHub-projektet.\n- **Skogssikt** är kundprodukten och ska användas i publikt material, kundgränssnitt och ny produkt-/processdokumentation.\n- **Skogskoll** är ett äldre tekniskt namn. Det behålls tills vidare i befintliga kataloger, URL:er, workflow-/miljövariabler, Supabase-projekt/schema/RPC, localStorage-nycklar, Azure-identiteter, snapshot-/persistenskontrakt och historiska dokument där ett byte kan bryta kompatibilitet eller historik.\n- Ett tekniskt legacy-namn är inte ett alternativt publikt produktnamn. Nya kundtexter ska säga Skogssikt. Nya tekniska komponenter ska använda neutrala eller Skogssikt-baserade namn när det inte skapar migrationsrisk.\n- PR [#854](https://github.com/dahlinrobert-lgtm/Skog/pull/854) införde första publika namnfasen och är mergad 2026-11-30 (merge commit `5519f3b6fb5848d1687ff933dab8180c2c92e8ce`). Kundens befintliga Pages-sökväg och localStorage-nycklar bevarades.\n- Fortsatt migrering ska ske beroende för beroende, med tester och bakåtkompatibilitet. Katalog-/URL-byte, auth-redirects, databasidentiteter och externa konton kräver separata verifierade planer. Se [migreringsissue #853](https://github.com/dahlinrobert-lgtm/Skog/issues/853).\n\n## 2. Läsordning i en ny chatt
 
-### 2.2 Skogssikt – kundapplikation
-
-Skogssikt ska:
-- låta användaren skapa bevakningsområden,
-- matcha relevanta observationer mot dessa områden,
-- visa händelser och förändringar i en begriplig historik,
-- låta användaren välja händelsetyper och aviseringskanaler,
-- skicka e-post och push när en verifierad, relevant ny händelse upptäcks.
-
-### Länsstyrelserna – älgjaktsområden (licensområden och älgskötselområden)
-
-- Källa: JaktAdm MapServer Layer 0, **LST Älgjaktområden**, i samma tjänst som ÄFO-lagret. Exportinventeringen 2026-11-16 innehöll 2 927 objekt: 832 älgskötselområden och 2 095 licensområden.
-- Bevakningssidan använder två separata, valbara lager i Jakt-läget. Geometrier hämtas direkt från ArcGIS REST med geografisk avgränsning till aktuell kartvy och uppdelade objektID-anrop. Klienten begär EPSG:4326 för Leaflet men förenklar, klipper eller reparerar inte geometrierna.
-- För att undvika en nationell engångshämtning av den stora geodatamängden hämtas lagren först vid zoomnivå 8 eller närmare. Områdesnamn, typ, registreringsnummer och tillgängliga källattribut visas vid klick.
-- När användaren väljer en rad i älgstatistiktabellen isoleras motsvarande jaktområde: statistikens områdesnummer matchas i första hand mot JaktAdm-fältet `omrnum`, med namn och ÄFO som reserv. Övriga jaktområdeslager och ÄFO-lagret döljs, endast vald geometri visas och kartan zoomar till den. Framtida kronhjortsstöd kan använda samma urvalsmönster när artens geometritjänst och nyckelfält har verifierats; det stödet finns inte ännu.
-- Områdesgeometri begärs med ArcGIS JSONP (`f=json&callback`) för att hantera webbläsarens cross-origin-begränsning; Esri JSON-geometrin konverteras lokalt till GeoJSON utan förenkling eller reparation. I älgstatistikläget döljs den separata detaljpanelen och kartan använder hela tillgängliga bredden. Liveverifiering av JSONP-anropet mot JaktAdm återstår.
-- För enskilt jaktområde hämtas nu geometri och attribut i samma ArcGIS JSONP-query, med områdesnummer som primär nyckel (`UPPER(omrnum)`) och namn/ÄFO som reserv. I statistikläget visas inte den generella kontrollen för nationella jaktområdeslager eller felstatusbrickan; endast valt område ska läggas på kartan. Teknisk liveverifiering mot JaktAdm är ännu inte genomförd.
-- Statistikradens klick- och tangentbordsaktivering hanteras delegerat på flödescontainern för att tåla att tabellen renderas om. Primär matchning använder exakt `omrnum`-värde; namn och ÄFO är reservvägar. Laddningsstatus visas under kartans rubrik och den tomma resultatbadgen döljs i jaktläget. Liveverifiering av kartcentrering och geometri mot JaktAdm återstår.
-- Efter uppföljande användartest flyttas klick- och tangentbordsaktivering till direkta lyssnare på varje tabellrad efter rendering, med uppslag i aktuell filtrerad områdeslista. Kartan invaliderar storleken efter nästa renderingscykel och anropar därefter `fitBounds` på den valda geometriens giltiga bounds. Liveverifiering mot JaktAdm återstår.
-- Älgstatistikens kolumn **Föregående rapporteringsdag** härleds från föregående tillgängliga snapshot för samma jaktområde. Källans exporterare beräknar `delta` mot föregående CSV-snapshot i datumordning; kolumnen visar datumet för den jämförelsesnapshoten, inte ett fältdatum.
-- I älgstatistikvyn visas inte det nationella ÄFO-polygonlagret som permanent bakgrund. Statistikens tabell har fyra kolumner (ÄFO, fällda totalt vid snapshot, förändring och rapporterad förändring observerad); jaktområdesnamn och län visas inte som separata kolumner. Rubrikerna radbryts så tabellen ryms inom tillgänglig bredd.
-- Teknisk implementation finns i utvecklingsgrenen `feat/elk-hunting-area-boundaries`; detta är inte i sig ett juridiskt godkännande. Villkor för extraktion, cache, bearbetning, kommersiell användning och kundvisning är ännu inte verifierade på exakt lager-/produktnivå. Behåll attribution till Länsstyrelserna och behandla kundpublicering separat.
-
-### Länsstyrelserna – nationella älgförvaltningsområden (ÄFO)
-
-- Källa: Länsstyrelsernas publika JaktAdm MapServer/WMS, tjänst `Jaktadm/lst_jaktadm_visning`.
-- Verifierad tjänstemetadata (2026-11-16): lager 1 heter **LST Älgförvaltningsområden**, är polygongeometri i SWEREF 99 TM (EPSG:3006) och beskrivs som de senast beslutade älgförvaltningsområdena. Tjänsten uppger att nya beslut blir synliga nästkommande dag.
-- Tjänsten erbjuder både Map Service/ArcGIS REST och WMS. Bevakningssidan använder Feature Layer 1 via ArcGIS REST för att hämta polygongeometrier (ID-lista och uppdelade objektID-frågor) till samma Leaflet-karta som skogshändelserna. WMS-implementationen gav en bakgrundskarta utan synliga ÄFO-gränser och har ersatts.
-- Källans metadata: [Geodatakatalogens metadata](https://ext-geodatakatalog.lansstyrelsen.se/GeodataKatalogen/GetMetaDataById?id=93a41eff-e847-4db8-8c7e-154ddfdc34ad). MapServer: [tjänstmetadata](https://ext-geodata-applikationer.lansstyrelsen.se/arcgis/rest/services/Jaktadm/lst_jaktadm_visning/MapServer).
-- Rättigheter för extraktion, lokal lagring, bearbetning, kommersiell användning och kundvisning är ännu inte verifierade på exakt datamängdsnivå. Publik tjänsteåtkomst ska inte tolkas som ett generellt återanvändningstillstånd.
-- Statistikbegränsning: Älgdatas nuvarande 2026/2027-underlag i bevakningssidan omfattar 30 regionala jaktområden. Det har inte kopplats geografiskt till ÄFO-polygonerna. Kartan visar därför gränser, inte avskjutningsvärden eller färgklassning.
-
-## 3. Teknisk nulägesbild
-
-Skogskoll-prototypen har lokal hantering av bevakningsområden i webbläsaren, med cirklar och GeoJSON Polygon/MultiPolygon. Den lokala prototypen är inte en produktionsdatabas och uppgifterna synkas inte mellan användare eller enheter.
-
-Planerad målarkitektur:
-- webbapp: statisk, mobilanpassad app,
-- beständig databas: Supabase/Postgres,
-- geografisk matchning: PostGIS,
-- schemalagd worker: GitHub Actions eller motsvarande serverbaserad körning,
-- e-post: Resend,
-- push: Web Push/VAPID.
-
-Ingestion-kärna, databasstruktur, historikmodell, scan-sessioner, atomisk sidcommit och PostGIS-matchnings-RPC har utvecklats. Det finns tester med mock-adaptrar och PostGIS i CI. Detta ska inte förväxlas med en verifierad liveinstallation i ett produktionsprojekt.
-
-Den fullständiga ingestionen är ännu inte aktiverad. Den manuella scan-entrypointen är avsiktligt skyddad av explicita miljövariabler och databasuppgifter. Inga användarlarm ska aktiveras innan fullständig baslinje, historik, databas och källbeteende är verifierade.
-
-## Maskinläsbart källregister
-
-Det operativa källregistret finns i `data-platform/config/sources.yml`. För utvalda källor finns ett valfritt `operations`-block med separata statusar för teknisk åtkomst, snapshots, historik, kommersiell användning och kundvisning. Registret innehåller inga autentiseringsuppgifter och statusarna är granskningsstöd, inte automatiska rättsliga godkännanden. NVR finns nu som en egen datakälla eftersom individuella olyckshändelser inte ska blandas ihop med Trafikverkets aggregerade NVDB-frekvenser.
-
-## 4. Datakällor – status och avsedd användning
-
-Statusorden nedan är avsiktligt försiktiga:
-- **Verifierad åtkomst:** tjänsten eller filen har nåtts tekniskt.
-- **Probe/inventering:** begränsat test av metadata, antal eller ett urval.
-- **Snapshotflöde:** automatiserad eller dokumenterad insamling av daterade observationer.
-- **Historik ej verifierad:** en komplett, jämförbar tidsserie har inte visats.
-- **Rättighetskontroll kvarstår:** kommersiell lagring, kundvisning eller vidare distribution måste bedömas separat.
-
-### 4.1 Skogsstyrelsen – avverkningsanmälningar
-
-**Prioritet:** Mycket hög  
-**Källa:** [ArcGIS Feature Layer](https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer/0)
-
-**Nuvarande användning och tekniskt läge**
-- Lagret används i Skogs kart- och övervakningsarbete.
-- Skogskoll har en separat källprobe.
-- Dokumenterad probe 2026-10-25 rapporterade 129 733 objekt; 300 poster lästes och kontrollerades med unika tekniska ID:n.
-- Proben är begränsad och utgör inte en fullständig import.
-- Källans antal har varierat mellan närliggande körningar; ett count-delta bevisar inte ensamt att objekt har tagits bort.
-
-**Historik/tidsserie**
-- Målet är kontroll var sjätte timme.
-- Fullständig eller inkrementell ingestion ska ha paginering, checkpoint, retry, ID-kontroll och beständig historik.
-- En ofullständig körning får aldrig markera ej sedda objekt som inaktiva.
-- Första baslinjen får inte skapa nyhetlarm för gamla poster.
-
-**Rättigheter**
-Skogsstyrelsens officiella geodatavillkor verifierades 2026-11-25: myndighetens egenproducerade geodata är öppna data under CC0 1.0 Universal om inget annat anges. Det medger fri kommersiell användning, bearbetning, lagring och vidare distribution för produkter/lager som omfattas av huvudregeln. Ange gärna Skogsstyrelsen som källa (rekommenderat, inte ett CC0-krav). Kontrollera alltid exakt produkt/lager och eventuella undantag eller tredjepartsinslag. Tekniska kontokrav och tjänstevillkor är separata från licensen.
-
-**Framtida användning**
-En ny avverkningsanmälan som matchar ett bevakat område ska kunna visas som en ny upptäckt händelse. En anmälan är inte bevis för att avverkning har genomförts.
-
-**Nästa steg**
-Slutför källverifiering och fullständig ingestion, etablera baslinje och jämför minst två kompletta körningar innan larm.
-
-### 4.2 Skogsstyrelsen – samråd
-
-**Prioritet:** Mycket hög  
-**Datatyper:** punkt-, linje- och polygonlager.
-
-**Nuvarande läge**
-Separata punkt-, linje- och polygonlager hämtas med paginering inom det konfigurerade pilotområdet. En tidigare dokumenterad körning av workflow [collect-samrad.yml](../.github/workflows/collect-samrad.yml) genomfördes 2026-11-24 i [run 45454250815](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45454250815), med status `completed/success`. Jobbloggen redovisade:
-- punkter: 0 hämtade i envelope, 0 inom scope, 0 sidor,
-- linjer: 20 hämtade i envelope, 11 inom scope, 1 sida,
-- polygoner: 14 hämtade i envelope, 12 inom scope, 1 sida.
-
-Detta är verifierade körningsvärden för den aktuella pilotkonfigurationen, inte nationell täckning eller en avstämning mot en separat auktoritativ källtotal. Den nuvarande `samrad_latest.json` innehåller både metadata och featuredata och är därför för stor för projektledarens metadata-only-adapter att läsa säkert. Det separata lilla manifestet gör nu att projektledaren kan verifiera senaste kompletta snapshot och konfigurerat scope utan att läsa featurepayloaden. Detta verifierades i projektledarens read-only inventory #17 den 2026-11-25.
-
-**Senaste kompletta snapshot – 2026-11-27**
-[Run 46036924262](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46036924262) avslutades completed/success. Manifestet `data/samrad_latest_manifest.json` pekar på `data/samrad_snapshots/samrad_20261127T165048Z.json.gz` (400 407 byte; SHA-256 `a1dbf827259537d4680af1f650ee483d5fea4331d8b82726fa9a444f8f505a2a`). Alla tre lager är paginerade till uttömning och har noll saknade/felaktiga geometrier: 0 punkter, 9 linjer och 12 polygoner inom scope; linjelagret hämtade 18 poster i envelope (9 utanför scope), polygonlagret 14 (2 utanför scope). `source_total_reconciled=false`; detta bevisar inte nationell täckning eller avstämning mot källtotal.
-
-**Separat litet snapshotmanifest – implementation mergad och liveverifierad**
-Skog PR [#606](https://github.com/dahlinrobert-lgtm/Skog/pull/606) mergades 2026-11-24 i commit `917fa445559413385a0c995d448c1203d0520c2a`. Insamlingsflödet skapar nu `data/samrad_latest_manifest.json` separat från feature-snapshoten. Manifestet innehåller snapshotreferens, gzip-SHA-256, scope-hash samt per-lager sid-/antal-/geometristatus. Saknad eller felaktig geometri räknas explicit och hindrar `complete_for_configured_scope`. Statusen avser endast paginerad och geometriskt klassificerad data inom konfigurerat scope; `source_total_reconciled=false` betyder att källans totala antal inte är avstämt.
-
-PR #606:s CI körde Samråd-tester och händelsekedjetester med godkänt resultat före merge. Liveverifiering skedde genom projektledarens [read-only inventory #17](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45674653249): manifestet `data/samrad_latest_manifest.json` identifierade snapshoten från 2026-11-25 16:41:33.484740 UTC som `manifest_complete_for_configured_scope`. Resultatet omfattade 0 punkter, 9 linjer och 12 polygoner inom det konfigurerade 10 km-scope; pagineringen var uttömd och inga saknade/felaktiga geometrier rapporterades. `source_total_reconciled=false`; ingen nationell täckning eller kommersiell/kundvisningsrätt följer av detta.
-
-**Historik/tidsserie**
-Målet är dagliga snapshots där källans ID, geometri, attribut, hämtningstid och källans egna datum bevaras. Försvunna objekt ska först klassas efter en komplett och godkänd skanning. En lyckad körning eller komplett paginering inom pilotområdet bevisar inte nationell täckning.
-
-**Rättigheter**
-Skogsstyrelsens officiella villkor bekräftar CC0 1.0 för egenproducerade geodata om inget annat anges. Fri kommersiell användning, bearbetning, lagring och distribution följer för lager som omfattas. Kontrollera undantag i respektive produktmetadata och håll teknisk tjänsteåtkomst separat från licensrätten.
-
-**Framtida användning**
-Visa samråd som kan beröra en fastighet och skilj tydligt mellan ärende, planerad åtgärd och genomförd åtgärd.
-
-**Tjänstegränser och anropsrisk (verifierat 2026-11-27)**
-Skogsstyrelsens ArcGIS REST-metadata anger `MaxRecordCount=2000` på tjänsten och på vart och ett av de tre Samråd-lagren (punkt, linje och polygon). Alla tre lager stöder paginering. Collectorn använder `PAGE_SIZE=300` och hämtar lagren sekventiellt. Minsta anropsintervall och rate limits är inte publicerade/verifierade; collectorn har ingen explicit retry/backoff. Serverns postgräns är alltså känd, men säker maximal anropsfrekvens är det inte. Riskbedömningen förblir partial och uppskalning är inte godkänd.
-
-### 4.3 Skogsstyrelsen – skogliga grunddata och volym omdrev 3
-
-**Prioritet:** Hög  
-**Datatyp:** raster och tillhörande produktmetadata.
-
-**Nuvarande läge**
-Rasterprodukter har laddats ned eller undersökts och används som skogligt analysunderlag. Originalarkiv och metadata ska hållas åtskilda från bearbetade produkter.
-
-**Historik/tidsserie**
-Spara varje tillgänglig produktversion med produktnamn, version, publicerings-/produktionsdatum, hämtningstid, CRS, upplösning, filstorlek och SHA-256. Jämförelser mellan versioner ska göras först när deras semantik och täckning är jämförbara.
-
-**Rättigheter**
-Skogsstyrelsens generella villkor anger CC0 1.0 om inget annat anges. Det omfattar fri kommersiell användning, bearbetning, lagring och vidare distribution av den produkt som omfattas. Kontrollera produktens metadata och eventuella undantag eller tredjepartsinslag.
-
-**Framtida användning**
-Skogligt grundunderlag, volymindikatorer och jämförelser över tid. Ingen komplett nationell tidsserie ska påstås finnas innan den är verifierad.
-
-### 4.4 Skogsstyrelsen – Ståndortsindex SIS
-
-**Prioritet:** Hög  
-**Källa:** [SIS ImageServer](https://geodata.skogsstyrelsen.se/arcgis/rest/services/Skogsdatalabbet/SIS_1_0/ImageServer)  
-**Produkter:** SIS Gran och SIS Tall. Produktbeskrivningen är daterad 2026-10-02.
-
-**Nuvarande läge**
-Produkten och tjänsten är identifierade. Det befintliga veckoflödet i `.github/workflows/geodata-timeline.yml` samplar både Torvkarta och SIS inom Gräsmyrs fasta 1 km × 1 km-fönster. De senare körningarna #6 (2026-11-23) och #7 (2026-11-26) hämtade båda tjänsterna och genomförde pixeljämförelser utan källfel, men misslyckades när de försökte pusha direkt till skyddade `main` (GitHub GH013: ändringar måste gå via pull request). PR [#682](https://github.com/dahlinrobert-lgtm/Skog/pull/682) ersatte direktpush med den befintliga PR-publiceringsmodellen. Körning [#8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278) avslutades därefter success och skapade data-PR [#683](https://github.com/dahlinrobert-lgtm/Skog/pull/683), som mergades. Snapshoten 2026-11-26 visar `status=ok` för SIS och en jämförbar 80 × 80 × 2 int16-sampling med 0 ändrade pixlar mot 2026-11-16.
-
-De äldre metadatafelen är nu identifierade som ett separat flöde: `.github/workflows/poll-skogsstyrelsen-scan-metadata.yml`, som hämtar nationell metadata om laserskanningsområden och därmed ger täckningskontext för Skogliga grunddata. Körningarna [#10](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43430481162), [#11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43593381790) och [#12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43715274196) misslyckades 13–15 november när stora `objectIds`-grupper skickades som GET och ArcGIS svarade HTTP 404. Det var inte samma fel som GH013 i SIS-timeline-workflowet. Main innehåller nu tre separata korrigeringar: POST-formdata för stora batchar ([247dbe8](https://github.com/dahlinrobert-lgtm/Skog/commit/247dbe81e4ad8a98ea5e552df5018e3cbedcdf8f)), `set -euo pipefail` så skriptfel inte maskeras av `tee` ([11e1df7](https://github.com/dahlinrobert-lgtm/Skog/commit/11e1df71c6b788329ef22b30d9676cf841b9ba6c)) och PR-baserad publicering i stället för direktpush ([5775476](https://github.com/dahlinrobert-lgtm/Skog/commit/57754769c228902dd2ad18a918e12c90de554a0f)). Ett initialt metadata-baseline-arkiv finns publicerat från 2026-11-26: 146 637 features, `content_sha256=53946c72a00f21ed7e638203e07898c41622478a00dc55e43eea4481146f95b9`, snapshot `20261126T162720Z_53946c72a00f.json.gz`. Detta är metadata om laserskanningsområden, inte ett SIS-rasterarkiv. Ingen post-fix-schemakörning har identifierats i Actions-historiken efter 2026-11-15; den automatiska pollerdriften behöver därför verifieras separat.
-
-Nästa schemalagda körning av det separata Gräsmyr-baserade SIS/Torvkarta-timeline-flödet är 2026-11-30 04:23 UTC. Den ska verifiera schedule-event, rasterhämtning, jämförbarhet och PR-publicering. Det flödet är fortfarande ett Gräsmyr-prov, inte ett nationellt rasterarkiv.
-
-**Historik/tidsserie**
-Målet är återkommande metadata- och rasterversioner. Bevara produktversion och rasterfil, och jämför endast versioner med kompatibel täckning, upplösning och definition.
-
-**Rättigheter**
-De generella geodatavillkoren anger CC0 1.0 om inget annat anges. SIS-produktbeskrivningen har en särskild licens-/erkännandesektion; den ska fortfarande kontrolleras mot den generella huvudregeln innan produkten slutligt klassas för kommersiell distribution. Källhänvisning rekommenderas.
-
-**Framtida användning**
-Ståndortsunderlag för fastighetsspecifik skoglig analys. SIS ska inte blandas ihop med SIH, som baseras på mätningar i befintligt bestånd.
-
-**Nästa steg**
-Verifiera en schemalagd körning av den separata metadata-pollern efter POST-/fail-fast-/PR-fixarna. Verifiera därefter SIS/Torvkarta-timeline-schemat 2026-11-30 04:23 UTC. Granska den fullständiga SIS-produktbeskrivningens licens-/erkännandesektion och kontovillkor innan någon utökning eller slutlig kommersiell klassning.
-
-### 4.5 SLU – Torvkarta 1.0
-
-**Prioritet:** Hög  
-**Källa:** [SLU Torvkarta](https://www.slu.se/miljoanalys/statistik-och-miljodata/miljodatakatalogen/torvkarta/)
-
-**Nuvarande läge**
-Torvkartan har identifierats som en SLU-produkt. Raster och produktbeskrivning har undersökts. Skogsdatalabbets tjänster och separat nedladdning har undersökts.
-
-**Historik/tidsserie**
-Veckovis kontroll av metadata och tillgängliga produktversioner är målet. En ny snapshot betyder inte att själva källprodukten uppdaterats den veckan.
-
-**Rättigheter**
-Skriftligt besked från SLU mottogs 2026-11-02: nuvarande Torvkarta får användas fritt även kommersiellt med följande källhänvisning:
-
-> Källa: Torvkarta, Institutionen för Skogens Ekologi och Skötsel, SLU
-
-Beskedet ska sparas som rättighetsunderlag. Det ger inte automatiskt rätt att distribuera underliggande Lantmäteriets originaldata.
-
-SLU har uppgett att en ny Torvkarta planeras via Skogsstyrelsen i december 2026 under CC0. Detta är ett framtida besked; kontrollera slutlig produkt, metadata och licens när den publiceras.
-
-**Framtida användning**
-Torvmark, organiska jordlager, markförhållanden och klimat-/skogliga analyser.
-
-### 4.6 Skogsstyrelsen – statistikdatabasen
-
-**Prioritet:** Medelhög
-
-**Nuvarande läge**
-Källan är identifierad men en färdig återkommande Skogskoll-integration är inte verifierad.
-
-**Historik/tidsserie**
-Hämta relevanta tabeller återkommande med uttagsdatum, tabell-ID, variabeldefinitioner, enheter och eventuell revidering.
-
-**Rättigheter**
-CC0 för statistikdata enligt identifierade villkor. Rapporter, analyser, foton och illustrationer kan ha andra villkor.
-
-**Framtida användning**
-Regionala och nationella jämförelser samt kontext till fastighetens egna observationer.
-
-### 4.7 Skogsstyrelsen – geodatatjänster och användarkonto
-
-Ett konto för Skogsstyrelsens geodatatjänster har erhållits och används för att undersöka tillgängliga tjänster. Kontoåtkomst är inte samma sak som rätt till alla produkter eller alla typer av återanvändning.
-
-Skogsstyrelsen har uppgett att vissa äldre produkter, bland annat äldre Markfuktighetskartan och Trädhöjd, är begränsade till myndigheter som deltar i Geodatasamverkan.
-
-**Nästa steg:** inventera vilka produkter kontot faktiskt ger åtkomst till och dokumentera tekniska villkor, licens och exportmöjligheter per produkt. Förvara autentiseringsuppgifter i hemlighetshantering, aldrig i källkod.
-
-### 4.8 Trafikverket – Miljöwebb Landskap
-
-**Käll-ID:** `trafikverket.miljoweb_landskap`  
-**Prioritet:** Medelhög  
-**Källa:** [MWLEXGEO MapServer](https://vektor.trafikverket.se/gis/rest/services/MWLEXGEO/MiljowebbGeo/MapServer)
-
-Innehåller bland annat viltpassager, artrika väg- och järnvägsmiljöer, invasiva arter, kulturmiljöer och vattenfaunapassager.
-
-**Nuvarande läge**
-Inventering och geometrisk snapshotinsamling för Gräsmyr-pilotområdet har utvecklats. Dokumenterat workflow körs varje måndag 05:50 UTC. Daterade gzip-komprimerade GeoJSON-filer och manifest sparas under `data/trafikverket/snapshots/YYYY-MM-DD/`, med kontrollsummor och validering av täckning.
-
-**Historik**
-Snapshots är veckovisa observationer av tjänsten; det innebär inte att Trafikverket uppdaterar varje lager varje vecka. Pilotområdet är en ungefärlig geografisk sökruta, inte en fastighetsgräns.
-
-**Rättigheter**
-Kontrollera exakt produkt och metadata före kundpublicering. Trafikverkets öppna data är normalt CC0 när produkten uttryckligen tillhandahålls som öppen data.
-
-**Framtida användning**
-Miljö- och infrastrukturinformation i närheten av bevakade fastigheter.
-
-### 4.9 Trafikverket – NVDB Viltolyckor
-
-**Käll-ID:** `trafikverket.nvdb.wildlife_collision_frequency`  
-**Prioritet:** Hög  
-**Källa:** [Viltolyckor NVDB MapServer](https://vektor.trafikverket.se/gis/rest/services/NVDB_p%C3%A5_karta/Viltolyckor_NVDBpakarta/MapServer)
-
-Tjänsten innehåller sju lager med aggregerade olycksfrekvenser per vägsegment: klövvilt totalt, älg, vildsvin, rådjur, ren, kronhjort och dovhjort.
-
-**Nuvarande läge**
-Tjänsten är inventerad och ingår i Trafikverkets veckovisa snapshotflöde för Gräsmyr-piloten.
-
-**Viktig begränsning**
-Detta är aggregerad olycksfrekvens per vägsegment, inte enskilda olyckor med händelsedatum och exakt olycksposition.
-
-**Rättigheter**
-Kontrollera exakt produktvillkor och metadata. Teknisk åtkomst bevisar inte i sig rätt till kommersiell vidare distribution.
-
-**Framtida användning**
-Visa risk-/frekvensunderlag per vägsegment. Presentera det inte som en lista över faktiska nyligen inträffade olyckor.
-
-### 4.10 Trafikverket – NVDB vägnät och Lastkajen
-
-**Käll-ID:** `trafikverket.nvdb.road_network_lastkajen`  
-**Prioritet:** Hög
-
-**Nuvarande läge**
-- Ett Lastkajen-material har bearbetats lokalt. Projektanteckningar anger ett attributindex med 455 812 poster, geometrier och attribut, EPSG:3006, SHA-256-kontroller och spatialt R-tree-index.
-- OneDrive-mappen `Skogskoll/Lastkajen/Länsfiler NVDB data` inventerades via Microsoft Graph 2026-11-16: 21 länsvisa GeoPackage-ZIP-filer, totalt 10 677 114 317 byte (cirka 10,68 GB). Filinventeringen omfattar samtliga 21 länsfiler.
-- Inventeringen bekräftar filernas existens och storlek, inte att GeoPackage-lagren, vägnummerlagrets schema, CRS eller feature-täckning är kompatibla. Detta ska verifieras lokalt med `scripts/inventory_nvdb_county_archives.py`, som läser lager-/metadata via GDAL `/vsizip/` utan att extrahera eller ändra originalarkiven.
-- Nationell vägmatchning är ännu inte körd. Befintlig närmaste-vägmodell är fortsatt review-only.
-
-**Historik**
-Detta är en nationell filbaslinje i OneDrive, inte ett verifierat automatiskt uppdaterings- och förändringsflöde. Ingen nationell feature-täckning eller komplett vägdatabas är ännu bekräftad.
-
-**Rättigheter**
-Dokumentera exakt produktpaket, leveransvillkor och tillåten lagring/kundvisning.
-
-**Framtida användning**
-Vägidentifiering, avståndsberäkning, olycksmatchning och geografisk kontext. Håll NVDB-vägnät, aggregerade olycksfrekvenser och enskilda olyckshändelser som separata datamängder.
-
-### 4.11 Nationella Viltolycksrådet (NVR)
-
-**Prioritet:** Hög
-
-**Nuvarande läge**
-- Historiskt material från 2015–2026 har hämtats och delats upp per år. Äldre händelsearkiv och djurbaserade uttag hålls åtskilda.
-- Backup med SHA-256-kontroll genomfördes 2026-11-10.
-- Ett 30-dagars dagligt observationstest är avtalat för 2026-11-11–2026-12-10. Testet ska inte ändra den månatliga produktionsimporten eller den historiska produktionscheckpointen.
-- Den verifierade OneDrive-katalogen `Skogskoll/viltolycka_NVR/daily-observation/runs` innehåller 10 sammanhängande körningar 2026-11-20–29 (run-ID: 44738940365, 44903604249, 45022206476, 45192773150, 45417248856, 45630244718, 45831805500, 46009095487, 46146623041 och 46265951172). OneDrive-metadata visar att `daily-observation`-katalogen skapades 2026-11-20 12:49:53 UTC, medan `viltolycka_NVR` och `history/runs` skapades 2026-11-09 och `history/legacy-event-snapshots` 2026-11-13. Inventeringarna 15–18 nov visar andra NVR-arbetsfiler men inget dagligt observationsarkiv. Detta stöder att den särskilda daily-observation-arkivstrukturen etablerades 20 nov; det bevisar inte att inga oarkiverade/ad hoc-exporter gjordes tidigare. Körningar 11–19 nov är fortsatt ej verifierade och får inte räknas som genomförda eller misslyckade utan ytterligare evidens.
-- Samtliga 10 dagars `comparison.json` visar att den oberoende råexporten och djurpostexporten är byte-identiska, med samma kolumnordning, unika `DjurID`, noll saknade ID:n och noll dubbletter. Samtliga jämförelser är read-only och anger att ingen produktionsimport utförts.
-- Djurpostantal per observation: 2026-11-20 baseline 68 625; 11-21 69 071; 11-22 69 341; 11-23 69 641; 11-24 70 156; 11-25 70 590; 11-26 71 026; 11-27 71 377; 11-28 71 680; 11-29 71 929.
-- ID-nivågranskning av de faktiska CSV-filerna 2026-11-20–29 identifierade den enda frånvaron: `DjurID=793921`, `OlycksID=377670` (2026-11-15 02:35, dovhjort, Lund, Skåne; statusfältet i observationen 2026-11-22 var "Bedöms oskadat"). ID:t finns i exporterna 20–22 november och saknas i både råexport och djurpostexport 23–29 november. Rå- och djurpostexporten är byte-identisk varje dag, så skillnaden finns i båda uttagen. Detta är en ihållande frånvaro i sju observationer, men bevisar inte radering, avbokning, avslutad händelse eller orsak till att källan inte längre returnerar posten.
-- Den dagliga `delta.json` jämför endast aktuell körning med föregående körning. Den redovisar `ABSENT_FROM_CURRENT_OBSERVATION=1` den 23 november men 0 den 24–29 november eftersom ID:t redan saknas i föregående dags fil. Noll i senare delta betyder alltså inte att ID:t har återkommit; långvarig frånvaro måste följas mot en äldre/historisk referens.
-- Den 2026-11-29 hämtades 71 929 djurposter (11 019 748 byte, SHA-256 `d60d2e6d6b1e89fd5fc63a3b26fb74f55b4eabcee0e8bdd1bc197c72ef4030f5`). Råexportens begärda slutdatum var 2026-11-29 men senaste händelsedatum i filen var 2026-11-28. Detta visar en dags observerad publiceringsfördröjning i just det uttaget, inte att alla händelser fram till uttagsdagen måste finnas.
-- Den historiska importen 2026-11-09 rapporterades som `partial`; den får inte användas som komplett jämförelsebaslinje och saknade händelser undertrycks.
-- **Read-only-audit mot verkligt OneDrive-arkiv (2026-11-29):** Efter parserfixen i [PR #821](https://github.com/dahlinrobert-lgtm/Skog/pull/821) och dokumentations-PR [#822](https://github.com/dahlinrobert-lgtm/Skog/pull/822) kördes `scripts/audit_nvr_multiday_absence.py` lokalt mot `daily-observation/runs` för `DjurID=793921`. Resultat: `status=completed`, 10 kompletta observationer använda, 0 avvisade körningar, `read_only=true`. Tidslinjen visar `PRESENT` 20–22 november och sammanhängande frånvaro 23–29 november. Frånvaroperioden klassificeras `LONG_TERM_ABSENCE`, med första frånvarodag 2026-11-23, senaste bekräftade närvaro 2026-11-22 och sju godkända frånvarobservationer; inga stängda frånvaroperioder. Rapporten anger `production_import_performed=false` och `source_files_modified=false`. Detta är verifierad frånvaro i de tio kompletta källobservationerna, inte bevis för radering, avbokning, avslut eller orsak. Ingen produktionsimport, borttagningshändelse eller kundavisering genereras. Fortsätt dagliga observationer till 2026-12-10 och bevara originalexporter/manifest oförändrade.
-
-**Historik/tidsserie**
-Fortsätt dagliga observationer till 2026-12-10. Bevara varje originalexport och manifest oförändrat. Kontrollera exporternas byte-/rad-/ID-jämförbarhet och jämför stabila `DjurID` mellan körningar. En frånvaro i en observation är diagnostik och får inte skapa borttagning, radering eller avslutad händelse.
-
-**Rättigheter och åtkomst**
-Polismyndighetens skriftliga besked 2026-11-15 tillåter återkommande hämtning och arkivering för egen geografisk analys och statistik med källhänvisningen **Nationella viltolycksrådet (NVR)**. Beskedet omfattar inte uttryckligen vidare distribution av rådata eller en fristående rådatatjänst. Bedöm lagring, bearbetning, kommersiell användning, kundvisning och vidare distribution separat.
-
-**Framtida användning**
-Faktiska olyckshändelser, djurslag, historiska mönster och geografisk matchning. NVR ska hållas åtskilt från Trafikverkets aggregerade vägsegmentdata.
-
-### 4.12 Viltdata – avskjutningsstatistik
-
-**Prioritet:** Medelhög
-
-**Nuvarande tekniskt läge**
-- Källan är Viltdata.se:s publika `StatisticsApi`, rapporttyp `kill`. Det gäller rapporterad avskjutningsstatistik, inte NVR-viltolyckor eller en populationsinventering.
-- `scripts/viltdata_kill_statistics_snapshot.py` hämtar arter som källmodellen markerar för avskjutning, län och nationella/länsvisa årsserier. Original-JSON bevaras med manifest och SHA-256.
-- Två kompletta nationella snapshots har nu live-verifierats 2026-11-18:
-  - Snapshot `20261118T204420Z`, körning [#44394070179](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/44394070179): 49 arter, 21 län, 550/550 statistikförfrågningar, 552 filer SHA-256-verifierade, 73 255 datapunkter.
-  - Snapshot `20261118T220720Z`, körning [#44408345762](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/44408345762): 49 arter, 21 län, 550/550 statistikförfrågningar, noll fel, 552 filer SHA-256-verifierade, 73 255 datapunkter (3 364 null, 24 950 explicita nollvärden). Källans periodetiketter är nationellt 1939–2026 och länsvis 1960–2026. Artifact ID `14475804318`, 423 705 byte, ZIP-SHA-256 `31ef0b6ac7c16fa524adaa9f1e5ed9037f19bd3a9cb714bdea16e6ad8264e0b2`, manifest-SHA-256 `ed7937c8f83657b51af98f88566cce675555d0a4d017111f3fb7a24ecdc72088`, retention till 2026-12-18 22:24:19 UTC.
-- Körning #44408345762 kompilerade båda skripten och passerade 10/10 riktade tester. Manifestets status var `complete` och `complete=true`; alla 550 förväntade statistikförfrågningar lyckades.
-- `scripts/viltdata_kill_statistics_diff.py` jämför endast kompletta snapshots med samma observationstäckning. Den första jämförelsen mellan de två snapshotsen är nästa steg och ska sparas i en separat outputmapp. Null och noll förblir distinkta.
-- `complete=true` innebär teknisk insamlingsfullständighet; det betyder inte att alla rapporteringsår är slutrapporterade. Värden för pågående rapporteringsår kan revideras vid senare uttag.
-
-**Historik**
-Bevara daterade snapshots, originalvärden, definitioner, artidentiteter och geografisk omfattning. Ofullständiga körningar får inte användas som baslinje eller diffunderlag. Första kompletta baslinjen ska inte skapa historiska larm.
-
-**Lagring**
-- Båda verifierade snapshots är tidsbegränsade GitHub Actions-artifacts med 30 dagars retention; de är inte permanent historik eller backup. Den andra artifacten är ID `14475804318` och löper ut 2026-12-18 22:24:19 UTC.
-- Azure Blob Storage är verifierat för syntetiska testobjekt, men inga Viltdata-original har laddats upp. Storage Account `stskogkolldata` ligger i `swedencentral` (Sweden Central). OIDC-identiteten `skogskoll-github-actions` har `Storage Blob Data Contributor` på Storage Account-scope och delas med andra Skog-workflows.
-- PR #427 är mergad i `main`. `scripts/viltdata_azure_archive.py` och `.github/workflows/viltdata-azure-archive.yml` tillhandahåller manuell upload, djup audit och restore. Upload kräver komplett manifest och SHA-256-verifierade originalfiler, använder create-only och är spärrad bakom `rights_approved` (default false). PR-CI #476 och main-CI #483 passerade 322 tester vardera. Azure upload/audit/restore är ännu inte live-verifierade.
-
-**Rättigheter**
-Teknisk åtkomst till den publika API-tjänsten är inte ett godkännande för permanent historisk lagring, kommersiell användning, bearbetning, kundvisning eller vidare distribution. Användaren har skickat mejl till dataleverantören; skriftligt besked om exakt statistikprodukt och avsedda användningar inväntas.
-
-**Framtida användning**
-Avskjutning, älgförvaltning och regionala jämförelser. Statistik ska inte framställas som enskilda observationer av djur.
-### 4.13 Lantmäteriet – Fastighetsindelning Direkt (OAPIF)
-
-**Prioritet:** Mycket hög för fastighetsfunktionen  
-**Produkt:** [Fastighetsindelning Direkt API](https://geotorget.lantmateriet.se/geodataprodukter/fastighetsindelning-direkt-api)  
-**API:** `https://api.lantmateriet.se/ogc-features/v1/fastighetsindelning`
-
-**Nuvarande läge**
-- Officiell OAPIF-produkt har valts som framtida lösning.
-- Interna endpoints från Min karta ska inte användas i produktion.
-- Manuell teknisk diagnostik har genomförts.
-- Formella beställningar/ärenden har registrerats 2026-11-13: LM2026/171963 och LM2026/171968. Detaljerat beslut och omfattning måste verifieras i Geotorget innan status sätts till beviljad.
-
-**Uppdatering**
-Produktinformationen anger daglig uppdatering. Det betyder inte att Skogskoll redan har en daglig historik.
-
-**Rättigheter**
-Produkten beskrivs som avgiftsfri men kräver beställd API-behörighet och juridisk prövning/användningsvillkor. Kommersiell användning, lagring, historik, bearbetning, kundvisning och vidare distribution ska bedömas var för sig.
-
-**Framtida användning**
-Användaren söker kommun, trakt och fastighetsbeteckning; väljer rätt registerenhet; backend hämtar geometri; användaren granskar och bekräftar; geometri lagras som WGS84 Polygon/MultiPolygon. Flera delområden måste bevaras.
-
-Geometrierna är vägledande översiktsunderlag och inte juridiskt gällande gränsbevis. API-nycklar ska hanteras server-side och aldrig exponeras i webbläsaren.
-
-### 4.14 Lantmäteriet – Ortnamn Nedladdning, vektor
-
-**Prioritet:** Hög för geografisk tolkning av polisens platsbeskrivningar i den interna Luleå Police–NVR-piloten.
-
-**Teknisk åtkomst**
-- Geotorget-behörighet finns på användarens konto.
-- STAC API: `https://api.lantmateriet.se/stac-vektor/v1`
-- Collection: `ortnamn`; item: `ortnamn_se`.
-- Nationell GeoPackage i EPSG:3006.
-- Autentiserad ZIP-nedladdning verifierades 2026-11-13 med HTTP Basic: 58 553 634 byte; innehåller `ortnamn_se.gpkg` (156 000 256 byte).
-
-**Nuvarande läge**
-- Teknisk nedladdning är verifierad. Den lokala read-only-inspektionen 2026-11-15 identifierade ett lager (`ortnamn`), 990 073 objekt, EPSG:3006 och 53 namnträffar för Sunderbyn/Notviken.
-- Kommunurval med `kommunkod=2580` gav 11 poster i det granskade namnträffsutdraget: Norra Sunderbyn (1), Sunderbyn (1), Södra Sunderbyn (2), Notviken (6) och Notvikens badplats (1). Notviken-posterna har olika `detaljtyp`-värden. Koderna ska bevaras som källvärden; semantik ska följa verifierad produktkodlista.
-- **Fullständig kommuninventering 2026-11-30:** Luleå (`kommunkod=2580`) innehåller 6 239 objekt. Fullständig namnmatchning ger 10 poster med namnet Notviken (inte bara de sex i det tidigare avgränsade utdraget), med flera `detaljtyp`-värden. Södra Sunderbyn har två poster. Den nationella filen innehåller 990 073 punkter, 290 fyrsiffriga kommunkoder och 13 detaljtyper; alla 290 koder matchar SCB:s officiella kommunförteckning 2026 exakt. Samtliga geometrier var Point, EPSG:3006 och giltiga/icke-tomma.
-- Inspektionsskript: `scripts/inspect_ortnamn_geopackage.py`. Ett separat read-only kommunexportskript har lagts till i utvecklingsbranch `feat/ortnamn-lulea-reference-export`: `scripts/export_ortnamn_municipality_reference.py`. Det exporterar alla objekt för vald kommunkod, attribut, geometriuppgifter och källfilens SHA-256.
-- `lopnummer` är endast bevarat som källattribut; använd det inte som stabilt/unikt ID. `source_row_index` gäller endast aktuell källsnapshot. Exporten bevarar källattribut och ändrar inte GeoPackage-filen.
+1. [Automatisk status för datakällor](SKOGSKOLL_SOURCE_STATUS.md) – sammanfattning av maskinläsbara statusfält.
+2. [Datakällor, åtkomst och användning](SKOGSKOLL_DATA_OVERVIEW.md) – den fullständiga källinventeringen, nuläget och färdplanen.
+3. [Data platform architecture](data-platform-architecture.md) – teknisk målarkitektur.
+4. [Open data and commercial use](open-data-and-commercial-use.md) – rättighetsprinciper och bedömningar.
+5. [Data platform README](../data-platform/README.md) – register, scheman, scripts och flöden.
+6. [Produktversioner och releaseplan](PRODUCT_RELEASE_ROADMAP.md) – versioner, moduler, källplacering och lanseringsgrindar.
+7. Vid behov: [Product inspiration and roadmap](product-inspiration-and-roadmap.md).
+
+## 3. Viktiga arkitektur- och säkerhetsbeslut
+
+## 3C. Projektledarens dokumentationsgrind
+
+Projektledarens styrande dokumentations- och Definition of Done-regel finns i det privata projektledarrepot: [Project manager rules – documentation and completion](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/blob/main/docs/PROJECT_MANAGER_RULES.md). Den gäller vid tydliga delmål, färdig uppgift, PR-granskning/merge, driftsättning eller manuell konfigurationsändring samt överlämning – även när arbetet inte avslutas genom en PR. Varje meningsfull uppgift ska få statusen `Documented`, `Assessed – no update required` eller `Documentation outstanding`. Dokumentation ska bygga på verifierad kod, konfiguration eller evidens; små ändringar utan bestående påverkan behöver inte skapa dokumentationsarbete. PR-livscykeln ska ange dokumentationsstatus och får inte markera en leverans helt färdig medan nödvändig dokumentation återstår.
+
+
+
+## 3A. Styrande prioritering – dagligt snapshotinformationsflöde först (fastställt 2026-11-22)
+
+**Primär leverans:** ett tillförlitligt dagligt informationsflöde som sammanställer senaste snapshotstatus och förändringar per källa/produkt/lager. Det ska visa senaste kompletta observation, senaste körningsförsök, running/success/partial/failed, aktualitet, täckning/antal, jämförbarhet, avvikelser och granskningsbehov med länkar till manifest, artifact, workflow-run och PR där sådana finns.
+
+Det dagliga informationsflödet är en daglig sammanställning och kontrollpunkt; det betyder **inte** att varje datakälla ska hämtas dagligen. Insamlingsfrekvensen bestäms per källa utifrån uppdateringsmönster, tekniska gränser, kostnad och rättigheter. Visa när källan senast kontrollerades och när nästa kontroll förväntas.
+
+**Sekundärt:** håll en lång, strukturerad backlogg över framtida datakällor, nationell täckning, analys, kundfunktioner, drift, kvalitet, säkerhet och teknisk skuld. Backloggen ska vara omfattande men inte skapa parallellt aktivt arbete. Vid konflikt prioriteras daglig driftinformation och befintliga insamlingars tillförlitlighet före nya funktioner och backloggexpansion.
+
+- Bevara rådata och ursprungliga snapshots oförändrade; bearbetade produkter ska kunna spåras till källa och körning.
+- Varje snapshot ska ha källa, produkt/lager, hämtningstid, körnings-ID, status, täckning, antal, format och kontrollsumma när det är relevant.
+- Skilj källans händelsedatum, publiceringsdatum och Skogskolls första upptäckt.
+- Första kompletta baslinjen ska inte skapa aviseringar för historiska poster.
+- En misslyckad eller ofullständig körning får aldrig markera objekt som saknas/inaktiva.
+- Frånvaro i ett senare uttag är inte bevis för borttagning, avbokning eller genomförd avverkning.
+- Bevara historik när källobjekt försvinner ur tjänsten.
+- Slå samman/unionera genomförda avverkningspolygoner innan arealer summeras, så att överlapp inte dubbelräknas.
+- Tekniskt åtkomlig data är inte automatiskt godkänd för kommersiell användning, historisk lagring, bearbetning, kundvisning eller vidare distribution. Bedöm dessa separat per exakt produkt/lager.
+- Inga kundaviseringar ska aktiveras innan ingestion, baslinje, fullständighet, databas och rättighetsläge är verifierade.
+- Hemligheter, API-nycklar, lösenord och åtkomsttoken får aldrig läggas i Git eller källregistret.
+
+- Nationell ÄFO-karta i Jakt-läget byggs i samma Leaflet-karta som skogshändelserna. Den hämtar polygongeometrier från Länsstyrelsernas JaktAdm ArcGIS REST Feature Layer 1 (`LST Älgförvaltningsområden`) med ID-inventering och chunkad geometrihämtning; WMS-försöket i PR #394 visade endast bakgrundskartan utan synliga gränser och ersätts därför.
+- Vid byte till Jakt visas ÄFO-polygonerna samt två separata valbara lager för licensområden och älgskötselområden; skogliga avverknings-, satellit- och samrådsgeometrier rensas. Vid byte till Viltolyckor rensas också skogslagren; ÄFO-lagret visas endast i Jakt. Vid återgång till Skog visas skogslagren igen.
+- I älgstatistikvyn visas inte längre det nationella ÄFO-polygonlagret automatiskt; kartan är fri från de stora bakgrundsgränserna tills användaren väljer en statistikrad. Tabellen visar inte kolumnerna Jaktområde och Län; raderna behåller områdesidentitet i tillgänglighetsnamn/titel och är fortfarande klickbara. De fyra återstående kolumnerna får plats inom tabellens bredd med radbrytande rubriker.
+- Direkt hämtning av enskild JaktAdm-geometri i webbläsaren har visat `NetworkError` i publicerad GitHub Pages-vy. För att undvika CORS-begränsningen använder områdesvalet nu ArcGIS JSONP (`f=json&callback=...`) och konverterar Esri JSON-geometrier via `arcgisGeometryToGeoJSON`. I älgstatistikläget döljs den separata `casePreview`-panelen helt; kartan får hela layoutbredden och status/fel visas endast i kartans sammanfattningsrad. JSONP-vägen är implementerad men behöver verifieras live i webbläsare mot JaktAdm.
+- Efter PR #419 rapporterade användaren fortfarande att klick på exempelvis raden med ÄFO `Norra Hälsingland` inte centrerade kartan. Ny fixgren `fix/elk-row-direct-selection-and-geometry-zoom`: ersätter delegerad radinteraktion med direkta click/keydown-lyssnare som binds efter varje tabellrendering; uppslag sker i den aktuella `matchingAreas`-samlingen. Kartans `fitBounds` körs efter `requestAnimationFrame` och fördröjd `invalidateSize`, med giltiga bounds som krav och `animate:false`. Detta angriper både eventuell händelsedelegering och timing/layout vid kartzoom. JavaScript-syntax och regressionskontroller behöver köras; livehämtning av geometri från JaktAdm och faktisk kartcentrering måste fortfarande verifieras i webbläsaren.
+- Efter PR #418 rapporterade användaren att klick på statistikrad inte gav någon synlig kartreaktion och att en tom resultatbadge låg kvar bredvid kartbakgrundsknapparna. Ny fixgren `fix/elk-area-row-selection-and-map-header`: flyttar radinteraktion till delegerade click/keydown-händelser på `#feed` (i stället för att binda per renderad rad), byter primär SQL-matchning från `UPPER(omrnum)` till exakt `omrnum = ...`, visar laddnings-/resultatstatus i `#imageryDate` och döljer tom `#mapSummary`-badge i jaktläget. JavaScript-syntax kontrollerad lokalt; geometrihämtning i riktig webbläsare mot JaktAdm måste fortfarande bekräftas.
+- Senaste felsökningen av områdesvalet: tidigare JSONP-flöde gjorde först ID-sökning och därefter en separat objekt-ID-hämtning. Det är ersatt med direkta JSONP-frågor med geometri och attribut i samma ArcGIS-query, primärt matchad med `UPPER(omrnum)` och reservmatchning på områdesnamn/ÄFO. JSONP-timeout sänkt till 12 sekunder. I älgstatistikläget tas den generella jaktlagerkontrollen bort; endast vald geometri ska visas. `mapSummary` döljs i detta läge så inget felmärke visas; tekniska fel loggas i konsolen. Liveverifiering mot JaktAdm återstår.
+- I älgstatistiktabellen kan användaren klicka på en rad för att isolera just det jaktområdet på kartan. Matchning sker i första hand via statistikens områdesnummer mot JaktAdm-fältet `omrnum`, med namn/ÄFO som reservmatchning. Vid val döljs övriga jaktområdeslager och ÄFO-lagret; endast den valda områdesgeometrin visas och kartan zoomar till den. Valt område ligger kvar isolerat när tabellen renderas om. Den generiska urvalslogiken ska återanvändas när kronhjortsdata och dess verifierade geometrier tillkommer; kronhjortsstödet är inte implementerat ännu.
+- Älgjaktsområden hämtas från JaktAdm MapServer Layer 0 (`LST Älgjaktområden`) som oförenklade originalgeometrier. Licensområden och älgskötselområden har separata valbara lager. Klienten avgränsar ID-sökningen till aktuell kartvy och hämtar geometrier i chunkar först vid zoomnivå 8 eller närmare; den förenklar, klipper eller reparerar inte koordinaterna.
+- ÄFO-gränserna hämtas som GeoJSON i EPSG:4326 för Leaflet-visning, med klick/zoom per polygon. Standard/Flygfoto och kartans gemensamma layout återanvänds. Statistikunderlaget är fortfarande regionalt (30 jaktområden för 2026/2027) och är inte joinat till polygonerna; kartan ska därför inte färgsättas som avskjutningskarta ännu.
+- Källan är registrerad som `lansstyrelsen.elk_management_areas`. Teknisk åtkomst via REST ska verifieras i webbläsare/CI; datasetsspecifika villkor för extraktion, cache, bearbetning, kommersiell användning och kundvisning är inte verifierade. Behåll attribution till Länsstyrelserna och behandla visning, lagring och vidareanvändning separat.
+
+## 3B. AI-projektledarens obligatoriska arkitekturpassning (2026-11-22)
+
+Före varje ny funktion, workflow, integration, agent eller lagringslösning ska projektledaren först kontrollera om befintliga komponenter och processer i aktuell `main` redan löser hela eller delar av behovet. Föredra återanvändning eller utökning av befintlig arkitektur framför parallella arbetsflöden och dubbla sanningskällor. Varje lösningsförslag ska klassificeras som återanvänt, utökat, ersatt eller nytt separat. Ny separat komponent kräver evidensbaserad motivering, överlapps-/konsekvensanalys, systemgräns, auktoritativ datakälla, integrationspunkt och eventuell avvecklingsplan. Saknad analys anges som okänd och får inte behandlas som att befintligt saknas. Regeln är dokumenterad i [PROJECT_MANAGER_RULES.md](PROJECT_MANAGER_RULES.md) avsnitt 4A och ska användas som obligatorisk beslutsgrind. Den deterministiska agentrapporten påminner om kontrollen men gör inte självständig arkitekturgranskning.
+
+## 4. Källregister och automatisk rapport
+
+Maskinläsbart register: `data-platform/config/sources.yml`  
+Validerare: `data-platform/scripts/validate_source_registry.py`  
+Rapportgenerator: `data-platform/scripts/build_source_status_report.py`  
+Rapport: `docs/SKOGSKOLL_SOURCE_STATUS.md`
+
+Källregistret har 54 källposter. Den uppdaterade automatiskt genererade källstatusrapporten i PR [#727](https://github.com/dahlinrobert-lgtm/Skog/pull/727) redovisar 17 poster med ett operativt `operations`-block och 37 utan. PR #727 är mergad 2026-11-30 i commit `eef97bb0c232bde68319ec99632ed1341c402d11`; den uppdaterade rapporten finns på `main`. Rapportens `registry_checked_on` är fortfarande 2026-11-18; enskilda källrader har verifierats/uppdaterats senare, bland annat Älgdata 2026-11-25. Datumet ska därför inte tolkas som senaste verifieringsdatum för varje rad. Saknat operations-block betyder **inte bedömd**, inte nekad åtkomst eller förbjuden användning.
+
+Rapporten visar åtkomst, snapshots, historik, kommersiell användning, kundvisning och nästa åtgärd. Den ska uppdateras automatiskt när källregistret ändras via workflowet för källregistervalidering. Om rapporten blir inaktuell kan den byggas lokalt:
+
+```bash
+python -m pip install PyYAML==6.0.2
+python data-platform/scripts/build_source_status_report.py --write
+python data-platform/scripts/build_source_status_report.py --check
+```
+
+Statusar är operativ projektinformation, inte juridiska beslut.
+
+## 5. Viktiga källspår just nu
+
+### Skogsstyrelsen
+- Avverkningsanmälningar: högsta prioritet. Fullständig paginering och minst två kompletta jämförbara körningar behöver verifieras innan frånvaro eller nyhet används som larm.
+- Samråd: punkt-, linje- och polygonlager samlas separat. Kontrollera täckning och fullständighet per lager.
+- SIS: metadataövervakningen hade misslyckade körningar 13–14 november 2026. Felsök workflow och verifiera rasterhämtning och produktvillkor.
+- Skogliga grunddata/volym: bevara produktversioner och metadata; jämför endast jämförbara raster.
+- **Laserskanningsmetadata – baslinje och stabil publicering verifierade (2026-11-26):**
+  - [Actions #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45846159692) visade HTTP 404 för ArcGIS GET med 500 `objectIds` i URL:en. PR [#670](https://github.com/dahlinrobert-lgtm/Skog/pull/670) flyttade feature-batcherna till POST, lade till `pipefail` och skyddade tomma commits.
+  - [Actions #24](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45856597506) hämtade komplett 146 637 objekt och skapade `initial_baseline`, men direktpush till skyddad `main` blockerades av GH013. Ingen beständig snapshot publicerades från den körningen.
+  - PR [#671](https://github.com/dahlinrobert-lgtm/Skog/pull/671) mergades 2026-11-26 16:22:22 UTC (merge commit `95297a2ef334902572dfafcdbc1ea691ad3e836f`). Workflowet använder nu `peter-evans/create-pull-request@v7`, separat automation-branch och manuell granskning/merge av data-PR. Ingen automatisk merge.
+  - [Actions #25](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45858538660) kördes från main efter PR [#672](https://github.com/dahlinrobert-lgtm/Skog/pull/672) (mergad 16:24:38 UTC; merge commit `542d8ad9034837b4296231efd153a101d84418ec`). Insamlingen hämtade 146 637 objekt, status `initial_baseline`, content SHA-256 `53946c72a00f21ed7e638203e07898c41622478a00dc55e43eea4481146f95b9`. Den skapade data-PR [#673](https://github.com/dahlinrobert-lgtm/Skog/pull/673) med `latest.json` och `snapshots/20261126T162720Z_53946c72a00f.json.gz`.
+  - PR [#673](https://github.com/dahlinrobert-lgtm/Skog/pull/673) mergades 2026-11-26 16:30:06 UTC, merge commit `3f90e181d08ddf4da178f8552bca6809c9d3e6e9`. Båda arkivfilerna verifierades därefter på `main`. `latest.json` anger 146 637 objekt, samma SHA-256 och `change_type: initial_baseline`; första baslinjen är tyst och ska inte generera historiska larm.
+  - [Actions #26](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45859405953) kördes efter data-PR:ns merge och avslutades `success`. Resultatet var uttryckligen `unchanged`, 146 637 objekt och samma content SHA-256, med senaste snapshot `snapshots/20261126T162720Z_53946c72a00f.json.gz`. Ingen ny snapshot eller data-PR skapades.
+  - **Verifierad omfattning:** teknisk hämtning, skapande av första baslinjen, PR-baserad arkivering till `main` och en efterföljande oförändrad kontroll. Långsiktig bevakning av verkliga källförändringar återstår att observera över tid. Arkivering eller generell källtillgång innebär inte i sig kommersiell rätt, kundvisningsrätt eller distributionsrätt; bedöm exakt produkt/lager och villkor separat.
+  - **Nästa konkreta steg:** låt den schemalagda pollern fortsätta. Vid nästa observerade ändring ska körningen granskas för fullständighet, förändringstyp, feature count och hash; granska den automatiskt skapade data-PR:n innan merge. Bevara baslinjen och tidigare snapshots oförändrade.
+
+
+### SLU Torvkarta
+- SLU lämnade 2026-11-02 ett skriftligt besked om fri kommersiell användning av nuvarande Torvkarta med angiven källhänvisning.
+- Beskedet innebär inte automatiskt rätt att distribuera underliggande Lantmäteriets originaldata.
+- En ny produkt har aviserats till december 2026; kontrollera slutlig produkt, metadata och licens när den publiceras.
+
+### Trafikverket – håll tre produkter separata
+- `trafikverket.miljoweb_landskap`: miljö-/landskapslager, veckovis Gräsmyr-pilot med daterade GeoJSON-snapshots och manifest.
+- `trafikverket.nvdb.wildlife_collision_frequency`: aggregerad olycksfrekvens per vägsegment, inte individuella olyckor.
+- `trafikverket.nvdb.road_network_lastkajen`: lokalt vägnätsunderlag med dokumenterad baslinje; återkommande versionshistorik är ännu inte verifierad.
+- `trafikverket.open_data` är endast en katalog-/paraplypost, inte ett bevis på en gemensam insamling eller licens.
+
+### NVR – viltolyckor
+- Fristående read-only frånvarokontroll är mergad till `main` via [PR #817](https://github.com/dahlinrobert-lgtm/Skog/pull/817) (merge commit `75a64860894ebb7977ae9a18b8693e2b04442785`): `scripts/audit_nvr_multiday_absence.py`. Den verifierar båda manifesttypernas olika scopeformat (djurpostens valda år/filter och råexportens år-till-datum-intervall), byteantal, SHA-256, kolumnschema, radantal och unika DjurID innan en observation räknas. Syntetiska tester: 12/12 NVR-tester passerade i [Police–NVR workflow #39](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46315825169); full svit 492/492 i [Snapshot storage tests #689](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46315825156); Skogskoll UI-test #602 passerade. Rapporten är separat från produktionsimporten; se `docs/nvr-multiday-absence-audit.md`. **Kvarstående verifiering:** kör verktyget mot en lokal kopia av det faktiska OneDrive-arkivet och granska rapporten. Merge och syntetiska tester verifierar inte i sig det verkliga arkivets körningar.
+- **Verifierad felsökning och rättning av lokal NVR-audit (2026-11-29):** den första körningen av auditen avvisade samtliga 10 observationer eftersom verktyget läste `byte_identical` på JSON-rotnivå, medan arkivets faktiska `comparison.json` placerar fältet under `comparison.byte_identical`. Samtliga 10 arkivfiler visar `status=identical`, `comparison.byte_identical=true`, samma SHA-256 för rå-/djurpostexport, samma kolumnordning och noll ID-skillnader. Rättningen i [PR #819](https://github.com/dahlinrobert-lgtm/Skog/pull/819) är mergad 2026-11-29 i commit `66a72d19b219e9b303aefe1d2507a1c887c8f290`. Den läser nästlad metadata, uppdaterar regressionstestfixturen och behåller övriga integritetskrav. Police–NVR-testerna, kund-UI-testerna och snapshot storage-testerna för PR-revisionen avslutades samtliga `success`. **Nästa steg efter PR #819:** kör auditen mot den faktiska OneDrive-kopian. Den första omkörningen avvisade samtliga 10 körningar med CSV column order differs from manifest. Lokal inspektion av körning 44738940365 visade att manifestet har 22 kolumner medan CSV använder semikolon och har ett extra avslutande tomfält i både rubrik och datarader; kodningen är Windows-1252. Fixen är mergad via [PR #821](https://github.com/dahlinrobert-lgtm/Skog/pull/821), merge commit `fd8117b366696b9f3ce34b428f76ae4820f53350` (2026-11-29). Parsern matchar avgränsaren entydigt mot manifestets kolumnlista och accepterar endast ett konsekvent avslutande tomfält i rubrik och samtliga rader; radbredds-, radantal-, DjurID-, dubblett-, SHA-256- och byteidentitetskontroller behålls. CI för PR #821: Police–NVR #48 (93 tester), Snapshot storage #699 (495 tester) och Skogskoll customer UI #616 passerade samtliga `success`. **Faktisk arkivverifiering genomförd (2026-11-29):** Efter merge av parserfixen i [PR #821](https://github.com/dahlinrobert-lgtm/Skog/pull/821) och dokumentations-PR [#822](https://github.com/dahlinrobert-lgtm/Skog/pull/822) uppdaterades lokal `main` till merge commit `25f6b4843bf4882abce4d9a7a9c9046298aaa1d6`. Read-only-auditen kördes mot den verkliga OneDrive-katalogen med `--djurid 793921` och avslutades `status=completed`, `complete_observations_used=10`, `rejected_run_count=0`, `read_only=true`. Rapporten visar närvaro 2026-11-20–22 och frånvaro i sju godkända observationer 2026-11-23–29: `first_absent_date=2026-11-23`, `last_confirmed_present_date=2026-11-22`, `classification=LONG_TERM_ABSENCE`, `valid_missing_observations=7`, inga stängda frånvaroperioder. Körningarna 44738940365, 44903604249, 45022206476, 45192773150, 45417248856, 45630244718, 45831805500, 46009095487, 46146623041 och 46265951172 godkändes; inga körningar avvisades. Rapporten anger `production_import_performed=false` och `source_files_modified=false`. Detta verifierar långvarig frånvaro i källans exporter, inte radering, avbokning, avslut eller orsak. Fortsätt dagliga observationer inom det avtalade testet till 2026-12-10; bevara råexporter och manifest oförändrade. Ingen produktionsimport, borttagningshändelse eller kundavisering ska skapas från denna diagnostik.
+- Historiskt material 2015–2026 finns arkiverat; legacy-händelser 2015–2021 och djurpostdata 2022–2026 hålls åtskilda. Backup med SHA-256-verifiering genomfördes 2026-11-10.
+- Det avtalade 30-dagarstestet löper 2026-11-11–2026-12-10 och ska inte ändra månatlig produktionsimport eller historisk checkpoint.
+- OneDrive `Skogskoll/viltolycka_NVR/daily-observation/runs` innehåller 10 verifierade, sammanhängande dagkörningar 2026-11-20–29: 68 625 (baseline), 69 071, 69 341, 69 641, 70 156, 70 590, 71 026, 71 377, 71 680 och 71 929 djurposter. Run-ID:n finns i `docs/SKOGSKOLL_DATA_OVERVIEW.md`.
+- Alla 10 dagars råexport jämfördes med djurpostexporten: byte-identiska, samma kolumner, unika `DjurID`, inga saknade ID:n eller dubbletter. Samtliga auditfiler anger read-only och ingen produktionsimport.
+- ID-nivågranskning av CSV 20–29 nov identifierade `DjurID=793921` / `OlycksID=377670`: närvarande 20–22 nov, frånvarande i både rå- och djurpostexport 23–29 nov. Posten avser en dovhjort i Lund 2026-11-15 02:35 och var märkt "Bedöms oskadat" den 22 nov. Ihållande frånvaro bevisar inte radering eller avslutad händelse.
+- Deltafilen jämför bara två på varandra följande dagar: den visar en frånvaro 23 nov och noll 24–29 nov eftersom posten redan saknas i föregående dags export. Noll frånvaro i senare delta är inte en återkomstsignal; historisk frånvaro måste jämföras mot äldre referens.
+- Körningar 2026-11-11–19 har inte återfunnits. OneDrive visar att `daily-observation`-katalogen skapades först 2026-11-20 12:49:53 UTC; den överordnade `viltolycka_NVR`-mappen och `history/runs` skapades 2026-11-09, medan `history/legacy-event-snapshots` skapades 2026-11-13. Inventeringarna 15–18 nov visar NVR-arbete men inget dagligt observationsarkiv. Detta stöder att den särskilda dagliga arkivstrukturen etablerades 20 nov, men utesluter inte oarkiverade/ad hoc-exporter. Testdagarna 11–19 ska markeras ej verifierade, inte som misslyckade körningar eller rekonstrueras.
+- 2026-11-29-exporten innehöll 71 929 poster och senast registrerade händelsedatum 2026-11-28 trots begärt slutdatum 2026-11-29. Beakta källans rapporterings-/publiceringsfördröjning.
+- Importen 2026-11-09 hade status `partial`; den får inte användas som komplett baslinje. Frånvaro i senare uttag är inte bevis på borttagning eller avslutad olyckshändelse.
+- Polismyndighetens skriftliga besked tillåter återkommande hämtning/arkivering för egen geografisk analys och statistik med källhänvisning NVR; vidare distribution av rådata är inte uttryckligen godkänd.
+
+### Luleå Police–NVR geografisk granskning (intern pilot)
+- Separat arbetsbranch: `feat/nvr-police-geographic-review`. Kontrollera alltid branchens relation till aktuell `main` före fortsatt arbete.
+- Polisurvalet omfattar både `wildlife_text_line_v1` och `wildlife_time_segment_v2`; `explicit_count_v1` hålls separat som antal, inte individuella olyckor.
+- Temporal matchning och geografisk evidens är separata. Geografi får inte ändra temporal score/status eller `geographic_match_used`.
+- Geografiberikningen jämför närmaste väg, angivet vägnummer, namngivna NVDB-objekt och – för vägsegment med två ortsankare – avstånd till sammanhängande väggeometri mellan ankarna. Resultatet är review-only.
+- Senaste manuellt granskade urvalet omfattade 8 primära kandidatpar och 6 fördröjda kandidatpar. Ingen kandidat är bekräftad. Bland de starkaste geografiska observationerna finns riksväg 97/Notviken, länsväg 383/Smedsbyn och E4/Rutvik–Måttsund.
+- `2026-358465` ligger geografiskt nära E4 och Måttsund-referensen; det ger starkare platsstöd för polisuppgift `509449:2` (Måttsund) än för `509449:1` (Norra Rutvik). Behåll båda kandidatkopplingarna i granskningsunderlaget tills manuell bedömning är gjord.
+- Fördröjda kandidater ska ligga i separat fil och får inte tolkas som fynd-/eftersökstid; semantiken för NVR-fältet `Datum` är inte verifierad.
+- Regression-workflowen `.github/workflows/police-nvr-matching-tests.yml` har passerat 57 riktade tester och den breda `snapshot-store-tests.yml`-workflowen har passerat 272 tester (2026-11-15). Den senare behövde kompletteras med GeoPandas/Pyogrio eftersom den kör hela testsviten.
+- Lokal read-only-analys av väg 97-sträckan Sunderbyn–Notviken har genomförts med användarens separata vägnummer-GPKG och ortnamns-GPKG (EPSG:3006). Två ortankare låg 14,3 m respektive 26,45 m från väg 97-objekt.
+- Den manuellt konstruerade vägsträckan omfattade 22 vägobjekt och blev 9 260,48 m efter klippning mellan ankarpunkterna. Geometrin var MultiLineString. Det är ett lokalt diagnostiskt resultat, inte en verifiering av den befintliga NVDB-berikningspipelinen.
+- NVR-händelse `2026-348394` (2026-07-20 00:30) låg 3,0 m från den härledda sträckan; temporal status var `temporal_candidate_review`, tidsband `within_15m` och koordinatstatus `consistent`. Detta är endast geografiskt stöd för manuell granskning, inte en bekräftad match.
+- NVR-händelse `2026-348777` (2026-07-20 20:16) låg 11 478,39 m från sträckan och hade temporal status `same_date_time_conflict_review`; den ska inte användas som geografiskt stöd för sträckan.
+- Viktig avgränsning: polisens text anger Södra Sunderbyn, men den använda ortnamnsankarpunkten för sträckberäkningen var Sunderbyn TRAKTTX. Södra Sunderbyn BEBTÄTTX låg cirka 984 m från väg 97 i den separata vägnummerfilen. Ankare och ortnamnsdetaljtyp måste därför granskas innan sträckan kan betraktas som korrekt tolkad.
+- Den lokala vägnummerfilen har annat schema än skriptets förväntade NVDB-lager `NVDB_DK_O_111_Vagnummer` och `NVDB_DK_O_22_Korsning`. Analysen bevisar därför inte att pipeline-skriptet kan reproducera resultatet med sin avsedda NVDB-produkt.
+- Nästa steg: inventera lokala Luleå-kandidat- och NVR-filer med fullständiga filnamn, storlekar och datum; välj sedan flera positiva, negativa och tvetydiga geografiska testfall. Kör därefter temporal regression före/efter separat geografisk berikning. Ingen nationell NVDB-utökning i detta steg.
+
+### Lantmäteriet – Fastighetsindelning Direkt
+- Beställnings-/ärende-ID: LM2026/171963 och LM2026/171968 (registrerade 2026-11-13).
+- Hämta och granska det faktiska beslutet och villkoren i Geotorget. Verifiera behörighet och omfattning för kommersiell användning, lagring, historik, bearbetning och kundvisning.
+- Teknisk probe är inte ett beviljat produktions- eller återanvändningstillstånd.
+
+### Länsstyrelsernas diarier
+
+- Källan är fortsatt pilot: åtkomst och historik är delvis verifierade, kommersiell användning är villkorad per handling/post och kundvisning inväntar dokumentgranskning. Två avgränsade Norrbottenkörningar är nu verifierade; detta är inte nationell täckning.
+- **PR #610 – paginering i webbdiariet (mergad 2026-11-25):** [PR #610](https://github.com/dahlinrobert-lgtm/Skog/pull/610) korrigerar framåtriktad glidande sidfönster-ellipsis (`Page$1`); logiskt sidindex behålls vid fönsterförflyttning, bakåtriktade ellipser avvisas och `Page$Last` används inte. PR-kontroller: [diary history audit #64](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45646210303) och [snapshot storage tests #544](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45646210196), båda godkända.
+- **Livekontroll #1:** [körning #45647225093](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45647225093), group_06, kategori B, oktober 2026. 18/18 intervall avstämda; Kalmar 23/23, Gotland 6/6, Blekinge 19/19 (48/48). Diagnostics-only; inga snapshots/manifest ändrades.
+- **Livekontroll #2:** [körning #45649334402](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45649334402), group_07, kategori B, oktober 2026. 18/18 intervall avstämda; Skåne 15/15, Halland 12/12, Västra Götaland 56/56 (83/83). Diagnostics-only; inga snapshots/manifest ändrades.
+- **Samlad status efter fyra livekontroller:** de tre ursprungliga fraskörningarna omfattade 54/54 avstämda intervall (group_06/B, group_07/B och group_07/A). Därefter kördes [datumtest #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45662180296), date-only för 2026-10-15 i group_01: Norrbotten 60/60 över två sidor, Västerbotten 44/44 på en sida och Jämtland 27/27 på en sida. Alla tre datumintervall hade `pager_complete=true`, `reconciled=true` och inga ärendedubbletter. Norrbottens siddiagnostik innehåller 50 unika ärenderader på sida 1 och 10 på sida 2; `pages_read=2`. Detta verifierar live flersideshämtning och avstämning, men inte i sig att den specifika glidande sidfönster-ellipsisövergången (`Page$1`) inträffade. PR för explicit pager-diagnostik är under arbete: insamlaren ska spara sidnummer före övergång, vald etikett, postback-target/argument, om POST-respons sågs och om resultatsidan ändrades. Detta gör det möjligt att bevisa en faktisk `Page$1`-övergång i en senare livekörning. Koden och testerna är ännu inte verifierade i CI eller live; datumtestet var diagnostics-only och publicerade inga snapshots eller manifest.
+
+- PR #397 och #399 är sammanslagna i `main`. Den aktuella insamlaren skickar både `seen` och `seen_diary_numbers` till fyrargumentsfunktionen `extract_grid`.
+- **Pilot #16:** [GitHub Actions #16](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43964781619), Norrbotten, oktober 2026, kategori B. Sex intervall passerade med `pager_complete=true`, `reconciled=true` och utan fel. Resultaten var vattenverksamhet 15, markavvattning 0, dikesrensning 0, trumma 2, våtmarksanläggning 0 och omgrävning 0. De två trumma-posterna överlappar vattenverksamhet; totalt 15 unika diarienummer. Sex snapshots och sex manifestposter publicerades i `main`; publiceringscommit `dcd75e090ff2c49ad013b2cc2246b1f0d145b97f`.
+- **Pilot #17:** [GitHub Actions #17](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43971226392), Norrbotten, september 2026, kategori B. Samtliga fem testmoduler passerade och alla sex intervall var kompletta och avstämda. Resultaten var vattenverksamhet 21, markavvattning 0, dikesrensning 0, trumma 1, våtmarksanläggning 0 och omgrävning 0. Posten under trumma överlappar vattenverksamhet; totalt 21 unika diarienummer. Sex snapshots och sex manifestposter publicerades i `main`, inklusive explicita nollresultat.
+- Båda piloternas snapshots ligger under `data/lansstyrelsen-diary/snapshots/2026/11/`; manifestet är `data/lansstyrelsen-diary/snapshot-runs.jsonl`. Tillsammans omfattar de tolv avstämda län/fras-intervallobservationer för två olika registreringsmånader, men bara ett län och kategori B.
+- **Manuell nationell diagnostikworkflow (PR #406 mergad):** `.github/workflows/lansstyrelsen-national-diary-discovery.yml`. Den delar de 21 länen i sju grupper om tre län och kör en kategori (sex fraser) per workflowkörning. Varje körning omfattar högst 18 län/fras-intervall. Livekörningar #1–#3 är verifierade: group_06/B, group_07/B och group_07/A för oktober 2026, sammanlagt 54/54 avstämda intervall. Körningarna har endast läst data och laddat upp diagnostikartefakter i 30 dagar; workflowen anropar inte persistensskriptet, ändrar inte snapshots/manifest och har endast `contents: read`.
+- Fortsätt använda workflowen som kontrollerad, manuell discovery, en länsgrupp per körning. Workflowen har ett valfritt fält `search_term` som, när det fylls i, ersätter kategori A/B:s sex fraser med en enda validerad fras och kör tre länsintervall.
+- **PR #647 – pager-DOM-diagnostik (mergad 2026-11-25):** [PR #647](https://github.com/dahlinrobert-lgtm/Skog/pull/647), merge commit `3b44a507f01c79fe6114905a61afd8f38e0e06ef`. Den befintliga read-only-insamlaren sparar nu `pager_states` före varje pagerbeslut: logiskt sidindex, synlig pager-rad, alla parsade postback-kandidater samt pager-radens `outerHTML` (max 12 000 tecken med trunkeringsflagga och ursprunglig längd). Befintliga `pager_actions` behålls. Två fokuserade enhetstester täcker insamling av tillstånd och HTML-gränsen. Merge verifierad i `main`; PR-kontrollerna efter merge var fortfarande pågående vid kontrollen. Liveverifiering av faktisk `Page$1`-övergång återstår. Diagnostikworkflowen är fortsatt manuell och read-only; inga snapshots eller manifest publiceras.
+- **Livekontroll #11 – postbackfix och fokuserade tester verifierade:** [GitHub Actions #45674022616](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45674022616), group_01 (Norrbotten, Västerbotten, Jämtland), oktober 2026, sökordet `skog`. Alla 34 fokuserade tester passerade. Norrbotten 16/16, Västerbotten 39/39 och Jämtland 14/14; totalt 69/69 unika diarienummer, tre av tre intervall avstämda, `pager_complete=true`, inga dubbletter eller insamlingsfel. Detta verifierar live att länsvalet/postbacken fungerar efter PR #638 och att testmockfixen i PR #641 fungerar. Alla tre län hade en resultatsida; körningen bevisar därför inte en verklig `Page$1`-övergång. Körningen var diagnostics-only och publicerade inga snapshots eller manifest.
+- **PR #638 – vänta på Länsstyrelsens länspostback:** [PR #638](https://github.com/dahlinrobert-lgtm/Skog/pull/638), mergad. Väljer län och väntar på navigation/asynkron postback samt verifierar att valt län behållits. Liveverifierad i körning #11.
+- **PR #641 – korrigera Playwright-navigationmockar:** [PR #641](https://github.com/dahlinrobert-lgtm/Skog/pull/641), mergad. Testerna mockar navigationens context manager korrekt. 34 fokuserade tester passerade i körning #11.
+- **Livekontroll #17 – upprepad resultatsida med diagnostikförlust:** [GitHub Actions #45705354336](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705354336), Blekinge isolerat, oktober 2026, custom phrase `av`. De 34 befintliga fokuserade testerna passerade. Insamlingen avbröts vid sidvisning 7 med `Repeated page signature at 7`; ingen intervall-JSON hann skrivas och artifacten innehöll endast den lilla sammanfattningen. Detta är en skyddad avbrytning, inte ett godkänt komplett uttag. Ingen snapshot/manifest ändrades.
+- **PR #661 – bevara diagnostik vid upprepad sida (mergad 2026-11-25):** [PR #661](https://github.com/dahlinrobert-lgtm/Skog/pull/661), merge commit `a4e5b5df95e2e7c56a91da755e6b11b5d75fa02b`. Pager-state och DOM samlas nu in före signaturkontrollen. En upprepad sida returnerar ett uttryckligt ofullständigt intervall med tidigare poster, `pager_states`/`pager_actions` samt upprepad sidas diarienummer, radrader, pager-HTML (12 000 tecken med trunkeringsmetadata) och body-utdrag. Upprepade sidor räknas inte som nya sidor; `pager_complete=false` och `reconciled=false`. Ett fokuserat test täcker diagnostikobjektet och HTML-trunkeringen. PR är mergad; ingen separat workflow-run hittades på merge-commitens SHA vid kontrollen, så CI-status för ändringen är inte verifierad här.
+- **Livekontroll #18 – Blekinge pagerfönster återgår bakåt:** [GitHub Actions #45706692645](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45706692645), oktober 2026, custom phrase `av`. 34 fokuserade tester passerade. Artifacten visar 254/254 unika diarienummer mot källtotalen 254, men intervallet är korrekt ofullständigt (`pager_complete=false`, `reconciled=false`) efter upprepad sida vid logisk sida 7. Pager-DOM på sida 6 var `<< ... 2 3 4 5 6`; ellipsen hade `Page$1` men var bakåtriktad. Den tidigare selectorregeln accepterade den ändå och återförde sidfönstret till `1 2 3 4 5 ... >>`. Artifact ID `15065143691`, SHA-256 `1d419ba46ea62cb0c64a8ae7cf1d0ffa64d4d6690441402a7a8136b391cf93a1`. Inga snapshots/manifest ändrades.
+- **Livekontroll #15 – Blekinge isolerat, en sida:** [GitHub Actions #45703349664](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45703349664), 2026-10, `single_county=blekinge`, custom phrase `tomt` (kategori B vald men överskriven av sökfrasen). Jobbet, fokuserade valideringstester och artifact-uppladdning passerade. Artifact `lansstyrelsen-national-group_06-B-2026-10` (ID `15064327567`) redovisar `expected_intervals=1`, `observed_files=1`, `reconciled_intervals=1`, Blekinge 3/3 unika diarienummer (`5249-2026`, `5327-2026`, `5330-2026`), `pager_complete=true`, inga dubbletter och inga fel. En sida lästes; `pager_states` innehåller en state utan kandidater och `pager_actions=[]`. Detta verifierar att `single_county=blekinge` isolerar rätt län och att en liten custom-phrase-sökning kan stämmas av. Det verifierar **inte** flersidespaginering eller `Page$1`-övergången. Körningen var `diagnostics_only_no_persistence`; inga snapshots/manifest publicerades.
+- **PR #656 – isolerad Blekinge-discovery (mergad 2026-11-25 21:14:25 UTC):** [PR #656](https://github.com/dahlinrobert-lgtm/Skog/pull/656), merge commit `00217176bbf98ed168b297a7aca0828d2841507d`. Den befintliga diagnostics-workflowen har valet `single_county=blekinge`, vilket åsidosätter `county_group` och kör endast Blekinge; standardvärdet `all` behåller befintliga grupper om tre län. Förväntat intervallantal beräknas från faktiskt antal län × fraser. Samma collector, fokuserade tester och diagnostics-only-artifact återanvänds. Workflowen publicerar fortfarande inga snapshots/manifest och har ingen schemaläggning. Arkitekturdokumentationen beskriver valet. Liveverifierat i körning #15 nedan.
+- **Pager-riktningsfixen finns i `main`:** `scripts/lansstyrelsen_pager.py` skiljer framåt-/bakåt-ellipsis med hjälp av pager-DOM och regressionstesterna i `tests/test_lansstyrelsen_pager.py` täcker både bakåtriktad `<< ... 2 3 4 5 6` och framåtriktad `1 2 3 4 5 ... >>`. Discovery-workflowen kör detta test. Livekörning #19 verifierade en vanlig sexsidig sökning (253/253), men inte framåtriktad fönsterförflyttning. Run #20 av `vattenverksamhet` gav 18/18 på en sida och verifierade inte regressionen 143/135. [Run #21](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46068669201) verifierade därefter åtta sidor och 392/392 poster; framåtriktad ellips `Page$6` valdes från sida 5, svar mottogs och sidinnehållet ändrades. Bakåtriktad `Page$3` efter `Page$First` valdes inte. Detta livebevisar glidande pagerfönster, men inte särskilt `Page$1`-argument och inte överlappsfallet 143 råa/135 unika. Nästa verifieringssteg är därför begränsat till att fånga ett livefall med framåtriktad `Page$1` om portalen exponerar det, samt ett livefall med verkligt överlapp för 143/135-avstämningen.
+
+- Den befintliga `.github/workflows/lansstyrelsen-monthly-snapshots.yml` publicerar fortfarande godkända snapshots direkt till `main`. Använd inte den för nationella gruppförsök. Ingen återkommande schemaläggning ska aktiveras.
+- Källornas historik är ojämn; äldre ärenden kan försvinna ur webbdiariet. Bevara metadata, skilj dokument/bilagor från metadata och granska sekretess, personuppgifter, upphovsrätt och tredje mans rättigheter per handling.
+- Länsstyrelsens tidigare besked om tekniska begränsningar kvarstår. Teknisk åtkomst är inte ett godkännande för obevakad insamling, kommersiell användning eller kundvisning. Frånvaro i ett senare sökresultat får aldrig tolkas som att ett ärende har tagits bort.
+
+### 2026-11-27 – Länsstyrelsen: live flersidespaginering verifierad i run #21
+
+[Discovery run #21](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46068669201) kördes från `main` commit `1e350af783f0195fe89ddacafd2c434924a0a5dc`, med Blekinge, sökfrasen `an` och registreringsperiod oktober 2026. Fokuserade valideringstester, insamling, avstämning och artifactuppladdning passerade.
+
+Artifact [15231658044](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46068669201/artifacts/15231658044) verifierades: källtotal 392, 392 unika diarienummer, åtta sidor, `pager_complete=true`, `reconciled=true` och noll processfel. Råa resultatrader per sida var 50, 50, 50, 50, 50, 50, 50 och 42 (summa 392); inga dubbletter av diarienummer eller case-ID rapporterades. Två icke-diarienummerrader per sida var pager-/navigationsrader och ingick inte i resultaträknaren.
+
+**Pagerbeteende:** på sida 1–5 valdes nästa numeriska sida fram till att framåtriktad ellips med argument `Page$6` blev nästa kontroll. Den valdes från logisk sida 5; diagnostiken visar `response_seen=true` och `page_changed=true`. Portalen visade därefter det senare fönstret med `<< ... 4 5 6 7 8`; dess `Page$3`-ellipsis låg efter bakåtknappen `Page$First` och valdes inte. Sidorna 6, 7 och 8 hämtades via numeriska länkar och uttaget stämdes av komplett.
+
+Detta är ett verkligt livebevis för vanlig flersidespaginering, framåtriktad fönsterförflyttning med portalens `Page$6`-kommando samt avvisning av bakåtriktad ellips. Det bevisar **inte** en liveövergång med särskilt `Page$1`-argument: den syntetiska regressionstesten finns, men just den kommandovarianten observerades inte i denna körning. Run #21 innehöll inte heller dubblettöverlapp och återtestade därför inte ursprungliga 143 råa rader/135 unika poster. De separata avstämningsreglerna har dock nu passerat live för 392 råa rader = 392 unika poster.
+
+Körningen var `diagnostics_only_no_persistence`; inga snapshots eller manifest publicerades och ingen historik ändrades. Den ändrar inte källans kommersiella villkor, historiska lagringsrätt, kundvisningsrätt eller distributionsrätt.
+
+### 2026-11-27 – PM-027 inventory #42: Länsstyrelsens diarier
+
+[Project manager read-only inventory #42](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46064154483) avslutades `success` 2026-11-27 20:31 UTC: 3/3 repositories, 0 fel. Collector-tester, JavaScript-syntaxkontroll, repository-insamling och artifactuppladdning passerade. Artifact [15230022338](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46064154483/artifacts/15230022338) granskades. Inventeringen använde Skog `main`-commit `66a1eb32b9b908cebc79c8dd6090e7d6c2fd31bc` och var read-only; inga feature collections hämtades och inga källrepositorier skrevs.
+
+För `lansstyrelsen.public_diary` hittade metadata-only-adaptern 36 manifestrader och 36 daterade snapshotfiler. Samtliga 36 intervall klarade adaptervillkoren: en query per manifestrad, komplett körning, publicerad snapshot som finns i Git-trädet, uttömd paginering, avstämt intervall utan fel samt `source_total = extracted_unique_ids = snapshot_unique_record_count`. Detta är 36 kompletta läns-/fras-/registreringsperiodintervall i arkivet; det är inte nationell täckning, inte en uttömmande diarieförteckning och inte 36 jämförbara återkommande driftkörningar.
+
+Den tidigare problemkörningen [Skog run #46011210069](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46011210069) rapporterade 143 träffar men extraherade 135 när pagineringen avbröts; ingen snapshot publicerades. Efter korrigeringarna har två read-only livekontroller genomförts: [run #19](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46067066036) för Blekinge/`av`/oktober 2026 läste sex sidor och stämde av 253/253 unika diarienummer, med `pager_complete=true` och inga processfel. Pagerdiagnostiken visade dock endast en bakåtriktad `Page$1`-ellipsis på terminaltillståndet; den framåtriktade fönsterövergången användes inte. [Run #20](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46067888304) körde åter `vattenverksamhet`, men källan rapporterade då endast 18 träffar; 18/18 extraherades på en sida, utan dubbletter eller pager-actions. Den tidigare 143/135-regressionen är därför ännu inte live-reproducerad efter fixen. Båda körningarna var `diagnostics_only_no_persistence` och publicerade inga snapshots.
+
+Senaste kompletta arkiverade observation förblir 2026-11-16: Norrbotten, frasen `omgrävning av vattendrag`, registreringsperiod 2026-09-01–2026-09-30, 0/0 poster. Det är ett komplett nollresultat för just det avgränsade intervallet, inte belägg för frånvaro i andra fraser, perioder eller län.
+
+Den registrerade källprofilen saknar fortfarande `operations_profile`; drift-/riskbedömning och pilot readiness är därför `unknown/not_assessed`. Inventory #42 ändrar inte källans kommersiella villkor, rättighet till historisk lagring, kundvisning eller distributionsrätt. Dessa ska fortsätta bedömas separat.
+
+Pager-riktningsfixen och regressionstesterna finns redan i aktuell `main`; den gamla arbetsbranchen ska inte användas som leverans. Nästa steg är en kontrollerad livekörning med ett flersidesresultat där framåtriktad `Page$1` faktiskt väljs, svaret tas emot och sidfönstret ändras. Försök åter fånga 143/135 om källan erbjuder ett jämförbart resultat, men om källtotalen har förändrats ska vi inte jämföra olika uttag som om de vore samma population. Behåll den senaste kompletta observationen och alla tidigare snapshots.
+
+## Viltdata – nationell avskjutningsstatistik (uppdaterad 2026-11-18)
+
+### Verifierade kompletta snapshots
+
+- **Körning #1:** [GitHub Actions #44394070179](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/44394070179), snapshot `20261118T204420Z`, 49 arter, 21 län, 550/550 lyckade statistikförfrågningar, noll fel och 552 filer SHA-256-verifierade. Artifact ID `14470426808`, 423 726 byte, SHA-256 `e7c4076bc5b62a0e05b58df6803b416e57e38b255a34b273efdc3e2678a2f069`, retention till 2026-12-18.
+- **Körning #2:** [GitHub Actions #44408345762](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/44408345762), snapshot `20261118T220720Z`, 49 arter, 21 län, 550/550 lyckade statistikförfrågningar, noll fel och 552 rå-/metadatafiler SHA-256-verifierade. De 550 statistikfilerna tillsammans innehåller 73 255 datapunkter (datasetvärden). Artifact ID `14475804318`, 423 705 byte, ZIP-SHA-256 `31ef0b6ac7c16fa524adaa9f1e5ed9037f19bd3a9cb714bdea16e6ad8264e0b2`, manifest-SHA-256 `ed7937c8f83657b51af98f88566cce675555d0a4d017111f3fb7a24ecdc72088`, retention till 2026-12-18 22:24:19 UTC.
+- Körning #2 kompilerade båda skripten och passerade 10/10 riktade snapshot-/diff-tester. Manifestet har `status=complete`, `complete=true`, `statistics_requests_ok=550`, `statistics_requests_expected=550` och `errors=[]`. Artifacten innehåller 553 ZIP-poster (552 manifeststyrda källfiler samt manifest). Den har laddats ned och manifest, filantal, körnings-ID och SHA-256 har granskats.
+- Båda snapshots är separata tidsstämplade observationer. De är tillfälliga GitHub Actions-artifacts med 30 dagars retention, inte permanent backup eller Azure-arkiv. Värden från rapporteringsår som ännu inte är slutrapporterade kan ändras vid senare uttag.
+- Fortsatt manuell insamling kan köras oberoende av Azure-arkivering. Workflowen `.github/workflows/viltdata-kill-statistics-manual.yml` har ingen schedule och skriver inte till Azure.
+
+### Azure och arkivering
+
+- PR #427 är mergad i `main` (merge commit `7f4077b53ccb2d9d8308daa278d7fcb6674e79ee`). `scripts/viltdata_azure_archive.py` och `.github/workflows/viltdata-azure-archive.yml` erbjuder manuell upload/audit/restore. Upload kräver komplett manifest, samtliga råfiler och SHA-256/bytekontroll; create-only-semantik används. `rights_approved` är default false. PR-CI #476 och main-CI #483 passerade båda 322 tester, inklusive 8 arkivtester.
+- Azure syntetiskt write/readback-test passerade i [run #44401688469](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/44401688469). Endast syntetiska testobjekt skrevs; inga Viltdata-original har laddats upp.
+- Storage Account `stskogkolldata` har verifierad Azure Portal-location `swedencentral` (Sweden Central).
+- IAM visar tjänstens huvudnamn `skogskoll-github-actions` med rollen `Storage Blob Data Contributor` på scope `This resource` (Storage Account-nivå). Identiteten delas av flera Skog-workflows, bland annat Kungjort och polisdata. Ändra inte dess roll/scope utan konsekvensanalys; separat containeravgränsad identitet kan övervägas senare.
+- Användaren har skickat mejl till dataleverantören. Skriftligt besked om historisk lagring och avsedda användningar inväntas. Fortsatt manuell hämtning till tidsbegränsade artifacts fortsätter; permanent Azure-arkivering är separat och `rights_approved` ska inte kringgås.
+
+### Historik och nästa steg
+
+- Första kompletta snapshot ska vara tyst baslinje utan historiska larm. Ofullständiga uttag får inte användas som baslinje eller jämförelse.
+- Nästa tekniska steg är att jämföra snapshot `20261118T220720Z` med `20261118T204420Z` med befintligt diff-script. Kontrollera först att båda manifest och observationstäckning godkänns av skriptet. Spara diffen separat och tolka 2026-förändringar som rapporteringsvärden, inte automatiskt som avslutade årsvärden.
+- Därefter fortsätt manuella kompletta snapshots. När skriftligt rättighetsbesked finns, besluta om Azure-upload och eventuell separat least-privilege-identitet; live-verifiera sedan upload, audit och restore.
+- Ingen schemaläggning eller kundvisning är aktiverad.
+## 6. Prioriterad arbetsordning
+
+1. Verifiera de senaste schemalagda körningarna och snapshotmanifesten för avverkningsanmälningar, Samråd, Trafikverkets pilotflöden, SIS och NVR.
+2. Felsök SIS-metadataövervakningen från 13–14 november.
+3. Följ upp NVR:s 30-dagars test, jämför exporter och kontrollera att ofullständiga uttag inte ger falska borttagningar.
+4. Hämta och granska Lantmäteriets beslut/villkor för LM2026/171963 och LM2026/171968.
+5. Fortsätt utöka `operations`-fält i källregistret endast när det finns konkret evidens.
+6. Håll den automatiska statusrapporten och denna överlämningsfil uppdaterade när beslut eller arbetssätt ändras.
+
+
+
+## 8. Bevakningsflöde – experimentell scrollprototyp
+
+- En separat testvy finns i `docs/bevakning-test.html`; den ordinarie `docs/bevakning.html` är oförändrad.
+- Prototypen har en vertikal händelsetidslinje, läsprogress, diskreta scrollövergångar och synkronisering mellan aktiv händelse och kart-/ärendepanel. På mobil staplas flöde och karta.
+- Kartan/ärendepanelen förhandsvisar automatiskt den händelseruta som läsaren stannar vid i 250 ms. Hela händelserutan är klickbar och fungerar även med Enter/mellanslag; länken ”Öppna kartan” är separat. Kartan använder Esri World Imagery och hämtar bilddatum samt källuppgift för kartans mittpunkt från Esris metadata när kartutsnittet ändras.
+- Prototypen använder befintlig datainläsning, filter och kartfunktioner. Animationer respekterar `prefers-reduced-motion`.
+- PR #370, #373, #374 och #378 är sammanslagna. PR #374 gör hela händelserutan klickbar och behåller ”Öppna kartan” som separat länk. PR #378 bytte till Esri World Imagery och visar bilddatum/källa från metadata för kartans mittpunkt. En efterföljande textfix tar bort parentesen ”(kartans mittpunkt)” från den synliga etiketten; datumfrågan hämtas fortfarande för kartans mittpunkt. Bilddatumetiketten reserverar höjd för två textrader så att kartsektionen inte hoppar när datum-/källtexten radbryts.
+- **Nästa steg:** granska testvyn manuellt avseende scrollkänsla, kartkoppling, mobil, tangentbordsnavigering och prestanda. Ersätt inte den officiella sidan innan användaren har godkänt resultatet.
+
+## 9. Hur en ny chatt ska arbeta vidare
+
+- Börja med att läsa denna fil, statusrapporten och datakälleöversikten.
+- Kontrollera sedan relevanta filer, senaste commits och GitHub Actions i repot. Dokumenterade datum är inte bevis för aktuell driftstatus.
+- Fortsätt praktiskt i befintliga filer och workflows i stället för att skapa parallella system.
+- Gör små, validerbara ändringar och dokumentera varför.
+- Kör relevanta tester/validerare. Säg tydligt om CI inte har kunnat verifieras; anta aldrig att en workflow-körning lyckats.
+- Uppdatera källregistret och dokumentationen tillsammans när ett nytt faktum har verifierats.
+- Fråga bara när ett nödvändigt beslut, en behörighet eller ett användningsval inte kan härledas från projektets dokumentation.
+
+### Startprompt för en ny chatt
+
+> Fortsätt arbetet med Skog/Skogskoll i GitHub-repot dahlinrobert-lgtm/Skog. Börja med att läsa docs/AI_HANDOVER.md, docs/SKOGSKOLL_SOURCE_STATUS.md och docs/SKOGSKOLL_DATA_OVERVIEW.md. Kontrollera aktuellt repo- och workflowläge innan du ändrar något. Följ befintliga arkitektur- och säkerhetsbeslut, arbeta konkret i GitHub och uppdatera överlämningsdokumentationen när nuläget ändras.
+
+
+### Lantmäteriet Ortnamn – tillägg till Luleå Police–NVR-piloten (2026-11-15)
+- Ortnamn Nedladdning, vektor är tekniskt åtkomlig via användarens Geotorget-behörighet.
+- Verifierad STAC collection/item: `ortnamn` / `ortnamn_se`; nationell GeoPackage EPSG:3006. Autentiserad ZIP-nedladdning fungerade 2026-11-13 (58 553 634 byte; innehåller `ortnamn_se.gpkg`, 156 000 256 byte).
+- Ortnamn ska komplettera NVDB vid tolkning av ort-/områdesnamn i polisens fritext, särskilt Sunderbyn/Södra Sunderbyn och Notviken. Ortnamnspunkter kan vara kartografisk textplacering och får inte användas som exakta olyckspositioner eller ortsgränser.
+- Ny read-only inspektionskod: `scripts/inspect_ortnamn_geopackage.py`; tester: `tests/test_inspect_ortnamn_geopackage.py`.
+- Lokal GeoPackage-inspektion kördes 2026-11-15: ett lager (`ortnamn`), 990 073 objekt, EPSG:3006 och 53 textträffar för Sunderbyn/Notviken. Fyra riktade tester passerade.
+- Kommunfiltrering på `kommunkod=2580` gav 11 lokala träffar i det granskade utdraget: Norra Sunderbyn (1), Sunderbyn (1), Södra Sunderbyn (2), Notviken (6) och Notvikens badplats (1). De lokala Notviken-posterna har flera observerade `detaljtyp`-värden; behåll källkoderna utan att hårdkoda semantik innan produktens officiella kodlista har verifierats.
+- `lopnummer` behålls endast som källattribut och får inte antas vara stabilt eller unikt. `source_row_index` är endast en positionsreferens i aktuell snapshot.
+- PR #376 är sammanslagen i `main` (merge commit `de0f3f3181b8ae53eeb5d5f7a058afda9d2ab17a`). Read-only-exportskriptet `scripts/export_ortnamn_municipality_reference.py` och testerna `tests/test_export_ortnamn_municipality_reference.py` finns nu i `main`.
 - Full kommunexport kördes lokalt 2026-11-15 med status `completed_read_only`: 6 239 objekt för kommunkod 2580 från 990 073 nationella objekt, EPSG:3006. Källfilens SHA-256: `3a3d26bc3ec95142f47208cc6afaff45a70e5ee04417f770d058777a5465a92d`.
 - Fördelning per källans `detaljtyp`: TERRTX 2 314; TRAKTTX 866; BEBTX 806; SANKTX 680; VATTTX 568; VATTDELTX 435; VATTDRTX 371; ANLTX 68; NATTX 58; KULTURTX 48; BEBTÄTTX 19; KYRKATX 6. Koderna bevaras som råa källvärden; semantik ska verifieras mot Lantmäteriets aktuella kodlista.
 - Kommunexportens CSV och JSON-rapport ligger i användarens OneDrive working-mapp och har inte committats. Käll-GeoPackage har inte ändrats.
-- Exportverktygets fyra enhetstester passerade lokalt. De 11 posterna ovan avser endast det tidigare Sunderbyn/Notviken-namnträffsutdraget, inte hela kommunen.
-- Nästa analyssteg är att använda den kommunala exporten för att välja relevanta ortnamnsreferenser till NVDB-granskningen. Inga automatiska Police–NVR-matchningar ska skapas.
+- Lokala tester för exportskriptet: 4/4 passerade. Lokal körning mot GeoPackage: `completed_read_only`, 6 239 objekt exporterade för Luleå (2580), SHA-256 ovan. Detta verifierar exporten för den aktuella filen, inte framtida snapshots eller rättigheter.
+- Nästa steg: analysera kommunexportens relevanta namn och detaljtyper mot NVDB:s väg 97-ankare. Behåll Ortnamn som namn-/områdesreferens; inga automatiska matchningar eller bekräftelser. Kommersiell användning, lagring, bearbetning och kundvisning är fortsatt ej bedömda. Kommersiell användning, lagring, bearbetning och kundvisning är fortsatt ej bedömda.
+- Kommersiell användning, historisk lagring, bearbetning och kundvisning är inte bedömda genom den tekniska nedladdningen.
+
+
+## NVR – rättighetsbesked 2026-11-15
+- Polismyndigheten har i ett skriftligt mejlsvar (utdrag tillhandahållet 2026-11-15) bekräftat att NVR-materialet är offentlig information, att CSV-uttaget omfattar de djurposter myndigheten har tillgång till från 2015 och framåt och att återkommande hämtning/arkivering för egen geografisk analys och statistik är tillåten med källhänvisningen **Nationella viltolycksrådet**.
+- Beskedet omfattar inte uttryckligen vidare distribution av rådata eller en fristående rådatatjänst. Se `docs/source-rights-reviews/2026-11-15-nvr-public-information-attribution.md`.
+- Historik 2015–2026 finns arkiverad, men importen 2026-11-09 var `partial`; ofullständiga körningar får inte ge falska borttagningar.
+
+## Bevakningsprototyp – nästa filterstruktur
+- Separata filtergrupper ska finnas: skogliga aktiviteter (Alla/Planerade/Utförda/Samråd) samt vilt och jakt (Alla/Viltolyckor/Jakt).
+- Samråd ska visas med Skogsstyrelsens tre geolager: punkt, linje och polygon, och visa källans datum.
+- Älgstatistiken flyttas till Jakt. Viltolyckor ska visa individuella NVR-händelser med datum och geometri samt källtexten **Källa: Nationella viltolycksrådet (NVR)**.
+- Älgvyn i testprototypen visar en förändringshistorik från varje jaktområdes `snapshots`: varje rad är en icke-noll differens mellan två tillgängliga snapshots. Både ökningar och minskningar visas med tecken och respektive snapshots totalvärde/datum. Baslinjer med `delta: null` och oförändrade snapshots visas inte. Saknade snapshots ger ingen interpolerad dagsförändring. En minskning presenteras som observerad ändring/rättelse, inte som bevis för att tidigare fällda djur tagits bort.
+- Älgvyns informationsruta har särskild dark-mode-styling; negativa och positiva differenser har separata färger.
+- Filtersektionen har två rubrikrutor: **Skog** med minimalistisk trädillustration ovanför Planerade/Utförda/Samråd och **Djur** med minimalistisk djurillustration ovanför Viltolyckor/Jakt. Rubrikrutorna matchar filtergruppernas bredd och har samma 37 px höjd som filterraden. Skog-gruppen döljs i Djur-lägena. Dark mode har särskild färgsättning.
+- Den godkända scrollprototypens UI har flyttats till den skarpa sidan `docs/bevakning.html`; sidan har kvar sin ordinarie URL och är inte längre märkt som test. `docs/bevakning-test.html` behålls som separat prototyp-/referenssida.
+- Kartan har växling mellan **Flygfoto** (Esri World Imagery) och **Standard** (OpenStreetMap). Kartgeometrier får bakgrundsanpassade färger: flygfoto använder orange för planerad avverkning, cyan för satellitindikation/utförd och gul för samråd; standard behåller de tidigare färgerna (orange planerad, grön övrig). Bilddatum hämtas bara i flygfotoläget och pågående metadataförfrågningar ogiltigförklaras vid byte till standard.
+- I filtersektionen ska både **Skog**- och **Djur**-rubrikrutor alltid vara synliga. När viltolyckor eller jakt väljs markeras Djur-rubriken som aktiv, medan Skog-rubriken och dess filterrad ligger kvar synliga. I skogsläget markeras Skog-rubriken. Aktiv rubrik har tydligare bakgrund, kant och kontrast även i dark mode.
+- Aktiv markering av kategorirubriker är separat från datalägets `animalMode`: `activeFilterCategory` sätts av den senast använda filtergruppen. Klick i Skog-gruppen aktiverar Skog och återgår till skogsläget; klick i Djur-gruppen aktiverar Djur. Därmed kan Djur-knappen **Alla** inte av misstag få Skog-rubriken att lysa. 
+- NVR-arkivet finns i OneDrive. GitHub Pages saknar ännu en verifierad publik, skrivskyddad läsendpoint; publicera inte OneDrive-rådata eller autentiseringsuppgifter direkt. Etablera en kontrollerad endpoint med manifest och fullständighetsstatus först.
+- Fortsätt endast i `docs/bevakning-test.html`; ändra inte `docs/bevakning.html` innan prototypen har godkänts.
+
+## Police–NVR geografisk matchningsmodell – designarbete (2026-11-15)
+- Ny designfil i branch `feat/police-nvr-geographic-match-model`: `docs/police-nvr-geographic-match-model.md`.
+- Målet är en förklarbar, review-only modell som kombinerar temporal evidens, art, vägkontext, avstånd från NVR-koordinat till oberoende konstruerad vägkorridor och platsnamn.
+- Polisens informella vägtext ska kunna matchas mot ramp/anslutningsväg när verifierad NVDB-topologi visar kopplingen till angiven huvudväg. En ramp mellan två större vägar kan behålla båda vägidentiteterna; närhet ensam får inte skapa anslutning.
+- En preliminär 0–100-poäng diskuteras endast som ordinal prioritering för manuell granskning, inte som sannolikhet. Kalibrering kräver manuellt märkta positiva, negativa och tvetydiga exempel.
+- Ingen kod för matchningslogik, temporal logik, källdata eller produktionsflöde har ändrats i detta designsteg.
+- Aktuell begränsning: `scripts/enrich_police_nvr_geography.py` läser vägnummerattributen `ELEMENT_ID`, `Europavag`, `Huvudnummer`, `Lankroll` och korsningsattribut, men etablerar inte verifierad topologisk koppling mellan ramper och huvudvägar.
+- Nästa steg: verifiera NVDB:s faktiska nätverksfält och ramp-/anslutningsobjekt i den använda produkten. Först därefter implementera och testa separat vägkontext/avståndsmodell, med invarians att temporal kandidatlista, poäng och status är oförändrade.
+
+## NVDB-topologi för Police–NVR – nästa verifieringssteg (2026-11-15)
+- PR #385 är enligt användaren merged till main. Matchningsmodellens design finns i `docs/police-nvr-geographic-match-model.md`.
+- Trafikverkets offentliga NVDB-dokumentation har nu kontrollerats: vägnätets topologi representeras av referenslänkar, noder och portar. Referenslänkar har start-/slutnoder och portkopplingar representerar anslutning mellan nätelement. Enskilda företeelselager/linjegeometrier är inte automatiskt ett komplett routningsnät.
+- Officiella referenser: Trafikverkets dataproduktspecifikationer för vägdata, introduktion till NVDB:s vägnät och företeelser, NVDB:s aktuella datamängder (bl.a. Vägnummer och Vägtrafiknät) samt Trafikverkets dokument om ruttnning med NVDB. Se länkar i `docs/police-nvr-geographic-match-model.md`.
+- Ny read-only-inspektör i branch `feat/inspect-nvdb-network-topology`: `scripts/inspect_nvdb_network_schema.py`. Den listar GPKG-lager, geometri, antal objekt, CRS och fält, samt markerar fältnamn som kan vara topologirelaterade. Den läser inte ut feature-rader, ändrar inte källfilen och drar inga slutsatser om faktisk anslutning.
+- Nytt test: `tests/test_inspect_nvdb_network_schema.py`; Police–NVR-workflowen har uppdaterats så att testet körs.
+- Inspektören har ännu inte körts mot användarens lokala NVDB-GPKG. Nästa steg är att köra den mot det exakta vägnäts-GPKG som innehåller referenslänkar/noder/portar (inte enbart vägnummer- eller korsningslager), och därefter jämföra faktiska fält och värden med rätt dataproduktspecifikation.
+- Ingen matchningskod eller temporal logik har ändrats. Ingen geometri har kopplats ihop automatiskt. Nästa implementeringsbeslut väntar på schema- och topologiverifiering.
+
+
+## Nationell NVDB-närmaste-väg-matchning – första prototyp (2026-11-16)
+
+- Beslut: prioritera **A. Nationell automatisk vägmatchning**. Grundmetoden ska hitta närmaste NVDB-vägnummerobjekt till en händelsekoordinat och redovisa vägnummer, avstånd och alternativa kandidater. Full nätverksrekonstruktion används bara vid särskilt tvetydiga fall.
+- Separat branch från aktuell main: `feat/national-nvdb-road-proximity`.
+- Nytt skript: `scripts/match_points_to_nvdb_roads.py`. Det accepterar flera länsvisa GeoPackage-filer, läser vägobjekt via lokalt bbox-filter runt varje WGS84-koordinat och skriver en ny review-CSV. Indata ändras inte.
+- Ny testfil: `tests/test_match_points_to_nvdb_roads.py`; Police–NVR-testworkflowen har uppdaterats för att köra dessa tester.
+- Ny metodbeskrivning: `docs/national-nvdb-road-proximity.md`.
+- Matchningen är review-only. Temporal kandidatgenerering, score, status och `geographic_match_used` ska förbli oförändrade. Ett misslyckat källuttag ger `partial_source_read`; inga träffar i sökfönstret är inte bevis för att väg saknas eller att positionen inte hör till en väg.
+- Nationell drift är inte verifierad. Lastkajens faktiska GPKG-filer, lager, CRS, fullständig täckning, länsgränsöverlapp, prestanda och användningsvillkor måste kontrolleras.
+- Nästa steg: kör riktade tester och en liten Luleå-pilot med den faktiska NVDB-GPKG-filen. Därefter testa flera länsfiler och representativa positiva, negativa och tvetydiga fall. Kör separat temporal regression före/efter; ändra inte temporal matchningslogik.
+
+
+## NVDB – nationell länsarkivsinventering (2026-11-16)
+- OneDrive-mappen `Skogskoll/Lastkajen/Länsfiler NVDB data` inventerades via Microsoft Graph: 21 länsvisa GeoPackage-ZIP-filer, 10 677 114 317 byte totalt. Samtliga 21 länsfiler fanns i molnmappen vid kontrollen.
+- Detta verifierar endast arkivmetadata (namn, storlek och existens), inte innehållet, NVDB-lager, CRS, schema eller geografisk täckning.
+- Ny read-only-inspektör i arbetsbranch `feat/national-nvdb-archive-inventory`: `scripts/inventory_nvdb_county_archives.py`. Den använder ZIP-medlemsmetadata och GDAL `/vsizip/` för att lista GeoPackage-lager och läsa lagerdefinitioner utan att extrahera eller ändra källarkiven.
+- Målager: `NVDB_DK_O_111_Vagnummer`; obligatoriska fält: `ELEMENT_ID`, `Europavag`, `Huvudnummer`, `Lankroll`. Rapporten ska markera saknat lager/fält eller läsfel som avvikelse/partial, aldrig som bevis på att en väg saknas.
+- Testfil: `tests/test_inventory_nvdb_county_archives.py`. Testerna är tillagda men har ännu inte körts i denna arbetsmiljö. Ingen nationell matchning har körts.
+- OneDrive-originalen ska lämnas orörda. Rapporten ska sparas separat i OneDrive working-/inventory-yta. Nationell matchning startar först när kompatibilitetsinventeringen är genomförd och granskad.
+- Nästa steg: användaren kör inspektören lokalt mot `C:\\Users\\dahli\\OneDrive\\Skogskoll\\Lastkajen\\Länsfiler NVDB data`; granska JSON-rapportens status per län och därefter besluta om ett gemensamt spatialt index eller direkt flerkällefråga.
 
-**Avsedd användning**
-Använd ortnamn som namn- och områdesreferens för att tolka polisens text, exempelvis Sunderbyn, Södra Sunderbyn och Notviken. Kombinera därefter med NVDB:s vägnummer, korsningsobjekt och sammanhängande vägnät. Ortnamn är en referenskälla, inte en olycksdatakälla.
+## NVDB – direktinspektion av länsarkiv och nästa steg (2026-11-16)
 
-**Viktig begränsning**
-Ortnamnspunkter kan vara kartografisk textplacering och ska inte tolkas som exakta ortscentrum, ortsgränser eller olyckspositioner. Behåll geometri, objekttyp, avstånd och osäkerhet separat. **Rättigheter (granskade 2026-11-30):** Lantmäteriets gällande produktdokumentation för Ortnamn Nedladdning, vektor och användningsvillkoren för värdefulla datamängder anger CC BY 4.0. Villkoren medger kommersiell användning, bearbetning, lagring och spridning med attribution. Vid publicering ska produktnamn, ©Lantmäteriet, uppgift om bearbetning och CC BY 4.0 anges. Bedömningen gäller endast denna exakta produkt, inte andra Lantmäteriet-produkter eller bakgrundskartor. Se [rättighetsbedömningen](source-rights-reviews/2026-11-30-lantmateriet-ortnamn.md).
+- Den första arkivinventeringen fann 21 ZIP-arkiv (10 677 114 317 byte). `pyogrio.list_layers()` misslyckades i samtliga med `Geometry type is not supported: -2147483648`; detta är inte bevis för skadade arkiv eller saknade vägdata.
+- Lokal miljö som användes: Python 3.12.10, Pyogrio 0.13.0, GDAL 3.12.4 via Pyogrio och SQLite 3.49.1. Python-paketet `osgeo` och kommandot `ogrinfo` saknas, men behövs inte för den fungerande metoden.
+- Read-only-prober via `pyogrio.read_dataframe(..., sql_dialect="SQLITE")` kunde läsa `gpkg_contents` och `gpkg_geometry_columns` direkt ur Gotlands ZIP-medlem via `/vsizip/`.
+- Direkt `pyogrio.read_info(path, layer="NVDB_DK_O_111_Vagnummer")` fungerade i två län:
+  - Gotland: 6 203 objekt, EPSG:3006, obligatoriska fält finns.
+  - Västerbotten: 26 902 objekt, EPSG:3006, obligatoriska fält finns.
+  - Båda rapporterade geometrityp `Unknown`; faktisk geometri ska verifieras separat. Det är inte i sig bevis för att geometrin saknas.
+- Branch `fix/nvdb-direct-layer-inventory` har skapats från main commit `acecd548b4da041766381b5ac07d306a1e7fa93b`. Den ersätter lagerlistning med en riktad fråga mot `gpkg_contents` och direktinspektion av vägnummerlagret. Den kontrollerar obligatoriska fält och EPSG:3006, behåller partiell status vid tekniska fel och bevarar originalarkiven.
+- Tester har uppdaterats för direktinspektion, Unknown-geometri, saknat lager, saknade fält, fel CRS och tekniska läsfel. CI och faktisk körning mot samtliga 21 län återstår att verifiera.
+- Nästa steg: granska PR och CI, låt användaren uppdatera sin lokala branch utan att skriva över ocommittade filer, kör inventeringen mot alla 21 ZIP och analysera rapporten. Nationell matchning är fortfarande inte körd; den ska förbli review-only. Temporal matchning, kandidatlista, score, status och `geographic_match_used` får inte ändras av geografi.
 
-**Skogskoll – ortsökning (utvecklingsspår 2026-11-30)**
-En testbar domänmodul finns i `skogskoll/src/ortnamn-search.mjs` med tester i `skogskoll/tests/ortnamn-search.test.mjs`. Den normaliserar svenska ortnamn, filtrerar på kommun och kräver uttryckligt kommunval när samma namn förekommer i flera kommuner. Om flera poster finns inom samma kommun krävs val av rätt post; `detaljtyp` och koordinater används som disambiguering, inte som en gissad semantisk klass. Modulen förutsätter att en backend levererar WGS84-koordinater och auktoritativa kommunnamn. En versionssatt kommunreferens finns nu i `data-platform/reference/municipality_codes_scb_2026.csv` (290 kommuner, SCB 2026, CC0). Den matchar exakt samtliga 290 kommunkoder i den kontrollerade Ortnamn-GeoPackage-filen. Byggskriptet `scripts/build_ortnamn_search_index.py` har körts read-only mot den faktiska GeoPackage-filen med exakt den versionerade SCB-crosswalken. Resultat: 290 gzip-komprimerade kommunpartitioner, 990 073 poster, 14 180 154 byte komprimerad partitiondata (cirka 14,18 MB) och ett manifest på 71 179 byte. Manifestets SHA-256 är `b0f7f0d6244f84dddd3237f4df5ef3f773290736aed46ad57984ec74f9dc8a10`; källfilens SHA-256 och crosswalkens SHA-256 finns i manifestet. De fem syntetiska testerna i `tests/test_build_ortnamn_search_index.py` passerade lokalt 5/5. Det nationella indexet är fortsatt en lokal arbetsartefakt. En separat Luleå-testversion (`20261130-lulea-test`, 6 239 poster) har däremot laddats upp till privat Supabase Storage och verifierats genom readback, gzip/JSON och SHA-256. PR #859 har mergat en autentiserad Edge Function `search-ortnamn` och regressionstester i GitHub. Funktionen är ännu inte deployad och kundformuläret är inte kopplat till någon endpoint.
 
-**Luleå Police–NVR: lokal väg 97-diagnostik (2026-11-15)**
-En separat lokal analys byggde en cirka 9,26 km lång vägsektion mellan ortnamnsankare för Sunderbyn och Notviken genom 22 vägobjekt ur användarens vägnummer-GPKG. Ankarnas avstånd till väg 97-objekt var 14,3 m respektive 26,45 m. NVR-händelse `2026-348394` låg 3,0 m från den härledda sektionen; händelse `2026-348777` låg 11 478,39 m bort. Resultaten är endast diagnostiskt granskningsunderlag och ändrar inte temporal matchning eller kandidatstatus.
+## NVDB – nationell metadata- och geometristickprovskontroll (2026-11-17)
 
-Tolkningen har en kvarstående osäkerhet: polistexten anger Södra Sunderbyn, men vägsektionens använda ortnamnsankare var Sunderbyn (TRAKTTX). En Södra Sunderbyn-referens av typen BEBTÄTTX låg cirka 984 m från väg 97 i den använda vägnummerfilen. Ortnamnens objekttyp och ankarval måste därför granskas innan vägsektionen kan anses motsvara polisens text.
+- Användarens read-only-inventering av samtliga 21 länsvisa Lastkajen-arkiv är slutförd: 21/21 har status `compatible`, utan arkivfel. Arkivens sammanlagda storlek är 10 677 114 317 byte (cirka 9,94 GiB).
+- Mållager: `NVDB_DK_O_111_Vagnummer`. Metadata visar totalt 456 444 features i de 21 länsarkiven. Obligatoriska attributfält `ELEMENT_ID`, `Europavag`, `Huvudnummer` och `Lankroll` finns enligt den genomförda kompatibilitetsinventeringen.
+- Geometristickprov genomfördes read-only med 500 distribuerade features per län, totalt 10 500. Samtliga 21 län rapporterade EPSG:3006, exakt 500 av 500 förväntade stickprovsfeatures, endast `LineString`, 500 giltiga geometrier, 0 null, 0 tomma, 0 ogiltiga och 0 stickprovsfel.
+- Geometristickprovsrapport: `OneDrive\\Skogskoll\\Lastkajen\\nvdb-geometry-national-sample-20261116.json`. Inspektionsskript: `OneDrive\\Skogskoll\\Lastkajen\\inspect_nvdb_geometry_national.py`. Körningen rapporterade `completed`, 21 arkiv, 0 fel, `read_only=true` och `source_archives_modified=false`.
+- Detta är metadata-/schema-kompatibilitet och ett distribuerat geometristickprov, inte fullständig geometri-validering av samtliga 456 444 features, verifierad vägkilometer-/nätverkstäckning, sömlös länsgränsöverlappning eller bevis på att alla NVDB-produkter/versioner är jämförbara.
+- Kommersiell användning, historisk lagring, bearbetning, kundvisning och vidare distribution är fortsatt separata rättighetsfrågor och inte godkända genom denna tekniska kontroll.
+- Nästa steg: genomför en avgränsad nationell vägmatchningspilot med representativa positiva, negativa och tvetydiga testfall, mät prestanda och kontrollera länsgränser/täckning. Behåll strikt review-only: geografi får inte ändra temporal matchning, kandidatlista, score, status eller `geographic_match_used`. Kör temporal regression före/efter.
 
-Vägnummer-GPKG-filen har ett annat schema än NVDB-lagren som `scripts/enrich_police_nvr_geography.py` kräver. Den lokala analysen verifierar därför inte pipeline-skriptets reproducerbarhet. Nästa steg är att välja flera Luleå-testfall ur de lokala Police- och NVR-underlagen och genomföra separat regression av temporal matchning. Ingen automatisk matchning eller bekräftelse har gjorts.
 
+### NVDB – ZIP-baserad vägmatchningspilot (2026-11-17)
+- PR #409 och PR #410 är sammanslagna. Windows/GDAL `/vsizip/`-fixen är CI-verifierad (Snapshot storage tests #465 och Police–NVR matching tests #19 enligt användaren).
+- Efter uppdatering av lokal `main` kördes `scripts/match_points_to_nvdb_roads.py` mot `nvdb-nearest-road-review-v1.csv` och Norrbottens + Västerbottens Lastkajen ZIP.
+- Faktiskt underlag: **8 indata-/utdataposter**. Äldre dokumentation nämnde 9; korrigera den uppgiften, eftersom lokal `Import-Csv` och matcharens rapport båda visar 8 poster.
+- Körstatus: `completed`; 2 källor; 0 källinitialiseringsfel; per post `geo_nvdb_sources_queried=2`, `geo_nvdb_sources_failed=0`; samtliga 8 har `completed_with_candidates`.
+- Närmaste vägavstånd: 1,01–464,91 m. `geo_nvdb_candidate_count` varierade mellan 1 och 26 (totalt antal deduplicerade kandidater före begränsning till högst 5 returnerade kandidater).
+- Temporal-/icke-geografisk regression: användaren jämförde samtliga 39 icke-`geo_*`-fält rad för rad mellan indata och utdata; **0 skillnader**. Detta verifierar att matcharskriptet bevarade indatans övriga fält i utdata, men ersätter inte separat regression av en eventuell senare temporal matchningspipeline.
+- Resultatet är fortsatt endast review-only. Ingen nationell produktionskörning eller kundvisning är aktiverad.
+- Nästa steg: manuellt granska vägkandidaterna mot karta/ort och kontrollera särskilt den längsta distansen. Därefter bygg ut testunderlaget med manuellt bedömda positiva, negativa och tvetydiga fall och fler län. Mät körtid och kontrollera länsgränser/täckning innan nationell pilot.
+- Geografisk evidens får inte påverka temporal kandidatgenerering, kandidatlista, score, status eller `geographic_match_used`. Bevara originalarkiv och historik.
 
 
-**Privat sökindex – verifierat 2026-12-01:** Luleå-testversionen `20261130-lulea-test` är uppladdad till privat Supabase Storage-bucket `reference-data`. Manifestet ligger under versionskatalogen och har lästs tillbaka tillsammans med `places/2580.json.gz`. Manifestets SHA-256, komprimerad storlek och antal (6 239) matchar partitionen; gzip/JSON, fältschema, kommunkod 2580 och WGS84-koordinater har verifierats. En separat branch för autentiserad Edge Function `search-ortnamn` har påbörjats. Funktionen är inte deployad, kund-UI är inte anslutet och ingen nationell söktjänst finns ännu.
 
-### 4.14 Lantmäteriet – fastighetsprisregistret
+### NVDB – GeoJSON för manuell väggranskning (2026-11-17)
+- Nästa steg efter den verifierade tvålänspiloten är manuell kartgranskning av 8 händelsepunkter och närmaste/alternativa vägkandidatlinjer.
+- Branch `feat/nvdb-road-review-geojson` lägger till valfri `--geojson-output` i `scripts/match_points_to_nvdb_roads.py`. Den separata WGS84 GeoJSON-filen innehåller händelsepunkter och de valda kandidatvägarnas faktiska geometrier, med egenskaper för radnummer, kandidatordning, närmaste kandidat, vägnummer, roll, avstånd, element-ID och källfil.
+- CSV-resultatets befintliga kandidatschema hålls oförändrat; geometri läggs endast i den separata GeoJSON-exporten. Indata ändras inte. Exporten är review-only och innehåller koordinater, så filen ska hanteras som lokal arbetsdata.
+- PR #411 är sammanslagen i main (merge commit `29b2cf6b1838236fcbef57fb2ddd0d1ce2969422`). Det riktade testet för EPSG:3006 till WGS84 ingår i den sammanslagna ändringen.
+- Lokal två läns körning har därefter verifierats: 8/8 händelser, två källor, noll initialiseringsfel och 43 GeoJSON-features. Händelse 6 har 464,91 m till närmaste kandidat och ska prioriteras i kvalitetsgranskningen. Ingen kandidat får bekräftas automatiskt.
+- Ingen ändring i temporal matchning, score, status eller `geographic_match_used`. Ingen ny beständig lagringsplats i repot; därför ingen ändring av `STORAGE_INVENTORY.md`.
 
-**Prioritet:** Separat analysmöjlighet
 
-Ett separat beställnings-/åtkomstspår har undersökts för historiska fastighetspriser. Det är inte samma produkt som Fastighetsindelning Direkt.
 
-**Framtida användning**
-Fastighetsmarknadsanalys, jämförelser och värderingsunderlag. Användningen måste följa det faktiska beslutet och villkoren för uttaget. Ingen kundpublicering ska antas tillåten innan rättigheterna är klarlagda.
+## NVDB – nationell valideringsrapport (2026-11-17)
 
-### 4.15 Naturvårdsverket – skyddade områden och miljödata
+En första fristående, standardbiblioteksbaserad rapportbyggare har lagts till i utvecklingsbranch `feat/nvdb-national-validation-report`:
+- `scripts/build_nvdb_validation_report.py` läser matchningsskriptets CSV-utdata och skriver en JSON-kvalitetssammanfattning samt en separat CSV-kö för manuell granskning.
+- Alla flaggade poster behålls. Icke-flaggade poster tas dessutom ut med ett deterministiskt stickprov per förekommande `source_file`.
+- Rapporten innehåller sökstatusar, källäsningsfel, avståndsfördelning, kandidatantal och urvalsparametrar. Flaggor omfattar icke-standardstatus, långa avstånd och nära alternativa kandidater.
+- Testfil: `tests/test_build_nvdb_validation_report.py`.
+- Dokumentation: `docs/nvdb-national-validation-report.md`.
 
-**Prioritet:** Hög
+Viktiga begränsningar: källfilernas förekomst i kandidatlistor bevisar inte geografisk täckning; rapporten mäter inte precision/recall eller faktisk vägträffsäkerhet utan manuellt facit. Radnummer är endast körningslokal referens. En stabil händelse-ID-kolumn bör anges när sådan finns. Trösklarna är granskningsurval, inte automatiska kvalitetsbesked. Ingen temporal logik, kandidatlista, score/status eller `geographic_match_used` ändras.
 
-**Nuvarande läge**
-Datakataloger och geodatatjänster har undersökts. Exakta dataset och informationsansvariga måste identifieras per lager.
+**Verifiering återstår:** kör riktade tester och rapportbyggaren lokalt mot den befintliga åttahändelsepiloten. Därefter benchmarka med representativa urval från flera län och kalibrera urvalsreglerna mot manuellt bedömda fall. Nationell drift är inte godkänd eller aktiverad.
 
-**Historik**
-Bygg snapshots när källan och användningsbehovet motiverar det. Spara beslutstidpunkt, publiceringstidpunkt och insamlingstid separat.
 
-**Rättigheter**
-Villkorad grön per dataset. Kontrollera producent, metadata och eventuella tredjepartsrättigheter.
+## NVDB – nationell valideringsrapport (2026-11-17)
 
-**Framtida användning**
-Skyddade områden, naturreservat, biotopskydd och andra miljöförhållanden som kan påverka skogsbruk.
+PR #412 är sammanslagen i main: [Add scalable NVDB validation report and review queue](https://github.com/dahlinrobert-lgtm/Skog/pull/412), merge commit `c33ea60f92f94b6b6326851b42a492517a550f12`. GitHub Actions är verifierad: Police–NVR matching and geographic evidence tests #24 och Snapshot storage tests #470 slutfördes med `success`.
 
-### 4.16 Länsstyrelserna – Vindbrukskollen
+Implementation:
+- `scripts/build_nvdb_validation_report.py` läser matchnings-CSV och skriver JSON-kvalitetssammanfattning samt separat CSV-kö för manuell granskning.
+- Alla flaggade poster behålls; icke-flaggade poster tas med genom deterministiskt stickprov per förekommande källfil.
+- Testfil: `tests/test_build_nvdb_validation_report.py` (fem riktade tester), kopplad till Police–NVR-workflowen.
+- Dokumentation: `docs/nvdb-national-validation-report.md`.
 
-**Prioritet:** Medelhög
+**Nästa konkreta steg:** kör rapportbyggaren lokalt mot den befintliga åttahändelsepiloten och granska JSON/CSV-resultatet. Därefter skapa ett manuellt bedömt referensurval från flera län, benchmarka körtid/minne och kalibrera urvalsregler. Rapporten mäter inte precision/recall eller faktisk vägträffsäkerhet utan oberoende facit. Källfilernas förekomst bland kandidater bevisar inte geografisk täckning.
 
-**Nuvarande läge**
-Datainnehåll och geometrier har undersökts. Tidigare arbete omfattar en insamlingspilot och kontroll av objekt/geometrier.
+Ingen temporal matchningslogik, kandidatlista, score/status eller `geographic_match_used` ändras. Ingen nationell produktionskörning eller kundvisning är godkänd genom PR #412.
 
-**Historik**
-Återkommande snapshots behövs för att bevara projekt, anläggningar och statusförändringar. Verifiera nationell täckning och varje körnings fullständighet.
 
-**Rättigheter**
-Undersökta datalager har metadata med CC0. Bakgrundskartor och kartografiskt material har separata upphovsrättsvillkor. Hämta data, inte skärmbilder eller bakgrundskartor.
+## NVDB – nationell egenskapsanalys (2026-11-17)
 
-**Framtida användning**
-Befintliga och planerade vindkraftsprojekt i närheten av bevakade fastigheter.
+Användarens inriktning är att prioritera storskalig nationell analys framför manuell rad-för-rad-granskning av den första åttahändelsepiloten. En ny separat feature-extraktor har därför lagts till i branch `feat/nvdb-national-feature-analysis`:
+- `scripts/build_nvdb_candidate_features.py` skapar en händelsenivåfil, en kandidatnivåfil och en JSON-sammanfattning från matcharens befintliga CSV.
+- Funktioner omfattar närmaste/näst närmaste avstånd, avståndsgap och kvot, kandidatantal, vägnummer, vägroll, element-ID, källproveniens, sökstatus och källfel.
+- `tests/test_build_nvdb_candidate_features.py` testar extraktion, trasig JSON och nollavstånd.
+- `docs/nvdb-national-feature-analysis.md` beskriver metod och begränsningar.
+- Police–NVR-workflowen utökas för att köra de nya testerna.
 
-### 4.17 Länsstyrelserna – diarier och ärenden
+Detta är beskrivande feature-extraktion, inte en klassificerare eller kvalitetsmärkning. Utan oberoende facit kan klustring och statistik identifiera samvariation men inte bevisa korrekt väg. Kandidatlistans maxgräns begränsar vilka alternativ som går att analysera. Inga temporala fält eller matchningsbeslut ändras.
 
-**Prioritet:** Medelhög
+**Nästa steg:** invänta CI för PR, kör extraktorn mot åttahändelsepiloten för schema-/funktionskontroll och planera därefter benchmarkad nationell matchning mot de 21 länsarkiven. Mät körtid/minne och redovisa partiella källfel separat. Nationell matchning ska fortsatt vara analys/review-only.
 
-**Nuvarande läge**
-Den publika webbdiarievyn har testats med länsvisa och frasavgränsade sökningar. Två manuella pilotkörningar för Norrbotten, kategori B, har verifierats för september och oktober 2026. Samtliga sex frasintervall var kompletta och avstämda i respektive körning. Det visar reproducerbarhet i den avgränsade piloten, inte nationell täckning eller fullständig diarietäckning.
 
-En separat manuell discovery-workflow finns nu i `main` efter merge av PR #406: sju grupper om tre län, en kategori per körning och högst 18 län/frasintervall. Den delar länen i sju grupper om tre, kör en kategori per körning (högst 18 län/frasintervall) och sparar endast diagnostikartefakter i 30 dagar. Den skriver inte snapshots eller manifest till repot. Workflowen är ännu inte live-testad; länsnamn och CLI-beteende måste bekräftas i första kontrollerade körningen. Den befintliga månadsworkflowen publicerar däremot kompletta snapshots direkt till `main` och ska inte användas för nationell discovery.
+## NVDB – nationell egenskapsanalys PR #413 sammanslagen (2026-11-17)
 
-**Paginering och avstämning – korrigeringar verifierade 2026-11-27**
+PR #413 [Add national NVDB candidate feature analysis](https://github.com/dahlinrobert-lgtm/Skog/pull/413) är sammanslagen i main. Merge commit: `408b098bbfa405d8cfe58f8e4c40f3e2295a18f8`.
 
-Den tidigare pagineringskorrigeringen för glidande sidfönster finns i `main` via PR #610 och pager-DOM-diagnostiken via PR #647. Den specifika övergången med framåtriktad `Page$1` behöver fortfarande bevisas i en kontrollerad livekörning.
+Implementationen innehåller:
+- `scripts/build_nvdb_candidate_features.py`: extraherar händelse- och kandidatnivåegenskaper ur matchnings-CSV och skriver två CSV-filer samt JSON-sammanfattning.
+- `tests/test_build_nvdb_candidate_features.py`: tre tester för normal extraktion, felaktig kandidat-JSON och nollavstånd.
+- `docs/nvdb-national-feature-analysis.md`: körinstruktioner, analysidé och begränsningar.
+- Police–NVR-workflowen kör de nya testerna.
 
-[PR #695](https://github.com/dahlinrobert-lgtm/Skog/pull/695) är nu också mergad. Den korrigerar en separat avstämningsbugg: portalens rapporterade total avser resultatrader, medan insamlarens resultatlista dedupliceras över sidor. I Blekinge-körning [#46011210069](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46011210069) var sidornas råa rader 50 + 50 + 43 = 143, men åtta överlapp gjorde att 135 unika diarienummer återstod. Tidigare kod jämförde 135 unika poster direkt med källans 143 rader och underkände därför en i övrigt fullständigt läst sökning.
+Användarens beslutade inriktning är nationell, datadriven analys av återkommande egenskaper – inte manuell rad-för-rad-granskning av åttahändelsepiloten. Extraktorn beskriver bland annat avståndsgap/kvot mellan de två närmaste kandidaterna, vägnummer, vägroll, kandidatantal, element-ID, källproveniens och sökstatus.
 
-Efter PR #695 jämförs källtotalen med kumulativa råa resultatrader; unika län/diarienummer fortsätter användas för deduplicering och lagring. Okänd källtotal, färre lästa rader än rapporterat eller ej uttömd paginering ger fortsatt underkänt resultat. Persistenssteget kontrollerar råa rader och unika poster separat.
+**Verifieringsstatus:** PR är bekräftat merged. Workflowresultat för merge commit behöver kontrolleras separat. Ingen nationell matchningskörning eller träffsäkerhetsmätning är ännu verifierad. Nästa steg är att köra extraktorn mot pilotfilen för att verifiera utdataformatet och därefter förbereda en benchmarkad nationell matchningskörning mot de 21 länsarkiven.
 
-**Verifiering efter merge**
-- [Snapshot storage tests #607](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46066108336): hela testsviten passerade.
-- [Diary history audit #75](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46066108277): regressionstester och historikaudit passerade.
-- Audit-artifact [15231096142](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46066108277/artifacts/15231096142): 3 910 state records och 41 565 eventrader; inga duplicerade event-ID:n, eventnycklar utan state record, okända eventtyper eller borttagningsslutsatser. 18 äldre observation_count-mismatchar kvarstår som historikluckor och ska inte fyllas med påhittade retroaktiva events. Auditens `ok=true`.
+Begränsningar: egenskaper och kluster är inte facit; de kan visa samvariation men inte ensamma bevisa rätt olycksväg. Ingen temporal kandidatlista, score, status eller `geographic_match_used` ändras. Ingen automatisk bekräftelse eller kundvisning aktiveras.
 
-**Liveverifiering efter merge (2026-11-27)**
 
-- [Run #19](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46067066036), Blekinge/`av`/oktober 2026: 253/253 unika diarienummer, sex sidor, `pager_complete=true`, inga processfel. Den sista pager-DOM:en visade en bakåtriktad `Page$1`-ellipsis; den valdes inte. Detta verifierar vanlig flersidespaginering men inte framåtriktad fönsterövergång.
-- [Run #20](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46067888304), Blekinge/`vattenverksamhet`/oktober 2026: källan rapporterade 18 träffar och 18 unika poster extraherades på en sida, `pager_complete=true`, inga dubbletter och inga pager-actions. Den tidigare avvikelsen 143 råa rader/135 unika poster kunde inte återtestas eftersom källresultatet nu var 18.
-- Båda körningarna använde `diagnostics_only_no_persistence`; inga snapshots eller manifest publicerades.
+## Rovbase – initialt dataintag (2026-11-18)
 
-**Liveprov #21 – åtta sidor och framåtriktat pagerfönster (2026-11-27)**
+- Originaluttag mottaget och arkiverat oförändrat i OneDrive `Skogskoll/Rovbase/raw/rovbase_originaluttag_2026-11-18.zip` (65 735 567 byte; SHA-256 finns i datakvalitetsrapporten).
+- 15 561 unika poster i fyra artfiler: björn 9 620, lodjur 4 652, varg 855, järv 434.
+- Kvalitetsunderlag och skript finns i OneDrive `Skogskoll/Rovbase/quality/`; årsvis fullständighetsfil har 162 art-årsrader med antal och andelar.
+- 35 RT90-poster avviker >10 m mot leverantörens SWEREF99-kolumner vid preliminär transformation (EPSG:3021). Avvikelsen är inte klassad som fel.
+- 32 poster har dödsorsaken `Skyddsjakt enskilds initiativ`; kräver förtydligande från källägaren.
+- Befintliga kommungränser ska återanvändas: Lantmäteriets `kommun-lan-rike_2025.gpkg` i OneDrive (290 kommunpolygoner, EPSG:3006; lager kommun/lan/rike). SCB:s `Kommun_2016.gml`–`Kommun_2026.gml` finns också för historisk jämförelse.
+- Geografisk polygonvalidering är ännu inte genomförd eftersom GPKG-filen inte varit tillgänglig i denna körmiljö. Skriptet `validate_rovbase_geography.py` är uppladdat i OneDrive quality/ och har testats för ZIP-inläsning, 15 561 unika ID och koordinattransformationer.
+- Rovbase är inte registrerad i `sources.yml`; rättigheter för kommersiell användning, historisk lagring, bearbetning och kundvisning är inte bedömda.
 
-[GitHub Actions #21](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46068669201), Blekinge, frasen `an`, oktober 2026: källtotal 392 och 392 unika diarienummer extraherades över åtta sidor. Råa rader per sida: 50, 50, 50, 50, 50, 50, 50 och 42 (summa 392). Inga dubbletter av diarienummer eller case-ID. `pager_complete=true`, `reconciled=true`, noll processfel.
+**Nästa konkreta steg:** kör skriptet lokalt mot OneDrive-originalarkivet och befintligt Lantmäteriet-GPKG. Granska kommun-/länsmissar och koordinatavvikelser innan någon normaliserad produkt eller automatiserad insamling byggs.
 
-På logisk sida 5 valdes portalens framåtriktade ellips `Page$6`; diagnostiken visar både `response_seen=true` och `page_changed=true`. Efter fönsterförflyttningen visade portalen `<< ... 4 5 6 7 8`; bakåtriktade ellipsen `Page$3` efter `Page$First` valdes inte. Därefter hämtades sidorna 6–8 via numeriska länkar. Pager-/navigationsrader (två per sida) räknades inte som diarierader.
 
-**Avgränsning:** liveverifieringen visar framåtriktad ellipsfunktion med `Page$6`, inte specifikt specialkommandot `Page$1`. Det ursprungliga 143 råa/135 unika-fallet med överlapp testades inte här, eftersom run #21 hade 392 råa och 392 unika poster utan dubbletter. Den framåtriktade `Page$1`-varianten och ett livefall med överlapp är därför fortsatt separata verifieringspunkter. Run #21 var diagnostics-only; inga snapshots eller manifest skrevs.
+## Rovbase – första geografiska körningen och korrigerad namnmatchning (2026-11-18)
 
-**Read-only inventory #42 – verifiering 2026-11-27**
-
-Projektledarens [inventory #42](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46064154483) verifierade 36 manifestrader och 36 motsvarande snapshotfiler; 36/36 intervall uppfyllde adapterkraven för kompletta query-intervall. Det är inte nationell täckning eller en uttömmande diarieförteckning. Adaptern hämtar inte handlingar eller bilagor.
-
-Källans rättighetsbedömning och kundvisningsstatus ändras inte av PR #610, #647 eller #695. Senaste kompletta arkiverade observation ligger fortsatt kvar från 2026-11-16 och gäller endast Norrbotten, frasen `omgrävning av vattendrag`, registreringsperiod september 2026, 0 träffar.
-
-**Historik**
-Bevara metadata, dokument-ID, källa och hämtningstid. Månatliga snapshots kan bevara observationer som senare försvinner ur webbdiariet. Ofullständiga sökningar får inte behandlas som kompletta, och frånvaro är inte bevis för att ett ärende har tagits bort. Dokumentbilagor ska hanteras separat från metadata.
-
-**Rättigheter**
-Bedöm varje handling. Offentlighet innebär inte automatiskt fri kommersiell återpublicering. Länsstyrelsens tekniska begränsningar måste beaktas innan obevakad eller återkommande hämtning. Sekretess, personuppgifter, upphovsrätt och tredje mans rättigheter måste kontrolleras. Kundvisning är fortsatt inte godkänd generellt.
-
-**Framtida användning**
-Identifiera relevanta myndighetsärenden och beslut. Börja eventuell nationell täckningskontroll med en manuellt vald grupp i taget och utvärdera portalens belastning och felmönster. Aktivera inte schema och publicera inte automatiskt fullständiga dokument eller personuppgifter i kundprodukten.
-
-### 4.18 Övriga identifierade källor
-
-| Källa | Nuläge/rättighetsläge | Möjlig användning |
-|---|---|---|
-| SMHI öppna data | CC BY 4.0 SE enligt identifierade villkor; attribution och ändringsuppgift krävs | Väder, klimat och riskkontext |
-| Copernicus Sentinel | Öppna Sentinel-villkor; portalens övriga innehåll kan ha andra villkor | Satellitbaserad förändringsanalys |
-| SGU geologiska data | CC0 för geologiska data enligt identifierade villkor | Jordarter, berggrund och markförhållanden |
-| SCB öppna data | CC0 för öppna data; API-gränser gäller | Regional och nationell statistik |
-| Kolada API | Kommersiell användning tillåten enligt identifierade villkor; ange Källa: Kolada | Kommunala jämförelser |
-| MSB WMS/geodata | Villkor måste kontrolleras per lager; WMS-åtkomst är inte återpubliceringsrätt | Risk- och beredskapsinformation |
-| Life2Taiga | Gul; producent och licens för specifikt lager behöver klarläggas | Naturvårdsåtgärder |
-| Sveaskog och SCA | Kräver uttryckliga rättigheter/avtal för aktuell användning | Eventuella datapartnerskap |
-| Skogsindustrierna | Villkor måste klarläggas per tjänst/lager | Bransch- och skoglig kontext |
-| Rovbase – historiskt uttag av döda rovdjur | Teknisk export mottagen och preliminärt kvalitetsgranskad 2026-11-18. Kommersiell användning, historisk lagring, bearbetning och kundvisning är inte bedömda; datakällan är ännu inte registrerad i `sources.yml`. | Intern analys och geografisk kvalitetssäkring efter rättighets- och källvillkorsgranskning |
-
-## 5. Samlad väntelista och nästa åtgärd
-
-| Spår | Vad som återstår | Rekommenderad uppföljning |
-|---|---|---|
-| Lantmäteriet Fastighetsindelning Direkt | Verifiera beslut, behörighet och tillåtna användningar i LM2026/171963 och LM2026/171968 | Kontrollera Geotorget och spara beslut/villkor |
-| Lantmäteriet fastighetsprisregister | Separat uttag och användningsvillkor | Följ upp ansökan och dokumentera beslut |
-| SLU Torvkarta | Ny produkt väntas i december 2026 | Kontrollera publicering, CC0, metadata och raster |
-| SIS | PR-publicering är liveverifierad i manuell körning #8; schemalagd körning efter fix återstår. Äldre fel 13–14 november är ännu inte identifierade; särskild licenssektion kvarstår | Granska schemalagd körning 2026-11-30 04:23 UTC, utred de äldre försöken och läs produktvillkoren |
-| NVR | Dagligt 30-dagarstest, fullständighet och dokumenterat godkännande | Kontrollera dagliga arkiv och exportjämförelser |
-| Skogsstyrelsen avverkningsanmälningar | Fullständig ingestion och validerad baslinje | Jämför kompletta skanningar |
-| Samråd | Verifiera snapshotstatus per lager | Kontrollera manifests, körningar och täckning |
-| Miljöwebb Landskap | Verifiera täckning och senaste kompletta snapshots för Gräsmyr-piloten | Kontrollera måndagskörning, manifest, antal och lagervillkor || NVDB Viltolyckor | Verifiera frekvensdefinition, referensperiod och jämförbar historik | Kontrollera sju lager, produktmetadata och snapshots |
-| NVDB vägnät/Lastkajen | Verifiera produktversion, beställningsvillkor och återkommande uppdatering | Dokumentera lokal baslinje och bygg versionsstyrt uppdateringsflöde |
-| NVDB vägnät | Automatiskt uppdateringsflöde saknas | Planera versionsbaserad uppdatering |
-| Viltdata älg | Nationell täckning saknas | Utöka från regional pilot efter källinventering |
-| Naturvårdsverket | Exakta prioriterade lager och producentvillkor | Välj lager och dokumentera metadata |
-| Vindbrukskollen | Nationell historik och fullständighet | Verifiera återkommande snapshotflöde |
-| Länsstyrelsernas diarier | PR #610 (pager-riktning), #647 (pager-DOM-diagnostik), #695 (råa resultatrader kontra unika diarienummer), #700 och #701/#702 (liveevidens och överlämning) är mergade. Run #21 verifierade live 392 råa rader = 392 unika diarienummer över åtta sidor, inklusive framåtriktad fönsterförflyttning via `Page$6` och avvisning av bakåtriktad `Page$3`. Specifik framåtriktad `Page$1`-övergång är inte livebevisad; 143 råa/135 unika-överlappsfallet är inte återtestat. | Fortsätt med read-only diagnostik för ett livefall som faktiskt använder framåtriktad `Page$1` och, om källan åter erbjuder jämförbara data, ett fall med verkligt överlapp. Jämför inte olika källpopulationer som om de vore samma uttag. Granska metadata separat från dokument/bilagor |
-| Rovbase | Fullständig kvalitetsrapport och administrativ koordinatvalidering återstår; 35 RT90-avvikelser och 32 poster med skyddsjakt enskilds initiativ behöver utredas. Rättighets-/användningsvillkor saknas i projektunderlaget. | Kör geografisk validering mot befintligt Lantmäteriet-GPKG; begär källförtydligande och bedöm lagring, analys och kundvisning separat. |
-
-## 6. Hur snapshots och historik ska fungera
-
-Varje insamlingskörning ska få ett unikt run-ID och registrera:
-- source_id och dataset_id,
-- käll-URL och produkt/lager,
-- started_at, retrieved_at och snapshot_date,
-- status: complete, partial eller failed,
-- antal poster enligt källan och antal hämtade,
-- paginering/checkpoint och eventuella begränsningar,
-- geografisk täckning och CRS,
-- filformat, storlek och SHA-256,
-- källans egna datum och versionsuppgifter,
-- kod-/insamlarversion.
-
-### Regler för förändringshistorik
-
-1. Identitet ska baseras på källa + stabilt käll-ID, inte enbart geometri eller fastighetsnamn.
-2. Oförändrad post är en ny observation av samma objekt, inte en ny händelse.
-3. Ändrade attribut eller geometrier ska bevaras som förändringshistorik.
-4. En misslyckad eller ofullständig skanning får aldrig markera ej sedda objekt som inaktiva.
-5. Försvunna objekt får bara bedömas efter en komplett och godkänd avstämning.
-6. Första baslinjen får inte skapa aviseringar om historiska poster.
-7. Källans händelsedatum, källans publiceringsdatum och Skogskolls första upptäckt ska hållas isär.
-8. En snapshot av en tjänst innebär inte att källans data har uppdaterats vid samma tidpunkt.
-
-## 7. Rättighetsmodell före kundpublicering
-
-För varje exakt produkt/dataset ska följande bedömas separat:
-
-- Teknisk åtkomst och autentisering.
-- Kommersiell användning.
-- Historisk lagring och cache.
-- Bearbetning och kombination.
-- Kundvisning.
-- Vidaredistribution av originaldata.
-- Vidaredistribution av härledda produkter.
-- Attribution och krav på ändringsuppgift.
-- Personuppgifter, sekretess och tredje mans rättigheter.
-- API-kvoter, belastning, cache och andra tekniska villkor.
-
-Status i källregistret är en operativ riskklassning, inte ett juridiskt utlåtande. Oklarheter ska utredas mot tillämplig rätt, produktvillkor och avtal. Ett oklart villkor är inte automatiskt ett totalförbud, men den berörda användningen ska inte aktiveras innan den är bedömd.
-
-## 8. Hur data ska användas i Skogskoll
-
-### 8.1 Fastighetsregistrering
-Användaren söker och väljer fastighet, granskar geometri och bekräftar bevakningsområde. Manuell GeoJSON-import ska finnas som reserv.
-
-### 8.2 Insamling
-Källor körs med lämpliga intervall:
-- händelsekällor: målet är upp till var sjätte timme där källan tillåter och behovet motiverar det,
-- dagliga källor: exempelvis samråd eller fastighetsgeometrier där uppdateringsmönstret stödjer det,
-- veckovisa källor: raster och långsammare geodata,
-- månadsvisa eller behovsstyrda källor: statistik och vissa diarier.
+Den lokala körningen av `validate_rovbase_geography.py` mot det befintliga Lantmäteriet-`kommun-lan-rike_2025.gpkg` slutfördes med **15 561 poster**, 290 kommunpolygoner och 21 länspolygoner. Samtliga 15 561 transformerade källkoordinater och levererade SWEREF99-koordinater träffade exakt en kommunpolygon och exakt en länspolygon. Ingen punkt rapporterades utanför eller i flera kommun-/länspolygoner.
 
-Intervall ska anpassas efter källans faktiska uppdateringstakt, tekniska villkor och kostnad.
+Den första körningen gav 9 396 granskningsrader. Av dessa flaggades 9 379 på kommunnamn och 35 på koordinatskillnad över 10 meter; tre länsnamnsavvikelser rapporterades. Analys av CSV-exempel visade ett systematiskt falskt positivt mönster: Rovbase anger exempelvis `Filipstad`, medan polygonlagret anger `Filipstads kommun`. Den dåvarande normaliseringen tog bort `kommun` men inte genitiv-s. Granskningskön ska därför inte tolkas som 9 396 geografiska fel.
 
-### 8.3 Matchning
-PostGIS ska matcha observationer mot bevakningsområden med:
-- ST_DWithin för radiebevakning,
-- ST_Intersects för polygoner.
+Skriptet i OneDrive `Skogskoll/Rovbase/quality/validate_rovbase_geography.py` har uppdaterats för att godta exakt namnlikhet eller en begränsad genitiv-s-variant. Sex riktade tester passerade (bland annat Filipstad/Filipstads, Köping/Köpings, Västerås/Västerås och negativa kontroller för Krokom/Strömsund). Den korrigerade fullständiga körningen mot GPKG återstår; den första körningens utdata ska bevaras som diagnostik och inte skrivas över.
 
-Matchningen är geografisk och ska inte beskrivas som ett juridiskt besked om ägande, rådighet eller exakt fastighetsgräns.
+35 koordinatpar skiljer fortfarande mer än 10 meter mellan oberoende transformation och leverantörens SWEREF99-koordinat. RT90 antas vara EPSG:3021 och behöver bekräftas av Rovbase. Enstaka verkliga kommunavvikelser kan finnas; exempelvis finns en rad med deklarerad kommun Krokom där polygonträffen är Strömsund. Den och de tre länsavvikelserna ska granskas efter den korrigerade körningen.
 
-### 8.4 Händelser och aviseringar
-När en relevant observation upptäcks:
-1. kontrollera att insamlingen är komplett,
-2. kontrollera identitet och om objektet är nytt eller ändrat,
-3. jämför mot användarens bevakningsområden,
-4. kontrollera valda händelsetyper och samtycke,
-5. skapa en spårbar aviseringshändelse,
-6. leverera e-post/push,
-7. spara resultatet i historiken.
+**Nästa konkreta steg:** kör den uppdaterade skriptversionen till en ny separat outputmapp, exempelvis `geographic-validation-2026-11-18-v2`. Granska därefter kvarvarande kommun-/länsavvikelser och de 35 koordinatskillnaderna. Import/normalisering till `processed/` ska inte påbörjas innan dessa avvikelser och Rovbases koordinatsystem är utredda. Rovbase är fortfarande inte registrerad som operativ källa i `data-platform/config/sources.yml`; teknisk mottagning innebär inte kommersiellt användnings- eller kundvisningsgodkännande.
 
-Aviseringar ska vara avstängda tills ingestion, databas, baslinje och källbeteende är verifierade.
 
-## 9. Prioriterad färdplan
+## Viltdata – förberedelse för Azure Blob smoke test (2026-11-18)
 
-### Fas 1 – säkra befintliga flöden
-- Verifiera avverkningsanmälningarnas fullständiga ingestion.
-- Kontrollera samrådssnapshots per lager.
-- Felsök SIS-metadataflödet.
-- Fortsätt Torvkarta/SIS-uppföljning.
-- Verifiera Trafikverkets veckosnapshots.
-- Fullfölj NVR:s 30-dagarstest.
-- Dokumentera NVDB:s lokala baslinje och plan för uppdatering.
+Azure-inventeringen i main visar att Skog redan använder kontot `stskogkolldata`, GitHub Actions OIDC via `azure/login@v2`, secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` och `AZURE_SUBSCRIPTION_ID`, samt `DefaultAzureCredential` och Azure Blob SDK. Befintliga containrar/prefix används separat för Kungjort och polisarkiv.
 
-### Fas 2 – slutför externa rättigheter
-- Kontrollera Lantmäteriets beställningsbeslut och villkor.
-- Dokumentera NVR:s godkännande, ändamål och villkor.
-- Spara SLU:s skriftliga Torvkartabesked.
-- Kontrollera SIS och andra rasterprodukters särskilda licenssektioner.
-- Bedöm Trafikverkets Lastkajen-produkt separat.
+PR #424 är sammanslagen i main (merge commit `f979e4c675194316a1f91b56ad3c7071c1364397`). Den breda Snapshot storage tests-workflowen #474 passerade 313 tester, inklusive fem nya Viltdata Azure-smoketester. Följande finns nu i main:
+- `.github/workflows/viltdata-azure-storage-smoke-test.yml`: manuell workflow, `contents: read`, `id-token: write`, befintlig OIDC-identitet, ingen schedule.
+- `scripts/viltdata_azure_storage_smoke_test.py`: syntetisk payload och manifest i avsedd container `viltdata-kill-statistics`, create-only, readback, byteantal, SHA-256 och metadata.
+- `tests/test_viltdata_azure_storage_smoke_test.py`: isolerade tester av payload och immutable upload-beteende.
+- `docs/viltdata-azure-storage.md`: arkitektur, säkerhetsgränser och nästa steg.
 
-### Fas 3 – gemensam historisk dataplattform
-- Standardisera source_id/dataset_id och manifest.
-- Säkerställ oföränderliga original och kontrollerade snapshots.
-- Bygg datakvalitets- och fullständighetskontroller.
-- Verifiera Supabase-adaptrar och transaktionella sidcommits mot ett separat testprojekt.
-- Testa backup och återställning.
+Container `viltdata-kill-statistics` skapades i Azure av den manuella workflowen. Körning [#44401688469](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/44401688469) avslutades `completed/success`. OIDC-login, container creation, payload-/manifestupload, readback och artifact upload passerade. Payloaden var syntetisk, 235 bytes; SHA-256 för källpayload och readback matchade: `3e5aaf7b3ce1607252a07b3bf1b7959d0c556f805aff3847666aa29a4a325063`. Artifact ID `14474565285`, 467 bytes, SHA-256 `6a44de686d0a1812ff52a71fccb14411f90e902404c1993fe821b7c5338b7530`, retention till 2026-12-18. Artifacten har laddats ned och rapporten granskats. Inga Viltdata-original skrevs till Azure.
 
-### Fas 4 – produktionssätt Skogskoll
-- Slutför auth, RLS och PostGIS.
-- Aktivera säker serverbaserad ingestion.
-- Implementera fastighetssökning efter rättighetsbesked.
-- Bygg historik och matchning mot verkliga observationer.
-- Aktivera aviserings-outbox och e-post/push efter uttryckligt användarval.
+Azure CLI skrev ut `Region: westus2` vid login. Detta är ännu inte verifiering av Storage Account-resursens `location`; stäm av den faktiska regionen i Azure Portal mot tidigare inventeringsuppgift Sweden Central. Praktiskt skriv-/lässtöd är verifierat för den aktuella identiteten, men exakt RBAC-roll och scope är inte inventerade. En lyckad teknisk kontroll ändrar inte källans rättighetsstatus. Ingen schemaläggning eller kundvisning aktiveras.
 
-### Fas 5 – bredda datainnehållet
-Prioritera först avverkningsanmälningar, samråd, fastighetsgeometrier och genomförda avverkningar. Därefter skogliga raster, viltolyckor, naturvård, infrastruktur och relevanta myndighetsärenden.
+**Nästa steg:** verifiera Storage Account-resursens region och identitetens RBAC-roll/scope i Azure Portal. Därefter byggs separat snapshot-upload-, audit- och restore-flöde med fullständighetskrav, oförändrade rå-JSON-filer, manifest, create-only-skydd och SHA-256. Ingen schemaläggning eller uppladdning av riktiga Viltdata-snapshots innan rättighetsfrågorna för historisk lagring/kommersiell användning/visning är bedömda. Första kompletta snapshot ska vara en tyst baslinje utan historiska larm.
 
-## 10. Förvaltningsregler
 
-Uppdatera dokumentet och källregistret när:
-- en ny datakälla eller produkt läggs till,
-- en endpoint, produktversion eller täckning ändras,
-- en snapshotserie verifieras eller får avbrott,
-- ett licensbesked, avtal eller myndighetsbeslut kommer,
-- användningen ändras från intern analys till kundvisning eller vidare distribution,
-- en datakälla tas ur drift.
+## AI-projektledare – grundimplementation (2026-11-18)
 
-Varje statusändring ska ha datum och evidens: workflow-run, manifest, produktmetadata, beslut eller skriftligt besked.
+Användaren har beslutat att bygga en AI-projektledare för hela Skog/Skogskoll. Mandatet är **föreslå och planera; användaren godkänner åtgärder**. Arbetet pågår i branch `feature/ai-project-manager-foundation`; ändringarna ska granskas via PR och inte skrivas direkt till `main`.
 
-## 11. Samlad bedömning
+Nya dokument:
+- `docs/PROJECT_MANAGER_RULES.md` – uppdrag, mandat, evidensregler, prioriteringsmodell och säkerhetsgränser.
+- `docs/PROJECT_STATUS.md` – första nulägesbaslinje baserad på GitHub main och dokumenterad evidens 2026-11-18.
+- `docs/PROJECT_BACKLOG.md` – prioriterade arbetsområden och länkade befintliga issues.
+- `docs/PROJECT_ROADMAP.md` – föreslagna utvecklingsfaser.
+- `docs/PROJECT_DECISIONS.md` – uttryckliga beslut om omfattning och mandat.
+- `docs/PROJECT_DEPENDENCIES.md` – externa och tekniska blockerare.
 
-Skog har etablerat ett brett underlag av myndighets- och geodatakällor och utvecklat flera viktiga insamlings- och historikflöden. De mest konkreta spåren är Skogsstyrelsens avverkningsanmälningar, samråd, Trafikverkets tre separata produktspår: Miljöwebb Landskap, NVDB Viltolyckor och NVDB vägnät/Lastkajen, samt NVR:s historiska olycksdata. Torvkartan har ett skriftligt kommersiellt användningsbesked från SLU. Lantmäteriets fastighetsprodukt är ett centralt externt beroende som kräver att beställningarnas exakta beslut och villkor verifieras.
+Första baslinjen är dokument-/issuebaserad, inte en fullständig kodrevision. Åtta öppna issues identifierades vid GitHub-sökningen; några beskriver redan genomförda delmoment och måste synkas mot aktuell kod/Actions innan de kan stängas. PR-sökningen gav poster vars öppna/stängda status inte kunde klassas säkert, så ingen PR-status har antagits.
 
-Den viktigaste återstående förflyttningen är från separata prober och pilotflöden till en komplett, kvalitetssäkrad och rättighetsbedömd historisk dataplattform. Först därefter ska verkliga kundaviseringar aktiveras.
+**Viktig avgränsning:** Detta är projektledarens styr- och dokumentationsgrund, inte ännu en autonom AI-agent. Ingen modell/API-integration, schemalagd inventering eller automatisk issue-/PR-skrivning är implementerad. Nästa steg är read-only inventering av issues, PR, workflows och dokumentens aktualitet. Därefter kan en veckorapport genereras som utkast. Modellval, API-nyckel/secret, kostnadsram och körfrekvens kräver separat beslut.
 
-**Långsiktig målbild:** Skogskoll ska kombinera historiska observationer, myndighetsdata och geografisk matchning till en tillförlitlig, fastighetsspecifik bevakningstjänst för skogsägare.
+Fortsättningsinstruktion:
+1. Läs projektledardokumenten och kontrollera att de är förenliga med aktuell main.
+2. Bygg read-only GitHub-inventering med tester och minsta behörighet.
+3. Lägg inte till schedule eller AI-modell/API innan användaren godkänt kostnad, frekvens och secret-/behörighetsmodell.
+4. Uppdatera denna överlämning när PR-status och nästa implementation är verifierade.
 
 
-### NVR – rättighetsbesked från Polismyndigheten (2026-11-15)
-Polismyndigheten har bekräftat att NVR-materialet är offentlig information, att CSV-uttaget omfattar de djurposter myndigheten har tillgång till från 2015 och framåt och att återkommande hämtning/arkivering för egen geografisk analys och statistik är tillåten med källhänvisningen **Nationella viltolycksrådet**. Beskedet stödjer inte uttryckligen vidare distribution av rådata eller försäljning av en fristående rådatatjänst. Se [evidensanteckningen](source-rights-reviews/2026-11-15-nvr-public-information-attribution.md).
+## AI-projektledare – agent v1 liveverifierad (2026-11-18)
 
-I bevakningsprototypen ska NVR visas som individuella händelser, inte som Trafikverkets aggregerade vägsegmentfrekvenser. Synlig källtext: **Källa: Nationella viltolycksrådet (NVR)**. En kontrollerad, skrivskyddad publiceringsendpoint med manifest och fullständighetsstatus krävs innan GitHub Pages kan läsa arkivet från OneDrive.
+PR #432 är mergad i `main` (merge commit `9c8be18276396f3c53ff30d0dbe91c57e69a293c`). Agentens kod, tester och manuella workflow finns i huvudgrenen.
 
+- **Manuell livekörning #5:** [GitHub Actions #44413951767](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/44413951767), körd på `main` vid commit `9c8be18276396f3c53ff30d0dbe91c57e69a293c`.
+- Jobben `tests` och `inventory` avslutades båda med `success`. Steget för read-only inventering och artifact-uppladdningen passerade.
+- Artifact `skogskoll-project-manager-report`, ID `14479221503`, innehåller `inventory.json` och `report.md`. Storlek 31 063 byte; SHA-256 från Actions-artifactmetadata: `e8376f26d807a961b801e177f756fb3a4b4018bc46ec7d62299a92514d4cce33`. Retention till 2026-12-02 22:42:32 UTC.
+- Rapporten redovisar 6 issues i insamlingsfönstret (5 öppna), 300 PR-poster (5 öppna, 292 mergade), 100 workflows, 50 senaste workflowkörningar och 14 misslyckade/avbrutna körningar. Samtliga nio projektledardokument hittades.
+- **Viktig begränsning:** issues och PR hämtas med högst tre sidor vardera och workflowhistoriken omfattar 50 körningar. Rapporten är därför en avgränsad nulägesinventering, inte en fullständig inventering av GitHub-historiken eller alla öppna objekt om fler sidor finns.
+- Misslyckade/avbrutna körningar är granskningssignaler, inte automatiskt bevis på källfel. Den tidigare misslyckade agentkörningen #44411646613 finns kvar som historisk signal trots att körning #5 lyckades.
+- Agent v1 är deterministisk och read-only. Ingen LLM/API, ingen schedule och inga GitHub-skrivoperationer. Agenten ändrar inte backlogg, issues, PR eller källstatus.
 
-## NVR – flerdagars frånvarokontroll (2026-11-29)
+**Nästa steg:** granska inventeringens avgränsningar, förbättra pagination och lägg till jämförelse mot föregående inventering med tydlig historik/proveniens. Separat modell-/kostnads-/databehandlingsbeslut krävs innan LLM eller schedule övervägs.
 
-En fristående read-only CLI, `scripts/audit_nvr_multiday_absence.py`, har lagts till i PR #817. Den läser lokala kopior av `daily-observation/runs`, verifierar rå-/djurpostmanifest, fullständighet, jämförbar scope, SHA-256, byteidentitet och unika `DjurID` innan en observation får räknas. Frånvarostreaken räknar endast godkända observationer; avvisade körningar påverkar inte räknaren. Återkomst stänger och bevarar tidigare frånvaroperiod. Scope-byte skapar en ny baslinje, och en frånvaro utan tidigare närvaro i samma scope klassas inte som larm.
+## AI-projektledare – v2 planerad (2026-11-18)
 
-Verktyget producerar endast en separat diagnostisk JSON-rapport. Det ändrar inte rådata, arkiv, produktionsimport, historisk checkpoint eller kundaviseringar. Det är inte automatiserat mot OneDrive; användaren måste först synka/kopiera arkivet lokalt. Körinstruktioner och klassificering finns i [NVR multi-day absence audit](nvr-multiday-absence-audit.md). Syntetiska tester passerade: 12/12 NVR-tester i Actions #39 och 492/492 tester i full svit Actions #689; Skogskoll UI-test #602 passerade. Körning mot den faktiska lokala arkivkopian återstår.
+- PR #434 är mergad i `main`; merge commit `57453875cff3f1e7d5e0597deed1ae2cc0bdb3a7` dokumenterar liveverifierad v1.
+- PR #435 är sammanslagen i `main` (merge commit `eb32aebbac949390998a9b2ab5c6901cf905709a`); den fastställde v2-planen.
+- v2a implementeras på separat branch `feature/project-manager-agent-v2a-pagination`: GitHub Link-pagination för issues/PR, hård gräns 10 sidor/1 000 poster per lista och täckningsmetadata.
+- API-fel ska avbryta inventeringen; trunkerade listor redovisas och får inte användas för frånvarobaserade slutsatser.
+- v2b (append-only-baslinjelagring) kräver fortfarande separat beslut. Ingen historisk jämförelse, schedule, LLM/API eller skrivbehörighet införs i v2a.
 
-**Faktisk arkivfelsökning (2026-11-29):** Den lokala auditkörningen efter PR #819 avvisade alla 10 dagobservationer med CSV column order differs from manifest. Kontroll av körning 44738940365 visade 22 manifestkolumner och en CSV med semikolon som avgränsare, Windows-1252-kodning samt ett avslutande semikolon som skapar ett extra tomt fält i både rubrik och datarader. Detta är exportformatet, inte en ändring av arkivdata. Parserfixen är mergad via [PR #821](https://github.com/dahlinrobert-lgtm/Skog/pull/821), merge commit `fd8117b366696b9f3ce34b428f76ae4820f53350`. Den väljer entydigt avgränsare mot manifestets kolumnlista och accepterar endast ett konsekvent avslutande tomfält; radbredds-, radantal-, SHA-256- och DjurID-kontroller behålls. CI passerade: Police–NVR #48 (93 tester), Snapshot storage #699 (495 tester) och customer UI #616. **Ännu ej verifierat:** om de tio verkliga observationerna godkänns vid ny lokal körning mot OneDrive-arkivet.
 
+**Nästa konkreta steg:** v2b-beslutet är mergat i PR #438. Teknisk design för Git-historik finns i [PROJECT_MANAGER_AGENT_V2B_TECHNICAL_DESIGN.md](PROJECT_MANAGER_AGENT_V2B_TECHNICAL_DESIGN.md). Nästa steg är en ren Python-modul och syntetiska tester för manifest, SHA-256, append-only, idempotens och restore. Ingen workflow eller skrivbehörighet införs i detta steg.
 
-## Police–NVR – nationell NVDB-närmaste-väg-prototyp (2026-11-16)
 
-En separat prototyp har lagts till i utvecklingsbranch `feat/national-nvdb-road-proximity`: `scripts/match_points_to_nvdb_roads.py`. Den kan läsa flera länsvisa GeoPackage-filer och söka efter vägnummerobjekt i ett lokalt, meterbaserat sökfönster runt varje WGS84-händelsekoordinat. Resultatet innehåller närmaste vägnummerobjekt, avstånd och alternativa vägkandidater.
+## AI-projektledare v2b – beslut fattat, implementation spärrad (2026-11-19)
 
-Detta är endast geografisk granskningsinformation. Ett tomt sökfönster bevisar inte att väg saknas; källans geografiska täckning måste vara verifierad. Om en eller flera källfiler inte kan läsas klassas resultatet som partiellt. Temporal matchning, kandidatlista, score, status och `geographic_match_used` ska inte påverkas.
+Användaren har valt separat skyddad Git-historikbranch och indefinite retention (bevara tills vidare utan automatisk gallring). Beslutet gäller målbild och planering, inte aktivering. Inventeringsjobbet ska fortsatt vara read-only. Eventuell `contents: write` ska endast finnas i separat persistence-jobb och begränsas till historikbranchen. Före aktivering krävs syntetiska tester, verifierat branchskydd, verifierad behörighetsisolering, checksumme-/readback-/restore-test samt ett separat uttryckligt godkännande efter granskning. Ingen persistens, skrivbehörighet eller schedule har ännu införts. Se [v2b-beslutsunderlaget](PROJECT_MANAGER_AGENT_V2B_STORAGE_DECISION.md).
 
-Prototypen är inte nationellt validerad eller produktionsintegrerad. Före nationell körning krävs inventering av Lastkajens faktiska filer och produktversion, verifiering av lager/CRS/täckning, länsgränser, prestanda, representativa manuellt bedömda testfall och separata användningsvillkor för lagring, bearbetning och kundvisning. Full nätverksrekonstruktion ska vara en undantagskontroll, inte standardmetod.
 
+## AI-projektledare v2b – säkerhetsgranskning (2026-11-19)
 
-## NVDB – inventering av nationella länsarkiv (2026-11-16)
+PR #441 är mergad och dess CI-checkar passerade. Därefter genomfördes read-only granskning av GitHub-lagringsskydd. Repository rulesets-endpointen returnerade `[]`. Klassisk branch protection för `main` kunde inte läsas: GitHub-integrationen returnerade HTTP 403 (`Resource not accessible by integration`). Historikbranchen `project-manager-history` finns inte (404), vilket är avsiktligt före aktivering. Nuvarande project-manager-workflow har fortsatt endast `contents: read`, `issues: read`, `pull-requests: read`, `actions: read`; inget persistensjobb eller `contents: write` finns.
 
-OneDrive-inventeringen omfattar 21 länsvisa GeoPackage-ZIP, totalt 10 677 114 317 byte. En första inspektionsmetod med `pyogrio.list_layers()` fallerade på samtliga arkiv med samma GDAL-fel för en geometriuppgift. Detta ska inte tolkas som att arkiven är skadade eller att vägdata saknas.
+**Slutsats:** skyddet av `main` och branchspecifik skrivisolering är inte verifierade. Persistens får inte aktiveras. Administrativ kontroll i GitHub Settings krävs. Se [säkerhetsgranskningen](PROJECT_MANAGER_AGENT_V2B_SECURITY_AUDIT.md). En mindre CI-korrigering läggs också till så att ändringar i `project_manager_history.py` och dess tester triggar testworkflow vid push till main.
 
-En alternativ read-only-metod har verifierats på Gotland och Västerbotten: fråga `gpkg_contents` via Pyogrio/GDAL:s SQLite-dialekt och öppna därefter endast `NVDB_DK_O_111_Vagnummer` med `pyogrio.read_info()`. Båda testade arkiv hade EPSG:3006 och obligatoriska fält `ELEMENT_ID`, `Europavag`, `Huvudnummer` och `Lankroll`. Antalet objekt var 6 203 respektive 26 902. Båda rapporterade `geometry_type: Unknown`; faktisk geometriinnehållsvalidering återstår.
 
-Den read-only-inspektören i branch `fix/nvdb-direct-layer-inventory` har ändrats för att använda denna riktade metod, registrera CRS/geometriuppgift och markera katalog-/lagerläsfel som `partial`. Ändringen är ännu inte nationellt verifierad. Kör inventeringen mot samtliga 21 arkiv och granska resultatet innan nationell vägmatchning. Nationell matchning ska fortsatt vara review-only, och geografi får inte ändra temporal matchning, kandidatlista, score, status eller `geographic_match_used`.
+## Verifierat skydd för main (2026-11-19)
 
-Teknisk åtkomst och metadata-inspektion innebär inte att kommersiell lagring, bearbetning, kundvisning eller vidare distribution är godkänd.
+Repository ruleset `Protect main` är nu verifierat via GitHub Rulesets API, ID `27619735`, `enforcement: active`, target `~DEFAULT_BRANCH` (main), tom bypass-lista och `current_user_can_bypass: never`. Aktiva regler: `pull_request` före merge (0 obligatoriska approvals; inga krav på Code Owners, senaste push eller trådlösning), `deletion` blockerad och `non_fast_forward` blockerad. Tillåtna merge-metoder: merge, squash och rebase. Regeln kräver alltså PR men inte mänskligt godkännande; det är avsiktligt i nuläget. Inventeringsworkflowet har fortsatt endast read-permissions och ingen persistens. Nästa blockerare är separat skydd och verifierad skrivmodell för historikbranchen; inget `contents: write` har lagts till.
 
 
-## NVDB – nationell länsinventering och geometristickprov verifierade (2026-11-17)
+## v2b – skrividentitetens säkerhetsdesign (2026-11-19)
 
-Den nationella read-only-inventeringen av Lastkajens 21 länsvisa GeoPackage-ZIP är genomförd. Arkiven omfattar 10 677 114 317 byte (cirka 9,94 GiB) och samtliga 21 har status `compatible` i metadata-/schema-kontrollen för lagret `NVDB_DK_O_111_Vagnummer`. Metadataantalet är totalt **456 444 features**. Obligatoriska fält är `ELEMENT_ID`, `Europavag`, `Huvudnummer` och `Lankroll`.
+Ny design finns i [PROJECT_MANAGER_AGENT_V2B_WRITE_IDENTITY_DESIGN.md](PROJECT_MANAGER_AGENT_V2B_WRITE_IDENTITY_DESIGN.md). Rekommendationen är en separat GitHub App installerad endast på Skog, med endast Contents read/write och obligatorisk Metadata read. Detta är fortfarande repository-scope, inte branch-scope. `Protect main` med PR-krav, tom bypass-lista och blockering av deletion/force-push är verifierat; Appen ska inte ha bypass, Administration eller Pull requests-write. Historikbranchens ruleset ska rikta sig endast mot exakt branch, blockera deletion/force-push och tillåta fast-forward append. Innehållsmässig append-only måste säkras i kod och tester. Ingen App, secret, branch, persistence-workflow eller `contents: write` har skapats/aktiverats. Nästa steg: granska designen och implementera syntetiska tester utan livepersistens.
 
-Ett distribuerat geometristickprov om 500 features per län (totalt **10 500**) har därefter verifierats. Alla län hade CRS **EPSG:3006**, geometritypen **LineString**, 500/500 lästa stickprovsfeatures, 500 giltiga geometrier och noll null-, tomma eller ogiltiga geometrier samt noll stickprovsfel. Rapporten anger `completed`, 21 arkiv och 0 fel. Originalarkiven ändrades inte (`read_only=true`, `source_archives_modified=false`).
+## v2b – syntetiskt Git-append under CI-verifiering (2026-11-19)
 
-**Tolkning och begränsningar:** 456 444 är metadataantal för lagerobjekt, inte antal unika vägar eller vägkilometer. Stickprovet bekräftar inte varje geometri i hela materialet, fullständig geografisk täckning, nätverkskontinuitet eller kvaliteten på alla länsgränsöverlappningar. Det verifierar inte heller att en senare NVDB-version är jämförbar med denna baslinje. Nationell vägmatchning är fortfarande en pilot och ska vara review-only; geografi får inte påverka temporal matchning, kandidatlista, score, status eller `geographic_match_used`.
+Ny separat branch feature/project-manager-v2b-synthetic-git-append lägger till ett syntetiskt test i tests/test_project_manager_history.py. Testet använder en temporär lokal Git-repository utan remote eller credentials: skapar main, skapar historikbranch, committar en enda syntetisk run-katalog och verifierar att main förblir oförändrad, att committen endast innehåller run-filerna, att identisk dubblett blir no-op och att avvikande byte ger konflikt utan ny commit. Befintligt project-manager-workflow triggas av testfilens ändring och behåller endast read-permissions.
 
-Teknisk kompatibilitet innebär inte att kommersiell lagring, bearbetning, kundvisning eller vidare distribution är godkänd. Dessa villkor ska bedömas separat för exakt produkt/lager och användning.
+Detta verifierar Git-commitmodellen lokalt, inte GitHub rulesets, App-tokenens faktiska scope eller livepersistens. Ingen historikbranch i GitHub, GitHub App, secret, contents: write, persistence-jobb eller schedule har skapats. Nästa steg är att låta PR-CI köra testen, granska resultatet och därefter vid behov utöka negativa tester. Persistens förblir spärrad tills separata GitHub-säkerhetskontroller och uttryckligt aktiveringsgodkännande är klara.
 
-**Nästa steg:** kör en avgränsad nationell vägmatchningspilot med manuellt bedömda positiva, negativa och tvetydiga testfall. Mät prestanda, kontrollera länsgränser och täckning samt kör temporal regression före/efter utan att ändra temporal logik.
+## v2b – PR #445 syntetiskt Git-test verifierat (2026-11-20)
 
+PR #445 mergades till main med merge-commit e3a3ff72c3867043a4a91e2a24dfd96c534fe9b4. CI-run 44615910647 (Skogskoll AI project manager) avslutades success: tests-jobbet passerade; inventory-jobbet skipped enligt PR-flödet. CI-run 44615910611 (Snapshot storage tests) avslutades success och körde `python -m unittest discover -s tests -v`. Därmed är testsviten grön i PR-CI. Testet använder temporär lokal Git-repository utan remote/credentials. Det verifierar lokal branch-/commitlayout, oförändrad main, idempotens och konflikt vid avvikande innehåll. Det verifierar INTE GitHub rulesets eller App-tokenens faktiska behörighetsgräns. Ingen App, secret, GitHub-historikbranch, contents: write eller persistensworkflow har aktiverats. Nästa steg är att utforma/testa negativt skydd och separat ruleset utan att skapa produktionspersistens.
 
-## NVDB – ZIP-baserad vägmatchningspilot (2026-11-17)
+## v2b – nästa steg: historikbranchens ruleset (2026-11-20)
 
-Efter merge av PR #409 och PR #410 har ZIP-läsningen verifierats lokalt i Windows mot de faktiska Lastkajen-arkiven för Norrbotten och Västerbotten. Matcharen läste båda ZIP-arkiven direkt via GDAL `/vsizip/`; ingen extraktion behövdes.
+PR #456 är mergad (merge-commit `4b03cfe6dbde67cd3bbd861d156d0f154d3a4e2d`). GitHub-repositoryinventeringen visar flera separata projekt i samma ägarkonto; Skog är huvudrepot för Skogskoll. README har även verifierats för `alg-grasmyr` (Länsstyrelsens älgdata), `mark` (kommunal mark-/planinformation), `mark_gr-smyr` (separat Gräsmyr-projekt) och `bear-data` (björn-/Rovbase/GBIF-pipeline). Dessa repos ska inte antas dela behörigheter, dataflöden eller releasecykler. Denna v2b-uppgift och dess regler gäller endast `dahlinrobert-lgtm/Skog`.
 
-Pilotindata var `nvdb-nearest-road-review-v1.csv`. Den faktiska CSV-inläsningen och matcharkörningen omfattade **8 poster** (äldre arbetsanteckning om 9 poster var felaktig). Körningen rapporterade `status=completed`, 2 källor, 0 källinitialiseringsfel och 8 utdata. För samtliga poster rapporterades två lästa källor, noll misslyckade källor och `completed_with_candidates`.
+Read-only ruleset-listning på Skog visar endast aktivt `Protect main` (ID 27619735); inget historikbranch-ruleset finns ännu. Branch protection-detaljendpoint gav 403 för integrationen. Nästa steg är att förbereda och granska ett separat ruleset för exakt `project-manager-history` enligt verifieringsmatrisen i `PROJECT_MANAGER_AGENT_V2B_WRITE_IDENTITY_DESIGN.md`. Ingen branch, App, secret eller write permission har skapats. Livepersistens är fortsatt spärrad.
 
-Närmaste vägavstånd låg mellan **1,01 och 464,91 meter**. Antalet deduplicerade kandidater före maxgränsen varierade mellan 1 och 26; högst 5 kandidater returneras i kandidatlistan per post. Detta är tekniskt lyckad matchning, inte ännu en manuell kvalitetsbedömning av att varje väg är rätt olycksplatsväg.
+## Beslut: separat privat historikrepository för v2b (2026-11-20)
 
-Användaren jämförde 39 icke-geografiska fält rad för rad mellan indata och utdata: **0 skillnader**. Det bekräftar att matcharskriptet bevarade övriga indatafält. Det är inte ett separat test av en framtida temporal matchningspipeline.
+Efter avvägning väljs ett separat privat Git-repository för projektledaragentens persistenta historik, i stället för en historikbranch i det publika Skog-repot.
 
-Resultatet är fortsatt review-only. Källfel ska ge `partial_source_read`, aldrig negativ evidens. Geografiska kolumner får inte ändra temporal kandidatlista, score, status eller `geographic_match_used`. Ingen nationell produktionskörning eller kundvisning är aktiverad.
+Skäl:
+- Skog-repot är publikt. En branch i samma repository ärver både repositoryns synlighet och dess befintliga Git-objekthistorik; att lägga till en ny branch ger inte en fristående/orphan-historik.
+- En separat privat repository ger separat synlighet, separat ruleset och en GitHub App-installation vars Contents-write kan begränsas till just historikrepot. Det ger en starkare teknisk gräns än branchregler i Skog.
+- Git behåller append-commits, SHA-1 objektidentitet och full historik; indefinite retention blir naturligt så länge repot och dess backup bevaras.
 
-**Nästa steg:** manuell kartgranskning av de åtta resultaten, särskilt fallet med längst avstånd; därefter fler manuellt bedömda testfall och fler län innan en bredare nationell pilot.
+Nackdelar och hantering:
+- Ytterligare repository att administrera, övervaka och säkerhetskopiera.
+- Historik och inventeringskod blir två separata resurser; persistensjobbet måste verifiera artifact-proveniens och skriva endast till historikrepot.
+- Git är inte i sig WORM/immutability: en administratör kan ändra rulesets eller radera repot. Kräv aktivt ruleset, ingen bypass för Appen, deletion/force-push-skydd, extern backup/restore-test och audit av administratörsåtgärder.
+- Repositorynamn föreslås `skogskoll-project-manager-history`; skapa som Private. Indefinite retention är ett verksamhetsbeslut, inte en garanti mot kontoförlust eller administrativ radering.
 
+Alternativet branch i Skog avvisas eftersom Skog är publikt och innehåller redan befintlig kod-/dataprojektshistorik. Separat privat repo ger bättre sekretess och credential-isolering. Azure Blob med container-scope-identitet är ett möjligt framtida alternativ om krav på objektlås/WORM eller kostnad/tillväxt gör Git olämpligt, men väljs inte i detta steg.
 
+**Aktiveringsgräns:** Detta är ett arkitekturbeslut, inte tillstånd att skapa repo, App, nyckel, secret eller persistence-workflow. Nästa steg är att skapa det privata tomma historikrepot först efter uttryckligt godkännande av själva repo-skapandet; därefter ruleset och syntetiska tester med separat identitet. Ingen historik skrivs före verifiering och separat godkännande.
 
-## NVDB – GeoJSON-export för manuell väggranskning (2026-11-17)
+## Nästa steg
 
-Den verifierade tvålänspiloten omfattade 8 händelser. För att möjliggöra manuell granskning av om närmaste väg och alternativa kandidater är geografiskt rimliga har matcharen i branch `feat/nvdb-road-review-geojson` fått ett valfritt argument `--geojson-output`. Det skapar en separat WGS84 GeoJSON FeatureCollection med händelsepunkter och valda NVDB-vägkandidaters faktiska linjegeometrier. Egenskaperna anger radnummer, kandidatordning, om kandidaten är närmast, vägnummer, vägroll, avstånd, NVDB-element-ID och källfil.
+Förbered separat privat repository `skogskoll-project-manager-history`. Ingen branch i Skog ska skapas. Invända på separat godkännande innan repo skapas; inventeringsworkflow förblir read-only.
 
-CSV-utdata behåller sitt befintliga schema; geometrierna skrivs bara till den separata GeoJSON-filen. Indata och originalarkiv ändras inte. GeoJSON är lokalt granskningsunderlag och ska inte användas som automatisk bekräftelse av olycksväg eller som kundvisning. Ingen temporal matchningslogik ändras. PR #411 är sammanslagen i main. Den lokala exporten har därefter körts mot Norrbottens och Västerbottens ZIP-arkiv: 8 händelser och 43 GeoJSON-features. Resultatet är fortsatt review-only.
 
+## AI-projektledare v2b – privat historikrepo skapat (2026-11-20)
 
-### NVDB – nationell geografisk validering (2026-11-17)
+PR #458 är sammanslagen. Arkitekturbeslutet är separat privat Git-repository, inte historikbranch i det publika Skog-repot. Användaren har skapat `dahlinrobert-lgtm/skogskoll-project-manager-history`.
 
-Den första ZIP-baserade vägmatchningspiloten omfattar åtta Luleåhändelser och två länsarkiv. Matcharen har nu en separat rapportbyggare under utveckling: `scripts/build_nvdb_validation_report.py`. Den skapar en JSON-sammanfattning och en deterministisk granskningskö med alla flaggade händelser samt ett stickprov av övriga händelser per källfil. Rapporten är avsedd att göra kvalitetssäkringen skalbar; den mäter ännu inte faktisk träffsäkerhet.
+**Verifierat via GitHub API 2026-11-20:**
+- Repository-ID `1465873025`, visibility `private`, default branch `main`.
+- `README.md`, `docs/HISTORY_FORMAT.md` och `docs/SECURITY_AND_OPERATIONS.md` finns i repot. De två sistnämnda beskriver schema/append-only-regler respektive säkerhets- och driftkrav.
+- Repository rulesets-endpointen för det privata repot returnerar `[]`: inget ruleset är konfigurerat.
+- Klassisk branch protection för `main` kunde inte läsas av integrationen (HTTP 403 `Resource not accessible by integration`). Detta är okänt, inte bevis på att skydd saknas eller finns.
+- Repot innehåller endast bootstrap-dokumentation. Ingen produktionshistorik har skrivits.
 
-Nationell kvalitetssäkring kräver ett oberoende manuellt bedömt referensurval, verifierad täckning för samtliga län, benchmark av körtid/minne och kalibrering av avstånds-/tvetydighetströsklar. Kandidatfilernas proveniens får inte användas som bevis för geografisk täckning. Geografisk evidens ska fortsatt hållas skild från temporal matchning och får inte automatiskt bekräfta olycksväg eller kundvisning.
+**Säkerhetsgräns:** Ingen GitHub App, installation, privat nyckel, Actions-secret, skrivbehörighet eller persistensworkflow har skapats/aktiverats. Inventeringsworkflowet i Skog förblir read-only.
 
+**Nästa konkreta steg:** konfigurera ett aktivt repository ruleset på historikrepots `main` som blockerar deletion och non-fast-forward/force push, utan bypass för framtida automationsidentitet. Verifiera exakt target och effektiv policy via API/UI. Därefter planera backup/restore-test och negativa tester. Först efter dessa kontroller kan separat skrividentitet diskuteras; livepersistens kräver ytterligare uttryckligt godkännande.
 
-### NVDB – nationell geografisk validering (2026-11-17)
+De tidigare daterade avsnitten nedan om historikbranch i Skog beskriver historiska designsteg och ska inte användas som aktuell målarkitektur. Det separata privata repot enligt PR #458 ersätter dem.
 
-PR #412 är sammanslagen i main och CI-verifierad (Police–NVR matching and geographic evidence tests #24 samt Snapshot storage tests #470, båda `success`). Rapportbyggaren `scripts/build_nvdb_validation_report.py` skapar JSON-sammanfattning och separat granskningskö från matchnings-CSV. Alla flaggade händelser behålls; övriga tas med genom deterministiskt stickprov per förekommande källfil.
 
-Nästa steg är lokal körning mot den befintliga åttahändelsepiloten och manuell granskning av utdata. Nationell validering kräver därefter oberoende manuellt bedömda testfall, verifierad källtäckning, prestandamätning och kalibrering. Rapporten mäter inte faktisk träffsäkerhet utan manuellt facit. Geografisk evidens ska fortsatt hållas skild från temporal matchning och får inte automatiskt bekräfta olycksväg eller kundvisning.
+## AI-projektledare v2b – historikrepots main-ruleset verifierat (2026-11-20)
 
+Användaren har konfigurerat rulesetet `Protect history main` i det privata historikrepot. GitHub Rulesets API verifierar:
+- Ruleset ID: `27761134`
+- Enforcement: `active`
+- Target: exakt `refs/heads/main`
+- Regler: `deletion` och `non_fast_forward`
+- Bypass actors: tom lista; `current_user_can_bypass: never`
 
-### NVDB – nationell egenskapsanalys (2026-11-17)
+Detta är verifierad ruleset-konfiguration, inte ett utfört negativt push-/delete-test. Klassisk branch-protection endpoint ger fortfarande 403 för integrationen, men repository ruleset-detaljerna är läsbara och bekräftar ovanstående policy.
 
-Arbetet prioriterar nu nationell datadriven egenskapsanalys framför manuell radgranskning av åttahändelsepiloten. En fristående extraktor i branch `feat/nvdb-national-feature-analysis` skapar händelse- och kandidatnivåtabeller samt JSON-sammanfattning. Den beskriver avståndsgap mellan närmaste kandidater, vägnummer, vägroll, kandidatantal, sökstatus och källproveniens. Den skapar inga rätt/fel-etiketter och ändrar inte temporal matchning. Se [NVDB – nationell egenskapsanalys](nvdb-national-feature-analysis.md).
+**Nästa steg:** planera extern backup och ett återställningstest till tom katalog. Därefter syntetiska tester av acceptanslogik och Git-operationer. Ingen App, credential, Actions-secret, skrivbehörighet, persistensworkflow eller produktionshistorik är skapad/aktiverad. Persistens kräver separat uttryckligt godkännande.
 
-Nästa steg är CI-verifiering och körning mot pilotens CSV, därefter benchmarkad nationell matchning. Utan oberoende facit kan analysen identifiera samvariation och återkommande mönster men inte mäta faktisk träffsäkerhet. Källfel och partiella länsresultat ska redovisas separat.
 
+## Nationell älgavskjutningskarta per ÄFO – återuppbyggnad 2026-11-21
 
-### NVDB – nationell egenskapsanalys PR #413 sammanslagen (2026-11-17)
+- Original PR #393 var 448 commits bakom aktuell `main` och byggs därför om separat; den gamla grenen ska inte mergas.
+- Korrigerad nationell ÄFO-batch från alg-grasmyr run #43952789564 verifierades med 129/129 AFO, 129 snapshots och 3 237 råa ÄJO-rader. Oberoende kontroll gav noll avvikelser mellan dashboard och råsummor för `ShotTotal`/`AssignedTotal`, samt noll avvikelser mot parentesvärdena i HTML-Summa.
+- Alg-grasmyr PR #79 återinför insamlare och dagligt snapshotflöde på aktuell main. En ny full körning från main krävs innan kartan publiceras.
+- Skog-kartan använder nationella dashboarden och JaktAdm layer 1, matchar exakt på sammansatt `afo_id`, visar separat nationell ÄFO-statistik och regional ÄJO-pilot, och skiljer noll från saknade värden.
+- Rättighetsbedömningen för JaktAdm-lagret är fortfarande villkorad tills exakt metadata kan granskas. Kartan ska ha attribution och ingen rågeometri-nedladdning.
 
-PR #413 är sammanslagen i main (merge commit `408b098bbfa405d8cfe58f8e4c40f3e2295a18f8`). Den nya `scripts/build_nvdb_candidate_features.py` skapar händelse- och kandidatnivåtabeller samt en JSON-sammanfattning från NVDB-matchningens CSV. Egenskaperna omfattar bland annat närmaste/näst närmaste avstånd, gap och kvot, vägnummer, vägroll, kandidatantal, element-ID, källproveniens och sökstatus. Tre riktade tester har lagts till och kopplats till Police–NVR-workflowen.
 
-Arbetsinriktningen är nationell statistisk egenskapsanalys i stället för manuell granskning av enskilda pilotrader. Extraktionen ger beskrivande variabler, inte facit eller automatiska matchningsbeslut. Nationell matchningskörning, prestandamätning och analys av återkommande mönster återstår. Ingen temporal matchningslogik ändras.
+## Projektledardashboard – privat Azure Blob-läsning (2026-11-22)
 
+Projektledargränssnittet utvecklas i det separata privata repot `dahlinrobert-lgtm/skogskoll-project-manager-history`. MSAL-baserad autentisering och läsning av en fast run-scoped snapshot är implementerad och mergad där i PR #37; dess CI passerade. Den publika Pages-skalfilen finns nu i detta repo under `docs/project-manager/`, mergad via PR #472 den 2026-11-21. GitHub Pages build och deploy för merge-commit `dd461eeff66bb77aa1eda7722f624f067ae7954a` slutfördes med success i run `44961792629`. Skalet innehåller endast klient-ID/tenant/offentlig konfiguration; ingen snapshot eller hemlighet publiceras.
 
-## Rovbase – första dataintag och kvalitetskontroll (2026-11-18)
+Användaren har uppgett att Blob service CORS har konfigurerats för GitHub Pages-origin. Exakta portalvärden och faktisk browser-preflight är ännu inte oberoende verifierade. Publicera inte eller betrakta läsvägen som verifierad förrän PR-granskning/CI passerat och live-test visar: ingen data före inloggning, lyckad Entra-token och Blob-läsning för behörig användare samt nekad anonym/obehörig åtkomst. Den nuvarande klienten läser endast `snapshots/44958916377/dashboard-data.json`; den har ingen latest-snapshot-upptäckt. Schemalagd publicering, kundvisning och historik är fortsatt avstängda.
 
-Ett originaluttag från Rovbase mottogs och arkiverades oförändrat i OneDrive under `Skogskoll/Rovbase/raw/rovbase_originaluttag_2026-11-18.zip`. Arkivet är 65 735 567 byte och SHA-256 är `81be641c5c5bb18f396cd0a14240533f6b012e7f06941a91ed7115e9dc3556eb`. Fyra artfiler innehåller totalt 15 561 unika `RovbaseID`: björn 9 620, lodjur 4 652, varg 855 och järv 434.
 
-Initial kvalitetskontroll finns i OneDrive `Skogskoll/Rovbase/quality/`: Markdown- och JSON-rapport, art-/årstabell med antal och andelar (162 art-årsrader), koordinatavvikelsefil för 35 RT90-rader samt ett Python-skript för geografisk kontroll. Kontrollrapporten identifierar 866 osäkra dödsdatum, 6 189 saknade individ-ID, 50 saknade kön och 5 904 saknade verifierade åldersvärden. 32 poster har dödsorsaken `Skyddsjakt enskilds initiativ`, vilket behöver stämmas av mot tidigare uppgift från källägaren.
+## Projektledardashboard – korrigerad MSAL CDN-referens (2026-11-22)
 
-Befintliga administrativa gränser har identifierats i OneDrive och ska återanvändas: Lantmäteriets `kommun-lan-rike_2025.gpkg` (lager `kommun`, `lan`, `rike`, EPSG:3006; 290 kommunpolygoner) samt SCB:s årsvisa `Kommun_2016.gml`–`Kommun_2026.gml`. Polygonkontrollen är ännu inte körd. 35 RT90-poster skiljer mer än 10 meter mellan en oberoende transformation med antagandet EPSG:3021 och leverantörens SWEREF99-kolumner; avvikelsen är en granskningssignal, inte ett fastställt koordinatfel.
+- Live-testet i användarens webbläsare visade att MSAL-biblioteket inte laddades; gränssnittet visade därför att inloggningsbiblioteket eller appkonfigurationen saknades.
+- Den tidigare HTML-filen pekade på alcdn.msauth.net/browser/2.39.0. Den ersätts med Microsoft Learn-dokumentationens CDN-exempel för MSAL Browser v2.35.0 på Europe North-domänen alcdn.msftauth.net.
+- Script-taggen versionslåses och använder Microsofts publicerade SRI-hash för den minifierade 2.35.0-builden samt crossorigin=anonymous.
+- Ändringen påverkar inte MSAL v2-API, Entra-konfiguration, Blob-scope, Blob-URL eller RBAC.
+- En testkontroll verifierar version, URL, SRI och CORS-attribut. CI och live-webbläsartest återstår efter PR-merge.
+- Lokal hosting av MSAL är fortsatt ett alternativ men behövs inte för denna korrigering. Ingen token eller hemlighet läggs i Git.
 
-**Begränsning:** Rovbase är ännu inte registrerad i `data-platform/config/sources.yml`. Tekniskt mottaget uttag innebär inte att kommersiell användning, historisk lagring, bearbetning, kundvisning eller vidare distribution är godkänd. Nästa steg är att köra `validate_rovbase_geography.py` lokalt mot befintlig OneDrive-GPKG, granska avvikelserna och inhämta källägarens förtydliganden innan produktionsflöde eller kundanvändning planeras.
+Nästa steg: verifiera CI, invänta Pages-deploy och testa i webbläsaren att MSAL laddas, Microsoft-inloggningen fungerar och behörig användare kan läsa den privata Blob-snapshoten. Bekräfta separat att anonym/obehörig läsning nekas.
 
 
-## Rovbase – geografisk validering (2026-11-18)
+## Projektledardashboard – MSAL CDN-fix sammanslagen och CI verifierad (2026-11-22)
 
-Den första lokala polygonkörningen mot Lantmäteriets befintliga `kommun-lan-rike_2025.gpkg` slutfördes för 15 561 unika Rovbase-poster. Samtliga transformerade ursprungskoordinater och levererade SWEREF99-koordinater träffade exakt en kommunpolygon och exakt en länspolygon. Körningen gav 9 396 granskningsrader, men merparten berodde på en systematisk normaliseringsmiss: Rovbase-namn som `Filipstad` jämfördes med polygonlagrets `Filipstads kommun`. Det tidigare skriptet tog bort suffixet `kommun` men inte genitiv-s, vilket gav 9 379 kommunnamnsflaggor. Dessa är inte bekräftade geografiska avvikelser.
+- PR #474 är sammanslagen i Skog main. Merge commit: 46eaeb19a88579ee3450bc09b68b76805c1af9ec.
+- PR #39 är sammanslagen i det privata history-repot. Merge commit: 5fb467d852189bca85515303506c5437f4500ecd.
+- Skog JavaScript-kontroll passerade i Actions run 44962834896; hela Snapshot storage tests passerade i run 44962834889.
+- History-repots Project manager tests passerade i run 44962844181; Synthetic append-only tests passerade i run 44962844143.
+- Verifierat i båda repornas main att dashboardens HTML använder MSAL Browser v2.35.0 på alcdn.msftauth.net med SRI och crossorigin=anonymous.
+- CI verifierar kod/tester och metadata. Den bevisar inte att GitHub Pages-deployen är klar eller att MSAL kan ladda i den aktuella webbläsaren.
 
-Valideringsskriptet i OneDrive har korrigerats för en begränsad genitiv-s-ekvivalens och sex riktade namnmatchningstester passerade. En ny full körning återstår. 35 koordinatpar har mer än 10 meters skillnad mellan oberoende transformation och leverantörens SWEREF99-koordinat; antagandet RT90 = EPSG:3021 måste bekräftas med Rovbase. Tre länsnamnsavvikelser och kvarvarande kommunavvikelser ska granskas efter omkörningen. Valideringen använder 2025 års administrativa gränser och fastställer inte historisk kommunindelning för äldre händelser.
+**Nästa konkreta steg:** verifiera Pages-deploy för Skog main och testa därefter den publicerade projektledarsidan i privat webbläsarsession: MSAL ska laddas, Entra-inloggningen ska lyckas och den behöriga användaren ska kunna läsa den privata Blob-snapshoten. Testa separat att anonym/obehörig läsning nekas. Ändra inte Azure RBAC eller slå på schemalagd publicering som del av detta test.
 
-Resultatet är fortsatt intern datakvalitetskontroll. Rovbase är inte registrerad i `data-platform/config/sources.yml`, och teknisk åtkomst/lagring är inte godkännande för kommersiell bearbetning, kundvisning eller vidare distribution. Ingen produktionsimport ska göras innan den korrigerade körningen och rättighetsbedömningen är klara.
 
+## Projektledardashboard – separat lista för workflow-avvikelser (2026-11-22)
 
-## Nationell ÄFO-avskjutning
+History-repots PR #40 är sammanslagen (merge commit `d65618c107b5dbfe61f8e7f8598418e6e74ebe42`). Dashboarden har nu en egen sektion `Workflow-körningar att följa upp` som listar körningar med `status=completed` och `conclusion` annat än `success`, med direktlänk till respektive GitHub Actions-körning. Sammanräkningen benämns `Avvikande senaste körningar` eftersom listan även kan innehålla avbrutna eller andra icke-success-avslut, inte bara tekniska fel.
 
-Nationella totalsummor per ÄFO är en separat produkt från regionala ÄJO-förändringssnapshots. Fällda älgar beräknas genom att summera `ShotTotal` över alla underliggande ÄJO-rader; avskjutningsmål genom att summera `AssignedTotal`. Portalens tvådelade HTML-Summa används endast som kontroll. Saknade värden får aldrig behandlas som noll. ÄFO-geometri matchas med sammansatt `afo_id`.
+**Begränsning:** Insamlaren hämtar fortfarande endast de 20 senaste workflow-körningarna per aktivt repository. Ett äldre fel kan därför falla ur översikten när fler körningar tillkommer. Dashboarden visar en ögonblicksbild från Azure Blob; den uppdateras inte automatiskt och är inte en fullständig eller realtidsbaserad körhistorik. GitHub-mejlen är fortsatt en separat och snabb notifieringskanal.
 
+Skog Pages-kopian under `docs/project-manager/` ska hållas synkroniserad med det privata history-repots `dashboard/`-filer. Den här uppdateringen kopierar den granskade UI-ändringen; autentisering, Blob-URL, RBAC och publiceringsflöde ändras inte.
 
-## Skogsstyrelsen – ärendebaserad förändringskontroll och månadssnapshot
+**Nästa steg:** verifiera GitHub Pages build/deploy och öppna dashboarden igen. Kontrollera att den nya sektionen visar avvikande körningar och att länkarna leder till rätt Actions-run. Därefter kan insamlaren utökas med en separat, tidsavgränsad fellista så att fel inte försvinner bara för att fler än 20 senare körningar tillkommer.
 
-En särskild arbetsmodell och första månatliga kontroll finns dokumenterad i [SKOGSSTYRELSEN_CASE_CHANGE_MONITORING.md](SKOGSSTYRELSEN_CASE_CHANGE_MONITORING.md). Den täcker planerade avverkningsanmälningar, Samråd (punkt/linje/polygon) och utförda avverkningar, men den första implementationen är avgränsad till Gräsmyr-piloten med 10 km radie.
 
-- Samråd: dagligt pilotflöde med paginering och tre separata lager; månadskontrollen gör en extra fullständig avstämning inom samma scope.
-- Utförda avverkningar: befintlig full-/deltaarkivering återanvänds för en månatlig snapshot inom samma scope.
-- Planerade avverkningsanmälningar: den befintliga sex­timmarsproben är begränsad till metadata och högst tre sidor. Månadskontrollen upprepar proben men är ännu inte en fullständig snapshot.
-- Inget av dessa flöden får tolka frånvaro i en senare körning som bevis på borttagning, avbokning eller utförd avverkning.
-- `Inkomdatum` är ett inkomstdatum, inte verifierat ändringsdatum. Editor tracking och eventuella editDate/lastEditDate-fält måste kontrolleras separat.
-- Nationell täckning, fullständiga planned-harvest snapshots och kundvisning är inte etablerade av denna kontroll.
+## Projektledardashboard – prioritering av schemalagda körningar (2026-11-22)
 
-## Skogsstyrelsen månadskontroll – driftutfall och publicering
+History-repots PR #41 är sammanslagen (commit `043f42bd168f9756fda3f4b6e79226a5a8194189`). Insamlaren bevarar nu workflow-ID, workflow-sökväg, trigger-event och faktisk starttid. Dashboarden har separata sektioner för pågående schemalagda körningar och schemalagda fel utan senare lyckad körning, samt återhämtade fel där en senare lyckad körning av samma workflow finns i det insamlade urvalet. Återhämtade fel visas separat och räknas inte som olösta avvikelser.
 
-Den första manuella körningen (2026-11-22, [run #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45031069869)) lyckades med tester, Samråd point/line/polygon-insamling, snapshot av utförda avverkningar och planned-harvest probe. Probe-rapporten sparades som Actions-artifact.
+Jämförelsen är begränsad till de 20 senaste körningarna per repository. Ett fel kan därför felklassificeras som olöst om den senare lyckade körningen fallit utanför urvalet. GitHub-mejlen är fortsatt snabb separat notifiering.
 
-Snapshotfiler skapades i runnern men kunde inte publiceras till `main`: repository rules kräver pull request (GH013). Korrigerings-PR byter därför direktpush mot automatisk skapande/uppdatering av en separat data-PR. Data-PR:n ska granskas manuellt innan snapshots blir del av main. Se [driftrapporten](SKOGSSTYRELSEN_CASE_CHANGE_MONITORING.md).
+**Geografisk testnivå:** GitHub Actions run-metadata ger inte i sig en tillförlitlig standardiserad uppgift om körningens geografiska omfattning. Dashboarden visar körningens display title/workflow-sökväg som ledtråd, men ska inte gissa liten geografi eller nationell omfattning. Nästa utvecklingssteg är en verifierad metadata-/workflowkatalog som kopplar utvalda workflows till testnivå (lokal/regional/nationell), avsedd uppskalningsnivå och om körningen är ett pilot-/förtest eller produktionsflöde.
 
+Skog Pages-kopian under `docs/project-manager/` synkroniseras med history-repots granskade dashboardfiler. Ingen workflow-schedule, Azure-behörighet, insamlingsfrekvens eller publiceringsfrekvens har ändrats.
 
-### Första lyckade månadskontroll – 2026-11-22
 
-Run #6 genomförde samtliga insamlings- och publiceringssteg. [Data-PR #491](https://github.com/dahlinrobert-lgtm/Skog/pull/491) granskades och mergades till `main` 2026-11-22 kl. 14:38:33 UTC (merge commit `e83b9d3059f91099497ad65d66dd35015d0c4cec`). Snapshotfilerna är beständiga i huvudgrenen.
+### Projektledardashboard – geografisk testnivå (2026-11-22)
 
-- Samråd: 0 punktobjekt, 11 linjeobjekt och 12 områdesobjekt efter exakt cirkelfilter inom Gräsmyr 10 km.
-- Utförda avverkningar: 1 631 objekt i aktuell kontroll; inga nya, saknade eller geometriändrade ID:n. En 479-byte deltafil representerar oförändrat läge och ska inte tolkas som tomt lager.
-- Planerade avverkningsanmälningar: endast 300 av uppskattningsvis 132 594 poster lästes; fullständig scan saknas.
-- Inga frånvarobaserade borttagningsslutsatser eller kundlarm görs. Rättighetsgrinden är oförändrad.
+PR #477 innehåller dashboardsektioner för pågående/olösta schemalagda körningar och återhämtade fel. Dubblering av schemalagda fel i den generella fellistan har tagits bort och felaktiga bokstavliga \\n-sekvenser i HTML har korrigerats. History-repots PR #42 lägger till en explicit katalog som mappar exakta workflow-sökvägar till granskad geografisk nivå och utvecklingsfas; oregistrerade workflows får värdet unknown. Katalogen innehåller verifierade poster för Gräsmyr, Norrbotten och nationell insamling. PR #42 är ännu inte verifierad/mergad; efter merge ska collector-data och dashboard synkroniseras och testas tillsammans.
 
+Ingen schedule, insamlingsfrekvens, geografi, Azure-behörighet eller kundpublicering har ändrats.
 
-### Beständig publicering verifierad – PR #491/#492 mergade
 
-Run #6:s snapshotdata publicerades till `main` genom PR #491. Dokumentationsuppdateringen i PR #492 är också mergad. Publiceringskedjan är därmed verifierad för den första Gräsmyr-pilotkörningen. Detta innebär inte att en lång historisk tidsserie eller nationell täckning är etablerad.
+### Projektledaragent – inventory #3 publicerad till Azure (2026-11-22)
 
-Planerade avverkningsanmälningar är fortsatt begränsade till 300 poster av cirka 132 594 i den befintliga proben. Fullständig paginerad insamling och validering återstår.
+- Read-only inventory [#3](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45002255351) kördes manuellt från `main` på commit `fc1c91d3204e0add22b5ef1bdcc446c83802a7fe`; status success, 3/3 aktiva projekt, 0 fel. Python-tester och dashboard-JavaScript-syntaxkontroll passerade i samma körning.
+- Artifact `project-manager-inventory-45002255351` (6 548 byte) hämtades från GitHub Actions och inspekterades. Inventeringen innehåller exakt tre aktiva projekt: Skog, alg-grasmyr och project-manager-history. Workflow-run-data annoteras från `data/workflow_metadata.json`; oregistrerade workflow-sökvägar får `unknown`.
+- Azure-publicering [#2](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45002466042) verifierades i jobbloggen: provenienskontroll, validering, Azure OIDC-inloggning och upload/read-back för både `snapshots/45002255351/dashboard-data.json` och `snapshots/45002255351/manifest.json` lyckades. Båda filerna jämfördes byte-för-byte efter Azure read-back. Publiceringen är run-scoped och append-only; äldre snapshot `44958916377` är orörd.
+- En separat branch `feat/project-manager-snapshot-45002255351` uppdaterar den fasta Blob-referensen i `docs/project-manager/auth-config.js` till snapshot `45002255351`. Detta ska inte mergas/deployas innan Blob CORS för exakt GitHub Pages-origin är verifierad och riktig MSAL-inloggning samt Blob-läsning har testats.
+- Kvarvarande aktiveringsgrindar: verifiera/configurera Blob-service CORS för `https://dahlinrobert-lgtm.github.io` med minsta nödvändiga metoder/headers; granska PR för snapshotreferensen; efter CORS-godkännande deploya statiskt skal och testa autentiserad läsning, anonym nekad åtkomst, saknad blob, gammal/partiell snapshot och nätverksfel. Ingen schemaläggning, publikering till kund eller automatisk latest-pekare aktiveras.
 
 
-### Samråd och Life2Taiga – PR-baserad publicering verifierad efter merge (2026-11-22)
+### Projektledardashboard – verifierad Azure-läsning och återstående säkerhetskontroll (2026-11-22)
 
-Publiceringsfixarna är mergade:
-- [Samråd workflow-fix #494](https://github.com/dahlinrobert-lgtm/Skog/pull/494), merge commit `740a481436004537c277b5bdc91e004ab4f6627f`.
-- [Life2Taiga workflow-fix #495](https://github.com/dahlinrobert-lgtm/Skog/pull/495), merge commit `88bd4bad06496340d3aec1f3f6ebab83d37049a1`.
+- Efter merge av PR #478 och GitHub Pages deployment [#45002654191](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45002654191) har användaren bekräftat i webbläsaren att Microsoft-inloggning fungerar och att dashboarden hämtar den privata Azure Blob-snapshoten `45002255351`. Skärmen visar 3/3 projekt, 15 öppna poster, 0 olösta avvikelser och 56 lyckade körningar i urvalet. Detta verifierar den autentiserade läsvägen i den aktuella sessionen.
+- Negativ åtkomstkontroll är ännu inte genomförd: utloggad/anonym åtkomst till dashboard och direkt Blob utan token ska nekas. Detta ska testas separat; fungerande inloggning bevisar inte i sig att alla obehöriga vägar är stängda.
+- Azure CORS-regeln har enligt användarens bekräftelse uppdaterats med GitHub Pages-origin och begränsade metoder/headers. Den faktiska webbläsarläsningen fungerar nu. Spara inga token eller hemligheter i dokumentationen.
+- Dashboardens roadmap uppdateras i en separat PR: privat hosting flyttas från planerat till verifierad; kvarstående anonym/obehörig nekad åtkomst visas som återstående; schemalagd insamling förblir planerad; run-scoped append-only-snapshot, manifest, SHA-256 och read-back är verifierade medan retention/restore-test återstår.
+- Den synliga bokstavliga `\\n` mellan HTML-sektioner tas bort. Ingen auth-konfiguration, Azure RBAC, CORS, insamlingsfrekvens eller publiceringsfrekvens ändras i denna PR.
 
-Verifierade körningar efter merge:
-- [Samråd run 45037391885](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45037391885): tester, point/line/polygon-insamling, event-bundle och PR-skapande passerade.
-- [Life2Taiga run 45037447855](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45037447855): tester, källhämtning, GeoJSON-validering och PR-skapande passerade.
 
-Körningarna skapade följande öppna data-PR:er:
-- [Samråd snapshots #496](https://github.com/dahlinrobert-lgtm/Skog/pull/496)
-- [Life2Taiga data #497](https://github.com/dahlinrobert-lgtm/Skog/pull/497)
+### Slutlig verifiering av projektledarens privata Azure-läsning (2026-11-22)
 
-Körningarna utlöstes av push till `main` efter merge. De bekräftar därför att insamling och PR-publicering fungerar efter merge, men ännu inte att cron-schemaläggningen har fungerat i en senare schemalagd körning. Data-PR:erna kräver manuell granskning. Detta ändrar inte källornas rättighetsstatus eller tillstånd för kundvisning.
+Denna notering ersätter tidigare punkter ovan som anger att anonym åtkomstkontroll, CORS eller snapshotkopplingen återstår.
 
+- **Autentiserad läsning:** användaren har verifierat i webbläsaren att Microsoft-inloggning lyckas och att dashboarden läser privat Azure Blob-snapshot `45002255351`. Dashboarden visade 3/3 projekt och innehåll från det privata historikrepot.
+- **Utloggad vy:** efter Microsoft-utloggning visade GitHub Pages `Inte inloggad`, enbart knappen `Logga in` och texten att ingen projektdata hämtas före autentisering. Ingen privat projektdata visades.
+- **Direkt anonym Blob-åtkomst:** användaren öppnade den exakta URL:en för `snapshots/45002255351/dashboard-data.json` utan token. Azure svarade med `PublicAccessNotPermitted` och meddelandet `Public access is not permitted on this storage account.` Därmed är anonym direktläsning av snapshoten nekad på lagringskontonivå.
+- **CORS:** användaren konfigurerade Blob service-regeln för GitHub Pages-origin med endast `GET`, `HEAD`, `OPTIONS` och nödvändiga headers. Den efterföljande autentiserade webbläsarläsningen fungerade.
+- **Bedömning:** autentiserad webbläsarläsning, utloggad UI och anonym direkt Blob-åtkomst är manuellt verifierade. Detta verifierar den avsedda läsvägen och att publik Blob-åtkomst är avstängd. Det ersätter inte en fullständig penetrationstestning eller separat kontroll av alla möjliga identitets-/RBAC-scenarier.
+- **Driftstatus:** dashboarden är publicerad och fungerar med den fasta run-scoped snapshoten. Automatisk schemalagd inventory/publicering, retention och återställning är fortfarande separata planerade arbetssteg. Ingen kundpublicering eller kundåtkomst är aktiverad.
 
-### Data-PR #496 och #497 mergade – 2026-11-22
 
-De två automatiskt skapade data-PR:erna har granskats och mergats:
-- Samråd pilot snapshots [PR #496](https://github.com/dahlinrobert-lgtm/Skog/pull/496), merge commit `f442d6a24832a347319bd7c70fa08e331b2a0674`, 15:20:45 UTC.
-- Life2Taiga naturvårdspolygoner [PR #497](https://github.com/dahlinrobert-lgtm/Skog/pull/497), merge commit `467322df3f1c591717e58b0f650717471d2b80cc`, 15:21:08 UTC.
+### Skogskoll – kundwebbens arkitekturgranskning (2026-11-22)
 
-Data från dessa PR:er är nu beständig i `main`. Den tidigare verifieringen av workflowen var push-utlöst efter merge av kodfixarna; faktisk cron-verifiering efter dessa ändringar återstår. Mergad data är inte i sig ett godkännande för kommersiell kundvisning.
+- Användaren har valt att Skogskoll ska vara den enda kundprodukten; Skog är den bakomliggande interna dataplattformen. Skogs interna Gräsmyr-, analys- och pilotvyer ska inte ingå i kundnavigationen.
+- Granskningen finns i [SKOGSKOLL_WEB_ARCHITECTURE.md](SKOGSKOLL_WEB_ARCHITECTURE.md). Den bygger på aktuell `main` och inventerar publiceringsstruktur, kundprototyp, befintliga domänmoduler, schema/RLS och källstatus.
+- Verifierat problem: GitHub Pages-roten `docs/index.html` är en Gräsmyr-/Nordmaling-orienterad intern analysvy; kundprototypen ligger i `skogskoll/index.html` och dess huvudnavigation länkar tillbaka till interna Skog-sidor. Skogskoll-sidan är en monolitisk prototyp med lokal lagring och syntetisk matchning, inte en produktionsansluten kundapp.
+- Befintliga worker-/domänmoduler, tester och Supabase/PostGIS-schema ska bevaras och hållas separerade från publika frontend-assets. Ingestion, service-role-nycklar och källspecifik hämtning får inte flyttas till webbläsaren.
+- Källstatusrapporten anger noll källor uttryckligen godkända för kundvisning vid senaste rapporterade registerkontroll. Kundwebben ska därför stödja rättighetsstyrd publicering per exakt produkt/lager; teknisk åtkomst räcker inte.
+- En separat dokumentationsbranch `docs/skogskoll-web-architecture-review` har skapats för granskningen. Nästa kodsteg enligt dokumentet: isolera kundnavigationen, lägga grund för gemensamt designsystem och testa relativa länkar utan att ändra befintlig datalogik eller interna Skog-sidor.
+- Inga produktionskopplingar, datakällor, aviseringar eller kundvisningar har aktiverats i detta arbete.
 
+## Skogskoll – dag-för-dag-flödet som produktens USP (2026-11-22)
 
-### Dokumentationsstatus efter PR #498 – 2026-11-22
+Användaren har bekräftat att snapshot- och dag-för-dag-visningen i ett sammanhängande flöde är Skogskolls främsta särskiljande värde. Kundupplevelsen ska därför utgå från ett kronologiskt förändringsflöde byggt av daterade snapshots; karta, bevakningar och historik ska vara kopplade till samma tidsmässiga sammanhang.
 
-PR #498 är mergad till `main` med merge commit `21cfa30af358588eb6889d27f78b4e8bffc1fa9a`. Kundgränssnittstester efter merge passerade i [run 45038321932](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45038321932).
+- Startsidan ska vara **Flöde**, inte en generell statistiköversikt.
+- Flödet ska skilja mellan tillkommet, ändrat och eventuellt försvunnet, men försvunnet får endast visas när två kompletta och jämförbara snapshots ger tillräcklig evidens.
+- Varje händelse ska visa källans händelsedatum, publiceringsdatum och Skogskolls första upptäckt separat.
+- Dagval och jämförelse ska kunna spåras till snapshot, källa, körnings-ID, status, täckning och kontrollsumma när relevant.
+- Kartan ska synkroniseras med vald dag/händelse. Historiken ska visa samma objekts utveckling över flera snapshots.
+- Syntetiska testposter får aldrig visas som verkliga kundhändelser. Ingen riktig feed är ansluten i första UI-steget.
+- Källstatusrapporten som granskades 2026-11-18 anger noll källor uttryckligen godkända för kundvisning; status måste uppdateras och bedömas per exakt lager innan publicering.
 
-Samråd-data-PR #496 och Life2Taiga-data-PR #497 är båda mergade till `main`. Publiceringsfixarna #494/#495 har verifierats med push-utlösta körningar, men faktisk schemalagd drift efter fixarna återstår att bekräfta. Ingen kundvisningsrätt följer av att data finns i `main`.
+Första UI-implementationen ligger i branch `feat/skogskoll-daily-change-feed-shell`: kundnavigation, primär flödesyta, dagväljare med tydlig frånvaro av anslutna snapshots, kartplaceholder utan länk till intern Skog-karta samt riktade UI-regressionstester. Backend, riktiga snapshots, källvisning och aviseringar aktiveras inte i detta steg.
 
 
-### Planerade avverkningsanmälningar – regional verifieringssnapshot publicerad (2026-11-22)
+## Skogskoll change-feed – kontrakt implementerat i utvecklingsbranch (2026-11-22)
 
-Ersättnings-PR [#502](https://github.com/dahlinrobert-lgtm/Skog/pull/502) mergades till `main` 2026-11-22 kl. 15:50:22 UTC (merge commit `62a4d0d471409ae4af544128bc1dcef6bf30ae94`). Den äldre PR #485 stängdes utan merge eftersom den låg efter aktuell `main` och riskerade att skriva över nyare gemensamma data.
+- PR #483 är mergad till `main`: kundskalet har snapshotbaserat dag-för-dag-flöde och ren kundnavigation. Det betyder inte att verkliga snapshots eller kundhändelser är anslutna.
+- Ny branch `feat/skogskoll-change-feed-contract` innehåller ett första fristående kontrakt och ren domänfunktion: `docs/SKOGSKOLL_CHANGE_FEED_CONTRACT.md`, `skogskoll/src/change-feed-contract.mjs` och `skogskoll/tests/change-feed-contract.test.mjs`.
+- Jämförelse kräver kompletta snapshots med samma source, product, layer, coverage_key, schema_version och identity_version samt distinkta snapshot-/run-ID och strikt senare captured_at.
+- Första kompletta baslinjen är tyst. Efter baslinje skapas endast first_seen/changed när kundvisningsstatus är approved och rights_evidence_ref finns. Oförändrad hash skapar ingen händelse.
+- Frånvaro i aktuell snapshot skapar aldrig borttagningshändelse. Okänd/partiell/failed status och saknad rättighet stänger grinden.
+- Funktionen är ren och skriver inte till databas, anropar inte API, aktiverar inte ingestion eller aviseringar. Den befintliga ingestionen är fortsatt Skogsstyrelsen-specifik.
+- Testerna är tillagda i den befintliga Node-testkatalogen; de behöver verifieras av GitHub Actions innan kontraktet betraktas som CI-verifierat.
+- Källstatusrapporten var senast genererad 2026-11-18 och angav inga källor uttryckligen godkända för kundvisning i den sammanfattande bedömningen. Rättighetsgrinden är därför avsiktligt stängd tills en exakt källa/produkt/lagerpost och evidens godkänts.
 
-- Snapshot inom det regionala verifieringsområdet (Gräsmyr, 10 km): 165 objekt, 165 unika ID:n, källstatus `ok`, hämtad 2026-11-22 13:20:19 UTC. Snapshoten är inte en initial baslinje; föregående snapshot var `20261121T155530Z.json`. Antalet var 165 både före och efter och delta innehöll inga tillägg, ändringar eller borttagningar.
-- Change analysis läste 381 snapshots utan oläsbara snapshots och laddade 1 631 genomförda geometrier.
-- Händelsepaketet innehåller 188 observationer/händelser/evidensposter, 11 relationer och 165 uppföljningskedjor. Det består av 165 planerade-avverkningsobservationer och 23 Samrådsobservationer. Senare Samrådsdata och relationer från aktuell `main` bevarades.
-- En daterad gzip-snapshot av genomförda avverkningar från 2026-11-22 lades till som arkiv. Befintlig aktuell genomförd-avverkningsdata från `main` behölls.
+**Nästa steg:** verifiera PR-CI och granska kontraktet mot befintliga snapshotmanifest och databasens historikfält. Därefter kan ett separat API-/persistensförslag tas fram; ändra inte databasschema eller koppla verklig kundfeed innan den granskningen och rättighetsbedömningen är klar.
 
-Detta verifierar en lyckad, avgränsad publicering för fullständighets- och jämförbarhetsvalidering via PR. Det verifierar inte nationell täckning eller fullständig paginering av planerade avverkningsanmälningar. Inga frånvarobaserade borttagningsslutsatser eller kundlarm får dras från denna enskilda körning. Rättighets- och kundvisningsstatus är oförändrad.
 
-**Nästa steg:** fullständig paginering och fullständighetskontroll av planerade avverkningsanmälningar, följt av minst två kompletta jämförbara körningar. Fortsätt samtidigt verifiera faktisk schemalagd drift och PR-publicering.
+## Skogskoll change-feed-kontrakt – merge verifierad (2026-11-22 14:44 CET)
 
+**Korrigering av föregående statusnotering:** PR #484 är nu verifierat mergad. GitHub REST visar `state=closed`, `merged=true`, `merged_at=2026-11-22T13:44:18Z` och merge commit `8f44a442e3e0eafb8055b03769e3d2877b05f725`. Användarens skärmbild bekräftar också GitHubs Merged-status.
 
-### Komplett paginering av planerade avverkningsanmälningar – kod mergad (2026-11-22)
+- Kontraktet finns nu på `main`: `docs/SKOGSKOLL_CHANGE_FEED_CONTRACT.md`.
+- Domänkärna och tester finns på `main`: `skogskoll/src/change-feed-contract.mjs`, `skogskoll/tests/change-feed-contract.test.mjs`.
+- CI för kund-UI och hela Node-testsviten passerade i [run #45028806338](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45028806338).
+- Befintlig source probe och relaterade ingestion-/SQL-kontroller passerade i [run #45028806343](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45028806343).
+- Testworkflowens path-filter omfattar nu `skogskoll/src/**`, `skogskoll/tests/**` och kontraktsdokumentationen vid pull requests samt push till main.
+- Ingen databas, kund-API, riktig kundfeed, ingestion eller avisering aktiverades.
 
-PR [#504](https://github.com/dahlinrobert-lgtm/Skog/pull/504) mergades till `main` 2026-11-22 kl. 16:02:26 UTC (merge commit `f75f5ac0832c4823da18fe88de1f516b5d7774f5`). Den lägger till en separat manuell komplett snapshot för fullständighetsvalidering inom ett geografiskt testområde (Gräsmyr, 10 km):
+**Nästa steg:** inventera befintliga snapshotmanifest och historikfält mot kontraktet. Identifiera vad som redan finns och vad som saknas innan någon databas-/API-mappning föreslås. Källstatusrapporten från 2026-11-18 anger fortfarande noll uttryckligen godkända kundvisningskällor; rättighetsgrinden förblir stängd.
 
-- `scripts/snapshot_harvest_notifications_pilot.py`: ArcGIS `returnIdsOnly` följt av object-ID-batcher, count- och ID-inventeringskontroll både före och efter hämtning, strikt batchvalidering och avbrott vid källförändring eller ofullständighet. En misslyckad körning skriver inte latest-manifest och raderar/ersätter inga tidigare snapshots.
-- `.github/workflows/skogsstyrelsen-complete-harvest-pilot.yml`: manuell `workflow_dispatch`, separat data-PR och artifact. Flödet är fristående från den befintliga sex­timmarsproben.
-- `tests/test_snapshot_harvest_notifications_pilot.py`: tester för scope, object-ID-batchning, saknade ID:n och transfer-limit.
-- Riktade PR-checkar passerade: [run 45040997464](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45040997464) och [run 45040997430](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45040997430). PR-checken körde testerna men hoppade avsiktligt över insamling och data-PR.
 
-**Status:** implementation och skyddstester är mergade/verifierade. Den första kompletta källhämtningen har ännu inte körts. Scope är endast Gräsmyr 10 km; nationell paginering är inte etablerad. Nästa steg är manuell körning av workflowet, granskning av data-PR och manifest, därefter en andra komplett körning med samma scope. Ingen kundvisning eller alerting aktiveras.
+## Skogskoll snapshot- och historikinventering (2026-11-22)
 
+PR #486 är mergad (merge commit `31300a91b29f323a4f2ea677942de79594259a21`). En kod- och filbaserad inventering har genomförts och dokumenterats i [SKOGSKOLL_SNAPSHOT_INVENTORY.md](SKOGSKOLL_SNAPSHOT_INVENTORY.md).
 
-### Första kompletta Gräsmyr-snapshoten arkiverad (2026-11-22)
+Huvudfynd:
+- Befintlig Skogskoll-DB har `source_observations` (current state), append-only `source_observation_history`, `poll_runs`, `scan_sessions` och `scan_seen_ids`. Atomisk sidcommit och strikt fullständighetskontroll finns i migrations 002–003. Finish av scan inaktiverar inte poster som saknas.
+- Observationens identitet/hash och första baseline/efterföljande inserted/changed är redan modellerade, men worker/adaptern är källspecifik för Skogsstyrelsens avverkningsanmälningar.
+- DB saknar uttryckliga snapshot-/produkt-/lager-/coverage-/schema-/identity-/rights-envelope-fält och history rows refererar poll_run_id, inte snapshot_id.
+- Repot innehåller flera filbaserade format: 380 spårade planerade-avverknings-snapshots, 377 utförda-avverkningsarkiv, 22 samrådssnapshots, 36 diariefiler och Trafikverkets lager-manifest i pilotkatalogen. Dessa är separata format och scope; filantal avser GitHub-trädet, inte privata molnarkiv.
+- Deltafältet `removed` används i arkivrekonstruktion och får inte mappas direkt till kundhändelse.
+- Källstatusrapporten från 2026-11-18 anger noll källor uttryckligen godkända för kundvisning.
 
-Efter fixen av tokenautentiseringen i PR #506 lyckades workflow-körning [#5 / 45042577564](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45042577564). Data-PR [#507](https://github.com/dahlinrobert-lgtm/Skog/pull/507) mergades 2026-11-22 16:15:13 UTC (merge commit `565a1134ac973bcf963e5269681792bb726a4054`). Main verifierades på samma commit.
+**Nästa steg:** bygg och testa en ren adapter-mappning för Skogsstyrelsens nuvarande `poll_runs` + `scan_sessions` + observationshistorik till snapshot-envelope. Kräv verifierad komplett scan, stabilt coverage key och rättighetsevidens. Ingen migration, livefeed eller kundvisning innan adapterkontraktet är granskat och testat.
 
-Arkiverade filer:
-- `data/skogsstyrelsen/harvest_notifications/grasmyr/latest.json`
-- `data/skogsstyrelsen/harvest_notifications/grasmyr/snapshots/grasmyr_10km_20261122T161347Z.geojson.gz`
+## Skogsstyrelsen – månatlig källkontroll (2026-11-22)
+- Ny PR-branch `feat/skogsstyrelsen-monthly-source-audit` etablerar `.github/workflows/skogsstyrelsen-monthly-source-audit.yml` och `docs/SKOGSSTYRELSEN_CASE_CHANGE_MONITORING.md`.
+- Månatligt workflow: första dagen i månaden kl. 07:17 UTC. Det kör tester, hämtar fullständiga Samråd point/line/polygon inom befintligt Gräsmyr-pilotscope, tar snapshot av utförda avverkningar inom samma scope och kör read-only-proben för planerade avverkningsanmälningar.
+- Viktig avgränsning: planerade avverkningsanmälningar har i denna första version endast en begränsad probe (högst tre sidor), inte en fullständig månadssnapshot. Befintlig probe är schemalagd var sjätte timme. Nationell täckning är inte etablerad.
+- Samråd har redan ett separat dagligt pilotflöde. Månadskontrollen är en extra avstämning, inte ersättning för daglig insamling.
+- Månatlig kontroll får inte tolka saknade ID som borttagning/avbokning/utförd åtgärd. Jämför endast samma källa/lager/scope och bevara originaldata.
+- Nästa steg efter PR: verifiera workflow manuellt och kontrollera samtliga steg/artifact/commits; därefter granska metadata för edit tracking och bygg full paginerad snapshot för planerade anmälningar om kapacitet och fält stöder det. Skala inte nationellt innan pilotens fullständighet är verifierad.
 
-Manifestet visar en komplett read-only-hämtning för Gräsmyr 10 km, fångad 2026-11-22 16:13:47 UTC. ArcGIS returnerade 165 ID:n; 165 objekt hämtades; 165 ID:n var unika; count före/efter var 165/165 och ID-inventeringen var stabil. `complete_scan=true`. Objektbatchstorlek 200. Okomprimerad GeoJSON var 303 866 byte och SHA-256 var `21df361fbef8b0151e7a01e06d2377fe1f5cb42a1d5265217c1e7b7ea3d6bbee`. Workflow producerade dessutom ett artifact på 92 642 byte.
+## Skogsstyrelsen monthly audit – publiceringsfel och korrigering (2026-11-22)
 
-Detta är första kompletta arkiverade observationen, inte ännu en förändringsserie. En andra komplett körning med samma scope behövs innan differenser kan klassas som förändringar. Ingen frånvaro får betraktas som borttagning, och inga kundlarm eller kunddatabas-skrivningar är aktiverade. Nationell täckning och kommersiell kundvisningsrätt är inte verifierade.
+- Första manuella run #4: https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45031069869
+- Alla tester och tre insamlingssteg lyckades: Samråd point/line/polygon, completed-harvest snapshot och planned-harvest read-only probe. Probe-rapporten laddades upp som artifact.
+- Publiceringssteget skapade lokalt fyra ändrade filer (bl.a. Samråd snapshot `samrad_20261122T140801Z.json.gz` och utförd-avverkning snapshot `completed_20261122T140801Z.geojson.gz`) men push till main blockerades fem gånger av GH013 eftersom main kräver PR. Dessa snapshotfiler publicerades alltså inte till main.
+- Korrigerings-PR skapas på branch `fix/skogsstyrelsen-snapshot-pull-request`: ersätt direktpush med `peter-evans/create-pull-request@v7`, automation branch `automation/skogsstyrelsen-monthly-source-audit`, och rättigheten `pull-requests: write`. Snapshot-PR ska granskas och mergas manuellt; ingen auto-merge.
+- **Nästa steg:** merge korrigerings-PR, kör månadsaudit manuellt igen, verifiera att snapshot-PR skapas och granska innehåll/manifest innan den mergas.
 
-**Nästa steg:** gör en andra komplett körning vid senare tillfälle och jämför ID-inventering, antal och objektinnehåll. Behåll befintlig sex­timmarsprobe separat.
 
+## Skogsstyrelsen monthly audit – PR-publicering mergead (2026-11-22)
 
-### Prestanda: strömmad analys av genomförda avverkningar (2026-11-22)
+- Korrigerings-PR #489 är mergad till main: https://github.com/dahlinrobert-lgtm/Skog/pull/489
+- Merge commit: `4c62e11b58c213e715bd9c4d939d514626cc2359`.
+- PR-kontroll run #5 (45031856059) passerade testerna. Eftersom det var en `pull_request`-körning hoppades samtliga källinsamlingar och snapshot-PR-steget av enligt workflowvillkoren. Den verifierar alltså workflowets testgrind, inte publicering eller källinsamling.
+- Nästa steg: kör workflow_dispatch manuellt från main och verifiera att Samråd, utförda avverkningar och planned-harvest probe körs samt att en separat snapshot-PR skapas. Granska snapshot-PR:n före merge.
 
-PR [#509](https://github.com/dahlinrobert-lgtm/Skog/pull/509) ersatte analysens fullständiga historikmaterialisering med strömmad arkivhantering.
 
-- `iter_completed_archive_transitions` läser arkivkedjan stegvis och behåller ett rekonstruerat tillstånd i taget. Deltaarkivens `added` och `updated` används för att begränsa vilka objekt som behöver geometri- och tidskontroller. Fulla kontrollpunkter jämförs mot föregående jämförbara tillstånd.
-- `read_latest_completed_archive` rekonstruerar endast det senaste giltiga arkivtillståndet för den aktuella analysen.
-- Första fullständiga arkivet är fortsatt baslinje, inte historiskt larm. Saknade basarkiv, brutna delta-kedjor och scopeändringar får inte tolkas som borttagningar eller förändringshändelser.
-- Arkivparens jämförbarhetsräknare och diagnostik för saknat/ändrat scope bevaras.
-- Vid ändringen fanns 379 genomförda-avverkning-arkiv, totalt cirka 194,8 MB komprimerat (38 större kontrollpunkter och 341 små deltaarkiv).
+## Skogsstyrelsen monthly audit – första lyckade publiceringskörningen (2026-11-22)
 
-Verifiering på PR-grenen:
-- [Completed evidence transition tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134864) – success.
-- [Completed snapshot storage tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134796) – success.
-- [Full snapshot storage test suite](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134896) – success.
-- [Geometric union tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134822) – success.
-- [Monthly source audit tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134806) – success.
+- Manuell `workflow_dispatch` run #6 lyckades: https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45033322810
+- Alla jobb/steg passerade, inklusive tester, Samrådinsamling, completed-harvest snapshot, planned-harvest probe, skapande av snapshot-PR och artifact-uppladdning.
+- Automatiska data-PR:n [#491](https://github.com/dahlinrobert-lgtm/Skog/pull/491) mergades 2026-11-22 kl. 14:38:33 UTC (merge commit `e83b9d3059f91099497ad65d66dd35015d0c4cec`). Snapshotfilerna och latest-manifesten finns nu beständigt i `main`.
+- Samråd, Gräsmyr-pilotens 10 km cirkulära scope: points 0; lines 20 hämtade i envelope, 11 kvar efter exakt cirkelfilter; areas 14 hämtade i envelope, 12 kvar efter exakt cirkelfilter. Status success för samtliga lager. Snapshot: `data/samrad_snapshots/samrad_20261122T143240Z.json.gz` (401 155 byte); scope hash `9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a`.
+- Utförda avverkningar: 1 631 objekt i aktuell fullständig kontroll inom 10 km-scope. Ingen baseline; 0 nya, 0 saknade och 0 geometriändrade ID:n. Arkivfilen `completed_20261122T143240Z.geojson.gz` är en delta på 479 byte med 0 tillagda/uppdaterade/borttagna objekt; detta betyder oförändrat läge, inte att lagret är tomt. Full komprimerad motsvarighet uppskattades till 6 217 406 byte.
+- Planerade avverkningsanmälningar: read-only-probe lyckades men är uttryckligen inte fullständig. Källan rapporterade 132 594 poster; proben läste 300 poster (3 sidor), capped=true, complete_scan=false, ca 0,0754 % av lagret. Den får inte användas som fullständig historik eller larmunderlag.
+- Probe-artifact: `skogsstyrelsen-monthly-source-audit-45033322810`, artifact ID 14758965735, SHA-256 `c7a63d038d180ace683e90f086b790857b63f9adfe293cf93506805516c987de`.
+- **Verifieringsstatus:** den PR-baserade publiceringsvägen är verifierad och snapshotinnehållet från run #6 är beständigt i `main` efter merge av PR #491. Planerade avverkningsanmälningar är fortfarande endast en begränsad probe.
+- Rättighetsgrinden för kundvisning påverkas inte. Ingen kundfeed eller larmfunktion aktiveras av denna körning.
 
-**Operativ verifiering efter arkivkedjefixen PR #514:** riktade arkiv-/evidenstester, full testsvit och audit passerade. Main-monitor-run [#45048859162](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45048859162) avslutades `success` efter 30m22s; samtliga steg inklusive analys och data-PR-publicering passerade. Analysen läste 383 planerade snapshots utan oläsbara filer, 165 planerade objekt och 1 631 genomförda objekt. PR [#515](https://github.com/dahlinrobert-lgtm/Skog/pull/515) uppdaterade Gräsmyr-observationen och mergades i `db4aca33642812ee69a6bff5cf7083b50f320de6`.
 
-**Arkivrekonstruktion och historik:** analysen rekonstruerade 381 genomförda arkiv och jämförde 370 övergångar. Tio övergångar exkluderades på grund av saknat/ändrat query scope. Den korrigerade analysen återfann 702 unika `new_completed_detection_overlap`-händelser; de är satellitbaserade överlappskandidater för manuell granskning, inte bevis för utförd avverkning. Planerade ID:n jämfördes mellan observationerna 16:42 och 17:20 UTC och var exakt samma 165 ID:n. Antalet genomförda objekt var 1 631 i båda observationerna, men fullständig ID-/manifestjämförelse för genomförda polygoner återstår. Ingen frånvaroklassning eller kundavisering aktiveras.
+**Nästa konkreta steg:** bygg och verifiera en fullständig, paginerad och auditerbar snapshotlösning för planerade avverkningsanmälningar. Nuvarande 300-radersprobe är inte komplett.
+
+
+## Statuskorrigering efter merge av PR #491 och #492 (2026-11-22)
+
+- PR #491 är mergad till `main` med merge commit `e83b9d3059f91099497ad65d66dd35015d0c4cec`; snapshots/latest-filerna från run #6 är beständiga.
+- Dokumentations-PR #492 är mergad till `main` med merge commit `950df85b3f6ded7b586b346815a80547e76cd348`.
+- Run #6 verifierar insamling, snapshotgenerering, PR-publicering och artifact-uppladdning för Samråd och utförda avverkningar i Gräsmyr 10 km-piloten.
+- Planerade avverkningsanmälningar är fortsatt endast en bounded probe: 300 av cirka 132 594 poster. Fullständig paginering, historik och ändringsspårning återstår.
+- Nästa konkreta tekniska steg är att undersöka ArcGIS metadata/edit tracking och implementera/testa fullständig paginering för planerade avverkningsanmälningar. Ingen kundvisning eller kundavisering aktiveras.
+
+
+## Status efter merge av Samråd- och Life2Taiga-publiceringsfixar (2026-11-22)
+
+- PR #494 (Samråd) mergades till `main` med merge commit `740a481436004537c277b5bdc91e004ab4f6627f`.
+- PR #495 (Life2Taiga) mergades till `main` med merge commit `88bd4bad06496340d3aec1f3f6ebab83d37049a1`.
+- Efter merge körde Samråd-workflowet på push till main och lyckades: [run 45037391885](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45037391885). Tester, insamling av point/line/polygon, event-bundle och PR-publicering passerade.
+- Efter merge körde Life2Taiga-workflowet på push till main och lyckades: [run 45037447855](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45037447855). Collector-test, hämtning, GeoJSON-validering och PR-publicering passerade.
+- Dessa körningar skapade granskningsbara data-PR:er: [Samråd #496](https://github.com/dahlinrobert-lgtm/Skog/pull/496) och [Life2Taiga #497](https://github.com/dahlinrobert-lgtm/Skog/pull/497). Båda är öppna och ska granskas manuellt; ingen automatisk merge används.
+- Viktig avgränsning: körningarna efter merge utlöstes av push till `main`, inte av cron. Schemalagd drift är därför ännu inte bekräftad efter korrigeringen. Nästa kontroll ska verifiera en faktisk schemalagd körning och att den skapar/uppdaterar respektive data-PR.
+- Ingen kundvisning eller kommersiell rättighet följer av att data hämtas och publiceras i granskningsbara PR:er.
+
+**Nästa konkreta steg:** granska PR #496 och #497:s filinnehåll, manifest, täckning och datadiff innan merge. Därefter invänta/utvärdera nästa cron-körning för båda flödena. Separat kvarstår fullständig paginering och historik för planerade avverkningsanmälningar.
+
+
+## Statuskorrigering efter merge av data-PR #496 och #497 (2026-11-22)
+
+- Samråd snapshot-PR #496 är mergad till `main` kl. 15:20:45 UTC, merge commit `f442d6a24832a347319bd7c70fa08e331b2a0674`.
+- Life2Taiga data-PR #497 är mergad till `main` kl. 15:21:08 UTC, merge commit `467322df3f1c591717e58b0f650717471d2b80cc`.
+- Därmed är båda datauppsättningarnas aktuella PR-baserade publicering genomförd till `main`, efter manuell granskning/merge.
+- Efterföljande körningar #45037391885 (Samråd) och #45037447855 (Life2Taiga) var push-utlösta av workflow-fixarnas merge och skapade PR #496/#497. De är inte bevis på senare cron-körning.
+- PR #498 dokumenterar publiceringsfixarna och är fortfarande öppen; dess kund-UI-test passerade.
+- **Nästa steg:** verifiera nästa verkliga schemalagda körning för Samråd och Life2Taiga. Granska därefter resultat, manifest, täckning och PR-diff. Fullständig planerad-avverkning-paginering är fortsatt separat kvarstående arbete.
+
+
+## Statuskorrigering efter merge av PR #498 (2026-11-22)
+
+- Dokumentations-PR [#498](https://github.com/dahlinrobert-lgtm/Skog/pull/498) är mergad till `main` kl. 15:26:24 UTC med merge commit `21cfa30af358588eb6889d27f78b4e8bffc1fa9a`.
+- Kundgränssnittstesterna passerade efter merge: [run 45038321932](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45038321932).
+- Samråd-data-PR #496 och Life2Taiga-data-PR #497 är båda mergade. Deras snapshot-/datasetinnehåll finns beständigt i `main`.
+- Samråd- och Life2Taiga-workflowfixarna (#494/#495) har verifierats med push-utlösta körningar som skapade data-PR:erna #496/#497. Det finns ännu ingen senare cron-utlöst lyckad körning efter dessa ändringar i den kontrollerade Actions-historiken.
+- Nästa steg är att granska kommande schemalagda körningar och kontrollera att de skapar eller uppdaterar PR #496/#497-flödena utan direktpush. Därefter fortsätter arbetet med fullständig paginering av planerade avverkningsanmälningar.
+
+
+## Gräsmyr – snapshot reconcilerad och publicerad via PR #502 (2026-11-22)
+
+- Ersättnings-PR [#502](https://github.com/dahlinrobert-lgtm/Skog/pull/502) mergades 2026-11-22 kl. 15:50:22 UTC. Merge commit: `62a4d0d471409ae4af544128bc1dcef6bf30ae94`.
+- Ursprunglig data-PR #485 stängdes utan merge efter att den visat sig ligga efter aktuell `main`. PR #502 byggdes från då aktuell `main` och förde över Gräsmyr-pilotens snapshot utan att skriva över senare Samråd-data eller senare data för genomförda avverkningar.
+- Planerade avverkningsanmälningar: lyckad körning 2026-11-22 13:20:19 UTC, status `ok`, 165 objekt och 165 unika ID:n inom Gräsmyr 10 km-scope. Snapshot `data/snapshots/20261122T132019Z.json`; `initial_run=false`, befintlig baseline `20261121T155530Z.json`, 165 objekt före och efter, inga tillagda/uppdaterade/borttagna objekt i denna jämförelse.
+- Change analysis skapad 2026-11-22 13:44:18 UTC: 381 planerade snapshots lästa, 0 oläsbara; 1 631 genomförda geometrier laddade. Analysens kategorier är evidens-/uppföljningsklassningar, inte bevis för att en viss planerad avverkning har genomförts.
+- Sammanfogat `data/harvest_event_bundle.json` och `docs/data/harvest_event_bundle.json`: 188 observationer, 188 händelser, 188 evidensposter, 11 relationer och 165 kedjor. Gräsmyrs planerade avverkningskörning (165 poster) och aktuell Samrådskörning från main (23 poster) finns kvar som separata källkörningar. Båda bundle-filerna har samma innehåll.
+- Ny daterad arkivfil för genomförda avverkningar `data/snapshots/completed_20261122T132033Z.geojson.gz` lades till. Befintlig `data/completed_latest.json` och senare genomförda-avverkningsdata från main behölls oförändrade.
+- PR #502 omfattade nio filer. Efter merge verifierades att main pekar på merge committen och att ovanstående snapshot-/manifestdata finns på main. JSON-parsning och unika ID:n kontrollerades före PR. Ingen separat CI-körning/check-run utlöstes för denna data-only PR; gzip-arkivets innehåll har inte verifierats separat.
+- PR-baserad publicering och databevarande är verifierade för denna körning. Detta etablerar inte nationell täckning, fullständig paginering av planerade anmälningar eller kommersiell rätt/kundvisning.
+
+**Nästa konkreta steg:** fortsätt enligt prioriteringen att undersöka ArcGIS metadata/edit tracking och bygg fullständig, paginerad och auditerbar insamling av planerade avverkningsanmälningar. Verifiera sidantal, totalantal, stabila ID:n, fullständighetsmanifest och minst två jämförbara kompletta körningar innan frånvaro används som förändringssignal. Bevaka samtidigt nästa faktiska cron-körningar och deras data-PR:er. Ingen kundfeed eller kundavisering aktiveras.
+
+
+## Komplett pagineringsflöde för planerade avverkningsanmälningar – kod mergad (2026-11-22)
+
+- PR [#504](https://github.com/dahlinrobert-lgtm/Skog/pull/504) mergades 2026-11-22 kl. 16:02:26 UTC, merge commit `f75f5ac0832c4823da18fe88de1f516b5d7774f5`.
+- Nya filer: `scripts/snapshot_harvest_notifications_pilot.py`, `tests/test_snapshot_harvest_notifications_pilot.py` och `.github/workflows/skogsstyrelsen-complete-harvest-pilot.yml`.
+- Flödet är separat från befintlig sex­timmarsprobe och körs manuellt via `workflow_dispatch`. Scope är Gräsmyr 10 km (center 19.66455, 63.74646). Det är inte nationell insamling.
+- Insamlingsmetod: ArcGIS `returnIdsOnly` inventerar alla ID:n för scopet; varje ID hämtas därefter via object-ID-batcher. Antal och ID-inventering kontrolleras före och efter uttaget. Batchar med transfer-limit, saknade/duplicerade ID:n eller källförändring under körningen avbryter hela körningen. Fel skriver inte latest-manifest och rör inte tidigare snapshots.
+- Godkända PR-checkar: riktat workflow [run 45040997464](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45040997464) och bred snapshot storage-testsvit [run 45040997430](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45040997430). Den riktade PR-checken hoppade avsiktligt över själva insamlingen och data-PR-publiceringen; endast skyddstesterna kördes. En första körning #45040980543 misslyckades eftersom workflowet checkade ut main i stället för PR-grenen; checkout korrigerades och omkörningen passerade.
+- Efter merge startade push-utlösta körningar för Gräsmyr monitoring [45041585086](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45041585086) och snapshot storage tests [45041585043](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45041585043). De är inte den manuella kompletta insamlingen och inte cron-verifiering.
+- **Operativ verifiering återstår:** starta `.github/workflows/skogsstyrelsen-complete-harvest-pilot.yml` manuellt på `main` med `workflow_dispatch`. Kontrollera fullständig ID-inventering, count_before/count_after, ID-inventory stability, feature_count, snapshot SHA-256 och att data-PR skapas. Inga frånvarosignaler eller larm förrän minst två kompletta, jämförbara körningar finns.
+- Ingen kundfeed, kundavisering eller rättighetsstatus ändras. Teknisk fullständighet inom pilotscopet är inte nationell täckning eller kommersiellt godkännande.
+
+**Nästa konkreta steg:** kör workflowet manuellt efter att push-utlösta main-kontroller är klara. Granska den skapade data-PR:n och manifestet. Kör sedan en andra komplett körning vid senare tidpunkt med samma scope och jämför antal, ID:n och SHA-256. Först därefter bedöms om frånvaro kan bli en säker förändringssignal.
+
+
+## Första kompletta Gräsmyr-hämtningen arkiverad på main (2026-11-22)
+
+- Efter korrigeringen i PR [#506](https://github.com/dahlinrobert-lgtm/Skog/pull/506) lyckades manuell workflow-körning [#5 / run 45042577564](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45042577564). Alla steg passerade: skyddstester, komplett ArcGIS-hämtning, artifact-uppladdning och data-PR-publicering.
+- Data-PR [#507](https://github.com/dahlinrobert-lgtm/Skog/pull/507) mergades 2026-11-22 16:15:13 UTC. Merge commit: `565a1134ac973bcf963e5269681792bb726a4054`; main verifierades på samma SHA.
+- Arkiverade filer: `data/skogsstyrelsen/harvest_notifications/grasmyr/latest.json` och `data/skogsstyrelsen/harvest_notifications/grasmyr/snapshots/grasmyr_10km_20261122T161347Z.geojson.gz`.
+- Manifest: fångad 2026-11-22 16:13:47 UTC; scope Gräsmyr 10 km, center 19.66455, 63.74646; OBJECTID; returnIdsOnly + object-ID-batcher om 200; count före/efter 165/165; ID count 165; feature count 165; unika ID 165; stabil inventering true; complete_scan true. Okomprimerad storlek 303 866 byte. SHA-256 för okomprimerad GeoJSON: `21df361fbef8b0151e7a01e06d2377fe1f5cb42a1d5265217c1e7b7ea3d6bbee`.
+- Workflow-run skapade ett artifact (92 642 byte, artifact digest `sha256:c7f8f75d1847fd7a18d8059ccf86d0fb56aee45c8fe212614e11e32c120994d7`).
+- Den tidigare körningen #3 misslyckades efter lyckad hämtning p.g.a. felaktigt tokenuttryck. PR #506 korrigerade autentisering och flyttade artifact-uppladdningen före PR-publicering. Körning #5 bekräftar att den korrigerade kedjan fungerar.
+- Detta är första kompletta arkiverade observationen för scopet. En andra komplett körning vid senare tidpunkt krävs för att mäta förändringar. Ingen frånvaro får ännu klassas som borttagning och inga larm/kunddatabas-skrivningar sker.
+- Ingen nationell täckning har verifierats. Kommersiella rättigheter och kundvisning ändras inte av den tekniska arkiveringen.
+
+**Nästa konkreta steg:** kör samma manuella workflow igen vid nästa lämpliga kontrolltillfälle. Jämför ID-inventering, antal, objektinnehåll och manifest. Om källan är komplett och jämförbar, dokumentera differenser utan att ännu skapa kundlarm. Behåll sex­timmarsproben som separat monitor.
+
+
+## Gräsmyr analys prestanda – strömmad arkivhantering (2026-11-22)
+
+- PR [#509](https://github.com/dahlinrobert-lgtm/Skog/pull/509) mergades till main i commit `adac73f7d960330aa4a00f9612e99823b4fa8979`.
+- Bakgrunden var att Gräsmyr monitoring-run [45041585086](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45041585086) hade stått länge i steget `Analyze planned and completed changes`. Vid kontroll 16:30 UTC var den fortfarande markerad in_progress; loggar kunde inte hämtas via GitHub-loggendpointen.
+- Inventering av arkivfiler på main visade 379 genomförda-avverkning-arkiv under `data/snapshots/completed_*.geojson.gz`, cirka 194,8 MB komprimerat. 38 var större kontrollpunkter och 341 små deltaarkiv.
+- `completed_snapshot_store.py` har nu `iter_completed_archive_transitions`, som strömmar giltiga arkivtillstånd och lämnar vidare endast tillagda/ändrade objekt från deltaarkiv. Fulla kontrollpunkter jämförs med föregående jämförbara tillstånd. `read_latest_completed_archive` återskapar endast senaste giltiga tillstånd för aktuell analys.
+- `analyze_changes.py` använder dessa funktioner i stället för att materialisera samtliga historiska fullständiga tillstånd två gånger. Första arkivet förblir baslinje. Saknad/ogiltig delta-bas och ändrat scope får inte bli borttagningar eller förändringshändelser. Arkivparens räknare och scope-diagnostik behålls.
+- Tester passerade på PR-grenen: [completed evidence transitions #45044134864](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134864), [completed snapshot tests #45044134796](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134796), [full snapshot storage tests #45044134896](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134896), [geometric union #45044134822](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134822) och [monthly source audit checks #45044134806](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044134806).
+- Workflowet `.github/workflows/completed-snapshot-store-tests.yml` har avgränsats till relevanta tester och installerar projektets beroenden före testning.
+
+**Operativ verifiering återstår:** main-push startade en ny Gräsmyr monitoring-run [45044260811](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45044260811), som vid dokumentationstillfället stod i pending på grund av den tidigare körningen med samma concurrency-grupp. Följ den nya körningen och verifiera att analyssteget avslutas och att data-PR skapas. Jämför faktisk körtid med den tidigare körningen. Därefter körs den andra kompletta Gräsmyr 10 km-snapshoten separat. Ingen kundavisering eller frånvaroklassning aktiveras före jämförbara kompletta observationer.
+
+
+## Projektstyrning mot slutmålet – uppdatering 2026-11-22
+
+Slutmålet är en driftsäker och kommersiellt hållbar Skogskoll-tjänst för privata skogsägare: registrera fastighet/bevakningsområde, upptäcka och verifiera relevanta skogshändelser, matcha dem geografiskt, visa spårbar historik och – först efter godkända datakällor och verifierad baslinje – skicka valbara aviseringar.
+
+Arbetet styrs nu i fyra parallella men begränsade huvudspår:
+1. Tillförlitlig kärnbevakning av avverkningsanmälningar, samråd och utförda avverkningar.
+2. Gemensamt snapshot-/historikflöde med fullständighetsgrindar, manifest, proveniens och återställning.
+3. Produktionsverifiering av Skogskolls databas, autentisering, RLS, PostGIS och serverbaserad ingestion i separat testmiljö.
+4. Källspecifika rättighetsbesked för lagring, bearbetning, kommersiell användning och kundvisning.
+
+Projektets roadmap och backlogg är styrande planeringsunderlag; en merge eller lyckad teknisk körning innebär inte automatiskt produktions- eller kundberedskap. Se `PROJECT_ROADMAP.md`, `PROJECT_BACKLOG.md` och `PROJECT_STATUS.md`.
+
+Senast verifierad Gräsmyr-status 2026-11-22: PR [#514](https://github.com/dahlinrobert-lgtm/Skog/pull/514) rättade arkivrekonstruktionen så att `base_snapshot` följs explicit i stället för att anta föregående filnamn. PR:n mergades i `2ee3159902e70b6dc8c92598d852178d620a6ee5`; riktade arkiv-/evidenstester, full testsvit och audit passerade. Main-monitor-run [#45048859162](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45048859162) avslutades `success` efter 30m22s och samtliga steg passerade, inklusive `Analyze planned and completed changes` och data-PR-publicering. Efter körningen lästes 383 planerade snapshots utan oläsbara filer; 165 aktuella planerade objekt och 1 631 genomförda objekt analyserades. Planerade ID:n jämfördes mellan observationerna 16:42 och 17:20 UTC: exakt samma 165 ID:n återfanns. Analysrapporten rekonstruerade 381 genomförda arkiv, varav 370 jämförbara övergångar, 10 övergångar hoppades över på grund av saknat/ändrat query scope och 702 unika `new_completed_detection_overlap`-händelser återfanns. PR [#515](https://github.com/dahlinrobert-lgtm/Skog/pull/515) granskades och mergades 2026-11-22 i `db4aca33642812ee69a6bff5cf7083b50f320de6`.
+
+Detta verifierar att den korrigerade arkivkedjan når fram till den senaste kompletta observationen och återger historiska evidensövergångar som tidigare saknades. De 702 händelserna är satellitbaserade överlappskandidater för manuell granskning, inte bevis för utförd avverkning. Äldre övergångar med saknat/ändrat scope är fortsatt exkluderade (10 st); inga frånvaroslutsatser får dras från dem. Planerade ID:n matchar exakt, men separat ID-/manifestjämförelse av samtliga genomförda polygoner återstår innan hela 10 km-piloten godkänns. Ingen kundavisering eller frånvaroklassning aktiveras.
 
 
 ## Gräsmyr – jämförelse av genomförda polygoner efter PR #516 (2026-11-22)
@@ -986,38 +1056,129 @@ Efter PR [#516](https://github.com/dahlinrobert-lgtm/Skog/pull/516) gjordes en s
 
 Ingen kundavisering, frånvaroklassning eller ändring av källrättigheter följer av denna kontroll.
 
-## Övergripande mål: nationell insamling per relevant datakälla
 
-Skog ska på sikt ha en verifierad nationell insamling för varje relevant datakälla och separat produkt/lager, i den omfattning källan faktiskt erbjuder och tillåter. Nationell insamling är ett mål för dataplattformen – det innebär inte att varje källa automatiskt ingår i Skogskolls första kundprodukt.
+## Skogskoll Operations Center – daglig projektinventering (2026-11-22)
 
-Gräsmyr 10 km används som kontrollerad pilotgeografi för att verifiera metod, fullständighet, historik och drift. En lyckad pilot får inte beskrivas som nationell täckning. En nationell kartvy, katalogpost, metadata-probe eller ett enstaka urval räknas inte heller som fullständig nationell insamling.
+Den första automatiserade projektledarkontrollen är implementerad i det separata privata repot `dahlinrobert-lgtm/skogskoll-project-manager-history` genom PR [#43](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/43), mergad 2026-11-22 i commit `30052942d061c32fb41615328af60895b0384823`.
 
-### Nationell acceptansgrind per källa och produkt/lager
-1. **Omfattning:** dokumentera nationell geografi, tillgängliga objekt, tidsperiod, filter, undantag och källans egna begränsningar.
-2. **Fullständighet:** verifiera full paginering/uttagsmetod, stabila objekt-ID:n, unika poster och avstämning mot källans antal eller annan oberoende kontroll.
-3. **Proveniens:** spara original/snapshot, körnings-ID, tidpunkt, scope, antal, status och SHA-256 där det är relevant.
-4. **Historik:** bevara tidigare observationer; partial/failed körningar får inte ersätta senaste kompletta snapshot eller skapa falska borttagningar.
-5. **Jämförbarhet:** minst två kompletta jämförbara observationer innan förändringar, frånvaro eller nyhet tolkas.
-6. **Drift:** verifiera återkommande körning, felhantering, återhämtning, lagring och återställning.
-7. **Rättigheter:** bedöm separat teknisk åtkomst, lagring, bearbetning, kommersiell användning, kundvisning och vidare distribution.
+- Workflow: `.github/workflows/project-manager-inventory.yml` i det privata historikrepot.
+- Måltid: varje dag 07:00 Europe/Stockholm.
+- GitHub cron körs i UTC och triggar 05:00 samt 06:00 UTC; `scripts/check_local_schedule.py` tillåter endast den trigger som motsvarar 07 lokal tid. Enhetstester täcker UTC+1, UTC+2 och den trigger som ska hoppas över.
+- Inventeringen fortsätter använda `PROJECTS_READ_TOKEN` som read-only mot registrerade källrepon.
+- Ett centralt driftärende skapas/uppdateras i det privata historikrepot vid fel. Samma öppna ärende återanvänds; senare komplett lyckad inventering dokumenterar återhämtning och stänger ärendet.
+- Körningsunderlag laddas upp som artifact med 14 dagars retention. Ingen partiell körning får behandlas som komplett.
+- Workflowets `GITHUB_TOKEN` har `issues: write` i det privata historikrepot; inga skrivbehörigheter till Skog eller andra inventerade källrepon har lagts till.
 
-Täckning ska redovisas separat för varje lager. Exempelvis ska Skogsstyrelsens Samråd punkt-, linje- och polygonlager inte slås ihop till ett enda odifferentierat fullständighetsbesked. Trafikverkets olika produkter, Länsstyrelsernas olika tjänster och NVR:s olika dataset ska likaså hållas åtskilda.
+**Verifiering:** PR-CI för [#43](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/43) passerade både `unit-tests` och `synthetic-append-only`. Merge är verifierad. Den första faktiska schemalagda körningen har ännu inte inträffat/verifierats; kontrollera den 2026-11-23 kl. 07:00 svensk tid innan funktionen klassas som operativt verifierad.
 
-### Aktuell pilotstatus – Skogsstyrelsens planerade avverkningsanmälningar
+Uppföljande PR [#44](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/44) är också mergad. Den inkluderar misslyckad artifact-uppladdning i samma centrala driftlarm och korrigerar README/driftdokumentationens status efter merge.
 
-Den manuella fullständighetspiloten 2026-11-22 (Actions run #8) hämtade hela ID-inventeringen för Gräsmyr 10 km: ID:n före/efter 165/165, hämtade geometrier 165, unika ID:n 165, stabil ID-inventering under skanningen och complete_scan=true. Snapshot SHA-256: 21df361fbef8b0151e7a01e06d2377fe1f5cb42a1d5265217c1e7b7ea3d6bbee.
+Uppföljande PR [#45](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/45) är mergad. Projektregistret valideras nu fail-closed före API-anrop: icke-objekt, saknade fält, dubbletter och okända lifecycle-värden stoppar inventeringen i stället för att kunna ge en falskt komplett täckningsbild. Kandidatprojekt är fortsatt exkluderade. PR-CI:s Python-tester och synthetic-append-only-kontroller passerade.
 
-Snapshot och manifest arkiverades i PR #524, som mergades 2026-11-22. Detta verifierar en komplett pilotobservation i ett 10 km-område. Det verifierar inte nationell täckning eller förändringsanalys mellan två observationer.
+Uppföljande PR [#46](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/46) är mergad. Artefaktsteget använder nu `if-no-files-found: error`, så en utebliven inventeringsfil registreras som fel och hamnar i samma centrala driftärende i stället för att tyst ignoreras. PR-CI:s `unit-tests` och `synthetic-append-only` passerade.
 
-**Nästa steg:** ta en andra komplett jämförbar Gräsmyr-snapshot och granska därefter nationell uttagsdesign, kapacitet, paginering och belastning innan geografisk uppskalning. Fortsätt separat fullständighetskontroll av Samråds tre lager. Ingen källrätt eller kundvisningsrätt uppstår genom teknisk verifiering.
+PR [#47](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/47) är mergad. Dashboardens KPI för olösta avvikelser räknar nu även olösta schemalagda fel. Återhämtade fel visas separat och räknas inte som olösta; pågående schemalagda körningar visas i egen prioriterad sektion. PR-CI passerade.
 
-## Skogskoll – worker metadata och snapshot-envelope-persistens (mergad i main via PR #538)
+Nästa steg: verifiera första schemalagda inventering, artifact, tidsgrind och central issue-hantering. Ingen Azure-publicering, historikpersistens eller kundavisering aktiveras av denna implementation.
 
-ArcGIS-adapterns metadatafunktion är nu kopplad till worker/store-flödet. Metadata hämtas och valideras före scan-start, lagras tillsammans med run-/scan-identiteten och jämförs vid återupptagning. En ändrad metadataidentitet avslutar den gamla sessionen i stället för att blanda två olika query-/schemaförutsättningar.
+## Nationell insamling – övergripande projektmål (beslut 2026-11-22)
 
-Migration 005 inför ett internt snapshot_envelopes-register. Det återanvänder poll_runs och scan_sessions, medan envelope-posten bevarar snapshot-ID, käll-/produkt-/lageridentitet, fångsttid, status, coverage, schema-/identitetsversion, comparability key, rights-status och full JSON-envelope. Registrering kräver terminala körningsposter och validerar att metadata motsvarar det som sparades vid scan-start. RLS är aktiverat utan kundpolicyer.
+**Mål:** För varje relevant och registrerad datakälla ska Skog utreda, bygga och verifiera en insamling med nationell geografisk täckning där källan erbjuder sådan täckning och där tekniska villkor och rättigheter medger det. Gräsmyr är en pilotgeografi för kvalitetssäkring, inte slutlig geografisk målbild.
 
-Detta är en intern proveniens- och jämförbarhetsmekanism, inte en kundfeed. PR #538 är mergad till `main` (merge commit `38f2474ff75fc5d34dc491da059178c266590b58`). CI passerade: 85/85 UI-tester, begränsad read-only source probe (300/300 unika ID:n) samt migration 005 och SQL-smoketest i disponibel PostgreSQL/PostGIS. Ingen live Supabase-anslutning eller produktionsmigration har gjorts. Livehämtning av den nya metadatafunktionen mot ArcGIS återstår. Kundvisning för Skogsstyrelsens avverkningsanmälningar inväntar fortsatt lagerkontroll enligt källstatusrapporten; teknisk persistens ger inte kundvisningsrätt.
+Nationell täckning ska redovisas separat per källa och produkt/lager. Katalogposter, nationella kartvyer, metadata-prober eller lyckade regionala piloter räknas inte som nationell insamling.
+
+Gemensamma acceptanskriterier per källa/lager:
+- dokumenterad källomfattning, geografi, objekt-/tidsomfång och eventuella exkluderingar,
+- komplett paginering eller annan verifierad uttagsmetod, stabila ID:n och avstämning av antal/täckning,
+- manifest med källa, produkt/lager, körnings-ID, tidpunkt, status, scope, antal och SHA-256 där relevant,
+- fail-closed publicering: partial/failed körning får inte ersätta senaste kompletta observation eller skapa borttagningsslutsatser,
+- återkommande körningar och minst två kompletta, jämförbara observationer innan förändringsklassning,
+- separat bedömning av teknisk åtkomst, lagring, bearbetning, kommersiell användning och kundvisning.
+
+**Senaste verifierade framsteg:** Skogsstyrelsens planerade avverkningsanmälningar har en komplett read-only Gräsmyr 10 km-snapshot från 2026-11-22. 165/165 ID:n och geometrier stämdes av, ID-inventeringen var stabil under körningen, complete_scan=true, och snapshoten arkiverades genom PR #524 (mergad). Detta är endast en verifierad pilotobservation – inte nationell täckning och ännu inte två observationer för förändringsanalys.
+
+**Nästa steg:** genomföra en andra komplett jämförbar Gräsmyr-observation; därefter designa nationell insamling med hänsyn till källans maximala uttagsmängd, begränsningar, paginering, belastning och lagringsvolym. Samråd ska verifieras separat för punkt-, linje- och polygonlager. Ingen kundvisning eller avisering följer av teknisk insamling.
+
+## 2026-11-23 – PM-022 adaptersteg och metadatarevision
+
+PR [#531](https://github.com/dahlinrobert-lgtm/Skog/pull/531) är mergad; sex adaptertester samt PR-kontrollerna customer UI tests och source probe passerade. PR [#532](https://github.com/dahlinrobert-lgtm/Skog/pull/532) uppdaterade denna överlämning och är mergad.
+
+Metadatarevision mot `data-platform/config/sources.yml`, `skogskoll/src/supabase-adapters.mjs`, `skogskoll/src/observation-core.mjs` och `skogskoll/src/scan-worker-core.mjs` visar: källregistret har source_id/provider/access_method/connector/cadence/geography och villkorad rights-status, men saknar explicita snapshotfält för product, layer, coverage_key, schema_version och identity_version. Worker-adaptern pekar på Skogsstyrelsens ArcGIS MapServer layer 0, frågar `where=1=1`, hämtar hela attribut/geometri i EPSG:4326 och använder OBJECTID (med GeoJSON id-varianter) som stabil source_id. `normalizeFeature` hash:ar kanoniserade properties + geometry; mottaget datum `Inkomdatum` är inte verifierat publicerings-/ändringsdatum. Detta är kodverifierade observationer, men de versionsstyrda metadataidentiteterna är ännu inte beslutade. `coverage_key` bör inte hårdkodas som "Sweden" enbart från källregistrets geography; den behöver representera den faktiska query/scope-semantiken. Nästa steg: definiera explicit, versionsstyrd metadata för denna exakta workerkonfiguration och tester för att ändringar i endpoint/lager/query/schema/identitet ger ny jämförelsebas.
+
+## Produktutvecklingsprincip – iterativ kundupplevelse
+
+Skogskolls webb/app ska kunna itereras ofta utan att dataplattformen behöver ändras. UI/navigation/designsystem hålls frikopplade från worker, DB och rättighetslogik via stabila kontrakt och klientgräns. Bygg små vertikala, reversibla steg; prototypa med syntetiska data; testa centrala uppgifter, responsivitet och tillgänglighet; använd manuell UX-feedback utöver CI. Webb först och eventuell PWA/native app efter verifierat behov. Detaljerade regler finns i `PROJECT_MANAGER_RULES.md` avsnitt 4B och PM-021 i `PROJECT_BACKLOG.md`.
+
+
+PR [#531](https://github.com/dahlinrobert-lgtm/Skog/pull/531) är mergad till `main` (merge commit `3db38bd8198eefc8c57d572e39663fe4963c362a`). Den rena adaptern `skogskoll/src/snapshot-envelope-adapter.mjs` mappar befintliga `poll_runs` + `scan_sessions` till change-feed-kontraktets snapshot-envelope. PR #535 är mergad (merge commit `429c15a000bdbe22f80275b2e55c042c82b30400`) och dess customer UI-test passerade. Jämförbarhetsnyckeln omfattar source, product, endpoint, layer, query definition, coverage, schema och identity version. Metadata måste vara explicit; saknad metadata kan inte ge complete. `customer_visibility` defaultar till `not_assessed`. Ingen DB-migration, ingestion, kundfeed eller avisering har aktiverats.
+PR [#534](https://github.com/dahlinrobert-lgtm/Skog/pull/534) är mergad (merge commit `65f3ba9deea95e7ae781926ee807a7a605455a8e`) och `Skogskoll customer UI tests` passerade. Designagentens mandat och granskningsprocess är dokumenterade i `docs/SKOGSKOLL_DESIGN_AGENT.md` och `PROJECT_MANAGER_RULES.md` avsnitt 4C. Agenten är fortfarande en dokumenterad arbetsroll, inte en autonom tekniskt driftsatt agent.
+
+**PM-022 status efter PR #538:** metadata är nu kopplad till worker/store-flödet och migration 005 är mergad i `main`. `runScanBatch` hämtar och fail-closed-validerar metadata före scan-start; metadataidentiteten sparas med run-/scan-sessionen och jämförs vid återupptagning. Terminala körningar mappas till det oföränderliga `snapshot_envelopes`-registret. Fullständighetsräkning och `captured_at` kontrolleras även av registrerings-RPC:n. CI för PR #538 passerade: 85/85 UI-tester, read-only probe 300/300 unika ID:n i en begränsad sample och migration 005/SQL-smoketest i disponibel PostgreSQL/PostGIS. Live Supabase-migration och liveanrop av metadatafunktionen mot ArcGIS är inte verifierade.
+
+## 2026-11-23 – Designagent för iterativ produktutveckling
+
+PM-028 har lagts till som styrningsuppgift. En separat designagent föreslås som produktdesigner/UX-granskare för Skogskolls webb och mobil webb, med eventuell PWA/native app först efter verifierat behov. Uppdrag, arbetsmodell, granskningsformat och mandatgränser finns i `PROJECT_MANAGER_RULES.md` avsnitt 4C. Agenten är i detta skede en dokumenterad arbetsroll/instruktionsspecifikation, inte en tekniskt driftsatt autonom agent. Den ska föreslå och granska; mänskliga användartester och projektledarens godkännande kvarstår.
+
+**Nästa steg:** använd designagentens granskningsmodell i PM-021:s första konkreta UI-iteration. Välj en avgränsad vy eller användaruppgift, dokumentera nuläge och testuppgift, ta fram designförslag och granska innan implementation. Håll UI-iterationer separata från PM-022:s snapshotmetadata-/jämförbarhetsarbete.
+
+
+## 2026-11-23 – Designagent för iterativ produktutveckling
+
+PM-028 har lagts till som styrningsuppgift. En separat designagent föreslås som produktdesigner/UX-granskare för Skogskolls webb och mobil webb, med eventuell PWA/native app först efter verifierat behov. Uppdrag, arbetsmodell, granskningsformat och mandatgränser finns i `PROJECT_MANAGER_RULES.md` avsnitt 4C. Agenten är i detta skede en dokumenterad arbetsroll/instruktionsspecifikation, inte en tekniskt driftsatt autonom agent. Den ska föreslå och granska; mänskliga användartester och projektledarens godkännande kvarstår.
+
+**Nästa steg:** använd designagentens granskningsmodell i PM-021:s första konkreta UI-iteration. Välj en avgränsad vy eller användaruppgift, dokumentera nuläge och testuppgift, ta fram designförslag och granska innan implementation. Håll UI-iterationer separata från PM-022:s snapshotmetadata-/jämförbarhetsarbete.
+
+
+## 2026-11-22 – Metadataidentitet från Skogskoll ArcGIS-worker
+
+En separat implementation på branchen `feat/skogskoll-arcgis-snapshot-metadata` lägger till `source.getSnapshotMetadata()` i den befintliga ArcGIS-källadaptern.
+
+- Produkt-ID är explicit konfigurerat som `harvest_notifications`; endpoint och MapServer/FeatureServer-lagernummer härleds från den faktiska adapterkonfigurationen.
+- Query-definitionen beskriver samma ofiltrerade feature-query som `getPage`: `where=1=1`, alla attribut, geometri, EPSG:4326, GeoJSON och sortering på det metadatahämtade OID-fältet. Paginering (`resultOffset`/`resultRecordCount`) exkluderas eftersom den inte ändrar den logiska mängden.
+- `coverage_key=unfiltered-layer-query-v1` betyder endast att queryn saknar attribut-/geografiskt filter. Det är **inte** ett påstående om nationell täckning eller fullständighet.
+- `schema_version` är SHA-256 över kanoniserad ArcGIS-fältmetadata, geometri-typ/dimensioner och spatialreferensinformation.
+- `identity_version` identifierar det metadatahämtade ArcGIS OID-fältet och konverteringen till strängbaserat GeoJSON feature-id. Den påstår inte att OID är permanent stabilt över tid.
+- `customer_visibility` är fortsatt `not_assessed`; `rights_evidence_ref` är null. Metadatafunktionen skapar inga rättigheter.
+
+Metadatafunktionen var först fristående i PR #537 och kopplades därefter in i worker/store-flödet genom PR #538. PR #538:s implementation och migration 005 är mergade. Liveanrop av `getSnapshotMetadata()` mot ArcGIS metadata är fortfarande inte verifierat; metadataidentiteterna testades med mockad metadata. Den begränsade read-only-proben är inte ett fullständighetsbevis.
+
+## 2026-11-23 – PM-022 worker-/snapshotregisterintegration (PR #538 mergad)
+
+PR #537 är mergad i main (merge commit 8ad923d9d4f5b2ef3b4e995c0b9aa15035e8256a). Nästa integrationssteg finns på branchen feat/skogskoll-worker-snapshot-envelope-integration:
+
+- runScanBatch hämtar och validerar metadata från samma ArcGIS-source-adapter innan scan startar. Ofullständig metadata stoppar körningen före databasallokering.
+- Metadata skrivs vid scan-start till både poll_runs.diagnostics.snapshot_metadata och scan_sessions.diagnostics.snapshot_metadata. Den följer den ursprungliga scan-sessionen, inte varje workflowförsök.
+- Återupptagning jämför kanoniserad metadata mot den sparade identiteten. Ändrad endpoint/query/schema/identitet gör att den gamla sessionen failas och en ny startas; redan committade observationer och historikrader bevaras.
+- Migration 005 skapar det worker-only, append-only snapshot_envelopes-registret och RPC:n skogskoll_register_snapshot. Endast terminala scan-/run-poster kan registreras. En komplett envelope kräver fortfarande full count/offset/seen-ID-avstämning.
+- Efter lyckad eller fatal avslutad scan läser store tillbaka run/session, mappar via mapWorkerScanToSnapshotEnvelope och registrerar envelope idempotent. En separat pending-RPC hittar terminala sessioner där registrering saknas; nästa workerstart försöker registrera dem igen efter ett transient registreringsfel. Saknad metadata ger inget snapshot; felaktig envelope stoppar registreringen.
+- Kundvisning är fortsatt not_assessed, rättighetsevidens null. Ingen alert, kundfeed, schemalagd ingestion eller live-databasändring aktiveras av PR:n.
+
+**Slutlig verifiering på PR-head 72c02f9c9ca293426335ee819f7e4e7584cf4e54:** customer UI-tests passerade 85/85 (run 45079711302); source probe passerade (run 45079711280) med 300/300 unika ID:n, 0 dubbletter och 0 saknade ID:n av källans rapporterade 132 589 (complete_scan=false). Databastesterna passerade (run 45079711277): migration 005 applicerades i disponibel PostgreSQL/PostGIS och både PostGIS-matchning samt transaktionellt ingestion-/snapshot-smoketest passerade med rollback, inklusive kontroll av captured_at mot persistad sluttid. Source-proben anropar inte getSnapshotMetadata mot live metadata; metadatafunktionen testas med mockad ArcGIS-metadata. Ingen live Supabase-anslutning eller produktionsmigration har gjorts. Källstatusrapporten ändras inte eftersom rättighets-/kundvisningsstatus är oförändrad.
+
+**Verifiering på PR-head 7a7531de245d6ec87d4cb7f0e1d0ff530322fc33:** customer UI-tests passerade 85/85 ([run 45079498457](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45079498457)); source probe passerade ([run 45079498474](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45079498474)) med 300/300 unika ID:n, 0 dubbletter och 0 saknade ID:n av källans rapporterade 132 589. Proben var avsiktligt begränsad (complete_scan=false). Databastesterna passerade ([run 45079498504](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45079498504)): migration 005 applicerades i disponibel PostgreSQL/PostGIS och både PostGIS-matchning samt transaktionellt ingestion-/snapshot-smoketest passerade med rollback. Source-proben anropar inte den nya getSnapshotMetadata-funktionen mot live metadata; den funktionen testas med mockad ArcGIS-metadata. Ingen live Supabase-anslutning eller produktionsmigration har gjorts. Källstatusrapporten ändras inte eftersom rättighets-/kundvisningsstatus är oförändrad.
+
+**Historiskt nästa steg – ersatt:** verifieringen i disponibla Supabase-testmiljön har genomförts och utökats med migration 006 och privilegiekontroller enligt avsnittet nedan. Återstående steg är en kontrollerad worker smoke-test i `skogskoll-test`, efter att nödvändiga GitHub Actions-secrets och en manuell, strikt avgränsad körväg har etablerats. Livehämtning av ArcGIS-lagermetadata read-only ska ingå som första kontroll. Produktionsmigration, schemalagd ingestion, full nationell scan, kundfeed och avisering kräver separata beslut och godkännanden.
+
+
+## 2026-11-23 – Supabase-test behörighetsrevision och migration 006
+
+En separat Supabase-testinstans `skogskoll-test` har skapats av användaren i region West EU (Ireland), Free/Nano. Användaren rapporterar att `schema.sql` och migrationerna 002–005 har körts. Read-only objektinventering i Supabase visade de sju förväntade tabellerna och åtta RPC-funktionerna; RLS var aktiverat på samtliga sju inventerade tabeller. Två SQL-integrationstester kördes manuellt i testprojektet och användaren visade `Success. No rows returned`: PostGIS-matchning och atomisk ingestion/snapshot-smoketest. Dessa resultat är användarrapporterade skärmbildsverifieringar, inte en oberoende anslutning från GitHub Actions till Supabase.
+
+Behörighetsrevisionen visade att `anon`, `authenticated` och `service_role` saknade direkta tabellprivilegier. Kodgranskning av `skogskoll/src/supabase-adapters.mjs` på main visade att workeradaptern gör direkta REST-SELECT på `scan_sessions` och `poll_runs`, medan skrivningar sker via befintliga SECURITY DEFINER-RPC:er. Grundschemat har redan ägarbaserade RLS-policyer för `watch_areas`, `alert_events` och `push_subscriptions`, men saknade explicita GRANTs.
+
+**Föreslagen migration 006** finns på branchen `fix/skogskoll-explicit-api-grants-rls-20261123`:
+- `skogskoll/db/migrations/006_explicit_api_grants.sql`: authenticated får CRUD på egna watch areas och push subscriptions via befintliga RLS-policyer, SELECT på egna alert events, och endast service_role får direkt SELECT på poll_runs/scan_sessions. Övriga interna tabeller och snapshot_envelopes förblir utan direkt API-åtkomst. Service_role får inte direkta tabellskrivningar.
+- `skogskoll/db/tests/api-grants-rls.sql`: testar privilegier, ägarisolering, push-sekvensbehörighet och workerläsning i transaktion med ROLLBACK.
+- `.github/workflows/skogskoll-db-test.yml`: applicerar migration 006 och kör det nya RLS-testet i den befintliga disponibla PostGIS-testdatabasen.
+
+Historisk statusnotering från före PR #540/#541; aktuell status dokumenteras i avsnittet **Supabase-test migration 006 och RPC-behörigheter verifierade** nedan. Migration 006 är nu mergad och användaren har installerat den i `skogskoll-test`. Ingen worker är ännu ansluten och ingen ingestion, kundfeed eller avisering är aktiverad.
+
+
+### CI-fel och korrigering i PR #540 (2026-11-23)
+
+Första CI-körningen för migration 006 stoppade i steget som skapar den minimala Supabase-kompatibla auth-miljön. Felet låg i test-workflowens SQL-definition av `auth.uid()`: dollarquoting-blocket hade blivit felaktigt återgivet som en ensam `$`, så PostgreSQL kunde inte parsa funktionen. Det var ett fixture-/workflowfel före applicering av schema och migrationer; det gav alltså inget resultat om migration 006 eller RLS-testets funktion.
+
+Workflowet har korrigerats på PR #540:s branch genom att använda en vanlig citerad SQL-funktionskropp i stället för dollarquoting. Ny CI körs på commit `a7a1634081ac9f7048b98f991c9fdb1a20ea5e65`. Vid dokumentationstillfället är databas-, UI- och source-probe-workflows startade men ännu inte färdiga. Föregående source probe och UI-test passerade; databasjobbet på föregående commit misslyckades i auth-fixture-steget.
 
 
 ## 2026-11-23 – Supabase-test migration 006 och RPC-behörigheter verifierade
@@ -1037,432 +1198,1419 @@ Tidigare manuellt visade resultat i samma testinstans: objektinventering med sju
 
 **Nästa steg:** förbered en isolerad worker smoke-test mot `skogskoll-test` med en separat testidentitet/secret. Bekräfta först att befintligt workflow och adapter kan återanvändas, att Supabase URL och service_role secret finns som GitHub Actions secrets (hemligheten får aldrig visas eller läggas i Git), och kör därefter en liten, uttryckligen avgränsad testkälla. Kontrollera RPC start/commit/finish samt snapshotregistrering och att inga kundaviseringar skapas. Håll nationell insamling avstängd.
 
-## Skogskoll – isolerat syntetiskt worker-smoketest (förberett 2026-11-23)
 
-Workerflödet återanvänder `runScanBatch` och den befintliga Supabase-adaptern. En identitetsinkonsekvens har rättats: normaliserade observationsposter binds nu till den injicerade källans `source.key`, så att en syntetisk testkälla inte kan skriva poster under Skogsstyrelsens produktionsidentitet. Standardkällan behåller sin befintliga identitet.
+## 2026-11-23 – Skogskoll live metadata och Supabase-anslutningsgrind
 
-Det manuella testet använder den reserverade identiteten `skogskoll:synthetic:worker-smoke-test`, två fasta fixture-ID:n och en syntetisk metadataendpoint under `.invalid`. Det utför start, en atomisk sidcommit, finish och snapshot-envelope-registrering i `skogskoll-test`. Workflowet kräver explicit manuell bekräftelse och får aldrig köras mot produktion.
+PR [#543](https://github.com/dahlinrobert-lgtm/Skog/pull/543) är mergad. Det befintliga sex-timmarsworkflowet `.github/workflows/skogskoll-source-probe.yml` har utökats med `skogskoll/scripts/probe-worker-metadata.mjs`. Skriptet anropar den riktiga `createArcGisSource().getSnapshotMetadata()` mot Skogsstyrelsens ArcGIS layer 0, kontrollerar obligatoriska metadatafält och fail-closed-värden för rättighet/kundvisning och sparar en separat rapport i samma artifact. PR-körning #283 och main-körning #284 passerade. Main-run [#45223866754](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45223866754) verifierar både den befintliga read-only-källproben och live metadata-adaptern. Inga Supabase-hemligheter används, inga databasoperationer utförs och ingen ingestion eller avisering sker.
 
-Detta är beständiga testskrivningar, inte en rollback-transaktion. Testets poll runs, scan sessions, seen IDs, observations, historikrader och immutable snapshot envelopes behålls för spårbarhet. Ingen automatisk radering görs. Ingen ArcGIS-hämtning, kundmatchning, kundfeed eller avisering ingår. Livekörningen är ännu inte genomförd.
+Körning [#282](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45222656938) passerade samtliga steg. Artifacten visade 132 777 rapporterade objekt och en begränsad sample på 300/300 unika ID:n, 0 dubbletter och 0 saknade ID:n; `complete_scan=false`. Artifacten innehöll samtidigt `max_source_date=2026-11-23T17:41:09Z` trots att `checked_at=2026-11-23T17:00:03Z`. Samma maxdatum återkom i PR-körning #283 och main-körning #284, vars kontroller gjordes omkring 17:05 respektive 17:06 UTC. Detta är en observerad avvikelse i fältet `Inkomdatum`; dess orsak och semantik är inte fastställda. Behandla inte värdet som publiceringsdatum eller verifierad händelsetid. Följ upp med en oberoende observation och källsemantisk kontroll.
 
-## 2026-11-23 – Syntetiskt worker-smoketest mergat
+**Nästa tekniska steg:** PR [#544](https://github.com/dahlinrobert-lgtm/Skog/pull/544) är mergad och har infört ett separat manuellt workflow `.github/workflows/skogskoll-supabase-connection-check.yml`. Det är avsiktligt separat från det schemalagda publika source-probe-workflowet eftersom det använder `SUPABASE_SERVICE_ROLE_KEY`. Kontrollskriptet gör endast HTTPS REST-SELECT med `select=id&limit=1` mot `scan_sessions` och `poll_runs`; det skriver aldrig ut hemligheter eller svarsdetaljer och gör inga RPC-/databasskrivningar. PR-CI passerade. Nästa steg är att användaren manuellt startar workflowet och verifiera att de användarskapade GitHub Actions-secrets fungerar. Detta verifierar endast autentisering och de två SELECT-behörigheterna – inte skrivande RPC:er eller worker-ingestion.
 
-PR [#551](https://github.com/dahlinrobert-lgtm/Skog/pull/551) är mergad till main i commit `15380835ff6488393738c0552ba8ef5ddc1d4d5f`. Både [customer UI tests #45254523110](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45254523110) och [source probe #45254522745](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45254522745) passerade på PR-committen.
-
-Workflowet och skriptet finns nu på main. De kräver manuell dispatch och explicit bekräftelse, använder endast syntetiska fixtures och har en separat kontroll som låser Supabase API-host till det verifierade `skogskoll-test`-projektet. Det livebaserade worker-testet är ännu inte kört; därför är RPC start, atomisk sidcommit, finish och snapshot-envelope-registrering via den verkliga adaptern ännu inte verifierade.
-
-Nästa steg är att inhämta uttryckligt godkännande innan workflowet startas. Testet skapar beständiga syntetiska poster i testdatabasen och raderar dem inte. Ingen produktionsskanning eller kundavisering ingår.
-
-## 2026-11-23 – Live syntetiskt worker-smoketest passerat
-
-GitHub Actions [körning #45259733480](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45259733480) genomfördes på `main` och avslutades `completed/success`. Workerresultatet var `complete`, med två hämtade syntetiska poster på en sida (`fetchedCount=2`, `pagesFetched=1`). Källidentitet: `skogskoll:synthetic:worker-smoke-test`; fixture: `skogskoll-worker-smoke-v1`; scan ID: `1a53c3b2-fad4-47d1-afb4-9340dc50f15c`.
-
-Detta verifierar workerflödet mot det dedikerade Supabase-testprojektet med syntetisk källa och befintlig adapter/RPC-kedja för snapshotregistrering, start, atomisk sidcommit och finish. Loggen anger `alertsEnabled=false` och `productionSourceUsed=false`. Inga ArcGIS-anrop eller kundaviseringar ingick.
-
-Testdata behålls avsiktligt. Oberoende read-only kontroll av de enskilda databastabellerna och snapshot-envelope i Supabase återstår; workflowets lyckade workerresultat är inte i sig en separat SQL-inventering.
-
-Nästa steg: inspektera scan ID och de två stabila fixture-ID:na i Supabase-testprojektet, verifiera observationer/historikrader samt envelope-status och bedöm därefter idempotens vid omkörning. Produktionsingestion och kundaviseringar förblir avstängda.
+**Viktiga gränser:** ingen live Supabase-anslutning är ännu bekräftad från GitHub Actions. Ingen scan har startats, ingen observation har skrivits, ingen snapshot-envelope har registrerats och inga kundaviseringar har skickats. Kundvisning för avverkningsanmälningar är fortsatt `not_assessed`/inväntar lagerkontroll enligt källstatusrapporten. Produktionsanslutning och nationell ingestion är fortsatt avstängda.
 
 
-## 2026-11-23 – Read-only SQL-verifiering för syntetiskt worker-test
+## 2026-11-23 – Supabase read-only connection check: URL endpoint failure
 
-Migration 006 ger medvetet service_role direkt SELECT endast på `scan_sessions` och `poll_runs`. Direktläsning av observations-, historik-, seen-ID- och snapshot-envelope-tabellerna är spärrad. Därför kan Actions-loggen inte ensam ge en oberoende inventering av samtliga skrivna rader.
+Manuell workflow-körning [#45225415712](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45225415712) misslyckades i skriptet `skogskoll/scripts/probe-supabase-connection.mjs`. Jobbloggen visar att både `SUPABASE_URL` och `SUPABASE_SERVICE_ROLE_KEY` injicerades i steget (GitHub maskerar värdena), men första REST-anropet gav HTML från Supabase Studio (`<!DOCTYPE html>`) i stället för JSON. Node kastade `SyntaxError: Unexpected token '<'` när svaret parsades. Detta talar starkt för att `SUPABASE_URL` är dashboard-/fel URL eller på annat sätt inte pekar på projektets REST API. Det avslöjar inte vilket konkret värde som finns i secret. Det är inte verifierat att REST-autentisering eller tabellbehörighet fungerade.
 
-En SELECT-only kontrollfråga har lagts till i `skogskoll/db/diagnostics/verify-synthetic-worker-smoke.sql`. Den kontrollerar scan ID, poll run, de två syntetiska observations-ID:na, seen-ID-ledger, historikrader, snapshot envelope och antal. Den ska köras i Supabase SQL Editor mot `skogskoll-test` och gör inga ändringar.
+PR [#546](https://github.com/dahlinrobert-lgtm/Skog/pull/546) är mergad (merge commit `86a4f222ee14ea67240697b7052f135ddb5e87c1`). Kontrollskriptet validerar nu att `SUPABASE_URL` är en HTTPS-origin med standardhost `*.supabase.co`, utan path/query/fragment, kontrollerar svarens Content-Type före JSON-parsning och visar säkra diagnostikfält utan att skriva ut nyckel, full URL eller response body. PR-CI passerade. En ny körning av Supabase-anslutningsworkflowet har ännu inte utförts efter korrigeringen.
+
+**Användaråtgärd före nästa test:** öppna Supabase-projektet `skogskoll-test`, gå till Project Settings → API och kopiera projektets **Project URL** (API URL), normalt `https://<project-ref>.supabase.co`. Uppdatera GitHub repository secret `SUPABASE_URL` i Skog-repot med exakt den adressen, utan `/dashboard`, extra sökväg eller snedstreck utöver eventuell avslutande slash. Låt `SUPABASE_SERVICE_ROLE_KEY` vara oförändrad om den kommer från samma projekt; verifiera i så fall endast att den är testprojektets service_role-nyckel. Visa eller skicka inte nyckelvärdet i chatt eller logg.
+
+Efter uppdateringen körs det manuella workflowet `.github/workflows/skogskoll-supabase-connection-check.yml` igen. En godkänd körning verifierar endast service-role REST-auth och read-only SELECT på `scan_sessions` och `poll_runs`; den verifierar inte skrivande RPC eller ingestion. Fortsatt inga scans, observation writes, snapshot registrations, produktionsanslutningar, kundfeed eller aviseringar före separat steg och godkännande.
+
+## 2026-11-23 – Supabase read-only connection check: successful authentication
+
+Manuell workflow-körning [#45228866495](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45228866495), run #3, avslutades `completed/success` på main-commit `86a4f222ee14ea67240697b7052f135ddb5e87c1`. Jobbloggen verifierar att `SUPABASE_SERVICE_ROLE_KEY` autentiserar mot projektets REST API och att båda read-only-anropen lyckades:
+- `scan_sessions`: HTTP-success, JSON, 0 exempelrader returnerade.
+- `poll_runs`: HTTP-success, JSON, 0 exempelrader returnerade.
+
+Detta bekräftar fungerande GitHub Actions → Supabase REST-anslutning och de två SELECT-behörigheterna. Noll returnerade exempelrader är förenligt med att testdatabasen ännu saknar workerposter. Körningen utförde endast GET/SELECT; inga RPC-anrop, tabellskrivningar, scan-sessioner, observationer, snapshot envelopes eller kundaviseringar skapades.
+
+Den tidigare misslyckade körningen #45225415712 och 401-körningen #45228136142 är historiska felsökningsresultat. Den senare returnerade HTTP 401 för `scan_sessions`; efter korrigering av `SUPABASE_SERVICE_ROLE_KEY` passerade körning #3. Hemlighetens värde har inte lästs ut eller loggats.
+
+**Aktuell verifierad status:** Supabase testprojektets read-only REST-anslutning fungerar från GitHub Actions. Skrivande RPC från worker, atomiskt page commit, finish, snapshot-envelope-registrering och end-to-end workerflöde är fortfarande inte verifierade. Ingen riktig ArcGIS-skanning, nationell ingestion, produktionsanslutning, kundfeed eller kundavisering har startats.
+
+**Nästa steg:** granska aktuell workeradapter och samtliga migrationer på main. Utforma därefter ett separat, syntetiskt worker-smoketest med tydligt isolerad testidentitet och verifierad återställnings-/städstrategi. Testet ska omfatta start, sidcommit, finish och snapshotregistrering utan att använda produktionskällans identitet eller skapa kundaviseringar. Kör inte `run-scan` mot den riktiga ArcGIS-källan som anslutningstest.
+
+## 2026-11-23 – Synthetic Supabase worker smoke test prepared
+
+The worker/store review confirmed that the existing `runScanBatch` orchestration and `createSupabaseStore` adapter can be reused for a synthetic integration test. A source-identity mismatch was found: `runScanBatch` loads/allocates a scan using `source.key`, while `normalizeFeature` previously stamped every normalized observation with the fixed production `SOURCE_ID`. The worker now explicitly binds normalized records to the injected source identity; the production ArcGIS source continues to use the existing `SOURCE_ID`.
+
+A dedicated manual workflow and fixture script are prepared on branch `feat/synthetic-supabase-worker-smoke-20261123`. The workflow requires an explicit boolean confirmation before any job runs and uses the existing Supabase secrets. The fixture uses the reserved source key `skogskoll:synthetic:worker-smoke-test`, two fixed synthetic IDs, a `.invalid` metadata endpoint and one bounded page. It does not call ArcGIS, customer matching, alert or notification code.
+
+**Important persistence boundary:** this is a real write test, not a rollback test. The SQL RPCs commit each operation independently through PostgREST. Synthetic poll runs, scan sessions, seen IDs, observations, initial history rows and immutable snapshot envelopes are retained in `skogskoll-test` for audit; the workflow deliberately does not delete them. Repeated runs reuse the same fixture source and IDs, so they do not create a new observation identity set each time. Do not point this workflow at production.
+
+Local automated tests cover the source-identity binding. The live Supabase workflow has not been run. A successful run will verify the existing adapter's start, atomic page commit, finish and snapshot registration against the test project; it will not verify ArcGIS ingestion, production, customer visibility or notifications.
+
+**Next step:** review and merge the PR after CI; then manually dispatch the synthetic workflow with confirmation only after verifying that `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` still point to `skogskoll-test`. Inspect the resulting synthetic records and envelope before any further worker expansion.
+
+## 2026-11-23 – Synthetic worker smoke test merged; CI green
+
+PR [#551](https://github.com/dahlinrobert-lgtm/Skog/pull/551) was merged to main in commit `15380835ff6488393738c0552ba8ef5ddc1d4d5f`. The `Skogskoll customer UI tests` run [#45254523110](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45254523110) and `Skogskoll source probe` run [#45254522745](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45254522745) both completed successfully on the PR head.
+
+The merged implementation includes the source-identity binding fix, regression test, a manually dispatched synthetic worker workflow and a fixture script restricted to the verified test-project API host `jdfekakdxmltaccslrkp.supabase.co`. The workflow requires `confirm_synthetic_write=true`; the script independently requires `SKOGSKOLL_ENABLE_SYNTHETIC_SMOKE_TEST=YES` and the exact test API hostname.
+
+**Live status:** the synthetic Supabase worker workflow has not yet been dispatched. Thus worker RPC start, atomic page commit, finish and snapshot-envelope registration through the real Supabase adapter remain unverified. No synthetic database writes have been made by this workflow. No production ArcGIS scan or customer notification has been run.
+
+**Next step:** obtain explicit confirmation before dispatching the workflow because it creates durable test records (poll run, scan session, seen IDs, observations/history and snapshot envelope) in `skogskoll-test`. These records are intentionally retained, not rolled back or deleted. After a confirmed run, inspect the records and envelope before planning any broader integration test.
+
+## 2026-11-23 – Syntetiskt worker-smoketest genomfört med framgång
+
+GitHub Actions-körning [#45259733480](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45259733480) kördes manuellt (`workflow_dispatch`) på `main`, commit `a29bf69e6b2ede4997ab233abcea45ea1a2132b7`. Workflow och enda jobbet `synthetic-worker-smoke` avslutades `completed/success`; steget `Run isolated synthetic worker against Supabase test project` passerade.
+
+Jobbloggen visar att `run-synthetic-worker-smoke-test.mjs` kördes med testprojektets GitHub Actions-secrets (värden maskerade) och gav `status=complete`, `fetchedCount=2`, `pagesFetched=1`, `pagesExpected=1`, källa `skogskoll:synthetic:worker-smoke-test`, fixture `skogskoll-worker-smoke-v1`, `alertsEnabled=false` och `productionSourceUsed=false`. Worker-resultatet innehåller scan ID `1a53c3b2-fad4-47d1-afb4-9340dc50f15c`.
+
+**Verifierat:** den verkliga worker-orchestreringen och Supabase-adaptern genomförde en komplett syntetisk körning med två fixtureposter på en sida. Genom kodgranskning av den version som kördes framgår att adaptern använder RPC:erna `skogskoll_register_snapshot`, `skogskoll_start_scan`, `skogskoll_commit_page` och `skogskoll_finish_scan`; ett komplett resultat kräver att workerflödet når finish efter full täckning. Detta verifierar inte ArcGIS, produktionskälla, kundmatchning, kundvisning eller aviseringar.
+
+**Databasinsynens begränsning:** workflowlogg/resultat bekräftar worker-resultatet men innehåller inte en separat efterföljande SQL-inventering av alla lagrade rader. Skrivflödet ska betraktas som genomfört via adaptern, medan oberoende kontroll av varje tabellrad och snapshot-envelope i Supabase Dashboard/SQL ännu återstår.
+
+Testet behåller de syntetiska poll runs, scan session, seen IDs, observations, historikrader och snapshot envelope i `skogskoll-test`; inget städades bort. Ingen produktionskälla användes och inga kundaviseringar aktiverades.
+
+**Nästa steg:** gör en read-only efterkontroll i `skogskoll-test` av scan ID ovan och fixture-ID:na `worker-smoke-feature-001`/`worker-smoke-feature-002`, inklusive snapshot-envelope-status och antal observationer/historikrader. Därefter bedöms eventuella idempotens-/omkörningsfrågor innan en avgränsad källspecifik worker-probe övervägs. Fortsätt hålla produktionsingestion och alerts avstängda.
+
+
+## 2026-11-23 – Read-only SQL audit prepared for synthetic worker run
+
+Review of migration 006 confirms the worker service role has direct REST SELECT grants only on `scan_sessions` and `poll_runs`. It intentionally has no direct SELECT on `source_observations`, `source_observation_history`, `scan_seen_ids` or `snapshot_envelopes`. Therefore the GitHub Actions log cannot independently enumerate those protected rows through the current adapter permissions.
+
+Added `skogskoll/db/diagnostics/verify-synthetic-worker-smoke.sql`, a SELECT-only script for Supabase SQL Editor. It inspects the known scan ID `1a53c3b2-fad4-47d1-afb4-9340dc50f15c`, the two fixed fixture IDs, linked poll run, seen-ID ledger, observation history, snapshot envelope and count reconciliation. It performs no writes or deletes. Run it only in the dedicated `skogskoll-test` project.
+
+**Next step:** execute the diagnostic in Supabase SQL Editor and review all six result sets. Do not broaden service-role table grants merely for diagnostics; retain the current least-privilege boundary. Use observed results to decide whether a narrowly scoped, service-role-only audit RPC is warranted.
 
 
 ## 2026-11-23 – Oberoende SQL-antal verifierade för syntetiskt worker-test
 
-Användaren körde den aggregerade SELECT-kontrollen i `skogskoll-test`. Resultatet var `seen_id_count=2`, `observation_count=2`, `history_row_count=2` och `snapshot_envelope_count=1`. Detta matchar de två fasta fixture-ID:na och en snapshot-envelope och bekräftar att motsvarande rader finns i databasen.
+Användaren körde den aggregerade SELECT-kontrollen i Supabase SQL Editor mot det dedikerade `skogskoll-test`-projektet. Resultatet var:
 
-Kontrollen verifierar endast antal. De separata resultatuppsättningarna för scan/poll-status, observationsfält, historikens `event_type` och snapshot-envelope-fälten har inte delats och ska inte betraktas som verifierade. Nästa steg är att granska SQL-diagnostikens frågor 1, 2, 4 och 5. Ingen idempotens-omkörning ska göras före den granskningen. Testdata behålls; inga grants ändras och produktion/aviseringar förblir avstängda.
+- `seen_id_count=2`
+- `observation_count=2`
+- `history_row_count=2`
+- `snapshot_envelope_count=1`
+
+Antalen stämmer med den syntetiska körningens två fixture-ID:n och en förväntad snapshot-envelope. Detta är oberoende verifiering av radantal i databasen, utöver workerloggens `status=complete`.
+
+**Begränsning:** användaren har endast delat det aggregerade resultatradsetet. Scan-/poll-status, observationsfält och aktiv-status, historikens `event_type` samt envelope-status och `customer_visibility` är därför ännu inte verifierade genom delade SQL-resultat. Antalen ensamma bevisar inte dessa fält.
+
+**Nästa steg:** kör och dela resultatraderna från diagnostikens frågor 1, 2, 4 och 5 för scan/poll run, observationer, historik och snapshot-envelope. Gör ingen andra workeromkörning förrän den första körningens innehåll och envelope har granskats. Behåll testdata; ändra inte grants och håll produktion/aviseringar avstängda.
 
 
 ## 2026-11-23 – Detaljerad read-only SQL-granskning av första syntetiska worker-körningen
-Användarens SQL-resultat från `skogskoll-test` verifierar för scan `1a53c3b2-fad4-47d1-afb4-9340dc50f15c`:
 
-- Scan `status=complete`, `source_count=2`, `next_offset=2`, `fetched_count=2`.
-- Seen-ID-ledgern innehåller de två förväntade fixture-ID:na med offset 0 och 1.
-- Två observationer finns; båda är `active=true` och har förväntade fixture-attribut/sekvensnummer.
-- Två historikrader finns, båda `event_type=baseline`, kopplade till poll-run `b7ce384f-d9fb-4240-ab6e-2bdee386a287`.
-- Ett snapshot-envelope finns med `status=complete`, `customer_visibility=not_assessed`, `rights_evidence_ref=null`, produkt `synthetic_worker_smoke` och scope `synthetic-fixture-only-v1`.
-- Aggregerade antal: 2 seen IDs, 2 observationer, 2 historikrader, 1 envelope.
+Användaren delade SQL-resultat från Supabase SQL Editor i det dedikerade `skogskoll-test`-projektet för scan `1a53c3b2-fad4-47d1-afb4-9340dc50f15c`.
 
-Poll-run-statusen är ännu inte verifierad i det delade materialet: fråga 1:s resultatrad är horisontellt avklippt innan poll-kolumnerna. Nästa steg är att kontrollera den delen av resultatraden. Därefter kan en kontrollerad idempotensomkörning göras. Ingen omkörning, privilege-ändring, produktionsinsamling eller kundavisering har gjorts.
+Verifierade uppgifter:
+- Scan-sessionen har `status=complete`, `source_count=2`, `next_offset=2` och `fetched_count=2`.
+- Seen-ID-ledgern innehåller exakt `worker-smoke-feature-001` (offset 0) och `worker-smoke-feature-002` (offset 1).
+- Observationstabellen innehåller exakt två visade fixture-observationer. Båda har `active=true`, samma första/senaste observationstid vid baslinjen, och fixture-attribut med sekvens 1 respektive 2.
+- Historiktabellen innehåller två rader, en per fixture-ID, båda med `event_type=baseline`. De är kopplade till poll-run `b7ce384f-d9fb-4240-ab6e-2bdee386a287`.
+- Snapshot-envelope har `status=complete`, `customer_visibility=not_assessed`, `rights_evidence_ref=null`, produkten `synthetic_worker_smoke` och scope `synthetic-fixture-only-v1`.
+- Aggregerad avstämning: seen IDs 2, observationer 2, historikrader 2, snapshot envelopes 1.
+
+**Kvarstående kontroll:** SQL-resultatbilden för fråga 1 visar scan-kolumnerna men inte den horisontellt dolda delen med poll-run-status, fetched_count och finish-tid. Poll-run-ID kan bekräftas från historikraderna, men poll-run-status ska inte markeras verifierad förrän den synliga resultatraden har delats.
+
+**Bedömning:** första körningens scan, baslinjehistorik, observationer och envelope är verifierade. Baslinjen har inte genererat inserted/changed-händelser eller kundaviseringar. Kör inte om worker ännu; kontrollera först poll-run-statusen och därefter genomförs en avgränsad idempotensomkörning i testprojektet. Behåll befintliga testposter och ändra inte grants. Produktion och kundaviseringar förblir avstängda.
 
 
 ## 2026-11-23 – Poll-run-status verifierad för första syntetiska worker-körningen
 
-Den fullständiga SQL-resultatraden för scan `1a53c3b2-fad4-47d1-afb4-9340dc50f15c` verifierar poll run `b7ce384f-d9fb-4240-ab6e-2bdee386a287` med `status=success`, `fetched_count=2`, `inserted_count=2`, `updated_count=0` och `finished_at=2026-11-23 20:28:53.695946+00`.
+Användaren delade den fullständigt horisontellt synliga SQL-resultatraden för scan `1a53c3b2-fad4-47d1-afb4-9340dc50f15c` och poll run `b7ce384f-d9fb-4240-ab6e-2bdee386a287`.
 
-Därmed är första worker-körningens scan och poll run kompletta/lyckade. Tillsammans med tidigare resultat är två aktiva observationer, två `baseline`-historikrader och ett `complete` snapshot-envelope med `customer_visibility=not_assessed` verifierade.
+Verifierade poll-run-fält:
+- `status=success`
+- `fetched_count=2`
+- `inserted_count=2`
+- `updated_count=0`
+- `finished_at=2026-11-23 20:28:53.695946+00`
 
-**Nästa steg:** en andra manuell syntetisk worker-körning mot enbart `skogskoll-test` för idempotens. Samma två fixture-ID:n och samma innehåll ska ge en ny scan/poll-run och ett nytt snapshot-envelope, men inte skapa fler observationer eller historikrader; posterna ska klassas `unchanged`. Detta måste verifieras efter körningen och är ännu inte ett observerat resultat. Behåll testdata och befintliga grants; ingen produktion eller kundavisering.
+Tillsammans med tidigare delade SQL-resultat är första körningens scan och poll run terminalt lyckade, båda fixture-objekten är aktiva, båda historikraderna är `baseline`, och snapshot-envelope är `complete` med `customer_visibility=not_assessed` och `rights_evidence_ref=null`.
 
-
-## 2026-11-23 – Repeated synthetic worker run verified by independent SQL
-
-Supabase SQL Editor results for the latest synthetic run verify scan `879f0071-68e4-462a-a0ff-216c10a8c6cf` as `complete` with 2/2 fetched, and linked poll run `6613004d-8f05-4de1-8c39-964014148eed` as `success` with `inserted_count=0` and `updated_count=0`. The latest scan has 2 seen IDs. Aggregate counts are 2 current observations, 2 history rows, and 3 snapshot envelopes across the three complete synthetic runs.
-
-Both observations remain active and retain their original `first_seen_at`; `last_seen_at` and `last_run_id` advance to the latest poll. The two retained history records remain `baseline` events linked to the initial poll run. No new history rows were created by the repeated unchanged content. All three snapshot envelopes are complete and remain `customer_visibility=not_assessed` with `rights_evidence_ref=null`.
-
-This verifies idempotency for repeated identical synthetic fixtures in the test project. It does not certify production ingestion, source rights, customer visibility or alert delivery.
+**Nästa steg – idempotenskontroll:** kör samma isolerade manuella workflow en gång till, endast med den explicita `confirm_synthetic_write=true`-bekräftelsen och fortsatt låst till `skogskoll-test`. Workflowet använder samma två fasta fixture-ID:n och samma innehåll. Förväntat resultat är en ny komplett scan/poll-run och ett nytt immutable snapshot-envelope, medan befintliga observationer förblir två och historikraderna förblir två eftersom båda posterna ska klassas `unchanged`. Detta är ett förväntat testresultat, inte ännu verifierat. Efter körningen ska SQL-kontrollen utökas/köras mot det nya scan-ID:t och de totala observation-/historikantalen jämföras. Testposter behålls; inga grants ändras. Produktion, kundmatchning och aviseringar förblir avstängda.
 
 
-## 2026-11-23 – Kontrollerat syntetiskt worker-test med ändrad observation verifierat
+## 2026-11-23 – Idempotency audit prepared for second synthetic worker run
 
-PR [#560](https://github.com/dahlinrobert-lgtm/Skog/pull/560) utökade det befintliga syntetiska worker-workflowet med scenariot `change_feature_001`. [GitHub Actions-körning #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45270531634) kördes manuellt på `main` (commit `30a96696ae97179d3e60e33a2a1479020c128bee`) och avslutades `completed/success`. Loggen visar fixture-variant `change_feature_001`, scan `9fddb92c-8ea0-444c-b4aa-9b8cff79d019`, `status=complete`, två hämtade poster på en sida, förväntat ändrat ID `worker-smoke-feature-001`, `alertsEnabled=false` och `productionSourceUsed=false`.
+Reviewed the existing main-branch workflow, fixture script, worker core and SQL persistence logic. The existing manually dispatched workflow is reusable without code or workflow changes: it uses the same two stable fixture IDs, the same synthetic source identity, the same content and the host guard for the dedicated skogskoll-test project. The worker's observation classifier maps equal content hashes to unchanged; migration 003 does not append history for unchanged records and increments poll-run inserted/updated counts only for inserted/changed records.
 
-Användarens read-only SQL-resultat från Supabase-projektet `skogskoll-test` verifierar den beständiga databaspersistensen:
+Added skogskoll/db/diagnostics/verify-synthetic-worker-idempotency.sql, a SELECT-only audit for the second run. It identifies the latest scan dynamically and checks the linked poll run, latest seen-ID count, current observation count, retained history rows, current observation fields and both snapshot envelopes. Expected results are documented in the SQL file; they are not yet observed.
 
-- Senaste scan: `complete`, `source_count=2`, `page_size=2`, `next_offset=2`, `fetched_count=2`; snapshot registrerad.
-- Kopplad poll run `7f5345d3-8f2c-46a1-a935-db87f1f92cb5`: `success`, `fetched_count=2`, `inserted_count=0`, `updated_count=1`.
-- Senaste scan har 2 seen IDs; databasen har 2 aktuella observationer, 3 historikrader och 4 snapshot envelopes.
-- `worker-smoke-feature-001` har nu `sequence=101`; `worker-smoke-feature-002` är oförändrad med `sequence=2`. Båda är fortsatt aktiva.
-- Historiken innehåller de två ursprungliga `baseline`-raderna från den första poll run samt exakt en ny `changed`-rad för feature 001, kopplad till den senaste poll run. Baslinjeraderna har bevarats.
-- Samtliga fyra snapshot envelopes har `status=complete`, `customer_visibility=not_assessed` och `rights_evidence_ref=null`.
+**Execution status:** no workflow dispatch has been made in this step. The available GitHub integration exposes read operations but no workflow_dispatch action. The second run creates durable records and must be manually dispatched in GitHub Actions with confirm_synthetic_write=true, after confirming the workflow is on main and the repository secrets still target only skogskoll-test. Do not use production credentials. After a successful run, execute the new SELECT-only audit in the test project's Supabase SQL Editor and review all five result sets.
 
-**Verifierad slutsats:** den kontrollerade ändringsvägen fungerar i det isolerade testprojektet. En befintlig observation uppdaterades, exakt en `changed`-historikrad lades till, den andra observationen och de ursprungliga baslinjeraderna bevarades och den fjärde kompletta snapshot-envelope registrerades. Testposterna är beständiga och ska behållas; ingen rensning genomfördes.
-
-Detta verifierar inte produktionsingestion, källrättigheter, kundvisning, kundmatchning eller larmleverans. Ingen produktionskälla eller kundavisering användes. Testprojektets avgränsning, befintliga behörigheter och historik ska behållas.
-
-**Nästa steg:** fortsätt med befintlig worker-/adapterarkitektur och välj nästa avgränsade validering först efter kontroll av aktuell källstatus och rättigheter. Aktivera inte produktionsingestion eller kundaviseringar enbart på grundval av detta syntetiska test.
+No workflow, worker code, database schema, grants, source registry or customer-facing behavior was changed. No production ingestion, customer matching or alerts were enabled.
 
 
-## Länsstyrelsernas Älgdata – nationell ÄFO-avskjutning (uppdaterad 2026-11-25)
+## 2026-11-23 – Third synthetic worker run confirms idempotency
 
-Den separata insamlaren i `alg-grasmyr` äger den nationella insamlingen. Skog ska återanvända dess arkiverade snapshots och dashboard som källflöde i stället för att bygga en parallell collector.
+The user supplied Supabase SQL Editor result screenshots for the latest synthetic run. The latest scan is `879f0071-68e4-462a-a0ff-216c10a8c6cf`, source `skogskoll:synthetic:worker-smoke-test`, with `source_count=2`, `page_size=2`, `next_offset=2`, `fetched_count=2`, `status=complete`, and a populated `snapshot_registered_at`. Its poll run is `6613004d-8f05-4de1-8c39-964014148eed`, `status=success`, `fetched_count=2`, `inserted_count=0`, `updated_count=0`.
 
-Två kompletta workflow-körningar är nu verifierade via sina jobb och arkiverade artifact: [run 43952789564](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/43952789564) för 2026-11-16 (artifact ID `14271201667`) och [run #13 / 45273303393](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/45273303393) för 2026-11-23 (artifact ID `14867345764`). Båda gav 129/129 unika aktuella ÄFO-ID:n, report 3, säsong 2026/2027, `boundary_mode=current` och 3 237 råa ÄJO-rader. Dashboarden för 2026-11-23 summerar `ShotTotal=57 687` och `AssignedTotal=79 704`; värdena verifierades mot råmaterialet.
+The independent aggregate query reports 2 seen IDs in the latest scan, 2 current observations, 2 total observation-history rows, and 3 snapshot envelopes across the three completed synthetic runs. Both current fixture observations remain active; their original `first_seen_at` values remain unchanged, while `last_seen_at` and `last_run_id` reflect the latest successful poll. The only two history rows remain `baseline` events linked to the first poll run; the repeated unchanged polls did not append history. All three snapshot envelopes are `complete`, with coverage key `synthetic-fixture-only-v1`, customer visibility `not_assessed`, and no rights evidence reference.
 
-Aktuell `alg-grasmyr/main` har nu dashboarden `data/national_afo_dashboard.json` med `snapshot_date=2026-11-25`, `report_id=3`, `boundary_mode=current`, 129/129 ÄFO och 129/129 med data. Dashboardens blob-SHA är `58ec8e1d66170b9bb97400d8d9501490940332de`; den uppdaterades av bot-commit [62ece755](https://github.com/dahlinrobert-lgtm/alg-grasmyr/commit/62ece75597cb249f6ab618ad12a9a1aec3c46650). Oberoende summering av de 129 dashboardraderna ger `ShotTotal=58 016` och `AssignedTotal=79 727`, med 0 rader som saknar `area_rows_available`. De senaste dashboardvärdena är kumulativa säsongsvärden, inte individuella fälthändelser eller fältdatum.
-
-Två jämförbara kompletta Actions-run-ID:n är verifierade och länkade i PM-repo PR [#79](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/79), som mergades 2026-11-25: 43952789564 (2026-11-16) och 45273303393 (2026-11-23). Jämförelsen visar samma 129 ÄFO-ID:n, 0 saknade och 0 tillkomna, med jämförbarhetsnyckeln `report=3|season=2026/2027|boundary=current|afo_count=129`. PM-repots källdokumentation klassar profilen som `pilot_recurring`; nästa read-only inventory behövs för att verifiera att samma status publicerats i aktuell read model. Den kompletta 2026-11-25-uppdateringen är fortsatt endast commit-/dashboardevidens; dess separata Actions-run-ID är inte fastställt. Koden kräver exakt match mellan katalogens ID:n och JaktAdm:s aktuella boundary-ID:n.
-
-**Status:** två kompletta jämförbara workflow-körningar är verifierade (2026-11-16 och 2026-11-23) med identiska 129 ÄFO-ID:n; inga ID:n saknades eller tillkom. Den separata 2026-11-25-dashboarden har också 129/129 aktuella ÄFO men är här styrkt via commit-/snapshot-evidens, inte ett fastställt Actions-run-ID. PM-repo PR #79 föreslår därför `pilot_recurring` utifrån de två länkade körningarna; ingen production-status. Den fullständiga råa ÄJO-radjämförelsen är dokumenterad nedan. Aggregerade säsongsvärden får inte beskrivas som dagliga fälldatum eller individuella händelser. Insamlingen är tekniskt verifierad, men kundvisning, vidare distribution och rätt till historisk lagring/bearbetning ska bedömas separat med attribution. Ingen Skogskoll-worker, kundfeed eller avisering har aktiverats.
-
-**Nästa steg:** kör/invänta nästa read-only inventory efter merge av PM-repo PR #79 och #80 och verifiera att Älgdata visas som `pilot_recurring`. Fortsätt bevara jämförbara nationella snapshots i alg-grasmyr och granska framtida förändringar med samma stabila identitet och fail-closed-kontroller. Gör separat rättighetsbedömning före produktintegration.
+**Assessment:** idempotency is verified for repeated identical fixture content: no duplicate current observations and no extra history rows were created. The new scan, poll run and snapshot envelope were persisted successfully. This is a test-project synthetic verification only; it does not establish production-source readiness, commercial rights, customer visibility, alert delivery, or production operational readiness. Keep test records and existing grants; no cleanup or privilege changes.
 
 
-## Länsstyrelsernas Älgdata – teknisk risk och portalvillkor (uppdaterad 2026-11-27)
+## 2026-11-23 – Controlled synthetic worker change-event test verified
 
-Senaste nationella insamling [run 46013595922](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/46013595922) avslutades completed/success 2026-11-27. Den omfattade 129/129 ÄFO för report 3, säsong 2026/2027 och aktuella gränser. Tre kompletta jämförbara körningar är verifierade (2026-11-16, 2026-11-23 och 2026-11-27).
+PR [#560](https://github.com/dahlinrobert-lgtm/Skog/pull/560) added the explicit `change_feature_001` fixture variant to the existing synthetic worker workflow. The workflow was manually dispatched as [run #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45270531634) on `main`, commit `30a96696ae97179d3e60e33a2a1479020c128bee`, and completed successfully. The log confirms fixture variant `change_feature_001`, scan ID `9fddb92c-8ea0-444c-b4aa-9b8cff79d019`, `status=complete`, `fetchedCount=2`, one page, expected changed ID `worker-smoke-feature-001`, `alertsEnabled=false`, and `productionSourceUsed=false`.
 
-Collectorn använder den publika statistikportalens webbgränssnitt och POST-rutten `/LoadData/GetData`, sekventiellt för 129 ÄFO, med upp till tre försök per område. Denna rutt är observerad i portalens klientflöde men är inte dokumenterad som ett publikt API-kontrakt. I de granskade officiella sidorna hittades ingen publicerad rate limit, minsta anropsintervall eller throughput-/SLA-specifikation. Tre försök per ÄFO och sekventiell körning är verifierat klientbeteende, inte leverantörsgränser.
+The user's read-only Supabase SQL results from the dedicated `skogskoll-test` project independently verify the database effects:
 
-Länsstyrelsens [öppna data-sida](https://www.lansstyrelsen.se/vasterbotten/om-oss/vara-tjanster/oppna-data.html) anger att Älgdata-databasen kan användas fritt, utan angivna villkor, och listar XLSX som format. Älgdatas [statistikportal](https://algdata-apps.lansstyrelsen.se/algdata-apps-stat/) beskriver export av synlig statistik till Excel. Detta är användnings-/exportinformation, inte ett tekniskt API-avtal eller en rate-limit-specifikation. Kundvisning av härledd produkt, historisk lagring och vidare distribution ska fortsatt bedömas separat.
+- Latest scan `9fddb92c-8ea0-444c-b4aa-9b8cff79d019`: complete, source_count=2, page_size=2, next_offset=2, fetched_count=2, and snapshot registered.
+- Linked poll run `7f5345d3-8f2c-46a1-a935-db87f1f92cb5`: success, fetched_count=2, inserted_count=0, updated_count=1.
+- Latest scan seen-ID count=2; current observations=2; total history rows=3; snapshot envelopes=4.
+- Current observation `worker-smoke-feature-001` has `sequence=101`; `worker-smoke-feature-002` remains at `sequence=2`. Both remain active.
+- History contains the two original `baseline` rows from the initial poll run and exactly one new `changed` row for feature 001, linked to the latest poll run. No baseline history was overwritten.
+- All four snapshot envelopes are `complete`; `customer_visibility=not_assessed` and `rights_evidence_ref=null`.
 
-**Riskbeslut:** riskbedömningen är fortsatt partial. Inga parallella anrop eller aggressiva retries införs. Behåll nuvarande sekventiella flöde och fail-closed-publicering; begär leverantörsbesked om tekniska gränser innan uppskalning. Ingen kundfeed eller avisering aktiveras av denna bedömning.
+**Assessment:** the controlled single-observation change path is verified end-to-end in the isolated test project: the worker updated one existing observation, appended exactly one `changed` history row, retained the other observation and both original baseline rows, and registered the fourth complete snapshot envelope. Test records are durable and retained; no cleanup was run.
 
-## Första jämförelsen av nationella ÄFO-snapshots (2026-11-21–2026-11-23)
+This does not establish production ingestion readiness, source rights, customer visibility, customer matching or alert delivery. No production source or customer notification was used. Keep the test project and its evidence isolated; do not change grants or delete test history.
 
-Dashboardversionerna från alg-grasmyr har jämförts för samma säsong (2026/2027) och samma 129 unika `afo_id`:
-
-| Mått | 2026-11-21 | 2026-11-23 | Differens |
-|---|---:|---:|---:|
-| Kumulativt rapporterade fällda (`ShotTotal`) | 56 715 | 57 687 | +972 |
-| Avskjutningsmål (`AssignedTotal`) | 79 704 | 79 704 | 0 |
-| ÄFO med högre fälltal | – | 109 | – |
-| ÄFO oförändrade | – | 20 | – |
-| ÄFO med lägre fälltal | – | 0 | – |
-
-Antalet råa ÄJO-rader per ÄFO är oförändrat i dashboardmetadata. `FinishedReporting`-antalet ändras i 10 områden, inklusive en minskning i ÄFO 14-005 (5 till 4). Rapportstatus är alltså inte monoton och ska inte behandlas som en historisk händelse i sig. Största ökningar på ÄFO-nivå är 25-003 (+76), 25-006 (+55), 25-004 (+46), 25-005 (+45) och 07-001 (+23).
-
-Detta är en jämförelse av ÄFO-dashboardaggregat. Den fullständiga råa ÄJO-radjämförelsen är nu verifierad och dokumenterad i avsnittet nedan. Bortfall i framtida snapshots får inte automatiskt bli borttagningshändelser. Värdena är kumulativa säsongsuppgifter och kan inte placeras på exakta fälldatum.
-
-**Nästa steg:** fullständig ÄJO-rad-jämförelse och separat rättighetsbedömning innan Skogskoll-integration.
+**Next concrete step:** continue with the existing worker/adapter architecture and plan the next narrowly scoped validation only after checking current source readiness and rights. Do not enable production ingestion or customer alerts based solely on this synthetic test.
 
 
-## 2026-11-23 – Nationell ÄJO-råjämförelse färdigställd
+## 2026-11-23 – National ÄFO snapshot pipeline correction in alg-grasmyr
 
-Den befintliga nationella snapshotarkitekturen i alg-grasmyr återanvänds; Skog bygger ingen parallell insamlare. PR [#83](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/83) och workflow [#45283539790](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/45283539790) verifierade jämförelsen mellan 2026-11-21 och 2026-11-23 för samma säsong (2026/2027), boundary_mode=current och 129/129 ÄFO.
+The separate repository `dahlinrobert-lgtm/alg-grasmyr` already owns the national Länsstyrelsernas Älgdata collection. Do not create a parallel collector in Skog. The national collector correction was merged in [alg-grasmyr PR #81](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/81): dated per-ÄFO snapshots remain immutable, while the derived national dashboard may advance only to a newer complete batch. Identical same-day retries are idempotent; changed same-day snapshots/dashboard content and attempts to move the dashboard backwards are rejected.
 
-- 3 237 råa ÄJO-rader per snapshot.
-- 2 841 oförändrade rader; 396 rader med ändrade källattribut.
-- 0 tillkomna portal-ID:n och 0 ID:n saknade i senare snapshot.
-- ShotTotal ändrades på 378 rader; kumulativ nationell ökning +972 (56 715 till 57 687).
-- FinishedReporting ändrades på 42 rader: 41 Nej -> Ja, 1 Ja -> Nej.
-- Källsnapshotsen var oförändrade. Rapporten är ett härlett granskningsresultat, inte en ny insamlingskälla.
+Verification on PR head `77f23545c38ea0a684f9086047c98d40621955f9`:
+- National ÄFO test workflow passed, including four new dashboard regression tests.
+- Full stored-snapshot validator passed.
+- Post-merge validation workflow passed on alg-grasmyr main commit `6ee9d450e54677b801fa673a1a16ade7191565a2`.
 
-Ändringar avser kumulativa säsongsrapporter, inte enskilda fälldatum eller händelser. FinishedReporting är en muterbar rapportstatus, inte en historisk händelse. Frånvaro ska inte tolkas som borttagning.
+The prior national scheduled run #12 (2026-11-23) failed because the old implementation refused to update the 2026-11-21 dashboard. Its uploaded artifact was retained; no snapshot batch was committed. The correction is merged, but a fresh complete 129/129 national run has not yet been performed after the fix.
 
-**Nästa steg:** separat rättighetsbedömning för historisk lagring, bearbetning, kommersiell användning, kundvisning och vidare distribution. Ingen produktintegration eller kundpublicering ska ske innan dessa dimensioner har stöd i exakta villkor eller skriftlig evidens.
-**Nästa steg:** fortsätt med framtida jämförbara snapshots och separat rättighetsbedömning innan eventuell Skogskoll-integration.
+**Next concrete step:** manually dispatch [Daily national ÄFO avskjutning snapshots](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/workflows/daily-national-afo-avskjutning.yml) on `main`. Verify 129/129 active AFOs, exact match against current JaktAdm boundary IDs, raw ÄJO row preservation and aggregate sums from `ShotTotal`/`AssignedTotal`, then verify that the dashboard date advances without changing any earlier dated snapshots. Only after that run succeeds should Skog's source status and integration planning be revisited. No Skog worker integration, customer display, or alerts have been enabled.
 
 
-### Rå ÄJO-rad-jämförelse – verifierad 2026-11-23
+## 2026-11-23 – Nationell ÄFO-avskjutning: fullständig snapshot verifierad
 
-Den nationella snapshotinsamlingen och dess arkiv ägs av det separata repot [alg-grasmyr](https://github.com/dahlinrobert-lgtm/alg-grasmyr). Skog ska konsumera dessa verifierade snapshots/dashboard och inte bygga en parallell insamlare.
+GitHub Actions [körning #13](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/45273303393) avslutades `completed/success` på `main`, commit `3cba0cd17e17ae839f11a66b185cbc6cc47a6ac3`. Körningen passerade parser-/arkivregressionstester, full nationell insamling, artifact-uppladdning och commit av snapshots. Workflowet skapade därefter commit `8d78cdfd7eed017040b7ab74ce96b1c724f84d73` på alg-grasmyr `main`.
 
-Alg-grasmyr PR #83 är mergad. Den nya skrivskyddade analysen använder portalens ID i `drillDownToAjoReport`, avgränsat inom respektive `afo_id`, som stabil ÄJO-identitet. Full jämförelse av 129 ÄFO mellan 2026-11-21 och 2026-11-23 passerade i [Actions run 45283539790](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/45283539790):
+Oberoende granskning av artifact `national-afo-snapshot-batch` (ID `14867345764`, SHA-256 `0d0f812962051acb1893c4c0410aee690acf2bce0d5c031ca1d9c43e16046c3d`) verifierade:
 
-- 3 237 råa ÄJO-rader per datum.
-- 2 841 oförändrade rader och 396 rader med ett eller flera ändrade attribut.
-- 0 tillkomna och 0 saknade portal-ID:n.
-- `ShotTotal` ändrades på 378 rader.
-- `FinishedReporting` ändrades på 42 rader: 41 från Nej till Ja och 1 från Ja till Nej.
-- Kumulativt dashboardvärde för `ShotTotal` ökade från 56 715 till 57 687 (+972); `AssignedTotal` var oförändrat 79 704.
+- Dashboarddatum `2026-11-23`, säsong `2026/2027`, `afo_count=129` och `areas_with_data=129`.
+- 129 daterade snapshotfiler för 2026-11-23 och 129 unika `afo_id`; ID-mängden motsvarar dashboardens 129 områden.
+- Samtliga 129 snapshots innehåller bevarade `raw_area_rows`; totalt 3 237 råa ÄJO-rader.
+- Summering direkt från de råa raderna ger `ShotTotal=57 687` och `AssignedTotal=79 704`. Dessa värden matchar exakt dashboardens summerade `fallda_totalt` respektive `avskjutningsmal_totalt`.
+- Git-trädet efter körningen innehåller 129 filer daterade 2026-11-21 och 129 daterade 2026-11-23. De tidigare daterade filerna finns kvar separat; dashboarden har avancerat till 2026-11-23.
+- Insamlaren kontrollerar att JaktAdm:s aktuella boundary `afo_id`-mängd exakt matchar den nationella säsongskatalogen före arkivering. Den lyckade fullkörningen innebär att denna kontroll passerade. Råa ÄJO-rader och HTML `Summa`-rad bevaras i varje snapshot.
 
-Flera attribut kan ändras på samma ÄJO-rad. Detta är förändringar mellan kumulativa säsongsrapporter, inte enskilda fälthändelser eller exakta fälldatum. Analysen ändrar inte originalsnapshots. En rad som saknas i ett senare uttag ska klassas som obekräftad frånvaro, inte borttagning, avbokning eller genomförande.
+Detta verifierar en fullständig nationell observation och den korrigerade summerings-/dashboardvägen. Värdena är kumulativa rapporterade säsongsvärden, inte individuella älghändelser eller exakta fälldatum. Teknisk åtkomst och insamlingsfullständighet ger inte automatiskt rätt till kommersiell användning, historisk lagring, bearbetning, kundvisning eller vidare distribution. Ingen Skogskoll-worker, kundfeed eller avisering har aktiverats.
 
-Detaljer, fältfördelning och reproducerbar körinstruktion finns i [alg-grasmyr/docs/NATIONAL_AJO_ROW_DIFF.md](https://github.com/dahlinrobert-lgtm/alg-grasmyr/blob/main/docs/NATIONAL_AJO_ROW_DIFF.md). Fortsatt användning i Skogskoll kräver separat kontroll av exakt kommersiell användning, kundvisning och distribution; ingen worker eller kundavisering har aktiverats.
+**Nästa steg:** slutför rad-för-rad-jämförelse av samtliga råa ÄJO-rader mellan 2026-11-21 och 2026-11-23 med stabila registreringsnummer och separera ändrade värden från statusändringar. Behåll alla daterade snapshots. Genomför separat rights assessment för teknisk åtkomst, historisk lagring, bearbetning, kommersiell användning och kundvisning innan integration i Skogskoll övervägs.
 
 
-### Länsstyrelserna – eldningsförbud i skog och mark (EXT)
 
-**Käll-ID:** `lansstyrelsen.fire_ban`  
-**Metadata-ID:** `53514d5d-b1ea-4162-bc56-58e496f0f4f7`
 
-- WebbGIS: https://ext-webbgis.lansstyrelsen.se/lst_eldningsforbud/
-- FeatureServer: https://ext-geodata-nationella-visning.lansstyrelsen.se/arcgis/rest/services/LST/LST_eldningsforbud_EXT/FeatureServer
-- Geodatakatalogens metadata: https://ext-geodatakatalog.lansstyrelsen.se/GeodataKatalogen/srv/api/records/GetMetaDataById?id=53514d5d-b1ea-4162-bc56-58e496f0f4f7
-- Metadata enligt användarens skärmbild: skapad 2020-05-13, reviderad 2026-08-26; underhåll anges som årligen och kontinuerligt. Beskrivningen säger att karttjänsten också tillhandahålls via WMS och Map Service.
-- Metadata beskriver fem statusvärden: eldningsförbud, inget eldningsförbud, skärpt eldningsförbud, annat eldningsförbud och ej angivet. Den anger även uppgifter om beslutsfattare, startdatum, besluts-/informationslänk och kommunstatus.
-- **Viktig semantik:** saknad information eller statusen ej angivet betyder inte att eldningsförbud saknas. Metadata beskriver även att kommuner kan ha egna förbud/regler enligt annan lagstiftning; den här tjänsten får därför inte beskrivas som en fullständig förteckning över alla lokala eldningsregler.
-- Metadata-skärmbilden visar inga tillämpliga användnings- eller åtkomstvillkor. Den maskinläsbara metadatarecorden och eventuella lager-/komponentvillkor är inte oberoende verifierade. Detta ska inte tolkas som ett generellt juridiskt godkännande för historisk lagring, bearbetning, kommersiell användning eller kundvisning.
-- Geografisk täckning, lager-ID:n, fält, stabila objekt-ID:n, maxRecordCount och pagineringsstöd är ännu inte verifierade mot FeatureServer.
+## 2026-11-23 – Första nationella differensgranskningen 21–23 november
 
-**Implementerad första etapp (connector, inte insamling):**
+Dashboarderna i alg-grasmyr har jämförts direkt från Git-historiken: 2026-11-21 (`c16495a638a12f3e55a8e41ba94e01a3d7f9c6f2`) mot 2026-11-23 (`8d78cdfd7eed017040b7ab74ce96b1c724f84d73`). Båda avser säsong 2026/2027 och 129 unika ÄFO-ID:n. På dashboardnivå verifierades:
 
-`data-platform/scripts/inspect_lansstyrelsen_fire_ban_service.py` gör en manuell metadata-only-inspektion av FeatureServer-roten och de lager/tabeller som annonseras. Den rapporterar schema, fält, geometri, extent, spatial reference, objekt-ID/global-ID-fält, maxRecordCount och pagineringskapacitet. Den har timeout, sekventiella anrop och ett tak på 25 lager-/tabellmetadataanrop som standard (högst 50 efter uttrycklig parameterändring).
+- Rapporterat kumulativt `fallda_totalt`: 56 715 → 57 687, differens +972.
+- `avskjutningsmal_totalt`: 79 704 → 79 704, differens 0.
+- 109 av 129 ÄFO har högre rapporterat fälltal; 20 är oförändrade; inget ÄFO har lägre aggregat.
+- Största observerade ÄFO-differenser: 25-003 +76, 25-006 +55, 25-004 +46, 25-005 +45 och 07-001 +23.
+- Antalet råa ÄJO-rader per ÄFO är oförändrat i dashboardmetadata för samtliga 129 områden. `FinishedReporting`-antalet ändras däremot i 10 områden; i 14-005 minskar det från 5 till 4. Detta visar att rapporteringsstatus inte ska behandlas som monotont eller som en händelsehistorik.
 
-Connectorn frågar **inte** efter feature-poster eller geometrier, skapar inga snapshots och har inget workflow/schedule. Standardläget skriver inte någon fil; `--out` kan användas för att spara metadataresultatet manuellt.
+Detta avsnitt dokumenterar dashboard-/ÄFO-aggregatjämförelsen. Den fullständiga råa ÄJO-rad-för-rad-jämförelsen slutfördes senare och verifierades i alg-grasmyr PR #83 och Actions run 45283539790; resultat och stabil identitet dokumenteras i avsnittet **2026-11-23 – National ÄJO row-level comparison verified** längre ned i denna överlämning. De kumulativa differenserna ska inte tolkas som exakta fälldatum eller dagliga händelser. Bevara snapshots och skapa ingen automatisk borttagningshändelse vid frånvaro.
+## 2026-11-23 – Azure prenumeration, budget och dataskydd verifierade
 
-**Planering:** schemaläggning och operativa snapshots ska tidigast övervägas från **2027-01-24**. Detta är ett planerat datum, inte en aktiverad körning. Första operativa snapshoten ska vara en tyst baslinje utan historiska larm. Före den tidpunkten krävs metadata-probe, verifierad scope/identitet/paginering, fullständighetsstrategi, källvillkor och separat beslut om lagring/publicering.
+Användarens Azure Portal-skärmbilder verifierar att prenumerationen `Azure subscription 1` (ID `e758647f-da18-4063-adfd-f1ce79d5d2af`) visas som aktiv efter uppgradering till Pay-As-You-Go. En månadsbudget `Skogskoll-budget` på 200 SEK har skapats med faktiska kostnadsaviseringar vid 50/75/90 procent (100/150/180 SEK). Budgeten är en notifiering, inte ett hårt kostnadstak.
 
-Kör manuellt efter merge när tjänsten är tillgänglig:
+Storage Account `stskogkolldata` är `StorageV2`, standardprestanda, Sweden Central (`swedencentral`) och LRS. Dataskyddsbilden visar blobversionering aktiverad med alla versioner behållna, soft delete för blobbar och behållare aktiverat i 14 dagar, permanent borttagning inaktiverad samt Azure Backup, point-in-time restore, Change Feed och immutability inaktiverade. TLS-miniminivå är 1.2. Offentlig blobåtkomst är inaktiverad på kontonivå; offentlig nätverksåtkomst är däremot aktiverad för alla nätverk. Den senare inställningen ska inte förväxlas med anonym blobåtkomst.
 
-    python data-platform/scripts/inspect_lansstyrelsen_fire_ban_service.py
+Azure Monitor visade cirka 754,7 MiB och 770 MiB Used capacity vid två ögonblicksbilder samt 310 summerade transaktioner för den valda senaste 24-timmarsperioden. Detta är inte en tillväxtserie eller fakturaverifiering. En specifik blob `project-manager/snapshots/45002255351/dashboard-data.json` hade inga tidigare versioner listade vid kontrollen; detta är förenligt med att versionering är aktiverad men att filen saknar tidigare versioner.
+
+Detaljer, begränsningar och kvarstående kontroller finns i [Azure – konto- och kostnadsdrift](azure-storage-operations.md). Även [STORAGE_INVENTORY.md](STORAGE_INVENTORY.md) och [viltdata-azure-storage.md](viltdata-azure-storage.md) har uppdaterats med kontots aktuella konfiguration. Ingen kod, workflow, behörighet, källdata eller kundavisering ändrades i detta dokumentationsarbete.
+
+**Nästa konkreta steg:** följ faktisk kostnad och budgetaviseringar efter normal drift, och planera ett separat restore-test. Behåll nuvarande dataskydd; inför ingen automatisk gallring av historiska snapshots utan konsekvensanalys.
+
+
+## 2026-11-23 – Plan för publik lansering av Skogsspan.se dokumenterad
+
+GitHub-issue [#566 – Planera och förbered lansering av Skogsspan.se](https://github.com/dahlinrobert-lgtm/Skog/issues/566) är den samlade uppgiften och auktoritativa checklistan för lanseringsförberedelserna. Den omfattar:
+
+- inventering av befintlig webbplats, Skogskoll-prototyp, GitHub Pages och återanvändbara komponenter;
+- separat publik marknadswebbplats och inloggad kundapplikation;
+- branch/PR-baserad utveckling med förhandsvisning så design och UX kan itereras utan att påverka produktion;
+- GitHub Pages, domänkoppling för `skogsspan.se`, DNS och HTTPS samt eventuell framtida `app.skogsspan.se`;
+- säkerhets- och sekretessinventering av relevanta GitHub-repon före eventuella visibility-beslut;
+- robots-/indexeringsstrategi, där `robots.txt` och `noindex` inte behandlas som åtkomstskydd;
+- verifiering av att publikt innehåll och kundvisning endast omfattar funktioner och datakällor med tillräckligt underlag och rättigheter.
+
+**Beslutade arbetsprinciper:** använd GitHub för kod och historik, PR-baserad granskning och separerad förhandsvisning/produktion. Gör inga repos privata, ändra inte DNS/domän/Pages och publicera inte robots- eller åtkomständringar utan separat konsekvensbedömning och uttryckligt godkännande. Bevara nuvarande fungerande publicering tills ersättande lösning är verifierad.
+
+**Status vid dokumentation:** issue #566 är skapad. Ingen repo-visibility, domän, DNS, Pages-konfiguration, robots.txt eller kundapplikationsåtkomst har ändrats. Project Manager-dashboarden använder en separat Azure Blob-snapshot och en fast snapshotreferens i klientkonfigurationen. Snapshotuppdatering och dashboardens livevisning är därför separata steg; uppdatera inte den fasta klientreferensen/deploya inte en ny dashboardversion förrän den dokumenterade CORS-, Entra-inloggnings- och behörighetskontrollen är genomförd. Den privata snapshotpubliceringsmiljön kunde inte läsas via aktuell GitHub-integration vid denna kontroll; dess workflowstatus och publicering är därför inte verifierade.
+
+**Nästa konkreta steg:** genomför säkerhets-/sekretessinventering av befintliga publika repos och granska beroenden för Pages innan beslut om målstruktur eller synlighet. Separat: återställ åtkomst till det privata project-manager-history-repot, verifiera dess snapshotworkflow och CORS-/autentiseringsgrindar och uppdatera därefter dashboardens snapshot på ett append-only sätt utan att skriva över äldre snapshots.
+
+
+## 2026-11-23 – National ÄJO row-level comparison verified
+
+The national collector and immutable snapshot archive remain owned by `dahlinrobert-lgtm/alg-grasmyr`; Skog does not create a parallel collector. [alg-grasmyr PR #83](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/83) was merged on 2026-11-23 (merge commit `bec3edb2f2cee4c1122b6b38e105ae842c26bd0a`).
+
+The read-only row-level audit compared all 129 ÄFO snapshot pairs for 2026-11-21 and 2026-11-23 using the portal `drillDownToAjoReport` ID scoped by `afo_id`. [GitHub Actions run 45283539790](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/45283539790) passed and uploaded artifact 14870128151.
+
+Verified: 3,237 raw ÄJO rows on each date; 2,841 unchanged; 396 rows with one or more changed attributes; zero added and zero missing portal IDs. `ShotTotal` changed on 378 rows. `FinishedReporting` changed on 42 rows (41 `Nej`→`Ja`, one `Ja`→`Nej`). Dashboard cumulative `ShotTotal` rose by 972 (56,715→57,687), while `AssignedTotal` remained 79,704. These are cumulative season-report differences, not individual kill events or exact dates. The report confirmed that source snapshots were not modified.
+
+The audit implementation, tests and run instructions are documented in [alg-grasmyr NATIONAL_AJO_ROW_DIFF.md](https://github.com/dahlinrobert-lgtm/alg-grasmyr/blob/main/docs/NATIONAL_AJO_ROW_DIFF.md). Missing rows are classified as unconfirmed absences, never as deletions. No Skog worker, customer feed or alerts are enabled.
+
+**Next concrete step:** continue scheduled/controlled national snapshots and compare later dates using the same immutable row-level audit. Separately review the existing rights evidence for exact commercial/customer-display scope before any product integration. Do not interpret cumulative differences as event-level harvests.
+
+
+## 2026-11-24 – Project Manager: drift-, täcknings- och källriskvy under utveckling
+
+En separat staging-implementation finns i det privata repot [skogskoll-project-manager-history PR #52](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/52). Den utökar Project Manager-källvyn med explicit driftklassificering, geografisk täckning och risk-/kontinuitetsprofil per source_id.
+
+Viktiga skydd:
+- Fullständigt verifierad drift kräver exakt koppling till workflow, explicit produktionsstatus och scope samt minst två lyckade, kompletta och jämförbara körningar.
+- Saknade uppgifter visas som okända/ej bedömda; inga servergränser eller täckningsnivåer får antas.
+- Riskprofilen ska omfatta anropsintervall, samtidighet, sidstorlek, timeout, retry/backoff, kända servergränser, felpolicy och återhämtning.
+- Vid driftstörning bevaras senaste kompletta snapshot. Partial/failed får inte skapa falska borttagningar; återhämtning ska vara kontrollerad och idempotent.
+
+PR #52 ligger i privat staging-repo. Profilregistret är initialt tomt eftersom källspecifika servergränser, anropsbudgetar och återhämtningsbeteenden ännu inte har verifierats. CI för Python-enhetstester, JavaScript-syntax och syntetiska append-only-tester passerade på kodcommit 2f7464dcf3149b3d9ec82ba99d8fd982ea185109; en senare ändring uppdaterade endast profilmodellens dokumentation. PR är öppen och inte mergad.
+
+Ingen Azure-publicering, latest pointer, GitHub Pages-deploy, auth/CORS-ändring eller ändring av befintlig produktionsdashboard har gjorts. Befintlig snapshot och manuell publiceringsgrind är oförändrade.
+
+**Nästa steg:** granska och mergea staging-PR efter kodgranskning. Därefter koppla faktiska källor till exakta workflows och dokumentera risk-/kontinuitetsprofiler från API-dokumentation, leverantörsvillkor, befintlig kod och kontrollerad driftsevidens. Först därefter kan en ny komplett inventering och separat manuellt godkänd Azure-publicering ge dashboarden nya uppgifter.
+## 2026-11-24 – Mobilappspublicering registrerad i projektbackloggen
+
+GitHub issue [#573](https://github.com/dahlinrobert-lgtm/Skog/issues/573) och backloggpost PM-024 registrerar kommande arbete för att förbereda Skogskoll för Google Play och Apple App Store. Detta är planering/kravinsamling, inte ett beslut att börja bygga eller publicera.
+
+Omfattningen inkluderar beslut om juridisk utgivare och kontoägare, read-only inventering av befintlig frontend, jämförelse av PWA/Capacitor/React Native, butikarnas integritets-, behörighets-, kontoraderings- och granskningskrav, testning samt drift och releaseförvaltning. Tidigare angivna butikskontoavgifter (Google Play 25 USD engångsvis, Apple Developer Program 99 USD/år) är endast preliminära budgetvärden och måste verifieras mot officiella aktuella villkor före registrering eller betalning.
+
+Nästa konkreta steg är att inventera aktuell Skogskoll-frontend, mobilanpassning, auth, kartor och notifieringsflöden. Ingen utvecklarkontoregistrering, ny produktionsaktivering eller kundavisering ska ske som del av detta planeringssteg. Se [PROJECT_BACKLOG.md, PM-024](PROJECT_BACKLOG.md).
+
+
+## 2026-11-24 – PM-027 arkitekturpassning och read-model-inventering
+
+PM-027 är P0. Inventering mot aktuell Skog `main` och privata `skogskoll-project-manager-history` verifierar att det redan finns en repo-/workfloworienterad projektinventering, ett källregister med operativa fält, en daglig schemalagd inventory-workflow i det privata repot samt en separat manuell Azure-publisher med run-scopade snapshots och manifest. Den första Azure-publiceringen (`44958916377`, publisher run `44959260856`) verifierades byte-för-byte i samma workflow enligt det privata repots driftdokumentation.
+
+Den befintliga projektledarinventeringen visar de senaste 20 workflow-körningarna per repo och läser källregistrets kadens, geografi och operations-fält. Den visar däremot inte ett verifierat senaste komplett snapshot per `source_id`/produkt/lager. Ingen generell source-to-workflow/manifest/snapshot-koppling har ännu verifierats. Azure-publishern är dokumenterad som manuell och run-scopad; den första publiceringen bevisar inte en återkommande daglig publicering. Skogs Project Manager-klient använder en fast Blob-referens och har schema-/freshness-/partial-kontroller, men live Azure-innehåll och webbläsarens Entra/CORS-flöde kunde inte verifieras genom GitHub-integrationen.
+
+**Arkitekturval:** utöka befintlig privat collector/read-model och befintlig Azure snapshot/publisher efter kontraktsdesign. Återanvänd `data-platform/config/sources.yml` som auktoritativ källa till source/product/layer-identitet och källägda manifest/snapshots som evidens. Ingen parallell collector eller historikmodell.
+
+**Nästa konkreta steg:** inventera exakta manifest-/snapshotindexformat för prioriterade befintliga källflöden; definiera versionsstyrd source-to-workflow-mappning och minsta normaliserade rapportkontrakt. Därefter implementera en read-only adapter med syntetiska tester för success, partial, failed, stale och unknown. Ingen ändring av schema, publicering, behörighet eller kundflöde är godkänd i detta inventeringssteg.
+
+
+## 2026-11-24 – PM-027 källmanifest- och snapshotformat inventerade
+
+Fortsatt read-only-granskning av Skog `main` identifierade konkreta format för:
+- Skogsstyrelsens avverkningsanmälningar: `latest.json` manifest med scope, före/efter-ID-inventering, count, complete_scan, SHA-256 och gzip-GeoJSON-referens; workflow manuell och Gräsmyr 10 km pilot.
+- Samråd: gzipade tidsstämplade snapshots samt `samrad_latest.json`; payload har source_id, scope_hash, per-lager status/paging/counts. Daglig workflow. Inget separat snapshotfil-SHA-fält i det granskade payloadkontraktet.
+- Torvkarta/SIS: veckovis `geodata_timeline` JSON-snapshot, NPZ-sampel, metadata-/pixelhash och append-only events. Per-tjänst status; samplebaserat change detection, inte nationell full rasterdump.
+- Länsstyrelsens diarier: append-only JSONL manifest per försök och immutable JSONL snapshot per county/phrase/interval. Fullständighet kräver paging och källtotal/unik-ID-reconciliation; delkörning är inte nationell fullständighet.
+- Trafikverket Miljöwebb: datumpartitionerat manifest med per-lager antal, geometri/ID-fält, filreferens, storlek och SHA-256.
+- Event bundle schema är en separat semantisk händelse-/evidensmodell, inte ersättning för råsnapshotmanifest.
+
+**Viktig slutsats:** PM-027 behöver en källspecifik adapter/mapping, inte ett nytt universellt snapshotarkiv. Normaliserad read model måste behålla lager-/tjänstgranularitet, scope, source-specific completeness basis, run-/manifest-/snapshotreferenser och null/unknown där underlag saknas. Latest attempt och latest complete snapshot hålls åtskilda.
+
+**Nästa steg:** skapa versionsstyrd mapping mellan source_id, produkt/lager, workflow, manifest locator och scope. Implementera därefter read-only adapter för avverkningsanmälningar och Samråd först, med fixtures och tester för complete/partial/failed/stale/unknown. Ingen ny snapshotlagring eller ändring av källinsamling.
+
+
+## 2026-11-24 – PM-027: formell kontraktsdesign uppskjuten
+
+Efter att ha granskat aktuell `main` i Skog och den privata `skogskoll-project-manager-history` är arbetsordningen justerad. Ett minsta rapportfältförslag finns redan i `PROJECT_BACKLOG.md`, men formell versionsstyrd kontraktsdesign bedöms vara för tidig innan den befintliga read modellen har prövats mot riktiga källmanifest.
+
+**Verifierat i projektledarrepot:** `scripts/collect_github.py` samlar repo-/issue-/PR-/workflowmetadata och läser `data-platform/config/sources.yml` som `source_registry`. `data/workflow_metadata.json` klassar workflow paths. `scripts/validate_inventory.py` validerar inventorypayloaden. `scripts/append_history.py` och `docs/HISTORY_FORMAT.md` avser projektinventeringens append-only-historik, inte ett universellt kontrakt för källsnapshots. Dashboarden visar källregisterstatus och senaste 20 workflow-körningarna per repo; en verifierad koppling från varje source/product/layer till senaste kompletta källsnapshot saknas fortfarande.
+
+**Nästa konkreta steg:** en avgränsad read-only genomförbarhetsprototyp i befintlig collector/read model för Skogsstyrelsens avverkningsanmälningar och Samråd. Använd befintliga källmanifest/snapshotformat och explicit workflow-/scope-evidens. Ingen ny collector, snapshotlagring, historikmodell, schedule, Azure-publicering eller kundfunktion. Unknown ska förbli unknown; latest attempt och latest complete snapshot ska hållas isär.
+
+**Beslutspunkt:** efter prototypen avgörs om en liten utökning av befintlig payload räcker eller om ett separat versionsstyrt kontrakt behövs. Kontraktsdesign ska alltså inte vara ett självständigt förarbete innan denna konkreta prövning.
+
+
+## 2026-11-24 – Projektledarens dagliga inventory-schema säkrat
+
+I det privata repot `dahlinrobert-lgtm/skogskoll-project-manager-history` är PR [#55](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/55) mergad (commit `ccda5189e83deec96df5f0262412208fe1fdb3a3`).
+
+- Inventory-workflowet använder en enda GitHub Actions-trigger kl. 07:17 med tidszonen `Europe/Stockholm`. Den tidigare dubbla UTC-triggern och exakta lokala entimmesgrinden är borttagna, så försenad start leder inte längre till att insamlingen hoppas över på grund av klockslaget.
+- Schemalagda körningar kan enligt GitHubs dokumentation fortfarande försenas eller tappas vid hög belastning. Schemat är flyttat från hel timme, men faktisk körning och artifact måste fortsatt verifieras.
+- Collector-jobbet har endast `contents: read`. Issue-sidoeffekten ligger i separat jobb med `issues: write`; manuella körningar har den avstängd som standard och kräver explicit `manage_alert_issue=true`.
+- PR-CI passerade: Project manager tests run `45440389309` och Synthetic append-only tests run `45440389414`.
+
+**Kvarstående:** ingen live inventory-körning eller nytt artifact efter merge är verifierat. GitHub-integrationen i denna session kan läsa workflow-runs och artifacts men erbjuder inte dispatch av workflow. Starta därför en manuell körning från projektledarrepots `main` via GitHub Actions, lämna `manage_alert_issue` avmarkerad och granska artifact innan PM-027:s två källor och dashboard verifieras. Ingen Azure-publicering, källskrivning eller kundavisering ingår.
+
+
+## 2026-11-24 – PM-027 collectorimport korrigerad och mergad
+
+I det privata projektledarrepot [skogskoll-project-manager-history PR #58](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/58) är importfixen för PM-027-adaptern mergad till `main` i commit `02e2ee876bf2a8293d8c7ab2ad0600c35a750f44`.
+
+Collector använder nu paketrelativ import när den körs som modul och syskonimport som reserv när workflowet kör `python scripts/collect_github.py`. Regressionstestet reproducerar direkt skriptkörningsmiljön genom att lägga `scripts/` på `sys.path`, importera collector-modulen utan paketkontext och verifiera att befintlig `collect()`-väg faktiskt kopplar in adapterevidensen.
+
+Verifiering:
+- Korrigerad PR-CI: Project manager tests [45442219024](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45442219024) och Synthetic append-only tests [45442219569](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45442219569) passerade.
+- Post-merge main-test: [45442304488](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45442304488) passerade.
+- Tidigare manuella inventory-försök [45441579231](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45441579231) och [45440849681](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45440849681) misslyckades före denna korrigering (först dubblett i workflow-metadata, därefter importfel). De är inte live-verifiering av PM-027-adaptern.
+
+**Kvarstående:** kör den befintliga read-only inventory-workflowen manuellt från projektledarrepots `main`. Lämna `manage_alert_issue` avmarkerad. Granska collector-status, fullständighet för aktiva projekt, source registry, de två `source_snapshot_evidence`-posterna (avverkningsanmälningar och Samråd) samt artifact. Latest attempt och latest complete snapshot ska fortsatt hållas isär; okänd evidens ska förbli `unknown`. Denna kodfix ändrar inte källinsamling, källrättigheter, Azure-publicering eller kundbeteende.
+
+Ingen ny källstatus eller rättighetsbedömning följer av merge eller CI. Kundvisning och kommersiell användning förblir enligt källregistret oförändrade.
+
+
+## 2026-11-24 – PM-027 live inventory #11 verifierad
+
+Projektledarrepots [inventory run #11](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45443506944) är `completed/success` efter merge av PR #60. Collector rapporterade 3/3 aktiva projekt, 0 fel. Artifact [project-manager-inventory-45443506944](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45443506944/artifacts/14944607060) har laddats ned och granskats.
+
+Verifierade resultat:
+- Källregistret: 51 källposter, 14 operations-block, 37 utan operativ status; registerkontrolldatum 2026-11-18.
+- PM-027-adaptern returnerade `status=success`; Skog Git tree var inte trunkerat.
+- `skogsstyrelsen.harvest_notifications`: manifeststatus `manifest_complete` för Gräsmyr 10 km-pilot, 165 poster. Detta innebär inte nationell täckning. SHA-256 i manifestet är inte omräknad av adaptern.
+- `skogsstyrelsen.samrad`: 24 daterade metadataidentifierade snapshots. Fullständighet, scope och punkt-/linje-/polygonantal är fortsatt `unknown`.
+- `latest_attempt` var `unknown` för båda källorna, eftersom matchande workflows inte fanns bland de senaste 20 workflow-körningarna för repot. Det är en begränsning i lookup-fönstret, inte bevis för att körning saknas.
+- Artifact uppladdades och dess SHA-256 digest var `256c010207f7719da4aa53e55c910f3dab63774e1db08c1b87d67007cb486fb8`. Alert-jobbet var överhoppat; inga källfeatures laddades ner.
+
+PM-027 är därmed live-verifierad för befintlig read-only collector/read model och dess uttryckliga evidensgränser. Ingen rättighetsstatus, kommersiell användning, kundvisning eller kundfeed har ändrats.
+
+**Nästa konkreta steg:** förbättra hämtningen av senaste matchande workflow-försök utan att skrapa all workflow-historik, därefter undersöka en liten separat Samråd-manifestfil med per-lager antal, paging och fullständighet. Behåll `unknown` där evidens saknas. Autentiserad dashboardvisning är inte verifierad av artifactkontrollen och ska testas separat.
+
+
+## 2026-11-24 – PM-027 riktad latest-attempt-uppslagning mergad
+
+Projektledarrepot [skogskoll-project-manager-history PR #62](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/62) är mergad i commit `c3f94216c07d2496e1a64cd44b739288e0682908`. PM-027-adaptern använder nu riktade read-only GitHub Actions-uppslag: lista workflow-metadata, matcha exakta konfigurerade workflow-sökvägar, hämta `per_page=1` för varje workflow-ID och välj senaste körning per källa. Den generella dashboardens latest-20-lista är oförändrad.
+
+Saknat workflow eller tom körningshistorik ger fortsatt `unknown`. API-fel och felaktiga svar failar adaptern stängt så inventory blir partiell. Inga källors feature-data hämtas, inga källrepon skrivs och inga rättighets- eller kundvisningsstatusar ändras.
+
+Verifierade tester på PR-commit `7573a7c87c975e93534c52b8bc3d3ae795055ab2`: [Project manager tests #45449073568](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45449073568) och [Synthetic append-only tests #45449073704](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45449073704) passerade. Post-merge [main tests #45449310070](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45449310070) passerade.
+
+**Nästa konkreta steg:** kör den befintliga manuella read-only projektinventeringen från projektledarrepots `main`, lämna `manage_alert_issue` avstängd och granska artifactet. Verifiera `latest_attempt` för både `skogsstyrelsen.harvest_notifications` och `skogsstyrelsen.samrad` mot exakta workflow-run-ID:n. Om inget matchande workflow/run finns ska `unknown` bevaras. Liveinventering efter ändringen är ännu inte genomförd/verifierad.
+
+
+## 2026-11-24 – Länsstyrelsernas eldningsförbud: metadata-connector förberedd
+
+Ny källpost `lansstyrelsen.fire_ban` har lagts till i `data-platform/config/sources.yml` på branch `feat/lansstyrelsen-fire-ban-connector`, tillsammans med en manuell read-only metadata-inspektör:
+`data-platform/scripts/inspect_lansstyrelsen_fire_ban_service.py`.
+
+Källan är Länsstyrelsernas externa WebbGIS **LST Eldningsförbud i skog och mark (EXT)**. Metadata-ID `53514d5d-b1ea-4162-bc56-58e496f0f4f7`. FeatureServer:
+https://ext-geodata-nationella-visning.lansstyrelsen.se/arcgis/rest/services/LST/LST_eldningsforbud_EXT/FeatureServer
+
+Användarens metadata-skärmbild visar revision 2026-08-26, underhåll årligen/kontinuerligt, fem statusvärden och att inga användnings-/åtkomstvillkor anges i metadata. Maskinläsbar metadata, exakt lagerstruktur, fält, geografisk täckning, stabil identitet, paginering och villkor är ännu inte verifierade. Status är därför fail-closed: åtkomst ej verifierad, snapshots ej startade, historik ingen, kommersiell användning okänd, kundvisning ej bedömd.
+
+Connectorn hämtar endast service- och lager/tabellmetadata, sekventiellt med timeout och säkerhetstak. Den frågar inte efter feature-poster eller geometrier och skapar inga snapshots. Ingen schemaläggning/workflow har lagts till.
+
+**Användarbeslut:** schemaläggning och operativa snapshots får tidigast börja om två månader, satt till 2027-01-24. Före det datumet kan endast manuell metadata-inspektion och teknisk förberedelse göras. Första operativa snapshot ska bli tyst baslinje utan historiska larm. Saknad information/”ej angivet” får aldrig tolkas som inget eldningsförbud.
+
+**Nästa steg efter PR:** granska och merg:a connectorn, kör därefter den manuella metadata-only-proben när endpointen är åtkomlig. Uppdatera sedan dokumentationen med faktiska lager-/fält-/scope-/pagineringresultat. Vänta med featurehämtning, schemaläggning och snapshots till tidigast 2027-01-24 och separat godkännande.
+
+
+## 2026-11-24 – Eldningsförbud metadata-connector mergad
+
+Skog PR [#590](https://github.com/dahlinrobert-lgtm/Skog/pull/590) är mergad i main (merge commit `ea5e65a947c239d7100b15171e4f532975ab7413`). PR-headens tre GitHub Actions-kontroller passerade: `test`, `validate` och `customer-ui-tests` (commit `fd44ea344d70ca7e7d02a71449b054703b3b5f01`).
+
+Main innehåller nu:
+- källposten `lansstyrelsen.fire_ban` i `data-platform/config/sources.yml`,
+- manuell metadata-only connector `data-platform/scripts/inspect_lansstyrelsen_fire_ban_service.py`,
+- tester `tests/test_inspect_lansstyrelsen_fire_ban_service.py`,
+- uppdaterad datakälle- och statusdokumentation.
+
+**Runtime-status:** connectorn är inte körd mot FeatureServer ännu. Ett försök att öppna den direkta REST-metadataadressen via tillgänglig webbläsarhämtning gav inte åtkomst. Därför finns ännu inga verifierade liveuppgifter om lager-ID:n, fält, extent/täckning, objektidentitet, maxRecordCount eller paginering. CI verifierar kod/tester och register, inte extern endpoint.
+
+**Nästa konkreta steg:** kör manuellt från en miljö med nätverksåtkomst:
+
     python data-platform/scripts/inspect_lansstyrelsen_fire_ban_service.py --out /tmp/lansstyrelsen-fire-ban-metadata.json
+Granska resultatet och uppdatera `SKOGSKOLL_DATA_OVERVIEW.md` och källregistrets evidens först när de faktiska metadataresultaten finns. Behåll källstatus fail-closed tills dess.
 
-Test:
+Ingen feature-query, geometrihämtning, snapshot, schemaläggning eller kundvisning är aktiverad. Enligt användarens beslut får schemaläggning och operativa snapshots tidigast övervägas 2027-01-24, efter separat beslut. Första operativa snapshot ska vara en tyst baslinje utan historiska larm.
 
-    python -m unittest discover -s tests -p "test_inspect_lansstyrelsen_fire_ban_service.py" -v
 
-Ingen featuredata hämtas av dessa kommandon.
+## 2026-11-24 – Älgdata: öppna data-villkor preciserade
 
+Länsstyrelsen Västerbottens officiella öppna data-sida beskriver Älgdata som statistik över fällda älgar och inrapporterad avskjutning, anger att databasen får användas helt fritt, att villkor saknas och att formatet är Microsoft XLSX. Samma uppgift har kontrollerats på Länsstyrelsen Stockholm och Jämtland. Detta ger starkt stöd för fri återanvändning av den publicerade statistiken, inklusive historisk jämförelse, bearbetning, kommersiella analyser och kundvisning inom statistikens scope. Attribution anges inte som villkor; källhänvisning rekommenderas ändå.
 
-### Viltdata – första nationella differensanalys (2026-11-25)
+**Viktig avgränsning:** detta villkorsbesked dokumenterar inte portalens interna API som ett stabilt automatiseringsgränssnitt, dess anropsfrekvens eller SLA. Innan högfrekvent/produktionskritisk maskinhämtning bör Länsstyrelsen bekräfta den tekniska hämtvägen. JaktAdm-geometrier är en separat produkt och omfattas inte automatiskt av Älgdata-statistikens villkor.
 
-Den första jämförelsen mellan de två kompletta snapshotsen från 2026-11-18 är genomförd och dokumenterad i [viltdata-kill-statistics-diff-20261118.md](viltdata-kill-statistics-diff-20261118.md).
+Se [rättighetsgranskningen](source-rights-reviews/2026-11-16-lansstyrelsen-elk-afo.md), avsnitt 5. Nästa konkreta steg: begär ett kort tekniskt besked från Länsstyrelsen om återkommande maskinell hämtning via den använda statistikportalen/API-vägen och eventuella frekvensbegränsningar. Ingen kod, worker eller kundfeed aktiveras i detta dokumentationssteg.
 
-- Baslinje: `20261118T204420Z`, Actions [#44394070179](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/44394070179).
-- Senare observation: `20261118T220720Z`, Actions [#44408345762](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/44408345762).
-- Båda snapshots har 49 arter, 21 län, 550/550 lyckade statistikförfrågningar och 552 råfiler verifierade med byteantal och SHA-256.
-- Samma täckning verifierades: 73 255 observationsnycklar per snapshot. 73 252 var oförändrade och 3 ändrades; inga nycklar tillkom eller saknades.
-- Samtliga tre ändringar avser Älg 2026: nationellt 18 158→18 163, län 7 1 025→1 026 och län 17 2 014→2 018. Nationell differens +5 motsvarar de två redovisade länsdifferenserna tillsammans.
-- Båda snapshots innehöll 3 364 null-värden och 24 950 explicita nollvärden. Null och noll har hållits åtskilda.
 
-Detta är en jämförelse av rapporterade kumulativa årsserievärden, inte individuella fälthändelser eller fälldatum. Den första snapshoten är tyst baslinje; inga historiska larm skapas. Originaldata är oförändrade. Rättigheter för permanent lagring, bearbetning, kommersiell användning och kundvisning är fortsatt inte bedömda/godkända.
 
-**Nästa steg:** invänta rättighetsbesked och gör nästa differens först när ytterligare en komplett, integritetskontrollerad snapshot finns. Ofullständiga körningar får aldrig användas som baslinje eller diffunderlag.
+## PM-029 – Projektledarens uppdateringskadens (beslut 2026-11-24)
 
+Användaren har godkänt följande målbild för den privata projektledarsidan:
+- Europe/Stockholm, vardagar 16.00–01.00: read-only GitHub-inventering var femte minut.
+- Helger 10.00–01.00: read-only GitHub-inventering var femte minut.
+- Övrig tid: inventering en gång per timme.
+- Webbläsaren kontrollerar efter ny publicerad snapshot varje minut under de aktiva tiderna och en gång per timme övrig tid.
 
-### Samråd – historik i event bundle (PR #612 mergad, 2026-11-25)
+Detta är ett beslutat schema, inte implementerad eller verifierad drift. Befintlig arkitektur ska återanvändas: read-only collector och validator i `skogskoll-project-manager-history`, separat OIDC-publisher med containerbegränsad Azure-behörighet, privata run-scopade snapshots och autentiserad Entra/MSAL-läsare. Ingen publik projektdata, containerlistning i browsern eller parallell collector.
 
-De daterade gzip-snapshotsen i `data/samrad_snapshots/` är fortsatt råhistorikens sanningskälla. PR [#612](https://github.com/dahlinrobert-lgtm/Skog/pull/612) återanvänder dessa i den befintliga event-bundle-byggaren. Endast strukturellt kompletta snapshots tas med; partiella/okända snapshots används inte för frånvarobedömning. Händelser bevaras när ett objekt inte längre returneras och visar första/senaste observerade tidpunkt. Oläsbara arkivfiler stoppar byggandet. Regressionstestets textassertion korrigerades i commit `1833f172` utan att ändra historiklogiken. Detta är en härledd historikvy, inte en ny rådatakälla eller ett juridiskt godkännande. Kommersiell användning och kundvisning för Samråd förblir separata, villkorade bedömningar enligt källregistret.
+Viktiga nulägesfynd:
+- Inventeringsworkflowet kör för närvarande dagligen 07.17 Europe/Stockholm.
+- Azure-publishern är manuell och skriver run-scopade snapshots/manifest; ingen latest-pointer eller schemalagd publicering är verifierad.
+- Pages-konfigurationen i Skog pekar på snapshot `45002255351`, medan staging-konfigurationen i det privata projektledarrepot pekar på `44958916377`. Referenserna måste jämkas genom en säker latest-mekanism, inte genom att hårdkoda ytterligare run-ID.
+- Den publicerade browserklienten saknar automatisk polling.
+- GitHub Actions schematriggers kan försenas eller tappas; actual run/artifact freshness måste kontrolleras.
 
-### Samråd – snapshotarkiv och historik publicerade (2026-11-25)
+Nästa konkreta arbetssteg:
+1. I det privata projektledarrepot: implementera/testa en DST-säker tidsgrind (Europe/Stockholm), femminuterskadens i aktiva fönster och timkadens övrig tid. Undvik att alert-jobbet får onödiga issue-sidoeffekter vid varje femminuterskörning.
+2. Lägg till en atomiskt publicerad latest-manifest/pekare först efter komplett validering och byte-for-byte read-back; behåll alla run-scopade snapshots oförändrade.
+3. Uppdatera den publicerade Pages-klienten att kontrollera pekaren enligt minut-/timkadensen och endast läsa ny snapshot vid ändrat run-ID. Behåll Entra-autentisering och fail-closed-visning.
+4. Testa midnatt, veckodagsgräns, helg, sommar-/vintertid, parallella körningar, misslyckad/partial insamling, saknad pekare, stale data och återhämtning.
+5. Genomför liveverifiering av Azure CORS/RBAC/browser read före aktivering. Uppdatera PM-029 och denna handover med faktisk evidens efter varje steg.
 
-PR [#613](https://github.com/dahlinrobert-lgtm/Skog/pull/613) mergades till `main` 2026-11-25 16:20:51 UTC med merge commit `e224a7fd9102095059eb60e8293a4296ab79be3b`. PR:n publicerade det uppdaterade pilotarkivet och den härledda event-bundlen efter att PR #615 hade korrigerat historikbyggarens hantering av ett korrekt tomt lager.
+Dokumentationsbedömning: PM-029 är registrerad i `docs/PROJECT_BACKLOG.md`. Källstatus och datakälleöversikt behöver inte ändras eftersom inga källor, källrättigheter eller datainsamlingsflöden har ändrats.
 
-Verifierad körning efter #615, [Collect Samråd pilot snapshots #47](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45650638344), rapporterade 26 arkiverade snapshots, 21 Samråd-observationer och 21 Samråd-händelser. Event bundle contract [#22](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45650638711) och snapshot storage tests [#552](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45650638347) passerade. Själva Samråd-körningen fick ändå failure i sista create/update-PR-steget, trots att insamling och bundle-byggande passerade och automationens PR-branch uppdaterades. PR #613 granskades och mergades manuellt.
 
-Manifestet för körningen var `success` / `complete_for_configured_scope`: punktlager 0 poster och 0 sidor, linjelager 9 poster inom scope och 1 sida, polygonlager 12 poster inom scope och 1 sida. `source_total_reconciled=false`, varför detta inte är nationell täckning eller avstämning mot källans totala antal. Den tekniska publiceringen ändrar inte rättighetsbedömningen för kommersiell användning, kundvisning eller vidare distribution.
+## 2026-11-24 – Lokal miljöinventering och befintlig Windows-lagringsinventering
 
-**Kvar att verifiera:** nästa körning ska särskilt kontrollera att create/update-PR-steget avslutas framgångsrikt. Fullständighet gäller endast det konfigurerade pilotområdet.
+**Verifierat nuläge:**
+- Lokal miljöinventering är genomförd i avgränsade steg. Windows 10 Home/build 26200, Windows PowerShell 5.1.26100.9818, Git 2.56.0.windows.4, Python 3.12.10 och 3.15.2 samt Node.js/npm identifierades.
+- Python 3.12 är den fungerande Skog-miljön vid kontrollen: 42 installerade paket, alla åtta direkta krav i `requirements.txt` uppfyllda, `pip check` utan fel. Python 3.15 har 8 paket och saknar minst Shapely i no-index-kontrollen av projektkraven. Ingen virtuell miljö hittades i Skogs projektträd.
+- Lokala Git-repon: Skog på `main` med 34 ospårade poster och bear-data på `audit/nvr-rt90-coordinate-recovery` med 15 ospårade poster. Inga spårade ändringar rapporterades. Ospårade data/skript ska bevaras tills de klassificerats.
+- Avgränsad skanning fann 3 107 filer i `data` (cirka 702,86 MiB), 11 filer i `data-platform`, 3 analys-CSV i `road_network_endpoint_analysis`, 2 154 filer i `data/viltdata` och 1 fil i `data/police_events/external_import`. Detta är inte en fullständig diskinventering.
+- Befintlig Windows Task Scheduler-aktivitet `Skogskoll - local storage inventory` kör dagligen kl. 21:00 med `powershell.exe` och `scripts/inventory-local-storage.ps1`. Senaste kontrollerade körning 2026-11-23 21:00:01 hade resultatkod 0 och 0 missade körningar. Nästa körning vid kontrollen var 2026-11-24 21:00.
+- Schemalagda parametrar: standardrötter och standardoutput; `-IncludeRemovableDrives` aktiv; `-HashFiles` inaktiv. Inga anpassade rötter/outputkataloger. Ingen aktivitet eller fil ändrades.
 
+**Kodgranskning – öppna risker:**
+- `Get-ChildItem -Recurse -ErrorAction SilentlyContinue` kan dölja underkatalogfel.
+- `missing` skapas utan krav på komplett inventering.
+- Förra och nuvarande root-set jämförs inte; ändrat scope kan ge falska bortfall.
+- JSON-rapporter innehåller dator-/användaridentitet och fullständiga lokala sökvägar.
+- Resultatkod 0 är inte bevis på fullständig inventering eller filintegritet.
 
-### Samråd – run #48 och PR-automation verifierade, snapshot mergad (2026-11-25)
+**Projektledare:** Issue [#597](https://github.com/dahlinrobert-lgtm/Skog/issues/597) skapad med mål, risker och acceptanskriterier. Skog är aktivt i projektledarens register och dess collector läser öppna issues. Den befintliga Project Manager-webbklienten visar `open_work_items`; issue #597 bör visas efter nästa kompletta inventory och publicerade dashboard-snapshot. Ingen webbklientkod eller publicering ändrades här.
 
-[Collect Samråd pilot snapshots #48](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45656496498) kördes manuellt från `main` och samtliga steg passerade, inklusive skapande av [data-PR #619](https://github.com/dahlinrobert-lgtm/Skog/pull/619). Detta verifierar att create/update-PR-steget fungerade i run #48 efter felet i run #47.
+**Nästa konkreta steg:**
+1. Läs senaste lokala inventeringsrapporten från den faktiska outputkatalogen och kontrollera roots, errors, antal och tidigare snapshot.
+2. Utforma fail-closed-status per rot och root-set-jämförelse i `inventory-local-storage.ps1`; `missing` får bara beräknas mellan kompletta jämförbara inventeringar.
+3. Lägg till tester för nekad katalogåtkomst, partiell inventering, ändrat root-set, baseline och komplett jämförbar körning.
+4. Behåll daglig Task Scheduler-konfiguration, read-only-egenskaper och tidigare rapporter. Ingen SHA-256-aktivering eller schemaläggningsändring utan separat beslut.
 
-Manifestet för run #48 anger `success` och `complete_for_configured_scope` för Gräsmyr-pilotens befintliga 10 km-scope. Lagerresultat: points 0 poster och 0 sidor; lines 18 poster hämtade i envelope, 9 inom scope och 9 utanför; areas 14 hämtade, 12 inom scope och 2 utanför. Inga saknade geometrier eller geometrifel. `source_total_reconciled=false`; detta är inte nationell fullständighetsverifiering.
+**Dokumentationsstatus:** Documented för inventeringsnuläge och riskbedömning; implementation är öppen via issue #597.
 
-Snapshoten `data/samrad_snapshots/samrad_20261125T164133Z.json.gz` är 400 407 byte och har SHA-256 `fe502340f2fc3301e9cb9bc486a0292867c0c8de6f83bd26befa8701c7876c5f`. Event-bundle-byggandet rapporterade 27 arkiverade Samråd-snapshots, 21 Samråd-observationer och 21 Samråd-händelser. Totalt innehöll bundle 186 observationer och 186 händelser. PR #619 granskades och mergades 2026-11-25 16:44:28 UTC (merge commit `e4aaf853f4b16e79c4b744784dabd3bb3295d8e5`); den nya daterade snapshoten är verifierad i `main`.
 
-Detta ändrar inte källans rättighetsstatus. Teknisk åtkomst och arkivering är inte kommersiellt tillstånd, kundvisningsrätt eller distributionsrätt. Historikregeln kvarstår: frånvaro i senare snapshot får inte klassas som avbokning, borttagning eller genomförd åtgärd.
+### PM-029 – implementation update 2026-11-24
 
-**Nästa kontroll:** verifiera nästa schemalagda Samråd-körning och dess PR-automation. Nationell täckning och avstämning mot källtotaler är fortfarande inte verifierade.
+Den första runtime-delen är nu mergad i det privata projektledarrepot `dahlinrobert-lgtm/skogskoll-project-manager-history`.
 
+- PR #66: https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/66
+- Merge commit: `1317798385eff9a9eafd3998b1d27b36a77fb75a`.
+- `.github/workflows/project-manager-inventory.yml` triggar nu en lättviktig schedule-gate var femte minut i `Europe/Stockholm`.
+- `scripts/schedule_gate.py` använder `zoneinfo` för att avgöra om read-only collector ska köras var femte minut under vardagarnas 16.00–01.00 och helgernas 10.00–01.00, eller endast vid hel timme övrig tid.
+- Alert-jobbets `issues: write` är separat och schemalagt endast vid hel timme. Manuella dispatchar hanterar inte ärenden om inte `manage_alert_issue=true` uttryckligen väljs.
+- Collector behåller `contents: read`, separat read-only-token och run-scoped artifact. Ingen Azure-publicering, latest-pointer eller browser-polling ingår ännu.
 
-## 2026-11-25 – Samråd: PM-027-manifest verifierat och historikfråga avgränsad
+**Verifiering:** Merge-commitens main-run #117 (Actions run 45483671689) passerade. Python-enhetstester och dashboardens JavaScript-syntaxkontroll är gröna. En tidigare testkörning hittade ett felaktigt UTC-testvärde för helggränsen; testet korrigerades före merge. Detta verifierar kod och testsvit, inte långvarig faktisk schedule-drift. GitHub schedule events kan försenas eller tappas; kadensen är inte en SLA.
 
-Projektledarens read-only inventory #16 verifierade Samråds separata manifest för det konfigurerade Gräsmyr 10 km-scope: 21 poster (0 punkter, 9 linjer, 12 polygoner), uttömd paginering i samtliga lager och noll saknade/felaktiga geometrier. Inventoryn föregick Skog PR [#619](https://github.com/dahlinrobert-lgtm/Skog/pull/619). Efter PR #619 pekar Skog `main`-manifestet på snapshoten från 2026-11-25 16:41:33.484740 UTC; 27 daterade snapshotfiler finns i arkivet. Ny projektledarinventory krävs för att verifiera att den senaste manifestversionen har nått read model/publiceringen.
+**Nästa konkreta steg:** bygg och testa den separata OIDC-baserade Azure-publiceringen i projektledarrepot. Publicera först immutable run-scoped snapshot och manifest efter komplett inventory-validering och read-back. Inför därefter en skyddad latest-pekare som endast flyttas efter verifierad publicering. Efter det uppdateras Pages-klienten med autentiserad polling och tydlig freshness/stale-status. Behåll senaste kompletta snapshot vid partial/failed och bevara historiska snapshots.
 
-Den härledda event bundle-historiken följs separat i [issue #639](https://github.com/dahlinrobert-lgtm/Skog/issues/639). Frågan gäller varför 27 arkiverade snapshots motsvarar tre Samråd source runs och 21 händelser i aktuell bundle, samt varför två tidigare observerade linjeobjekt saknas. Detta är ännu inte fastställt som en bugg; äldre snapshots kan inte uppfylla dagens fullständighetskrav. Nästa steg är en read-only eligibility-inventering. Daterade gzip-snapshots är fortsatt råhistorikens sanningskälla och ska inte ändras.
 
-Rättighetsstatus, nationell täckning och kundvisningsstatus ändras inte av denna tekniska verifiering.
+### PM-029 – Azure-publicering och latest-pekare mergad 2026-11-24
 
+Den andra runtime-delen av PM-029 är nu mergad i det privata projektledarrepot `dahlinrobert-lgtm/skogskoll-project-manager-history`.
 
-### 2026-11-25 – PM-031 read-only inventering av Samråd-arkivet
+- PR #68: https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/68
+- Merge commit: `44c2bfa73b14193c7d7fb364084b69c791819ca8`.
+- Main CI run #45486205149 passerade Python unit tests och dashboardens JavaScript-syntaxkontroll.
+- Publiceringsworkflowet triggas automatiskt efter avslutad inventory-workflow via `workflow_run`, och behåller manuell dispatch som operatörsväg.
+- Källkörningen måste vara lyckad, färdig, komma från exakt inventory-workflow på `main` i rätt repo och ha ett enda namngivet/oexpirerat artifact. Gate-tick utan inventory-artifact hoppas över.
+- Payload och deterministiskt manifest lagras run-scopat. Byte-för-byte read-back krävs innan `latest.json` uppdateras. Äldre run får inte flytta latest bakåt; samma run kräver matchande manifestreferens och payload-SHA-256.
+- Befintlig OIDC-identitet och privat Azure Storage återanvänds. Ingen anonym blobåtkomst, containerlistning, källfeaturedata eller kunddata införs.
 
-[PR #643](https://github.com/dahlinrobert-lgtm/Skog/pull/643), [read-only inventory run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45676077199), klassificerade samtliga 27 daterade gzip-snapshots mot den oförändrade produktionsfunktionen `samrad_snapshot_is_complete()`. Resultatet är 3 historikberättigade snapshots (2026-11-25 15:19:17, 16:03:41 och 16:41:33 UTC), 24 äldre snapshots exkluderade och 0 oläsbara filer. De tre godkända snapshotarnas 21 stabila lager-/objekt-ID:n och 21 case/event-ID:n matchar aktuell event bundle exakt.
+**Verifieringsgräns:** merge och CI är verifierade. Automatisk trigger efter en verklig schemalagd inventory-run, OIDC/RBAC, Azure-upload/read-back, latest-pekarens liveinnehåll samt Entra/CORS/browserläsning är ännu inte verifierade. Ingen browser-polling är implementerad eller aktiverad.
 
-De 24 äldre snapshotarna saknar `records_outside_scope`, `records_missing_geometry` och `records_geometry_error` per lager. Detta är en faktisk begränsning i det äldre snapshotformatet, inte ett bevis för att räknarna ska sättas till noll. Collector-versionen i commit [3dd2fd0](https://github.com/dahlinrobert-lgtm/Skog/commit/3dd2fd0389e920d85bc7cd28acf6abcfca14be9d) hoppade tyst över features med saknad geometri och geometrifel och sparade bara `records_fetched`, `records_in_scope` och `pages`. `status=success` för de äldre lagren visar därför inte att inga features tappades före snapshoten. De sparade feature-geometrierna är strukturellt läsbara och giltiga, men detta kan inte styrka vad som eventuellt filtrerades bort.
+**Nästa konkreta steg:** invänta nästa lyckade inventory-run på `main`; verifiera att publishern triggas och att payload, manifest och `latest.json` läses tillbaka korrekt i privat Azure. Testa också att partial/failed-run inte kan flytta latest. Först därefter implementeras autentiserad Pages-polling mot latest-pekaren och dashboardens freshness/stale-visning.
 
-Tre äldre ärendegrupper finns i arkivet men saknas i aktuell bundle: `S 9480-2021` (linjeobjekten `28009` och `47112`), `S 9481-2021` (linjeobjekten `28726` och `47734`) samt `S 8667-2021` (linjeobjekt `49488`). De är historiska kandidater, inte verifierade kompletta observationer. De får inte återföras till event bundle utan oberoende fullständighetsbevis.
 
-**Beslut:** ingen ändring av historikbyggaren eller fullständighetsgrinden. Ingen adapter får anta att saknade räknare betyder noll. De 24 äldre originalarkiven bevaras oförändrade och hålls utanför frånvarobedömning. PM-031:s filinventering är klar; eventuell komplettering kräver separat bevarad körningsevidens från de äldre insamlingarna. Detta påverkar inte rättighetsstatus, kundvisning eller nationell täckning.
+## 2026-11-24 – Fail-closed lokal lagringsinventering mergad
 
+PR [#600](https://github.com/dahlinrobert-lgtm/Skog/pull/600) är mergad i `main`, merge commit `670b8dd5cfad60f7a1eb0a26ef1c91e2921bb599`. Issue [#597](https://github.com/dahlinrobert-lgtm/Skog/issues/597) stängdes automatiskt vid merge.
 
-### Samråd – snapshot från 2026-11-25 17:26 UTC publicerad efter PR #629
+**Implementation i main:**
+- `scripts/inventory-local-storage.ps1` producerar schema 2.0 med `inventory_status`, `comparison_status`, `comparison_reason`, rotstatus och antal rötter/kataloger/filer/fel.
+- Enumereringsfel fångas. Saknade rötter behålls i scope och kan inte tyst försvinna ur jämförelsen.
+- Diff beräknas endast när aktuell inventering är komplett, föregående schema 2.0-rapport är komplett och rotuppsättningen är identisk. Annars undertrycks diffen.
+- Schema 1-rapporter är avsiktligt icke-jämförbara och ger en tyst baseline.
+- PowerShell 5.1-parsning och regressionstest passerade i [Actions run 45486453158](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45486453158). Testfallen täcker baseline, komplett jämförelse, ändrat rot-set och saknad rot.
 
-Samråd data-PR [#629](https://github.com/dahlinrobert-lgtm/Skog/pull/629) mergades till `main` 2026-11-25 20:22:32 UTC (merge commit `29f0d38a649584e308d0a04391a44d0f2f15176d`). Aktuell `main` verifierades mot merge committen.
+**Viktiga kvarstående begränsningar:**
+- ACL-test med nekad åtkomst till en underkatalog saknas; befintligt partielltest använder en saknad rot.
+- JSON-rapporten har inte längre dator-/användaridentitetsfält, men innehåller fortfarande fullständiga lokala filsökvägar. Markdownrapporten innehåller datornamn. Rapporterna ska hållas lokalt och inte publiceras utan separat granskning.
+- Den nya versionen är inte manuellt körd på användarens dator. Task Scheduler-aktiviteten, dess dagliga 21:00-schema, removable-drive-inställning och SHA-256-inställning har inte ändrats.
 
-Senaste manifestet pekar på `data/samrad_snapshots/samrad_20261125T172634Z.json.gz` (400 407 byte; SHA-256 `c65398097cfa2fc9881457790a31432ea41984dbd67537adad627bf3103125ff`). Manifeststatus är `success` / `complete_for_configured_scope`. Pagineringen är uttömd för punkt-, linje- och polygonlagren; inga saknade eller felaktiga geometrier rapporteras. Inom befintligt Gräsmyr-scope på 10 km: 0 punkter, 9 linjer och 12 polygoner. Linjelagret hämtade 18 poster i envelope (9 utanför scope); polygonlagret hämtade 14 (2 utanför scope). `source_total_reconciled=false`, så resultatet innebär inte nationell täckning eller full avstämning mot källans total.
+**Nästa konkreta arbetssteg:**
+1. Bevara en kopia av lokalt `scripts/inventory-local-storage.ps1` och hela rapportmappen innan lokal uppdatering.
+2. Uppdatera den lokala arbetskopian från `main` och kör skriptet manuellt en gång. Ändra inte Task Scheduler och aktivera inte `-HashFiles`.
+3. Granska schema 2.0, samtliga rotstatusar, `error_count`, `comparison_status` och `comparison_reason`. En första schema 2.0-körning ska vara baseline; äldre schema 1 ska inte skapa historiska missing-händelser.
+4. Lägg till ett isolerat ACL-regressionstest för nekad underkatalogåtkomst och utred minimering av filsökvägar/datornamn i lokala rapporter.
+5. Efter godkänd manuell kontroll: låt befintlig schemalagda aktivitet vara oförändrad och verifiera en senare schemalagd körning.
 
-Run [45664696922](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45664696922) byggde och validerade event bundle samt skapade PR #629. Workflowloggen rapporterade 28 arkiverade Samråd-snapshots och 21 Samråd-observationer/händelser. Snapshotarkivet är fortsatt råhistorikens sanningskälla och event bundle är en härledd vy.
+**Dokumentation:** `docs/STORAGE_INVENTORY.md`, `docs/PROJECT_BACKLOG.md` och denna handover uppdateras i dokumentations-PR efter implementationens merge. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedöms inte behöva ändras: inga källor, källrättigheter eller datainsamlingsflöden ändrades.
 
-Projektledarens [PM-027 read-only inventory #18](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45697167605), körd efter PR #629, verifierade att read model nu pekar på `data/samrad_snapshots/samrad_20261125T172634Z.json.gz` via `data/samrad_latest_manifest.json`. Artifacten inventerade 28 daterade snapshots och rapporterade 0 punkter, 9 linjer och 12 polygoner inom det konfigurerade Gräsmyr-scope på 10 km; pagineringen var uttömd och inga saknade/felaktiga geometrier rapporterades. Inventeringen var metadata-only; manifestets SHA-256 räknades inte om. `source_total_reconciled=false`, så nationell täckning eller avstämning mot källtotal är inte verifierad.
 
-Publiceringen och read-only-verifieringen ändrar inte Samråds rättighetsstatus. Kommersiell användning, kundvisning och vidare distribution ska fortsatt bedömas separat. PM-031:s 24 äldre snapshots förblir exkluderade från verifierad historik och frånvarobedömning.
+## 2026-11-24 – PM-030: lokal lagringsinventering schema 2.1 mergad
 
+**GitHub main:** PR [#604](https://github.com/dahlinrobert-lgtm/Skog/pull/604) är mergad i commit `a08163a8bee42848ed27d76c381103105fed9d7d`. Föregående delar: PR #600 (fail-closed schema 2.0) och PR #603 (ACL-test för nekad underkatalog) är också mergade. Main Actions [run 45491349781](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45491349781) har genomfört Windows PowerShell 5.1-parsning och regressionstester med success på jobbet; kontrollera workflowets slutliga conclusion om körningen fortfarande var in progress vid dokumentationstillfället.
 
-#### Snapshot 2026-11-25 – körning #33 (tekniskt komplett och arkiverad i main)
+**Schema 2.1:** JSON-/Markdownrapporter innehåller `root_id` och relativa sökvägar i stället för absoluta lokala sökvägar; datornamn har tagits bort. `root_id` är SHA-256-baserad och deterministisk för samma rot, alltså pseudonymisering snarare än anonymisering. Filnamn och relativa katalogvägar finns kvar. Schema 2.0 och äldre rapporter är icke-jämförbara; första schema 2.1-körningen blir tyst baseline. Jämförelse kräver kompletta rapporter och identiskt root-ID-set.
 
-[Workflow run #33](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705661340) passerade samtliga steg efter merge av PR #659. Manifestet anger `complete`, 34 lager och 7 674 features inom Gräsmyr-pilotens ungefärliga 75 × 75 km-envelope: Miljöwebb 27 lager / 2 396 features och NVDB Viltolyckor 7 lager / 5 278 features. NVDB-lager-ID:n 3, 5, 7, 9, 11, 13 och 15 verifierades. För varje lager matchar `downloaded_feature_count` `source_object_id_count`; detta verifierar uttaget mot tjänstens objekt-ID-inventering för pilot-envelope, inte nationell täckning eller källans globala total (`source_object_count=null`).
+**Kvarstående lokal driftsättning – ej genomförd/verifierad:** användaren har inte lämnat bekräftelse på backup av det lokala skriptet och hela rapportkatalogen. Fastställ först den faktiska rapportkatalogen; kopiera den separat till en backupplats utanför katalogen. Bevara alla lokala ospårade filer. Uppdatera därefter lokal main-kopia, kör skriptet manuellt och granska schema 2.1, rotstatus, error_count och `comparison_status=baseline`. Ändra inte Task Scheduler (dagligen 21:00, `-IncludeRemovableDrives`) och aktivera inte `-HashFiles`. Efter godkänd manuell körning: verifiera en senare schemalagd körning. Råa lokala inventeringsrapporter ska inte laddas upp till GitHub.
 
-Manifest SHA-256: `a80b7561de79c376ef1d6598d3f486d686f9d025cf943c34cbda5617fbe14b04`. Artifact ID `15063734584`, 11 986 466 byte, SHA-256 `877e917b1bb18109a42966f1a2b37a239e1dbcb174acb47818211e3be9dad345`, utgång 2027-02-23 21:35 UTC. [Data-PR #660](https://github.com/dahlinrobert-lgtm/Skog/pull/660) mergades 2026-11-25 21:44:22 UTC (merge commit `5ed1a0b62373b1e78a2f994f384a5e4c24506ef0`). Aktuell `main` verifierades därefter: snapshotkatalogen innehåller manifest samt katalogerna `miljowebb/` och `viltolyckor/`; manifestet är `complete` med 34 lager och 7 674 features. PR:n omfattade 35 filer (manifest + 34 gzip-GeoJSON). Detta är en första arkiverad baslinje, inte en historisk jämförelseserie. Nästa kompletta körning behövs för jämförelse över tid; baslinjen ska inte generera historiska frånvarolarm.
+**Nästa konkreta arbetssteg:** invänta användarens backupkörning/output; verifiera att både skriptbackup och hela faktiska rapportkatalogen finns innan några lokala uppdateringskommandon körs. Därefter ge en säker, stegvis lokal uppdaterings-/baselineprocedur.
 
-Körningen ändrar inte rättighetsbedömning eller tillåten kundvisning. NVDB Viltolyckor är fortsatt aggregerad olycksfrekvens per vägsegment, inte individuella olyckshändelser. Miljöwebb och NVDB Viltolyckor ska bedömas separat per produkt/lager.
+**Dokumentationsbedömning:** `STORAGE_INVENTORY.md`, `PROJECT_BACKLOG.md` och denna handover uppdateras i dokumentations-PR. `SKOGSKOLL_SOURCE_STATUS.md` och `SKOGSKOLL_DATA_OVERVIEW.md` är kontrollerade på main och lämnas oförändrade eftersom inga källor, källrättigheter eller insamlingsflöden ändrats.
 
 
-## PM-027 – Trafikverkets två produktprofiler registrerade (2026-11-25)
+## 2026-11-24 – PM-027 inventory #13 och Samråd-manifest
 
-Projektledarrepots [PR #80](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/80) mergades 2026-11-25 22:13:35 UTC (merge commit `7450cd72f66a13544289d01e7afaf38f60aab4f5`). Den registrerar två separata profiler med samma befintliga Trafikverket-workflow och samma kompletta run #33, men med separata produkt-/lageruppsättningar:
+Projektledarrepots manuella read-only inventory [run #13](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45495087348) avslutades `completed/success`. Artifacten `project-manager-inventory-45495087348` granskades. Collector rapporterade 3/3 aktiva projekt, 0 fel; tester och dashboardens JavaScript-syntaxkontroll passerade. Det separata write-enabled alert-jobbet var `skipped`. Ingen kundwrite eller källrepo-skrivning utfördes.
 
-- `trafikverket.miljoweb_landskap`: 27 lager, 2 396 features.
-- `trafikverket.nvdb.wildlife_collision_frequency`: 7 lager, 5 278 features.
+Riktad latest-attempt-lookup visar:
+- `skogsstyrelsen.harvest_notifications`: senaste matchande workflow är `.github/workflows/national-monitor.yml`, run [43881404640](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43881404640), `completed/failure`, 2026-11-16. Den andra konfigurerade workflow-sökvägen saknas. Senaste kompletta snapshot som adaptern kan verifiera är fortfarande Gräsmyr 10 km-pilotens manifest, 165 poster, 2026-11-22; inte nationell täckning. SHA-256 är källans manifestpåstående och räknas inte om av adaptern.
+- `skogsstyrelsen.samrad`: senaste matchande workflow är `.github/workflows/collect-samrad.yml`, run [45454250815](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45454250815), `completed/success`, 2026-11-24. Jobbloggen redovisar 0 punkter, 11 linjer och 12 polygoner inom Gräsmyr-pilotens 10 km-scope. 20 linjeposter och 14 polygonposter hämtades i query-envelope; punkterna gav 0. Totalt 23 poster behölls inom scope. Alla 5 Samråd-tester och 6 händelsekedjetester passerade. Gzip-snapshoten var 401 176 byte och data-PR [#549](https://github.com/dahlinrobert-lgtm/Skog/pull/549) uppdaterades.
+- Samråd-adaptern har fortsatt `latest_complete_snapshot=unknown`, eftersom nuvarande `samrad_latest.json` kombinerar manifestmetadata med featuredata och adaptern avsiktligt inte laddar ned den stora filen. Scope och lagerfullständighet är därför fortfarande okända i projektledarens read model. Körningsloggen är verifierad evidens för den enskilda körningen, inte en källtotalavstämning eller nationell täckning.
 
-Båda är baseline inom Gräsmyrs ungefärliga 75 × 75 km-envelope. En andra komplett körning med samma envelope och exakta lager-ID:n krävs innan återkommande pilotdrift kan hävdas. Detta är inte nationell täckning och source total är inte verifierad. NVDB Viltolyckor avser aggregerad olycksfrekvens per väglänk, inte enskilda olyckor. Rättighets- och kundvisningsbedömningar är oförändrade.
+**Pågående ändring i denna gren:** `feat/samrad-small-snapshot-manifest` i Skog lägger till en separat liten `data/samrad_latest_manifest.json` med snapshotreferens, SHA-256 för den komprimerade snapshotfilen, scope-hash samt status och antal per punkt-/linje-/polygonlager. Geometrier som saknas eller inte kan behandlas räknas explicit och hindrar status `complete_for_configured_scope`. Manifestet anger `source_total_reconciled=false`; komplett betyder alltså endast paginerad och geometriskt klassificerad inom konfigurerat scope, inte verifierad mot en separat auktoritativ total. Tester och workflow-arkivering ingår. Detta är ännu inte mergat eller liveverifierat.
 
-Nästa steg är en read-only inventory efter merge av PR #79 och #80 för att verifiera den publicerade read model-statusen. Därefter ska nästa Trafikverket-snapshot jämföras med respektive produktbaslinje. Ingen ny collector eller historikmodell behövs.
+**Nästa konkreta steg:** granska och merge:a manifest-PR efter CI. Därefter uppdatera projektledarrepots befintliga PM-027-adapter att läsa endast den lilla manifestfilen, verifiera att refererad gzip-snapshot finns i Skog main-trädet och exponera per-lager evidens utan att ladda ned features. Kör därefter en ny read-only inventory och granska artifact. Behåll okända värden som unknown; manifestet ändrar inte källans kommersiella användning eller kundvisningsstatus.
 
+**Dokumentationsstatus:** Documentation outstanding tills manifestimplementeringen är mergad och adapterintegrationen är liveverifierad.
 
-## PM-027 – read-only inventory #20 (2026-11-25)
 
-[Project manager read-only inventory #20](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45712438496) avslutades success med 3/3 repositories och 0 fel. Artifact ID `15068286448`, SHA-256 `09f860249d451b64f581c4ce67983e66a425e2d4cb5b0f3b91a070173fa80212`, observationstid `2026-11-25T22:21:10.992689Z`.
+## 2026-11-24 – Samråd small manifest och PM-027-adapter mergade
 
-Den publicerade read model klassar Samråd och Älgdata som `pilot_recurring` (3 respektive 2 jämförbara kompletta körningar). Miljöwebb Landskap och NVDB Viltolyckor är separata `baseline`-profiler med en komplett körning vardera.
+Båda beroendeimplementationerna är nu mergade:
+- Skog PR [#606](https://github.com/dahlinrobert-lgtm/Skog/pull/606), merge commit `917fa445559413385a0c995d448c1203d0520c2a`: separat liten `data/samrad_latest_manifest.json`, per-lager pagination-/antal-/geometristatus, explicit räkning av saknad/felaktig geometri och SHA-256 av den skrivna gzip-snapshoten. `complete_for_configured_scope` kräver att alla tre lager är framgångsrikt paginerade och att samtliga hämtade geometrier kan klassificeras. `source_total_reconciled=false` bevaras.
+- Projektledarrepo PR [#70](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/70), merge commit `9f27cc7b61761b09cba37bf84ccb7b24a6d45a5b`: PM-027-adaptern läser endast det lilla manifestet och Git-trädets metadata, kräver samtliga tre kompletta lager samt att refererad snapshot finns. Den laddar inte ned featuredata eller gzip-snapshot. SHA-256 exponeras som manifestets påstående (`checksum_verified_by_adapter=false`), inte som omräknad checksumma.
+- Projektledarens post-merge CI [run 45497224654](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45497224654) passerade. PR-testet omfattade 75 Python-tester och JavaScript-syntaxkontroller.
 
-**Begränsning:** Skogs `source_snapshot_evidence` innehåller i artifact #20 fortfarande endast avverkningsanmälningar och Samråd. Älgdata samt de två Trafikverket-produkterna har alltså profilklassning och workflowmetadata men ännu ingen egen adapterpost för senaste försök och snapshotinventering. Detta ska inte förväxlas med att snapshoten saknas. Nästa steg är att utöka befintlig metadata-only-adapter och tester, med exakt workflowkoppling per repository och manifest-/dashboardmetadata. Älgdatas dashboard-commit får inte omvandlas till ett gissat Actions-run-ID. Trafikverkets två produkter ska valideras separat mot tjänstnyckel, lager-ID:n och featuretotaler i manifestet. Inga featurecollections ska hämtas.
+**Liveverifiering återstår:** manifestfilen har ännu inte verifierats på Skog `main` efter en körning av produktionsworkflowet, och projektledarens nya adapter har ännu inte verifierats i en ny read-only inventory/artifact efter merge. Den senaste verifierade read-only inventory är fortfarande run #13 [45495087348](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45495087348), som föregick merge av dessa två PR:er. Ingen automatisk workflow-dispatch är tillgänglig i denna session.
 
-Inventeringen läste 52 source_id (15 operations-block, 37 utan) och PM-backloggen med 10 uppgifter. Duplicerade PM-ID:n PM-023, PM-024 och PM-027 flaggades och förblev separata.
+**Nästa konkreta steg:** kör `.github/workflows/collect-samrad.yml` från Skog `main` för att skapa och verifiera `data/samrad_latest_manifest.json`. Kontrollera att manifestets status och per-lagerfält är rimliga och att snapshotreferensen finns. Kör därefter projektledarens read-only inventory från `main` med `manage_alert_issue` avstängd; granska artifacten och verifiera att Samråd exponeras som `manifest_complete_for_configured_scope` endast om manifestet klarar adapterns grindar. Om manifest saknas/är partiellt ska status förbli `unknown`.
 
-Rättigheter och kundvisning är oförändrade. PM-027 som helhet är fortfarande öppen.
+**Dokumentationsstatus:** Documentation outstanding tills båda post-merge-körningarna och artifactgranskningen är klara. Rättighetsbedömning, nationell täckning och kundvisning har inte ändrats.
 
 
-## PM-027 – adapterevidens verifierad i inventory #25 (2026-11-26)
+## 2026-11-25 – Viltdata första differensanalys verifierad
 
-[Project manager read-only inventory #25](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45866881837) avslutades success 2026-11-26 17:20 UTC: 3/3 repositories, 0 fel. Artifact ID `15141206837`, digest `sha256:d055bee4f6e4a163e7536ca2b2a9e7434c78eacef365c02e6fe10849cfd1604b`. Insamlingen är read-only; inga featurecollections hämtades och inga källrepositorier skrevs.
+Två kompletta nationella Viltdata-snapshots från 2026-11-18 har jämförts: baslinje `20261118T204420Z` (Actions #44394070179) och senare observation `20261118T220720Z` (Actions #44408345762). Båda har 49 arter, 21 län, 550/550 statistikförfrågningar och 552 råfiler vars byteantal/SHA-256 har verifierats. Täckningen matchar exakt med 73 255 observationsnycklar per snapshot.
 
-Skogs `source_snapshot_evidence` har fem separata adapterposter: avverkningsanmälningar, Samråd, Älgdata, Miljöwebb Landskap och NVDB Viltolyckor. Inventory #25 visar Älgdata-dashboard 2026-11-26 med 129/129 ÄFO (report 3, säsong 2026/2027, current boundaries) och senaste exakta workflowförsök [45837084941](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/45837084941). Samråds senaste försök [45864838781](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45864838781) är success; senaste kompletta snapshot är fortsatt 2026-11-25 inom 10 km-piloten.
+Resultat: 73 252 oförändrade och 3 ändrade observationer; inga tillkomna/saknade nycklar, inga nya värden, inga nya nollvärden och inga värden som blivit saknade. Alla tre ändringar avser Älg 2026: nationellt 18 158→18 163 (+5), län 7 1 025→1 026 (+1), län 17 2 014→2 018 (+4). De två länsdifferenserna summerar till den nationella differensen. Null (3 364) och explicita nollvärden (24 950) är bevarade separat.
 
-Trafikverkets två produkter är separat validerade mot manifestet 2026-11-25: Miljöwebb 27 lager/2 396 features och NVDB Viltolyckor 7 lager/5 278 features. Båda är baseline i Gräsmyrs ungefärliga 75 × 75 km-envelope. De har ännu inget verifierat latest-attempt-run-ID: GitHub Actions workflow inventory saknar sökvägen `.github/workflows/trafikverket-weekly-snapshots.yml`, trots att workflowfilen finns i Skogs `main`. Detta ska utredas utan att fabricera run-ID. Global källtotal och nationell täckning är inte verifierade; Viltolyckor avser aggregerad frekvens per vägsegment, inte enskilda olyckor.
+Detaljer och reproducerbar körinstruktion: [docs/viltdata-kill-statistics-diff-20261118.md](viltdata-kill-statistics-diff-20261118.md). Första snapshoten är tyst baslinje; inga historiska larm har skapats. Original-artifacts och rådata har inte ändrats. GitHub Actions-artifacts är tidsbegränsade och inte permanent arkiv. Rättigheter för permanent lagring, bearbetning, kommersiell användning, kundvisning och distribution är fortsatt inte bedömda/godkända.
 
-PM-027 förblir P0/öppen. Fem adapterposter innebär inte full täckning av målet om en daglig rapport över alla relevanta källor/produkter/lager. Nästa steg är att återställa/verifiera Trafikverkets workflowregistrering, köra ny inventory och fortsätta käll-för-käll-mappning. Rättigheter, kundvisning, historisk lagring och vidare distribution är oförändrade.
+**Nästa konkreta steg:** invänta skriftligt rättighetsbesked för exakt Viltdata-statistikprodukt. Vid nästa manuella uttag krävs åter fullständigt manifest, 550/550 (dynamiskt enligt källmodell), råfilernas SHA-256/bytekontroll och jämförbar täckning innan diff. Ingen schedule, permanent arkivering eller kundvisning aktiveras.
 
 
-## PM-027 – Trafikverkets latest-attempt verifierad i inventory #26 (2026-11-26)
+## 2026-11-25 – Samråd-historik från daterade snapshots (PR #612 mergad)
 
-[Project manager inventory #26](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45869038578) verifierade PR #83:s fallback. För både `trafikverket.miljoweb_landskap` och `trafikverket.nvdb.wildlife_collision_frequency` returnerar adaptern nu exact-path latest attempt: Skog Actions [run #33](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705661340), completed/success, workflow `.github/workflows/trafikverket-weekly-snapshots.yml`, discovery `repository_run_history_exact_path_fallback`. Äldre exakt match är run #32. PR #83 merge commit i projektledarrepos är `915eed8bc554855b6a76308fc0928f254a6ba131`.
+- Separat branch `feat/samrad-snapshot-event-history` utökar den befintliga `scripts/build_harvest_event_bundle.py`; ingen parallell historikmodell eller nytt workflow införs.
+- Byggaren läser de oföränderliga `data/samrad_snapshots/samrad_*.json.gz`-filerna. Varje komplett snapshot blir en `source_run` med daterad `snapshot_ref`; varje distinkt innehållsversion blir en `observation` som pekar på rätt gzip-snapshot.
+- Kanoniska Samråd-händelser grupperas med befintliga Beteckn-/UUID-/källobjektsnycklar. `first_observed_at` och `last_observed_at` beskriver arkiverad observationstid. En post som saknas i ett senare uttag tas inte bort ur historiken och får ingen avslutsstatus.
+- Historikbehörighet kräver `status=success`, tidsstämpel, scope-hash, alla tre lager, sidräknare och avstämda antal; saknad geometri och geometrifel måste vara noll. Partiella/okända snapshots hoppas över och används aldrig som frånvaroevidens. En oläsbar gzip-fil avbryter byggandet (fail-closed).
+- Exakt identiskt snapshot dedupliceras. Oförändrade objektversioner dedupliceras enligt befintligt event-bundle-kontrakt; ändrat innehåll ger ny observation.
+- Ändringen påverkar endast härledd event bundle. Rådata, daterade snapshots, insamlingskadens, kundvisning och aviseringar ändras inte.
+- Status: PR #612 är mergad till `main`. Regressionstestets textassertion korrigerades i commit `1833f172` utan att ändra historiklogiken. Den mergade implementationen bevarar daterade snapshotreferenser och frånvarande poster utan att skapa avslutsstatus. Ändra inte källans rättighetsstatus på grund av denna tekniska historikförbättring.
 
-Detta ändrar endast upptäckt/rapportering av workflowförsök; snapshotdata, Skogs workflow och rättighetsstatus ändras inte. Produktbaslinjerna är fortsatt 2026-11-25: Miljöwebb 27 lager/2 396 features och NVDB Viltolyckor 7 lager/5 278 features, båda inom Gräsmyrs ungefärliga 75 × 75 km-envelope. De är fortfarande baseline med en komplett körning vardera; global källtotal och nationell täckning är inte verifierade. NVDB Viltolyckor avser aggregerad frekvens per vägsegment.
+## Samråd – historik och snapshotarkiv verifierade efter PR #613 (2026-11-25)
 
-Inventory #26 var read-only: 3/3 repos, 0 fel, inga featurecollections hämtade och inga källrepo-writes. PM-027 förblir öppen tills full käll-/produkt-/lagerkartläggning och återkommande jämförbara snapshots är verifierade. Kommersiell användning, lagring, bearbetning, kundvisning och vidare distribution är oförändrade.
+- PR [#613](https://github.com/dahlinrobert-lgtm/Skog/pull/613) är mergad till `main` 2026-11-25 16:20:51 UTC, merge commit `e224a7fd9102095059eb60e8293a4296ab79be3b`. Den uppdaterade snapshotgrenen innehöll daterat snapshot och härledd event bundle.
+- Föregående push-körning [Collect Samråd pilot snapshots #47](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45650638344) hade lyckad insamling, tester och event-bundle-byggande men misslyckades i sista steget för create/update pull request. PR #613 och dess automation-branch hade ändå uppdaterats; PR:n mergades därefter manuellt.
+- I den körningen rapporterade event-bundlen 26 arkiverade Samråd-snapshots, 21 Samråd-observationer och 21 Samråd-händelser. Regressionstesterna för tomt punktlager med 0 sidor passerade. Event bundle contract [#22](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45650638711) och snapshot storage tests [#552](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45650638347) passerade.
+- Snapshotmanifestet var `success` och `complete_for_configured_scope`, med points 0 poster/0 sidor, lines 9 poster inom scope/1 sida och areas 12 poster inom scope/1 sida. `source_total_reconciled=false`; detta är inte nationell avstämning.
+- PR-merge gör snapshots och bundle beständiga i `main`; den bekräftar inte att Samråd-workflowets sista PR-skapandesteg fungerar felfritt. Följ upp nästa schemalagda/manuella körning och kontrollera särskilt det steget.
+- Rättighetsstatusen ändras inte: teknisk åtkomst och historik är inte i sig godkännande för kommersiell användning, kundvisning eller vidare distribution.
 
-## Polismyndighetens officiella händelse-API – parallell utvärdering (2026-11-27)
+**Nästa konkreta steg:** kontrollera nästa Samråd-körning efter merge, inklusive insamling, manifest, event-bundle och PR-automationen. Håll nationell täckning och kundrättigheter som separata öppna frågor.
 
-Polisens officiella API `https://polisen.se/api/events` utvärderas parallellt med befintlig Brottsplatskartan-insamling. Polisens dokumentation anger att API:et innehåller 500 aktuella notiser som representerar ett urval av polisens utryckningar. Innehållet är preliminärt och kan uppdateras. Koordinaterna representerar läns-/kommuncentrum och får inte behandlas som exakta händelsepositioner.
 
-Polismyndighetens IT-kansli bekräftade 2026-11-27 i diarienummer A698.287/2026 att det inte finns mer händelsedata att tillhandahålla än det som publiceras på webbplatsen. Det officiella API:et är därmed en strukturerad åtkomstväg till publicerade notiser, inte en åtkomstväg till ett större internt händelseregister.
+## Samråd – PR-automation verifierad och run #48 arkiverad (2026-11-25)
 
-Utvärderingen använder separata, dagliga snapshots från båda källorna under 30 kalenderdagar från första lyckade officiella snapshot. Målet är minst 25 lyckade snapshots. Rådata, ID:n och historik hålls separata. Överlappning och kompletterande poster bedöms senare med kandidatmatchning och manuellt granskat urval. Inga poster slås samman automatiskt och inga kundlarm eller kundvisningsfunktioner ändras under piloten.
+- Efter att PR [#617](https://github.com/dahlinrobert-lgtm/Skog/pull/617) dokumenterat det tidigare arkivet kördes [Collect Samråd pilot snapshots #48](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45656496498) manuellt från `main` (commit `3b1f6a0ee03d078932225ed1c3a9429c323f95da`). Alla jobbets steg passerade, inklusive `Create or update Samråd snapshot pull request`.
+- Loggen bekräftar att workflowet skapade data-PR [#619](https://github.com/dahlinrobert-lgtm/Skog/pull/619). Därmed är felet i sista PR-steget från run #47 inte reproducerat i run #48; run #48 verifierar att steget fungerar för denna körning.
+- Run #48-manifestet: `success`, `complete_for_configured_scope`, scope hash `9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a`, `source_total_reconciled=false`. Gräsmyr-pilotens 10 km-scope: points 0 poster/0 sidor; lines 18 hämtade i envelope, 9 inom scope och 9 utanför; areas 14 hämtade, 12 inom scope och 2 utanför. Inga saknade geometrier eller geometrifel.
+- Snapshot `data/samrad_snapshots/samrad_20261125T164133Z.json.gz`, 400 407 byte, manifest-SHA-256 `fe502340f2fc3301e9cb9bc486a0292867c0c8de6f83bd26befa8701c7876c5f`. Event bundle byggdes med 27 arkiverade Samråd-snapshots, 21 Samråd-observationer och 21 Samråd-händelser; totalt 186 observationer och 186 händelser i bundle.
+- PR #619 granskades före merge. Den lade till en daterad råsnapshot och uppdaterade latest-filer samt härledd event bundle; tidigare arkiverade snapshots behölls. PR:n mergades 2026-11-25 16:44:28 UTC med merge commit `e4aaf853f4b16e79c4b744784dabd3bb3295d8e5`. Snapshoten finns verifierat i `main`.
+- Detta verifierar endast den aktuella manuella körningen och pilot-scope. Det bevisar inte nationell täckning, avstämning mot källans totaler eller kommersiell/kundvisningsrätt. Källstatus och rättighetsbedömning ändras inte av att snapshoten har arkiverats.
+- Historikprincipen kvarstår: saknade objekt i senare uttag får inte tolkas som avbokning, borttagning eller genomförd åtgärd.
 
-Polisens API-regler ska följas: korrekt User-Agent, HTTPS, minst 10 sekunder mellan anrop, högst 60 anrop per timme och 1 440 per dygn. HTTP 404 är permanent och webbskrapning ska inte användas när API finns. Den separata workflowen gör ett anrop per dygn och arkiverar den fullständiga aktuella listan immutable i Azure under ett eget prefix. Norrbottenposter räknas via `location.name`; koordinaterna används inte som exakta händelsepositioner.
+**Nästa konkreta steg:** verifiera nästa schemalagda Samråd-körning, inklusive att workflowet skapar eller uppdaterar PR utan fel och att snapshot, manifest och event bundle är konsistenta. Granska data-PR:n före varje merge.
 
-Kommersiell användning, historisk lagring, bearbetning, kundvisning och vidare distribution bedöms separat. Se [utvärderingsprotokollet](police-source-evaluation.md) och [Polisens händelseflöde](police-events-norrbotten.md).
 
+---
 
+## Gräsmyr – reconciliation av monitoring run #604 mergad (2026-11-25)
 
-## Länsstyrelsens diarier – PR-baserad publicering (2026-11-27)
+- Reconciliation-PR [#623](https://github.com/dahlinrobert-lgtm/Skog/pull/623) är mergad till `main` 2026-11-25 17:04:57 UTC. Merge commit: `af0877f69bc1efa2975fcc161435b7133f56d03c`. PR #530 användes inte; dess äldre bas ersattes av en ny reconciliation från aktuell `main`.
+- Publiceringen omfattar Gräsmyrs planerade snapshot från monitoring run #604 (163 objekt), completed snapshot och tillhörande analys-/vyfiler. Daterad planned snapshot: `data/snapshots/20261125T161908Z.json`; completed snapshot: `data/snapshots/completed_20261125T161924Z.geojson.gz`.
+- Event bundle publicerades i både `data/harvest_event_bundle.json` och `docs/data/harvest_event_bundle.json`. PR-granskningen verifierade 4 source runs, 184 observationer, 184 händelser, 184 evidence-poster, 8 relationer och 163 kedjor; 21 Samråd-händelser och 163 planned-harvest-händelser. ID-unikhet, observationernas run-referenser samt relationers och kedjors event-referenser kontrollerades utan avvikelser. De två bundle-filerna var identiska.
+- Samtliga tre Samråd source runs och den daterade snapshotreferensen `data/samrad_snapshots/samrad_20261125T164133Z.json.gz` finns med i den reconcilerade bundle-versionen. Historiska snapshots bevarades. Observationernas ursprungliga provenance-referenser behölls; händelsernas senaste geometri pekar på den senaste arkiverade snapshoten.
+- Merge bevarar databaslinjen för Gräsmyr 10 km-piloten. Den innebär inte nationell täckning, fullständig nationell avstämning eller rättighetsgodkännande för kommersiell användning/kundvisning. Frånvaro i jämförbara uttag får inte tolkas som avbokning, borttagning eller utförd avverkning.
+- **Verifieringsgräns:** manuell integritetsgranskning genomfördes före merge. PR #623 hade inga registrerade CI-statuskontroller i den tillgängliga kontrollen; ingen ny fullständig testsvit ska därför påstås ha passerat för just denna data-only PR.
+- **Dokumentationsbedömning:** `Assessed – no update required` för `SKOGSKOLL_SOURCE_STATUS.md` och `SKOGSKOLL_DATA_OVERVIEW.md`: ingen källåtkomst, källomfattning, rättighet eller arkitektur ändrades. Denna överlämningsnotering dokumenterar däremot den nya beständiga snapshot-/event-bundle-publiceringen.
 
-Efter att [daglig workflow #143](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46066600104) misslyckades vid direktpush med GH013 har [PR #709](https://github.com/dahlinrobert-lgtm/Skog/pull/709) mergats. Både `.github/workflows/lansstyrelsen-diary-search.yml` och `.github/workflows/lansstyrelsen-monthly-snapshots.yml` använder nu `peter-evans/create-pull-request@v7`.
+**Nästa konkreta steg:** kontrollera nästa schemalagda Gräsmyr-monitoringkörning och verifiera att planned/completed snapshots, analysfiler och event bundle publiceras konsistent ovanpå aktuell `main`. Behåll Samråd-historiken och jämför endast kompletta, jämförbara uttag. Granska eventuell data-PR före merge.
 
-Flödena serialiseras genom gemensam concurrency group `lansstyrelsen-diary-archive` och använder samma PR-branch `automation/lansstyrelsen-diary-history`, eftersom båda uppdaterar `data/lansstyrelsen-diary/`. Den dagliga sökningen rebuildar state/events mot senaste `main` och auditerar resultatet före PR-skapande. Månadskörningen lägger till sina immutable snapshots och manifestrader. Ingen workflow pushar längre direkt till `main`.
+## Projektledarsidan – latest-snapshot-koppling mergad (2026-11-25)
 
-PR-validering kör tester men skippar Chromium-installation, källsökning, persistence och publicering. CI passerade på PR #709: daglig diarievalidering [#147](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073226420), månadssnapshotvalidering [#21](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073226402) och diariehistorikaudit [#81](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073226313).
+PR [#626](https://github.com/dahlinrobert-lgtm/Skog/pull/626) är mergad till `main` 2026-11-25 kl. 17:13:38 UTC. Merge commit: `787482dc22c20d0742834f5c52876a844d59f73a`.
 
-Post-merge liveverifiering [daglig run #148](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073390751) pågår. Ingen ny snapshot räknas som publicerad förrän dess data-PR har granskats och mergats. Källans söklogik, snapshot-/historikformat och rättighetsstatus är oförändrade.
+**Verifierad implementation på main:**
+- `docs/project-manager/auth-config.js` pekar nu på Azure-containern och `latest.json`, inte längre på den fasta snapshoten `45002255351`.
+- `docs/project-manager/app.js` hämtar den senaste publiceringspekaren, validerar schema och run-scopade blobreferenser, kontrollerar payloadens byteantal och SHA-256 samt observationstid innan den renderar data. Vid fel visas ingen projektdata.
+- Sidan visar inventeringskörning och publiceringstid.
+- `docs/project-manager/index.html` har versionsparametrar för cache-busting.
+- `.github/workflows/project-manager.yml` inkluderar dashboardfilerna i relevanta triggers och kör Node syntaxkontroll.
+- `docs/PROJECT_STATUS.md` innehåller rotorsak, implementation och verifieringsgräns.
 
+**CI före merge:** projektledartester och Website JavaScript syntax passerade för PR #626 (Actions runs [45662337875](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45662337875) och [45662337807](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45662337807)). Även de två tidigare körningarna för föregående PR-commit passerade.
 
-## Länsstyrelsens diarier – diagnostics-only högvolymspaginering (2026-11-27)
+**Post-merge ännu inte verifierat vid dokumentationstillfället:** workflowet för projektledartester och GitHub Pages deployment hade startat på merge commit `787482d` men var fortfarande pågående. Kontrollera att båda slutförs framgångsrikt. Därefter krävs livekontroll i webbläsare av Microsoft-inloggning, Azure CORS, hämtning av `latest.json` och visning av aktuell snapshot. Publisher-run #6 hade före merge bekräftat att snapshot `45644895332` och `latest.json` laddats upp och lästs tillbaka byte-för-byte.
 
-Två nya manuella diagnostics-only-körningar utökade den tekniska pagineringsutvärderingen utan att ändra källarkivet:
+**Dokumentationsbedömning:** `docs/PROJECT_STATUS.md` och denna handover uppdaterade (Documented). `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedömda Assessed – no update required: ändringen gäller projektledarens read-only driftvy, inte källåtkomst, datatäckning, rättigheter eller kundvisning.
 
-- [Run #24](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073035588) körde `vattenverksamhet` för oktober 2026 i Skåne, Halland och Västra Götaland. Källtal och unika extraherade diarienummer var 14/14, 11/11 och 46/46; ett sidsteg per intervall.
-- [Run #25](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073391186) körde bred testfras `an` för oktober 2026 i Norrbotten, Västerbotten och Jämtland. Resultat: 848, 874 och 820 unika diarienummer på 17, 18 respektive 17 sidor. Pagineringen följde flyttande ellipsfönster via `Page$6`, `Page$11` och `Page$16`; 16/17/16 postbacks gav bekräftade sidbyten. Inga duplicerade diarienummer eller case-ID:n hittades.
+**Nästa konkreta steg:**
+1. Kontrollera post-merge Actions för projektledartester och Pages deployment.
+2. Öppna [projektledarsidan](https://dahlinrobert-lgtm.github.io/Skog/project-manager/) i webbläsare, logga in och verifiera att senaste publicerade snapshot läses från `latest.json`.
+3. Kontrollera att sidan visar aktuell inventeringskörning/publiceringstid och att SHA-256-verifieringen släpper igenom payloaden.
+4. Om livekontrollen misslyckas, felsök Entra-inloggning, Azure Blob Data Reader och CORS utan att falla tillbaka till en hårdkodad äldre snapshot.
 
-Båda körningarna var uttryckligen diagnostics-only och persisterade inga resultat. Arkivets 36 kompletta query-intervall, 36 snapshotfiler och två län är oförändrade. Testfrasen `an` är en teknisk pagination-probe, inte en godkänd produktionssökfras. Resultaten bevisar inte nationell/fullständig diarietäckning eller att leverantörens rate limits/SLA är kända. `risk_assessed=false` kvarstår.
+Ändringen ger inte skrivbehörighet, kundvisningsrätt eller kommersiellt godkännande för datakällor.
 
-Projektledarens [PM-PR #106](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/106) har registrerat evidensen. Post-merge daglig [run #148](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073390751) avslutades med HTTP 500 / Runtime Error vid Västra Götaland / `vattenverksamhet`, WebForms `Page$6`, efter 240 extraherade rader. 37 av 38 queryintervall lyckades, men batchen avbröts före persistence och PR-skapande; ingen ny snapshot eller delmängd publicerades. Det tidigare kompletta arkivet är oförändrat. PR-publiceringsvägen är därmed fortfarande inte liveverifierad med en komplett data-PR.
+## Polisarkivet – UTF-8 BOM-historikbugg korrigerad och mergad (2026-11-25)
 
+**Rotorsak verifierad:** data/police_events/events.csv skrivs med UTF-8 BOM (utf-8-sig), men scripts/ingest_police_events.py::read_events() läste den som vanlig UTF-8. Det dolda BOM-tecknet i första kolumnnamnet gjorde att befintliga event-ID:n inte hittades. I [Police events archive run #25](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45639053543) rapporterades därför archive_events=500 och changed_or_new_versions=500. Råsegmentet verifierades i Azure med 500 rader, 1 992 823 bytes och SHA-256 7b8701a7c51c8be478ab3d622acd305e24e23b56f2152f45a2905deb242ef879.
 
-### Liveförsök #148 – fail-closed vid källans HTTP 500
+**Dataeffekt och avgränsning:** PR [#448](https://github.com/dahlinrobert-lgtm/Skog/pull/448) innehåller en annan 500-posters normaliserad vy än dåvarande main. 30 tidigare ID:n saknades i PR-versionen och 30 nya ID:n tillkom. PR #448 har inte mergats; main-historiken är därför inte ersatt. Azure-råsegmentet för run #25 är bevarat och hashverifierat.
 
-Artefakten från [run #148](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073390751) innehåller 38 queryintervall: 37 lyckade och ett misslyckat. Felet inträffade för Västra Götaland / `vattenverksamhet` vid postback `Page$6`; Länsstyrelsens webbserver svarade HTTP 500 efter 240 extraherade källrader. Källtotal saknades och sidan ändrades inte. Batchen avbröts före persistence och PR-skapande. Inga delresultat publicerades; de 36 tidigare kompletta manifestintervallen och snapshots är bevarade.
+**Korrigering mergad:** PR [#630](https://github.com/dahlinrobert-lgtm/Skog/pull/630) mergades 2026-11-25 med commit fc90d567fa993b60faccc1136afd9213c9f99b69. read_events() använder nu utf-8-sig. Ett regressionstest säkerställer att en befintlig BOM-skriven post behålls vid inkrementell hämtning och att endast nya poster läggs till i råsegmentet. Den befintliga Police event history tests-workflowen kör både historikbyggarens tester och ingestion-regressionen.
 
-Ingen automatisk retry/backoff infördes eftersom provider rate limits och återhämtningspolicy är okända. Nästa felsökning bör vara en avgränsad diagnostics-only-reproduktion av samma län/fras, inte en bredare produktionsinsamling. `risk_assessed=false` kvarstår.
+**Tester verifierade:** på PR-commit b526673 passerade Police event history builder tests [run 45665135758](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45665135758), Snapshot storage tests [run 45665135920](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45665135920) och Skogskoll customer UI tests [run 45665135841](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45665135841). Efter merge passerade polisarkivets testworkflow [run 45665350499](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45665350499), snapshot storage tests [run 45665350619](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45665350619) och kundgränssnittstester [run 45665350556](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45665350556). GitHub Pages deployment [run 45665349746](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45665349746) passerade.
 
+**Dokumentationsbedömning:** docs/police-events-norrbotten.md och denna handover uppdateras (Documented). docs/SKOGSKOLL_SOURCE_STATUS.md och docs/SKOGSKOLL_DATA_OVERVIEW.md bedöms Assessed – no update required: ingen källåtkomst, rättighet eller dataarkitektur har ändrats.
 
-## Länsstyrelsens diarier – ytterligare högvolymspaginering, grupp 04 (2026-11-27)
+**Nästa konkreta steg:** invänta nästa schemalagda Police events archive-körning och kontrollera att PR #448 uppdateras från main med tidigare event-ID:n bevarade och nya poster tillagda. Kontrollera även att kandidatutdrag och kvalitetsrapport räknas om från den bevarade normaliserade händelselistan. Merge:a inte PR #448 förrän denna historikjämförelse är verifierad. Bevara Azure-råsegment och kandidater; frånvaro i en API-sida får inte tolkas som borttagning.
 
-[Diagnostics-only run #28](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46076543847), grupp 04 (Uppsala, Stockholm, Södermanland), oktober 2026 och teknisk testfras `an` gav 684/684, 2 740/2 740 respektive 661/661 unika diarienummer på 14, 55 respektive 14 sidor. Totalt 4 085/4 085 över 83 sidor. Samtliga tre intervall var kompletta och avstämda; inga processfel.
+## 2026-11-25 – Projektledarsidan visar prioriterad PM-backlogg
 
-Artefakt [15234882262](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46076543847) bekräftar numerisk paginering och framåtriktade sidfönsterellipser med `Page$6`, `Page$11`, `Page$16` och fortsatta femsidiga steg. Bakåtriktade ellipser valdes inte. Alla 80 sidövergångar hade registrerat svar och ändrat sida (13 Uppsala, 54 Stockholm, 13 Södermanland).
+PR [#633](https://github.com/dahlinrobert-lgtm/Skog/pull/633) är mergad till `main` med squash-commit `65b62308950323e9e83fa262ea1fec22c30e8422`. Den kompletterar den privata projektledarens read-only inventory med en separat vy för strukturerade PM-uppgifter.
 
-Ingen framåtriktad `Page$1`-ellips observerades live. `Page$1` förekom som normal sidlänk tillbaka till resultatsida ett. Den specialvariant som testas syntetiskt är därför fortsatt obekräftad live. Inga sidöverlapp observerades; 143 råa rader/135 unika kvarstår som separat testfall. Körningen var `diagnostics_only_no_persistence` och ändrade inte de 36 arkiverade kompletta query-intervallen eller snapshots. `an` är en teknisk testfras, inte godkänd produktionsfråga.
+- Collector-förändringen är mergad i privata [skogskoll-project-manager-history PR #73](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/73), merge commit `b21a850e691f964f1a0ed50f7a46162877475ce3`.
+- Den privata collectorn läser `docs/PROJECT_BACKLOG.md` från Skog `main`, extraherar PM-avsnitt med uttrycklig prioritet/status/nästa steg och lägger med backloggens blob-SHA i inventory-payloaden.
+- Projektledarsidan visar nu PM-ID, titel, prioritet, status och nästa steg i sektionen **Prioriterade utvecklingsuppgifter**. Den visar också källa/commit och markerar dubbla ID:n i stället för att slå ihop uppgifter.
+- Backloggen i Skog-repot är fortsatt enda sanningskälla. Ingen parallell task-lista, ny datalagring, ny credential eller direkt GitHub-anrop från webbläsaren har införts.
+- Om backloggen inte kan hämtas eller tolkas markeras inventory som `partial`; en saknad uppgiftslista visas inte som en tom/komplett lista.
 
+**Verifierade CI-kontroller före merge:**
+- Private collector: [Project manager tests #132](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45666872858) – success.
+- Private append-only regression: [Synthetic append-only tests #114](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45666872860) – success.
+- Skog Pages: [Website JavaScript syntax #307](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45666813070) – success.
+- Skog regression suite: [Snapshot storage tests #562](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45666812959) – success.
+- Skog project manager tests: [run #26](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45666813045) – success.
 
-## Länsstyrelsens diarier – tvåfras-diagnostikrun #30 (2026-11-27)
+**Inte ännu liveverifierat:** en ny schemalagd inventory-run efter merge, att Azure latest-publiceraren publicerar den nya payloaden, samt att den autentiserade webbläsaren visar den nya uppgiftssektionen. PR-merge och CI bevisar inte detta. Nästa steg är att kontrollera nästa lyckade inventory/publisher-kedja och därefter verifiera sidan efter Microsoft-inloggning.
 
-[Run #30](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46078595702) kördes från main efter [PR #715](https://github.com/dahlinrobert-lgtm/Skog/pull/715) med Blekinge, oktober 2026 och två separata fraser: `naturvårdsbränning` och `vattenverksamhet`. Jobbet, fokuserade valideringstester, insamling och artifact-upload avslutades `success`.
+**Dokumentationsbedömning:** `docs/PROJECT_MANAGER_AGENT.md`, `docs/PROJECT_STATUS.md` och denna handover uppdaterade (Documented). `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedömda Assessed – no update required: ingen datakälla, datatäckning, rättighet eller källinsamling ändrades.
 
-Artefakt [15236172620](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46078595702/artifacts/15236172620) (SHA-256 `10d9395022af39d07ac7c7fe140993790a0c704b68e9d4f9f0d2c55c83e83487`) visar:
+## 2026-11-25 – Skogsstyrelsens generella geodatavillkor verifierade
 
-| Sökfras | Källtal | Unika diarienummer | Sidor | Avstämning |
-|---|---:|---:|---:|---|
-| `naturvårdsbränning` | 0 | 0 | 0 | Komplett, avstämd |
-| `vattenverksamhet` | 18 | 18 | 1 | Komplett, avstämd |
+Skogsstyrelsens officiella sida [Villkor för nyttjande av Skogsstyrelsens geodata](https://www.skogsstyrelsen.se/e-tjanster-och-kartor/karttjanster/geodatatjanster/villkor/) kontrollerades 2026-11-25. Den anger att villkoren gäller geodata producerade av Skogsstyrelsen och att dessa, om inget annat anges, är öppna data under CC0 1.0 Universal. Källan rekommenderar attribution till Skogsstyrelsen; attribution är inte ett krav enligt CC0.
 
-Summary rapporterar 2/2 förväntade intervall, 2/2 avstämda och inga intervall-/processfel. För `vattenverksamhet` visar sidans diagnostik 18 råa matchande rader och inga duplicerade diarienummer eller case-ID:n.
+Källregistret och rättighetsdokumentationen uppdateras för berörda geodataprodukter. Huvudregeln innebär fri kommersiell användning, bearbetning, lagring och vidare distribution för produkter/lager som faktiskt omfattas. Produktspecifika undantag, tredje parts material samt tekniska konto-/API-/tjänstevillkor ska fortsatt kontrolleras separat. Skogsstyrelsens statistikdatabas omfattas inte av denna geodataregel utan har en separat rättighetsbedömning.
 
-**Begränsning:** denna körning bekräftar exekvering av två fraser, inte högvolymspaginering eller den framåtriktade `Page$1`-specialvarianten. Ett intervall gav inga sidor och det andra endast en sida utan pagerkontroller. Det historiska fallet 143 råa rader/135 unika reproducerades inte. Ingen snapshot, manifestpost eller historik skrevs; källarkiv och rättighetsstatus är oförändrade.
+**Nästa steg:** kör källregistervalidering och rapportgenerering i PR-CI. Behåll produkt-/lagerundantag och SIS-produktbeskrivningens särskilda licenssektion som kontrollpunkter; ändra inte kundvisningsstatus eller teknisk åtkomststatus enbart på grund av den generella licenstexten.
 
-**Nästa steg:** använd endast en exakt dokumenterad äldre sökparameteruppsättning eller ett konkret intervall som tidigare producerat 143/135 för ny avgränsad diagnostik. Undvik fler generiska upprepningar som inte kan ge ny pager- eller överlappsevidens.
 
+## 2026-11-25 – PM-027 live inventory #16 och Samråd-historikens uppföljning
 
-## Länsstyrelsen – live-reproduktion utan datumfilter, run #1
+Projektledarrepots manuella read-only inventory [run #16](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45644895332) avslutades `completed/success`. Artifacten granskades enligt projektledarrepots dokumentation.
 
-Run [#1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46079282744) (2026-11-27) genomfördes framgångsrikt via det diagnostics-only-workflow som tillkom i PR #718. Den använde Blekinge och två separata sökfraser utan registreringsdatumfilter.
+- Collector rapporterade 3/3 aktiva repositories och 0 insamlingsfel. 75 Python-tester och `node --check dashboard/app.js` passerade i inventory-jobbet.
+- Det separata write-enabled alert-jobbet var `skipped`. Inventoryn var read-only; inga källfeatures laddades ned och inga källrepon skrevs till.
+- Samråds senaste försök i artifacten var [run 45643662888](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45643662888), `completed/success`, via `.github/workflows/collect-samrad.yml`.
+- Samråds senaste kompletta snapshot i just denna inventory var `manifest_complete_for_configured_scope`, fångad 2026-11-25 15:19:17.791517 UTC. Den omfattade 21 poster inom konfigurerat 10 km-scope: 0 punkter, 9 linjer och 12 polygoner. Alla tre lager hade uttömd paginering och noll saknade/felaktiga geometrier. Vid inventoryn fanns 25 daterade snapshotfiler i Git-trädet.
+- `source_total_reconciled=false`: manifestet styrker endast det konfigurerade pilotområdet, inte nationell täckning eller avstämning mot källans totala antal. Manifestets SHA-256 är ett källpåstående och omräknades inte av adaptern.
 
-| Sökfras | Källtal | Råa rader | Unika diarienummer | Dubbletter | Sidor |
-|---|---:|---:|---:|---:|---:|
-| `naturvårdsbränning` | 0 | 0 | 0 | 0 | 0 |
-| `vattenverksamhet` | 143 | 143 | 126 | 17 | 3 |
+**Efter inventory #16:** Skog [Collect Samråd pilot snapshots #48](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45656496498) skapade [data-PR #619](https://github.com/dahlinrobert-lgtm/Skog/pull/619), som mergades 2026-11-25 16:44:28 UTC. Aktuellt manifest på Skog `main` anger nu snapshot `data/samrad_snapshots/samrad_20261125T164133Z.json.gz`, fångad 16:41:33.484740 UTC, och snapshotarkivet omfattar 27 daterade filer. Inventory #16 föregår denna merge; en ny projektledarinventory behöver därför verifiera att den uppdaterade manifestversionen har slagit igenom i read model/Azure-publiceringen.
 
-`vattenverksamhet` gick via `Page$2` och `Page$3`. Överlapp: 4 diarienummer mellan sida 1–2, 12 mellan sida 1–3 och 1 mellan sida 2–3. Totalt 17 dubbla diarienummer och 17 dubbla case-ID:n. Alla tre sidor lästes och de 143 råa raderna stämdes av mot källtalet.
+**Samråd event bundle – separat uppföljning:** den nuvarande härledda bundle-versionen innehåller tre Samråd source runs och 21 Samråd-händelser, medan arkivet har 27 daterade snapshotfiler. Två tidigare observerade objekt (`lines:47112` och `lines:47734`) saknas i aktuell bundle. Detta är ännu inte bevisat vara ett implementeringsfel; äldre snapshots kan falla utanför den strikta fullständighetsgrinden. Read-only-utredningen är registrerad i [issue #639](https://github.com/dahlinrobert-lgtm/Skog/issues/639). Råsnapshotarna är fortsatt sanningskälla och får inte ändras eller ersättas.
 
-**Tolkning:** källtalet 143 från historisk körning #142 återkommer, men inte den tidigare observerade fördelningen 135 unika/8 överlapp. Run #1 visar 126 unika/17 dubbletter. Det visar att resultatmängd eller sidöverlapp varierar mellan körningarna; det bevisar inte varför. Vanliga numeriska sidargument användes, ingen ellips eller framåtriktad `Page$1` observerades.
+**PM-027-status:** den befintliga projektledarens read-only adapter är live-verifierad för avverkningsanmälningarnas Gräsmyr 10 km-manifest och Samråds konfigurerade pilotmanifest. PM-027 som helhet är inte färdig: rapportering för alla registrerade källor och separata produkter/lager, kadensbaserad freshness och fullständiga evidenslänkar återstår. Ingen ny collector eller parallell historikmodell ska införas.
 
-Körningen var read-only/diagnostics-only och skrev ingen snapshot eller historik. Artefakt [#15236345745](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46079282744/artifacts/15236345745), SHA-256 `e8d373ddc11b1f742ff0cc5d2d6d78abef87148d099bad2f4f31e60c29eb80c4`.
+**Dokumentationsbedömning:** Documented – live inventory #16, efterföljande Samråd-run #48/PR #619 och den separata historikfrågan är registrerade. Källstatusrapporten behöver inte ändras: ingen teknisk åtkomst, kommersiell användning eller kundvisningsrätt ändras av denna read-only verifiering.
 
-**Nästa steg:** jämför postidentiteterna i artefakten från run #1 med historiska run #142. Fastställ därefter om skillnaden 135/8 kontra 126/17 beror på förändrad källdata eller sidvisning. Framåtriktad `Page$1` förblir obevisad.
 
+## 2026-11-25 – PM-031: Samråd-arkivet inventerat, äldre format kan inte styrkas kompletta
 
+Read-only-inventeringen i [PR #643](https://github.com/dahlinrobert-lgtm/Skog/pull/643) kördes framgångsrikt i [inventory run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45676077199). Test, Python-kompilering, inventering och artifact-uppladdning passerade. Artifactet klassificerar samtliga 27 daterade gzip-snapshots:
 
-## Länsstyrelsen – unbounded diagnostics run #2 (2026-11-27)
+- 3 snapshots är godkända av den oförändrade produktionsfunktionen `samrad_snapshot_is_complete()`: 2026-11-25 15:19:17, 16:03:41 och 16:41:33 UTC.
+- 24 äldre snapshots (2026-11-02–2026-11-22) saknar per lager räknarfälten `records_outside_scope`, `records_missing_geometry` och `records_geometry_error`; 0 filer är oläsbara.
+- De tre godkända snapshotsens 21 stabila `layer:ObjectId`-identiteter och 21 case/event-identiteter matchar event bundle exakt. Inga extra eller saknade ID:n finns inom den nuvarande fullständighetsgrinden.
+
+**Varför äldre snapshots inte kan godkännas retroaktivt:** collector-koden i commit [3dd2fd0](https://github.com/dahlinrobert-lgtm/Skog/commit/3dd2fd0389e920d85bc7cd28acf6abcfca14be9d), som föregår de äldre arkiven, hoppade tyst över features utan geometri och features där geometriprojektionen gav fel. Den sparade endast antal hämtade poster, antal poster inom scope och sidantal. Den registrerade inte hur många poster som hoppats över på grund av saknad geometri eller geometrifel. De äldre snapshotarnas `status=success` bevisar därför att hämtningen/pagineringen lyckades, inte att alla features i envelope kunde klassificeras. Att de features som faktiskt sparades har stabila ID:n och giltiga geometrier bevisar inte att inga andra features tappades före arkivering.
+
+Arkivet innehåller tre äldre Samråd-ärenden som saknas i dagens bundle, men som **inte** får återföras som verifierade historiska händelser utan fullständighetsbevis:
+- `S 9480-2021`: `lines:28009` och `lines:47112`, observerade i 24 äldre snapshots från 2026-11-02 till 2026-11-22.
+- `S 9481-2021`: `lines:28726` och `lines:47734`, observerade i samma 24 snapshots.
+- `S 8667-2021`: `lines:49488`, observerad i fyra snapshots den 2026-11-02.
+
+**Beslut:** ändra inte `build_harvest_event_bundle.py`, lätta inte på fullständighetsgrinden och skapa ingen kompatibilitetsadapter som antar att saknade räknare är noll. Bevara de 24 originalarkiven oförändrade och håll dessa äldre observationer utanför frånvarobedömning och verifierad eventhistorik. PM-031:s inventering är genomförd; frågan om äldre snapshots kan styrkas via annan bevarad körningsevidens är fortfarande öppen. Om sådan evidens saknas ska de förbli exkluderade.
+
+Detta ändrar inte källtäckning, rättighetsstatus, kommersiell användning, kundvisning eller aviseringar.
+
+
+## 2026-11-25 – PM-027 read-only inventory #17 verifierade Samråd-manifestet
+
+Projektledarens [read-only inventory #17](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45674653249) slutfördes `completed/success`. Artifactet verifierar att `skogsstyrelsen.samrad` nu har `latest_complete_snapshot.status=manifest_complete_for_configured_scope` och pekar på `data/samrad_snapshots/samrad_20261125T164133Z.json.gz` med manifest `data/samrad_latest_manifest.json`. Lager: points 0/0, lines 18 hämtade i envelope varav 9 inom scope och 9 utanför, areas 14 hämtade varav 12 inom scope och 2 utanför. Pagineringen är uttömd och manifestet anger noll saknade/felaktiga geometrier. Arkivinventeringen rapporterar 27 daterade snapshots, fortfarande endast metadata-inventering.
+
+Detta verifierar PM-027:s konkreta manifest/read-model-uppföljning efter PR #619. Begränsningarna kvarstår: `source_total_reconciled=false`, ingen nationell täckning hävdas och manifestets SHA-256 har inte räknats om av projektledarens adapter. PM-027:s bredare mål – full käll-/produkt-/lagerkoppling, kadens/freshness och full evidenslänkning för alla registrerade källor – är fortsatt öppet.
+
+
+## 2026-11-25 – PM-031: read-only loggranskning av historiska Samråd-körningar
+
+Efter PR [#643](https://github.com/dahlinrobert-lgtm/Skog/pull/643) och inventory run [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45676077199) granskades bevarade GitHub Actions-jobbloggar för Samråd samt aktuell körningshistorik.
+
+- Inventory-jobbet passerade alla steg, inklusive test av diagnostiken, Python-kompilering, inventering mot oförändrad produktionsgrind och artifact-uppladdning. Artifact: `samrad-snapshot-inventory-45676077199`, SHA-256 `678e8b3a41e11e6e8a928b5b8e0acb0a66ed34f31933d934f5e79fabb55cbf20`, tidsbegränsad till 2026-12-25.
+- Actions-loggen för Samråd run [45037391885](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45037391885), 2026-11-22, redovisar endast `records_fetched_in_envelope`, `records_in_scope` och `pages`. Samma begränsning gäller run [45454250815](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45454250815), 2026-11-24. Loggarna styrker lyckad hämtning/paginering i de konfigurerade lagren men redovisar inte poster som hoppats över på grund av saknad eller felaktig geometri.
+- Från run [45648958631](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45648958631), 2026-11-25 15:49 UTC, finns explicita `records_outside_scope`, `records_missing_geometry` och `records_geometry_error` för alla tre lager. De tre snapshots som redan godkänts av PM-031-grinden (15:49, 16:03 och 16:41 UTC) förblir de enda verifierade historikobservationerna i inventeringen.
+- Run [45664696922](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45664696922), 2026-11-25 17:26 UTC, passerade insamling, bundle-byggande och skapade data-PR [#629](https://github.com/dahlinrobert-lgtm/Skog/pull/629). Den loggade 28 arkiverade Samråd-snapshots, 21 Samråd-observationer samt kompletta per-lagerräknare. Run #48 skapade data-PR [#619](https://github.com/dahlinrobert-lgtm/Skog/pull/619) med snapshoten 16:41 UTC. PM-027 inventory [#17](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45674653249) verifierade manifestet från 16:41 UTC; inventoryn föregår run #49/PR #629 och verifierar alltså inte den senare publiceringen.
+- Den åtkomliga run-listan exponerade fyra Samråd-körningar; separata artifacts för de äldre insamlingarna hittades inte. Detta är inte bevis för att inga andra historiska loggar/artifacts någonsin funnits, men ingen oberoende fullständighetsevidens har hittats som täcker geometriutvärderingen för de äldre arkiven.
+
+**Slutsats/beslut:** PM-031:s konservativa beslut står fast. De 24 äldre arkivfilerna ska bevaras oförändrade och förbli exkluderade från verifierad eventhistorik och frånvarobedömning. Äldre `status=success`, sidantal och giltigheten hos sparade geometrier får inte användas som ersättning för de saknade räknarna. De tre äldre ärendegrupperna `S 9480-2021`, `S 9481-2021` och `S 8667-2021` får inte återföras utan oberoende fullständighetsbevis.
+
+**Nästa konkreta steg efter merge:** kör/avvakta en ny PM-027 read-only inventory efter Skog PR #629 och verifiera att projektledarens read model pekar på manifestets snapshot `samrad_20261125T172634Z.json.gz`. Inventory #17 föregick denna publicering och räknas inte som verifiering av den. Håll PM-031:s beslut om de 24 äldre arkiven oförändrat om ingen ny oberoende fullständighetsevidens tillkommer.
+
+**Dokumentationsstatus:** Documented i denna handover. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedöms Assessed – no update required: den här åtgärden är en evidens-/logggranskning; den ändrar inte källa, datatäckning, källrättighet, insamlingsflöde eller kundvisningsstatus.
+
+
+## 2026-11-25 – Samråd snapshot från run #49 publicerad (PR #629)
+
+Samråd data-PR [#629](https://github.com/dahlinrobert-lgtm/Skog/pull/629) är mergad till `main` 2026-11-25 20:22:32 UTC. Merge commit: `29f0d38a649584e308d0a04391a44d0f2f15176d`. GitHub compare bekräftar att denna merge commit är identisk med aktuell `main`.
+
+Manifestet i `main` pekar nu på snapshoten `data/samrad_snapshots/samrad_20261125T172634Z.json.gz`, kontrollerad 2026-11-25 17:26:34.567268 UTC. Snapshotstorlek 400 407 byte; SHA-256 `c65398097cfa2fc9881457790a31432ea41984dbd67537adad627bf3103125ff`. Status `success`, `complete_for_configured_scope`; alla tre lager har uttömd paginering och noll saknade/felaktiga geometrier. Inom Gräsmyr-pilotens oförändrade 10 km-scope: points 0, lines 9 (18 hämtade i envelope, 9 utanför scope), areas 12 (14 hämtade i envelope, 2 utanför scope). `source_total_reconciled=false`; detta är inte nationell fullständighet eller avstämning mot källans total.
+
+Run [45664696922](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45664696922) passerade insamling, bundle-byggande och skapande av PR #629. Workflowet rapporterade 28 arkiverade Samråd-snapshots och 21 Samråd-observationer/händelser i event bundle. Originalarkiv och den befintliga event-bundle-byggaren återanvänds; ingen parallell historikmodell införs.
+
+**Kvar att verifiera:** PM-027 inventory #17 föregick PR #629 och verifierar därför inte den nya manifestversionen. Kör/avvakta nästa read-only inventory och kontrollera att den refererar till snapshoten 17:26:34 UTC. Ingen ändring av PM-031-beslutet om 24 äldre snapshots. Kommersiell användning, kundvisning och vidare distribution förblir separata och inte godkända genom denna tekniska publicering.
+
+
+## 2026-11-25 – PM-027 read-only inventory #18 verifierade Samråd PR #629 i read model
+
+Projektledarens manuellt startade [read-only inventory #18](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45697167605) avslutades `completed/success` 2026-11-25 20:40:43 UTC. Artifacten `project-manager-inventory-45697167605` granskades direkt. Collector-jobbet och dess teststeg passerade; 3/3 registrerade repositories insamlades utan fel. Det separata skrivaktiverade alert-jobbet var `skipped`, i enlighet med read-only-körningen.
+
+För `skogsstyrelsen.samrad` pekar projektledarens read model nu på samma snapshot som publicerades genom Skog PR [#629](https://github.com/dahlinrobert-lgtm/Skog/pull/629):
+
+- Snapshot: `data/samrad_snapshots/samrad_20261125T172634Z.json.gz`, fångad 2026-11-25 17:26:34.567268 UTC.
+- Manifest: `data/samrad_latest_manifest.json`.
+- Git blob för snapshot: `e9d70e578617c8b13e6946afb59890995213df6c`; manifestblob: `79e06dfe7b4133173a6b54ac393a78e52b10a28f`.
+- Manifestets påstådda SHA-256: `c65398097cfa2fc9881457790a31432ea41984dbd67537adad627bf3103125ff`; adaptern räknade inte om kontrollsumman.
+- 28 daterade snapshots inventerade (metadata-only).
+- Lagerstatus: points 0 inom scope; lines 9 inom scope (18 hämtade i envelope, 9 utanför); areas 12 inom scope (14 hämtade, 2 utanför). Pagineringen är uttömd och alla lager rapporterar noll saknade/felaktiga geometrier.
+
+Detta sluter den tidigare öppna verifieringspunkten efter PR #629: inventory #17 pekade ännu på snapshoten 16:41 UTC, medan inventory #18 nu verifierar 17:26-snapshoten i projektledarens read model. Samråds scope är fortfarande Gräsmyr-pilotens 10 km; `source_total_reconciled=false`, vilket inte styrker nationell täckning eller avstämning mot källtotal.
+
+**Säkerhets-/rättighetsgräns:** artifacten anger `read_only=true`, `source_feature_data_downloaded=false` och `source_repository_writes=false`. Inventeringen ändrar inte kommersiell användning, kundvisning eller vidare distributionsrätt. PM-031:s beslut om att bevara och fortsatt exkludera 24 äldre snapshots utan fullständighetsevidens står oförändrat.
+
+**Dokumentationsbedömning:** Documented – inventory #18:s liveverifiering registrerad här. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedöms Assessed – no update required i sak: ingen källåtkomst, rättighet, insamlingskadens eller datatäckning har ändrats. Nästa PM-027-arbete är fortsatt breddning av käll-/produkt-/lagerkoppling, freshness/kadens och evidenslänkning; PM-027 som helhet är inte färdig.
+
+
+## 2026-11-25 – PM-027 första evidensbaserade driftprofilen för Samråd
+
+Projektledarrepot har nu en första källspecifik driftprofil för `skogsstyrelsen.samrad`, införd i PM [PR #77](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/77), mergad 2026-11-25 20:55:23 UTC med merge commit `d8fc62ac708cc58dd52eafec021cd65c77e6fcfa`.
+
+Profilen binder källan till exakt workflow `.github/workflows/collect-samrad.yml` och tre lyckade kompletta körningar: [45648958631](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45648958631), [45656496498](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45656496498) och [45664696922](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45664696922). Samtliga delar `scope_hash=9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a` och visar uttömd paginering samt noll saknade/felaktiga geometrier i de tre lagren. Profilens driftklass är `pilot_recurring`, inte produktion. Omfattningen är fortsatt endast Gräsmyr 10 km; `source_total_reconciled=false`.
+
+Verifierad klientkonfiguration är sidstorlek 300, timeout 90 sekunder, sekventiell hämtning, ett jobb åt gången och säkerhetstak 1 000 sidor per lager. Ingen explicit retry/backoff finns i collectorn. Minsta anropsintervall och leverantörens rate limits/maxRecordCount är okända; därför är riskbedömningen partiell och `risk_assessed=false`. Dessa värden ska inte fyllas med antaganden.
+
+PR #77:s första CI-körning föll på att ett befintligt enhetstest använde en syntetisk källregisterpayload samtidigt som den nya globala profilen lästes in. Testet isolerades genom att mocka profilladdaren i just den syntetiska parserkontrollen. Efter korrigeringen passerade [Project manager tests #143](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45699459266) med 79 tester och dashboardens JavaScript-syntaxkontroll samt [Synthetic append-only tests #121](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45699459216). PR #77 mergades därefter.
+
+**Dokumentationsbedömning:** Documented i projektledarrepots profilregister och drift-/PM-dokumentation. Här är ändringen noterad i handover. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedöms Assessed – no update required: ingen källa, insamling, källtäckning, rättighet eller kundvisningsstatus har ändrats i Skog.
+
+**Nästa konkreta PM-027-steg:** fortsätt inventera exakta workflowkopplingar och kompletta jämförbara körningar för övriga registrerade source_id och separata produkter/lager. Skapa profiler en källa i taget endast när underlaget räcker; bygg därefter kadensbaserad freshness. Autentiserad dashboard-rendering är fortfarande inte liveverifierad och PM-027 som helhet är inte färdig.
+
+
+## 2026-11-25 – PM-027 kopplar nationell Älgdata och senaste snapshot
+
+Projektledarrepot har efter Samråd-profilen lagt till en exakt workflowkoppling för `lansstyrelsen.elk_harvest_statistics` i PM [PR #78](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/78), mergad 2026-11-25 21:00:03 UTC (merge commit `f1ecda4ba73cb934bb92defd7f84d308a68c7ae8`). Den pekar på `dahlinrobert-lgtm/alg-grasmyr/.github/workflows/daily-national-afo-avskjutning.yml`.
+
+Profilen har nationellt scope men klassificeras endast som `baseline`: ett komplett Actions-run-ID, [43952789564](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/43952789564), är separat verifierat. Aktuell alg-grasmyr main-dashboard visar däremot `snapshot_date=2026-11-25`, 129/129 aktuella ÄFO och 129/129 med data. Dashboardblobben är `58ec8e1d66170b9bb97400d8d9501490940332de`; bot-commit [62ece755](https://github.com/dahlinrobert-lgtm/alg-grasmyr/commit/62ece75597cb249f6ab618ad12a9a1aec3c46650) uppdaterade snapshoten. Dashboardraderna summerar till `ShotTotal=58 016` och `AssignedTotal=79 727`. Commit-evidens har inte omvandlats till ett påhittat Actions-run-ID.
+
+Riskbedömningen är partiell: insamlingen sker sekventiellt, med upp till tre försök per AFO på en ny Playwright-sida och 90 minuters workflow-timeout. Leverantörens rate limits och minsta anropsintervall är inte verifierade. Profilen uppgraderas inte till återkommande/produktion förrän två kompletta jämförbara run-ID:n är länkade.
+
+**Källregisteruppdatering:** PR:n uppdaterar Älgdata-postens senaste verifieringsdatum och senaste dashboardevidens. Rättighetsstatusen för publicerad statistik ändras inte. JaktAdm-gränsgeometrier är fortsatt en separat produkt med egna villkor.
+
+**Nästa steg:** koppla de exakta Actions-run-ID:na för de senare kompletta Älgdata-snapshotsen och fortsätt PM-027:s käll-/produkt-/lagerkartläggning. PM-027 är inte färdigt.
+
+
+## 2026-11-25 – korrigering av automatiserad source-status-PR-bas
+
+Vid uppdateringen av Älgdata-källposten skapade workflowet `.github/workflows/validate-source-registry.yml` felbaserade automatiska rapport-PR:er eftersom `create-pull-request` saknade explicit `base: main`. PR [#637](https://github.com/dahlinrobert-lgtm/Skog/pull/637) och [#652](https://github.com/dahlinrobert-lgtm/Skog/pull/652) hade felaktiga basgrenar och stängdes som dubbletter; de mergades inte. Den korrekta rapport-PR:n [#571](https://github.com/dahlinrobert-lgtm/Skog/pull/571) hade `main` som bas och mergades 2026-11-25 21:03:27 UTC (merge commit `035cecb0e2b520a9a9b7dd558a3a47c7f6bb7965`). Den uppdaterade genererade rapporten är nu i `main`, med Älgdata senast verifierad 2026-11-25.
+
+Fixgren `fix/source-status-report-pr-base-main` lägger till explicit `base: main` i actionens `with`-block. Syftet är att framtida push-utlösta rapportuppdateringar alltid skapar/uppdaterar PR mot auktoritativ `main`, inte mot den branch som råkade utlösa workflowet. PR #653 [fix: target source status report PRs at main](https://github.com/dahlinrobert-lgtm/Skog/pull/653) är nu mergad 2026-11-25 21:05:00 UTC med merge commit `b1c5515dad22b04c3ae3c67e13cbe8eb56a21613`. Den mergade main-workflowfilen har verifierat `base: main`. PR-kontrollerna passerade: [Validate source registry #111](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45700918422) (källregistervalidering och rapportbygge) samt [Skogskoll customer UI tests #296](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45700918400).
+
+**Dokumentationsstatus:** Documented. Inga källdata, rättigheter eller kundvisningsinställningar ändrades.
+
+## 2026-11-25 – PM-027 inventory #19 och Älgdata två-run-verifiering
+
+Projektledarrepots read-only inventory [#19](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45702596272) kördes efter merge av PR [#78](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/78), från commit `f1ecda4ba73cb934bb92defd7f84d308a68c7ae8`, och avslutades `completed/success`. Artifact ID `15062948640` (SHA-256 `b18f0a53bf18b6de4d55f3d86e77ed583b5944fd0416faf0cb7c78650692d9b1`) granskades:
+
+- 3/3 registrerade repositories lyckades, 0 insamlingsfel; 52 source_id, varav 15 med operations-block och 37 utan.
+- Två kuraterade driftprofiler fanns i read model. Python-tester och dashboardens JavaScript-syntaxkontroll passerade; write-enabled alert-jobbet var `skipped`.
+- Artifactens säkerhetsfält: `read_only=true`, `no_repository_writes=true`, `no_secrets_in_output=true`.
+
+Inventory #19 verifierade att Älgdata-profilen från PR #78 var inläst, men den visades då som `baseline` eftersom endast ett komplett Actions-run-ID var länkat. En separat granskning av run-jobb och båda arkiverade artifacten styrker nu två jämförbara kompletta körningar:
+
+- [Run 43952789564](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/43952789564): samtliga snapshotsteg passerade; artifact ID `14271201667`; 129 daterade ÄFO-filer för 2026-11-16, 129 unika ID:n, report 3, säsong 2026/2027, aktuella gränser och 3 237 råa ÄJO-rader.
+- [Run 45273303393](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/45273303393): samtliga snapshotsteg passerade; artifact ID `14867345764`; 129 unika ÄFO-filer för 2026-11-23 (artifacten innehåller också den separata tidigare batchen 2026-11-21), samma report/säsong/gränsläge och 3 237 råa ÄJO-rader.
+- Jämförelse 2026-11-16 mot 2026-11-23: exakt samma 129 ÄFO-ID:n, 0 saknade och 0 tillkomna. Gemensam jämförbarhetsnyckel: `report=3|season=2026/2027|boundary=current|afo_count=129`.
+
+PM-repo PR [#79](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/79) lägger till run `45273303393` i den befintliga profilen och ändrar `rollout_stage` från `baseline` till `pilot`. Efter merge ska read model klassificera Älgdata som `pilot_recurring` vid nästa inventory. PR:n är ännu inte mergad vid denna dokumentationsuppdatering. Ingen production-status hävdas: leverantörens rate limits och minsta anropsintervall är fortsatt okända och riskbedömningen är partiell.
+
+Den 2026-11-25-dashboard som dokumenteras via bot-commit `62ece75597cb249f6ab618ad12a9a1aec3c46650` är separat commit-/snapshot-evidens; dess exakta Actions-run-ID är inte fastställt och ska inte härledas från committen.
+
+**PM-027-status:** två profiler finns i projektledarrepots main (Samråd och Älgdata), men full daglig käll-/produkt-/lageröversikt, freshness per kadens och full evidenslänkning återstår. Källstatusrapporten visar 52 källor, 15 med operations-block och 37 utan; 13 av de 15 operativa källorna saknar ännu driftprofil.
+
+**Nästa konkreta steg:** efter merge av PM-repo PR #79, kör en ny read-only inventory och verifiera att Älgdata visas som `pilot_recurring`. Därefter kartlägg Trafikverkets två separata produkter – Miljöwebb Landskap och NVDB Viltolyckor – mot befintligt workflow och manifest. Run #33 är en första komplett baseline inom Gräsmyrs ungefärliga 75 × 75 km-envelope, inte nationell täckning eller en historisk jämförelseserie. Skapa separata produktprofiler först när lager-/scope-evidensen är genomgången. Rättigheter för respektive produkt/lager förblir separata och villkorade.
+
+**Dokumentationsstatus:** Documented för inventory #19 och de två verifierade Älgdata-körningarna. PM-027 som helhet är fortfarande öppen.
+
+### Trafikverket – produktionskörning #33 och arkiverad snapshot verifierade (2026-11-25)
+
+Efter merge av [PR #659](https://github.com/dahlinrobert-lgtm/Skog/pull/659) kördes [Trafikverket weekly geodata snapshots #33](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705661340) manuellt från `main` (commit `83934a18b28e118149a9d0788021cf8eaaa0d489`). Samtliga workflowsteg passerade: installation av pyproj, Python-syntaxkontroll, insamling, skärpt fullständighetskontroll, artifact-uppladdning och skapande av data-PR.
+
+Manifestet `data/trafikverket/snapshots/2026-11-25/manifest.json` anger `status=complete`, 34 lager och 7 674 hämtade features inom pilot-envelope: 27 Miljöwebb-lager och 7 NVDB Viltolyckor-lager. NVDB-lager-ID:n 3, 5, 7, 9, 11, 13 och 15 finns med; varje lagers hämtade antal matchar antalet källobjekt-ID:n enligt workflowets kontroll. Miljöwebb 2 396 features + NVDB Viltolyckor 5 278 = 7 674 totalt. Täckningen gäller endast Gräsmyrs ungefärliga 75 × 75 km-envelope, inte nationellt.
+
+Manifestets SHA-256 är `a80b7561de79c376ef1d6598d3f486d686f9d025cf943c34cbda5617fbe14b04`. Artifact `trafikverket-geodata-snapshot-45705661340` (ID `15063734584`) är 11 986 466 byte, SHA-256 `877e917b1bb18109a42966f1a2b37a239e1dbcb174acb47818211e3be9dad345`, med retention till 2027-02-23 21:35 UTC. Den daterade arkiveringen mergades via [data-PR #660](https://github.com/dahlinrobert-lgtm/Skog/pull/660) 2026-11-25 21:44:22 UTC, merge commit `5ed1a0b62373b1e78a2f994f384a5e4c24506ef0`. Snapshoten har verifierats direkt i aktuell `main`: manifestet och katalogerna `miljowebb/` och `viltolyckor/` finns under `data/trafikverket/snapshots/2026-11-25/`. PR:n publicerade manifest och 34 lagerfiler (35 filer totalt).
+
+**Dokumentationsstatus:** run #33 verifierar en fullständig teknisk körning och fungerande data-PR-automation. PR #660 är mergad och snapshoten är verifierad i `main`. Detta är en första arkiverad baslinje, inte ännu en jämförbar historikserie. Nästa tekniska steg är att verifiera nästa kompletta veckokörning och jämföra manifest och stabila objekt-ID:n. Första baslinjen får inte skapa historiska frånvarolarm. Källornas kommersiella användning, kundvisning, historisk lagring och redistribution är oförändrat separat villkorade; teknisk körning/arkivering innebär inget nytt rättighetsbesked. Ingen kundavisering aktiveras.
+
+
+## 2026-11-25 – PM-027 Trafikverket-profiler mergade
+
+Projektledarrepots [PR #80](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/80) mergades 2026-11-25 22:13:35 UTC med merge commit `7450cd72f66a13544289d01e7afaf38f60aab4f5`. Den lägger till separata profiler för `trafikverket.miljoweb_landskap` och `trafikverket.nvdb.wildlife_collision_frequency`, båda kopplade till befintligt workflow `.github/workflows/trafikverket-weekly-snapshots.yml`. Workflowmetadata uppdaterar den befintliga workflow-posten i stället för att skapa en dubblett; main innehåller åtta workflowposter med åtta unika repository/workflow_path-kombinationer.
+
+Båda Trafikverket-profilerna har en komplett baseline-observation från run [45705661340](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705661340): Miljöwebb 27 lager/2 396 features och NVDB Viltolyckor 7 lager/5 278 features i Gräsmyr-envelope. De är separata produkter trots gemensamt workflow. De är fortfarande baseline; en andra komplett körning med identiskt envelope och lager-ID:n krävs innan återkommande pilotdrift kan hävdas. Området är inte nationellt och source total är inte verifierad. NVDB Viltolyckor är aggregerad frekvens per väglänk, inte individuella olyckor.
+
+Älgdata-profilen i PM-repot har två länkade kompletta run-ID:n (43952789564 och 45273303393) med samma 129 ÄFO-jämförbarhetsnyckel. Dokumentationen i PM-repot beskriver den som `pilot_recurring`, men en ny read-only inventory efter PR #79/#80 behövs fortfarande för att verifiera den faktiska publicerade read model-statusen. Denna inventory har inte verifierats i denna uppdatering; inga nya inventory-run-ID:n antas.
+
+**Nästa konkreta steg:** granska nästa schemalagda read-only Project Manager inventory efter merge av PM PR #79/#80 och Skog PR #667. Workflowet triggas var femte minut och schedule-gaten samlar in var femte minut under vardagar 16:00–01:00 och helger 10:00–01:00 (Europe/Stockholm), samt varje hel timme utanför dessa fönster. Verifiera i artifacten att Älgdata klassas `pilot_recurring`, att båda Trafikverket-profilerna finns som baseline och att source-/workflow-kopplingarna visas korrekt. Därefter invänta nästa veckovisa kompletta Trafikverket-snapshot och jämför varje produkt separat mot sin baseline. PM-027 som helhet är fortfarande öppen.
+
+**Dokumentationsstatus:** Documented. Ingen ny collector, snapshotmodell, rättighetsstatus eller kundvisningsrätt har införts.
+
+
+## 2026-11-25 – PM-027 read-only inventory #20 verifierad
+
+Projektledarens [inventory #20](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45712438496) kördes manuellt från PM-repots main-commit `7450cd72f66a13544289d01e7afaf38f60aab4f5` och avslutades `completed/success`. Artifact `project-manager-inventory-45712438496`, ID `15068286448`, SHA-256 `09f860249d451b64f581c4ce67983e66a425e2d4cb5b0f3b91a070173fa80212`, granskades. Payloadens observationstid är `2026-11-25T22:21:10.992689Z`: 3/3 aktiva repositories, 0 fel, status `success`. Collector-tester, JS-syntax, tokenkontroll, insamling och artifact-upload passerade; det skrivande central-alert-jobbet var `skipped`. Security assertions: read-only, inga repository writes och inga secrets i output.
+
+Read model bekräftar:
+- Samråd: `pilot_recurring`, 3 jämförbara kompletta körningar.
+- Länsstyrelsernas Älgdata: `pilot_recurring`, 2 jämförbara kompletta nationella körningar med 129 ÄFO.
+- Trafikverket Miljöwebb Landskap: `baseline`, 1 komplett körning, 27 lager/2 396 features.
+- Trafikverket NVDB Viltolyckor: `baseline`, 1 komplett körning, 7 lager/5 278 features.
+
+PM-backloggen lästes in (10 uppgifter) men innehåller fortfarande duplicerade PM-ID:n PM-023, PM-024 och PM-027. Inventeringen slår inte ihop dessa automatiskt.
+
+**Adapterlucka:** artifactens `source_snapshot_evidence` för Skog innehåller fortfarande endast avverkningsanmälningar och Samråd. Älgdata samt de två Trafikverket-profilerna saknar därmed ännu adapterfält för senaste försök/snapshotinventering. Profilklassningarna ovan kommer från source registry och driftprofiler, inte från en full snapshotadapter för respektive produkt. Ingen ny collector eller historikmodell ska byggas; nästa tekniska steg är att utöka den befintliga read-only adaptern med exakta workflowkopplingar och manifest-/dashboardmetadata för dessa tre source_id, och testa fail-closed.
+
+**Nästa konkreta steg:** utöka befintlig `scripts/source_snapshot_adapters.py` och dess tester i projektledarrepot. Älgdata ska behålla skillnaden mellan dashboard/blob-evidens och exakt Actions-run-ID. Trafikverkets två tjänster ska valideras separat mot samma manifest men respektive lager-ID och featuretotal. Metadata-only; inga GeoJSON-featurecollections ska hämtas. Därefter kör ny inventory och granska artifacten.
+
+PM-027 är fortsatt P0 och inte färdig.
+
+
+## 2026-11-26 – Kungjort API transport-retry fix mergad
+Kungjort Azure-synkronisering [run #127](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45834845260) misslyckades efter att två ändringssidor hade arkiverats. Azure OIDC-inloggningen lyckades; felet var `http.client.RemoteDisconnected: Remote end closed connection without response` från Kungjort-API:t vid nästa anrop. Den befintliga klienten återförsökte HTTP 429/5xx men inte tillfälliga transportfel.
+
+PR [#675](https://github.com/dahlinrobert-lgtm/Skog/pull/675) mergades 2026-11-26 16:45:57 UTC med merge commit `af012f63bc81993d8c9cdf4f578aa5ea79827610`. Ändringen i `scripts/sync_kungjort_azure.py` återförsöker nu `urllib.error.URLError`, timeout och anslutningsfel (inklusive RemoteDisconnected och connection reset), med högst sju försök och exponential backoff. Vanliga HTTP-klientfel återförsöks inte. Efter uttömda transportförsök avbryts körningen; ingen sida hoppas över.
+
+Regressionstester lades till i `tests/test_kungjort_azure_sync.py` för RemoteDisconnected följt av framgång, connection reset, timeout och sju uttömda försök. PR-kontrollerna passerade:
+- [Kungjort Azure Sync #128](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45861545510) – success.
+- [Snapshot storage tests #593](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45861545514) – success.
+
+Azure-arkivets schema, rådata, blobnamn och cursor-/checkpointordning ändrades inte. Varje sida arkiveras och integritetsverifieras fortfarande innan dess fortsättningscursor sparas. Om ett anrop misslyckas efter alla försök avbryts körningen utan att flytta cursor för den sidan.
+
+**Verifieringsgräns:** PR-kontrollerna verifierar kod och tester, men ingen schemalagd/live Azure-synkronisering efter merge har ännu verifierats. Run #127 är fortfarande den senaste observerade schemalagda körningen i den kontrollerade workflowhistoriken. Nästa konkreta steg är att granska nästa schemalagda körning: kontrollera om den slutförs, antal arkiverade sidor, cursorförflyttning och att inga befintliga batcher skrivs över. Om den misslyckas ska felorsaken granskas innan någon manuell cursorändring eller återställning övervägs.
+
+**Dokumentationsstatus:** Documented i denna handover och i [Kungjort Azure-sync runbook](data-sources/kungjort-azure-sync.md). `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedöms Assessed – no update required: ingen källtäckning, rättighetsbedömning, kommersiell användning eller kundvisningsstatus har ändrats. Teknisk åtkomst/arkivering innebär inte ett nytt rättighetsbesked.
+
+
+## 2026-11-26 – PM-027 inventory #25: fem adapterposter verifierade
+
+Projektledarens [read-only inventory #25](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45866881837) kördes manuellt 2026-11-26 17:20 UTC från PM-repots main-commit `23c685b9c79ab26c8919966e54af4965d8c494ca` (efter merge av PR #81 och #82) och avslutades `completed/success`. Artifact ID `15141206837`, 23 288 byte, GitHub-artifact digest `sha256:d055bee4f6e4a163e7536ca2b2a9e7434c78eacef365c02e6fe10849cfd1604b`; payloadens observationstid `2026-11-26T17:20:40.449164Z`. 3/3 repositories lyckades, 0 insamlingsfel. Collector-tester, dashboard-JavaScript, tokenkontroll, insamling och artifact-upload passerade. Skrivande central-alert-jobb var `skipped`. Säkerhetsfält: `read_only=true`, `source_feature_data_downloaded=false`, `source_repository_writes=false`, `no_secrets_in_output=true`.
+
+Skogs `source_snapshot_evidence` har fem separata metadata-only-poster:
+- Avverkningsanmälningar: senaste kompletta manifest/snapshot är fortsatt Gräsmyr 10 km-pilotens snapshot 2026-11-22 med 165 poster. Senaste attempt som adaptern hittar är run `43881404640` med conclusion `failure`; det ändrar inte statusen för den separat validerade kompletta snapshoten.
+- Samråd: senaste attempt [run `45864838781`](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45864838781) är completed/success. Senaste kompletta snapshot är 2026-11-25 inom konfigurerat 10 km-scope; punkt 0, linje 9 och område 12. Inventeringen innehåller 28 daterade snapshots. Källtotal och nationell täckning är inte verifierade.
+- Älgdata: senaste attempt [run `45837084941`](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/45837084941) är completed/success. Dashboard 2026-11-26: report 3, säsong 2026/2027, `boundary_mode=current`, 129/129 ÄFO och 129 daterade filer för dashboarddatumet. Adaptern anger `source_run_id=null`; inget run-ID härleds från commit.
+- Trafikverket Miljöwebb Landskap: separat post validerar manifestet 2026-11-25 för tjänstnyckel `miljowebb`, 27 lager och 2 396 features.
+- Trafikverket NVDB Viltolyckor: separat post validerar samma manifest för tjänstnyckel `viltolyckor`, lager-ID 3, 5, 7, 9, 11, 13 och 15, sju lager och 5 278 features. Värdena avser aggregerad olycksfrekvens per vägsegment, inte enskilda olyckor.
+
+**Kvarstående Trafikverket-avvikelse:** båda produktposternas `latest_complete_snapshot` är `manifest_complete_for_product_pilot_scope`, men `latest_attempt` är `unknown`. Adaptern anger att `.github/workflows/trafikverket-weekly-snapshots.yml` saknas i GitHub Actions workflow inventory trots att YAML-filen finns i Skogs `main`. PR #82 gör felorsaken explicit och testad. Inget Actions-run-ID har konstruerats från manifest- eller commit-evidens. Utred varför workflowet saknas i Actions-registret innan ett latest-attempt-run-ID rapporteras.
+
+Trafikverkets två manifestposter gäller endast Gräsmyrs ungefärliga 75 × 75 km discovery-envelope. De verifierar inte nationell täckning eller global källtotal (`source_object_count=null`). Båda produkterna är fortsatt baseline; en andra komplett jämförbar körning med samma envelope och exakta lager-ID:n krävs före `pilot_recurring`. Kommersiella villkor, historisk lagring, bearbetning, kundvisning och vidare distribution ändras inte.
+
+**PM-027-status:** adapterluckan från inventory #20 är stängd; inventory #25 verifierar alla fem evidensposter. PM-027 förblir P0/öppen eftersom backloggens mål är en full daglig rapport över alla relevanta källor/produkter/lager och endast fem utvalda källor har adapterposter. Artifacten läser 52 source_id och flaggar duplicerade PM-ID:n PM-023, PM-024 och PM-027 utan att slå ihop dem.
+
+**Nästa konkreta steg:** (1) utred och återställ Trafikverkets workflowregistrering/Actions-synlighet utan att röra snapshotdatan; (2) kör ny inventory och verifiera faktiska latest-attempt-run-ID:n för båda Trafikverket-profilerna; (3) fortsätt PM-027:s käll-för-käll-mappning mot befintliga manifest/snapshotindex och prioritera full rapportering. Ingen ny collector eller historikmodell behövs för den nu stängda adapterluckan.
+
+**Dokumentationsstatus:** inventory #25 och kvarstående workflowupptäcktsavvikelse dokumenteras här. Ingen källcollector, snapshotdata, rättighetsstatus eller kundvisningsrätt har ändrats.
+
+
+## PM-027 – inventory #26 efter PR #83 (2026-11-26)
+
+[Project manager read-only inventory #26](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45869038578) kördes 2026-11-26 17:35:34 UTC från projektledarrepots `main` efter merge av [PR #83](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/83), merge commit `915eed8bc554855b6a76308fc0928f254a6ba131`. Körningen avslutades success 17:35:53 UTC. Artifact ID `15141926416` (`project-manager-inventory-45869038578`, 23 299 byte) laddades ned och granskades.
+
+Verifierat: 3/3 repos, 0 insamlingsfel; source registry 52 source_id (15 med operations-block, 37 utan); Skogs source_snapshot_evidence status success, `tree_truncated=false`, fem separata källposter. Read-only-skydd: inga käll-featuredata hämtades, inga källrepositorier skrevs, inga secrets i output. Central alert-job var skipped.
+
+PR #83:s exact-path run-history fallback fungerar live för båda Trafikverket-profilerna. Både `trafikverket.miljoweb_landskap` och `trafikverket.nvdb.wildlife_collision_frequency` har `latest_attempt.status=completed`, `conclusion=success`, run-ID `45705661340`, path `.github/workflows/trafikverket-weekly-snapshots.yml` och `workflow_discovery=repository_run_history_exact_path_fallback`. Det är Skog Actions [run #33](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705661340), äldre exakt path-match är [run #32](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705067474). Orelaterade workflow-körningar väljs inte.
+
+Snapshotbaslinjen är oförändrad: Miljöwebb 27 lager/2 396 features, NVDB Viltolyckor 7 lager/5 278 features, båda från manifest 2026-11-25 och endast inom Gräsmyrs ungefärliga 75 × 75 km discovery-envelope. Båda produkter är fortfarande baseline, eftersom endast en komplett jämförbar snapshot är verifierad per produkt. Nationell täckning och global källtotal saknas; NVDB-frekvenser är aggregerade per vägsegment, inte individuella olyckor.
+
+PM-027 förblir P0/öppen: inventory #26 visar fem adapterposter, inte full rapportering över samtliga 52 registrerade källor och separata produkter/lager. Nästa konkreta steg är att jämföra nästa kompletta Trafikverket-snapshot separat per produkt mot 2026-11-25-baslinjen och fortsätta mappningen av övriga källor. Kommersiell användning, historisk lagring, bearbetning, kundvisning och vidare distribution är oförändrade.
+
+**Dokumentationsstatus:** Documented – inventory #26 och liveverifierad workflow fallback är dokumenterade; full PM-027-omfattning återstår.
+
+
+## 2026-11-26 – Skogsdatalabbet geodata timeline: PR-publicering verifierad live
+
+Workflow [Weekly Skogsdatalabbet data timeline, run #8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278) kördes från `main` efter merge av [PR #682](https://github.com/dahlinrobert-lgtm/Skog/pull/682) och avslutades `completed/success`. Samtliga steg passerade: installation av beroenden, `Test weekly delta logic`, `Capture weekly baseline or changes` och `Create or update geodata timeline snapshot pull request`. PR-actionen skapade automation-branchen `automation/geodata-timeline-snapshots` och [data-PR #683](https://github.com/dahlinrobert-lgtm/Skog/pull/683).
+
+PR #683 mergades 2026-11-26 22:59:43 UTC, merge commit `7b6504f3f80fa8b6fcee39f9b5c078ac39d119f1`. Den publicerade fyra filer:
+- `data/geodata_timeline/latest.json`
+- `data/geodata_timeline/snapshots/20261126T225821Z.json`
+- `data/geodata_timeline/samples/20261126T225821Z_torvkarta.npz`
+- `data/geodata_timeline/samples/20261126T225821Z_sis.npz`
+
+Efter merge verifierades `latest.json` direkt på `main`: JSON-parsning lyckas, filen slutar med en riktig newline och anger snapshot `20261126T225821Z`, observationstid `2026-11-26T22:58:21.035242+00:00`. Båda tjänsterna har `status=ok`, `change_status=unchanged` och föregående jämförda snapshot `20261116T125756Z`. Torvkarta jämfördes över två band med 250 000 giltiga pixlar per band; SIS över två band med 6 400 giltiga pixlar per band. Samtliga fyra band rapporterade 0 ändrade pixlar. Detta är endast det konfigurerade 1 km × 1 km Gräsmyr-provet och styrker inte nationell täckning eller fullständig källjämförelse.
+
+**Arkitektur/verifiering:** PR #682:s etablerade PR-baserade publicering fungerar live. Ingen direktpush till skyddad `main` behövs. Snapshot, manifest och provfiler publiceras efter manuell PR-granskning/merge; historiska snapshots skrivs inte om. Den tidigare ogiltiga `latest.json` ersattes genom den nya data-PR:n och är nu giltig på `main`.
+
+**Dokumentationsbedömning:** Documented här i handover. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedöms Assessed – no update required: verifieringen ändrar inte källans nationella täckning, källstatus, kommersiella användningsvillkor, historisk lagringsrätt, kundvisning eller vidare distributionsrätt. SIS-villkor måste fortsatt bedömas separat; teknisk åtkomst och snapshotarkivering är inte ett rättighetsbesked.
+
+**Nästa konkreta steg:** kör en ny read-only PM-027-inventering i `skogskoll-project-manager-history` för att verifiera att adaptrarna läser den nu giltiga `latest.json` och snapshotmanifestet för `slu.peat_map.v1`/Torvkarta och `skogsstyrelsen.standortsindex_sis`/SIS. Granska inventory-resultat och eventuella fel innan PM-027-evidens dokumenteras eller källstatus ändras.
+
+
+## 2026-11-26 – PM-027 inventory #36: Torvkarta och SIS-adaptrar verifierade
+
+[Project manager read-only inventory #36](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/45908520069) avslutades `completed/success` 2026-11-26 23:03 UTC. Körningen läste Skogs `main`; artifact `project-manager-inventory-45908520069`, ID `15158946831`, 24 150 byte, digest `sha256:8d8cbe460f7df9ab92b36e5e6a4386aef69548d2516d20d56f6389d84c72a0b6`. Artifactens observationstid är `2026-11-26T23:02:59.644079Z`. 3/3 repositories lyckades, 0 fel. Schemagaten och collector-jobbet passerade; collector-tester, dashboard-JavaScript, read-only-tokenkontroll, insamling och artifact-upload lyckades. Central inventory alert-jobbet var `skipped`.
+
+Artifacten innehåller nu sex separata `source_snapshot_evidence`-poster. De nya posterna är:
+
+- `slu.peat_map.v1` / Torvkarta: senaste attempt är Skog Actions [run #8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278), `completed/success`, exakt workflow path `.github/workflows/geodata-timeline.yml`. Senaste snapshot är `20261126T225821Z`, `sample_complete_for_service`, `change_status=unchanged`, föregående snapshot `20261116T125756Z`. Manifestet är `data/geodata_timeline/snapshots/20261126T225821Z.json`, blob SHA `a7628c626690480ab0a56868f2d6ae8320ea7e5e`. Provfilen är `data/geodata_timeline/samples/20261126T225821Z_torvkarta.npz`, array `500 × 500 × 2`, dtype `uint8`.
+- `skogsstyrelsen.standortsindex_sis` / SIS: samma senaste attempt och exakta workflow path. Senaste snapshot är `20261126T225821Z`, `sample_complete_for_service`, `change_status=unchanged`, föregående snapshot `20261116T125756Z`. Samma manifest/blob SHA som ovan. Provfilen är `data/geodata_timeline/samples/20261126T225821Z_sis.npz`, array `80 × 80 × 2`, dtype `int16`.
+
+Båda adaptrarna inventerar sex snapshotmanifest, rapporterar `pixel_comparison_status=compared` och `comparable_grid=true`. Deras scope är samma Gräsmyr-prov på 1 km × 1 km i EPSG:3006. Adaptern är metadata-only: den verifierar att NPZ-filerna finns i Git-trädet men laddar inte ned filerna eller räknar om pixelhasharna. Detta är inte fullständig rasterhämtning eller bevis på nationell täckning. SIS-produktens exakta produktbeskrivning och återanvändningsvillkor kräver fortsatt separat rättighetsgranskning.
+
+Read-only-fält i artifacten är verifierade: `read_only=true`, `no_repository_writes=true`, `no_secrets_in_output=true`. Skogens adapterposter anger dessutom `source_feature_data_downloaded=false` och `source_repository_writes=false`. Artifactens source registry omfattar 52 source_id; source_snapshot_evidence har sex poster och är `status=success`, `tree_truncated=false`.
+
+**PM-027-status:** den tidigare adapterluckan för Torvkarta och SIS är stängd och JSON-felet från inventory #33 är inte längre reproducerat. PM-027 förblir P0/öppen eftersom sex evidensposter inte är en fullständig käll-/produkt-/lagerinventering av hela registret. Kommersiella rättigheter, historisk lagring, kundvisning och vidare distribution ändras inte.
+
+**Nästa konkreta steg:** fortsätt PM-027:s käll-för-käll-mappning och prioritera resterande relevanta produkter/lager. Följ nästa schemalagda geodata-timeline-körning och verifiera att ny snapshot/PR publiceras utan att skriva om historiken. Granska SIS-villkoren separat innan någon kommersiell användning eller kundvisning övervägs.
+
+**Dokumentationsbedömning:** inventory #36 dokumenteras här. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedöms Assessed – no update required; ingen källtäckning, fullständighet, kommersiell rättighet eller kundvisningsstatus har ändrats.
+
+## 2026-11-27 – parallell utvärdering av Polisens officiella händelse-API
+
+Polismyndighetens IT-kansli svarade 2026-11-27 i diarienummer A698.287/2026 att de händelser som publiceras på polisen.se är vad som finns tillgängligt och att det inte finns mer data att tillhandahålla. Detta ska inte tolkas som att ett publikt API saknas: Polisen har en officiell dokumenterad endpoint `https://polisen.se/api/events`.
+
+Polisens dokumentation anger att API:et innehåller 500 aktuella händelsenotiser som utgör ett urval av utryckningar. Uppgifter är preliminära och kan ändras. Publicering sker ofta inom några timmar men varierar. Koordinaterna är mittkoordinater för län/kommun, inte exakta händelsepositioner. API-reglerna kräver korrekt identifierande User-Agent, HTTPS, minst 10 sekunder mellan anrop, max 60 anrop/timme och 1 440/dygn; 404 är permanent och webbskrapning är inte tillåten där API finns.
+
+En separat utvärderingsgren `feat/polisen-official-api-evaluation` har skapats. Den lägger till:
+- `scripts/capture_polisen_official_events.py`: ett dagligt API-anrop, validerar JSON-array och unika ID:n, bevarar hela svaret och räknar Norrbottenposter separat.
+- `scripts/upload_polisen_official_snapshot.py`: gzippar och lagrar snapshots immutable i befintlig Azure-container `police-events`, separat under `polisen-official/runs/{run_id}/attempt-{attempt}/`, med manifest och read-back SHA-256/byteverifiering.
+- `.github/workflows/polisen-official-api-evaluation.yml`: daglig körning 04:55 UTC, 14 minuter efter befintlig Brottsplatskartan-körning 04:41 UTC. Endast read access till GitHub och OIDC till Azure.
+- `tests/test_capture_polisen_official_events.py`: schema-, ID- och snapshot-envelope-tester.
+- `docs/police-source-evaluation.md`: 30-dagars jämförelseprotokoll med minst 25 lyckade snapshots som mål.
+- `data-platform/config/sources.yml`: separat source_id `polisen.events_official_api`, med kommersiell användning, historisk lagring och kundvisning kvar som separata bedömningsfrågor.
+
+Befintlig Brottsplatskartan-insamling och dess Azure-historik är inte ändrad. Ingen automatisk sammanslagning, kundvisning eller kundavisering införs. Den officiella snapshoten bevarar hela aktuella listan (upp till 500 enligt dokumentationen); Norrbottenurvalet härleds ur `location.name`. Tomt/ogiltigt svar ska faila i stället för att skapa falsk borttagning eller baslinje.
+
+**Verifieringsstatus vid dokumentation:** PR [#686](https://github.com/dahlinrobert-lgtm/Skog/pull/686) mergades 2026-11-27 i commit `338feab915c6332ba18c6af0d7d882b4fe209501`. Källregistervalidering och statusrapportgenerator passerade, samtliga 405 Python-tester passerade och kundgränssnittstester passerade. Första schemalagda officiella API-snapshot är ännu inte genomförd; workflowen är schemalagd dagligen 04:55 UTC och första förväntade körning efter merge är 2026-11-28. 30-dagarsperioden börjar först vid första lyckade verifierade snapshot. Källan är inte klassad som komplett register eller godkänd för kommersiell kundvisning.
+
+
+## 2026-11-27 – Piloternas tipping point mergad i projektledaren
+
+Projektledarrepots [PR #94](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/94) är mergad till main 2026-11-27 19:40:41 UTC. Merge commit: `eeb1306dc7459a0e586e489489eb9d970733e641`.
+
+**Implementation på projektledarens main:**
+- Den befintliga read-only källregisterbedömningen kompletteras med en deterministisk pilotbedömning.
+- Tipping point för expansionsgranskning kräver minst två unika lyckade, kompletta körningar med samma icke-tomma jämförbarhetsnyckel och exakt workflowkoppling.
+- Teknisk uppskalningskandidat kräver minst tre jämförbara kompletta körningar, bedömd request-/återhämtningsrisk och explicit geografiskt scope.
+- Nya lyckade workflowförsök som ännu inte finns i den manuellt granskade complete_runs-evidensen flaggas för granskning. De räknas inte automatiskt som kompletta.
+- Kommersiell användning och kundvisning förblir separata rättighetsgrindar. Ingen cadence, källscope, insamling eller kundpublicering ändras automatiskt.
+- Dashboarden visar pilotrekommendation, tipping point, teknisk uppskalningsstatus, rättighetsgrind och eventuella väntande körningsgranskningar.
+
+**Verifiering:**
+- PR-körningarna för Python-tester och syntetiska append-only/Git-integrationstester passerade på slutlig PR-commit `2dabd8a02142d3f67ef918717038bbcba1112f3d`.
+- Efter merge passerade projektledarens main-testworkflow [run 46058375432](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46058375432).
+- Senaste verifierade read-only inventory är fortfarande [run 46020579522](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46020579522), före merge (2026-11-27 14:57 UTC). Ingen read-only inventory efter merge har ännu verifierats. Den nya dashboardbedömningen är därför mergad och testad, men ännu inte verifierad i en ny publicerad inventory/read model.
+- Denna arbetsuppgift ändrar inte källregister, datakälleåtkomst, snapshots eller rättigheter. docs/SKOGSKOLL_SOURCE_STATUS.md och docs/SKOGSKOLL_DATA_OVERVIEW.md har kontrollerats på main och lämnas oförändrade.
+
+**Nästa konkreta steg:** verifiera nästa schemalagda read-only inventory på projektledarens main. Kontrollera artifacten och dashboardens read model för Samråd/Älgdata tipping point, Trafikverkets två baslinjer och eventuella new_successful_attempt_pending_review-flaggor. Om ingen schemalagd körning dyker upp behöver PM-029:s schedule-trigger/gate felsökas innan liveverifiering kan slutföras.
+
+**Dokumentationsstatus:** Documented – PR #94:s implementation, tester, merge och kvarstående liveverifiering är registrerade här. Ingen källdokumentation eller rättighetsstatus ändras.
+
+## 2026-11-27 – Inventory #41 verifierad efter autentiseringsfix och pilotbedömning live
+
+Projektledarrepots [PR #95](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/95) åtgärdade HTTP 403-felet i källregisterhämtningen genom att återanvända den befintliga read-only `PROJECTS_READ_TOKEN` i `collect_source_registry(token)`. PR #95 mergades 2026-11-27 i commit `f0b1f77a7724ba6dba65b1b891dc887e53b242cf`. En regressionstest verifierar nu att token skickas till källregisteranropet.
+
+**Verifierad komplett inventory:** [Project manager read-only inventory #41](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46060358632), workflow_dispatch, completed/success 2026-11-27 19:58:14 UTC. Artifact `project-manager-inventory-46060358632`, ID `15227828739`, SHA-256 `e64252ac8e9a7d27d3fc85b7765d96c0c23a58b09a055270a9847af233a4e529`. Inventory JSON rapporterar status success, 3/3 aktiva repositories, 0 repositoryfel, källregisterstatus success med 53 källor (16 med operationsfält, 37 utan) och fyra driftprofiler. Projektbackloggen kunde också läsas. Inga fel på källregister eller backlogg.
+
+**Pilotbedömning från artifacten (inte en ny källinsamling):**
+- `skogsstyrelsen.samrad`: 3 manuellt granskade jämförbara kompletta körningar; tipping point nådd för expansionsgranskning. Rekommendation `review_expansion`; teknisk uppskalning inte godkänd eftersom riskprofilen fortfarande är partiell/ej bedömd. Ny lyckad körning [46036924262](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46036924262) flaggas `new_successful_attempt_pending_review` och räknas inte automatiskt in.
+- `lansstyrelsen.elk_harvest_statistics`: 2 manuellt granskade jämförbara kompletta nationella körningar (129 ÄFO); tipping point nådd för expansionsgranskning. Rekommendation `review_expansion`; teknisk uppskalning inte godkänd eftersom rate limits/minimiintervall och fullständig riskprofil är okända. Ny lyckad körning [46013595922](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/46013595922) väntar på manuell granskning och räknas inte in automatiskt.
+- `trafikverket.miljoweb_landskap`: en komplett Gräsmyr-baslinje, 27 lager/2 396 features; tipping point ej nådd.
+- `trafikverket.nvdb.wildlife_collision_frequency`: en komplett Gräsmyr-baslinje, 7 lager/5 278 features; tipping point ej nådd. Detta är aggregerad olycksfrekvens per vägsegment, inte individuella olyckor.
+- Torvkarta/SIS: lyckade metadata/sampleförsök [45908028278](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278) flaggas för manuell evidensgranskning; de är inte automatiskt registrerade som kompletta körningar eller tipping point.
+  
+**Källspecifik latest-attempt signal:** Samråds senaste försök är success; Älgdata senaste försök är success. Länsstyrelsens diariekörning [46011210069](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46011210069) är failure, medan tidigare kompletta query-interval snapshots kvarstår. Trafikverkets latest-attempt lookup är fortfarande unknown eftersom workflowfilen inte finns i GitHubs workflow inventory/run history, även om kompletta baslinjemanifest finns. Harvest notifications senaste attempt är failure; senaste kompletta snapshot kvarstår. Dessa signaler ändrar inte complete-run-evidensen.
+
+**Publicering:** Efter inventory #41 passerade Azure publisher [run #46060438135](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46060438135), completed/success, och validerade/publicerade en run-scoped snapshot. Detta verifierar publiceringskedjan för inventory #41; det innebär inte att en kunddashboard eller extern publicering aktiverats.
+
+**Säkerhet och avgränsning:** Inventory #41 är read-only mot källrepositorierna. Artifacten bygger på metadata/små manifest och hämtar inte feature collections. Partiell körning #40 [46059822293](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46059822293) förblir en misslyckad historisk körning och behandlas inte som komplett. Inga source data, käll-cadence, geografiska scope eller rättighetsgrindar ändrades.
+
+**Nästa konkreta steg:** granska manifests/fullständighet/jämförbarhetsnycklar för väntande Samråd #46036924262 och Älgdata #46013595922 samt Torvkarta/SIS #45908028278. Uppdatera manuellt kuraterade complete_runs endast där varje enskild snapshot verifieras mot exakt workflow, manifest och oförändrat jämförbarhetsscope. Felsök separat Trafikverkets workflow-discovery och Länsstyrelsens diariefel. Behåll risk- och rättighetsgrindarna oförändrade.
+
+**Dokumentationsstatus:** Documented – aktuell liveverifiering och nya väntande granskningar registreras här. `SKOGSKOLL_SOURCE_STATUS.md` och `SKOGSKOLL_DATA_OVERVIEW.md` ändras inte: inga datakällor, ingestionbeteenden eller rättigheter har ändrats.
+
+
+
+## 2026-11-27 – Manuell granskning av väntande pilotkörningar
+
+Efter inventory #41 har de väntande källkörningarna granskats mot respektive workflow, manifest/dataartifact och jämförbarhetsscope.
+
+**Älgdata – komplett tredje nationell observation verifierad**
+- [Actions run #17](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/46013595922) completed/success. Artifact [15205477400](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/46013595922/artifacts/15205477400), SHA-256 `23680afbbc0840833e0c73bf998ec2b23e22d0b2bc7bb513b804a639534f6be7`.
+- Artifacten innehåller 129 unika ÄFO-filer för 2026-11-27; samtliga har `area_rows_available`, report ID 3, säsong 2026/2027, aktuella gränser och obligatoriska totalvärden. Dashboard på `main` anger 129/129 områden. Dashboardcommit: [48b962a](https://github.com/dahlinrobert-lgtm/alg-grasmyr/commit/48b962a993bf6e27979024f669bcfa860ca9c805).
+- Körningen är nu manuellt registrerad som tredje kompletta jämförbara run i projektledarrepots driftprofil via [PR #96](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/96), mergad 2026-11-27 (commit `05ee6714aa895a8e031648a605fe2cb600701c6a`). Profilen har fortsatt `rollout_stage=pilot`; tipping point för expansionsgranskning är nådd, men `risk_assessed=false` eftersom leverantörens rate limits/minimiintervall är okända. `scale_up_eligible=false`. Kommersiell användning, kundvisning och vidare distribution är separata och inte godkända av denna tekniska evidens.
+- PR #96:s Python-enhetstester och syntetiska append-only/Git-integrationstester passerade.
+
+**Samråd – komplett nytt snapshot men väntar på data-PR**
+- [Actions run #65](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46036924262) completed/success. Samma scope-hash `9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a`, samtliga tre lager paginerade till uttömning, 21 giltiga observationer, 0 avvisade och 0 saknade/felaktiga geometrier.
+- Snapshot och manifest ligger i [data-PR #677](https://github.com/dahlinrobert-lgtm/Skog/pull/677), som fortfarande är öppen. Den räknas därför inte som arkiverad på `main` eller tillagd i `complete_runs`. Befintliga tre manuellt registrerade körningar står kvar; ingen tipping-point-status ändras.
+
+**Torvkarta/SIS – verifierad samplejämförelse, ej full källtäckning**
+- Data-PR [#683](https://github.com/dahlinrobert-lgtm/Skog/pull/683) är mergad. Snapshot `20261126T225821Z` jämfördes med `20261116T125756Z` på samma 1 km × 1 km-ruta i Gräsmyr.
+- Båda tjänsterna svarade HTTP 200, metadata och pixelhashar var oförändrade och båda banden i respektive prov hade 0 ändrade pixlar. Torvkarta-provet är 500 × 500 × 2 och SIS-provet 80 × 80 × 2. Detta verifierar endast dessa provfönster, inte full rasterhämtning eller nationell täckning. Ingen separat driftprofil eller uppskalningsstatus registreras här.
+
+**Dokumentationsbedömning**
+- `docs/AI_HANDOVER.md`: uppdateras med den manuellt verifierade evidensen och nästa steg.
+- `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md`: `Assessed – no update required`; inga källidentiteter, insamlingsbeteenden, rättigheter eller kommersiella/kundvisningsbeslut ändrades.
+- Nästa steg: granska och merge:a Samråds data-PR #677 först efter sedvanlig kontroll av datafiler och diff. Därefter kan körning #65 registreras manuellt i driftprofilen. Fortsätt bevaka riskgrindar och håll Torvkarta/SIS som lokala prover tills bredare täckning och riskprofil har verifierats.
+
+
+## 2026-11-27 – Slutstatus efter arkivering och driftprofiluppdatering
+
+Uppföljning till föregående manuella pilotgranskning:
+
+- Samråds data-PR [#677](https://github.com/dahlinrobert-lgtm/Skog/pull/677) är mergad i commit [b90f38f](https://github.com/dahlinrobert-lgtm/Skog/commit/b90f38fc7bdd44b6b1583c46b9934525b14e2c9d). Snapshoten för 2026-11-27 ligger på `main`; filens byte length (400 407) och SHA-256 matchar manifestet exakt. Event bundle innehåller 6 source runs och 184 observationer; samtliga 21 Samrådsobservationer bevarar ursprungligt `first_observed_at`.
+- Projektledarrepots [PR #97](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/97) är mergad i commit `6b28b85f28cf6db7ca1293324a74c630bfd4a5a4`. Samråd run #65 är nu manuellt registrerad som fjärde kompletta körning med samma 10 km scope-hash. Driftprofilen visar fortfarande `pilot_recurring`, `risk_assessed=false` och ingen teknisk uppskalningsbehörighet.
+- Älgdata run #17 är manuellt registrerad via projektledarrepots [PR #96](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/96), mergad i commit `05ee6714aa895a8e031648a605fe2cb600701c6a`. Profilen har tre kompletta jämförbara nationella observationer (129 ÄFO, report 3, säsong 2026/2027, aktuella gränser); riskprofilen är fortsatt partiell och teknisk uppskalning inte godkänd.
+- Torvkarta/SIS:s data-PR [#683](https://github.com/dahlinrobert-lgtm/Skog/pull/683) är mergad. 1 km-proven från 2026-11-26 är oförändrade jämfört med 2026-11-16. Detta är sampleevidens, inte full rasterhämtning eller nationell täckning.
+
+**Samlad pilotbedömning:** Samråd och Älgdata har nått tipping point för expansionsgranskning. Det är inte ett beslut om uppskalning. Båda har `risk_assessed=false` eftersom leverantörsgränser/minimiintervall ännu är okända. Scope, cadence, kommersiell användning, kundvisning och vidare distribution har inte ändrats eller godkänts.
+
+**Nästa konkreta steg:** gör en separat, evidensbaserad riskgenomgång av Samråds och Älgdatas anropspolicy (leverantörsdokumentation, minimiintervall, rate limits, retry/backoff och stoppvillkor). För Torvkarta/SIS: hitta exakt workflow-run-ID för den föregående 2026-11-16-snapshoten innan någon driftprofil eller tipping-point-status registreras. Fortsätt därefter med ordinarie inventory och manuell granskning av nya lyckade försök.
+
+**Dokumentationsstatus:** Documented – Skogs AI_HANDOVER uppdateras. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` är fortsatt bedömda utan uppdateringsbehov eftersom källidentiteter, ingestion, rättigheter och kundvisning inte ändrats.
+
+
+## 2026-11-27 – PM-027: paginerad Trafikverket workflow-discovery efter PR #100
+
+Projektledarrepots [PR #100](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/100) är mergad 2026-11-27 i commit `b8ae75dc594aede6bf298823b5b64c37a142cab4`. Den read-only källsnapshotadapterns fallback för workflows som saknas i GitHubs workflow inventory söker nu repository-wide Actions-run history i upp till tio sidor (1 000 körningar), nyast först. Endast exakt `workflow.path` accepteras. Sökningen avslutas när alla saknade konfigurerade sökvägar hittats eller historiken är uttömd. Om 1 000-gränsen nås utan träff kvarstår fail-closed `unknown`, med explicit markering att sökningen trunkerats.
+
+Regressionstestet placerar Trafikverkets exakta workflow-sökväg på sida två efter 100 orelaterade körningar och verifierar att run #33 hittas via den exakta sökvägen. PR-kontrollerna passerade: Python unit tests, dashboard JavaScript syntax och synthetic append-only tests. Ändringen är metadata-only och ändrar inte Skogs insamling, snapshots, källscope, rättigheter eller kundvisning.
+
+**Direkt verifierad run-history-evidens (2026-11-27):** GitHubs repository-wide Actions-historik för Skog innehöll 100 körningar på sida 1 (äldsta i sidan 2026-11-26 22:49:45 UTC) och 100 på sida 2 (äldsta 2026-11-25 21:41:55 UTC). På sida 3 hittades de exakta workflow-path-träffarna:
+- [Run #33](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705661340), completed/success, 2026-11-25 21:35:00 UTC.
+- [Run #32](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705067474), completed/success, 2026-11-25 21:31:03 UTC.
+- [Run #31](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45703502732), completed/failure, 2026-11-25 21:20:54 UTC.
+Detta visar konkret varför en ensidig fallback missade #33: 200 nyare orelaterade körningar låg före den. #33 är senaste verifierade exakta path-match. Den nya paginerade adaptern ska hitta den på sida 3, men liveverifiering genom en ny read-only inventory efter merge återstår. Tills en ny komplett jämförbar snapshot finns kvarstår båda Trafikverket-produkterna på baseline 2026-11-25.
+
+**Dokumentationsstatus:** Documented – projektledaradaptern och dess tester är uppdaterade i PM-repot; denna handover anger merge, verifierad CI och kvarstående livekontroll. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` är `Assessed – no update required`: ingen källstatus, ingestion, cadence, rättighet eller kundvisning ändrades.
+
+## 2026-11-27 – PM-027 riskgenomgång: Samråd och Älgdata
+
+Projektledarrepots [PR #102](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/102) är mergad i commit `baa68e6c121483c8c960f7f2d1a9d0b636944f7c`. Källprofilerna och `docs/PM027_ADAPTER_SPIKE.md` har uppdaterats med verifierad leverantörsmetadata och tydligare gräns mellan dokumenterade gränser och okända rate limits.
+
+**Samråd**
+- [Skogsstyrelsens ArcGIS REST-tjänst](https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaSamrad/MapServer) anger `MaxRecordCount=2000`; samtliga tre lager (punkt, linje, polygon) anger samma gräns och `Supports Pagination=true`.
+- Collectorn använder `PAGE_SIZE=300`, under publicerad maxgräns. Fyra kompletta jämförbara körningar med samma scope-hash är verifierade; senaste [run 46036924262](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46036924262) passerade och publicerade snapshot/manifest 2026-11-27 16:50 UTC.
+- Minsta anropsintervall och rate limits är inte publicerade/verifierade. Collectorn saknar explicit retry/backoff. Riskstatus kvarstår därför som partial; `risk_assessed=false`.
+
+**Älgdata**
+- Senaste [run 46013595922](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/46013595922) passerade 2026-11-27 och samlade 129/129 ÄFO för report 3, säsong 2026/2027, aktuella gränser.
+- Collectorn använder statistikportalens webbgränssnitt och POST-rutten `/LoadData/GetData`, sekventiellt för 129 ÄFO med upp till tre försök per område. Ingen offentlig API-kontrakt, rate limit eller minsta anropsintervall identifierades i de granskade officiella sidorna.
+- Länsstyrelsens öppna data-sida beskriver Älgdata-statistiken som fritt användbar utan särskilda villkor och listar XLSX som format. Detta ändrar inte separat bedömning av historisk lagring, härledd produkt, kundvisning och vidare distribution.
+- Riskstatus kvarstår som partial; `risk_assessed=false` och `scale_up_eligible=false`.
+
+**Beslut:** inga ändringar av insamlingsintervall, parallellitet, retry-policy eller kundvisning. Behåll nuvarande sekventiella insamling och fail-closed-beteende. Nästa steg är att inhämta skriftligt besked om minsta intervall/rate limits från respektive leverantör innan uppskalning. 
+
+**Dokumentationsstatus:** Documented – PM-repots profiler och risknotering är uppdaterade. `docs/SKOGSKOLL_SOURCE_STATUS.md` är `Assessed – no update required` eftersom åtkomst-, licens-, kundvisnings- och rolloutstatus inte ändrats.
+
+## 2026-11-27 – Project manager read-only inventory #43: adapterverifiering efter PR #98
+
+[Inventory #43](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46065968120) avslutades completed/success 2026-11-27 20:47:47 UTC från projektledarrepots `main`, commit `4706bb76496538bc62fc73368841345c48f59880` (PR #99). Båda jobben för PM-029 schedule gate och collector passerade; central inventory alert/write-job var skipped. Artifact [15230274599](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46065968120/artifacts/15230274599), 26 933 byte, SHA-256 `d2e77234357a0085063c2084aef37e603500b442abaeeb034c7564e76d227207`, innehåller `dashboard-data.json`.
+
+Read model: success, 3/3 repositories, 0 repositoryfel, source registry success, 53 källor (16 med operations-block, 37 utan) och fyra riskprofiler. Säkerhetsmetadata anger `read_only=true`, `no_repository_writes=true` och `no_secrets_in_output=true`.
+
+**PR #98 – adapterresultatet verifierat efter merge**
+- För både `skogsstyrelsen.torvkarta` och `skogsstyrelsen.standortsindex_sis` redovisas senaste sample nu som `sample_complete_for_service`, med `valid_sample=true` och `sample_scope_complete=true`.
+- Snapshot-ID `20261126T225821Z`; jämförelsen mot `20261116T125756Z` är `unchanged` för båda tjänsterna. Torvkarta-provet är 500 × 500 × 2 (uint8), SIS-provet 80 × 80 × 2 (int16); båda avser samma 1 km × 1 km Gräsmyr-ruta.
+- Adaptern verifierar att NPZ-samplefilen finns i Git-trädet men laddar inte ned filinnehållet och räknar inte om pixelhashen. Detta är giltig tjänsteprovsevidens för metadata-/pixelövervakning, inte full rasterhämtning, nationell täckning eller en fullständig återkommande driftprofil. Ingen tipping point eller uppskalning ska härledas för Torvkarta/SIS.
+
+**Övriga pilotprofiler bekräftade**
+- Samråd: fyra kompletta jämförbara körningar med samma 10 km scope-hash; `pilot_recurring`, tipping point nådd och `review_expansion`. `risk_assessed=false`, `scale_up_eligible=false`, kundanvändning inte godkänd och separat rättighetsgrind kvarstår.
+- Älgdata: tre kompletta jämförbara nationella körningar, 129/129 ÄFO för report 3 och säsong 2026/2027 med aktuella gränser; `pilot_recurring`, tipping point nådd och `review_expansion`. Riskbedömning är fortsatt partiell, `scale_up_eligible=false` och kundanvändning inte godkänd. Att kommersiell användning i källprofilen anges som villkorad/godkänd tar inte bort den separata kundvisnings- och distributionsgrinden.
+- Trafikverkets Miljöwebb Landskap och NVDB Viltolyckor har fortsatt varsin komplett baslinje från 2026-11-25. Senaste workflowförsök är fortsatt unknown eftersom den konfigurerade exakta workflow-sökvägen inte hittas i workflow inventory/recent run history. Ingen run-ID kopplas in på antagande.
+
+**Nästa konkreta steg**
+1. Fortsätt ordinarie read-only inventory och kontrollera att samplefält för Torvkarta/SIS kvarstår; ingen ytterligare adapterändring behövs utifrån #43.
+2. Verifiera den mergade projektledar-PR #100:s paginerade exact-path fallback i nästa read-only inventory. Bekräfta senaste Trafikverket-försök med exakt workflow-sökväg; behåll manifestet från 2026-11-25 som baseline tills en ny komplett jämförbar snapshot finns.
+3. Följ upp återstående okända leverantörsgränser för Samråd och Älgdata med respektive leverantör. PR #102 verifierar Samråds MaxRecordCount=2000 och paginering, men rate limits/minimiintervall är fortsatt okända; Älgdatas portal saknar identifierat publikt API-/rate-limitavtal. Båda riskprofilerna förblir partial och uppskalning spärrad tills detta klargjorts.
+
+**Dokumentationsstatus:** Documented – inventory #43 bekräftar adapterändringen och uppdaterar nästa steg. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` är `Assessed – no update required`: inga source identities, källstatusar, insamlingsbeteenden, cadence, rättigheter eller kundvisningsbeslut ändrades.
+
+## 2026-11-27 – Project manager read-only inventory #42 verifierad
+
+[Inventory #42](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46064154483) avslutades completed/success 2026-11-27 20:31:51 UTC. Artifact [15230022338](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46064154483/artifacts/15230022338), SHA-256 `6d7abed530b231923d33374ffb68d4bbff7139c3dca6508f8ae0d07b4311ab31`, innehåller `dashboard-data.json`. Read model rapporterar success, 3/3 repositories, 0 repositoryfel, source registry success, 53 registrerade källor, 16 med operationsfält, 37 utan operationsfält och fyra driftprofiler. Alert-jobbet var skipped (ingen issue-skrivning).
+
+**Live pilotbedömning i artifacten**
+- Samråd: fyra kompletta jämförbara körningar, tipping point nådd, `review_expansion`; `risk_assessed=false`, `scale_up_eligible=false`, `rights_gate=separate_review_required`.
+- Älgdata: tre kompletta jämförbara nationella körningar med 129 ÄFO, tipping point nådd, `review_expansion`; `risk_assessed=false`, `scale_up_eligible=false`, rättighetsgrinden är separat.
+- Trafikverkets Miljöwebb Landskap och NVDB Viltolyckor: fortsatt en komplett baslinjekörning vardera; ingen tipping point.
+- Torvkarta/SIS: read model behöll historisk pending-workflow-granskning i #42. Senaste samplemanifestet är dock arkiverat och har jämförbara 1 km-prov med 0 % pixeländring på båda banden. Ingen återkommande driftprofil eller nationell/full rasterkompletthet ska härledas från detta.
+
+**Verifierad korrigering i projektledaradaptern**
+[PR #98](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/98) är mergad i commit `ba402f84d29c4bf12049a87076e858dd326aad17`. Den gör geodata-adaptern tydligare med explicit samplekompletthet för enskild tjänst utan att ladda ned NPZ-innehåll eller skapa en fullständig raster-/nationell driftprofil. Regressionstester täcker giltigt sample, oberoende workflowupptäckt och risk-/rättighetsgrindar. Slutliga PR-kontroller: Python unit tests och synthetic append-only tests, båda success. PR:en ändrar inte insamling eller källscope.
+
+**Nästa steg**
+1. Kör en ny read-only inventory på main efter PR #98 och verifiera att Torvkarta/SIS sample status exponeras tydligt, utan att de räknas som återkommande komplett drift.
+2. Följ upp eventuell ny veckokörning av Trafikverket. Den exakta workflowfilen `.github/workflows/trafikverket-weekly-snapshots.yml` återfinns fortfarande inte i main workflow-run-listan; inga nya körningar får kopplas dit utan exakt path/run-evidens.
+3. Utred provider rate limits/minimiintervall för Samråd och Älgdata innan riskprofil kan bedömas som komplett.
+
+**Dokumentation:** `docs/AI_HANDOVER.md` uppdateras. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` har lästs på main och bedömts `Assessed – no update required`: ingen källstatus, source registry, cadence, ingestion, rättighet eller kundvisning ändrades i detta arbete.
+
+
+## 2026-11-27 – Länsstyrelsens diarier: PR #695 mergad och CI/audit verifierade
+
+[PR #695](https://github.com/dahlinrobert-lgtm/Skog/pull/695) är mergad i `main` med merge commit `621aa168ef975a5030071b5b662434e7453437b7`. Ändringen skiljer portalens råa resultatrader från unika diarienummer efter deduplicering. Källans rapporterade total stäms av mot summan av giltiga diarienummerrader som faktiskt lästs över sidorna; unika län/diarienummer fortsätter vara identiteten för poster som lagras. Okänd total, olästa rader eller ej uttömd paginering får fortsatt inte godkännas. Persistensvalideringen har motsvarande separata kontroller för råa rader och unika poster.
+
+**Verifierade kontroller**
+- [Snapshot storage tests #607](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46066108336): hela `python -m unittest discover -s tests -v` passerade.
+- [Länsstyrelsen diary history audit #75](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46066108277): regressionstester och historikaudit passerade.
+- Audit-artifact [15231096142](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46066108277/artifacts/15231096142): 3 910 state records, 41 565 eventrader, inga duplicerade event-ID:n, inga eventnycklar utan state record, inga okända eventtyper och inga poster som tolkas som borttagna. Audit rapporterar 18 observation_count-mismatchar som uttryckligen klassas som äldre historikluckor; inga retroaktiva händelser ska skapas för att dölja dessa. Auditens `ok=true`.
+
+**Avgränsning och nästa steg**
+Den ursprungliga Blekinge-körningen [#46011210069](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46011210069) visade 143 råa rader på tre sidor (50 + 50 + 43), men 135 unika diarienummer efter åtta överlapp. PR #695 korrigerar avstämningslogiken för detta mönster. Efter merge har [run #21](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46068669201) liveverifierat komplett avstämning av 392 råa rader mot 392 unika poster över åtta sidor. Den återtestade dock inte det specifika 143/135-fallet eftersom inga överlapp förekom. Den ursprungliga ofullständiga körningen får inte omtolkas som komplett och får inte användas för frånvarobedömning; 143/135-regressionen kvarstår som en separat live-verifieringspunkt.
+
+Källstatusen är oförändrad: pilot, delvis verifierad åtkomst/historik, kommersiell användning villkorad per handling/post och kundvisning inväntar dokumentgranskning. Ingen rättighets- eller täckningsslutsats följer av PR #695.
+
+**Dokumentationsstatus:** Documented – kodändringen, CI och historikaudit är dokumenterade här och i `SKOGSKOLL_DATA_OVERVIEW.md`. `SKOGSKOLL_SOURCE_STATUS.md` är `Assessed – no update required`: källans åtkomst-/rättighetsstatus och kundvisning har inte ändrats.
+
+
+## 2026-11-27 – PM-027 inventory #44 och fail-closed-korrigering av workflow discovery
+
+Projektledarens [read-only inventory #44](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46068427140) avslutades `completed/success` 2026-11-27. Artifact [15230944588](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46068427140/artifacts/15230944588) har granskats lokalt. Observationstid: `2026-11-27T21:09:45.751930Z`.
+
+- 3/3 repositories lyckades, 0 repositoryfel. Collector-tester och dashboardens JavaScript-syntaxkontroll passerade. PM-029 schedule gate passerade. Central alert/write-job var `skipped`.
+- Säkerhetsfält: `read_only=true`, `no_repository_writes=true`, `no_secrets_in_output=true`.
+- Källregistret lästes från Skog `main`, commit `66a1eb32b9b908cebc79c8dd6090e7d6c2fd31bc`: 53 source_id, 16 med operations-block, 37 utan och fyra kuraterade drift-/riskprofiler. Inventoryens `registry_status=seed`; detta är en lyckad inventeringsinsamling, inte bevis för att den fullständiga dagliga rapporten är etablerad.
+- Skogs `source_snapshot_evidence` innehåller åtta separata käll-/produktposter: avverkningsanmälningar, Samråd, Älgdata, Trafikverkets två produkter, Torvkarta, Länsstyrelsens diarier och SIS.
+- Samråd: senaste attempt run [46036924262](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46036924262) success; manifest `manifest_complete_for_configured_scope` från 2026-11-27 16:50:48 UTC. Fyra jämförbara kompletta körningar finns i den manuellt kuraterade profilen. Omfattningen är fortsatt Gräsmyr 10 km-pilot, inte nationell.
+- Älgdata: run [46013595922](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/46013595922) success; dashboard och 129 snapshotfiler finns. Tre jämförbara kompletta nationella observationer för report 3, säsong 2026/2027 och aktuella gränser. Detta är kumulativ statistik, inte individuella fälthändelser.
+- Trafikverket: Miljöwebb Landskap och NVDB Viltolyckor pekar separat på run [45705661340](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45705661340), success, med respektive 27 och 7 lager. Båda är fortfarande Gräsmyr-baslinjer, inte återkommande eller nationellt verifierad drift.
+- Torvkarta och SIS: senaste gemensamma workflowförsök [45908028278](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278) success. Båda är markerade `new_successful_attempt_pending_review`; körningen ska inte räknas som en ny kuraterad komplett observation innan manifest/jämförbarhet har granskats.
+- Länsstyrelsens diarier: senaste attempt [46066600104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46066600104) failure. Read model behåller separat den senaste kompletta snapshoten för ett query-intervall; den är inte en garanti för komplett nationell månad.
+- Avverkningsanmälningar: senaste kompletta manifest är fortsatt Gräsmyr 10 km-pilotens 165 poster från 2026-11-22. Inventory #44 hittade run [43881404640](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43881404640) för `.github/workflows/national-monitor.yml`, men sökningen nådde 1 000-körningsgränsen utan att hitta den andra konfigurerade workflow-sökvägen `.github/workflows/skogsstyrelsen-complete-harvest-pilot.yml`. Den hittade körningen kan därför inte ensam fastställa senaste attempt över hela workflowuppsättningen.
+
+**Korrigering:** projektledarrepots [PR #103](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/103) är mergad i commit `f5b6c2b19cfae53d2c0c95dc3a4094c84eb789f4`. När exact-path-fallback når 1 000 körningar innan alla konfigurerade paths hittats returneras nu aggregate `latest_attempt.status=unknown`; den kända körningen bevaras som `candidate_run`, inte som definitiv senaste körning. Regressionstestet och båda CI-jobben passerade: [unit tests](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46069797977) och [synthetic append-only](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46069797976).
+
+**Leverantörsgränser – uppföljd dokumentation:** Skogsstyrelsens officiella ArcGIS-metadata bekräftar `MaxRecordCount=2000` och paginering för Samråds tre lager. Collectorns sidstorlek 300 ligger under denna gräns. De granskade officiella sidorna anger däremot inget minsta anropsintervall eller numerisk rate limit. För Älgdata anger Länsstyrelsens öppna data-sida fri användning utan särskilda villkor och användarorienterad XLSX-export, men inget publikt API-kontrakt eller anrops-SLA. Portalens POST-rutt, sekventiella 129 ÄFO och tre klientförsök per område är implementationsegenskaper, inte leverantörsgränser. Båda riskprofilerna förblir därför partiella; ingen parallellitet eller kadens har ökats.
+
+**Nästa konkreta steg:** kör en ny manuell read-only inventory från projektledarrepots `main` efter PR #103 och kontrollera att avverkningsanmälningarnas latest attempt nu är `unknown` med den kända runnen under `candidate_run`. Granska därefter pending-run [45908028278](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278) för Torvkarta/SIS och fortsätt PM-027:s käll-för-käll-mappning. Behåll senaste kompletta snapshot oförändrad. Ingen källinsamling, källstatus, rättighet, kundvisning eller alert har ändrats av PR #103.
+
+**Dokumentationsbedömning:** Documented – denna handover registrerar inventory #44, adapterkorrigeringen och verifierade CI-resultat. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` är Assessed – no update required eftersom källidentiteter, insamlingskadens, datatäckning, rättigheter och kundvisningsstatus inte ändrades.
+
+
+## 2026-11-27 – PM-027: Torvkarta/SIS får återkommande pilotprofiler
+
+Den tidigare saknade föregående workflow-runnen för snapshot `20261116T125756Z` har identifierats som [Skog Actions run #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43871258272), `schedule/completed/success`, exakt workflow `.github/workflows/geodata-timeline.yml`. Den andra publicerade kompletta observationen är [run #8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278), `workflow_dispatch/completed/success`.
+
+**Jämförbarhet verifierad direkt mot Skog main:**
+- Båda snapshots använder samma Gräsmyr-ruta på 1 km × 1 km, samma EPSG:3006-bbox och samma exakta workflow.
+- Torvkarta: 500 × 500 × 2, uint8. Två band med 250 000 giltiga pixlar vardera och 0 ändrade pixlar.
+- SIS: 80 × 80 × 2, int16. Två band med 6 400 giltiga pixlar vardera och 0 ändrade pixlar.
+- Metadata- och pixelhashar är identiska mellan 16 och 26 november. Båda snapshotmanifesten och de fyra NPZ-provfilerna (två datum × två tjänster) finns i Skog main-trädet.
+- Detta är kompletthet för det konfigurerade samplefönstret, inte full rasterhämtning eller nationell täckning.
+
+**Mellanliggande publiceringsfel:**
+- Schemalagda [run #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45200233833) och manuella [run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45907306447) klarade capture-steget men misslyckades vid commit/push mot skyddad main (`GH013`). De räknas inte som publicerade kompletta snapshotar.
+- [PR #682](https://github.com/dahlinrobert-lgtm/Skog/pull/682) införde PR-baserad publicering. [Run #8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278) skapade data-PR [#683](https://github.com/dahlinrobert-lgtm/Skog/pull/683), som mergades.
+- Endast run #5 är en lyckad schemalagd observation; run #8 är manuell. Nästa schemalagda körning efter publiceringsfixen är ännu inte verifierad.
+
+Projektledarrepots [PR #104](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/104) är mergad i commit `6bd807248a14a2e4c5c5a7ddfc5a58929b779834`. Två separata profiler har lagts till:
+- `slu.peat_map.v1` / Torvkarta: `pilot_recurring`, två jämförbara kompletta provkörningar.
+- `skogsstyrelsen.standortsindex_sis` / SIS: `pilot_recurring`, två jämförbara kompletta provkörningar.
+
+Båda når tipping point för expansionsgranskning men har `risk_assessed=false`, `scale_up_eligible=false` och separat rättighetsgrind. Request policy är sekventiell, max concurrency 1, timeout (20,120), utan retry/backoff. Leverantörens minsta intervall och rate limits är okända. Ingen kadens, geografi eller parallellitet har ändrats.
+
+PR-kontroller passerade: [unit tests](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46070273959) och [synthetic append-only](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46070273970).
+
+**Nästa konkreta steg:** kör en ny read-only inventory efter PM-PR #104 och verifiera att båda profilerna visas som `pilot_recurring`, med två jämförbara körningar och utan `new_successful_attempt_pending_review`. Verifiera samtidigt PM-PR #103:s fail-closed-resultat för avverkningsanmälningar. Följ sedan den schemalagda geodata timeline-körningen måndag 2026-11-30 04:23 UTC och Trafikverkets separata veckokörning 05:50 UTC. Behåll Gräsmyr-scope och alla rättighetsgrindar oförändrade.
+
+**Dokumentationsbedömning:** Documented – denna handover registrerar återkommande pilotprofiler och verifierad samplejämförelse. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` är Assessed – no update required: inga source identities, full källtäckning, insamlingskadens, kommersiella rättigheter eller kundvisningsstatus har ändrats.
+
+### Länsstyrelsens diarier – diagnostikkörning #22 (2026-11-27)
+
+[Discover Länsstyrelsen national diary groups #22](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46071304504) avslutades `success`. Körningen var `diagnostics_only_no_persistence` för Blekinge, kategori B, oktober 2026, med den anpassade söktermen `en`. Diagnostikartefakt [15232378740](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46071304504/artifacts/15232378740) visar källtotal 250, 250 extraherade unika diarienummer, `pager_complete=true`, `reconciled=true` och noll processfel.
+
+Detaljgranskning av artefakten visar fem sidor med 50 giltiga diarienummerrader vardera. Inga duplicerade diarienummer eller case-ID:n observerades. Övergångarna var numeriska `Page$2`, `Page$3`, `Page$4` och `Page$5`; sidfönstret flyttades inte och ingen ellipsåtgärd observerades. Körningen ger därför ingen ny live-evidens för framåtriktad `Page$1` eller för överlappsfallet 143 råa/135 unika. Den bekräftar däremot komplett avstämning för en femsidig sökning.
+
+Körningen publicerade inga snapshots och ändrade inte diariedatabas eller historik. Den ursprungliga ofullständiga körningen med åtta överlapp ska fortsatt inte användas för frånvarobedömning. Nästa diagnostiska test behöver ge fler än fem sidor och ett pagerfönster som faktiskt flyttas; överlappsfallet ska verifieras separat om källan åter ger ett sådant resultat. Ingen kod- eller källstatusändring följer av run #22.
+
+## 2026-11-27 – PM-027 inventory #45 verifierar källstatus efter PR #103/#104
+
+Projektledarens read-only inventory [#45](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46071347643) avslutades `completed/success` 2026-11-27 21:37 UTC. Artifact [15232274708](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46071347643/artifacts/15232274708) har laddats ned och granskats. Observationstid `2026-11-27T21:36:11.704663Z`.
+
+**Workflow och säkerhet**
+- PM-029 Europe/Stockholm schedule gate passerade.
+- Collector job passerade tester, JavaScript-syntaxkontroll, tokenkontroll, 3/3 registrerade repositories och artifactuppladdning.
+- Central alert/write-job var `skipped` (manuell inventory).
+- 0 repositoryfel; `registry_status=seed`.
+- Säkerhetsfält: `read_only=true`, `no_repository_writes=true`, `no_secrets_in_output=true`. Källornas featuredata hämtades inte.
+
+**Verifiering av PM-PR #103 – avverkningsanmälningar**
+- `latest_attempt.status=unknown`, med `workflow_discovery=repository_run_history_scan_incomplete`.
+- Exakt tio sidor / 1 000 repository runs genomsöktes utan att hitta `.github/workflows/skogsstyrelsen-complete-harvest-pilot.yml`.
+- Den identifierade run [43881404640](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43881404640) ligger endast under `candidate_run` (completed/failure, `.github/workflows/national-monitor.yml`).
+- Senaste kompletta manifest och snapshot är oförändrade: Gräsmyr 10 km-pilot, 165 poster, fångad 2026-11-22. Ingen frånvaro eller borttagning har härletts från ofullständig workflow-sökning.
+
+**Verifiering av PM-PR #104 – Torvkarta och SIS**
+- Projektledarens källregister läste sex manuellt kuraterade riskprofiler från Skog main.
+- Både `slu.peat_map.v1` / Torvkarta och `skogsstyrelsen.standortsindex_sis` visar `operations_assessment.state=pilot_recurring`, två jämförbara kompletta körningar, `pilot_readiness.tipping_point_reached=true`, `recommendation=review_expansion`, `risk_assessed=false`, `scale_up_eligible=false` och `new_successful_attempt_pending_review=false`.
+- Latest attempt för båda är run [45908028278](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278), `workflow_dispatch/completed/success`, exakt workflow `.github/workflows/geodata-timeline.yml`.
+- Latest complete sample för båda är snapshot `20261126T225821Z`, jämförd med `20261116T125756Z`, med `valid_sample=true`, `sample_scope_complete=true`, `comparable_grid=true`, `change_status=unchanged`. Torvkarta: 500 × 500 × 2 uint8; SIS: 80 × 80 × 2 int16.
+- Kommersiell och kundvisningsstatus är separata. Torvkarta har kommersiell status `verified_with_attribution` men kundvisning villkorad av attribution och scope; SIS har fortsatt separat rättighetsgranskning. Ingen rättighetsstatus ändrades av inventory.
+
+**Övrig käll-/produktöversikt i inventory #45**
+- Källregistret omfattar 53 source_id: 16 med operations-block, 37 utan; sex drift-/riskprofiler.
+- Samråd har fyra kompletta jämförbara körningar och senaste manifest för Gräsmyr 10 km-pilot.
+- Älgdata har tre kompletta jämförbara nationella observationer för report 3, säsong 2026/2027 och 129 aktuella ÄFO. Det är kumulativ statistik.
+- Trafikverkets Miljöwebb Landskap och NVDB Viltolyckor har varsin separat Gräsmyr-baslinje (27 respektive 7 lager); återkommande körning är inte verifierad.
+- Länsstyrelsens diarier har fortsatt senaste attempt failure medan senaste kompletta snapshot för ett query-intervall bevaras separat.
+- Åtta source/product-evidence poster finns; inventory är fortsatt `seed`, inte full daglig rapport för alla 53 source_id.
+
+**PM-027 nästa steg:** fortsätt käll-för-käll-mappningen för kvarvarande källor/produkter/lager. Prioritera Trafikverkets nästa kompletta veckosnapshot separat per produkt mot 2026-11-25-baslinjen; behåll exakta envelope/lager-ID. Följ Torvkarta/SIS schemalagda körning måndag 2026-11-30 04:23 UTC för att verifiera post-fix schemalagd drift. Behåll fail-closed-reglerna, senaste kompletta snapshot separat från latest attempt, och alla rättighetsgrindar.
+
+**Dokumentationsbedömning:** Documented – inventory #45 och verifiering efter PM-PR #103/#104 är dokumenterade här. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` är Assessed – no update required: ingen källa, fullständighet, geografi, insamlingskadens eller rättighetsstatus har ändrats.
+
+
+## 2026-11-27 – PM-027 Länsstyrelsens diarier får kuraterad driftprofil
+
+Projektledarens privata repo har nu sju manuellt kuraterade drift-/riskprofiler efter [PM-PR #105](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/105), mergad i commit `327a04a1d9fc945f254b71777e5b3055a76fb76a`. CI passerade [Project manager tests #46072821790](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46072821790) och [Synthetic append-only #46072821619](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46072821619). Profilen skiljer mellan månatliga manuella snapshots och daglig diarieförfrågan.
+
+- 36 kompletta manifestintervall och 36 snapshotfiler finns, över 30 unika län/fras/registreringsperiod-grupper, två län och tolv sökfraser. Det är inte nationell eller uttömmande täckning.
+- Månadskörning [#16](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43964781619) är en komplett verifierad baslinje för sex Norrbotten/category-B/oktoberintervall.
+- Daglig sökning [#143](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46066600104) passerade sökning, validering och audit men misslyckades vid publicering när GH013-regeln avvisade direktpush till skyddad `main`. Ingen ny snapshot publicerades.
+- Diagnostik [#22](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46071304504) verifierade en femsidig sökning med 250/250 poster men var uttryckligen utan persistence.
+
+Profilen är `pilot`, en enda verifierad månadskörning, `risk_assessed=false`; leverantörsgränser och generell retry/backoff är okända. Bevara senaste kompletta snapshot och tolka inte frånvaro i begränsade sökningar som borttagning. Metadata, handlingar/bilagor, historisk lagring, kommersiell användning och kundvisning förblir separata rättighetsgrindar.
+
+**Nästa konkreta steg:** verifiera profilen i nästa read-only inventory (inventory #45 föregår PM-PR #105). Därefter hantera GH013-publiceringsfelet i dagliga diarieworkflowen separat med PR-baserad publicering. Trafikverkets nästa veckosnapshot per produkt och Torvkarta/SIS schemalagda körning 2026-11-30 ska fortfarande följas enligt tidigare handover.
+
+
+## 2026-11-27 – Länsstyrelsens diarieworkflows använder PR-publicering
+
+[PR #709](https://github.com/dahlinrobert-lgtm/Skog/pull/709) är mergad i [commit 0fa8491](https://github.com/dahlinrobert-lgtm/Skog/commit/0fa8491ac402635c38e8efaf8c5e7c2df5baf030). Den dagliga diarieworkflowen och den manuella månadssnapshot-workflowen använder nu PR-baserad publicering i stället för direktpush till skyddad `main`.
+
+- Båda delar concurrency group `lansstyrelsen-diary-archive` och branch `automation/lansstyrelsen-diary-history`, så de inte konkurrerar om samma append-only manifest/state/events.
+- Daglig workflow rebuildar state/events mot senaste `main`, kör audit och skapar/uppdaterar sedan en data-PR.
+- Månadskörningen publicerar immutable snapshotfiler och manifestrader via samma PR-branch.
+- PR-validering kör tester men samlar inte in källdata och skriver inga snapshots.
+- Tester passerade: [daglig #147](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073226420), [månadssnapshot #21](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073226402), [diariehistorikaudit #81](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073226313).
+
+[Post-merge daglig körning #148](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073390751) startade automatiskt efter merge och var vid denna dokumentationsuppdatering fortfarande pågående. Verifiera hela flödet inklusive PR-skapande innan publiceringsfixen klassas som liveverifierad. Om data-PR skapas ska den granskas mot audit, omfattning och append-only-historik innan merge.
+
+**Nästa konkreta steg:** följ run #148 till slut, granska eventuell diary data-PR, uppdatera PM-profilen för senaste attempt och verifiera den i nästa read-only inventory. Följ därefter Trafikverkets nästa veckosnapshot per produkt och Torvkarta/SIS schemalagda körning 2026-11-30 04:23 UTC.
+
+### Länsstyrelsens diarier – nationell grupp 01, diagnostikrun #25 (2026-11-27)
+
+[Discover Länsstyrelsen national diary groups #25](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073391186) avslutades `success` i `diagnostics_only_no_persistence`. Sökningen `an` för oktober 2026 gav:
+- Norrbotten: 848 av 848 unika diarienummer över 17 sidor.
+- Västerbotten: 874 av 874 över 18 sidor.
+- Jämtland: 820 av 820 över 17 sidor.
+Totalt 2 542 källträffar och 2 542 extraherade unika diarienummer. Samtliga tre intervall hade `pager_complete=true`, `reconciled=true`, inga rapporterade processfel och inga duplicerade diarienummer/case-ID:n i respektive insamling.
+
+Artefakt [15233382741](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073391186/artifacts/15233382741) visar liveförflyttning av sidfönstret med framåtriktade ellipser: `Page$6` från logisk sida 5, `Page$11` från sida 10 och `Page$16` från sida 15, i samtliga tre län. Varje övergång hade `response_seen=true` och `page_changed=true`. På senare sidfönster fanns även bakåtriktade ellipser (`Page$5`, `Page$10` eller `Page$12`) intill framåtriktade ellipser; collectorn valde rätt framåtriktad postback. Detta är stark live-evidens för vanlig framåtriktad ellipsnavigering och avvisande av bakåtriktade val.
+
+**Kvarstående skillnad:** ingen av de livevalda framåtriktade ellipserna använde `Page$1`; portalen använde `Page$6`, `Page$11` och `Page$16`. Den speciella framåtriktade `Page$1`-varianten är därför fortfarande endast täckt av syntetiska regressionstester. Run #25 hade inte heller överlapp mellan sidornas diarienummer; 143 råa rader/135 unika efter PR #695 är fortsatt en separat live-verifieringspunkt. Körningen var diagnostisk och publicerade inga snapshots eller ändrade historik.
+
+**Nästa steg:** undersök om det finns ett reproducerbart sökintervall/län där portalens framåtriktade ellips faktiskt använder `Page$1`. Behåll read-only-diagnostik. Överlappsfallet testas separat om källan åter producerar överlapp.
+
+## 2026-11-27 – Länsstyrelsens högvolymspaginering verifierad i diagnostics-only
+
+Projektledarens [PM-PR #106](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/106) är mergad i commit `9aa4e59a9bf01573cb1f91ca292722829a3edd95`. Den kompletterar Länsstyrelsens driftprofil med diagnostics-only runs #24 och #25. CI passerade [Project manager tests](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46073786626) och [Synthetic append-only tests](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46073786669).
+
+- Run [#24](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073035588): tre avstämda oktoberintervall för `vattenverksamhet` i Skåne, Halland och Västra Götaland: 14/11/46 poster, en sida per län.
+- Run [#25](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073391186): bred teknisk testfras `an` i Norrbotten, Västerbotten och Jämtland: 848/874/820 unika diarienummer på 17/18/17 sidor. Pagerfönstret flyttade sig via `Page$6`, `Page$11`, `Page$16`; 16/17/16 sidbyten bekräftades och inga duplicerade diarienummer eller case-ID:n hittades.
+- Båda var diagnostics-only utan persistence. Arkivet ligger kvar på 36 kompletta manifestintervall och 36 snapshotfiler; de diagnostiska länen/frågorna räknas inte som arkiverad täckning.
+
+Detta stärker teknisk evidens för paginering över fem sidor, men bevisar inte full länstäckning, leverantörsgränser, SLA eller kommersiella rättigheter. Profilen är fortsatt `pilot`, `risk_assessed=false`.
+
+**Nästa steg:** utred om HTTP 500-felet i Västra Götaland / `vattenverksamhet` kan reproduceras med en avgränsad diagnostics-only-körning; lägg inte till retry/backoff innan providergränser och återhämtningsbeteende bedömts. Verifiera därefter nästa kompletta dagliga körning och att PR-publiceringen skapar en data-PR. Bekräfta den sjunde PM-profilen i nästa read-only inventory (inventory #45 föregår PM-PR #105–#107). Följ därefter Trafikverkets nästa veckosnapshot per produkt och Torvkarta/SIS schemalagda körning 2026-11-30 04:23 UTC.
+
+
+## 2026-11-27 – Länsstyrelsens post-merge run #148 fail-closed vid HTTP 500
+
+[Daglig run #148](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46073390751) efter [PR #709](https://github.com/dahlinrobert-lgtm/Skog/pull/709) avslutades med källfel under sökning. Workflowtester och history audit passerade. Batchen omfattade 21 län och två fraser; artefakten innehåller 38 queryintervall: 37 lyckades och ett misslyckades. Västra Götaland / `vattenverksamhet` fick HTTP 500 / Runtime Error vid WebForms `Page$6` efter 240 extraherade källrader. Inget källtotal kunde stämmas av.
+
+Persistence och PR-skapande hoppades över. Ingen delmängd publicerades; arkivets 36 kompletta manifestintervall och 36 snapshotfiler är oförändrade. Detta verifierar fail-closed-beteendet men inte PR-publiceringens liveväg. [PM-PR #107](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/107) är mergad i commit `e9135321ecd136ef3ad3e2d634de5f40279a0224` och registrerar #148 som senaste försök.
+
+**Nästa konkreta steg:** vid behov gör en avgränsad diagnostics-only-reproduktion av Västra Götaland / `vattenverksamhet`. Lägg inte till retry/backoff innan leverantörens anropsgränser och återhämtningsbeteende bedömts. Bekräfta sedan en komplett daglig körning och data-PR; uppdatera PM-profilen igen först när ny evidens finns.
+
+
+### Länsstyrelsens diarier – diagnostikrun #28, högvolymspaginering i grupp 04 (2026-11-27)
+
+[Discover Länsstyrelsen national diary groups #28](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46076543847) kördes i `diagnostics_only_no_persistence` med grupp 04, oktober 2026 och anpassad teknisk sökfras `an`. Tre intervall avstämdes:
+- Uppsala: 684/684 unika diarienummer över 14 sidor.
+- Stockholm: 2 740/2 740 över 55 sidor.
+- Södermanland: 661/661 över 14 sidor.
+Totalt 4 085 källträffar/unika diarienummer över 83 sidor. Alla tre intervall hade `pager_complete=true` och `reconciled=true`; noll intervallfel och noll processfel. Artefakt [15234882262](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46076543847/artifacts/15234882262) verifierades.
+
+I samtliga tre län följde collectorn numeriska länkar och framåtriktade fönsterellipser (`Page$6`, `Page$11`, `Page$16` och därefter femsidiga steg). På sidor med både bakåt- och framåtriktad ellips valdes framåtriktad postback; varje registrerad postback hade `response_seen=true` och `page_changed=true`. Stockholm gav 54 bekräftade övergångar, Uppsala 13 och Södermanland 13.
+
+**Avgränsning:** ingen framåtriktad `Page$1`-ellips observerades. `Page$1` förekom som vanlig länk till första resultatsidan; den specialvariant som täcks av syntetiskt test är fortsatt inte liveverifierad. Inga sidöverlapp observerades och 143 råa/135 unika är fortsatt separat verifieringspunkt. Körningen skrev inga snapshots eller historikposter. Testfrasen `an` är en teknisk pagination-probe, inte en godkänd produktionssökfras.
+
+**Nästa steg:** behåll pager-`Page$1` som en avgränsad öppen live-verifieringspunkt. Undersök annan portal-/sökvariant endast om det finns konkret evidens för att den ger annat pager-DOM; upprepa inte högvolymssökningar enbart för att samla fler `Page$6/11/16`-exempel. Överlappsfallet testas separat om källan åter producerar överlapp. Källstatus, snapshotarkiv och rättighetsbedömningar ändras inte.
+
+
+### Diagnostics-only run #30 – två sökfraser i Blekinge (2026-11-27)
+
+[Run #30](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46078595702) kördes från main-commit `616f86f20b4005a2daa3229c9c4db36898732251` efter merge av PR #715. Båda fraserna kördes som separata intervall för Blekinge, oktober 2026. Jobbet och samtliga steg inklusive fokuserade valideringstester avslutades `success`.
+
+Artefakt [15236172620](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46078595702/artifacts/15236172620), SHA-256 `10d9395022af39d07ac7c7fe140993790a0c704b68e9d4f9f0d2c55c83e83487`, innehåller två JSON-intervall och summary:
+- `naturvårdsbränning`: 0 källträffar, 0 extraherade ID:n, 0 sidor; `pager_complete=true`, `reconciled=true`.
+- `vattenverksamhet`: 18 källträffar, 18 unika diarienummer på en sida; 18 råa matchande diarienummerrader, 0 duplicerade diarienummer och 0 duplicerade case-ID:n. `pager_complete=true`, `reconciled=true`.
+- Summary: 2 förväntade och 2 observerade intervall, 2 avstämda, 0 fel och 0 processfel.
+
+Körningen bekräftar att multi-term-workflowen exekverar båda fraserna separat och att båda resultaten avstäms. Den ger däremot **ingen** ny evidens om pagerövergångar, framåtriktad `Page$1` eller sidöverlapp: första frasen gav noll sidor och andra en sida utan pagerkontroller. Det historiska fallet 143 råa rader/135 unika reproducerades inte. Körningen var diagnostics-only; snapshots, manifest och historik påverkades inte. Det går inte att dra slutsatser om bredare källtäckning från dessa två begränsade intervall.
+
+**Nästa steg:** återgå inte till upprepade generella testfraser. Om det finns en dokumenterad äldre sökparameteruppsättning eller en specifik länk/period som producerade 143/135, använd exakt den för en avgränsad diagnostics-only-reproduktion. Håll pager-`Page$1` och överlapp som öppna frågor tills faktisk live-evidens finns.
+
+
+## Länsstyrelsen – första obegränsade live-reproduktion #1 (2026-11-27)
+
+[Workflow run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46079282744) slutfördes med success. Samtliga steg inklusive fokuserade validerings-/pager-tester, två separata sökningar och uppladdning av diagnostikartefakt lyckades. Körningen använde workflowets standardfraser, utan registreringsdatumfilter, och var diagnostics-only.
+
+För Blekinge:
+- `naturvårdsbränning`: 0 träffar, 0 sidor; källan bekräftade nollresultat.
+- `vattenverksamhet`: källtal 143, 143 råa resultatrader över tre sidor, men endast 126 unika diarienummer. Dubbletter: 17 diarienummer och 17 case-ID:n.
+- Pager: `Page$2` följt av `Page$3`; båda gav ändrad sid-signatur. Ingen ellips eller framåtriktad `Page$1` observerades.
+
+Överlapp i diagnostikens diarienummer:
+- sida 1–2: 4 (4921-2024, 504-2025, 5286-2025, 5820-2025)
+- sida 1–3: 12
+- sida 2–3: 1 (2970-2026)
+
+Detta reproducerar källtalet 143 från den historiska körningen #142, men **inte** dess tidigare observerade 135 unika/8 överlapp. Den nya körningen visar 126 unika/17 dubbletter. Skillnaden kan bero på att källans resultatmängd eller sidindelning förändrats sedan den historiska körningen; den här körningen ensam kan inte avgöra orsaken. Viktigt är att insamlaren nådde tre sidor och stämde av 143 råa rader mot källtalet, men det finns överlapp mellan sidor som måste dedupliceras för lagring. Ingen historik, snapshot, manifest eller event ändrades.
+
+Artefakt: [lansstyrelsen-blekinge-unbounded-two-term-diagnostics](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46079282744/artifacts/15236345745), SHA-256 `e8d373ddc11b1f742ff0cc5d2d6d78abef87148d099bad2f4f31e60c29eb80c4`.
+
+**Nästa steg:** jämför postidentiteterna och tids-/statusförändringar mellan run #142:s artefakt och run #1, om båda artefakterna kan läsas. Därefter avgör om 135/8 var ett tillfälligt källsnapshot eller en tidigare insamlingsskillnad. Håll framåtriktad `Page$1` som obevisad; kör #1 använde vanliga numeriska sidargument och innehöll ingen ellips.
+
+
+
+## Länsstyrelsen – unbounded diagnostics run #2, reproducerad sidöverlapp (2026-11-27)
 
 [Run #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46080208217) kördes från `main` efter PR #721 och avslutades success. Samtliga steg passerade: frasvalidering, Chromium, fokuserade pager-/diarietester, live-sökning och artifact-upload. Artefakt [15237355728](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46080208217/artifacts/15237355728), SHA-256 `7f3668b74555e19fdb0f3e3366baa1f8efbacf1e3c55373130d4294ca0597a40`.
 
@@ -1480,7 +2628,7 @@ Körningen var diagnostics-only: inga snapshots, manifest, state eller events ä
 **Nästa steg:** ingen kodändring ännu. Den andra reproduktionen visar att instabiliteten kvarstår i sidindelningen (run #1: 126 unika/17 upprepningar; run #2: 131/12) samtidigt som det gemensamma urvalets metadata är stabilt. Undersök först om skillnaderna kan förklaras av källans ändrade sökresultat/sortering eller genom att jämföra de råa sid-ID-listorna från båda artefakterna. Undvik en fjärde körning innan den jämförelsen är gjord. Håll all frånvaro och identitetsdifferens utanför historiska events.
 
 
-## Länsstyrelsen – analys av rå sidordning mellan unbounded run #1 och #2 (2026-11-28)
+## Länsstyrelsen – rå sidordning jämförd mellan unbounded run #1 och #2 (2026-11-28)
 
 Efter merge av dokumentations-PR #722 har de fullständiga rådiagnostikartefakterna för [run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46079282744) och [run #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46080208217) jämförts på sid- och diarienummernivå för Blekinge / `vattenverksamhet`.
 
@@ -1506,200 +2654,472 @@ Den relativa ordningen för de 116 gemensamma identiteterna ändrades också: vi
 
 **Nästa steg:** fortsätt med ordinarie daglig körning och kontrollera att den fortfarande fail-closed vid ofullständiga resultat och att upprepade case-ID:n inte skapar dubbla historikposter. Ingen ny unbounded probe eller sorteringsändring planeras utan ny evidens.
 
-## Länsstyrelsen – jämförelse av historiska och nya Blekinge-resultat
+## Länsstyrelsen – identitetsjämförelse run #142 mot unbounded run #1 (2026-11-27)
 
-En direkt jämförelse av diarienummerlistorna i artefakterna från [historisk run #142](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46011210069/artifacts/15203258666) och [unbounded run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46079282744/artifacts/15236345745) har genomförts för `vattenverksamhet`.
+Båda artefakterna har hämtats och jämförts på diarienummernivå för Blekinge, sökfras `vattenverksamhet`.
 
-| Mått | Historisk #142 | Ny run #1 |
-|---|---:|---:|
-| Källtal | 143 | 143 |
-| Råa rader per sida | 50 / 50 / 43 | 50 / 50 / 43 |
-| Unika diarienummer | 135 | 126 |
-| Överlapp sida 1–2 | 5 | 4 |
-| Överlapp sida 1–3 | 0 | 12 |
-| Överlapp sida 2–3 | 3 | 1 |
-| Totala upprepningar | 8 | 17 |
+**Historisk run #142** ([artifact 15203258666](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46011210069/artifacts/15203258666)) innehåller en misslyckad sökning men fel-/diagnostiktexten bevarar sidornas diarienummerlistor och pagerövergångar. Dessa listor ger:
+- sida 1: 50 råa diarienummer, 50 unika
+- sida 2: 50 råa diarienummer, 45 unika
+- sida 3: 43 råa diarienummer, 40 unika
+- överlapp sida 1–2: 5; sida 1–3: 0; sida 2–3: 3
+- union: 135 unika diarienummer; 8 upprepningar totalt.
 
-Av diarienumren i de båda körningarnas unioner återfinns 119 i båda. 16 finns endast i den historiska listan och 7 endast i den nya. Båda körningarna använde `Page$2` och `Page$3`; de råa sidstorlekarna och källtalet var alltså lika, men sidornas innehåll och överlappsmönster skiljde sig.
+**Unbounded run #1** ([artifact 15236345745](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46079282744/artifacts/15236345745)) ger:
+- sida 1: 50 råa diarienummer, 50 unika
+- sida 2: 50 råa diarienummer, 46 unika
+- sida 3: 43 råa diarienummer, 30 unika
+- överlapp sida 1–2: 4; sida 1–3: 12; sida 2–3: 1
+- union: 126 unika diarienummer; 17 upprepningar totalt.
 
-**Tolkning:** detta är evidens för att källans resultat-/sidfördelning inte var identisk vid de två tillfällena. Artefakterna visar inte om orsaken är ändrad ärendemängd, sorteringsordning eller portalens sidvisning. Skillnaderna får inte tolkas som borttagningar och ska inte skapa historiska events. Ingen kodändring eller historikskrivning har gjorts. Framåtriktad `Page$1` har inte observerats i någon av dessa två körningar.
+Identitetsjämförelse av sidornas diarienummerlistor:
+- 119 diarienummer finns i båda körningarnas unioner.
+- 16 finns endast i run #142: `2851-2026`, `2953-2026`, `2956-2026`, `3030-2026`, `3112-2026`, `3118-2026`, `3124-2024`, `3169-2026`, `3299-2026`, `3310-2026`, `3314-2026`, `3450-2026`, `3501-2026`, `3510-2026`, `3567-2026`, `3652-2026`.
+- 7 finns endast i run #1: `2620-2026`, `3767-2024`, `3843-2026`, `4509-2026`, `4921-2024`, `5004-2025`, `504-2025`.
 
+Båda körningarna hade samma råa sidstorlekar (50/50/43), samma källtal (143) och samma vanliga numeriska pagerövergångar `Page$2` och `Page$3`. Men sidornas innehåll och överlapp skiljer sig kraftigt, särskilt sida 3. Det visar att skillnaden 135/8 mot 126/17 inte bara är ett räknefel i totalsumman. Det kan bero på att källans resultatmängd eller sorterings-/sidvisning förändrats mellan tidpunkterna; artefakterna kan inte isolera orsaken. Vi ska därför inte behandla skillnaderna som borttagningar eller historiska händelser.
 
-## Länsstyrelsen – återtest av tidigare HTTP 500, diagnostics-only run #31 (2026-11-27)
+**Nästa steg:** om en ny insamling behövs, gör en enda avgränsad diagnostikkörning och jämför om resultatordning/siduppdelning stabiliserats. Ingen kodändring motiveras av denna jämförelse. Framåtriktad pager-`Page$1` är fortsatt obevisad. Historik, snapshots, manifest och events har inte ändrats.
 
-[Workflow run #31](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46080266678) återanvände exakt den tidigare felande sökningen från daglig run #148: grupp `group_07`, kategori B, frasen `vattenverksamhet`, registreringsperiod oktober 2026 och alla tre län (Skåne, Halland, Västra Götaland). Körningen avslutades `completed/success`; samtliga fokuserade tester, liveinsamling och artifact-upload passerade.
+## Polismyndighetens officiella API – första liveverifiering blockerad av saknad workflow-run (2026-11-28)
 
-Artefakt [15237021862](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46080266678/artifacts/15237021862), SHA-256 `4bc6d1c17b5b703b8751006e005252464ef3c8d7a6b55b1c2ed8d1ffccf81d1a`, innehåller:
-- Skåne: 14/14 unika diarienummer, komplett och avstämt.
-- Halland: 11/11, komplett och avstämt.
-- Västra Götaland: 46/46, komplett och avstämt.
-- Sammanfattning: 3 förväntade/observerade/avstämda intervall, 0 misslyckade intervall och 0 processfel.
+Aktuell Skog main vid granskning: `2fca09680e0a44a5877f4ff19ec5007650f521fb`. De tre obligatoriska nulägesdokumenten har lästs från main.
 
-**Tolkning:** HTTP 500-felet från Västra Götaland i run #148 kunde inte reproduceras när samma sökning kördes igen. Detta är evidens för en lyckad återhämtning vid ett senare försök, men inte bevis för att felet var rent tillfälligt eller att källan är stabil över tid. Run #31 var uttryckligen `diagnostics_only_no_persistence`; inga snapshots, manifest, state eller events skrevs och rättighetsstatus ändras inte.
+- Den separata workflowen `.github/workflows/polisen-official-api-evaluation.yml` och capture-/uploadskripten finns i main.
+- Samtliga 467 tillgängliga schedule-runs i GitHub Actions API granskades (2026-10-24–2026-11-28). Ingen run för den officiella API-workflowen hittades. Brottsplatskartan `.github/workflows/police-events.yml` har däremot schemalagda lyckade körningar, senast 2026-11-27. Orsaken till saknad officiell run är inte fastställd.
+- Workflowen saknade `workflow_dispatch`; PR lägger till en manuell trigger utan att ändra dagligt schema, API-request eller arkiveringsbeteende.
+- Efter merge: starta en manuell körning från main. Verifiera HTTP-status/antal poster, capture-output, Azure `snapshot.json.gz` och `manifest.json`, metadata, read-back och SHA-256. Räkna inte startdatum för 30-dagarsutvärderingen förrän snapshoten och manifestet har verifierats.
+- PM-repots befintliga `project-manager-publisher`-identitet har endast dokumenterad `Storage Blob Data Contributor` på `project-manager`-containern. Den kan inte antas läsa `police-events`.
+- Skogs delade `skogskoll-github-actions`-identitet har dokumenterad Storage Account-scope med `Storage Blob Data Contributor`; återanvänd den inte i PM-repot. Föreslagen least-privilege-lösning är separat PM-OIDC-identitet med `Storage Blob Data Reader` på endast `police-events`, men Azure federation/RBAC kräver administrativ konfiguration och är ännu inte verifierad.
+- Tills både faktisk snapshot och läsbehörighet finns ska PM-027 visa officiella Polisen-snapshotfält som unknown, inte som noll eller frånvaro.
 
-**Nästa steg:** betrakta 500-felet som icke-reproducerat i en avgränsad omkörning, men behåll en öppen operativ risk. Ingen generell retry/backoff eller uppskalning införs utan evidens för leverantörens tekniska gränser. Vid nästa naturliga körning ska fel, län, sökparametrar, sidsteg och eventuell partiell extraktion bevaras separat. Först efter flera kompletta jämförbara återkommande körningar kan diariet omprövas för stabil återkommande drift.
+Ingen snapshot, manifest, rådata, historik, alert eller kundvisning ändrades under granskningen. Kommersiella rättigheter, historisk lagring, bearbetning, kundvisning och vidare distribution förblir separata bedömningsgrindar.
 
-## Polismyndighetens officiella API – kontroll av första schemalagda körningen (2026-11-28)
+**Nästa konkreta steg:** merge PR med `workflow_dispatch`, kör workflowen manuellt från main och granska första Azure-manifestet. Parallellt behöver en separat PM-OIDC-läsidentitet provisioneras med container-scope till `police-events`.
 
-GitHub Actions schedule-historiken för Skog-repot granskades genom samtliga 467 tillgängliga schemalagda körningar från 2026-10-24 till 2026-11-28. Ingen körning för `.github/workflows/polisen-official-api-evaluation.yml` hittades. Däremot finns ordinarie schemalagda körningar för Brottsplatskartan-flödet `.github/workflows/police-events.yml`, senast 2026-11-27, med success. Orsaken till att den officiella workflowen inte har någon synlig körning är inte fastställd.
+## Polismyndighetens officiella API – första verifierade snapshot #1 (2026-11-28)
 
-Workflowen saknade tidigare `workflow_dispatch`. En separat PR lägger till den manuella triggern utan att ändra schemat, API-anropet eller snapshot-/uploadlogiken. Efter merge ska en manuell körning från `main` utföras och dess loggar, Azure-objekt och manifest verifieras. 30-dagarsperioden börjar först vid första lyckade, fullständigt verifierade snapshot.
+[Workflow run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46134508242) kördes manuellt från main efter merge av PR #725. Run ID `46134508242`, commit `0c0f2f4a9c235a91b69dd252a5e5464428b160b2`, `workflow_dispatch`, `completed/success`.
 
-PM-027:s nuvarande Azure OIDC-identitet är dokumenterad med åtkomst endast till containern `project-manager`; den har inte verifierad läsbehörighet till `police-events`. Skogs befintliga OIDC-identitet har bred Storage Account-scope och delas av andra workflows; den ska inte återanvändas av projektledaren. Föreslagen lösning är en separat PM-identitet med `Storage Blob Data Reader` på endast `police-events`, federerad till PM-repot och ett särskilt GitHub Actions environment. Azure-identitet och RBAC är ännu inte konfigurerade eller live-verifierade.
+Capture-steget rapporterade `status=complete`, 500 poster och 43 Norrbottenposter. Hämtningstid: `2026-11-28T10:18:33.505969+00:00`. Azure OIDC-login lyckades. Uploaderloggen rapporterade blob `polisen-official/runs/46134508242/attempt-1/snapshot.json.gz`, 179 666 råbytes och rå SHA-256 `b1dbd8e467d9987115d493034f0d264ab4d9887664c658ebf32a583c4412498a`, följt av `snapshot_verified=true`.
 
-Ingen snapshot, manifest, historik, källpost, kundvisning eller rättighetsstatus ändrades i denna granskning.
+Uploaderkoden laddar ned blobben inom samma körning, gzip-dekomprimerar och verifierar rå storlek och SHA-256 innan manifestet skapas. Hela upload-/verification-steget avslutades success. **Begränsning:** den exakta manifest-JSON:en och Azure-objektets metadata har inte oberoende lästs via en separat Azure-klient; verktygsanslutningen saknar Azure Blob-läsning. Dokumentera därför verifieringen som uploaderns read-back i samma jobb, inte som en separat Azure-inspektion.
 
-## Polismyndighetens officiella API – första verifierade snapshot (2026-11-28)
+30-dagarsutvärderingen startar vid första lyckade, kompletta snapshot 2026-11-28, med mål minst 25 lyckade snapshots. Första snapshot är tyst baslinje: inga historiska events eller kundlarm genereras. Fortsätt bevara officiella API och Brottsplatskartan separat och slå inte ihop råhistorik. 500-poststaket innebär att API:t inte representerar ett komplett historiskt register. Koordinater är inte exakta händelsepositioner. Rättigheter för kommersiell användning, historisk lagring, bearbetning, kundvisning och distribution är oförändrat separata.
 
-Den manuella körningen [Police official API evaluation snapshots #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46134508242) genomfördes från `main` efter merge av [PR #725](https://github.com/dahlinrobert-lgtm/Skog/pull/725). Workflow-run ID: `46134508242`; commit: `0c0f2f4a9c235a91b69dd252a5e5464428b160b2`; event: `workflow_dispatch`; status `completed/success`.
+**PM-027 nästa steg:** ordna en separat federerad PM-identitet med `Storage Blob Data Reader` på enbart containern `police-events`, begränsad till PM-repot och ett dedikerat Actions environment. Den befintliga PM-publisher-identiteten är endast dokumenterad för containern `project-manager`; Skogs delade Storage Account-scope-identitet ska inte återanvändas. Fram tills Azure-identitet/RBAC och live-läsning testats ska PM-inventeringen visa manifest/snapshot-bevis som unknown, inte som noll.
 
-Capture-steget rapporterade `status=complete`, **500 poster**, varav **43 Norrbottenposter** (`location.name=Norrbottens län`), hämtade `2026-11-28T10:18:33.505969+00:00`. Azure OIDC-inloggningen lyckades. Uploaderloggen rapporterade:
-- blob: `polisen-official/runs/46134508242/attempt-1/snapshot.json.gz`
-- råstorlek: `179666` bytes
-- rå SHA-256: `b1dbd8e467d9987115d493034f0d264ab4d9887664c658ebf32a583c4412498a`
-- `snapshot_verified=true`, 500 poster och 43 Norrbottenposter.
 
-Verifieringsgräns: uploaderkoden laddar ned den komprimerade blobben i samma jobb, gzip-dekomprimerar och jämför rå byte count samt SHA-256 innan den skapar `manifest.json`. Jobbloggen visar därefter `snapshot_verified=true`, och hela steget avslutades success. Manifestobjektets exakta JSON-innehåll och Azure-systemmetadata har däremot inte lästs separat i denna granskning, eftersom aktuell ansluten GitHub-/SharePoint-integration inte erbjuder Azure Blob-läsning. Detta ska inte beskrivas som en oberoende Azure-manifestinspektion.
+## Avverkningsbevakning – nationell insamlare och namnstandard (2026-11-28)
 
-**Utvärderingsstart:** första lyckade, kompletta och uploader-verifierade snapshot är 2026-11-28. 30 kalenderdagarsperioden räknas från denna snapshot; målet är minst 25 lyckade dagliga snapshots. Denna första snapshot är baslinje och ska inte skapa retroaktiva händelser eller kundlarm. Nästa dags snapshot behövs för att börja bedöma kontinuitet och förändringar.
+- De tre obligatoriska nulägesdokumenten lästes från Skog main inför denna granskning.
+- Nationell planerad-avverkning finns redan som separat schemalagt workflow: `.github/workflows/national-monitor.yml`, den 1:a och 16:e varje månad kl. 05:47 UTC samt manuellt. Det kör `scripts/monitor_national.py` och har fulla checkpoints/deltan.
+- Den nationella insamlarens tester (`tests/test_monitor_national.py`) täcker delta round-trip, återuppbyggnad av deltaarkiv och gzip-läsbarhet. De täcker ännu inte själva ArcGIS-insamlingens paginering, dublett-ID:n, stabilitet i ID-inventeringen under skanningen eller fel i enskilda batchar.
+- Workflowet publicerar för närvarande med direkt `git push` till `main`, till skillnad från de PR-baserade publiceringsflöden som införts på andra ställen efter repository-rule-felet GH013. Detta är en konkret risk att verifiera/förbättra innan den nationella insamlaren betraktas som driftsäker.
+- GitHub-integrationen i denna granskning gav inte tillgång till en tillförlitlig lista över körningar för just `national-monitor.yml`; faktisk schemalagd drift och arkivets senaste snapshot är därför inte verifierade här.
+- Källkodens nuvarande insamlingskontroll jämför hämtade ID:n med den första ID-inventeringen, men gör ingen andra ID-inventering efter featurehämtningen. En förändring i källans register under skanningen kan därför behöva fångas i en separat stabilitetskontroll.
+- Namnstandard för regionala arbetsflöden: namnge workflow, rapport, UI och PR efter **syftet/fasen** (exempelvis fullständighetsvalidering, metodverifiering eller uppskalningsvalidering). Ange geografiskt testområde separat i scope-/manifestmetadata och dokumentation. Behåll befintliga dataarkivvägar och historiska run-ID:n för proveniens; geografiska namn i faktiska fastighetsbeteckningar eller källdata ändras inte.
+- PR för namnändring uppdaterar användarsynliga etiketter för regional avverkningsbevakning och fullständighetsvalidering. Den ändrar inte källfrågor, geometrier, lagringsformat, snapshotinnehåll, frekvens eller larmbeteende.
 
-Ingen sammanfogning med Brottsplatskartan-historiken görs. API:ets 500 aktuella poster är ett begränsat publicerat urval, inte ett komplett historiskt polisregister. Koordinater behandlas inte som exakta händelsepositioner. Kommersiell användning, historisk lagring, bearbetning, kundvisning och vidare distribution förblir separata rättighetsgrindar.
+**Nästa konkreta steg:** verifiera nationella workflow-körningar och senaste arkivmanifest; komplettera testerna för nationell paginering/stabilitet och ändra publicering till granskad PR om repository rules kräver det. Därefter verifiera en andra jämförbar komplett regional avverkningsanmälan-snapshot och fortsätt uppskalningsbedömningen.
 
 
-## Nationell avverkningsinsamling – stabilitet vid skanning (2026-11-28)
+## Nationell avverkningsinsamling – stabilitetskontroll och PR-publicering (2026-11-28)
 
-Den nationella insamlaren `scripts/monitor_national.py` har kompletterats med en andra oberoende ArcGIS `returnIdsOnly`-inventering efter att samtliga feature-batcher har hämtats. Den första och andra ID-mängden måste vara identiska. En förändring under skanningen, dubbletter i ID-inventeringen, dubbla feature-ID:n eller oväntade feature-ID:n gör att körningen avbryts innan `latest.json.gz` eller en daterad snapshot skrivs. Den befintliga kontrollen av saknade ID:n och riktade retry behålls.
+- Utvecklingsarbetet utgår från main efter merge av PR #728 (merge commit `602eabd3e72fa416715cb8261feb3ad187c4c949`). De tre obligatoriska nulägesdokumenten hämtades från aktuell main innan ändringar.
+- `scripts/monitor_national.py` gör nu två oberoende `returnIdsOnly`-inventeringar: före och efter featurehämtningen. Om ID-mängden skiljer sig avbryts körningen innan latest/archive skrivs.
+- Insamlaren avbryter också vid dubbletter i ID-inventeringen, dubbla feature-ID:n eller feature-ID:n utanför den ursprungliga inventeringen. Befintlig kontroll av saknade ID:n och en riktad retry finns kvar.
+- `tests/test_monitor_national.py` utökas med tester för fler än en batch, andra ID-inventeringen, förändrad källinventering, dubbletter och oväntade feature-ID:n.
+- `.github/workflows/national-monitor.yml` kör tester separat även vid pull request. Själva insamlingen körs inte för PR-event. Schemat (1:a och 16:e kl. 05:47 UTC) och manuell dispatch behålls. Arkivuppdateringar föreslås nu via automatiserad data-PR i stället för direkt push till main.
+- Ingen nationell insamling har startats av denna kodändring. Snapshotformat, full/delta-arkiv, filvägar, historik och alert-/kundbeteende är oförändrade. En instabil/partiell skanning avbryts före skrivning; skillnader i källans ID-inventering tolkas inte som borttagningar.
+- PR #729 är mergad till `main` med merge commit `36b1abf62dea09106d8bca13c6e0a528df13d121`. PR-körningen för `Nationwide planned harvest archive` avslutades `completed/success`; testjobbet `Test national archive and collection safeguards` passerade. Arkivjobbet var `skipped` eftersom körningen kom från ett pull request-event. De parallella workflow-körningarna `Snapshot storage tests` och `Skogskoll customer UI tests` avslutades också `success`.
+- Verifierat efter merge: ändringarna finns i `main`; ingen nationell insamling startades av PR-körningen. Faktisk nationell datainsamling, senaste arkivmanifest och schemalagd drift efter ändringen är fortfarande inte verifierade.
 
-Testerna utökas för batchning över 250 poster, stabil andra inventering, förändrad inventering, dubbletter och oväntade ID:n. Workflowen kör testjobbet vid pull request men kör inte nationell insamling i PR-event. Vid schemalagd eller manuell körning skapas en data-PR för ändrade arkivfiler i stället för direkt push till `main`. Befintligt schema (1:a och 16:e varje månad kl. 05:47 UTC), snapshotformat, arkivvägar och full-/deltaformat behålls.
+**Nästa steg:** invänta uttryckligt godkännande innan en manuell nationell insamling startas. Vid godkännande: granska fullständighetsdiagnostiken och data-PR:n utan att tolka instabil inventering som borttagningar. Verifiera därefter nästa schemalagda körning separat.
 
-Detta är en skyddsåtgärd mot att en rörlig källinventering publiceras som en skenbart komplett snapshot. En skillnad mellan två ID-inventeringar bevisar inte att objekt har avregistrerats eller avverkats och ska inte skapa borttagningshändelser eller larm. Ändringen startade ingen insamling och ändrar inte rättighets- eller kundvisningsstatus. PR #729 är mergad till `main` (merge commit `36b1abf62dea09106d8bca13c6e0a528df13d121`). PR-körningens testjobb avslutades `success`; arkivjobbet var `skipped` på PR-event, vilket bekräftar att ingen nationell insamling startades av testkörningen. Faktisk insamling, senaste arkivmanifest och schemalagd drift efter ändringen är ännu inte verifierade.
 
+## Nationell avverkningsinsamling – diagnostik för saknat enskilt ID (2026-11-28)
 
-## Nationell avverkningsinsamling – uppföljning av ett saknat ID (2026-11-28)
+- Första körningen efter merge av PR #729: [workflow run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46143160009) (`46143160009`) på commit `36b1abf62dea09106d8bca13c6e0a528df13d121`.
+- Testjobbet avslutades `success`. Arkivjobbet misslyckades i steget `Fetch all planned notifications nationwide` efter att 133 467 av 133 468 inventerade ID:n hämtats. Ett ID saknades även efter den dåvarande riktade retry. Data-PR-steget kördes inte.
+- Loggens fel: `Incomplete nationwide result: 133467/133468 IDs fetched; 1 IDs were still missing after retry. Last known-good data preserved.`
+- Det betyder inte att objektet har avregistrerats, avverkats eller att det ska tas bort ur historiken. Insamlaren stoppade före skrivning; senaste kända kompletta data bevarades.
+- Ny uppföljningsändring på branch `fix/national-harvest-missing-id-diagnostics`: riktade omförsök per enskilt saknat ID, med begränsade försök, diagnostik per ID och felmeddelande som anger ID samt senaste felorsak. Fortfarande fail-closed: inget snapshot/arkiv skrivs om något ID kvarstår olöst och ingen gammal feature fylls in i aktuell körning.
+- Testfall tillagda för att en saknad feature återhämtas vid individuellt återförsök och för att olöst ID rapporteras med identifierare/felorsak.
+- PR #731 är mergad till `main` (merge commit `be359c39a36afa9245c49f58bad99914864a0a38`). Första nationella körningen efter merge, Actions #10, hämtade 133 468/133 468 ID:n med stabil dubbelinventering och 0 saknade ID:n. Källorsaken till det tidigare enskilda bortfallet är fortfarande inte fastställd.
 
-Körning [#7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46143160009) hämtade 133 467 av 133 468 ID:n. Ett ID saknades efter det tidigare riktade återförsöket. Testjobbet var godkänt, insamlingssteget misslyckades och publiceringssteget kördes inte. Loggen anger att senaste kända kompletta data bevarades.
+**Nästa steg:** följ upp nästa jämförbara nationella körning och prioritera separat Azure-arkivering enligt lagringsgranskningen nedan. Behåll fullständighetsgrindarna och granska varje data-PR före merge.
 
-Det enskilda bortfallet är inte bevis för avregistrering, borttagning eller avverkning. Ingen ofullständig snapshot ska publiceras och historiska objekt ska inte tas bort på denna grund.
 
-Uppföljningsändringen på branch `fix/national-harvest-missing-id-diagnostics` gör upp till tre individuella försök per saknat ID och sparar försök/status/senaste felorsak i kördiagnostiken. Om ett ID fortfarande inte kan hämtas avbryts hela snapshoten fortsatt före skrivning. Ändringen fyller inte luckan med data från föregående snapshot. Enhetsfallen täcker både återhämtning och fortsatt olöst ID. Orsaken hos källsystemet är ännu okänd. PR #731 är mergad och CI samt första nationella körningen efter merge verifierades i Actions #10; se avsnittet nedan för resultat och lagringsbedömning.
+## Nationell avverkningsinsamling – första kompletta snapshot och lagringsgranskning (2026-11-28)
 
+- PR [#731](https://github.com/dahlinrobert-lgtm/Skog/pull/731) är mergad. Därefter kördes [Nationwide planned harvest archive #10](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46144482820) från merge-commit `be359c39a36afa9245c49f58bad99914864a0a38`; både test- och arkivjobbet avslutades `success`.
+- Källdiagnostiken: 133 468/133 468 ID:n hämtade, två identiska ID-inventeringar, 0 saknade, 0 dubbletter och 0 oväntade ID:n. Inga individuella ID-retries behövdes. Körningen rapporterade `inventory_stable=true`.
+- Körningen skapade en full snapshot `data/national/snapshots/20261128T124344Z.json.gz` (104 609 996 byte) och uppdaterade `data/national/latest.json.gz` (104 609 986 byte). Arkivdiagnostiken rapporterade 133 468 added, 0 updated och 0 removed. Data-PR [#733](https://github.com/dahlinrobert-lgtm/Skog/pull/733) mergades 2026-11-28 12:57:31 UTC med merge commit `24d1cdf17e7cc523dff3d4241a56a251ceb808b2`.
+- Fullständighetskontrollen och workflow-resultatet är verifierade. Gzip-binärernas interna innehåll/hash och en separat restore har inte oberoende verifierats efter merge; diffverktyget kan inte visa binärdiffen.
+- **Lagringsrisk:** de två aktuella filerna är cirka 99,76 MiB vardera. GitHub varnar över 50 MiB och blockerar filer över 100 MiB; filerna ligger bara cirka 242 KiB under den hårda gränsen. GitHub API rapporterade repo-storlek 671 115 KB vid granskningen. Nuvarande `data/national/` innehåller fyra stora gzip-filer om totalt cirka 387 MiB (latest plus tre daterade snapshots). Varje uppdatering av `latest.json.gz` lägger ytterligare binärhistorik i Git.
+- `docs/STORAGE_INVENTORY.md` anger redan GitHub för kod/dokumentation/små manifest och Azure Blob Storage för stora/historiska snapshots. Den nationella avverkningsinsamlingen använder ännu Git som dataarkiv; ingen Azure-container, avgränsad identitet, upload, readback eller restore är verifierad för denna källa.
+- Befintlig Azure-identitet `skogskoll-github-actions` har enligt lagringsinventeringen bred Storage Account-scope och delas av andra workflows. Återanvänd eller ändra inte dess RBAC utan separat konsekvensanalys. Teknisk lagring är dessutom en separat rättighetsfråga; kommersiell användning, historisk lagring och kundvisning är inte godkända genom denna körning.
 
-## Nationella avverkningsanmälningar – första kompletta snapshot och lagringsgranskning (2026-11-28)
+**Nästa konkreta steg:** utforma separat PR för Azure Blob-arkivering av nationella avverkningsanmälningar. Krav: separat/avgränsad behörighet, immutable daterade snapshots, liten aktuell pekare/manifest i GitHub, SHA-256 och byte count, readback-audit samt restore-test. Bevara befintliga Git-snapshots och historik; skriv inte om Git-historiken. Stoppa inte befintlig Git-publicering förrän Azure-flödet är verifierat end-to-end och en kontrollerad övergång är godkänd.
 
-[Workflow #10](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46144482820) kördes efter merge av PR #731. Test- och arkivjobbet avslutades `success`. ArcGIS-lagret gav 133 468 ID:n före och efter hämtningen; inventeringarna var identiska. Alla 133 468 features hämtades, med 0 saknade, 0 dubbla och 0 oväntade ID:n. Inga individuella återförsök behövdes.
 
-Körningen skapade full snapshot `data/national/snapshots/20261128T124344Z.json.gz` (104 609 996 byte) och uppdaterade `data/national/latest.json.gz` (104 609 986 byte). Diagnostiken rapporterade 133 468 added, 0 updated och 0 removed. Data-PR [#733](https://github.com/dahlinrobert-lgtm/Skog/pull/733) mergades 2026-11-28 12:57:31 UTC; merge commit `24d1cdf17e7cc523dff3d4241a56a251ceb808b2`.
+## Nationellt avverkningsarkiv – delta-/Azure-design (2026-11-28)
 
-**Lagringsbedömning:** GitHub varnade eftersom båda filerna överstiger 50 MiB. De är cirka 99,76 MiB, endast cirka 242 KiB under GitHubs hårda gräns på 100 MiB. GitHub API rapporterade repo-storlek 671 115 KB. De fyra nuvarande filerna under `data/national/` (latest samt tre daterade snapshots) omfattar cirka 387 MiB. Uppdateringar av `latest.json.gz` skapar dessutom nya Git-objekt i historiken. GitHub-dokumentationen rekommenderar att stora genererade filer lagras utanför Git, exempelvis i objektlagring. [GitHub: About large files](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) och [Repository limits](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits).
+PR #734 är mergad. En efterföljande designgranskning finns i [NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md](NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md). Viktig upptäckt: `scripts/monitor_national.py` har redan feature-delta, återspelning och 30-dagars full checkpoint. Rekommendationen är att återanvända detta format och flytta framtida råpayloads till Azure Blob efter read-only benchmark, rättighetsbedömning och separat least-privilege-behörighet. Den stora `latest.json.gz`-kopian bör på sikt ersättas av en liten manifestpekare, men endast efter konsumentinventering och verifierad restore. Inga kod-/workflow-/Azure-/RBAC- eller datalagringsändringar har gjorts i denna design-PR.
 
-**Rekommenderad målbild:** Azure Blob Storage för oföränderliga daterade full-/delta-snapshots och GitHub endast för kod, tester, dokumentation samt ett litet manifest/pekare med snapshot-ID, status, antal, byte count och SHA-256. En flytt kräver separat verifierad container/behörighet, upload, readback-audit och restore-test. Befintlig gemensam Azure-identitet har bred Storage Account-scope enligt `STORAGE_INVENTORY.md`; den ska inte återanvändas eller få ändrad RBAC utan separat konsekvensanalys. Rättigheter till historisk lagring och kundvisning måste bedömas separat.
+**Nästa steg:** Fas 1 read-only: benchmarka faktiska full-/deltafiler, granska rekonstruktionskedjan och verifiera konsumenter av `latest.json.gz`. Behåll Git-publiceringen och alla historiska filer oförändrade.
 
-Befintliga Git-snapshots och historik ska bevaras. Ingen historikomskrivning eller borttagning görs. Befintlig Git-publicering ska inte stängas av förrän Azure-flödet är verifierat end-to-end och övergången är godkänd. Gzip-binärernas interna innehåll/hash och restore har inte oberoende verifierats efter PR #733.
 
-**Nästa steg:** utveckla en separat, avgränsad Azure-arkiveringslösning med immutable snapshots, SHA-256/byte count, readback-audit och restore-test. Ingen kundavisering eller ändrad källrättighetsstatus följer av denna snapshot.
+## Nationellt avverkningsarkiv – read-only-audit och fail-closed återspelning (2026-11-28)
 
+PR [#739](https://github.com/dahlinrobert-lgtm/Skog/pull/739) är mergad och tillför `scripts/audit_national_archive.py`, regressionstester och ett manuellt/PR-baserat read-only-workflow. Den faktiska granskningen [Actions #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46162316748) gav `status=ok`: 3/3 daterade snapshots giltiga, 2 fulla + 1 delta, 133 468 features, 0 fel och senaste rekonstruerade tillstånd matchar `latest.json.gz`. Senaste kanoniska tillståndshash är `af8d363731b38cdc82286cda6a5b2547b0871546ef08583f9938c1dfe199e60a`.
 
-## Nationellt avverkningsarkiv – deltaformat och lagringsdesign (2026-11-28)
+Faktisk delta från 2026-11-01 är 96 754 321 byte (92,27 MiB), jämfört med fullsnapshot 2026-10-24 på 99 824 572 byte (95,20 MiB), cirka 3,1 % mindre. Deltat innehåller 105 234 added, 16 199 updated och 104 738 removed. Detta urval är för litet för att ändra checkpointstrategin.
 
-Den nationella insamlaren har redan feature-baserad deltafunktion (`added`, `updated`, `removed`), geometriutelämning när geometri är oförändrad, deltaåterspelning och full checkpoint minst var 30:e dag. Detta ska återanvändas, inte ersättas av en parallell snapshotmotor. Se [NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md](NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md) för jämförelse av fulla snapshots, delta/checkpoints, innehållsadresserad deduplicering och databasbaserad historik.
+PR [#740](https://github.com/dahlinrobert-lgtm/Skog/pull/740) är mergad. `read_archive_rows()` failar nu stängt vid korrupt/oläsbar snapshot, saknad eller ogiltig bas, saknad/duplicerad `checked_at`, ogiltig full snapshot eller avvikande feature count. Regressionstesterna och hela snapshot-testsviten passerade. Actions #11 testjob `success`, archive-job `skipped` på PR-event; Actions #618 `success`; read-only audit #5 `success`. Ingen insamling startades av PR-eventet och ingen produktionsdata ändrades.
 
-Rekommenderad målbild är Azure Blob för oföränderliga full-/delta-payloads och små manifest, GitHub för kod och en liten aktuell pekare. `latest.json.gz` är i nuläget en redundant fullständig kopia som skrivs om; ersättning med liten pekare kräver först verifiering av alla konsumenter och en byte-/hash-verifierad återställningsväg. Faktiska delta-storlekar, återställning från nuvarande binärarkiv, Azure-resurser/RBAC och rätt till permanent historisk lagring är ännu inte verifierade. Ingen implementation eller migrering aktiveras genom denna designgranskning.
+**Nästa konkreta steg:**
+1. Inventera alla konsumenter av `data/national/latest.json.gz` och `data/national/snapshots/` innan formatet/pekaren ändras.
+2. Behåll Git-arkivet och 30-dagars checkpoint tills fler jämförbara körningar ger bättre underlag.
+3. Utred separat Azure-container och least-privilege-identitet; rör inte den gemensamma Storage Account-scope-identiteten.
+4. Kör syntetiskt Azure write/readback/audit/restore-test först. Ladda inte upp riktiga källdata innan permanent historisk lagring har separat rättighetsbedömts.
 
 
-## Nationellt avverkningsarkiv – read-only-integritetsgranskning och fail-closed-skydd (2026-11-28)
+## 9. Konsumentinventering för nationellt avverkningsarkiv (2026-11-28)
 
-PR [#739](https://github.com/dahlinrobert-lgtm/Skog/pull/739) införde ett read-only-auditverktyg. [Actions #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46162316748) granskade de tre faktiska daterade gzip-filerna: 3/3 giltiga, två fulla snapshots och ett delta. 133 468 features rekonstruerades, inga integritetsfel rapporterades och senaste rekonstruerade tillstånd matchade `latest.json.gz`. Senaste kanoniska tillståndshash: `af8d363731b38cdc82286cda6a5b2547b0871546ef08583f9938c1dfe199e60a`.
+En sökning i repots aktuella main efter data/national, national/latest.json.gz, national/snapshots/, latest.json.gz och monitor_national.py har genomförts inför eventuell ersättning av den stora latest-filen.
 
-Deltafilen 2026-11-01 är 96 754 321 byte (92,27 MiB), endast cirka 3,1 % mindre än fullsnapshoten 2026-10-24 på 99 824 572 byte (95,20 MiB). Den innehåller 105 234 added, 16 199 updated och 104 738 removed. Fullsnapshoten 2026-11-28 är 104 609 996 byte (99,76 MiB). De tre daterade snapshots omfattar 301 188 889 byte komprimerat. Resultatet visar att nuvarande deltaformat inte ger stor lagringsvinst i detta begränsade urval; fler kompletta körningar behövs innan checkpointintervall eller format ändras.
+**Verifierade direkta referenser i repot:**
 
-PR [#740](https://github.com/dahlinrobert-lgtm/Skog/pull/740) gjorde arkivåterspelningen fail-closed. Korrupt snapshot, saknad/ogiltig delta-bas, saknad/duplicerad `checked_at`, ogiltig full snapshot eller avvikande feature count stoppar nu återspelningen i stället för att en delvis kedja används. Riktade regressionstester, hela snapshot-testsviten och read-only-audit passerade i Actions #11, #618 och #5. Arkivjobbet i PR #740 var `skipped` enligt avsikt på PR-event; ingen produktionsinsamling startades.
+| Komponent | Användning | Bedömning |
+|---|---|---|
+| scripts/monitor_national.py | Skriver data/national/latest.json.gz och daterade filer under data/national/snapshots/; läser latest och spelar upp snapshots före nästa publicering. | Produktionsskrivare och intern återläsare. Kräver samordnad ändring om formatet ändras. |
+| .github/workflows/national-monitor.yml | Kör insamlaren och skapar data-PR med båda sökvägarna i add-paths. | Publiceringsflöde, inte en läsande kundkonsument. |
+| scripts/audit_national_archive.py | Läser latest och alla daterade snapshots för read-only-integritetsgranskning. | Diagnostik-/auditkonsument. |
+| tests/test_monitor_national.py, tests/test_audit_national_archive.py | Skapar temporära arkiv och testar återspelning/audit. | Testfixturer, inte runtime-konsumenter. |
 
-Ingen snapshot, latest-fil, Git-historik, Azure-resurs eller RBAC ändrades av dessa PR:er. Git-publiceringen fortsätter tills separat Azure-lösning är verifierad end-to-end och rätt till permanent historisk lagring är bedömd.
+Sökningen fann ingen direkt runtime-referens till data/national/latest.json.gz eller data/national/snapshots/ i webbgränssnitt, kundapp eller andra produktionsskript i detta repo.
 
+**Viktiga närliggande men separata flöden:**
+- scripts/monitor.py, scripts/analyze_changes.py, scripts/build_harvest_event_bundle.py, scripts/property_lookup_pilot.py och docs/index.html använder den lokala/pilotbaserade data/latest.json eller data/latest_web.json. De ska inte ändras som del av en migrering av data/national/.
+- docs/bevakning.html läser data/national_afo_dashboard.json från det separata repot alg-grasmyr. Det är en AFO-dashboard och inte det nationella avverkningsanmälanarkivet.
+- data/skogsstyrelsen/harvest_notifications/grasmyr/ är en separat geografiskt avgränsad pilot och ska inte kopplas om av en ändring i det nationella arkivet.
 
-## Nationellt avverkningsarkiv – konsumentinventering (2026-11-28)
+**Begränsning:** GitHub-kodsökningen täcker det aktuella repot och dess indexerade standardgren. Den bevisar inte frånvaro av externa kloner, manuella nedladdare, tredjepartsintegrationer eller konsumenter i andra repos/utanför GitHub. Sådana användningar måste kontrolleras separat före borttagning eller namn-/formatändring.
 
-GitHub-sökning på aktuell main har identifierat följande direkta konsumenter av data/national/latest.json.gz och data/national/snapshots/:
+**Slutsats:** Det finns ingen identifierad intern kund-/webbkonsument som kräver att latest.json.gz fortsätter vara en full payload. Men insamlaren och auditverktyget är beroende av nuvarande format, och workflowen publicerar båda filtyperna. En eventuell pekarlösning behöver därför utformas som ett separat, versionssatt manifest med explicit läs-/restore-adapter; byt inte direkt sökvägens innehåll till ett nytt schema utan samtidig kod- och teständring.
 
-- scripts/monitor_national.py: producerar latest och daterade snapshots, och läser/återspelar båda vid nästa körning.
-- .github/workflows/national-monitor.yml: kör producenten och lägger båda sökvägarna i data-PR.
-- scripts/audit_national_archive.py: läser båda sökvägarna för read-only audit.
-- Testerna tests/test_monitor_national.py och tests/test_audit_national_archive.py använder temporära arkiv.
+**Nästa steg:** utred en källspecifik Azure-container och separat least-privilege-identitet, men börja med syntetiska testobjekt. Bevara Git-filerna och fortsätt nuvarande publicering tills Azure write/readback/audit/restore är verifierat och rätt till permanent historisk lagring är dokumenterad.
 
-Ingen direkt runtime-konsument i webb-/kundgränssnitt eller annat produktionsskript hittades i det här repot. Detta är en avgränsad kodsökning, inte bevis på att externa kloner, tredjepartssystem eller andra repos saknar beroenden.
 
-Förväxla inte arkivet med:
-- data/latest.json / data/latest_web.json, som hör till den geografiskt avgränsade pilotens befintliga webbflöde.
-- data/skogsstyrelsen/harvest_notifications/grasmyr/, som är en separat Gräsmyr-pilot.
-- data/national_afo_dashboard.json i repot alg-grasmyr, som används av AFO-dashboarden i docs/bevakning.html.
+## Nationellt avverkningsarkiv – Azure-identitetsdesign (2026-11-28)
 
-**Konsekvens:** en liten Git-manifestpekare är tekniskt möjlig utan identifierad intern kund-UI-konsument, men producenten, auditverktyget och publiceringsworkflowen behöver en gemensam, versionssatt övergång och restore-adapter. Ändra inte befintliga filer eller publicering ännu.
+Efter PR #742 är den interna konsumentinventeringen dokumenterad. Nästa tekniska grind är en syntetisk Azure-pilot med separat writer- och reader-identitet på container-scope. Designförslaget finns i [NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md](NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md). Den gemensamma identiteten `skogskoll-github-actions` har fortsatt bred Storage Account-scope och ska inte återanvändas eller ändras. Ingen Azure-resurs, identitet, RBAC, GitHub environment eller secret har skapats/ändrats. Ingen riktig källdata får flyttas innan både syntetisk write/readback/audit/restore är verifierad och rätt till permanent historisk lagring är dokumenterad. Nästa steg är att verifiera Resource Group/container i Azure och därefter invänta uttryckligt godkännande innan resurser skapas.
 
-**Nästa steg:** syntetiskt Azure write/readback/audit/restore-test med separat least-privilege-behörighet. Ingen riktig källdata får flyttas innan permanent historisk lagring har separat rättighetsbedömts.
 
-**Nationellt arkivmanifest – implementation mergad, liveverifiering återstår (2026-11-28)**  
-En separat liten metadatafil `data/national/latest-manifest.json` är implementerad i Skog; PR [#769](https://github.com/dahlinrobert-lgtm/Skog/pull/769) mergades 2026-11-28 (merge commit `b6d16687fac23a268d20751efcb3e45d796e715a`). Avsikten är att ge PM-027 nationellt scope, tidpunkt, inventerings-/kompletthetsbevis, antal, full-/deltaformat, filreferenser, byteantal och SHA-256 utan att läsa featurepayloaden. Manifestet ska endast skrivas efter komplett och stabil nationell skanning; ofullständiga körningar ska lämna senaste manifestet orört. Manifestfilen har ännu inte skapats av en körning efter merge och är därför inte liveverifierad. Kontroll mot Skog `main` 2026-11-28 gav 404. Ingen read-only inventory efter PR #119 har ännu verifierat adaptern live; PM-adaptern är nu kopplad genom projektledarrepots PR [#119](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/119), mergad 2026-11-28 i commit `4f30b733b4a6088f9da1eb506954a3f9736a4cfa`. PR- och post-merge-tester passerade. Adaptern läser manifestet och Git-trädets filmetadata metadata-only; den hämtar inte gzip-payloads eller räknar om deras SHA-256. Befintliga snapshots och deltaformat bevaras.
+## Nationellt avverkningsarkiv – första main-körning efter fail-closed-merge och Azure-design merge (2026-11-28)
 
+Efter merge av PR [#740](https://github.com/dahlinrobert-lgtm/Skog/pull/740) kördes [Nationwide planned harvest archive #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46164053008) från `main` (commit `fc939ecad5cf6f90e87f87e22ea1efcd517e730d`, event `push`). Körningen avslutades `completed/success`. Både `test` och `archive`-jobben avslutades `success`; stegen `Test national archive and collection safeguards`, `Fetch all planned notifications nationwide` samt `Create or update archive pull request` passerade. Detta verifierar att insamlaren kunde genomföra en nationell hämtning och data-PR-publicering efter fail-closed-ändringen. Runmetadata visar inte i sig antalet hämtade objekt eller om data-PR skapades respektive uppdaterades; dessa värden ska inte antas utan arkivjobbets fullständiga logg/data-PR.
 
-**PM-027-adapteruppdatering (2026-11-28):** Projektledarrepots PR #119 är mergad och PR-/post-merge-tester passerade. Den nationella manifestadaptern kräver komplett nationellt scope och håller Gräsmyr-piloten separat. Den läser bara JSON-manifest och Git-trädsmetadata; gzip-payloads hämtas inte och SHA-256 räknas inte om. Eftersom manifestfilen ännu saknas på Skog `main` och ingen read-only inventory efter merge har körts är nationell freshness fortfarande ej liveverifierad och ska förbli `unknown` tills giltigt manifest finns. Nästa steg är att verifiera manifest och båda gzip-filerna efter första faktiska publicering och därefter köra en ny read-only inventory.
+PR [#743](https://github.com/dahlinrobert-lgtm/Skog/pull/743) om separat Azure writer-/reader-identitet är mergad (merge commit `f53b91ccec2b72e073983627e592da279764acd6`). Den är dokumentation/design, inte en Azure-resursleverans. Ingen Azure-container, Resource Group-kartläggning, identitet, federerad credential, RBAC-tilldelning, GitHub environment eller secret har skapats eller live-verifierats. Git-publiceringen fortsätter oförändrad; inga riktiga källdata får laddas upp förrän syntetisk Azure write/readback/audit/restore är verifierad och rätten till permanent historisk lagring är dokumenterad.
 
+**Nästa steg:** Azure-portal/CLI-inventering av Storage Account `stskogkolldata`, Resource Group och eventuell befintlig container med read-only-åtkomst. GitHub-integrationen som används här saknar Azure Resource Manager/Blob-inventering, så denna kontroll måste göras via Azure Portal/CLI av användaren eller via en separat Azure-integration. Därefter krävs uttryckligt godkännande före någon resurs- eller behörighetsändring.
 
-## PM-023 – planerade avverkningsanmälningar: read-only diagnostik liveverifierad (2026-11-28)
 
-PR [#772](https://github.com/dahlinrobert-lgtm/Skog/pull/772) och dokumentations-PR [#773](https://github.com/dahlinrobert-lgtm/Skog/pull/773) är mergade. [Livekörning #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46197560336) avslutades `success`; fem diagnostiska enhetstester passerade. Artifact [rapport](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46197560336/artifacts/15283289752) visar count 133 471 före och efter ID-frågan, 133 471 OBJECTID, 133 471 unika ID:n, 0 dubbletter och 0 saknade/tomma ID:n. Sorterad ID-SHA-256: `61651379cb3449d6c2414c34c434c7998cf389d87766293e27c99b6b9a114442`.
+## Nationellt avverkningsarkiv – separat Azure-pilot (2026-11-28)
 
-Lagret annonserar `maxRecordCount=2000`, `supportsPagination=true` och `supportsOrderBy=true`. Edit tracking, editingInfo, timeInfo, dateFieldsTimeReference och GlobalID saknas/null. `Inkomdatum` får inte tolkas som ändringstid.
+Azure-piloten använder separat privat container `skogsstyrelsen-national-harvest` i Storage Account `stskogkolldata` (Sweden Central), med GitHub OIDC och separata writer-/reader-identiteter. Resurs-, identitets- och RBAC-detaljer samt säkerhetsgrindar finns i [lagringsdesignen](NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md), avsnitt 11–13.
 
-**Avgränsning:** liveinventeringen använde `returnIdsOnly=true`; inga feature-attribut eller geometrier hämtades. Den testar därmed inte faktisk feature-paginering eller fullständighet i en feature-snapshot. Matchande count och ID-lista är punkt-i-tid-evidens, inte stabilitet mellan körningar.
+**Senast verifierat:** [Reader OIDC smoke test run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175296730) lyckades 2026-11-28. Loggen visar OIDC-login med reader, lyckad listning av containern (0 objekt) och uttryckligt nekad upload. Reader-identitetens negativa skrivtest är därmed live-verifierat.
 
-**Nästa steg:** ett separat litet read-only test av faktisk feature-paginering, fast sortering på OBJECTID, sidgränser, luckor/överlapp, dubbletter, stabil count och två identiska genomläsningar. Full feature-hämtning och arkivering avvaktar detta test. Partial/failed får aldrig ersätta senaste kompletta snapshot eller skapa frånvaroevidens. Kundvisning, kommersiell rätt, historisk lagring och aviseringar är fortsatt separata.
+**Historisk notering:** när detta avsnitt först skrevs återstod writer-testet. Det är nu godkänt i [run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175605189); se den senaste pilotstatusen längre ned. Custom writer role tillåter `blobs/write`, vilket även kan ge overwrite; workflowets `--overwrite false` är inte en RBAC-gräns. Utred versions-/immutability-skydd före verklig arkivering.
 
+**Hårda begränsningar:** använd inte riktig Skogsstyrelsen-data i Azure-piloten innan permanent historisk lagringsrätt har bedömts separat. Kommersiell användning och kundvisning kräver också separata bedömningar. Ändra inte nuvarande Git-publicering eller produktionsinsamling i detta steg.
 
-## PM-023 – read-only diagnostik av faktisk feature-batchhämtning (2026-11-28)
 
-PR [#775](https://github.com/dahlinrobert-lgtm/Skog/pull/775) lägger till ett separat read-only diagnostikflöde för den befintliga nationella hämtmetoden. Det använder en full `returnIdsOnly`-inventering, väljer som standard 400 jämnt fördelade OBJECTID från hela ID-intervallet och hämtar dessa features två gånger med POST `objectIds`-batchar om 100. Alla fält och geometrier ingår i jämförelsen. Resultatet validerar batcharnas exakta ID-mängd, dubbletter, transfer-limit, count/ID före och efter samt identisk SHA-256 mellan två genomläsningar.
+## Nationellt avverkningsarkiv – Azure-pilot, writer-test godkänt (2026-11-28)
 
-Detta testar **ID-baserad batchhämtning**, inte ArcGIS offset-paginering (`resultOffset/resultRecordCount`). Den nationella produktionsinsamlaren använder redan ID-batchning i `scripts/monitor_national.py`; därför återanvänds den befintliga arkitekturen i stället för att införa en parallell offset-lösning. Livekörning är manuell och har ännu inte körts. PR-event kör endast syntetiska enhetstester. Artifacten behålls 30 dagar. Inga snapshots, manifest, källdata, kundposter eller larm skrivs.
+Både de dedikerade OIDC-identiteterna är nu live-verifierade med syntetiska data:
+- Reader [run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175296730): OIDC-login och containerlistning lyckades; upload nekades; containern var tom vid kontrolltillfället.
+- Writer [run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175605189): OIDC-login, syntetisk upload och readback lyckades; SHA-256 matchade (`e5fc972d727a52b6d2119f99d563377b3b381ba7e2725651603f4b2c7e42cf41`); delete nekades av RBAC. Testblob finns kvar: `synthetic/writer-oidc-smoke-46175605189.txt`.
 
-**Nästa steg:** efter merge kör den manuella workflowen med standardurval 400 och batchstorlek 100. Godkänt stickprov stärker evidensen för den befintliga hämtmetoden men ersätter inte separat fullständig nationell snapshot, två kompletta jämförbara körningar eller rättighetsbedömning. Partial/failed får aldrig skapa frånvaroevidens.
+Detta verifierar de separata läsar-/skrivarbehörigheterna och write/readback/deny-delete för writer. Det är **inte** ett fullständigt arkiv-audit eller restore-test. Writer-rollens `blobs/write` möjliggör fortfarande overwrite på behörighetsnivå; klientflaggan `--overwrite false` är inte ett server-side skydd. Nästa steg är att utreda immutability/versionshantering, därefter syntetiskt end-to-end audit/restore. Ingen riktig Skogsstyrelsen-data får laddas upp innan permanent historisk lagringsrätt har bedömts separat. Kommersiell användning och kundvisning hålls också separata. Git-publicering och produktionsinsamling lämnas oförändrade.
 
 
-## PM-023 – nationell planned-harvest feature batch live-diagnostik (2026-11-28)
+## Nationellt avverkningsarkiv – syntetisk Azure-kedja verifierad (2026-11-28)
 
-[Manuell read-only workflow-körning #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057) kördes från `main` på merge-commit `e04b0f5e22a56939fed908828a725a33c8e442c3` och avslutades `success` 2026-11-28 22:47 UTC. Båda jobben passerade: enhetstesterna (`test`) och live-diagnostiken (`live-diagnostic`). Artifact [planned-harvest-feature-batch-diagnostics-46198304057](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057/artifacts/15284890340), ID `15284890340`, SHA-256 `9150514e26f4e32a2c275df1d9119187714f6d98282b7c8769f0c4c6eddb8a45`, innehåller rapporten. Artifactets retention är till 2026-12-28.
+Efter PR [#756](https://github.com/dahlinrobert-lgtm/Skog/pull/756) passerade [synthetic WORM chain test #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181104835). Lokal audit gav 3/3 giltiga snapshots (1 full, 2 delta); writer-OIDC laddade upp fem enbart syntetiska objekt; samtliga återlästes och manifestet jämfördes byte-för-byte. Återläst fixture rapporterade `status=ok`, 4 verifierade dataobjekt, inga auditfel och latest matchade sista daterade snapshoten. Manifestet anger `synthetic_only=true` och `source_data_used=false`.
 
-**Verifierade resultat från rapporten:**
-- `status=complete`; källans count var 133 471 både före och efter uttaget. ID-inventeringen innehöll 133 471 ID:n båda gångerna och dess SHA-256 var identisk: `6ee9a4d577da2b88e9ed0daf5cd51b3e6591d8ba1f8e9e5bc153eb90288a036a`.
-- Ett deterministiskt, jämnt fördelat urval med 400 OBJECTID (inklusive första och sista ID) hämtades i fyra POST-`objectIds`-batchar à 100 i vardera av två kompletta feature-pass.
-- Båda passen gav 400 objekt och 400 unika ID:n. Feature-payloadens SHA-256 var identisk mellan passen: `28f4f671d286bd8892781847cbe92c953c3396926d71dbefc2e7ee366161f2e2`.
-- Samtliga rapporterade kontroller var `true`: count mot ID-inventering före/efter, stabil full ID-inventering, unika sample-ID:n, kompletta första/andra pass och identiska feature-pass.
-- Källmetadata: ArcGIS Server 11.1, `maxRecordCount=2000`, stöd för pagination/orderBy. `objectIdField` rapporterades som null. Den använda metoden var `returnIdsOnly` följt av POST `objectIds`-batchar; `resultOffset/resultRecordCount` användes inte.
+Efter uppladdningen passerade [reader read-only inventory #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181295124). Reader-OIDC listade exakt sex objekt: fem under `synthetic/worm-chain-46181104835/` plus `synthetic/writer-oidc-smoke-46175605189.txt` (69 byte). Inga andra objekt redovisades.
 
-**Tolkning och avgränsning:** Detta är stark evidens för att den befintliga ID-batchmetoden kan hämta ett representativt urval komplett och konsekvent under denna körning. Det är inte en fullständig nationell feature-snapshot, och urvalet omfattar endast cirka 0,30 % av den inventerade mängden. Två identiska urvalspass visar inte att alla 133 471 geometrier/attribut har hämtats eller att hela källan är stabil över längre tid. Diagnostiken skriver inga snapshots, arkivmanifest, kundposter eller larm. Den verifierar inte offset-paginering. Kundvisning, kundavisering och rättighetsstatus påverkas inte.
+**Verifierat:** syntetisk writer upload/readback, manifest byte-jämförelse, fixture-/arkivaudit samt oberoende reader-inventering. **Inte verifierat:** aktivt server-side WORM-overwrite-/delete-skydd. Ingen immutability-policy har skapats eller ändrats, inga riktiga källdata har använts och produktionsinsamling/Git-publicering är oförändrade.
 
-**Nästa tekniska steg:** bygg vidare på befintlig `returnIdsOnly` + POST-`objectIds`-metod, inte en parallell offset-insamlare. Utforma ett kontrollerat, fullständigt nationellt uttag med fullständig feature-ID-avstämning, batch-/retry-spårbarhet, count och ID-inventering före/efter, fail-closed vid transfer-limit eller drift, samt beständig snapshot/manifestpublicering. Kör först därefter minst två kompletta jämförbara nationella observationer. Ingen kundfeed eller kundavisering aktiveras före separat källrättighets- och produktgranskning.
+## Nationellt avverkningsarkiv – Azure WORM read-only-förkontroll verifierad (2026-11-28)
 
+Den uppdaterade Azure-förkontrollen genomfördes med användarens Cloud Shell och separata reader-OIDC-inventering. Ingen Azure-resurs, policy, rolltilldelning eller produktionsinställning ändrades.
 
-## PM-023 – diagnostik av olösta nationella feature-ID:n (2026-11-29)
+### Storage Account och container
 
-PR [#778](https://github.com/dahlinrobert-lgtm/Skog/pull/778) är mergad till `main` 2026-11-28 23:58:38 UTC, merge commit `35522862e35b6a517f2f13c1feb690c69d38e59a`. Den lägger till `scripts/diagnose_missing_harvest_feature_ids.py`, en manuell read-only workflow `.github/workflows/diagnose-missing-harvest-feature-ids.yml` och sex enhetstester. Diagnostiken återfrågar angivna OBJECTID med GET/POST och GeoJSON/ArcGIS JSON, kan jämföra kontroll-ID:n och jämför ID-inventeringens antal/hash före och efter. Den skriver inga snapshots, manifest, arkivdata, kundposter eller aviseringar.
+- Subscription: `e758647f-da18-4063-adfd-f1ce79d5d2af`.
+- Storage Account: `stskogkolldata`, Resource Group `rg-skogskoll-data`, region `swedencentral`, SKU `Standard_LRS`.
+- Container: `skogsstyrelsen-national-harvest`; container-ID verifierat mot rätt konto.
+- `hasImmutabilityPolicy=false`, `immutabilityPolicy=null`, `hasLegalHold=false`, legal-hold tags tomma. Separat immutability-policy-show gav ingen JSON-payload; container-resursens uttryckliga false-värden och legal-hold-showens false/tomma resultat ger live-evidens för att ingen policy/legal hold är aktiv vid kontrollen.
+- Container public access `None`, lease `Available/Unlocked`.
+- Storage Account: blobversionering enabled; blob soft delete 14 dagar; container soft delete 14 dagar. HTTPS-only, min TLS 1.2, account public blob access disabled. Public network access är Enabled och nätverksreglernas default action är Allow; detta är observerat och inte ändrat.
 
-Den korrigerade PR-revisionens [Actions #46204068500](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204068500) avslutades `success`; hela testsviten körde 458 tester, inklusive de sex nya diagnostiktesterna.
+### RBAC och writer role
 
-**Viktig loggbegränsning upptäckt vid uppföljning:** den misslyckade nationella körningen [#18](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46199271341) rapporterade 51 olösta ID:n, men `scripts/monitor_national.py` begränsar felmeddelandets ID-lista och detaljrader till `unresolved[:20]`. Därför innehåller den bevarade loggen endast de första 20 ID-numren, inte samtliga 51. De 20 tillgängliga ID-numren är: `4934851, 4945822, 4945825, 4956473, 4956503, 4962021, 4962600, 4962601, 4962646, 4962650, 4982644, 4989405, 4989410, 4998575, 4998576, 5021953, 5028602, 5035738, 5039798, 5055822`. De övriga 31 kan inte återskapas från den logg som finns tillgänglig.
+Cloud Shells container-scope-rollinventering redovisade:
+- Användaren: Owner på subscription-scope.
+- Gemensam principal `skogskoll-github-actions`: Storage Blob Data Contributor på hela Storage Account. Den breda rolltilldelningen får inte återanvändas eller ändras i detta arbete.
+- Dedikerad reader client `6348d03f-5b10-45b8-8e50-40022b901b49`: Storage Blob Data Reader på exakt container-scope.
+- Dedikerad writer client `67c08a68-0d58-4968-bb70-e3ed81b2c036`: custom role `Skog National Harvest Archive Writer` på exakt container-scope.
 
-**Nästa steg:** kör den manuella read-only-diagnostiken för de 20 dokumenterade ID-numren och ett litet urval närliggande kontroll-ID:n. Separat förbättring bör göra framtida felrapportering komplett eller skriva en särskild diagnostikartifact med samtliga olösta ID:n och försök. Ingen produktionsinsamling ska ändras för att acceptera saknade ID:n; fail-closed och bevarande av senaste kompletta arkiv gäller fortsatt. Workflow-dispatch kan inte startas via tillgänglig GitHub-integration i denna chatt och måste startas via GitHub Actions-gränssnittet. Live-resultatet är ännu inte verifierat.
+Writer role definition ID `02e62334-b204-4607-afbb-586a087e4e2c`, assignable scope Resource Group `rg-skogskoll-data`. Definitionen innehåller management action endast för container read samt dataActions `blobs/read` och `blobs/write`; `notDataActions` och `notActions` är tomma och ingen delete-action finns i definitionen. Beskrivningen utesluter även container management, move, add och delegation keys. Väsentlig nyans: `blobs/write` medger fortfarande overwrite i RBAC; olåst WORM behövs för server-side overwrite-skydd under retention. Denna roll saknar delete, men det är RBAC, inte WORM-delete-skydd.
 
-## PM-023 – olösta nationella feature-ID:n: live-diagnostik och felrapportering (2026-11-29)
+### Reader inventory #5
 
-Den manuella read-only-körningen [Actions #46204335329](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204335329) avslutades `success`. Artifact [missing-harvest-feature-id-diagnostics](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204335329/artifacts/15287485132), digest `sha256:f9b121fdd808eed70f0db62567a86a5ab1b28be11d4a4453b83d892e54a995ac`, visar:
+[Nationell avverkningsarkivets reader read-only inventory #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181738249) avslutades `completed/success` 2026-11-28. Reader-OIDC loggade in och listade exakt sex BlockBlob-objekt, samma sex som i run #4, utan ytterligare objekt:
+1. `synthetic/worm-chain-46181104835/latest.json.gz` – 393 byte.
+2. `synthetic/worm-chain-46181104835/manifest.json` – 1 320 byte.
+3. `synthetic/worm-chain-46181104835/snapshots/20260101T000000Z.json.gz` – 380 byte.
+4. `synthetic/worm-chain-46181104835/snapshots/20260102T000000Z.json.gz` – 500 byte.
+5. `synthetic/worm-chain-46181104835/snapshots/20260103T000000Z.json.gz` – 503 byte.
+6. `synthetic/writer-oidc-smoke-46175605189.txt` – 69 byte.
 
-- 20 tidigare loggade OBJECTID testades med fyra metod-/formatkombinationer vardera (GET/POST, GeoJSON/ArcGIS JSON), totalt 80 förfrågningar.
-- Samtliga förfrågningar gav HTTP 200 och feature-lista; samtliga 80 svar innehöll 0 features och 0 matchande ID:n.
-- ID-inventeringen var stabil under körningen: 133 392 före och efter, identisk SHA-256 `e22b305c0346e6d2beb6c907521900181d590091815d11ad3ea247b5d4081f73`.
-- Inga närliggande kontroll-ID:n skickades (`neighbour_control_count=0`). Resultatet kan därför inte skilja mellan ID-specifik frånvaro och andra käll-/tjänstegenskaper. Det bevisar inte att posterna avregistrerats, tagits bort eller avverkats. De 31 ID som saknades i produktionskörning #18 kan inte rekonstrueras från dess bevarade logg.
+### Slutsats och kvarvarande beslut
 
-**Implementation i PR [#780](https://github.com/dahlinrobert-lgtm/Skog/pull/780):** `scripts/monitor_national.py` skriver vid olösta feature-ID:n samtliga ID:n, retry-detaljer, ursprunglig ID-inventering och batchdiagnostik till en separat JSON-rapport. `.github/workflows/national-monitor.yml` laddar upp rapporten som artifact även när insamlingssteget misslyckas. Artifacten ingår inte i data-PR, snapshots eller manifest. Regressionstest verifierar att hela ID-listan sparas. PR #780 mergades till `main` i commit `b83c4f01fb9d3a67d330972c3f400ed880946fbd`. Efterkontroller från merge-committen passerade:
+Read-only-förkontrollen är genomförd: rätt Azure-resurs, ingen aktiv policy/legal hold, endast de sex dokumenterade syntetiska objekten, avgränsad reader/writer och granskad writer-roll. Oväntat bred account-level shared principal är dokumenterad och lämnas orörd. Accountens öppna nätverksstandard är också dokumenterad och lämnas oförändrad.
+
+**Inte verifierat:** server-side WORM overwrite-skydd eftersom ingen policy är aktiv; WORM delete-skydd ingår inte i ett olåst test och writer delete denial är RBAC; aktuell praktisk nätverksreachability/brandväggstest ingick inte. Ingen riktig Skogsstyrelsen-data har laddats upp. Git-publicering och produktionsinsamling är oförändrade.
+
+**Nästa steg:** separat beslut krävs innan en kort, olåst container-level time-based WORM-policy skapas. Policyn gäller hela containern inklusive befintliga sex syntetiska objekt. Förslaget ska ange retention, exakt testfönster, server-side overwrite-negativtest, hash-verifiering, restore och hur retentionpolicyn lämnas efter testet. Ingen låsning, ingen delete eller cleanup, inga RBAC-/kontoändringar, ingen riktig källdata. Azure-konfiguration ändras inte utan uttryckligt separat godkännande.
+
+---
+
+**Nästa steg:** invänta separat uttryckligt godkännande efter att retention, testfönster, effekter på alla sex syntetiska blobbar, overwrite-test och restore-plan presenterats. Aktivera ingen policy utan det godkännandet. Ingen låsning.
+
+---
+
+## Nationellt avverkningsarkiv – Container-level WORM-bedömning (2026-11-28)
+
+Den dokumenterade rekommendationen är att först utreda container-level time-based WORM på den befintliga dedikerade containern `skogsstyrelsen-national-harvest` i `stskogkolldata`. Bedömning, jämförelse, kostnadsnoteringar och syntetisk testplan finns i [NATIONAL_HARVEST_AZURE_WORM_ASSESSMENT.md](NATIONAL_HARVEST_AZURE_WORM_ASSESSMENT.md).
+
+**Viktig verifierad Azure-nyans:** en olåst container-level policy skyddar mot overwrite men ger inte delete-skydd enligt Microsofts detaljerade container-WORM-dokumentation. Nuvarande writer nekas delete av RBAC; det negativa delete-testet bevisar därför RBAC, inte WORM. En låst policy skyddar mot både overwrite och delete, men kan inte tas bort eller kortas. Containern måste vara tom innan den kan tas bort. Låsning ingår inte i första testet och kräver separat uttryckligt beslut.
+
+Första testet ska vara kort, olåst och endast använda syntetiska blobbar, manifest och en full-/delta-kedja. Verifiera server-side overwrite-denial, reader/writer-separation, manifest-/SHA-256-audit och byte-for-byte restore. Läs aktuell policy och containerinventering före aktivering; vänta minst 35 sekunder efter policyändring innan negativa tester. Testresultat ska tydligt skilja WORM-effekt från RBAC-effekt.
+
+**Status:** dokumentationsleverans. Ingen Azure-policy har skapats, ändrats eller låsts. Inga riktiga Skogsstyrelsen-data har laddats upp. Git-publicering, nationell produktionsinsamling, befintliga snapshots, Storage Account-inställningar och gemensam OIDC-identitet är oförändrade.
+
+**Nästa konkreta steg efter merge av PR #752 (2026-11-28):** genomför en separat read-only-förkontroll av Azure för exakt Storage Account/container, befintlig immutability-policy, containerinnehåll och rolltilldelningar. Förkontrollen får inte skapa eller ändra resurser. Om den visar förväntat läge ska testplanen presenteras för separat uttryckligt godkännande innan någon olåst policy eller syntetisk testsekvens aktiveras. Ingen låst policy ska aktiveras i den första testsekvensen.
+
+**Dokumentationsstatus:** Documented för Azure WORM-bedömningen. `SKOGSKOLL_SOURCE_STATUS.md` och `SKOGSKOLL_DATA_OVERVIEW.md` är bedömda som Assessed – no update required: inga källrättigheter, källstatusar, produktionsdata eller kundvisningsbeslut har ändrats.
+
+
+## Nationellt avverkningsarkiv – olåst Azure WORM-policy aktiverad (2026-11-28)
+
+Efter separat uttryckligt godkännande skapades container-level time-based immutability policy i Azure för stskogkolldata/skogsstyrelsen-national-harvest.
+
+- Read-only-förkontrollen omedelbart före ändringen verifierade rätt subscription, Storage Account, Resource Group och container. hasImmutabilityPolicy=false, hasLegalHold=false, container privat och lease Available/Unlocked.
+- Azure CLI bekräftade att policyn skapades: immutabilityPeriodSinceCreationInDays=1, state=Unlocked, allowProtectedAppendWrites=null och allowProtectedAppendWritesAll=null.
+- En separat read-back med az storage container immutability-policy show bekräftade samma policyegenskaper och ETag 8df4d86f534b96a.
+- Policyn gäller hela containern, inklusive tidigare sex syntetiska objekt. Den ger overwrite-skydd under retention men inget delete-skydd i olåst läge. Writer-identitetens delete-begränsning är fortsatt RBAC och ska inte beskrivas som WORM.
+- Ingen policy har låsts. Inga blobbar har raderats. Inga riktiga Skogsstyrelsen-data har laddats upp. Inga RBAC-, nätverks-, Storage Account-, Git-publicerings- eller produktionsinsamlingsinställningar har ändrats.
+
+**Verifieringsstatus:** policyns existens, retention och olåsta tillstånd är verifierade. Server-side overwrite-denial är ännu inte testad. GitHub-workflowet kompletteras med ett negativt overwrite-försök som kräver Azure-felkoden BlobImmutableDueToPolicy, följt av byte-for-byte-readback av originalobjektet. Testet använder endast en unik syntetisk kedja och väntar minst 40 sekunder före försöket.
+
+**Nästa steg:** granska och mergea PR med workflowtestet, kör det manuellt och verifiera att Azure nekar overwrite på serversidan. Därefter reader-inventering och manifest-/SHA-256-/restore-audit. Lämna policyn olåst och aktiv tills dess fortsatta hantering beslutats separat. Ingen automatisk policyborttagning eller cleanup.
+
+
+## Nationellt avverkningsarkiv – Azure WORM server-side overwrite verifierat (2026-11-28)
+
+[National harvest archive Azure synthetic WORM chain test #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46182519266) avslutades `completed/success` på main efter merge av PR #759.
+
+Jobbet `synthetic-chain` (ID `141095053338`) genomförde samtliga steg framgångsrikt:
+- Byggde och lokalauditerade en syntetisk full-/deltakedja med en full snapshot och två deltas; lokal rapport `status=ok`.
+- Loggade in med dedikerad writer-OIDC och laddade upp fem objekt under prefixet `synthetic/worm-chain-46182519266/` med create-only-klientsemantik.
+- Efter 40 sekunder försökte workflowet skriva ändrade bytes till samma `latest.json.gz`-blob med `overwrite=true`.
+- Azure avvisade overwrite med exakt felkod `BlobImmutableDueToPolicy`. Workflowet läste därefter tillbaka originalblobben och `cmp` verifierade byte-identiska originalbytes. Loggen innehåller `PASS: Azure rejected overwrite with BlobImmutableDueToPolicy and original bytes remained unchanged.`
+- Samtliga objekt lästes tillbaka. Manifestet jämfördes byte-för-byte. Fixture-verifieringen rapporterade `status=ok`, `objects_verified=4`, `full_snapshot_count=1`, `delta_snapshot_count=2` och inga auditfel. Loggen bekräftar `PASS: synthetic full/delta chain restored byte-for-byte and passed archive audit.`
+
+**Slutsats:** server-side overwrite-skyddet från den olåsta container-level WORM-policyn är empiriskt verifierat för testcontainern. Azure svarade med den specifika immutability-felkoden. Syntetisk manifest-/SHA-256-audit och byte-for-byte restore passerade.
+
+**Begränsningar och skyddsräcken:** testet bevisar inte WORM-delete-skydd eftersom policyn är olåst. Writer-rollens delete-denial är RBAC. Ingen blob har raderats, policyn har inte låsts eller tagits bort, ingen riktig Skogsstyrelsen-data har laddats upp och inga RBAC-/konto-/nätverks-/Git-publicerings-/produktionsinställningar har ändrats.
+
+**Nästa steg:** separat read-only reader-inventering efter run #3 för att kontrollera exakt antal och namn på nya syntetiska objekt. Därefter separat beslut om hur den olåsta policyn ska hanteras. Låsning, policyborttagning och cleanup kräver separata uttryckliga beslut.
+
+
+## Nationellt avverkningsarkiv – post-test reader-inventering verifierad (2026-11-28)
+
+[National harvest archive Azure reader read-only inventory #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46183045642) avslutades `completed/success`. Jobbet `reader-inventory` (ID `141096723438`) använde dedikerad reader-OIDC och genomförde endast läsoperationer.
+
+Inventeringen visade exakt 11 BlockBlob-objekt:
+- De sex tidigare dokumenterade objekten: fem under `synthetic/worm-chain-46181104835/` och `synthetic/writer-oidc-smoke-46175605189.txt`.
+- De fem nya objekten under `synthetic/worm-chain-46182519266/`: `latest.json.gz` (393 byte), `manifest.json` (1 320 byte) och tre snapshots (380, 500 respektive 503 byte).
+- Inga ytterligare objekt redovisades.
+
+Reader-identiteten kunde även läsa containerstatus via ARM read-only:
+- `hasImmutabilityPolicy=true`.
+- `immutabilityPeriodSinceCreationInDays=1`.
+- `state=Unlocked`.
+- `hasLegalHold=false`, legal-hold tags tomma.
+- Container lease `Available`; `publicAccess=None`.
+- Policy ETag fortsatt `8df4d86f534b96a`; ingen policyändring skedde i inventeringen.
+
+**Slutsats:** reader/writer-separationen fungerar för den avsedda läs-/skrivuppdelningen; reader kan inventera alla 11 objekt och verifiera policy-/legal-hold-status utan att få skrivbehörighet. Tillsammans med test #3 är syntetisk upload, server-side overwrite denial, readback, manifest-/SHA-256-audit och restore verifierade.
+
+**Skyddsräcken:** inventory #6 gjorde ingen upload, overwrite, delete eller policy-/roll-/kontoperation. Ingen riktig Skogsstyrelsen-data har laddats upp. Policyn är fortsatt olåst och aktiv. Olåst container-WORM ger inte delete-skydd.
+
+**Nästa beslut:** besluta separat om den olåsta en-dagars policyn ska lämnas aktiv för fortsatt teknisk utvärdering eller tas bort efter granskning av retentioneffekten. Ingen låsning, borttagning, cleanup, källdataflytt eller produktionsmigrering är godkänd genom inventeringen. Permanent historisk lagring, kommersiell användning och kundvisning kräver fortsatt separat rättighetsbedömning.
+
+
+
+
+## 2026-11-28 – GitHub Actions OIDC och villkorad WORM-kontroll verifierade
+
+[National harvest conditional Azure WORM auto-lock #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) kördes manuellt från `main` på commit `de52e2cf17b8d78085398d4f3cb7afc7e814971f` och avslutades `success`.
+
+Jobbet `conditional-lock` verifierade:
+- Dedikerad WORM-locker-identitet loggade in i Azure med GitHub Actions OIDC; loggen bekräftar `Azure CLI login succeeds by using OIDC.`
+- Azure-prenumerationen sattes korrekt.
+- Identiteten läste blobinventeringen och container-/immutability-policy via Azure CLI med login-baserad autentisering.
+- Python-guarden kördes mot den faktiska policyavläsningen och blobinventeringen och returnerade `status=WAIT`, `ready=false`, med orsak: `Lock date has not arrived; earliest allowed date is 2026-12-28.`
+- Låssteget och post-lock-verifieringen hoppades över enligt villkoren. Loggen bekräftar uttryckligen: `No Azure policy mutation was performed.`
+
+**Slutsats:** GitHub repository-variabeln, Environment/OIDC-federationen, Azure-identiteten och dess tilldelade läs-/låsningsroll fungerar tillräckligt för att workflowet ska autentisera och genomföra read-only-kontroller. Detta verifierar inte att policy-lock fungerar efter datumgrinden; själva låsningen har inte testats eller utförts. Inget ändrades i Azure av körning #23.
+
+**Fortsatt skyddsräcke:** policyn ska ligga kvar olåst fram till tidigast 2026-12-28. Auto-lock får endast ske om samtliga dokumenterade baseline-, policy-, identitets- och datumkontroller passerar. Avvikelse eller fel ska fortsatt blockera låsning. Ingen riktig Skogsstyrelsen-data har flyttats till containern; ingen källrättighet, kundvisning eller produktionspublicering ändras av denna verifiering.
+
+## 2026-11-28 – Villkorad WORM auto-lock för nationella avverkningsarkivet
+
+PR #764 är mergad. Beslutet är att behålla den befintliga container-level WORM-policyn olåst under en månads utvärdering och låsa den automatiskt tidigast 2026-12-28 endast om samtliga förutsättningar är oförändrade. Policyn är fortfarande retention 1 dag, state `Unlocked`, ETag `8df4d86f534b96a`. Ingen automatisk låsning är ännu aktiv.
+
+Utvecklingsbranch `feat/national-harvest-worm-auto-lock` förbereder:
+- exakt 11-objektsinventering från reader run #6 som JSON-baslinje,
+- fail-closed Python-guard och regressionstester,
+- separat container-scope custom role för blob read/list, container/policy read och endast policy lock,
+- Azure Cloud Shell bootstrap-script för dedikerad Entra-app/service principal och GitHub OIDC,
+- GitHub Actions-workflow med daglig kontroll, datumgrind, dubbla inventerings-/policykontroller, ETag `--if-match` och readback efter låsning.
+
+Azure-anslutning finns inte tillgänglig i denna arbetsmiljö. Därför har ingen Entra-app, service principal, federated credential eller Azure role assignment skapats. Bootstrap-scriptet måste köras manuellt i Azure Cloud Shell. Därefter ska `AZURE_WORM_LOCK_CLIENT_ID` sättas som repository-level Actions variable i GitHub. Workflow-jobbet använder GitHub Environment `national-harvest-worm-lock` för OIDC-subject och skippar säkert om repository-variabeln saknas. Ingen Azure-konfiguration har ändrats i denna utvecklingsgren.
+
+Se [NATIONAL_HARVEST_WORM_AUTO_LOCK_PLAN.md](NATIONAL_HARVEST_WORM_AUTO_LOCK_PLAN.md) för exakta grindar, baseline och instruktioner. Källstatus och dataöversikt har inte ändrats eftersom inga datakällor eller produktionsflöden har ändrats.
+
+
+## 2026-11-28 – PM-027: källspecifik snapshot-aktualitet mergad
+
+Projektledarrepots [PR #114](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/114) är mergad 2026-11-28 i merge commit `361d061d055252ce4681a041118ad0c3e8f4fa3c`.
+
+- PM read-only collector beräknar nu `freshness` per registrerad källa utifrån senaste kompletta snapshot och källregistrets kadens.
+- Varningsgränserna är två kadensintervall: 12 timmar för var sjätte timme, 48 timmar för daglig, 14 dagar för veckovis och 62 dagar för månadsvis.
+- Manuella/on-demand- och produktversionsstyrda poster får `not_scheduled`; saknad/ogiltig tidsstämpel, framtida tidsstämpel och ej stödd kadens ger `unknown`.
+- Senaste workflow-försök används inte som ersättning för en saknad komplett snapshot. Stale är en driftvarning, inte en slutsats om ofullständighet eller borttagning.
+- Dashboarden visar status, ålder och varningsgräns per källa.
+- PR-CI: Project manager tests #251 passerade 127 tester och dashboardens JavaScript-syntaxkontroll på den första PR-commiten; Synthetic append-only tests #194 passerade 129 tester på slutlig PR-head.
+- PM-repots `docs/PM027_ADAPTER_SPIKE.md` är uppdaterad med policy och evidens.
+
+**Kvarstående verifiering:** kör en ny manuell read-only inventory från PM-repots `main` med `manage_alert_issue=false`. Granska artifacten och kontrollera att freshness-fältet finns för samtliga 53 registrerade källor och att källor med okänd/manuell kadens får rätt status. GitHub-integrationen i denna arbetsyta har ingen workflow-dispatch-åtgärd; körningen behöver startas via [Project manager inventory workflow](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/workflows/project-manager-inventory.yml).
+
+**Dokumentationsbedömning:** `docs/AI_HANDOVER.md` uppdateras eftersom PM-027:s funktionalitet och nästa verifieringssteg har ändrats. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` är Assessed – no update required: inga källor, källdata, datatäckningar, insamlingsflöden eller rättighetsbedömningar ändrades av PM-dashboardens aktualitetsfunktion.
+
+
+## PM-027 – verifiering av källspecifik freshness i read-only inventory #55 (2026-11-28)
+
+Projektledarens inventory [run #55](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46193168737) kördes från PM-repots `main` (commit `ce89046d1c9d0e1c4c238408cc71d99679c418f1`) och avslutades `completed/success`. Collector-jobbet passerade 129 Python-tester, `node --check dashboard/app.js`, read-only-tokenkontroll, separat Azure OIDC-inloggning för Police-arkivets läsidentitet, insamling av 3/3 registrerade repos och artifact-upload. Den write-enabled centrala alert-jobben var `skipped`.
+
+Inventory-artifact [project-manager-inventory-46193168737](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46193168737/artifacts/15282259339), artifact ID `15282259339`, SHA-256 `87697f877430cdf9fa7bb585589262faa752c11c6f5cffb89e6c5a7aa07eb835`, innehåller `dashboard-data.json`. Den är observerad `2026-11-28T21:45:34.748650Z` och läser källregistret från Skog `main`, commit `2ec0cff4477e70e1ed2cb472ed45cb2b92520c55`.
+
+**Verifierat resultat:**
+- Freshness-fält finns för samtliga **53/53** registrerade källor; inga källrader tappades.
+- **9/53** källor har adapterevidens och **44/53** saknar källspecifik snapshotadapter. Täckningsstatus är därför korrekt `adapter_coverage_incomplete`, inte komplett.
+- Freshnessfördelning: **7 fresh**, **2 stale**, **10 not_scheduled**, **34 unknown**.
+- De två driftvarningarna är Skogsstyrelsens avverkningsanmälningar (146,3 h mot 12 h) och Länsstyrelsens publika diarium (287,16 h mot 48 h).
+- Källor utan verifierad komplett snapshot får inte färskstatus enbart från senaste workflow-försök. Saknad adapter/tidsstämpel och okänd eller ej stödd kadens förblir `unknown`; manuella/on-demand- och produktversionsstyrda poster blir `not_scheduled`.
+- Inventoryn var read-only: `source_feature_data_downloaded=false`, `source_repository_writes=false`; inga källfiler eller kundpublicering ändrades.
+
+**Viktig avgränsning för fortsatt granskning:** `skogsstyrelsen.harvest_notifications` visar som senaste kompletta snapshot en 165-posters Gräsmyr 10 km-pilot från 2026-11-22, medan senaste workflow-försöket pekar på nationella `national-monitor.yml` run #10 (2026-11-28). Freshnessvärdet 146,3 h gäller alltså den adapter som i nuläget läser Gräsmyr-pilotens manifest; det får inte tolkas som en bedömning av det separata nationella avverkningsarkivet. Källans scope-/kadensmodell behöver granskas innan dashboarden används för att jämföra dessa två flöden.
+
+**Nästa steg:** avgränsa och korrigera (om nödvändigt) harvest-adaptern så att nationellt arkiv och Gräsmyr-pilot inte blandas i samma freshness-bedömning. Därefter granska varför diariets senaste kompletta intervall är äldre än senaste lyckade sökförsök. Behåll 44 adapterlösa källor som `unknown` tills faktisk evidens och separata adapters finns. Ingen utökning av adaptertäckning ska ske genom antaganden.
+
+**Dokumentationsstatus:** Documented – post-merge inventory #55 och artifactgranskning verifierar freshness-fält för 53 källor; två scope-/aktualitetsfrågor kvarstår.
+
+
+## 2026-11-28 – nationellt metadata-manifest för avverkningsarkivet (PR mergad, liveverifiering återstår)
+
+Skog PR [#769](https://github.com/dahlinrobert-lgtm/Skog/pull/769) mergades 2026-11-28 (merge commit `b6d16687fac23a268d20751efcb3e45d796e715a`) och implementerar ett litet `data/national/latest-manifest.json` som publiceras efter att både daterad arkivfil och `latest.json.gz` har skrivits. Manifestet innehåller käll-/produkt-ID, snapshot-ID och UTC-tid, `scope.type=national`, kompletthetsbevis från två stabila ID-inventeringar, antal, arkivtyp (full/delta), filreferenser, byteantal och SHA-256 för daterad snapshot samt senaste kompletta tillstånd. Featuredata bäddas inte in i manifestet.
+
+Manifestbyggaren failar stängt om inventeringen inte är stabil, antalen inte stämmer, saknade/duplicerade/oväntade ID:n inte är noll eller två inventeringskontroller saknas. Manifestet skrivs atomiskt först efter lyckad komplett insamling och båda gzip-filerna. Workflowet är konfigurerat att publicera manifestet tillsammans med arkivuppdateringen. Manifestfilen har ännu inte skapats av en körning efter merge och är därför inte liveverifierad.
+
+**Ändringsomfattning:** endast metadata/pekare; befintliga gzip-snapshots, deltaformat, schema, insamlingskadens och källrättighetsstatus ändras inte. `docs/SKOGSKOLL_SOURCE_STATUS.md` är Assessed – no update required eftersom operativ källstatus och rättighetsbedömning inte ändras. `docs/SKOGSKOLL_DATA_OVERVIEW.md` beskriver manifestets avsedda roll; manifestets faktiska publicering efter merge är ännu inte liveverifierad.
+
+**Efter merge:** kör den ordinarie nationella arkivworkflowen vid nästa schemalagda tillfälle eller en kontrollerad manuell körning; verifiera manifestets SHA-256 mot faktiska gzip-filer och att inventoryn kan läsa manifestet metadata-only. Därefter uppdateras PM-027 harvest-adaptern att prioritera nationellt manifest och behålla Gräsmyr-pilotens evidens separat. Kör ny read-only inventory och kontrollera att nationell freshness endast baseras på verifierad nationell snapshot.
+
+
+## 2026-11-28 – PM-027 nationellt manifest kopplat till projektledaradaptern
+
+Projektledarrepots PR [#119](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/119) är mergad i commit `4f30b733b4a6088f9da1eb506954a3f9736a4cfa`. Den befintliga read-only-adaptern läser nu Skogs `data/national/latest-manifest.json` och validerar schema/source/product-identitet, `status=complete`, nationellt Sverige-scope, två stabila ID-inventeringar, reconciled ID-/feature-/record-antal, noll saknade/duplicerade/oväntade ID:n, tillåtna snapshotreferenser, matchande Git-trädsstorlekar, SHA-256-format och workflow-run-ID. Endast giltigt manifest kan bli nationell `latest_complete_snapshot`. Gräsmyr-piloten exponeras separat som `pilot_snapshot`.
+
+**Verifierade tester:** PR-kontroller [Project manager tests #202](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46196333106) och [Synthetic append-only #265](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46196333122) passerade på slutlig PR-head. Post-merge [Project manager tests #268](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46196369645) passerade på merge commit.
+
+**Live-status:** Senaste verifierade read-only inventory är #56 (https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46195675431), före PR #119. Ingen inventory efter merge har ännu verifierat adaptern. Kontroll mot Skog `main` 2026-11-28 gav 404 för `data/national/latest-manifest.json`; den nationella manifestpubliceringen är alltså ännu inte liveverifierad. Nästa förväntade möjlighet är den schemalagda nationella körningen 2026-12-01 05:47 UTC; schemat är inte bevis på genomförd körning.
+
+**Begränsning:** PM-adaptern läser endast JSON-manifest och Git-trädets filmetadata. Den laddar inte ned gzip-payloads eller räknar om deras SHA-256. Arkivets separata integritetsaudit är fortsatt auktoritativ för payloadintegritet.
+
+**Nästa konkreta steg:** efter att manifestet faktiskt finns på Skog `main`, verifiera båda refererade gzip-filerna och manifestets byte counts; kör därefter en read-only inventory från projektledarrepots `main` och granska artifacten. Bekräfta nationell `latest_complete_snapshot`/freshness och att Gräsmyr ligger separat. Om manifest saknas eller valideringen fallerar ska nationell freshness förbli `unknown`. Ingen kundfeed, kundwrite, alert, källkadens eller rättighetsstatus ändras.
+
+
+## 2026-11-28 – PM-023 read-only ArcGIS-diagnostik liveverifierad
+
+PR [#772](https://github.com/dahlinrobert-lgtm/Skog/pull/772) mergades 2026-11-28 i commit `c9dfc871cb77f93804327c198cbf7fe0eff41bd1`. PR-kontrollerna passerade: [diagnostiktester #46197311551](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46197311551), [snapshot storage tests #46197311522](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46197311522), [source probe #46197311494](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46197311494) och [customer UI tests #46197311489](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46197311489). Dokumentations-PR [#773](https://github.com/dahlinrobert-lgtm/Skog/pull/773) mergades därefter i commit `73fdcb1018a2b3579dd419533e9ea538b46b41c3`.
+
+[Livekörning #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46197560336) kördes 2026-11-28 22:37–22:38 UTC från Skog `main` på commit `c9dfc871cb77f93804327c198cbf7fe0eff41bd1` och avslutades `success`. Diagnostikens fem enhetstester passerade. Artifact [planned-harvest-service-diagnostics-46197560336](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46197560336/artifacts/15283289752) innehåller rapporten; ZIP-digest är `sha256:2bf6b8c63352618cf111c3aff0b90bd34548ff8a68a8780ea308df4edb8a0413`.
+
+**Liveutfall:** ArcGIS returnerade count 133 471 både före och efter ID-frågan. `returnIdsOnly=true` gav 133 471 OBJECTID, samtliga unika, 0 dubbletter och 0 saknade/tomma ID:n. Inventeringen är `valid=true`, med sorterad ID-lista SHA-256 `61651379cb3449d6c2414c34c434c7998cf389d87766293e27c99b6b9a114442`. Detta visar att count och hela ID-listan stämde vid denna kontrollsekvens, inte att ID:n är stabila mellan separata körningar.
+
+Lagret är ArcGIS Server 11.1, polygonlager med `OBJECTID`, `maxRecordCount=2000`, `supportsPagination=true` och `supportsOrderBy=true`. `editFieldsInfo`, `editingInfo`, `timeInfo`, `dateFieldsTimeReference` och `globalIdField` saknas/null. Fältet `Inkomdatum` är ett datumfält men är fortsatt endast verifierat som inkomstdatum, inte ändringstid.
+
+**Viktig metodavgränsning:** diagnostikskriptet använder ArcGIS `returnIdsOnly=true` för ID-inventeringen. Det hämtar inte feature-attribut eller geometrier och testar inte paginerad featurehämtning. Att tjänsten annonserar pagination/orderBy är positiv metadata, men inte tillräckligt bevis för att en full feature-snapshot fungerar korrekt.
+
+**Nästa konkreta steg:** bygg ett separat, begränsat read-only test av faktisk feature-paginering med fast sortering på `OBJECTID`, liten sidstorlek och ett begränsat/repeterbart urval. Testet ska kontrollera offset-/sidgränser, överlapp/luckor, dubbletter, fältvärden/geometriflaggor, stabil count före/efter och att två oberoende genomläsningar ger samma ID-sekvens. Först därefter beslutas full nationell featurehämtning. Ingen full arkivering, kundvisning eller avisering aktiveras av diagnostiken. Partial/failed får aldrig ersätta senaste kompletta snapshot eller skapa frånvaroevidens; kommersiell rätt, historisk lagring och kundvisning bedöms separat.
+
+
+## 2026-11-28 – PM-023 avgränsad feature-batchdiagnostik implementerad
+
+PR [feature-batch-diagnostics](https://github.com/dahlinrobert-lgtm/Skog/pull/775) lägger till ett manuellt, read-only test av den faktiska insamlingsmetoden som redan används i `scripts/monitor_national.py`: `returnIdsOnly` följt av POST-frågor med `objectIds` i batchar. Testet väljer som standard 400 jämnt fördelade OBJECTID över hela nationella ID-inventeringen, hämtar attribut och geometrier två gånger och jämför kanonisk SHA-256 för resultatet. Count och hela ID-inventeringen kontrolleras före och efter.
+
+Detta är avsiktligt **inte** offset-paginering via `resultOffset/resultRecordCount`. Den befintliga nationella insamlaren använder ID-batchning, och en parallell offset-insamlare ska inte införas utan behov. Workflowen `Planned harvest feature batch diagnostics (read-only)` kör enhetstester på PR-event och livefråga endast vid manuell `workflow_dispatch`. Den publicerar en 30-dagars artifact och skriver inga snapshots, manifest, källdata, kundposter eller larm.
+
+**Liveverifiering återstår:** PR-checkarna validerar endast tester. Kör workflowen manuellt efter merge och granska att count/ID-inventering är stabil, två feature-pass har samma hash och samtliga batchar är kompletta. Ett lyckat stickprov är inte en ny nationell snapshot eller rättighets-/kundvisningsgodkännande.
+
+
+## PM-023 – verifierad nationell feature batch-diagnostik (2026-11-28)
+
+PR [#775](https://github.com/dahlinrobert-lgtm/Skog/pull/775) är mergad till `main` (merge commit `e04b0f5e22a56939fed908828a725a33c8e442c3`). Live workflow [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057) avslutades `success`; både `test` och `live-diagnostic` passerade. Artifact [15284890340](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46198304057/artifacts/15284890340) innehåller rapporten (retention till 2026-12-28).
+
+- Nationellt count och ID-inventering: 133 471 före/efter, identisk ID-inventering SHA-256 `6ee9a4d577da2b88e9ed0daf5cd51b3e6591d8ba1f8e9e5bc153eb90288a036a`.
+- 400 jämnt fördelade OBJECTID hämtades i fyra POST-`objectIds`-batchar à 100, två kompletta pass. Båda passen returnerade 400 unika objekt och identisk feature SHA-256 `28f4f671d286bd8892781847cbe92c953c3396926d71dbefc2e7ee366161f2e2`.
+- Alla rapportkontroller passerade. Detta verifierar en bounded sample, inte full nationell feature retrieval, full snapshot eller långsiktig stabilitet. Offset-paginering användes inte. Inga snapshots/larm/kundposter skrevs.
+- Nästa steg: utforma fullständig nationell hämtning med befintlig ID-batcharkitektur, fullständighetskontroller, retries, fail-closed och manifest; verifiera därefter två kompletta jämförbara observationer. Rättighetsgrinden och spärren för kundvisning/larm kvarstår.
+
+
+## Senaste arbetssteg – PM-023 nationell avverkningsdiagnostik (2026-11-29)
+
+PR [#778](https://github.com/dahlinrobert-lgtm/Skog/pull/778) är mergad till `main` (merge commit `35522862e35b6a517f2f13c1feb690c69d38e59a`). Read-only-verktyget `scripts/diagnose_missing_harvest_feature_ids.py`, dess manuella workflow och sex tester finns på main. Korrigerad CI-körning [#46204068500](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204068500) passerade; 458 tester kördes.
+
+Nästa konkreta arbetssteg: starta workflowen **Diagnose missing planned harvest feature IDs (read-only)** manuellt med de 20 ID som finns dokumenterade i `docs/SKOGSKOLL_DATA_OVERVIEW.md`, plus några närliggande kontroll-ID:n. Den misslyckade nationella körningen #18 angav 51 olösta ID, men produktionssamlaren begränsade felmeddelandet till `unresolved[:20]`; de övriga 31 finns inte i den bevarade loggen. Bedöm därför resultatet som diagnostik av de 20 återfunna ID-numren, inte som en fullständig uppföljning av alla 51. Förbättra därefter felrapporteringen så framtida körningar bevarar samtliga olösta ID:n/diagnostik som artifact. Ändra inte fail-closed-reglerna, publicera inte ofullständiga snapshots och använd aldrig föregående snapshot för att fylla luckor.
+
+Workflow-dispatch kan inte startas via tillgänglig GitHub-integration i denna chatt; starta den via GitHub Actions UI. Ingen live-diagnostik har ännu körts.
+
+*Historisk notering:* ovanstående status gällde före den manuella livekörningen som dokumenteras nedan.
+
+## 2026-11-29 – PM-023 olösta OBJECTID: read-only-utfall och fullständig felartifact
+
+PR [#779](https://github.com/dahlinrobert-lgtm/Skog/pull/779) är mergad i commit `f71dcd52e99e4e9e924dcc3a07629a2d68f5900c`. Den manuella read-only-diagnostiken [Actions #46204335329](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204335329) avslutades `success`; artifact [15287485132](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46204335329/artifacts/15287485132) har SHA-256 `f9b121fdd808eed70f0db62567a86a5ab1b28be11d4a4453b83d892e54a995ac`.
+
+Rapporten testade 20 dokumenterade OBJECTID med GET/POST och GeoJSON/ArcGIS JSON: 80 förfrågningar, HTTP 200 på samtliga och 0 features för samtliga ID. ID-inventeringen var 133 392 både före och efter, med identisk SHA-256 `e22b305c0346e6d2beb6c907521900181d590091815d11ad3ea247b5d4081f73`. Inga kontroll-ID:n angavs (`neighbour_control_count=0`). Resultatet bevisar inte borttagning/avregistrering eller avverkning och omfattar inte de 31 ID som saknas i den äldre produktionsloggen.
+
+PR [#780](https://github.com/dahlinrobert-lgtm/Skog/pull/780) implementerar den kompletterade felrapporteringen: vid olösta feature-ID:n skrivs samtliga ID:n, retry-status, ursprunglig ID-inventering och batchdiagnostik till en separat JSON-rapport som laddas upp som 30-dagars GitHub Actions-artifact även när insamlingsjobbet misslyckas. Rapporten ingår inte i data-PR:n eller arkivet. Fail-closed-beteendet och bevarandet av senaste kompletta data är oförändrat. PR [#780](https://github.com/dahlinrobert-lgtm/Skog/pull/780) mergades till `main` i commit `b83c4f01fb9d3a67d330972c3f400ed880946fbd`. Efterkontroller från merge-committen passerade:
 
 - [Nationwide planned harvest archive #22](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46205050488) – `success`.
 - [Snapshot storage tests #652](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46205050511) – `success`.
@@ -1707,40 +3127,119 @@ Den manuella read-only-körningen [Actions #46204335329](https://github.com/dahl
 - [GitHub Pages build/deployment](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46205049531) – `success`.
 - [Regional forest-change monitoring validation](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46205050587) – `success`.
 
-Nästa steg är att granska artifacten vid nästa naturliga misslyckade nationella körning; skapa inte ett avsiktligt produktionsfel.
-
-Körningen ändrade inga snapshots, manifest, arkivdata, kundposter eller aviseringar. Källstatusrapporten behöver inte ändras: detta är ett tekniskt diagnostik-/rapporteringssteg, inte en ändring av källåtkomst eller rättighetsstatus.
+Nästa steg är att granska den fullständiga diagnostikartifacten vid nästa naturliga misslyckade nationella körning; skapa inte ett avsiktligt produktionsfel.
  
-## 2026-11-29 – Nationellt avverkningsarkiv: första publicerade manifestet och godkänd arkivaudit
+## 2026-11-29 – PM-023 nationellt avverkningsmanifest publicerat och arkivkedjan auditerad
 
-Skogsstyrelsens nationella insamlingsworkflow [run #22](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46205050488) avslutades `success` och publicerade data genom [PR #744](https://github.com/dahlinrobert-lgtm/Skog/pull/744), mergad 2026-11-29 i commit [`18f300cbe7bbcb75c8ffa715d7c11e968f914d9c`](https://github.com/dahlinrobert-lgtm/Skog/commit/18f300cbe7bbcb75c8ffa715d7c11e968f914d9c). Det är den första livepublicerade `data/national/latest-manifest.json`-filen efter manifestimplementationen.
+Den fullständiga nationella körningen [Nationwide planned harvest archive #22](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46205050488) från commit `b83c4f01fb9d3a67d330972c3f400ed880946fbd` skapade snapshot `20261129T001104Z` och manifest `data/national/latest-manifest.json`. Data-PR [#744](https://github.com/dahlinrobert-lgtm/Skog/pull/744) mergades 2026-11-29 i commit [`18f300cbe7bbcb75c8ffa715d7c11e968f914d9c`](https://github.com/dahlinrobert-lgtm/Skog/commit/18f300cbe7bbcb75c8ffa715d7c11e968f914d9c).
 
-Manifestet beskriver nationellt scope (Sverige, `where=1=1`, utan spatialt filter), 133 392 features och 133 392 ID:n, två stabila inventeringskontroller, noll saknade ID:n efter retry, noll dubbletter och noll oväntade ID:n. Samtliga 534 batchar passerade; 133 392 begärda/returnerade ID:n stämde, inga transfer limits överskreds. Snapshoten `20261129T001104Z` är ett delta på 46 183 byte (18 added, 8 updated, 94 removed). Detta är ett komplett källuttag enligt insamlarens kontroller, inte ett påstående om att borttagna anmälningar är avverkade.
+**Verifierad insamling och manifest:**
+- `status=complete`, nationellt Sverige-scope, `where=1=1`, utan spatialt filter.
+- 133 392 objekt/ID, två stabila ID-inventeringar, noll saknade efter retry, noll duplicerade och noll oväntade ID:n.
+- 534 batchar om högst 250; samtliga 133 392 begärda ID:n returnerades exakt en gång. Ingen transfer-limit överskreds.
+- Delta `data/national/snapshots/20261129T001104Z.json.gz`: 46 183 byte, SHA-256 `866e7a41a0c8102daa5aa2d23321563f9b43666ad204a219a140a0408c599d00`; 18 tillagda, 8 uppdaterade och 94 borttagna enligt en komplett körning.
+- Manifestets latest-state pekar på `data/national/latest.json.gz`, 104 600 699 byte, SHA-256 `1d452eb6a4d65f41c83a9f68720186836728b3c70b817ed0e3b623b12068210e`.
 
-Read-only-audit [run #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46206023385) avslutades `success`; de tre audit-enhetstesterna passerade och återspelningen gav:
-- `status=ok`, 4/4 giltiga daterade snapshots (2 fulla, 2 delta).
-- 133 392 rekonstruerade features och 0 auditfel.
-- `latest_matches_last_dated_snapshot=true`; rekonstruerad latest-state SHA-256 `0209da1a6baae4a003376ceb86c48edb057abd7dc57bf630d9f315f618da3b89`.
-- 301 235 072 byte komprimerad storlek för daterade snapshots totalt; den senaste deltafilen är 46 183 byte.
+**Read-only audit:** [National harvest archive read-only audit #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46206023385) avslutades `success`. Jobbet passerade auditens tre enhetstester och den faktiska återspelningen/auditen. Artifact [15305750674](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46206023385/artifacts/15305750674), digest `sha256:9ca7706e3a97587e5e1b66e0f18c63d0c09da1f63fc75130393ceb7cca2f1a55`, rapporterar `status=ok`, 4/4 giltiga daterade snapshots (2 fulla + 2 delta), 133 392 rekonstruerade features, noll auditfel och `latest_matches_last_dated_snapshot=true`. Rekonstruerad kanonisk state-hash är `0209da1a6baae4a003376ceb86c48edb057abd7dc57bf630d9f315f618da3b89`.
 
-Manifestets angivna byteantal matchar Git-objektens rapporterade storlekar. Auditrapporten läser dock inte manifestets filreferenser och räknar om respektive gzip-payloads SHA-256; payloadhasharna är därför inte oberoende verifierade av denna audit. Separat verifiering krävs innan det påstås.
+**Avgränsning:** auditverktyget verifierar gzip/JSON-läsbarhet, delta-bas/återspelning, featureantal och att latest motsvarar sista daterade arkivstate. Det rapporterar inte en oberoende omräkning av manifestets SHA-256 för gzip-filerna. Manifestets deklarerade byteantal matchar Git-objektens storlekar i PR-head, men payloadhasharna ska inte beskrivas som separat readback-verifierade av auditrapporten.
 
-Historik/snapshots bevaras. Fail-closed-skyddet gäller fortfarande: partial/failed får aldrig ersätta latest eller skapa falska borttagningar. `SKOGSKOLL_SOURCE_STATUS.md` bedöms inte behöva ändras eftersom teknisk källåtkomst och rättighetsstatus är oförändrade. Manifest-/arkivpubliceringen ändrar inte kommersiella rättigheter, kundvisning eller aviseringstillstånd.
-
-**Nästa steg:** kör en ny read-only inventory från projektledarrepots main och verifiera att PM-027-adaptern nu läser nationellt `latest_complete_snapshot`/freshness från manifestet och håller Gräsmyr-piloten separat.
-
+Git-historik och tidigare snapshots har bevarats. Ofullständiga körningar ska fortsatt inte ersätta latest eller skapa frånvaroevidens. Manifestet och snapshotpubliceringen ger inte i sig kommersiell rätt, kundvisning eller aviseringstillstånd. Nästa steg är att verifiera PM-027-adaptern genom en read-only inventory på projektledarrepots main, inklusive nationell `latest_complete_snapshot` och att Gräsmyr-piloten ligger separat. Azure-arkivmigrering och WORM-grindar är separata fortsatta arbeten.
 
 
-## 2026-11-29 – Completed-harvest jämförbarhet
 
-Monitor #636 returnerade 1 631 features från completed-harvest-lagret. Körningens snapshotrapport visade 1 057 nya och 1 057 saknade ID:n, men kodens latest-jämförelse saknade krav på identisk query-scope fingerprint. Talen är därför observationsskillnader, inte verifierade tillkomster eller bortfall.
+## 2026-11-29 – PM-027 manifeststorlek korrigerad och mergad
 
-En separat fix inför scopegrind och full checkpoint när query scope ändras eller saknas. Vid identisk scope behålls delta-/historikbeteendet. Historiska arkiv skrivs inte om eller raderas.
+Projektledarrepots PR [#121](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/121) är mergad till dess `main` 2026-11-29 10:42 UTC i commit `03086c296dd9757259dddecfd2addd5c38916b44`. Ändringen höjer PM-027-adapterns övre gräns för JSON-manifest från 100 000 till 1 000 000 byte; den separata 100 000-byte-gränsen för JSONL-index är oförändrad. Regressionstester täcker manifeststorleken 274 567 byte och avvisning över 1 MB.
+
+Verifierade kontroller:
+- PR [Project manager tests #46253518151](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253518151): success, 138 tester.
+- PR [Synthetic append-only tests #46253518202](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253518202): success, 138 tester.
+- Post-merge [Project manager tests #46253622627](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253622627): success.
+
+**Liveverifiering återstår:** read-only inventory #59 ([run 46253206203](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253206203)) misslyckades före ändringen. En ny manuell körning av workflowen `Project manager read-only inventory` måste startas från projektledarrepots `main`, med `manage_alert_issue=false`. Denna chatt har ingen GitHub Actions workflow-dispatch-åtgärd; starta körningen via [GitHub Actions](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/workflows/project-manager-inventory.yml).
+
+Vid granskning ska följande bekräftas i artifact/read model:
+1. inventory avslutas `completed/success` och artifact laddas upp;
+2. `skogsstyrelsen.harvest_notifications.latest_complete_snapshot` får nationell status endast om manifestets alla befintliga valideringar passerar;
+3. Gräsmyr-piloten redovisas separat och driver inte nationell freshness;
+4. ingen gzip-featurepayload har hämtats av PM-adaptern och ingen issue-sidoeffekt har körts.
+
+Fram till dess är PM-027-kodändringen mergad och CI-verifierad, men liveinventeringens nationella freshness-resultat är **inte verifierat**. Ingen kommersiell rätt, kundvisning eller avisering aktiveras av denna ändring.
 
 
-## 2026-11-29 – Scope-skydd och snapshot baseline-fix
+## 2026-11-29 – PM-027 liveverifiering godkänd (inventory #60)
 
-PR #788 införde krav på identisk query-scope fingerprint för completed-harvest latest-jämförelser, full checkpoint vid scope-byte och stopp vid korrupt latest. PR #791 korrigerade en kvarvarande variabelreferens i snapshotens utdata och lade till integrationstest av hela `snapshot_completed.main()`-flödet. Monitor #637 föll före latest-/arkivskrivning; därför publicerades inga data från dess completed-harvest-steg. Ändringarna bevarar befintliga historiska arkiv och skapar inte borttagningsbevis från icke jämförbara körningar.
+Den manuella [Project manager read-only inventory #60](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945) avslutades completed/success från projektledarrepots main, commit 03086c296dd9757259dddecfd2addd5c38916b44.
+
+Verifierad körning:
+- PM-029-kadensgrinden passerade.
+- Collector-enhetstester: 138/138 godkända.
+- Dashboardens JavaScript-syntaxkontroll passerade.
+- Read-only token fanns konfigurerad och Azure OIDC-inloggningen lyckades.
+- Collect registered repositories avslutades success med 3/3 repositories.
+- Inventory-artifact [project-manager-inventory-46253906945](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945/artifacts/15307415664) laddades upp (39 274 byte; SHA-256 för ZIP-artifacten 77c160888c51cb0fa9767d33d9de8530aea26824248b03668af12c44cffdabe1).
+- Alert-jobbet Central inventory alert (hourly/write-enabled) var skipped; ingen issue-sidoeffekt kördes.
+
+PM-027:s read model exponerar nu:
+- skogsstyrelsen.harvest_notifications.latest_complete_snapshot med scope national, status manifest_complete_national och freshness fresh.
+- Snapshot 20261129T001104Z, 133 392 features; manifestets inventory checks omfattar 2 kontroller och rapporterar 0 saknade, 0 dubbletter och 0 oväntade ID:n.
+- Snapshotålder 10,59 timmar vid inventoryn, mot freshness-tröskel 12 timmar.
+- Gräsmyr redovisas separat som local_pilot, 165 features. Piloten driver inte nationell freshness.
+
+**Avgränsning:** PM-027 läser manifestmetadata och Git-trädets filreferens-/storleksmetadata. Den hämtar inte gzip-featurepayloads och utför inte en oberoende readback/hashkontroll av gzip-innehållet. Inventory-resultatet verifierar därför manifestets metadata-/kompletthetskontrakt och freshness, inte payloadintegritet genom full återläsning.
+
+Källregistret på Skog main anger fortsatt kommersiell status conditional och kundvisning pending_product_layer_check för Skogsstyrelsens avverkningsanmälningar. Inventory #60 ändrar inte rättigheter, kundvisning eller aviseringstillstånd.
+
+**Status:** PM-027:s manifeststorleksfix är kodmässigt mergad, CI-verifierad och liveverifierad genom inventory #60. Nästa separata arbetsområde är fortsatt integritets-/arkiveringsgranskning inför Azure/WORM; denna inventory är inte en WORM- eller payload-restore-audit.
+
+
+## 2026-11-29 – WORM auto-lock: datumgrindens ordning behöver korrigeras
+
+Efter PM-027 inventory #60 granskades WORM auto-lock-workflowen på Skog main. PR #765 är mergad och workflow [run #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46185064396) visar lyckad OIDC-login med separat locker-identitet (client ID 071b823e-18a8-442b-9d53-493d4c150817), vald Azure-prenumeration samt lyckade read-only-anrop för blobinventering och container-/policyegenskaper. Ingen policyändring gjordes; guard status WAIT eftersom tidigaste låsdatum är 2026-12-28.
+
+**Kontrollgap identifierat:** `scripts/national_harvest_worm_lock_guard.py` returnerar WAIT för datum före 2026-12-28 innan den jämför policy och blobinventering med den frysta baslinjen. Därmed upptäcker de dagliga körningarna inte baslinjeavvikelser före datumgrinden, trots att Azure-data läses. PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) innehåller fixen som flyttar datumkontrollen efter policy- och blobjämförelsen samt regressionstester: intakt baslinje före datumet => WAIT; policy- eller blobdrift före datumet => BLOCKED. PR-kontroller återstår. Låsning ska fortsatt vara omöjlig före 2026-12-28.
+
+Ingen Azure-policy, blob, roll eller identitet ska ändras som del av denna kodfix. Efter merge ska workflowen köras read-only manuellt för att bekräfta WAIT på oförändrad baslinje. Närmare måldatumet krävs ny read-only-inventering och separat verifiering av identitet/rolltilldelning. Ingen låsning eller cleanup är godkänd nu.
+
+
+## 2026-11-29 – WORM datumgrindsfix mergad
+
+PR [#786](https://github.com/dahlinrobert-lgtm/Skog/pull/786) är mergad i commit `80d3837c62a61b54ea7d74e195dc4d88fc27da41`. Fixen flyttar datumkontrollen efter policy- och blobinventeringsjämförelsen. Oförändrad baslinje före 2026-12-28 ger WAIT; avvikande policy eller blobinventering ger BLOCKED. PR-kontrollerna verifierade 18 WORM-guardtester och 461 tester totalt. Post-merge build, test, customer UI och deploy är success. Main-monitor-workflowen som triggas av scriptändringen kör separat och är inte del av guardens testsvit.
+
+**Nästa steg:** kör [National harvest conditional Azure WORM auto-lock](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-harvest-worm-auto-lock.yml) manuellt från main före 2026-12-28. För oförändrad Azure-baslinje ska den nu passera policy-/inventeringsjämförelsen och därefter returnera WAIT. Om den returnerar BLOCKED ska orsaken granskas; lås inte. Ingen Azure-policy, blob, roll eller identitet får ändras i denna verifiering. Själva låsningen får ske tidigast 2026-12-28 och endast om samtliga villkor fortfarande passerar.
+
+
+## 2026-11-29 – Monitor #636 och completed-harvest scope-grind
+
+[Regional forest-change monitoring validation #636](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46254741755) avslutades success. Alla steg passerade: monitor, web dataset, completed-harvest snapshot, notification history, change analysis, canonical event bundle och uppdatering av snapshot-PR #732.
+
+Verifierade utdata:
+- Completed-harvest-frågan returnerade 1 631 features.
+- Snapshotarkivet skrev ett delta på 4 620 632 byte (uppskattad besparing 25,7 % mot full komprimerad snapshot).
+- Analysen läste 386 planerade snapshots utan oläsbara filer och 1 631 completed geometries.
+- Event bundle: 184 canonical events, 163 event chains, 8 candidate relationships; schema validation passed. Satellitindikationer ingår inte.
+- PR #732 uppdaterades med nya datafiler och snapshotarkiv.
+
+**QA-avvikelse:** completed-harvest-utdata rapporterade 1 057 nya och 1 057 saknade ID:n, men koden jämförde ID-mängder utan att kontrollera identisk query-scope fingerprint. Värdena är därför inte verifierade tillkomster eller bortfall. Notification history har en separat scope-grind för anmälningar; den skyddar inte completed-harvest-lagret.
+
+Separat fixgren inför jämförbarhetsgrind på query scope, ny baseline vid ändrad/okänd scope, stopp vid korrupt tidigare latest och full checkpoint vid scope-byte. Oförändrad scope behåller vanlig delta-/historikfunktion.
+
+
+## 2026-11-29 – Post-merge monitor #637: snapshot baseline regression
+
+Post-merge [Regional forest-change monitoring validation #637](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46268995307) stoppade i Snapshot completed-harvest polygons. Rotorsak: NameError: name 'is_baseline' is not defined i scripts/snapshot_completed.py. Jämförelsefunktionen hade redan flyttats till compare_completed_latest(), men snapshotutdata refererade fortfarande till den borttagna lokala variabeln. Snapshotsteget avbröt innan latest/arkiv skrevs; efterföljande notification history, change analysis och event bundle kördes därför inte.
+
+Separat fixgren fix/completed-harvest-snapshot-baseline-result ändrar utdatafältet till comparison[baseline] och lägger ett integrationstest som kör snapshot_completed.main() med mockad source response och arkivskrivare. Det säkerställer att baseline-körningen faktiskt skriver completed_latest.json med status baseline och tomma new/missing-listor utan NameError. Ingen källdata eller tidigare historik ändras.
+
+
+## 2026-11-29 – WORM livekontroll och completed-harvest snapshotfix
+
+**WORM #27:** [workflow #27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46255318264) från main avslutades success. OIDC-login, subscription selection och read-only policy-/blobinventering passerade. Guarden returnerade `WAIT`: baslinjen var oförändrad och låsdatumet är 2026-12-28. Lock och post-lock verifiering hoppades över. Loggen bekräftar att ingen Azure policy mutation utfördes. Lock-actionen är inte live-testad.
+
+**Monitor #636 och scope-fix:** Monitor #636 hämtade 1 631 completed-harvest features och uppdaterade PR #732. Siffrorna 1 057 nya/1 057 saknade ID:n var inte tillräckligt underlag för att dra slutsatser om källförändringar. PR [#788](https://github.com/dahlinrobert-lgtm/Skog/pull/788) är mergad i commit `1a3af4e15ab67278a1c6779fec1d66579e67c4ed` och kräver identisk query-scope fingerprint för latest-jämförelser; scope-byte skapar full checkpoint utan removal-delta.
+
+**Post-merge regression:** Monitor #637 föll med `NameError: is_baseline is not defined` efter att jämförelselogiken flyttats. Körningen avbröts innan completed latest eller arkiv skrevs och efterföljande analyssteg hoppades över. PR [#791](https://github.com/dahlinrobert-lgtm/Skog/pull/791) är nu mergad i commit `ecbb94c5f5e2e7430403075e713d7a5c69c689aa`. Fixen använder `comparison["baseline"]` och ett integrationstest kör `snapshot_completed.main()` med mockad källa. PR-kontroller: 13 completed snapshot-store-tester, 7 evidence transition-tester, 468 tester i bredare svit, audit och customer UI alla success. Post-merge monitor #638 återstår att granska.
 
 
 ## 2026-11-29 – Post-merge monitor #638 verifierad
@@ -1755,7 +3254,7 @@ Completed-harvest snapshot, körd 2026-11-29T14:04:28Z:
 
 Samma scope är nu uttryckligen verifierat för just denna körning. ID-talen är fortfarande skillnader mellan två observationer; `missing_ids` är inte i sig bevis för radering eller avverkning. De ska tolkas tillsammans med eventkedjor och övrig evidens, och inga historiska objekt raderas av snapshotprocessen.
 
-Monitor #638:s event bundle- och snapshot-PR-steg avslutades success. Kvarvarande steg är att granska den automatiskt uppdaterade PR:n och kontrollera eventbundle-/snapshotartefakterna, inte att reparera snapshotkoden.
+Monitor #638:s event bundle- och snapshot-PR-steg avslutades success. Den automatiska snapshot-PR:n #732 har därefter mergats; eftergranskning och kvarvarande kvalitetsrisk dokumenteras i avsnittet nedan.
 
 
 ## 2026-11-29 – Monitor #638 snapshot-PR #732 mergad och eftergranskad
@@ -1768,105 +3267,610 @@ Eftergranskning av mergad data:
 - `notification_history_events.jsonl` innehåller 6 195 härledda händelser: 3 052 `reappeared_or_newly_observed`, 3 053 `not_returned`, 89 `scope_changed` och en `comparison_skipped_scope_changed`. Semantiken anger uttryckligen att frånvaro inte betyder avverkning, avbokning, radering eller utgång.
 - Eventbundle innehåller 184 observationer, 184 events, 184 evidence-poster, 8 relationer och 163 kedjor. Samtliga 163 kedjors event- och observationsreferenser kunde matchas; inga dubbletter av event-/observations-ID hittades. Innehållet omfattar 163 avverkningsanmälningar och 21 samrådsärenden.
 
-**Åtgärdad kvalitetsrisk genom PR [#795](https://github.com/dahlinrobert-lgtm/Skog/pull/795):** `scripts/monitor.py` klassificerar nu första observationer mot det beständiga registret `data/notification_history.json`, inte enbart mot föregående `data/latest.json`. Kända ID:n med senaste historikstatus `not_returned` redovisas separat som återkomna och läggs inte bland nya notiskandidater. Första historikbaslinjen är tyst. Föregående latest-ID:n behålls som säkerhetsnät om en körning publicerat latest men inte hunnit uppdatera historikregistret. Saknad/oläsbar historik ger fail-closed baslinjeklassificering, och `scope_changed` räknas inte som återkomst.
+**Kvalitetsrisk att åtgärda:** `scripts/monitor.py` beräknar `new_cut_features` genom att jämföra aktuell query enbart med ID:n i föregående `data/latest.json`. Den använder inte den separata historikens tidigare observerade ID:n för att skilja en genuint första observation från en återkomst. När källuttaget växlar mellan två ID-grupper kan tidigare kända ärenden därför åter märkas som nya i latest-utdata. `scripts/notification_history.py` bevarar återkomst som en separat händelse, men dess historik används inte i denna beräkning.
 
-Regressionstesterna i `tests/test_monitor_notification_classification.py` täcker tyst baslinje, A/B/A-återkomst, genuint nya ID:n, inaktuell historik, scope-byte och skydd från föregående latest. PR #795 är mergad i commit `ea5ff4b17a3ae1ed379394f381b50f8031888444`. Efterföljande monitor #640 och dess centrala steg avslutades success; den skapade data-PR:n [#796](https://github.com/dahlinrobert-lgtm/Skog/pull/796), som mergades i commit `2a2cbd4fab428fa4fb99c559a16338766086695d`. GitHub Pages build/deployment #2331 avslutades också success.
-
-Detta verifierar implementation, regressionstester, workflow-körning och publiceringsbuild. Det är däremot inte en oberoende granskning av alla ID:n eller klassificeringsantal i de stora live-JSON-utdatafilerna. `not_returned` betyder fortfarande inte avverkning, avbokning, radering eller utgång. Ingen kundavisering aktiveras av denna ändring. Nästa kontroll är att granska nästa ordinarie monitor-körning och efterföljande historikuppdatering med avseende på klassificeringsläge, nya ID:n och separata återkomster.
+Detta är inte bevis för att externa e-post-/pushlarm har skickats; det som är verifierat är att latest-utdata kan återklassificera återkommande ID:n som nya. Nästa konkreta steg är att ändra nyhets-/larmkandidater så att endast första observation inom samma scope räknas som ny, medan återkomst redovisas separat. Lägg till regressionstest med alternerande snapshotmängder A/B/A och kontrollera att samma ID inte blir nytt igen. Behåll full historik och skapa inga borttagningsslutsatser från `not_returned`.
 
 
-## 2026-11-29 – Liveverifiering av historikbaserad anmälningsklassificering, monitor #640
+## 2026-11-29 – Persistent classification of planned-harvest notifications (PR #795) and regional snapshot (PR #796)
 
-[Regional forest-change monitoring validation #640](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46277502830) kördes 2026-11-29 15:16:46–15:47:15 UTC efter merge av PR #795. Run och samtliga steg avslutades success. Monitorutdata angav `cutting_status=ok`, 163 observerade anmälningar och `cutting_notification_classification=history_based`. I denna observation var antalet nya, nyligen nya och återkomna notiskandidater 0. Planerad snapshot innehöll 163 features och delta med 0 added, 0 updated och 0 removed.
+PR [#795](https://github.com/dahlinrobert-lgtm/Skog/pull/795) is merged into `main` in commit `ea5ff4b17a3ae1ed379394f381b50f8031888444`. The implementation in `scripts/monitor.py` classifies first-observed planned-harvest notification IDs against durable `data/notification_history.json`, rather than only against the immediately preceding `data/latest.json` snapshot. IDs whose durable state is `not_returned` are reported separately as `reappeared_cutting_notification_ids_after_absence`; they are not added to the new-notification candidate list.
 
-Historiksteget (`scripts/notification_history.py`) avslutades success och rapporterade:
-- 387 lyckade snapshots och 455 kända anmälningar.
-- 163 aktuellt observerade anmälningar.
-- 89 `scope_changed` och 203 `not_returned`.
-- 6 195 härledda historikhändelser skrivna.
+The first history baseline remains silent. Previous `latest.json` IDs are retained as a safety net if a run wrote latest output but failed before rebuilding durable history. Missing or unreadable history fails closed to baseline classification. `scope_changed` is not treated as reappearance. `not_returned` does not mean felling, cancellation, deletion or expiry.
 
-Completed-harvest-snapshoten omfattade 1 631 features, med `comparison_status=comparable` och `scope_transition=same`; 0 nya, 0 saknade och 0 geometriändrade ID:n. Event bundle validerades med `schema_validation=passed` och innehöll 184 källobservationer, 184 events och 163 kedjor. Data-PR [#796](https://github.com/dahlinrobert-lgtm/Skog/pull/796) skapades av körningen och är mergad.
+Regression tests in `tests/test_monitor_notification_classification.py` cover silent baseline, A/B/A reappearance, genuinely unseen IDs, stale-history protection, scope changes and previous-latest protection. The reported post-merge checks passed: Snapshot storage tests #666, Customer UI tests #537 and Regional forest-change monitoring validation #640. Monitor #640 completed successfully after the merge and ran the monitor, web dataset, completed-harvest snapshot, notification-history, change-analysis, event-bundle and snapshot-PR stages.
 
-**Verifieringsgräns:** livekörningen bekräftar att history-based-klassificeringen användes och att historiksteget genomfördes. Noll nya/återkomna kandidater är endast körningens observerade utfall; detta visar inte att ett verkligt A/B/A-förlopp har inträffat. A/B/A-beteendet täcks av kodens regressionstest. `not_returned` och `scope_changed` är historikstatusar, inte bevis för avverkning, avbokning, radering eller utgång. Ingen slutsats om frånvaro får dras från ofullständiga körningar eller inkomparabel scope.
+The monitor run generated data PR [#796](https://github.com/dahlinrobert-lgtm/Skog/pull/796), which is merged in commit `2a2cbd4fab428fa4fb99c559a16338766086695d`. It updated the current planned/completed data, notification history, event bundle and snapshot archives, including `data/snapshots/20261129T151731Z.json` and `data/snapshots/completed_20261129T151747Z.geojson.gz`. The merge-commit GitHub Pages build/deployment [#2331](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46286063447) completed `success`.
 
-Nästa kontroll är nästa schemalagda monitor-körning efter #640. I den Actions-lista som kontrollerades fanns ingen monitor-körning senare än #640.
+**Verification boundary:** the successful monitor workflow and its stages are verified, as are the code-level A/B/A regression tests. The detailed live classification counts and individual IDs from the latest large JSON outputs have not been independently audited in this handover; do not claim that live A/B/A behavior or specific new/reappeared counts have been confirmed from those files. No customer alerts are enabled by this change.
 
-### 2026-11-29 – Samråd #639: uppdaterad historikverifiering
+**Next concrete step:** inspect the next scheduled regional monitor run and its notification-history rebuild. Verify that the output reports the history-based classification mode, genuinely unseen IDs are classified once, known returns are separate, and incomplete/failed collection cannot create disappearance conclusions. Preserve the existing history and snapshot archives.
 
-Den uppdaterade read-only inventeringen [Actions run #46280354804](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46280354804) omfattar 29 daterade gzip-snapshots: 5 passerar den befintliga produktionsgrinden, 24 äldre snapshots exkluderas och 0 är oläsbara. De fem godkända snapshotarna (2026-11-25 15:19, 16:03, 16:41, 17:26 UTC samt 2026-11-27 16:50 UTC) delar samma scope-hash.
+## 2026-11-29 – Liveverifiering av persistent notification classification (monitor #640)
 
-Aktuell `data/harvest_event_bundle.json` innehåller fem Samråd source runs, 21 observationer och 21 händelser. De stabila `layer:ObjectId`-identiteterna och case/event-identiteterna från de fem godkända arkivfilerna matchar bundle exakt. De 24 äldre filerna saknar per-lager räknare för poster utanför scope, saknad geometri och geometrifel. Eftersom äldre collector-versioner kunde hoppa över geometri som saknades eller inte kunde behandlas utan att räkna dessa poster kan fullständighet inte bevisas retroaktivt.
+Efter PR #795 har den senaste regionala monitor-körningen i den kontrollerade Actions-listan varit [#640](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46277502830), körd 2026-11-29 15:16:46–15:47:15 UTC. Den var push-triggad på merge-committen för PR #795 och avslutades `completed/success`. Jobbet `monitor` och samtliga 11 arbetssteg avslutades success, inklusive `scripts/monitor.py`, `scripts/notification_history.py`, change analysis, event bundle och skapande av snapshot-PR.
 
-**Beslut:** originalarkiven bevaras oförändrade men förblir exkluderade från verifierad historik och frånvarobedömning. Ingen kompatibilitetsadapter, ändring av event bundle eller parallell historikmodell införs. De tre äldre ärendegrupperna som finns i råarkivet men inte i bundle får inte återföras som verifierade händelser utan oberoende fullständighetsbevis. Utredningen i [issue #639](https://github.com/dahlinrobert-lgtm/Skog/issues/639) är därmed färdig. Detta ändrar inte rättighetsstatus, nationell täckning eller kundvisning.
+Liveutdata från monitor #640:
+- `checked_at=2026-11-29T15:17:31.733099Z`, `cutting_status=ok`, 163 observerade avverkningsanmälningar.
+- `cutting_notification_classification=history_based`.
+- 0 nya notiskandidater, 0 nyligen nya kandidater och 0 återkomna ID:n i just denna körning.
+- Planerad snapshot: 163 features, delta med 0 added, 0 updated och 0 removed.
+- Historiksteget avslutades success och rapporterade 387 lyckade snapshots, 455 kända anmälningar, 163 aktuellt observerade, 89 scope_changed, 203 not_returned och 6 195 härledda händelser.
+- Completed-harvest snapshot: 1 631 features, comparable/same scope, 0 nya, 0 saknade och 0 geometriändrade ID:n.
+- Event bundle validerades med `schema_validation=passed`, 184 källobservationer/events och 163 eventkedjor.
+
+Monitor #640 skapade data-PR [#796](https://github.com/dahlinrobert-lgtm/Skog/pull/796), som är mergad. Den verifierade livekörningen visar att history-based-läget används och att historikregistret byggdes om. Att antal nya/återkomna var noll är endast ett resultat för denna observation; det bevisar inte A/B/A-återkomst i verkliga källdata. A/B/A är verifierat genom regressionstest. `not_returned` och `scope_changed` får inte tolkas som avverkning, avbokning, radering eller utgång.
+
+**Nästa konkreta steg:** granska nästa schemalagda monitor-körning efter #640 och jämför klassificering samt historikräknare. Vid partial/failed eller inkomparabel scope ska ingen frånvaroslutsats dras. Den Actions-lista som kontrollerades innehöll ingen monitor-körning senare än #640.
+
+## 2026-11-29 – Samråd #639: uppdaterad arkivinventering och avslutande bedömning
+
+Den read-only inventeringen kördes igen i [Skog Actions run #46280354804](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46280354804), som avslutades `completed/success`. Artifact [samrad-snapshot-inventory-46280354804](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46280354804) har digest `sha256:7a999888869b9459a95701ef2531efc190a763e12fae8075890945515b414996`. Körningen gjordes på en PR-head, men samtliga relevanta indata verifierades byte-/objektidentiskt mot aktuell `main`: de 29 arkivfilernas Git blob-SHA, `data/harvest_event_bundle.json`, `data/samrad_latest_manifest.json`, historikbyggaren, inventeringsskriptet och dess tester.
+
+- Arkivet innehåller nu 29 daterade gzip-snapshots: 5 `eligible`, 24 `excluded`, 0 `unreadable`.
+- De fem godkända snapshotarna är 2026-11-25 15:19:17, 16:03:41, 16:41:33 och 17:26:34 UTC samt 2026-11-27 16:50:48 UTC. Alla har samma scope-hash `9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a`.
+- Aktuell event bundle (`data/harvest_event_bundle.json`, blob SHA `3de5c828b21326724507a0738d820456ee67bded`) innehåller fem Samråd source runs, 21 Samråd-observationer och 21 Samråd-händelser. De 21 stabila `layer:ObjectId`-identiteterna och 21 case/event-identiteterna från godkända arkivsnapshots matchar bundle exakt; inga differenser finns inom fullständighetsgrinden.
+- De 24 äldre snapshotarna från 2026-11-02–2026-11-22 saknar per lager `records_outside_scope`, `records_missing_geometry` och `records_geometry_error`. De äldre collector-versionerna kunde hoppa över saknad/felaktig geometri utan att redovisa detta. De 24 originalfilerna bevaras därför oförändrade och exkluderas från verifierad historik och frånvarobedömning.
+- De tre äldre ärendegrupperna `S 9480-2021`, `S 9481-2021` och `S 8667-2021` finns kvar som råa positiva observationer i arkivet, men får inte återföras som verifierade event utan oberoende fullständighetsbevis.
+
+**Beslut:** ingen ändring av event-bundle-byggaren, fullständighetsgrinden eller historikmodellen. Ingen kompatibilitetsadapter införs. Samråd #639:s utrednings- och acceptanskriterier är uppfyllda med konservativt utfall; frågan kan stängas. Källrättigheter, kommersiell användning, kundvisning, nationell täckning och kundaviseringar påverkas inte.
+
+**Nästa konkreta steg:** fortsätt med nästa prioriterade projektuppgift; behåll Samråds fem kompletta snapshotar i den befintliga historikmodellen och låt äldre snapshots förbli exkluderade om inte oberoende evidens tillkommer.
+
+**Dokumentationsstatus:** Documented – verifierad inventering och beslut registrerade här. `docs/SKOGSKOLL_SOURCE_STATUS.md` behöver inte ändras eftersom åtkomst-, snapshot-, rättighets- och kundvisningsstatus inte ändras.
 
 
-## 12. Produktversioner och releaseplan (2026-11-30)
+## 2026-11-29 – PM-027 read-model och dashboard: inventory #60 granskad
 
-Releaseindelningen finns i [docs/PRODUCT_RELEASE_ROADMAP.md](PRODUCT_RELEASE_ROADMAP.md). Den skiljer produktversion från teknisk P0–P3-prioritering och från källornas operativa/rättsliga status. Planen utgår från en gemensam kärna och skogsägaren som första lanseringsprofil i v1.0; jakt/vilt, natur, trafik, analys och myndighetsbevakning föreslås tillkomma stegvis i v1.1–v1.5.
+Projektledarrepots [inventory #60](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945) verifierades efter merge av PM-adaptern för nationellt avverkningsmanifest. Körningen var manuell `workflow_dispatch`, completed/success, från projektledarrepots `main` på commit `03086c296dd9757259dddecfd2addd5c38916b44`. Artifact [15307415664](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46253906945/artifacts/15307415664) har SHA-256 `77c160888c51cb0fa9767d33d9de8530aea26824248b03668af12c44cffdabe1`.
 
-Källregistret kompletteras med sex produktfält: `product_priority`, `product_role`, `product_modules`, `target_release`, `release_criticality` och `release_status`. Dessa beskriver avsedd produktplacering, inte rätt att lagra, bearbeta, visa eller distribuera data. Rättighetsbedömning ska fortsatt göras per exakt produkt/lager.
+- 3/3 repositories samlades in; 138 tester, dashboardens JavaScript-syntaxkontroll, read-only-tokenkontroll och Azure OIDC-login passerade. Alert-jobbet var skipped.
+- Källregistret omfattade 53 source_id; 9 hade adapterevidens och 44 saknade adapter. De 44 visas som unknown med null-antal och förklarande begränsning.
+- Freshness: 8 fresh, 10 not_scheduled, 35 unknown. Inga källor klassades stale i denna observation.
+- Nationella avverkningsarkivet visas som manifest_complete_national/fresh med 133 392 features och två stabila ID-inventeringar. Gräsmyr 10 km-piloten visas separat med 165 features och påverkar inte nationell freshness.
+- Samråd visas som komplett inom Gräsmyr 10 km-scope, med 29 arkivposter och separata lagerantal. Nationell täckning och source-total är inte verifierade.
+- Länsstyrelsens diariearkiv behåller unknown på nationell freshness eftersom den senaste kompletta observationen är ett avgränsat county/search-term/registration-period-intervall.
+- Read model visar 20 senaste workflow-körningar per repository; detta är ett begränsat triagefönster, inte fullständig historik.
 
-Releaseplanen innehåller också oregistrerade kandidatspår (Ortnamn, Rovbase och Brottsplatskartan). De ska inte räknas in bland de 53 registerposterna förrän de har fått egna evidensbaserade källposter. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan eventuell konsolidering.
+**Driftkadens:** aktuell PM-029-kod använder cron var femte minut och lokal gate: vardagar 16:00–01:00 samt helger 10:00–01:00 med femminuterskadens, timvis utanför dessa fönster. Inventory #60 var manuell och verifierar inte schemalagd drift. Dokumentationen i projektledarrepots README och Operations Center har korrigerats från den tidigare felaktiga uppgiften om daglig körning 07:17.
 
-## SLU Artdatabanken – artobservationsdata
+**Begränsningar:** PM-adaptern läser manifest- och Git-trädsmetadata, inte gzip-featurepayloads; payloadhashar verifierades inte genom readback. Ingen autentiserad live-rendering av dashboarden har verifierats. Inga källfeatures laddades ned, inga källrepon skrevs och ingen alert-issue-sidoeffekt kördes. Källrättigheter, kundvisning och aviseringstillstånd ändras inte.
 
-SLU:s Species Observations – multiple data resources (SOS) är den rekommenderade API-vägen för Artportalen och flera andra svenska observationsdataset. Inventering av dataset, fält, skriftligt besked, GDPR-grindar och snapshotprioritering finns i [SLU Artdatabanken – artobservationsdata och snapshotstrategi](slu-artdatabanken-artobservations.md).
+**Nästa konkreta steg:** verifiera en schedule-triggad inventory med collect-jobb och komplett artifact. Fortsätt därefter källspecifik adaptermappning från 9/53 och verifiera autentiserad dashboardrendering i avsedd miljö.
 
-**Preliminär rekommendation:** daglig ändringsdelta för Artportalen via `SearchByCursor`/`modifiedDate`, inte full daglig nedladdning. iNaturalist Sverige och Biologg är kandidater för tät uppdatering men ska först mätas under 30 dagar. Övervaknings-/vattenmiljödataset bör börja veckovis eller månadsvis; inventerings- och samlingsdataset månadsvis/kvartalsvis eller vid ny batch. Detta är en planeringsbedömning, inte liveverifierade ändringsfrekvenser.
+## 2026-11-29 – PM-029 första schemalagda inventory liveverifierad (run #61)
 
-Källan är registrerad i `data-platform/config/sources.yml` som `slu.species_observations`. API-åtkomst, provpayload, datasetlicenser, GDPR-filtrering och snapshots är ännu inte verifierade. Se även SLU:s skriftliga svar i ärende `#SLU[1003]:32533` (2026-12-01).
+Projektledarrepots [Project manager read-only inventory #61](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46254612052) är den första verifierade schemalagda körningen efter att PM-029-kadensen dokumenterats. Run hade `event=schedule`, kördes från projektledarrepos `main` på commit `6ee48b79ed784e9268928281795ab68a87b0da9a` och avslutades `completed/success` 2026-11-29 10:56:07 UTC.
+
+- Schedule-gate-jobbet passerade och collect-jobbet kördes.
+- 138 Python-tester, dashboardens JS-syntaxkontroll, read-only-tokenkontroll och dedikerad Azure OIDC-login passerade.
+- Collectorloggen rapporterade 3/3 repositorier, success. Artifact [15307551361](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46254612052/artifacts/15307551361) laddades upp (39 193 byte; SHA-256 `31a46de2ae872e5275a8aa6b8c20a352cb64d67e0ae1a2b858c8c0044e99486e`). Alert-jobbet var skipped.
+- Artifactens källregister har 53 poster, 16 operations-block och 37 utan. PM-027-adaptrarna täcker 9/53; 44 saknar adapter och förblir uttryckligen `unknown`. Source registry-status är success.
+- Samtliga tre projektinventeringar har success och 20 senaste workflow-runs vardera. Det är ett begränsat triagefönster, inte full historik.
+- Projektbackloggen lästes framgångsrikt: 10 strukturerade uppgifter; duplicerade PM-IDs PM-023, PM-024 och PM-027 flaggades utan att sammanfogas.
+
+**Viktig distinktion:** toppnivåns `registry_status=seed` avser `data/projects.json`/projektregistret och ska inte läsas som källregistrets status. Källregistrets separata status är `success`.
+
+**Verifieringsgräns:** read model är read-only; inga källfeatures laddades ned eller källrepon skrevs. Gzip-payloads lästes inte tillbaka och deras SHA-256 verifierades inte av PM-adaptern. Körningen verifierar inte autentiserad browser-rendering eller Azure-publicering av dashboard-snapshot. Kundrättigheter, kommersiell användning, kundvisning och aviseringar påverkas inte.
+
+**Nästa steg:** fortsätt PM-027-adaptermappning från 9/53 källor med strikt unknown för ej adaptertäckta poster. Verifiera separat autentiserad dashboardrendering och publiceringsväg. Följ ytterligare schedule-runs innan långsiktig kadens betraktas som etablerad.
+
+**Dokumentationsstatus:** Documented – schemalagd drift, artifactinnehåll, begränsningar och nästa steg har registrerats efter liveverifiering.
 
 
-## 2026-12-01 – Ortnamn Edge Function: deploymentstatus
+## 2026-11-29 – PM-027 Life2Taiga-adaptern mergad
 
-Tidigare uppgifter i detta dokument om att `search-ortnamn` inte är deployad avser status före 2026-12-01. Funktionen är nu deployad till testprojektet `skogskoll-test`, version 1, status `ACTIVE`, `verify_jwt=true`. Deployad kod består av `index.ts` och de två relativa `_shared`-modulerna. Supabase liveinventering efter deployment bekräftade metadata och deployat filinnehåll.
+Projektledarrepots [PR #126](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/126) är mergad 2026-11-29 18:28:41 UTC i commit `53f523a5e689509563a57ffd44794eb18f5c2438`. Adaptern för `lansstyrelsen.lifetaiga_actions` finns verifierat på projektledarrepots `main`. PR:ens `unit-tests` och `synthetic-append-only` passerade success.
 
-Deploymenten innebär inte att funktionen är liveverifierad end-to-end. Giltig användar-JWT, Auth-anrop, privat Storage-läsning, faktisk sökträff, CORS, felvägar och prestanda återstår att testa. Kund-UI är inte anslutet. Se AI_HANDOVER för nästa steg.
+Adaptern läser endast källrapport och Git-trädsmetadata. Den kräver matchande käll-URL/lager, positivt och avstämt expected/returned count, giltiga förändringsräknare samt aktuell gzip-fil i trädet. Count mismatch eller saknad snapshot ger `unknown`. Källan redovisas enbart som Life2Taiga-projektlager, inte nationellt register. En post saknar geometri. Gzip-payloaden läses inte tillbaka och dess kontrollsumma verifieras inte av adaptern. Rättigheter, kundvisning och status som planerad/pågående/genomförd påverkas inte.
+
+**Status:** implementation mergad och CI-verifierad; ännu inte liveverifierad genom ny inventory från projektledarrepots `main`. Föregående rapport på Skog `main` är observerad 2026-11-17 och visar 339/339 objekt, varav ett utan geometri. Detta är historisk källevidens, inte bekräftelse på aktuell freshness.
+
+**Nästa steg:** granska nästa kompletta read-only inventory-artifact efter merge. Bekräfta att adaptern returnerar `collector_report_complete_for_project_layer`, rätt scope, 339 poster enligt den då aktuella rapporten och separat latest-attempt-evidens. Behåll `unknown` vid saknad rapport/snapshot eller avvikande antal. Ändra inte källans rättighetsstatus eller kundvisning.
 
 
-## 2026-12-01 – SLU Nature data: autentiserad datasetkatalog verifierad
+## 2026-11-29 – Källregisterdashboard uppdaterad med PM-027-adapterstatus
 
-En manuell read-only portalbegäran mot `POST /data-stewardship-api/v1/datasets` med `skip=0`, `take=5` och body `{}` returnerade `HTTP 200 OK`, fem poster och `totalCount=31`. Detta verifierar autentiserad åtkomst till just datasetkatalogens endpoint. Det verifierar inte hela katalogens paginering, events/occurrences, licensstatus för alla dataset, GDPR-filtrering eller rätt till kundvisning. Ingen snapshot eller produktionsimport har startats. Se [SLU-dokumentationen](slu-artdatabanken-artobservations.md) för fält, begränsningar och nästa steg.
+Projektledarrepots [PR #128](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/128) är mergad 2026-11-29 18:36:52 UTC i commit `dbd8a85fffec64b7d0e974dd4944f6bdb0fc8af6`. Dashboardens källregistervy är konsoliderad till en enda ruta; tidigare dubbla HTML-ID:n är borttagna. En separat statusrad skiljer adapterimplementationer från adapterposter i senaste inventory.
 
+Verifierade registeruppgifter från Skog `main`:
+- 53 registrerade källor.
+- 16 med ett `operations`-block och 37 utan.
+- `registry_checked_on=2026-11-18`.
+- Källa: `data-platform/config/sources.yml`.
+
+Verifierad adapterimplementation på projektledarrepots `main`: 10 källspecifika adapterkonfigurationer, inklusive `lansstyrelsen.lifetaiga_actions`. Senaste inventory som kunde verifieras är fortfarande schemalagd run #61 (2026-11-29 10:54 UTC, success), alltså före Life2Taiga-merge #126 kl. 18:28 UTC. Inventory #61 har därför 9 adapterposter; 10/53 implementationer får inte beskrivas som 10 liveverifierade adapterresultat.
+
+**Life2Taiga:** implementerad och CI-verifierad, men ännu inte liveverifierad i post-merge inventory. Källans senast granskade collector-rapport var observerad 2026-11-17 med 339/339 objekt, ett utan geometri. Detta är historisk källevidens och inte färskhetsbevis.
+
+**Verifiering av dashboardändringen:** PR #128:s unit tests och synthetic append-only tester passerade; JavaScript syntaxkontroll passerade. HTML-ID:n för källregistersummering, källista och adapterstatus kontrollerades unika. Själva autentiserade browser-renderingen och GitHub Pages-publiceringen är inte separat verifierade i denna arbetsuppgift.
+
+**Nästa steg:** kontrollera nästa kompletta schemalagda read-only inventory efter PR #126/#128. Verifiera Life2Taiga som `collector_report_complete_for_project_layer` endast om rapport, antal och snapshotmetadata matchar. Uppdatera därefter dashboardens inventoryräknare via ny artifact, inte genom antagande. Behåll skillnaden mellan registerstatus, adapterimplementation, live snapshot-evidens och rättighets-/kundvisningsstatus.
+
+## 2026-11-29 – PM-027 Life2Taiga-adaptern liveverifierad i read-only inventory #62
+
+Projektledarrepots [Project manager read-only inventory #62](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46296933846) kördes manuellt (workflow_dispatch) 2026-11-29 18:44:29–18:45:53 UTC från projektledarrepots main på commit 481856289c35be328229b1b67356a8455f4238f0. Run avslutades completed/success. Schedule-gate och collect-jobbet passerade; alert-jobbet var skipped. Collect-jobbets tester, dashboardens JavaScript-syntaxkontroll, read-only-tokenkontroll, dedikerad Police archive read-only OIDC-login, repository collection och artifact-upload passerade.
+
+Artifact [15324656423](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46296933846/artifacts/15324656423) är project-manager-inventory-46296933846, 39 968 byte, SHA-256 0239f24ffea3e085e4dece22adc23695114bbc87fecc14323cd60b507cbfee58. JSON-underlaget observerades 18:44:58 UTC och rapporterar 3/3 lyckade repositorier, 0 fel, 53 registrerade källor och adapterevidens för 10/53 (43 utan adapterevidens). Källregistrets separata status är success; registry_status=seed avser fortfarande projektregistret och är inte källregistrets status.
+
+**Life2Taiga liveverifiering:** adaptern för lansstyrelsen.lifetaiga_actions finns i Skog main och returnerar collector_report_complete_for_project_layer. Latest attempt är schemalagd Skog-run [46280881068](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46280881068), completed/success 2026-11-29 15:53 UTC. Den senaste kompletta collector-rapporten är däremot fortfarande daterad 2026-11-17 16:30:27 UTC och anger 339 förväntade/returnerade poster, varav en utan geometri; 1 ny, 0 uppdaterade och 0 borttagna i den rapportobservationen. Detta är inte en ny hämtning av 339 poster den 29 november.
+
+Artifactens rapporterade metadata har jämförts mot filerna på Skog main: latest-report.json blob-SHA d3497355dd2f7c5c1ab52a860e52a9b1b201d9c8, current.json.gz blob-SHA 722061b63e5605a897a0d9507b4ef45e4b6f4ac8 och history/events.jsonl blob-SHA 2711b54948867de49f0355bf7e41c427ccf1dfe9 matchar artifactens metadata. Snapshotinventeringen är uttryckligen metadata-only. Gzip-payloaden laddades inte ned eller omhashades av adaptern; rapporten är inte kryptografiskt bunden till payloaden. Den här kontrollen verifierar därför adapterfunktion och konsistens i Git-trädsmetadata, inte payloadintegritet eller oberoende omräkning av featureinnehållet.
+
+**Avgränsningar:** Life2Taiga är ett projektspecifikt lager (WP_2_Restoration_measures), inte ett fullständigt nationellt register. Posten utan geometri bevaras som attributpost men får inte behandlas som geografiskt lokaliserad. Källattributen visar inte om åtgärder är planerade, pågående eller fysiskt genomförda. Freshness förblir unknown eftersom kadens/tröskel inte är fastställd. Återanvändningsrättigheter och kundvisning är fortsatt obedömda. Ingen källfeature hämtades, inga källrepon skrevs och ingen alert-issue-sidoeffekt kördes.
+
+**Beslut och nästa steg:** PM-027 Life2Taiga-adaptern kan nu markeras som implementation + live inventory-metadata verifierad. Behåll freshness unknown och rättighets-/kundvisningsstatus oförändrade. Nästa konkreta steg är att separat bedöma produktens återanvändningsvillkor och kundvisning samt avgöra om payload-readback/checksum-verifiering behövs; definiera inte freshness före ett dokumenterat uppdateringsintervall. Dashboardens inventeringsräknare ska bygga på artifacten, medan 10/53 inte får beskrivas som 10 källor med verifierad färsk payload.
+
+**Dokumentationsstatus:** denna verifiering registreras i handover. docs/SKOGSKOLL_SOURCE_STATUS.md och docs/SKOGSKOLL_DATA_OVERVIEW.md ändras inte: källåtkomst, källdata och rättighets-/kundvisningsbeslut ändras inte.
+
+## 2026-11-29 – Life2Taiga: rättighetsutredning inledd
+
+Efter liveverifiering av PM-027-adaptern i inventory #62 har den separata rättighetsutredningen påbörjats. Skog main och källposten `lansstyrelsen.lifetaiga_actions` har granskats tillsammans med den befintliga kommersiella användningspolicyn och rättighetsmatrisen.
+
+Länsstyrelsen Västmanlands officiella projektinformation anger att myndigheten koordinerar Life2Taiga, ett samarbete mellan 17 länsstyrelser, Naturvårdsverket och Metsähallitus under 2022–2028. Officiell kontaktväg är `life2taiga@lansstyrelsen.se`. Detta identifierar rätt första kontakt men fastställer inte dataägarskap eller licens för `WP_2_Restoration_measures`, FeatureServer layer 13.
+
+Ny fördjupad granskning: [docs/source-rights-reviews/2026-11-29-life2taiga.md](source-rights-reviews/2026-11-29-life2taiga.md). Den dokumenterar vad som är verifierat, vad som saknas och tio konkreta frågor om dataägare, licens, kommersiell användning, historisk lagring, derivat, kundvisning, redistribution, attribution, tredje mans rättigheter och tekniska villkor.
+
+**Beslut:** rättighetsstatusen förblir gul; kommersiell användning, historisk lagring, derivat och vidare distribution är fortsatt okända. Ingen ny extern publicering, kundvisning eller vidare distribution godkänns. Den publika projektsidan och åtkomst till ArcGIS-tjänsten betraktas inte som en återanvändningslicens. ArcGIS REST-lagermetadata kunde inte hämtas med tillgänglig webbläsaråtkomst; inga slutsatser dras från metadatafält som inte har kunnat läsas.
+
+**Nästa konkreta steg:** skicka den dokumenterade frågelistan till projektkontakten och begär skriftligt svar från behörig dataägare. Verifiera därefter lagermetadata och eventuella partner-/projektavtal innan separata rättighetsbeslut uppdateras. Ändra inte `data-platform/config/sources.yml` till grön status innan datasetsspecifikt underlag finns.
+
+**Dokumentationsstatus:** denna förundersökning ändrar inte källåtkomst, datainsamling, snapshot, freshness eller kundvisning. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` lämnas oförändrade.
+
+
+## 2026-11-29 – PM-027: separat freshness för nationellt avverkningsarkiv mergad
+
+I projektledarrepot `dahlinrobert-lgtm/skogskoll-project-manager-history` har [PR #130](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/130) mergats i `main` 2026-11-29 19:20:43 UTC (merge commit `0676816888b31ade9ec63cf2007d74b0173268f0`). Korrigeringen separerar den registrerade källkadensen `every_6_hours` från nationalarkivets faktiska schema 05:47 UTC den 1:a och 16:e varje månad (`twice_monthly`) och Gräsmyrs manuella pilot.
+
+Nationalarkivets freshness beräknas nu separat med 32 dygns varningsgräns. Den sammansatta källradens freshness är `unknown`; Gräsmyr-pilotens freshness är `not_scheduled`. Dashboarden visar dessa bedömningar separat. Ändringen påverkar inte Skogs källregister, insamlingsflöden, snapshots, historik, rättigheter eller kundvisning.
+
+CI före merge passerade: Project manager tests #46300292339 (143 tester) och Synthetic append-only tests #46300292314 (143 tester); dashboardens JavaScript-syntaxkontroll passerade. Push-kontrollen på merge commit #46300365663 avslutades success.
+
+**Viktig verifieringsgräns:** ingen read-only inventory efter merge har ännu observerats. Senaste inventory som kunde verifieras är #62 (run 46296933846), före ändringen. Den nya freshness-modellen är därför implementation- och CI-verifierad, men ännu inte liveverifierad i inventory-artifact.
+
+**Nästa konkreta steg:** kör `Project manager read-only inventory` från projektledarrepots `main` (utan `manage_alert_issue`), granska artifacten och verifiera att nationalarkivets freshness, källnivåns `unknown` och Gräsmyr-pilotens `not_scheduled` visas separat. Kontrollera samtidigt att inventory är komplett för 3/3 repositorier. Payload-readback och oberoende SHA-256-verifiering är fortsatt utanför adaptern.
+
+## 2026-11-29 – PM-027 liveverifiering av separat freshness, inventory #64
+
+Efter merge av projektledarrepots PR #130 har [Project manager read-only inventory #64](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46300873854) körts från `main` (head `2d999a03b63576b056611b95a7126a0bfa3323c2`). Körningen avslutades success 2026-11-29 19:27:42 UTC. Artifact [15325898165](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46300873854/artifacts/15325898165) har laddats ned och `dashboard-data.json` granskats direkt.
+
+**Inventering:** success, 3/3 repositories och 0 failed. Source registry status success; 53 registrerade källor (16 med operations, 37 utan). PM-027-adaptercoverage är 10/53, med 43 källor utan adapterevidens. Detta är adaptertäckning, inte färsk payloadtäckning.
+
+**Liveverifierat för `skogsstyrelsen.harvest_notifications`:** nationalarkivets separata freshness är `fresh` (`twice_monthly`, 19,26 timmar, varningsgräns 768 timmar/32 dygn); den överordnade källradens freshness är `unknown`; Gräsmyr-pilotens freshness är `not_scheduled` (`manual_on_demand`). Nationalmanifestet avser Sverige, snapshot `20261129T001104Z`, 133 392 poster. Två ID-inventeringar matchar (133 392/133 392), 0 saknade efter retry, 0 dubbletter och 0 oväntade ID:n. Piloten är separat med 165 poster i senaste snapshot 2026-11-22 och påverkar inte nationalarkivets freshness.
+
+**Verifieringsgräns:** artifacten är metadata-only. Gzip-payloaden har inte laddats ned av adaptern eller SHA-256-omräknats (`checksum_verified_by_adapter=false`). Manifestets deklarerade checksumma är inte oberoende payloadverifierad.
+
+**Beslut:** PM-027:s separata freshness-modell är nu liveverifierad i inventory #64. Behåll de tre statusarna separata. Ingen ändring av Skogs källregister, insamling, snapshots, historik, rättigheter, kundvisning eller larm gjordes.
+
+**Nästa konkreta steg:** bedöm om payload-readback och oberoende SHA-256-omräkning ska läggas till som en separat integritetskontroll. Först görs en kostnads-, volym- och åtkomstbedömning. Blanda inte ihop payloadintegritet med manifestkompletthet eller freshness.
+
+## 2026-11-29 – PM-027 #64 klar; nästa steg payloadintegritet
+
+Dokumentations-PR [projektledarrepo #132](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/132) och [Skog #807](https://github.com/dahlinrobert-lgtm/Skog/pull/807) är mergade. PM-027 inventory #64 ([run 46300873854](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/46300873854)) är direkt artifactgranskad: 3/3 repositories, 0 fel; 10/53 källor med adapterevidens och 43 utan. Avverkningsanmälningar: nationalarkivets freshness `fresh`, källradens freshness `unknown`, Gräsmyr-pilotens `not_scheduled`. 133 392 poster och två matchande ID-inventeringar, utan saknade efter retry, dubbletter eller oväntade ID:n.
+
+**Payloadintegritet:** `latest.json.gz` var 104 600 699 byte (99,755 MiB), endast 256 901 byte under GitHubs hårda 100 MiB-gräns. Senaste deltafil var 46 183 byte. PM-029 inventory kör var femte minut i aktiva fönster och varje timme utanför; att läsa latest-payload i varje inventory skulle innebära cirka 451 GB/månad vid nuvarande storlek. Payloadkontroll ska därför inte läggas i PM-collectorn.
+
+Befintliga `scripts/audit_national_archive.py` gör gzip-/JSON-kontroll, full-/delta-rekonstruktion och jämförelse mot latest, men jämför inte faktisk komprimerad filstorlek/SHA-256 med manifestet. `national-archive-readonly-audit.yml` är manuell/PR-triggad, inte data-push-triggad.
+
+**Rekommenderad nästa implementation:** utöka den befintliga read-only-auditen med manifestbaserad byte- och SHA-256-kontroll av `latest.json.gz` och manifestpekad snapshot, behåll kedje-/gzip-audit och lägg till push-trigger på `data/national/**` först efter manuell verifiering. Rapportera integritet separat från completeness/freshness. Full auditens nuvarande checkout omfattar cirka 387 MiB; mät runtime och faktisk överföring.
+
+**Rättighets-/lagringsgräns:** ingen riktig källdata har flyttats till Azure. Den befintliga Azure WORM-kedjan är syntetisk. Permanent historisk lagring och kopiering kräver separat datasetsspecifikt rättighetsbeslut. Ingen insamling, snapshot, historik, PM-adapter eller kundvisning ändras i denna bedömning.
+
+**Nästa konkreta steg:** implementera och testa manifestbaserad checksumma i befintlig read-only-audit och kör en manuell kontroll mot `main`. Därefter kan push-trigger beslutas.
+
+## 2026-11-29 – Nationellt avverkningsarkiv: automatisk audit efter publicering
+
+Efter PR [#810](https://github.com/dahlinrobert-lgtm/Skog/pull/810) mergades dokumentationen av den lyckade manuella main-auditen #25. Nästa steg implementeras i separat branch `feat/national-archive-push-audit`: workflowet `.github/workflows/national-archive-readonly-audit.yml` får en avgränsad `push`-trigger för `main` med path-filter `data/national/**`. Befintlig PR-trigger och `workflow_dispatch` behålls. Behörigheten förblir `contents: read`; inga skrivsteg eller dataändringar införs.
+
+Syftet är att köra samma fullständiga read-only-integritetskontroll efter att nationella arkivdata publicerats på main. PM-027:s metadata-only inventory och femminuterskadens lämnas orörda. Den befintliga auditens runtime och överföring ska observeras i första push-utlösta körningen innan eventuell optimering.
+
+**Verifiering återstår:** PR-kontroller för workflowändringen och efter merge en push-utlöst körning på main. Ingen produktionsverifiering pågår ännu. Källrättigheter, kundvisning, kundavisering, insamling, snapshots och Azure påverkas inte.
+
+## 2026-11-29 – Nationellt avverkningsarkiv: manifestintegritet verifierad på main
+
+Efter merge av PR [#809](https://github.com/dahlinrobert-lgtm/Skog/pull/809) i commit [a8c00564](https://github.com/dahlinrobert-lgtm/Skog/commit/a8c00564c9098e6b89e4e76a4564d45c1485ec4e) kördes den manuella read-only-auditen på `main`: workflow [National harvest archive read-only audit](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/national-archive-readonly-audit.yml), run #25, avslutades `completed/success` enligt användarens rapport 2026-11-29.
+
+Detta slutför den tidigare kvarstående liveverifieringsgrinden efter merge. PR-head-auditen #46309949303 var tidigare godkänd, och den separata manuella körningen #25 bekräftar nu att den mergade implementationen kan köras framgångsrikt från main. Auditen är fortsatt read-only; den kontrollerar manifestdeklarerade byteantal och SHA-256 för `latest_complete_state` och `archive_snapshot`, säkra sökvägar, gzip/JSON samt full-/deltaåterspelning och latest-state-konsistens.
+
+**Verifieringsgräns:** här har endast workflowets slutstatus för run #25 bekräftats från användarens GitHub-notering. Artifactens detaljerade hashvärden, snapshotantal, featureantal och auditfel har inte granskats i denna uppföljning och ska inte anges som verifierade utifrån #25.
+
+**Nästa konkreta steg:** lägg till en avgränsad read-only `push`-trigger för `data/national/**` i `.github/workflows/national-archive-readonly-audit.yml`, samtidigt som `workflow_dispatch` och PR-trigger behålls. Kontrollera triggerns avgränsning, behåll `contents: read`, undvik skriv-/publiceringssteg och verifiera en push-utlöst audit efter merge. Mät faktisk runtime och överföring; auditens fulla checkout omfattar hela nationalarkivet. PM-027:s femminutersinventering ska fortsatt vara metadata-only och ska inte belastas med payload-readback.
+
+Ingen insamling, snapshot, historik, Azure-resurs, källrättighet, kundvisning eller kundavisering ändras av denna verifiering.
+
+## 2026-11-29 – Nationellt avverkningsarkiv: manifestbaserad payloadintegritet i PR
+
+Efter merge av dokumentations-PR #808 har implementationen påbörjats i separat branch `feat/national-archive-manifest-checksums`. Målet är att utöka befintlig read-only-audit, inte PM-inventoryn.
+
+Ändringen lägger till kontroll av manifestets `latest_complete_state` och `archive_snapshot`: latest-referensen måste vara exakt `data/national/latest.json.gz`, arkivreferensen måste peka på senaste daterade gzip-snapshoten, och båda kontrolleras med säkra repo-relativa sökvägar inom `data/national/`, faktisk komprimerad filstorlek och oberoende SHA-256 av gzip-bytes. Kontrollen är read-only och fail-closed. Produktionsauditen kräver manifestet; det separata syntetiska WORM-fixturet använder uttryckligen sitt eget manifestkontrakt och kör endast kedjeauditen. Befintlig gzip/JSON-, delta-kedje- och latest-state-audit behålls. Workflowet får fortsatt endast PR- och manuell trigger i denna PR; automatisk push-trigger avvaktar manuell liveverifiering efter merge.
+
+Tester utökas för giltigt manifest, byte-/hashavvikelse, saknad referens, path traversal, symlink-escape och manifestpekare som inte motsvarar senaste snapshot. PR-head `8003c518b2abd1b5d7ba14baafaa326a4d5d7394` är verifierad: Snapshot storage tests [#46309949338] passerade samtliga 480 tester, customer UI tests [#46309949305] passerade och read-only-audit [#46309949303] avslutades success.
+
+**Avgränsning:** ingen insamling, snapshot, historik, PM-collector, Azure-resurs, kommersiell rätt eller kundvisning ändras.
+
+
+**Liveauditens verifierade resultat (PR-head, oförändrat arkiv från main):**
+- Manifestintegritet `ok`, 0 fel.
+- `latest_complete_state`: 104 600 699 byte; manifestets och den oberoende SHA-256-kontrollens värde matchar: `1d452eb6a4d65f41c83a9f68720186836728b3c70b817ed0e3b623b12068210e`.
+- `archive_snapshot`: 46 183 byte; manifestets och den oberoende SHA-256-kontrollens värde matchar: `866e7a41a0c8102daa5aa2d23321563f9b43666ad204a219a140a0408c599d00`.
+- 4/4 daterade snapshots giltiga (2 fulla, 2 delta), 133 392 features och `latest_matches_last_dated_snapshot=true`.
+- Read-only-audit [Actions #46309949303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46309949303) avslutades success och artifact [15330020357](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46309949303/artifacts/15330020357) laddades upp.
+
+**Avgränsning och nästa steg:** detta är en PR-triggerad körning på PR-head med samma oförändrade arkivdata som main; en separat manuell `workflow_dispatch` mot main återstår efter merge. Automatisk push-trigger är inte aktiverad. Ingen insamling, snapshot, historik, PM-collector, Azure-resurs, rättighet eller kundvisning ändras.
+
+
+## 2026-11-29 – SIS: rotorsak för senare publiceringsfel verifierad
+
+Felsökning mot GitHub Actions-loggarna för Skogsdatalabbets befintliga workflow `.github/workflows/geodata-timeline.yml`:
+
+- Schemalagda run #6 ([45200233833](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45200233833), 2026-11-23) och manuella run #7 ([45907306447](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45907306447), 2026-11-26) passerade beroendeinstallation, tester och `Capture weekly baseline or changes`. Loggarna visar `status=ok` för både Torvkarta och SIS, med jämförbara pixeljämförelser. Båda körningarna föll först i steget `Commit timeline snapshots and events`: push till `main` avvisades med GH013 eftersom repository rules kräver pull request.
+- PR [#682](https://github.com/dahlinrobert-lgtm/Skog/pull/682) ersatte direktpush med `peter-evans/create-pull-request@v7`, på en separat automation-branch och med manuell merge. PR [#683](https://github.com/dahlinrobert-lgtm/Skog/pull/683) innehöll snapshoten och mergades.
+- Manuell run #8 ([45908028278](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/45908028278)) passerade samtliga steg och skapade data-PR #683. Publicerad snapshot `20261126T225821Z` visar Torvkarta och SIS `status=ok`, jämförbar grid och 0 ändrade pixlar i samtliga fyra band. SIS-sample är 80 × 80 × 2 int16 inom Gräsmyrs 1 km × 1 km-fönster.
+
+**Viktig avgränsning:** dessa loggar förklarar GH013-publiceringsfelen i run #6 och #7, inte de äldre misslyckade metadataövervakningsförsök som tidigare dokumenterats för 13–14 november. Dessa äldre försök är ännu inte säkert identifierade och förblir öppna i PM-004. Ändra inte källstatus till fullt verifierad och dra inte slutsatser om nationell rastertäckning.
+
+**Nästa verifiering:** den schemalagda körningen måndag 2026-11-30 04:23 UTC ska bekräfta att schedule-eventet fungerar efter PR-publiceringsfixen och skapar en granskningsbar data-PR. Därefter identifieras de äldre 13–14 november-felen separat och SIS-produktbeskrivningens licens-/erkännandesektion granskas. Ingen nationell rasterhämtning, kundvisning eller rättighetsändring görs.
+
+**Dokumentationsbedömning:** Project Backlog PM-004 och SIS-källans nästa åtgärd uppdateras. `SKOGSKOLL_SOURCE_STATUS.md` behåller försiktig snapshotstatus `metadata_monitoring_needs_repair` tills både äldre fel och schemalagd drift har bedömts. Källans kommersiella och kundvisningsstatus ändras inte.
+
+
+## 2026-11-29 – SIS: äldre laserskanningsmetadatafel identifierade
+
+Återgranskning av Skogsstyrelsens separata nationella metadata-poller, inte SIS ImageServer-rasterflödet:
+
+- Poll-workflow [#10](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43430481162), [#11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43593381790) och [#12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43715274196) (13–15 november) misslyckades när 500 object IDs skickades som HTTP GET i ArcGIS-frågan. Tjänsten svarade HTTP 404 på batchfrågan.
+- Rotorsaken är åtgärdad i main: [247dbe8](https://github.com/dahlinrobert-lgtm/Skog/commit/247dbe81e4ad8a98ea5e552df5018e3cbedcdf8f) använder POST-formdata för stora batchar; [11e1df7](https://github.com/dahlinrobert-lgtm/Skog/commit/11e1df71c6b788329ef22b30d9676cf841b9ba6c) gör shell-pipelinen fail-fast och hanterar tom staging; [5775476](https://github.com/dahlinrobert-lgtm/Skog/commit/57754769c228902dd2ad18a918e12c90de554a0f) ersätter direktpush med PR-publicering.
+- Main innehåller initialt metadata-baseline-arkiv från 2026-11-26: 146 637 features, SHA-256 för kanoniskt innehåll `53946c72a00f21ed7e638203e07898c41622478a00dc55e43eea4481146f95b9`, fil `data/skogsstyrelsen/laser_scan_metadata/snapshots/20261126T162720Z_53946c72a00f.json.gz`. Detta är laserskanningsområdesmetadata, inte SIS-rasterdata.
+- Ingen post-fix-schemakörning för metadata-pollern har kunnat verifieras i Actions-historiken efter 2026-11-15. Baselinefilens publicering bekräftar att en baseline finns, men ersätter inte verifiering av schemalagd drift och PR-flöde.
+
+**Separat SIS/Torvkarta-grind:** geodata-timeline-workflowets schemalagda körning 2026-11-30 04:23 UTC ska fortfarande verifieras för schedule-event, rasterhämtning, jämförbarhet och PR-publicering. Gräsmyr-provet får inte beskrivas som nationell rastertäckning.
+
+**Rättigheter:** SIS-produktbeskrivningens särskilda licens-/erkännandesektion är ännu inte verifierad i fulltext. Behåll därför kommersiell användning och kundvisning i befintligt villkorat läge. Ingen rättighets-, lagrings- eller publiceringsstatus ändras.
+
+
+## 2026-11-30 – PM-031: read-only inventering av backup, återställning och kontinuitet
+
+Read-only-kontrollen av aktuell `main`, lagringsregistret, Azure-konfigurationen, GitHub rulesets och NVR-/polisarkivens runbooks visar följande:
+
+- **NVR:** OneDrive är produktions-/originalplats. En daterad USB-backup från 2026-11-13 omfattar 44 filer och 909 928 362 byte; backupmanifestets SHA-256-kontroller passerade och separat återställningskopia verifierades med 0 saknade, extra eller avvikande filer. En tidigare Google Drive-kopia från 2026-11-10 omfattade 22 filer och 712 774 943 byte och verifierades efter nedladdning. Google Drive-uppladdning/nedladdning är operatörssteg, inte automatiserad. Det finns alltså verifierad återställningsevidens, men ingen bekräftad återkommande backupkadens eller aktuell verifiering av en ny Google Drive-kopia efter 2026-11-10. Se privata `bear-data/docs/nvr-production-baseline-and-operations.md` och `docs/nvr-backup-restore-test-2026-11-09.md`.
+- **Polisens råarkiv i Azure:** `police-events` har en dokumenterad återställningskedja. Fullständig restore-test passerade 2026-11-11 (workflow run [43050217200](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/43050217200)): fyra arkivobjekt, 22 000 parsade poster, 10 000 unika event-ID:n, 0 exakta dubbletter och verifierade rå-/komprimerade SHA-256. Workflowen är read-only mot Azure, kan köras manuellt och är schemalagd kvartalsvis (1 jan/apr/jul/okt). Nästa schemalagda körning är 2027-01-01 05:17 UTC. Testartifact har 30 dagars retention; beständiga rapporthashar och resultat finns i `docs/police-events-raw-storage-plan.md`.
+- **Viltdata i Azure:** containern `viltdata-kill-statistics` och syntetisk write/readback är verifierade, men inga Viltdata-original har laddats upp. Upload är spärrad tills separat rättighetsbesked finns. Kod för upload/audit/restore finns, men ingen live-restore av källdata har genomförts. Denna källa är därför inte en lämplig första restore-kandidat.
+- **Gemensamt Azure-skydd:** verifierad portalstatus 2026-11-23 är blobversionering aktiverad, soft delete 14 dagar för blobbar och containrar, permanent borttagning avstängd. Azure Backup, point-in-time restore, Change Feed och immutability är avstängda. Detta är skydd mot vissa fel/raderingar, inte en oberoende backup eller bevisad återställningsförmåga.
+- **GitHub:** aktiva rulesets för Skog `main` och `skogskoll-project-manager-history/main` blockerar branch-radering och force-push och kräver PR. Skog `main` kräver 0 godkännandegranskningar; historikrepots main kräver också PR men 0 godkännanden. Rulesets skyddar Git-historikens arbetsflöde men är inte en extern backup. Ingen oberoende fullständig backup/restore av Skog-repot eller PM-historikrepot har verifierats. GitHub branch-protection-endpointen för Skog returnerade 403; bedömningen bygger på de läsbara aktiva rulesets, inte på en fullständig branch-protection-inspektion.
+- **Nationellt avverkningsarkiv:** stora snapshots ligger fortfarande i GitHub. Lagringsregistret visar cirka 387 MiB i aktuell trädyta och en latest-fil nära GitHubs hårda 100 MiB-gräns. Separat Azure-arkiv är designat men inte etablerat eller live-verifierat. Bevara nuvarande Git-filer och historik; ingen migrering/radering ingår i PM-031-inventeringen.
+
+**Prioriterad första återställningsövning:** återanvänd det befintliga manuella workflowet `.github/workflows/police-events-azure-restore.yml` för en ny read-only restore av polisarkivet. Det är den tydligaste redan implementerade Azure-kedjan med tidigare lyckat end-to-end-test och verifierbar manifest-/SHA-256-kontroll. Workflow-dispatch kan inte startas via den tillgängliga GitHub-integrationen i denna session; den kan startas manuellt i GitHub Actions eller inväntas vid nästa schemalagda körning 2027-01-01. Inga Azure-objekt, lokala filer, behörigheter eller produktionsdata har ändrats i denna inventering.
+
+**Kvarstående PM-031-gap:** (1) oberoende repo-backup/restore för Skog och projektledarhistorik, (2) aktuell separat verifiering av Google Drive-backupen för NVR, (3) tydlig RPO/RTO och ägare per kritisk dataklass, (4) Azure-restore för eventuella riktiga Viltdata-data först efter rättighetsbesked, och (5) separat beslut om skydd/migrering av det stora nationella avverkningsarkivet.
+
+**Nästa konkreta steg:** genomför polisarkivets manuella restore-test och granska restore-report/artifact mot manifesten; dokumentera ny körning, hashvärden och avvikelser. Därefter inventera oberoende backup/restore för GitHub-repon. PM-031 är inte färdig.
+
+**Dokumentationsstatus:** Documented – read-only-inventeringen och nästa testkandidat registreras här och i `docs/STORAGE_INVENTORY.md`. `docs/SKOGSKOLL_SOURCE_STATUS.md` och `docs/SKOGSKOLL_DATA_OVERVIEW.md` bedöms Assessed – no update required: inga källor, insamlingsflöden, rättigheter eller kundvisningsstatus har ändrats.
+
+
+## 15. Produktversioner och releaseplan (2026-11-30)
+
+Produktens versionsmodell finns i [docs/PRODUCT_RELEASE_ROADMAP.md](PRODUCT_RELEASE_ROADMAP.md). Den skiljer mellan Skogs dataplattform och Skogskolls kundprodukt, gemensam produktkärna och stegvisa moduler, produktprioritet A/B/C, källroll, modul, planerad release och teknisk/rättslig beredskap.
+
+v1.0 är planerad med skogsägaren som första lanseringsprofil och en gemensam bevakningskärna. Avverkningsanmälningar är första obligatoriska källan i den föreslagna v1.0-modulen; Samråd är planerat som valfri/kompletterande händelsetyp. Manuell geometri ska kunna användas om Fastighetsindelning Direkt inte är tillgänglig eller rättighetsmässigt klar. v1.1–v1.5 är planeringshypoteser, inte tidsatta åtaganden.
+
+Källregistret har kompletterats med `product_priority`, `product_role`, `product_modules`, `target_release`, `release_criticality` och `release_status`. Dessa fält ersätter inte befintlig `status`, `operations`, `rights`, `provenance` eller complianceinformation. Se `data-platform/README.md` och `data-platform/scripts/validate_source_registry.py`.
+
+Klassificeringen omfattar 54 poster. Ortnamn är nu registrerad som `lantmateriet.ortnamn`; Rovbase och Brottsplatskartan är separata kandidatspår som ännu saknar egna poster. Överlappande ÄFO- och Vindbrukskollen-poster ska utredas innan konsolidering. Releaseplacering är inte ett tekniskt eller juridiskt klartecken.
+
+
+## 2026-11-30 – Skogssikt v1.0: verifierbar nulägesbild och nästa grind
+
+Den verifierbara kravbilden finns i [SKOGSSIKT_V1_SPECIFICATION.md](SKOGSSIKT_V1_SPECIFICATION.md), med kodbaserad inventering i [SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md](SKOGSSIKT_V1_IMPLEMENTATION_AUDIT.md).
+
+### Mergad implementation
+
+- PR #828 är mergad i `main` i commit `7f23a8f2ef9e591ac0e950894340e798f28d0131`.
+- Customer UI tests #634 och Skogskoll source probe #324 passerade på PR-head `50bdaed4d7e33ce13f5111e0ab80a98f83bfebb0`.
+- PR #829, som uppdaterade dokumentationen efter #828, är mergad i commit `7e7619431a8ea90f411a200986a31a77716b1475`.
+- Kundklienten har Supabase JS 2.86.0, e-post/lösenords-auth, sessionsåterställning och autentiserad CRUD via `skogskoll/src/watch-area-repository.mjs`.
+- Bevakningsområden använder befintlig `watch_areas`, migration 006 och ägar-RLS. `user_id` hämtas från auth-sessionen. Ingen service-role-nyckel finns i klienten.
+
+### Kvarvarande verifieringsgrindar
+
+- Supabase Dashboard: Email-provider/signup, Site URL, redirect allowlist och e-postbekräftelse.
+- Live signup/login/logout och faktisk CRUD i `skogskoll-test`.
+- Två separata riktiga konton som verifierar att A inte kan läsa, uppdatera eller ta bort B:s områden (och omvänt).
+- UI-stöd för paus/återaktivering av bevakningsområde och bättre hantering av session-/nätverksfel.
+- Kundkartan är ännu inte implementerad; "Visa i kartan" är en statusplatshållare.
+- Dag-för-dag-flöde och historik är fortfarande frånkopplade. Lokal syntetisk preview och lokala aviseringspreferenser är inte kunddata.
+- Worker har bounded scan, checkpoints, atomiska sidcommits och snapshot-envelope, men den manuella körvägen är opt-in och inte schemalagd. Ingen verifierad kedja går från komplett nationellt uttag till kundfeed.
+- Migration 004:s PostGIS-RPC matchar current-state-observationer och skapar inte kundhändelser. Historisk feed kräver en server-side läsmodell som återanvänder befintlig `source_observation_history` och `snapshot_envelopes`.
+- Källstatusrapporten anger 0 källor uttryckligen godkända för kundvisning. Skogsstyrelsens avverkningsanmälningar väntar på lagerkontroll. Ingen verklig avverkningsanmälan får visas eller aviseras före separat dokumenterat rättighetsbeslut.
+
+### E-postbeslut
+
+Google Workspace Business Starter är valt som framtida e-postlösning för `skogssikt.se`, men abonnemanget ska inte aktiveras förrän v1.0 närmar sig lansering. DNS/MX ska lämnas orörda tills dess.
+
+### Nästa konkreta arbetssteg
+
+1. Kontrollera Supabase Dashboard enligt `SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
+2. Genomför live auth och tvåkontostest inklusive CRUD och ägarisolering.
+3. Komplettera tester/UI för paus/återaktivering och fel-/sessionstillstånd.
+4. Jämför därefter den befintliga nationella manifestkedjan med Skogskolls worker och snapshot-envelope. Välj återanvändning/adapter innan någon ny pipeline eller feedkod byggs.
+
+Ingen källvisning, kundavisering, produktionsingestion eller DNS-ändring aktiveras av dokumentationsarbetet.
+
+
+## 2026-11-30 – Supabase Auth Dashboard manuellt verifierad
+
+Projektet `skogskoll-test` har kontrollerats visuellt i Supabase Dashboard. Se `docs/SKOGSKOLL_SUPABASE_AUTH_SETUP.md`.
+
+**Verifierade Dashboard-värden:**
+- Email-provider enabled.
+- Allow new users to sign up enabled.
+- Confirm email enabled.
+- Secure email change enabled.
+- Minimum password length 8.
+- Magic links/email OTP enabled.
+- Manual linking och anonymous sign-ins disabled.
+- Site URL och Redirect URL båda satta till `https://dahlinrobert-lgtm.github.io/Skog/skogskoll/`.
+
+Detta är en manuell visuell kontroll av konfigurationsvärden, inte ett liveprov av mejlleverans, bekräftelselänk, session eller databasåtkomst. Ingen användare har registrerats i denna kontroll och inga bevakningsområden har skapats.
+
+**Nästa konkreta steg:** genomför en kontrollerad registrering med en testadress som användaren har åtkomst till. Bekräfta att mejlet kommer fram, öppna länken och kontrollera att den landar på kundsidan. Logga därefter in och testa att en bevakning kan skapas, listas, uppdateras och tas bort. Efter första kontot skapas ett separat andra testkonto för RLS-isolering. Dela aldrig lösenord eller engångskoder i chatten.
+
+
+## 2026-11-30 – Auth-formulär: validering före Supabase-anrop
+
+Efter att den nya kundsidan publicerats visade användarens skärmbild feltexten `Anonymous sign-ins are disabled` vid registrering och tomma e-post-/lösenordsfält. Dashboard hade tidigare verifierats med Email-provider och signup aktiverade, Confirm email aktiverat och anonymous sign-ins avstängt.
+
+Kodgranskningen visade att fälten låg utanför ett HTML `form`; `required`-attributen gav därför ingen inbyggd formulärvalidering innan knappens JavaScript-handler kördes. PR #835 är mergad i `main` i commit `d1329318e3cce233349b2ecb16a5780f96a5f0be`. Den publicerade kundsidan validerar nu e-post och lösenord före signup/login. Valideringen kräver en rimligt formaterad e-postadress och minst 8 tecken i lösenordet. Anonym inloggning förblir avstängd.
+
+**Verifierat efter merge:** Customer UI tests #643 passerade, Skogskoll source probe #327 passerade och GitHub Pages deployment passerade på merge commit `d1329318e3cce233349b2ecb16a5780f96a5f0be`.
+
+**Nästa steg:** prova live-registrering på den publicerade kundsidan med en testadress som användaren har åtkomst till och ett lösenord på minst 8 tecken. Bekräfta mejlet, öppna länken och testa inloggning. Testa därefter CRUD för bevakningsområden och tvåkontos-RLS. CI och Pages-deploy verifierar inte live-mejlleverans, session eller RLS. Om Supabase returnerar fel med ifyllda uppgifter, samla exakt feltext; ändra inte anonymous sign-ins som workaround.
+
+
+## 2026-11-30 – Auth-validering mergad och CI/Pages verifierade
+
+PR #835 (`fix: validate Skogskoll auth inputs before Supabase calls`) är mergad i `main`, merge commit `d1329318e3cce233349b2ecb16a5780f96a5f0be`.
+
+Verifierade körningar på merge commit:
+- Customer UI tests #643: success.
+- Skogskoll source probe #327: success.
+- GitHub Pages deployment: success.
+
+Testet kontrollerar nu den publicerade kundsidan i `docs/skogskoll/index.html`, inklusive Auth-fälten och valideringsflödet. Det kontrollerar även att publicerad kundsida innehåller förväntad Auth-/bevakningsintegration utan att kräva byte-identitet med källfilen.
+
+**Kvar:** live-registrering med en riktig testadress, mottagning och öppning av bekräftelsemejl, login/session, bevakningsområdenas CRUD och tvåkontos-RLS. CI/Pages-resultaten verifierar inte dessa live-egenskaper. Anonymous sign-ins ska fortsatt vara avstängt.
+
+
+## 2026-11-30 – Första liveprov av Supabase Auth genomfört
+
+Användaren har genomfört registrering med sin egen e-postadress i den publicerade Skogskoll-sidan. Bekräftelsemejl från Supabase Auth (`noreply@mail.app.supabase.io`) kom fram. Användaren kunde därefter skapa konto och logga in; kundsidan visade inloggad session. Detta verifierar ett första end-to-end-prov av signup, e-postleverans, bekräftelse och login i testprojektet.
+
+**Inte ännu verifierat:** bevakningsområdenas live CRUD, session restore efter omladdning/ny webbläsarsession samt tvåkontos-RLS-isolering.
+
+**E-post inför produktion:** nuvarande Supabase-standardavsändare är endast testlösning. Före extern pilot/produktion ska Supabase Auth konfigureras med custom SMTP och en verifierad avsändare på `skogssikt.se`, föreslaget `service@skogssikt.se`. Konfigurera SPF, DKIM och DMARC enligt vald leverantör. Google Workspace Business Starter är fortsatt planerad för mänsklig e-post och ska inte aktiveras förrän v1.0 närmar sig lansering. Välj separat transaktionell e-postleverantör för Auth-utskick; aktivera inte DNS/MX eller SMTP förrän leverantör och lanseringsfönster är beslutade.
+
+
+## 2026-11-30 – Första liveprov av bevakningsområde: skapa och lista
+
+Efter lyckad Auth-registrering/inloggning har användaren skapat ett cirkulärt bevakningsområde i den publicerade Skogskoll-kundsidan. Skärmbild visar området i listan "Mina bevakningsområden" och kundsidans text anger att områdena hämtas från kontot i testdatabasen. Testobjektets namn i skärmbilden är `dfgfd`, radie 5 km, koordinater cirka 63.74646, 19.66455.
+
+**Verifierat av användarens liveprov:** inloggat konto kan skapa ett bevakningsområde och det visas i kontots bevakningslista från testdatabasen.
+
+**Inte ännu verifierat:** att posten finns kvar efter omladdning/ny session, uppdatering, borttagning samt tvåkontos-RLS-isolering. Nästa steg är att ladda om sidan och kontrollera att området finns kvar. Därefter testas redigering och borttagning innan separat konto B används för ägarisolering.
+
+
+## 2026-11-30 – Redigering och kartvisning implementerade (PR #840)
+
+Användaren rapporterade att "Redigera" inte fungerade och "Visa i kartan" inte visade någon karta. Kodgranskning bekräftade att kartfunktionen var en placeholder och att redigeringsläget saknade tydlig UI-återkoppling.
+
+**Åtgärd:** PR [#840](https://github.com/dahlinrobert-lgtm/Skog/pull/840) är mergad till main 2026-11-30, merge commit `d1054d5734859079a5cb113a92372b55ab624418`.
+- Redigeringsläge visar "Spara ändringar" och "Avbryt redigering".
+- Kundkarta implementerad med Leaflet och OpenStreetMap för cirklar och GeoJSON Polygon/MultiPolygon.
+- Kartan stannar i Skogskolls kundvy; interna Skog-sidor öppnas inte.
+- UI-tester uppdaterade.
+
+**CI verifierad:** Customer UI tests #654 och Skogskoll source probe #331 avslutades med success på PR-head `75debec35a5495a95cf9894c5dcaafe2ce014bb8`.
+
+**Återstår live-verifiering efter Pages-publicering:** testa uppdatering av namn/område och kontrollera persistens efter omladdning, testa att kartan faktiskt laddar och visar rätt cirkel/polygon, samt verifiera borttagning. Tvåkontos-RLS är fortsatt inte testad. Skärmbilden före korrigeringen visade endast webbläsarens borttagningsdialog, inte slutförd borttagning.
+
+
+
+## 2026-11-30 – Liveprov: uppdatering och namnvalidering för bevakningsområde
+
+Användaren testade redigering av ett befintligt cirkulärt bevakningsområde efter PR #840:
+- Gick in i redigeringsläge; formuläret visade befintligt namn, koordinater och radie samt knapparna "Spara ändringar" och "Avbryt redigering".
+- Ändrade namnet till `ändrad område`. Kundsidan visade därefter posten med det nya namnet och statusmeddelandet "Ändringarna har sparats i ditt konto." Detta är ett lyckat liveprov av uppdateringsanropet.
+- Testade även att spara utan namn och med endast blanksteg. Kundsidan avvisade båda och visade "Kunde inte spara bevakningen: Ange ett namn på bevakningen." Ingen tom/blank namnpost skapades enligt visad återkoppling.
+
+**Verifierat live hittills:** skapa, lista, återläsning efter sidomladdning, uppdatering av namn samt validering av tomt/blankt namn.
+
+**Kvar:** kontrollera uppdaterat namn efter sidomladdning, testa faktisk kartvisning efter PR #840, slutföra borttagning och verifiera tvåkontos-RLS. Borttagning är fortfarande inte bekräftad; tidigare skärmbild visade endast bekräftelsedialogen.
+
+
+## 2026-11-30 – Kundkarta: korrigering mergad, liveprov återstår
+
+Användaren testade "Visa i kartan" efter PR #840. Kartan visades inte; kundsidan rapporterade `can't access property "layerPointToLatLng", this._map is undefined`.
+
+Kodgranskning visade att Leaflet laddades som ESM via esm.sh och kartan skapades utan initialt kartläge innan lager lades till. PR [#843](https://github.com/dahlinrobert-lgtm/Skog/pull/843) är nu mergad till main 2026-11-30, merge commit `8a420bf64d934739c1c572c04984e3bff44edff5`.
+
+Korrigeringen:
+- laddar Leaflet 1.9.4 via officiellt UMD-script
+- återanvänder `window.L` eller laddar scriptet en gång
+- initierar kartan med center och zoom innan tile-/geometrilager läggs till
+- visar cirklar och GeoJSON Polygon/MultiPolygon och uppdaterar kartans storlek efter visning.
+
+**CI verifierad:** Customer UI tests #660 och Skogskoll source probe #333 = success på PR-head `f3b776b8727e69ad7d66bd854dcff8c75fd849a7`.
+
+**Återstår live-verifiering:** användaren behöver efter GitHub Pages-publicering klicka "Visa i kartan" för det sparade området och bekräfta att kartunderlag och 5 km-cirkel visas på rätt plats. Om kartan fortfarande misslyckas behövs den nya feltexten/skärmbilden. Uppdatering av namn och tom/blank namnvalidering är live-verifierade; kartvisning är ännu inte verifierad. Slutförd borttagning och tvåkontos-RLS återstår.
+Användaren testade "Visa i kartan" efter PR #840. Kartan visades inte; kundsidan rapporterade `can't access property "layerPointToLatLng", this._map is undefined`.
+
+Kodgranskning visar att kundsidan laddade Leaflet som ESM via esm.sh och skapade kartinstansen utan ett initialt kartläge (`L.map("customerMap")`) innan cirkel/polygon och kartlager lades till. Felet uppträder i Leaflet vid kart-/lagerinitiering. Orsaken är ännu inte live-verifierad isolerat, men implementationen ändras för att använda Leaflets officiella UMD-script och initiera kartan med `setView(initialCenter, 10)` innan lager läggs till.
+
+PR under arbete: `fix/skogskoll-leaflet-map-initialization`. Den uppdaterar både källsidan och publicerade Pages-sidan samt UI-testet. Vänta på CI och Pages-publicering och upprepa därefter live-testet. Uppdatering av bevakning och namnvalidering är live-verifierade; kartvisning är ännu inte verifierad.
+
+## 2026-11-30 – Liveverifierad kundkarta efter PR #843
+
+Användaren har efter publicering testat "Visa i kartan" för bevakningsområdet `ändrad område`. Skärmbilden visar att OpenStreetMap-underlaget laddas, att Leaflet-kartan visas och att bevakningsområdet återges som en cirkel. Kartans statusrad anger `Visar: ändrad område. Kartunderlag © OpenStreetMap.`
+
+Detta verifierar att kartvisningen fungerar i den publicerade kundmiljön efter PR #843. Tidigare Leaflet-felet `this._map is undefined` är därmed löst i det testade cirkelfallet.
+
+**Liveverifierat hittills:** skapa/lista, redigera och spara namn, avvisa tomt/blankt namn samt visa ett cirkulärt bevakningsområde på kundkartan.
+
+**Kvar före kundpilot:** verifiera att uppdaterat namn finns kvar efter omladdning (om inte redan separat bekräftat), slutförd borttagning samt tvåkontos-RLS: konto B ska inte kunna läsa, ändra eller ta bort konto A:s bevakningsområden. Test av polygon på kundkartan är inte dokumenterat som livegenomfört.
+
+
+## 2026-11-30 – Kundkarta rensas vid borttagning av bevakningsområde
+
+Användaren live-testade borttagning av bevakningsområdet och observerade att posten försvann ur listan och förblev borta efter sidomladdning, men att den redan renderade Leaflet-cirkeln låg kvar tills omladdning. Kodgranskning av `docs/skogskoll/index.html` bekräftade att borttagningsflödet uppdaterade Supabase och listan men inte det separata `customerMapLayer`.
+
+PR [#846](https://github.com/dahlinrobert-lgtm/Skog/pull/846) är mergad 2026-11-30 i main, merge commit `e45b809a4d772003b3c178245118ce0814c4bf55`. Ändringen håller reda på ID:t för det område som visas på kartan och tar bort enbart det lagret efter bekräftad databasborttagning. Om ett annat område visas påverkas inte kartan. Kartstatusen visar att området tagits bort och kartan uppdaterats. Fel vid databasborttagning behåller kartan; fel vid omläsning av listan skiljs från själva borttagningen.
+
+Regressionstest finns för både källsidan och publicerad kundsida. Main-kontrollerna för build, deploy, customer UI tests, probe och report-build-status rapporterades success. Liveverifiering efter Pages-publicering är fortfarande separat från CI-verifieringen. Ingen databasmodell, RLS-policy eller ingestion ändrades.
+
+
+## 2026-11-30 – Lantmäteriet Ortnamn och kommunmedveten ortssökning
+
+Användaren vill kunna söka fram en ort i Skogskolls bevakningsformulär, gärna genom att först välja kommun och därefter ortnamn. Samma ortnamn kan förekomma i flera kommuner och flera ortnamnsposter kan finnas inom samma kommun.
+
+**GitHub main kontrollerad:** `docs/AI_HANDOVER.md`, `docs/SKOGSKOLL_SOURCE_STATUS.md`, `docs/SKOGSKOLL_DATA_OVERVIEW.md`. PR #847 är mergad 2026-11-30 kl. 21:55:20 UTC i commit `c2bb2380c845135b5cb2978adf0397f8210f4610`.
+
+**Rättighetsgranskning:** Ortnamn Nedladdning, vektor omfattas av CC BY 4.0 enligt Lantmäteriets användningsvillkor för värdefulla datamängder (DNR LM2025/009266, version 1.0). Kommersiell användning, bearbetning och spridning är tillåten med produktnamn, ©Lantmäteriet, uppgift om bearbetning och CC BY 4.0. Bedömningen gäller endast Ortnamn-produkten.
+
+**Implementation i PR #847:**
+- `skogskoll/src/ortnamn-search.mjs`: ren domänmodul för accentokänslig sökning, kommunlista, kommunfiltrering, dubbletthantering och explicita tillstånd `choose_municipality`, `choose_place`, `ready` och `no_results`.
+- `skogskoll/tests/ortnamn-search.test.mjs`: 11 syntetiska regressionstester; lokal körning passerade 11/11.
+- Modulen accepterar bara WGS84-koordinater. Backend måste transformera EPSG:3006 till EPSG:4326. Den använder inte `lopnummer` eller `source_row_index` som beständig identitet.
+
+**Ny verifiering av källdata 2026-11-30:**
+- OneDrive ZIP hämtad read-only: `Skogskoll/lantmateriet/ortnamn/source-2026-11-13/ortnamn_se.zip`, 58 553 634 byte, SHA-256 `dced7cba816d84596dddb1c5721acfa1757967ff6dfab433fb1cfa2efc29718c`.
+- Extraherad GeoPackage: 156 000 256 byte, SHA-256 `3a3d26bc3ec95142f47208cc6afaff45a70e5ee04417f770d058777a5465a92d`.
+- Read-only-inspektion: 990 073 Point-objekt, EPSG:3006, 290 unika kommunkoder (alla fyrsiffriga, inga null), 13 råa `detaljtyp`-värden, 0 null/tomma/ogiltiga geometrier.
+- Fullständigt Luleå-urval (`kommunkod=2580`): 6 239 poster; Notviken förekommer i 10 poster med olika detaljtyper, Södra Sunderbyn i 2. Ett äldre avgränsat namnträffsutdrag visade 6 Notviken-poster; det var inte hela kommunens namnmatchning.
+- SCB:s officiella kommunförteckning 2026 är versionerad i `data-platform/reference/municipality_codes_scb_2026.csv` (290 poster, CC0). Kommunkodsmängden matchar exakt de 290 koderna i Ortnamn-filen; inga saknade eller extra koder.
+- `scripts/build_ortnamn_search_index.py` bygger gzip-komprimerade per-kommunpartitioner med WGS84-koordinater, SCB-namn och manifest. Syntetiska tester finns i `tests/test_build_ortnamn_search_index.py`.
+
+**Viktiga begränsningar och kvarstående arbete:**
+1. Källfilen ligger kvar i OneDrive; varken GeoPackage eller byggt sökindex ska checkas in i GitHub eller publiceras i Pages.
+2. Full körning av `scripts/build_ortnamn_search_index.py` är verifierad lokalt: 290 partitioner, 990 073 poster, 14 180 154 byte komprimerad partitiondata och manifest-SHA-256 `b0f7f0d6244f84dddd3237f4df5ef3f773290736aed46ad57984ec74f9dc8a10`. Fem syntetiska tester passerade 5/5. Luleå-partitionen innehåller 6 239 poster; Notviken förekommer i 10 poster och Södra Sunderbyn i 2.
+3. Indexet är endast en lokal arbetsartefakt och har inte laddats upp till Azure/OneDrive. Välj privat server-side lagring/API efter arkitektur- och kostnadsbedömning. Ingen endpoint eller hosting har ännu aktiverats.
+4. Integrera därefter kommunväljare och ortnamnsautocomplete i både `skogskoll/index.html` och `docs/skogskoll/index.html`. Visa Lantmäteriet-attribution och markera att punkten är kartografisk textplacering; låt användaren justera punkten innan bevakningen sparas.
+5. Verifiera att befintlig radie-/Supabase-logik fungerar oförändrad och testa på mobil samt publicerad Pages.
+
+**Status efter merge:** PR #847 är mergad i commit `c2bb2380c845135b5cb2978adf0397f8210f4610`. PR #848 är också mergad 2026-11-30 i commit `2ed6d7128a954bfe1ddbf1e3de8ca2a5578d23bb`; den tillför SCB-crosswalk och indexbyggare. PR #727 är mergad i commit `eef97bb0c232bde68319ec99632ed1341c402d11`. Kund-UI, serverendpoint och publicering är ännu inte implementerade.
+
+**Åtkomstnotering:** OneDrive-fetchen av den extraherade 156 MB GeoPackage-filen överskred connectorns gräns på 100 MiB, men original-ZIP-filen på 58,6 MB kunde hämtas via dess WebDAV-länk. Detta är inte ett kvarstående 403/behörighetsproblem.
+
+## 2026-11-30 – Ortnamn privat Storage: testbucket skapad
+
+Efter PR #850 skapades den privata Storage-bucketen `reference-data` i `skogskoll-test` via migration `create_private_reference_data_bucket` (version `20261130223123`). Liveverifiering: bucket finns, `public=false`, tillåtna MIME-typer är JSON och gzip, ingen filstorleksgräns är satt. `storage.objects` saknar policies; inga direkta klientoperationer har beviljats. Luleå-testartefakten har därefter byggts från den befintliga OneDrive-exporten `ortnamn-lulea-2580.csv` (6 239 rader; exportens kontrollrapport anger samma antal). Den gzip-komprimerade JSON-partitionen är 89 091 byte, SHA-256 `77f9b5c5d0369a9919422fd0ab3fe373ff48d16fd4e866833a88675873a45785`; paketet `ortnamn-lulea-test-upload.zip` är 90 234 byte, SHA-256 `7e9d556175cb5db7ca1afa1a67a09a417adc8529e4a2013c998d5cc971229379`. Gzip-roundtrip, JSON, postantal, koordinatintervall och checksumma är verifierade. Detta är en separat testbuild från CSV-exporten, inte en ny full körning av GeoPackage-buildern. Paketet är ännu inte uppladdat och ingen Edge Function har skapats. Supabase dokumentation bekräftar att privata buckets skyddas av RLS och att serverns service key kringgår RLS; den ska därför endast användas i Edge Function efter separat JWT-verifiering.
+
+**Viktig path-korrigering:** byggskriptet skapar `manifest.json` och `places/<kommunkod>.json.gz`, inte `municipalities/<kommunkod>.json.gz`. Testobjektets avsedda sökväg ska därför vara `ortnamn/<index-version>/places/2580.json.gz`.
+
+## 2026-11-30 – Ortnamn privat Storage/Edge Function: liveinventering och nästa steg
+
+Supabase-integrationen har verifierat det aktiva testprojektet `skogskoll-test` (ref `jdfekakdxmltaccslrkp`, `eu-west-1`, PostgreSQL 17.12). Efter bucketmigreringen finns en privat bucket `reference-data`; 0 Edge Functions finns och inga objekt har laddats upp. Befintliga kund-, observations- och historiktabeller ska inte återanvändas för ortnamnsposter.
+
+Supabase Security Advisor rapporterar kritisk RLS-avvikelse på `public.spatial_ref_sys` samt varningar för publikt exekverbara SECURITY DEFINER-funktioner. Detta är separat säkerhetsarbete och får inte auto-remedieras utan konsekvens-/policybedömning.
+
+**Nästa konkreta steg:** ladda upp `manifest.json` och `places/2580.json.gz` från paketet till `reference-data/ortnamn/20261130-lulea-test/` via Supabase Dashboard (ingen Storage-uploadfunktion finns i den anslutna Supabase-integrationen). Läs tillbaka objekten och verifiera SHA-256. Därefter implementeras och testas Edge Function innan deployment. Verifiera SHA-256, anon-denial, autentiserad läsning, sökresultat/dubbletter och global sökprestanda innan hela indexet eller kund-UI ansluts. Se `SKOGSKOLL_WEB_ARCHITECTURE.md` avsnitt 13 och den separata prototypbeskrivningen när den skapats.
+
+## 2026-12-01 – SLU Artdatabanken / Species Observations inventerad
+
+Ny källpost `slu.species_observations` och dokumentet [docs/slu-artdatabanken-artobservations.md](slu-artdatabanken-artobservations.md) beskriver SOS-API:t, SLU:s datasetlista, datamodell, GDPR-/skyddsklassningsgrindar och snapshotprioritering.
+
+SLU:s skriftliga svar i ärende `#SLU[1003]:32533` (återgivet av användaren 2026-12-01) anger att separat skriftligt godkännande inte krävs utöver ordinarie API-villkor för den beskrivna användningen. SLU anger samtidigt att GDPR-ansvaret tills vidare ligger hos API-användaren. Detta är inte ett generellt tillstånd att distribuera rådata; datasetens egna licenser, villkor, känsliga fynd och personuppgifter ska hanteras separat.
+
+**Snapshotbedömning:** Artportalen är förstahandskandidat för daglig ändringsdelta via `SearchByCursor` sorterad på `modified` och `modifiedDate`-filter. Full daglig nationell nedladdning rekommenderas inte. iNaturalist Sverige och Biologg är kandidater för tätare delta men behöver 30 dagars read-only ändringstaktsmätning. Övriga övervaknings-/vattenmiljödataset bör initialt veckovis/månadsvis; inventerings-/samlingsdataset månadsvis/kvartalsvis eller vid publicerad batch. Faktisk ändringstakt är ännu inte uppmätt.
+
+**Viktigt:** SOS:s dokumenterade `Minimum`-fältset innehåller `recordedBy` och `reportedBy`; därför krävs explicit fältallowlist och filtrering av identifierande fritext/projekt/mediafält före beständig lagring. Pseudonymisering är inte liktydigt med anonymisering. Skyddsklassade fynd och koordinater får inte kringgås.
+
+**Nästa konkreta steg:** spara originalmejlet och ordinarie API-villkor som rättighetsevidens; kontrollera API-prenumeration/nyckel; gör en read-only provhämtning för Artportalen och inspektera fält/licensmetadata. Kör därefter 30 dagars mätning av ändringar för Artportalen, iNaturalist Sverige och Biologg innan kadens och produktionssnapshot fastställs. Ingen kundvisning eller avisering före godkända GDPR-/källrättighetsgrindar.
+
+
+## 2026-12-01 – Ortnamn Edge Function deployad till Supabase testprojekt
+
+- Efter ny kontroll av de tre styrande dokumenten från GitHub main och liveinventering av Supabase-projektet `skogskoll-test` (`jdfekakdxmltaccslrkp`, region `eu-west-1`, `ACTIVE_HEALTHY`) deployades `search-ortnamn`.
+- Supabase före deployment rapporterade inga Edge Functions. Deployment skapade funktionens version 1, status `ACTIVE`, med `verify_jwt=true`.
+- Deployad filuppsättning: `index.ts`, `_shared/search-ortnamn-handler.mjs`, `_shared/ortnamn-search.mjs`. Entry point importerar den delade handlern med korrekt relativ sökväg `./_shared/...`.
+- Efter deployment hämtades funktionen tillbaka från Supabase. Metadata och samtliga tre deployade filers innehåll verifierades mot GitHub main. Detta bekräftar att rätt kodversion finns i projektet.
+- **Inte verifierat ännu:** live-anrop med giltig användarsession, Auth-/Storage-integrationen, faktisk sökträff, CORS från en tillåten webborigin, och felhantering under verklig drift. Webbläsarklient är fortfarande inte ansluten. Ingen kundlansering.
+- Supabase dokumentation bekräftar att Edge Functions har standardvariablerna `SUPABASE_URL`, `SUPABASE_ANON_KEY` och `SUPABASE_SERVICE_ROLE_KEY` tillgängliga i legacy-key-konfigurationen. Koden använder dessa. Nyckelvärden har inte lästs ut eller skrivits till dokumentation.
+- CORS-allowlist `ORTNAMN_ALLOWED_ORIGINS` är ännu inte konfigurerad/verifierad. Funktionen avvisar alla requests med en Origin-header som inte finns i allowlisten. Sätt inte wildcard; ange endast den faktiska kundappens origin när den är beslutad.
+- Supabase Security Issues-kontrollen visar befintliga projektvarningar: RLS avstängt på `public.spatial_ref_sys` (critical), fyra SECURITY DEFINER-funktioner exekverbara för anon/authenticated, läckta lösenords-skydd avstängt, PostGIS i public och tre funktioner med muterbar search_path. Dessa är separata befintliga databasfrågor och ändrades inte i denna uppgift.
+- Nästa steg: fastställ tillåten origin, kontrollera att nödvändiga servermiljövariabler finns utan att exponera värden, kör live-smoketester med anonym/ogiltig/giltig JWT samt index-/Storage-fel, mät svarstid och minnesanvändning. Därefter dokumentera resultat och först senare anslut kund-UI.
+
+
+## 2026-12-01 – SLU Nature data: systematiska artobservationer inventerade
+
+Kompletterande inventering finns i [docs/slu-artdatabanken-artobservations.md](slu-artdatabanken-artobservations.md), avsnitt 2.4. SLU beskriver Nature data – systematic species observations API som ett öppet REST-API för systematiska artobservationer inom Nationella datavärdskapet Naturdata. API:t söker på tre objekttyper: datasetmetadata, inventeringstillfällen (events) och artobservationer (occurrences), enligt DPS Naturdata – Systematiska artobservationer. SLU anger att samma produktprenumeration *Species Observations – multiple data resources* omfattar både SOS och Nature data.
+
+**Analytisk skillnad:** SOS/Artportalen används för breda observationssökningar, medan Nature data ger systematisk inventeringskontext och eventrelationer. Bevara dataset → event → occurrence. Jämför inte eller summera antal mellan program utan metod-, lokal- och insatskontroll. Fågel-/fjärilsdatavärdskapets information anger att data huvudsakligen består av antal individer vid en lokal och ett tillfälle; vissa dataset innehåller även ålder, kön, beteende eller väder.
+
+SLU:s datavärdskapssidor anger CC0 för data publicerade inom datavärdskapet, men datasetets faktiska omfattning, rättighetsmetadata och skyddade uppgifter ska verifieras per API-respons. Skyddsklass 4+ publiceras inte i öppna fågel-/fjärils-API:t enligt datavärdskapets information; vissa lokaler har diffuserade koordinater.
+
+**Snapshotförslag:** metadata-/datasetkatalog månadsvis; innehåll kvartalsvis eller efter publicerad batch, tills faktisk ändringstakt är uppmätt. Inget API-anrop, API-nyckeltest eller snapshot har genomförts. Exakta operation paths, paginering, ID-semantik, aktuella dataset och DPS-fält behöver verifieras i en read-only probe.
+
+**Nästa steg:** bekräfta att API-prenumerationen och nyckeln för *Species Observations – multiple data resources* finns; därefter läs API-definitionen i portalen och genomför en liten read-only probe av datasetkatalogen, följt av ett dataset → events → occurrences-urval. Spara råsvar, metadata, scope och antal utan att aktivera produktionsimport eller kundvisning.
+
+
+
+## 2026-12-01 – SLU Nature data: första autentiserade datasetkatalog-proben
+
+Användaren genomförde en manuell, read-only begäran i SLU:s API-portal mot `POST https://api.artdatabanken.se/data-stewardship-api/v1/datasets` med `skip=0`, `take=5`, tomt `exportMode` och JSON-body `{}`. API:t svarade `HTTP 200 OK` med `count=5` och `totalCount=31`. Detta verifierar att den valda prenumerationsnyckeln fungerar för denna endpoint och att datasetkatalogen innehåller 31 poster vid testtillfället.
+
+De fem returnerade exemplen omfattade bland annat Barrskogslandskapets gröna infrastruktur, Buskmus, Fladdermöss, Gaddsteklar i jordbrukslandskapet och GDP Fladdermöss. Fälten i svaret inkluderade bland annat `identifier`, `title`, `project`, `programmeArea`, `assigner`, `creator`, `ownerinstitutionCode`, `publisher`, `dataStewardship`, `purpose`, `methodology`, `startDate`, `endDate`, `spatial`, `accessRights` och `eventIds`. I dessa fem poster var `license` null och `eventIds` tomma; detta får inte generaliseras till övriga 26 dataset.
+
+**Verifierat:** autentiserad läsning av dataset-endpointen, HTTP 200, sidparametrarna och katalogens rapporterade totalantal 31.
+
+**Inte verifierat:** fullständig paginering av alla 31 poster, om katalogens totalantal är stabilt, rättighets-/licensstatus för samtliga poster, event-endpointens sökformat, occurrence-endpointens sökformat, stabil ID-semantik, fullständighet, snapshotdrift eller kommersiell/kundrätt. Ingen data har importerats eller sparats i Skogs arkiv. API-nyckeln ska inte dokumenteras; GitHub Secret `SLU_API_KEY` är ännu inte etablerad eller använd av någon workflow.
+
+**Nästa steg:** genomför en andra manuell read-only kataloghämtning med `skip=5`, `take=5` och body `{}` för att verifiera paginering och att resultatmängden fortsätter utan överlapp. Därefter hämta återstående sidor (utan att lagra dem i produktionsarkiv), sammanställ metadata-/rättighetsfält per dataset och undersök API-definitionens events-operation. Först därefter byggs en minimal GitHub Actions-probe med ett fastställt secret-namn och begränsad artifact; ingen schemaläggning eller kundvisning.
 
 ## 2026-12-01 – SLU Nature data: andra katalogsidan verifierad
 
-En andra manuell read-only-begäran mot POST /data-stewardship-api/v1/datasets med skip=5, take=5 och body {} returnerade HTTP 200 OK, fem poster och totalCount=31. Poster: GDP Kryptogamer i ädellövskog, GDP Skyddsvärda träd, GDP Utter barmarksinventering, Grod- och kräldjur samt Hasselmus. Samtliga fem svar hade accessRights: Publik, license: null och eventIds: []. Två offset-sidor har därmed verifierats; full katalog, licensstatus och events/occurrences är fortfarande ej verifierade. Ingen import eller snapshot har startats. Se detaljerad SLU-dokumentation.
+Användaren genomförde nästa manuella, read-only begäran mot POST /data-stewardship-api/v1/datasets med skip=5, take=5, tomt exportMode och JSON-body {}. API:t svarade HTTP 200 OK, count=5 och totalCount=31. Sidan innehöll fem poster: GDP Kryptogamer i ädellövskog, GDP Skyddsvärda träd, GDP Utter barmarksinventering, Grod- och kräldjur samt Hasselmus. Dessa är andra sidans poster och skiljer sig från de fem exempel som dokumenterades från första sidan.
 
+Samtliga fem poster på denna sida hade accessRights: Publik, license: null och eventIds: [] i de återgivna svaren. Tidsomfattningarna varierade: bland annat start 1919 för Skyddsvärda träd, 2001 för Grod- och kräldjur, 2007 för Kryptogamer i ädellövskog, 2009 för Utter barmarksinventering och 2016–2017 för Hasselmus. Dessa värden gäller enbart de fem returnerade posterna och är inte en fullständig rättighets- eller innehållsbedömning.
 
+**Verifierat:** två på varandra följande sidor (skip=0 och skip=5, båda take=5) gav vardera HTTP 200 och fem poster; API:t rapporterade fortsatt totalCount=31. Pagineringens grundläggande offsetbeteende fungerar för dessa två sidor. Inget bevis finns ännu för alla 31 poster eller för katalogens stabilitet över tid.
+
+**Inte verifierat:** återstående sidor, full kataloginventering, unika/stabila datasetidentifierare, datasetvisa licens-/accessvillkor, events-/occurrences-anrop, GDPR-fält, fullständighet eller rätt till kommersiell användning/kundvisning. accessRights: Publik ska inte tolkas som kommersiell licens; license: null betyder att licens inte framgår i dessa poster. Ingen data har importerats, arkiverats eller publicerats.
+
+**Nästa steg:** hämta tredje sidan med skip=10, take=5, tomt exportMode och body {}. Fortsätt därefter med offset 15, 20, 25 och 30 (sista sidan bör ge en post om totalantalet fortfarande är 31). Sammanställ först alla datasetmetadata och rättighetsfält; därefter undersöks ett representativt dataset med eventrelationer. Ingen schemaläggning, produktionsimport eller kundvisning.
 ## 2026-12-01 – SLU Nature data: tredje katalogsidan verifierad
 
-En tredje manuell read-only-begäran mot POST /data-stewardship-api/v1/datasets med skip=10, take=5 och body {} returnerade HTTP 200 OK, fem poster och totalCount=31. Poster: Klarälvens strandarter, Kärlväxter, Landsnäckor, Mossor och lavar Eftersök i lämpliga miljöer samt Mossor och lavar Fynd utanför UE. Alla fem hade accessRights: Publik, license: null och eventIds: []. Tre sidor (15 poster) har nu verifierats; 16 poster återstår att inventera. Ingen import eller snapshot har startats. Se detaljerad SLU-dokumentation.
+Användaren genomförde en manuell, read-only begäran mot POST /data-stewardship-api/v1/datasets med skip=10, take=5, tomt exportMode och JSON-body {}. API:t svarade HTTP 200 OK, count=5 och totalCount=31. De fem posterna var Klarälvens strandarter, Kärlväxter, Landsnäckor, Mossor och lavar Eftersök i lämpliga miljöer samt Mossor och lavar Fynd utanför UE.
 
+De fem posterna hade accessRights: Publik, license: null och eventIds: [] i det återgivna svaret. Fyra poster har purpose BiogeografiskUppföljning och Klarälvens strandarter har purpose RegionalMiljöövervakning. Kärlväxter omfattar flera namngivna uppföljningsprojekt, bland annat blockdraba, brudkulla, grusnarv och ishavshästsvans. Landsnäckor omfattar uppföljning av arter inom släktet Vertigo samt andra namngivna snäckprojekt. De två moss-/lavposterna beskriver eftersök inom biogeografisk uppföljning, varav den ena avser fynd utanför uppföljningsenhet (UE) och har endDate 2021-12-31. Startdatum i posterna sträcker sig från 2012 till 2021.
+
+**Verifierat:** tre på varandra följande sidor (skip=0, 5 och 10; take=5) har returnerat HTTP 200, fem poster per sida och totalCount=31. Offsetpaginering fungerar för dessa tre provsidor. Det finns nu 15 återgivna datasetposter, men ännu ingen fullständig kataloginventering.
+
+**Inte verifierat:** återstående sidor (skip=15, 20, 25, 30), katalogens stabilitet, datasetunika ID:n, fullständighet, rättighets-/licensstatus utanför de 15 posterna, events-/occurrences-anrop, GDPR-fält eller kommersiell användning/kundvisning. accessRights: Publik är inte i sig en kommersiell licens; license: null betyder att licens inte framgår i de fem posterna. Ingen data har importerats, arkiverats eller publicerats.
+
+**Nästa steg:** hämta fjärde sidan med skip=15, take=5, tomt exportMode och body {}. Fortsätt därefter med skip=20, 25 och 30. När samtliga 31 poster är inventerade, välj ett dataset med tillgängliga eventIds eller identifiera ett giltigt sökfilter för att undersöka GetEventsBySearch och därefter occurrences. Ingen schemaläggning, produktionsimport eller kundvisning.
 
 
 ## 2026-12-01 – SLU Nature data: fjärde katalogsidan verifierad
 
-Manuell read-only `POST /data-stewardship-api/v1/datasets` med `skip=15`, `take=5`, tomt `exportMode` och body `{}` returnerade HTTP 200, fem poster och `totalCount=31`. Poster: Mossor och lavar Uppföljning av kända populationer, Skogliga indikatorarter, Slåtterängar, Spillningslevande bladhorningar och Toppkonsumenter. Fyra poster hade `accessRights: Publik`, medan Toppkonsumenter hade `accessRights: Begränsad`; alla fem hade `license: null` och `eventIds: []`. Fyra katalogsidor (20 poster) är därmed granskade. Återstående offsetvärden är 20, 25 och 30. Ingen import, snapshot eller kundvisning har startats. Publik access rights är inte liktydigt med kommersiell licens.
+Manuell read-only `POST /datasets` med `skip=15`, `take=5`, body `{}` gav HTTP 200, `count=5`, `totalCount=31`. Poster: Mossor och lavar Uppföljning av kända populationer, Skogliga indikatorarter, Slåtterängar, Spillningslevande bladhorningar och Toppkonsumenter. Fyra hade `accessRights: Publik`, Toppkonsumenter hade `Begränsad`; samtliga fem hade `license=null` och `eventIds=[]`. Totalt är 20 av 31 katalogposter nu manuellt granskade. Ingen import, snapshot eller kundvisning har startats.
+
+**Nästa steg:** hämta `skip=20`, `take=5`, därefter 25 och 30. Efter full kataloginventering: granska events-/occurrences-schemana och välj ett avgränsat dataset/filter för read-only-prov. Bevara GDPR-, licens- och kundpubliceringsgrindarna.
 
 
-## 2026-12-01 – Säkerhetsgranskning av kundytor, RLS och Supabase-testprojekt
+## 2026-12-01 – Skogssikt säkerhets- och RLS-granskning genomförd (read-only)
 
-Read-only-granskningen finns i [docs/SKOGSSIKT_SECURITY_REVIEW.md](SKOGSSIKT_SECURITY_REVIEW.md). Livekontroll av `skogskoll-test` bekräftade att kundtabellernas tre RLS-policyer och grants motsvarar den dokumenterade ägargränsen och att samtliga åtta `skogskoll_*`-RPC:er endast kan exekveras av `service_role`. Interna worker-/snapshot-tabeller saknar direkta klientgrants.
+- Separat säkerhetsgranskning dokumenterad i [SKOGSSIKT_SECURITY_REVIEW.md](SKOGSSIKT_SECURITY_REVIEW.md). Granskningen omfattade GitHub main, grundschema/migrationer 002–006, kundytinventering, entitlement-design, Ortnamn Edge Function och read-only liveinventering av Supabase-testprojektet `skogskoll-test`.
+- Positivt verifierat live: kundtabellernas tre ägarbaserade RLS-policyer; authenticated CRUD på `watch_areas`/`push_subscriptions` och SELECT på `alert_events`; inga klientgrants till interna observations-/historik-/scan-/snapshot-tabeller; samtliga åtta `skogskoll_*`-RPC:er EXECUTE endast för service_role.
+- **Kritisk öppen avvikelse:** `public.spatial_ref_sys` har RLS avstängt och anon/authenticated har SELECT/INSERT/UPDATE/DELETE. Supabase Security Advisor bekräftar critical. Åtgärda inte med enbart ENABLE RLS utan PostGIS-beroendeanalys; en separat minsta-privilegium-plan och test behövs.
+- Övriga fynd: tre publikt exekverbara PostGIS `ST_EstimatedExtent` SECURITY DEFINER-overloads; `rls_auto_enable()` har public EXECUTE men är event-trigger-funktion; tre triggerfunktioner saknar fast search_path; leaked-password protection är avstängt; PostGIS ligger i public. Se säkerhetsrapporten för risknivå och rekommendationer.
+- Kund-API-beslutet påverkas av att service_role saknar direkta grants på kundtabellerna. Behåll JWT+RLS för kundens egna CRUD eller bygg en smal, ägarbunden server/RPC-väg; lägg inte till breda service_role-grants. `skogskoll_match_observations` ska fortsatt vara worker-only eftersom den inte gör intern ägarkontroll.
+- Testlucka: `api-grants-rls.sql` testar främmande INSERT men inte explicit främmande UPDATE/DELETE. Alert-tabellens separata user_id- och watch_area-FK garanterar inte att området ägs av samma användare.
+- Ortnamn Edge Function är live ACTIVE v1 med verify_jwt=true och JWT-kontroll före privat Storage-read. Rate limiting, hårda dekomprimeringsgränser, timeout, CORS-allowlist/live E2E och framtida entitlement/publiceringspolicy återstår före bred kundexponering.
+- Inga databas-, policy-, grant-, secret- eller Edge Function-ändringar gjordes. Endast read-only SQL och kodgranskning. Ingen CI kördes för denna dokumentationsgranskning.
+- **Nästa konkreta steg:** separat godkännande för att ta fram och testa en minsta-privilegium-åtgärd för `spatial_ref_sys`; därefter separat granskning av PostGIS-/plattformfunktionernas EXECUTE-grants. Ingen kund-API-implementation innan exekveringsmodellen är beslutad.
 
-**Kritisk avvikelse:** `public.spatial_ref_sys` har RLS avstängt och `anon`/`authenticated` har SELECT/INSERT/UPDATE/DELETE. Supabase Security Advisor rapporterar critical. Ändra inte RLS/grants innan PostGIS-beroenden och legitim läsåtkomst har testats; ENABLE RLS utan policy kan blockera funktionalitet.
+## 2026-12-02 – SCA census z9: manuell start efter oavsiktliga push-körningar
 
-Övriga öppna fynd är PostGIS `ST_EstimatedExtent`-overloads med publikt EXECUTE, `rls_auto_enable()` som event-trigger-funktion med publikt EXECUTE, tre triggerfunktioner utan fast `search_path`, avstängt leaked-password protection, samt PostGIS installerat i public. Kund-API-designen måste också ta hänsyn till att service_role inte har direkta grants på kundtabellerna. Worker-RPC:n `skogskoll_match_observations` ska inte exponeras för kundroller eftersom den inte själv verifierar ägarskap.
+PR [#878](https://github.com/dahlinrobert-lgtm/Skog/pull/878) åtgärdade checkpointskrivning genom att skapa temporärfilens föräldrakatalog före skrivning. PR-kontrollen för regressionstester passerade. PR-branchens push startade även den nationella SCA census z9 eftersom workflowen hade en paths-begränsad `push`-trigger; den körningen [#7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46774583179) avslutades `success` och skapade artefakten `sca-independent-national-layer-census-z9` (28 040 byte). Efter merge av PR #878 startade ytterligare en census [#8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46775220860) samt regional monitor #648 [körning](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46775220964); båda var ännu inte färdiga vid dokumentationstillfället.
 
-RLS-testet saknar uttryckliga cross-user UPDATE/DELETE-fall. `alert_events` har separata FK för user_id och watch_area_id, inte en constraint som säkerställer att området tillhör samma användare. Ortnamn Edge Function är ACTIVE med verify_jwt=true, men rate limit, hårda resursgränser, timeout, CORS och live E2E återstår. Inga ändringar i databas eller drift har gjorts.
-
-
-## 2026-12-01 – S1 spatial_ref_sys: migration 007 mergad
-
-PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) är mergad i main (merge commit `ea885a8fe34f5ee8ca65f8a1b56434e937c87b7b`). Migration 007 aktiverar RLS på `public.spatial_ref_sys`, ger explicit SELECT-policy till `anon`, `authenticated` och `service_role`, återkallar övriga privilegier från PUBLIC och dessa roller och beviljar endast SELECT. Regressionstest och databasworkflow är tillagda. PR-headens fyra kontroller passerade. Main-merge-commitens kontroller var ännu pågående vid senaste kontrollen. Migrationen är inte bekräftad körd i Supabase; ingen live-databas har ändrats. Efter gröna main-kontroller krävs separat godkännande och testmiljöverifiering innan liveändring.
-
-
-## 2026-12-01 – S1 liveförsök stoppat av Supabase/PostGIS-ägarskap
-
-PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) och [#876](https://github.com/dahlinrobert-lgtm/Skog/pull/876) är mergade och CI för #876 är grön. Migration 007 finns i repo men kunde inte tillämpas i testprojektet `skogskoll-test` (`jdfekakdxmltaccslrkp`): Supabase returnerade `ERROR: 42501: must be owner of table spatial_ref_sys`.
-
-Liveinventering före och efter försöket visar att inget ändrades: `public.spatial_ref_sys` har fortfarande RLS av, saknar policy och ger `anon`, `authenticated` och `service_role` SELECT/INSERT/UPDATE/DELETE. Migration 007 finns inte i projektets migrationslista.
-
-Katalogkontroll visar att tabellen ägs av `supabase_admin`, är medlem i PostGIS-extensionen 3.3.7 och att ACL-privilegierna beviljats av `supabase_admin`. Databasanslutningen kör som `postgres`, som inte är superuser och inte är medlem i `supabase_admin`. Försöket stoppades före någon DDL-ändring.
-
-**Status:** S1 är fortfarande en öppen kritisk avvikelse. Ändra inte tabellägare och koppla inte loss tabellen från extensionen som workaround. Nästa steg är att begära en officiellt stödd åtgärd från Supabase Support. Om plattformen inte medger ändring av extension-ägda objekt måste en annan åtkomst-/exponeringsstrategi utredas och dess residualrisk godkännas innan kundlansering.
+För att undvika att kodändringar oavsiktligt startar en full nationell insamling ändras census-workflowen separat till enbart `workflow_dispatch`. Nationell census startas därmed manuellt och inte av vanliga pushar. Detta ändrar inte själva insamlingslogiken, datalagringen eller rättighetsbedömningen. Kontrollera PR-kontrollerna och utfallet av redan startad körning #8 innan eventuell merge.
