@@ -77,8 +77,10 @@ class CompletedBatchProbeTests(unittest.TestCase):
         self.assertEqual(len(session.posts), 4)
 
     def test_missing_id_fails_closed(self):
+        session = FakeSession()
+        session.fail_mode = "missing"
         with self.assertRaisesRegex(RuntimeError, "ID mismatch"):
-            fetch_sample(FakeSession(), [1, 2, 3], "OBJECTID", 3)
+            fetch_sample(session, [1, 2, 3], "OBJECTID", 3)
 
     def test_extra_id_fails_closed(self):
         session = FakeSession()
