@@ -1,4 +1,14 @@
-## 2026-12-02 – PM-033: isolerad nationell partitionsprototyp under PR
+## 2026-12-02 – PM-033: partitionsprototypen mergad och CI verifierad (PR #930)
+
+- PR [#930](https://github.com/dahlinrobert-lgtm/Skog/pull/930) är mergad i `main` med merge commit `4ed28fa5ed794019d6a62374ec25f29dde0c3656`.
+- GitHub Actions på PR-head `179966342f8f4e2da559e7fcf235b3405fadc9de` är verifierade: [Snapshot storage tests #46982534091](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46982534091) och [Skogskoll customer UI tests #46982534055](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46982534055) avslutades båda `success`.
+- `scripts/completed_harvest_partition_plan.py` och `tests/test_completed_harvest_partition_plan.py` finns nu i main. Komponenten skapar deterministiska arbetspartitioner och gör exakt ObjectID-reconciliation mot inventering före/efter.
+- Syntetisk kapacitetskontroll: 1 385 484 ID → 139 partitioner och 13 855 batchar.
+- Prototypen är endast planering/avstämning. Ingen nätverksåtkomst, payload-I/O, varaktig checkpoint/resume, livehämtning, snapshot, delta, arkivpublicering eller latest-uppdatering ingår.
+- **Nästa konkreta steg:** utred och designa en separat varaktig staging-/checkpoint-provider med atomisk batchskrivning, readback/hashverifiering och säker resume över workflow-körningar. Börja med syntetiska tester och ett provider-kontrakt; implementera inte verklig payloadlagring eller liveinsamling innan lagringsplats och rätt till tillfällig fullskalig bearbetning är klarlagda.
+- Rätt till tillfällig fullskalig hämtning/staging är fortsatt en separat grind. Permanent historisk lagring, kommersiell användning och kundvisning är separata beslut. Gräsmyr-piloten är orörd.
+
+## 2026-12-02 – PM-033: isolerad nationell partitionsprototyp (PR #930)
 
 - Branch `feat/pm033-national-partition-prototype` utgår från main efter PR #929.
 - Ny ren Python-modul `scripts/completed_harvest_partition_plan.py` bygger deterministiska arbetspartitioner från en inventering, binder plan och partitioner till SHA-256-fingerprints och gör exakt ID-avstämning per partition samt mot inventeringen efter körning.

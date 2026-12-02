@@ -206,9 +206,9 @@ Nuvarande manuella workflow har 30 minuters job-timeout och kör en benchmark om
 
 **Beslut:** detta är en design- och kapacitetsplan. Den startar inte full nationell insamling, skapar ingen permanent lagring och ändrar inte Gräsmyr-piloten.
 
-## 12. PM-033 – isolerad partitions- och reconciliationprototyp (PR under arbete)
+## 12. PM-033 – isolerad partitions- och reconciliationprototyp (PR #930 mergad)
 
-En ren, syntetiskt testbar komponent `scripts/completed_harvest_partition_plan.py` introduceras separat från stagingbenchmarken.
+En ren, syntetiskt testbar komponent `scripts/completed_harvest_partition_plan.py` är implementerad i main via PR [#930](https://github.com/dahlinrobert-lgtm/Skog/pull/930). PR-CI på head `179966342f8f4e2da559e7fcf235b3405fadc9de` passerade för både Snapshot storage tests och customer UI tests.
 
 - Sorterar och validerar inventeringens ObjectID, avvisar tomma inventeringar, negativa/icke-heltal och dubbletter.
 - Skapar deterministiska arbetspartitioner med högst 10 000 ID och batchräkning med högst 100 ID per batch. Partitionens ID och fingerprint binds till dess exakta ID-sekvens; planens fingerprint binds till källa/lager, ObjectID-fält, inventeringshash, gränser och partitionsversion.
