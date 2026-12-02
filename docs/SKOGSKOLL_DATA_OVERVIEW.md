@@ -1,3 +1,13 @@
+## 2026-12-02 – PM-033: completed-harvest batch probe metadatafix mergad
+
+PR [#918](https://github.com/dahlinrobert-lgtm/Skog/pull/918) är mergad i `main` (merge commit `c46e8579abd837a99c0a9e63875b6d8fc3612a22`). Den manuella read-only batchproben använder nu en minimal tom ID-only-fråga via ArcGIS `/query` och kräver inte att query-metadata innehåller `geometryType`. Returnerade features valideras för användbar polygonringsgeometri.
+
+PR-kontroller: [probe run #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46965968984) och [snapshot storage tests #728](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46965969403) avslutades success. Liveprobe-steget var skipped i PR-körningen. Följaktligen är den korrigerade implementationen ännu inte liveverifierad.
+
+Nästa steg: kör batchproben manuellt på main med sample_size 1000 och batch_size 100. Kräv två kompletta pass, exakt ID-reconciliation, giltig polygongeometri och identisk payload-hash. Inga snapshots, manifest, historikhändelser, kundlarm eller kundvisning skapas. Bevara Gräsmyr-piloten och behandla nationell insamling som ett separat senare beslut.
+
+---
+
 ## 2026-12-02 – Nationellt planerade avverkningsanmälningar: schema v2 och delta-kedja verifierade i drift
 
 - Nationell arkivkörning [#27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935593703) publicerade snapshot `20261202T180727Z.json.gz`; data-PR [#907](https://github.com/dahlinrobert-lgtm/Skog/pull/907) mergades i main (merge commit `afacba6c0a7bcfb4b5012ee609cf827772e16d1d`).

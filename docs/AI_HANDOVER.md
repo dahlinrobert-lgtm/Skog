@@ -1,3 +1,14 @@
+## 2026-12-02 – PM-033: completed-harvest batch probe metadatafel korrigerat
+
+- PR [#918](https://github.com/dahlinrobert-lgtm/Skog/pull/918) är mergad i `main` (merge commit `c46e8579abd837a99c0a9e63875b6d8fc3612a22`).
+- Korrigeringen ersätter det tidigare metadataanropet mot ArcGIS `/query`-endpointen med en minimal tom ID-fråga (`where=1=0`, `returnIdsOnly=true`, `returnGeometry=false`). Query-svaret behöver inte innehålla `geometryType`; varje returnerad feature kontrolleras i stället för användbar polygonringsgeometri.
+- PR-kontroller på korrigerad head passerade: completed-harvest batch probe [run #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46965968984) och snapshot storage tests [run #728](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46965969403). I PR-körningen hoppades liveprobe och artifact-upload över, enligt workflowets avgränsning.
+- **Verifieringsgräns:** ingen ny livehämtning har ännu verifierats efter merge. Tidigare manuell run #4 stoppade vid metadataanropet innan ObjectID-inventering eller batchhämtning. PR #918 skapar inte snapshots, manifest, historik, kunddata eller larm.
+- **Nästa konkreta steg:** kör manuellt workflowet [Skogsstyrelsen completed-harvest batch probe](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-completed-batch-probe.yml) på `main` med `sample_size=1000` och `batch_size=100`. Granska artifacten och verifiera två kompletta hämtningar, exakt ID-avstämning, polygongeometri och identisk payload-hash innan någon scanner eller nationell import planeras.
+- Bevara fail-closed-beteendet. Ingen schemaläggning, historiksklassificering, kundvisning eller kundavisering aktiveras av denna probe. Kommersiella rättigheter bedöms separat.
+
+---
+
 ## 2026-12-02 – Nationellt planerade avverkningsanmälningar: arkivkedja liveverifierad efter PR #907
 
 - Nationell arkivkörning [#27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935593703) publicerade snapshoten `20261202T180727Z.json.gz`; data-PR [#907](https://github.com/dahlinrobert-lgtm/Skog/pull/907) mergades i main med merge commit `afacba6c0a7bcfb4b5012ee609cf827772e16d1d`.

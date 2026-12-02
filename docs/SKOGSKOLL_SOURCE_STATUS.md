@@ -1,3 +1,13 @@
+## 2026-12-02 – Skogsstyrelsen utförda avverkningar: metadatafix för read-only batchprobe mergad
+
+PR [#918](https://github.com/dahlinrobert-lgtm/Skog/pull/918) är mergad i `main` (merge commit `c46e8579abd837a99c0a9e63875b6d8fc3612a22`). Batchproben använder nu en minimal ID-only-fråga mot ArcGIS `/query`-endpointen i stället för det metadataanrop som tidigare gav HTTP 400. Query-svaret får sakna `geometryType`; polygonform kontrolleras på varje returnerad features geometri via rings.
+
+PR-kontrollerna passerade: [completed-harvest batch probe run #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46965968984) och [snapshot storage tests run #728](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46965969403). Liveprobe och artifact-upload var avsiktligt överhoppade i PR-körningen. **Status är därför kod/CI-verifierad men ännu inte liveverifierad efter korrigeringen.**
+
+Nästa steg är en manuell workflow_dispatch på `main` med sample_size 1000 och batch_size 100. Godkänn inte nationell insamling utifrån PR-testerna; kräv en lyckad liveprobe med stabil inventering, fullständig ID-avstämning i två pass, användbar polygongeometri och identisk payload-hash. Ingen snapshot, historik, kundvisning eller larm skapas av proben. Kommersiell status påverkas inte.
+
+---
+
 ## 2026-12-02 – Skogsstyrelsen planned-harvest-lager: nationell deltaarkivering verifierad
 
 - Efter merge av data-PR [#907](https://github.com/dahlinrobert-lgtm/Skog/pull/907) är main-manifestet schema v2 med en komplett och stabil nationell observation: 133 809 poster, två inventeringskontroller, 0 saknade efter retry, 0 dubbletter och 0 oväntade ID.
