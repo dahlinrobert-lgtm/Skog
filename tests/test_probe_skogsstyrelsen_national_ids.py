@@ -70,10 +70,12 @@ class NationalIdProbeTests(unittest.TestCase):
             fetch_layer(session, "test", "https://example.test/query")
 
     def test_probe_reports_partial_if_any_layer_fails(self):
+        # Layer order is completed_harvest, samrad_points, samrad_lines, samrad_areas.
+        # Fail the third layer so the assertion below names samrad_lines.
         session = FakeSession([
             {"objectIds": [1]},
+            {"objectIds": [2]},
             {"error": {"message": "service unavailable"}},
-            {"objectIds": []},
             {"objectIds": [7, 8]},
         ])
         result = run_probe(session)
