@@ -1,3 +1,12 @@
+## 2026-12-02 – PM-033: isolerad nationell partitionsprototyp under PR
+
+- Branch `feat/pm033-national-partition-prototype` utgår från main efter PR #929.
+- Ny ren Python-modul `scripts/completed_harvest_partition_plan.py` bygger deterministiska arbetspartitioner från en inventering, binder plan och partitioner till SHA-256-fingerprints och gör exakt ID-avstämning per partition samt mot inventeringen efter körning.
+- Prototypen gör ingen nätverksåtkomst, filskrivning, staging, Azure/GitHub-payloadlagring, snapshot, delta, manifestpublicering eller latest-uppdatering. Den är en planerings-/reconciliation-komponent, inte en insamlare eller durable resume implementation.
+- Syntetiska tester omfattar determinism, 10 000-gräns, batchräkning, dubbletter, saknade/extra ID, saknad/korrupt partition, okänd partition, ändrad inventering samt 1 385 484 ID → 139 partitioner / 13 855 batchar.
+- Rättighetsgrinden för tillfällig fullskalig hämtning/staging kvarstår. Ingen livehämtning har startats; Gräsmyr-piloten är orörd.
+- Nästa steg efter PR: CI-verifiera och därefter designa varaktig staging/checkpoint-provider separat, först när tillfälliga bearbetningsvillkor och godkänd lagringsplats är klarlagda.
+
 ## 2026-12-02 – PM-033: konservativ nationell kapacitets- och partitionsplan framtagen
 
 - Utgångspunkt: benchmark #13 verifierade 10 000/10 000 features i 100 batchar à 100; inventeringen var 1 385 484 ObjectID och stabil före/efter.
