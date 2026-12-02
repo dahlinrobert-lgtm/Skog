@@ -1,3 +1,16 @@
+## 2026-12-02 – PM-033: stagingbenchmarkens importfel korrigerat (PR #924)
+
+- PR [#924](https://github.com/dahlinrobert-lgtm/Skog/pull/924) är mergad i `main` med merge commit `16740741993c8c2aac42c13305e4d586ee0f7f74`.
+- Importen i `scripts/benchmark_completed_harvest_staging.py` stöder nu både direkt körning av scriptet och import via testsviten: relativ package-import med fallback till sys.path-baserad syskonimport.
+- Regressionstest kör CLI med `--help` i subprocess för att verifiera direkt körningsläge.
+- Båda senaste PR-kontrollerna på head `c0ec7ac96890b85db0d2f7bf905491152d55b9b7` passerade: [completed-harvest staging benchmark #46974435956](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46974435956) och [snapshot storage tests #46974435830](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46974435830).
+- Föregående livebenchmark [run #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46972885337) misslyckades innan källanrop eller staging, på grund av importfelet. Den körningen hämtade ingen källdata och skapade ingen stagingpayload.
+- **Nästa konkreta steg:** kör manuellt workflowet `.github/workflows/completed-harvest-staging-benchmark.yml` med sample 1 000 / batch 100 efter bekräftade villkor för tillfällig bearbetning. Granska endast mätetalrapporten; rå stagingpayload ska inte laddas upp.
+- **Verifieringsgräns:** PR #924 och CI är gröna, men själva live-stagingbenchmarken är ännu inte verifierad. Ingen nationell import, produktionssnapshot, manifest, historik, kundvisning eller larm har skapats.
+- Bevara fail-closed, oförändrad Gräsmyr-pilot och separat bedömning av teknisk åtkomst, permanent lagring och kommersiell kundvisning.
+
+---
+
 ## 2026-12-02 – PM-033: temporär stagingbenchmark för utförda avverkningar (PR #923)
 
 - PR [#923](https://github.com/dahlinrobert-lgtm/Skog/pull/923) lägger till `scripts/benchmark_completed_harvest_staging.py`, isolerade tester och ett manuellt workflow `.github/workflows/completed-harvest-staging-benchmark.yml`.
