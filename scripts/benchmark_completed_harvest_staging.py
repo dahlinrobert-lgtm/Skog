@@ -32,7 +32,7 @@ except ImportError:
         read_inventory, request_json, sha256_json, validate_feature,
     )
 
-MAX_SAMPLE_SIZE = 1000
+MAX_SAMPLE_SIZE = 10000
 MAX_BATCH_SIZE = 100
 PARTITION_VERSION = "completed-harvest-staging-v1"
 
