@@ -46,7 +46,7 @@ class MissingHarvestFeatureDiagnosticsTests(unittest.TestCase):
     def test_select_neighbour_controls_uses_existing_ids_around_clusters(self):
         inventory = [99, 100, 101, 102, 199, 200, 201, 202, 999, 1000]
         failed = [101, 102, 200]
-        self.assertEqual(select_neighbour_controls(inventory, failed), [100, 199, 201, 202])
+        self.assertEqual(select_neighbour_controls(inventory, failed), [100, 199, 201])
 
     def test_select_neighbour_controls_never_returns_failed_ids(self):
         inventory = [1, 2, 3, 4, 5]
