@@ -3953,7 +3953,7 @@ PR [#912](https://github.com/dahlinrobert-lgtm/Skog/pull/912) införde en manuel
 
 PR:ens första testkörning #721 misslyckades på en felaktigt ordnad testfixtur. Fixturen korrigerades och efterföljande probe-workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091951) passerade; den fulla repo-testsviten [#722](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091956) passerade också. PR #912 mergades i commit `431681591639b6e56be359512e42ee7a375ebb4b`.
 
-Dessa PR-kontroller körde inte liveinventeringen: workflow-stegen för nationell probe och artifact-upload var `skipped`. Den senare manuella liveinventeringen genomfördes i run #3; se nedanstående resultat. En fullständig ObjectID-lista är inte i sig bevis på komplett geometrihämtning. Ett partiellt resultat får inte tolkas som tomt lager eller borttagning; kommersiella villkor och kundvisning förblir separat bedömning.
+Dessa PR-kontroller körde inte liveinventeringen: workflow-stegen för nationell probe och artifact-upload var `skipped`. Den senare manuella liveinventeringen genomfördes i run #3; se nedanstående resultat. En fullständig ObjectID-lista är inte i sig bevis på komplett geometrihämtning. Nästa tekniska steg är en avgränsad read-only batchhämtning med exakt ID-reconciliation. Ett partiellt resultat får inte tolkas som tomt lager eller borttagning; kommersiella villkor och kundvisning förblir separat bedömning.
 
 
 ## 2026-12-02 – PM-033: nationell ObjectID-inventering – första liveutfall

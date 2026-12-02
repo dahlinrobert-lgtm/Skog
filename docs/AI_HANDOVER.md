@@ -4083,7 +4083,7 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Efter rättningen passerade PR-probe-workflow [run #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091951), inklusive steget `Run unit tests`. Fulla repo-testsviten passerade också i [Snapshot storage tests #722](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091956).
 - Historisk notering vid merge av PR #912: workflow #2 var en PR-körning där liveinventering och artifact-upload var `skipped`. Den första liveinventeringen genomfördes därefter i run #3; se nedanstående resultat.
 
-**Nästa konkreta steg:** kör workflowen [Skogsstyrelsen national ObjectID inventory probe](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-national-id-probe.yml) manuellt med `workflow_dispatch`. Granska samtliga fyra lagerresultat och diagnostikartefakten. Om status blir `partial`, behandla misslyckade lager som okända och starta inte batchhämtning för dem förrän orsaken är utredd. En komplett ID-inventering är endast inventeringsunderlag, inte bevis på att geometrier kan hämtas fullständigt eller att kommersiella rättigheter/kundvisning är godkända.
+**Nästa konkreta steg:** genomför en avgränsad, read-only batchhämtning för utförda avverkningar mot den verifierade ID-inventeringen från run #3. Kontrollera begärt kontra returnerat ID-set per batch, och fail-closed vid saknade/extra ID, transfer-limit, timeout eller ofullständigt svar. Bevara resultatet som diagnostik/pilot tills geometri, attribut, täckning och återupptagning har verifierats. Samrådslager hanteras separat. Ingen schemaläggning eller kundvisning.
 
 
 ## 2026-12-02 – PM-033: första nationella ObjectID-inventeringen genomförd
