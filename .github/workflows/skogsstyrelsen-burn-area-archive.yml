@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: skogsstyrelsen-burn-area-archive
@@ -23,44 +24,39 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test collector utilities
+      - name: Test collector utilities and publication workflow
         run: python -m unittest discover -s tests -p 'test_skogsstyrelsen_burn_area_archive.py'
       - name: Collect and validate national burned-area layer
+        if: github.event_name != 'pull_request'
         run: python scripts/collect_skogsstyrelsen_burn_areas.py
-      - name: Publish snapshot and change history
-        if: github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/skogsstyrelsen-brandomraden/
-          if git diff --cached --quiet; then
-            echo "No changes in Skogsstyrelsen burned-area layer."
-            exit 0
-          fi
+      - name: Create or update snapshot pull request
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/skogsstyrelsen-burn-area-archive
+          delete-branch: true
+          add-paths: |
+            data/skogsstyrelsen-brandomraden/
+          commit-message: "Archive Skogsstyrelsen burned-area layer"
+          title: "data: update Skogsstyrelsen burned-area archive"
+          body: |
+            ## Automated Skogsstyrelsen burned-area archive
 
-          git commit -m "Archive Skogsstyrelsen burned-area layer"
+            This PR contains a complete, validated national layer snapshot and
+            append-only change history.
 
-          # Rebase the archive commit onto the latest main because
-          # other workflows may update main during data collection.
-          for attempt in 1 2 3; do
-            git fetch origin main
-            git rebase origin/main
-            if git push origin HEAD:main; then
-              echo "Published burned-area snapshot to main."
-              exit 0
-            fi
-            echo "Push rejected because main moved; retrying attempt $attempt/3."
-          done
+            - The collector verifies the source ID inventory against all returned features.
+            - Incomplete exports fail before snapshot/history publication.
+            - Removed features are recorded only after a complete successful collection.
+            - The first baseline does not create historical change events.
 
-          echo "Could not publish after three attempts." >&2
-          exit 1
+            Please review the report and data changes before merging.
       - name: Upload collection report
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: skogsstyrelsen-burn-area-report
