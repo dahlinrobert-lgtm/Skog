@@ -1,3 +1,14 @@
+## 2026-12-02 – PM-033: temporär stagingbenchmark för utförda avverkningar (PR #923)
+
+- PR [#923](https://github.com/dahlinrobert-lgtm/Skog/pull/923) lägger till `scripts/benchmark_completed_harvest_staging.py`, isolerade tester och ett manuellt workflow `.github/workflows/completed-harvest-staging-benchmark.yml`.
+- Prototypen hämtar ett begränsat deterministiskt urval och skriver batchvis gzip-komprimerad JSONL till en run-scoped stagingkatalog utanför repot. Checkpoint är bundet till källa/lager, ObjectID-fält, inventeringshash, sample, batchstorlek, fälturval, output-SR och partitionsversion. Återupptagning verifierar befintliga batchers ID-set och SHA-256; mismatch/korruption stoppar fail-closed.
+- Rapporten innehåller antal, komprimerade/okompresserade byte, attribut-/geometribyte, payload-/filhashar och kompressionskvot. Workflow laddar endast upp mätetalrapporten, aldrig featurepayload eller stagingfiler.
+- Extra skydd: staging-root avvisas om den ligger inuti repositoryt. Staging sker under `runner.temp` i workflow.
+- PR-testkörning på föregående kodcommit [#46970778302](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46970778302) passerade. En efterföljande commit lade till skyddet mot staging inuti repot; dess CI-körning är ännu pågående vid dokumentationstillfället. Ingen livebenchmark har körts.
+- **Verifieringsgräns:** detta är en bounded stagingprototyp, inte en nationell insamlare. Ingen produktionssnapshot, manifest, latest-pekare, historik, kundvisning eller larm skrivs. Gräsmyr-piloten är oförändrad.
+- **Nästa konkreta steg efter merge:** kontrollera senaste CI på PR #923 och kör därefter manuellt benchmarkworkflow med sample 1 000 / batch 100, först efter att villkoren för tillfällig bearbetning av källdata är bekräftade. Granska endast mätetalrapporten; stagingpayload ska inte laddas upp.
+
+---
 ## 2026-12-02 – PM-033: completed-harvest read-only batchprobe liveverifierad
 
 - Manuell [workflow run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46968687318) på `main` avslutades `success`; både unit tests, bounded liveprobe och artifact-upload passerade.
