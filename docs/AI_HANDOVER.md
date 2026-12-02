@@ -1,3 +1,14 @@
+## 2026-12-02 – Skogsstyrelsens nationella brandområdesarkiv: PR-publicering verifierad
+
+- Schemalagd körning [#41](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46774347307) misslyckades 2026-12-01 efter att insamling/validering lyckats men direktpush till skyddade `main` avvisats (GH013).
+- PR [#880](https://github.com/dahlinrobert-lgtm/Skog/pull/880) ersatte direktpush med `peter-evans/create-pull-request@v7`, behöll `contents: write` och lade till `pull-requests: write`. Vid `pull_request` körs tester men ingen liveinsamling. PR #880 mergades 2026-12-02.
+- Manuell körning [#43](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46777754341) på `main` avslutades `success`. Test, nationell insamling/validering, data-PR-publicering och rapportartifact passerade.
+- Data-PR [#881](https://github.com/dahlinrobert-lgtm/Skog/pull/881) granskades och mergades 2026-12-02 (merge commit `68234925921f89b2e8be661c347fab0f00bc993f`). Den enda ändrade filen var `data/skogsstyrelsen-brandomraden/latest-report.json`.
+- Rapporten visar 1 751 förväntade och 1 751 returnerade objekt, inga saknade eller oväntade ObjectIDs, 0 nya/ändrade/borttagna objekt, `baseline_created=false` och 0 skrivna historikhändelser. Detta är en komplett oförändrad observation, inte en ny baslinje eller en förändringshändelse.
+- Insamlingsscriptet och dess historik-/fullständighetsskydd ändrades inte. Ingen borttagning härleddes från en ofullständig körning.
+- **Status:** PR-publicering och en manuell nationell körning är verifierade. Schemalagd post-fix-körning återstår för att bekräfta den automatiska kadensen. Kommersiell användning/kundvisning måste fortsatt bedömas separat enligt källregistret.
+- **Nästa steg:** följ upp nästa schemalagda körning av `.github/workflows/skogsstyrelsen-burn-area-archive.yml`; kontrollera att den avslutas `success` och vid förändringar granskas den automatiska data-PR:n innan merge.
+
 ## 2026-12-01 – S1 spatial_ref_sys: live-migration blocker efter PR #875
 
 - PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) är mergad i `main` (merge commit `ea885a8fe34f5ee8ca65f8a1b56434e937c87b7b`). Dokumentations-PR [#876](https://github.com/dahlinrobert-lgtm/Skog/pull/876) är också mergad (merge commit `3c3a268d8d5d6316c0a5f42ece974ac62278e93d`); dess `build`, `customer-ui-tests`, `deploy` och `report-build-status` avslutades `success`.
