@@ -1,3 +1,13 @@
+## 2026-12-02 – PM-033: första live stagingbenchmarken lyckades (run #7)
+
+- [Benchmark run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46975658336) avslutades `success`; tester, bounded livehämtning/staging samt metrics-only artifact upload passerade.
+- Granskad rapportartifact `completed-harvest-staging-metrics-46975658336` (ID `15657362413`): `status=complete`, sample 1 000/1 000 features, 10/10 batchar à 100.
+- Inventeringen var stabil: 1 385 484 ID före/efter, identisk SHA-256 `beab64d858537563e599eb1e48b72f1d25e2af8840a79f446e62a90317041a96`.
+- Samplet omfattade 14 172 996 okomprimerade byte och 2 469 472 komprimerade byte (kompressionskvot 0,174238). Geometri stod för 13 720 382 byte, attribut för 424 614 byte.
+- Endast metricsrapporten laddades upp; featurepayloaderna stannade i tillfällig staging.
+- **Verifieringsgräns:** detta är inte en full nationell hämtning eller arkivimport. Inga produktionssnapshots, manifest, historik, kunddata eller larm skapades. Fortsatt nationell kapacitetsmätning kräver separat avgränsning och rättighetskontroll.
+
+---
 ## 2026-12-02 – PM-033: stagingbenchmarkens importfel korrigerat (PR #924)
 
 - PR [#924](https://github.com/dahlinrobert-lgtm/Skog/pull/924) mergad i main, merge commit `16740741993c8c2aac42c13305e4d586ee0f7f74`.
