@@ -4130,3 +4130,12 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 **Tolkning och begränsning:** Detta verifierar att ArcGIS returnerade en komplett ObjectID-inventering enligt probeanropen den 2026-12-02. Det bevisar inte att geometrier eller alla attribut kan hämtas i batch, att resultatet är en historisk serie eller att kommersiella villkor/kundvisning är godkända.
 
 **Nästa konkreta steg:** bygg en separat read-only batchhämtning för utförda avverkningar med ID-uppdelning och explicit reconciliation mot exakt denna inventering. För varje batch ska returnerade ID jämföras mot begärda ID och eventuella saknade/extra ID redovisas; transfer-limit, timeout eller ofullständigt svar ska ge `partial/failed`, aldrig tomt lager eller publicerbar snapshot. Prova först begränsad pilotbatch och kontrollera att faktisk payload/geometry går att hämta innan nationell hämtning övervägs. Samrådslager ska behandlas separat med sina egna ID-listor/rymder och relationer mellan punkt/linje/polygon får inte antas.
+
+
+## 2026-12-02 – PM-033: lagringsdesign för nationella utförda avverkningar
+
+- Ny design i [COMPLETED_HARVEST_NATIONAL_STORAGE_DESIGN.md](COMPLETED_HARVEST_NATIONAL_STORAGE_DESIGN.md) beskriver run-scoped staging, fingerprint-bundna checkpoints, stabil partitionering, full-/delta-historik, hashad manifestkedja och atomisk latest-publicering.
+- Designen återanvänder principer från `completed_snapshot_store.py` och nationella planned-harvest-manifestet, men lämnar Gräsmyr-piloten orörd. Content-addressed blobbar och automatisk garbage collection skjuts upp tills benchmark visar behov.
+- GitHub ska behålla kod och små manifest; stora råa nationella payloads ska inte växa i Git-historiken. Azure Blob är mål för stora råarkiv först efter separat verifiering av historisk lagringsrätt, container, least-privilege-identitet/RBAC och restore.
+- Verifierad evidens är fortfarande endast 1 000 av 1 385 484 completed-harvest-objekt i två identiska batchprobe-pass. Full nationell payloadstorlek, ändringsgrad och kostnad är inte uppmätta. Ingen nationell import, publicering, schemaläggning eller kundvisning aktiveras.
+- **Nästa konkreta steg:** implementera en isolerad read-only benchmark/staging-prototyp med run-ID, fingerprint-bundna checkpoints, stegvis filskrivning, ID-reconciliation och byte/hash-rapport. Ingen koppling till produktionsarkiv eller latest.
