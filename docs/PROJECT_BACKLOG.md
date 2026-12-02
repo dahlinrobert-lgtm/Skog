@@ -583,3 +583,15 @@ Projektledarrepots `main` innehåller nu 10 källspecifika adapterimplementation
 
 **Stoppregler:** Ingen prospektering, scraping, extern kontakt, publicering, annonsköp, CRM-integration, prissättning eller autonom kundkommunikation genomförs inom denna planeringsuppgift. Varje sådan aktivering kräver separat beslut, rättslig/teknisk granskning och mänskligt godkännande. Tillväxtspåret är sekundärt till projektets drift-, fullständighets-, säkerhets- och rättighetsprioriteringar.
 
+
+
+### PM-023 – månadskontroll 2026-12-02 och publiceringsgrind
+
+- Senaste manuella månadskörning är run #6 (2026-11-22, workflow_dispatch, success). Nästa schemalagda run #36 (2026-12-02 04:29:17 UTC) passerade alla steg och skapade data-PR #885.
+- PR #885 bevarar tidigare arkivfiler: Samråd 29→30 och completed 772→773; inga tidigare snapshotfiler togs bort eller ändrades.
+- Samråd i Gräsmyr 10 km: points 0, lines 9 inom cirkeln av 18 i envelope, areas 12 inom cirkeln av 14 i envelope; scope hash oförändrad.
+- Completed-harvest: 1 631 objekt, jämförbar kontroll, 0 nya/0 saknade/0 geometriändrade. Den 479 byte stora deltafilen bygger på `completed_20261129T151747Z.geojson.gz`.
+- Planned-harvest: 300 av 133 654 rapporterade poster (0,2245 %); `capped=true`, `complete_scan=false`. Artifactens coverage-fält räknade tidigare bara första sidan; [PR #887](https://github.com/dahlinrobert-lgtm/Skog/pull/887) korrigerar måttet. Full paginerad insamling återstår.
+- **Blockerare före merge av PR #885:** månadskontrollens `add-paths` saknar `data/samrad_latest_manifest.json`. Main-manifestet pekar fortfarande på 2026-11-27-snapshoten. Korrigering och regressionstest finns i [PR #886](https://github.com/dahlinrobert-lgtm/Skog/pull/886). Efter att kodfixen granskats/mergats behöver månadskontrollen köras igen så att en PR med färskt manifest och matchande checksumma kan granskas. Mergning av #885 avvaktar detta.
+- `baseline=false` för completed-lagret betyder att föregående latest fanns och jämförelse kunde göras; det är inte ett saknat baseline. Frånvaro tolkas aldrig som borttagning, avbokning eller utförd avverkning.
+- Ingen kundvisning eller kundavisering aktiveras.

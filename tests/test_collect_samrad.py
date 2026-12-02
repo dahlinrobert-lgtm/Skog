@@ -251,5 +251,14 @@ class SamradCollectorTests(unittest.TestCase):
         )
 
 
+    def test_monthly_source_audit_pr_includes_samrad_latest_manifest(self):
+        workflow = (
+            ROOT / ".github" / "workflows" / "skogsstyrelsen-monthly-source-audit.yml"
+        ).read_text(encoding="utf-8")
+        add_paths = workflow.split("add-paths:", 1)[1].split("commit-message:", 1)[0]
+
+        self.assertIn("data/samrad_latest_manifest.json", add_paths)
+
+
 if __name__ == "__main__":
     unittest.main()
