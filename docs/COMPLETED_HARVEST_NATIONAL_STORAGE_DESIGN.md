@@ -1,0 +1,126 @@
+# Nationella utförda avverkningar – lagrings- och datamanagementdesign
+
+**Datum:** 2026-12-02  
+**Status:** Föreslagen teknisk design – ingen nationell featureinsamling, datamigrering eller ändring av Gräsmyr-piloten aktiverad  
+**Omfattning:** Skogsstyrelsens lager för utförda avverkningar (MapServer/1)
+
+## 1. Varför separat lagringsdesign behövs
+
+Den nationella ObjectID-inventeringen innehåller 1 385 484 unika ID. Den verifierade liveproben hämtade geometri och attribut för ett deterministiskt urval om 1 000 objekt, två gånger med identiskt resultat. Den visar att en bounded batch på 100 fungerade för urvalet, men den fastställer inte full nationell payloadstorlek, ändringsgrad, total lagringskostnad eller att hela lagret kan hämtas.
+
+En full GeoJSON-kopia per körning skulle därför vara ett olämpligt standardformat. Det riskerar att skapa stora, nästan identiska filer, onödigt många kopior av oförändrade geometrier och växande Git-historik. Vi ska mäta innan vi väljer lagringsvolym eller kontrollpunktsintervall.
+
+## 2. Arkitektur som ska återanvändas – och vad som inte ska kopieras
+
+Befintliga byggstenar:
+
+- `scripts/completed_snapshot_store.py` har redan full-/deltaformat, gzip, SHA-256-baserad jämförelse, geometriutelämning vid attributändring och återspelning för Gräsmyr-piloten.
+- `scripts/monitor_national.py` och dess manifest/audit visar hur en nationell insamling kan redovisa fullständighet, arkivkedja och rekonstruerat nuläge.
+- `docs/NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md` anger målbilden Azure Blob för råarkiv och GitHub för kod samt små manifest/pekare, men dess rättighets- och Azure-grindar gäller fortsatt.
+
+Återanvänd formatidéer, hashning, manifestfält och testprinciper. Koppla inte den nationella insamlingen direkt till Gräsmyrs snapshotkatalog eller dess enda geografiska scope. Ändra inte `snapshot_completed.py` eller befintliga pilotfiler som del av detta arbete.
+
+## 3. Föreslagen datalagringsmodell
+
+### A. Run-scoped staging – aldrig direkt publicering
+
+Varje nationell körning får ett unikt `run_id` och ett separat stagingutrymme. Hämta data i begränsade batchar och skriv löpande till partitionerade stagingfiler i stället för att hålla hela nationella GeoJSON-lagret i minnet.
+
+Varje stagingdel ska ha:
+- source/layer-ID, schemafingerprint och exakt scopefingerprint
+- run-ID, partition-ID och batchintervall
+- förväntade, returnerade, unika, saknade och oväntade ObjectID
+- antal features, komprimerade/okompresserade byte och SHA-256
+- status och försök/retry-information
+
+Checkpoint får återupptas endast när source, lager, scope, schema, partitioneringsversion och insamlingskonfiguration matchar exakt. Ett checkpoint får aldrig återanvändas över olika körningsscope eller schema.
+
+### B. Delta som normal historik – full kontrollpunkt vid behov
+
+Efter att hela inventeringen har hämtats och avstämts jämförs körningen med senaste kompletta, rekonstruerbara tillstånd:
+
+- nya objekt: full feature med attribut och originalgeometri
+- ändrade objekt: ändrade attribut och geometri endast när geometrin faktiskt ändrats
+- oförändrade objekt: ingen ny featurepayload
+- saknade ID: registreras som källskillnad endast efter fullständig/stabil inventering; får inte ensamt tolkas som avverkning, borttagning eller rättslig statusförändring
+
+Deltat ska innehålla parent-snapshot, parent-hash, scope/schemafingerprint, förväntad slutlig feature-count och kanonisk hash för rekonstruerat tillstånd. Full kontrollpunkt skapas som startbaslinje, vid schema-/scopebyte och enligt en mätbaserad regel för kedjelängd eller delta/full-kvot. Behåll fulla originalkontrollpunkter; gallra inte historik automatiskt.
+
+### C. Partitionering och deduplicering
+
+Använd stabila, deterministiska partitioner för arbetsfördelning och återupptagning. Partitioneringen ska inte ändra den logiska nationella täckningen. Överlapp mellan partitioner ska dedupliceras på källans stabila ObjectID och samtidigt redovisas som diagnostik; dubbletter får inte tyst försvinna.
+
+Första versionen ska deduplicera på feature-ID och använda delta mellan kompletta tillstånd. Inför inte content-addressed feature-blobbar eller generell garbage collection från start. Det ökar indexerings-, återställnings- och referenshanteringskomplexiteten. Utvärdera det först om benchmark visar att vanliga deltan inte räcker.
+
+## 4. Publicering och lagringsplatser
+
+Målbild efter separata rättighets- och infrastrukturgrindar:
+
+- **Azure Blob:** stora, komprimerade, oföränderliga råa baslinjer, kontrollpunkter och deltaobjekt.
+- **GitHub:** kod, tester, dokumentation och små manifest/pekare med checksumma, storlek, parent-referens, fullständighetsbevis och kanonisk slutlägeshash.
+- **Staging:** tillfälliga run-scoped data som inte exponeras som senaste kompletta läge och som har separat, kontrollerad retention.
+
+Manifestpekaren `latest` uppdateras sist och atomiskt – först efter att alla partitioner är kompletta, payloads har lästs tillbaka och verifierats och hela arkivkedjan kan rekonstrueras. Ofullständig körning får inte ändra senaste kompletta manifest eller arkivkedja.
+
+GitHub ska inte användas som permanent lagringsplats för växande nationella featurepayloads. Befintliga filer och Git-historik får dock inte raderas eller skrivas om som del av denna design.
+
+**Viktig grind:** använd inte Azure för permanent lagring av verkliga Skogsstyrelsen-payloads förrän rätten till sådan historisk lagring är dokumenterad för exakt produkt/lager. Azure-container, separat least-privilege-identitet, RBAC, eventuell immutability/WORM-policy, retention och restore ska verifieras separat. Syntetiska tester får inte blandas ihop med tillstånd att lagra riktiga källdata.
+
+## 5. Säker publiceringssekvens
+
+1. Läs källans ObjectID-inventering två gånger och kräv identisk sorterad ID-mängd/hash.
+2. Skapa run-scoped staging och hämta samtliga partitioner/batcher med bounded retries.
+3. Kontrollera exakt ID-mängd: inga saknade, oväntade eller dubbla features; validera attributschema och polygongeometri.
+4. Skriv och verifiera stagingdelarnas storlek och SHA-256.
+5. Jämför mot senaste kompletta tillstånd med identiskt scope/schema; skapa delta eller ny baslinje.
+6. Rekonstruera hela tänkta slutläget från arkivkedjan och verifiera antal samt kanonisk hash.
+7. Läs tillbaka publicerade objekt och verifiera deras checksummor.
+8. Publicera manifest och latest-pekare sist. Om något steg fallerar blir körningen `partial` eller `failed`; senaste kompletta tillstånd lämnas orört.
+
+Ingen borttagnings-/avverkningsklassificering får skapas av en partial/failed körning eller av att ett ID saknas i ett senare uttag. Första baslinjen ska vara tyst och inte skapa historiska larm.
+
+## 6. Benchmark innan format och kostnad låses
+
+Den nuvarande 1 000-feature-proben räcker inte för att uppskatta full lagringsvolym. Före full nationell insamling ska en större, fortfarande read-only och bounded benchmark mäta:
+
+- komprimerade och okomprimerade byte per feature och per batch
+- attribut- respektive geometridelens storlek
+- gzip-kompressionsgrad
+- hash-/serialiseringstid och peakminne
+- nätverksbyte, antal förfrågningar, retries och total körtid
+- deterministisk jämförelse av två hämtningar av samma urval
+- delta/full-kvot och andel objekt med oförändrad geometri när jämförbara kompletta körningar finns
+
+Skala upp urvalet stegvis. Extrapolera inte kostnad från enbart 1 000 features och kalla inte ett urval för nationell fullständighet.
+
+## 7. Acceptanstester före nationell publicering
+
+- avbruten körning kan återupptas med samma fingerprint utan ID-förlust eller dubbelpublicering
+- ändrat scope/schema avvisar gammalt checkpoint
+- saknad batch, tomt oväntat svar, transfer-limit, dubblett och oväntat ID stoppar publicering
+- korrupt eller saknad delta-bas stoppar rekonstruktion
+- attributändring med identisk geometri duplicerar inte geometrin i deltat
+- identisk körning ger tomt/kompakt delta enligt beslutad policy
+- misslyckad readback/checksumma lämnar latest oförändrad
+- fullständig rekonstruktion matchar förväntat feature-antal och kanonisk hash
+- inga befintliga Gräsmyr-pilotfiler eller historiska original ändras
+
+## 8. Genomförandeordning och öppna grindar
+
+1. Bygg benchmark/staging/checkpoint och lagringsaudit som separata, testbara komponenter.
+2. Kör syntetiska tester för återupptagning, delta, korruption och atomisk publicering.
+3. Genomför stegvis read-only livebenchmark på representativa urval; spara endast begränsade diagnostikrapporter.
+4. Dokumentera rätt till permanent historisk lagring och verifiera separat Azure-container/identitet/RBAC/restore.
+5. Först därefter genomför en full nationell insamling med staging och atomisk publicering.
+6. Kräv minst två kompletta, jämförbara nationella observationer innan historisk förändringsklassificering eller schemaläggning övervägs.
+
+Ingen nationell payloadimport, kundvisning, kundavisering eller schemaläggning aktiveras av denna design. Kommersiell rätt och kundpublicering är separata beslut.
+
+## 9. Verifierat nuläge och nästa konkreta steg
+
+- ObjectID-inventering: 1 385 484 unika ID vid verifierad livekörning.
+- Batchprobe: 1 000/1 000 objekt i vardera av två identiska pass, batchstorlek 100; detta är ett urval, inte full nationell hämtning.
+- Befintlig pilot har full-/delta-stöd i `scripts/completed_snapshot_store.py`, men är geografiskt begränsad till Gräsmyr.
+- Full nationell payloadstorlek, ändringsgrad, lagringskostnad, Azure-rättigheter och nationell restore är ännu inte verifierade.
+
+**Nästa konkreta implementation:** skapa en isolerad, read-only benchmark/staging-prototyp för completed-harvest som kan skriva batchresultat till run-scoped temporära filer, återuppta endast med matchande fingerprint och rapportera byte/hash/ID-reconciliation. Den ska inte skriva till produktionsarkivet eller uppdatera latest.
