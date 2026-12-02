@@ -297,6 +297,8 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
             manifest_integrity["errors"].append(message)
             manifest_integrity["status"] = "failed"
     reconstructed_hash = canonical_hash(latest_archive) if latest_archive is not None else ""
+    if latest is None and latest_archive is not None:
+        latest_features = feature_map(latest_archive)
     if latest is not None:
         latest_matches_archive = bool(latest_archive is not None and reconstructed_hash == latest_hash)
         if latest_archive is not None and not latest_matches_archive:
