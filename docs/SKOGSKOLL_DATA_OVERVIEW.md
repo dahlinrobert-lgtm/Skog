@@ -1,4 +1,12 @@
-## 2026-12-02 – PM-033: stagingbenchmarkens maxsample 10 000 mergat
+## 2026-12-02 – PM-033: 10 000-feature live stagingbenchmark verifierad (run #13)
+
+- Manuell [benchmark run #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) på `main` avslutades `success`. Teststeg, bounded live staging och metrics-only artifact upload passerade.
+- Granskad rapportartifact `completed-harvest-staging-metrics-46978581087` (ID `15660780164`): `status=complete`, 10 000/10 000 features i 100 kompletta batchar à 100.
+- Källinventeringen före/efter var identisk: 1 385 484 ObjectID och SHA-256 `beab64d858537563e599eb1e48b72f1d25e2af8840a79f446e62a90317041a96`.
+- Uppmätt sample: 105 132 026 okomprimerade byte, 19 388 607 komprimerade byte, varav 100 597 537 geometri-byte och 4 254 489 attribut-byte. Kompressionskvot 0,184422.
+- Payloadfilerna stannade i run-scoped temporär staging; endast mätetalrapport laddades upp.
+- **Verifieringsgräns:** detta är 10 000 av 1 385 484 objekt (cirka 0,72 %), inte full nationell hämtning eller arkivimport. Stabil inventering före/efter visar stabil ObjectID-mängd, inte att samtliga features har hämtats.
+- Ingen produktionssnapshot, manifest, permanent historik, kunddata eller larm skrevs. Gräsmyr-piloten är orörd.
 
 - PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) mergad i `main` (merge commit `b35aa380a0dcd0a36f25a419ccefc8e40d216d2e`).
 - Benchmarken accepterar nu max 10 000 features i max 100 batchar. Den egna deterministiska urvalslogiken är frikopplad från batchprobens separata maxgräns 1 000.
