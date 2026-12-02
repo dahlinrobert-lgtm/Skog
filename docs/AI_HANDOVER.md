@@ -1,3 +1,13 @@
+## 2026-12-02 – PM-033: nationell insamlingsmotor planerad
+
+- GitHub-issue [#888 – PM-033](https://github.com/dahlinrobert-lgtm/Skog/issues/888) skapad för att stegvis bygga nationell insamling av Skogsstyrelsens avverkningsanmälningar, utförda avverkningar och Samråd point/line/area.
+- Nuläge verifierat från main: månadskontrollen för Samråd och utförda avverkningar är Gräsmyr 10 km. `collect_samrad.py` har paginering, exakt EPSG:3006-cirkelfilter och manifest men en enda pilotgeografi; `snapshot_completed.py` använder en geografisk 10 km-fråga utan nationell partitionering; `probe-source.mjs` hämtar avsiktligt endast 3 × 100 poster.
+- Nationella brandområdesarkivet används som referens för ObjectID-inventering, batchhämtning, avstämning, snapshot, append-only historik och PR-publicering, men varje källager får eget verifierat kontrakt.
+- Fasordning: (0) read-only källinventering/design, (1) fullständig scanner för planerade avverkningsanmälningar, (2) nationellt utförda avverkningar, (3) nationellt Samråd, (4) minst två kompletta jämförbara körningar och därefter separat schemaläggningsbeslut.
+- Säkerhetskrav: checkpoints binds till source/scope/schema-fingerprint; ofullständig körning får inte ersätta senaste kompletta snapshot; frånvaro får aldrig tolkas som borttagning, avbokning eller utförd avverkning. 300-radersproben förblir bounded QA och får aldrig kallas komplett.
+- Ingen nationell liveimport, ny schemaläggning, kundvisning eller kundavisering aktiveras i designfasen. Kommersiella rättigheter och kundpublicering bedöms separat per exakt lager.
+- **Nästa konkreta steg:** read-only inventera ArcGIS metadata och querybeteende för planned-harvest-lagret (OID, maxRecordCount, returnIdsOnly, pagination, transfer-limit, edit tracking, schema och geometri), därefter implementera och testa en separat fullständig scanner på branch/PR.
+
 ## 2026-12-02 – AI Business & Growth planerad som framtida kommersiellt spår
 
 - Ny plan [AI_BUSINESS_GROWTH_PLAN.md](AI_BUSINESS_GROWTH_PLAN.md) beskriver en framtida AI Business Manager med logiska roller för Sales, Marketing, Customer Success och Business Analyst.
