@@ -1,3 +1,10 @@
+## 2026-12-02 – Skogsstyrelsen planned-harvest-lager: diagnostik av inkonsistenta OBJECTID
+
+- Read-only-diagnostik run [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935157243) (efter merge av PR #905) visar att samtliga 69 OBJECTID som var olösta i national-monitor #26 nu saknas i aktuell `returnIdsOnly`-inventering (0/69). Inventeringen är stabil under diagnostiken: 133 809 ID och SHA-256 `7ebaf203479d2a3e35168870a058561112a641457a43e3194ea8d6033c71be02`.
+- GET/POST med `where OBJECTID IN (...)` och `returnGeometry=false` returnerade 0 av de 69. Alla 64 automatiskt valda kontroll-ID returnerade en feature vardera med GET/POST och GeoJSON/ArcGIS JSON.
+- **Tolkning:** de 69 ID som national-monitor #26 såg har inte längre membership i den aktuella inventeringen. Detta stödjer att problemet är en förändrad källinventering mellan körningarna, inte generellt trasig query för ID som fortfarande finns. Orsaken till att källan ändrat ID-mängden är inte fastställd. Frånvaro får inte tolkas som avverkning, avbokning eller borttagning i produktens historik.
+- Nästa steg: full nationell körning mot aktuell inventering, därefter v2-arkivrekonstruktion/audit och granskning av publicerings-PR. Bevara fail-closed; använd bara olösta ID från den aktuella körningens egen artefakt.
+
 # Skog / Skogssikt – automatisk status för datakällor
 
 **Register kontrollerat:** 2026-12-01  
