@@ -591,7 +591,7 @@ Projektledarrepots `main` innehåller nu 10 källspecifika adapterimplementation
 - PR #885 bevarar tidigare arkivfiler: Samråd 29→30 och completed 772→773; inga tidigare snapshotfiler togs bort eller ändrades.
 - Samråd i Gräsmyr 10 km: points 0, lines 9 inom cirkeln av 18 i envelope, areas 12 inom cirkeln av 14 i envelope; scope hash oförändrad.
 - Completed-harvest: 1 631 objekt, jämförbar kontroll, 0 nya/0 saknade/0 geometriändrade. Den 479 byte stora deltafilen bygger på `completed_20261129T151747Z.geojson.gz`.
-- Planned-harvest: 300 av 133 654 rapporterade poster; `capped=true`, `complete_scan=false`. Full paginerad insamling återstår.
+- Planned-harvest: 300 av 133 654 rapporterade poster (0,2245 %); `capped=true`, `complete_scan=false`. Artifactens coverage-fält räknade tidigare bara första sidan; [PR #887](https://github.com/dahlinrobert-lgtm/Skog/pull/887) korrigerar måttet. Full paginerad insamling återstår.
 - **Blockerare före merge av PR #885:** månadskontrollens `add-paths` saknar `data/samrad_latest_manifest.json`. Main-manifestet pekar fortfarande på 2026-11-27-snapshoten. Korrigering och regressionstest finns i [PR #886](https://github.com/dahlinrobert-lgtm/Skog/pull/886). Efter att kodfixen granskats/mergats behöver månadskontrollen köras igen så att en PR med färskt manifest och matchande checksumma kan granskas. Mergning av #885 avvaktar detta.
 - `baseline=false` för completed-lagret betyder att föregående latest fanns och jämförelse kunde göras; det är inte ett saknat baseline. Frånvaro tolkas aldrig som borttagning, avbokning eller utförd avverkning.
 - Ingen kundvisning eller kundavisering aktiveras.
