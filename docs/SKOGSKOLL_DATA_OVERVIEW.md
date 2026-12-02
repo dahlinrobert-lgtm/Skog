@@ -1,3 +1,13 @@
+## 2026-12-02 – Nationellt planerade avverkningsanmälningar: schema v2 och delta-kedja verifierade i drift
+
+- Nationell arkivkörning [#27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935593703) publicerade snapshot `20261202T180727Z.json.gz`; data-PR [#907](https://github.com/dahlinrobert-lgtm/Skog/pull/907) mergades i main (merge commit `afacba6c0a7bcfb4b5012ee609cf827772e16d1d`).
+- Manifest schema v2 anger 133 809 poster och `complete_scan=true`, `inventory_stable=true`, 2 inventeringskontroller, 0 saknade efter retry, 0 dubbletter och 0 oväntade ID.
+- Senaste delta: 1 916 added, 28 updated, 1 499 removed; 2 026 984 komprimerade byte (cirka 1,93 MiB). Bas: `20261129T001104Z.json.gz`. Snapshot SHA-256 `2a05ac7824b5a012d81e5e6db5b1c9bd8a9771c55ae3bc8395e2d58892dd7d02`.
+- Read-only-audit [#29](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46946853587) och [#30](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46949847399) utfördes på main-commit `afacba6c0a7bcfb4b5012ee609cf827772e16d1d`. Båda audit-artifacten granskades: `status=ok`, `manifest_integrity.status=ok`, `errors=[]`, 5 av 5 snapshots giltiga, 2 fulla och 3 delta. Återuppspelat slutläge är 133 809 poster med SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`, samma som manifestets canonical hash. Senaste daterade snapshot matchar manifestet.
+- Lagringsbenchmark: 303 262 056 komprimerade byte för samtliga fem daterade snapshots (204 434 568 full; 98 827 488 delta). Den äldre stora deltafilen är en bevarad del av historikkedjan; senaste deltaet är cirka 1,93 MiB. Detta är inte en gallringsrekommendation.
+- Ingen Azure-överföring eller ändring av kommersiella villkor/kundvisning ingår. `removed` är en observerad skillnad mellan kompletta källinventeringar, inte bevis på avverkning/avbokning.
+- **Nästa steg:** följ nästa kompletta nationella körning, granska data-PR och upprepa postantal/hash-audit. Bevara samtliga snapshots och fulla återställningspunkter.
+
 ## 2026-12-02 – Nationellt planerade avverkningsanmälningar: read-only-diagnostik #3
 
 PR [#905](https://github.com/dahlinrobert-lgtm/Skog/pull/905) är mergad. Diagnostik [run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935157243) avslutades `success`; artefakt `15637078497` granskad. Aktuell inventering innehöll 133 809 ID och var stabil före/efter. Samtliga 69 OBJECTID olösta i national-monitor #26 saknades nu ur inventeringen (0/69). `where OBJECTID IN (...)` returnerade 0 via både GET och POST. Alla 64 kontroll-ID hämtades korrekt i alla fyra kombinationer (GET/POST och GeoJSON/ArcGIS JSON).
