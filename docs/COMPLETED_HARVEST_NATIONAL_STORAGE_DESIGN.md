@@ -219,3 +219,29 @@ En ren, syntetiskt testbar komponent `scripts/completed_harvest_partition_plan.p
 
 Syntetiska acceptanstester inkluderar determinism, felaktiga inventeringar, missing/extra/duplicate ID, saknad eller inkonsistent partition, okänd partition, förändrad efterinventering och storlekskontroll för 1 385 484 ID (139 partitioner och 13 855 batchar). Rättighetsgrinden för tillfällig fullskalig bearbetning/staging och separat rätt till permanent lagring kvarstår. Ingen livehämtning eller produktionspublicering får startas genom denna prototyp.
 
+
+## 13. PM-033: kontrakt för varaktig staging och resume (2026-12-02)
+
+En första backend-neutral kontraktsnivå finns i `scripts/completed_harvest_staging_provider.py`. Den är avsiktligt isolerad från befintlig snapshotmotor och innehåller ingen konkret lagringsimplementation.
+
+### Identitet och batchbevis
+
+- `StagingIdentity` binder ett logiskt `run_id` till källager, planfingerprint, inventeringshash, schemafingerprint och partitionsversion. Workflow-retries ska återanvända samma logiska run-ID; en annan källa, plan, inventering, schema eller partitionsversion får inte återuppta samma staging.
+- `BatchKey` identifierar partition och batchordinal. `BatchReceipt` binder payloadens SHA-256, byteantal, featureantal och ObjectID-hash.
+- Batch får inte markeras komplett förrän payloaden har lästs tillbaka och storlek/hash verifierats.
+- Samma batchnyckel med exakt samma bytes ska vara idempotent. Annat innehåll på en redan committad nyckel ska avvisas (create-only).
+- En avbruten skrivning får inte exponera en halv batch eller completion receipt.
+
+### Checkpointprotokoll
+
+- Checkpointskrivning ska vara atomisk och använda compare-and-swap mot föregående checkpoint-hash så att parallella/stale workers inte tyst skriver över varandra.
+- Checkpointens identitet är oföränderlig för ett logiskt run-ID. Resume kräver exakt matchning av körningsidentitet och verifierad checkpoint-hash.
+- Checkpoint är en återupptagningshjälp, inte bevis på att payload finns. Batchnycklar måste alltid läsas tillbaka och verifieras innan de räknas som färdiga.
+- Saknad, korrupt eller identitetsmässigt avvikande batch/checkpoint ger stopp/fail-closed. Det får inte tolkas som tom data eller tillåta publicering.
+
+### Vad som är implementerat – och inte
+
+PR-kandidaten lägger till ett Python `Protocol`, datatyper och verifieringsfunktioner samt en in-memory testfixture. Den skapar ingen filadapter, Azure Blob-resurs, identitet/RBAC, workflowkoppling eller källdata. In-memory-testet verifierar kontraktsbeteenden i en syntetisk modell men bevisar inte atomiska egenskaper hos någon verklig backend.
+
+Nästa fas är att välja en godkänd backend och implementera en separat adapter med backend-specifika atomiska operationer, read-after-write och restore-/avbrottstester. Ingen riktig payload får lagras innan villkoren för tillfällig bearbetning och godkänd lagringsplats är dokumenterade. Permanent historik, kommersiell användning och kundvisning förblir separata beslut. Befintliga snapshots, Gräsmyr-piloten och latest-pekare ändras inte av denna kontraktsfas.
+
