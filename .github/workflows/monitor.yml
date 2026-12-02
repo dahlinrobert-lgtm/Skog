@@ -11,6 +11,7 @@ on:
   schedule:
     - cron: "17 5 * * *"
 permissions:
+  administration: read
   contents: write
   pull-requests: write
 concurrency:
