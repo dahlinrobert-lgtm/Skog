@@ -60,3 +60,8 @@ En ny post i tjänsten betyder att den är ny för vår historik, inte säkert a
 - Kör SQL-smoketestet mot ett separat, disponibelt Supabase-projekt; statiska CI-kontroller är inte live-databasverifiering.
 - Koppla inte den lokala prototypen till produktion eller skicka aviseringar innan auth, RLS, databastransaktioner och ingestion har verifierats.
 - Efter live-test: koppla bevakningsgeometrier till PostGIS-matchning, bygg historikvyn på verkliga observationer och implementera aviserings-outbox med explicit opt-in.
+
+
+### Probe sample coverage
+
+The monthly source probe checks at most three pages of 100 records. `checks.source_size.bounded_sample_coverage` is the number of records fetched across all checked pages divided by the source-reported total. `first_page_coverage` is a separate first-page-only diagnostic. `complete_scan=false` remains authoritative: neither percentage indicates a complete source scan.

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { boundedSampleCoverage } from "../src/sample-coverage.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 
 const SERVICE = "https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer";
@@ -88,8 +89,9 @@ try {
     ok: true,
     total_feature_count: countResult.count,
     first_page_size: first.features.length,
-    bounded_sample_coverage: countResult.count ? first.features.length / countResult.count : null,
-    note: "The service count estimates current layer size; the probe intentionally reads only a bounded sample."
+    bounded_sample_coverage: null,
+    first_page_coverage: countResult.count ? first.features.length / countResult.count : null,
+    note: "The service count estimates current layer size; bounded_sample_coverage uses all records fetched across the bounded pages."
   };
   report.checks.service_metadata = {
     ok: !service.error, service_name: service.name ?? null,
@@ -123,6 +125,8 @@ try {
     if (!page.features.length) break;
   }
   const all = pages.flatMap(p => p.features);
+  report.checks.source_size.bounded_sample_coverage = boundedSampleCoverage(countResult.count, all.length);
+  report.checks.source_size.bounded_sample_record_count = all.length;
   const rawIds = all.map(f => stableId(f, objectIdField));
   const ids = rawIds.filter(v => v !== null && v !== undefined && String(v).trim() !== "").map(String);
   const uniqueIds = new Set(ids);
