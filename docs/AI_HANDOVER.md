@@ -3983,3 +3983,29 @@ Detta är en korrekt fail-closed-failure; ingen ofullständig nationell arkivver
 1. Lös issue #893: återställ och bevara #647/#648:s mellanliggande snapshotfiler och bygg ett test för flera på varandra följande körningar medan samma PR är öppen.
 2. Lös issue #894: undersök de fem olösta ArcGIS-ID:na med diagnostikartefakten. Ingen okontrollerad omkörning eller relaxation av fullständighetsgrinden.
 3. Granska och merge:a inte PR #815 förrän snapshot-historiken är reconcilerad.
+
+## 2026-12-02 – PR #815 och #895 mergade; snapshotgap kvarstår
+
+Efter föregående överlämningsnotering har användaren bekräftat att båda PR:erna mergats:
+- [PR #815 – data: update regional forest-change monitoring snapshot](https://github.com/dahlinrobert-lgtm/Skog/pull/815) mergades 2026-12-02 16:51:32Z, merge commit `615c818545f50872c7f29542ad6c0a321303d0a7`.
+- [PR #895 – docs: record monitor snapshot and national archive status](https://github.com/dahlinrobert-lgtm/Skog/pull/895) mergades 2026-12-02 16:51:57Z, merge commit `127155484ef74816eadde71e08ea204cbef4261a`. `main` pekar nu på denna commit.
+
+**Viktig korrigering av föregående avsnitt:** formuleringarna att PR #815 fortfarande är öppen och inte ska mergas är historiska och inte längre aktuella. PR #815 är nu stängd/mergad. Däremot är själva historikrisken inte löst genom merge.
+
+Efter merge har följande kontrollerats mot `main`:
+- `data/snapshots/20261202T101958Z.json` finns.
+- `data/snapshots/20261202T001814Z.json` saknas fortfarande.
+- `data/snapshots/completed_20261202T001830Z.geojson.gz` saknas fortfarande.
+- Den senare completed-filen från #649 är binär/gzip och kunde inte verifieras via text-endpointen. Dess existens på main är därför ännu inte fastställd; kontrollera Git-träd/blob-metadata innan slutsats dras.
+- #648:s två mellanliggande snapshotfiler är fortfarande återfinnbara från commit `d86554451ed897885704523f1f0e163a85ec1ed5`. De ska återställas/reconcileras på ett spårbart sätt, inte rekonstrueras från antaganden.
+
+[Issue #893](https://github.com/dahlinrobert-lgtm/Skog/issues/893) är fortfarande öppen och ska driva kumulativ snapshot-hantering samt återställning av #648-filerna. Merged PR #815 ska inte betraktas som att denna fråga är löst.
+
+[Issue #894](https://github.com/dahlinrobert-lgtm/Skog/issues/894) är fortfarande öppen. Nationell arkivkörning #25:s fem olösta ArcGIS-ID:n behöver fortfarande undersökas med diagnostikartefakten. Fullständighetsgrinden ska ligga kvar.
+
+**Efterföljande GitHub Actions efter merge av #895:**
+- [Customer UI tests #754](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46929405093) var queued vid kontrollen.
+- [GitHub Pages deployment #2423](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46929340790) var in_progress vid kontrollen.
+- Dessa körningar ska följas upp innan den nya main-versionen betraktas som helt verifierad.
+
+**Nästa konkreta arbetssteg:** kontrollera efterföljande UI-test och Pages-deployment; därefter arbeta med issue #893 för att säkra och återställa mellanliggande snapshot-historik. Fortsätt därefter med issue #894.
