@@ -4071,3 +4071,16 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Issue #893 är fortsatt öppen. Merge av implementationen är inte samma sak som verifierad drift: CI, ruleset, skapad historikbranch, readback och A/B-körning återstår.
 
 **Nästa konkreta steg:** skapa GitHub Actions secret `REGIONAL_HISTORY_RULESET_TOKEN` med en fine-grained PAT som har repository access till `Skog` och endast `Administration: read`. Merg:a därefter workflow-rättningen, kontrollera att workflow-filen valideras och starta en manuell körning. Verifiera branchskapande, återställda snapshots och persistens. Genomför sedan körning B medan samma snapshot-PR är öppen och verifiera planerade/completed-delta-kedjor samt notification history innan issue #893 stängs.
+
+
+## 2026-12-02 – PM-033: read-only national ObjectID probe merged
+
+- PR [#912](https://github.com/dahlinrobert-lgtm/Skog/pull/912) mergades 2026-12-02 19:42:53 UTC i merge commit `431681591639b6e56be359512e42ee7a375ebb4b`.
+- Lägger till `scripts/probe_skogsstyrelsen_national_ids.py`, tester och manuell workflow `.github/workflows/skogsstyrelsen-national-id-probe.yml`.
+- Proben inventerar ObjectID separat för utförda avverkningar och Samråd punkt-, linje- och polygonlager via `returnIdsOnly=true`, `returnGeometry=false`. Rapporten innehåller antal, unika/dubbla ID, min/max och hash av sorterade ID; inga råa ID-listor, geometrier eller feature-payloads sparas.
+- Fail-closed/partial gäller vid källfel, saknade ID, dubbletter eller transfer-limit. Saknat lagerresultat är okänt/failed, aldrig en tom inventering.
+- Ursprunglig PR-testkörning #721 misslyckades på felaktig testfixtur: ArcGIS-felet låg på `samrad_points`, medan testet förväntade `samrad_lines`. Fixturen rättades i commit `d08fd80471da52e660bf787bdba9e8a65dc7a278`.
+- Efter rättningen passerade PR-probe-workflow [run #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091951), inklusive steget `Run unit tests`. Fulla repo-testsviten passerade också i [Snapshot storage tests #722](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091956).
+- Viktigt: workflow #2 var en PR-körning; stegen för liveinventering och artifact-upload var uttryckligen `skipped`. Ingen live ObjectID-inventering har ännu verifierats.
+
+**Nästa konkreta steg:** kör workflowen [Skogsstyrelsen national ObjectID inventory probe](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-national-id-probe.yml) manuellt med `workflow_dispatch`. Granska samtliga fyra lagerresultat och diagnostikartefakten. Om status blir `partial`, behandla misslyckade lager som okända och starta inte batchhämtning för dem förrän orsaken är utredd. En komplett ID-inventering är endast inventeringsunderlag, inte bevis på att geometrier kan hämtas fullständigt eller att kommersiella rättigheter/kundvisning är godkända.
