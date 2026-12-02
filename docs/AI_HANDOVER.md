@@ -1,3 +1,12 @@
+## 2026-12-02 – AI Business & Growth planerad som framtida kommersiellt spår
+
+- Ny plan [AI_BUSINESS_GROWTH_PLAN.md](AI_BUSINESS_GROWTH_PLAN.md) beskriver en framtida AI Business Manager med logiska roller för Sales, Marketing, Customer Success och Business Analyst.
+- Planen är införd i roadmapens framtida Fas 6 och backloggpost PM-032 (P3). Den är planering, inte aktiverad implementation.
+- Nuvarande styrning kvarstår: P0/P1 drift och datakvalitet, säkerhets- och rättighetsblockerare samt M1–M5 går före tillväxtspåret.
+- Källstatusrapporten vid planeringstillfället anger 0 datakällor uttryckligen godkända för kundvisning. Inget kundlöfte får bygga på teknisk åtkomst eller planerad release.
+- Inga agenter, CRM, integrationer, prospekteringsflöden, kundkontakter, kampanjer, annonser, priser eller betalningsflöden har skapats eller aktiverats.
+- **Nästa steg:** låt dokumentations-PR:n granskas. När produkt- och rättighetsgrindarna är uppfyllda kan en separat, mänskligt godkänd marknadsvalideringsuppgift tas fram med kundintervjuer och positionering innan eventuell verktygs-/CRM-implementation.
+
 ## 2026-12-02 – Skogsstyrelsens nationella brandområdesarkiv: PR-publicering verifierad
 
 - Schemalagd körning [#41](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46774347307) misslyckades 2026-12-01 efter att insamling/validering lyckats men direktpush till skyddade `main` avvisats (GH013).
