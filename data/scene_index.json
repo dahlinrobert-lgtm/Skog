@@ -1,4 +1,14 @@
 {
+  "S1D_IW_GRDH_1SDV_20261130T160534_20261130T160559_005699_00AF2E_68A1_COG": {
+    "collection": "sentinel-1-grd",
+    "acquired_at": "2026-11-30T16:05:34.415725Z",
+    "published_at": "2026-11-30T16:15:29.856120Z"
+  },
+  "S1C_IW_GRDH_1SDV_20261129T161328_20261129T161353_010554_0151A7_4AE0_COG": {
+    "collection": "sentinel-1-grd",
+    "acquired_at": "2026-11-29T16:13:28.139744Z",
+    "published_at": "2026-11-29T16:13:59.665607Z"
+  },
   "S1C_IW_GRDH_1SDV_20261129T045656_20261129T045721_010547_015166_3E3B_COG": {
     "collection": "sentinel-1-grd",
     "acquired_at": "2026-11-29T04:56:56.379941Z",
@@ -988,16 +998,6 @@
     "collection": "sentinel-1-grd",
     "acquired_at": "2026-07-06T05:12:53.343464Z",
     "published_at": "2026-07-06T04:15:25.220901Z"
-  },
-  "S1C_IW_GRDH_1SDV_20260703T160519_20260703T160544_008381_010953_E07F_COG": {
-    "collection": "sentinel-1-grd",
-    "acquired_at": "2026-07-03T16:05:19.434516Z",
-    "published_at": "2026-07-03T15:03:02.340514Z"
-  },
-  "S1D_IW_GRDH_1SDV_20260702T161337_20260702T161402_003497_0062FD_D896_COG": {
-    "collection": "sentinel-1-grd",
-    "acquired_at": "2026-07-02T16:13:37.830645Z",
-    "published_at": "2026-07-02T15:18:55.641220Z"
   },
   "S2A_MSIL2A_20261125T101251_N0513_R022_T34VDR_20261125T145914": {
     "collection": "sentinel-2-l2a",
