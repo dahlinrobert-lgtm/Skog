@@ -4081,6 +4081,22 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Fail-closed/partial gäller vid källfel, saknade ID, dubbletter eller transfer-limit. Saknat lagerresultat är okänt/failed, aldrig en tom inventering.
 - Ursprunglig PR-testkörning #721 misslyckades på felaktig testfixtur: ArcGIS-felet låg på `samrad_points`, medan testet förväntade `samrad_lines`. Fixturen rättades i commit `d08fd80471da52e660bf787bdba9e8a65dc7a278`.
 - Efter rättningen passerade PR-probe-workflow [run #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091951), inklusive steget `Run unit tests`. Fulla repo-testsviten passerade också i [Snapshot storage tests #722](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091956).
-- Viktigt: workflow #2 var en PR-körning; stegen för liveinventering och artifact-upload var uttryckligen `skipped`. Ingen live ObjectID-inventering har ännu verifierats.
+- Historisk notering vid merge av PR #912: workflow #2 var en PR-körning där liveinventering och artifact-upload var `skipped`. Den första liveinventeringen genomfördes därefter i run #3; se nedanstående resultat.
 
 **Nästa konkreta steg:** kör workflowen [Skogsstyrelsen national ObjectID inventory probe](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-national-id-probe.yml) manuellt med `workflow_dispatch`. Granska samtliga fyra lagerresultat och diagnostikartefakten. Om status blir `partial`, behandla misslyckade lager som okända och starta inte batchhämtning för dem förrän orsaken är utredd. En komplett ID-inventering är endast inventeringsunderlag, inte bevis på att geometrier kan hämtas fullständigt eller att kommersiella rättigheter/kundvisning är godkända.
+
+
+## 2026-12-02 – PM-033: första nationella ObjectID-inventeringen genomförd
+
+- Manuell workflow [run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46956578670) kördes på main-commit `96c07a72c46fcf7073f281844cdc722214eb992e` och avslutades `success`. Probe-jobbet passerade; liveinventering och artifact-upload kördes.
+- Diagnostikartefakt: `skogsstyrelsen-national-id-probe-46956578670`, artifact ID `15647116659`, 988 byte komprimerat, SHA-256 `a3295e446cf28754417629cec0e7d37e8bb682a854b50e1ba93f1161c7be5678`. JSON `captured_at=2026-12-02T19:51:56.478620Z`, `status=complete`, `failures={}`.
+- Utförda avverkningar: 1 385 484 ID, 1 385 484 unika, 0 dubbletter; min 1 294 763, max 6 134 410; sorted-ID SHA-256 `8623c6c1e507a79ceabfd869d411deadccc9c582ccd26501cb7ad4f011581db5`.
+- Samråd punkt: 89 ID, 89 unika, 0 dubbletter; min 25, max 523; SHA-256 `737f623f68a4838bd23d435cdf6eb9cb75bfb6798c9a92a18b7636cb66072f0c`.
+- Samråd linje: 17 626 ID, 17 626 unika, 0 dubbletter; min 56, max 78 443; SHA-256 `06a11a6d0dc498bbf5a7a57dd6e81d92f81610551c9fe6fa9a6cfd88d32efb5e`.
+- Samråd polygon: 5 899 ID, 5 899 unika, 0 dubbletter; min 34, max 28 319; SHA-256 `2592a6940008209c6e7fa75462b7cc5cd1d1e30f8bd5ea8b5a5aa19ac20ed5b8`.
+- Totalt 1 409 098 unika ObjectID över de fyra lagerfrågorna. Lager har separata ObjectID-rymder; totalsumman ska därför inte betraktas som unika objekt över tjänsterna.
+- Rapporten innehåller endast aggregerad inventeringsdiagnostik och hash, inte råa ID-listor, geometrier eller feature-payloads. Inga snapshots, manifest, historikhändelser eller kundlarm skrevs.
+
+**Tolkning och begränsning:** Detta verifierar att ArcGIS returnerade en komplett ObjectID-inventering enligt probeanropen den 2026-12-02. Det bevisar inte att geometrier eller alla attribut kan hämtas i batch, att resultatet är en historisk serie eller att kommersiella villkor/kundvisning är godkända.
+
+**Nästa konkreta steg:** bygg en separat read-only batchhämtning för utförda avverkningar med ID-uppdelning och explicit reconciliation mot exakt denna inventering. För varje batch ska returnerade ID jämföras mot begärda ID och eventuella saknade/extra ID redovisas; transfer-limit, timeout eller ofullständigt svar ska ge `partial/failed`, aldrig tomt lager eller publicerbar snapshot. Prova först begränsad pilotbatch och kontrollera att faktisk payload/geometry går att hämta innan nationell hämtning övervägs. Samrådslager ska behandlas separat med sina egna ID-listor/rymder och relationer mellan punkt/linje/polygon får inte antas.
