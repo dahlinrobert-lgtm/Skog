@@ -1,3 +1,12 @@
+
+## 2026-12-02 – PM-033: kontraktsnivå för varaktig staging (under PR)
+
+- Ny backend-neutral stagingmodell definierar körningsidentitet, batchnycklar, SHA-256/byte-receipts, readback-verifiering och atomisk checkpoint-CAS.
+- Endast protokoll och syntetisk in-memory testfixture; ingen faktisk lagringsadapter, ingen Azure-resurs, ingen källdata/payload, ingen workflowintegration och ingen nationell import.
+- Resume kräver exakt samma logiska run-ID, källa, planfingerprint, inventeringshash, schemafingerprint och partitionsversion. Fel/mismatch ska stoppa körningen.
+- Detta är inte bevis på backend-atomik eller rätt till tillfällig fullskalig bearbetning. Lagringsplats och bearbetningsvillkor måste godkännas innan verklig payloadlagring.
+- Ingen ändring av källstatus, permanent historik, kommersiella rättigheter, kundvisning eller Gräsmyr-pilot.
+
 ## 2026-12-02 – PM-033: 10 000-feature live stagingbenchmark verifierad (run #13)
 
 - Manuell [benchmark run #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) på `main` avslutades `success`. Teststeg, bounded live staging och metrics-only artifact upload passerade.
