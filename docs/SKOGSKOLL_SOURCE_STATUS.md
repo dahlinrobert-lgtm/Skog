@@ -1,4 +1,12 @@
-## 2026-12-02 – PM-033: 10 000-sample stagingbenchmarktak mergat
+## 2026-12-02 – PM-033: 10 000-feature live stagingbenchmark verifierad (run #13)
+
+- [Completed-harvest temporary staging benchmark #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) på `main` avslutades `success`; samtliga sju jobbsteg, inklusive staging-/resume-tester, bounded read-only benchmark och metrics-only artifact upload, passerade.
+- Granskad artifact `completed-harvest-staging-metrics-46978581087` (ID `15660780164`), rapport `completed-harvest-staging-benchmark.json`: `status=complete`, `mode=read_only_bounded_staging`.
+- 10 000/10 000 deterministiskt valda OBJECTID hämtades i 100/100 kompletta batchar à 100. Källinventeringen var stabil före/efter: 1 385 484 ID och identisk SHA-256 `beab64d858537563e599eb1e48b72f1d25e2af8840a79f446e62a90317041a96`.
+- Samplets stagingstorlek: 105 132 026 okomprimerade byte, 19 388 607 komprimerade byte; attribut 4 254 489 byte och geometri 100 597 537 byte. Kompressionskvot 0,184422.
+- Endast mätetalrapporten laddades upp. Featurepayload låg i run-scoped temporär staging och laddades inte upp.
+- **Verifieringsgräns:** samplet omfattar 10 000 av 1 385 484 objekt (cirka 0,72 %). Det är inte en full nationell featurehämtning eller arkivimport och verifierar inte samtliga nationella features.
+- Inga produktionssnapshots, manifest, senaste-pekare, permanent historik, kunddata eller larm skapades. Rättigheter för permanent lagring och kundvisning är fortsatt separata beslut. Gräsmyr-piloten är orörd.
 
 - PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) mergad i `main`, merge commit `b35aa380a0dcd0a36f25a419ccefc8e40d216d2e`.
 - Benchmarkens maxsample är 10 000; batchstorleken är fortsatt max 100. Batchprobens fristående 1 000-tak är oförändrat.
