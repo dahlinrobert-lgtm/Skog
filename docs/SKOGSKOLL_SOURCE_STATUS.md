@@ -1,9 +1,18 @@
-## 2026-12-02 – PM-033: 10 000-sample regressionfix efter CI-fel
+## 2026-12-02 – PM-033: 10 000-feature live stagingbenchmark verifierad (run #13)
 
-- PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) visade samma rotfel i både stagingbenchmarktestet och snapshot storage tests: benchmarkens 10 000-sample anropade den återanvända `deterministic_sample()` i completed-batchproben, vars separata maxgräns avsiktligt är 1 000.
-- Korrigering: stagingbenchmarken använder nu egen deterministisk jämnt fördelad urvalslogik efter egen validering. Batchprobens befintliga 1 000-tak ändras inte. Samma sorterade ID, endpointsampling, checkpointfingerprint och reconciliationprincip behålls.
-- Ingen livehämtning startas av denna fix. Nästa steg är ny PR-CI för stagingworkflow och snapshot storage tests; först efter gröna kontroller och bekräftade tillfälliga bearbetningsvillkor kan manuell 10 000-benchmark övervägas.
-- Ingen produktionspublicering, permanent lagring, kundvisning eller larm. Gräsmyr-piloten är orörd.
+- [Completed-harvest temporary staging benchmark #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) på `main` avslutades `success`; samtliga sju jobbsteg, inklusive staging-/resume-tester, bounded read-only benchmark och metrics-only artifact upload, passerade.
+- Granskad artifact `completed-harvest-staging-metrics-46978581087` (ID `15660780164`), rapport `completed-harvest-staging-benchmark.json`: `status=complete`, `mode=read_only_bounded_staging`.
+- 10 000/10 000 deterministiskt valda OBJECTID hämtades i 100/100 kompletta batchar à 100. Källinventeringen var stabil före/efter: 1 385 484 ID och identisk SHA-256 `beab64d858537563e599eb1e48b72f1d25e2af8840a79f446e62a90317041a96`.
+- Samplets stagingstorlek: 105 132 026 okomprimerade byte, 19 388 607 komprimerade byte; attribut 4 254 489 byte och geometri 100 597 537 byte. Kompressionskvot 0,184422.
+- Endast mätetalrapporten laddades upp. Featurepayload låg i run-scoped temporär staging och laddades inte upp.
+- **Verifieringsgräns:** samplet omfattar 10 000 av 1 385 484 objekt (cirka 0,72 %). Det är inte en full nationell featurehämtning eller arkivimport och verifierar inte samtliga nationella features.
+- Inga produktionssnapshots, manifest, senaste-pekare, permanent historik, kunddata eller larm skapades. Rättigheter för permanent lagring och kundvisning är fortsatt separata beslut. Gräsmyr-piloten är orörd.
+
+- PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) mergad i `main`, merge commit `b35aa380a0dcd0a36f25a419ccefc8e40d216d2e`.
+- Benchmarkens maxsample är 10 000; batchstorleken är fortsatt max 100. Batchprobens fristående 1 000-tak är oförändrat.
+- Alla tre PR-kontroller passerade på head `58ced72be23a13d19defd42233ab794adbc54fb6`: [stagingbenchmark #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285887), [snapshot storage #740](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285889), [customer UI #797](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285942).
+- 10 000-feature livebenchmark är inte körd. Kräver först bekräftelse av tillfälliga bearbetningsvillkor; workflowet körs manuellt och laddar endast upp mätetalrapport.
+- Ingen permanent arkivering, produktionspublicering, kundvisning eller larm. Gräsmyr-piloten påverkas inte.
 
 ## 2026-12-02 – PM-033: utökat tak för temporär stagingbenchmark till 10 000 (PR under arbete)
 

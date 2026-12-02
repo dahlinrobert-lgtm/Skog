@@ -1,9 +1,15 @@
-## 2026-12-02 – PM-033: 10 000-sample regressionfix efter CI-fel
+## 2026-12-02 – PM-033: 10 000-feature stagingbenchmark verifierad
 
-- PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) visade samma rotfel i både stagingbenchmarktestet och snapshot storage tests: benchmarkens 10 000-sample anropade den återanvända `deterministic_sample()` i completed-batchproben, vars separata maxgräns avsiktligt är 1 000.
-- Korrigering: stagingbenchmarken använder nu egen deterministisk jämnt fördelad urvalslogik efter egen validering. Batchprobens befintliga 1 000-tak ändras inte. Samma sorterade ID, endpointsampling, checkpointfingerprint och reconciliationprincip behålls.
-- Ingen livehämtning startas av denna fix. Nästa steg är ny PR-CI för stagingworkflow och snapshot storage tests; först efter gröna kontroller och bekräftade tillfälliga bearbetningsvillkor kan manuell 10 000-benchmark övervägas.
-- Ingen produktionspublicering, permanent lagring, kundvisning eller larm. Gräsmyr-piloten är orörd.
+- Run [#13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) avslutades `success` med `status=complete`. Urvalet var 10 000 features i 100 batchar à 100; samtliga batchar var kompletta.
+- Källinventeringen före/efter var identisk: 1 385 484 ObjectID och SHA-256 `beab64d858537563e599eb1e48b72f1d25e2af8840a79f446e62a90317041a96`.
+- Temporär staging omfattade 105 132 026 okomprimerade byte och 19 388 607 komprimerade byte. Endast mätetalrapporten laddades upp, inte featurepayload.
+- Resultatet avser ett urval om cirka 0,72 % av lagrets ID och är inte en full nationell featureinsamling eller arkivimport. Körningen skrev inga produktionssnapshots, manifest, latest-pekare, permanent historik, kunddata eller larm.
+- Nästa tekniska steg är att använda mätningen till en konservativ partitions- och kapacitetsplan, med separat grind för bearbetningsvillkor och permanent lagring.
+
+- PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) mergad i `main` (merge commit `b35aa380a0dcd0a36f25a419ccefc8e40d216d2e`).
+- Benchmarken accepterar nu max 10 000 features i max 100 batchar. Den egna deterministiska urvalslogiken är frikopplad från batchprobens separata maxgräns 1 000.
+- PR-CI grönt: [benchmark #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285887), [snapshot storage #740](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285889), [customer UI #797](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46977285942).
+- Ingen 10 000-feature livekörning är genomförd. Innan sådan körning måste tillfälliga bearbetningsvillkor bekräftas. Ingen produktionssnapshot, permanent historik, kundvisning eller larm ingår.
 
 ## 2026-12-02 – PM-033: utökat tak för temporär stagingbenchmark till 10 000 (PR under arbete)
 
