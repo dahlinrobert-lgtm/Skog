@@ -1,3 +1,15 @@
+## 2026-12-02 – Nationellt avverkningsarkiv: delta-kedjan auktoritativ efter PR #891
+
+- PR [#891](https://github.com/dahlinrobert-lgtm/Skog/pull/891) mergades 2026-12-02 10:19:01 UTC (11:19 svensk tid), merge commit `68586790c5337a02519b993932fbe02913536a60`.
+- Ändringen i `scripts/monitor_national.py` skriver manifest schema v2 med `latest_complete_state.storage=reconstructed_from_archive_chain`, kedje-head, postantal och kanonisk SHA-256. Nästa körning ska utgå från rekonstruerat tillstånd i den daterade full-/delta-kedjan. Den redundanta `data/national/latest.json.gz`-kopian skapas/uppdateras inte längre.
+- `scripts/audit_national_archive.py` behåller stöd för schema v1 och v2. För schema v2 verifieras arkiv-headens payload och hela rekonstruerade tillståndets postantal/hash. En kvarliggande äldre `latest.json.gz` ignoreras av v2-auditen. Workflowet `.github/workflows/national-monitor.yml` publicerar manifest och daterade snapshots, inte latest-payload.
+- PR-kontroller verifierade efter merge: Snapshot storage tests [run #710](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46852674966) **success**; national archive read-only audit [run #27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46852674809) **success**; nationwide planned harvest archive [run #24](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46852674719) testjobbet **success**. Dess livearkiveringsjobb var **skipped** eftersom detta var en PR-körning.
+- **Viktig verifieringsgräns:** merge och tester är verifierade, men ännu ingen fullständig nationell livekörning med schema v2 har verifierats. Main-manifestet är fortfarande schema v1 från 2026-11-29 (133 392 poster); den gamla latest-payloaden är fortsatt 104 600 699 byte i Git-trädet tills en ny komplett körning publicerar ett v2-manifest. Detta är förväntat under övergången.
+- **Nästa konkreta steg:** kontrollera nästa schemalagda/manuella `national-monitor`-körning. Bekräfta att den avslutas utan publiceringsfel, skapar ett komplett schema v2-manifest och att read-only-audit rekonstruerar kedjan med matchande postantal och SHA-256. Granska eventuell data-PR innan merge. Om körningen misslyckas ska felet prioriteras; återgå inte till att publicera latest-payload som workaround utan separat analys.
+- Bevara äldre snapshots och Git-historik. Ofullständig körning eller frånvaro i senare uttag får inte skapa falska borttagningar, avbokningar eller avverkningslarm. Ingen Azure-överföring, kundvisning eller kundavisering ingår i PR #891.
+
+---
+
 ## 2026-12-02 – PM-033: verifierat befintligt nationellt avverkningsarkiv och publiceringsblockerare
 
 - Korrigering av den första PM-033-planen: nationell insamling av **planerade avverkningsanmälningar finns redan** i `scripts/monitor_national.py` med workflow `.github/workflows/national-monitor.yml`. Bygg inte en parallell scanner.
