@@ -5,7 +5,8 @@
 - Nuvarande styrning kvarstår: P0/P1 drift och datakvalitet, säkerhets- och rättighetsblockerare samt M1–M5 går före tillväxtspåret.
 - Källstatusrapporten vid planeringstillfället anger 0 datakällor uttryckligen godkända för kundvisning. Inget kundlöfte får bygga på teknisk åtkomst eller planerad release.
 - Inga agenter, CRM, integrationer, prospekteringsflöden, kundkontakter, kampanjer, annonser, priser eller betalningsflöden har skapats eller aktiverats.
-- **Nästa steg:** låt dokumentations-PR:n granskas. När produkt- och rättighetsgrindarna är uppfyllda kan en separat, mänskligt godkänd marknadsvalideringsuppgift tas fram med kundintervjuer och positionering innan eventuell verktygs-/CRM-implementation.
+- **Status efter merge:** dokumentations-PR [#883](https://github.com/dahlinrobert-lgtm/Skog/pull/883) mergades 2026-12-02 (merge commit `6e67dc7f4d989db87277da9284f5892bff875162`). Planen, PM-032 och roadmapens Fas 6 finns därmed i `main`.
+- **Nästa steg:** ingen separat tillväxtimplementation aktiveras nu. Fortsätt prioritera P0/P1 drift, källfullständighet och säkerhets-/rättighetsblockerare. Marknadsvalidering med kundintervjuer och positionering blir aktuell först efter separat beslut och när erbjudandets funktioner och rättigheter kan beskrivas korrekt.
 
 ## 2026-12-02 – Skogsstyrelsens nationella brandområdesarkiv: PR-publicering verifierad
 
