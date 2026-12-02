@@ -10,6 +10,9 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 
+WORKFLOW = (Path(__file__).resolve().parents[1] / ".github/workflows/skogsstyrelsen-burn-area-archive.yml").read_text(encoding="utf-8")
+
+
 class BurnAreaArchiveTests(unittest.TestCase):
     def test_hash_is_order_independent_for_json_objects(self):
         self.assertEqual(
@@ -34,6 +37,22 @@ class BurnAreaArchiveTests(unittest.TestCase):
 
     def test_post_request_builder_exists(self):
         self.assertTrue(callable(module.request_post_json))
+
+    def test_workflow_uses_pull_request_publication_not_direct_main_push(self):
+        self.assertIn("contents: write", WORKFLOW)
+        self.assertIn("pull-requests: write", WORKFLOW)
+        self.assertIn("uses: peter-evans/create-pull-request@v7", WORKFLOW)
+        self.assertIn("branch: automation/skogsstyrelsen-burn-area-archive", WORKFLOW)
+        self.assertIn("data/skogsstyrelsen-brandomraden/", WORKFLOW)
+        self.assertNotIn("git push origin HEAD:main", WORKFLOW)
+
+    def test_pull_request_validation_does_not_run_live_collection(self):
+        self.assertIn("if: github.event_name != 'pull_request'", WORKFLOW)
+        self.assertIn("if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'", WORKFLOW)
+
+    def test_archive_workflow_remains_scheduled_and_manually_dispatchable(self):
+        self.assertIn("workflow_dispatch:", WORKFLOW)
+        self.assertIn('cron: "17 5 * * *"', WORKFLOW)
 
 
 if __name__ == "__main__":
