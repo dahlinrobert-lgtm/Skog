@@ -1,3 +1,14 @@
+## 2026-12-02 – PM-033: live stagingbenchmark #7 verifierad
+
+- [Workflow run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46975658336) avslutades `success`; jobbstegen för tester, bounded stagingbenchmark och metrics-only upload passerade.
+- Artifactrapporten `completed-harvest-staging-metrics-46975658336` (ID `15657362413`) anger `status=complete`.
+- Sammanfattning: 1 000/1 000 features i 10 kompletta batchar à 100; inventeringen var stabil med 1 385 484 ID före/efter och samma SHA-256.
+- Uppmätt sample: 14 172 996 okomprimerade byte, 2 469 472 komprimerade byte, varav 13 720 382 geometri-byte och 424 614 attribut-byte.
+- Stagingpayload laddades inte upp; endast metricsrapporten publicerades som artifact.
+- Körningen är en bounded mätning, inte nationell featurehämtning/arkivering. Inga produktionssnapshots, manifest, senaste-pekare, historik, kunddata eller larm skrevs.
+- Nästa steg är att bedöma en utökad temporär benchmark och partitionerings-/kapacitetsstrategi, med separat kontroll av rättigheter och fail-closed-kontroller.
+
+---
 ## 2026-12-02 – PM-033: stagingbenchmarkens importfix mergad
 
 - PR [#924](https://github.com/dahlinrobert-lgtm/Skog/pull/924) är mergad i main (merge commit `16740741993c8c2aac42c13305e4d586ee0f7f74`).

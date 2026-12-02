@@ -1,3 +1,18 @@
+## 2026-12-02 – PM-033: första live stagingbenchmarken lyckades (run #7)
+
+- Dokumentations-PR [#925](https://github.com/dahlinrobert-lgtm/Skog/pull/925) är mergad i main. Merge commit: `07c9fd2f4dc0fbd0b22f1b5fdcd96bbb01200579`.
+- Manuell [Completed-harvest temporary staging benchmark #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46975658336) avslutades `success`. Jobbets tester, bounded livebenchmark och steget `Upload metrics report only` passerade.
+- Artifact `completed-harvest-staging-metrics-46975658336`, ID `15657362413`, granskad. Rapporten anger `status=complete`, `mode=read_only_bounded_staging` och run_id `46975658336-1`.
+- Urval: 1 000/1 000 deterministiskt valda OBJECTID, batchstorlek 100, 10/10 batchar kompletta, 100 features i varje batch.
+- Källinventeringen var stabil före/efter: 1 385 484 ID i båda fallen och identisk SHA-256 `beab64d858537563e599eb1e48b72f1d25e2af8840a79f446e62a90317041a96`.
+- Stagingmängden för samplet: 14 172 996 okomprimerade byte, 2 469 472 komprimerade byte; kompressionskvot 0,174238 (cirka 82,6 % storleksminskning). Attribut: 424 614 byte; geometri: 13 720 382 byte.
+- Payloadfilerna låg endast i temporär runner-staging. Artifacten innehöll endast JSON-mätetalrapporten (ZIP 2 575 byte); inga featurepayloads laddades upp.
+- **Verifieringsgräns:** detta verifierar endast ett bounded sample om 1 000 av 1 385 484 objekt. Det bevisar inte full nationell featurehämtning eller nationell arkivkapacitet. Ingen produktionssnapshot, manifest, latest-pekare, permanent historik, kunddata eller larm skrevs.
+- **Nästa konkreta steg:** utvärdera om samplet är representativt nog för en större, fortfarande temporär och begränsad benchmark/partitionerad kapacitetsmätning, med oförändrade fail-closed-krav och endast metrics-uppladdning. Bekräfta först om juridiska och operativa förutsättningar täcker den större tillfälliga bearbetningen. Behåll Gräsmyr-piloten orörd.
+- Permanent lagring, kommersiella rättigheter, kundvisning och schemaläggning är separata beslut och aktiveras inte av denna benchmark.
+
+---
+
 ## 2026-12-02 – PM-033: stagingbenchmarkens importfel korrigerat (PR #924)
 
 - PR [#924](https://github.com/dahlinrobert-lgtm/Skog/pull/924) är mergad i `main` med merge commit `16740741993c8c2aac42c13305e4d586ee0f7f74`.
