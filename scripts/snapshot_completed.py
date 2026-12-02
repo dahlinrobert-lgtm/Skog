@@ -8,9 +8,9 @@ from pathlib import Path
 import requests
 
 try:
-    from scripts.completed_snapshot_store import compare_completed_latest, read_completed_archives, write_completed_archive
+    from scripts.completed_snapshot_store import compare_completed_latest, read_completed_archives, read_latest_completed_archive, write_completed_archive
 except ModuleNotFoundError:  # Direct execution as `python scripts/snapshot_completed.py`.
-    from completed_snapshot_store import compare_completed_latest, read_completed_archives, write_completed_archive
+    from completed_snapshot_store import compare_completed_latest, read_completed_archives, read_latest_completed_archive, write_completed_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config/area.json").read_text(encoding="utf-8"))
@@ -101,16 +101,26 @@ def main():
 
     current_path = DATA / "completed_latest.json"
     current_scope = scope_metadata()
+    # Compare against the latest reconstructable archive, not completed_latest.json
+    # from main, which can lag behind while the data PR is still open.
+    latest_archive = read_latest_completed_archive(SNAPSHOTS)
     old_data = None
-    if current_path.exists():
-        try:
-            old_data = json.loads(current_path.read_text(encoding="utf-8"))
-            if not isinstance(old_data, dict):
-                raise ValueError("previous latest snapshot is not a JSON object")
-        except (OSError, json.JSONDecodeError, ValueError) as exc:
-            raise RuntimeError(
-                "Previous completed-harvest latest snapshot is unreadable; refusing to publish or infer a new baseline."
-            ) from exc
+    if latest_archive:
+        _, previous_collection = latest_archive
+        previous_features = {}
+        for previous_feature in previous_collection.get("features") or []:
+            props = previous_feature.get("properties") or {}
+            key = str(previous_feature.get("id") or props.get("OBJECTID") or props.get("Beteckn") or "")
+            if not key:
+                continue
+            previous_features[key] = {
+                "properties": props,
+                "geometry_sha256": canonical_hash(previous_feature.get("geometry")),
+            }
+        old_data = {
+            "query_scope_sha256": previous_collection.get("query_scope_sha256"),
+            "features_by_id": previous_features,
+        }
 
     comparison = compare_completed_latest(
         old_data,
