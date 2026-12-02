@@ -110,3 +110,12 @@ Kontrollera att rapporten är aktuell med:
 `search-ortnamn` är nu deployad i Supabase-projektet `skogskoll-test` (ref `jdfekakdxmltaccslrkp`), version 1, status `ACTIVE`, med JWT-verifiering aktiverad (`verify_jwt=true`). Efter deployment hämtades funktionen tillbaka och entrypoint, handler och delad sökmodul verifierades mot GitHub main.
 
 Detta är en teknisk testmiljödeployment, inte en kundlansering. Live-anrop med giltig användarsession, privat Storage-read, verklig sökrespons, CORS från tillåten origin och feltester återstår. CORS-allowlist är ännu inte konfigurerad/verifierad och kund-UI är fortsatt frånkopplat. Källans kommersiella villkor/attribution är bedömda för denna exakta produkt; kundvisning kräver fortfarande en separat produktmässig kontroll av användningsflöde och korrekt attribution.
+
+
+## 2026-12-02 – Skogsstyrelsen nationell ObjectID-probe: implementation mergad
+
+PR [#912](https://github.com/dahlinrobert-lgtm/Skog/pull/912) är mergad i main (merge commit `431681591639b6e56be359512e42ee7a375ebb4b`). Den read-only-proben omfattar utförda avverkningar samt Samråd punkt-, linje- och polygonlager. Den frågar endast efter ObjectID med `returnIdsOnly=true` och `returnGeometry=false` och sparar aggregerad diagnostik, inte råa ID-listor eller geometrier.
+
+Tester passerade efter korrigering av en testfixtur: probe-workflow PR-run [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091951) och full testsvit [#722](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091956). PR-run #2 hoppade över liveinventering och artifact-upload eftersom den utlöstes av pull request. **Källinventeringen är alltså ännu inte körd/verifierad.** Kommersiell status och kundvisning ändras inte av denna tekniska implementation.
+
+Nästa steg är manuell `workflow_dispatch` av [national ObjectID probe](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-national-id-probe.yml), därefter granskning av rapporten per lager. `partial` får aldrig tolkas som tomt lager eller bevis på borttagning.
