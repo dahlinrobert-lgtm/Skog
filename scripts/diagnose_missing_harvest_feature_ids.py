@@ -126,7 +126,7 @@ def select_neighbour_controls(inventory_ids: list[int], failed_ids: list[int]) -
     failed = sorted(set(failed_ids))
     clusters: list[list[int]] = []
     for oid in failed:
-        if not clusters or oid - clusters[-1][-1] > 100:
+        if not clusters or oid - clusters[-1][-1] > 10:
             clusters.append([oid])
         else:
             clusters[-1].append(oid)
