@@ -323,7 +323,11 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
     total_uncompressed = sum(row["uncompressed_bytes"] for row in rows)
     total_delta_bytes = sum(row["compressed_bytes"] for row in delta_rows)
     total_full_bytes = sum(row["compressed_bytes"] for row in full_rows)
-    latest_size = latest_path.stat().st_size if latest_path.is_file() else 0
+    latest_size = (
+        latest_path.stat().st_size
+        if latest_path.is_file() and manifest.get("schema_version", 1) == 1
+        else 0
+    )
 
     return {
         "status": "failed" if errors else "ok",
