@@ -310,10 +310,20 @@ def audit_archive(data_dir: Path, *, verify_manifest: bool = True) -> dict[str, 
         latest_matches_archive = bool(latest_archive is not None)
     if verify_manifest and manifest.get("schema_version", 1) == 2 and latest_archive is not None:
         state_ref = manifest.get("latest_complete_state") or {}
-        if state_ref.get("canonical_sha256") != reconstructed_hash:
-            errors.append("latest-manifest.json canonical_sha256 does not match reconstructed latest state")
-        if state_ref.get("records") != len(feature_map(latest_archive)):
-            errors.append("latest-manifest.json records does not match reconstructed latest state")
+        state_checks = (
+            ("canonical_sha256", state_ref.get("canonical_sha256"), reconstructed_hash),
+            ("records", state_ref.get("records"), len(feature_map(latest_archive))),
+        )
+        state_matches = True
+        for field, declared, actual in state_checks:
+            if declared != actual:
+                message = f"latest-manifest.json {field} does not match reconstructed latest state"
+                errors.append(message)
+                manifest_integrity["errors"].append(message)
+                state_matches = False
+        if not state_matches:
+            manifest_integrity["status"] = "failed"
+        latest_matches_archive = state_matches
     if verify_manifest and manifest.get("schema_version", 1) == 1 and latest is None:
         errors.append("latest.json.gz is required by manifest schema_version 1")
 
