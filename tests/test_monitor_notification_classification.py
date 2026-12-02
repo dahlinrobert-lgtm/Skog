@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.monitor import classify_cutting_notifications
+from scripts.monitor import classify_cutting_notifications, notification_history_is_established
 
 
 def feature(notification_id):
@@ -8,6 +8,10 @@ def feature(notification_id):
 
 
 class HarvestNotificationClassificationTests(unittest.TestCase):
+    def test_empty_derived_register_without_snapshots_is_not_an_established_baseline(self):
+        self.assertFalse(notification_history_is_established({"cases": {}, "snapshot_count_compared": 0}))
+        self.assertTrue(notification_history_is_established({"cases": {}, "snapshot_count_compared": 1}))
+
     def test_first_history_baseline_is_silent(self):
         new, reappeared, status = classify_cutting_notifications(
             [feature("A"), feature("B")],

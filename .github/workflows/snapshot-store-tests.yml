@@ -4,6 +4,7 @@ on:
     paths:
       - "scripts/snapshot_store.py"
       - "scripts/monitor.py"
+      - "scripts/regional_monitor_history.py"
       - "scripts/notification_history.py"
       - "scripts/analyze_changes.py"
       - "scripts/geodata_timeline.py"
