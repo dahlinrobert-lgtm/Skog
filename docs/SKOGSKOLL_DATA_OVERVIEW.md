@@ -1,3 +1,11 @@
+## 2026-12-02 – Nationellt planerade avverkningsanmälningar: read-only-diagnostik #3
+
+PR [#905](https://github.com/dahlinrobert-lgtm/Skog/pull/905) är mergad. Diagnostik [run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46935157243) avslutades `success`; artefakt `15637078497` granskad. Aktuell inventering innehöll 133 809 ID och var stabil före/efter. Samtliga 69 OBJECTID olösta i national-monitor #26 saknades nu ur inventeringen (0/69). `where OBJECTID IN (...)` returnerade 0 via både GET och POST. Alla 64 kontroll-ID hämtades korrekt i alla fyra kombinationer (GET/POST och GeoJSON/ArcGIS JSON).
+
+**Slutsats:** stark evidens för att dessa ID har lämnat källans nuvarande inventering mellan körningarna; grundorsaken till källans ID-förändring är inte fastställd. Detta får inte tolkas som avverkning, avbokning eller historisk borttagning. Diagnostiken skrev inte snapshots, manifest, arkivobjekt, kunddata eller larm.
+
+Nästa steg är en ny full nationell körning mot den aktuella inventeringen, med två identiska inventeringar i körningen, komplett featurehämtning samt v2-kedje-/hash-audit innan data-PR granskas. Bevara fail-closed och återanvänd inte de 69 föråldrade ID:n som aktuella fel.
+
 ## 2026-12-02 – Nationellt avverkningsarkiv: PR #891 mergad, liveverifiering återstår
 
 - PR [#891](https://github.com/dahlinrobert-lgtm/Skog/pull/891) mergades 2026-12-02 10:19:01 UTC (11:19 svensk tid), merge commit `68586790c5337a02519b993932fbe02913536a60`.
