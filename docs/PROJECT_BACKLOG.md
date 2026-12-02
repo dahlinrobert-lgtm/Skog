@@ -566,3 +566,20 @@ Projektledarrepots [PR #128](https://github.com/dahlinrobert-lgtm/skogskoll-proj
 Projektledarrepots `main` innehåller nu 10 källspecifika adapterimplementationer. Senaste verifierade inventory är fortfarande run #61, före Life2Taiga-adapterns merge, och innehåller därför endast 9 adapterposter. Life2Taiga räknas inte som liveverifierad förrän nästa kompletta inventory har bekräftat projektlagerrapporten och snapshotmetadata.
 
 **Nästa steg:** granska nästa schemalagda inventory efter merge #126. Behåll status okänd vid saknad/inkonsistent evidens. Separera även fortsättningsvis registerstatus, implementation, snapshotfullständighet, aktualitet och kommersiella rättigheter/kundvisning.
+
+
+### PM-032 – AI Business & Growth: förbered framtida försäljning och marknadsföring
+
+| Fält | Värde |
+|---|---|
+| Prioritet | P3 – långsiktig kommersiell förmåga; får inte tränga undan P0/P1 eller säkerhets-/rättighetsblockerare |
+| Status | Planned – strategisk plan dokumenterad; ingen extern aktivitet eller agentimplementation aktiverad |
+| Mål | Förbereda kontrollerad marknadsvalidering, försäljning, marknadsföring, kundrelationer och affärsanalys för Skogssikt |
+| Omfattning | AI Business Manager, Sales Agent, Marketing Agent, Customer Success Agent och Business Analyst som logiska roller; inte krav på fem separata tekniska tjänster |
+| Beroenden | Verifierad kundprodukt och kärnflöde; dokumenterade rättigheter för exakt kundvisning; entitlement-/åtkomstmodell; kundvillkor, integritet, support och kostnadsram |
+| Acceptanskriterier | Segment och erbjudande validerade; mänskligt godkännande av extern kontakt/publicering/annonser/budget/pris; laglig och dataminimerad prospektering; mätetal och stoppkriterier beslutade; inga obestyrkta produktpåståenden |
+| Nästa steg | Behåll som framtida plan. När M1–M5 och rättighetsgrindarna medger: genomför en avgränsad produkt-/marknadspositionering och kundintervjuguide innan CRM eller automatiserade kontaktflöden väljs. |
+| Dokumentation | [AI Business & Growth Plan](AI_BUSINESS_GROWTH_PLAN.md) |
+
+**Stoppregler:** Ingen prospektering, scraping, extern kontakt, publicering, annonsköp, CRM-integration, prissättning eller autonom kundkommunikation genomförs inom denna planeringsuppgift. Varje sådan aktivering kräver separat beslut, rättslig/teknisk granskning och mänskligt godkännande. Tillväxtspåret är sekundärt till projektets drift-, fullständighets-, säkerhets- och rättighetsprioriteringar.
+
