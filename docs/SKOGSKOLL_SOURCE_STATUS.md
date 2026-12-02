@@ -118,7 +118,7 @@ PR [#912](https://github.com/dahlinrobert-lgtm/Skog/pull/912) är mergad i main 
 
 Tester passerade efter korrigering av en testfixtur: probe-workflow PR-run [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091951) och full testsvit [#722](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46953091956). PR-run #2 hoppade över liveinventering och artifact-upload eftersom den utlöstes av pull request. Den manuella liveinventeringen genomfördes senare i run #3; se nedanstående resultat. Kommersiell status och kundvisning ändras inte av denna tekniska implementation.
 
-Nästa steg är manuell `workflow_dispatch` av [national ObjectID probe](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-national-id-probe.yml), därefter granskning av rapporten per lager. `partial` får aldrig tolkas som tomt lager eller bevis på borttagning.
+Nästa steg är en avgränsad read-only batchhämtning för utförda avverkningar med exakt reconciliation mellan begärda och returnerade ID per batch. Ofullständiga batchar ska ge `partial/failed`; de får inte ersätta kompletta data eller tolkas som borttagning. Samrådslager hanteras separat.
 
 
 ## 2026-12-02 – Skogsstyrelsen: nationell ObjectID-inventering verifierad
