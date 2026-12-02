@@ -1,1 +1,0 @@
-Temporary validation marker; will be deleted before PR.
