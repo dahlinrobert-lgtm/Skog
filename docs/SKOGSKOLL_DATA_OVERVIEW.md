@@ -1,3 +1,18 @@
+## 2026-12-02 – PM-033: nationella avverkningsanmälningar finns redan; publicering blockerad
+
+- Korrigering av tidigare plan: `scripts/monitor_national.py` och `.github/workflows/national-monitor.yml` utgör redan en nationell insamlingskedja för planerade avverkningsanmälningar. Den är separat från 300-radersproben `skogskoll/scripts/probe-source.mjs`.
+- Senast publicerade kompletta manifest i main: `data/national/latest-manifest.json`, observation 2026-11-29 00:11:04 UTC, workflow run ID `46205050488`. Manifestet anger 133 392 poster, 534 batchar, två identiska ObjectID-inventeringar, feature_count=id_count=133 392, 0 saknade efter retry, 0 dubbletter, 0 oväntade ID:n och `complete_scan=true`.
+- Schemalagd [national-monitor run #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46778745369) 2026-12-02: testjobbet passerade; nationell insamling passerade; PR-publicering misslyckades. Jobbloggen visar `data/national/latest.json.gz` på 100.02 MB, över GitHubs gräns 100.00 MB. Ingen uppdaterad snapshot/manifest-PR publicerades. Senaste publicerade kompletta observation i main förblir 2026-11-29.
+- Main-manifestet anger latest-payload 104 600 699 byte (99,76 MiB) och SHA-256 `1d452eb6a4d65f41c83a9f68720186836728b3c70b817ed0e3b623b12068210e`. Daterat delta `20261129T001104Z.json.gz` är 46 183 byte, SHA-256 `866e7a41a0c8102daa5aa2d23321563f9b43666ad204a219a140a0408c599d00`; det innehåller 18 added, 8 updated och 94 removed enligt källans fullständiga stabila inventering. Dessa deltaetiketter är källjämförelser, inte tolkning av avbokning/utförd avverkning.
+- `monitor_national.py` hämtar ID-lista, hämtar batchar om 250, återförsöker saknade ID:n individuellt och gör en andra ID-inventering. `CHECKPOINT_DAYS=30` styr fulla arkivkontrollpunkter; den skapar inte återupptagbara per-batch-checkpoints.
+- Arkivkedjan har tidigare read-only-auditerats 2026-11-28 (3/3 daterade snapshots, 2 fulla + 1 delta, 133 468 rekonstruerade poster, 0 auditfel). Den äldre auditens resultat ska inte förväxlas med den senare manifestobservationen 133 392.
+- Utförda avverkningar (`scripts/snapshot_completed.py`) och Samråd (`scripts/collect_samrad.py`) är fortsatt Gräsmyr 10 km-piloter. Ingen av dem har därmed nationell täckning.
+- Azure-lagringsdesignen rekommenderar Blob för stora payloads och GitHub för små manifest/pekare, men Azure-identitetsdesignen anger att separat container, identiteter/RBAC och verklig payloadöverföring inte är verifierade. Ingen riktig källdata flyttas innan rättighetsgrind för permanent historisk lagring är uppfylld.
+- **Nästa steg:** lös GitHub 100 MB-publiceringsblockeraren genom en separat, rättighetsgodkänd och restore-verifierad lagringslösning. Ändra inte workflow så att latest-payload utelämnas utan att manifestets referenser och audit/restore samtidigt görs konsekventa. Bevara all befintlig Git-historik.
+- Ingen kundvisning eller kundavisering. Frånvaro får inte tolkas som borttagning, avbokning eller utförd avverkning.
+
+---
+
 ## 2026-12-02 – Skogsstyrelsen brandområden: nationell insamling och arkivpublicering verifierade
 
 Workflowet `.github/workflows/skogsstyrelsen-burn-area-archive.yml` hämtar lagret `GeodataportalVisaBrand/MapServer/0` från Skogsstyrelsens ArcGIS-tjänst. Den tidigare schemalagda körningen #41 (2026-12-01) misslyckades vid direktpush till skyddade `main`, trots att insamling/validering lyckats. PR [#880](https://github.com/dahlinrobert-lgtm/Skog/pull/880) ändrade endast publiceringsmekanismen till automatisk data-PR via `peter-evans/create-pull-request@v7`; insamlingsscriptet lämnades oförändrat. PR-körningar kör tester men hoppar över liveinsamling.
