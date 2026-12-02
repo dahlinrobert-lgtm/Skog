@@ -1,3 +1,6 @@
+
+| 2026-12-02 | Schemalagd national-monitor run #23: test och nationell insamling passerade, men PR-publicering avvisades av GitHub eftersom `data/national/latest.json.gz` var 100.02 MB (>100.00 MB). Ingen ny data-PR publicerades; main-manifestet är fortsatt 2026-11-29. Azure national-container/identiteter och verklig payloadmigrering är fortfarande ej verifierade enligt designunderlaget. Nästa steg: rättighetsgrind och separat restore-verifierad payloadlagring innan workflow/publicering ändras. | [Actions #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46778745369); `docs/NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md`; `docs/NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md` |
+
 # Lagringsregister – vad finns var?
 
 **Senast inventerat:** 2026-11-30  
