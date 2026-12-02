@@ -1,3 +1,16 @@
+## 2026-12-02 – Nationellt avverkningsarkiv: PR #891 mergad, liveverifiering återstår
+
+- PR [#891](https://github.com/dahlinrobert-lgtm/Skog/pull/891) mergades 2026-12-02 10:19:01 UTC (11:19 svensk tid), merge commit `68586790c5337a02519b993932fbe02913536a60`.
+- Main-koden använder manifest schema v2: `latest_complete_state` pekar på den daterade arkivkedjans head och innehåller postantal samt kanonisk SHA-256 för rekonstruerat tillstånd. Nästa körning använder den rekonstruerade kedjan som föregående kompletta tillstånd.
+- Arkiv-auditen behåller schema v1-kompatibilitet. För schema v2 kontrollerar den arkiv-headens filstorlek/hash, spelar upp full-/delta-kedjan och verifierar rekonstruerat postantal och kanonisk SHA-256. En äldre kvarliggande `data/national/latest.json.gz` används inte som auktoritativ payload i schema v2.
+- Workflowet `.github/workflows/national-monitor.yml` publicerar nu `data/national/latest-manifest.json` och `data/national/snapshots`, inte den redundanta `latest.json.gz`-kopian.
+- CI-resultat: snapshot storage tests [#710](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46852674966) success; national archive read-only audit [#27](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46852674809) success; nationwide planned harvest archive [#24](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46852674719) test success och livearkiveringsjobb skipped (PR-körning).
+- **Kvarstående:** ingen nationell livekörning efter merge har ännu verifierat schema v2 i drift. Main-manifestet är fortfarande schema v1 från 2026-11-29 med 133 392 poster; latest-payloaden på 104 600 699 byte ligger kvar i Git-trädet som äldre fil. Nästa kompletta körning ska ge första driftbeviset för schema v2 och att den nya publiceringsvägen undviker 100 MB-problemet.
+- **Nästa steg:** följ upp nästa `national-monitor`-körning och dess eventuella data-PR. Kräv komplett/stabil inventering, lyckad kedjerekonstruktion och audit med matchande canonical SHA-256 och postantal innan den nya manifestkedjan betraktas som driftverifierad. Granska data-PR innan merge.
+- PR #891 flyttar inte data till Azure och ändrar inte kommersiella rättigheter eller kundvisning. Bevara snapshots och Git-historik; tolka aldrig ofullständiga körningar eller frånvaro som borttagning/avverkning.
+
+---
+
 ## 2026-12-02 – PM-033: nationella avverkningsanmälningar finns redan; publicering blockerad
 
 - Korrigering av tidigare plan: `scripts/monitor_national.py` och `.github/workflows/national-monitor.yml` utgör redan en nationell insamlingskedja för planerade avverkningsanmälningar. Den är separat från 300-radersproben `skogskoll/scripts/probe-source.mjs`.
