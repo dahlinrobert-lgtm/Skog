@@ -1,0 +1,41 @@
+name: Skogsstyrelsen national ObjectID inventory probe
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/skogsstyrelsen-national-id-probe.yml"
+      - "scripts/probe_skogsstyrelsen_national_ids.py"
+      - "tests/test_probe_skogsstyrelsen_national_ids.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skogsstyrelsen-national-id-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p 'test_probe_skogsstyrelsen_national_ids.py' -v
+      - name: Run read-only national ObjectID inventory
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/probe_skogsstyrelsen_national_ids.py
+      - name: Upload diagnostic report
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: skogsstyrelsen-national-id-probe-${{ github.run_id }}
+          path: skogsstyrelsen-national-id-probe.json
+          if-no-files-found: warn
+          retention-days: 30
