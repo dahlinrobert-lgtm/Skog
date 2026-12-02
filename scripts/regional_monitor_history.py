@@ -84,6 +84,8 @@ def sync_immutable(source: Path, target: Path) -> dict[str, int]:
         relative = path.relative_to(source)
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.is_symlink():
+            raise RuntimeError(f"Symlinks are not allowed in snapshot history target: {destination}")
         if destination.exists():
             if not destination.is_file() or sha256(path) != sha256(destination):
                 raise RuntimeError(f"Immutable snapshot conflict at {relative}")
