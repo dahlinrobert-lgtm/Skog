@@ -1,3 +1,12 @@
+## 2026-12-02 – PM-033: stagingbenchmarkens importfel korrigerat (PR #924)
+
+- PR [#924](https://github.com/dahlinrobert-lgtm/Skog/pull/924) mergad i main, merge commit `16740741993c8c2aac42c13305e4d586ee0f7f74`.
+- Importfixen stöder både direkt scriptkörning och testsvitens package-import. CLI-regressionstest har lagts till.
+- Båda senaste PR-kontrollerna passerade: [benchmark #46974435956](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46974435956) och [snapshot storage tests #46974435830](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46974435830).
+- Den tidigare livebenchmarken [#46972885337](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46972885337) stoppade före källanrop/staging på grund av importfelet. Efter merge återstår en ny manuell livebenchmark; nationell featurehämtning är inte verifierad.
+- Ingen produktionsdata, snapshot, manifest, kundvisning eller larm påverkas. Kör inte nationell import eller schemaläggning i detta steg.
+
+---
 ## 2026-12-02 – PM-033: temporär stagingbenchmark under införande
 
 - PR [#923](https://github.com/dahlinrobert-lgtm/Skog/pull/923) innehåller en separat bounded benchmark för completed-harvest: tillfälliga gzip-JSONL-batcher, run-scoped checkpoint, inventerings-/batchreconciliation och byte-/hashrapport.
