@@ -1,3 +1,12 @@
+## 2026-12-02 – PM-033: stagingbenchmarkens importfix mergad
+
+- PR [#924](https://github.com/dahlinrobert-lgtm/Skog/pull/924) är mergad i main (merge commit `16740741993c8c2aac42c13305e4d586ee0f7f74`).
+- Importen stöder direkt scriptkörning och package-import från tester; subprocess-regressionstest verifierar CLI-start.
+- CI passerade på PR-head: [stagingbenchmark #46974435956](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46974435956) och [snapshot storage tests #46974435830](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46974435830).
+- Den föregående livekörningen stoppade före nätverksanrop på grund av importfelet. En ny manuell benchmark behövs för att verifiera livehämtning och temporär staging.
+- Workflowet laddar endast upp mätetalrapport; rå stagingpayload ska förbli utanför repositoryt och inte laddas upp. Ingen nationell import eller produktionspublicering är genomförd.
+
+---
 ## 2026-12-02 – PM-033: stagingbenchmark för utförda avverkningar
 
 - PR [#923](https://github.com/dahlinrobert-lgtm/Skog/pull/923) inför en temporär bounded stagingprototyp för utförda avverkningar. Den skriver ett deterministiskt urval batchvis till gzip-komprimerade JSONL-filer i en run-scoped katalog utanför repositoryt.
