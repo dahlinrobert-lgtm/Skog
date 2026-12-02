@@ -14,7 +14,7 @@ from azure.core import MatchConditions
 from azure.core.exceptions import ResourceExistsError, ResourceModifiedError
 from azure.storage.blob import ContentSettings
 
-from completed_harvest_staging_provider import (
+from scripts.completed_harvest_staging_provider import (
     BatchKey,
     BatchReceipt,
     DurableStagingProvider,
@@ -129,7 +129,7 @@ class AzureBlobStagingProvider:
         partition_id = _safe_component(partition_id, "partition_id")
         prefix = f"runs/{run_id}/partitions/{partition_id}/batches/"
         keys = []
-        for item in self._container.list_blobs(name_starts_with=prefix):
+        for item in self._container.list_blobs(name_starts_with=prefix, include=["metadata"]):
             name = getattr(item, "name", "")
             suffix = name[len(prefix):] if name.startswith(prefix) else ""
             match = _BATCH_RE.fullmatch(suffix)
