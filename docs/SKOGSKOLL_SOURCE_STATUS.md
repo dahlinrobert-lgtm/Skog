@@ -1,3 +1,10 @@
+## 2026-12-02 – PM-033: 10 000-sample regressionfix efter CI-fel
+
+- PR [#927](https://github.com/dahlinrobert-lgtm/Skog/pull/927) visade samma rotfel i både stagingbenchmarktestet och snapshot storage tests: benchmarkens 10 000-sample anropade den återanvända `deterministic_sample()` i completed-batchproben, vars separata maxgräns avsiktligt är 1 000.
+- Korrigering: stagingbenchmarken använder nu egen deterministisk jämnt fördelad urvalslogik efter egen validering. Batchprobens befintliga 1 000-tak ändras inte. Samma sorterade ID, endpointsampling, checkpointfingerprint och reconciliationprincip behålls.
+- Ingen livehämtning startas av denna fix. Nästa steg är ny PR-CI för stagingworkflow och snapshot storage tests; först efter gröna kontroller och bekräftade tillfälliga bearbetningsvillkor kan manuell 10 000-benchmark övervägas.
+- Ingen produktionspublicering, permanent lagring, kundvisning eller larm. Gräsmyr-piloten är orörd.
+
 ## 2026-12-02 – PM-033: utökat tak för temporär stagingbenchmark till 10 000 (PR under arbete)
 
 - Utgångspunkt på main: commit `3d2843c75748f3487b815f6f76f19569669d890f`; den tidigare livebenchmarken verifierade 1 000 av 1 385 484 OBJECTID.
