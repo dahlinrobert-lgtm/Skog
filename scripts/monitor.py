@@ -142,6 +142,15 @@ def load_scene_index():
         return None
 
 
+def notification_history_is_established(history):
+    """An empty derived register is not a baseline until at least one snapshot exists."""
+    return (
+        isinstance(history, dict)
+        and isinstance(history.get("cases"), dict)
+        and int(history.get("snapshot_count_compared") or 0) > 0
+    )
+
+
 def classify_cutting_notifications(features, history, previous_features=None, history_available=True):
     """Classify first observations separately from returns after recorded absence.
 
@@ -225,13 +234,15 @@ def main():
     # its last completed state here, while also including latest.json as a
     # safety net if a previous run wrote latest but failed before rebuilding
     # notification_history.json.
+    history_rows = read_snapshot_rows(SNAPSHOTS)
+    history_latest_filename, history_latest_snapshot = history_rows[-1] if history_rows else (None, None)
     history_path = DATA / "notification_history.json"
     history_available = False
     notification_history = {}
     if history_path.exists():
         try:
             loaded_history = json.loads(history_path.read_text(encoding="utf-8"))
-            if isinstance(loaded_history, dict) and isinstance(loaded_history.get("cases"), dict):
+            if notification_history_is_established(loaded_history):
                 notification_history = loaded_history
                 history_available = True
         except (OSError, json.JSONDecodeError):
@@ -241,7 +252,11 @@ def main():
     new_cut_features, reappeared_cut_features, classification_status = classify_cutting_notifications(
         cuts.get("features", []),
         notification_history,
-        previous_features=old.get("cutting_notifications", {}).get("features", []),
+        previous_features=(
+            history_latest_snapshot.get("cutting_notifications", {}).get("features", [])
+            if history_latest_snapshot
+            else old.get("cutting_notifications", {}).get("features", [])
+        ),
         history_available=history_available,
     )
     recent_days = int(CONFIG.get("source_filters", {}).get("recent_cutting_notification_days", 60))
@@ -278,9 +293,10 @@ def main():
     }
     old_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     SCENE_INDEX_PATH.write_text(json.dumps(current_index, ensure_ascii=False, indent=2), encoding="utf-8")
-    history_rows = read_snapshot_rows(SNAPSHOTS)
-    previous_filename = history_rows[-1][0] if history_rows else None
-    previous_snapshot = old if old.get("cutting_notifications", {}).get("status") == "ok" else None
+    # Delta snapshots must reference the actual latest reconstructed history snapshot,
+    # never a potentially stale latest.json from the main branch/PR publication cycle.
+    previous_filename = history_latest_filename
+    previous_snapshot = history_latest_snapshot
     storage_result = write_snapshot(
         result,
         SNAPSHOTS,
