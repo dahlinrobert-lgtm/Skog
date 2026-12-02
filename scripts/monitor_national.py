@@ -89,8 +89,7 @@ def build_snapshot_manifest(
     archive_format: str,
     archive_bytes: int,
     archive_sha256: str,
-    latest_bytes: int,
-    latest_sha256: str,
+    latest_state_sha256: str,
     change_counts: dict[str, int],
 ) -> dict[str, Any]:
     """Describe one complete national observation without embedding source features."""
@@ -109,7 +108,7 @@ def build_snapshot_manifest(
         raise RuntimeError("Refusing to create a complete national manifest without reconciled inventory evidence")
     cuts = result["cutting_notifications"]
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "source_id": "skogsstyrelsen.harvest_notifications",
         "product_id": "skogsstyrelsen.avverkningsanmalan",
         "snapshot_id": Path(archive_path).name.removesuffix(".json.gz"),
@@ -139,9 +138,10 @@ def build_snapshot_manifest(
             "change_counts": change_counts,
         },
         "latest_complete_state": {
-            "path": "data/national/latest.json.gz",
-            "bytes": latest_bytes,
-            "sha256": latest_sha256,
+            "storage": "reconstructed_from_archive_chain",
+            "head_snapshot": archive_path,
+            "records": cuts.get("count"),
+            "canonical_sha256": latest_state_sha256,
         },
         "diagnostics": diagnostics,
         "workflow": {
@@ -591,8 +591,14 @@ def main() -> None:
         },
     }
 
-    previous = read_gzip_json(LATEST) if LATEST.exists() else None
     archive_rows = read_archive_rows(SNAPSHOTS)
+    # The dated full/delta chain is authoritative. Read the old latest payload
+    # only as a migration fallback when no dated archive exists.
+    previous = (
+        archive_rows[-1][1]
+        if archive_rows
+        else (read_gzip_json(LATEST) if LATEST.exists() else None)
+    )
     previous_filename = archive_rows[-1][0] if archive_rows else None
     force_full = previous is None or previous_filename is None
     if not force_full and archive_rows:
@@ -624,7 +630,6 @@ def main() -> None:
 
     archive_path = SNAPSHOTS / filename
     archive_bytes = write_gzip_json(archive_path, archive_payload)
-    latest_bytes = write_gzip_json(LATEST, result)
     manifest = build_snapshot_manifest(
         result=result,
         diagnostics=diagnostics,
@@ -632,8 +637,7 @@ def main() -> None:
         archive_format=archive_format,
         archive_bytes=archive_bytes,
         archive_sha256=sha256_file(archive_path),
-        latest_bytes=latest_bytes,
-        latest_sha256=sha256_file(LATEST),
+        latest_state_sha256=canonical_hash(result),
         change_counts=change_counts,
     )
     write_json_atomic(LATEST_MANIFEST, manifest)
@@ -647,7 +651,7 @@ def main() -> None:
         "archive_file": filename,
         "archive_format": archive_format,
         "archive_bytes": archive_bytes,
-        "latest_compressed_bytes": latest_bytes,
+        "latest_state_storage": "reconstructed_from_archive_chain",
         **change_counts,
     }, ensure_ascii=False))
 
