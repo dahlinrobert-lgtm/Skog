@@ -1,3 +1,17 @@
+## 2026-12-02 – PM-033: completed-harvest read-only batchprobe liveverifierad
+
+- Manuell [workflow run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46968687318) på `main` avslutades `success`; både unit tests, bounded liveprobe och artifact-upload passerade.
+- Granskad rapportartifact: `skogsstyrelsen-completed-harvest-batch-probe-46968687318` (artifact ID `15653652548`), rapport `completed-harvest-batch-probe.json`, `status=complete`, `mode=read_only_diagnostic`.
+- Källans ObjectID-inventering var stabil: 1 385 484 ID före och efter; båda inventeringarna har identisk SHA-256 `beab64d858537563e599eb1e48b72f1d25e2af8840a79f446e62a90317041a96`.
+- Deterministiskt urval: 1 000 av 1 000 ID. Batchstorlek 100: 10 batchar per pass, 100/100 objekt returnerade i varje batch i båda passen. Inga ID-avvikelser eller transfer-limit-fel rapporterades.
+- Båda featurepassen innehöll 1 000 objekt och hade identisk payload-hash `af2c4af3f2a49a8be68a9c8bacdf2e8623a6a65fc47b394b2aef10a3fe9d07e9`. Rapportens kontroller `inventory_stable`, `sample_is_unique`, `first_pass_complete`, `second_pass_complete` och `two_feature_passes_identical` är alla `true`.
+- Varje returnerad feature passerade polygonringsvalideringen. Lager-metadata saknade namn, geometrityp, maxRecordCount och version; rapporten anger därför `geometry_type=validated_per_feature`. Detta är verifiering av den returnerade sample-geometrin, inte ett fullständigt formellt schema- eller nationellt geometriuttag.
+- **Verifieringsgräns:** den faktiska geometrihämtningen omfattade endast ett deterministiskt urval på 1 000 av 1 385 484 objekt. Detta bevisar inte full nationell batchhämtning eller att alla objekt kan hämtas. Inga fullständiga featurepayloads, snapshots, manifest, historikhändelser, kunddata eller larm skrevs.
+- **Nästa konkreta steg:** utvärdera och dokumentera en separat nationell strategi för partitionering, checkpoints, staging, exakt reconciliation och atomisk publicering. Behåll fail-closed: ofullständiga körningar får inte ersätta senaste kompletta tillstånd; frånvaro får inte klassificeras som borttagning/avverkning. Gräsmyr-piloten ska lämnas orörd.
+- Ingen schemaläggning eller kundvisning aktiveras av denna diagnostik. Kommersiella rättigheter bedöms separat per lager.
+
+---
+
 ## 2026-12-02 – PM-033: completed-harvest batch probe metadatafix mergad
 
 PR [#918](https://github.com/dahlinrobert-lgtm/Skog/pull/918) är mergad i `main` (merge commit `c46e8579abd837a99c0a9e63875b6d8fc3612a22`). Den manuella read-only batchproben använder nu en minimal tom ID-only-fråga via ArcGIS `/query` och kräver inte att query-metadata innehåller `geometryType`. Returnerade features valideras för användbar polygonringsgeometri.
