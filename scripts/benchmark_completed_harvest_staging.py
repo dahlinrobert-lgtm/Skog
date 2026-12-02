@@ -23,7 +23,7 @@ import requests
 # - import scripts.benchmark_completed_harvest_staging from tests (repo root on sys.path)
 try:
     from .probe_skogsstyrelsen_completed_batches import (
-        LAYER, QUERY_URL, USER_AGENT, canonical_bytes, deterministic_sample,
+        LAYER, QUERY_URL, USER_AGENT, canonical_bytes,
         read_inventory, request_json, sha256_json, validate_feature,
     )
 except ImportError:
@@ -61,7 +61,21 @@ def build_fingerprint(
     ids: list[int], oid_field: str, sample_size: int, batch_size: int,
 ) -> dict[str, Any]:
     inventory_hash = sha256_json(ids)
-    selected = deterministic_sample(ids, sample_size)
+    # This benchmark has its own 10k ceiling. Do not call the shared batch-probe
+    # sampler, whose intentionally smaller diagnostic ceiling remains 1k.
+    ordered_ids = sorted(ids)
+    if sample_size < 1 or sample_size > len(ordered_ids):
+        raise ValueError("sample_size must be between 1 and the inventory size")
+    if sample_size == len(ordered_ids):
+        selected = ordered_ids
+    elif sample_size == 1:
+        selected = [ordered_ids[len(ordered_ids) // 2]]
+    else:
+        last = len(ordered_ids) - 1
+        selected = [
+            ordered_ids[(index * last) // (sample_size - 1)]
+            for index in range(sample_size)
+        ]
     components = {
         "source_layer": LAYER,
         "query_endpoint": QUERY_URL,
