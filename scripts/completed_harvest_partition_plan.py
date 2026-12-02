@@ -8,16 +8,13 @@ import hashlib
 import json
 from typing import Any, Iterable
 
-
 PARTITION_VERSION = "completed-harvest-national-partition-v1"
 DEFAULT_MAX_PARTITION_SIZE = 10_000
 DEFAULT_BATCH_SIZE = 100
 
 
 def _canonical_bytes(value: Any) -> bytes:
-    return json.dumps(
-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-    ).encode("utf-8")
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def _sha256(value: Any) -> str:
@@ -63,9 +60,8 @@ def build_partition_plan(
         ordinal = len(partitions) + 1
         members = ids[offset:offset + max_partition_size]
         member_hash = _sha256(members)
-        partition_id = f"part-{ordinal:04d}-{member_hash[:12]}"
         partitions.append({
-            "partition_id": partition_id,
+            "partition_id": f"part-{ordinal:04d}-{member_hash[:12]}",
             "ordinal": ordinal,
             "start_index": offset,
             "end_index_exclusive": offset + len(members),
@@ -105,14 +101,12 @@ def reconcile_partition_ids(
     if any(value < 0 for value in returned):
         raise ValueError("returned_ids must contain non-negative ObjectIDs")
 
-    seen = set()
-    duplicates = []
+    seen, duplicates = set(), []
     for value in returned:
         if value in seen and value not in duplicates:
             duplicates.append(value)
         seen.add(value)
-    expected_set = set(expected)
-    returned_set = set(returned)
+    expected_set, returned_set = set(expected), set(returned)
     missing = sorted(expected_set - returned_set)
     unexpected = sorted(returned_set - expected_set)
     complete = not duplicates and not missing and not unexpected and len(returned) == len(expected)
@@ -131,46 +125,53 @@ def reconcile_partition_ids(
 
 def reconcile_run(
     plan: dict[str, Any],
+    inventory_before: Iterable[int],
     completed_partitions: dict[str, Iterable[int]],
     inventory_after: Iterable[int],
 ) -> dict[str, Any]:
-    """Validate all partitions and the final inventory; never signals publication."""
+    """Reconcile every partition against exact inventory slices; never publishes."""
+    before = _validated_ids(inventory_before, "inventory_before")
+    components = plan.get("components", {})
+    if _sha256(before) != components.get("inventory_sha256"):
+        raise ValueError("inventory_before does not match plan fingerprint")
     planned = plan.get("partitions")
-    components = plan.get("components")
-    if not isinstance(planned, list) or not isinstance(components, dict):
+    if not isinstance(planned, list):
         raise ValueError("invalid partition plan")
-    known_ids = set()
-    partition_results = []
-    unknown_partitions = sorted(set(completed_partitions) - {
-        row["partition_id"] for row in planned
-    })
+
+    known_ids, partition_results = set(), []
+    planned_ids = {row["partition_id"] for row in planned}
+    unknown_partitions = sorted(set(completed_partitions) - planned_ids)
+    invalid_completed_partition = False
+
     for row in planned:
+        members = before[row["start_index"]:row["end_index_exclusive"]]
+        if _sha256(members) != row["object_ids_sha256"] or len(members) != row["expected_count"]:
+            raise ValueError("partition membership does not match plan")
         partition_id = row["partition_id"]
-        start = row["start_index"]
-        end = row["end_index_exclusive"]
-        # The exact expected members are supplied by the caller through the
-        # partition ID list only at planning time; derive them from the plan's
-        # contiguous ID slices via the explicit membership map below.
-        expected = row.get("object_ids")
-        if expected is None:
-            raise ValueError(
-                "partition plan lacks object_ids; use reconcile_run_with_inventory"
-            )
-        result = reconcile_partition_ids(expected, completed_partitions.get(partition_id, []))
+        result = reconcile_partition_ids(members, completed_partitions.get(partition_id, []))
         partition_results.append({"partition_id": partition_id, **result})
-        known_ids.update(expected)
+        known_ids.update(members)
+        if partition_id in completed_partitions and not result["complete"]:
+            invalid_completed_partition = True
 
     after = _validated_ids(inventory_after, "inventory_after")
     after_hash = _sha256(after)
-    before_hash = components.get("inventory_sha256")
-    inventory_stable = after_hash == before_hash and len(after) == components.get("inventory_count")
+    inventory_stable = (
+        after_hash == components.get("inventory_sha256")
+        and len(after) == components.get("inventory_count")
+    )
     all_complete = len(partition_results) == len(planned) and all(
         row["complete"] for row in partition_results
     )
     union_complete = known_ids == set(after)
     complete = all_complete and inventory_stable and union_complete and not unknown_partitions
+    status = (
+        "complete" if complete
+        else "inconsistent" if unknown_partitions or invalid_completed_partition or not inventory_stable
+        else "partial"
+    )
     return {
-        "status": "complete" if complete else "partial" if not all_complete else "inconsistent",
+        "status": status,
         "reconciliation_complete": complete,
         "all_partitions_complete": all_complete,
         "inventory_stable": inventory_stable,
@@ -182,24 +183,3 @@ def reconcile_run(
         "publication_performed": False,
         "latest_pointer_changed": False,
     }
-
-
-def reconcile_run_with_inventory(
-    plan: dict[str, Any],
-    inventory_before: Iterable[int],
-    completed_partitions: dict[str, Iterable[int]],
-    inventory_after: Iterable[int],
-) -> dict[str, Any]:
-    """Reconcile against explicit inventory membership, including partition slices."""
-    before = _validated_ids(inventory_before, "inventory_before")
-    components = plan.get("components", {})
-    if _sha256(before) != components.get("inventory_sha256"):
-        raise ValueError("inventory_before does not match plan fingerprint")
-    enriched = dict(plan)
-    enriched["partitions"] = []
-    for row in plan["partitions"]:
-        members = before[row["start_index"]:row["end_index_exclusive"]]
-        if _sha256(members) != row["object_ids_sha256"] or len(members) != row["expected_count"]:
-            raise ValueError("partition membership does not match plan")
-        enriched["partitions"].append({**row, "object_ids": members})
-    return reconcile_run(enriched, completed_partitions, inventory_after)

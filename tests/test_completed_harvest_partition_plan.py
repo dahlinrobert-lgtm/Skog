@@ -5,7 +5,7 @@ import unittest
 from scripts.completed_harvest_partition_plan import (
     build_partition_plan,
     reconcile_partition_ids,
-    reconcile_run_with_inventory,
+    reconcile_run,
 )
 
 
@@ -53,7 +53,7 @@ class CompletedHarvestPartitionPlanTests(unittest.TestCase):
             row["partition_id"]: ids[row["start_index"]:row["end_index_exclusive"]]
             for row in plan["partitions"]
         }
-        result = reconcile_run_with_inventory(plan, ids, completed, ids)
+        result = reconcile_run(plan, ids, completed, ids)
         self.assertEqual(result["status"], "complete")
         self.assertTrue(result["reconciliation_complete"])
         self.assertFalse(result["publication_performed"])
@@ -66,11 +66,11 @@ class CompletedHarvestPartitionPlanTests(unittest.TestCase):
             row["partition_id"]: ids[row["start_index"]:row["end_index_exclusive"]]
             for row in plan["partitions"][:-1]
         }
-        result = reconcile_run_with_inventory(plan, ids, completed, ids)
+        result = reconcile_run(plan, ids, completed, ids)
         self.assertEqual(result["status"], "partial")
         self.assertFalse(result["reconciliation_complete"])
 
-    def test_corrupt_partition_membership_and_unknown_partition_fail_closed(self):
+    def test_corrupt_partition_and_unknown_partition_fail_closed(self):
         ids = list(range(1, 8))
         plan = self.make_plan(ids, size=3)
         completed = {
@@ -80,7 +80,7 @@ class CompletedHarvestPartitionPlanTests(unittest.TestCase):
         first = plan["partitions"][0]["partition_id"]
         completed[first] = [1, 2, 99]
         completed["unexpected-partition"] = [7]
-        result = reconcile_run_with_inventory(plan, ids, completed, ids)
+        result = reconcile_run(plan, ids, completed, ids)
         self.assertEqual(result["status"], "inconsistent")
         self.assertEqual(result["unknown_partition_ids"], ["unexpected-partition"])
 
@@ -91,7 +91,7 @@ class CompletedHarvestPartitionPlanTests(unittest.TestCase):
             row["partition_id"]: ids[row["start_index"]:row["end_index_exclusive"]]
             for row in plan["partitions"]
         }
-        result = reconcile_run_with_inventory(plan, ids, completed, ids + [8])
+        result = reconcile_run(plan, ids, completed, ids + [8])
         self.assertFalse(result["inventory_stable"])
         self.assertFalse(result["reconciliation_complete"])
 
