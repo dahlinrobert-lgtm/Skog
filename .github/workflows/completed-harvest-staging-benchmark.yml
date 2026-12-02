@@ -1,0 +1,62 @@
+name: Completed-harvest temporary staging benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample_size:
+        description: Bounded sample size (maximum 1000)
+        required: false
+        default: "1000"
+        type: string
+      batch_size:
+        description: ObjectIDs per batch (maximum 100)
+        required: false
+        default: "100"
+        type: string
+  pull_request:
+    paths:
+      - ".github/workflows/completed-harvest-staging-benchmark.yml"
+      - "scripts/benchmark_completed_harvest_staging.py"
+      - "tests/test_benchmark_completed_harvest_staging.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: completed-harvest-temporary-staging-benchmark
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run staging and resume tests
+        run: python -m unittest discover -s tests -p 'test_benchmark_completed_harvest_staging.py' -v
+      - name: Run bounded read-only staging benchmark
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SAMPLE_SIZE: ${{ inputs.sample_size }}
+          BATCH_SIZE: ${{ inputs.batch_size }}
+          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          python scripts/benchmark_completed_harvest_staging.py \
+            --staging-root "${{ runner.temp }}/completed-harvest-staging" \
+            --run-id "$RUN_ID" \
+            --sample-size "$SAMPLE_SIZE" \
+            --batch-size "$BATCH_SIZE" \
+            --report completed-harvest-staging-benchmark.json
+      - name: Upload metrics report only
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: completed-harvest-staging-metrics-${{ github.run_id }}
+          path: completed-harvest-staging-benchmark.json
+          if-no-files-found: warn
+          retention-days: 30

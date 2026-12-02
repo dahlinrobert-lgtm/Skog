@@ -124,3 +124,14 @@ Ingen nationell payloadimport, kundvisning, kundavisering eller schemaläggning 
 - Full nationell payloadstorlek, ändringsgrad, lagringskostnad, Azure-rättigheter och nationell restore är ännu inte verifierade.
 
 **Nästa konkreta implementation:** skapa en isolerad, read-only benchmark/staging-prototyp för completed-harvest som kan skriva batchresultat till run-scoped temporära filer, återuppta endast med matchande fingerprint och rapportera byte/hash/ID-reconciliation. Den ska inte skriva till produktionsarkivet eller uppdatera latest.
+
+
+## 10. Implementerad bounded stagingprototyp (PR #923, 2026-12-02)
+
+PR [#923](https://github.com/dahlinrobert-lgtm/Skog/pull/923) lägger till en separat benchmarkprototyp. Den hämtar ett deterministiskt, begränsat urval (högst 1 000 objekt) och skriver batchvis gzip-komprimerade JSONL-filer i en run-scoped stagingkatalog. Staging-root måste ligga utanför Git-repot. Checkpointen binder återupptagning till käll-/lagerendpoint, ObjectID-fält, inventeringshash, urval, batchstorlek, fälturval, output-SR och partitionsversion; varje redan skriven batch kontrolleras mot förväntat ID-set och SHA-256.
+
+Rapporten innehåller antal och byte-/hashmått, inklusive separat uppskattning av attribut- och geometristorlek. Workflowet laddar endast upp rapporten, inte featurepayloads eller stagingfiler. Staging i GitHub Actions sker under `runner.temp` och försvinner med runnern.
+
+PR-test på föregående kodcommit passerade; en efterföljande säkerhetsjustering som förbjuder staging inuti repot har en pågående CI-körning. Ingen livebenchmark har ännu körts. Detta är inte en nationell insamlare och skapar inga snapshots, manifest, latest-pekare eller kundlarm. Kör inte livebenchmark förrän villkoren för tillfällig bearbetning av källdata är bekräftade.
+
+**Nästa steg:** efter merge, kör manuellt med sample 1 000 / batch 100, granska mätetalrapporten och bedöm om större representativa urval behövs innan någon full nationell scanner byggs.

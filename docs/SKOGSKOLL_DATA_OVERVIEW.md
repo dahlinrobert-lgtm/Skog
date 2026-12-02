@@ -1,3 +1,12 @@
+## 2026-12-02 – PM-033: stagingbenchmark för utförda avverkningar
+
+- PR [#923](https://github.com/dahlinrobert-lgtm/Skog/pull/923) inför en temporär bounded stagingprototyp för utförda avverkningar. Den skriver ett deterministiskt urval batchvis till gzip-komprimerade JSONL-filer i en run-scoped katalog utanför repositoryt.
+- Checkpointen verifierar källa/lager, ObjectID-fält, inventeringshash, urval, batchstorlek, fälturval, output-SR och partitionsversion. Befintliga batchfiler verifieras mot ID-set och SHA-256 innan återupptagning.
+- Mätetalrapporten redovisar komprimerade/okompresserade byte, attribut-/geometribyte, hash och kompressionskvot. Workflow laddar inte upp källdatafilerna.
+- PR-test på föregående kodcommit passerade; en efterföljande guard mot staging inne i repot har en pågående CI-körning. Ingen livebenchmark eller nationell import är genomförd.
+- Gräsmyr-piloten, produktionsarkiv, manifest, latest och kundfunktioner påverkas inte.
+
+---
 ## 2026-12-02 – PM-033: completed-harvest read-only batchprobe liveverifierad
 
 - Manuell [workflow run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46968687318) på `main` avslutades `success`; både unit tests, bounded liveprobe och artifact-upload passerade.
