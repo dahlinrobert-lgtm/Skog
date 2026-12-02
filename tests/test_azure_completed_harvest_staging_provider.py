@@ -66,7 +66,7 @@ class FakeContainer:
     def get_blob_client(self, name):
         return FakeBlob(self, name)
 
-    def list_blobs(self, name_starts_with):
+    def list_blobs(self, name_starts_with, include=None):
         return [
             SimpleNamespace(name=name, metadata=item["metadata"])
             for name, item in self.objects.items() if name.startswith(name_starts_with)
