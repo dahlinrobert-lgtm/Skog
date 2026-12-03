@@ -1,3 +1,11 @@
+## 2026-12-03 – Länsstyrelsen/Life2Taiga: tidslinjeexport och publiceringsflöde
+
+- Geokodnings- och burn timeline-workflows försökte publicera resultat genom direktpush till `main`, vilket stoppades av repository rules (GH013). Själva beräkningsstegen lyckades.
+- Publicering flyttas till separata automatiska PR:er. Full review-CSV för 63 352 kandidatpar hålls som workflow artifact i stället för att committas (tidigare 52,95 MB).
+- Publik tidslinje får schema version 2: kandidatpar och rå evidenstext tas bort från JSON-exporten; händelsernas käll-ID/URL och `unlinked`-status behålls. Duplicerad Life2Taiga-geometri tas inte med i tidslinjeexporten eftersom källgeometrin redan finns separat i källagret.
+- Kandidater är fortsatt endast manuella granskningsunderlag. Läns-/kontextträffar får inte tolkas som verifierade länkar; inga händelser länkas automatiskt.
+- Inga ändringar av källrättigheter eller kommersiell användningsstatus.
+ 
 
 ## 2026-12-02 – PM-033: kontraktsnivå för varaktig staging mergad (PR #932)
 
