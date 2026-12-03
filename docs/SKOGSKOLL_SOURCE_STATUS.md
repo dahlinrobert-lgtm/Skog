@@ -1,6 +1,6 @@
 ## 2026-12-03 – PM-033: syntetiskt Azure-smoketest implementerat, ännu ej kört live
 
-- Separat PR-branch innehåller opt-in-script för en redan skapad dedikerad Azure-testcontainer samt syntetiska tester för ocommittat block och recovery-copy.
+- PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) innehåller opt-in-script för en redan skapad dedikerad Azure-testcontainer samt syntetiska tester för ocommittat block och recovery-copy.
 - Avsedd identitet är begränsad till container-scope. Scriptet kräver explicit godkännandeflagga och använder endast syntetiska bytes.
 - Ingen Azure-resurs provisioneras eller ändras av kodändringen; ingen live-Azure-körning har genomförts. CI-resultat inväntas.
 - Recovery-copy är inte likvärdigt med Azure soft-delete/version/WORM-restore. Rättighetsgrinden för tillfällig bearbetning av verklig källdata kvarstår.
