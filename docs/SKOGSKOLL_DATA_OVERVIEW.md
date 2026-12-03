@@ -1,11 +1,11 @@
-## 2026-12-03 – Länsstyrelsen/Life2Taiga: tidslinjeexport och publiceringsflöde
+## 2026-12-03 – Länsstyrelsen/Life2Taiga: publiceringsflöde mergat och efterkontroller verifierade
 
-- Geokodnings- och burn timeline-workflows försökte publicera resultat genom direktpush till `main`, vilket stoppades av repository rules (GH013). Själva beräkningsstegen lyckades.
-- Publicering flyttas till separata automatiska PR:er. Full review-CSV för 63 352 kandidatpar hålls som workflow artifact i stället för att committas (tidigare 52,95 MB).
-- Publik tidslinje får schema version 2: kandidatpar och rå evidenstext tas bort från JSON-exporten; händelsernas käll-ID/URL och `unlinked`-status behålls. Duplicerad Life2Taiga-geometri tas inte med i tidslinjeexporten eftersom källgeometrin redan finns separat i källagret.
-- Kandidater är fortsatt endast manuella granskningsunderlag. Läns-/kontextträffar får inte tolkas som verifierade länkar; inga händelser länkas automatiskt.
-- Inga ändringar av källrättigheter eller kommersiell användningsstatus.
- 
+- PR [#937](https://github.com/dahlinrobert-lgtm/Skog/pull/937) mergades 2026-12-03 13:34:24 UTC; merge commit `af2acef9ab6e14d4bd6142a35450cab035d24cfb`. Båda Länsstyrelsen-workflows publicerar nu uppdateringar genom separata automatiska data-PR:er i stället för direktpush till `main`.
+- Alla fyra efterkontroller på merge commit avslutades `success`: [burn event timeline #47117123798](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123798), [diary geocoding #47117123988](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123988), [regional monitor validation #47117123946](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123946) och [customer UI tests #47117123847](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123847).
+- Efterkörningarna skapade [PR #938 – geocoding map data](https://github.com/dahlinrobert-lgtm/Skog/pull/938) och [PR #939 – burn event timeline data](https://github.com/dahlinrobert-lgtm/Skog/pull/939). De var öppna vid kontrollen; de är separata dataändringar och inte del av den mergade kod-PR:n.
+- Fullständiga review-underlag laddades upp som artifacts, inte som stora filer i Git-trädet: geocoding-artifact 10 261 283 byte och burn-timeline-artifact 3 951 121 byte.
+- Den publika burn-event-tidslinjen använder schema version 2 och utelämnar kandidatpar, rå evidenstext och duplicerad Life2Taiga-geometri. Käll-ID/URL och `unlinked`-status bevaras. Kandidatpar är endast manuella granskningsunderlag; ingen automatisk verifiering av länkar sker.
+- Inga ändringar av källrättigheter eller kommersiell användningsstatus följer av merge eller gröna CI-kontroller. Permanent historik, kommersiell användning och kundvisning är fortsatt separata bedömningar.
 
 ## 2026-12-02 – PM-033: kontraktsnivå för varaktig staging mergad (PR #932)
 
