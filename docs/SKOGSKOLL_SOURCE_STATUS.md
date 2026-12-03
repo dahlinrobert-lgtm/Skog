@@ -1,3 +1,13 @@
+## 2026-12-03 – PM-033: syntetiskt Azure-smoketest mergat, livekörning återstår
+
+- PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) är mergad till `main` med merge commit `d7088de9210d1c46c465b18ef62841d687f941b1`.
+- Opt-in-script och syntetiska regressionstester finns i main. Ingen Azure-livekörning, containerprovisionering, RBAC-ändring eller verklig källdatahantering har genomförts.
+- Efterkontrollerna på merge commit (Snapshot storage, Customer UI och Regional monitor) var fortfarande pågående vid senaste kontroll; CI är inte ännu verifierat grönt.
+- Recovery-copy är applikationsnivåns kopiering/återläsning och ska inte beskrivas som Azure-native soft-delete/version/WORM-restore.
+- Nästa steg: verifiera merge-CI. Därefter separat godkännande av dedikerad testcontainer, container-scope-identitet, retention och kostnadsram före manuell syntetisk Azure-körning. Tillfällig bearbetning av verklig källdata är fortsatt separat rättighetsgrind.
+
+---
+
 ## 2026-12-03 – PM-033: syntetiskt Azure-smoketest implementerat, ännu ej kört live
 
 - PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) innehåller opt-in-script för en redan skapad dedikerad Azure-testcontainer samt syntetiska tester för ocommittat block och recovery-copy.

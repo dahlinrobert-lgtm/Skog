@@ -1,3 +1,13 @@
+## 2026-12-03 – PM-033: syntetiskt Azure-smoketest mergat (PR #944)
+
+- PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) är mergad till `main` 2026-12-03 21:43:53 UTC; merge commit `d7088de9210d1c46c465b18ef62841d687f941b1`.
+- Scriptet `scripts/azure_staging_synthetic_smoke.py` och syntetiska regressionstester finns nu i main. Smoketestet är opt-in och kräver en i förväg skapad dedikerad testcontainer, explicit `SKOG_PM033_AZURE_TEST_APPROVED=YES` och containeravgränsad identitet.
+- Efterkontroller på merge commit: Snapshot storage tests #758, Customer UI tests #836 och Regional forest-change monitoring validation #687 hade startat men var fortfarande `in_progress` vid dokumentationsuppdateringen. CI är därför ännu inte verifierat grönt.
+- Ingen Azure-livekörning eller Azure-resursändring har genomförts. Inga verkliga Skogsstyrelsen-data har skrivits. Recovery-copy verifierar applikationsnivåns kopiering/återläsning, inte Azure-native soft-delete/version/WORM-restore.
+- **Nästa steg:** kontrollera att samtliga tre efterkontroller på merge commit avslutas med `success`. Därefter kan en separat dedikerad testcontainer, container-scoped identitet, retention och kostnadsram godkännas och konfigureras innan en manuell syntetisk Azure-körning. Ingen verklig payload före skriftliga tillfälliga bearbetningsvillkor.
+
+---
+
 ## 2026-12-03 – PM-033: opt-in syntetiskt Azure-smoketest förberett
 
 - PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944), branch `feat/pm033-azure-synthetic-smoke-test`, innehåller `scripts/azure_staging_synthetic_smoke.py`, isolerade regressionstester och uppdaterad lagringsdesign.
