@@ -1,3 +1,12 @@
+## 2026-12-03 – PM-033: preliminär volymmodell för completed-harvest
+
+- Live benchmark #13 omfattade 10 000/1 385 484 ObjectID (cirka 0,72 %) och 100 kompletta batchar. Uppmätt payload: 19 388 607 komprimerade byte och 105 132 026 okomprimerade byte.
+- Enkel linjär uppskattning för hela inventeringen: cirka 2,50 GiB komprimerat och 13,57 GiB okomprimerat. Detta är inte en full nationell volymmätning. Batchstorlek: komprimerad median 152 291 B, p95 425 762 B, max 472 957 B.
+- 139 planerade partitioner och 13 855 batchar vid nuvarande gränser. Ingen insamling eller publicering aktiveras av planeringen.
+- Se [nationell lagringsdesign](COMPLETED_HARVEST_NATIONAL_STORAGE_DESIGN.md) för antaganden, 2× syntetisk kapacitetsmarginal och kvarstående rättighets-/infrastrukturgrindar.
+
+---
+
 ## 2026-12-03 – Länsstyrelsen Pages-publicering och verifierat datainnehåll
 
 - Pages build/deployment [#2463](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47206104863) avslutades med `success` för PR #939:s merge commit.
