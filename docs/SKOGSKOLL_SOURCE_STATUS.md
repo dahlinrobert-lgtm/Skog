@@ -1,11 +1,12 @@
-## 2026-12-03 – Länsstyrelsen diarier/Life2Taiga: publiceringsfel avgränsat
+## 2026-12-03 – Länsstyrelsen diarier/Life2Taiga: PR-publicering verifierad efter merge
 
-- Efterföljande geokodningskörning processade 4 096 diarier och 9 501 officiella skyddsområden; 81 positioner exporterades. Workflowet misslyckades vid direktpush till `main` (GH013 repository rule), inte i geokodningsberäkningen.
-- Burn event timeline processade 4 096 diarier och 338 Life2Taiga-geometrier; 4 434 händelser och 63 352 manuella länkkandidater producerades. Alla källhändelser förblev `unlinked`. Direktpush avvisades av samma repository rule.
-- Detta är ett publicerings-/workflowproblem, inte en ändrad bedömning av teknisk åtkomst, fullständighet, licens eller kommersiella rättigheter. Diariehistorikens avgränsningar och Life2Taiga-villkorsgrinden kvarstår.
-- Korrigering under utveckling: ersätta direktpush med PR-publicering och flytta fullständig review-CSV till workflow artifact. Tidslinjeexportens schema ska vara explicit versionshanterat.
-- Ingen ny kundvisning, historisk fullständighetsclaim eller rättighetsstatusändring följer av detta.
- 
+- PR [#937](https://github.com/dahlinrobert-lgtm/Skog/pull/937) mergades till `main` 2026-12-03 13:34:24 UTC, merge commit `af2acef9ab6e14d4bd6142a35450cab035d24cfb`. Geokodnings- och burn-event-timeline-workflows använder nu PR-publicering i stället för direktpush till skyddade `main`.
+- Fyra efterkontroller på merge commit avslutades med `success`: [burn event timeline #47117123798](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123798), [diary geocoding #47117123988](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123988), [regional forest-change monitoring #47117123946](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123946) och [customer UI tests #47117123847](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123847).
+- Efterkörningarna skapade data-PR [#938 – diary geocoding map](https://github.com/dahlinrobert-lgtm/Skog/pull/938) och [#939 – burn event timeline](https://github.com/dahlinrobert-lgtm/Skog/pull/939). Båda var öppna vid kontrollen; innehållsgranskning och eventuell merge återstår.
+- Review-artifacts laddades upp: geocoding 10 261 283 byte och burn timeline 3 951 121 byte. Se respektive [workflow run #47117123988](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123988) och [#47117123798](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123798).
+- Burn timeline omfattar tidigare verifierat 4 096 diarier och 338 Life2Taiga-geometrier (4 434 händelser) samt 63 352 kandidatpar. Dessa är granskningskandidater, inte verifierade länkar; alla källhändelser förblir `unlinked`.
+- Detta är en verifiering av workflow-/publiceringskedjan, inte en ändrad bedömning av teknisk åtkomst, fullständighet, licens, permanent lagring, kommersiella rättigheter eller kundvisning. Ingen automatisk källmatchning införs.
+
 ## 2026-12-02 – PM-033: 10 000-feature live stagingbenchmark verifierad (run #13)
 
 - [Completed-harvest temporary staging benchmark #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) på `main` avslutades `success`; samtliga sju jobbsteg, inklusive staging-/resume-tester, bounded read-only benchmark och metrics-only artifact upload, passerade.
