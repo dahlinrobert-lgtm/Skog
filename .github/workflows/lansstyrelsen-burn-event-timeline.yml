@@ -74,15 +74,35 @@ jobs:
               "link_candidate_summary": report.get("link_candidate_summary", {}),
           }, ensure_ascii=False, indent=2))
           PY
-      - name: Publish timeline data
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/burn-event-timeline.json docs/data/burn-event-link-review.csv docs/data/lifetaiga-field-inventory.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish updated burn event timeline"
-            git push origin HEAD:main
-          else
-            echo "Burn event timeline unchanged."
-          fi
+      - name: Create or update burn timeline data pull request
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/lansstyrelsen-burn-event-timeline
+          delete-branch: true
+          add-paths: |
+            docs/data/burn-event-timeline.json
+            docs/data/lifetaiga-field-inventory.json
+          commit-message: "Publish updated burn event timeline"
+          title: "data: update Länsstyrelsen burn event timeline"
+          body: |
+            Automated, source-separated timeline publication.
+
+            - The public timeline uses schema version 2 and omits duplicated source geometries and raw evidence text.
+            - Candidate-pair details remain in the workflow review artifact, not in the public Git tree.
+            - Candidate metrics are triage indicators, not calibrated probabilities.
+            - All cross-source links remain unverified and source events remain unlinked.
+            - The Life2Taiga field inventory is included when changed.
+
+      - name: Upload timeline and full review outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lansstyrelsen-burn-event-timeline-review
+          path: |
+            docs/data/burn-event-timeline.json
+            docs/data/burn-event-link-review.csv
+            docs/data/lifetaiga-field-inventory.json
+          if-no-files-found: warn
+          retention-days: 30
