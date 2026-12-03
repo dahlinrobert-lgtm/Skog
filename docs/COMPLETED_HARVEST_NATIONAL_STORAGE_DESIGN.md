@@ -4,7 +4,7 @@
 
 - Completed-harvest stagingbenchmark [run #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) avslutades `success`; artifact [completed-harvest-staging-metrics-46978581087](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) granskades direkt.
 - 10 000/10 000 features hämtades i 100/100 kompletta batchar à 100. Urvalet var jämnt fördelat över sorterade ObjectID inklusive ändpunkter. Inventeringen var stabil före/efter: 1 385 484 ID och samma SHA-256.
-- Uppmätt payload: 105 132 026 okomprimerade byte och 19 388 607 komprimerade byte (100 597 537 geometri-byte och 4 254 489 attribut-byte). Rätt siffra för geometri är 100 597 537 byte.
+- Uppmätt payload: 105 132 026 okomprimerade byte och 19 388 607 komprimerade byte (100 597 537 geometri-byte och 4 254 489 attribut-byte).
 - Bland de 100 uppmätta batcharna var komprimerad storlek median 152 291 byte, p95 425 762 byte och max 472 957 byte. Okomprimerad storlek var median 772 862 byte, p95 2 427 151 byte och max 2 668 622 byte.
 - Endast metrics-artifacten publicerades; featurepayload låg i run-scoped temporär staging. Detta var inte full nationell insamling.
 
