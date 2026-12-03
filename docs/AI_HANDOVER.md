@@ -1,3 +1,12 @@
+## 2026-12-03 – Länsstyrelsen data-PR #938 och #939 mergade
+
+- Användaren bekräftade att både [PR #938 – diary geocoding map](https://github.com/dahlinrobert-lgtm/Skog/pull/938) och [PR #939 – burn event timeline](https://github.com/dahlinrobert-lgtm/Skog/pull/939) är mergade.
+- GitHub API verifierar merge: #938 kl. 21:23:09 UTC, merge commit `def85aca8f0581503756480b56700e3ddd67d58b`; #939 kl. 21:23:24 UTC, merge commit `405ec6cf380428484a3eb25101f057e91a0dd345`. Main HEAD är #939:s merge commit.
+- Därmed är både kod-/workflowändringen i #937 och de två efterföljande datauppdateringarna #938/#939 mergade. De fyra efterkontrollerna på #937:s merge commit är fortsatt verifierade gröna (se länkar nedan).
+- Dokumentations-PR #940 är också mergad; dess customer UI-test [#47205819446](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47205819446) och Pages build [#47205817191](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47205817191) avslutades båda success.
+- Efter data-PR-mergerna: Pages build för #938 [#47206056445](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47206056445) avbröts när nästa merge kom in; Pages build för #939 [#47206104863](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47206104863) var fortfarande pågående vid kontrollen. Detta är inte ett verifierat Pages-slutresultat för #939.
+- **Rättighets-/tolkningsgräns:** merge av data-PR:erna bekräftar att datafilerna publicerats i repot, inte att kommersiella rättigheter, permanent arkivrätt eller bred kundvisningsrätt har utökats. Burn timeline-kandidater är fortsatt granskningsunderlag; källhändelsernas `unlinked`-status ska inte tolkas som verifierade länkar.
+- **Nästa konkreta steg:** kontrollera att Pages build #47206104863 slutförs och gör därefter read-only verifiering av main-filerna för geokodningskartan och tidslinjen (schema, antal, käll-ID/URL, `unlinked`-status och att review-payload inte ligger i publik JSON).
 ## 2026-12-03 – Länsstyrelsen geokodning/tidslinje: PR #937 mergad och efterkontroller gröna
 
 - PR [#937](https://github.com/dahlinrobert-lgtm/Skog/pull/937) mergades 2026-12-03 13:34:24 UTC till `main`; merge commit `af2acef9ab6e14d4bd6142a35450cab035d24cfb`. Ändringen ersätter otillåten direktpush med PR-publicering för Länsstyrelsens geokodnings- och burn-event-timeline-workflows.
