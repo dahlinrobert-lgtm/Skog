@@ -1,3 +1,11 @@
+## 2026-12-03 – Länsstyrelsen Pages-publicering och read-only datakontroll
+
+- Pages build/deployment [#2463](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47206104863) avslutades med `success` på merge commit `405ec6cf380428484a3eb25101f057e91a0dd345` (PR #939). Därmed är publiceringen efter data-PR #939 verifierat färdig.
+- Read-only kontroll av [burn-event-tidslinjen](https://github.com/dahlinrobert-lgtm/Skog/blob/main/docs/data/burn-event-timeline.json): schema v2, 4 434 poster (samma som `event_count`), 63 352 kandidatpar i granskningsstatistiken; samtliga 4 434 poster har `link_status=unlinked` och har `source_record_id` samt `source_url`.
+- Den publika tidslinjen innehåller sammanfattande kandidatstatistik och ett begränsat antal exempel, men inte den fullständiga kandidatparslistan, rå evidenstext eller källgeometrier. Fullständiga granskningsdetaljer hör hemma i workflow-artifact. Kandidatförslag är inte verifierade relationer.
+- Read-only kontroll av [geokodningskartan](https://github.com/dahlinrobert-lgtm/Skog/blob/main/docs/data/lansstyrelsen-geocoding.json): GeoJSON FeatureCollection, schema v1, 81 Point-features av 4 096 källposter; samtliga publicerade features har `feature_id` och `source_url`. Kartpunkterna är geokodnings-/referenspunkter, inte verifierade bränningsytor.
+- Dessa kontroller bekräftar filernas struktur och publicerade innehåll, inte utökade kommersiella rättigheter, permanent arkivrätt eller generell kundvisningsrätt.
+
 ## 2026-12-03 – Länsstyrelsen data-PR #938 och #939 mergade
 
 - Användaren bekräftade att både [PR #938 – diary geocoding map](https://github.com/dahlinrobert-lgtm/Skog/pull/938) och [PR #939 – burn event timeline](https://github.com/dahlinrobert-lgtm/Skog/pull/939) är mergade.
