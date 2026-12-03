@@ -1,3 +1,10 @@
+## 2026-12-03 – Länsstyrelsen Pages-publicering och verifierat datainnehåll
+
+- Pages build/deployment [#2463](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47206104863) avslutades med `success` för PR #939:s merge commit.
+- `docs/data/burn-event-timeline.json`: schema v2, 4 434 events, 63 352 kandidatpar redovisade i sammanfattande statistik. Alla events är `unlinked` och har käll-ID/URL. Publik fil innehåller begränsade exempel och aggregerad kandidatstatistik, inte fullständiga kandidatpar, rå evidenstext eller källgeometrier.
+- `docs/data/lansstyrelsen-geocoding.json`: GeoJSON schema v1, 81 punkter från 4 096 källposter; varje feature har identifierare och käll-URL. Punkterna ska inte tolkas som bränningsytor.
+- Rättighetsgränsen kvarstår: data- och Pages-publicering bekräftar inte kommersiell användningsrätt, permanent arkivrätt eller generell kundvisningsrätt.
+
 ## 2026-12-03 – Länsstyrelsens geokodnings- och tidslinjedata uppdaterade i main
 
 - Geokodningskartan publicerades genom [PR #938](https://github.com/dahlinrobert-lgtm/Skog/pull/938), mergad 2026-12-03 21:23:09 UTC (merge commit `def85aca8f0581503756480b56700e3ddd67d58b`).
