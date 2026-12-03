@@ -1,3 +1,12 @@
+## 2026-12-03 – Länsstyrelsen geokodningskarta och burn timeline publicerade
+
+- [PR #938 – diary geocoding map](https://github.com/dahlinrobert-lgtm/Skog/pull/938) mergades 2026-12-03 21:23:09 UTC, merge commit `def85aca8f0581503756480b56700e3ddd67d58b`.
+- [PR #939 – burn event timeline](https://github.com/dahlinrobert-lgtm/Skog/pull/939) mergades 2026-12-03 21:23:24 UTC, merge commit `405ec6cf380428484a3eb25101f057e91a0dd345`; detta är verifierad main HEAD vid dokumentationstillfället.
+- Båda data-PR:erna följer på workflow-/publiceringsfixen i PR #937. De uppdaterar kart- respektive tidslinjedata; de ändrar inte i sig källornas rättighetsstatus.
+- Fyra efterkontroller på #937:s merge commit avslutades success: [burn event timeline #47117123798](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123798), [diary geocoding #47117123988](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123988), [regional monitor #47117123946](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123946) och [customer UI #47117123847](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123847).
+- Pages build efter #938 avbröts av den efterföljande merge-körningen; Pages build efter #939 [#47206104863](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47206104863) var pågående vid kontrollen. Slutlig Pages-publicering är därför ännu inte bekräftad här.
+- Burn timeline omfattar 4 434 händelser och 63 352 kandidatpar enligt föregående granskning. Kandidatparen är manuella granskningsunderlag; alla källhändelser var fortsatt `unlinked`. Ingen automatisk källmatchning eller rättighetsutvidgning dokumenteras.
+
 ## 2026-12-03 – Länsstyrelsen diarier/Life2Taiga: PR-publicering verifierad efter merge
 
 - PR [#937](https://github.com/dahlinrobert-lgtm/Skog/pull/937) mergades till `main` 2026-12-03 13:34:24 UTC, merge commit `af2acef9ab6e14d4bd6142a35450cab035d24cfb`. Geokodnings- och burn-event-timeline-workflows använder nu PR-publicering i stället för direktpush till skyddade `main`.
