@@ -1,3 +1,14 @@
+## 2026-12-03 – PM-033: kapacitetsram dokumenterad från 10k stagingbenchmark
+
+- Granskad benchmark [run #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) och artifact `completed-harvest-staging-metrics-46978581087`: 10 000/10 000 features i 100 kompletta batchar; inventeringen var stabil med 1 385 484 ObjectID.
+- Uppmätt: 19 388 607 komprimerade byte och 105 132 026 okomprimerade byte. Enkel linjär extrapolering till hela ID-inventeringen är cirka 2,50 GiB komprimerat / 13,57 GiB okomprimerat. Detta är endast ett estimat från 0,72 % av inventeringen.
+- Empirisk batchstorlek: komprimerad median 152 291 B, p95 425 762 B, max 472 957 B; okomprimerad median 772 862 B, p95 2 427 151 B, max 2 668 622 B.
+- Partitionplanen motsvarar 139 partitioner och 13 855 batchar. Det säger inget om full körtid eller källkapacitet.
+- Lagringsdesignen föreslår 2× marginal (ca 5 GiB) för syntetiska kapacitetstester, inte som godkänt produktionsutrymme. Full nationell körning är fortsatt blockerad av skriftliga tillfälliga bearbetningsvillkor, separat Azure/RBAC/retention/restore-grind och rättighetsbedömning.
+- **Nästa konkreta steg:** genomför endast syntetiskt Azure write/readback/audit/restore-test efter att en separat testcontainer och least-privilege-identitet är godkända. Ingen verklig källdata får skrivas innan tillfälliga bearbetningsvillkor är bekräftade.
+
+---
+
 ## 2026-12-03 – Länsstyrelsen Pages-publicering och read-only datakontroll
 
 - Pages build/deployment [#2463](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47206104863) avslutades med `success` på merge commit `405ec6cf380428484a3eb25101f057e91a0dd345` (PR #939). Därmed är publiceringen efter data-PR #939 verifierat färdig.
