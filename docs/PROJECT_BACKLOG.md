@@ -1,5 +1,9 @@
 ### PM-033 – Nationell insamlingsmotor och täckning för Skogsstyrelsens avverkningsdata
 
+**Uppdatering 2026-12-03:** PM-033:s 10 000-feature benchmark #13 är verifierad (19 388 607 komprimerade byte; enkel linjär extrapolering cirka 2,50 GiB för 1 385 484 ID). Detta är endast ett estimat från 0,72 % urval. Nuvarande partitioneringsplan ger 139 partitioner och 13 855 batchar. Nästa tekniska steg är syntetiskt Azure write/readback/audit/restore-test mot separat godkänd testcontainer. Full nationell payloadhämtning är blockerad tills skriftliga villkor för tillfällig bearbetning, separat container/RBAC och retention/restore är klara. Ingen permanent historik, kommersiell användning eller kundvisning godkänns här.
+
+
+
 | Fält | Värde |
 |---|---|
 | Prioritet | P1 – nationell täckning, fullständighet och arkivdrift |
