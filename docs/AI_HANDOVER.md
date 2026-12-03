@@ -1,6 +1,6 @@
 ## 2026-12-03 – PM-033: opt-in syntetiskt Azure-smoketest förberett
 
-- Separat branch `feat/pm033-azure-synthetic-smoke-test` innehåller `scripts/azure_staging_synthetic_smoke.py`, isolerade regressionstester och uppdaterad lagringsdesign.
+- PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944), branch `feat/pm033-azure-synthetic-smoke-test`, innehåller `scripts/azure_staging_synthetic_smoke.py`, isolerade regressionstester och uppdaterad lagringsdesign.
 - Smoketestet kräver en redan skapad dedikerad testcontainer, `AZURE_STORAGE_ACCOUNT_URL`, `SKOG_PM033_AZURE_TEST_CONTAINER` och explicit `SKOG_PM033_AZURE_TEST_APPROVED=YES`. Autentisering sker med `DefaultAzureCredential`; avsedd roll är containeravgränsad `Storage Blob Data Contributor`.
 - Testsekvens: create-only + readback/byteantal/SHA-256, avvisad overwrite, ocommittat block som inte ska synas som blob samt recovery-copy med ny readback/hash. Syntetiska testobjekt behålls för audit.
 - Scriptet skapar inte resurser, ändrar inte RBAC, raderar inte objekt, anropar inte källor och publicerar inte manifest/latest. Ingen Azure-livekörning har gjorts och inga Azure-resurser har ändrats.
