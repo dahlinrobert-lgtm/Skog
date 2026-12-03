@@ -27,6 +27,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   timeline:
@@ -47,10 +48,16 @@ jobs:
           import json
           from pathlib import Path
           report = json.loads(Path("docs/data/burn-event-timeline.json").read_text(encoding="utf-8"))
-          if report.get("schema_version") != 1 or not report.get("events"):
-              raise SystemExit("Timeline is empty or has an unknown schema")
+          if report.get("schema_version") != 2 or not report.get("events"):
+              raise SystemExit("Timeline is empty or does not use public schema version 2")
           if report.get("event_count") != len(report["events"]):
               raise SystemExit("Timeline event count mismatch")
+          forbidden_report_keys = {"link_candidates"}
+          if forbidden_report_keys.intersection(report):
+              raise SystemExit("Public timeline contains internal candidate-review payload")
+          forbidden_event_keys = {"geometry", "evidence_text"}
+          if any(forbidden_event_keys.intersection(event) for event in report["events"]):
+              raise SystemExit("Public timeline contains duplicated geometry or raw evidence text")
           if any(event.get("link_status") != "unlinked" for event in report["events"]):
               raise SystemExit("Unverified cross-source links must not be published")
           events = report["events"]
