@@ -1,3 +1,11 @@
+## 2026-12-03 – PM-033: kapacitetsestimat för completed-harvest staging
+
+- Benchmark #13 verifierade 10 000 features i 100 kompletta batchar; inventory före/efter var stabil med 1 385 484 ObjectID.
+- Uppmätt staging: 19 388 607 komprimerade byte / 105 132 026 okomprimerade byte. Enkel linjär extrapolering motsvarar cirka 2,50 GiB komprimerat / 13,57 GiB okomprimerat för inventeringen. Det är ett preliminärt estimat från 0,72 % urval, inte full nationell mätning.
+- Completed-harvest är fortsatt pilot-/utvecklingsspår. Ingen full nationell hämtning eller Azure-payloadlagring är godkänd. Tillfällig bearbetning, permanent arkiv, kommersiell användning och kundvisning är separata grindar.
+
+---
+
 ## 2026-12-03 – Länsstyrelsen Pages-publicering och read-only datakontroll
 
 - Pages build/deployment [#2463](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47206104863) avslutades med `success` på merge commit `405ec6cf380428484a3eb25101f057e91a0dd345` (PR #939).
