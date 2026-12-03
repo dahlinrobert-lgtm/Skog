@@ -1,3 +1,11 @@
+## 2026-12-03 – Länsstyrelsens geokodnings- och tidslinjedata uppdaterade i main
+
+- Geokodningskartan publicerades genom [PR #938](https://github.com/dahlinrobert-lgtm/Skog/pull/938), mergad 2026-12-03 21:23:09 UTC (merge commit `def85aca8f0581503756480b56700e3ddd67d58b`).
+- Burn event timeline publicerades genom [PR #939](https://github.com/dahlinrobert-lgtm/Skog/pull/939), mergad 2026-12-03 21:23:24 UTC (merge commit `405ec6cf380428484a3eb25101f057e91a0dd345`).
+- PR #938:s Pages build avbröts när #939 följde efter; Pages build för #939 [#47206104863](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47206104863) var pågående vid senaste kontroll. Att data-PR:erna är mergade ska skiljas från verifierad färdig Pages-deploy.
+- Tidslinjens publika schema version 2 ska fortsatt hållas kompakt: inga fullständiga kandidatpar, rå evidenstext eller duplicerad Life2Taiga-geometri i publik JSON. Käll-ID/URL och `unlinked`-status bevaras. Review-kandidater är inte verifierade relationer.
+- Merge av datafiler innebär inte ny bedömning av teknisk åtkomst, permanent historik, kommersiell användning eller kundvisningsrätt.
+
 ## 2026-12-03 – Länsstyrelsen/Life2Taiga: publiceringsflöde mergat och efterkontroller verifierade
 
 - PR [#937](https://github.com/dahlinrobert-lgtm/Skog/pull/937) mergades 2026-12-03 13:34:24 UTC; merge commit `af2acef9ab6e14d4bd6142a35450cab035d24cfb`. Båda Länsstyrelsen-workflows publicerar nu uppdateringar genom separata automatiska data-PR:er i stället för direktpush till `main`.
