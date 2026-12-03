@@ -1,7 +1,7 @@
 """Tests for the auditable burn-event timeline."""
 import unittest
 
-from lansstyrelsen_burn_event_timeline import build_timeline, classify_text
+from lansstyrelsen_burn_event_timeline import build_public_timeline, build_timeline, classify_text
 
 
 class BurnEventTimelineTests(unittest.TestCase):
@@ -48,6 +48,31 @@ class BurnEventTimelineTests(unittest.TestCase):
         result = classify_text("Beställning av distribution av samhällsinfo inför naturvårdsbränning 2026")
         self.assertEqual(result["stage"], "publicity_or_logistics_preparation")
         self.assertNotEqual(result["stage"], "completed_burn")
+
+    def test_public_timeline_omits_review_payload_and_duplicate_geometry(self):
+        state = {"records": {"r1": {
+            "record_key": "r1", "diary_number": "123-2026",
+            "title": "Information om planerad naturvårdsbränning i Fågelmossen naturreservat, Motala kommun",
+            "source_url": "https://example.test/diary",
+            "columns": {"Diarienummer": "123-2026"}
+        }}}
+        source = {"source_url": "https://example.test/layer", "features": [{
+            "id": 9, "properties": {"OBJECTID": 9, "Namn": "Fågelmossen", "Typ": "T2.3 Controlled burning"},
+            "geometry": {"type": "Polygon", "coordinates": [[[1, 2], [3, 4], [1, 2]]]}
+        }]}
+        full_report = build_timeline(state, source)
+        public_report = build_public_timeline(full_report)
+        self.assertEqual(public_report["schema_version"], 2)
+        self.assertNotIn("link_candidates", public_report)
+        self.assertEqual(public_report["link_candidate_count"], 1)
+        self.assertEqual(len(public_report["events"]), 2)
+        for event in public_report["events"]:
+            self.assertNotIn("geometry", event)
+            self.assertNotIn("evidence_text", event)
+            self.assertEqual(event["link_status"], "unlinked")
+        geometry_event = next(e for e in public_report["events"] if e["source_type"] == "lifetaiga_action_polygon")
+        self.assertEqual(geometry_event["source_record_id"], "9")
+        self.assertEqual(geometry_event["source_url"], "https://example.test/layer")
 
     def test_candidate_link_uses_place_overlap_but_does_not_link_sources(self):
         state = {"records": {"r1": {
