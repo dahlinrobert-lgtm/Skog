@@ -1,3 +1,13 @@
+## 2026-12-03 – PM-033: Azure staging-smoketest mergat
+
+- PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) är mergad till `main`; merge commit `d7088de9210d1c46c465b18ef62841d687f941b1`.
+- `scripts/azure_staging_synthetic_smoke.py` och syntetiska tester finns nu i main. Testet använder endast syntetiska bytes i en i förväg skapad dedikerad testcontainer och kräver explicit opt-in.
+- Ingen live-Azure-körning eller verklig Skogsstyrelsen-payload har genomförts. Inga Azure-resurser eller RBAC-inställningar har ändrats.
+- Efterkontroller på merge commit var fortfarande pågående vid senaste kontroll. Recovery-copy är inte Azure-native soft-delete/version/WORM-restore.
+- Nästa steg: verifiera merge-CI och därefter godkänna separat testcontainer, container-scope-identitet, retention och kostnadsram före manuell syntetisk körning.
+
+---
+
 ## 2026-12-03 – PM-033: syntetiskt Azure-smoketest tillagt i separat branch
 
 - PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) tillför `scripts/azure_staging_synthetic_smoke.py`, en opt-in-klient för en i förväg skapad dedikerad testcontainer. Den använder DefaultAzureCredential och kräver explicit godkännande.
