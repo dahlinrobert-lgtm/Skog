@@ -62,9 +62,9 @@ def run_smoke_test() -> dict[str, Any]:
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:12]
     prefix = f"pm033-synthetic/{run_id}"
-    batch_name = f"{prefix}/batch.jsonl.gz"
-    interrupted_name = f"{prefix}/interrupted-uncommitted.jsonl.gz"
-    recovery_name = f"{prefix}/recovery-copy/batch.jsonl.gz"
+    batch_name = f"{prefix}/batch.jsonl"
+    interrupted_name = f"{prefix}/interrupted-uncommitted.jsonl"
+    recovery_name = f"{prefix}/recovery-copy/batch.jsonl"
 
     # This is deliberately plain synthetic data, not a source-derived payload.
     payload = (
