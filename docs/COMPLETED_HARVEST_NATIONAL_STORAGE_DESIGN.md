@@ -1,3 +1,38 @@
+## 2026-12-03 – PM-033: preliminär kapacitetsram från 10 000-feature benchmark
+
+### Verifierat underlag
+
+- Completed-harvest stagingbenchmark [run #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) avslutades `success`; artifact [completed-harvest-staging-metrics-46978581087](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) granskades direkt.
+- 10 000/10 000 features hämtades i 100/100 kompletta batchar à 100. Urvalet var jämnt fördelat över sorterade ObjectID inklusive ändpunkter. Inventeringen var stabil före/efter: 1 385 484 ID och samma SHA-256.
+- Uppmätt payload: 105 132 026 okomprimerade byte och 19 388 607 komprimerade byte (10 0597 537 geometri-byte och 4 254 489 attribut-byte). Rätt siffra för geometri är 100 597 537 byte.
+- Bland de 100 uppmätta batcharna var komprimerad storlek median 152 291 byte, p95 425 762 byte och max 472 957 byte. Okomprimerad storlek var median 772 862 byte, p95 2 427 151 byte och max 2 668 622 byte.
+- Endast metrics-artifacten publicerades; featurepayload låg i run-scoped temporär staging. Detta var inte full nationell insamling.
+
+### Skalningsestimat – inte uppmätt nationell volym
+
+Om medelstorleken i detta jämnt fördelade urval antas gälla hela inventeringen om 1 385 484 ID blir en enkel linjär uppskattning cirka **2 686 260 478 komprimerade byte (2,50 GiB)** och **14 565 873 991 okomprimerade byte (13,57 GiB)**. Detta är en extrapolering från 0,72 % av ID-mängden, inte en garanti eller fullständig fördelningsmätning. Storleksvariation mellan geometrier, ObjectID-selektionens representativitet, överföringsfel, retries och temporära mellanresultat kan ändra utfallet.
+
+Befintlig deterministisk partitionsplan för 1 385 484 ID ger 139 partitioner (138 × 10 000 och en sista partition om 5 484) och 13 855 batchar à högst 100. Dessa är planeringsantal, inte bevis på att källan klarar den totala körningen inom en viss tid.
+
+### Försiktig planeringsram
+
+- Använd 2,50 GiB komprimerat som ett preliminärt förväntansvärde för en komplett stagingkörning, inte som hård maxgräns.
+- Dimensionera syntetiska kapacitets-/restoretester för minst dubbla extrapolerade volymen (cirka 5 GiB komprimerad payload) som en uttrycklig 2× planeringsmarginal. Det är ett testscenario, inte ett godkänt produktionsutrymme eller en retentionpolicy.
+- Räkna inte med en enda 30-minuters workflowkörning. Behåll högst en aktiv partition åt gången tills källans rate limits, runtime och fel-/retrybeteende har mätts. Resume måste använda befintlig oföränderliga run identity, batchreceipts och checkpoint-CAS.
+- Innan en verklig fullskalig körning behövs flera oberoende/stratifierade delurval eller ett komplett mindre partitionsprov. Redovisa median, p90/p95 och max per batch/partition och jämför med denna första mätning.
+- Separera stagingkapacitet från retention: ofullständiga körningar får inte radera eller ersätta senaste kompletta data. Staging får inte rensas automatiskt förrän retention och återställningskrav är fastställda.
+
+### Grindar som kvarstår
+
+1. Skriftlig bekräftelse att källvillkoren täcker tillfällig fullständig hämtning och staging av hela lagret.
+2. Separat beslut om permanent historik, kommersiell användning och kundvisning.
+3. Godkänd separat Azure-container, least-privilege containeravgränsad identitet/RBAC, retention, kryptering, nätverksgränser och restore-test.
+4. Syntetiskt write/readback/audit/restore-test mot testcontainer innan källdata används.
+
+**Beslut:** kapacitetsramen är endast dokumenterad planering. Ingen full nationell completed-harvest-hämtning, verklig Azure-payloadskrivning, permanent lagring, publicering, latest-uppdatering eller kundfunktion startas. Gräsmyr-piloten är orörd.
+
+---
+
 ## 2026-12-02 – PM-033: 10 000-feature stagingbenchmark verifierad
 
 - Run [#13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) avslutades `success` med `status=complete`. Urvalet var 10 000 features i 100 batchar à 100; samtliga batchar var kompletta.
