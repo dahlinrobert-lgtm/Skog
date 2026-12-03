@@ -304,3 +304,46 @@ Befintlig Viltdata-implementation är endast ett mönster för create-only uploa
 3. Gör ett explicit godkänt syntetiskt write/readback/audit/restore-test mot en separat testcontainer innan någon källdata används.
 4. Tillåt inte verklig payload förrän skriftliga villkor för tillfällig staging och godkänd lagringsplats är dokumenterade. Permanent historik, kommersiell användning och kundvisning är separata beslut.
 
+
+## 15. PM-033: avgränsat Azure-smoketest med syntetiska bytes (2026-12-03)
+
+En opt-in-klient finns i `scripts/azure_staging_synthetic_smoke.py`. Den använder `DefaultAzureCredential` mot en redan skapad, separat testcontainer och skriver endast syntetiska bytes under ett unikt prefix `pm033-synthetic/<run-id>/`.
+
+### Säkerhetsgrindar
+
+- Kräver `AZURE_STORAGE_ACCOUNT_URL`, `SKOG_PM033_AZURE_TEST_CONTAINER` och exakt `SKOG_PM033_AZURE_TEST_APPROVED=YES`.
+- Testcontainern måste vara förskapad och identiteten ska endast ha containeravgränsad `Storage Blob Data Contributor` på denna container. Scriptet skapar resurser, ändrar inte RBAC och tar inte bort objekt.
+- Ingen käll-URL, Skogsstyrelsen-payload, produktionscontainer, manifest eller latest-pekare används. Scriptet har ingen kodväg för att hämta källdata.
+- Testobjekt behålls för audit; välj därför en dedikerad testcontainer med godkänd retention och kostnadsram.
+
+### Testkedja
+
+1. Create-only-skrivning av syntetisk JSONL-liknande payload.
+2. Readback av hela blobben samt verifiering av byteantal, metadata och SHA-256.
+3. Konfliktskrivning med `overwrite=False` ska avvisas och originalbytes ska vara oförändrade.
+4. Avbruten skrivning simuleras genom att stage:a ett block utan att committa blocklistan; det får inte synas som en committed blob.
+5. Recovery-copy: läs den verifierade syntetiska batchen, skriv den create-only till ett separat recovery-prefix och verifiera bytes/hash igen.
+6. JSON-rapport redovisar endast testmetadata och kontrollresultat, aldrig credentials.
+
+**Viktig verifieringsgräns:** recovery-copy är en applikationsnivå-återläsning/återskrivning, inte ett bevis på Azure soft-delete, versionsåterställning eller WORM-restore. Avbruten blockuppladdning testar att ocommittade block inte är ett synligt blobobjekt; den testar inte nätverksavbrott mitt i SDK:ns commit. Inget live-Azure-test körs av CI.
+
+### Körning
+
+Efter att testcontainern, containeravgränsad RBAC, retention/kostnadsram och operatörsgodkännande är klara:
+
+```powershell
+$env:AZURE_STORAGE_ACCOUNT_URL = "https://<storage-account>.blob.core.windows.net"
+$env:SKOG_PM033_AZURE_TEST_CONTAINER = "<dedicated-test-container>"
+$env:SKOG_PM033_AZURE_TEST_APPROVED = "YES"
+python -m scripts.azure_staging_synthetic_smoke
+```
+
+Köraren behöver en fungerande `DefaultAzureCredential`-källa (exempelvis Azure CLI-inloggning med rätt testidentitet). Testet ska köras manuellt och rapporten sparas i ärendets granskningsunderlag. Ingen Azure-resurs provisioneras av repot.
+
+### Nästa steg
+
+1. Låt CI köra enhetstesterna för scriptets isolerade kontraktstester.
+2. Granska PR och verifiera att inga workflow-triggers, produktionshemligheter eller källanrop har lagts till.
+3. Skapa/godkänn separat testcontainer och container-scoped identitet utanför denna PR.
+4. Kör det manuella syntetiska smoketestet först efter att infrastrukturgrindarna är uppfyllda.
+5. Före verklig payload krävs fortfarande skriftliga tillfälliga bearbetningsvillkor. Permanent historik, kommersiell användning och kundvisning är separata beslut.
