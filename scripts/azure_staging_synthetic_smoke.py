@@ -68,8 +68,8 @@ def run_smoke_test() -> dict[str, Any]:
 
     # This is deliberately plain synthetic data, not a source-derived payload.
     payload = (
-        b'{"type":"synthetic","feature_id":"fixture-001","value":17}\\n'
-        b'{"type":"synthetic","feature_id":"fixture-002","value":23}\\n'
+        b'{"type":"synthetic","feature_id":"fixture-001","value":17}\n'
+        b'{"type":"synthetic","feature_id":"fixture-002","value":23}\n'
     )
     expected_hash = _sha256(payload)
     report: dict[str, Any] = {
@@ -104,7 +104,7 @@ def run_smoke_test() -> dict[str, Any]:
 
     overwrite_rejected = False
     try:
-        batch.upload_blob(b'{"type":"synthetic","conflict":true}\\n', overwrite=False)
+        batch.upload_blob(b'{"type":"synthetic","conflict":true}\n', overwrite=False)
     except ResourceExistsError:
         overwrite_rejected = True
     if not overwrite_rejected:
