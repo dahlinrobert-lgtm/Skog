@@ -96,6 +96,16 @@ class AzureInterruptedWriteTests(unittest.TestCase):
         self.assertEqual(restored, (payload, receipt))
         self.assertEqual(hashlib.sha256(restored[0]).hexdigest(), receipt.sha256)
 
+        recovery_key = BatchKey("run-1", "recovery-copy", 1)
+        recovery_receipt = make_batch_receipt(
+            restored[0], feature_count=1,
+            object_ids_sha256=hashlib.sha256(b"fixture-1").hexdigest(),
+        )
+        provider.put_batch(recovery_key, restored[0], recovery_receipt)
+        self.assertEqual(
+            provider.get_batch(recovery_key), (payload, recovery_receipt),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
