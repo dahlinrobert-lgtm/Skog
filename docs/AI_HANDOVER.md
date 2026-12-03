@@ -1,13 +1,17 @@
-## 2026-12-03 – Länsstyrelsen geokodning/tidslinje: PR-publicering och kompakt export
+## 2026-12-03 – Länsstyrelsen geokodning/tidslinje: PR #937 mergad och efterkontroller gröna
 
-- Geocoding integration run efter commit `6ac9a42` behandlade 4 096 diarier, hämtade 9 501 officiella skyddsområden och exporterade 81 kartpositioner. Själva beräkningen lyckades; direktpush till `main` avvisades av repository rules (GH013: ändringar måste gå via pull request).
-- Burn event timeline run behandlade 4 434 händelser (4 096 diarier och 338 Life2Taiga-geometrier). Kandidatgranskningen genererade 63 352 par, men alla källhändelser förblev `unlinked`. Även denna körning avvisades först vid direktpush.
-- Korrigering i separat branch: båda workflows skapar/uppdaterar data-PR i stället för att pusha direkt till `main`. Geokodnings- och tidslinjegranskning laddas upp som artifacts även om senare publicering misslyckas.
-- Tidslinjens publika JSON får schema version 2 och utesluter fullständiga kandidatpar, rå evidenstext och duplicerade källgeometrier. Fullständig 63 352-parsgranskning behålls i CSV-artifact; publika händelser behåller käll-URL, käll-ID och `unlinked`-status. Inga matchningar blir automatiskt verifierade.
-- Stora filer undviks i Git-trädet: 52,95 MB review-CSV hålls som artifact; tidslinjens kompakta JSON publiceras via PR.
-- **Verifieringsgräns:** kodändringarna och PR-kontrollerna ska verifieras efter att denna branch har pushats. Ingen ny datainsamling eller kundvisning auktoriseras av ändringen.
-- Nästa steg: invänta PR-CI, granska den kompakta exportens storlek och schema, och kontrollera att data-PR skapas utan direktpush mot `main`.
-
+- PR [#937](https://github.com/dahlinrobert-lgtm/Skog/pull/937) mergades 2026-12-03 13:34:24 UTC till `main`; merge commit `af2acef9ab6e14d4bd6142a35450cab035d24cfb`. Ändringen ersätter otillåten direktpush med PR-publicering för Länsstyrelsens geokodnings- och burn-event-timeline-workflows.
+- Samtliga fyra efterkontroller på merge commit `af2acef` avslutades `success`:
+  - [Burn event timeline #47117123798](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123798) – success.
+  - [Diary geocoding integration #47117123988](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123988) – success.
+  - [Regional forest-change monitoring validation #47117123946](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123946) – success.
+  - [Skogskoll customer UI tests #47117123847](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123847) – success.
+- Efter merge skapades automatiska data-PR:er: [#938 geocoding map](https://github.com/dahlinrobert-lgtm/Skog/pull/938) och [#939 burn event timeline](https://github.com/dahlinrobert-lgtm/Skog/pull/939). Båda var öppna vid dokumentationstillfället; detta dokumenterar skapandet, inte att data-PR:erna är granskade eller mergade.
+- Review-artifacts finns för efterkörningarna: [geocoding review artifact/run #47117123988](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123988) (10 261 283 byte) och [burn timeline review artifact/run #47117123798](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47117123798) (3 951 121 byte). Artifacterna innehåller granskningsunderlag; de är inte i sig bevis på källrättigheter eller kundpubliceringsrätt.
+- Tidslinjens publika JSON använder schema version 2 och utesluter fullständiga kandidatpar, rå evidenstext och duplicerade källgeometrier. Fullständig kandidatgranskning hålls som workflow artifact. Alla källhändelser förblir `unlinked`; inga matchningar verifieras automatiskt.
+- Den regionala monitor-körningen avslutades också success och uppdaterade den öppna snapshot-PR:n [#921](https://github.com/dahlinrobert-lgtm/Skog/pull/921). Körningsframgången innebär inte att en frånvarande notifikation bevisar avverkning eller borttagning.
+- **Verifieringsgräns:** CI-efterkontrollerna på merge commit är gröna. Data-PR:erna #938 och #939 behöver fortsatt separat granskning av innehåll innan merge. Tekniskt lyckad körning ändrar inte bedömningen av teknisk åtkomst, permanent historik, kommersiella rättigheter eller kundvisning.
+- **Nästa konkreta steg:** granska data-PR #938 och #939 (diff, genererade data, metadata och artefakter), kontrollera att exporten är kompakt och att statusen `unlinked` bevaras; mergea inte utan den granskningen.
 ## 2026-12-02 – PM-033: provider-kontrakt för varaktig staging mergat (PR #932)
 
 - PR [#932](https://github.com/dahlinrobert-lgtm/Skog/pull/932) är mergad i `main`; merge commit `849caf40a0264906959da581e962b96bbcd720c0`.
