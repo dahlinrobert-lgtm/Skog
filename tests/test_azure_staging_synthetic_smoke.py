@@ -85,7 +85,7 @@ class AzureInterruptedWriteTests(unittest.TestCase):
     def test_committed_synthetic_batch_readback_and_recovery_copy(self):
         container = FakeContainer()
         provider = AzureBlobStagingProvider(container)
-        payload = b'{"type":"synthetic","id":"fixture-1"}\\n'
+        payload = b'{"type":"synthetic","id":"fixture-1"}\n'
         receipt = make_batch_receipt(
             payload, feature_count=1,
             object_ids_sha256=hashlib.sha256(b"fixture-1").hexdigest(),
