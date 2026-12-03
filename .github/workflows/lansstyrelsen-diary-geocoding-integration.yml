@@ -28,6 +28,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   geocode:
@@ -71,19 +72,25 @@ jobs:
           if report["official_feature_count"] == 0:
               raise SystemExit("No official protected areas were downloaded")
           PY
-      - name: Publish map data to main
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/lansstyrelsen-geocoding.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish updated diary geocoding map data"
-            git push origin HEAD:main
-          else
-            echo "Published geocoding data unchanged."
-          fi
+      - name: Create or update geocoding map data pull request
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/lansstyrelsen-diary-geocoding
+          delete-branch: true
+          add-paths: |
+            docs/data/lansstyrelsen-geocoding.json
+          commit-message: "Publish updated diary geocoding map data"
+          title: "data: update Länsstyrelsen diary geocoding map"
+          body: |
+            Automated public map-data update from the validated diary history and official protected-area matching workflow.
+
+            - The source history is not modified by this publication.
+            - Ambiguous and unmatched cases remain excluded from verified map locations.
+            - This PR publishes only the compact map export; review inputs remain in the workflow artifact.
       - name: Upload geocoding review artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lansstyrelsen-diary-geocoding-review
@@ -91,5 +98,5 @@ jobs:
             data/lansstyrelsen-diary/geocoding-candidates.json
             data/lansstyrelsen-diary/geocoding-matches.json
             docs/data/lansstyrelsen-geocoding.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30

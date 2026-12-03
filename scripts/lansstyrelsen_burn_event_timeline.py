@@ -608,6 +608,32 @@ def build_timeline(diary_state: dict[str, Any], lifetaiga: dict[str, Any]) -> di
     }
 
 
+def build_public_timeline(report: dict[str, Any]) -> dict[str, Any]:
+    """Return a compact public timeline without duplicated geometry or review payloads.
+
+    Full candidate pairs and raw evidence remain available in the review CSV artifact.
+    Source geometries remain discoverable through each event's source_url and source_record_id.
+    """
+    public_events = []
+    for event in report.get("events", []):
+        public_events.append({
+            key: value for key, value in event.items()
+            if key not in {"geometry", "evidence_text"}
+        })
+    return {
+        key: value for key, value in report.items()
+        if key not in {"link_candidates", "events", "schema_version"}
+    } | {
+        "schema_version": 2,
+        "events": public_events,
+        "publication_policy": (
+            "Compact public timeline. Candidate-pair details and raw evidence are kept in the "
+            "workflow review artifact; source geometries are referenced by source URL and record ID. "
+            "All cross-source links remain unverified and events remain unlinked."
+        ),
+    }
+
+
 def write_review_csv(report: dict[str, Any], output_path: Path) -> int:
     """Write a spreadsheet-friendly, evidence-focused review queue for candidate pairs."""
     events = {event["event_id"]: event for event in report.get("events", [])}
@@ -670,11 +696,12 @@ def main() -> int:
     diary_state = json.loads(args.diary_state.read_text(encoding="utf-8"))
     lifetaiga = json.loads(args.lifetaiga.read_text(encoding="utf-8"))
     report = build_timeline(diary_state, lifetaiga)
+    review_count = write_review_csv(report, args.review_csv)
+    public_report = build_public_timeline(report)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temp = args.output.with_suffix(args.output.suffix + ".tmp")
-    temp.write_text(json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    temp.write_text(json.dumps(public_report, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     temp.replace(args.output)
-    review_count = write_review_csv(report, args.review_csv)
     inventory = write_field_inventory(lifetaiga, args.field_inventory)
     print(json.dumps({
         "output": str(args.output),

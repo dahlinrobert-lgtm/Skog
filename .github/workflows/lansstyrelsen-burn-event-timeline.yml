@@ -27,6 +27,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   timeline:
@@ -47,10 +48,16 @@ jobs:
           import json
           from pathlib import Path
           report = json.loads(Path("docs/data/burn-event-timeline.json").read_text(encoding="utf-8"))
-          if report.get("schema_version") != 1 or not report.get("events"):
-              raise SystemExit("Timeline is empty or has an unknown schema")
+          if report.get("schema_version") != 2 or not report.get("events"):
+              raise SystemExit("Timeline is empty or does not use public schema version 2")
           if report.get("event_count") != len(report["events"]):
               raise SystemExit("Timeline event count mismatch")
+          forbidden_report_keys = {"link_candidates"}
+          if forbidden_report_keys.intersection(report):
+              raise SystemExit("Public timeline contains internal candidate-review payload")
+          forbidden_event_keys = {"geometry", "evidence_text"}
+          if any(forbidden_event_keys.intersection(event) for event in report["events"]):
+              raise SystemExit("Public timeline contains duplicated geometry or raw evidence text")
           if any(event.get("link_status") != "unlinked" for event in report["events"]):
               raise SystemExit("Unverified cross-source links must not be published")
           events = report["events"]
@@ -74,15 +81,35 @@ jobs:
               "link_candidate_summary": report.get("link_candidate_summary", {}),
           }, ensure_ascii=False, indent=2))
           PY
-      - name: Publish timeline data
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/burn-event-timeline.json docs/data/burn-event-link-review.csv docs/data/lifetaiga-field-inventory.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish updated burn event timeline"
-            git push origin HEAD:main
-          else
-            echo "Burn event timeline unchanged."
-          fi
+      - name: Create or update burn timeline data pull request
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/lansstyrelsen-burn-event-timeline
+          delete-branch: true
+          add-paths: |
+            docs/data/burn-event-timeline.json
+            docs/data/lifetaiga-field-inventory.json
+          commit-message: "Publish updated burn event timeline"
+          title: "data: update Länsstyrelsen burn event timeline"
+          body: |
+            Automated, source-separated timeline publication.
+
+            - The public timeline uses schema version 2 and omits duplicated source geometries and raw evidence text.
+            - Candidate-pair details remain in the workflow review artifact, not in the public Git tree.
+            - Candidate metrics are triage indicators, not calibrated probabilities.
+            - All cross-source links remain unverified and source events remain unlinked.
+            - The Life2Taiga field inventory is included when changed.
+
+      - name: Upload timeline and full review outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lansstyrelsen-burn-event-timeline-review
+          path: |
+            docs/data/burn-event-timeline.json
+            docs/data/burn-event-link-review.csv
+            docs/data/lifetaiga-field-inventory.json
+          if-no-files-found: warn
+          retention-days: 30
