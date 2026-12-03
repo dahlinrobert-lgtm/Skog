@@ -1,3 +1,14 @@
+## 2026-12-03 – PM-033: opt-in syntetiskt Azure-smoketest förberett
+
+- PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944), branch `feat/pm033-azure-synthetic-smoke-test`, innehåller `scripts/azure_staging_synthetic_smoke.py`, isolerade regressionstester och uppdaterad lagringsdesign.
+- Smoketestet kräver en redan skapad dedikerad testcontainer, `AZURE_STORAGE_ACCOUNT_URL`, `SKOG_PM033_AZURE_TEST_CONTAINER` och explicit `SKOG_PM033_AZURE_TEST_APPROVED=YES`. Autentisering sker med `DefaultAzureCredential`; avsedd roll är containeravgränsad `Storage Blob Data Contributor`.
+- Testsekvens: create-only + readback/byteantal/SHA-256, avvisad overwrite, ocommittat block som inte ska synas som blob samt recovery-copy med ny readback/hash. Syntetiska testobjekt behålls för audit.
+- Scriptet skapar inte resurser, ändrar inte RBAC, raderar inte objekt, anropar inte källor och publicerar inte manifest/latest. Ingen Azure-livekörning har gjorts och inga Azure-resurser har ändrats.
+- **Verifieringsgräns:** recovery-copy verifierar applikationsnivåns läs/skriv-återställning, inte Azure soft-delete/version restore eller WORM. Ocommittat block verifierar synlighet efter utebliven commit, inte alla former av nätverksavbrott.
+- Nästa steg: granska PR och låt CI verifiera syntetiska tester. Skapa/godkänn separat testcontainer, container-scoped identitet, retention och kostnadsram utanför PR. Kör därefter manuellt. Ingen verklig Skogsstyrelsen-payload före skriftliga tillfälliga bearbetningsvillkor.
+
+---
+
 ## 2026-12-03 – PM-033: kapacitetsram dokumenterad från 10k stagingbenchmark
 
 - Granskad benchmark [run #13](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46978581087) och artifact `completed-harvest-staging-metrics-46978581087`: 10 000/10 000 features i 100 kompletta batchar; inventeringen var stabil med 1 385 484 ObjectID.
