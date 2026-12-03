@@ -1,6 +1,6 @@
 ## 2026-12-03 – PM-033: syntetiskt Azure-smoketest tillagt i separat branch
 
-- `scripts/azure_staging_synthetic_smoke.py` är en opt-in-klient för en i förväg skapad dedikerad testcontainer. Den använder DefaultAzureCredential och kräver explicit godkännande.
+- PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) tillför `scripts/azure_staging_synthetic_smoke.py`, en opt-in-klient för en i förväg skapad dedikerad testcontainer. Den använder DefaultAzureCredential och kräver explicit godkännande.
 - Endast syntetiska bytes skrivs under ett unikt `pm033-synthetic/<run-id>/`-prefix. Testet kontrollerar create-only, readback/SHA-256, avvisad overwrite, ocommittat block och recovery-copy.
 - Inga Azure-resurser, RBAC, produktionscontainrar, källanrop eller publiceringspekare ändras. Ingen livekörning har gjorts.
 - Recovery-copy testar applikationsnivåns kopiering/återläsning, inte Azure-native soft-delete/version/WORM restore. Se lagringsdesignens avsnitt 15.
