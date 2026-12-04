@@ -1,3 +1,9 @@
+## Nationell logisk modell
+
+Den mer detaljerade målmodellen finns i [LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md](LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md). Importdesignen här beskriver kommunpaket och kommunvis validering; det kompletterande dokumentet beskriver hur godkända kommunversioner kan ingå i ett gemensamt nationellt fastighetslager och en separat nationell release. Det är fortsatt en design, inte en produktionsimplementation.
+
+---
+
 ## 13. Syntetisk kommunvis publiceringsmodell – referens, ej produktionsadapter
 
 En separat referensimplementation finns i `scripts/lantmateriet_municipal_publication.py`, med regressionstester i `tests/test_lantmateriet_municipal_publication.py`.

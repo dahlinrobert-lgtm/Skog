@@ -1,3 +1,35 @@
+## 2026-12-04 – Lantmäteriet: pilotvalidator och kommunvis publicering torrkörda
+
+- Exakt validator och schema från GitHub main verifierades via Git blob SHA före körning.
+- Luleå 2580: `complete`, 7 lager, 208 930 poster, SQLite integrity `ok`, outrett-relation 713/713, inga orphan/olänkade nullreferenspolygoner.
+- Boden 2582: `complete`, 7 lager, 113 839 poster, SQLite integrity `ok`, outrett-relation 501/501, inga orphan/olänkade nullreferenspolygoner.
+- Publiceringsmodellens sju syntetiska tester passerade. Metadata-only torrkörning för båda kommunerna passerade i temporär lokal katalog. Idempotent retry fungerade; partial validation avvisades utan att aktiv kommunversion ändrades.
+- Ingen GeoPackage-payload lagrades i publiceringsmodellen; ingen Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
+- Nästa steg: implementera och testa en separat nationell release-manifestmodell. Den ska inte aktiveras om en enda förväntad kommunversion saknas eller är ogiltig och ska lämna föregående nationella release aktiv.
+
+---
+
+## 2026-12-04 – Lantmäteriet: exakt main-validator och kommunvis torrkörning verifierade
+
+- Exakt main-validator verifierades byte-identiskt (Git blob SHA-1 `673488a1cc2ad0e8804444abf5bb25f28de11492`) och schemafixture v1 (SHA-1 `84493dd2fa2054d99127de858975b0c6719b4aea`).
+- Luleå 2580 passerade: 7/7 lager, 208 930 lagerposter, SQLite integrity `ok`, outrett-relation 713/713, inga orphan eller orelaterade nullreferenspolygoner.
+- Boden 2582 passerade: 7/7 lager, 113 839 lagerposter, SQLite integrity `ok`, relation 501/501, inga orphan eller orelaterade nullreferenspolygoner.
+- Exakt main-version av kommunvisa metadata-publiceringsmodulen verifierades (SHA-1 `75bc811d08c4c2dd80633177d775a4c75361b177`). Isolerad torrkörning publicerade och läste tillbaka varsitt manifest med rätt ZIP SHA-256. Partial-validering avvisades och syntetiskt pekarfel bevarade föregående aktiva version.
+- Validatorn kontrollerar inte geometri-validitet; den är fortsatt separat evidens. Ingen payload lagrades och ingen import/publicering till Azure eller Supabase genomfördes.
+- Nästa steg: syntetisk nationell release-modell med strikt komplett kommunmängd och bevarande av föregående nationella release vid fel.
+
+---
+
+## 2026-12-04 – Lantmäteriet: nationell fastighetsmodell under design (PR-branch)
+
+- Arkitekturdokumentet [LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md](LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md) beskriver ett nationellt logiskt lager där kommunpaket är källans uppdateringsenheter.
+- Modellen håller registerenhetsidentitet, källfeature och geometrirepresentation åtskilda. En registerenhet kan kopplas till flera källfeatures; käll-FID är endast unikt inom sin GeoPackage-version.
+- Föreslagen nationell release är ett immutable manifest med en komplett, godkänd kommunversion per förväntad kommun. Det är ännu inte implementerat eller testat mot fysisk lagring.
+- Nästa verifieringssteg är direkt körning av exakt main-validator mot Luleå/Boden, följt av read-only identitets- och relationsrapport. Därefter syntetisk nationell release-testmodell.
+- Ingen dataimport, Azure-write, Supabase-publicering, schemaläggning eller kundvisning har aktiverats. Rättighets-, GDPR- och gallringsgrindar kvarstår.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: PR #955 mergad och push-CI verifierad
 
 - PR [#955](https://github.com/dahlinrobert-lgtm/Skog/pull/955) är mergad till main; merge commit `c83f1c803f122c2c3fc3ffce08f20ea22c0f9071`.

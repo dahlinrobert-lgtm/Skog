@@ -1,3 +1,33 @@
+## 2026-12-04 – Lantmäteriet: verifierad pilot och kommunvis metadata-torrkörning
+
+- Exakt GitHub main-validator/schema kördes mot Luleå 2580 och Boden 2582 efter verifiering av blob-SHA.
+- Luleå: 208 930 lagerobjekt; Boden: 113 839. Båda hade sju godkända lager, SQLite integrity `ok`, EPSG:3006 för de sex spatiala lagren samt komplett outrett-relation (713/713 respektive 501/501).
+- Publiceringsmodellens sju syntetiska tester passerade. Lokal metadata-only torrkörning skapade en aktiv manifestversion per kommun i temporär katalog. ZIP-hashar och lagerantal registrerades; payload lagrades inte. Idempotent retry och avvisad partial validering verifierades.
+- Resultatet är två verifierade kommunpiloter, inte ett nationellt lager eller nationell release. Ingen fysisk databas, Azure/Supabase, beständig payloadlagring eller kundpublicering har aktiverats.
+- Nästa steg är syntetisk nationell release med komplett kommunmängd och fail-closed skydd mot ofullständig nationell uppdatering.
+
+---
+
+## 2026-12-04 – Lantmäteriet: pilotvalidering med exakt main-kod och kommunvis torrkörning
+
+- Exakt main-validator och schemafixture verifierades med Git blob SHA-1 `673488a1cc2ad0e8804444abf5bb25f28de11492` respektive `84493dd2fa2054d99127de858975b0c6719b4aea`.
+- Luleå 2580: 208 930 lagerposter, 7 lager, SQLite integrity `ok`, outrett 713/713. Boden 2582: 113 839 lagerposter, 7 lager, SQLite integrity `ok`, outrett 501/501. Båda har noll orphan och noll orelaterade nullreferenspolygoner.
+- Exakt main-version av kommunvis metadata-publiceringsmodell verifierades (SHA-1 `75bc811d08c4c2dd80633177d775a4c75361b177`). Metadata-only torrkörning och readback lyckades för båda kommunerna. Partial-resultat avvisades; syntetiskt pekarfel ändrade inte aktiv kommunversion.
+- Källpaketens SHA-256 och manifest finns i den isolerade testkörningen. Inga GeoPackage-payloads kopierades in i publiceringslagret.
+- Begränsning: validatorns `geometry_validity_checked=false`; geometrivaliditet, topologi och juridisk gränsriktighet ingick inte i denna körning. Ingen nationell release, fysisk databas eller produktionsimport har ännu implementerats.
+
+---
+
+## 2026-12-04 – Lantmäteriet: nationell fastighetsmodell under design (PR-branch)
+
+- Se [LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md](LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md) för föreslagen nationell logisk modell.
+- Målet är ett sammanhängande nationellt lager, inte 290 separata kundlager. De 290 kommunpaketen används som indata-/uppdateringsenheter och sammanställs via en nationell release.
+- Källagren ska behållas som skilda objekttyper. Registerenhetsreferens används för identitetskoppling när den finns; objektidentitet, FID, källkommun och kommunversion bevaras som proveniens. FID får inte användas som nationell nyckel.
+- Flera polygoner per registerenhet, punkt-/linjeobjekt, samfälligheter, outredda områden och kommunöverskridande objekt ska bevaras utan automatisk juridisk tolkning.
+- Nationellt release-manifest är endast föreslaget. Ingen fysisk databasmodell, import eller publicering har implementerats.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: PR #955 mergad och push-CI verifierad
 
 - PR [#955](https://github.com/dahlinrobert-lgtm/Skog/pull/955) är mergad till main; merge commit `c83f1c803f122c2c3fc3ffce08f20ea22c0f9071`.

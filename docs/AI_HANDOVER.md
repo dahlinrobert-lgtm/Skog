@@ -1,3 +1,34 @@
+## 2026-12-04 – Lantmäteriet: exakt main-validator och kommunvis torrkörning verifierade
+
+- GitHub main-blobbar verifierade före körning: validator `673488a1cc2ad0e8804444abf5bb25f28de11492`, schema `84493dd2fa2054d99127de858975b0c6719b4aea`, publiceringsmodul `75bc811d08c4c2dd80633177d775a4c75361b177` och testfil `4051c0f61da10bca750b57f9e0006ca85f5c80c7`.
+- Exakt main-validator kördes read-only mot pilotpaketen: Luleå 2580 `complete`, 7 lager, 208 930 poster, outrett-relation 713/713; Boden 2582 `complete`, 7 lager, 113 839 poster, outrett-relation 501/501. Båda SQLite integrity `ok`; inga orphan eller olänkade nullreferenspolygoner.
+- Publiceringsmodellens 7 befintliga syntetiska tester passerade. Metadata-only torrkörning i temporär lokal katalog publicerade separata aktiva kommunmanifest för 2580/2582, med ZIP-SHA-256 och utan payload. Idempotent retry passerade; partial validation avvisades och aktiv version bevarades.
+- Detta är en lokal torrkörning av referensmodellen, inte Azure/Supabase eller nationell release. Ingen källpayload skrevs till beständig lagring.
+- Nästa steg: nationell release-manifestmodell och syntetiska tester som kräver fullständig kommunmängd, behåller föregående release vid ofullständighet och kontrollerar kommunversionernas integritet. Därefter stratifierad kommunanalys.
+
+---
+
+## 2026-12-04 – Lantmäteriet: exakt main-validator och kommunvis torrkörning verifierade
+
+- Validatorn från GitHub main verifierades byte-identiskt före körning: Git blob SHA-1 `673488a1cc2ad0e8804444abf5bb25f28de11492`. Schemafixture v1 verifierades med blob SHA-1 `84493dd2fa2054d99127de858975b0c6719b4aea`.
+- Exakt repository-validator kördes read-only mot de faktiska pilotpaketen. Luleå 2580: `complete`, 7 lager, 208 930 lagerposter, SQLite integrity `ok`, outrett-relation 713/713, noll orphan och noll orelaterade nullreferenspolygoner. Boden 2582: `complete`, 7 lager, 113 839 lagerposter, SQLite integrity `ok`, relation 501/501, noll orphan och noll orelaterade nullreferenspolygoner.
+- Validatorn rapporterar uttryckligen `geometry_validity_checked=false`; geometrivaliditet ingick alltså inte i denna körning.
+- Exakt main-version av `MunicipalPublicationStore` verifierades byte-identiskt (blob SHA-1 `75bc811d08c4c2dd80633177d775a4c75361b177`) och kördes metadata-only i en isolerad temporär katalog. Båda kommunmanifesten publicerades och lästes tillbaka. ZIP SHA-256: 2580 `f3c7ff06256a5f810737253ee921476de3b045f8966fdf4b5a46fedce075e1f9`; 2582 `bbd90f391e31e240c86dfc0ee0ac6717e0dc83daf90d44317e5559c5f2a90693`.
+- Negativa kontroller: `partial` avvisades; syntetiskt fel vid active-pekarskrivning lämnade föregående aktiva version oförändrad för båda kommunerna. Ingen GeoPackage-payload lagrades.
+- Nästa tekniska steg: syntetisk nationell release-modell som kräver en komplett aktiv kommunversion för varje kod i den auktoritativa förväntade kommunmängden. Ingen verklig import, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
+
+---
+
+## 2026-12-04 – Lantmäteriet: nationell fastighetsmodell dokumenterad (PR-branch)
+
+- Efter PR [#956](https://github.com/dahlinrobert-lgtm/Skog/pull/956) är merge commit `b8265f646f2798986429b58bf90d9874aeb804e0` verifierad på main.
+- Nytt arkitekturdokument i denna PR-branch: [LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md](LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md). Det definierar målet som ett nationellt logiskt fastighetslager, med kommunpaket som käll-/uppdateringsenheter.
+- Modellen skiljer registerenhetsidentitet, källfeatures, relationen mellan identitet och representation samt nationell release. Den bevarar de sju källagren, flera polygoner per referens, nullreferenser, kommunöverskridande objekt och källproveniens.
+- Föreslår immutable nationellt release-manifest som listar en godkänd kommunversion per förväntad kommun. Detta är design, inte implementation; nuvarande publiceringskod hanterar endast kommunvis lokal metadata-publicering.
+- Nästa steg: verifierad main-validator-körning mot pilotpaketen, read-only identitets-/relationsanalys och syntetisk testmodell för nationell release. Ingen import, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: PR #955 mergad och push-CI verifierad
 
 - PR [#955](https://github.com/dahlinrobert-lgtm/Skog/pull/955) är mergad till main; merge commit `c83f1c803f122c2c3fc3ffce08f20ea22c0f9071`.
