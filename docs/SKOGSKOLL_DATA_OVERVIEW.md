@@ -1,3 +1,12 @@
+## 2026-12-04 – Lantmäteriet: read-only validatoruppföljning och publiceringsmodell
+
+- De faktiska pilotpaketen för Luleå 2580 och Boden 2582 passerade lokal körning av en återställd kopia av validatorlogiken: 7/7 lager, SQLite integrity ok, 208 930 respektive 113 839 lagerposter och outrett-relationer 713/713 respektive 501/501.
+- Körningen är inte verifierad byte-identisk med repository-scriptet på GitHub main. Validatorn kontrollerar inte geometri-validitet.
+- Syntetisk lokal publiceringsmodell utvecklas i separat branch. Den lagrar endast manifestmetadata och byter en aktiv kommunpekare sist, atomiskt. Sju syntetiska tester täcker bl.a. partial-validering och misslyckad pekarväxling.
+- Ingen GeoPackage-payload har importerats eller skrivits till Azure/Supabase. Ingen kundpublicering eller schemaläggning är aktiverad.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: read-only pilot-efterkontroll
 
 - PR #951 är mergad. En separat read-only kontroll av ZIP-paketen 2580/2582 passerade ZIP CRC, GeoPackage-antal, SQLite integrity, sju lager och lager-/geometrimetadata.
