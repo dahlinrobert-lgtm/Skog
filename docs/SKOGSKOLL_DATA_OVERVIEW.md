@@ -1,3 +1,13 @@
+## 2026-12-04 – Lantmäteriet: publiceringsmodell PR #953 mergad
+
+- PR #953 är mergad. Main innehåller metadata-only kommunvis publiceringsmodell, sju syntetiska regressionstester och dokumentation.
+- PR-CI avslutades med success för Lantmäteriet GeoPackage validation, Snapshot storage och Customer UI.
+- Modellen använder lokalt filsystem och atomisk byte av aktiv kommunpekare. Den lagrar inte ZIP/GPKG eller fastighets-payload och är inte en Azure-/Supabase-adapter.
+- Ingen fastighetsdataimport, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning har aktiverats.
+- Repository-validatorn har ännu inte verifierats direkt mot de två faktiska pilotpaketen i samma checkoutmiljö. Nästa steg är direkt read-only validering och därefter syntetisk manifest-torrkörning.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: read-only validatoruppföljning och publiceringsmodell
 
 - De faktiska pilotpaketen för Luleå 2580 och Boden 2582 passerade lokal körning av en återställd kopia av validatorlogiken: 7/7 lager, SQLite integrity ok, 208 930 respektive 113 839 lagerposter och outrett-relationer 713/713 respektive 501/501.
