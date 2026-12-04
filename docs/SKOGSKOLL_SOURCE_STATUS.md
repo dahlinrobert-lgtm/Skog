@@ -1,3 +1,13 @@
+## 2026-12-04 – Lantmäteriet: lokal validatoruppföljning och syntetisk publiceringsmodell
+
+- PR #952 är mergad. De tre statusdokumenten har lästs från main inför fortsatt arbete.
+- En lokalt återställd kopia av validatorlogiken kördes mot de faktiska ZIP-paketen 2580 och 2582. Båda gav complete, 7 lager, SQLite integrity ok, 208 930 respektive 113 839 lagerposter och full outrett-relation utan orphan.
+- Detta är inte verifierat som byte-identisk körning av repository-scriptet från GitHub main. Geometri-validitet kontrolleras inte av validatorn.
+- Fem lokala syntetiska validatorfall passerade. En ny branch innehåller dessutom metadata-only kommunvis publiceringsmodell med sju syntetiska tester för bevarande av aktiv version, idempotens, konflikter och separata kommunpekare.
+- Ingen källimport, payloadlagring, Azure-write, Supabase-ändring, schemaläggning eller kundpublicering har skett. Modellen är lokal filesystem-prototyp, inte produktionsadapter.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: efterkontroll av pilotpaket
 
 - PR [#951](https://github.com/dahlinrobert-lgtm/Skog/pull/951) är mergad (merge commit `4673a35ccf035bd309749caf2d38335a5e28a482`). PR-kontrollerna Lantmäteriet GeoPackage validation, Customer UI och Snapshot storage är gröna.
