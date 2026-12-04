@@ -1,3 +1,13 @@
+## 2026-12-04 – Lantmäteriet: verifierad pilot och kommunvis metadata-torrkörning
+
+- Exakt GitHub main-validator/schema kördes mot Luleå 2580 och Boden 2582 efter verifiering av blob-SHA.
+- Luleå: 208 930 lagerobjekt; Boden: 113 839. Båda hade sju godkända lager, SQLite integrity `ok`, EPSG:3006 för de sex spatiala lagren samt komplett outrett-relation (713/713 respektive 501/501).
+- Publiceringsmodellens sju syntetiska tester passerade. Lokal metadata-only torrkörning skapade en aktiv manifestversion per kommun i temporär katalog. ZIP-hashar och lagerantal registrerades; payload lagrades inte. Idempotent retry och avvisad partial validering verifierades.
+- Resultatet är två verifierade kommunpiloter, inte ett nationellt lager eller nationell release. Ingen fysisk databas, Azure/Supabase, beständig payloadlagring eller kundpublicering har aktiverats.
+- Nästa steg är syntetisk nationell release med komplett kommunmängd och fail-closed skydd mot ofullständig nationell uppdatering.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: pilotvalidering med exakt main-kod och kommunvis torrkörning
 
 - Exakt main-validator och schemafixture verifierades med Git blob SHA-1 `673488a1cc2ad0e8804444abf5bb25f28de11492` respektive `84493dd2fa2054d99127de858975b0c6719b4aea`.
