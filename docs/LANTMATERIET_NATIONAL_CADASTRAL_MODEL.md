@@ -1,3 +1,13 @@
+## Pilotverifiering efter main-validator och kommunvis torrkörning – 2026-12-04
+
+Exakt main-version av validator och schema har körts mot de faktiska pilotpaketen efter verifiering av Git blob SHA. Luleå 2580 och Boden 2582 gav båda `status=complete`, sju lager, SQLite integrity `ok` och fullständig outrett-relation. Lagerposterna var 208 930 respektive 113 839. Geometrisk giltighet ingår inte i repository-validatorns kontroller.
+
+Den befintliga kommunvisa publiceringsmodellen har därefter körts metadata-only i en temporär katalog med valideringsresultaten. Båda kommunerna fick separata aktiva manifest. Idempotent retry passerade och partial validation avvisades utan att föregående aktiv version ändrades. Modellen lagrade ingen ZIP-/GeoPackage-payload.
+
+Detta bevisar endast den lokala kommunvisa referensmodellen. Det bevisar inte nationell release, Azure/Supabase-atomik, distribuerad samtidighet eller produktionslagring.
+
+---
+
 # Lantmäteriet – nationell datamodell för fastighetslagret
 
 **Status:** Arkitekturförslag för granskning; inte produktionsimplementation  
