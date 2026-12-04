@@ -1,3 +1,13 @@
+## 2026-12-04 – Lantmäteriet: pilotvalidering med exakt main-kod och kommunvis torrkörning
+
+- Exakt main-validator och schemafixture verifierades med Git blob SHA-1 `673488a1cc2ad0e8804444abf5bb25f28de11492` respektive `84493dd2fa2054d99127de858975b0c6719b4aea`.
+- Luleå 2580: 208 930 lagerposter, 7 lager, SQLite integrity `ok`, outrett 713/713. Boden 2582: 113 839 lagerposter, 7 lager, SQLite integrity `ok`, outrett 501/501. Båda har noll orphan och noll orelaterade nullreferenspolygoner.
+- Exakt main-version av kommunvis metadata-publiceringsmodell verifierades (SHA-1 `75bc811d08c4c2dd80633177d775a4c75361b177`). Metadata-only torrkörning och readback lyckades för båda kommunerna. Partial-resultat avvisades; syntetiskt pekarfel ändrade inte aktiv kommunversion.
+- Källpaketens SHA-256 och manifest finns i den isolerade testkörningen. Inga GeoPackage-payloads kopierades in i publiceringslagret.
+- Begränsning: validatorns `geometry_validity_checked=false`; geometrivaliditet, topologi och juridisk gränsriktighet ingick inte i denna körning. Ingen nationell release, fysisk databas eller produktionsimport har ännu implementerats.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: nationell fastighetsmodell under design (PR-branch)
 
 - Se [LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md](LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md) för föreslagen nationell logisk modell.
