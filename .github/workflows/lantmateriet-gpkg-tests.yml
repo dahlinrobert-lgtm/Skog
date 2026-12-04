@@ -5,8 +5,10 @@ on:
     paths:
       - "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py"
       - "scripts/lantmateriet_municipal_publication.py"
+      - "scripts/lantmateriet_municipal_publication.py"
       - "data/lantmateriet/**"
       - "tests/test_lantmateriet_fastighetsindelning_gpkg.py"
+      - "tests/test_lantmateriet_municipal_publication.py"
       - "tests/test_lantmateriet_municipal_publication.py"
       - ".github/workflows/lantmateriet-gpkg-tests.yml"
   push:
