@@ -31,3 +31,17 @@ Syntetiska tester täcker första publicering, avvisad partial validering, fel v
 Kör lokalt med följande kommando:
 
     python -m unittest tests.test_lantmateriet_municipal_publication -v
+
+
+## Nationell release – syntetisk referensmodell
+
+En separat metadata-only referensmodell finns i `scripts/lantmateriet_national_release.py`, med regressionstester i `tests/test_lantmateriet_national_release.py`.
+
+- En nationell release pekar ut exakt en aktiv, komplett kommunversion för varje kod i den förväntade kommunmängden.
+- Den förväntade kommunmängden ska komma från aktuell auktoritativ källinventering. Modellen hårdkodar inte antalet 290.
+- Manifestet registrerar SHA-256 för källinventeringen, kontrollsumma för den sorterade kommunkodslistan och varje kommuns version/källhash.
+- Saknad kommunversion, dubblettkod, ogiltig identitet eller konflikt vid återanvänt release-ID stoppar publicering.
+- Nationellt active-pekare byts sist och atomiskt. Fel vid pekarbyte ska lämna föregående nationella release aktiv.
+- Nationell release ändrar inte kommunernas egna aktiva pekare.
+
+**Avgränsning:** detta är en lokal filsystemsmodell för syntetiska manifest, inte en produktionsadapter. Den lagrar inga fastighets-payloads och bevisar inte Azure-/Supabase-atomik, distribuerad samtidighet, fysisk databas eller retention. Den gör inte den förväntade kommunlistan auktoritativ; anroparen måste leverera listan och dess inventeringshash från en verifierad källa.
