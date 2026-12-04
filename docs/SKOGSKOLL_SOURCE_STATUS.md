@@ -1,3 +1,15 @@
+## 2026-12-04 – Lantmäteriet: nationellt uttagsmanifest verifierat och stratifierat urval fastställt
+
+- De auktoritativa arbetsfilerna återfanns i OneDrive-mappen `Skogskoll/lantmateriet`: `lantmateriet_national_stac_inventory.csv` och `download_manifest.csv`. Båda hämtades som råfiler och lästes med semikolonseparerad CSV.
+- Råfilernas SHA-256: STAC-inventering `c4fa5c9adae9a3d2a59908873e9e4645047a89b6e05c47a414e5402b2555c2c3`; nedladdningsmanifest `dacb1dce01637ec39452ea4f58cb457fb28c2447e701a7540e081ec17545f4a8`.
+- Jämförelse: 290/290 unika kommunkoder i båda filerna; samma kommunkodsmängd; 290/290 status `downloaded`; förväntad storlek = faktisk storlek = STAC `StorlekByte` för samtliga; inga manifestfel eller saknade SHA-256-värden. Summerad paketstorlek 4 077 550 214 byte. Samtliga STAC-poster anger EPSG:3006.
+- Viktig verifieringsgräns: SHA-256-värdena i download_manifest är registrerade manifestvärden. ZIP-filerna har inte hashverifierats om i denna session. Manifestets lokala `C:\Users\...\Temp\...`-sökvägar är inte åtkomliga via OneDrive-connectorn.
+- Ett stratifierat read-only urval om 12 kommuner har fastställts i `data/lantmateriet/national_sample_selection_2026-12-04.csv`: 0584, 0187, 0114, 1473, 1284, 1421, 0480, 2380, 2080, 1480 samt pilotkommunerna 2580 och 2582. Urvalet täcker små till mycket stora ZIP-storlekar; 2580/2582 återanvänds som redan verifierade piloter. Tio nya ZIP-paket behöver göras tillgängliga för fortsatt validator-/identitetsanalys.
+- Urvalet är endast kvalitetssäkring och representativ teknisk analys. Slutmålet är fortfarande en komplett nationell samling med alla 290 kommuner, byggd genom kommunvisa kompletta versioner och en nationell fail-closed release. Urvalet får inte användas som begränsad nationell täckning.
+- Nästa steg: gör de tio nya urvalspaketen tillgängliga i en gemensam arbetsyta, kör exakt main-validator read-only mot samtliga 12 och komplettera med identitets-/relationskontroller. Därefter verifieras samtliga 290 ZIP-hashar/paket och nationell release torrkörs mot den fullständiga auktoritativa kommunkodslistan. Ingen import, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning aktiveras av detta steg.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: nationell datamodell och release-modell mergade
 
 - PR [#957](https://github.com/dahlinrobert-lgtm/Skog/pull/957) mergad, merge commit `d811c6e317834020ae90e38fadb21607d002c71c`. Den nationella logiska datamodellen finns nu i main.
