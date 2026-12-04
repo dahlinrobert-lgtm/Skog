@@ -4213,6 +4213,6 @@ Inventeringen använde `returnIdsOnly=true`, `returnGeometry=false`. Den är ett
 
 ## 2026-12-04 – Lantmäteriet: nationell inventeringslista och fail-closed-test
 
-- Nationell lagerinventering: 2 030 lagerrader, 290 unika kommunkoder, sju lager per kommun. Inventeringsfilens SHA-256 är `6648820c7463d194ace63f9a4d15ad2d836b83f1a2e464f6854d3ff886b9000e`.
+- Nationell lagerinventering: 2 030 lagerrader, 290 unika kommunkoder, sju lager per kommun. Inventeringsfilens SHA-256 är `6648820c7463d194ace63f9a4d15ad2d836d83f1a2e464f6854d3ff886b9000e`.
 - Nationell release-modell kördes mot den kompletta 290-kodslistan med endast pilotversioner för Luleå 2580 och Boden 2582. Den avvisade releasen vid saknad aktiv kommunversion för 0114; ingen nationell release aktiverades.
 - Detta verifierar kompletthetsgrinden i den syntetiska modellen, inte nationell datatäckning eller produktion.
