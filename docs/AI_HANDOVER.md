@@ -4430,3 +4430,6 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Inventeringsfilens SHA-256 är `6648820c7463d194ace63f9a4d15ad2d836d83f1a2e464f6854d3ff886b9000e`. Kommunkodslistan har 290 unika fyrsiffriga koder.
 - Den syntetiska nationella release-modellen provades mot hela denna förväntade 290-kodslista med endast godkända pilotmanifest för 2580 och 2582. Den stoppade fail-closed vid första saknade kommunversion (0114); ingen aktiv nationell release skapades.
 - Detta är ett positivt säkerhetstest av spärren, inte en nationell publicering. 288 kommunversioner saknas fortfarande i den isolerade testuppsättningen.
+
+
+**Viktig avgränsning för inventeringshashen:** SHA-256 ovan avser den tillgängliga härledda lagerinventeringen `gpkg_layer_inventory.csv`, inte ett separat verifierat rått STAC-manifest. Innan en produktionsrelease används måste den förväntade kommunkodslistan och dess fingerprint jämföras mot den aktuella auktoritativa STAC-inventeringen.
