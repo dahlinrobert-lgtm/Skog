@@ -1,3 +1,11 @@
+## 2026-12-04 – Lantmäteriet: read-only pilot-efterkontroll
+
+- PR #951 är mergad. En separat read-only kontroll av ZIP-paketen 2580/2582 passerade ZIP CRC, GeoPackage-antal, SQLite integrity, sju lager och lager-/geometrimetadata.
+- Antal lagerposter: Luleå 208 930; Boden 113 839. Outrett-tabellens polygonrelation är komplett: 713/713 respektive 501/501, inga orphan och inga nullreferenspolygoner utan relation.
+- Detta var en oberoende kontroll av centrala validatorinvarianter, inte en direkt körning av repository-scriptet. Ingen import, publicering eller Azure-lagring har skett.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: pilotpaket 2580/2582 verifierade
 
 - Luleå (2580) och Boden (2582) har lästs från faktiska ZIP/GeoPackage-leveranser i read-only-kontroll. ZIP CRC och SQLite integrity passerade; samtliga sju lager matchar schema och feature counts i nationell lagerinventering.
