@@ -1,3 +1,14 @@
+## 2026-12-04 – Lantmäteriet: pilotvalidator och kommunvis publicering torrkörda
+
+- Exakt validator och schema från GitHub main verifierades via Git blob SHA före körning.
+- Luleå 2580: `complete`, 7 lager, 208 930 poster, SQLite integrity `ok`, outrett-relation 713/713, inga orphan/olänkade nullreferenspolygoner.
+- Boden 2582: `complete`, 7 lager, 113 839 poster, SQLite integrity `ok`, outrett-relation 501/501, inga orphan/olänkade nullreferenspolygoner.
+- Publiceringsmodellens sju syntetiska tester passerade. Metadata-only torrkörning för båda kommunerna passerade i temporär lokal katalog. Idempotent retry fungerade; partial validation avvisades utan att aktiv kommunversion ändrades.
+- Ingen GeoPackage-payload lagrades i publiceringsmodellen; ingen Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
+- Nästa steg: implementera och testa en separat nationell release-manifestmodell. Den ska inte aktiveras om en enda förväntad kommunversion saknas eller är ogiltig och ska lämna föregående nationella release aktiv.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: exakt main-validator och kommunvis torrkörning verifierade
 
 - Exakt main-validator verifierades byte-identiskt (Git blob SHA-1 `673488a1cc2ad0e8804444abf5bb25f28de11492`) och schemafixture v1 (SHA-1 `84493dd2fa2054d99127de858975b0c6719b4aea`).
