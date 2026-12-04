@@ -4422,3 +4422,11 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - PR #958 lägger till en separat metadata-only nationell release-referensmodell. Nio syntetiska tester passerar lokalt mot exakt PR-kod. Modellen kräver förväntad kommunlista och inventeringshash, och byter nationell active-pekare sist.
 - PR #957 innehåller den nationella logiska datamodellen. Båda PR:erna är separata och öppna; ingen av dem är mergad i detta statusögonblick.
 - Nästa steg: invänta PR-CI/granskning, därefter koppla den förväntade kommunlistan till en verifierad nationell STAC-inventering och utöka pilotanalysen med nationella identitets-/relationskontroller. Ingen import, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
+
+
+## 2026-12-04 – Lantmäteriet: 290-kommuners nationella releasegrind provad
+
+- Den uppladdade nationella lagerinventeringen `gpkg_layer_inventory.csv` lästes: 2 030 lagerrader, 290 unika kommunkoder och exakt sju lager per kommun.
+- Inventeringsfilens SHA-256 är `6648820c7463d194ace63f9a4d15ad2d836d83f1a2e464f6854d3ff886b9000e`. Kommunkodslistan har 290 unika fyrsiffriga koder.
+- Den syntetiska nationella release-modellen provades mot hela denna förväntade 290-kodslista med endast godkända pilotmanifest för 2580 och 2582. Den stoppade fail-closed vid första saknade kommunversion (0114); ingen aktiv nationell release skapades.
+- Detta är ett positivt säkerhetstest av spärren, inte en nationell publicering. 288 kommunversioner saknas fortfarande i den isolerade testuppsättningen.
