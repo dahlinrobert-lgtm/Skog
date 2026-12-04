@@ -1,3 +1,19 @@
+## 2026-12-04 – Lantmäteriet beviljar Fastighetsindelning Nedladdning, vektor (ärende LM2026/171968)
+
+- Geotorget visar leveransstatus **Lyckad**, orderstatus **AVSLUTAD**, typ **Behörighet**, avgift **0,00 kr** och beslutsdatum **2026-12-04**. Beslut: **Bifall**, ändamål 2 § 4 p. lagen om fastighetsregister (fastighetsförvaltning, byggande eller liknande åtgärd).
+- Beslutet gäller den specifika produkten **Fastighetsindelning Nedladdning, vektor** och den ansökan som beskriver en digital kart- och analystjänst för skogs- och markägare, fastighetsidentifiering, koppling av geografiska observationer, bevakning av planerade/genomförda avverkningar och presentation av resultat för registrerade användare. Geografiskt område: hela Sverige.
+- Ansökan anger Azure Blob Storage (StorageV2), Sweden Central, LRS och lagring inom EU/EES. Detta är den lagringslösning som beskrevs i ansökan och omfattas av beslutets redovisade upplägg; faktisk teknisk konfiguration och åtkomst ska verifieras separat.
+- Tillhörande användningsvillkor anger CC BY 4.0 även för värdefulla datamängder som innehåller personuppgifter. Kommersiell bearbetning är möjlig inom licensens och beslutets ramar. Attribution vid publicering/spridning ska ange produktnamn, ©Lantmäteriet, att informationen bearbetats (om relevant) och CC BY 4.0.
+- Personuppgifter får endast behandlas för det ändamål Lantmäteriet godkänt och endast i den omfattning som är nödvändig. Användaren ansvarar för sin personuppgiftsbehandling enligt GDPR. Beslutets ändamål enligt FRL är inte i sig ett fastställande av användarens rättsliga grund enligt GDPR.
+- Ansökan anger att rådata inte ska erbjudas som fristående nedladdningsprodukt eller vidareförsäljas. Kundpresentation av kartor, analyser och bevakningsfunktioner för registrerade användare ingår i den beskrivna användningen.
+- Beslutet anger inte uttryckligen en obegränsad bevarandetid eller ett separat tillstånd för permanent historiskt rådataarkiv. Långtids-/permanent historik ska därför fortsatt bedömas separat mot ändamål, nödvändighet och GDPR; fråga Lantmäteriet om tveksamhet.
+- Behörigheten är kopplad till den beviljade ansökan/kontot. Det är inte verifierat att ett framtida aktiebolag automatiskt kan överta beslutet eller åtkomsten. Begär skriftligt besked innan bolagsövergång.
+- Skilj denna produkt från **Fastighetsindelning Direkt (OAPIF)**. Beslutet för Nedladdning, vektor ska inte automatiskt appliceras på OAPIF eller andra Lantmäterietprodukter. Ortnamn- och kommun/län/rike-orderna har egna beslut/villkor.
+- Evidens och detaljerad användningsmatris: [rättighetsgranskning 2026-12-04](source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md) och [rättighets- och begränsningsmatris](rights-and-restrictions-matrix.md).
+- **Nästa konkreta steg:** (1) få skriftligt besked om aktiebolagsövertagande/ny ansökan, (2) verifiera faktisk levererad fil, format, innehåll och checksumma innan import, (3) dokumentera GDPR-roller, rättslig grund, dataminimering och gallring, (4) implementera CC BY-attribution och spärr mot rådataexport, (5) håll permanent historiskt råarkiv separat tills dess omfattning är klarlagd.
+
+---
+
 ## 2026-12-03 – PM-033: syntetiskt Azure-smoketest mergat (PR #944)
 
 - PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) är mergad till `main` 2026-12-03 21:43:53 UTC; merge commit `d7088de9210d1c46c465b18ef62841d687f941b1`.

@@ -1,7 +1,9 @@
 # Rättighets- och begränsningsmatris – Skog
 
-**Registerdatum:** 2026-11-02  
-**Status:** Första operativa versionen  
+## 2026-12-04 – beslut om Fastighetsindelning Nedladdning, vektor
+
+**Registerdatum:** 2026-12-04  
+**Status:** Operativ version, uppdaterad 2026-12-04  
 **Koppling:** Kompletterar [Öppna data och kommersiell användning](open-data-and-commercial-use.md) och `data-platform/config/sources.yml`.
 
 > Operativt granskningsstöd, inte juridiskt utlåtande. Bedöm alltid exakt handling, datamängd, produkt, version och användning. Rätten att få ut en handling, rätten att behandla innehållet och rätten att publicera/sälja det vidare är tre olika frågor.
@@ -153,10 +155,34 @@ Använd följande ordning:
 | Vindbrukskollen | Projektgeometrier och attribut | CC0 där exakt lagermetadata anger det; kartkomponenter separat | **Villkorad grön för verifierade CC0-lager.** Inte automatiskt bakgrundskartor eller tredjepartsinnehåll. |
 | SLU Torvkarta | Modellraster och produktmetadata | SLU:s skriftliga besked och rättigheter i underlagsdata | **Villkorad grön enligt skriftligt besked** med föreskriven attribution. Återpublicera inte Lantmäteriets rådata på samma grund. |
 | Skogsstyrelsens geodata | Raster, vektorlager, produktbeskrivningar | CC0 om inget annat anges; produktbeskrivning och undantag | **Grön/villkorad grön per produkt.** Kontrollera licenssektion och tredjepartsunderlag. |
-| Lantmäteriet Fastighetsindelning Direkt | Fastighetsgeometrier och fastighetsanknutna data | Produktspecifika villkor, GDPR och registerförfattningar | **Gul.** Avgiftsfri åtkomst innebär inte obegränsad kommersiell användning. Kräv produktvillkor och besked om kundvisning/härledda produkter. |
+| Lantmäteriet Fastighetsindelning Nedladdning, vektor | Fastighetsindelning och fastighetsanknutna uppgifter, inklusive personuppgifter enligt villkorskategorin | Bifall LM2026/171968; CC BY 4.0; FRL 2 § 4 p.; GDPR och uttryckligt godkänt ändamål | **Villkorad grön för den beskrivna tjänsten:** kommersiell bearbetning och presentation för registrerade användare omfattas av ansökan. Rådata får inte erbjudas som fristående nedladdning/vidareförsäljning. Begränsa personuppgifter till nödvändigt ändamål; permanent historik och bolagsövertagande ej klarlagda. |
+| Lantmäteriet Fastighetsindelning Direkt (OAPIF) | Fastighetsgeometrier och fastighetsanknutna data | Separat produkt/åtkomstväg; beslut LM2026/171968 gäller inte automatiskt denna produkt | **Gul – separat prövning.** Återanvänd inte behörighet, villkor eller slutsatser från Nedladdning, vektor utan uttryckligt stöd. |
 | Naturvårdsverket och SGU | Miljö- och geologiska geodata | Licens/metadata per produkt; CC0 där det uttryckligen gäller | **Grön/villkorad per dataset.** Kontrollera producent och tredjepartsinslag. |
 | Life2Taiga och projektlager | Projektgeometrier och åtgärdsdata | Projektavtal, producentens rättigheter och eventuell myndighetslicens | **Gul tills rättighetsägare bekräftat.** Begär skriftligt besked för historik, analys och kunddistribution. |
 | Sveaskog, SCA och privata aktörer | Företagsdata, kartor och inventeringar | Avtal, upphovsrätt, företagshemligheter | **Röd utan skriftligt tillstånd.** |
+
+
+### 3.1 Lantmäteriet – Fastighetsindelning Nedladdning, vektor (beslut 2026-12-04)
+
+**Evidens:** Geotorget order/ärende LM2026/171968, beslut Bifall 2026-12-04, orderstatus AVSLUTAD, leveransstatus Lyckad. Ansökan och användningsvillkoren för värdefulla datamängder som innehåller personuppgifter har granskats. Se [källspecifik granskning](source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md).
+
+| Dimension | Bedömning | Avgränsning / kvarstående kontroll |
+|---|---|---|
+| Teknisk behörighet | **Beviljad** för den beställda produkten; Geotorget visar lyckad leverans | Verifiera faktiskt nedladdade filer, format, CRS, attribut och checksummor innan import |
+| Tillfällig bearbetning | **Omfattas av den beskrivna tjänstens ändamål** | Endast nödvändiga personuppgifter och endast godkänt ändamål; användaren ansvarar för GDPR |
+| Lagring | **Azure-upplägget redovisat i ansökan**: Blob Storage, Sweden Central, LRS, EU/EES | Faktisk konfiguration ska verifieras; retention/bevarandetid är inte obegränsat fastställd |
+| Permanent historik | **Inte generellt eller obegränsat klarlagd** | Dokumentera nödvändighet, gallring och retention; inhämta besked vid tveksamhet |
+| Kommersiell användning | **Tillåten inom CC BY 4.0 och det godkända ändamålet** | Inte ett generellt tillstånd för andra produkter eller ändamål |
+| Härledningar/analyser | **Omfattas av ansökans beskrivning** | Överlagringar, spatiala urval, sammanställningar och förändringsanalyser inom tjänstens funktion |
+| Kundvisning | **Uttryckligen beskriven** för registrerade användare | Kartor, analyser och bevakningsfunktioner; följ dataminimering och attribution |
+| Rådataexport/vidareförsäljning | **Ingår inte i ansökt användning** | Rådata ska inte erbjudas som fristående nedladdningsprodukt eller vidareförsäljas |
+| Attribution | **Obligatorisk enligt CC BY 4.0** | Produktnamn, ©Lantmäteriet, ange bearbetning om sådan skett och CC BY 4.0 |
+| Framtida aktiebolag | **Ej klarlagt** | Beslut/behörighet kan inte antas övergå automatiskt; begär skriftligt besked |
+| Fastighetsindelning Direkt (OAPIF) | **Separat produkt** | Detta beslut gäller Nedladdning, vektor och ska inte utsträckas till OAPIF |
+
+**GDPR-gräns:** Lantmäteriets beslut om registerändamål enligt FRL är inte i sig en fullständig bedömning av den rättsliga grund som Skogsspan behöver för sin egen personuppgiftsbehandling. Fastställ personuppgiftsansvar, rättslig grund, information, åtkomst, lagringstid och gallring separat.
+
+**Attributionsmall:** Källa: Fastighetsindelning Nedladdning, vektor, ©Lantmäteriet. Bearbetad information. CC BY 4.0. Anpassa formuleringen om informationen inte har bearbetats.
 
 ## 4. Obligatoriska fält i källregistret
 

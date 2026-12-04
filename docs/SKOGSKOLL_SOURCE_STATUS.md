@@ -1,3 +1,17 @@
+## 2026-12-04 – Lantmäteriet: Fastighetsindelning Nedladdning, vektor beviljad
+
+- Geotorget order/ärende **LM2026/171968**: beslut **Bifall** 2026-12-04, leveransstatus **Lyckad**, orderstatus **AVSLUTAD**, behörighet, avgift 0,00 kr. Beslutsändamål: 2 § 4 p. lagen om fastighetsregister. Geografiskt område enligt ansökan: hela Sverige.
+- Beviljad användning är den beskrivna digitala kart- och analystjänsten för skogs- och markägare: identifiera/avgränsa fastigheter, koppla geografiska observationer till fastigheter, bevaka avverkningsanmälningar och utförda avverkningar samt presentera kartor, analyser och bevakningsfunktioner för registrerade användare.
+- Ansökan beskriver lagring i Azure Blob Storage (StorageV2), Sweden Central, LRS, inom EU/EES. Det är ansökans redovisade upplägg; faktisk konfiguration, nedladdad fil och import är inte verifierade i denna dokumentationsändring.
+- Användningsvillkoren anger CC BY 4.0 för den aktuella kategorin värdefulla datamängder med personuppgifter. Kommersiell användning/bearbetning kan ske inom det godkända ändamålet och villkoren. Attribution krävs: produktnamn, ©Lantmäteriet, uppgift om bearbetning och CC BY 4.0.
+- GDPR-gränser: behandla endast personuppgifter för det godkända ändamålet och endast de uppgifter som är nödvändiga. Användaren ansvarar för sin egen personuppgiftsbehandling och rättsliga grund enligt GDPR.
+- Ansökan anger att rådata inte ska erbjudas som fristående nedladdningsprodukt eller vidareförsäljas. Kundpresentation av härledda resultat via registrerade användares kartor/analyser/bevakningsfunktioner ingår i ansökan.
+- Permanent historisk lagring/bevarandetid är inte uttryckligen obegränsat godkänd. Bedöm retention och historik separat enligt nödvändighet och GDPR. Framtida aktiebolags övertagande av behörigheten är inte bekräftat.
+- **Avgränsning:** beslutet avser **Fastighetsindelning Nedladdning, vektor**, inte automatiskt **Fastighetsindelning Direkt (OAPIF)** eller andra produkter. Separata produktposter och beslut ska behållas.
+- Se [rättighetsgranskning](source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md) och [rättighetsmatris](rights-and-restrictions-matrix.md). Nästa steg: bolagsfrågan skriftligen, fil-/formatverifiering, GDPR- och gallringsbedömning samt implementering av attribution och rådataexportspärr.
+
+---
+
 ## 2026-12-03 – PM-033: syntetiskt Azure-smoketest mergat, livekörning återstår
 
 - PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) är mergad till `main` med merge commit `d7088de9210d1c46c465b18ef62841d687f941b1`.

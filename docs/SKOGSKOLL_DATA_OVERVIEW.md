@@ -1,3 +1,19 @@
+## 2026-12-04 – Lantmäteriet Fastighetsindelning: beviljat beslut och datagränser
+
+- **Produkt:** Fastighetsindelning Nedladdning, vektor. **Ärende:** LM2026/171968. Geotorget visar beslut Bifall 2026-12-04, leveransstatus Lyckad och orderstatus AVSLUTAD. Avgift: 0,00 kr.
+- **Beslutat ändamål:** 2 § 4 p. lagen om fastighetsregister – fastighetsförvaltning, byggande eller liknande åtgärd. Ansökan beskriver en rikstäckande digital kart- och analystjänst för skogs- och markägare, fastighetskoppling, bevakning av avverkningsanmälningar/utförda avverkningar och presentation av analyser/bevakning för registrerade användare.
+- **Lagring enligt ansökan:** Microsoft Azure Blob Storage (StorageV2), Sweden Central, LRS, inom EU/EES. Beslutet återger detta upplägg. Det är inte en teknisk kontroll av faktisk Azure-konfiguration.
+- **Licens/attribution:** tillhörande villkor för värdefulla datamängder med personuppgifter anger CC BY 4.0. Vid publicering/spridning anges produktnamn, ©Lantmäteriet, att informationen bearbetats (om den har bearbetats) och CC BY 4.0. Kommersiell användning är möjlig inom dessa villkor och det godkända ändamålet.
+- **Personuppgifter:** användaren ansvarar för sin behandling enligt GDPR. Endast personuppgifter för det godkända ändamålet och endast nödvändiga uppgifter får behandlas. FRL-beslutet ska inte blandas ihop med bedömningen av användarens rättsliga grund enligt GDPR.
+- **Kundvisning/rådata:** ansökan anger presentation av resultat för registrerade användare genom kartor, analyser och bevakningsfunktioner. Rådata från Lantmäteriet ska inte erbjudas som fristående nedladdningsprodukt eller vidareförsäljas.
+- **Historik:** ansökan anger lagring, men beslutet anger inte obegränsad retention eller ett fristående permanent rådataarkiv. Långtidsbevarande ska prövas separat mot nödvändighet, ändamål och GDPR.
+- **Bolag:** beslutet är knutet till den beviljade ansökan/kontot. Övertagande av ett framtida aktiebolag är inte bekräftat och ska klarläggas skriftligen.
+- **Produktgräns:** detta är inte samma produkt som Fastighetsindelning Direkt (OAPIF). Beviljandet får inte automatiskt kopieras till OAPIF, bakgrundskartor eller andra Lantmäterietprodukter.
+- **Teknisk status:** Geotorgets leveransstatus är Lyckad, men denna ändring verifierar inte att filerna har hämtats lokalt, att filformat/CRS/attribut är kontrollerade eller att data har importerats. Ingen import eller kundpublicering genomförs här.
+- Se [rättighetsgranskning 2026-12-04](source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md) och [rättighets- och begränsningsmatris](rights-and-restrictions-matrix.md).
+
+---
+
 ## 2026-12-03 – PM-033: Azure staging-smoketest mergat
 
 - PR [#944](https://github.com/dahlinrobert-lgtm/Skog/pull/944) är mergad till `main`; merge commit `d7088de9210d1c46c465b18ef62841d687f941b1`.
