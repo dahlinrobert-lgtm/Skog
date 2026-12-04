@@ -3,7 +3,7 @@
 ## 2026-12-04 – beslut om Fastighetsindelning Nedladdning, vektor
 
 **Registerdatum:** 2026-12-04  
-**Status:** Första operativa versionen  
+**Status:** Operativ version, uppdaterad 2026-12-04  
 **Koppling:** Kompletterar [Öppna data och kommersiell användning](open-data-and-commercial-use.md) och `data-platform/config/sources.yml`.
 
 > Operativt granskningsstöd, inte juridiskt utlåtande. Bedöm alltid exakt handling, datamängd, produkt, version och användning. Rätten att få ut en handling, rätten att behandla innehållet och rätten att publicera/sälja det vidare är tre olika frågor.
