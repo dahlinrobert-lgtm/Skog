@@ -1,3 +1,13 @@
+## 2026-12-04 – Lantmäteriet: nationell fastighetsmodell under design (PR-branch)
+
+- Se [LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md](LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md) för föreslagen nationell logisk modell.
+- Målet är ett sammanhängande nationellt lager, inte 290 separata kundlager. De 290 kommunpaketen används som indata-/uppdateringsenheter och sammanställs via en nationell release.
+- Källagren ska behållas som skilda objekttyper. Registerenhetsreferens används för identitetskoppling när den finns; objektidentitet, FID, källkommun och kommunversion bevaras som proveniens. FID får inte användas som nationell nyckel.
+- Flera polygoner per registerenhet, punkt-/linjeobjekt, samfälligheter, outredda områden och kommunöverskridande objekt ska bevaras utan automatisk juridisk tolkning.
+- Nationellt release-manifest är endast föreslaget. Ingen fysisk databasmodell, import eller publicering har implementerats.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: PR #955 mergad och push-CI verifierad
 
 - PR [#955](https://github.com/dahlinrobert-lgtm/Skog/pull/955) är mergad till main; merge commit `c83f1c803f122c2c3fc3ffce08f20ea22c0f9071`.
