@@ -1,3 +1,15 @@
+## 2026-12-04 – Lantmäteriet: PR #953 mergad och CI verifierad
+
+- PR [#953](https://github.com/dahlinrobert-lgtm/Skog/pull/953) är mergad till main. Kod, sju syntetiska tester, publiceringsmodellens designnot och CI-anslutning finns i main.
+- PR-headens efterkontroller avslutades samtliga `success`: Lantmäteriet GeoPackage validation [run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47420770384), Snapshot storage [run #762](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47420770470) och Customer UI [run #852](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47420770365).
+- Main-filer verifierade: `scripts/lantmateriet_municipal_publication.py`, `tests/test_lantmateriet_municipal_publication.py`, `docs/LANTMATERIET_FASTIGHETSINDELNING_PUBLICATION_MODEL.md` samt `.github/workflows/lantmateriet-gpkg-tests.yml`.
+- Publiceringsmodellen är en syntetisk lokal filesystem-referensmodell med metadata-only manifest och kommunvis atomisk active-pekare. Den är inte en Azure-/Supabase-adapter och lagrar ingen fastighets-payload. Sju regressionstester täcker initial publicering, partial-validering, pekarfel, idempotens, versionskonflikt, oberoende kommunpekare och ogiltig identitet/hash.
+- PR #953 aktiverar ingen import, Azure-write, Supabase-tabell, retention, schemaläggning eller kundpublicering.
+- **Kvarstående pilotsteg:** repository-validatorn har ännu inte verifierats direkt mot de faktiska ZIP-paketen i en gemensam checkout-miljö. Tidigare pilotkontroller och lokal återställd validatorlogik ska hållas åtskilda från en sådan körning.
+- Nästa tekniska steg: kör repository-validatorn direkt mot Luleå 2580 och Boden 2582 och därefter en read-only torrkörning som bygger syntetiska publiceringsmanifest från valideringsresultaten. Håll rättighets-, GDPR- och gallringsgrindarna separata.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: syntetisk kommunvis publiceringsmodell
 
 - PR #952 är mergad. De tre projektstatusdokumenten på main har lästs inför detta steg.
