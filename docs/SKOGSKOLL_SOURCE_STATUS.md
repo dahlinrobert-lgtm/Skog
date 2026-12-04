@@ -276,3 +276,11 @@ Manuell read-only-probe [run #3](https://github.com/dahlinrobert-lgtm/Skog/actio
 Proben använder `returnIdsOnly=true` och `returnGeometry=false`; artifacten innehåller aggregerade antal, ID-intervall och hash av sorterade ID. Den innehåller inte råa ID-listor eller geometrier. Detta är teknisk åtkomst/inventering, inte verifierad batchhämtning av geometrier och inte ett beslut om kommersiell användning eller kundvisning. Källans rättighetsstatus ändras inte av körningen.
 
 Nästa steg är en separat begränsad batchhämtning med exakt ID-reconciliation för utförda avverkningar. Ofullständiga batchar ska ge `partial/failed` och får inte publiceras eller tolkas som saknade källobjekt.
+
+
+## 2026-12-04 – Lantmäteriet: nationell importdesign under granskning
+
+- Nationell strukturell inventering: 290 kommuner, 2 030 lagerposter, sju lager per kommun, enhetliga fält/datatyper och EPSG:3006 i de sex spatiala lagren. ZIP CRC/GeoPackage-läsbarhet 290/290 godkänd enligt användarens valideringsrapport.
+- Designförslag finns i [LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md](LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md). Det är ännu inte en implementation eller ett produktionsgodkännande.
+- Rekommenderad källuppdatering är kommunvis och ändringsstyrd via STAC; 10-procentsrotation av fastigheter är inte säker som uppdateringsmekanism. Validera hela kommunpaketet och publicera atomiskt; behåll senast godkända version vid fel.
+- Ingen connector, Azure-write, Supabase-tabell eller kundpublicering är aktiverad. Permanent retention, GDPR och bolagsövertagande kvarstår som separata frågor.

@@ -4134,3 +4134,12 @@ Dessa PR-kontroller körde inte liveinventeringen: workflow-stegen för nationel
 | Samråd polygon | 5 899 | 5 899 | 0 |
 
 Inventeringen använde `returnIdsOnly=true`, `returnGeometry=false`. Den är ett verifierat ID-census vid en tidpunkt, inte en geometri-/attributhämtning. Följande steg är separat batchhämtning med begärda/returnerade ID kontrollerade per batch. Avvikande eller ofullständiga batchresultat ska ge `partial/failed`, aldrig publiceras som komplett. Ingen snapshot, historik eller kundvisning aktiverades av denna probe.
+
+
+## 2026-12-04 – Lantmäteriet: nationell importdesign dokumenterad
+
+- Användarens nationella inventering visar 290 kommunvisa ZIP/GPKG, totalt 2 030 lagerposter och enhetliga sju lager med gemensamt schema. Sex spatiala lager använder EPSG:3006; attributlagret saknar geometri. ZIP CRC och GeoPackage metadata-läsning godkändes för 290/290.
+- Detta är metadata-/strukturell validering, inte full geometri-, topologi- eller semantisk validering. Summerade feature counts är lagerobjekt, inte unika fastigheter.
+- Teknisk design för framtida import dokumenteras i [LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md](LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md). Rekommendationen är att upptäcka ändrade kommunpaket via STAC och validera/publicera hela kommunen atomiskt. En 10-procentsrotation av registerenheter rekommenderas inte.
+- Designen håller registerenhetsreferens, objektidentitet och källfeatures åtskilda; bevarar flera polygoner per registerenhet; och behandlar punkt-, linje-, samfällighets- och outredda objekt separat.
+- Ingen import, Azure-lagring, historisk rådataretention eller kundvisning har aktiverats. Rättighets- och GDPR-grindar i beslut LM2026/171968 gäller fortsatt.

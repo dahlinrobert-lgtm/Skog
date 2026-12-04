@@ -4331,3 +4331,14 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - GitHub ska behålla kod och små manifest; stora råa nationella payloads ska inte växa i Git-historiken. Azure Blob är mål för stora råarkiv först efter separat verifiering av historisk lagringsrätt, container, least-privilege-identitet/RBAC och restore.
 - Verifierad evidens är fortfarande endast 1 000 av 1 385 484 completed-harvest-objekt i två identiska batchprobe-pass. Full nationell payloadstorlek, ändringsgrad och kostnad är inte uppmätta. Ingen nationell import, publicering, schemaläggning eller kundvisning aktiveras.
 - **Nästa konkreta steg:** implementera en isolerad read-only benchmark/staging-prototyp med run-ID, fingerprint-bundna checkpoints, stegvis filskrivning, ID-reconciliation och byte/hash-rapport. Ingen koppling till produktionsarkiv eller latest.
+
+
+## 2026-12-04 – Lantmäteriet: nationell importdesign dokumenterad (PR under arbete)
+
+- Senaste main lästes före arbetet: AI_HANDOVER, SOURCE_STATUS och DATA_OVERVIEW. Main HEAD vid start var `2b2d8d08f19e65cb0fd2a3e38532da7881aaa426`.
+- Nationell inventering från användarens lokala körning visar 290/290 kommunpaket, 2 030 lagerrader (sju lager per kommun), enhetligt schema och EPSG:3006 för sex spatiala lager. ZIP CRC-/GeoPackage-läsbarhetskontroll var 290/290 godkänd. Strukturell inventering innebär inte full geometri-/topologikvalitet.
+- Ny designfil i branch `docs/lantmateriet-national-import-design`: `docs/LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md`.
+- Designen föreslår ändringsstyrd kommunvis uppdatering baserad på STAC-metadata, hel validering av kommunpaket och atomisk publicering. 10-procentsrotation av registerenheter avråds eftersom källans verifierade leveransgranularitet är en GeoPackage per kommun och rotation riskerar att missa ändringar.
+- Registerenhetsreferens används som stabil källnyckel när den finns; objektidentitet bevaras som källidentitet. Polygoner, punkter, linjer, samfälligheter och outredda områden hålls semantiskt åtskilda.
+- Ingen produktionskod, Azure/Supabase-resurs, schemaläggning, verklig import eller kundpublicering har aktiverats. Permanent rådatahistorik och retention är fortsatt separat rättighets-/GDPR-grind.
+- **Nästa steg:** skapa schemafixtures från Luleå (2580) och Boden (2582), implementera read-only validator och syntetiska tester för kommunvis atomisk publicering. Genomför pilot utan Azure-write.
