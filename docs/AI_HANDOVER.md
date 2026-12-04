@@ -1,3 +1,15 @@
+## 2026-12-04 – Lantmäteriet: syntetisk kommunvis publiceringsmodell
+
+- PR #952 är mergad. De tre projektstatusdokumenten på main har lästs inför detta steg.
+- Luleå 2580 och Boden 2582 har passerat en lokal körning av en återställd kopia av validatorlogiken från main: båda gav status complete, sju lager, SQLite integrity ok, 208 930 respektive 113 839 lagerposter och kompletta outrett-relationer (713/713 respektive 501/501).
+- **Verifieringsgräns:** den lokala validatorfilen kunde inte verifieras byte-identisk med GitHubs main-fil. Resultatet ska därför inte beskrivas som en körning av en verifierad checkout av repository-scriptet. Geometrivaliditet ingick inte i denna validator.
+- Fem syntetiska validatorregressioner kördes lokalt och passerade. De kördes från en lokalt återställd testversion; PR-CI för exakt repositoryfiler är nästa kontroll.
+- Ny separat branch `feat/lantmateriet-atomic-municipal-publication` innehåller en lokal, metadata-only referensmodell för kommunvis publicering och sju syntetiska tester. Modellen publicerar immutable manifest först och byter sedan kommunens active-pekare atomiskt; test vid pekarfel bevarar föregående aktiva version.
+- **Avgränsning:** modellen använder lokalt filsystem och en skrivare per kommun. Den är inte Azure-/Supabase-adapter, inte distribuerad transaktion och lagrar ingen fastighets-payload. Ingen import, Azure-write, schemaläggning eller kundpublicering.
+- Nästa steg: granska PR och CI, därefter utöka lokal torrkörning med faktiska pilotpaket i read-only-läge. Håll rättighets-, GDPR- och gallringsgrindarna separata.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: read-only efterkontroll av pilotpaket efter PR #951
 
 - PR [#951](https://github.com/dahlinrobert-lgtm/Skog/pull/951) är mergad till main; merge commit `4673a35ccf035bd309749caf2d38335a5e28a482`. PR-CI: Lantmäteriet GeoPackage tests, Customer UI tests och Snapshot storage tests avslutades med success på PR-head.
