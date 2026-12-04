@@ -1,6 +1,6 @@
-## 2026-12-04 – beslut om Fastighetsindelning Nedladdning, vektor
-
 # Rättighets- och begränsningsmatris – Skog
+
+## 2026-12-04 – beslut om Fastighetsindelning Nedladdning, vektor
 
 **Registerdatum:** 2026-12-04  
 **Status:** Första operativa versionen  
