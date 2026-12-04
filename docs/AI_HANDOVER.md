@@ -1,3 +1,14 @@
+## 2026-12-04 – Lantmäteriet: exakt main-validator och kommunvis torrkörning verifierade
+
+- Validatorn från GitHub main verifierades byte-identiskt före körning: Git blob SHA-1 `673488a1cc2ad0e8804444abf5bb25f28de11492`. Schemafixture v1 verifierades med blob SHA-1 `84493dd2fa2054d99127de858975b0c6719b4aea`.
+- Exakt repository-validator kördes read-only mot de faktiska pilotpaketen. Luleå 2580: `complete`, 7 lager, 208 930 lagerposter, SQLite integrity `ok`, outrett-relation 713/713, noll orphan och noll orelaterade nullreferenspolygoner. Boden 2582: `complete`, 7 lager, 113 839 lagerposter, SQLite integrity `ok`, relation 501/501, noll orphan och noll orelaterade nullreferenspolygoner.
+- Validatorn rapporterar uttryckligen `geometry_validity_checked=false`; geometrivaliditet ingick alltså inte i denna körning.
+- Exakt main-version av `MunicipalPublicationStore` verifierades byte-identiskt (blob SHA-1 `75bc811d08c4c2dd80633177d775a4c75361b177`) och kördes metadata-only i en isolerad temporär katalog. Båda kommunmanifesten publicerades och lästes tillbaka. ZIP SHA-256: 2580 `f3c7ff06256a5f810737253ee921476de3b045f8966fdf4b5a46fedce075e1f9`; 2582 `bbd90f391e31e240c86dfc0ee0ac6717e0dc83daf90d44317e5559c5f2a90693`.
+- Negativa kontroller: `partial` avvisades; syntetiskt fel vid active-pekarskrivning lämnade föregående aktiva version oförändrad för båda kommunerna. Ingen GeoPackage-payload lagrades.
+- Nästa tekniska steg: syntetisk nationell release-modell som kräver en komplett aktiv kommunversion för varje kod i den auktoritativa förväntade kommunmängden. Ingen verklig import, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: nationell fastighetsmodell dokumenterad (PR-branch)
 
 - Efter PR [#956](https://github.com/dahlinrobert-lgtm/Skog/pull/956) är merge commit `b8265f646f2798986429b58bf90d9874aeb804e0` verifierad på main.
