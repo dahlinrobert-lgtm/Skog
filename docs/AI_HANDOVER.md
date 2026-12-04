@@ -1,3 +1,13 @@
+## 2026-12-04 – Lantmäteriet: PR #955 mergad och push-CI verifierad
+
+- PR [#955](https://github.com/dahlinrobert-lgtm/Skog/pull/955) är mergad till main; merge commit `c83f1c803f122c2c3fc3ffce08f20ea22c0f9071`.
+- Workflowets `pull_request.paths` och `push.paths` omfattar nu både validatorn och den kommunvisa publiceringsmodulen med respektive tester. Dubblerade sökvägar är borttagna.
+- Push-triggern efter merge verifierades genom [Lantmäteriet GeoPackage validation run #8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47421902924), avslutad med `success`. Teststeget `Run synthetic GeoPackage validator tests` passerade.
+- **Kvarstående pilotsteg:** den direkt uppladdade lokala validatorfilen är inte byte-identisk med main-versionen och får inte redovisas som repository-scriptkörning. GitHub-checkout i den lokala körmiljön kunde inte hämtas på grund av DNS/nätverksfel. Tidigare read-only-körning av återställd validatorlogik passerade Luleå 2580 och Boden 2582, men är fortsatt separat evidens.
+- Nästa steg är att köra exakt main-version av validatorn mot de två pilotpaketen i en gemensam checkoutmiljö och därefter genomföra read-only torrkörning med publiceringsmodulen. Ingen import, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: PR #953 mergad och CI verifierad
 
 - PR [#953](https://github.com/dahlinrobert-lgtm/Skog/pull/953) är mergad till main. Kod, sju syntetiska tester, publiceringsmodellens designnot och CI-anslutning finns i main.
