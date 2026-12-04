@@ -4,8 +4,10 @@ on:
   pull_request:
     paths:
       - "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py"
+      - "scripts/lantmateriet_municipal_publication.py"
       - "data/lantmateriet/**"
       - "tests/test_lantmateriet_fastighetsindelning_gpkg.py"
+      - "tests/test_lantmateriet_municipal_publication.py"
       - ".github/workflows/lantmateriet-gpkg-tests.yml"
   push:
     branches: [main]
@@ -24,4 +26,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run synthetic GeoPackage validator tests
-        run: python -m unittest tests.test_lantmateriet_fastighetsindelning_gpkg -v
+        run: python -m unittest tests.test_lantmateriet_fastighetsindelning_gpkg tests.test_lantmateriet_municipal_publication -v
