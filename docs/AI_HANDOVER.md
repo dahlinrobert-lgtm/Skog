@@ -4432,3 +4432,35 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Registerenhetsreferens används som stabil källnyckel när den finns; objektidentitet bevaras som källidentitet. Polygoner, punkter, linjer, samfälligheter och outredda områden hålls semantiskt åtskilda.
 - Ingen produktionskod, Azure/Supabase-resurs, schemaläggning, verklig import eller kundpublicering har aktiverats. Permanent rådatahistorik och retention är fortsatt separat rättighets-/GDPR-grind.
 - **Nästa steg:** skapa schemafixtures från Luleå (2580) och Boden (2582), implementera read-only validator och syntetiska tester för kommunvis atomisk publicering. Genomför pilot utan Azure-write.
+
+## 2026-12-04 – Lantmäteriet: syntetisk nationell release-modell under utveckling
+
+- Ny separat referensimplementation i PR-branch: `scripts/lantmateriet_national_release.py` med tester i `tests/test_lantmateriet_national_release.py`.
+- Modellen bygger en immutable nationell manifestversion från aktiva, kompletta kommunmanifest. Den kräver en explicit förväntad kommunlista och SHA-256 för källinventeringen; 290 är inte hårdkodat.
+- Manifestet binder samman kommunversioner, källhashar, schema-/lagerantal, hash av kommunkodslistan och inventeringshash. Saknad kommun, partiell kommunversion eller release-ID-konflikt stoppar.
+- Nationell active-pekare byts sist; tidigare nationell release ska bevaras vid fel. Kommunernas aktiva pekare ändras inte.
+- Nio syntetiska tester passerar lokalt för komplett release, saknad kommun, dubblett/ogiltig kod, partial, idempotens, konflikt, pekarfel och oberoende kommunpekare.
+- Begränsning: lokal filesystem-referensmodell, metadata-only; ingen payload, Azure/Supabase, distribuerad samtidighet eller retention. CI-verifiering på PR återstår.
+- Exakt main-validator och kommunvis metadata-torrkörning har verifierats för pilot 2580/2582; se statusnotisen ovanför #955 i denna fil.
+- PR #957 innehåller separat nationell logisk datamodell och är fortfarande en egen öppen dokumentations-PR. Den ska granskas/mergas separat från denna implementation.
+
+
+## 2026-12-04 – Lantmäteriet: exakt pilotvalidering och nationell release-prototyp
+
+- Exakt main-validator och schemafixture har verifierats byte-identiskt och körts read-only mot Luleå 2580 och Boden 2582. Båda gav `complete`, sju lager, SQLite integrity `ok`, 208 930 respektive 113 839 lagerposter och kompletta outrett-relationer (713/713 respektive 501/501).
+- Exakt main-version av kommunvis metadata-publiceringsmodell har torrkörts i isolerad tempkatalog. Båda manifesten lästes tillbaka; partial avvisades; syntetiskt fel vid active-pekarskrivning bevarade föregående aktiva version. Ingen payload lagrades.
+- Validatorn rapporterar `geometry_validity_checked=false`; denna körning verifierar inte geometri-validitet/topologi.
+- PR #958 lägger till en separat metadata-only nationell release-referensmodell. Nio syntetiska tester passerar lokalt mot exakt PR-kod. Modellen kräver förväntad kommunlista och inventeringshash, och byter nationell active-pekare sist.
+- PR #957 innehåller den nationella logiska datamodellen. Båda PR:erna är separata och öppna; ingen av dem är mergad i detta statusögonblick.
+- Nästa steg: invänta PR-CI/granskning, därefter koppla den förväntade kommunlistan till en verifierad nationell STAC-inventering och utöka pilotanalysen med nationella identitets-/relationskontroller. Ingen import, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
+
+
+## 2026-12-04 – Lantmäteriet: 290-kommuners nationella releasegrind provad
+
+- Den uppladdade nationella lagerinventeringen `gpkg_layer_inventory.csv` lästes: 2 030 lagerrader, 290 unika kommunkoder och exakt sju lager per kommun.
+- Inventeringsfilens SHA-256 är `6648820c7463d194ace63f9a4d15ad2d836d83f1a2e464f6854d3ff886b9000e`. Kommunkodslistan har 290 unika fyrsiffriga koder.
+- Den syntetiska nationella release-modellen provades mot hela denna förväntade 290-kodslista med endast godkända pilotmanifest för 2580 och 2582. Den stoppade fail-closed vid första saknade kommunversion (0114); ingen aktiv nationell release skapades.
+- Detta är ett positivt säkerhetstest av spärren, inte en nationell publicering. 288 kommunversioner saknas fortfarande i den isolerade testuppsättningen.
+
+
+**Viktig avgränsning för inventeringshashen:** SHA-256 ovan avser den tillgängliga härledda lagerinventeringen `gpkg_layer_inventory.csv`, inte ett separat verifierat rått STAC-manifest. Innan en produktionsrelease används måste den förväntade kommunkodslistan och dess fingerprint jämföras mot den aktuella auktoritativa STAC-inventeringen.

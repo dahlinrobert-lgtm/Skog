@@ -4221,3 +4221,28 @@ Inventeringen använde `returnIdsOnly=true`, `returnGeometry=false`. Den är ett
 - Teknisk design för framtida import dokumenteras i [LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md](LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md). Rekommendationen är att upptäcka ändrade kommunpaket via STAC och validera/publicera hela kommunen atomiskt. En 10-procentsrotation av registerenheter rekommenderas inte.
 - Designen håller registerenhetsreferens, objektidentitet och källfeatures åtskilda; bevarar flera polygoner per registerenhet; och behandlar punkt-, linje-, samfällighets- och outredda objekt separat.
 - Ingen import, Azure-lagring, historisk rådataretention eller kundvisning har aktiverats. Rättighets- och GDPR-grindar i beslut LM2026/171968 gäller fortsatt.
+
+## 2026-12-04 – Lantmäteriet: nationellt release-manifest (syntetisk modell)
+
+- En ny lokal referensmodell i PR-branch sammanställer kommunvisa aktiva manifest till en nationell release.
+- Varje release listar en komplett kommunversion per förväntad kommunkod och registrerar både källinventeringens SHA-256 och hash av den sorterade kommunkodslistan.
+- Källpaketens geometrier/attribut kopieras inte in i release-manifestet. Manifestet innehåller enbart metadata och referenser till kommunversioner.
+- Release kräver komplett kommununderlag. Ofullständig kommunmängd, dubbletter och partial-validering ska inte kunna ersätta aktiv nationell release.
+- Detta är inte en produktionslagring eller nationell import. PR-CI återstår.
+
+
+## 2026-12-04 – Lantmäteriet: pilot 2580/2582 och nationell release-prototyp
+
+- Exakt main-validator och schemafixture har verifierats byte-identiskt och körts mot de två faktiska pilotpaketen.
+- Luleå: 7 lager, 208 930 lagerposter, SQLite integrity `ok`, outrett-relation 713/713.
+- Boden: 7 lager, 113 839 lagerposter, SQLite integrity `ok`, outrett-relation 501/501.
+- Båda: noll orphan, noll nullreferenspolygoner utan outrett-relation. Validatorn kontrollerar inte geometri-validitet.
+- Exakt main-version av kommunvis metadata-publiceringsmodell har torrkörts: manifest-readback godkänd, partial avvisad och aktiv kommunversion bevarad vid syntetiskt pekarfel.
+- PR #958 tillför en nationell metadata-release-modell; den lagrar inga fastighetsobjekt. Den kräver explicit kommunlista och inventeringshash. Nio syntetiska tester passerar lokalt; PR-CI återstår.
+
+
+## 2026-12-04 – Lantmäteriet: nationell inventeringslista och fail-closed-test
+
+- Nationell lagerinventering: 2 030 lagerrader, 290 unika kommunkoder, sju lager per kommun. Inventeringsfilens SHA-256 är `6648820c7463d194ace63f9a4d15ad2d836d83f1a2e464f6854d3ff886b9000e`.
+- Nationell release-modell kördes mot den kompletta 290-kodslistan med endast pilotversioner för Luleå 2580 och Boden 2582. Den avvisade releasen vid saknad aktiv kommunversion för 0114; ingen nationell release aktiverades.
+- Detta verifierar kompletthetsgrinden i den syntetiska modellen, inte nationell datatäckning eller produktion.
