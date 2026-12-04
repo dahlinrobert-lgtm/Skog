@@ -2707,10 +2707,10 @@ sources:
   - source_id: lantmateriet.fastighetsindelning_nedladdning_vector
     # Separate product-specific record; approval must not be inherited by Fastighetsindelning Direkt (OAPIF).
     product_priority: A
-    product_role: core
+    product_role: primary
     product_modules: [core]
     target_release: "1.0"
-    release_criticality: important
+    release_criticality: required
     release_status: planned
     name: "Lantmäteriet – Fastighetsindelning Nedladdning, vektor"
     source_type: cadastral_geometry
@@ -2746,11 +2746,11 @@ sources:
       reviewed_on: "2026-12-04"
       next_review: before_company_transfer_or_material_change_and_at_least_annually
     operations:
-      access_status: authorized_order_delivery_success_file_validation_pending
+      access_status: technical_probe
       snapshot_status: not_started
-      history_status: retention_scope_not_yet_defined
-      commercial_use_status: approved_within_ordered_purpose_and_cc_by_4_0
-      customer_display_status: approved_as_described_for_registered_users
+      history_status: not_verified
+      commercial_use_status: conditional
+      customer_display_status: conditional
       last_verified: "2026-12-04"
       next_action: "Confirm future limited-company eligibility with Lantmäteriet; validate downloaded file, schema, CRS and checksum; define GDPR basis, retention and deletion; implement attribution and prevent standalone raw-data export."
       evidence_reference: "Geotorget LM2026/171968, decision 2026-12-04; docs/source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md"
@@ -2760,3 +2760,4 @@ sources:
       - "The FRL register purpose in Lantmäteriet's decision is not itself the service operator's GDPR lawful basis."
       - "Do not infer unlimited permanent historical retention; assess necessity and retention separately."
       - "Do not inherit this approval for lantmateriet.fastighetsindelning_direkt (OAPIF)."
+
