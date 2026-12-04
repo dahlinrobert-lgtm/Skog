@@ -18,6 +18,7 @@ class NationalReleaseTests(unittest.TestCase):
         self.national = NationalReleaseStore(self.root / "national", self.municipal)
         self.digest_2580 = hashlib.sha256(b"source-2580").hexdigest()
         self.digest_2582 = hashlib.sha256(b"source-2582").hexdigest()
+        self.inventory_sha256 = hashlib.sha256(b"synthetic-authoritative-inventory").hexdigest()
         self.publish_municipality("2580", self.digest_2580, 100)
         self.publish_municipality("2582", self.digest_2582, 200)
 
@@ -39,6 +40,7 @@ class NationalReleaseTests(unittest.TestCase):
     def test_complete_expected_set_published_and_read_back(self):
         result = self.national.publish(
             release_id="release-1",
+            source_inventory_sha256=self.inventory_sha256,
             expected_municipality_codes=["2582", "2580"],
         )
         self.assertEqual(self.national.current(), result)
@@ -52,12 +54,14 @@ class NationalReleaseTests(unittest.TestCase):
     def test_missing_expected_municipality_blocks_release(self):
         first = self.national.publish(
             release_id="release-1",
+            source_inventory_sha256=self.inventory_sha256,
             expected_municipality_codes=["2580", "2582"],
         )
         with self.assertRaisesRegex(ValueError, "2583 has no active"):
             self.national.publish(
                 release_id="release-2",
-                expected_municipality_codes=["2580", "2582", "2583"],
+                source_inventory_sha256=self.inventory_sha256,
+            expected_municipality_codes=["2580", "2582", "2583"],
             )
         self.assertEqual(self.national.current(), first)
 
@@ -65,19 +69,22 @@ class NationalReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must be unique"):
             self.national.publish(
                 release_id="release-1",
-                expected_municipality_codes=["2580", "2580"],
+                source_inventory_sha256=self.inventory_sha256,
+            expected_municipality_codes=["2580", "2580"],
             )
 
     def test_empty_or_invalid_expected_codes_rejected(self):
         with self.assertRaisesRegex(ValueError, "must not be empty"):
             self.national.publish(
                 release_id="release-1",
-                expected_municipality_codes=[],
+                source_inventory_sha256=self.inventory_sha256,
+            expected_municipality_codes=[],
             )
         with self.assertRaisesRegex(ValueError, "four digits"):
             self.national.publish(
                 release_id="release-1",
-                expected_municipality_codes=["258"],
+                source_inventory_sha256=self.inventory_sha256,
+            expected_municipality_codes=["258"],
             )
 
     def test_incomplete_municipal_version_cannot_enter_release(self):
@@ -95,6 +102,7 @@ class NationalReleaseTests(unittest.TestCase):
         self.assertEqual(self.municipal.current("2580")["version_id"], "v1")
         release = self.national.publish(
             release_id="release-1",
+            source_inventory_sha256=self.inventory_sha256,
             expected_municipality_codes=["2580", "2582"],
         )
         self.assertEqual(
@@ -105,10 +113,12 @@ class NationalReleaseTests(unittest.TestCase):
     def test_idempotent_retry(self):
         first = self.national.publish(
             release_id="release-1",
+            source_inventory_sha256=self.inventory_sha256,
             expected_municipality_codes=["2580", "2582"],
         )
         second = self.national.publish(
             release_id="release-1",
+            source_inventory_sha256=self.inventory_sha256,
             expected_municipality_codes=["2582", "2580"],
         )
         self.assertEqual(first, second)
@@ -116,17 +126,20 @@ class NationalReleaseTests(unittest.TestCase):
     def test_release_id_conflict_rejected(self):
         self.national.publish(
             release_id="release-1",
+            source_inventory_sha256=self.inventory_sha256,
             expected_municipality_codes=["2580"],
         )
         with self.assertRaisesRegex(ValueError, "different manifest"):
             self.national.publish(
                 release_id="release-1",
-                expected_municipality_codes=["2580", "2582"],
+                source_inventory_sha256=self.inventory_sha256,
+            expected_municipality_codes=["2580", "2582"],
             )
 
     def test_pointer_failure_preserves_previous_national_release(self):
         first = self.national.publish(
             release_id="release-1",
+            source_inventory_sha256=self.inventory_sha256,
             expected_municipality_codes=["2580", "2582"],
         )
         with patch(
@@ -136,7 +149,8 @@ class NationalReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, "synthetic pointer failure"):
                 self.national.publish(
                     release_id="release-2",
-                    expected_municipality_codes=["2580"],
+                    source_inventory_sha256=self.inventory_sha256,
+            expected_municipality_codes=["2580"],
                 )
         self.assertEqual(self.national.current(), first)
 
@@ -147,6 +161,7 @@ class NationalReleaseTests(unittest.TestCase):
         }
         self.national.publish(
             release_id="release-1",
+            source_inventory_sha256=self.inventory_sha256,
             expected_municipality_codes=["2580", "2582"],
         )
         after = {
