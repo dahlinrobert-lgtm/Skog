@@ -1,3 +1,16 @@
+## 2026-12-04 – Lantmäteriet: nationell datamodell och release-modell mergade
+
+- PR [#957](https://github.com/dahlinrobert-lgtm/Skog/pull/957) mergad, merge commit `d811c6e317834020ae90e38fadb21607d002c71c`. Den nationella logiska datamodellen finns nu i main.
+- PR [#958](https://github.com/dahlinrobert-lgtm/Skog/pull/958) mergad, merge commit `13af7f8a145df6b6873c263e996288f09da26f02`. Main innehåller `scripts/lantmateriet_national_release.py` och nio syntetiska tester för metadata-only nationell release.
+- Exakta main-blobbar för validator, schema, kommunpublicering, nationell release och relevanta tester verifierades före lokal testkörning. Samtliga tre unittest-moduler (validator, kommunpublicering, nationell release) passerade: 21 tester totalt.
+- GitHub PR-kontroller för #958: Lantmäteriet GeoPackage validation, Customer UI och Snapshot storage avslutades `success`. #957 Customer UI avslutades `success`. Efter merge av #958 var push-kontroller för Lantmäteriet GeoPackage validation och Snapshot storage fortfarande `in_progress` vid senaste avläsningen; regional forest-change monitoring var `pending`. Kontrollera slutstatus innan de rapporteras som gröna.
+- Nationell lagerinventering som finns lokalt: 2 030 rader, 290 kommunkoder, exakt sju lager per kommun. SHA-256 `6648820c7463d194ace63f9a4d15ad2d836d83f1a2e464f6854d3ff886b9000e`. **Viktigt:** detta är hash för härledd `gpkg_layer_inventory.csv`, inte ett verifierat rått STAC-manifest.
+- Fail-closed-test kördes med 290-kodslistan men endast aktiva pilotmanifest för 2580/2582. Release-modellen stoppade vid saknad kommun 0114; ingen nationell release skapades.
+- Nästa steg: ta fram/validera en auktoritativ förväntad kommunlista direkt från aktuell STAC-inventering, dokumentera dess råa källhash och jämför mot härledd lagerinventering. Därefter välj ett stratifierat kommunurval och gör read-only validator-/identitetsanalys på de faktiska ZIP-paketen. Först efter detta nationell torrkörning.
+- Ingen nationell datamängd har importerats. Ingen Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning. Rättighets-, GDPR- och gallringsgrindarna enligt LM2026/171968 kvarstår.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: exakt main-validator och kommunvis torrkörning verifierade
 
 - GitHub main-blobbar verifierade före körning: validator `673488a1cc2ad0e8804444abf5bb25f28de11492`, schema `84493dd2fa2054d99127de858975b0c6719b4aea`, publiceringsmodul `75bc811d08c4c2dd80633177d775a4c75361b177` och testfil `4051c0f61da10bca750b57f9e0006ca85f5c80c7`.
