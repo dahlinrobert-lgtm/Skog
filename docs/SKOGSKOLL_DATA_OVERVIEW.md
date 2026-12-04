@@ -4199,3 +4199,13 @@ Inventeringen använde `returnIdsOnly=true`, `returnGeometry=false`. Den är ett
 - Källpaketens geometrier/attribut kopieras inte in i release-manifestet. Manifestet innehåller enbart metadata och referenser till kommunversioner.
 - Release kräver komplett kommununderlag. Ofullständig kommunmängd, dubbletter och partial-validering ska inte kunna ersätta aktiv nationell release.
 - Detta är inte en produktionslagring eller nationell import. PR-CI återstår.
+
+
+## 2026-12-04 – Lantmäteriet: pilot 2580/2582 och nationell release-prototyp
+
+- Exakt main-validator och schemafixture har verifierats byte-identiskt och körts mot de två faktiska pilotpaketen.
+- Luleå: 7 lager, 208 930 lagerposter, SQLite integrity `ok`, outrett-relation 713/713.
+- Boden: 7 lager, 113 839 lagerposter, SQLite integrity `ok`, outrett-relation 501/501.
+- Båda: noll orphan, noll nullreferenspolygoner utan outrett-relation. Validatorn kontrollerar inte geometri-validitet.
+- Exakt main-version av kommunvis metadata-publiceringsmodell har torrkörts: manifest-readback godkänd, partial avvisad och aktiv kommunversion bevarad vid syntetiskt pekarfel.
+- PR #958 tillför en nationell metadata-release-modell; den lagrar inga fastighetsobjekt. Den kräver explicit kommunlista och inventeringshash. Nio syntetiska tester passerar lokalt; PR-CI återstår.
