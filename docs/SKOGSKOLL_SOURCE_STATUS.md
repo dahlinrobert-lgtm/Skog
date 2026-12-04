@@ -1,3 +1,12 @@
+## 2026-12-04 – Lantmäteriet: efterkontroll av pilotpaket
+
+- PR [#951](https://github.com/dahlinrobert-lgtm/Skog/pull/951) är mergad (merge commit `4673a35ccf035bd309749caf2d38335a5e28a482`). PR-kontrollerna Lantmäteriet GeoPackage validation, Customer UI och Snapshot storage är gröna.
+- En separat read-only kontroll av ZIP-paketen 2580 och 2582 har passerat ZIP CRC, ett GPKG i arkivroten, SQLite integrity, sju lager, lager-/geometrimetadata och relationen för outrett information. Feature counts: 208 930 respektive 113 839; relationerna 713/713 och 501/501 utan orphan.
+- Kontrollen var oberoende av repository-scriptet; den mergade validatorn är ännu inte direkt körd mot de verkliga paketen. Tidigare manuell kontroll av fullständiga fältscheman och geometri-validitet kvarstår som separat evidens.
+- Nästa steg: direkt körning av repository-validatorn mot båda paketen och därefter syntetiskt test av atomisk kommunvis publicering/rollback. Ingen import, Azure-write eller kundvisning har aktiverats.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: Luleå/Boden-pilot verifierad
 
 - Read-only verifiering av kommunpaketen 2580 och 2582: ZIP CRC, SQLite integrity, sju lager, fältordning/datatyper och feature counts mot nationell lagerinventering godkända.
