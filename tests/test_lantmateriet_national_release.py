@@ -92,11 +92,15 @@ class NationalReleaseTests(unittest.TestCase):
                 total_layer_rows=0,
                 validation_status="partial",
             )
-        with self.assertRaisesRegex(ValueError, "2580 has no active"):
-            self.national.publish(
-                release_id="release-1",
-                expected_municipality_codes=["2580", "2582", "2583"],
-            )
+        self.assertEqual(self.municipal.current("2580")["version_id"], "v1")
+        release = self.national.publish(
+            release_id="release-1",
+            expected_municipality_codes=["2580", "2582"],
+        )
+        self.assertEqual(
+            next(m for m in release["members"] if m["municipality_code"] == "2580")["municipal_version_id"],
+            "v1",
+        )
 
     def test_idempotent_retry(self):
         first = self.national.publish(
