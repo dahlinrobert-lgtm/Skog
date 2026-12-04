@@ -4412,3 +4412,13 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Begränsning: lokal filesystem-referensmodell, metadata-only; ingen payload, Azure/Supabase, distribuerad samtidighet eller retention. CI-verifiering på PR återstår.
 - Exakt main-validator och kommunvis metadata-torrkörning har verifierats för pilot 2580/2582; se statusnotisen ovanför #955 i denna fil.
 - PR #957 innehåller separat nationell logisk datamodell och är fortfarande en egen öppen dokumentations-PR. Den ska granskas/mergas separat från denna implementation.
+
+
+## 2026-12-04 – Lantmäteriet: exakt pilotvalidering och nationell release-prototyp
+
+- Exakt main-validator och schemafixture har verifierats byte-identiskt och körts read-only mot Luleå 2580 och Boden 2582. Båda gav `complete`, sju lager, SQLite integrity `ok`, 208 930 respektive 113 839 lagerposter och kompletta outrett-relationer (713/713 respektive 501/501).
+- Exakt main-version av kommunvis metadata-publiceringsmodell har torrkörts i isolerad tempkatalog. Båda manifesten lästes tillbaka; partial avvisades; syntetiskt fel vid active-pekarskrivning bevarade föregående aktiva version. Ingen payload lagrades.
+- Validatorn rapporterar `geometry_validity_checked=false`; denna körning verifierar inte geometri-validitet/topologi.
+- PR #958 lägger till en separat metadata-only nationell release-referensmodell. Nio syntetiska tester passerar lokalt mot exakt PR-kod. Modellen kräver förväntad kommunlista och inventeringshash, och byter nationell active-pekare sist.
+- PR #957 innehåller den nationella logiska datamodellen. Båda PR:erna är separata och öppna; ingen av dem är mergad i detta statusögonblick.
+- Nästa steg: invänta PR-CI/granskning, därefter koppla den förväntade kommunlistan till en verifierad nationell STAC-inventering och utöka pilotanalysen med nationella identitets-/relationskontroller. Ingen import, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
