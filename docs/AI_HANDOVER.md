@@ -4401,3 +4401,14 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Registerenhetsreferens används som stabil källnyckel när den finns; objektidentitet bevaras som källidentitet. Polygoner, punkter, linjer, samfälligheter och outredda områden hålls semantiskt åtskilda.
 - Ingen produktionskod, Azure/Supabase-resurs, schemaläggning, verklig import eller kundpublicering har aktiverats. Permanent rådatahistorik och retention är fortsatt separat rättighets-/GDPR-grind.
 - **Nästa steg:** skapa schemafixtures från Luleå (2580) och Boden (2582), implementera read-only validator och syntetiska tester för kommunvis atomisk publicering. Genomför pilot utan Azure-write.
+
+## 2026-12-04 – Lantmäteriet: syntetisk nationell release-modell under utveckling
+
+- Ny separat referensimplementation i PR-branch: `scripts/lantmateriet_national_release.py` med tester i `tests/test_lantmateriet_national_release.py`.
+- Modellen bygger en immutable nationell manifestversion från aktiva, kompletta kommunmanifest. Den kräver en explicit förväntad kommunlista och SHA-256 för källinventeringen; 290 är inte hårdkodat.
+- Manifestet binder samman kommunversioner, källhashar, schema-/lagerantal, hash av kommunkodslistan och inventeringshash. Saknad kommun, partiell kommunversion eller release-ID-konflikt stoppar.
+- Nationell active-pekare byts sist; tidigare nationell release ska bevaras vid fel. Kommunernas aktiva pekare ändras inte.
+- Nio syntetiska tester passerar lokalt för komplett release, saknad kommun, dubblett/ogiltig kod, partial, idempotens, konflikt, pekarfel och oberoende kommunpekare.
+- Begränsning: lokal filesystem-referensmodell, metadata-only; ingen payload, Azure/Supabase, distribuerad samtidighet eller retention. CI-verifiering på PR återstår.
+- Exakt main-validator och kommunvis metadata-torrkörning har verifierats för pilot 2580/2582; se statusnotisen ovanför #955 i denna fil.
+- PR #957 innehåller separat nationell logisk datamodell och är fortfarande en egen öppen dokumentations-PR. Den ska granskas/mergas separat från denna implementation.
