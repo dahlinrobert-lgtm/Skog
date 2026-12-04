@@ -1,5 +1,15 @@
 ## 2026-12-04 – Lantmäteriet: exakt main-validator och kommunvis torrkörning verifierade
 
+- GitHub main-blobbar verifierade före körning: validator `673488a1cc2ad0e8804444abf5bb25f28de11492`, schema `84493dd2fa2054d99127de858975b0c6719b4aea`, publiceringsmodul `75bc811d08c4c2dd80633177d775a4c75361b177` och testfil `4051c0f61da10bca750b57f9e0006ca85f5c80c7`.
+- Exakt main-validator kördes read-only mot pilotpaketen: Luleå 2580 `complete`, 7 lager, 208 930 poster, outrett-relation 713/713; Boden 2582 `complete`, 7 lager, 113 839 poster, outrett-relation 501/501. Båda SQLite integrity `ok`; inga orphan eller olänkade nullreferenspolygoner.
+- Publiceringsmodellens 7 befintliga syntetiska tester passerade. Metadata-only torrkörning i temporär lokal katalog publicerade separata aktiva kommunmanifest för 2580/2582, med ZIP-SHA-256 och utan payload. Idempotent retry passerade; partial validation avvisades och aktiv version bevarades.
+- Detta är en lokal torrkörning av referensmodellen, inte Azure/Supabase eller nationell release. Ingen källpayload skrevs till beständig lagring.
+- Nästa steg: nationell release-manifestmodell och syntetiska tester som kräver fullständig kommunmängd, behåller föregående release vid ofullständighet och kontrollerar kommunversionernas integritet. Därefter stratifierad kommunanalys.
+
+---
+
+## 2026-12-04 – Lantmäteriet: exakt main-validator och kommunvis torrkörning verifierade
+
 - Validatorn från GitHub main verifierades byte-identiskt före körning: Git blob SHA-1 `673488a1cc2ad0e8804444abf5bb25f28de11492`. Schemafixture v1 verifierades med blob SHA-1 `84493dd2fa2054d99127de858975b0c6719b4aea`.
 - Exakt repository-validator kördes read-only mot de faktiska pilotpaketen. Luleå 2580: `complete`, 7 lager, 208 930 lagerposter, SQLite integrity `ok`, outrett-relation 713/713, noll orphan och noll orelaterade nullreferenspolygoner. Boden 2582: `complete`, 7 lager, 113 839 lagerposter, SQLite integrity `ok`, relation 501/501, noll orphan och noll orelaterade nullreferenspolygoner.
 - Validatorn rapporterar uttryckligen `geometry_validity_checked=false`; geometrivaliditet ingick alltså inte i denna körning.
