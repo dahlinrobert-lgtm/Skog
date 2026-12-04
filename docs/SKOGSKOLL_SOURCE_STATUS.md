@@ -344,3 +344,12 @@ Nästa steg är en separat begränsad batchhämtning med exakt ID-reconciliation
 - Modellen är lokal filesystem-prototyp med metadata-only manifest; den är inte Azure-/Supabase-adapter och lagrar ingen fastighets-payload.
 - Nio syntetiska tester passerade lokalt. PR-CI återstår.
 - PR #957 är en separat öppen dokumentations-PR för den nationella logiska datamodellen.
+
+
+## 2026-12-04 – Lantmäteriet: nationell pilot verifierad och release-prototyp tillagd
+
+- Exakt main-validator och schemafixture verifierades byte-identiskt före körning. Luleå 2580 och Boden 2582 passerade read-only: 7/7 lager, SQLite integrity `ok`, 208 930 respektive 113 839 lagerposter, outrett 713/713 respektive 501/501, noll orphan och noll orelaterade nullreferenspolygoner.
+- Exakt main-version av kommunvis metadata-publiceringsmodell kördes i isolerad torrkörning. Readback fungerade; partial avvisades; syntetiskt pekarfel bevarade tidigare aktiv kommunversion.
+- PR #958 innehåller nationell release-prototyp med nio syntetiska tester. Den binder en nationell manifestversion till en komplett lista av kommunversioner och källinventeringshash. Lokala tester passerar; GitHub PR-CI är ännu inte verifierad.
+- PR #957 innehåller separat nationell logisk datamodell och är fortfarande öppen.
+- Begränsning: ingen geometri-validitet i repository-validatorn; ingen import/payload, Azure-write, Supabase-publicering, retention eller kundvisning.
