@@ -1,3 +1,13 @@
+## 2026-12-04 – Lantmäteriet: nationell fastighetsmodell dokumenterad (PR-branch)
+
+- Efter PR [#956](https://github.com/dahlinrobert-lgtm/Skog/pull/956) är merge commit `b8265f646f2798986429b58bf90d9874aeb804e0` verifierad på main.
+- Nytt arkitekturdokument i denna PR-branch: [LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md](LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md). Det definierar målet som ett nationellt logiskt fastighetslager, med kommunpaket som käll-/uppdateringsenheter.
+- Modellen skiljer registerenhetsidentitet, källfeatures, relationen mellan identitet och representation samt nationell release. Den bevarar de sju källagren, flera polygoner per referens, nullreferenser, kommunöverskridande objekt och källproveniens.
+- Föreslår immutable nationellt release-manifest som listar en godkänd kommunversion per förväntad kommun. Detta är design, inte implementation; nuvarande publiceringskod hanterar endast kommunvis lokal metadata-publicering.
+- Nästa steg: verifierad main-validator-körning mot pilotpaketen, read-only identitets-/relationsanalys och syntetisk testmodell för nationell release. Ingen import, Azure-write, Supabase-publicering, retention, schemaläggning eller kundvisning.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: PR #955 mergad och push-CI verifierad
 
 - PR [#955](https://github.com/dahlinrobert-lgtm/Skog/pull/955) är mergad till main; merge commit `c83f1c803f122c2c3fc3ffce08f20ea22c0f9071`.
