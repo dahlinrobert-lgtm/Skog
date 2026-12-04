@@ -1,3 +1,13 @@
+## 2026-12-04 – Lantmäteriet: kommunvis publiceringsmodell mergad
+
+- PR [#953](https://github.com/dahlinrobert-lgtm/Skog/pull/953) är mergad till main.
+- PR-CI är verifierad grön: Lantmäteriet GeoPackage validation [#47420770384](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47420770384), Snapshot storage [#47420770470](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47420770470) och Customer UI [#47420770365](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47420770365).
+- Syntetisk lokal filesystem-modell och sju regressionstester finns i main. Den bevarar tidigare aktiv kommunversion vid partial validering eller misslyckad pekarväxling och håller kommunpekare oberoende.
+- Modellen är inte en produktionsadapter, lagrar inga fastighetsdata och verifierar inte Azure/Supabase eller distribuerad samtidighet.
+- Nästa steg: direkt körning av repository-validatorn mot de faktiska pilotpaketen 2580/2582, följt av read-only torrkörning. Ingen import, Azure-write, schemaläggning eller kundvisning.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: lokal validatoruppföljning och syntetisk publiceringsmodell
 
 - PR #952 är mergad. De tre statusdokumenten har lästs från main inför fortsatt arbete.
