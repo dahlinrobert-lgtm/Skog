@@ -1,3 +1,14 @@
+## 2026-12-04 – Lantmäteriet: read-only efterkontroll av pilotpaket efter PR #951
+
+- PR [#951](https://github.com/dahlinrobert-lgtm/Skog/pull/951) är mergad till main; merge commit `4673a35ccf035bd309749caf2d38335a5e28a482`. PR-CI: Lantmäteriet GeoPackage tests, Customer UI tests och Snapshot storage tests avslutades med success på PR-head.
+- Efter merge har de uppladdade ZIP-paketen för Luleå (2580) och Boden (2582) kontrollerats read-only i en separat kontroll som återger validatorns centrala kontroller: ZIP CRC, exakt ett GPKG i arkivroten, SQLite integrity, sju lager, data-/geometrimetadata och outrett-relationen. Båda paketen passerade.
+- Lagerantal: Luleå 208 930, Boden 113 839. Outrett-relationer: 713/713 respektive 501/501; noll orphan och noll nullreferenspolygoner utan relation.
+- **Verifieringsgräns:** den mergade Python-validatorn har ännu inte körts direkt som repository-script mot paketen; körningen gjordes som oberoende read-only kontroll med motsvarande centrala SQL-/ZIP-invarianter. Den fullständiga fältordnings-/datatypsjämförelsen och geometri-validitetskontrollen kommer från tidigare manuella pilotkontroller.
+- Nästa tekniska steg: kör repository-scriptet direkt mot båda paketen i en miljö där main-filerna och uppladdningarna finns samtidigt. Därefter komplettera en isolerad syntetisk import/publiceringsmodell med atomisk kommunvis publicering och rollback till senaste godkända version. Ingen Azure-write, Supabase-tabell, schemaläggning eller kundpublicering.
+- Rättighetsgrindar kvarstår: skriftligt besked om bolagsövertagande och permanent historik; GDPR-roller, rättslig grund, dataminimering och gallring; CC BY-attribution och rådataexportspärr. Beslut LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor, inte OAPIF.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: Luleå/Boden-pilot validerad, read-only validator i PR
 
 - Luleå (2580) och Boden (2582) har kontrollerats från faktiska kommunvisa ZIP/GeoPackage-paket. ZIP CRC och SQLite `PRAGMA integrity_check` passerade för båda.
