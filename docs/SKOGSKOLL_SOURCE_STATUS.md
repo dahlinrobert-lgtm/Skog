@@ -1,3 +1,14 @@
+## 2026-12-04 – Lantmäteriet: exakt main-validator och kommunvis torrkörning verifierade
+
+- Exakt main-validator verifierades byte-identiskt (Git blob SHA-1 `673488a1cc2ad0e8804444abf5bb25f28de11492`) och schemafixture v1 (SHA-1 `84493dd2fa2054d99127de858975b0c6719b4aea`).
+- Luleå 2580 passerade: 7/7 lager, 208 930 lagerposter, SQLite integrity `ok`, outrett-relation 713/713, inga orphan eller orelaterade nullreferenspolygoner.
+- Boden 2582 passerade: 7/7 lager, 113 839 lagerposter, SQLite integrity `ok`, relation 501/501, inga orphan eller orelaterade nullreferenspolygoner.
+- Exakt main-version av kommunvisa metadata-publiceringsmodulen verifierades (SHA-1 `75bc811d08c4c2dd80633177d775a4c75361b177`). Isolerad torrkörning publicerade och läste tillbaka varsitt manifest med rätt ZIP SHA-256. Partial-validering avvisades och syntetiskt pekarfel bevarade föregående aktiva version.
+- Validatorn kontrollerar inte geometri-validitet; den är fortsatt separat evidens. Ingen payload lagrades och ingen import/publicering till Azure eller Supabase genomfördes.
+- Nästa steg: syntetisk nationell release-modell med strikt komplett kommunmängd och bevarande av föregående nationella release vid fel.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: nationell fastighetsmodell under design (PR-branch)
 
 - Arkitekturdokumentet [LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md](LANTMATERIET_NATIONAL_CADASTRAL_MODEL.md) beskriver ett nationellt logiskt lager där kommunpaket är källans uppdateringsenheter.
