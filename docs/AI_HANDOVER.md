@@ -1,3 +1,17 @@
+## 2026-12-04 – Lantmäteriet: Luleå/Boden-pilot validerad, read-only validator i PR
+
+- Luleå (2580) och Boden (2582) har kontrollerats från faktiska kommunvisa ZIP/GeoPackage-paket. ZIP CRC och SQLite `PRAGMA integrity_check` passerade för båda.
+- Samtliga sju lager, fältordningar och deklarerade datatyper matchar mellan kommunerna och nationella `gpkg_layer_inventory.csv`. Sex spatiala lager har EPSG:3006; `outrettomradesinformation` är attributdata utan geometri.
+- Alla geometrier i de sex spatiala lagren var giltiga, icke-tomma och icke-null i båda paketen. Detta är inte topologisk eller juridisk gränsvalidering.
+- Outrett-relationen `outrettomradesinformation.registerenhetsomradesytaid -> registerenhetsomradesyta.fid` är komplett: 713/713 i Luleå och 501/501 i Boden; inga orphan- eller orelaterade nullreferenspolygoner.
+- Luleå: 208 930 lagerposter. Boden: 113 839. Antalen är lagerposter, inte unika fastigheter. Luleå har 33 886 polygoner med registerenhetsreferens, 26 038 unika referenser och 2 409 referenser med flera polygoner.
+- Kommunöverskridande kommunkoder förekommer i båda paketen och ska bevaras; leveranskommun får inte användas som automatiskt filter. Checksummor och detaljer finns i [pilotrapporten](LANTMATERIET_FASTIGHETSINDELNING_PILOT.md).
+- PR-branch `feat/lantmateriet-gpkg-pilot-validator` innehåller schemafixture v1, read-only ZIP/GeoPackage-validator och syntetiska tester. Validatorn kontrollerar ZIP CRC, SQLite integrity, lager/schema/CRS och outrett-relationen. Den utför ingen import/publicering och kontrollerar inte geometri-validitet.
+- **Nästa konkreta steg:** kör PR-CI och verifiera validatorn mot båda verkliga pilotpaketen. Därefter komplettera syntetiska tester för kommunvis atomisk publicering/bevarande av senaste godkända version och gör en lokal torrkörning. Ingen Azure-write, Supabase-tabell, schemaläggning eller kundpublicering.
+- Rättighetsgrindarna kvarstår: GDPR-roller/rättslig grund/gallring, CC BY-attribution, spärr mot rådataexport, bolagsövertagande och separat bedömning av permanent historik. Beslut LM2026/171968 gäller inte OAPIF.
+
+---
+
 ## 2026-12-04 – Lantmäteriet beviljar Fastighetsindelning Nedladdning, vektor (ärende LM2026/171968)
 
 - Geotorget visar leveransstatus **Lyckad**, orderstatus **AVSLUTAD**, typ **Behörighet**, avgift **0,00 kr** och beslutsdatum **2026-12-04**. Beslut: **Bifall**, ändamål 2 § 4 p. lagen om fastighetsregister (fastighetsförvaltning, byggande eller liknande åtgärd).
@@ -10,7 +24,7 @@
 - Behörigheten är kopplad till den beviljade ansökan/kontot. Det är inte verifierat att ett framtida aktiebolag automatiskt kan överta beslutet eller åtkomsten. Begär skriftligt besked innan bolagsövergång.
 - Skilj denna produkt från **Fastighetsindelning Direkt (OAPIF)**. Beslutet för Nedladdning, vektor ska inte automatiskt appliceras på OAPIF eller andra Lantmäterietprodukter. Ortnamn- och kommun/län/rike-orderna har egna beslut/villkor.
 - Evidens och detaljerad användningsmatris: [rättighetsgranskning 2026-12-04](source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md) och [rättighets- och begränsningsmatris](rights-and-restrictions-matrix.md).
-- **Nästa konkreta steg:** (1) få skriftligt besked om aktiebolagsövertagande/ny ansökan, (2) verifiera faktisk levererad fil, format, innehåll och checksumma innan import, (3) dokumentera GDPR-roller, rättslig grund, dataminimering och gallring, (4) implementera CC BY-attribution och spärr mot rådataexport, (5) håll permanent historiskt råarkiv separat tills dess omfattning är klarlagd.
+- **Kvarstående rättighetssteg:** (1) få skriftligt besked om aktiebolagsövertagande/ny ansökan, (2) dokumentera GDPR-roller, rättslig grund, dataminimering och gallring, (3) implementera CC BY-attribution och spärr mot rådataexport, (4) håll permanent historiskt råarkiv separat tills dess omfattning är klarlagd. Pilotpaketen 2580/2582 är fil- och strukturverifierade; full nationell import är inte genomförd.
 
 ---
 

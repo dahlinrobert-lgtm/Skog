@@ -200,10 +200,27 @@ Före verklig automatiserad import ska lagringsperiod, gallring, personuppgiftsm
 
 ## 11. Nästa tekniska steg
 
-1. Ta fram en liten, versionsstyrd schemafixture från de två pilotkommunernas faktiska GeoPackage-filer.
-2. Implementera read-only parser-/validatorstester för schema, CRS, tomma lager, identitetsfält och specialfall.
-3. Lägg till syntetiska tester för kommunvis atomisk publicering och bevarande av senaste godkända version vid fel.
-4. Genomför Luleå/Boden-pilot lokalt utan Azure-write eller kundpublicering.
-5. Uppdatera denna design med observerade resultat innan någon nationell import aktiveras.
+1. Slutför och kör den read-only validator som introduceras i separat branch mot båda pilotpaketen.
+2. Verifiera syntetiska regressionstester för schemaavvikelse, felaktig outrett-relation, saknade lager, extra GeoPackage-medlem och tomma lager.
+3. Komplettera med kommunvis atomisk publiceringsmodell och tester som bevarar senaste godkända version vid fel.
+4. Genomför därefter en kontrollerad lokal torrkörning med båda pilotkommunerna.
+5. Utöka till ett stratifierat kommunurval innan nationell torrkörning planeras.
 
-**Ingen produktionskod, Azure-resurs, Supabase-tabell, kundvy eller schemalagd import skapas av detta dokument.**
+**Ingen Azure-write, Supabase-tabell, kundvy eller schemalagd import aktiveras av pilotvalideringen.**
+
+
+## 12. Genomförd pilot – Luleå och Boden (2026-12-04)
+
+Båda pilotpaketen har genomgått read-only kontroll. Resultaten finns i [pilotrapporten](LANTMATERIET_FASTIGHETSINDELNING_PILOT.md).
+
+- ZIP CRC och GeoPackage SQLite integrity godkändes för båda paketen.
+- Samtliga sju lager, fältordningar och deklarerade datatyper matchar mellan kommunerna och den nationella lagerinventeringen.
+- Sex spatiala lager använder EPSG:3006; attributlagret saknar geometri.
+- Samtliga lästa geometrier i de sex spatiala lagren var giltiga, icke-tomma och icke-null i båda paketen.
+- Outrett-relationen via `registerenhetsomradesytaid` till `registerenhetsomradesyta.fid` var komplett: 713/713 i Luleå och 501/501 i Boden.
+- Flera polygoner per registerenhetsreferens förekommer i båda kommunerna.
+- Kommunöverskridande kommunkoder förekommer och måste bevaras; leveranskommun är inte ett filter för attributens kommunkod.
+
+En schemafixture v1 och en read-only ZIP/GeoPackage-validator med syntetiska tester har lagts till i separat PR-branch. Validatorn kontrollerar inte geometrisk giltighet; den kontrollen genomfördes separat med GeoPandas/Pyogrio på de två faktiska pilotpaketen.
+
+**Gräns:** ingen import, Azure-skrivning, Supabase-tabell, kundpublicering eller schemaläggning har genomförts.

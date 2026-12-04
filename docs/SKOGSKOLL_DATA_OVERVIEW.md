@@ -1,3 +1,14 @@
+## 2026-12-04 – Lantmäteriet: pilotpaket 2580/2582 verifierade
+
+- Luleå (2580) och Boden (2582) har lästs från faktiska ZIP/GeoPackage-leveranser i read-only-kontroll. ZIP CRC och SQLite integrity passerade; samtliga sju lager matchar schema och feature counts i nationell lagerinventering.
+- Samtliga sex spatiala lager använder EPSG:3006 och samtliga geometrier var giltiga, icke-tomma och icke-null i båda pilotpaketen. Topologi och juridisk gränsriktighet är inte verifierade.
+- Luleå omfattar 208 930 lagerposter och Boden 113 839. Detta är lagerobjekt, inte unika fastigheter.
+- Outrett-attributtabellen relaterar till polygoner med `registerenhetsomradesytaid -> registerenhetsomradesyta.fid`. Samtliga 713 relationer i Luleå och 501 i Boden matchar exakt.
+- Flera polygoner kan tillhöra samma registerenhetsreferens. Kommunöverskridande kommunkoder förekommer; leveranskommun och attributens kommunkod måste hållas isär.
+- Se [pilotrapporten](LANTMATERIET_FASTIGHETSINDELNING_PILOT.md). Schemafixture och read-only validator utvecklas i separat PR. Ingen import eller publicering har genomförts.
+
+---
+
 ## 2026-12-04 – Lantmäteriet Fastighetsindelning: beviljat beslut och datagränser
 
 - **Produkt:** Fastighetsindelning Nedladdning, vektor. **Ärende:** LM2026/171968. Geotorget visar beslut Bifall 2026-12-04, leveransstatus Lyckad och orderstatus AVSLUTAD. Avgift: 0,00 kr.
@@ -9,7 +20,7 @@
 - **Historik:** ansökan anger lagring, men beslutet anger inte obegränsad retention eller ett fristående permanent rådataarkiv. Långtidsbevarande ska prövas separat mot nödvändighet, ändamål och GDPR.
 - **Bolag:** beslutet är knutet till den beviljade ansökan/kontot. Övertagande av ett framtida aktiebolag är inte bekräftat och ska klarläggas skriftligen.
 - **Produktgräns:** detta är inte samma produkt som Fastighetsindelning Direkt (OAPIF). Beviljandet får inte automatiskt kopieras till OAPIF, bakgrundskartor eller andra Lantmäterietprodukter.
-- **Teknisk status:** Geotorgets leveransstatus är Lyckad, men denna ändring verifierar inte att filerna har hämtats lokalt, att filformat/CRS/attribut är kontrollerade eller att data har importerats. Ingen import eller kundpublicering genomförs här.
+- **Teknisk status:** Luleå- och Bodenpaketen har nu verifierats avseende ZIP-integritet, GeoPackage-läsbarhet, lager/schema, feature counts, CRS och geometri-validitet. Ingen import, Azure-lagring eller kundpublicering har genomförts.
 - Se [rättighetsgranskning 2026-12-04](source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md) och [rättighets- och begränsningsmatris](rights-and-restrictions-matrix.md).
 
 ---

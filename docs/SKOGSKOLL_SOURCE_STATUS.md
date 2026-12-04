@@ -1,3 +1,15 @@
+## 2026-12-04 – Lantmäteriet: Luleå/Boden-pilot verifierad
+
+- Read-only verifiering av kommunpaketen 2580 och 2582: ZIP CRC, SQLite integrity, sju lager, fältordning/datatyper och feature counts mot nationell lagerinventering godkända.
+- Samtliga sex spatiala lager använder EPSG:3006. Alla lästa geometrier i dessa lager var giltiga, icke-tomma och icke-null. Detta ersätter inte topologisk eller juridisk gränsgranskning.
+- Outrett-relationen via `registerenhetsomradesytaid -> registerenhetsomradesyta.fid` är komplett i båda kommunerna: 713/713 respektive 501/501.
+- Kommunöverskridande kommunkoder förekommer i båda leveranserna och ska bevaras; leveranskommun får inte användas som ett automatiskt innehållsfilter.
+- Pilotrapport: [LANTMATERIET_FASTIGHETSINDELNING_PILOT.md](LANTMATERIET_FASTIGHETSINDELNING_PILOT.md).
+- Separat PR-branch lägger till schemafixture v1 och read-only validator med syntetiska tester. Ingen import, Azure-write, Supabase-tabell, schemaläggning eller kundvisning har aktiverats.
+- Nästa steg: verifiera PR-CI och kör validatorn mot de två faktiska pilotpaketen; därefter lokal torrkörning. Rättighets- och GDPR-grindar kvarstår.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: Fastighetsindelning Nedladdning, vektor beviljad
 
 - Geotorget order/ärende **LM2026/171968**: beslut **Bifall** 2026-12-04, leveransstatus **Lyckad**, orderstatus **AVSLUTAD**, behörighet, avgift 0,00 kr. Beslutsändamål: 2 § 4 p. lagen om fastighetsregister. Geografiskt område enligt ansökan: hela Sverige.
@@ -8,7 +20,7 @@
 - Ansökan anger att rådata inte ska erbjudas som fristående nedladdningsprodukt eller vidareförsäljas. Kundpresentation av härledda resultat via registrerade användares kartor/analyser/bevakningsfunktioner ingår i ansökan.
 - Permanent historisk lagring/bevarandetid är inte uttryckligen obegränsat godkänd. Bedöm retention och historik separat enligt nödvändighet och GDPR. Framtida aktiebolags övertagande av behörigheten är inte bekräftat.
 - **Avgränsning:** beslutet avser **Fastighetsindelning Nedladdning, vektor**, inte automatiskt **Fastighetsindelning Direkt (OAPIF)** eller andra produkter. Separata produktposter och beslut ska behållas.
-- Se [rättighetsgranskning](source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md) och [rättighetsmatris](rights-and-restrictions-matrix.md). Nästa steg: bolagsfrågan skriftligen, fil-/formatverifiering, GDPR- och gallringsbedömning samt implementering av attribution och rådataexportspärr.
+- Se [rättighetsgranskning](source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md), [rättighetsmatris](rights-and-restrictions-matrix.md) och [pilotrapport](LANTMATERIET_FASTIGHETSINDELNING_PILOT.md). Fil- och strukturkontroll är genomförd för pilotkommunerna 2580/2582; GDPR-/gallringsbedömning, attribution/rådataexportspärr och bolagsfrågan återstår.
 
 ---
 
