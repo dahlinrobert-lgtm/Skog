@@ -78,6 +78,13 @@ class NationalReleaseStore:
             raise ValueError("active national manifest municipality set is invalid")
         if manifest.get("expected_municipality_count") != len(members):
             raise ValueError("active national manifest member count mismatch")
+        codes_digest = hashlib.sha256(
+            _canonical_json({"municipality_codes": codes})
+        ).hexdigest()
+        if manifest.get("expected_municipality_codes_sha256") != codes_digest:
+            raise ValueError("active national manifest municipality-list checksum mismatch")
+        if not isinstance(manifest.get("source_inventory_sha256"), str) or not _SHA256.fullmatch(manifest["source_inventory_sha256"]):
+            raise ValueError("active national manifest has invalid source inventory SHA-256")
         if manifest.get("status") != "complete":
             raise ValueError("active national manifest is not complete")
         return manifest
@@ -87,9 +94,12 @@ class NationalReleaseStore:
         *,
         release_id: str,
         expected_municipality_codes: Sequence[str],
+        source_inventory_sha256: str,
     ) -> dict[str, Any]:
         if not isinstance(release_id, str) or not _TOKEN.fullmatch(release_id):
             raise ValueError("release_id must be a safe path token")
+        if not isinstance(source_inventory_sha256, str) or not _SHA256.fullmatch(source_inventory_sha256):
+            raise ValueError("source_inventory_sha256 must be a lowercase SHA-256 hex digest")
         if isinstance(expected_municipality_codes, (str, bytes)):
             raise ValueError("expected_municipality_codes must be a sequence of codes")
         codes = list(expected_municipality_codes)
@@ -128,7 +138,11 @@ class NationalReleaseStore:
         manifest = {
             "release_id": release_id,
             "status": "complete",
+            "source_inventory_sha256": source_inventory_sha256,
             "expected_municipality_count": len(codes),
+            "expected_municipality_codes_sha256": hashlib.sha256(
+                _canonical_json({"municipality_codes": codes})
+            ).hexdigest(),
             "members": members,
         }
         manifest_bytes = _canonical_json(manifest) + b"\n"
