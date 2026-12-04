@@ -353,3 +353,10 @@ Nästa steg är en separat begränsad batchhämtning med exakt ID-reconciliation
 - PR #958 innehåller nationell release-prototyp med nio syntetiska tester. Den binder en nationell manifestversion till en komplett lista av kommunversioner och källinventeringshash. Lokala tester passerar; GitHub PR-CI är ännu inte verifierad.
 - PR #957 innehåller separat nationell logisk datamodell och är fortfarande öppen.
 - Begränsning: ingen geometri-validitet i repository-validatorn; ingen import/payload, Azure-write, Supabase-publicering, retention eller kundvisning.
+
+
+## 2026-12-04 – Lantmäteriet: nationell 290-kommuners kompletthetsgrind
+
+- Lagerinventeringen innehåller 2 030 rader, 290 unika kommunkoder och exakt sju lager per kommun. Filens SHA-256: `6648820c7463d194ace63f9a4d15ad2d836d83f1a2e464f6854d3ff886b9000e`.
+- Den nationella release-prototypen testades med hela 290-kodslistan men bara två aktiva pilotkommuner. Publiceringen stoppades vid saknad kommun 0114 och ingen nationell active-pekare skapades.
+- Resultatet visar att prototypen inte publicerar en ofullständig nationell täckning. Det är inte en nationell release; 288 kommunversioner återstår i testunderlaget.
