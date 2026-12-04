@@ -4191,3 +4191,11 @@ Inventeringen använde `returnIdsOnly=true`, `returnGeometry=false`. Den är ett
 - Teknisk design för framtida import dokumenteras i [LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md](LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md). Rekommendationen är att upptäcka ändrade kommunpaket via STAC och validera/publicera hela kommunen atomiskt. En 10-procentsrotation av registerenheter rekommenderas inte.
 - Designen håller registerenhetsreferens, objektidentitet och källfeatures åtskilda; bevarar flera polygoner per registerenhet; och behandlar punkt-, linje-, samfällighets- och outredda objekt separat.
 - Ingen import, Azure-lagring, historisk rådataretention eller kundvisning har aktiverats. Rättighets- och GDPR-grindar i beslut LM2026/171968 gäller fortsatt.
+
+## 2026-12-04 – Lantmäteriet: nationellt release-manifest (syntetisk modell)
+
+- En ny lokal referensmodell i PR-branch sammanställer kommunvisa aktiva manifest till en nationell release.
+- Varje release listar en komplett kommunversion per förväntad kommunkod och registrerar både källinventeringens SHA-256 och hash av den sorterade kommunkodslistan.
+- Källpaketens geometrier/attribut kopieras inte in i release-manifestet. Manifestet innehåller enbart metadata och referenser till kommunversioner.
+- Release kräver komplett kommununderlag. Ofullständig kommunmängd, dubbletter och partial-validering ska inte kunna ersätta aktiv nationell release.
+- Detta är inte en produktionslagring eller nationell import. PR-CI återstår.
