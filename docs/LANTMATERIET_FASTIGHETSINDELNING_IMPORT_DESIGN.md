@@ -1,3 +1,16 @@
+## 13. Syntetisk kommunvis publiceringsmodell – referens, ej produktionsadapter
+
+En separat referensimplementation finns i `scripts/lantmateriet_municipal_publication.py`, med regressionstester i `tests/test_lantmateriet_municipal_publication.py`.
+
+- Publiceringsenheten är en kommun. Varje kommun har en egen aktiv pekare.
+- En publicering kräver valideringsstatus `complete`, giltig källhash, schema-version och säkra identiteter.
+- Ett immutable versionsmanifest byggs i en temporär katalog och flyttas till sin slutliga versionssökväg innan aktiv pekare uppdateras.
+- Aktiv pekare skrivs temporärt, flush/fsync:as och ersätts med atomisk `os.replace`. Detta är modellens commit-gräns.
+- Fel före pekarväxling lämnar föregående aktiva version orörd. En ny men oaktiverad version kan bli kvar för separat diagnostik.
+- Samma versions-ID får bara återanvändas med identiskt manifest. Uppdatering av en kommun ändrar inte andra kommuners pekare.
+
+**Viktiga begränsningar:** modellen lagrar endast syntetiska metadata, inte ZIP/GPKG eller fastighetsdata. Den använder lokalt filsystem och förutsätter en skrivare per kommun. Den bevisar inte Azure Blob-/Supabase-atomik, distribuerad samtidighet, transaktion över flera kommuner eller produktionsretention. Ingen import, schemaläggning, Azure-write eller kundvisning följer av modellen.
+
 # Lantmäteriet Fastighetsindelning Nedladdning, vektor – nationell importdesign
 
 **Status:** Designförslag, inte produktionsimplementation  
