@@ -9944,7 +9944,7 @@
     "decision_date": "",
     "municipality": "Gotland",
     "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5551071",
-    "handling_count": 32,
+    "handling_count": 35,
     "evidence_score": 4,
     "priority": "planning_or_procurement",
     "reasons": [],
@@ -10316,6 +10316,39 @@
         "handling_number": "2773-2026-33",
         "title": "Information om förlängning av handläggningstid",
         "date": "2026-11-06",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2773-2026-34",
+        "title": "Begäran om komplettering",
+        "date": "2026-11-19",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2773-2026-35",
+        "title": "Förfrågan om förlängd svarstid till begäran om komplettering",
+        "date": "2026-11-26",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2773-2026-36",
+        "title": "Förlängd svarstid till begäran om komplettering",
+        "date": "2026-11-26",
         "sender_recipient": "Personuppgift",
         "classes": [
           "other"
@@ -15838,6 +15871,172 @@
   },
   {
     "diary": "Länsstyrelsen i Gotlands län",
+    "diary_number": "2354-2026",
+    "title": "Tillsyn av vattenverksamhet på fastighet Sanda Stora Varbos 1:7",
+    "status": "Handläggning",
+    "registered_date": "2026-06-04",
+    "decision_date": "",
+    "municipality": "Gotland",
+    "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5518410",
+    "handling_count": 12,
+    "evidence_score": 3,
+    "priority": "planning_or_procurement",
+    "reasons": [
+      "Uppföljning/redovisning nämns: Tjänsteanteckning vid besiktning_tillsyn(3177-2025-28) (1) (1/1)"
+    ],
+    "handlings": [
+      {
+        "handling_number": "2354-2026-1",
+        "title": "Start av ärende",
+        "date": "2026-06-04",
+        "sender_recipient": "Länsstyrelsen Gotlands län",
+        "classes": [
+          "administrative"
+        ],
+        "matched_rules": [
+          "administrative"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-2",
+        "title": "Tillsyn Björkhaga 2026-05-06",
+        "date": "2026-05-06",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-3",
+        "title": "Begäran om yttrande",
+        "date": "2026-06-05",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "opinion"
+        ],
+        "matched_rules": [
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-4",
+        "title": "Meddelande om problem med igensatt trumma",
+        "date": "2026-07-09",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-5",
+        "title": "Information platsbesök",
+        "date": "2026-09-18",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-6",
+        "title": "Yttrande(3177-2025-23) (1/6)",
+        "date": "2026-07-03",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "opinion"
+        ],
+        "matched_rules": [
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-7",
+        "title": "Svar på er fråga om trumma och överfart",
+        "date": "2026-10-02",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-8",
+        "title": "Yttrande(3177-2025-23.1) (1/1)",
+        "date": "2026-07-03",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "opinion"
+        ],
+        "matched_rules": [
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-9",
+        "title": "Synpunkter från samfällighet angående bron och trumman",
+        "date": "2026-10-08",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "opinion"
+        ],
+        "matched_rules": [
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-10",
+        "title": "Föreläggande att ta bort trumma och överfart",
+        "date": "2026-10-13",
+        "sender_recipient": "Björkhaga Bad & Pool AB",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-11",
+        "title": "Tjänsteanteckning vid samtal",
+        "date": "2026-11-04",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "administrative"
+        ],
+        "matched_rules": [
+          "administrative"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "2354-2026-12",
+        "title": "Tjänsteanteckning vid besiktning_tillsyn(3177-2025-28) (1) (1/1)",
+        "date": "2026-09-22",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "follow_up",
+          "administrative"
+        ],
+        "matched_rules": [
+          "follow_up",
+          "administrative"
+        ],
+        "classification_version": "1.0.0"
+      }
+    ]
+  },
+  {
+    "diary": "Länsstyrelsen i Gotlands län",
     "diary_number": "3303-2024",
     "title": "Begäran om yttrande över ansökan om tillstånd till täkt av berg- och vattenverksamhet",
     "status": "Handläggning",
@@ -16034,12 +16233,12 @@
     "diary": "Länsstyrelsen i Gotlands län",
     "diary_number": "4109-2026",
     "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Fårösund, Gotland kommun",
-    "status": "Handläggning",
+    "status": "Avslutat",
     "registered_date": "2026-10-10",
-    "decision_date": "",
+    "decision_date": "2026-12-03",
     "municipality": "Gotland",
     "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5645840",
-    "handling_count": 10,
+    "handling_count": 11,
     "evidence_score": 3,
     "priority": "planning_or_procurement",
     "reasons": [],
@@ -16159,6 +16358,122 @@
         ],
         "matched_rules": [
           "notification"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4109-2026-11",
+        "title": "Beslut om bifall med villkor",
+        "date": "2026-12-03",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      }
+    ]
+  },
+  {
+    "diary": "Länsstyrelsen i Gotlands län",
+    "diary_number": "4918-2026",
+    "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
+    "status": "Handläggning",
+    "registered_date": "2026-11-20",
+    "decision_date": "",
+    "municipality": "",
+    "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5696621",
+    "handling_count": 7,
+    "evidence_score": 3,
+    "priority": "planning_or_procurement",
+    "reasons": [],
+    "handlings": [
+      {
+        "handling_number": "4918-2026-1",
+        "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
+        "date": "2026-11-20",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "notification"
+        ],
+        "matched_rules": [
+          "notification"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4918-2026-2",
+        "title": "Information om anmälningsavgift",
+        "date": "2026-11-23",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4918-2026-3",
+        "title": "Information om inkommen anmälan och förenklad delgivning",
+        "date": "2026-11-23",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "notification"
+        ],
+        "matched_rules": [
+          "notification"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4918-2026-4",
+        "title": "Anmälan om vattenverksamhet för kännedom och eventuella synpunkter",
+        "date": "2026-11-23",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "notification",
+          "opinion"
+        ],
+        "matched_rules": [
+          "notification",
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4918-2026-5",
+        "title": "Yttrande över remiss",
+        "date": "2026-11-24",
+        "sender_recipient": "Region Gotland",
+        "classes": [
+          "opinion"
+        ],
+        "matched_rules": [
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4918-2026-6",
+        "title": "Begäran om komplettering",
+        "date": "2026-11-25",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4918-2026-7",
+        "title": "Tjänsteanteckning om svarstid till begäran om komplettering",
+        "date": "2026-11-25",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "administrative"
+        ],
+        "matched_rules": [
+          "administrative"
         ],
         "classification_version": "1.0.0"
       }
@@ -27073,6 +27388,61 @@
     ]
   },
   {
+    "diary": "Länsstyrelsen i Gotlands län",
+    "diary_number": "4753-2026",
+    "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
+    "status": "Handläggning",
+    "registered_date": "2026-11-11",
+    "decision_date": "",
+    "municipality": "",
+    "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5685585",
+    "handling_count": 3,
+    "evidence_score": 2,
+    "priority": "planning_or_procurement",
+    "reasons": [],
+    "handlings": [
+      {
+        "handling_number": "4753-2026-1",
+        "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
+        "date": "2026-11-11",
+        "sender_recipient": "Gotlands Elnät AB",
+        "classes": [
+          "notification"
+        ],
+        "matched_rules": [
+          "notification"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4753-2026-2",
+        "title": "Bekräftelse av anmälan",
+        "date": "2026-12-04",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "notification"
+        ],
+        "matched_rules": [
+          "notification"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4753-2026-3",
+        "title": "Anmäld vattenverksamhet för kännedom och eventuella synpunkter_ dnr 4753-26",
+        "date": "2026-12-04",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "opinion"
+        ],
+        "matched_rules": [
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
+      }
+    ]
+  },
+  {
     "diary": "Länsstyrelsen i Gävleborgs län",
     "diary_number": "2235-2026",
     "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Eskösundet, Gävle kommun",
@@ -34321,12 +34691,12 @@
     "diary": "Länsstyrelsen i Västmanlands län",
     "diary_number": "5868-2026",
     "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Mälaren, Västerås kommun",
-    "status": "Handläggning",
+    "status": "Avslutat",
     "registered_date": "2026-10-11",
-    "decision_date": "",
+    "decision_date": "2026-11-23",
     "municipality": "Västerås",
     "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5646273",
-    "handling_count": 6,
+    "handling_count": 9,
     "evidence_score": 2,
     "priority": "planning_or_procurement",
     "reasons": [],
@@ -34394,6 +34764,41 @@
         "handling_number": "5868-2026-6",
         "title": "Komplettering med information om utförande mm",
         "date": "2026-10-29",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "5868-2026-7",
+        "title": "Yttrande från Västerås kommun.",
+        "date": "2026-11-13",
+        "sender_recipient": "Västerås kommun",
+        "classes": [
+          "opinion"
+        ],
+        "matched_rules": [
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "5868-2026-8",
+        "title": "Beslut om bifall med villkor",
+        "date": "2026-11-23",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "5868-2026-9",
+        "title": "Meddelande om mottaget beslut.",
+        "date": "2026-11-26",
         "sender_recipient": "Personuppgift",
         "classes": [
           "other"
@@ -53884,7 +54289,7 @@
     "decision_date": "",
     "municipality": "",
     "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5673536",
-    "handling_count": 5,
+    "handling_count": 6,
     "evidence_score": 1,
     "priority": "planning_or_procurement",
     "reasons": [],
@@ -53945,6 +54350,17 @@
         ],
         "matched_rules": [],
         "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4549-2026-6",
+        "title": "Påminnelse om begäran om komplettering",
+        "date": "2026-11-30",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
       }
     ]
   },
@@ -53957,7 +54373,7 @@
     "decision_date": "",
     "municipality": "",
     "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5674308",
-    "handling_count": 1,
+    "handling_count": 3,
     "evidence_score": 1,
     "priority": "planning_or_procurement",
     "reasons": [],
@@ -53974,6 +54390,30 @@
           "notification"
         ],
         "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4560-2026-2",
+        "title": "bekräftelse av inkommet ärende och information om avgift och förenklad delgivning",
+        "date": "2026-12-04",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4560-2026-3",
+        "title": "Anmäld vattenverksamhet för kännedom och eventuella synpunkter_ dnr 4560-26",
+        "date": "2026-12-04",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "opinion"
+        ],
+        "matched_rules": [
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
       }
     ]
   },
@@ -53986,7 +54426,7 @@
     "decision_date": "",
     "municipality": "",
     "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5682669",
-    "handling_count": 1,
+    "handling_count": 4,
     "evidence_score": 1,
     "priority": "planning_or_procurement",
     "reasons": [],
@@ -54003,33 +54443,39 @@
           "notification"
         ],
         "classification_version": "1.0.0"
-      }
-    ]
-  },
-  {
-    "diary": "Länsstyrelsen i Gotlands län",
-    "diary_number": "4753-2026",
-    "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
-    "status": "Handläggning",
-    "registered_date": "2026-11-11",
-    "decision_date": "",
-    "municipality": "",
-    "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5685585",
-    "handling_count": 1,
-    "evidence_score": 1,
-    "priority": "planning_or_procurement",
-    "reasons": [],
-    "handlings": [
+      },
       {
-        "handling_number": "4753-2026-1",
-        "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
-        "date": "2026-11-11",
-        "sender_recipient": "Gotlands Elnät AB",
+        "handling_number": "4712-2026-3",
+        "title": "Begäran om förklaring",
+        "date": "2026-11-19",
+        "sender_recipient": "Personuppgift",
         "classes": [
-          "notification"
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4712-2026-5",
+        "title": "Begäran om förklaring (1)",
+        "date": "2026-11-19",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4712-2026-6",
+        "title": "Tjänsteanteckning vid samtal",
+        "date": "2026-11-25",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "administrative"
         ],
         "matched_rules": [
-          "notification"
+          "administrative"
         ],
         "classification_version": "1.0.0"
       }
@@ -66070,6 +66516,141 @@
     ]
   },
   {
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "diary_number": "7071-2026",
+    "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Stora Aspen och Åmänningen, Fagersta kommun",
+    "status": "Handläggning",
+    "registered_date": "2026-11-24",
+    "decision_date": "",
+    "municipality": "Fagersta",
+    "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5698946",
+    "handling_count": 8,
+    "evidence_score": 1,
+    "priority": "planning_or_procurement",
+    "reasons": [],
+    "handlings": [
+      {
+        "handling_number": "7071-2026-1",
+        "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Stora Aspen och Åmänningen, Fagersta kommun",
+        "date": "2026-11-24",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "notification"
+        ],
+        "matched_rules": [
+          "notification"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "7071-2026-2",
+        "title": "Översiktkarta",
+        "date": "2026-11-24",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "7071-2026-3",
+        "title": "Detaljkarta i ändamålsenlig skala (1:5 000  – 1:10 000)",
+        "date": "2026-11-24",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "7071-2026-4",
+        "title": "Ritning (ange skalan och norrpil på ritning)",
+        "date": "2026-11-24",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "7071-2026-5",
+        "title": "Foton/bilder från platsen",
+        "date": "2026-11-24",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "7071-2026-6",
+        "title": "Uppgifter om verksamhet och miljöpåverkan",
+        "date": "2026-11-24",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "7071-2026-7",
+        "title": "Uppgifter om verksamhet och miljöpåverkan",
+        "date": "2026-11-24",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "7071-2026-8",
+        "title": "Meddelande om fråga om prövningsgrund miljöfarlig verksamhet?",
+        "date": "2026-11-30",
+        "sender_recipient": "Västmanland-Dalarna miljö- och byggförvaltning",
+        "classes": [
+          "other"
+        ],
+        "matched_rules": [],
+        "classification_version": "1.0.0"
+      }
+    ]
+  },
+  {
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "diary_number": "7277-2026",
+    "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun",
+    "status": "Handläggning",
+    "registered_date": "2026-12-02",
+    "decision_date": "",
+    "municipality": "Köping",
+    "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5709868",
+    "handling_count": 1,
+    "evidence_score": 1,
+    "priority": "planning_or_procurement",
+    "reasons": [],
+    "handlings": [
+      {
+        "handling_number": "7277-2026-1",
+        "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun",
+        "date": "2026-12-02",
+        "sender_recipient": "Personuppgift",
+        "classes": [
+          "notification"
+        ],
+        "matched_rules": [
+          "notification"
+        ],
+        "classification_version": "1.0.0"
+      }
+    ]
+  },
+  {
     "diary": "Länsstyrelsen i Örebro län",
     "diary_number": "12473-2026",
     "title": "Begäran om tillsyn av vattenverksamhet, dåliga dammluckor, Dalkarsberg, Nora kommun",
@@ -74981,155 +75562,6 @@
   },
   {
     "diary": "Länsstyrelsen i Gotlands län",
-    "diary_number": "2354-2026",
-    "title": "Tillsyn av vattenverksamhet på fastighet Sanda Stora Varbos 1:7",
-    "status": "Handläggning",
-    "registered_date": "2026-06-04",
-    "decision_date": "",
-    "municipality": "Gotland",
-    "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5518410",
-    "handling_count": 11,
-    "evidence_score": 0,
-    "priority": "low_signal",
-    "reasons": [],
-    "handlings": [
-      {
-        "handling_number": "2354-2026-1",
-        "title": "Start av ärende",
-        "date": "2026-06-04",
-        "sender_recipient": "Länsstyrelsen Gotlands län",
-        "classes": [
-          "administrative"
-        ],
-        "matched_rules": [
-          "administrative"
-        ],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-2",
-        "title": "Tillsyn Björkhaga 2026-05-06",
-        "date": "2026-05-06",
-        "sender_recipient": "Personuppgift",
-        "classes": [
-          "other"
-        ],
-        "matched_rules": [],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-3",
-        "title": "Begäran om yttrande",
-        "date": "2026-06-05",
-        "sender_recipient": "Personuppgift",
-        "classes": [
-          "opinion"
-        ],
-        "matched_rules": [
-          "opinion"
-        ],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-4",
-        "title": "Meddelande om problem med igensatt trumma",
-        "date": "2026-07-09",
-        "sender_recipient": "Personuppgift",
-        "classes": [
-          "other"
-        ],
-        "matched_rules": [],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-5",
-        "title": "Information platsbesök",
-        "date": "2026-09-18",
-        "sender_recipient": "Personuppgift",
-        "classes": [
-          "other"
-        ],
-        "matched_rules": [],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-6",
-        "title": "Yttrande(3177-2025-23) (1/6)",
-        "date": "2026-07-03",
-        "sender_recipient": "Personuppgift",
-        "classes": [
-          "opinion"
-        ],
-        "matched_rules": [
-          "opinion"
-        ],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-7",
-        "title": "Svar på er fråga om trumma och överfart",
-        "date": "2026-10-02",
-        "sender_recipient": "Personuppgift",
-        "classes": [
-          "other"
-        ],
-        "matched_rules": [],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-8",
-        "title": "Yttrande(3177-2025-23.1) (1/1)",
-        "date": "2026-07-03",
-        "sender_recipient": "Personuppgift",
-        "classes": [
-          "opinion"
-        ],
-        "matched_rules": [
-          "opinion"
-        ],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-9",
-        "title": "Synpunkter från samfällighet angående bron och trumman",
-        "date": "2026-10-08",
-        "sender_recipient": "Personuppgift",
-        "classes": [
-          "opinion"
-        ],
-        "matched_rules": [
-          "opinion"
-        ],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-10",
-        "title": "Föreläggande att ta bort trumma och överfart",
-        "date": "2026-10-13",
-        "sender_recipient": "Björkhaga Bad & Pool AB",
-        "classes": [
-          "other"
-        ],
-        "matched_rules": [],
-        "classification_version": "1.0.0"
-      },
-      {
-        "handling_number": "2354-2026-11",
-        "title": "Tjänsteanteckning vid samtal",
-        "date": "2026-11-04",
-        "sender_recipient": "Personuppgift",
-        "classes": [
-          "administrative"
-        ],
-        "matched_rules": [
-          "administrative"
-        ],
-        "classification_version": "1.0.0"
-      }
-    ]
-  },
-  {
-    "diary": "Länsstyrelsen i Gotlands län",
     "diary_number": "2458-2026",
     "title": "Begäran om yttrande gällande ansökan om tillstånd till vattenverksamhet enligt 11 kap. miljöbalken",
     "status": "Avslutat",
@@ -75446,9 +75878,9 @@
     "diary": "Länsstyrelsen i Gotlands län",
     "diary_number": "4021-2026",
     "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Östersjön, Gotland kommun",
-    "status": "Handläggning",
+    "status": "Avslutat",
     "registered_date": "2026-10-05",
-    "decision_date": "",
+    "decision_date": "2026-11-16",
     "municipality": "Gotland",
     "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5638836",
     "handling_count": 8,
@@ -75554,12 +75986,12 @@
     "diary": "Länsstyrelsen i Gotlands län",
     "diary_number": "4102-2026",
     "title": "Begäran om synpunkter på uppdraget att se över indelningen i prövningsnivåer för vattenverksamheter, senast den 6 november 2026",
-    "status": "Handläggning",
+    "status": "Avslutat",
     "registered_date": "2026-10-08",
-    "decision_date": "",
+    "decision_date": "2026-12-01",
     "municipality": "",
     "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5644389",
-    "handling_count": 1,
+    "handling_count": 2,
     "evidence_score": 0,
     "priority": "low_signal",
     "reasons": [],
@@ -75569,6 +76001,19 @@
         "title": "Begäran om synpunkter på uppdraget att se över indelningen i prövningsnivåer för vattenverksamheter, senast den 6 november 2026",
         "date": "2026-10-08",
         "sender_recipient": "Havs- och vattenmyndigheten",
+        "classes": [
+          "opinion"
+        ],
+        "matched_rules": [
+          "opinion"
+        ],
+        "classification_version": "1.0.0"
+      },
+      {
+        "handling_number": "4102-2026-2",
+        "title": "HaV 2026-003194 Synpunkter vattenverksamhet",
+        "date": "2026-12-01",
+        "sender_recipient": "Personuppgift",
         "classes": [
           "opinion"
         ],
