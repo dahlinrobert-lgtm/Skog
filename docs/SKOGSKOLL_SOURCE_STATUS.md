@@ -1,3 +1,15 @@
+## 2026-12-06 – Azure-verifiering för Lantmäteriets fastighetsdata
+
+- Användarens Azure Portal-bild av Storage Account `stskogkolldata` (filnamnstämpel 2026-12-05 23:19) bekräftar StorageV2, `swedencentral` (Sweden Central) och LRS. Anonym blobåtkomst är inaktiverad, blobversionering aktiverad, blob-/container-soft-delete 14 dagar, TLS 1.2 och säker överföring aktiverad.
+- Samma bild visar offentlig nätverksåtkomst från alla nätverk, åtkomst med lagringskontonyckel aktiverad, noll privata slutpunktsanslutningar och infrastrukturkryptering inaktiverad. Detta bevisar inte anonym läsning; det visar däremot att separat behållaråtkomst och nätverksisolering ännu måste granskas.
+- Behållarspecifika RBAC/ACL, GitHub OIDC-principal/roll/scope, nätverksberoenden, Shared Key-beroenden och befintliga behållare är inte verifierade av bilden.
+- Dokumentation uppdateras i PR-branch `docs/azure-cadastral-storage-verification`: `docs/azure-storage-operations.md` samt ny evidensrapport `docs/LANTMATERIET_AZURE_STORAGE_VERIFICATION_2026-12-05.md`.
+- Ingen Azure-inställning, behörighet, nätverksregel, behållare eller payload har ändrats. Ingen fastighetsdata har laddats upp genom detta steg.
+- Rättighetsgräns: detta gäller endast Fastighetsindelning Nedladdning, vektor, LM2026/171968. OAPIF är fortsatt separat.
+- **Nästa konkreta steg:** read-only-inventera befintliga behållare och deras data-plane RBAC/ACL; verifiera därefter GitHub Actions OIDC-rollens principal och scope. Gör inga säkerhetsändringar innan beroendekartläggningen är klar.
+
+---
+
 ## 2026-12-06 – Korrigering: bifall för Fastighetsindelning Nedladdning, vektor (LM2026/171968)
 
 **Detta avsnitt ersätter den tidigare felaktiga formuleringen i samma dags OAPIF-granskning om att molnlagring och kommersiell användning ännu inte skulle vara prövade för den beviljade nedladdningsprodukten.**
