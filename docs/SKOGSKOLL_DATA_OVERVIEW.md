@@ -1,3 +1,17 @@
+## 2026-12-05 – Lantmäteriet: fullständig 12-pakets validering
+
+- Samtliga 12 paket kördes genom det fullständiga auditflödet i lokal arbetskatalog baserad på aktuella GitHub-main-källfiler. Alla strukturvalideringar blev `complete`, SQLite integrity_check `ok`, sju förväntade lager per paket.
+- Manifest SHA-256 och filstorlek matchade 12/12; ZIP CRC 12/12 OK.
+- Totalt 1 912 278 spatiala objekt: 0 ogiltiga geometrier, 0 geometritypsavvikelser och 6 icke-enkla linjer.
+- 4 451 polygonöverlapp över 0,01 m²: 1 680 3D-involverade, 2 234 fiskerättsinvolverade, 504 outrett-involverade och 33 konventionella 2D-par. `traktyta`: 4 överlapp; lika geometri: 28 par.
+- Outrett-relation: 4 632 rader, 0 null-, dubblett- eller orphan-referenser.
+- Begränsning: containern kunde inte göra git-klon; källfilerna återställdes från GitHub-innehållet i isolerad arbetskatalog, inte byte-identisk checkout. Shapely 2.1.2 och NumPy 2.3.5. En exakt checkout med projektets låsta beroenden återstår.
+- Ingen källdata, geometri eller publiceringsyta ändrades. Ingen reparation, import, Azure-write eller kundpublicering. Se [fullständig rapport](LANTMATERIET_2026_12_FULL_AUDIT_12_PACKAGES_2026-12-05.md).
+- Nästa steg: byte-identisk verifiering i vanlig checkout innan större urval eller 290 paket.
+
+
+---
+
 ## 2026-12-05 – Lantmäteriet 2026.12: 12 verifierade paket, Graph-hämtning och geometri-QA
 
 - Samtliga 12 ZIP-arkiv i `Skogskoll/lantmateriet/validation-sample` kunde hämtas via direkt Microsoft Graph-`/content` trots att connectorns vanliga ZIP-fetch gav 403. Originalen i OneDrive lämnades orörda.
