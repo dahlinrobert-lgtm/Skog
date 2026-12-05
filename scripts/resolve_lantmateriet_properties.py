@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -56,7 +57,7 @@ def resolve_properties(payload: dict[str, Any], manifest_path: str | Path,
             rows.append({"id": request_id, **result})
         except FileNotFoundError as exc:
             rows.append({"id": request_id, "status": "package_unavailable", "error": str(exc)})
-        except (zipfile.BadZipFile, OSError, ValueError, RuntimeError) as exc:
+        except (zipfile.BadZipFile, sqlite3.DatabaseError, OSError, ValueError, RuntimeError) as exc:
             message = str(exc)
             unavailable = any(token in message.casefold() for token in (
                 "no row in download manifest", "manifest status is not downloaded",
