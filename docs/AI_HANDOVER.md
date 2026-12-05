@@ -1,3 +1,16 @@
+## 2026-12-05 – Lantmäteriet: featuregranskning och kundfrågemodell för fastigheter
+
+- OneDrive Graph-hämtning återställdes genom exakta drive-item-ID:n. De 11 ZIP-paketen med de 12 rapporterade icke-enkla linjerna hämtades read-only.
+- Alla 12 FID granskades mot original-GeoPackage. I den kompletterande inspektionen var samtliga `is_valid=True` men `is_simple=False`; 13 unika självkontakt-/skärningspunkter identifierades. KN0480 hade två punkter, övriga features en vardera.
+- Viktig reproducerbarhetsbegränsning: feature-inspektionen kördes med Python 3.13.5, NumPy 2.3.5 och Shapely 2.1.2, inte projektets pin Shapely 2.2.0. Resultatet ska reproduceras i 2.2.0 före slutligt QA-godkännande. Ingen geometri ändrades.
+- Representativa polygonpar i KN0123/1480 involverar 3D-objekttyper; i KN2029/2080 involverar paren fastighetsområden och fiskesamfälligheter. Samma `registerenhetsreferens` kan förekomma på olika objekttyper; det är inte en dubblett- eller grannskapsregel.
+- Kundmålet är nu uttryckligen dokumenterat: kunden ska kunna söka på en eller flera fastighetsbeteckningar, se data på valda fastigheter och separat se grannfastigheter. Grannar måste härledas med en tydlig, versionsbunden topologisk regel för godkända fastighetsarealer; generell `intersects` mot blandlagret är inte tillräckligt.
+- Nya dokument: [feature-nivårapport](LANTMATERIET_50_PACKAGE_FEATURE_REVIEW_2026-12-05.md) och [kundfrågemodell](LANTMATERIET_CUSTOMER_PROPERTY_QUERY_MODEL.md).
+- Ingen reparation, union, förenkling, deduplicering, import, Azure-write, gallring eller kundpublicering. Kommersiell rättighetsgrind kvarstår.
+- **Nästa konkreta steg:** reproducera de 12 feature-resultaten i pin:ad Shapely 2.2.0-miljö; därefter verifiera 2026.12-beteckningssemantik och prototypa read-only uppslag av en respektive flera fastigheter innan grannrelationsimplementation.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: komplett pin:ad geometrisk QA för 50 paket
 
 - Full batchkörning av exakt 50 förväntade ZIP-paket slutfördes i `OneDrive/Skogskoll/lantmateriet/geometry-qa-shapely-2.2.0-20261205-211226`.
