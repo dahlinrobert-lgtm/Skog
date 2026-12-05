@@ -730,3 +730,8 @@ Denna körning undanröjer den tidigare reproducerbarhetsbegränsningen för jus
 - Urvalet täcker 21 tvåsiffriga kommunkodsprefix och 24 rotationsgrupper. Storleksstratifieringen bygger på ZIP-byte från det befintliga rotationsmanifestet.
 - Kodprefix används endast som regional spridningsproxy. Inga nya grannrelationer är verifierade; nationell adjacensgeometri saknas i urvalsunderlaget.
 - Detta är en plan, inte validerade 50 paket. SHA-256, storlek och lokal filstatus måste verifieras mot aktuellt download_manifest före audit. Ingen datahämtning eller produktionsåtgärd ingår.
+
+
+## 2026-12-05 – Lantmäteriet: attributsemantisk audit förberedd
+
+En standardbiblioteksbaserad, read-only audit för `registerenhetsomradesyta`, `registerenhetsomradespunkt` och `registerenhetsomradeslinje` har lagts till på separat utvecklingsbranch. Den jämför exakta källvärden för `etikett` mot separata komponentfält och inventerar referens-/identitetsgrupper utan att parsa, normalisera eller deduplicera. Detta är ännu inte en körning mot verkliga GeoPackage-data. OneDrive-listning hittade Luleåpaketet i `validation-sample`, men filhämtningen returnerade 403 (`Database Is Read Only`); dataanalysen återstår. Se `docs/LANTMATERIET_ATTRIBUTE_SEMANTICS_AUDIT.md` i utvecklingsbranchen.
