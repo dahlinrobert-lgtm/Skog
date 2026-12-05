@@ -4,7 +4,13 @@ on:
   pull_request:
     paths:
       - "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py"
+      - "scripts/audit_lantmateriet_cross_package.py"
+      - "requirements-lantmateriet-qa.txt"
+      - "tests/test_lantmateriet_cross_package.py"
       - "scripts/audit_lantmateriet_fastighetsindelning_geometry.py"
+      - "scripts/audit_lantmateriet_cross_package.py"
+      - "requirements-lantmateriet-qa.txt"
+      - "tests/test_lantmateriet_cross_package.py"
       - "scripts/lantmateriet_municipal_publication.py"
       - "scripts/lantmateriet_national_release.py"
       - "data/lantmateriet/**"
@@ -34,6 +40,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install geometry QA dependency
-        run: python -m pip install "shapely>=2.0,<3"
+        run: python -m pip install -r requirements-lantmateriet-qa.txt
       - name: Run synthetic GeoPackage validator and geometry QA tests
-        run: python -m unittest tests.test_lantmateriet_fastighetsindelning_gpkg tests.test_lantmateriet_fastighetsindelning_geometry tests.test_lantmateriet_municipal_publication tests.test_lantmateriet_national_release -v
+        run: python -m unittest tests.test_lantmateriet_fastighetsindelning_gpkg tests.test_lantmateriet_fastighetsindelning_geometry tests.test_lantmateriet_municipal_publication tests.test_lantmateriet_national_release tests.test_lantmateriet_cross_package -v
