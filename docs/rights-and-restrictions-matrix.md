@@ -1,3 +1,11 @@
+## 2026-12-06 – Fastighetsindelning Direkt (OAPIF): kompletterad rättighetsbedömning
+
+- Geodatasupportens skriftliga svar 2026-10-30: kommersiell användning i en tjänst är inte utesluten, men kräver formell ändamålsprövning innan slutligt besked. Lagring/bearbetning av geometri och kundvillkor prövas i ansökan. Extern molnlagring/-behandling kräver särskilt beslut. Supporten uppgav att själva Fastighetsindelning Direkt är avgiftsfri.
+- Lantmäteriets avgiftsdokument 2026, version 2.32, 2026-10-20, s. 24: Fastighetsindelning Direkt är OGC API-Features, SWEREF 99 TM (EPSG:3006), licensavgift 0 kr, men kräver FRL/GDPR-prövning och godkännande av särskilda användningsvillkor.
+- Förväxla inte med Fastighet och samfällighet Direkt inom Fastighetsinformation Direkt (REST), där avgifter tas per transaktion.
+- Beslut LM2026/171968 avser Fastighetsindelning Nedladdning, vektor, inte OAPIF.
+- Status kvarstår gul tills separat ansökan, beslut och teknisk behörighet verifierats. Se `LANTMATERIET_FASTIGHETSINDELNING_DIREKT_RIGHTS_REVIEW_2026-12-06.md`.
+
 # Rättighets- och begränsningsmatris – Skog
 
 ## 2026-12-04 – beslut om Fastighetsindelning Nedladdning, vektor
@@ -156,7 +164,7 @@ Använd följande ordning:
 | SLU Torvkarta | Modellraster och produktmetadata | SLU:s skriftliga besked och rättigheter i underlagsdata | **Villkorad grön enligt skriftligt besked** med föreskriven attribution. Återpublicera inte Lantmäteriets rådata på samma grund. |
 | Skogsstyrelsens geodata | Raster, vektorlager, produktbeskrivningar | CC0 om inget annat anges; produktbeskrivning och undantag | **Grön/villkorad grön per produkt.** Kontrollera licenssektion och tredjepartsunderlag. |
 | Lantmäteriet Fastighetsindelning Nedladdning, vektor | Fastighetsindelning och fastighetsanknutna uppgifter, inklusive personuppgifter enligt villkorskategorin | Bifall LM2026/171968; CC BY 4.0; FRL 2 § 4 p.; GDPR och uttryckligt godkänt ändamål | **Villkorad grön för den beskrivna tjänsten:** kommersiell bearbetning och presentation för registrerade användare omfattas av ansökan. Rådata får inte erbjudas som fristående nedladdning/vidareförsäljning. Begränsa personuppgifter till nödvändigt ändamål; permanent historik och bolagsövertagande ej klarlagda. |
-| Lantmäteriet Fastighetsindelning Direkt (OAPIF) | Fastighetsgeometrier och fastighetsanknutna data | Separat produkt/åtkomstväg; beslut LM2026/171968 gäller inte automatiskt denna produkt | **Gul – separat prövning.** Återanvänd inte behörighet, villkor eller slutsatser från Nedladdning, vektor utan uttryckligt stöd. |
+| Lantmäteriet Fastighetsindelning Direkt (OAPIF) | Fastighetsindelning via OGC API-Features, EPSG:3006 | Avgiftsdokument 2026 v2.32 anger 0 kr, men FRL/GDPR-prövning och särskilda villkor krävs. Geodatasupportens preliminära svar 2026-10-30 säger att kommersiell användning inte är utesluten men kräver formell prövning; separat beslut krävs för extern molnlagring. LM2026/171968 gäller endast Nedladdning, vektor. | **Gul – inte slutligt godkänd.** Ansök separat och få uttryckligt beslut om kommersiellt ändamål, geometrielagring, bearbetning, kundvisning/export, attribution och molnlagring. Återanvänd inte beslutet för Nedladdning, vektor. |
 | Naturvårdsverket och SGU | Miljö- och geologiska geodata | Licens/metadata per produkt; CC0 där det uttryckligen gäller | **Grön/villkorad per dataset.** Kontrollera producent och tredjepartsinslag. |
 | Life2Taiga och projektlager | Projektgeometrier och åtgärdsdata | Projektavtal, producentens rättigheter och eventuell myndighetslicens | **Gul tills rättighetsägare bekräftat.** Begär skriftligt besked för historik, analys och kunddistribution. |
 | Sveaskog, SCA och privata aktörer | Företagsdata, kartor och inventeringar | Avtal, upphovsrätt, företagshemligheter | **Röd utan skriftligt tillstånd.** |
