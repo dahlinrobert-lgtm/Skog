@@ -158,10 +158,25 @@ API:t ska inte returnera råa källfeatures okontrollerat. Behörighet, kommersi
 ## 7. Rekommenderad utvecklingsordning
 
 1. Reproducera de 12 linjegranskningarna med Shapely 2.2.0 och komplettera med GIS-visuell kontroll.
-2. Verifiera 2026.12-attributsemantik och beteckningsregler, särskilt `registerenhetsreferens`, `objektidentitet`, `etikett`, `trakt`, `block`, `enhet`, `omradesnummer` och objekttyper.
+2. Empiriskt verifiera 2026.12-attributsemantik och beteckningsfält. Read-only-kontroll är nu genomförd för KN2580 och 17 kommunpaket; fullständig officiell beteckningsgrammatik och nationell garanti återstår.
 3. Bygg en liten read-only pilot för uppslag av en fastighet i ett paket, där kunden kan välja kandidat och se alla källrepresentationer.
 4. Utöka piloten till flera fastigheter och verifiera identitetsupplösning/ambiguitet.
 5. Bygg grannrelationsprototyp med strikt objekttypfilter, delad gräns kontra hörnkontakt och explicit avståndsbaserad närhet.
 6. Kör tester mot 50-paketsurvalet, inklusive 3D-, fiske-, samfällighets- och outrett-fall.
 7. Först därefter besluta om nationell materialisering och produktions-API, efter rättighetsgrind.
 
+
+
+## 8. Empirisk attributsemantik – KN2580 och 17 kommunpaket (2026-12-05)
+
+En manifestverifierad read-only-audit omfattade 17 kommunpaket och 309 038 features i yta-, punkt- och linjelagren. Samtliga 17 ZIP-filer matchade storlek och SHA-256 i download_manifest.
+
+- 246 344 unika registerreferenser identifierades i urvalet. 110 referenser förekommer i flera kommunpaket; samtliga paket-/featureprovenienser ska bevaras.
+- 0 objektidentiteter återkom i samma lager mellan dessa paket.
+- 246 344 distinkta kombinationer av `kommunkod/trakt/block/enhet` motsvarade 246 344 registerreferenser utan kollision. Ingen referens hade flera basfältssignaturer i urvalet.
+- 303 637 exakta `kommunkod/trakt/etikett`-kombinationer gav 0 kollisioner mellan olika registerreferenser. En registerreferens kan ändå ha många etiketter/områdesrepresentationer.
+- `samjelittera` förekom med värdena A, B, C, S och K; fältet ska bevaras separat.
+- Fyra observerade etiketter hade suffix som inte motsvarade `omradesnummer`. Suffixet får därför inte generellt tolkas som områdesnummer.
+- 5 266 polygoner utan registerreferens var outrett-objekttyper och hade komplett lokal relation till `outrettomradesinformation` i urvalet.
+
+Resultaten stärker `kommunkod/trakt/block/enhet` som kandidatfält för en resolver, men är inte en nationell unikhetsgaranti eller en officiellt verifierad parser. `etikett` ska bevaras exakt. Nästa tekniska steg är en read-only resolverpilot som returnerar kandidater och samtliga representationer utan automatisk sammanslagning. Se [17-paketsrapporten](LANTMATERIET_17_PACKAGE_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md).
