@@ -1,3 +1,16 @@
+## 2026-12-05 – Lantmäteriet 2026.12: produktvillkor och dokumentationsåtkomst
+
+- Officiell produktinformation anger att Fastighetsindelning Nedladdning, vektor 2026.12 blev tillgänglig från 1 december 2026 via STAC. Geotorgets produktvy anger GeoPackage, STAC-åtkomstpunkt, licensavgift 0 kr, juridisk prövning och hänvisning till användningsvillkor för värdefulla datamängder som innehåller personuppgifter. Lantmäteriet anger uttryckligen att produktens gränser inte är juridiskt gällande.
+- Lantmäteriets demodatasida anger att 2026.12-exempelfilen är en tom GeoPackage som visar filstrukturen. Den kommersiella avtalsnotisen på samma sida avser demodata och ska inte ensam tolkas som fullständiga villkor för beställd 2026.12-produkt.
+- Den detaljerade 2026.12-dokumentationsvyn i Geotorget kunde inte läsas i denna kontroll eftersom den returnerade krav på JavaScript. Objektdefinitioner, attributtabeller och förändrings-/översättningstabell är därför ännu inte verifierade. Äldre 2025.02/2021.10-dokumentation används inte som normerande semantik för 2026.12.
+- Det indexerade produktutdraget etiketterar 2026.12 som ”Kommande”, medan Lantmäteriets daterade lanseringsnyhet säger tillgänglig från 1 december 2026. Avvikelsen noteras; lanseringsdatumet stöds av den daterade produktnyheten.
+- Viktigt för Skog: 0 kr i licensavgift innebär inte automatiskt obegränsad kommersiell rätt eller kundvisning. Juridisk prövning och villkor måste bedömas separat från teknisk API-åtkomst. Produkten får inte behandlas som juridiskt bindande gränsunderlag.
+- Rapport: [LANTMATERIET_2026_12_PRODUCT_DOCUMENTATION_ACCESS_2026-12-05.md](LANTMATERIET_2026_12_PRODUCT_DOCUMENTATION_ACCESS_2026-12-05.md).
+- Nästa steg: inhämta de fullständiga avsnitten Fastighetsindelning och Förändringsförteckning från Geotorget via behörig webbläsarsession; mappa därefter objekttyperna som förekommer i överlappen. Ingen geometrisk reparation, union, deduplicering eller produktionsändring görs innan detta.
+- Källor: [lanseringsbesked 22 oktober 2026](https://www.lantmateriet.se/sv/geodata/vara-produkter/Produktnyheter/Fastighetsinformation/paminnelse-om-hard-overgang-mellan-versioner-av-fastighetsindelning-nedladdning-vektor/), [Geotorget produktvy 2026.12](https://geotorget.lantmateriet.se/geodataprodukter/fastighetsindelning-nedladdning-vektor-api?page=F%C3%B6r%C3%A4ndringsf%C3%B6rteckning.html&version=2026.12&view=dokumentation), [demodata och exempelfil](https://www2.lantmateriet.se/sv/geodata/vara-produkter/produktsupport/demodata/).
+
+---
+
 ## 2026-12-05 – Lantmäteriet: produktversion 2026.12 och identitetssemantik
 
 - Officiell produktnyhet verifierad: version 2026.12 gick i produktion 1 december 2026, är kommunindelad, använder SWEREF 99 TM, uppdateras dagligen och tillför 3D-objekttyperna ägarlägenhet, fastighetsutrymme, samfällighetsutrymme och gräns för utrymme.
