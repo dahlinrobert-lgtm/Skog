@@ -4576,3 +4576,8 @@ Körningen var read-only: inga source features ändrades, ingen deduplicering ut
 ## Lantmäteriet – resolver för registerenhetsrepresentationer (pilot)
 
 scripts/resolve_lantmateriet_property.py ger ett read-only uppslag i uttryckligen angivna kommunpaket. kommunkod/trakt/block/enhet används enbart för exakt kandidatgenerering; därefter expanderas varje registerenhetsreferens till alla kopplade yta-, punkt- och linjefeatures. Källfeatures behålls separat med paket-/arkivhash-/lager-/FID-proveniens och exakta källattribut. Flera kandidater ger tvetydighet och kräver explicit referensval; nullreferenser gissas inte. Alla begärda ZIP-filer måste klara manifeststorlek, SHA-256, CRC och en-GPKG-kontroll innan batchresultat returneras. Piloten läser inte geometri och aktiverar inte import, lagring eller kundvisning.
+
+
+## Lantmäteriet – fastighetsresolverpilot (PR #990 mergad)
+
+Read-only resolver finns i scripts/resolve_lantmateriet_property.py. Den använder kommunkod/trakt/block/enhet för exakt kandidatgenerering och registerenhetsreferens för att expandera samtliga kopplade representationer i yta-, punkt- och linjelagren. Paket, arkiv-SHA-256, lager och FID bevaras för varje källfeature. Flera kandidater redovisas som tvetydiga och kräver explicit val; originalfeatures slås inte samman eller dedupliceras. PR #990 är mergad och dess tre CI-checks passerade. Sex syntetiska tester samt read-only-verifiering mot 17 manifestverifierade kommunpaket är dokumenterade. Funktionen är inte en nationell officiell beteckningsparser eller kundfunktion. Ingen geometri läses, ingen import eller Azure-write sker och kommersiell rättighets-/kundvisningsgrind kvarstår.
