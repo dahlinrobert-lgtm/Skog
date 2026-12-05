@@ -745,3 +745,8 @@ KN2580 ZIP har hämtats read-only via Microsoft Graph och verifierats mot `downl
 ## 2026-12-05 – Lantmäteriet 2026.12: 17-pakets attributsemantik
 
 Read-only-attributaudit har genomförts för 17 kommunpaket. Samtliga ZIP-storlekar och SHA-256 matchade download_manifest. 309 038 features granskades; 246 344 unika registerreferenser identifierades. Basfältkombinationen `kommunkod/trakt/block/enhet` hade 0 kollisioner mot olika registerreferenser i urvalet; 110 referenser förekom i flera paket och ska behålla all proveniens. Fyra etiketter hade suffix som inte motsvarade `omradesnummer`; `samjelittera` förekom som A/B/C/S/K. Outrett-relationerna var kompletta för 5 266 rader. Se `docs/LANTMATERIET_17_PACKAGE_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`. Detta är urvalsresultat, inte nationell garanti. Nästa steg är read-only resolverpilot, inte kundpublicering.
+
+
+## 2026-12-05 – Lantmäteriet: attributsemantik PR #988 mergad
+
+PR #988 är mergad till main (merge commit `95a8ed1a7a549c0dcb981c20810a2f75f6ac51ab`). PR-headens sex GitHub check runs verifierades som `completed/success`. Merge innehåller read-only-attributaudit för enskilt paket och manifestverifierad batch, syntetiska tester och CI-integration samt rapporter för KN2580 och 17 kommunpaket. 17-paketsresultatet omfattar 309 038 features och 246 344 unika registerreferenser; inga kollisioner hittades för kandidatkombinationen `kommunkod/trakt/block/enhet` inom urvalet. Detta är inte en nationell unikhetsgaranti. Nästa steg är en read-only resolverpilot med flera kandidater/representationer och explicit val vid tvetydighet. Ingen import, Azure-write, kundpublicering eller rättighetsaktivering har genomförts.

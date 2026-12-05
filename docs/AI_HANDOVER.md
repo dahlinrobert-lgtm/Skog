@@ -4860,3 +4860,13 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Batchverktyg tillagt: `scripts/audit_lantmateriet_attribute_semantics_batch.py`, manifestverifierar ZIP och kör per-paketrapport. Rapport: `docs/LANTMATERIET_17_PACKAGE_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`.
 - PR #988 är öppen. Senaste head-commitens GitHub Actions: GeoPackage-testworkflow, generell Python-testsvit och customer-ui-tests passerade. PR ska fortfarande granskas innan merge.
 - **Nästa konkreta steg:** bygg en read-only resolverpilot för en fastighet i ett paket: exakt komponentmatchning som kandidatgenerering, alla källrepresentationer/provenienser i resultatet och explicit val vid eventuell tvetydighet. Ingen automatisk deduplicering eller grannrelation i detta steg.
+
+
+## 2026-12-05 – Lantmäteriet: attributsemantik PR #988 mergad
+
+- PR #988 (`feat/lantmateriet: add read-only attribute semantics audit`) är mergad till `main` 2026-12-05 22:30:31 UTC. Merge commit: `95a8ed1a7a549c0dcb981c20810a2f75f6ac51ab`; PR-head: `87b25157627399a0a2f2856ace77f192971afd96`.
+- PR omfattade 11 filer: read-only audit för enskilt paket och manifestverifierad batch, syntetiska tester, CI-filter, KN2580-rapport, 17-paketsrapport, query model och dokumentation.
+- PR-headens GitHub checks verifierades: samtliga sex check runs är `completed/success` (tre test-jobb och tre customer-ui-tests över de två PR-head-körningarna). Post-merge main-workflows var fortfarande `in_progress` vid senaste kontroll; följ upp dem separat.
+- KN2580 ZIP och 17 kommunpaket är manifestverifierade enligt respektive rapport. 17-paketsresultat: 309 038 features, 246 344 registerreferenser, 0 kollisioner för `kommunkod/trakt/block/enhet` i urvalet, 110 referenser i flera paket. Se `docs/LANTMATERIET_17_PACKAGE_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`.
+- Resultaten är empiriska för urvalet, inte nationell garanti. Fullständig officiell beteckningsgrammatik återstår. Bevara samtliga paket-/featureprovenienser; ingen automatisk deduplicering eller sammanslagning.
+- **Nästa konkreta steg:** implementera en liten read-only resolverpilot för en fastighet i ett paket. Använd `kommunkod/trakt/block/enhet` endast för kandidatgenerering, returnera samtliga kandidater och alla källrepresentationer/provenienser, visa exakta etiketter och objekttyper, och kräv explicit val vid tvetydighet. Testa mot 17-paketsurvalet. Ingen kundpublicering eller kommersiell aktivering före separat rättighetsgranskning.
