@@ -1,3 +1,11 @@
+## 2026-12-05 – Lantmäteriet: efterkontroll av feature-QA
+
+- 11/11 originalpaket som innehåller de 12 rapporterade icke-enkla linjerna matchar `download_manifest.csv` i storlek och SHA-256.
+- Den befintliga 50-paketsbatchen med Python 3.12, NumPy 2.3.5 och Shapely 2.2.0 bekräftar samma 12 FID i 11 paket och 0 ogiltiga geometrier i dessa paket.
+- Batchens QA-modul räknar inte unika självkontakt-/skärningspunkter. Uppgiften om 13 kontaktpunkter är därför fortfarande diagnostik från Shapely 2.1.2, inte slutligt reproducerad i 2.2.0.
+- Ingen källdata/geometri har ändrats. Ingen import, Azure-write eller kundpublicering.
+
+---
 ## 2026-12-05 – Lantmäteriet: källobjekt, fastighetsfrågor och grannrelationer
 
 - Kundmålet är att söka en eller flera fastigheter och sammanställa data för valda fastigheter samt deras grannar.
