@@ -1,3 +1,15 @@
+## 2026-12-05 – Lantmäteriet: KN0684 och avgränsning av outrett-relation
+
+- 50-paketsurvalet är filintegritetsverifierat: 50/50 storlek, SHA-256 och ZIP CRC matchar manifestet; varje ZIP innehåller ett GeoPackage.
+- Strukturell QA mot schema v1 gav 49/50 `complete`. KN0684 stoppades av en null-`registerenhetsreferens` för objekttypen `fiskesamfällighet` utan relation i `outrettomradesinformation`.
+- Read-only SQL-kontroll av alla 50 GeoPackage visar att samtliga `outrett fastighetsområde` och `outrett samfällighetsområde` har relation. Endast KN0684 innehåller den extra fiskesamfälligheten utan sådan relation.
+- Produktsemantiken i befintlig dokumentation beskriver `fiskesamfällighet` som samfällt fiske, skilt från outredda områden. Validatorns tidigare antagande att varje polygon med null `registerenhetsreferens` måste ha outrett-relation är därför för generellt.
+- PR-branch `fix/lantmateriet-outrett-relation-object-types` begränsar relationstvånget till de två explicita outrett-objekttyperna, behåller kontroller för orphan-rader och en-till-en-relation samt redovisar övriga null-referenspolygoner separat. Syntetiska regressionstester täcker både tillåten fiskesamfällighet utan outrett-relation och fortsatt stopp för orelaterat outrett-område.
+- Ändringen är inte mergead förrän CI har verifierats. Ingen ZIP, GeoPackage, geometri eller originaldata har ändrats. Ingen import, deduplicering, Azure-write eller publicering har utförts.
+- Nästa steg: verifiera PR-CI, kör om strukturell QA för samtliga 50 paket med den korrigerade validatorn och fortsätt därefter med geometrisk QA i pin:ad miljö.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: cross-package-audit och QA-beroenden
 
 - Ny read-only modul `scripts/audit_lantmateriet_cross_package.py` jämför `objektidentitet` inom samma lager mellan kommunpaket och redovisar paket/FID-proveniens. Ingen deduplicering utförs.
