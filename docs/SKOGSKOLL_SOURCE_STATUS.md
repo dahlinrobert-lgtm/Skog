@@ -1,3 +1,17 @@
+## 2026-12-05 – Lantmäteriet: full 12-pakets auditflöde genomfört
+
+- PR #971 är mergad: [merge commit 482893cd8f77f58f386cf44df9c50d7a2e763d57](https://github.com/dahlinrobert-lgtm/Skog/commit/482893cd8f77f58f386cf44df9c50d7a2e763d57).
+- Fullständigt `audit_archive()`-flöde kördes lokalt i en isolerad arbetskatalog baserad på GitHub-main-källfilerna: strukturvalidator, schema v1, SQLite integrity_check och geometri-QA. Alla 12 paket: `complete`, SQLite `ok`, sju förväntade lager.
+- Reproducerbarhetsbegränsning: ingen git-klon kunde göras från containern. Källmodulerna återställdes från GitHub-innehållet, inte en byte-identisk checkout. Shapely 2.1.2, NumPy 2.3.5. Exakt checkout med låsta beroenden återstår.
+- Manifest SHA-256 och filstorlek: 12/12 match. ZIP CRC: 12/12 OK.
+- 1 912 278 spatiala objekt; 0 ogiltiga geometrier; 0 typavvikelser; 6 icke-enkla linjer. 4 451 polygonöverlapp över 0,01 m² (1 680 3D, 2 234 fiskerätt, 504 outrett, 33 konventionella 2D); 4 traktytaöverlapp; 28 lika-geometri-par.
+- Outrett-relationen: 4 632 rader; 0 null-, dubblett- eller orphan-referenser. Strukturvalidatorn rapporterade 0 orphan och 0 oparade nullreferenspolygoner.
+- Resultaten matchar tidigare pilot. Se [fullständig rapport](LANTMATERIET_2026_12_FULL_AUDIT_12_PACKAGES_2026-12-05.md).
+- Nästa steg: verifiera byte-identiskt i en vanlig checkout med låsta beroenden innan uppskalning.
+
+
+---
+
 ## 2026-12-05 – Lantmäteriet: Graph-/content-hämtning och 12-pakets geometri-QA
 
 - Den vanliga OneDrive-hämtningen av ZIP-filer returnerade 403 `Database Is Read Only`, men direkt hämtning via Microsoft Graphs `/drives/{drive}/items/{item}/content` fungerade för samtliga 12 arkiv i `Skogskoll/lantmateriet/validation-sample`.

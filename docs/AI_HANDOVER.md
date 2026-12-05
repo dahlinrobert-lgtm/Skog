@@ -1,3 +1,18 @@
+## 2026-12-05 – Lantmäteriet: full 12-pakets auditflöde genomfört
+
+- PR [#971](https://github.com/dahlinrobert-lgtm/Skog/pull/971) är mergad i commit `482893cd8f77f58f386cf44df9c50d7a2e763d57`.
+- Tolvpaketsurvalet har nu körts genom hela `audit_archive()`-flödet i en lokal arbetskatalog baserad på de aktuella källfilerna hämtade från GitHub `main`: strukturvalidator, schema v1, SQLite-integritet, geometri-QA och semantisk överlappsklassificering.
+- **Reproducerbarhetsbegränsning:** containern kunde inte göra en vanlig git-klon. Källmodulerna återställdes från GitHub-innehållet i en isolerad arbetskatalog; det är inte en byte-identisk git-checkout. Körmiljö: Shapely 2.1.2, NumPy 2.3.5. En exakt checkout med projektets låsta beroenden återstår.
+- SHA-256 och storlek mot `download_manifest.csv`: 12/12 match. ZIP CRC: 12/12 OK. Varje arkiv innehöll ett GeoPackage. Alla 12 strukturvalideringar: `complete`; SQLite integrity_check: `ok`; schema v1: sju förväntade lager per paket.
+- Totalt: 1 916 910 lagerrader, varav 1 912 278 spatiala objekt. 0 ogiltiga geometrier, 0 geometritypsavvikelser, 6 icke-enkla linjer.
+- Polygonöverlapp över 0,01 m²: 4 451 (1 680 3D, 2 234 fiskerätt, 504 outrett, 33 konventionella 2D). `traktyta`: 4 par. Lika-geometri-par: 28. Outrett-relation: 4 632 rader; inga null-, dubblett- eller orphan-referenser.
+- Resultaten matchar piloten dokumenterad i PR #971. Detaljer per kommun: [LANTMATERIET_2026_12_FULL_AUDIT_12_PACKAGES_2026-12-05.md](LANTMATERIET_2026_12_FULL_AUDIT_12_PACKAGES_2026-12-05.md).
+- Originalfiler, geometrier och publiceringsytor ändrades inte. Ingen reparation, import, Azure-write eller kundpublicering utfördes.
+- Nästa steg: byte-identisk körning i vanlig git-checkout med låsta beroenden; därefter utöka urvalet kontrollerat innan 290 paket.
+
+
+---
+
 ## 2026-12-05 – Lantmäteriet: ZIP-hämtning återställd via Graph och geometri-QA för 12 paket
 
 - ZIP-hämtningen via den vanliga OneDrive-connectorvägen gav fortsatt 403 `Database Is Read Only`. Genom att använda den exakta Microsoft Graph-`/content`-adressen för respektive redan listat drive item kunde samtliga 12 ZIP-arkiv hämtas till en tillfällig lokal arbetsyta. Originalfilerna i OneDrive ändrades inte.
