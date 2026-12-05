@@ -1,3 +1,17 @@
+## 2026-12-05 – Lantmäteriet: geometrisk kvalitetsanalys av 17 kommunpaket
+
+- Read-only geometriavkodning och giltighetskontroll av samtliga sex spatiala lager i 17 kommunpaket: 2 151 634 objekt, noll null-/tomma geometrier, noll WKB-fel, noll geometritypavvikelser och noll ogiltiga geometrier. Shapely 2.1.2; EPSG:3006 enligt källschemat.
+- Fem linjegeometrier är `is_simple=false` men fortfarande `is_valid=true`: 0480 FID 36000182, 1480 FID 164183504 och 164186294, 2080 FID 230000240, 2082 FID 232000381. De ska granskas med källkontext, inte repareras automatiskt.
+- Inom `registerenhetsomradesyta` hittades 7 501 polygonpar med skärningsarea >0,01 m². 381 par har samma objekttyp; 24 par har topologiskt lika geometri (12 i 1284, 10 i 1480, 2 i 0480). Exempel visar skilda ägarlägenhets-/utrymmesreferenser eller enhetsnummer; dessa är inte säkra dubbletter.
+- Inom `traktyta` hittades tre par med skärningsarea >0,01 m²: 0480 cirka 0,015 m², 0488 cirka 20,489 m² och 2380 cirka 1 984,467 m². Det sista är granskningsfall, inte fastställt fel.
+- Åtta utvalda paketpar jämfördes. I `registerenhetsomradesyta` hittades sju små positiva skärningar totalt (summa parvisa skärningsareor cirka 0,251 m²; största cirka 0,092 m²). I `traktyta` hittades en skärning cirka 0,020 m². Detta är inte en fullständig jämförelse av alla 136 paketpar.
+- Ingen glappanalys mot auktoritativ täckningsgeometri, fullständig kantmatchning, juridisk gränskontroll eller semantisk bedömning enligt Lantmäteriets objekttypsregler har gjorts. Överlapp är inte automatiskt fel.
+- Ingen geometri har reparerats, unionerats eller deduplicerats. Ingen produktionskod, import, Azure-write eller kundpublicering har ändrats.
+- Rapport: [LANTMATERIET_17_PACKAGE_GEOMETRY_QA_2026-12-05.md](LANTMATERIET_17_PACKAGE_GEOMETRY_QA_2026-12-05.md).
+- Nästa steg: verifiera Lantmäteriets semantik för överlappande objekttyper och granska de fem icke-enkla linjerna samt de tre interna traktyteöverlappen. Därefter utforma en dokumenterad kantmatchnings-/glappkontroll med auktoritativ täckningsgeometri och tolerans; utöka sedan read-only kontrollen till samtliga 290 paket.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: identitetsanalys av 17 kommunpaket
 
 - Sju tillkommande kommunpaket (0461, 0488, 0586, 1472, 2029, 2082, 2326) har kontrollerats mot OneDrive `download_manifest.csv`: storlek och SHA-256 matchar samtliga manifestrader.
