@@ -1,3 +1,15 @@
+## 2026-12-06 – containerdesign för Lantmäteriets fastighetsdata
+
+- Föreslagen separat privat Blob-container: `lantmateriet-fastighetsdata` i `stskogkolldata`, för Fastighetsindelning Nedladdning, vektor (LM2026/171968). Containern är **inte skapad**.
+- Dokumenterad prefixmodell: `source/` för byte-identiska original, `staging/` för körningar, `manifests/` för leverans-/releaseinventering och SHA-256, `releases/national/` för kompletta validerade releaser och `validation/` för QA-resultat. Prefix är logiska blobnamn, inte fysiska mappar.
+- Original och godkända releaser får unika namn/ID:n och skrivs inte över. Ofullständiga körningar får inte ersätta publicerade releaser. Manifest ska bära proveniens, paketlista, storlek, SHA-256, CRS, produktversion och QA-status.
+- Portalbild 2026-12-05 visade blobversionering aktiverad samt blob-/container-soft-delete 14 dagar på kontonivå. Kontrollera vid skapande att inställningarna kvarstår. Ingen WORM-policy eller retention aktiveras i detta steg.
+- Målbild åtkomst: separat Entra-app/service principal och GitHub OIDC trust endast för Skog-repot; container-scope data-plane RBAC med minsta nödvändiga roll. Befintliga kontoscope-roller, nätverksåtkomst och Shared Key ändras inte innan beroenden testats.
+- Dokument: `docs/LANTMATERIET_AZURE_CONTAINER_DESIGN_2026-12-06.md` och tillägg i `docs/azure-storage-operations.md`.
+- **Nästa konkreta steg efter dokumentations-PR:** när designen är granskad skapar användaren containern i Azure Portal med Private access. Därefter verifierar vi den och fortsätter med separat Entra-identitet/RBAC. Ingen Azure-resurs eller data har ändrats. OAPIF hålls separat.
+
+---
+
 ## 2026-12-06 – verifierade GitHub OIDC-claims för befintlig Entra-app
 
 - Detaljvyn för federerad credential `Main` visar issuer `https://token.actions.githubusercontent.com`, audience `api://AzureADTokenExchange`, organization `dahlinrobert-lgtm` (ID `334291082`), repository `Skog` (ID `1431628710`), entity type Gren, branch `main` och subject `repo:dahlinrobert-lgtm@334291082/Skog@1431628710:ref:refs/heads/main`.

@@ -1,0 +1,74 @@
+# Lantmäteriet – Azure containerdesign
+
+**Datum:** 2026-12-06  
+**Status:** Föreslagen design, ännu inte implementerad.
+
+## Lantmäteriet – föreslagen containerdesign 2026-12-06
+
+### Beslut som dokumenteras
+
+För den beviljade produkten **Fastighetsindelning Nedladdning, vektor**, ärende `LM2026/171968`, används en egen privat Blob-container i befintligt Storage Account:
+
+- Föreslaget namn: `lantmateriet-fastighetsdata`.
+- Storage Account: `stskogkolldata` (StorageV2, Sweden Central, LRS enligt portalverifiering 2026-12-05).
+- Anonym åtkomst: Privat/av.
+- Ingen befintlig container återanvänds.
+- **Detta är ett designbeslut/förslag. Containern är inte skapad.**
+
+### Föreslagna prefix (virtuella mappar)
+
+Azure Blob Storage använder blobnamn/prefix; följande är en logisk namngivningsstandard, inte fysiska kataloger:
+
+```text
+lantmateriet-fastighetsdata/
+├── source/
+│   └── packages/<delivery-id>/<package-id>/<original-filename>
+├── staging/
+│   └── runs/<run-id>/...
+├── manifests/
+│   ├── deliveries/<delivery-id>/manifest.json
+│   └── releases/<release-id>/manifest.json
+├── releases/
+│   └── national/<release-id>/...
+└── validation/
+    └── runs/<run-id>/...
+```
+
+- `source/`: byte-identiska original från Lantmäteriets leveranser. Skriv aldrig över ett tidigare original; använd leverans-ID, paket-ID och originalfilnamn samt verifierad SHA-256.
+- `staging/`: ofullständiga/temporära importer och bearbetning. En körning får inte markeras som publicerad förrän samtliga förväntade paket och kontroller är godkända. Ofullständig körning får inte ersätta en tidigare release.
+- `manifests/`: maskinläsbara manifest med leverans-/release-ID, källreferens, mottagnings-/bearbetningstid, paketlista, storlek, SHA-256, CRS, datamängds-/produktversion och QA-status. Undvik personuppgifter och kundspecifika fastighetsfrågor i nationella manifest.
+- `releases/national/`: endast kompletta, validerade och publiceringsgodkända nationella releaser. Varje release får ett unikt, oföränderligt ID; uppdatering skapar en ny release i stället för att skriva över den gamla.
+- `validation/`: QA-rapporter, inventeringar och kontrollresultat knutna till run-/release-ID. Ingen kunddata eller onödiga kopior.
+
+### Versionshantering, radering och immutability
+
+Portalavläsningen 2026-12-05 visar på Storage Account-nivå: Blob versioning aktiverad, blob soft delete 14 dagar och container soft delete 14 dagar. Dessa är kontoinställningar enligt den tillgängliga bilden; kontrollera att de fortfarande gäller när containern skapas. De är inte ett substitut för applikationsstyrd historik och manifest.
+
+- Skapa unika blobnamn för original, körningar och releaser. Förlita dig inte enbart på blobversionering för att bevara leveranshistorik.
+- Skriv aldrig över eller radera godkända original/releaser i normal pipeline.
+- Ingen WORM/immutability-policy aktiveras i detta steg. Tidigare dokumenterad WORM-testpolicy för en annan dedikerad container ska inte antas gälla här.
+- Retention, eventuell immutability och gallring beslutas först efter kontroll av produktvillkor, lagringsbehov, personuppgiftsminimering och återställningskrav.
+- LRS ger lokal redundans, inte geografisk katastrofåterställning. Backup/återläsning måste hanteras och testas separat om verksamhetskravet kräver det.
+
+### Åtkomstmodell – målbild, inte konfigurerad
+
+- Skapa separat Entra-appregistrering/service principal för Lantmäteriets pipeline; återanvänd inte `skogskoll-github-actions` eller national-harvest-identiteterna.
+- Federerad credential ska begränsas till Skog-repot och en avsedd skyddad branch eller GitHub Environment. Använd verifierat immutable Organization ID `334291082` och Repository ID `1431628710`, med issuer `https://token.actions.githubusercontent.com` och audience `api://AzureADTokenExchange`.
+- Tilldela minsta nödvändiga Blob-dataroll på container-scope för just `lantmateriet-fastighetsdata`. Välj rollen efter om pipelinen behöver skapa/skriva, läsa eller radera; anta inte att Storage Blob Data Contributor är minsta privilegium.
+- Separera writer och reader om användningsfallen kräver olika rättigheter. Kund-/applikationsläsning ska inte automatiskt få pipeline-skrivbehörighet.
+- Befintlig `skogskoll-github-actions` har enligt IAM-bilden Storage Blob Data Contributor på hela Storage Account. Ändra inte den rolltilldelningen innan alla beroenden har inventerats och testats.
+- Nätverksåtkomst från alla nätverk och Shared Key är aktiverade enligt portalbilden. Ändra inte dessa kontoinställningar i samband med container-skapandet; bedöm dem separat efter beroendeinventering.
+
+### Skapandeordning och kontrollpunkter
+
+1. Bekräfta att container-namnet är ledigt och att Storage Account fortfarande har rätt region/redundans/säkerhetsinställningar.
+2. Skapa `lantmateriet-fastighetsdata` med anonym åtkomst **Private**. Skapa inga blobs och ladda inte upp källdata i samma moment.
+3. Verifiera container properties och att anonym åtkomst inte fungerar.
+4. Skapa separat Entra-appregistrering och service principal; lägg till en enda GitHub OIDC federated credential för avsedd branch/environment.
+5. Tilldela container-scope RBAC först efter att principal-ID verifierats.
+6. Kör avgränsade positiva och negativa tester: avsedd identitet kan utföra endast nödvändiga operationer i den nya containern; den saknar åtkomst till övriga containrar. Kontrollera även att befintliga workflows fungerar oförändrat.
+7. Först därefter börja ladda upp testmaterial och därefter godkända originalpaket.
+
+### Avgränsning
+
+Designen gäller endast Fastighetsindelning Nedladdning, vektor, `LM2026/171968`. Fastighetsindelning Direkt/OAPIF är en separat produkt med separat behörighetsprövning. Inga Azure-resurser, identiteter, behörigheter eller data har ändrats genom denna dokumentation.
