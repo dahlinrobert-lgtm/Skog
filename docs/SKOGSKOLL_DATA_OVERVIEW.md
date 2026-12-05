@@ -1,3 +1,14 @@
+## 2026-12-05 – Lantmäteriet: komplett pin:ad geometrisk QA för 50 paket
+
+- 50 kommunpaket har nu fullständig strukturell och geometrisk QA i Python 3.12 / NumPy 2.3.5 / Shapely 2.2.0.
+- Resultat: 50/50 kompletta; 0 ogiltiga geometrier; 0 typavvikelser; 12 icke-enkla linjer i 11 paket.
+- Paketvis summering av positiva arealöverlapp över analysparametern 0,01 m²: 15 271 par i `registerenhetsomradesyta` och 40 par i `traktyta`. Detta är paketvis diagnostik, inte nationell overlay eller global deduplicering. 0,01 m² är inte officiell tolerans.
+- Bevara paketproveniens och samtliga källobservationer. `objektidentitet` är inte global dedupliceringsnyckel. Icke-enkla linjer och överlapp får inte leda till automatisk reparation eller borttagning.
+- Full paketvis tabell och metod finns i [50-paketsrapporten](LANTMATERIET_50_PACKAGE_GEOMETRY_QA_2026-12-05.md). Original ZIP/GeoPackage ändrades inte; ingen import, Azure-write, retention/gallring eller kundpublicering utfördes.
+- Lantmäteriets kommersiella rättigheter och kundvisning är fortfarande en separat grind.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: preliminär geometrisk QA för 50 paket
 
 - Den faktiska strukturvalidatorn från main kördes mot 50 ZIP-paket: 50/50 `complete`, storlek/SHA-256 mot manifest 50/50, totalt 5 930 912 lagerrader.
