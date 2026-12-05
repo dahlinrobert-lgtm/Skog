@@ -1,12 +1,26 @@
+## 2026-12-06 – Lantmäteriet: rättighetsstatus Fastighetsindelning Direkt (OAPIF)
+
+- PR #994 är mergad i main, merge commit `ec726081e0e21e8795d3d8536c74ad35ef2b45cd`. De fyra kontrollerna på PR #993:s merge-commit `9910ba71011f2e4b300c7f59b68f1abe0f6bc1f5` är nu samtliga `success`: build, två testjobb och customer-ui-tests.
+- Ny evidensgranskning av Fastighetsindelning Direkt/OAPIF finns i `docs/LANTMATERIET_FASTIGHETSINDELNING_DIREKT_RIGHTS_REVIEW_2026-12-06.md`.
+- Geodatasupportens mejlsvar 2026-10-30 på frågan om Fastighetsindelning Direkt: kommersiell tjänst är inte utesluten, men slutligt besked kräver formell ändamålsprövning. Frågor om lagring av geometri, bearbetning och kundvillkor skulle prövas efter ansökan. Extern molnlagring/-behandling kräver särskilt beslut. Supporten uppgav att själva Fastighetsindelning Direkt är avgiftsfri och att inga andra avgifter tillkommer för produkten.
+- Lantmäteriets avgiftsdokument 2026, version 2.32 (2026-10-20), s. 24 bekräftar att Fastighetsindelning Direkt är OGC API-Features, EPSG:3006, licensavgift 0 kr, men omfattas av FRL/GDPR-prövning och särskilda användningsvillkor som måste godkännas.
+- Skilj denna OGC API-Features-produkt från Fastighet och samfällighet Direkt inom Fastighetsinformation Direkt (REST), som har transaktionsavgifter. De är inte utbytbara produkt-/rättighetsgrunder.
+- Beslut LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och får inte användas som godkännande för OAPIF. Ingen separat formell OAPIF-prövning eller slutligt OAPIF-beslut har hittats i tillgängliga underlag.
+- Teknisk åtkomst är inte verifierad: inget OAPIF-systemkonto/produktbehörighet eller autentiserat anrop har testats. Den dokumenterade API-basen ska verifieras mot aktuell produktdokumentation efter att rätt behörighet och särskilda villkor erhållits.
+- **Nästa konkreta steg:** komplettera/skicka en formell ansökan för exakt OAPIF-användning: kommersiell abonnemangstjänst för skogsägare, fastighetssökning/geometrier, lagring som bevakningsområde, WGS84/GeoJSON-bearbetning, analyskombination, molnleverantör och region, retention/historik, kundvisning/export och attribution. Begär uttryckligt besked om vart och ett av dessa moment samt särskilt beslut för extern molnlagring. Ingen OAPIF-integration eller kundvisning aktiveras före besked.
+- Ingen implementation, import, Azure-write, Supabase-write eller kundpublicering har skett i detta steg.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: typad felklassificering i multi-property-resolver
 
 - Batchadapterns felklassificering har granskats och ändrats på branch `fix/lantmateriet-resolver-typed-status-errors`.
 - Resolvern använder nu separata undantag för gemensamma manifest-/scopefel, otillgängliga paket, integritetsfel och ogiltigt explicit referensval. Batchadaptern klassificerar efter undantagstyp, inte genom att söka efter textfragment i felmeddelanden.
 - Saknat manifestpaket, status som inte är `downloaded`, saknat/oläsbart arkiv ger `package_unavailable`. Storleks-/SHA-256-/ZIP CRC-/GeoPackage-schemafel ger `package_invalid`. Ett `selected_reference` som inte finns bland kandidaterna ger `invalid_input`. Fel i gemensamt manifest/scope och okända fel ger `failed`; generiska `ValueError` får inte längre automatiskt bli paketkorruption.
-- Nya syntetiska tester täcker ogiltigt referensval, okänt resolverfel, ogiltig manifestkonfiguration och typade paketfel. Samtliga tre PR-kontroller på head-commit `cbfee2b4daf52fcb9b723c633319a5dc0269a4b8` är verifierade `success` (resolver-/GeoPackage-test, ytterligare testjobb och `customer-ui-tests`). Efter merge körs fyra kontroller på merge-commit `9910ba71011f2e4b300c7f59b68f1abe0f6bc1f5`; dessa var fortfarande `in_progress` vid senaste kontroll.
+- Nya syntetiska tester täcker ogiltigt referensval, okänt resolverfel, ogiltig manifestkonfiguration och typade paketfel. Samtliga tre PR-kontroller på head-commit `cbfee2b4daf52fcb9b723c633319a5dc0269a4b8` passerade. Efter merge passerade även samtliga fyra kontroller på merge-commit `9910ba71011f2e4b300c7f59b68f1abe0f6bc1f5`: build, två testjobb och `customer-ui-tests`.
 - Arkitekturkontroll: ingen befintlig Lantmäteriet-fastighetsbackend hittades. Supabase Edge Function för Ortnamn är en annan funktion och kan inte återanvändas som fastighetsresolver. `skogskoll/docs/PROPERTY_SEARCH_INTEGRATION.md` anger fortsatt Fastighetsindelning Direkt/OAPIF som avsedd produktionsväg; aktuell fastighetssökning är inte serverintegrerad.
 - Ingen HTTP-server, kund-API, import, Azure-write, geometrioperation, grannrelationsberäkning eller kundpublicering har lagts till. Rättighets-/kundvisningsgrinden enligt LM2026/171968 kvarstår.
-- **Nästa konkreta steg:** invänta och granska de fyra merge-commit-kontrollerna. Därefter verifiera Fastighetsindelning Direkt-behörighet och användningsvillkor innan en serveradapter utformas. Den nedladdade GeoPackage-resolvern förblir read-only prototyp.
+- **Nästa konkreta steg:** utred och ansök formellt om separat OAPIF-behörighet/ändamålsprövning och särskilt beslut för extern molnlagring enligt dokumentet `LANTMATERIET_FASTIGHETSINDELNING_DIREKT_RIGHTS_REVIEW_2026-12-06.md`. Den nedladdade GeoPackage-resolvern förblir read-only prototyp.
 
 ---
 
