@@ -448,3 +448,16 @@ Nästa steg är en separat begränsad batchhämtning med exakt ID-reconciliation
 - Planeringsunderlag endast: ingen Azure-write, databasimport, kundpublicering, schemaläggning eller gallring har aktiverats. Rättighets-/GDPR-/retentiongrindarna kvarstår.
 
 **Nästa steg:** genomför en read-only granskning av gruppmanifestet och komplettera därefter belastningsmodellen med verifierade feature counts/importmätningar när de finns. Produktionsaktivering kräver separat rättighetsbesked och tekniskt godkännande.
+
+
+## 2026-12-05 – Lantmäteriet: tio nya kommunpaket validerade read-only
+
+- Användarens uppladdade transportarkiv innehöll de tio nya urvalspaketen 0114, 0187, 0480, 0584, 1284, 1421, 1473, 1480, 2080 och 2380. Arkivet var 195 483 738 byte, SHA-256 3B1C96BB706D093088234F7E44D4043AFF3315B36B5887C9F655863E56339AFC.
+- Exakt validatorfil från aktuell main och schemafixture v1 kördes read-only mot samtliga tio paket. 10/10 gav status complete; samtliga ZIP-storlekar och SHA-256 matchade urvalsmanifestet.
+- Samtliga tio klarade ZIP CRC, exakt en GPKG-medlem i arkivroten, SQLite integrity ok, sju lager, schema-/kolumnkontroller, geometri-/SRS-metadata och fullständig outrett-relation.
+- Summerat: 1 594 141 rader i sju lager, 527 937 536 byte okomprimerade GeoPackage-data och 3 418 outrett-informationsrader. Per-kommunresultat och lagerfördelning finns i docs/LANTMATERIET_STRATIFIED_SAMPLE_VALIDATION_2026-12-05.md.
+- En separat identitetskontroll hittade ett fåtal grannkommunkoder i vissa gränsnära lager: 0480 (0461, 0488), 0584 (0586), 1473 (1472), 2080 (2029, 2082) och 2380 (2326). Detta är en uppföljningsfråga om leverans-/gränssemantik, inte klassificerat som fel. Strikt kommunidentitet ska inte införas innan detta klarlagts.
+- Begränsning: validatorn kontrollerar inte geometri-validitet/topologi. PostGIS-indexstorlek och importtid är inte mätta. Pilot 2580/2582 kördes inte om i denna session; de är sedan tidigare dokumenterade som validerade med samma main-validator.
+- Ingen import, Azure-write, publicering, retention, gallring, schemaläggning eller kundvisning genomfördes. Rättighetsgrindarna kvarstår.
+
+**Nästa steg:** utred grannkommunkoderna i gränsnära lager, därefter separat geometri-/topologikontroll och kontrollerad mätning av faktisk importbelastning. Fortsätt sedan mot samtliga 290 paket.
