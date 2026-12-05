@@ -4833,3 +4833,16 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Rapporten särredovisar flera features/objekttyper/etiketter/komponentsignaturer per referens och referenser/identiteter som återkommer mellan lager. Den slår inte ihop, normaliserar eller tolkar källvärden som juridiska identiteter.
 - **Databegränsning:** OneDrive-listningen identifierade `fastighetsindelning_kn2580.zip` i `Skogskoll/lantmateriet/validation-sample` (28 033 470 byte), men innehållshämtningen returnerade `403 Database Is Read Only`. Ingen ny analys av Luleås GeoPackage har därför körts. Ingen statistik från den tidigare semantiska QA:n har räknats om eller påstås verifierad med detta skript.
 - **Nästa steg:** verifiera syntetiska tester/CI för PR:n; när OneDrive-filen går att läsa, kör skriptet mot exakt KN2580 GeoPackage och kontrollera rapporten innan sökregler fastställs. Behåll 2026.12-dokumentationens och rättighetsgrindens begränsningar.
+
+
+## 2026-12-05 – Lantmäteriet: KN2580 attributsemantik read-only verifierad
+
+- OneDrive-innehållshämtningen fungerade via Microsoft Graph item `/content` trots att den tidigare browser-URL-vägen gav 403. KN2580 ZIP hämtades read-only från `Skogskoll/lantmateriet/validation-sample`.
+- ZIP-integritet verifierad mot `download_manifest.csv`: 28 033 470 byte och SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`, exakt match.
+- Read-only-attributaudit: 34 599 ytor, 393 punkter, 810 linjer; 26 405 unika registerreferenser över lagren; 267 referenser återkommer i flera lager; 0 objektidentiteter återkommer mellan lager.
+- 2 409 ytreferenser har flera polygonfeatures. 101 registerreferenser har flera objekttyper över lagren. Ingen automatisk sammanslagning/deduplicering.
+- Kombinationen `kommunkod/trakt/block/enhet` gav 26 405 distinkta nyckelkombinationer för 26 405 referenser i KN2580, utan kollision. Detta är kommunvis observation, inte nationell unikhetsregel.
+- `samjelittera` förekommer på 10 ytrader (A=6, B=4). Etikettmönster har undantag; bland annat en `10:18>22`-etikett med `omradesnummer=2`. Ingen parserregel ska därför låsas ännu.
+- 713 polygoner utan registerreferens är samtliga outrett-objekttyper; 713/713 har komplett lokal relation i `outrettomradesinformation`.
+- Rapport: `docs/LANTMATERIET_KN2580_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`. Verktyg och syntetiska tester finns i samma branch.
+- **Nästa konkreta steg:** kör samma audit mot de 17 tidigare granskade kommunpaketen; testa om basfältens kandidatunikhet och etikett-/sämjelitteramönster håller utanför KN2580. PR #988 ska inte mergas innan CI för verktyg/tester passerat.
