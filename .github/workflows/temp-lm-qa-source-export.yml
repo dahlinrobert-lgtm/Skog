@@ -1,6 +1,9 @@
 name: Temporary Lantmäteriet QA source export
 
 on:
+  push:
+    branches:
+      - "chore/temp-export-lm-qa-source-for-local-verification"
   pull_request:
     paths:
       - ".github/workflows/temp-lm-qa-source-export.yml"
@@ -14,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
       - name: Export exact repository sources
         uses: actions/upload-artifact@v4
         with:
