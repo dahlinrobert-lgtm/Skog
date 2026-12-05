@@ -1,4 +1,6 @@
-## 2026-12-05 – Lantmäteriet: delade gränspunktsidentiteter mellan kommunpaket
+## Lantmäteriet 2026.12 – relation för outredda områden
+
+Strukturell validering av kommunpaket ska skilja mellan null `registerenhetsreferens` för de två outrett-objekttyperna och null-referens för andra objekttyper. `outrettomradesinformation`-relation krävs för `outrett fastighetsområde` och `outrett samfällighetsområde`; nullreferens i sig får inte klassificera ett annat objekt, exempelvis `fiskesamfällighet`, som outrett. Orphan-relationer och saknade relationer för outrett-objekttyper ska fortsatt stoppa valideringen.## 2026-12-05 – Lantmäteriet: delade gränspunktsidentiteter mellan kommunpaket
 
 - Utökad identitetskontroll i 21 paket omfattade även `granspunkt`, vilket är ett separat lager från `registerenhetsomradespunkt`.
 - `granspunkt`: 512 identitetsgrupper/514 paketöverskridande jämförelser, samtliga geometrier exakt lika. En identitet förekommer i tre paket (0461, 0480, 0488).

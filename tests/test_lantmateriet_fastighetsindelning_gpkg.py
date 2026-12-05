@@ -22,7 +22,7 @@ class LantmaterietGeoPackageValidatorTests(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
-    def build_archive(self, *, orphan_relation=False, schema_drift=False, extra_gpkg=False):
+    def build_archive(self, *, orphan_relation=False, schema_drift=False, extra_gpkg=False, fishery_without_relation=False):
         gpkg = self.root / "sample.gpkg"
         connection = sqlite3.connect(gpkg)
         connection.executescript(
@@ -67,11 +67,20 @@ class LantmaterietGeoPackageValidatorTests(unittest.TestCase):
         connection.execute(
             """
             INSERT INTO registerenhetsomradesyta
-            (fid, geom, objektidentitet, registerenhetsreferens)
-            VALUES (1, ?, 'synthetic-feature', NULL)
+            (fid, geom, objektidentitet, registerenhetsreferens, objekttyp)
+            VALUES (1, ?, 'synthetic-feature', NULL, 'outrett fastighetsområde')
             """,
             (sqlite3.Binary(b"synthetic-geometry"),),
         )
+        if fishery_without_relation:
+            connection.execute(
+                """
+                INSERT INTO registerenhetsomradesyta
+                (fid, geom, objektidentitet, registerenhetsreferens, objekttyp)
+                VALUES (2, ?, 'synthetic-fishery', NULL, 'fiskesamfällighet')
+                """,
+                (sqlite3.Binary(b"synthetic-fishery-geometry"),),
+            )
         connection.execute(
             """
             INSERT INTO outrettomradesinformation
@@ -99,15 +108,49 @@ class LantmaterietGeoPackageValidatorTests(unittest.TestCase):
         self.assertEqual(result["layer_count"], 7)
         self.assertEqual(result["total_layer_rows"], 2)
         self.assertEqual(result["outrett_relation"]["info_count"], 1)
+        self.assertEqual(result["outrett_relation"]["outrett_polygon_count"], 1)
+        self.assertEqual(result["outrett_relation"]["null_reference_polygon_count"], 1)
         self.assertFalse(result["geometry_validity_checked"])
         self.assertFalse(result["import_performed"])
         self.assertFalse(result["publication_performed"])
         self.assertEqual(result["layers"]["granspunkt"]["feature_count"], 0)
 
+    def test_unlinked_outrett_polygon_fails_closed(self):
+        archive = self.build_archive(orphan_relation=False)
+        # Add an unlinked outrett polygon to the synthetic GeoPackage.
+        with zipfile.ZipFile(archive, "r") as source:
+            gpkg_bytes = source.read("delivery.gpkg")
+        gpkg = self.root / "unlinked.gpkg"
+        gpkg.write_bytes(gpkg_bytes)
+        connection = sqlite3.connect(gpkg)
+        connection.execute(
+            """
+            INSERT INTO registerenhetsomradesyta
+            (fid, geom, objektidentitet, registerenhetsreferens, objekttyp)
+            VALUES (2, ?, 'unlinked-outrett', NULL, 'outrett samfällighetsområde')
+            """,
+            (sqlite3.Binary(b"unlinked-geometry"),),
+        )
+        connection.commit()
+        connection.close()
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as target:
+            target.write(gpkg, "delivery.gpkg")
+        with self.assertRaisesRegex(ValueError, "outrett polygon"):
+            validate_archive(archive)
+
     def test_orphan_outrett_relation_fails_closed(self):
         archive = self.build_archive(orphan_relation=True)
         with self.assertRaisesRegex(ValueError, "orphan polygon"):
             validate_archive(archive)
+
+    def test_non_outrett_null_reference_polygon_does_not_require_outrett_relation(self):
+        archive = self.build_archive(fishery_without_relation=True)
+        result = validate_archive(archive)
+        self.assertEqual(result["status"], "complete")
+        relation = result["outrett_relation"]
+        self.assertEqual(relation["outrett_polygon_count"], 1)
+        self.assertEqual(relation["null_reference_polygon_count"], 2)
+        self.assertEqual(relation["unlinked_outrett_polygon_count"], 0)
 
     def test_schema_drift_fails_closed(self):
         archive = self.build_archive(schema_drift=True)
