@@ -1,3 +1,13 @@
+## 2026-12-06 – Azure IAM: GitHub Actions-roll på Storage Account-scope
+
+- Azure Portal-bild av `stskogkolldata` → IAM → Rolltilldelningar visar `skogskoll-github-actions` som tjänstens huvudnamn med rollen Storage Blob Data Contributor på omfånget `Den här resursen` (Storage Account-scope). Bilden visar även användarens Owner-roll ärvd från prenumerationen.
+- GitHub Actions-identitetens data-plane-roll gäller därmed på kontonivå, inte bara en särskild fastighetsbehållare. Bilden bekräftar inte OIDC federation, federated credential, fullständigt principal-ID eller vilka workflows som använder identiteten.
+- Ändra inte eller ta bort befintlig roll ännu eftersom flera Skog-workflows kan vara beroende av den. Målbild för Lantmäteriets behållare: separat identitet eller separat container-scope-behörighet med minsta privilegium, efter beroendeinventering och test.
+- Evidensrapport: `docs/LANTMATERIET_AZURE_IAM_REVIEW_2026-12-06.md`; Azure-driftregistret uppdateras i branch `docs/lantmateriet-iam-review`.
+- **Nästa konkreta steg:** öppna detaljpanelen för rolltilldelningen `skogskoll-github-actions` och kontrollera principal/roll/scope/villkor; därefter kartlägg GitHub workflow-referenser och OIDC federated credentials. Inga ändringar i Azure ännu. OAPIF förblir separat.
+
+---
+
 ## 2026-12-06 – Azure-behållarinventering för Lantmäteriets fastighetsdata
 
 - Azure Portal-bild för `stskogkolldata` visar nio befintliga behållare: logs, kungjort-changes, kungjort-raw, metadata, national-algdata, police-events, project-manager, skogsstyrelsen-national-harvest och viltdata-kill-statistics. Samtliga visas som privata och tillgängliga.
