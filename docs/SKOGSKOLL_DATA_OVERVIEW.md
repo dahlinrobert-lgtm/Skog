@@ -1,3 +1,14 @@
+## 2026-12-05 – Lantmäteriet: delade gränspunktsidentiteter mellan kommunpaket
+
+- Utökad identitetskontroll i 21 paket omfattade även `granspunkt`, vilket är ett separat lager från `registerenhetsomradespunkt`.
+- `granspunkt`: 512 identitetsgrupper/514 paketöverskridande jämförelser, samtliga geometrier exakt lika. En identitet förekommer i tre paket (0461, 0480, 0488).
+- `registerenhetsomradesgrans`: 2 419 delade identiteter, samtliga med lika geometri.
+- `traktyta`: 30 delade identiteter, samtliga olika och icke-skärande geometrier.
+- Inga delade identiteter i övriga tre identitetslager. Bevara samtliga källobservationer och paketproveniens; ingen deduplicering på identitet ensam.
+- Ny auditmodul och syntetiska tester tillagda; beroenden pin:ade för Shapely 2.2.0 och NumPy 2.3.5. Lokal dataanalys har fortfarande byte-identitetsbegränsning. Se [cross-package-rapporten](LANTMATERIET_21_PACKAGE_CROSS_PACKAGE_IDENTITY_AUDIT_2026-12-05.md).
+
+---
+
 ## 2026-12-05 – Lantmäteriet: 21 kommunpaket och gränsproveniens
 
 - Urvalet i `validation-sample` omfattar nu 21 kommunpaket. ZIP-storlek och SHA-256 verifierades mot `download_manifest.csv` för 21/21; ZIP CRC och ett GeoPackage per arkiv passerade.
