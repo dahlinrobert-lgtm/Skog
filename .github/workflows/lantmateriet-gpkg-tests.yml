@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py"
+      - "scripts/audit_lantmateriet_fastighetsindelning_geometry.py"
       - "scripts/lantmateriet_municipal_publication.py"
       - "scripts/lantmateriet_national_release.py"
       - "data/lantmateriet/**"
       - "tests/test_lantmateriet_fastighetsindelning_gpkg.py"
+      - "tests/test_lantmateriet_fastighetsindelning_geometry.py"
       - "tests/test_lantmateriet_municipal_publication.py"
       - "tests/test_lantmateriet_national_release.py"
       - ".github/workflows/lantmateriet-gpkg-tests.yml"
