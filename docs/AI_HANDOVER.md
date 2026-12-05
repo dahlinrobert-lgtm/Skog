@@ -1,3 +1,13 @@
+## 2026-12-05 – Lantmäteriet: interaktiv HTML-karta för kontaktpunkter
+
+- Read-only diagnostisk karta tillagd: [lantmateriet-contact-points-map.html](../lantmateriet-contact-points-map.html). Den visar de 13 kontaktpunkterna från Shapely 2.2.0-rapporten, filtrering per kommun/FID/objekttyp, koordinater i EPSG:3006 och länk till Min karta.
+- Kartans punktkoordinater kommer från `docs/LANTMATERIET_12_LINE_CONTACT_AUDIT_SHAPELY_2_2_0_2026-12-05.md`; koordinaterna projiceras till WGS84 endast för bakgrundskartans visning. Originalgeometrier ingår inte i HTML-filen.
+- Kartan är ett orienterings-/granskningshjälpmedel, inte en geometri-QA, juridisk gränskontroll eller verifiering av att kontaktpunkterna är fel. Visuell jämförelse mot originalpaket/feature återstår.
+- CI för PR #986:s merge-commit `3a8b258dba12f984c53f963d63558693f5d80505` har nu verifierats: GitHub Pages build/deploy och customer-ui-tests avslutades `success`.
+- **Nästa konkreta steg:** använd kartan för att orientera dig och jämför vid behov punkterna med originalfeatures i Min karta/QGIS. Dokumentera endast observerade förhållanden. Därefter verifiera 2026.12-attributsemantik. Ingen geometriändring eller grannrelationsberäkning ingår.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: kontaktpunkter reproducerade med Shapely 2.2.0
 
 - Rapporten `non_simple_line_contacts.json` hämtades direkt från OneDrive `Skogskoll/lantmateriet/feature-contact-audit-shapely-2.2.0` och granskades.
