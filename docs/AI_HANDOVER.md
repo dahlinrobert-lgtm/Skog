@@ -1,3 +1,14 @@
+## 2026-12-06 – Entra katalogroller och GitHub OIDC-workflows
+
+- Azure Portal-bilden för företagsprogrammet `skogskoll-github-actions` → Roller och administratörer visar 0 tilldelningar för de två synliga inbyggda katalogrollerna: Administratör av molnprogram och Rapportläsare. Detta är Entra-katalogroller, inte Azure RBAC. Tidigare Storage Account IAM-bild visar fortsatt Storage Blob Data Contributor på kontonivå.
+- GitHub main-granskning identifierar OIDC-workflows som använder repository secrets AZURE_CLIENT_ID/TENANT_ID/SUBSCRIPTION_ID: test-azure-blob-oidc, sync-kungjort-azure, migrate-kungjort-archive-to-azure, police-events och viltdata-azure-archive.
+- National harvest använder separata OIDC-konfigurationer: writer-workflow med client ID `67c08a68-0d58-4968-bb70-e3ed81b2c036` och reader-workflow via GitHub Environment variable AZURE_CLIENT_ID, båda i environment `national-harvest-archive`. Dessa är avsedda för national-harvest-arkivet och ska inte återanvändas för Lantmäteriet.
+- Slutsats: Lantmäteriet bör få en egen Entra-app/service principal och federerad credential, med minsta nödvändiga container-scope-behörighet. Befintliga identiteter och rolltilldelningar lämnas orörda.
+- Application ID/Object ID för `skogskoll-github-actions`, federated credentials och faktisk principal-/scope-mappning är ännu inte verifierade i Entra. Evidensrapport: `docs/LANTMATERIET_ENTRA_IDENTITY_REVIEW_2026-12-06.md`.
+- **Nästa konkreta steg:** öppna företagsprogrammets Egenskaper och visa Application ID samt Object ID. Därefter verifiera motsvarande app registration → Federated credentials. Ingen Azure- eller GitHub-konfiguration har ändrats. OAPIF hålls separat.
+
+---
+
 ## 2026-12-06 – Azure IAM: GitHub Actions-roll på Storage Account-scope
 
 - Azure Portal-bild av `stskogkolldata` → IAM → Rolltilldelningar visar `skogskoll-github-actions` som tjänstens huvudnamn med rollen Storage Blob Data Contributor på omfånget `Den här resursen` (Storage Account-scope). Bilden visar även användarens Owner-roll ärvd från prenumerationen.
