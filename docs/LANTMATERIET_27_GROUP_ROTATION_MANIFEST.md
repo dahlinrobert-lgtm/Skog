@@ -12,7 +12,7 @@ Källfilerna ligger i OneDrive-mappen Skogskoll/lantmateriet:
 | Fil | SHA-256 |
 |---|---|
 | lantmateriet_national_stac_inventory.csv | c4fa5c9adae9a3d2a59908873e9e4645047a89b6e05c47a414e5402b2555c2c3 |
-| download_manifest.csv | dacb1d1e01637ec39452ea4f58cb457fb28c2447e701a7540e081ec17545f4a8 |
+| download_manifest.csv | dacb1dce01637ec39452ea4f58cb457fb28c2447e701a7540e081ec17545f4a8 |
 
 Verifierat före gruppering: 290 rader/kommunkoder i respektive fil, inga dubbletter, identiska kodmängder, samtliga nedladdningsstatusar downloaded, och STAC-storlek = förväntad storlek = registrerad faktisk storlek för samtliga 290 paket. Total ZIP-storlek: **4 077 550 214 byte**.
 
