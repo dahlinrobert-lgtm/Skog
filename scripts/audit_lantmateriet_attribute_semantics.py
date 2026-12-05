@@ -33,6 +33,7 @@ FIELDS = (
     "omradesnummer",
 )
 COMPONENT_FIELDS = ("kommunkod", "trakt", "block", "enhet", "omradesnummer")
+AREA_OPTIONAL_FIELDS = ("samjelittera",)
 
 
 def _stable(value: Any) -> str:
@@ -50,7 +51,7 @@ def _distinct(values) -> int:
     return len({_stable(value) for value in values})
 
 
-def _group_summary(rows: list[dict[str, Any]], key: str) -> dict[str, Any]:
+def _group_summary(rows: list[dict[str, Any]], key: str, component_fields: tuple[str, ...] = COMPONENT_FIELDS) -> dict[str, Any]:
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         value = row.get(key)
@@ -65,7 +66,7 @@ def _group_summary(rows: list[dict[str, Any]], key: str) -> dict[str, Any]:
         types = sorted({str(x["objekttyp"]) for x in items if x["objekttyp"] is not None})
         labels = sorted({str(x["etikett"]) for x in items if x["etikett"] is not None})
         components = sorted({
-            _stable([x.get(field) for field in COMPONENT_FIELDS])
+            _stable([x.get(field) for field in component_fields])
             for x in items
         })
         sample = {
@@ -115,8 +116,12 @@ def audit_connection(connection: sqlite3.Connection, source_name: str = "in-memo
         if missing:
             raise ValueError(f"{layer}: required columns missing: {', '.join(missing)}")
 
+        optional_fields = [field for field in AREA_OPTIONAL_FIELDS
+                           if layer == "registerenhetsomradesyta" and field in columns]
+        selected_fields = FIELDS + tuple(optional_fields)
+        component_fields = COMPONENT_FIELDS + tuple(optional_fields)
         query = (
-            "SELECT " + ", ".join(f'"{field}"' for field in FIELDS)
+            "SELECT " + ", ".join(f'"{field}"' for field in selected_fields)
             + f' FROM "{layer}" ORDER BY "fid"'
         )
         rows = [{key: _display(value) for key, value in dict(row).items()}
@@ -125,11 +130,11 @@ def audit_connection(connection: sqlite3.Connection, source_name: str = "in-memo
 
         null_counts = {
             field: sum(row[field] is None or row[field] == "" for row in rows)
-            for field in FIELDS if field != "fid"
+            for field in selected_fields if field != "fid"
         }
         identities = [row["objektidentitet"] for row in rows if row["objektidentitet"] not in (None, "")]
-        duplicate_identity = _group_summary(rows, "objektidentitet")
-        reference = _group_summary(rows, "registerenhetsreferens")
+        duplicate_identity = _group_summary(rows, "objektidentitet", component_fields)
+        reference = _group_summary(rows, "registerenhetsreferens", component_fields)
 
         layer_reports[layer] = {
             "feature_count": len(rows),
@@ -140,6 +145,7 @@ def audit_connection(connection: sqlite3.Connection, source_name: str = "in-memo
             "registerenhetsreferens": reference,
             "label_values_exact_top_50": _top_values(rows, "etikett"),
             "object_types": _top_values(rows, "objekttyp"),
+            "samjelittera_values": _top_values(rows, "samjelittera") if "samjelittera" in selected_fields else [],
         }
 
     # Cross-layer views are summaries only. Shared values never cause rows to be merged.
@@ -196,7 +202,7 @@ def audit_connection(connection: sqlite3.Connection, source_name: str = "in-memo
             "registerenhetsreferens is inventoried as a source reference; this audit does not establish a legal or customer-facing resolution rule.",
             "objektidentitet remains a source-feature identifier with layer and delivery provenance.",
             "etikett is retained and compared as exact source text; no parser or normalization is inferred.",
-            "trakt, block, enhet and omradesnummer are compared as separate source components, not assumed to be a complete designation grammar.",
+            "trakt, block, enhet, omradesnummer and (where present) samjelittera are compared as separate source components, not assumed to be a complete designation grammar.",
             "shared references or labels do not merge source features or imply identical geometry.",
         ],
     }
