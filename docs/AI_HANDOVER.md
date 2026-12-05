@@ -1,3 +1,18 @@
+## 2026-12-05 – Lantmäteriet: read-only geometri-QA och 12-pakets pilot
+
+- PR [#969](https://github.com/dahlinrobert-lgtm/Skog/pull/969) är mergad till `main` i merge commit `c2fc58a0dedec545fadd4120e5acf19dfaeb4f43`. Den separata modulen `scripts/audit_lantmateriet_fastighetsindelning_geometry.py` finns nu i main. Den befintliga stdlib-baserade strukturvalidatorn är oförändrad. PR #969:s CI körde 29 syntetiska tester med Shapely 2.2.0.
+- En uppföljande syntetisk integrationstest läggs till för att anropa hela `audit_geopackage()`-funktionen med ett komplett syntetiskt GeoPackage. Den ska verifiera read-only-status, semantisk gruppning, outrett-relation och icke-enkel linje. Testet är ännu inte CI-verifierat.
+- Tolv paket har lästs från OneDrive `Skogskoll/lantmateriet/validation-sample`: `0114, 0187, 0480, 0584, 1284, 1421, 1473, 1480, 2080, 2380, 2580, 2582`. Paketstorlek och SHA-256 matchade `download_manifest.csv` för samtliga 12/12.
+- Read-only strukturell kontroll mot schema v1 passerade för alla 12: ZIP CRC, SQLite `PRAGMA integrity_check`, förväntade lager/kolumner/ordning/typer, geometri-/SRS-metadata och relationen `outrettomradesinformation.registerenhetsomradesytaid` till `registerenhetsomradesyta.fid`.
+- En lokal pilotkörning av samma GeoPackage-header/WKB-avkodning, Shapely-geometrikontroller, STRtree-överlapp och semantiska klassificering som modulen använder omfattade 1 912 278 spatiala objekt. Resultat: 0 ogiltiga geometrier, 0 geometritypsavvikelser och 6 icke-enkla linjegeometrier.
+- Icke-enkla linjer: `0480/registerenhetsomradeslinje/fid=36000182`; `1480/registerenhetsomradesgrans/fid=164183504,164186294`; `2080/registerenhetsomradeslinje/fid=230000240`; `2580/registerenhetsomradeslinje/fid=285000148`; `2582/registerenhetsomradeslinje/fid=287000104`. De ska rapporteras, inte automatiskt repareras.
+- Ytskiktet `registerenhetsomradesyta`: 4 451 par med skärningsarea över 0,01 m²: 1 680 3D-involverade, 2 234 fiskerättsinvolverade, 504 outrett-involverade och 33 konventionella 2D-par. `traktyta`: 4 par över samma analysgräns. Lika-geometri-par i ytskiktet: 28. Gränsen 0,01 m² är en analysparameter, inte en officiell tolerans.
+- Semantisk relation `outrettomradesinformation.omradesreferens` till `registerenhetsomradesyta.objektidentitet`: 4 632 rader, 0 nullreferenser, 0 dubblerade referenser, 0 orphan-referenser och 0 dubblerade ytskiktsidentiteter.
+- Viktig avgränsning: tolvpaketsurvalet är inte samma urval som den tidigare 17-paketsrapporten. Resultaten ovan kommer från en lokal pilotkörning av samma geometriska logik; den nya modulens fullständiga `audit_archive()`-CLI har ännu inte körts direkt mot dessa 12 ZIP-arkiv. Ingen källa, OneDrive-originalfil, geometri eller publiceringsyta har ändrats.
+- Nästa steg: kör den mergade modulens faktiska CLI `audit_archive()` mot vart och ett av de 12 verifierade ZIP-arkiven och jämför resultaten med pilotkörningen. Utred eventuella skillnader och prestanda innan samma körning skalas upp till samtliga 290 paket. Behåll 17-paketsresultaten som en separat historisk jämförelse, inte som facit för det nya urvalet.
+
+---
+
 ## 2026-12-05 – Lantmäteriet 2026.12: semantisk QA efter fullständig produktdokumentation
 
 - Den uppladdade 2026.12-dokumentationen har nu granskats. `registerenhetsomradesyta` är ett blandat ytskikt med vanliga fastighets-/samfällighetsytor, outredda områden, fiskerättsobjekt och 3D-objekt. En generell regel att alla polygoner i lagret måste vara disjunkta är därför inte korrekt.
