@@ -632,3 +632,11 @@ En read-only-körning på användarens Windows-dator avslutades `complete` mot G
 Att `granspunkt` har 512 identiteter men 514 jämförelser beror på att en identitet förekommer i tre paket och därmed ger tre paketpar. Körningen ändrade inga källfeatures, utförde ingen deduplicering och gjorde ingen import/publicering. Resultaten är identitets-/geometridiagnostik för dessa 21 paket, inte en nationell semantisk validering. Identitet ensam får inte användas som dedupliceringsnyckel; alla källobservationer och proveniens ska bevaras.
 
 Denna körning undanröjer den tidigare reproducerbarhetsbegränsningen för just cross-package-auditen: exakt main-kod och angivna runtime-versioner har verifierats. Den innebär inte att full geometri-/topologikvalitet eller kommersiella rättigheter är verifierade. Nästa steg är ett större stratifierat read-only-urval och separat utredning av gränssemantik.
+
+
+## 2026-12-05 – Lantmäteriet: planerat 50-paketsurval
+
+- En separat branch innehåller ett deterministiskt urvalsmanifest med 50 unika kommunkoder: 21 tidigare granskade och 29 nytillkomna.
+- Urvalet täcker 21 tvåsiffriga kommunkodsprefix och 24 rotationsgrupper. Storleksstratifieringen bygger på ZIP-byte från det befintliga rotationsmanifestet.
+- Kodprefix används endast som regional spridningsproxy. Inga nya grannrelationer är verifierade; nationell adjacensgeometri saknas i urvalsunderlaget.
+- Detta är en plan, inte validerade 50 paket. SHA-256, storlek och lokal filstatus måste verifieras mot aktuellt download_manifest före audit. Ingen datahämtning eller produktionsåtgärd ingår.

@@ -4708,3 +4708,14 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - En identitet som förekommer i tre paket ger tre parjämförelser; därför är 512 identiteter och 514 jämförelser i `granspunkt` förenliga. Identitetsdelning är endast diagnostik. Alla paketobservationer och all proveniens ska bevaras; identitet ensam får inte användas för deduplicering eller sammanslagning.
 - Tidigare lokal körning med Shapely 2.1.2 och icke-byte-identiska hjälpskript är nu ersatt som reproducerbar evidens av denna körning mot exakt main och angivna beroenden. Den tidigare körningen kan fortsatt betraktas som utforskande analys.
 - **Nästa steg:** genomför en utökad, read-only identitets-/geometrikontroll på ett separat större och stratifierat paketurval. Behåll källpaket och samtliga observationer. Utred gränssemantiken för delade identiteter och olika geometrier innan någon datamodell eller dedupliceringsregel föreslås. Ingen nationell import, Azure-write, gallring, kundpublicering eller schemaläggning är godkänd av denna audit.
+
+
+## 2026-12-05 – Lantmäteriet: stratifierat urval om 50 kommunpaket
+
+- Ny urvalsbranch: `data/lantmateriet-50-package-stratified-sample-2026-12-05`.
+- Manifest: `data/lantmateriet/lantmateriet_50_package_stratified_sample_v1.csv`; dokumentation: `docs/LANTMATERIET_50_PACKAGE_STRATIFIED_SAMPLE_2026-12-05.md`.
+- Urvalet behåller de 21 tidigare granskade paketen och lägger till 29 deterministiskt valda kommuner. Det täcker 21 tvåsiffriga kommunkodsprefix och 24 rotationsgrupper.
+- Urvalsregel: en medianstor kommun per kvarvarande kodprefix samt åtta storleksextremer från de åtta prefix med flest kvarvarande kommuner. ZIP-storlek är endast proxy; kodprefix är regional spridningsproxy, inte bevis på grannskap.
+- Inget verifierat nationellt grannskapsunderlag användes. De tidigare 21 behåller dokumenterade grannskaps-/identitetsfall; nya kommuner ska inte beskrivas som grannar.
+- Manifestet är planeringsunderlag. ZIP SHA/status ska stämmas av mot aktuellt download_manifest innan read-only-audit. Ingen nedladdning, import, Azure-write, gallring, publicering eller schemaläggning.
+- Nästa steg: verifiera 50 paket mot aktuellt download_manifest och tillgängliga originalfiler; kör därefter read-only cross-package-audit med exakt main-kod och QA-beroenden.

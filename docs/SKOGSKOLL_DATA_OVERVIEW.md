@@ -4481,3 +4481,11 @@ En reproducerbar read-only-audit kördes mot 21 kommunpaket med exakt GitHub mai
 En `granspunkt`-identitet förekommer i tre paket, vilket ger tre paketparjämförelser; därför skiljer sig antalet jämförelser (514) från antalet unika delade identiteter (512). Resultatet visar att samma identitetsfält kan förekomma med olika geometri i `traktyta`, medan gränsobjekt kan återkomma med exakt lika geometri i angränsande paket. Detta är diagnostik, inte ett bevis på global identitet eller licens att slå samman objekt.
 
 Körningen var read-only: inga source features ändrades, ingen deduplicering utfördes och ingen import eller publicering skedde. Bevara varje paketobservation och dess proveniens. Resultatet täcker endast dessa 21 paket och ersätter inte nationell semantisk eller topologisk validering.
+
+
+## 2026-12-05 – Lantmäteriet: urvalsmanifest för 50 kommunpaket
+
+- Ny fil i separat branch: `data/lantmateriet/lantmateriet_50_package_stratified_sample_v1.csv`.
+- 50 unika kommunpaket: 21 befintliga auditpaket och 29 nya urvalskandidater. Manifestet innehåller rotationsgrupp, planerad dag, ZIP-storlek, tvåsiffrigt kommunkodsprefix som regional proxy och urvalsorsak.
+- Urvalsregeln använder medianstorlek per återstående kodprefix och åtta kompletterande storleksextremer från de åtta prefix som har flest återstående kommuner. Kodprefix är inte geografi och etablerar inte grannskap.
+- Urvalet är inte en verifiering av 50 ZIP-paket. Paketens SHA-256, storlek och lokala tillgänglighet ska kontrolleras mot aktuellt download_manifest innan audit. Alla originalobservationer/proveniens bevaras; ingen deduplicering eller import.
