@@ -1,3 +1,12 @@
+## 2026-12-05 – Lantmäteriet: efterkontroll av 12 feature-FID
+
+- 11/11 berörda original-ZIP matchade manifestets förväntade storlek och SHA-256.
+- De 11 JSON-rapporterna från den dokumenterade Python 3.12 / NumPy 2.3.5 / Shapely 2.2.0-batchen är kompletta. Samtliga 12 feature-FID finns kvar som icke-enkla linjer; de berörda paketen rapporterar 0 ogiltiga geometrier.
+- Denna efterkontroll bekräftar FID-listan och validitetsutfallet i 2.2.0-batchen, men inte de 13 unika kontaktpunkterna: huvudmodulen räknar inte kontaktpunkter. Dessa räknades tidigare med Shapely 2.1.2 och behöver reproduceras i pin 2.2.0.
+- Den här exekveringsmiljön kunde inte installera Shapely 2.2.0 på grund av saknad DNS-/paketindexåtkomst. Ingen ny 2.2.0-körning på originaldata har därför genomförts här.
+- Original-ZIP och GeoPackage är oförändrade. Ingen geometriåtgärd eller import/publicering har utförts.
+
+---
 ## 2026-12-05 – Lantmäteriet: featuregranskning och kundfrågemodell
 
 - 12 icke-enkla linjer i 11 paket granskades mot original-GeoPackage. Alla var giltiga men icke-enkla i kompletterande inspektion; 13 unika självkontakt-/skärningspunkter identifierades.
