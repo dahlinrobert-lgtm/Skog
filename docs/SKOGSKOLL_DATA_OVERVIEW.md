@@ -3,10 +3,10 @@
 - Batchadapterns felklassificering har granskats och ändrats på branch `fix/lantmateriet-resolver-typed-status-errors`.
 - Resolvern använder nu separata undantag för gemensamma manifest-/scopefel, otillgängliga paket, integritetsfel och ogiltigt explicit referensval. Batchadaptern klassificerar efter undantagstyp, inte genom att söka efter textfragment i felmeddelanden.
 - Saknat manifestpaket, status som inte är `downloaded`, saknat/oläsbart arkiv ger `package_unavailable`. Storleks-/SHA-256-/ZIP CRC-/GeoPackage-schemafel ger `package_invalid`. Ett `selected_reference` som inte finns bland kandidaterna ger `invalid_input`. Fel i gemensamt manifest/scope och okända fel ger `failed`; generiska `ValueError` får inte längre automatiskt bli paketkorruption.
-- Nya syntetiska tester täcker ogiltigt referensval, okänt resolverfel, ogiltig manifestkonfiguration och typade paketfel. PR-CI återstår innan ändringen kan betraktas som verifierad.
+- Nya syntetiska tester täcker ogiltigt referensval, okänt resolverfel, ogiltig manifestkonfiguration och typade paketfel. Samtliga tre PR-kontroller på head-commit `cbfee2b4daf52fcb9b723c633319a5dc0269a4b8` är verifierade `success` (resolver-/GeoPackage-test, ytterligare testjobb och `customer-ui-tests`). Efter merge körs fyra kontroller på merge-commit `9910ba71011f2e4b300c7f59b68f1abe0f6bc1f5`; dessa var fortfarande `in_progress` vid senaste kontroll.
 - Arkitekturkontroll: ingen befintlig Lantmäteriet-fastighetsbackend hittades. Supabase Edge Function för Ortnamn är en annan funktion och kan inte återanvändas som fastighetsresolver. `skogskoll/docs/PROPERTY_SEARCH_INTEGRATION.md` anger fortsatt Fastighetsindelning Direkt/OAPIF som avsedd produktionsväg; aktuell fastighetssökning är inte serverintegrerad.
 - Ingen HTTP-server, kund-API, import, Azure-write, geometrioperation, grannrelationsberäkning eller kundpublicering har lagts till. Rättighets-/kundvisningsgrinden enligt LM2026/171968 kvarstår.
-- **Nästa konkreta steg:** invänta och granska CI för statusfixen. Därefter verifiera Fastighetsindelning Direkt-behörighet och användningsvillkor innan en serveradapter utformas. Den nedladdade GeoPackage-resolvern förblir read-only prototyp.
+- **Nästa konkreta steg:** invänta och granska de fyra merge-commit-kontrollerna. Därefter verifiera Fastighetsindelning Direkt-behörighet och användningsvillkor innan en serveradapter utformas. Den nedladdade GeoPackage-resolvern förblir read-only prototyp.
 
 ---
 
