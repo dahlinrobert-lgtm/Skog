@@ -1,3 +1,14 @@
+## 2026-12-05 – Lantmäteriet: kontaktpunktsanalys reproducerad i Shapely 2.2.0
+
+- `non_simple_line_contacts.json` från OneDrive är komplett och read-only: 11/11 paket, 12/12 features, inga fel.
+- Runtime: Python 3.12.10, NumPy 2.3.5, Shapely 2.2.0.
+- Samma 12 FID som i den tidigare featuregranskningen återkommer. Alla är giltiga men icke-enkla. Totalt 13 unika kontaktpunkter (2 i KN0480, 1 i var och en av övriga 11 features) och 32 icke-angränsande segmentpar.
+- Den äldre rapporten redovisar inte koordinater; exakt koordinatjämförelse mot Shapely 2.1.2 kan inte styrkas. 2.2.0-koordinaterna finns i [auditrapporten](LANTMATERIET_12_LINE_CONTACT_AUDIT_SHAPELY_2_2_0_2026-12-05.md).
+- Ingen geometri eller källdata ändrades. Ingen reparation, deduplicering, import, Azure-write eller kundpublicering.
+- Nästa steg: visuell GIS-kontroll, sedan verifiering av 2026.12-attributsemantik. Grannrelationer ska inte beräknas från dessa icke-enkla linjer.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: efterkontroll av feature-QA
 
 - 11/11 originalpaket som innehåller de 12 rapporterade icke-enkla linjerna matchar `download_manifest.csv` i storlek och SHA-256.
