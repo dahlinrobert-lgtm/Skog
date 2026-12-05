@@ -11,6 +11,22 @@ from pathlib import Path
 from typing import Any
 
 LAYERS = ("registerenhetsomradesyta", "registerenhetsomradespunkt", "registerenhetsomradeslinje")
+
+
+class ResolverConfigurationError(ValueError):
+    """The shared manifest or request scope is invalid; no package result is trustworthy."""
+
+
+class PackageUnavailableError(FileNotFoundError):
+    """A requested package is absent or not currently available for resolution."""
+
+
+class PackageIntegrityError(ValueError):
+    """A requested package failed a content or GeoPackage integrity check."""
+
+
+class InvalidSelectionError(ValueError):
+    """The explicitly selected reference is not among the resolver candidates."""
 COMPONENT_FIELDS = ("kommunkod", "trakt", "block", "enhet")
 REPRESENTATION_FIELDS = ("fid", "objektidentitet", "registerenhetsreferens", "objekttyp", "etikett", "kommunkod", "kommunnamn", "trakt", "block", "enhet", "omradesnummer", "samjelittera")
 
@@ -87,7 +103,7 @@ def resolve_connection(connection: sqlite3.Connection, designation: dict[str, An
         ambiguous_reasons.append("reference_has_multiple_component_signatures")
     if selected_reference is not None:
         if selected_reference not in references:
-            raise ValueError("selected_reference is not among the resolver candidates")
+            raise InvalidSelectionError("selected_reference is not among the resolver candidates")
         ambiguous_reasons = [reason for reason in ambiguous_reasons if reason != "multiple_registerenhetsreferenser_match_exact_components"]
 
     if not references and missing_reference:
@@ -126,12 +142,17 @@ def resolve_connection(connection: sqlite3.Connection, designation: dict[str, An
 
 
 def _read_manifest(path: Path) -> dict[str, dict[str, str]]:
-    with path.open("r", encoding="utf-8-sig", newline="") as stream:
-        reader = csv.DictReader(stream, delimiter=";")
-        required = {"KommunKod", "Status", "ActualBytes", "SHA256"}
-        if not required.issubset(reader.fieldnames or []):
-            raise ValueError(f"manifest missing columns: {sorted(required - set(reader.fieldnames or []))}")
-        return {row["KommunKod"]: row for row in reader}
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream, delimiter=";")
+            required = {"KommunKod", "Status", "ActualBytes", "SHA256"}
+            if not required.issubset(reader.fieldnames or []):
+                raise ResolverConfigurationError(
+                    f"manifest missing columns: {sorted(required - set(reader.fieldnames or []))}"
+                )
+            return {row["KommunKod"]: row for row in reader}
+    except OSError as exc:
+        raise ResolverConfigurationError(f"manifest cannot be read: {exc}") from exc
 
 
 def _sha256(path: Path) -> str:
@@ -145,32 +166,42 @@ def _sha256(path: Path) -> str:
 def resolve_batch(manifest_path: str | Path, archives_dir: str | Path, municipality_codes: list[str], designation: dict[str, Any], selected_reference: str | None = None) -> dict[str, Any]:
     """Manifest-verify all requested ZIPs before returning any batch result."""
     key = _validate_designation(designation)
-    if not municipality_codes or len(municipality_codes) != len(set(municipality_codes)):
-        raise ValueError("municipality_codes must be non-empty and unique")
+    if (not isinstance(municipality_codes, list) or not municipality_codes
+            or any(not isinstance(code, str) or not code for code in municipality_codes)
+            or len(municipality_codes) != len(set(municipality_codes))):
+        raise ResolverConfigurationError("municipality_codes must be a non-empty list of unique package-code strings")
     manifest = _read_manifest(Path(manifest_path))
     root = Path(archives_dir)
     verified: list[tuple[str, Path, str]] = []
     for code in municipality_codes:
         if code not in manifest:
-            raise ValueError(f"{code}: no row in download manifest")
+            raise PackageUnavailableError(f"{code}: no row in download manifest")
         row = manifest[code]
         if row["Status"] != "downloaded":
-            raise ValueError(f"{code}: manifest status is not downloaded")
+            raise PackageUnavailableError(f"{code}: manifest status is not downloaded")
         archive = root / f"fastighetsindelning_kn{code}.zip"
-        if not archive.is_file():
-            raise FileNotFoundError(f"{code}: archive not found: {archive}")
-        if archive.stat().st_size != int(row["ActualBytes"]):
-            raise ValueError(f"{code}: archive size differs from download manifest")
-        digest = _sha256(archive)
+        try:
+            if not archive.is_file():
+                raise PackageUnavailableError(f"{code}: archive not found: {archive}")
+            actual_bytes = archive.stat().st_size
+            digest = _sha256(archive)
+            with zipfile.ZipFile(archive) as zipped:
+                bad_member = zipped.testzip()
+                if bad_member:
+                    raise PackageIntegrityError(f"{code}: ZIP CRC failed for {bad_member}")
+                members = [item for item in zipped.infolist() if not item.is_dir() and item.filename.lower().endswith(".gpkg")]
+                if len(members) != 1:
+                    raise PackageIntegrityError(f"{code}: expected exactly one GeoPackage, found {len(members)}")
+        except PackageUnavailableError:
+            raise
+        except zipfile.BadZipFile as exc:
+            raise PackageIntegrityError(f"{code}: invalid ZIP archive: {exc}") from exc
+        except OSError as exc:
+            raise PackageUnavailableError(f"{code}: archive cannot be read: {exc}") from exc
+        if actual_bytes != int(row["ActualBytes"]):
+            raise PackageIntegrityError(f"{code}: archive size differs from download manifest")
         if digest != row["SHA256"].upper():
-            raise ValueError(f"{code}: archive SHA-256 differs from download manifest")
-        with zipfile.ZipFile(archive) as zipped:
-            bad_member = zipped.testzip()
-            if bad_member:
-                raise ValueError(f"{code}: ZIP CRC failed for {bad_member}")
-            members = [item for item in zipped.infolist() if not item.is_dir() and item.filename.lower().endswith(".gpkg")]
-            if len(members) != 1:
-                raise ValueError(f"{code}: expected exactly one GeoPackage, found {len(members)}")
+            raise PackageIntegrityError(f"{code}: archive SHA-256 differs from download manifest")
         verified.append((code, archive, digest))
 
     package_results = []
@@ -187,7 +218,12 @@ def resolve_batch(manifest_path: str | Path, archives_dir: str | Path, municipal
                 uri = gpkg.resolve().as_uri() + "?mode=ro"
                 connection = sqlite3.connect(uri, uri=True)
                 try:
-                    result = resolve_connection(connection, key, code, digest)
+                    try:
+                        result = resolve_connection(connection, key, code, digest)
+                    except InvalidSelectionError:
+                        raise
+                    except (ValueError, sqlite3.DatabaseError) as exc:
+                        raise PackageIntegrityError(f"{code}: GeoPackage schema or query failed: {exc}") from exc
                 finally:
                     connection.close()
         package_results.append({"municipality_code": code, "status": result["status"],
@@ -208,7 +244,7 @@ def resolve_batch(manifest_path: str | Path, archives_dir: str | Path, municipal
             ambiguous_reasons.append(f"reference_has_multiple_component_signatures:{reference}")
     if selected_reference is not None:
         if selected_reference not in candidate_refs:
-            raise ValueError("selected_reference is not among the resolver candidates")
+            raise InvalidSelectionError("selected_reference is not among the resolver candidates")
         ambiguous_reasons = [reason for reason in ambiguous_reasons if reason != "multiple_registerenhetsreferenser_across_packages"]
 
     if not candidate_refs and all_unresolved:
