@@ -4846,3 +4846,17 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - 713 polygoner utan registerreferens är samtliga outrett-objekttyper; 713/713 har komplett lokal relation i `outrettomradesinformation`.
 - Rapport: `docs/LANTMATERIET_KN2580_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`. Verktyg och syntetiska tester finns i samma branch.
 - **Nästa konkreta steg:** kör samma audit mot de 17 tidigare granskade kommunpaketen; testa om basfältens kandidatunikhet och etikett-/sämjelitteramönster håller utanför KN2580. PR #988 ska inte mergas innan CI för verktyg/tester passerat.
+
+
+## 2026-12-05 – Lantmäteriet: attributsemantik verifierad i 17 kommunpaket
+
+- 17/17 ZIP-paket verifierades mot `download_manifest.csv` (storlek och SHA-256); varje arkiv innehöll exakt ett GeoPackage.
+- Read-only-attributaudit omfattade 309 038 features: 304 095 ytor, 1 704 punkter och 3 239 linjer. 246 344 unika registerreferenser identifierades över urvalet.
+- 110 registerreferenser förekommer i flera kommunpaket; behåll samtliga paket-/featureprovenienser. 0 objektidentiteter återkommer i samma lager mellan paketen.
+- 246 344 distinkta `kommunkod/trakt/block/enhet`-kombinationer motsvarade 246 344 registerreferenser utan kollision. Ingen referens hade flera basfältssignaturer. Detta är empiriskt urvalsresultat, inte nationell garanti.
+- 303 637 exakta `kommunkod/trakt/etikett`-nycklar hade 0 kollisioner mellan olika registerreferenser. En registerreferens kan ha många etiketter/områdesrepresentationer.
+- `samjelittera` förekom A=23, B=13, C=4, S=1, K=1. Fyra etiketter hade suffix som inte motsvarade `omradesnummer`; suffix får inte generellt tolkas som områdesnummer.
+- 5 266 nullrefererade polygoner var outrett-objekttyper; 5 266 informationsrader hade 0 null, 0 dubbletter och 0 orphan i både objektidentitets- och lokal FID-koppling.
+- Batchverktyg tillagt: `scripts/audit_lantmateriet_attribute_semantics_batch.py`, manifestverifierar ZIP och kör per-paketrapport. Rapport: `docs/LANTMATERIET_17_PACKAGE_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`.
+- PR #988 är öppen. Senaste head-commitens GitHub Actions: GeoPackage-testworkflow, generell Python-testsvit och customer-ui-tests passerade. PR ska fortfarande granskas innan merge.
+- **Nästa konkreta steg:** bygg en read-only resolverpilot för en fastighet i ett paket: exakt komponentmatchning som kandidatgenerering, alla källrepresentationer/provenienser i resultatet och explicit val vid eventuell tvetydighet. Ingen automatisk deduplicering eller grannrelation i detta steg.
