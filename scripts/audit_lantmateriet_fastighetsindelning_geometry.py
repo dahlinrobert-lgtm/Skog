@@ -12,10 +12,13 @@ import tempfile
 import zipfile
 from collections import Counter
 from pathlib import Path
+
+import numpy as np
 from typing import Any
 
-from shapely import from_wkb
+from shapely import area, equals, from_wkb, intersection
 from shapely.strtree import STRtree
+from shapely.validation import explain_validity
 
 from scripts.validate_lantmateriet_fastighetsindelning_gpkg import validate_archive
 
@@ -85,62 +88,70 @@ def _read_geometries(connection: sqlite3.Connection, layer: str):
 
 def _overlap_audit(records, layer: str, outrett_ids: set[str] | None = None):
     outrett_ids = outrett_ids or set()
-    geometries = [item["geometry"] for item in records]
-    tree = STRtree(geometries) if geometries else None
+    geometries = np.asarray([item["geometry"] for item in records], dtype=object)
+    if not len(geometries):
+        return {
+            "candidate_pairs": 0,
+            "positive_area_pairs": 0,
+            "equal_geometry_pairs": 0,
+            "by_semantic_group": {},
+            "sample_pairs": [],
+        }
+
+    tree = STRtree(geometries)
+    # Shapely 2 performs the exact predicate in GEOS and returns only intersecting pairs.
+    pair_indices = tree.query(geometries, predicate="intersects")
+    left, right = pair_indices
+    unique_pairs = left < right
+    left, right = left[unique_pairs], right[unique_pairs]
+    if not len(left):
+        return {
+            "candidate_pairs": 0,
+            "positive_area_pairs": 0,
+            "equal_geometry_pairs": 0,
+            "by_semantic_group": {},
+            "sample_pairs": [],
+            "sample_pairs_limit": 100,
+            "area_threshold_m2": 0.01,
+            "threshold_is_analysis_parameter_not_official_tolerance": True,
+        }
+
+    intersection_areas = area(intersection(geometries[left], geometries[right]))
+    equal_flags = equals(geometries[left], geometries[right])
+    positive_indices = np.flatnonzero(intersection_areas > 0.01)
     counts = Counter()
     samples = []
-    candidate_pair_count = 0
-    positive_area_pair_count = 0
-    equal_geometry_pairs = 0
-    if tree is None:
-        return {"candidate_pairs": 0, "positive_area_pairs": 0,
-                "equal_geometry_pairs": 0, "by_semantic_group": {},
-                "sample_pairs": []}
 
-    for i, item in enumerate(records):
-        for candidate in tree.query(item["geometry"]):
-            j = int(candidate)
-            if j <= i:
-                continue
-            other = records[j]
-            a, b = item["geometry"], other["geometry"]
-            if a.equals(b):
-                equal_geometry_pairs += 1
-            if not a.intersects(b):
-                continue
-            candidate_pair_count += 1
-            intersection = a.intersection(b)
-            area = float(intersection.area)
-            if area <= 0.01:
-                continue
-            positive_area_pair_count += 1
-            group = classify_polygon_pair(
-                item["objekttyp"], other["objekttyp"],
-                str(item["objektidentitet"]) in outrett_ids,
-                str(other["objektidentitet"]) in outrett_ids,
-            )
-            counts[group] += 1
-            if len(samples) < 100:
-                samples.append({
-                    "layer": layer,
-                    "fid_pair": [item["fid"], other["fid"]],
-                    "identity_pair": [item["objektidentitet"], other["objektidentitet"]],
-                    "object_type_pair": [item["objekttyp"], other["objekttyp"]],
-                    "semantic_group": group,
-                    "intersection_area_m2": round(area, 6),
-                    "equal_geometry": bool(a.equals(b)),
-                })
+    for pair_index in positive_indices:
+        i, j = int(left[pair_index]), int(right[pair_index])
+        item, other = records[i], records[j]
+        group = classify_polygon_pair(
+            item["objekttyp"], other["objekttyp"],
+            str(item["objektidentitet"]) in outrett_ids,
+            str(other["objektidentitet"]) in outrett_ids,
+        )
+        counts[group] += 1
+        if len(samples) < 100:
+            samples.append({
+                "layer": layer,
+                "fid_pair": [item["fid"], other["fid"]],
+                "identity_pair": [item["objektidentitet"], other["objektidentitet"]],
+                "object_type_pair": [item["objekttyp"], other["objekttyp"]],
+                "semantic_group": group,
+                "intersection_area_m2": round(float(intersection_areas[pair_index]), 6),
+                "equal_geometry": bool(equal_flags[pair_index]),
+            })
+
     return {
-        "candidate_pairs": candidate_pair_count,
-        "positive_area_pairs": positive_area_pair_count,
-        "equal_geometry_pairs": equal_geometry_pairs,
+        "candidate_pairs": int(len(left)),
+        "positive_area_pairs": int(len(positive_indices)),
+        "equal_geometry_pairs": int(np.count_nonzero(equal_flags)),
         "by_semantic_group": dict(sorted(counts.items())),
         "sample_pairs_limit": 100,
         "sample_pairs": samples,
         "area_threshold_m2": 0.01,
         "threshold_is_analysis_parameter_not_official_tolerance": True,
     }
-
 
 def audit_geopackage(gpkg_path: str | Path) -> dict[str, Any]:
     """Audit spatial content in an already structurally validated GeoPackage."""
@@ -188,7 +199,7 @@ def audit_geopackage(gpkg_path: str | Path) -> dict[str, Any]:
             for item in records:
                 geom = item["geometry"]
                 if not geom.is_valid:
-                    invalid.append({"fid": item["fid"], "reason": str(geom.is_valid)})
+                    invalid.append({"fid": item["fid"], "reason": explain_validity(geom)})
                 if expected_type == "LineString" and not geom.is_simple:
                     non_simple.append(item["fid"])
                 if geom.geom_type != expected_type:
