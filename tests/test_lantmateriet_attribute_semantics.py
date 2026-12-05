@@ -22,7 +22,8 @@ CREATE TABLE {layer} (
  trakt TEXT,
  block TEXT,
  enhet INTEGER,
- omradesnummer INTEGER
+ omradesnummer INTEGER,
+ samjelittera TEXT
 )
 """
 
@@ -35,11 +36,11 @@ def make_db():
 
 
 def insert(connection, layer, fid, identity, reference, object_type,
-           label, tract="TEST", block="1", unit=1, area_number=1):
+           label, tract="TEST", block="1", unit=1, area_number=1, samjelittera=None):
     connection.execute(
-        f'INSERT INTO "{layer}" VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        f'INSERT INTO "{layer}" VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         (fid, identity, reference, object_type, label, "2580", "LULEÅ",
-         tract, block, unit, area_number),
+         tract, block, unit, area_number, samjelittera),
     )
 
 
@@ -107,6 +108,28 @@ class AttributeSemanticsAuditTests(unittest.TestCase):
         )
         db.close()
 
+
+
+    def test_samjelittera_is_preserved_as_a_separate_area_component(self):
+        db = make_db()
+        insert(db, LAYERS[0], 1, "a", "ref-a", "fastighetsområde",
+               "20:7 A>1", tract="PERSÖN", block="20", unit=7,
+               area_number=1, samjelittera="A")
+        insert(db, LAYERS[0], 2, "b", "ref-a", "fastighetsområde",
+               "20:7 B>5", tract="PERSÖN", block="20", unit=7,
+               area_number=5, samjelittera="B")
+
+        report = audit_connection(db)
+        layer = report["layers"][LAYERS[0]]
+        self.assertEqual(layer["null_or_empty_counts"]["samjelittera"], 0)
+        self.assertEqual(layer["samjelittera_values"], [
+            {"value_exact": "A", "count": 1},
+            {"value_exact": "B", "count": 1},
+        ])
+        self.assertEqual(
+            layer["registerenhetsreferens"]["groups_with_multiple_component_signatures"], 1
+        )
+        db.close()
 
 if __name__ == "__main__":
     unittest.main()
