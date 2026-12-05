@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantmäteriet – diagnostiska kontaktpunkter</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#17212b;background:#f5f7f8}
+header{padding:22px max(18px,calc((100vw - 1180px)/2));background:#fff;border-bottom:1px solid #dce3e8}
+h1{font-size:clamp(22px,3vw,32px);margin:0 0 8px}p{margin:8px 0}.intro{max-width:900px;color:#46545f}
+main{max-width:1180px;margin:20px auto;padding:0 16px}.notice{background:#fff8e8;border:1px solid #e8d7aa;padding:12px 14px;border-radius:8px;margin-bottom:16px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.controls input,.controls select{padding:9px 11px;border:1px solid #c8d1d8;border-radius:6px;background:white;font:inherit}
+#map{height:570px;border:1px solid #cbd5dc;border-radius:9px;background:#e8eef1}
+.panel{background:white;border:1px solid #dce3e8;border-radius:9px;margin-top:16px;overflow:hidden}
+.panel h2{font-size:18px;margin:0;padding:14px 16px;border-bottom:1px solid #e6ebef}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #edf0f2;white-space:nowrap}th{background:#f8fafb;position:sticky;top:0}
+button{border:1px solid #aebbc5;background:#fff;border-radius:5px;padding:5px 8px;cursor:pointer}a{color:#145c92}.muted{color:#5d6b75;font-size:13px}.count{font-weight:650}
+footer{padding:18px 0 35px;color:#5d6b75;font-size:13px}
+@media(max-width:650px){#map{height:460px}}
+</style></head><body>
+<header><h1>Kontaktpunkter i 12 icke-enkla linjefeatures</h1>
+<p class="intro">Interaktiv orienteringskarta för read-only visuell kontroll. Punkterna kommer från Shapely 2.2.0-rapporten och anges ursprungligen i SWEREF99 TM (EPSG:3006). Kartan visar kontaktkoordinater – inte originalgeometrierna.</p></header>
+<main>
+<div class="notice"><strong>Viktigt:</strong> detta är diagnostik, inte ett felbeslut eller juridisk gränskontroll. Öppna platsen i Min karta och jämför visuellt med relevant originalpaket/feature om du har det tillgängligt. Redigera eller reparera inte källgeometrin utifrån kartbilden.</div>
+<div class="controls"><label>Kommun <select id="municipality"><option value="">Alla kommuner</option></select></label><label>Sök FID/objekttyp <input id="search" type="search" placeholder="Exempel: 36000182"></label><span id="counter" class="count"></span></div>
+<div id="map" aria-label="Karta med kontaktpunkter"></div>
+<section class="panel"><h2>Kontaktpunkter</h2><div class="table-wrap"><table><thead><tr><th>Punkt</th><th>Kommun</th><th>FID</th><th>Lager</th><th>Objekttyp</th><th>X (EPSG:3006)</th><th>Y (EPSG:3006)</th><th>Åtgärd</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer>Underlag: docs/LANTMATERIET_12_LINE_CONTACT_AUDIT_SHAPELY_2_2_0_2026-12-05.md. 13 unika kontaktpunkter i 12 features och 11 kommunpaket. 32 icke-angränsande segmentpar. Bakgrundskarta från OpenStreetMap; kartvisningen kan generalisera och är inte mätunderlag.</footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
+<script>
+const points=[{"mun":"KN0480","layer":"registerenhetsomradeslinje","fid":36000182,"type":"samfällighetsområde","x":612097.14509965,"y":6508613.65503646},{"mun":"KN0480","layer":"registerenhetsomradeslinje","fid":36000182,"type":"samfällighetsområde","x":612098.80260515,"y":6508637.80128664},{"mun":"KN0680","layer":"registerenhetsomradesgrans","fid":62170758,"type":"fiskeområdesgräns","x":448028.334,"y":6387619.341},{"mun":"KN0840","layer":"registerenhetsomradeslinje","fid":79000008,"type":"samfällighetsområde","x":595564.924,"y":6255247.203},{"mun":"KN1280","layer":"registerenhetsomradesgrans","fid":116023822,"type":"gräns för utrymme","x":376098.135,"y":6163860.52},{"mun":"KN1480","layer":"registerenhetsomradesgrans","fid":164183504,"type":"fiskeområdesgräns","x":328135.969,"y":6415763.444},{"mun":"KN1480","layer":"registerenhetsomradesgrans","fid":164186294,"type":"gräns för utrymme","x":319496.94,"y":6399378.492},{"mun":"KN1780","layer":"registerenhetsomradeslinje","fid":193001436,"type":"samfällighetsområde","x":427932.174,"y":6598377.92},{"mun":"KN2080","layer":"registerenhetsomradeslinje","fid":230000240,"type":"samfällighetsområde","x":539502.406,"y":6710747.393},{"mun":"KN2082","layer":"registerenhetsomradeslinje","fid":232000381,"type":"samfällighetsområde","x":521350.515,"y":6684034.327},{"mun":"KN2309","layer":"registerenhetsomradesgrans","fid":255011882,"type":"fiskeområdesgräns","x":430899.05021826,"y":7084069.60413508},{"mun":"KN2580","layer":"registerenhetsomradeslinje","fid":285000148,"type":"samfällighetsområde","x":807588.26790058,"y":7283127.47911653},{"mun":"KN2582","layer":"registerenhetsomradeslinje","fid":287000104,"type":"samfällighetsområde","x":802120.027,"y":7309419.015}];
+const map=L.map('map').setView([63.0,16.0],4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+const group=L.featureGroup().addTo(map), markers=[];
+function coord(v){return Number(v).toFixed(3)}
+function popup(p,i){const c=coord(p.x)+', '+coord(p.y);return '<b>'+p.mun+' · punkt '+(i+1)+'</b><br>FID '+p.fid+'<br>'+p.type+'<br>'+p.layer+'<br>SWEREF99 TM: '+c+'<br><button onclick="copyCoord('+p.x+','+p.y+')">Kopiera koordinat</button> <a href="https://minkarta.lantmateriet.se/" target="_blank" rel="noopener">Öppna Min karta</a><br><span class="muted">Klistra in koordinaten i Min karta om du vill lokalisera punkten.</span>'}
+window.copyCoord=(x,y)=>navigator.clipboard?.writeText(x+', '+y);
+function draw(){group.clearLayers();document.getElementById('rows').innerHTML='';const m=document.getElementById('municipality').value,s=document.getElementById('search').value.toLowerCase();let shown=0;
+points.forEach((p,i)=>{if(m&&p.mun!==m)return;if(s&&!(String(p.fid).includes(s)||p.type.toLowerCase().includes(s)||p.layer.toLowerCase().includes(s)||p.mun.toLowerCase().includes(s)))return;
+const ll=proj4('EPSG:3006','EPSG:4326',[p.x,p.y]).reverse();const marker=L.circleMarker(ll,{radius:8,weight:2,color:'#174f78',fillColor:'#53a4d5',fillOpacity:.9}).bindPopup(popup(p,i));marker.addTo(group);markers[i]=marker;
+const tr=document.createElement('tr');tr.innerHTML='<td>'+(i+1)+'</td><td>'+p.mun+'</td><td>'+p.fid+'</td><td>'+p.layer+'</td><td>'+p.type+'</td><td>'+p.x+'</td><td>'+p.y+'</td><td><button type="button">Visa</button> <button type="button">Kopiera</button></td>';
+tr.children[7].children[0].onclick=()=>{map.setView(ll,17);marker.openPopup()};tr.children[7].children[1].onclick=()=>copyCoord(p.x,p.y);document.getElementById('rows').appendChild(tr);shown++;
+});document.getElementById('counter').textContent=shown+' av 13 punkter';if(group.getLayers().length)map.fitBounds(group.getBounds().pad(.12));}
+const select=document.getElementById('municipality');[...new Set(points.map(p=>p.mun))].sort().forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;select.appendChild(o)});
+select.onchange=draw;document.getElementById('search').oninput=draw;draw();
+</script></body></html>
