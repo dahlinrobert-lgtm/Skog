@@ -1,3 +1,15 @@
+## 2026-12-05 – Lantmäteriet: efterkontroll av 12 linje-FID mot pin:ad QA-batch
+
+- De 11 berörda original-ZIP-paketen hämtades på nytt från OneDrive och SHA-256/storlek verifierades mot `download_manifest.csv`: 11/11 matchade.
+- De 11 paketvisa JSON-rapporterna från den kompletta 50-paketsbatchen granskades. Batchen är dokumenterad med Python 3.12, NumPy 2.3.5 och Shapely 2.2.0 samt QA-modulens main-blob `30bebf37165ebe734118141cb1796cd4ff57dff8`.
+- Samtliga 11 rapporter hade `geometry_qa.status=complete`. Alla 12 tidigare utpekade FID återfinns i respektive `non_simple_line_fids`; inga ogiltiga geometrier rapporterades i de berörda paketen.
+- Avgränsning: den pin:ade QA-modulen rapporterar icke-enkla FID och geometri-validitet men beräknar inte antal unika självkontakt-/skärningspunkter. De 13 kontaktpunkterna i feature-rapportens tabell är fortfarande endast kompletterande diagnostik från Shapely 2.1.2 och har inte reproducerats med 2.2.0.
+- Den aktuella exekveringsmiljön hade Shapely 2.1.2; installation av 2.2.0 misslyckades eftersom paketindexet inte kunde nås (DNS). Ingen ny lokal 2.2.0-körning på originalen påstås.
+- Ingen geometri eller källdata ändrades. Ingen reparation, union, förenkling, deduplicering, import, Azure-write, gallring eller kundpublicering.
+- **Nästa konkreta steg:** få tillgång till en fungerande pin:ad Python 3.12/Shapely 2.2.0-runner och reproducera just kontaktpunktsanalysen; därefter GIS-visuell kontroll och 2026.12-attributsemantik.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: featuregranskning och kundfrågemodell för fastigheter
 
 - OneDrive Graph-hämtning återställdes genom exakta drive-item-ID:n. De 11 ZIP-paketen med de 12 rapporterade icke-enkla linjerna hämtades read-only.
