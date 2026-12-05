@@ -71,3 +71,19 @@ Read-only attribut- och geometriuttag gjordes för representativa par i KN0123, 
 4. Bygg kundens grannfastighetslogik på uttryckligt definierade fastighetsarealer och en separat, versionsbunden grannrelation – inte på alla överlapp i blandlagret.
 5. Ingen reparation, union, förenkling, deduplicering, import, Azure-write, gallring eller kundpublicering har utförts.
 
+
+
+## Efterkontroll mot den pin:ade 50-paketsbatchen (2026-12-05)
+
+De 11 original-ZIP-paketen som innehåller de 12 featuresen hämtades på nytt från OneDrive. Storlek och SHA-256 matchade `download_manifest.csv` för 11/11.
+
+Därefter kontrollerades de 11 paketvisa JSON-rapporterna i `geometry-qa-shapely-2.2.0-20261205-211226`. Den dokumenterade batchen använde Python 3.12, NumPy 2.3.5 och Shapely 2.2.0 samt QA-modulen från `main` med blob SHA `30bebf37165ebe734118141cb1796cd4ff57dff8`.
+
+- Samtliga 11 rapporter har `geometry_qa.status=complete`.
+- Samtliga 12 FID i tabellen ovan återfinns i rätt lagers `non_simple_line_fids`.
+- Samtliga berörda paket rapporterar 0 ogiltiga geometrier.
+- Detta är en verifiering mot den redan genomförda pin:ade 50-paketsbatchen, inte en ny körning av kontaktpunktsanalysen.
+
+**Kvarstående reproducerbarhetslucka:** huvudmodulen rapporterar icke-enkla FID och validitet men beräknar inte antalet unika självkontakt-/skärningspunkter. De 13 punkterna ovan kommer från den kompletterande Shapely 2.1.2-inspektionen. De har inte reproducerats med Shapely 2.2.0. Den aktuella exekveringsmiljön hade Shapely 2.1.2 och kunde inte installera 2.2.0 eftersom paketindexet inte kunde nås via DNS.
+
+Ingen geometri eller källdata ändrades. Ingen reparation, union, förenkling, deduplicering, import, Azure-write, gallring eller kundpublicering utfördes.
