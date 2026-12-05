@@ -614,3 +614,21 @@ Nästa steg är en separat begränsad batchhämtning med exakt ID-reconciliation
 - Ingen import, Azure-write, publicering, retention, gallring, schemaläggning eller kundvisning genomfördes. Rättighetsgrindarna kvarstår.
 
 **Nästa steg:** utred grannkommunkoderna i gränsnära lager, därefter separat geometri-/topologikontroll och kontrollerad mätning av faktisk importbelastning. Fortsätt sedan mot samtliga 290 paket.
+
+
+## 2026-12-05 – Lantmäteriet: 21-pakets cross-package-identitetsaudit reproducerad
+
+En read-only-körning på användarens Windows-dator avslutades `complete` mot GitHub `main`, commit `284278c4031ff96e6755450ec509d46d7f5b5e68`. Runtime: Python 3.12.10, Shapely 2.2.0, NumPy 2.3.5. Fem Git blob-SHA-värden verifierades mot aktuell main och 21/21 ZIP-paket matchade download_manifest med avseende på byte och SHA-256.
+
+| Lager | Delade identiteter | Paketparjämförelser | Geometriutfall |
+|---|---:|---:|---|
+| `granspunkt` | 512 | 514 | 514 exakt lika och skärande |
+| `registerenhetsomradesgrans` | 2 419 | 2 419 | Samtliga exakt lika |
+| `traktyta` | 30 | 30 | Samtliga olika och disjoint |
+| `registerenhetsomradeslinje` | 0 | 0 | Inga delade identiteter |
+| `registerenhetsomradespunkt` | 0 | 0 | Inga delade identiteter |
+| `registerenhetsomradesyta` | 0 | 0 | Inga delade identiteter |
+
+Att `granspunkt` har 512 identiteter men 514 jämförelser beror på att en identitet förekommer i tre paket och därmed ger tre paketpar. Körningen ändrade inga källfeatures, utförde ingen deduplicering och gjorde ingen import/publicering. Resultaten är identitets-/geometridiagnostik för dessa 21 paket, inte en nationell semantisk validering. Identitet ensam får inte användas som dedupliceringsnyckel; alla källobservationer och proveniens ska bevaras.
+
+Denna körning undanröjer den tidigare reproducerbarhetsbegränsningen för just cross-package-auditen: exakt main-kod och angivna runtime-versioner har verifierats. Den innebär inte att full geometri-/topologikvalitet eller kommersiella rättigheter är verifierade. Nästa steg är ett större stratifierat read-only-urval och separat utredning av gränssemantik.
