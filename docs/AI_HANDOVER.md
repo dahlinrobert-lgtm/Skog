@@ -4870,3 +4870,15 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - KN2580 ZIP och 17 kommunpaket är manifestverifierade enligt respektive rapport. 17-paketsresultat: 309 038 features, 246 344 registerreferenser, 0 kollisioner för `kommunkod/trakt/block/enhet` i urvalet, 110 referenser i flera paket. Se `docs/LANTMATERIET_17_PACKAGE_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`.
 - Resultaten är empiriska för urvalet, inte nationell garanti. Fullständig officiell beteckningsgrammatik återstår. Bevara samtliga paket-/featureprovenienser; ingen automatisk deduplicering eller sammanslagning.
 - **Nästa konkreta steg:** implementera en liten read-only resolverpilot för en fastighet i ett paket. Använd `kommunkod/trakt/block/enhet` endast för kandidatgenerering, returnera samtliga kandidater och alla källrepresentationer/provenienser, visa exakta etiketter och objekttyper, och kräv explicit val vid tvetydighet. Testa mot 17-paketsurvalet. Ingen kundpublicering eller kommersiell aktivering före separat rättighetsgranskning.
+
+
+## 2026-12-05 – Lantmäteriet: read-only fastighetsresolverpilot
+
+- Ny pilotmodul: scripts/resolve_lantmateriet_property.py. Kandidatgenerering använder exakt kommunkod/trakt/block/enhet; enhet måste vara heltal och ingen textnormalisering görs.
+- En träffande registerenhetsreferens expanderas till alla kopplade features i de tre representationslagren. Paket, arkiv-SHA-256, lager, FID, objektidentitet, objekttyp och exakta källattribut bevaras. Ingen sammanslagning eller deduplicering.
+- Flera referenser ger ambiguous; explicit --select-reference kan ange valt alternativ utan att övriga kandidater tas bort. Flera komponent-signaturer för samma referens förblir tvetydiga. Nullreferensfeatures redovisas separat.
+- Batchen verifierar samtliga begärda ZIP-filer mot manifeststorlek/SHA-256, ZIP CRC och exakt ett GeoPackage innan uppslag. Ofullständig paketmängd ger inget partiellt resultat.
+- Faktisk read-only-körning mot de 17 paketen från attributsemantikrapporten: 17/17 storlek/SHA-256, 17/17 ZIP CRC och 17/17 exakt ett GeoPackage. 0114/SKÄLBY/1/430 gav en referens och en representation; 0114/ANTUNA/2/1 gav en referens och två separata representationer.
+- Sex syntetiska resolvertester passerade lokalt. CI-verifiering i PR återstår.
+- Rapport: docs/LANTMATERIET_PROPERTY_RESOLVER_PILOT_2026-12-05.md.
+- **Nästa konkreta steg:** granska PR-CI och resolverns resultatkontrakt. Därefter kan en flerfastighets-API-prototyp övervägas. Ingen geometri, grannrelation, import, Azure-write, kundpublicering eller kommersiell aktivering ingår. Rättighetsgrinden kvarstår.
