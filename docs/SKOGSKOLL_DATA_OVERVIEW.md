@@ -4290,7 +4290,7 @@ Inventeringen använde `returnIdsOnly=true`, `returnGeometry=false`. Den är ett
 ## 2026-12-05 – Lantmäteriet: faktiskt 27-gruppsmanifest framtaget
 
 - Manifest: data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv. Det innehåller samtliga 290 kommunkoder exakt en gång, gruppnummer, planerad kalenderdag och ZIP-storlek.
-- Källor i OneDrive-mappen Skogskoll/lantmateriet: lantmateriet_national_stac_inventory.csv SHA-256 c4fa5c9adae9a3d2a59908873e9e4645047a89b6e05c47a414e5402b2555c2c3; download_manifest.csv SHA-256 dacb1d1e01637ec39452ea4f58cb457fb28c2447e701a7540e081ec17545f4a8.
+- Källor i OneDrive-mappen Skogskoll/lantmateriet: lantmateriet_national_stac_inventory.csv SHA-256 c4fa5c9adae9a3d2a59908873e9e4645047a89b6e05c47a414e5402b2555c2c3; download_manifest.csv SHA-256 dacb1dce01637ec39452ea4f58cb457fb28c2447e701a7540e081ec17545f4a8.
 - Källavstämning före gruppering: 290/290 unika kommunkoder i båda filerna, identiska kodmängder, samtliga status downloaded, förväntad storlek = faktisk storlek = STAC-storlek för samtliga. Total ZIP-storlek 4 077 550 214 byte.
 - Deterministisk algoritm lpt-two-stage-capacity-10-then-11-v1: sortera fallande ZIP-storlek (kommunkod stigande vid lika storlek), fördela de 270 största paketen till 27 grupper med max 10 kommuner via lägst aktuell bytesumma, därefter de återstående 20 paketen till de lättaste grupperna med max 11. Gruppnummer bryter lika lägen.
 - Fördelning: 7 grupper med 10 kommuner och 20 grupper med 11. Gruppsummeringar: min 148 219 775 byte, max 156 559 992 byte, medel 151 020 378 byte. Max-min är 8 340 217 byte (5,5226 % av medelvärdet); populationsstandardavvikelse 1,0295 % av medelvärdet.
