@@ -1,3 +1,22 @@
+## 2026-12-06 – verifierade Entra-ID:n för skogskoll-github-actions
+
+Azure Portal-bilden **Företagsprogram → skogskoll-github-actions → Egenskaper** visar:
+
+- Program-ID / Application (client) ID: `3a9a0242-7e24-4c8d-be1d-1f0eef56610c`
+- Objekt-ID / Object ID för företagsprogrammet (service principal): `3e2c096b-326c-432e-aa0c-e6a161efd74e`
+- Aktiveringsstatus: Aktiverat.
+- Aktiverad för användare att logga in: Ja.
+- Krävs tilldelning: Nej.
+- Synlig för användare: Nej.
+
+**Viktig distinktion:** Program-ID:t identifierar appregistreringen (client ID); Object ID:t i denna vy identifierar företagsprogrammets service principal i aktuell tenant. Dessa två ID:n är inte utbytbara. Bilden visar inte appregistreringens separata Object ID.
+
+Nästa kontroll är att öppna **Appregistreringar → Alla program** och söka på Application (client) ID ovan. I appregistreringen granskas sedan **Certifikat och hemligheter → Federerade autentiseringsuppgifter**. Kontrollera issuer, subject och audience mot GitHub Actions-konfigurationen. Detta ska vara en read-only-kontroll; skapa eller ändra inga credentials.
+
+Ingen Azure-konfiguration, rolltilldelning, identitet eller GitHub-secret har ändrats.
+
+---
+
 ## 2026-12-06 – Entra katalogroller och GitHub OIDC-workflows
 
 - Azure Portal-bilden för företagsprogrammet `skogskoll-github-actions` → Roller och administratörer visar 0 tilldelningar för de två synliga inbyggda katalogrollerna: Administratör av molnprogram och Rapportläsare. Detta är Entra-katalogroller, inte Azure RBAC. Tidigare Storage Account IAM-bild visar fortsatt Storage Blob Data Contributor på kontonivå.
