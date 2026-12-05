@@ -4697,3 +4697,14 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Ingen import, Azure-write, publicering, retention, gallring, schemaläggning eller kundvisning genomfördes. Rättighetsgrindarna kvarstår.
 
 **Nästa steg:** utred grannkommunkoderna i gränsnära lager, därefter separat geometri-/topologikontroll och kontrollerad mätning av faktisk importbelastning. Fortsätt sedan mot samtliga 290 paket.
+
+
+## 2026-12-05 – Lantmäteriet: 21-pakets cross-package-identitetsaudit reproducerad från main
+
+- Användarens Windows-körning av `run_lantmateriet_21_crosspackage_main_fixed.ps1` avslutades `complete` i read-only-läge. Metadatarapporten anger repository `main`, commit `284278c4031ff96e6755450ec509d46d7f5b5e68`, Python 3.12.10, Shapely 2.2.0 och NumPy 2.3.5.
+- Samtliga fem kontrollerade Git blob-SHA-värden matchade main: `requirements-lantmateriet-qa.txt` 0a58d5231e7c98c968823555ba39f3b98c2247fd; `scripts/audit_lantmateriet_fastighetsindelning_geometry.py` 30bebf37165ebe734118141cb1796cd4ff57dff8; `scripts/validate_lantmateriet_fastighetsindelning_gpkg.py` 673488a1cc2ad0e8804444abf5bb25f28de11492; `scripts/audit_lantmateriet_cross_package.py` ddedb62e8650438af1121799dc7a56092528abc1; `data/lantmateriet/fastighetsindelning_schema_v1.json` 84493dd2fa2054d99127de858975b0c6719b4aea.
+- 21/21 ZIP-paket matchade download_manifest avseende storlek och SHA-256. Körningen rapporterar `source_features_modified=false`, `deduplication_performed=false` och `import_or_publication_performed=false`.
+- Cross-package-resultat: `granspunkt` 512 delade identiteter och 514 paketparjämförelser, samtliga `equal_geometry_intersects`; `registerenhetsomradesgrans` 2 419 delade identiteter/jämförelser, samtliga exakt lika geometrier; `traktyta` 30 delade identiteter/jämförelser, samtliga `different_geometry_disjoint`. Inga delade identiteter rapporterades i `registerenhetsomradeslinje`, `registerenhetsomradespunkt` eller `registerenhetsomradesyta`.
+- En identitet som förekommer i tre paket ger tre parjämförelser; därför är 512 identiteter och 514 jämförelser i `granspunkt` förenliga. Identitetsdelning är endast diagnostik. Alla paketobservationer och all proveniens ska bevaras; identitet ensam får inte användas för deduplicering eller sammanslagning.
+- Tidigare lokal körning med Shapely 2.1.2 och icke-byte-identiska hjälpskript är nu ersatt som reproducerbar evidens av denna körning mot exakt main och angivna beroenden. Den tidigare körningen kan fortsatt betraktas som utforskande analys.
+- **Nästa steg:** genomför en utökad, read-only identitets-/geometrikontroll på ett separat större och stratifierat paketurval. Behåll källpaket och samtliga observationer. Utred gränssemantiken för delade identiteter och olika geometrier innan någon datamodell eller dedupliceringsregel föreslås. Ingen nationell import, Azure-write, gallring, kundpublicering eller schemaläggning är godkänd av denna audit.
