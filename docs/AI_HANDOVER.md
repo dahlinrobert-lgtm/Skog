@@ -4824,3 +4824,39 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Inget verifierat nationellt grannskapsunderlag användes. De tidigare 21 behåller dokumenterade grannskaps-/identitetsfall; nya kommuner ska inte beskrivas som grannar.
 - Manifestet är planeringsunderlag. ZIP SHA/status ska stämmas av mot aktuellt download_manifest innan read-only-audit. Ingen nedladdning, import, Azure-write, gallring, publicering eller schemaläggning.
 - Nästa steg: verifiera 50 paket mot aktuellt download_manifest och tillgängliga originalfiler; kör därefter read-only cross-package-audit med exakt main-kod och QA-beroenden.
+
+
+## 2026-12-05 – Lantmäteriet: read-only attributsemantisk audit under utveckling
+
+- Separat branch `feat/lantmateriet-attribute-semantics-audit` tillför `scripts/audit_lantmateriet_attribute_semantics.py`, syntetiska tester och kördokumentation.
+- Skriptet inventerar `registerenhetsreferens`, `objektidentitet`, exakt `etikett` och separata komponentfält i yta-, punkt- och linjelagren. Det använder endast Python-standardbiblioteket, öppnar GeoPackage SQLite read-only och läser inte geometrier.
+- Rapporten särredovisar flera features/objekttyper/etiketter/komponentsignaturer per referens och referenser/identiteter som återkommer mellan lager. Den slår inte ihop, normaliserar eller tolkar källvärden som juridiska identiteter.
+- **Databegränsning:** OneDrive-listningen identifierade `fastighetsindelning_kn2580.zip` i `Skogskoll/lantmateriet/validation-sample` (28 033 470 byte), men innehållshämtningen returnerade `403 Database Is Read Only`. Ingen ny analys av Luleås GeoPackage har därför körts. Ingen statistik från den tidigare semantiska QA:n har räknats om eller påstås verifierad med detta skript.
+- **Nästa steg:** verifiera syntetiska tester/CI för PR:n; när OneDrive-filen går att läsa, kör skriptet mot exakt KN2580 GeoPackage och kontrollera rapporten innan sökregler fastställs. Behåll 2026.12-dokumentationens och rättighetsgrindens begränsningar.
+
+
+## 2026-12-05 – Lantmäteriet: KN2580 attributsemantik read-only verifierad
+
+- OneDrive-innehållshämtningen fungerade via Microsoft Graph item `/content` trots att den tidigare browser-URL-vägen gav 403. KN2580 ZIP hämtades read-only från `Skogskoll/lantmateriet/validation-sample`.
+- ZIP-integritet verifierad mot `download_manifest.csv`: 28 033 470 byte och SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`, exakt match.
+- Read-only-attributaudit: 34 599 ytor, 393 punkter, 810 linjer; 26 405 unika registerreferenser över lagren; 267 referenser återkommer i flera lager; 0 objektidentiteter återkommer mellan lager.
+- 2 409 ytreferenser har flera polygonfeatures. 101 registerreferenser har flera objekttyper över lagren. Ingen automatisk sammanslagning/deduplicering.
+- Kombinationen `kommunkod/trakt/block/enhet` gav 26 405 distinkta nyckelkombinationer för 26 405 referenser i KN2580, utan kollision. Detta är kommunvis observation, inte nationell unikhetsregel.
+- `samjelittera` förekommer på 10 ytrader (A=6, B=4). Etikettmönster har undantag; bland annat en `10:18>22`-etikett med `omradesnummer=2`. Ingen parserregel ska därför låsas ännu.
+- 713 polygoner utan registerreferens är samtliga outrett-objekttyper; 713/713 har komplett lokal relation i `outrettomradesinformation`.
+- Rapport: `docs/LANTMATERIET_KN2580_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`. Verktyg och syntetiska tester finns i samma branch.
+- **Nästa konkreta steg:** kör samma audit mot de 17 tidigare granskade kommunpaketen; testa om basfältens kandidatunikhet och etikett-/sämjelitteramönster håller utanför KN2580. PR #988 ska inte mergas innan CI för verktyg/tester passerat.
+
+
+## 2026-12-05 – Lantmäteriet: attributsemantik verifierad i 17 kommunpaket
+
+- 17/17 ZIP-paket verifierades mot `download_manifest.csv` (storlek och SHA-256); varje arkiv innehöll exakt ett GeoPackage.
+- Read-only-attributaudit omfattade 309 038 features: 304 095 ytor, 1 704 punkter och 3 239 linjer. 246 344 unika registerreferenser identifierades över urvalet.
+- 110 registerreferenser förekommer i flera kommunpaket; behåll samtliga paket-/featureprovenienser. 0 objektidentiteter återkommer i samma lager mellan paketen.
+- 246 344 distinkta `kommunkod/trakt/block/enhet`-kombinationer motsvarade 246 344 registerreferenser utan kollision. Ingen referens hade flera basfältssignaturer. Detta är empiriskt urvalsresultat, inte nationell garanti.
+- 303 637 exakta `kommunkod/trakt/etikett`-nycklar hade 0 kollisioner mellan olika registerreferenser. En registerreferens kan ha många etiketter/områdesrepresentationer.
+- `samjelittera` förekom A=23, B=13, C=4, S=1, K=1. Fyra etiketter hade suffix som inte motsvarade `omradesnummer`; suffix får inte generellt tolkas som områdesnummer.
+- 5 266 nullrefererade polygoner var outrett-objekttyper; 5 266 informationsrader hade 0 null, 0 dubbletter och 0 orphan i både objektidentitets- och lokal FID-koppling.
+- Batchverktyg tillagt: `scripts/audit_lantmateriet_attribute_semantics_batch.py`, manifestverifierar ZIP och kör per-paketrapport. Rapport: `docs/LANTMATERIET_17_PACKAGE_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`.
+- PR #988 är öppen. Senaste head-commitens GitHub Actions: GeoPackage-testworkflow, generell Python-testsvit och customer-ui-tests passerade. PR ska fortfarande granskas innan merge.
+- **Nästa konkreta steg:** bygg en read-only resolverpilot för en fastighet i ett paket: exakt komponentmatchning som kandidatgenerering, alla källrepresentationer/provenienser i resultatet och explicit val vid eventuell tvetydighet. Ingen automatisk deduplicering eller grannrelation i detta steg.

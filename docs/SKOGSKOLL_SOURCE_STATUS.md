@@ -730,3 +730,18 @@ Denna körning undanröjer den tidigare reproducerbarhetsbegränsningen för jus
 - Urvalet täcker 21 tvåsiffriga kommunkodsprefix och 24 rotationsgrupper. Storleksstratifieringen bygger på ZIP-byte från det befintliga rotationsmanifestet.
 - Kodprefix används endast som regional spridningsproxy. Inga nya grannrelationer är verifierade; nationell adjacensgeometri saknas i urvalsunderlaget.
 - Detta är en plan, inte validerade 50 paket. SHA-256, storlek och lokal filstatus måste verifieras mot aktuellt download_manifest före audit. Ingen datahämtning eller produktionsåtgärd ingår.
+
+
+## 2026-12-05 – Lantmäteriet: attributsemantisk audit förberedd
+
+En standardbiblioteksbaserad, read-only audit för `registerenhetsomradesyta`, `registerenhetsomradespunkt` och `registerenhetsomradeslinje` har lagts till på separat utvecklingsbranch. Den jämför exakta källvärden för `etikett` mot separata komponentfält och inventerar referens-/identitetsgrupper utan att parsa, normalisera eller deduplicera. Detta är ännu inte en körning mot verkliga GeoPackage-data. OneDrive-listning hittade Luleåpaketet i `validation-sample`, men filhämtningen returnerade 403 (`Database Is Read Only`); dataanalysen återstår. Se `docs/LANTMATERIET_ATTRIBUTE_SEMANTICS_AUDIT.md` i utvecklingsbranchen.
+
+
+## 2026-12-05 – Lantmäteriet 2026.12: attributsemantik KN2580
+
+KN2580 ZIP har hämtats read-only via Microsoft Graph och verifierats mot `download_manifest.csv` (28 033 470 byte; SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`). Attributaudit av yta/punkt/linje omfattade 35 802 features och 26 405 unika registerreferenser. 267 referenser förekommer i flera lager; 0 objektidentiteter återkommer mellan lager. 101 referenser har flera objekttyper. 26 405 kombinationer av kommunkod/trakt/block/enhet motsvarade 26 405 referenser i just KN2580 utan kollision; detta är inte en nationell garanti. 10 ytrader har `samjelittera` A/B. 713 outrett-polygoner har komplett lokal informationsrelation. Inga geometrier lästes eller ändrades. Se `docs/LANTMATERIET_KN2580_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`. Nästa steg är jämförelse mot de 17 tidigare granskade kommunpaketen.
+
+
+## 2026-12-05 – Lantmäteriet 2026.12: 17-pakets attributsemantik
+
+Read-only-attributaudit har genomförts för 17 kommunpaket. Samtliga ZIP-storlekar och SHA-256 matchade download_manifest. 309 038 features granskades; 246 344 unika registerreferenser identifierades. Basfältkombinationen `kommunkod/trakt/block/enhet` hade 0 kollisioner mot olika registerreferenser i urvalet; 110 referenser förekom i flera paket och ska behålla all proveniens. Fyra etiketter hade suffix som inte motsvarade `omradesnummer`; `samjelittera` förekom som A/B/C/S/K. Outrett-relationerna var kompletta för 5 266 rader. Se `docs/LANTMATERIET_17_PACKAGE_ATTRIBUTE_SEMANTICS_AUDIT_2026-12-05.md`. Detta är urvalsresultat, inte nationell garanti. Nästa steg är read-only resolverpilot, inte kundpublicering.
