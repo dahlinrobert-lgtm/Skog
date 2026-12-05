@@ -1,3 +1,17 @@
+## 2026-12-05 – Lantmäteriet: identitetsanalys av 17 kommunpaket
+
+- Sju tillkommande kommunpaket (0461, 0488, 0586, 1472, 2029, 2082, 2326) har kontrollerats mot OneDrive `download_manifest.csv`: storlek och SHA-256 matchar samtliga manifestrader.
+- Tillsammans med de tio tidigare urvalspaketen omfattar analysen 17 kommunpaket, 2 156 900 lagerposter och 5 266 kompletta outrett-relationer.
+- Read-only verifiering mot main-schemats kontrakt: 17/17 ZIP CRC utan fel, ett GPKG per ZIP, SQLite integrity `ok`, exakt sju lager med förväntade kolumnordningar/-typer, spatiala lager EPSG:3006 och inga orphan/olänkade nullreferenspolygoner. Verifieringen använde separat lokal kontroll; repository-validatorns CLI kördes inte i denna session.
+- Delade `objektidentitet` hittades i gränspunkter (442 parvisa ID-förekomster) och registerenhetsområdesgränser (1 456); samtliga dessa geometrier och `senastandrad` var identiska mellan respektive paketpar. I `traktyta` hittades 26 parvisa ID-förekomster, men ingen geometri var lika och 25/26 hade olika `senastandrad`.
+- Gemensamma `registerenhetsreferens` förekommer mellan paket även när objektidentiteten skiljer sig. Referensen är därför en relationsnyckel, inte ensam grund för geometri-deduplicering.
+- Flera paket innehåller rader med kommunkoder utanför paketets egen kommun. Analysen fastställer inte den exakta Lantmäteriet-regeln för leveransurval/överlapp.
+- Ingen deduplicering, sammanslagning, import, Azure-write, Supabase-publicering eller kundvisning har införts.
+- Rapport: [LANTMATERIET_17_PACKAGE_IDENTITY_ANALYSIS_2026-12-05.md](LANTMATERIET_17_PACKAGE_IDENTITY_ANALYSIS_2026-12-05.md).
+- Nästa steg: verifiera leverans-/urvalsregeln mot Lantmäteriets produktunderlag och därefter utforma geometrisk/topologisk kontroll med bevarad käll- och versionsproveniens. Fortsätt mot validering av samtliga 290 paket.
+
+---
+
 ## 2026-12-04 – Lantmäteriet: nationellt uttagsmanifest verifierat och stratifierat urval fastställt
 
 - De auktoritativa arbetsfilerna återfanns i OneDrive-mappen `Skogskoll/lantmateriet`: `lantmateriet_national_stac_inventory.csv` och `download_manifest.csv`. Båda hämtades som råfiler och lästes med semikolonseparerad CSV.
