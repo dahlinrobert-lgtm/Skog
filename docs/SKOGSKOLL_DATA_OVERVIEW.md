@@ -1,3 +1,17 @@
+## 2026-12-05 – Lantmäteriet: separat read-only geometri-QA implementerad i PR #969
+
+- PR [#969](https://github.com/dahlinrobert-lgtm/Skog/pull/969) har skapats från separat branch `feat/lantmateriet-readonly-geometry-qa`. PR:en är öppen och ännu inte mergad.
+- Ny modul: `scripts/audit_lantmateriet_fastighetsindelning_geometry.py`. Den anropar först den befintliga stdlib-baserade `validate_lantmateriet_fastighetsindelning_gpkg.py` och kör därefter separat geometrisk/semantisk QA. Den befintliga validatorn har inte ändrats.
+- Modulen avkodar GeoPackage-geometri till Shapely och granskar de sex spatiala lagren: null/tom/WKB-avkodning (fail-closed), geometritypsavvikelser, `is_valid` samt icke-enkla linjer. Den granskar även `outrettomradesinformation.omradesreferens` mot `registerenhetsomradesyta.objektidentitet`.
+- Polygonöverlapp rapporteras med STRtree separat för `registerenhetsomradesyta` och `traktyta`. För ytskiktet särredovisas outrett, fiskerätt, 3D, konventionella 2D-objekttyper och övriga/oklassificerade par. 0,01 m² är endast en diagnostisk analysparameter, inte en officiell tolerans.
+- Rapporten innehåller summeringar och högst 100 exempelpaar per lager. Överlapp är diagnostik, inte automatiskt fel. 2D-skärning avgör inte 3D-relationer.
+- Ny testfil: `tests/test_lantmateriet_fastighetsindelning_geometry.py` med åtta syntetiska tester för GeoPackage-header/WKB-avkodning och semantisk klassificering. Befintligt workflow har uppdaterats för att installera Shapely 2.x och köra de nya testerna; workflow-triggers omfattar de nya filerna.
+- GitHub Actions Lantmäteriet GeoPackage validation, körning #21, passerade: 29 tester totalt (5 strukturvalidator, 8 geometri-QA, 7 kommunpublicering, 9 nationell release). Python 3.12 och Shapely 2.2.0. Detta verifierar syntetiska tester, inte riktiga kommunpaket.
+- Ingen körning mot de 17 riktiga paketen eller samtliga 290 har ännu gjorts. Inga källdata, geometrier, importflöden, Azure-resurser eller kundpublicering har ändrats.
+- Nästa steg efter PR-granskning/merge: kör modulen read-only mot de 17 redan analyserade paketen och jämför mot tidigare rapporterade utfall (bl.a. 7 501 ytaöverlapp, 37 lika-geometri-par, fem icke-enkla linjer och noll ogiltiga geometrier). Avvikelse ska analyseras innan nationell körning. Därefter kan körningen skalas till 290 paket.
+
+---
+
 ## 2026-12-05 – Lantmäteriet 2026.12: semantisk QA efter fullständig produktdokumentation
 
 - Den uppladdade 2026.12-dokumentationen har nu granskats. `registerenhetsomradesyta` är ett blandat ytskikt med vanliga fastighets-/samfällighetsytor, outredda områden, fiskerättsobjekt och 3D-objekt. En generell regel att alla polygoner i lagret måste vara disjunkta är därför inte korrekt.
