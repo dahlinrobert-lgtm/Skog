@@ -1,3 +1,17 @@
+## 2026-12-05 – Lantmäteriet: preliminär geometrisk QA för 50 paket
+
+- Den faktiska strukturvalidatorn från main kördes mot 50 ZIP-paket: 50/50 `complete`, storlek/SHA-256 mot manifest 50/50, totalt 5 930 912 lagerrader.
+- Geometri-modul, strukturvalidator och schema v1 återställdes från GitHub main och verifierades med Git blob-SHA: `30bebf37165ebe734118141cb1796cd4ff57dff8`, `5548400e365241a0d5dcd9303c436c44520418c0`, `84493dd2fa2054d99127de858975b0c6719b4aea`.
+- Preliminär geometrisk kontroll för alla 50: 0 ogiltiga geometrier, 0 typavvikelser och 12 icke-enkla linjer. Full överlappskontroll slutfördes för 46/50; 0980, 1480, 2182 och 2514 saknar överlappskörning.
+- Överlapp för 46 paket över analysgränsen 0,01 m²: `registerenhetsomradesyta` 13 283 par (7 384 fiskerättsinvolverade, 1 397 outrett-involverade, 4 419 3D-involverade, 83 konventionella 2D-par); `traktyta` 18 par. 0,01 m² är en analysparameter, inte officiell tolerans. Överlapp är diagnostik, inte automatiskt fel.
+- Körmiljö: Python 3.13.5, NumPy 2.3.5, Shapely 2.1.2. Projektets pin är Shapely 2.2.0. Resultatet är därför **preliminärt**, trots byte-identiska källfiler; full pin:ad körning återstår. Överlappstotalerna får inte beskrivas som 50-pakets-totaler.
+- Fyra paket saknar överlappskontroll på grund av exekveringsbegränsning. Inga geometrier reparerades eller ändrades. Ingen deduplicering, import, Azure-write, gallring eller kundpublicering.
+- Rapport: [LANTMATERIET_50_PACKAGE_GEOMETRY_QA_PRELIMINARY_2026-12-05.md](LANTMATERIET_50_PACKAGE_GEOMETRY_QA_PRELIMINARY_2026-12-05.md).
+
+**Nästa steg:** kör om alla 50 med Shapely 2.2.0 och undersök prestandan i överlappsdelen för de fyra ofullständiga paketen innan urvalet utökas.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: 50-pakets strukturell QA efter PR #979
 
 - PR [#979](https://github.com/dahlinrobert-lgtm/Skog/pull/979) är mergad i `main` (merge commit `9d194c75b00e3efe890b8e5df96176fc5e68dd46`). CI för PR:ens head-commit passerade.
