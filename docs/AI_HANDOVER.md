@@ -1,3 +1,17 @@
+## 2026-12-05 – Lantmäteriet: grannkommunkoder och paketöverlapp i 12 paket
+
+- Read-only kontroll av kommunkodsfält i 12 verifierade paket hittade 25 rader med kommunkod skild från paketets kod, i sju paket: 0480, 0584, 1473, 2080, 2380, 2580 och 2582. Tio olika främmande koder förekommer.
+- Fem främmande polygoner har en `traktyta` i samma paket med exakt lika geometri. 2582 har dessutom två traktobjekt med samma `objektidentitet` som objekt i 2580, men geometrierna skiljer sig och skär inte varandra. Intern identitet ensam får därför inte användas för geometri-deduplicering över paket.
+- Fyra punktobjekt i 2582 har kommunkod 2580; ingen identitetsmatchning finns i 2580. Gemensam `registerenhetsreferens` i två fall avser andra features och är inte tillräcklig dedupliceringsnyckel.
+- Fem främmande outrett-informationsrader har korrekt lokal relation till polygon via `registerenhetsomradesytaid` och `omradesreferens = objektidentitet`; de länkade polygonerna har null kommunkod/registerenhetsreferens.
+- `registerenhetsomradesgrans` saknar `kommunkod` och omfattas inte av kontrollen.
+- Produktdokumentationen anger kommunleveransens avgränsning vid kommunenklaver, men kontrollen saknar auktoritativ gränsgeometri och fastställer inte varför dessa rader finns i respektive paket. Inför inte strikt `kommunkod == paketkod`.
+- Rapport: [LANTMATERIET_CROSS_MUNICIPALITY_PACKAGE_AUDIT_2026-12-05.md](LANTMATERIET_CROSS_MUNICIPALITY_PACKAGE_AUDIT_2026-12-05.md).
+- Ingen källdata/geometri ändrades; ingen deduplicering, import, Azure-write, gallring eller kundpublicering.
+- Nästa steg: komplettera med grannpaketen 0461, 0488, 0586, 1472, 2029, 2082, 2326, 2514 och 2581; jämför identitet och geometri och begär sedan förtydligande från Lantmäteriet om paketurval/kommunenklaver.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: full 12-pakets auditflöde genomfört
 
 - PR [#971](https://github.com/dahlinrobert-lgtm/Skog/pull/971) är mergad i commit `482893cd8f77f58f386cf44df9c50d7a2e763d57`.

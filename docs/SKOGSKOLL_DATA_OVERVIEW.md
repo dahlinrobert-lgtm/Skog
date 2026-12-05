@@ -1,3 +1,14 @@
+## 2026-12-05 – Lantmäteriet: kommunkod och paketproveniens
+
+- De tolv granskade paketen innehåller 25 rader där objektets `kommunkod` avviker från ZIP-paketets kommunkod, i sju paket. Kontrollens omfattning, rader och geometri-/identitetsjämförelser finns i [grannkommunkodsrapporten](LANTMATERIET_CROSS_MUNICIPALITY_PACKAGE_AUDIT_2026-12-05.md).
+- Fem främmande polygoner har exakt lika geometri som en `traktyta` med samma främmande kod i samma paket.
+- Samma `objektidentitet` för två `traktyta`-objekt förekommer i paketen 2580 och 2582 med olika, icke-skärande geometrier. Bevara därför paketkontext och gör ingen automatisk deduplicering på identitet ensam.
+- Gemensam `registerenhetsreferens` är inte ensam grund för att slå ihop features/geometrier. Outrett-relationer verifierades lokalt och ska behållas via `omradesreferens`/polygonidentitet.
+- Ingen auktoritativ gränsgeometri användes; fynden klassas inte som fel eller kommunenklaver. Hårt krav `kommunkod == paketkod` ska inte införas.
+- Inga data eller geometrier ändrades och ingen import/publicering genomfördes.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: fullständig 12-pakets validering
 
 - Samtliga 12 paket kördes genom det fullständiga auditflödet i lokal arbetskatalog baserad på aktuella GitHub-main-källfiler. Alla strukturvalideringar blev `complete`, SQLite integrity_check `ok`, sju förväntade lager per paket.
