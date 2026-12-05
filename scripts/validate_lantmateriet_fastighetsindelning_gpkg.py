@@ -166,22 +166,31 @@ def validate_archive(
                        WHERE p.fid IS NULL) AS orphan_info_count,
                       (SELECT COUNT(*) FROM registerenhetsomradesyta
                        WHERE registerenhetsreferens IS NULL) AS null_reference_polygon_count,
+                      (SELECT COUNT(*) FROM registerenhetsomradesyta
+                       WHERE objekttyp IN (
+                         'outrett fastighetsområde',
+                         'outrett samfällighetsområde'
+                       )) AS outrett_polygon_count,
                       (SELECT COUNT(*) FROM registerenhetsomradesyta p
-                       WHERE p.registerenhetsreferens IS NULL
+                       WHERE p.objekttyp IN (
+                         'outrett fastighetsområde',
+                         'outrett samfällighetsområde'
+                       )
+                         AND p.registerenhetsreferens IS NULL
                          AND NOT EXISTS (
                            SELECT 1 FROM outrettomradesinformation o
                            WHERE o.registerenhetsomradesytaid = p.fid
-                         )) AS unlinked_null_reference_polygon_count
+                         )) AS unlinked_outrett_polygon_count
                     """
                 ).fetchone()
                 if relation["orphan_info_count"]:
                     _fail("outrettomradesinformation contains orphan polygon references")
-                if relation["unlinked_null_reference_polygon_count"]:
-                    _fail("polygon without registerenhetsreferens lacks outrett relation")
+                if relation["unlinked_outrett_polygon_count"]:
+                    _fail("outrett polygon without registerenhetsreferens lacks outrett relation")
                 if relation["info_count"] != relation["linked_info_count"]:
                     _fail("not all outrett attribute rows link to a polygon")
-                if relation["info_count"] != relation["null_reference_polygon_count"]:
-                    _fail("outrett rows and null-reference polygons are not one-to-one")
+                if relation["info_count"] != relation["outrett_polygon_count"]:
+                    _fail("outrett rows and outrett polygons are not one-to-one")
 
                 return {
                     "status": "complete",
