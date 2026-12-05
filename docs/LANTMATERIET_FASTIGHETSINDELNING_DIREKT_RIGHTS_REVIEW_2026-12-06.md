@@ -3,7 +3,11 @@
 **Granskningsdatum:** 2026-12-06  
 **Produkt:** Lantmäteriet Fastighetsindelning Direkt  
 **Teknik:** OGC API-Features  
-**Status:** Gul – kommersiell användning är möjlig att ansöka om, men inget slutligt godkännande eller verifierad API-behörighet finns i underlaget.
+**Status:** Gul för OAPIF – inget separat OAPIF-beslut eller verifierad OAPIF-API-behörighet finns. Ett separat bifall för Fastighetsindelning Nedladdning, vektor (LM2026/171968, 2026-12-04) har däremot nu verifierats från användarens order-/beslutsuppgifter och får inte blandas ihop med OAPIF.
+
+## Separat beslut 2026-12-04: Nedladdning, vektor (inte OAPIF)
+
+Lantmäteriet har bifallit ansökan LM2026/171968 för **Fastighetsindelning Nedladdning, vektor**, FRL 2 § 4 p. Ansökan anger Skogskolls kommersiella kart-/analystjänst, kombination med skogliga geodata samt Microsoft Azure Blob Storage (StorageV2), Sweden Central, LRS inom EU/EES. Detta beslut ger inte OAPIF-behörighet. Villkoren LM2025/009269 v1.1 omfattar bland annat CC BY 4.0-attribution, begränsning till godkänt ändamål, dataminimering och EU/EES-lagring. För amerikanskt ägda molntjänster kräver villkoren även giltigt adekvansbeslut och leverantörstäckning i EU-U.S. Data Privacy Framework. Se handover och rättighetsmatris för fullständig dokumentation av bifallet.
 
 ## 1. Sammanfattning
 
@@ -63,7 +67,7 @@ Den andra produkten är inte en alternativ benämning på OAPIF-produkten. Produ
 
 ## 5. Beslut LM2026/171968 får inte återanvändas
 
-Beslut LM2026/171968 från 2026-12-04 gäller **Fastighetsindelning Nedladdning, vektor** och den ansökan som avser den produkten. Det omfattar inte automatiskt Fastighetsindelning Direkt/OAPIF.
+Beslut LM2026/171968 från 2026-12-04 gäller **Fastighetsindelning Nedladdning, vektor** och den ansökan som avser den produkten. Det omfattar inte automatiskt Fastighetsindelning Direkt/OAPIF. Bifallet omfattar den beskrivna kommersiella tjänsten och det i ansökan angivna Azure-upplägget, under användningsvillkoren LM2025/009269 v1.1.
 
 Det befintliga beslutet för nedladdningsprodukten får därför inte användas som bevis för:
 - OAPIF-behörighet eller API-nyckel.
