@@ -19,7 +19,7 @@ Geodatasupportens mejlsvar 2026-10-30 om Skogskolls planerade kommersiella tjän
 - Extern molnlagring/-behandling kräver särskilt beslut.
 - Själva Fastighetsindelning Direkt uppgavs vara avgiftsfri.
 
-Beslut LM2026/171968 gäller **Fastighetsindelning Nedladdning, vektor** och ger inte automatiskt behörighet eller rättigheter för OAPIF. Förväxla inte heller Fastighetsindelning Direkt (OGC API-Features) med Fastighet och samfällighet Direkt inom Fastighetsinformation Direkt (REST), som har transaktionsavgifter.
+Beslut LM2026/171968 gäller **Fastighetsindelning Nedladdning, vektor**. Det är ett bifall för den separat beskrivna nedladdningsprodukten, inte för OAPIF, och ger inte automatiskt behörighet eller rättigheter för OAPIF. Se `docs/rights-and-restrictions-matrix.md` och handover för det beviljade användningsområdet och villkoren. Förväxla inte heller Fastighetsindelning Direkt (OGC API-Features) med Fastighet och samfällighet Direkt inom Fastighetsinformation Direkt (REST), som har transaktionsavgifter.
 
 **Status:** OAPIF är inte godkänd för Skogsspan ännu. Ingen separat OAPIF-ansökan/ändamålsprövning eller slutligt beslut har identifierats i tillgängligt underlag. API-behörighet och autentiserad anslutning är inte testade. API-nycklar ska ligga på serversidan, inte i webbläsaren.
 
