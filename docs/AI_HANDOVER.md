@@ -1,3 +1,18 @@
+## 2026-12-05 – Lantmäteriet 2026.12: semantisk QA efter fullständig produktdokumentation
+
+- Den uppladdade 2026.12-dokumentationen har nu granskats. `registerenhetsomradesyta` är ett blandat ytskikt med vanliga fastighets-/samfällighetsytor, outredda områden, fiskerättsobjekt och 3D-objekt. En generell regel att alla polygoner i lagret måste vara disjunkta är därför inte korrekt.
+- Produktdokumentationen anger att `fiskelott` avser fiske där äganderätten till fisket är skild från äganderätten till vattnet och att `fiskesamfällighet` avser samfällt fiske. I 17-paketurvalet involverar 5 817 av 7 501 polygonöverlapp minst en av dessa fiskerättstyper. Dessa överlapp ska separeras från vanlig parcel-topologi, inte automatiskt klassas som fel eller dubbletter.
+- 1 665 överlapp involverar minst en 3D-objekttyp (`fastighetsutrymme`, `samfällighetsutrymme`, `ägarlägenhet`). Polygonlagret ger planimetrisk geometri; den uppladdade dokumentationen räcker inte för att avgöra höjdrelationer. Ingen 3D-konflikt eller acceptans kan därför fastställas från 2D-skärningen.
+- 19 överlapp återstår mellan konventionella 2D-arealtyper utan fiskerätts- eller 3D-objekt: 11 fastighetsområde–fastighetsområde och 8 fastighetsområde–samfällighetsområde. Dessa prioriteras för manuell källgranskning.
+- Förtydligad lika-geometri-analys: 24 par lika geometri inom samma objekttyp (23 ägarlägenhet, 1 fastighetsutrymme) samt 13 ytterligare lika-geometri-par mellan fiskesamfällighet och outrett fastighetsområde/samfällighetsområde. Totalt 37 lika-geometri-par. Den äldre rapportens 24 avsåg samma objekttyp.
+- Relationstest av `outrettomradesinformation.omradesreferens` mot `registerenhetsomradesyta.objektidentitet` i samtliga 17 paket: 5 266 rader, 0 nullreferenser, 0 dubblerade referenser, 0 orphan-referenser och 0 dubblerade ytskiktsidentiteter. Inga `ospecificerat område` förekom i urvalet.
+- Dokumentationen anger att `registerenhetsomradeslinje` är schablonmässigt mittlinjeredovisad och att samfälligheternas fullständiga gränser saknas. Lagret får inte polygoniseras till fullständiga områden. Leverans per kommun exkluderar områden som ligger i annan kommun (kommunenklaver), vilket måste beaktas i nationell mosaik.
+- Rapport: [LANTMATERIET_2026_12_SEMANTIC_QA_17_PACKAGES_2026-12-05.md](LANTMATERIET_2026_12_SEMANTIC_QA_17_PACKAGES_2026-12-05.md).
+- Ingen källdata eller geometri har ändrats. Ingen reparation, union, deduplicering, import, Azure-write eller kundpublicering har genomförts.
+- Nästa steg: utveckla reproducerbar read-only QA för alla 290 paket med separata regler för 2D-arealtyper, fiskerättsobjekt, 3D-objekt, outredda områden och gräns-/punktlager.
+
+---
+
 ## 2026-12-05 – Lantmäteriets publika STAC-rot och förklaring till tom exempelfil
 
 - Den publika STAC-roten `https://api.lantmateriet.se/stac-vektor/v1` svarar med en STAC Catalog för Lantmäteriets vektordata. Katalogbeskrivningen anger CC BY 4.0 för avgiftsfria vektordata och förklarar samtidigt att vissa informationsmängder kräver juridisk prövning enligt fastighetsregisterlagen och/eller GDPR samt godkännande av särskilda användningsvillkor.

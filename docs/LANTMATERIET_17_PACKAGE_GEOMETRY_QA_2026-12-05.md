@@ -82,10 +82,12 @@ De upptäckta segmentkorsningarna är lokala och antalet är litet i förhållan
 
 Överlapp är inte i sig ett fel. Många par består av olika objekttyper, bland annat fastighetsområden mot fisksamfälligheter, outredda områden, samfällighetsområden, fastighetsutrymmen och ägarlägenheter. Dessa är olika källrepresentationer och får inte unioneras eller raderas utifrån geometriöverlapp.
 
-381 av de överlappande paren hade samma `objekttyp`. Av dessa var 24 geometriskt lika enligt Shapelys topologiska `equals`:
+381 av de överlappande paren hade samma `objekttyp`. Av dessa var 24 geometriskt lika enligt Shapelys topologiska `equals` inom samma objekttyp:
 - 12 par i 1284, samtliga `ägarlägenhet`.
 - 10 par i 1480: nio `ägarlägenhet` och ett `fastighetsutrymme`.
 - 2 par i 0480, båda `ägarlägenhet`.
+
+En omräkning som även inkluderar lika geometri mellan olika objekttyper hittade ytterligare 13 par: 11 `fiskesamfällighet`–`outrett fastighetsområde` och 2 `fiskesamfällighet`–`samfällighetsområde`. Totalt hade alltså 37 par topologiskt lika geometri. Se [semantisk QA 2026.12](LANTMATERIET_2026_12_SEMANTIC_QA_17_PACKAGES_2026-12-05.md).
 
 I exemplen har de geometriskt lika objekten skilda registerenhetsreferenser och/eller enhetsnummer. De är därför inte säkra dubbletter. Resultatet visar konkret varför geometri eller objekttyp inte får användas som ensam dedupliceringsnyckel.
 
