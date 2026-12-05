@@ -159,6 +159,10 @@ class LantmaterietGeometryQaTests(unittest.TestCase):
         groups = report["polygon_overlaps"]["registerenhetsomradesyta"]["by_semantic_group"]
         self.assertEqual(groups["conventional_2d_only"], 1)
         self.assertEqual(groups["fishery_involved"], 2)
+        overlap_report = report["polygon_overlaps"]["registerenhetsomradesyta"]
+        self.assertEqual(overlap_report["candidate_pairs"], 3)
+        self.assertEqual(overlap_report["positive_area_pairs"], 3)
+        self.assertEqual(overlap_report["equal_geometry_pairs"], 0)
 
 
 if __name__ == "__main__":
