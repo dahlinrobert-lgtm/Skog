@@ -1,3 +1,14 @@
+## 2026-12-05 – Lantmäteriet: featuregranskning och kundfrågemodell
+
+- 12 icke-enkla linjer i 11 paket granskades mot original-GeoPackage. Alla var giltiga men icke-enkla i kompletterande inspektion; 13 unika självkontakt-/skärningspunkter identifierades.
+- Inspektionen använde Shapely 2.1.2 och är inte slutlig reproduktion av projektets Shapely 2.2.0-pin. Se [feature-rapporten](LANTMATERIET_50_PACKAGE_FEATURE_REVIEW_2026-12-05.md).
+- Representativa överlapp visar 3D-involverade par samt fastighetsområde/fiskesamfällighet-par. Samma `registerenhetsreferens` kan förekomma för flera objekttyper; använd den inte ensam för att deduplicera källfeatures eller härleda grannar.
+- Kundmålet: uppslag av en eller flera fastigheter, data för vald fastighet och separat grannfastighetsvy. Grannrelation ska vara härledd, versionsbunden och begränsad till semantiskt godkända fastighetsarealer; fiskerätt, 3D, outrett och andra objekttyper ska särskiljas.
+- Kundfråge- och API-design finns i [LANTMATERIET_CUSTOMER_PROPERTY_QUERY_MODEL.md](LANTMATERIET_CUSTOMER_PROPERTY_QUERY_MODEL.md).
+- Rättighets-/kundvisningsgrinden är fortsatt olöst. Ingen import eller publicering.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: komplett pin:ad geometrisk QA för 50 paket
 
 - Den kompletta batchen kördes mot exakt 50 förväntade kommunpaket med Python 3.12, NumPy 2.3.5 och Shapely 2.2.0. QA-modulen från `main` hade blob SHA `30bebf37165ebe734118141cb1796cd4ff57dff8`; pin:ade direktberoenden finns i `requirements-lantmateriet-qa.txt`.

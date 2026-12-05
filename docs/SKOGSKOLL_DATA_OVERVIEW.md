@@ -1,3 +1,14 @@
+## 2026-12-05 – Lantmäteriet: källobjekt, fastighetsfrågor och grannrelationer
+
+- Kundmålet är att söka en eller flera fastigheter och sammanställa data för valda fastigheter samt deras grannar.
+- Källagren innehåller både fastighetsrepresentationer, 3D-objekt, fiskerättsobjekt, samfälligheter, outredda områden, punkter, linjer och traktytor. De får inte behandlas som ett enda homogent parcel-lager.
+- `registerenhetsreferens` kan förekomma på flera olika objekttyper. `objektidentitet` och GeoPackage-FID får inte användas som ensamma globala registerenhetsnycklar.
+- Grannfastigheter ska inte härledas från generell polygonöverlappning. Använd en separat, versionsbunden relation för godkända fastighetsarealer och skilj delad gräns, hörnkontakt, närhet och överlapp.
+- Se [kundfrågemodellen](LANTMATERIET_CUSTOMER_PROPERTY_QUERY_MODEL.md) och [feature-nivårapporten](LANTMATERIET_50_PACKAGE_FEATURE_REVIEW_2026-12-05.md).
+- 12 icke-enkla linjer har feature-granskats preliminärt med Shapely 2.1.2; slutlig reproduktion med pin 2.2.0 återstår. Originaldata har inte ändrats.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: komplett pin:ad geometrisk QA för 50 paket
 
 - 50 kommunpaket har nu fullständig strukturell och geometrisk QA i Python 3.12 / NumPy 2.3.5 / Shapely 2.2.0.
