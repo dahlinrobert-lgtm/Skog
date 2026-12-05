@@ -1,3 +1,15 @@
+## 2026-12-05 – Lantmäteriet 2026.12: 12 verifierade paket, Graph-hämtning och geometri-QA
+
+- Samtliga 12 ZIP-arkiv i `Skogskoll/lantmateriet/validation-sample` kunde hämtas via direkt Microsoft Graph-`/content` trots att connectorns vanliga ZIP-fetch gav 403. Originalen i OneDrive lämnades orörda.
+- SHA-256 matchade manifestet 12/12; ZIP CRC passerade 12/12; varje ZIP innehöll ett GeoPackage.
+- Reproducerad read-only geometri-QA över 1 912 278 spatiala objekt: 0 ogiltiga geometrier, 0 geometritypsavvikelser, 6 icke-enkla linjer. 4 451 polygonöverlapp över analysgränsen 0,01 m²: 1 680 3D-involverade, 2 234 fiskerättsinvolverade, 504 outrett-involverade och 33 konventionella 2D-par. `traktyta`: 4 överlapp. Lika-geometri-par: 28.
+- Outrett-relationen omfattade 4 632 rader utan null-, dubblett- eller orphan-referenser.
+- Resultaten matchar den tidigare lokala piloten. Geometri-QA-logiken kördes lokalt med Shapely 2.1.2; den fullständiga repo-CLI:n `audit_archive()` återstår att köra med strukturvalidatorn. Detaljer: [12-paketsrapport](LANTMATERIET_2026_12_GEOMETRY_QA_12_PACKAGES_2026-12-05.md).
+- Ingen källdata, geometri eller publiceringsyta ändrades. Inga reparationer, unioner, förenklingar, dedupliceringar, importer eller kundpubliceringar utfördes.
+- Nästa steg: fullständig CLI-körning mot 12 paket, därefter beslut om uppskalning till 290.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: read-only geometri-QA och 12-pakets pilot
 
 - PR [#969](https://github.com/dahlinrobert-lgtm/Skog/pull/969) är mergad till `main` i merge commit `c2fc58a0dedec545fadd4120e5acf19dfaeb4f43`. Den separata modulen `scripts/audit_lantmateriet_fastighetsindelning_geometry.py` finns nu i main. Den befintliga stdlib-baserade strukturvalidatorn är oförändrad. PR #969:s CI körde 29 syntetiska tester med Shapely 2.2.0.

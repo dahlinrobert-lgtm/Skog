@@ -1,3 +1,19 @@
+## 2026-12-05 – Lantmäteriet: ZIP-hämtning återställd via Graph och geometri-QA för 12 paket
+
+- ZIP-hämtningen via den vanliga OneDrive-connectorvägen gav fortsatt 403 `Database Is Read Only`. Genom att använda den exakta Microsoft Graph-`/content`-adressen för respektive redan listat drive item kunde samtliga 12 ZIP-arkiv hämtas till en tillfällig lokal arbetsyta. Originalfilerna i OneDrive ändrades inte.
+- SHA-256 jämfördes på nytt mot `download_manifest.csv`: 12/12 matchade. ZIP CRC passerade 12/12 och varje arkiv innehöll exakt ett GeoPackage i arkivroten.
+- Geometri-QA-logiken från `scripts/audit_lantmateriet_fastighetsindelning_geometry.py` reproducerades lokalt mot alla 12 GeoPackage-filer. Körmiljö: Shapely 2.1.2 och NumPy 2.3.5. Detta är en funktionskörning av geometri-QA-logiken, inte ännu den fullständiga `audit_archive()`-CLI-körningen med repo-validatorn.
+- Totalt granskades 1 912 278 spatiala objekt. Resultat: 0 ogiltiga geometrier, 0 geometritypsavvikelser och 6 icke-enkla linjegeometrier. De sex linjerna är samma som i föregående pilot: 0480 `registerenhetsomradeslinje/fid=36000182`; 1480 `registerenhetsomradesgrans/fid=164183504,164186294`; 2080 `registerenhetsomradeslinje/fid=230000240`; 2580 `registerenhetsomradeslinje/fid=285000148`; 2582 `registerenhetsomradeslinje/fid=287000104`. De ska rapporteras, inte repareras automatiskt.
+- Polygonöverlapp över analysgränsen 0,01 m²: 4 451 par, fördelade på 1 680 3D-involverade, 2 234 fiskerättsinvolverade, 504 outrett-involverade och 33 konventionella 2D-par. `traktyta`: 4 par. Lika-geometri-par i `registerenhetsomradesyta`: 28. 0,01 m² är en analysparameter, inte en officiell tolerans.
+- Den semantiska relationen för outredda områden omfattade 4 632 rader; 0 nullreferenser, 0 dubblerade referenser, 0 orphan-referenser och 0 dubblerade ytskiktsidentiteter.
+- Resultaten matchar totalsiffrorna från den tidigare lokala 12-pakets-piloten. Ingen avvikelse identifierades i denna jämförelse. Sammanlagd körtid för de 12 geometri-QA-körningarna var cirka 118 sekunder; största paketet 1480 tog cirka 30 sekunder och 2580 cirka 40 sekunder.
+- Per kommun och objekttal finns i rapporten [LANTMATERIET_2026_12_GEOMETRY_QA_12_PACKAGES_2026-12-05.md](LANTMATERIET_2026_12_GEOMETRY_QA_12_PACKAGES_2026-12-05.md).
+- Viktig avgränsning: den exakta fullständiga `audit_archive()`-CLI:n med strukturvalidatorn är ännu inte körd mot de 12 lokala ZIP-filerna. Den tidigare dokumenterade schema-v1-strukturkontrollen passerade 12/12; denna omgång bekräftade SHA-256 och ZIP CRC 12/12. Lokal geometri-QA använde Shapely 2.1.2, medan PR-CI tidigare körde syntetiska tester med Shapely 2.2.0.
+- Ingen källdata, OneDrive-originalfil, geometri eller publiceringsyta har ändrats. Ingen reparation, union, förenkling, deduplicering, import, Azure-write eller kundpublicering har genomförts.
+- Nästa steg: kör den faktiska mergade `audit_archive()`-CLI:n mot alla 12 lokala ZIP-arkiv i en miljö med projektets avsedda beroendeversioner. Bekräfta att struktur- och geometriresultaten sammanfaller; skala först därefter till samtliga 290 paket.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: read-only geometri-QA och 12-pakets pilot
 
 - PR [#969](https://github.com/dahlinrobert-lgtm/Skog/pull/969) är mergad till `main` i merge commit `c2fc58a0dedec545fadd4120e5acf19dfaeb4f43`. Den separata modulen `scripts/audit_lantmateriet_fastighetsindelning_geometry.py` finns nu i main. Den befintliga stdlib-baserade strukturvalidatorn är oförändrad. PR #969:s CI körde 29 syntetiska tester med Shapely 2.2.0.
