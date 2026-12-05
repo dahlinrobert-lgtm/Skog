@@ -1,6 +1,6 @@
 # Azure – konto- och kostnadsdrift för Skog/Skogskoll
 
-**Senast verifierad:** 2026-11-23  
+**Senast verifierad:** 2026-12-05 (portalbild; manuellt underlag)  
 **Verifieringsunderlag:** användarens skärmbilder från Azure Portal. Detta dokument beskriver observerat portalnuläge, inte en automatisk kontroll eller en garanti om framtida kostnad.
 
 ## Konto och prenumeration
@@ -8,72 +8,93 @@
 - Storage Account: `stskogkolldata`.
 - Prenumeration: `Azure subscription 1`.
 - Prenumerations-ID: `e758647f-da18-4063-adfd-f1ce79d5d2af`.
-- Prenumerationsstatus i Resource Manager: `Aktiv`.
-- Kontotyp: StorageV2 (general purpose v2), standardprestanda.
-- Region: `swedencentral` (Sweden Central).
-- Redundans: LRS (lokalt redundant lagring).
-- Publik blobåtkomst: inaktiverad på kontonivå (tidigare verifierat genom Azure-svaret `PublicAccessNotPermitted` för anonym blobläsning).
-- Offentlig nätverksåtkomst: aktiverad; åtkomstomfång visades som alla nätverk. Detta är en nätverksregel och innebär inte anonym blobåtkomst.
-- TLS-miniminivå: 1.2.
-- GitHub Actions OIDC-identiteten `skogskoll-github-actions` har `Storage Blob Data Contributor` på Storage Account-scope (`This resource`). Identiteten delas av flera Skog-workflows. Ändra inte roll eller scope utan konsekvensanalys.
+- Prenumerationsstatus i Resource Manager: `Aktiv` (tidigare dokumenterad 2026-11-23; inte omkontrollerad i bilden 2026-12-05).
+- Kontotyp: StorageV2 (general purpose v2), standardprestanda. Bekräftat i portalbild 2026-12-05.
+- Region: `swedencentral` (Sweden Central). Bekräftat i portalbild 2026-12-05.
+- Redundans: LRS (lokalt redundant lagring). Bekräftat i portalbild 2026-12-05.
+- Publik blobåtkomst/anonym blobåtkomst: inaktiverad. Bekräftat i portalbild 2026-12-05.
+- Offentlig nätverksåtkomst: aktiverad; åtkomstomfång visas som alla nätverk. Bekräftat i portalbild 2026-12-05. Detta är en nätverksregel och innebär inte anonym blobåtkomst.
+- TLS-miniminivå: 1.2. Bekräftat i portalbild 2026-12-05.
+- Säker överföring krävs: aktiverad. Bekräftat i portalbild 2026-12-05.
+- Åtkomst med lagringskontonyckel: aktiverad. Bekräftat i portalbild 2026-12-05.
+- Infrastrukturkryptering: inaktiverad. Bekräftat i portalbild 2026-12-05; detta är inte samma sak som att lagringskryptering saknas.
+- GitHub Actions OIDC-identiteten `skogskoll-github-actions` har tidigare dokumenterats med `Storage Blob Data Contributor` på Storage Account-scope (`This resource`). Identiteten delas av flera Skog-workflows. Rolltilldelningen är inte omkontrollerad i portalbilden 2026-12-05. Ändra inte roll eller scope utan konsekvensanalys.
+
+## Portalavläsning 2026-12-05 – dataskydd och nätverk
+
+| Funktion | Observerat läge |
+|---|---|
+| Hierarkiskt namnrymd (HNS) | Inaktiverat |
+| Standardåtkomstnivå | Hot |
+| Anonym blobåtkomst | Inaktiverad |
+| Mjuk borttagning för blobbar | Aktiverad, 14 dagar |
+| Mjuk borttagning för behållare | Aktiverad, 14 dagar |
+| Blobversionering | Aktiverad |
+| Ändringsflöde (Change Feed) | Inaktiverat |
+| NFS v3 | Inaktiverat |
+| Åtkomst med lagringskontonyckel | Aktiverad |
+| TLS-miniminivå | Version 1.2 |
+| Infrastrukturkryptering | Inaktiverad |
+| Offentlig nätverksåtkomst | Aktiverad |
+| Åtkomstomfång för offentligt nätverk | Aktivera från alla nätverk |
+| Privata slutpunktsanslutningar | 0 |
+| Fil­tjänstens mjuka borttagning | Aktiverad, 7 dagar |
+| Fil­tjänstens identitetsbaserade åtkomst | Inte konfigurerad |
+| Fil­tjänstens standardbehörigheter på resursnivå | Inaktiverade |
+
+Portalbilden visar inte behållarspecifika RBAC-tilldelningar, ACL:er, nätverksbrandväggens fullständiga regler eller GitHub OIDC-rollens aktuella principal/scope. Dessa punkter är därför **inte verifierade** av bilden.
+
+## Säkerhetsbedömning för Lantmäteriets fastighetsdata
+
+De tre ansökningskritiska infrastrukturvärdena är bekräftade i portalbilden: StorageV2, Sweden Central och LRS. Anonym blobåtkomst är inaktiverad. Däremot visar bilden att kontot accepterar nätverksåtkomst från alla nätverk och att åtkomst med lagringskontonyckel är aktiverad.
+
+Detta innebär inte att data är offentligt läsbara, men det visar att åtkomstkontrollen ännu inte är verifierad som separat och begränsad för fastighetsmaterialet. Innan fastighetsdata skrivs till Azure ska vi:
+
+1. Inventera befintliga behållare och deras ändamål utan att ändra dem.
+2. Bestämma en separat behållare för Fastighetsindelning Nedladdning, vektor.
+3. Granska behållarens data-plane RBAC/ACL och identifiera exakt vilka arbetslaster och personer som behöver åtkomst.
+4. Verifiera GitHub Actions OIDC-identitetens faktiska rolltilldelning och scope.
+5. Bedöma om nätverksåtkomst kan begränsas utan att bryta befintliga workflows eller den framtida backendens drift.
+6. Bedöma om lagringskontonyckelåtkomst kan stängas av först när samtliga beroenden har inventerats och testats.
+
+**Ändra inte nätverksåtkomst, Shared Key, befintliga RBAC-roller eller identiteter i detta dokumentationssteg.** Nuvarande konto delas av flera projektflöden; en ändring kan orsaka driftavbrott.
 
 ## Faktureringsbudget och varningar
 
-- Prenumerationen uppgraderades till Pay-As-You-Go och visas som aktiv.
+- Prenumerationen uppgraderades till Pay-As-You-Go och visades som aktiv vid tidigare kontroll.
 - Budgetnamn: `Skogskoll-budget`.
 - Belopp: 200 SEK per månad.
 - Återställningsperiod: månadsvis.
-- Portalens visade budgetperiod: 2026-11-01 till 2030-10-31.
-- Faktiska kostnadsaviseringar: 50 % (100 SEK), 75 % (150 SEK) och 90 % (180 SEK).
+- Portalens tidigare visade budgetperiod: 2026-11-01 till 2030-10-31.
+- Kostnadsaviseringar: 50 % (100 SEK), 75 % (150 SEK) och 90 % (180 SEK).
 - Aviseringsmottagare konfigurerades för projektets två angivna e-postadresser.
 - Åtgärdsgrupp: Ingen.
-- Språk: standardinställning.
 
-**Viktig begränsning:** Azure Cost Management-budgetar och deras aviseringar är uppföljnings-/notifieringsmekanismer, inte ett hårt kostnadstak. De stoppar inte automatiskt resurser eller hindrar debitering när budgeten överskrids. Pay-As-You-Go innebär att faktisk användning kan debiteras.
+**Viktig begränsning:** Azure Cost Management-budgetar och deras aviseringar är uppföljnings-/notifieringsmekanismer, inte ett hårt kostnadstak. De stoppar inte automatiskt resurser eller hindrar debitering när budgeten överskrids.
 
-## Dataskydd – verifierad portalinställning
+## Dataskydd – tidigare verifierade inställningar
 
-På Storage Account → Datahantering → Dataskydd:
-
-| Funktion | Verifierat läge 2026-11-23 |
-|---|---|
-| Azure Backup för blobbar | Inaktiverat |
-| Återställning till tidpunkt för behållare (point-in-time restore) | Inaktiverat |
-| Mjuk borttagning för blobbar | Aktiverat, 14 dagar |
-| Mjuk borttagning för behållare | Aktiverat, 14 dagar |
-| Permanent borttagning för mjukt borttagna objekt | Inaktiverat |
-| Blobversionering | Aktiverat |
-| Versionsretention | Behåll alla versioner (ingen automatisk versionsgallring vald) |
-| Change feed | Inaktiverat |
-| Immutability på versionsnivå | Inte aktiverat |
-
-En enskild blob `project-manager/snapshots/45002255351/dashboard-data.json` visade inget tidigare versionsobjekt i fliken Versioner vid kontrollen. Det motsäger inte att versionering är aktiverad; den aktuella filen hade helt enkelt inga tidigare versioner listade vid kontrolltillfället.
-
-## Mätvärden – ögonblicksbilder 2026-11-23
-
-- Used capacity visades vid två mättillfällen som cirka 754,7 MiB respektive 770 MiB.
-- Transactions (Sum) visade 310 för den valda senaste 24-timmarsperioden.
-- Diagrammet visade låg aktivitet under större delen av perioden och några korta toppar.
-- Dessa är ögonblicksbilder från Azure Monitor, inte en långsiktig tillväxtserie eller fakturakontroll. Mätperioder/aggregationer måste hållas jämförbara innan förändringstakt beräknas.
+Vid portalgranskning 2026-11-23 dokumenterades Azure Backup för blobbar inaktiverat, point-in-time restore inaktiverat, blob- och container-soft-delete 14 dagar, blobversionering aktiverad, ingen automatisk versionsgallring vald, Change Feed inaktiverat och versionsbaserad immutability inte aktiverad. Portalbilden 2026-12-05 bekräftar åter soft delete och versionering men visar inte alla dessa övriga inställningar på nytt.
 
 ## Beslut och driftprinciper
 
-1. Behåll nuvarande grundskydd: blobversionering och 14 dagars soft delete för blobbar och behållare.
-2. Aktivera inte generell gallring/radering av snapshots eller blobversioner utan separat konsekvensanalys. Historiska original och manifest ska bevaras enligt respektive arkivs retentionbeslut.
-3. Aktivera inte Azure Backup, point-in-time restore, Change Feed eller immutability enbart på antagande; bedöm funktion, kostnad och återställningsbehov först.
-4. Applikationens append-only-historik, snapshots, manifest och SHA-256-kontroller är separata från Azures versions- och soft-delete-skydd. Azure-skydd ersätter inte arkivets egna audit- och restore-test.
-5. Kontrollera faktisk fakturering och budgetutfall efter en period av normal drift. Budgetaviseringar är inte kostnadstak.
-6. Genomför ett avgränsat restore-test för en icke-produktionskritisk testblob innan återställningsförmågan betraktas som verifierad.
-7. Följ lagringskapacitet och transaktioner över tid; gör inte kostnadsprognoser från en enda 24-timmarsbild.
+1. Bevara blobversionering och 14 dagars soft delete för blobbar och behållare tills separat retention-/kostnadsbedömning gjorts.
+2. Aktivera inte generell gallring/radering av snapshots eller blobversioner utan separat konsekvensanalys.
+3. Skapa inte fastighetsbehållare eller skriv fastighetsdata innan separat åtkomstmodell och dokumenterad datalagringsmodell är godkända.
+4. Applikationens append-only-historik, snapshots, manifest och SHA-256-kontroller är separata från Azures versions- och soft-delete-skydd.
+5. Genomför ett avgränsat restore-test för en icke-produktionskritisk testblob innan återställningsförmågan betraktas som verifierad.
+6. Behåll skillnaden mellan teknisk åtkomst, rätt till lagring, kommersiell användning och kundvisning.
 
 ## Kvarstående kontroller
 
-- Verifiera att budgetaviseringarna faktiskt levereras till mottagarna (inklusive skräppost/allowlist för Azure-avsändaren).
-- Följ faktisk debitering på prenumerationsnivå efter att Pay-As-You-Go varit aktiv under en hel faktureringsperiod.
-- Undersök transaktionernas API-uppdelning om den behövs för kostnadsoptimering; API name-dimensionen har ännu inte verifierats.
-- Planera och genomför ett separat återställningstest.
-- Bedöm senare om versionslivscykelhantering behövs; ingen automatisk versionsradering är nu konfigurerad.
+- Inventera behållare och deras nuvarande data-plane RBAC/ACL.
+- Verifiera GitHub Actions OIDC-rolltilldelning, principal och scope.
+- Granska Azure-nätverksregler, privata slutpunkter och beroenden innan eventuell begränsning.
+- Inventera beroenden av Shared Key innan eventuell avstängning.
+- Matcha Azure-avtalspart, relevanta underbiträden och Microsofts aktuella DPF-täckning mot villkoren.
+- Genomför separat restore-test.
+- Följ faktisk debitering och kostnadsaviseringar.
 
 ## Avgränsningar
 
-Detta dokument bekräftar inte juridiska rättigheter för någon datakälla och ändrar inte status för Viltdata, Kungjort, polisdata eller andra dataset. Teknisk lagring/åtkomst är skild från historisk lagringstillåtelse, kommersiell användning, kundvisning och vidare distribution.
+Portalbilden är en manuell ögonblicksbild och bevisar inte kontinuerligt nuläge. Den bekräftar inte behållarspecifik isolering, fullständig RBAC-konfiguration, OIDC-rollens aktuella status eller juridiska rättigheter. Den bekräftar inte heller att fastighetsdata redan har laddats upp till Azure.
