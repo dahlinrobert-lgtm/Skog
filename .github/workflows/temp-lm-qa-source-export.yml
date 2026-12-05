@@ -1,0 +1,29 @@
+name: Temporary Lantmäteriet QA source export
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/temp-lm-qa-source-export.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Export exact repository sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: lm-qa-source-main-candidate
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            scripts/audit_lantmateriet_cross_package.py
+            scripts/audit_lantmateriet_fastighetsindelning_geometry.py
+            scripts/validate_lantmateriet_fastighetsindelning_gpkg.py
+            data/lantmateriet/fastighetsindelning_schema_v1.json
+            requirements-lantmateriet-qa.txt
