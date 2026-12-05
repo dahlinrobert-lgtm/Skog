@@ -5,6 +5,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.resolve_lantmateriet_properties import resolve_properties
+from scripts.resolve_lantmateriet_property import (
+    InvalidSelectionError, PackageIntegrityError, PackageUnavailableError,
+    ResolverConfigurationError,
+)
 
 KEY = {"kommunkod": "2580", "trakt": "TEST", "block": "1", "enhet": 7}
 
@@ -64,14 +68,14 @@ class MultiPropertyResolverTests(unittest.TestCase):
 
     @patch("scripts.resolve_lantmateriet_properties.resolve_batch")
     def test_package_unavailable_is_not_reported_as_not_found(self, resolve):
-        resolve.side_effect = FileNotFoundError("2582: archive not found")
+        resolve.side_effect = PackageUnavailableError("2582: package is not available")
         report = resolve_properties(self.payload([{"id": "missing-package", "designation": KEY}]), self.manifest, self.archives)
         self.assertEqual(report["status"], "failed")
         self.assertEqual(report["results"][0]["status"], "package_unavailable")
 
     @patch("scripts.resolve_lantmateriet_properties.resolve_batch")
     def test_invalid_package_is_not_reported_as_not_found(self, resolve):
-        resolve.side_effect = ValueError("2582: archive SHA-256 differs from download manifest")
+        resolve.side_effect = PackageIntegrityError("2582: package digest mismatch")
         report = resolve_properties(self.payload([{"id": "bad-package", "designation": KEY}]), self.manifest, self.archives)
         self.assertEqual(report["status"], "failed")
         self.assertEqual(report["results"][0]["status"], "package_invalid")
@@ -79,6 +83,34 @@ class MultiPropertyResolverTests(unittest.TestCase):
     def test_bad_top_level_scope_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "municipality_codes"):
             resolve_properties({"municipality_codes": ["2580", "2580"], "requests": [{"designation": KEY}]}, self.manifest, self.archives)
+
+
+    @patch("scripts.resolve_lantmateriet_properties.resolve_batch")
+    def test_invalid_selected_reference_is_invalid_input_not_package_corruption(self, resolve):
+        resolve.side_effect = InvalidSelectionError("selected reference is not a candidate")
+        report = resolve_properties(self.payload([
+            {"id": "bad-selection", "designation": KEY, "selected_reference": "not-a-candidate"},
+        ]), self.manifest, self.archives)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["results"][0]["status"], "invalid_input")
+
+    @patch("scripts.resolve_lantmateriet_properties.resolve_batch")
+    def test_untyped_value_error_is_failed_not_package_invalid(self, resolve):
+        resolve.side_effect = ValueError("unexpected resolver contract failure")
+        report = resolve_properties(self.payload([
+            {"id": "unexpected", "designation": KEY},
+        ]), self.manifest, self.archives)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["results"][0]["status"], "failed")
+
+    @patch("scripts.resolve_lantmateriet_properties.resolve_batch")
+    def test_invalid_shared_manifest_configuration_is_failed(self, resolve):
+        resolve.side_effect = ResolverConfigurationError("manifest schema is invalid")
+        report = resolve_properties(self.payload([
+            {"id": "manifest-error", "designation": KEY},
+        ]), self.manifest, self.archives)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["results"][0]["status"], "failed")
 
     def test_source_rows_are_not_mutated_by_batch_adapter(self):
         request = {"id": "read-only", "designation": dict(KEY)}

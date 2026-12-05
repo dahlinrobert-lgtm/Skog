@@ -34,9 +34,11 @@ python -m scripts.resolve_lantmateriet_properties --input requests.json --manife
 Radstatus:
 - `resolved`, `selected`, `ambiguous`, `not_found`, `missing_reference`: frågan kunde behandlas; kandidat-/referensstatusen kommer från den befintliga resolvern.
 - `invalid_input`: felaktiga eller ofullständiga strukturerade fält.
-- `package_unavailable`: paket saknas i manifestet, har ej status downloaded eller arkivfilen saknas.
-- `package_invalid`: storlek, SHA-256, ZIP CRC, GeoPackage-innehåll eller annan paketintegritetskontroll fallerar.
-- `failed`: oväntat radfel, redovisat med feltext.
+- `package_unavailable`: paket saknas i manifestet, har ej status downloaded eller arkivfilen saknas/kan inte läsas.
+- `package_invalid`: storlek, SHA-256, ZIP CRC, GeoPackage-schema eller annan verifierad paketintegritetskontroll fallerar.
+- `failed`: gemensam manifest-/scopekonfiguration är ogiltig eller ett oväntat fel inträffar; felet redovisas och blir aldrig `not_found`.
+- Ett explicit `selected_reference` som inte finns bland kandidaterna klassificeras som `invalid_input`, inte som paketfel.
+- Klassificeringen bygger på separata undantagstyper, inte på textmatchning i felmeddelanden. Generiska `ValueError` och andra okända fel blir `failed`, inte automatiskt `package_invalid`.
 
 Batchstatus:
 - `complete`: samtliga rader behandlades, även om en fastighet fick `not_found` eller `ambiguous`.
@@ -56,4 +58,6 @@ Ett tekniskt fel blir aldrig `not_found`. Varje rad innehåller sitt eget result
 
 ## Tester
 
-Syntetiska tester täcker flera frågor, resolved/not_found, ambiguous och explicit val, invalid_input, package_unavailable/package_invalid, partiell batch, gemensamt scope och oförändrad indata. Integration med riktiga kommunpaket är fortsatt samma ansvar och verifieringskrav som i den underliggande resolverpiloten.
+Syntetiska tester täcker flera frågor, resolved/not_found, ambiguous och explicit val, invalid_input, package_unavailable/package_invalid, partiell batch, gemensamt scope, felaktigt explicit referensval, okända resolverfel, ogiltig manifestkonfiguration och oförändrad indata. Integration med riktiga kommunpaket är fortsatt samma ansvar och verifieringskrav som i den underliggande resolverpiloten.
+
+Statusklassificeringen har separata undantagstyper i resolvermodulen. Manifest-/scopefel blir `failed`, otillgängliga paket blir `package_unavailable`, verifierade integritetsfel blir `package_invalid` och felaktigt explicit kandidatval blir `invalid_input`. Okända undantag klassificeras inte som paketkorruption.

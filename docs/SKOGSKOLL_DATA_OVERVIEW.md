@@ -1,3 +1,15 @@
+## 2026-12-05 – Lantmäteriet: typad felklassificering i multi-property-resolver
+
+- Batchadapterns felklassificering har granskats och ändrats på branch `fix/lantmateriet-resolver-typed-status-errors`.
+- Resolvern använder nu separata undantag för gemensamma manifest-/scopefel, otillgängliga paket, integritetsfel och ogiltigt explicit referensval. Batchadaptern klassificerar efter undantagstyp, inte genom att söka efter textfragment i felmeddelanden.
+- Saknat manifestpaket, status som inte är `downloaded`, saknat/oläsbart arkiv ger `package_unavailable`. Storleks-/SHA-256-/ZIP CRC-/GeoPackage-schemafel ger `package_invalid`. Ett `selected_reference` som inte finns bland kandidaterna ger `invalid_input`. Fel i gemensamt manifest/scope och okända fel ger `failed`; generiska `ValueError` får inte längre automatiskt bli paketkorruption.
+- Nya syntetiska tester täcker ogiltigt referensval, okänt resolverfel, ogiltig manifestkonfiguration och typade paketfel. PR-CI återstår innan ändringen kan betraktas som verifierad.
+- Arkitekturkontroll: ingen befintlig Lantmäteriet-fastighetsbackend hittades. Supabase Edge Function för Ortnamn är en annan funktion och kan inte återanvändas som fastighetsresolver. `skogskoll/docs/PROPERTY_SEARCH_INTEGRATION.md` anger fortsatt Fastighetsindelning Direkt/OAPIF som avsedd produktionsväg; aktuell fastighetssökning är inte serverintegrerad.
+- Ingen HTTP-server, kund-API, import, Azure-write, geometrioperation, grannrelationsberäkning eller kundpublicering har lagts till. Rättighets-/kundvisningsgrinden enligt LM2026/171968 kvarstår.
+- **Nästa konkreta steg:** invänta och granska CI för statusfixen. Därefter verifiera Fastighetsindelning Direkt-behörighet och användningsvillkor innan en serveradapter utformas. Den nedladdade GeoPackage-resolvern förblir read-only prototyp.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: read-only multi-property resolveradapter
 
 - Nytt JSON-/CLI-gränssnitt finns i `scripts/resolve_lantmateriet_properties.py`. Det tar en explicit unik lista kommunpaket och flera separata frågor med strukturerade `kommunkod/trakt/block/enhet`-fält. Det är avsiktligt inte en fri-textparser eller HTTP-server.
