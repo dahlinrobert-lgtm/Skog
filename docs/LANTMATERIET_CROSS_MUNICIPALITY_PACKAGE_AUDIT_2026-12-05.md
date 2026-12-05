@@ -107,6 +107,26 @@ Den nu genomförda kontrollen saknar auktoritativ kommungränsgeometri och fasts
 5. Outrett-information ska kopplas via `omradesreferens` till `objektidentitet` inom samma leverans, och relationen ska bevaras.
 6. Nationell mosaik-/täcktäckningskontroll ska göras först när relevanta grannpaket finns tillgängliga och med en separat auktoritativ gränsreferens. Ett tomt område i ett enskilt paket är inte bevis på nationellt bortfall.
 
+
+
+### 6.1 Tillgänglighet för de nio grannpaketen
+
+Den nationella `download_manifest.csv` som finns i arbetsytan innehåller samtliga nio grannpaket med status `downloaded`. För alla nio är `ExpectedBytes = ActualBytes`; manifestet innehåller även SHA-256. Den registrerade sökvägen pekar dock på användarens lokala Windows-katalog `C:\\Users\\dahli\\AppData\\Local\\Temp\\Skogsspan_LM_national\\downloads`, inte på den aktuella arbetsytan eller OneDrive-mappen `Skogskoll/lantmateriet/validation-sample`. Filerna kunde därför inte läsas i denna körning.
+
+| Kommunkod | ZIP-byte | SHA-256 |
+|---|---:|---|
+| 0461 | 6 679 424 | `325B15351ECCAF1A4397568F80FE20426482B80474E1549ECB6276C0A47D8B3E` |
+| 0488 | 6 587 014 | `93C231DA5FDA41A9ECDEC109D5827E2D6431D267A5729FAEED4C5C22B68D239C` |
+| 0586 | 10 793 784 | `E788B8D2F7306A45501C56A2D15042DBA49C61AD3D421C73447EAC51A9B19D77` |
+| 1472 | 5 329 198 | `ABA388C70F81BCB827E3BC03F3B45B0C02005C65A93909F07C5AD1FD8CADCE77` |
+| 2029 | 23 412 698 | `4126B66D04F0B409C7CE949102EC2E5590DCFACD6694B01F5AE19BDCE591767B` |
+| 2082 | 11 770 947 | `21D6014938723F8A2B0EF6C2160A71553BFCE1588711AFB51E468D7AE8C93079` |
+| 2326 | 15 043 309 | `E1BFABE8F1789F9E4318FB1824915D567EDE9408A6F0A7E09ADC2B522D0E01B0` |
+| 2514 | 17 692 263 | `2496E8BABDD12DB30FBDF264B916374B92E6990CB9178E40F140FB82747290FE` |
+| 2581 | 21 395 683 | `944F1A8340F29B246673E64937B8EE75F8C42F9CDF462DFCF2377D171353ECB9` |
+
+Detta är manifestverifiering, inte en ny SHA-256-beräkning av ZIP-byten i denna session. Nästa tekniska steg kräver att dessa nio redan nedladdade filer kopieras till en åtkomlig, avgränsad arbetsyta (exempelvis en separat OneDrive-undermapp) utan att originalen flyttas eller skrivs över. Därefter verifieras ZIP-byte och SHA-256 på nytt innan de öppnas.
+
 ## 6. Begränsningar och nästa steg
 
 - Endast 12 av 290 paket ingick; kontrollen är inte nationell.
