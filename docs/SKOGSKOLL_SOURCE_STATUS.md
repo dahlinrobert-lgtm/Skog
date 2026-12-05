@@ -1,3 +1,14 @@
+## 2026-12-05 – Lantmäteriet: grannkommunkoder i 12 paket
+
+- Read-only kontroll av fem lager med kommunkod i de tolv verifierade paketen hittade 25 främmande kommunkodsrader i sju paket; tio främmande koder totalt. Per paket/lager och FID finns i [auditrapporten](LANTMATERIET_CROSS_MUNICIPALITY_PACKAGE_AUDIT_2026-12-05.md).
+- Fem främmande polygoner matchar en `traktyta` i samma paket med exakt lika geometri.
+- Två `traktyta`-objekt i 2582 delar `objektidentitet` med objekt i 2580 men har olika, icke-skärande geometrier. Fyra punktobjekt i 2582 med kod 2580 saknar identitetsmatch i 2580. `registerenhetsreferens` ensam är inte en säker dedupliceringsnyckel.
+- Fem främmande outrett-rader har intakt lokal polygonrelation; detta är inte ett orphan-fel.
+- Produktdokumentationens regel om kommunenklaver är känd, men den exakta leveranssemantiken för dessa rader är inte fastställd utan auktoritativ kommungränsgeometri och Lantmäteriets förtydligande.
+- Ingen strikt kommunkodskontroll, deduplicering, geometriändring eller produktionsåtgärd införs. Nästa steg är att jämföra de nio saknade grannpaketen och därefter begära semantiskt besked.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: full 12-pakets auditflöde genomfört
 
 - PR #971 är mergad: [merge commit 482893cd8f77f58f386cf44df9c50d7a2e763d57](https://github.com/dahlinrobert-lgtm/Skog/commit/482893cd8f77f58f386cf44df9c50d7a2e763d57).
