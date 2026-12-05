@@ -1,3 +1,14 @@
+## 2026-12-06 – verifierade GitHub OIDC-claims för befintlig Entra-app
+
+- Detaljvyn för federerad credential `Main` visar issuer `https://token.actions.githubusercontent.com`, audience `api://AzureADTokenExchange`, organization `dahlinrobert-lgtm` (ID `334291082`), repository `Skog` (ID `1431628710`), entity type Gren, branch `main` och subject `repo:dahlinrobert-lgtm@334291082/Skog@1431628710:ref:refs/heads/main`.
+- Credential `alg-grasmyr-main` visar samma issuer/audience och organization, repository `alg-grasmyr` (ID `1423468723`), Gren/main och subject `repo:dahlinrobert-lgtm@334291082/alg-grasmyr@1423468723:ref:refs/heads/main`.
+- Båda subjects använder immutable Organization ID och Repository ID. De är begränsade till respektive main-branch. Skog och alg-grasmyr har separata subject-villkor men delar appregistrering.
+- Lantmäteriet ska få en separat appregistrering/service principal och en egen federerad credential med enbart avsedd Skog-repo-trust, följt av minsta nödvändiga RBAC på endast `lantmateriet-fastighetsdata`. Befintlig app och credentials lämnas oförändrade.
+- Evidensrapport: `docs/LANTMATERIET_AZURE_OIDC_CLAIMS_VERIFICATION_2026-12-06.md`.
+- **Nästa konkreta steg:** dokumentera denna verifiering, därefter granska appregistreringens tenant och skapa den separata Lantmäteriet-identiteten först när behållar- och RBAC-upplägget är fastställt. Inga Azure-resurser eller behörigheter har ändrats. OAPIF hålls separat.
+
+---
+
 ## 2026-12-06 – federerade credentials för skogskoll-github-actions
 
 - Azure Portal visar två federerade autentiseringsuppgifter i appregistreringen `skogskoll-github-actions`: `Main` med subject `repo:dahlinrobert-lgtm@334291082/Skog@1431628710:ref:refs/heads/main`, samt `alg-grasmyr-main` med subject `repo:dahlinrobert-lgtm@334291082/alg-grasmyr@1423468723:ref:refs/heads/main`.
