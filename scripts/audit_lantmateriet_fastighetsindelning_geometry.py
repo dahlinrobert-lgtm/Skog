@@ -89,6 +89,8 @@ def _overlap_audit(records, layer: str, outrett_ids: set[str] | None = None):
     tree = STRtree(geometries) if geometries else None
     counts = Counter()
     samples = []
+    candidate_pair_count = 0
+    positive_area_pair_count = 0
     equal_geometry_pairs = 0
     if tree is None:
         return {"candidate_pairs": 0, "positive_area_pairs": 0,
@@ -106,10 +108,12 @@ def _overlap_audit(records, layer: str, outrett_ids: set[str] | None = None):
                 equal_geometry_pairs += 1
             if not a.intersects(b):
                 continue
+            candidate_pair_count += 1
             intersection = a.intersection(b)
             area = float(intersection.area)
             if area <= 0.01:
                 continue
+            positive_area_pair_count += 1
             group = classify_polygon_pair(
                 item["objekttyp"], other["objekttyp"],
                 str(item["objektidentitet"]) in outrett_ids,
@@ -127,8 +131,8 @@ def _overlap_audit(records, layer: str, outrett_ids: set[str] | None = None):
                     "equal_geometry": bool(a.equals(b)),
                 })
     return {
-        "candidate_pairs": int(sum(counts.values())),
-        "positive_area_pairs": int(sum(counts.values())),
+        "candidate_pairs": candidate_pair_count,
+        "positive_area_pairs": positive_area_pair_count,
         "equal_geometry_pairs": equal_geometry_pairs,
         "by_semantic_group": dict(sorted(counts.items())),
         "sample_pairs_limit": 100,
@@ -152,18 +156,18 @@ def audit_geopackage(gpkg_path: str | Path) -> dict[str, Any]:
         """).fetchall()
         refs = [row["omradesreferens"] for row in relation_rows]
         identities = [row["objektidentitet"] for row in relation_rows]
-        polygon_ids = {
+        polygon_identity_values = [
             str(row[0]) for row in connection.execute(
                 "SELECT objektidentitet FROM registerenhetsomradesyta"
             ) if row[0] is not None
-        }
+        ]
         outrett_ids = {str(value) for value in refs if value is not None}
         relation = {
             "row_count": len(refs),
             "null_omradesreferens": sum(value is None for value in refs),
             "duplicate_omradesreferens": len(refs) - len(set(value for value in refs if value is not None)),
             "orphan_omradesreferens": sum(value is None for value in identities),
-            "duplicate_polygon_objektidentitet": len(polygon_ids) - len(set(polygon_ids)),
+            "duplicate_polygon_objektidentitet": len(polygon_identity_values) - len(set(polygon_identity_values)),
         }
 
         layer_summary = {}
