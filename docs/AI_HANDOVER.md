@@ -4502,3 +4502,18 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Gallring måste omfatta ZIP/GPKG, staging, tidigare PostGIS-versioner, blobversioner/snapshots samt databasbackup, PITR/WAL och repliker. En ZIP-radering innebär inte att alla kopior är gallrade.
 - Rättighetsgrinden kvarstår: tillåten lagring av aktiv PostGIS-data, staging/överlappning och backupretention måste klargöras med Lantmäteriet/juridisk bedömning. LM2026/171968 ger inte uttryckligt stöd för obegränsad rådatahistorik. Ingen Azure-write, databasimport, schemaläggning eller automatisk gallring aktiveras av designen.
 - Nästa steg: skapa och simulera ett deterministiskt gruppmanifest från 290-kommuninventeringen, komplettera med uppmätt feature count/importbelastning när tillgängligt och utreda rättighetsfrågorna före produktionsimplementation.
+
+---
+
+## 2026-12-05 – Lantmäteriet: faktiskt 27-gruppsmanifest framtaget
+
+- Manifest: data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv. Det innehåller samtliga 290 kommunkoder exakt en gång, gruppnummer, planerad kalenderdag och ZIP-storlek.
+- Källor i OneDrive-mappen Skogskoll/lantmateriet: lantmateriet_national_stac_inventory.csv SHA-256 c4fa5c9adae9a3d2a59908873e9e4645047a89b6e05c47a414e5402b2555c2c3; download_manifest.csv SHA-256 dacb1dce01637ec39452ea4f58cb457fb28c2447e701a7540e081ec17545f4a8.
+- Källavstämning före gruppering: 290/290 unika kommunkoder i båda filerna, identiska kodmängder, samtliga status downloaded, förväntad storlek = faktisk storlek = STAC-storlek för samtliga. Total ZIP-storlek 4 077 550 214 byte.
+- Deterministisk algoritm lpt-two-stage-capacity-10-then-11-v1: sortera fallande ZIP-storlek (kommunkod stigande vid lika storlek), fördela de 270 största paketen till 27 grupper med max 10 kommuner via lägst aktuell bytesumma, därefter de återstående 20 paketen till de lättaste grupperna med max 11. Gruppnummer bryter lika lägen.
+- Fördelning: 7 grupper med 10 kommuner och 20 grupper med 11. Gruppsummeringar: min 148 219 775 byte, max 156 559 992 byte, medel 151 020 378 byte. Max-min är 8 340 217 byte (5,5226 % av medelvärdet); populationsstandardavvikelse 1,0295 % av medelvärdet.
+- ZIP-SHA-256 har inte räknats om i detta steg. SHA-värdena i download_manifest är registrerade manifestvärden. Gruppfilen innehåller endast kommunkod och ZIP-storlek; ursprungligt download_manifest är fortsatt källan för SHA-värden och lokala filreferenser.
+- Belastningsbalansen är endast en ZIP-byte-proxy. Feature count, extraherad GPKG-storlek, PostGIS-indexstorlek och faktisk importtid är inte uppmätta per grupp.
+- Planeringsunderlag endast: ingen Azure-write, databasimport, kundpublicering, schemaläggning eller gallring har aktiverats. Rättighets-/GDPR-/retentiongrindarna kvarstår.
+
+**Nästa steg:** genomför en read-only granskning av gruppmanifestet och komplettera därefter belastningsmodellen med verifierade feature counts/importmätningar när de finns. Produktionsaktivering kräver separat rättighetsbesked och tekniskt godkännande.
