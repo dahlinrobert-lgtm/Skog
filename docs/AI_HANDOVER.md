@@ -1,3 +1,15 @@
+## 2026-12-05 – Lantmäteriet: kontaktpunkter reproducerade med Shapely 2.2.0
+
+- Rapporten `non_simple_line_contacts.json` hämtades direkt från OneDrive `Skogskoll/lantmateriet/feature-contact-audit-shapely-2.2.0` och granskades.
+- Körningen är `complete`, read-only, Python 3.12.10, NumPy 2.3.5 och Shapely 2.2.0; 11/11 paket och 12/12 features, `errors=[]`.
+- Samtliga 12 FID från featuregranskningen återkommer. Alla har `is_valid=true` och `is_simple=false`.
+- 13 unika kontaktpunkter reproduceras: KN0480/FID 36000182 har två; övriga elva features har en vardera. Totalt 32 icke-angränsande segmentpar rapporteras. Se [Shapely 2.2.0-rapporten](LANTMATERIET_12_LINE_CONTACT_AUDIT_SHAPELY_2_2_0_2026-12-05.md).
+- Den äldre feature-rapporten redovisar antal per FID men inte koordinater. Reproduktion kan därför bekräftas på feature-/antalnivå, inte som koordinat-för-koordinat-jämförelse mot Shapely 2.1.2.
+- Alla 13 koordinater finns i den nya rapporten. Inga originalgeometrier eller källdata ändrades; ingen reparation, union, förenkling, deduplicering, import, Azure-write, gallring eller kundpublicering.
+- **Nästa konkreta steg:** GIS-visuell kontroll av de 12 originalfeaturesen utan redigering; därefter fortsätt med verifiering av 2026.12-attributsemantik. Grannrelationsberäkning är inte godkänd eller påbörjad.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: efterkontroll av 12 linje-FID mot pin:ad QA-batch
 
 - De 11 berörda original-ZIP-paketen hämtades på nytt från OneDrive och SHA-256/storlek verifierades mot `download_manifest.csv`: 11/11 matchade.
