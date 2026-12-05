@@ -4,7 +4,7 @@
 
 Read-only fortsättning på identitetsanalysen i `LANTMATERIET_17_PACKAGE_IDENTITY_ANALYSIS_2026-12-05.md`. Kontrollen omfattar geometrisk giltighet, tomma/geometritypavvikande objekt, linjernas enkelhet samt polygonöverlapp inom och mellan utvalda kommunpaket.
 
-Analysen ändrar inte källpaketen. Ingen deduplicering, geometri-reparation, union, import, Azure-write, databasp publicering, gallring eller kundvisning har genomförts.
+Analysen ändrar inte källpaketen. Ingen deduplicering, geometri-reparation, union, import, Azure-write, databaspublicering, gallring eller kundvisning har genomförts.
 
 ## Underlag och metod
 
