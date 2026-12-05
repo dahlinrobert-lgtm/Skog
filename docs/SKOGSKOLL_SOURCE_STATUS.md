@@ -1,3 +1,19 @@
+## 2026-12-05 – Lantmäteriet: 50-pakets strukturell QA efter PR #979
+
+- PR [#979](https://github.com/dahlinrobert-lgtm/Skog/pull/979) är mergad i `main` (merge commit `9d194c75b00e3efe890b8e5df96176fc5e68dd46`). CI för PR:ens head-commit passerade.
+- De 50 ZIP-filerna i OneDrive `Skogskoll/lantmateriet/validation-sample` hämtades read-only via exakta Microsoft Graph drive-item-adresser. Originalfilerna i OneDrive ändrades inte.
+- Filintegritet mot `download_manifest.csv`: 50/50 storlek och SHA-256 matchade. ZIP CRC: 50/50 OK. Varje arkiv innehöll exakt ett GeoPackage i arkivroten.
+- Strukturell QA mot schema v1: 50/50 `complete`; SQLite integrity_check `ok` för samtliga; sju förväntade lager per paket; totalt 5 930 912 lagerrader.
+- Outrett-kontroller: 0 orphan-rader, 0 outrett-polygoner utan relation och 0 avvikelser i en-till-en-räkningen. KN0684 passerade efter att relationstvånget begränsats till `outrett fastighetsområde` och `outrett samfällighetsområde`.
+- **Reproducerbarhetsbegränsning:** ZIP-/SHA-/CRC-kontrollerna och strukturella regler kördes i en isolerad lokal runner. Runnern reproducerade kontrollogiken från den hämtade `main`-versionen av `scripts/validate_lantmateriet_fastighetsindelning_gpkg.py` och schema v1, men det var inte en byte-identisk Git-checkout eller direkt import av modulfilen. Rapporten anger därför uttryckligen denna begränsning; resultatet är inte en CI-körning av de 50 dataleveranserna.
+- Python-runnern hade NumPy 2.3.5 och Shapely 2.1.2. Geometrisk QA har **inte** körts; projektets QA-krav pin:ar Shapely 2.2.0. Den ska köras först i korrekt pin:ad miljö.
+- Ingen reparation, union, förenkling, deduplicering, import, Azure-write, gallring eller kundpublicering har utförts. Källdata och geometrier är oförändrade.
+- Rapport: [LANTMATERIET_50_PACKAGE_STRUCTURAL_QA_2026-12-05.md](LANTMATERIET_50_PACKAGE_STRUCTURAL_QA_2026-12-05.md).
+
+**Nästa steg:** kör den faktiska main-modulen och därefter geometrisk QA mot samma 50 paket i reproducerbar checkout med NumPy 2.3.5 och Shapely 2.2.0. Behåll 50-paketens original och proveniens; ingen import eller publicering ingår.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: KN0684 outrett-relation
 
 - 50-paketsfilintegritet verifierad 50/50; strukturell QA 49/50 före validatorjustering. KN0684:s enda avvikelse var en `fiskesamfällighet` med null `registerenhetsreferens` utan outrett-relation.
