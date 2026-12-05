@@ -9,6 +9,24 @@ API-bas: `https://api.lantmateriet.se/ogc-features/v1/fastighetsindelning`
 
 Lantmäteriet anger att produkten är avgiftsfri, uppdateras dagligen och kräver beställd API-behörighet samt juridisk prövning/användningsvillkor. Geometrierna är översiktsunderlag och fastighetsgränserna är inte juridiskt gällande.
 
+## Rättighets- och åtkomststatus 2026-12-06
+
+Lantmäteriets avgiftsdokument 2026, version 2.32 (2026-10-20), anger för **Fastighetsindelning Direkt**: OGC API-Features, SWEREF 99 TM (EPSG:3006), licensavgift 0 kr. Produkten omfattas samtidigt av juridisk prövning enligt fastighetsregisterlagen och GDPR samt särskilda användningsvillkor som måste godkännas.
+
+Geodatasupportens mejlsvar 2026-10-30 om Skogskolls planerade kommersiella tjänst anger:
+- Kommersiell användning är inte utesluten, men slutligt besked kräver formell ändamålsprövning.
+- Lagring av geometri, bearbetning och kundvillkor ska prövas efter ansökan.
+- Extern molnlagring/-behandling kräver särskilt beslut.
+- Själva Fastighetsindelning Direkt uppgavs vara avgiftsfri.
+
+Beslut LM2026/171968 gäller **Fastighetsindelning Nedladdning, vektor**. Det är ett bifall för den separat beskrivna nedladdningsprodukten, inte för OAPIF, och ger inte automatiskt behörighet eller rättigheter för OAPIF. Se `docs/rights-and-restrictions-matrix.md` och handover för det beviljade användningsområdet och villkoren. Förväxla inte heller Fastighetsindelning Direkt (OGC API-Features) med Fastighet och samfällighet Direkt inom Fastighetsinformation Direkt (REST), som har transaktionsavgifter.
+
+**Status:** OAPIF är inte godkänd för Skogsspan ännu. Ingen separat OAPIF-ansökan/ändamålsprövning eller slutligt beslut har identifierats i tillgängligt underlag. API-behörighet och autentiserad anslutning är inte testade. API-nycklar ska ligga på serversidan, inte i webbläsaren.
+
+Före implementation ska ansökan uttryckligen beskriva kommersiell abonnemangstjänst, sökning/hämtning av geometri, lagring som bevakningsområde, CRS-/formatbearbetning, kombination med andra datakällor, molnleverantör/region, retention/historik, kundvisning/export och attribution. Begär särskilt beslut för extern molnlagring. Se `docs/LANTMATERIET_FASTIGHETSINDELNING_DIREKT_RIGHTS_REVIEW_2026-12-06.md`.
+
+---
+
 ## Föreslaget användarflöde
 
 1. Användaren söker på kommun, trakt och fastighetsbeteckning.
