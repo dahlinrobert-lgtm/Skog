@@ -4571,3 +4571,8 @@ Körningen var read-only: inga source features ändrades, ingen deduplicering ut
 - 50 unika kommunpaket: 21 befintliga auditpaket och 29 nya urvalskandidater. Manifestet innehåller rotationsgrupp, planerad dag, ZIP-storlek, tvåsiffrigt kommunkodsprefix som regional proxy och urvalsorsak.
 - Urvalsregeln använder medianstorlek per återstående kodprefix och åtta kompletterande storleksextremer från de åtta prefix som har flest återstående kommuner. Kodprefix är inte geografi och etablerar inte grannskap.
 - Urvalet är inte en verifiering av 50 ZIP-paket. Paketens SHA-256, storlek och lokala tillgänglighet ska kontrolleras mot aktuellt download_manifest innan audit. Alla originalobservationer/proveniens bevaras; ingen deduplicering eller import.
+
+
+## Lantmäteriet – resolver för registerenhetsrepresentationer (pilot)
+
+scripts/resolve_lantmateriet_property.py ger ett read-only uppslag i uttryckligen angivna kommunpaket. kommunkod/trakt/block/enhet används enbart för exakt kandidatgenerering; därefter expanderas varje registerenhetsreferens till alla kopplade yta-, punkt- och linjefeatures. Källfeatures behålls separat med paket-/arkivhash-/lager-/FID-proveniens och exakta källattribut. Flera kandidater ger tvetydighet och kräver explicit referensval; nullreferenser gissas inte. Alla begärda ZIP-filer måste klara manifeststorlek, SHA-256, CRC och en-GPKG-kontroll innan batchresultat returneras. Piloten läser inte geometri och aktiverar inte import, lagring eller kundvisning.

@@ -750,3 +750,10 @@ Read-only-attributaudit har genomförts för 17 kommunpaket. Samtliga ZIP-storle
 ## 2026-12-05 – Lantmäteriet: attributsemantik PR #988 mergad
 
 PR #988 är mergad till main (merge commit `95a8ed1a7a549c0dcb981c20810a2f75f6ac51ab`). PR-headens sex GitHub check runs verifierades som `completed/success`. Merge innehåller read-only-attributaudit för enskilt paket och manifestverifierad batch, syntetiska tester och CI-integration samt rapporter för KN2580 och 17 kommunpaket. 17-paketsresultatet omfattar 309 038 features och 246 344 unika registerreferenser; inga kollisioner hittades för kandidatkombinationen `kommunkod/trakt/block/enhet` inom urvalet. Detta är inte en nationell unikhetsgaranti. Nästa steg är en read-only resolverpilot med flera kandidater/representationer och explicit val vid tvetydighet. Ingen import, Azure-write, kundpublicering eller rättighetsaktivering har genomförts.
+
+
+## 2026-12-05 – Lantmäteriet 2026.12: read-only fastighetsresolverpilot
+
+En read-only resolverpilot har lagts till i scripts/resolve_lantmateriet_property.py. Kandidater genereras med exakt kommunkod/trakt/block/enhet, varefter registerenhetsreferens expanderas till samtliga representationer i yta-, punkt- och linjelagren. Proveniens (paket, arkivhash, lager, FID), exakta etiketter och objekttyper bevaras. Flera referenser eller flera basfältssignaturer ger tvetydighet; explicit referensval är möjligt men tar inte bort övriga kandidater. Nullreferensfeatures redovisas separat.
+
+Faktisk read-only-testning mot samma 17 paket som attributsemantikrapporten: 17/17 manifeststorlek/SHA-256, ZIP CRC och exakt ett GeoPackage verifierades. 0114/SKÄLBY/1/430 gav en kandidat och en representation; 0114/ANTUNA/2/1 gav en kandidat och två representationer. Sex syntetiska tester passerade lokalt; PR-CI återstår. Detta är inte en nationell parser eller unikhetsgaranti. Ingen geometri, import, Azure-write, grannrelation eller kundpublicering har utförts. Kommersiell rättighetsgrind kvarstår.
