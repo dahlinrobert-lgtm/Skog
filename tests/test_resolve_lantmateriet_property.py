@@ -1,7 +1,10 @@
 """Synthetic tests for the manifest-verified read-only property resolver."""
 import csv, hashlib, sqlite3, tempfile, unittest, zipfile
 from pathlib import Path
-from scripts.resolve_lantmateriet_property import resolve_connection, resolve_batch, LAYERS
+from scripts.resolve_lantmateriet_property import (
+    InvalidSelectionError, PackageIntegrityError, PackageUnavailableError,
+    resolve_connection, resolve_batch, LAYERS,
+)
 
 COLUMNS = """fid INTEGER PRIMARY KEY, objektidentitet TEXT, registerenhetsreferens TEXT,
 objekttyp TEXT, etikett TEXT, kommunkod TEXT, kommunnamn TEXT, trakt TEXT,
@@ -76,7 +79,7 @@ class ResolverTests(unittest.TestCase):
         self.assertEqual(selected["status"], "selected")
         self.assertEqual(selected["selected_reference"], "ref-a")
         self.assertEqual(selected["candidate_count"], 2)
-        with self.assertRaisesRegex(ValueError, "not among"):
+        with self.assertRaisesRegex(InvalidSelectionError, "not among"):
             resolve_connection(db, KEY, "2580", "A" * 64, selected_reference="missing")
         db.close()
 
@@ -117,11 +120,23 @@ class ResolverTests(unittest.TestCase):
             self.assertEqual(result["candidates"][0]["representation_count"], 6)
             self.assertEqual({x["source"]["package_municipality_code"] for x in result["candidates"][0]["representations"]}, {"2580", "2582"})
 
+    def test_batch_classifies_archive_size_mismatch_as_package_integrity_error(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            archive = make_archive(folder, "2580")
+            manifest = write_manifest(folder, {"2580": archive})
+            rows = manifest.read_text(encoding="utf-8-sig").replace(
+                str(archive.stat().st_size), str(archive.stat().st_size + 1)
+            )
+            manifest.write_text(rows, encoding="utf-8-sig")
+            with self.assertRaisesRegex(PackageIntegrityError, "archive size differs"):
+                resolve_batch(manifest, folder, ["2580"], KEY)
+
     def test_batch_fails_closed_when_requested_package_is_absent_from_manifest(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             archive = make_archive(folder, "2580")
-            with self.assertRaisesRegex(ValueError, "2582: no row in download manifest"):
+            with self.assertRaisesRegex(PackageUnavailableError, "2582: no row in download manifest"):
                 resolve_batch(write_manifest(folder, {"2580": archive}), folder, ["2580", "2582"], KEY)
 
 
