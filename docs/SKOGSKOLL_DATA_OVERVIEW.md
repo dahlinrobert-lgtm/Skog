@@ -4463,3 +4463,21 @@ Inventeringen använde `returnIdsOnly=true`, `returnGeometry=false`. Den är ett
 - Ingen import, Azure-write, publicering, retention, gallring, schemaläggning eller kundvisning genomfördes. Rättighetsgrindarna kvarstår.
 
 **Nästa steg:** utred grannkommunkoderna i gränsnära lager, därefter separat geometri-/topologikontroll och kontrollerad mätning av faktisk importbelastning. Fortsätt sedan mot samtliga 290 paket.
+
+
+## 2026-12-05 – Lantmäteriet: cross-package-identiteter i 21 kommunpaket
+
+En reproducerbar read-only-audit kördes mot 21 kommunpaket med exakt GitHub main-commit `284278c4031ff96e6755450ec509d46d7f5b5e68`. Miljö: Python 3.12.10, Shapely 2.2.0, NumPy 2.3.5. Samtliga fem kod-/schema-/beroendeblobbar verifierades och ZIP-storlek/SHA-256 matchade download_manifest för 21/21 paket.
+
+| Lager | Delade identiteter | Jämförelser | Utfall |
+|---|---:|---:|---|
+| `granspunkt` | 512 | 514 | 514 lika geometrier som intersect |
+| `registerenhetsomradesgrans` | 2 419 | 2 419 | Alla lika geometrier |
+| `traktyta` | 30 | 30 | Alla olika geometrier och disjoint |
+| `registerenhetsomradeslinje` | 0 | 0 | Inga delade identiteter |
+| `registerenhetsomradespunkt` | 0 | 0 | Inga delade identiteter |
+| `registerenhetsomradesyta` | 0 | 0 | Inga delade identiteter |
+
+En `granspunkt`-identitet förekommer i tre paket, vilket ger tre paketparjämförelser; därför skiljer sig antalet jämförelser (514) från antalet unika delade identiteter (512). Resultatet visar att samma identitetsfält kan förekomma med olika geometri i `traktyta`, medan gränsobjekt kan återkomma med exakt lika geometri i angränsande paket. Detta är diagnostik, inte ett bevis på global identitet eller licens att slå samman objekt.
+
+Körningen var read-only: inga source features ändrades, ingen deduplicering utfördes och ingen import eller publicering skedde. Bevara varje paketobservation och dess proveniens. Resultatet täcker endast dessa 21 paket och ersätter inte nationell semantisk eller topologisk validering.
