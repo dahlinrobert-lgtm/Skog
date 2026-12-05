@@ -1,3 +1,12 @@
+## 2026-12-05 – Lantmäteriet: diagnostisk karta och fortsatt datamodell
+
+- HTML-karta för 13 kontaktpunkter finns i [lantmateriet-contact-points-map.html](../lantmateriet-contact-points-map.html). Den använder de verifierade EPSG:3006-koordinaterna från Shapely 2.2.0-rapporten och visar dem på bakgrundskarta efter projektion till WGS84.
+- Kartan är en orienteringsvy, inte originalgeometri, rättsligt gränsunderlag eller bevis på fel. Ingen visuell kontroll av originalfeature påstås vara genomförd.
+- Nästa produktrelevanta steg efter orientering är verifiering av 2026.12-attributsemantik och betecknings-/registerenhetsupplösning. Behåll skillnaden mellan `registerenhetsreferens`, `objektidentitet`, lokal GeoPackage-FID och objekttyp.
+- Grannrelationer ska fortsatt byggas separat och endast mellan semantiskt godkända fastighetsarealer; använd inte dessa icke-enkla linjer som grannunderlag.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: kontaktpunktsanalys reproducerad i Shapely 2.2.0
 
 - `non_simple_line_contacts.json` från OneDrive är komplett och read-only: 11/11 paket, 12/12 features, inga fel.
