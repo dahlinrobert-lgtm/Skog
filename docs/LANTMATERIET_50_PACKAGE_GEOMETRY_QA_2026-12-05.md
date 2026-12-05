@@ -7,7 +7,7 @@
 
 ## Sammanfattning
 
-Den fullständiga batchkörningen slutfördes för samtliga 50 förväntade kommunpaket. Varje paket kördes i en separat Python-process med QA-modulen från lokal `main)-checkout och den versionslåsta miljön.
+Den fullständiga batchkörningen slutfördes för samtliga 50 förväntade kommunpaket. Varje paket kördes i en separat Python-process med QA-modulen från lokal checkout av `main` och den versionslåsta miljön.
 
 | Kontroll | Resultat |
 |---|---:|
@@ -37,7 +37,7 @@ Den fullständiga batchkörningen slutfördes för samtliga 50 förväntade komm
 - Batchen kontrollerade att urvalet bestod av exakt de 50 förväntade kommunkoderna innan den startade.
 - Varje paket kördes i en egen process och fick en separat JSON-rapport och logg.
 
-Detta är en lokal datakörning av modulen från `main), inte en GitHub Actions-körning av de 50 dataleveranserna. GitHub Actions-workflowen kör syntetiska tester och ersätter inte denna data-QA.
+Detta är en lokal datakörning av modulen från `main`, inte en GitHub Actions-körning av de 50 dataleveranserna. GitHub Actions-workflowen kör syntetiska tester och ersätter inte denna data-QA.
 
 ## Överlapp – tolkning
 
