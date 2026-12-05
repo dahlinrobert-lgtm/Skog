@@ -1,3 +1,13 @@
+## 2026-12-05 – Lantmäteriet: produktversion 2026.12 och identitetssemantik
+
+- Officiell produktnyhet verifierad: version 2026.12 gick i produktion 1 december 2026, är kommunindelad, använder SWEREF 99 TM, uppdateras dagligen och tillför 3D-objekttyperna ägarlägenhet, fastighetsutrymme, samfällighetsutrymme och gräns för utrymme.
+- Lantmäteriets ändringsinformation för 2025.02 anger att `objektidentitet` är intern och kan bytas vid databasomladdning, medan `registerenhetsreferens` är UUID för registerenheten och består vid den beskrivna migreringen. Detta stöder att bevara båda och inte använda objektidentitet ensam som långsiktig registerenhetsnyckel.
+- Detaljerad 2026.12-dokumentation i Geotorget kunde inte läsas i denna kontroll (JavaScript-/inloggningsvy). Äldre produktversioners dokumentation används därför inte som normerande semantik för 2026.12.
+- Källor: [produktnyhet 28 september 2026](https://www.lantmateriet.se/sv/geodata/vara-produkter/Produktnyheter/Fastighetsinformation/ny-version-av-fastighetsindelning-nedladdning-vektor-finns-nu-tillganglig/), [identitetsförändring 4 september 2026](https://www.lantmateriet.se/sv/geodata/vara-produkter/Produktnyheter/Fastighetsinformation/mindre-forandringar-i-produkten-fastighetsindelning-nedladdning-vektor/).
+- Nästa steg: få tillgång till fullständig produktdokumentation/förändringsförteckning för 2026.12 och mappa de aktuella objekttyperna innan överlapp klassas som fel eller tillåtna representationer.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: geometrisk kvalitetsanalys av 17 kommunpaket
 
 - Read-only geometriavkodning och giltighetskontroll av samtliga sex spatiala lager i 17 kommunpaket: 2 151 634 objekt, noll null-/tomma geometrier, noll WKB-fel, noll geometritypavvikelser och noll ogiltiga geometrier. Shapely 2.1.2; EPSG:3006 enligt källschemat.
