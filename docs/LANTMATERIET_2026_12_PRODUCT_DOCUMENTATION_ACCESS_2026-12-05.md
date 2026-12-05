@@ -1,3 +1,14 @@
+## 2026-12-05 – Lantmäteriets publika STAC-rot och förklaring till tom exempelfil
+
+- Den publika STAC-roten `https://api.lantmateriet.se/stac-vektor/v1` svarar med en STAC Catalog för Lantmäteriets vektordata. Katalogbeskrivningen anger CC BY 4.0 för avgiftsfria vektordata och förklarar samtidigt att vissa informationsmängder kräver juridisk prövning enligt fastighetsregisterlagen och/eller GDPR samt godkännande av särskilda användningsvillkor.
+- STAC-roten länkar till `/collections`, `/search`, `/queryables` och OpenAPI-beskrivningen. I denna kontroll gick det att läsa katalogroten men inte att läsa collections-/OpenAPI-innehållet via webbläsarverktyget. Det är därför inte verifierat vilka schema-/objekttypsdetaljer som exponeras där.
+- Lantmäteriets officiella PDF i exempelfilens katalog säger uttryckligen att produktdokumentationen för Fastighetsindelning Nedladdning, vektor 2026.12 har flyttats till Geotorget och att exempelfilen är tom eftersom produkten kräver ändamålsprövning för åtkomst. Detta förklarar varför den publika exempelfilen inte kan användas för att inspektera verkliga features.
+- Lantmäteriets produktnyhet anger hård övergång: 2021.10 och 2025.02 avvecklades 30 november 2026 och 2026.12 blev tillgänglig i produktion 1 december 2026 via STAC.
+- Rättighetsreferensen LM2026/171968 är redan dokumenterad i repot som bifallen för den specifika ansökan och det beskrivna ändamålet. Den ska inte blandas ihop med den publika katalogens generella beskrivning eller användas som stöd för Fastighetsindelning Direkt/OAPIF, obegränsad rådatahistorik eller framtida bolagsövertagande.
+- Källor: [STAC-katalogrot](https://api.lantmateriet.se/stac-vektor/v1), [Lantmäteriets exempelfilskatalog och PDF](https://www.lantmateriet.se/geodata_data/demodata_testdata/Testdata/Fastighetsindelning/Dokumentationen%20har%20flyttats%20till%20Geotorget/Dokumentationen%20har%20flyttats%20till%20Geotorget%20Fastighetsindelning.pdf), [produktnyhet om övergången](https://www.lantmateriet.se/sv/geodata/vara-produkter/Produktnyheter/Fastighetsinformation/paminnelse-om-hard-overgang-mellan-versioner-av-fastighetsindelning-nedladdning-vektor/).
+
+---
+
 # Lantmäteriet Fastighetsindelning Nedladdning, vektor 2026.12 – dokumentationskontroll
 
 **Kontrolldatum:** 2026-12-05  
