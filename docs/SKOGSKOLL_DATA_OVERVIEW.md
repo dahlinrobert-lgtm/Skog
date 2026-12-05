@@ -1,3 +1,15 @@
+## 2026-12-05 – Lantmäteriet: read-only multi-property resolveradapter
+
+- Nytt JSON-/CLI-gränssnitt finns i `scripts/resolve_lantmateriet_properties.py`. Det tar en explicit unik lista kommunpaket och flera separata frågor med strukturerade `kommunkod/trakt/block/enhet`-fält. Det är avsiktligt inte en fri-textparser eller HTTP-server.
+- Varje fastighetsfråga behandlas oberoende via den befintliga manifestverifierade resolvern. Radstatus skiljer `invalid_input`, `package_unavailable`, `package_invalid` och oväntade fel från faktiska `not_found`/övriga resolverstatusar. Batchen blir `complete`, `partial` eller `failed`; fel döljs inte som tomma träffar.
+- Kandidater och alla separata yta-/punkt-/linjerepresentationer behålls med källattribut och paket-/arkivhash-/lager-/FID-proveniens. Ingen geometri läses, ingen källa ändras, ingen deduplicering eller sammanslagning sker.
+- Syntetiska tester och CI-workflow har utökats. PR-CI ska verifieras innan funktionen betraktas som testad. Ingen körning mot verkliga kommunpaket har gjorts i denna prototypändring.
+- API-kontrakt och körinstruktion finns i [LANTMATERIET_MULTI_PROPERTY_RESOLVER_2026-12-05.md](LANTMATERIET_MULTI_PROPERTY_RESOLVER_2026-12-05.md).
+- Detta är en teknisk CLI-/modulprototyp, inte kund-API eller produktionsaktivering. Kommersiell rättighets-/kundvisningsgrind enligt LM2026/171968 kvarstår separat.
+- **Nästa steg:** verifiera syntetiska CI-tester och granska statusklassificeringen. Därefter kan en separat adapter mot ett befintligt backend övervägas; ingen HTTP-server, import, Azure-write, gallring, grannrelation eller kundpublicering ingår.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: diagnostisk karta och fortsatt datamodell
 
 - HTML-karta för 13 kontaktpunkter finns i [lantmateriet-contact-points-map.html](../lantmateriet-contact-points-map.html). Den använder de verifierade EPSG:3006-koordinaterna från Shapely 2.2.0-rapporten och visar dem på bakgrundskarta efter projektion till WGS84.
