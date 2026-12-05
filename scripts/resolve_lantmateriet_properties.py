@@ -13,7 +13,10 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from scripts.resolve_lantmateriet_property import _validate_designation, resolve_batch
+from scripts.resolve_lantmateriet_property import (
+    InvalidSelectionError, PackageIntegrityError, PackageUnavailableError,
+    ResolverConfigurationError, _validate_designation, resolve_batch,
+)
 
 SUCCESS_STATUSES = {"resolved", "selected", "ambiguous", "not_found", "missing_reference"}
 
@@ -55,18 +58,21 @@ def resolve_properties(payload: dict[str, Any], manifest_path: str | Path,
                 selected_reference=selected_reference,
             )
             rows.append({"id": request_id, **result})
-        except FileNotFoundError as exc:
+        except InvalidSelectionError as exc:
+            rows.append({"id": request_id, "status": "invalid_input", "error": str(exc)})
+        except PackageUnavailableError as exc:
             rows.append({"id": request_id, "status": "package_unavailable", "error": str(exc)})
-        except (zipfile.BadZipFile, sqlite3.DatabaseError, OSError, ValueError, RuntimeError) as exc:
-            message = str(exc)
-            unavailable = any(token in message.casefold() for token in (
-                "no row in download manifest", "manifest status is not downloaded",
-                "archive not found",
-            ))
-            rows.append({"id": request_id,
-                         "status": "package_unavailable" if unavailable else "package_invalid",
-                         "error": message})
-        except Exception as exc:  # Keep unexpected per-row failures explicit.
+        except PackageIntegrityError as exc:
+            rows.append({"id": request_id, "status": "package_invalid", "error": str(exc)})
+        except (zipfile.BadZipFile, sqlite3.DatabaseError) as exc:
+            rows.append({"id": request_id, "status": "package_invalid", "error": str(exc)})
+        except FileNotFoundError as exc:
+            # Backward-compatible classification for an unavailable archive raised
+            # by an older resolver implementation.
+            rows.append({"id": request_id, "status": "package_unavailable", "error": str(exc)})
+        except ResolverConfigurationError as exc:
+            rows.append({"id": request_id, "status": "failed", "error": str(exc)})
+        except Exception as exc:  # Unknown errors must never masquerade as package corruption.
             rows.append({"id": request_id, "status": "failed", "error": f"{type(exc).__name__}: {exc}"})
 
     successes = sum(row["status"] in SUCCESS_STATUSES for row in rows)
