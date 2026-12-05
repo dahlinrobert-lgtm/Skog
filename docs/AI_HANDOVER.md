@@ -4882,3 +4882,13 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Sex syntetiska resolvertester passerade lokalt. CI-verifiering i PR återstår.
 - Rapport: docs/LANTMATERIET_PROPERTY_RESOLVER_PILOT_2026-12-05.md.
 - **Nästa konkreta steg:** granska PR-CI och resolverns resultatkontrakt. Därefter kan en flerfastighets-API-prototyp övervägas. Ingen geometri, grannrelation, import, Azure-write, kundpublicering eller kommersiell aktivering ingår. Rättighetsgrinden kvarstår.
+
+
+## 2026-12-05 – Lantmäteriet: read-only fastighetsresolver PR #990 mergad
+
+- PR #990 är mergad till main. Merge commit: 4ed067acad9010a2adb9db690b134f9273c97e54. PR-head: a8ace518561f09db2654bffdaca0da0850758934.
+- PR-headens tre GitHub Actions-checks verifierades efter avslutad körning: Lantmäteriet GeoPackage validation tests, Snapshot storage tests och Skogskoll customer UI tests är samtliga completed/success.
+- Resolvern finns i scripts/resolve_lantmateriet_property.py med sex syntetiska tester i tests/test_resolve_lantmateriet_property.py. Den matchar kommunkod/trakt/block/enhet exakt för kandidatgenerering, expanderar registerenhetsreferens till källrepresentationer och bevarar paket-/arkivhash-/lager-/FID-proveniens. Tvetydighet kräver explicit val; källfeatures dedupliceras eller slås inte samman.
+- Read-only-verifiering mot 17 kommunpaket: samtliga klarade manifeststorlek/SHA-256, ZIP CRC och exakt ett GeoPackage. Exempel: 0114/SKÄLBY/1/430 gav en representation; 0114/ANTUNA/2/1 gav två separata representationer.
+- PR #990 ändrade sju filer inklusive resolver, tester, CI och dokumentation. Ingen geometri läses, ingen import/Azure-write, grannrelationsberäkning, gallring, kundpublicering eller kommersiell aktivering har skett.
+- **Nästa konkreta steg:** granska resolverns resultatkontrakt mot kommande flerfastighetsbehov och designa en read-only API-prototyp som tar en lista av fastighetsbeteckningar, returnerar alla kandidater/representationer och explicit ambiguity status. Separera fortfarande teknisk åtkomst från kommersiell rätt och kundvisning. Ingen nationell resolvergaranti eller beteckningsparser är etablerad.
