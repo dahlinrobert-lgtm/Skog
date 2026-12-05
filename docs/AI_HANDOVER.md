@@ -1,3 +1,18 @@
+## 2026-12-05 – Lantmäteriet: 21-pakets grann- och identitetsanalys
+
+- OneDrive-mappen `Skogskoll/lantmateriet/validation-sample` innehåller nu 21 ZIP-paket: tidigare 12 plus grannpaketen 0461, 0488, 0586, 1472, 2029, 2082, 2326, 2514 och 2581.
+- Alla 21 filer verifierades mot `download_manifest.csv`: storlek och nyberäknad SHA-256 matchade 21/21; ZIP CRC 21/21 OK; exakt ett GeoPackage i arkivroten per ZIP.
+- Lokal QA: alla 21 strukturvalideringar `complete`; 2 754 014 lagerrader och 2 745 750 spatiala objekt; 0 ogiltiga geometrier, 0 geometritypsavvikelser, 7 icke-enkla linjer; 8 264 outrett-rader. Per-paketöverlapp: 7 800 polygonpar och 5 traktytappar över analysgränsen 0,01 m².
+- Cross-package identitetskontroll: 2 419 delade `registerenhetsomradesgrans`-identiteter över 11 paketpar; alla 2 419 geometrier exakt lika. Detta ser ut som återgivna gränsfeatures i angränsande paket och ska bevaras med flera källprovenienser, inte klassas som felaktiga dubbletter.
+- `traktyta`: 30 delade identiteter över 8 paketpar; alla geometrier olika och icke-skärande. Identitet ensam är inte global dedupliceringsnyckel.
+- Inga delade identiteter hittades i `registerenhetsomradesyta`, `registerenhetsomradespunkt` eller `registerenhetsomradeslinje` i detta urval.
+- Nya icke-enkla linjen i 2082: `registerenhetsomradeslinje/fid=232000381`. Totalt sju i 21 paket. Rapport: [LANTMATERIET_21_PACKAGE_NEIGHBOR_AUDIT_2026-12-05.md](LANTMATERIET_21_PACKAGE_NEIGHBOR_AUDIT_2026-12-05.md).
+- Reproducerbarhetsbegränsning: lokal QA kördes i tidigare isolerad arbetskatalog; dess Python-moduler är inte verifierade byte-identiska med senaste main-blobbarna och ingen vanlig git-checkout användes. Schemafilen matchar main. Resultaten är lokal QA, inte CI-verifiering av exakt checkout.
+- Ingen data eller geometri ändrades; ingen deduplicering, import, Azure-write, retention/gallring eller kundpublicering.
+- Nästa steg: byte-identisk checkout med låsta beroenden och automatiserat cross-package-test för delade gränsidentiteter; därefter fortsätt i grupper mot 290 paket.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: grannkommunkoder och paketöverlapp i 12 paket
 
 - Read-only kontroll av kommunkodsfält i 12 verifierade paket hittade 25 rader med kommunkod skild från paketets kod, i sju paket: 0480, 0584, 1473, 2080, 2380, 2580 och 2582. Tio olika främmande koder förekommer.

@@ -1,3 +1,16 @@
+## 2026-12-05 – Lantmäteriet: utökat urval till 21 paket
+
+- De nio grannpaketen har nu lagts i samma OneDrive-mapp som de tidigare tolv. Samtliga 21 ZIP-filer verifierades mot manifestet: storlek/SHA-256 21/21, ZIP CRC 21/21, ett GeoPackage per arkiv.
+- Lokal strukturell/geometrisk QA: 21/21 `complete`; 2 754 014 rader; 2 745 750 spatiala objekt; 0 ogiltiga geometrier; 0 typavvikelser; 7 icke-enkla linjer; 8 264 outrett-rader.
+- Paketvis överlapp över 0,01 m²: 7 800 polygonpar och 5 traktytappar. Överlappssiffrorna är per-paketdiagnostik, inte en global nationell overlay.
+- Mellan paket: 2 419 identiska gränsfeatures i `registerenhetsomradesgrans`, över 11 paketpar, med exakt lika geometri. `traktyta` har 30 delade identiteter över 8 paketpar, men samtliga geometrier är olika och icke-skärande.
+- Nya icke-enkla linjen i paket 2082: FID 232000381. Samtliga sju linjer ska rapporteras, inte repareras automatiskt.
+- Bevara gränsfeatureproveniens per paket; behandla inte identitetsdelning i `traktyta` som dedupliceringsgrund. Se [21-paketsrapporten](LANTMATERIET_21_PACKAGE_NEIGHBOR_AUDIT_2026-12-05.md).
+- Källkodsmiljöbegränsning: lokal QA utfördes i tidigare isolerad arbetskatalog, inte byte-identisk checkout av senaste main; schemafilen matchar main. Ingen CI-körning av dessa data.
+- Ingen import, geometriändring, Azure-write eller kundpublicering. Nästa steg är byte-identisk verifiering med låsta beroenden innan uppskalning.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: grannkommunkoder i 12 paket
 
 - Read-only kontroll av fem lager med kommunkod i de tolv verifierade paketen hittade 25 främmande kommunkodsrader i sju paket; tio främmande koder totalt. Per paket/lager och FID finns i [auditrapporten](LANTMATERIET_CROSS_MUNICIPALITY_PACKAGE_AUDIT_2026-12-05.md).

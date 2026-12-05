@@ -1,3 +1,14 @@
+## 2026-12-05 – Lantmäteriet: 21 kommunpaket och gränsproveniens
+
+- Urvalet i `validation-sample` omfattar nu 21 kommunpaket. ZIP-storlek och SHA-256 verifierades mot `download_manifest.csv` för 21/21; ZIP CRC och ett GeoPackage per arkiv passerade.
+- QA-resultat: 2 754 014 lagerrader, 2 745 750 spatiala objekt, 0 ogiltiga geometrier, 0 typavvikelser, 7 icke-enkla linjer och 8 264 outrett-rader.
+- `registerenhetsomradesgrans`: 2 419 delade `objektidentitet`-par mellan paket; alla hade exakt lika geometri. Bevara samtliga paketobservationer/proveniens och modellera eventuell nationell logisk feature separat.
+- `traktyta`: 30 delade identiteter mellan paket, men alla par har olika och icke-skärande geometrier. Deduplicera inte på identitet ensam.
+- Inga delade identiteter i yta, punkt eller registerenhetsområdeslinje hittades i urvalet. Ingen strikt kommunkod==paketkod-regel införs.
+- Detaljer: [21-paketsrapport](LANTMATERIET_21_PACKAGE_NEIGHBOR_AUDIT_2026-12-05.md). Källkodsmiljön är inte byte-identisk med senaste main; schemafilen matchar main. Ingen data ändrades eller importerades.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: kommunkod och paketproveniens
 
 - De tolv granskade paketen innehåller 25 rader där objektets `kommunkod` avviker från ZIP-paketets kommunkod, i sju paket. Kontrollens omfattning, rader och geometri-/identitetsjämförelser finns i [grannkommunkodsrapporten](LANTMATERIET_CROSS_MUNICIPALITY_PACKAGE_AUDIT_2026-12-05.md).
