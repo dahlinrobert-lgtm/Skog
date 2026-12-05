@@ -1,3 +1,15 @@
+## 2026-12-05 – Lantmäteriet: komplett pin:ad geometrisk QA för 50 paket
+
+- Den kompletta batchen kördes mot exakt 50 förväntade kommunpaket med Python 3.12, NumPy 2.3.5 och Shapely 2.2.0. QA-modulen från `main` hade blob SHA `30bebf37165ebe734118141cb1796cd4ff57dff8`; pin:ade direktberoenden finns i `requirements-lantmateriet-qa.txt`.
+- 50/50 paket fick exit code 0 och både strukturell och geometrisk status `complete`. 0 ogiltiga geometrier och 0 typavvikelser.
+- 12 icke-enkla linjer i 11 paket: 0480, 0680, 0840, 1280, 1480 (2), 1780, 2080, 2082, 2309, 2580 och 2582. Dessa ska undersökas, inte repareras automatiskt.
+- Summa paketvisa positiva arealöverlapp över 0,01 m²: 15 271 par i `registerenhetsomradesyta` och 40 par i `traktyta`. 0,01 m² är en analysparameter, inte officiell tolerans. Överlapp är diagnostik, inte automatiskt fel; summan är inte en nationell overlay.
+- De fyra paket som saknade överlappskontroll i den preliminära körningen är nu kompletta: 0980, 1480, 2182 och 2514.
+- Full paketvis tabell, tider, körmiljö och avgränsningar finns i [50-paketsrapporten](LANTMATERIET_50_PACKAGE_GEOMETRY_QA_2026-12-05.md). Resultatsammanställningen och 100 paketfiler (50 JSON + 50 loggar) finns i OneDrive-resultatmappen.
+- Körningen är lokal data-QA, inte CI för de 50 datafilerna. Ingen källdata eller geometri har ändrats. Ingen import, Azure-write, gallring eller kundpublicering. Kommersiella rättigheter och kundvisning är fortsatt en separat olöst grind.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: preliminär geometrisk QA för 50 paket
 
 - Den faktiska strukturvalidatorn från main kördes mot 50 ZIP-paket: 50/50 `complete`, storlek/SHA-256 mot manifest 50/50, totalt 5 930 912 lagerrader.

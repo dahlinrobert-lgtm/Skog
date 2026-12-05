@@ -1,3 +1,19 @@
+## 2026-12-05 – Lantmäteriet: komplett pin:ad geometrisk QA för 50 paket
+
+- Full batchkörning av exakt 50 förväntade ZIP-paket slutfördes i `OneDrive/Skogskoll/lantmateriet/geometry-qa-shapely-2.2.0-20261205-211226`.
+- Körningen använde Python 3.12, NumPy 2.3.5 och Shapely 2.2.0 samt QA-modulen från `main` (blob SHA `30bebf37165ebe734118141cb1796cd4ff57dff8`). Direktberoenden finns pin:ade i `requirements-lantmateriet-qa.txt` (blob SHA `0a58d5231e7c98c968823555ba39f3b98c2247fd`).
+- 50/50 exit code 0, strukturell status `complete`, geometrisk status `complete`; 0 ogiltiga geometrier och 0 typavvikelser.
+- 12 icke-enkla linjer i 11 paket. De ska granskas på feature-nivå men inte repareras automatiskt.
+- Summa av paketvisa positiva arealöverlapp över analysparametern 0,01 m²: `registerenhetsomradesyta` 15 271 par och `traktyta` 40 par. Detta är inte en nationell overlay eller antal unika nationella objekt. 0,01 m² är inte officiell tolerans; överlapp är diagnostik, inte automatiskt fel.
+- Tid: 541,4 sekunder totalt. Längst var KN0980 (137,1 s), därefter KN2580 (57,2 s).
+- De fyra tidigare ofullständiga paketen är nu kompletta: KN0980 (137/19 överlapp), KN1480 (1 825/0), KN2182 (26/3), KN2514 (0/0), där talen avser `registerenhetsomradesyta`/`traktyta`.
+- Rapport: [LANTMATERIET_50_PACKAGE_GEOMETRY_QA_2026-12-05.md](LANTMATERIET_50_PACKAGE_GEOMETRY_QA_2026-12-05.md). OneDrive innehåller sammanställnings-CSV, 50 JSON-rapporter och 50 körloggar.
+- Körningen är lokal mot main-modulen, inte en GitHub Actions-körning av de 50 datafilerna. Ingen reparation, union, förenkling, deduplicering, import, Azure-write, gallring eller kundpublicering. Rättighetsfrågan kvarstår.
+
+**Nästa konkreta steg:** granska de 12 icke-enkla linjerna och representativa överlapp på feature-nivå i paketens JSON-rapporter. Prioritera paket med flest överlapp, men behandla samtliga observationer som diagnostik. Därefter beslutas om urvalet ska utökas; ingen nationell import eller kundvisning innan rättighetsgrinden är löst.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: preliminär geometrisk QA för 50 paket
 
 - Den faktiska strukturvalidatorn från main kördes mot 50 ZIP-paket: 50/50 `complete`, storlek/SHA-256 mot manifest 50/50, totalt 5 930 912 lagerrader.
