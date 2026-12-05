@@ -1,3 +1,13 @@
+## 2026-12-05 – Lantmäteriet: cross-package-identitetskontroll
+
+- Ny read-only modul för identitets- och geometrijämförelse mellan kommunpaket har lagts till: `scripts/audit_lantmateriet_cross_package.py`.
+- 21-paketsundersökningen fann 512 delade identiteter/514 jämförelser i `granspunkt`, samtliga med exakt lika geometri. En identitet förekommer i tre paket.
+- `registerenhetsomradesgrans`: 2 419 delade identiteter med lika geometri. `traktyta`: 30 delade identiteter med olika, icke-skärande geometrier. Inga delade identiteter i `registerenhetsomradeslinje`, `registerenhetsomradespunkt` eller `registerenhetsomradesyta`.
+- Detta skiljer `granspunkt` från `registerenhetsomradespunkt`; tidigare nollresultat för det senare lagret ändras inte.
+- QA-beroenden pin:ade i `requirements-lantmateriet-qa.txt`; syntetiska tester i GitHub Actions. Lokala 21-paketsresultat har källkodsmiljöbegränsning och är inte byte-identisk main-verifiering. Se [rapporten](LANTMATERIET_21_PACKAGE_CROSS_PACKAGE_IDENTITY_AUDIT_2026-12-05.md).
+
+---
+
 ## 2026-12-05 – Lantmäteriet: utökat urval till 21 paket
 
 - De nio grannpaketen har nu lagts i samma OneDrive-mapp som de tidigare tolv. Samtliga 21 ZIP-filer verifierades mot manifestet: storlek/SHA-256 21/21, ZIP CRC 21/21, ett GeoPackage per arkiv.

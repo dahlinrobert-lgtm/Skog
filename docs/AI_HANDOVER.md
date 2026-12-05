@@ -1,3 +1,18 @@
+## 2026-12-05 – Lantmäteriet: cross-package-audit och QA-beroenden
+
+- Ny read-only modul `scripts/audit_lantmateriet_cross_package.py` jämför `objektidentitet` inom samma lager mellan kommunpaket och redovisar paket/FID-proveniens. Ingen deduplicering utförs.
+- Nytt syntetiskt testpaket `tests/test_lantmateriet_cross_package.py` täcker lika gränsgeometri, olika/icke-skärande traktyta-geometri och att identiteter endast jämförs inom samma lager.
+- QA-direktberoenden har pin:ats i `requirements-lantmateriet-qa.txt` till NumPy 2.3.5 och Shapely 2.2.0. Detta är inte en fullständigt hash-låst transitive lockfil.
+- GitHub Actions-workflow `lantmateriet-gpkg-tests.yml` installerar nu dessa pin:ade versioner och kör cross-package-testerna.
+- Ny lokal read-only kontroll av 21 ZIP-filer fann ytterligare 512 delade identiteter i lagret `granspunkt`, med 514 paketöverskridande jämförelser; alla geometrier var exakt lika. En identitet förekommer i tre paket. Detta är en separat punktklass från `registerenhetsomradespunkt`, där inga delade identiteter hittades.
+- Bekräftat: 2 419 delade gränslinjeidentiteter med lika geometri; 30 delade `traktyta`-identiteter med olika, icke-skärande geometrier; inga delade identiteter i övriga tre lager.
+- Reproducerbarhetsbegränsning: den lokala körningen använde Shapely 2.1.2/NumPy 2.3.5 och lokala kopior av validator/decoder vars Git-blob-SHA inte matchade senaste main. Den är inte en byte-identisk main-körning. Syntetiska tester ska verifieras i GitHub Actions med pin:ade direktberoenden.
+- Rapport: [LANTMATERIET_21_PACKAGE_CROSS_PACKAGE_IDENTITY_AUDIT_2026-12-05.md](LANTMATERIET_21_PACKAGE_CROSS_PACKAGE_IDENTITY_AUDIT_2026-12-05.md).
+- Ingen källdata ändrades; ingen deduplicering, import, Azure-write, gallring eller kundpublicering.
+- Nästa steg: invänta CI för den nya modulen; därefter körs den mergade koden mot samma 21 paket i exakt kontrollerad miljö innan utökning till fler grupper.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: 21-pakets grann- och identitetsanalys
 
 - OneDrive-mappen `Skogskoll/lantmateriet/validation-sample` innehåller nu 21 ZIP-paket: tidigare 12 plus grannpaketen 0461, 0488, 0586, 1472, 2029, 2082, 2326, 2514 och 2581.
