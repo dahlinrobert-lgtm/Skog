@@ -35,3 +35,15 @@ Skärmbilden bekräftar endast att de två visade katalogrollerna inte har tilld
 
 Ingen identitet, federerad credential, GitHub secret/variable, rolltilldelning, Azure-inställning eller behållare har ändrats.
 
+
+## Nya verifierade identifierare – 2026-12-06
+
+Azure Portal → Företagsprogram → `skogskoll-github-actions` → Egenskaper visar:
+
+- Application (client) ID / Program-ID: `3a9a0242-7e24-4c8d-be1d-1f0eef56610c`
+- Enterprise application Object ID / Objekt-ID: `3e2c096b-326c-432e-aa0c-e6a161efd74e`
+- Aktiveringsstatus: Aktiverat; användarinloggning aktiverad; tilldelning krävs inte; synlighet för användare är Nej.
+
+Application ID identifierar appregistreringen. Object ID från företagsprogramsvyn identifierar service principal i tenant och är inte appregistreringens Object ID.
+
+**Återstår:** hitta appregistreringen genom Application ID och granska dess Federated credentials (issuer, subject, audience). Bilden visar inte dessa inställningar. Ändra eller skapa inget.
