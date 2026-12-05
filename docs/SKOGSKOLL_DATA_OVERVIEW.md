@@ -1,3 +1,14 @@
+## 2026-12-06 – Azure-behållarinventering för Lantmäteriets fastighetsdata
+
+- Azure Portal-bild för `stskogkolldata` visar nio befintliga behållare: logs, kungjort-changes, kungjort-raw, metadata, national-algdata, police-events, project-manager, skogsstyrelsen-national-harvest och viltdata-kill-statistics. Samtliga visas som privata och tillgängliga.
+- Ingen behållare är tydligt avsedd för Lantmäteriets Fastighetsindelning Nedladdning, vektor (LM2026/171968). Den generiska `metadata`-behållaren ska inte återanvändas för GeoPackage-original eller nationella releaser.
+- Föreslaget separat behållarnamn: `lantmateriet-fastighetsdata`. Detta är endast ett förslag; ingen behållare har skapats och ingen data/behörighet har ändrats.
+- Före skapande: fastställ prefix-/staging-/releaseupplägg, granska RBAC/ACL, verifiera OIDC-identitet och beroenden, samt besluta retention/immutability inom bifallets ändamål och GDPR-minimering.
+- Evidensrapport: `docs/LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md`. Ändringen görs i separat branch `docs/lantmateriet-container-inventory`.
+- **Nästa konkreta steg:** granska åtkomstkontroll (IAM) och identifiera den faktiska OIDC-rolltilldelningen innan behållaren skapas. OAPIF förblir separat.
+
+---
+
 ## 2026-12-06 – Korrigering: bifall för Fastighetsindelning Nedladdning, vektor (LM2026/171968)
 
 **Detta avsnitt ersätter den tidigare felaktiga formuleringen i samma dags OAPIF-granskning om att molnlagring och kommersiell användning ännu inte skulle vara prövade för den beviljade nedladdningsprodukten.**
