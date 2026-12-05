@@ -7,7 +7,7 @@
 
 ## Separat beslut 2026-12-04: Nedladdning, vektor (inte OAPIF)
 
-Lantmäteriet har bifallit ansökan LM2026/171968 för **Fastighetsindelning Nedladdning, vektor**, FRL 2 § 4 p. Ansökan anger Skogskolls kommersiella kart-/analystjänst, kombination med skogliga geodata samt Microsoft Azure Blob Storage (StorageV2), Sweden Central, LRS inom EU/EES. Detta beslut ger inte OAPIF-behörighet. Villkoren LM2025/009269 v1.1 omfattar bland annat CC BY 4.0-attribution, begränsning till godkänt ändamål, dataminimering och EU/EES-lagring. För amerikanskt ägda molntjänster kräver villkoren även giltigt adekvansbeslut och leverantörstäckning i EU-U.S. Data Privacy Framework. Se handover och rättighetsmatris för fullständig dokumentation av bifallet.
+Lantmäteriet har bifallit ansökan LM2026/171968 för **Fastighetsindelning Nedladdning, vektor**, FRL 2 § 4 p. Ansökan anger Skogskolls kommersiella kart-/analystjänst, kombination med skogliga geodata samt Microsoft Azure Blob Storage (StorageV2), Sweden Central, LRS inom EU/EES. Detta beslut ger inte OAPIF-behörighet. Villkoren LM2025/009269 v1.1 omfattar bland annat CC BY 4.0-attribution, begränsning till godkänt ändamål, dataminimering och EU/EES-lagring. För amerikanskt ägda molntjänster kräver villkoren även giltigt adekvansbeslut och leverantörstäckning i EU-U.S. Data Privacy Framework. Kontrollerat 2026-12-06: den officiella DPF-listan anger Microsoft Corporation som Active för EU-U.S. DPF och omfattar HR- och icke-HR-data; Microsoft anger att amerikanska dotterbolag med Microsoft-varumärket omfattas. Matcha ändå Azure-avtalsparten och relevanta underbiträden mot avtalet och Microsofts aktuella dokumentation. Se handover och rättighetsmatris för fullständig dokumentation av bifallet.
 
 ## 1. Sammanfattning
 
