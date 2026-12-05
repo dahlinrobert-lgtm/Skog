@@ -15,6 +15,14 @@ Analysen ändrar inte källpaketen. Ingen deduplicering, geometri-reparation, un
 - Polygonöverlapp beräknades med spatialt index (STRtree). En positiv överlapp redovisas när skärningsarean överstiger 0,01 m². Tröskeln är en analysparameter, inte en gräns eller acceptansregel från Lantmäteriet.
 - Mellan paket jämfördes de åtta paketpar som identitetsanalysen pekade ut genom gemensamma objektidentiteter eller registerenhetsreferenser. Det är inte en fullständig jämförelse av samtliga 136 paketpar.
 
+## Officiell produktkontext verifierad 2026-12-05
+
+Lantmäteriets produktnyhet anger att version 2026.12 släpptes i produktionsmiljön den 1 december 2026, levereras kommunindelat i SWEREF 99 TM och uppdateras dagligen. Den nya versionen omfattar även 3D-objekttyperna ägarlägenhet, fastighetsutrymme, samfällighetsutrymme och gräns för utrymme ([Lantmäteriet, 28 september 2026](https://www.lantmateriet.se/sv/geodata/vara-produkter/Produktnyheter/Fastighetsinformation/ny-version-av-fastighetsindelning-nedladdning-vektor-finns-nu-tillganglig/)).
+
+Lantmäteriets ändringsinformation för version 2025.02 beskriver att `objektidentitet` är en intern identitet i tillhandahållandelagret och kan bytas vid databasomladdning, medan `registerenhetsreferens` är UUID för registerenheten och inte ändras vid den beskrivna migreringen ([Lantmäteriet, 4 september 2026](https://www.lantmateriet.se/sv/geodata/vara-produkter/Produktnyheter/Fastighetsinformation/mindre-forandringar-i-produkten-fastighetsindelning-nedladdning-vektor/)). Detta stöder att bevara båda fälten men inte använda `objektidentitet` ensam som långsiktig registerenhetsnyckel.
+
+Den detaljerade Geotorget-dokumentationen för 2026.12 kunde inte läsas i denna kontroll eftersom dokumentationsvyn kräver JavaScript/inloggad vy. Äldre dokumentation för 2025.02/2021.10 är inte använd som normerande semantik för de nya 2026.12-lagren. Därför klassas överlapp i denna rapport fortsatt som granskningssignaler, inte som fel eller tillåtna relationer. Fastighetsindelningens geometrier ska inte behandlas som juridiskt bindande gränsbevis; Lantmäteriet anger detta även i produktdokumentationen för 2025.02 ([Geotorget 2025.02](https://geotorget.lantmateriet.se/dokument/projects/fastighetsindelning-nedladdning-vektor/released/2025.02/)).
+
 ## 1. Geometrisk giltighet
 
 Samtliga 2 151 634 spatiala objekt avkodades och hade förväntad geometrityp. Inga nullgeometrier, tomma geometrier eller WKB-avkodningsfel hittades. `is_valid` gav noll ogiltiga geometrier.
