@@ -1,3 +1,11 @@
+## 2026-12-05 – Lantmäteriet: KN0684 outrett-relation
+
+- 50-paketsfilintegritet verifierad 50/50; strukturell QA 49/50 före validatorjustering. KN0684:s enda avvikelse var en `fiskesamfällighet` med null `registerenhetsreferens` utan outrett-relation.
+- Samtliga 50 paket kontrollerades read-only på objekttypnivå: alla `outrett fastighetsområde` och `outrett samfällighetsområde` är länkade. Validatorn ändras därför till att kräva relation för dessa explicita objekttyper, inte för alla null-referenspolygoner.
+- Ändringen ligger i PR-branch `fix/lantmateriet-outrett-relation-object-types`; CI och omkörning av 50 paket återstår. Ingen källdata eller publiceringsyta har ändrats.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: cross-package-identitetskontroll
 
 - Ny read-only modul för identitets- och geometrijämförelse mellan kommunpaket har lagts till: `scripts/audit_lantmateriet_cross_package.py`.
