@@ -420,3 +420,16 @@ Nästa steg är en separat begränsad batchhämtning med exakt ID-reconciliation
 
 
 **Viktig avgränsning för inventeringshashen:** SHA-256 ovan avser den tillgängliga härledda lagerinventeringen `gpkg_layer_inventory.csv`, inte ett separat verifierat rått STAC-manifest. Innan en produktionsrelease används måste den förväntade kommunkodslistan och dess fingerprint jämföras mot den aktuella auktoritativa STAC-inventeringen.
+
+
+---
+
+## 2026-12-05 – Lantmäteriet: design för 27-gruppers kommunrotation
+
+- Nytt designförslag i `docs/LANTMATERIET_27_GROUP_ROTATION_DESIGN.md`: 290 kommuner delas i 27 fasta grupper, 20 grupper med 11 kommuner och 7 grupper med 10 kommuner.
+- Grupp N planeras att uppdateras dag N varje kalendermånad (dag 1–27). Dag 28–31 är reservfönster. Detta är en kalenderrotation, inte ett exakt 27-dagarsintervall; faktisk datålder ska mätas per kommun.
+- Gruppfördelning ska vara deterministisk och balanseras efter paketstorlek från auktoritativ STAC-inventering. En versionshanterad gruppmanifestfil ska bära källinventeringens SHA-256 och algoritmversion.
+- Uppdatering kräver fullständig kommunvalidering, isolerad ny version och fail-closed nationell release. Föregående godkänd version får inte gallras före godkänd publicering. Rekommenderad initial felpolicy är att hålla tillbaka hela gruppen om en kommun misslyckas.
+- Gallring måste omfatta ZIP/GPKG, staging, tidigare PostGIS-versioner, blobversioner/snapshots samt databasbackup, PITR/WAL och repliker. En ZIP-radering innebär inte att alla kopior är gallrade.
+- Rättighetsgrinden kvarstår: tillåten lagring av aktiv PostGIS-data, staging/överlappning och backupretention måste klargöras med Lantmäteriet/juridisk bedömning. LM2026/171968 ger inte uttryckligt stöd för obegränsad rådatahistorik. Ingen Azure-write, databasimport, schemaläggning eller automatisk gallring aktiveras av designen.
+- Nästa steg: skapa och simulera ett deterministiskt gruppmanifest från 290-kommuninventeringen, komplettera med uppmätt feature count/importbelastning när tillgängligt och utreda rättighetsfrågorna före produktionsimplementation.
