@@ -4,18 +4,15 @@ on:
   pull_request:
     paths:
       - "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py"
-      - "scripts/audit_lantmateriet_cross_package.py"
-      - "requirements-lantmateriet-qa.txt"
-      - "tests/test_lantmateriet_cross_package.py"
       - "scripts/audit_lantmateriet_fastighetsindelning_geometry.py"
       - "scripts/audit_lantmateriet_cross_package.py"
-      - "requirements-lantmateriet-qa.txt"
-      - "tests/test_lantmateriet_cross_package.py"
       - "scripts/lantmateriet_municipal_publication.py"
       - "scripts/lantmateriet_national_release.py"
+      - "requirements-lantmateriet-qa.txt"
       - "data/lantmateriet/**"
       - "tests/test_lantmateriet_fastighetsindelning_gpkg.py"
       - "tests/test_lantmateriet_fastighetsindelning_geometry.py"
+      - "tests/test_lantmateriet_cross_package.py"
       - "tests/test_lantmateriet_municipal_publication.py"
       - "tests/test_lantmateriet_national_release.py"
       - ".github/workflows/lantmateriet-gpkg-tests.yml"
@@ -24,9 +21,14 @@ on:
     paths:
       - "scripts/lantmateriet_national_release.py"
       - "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py"
+      - "scripts/audit_lantmateriet_fastighetsindelning_geometry.py"
+      - "scripts/audit_lantmateriet_cross_package.py"
       - "scripts/lantmateriet_municipal_publication.py"
+      - "requirements-lantmateriet-qa.txt"
       - "data/lantmateriet/**"
       - "tests/test_lantmateriet_fastighetsindelning_gpkg.py"
+      - "tests/test_lantmateriet_fastighetsindelning_geometry.py"
+      - "tests/test_lantmateriet_cross_package.py"
       - "tests/test_lantmateriet_municipal_publication.py"
       - "tests/test_lantmateriet_national_release.py"
       - ".github/workflows/lantmateriet-gpkg-tests.yml"
@@ -39,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install geometry QA dependency
+      - name: Install pinned geometry QA dependencies
         run: python -m pip install -r requirements-lantmateriet-qa.txt
       - name: Run synthetic GeoPackage validator and geometry QA tests
         run: python -m unittest tests.test_lantmateriet_fastighetsindelning_gpkg tests.test_lantmateriet_fastighetsindelning_geometry tests.test_lantmateriet_municipal_publication tests.test_lantmateriet_national_release tests.test_lantmateriet_cross_package -v
