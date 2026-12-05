@@ -1,3 +1,21 @@
+## 2026-12-06 – Korrigering: bifall för Fastighetsindelning Nedladdning, vektor (LM2026/171968)
+
+**Detta avsnitt ersätter den tidigare felaktiga formuleringen i samma dags OAPIF-granskning om att molnlagring och kommersiell användning ännu inte skulle vara prövade för den beviljade nedladdningsprodukten.**
+
+- Användarens Lantmäteriet-order visar produkt **Fastighetsindelning Nedladdning, vektor**, ärende **LM2026/171968**, ordertyp Behörighet, orderstatus AVSLUTAD, leveransstatus Lyckad (uppdaterad 2026-12-04 09:55), licensavgift 0 kr och beslut **Bifall** daterat 2026-12-04 enligt FRL 2 § 4 p.
+- Den godkända ansökan anger kommersiell digital kart- och analystjänst för skogs- och markägare, fastighetsgeometrier för identifiering/bevakning, geografiska analyser och kombination med bland annat planerade/genomförda avverkningar och miljöinformation. Den anger att rådata inte ska erbjudas som fristående nedladdningsprodukt eller vidareförsäljas.
+- Ansökan anger lagring hos **Microsoft Azure, Azure Blob Storage (StorageV2), Sweden Central, Sverige, LRS**, inom EU/EES, i separat åtkomstkontrollerad lagringsmiljö. Denna beskrivna behandling omfattas av bifallet; ändra inte leverantör, region, redundans, ändamål eller spridningsmodell utan ny rättighetsbedömning och vid behov nytt beslut.
+- Villkorsbilagan är Lantmäteriets *Användningsvillkor för värdefulla datamängder som innehåller personuppgifter*, DNR LM2025/009269, version 1.1, daterad 2025-03-04. Den anger CC BY 4.0 och kräver vid publicering/spridning produktnamn som datakälla, ©Lantmäteriet, uppgift om bearbetning samt CC BY 4.0 (punkterna 3.1). Personuppgifter får endast behandlas för det ändamål som angetts i ansökan och godkänts i beslutet (3.3), och endast i den omfattning som är nödvändig (3.4).
+- Villkoren kräver behandling och lagring inom EU/EES om inte beslutet säger annat (3.5). För amerikanskt ägda molntjänster krävs dessutom att EU-kommissionens adekvansbeslut gäller och att leverantören omfattas av EU-U.S. Data Privacy Framework. Eftersom ansökan anger Microsoft Azure ska aktuell DPF-täckning och fortsatt efterlevnad verifieras och följas upp; beslutet ska inte tolkas som att denna fortlöpande villkorspunkt upphör.
+- Lantmäteriet förbehåller sig rätt till stickprovskontroll och att ändra/återkalla beslut eller stänga åtkomst vid avvikelse (4.1–4.2). Åtkomst kan även stängas av av informationssäkerhets- eller säkerhetsskäl (4.4).
+- **Rättighetsstatus:** villkorat bifall för den exakt beskrivna användningen av **Nedladdning, vektor**. Det är inte ett generellt tillstånd för andra produkter, ändamål, molnregioner, datadelning, fristående rådataexport eller obegränsad historik. Ansökan anger inte uttryckligen alla tekniska retention-/versionsdetaljer; dessa ska hållas inom godkänt ändamål och GDPR-minimering och utredas vid behov.
+- **Produktgräns:** beslutet gäller inte automatiskt **Fastighetsindelning Direkt (OGC API-Features/OAPIF)**. OAPIF:s separata rättighets- och produktbehörighet förblir gul/ej verifierad. OAPIF-dokumentet ska därför inte beskriva LM2026/171968 som ett OAPIF-beslut.
+- Underlag: beslut/orderuppgifter och ansökningsmotivering återgivna från användarens projektchatt 2026-12-06; [villkors-PDF](https://www.lantmateriet.se/globalassets/geodata/geodataprodukter/anvandningsvillkor_for_vardefulla_datamangder_pu.pdf).
+
+**Nästa konkreta steg:** dokumentera och kontrollera den faktiska Azure-konfigurationen mot ansökan (StorageV2, Sweden Central, LRS, åtkomstkontroller), kontrollera Microsofts aktuella DPF-täckning samt skapa en databehandlings-/attributionschecklista. Fortsätt hålla OAPIF separat tills ett uttryckligt beslut och systemkonto/produktbehörighet finns.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: rättighetsstatus Fastighetsindelning Direkt (OAPIF)
 
 - PR #994 är mergad i main, merge commit `ec726081e0e21e8795d3d8536c74ad35ef2b45cd`. De fyra kontrollerna på PR #993:s merge-commit `9910ba71011f2e4b300c7f59b68f1abe0f6bc1f5` är nu samtliga `success`: build, två testjobb och customer-ui-tests.
