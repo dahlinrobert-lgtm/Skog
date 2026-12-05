@@ -53,7 +53,7 @@ Grupperna är diagnostik, inte rättsliga eller datakvalitetsmässiga felklassni
 
 ## Paket med ofullständig överlappskontroll
 
-Följande fyra paket fick geometrisk validitets-/typkontroll, men ingen fullständig överlappssammanställning i denna körning: **0980, 1480, 2182 och 2514**. För 0980, 2182 och 2514 överskreds exekveringsfönstret vid försök till full körning. 1480 kördes därför endast med geometri-validitetsdelen. Alla fyra hade 0 ogiltiga geometrier, 0 typavvikelser; 1480 hade två av de 12 icke-enkla gränslinjerna.
+Följande fyra paket fick geometrisk validitets-/typkontroll, men ingen fullständig överlappssammanställning i denna körning: **0980, 1480, 2182 och 2514**. För 0980, 2182 och 2514 överskreds exekveringsfönstret vid försök till full körning. För 1480 avgränsades körningen till geometri-validitetsdelen; full överlappskontroll försöktes inte i denna omgång. Alla fyra hade 0 ogiltiga geometrier och 0 typavvikelser; 1480 hade två av de 12 icke-enkla gränslinjerna.
 
 Överlappstotalerna ovan avser därför 46 paket och får inte beskrivas som nationella/50-pakets-totaler.
 
