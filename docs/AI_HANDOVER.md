@@ -4824,3 +4824,12 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Inget verifierat nationellt grannskapsunderlag användes. De tidigare 21 behåller dokumenterade grannskaps-/identitetsfall; nya kommuner ska inte beskrivas som grannar.
 - Manifestet är planeringsunderlag. ZIP SHA/status ska stämmas av mot aktuellt download_manifest innan read-only-audit. Ingen nedladdning, import, Azure-write, gallring, publicering eller schemaläggning.
 - Nästa steg: verifiera 50 paket mot aktuellt download_manifest och tillgängliga originalfiler; kör därefter read-only cross-package-audit med exakt main-kod och QA-beroenden.
+
+
+## 2026-12-05 – Lantmäteriet: read-only attributsemantisk audit under utveckling
+
+- Separat branch `feat/lantmateriet-attribute-semantics-audit` tillför `scripts/audit_lantmateriet_attribute_semantics.py`, syntetiska tester och kördokumentation.
+- Skriptet inventerar `registerenhetsreferens`, `objektidentitet`, exakt `etikett` och separata komponentfält i yta-, punkt- och linjelagren. Det använder endast Python-standardbiblioteket, öppnar GeoPackage SQLite read-only och läser inte geometrier.
+- Rapporten särredovisar flera features/objekttyper/etiketter/komponentsignaturer per referens och referenser/identiteter som återkommer mellan lager. Den slår inte ihop, normaliserar eller tolkar källvärden som juridiska identiteter.
+- **Databegränsning:** OneDrive-listningen identifierade `fastighetsindelning_kn2580.zip` i `Skogskoll/lantmateriet/validation-sample` (28 033 470 byte), men innehållshämtningen returnerade `403 Database Is Read Only`. Ingen ny analys av Luleås GeoPackage har därför körts. Ingen statistik från den tidigare semantiska QA:n har räknats om eller påstås verifierad med detta skript.
+- **Nästa steg:** verifiera syntetiska tester/CI för PR:n; när OneDrive-filen går att läsa, kör skriptet mot exakt KN2580 GeoPackage och kontrollera rapporten innan sökregler fastställs. Behåll 2026.12-dokumentationens och rättighetsgrindens begränsningar.
