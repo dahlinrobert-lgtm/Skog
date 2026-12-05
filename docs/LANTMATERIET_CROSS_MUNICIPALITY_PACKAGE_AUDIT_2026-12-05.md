@@ -109,6 +109,8 @@ Den nu genomförda kontrollen saknar auktoritativ kommungränsgeometri och fasts
 
 
 
+## 6. Begränsningar och nästa steg
+
 ### 6.1 Tillgänglighet för de nio grannpaketen
 
 Den nationella `download_manifest.csv` som finns i arbetsytan innehåller samtliga nio grannpaket med status `downloaded`. För alla nio är `ExpectedBytes = ActualBytes`; manifestet innehåller även SHA-256. Den registrerade sökvägen pekar dock på användarens lokala Windows-katalog `C:\\Users\\dahli\\AppData\\Local\\Temp\\Skogsspan_LM_national\\downloads`, inte på den aktuella arbetsytan eller OneDrive-mappen `Skogskoll/lantmateriet/validation-sample`. Filerna kunde därför inte läsas i denna körning.
@@ -127,7 +129,7 @@ Den nationella `download_manifest.csv` som finns i arbetsytan innehåller samtli
 
 Detta är manifestverifiering, inte en ny SHA-256-beräkning av ZIP-byten i denna session. Nästa tekniska steg kräver att dessa nio redan nedladdade filer kopieras till en åtkomlig, avgränsad arbetsyta (exempelvis en separat OneDrive-undermapp) utan att originalen flyttas eller skrivs över. Därefter verifieras ZIP-byte och SHA-256 på nytt innan de öppnas.
 
-## 6. Begränsningar och nästa steg
+
 
 - Endast 12 av 290 paket ingick; kontrollen är inte nationell.
 - Grannpaketen 0461, 0488, 0586, 1472, 2029, 2082, 2326, 2514 och 2581 ingick inte i denna tolvpaketsuppsättning. De behövs för jämförelse mot samtliga främmande koder.
