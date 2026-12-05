@@ -1,3 +1,12 @@
+## 2026-12-05 – Lantmäteriet: diagnostisk HTML-karta
+
+- En fristående read-only HTML-karta visar samtliga 13 kontaktpunkter från Shapely 2.2.0-rapporten: [öppna kontaktpunktskartan](../lantmateriet-contact-points-map.html).
+- Filter: kommun och fritext på FID/objekttyp/lager. Klick på punkt visar kommun, FID, objekttyp, lager och EPSG:3006-koordinat. Koordinater kan kopieras och Min karta öppnas separat.
+- Kartan visar enbart kontaktpunkter, inte originalgeometrier eller fastighetsgränser. Den är inte bevis för fel eller juridiskt gränsläge. Visuell jämförelse med originalfeature återstår.
+- Nästa steg: använd kartan för orientering och gå sedan vidare till verifiering av 2026.12-attributsemantik. Grannrelationsberäkning ska fortsatt inte använda dessa icke-enkla linjer.
+
+---
+
 ## 2026-12-05 – Lantmäteriet: 12 linjers kontaktpunkter reproducerade i Shapely 2.2.0
 
 - OneDrive-rapporten `non_simple_line_contacts.json` visar `status=complete`, read-only, 11/11 paket, 12/12 features och inga fel.
