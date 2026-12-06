@@ -75,11 +75,10 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                 self.assertNotIn("signed.example", str(raised.exception))
 
     def test_asset_http_errors_are_classified_with_municipality_code(self):
-        plan = [{
-            "municipality_code": "2580",
-            "item_id": "2580",
-            "expected_sha256": None,
-        }]
+        plan = [
+            {"municipality_code": "2580", "item_id": "2580", "expected_sha256": None},
+            {"municipality_code": "2582", "item_id": "2582", "expected_sha256": None},
+        ]
         for status in (401, 403, 429, 500):
             with self.subTest(status=status):
                 with (
