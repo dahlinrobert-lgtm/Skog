@@ -1,3 +1,9 @@
+## 2026-12-06 – Lantmäteriet: LF-readback korrigerad (PR #1047)
+
+CI #114 och #862 visade att LF skrevs korrekt men readback-hashning och testassertion fortfarande använde fel byte-sekvens. Båda manifesthashningarna använder nu `removesuffix(b"\\n")` och regressionstestet verifierar verklig LF och frånvaro av bokstavlig backslash-n. Ny CI återstår. Inga produktionsdata eller Azure-resurser berörs.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: korrigering av newline-serialisering i PR #1047
 
 Körningarna #111 (GeoPackage) och #859 (Snapshot storage) visade att föregående fix inte nådde rätt byte-/strängrepresentation. `_atomic_json()` skrev fortsatt literal backslash-n i `active.json`, vilket gav `JSONDecodeError: Extra data`. Ny commit ändrar Python bytes-literal till korrekt LF och lägger till explicita regressionassertioner. Ny CI-verifiering återstår.
