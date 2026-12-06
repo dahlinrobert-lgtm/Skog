@@ -1,0 +1,135 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from scripts.lantmateriet_azure_blob_import import publish_delivery, upload_file_create_only
+
+
+class Exists(Exception):
+    status_code = 409
+
+
+class FakeDownloader:
+    def __init__(self, data: bytes):
+        self.data = data
+    def read(self, size: int = -1):
+        if not hasattr(self, "offset"):
+            self.offset = 0
+        if size < 0:
+            size = len(self.data)
+        chunk = self.data[self.offset:self.offset + size]
+        self.offset += len(chunk)
+        return chunk
+
+
+class FakeBlob:
+    def __init__(self, store, name):
+        self.store, self.name = store, name
+    def upload_blob(self, data, *, overwrite, metadata, content_settings):
+        if overwrite is not False:
+            raise AssertionError("overwrite must always be false")
+        payload = data.read() if hasattr(data, "read") else bytes(data)
+        if self.name in self.store:
+            raise Exists()
+        self.store[self.name] = (payload, dict(metadata))
+    def get_blob_properties(self):
+        if self.name not in self.store:
+            raise FileNotFoundError(self.name)
+        return SimpleNamespace(metadata=self.store[self.name][1])
+    def download_blob(self):
+        return FakeDownloader(self.store[self.name][0])
+
+
+class FakeContainer:
+    def __init__(self):
+        self.store = {}
+    def get_blob_client(self, name):
+        return FakeBlob(self.store, name)
+
+
+class AzureBlobImportTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.container = FakeContainer()
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def make_delivery(self, *, status="complete", payload=b"synthetic-gpkg-zip"):
+        (self.root / "packages").mkdir(exist_ok=True)
+        package = self.root / "packages" / "2580.zip"
+        package.write_bytes(payload)
+        manifest = {
+            "schema_version": 1,
+            "delivery_id": "delivery-20261206-a",
+            "status": status,
+            "complete": status == "complete",
+            "packages": [{
+                "file": "packages/2580.zip",
+                "bytes": len(payload),
+                "sha256": hashlib.sha256(payload).hexdigest(),
+            }],
+        }
+        (self.root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        return self.root
+
+    def test_create_only_upload_and_identical_retry(self):
+        source = self.root / "source.zip"
+        source.write_bytes(b"package")
+        first = upload_file_create_only(
+            self.container, local_path=source, blob_name="deliveries/x/source.zip",
+            metadata={"delivery_id": "x"}, content_type="application/zip",
+        )
+        second = upload_file_create_only(
+            self.container, local_path=source, blob_name="deliveries/x/source.zip",
+            metadata={"delivery_id": "x"}, content_type="application/zip",
+        )
+        self.assertTrue(first)
+        self.assertFalse(second)
+
+    def test_conflicting_existing_blob_fails_closed(self):
+        source = self.root / "source.zip"
+        source.write_bytes(b"new")
+        blob = self.container.get_blob_client("same")
+        blob.upload_blob(b"old", overwrite=False, metadata={"sha256": hashlib.sha256(b"old").hexdigest(), "bytes": "3"}, content_settings={})
+        with self.assertRaisesRegex(RuntimeError, "conflicts|differs"):
+            upload_file_create_only(self.container, local_path=source, blob_name="same", metadata={})
+
+    def test_partial_delivery_rejected_before_upload(self):
+        self.make_delivery(status="partial")
+        with self.assertRaisesRegex(RuntimeError, "not explicitly complete"):
+            publish_delivery(self.container, delivery_dir=self.root, delivery_id="delivery-20261206-a")
+        self.assertEqual(self.container.store, {})
+
+    def test_package_mismatch_rejected_before_upload(self):
+        self.make_delivery()
+        (self.root / "packages" / "2580.zip").write_bytes(b"changed")
+        with self.assertRaisesRegex(RuntimeError, "integrity mismatch"):
+            publish_delivery(self.container, delivery_dir=self.root, delivery_id="delivery-20261206-a")
+        self.assertEqual(self.container.store, {})
+
+    def test_manifest_written_after_package_and_retry_is_idempotent(self):
+        self.make_delivery()
+        result = publish_delivery(self.container, delivery_dir=self.root, delivery_id="delivery-20261206-a")
+        names = list(self.container.store)
+        self.assertEqual(names[-1], "deliveries/delivery-20261206-a/manifest.json")
+        self.assertEqual(result["status"], "published")
+        retry = publish_delivery(self.container, delivery_dir=self.root, delivery_id="delivery-20261206-a")
+        self.assertEqual(retry["newly_uploaded_packages"], 0)
+        self.assertFalse(retry["manifest_created"])
+
+    def test_extra_unlisted_file_rejected(self):
+        self.make_delivery()
+        (self.root / "unlisted.bin").write_bytes(b"extra")
+        with self.assertRaisesRegex(RuntimeError, "inventory differs"):
+            publish_delivery(self.container, delivery_dir=self.root, delivery_id="delivery-20261206-a")
+        self.assertEqual(self.container.store, {})
+
+
+if __name__ == "__main__":
+    unittest.main()
