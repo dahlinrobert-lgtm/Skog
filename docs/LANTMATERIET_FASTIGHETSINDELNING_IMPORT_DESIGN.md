@@ -243,3 +243,16 @@ Båda pilotpaketen har genomgått read-only kontroll. Resultaten finns i [pilotr
 En schemafixture v1 och en read-only ZIP/GeoPackage-validator med syntetiska tester har lagts till i separat PR-branch. Validatorn kontrollerar inte geometrisk giltighet; den kontrollen genomfördes separat med GeoPandas/Pyogrio på de två faktiska pilotpaketen.
 
 **Gräns:** ingen import, Azure-skrivning, Supabase-tabell, kundpublicering eller schemaläggning har genomförts.
+
+## 14. Avgränsad read-only ZIP-adapter – implementation under CI-verifiering
+
+En separat implementation finns på branch `feat/lantmateriet-bounded-readonly-download` i `scripts/lantmateriet_bounded_readonly_download.py`. Den återanvänder STAC discovery-resultat och befintlig `validate_archive()`; den duplicerar inte GeoPackage-validatorn.
+
+- Default är plan-only med noll nätverksanrop.
+- Exakt 290/290 inventory coverage krävs, därefter kan högst två explicita kommuner väljas per körning.
+- Exakt en ZIP-dataasset per item krävs, med explicit HTTPS-host allowlist och känd filstorlek.
+- Standardgräns är 64 MiB per paket och 128 MiB totalt. Byteantal och stödd SHA-256-checksumma verifieras.
+- Faktisk GET kräver `--download` och `--confirm-authorized-download`. Redirects utanför samma origin avvisas. Paket lagras endast i temporär katalog, valideras och raderas vid processens slut.
+- Ingen Azure-write, permanent rådataretention, aktiv versionsväxling eller kundpublicering sker.
+
+Syntetiska tester och GeoPackage CI-koppling är tillagda; CI-verifiering återstår. Detta tekniska bekräftelseflöde ersätter inte separat rättighets-/GDPR-/retentiongodkännande enligt LM2026/171968. Asset-host ska verifieras från faktisk STAC-metadata och får inte antas.
