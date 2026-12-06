@@ -1,3 +1,30 @@
+## 2026-12-06 – Kontroll av befintlig SCB-kommungeometri
+
+- GitHub `main` har kontrollerats före fortsatt arbete. Den befintliga `data-platform/reference/municipality_codes_scb_2026.csv` innehåller 290 kommuners kod/namn och CC0-metadata, men ingen geometri.
+- Lantmäteriets Ortnamn-GeoPackage/index innehåller kommunmärkta ortnamnspunkter/etikettpositioner, inte kommunpolygoner.
+- Ingen verifierad kommun-/länsgränsgeometri hittades i den riktade sökningen i GitHub `main`. Tidigare geometri-audit anger också att nationell kommungräns-/adjacensdata inte användes.
+- Lantmäteriets kommunvisa fastighetsindelningspaket är inte automatiskt administrativa kommungränser.
+- **Nästa steg:** kontrollera lagringsinventeringen/OneDrive efter befintlig SCB- eller Lantmäteriet-administrativ geometri. Om den saknas, hämta officiell SCB-geometri read-only och QA-verifiera CRS, lager, täckning, kodnycklar, topologi och checksummor innan Sentinel-inventeringen.
+- Ingen extern geometri hämtades och ingen kod, källdata eller drift ändrades.
+
+---
+
+## 2026-12-06 – Copernicus Sentinel för skogsförändring: teknisk förstudie
+
+Förstudien är dokumenterad i [SENTINEL_FOREST_CHANGE_FEASIBILITY_2026-12-06.md](SENTINEL_FOREST_CHANGE_FEASIBILITY_2026-12-06.md).
+
+**Verifierat nuläge:** `scripts/monitor.py` använder CDSE STAC för `sentinel-1-grd` och `sentinel-2-l2a`, med pagination och scenmetadata. Den befintliga regionala konfigurationen är Gräsmyr med 10 km sökområde. Flödet laddar inte ned raster och gör ingen pixelbaserad skogsförändringsanalys.
+
+**Korrigerad pilotgeografi:** utvalda kommuner och/eller län. Jaktområden/Älgdata är ett separat spår och ska inte användas som pilotindelning för avverkningsbevakning.
+
+**Rättigheter och drift:** Sentinel-data har fri, full och öppen användning enligt EU:s Sentinel-villkor, inklusive kommersiella bearbetade tjänster med föreskriven källangivelse. CDSE:s API- och bearbetningstjänster har separata kvoter och fair-use-begränsningar. Detaljer finns i förstudien.
+
+Ingen kod, rasterhämtning, Azure-write, produktionsschemaläggning eller kundpublicering har ändrats/genomförts.
+
+**Nästa steg:** besluta kommunkoder/län för piloturvalet och bygg en separat read-only STAC-inventering. Ofullständig körning får aldrig tolkas som saknade scener eller frånvaro av skogsförändring.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: inventory-envelope under implementation
 
 En separat PR-branch innehåller ett kanoniskt SHA-256-bundet inventory-envelope och strikt typning av kommunmodellens numeriska fält. Envelopet binder source/collection/run/tidpunkt och sorterade kommunposter till asset-nyckel, byteantal och valfri käll-SHA-256. Ändringen är inte mergad; CI återstår. Ingen källdatahämtning eller Azure-write ingår.
