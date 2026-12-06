@@ -1,3 +1,9 @@
+## 2026-12-06 – Lantmäteriet: CI-fel och korrigering (PR #1047)
+
+PR #1047:s två misslyckade workflow (GeoPackage validation #109 och Snapshot storage #857) delade en rotorsak: `active.json` skrevs med bokstavliga `\\n`-tecken, vilket gjorde filen ogiltig JSON vid readback. En oberoende testassertion för tomt envelope förväntade feltexten `non-empty`, medan nuvarande envelope-validator rapporterar `invalid source_id`. Båda korrigeras i PR-branchen; ny CI-verifiering återstår. Inga produktionsdata eller Azure-resurser berörs.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: nationell release binds till validerat inventory-envelope (PR under arbete)
 
 Den nationella lokala referensmodellen ändras så att `NationalReleaseStore.publish()` endast tar ett SHA-256-validerat `inventory_envelope`. Kommunmedlemskap och inventory-digest härleds ur envelopet; release-manifestet bevarar envelopet och binder source/collection/run/tidpunkt samt medlemskap. Aktiv release validerar åter kopplingen mellan manifest och envelope. Syntetiska regressionstester täcker tampering, ofullständigt inventory, saknad kommun, idempotens och skydd av aktiv pekare.
