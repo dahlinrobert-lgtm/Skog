@@ -5438,4 +5438,11 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Lantmäteriet GeoPackage validation #64 och Snapshot storage #817 föll på samma nya test `test_installed_azure_sdk_contract`; 70 respektive 634 tester kördes och övriga testfall passerade.
 - Det konkreta felet var att testet krävde `overwrite` och `content_settings` som explicita parametrar i `BlobClient.upload_blob`. Den installerade Azure Storage Blob-SDK:n exponerar dem via `**kwargs`; metodsignaturen har `kwargs` i stället. Detta är ett felaktigt antagande i kontraktstestet, inte belägg för fel i adapterns upload-anrop.
 - Testet korrigeras till att verifiera SDK-typ och content type för `ContentSettings`, samt att upload-metoden erbjuder `**kwargs` för dess SDK-stödda upload options. Faktisk upload mot Azure är fortfarande inte testad.
-- Customer UI tests #1019 passerade. PR #1018 är fortfarande öppen och ska inte mergas förrän samtliga relevanta CI-checks passerat.
+- Customer UI tests #1019 passerade. Denna notering skrevs före merge; PR #1018 mergades senare 2026-12-06 13:57:30 UTC (merge commit `2b0c12b0ab735448ce4e70302d7cfa4c30baf95c`) och dess post-merge-checks verifierades gröna.
+
+## 2026-12-06 – Lantmäteriet: Azure SDK-kontrakt verifierat och STAC-discovery under utveckling
+
+- PR #1018 är mergad i main 2026-12-06 13:57:30 UTC, merge commit `2b0c12b0ab735448ce4e70302d7cfa4c30baf95c`. Den korrigerade offline-kontraktstesten verifierar Azure Blob SDK:s `ContentSettings` och att `BlobClient.upload_blob` erbjuder `**kwargs` för upload options.
+- PR-headens Lantmäteriet GeoPackage validation #67, Snapshot storage #820 och Customer UI #1022 är verifierade completed/success. Detta är offline SDK/API-verifiering, inte en verklig Azure Storage-skrivning.
+- Nästa tekniska steg är en read-only STAC-discoveryadapter som identifierar exakt en collection via explicit titel, följer samtliga pagination-länkar och bevarar item-/assetmetadata. Den ska inte härleda kommunkod, välja ZIP-asset automatiskt, ladda ned data eller skriva till lagring innan faktisk 2026.12-collection och assetsemantik verifierats med behörig åtkomst.
+- Ingen Azure-container, roll, RBAC, OIDC, GitHub secret, schemaläggning eller kundvisning ändras. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.

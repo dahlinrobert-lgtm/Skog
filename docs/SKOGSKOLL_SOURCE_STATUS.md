@@ -1308,4 +1308,11 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Lantmäteriet GeoPackage validation #64 och Snapshot storage #817 föll på samma nya test `test_installed_azure_sdk_contract`; 70 respektive 634 tester kördes och övriga testfall passerade.
 - Det konkreta felet var att testet krävde `overwrite` och `content_settings` som explicita parametrar i `BlobClient.upload_blob`. Den installerade Azure Storage Blob-SDK:n exponerar dem via `**kwargs`; metodsignaturen har `kwargs` i stället. Detta är ett felaktigt antagande i kontraktstestet, inte belägg för fel i adapterns upload-anrop.
 - Testet korrigeras till att verifiera SDK-typ och content type för `ContentSettings`, samt att upload-metoden erbjuder `**kwargs` för dess SDK-stödda upload options. Faktisk upload mot Azure är fortfarande inte testad.
-- Customer UI tests #1019 passerade. PR #1018 är fortfarande öppen och ska inte mergas förrän samtliga relevanta CI-checks passerat.
+- Customer UI tests #1019 passerade. Denna notering skrevs före merge; PR #1018 mergades senare 2026-12-06 13:57:30 UTC (merge commit `2b0c12b0ab735448ce4e70302d7cfa4c30baf95c`) och dess post-merge-checks verifierades gröna.
+
+## 2026-12-06 – Lantmäteriet: Azure SDK-kontrakt verifierat; STAC-discoveryadapter påbörjad
+
+- PR #1018 är mergad (merge commit `2b0c12b0ab735448ce4e70302d7cfa4c30baf95c`). Post-merge-checks: Lantmäteriet GeoPackage validation #67, Snapshot storage #820 och Customer UI #1022 completed/success.
+- Offline-testet verifierar Azure SDK:s ContentSettings och upload_blob-API. Det använder inga credentials eller nätverksanrop och bevisar inte serverns villkorade create-only-beteende.
+- En separat read-only STAC-discoveryadapter utvecklas. Den ska följa alla collection-/item-sidor, stoppa vid pagination-loopar, dubbla item-ID:n, tvetydig collection och ofullständiga svar. Den ska bevara rå item-/assetmetadata och inte dra slutsats om kommunidentitet eller ZIP-val innan 2026.12-schemat har verifierats med behörig åtkomst.
+- Ingen verklig STAC-nedladdning, Azure-write, containerprovisionering, RBAC/OIDC-ändring eller kundpublicering har skett i detta steg.
