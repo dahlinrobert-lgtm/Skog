@@ -1262,3 +1262,17 @@ Ny adapter i `scripts/lantmateriet_azure_blob_import.py` tar emot en redan valid
 Syntetiska tester finns i `tests/test_lantmateriet_azure_blob_import.py` och har kopplats till `.github/workflows/lantmateriet-gpkg-tests.yml`. Testerna körs i CI efter PR-merge/push enligt workflow-trigger. Ingen körning mot Azure är utförd. Modulen är inte produktionsansluten.
 
 **Nästa steg:** granska CI-resultatet; därefter verifiera adapteranrop mot installerad Azure SDK-version med en isolerad testresurs först efter separat godkännande. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad. Ingen Azure-resurs, roll, RBAC-tilldelning, OIDC-credential, GitHub secret eller befintlig produktionsworkflow ändras i denna implementation.
+
+
+## 2026-12-06 – Länsstyrelsen diary: bounded retry for transient pager HTTP 5xx (PR validation pending)
+
+Workflow run #155 failed during the query `vattenverksamhet` for Länsstyrelsen i Skåne län. The screenshot supplied for the run shows that the ASP.NET WebForms pager postback for `Page$3` returned an HTTP 500 response (`text/html`), while the visible result-grid signature did not change. The workflow had extracted 92 rows before the failed transition; the source-reported total was unavailable. The query correctly failed closed and did not publish its partial result.
+
+A proposed correction on branch `fix/lansstyrelsen-diary-retry-transient-pager-5xx`:
+- Classifies only HTTP 500, 502, 503 and 504 as retryable upstream server failures.
+- Captures a bounded response-body excerpt alongside the pager response status for diagnostics.
+- Restarts the complete county/search-term query on a fresh page, at most three attempts total, with a short increasing delay.
+- Keeps all existing pagination and source-total reconciliation checks. A query is returned only after full pagination and reconciliation; partial rows from a failed attempt are discarded.
+- Does not retry client errors, missing totals, pagination loops or other validation failures.
+
+The branch includes unit coverage for retryable versus non-retryable status codes. GitHub Actions CI and a live rerun remain pending; this is not yet verified as a successful production fix. No existing diary history was modified by this change.
