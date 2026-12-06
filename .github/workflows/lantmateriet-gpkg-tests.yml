@@ -16,8 +16,6 @@ on:
       - "scripts/lantmateriet_stac_discovery.py"
       - "tests/test_lantmateriet_stac_discovery.py"
       - "scripts/lantmateriet_azure_blob_import.py"
-      - "scripts/lantmateriet_stac_discovery.py"
-      - "tests/test_lantmateriet_stac_discovery.py"
       - "tests/test_lantmateriet_azure_blob_import.py"
       - "requirements-lantmateriet-azure.txt"
       - "scripts/lantmateriet_azure_blob_import.py"
