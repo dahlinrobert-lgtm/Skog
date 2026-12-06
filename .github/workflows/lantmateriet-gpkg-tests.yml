@@ -13,6 +13,8 @@ on:
       - "scripts/inspect_lantmateriet_non_simple_lines.py"
       - "scripts/lantmateriet_municipal_publication.py"
       - "scripts/lantmateriet_national_release.py"
+      - "scripts/lantmateriet_bounded_readonly_download.py"
+      - "tests/test_lantmateriet_bounded_readonly_download.py"
       - "scripts/lantmateriet_stac_discovery.py"
       - "scripts/lantmateriet_stac_item_inventory.py"
       - "scripts/lantmateriet_stac_coverage_audit.py"
@@ -73,4 +75,4 @@ jobs:
       - name: Install Azure Blob SDK for adapter contract tests
         run: python -m pip install -r requirements-lantmateriet-azure.txt
       - name: Run synthetic GeoPackage validator and geometry QA tests
-        run: python -m unittest tests.test_lantmateriet_fastighetsindelning_gpkg tests.test_lantmateriet_fastighetsindelning_geometry tests.test_lantmateriet_municipal_publication tests.test_lantmateriet_national_release tests.test_lantmateriet_azure_blob_import tests.test_lantmateriet_stac_discovery tests.test_lantmateriet_stac_auth_smoke tests.test_lantmateriet_stac_item_inventory tests.test_lantmateriet_stac_coverage_audit tests.test_lantmateriet_cross_package tests.test_lantmateriet_non_simple_lines tests.test_lantmateriet_attribute_semantics tests.test_lantmateriet_attribute_semantics_batch tests.test_resolve_lantmateriet_property tests.test_resolve_lantmateriet_properties -v
+        run: python -m unittest tests.test_lantmateriet_fastighetsindelning_gpkg tests.test_lantmateriet_fastighetsindelning_geometry tests.test_lantmateriet_municipal_publication tests.test_lantmateriet_national_release tests.test_lantmateriet_bounded_readonly_download tests.test_lantmateriet_azure_blob_import tests.test_lantmateriet_stac_discovery tests.test_lantmateriet_stac_auth_smoke tests.test_lantmateriet_stac_item_inventory tests.test_lantmateriet_stac_coverage_audit tests.test_lantmateriet_cross_package tests.test_lantmateriet_non_simple_lines tests.test_lantmateriet_attribute_semantics tests.test_lantmateriet_attribute_semantics_batch tests.test_resolve_lantmateriet_property tests.test_resolve_lantmateriet_properties -v
