@@ -1,3 +1,12 @@
+## 2026-12-06 – Lantmäteriet: inventory-envelope och strikt typning under implementation
+
+- Efter merge av readiness-audit PR #1045 har en separat branch skapats för ett kanoniskt, SHA-256-bundet STAC-inventory-envelope. Envelopet binder source, collection, inventory-run, tidpunkt och sorterade kommunkoder till asset-nyckel, byteantal och valfri käll-SHA-256.
+- Kommunmodellens numeriska manifestfält ändras till strikt typkontroll så att bool inte accepteras som int.
+- Syntetiska tester täcker digest, manipulerat innehåll, dubbletter, sortering och boolvärden.
+- Ändringen är ännu inte mergad och behöver CI-verifiering. Detta är metadata-/referenskod; ingen STAC-livehämtning, ZIP-download, Azure-write eller produktionsimport ingår.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: read-only granskning av produktionskedjan
 
 - Efter lyckad syntetisk Azure-probe och merge av PR #1044 granskades på `main` publiceringsmodellerna `scripts/lantmateriet_municipal_publication.py` och `scripts/lantmateriet_national_release.py`, Azure-adaptern, QA-/STAC-dokumentation och rättighetsunderlaget. Rapport: `docs/LANTMATERIET_PRODUCTION_PIPELINE_READINESS_AUDIT_2026-12-06.md`.
