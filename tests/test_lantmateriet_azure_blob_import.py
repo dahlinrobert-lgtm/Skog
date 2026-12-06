@@ -105,6 +105,20 @@ class AzureBlobImportTests(unittest.TestCase):
         )
         self.assertTrue(first)
         self.assertFalse(second)
+        self.assertEqual(self.container.store["deliveries/x/source.zip"][0], b"package")
+
+    def test_new_upload_is_read_back_and_verified_before_success(self):
+        source = self.root / "readback.zip"
+        source.write_bytes(b"remote-readback-check")
+        created = upload_file_create_only(
+            self.container, local_path=source, blob_name="deliveries/x/readback.zip",
+            metadata={"delivery_id": "x"}, content_type="application/zip",
+        )
+        self.assertTrue(created)
+        payload, metadata = self.container.store["deliveries/x/readback.zip"]
+        self.assertEqual(payload, b"remote-readback-check")
+        self.assertEqual(metadata["sha256"], hashlib.sha256(payload).hexdigest())
+        self.assertEqual(metadata["bytes"], str(len(payload)))
 
     def test_conflicting_existing_blob_fails_closed(self):
         source = self.root / "source.zip"
