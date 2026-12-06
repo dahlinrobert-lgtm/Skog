@@ -4,6 +4,11 @@ from __future__ import annotations
 import re
 
 
+def is_retryable_source_http_status(status: int | None) -> bool:
+    """Return true only for transient upstream server failures worth retrying."""
+    return status in {500, 502, 503, 504}
+
+
 def source_total_reconciled(reported_total: int | None, raw_result_rows_seen: int) -> bool:
     """Compare the portal total with result rows read, before cross-page deduplication."""
     return reported_total is not None and raw_result_rows_seen == reported_total

@@ -12,7 +12,8 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 
 from lansstyrelsen_pager import (
-    advance_page_index, select_next_pager_action, source_total_reconciled,
+    advance_page_index, is_retryable_source_http_status, select_next_pager_action,
+    source_total_reconciled,
 )
 
 from lansstyrelsen_diary_validation import (
@@ -25,6 +26,14 @@ URL = "https://diarium.lansstyrelsen.se/default.aspx"
 COUNTY_SELECT = "#SearchPlaceHolder_CaseSearch_ddDiaryID"
 TITLE_INPUT = "#SearchPlaceHolder_CaseSearch_title"
 SEARCH_BUTTON = "#SearchPlaceHolder_CaseSearch_btnSearch"
+class DiarySourceServerError(RuntimeError):
+    """A retryable HTTP 5xx returned while paging the public diary."""
+
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+
+
 RESULT_GRID = "#SearchPlaceHolder_caseGridView"
 
 
@@ -563,6 +572,7 @@ def main() -> None:
                     visited_pager_actions.add(action_signature)
                     response_seen = False
                     response_diagnostics = None
+                    response_body_excerpt = None
                     try:
                         with page.expect_response(
                             lambda resp: "diarium.lansstyrelsen.se" in resp.url
@@ -578,6 +588,10 @@ def main() -> None:
                             "ok": response.ok,
                             "content_type": response.headers.get("content-type"),
                         }
+                        try:
+                            response_body_excerpt = clean(response.text())[:2000]
+                        except Exception as body_exc:
+                            response_body_excerpt = f"response_body_capture_error={type(body_exc).__name__}: {body_exc}"
                     except PlaywrightTimeoutError:
                         response_diagnostics = {"timeout": True}
 
@@ -637,6 +651,7 @@ def main() -> None:
                             **transition,
                             "response_seen": response_seen,
                             "response": response_diagnostics,
+                            "response_body_excerpt": response_body_excerpt,
                             "url": page.url,
                             "title": page.title(),
                             "ready_state": page.evaluate("document.readyState"),
@@ -654,14 +669,18 @@ def main() -> None:
                                 result["pagination"]["terminal_same_page_confirmed"] = True
                                 result["pagination"]["has_next_page"] = False
                                 break
-                        raise RuntimeError(
+                        failure_message = (
                             "WebForms pager postback did not change the visible result page: "
                             f"iteration={iteration}, argument={argument!r}, response_seen={response_seen}, "
                             f"extracted_before_postback={before_count}, reported_total={parse_total(clean(page.locator('body').inner_text(timeout=15000)))}, "
-                            f"current_ids={before_signature[:4]!r}, "
-                            f"response={response_diagnostics!r}, "
+                            f"current_ids={before_signature[:4]!r}, response={response_diagnostics!r}, "
+                            f"response_body_excerpt={response_body_excerpt!r}, "
                             f"page_url={page.url!r}, page_title={page.title()!r}"
-                        ) from exc
+                        )
+                        response_status = (response_diagnostics or {}).get("status")
+                        if is_retryable_source_http_status(response_status):
+                            raise DiarySourceServerError(response_status, failure_message) from exc
+                        raise RuntimeError(failure_message) from exc
 
                     page_after = tuple(
                         match
@@ -741,7 +760,23 @@ def main() -> None:
                 for county in counties:
                     for term in terms:
                         try:
-                            query = run_query(term, browser, county)
+                            query = None
+                            for query_attempt in range(1, 4):
+                                try:
+                                    query = run_query(term, browser, county)
+                                    break
+                                except DiarySourceServerError as retry_exc:
+                                    if query_attempt >= 3:
+                                        raise
+                                    print(
+                                        f"Transient Länsstyrelsen HTTP {retry_exc.status} while paging "
+                                        f"'{term}' in '{county}' (attempt {query_attempt}/3); "
+                                        "restarting the complete query with a fresh page."
+                                    )
+                                    import time
+                                    time.sleep(2 * query_attempt)
+                            if query is None:
+                                raise RuntimeError("Diary query retry loop ended without a validated result")
                         except Exception as query_exc:
                             # Keep diagnostics from the failing county/term. Without
                             # this wrapper, the batch-level error loses the page text

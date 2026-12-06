@@ -7,8 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from lansstyrelsen_pager import (  # noqa: E402
-    advance_page_index, build_pager_action_diagnostic, select_next_pager_action,
-    source_total_reconciled,
+    advance_page_index, build_pager_action_diagnostic, is_retryable_source_http_status,
+    select_next_pager_action, source_total_reconciled,
 )
 
 
@@ -17,6 +17,14 @@ def action(label: str, argument: str) -> dict:
 
 
 class LansstyrelsenPagerTests(unittest.TestCase):
+    def test_only_transient_upstream_server_statuses_are_retryable(self):
+        for status in (500, 502, 503, 504):
+            with self.subTest(status=status):
+                self.assertTrue(is_retryable_source_http_status(status))
+        for status in (None, 200, 400, 401, 403, 404, 429):
+            with self.subTest(status=status):
+                self.assertFalse(is_retryable_source_http_status(status))
+
     def test_source_total_reconciles_raw_rows_even_when_unique_records_are_deduplicated(self):
         # Observed Blekinge query: 143 source rows across pages, 8 repeated case IDs.
         raw_result_rows_seen = 50 + 50 + 43
