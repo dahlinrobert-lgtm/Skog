@@ -1,3 +1,14 @@
+## 2026-12-06 – SCB:s befintliga kommungränsdata återfunna i OneDrive
+
+- OneDrive-inventeringen hittade redan lagrade SCB WFS GML-årsfiler i `Skogskoll/viltolycka_NVR/reference/nvdb-vagnummer/municipality-boundaries/scb/`, med `raw/`, `qa/` och `quarantine/`.
+- Råmappen listar `Kommun_2016.gml` till och med `Kommun_2026.gml` (11 årsfiler). Exempelvis är 2016-filen 19 823 203 byte, 2020-filen 19 884 587 byte och 2026-filen 16 187 762 byte.
+- `manifest.json` anger SCB WFS, lager per år (`Kommun_YYYY`), EPSG:3006, årsspann 2016–2026 och 11 förväntade år. Manifestet anger inte någon licens; återanvändningsrätten måste verifieras mot SCB:s aktuella villkor/metadata innan extern eller kommersiell användning.
+- `qa/scb_collection_2016_2026.csv` anger status OK för 2016 och 2020: 290 features, 290 unika kommunkoder, 0 dubbletter, 0 saknad geometri och 0 felaktiga årsvärden. 2016 har 957 polygoner/660 156 koordinatpar; 2020 har 951 polygoner/662 356 koordinatpar.
+- Samma QA-rapport anger ERROR för 2017–2019 och 2021–2026 med noll registrerade features/bytes i rapporten. Samtidigt listar OneDrive-råmappen faktiska GML-filer för samtliga dessa år, inklusive 2026 (16 187 762 byte). Det finns alltså en avvikelse mellan råfilinventeringen och QA-manifestet som måste lösas genom ny kontroll av filernas verkliga innehåll och SHA-256. Förekomsten av en fil är inte bevis på att den innehåller giltig GML/geometri.
+- `quarantine/` innehåller separata `.blocked.html`-filer för flera år; de ska inte blandas ihop med GML-originalen.
+- **Slutsats:** SCB-kommungeometrier finns redan arkiverade. 2016 och 2020 har dokumenterad godkänd QA. 2026 är särskilt intressant men ännu inte godkänd; den ska inte användas som aktuell gränsgeometri förrän innehåll, 290 kommunkoder, CRS, geometrier, topologi och checksumma verifierats.
+- **Nästa steg:** genomför en strikt read-only re-QA av de befintliga GML-filerna, med prioritet 2026 och därefter 2025/2024. Bevara alla original och felaktiga/blocked svar separat; inga filer skrivs över eller gallras. Bekräfta SCB:s exakta licens och attribution separat.
+- OneDrive connectorns innehållshämtning gav intermittent 403 `Database Is Read Only` för manifest-/GML-filer, men listning och hämtning av QA-CSV samt manifest fungerade delvis. Ingen rå GML har laddats ned eller lästs geometriskt i denna kontroll.
 ## 2026-12-06 – Kontroll av befintlig SCB-kommungeometri
 
 - GitHub `main` har kontrollerats före fortsatt arbete. Den befintliga `data-platform/reference/municipality_codes_scb_2026.csv` innehåller 290 kommuners kod/namn och CC0-metadata, men ingen geometri.
