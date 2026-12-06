@@ -5478,3 +5478,14 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Detta betyder att autentiserad katalog-/collectionläsning lyckades så långt att klienten kunde enumerera collections, men att exakt titelmatchning inte hittade någon träff. Det fastställer inte orsaken: fel titel/ID, annat produktutbud i katalogen, eller produkt-/kontoåtkomst behöver skiljas åt.
 - Nästa steg är en read-only diagnostikkörning som visar pagineringsantal och en begränsad lista med collection-ID/title, utan att läsa items/assets eller skriva till någon lagring. Matcha sedan mot Geotorgets beviljade produkt och bekräfta rätt collection/behörighet innan full discovery.
 - Ingen ZIP-nedladdning, Azure-write, containerprovisionering, RBAC/OIDC-ändring eller kundpublicering har skett. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.
+
+
+## 2026-12-06 – Lantmäteriet STAC: säker collection-diagnostik mergad
+
+- PR #1024 är mergad 2026-12-06 14:33:24 UTC, merge commit `8649f7564c2d0e9abc1db1cc3426282f82d75078`.
+- Smoke-klienten `scripts/lantmateriet_stac_auth_smoke.py` skriver nu, när exakt målcollection saknas, ut collection-sidantal, totalt antal collections och högst 100 rader med enbart `id` och `title`. Varje textfält trunkeras till 200 tecken.
+- Länkar, beskrivningar, licensmetadata, item-/assetmetadata och credentials skrivs inte ut. Exakt titelmatchning kvarstår och smoke-testet ska fortsätta fallera om den inte hittar exakt en träff.
+- Nya tester täcker fältbegränsning, maxantal rader och textlängd. Lantmäteriets QA-workflow har uppdaterats så att ändringar i smoke-klienten och dess testfil triggar PR- och main-push-testning.
+- Post-merge CI är pågående vid dokumentationstillfället: Lantmäteriet GeoPackage validation run 47661549515, Snapshot storage run 47661549500 och Regional forest-change monitoring run 47661549484.
+- **Nästa steg:** kör manuellt workflowet `Lantmäteriet STAC authenticated read-only smoke test` på main igen. Granska endast collection-ID/title och sid-/totalantal. Identifiera målcollection mot Geotorgets beviljade Fastighetsindelning Nedladdning 2026.12. Kör inte item discovery innan målcollection och åtkomst är styrkta.
+- Workflowet är fortsatt metadata-read-only. Inga items/assets, ZIP-filer eller nedladdningslänkar hämtas; ingen Azure-anslutning eller skrivning sker. Containern `lantmateriet-fastighetsdata` är inte skapad.

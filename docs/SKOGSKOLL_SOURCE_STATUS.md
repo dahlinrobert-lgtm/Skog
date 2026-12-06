@@ -1351,3 +1351,15 @@ ERROR: Expected exactly one collection titled 'Fastighetsindelning Nedladdning, 
 **Avgränsning:** runnen läste endast catalog + collections. Inga items/assets, ZIP-filer eller nedladdningslänkar hämtades. Ingen Azure-anslutning eller skrivning skedde. Inga resurser, RBAC/OIDC eller secrets ändrades.
 
 **Nästa steg:** gör en säker read-only diagnostik av collectionmetadata som redan hämtas från STAC: redovisa antal collection-sidor och totalt antal, samt en begränsad lista med collection-ID och title (utan item-/assetlänkar eller potentiellt känsliga metadata). Jämför faktisk collection-identitet med den beviljade Geotorget-produktvyn och den tidigare autentiserade Ortnamn-piloten. Fastställ om Fastighetsindelning 2026.12 saknas i den exponerade katalogmängden, har ett annat collection-ID/title, eller kräver annan produkt-/kontoaktivering. Ändra inte exakt matchning till gissad sökning och kör inte full item discovery förrän målcollectionen är identifierad och åtkomsten bekräftad.
+
+
+## 2026-12-06 – Lantmäteriet STAC: collection-diagnostik tillagd
+
+PR #1024 är mergad till main (merge commit `8649f7564c2d0e9abc1db1cc3426282f82d75078`). När den exakta målcollectionen inte hittas visar det manuella read-only-smoketestet nu:
+- antal lästa collection-sidor och totalt antal collections,
+- högst 100 collection-ID/title-par,
+- högst 200 tecken per ID-/titelfält.
+
+Övriga metadata och länkar skrivs inte ut. Exakt titelmatchning är oförändrad. De nya testerna täcker att endast ID/title exponeras och att outputen begränsas. Post-merge CI körs (Lantmäteriet GeoPackage validation #47661549515, Snapshot storage #47661549500, Regional monitoring #47661549484).
+
+**Nästa steg:** kör manuellt workflowet `Lantmäteriet STAC authenticated read-only smoke test` igen på main. Analysera collection-ID/title mot Geotorgets beviljade produkt. Ingen item-/assetinventering, nedladdning eller Azure-write innan målcollectionen identifierats och åtkomsten bekräftats.
