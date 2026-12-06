@@ -1,3 +1,14 @@
+## 2026-12-06 – Lantmäteriet importadapter: förberedelse för syntetisk Azure-write
+
+- Senaste `main` har granskats efter merge av dokumentations-PR #1042. Den faktiska adaptern finns i `scripts/lantmateriet_azure_blob_import.py`; den tar en komplett lokal leverans, verifierar fillista/storlek/SHA-256, laddar upp med `overwrite=False`, läser tillbaka metadata och innehåll och skriver manifest sist. Den skapar ingen Azure-anslutning själv.
+- Testerna i `tests/test_lantmateriet_azure_blob_import.py` använder fake-container plus offline Azure SDK-kontrakt. De har inte bevisat den verkliga SDK:ns readback-stream eller Azure-serverns create-only-beteende.
+- Kodgranskningen identifierade ett kompatibilitetsgap: Azure SDK:s `StorageStreamDownloader` exponerar chunk-API; adapterhashningen förutsatte `read()`. PR:n lägger till stöd för både `read()` och `chunks()`, och hårdnar sökvägs-/symlinkvalidering för att hindra path traversal, symlink-escape och att extra nästlade `manifest.json` undantas från fillistekontrollen.
+- Nytt manuellt workflow `.github/workflows/lantmateriet-azure-synthetic-upload-probe.yml` är avsett att skapa exakt två syntetiska blobbar per unikt GitHub run ID (ett ZIP och ett manifest), köra adaptern två gånger och verifiera create-only första körningen samt idempotent retry. Det har explicit boolean-gate `confirm_synthetic_write`, använder bara den dedikerade Lantmäteriet-identiteten och har ingen list-/delete-/overwrite-/cleanup-operation.
+- **Ingen Azure-write har genomförts av detta steg.** Workflowet ska inte köras förrän användaren uttryckligen godkänt den beständiga syntetiska uppladdningen. De två objekten kommer att lämnas kvar för audit.
+- Nästa steg efter PR-merge och gröna CI-kontroller: användaren godkänner och startar den manuella syntetiska write-proben. Först därefter bedöms verkligt Azure create-only/readback/retry. 290 kommunpaket och produktionsdata förblir utanför denna fas.
+
+---
+
 ## 2026-12-06 – Lantmäteriet Azure OIDC och containerbehörighet verifierade live (körning #4)
 
 - Lantmäteriets workflow använder den separata GitHub repository secret `AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET`. Entra-portalskärmbilden visar appregistreringen `skogskoll-lantmateriet` med Application (client) ID `785588a0-e338-4040-a18f-3631fd2be2ba`; GitHub Settings-skärmbilden visar att secret med motsvarande namn skapats. Secret-värdet visas maskerat i Actions-loggen.

@@ -20,18 +20,18 @@ python -m unittest tests.test_lantmateriet_azure_blob_import -v
 
 Tester använder en lokal fake-container och syntetiska bytes. De täcker create-only, identisk retry, konflikt med befintligt objekt, partial leverans, checksummeavvikelse, extra filer och att manifest skrivs sist. Ett separat offline-kontraktstest importerar den installerade Azure Storage Blob-SDK:n, kontrollerar att adaptern skapar SDK:ns ContentSettings och att BlobClient.upload_blob erbjuder **kwargs för SDK:ns upload-inställningar (SDK v12 exponerar inte alla som explicita signaturparametrar). Testet skriver ut exakt SDK-version. Ingen nätverksanslutning eller Azure-autentisering används.
 
-## Kvar före första Azure-testupload
+## Aktuell status efter OIDC-test #4
 
-1. **CI:** PR #1018 verifierade offline SDK-kontraktet. Den nya readback-regressionen och dess tester körs i den aktuella PR:n.
-2. **Container:** `lantmateriet-fastighetsdata` är skapad och portalverifierad som privat och tom 2026-12-06. Den tidigare inventeringen med nio containrar är en äldre ögonblicksbild; se kompletteringen i `LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md`.
-3. **Identitet:** appregistrering/service principal `skogskoll-lantmateriet` och federerad credential `lantmateriet-main` är skapade. Client ID `785588a0-e338-4040-a18f-3631fd2be2ba`, service principal Object ID `ef30cf06-9d72-49f9-b3f1-256882a442ba`.
-4. **RBAC:** custom role-specifikationen finns, men den är inte skapad/tilldelad. Container-IAM-inventeringen visar ännu ingen tilldelning till den nya service principalen. Kontrollera även ärvda behörigheter och exakt scope.
-5. **ABAC-condition:** `blobs/read` ger även `Blob.List`. Tilldelningen måste använda condition version `2.0` som nekar `Blob.List` men tillåter namngivna blob-read-anrop. Kontrollera att inga ärvda tilldelningar kringgår detta.
-6. **Workflow:** inget separat Lantmäteriet Azure OIDC-importworkflow finns ännu. Det ska vara manuellt utlöst, använda endast den separata identiteten, fail-closed om containern saknas och aldrig skapa/radera containern eller skriva över blobbar.
-7. **Azure-test:** efter RBAC-tilldelning krävs positivt test på målcontainern och negativa tester mot annan container. Testa först ett syntetiskt ZIP-objekt, verifiera serverns create-only-beteende och readback SHA-256, och radera inte testobjektet genom pipeline. Faktisk Azure-upload har inte godkänts eller genomförts i denna ändring.
+- **CI och lokal logik:** fake-client-tester och offline Azure SDK-kontraktstest är kopplade till `.github/workflows/lantmateriet-gpkg-tests.yml`. Koden verifierar create-only, idempotent retry, konflikt, readback av metadata/innehåll och manifest sist.
+- **Container och identitet:** privat container `lantmateriet-fastighetsdata`, dedikerad Entra-appregistrering `skogskoll-lantmateriet` och federerad credential `lantmateriet-main` är etablerade.
+- **RBAC/ABAC:** custom role `Skogsspan Lantmateriet Blob Writer` (ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`) är tilldelad service principal `ef30cf06-9d72-49f9-b3f1-256882a442ba` på exakt container-scope via assignment `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2`. Condition version `2.0` nekar `Blob.List`. Den direkta tilldelningsinventeringen hittade denna enda tilldelning; gruppbaserade/ärvda alternativa behörighetsvägar är inte fullständigt uteslutna.
+- **OIDC/read-only live-test:** GitHub Actions-körning [#4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47702664405) passerade OIDC-login, subscription, nekad containerenumerering, nekad Blob.List i målcontainern, nekad listning i annan container samt positiv read av syntetisk canary.
+- **Viktig återstående kontroll:** read-only-testet verifierade inte Blob write, SDK:ns faktiska create-only-condition på Azure-servern eller readback genom den riktiga adaptern. Det är nästa isolerade teststeg.
+- **Ingen produktionsimport:** inga av de 290 kommunpaketen har laddats upp genom denna adapter. Ingen produktionsworkflow eller kundpublicering är aktiverad.
 
-Ingen Azure-data har laddats upp genom adaptern. Ingen befintlig identitet eller rolltilldelning har ändrats. Readback behöver blob-read men inte Blob.List; ABAC-conditionen ovan är därför en förutsättning för att uppfylla avsedd minsta behörighet.
+## Nästa steg: isolerat syntetiskt create-only-test
 
+Ett separat manuellt workflow `.github/workflows/lantmateriet-azure-synthetic-upload-probe.yml` ska använda den dedikerade identiteten och skapa exakt två beständiga syntetiska blobbar per unikt workflow-run-ID: ett litet ZIP-paket och dess manifest. Det kör adaptern två gånger för att verifiera första create-only-publiceringen och identisk idempotent retry. Workflowet ska aldrig lista, skriva över eller radera objekt. Det kräver en explicit `confirm_synthetic_write=true`-bekräftelse. Workflowet får inte köras förrän användaren uttryckligen godkänt denna beständiga syntetiska Azure-write.
 
 ## Uppdatering 2026-12-06
 
@@ -45,3 +45,8 @@ Importadaptern verifierar nu även varje objekt som just har skapats i Azure inn
 Syntetiskt test täcker att den nya upload-vägen har rätt innehåll och kontrollmetadata. Detta är fortfarande endast fake-client-testning plus offline SDK-kontraktstest. Ingen verklig Azure Storage-upload eller server-side condition har verifierats. Readback kräver blob read-behörighet, vilket ingår i den föreslagna custom-rollen.
 
 **Aktuell pilotgräns:** ingen produktionsworkflow eller Azure-anslutning läggs till i denna ändring. OIDC-autentisering, custom role-tilldelning och positivt/negativt test av container-scope måste vara klara innan en Azure-testupload. Ingen befintlig originalblob skrivs över eller raderas.
+
+
+## Uppdatering efter OIDC-test #4 – förberedelse för write-probe
+
+OIDC- och read-only-behörighetskontrollerna är liveverifierade i körning #4. Den verkliga create-only-uploaden är ännu inte körd. Den separata write-proben är manuellt utlöst, kräver explicit bekräftelse och behåller sina två syntetiska objekt för audit; den gör ingen automatisk cleanup. Se workflowfilen och nästa steg ovan.

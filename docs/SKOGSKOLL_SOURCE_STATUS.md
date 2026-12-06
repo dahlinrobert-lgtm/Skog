@@ -1,3 +1,15 @@
+## 2026-12-06 – Lantmäteriet importadapter: write-probe förbereds, inte körd
+
+Den lokala create-only-adaptern har granskats mot den verifierade OIDC/read-only-identiteten. Den använder `overwrite=False`, kontrollerar lokala paket mot manifestets SHA-256/storlek, verifierar befintliga/nyskapade blobs med metadata och readback, och skriver manifest sist. Read-only Actions-run #4 är grön men bevisar inte Blob write eller Azure-serverns create-only-beteende.
+
+Kodgranskningen identifierade att adapterhashningen förutsatte `read()` på download-stream, medan Azure SDK:s `StorageStreamDownloader` även erbjuder chunkbaserad läsning. Hårdningsändringen lägger till stöd för `chunks()`, striktare relativa sökvägar, symlinkskydd och korrekt inventering av nästlade filer med namnet `manifest.json`. Syntetiska regressionstester läggs till.
+
+Ett separat manuellt workflow för syntetisk create-only-write och idempotent retry förbereds. Det skapar endast ett litet syntetiskt ZIP och ett manifest under unikt `deliveries/synthetic-run-<run_id>/`, använder den dedikerade identiteten och kräver explicit `confirm_synthetic_write=true`. Det utför ingen listning, delete, overwrite eller automatisk cleanup. **Workflowet är inte kört och ingen write har utförts.**
+
+290 kommunpaket, produktionsimport och kundpublicering är fortsatt utanför denna fas. Rättighetsvillkoren för LM2026/171968 ska fortsatt följas; OAPIF hålls separat.
+
+---
+
 ## 2026-12-06 – Lantmäteriet Azure OIDC/containerbehörighet liveverifierad
 
 Manuell GitHub Actions-körning [#4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47702664405) på `main` slutfördes med `success` efter merge av PR #1041. OIDC-login med den separata GitHub-secret-konfigurerade Lantmäteriet-identiteten och val av förväntad subscription passerade. Fyra Storage-prober passerade: containerenumerering nekades, `Blob.List` nekades i `lantmateriet-fastighetsdata`, bloblistning nekades i annan container (`metadata`), och läsning av den namngivna syntetiska blobben `__permission_probe__/oidc-canary.txt` lyckades.

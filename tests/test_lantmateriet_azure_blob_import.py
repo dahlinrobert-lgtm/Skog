@@ -195,5 +195,70 @@ class AzureBlobImportTests(unittest.TestCase):
         self.assertEqual(self.container.store, {})
 
 
+    def test_download_stream_supports_azure_chunks_api(self):
+        class ChunkDownloader:
+            def chunks(self):
+                yield b"chunk-one"
+                yield b"-chunk-two"
+        payload = b"chunk-one-chunk-two"
+        blob = self.container.get_blob_client("deliveries/x/chunks.zip")
+        blob.upload_blob(
+            payload,
+            overwrite=False,
+            metadata={
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "bytes": str(len(payload)),
+            },
+            content_settings={},
+        )
+        blob.download_blob = lambda: ChunkDownloader()
+        from scripts.lantmateriet_azure_blob_import import _verify_existing
+        _verify_existing(blob, hashlib.sha256(payload).hexdigest(), len(payload))
+
+    def test_noncanonical_and_unsafe_manifest_paths_rejected_before_upload(self):
+        for unsafe in ("packages//2580.zip", "packages/./2580.zip", "../outside.zip", "packages\\\\2580.zip", "C:/outside.zip"):
+            with self.subTest(path=unsafe):
+                root = self.make_delivery()
+                manifest_path = root / "manifest.json"
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                manifest["packages"][0]["file"] = unsafe
+                manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    publish_delivery(self.container, delivery_dir=root, delivery_id="delivery-20261206-a")
+                self.assertEqual(self.container.store, {})
+
+    def test_symlink_package_rejected_before_upload(self):
+        self.make_delivery()
+        outside = self.root.parent / f"{self.root.name}-outside.zip"
+        outside.write_bytes(b"outside")
+        package = self.root / "packages" / "2580.zip"
+        package.unlink()
+        package.symlink_to(outside)
+        manifest = {
+            "delivery_id": "delivery-20261206-a",
+            "status": "complete",
+            "complete": True,
+            "packages": [{
+                "file": "packages/2580.zip",
+                "bytes": len(b"outside"),
+                "sha256": hashlib.sha256(b"outside").hexdigest(),
+            }],
+        }
+        (self.root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        try:
+            with self.assertRaisesRegex(RuntimeError, "Symlinks"):
+                publish_delivery(self.container, delivery_dir=self.root, delivery_id="delivery-20261206-a")
+            self.assertEqual(self.container.store, {})
+        finally:
+            outside.unlink(missing_ok=True)
+
+    def test_nested_manifest_named_file_is_not_ignored_as_unlisted(self):
+        self.make_delivery()
+        (self.root / "packages" / "manifest.json").write_text("extra", encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "inventory differs"):
+            publish_delivery(self.container, delivery_dir=self.root, delivery_id="delivery-20261206-a")
+        self.assertEqual(self.container.store, {})
+
+
 if __name__ == "__main__":
     unittest.main()

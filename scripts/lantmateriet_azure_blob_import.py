@@ -17,23 +17,53 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def _safe_relative(value: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"Unsafe relative package path: {value!r}")
     path = PurePosixPath(value)
+    raw_parts = value.split("/")
     if (
-        not value
-        or path.is_absolute()
+        path.is_absolute()
         or "\\" in value
-        or any(part in ("", ".", "..") for part in path.parts)
+        or path.as_posix() != value
+        or any(part in ("", ".", "..") for part in raw_parts)
+        or any(":" in part or any(ord(char) < 32 for char in part) for part in raw_parts)
     ):
         raise ValueError(f"Unsafe relative package path: {value!r}")
-    return path.as_posix()
+    return value
 
 
-def _hash_stream(stream: BinaryIO) -> tuple[str, int]:
+def _resolve_package_path(root: Path, relative: str) -> Path:
+    """Resolve a manifest path while rejecting symlinks and root escapes."""
+    path = root.joinpath(*PurePosixPath(relative).parts)
+    current = root
+    for part in PurePosixPath(relative).parts:
+        current = current / part
+        if current.is_symlink():
+            raise RuntimeError(f"Symlinks are not allowed in delivery packages: {relative}")
+    resolved = path.resolve(strict=True)
+    if not resolved.is_relative_to(root):
+        raise RuntimeError(f"Package path escapes delivery directory: {relative}")
+    if not resolved.is_file():
+        raise RuntimeError(f"Manifest-listed package is not a regular file: {relative}")
+    return resolved
+
+
+def _hash_stream(stream: Any) -> tuple[str, int]:
+    """Hash a file-like stream or Azure StorageStreamDownloader incrementally."""
     digest = hashlib.sha256()
     size = 0
-    for chunk in iter(lambda: stream.read(CHUNK_SIZE), b""):
-        digest.update(chunk)
-        size += len(chunk)
+    read = getattr(stream, "read", None)
+    if callable(read):
+        for chunk in iter(lambda: read(CHUNK_SIZE), b""):
+            digest.update(chunk)
+            size += len(chunk)
+    else:
+        chunks = getattr(stream, "chunks", None)
+        if not callable(chunks):
+            raise TypeError("Blob download stream must expose read() or chunks()")
+        for chunk in chunks():
+            digest.update(chunk)
+            size += len(chunk)
     return digest.hexdigest(), size
 
 
@@ -84,8 +114,7 @@ def upload_file_create_only(
     source = local_path.resolve()
     if not source.is_file():
         raise FileNotFoundError(source)
-    if not blob_name or blob_name.startswith("/") or ".." in PurePosixPath(blob_name).parts:
-        raise ValueError("Unsafe blob name")
+    _safe_relative(blob_name)
     expected_sha, expected_bytes = hash_file(source)
     blob = container_client.get_blob_client(blob_name)
     safe_metadata = {str(k).lower(): str(v) for k, v in metadata.items()}
@@ -129,8 +158,8 @@ def publish_delivery(
         raise ValueError("delivery_id must be a safe token")
     root = delivery_dir.resolve()
     manifest_path = root / "manifest.json"
-    if not root.is_dir() or not manifest_path.is_file():
-        raise RuntimeError("Delivery directory and manifest.json are required")
+    if not root.is_dir() or manifest_path.is_symlink() or not manifest_path.is_file():
+        raise RuntimeError("Delivery directory and a regular manifest.json are required")
     raw_manifest = manifest_path.read_bytes()
     manifest = json.loads(raw_manifest.decode("utf-8-sig"))
     if not isinstance(manifest, dict) or manifest.get("status") != "complete" or manifest.get("complete") is not True:
@@ -145,26 +174,35 @@ def publish_delivery(
     for item in packages:
         if not isinstance(item, dict):
             raise RuntimeError("Invalid package inventory entry")
-        relative = _safe_relative(str(item.get("file") or ""))
+        relative_value = item.get("file")
+        relative = _safe_relative(relative_value)
         if relative == "manifest.json" or relative in inventory:
             raise RuntimeError(f"Duplicate or reserved package path: {relative}")
         expected_bytes = item.get("bytes")
         expected_sha = item.get("sha256")
-        if not isinstance(expected_bytes, int) or expected_bytes < 0 or not SHA256.fullmatch(str(expected_sha or "")):
+        if (
+            not isinstance(expected_bytes, int)
+            or isinstance(expected_bytes, bool)
+            or expected_bytes < 0
+            or not isinstance(expected_sha, str)
+            or not SHA256.fullmatch(expected_sha)
+        ):
             raise RuntimeError(f"Invalid size or SHA-256 for {relative}")
-        path = root.joinpath(*PurePosixPath(relative).parts)
-        if not path.is_file():
-            raise RuntimeError(f"Manifest-listed package is missing: {relative}")
+        try:
+            path = _resolve_package_path(root, relative)
+        except FileNotFoundError as error:
+            raise RuntimeError(f"Manifest-listed package is missing: {relative}") from error
         actual_sha, actual_bytes = hash_file(path)
         if actual_sha != expected_sha or actual_bytes != expected_bytes:
             raise RuntimeError(f"Local package integrity mismatch: {relative}")
         inventory[relative] = path
 
-    actual_files = {
-        path.relative_to(root).as_posix()
-        for path in root.rglob("*")
-        if path.is_file() and path.name != "manifest.json"
-    }
+    actual_files: set[str] = set()
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise RuntimeError(f"Symlinks are not allowed in delivery directory: {path.relative_to(root)}")
+        if path.is_file() and path != manifest_path:
+            actual_files.add(path.relative_to(root).as_posix())
     if actual_files != set(inventory):
         raise RuntimeError("Local delivery file inventory differs from manifest")
 
