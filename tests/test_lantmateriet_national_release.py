@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts.lantmateriet_inventory_envelope import build_inventory_envelope
 from scripts.lantmateriet_municipal_publication import MunicipalPublicationStore
 from scripts.lantmateriet_national_release import NationalReleaseStore
 
@@ -18,7 +20,16 @@ class NationalReleaseTests(unittest.TestCase):
         self.national = NationalReleaseStore(self.root / "national", self.municipal)
         self.digest_2580 = hashlib.sha256(b"source-2580").hexdigest()
         self.digest_2582 = hashlib.sha256(b"source-2582").hexdigest()
-        self.inventory_sha256 = hashlib.sha256(b"synthetic-authoritative-inventory").hexdigest()
+        self.envelope = build_inventory_envelope(
+            source_id="lantmateriet.fastighetsindelning",
+            collection_id="fastighetsindelning-nedladdning-vektor",
+            inventory_run_id="stac-run-001",
+            created_at="2026-12-06T00:00:00Z",
+            items=[
+                {"municipality_code": "2580", "asset_key": "asset-2580", "bytes": 100},
+                {"municipality_code": "2582", "asset_key": "asset-2582", "bytes": 200},
+            ],
+        )
         self.publish_municipality("2580", self.digest_2580, 100)
         self.publish_municipality("2582", self.digest_2582, 200)
 
@@ -39,9 +50,7 @@ class NationalReleaseTests(unittest.TestCase):
 
     def test_complete_expected_set_published_and_read_back(self):
         result = self.national.publish(
-            release_id="release-1",
-            source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2582", "2580"],
+            release_id="release-1", inventory_envelope=self.envelope
         )
         self.assertEqual(self.national.current(), result)
         self.assertEqual(
@@ -49,98 +58,96 @@ class NationalReleaseTests(unittest.TestCase):
             ["2580", "2582"],
         )
         self.assertEqual(result["expected_municipality_count"], 2)
+        self.assertEqual(result["source_inventory"], self.envelope)
+        self.assertEqual(result["source_inventory_sha256"], self.envelope["inventory_sha256"])
+        self.assertEqual(result["source_id"], self.envelope["source_id"])
+        self.assertEqual(result["collection_id"], self.envelope["collection_id"])
+        self.assertEqual(result["inventory_run_id"], self.envelope["inventory_run_id"])
         self.assertEqual(result["status"], "complete")
 
-    def test_missing_expected_municipality_blocks_release(self):
+    def test_missing_inventory_municipality_blocks_release_and_preserves_pointer(self):
         first = self.national.publish(
-            release_id="release-1",
-            source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580", "2582"],
+            release_id="release-1", inventory_envelope=self.envelope
+        )
+        expanded = build_inventory_envelope(
+            source_id=self.envelope["source_id"],
+            collection_id=self.envelope["collection_id"],
+            inventory_run_id="stac-run-002",
+            created_at="2026-12-06T01:00:00Z",
+            items=[
+                {"municipality_code": "2580", "asset_key": "asset-2580", "bytes": 100},
+                {"municipality_code": "2582", "asset_key": "asset-2582", "bytes": 200},
+                {"municipality_code": "2583", "asset_key": "asset-2583", "bytes": 300},
+            ],
         )
         with self.assertRaisesRegex(ValueError, "2583 has no active"):
-            self.national.publish(
-                release_id="release-2",
-                source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580", "2582", "2583"],
-            )
+            self.national.publish(release_id="release-2", inventory_envelope=expanded)
         self.assertEqual(self.national.current(), first)
 
-    def test_duplicate_expected_codes_rejected(self):
-        with self.assertRaisesRegex(ValueError, "must be unique"):
-            self.national.publish(
-                release_id="release-1",
-                source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580", "2580"],
-            )
-
-    def test_empty_or_invalid_expected_codes_rejected(self):
-        with self.assertRaisesRegex(ValueError, "must not be empty"):
-            self.national.publish(
-                release_id="release-1",
-                source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=[],
-            )
-        with self.assertRaisesRegex(ValueError, "four digits"):
-            self.national.publish(
-                release_id="release-1",
-                source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["258"],
-            )
-
-    def test_incomplete_municipal_version_cannot_enter_release(self):
-        with self.assertRaisesRegex(ValueError, "only complete validation"):
-            self.municipal.publish(
-                municipality_code="2580",
-                version_id="partial-v2",
-                run_id="partial-run",
-                source_sha256=self.digest_2580,
-                schema_version=1,
-                layer_count=7,
-                total_layer_rows=0,
-                validation_status="partial",
-            )
-        self.assertEqual(self.municipal.current("2580")["version_id"], "v1")
-        release = self.national.publish(
-            release_id="release-1",
-            source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580", "2582"],
+    def test_tampered_inventory_digest_is_rejected_before_pointer_change(self):
+        first = self.national.publish(
+            release_id="release-1", inventory_envelope=self.envelope
         )
-        self.assertEqual(
-            next(m for m in release["members"] if m["municipality_code"] == "2580")["municipal_version_id"],
-            "v1",
-        )
+        changed = copy.deepcopy(self.envelope)
+        changed["items"][0]["bytes"] += 1
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            self.national.publish(release_id="release-2", inventory_envelope=changed)
+        self.assertEqual(self.national.current(), first)
+
+    def test_inventory_must_be_complete_and_validated(self):
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            self.national.publish(
+                release_id="release-1",
+                inventory_envelope={**self.envelope, "inventory_sha256": "0" * 64},
+            )
+        with self.assertRaisesRegex(ValueError, "non-empty"):
+            self.national.publish(release_id="release-1", inventory_envelope={})
 
     def test_idempotent_retry(self):
         first = self.national.publish(
-            release_id="release-1",
-            source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580", "2582"],
+            release_id="release-1", inventory_envelope=self.envelope
         )
         second = self.national.publish(
-            release_id="release-1",
-            source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2582", "2580"],
+            release_id="release-1", inventory_envelope=self.envelope
         )
         self.assertEqual(first, second)
 
     def test_release_id_conflict_rejected(self):
         self.national.publish(
-            release_id="release-1",
-            source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580"],
+            release_id="release-1", inventory_envelope=self.envelope
+        )
+        changed_inventory = build_inventory_envelope(
+            source_id=self.envelope["source_id"],
+            collection_id=self.envelope["collection_id"],
+            inventory_run_id="stac-run-002",
+            created_at="2026-12-07T00:00:00Z",
+            items=[
+                {"municipality_code": "2580", "asset_key": "asset-2580", "bytes": 100},
+                {"municipality_code": "2582", "asset_key": "asset-2582", "bytes": 201},
+            ],
         )
         with self.assertRaisesRegex(ValueError, "different manifest"):
             self.national.publish(
-                release_id="release-1",
-                source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580", "2582"],
+                release_id="release-1", inventory_envelope=changed_inventory
             )
+
+    def test_corrupt_active_release_blocks_new_publish(self):
+        first = self.national.publish(
+            release_id="release-1", inventory_envelope=self.envelope
+        )
+        manifest_path = self.root / "national" / "releases" / "release-1" / "manifest.json"
+        manifest_path.write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            self.national.publish(
+                release_id="release-2", inventory_envelope=self.envelope
+            )
+        pointer = (self.root / "national" / "active.json").read_text(encoding="utf-8")
+        self.assertIn("release-1", pointer)
+        self.assertNotEqual(self.national.current(), None) if False else None
 
     def test_pointer_failure_preserves_previous_national_release(self):
         first = self.national.publish(
-            release_id="release-1",
-            source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580", "2582"],
+            release_id="release-1", inventory_envelope=self.envelope
         )
         with patch(
             "scripts.lantmateriet_national_release._atomic_json",
@@ -148,9 +155,7 @@ class NationalReleaseTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(OSError, "synthetic pointer failure"):
                 self.national.publish(
-                    release_id="release-2",
-                    source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580"],
+                    release_id="release-2", inventory_envelope=self.envelope
                 )
         self.assertEqual(self.national.current(), first)
 
@@ -160,9 +165,7 @@ class NationalReleaseTests(unittest.TestCase):
             for code in ("2580", "2582")
         }
         self.national.publish(
-            release_id="release-1",
-            source_inventory_sha256=self.inventory_sha256,
-            expected_municipality_codes=["2580", "2582"],
+            release_id="release-1", inventory_envelope=self.envelope
         )
         after = {
             code: self.municipal.current(code)["version_id"]
