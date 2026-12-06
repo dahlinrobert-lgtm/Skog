@@ -396,3 +396,10 @@ Ingen RBAC-tilldelning, blobdata eller workflowkonfiguration har ändrats. Fasti
 ## 2026-12-06 – föreslagen separat Lantmäteriet-roll
 
 En separat custom role-definition och dess begränsningar finns i `azure/roles/lantmateriet-blob-writer-role.json` och `docs/LANTMATERIET_CUSTOM_BLOB_ROLE_2026-12-06.md`. Förslaget ger endast blob read/write DataActions, saknar container-management och delete/move, och ska tilldelas endast på container-scope `lantmateriet-fastighetsdata`. Rollen är inte skapad eller tilldelad. Blob write kan fortfarande skriva över; importadaptern måste därför använda create-only-villkor, unika namn och verifierad readback. Ingen Azure-konfiguration har ändrats.
+
+
+## 2026-12-06 – korrigering: Lantmäteriet-containern är inte skapad
+
+Den tidigare formuleringen att containern redan är provisionerad var felaktig. Den auktoritativa portalinventeringen i `docs/LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md` visar nio containrar och ingen `lantmateriet-fastighetsdata`. Även `docs/LANTMATERIET_AZURE_CONTAINER_DESIGN_2026-12-06.md` anger uttryckligen att containern är föreslagen och inte skapad.
+
+Följaktligen är custom-rollen i `azure/roles/lantmateriet-blob-writer-role.json` endast en rollspecifikation. Den får inte tilldelas innan containern har skapats som en separat, uttryckligen godkänd infrastrukturåtgärd. Importworkflow ska inte skapa containern och ska fail-closed om den saknas. Ingen Azure-resurs eller RBAC-tilldelning ändras genom denna dokumentationskorrigering.
