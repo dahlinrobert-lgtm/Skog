@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
       probe_blob_name:
-        description: Optional existing synthetic canary blob under __permission_probe__/ to verify positive blob read
+        description: Existing synthetic canary blob under __permission_probe__/ to verify positive blob read
         required: true
         type: string
 
@@ -87,11 +87,7 @@ jobs:
             echo "Expected authorization denial: $label"
           }
 
-          expect_permission_denied target_container_list             az storage container list \
-              --account-name "$STORAGE_ACCOUNT" \
-              --auth-mode login \
-              --only-show-errors \
-              --output json
+          expect_permission_denied target_container_list az storage container list --account-name "$STORAGE_ACCOUNT" --auth-mode login --only-show-errors --output json
 
       - name: Verify Blob.List is denied in the target container
         shell: bash
