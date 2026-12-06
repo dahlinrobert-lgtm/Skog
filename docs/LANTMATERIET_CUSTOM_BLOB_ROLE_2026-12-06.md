@@ -71,7 +71,7 @@ Containern `lantmateriet-fastighetsdata` skapades separat och portalverifierades
 
 - Den granskade importadaptern behöver endast skapa blobbar samt läsa blobegenskaper och innehåll för readback/idempotent retry. Den använder inte container- eller blob-listning. Eftersom `blobs/read` också ger `Blob.List` måste list-suboperationen nekas med ABAC-conditionen ovan.
 - Containern är redan provisionerad privat. Skapa och validera roll-definitionen; tilldela den endast på container-scope efter kontroll av resurs-ID och ärvda tilldelningar.
-- Bygg importadaptern och tester för create-only, idempotent retry, konflikt, readback-hash och ofullständig körning.
+- Importadaptern och syntetiska tester för create-only, idempotent retry, konflikt, readback-hash och ofullständig körning är implementerade och mergade via PR #1033.
 - Bygg separat manuellt utlöst GitHub Actions-workflow med OIDC för appens Client ID `785588a0-e338-4040-a18f-3631fd2be2ba` och tenant `1aca8cf3-88c0-4883-8e34-7ef391fec619`. Använd inga client secrets.
 - Testa positiv åtkomst endast i Lantmäteriet-containern och negativa försök mot andra containrar innan produktionsimport.
 
