@@ -98,6 +98,10 @@ def upload_file_create_only(
                 metadata=safe_metadata,
                 content_settings=_content_settings(content_type),
             )
+        # Verify the newly created remote object before reporting success.
+        # Azure Blob Storage is strongly consistent; readback failure must stop
+        # publication, leaving only an unreferenced object for an idempotent retry.
+        _verify_existing(blob, expected_sha, expected_bytes)
         return True
     except Exception as error:
         if not _is_already_exists(error):
@@ -192,6 +196,7 @@ def publish_delivery(
             content_settings=_content_settings("application/json"),
         )
         manifest_created = True
+        _verify_existing(manifest_blob, manifest_sha, len(raw_manifest))
     except Exception as error:
         if not _is_already_exists(error):
             raise
