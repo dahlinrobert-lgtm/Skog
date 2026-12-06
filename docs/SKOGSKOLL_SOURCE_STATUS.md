@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet Azure RBAC: custom role skapad, assignment återstår
+
+Cloud Shell-utskriften visar att custom role definition `Skogsspan Lantmateriet Blob Writer` skapades med ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`. Den har endast DataActions för blob read/write och inga Actions, NotActions eller NotDataActions. Försöket att skapa rolltilldelningen avbröts av interaktiv Bash (`bash: !: event not found`) innan Azure CLI kunde skicka villkoret; ingen ny role assignment är därför verifierad. CLI-varningen om condition-version är ett följdfel från att condition-argumentet inte kom fram.
+
+Nästa steg är att stänga av Bash history expansion (`set +H`), inventera eventuella befintliga tilldelningar och skapa den container-scope-tilldelningen för principal `ef30cf06-9d72-49f9-b3f1-256882a442ba` med ABAC condition version `2.0` som nekar `Blob.List`. Kontrollera därefter live-rolltilldelningen och övriga direkta/ärvda behörigheter. Read-only OIDC-testet är ännu inte kört; syntetisk canary saknas och får inte skrivas utan separat uttryckligt godkännande. Ingen ZIP-/originaldata har laddats upp.
+
+---
+
 ## 2026-12-06 – Lantmäteriet Fastighetsindelning Nedladdning: rättighet och Azure-pilotstatus
 
 - Beslut LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och den ansökta kommersiella kart-/analystjänsten med Azure Blob Storage i Sweden Central/LRS. Se `docs/rights-and-restrictions-matrix.md` för beslutets avgränsningar och villkor.
