@@ -5138,3 +5138,7 @@ Ingen nedladdning, Azure-write, containerprovisionering eller kundpublicering ha
 Autentiserat STAC-smoketest #3 lyckades och verifierade collectionmetadata för `fastighetsindelning`. Körningen läste inte items/assets och utförde inga nedladdningar eller Azure-skrivningar.
 
 PR #1027 introducerar ett separat manuellt read-only workflow för komplett item-pagination och assetmetadata. Det är ännu inte mergat eller livekört. Item-ID:n har inte verifierats som kommunkoder och kommunpaketens täckning mot 290 kommuner är därför fortfarande okänd. Ingen slutsats om saknade kommunpaket får dras innan hela paginationkedjan har lästs och identifieringssemantiken verifierats.
+
+## 2026-12-06 – Lantmäteriet STAC: första item-inventory-försöket
+
+Den första manuella körningen #1 ([run 47672221850](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47672221850)) misslyckades före STAC-anrop på grund av felaktig Python-importväg (`ModuleNotFoundError: No module named 'scripts'`). Därmed finns ännu inget live itemresultat. Ingen itemmetadata lästes, inga assetfiler hämtades och ingen Azure-write utfördes. Importstarten korrigeras i separat PR och måste verifieras med ny manuell körning.
