@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet STAC: coverage audit integrerad i main
+
+PR [#1029](https://github.com/dahlinrobert-lgtm/Skog/pull/1029) är mergad i `main` (merge commit `5a91f4f284fc300a8c5146b60888449b568eb6c9`). Den återanvändbara read-only-auditen jämför STAC item-ID:n med den versionerade SCB 2026-listan och redovisar kodtäckning, avvikelser, assetantal och känd metadatafilstorlek.
+
+Alla fyra post-merge-kontroller passerade: Snapshot storage #847, Lantmäteriet GeoPackage validation #95, customer UI #1046 och regional monitoring #710. Efter-merge-livekörning av det manuella item-inventory-workflowet återstår. Starta workflowet manuellt på `main` och kontrollera att loggen rapporterar exakt SCB-täckning; den tidigare liveinventeringen #2 (290/290) är referensevidens, inte en körning av den nya auditen.
+
+Inventeringen är read-only: inga ZIP-filer laddas ned, inga GeoPackage-features läses och ingen Azure-write görs. STAC-metadata och teknisk åtkomst fastställer inte kommersiell lagrings- eller kundvisningsrätt.
+
 ## 2026-12-06 – komplettering: officiell rolldefinition för Storage Blob Data Contributor
 
 Microsoft Learn listar följande behörigheter för inbyggda rollen `Storage Blob Data Contributor` (RoleDefinitionId `ba92f5b4-2d11-453d-a403-e96b0029c9fe`):
