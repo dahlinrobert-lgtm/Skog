@@ -18,11 +18,11 @@ python -m pip install -r requirements-lantmateriet-azure.txt
 python -m unittest tests.test_lantmateriet_azure_blob_import -v
 ```
 
-Tester använder en lokal fake-container och syntetiska bytes. De täcker create-only, identisk retry, konflikt med befintligt objekt, partial leverans, checksummeavvikelse, extra filer och att manifest skrivs sist. Ett separat offline-kontraktstest importerar den installerade Azure Storage Blob-SDK:n, kontrollerar att adaptern skapar SDK:ns ContentSettings och att BlobClient.upload_blob har parametrarna adaptern använder. Testet skriver ut exakt SDK-version. Ingen nätverksanslutning eller Azure-autentisering används.
+Tester använder en lokal fake-container och syntetiska bytes. De täcker create-only, identisk retry, konflikt med befintligt objekt, partial leverans, checksummeavvikelse, extra filer och att manifest skrivs sist. Ett separat offline-kontraktstest importerar den installerade Azure Storage Blob-SDK:n, kontrollerar att adaptern skapar SDK:ns ContentSettings och att BlobClient.upload_blob erbjuder **kwargs för SDK:ns upload-inställningar (SDK v12 exponerar inte alla som explicita signaturparametrar). Testet skriver ut exakt SDK-version. Ingen nätverksanslutning eller Azure-autentisering används.
 
 ## Kvar före Azure
 
-1. Låt CI köra adaptertesterna och granska resultatet.
+1. Låt CI köra adaptertesterna och granska resultatet. Ett tidigare explicit signaturantagande i SDK-kontraktstestet korrigeras i PR #1018.
 2. SDK-klass-/signaturkompatibilitet kontrolleras offline i CI. Verifiera därefter faktisk villkorad create-only-uppladdning mot en isolerad Azure-testresurs först efter separat uttryckligt godkännande.
 3. Provisionera `lantmateriet-fastighetsdata` separat efter uttryckligt godkännande.
 4. Skapa/tilldela custom role på exakt container-scope efter kontroll av resurs-ID.
