@@ -37,14 +37,21 @@ Om en blob med samma namn redan finns ska körningen verifiera om den har identi
 
 ## Varför ingen container-listning eller container-management behövs
 
-Containern är redan provisionerad och privat enligt portalunderlaget. Workflow ska adressera det kända containernamnet direkt. Den ska inte lista hela Storage Account, skapa containern, ändra properties eller radera test-/produktionsblobbar.
+Containern är **inte skapad** enligt portalinventeringen 2026-12-06. Den är en planerad målresurs. Skapandet ska ske som en separat, uttryckligen godkänd infrastrukturåtgärd. Importworkflow ska adressera det fasta containernamnet och fail-closed om den saknas; den får inte skapa containern, lista hela Storage Account, ändra container properties eller radera test-/produktionsblobbar.
 
 ## Vad som återstår före tilldelning
 
 - Bekräfta att den tänkta importadaptern endast behöver upload, readback och eventuellt blob-listning. Om den behöver listning ska den exakta DataAction verifieras separat innan rollen ändras.
-- Skapa och validera roll-definitionen i Azure med read-only förhandskontroll; tilldela den inte ännu.
+- Provisionera först den privata containern genom separat godkänd Azure-åtgärd. Skapa och validera därefter roll-definitionen; tilldela den endast på container-scope efter kontroll av resurs-ID.
 - Bygg importadaptern och tester för create-only, idempotent retry, konflikt, readback-hash och ofullständig körning.
 - Bygg separat manuellt utlöst GitHub Actions-workflow med OIDC för appens Client ID `785588a0-e338-4040-a18f-3631fd2be2ba` och tenant `1aca8cf3-88c0-4883-8e34-7ef391fec619`. Använd inga client secrets.
 - Testa positiv åtkomst endast i Lantmäteriet-containern och negativa försök mot andra containrar innan produktionsimport.
 
 Ingen Azure-roll har skapats eller tilldelats. Ingen OIDC-credential, GitHub secret/variable, workflow, container eller blobdata har ändrats. Fastighetsindelning Direkt/OAPIF hålls separat.
+
+
+## 2026-12-06 – korrigering: Lantmäteriet-containern är inte skapad
+
+Den tidigare formuleringen att containern redan är provisionerad var felaktig. Den auktoritativa portalinventeringen i `docs/LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md` visar nio containrar och ingen `lantmateriet-fastighetsdata`. Även `docs/LANTMATERIET_AZURE_CONTAINER_DESIGN_2026-12-06.md` anger uttryckligen att containern är föreslagen och inte skapad.
+
+Följaktligen är custom-rollen i `azure/roles/lantmateriet-blob-writer-role.json` endast en rollspecifikation. Den får inte tilldelas innan containern har skapats som en separat, uttryckligen godkänd infrastrukturåtgärd. Importworkflow ska inte skapa containern och ska fail-closed om den saknas. Ingen Azure-resurs eller RBAC-tilldelning ändras genom denna dokumentationskorrigering.
