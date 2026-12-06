@@ -5053,3 +5053,10 @@ scripts/resolve_lantmateriet_property.py ger ett read-only uppslag i uttrycklige
 ## Lantmäteriet – fastighetsresolverpilot (PR #990 mergad)
 
 Read-only resolver finns i scripts/resolve_lantmateriet_property.py. Den använder kommunkod/trakt/block/enhet för exakt kandidatgenerering och registerenhetsreferens för att expandera samtliga kopplade representationer i yta-, punkt- och linjelagren. Paket, arkiv-SHA-256, lager och FID bevaras för varje källfeature. Flera kandidater redovisas som tvetydiga och kräver explicit val; originalfeatures slås inte samman eller dedupliceras. PR #990 är mergad och dess tre CI-checks passerade. Sex syntetiska tester samt read-only-verifiering mot 17 manifestverifierade kommunpaket är dokumenterade. Funktionen är inte en nationell officiell beteckningsparser eller kundfunktion. Ingen geometri läses, ingen import eller Azure-write sker och kommersiell rättighets-/kundvisningsgrind kvarstår.
+
+
+## 2026-12-06 – korrigering: Lantmäteriet-containern är inte skapad
+
+Den tidigare formuleringen att containern redan är provisionerad var felaktig. Den auktoritativa portalinventeringen i `docs/LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md` visar nio containrar och ingen `lantmateriet-fastighetsdata`. Även `docs/LANTMATERIET_AZURE_CONTAINER_DESIGN_2026-12-06.md` anger uttryckligen att containern är föreslagen och inte skapad.
+
+Följaktligen är custom-rollen i `azure/roles/lantmateriet-blob-writer-role.json` endast en rollspecifikation. Den får inte tilldelas innan containern har skapats som en separat, uttryckligen godkänd infrastrukturåtgärd. Importworkflow ska inte skapa containern och ska fail-closed om den saknas. Ingen Azure-resurs eller RBAC-tilldelning ändras genom denna dokumentationskorrigering.

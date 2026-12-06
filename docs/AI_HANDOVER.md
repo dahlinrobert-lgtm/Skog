@@ -5376,3 +5376,10 @@ Båda filerna saknades i main före återställningen och finns nu som oföränd
 - Read-only-verifiering mot 17 kommunpaket: samtliga klarade manifeststorlek/SHA-256, ZIP CRC och exakt ett GeoPackage. Exempel: 0114/SKÄLBY/1/430 gav en representation; 0114/ANTUNA/2/1 gav två separata representationer.
 - PR #990 ändrade sju filer inklusive resolver, tester, CI och dokumentation. Ingen geometri läses, ingen import/Azure-write, grannrelationsberäkning, gallring, kundpublicering eller kommersiell aktivering har skett.
 - **Nästa konkreta steg:** granska resolverns resultatkontrakt mot kommande flerfastighetsbehov och designa en read-only API-prototyp som tar en lista av fastighetsbeteckningar, returnerar alla kandidater/representationer och explicit ambiguity status. Separera fortfarande teknisk åtkomst från kommersiell rätt och kundvisning. Ingen nationell resolvergaranti eller beteckningsparser är etablerad.
+
+
+## 2026-12-06 – korrigering: Lantmäteriet-containern är inte skapad
+
+Den tidigare formuleringen att containern redan är provisionerad var felaktig. Den auktoritativa portalinventeringen i `docs/LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md` visar nio containrar och ingen `lantmateriet-fastighetsdata`. Även `docs/LANTMATERIET_AZURE_CONTAINER_DESIGN_2026-12-06.md` anger uttryckligen att containern är föreslagen och inte skapad.
+
+Följaktligen är custom-rollen i `azure/roles/lantmateriet-blob-writer-role.json` endast en rollspecifikation. Den får inte tilldelas innan containern har skapats som en separat, uttryckligen godkänd infrastrukturåtgärd. Importworkflow ska inte skapa containern och ska fail-closed om den saknas. Ingen Azure-resurs eller RBAC-tilldelning ändras genom denna dokumentationskorrigering.
