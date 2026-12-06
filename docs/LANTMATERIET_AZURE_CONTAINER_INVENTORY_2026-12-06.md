@@ -33,3 +33,12 @@ Innan skapande eller uppladdning ska vi:
 4. besluta om retention/versionering/immutability utifrån beslutet LM2026/171968 och GDPR-minimering.
 
 Ingen behållare har skapats och inga befintliga behållare, behörigheter eller data har ändrats. Skärmbilden visar namn, senast ändrad, anonym åtkomst och status, men inte innehåll, RBAC/ACL, brandväggsregler eller fullständiga ändamål. OAPIF/Fastighetsindelning Direkt är fortsatt separat och omfattas inte av detta beslut.
+
+
+## Komplettering 2026-12-06 – efterföljande containerprovisionering
+
+Den ursprungliga tabellen ovan är en ögonblicksbild före skapandet och ska inte användas som aktuell containerlista. En senare Azure Portal-vy dokumenterad i `LANTMATERIET_AZURE_CONTAINER_DESIGN_2026-12-06.md` visar totalt tio containrar och att `lantmateriet-fastighetsdata` skapades 2026-12-06 11:13:56. Den nya containern visas som **Privat** och innehöll 0 objekt vid kontrollen.
+
+Efterföljande IAM-vy dokumenterad i `LANTMATERIET_CONTAINER_IAM_INVENTORY_2026-12-06.md` visar två ärvda tilldelningar: prenumerationsägare och `skogskoll-github-actions` med Storage Blob Data Contributor från överordnad resurs. Den separata service principalen `skogskoll-lantmateriet` saknar ännu egen synlig container-scope-tilldelning. Detta behöver verifieras på nytt före RBAC-ändring eller testupload.
+
+Ingen blobdata laddades upp genom containerprovisioneringen. Ingen custom role har tilldelats.

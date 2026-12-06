@@ -1,3 +1,15 @@
+## 2026-12-06 – Lantmäteriet: Azure-importpilot förbereds (PR #1033 öppen)
+
+- Rättighetsunderlaget för Fastighetsindelning Nedladdning, vektor, ärende LM2026/171968, är dokumenterat i `docs/rights-and-restrictions-matrix.md`: bifall för den beskrivna kommersiella kart-/analystjänsten och den angivna Azure-miljön Sweden Central/LRS. Följ CC BY 4.0-attribution och behandla personuppgifter endast för godkänt ändamål och nödvändig omfattning. Rådata får inte erbjudas som fristående nedladdningsprodukt eller vidareförsäljas. OAPIF är separat.
+- Den privata containern `lantmateriet-fastighetsdata` är skapad och portalverifierad tom. Den tidigare nio-containersinventeringen är en historisk ögonblicksbild; se kompletteringen i `docs/LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md`.
+- Appregistrering/service principal `skogskoll-lantmateriet` och federerad credential `lantmateriet-main` är skapade. Client ID `785588a0-e338-4040-a18f-3631fd2be2ba`; service principal Object ID `ef30cf06-9d72-49f9-b3f1-256882a442ba`; tenant `1aca8cf3-88c0-4883-8e34-7ef391fec619`.
+- Container-IAM-inventeringen visar ännu ingen egen rolltilldelning för denna service principal. Den föreslagna customrollen med Blob read/write men utan list/delete/move är endast en JSON-specifikation; den är inte skapad eller tilldelad. Ingen separat Azure-importworkflow finns.
+- PR [#1033](https://github.com/dahlinrobert-lgtm/Skog/pull/1033) lägger till readback-verifiering av nyss skapade paket och manifest: metadata, byteantal och SHA-256 jämförs med källan innan publicering. Syntetiska tester kontrollerar readback, mismatch fail-closed och att ofullständiga/orphan-objekt inte raderas. PR är öppen; Lantmäteriet QA run 47688706688 och Snapshot storage run 47688706675 är fortfarande under behandling vid noteringstillfället.
+- Ingen Azure-upload, tokenutväxling, RBAC-ändring eller kundpublicering har utförts. Readback-kod och SDK-kontrakt är ännu inte verifierade mot Azure Storage-servern.
+- **Nästa steg:** invänta PR #1033 CI. Efter merge: kontrollera aktuell container-IAM och ärvda behörigheter, skapa/tilldela den validerade customrollen endast på container-scope, och förbered separata positiva/negativa OIDC-åtkomsttester. Genomför inte syntetisk Azure-write eller verklig ZIP-upload förrän användaren uttryckligen godkänt testskrivning och testobjektets beständiga plats.
+
+---
+
 ## 2026-12-06 – Lantmäteriet STAC coverage audit: PR #1029 mergad och CI verifierad
 
 - PR [#1029](https://github.com/dahlinrobert-lgtm/Skog/pull/1029) är mergad till `main`, merge commit `5a91f4f284fc300a8c5146b60888449b568eb6c9`.

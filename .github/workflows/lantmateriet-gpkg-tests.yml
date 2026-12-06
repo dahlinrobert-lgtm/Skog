@@ -54,6 +54,10 @@ on:
       - "data-platform/reference/municipality_codes_scb_2026.csv"
       - "scripts/lantmateriet_stac_auth_smoke.py"
       - "tests/test_lantmateriet_stac_auth_smoke.py"
+      - "scripts/lantmateriet_azure_blob_import.py"
+      - "tests/test_lantmateriet_azure_blob_import.py"
+      - "requirements-lantmateriet-azure.txt"
+      - "docs/LANTMATERIET_AZURE_IMPORT_ADAPTER.md"
       - ".github/workflows/lantmateriet-gpkg-tests.yml"
 
 jobs:
