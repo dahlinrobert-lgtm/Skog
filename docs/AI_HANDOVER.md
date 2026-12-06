@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet: korrigering efter CI-fel i nationell release (PR #1047)
+
+- CI-körningarna GeoPackage validation #109 och Snapshot storage #857 på head `59ad3578a1d412aabbb65107b399f5b1a56b6ef9` hittade samma rotorsak i den nya `scripts/lantmateriet_national_release.py`: active-pointerns JSON-radbrytning skrevs som bokstavliga `\\n`-tecken i stället för en radbrytning. Efterföljande `json.loads(active.json)` gav `JSONDecodeError: Extra data`.
+- Samma körningar visade ett testkontraktsfel: tomt envelope avvisas först med `invalid source_id`, men testet förväntade `non-empty`. Testförväntningen är justerad till validerarens faktiska kontrakt.
+- CI-loggen visar att GeoPackage-jobbets övriga setup/beroendeinstallation passerade; Snapshot storage körde 668 tester och hade 8 fel/failures i den nya release-testsviten, där huvudparten följde av ogiltigt active.json.
+- Korrigeringarna är gjorda på PR-branch och behöver ny CI-körning. De har inte mergats.
+- Ingen Azure-write, källdataimport, kundpublicering eller ändring av aktiv produktionsrelease har utförts.
+
 ## 2026-12-06 – Lantmäteriet: nationell release binds till inventory-envelope (PR under arbete)
 
 - Efter merge av PR #1046 (merge commit `3559f3af8bd6507647fbe82900fbb83eaee61084`) kopplas den lokala nationella release-referensmodellen till `scripts/lantmateriet_inventory_envelope.py`.
