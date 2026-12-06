@@ -106,11 +106,14 @@ def run_confirmed_pilot(
         raise RuntimeError("fresh STAC plan did not contain exactly the two approved pilot municipalities")
 
     with tempfile.TemporaryDirectory(prefix="skog-lm-pilot-") as temp:
+        download_kwargs = {}
+        if validator is not None:
+            download_kwargs["validator"] = validator
         results = execute_ephemeral_download_plan(
             plan,
             destination=Path(temp),
             max_package_bytes=DEFAULT_MAX_PACKAGE_BYTES,
-            validator=validator if validator is not None else None,
+            **download_kwargs,
         )
         summaries = []
         for result in results:
