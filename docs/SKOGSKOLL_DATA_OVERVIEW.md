@@ -4,7 +4,7 @@ Senaste kompletta STAC-inventering (#2, 47672729812) visade en ZIP-dataasset per
 - Luleå (2580): 28 044 604 byte, `application/zip`, STAC checksumma saknas.
 - Boden (2582): 16 967 310 byte, `application/zip`, STAC checksumma saknas.
 
-Värdena är källmetadata, inte verifierade nedladdningsstorlekar. Asset-hrefs och hostnamn skrevs inte ut i workflow-loggen. Ingen asset har laddats ned och ingen geometri-/innehållsvalidering av dessa två paket har utförts. Nästa read-only inventeringskörning ska visa enbart validerade HTTPS-hostnamn, aldrig fullständiga asset-URL:er.
+Värdena är källmetadata, inte verifierade nedladdningsstorlekar. Asset-hrefs och hostnamn skrevs inte ut i den tidigare workflow-körningen. PR #1054 är nu mergad och nästa read-only inventeringskörning rapporterar enbart validerade HTTPS-hostnamn, aldrig fullständiga asset-URL:er. Ingen asset har laddats ned och ingen geometri-/innehållsvalidering av dessa två paket har utförts.
 
 ## 2026-12-06 – SCB:s befintliga kommungeometrier: 2024–2026 QA
 
