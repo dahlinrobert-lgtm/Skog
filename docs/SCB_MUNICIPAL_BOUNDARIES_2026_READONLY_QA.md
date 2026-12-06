@@ -1,3 +1,25 @@
+## Kompletterande read-only QA av SCB 2024–2026
+
+Efter 2026-kontrollen hämtades och analyserades även befintliga `Kommun_2025.gml` och `Kommun_2024.gml` från samma OneDrive-`raw/`-mapp. Alla tre års GML lästes utan att originalfilerna ändrades.
+
+| År | Bytes | SHA-256 (prefix) | Features | CRS | Kodmängd mot SCB 2026 | Giltiga / ogiltiga geometrier |
+|---|---:|---|---:|---|---|---:|
+| 2024 | 16 174 733 | `1e0070b52924…` | 290 | EPSG:3006 | Exakt 290/290 | 284 / 6 |
+| 2025 | 16 184 604 | `a532caf52079…` | 290 | EPSG:3006 | Exakt 290/290 | 289 / 1 |
+| 2026 | 16 187 762 | `5b4d0d1833ef…` | 290 | EPSG:3006 | Exakt 290/290 | 289 / 1 |
+
+Alla tre XML-filer är välformade, har rätt årsvärde på samtliga 290 features, 290 unika kommunkoder, inga saknade/tomma geometrier och exakt kodmängdsmatchning mot den versionshanterade SCB 2026-korsreferensen.
+
+- 2024 har sex topologiskt ogiltiga kommunpolygoner: Leksand (2029), Heby (0331), Berg (2326), Örebro (1880), Vara (1470) och Strängnäs (0486).
+- 2025 och 2026 har endast Leksand (2029) ogiltig, med samma rapporterade självskärningskoordinat `6742425.268 521414.457`.
+- De fem övriga avvikelserna från 2024 återfinns inte som ogiltiga geometrier i 2025 års fil. Detta är en QA-observation, inte ett påstående om exakt när eller varför källan korrigerades.
+- Fullständiga SHA-256:
+  - 2024: `1e0070b52924b43229388be4592f19376716e4aba172cced637ea45c2d94f469`
+  - 2025: `a532caf52079c9d7a7ea08c181a16dfc0b16828c99b0ba44305ea587d7825b04`
+  - 2026: `5b4d0d1833ef7ff2a01beed59fa1494cc8350bb901991606d7c830f5fff17121`
+
+**Tolkning:** 2026 är bästa av de tre undersökta årgångarna för den aktuella kommunindelningen, men Leksandsgeometrin behöver hanteras explicit. En eventuell `make_valid`-kopia ska vara ett separat, versionsmärkt analysderivat; originalpolygonen får aldrig ersättas. 2024/2025/2026 ger också en användbar grund för att analysera hur kommungränsgeometrier förändras mellan år, men skillnader ska inte tolkas juridiskt utan källkontext.
+
 # SCB Kommun_2026.gml – read-only QA
 
 **Kontrolldatum:** 2026-12-06  
