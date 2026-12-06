@@ -1,3 +1,11 @@
+## 2026-12-07 – Sentinel: tillgängliga bildmetoder och nuläge
+
+Den befintliga Sentinel-integrationen i main är katalog-/metadataåtkomst, inte pixelbaserad bildanalys. `scripts/monitor.py` frågar Copernicus STAC för Sentinel-1 GRD och Sentinel-2 L2A. `data/scene_index.json` innehåller 400 scenposter (200 per collection; acquisition dates 2026-04-15–2026-11-30). Inga rastermått eller modellprediktioner skapas av denna kod.
+
+Skogsstyrelsens Satellitdata 2.0 är en relevant metodreferens: den publicerade tekniska specifikationen anger 10 m RED/NIR/SWIR1, metadataindex, molnmask, NDVI och förändringsanalys mellan två bildobjekt med SWIR1, RED eller NDVI. Årsredovisningen 2023 redovisar att AI inte gav större fördelar än traditionella metoder för avverkningsdetektion i deras försök, men kan vara användbart för gallring. AI-underlaget omfattade flera bildtyper; detta ska inte blandas ihop med den separata satellitbaserade Utförda avverkningar-produkten.
+
+Flygbilds-/ortofototillgång, bilddatum, historiska versioner och kommersiella tränings-/visningsrättigheter är inte verifierade i repot. Se `docs/SENTINEL_IMAGE_METHOD_INVENTORY_2026-12-07.md` för metodmatris, källor och nästa steg. Ingen bildhämtning eller modellträning utförd.
+
 ## 2026-12-07 – Sentinel: referensdata, datumsemantik och bildpar
 
 ## 2026-12-07 – Sentinel: verifierad referenssemantik och bilddatumprofil
