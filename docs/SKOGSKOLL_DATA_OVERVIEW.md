@@ -1,3 +1,29 @@
+## 2026-12-06 – separat Entra-appregistrering skapad
+
+Användaren har skapat appregistreringen `skogskoll-lantmateriet` i Microsoft Entra ID. Azure Portal-bilden **Appregistreringar → skogskoll-lantmateriet → Översikt** visar:
+
+- Visningsnamn: `skogskoll-lantmateriet`
+- Program-ID / Application (client) ID: `785588a0-e338-4040-a18f-3631fd2be2ba`
+- Objekt-ID för appregistreringen: `2ab7c171-e2b6-4f63-8cd8-c176c8c2f72b`
+- Katalog-ID / Directory (tenant) ID: `1aca8cf3-88c0-4883-8e34-7ef391fec619`
+- Kontotyper som stöds: Endast min organisation.
+- Status: Aktiverad.
+
+Appregistreringen har därmed skapats. Microsoft Entra skapar även motsvarande företagsprogram/service principal i katalogen, men separat kontroll av dess Object ID och eventuella rolltilldelningar återstår.
+
+### Ännu inte konfigurerat/verifierat
+
+- Federerad GitHub OIDC-autentiseringsuppgift för Skog-repot.
+- GitHub Actions workflow och separat GitHub Environment/secret/variable för denna client ID.
+- Azure RBAC för service principal på enbart containern `lantmateriet-fastighetsdata`.
+- Positiva och negativa åtkomsttester mot den nya containern och andra containrar.
+
+**Nästa steg:** lägg till en federerad autentiseringsuppgift i denna nya appregistrering. Begränsa den till organisationen `dahlinrobert-lgtm`, repository `Skog`, branch `main`, med issuer `https://token.actions.githubusercontent.com` och audience `api://AzureADTokenExchange`. Använd GitHubs immutable Organization ID `334291082` och Repository ID `1431628710` i subject-formatet. Kontrollera det genererade subject-värdet innan uppgiften sparas. Ändra inte den befintliga delade appregistreringen `skogskoll-github-actions`.
+
+Ingen RBAC-tilldelning, blobdata eller workflowkonfiguration har ändrats. Fastighetsindelning Direkt/OAPIF har fortsatt separat behörighetsprövning.
+
+---
+
 ## 2026-12-06 – Azure-behållare skapad och portalverifierad
 
 Användaren har skapat containern `lantmateriet-fastighetsdata` i Storage Account `stskogkolldata`.
@@ -29,7 +55,7 @@ Ingen blobdata har laddats upp och inga befintliga identiteter, credentials, RBA
 
 ## 2026-12-06 – containerdesign för Lantmäteriets fastighetsdata
 
-- Föreslagen separat privat Blob-container: `lantmateriet-fastighetsdata` i `stskogkolldata`, för Fastighetsindelning Nedladdning, vektor (LM2026/171968). Containern är **inte skapad**.
+- Separat privat Blob-container `lantmateriet-fastighetsdata` är skapad och portalverifierad i `stskogkolldata` (2026-12-06). Se avsnittet ”Azure-behållare skapad och portalverifierad” nedan.
 - Dokumenterad prefixmodell: `source/` för byte-identiska original, `staging/` för körningar, `manifests/` för leverans-/releaseinventering och SHA-256, `releases/national/` för kompletta validerade releaser och `validation/` för QA-resultat. Prefix är logiska blobnamn, inte fysiska mappar.
 - Original och godkända releaser får unika namn/ID:n och skrivs inte över. Ofullständiga körningar får inte ersätta publicerade releaser. Manifest ska bära proveniens, paketlista, storlek, SHA-256, CRS, produktversion och QA-status.
 - Portalbild 2026-12-05 visade blobversionering aktiverad samt blob-/container-soft-delete 14 dagar på kontonivå. Kontrollera vid skapande att inställningarna kvarstår. Ingen WORM-policy eller retention aktiveras i detta steg.
