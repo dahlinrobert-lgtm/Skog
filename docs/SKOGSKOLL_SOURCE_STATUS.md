@@ -1516,3 +1516,12 @@ Första manuella workflowkörningen #1 ([run 47672221850](https://github.com/dah
 - Varje item hade en `data`-asset med role `data` och känd `file:size`. Summerad metadatafilstorlek 4 077 655 370 byte. Inga assetnedladdningar eller Azure-skrivningar utfördes.
 - Item-ID tolkas nu som kommunkod endast eftersom hela mängden matchade den versionerade SCB 2026-listan exakt. Detta bevisar inte geometriinnehåll, leveransrätt eller kundvisningsrätt.
 - PR lägger till en återanvändbar auditfunktion och syntetiska tester; efter merge ska ny manuell livekörning verifiera att samma täckningssummering produceras av workflowet.
+
+
+## 2026-12-06 – Lantmäteriet nationell release: JSON-byteformat korrigerat efter CI-fel
+
+- Actions-körningarna #116 och #864 för PR #1047 visade `JSONDecodeError: Extra data` i readback av nationellt manifest. Den exakta branchkällan skrev manifestet med en bokstavlig backslash+n-sekvens, samtidigt som checksumme-/readback-logiken förutsatte en LF-radslutning.
+- Korrigeringen tar bort avslutande newline från både `manifest.json` och `active.json`. SHA-256 beräknas över exakt de serialiserade bytes som faktiskt skrivs och läses tillbaka; JSON parsas direkt från dessa bytes.
+- Regressionstestet verifierar nu att aktiv pekare är giltig JSON utan suffixbytes. Ingen publiceringslogik, kommunversion, Azure-operation eller originaldata påverkas.
+- Ändringen är ännu inte verifierad av nya Actions-körningar. PR #1047 ska förbli öppen tills samtliga relevanta jobb passerar på exakt samma head SHA.
+- **Nästa steg:** invänta/verifiera nya CI-körningar för PR #1047 och vid fel läsa loggar för exakt head SHA. Ingen merge eller produktionsimport före gröna kontroller.
