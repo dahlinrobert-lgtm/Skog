@@ -1,3 +1,19 @@
+## 2026 års GML – read-only geometrisk QA genomförd 2026-12-06
+
+Den befintliga OneDrive-filen `raw/Kommun_2026.gml` hämtades via filanslutningen till en tillfällig analysmiljö och lästes utan att originalet ändrades.
+
+- Filstorlek: 16 187 762 byte.
+- SHA-256: `5b4d0d1833ef7ff2a01beed59fa1494cc8350bb901991606d7c830f5fff17121`.
+- XML är välformad.
+- GDAL/pyogrio identifierar lagret `Kommun_2026`, 290 features och EPSG:3006.
+- Exakt 290 unika fyrsiffriga `Kommunkod`; mängden matchar exakt samtliga 290 koder i `data-platform/reference/municipality_codes_scb_2026.csv` (0 saknade och 0 okända koder).
+- Alla 290 årsvärden är 2026. 0 saknade kommunkoder, kommunnamn eller geometrier; 0 tomma geometrier.
+- Geometrityper: 148 Polygon och 142 MultiPolygon; totalt 959 polygonkomponenter och 534 701 koordinatpar.
+- Topologisk giltighet: 289/290 giltiga. Den enda ogiltiga geometrin är Leksands kommun (2029), med `Self-intersection[6742425.268 521414.457]`.
+- En separat, icke-beständig `make_valid`-diagnostik gav en giltig MultiPolygon med 11 delar. Areaskillnaden mot originalgeometrin var cirka +11 808 m² (+0,000833 %). Ingen reparation har skrivits tillbaka eller godkänts som produktionsderivat.
+
+**Reviderad slutsats:** 2026 års fil är en faktisk, läsbar SCB WFS GML med fullständig 290/290-kodtäckning och rätt CRS. Den tidigare QA-CSV:ns `ERROR`/0-byte-rad för 2026 motsvarar alltså inte den nuvarande råfilens innehåll. Rapportavvikelsen ska bevaras och förklaras, inte skrivas över. Filen är nästan godkänd som geometriskt referensunderlag, men en topologisk avvikelse återstår. Exakt kodmängd, CRS och innehåll är nu verifierade; extern användningslicens är fortfarande separat ej verifierad.
+
 ## 2026-12-06 – SCB:s befintliga kommungränsdata återfunna i OneDrive
 
 - OneDrive-inventeringen hittade redan lagrade SCB WFS GML-årsfiler i `Skogskoll/viltolycka_NVR/reference/nvdb-vagnummer/municipality-boundaries/scb/`, med `raw/`, `qa/` och `quarantine/`.
