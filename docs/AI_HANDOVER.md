@@ -5446,3 +5446,13 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - PR-headens Lantmäteriet GeoPackage validation #67, Snapshot storage #820 och Customer UI #1022 är verifierade completed/success. Detta är offline SDK/API-verifiering, inte en verklig Azure Storage-skrivning.
 - Nästa tekniska steg är en read-only STAC-discoveryadapter som identifierar exakt en collection via explicit titel, följer samtliga pagination-länkar och bevarar item-/assetmetadata. Den ska inte härleda kommunkod, välja ZIP-asset automatiskt, ladda ned data eller skriva till lagring innan faktisk 2026.12-collection och assetsemantik verifierats med behörig åtkomst.
 - Ingen Azure-container, roll, RBAC, OIDC, GitHub secret, schemaläggning eller kundvisning ändras. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.
+
+
+## 2026-12-06 – Lantmäteriet: read-only STAC-discovery mergad och CI-verifierad
+
+- PR #1019 är mergad i main 2026-12-06 14:11:07 UTC, merge commit `fd070f5262833afc5022df40dcfdf539cdf6bbd5`.
+- Post-merge-workflows: Lantmäteriet GeoPackage validation #75, Snapshot storage #828 och Customer UI #1030 passerade. Lantmäteriets QA körde 78 tester, inklusive de åtta nya STAC-discoverytesten; resultat `Ran 78 tests`, `OK`.
+- Discoverymodulen är read-only och tar emot en injicerad JSON-requester. Den är inte ansluten till autentiseringsuppgifter eller produktionskatalogen och har inte körts mot Fastighetsindelning Nedladdning 2026.12.
+- Nästa steg är att etablera en explicit, säker HTTP Basic-auth-klient för behörig STAC-åtkomst och köra discovery mot den faktiska 2026.12-collectionen. Historisk pilot visar HTTP Basic för andra Lantmäteriet-produkter, men det måste verifieras att samma autentiseringsmetod och kontobehörighet gäller för just Fastighetsindelning Nedladdning.
+- Därefter verifieras collection-ID, item-ID/kommunnyckel, ZIP-asset, storlek och checksumma mot 290-kommunbaslinjen. Ingen kommunmappning eller assetselektion får antas innan detta är verifierat.
+- Ingen Azure-container, roll, RBAC/OIDC, GitHub secret, schemaläggning eller kundpublicering ändrades. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.

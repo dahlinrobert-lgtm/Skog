@@ -1316,3 +1316,13 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Offline-testet verifierar Azure SDK:s ContentSettings och upload_blob-API. Det använder inga credentials eller nätverksanrop och bevisar inte serverns villkorade create-only-beteende.
 - En separat read-only STAC-discoveryadapter utvecklas. Den ska följa alla collection-/item-sidor, stoppa vid pagination-loopar, dubbla item-ID:n, tvetydig collection och ofullständiga svar. Den ska bevara rå item-/assetmetadata och inte dra slutsats om kommunidentitet eller ZIP-val innan 2026.12-schemat har verifierats med behörig åtkomst.
 - Ingen verklig STAC-nedladdning, Azure-write, containerprovisionering, RBAC/OIDC-ändring eller kundpublicering har skett i detta steg.
+
+
+## 2026-12-06 – Lantmäteriet: STAC-discovery mergad och CI-verifierad
+
+- PR #1019 är mergad (merge commit `fd070f5262833afc5022df40dcfdf539cdf6bbd5`). Lantmäteriet GeoPackage validation #75, Snapshot storage #828 och Customer UI #1030 passerade efter merge.
+- Lantmäteriets QA körde 78 tester med resultat `OK`; åtta av dessa är syntetiska tester för STAC-discovery.
+- Read-only-adaptern följer pagination och bevarar collection-/item-/assetmetadata. Den har ännu inte körts mot autentiserad Fastighetsindelning Nedladdning 2026.12.
+- En tidigare lokal pilot för andra Lantmäteriet-dataset dokumenterar HTTP Basic-auth. Detta är inte tillräckligt för att anta att autentiseringsmetod och behörighet är identiska för Fastighetsindelning Nedladdning. Verifiera det innan live discovery.
+- Nästa steg: verifiera behörig autentisering, kör komplett 2026.12-discovery och dokumentera faktisk collection-/item-/assetsemantik. Jämför kommunmängden med 290-kodsbaslinjen; avvikelse ska granskas och får inte tolkas som borttagning.
+- Ingen asset har laddats ned i denna fas. Ingen Azure-write, containerprovisionering, RBAC/OIDC eller kundpublicering har skett.

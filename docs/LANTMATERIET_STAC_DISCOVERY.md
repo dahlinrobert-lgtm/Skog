@@ -31,3 +31,10 @@ Läsa STAC-katalogens exakta collection och samtliga item-sidor, så att en full
 4. Först därefter bygg kommunvis ZIP-download med storlek/hash/CRC och befintlig GeoPackage-validator.
 
 Ingen Azure-write, containerprovisionering, RBAC/OIDC, schemaläggning eller kundvisning ingår.
+
+
+## Verifiering efter merge – 2026-12-06
+
+PR #1019 är mergad i main (merge commit `fd070f5262833afc5022df40dcfdf539cdf6bbd5`). Post-merge Lantmäteriet GeoPackage validation #75 passerade med 78 tester totalt, inklusive samtliga åtta STAC-discoverytester. Snapshot storage #828 och Customer UI #1030 passerade också.
+
+Adaptern är fortfarande endast verifierad med syntetiska STAC-svar. Den är inte körd mot autentiserad Fastighetsindelning Nedladdning 2026.12. Tidigare dokumenterad HTTP Basic-auth gäller andra Lantmäteriet-produkter och ska inte utan verifiering antas gälla för denna produkt.
