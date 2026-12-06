@@ -41,13 +41,13 @@ Containern `lantmateriet-fastighetsdata` skapades separat och portalverifierades
 
 ## Vad som återstår före tilldelning
 
-- Bekräfta att den tänkta importadaptern endast behöver upload, readback och eventuellt blob-listning. Om den behöver listning ska den exakta DataAction verifieras separat innan rollen ändras.
+- Den granskade importadaptern behöver endast skapa blobbar samt läsa blobegenskaper och innehåll för readback/idempotent retry. Den använder inte container- eller blob-listning. Behåll därför list-behörighet utanför rollen om inte en senare konkret operation motiverar den.
 - Containern är redan provisionerad privat. Skapa och validera roll-definitionen; tilldela den endast på container-scope efter kontroll av resurs-ID och ärvda tilldelningar.
 - Bygg importadaptern och tester för create-only, idempotent retry, konflikt, readback-hash och ofullständig körning.
 - Bygg separat manuellt utlöst GitHub Actions-workflow med OIDC för appens Client ID `785588a0-e338-4040-a18f-3631fd2be2ba` och tenant `1aca8cf3-88c0-4883-8e34-7ef391fec619`. Använd inga client secrets.
 - Testa positiv åtkomst endast i Lantmäteriet-containern och negativa försök mot andra containrar innan produktionsimport.
 
-Ingen Azure-roll har skapats eller tilldelats. Ingen OIDC-credential, GitHub secret/variable, workflow, container eller blobdata har ändrats. Fastighetsindelning Direkt/OAPIF hålls separat.
+Ingen custom Azure-roll har skapats eller tilldelats. Appregistreringen `skogskoll-lantmateriet`, service principalen och federerade OIDC-credentialen `lantmateriet-main` är skapade. Den privata containern `lantmateriet-fastighetsdata` är provisionerad men tom. Ingen separat Azure-importworkflow eller blobdata har skapats. Fastighetsindelning Direkt/OAPIF hålls separat.
 
 
 ## 2026-12-06 – statuskorrigering efter containerprovisionering
