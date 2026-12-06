@@ -9,6 +9,14 @@
 - Nästa steg: fortsätt med read-only pilotinventering och semantikvalidering av referensdata; utvärdera därefter ett versionsmärkt urval och mät upptäcktsfördröjning utan att använda framtida information i historiska bedömningar.
 
 
+## 2026-12-07 – Lantmäteriet: två bekräftade pilotförsök stoppade av HTTPError
+
+- Manuella workflow-körningar [#47713767932](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47713767932) och [#47714310099](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47714310099) avslutades med `failure`.
+- I båda körningarna passerade checkout, Python 3.12 och installation av QA-beroenden. Felet inträffade i steget `Run fresh STAC inventory, bounded GET and ephemeral validation`, där programmet returnerade `{"status":"failed_closed","error_type":"HTTPError","asset_urls_logged":0,"azure_writes":0}`.
+- Programmet sanerar avsiktligt HTTP-undantag och loggar inte URL:er. Nuvarande logg anger därför inte HTTP-statuskod eller om felet inträffade under STAC-inventeringen eller vid någon av asset-hämtningarna. Orsaken är ännu inte fastställd; anta inte att det rör sig om autentisering, behörighet eller nedladdningshost.
+- Körningarna rapporterade noll Azure-skrivningar. De rapporterar inte tillräcklig fasinformation för att fastställa om någon asset-GET hann genomföras före felet. Eventuella temporärfiler hanteras av `TemporaryDirectory` och städas när processen lämnar blocket.
+- **Nästa steg:** förbättra felsökningen med en explicit intern fasmarkör och säker diagnostik för `HTTPError.code` (utan URL, headers, body eller signerade parametrar). Lägg till tester som verifierar att statuskod och fas kan rapporteras utan att känslig information exponeras. Kör inte om piloten innan detta är på plats och granskad.
+
 ## 2026-12-06 – Lantmäteriet: manuellt bekräftad tvåkommuners read-only-hämtning (PR #1061)
 
 - PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) är mergad i `main` (merge commit `fff0d7a92350530a860575a93c757166e5211fc0`). Den tillför ett separat `workflow_dispatch`-workflow för en engångshämtning av endast Luleå (2580) och Boden (2582); befintligt inventory/plan-only-workflow är oförändrat.
