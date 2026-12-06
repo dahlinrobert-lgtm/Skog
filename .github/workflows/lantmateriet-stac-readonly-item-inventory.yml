@@ -25,4 +25,4 @@ jobs:
         env:
           LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
           LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
-        run: python scripts/lantmateriet_stac_item_inventory.py
+        run: python -m scripts.lantmateriet_stac_item_inventory
