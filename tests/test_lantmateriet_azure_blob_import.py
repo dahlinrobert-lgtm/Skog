@@ -32,13 +32,17 @@ class FakeDownloader:
 
 
 class FakeBlob:
-    def __init__(self, store, name, readback_events):
-        self.store, self.name = store, name
-        self.readback_events = readback_events
+    def __init__(self, container, name):
+        self.container = container
+        self.store, self.name = container.store, name
+        self.readback_events = container.readback_events
     def upload_blob(self, data, *, overwrite, metadata, content_settings):
         if overwrite is not False:
             raise AssertionError("overwrite must always be false")
         payload = data.read() if hasattr(data, "read") else bytes(data)
+        if self.container.corrupt_next_upload:
+            payload += b"-corrupt"
+            self.container.corrupt_next_upload = False
         if self.name in self.store:
             raise Exists()
         self.store[self.name] = (payload, dict(metadata))
@@ -56,8 +60,9 @@ class FakeContainer:
     def __init__(self):
         self.store = {}
         self.readback_events = []
+        self.corrupt_next_upload = False
     def get_blob_client(self, name):
-        return FakeBlob(self.store, name, self.readback_events)
+        return FakeBlob(self, name)
 
 
 class AzureBlobImportTests(unittest.TestCase):
@@ -127,6 +132,18 @@ class AzureBlobImportTests(unittest.TestCase):
             self.container.readback_events,
             [("properties", "deliveries/x/readback.zip"), ("download", "deliveries/x/readback.zip")],
         )
+
+    def test_new_upload_readback_mismatch_fails_closed(self):
+        source = self.root / "corrupt.zip"
+        source.write_bytes(b"expected-content")
+        self.container.corrupt_next_upload = True
+        with self.assertRaisesRegex(RuntimeError, "content differs"):
+            upload_file_create_only(
+                self.container, local_path=source, blob_name="deliveries/x/corrupt.zip",
+                metadata={"delivery_id": "x"}, content_type="application/zip",
+            )
+        # The unreferenced object remains; no overwrite/delete cleanup is attempted.
+        self.assertIn("deliveries/x/corrupt.zip", self.container.store)
 
     def test_delivery_manifest_is_read_back_after_creation(self):
         self.make_delivery()
