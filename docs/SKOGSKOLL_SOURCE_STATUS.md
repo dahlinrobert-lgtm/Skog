@@ -1,3 +1,10 @@
+## 2026-12-06 – Lantmäteriet Azure OIDC-test #2 blockerad före Storage-test
+
+GitHub Actions-run [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47699188917) på main passerade explicit branch-/RBAC-bekräftelse men föll i `azure/login@v2` med `AADSTS700016`: appidentifieraren hittades inte i angiven Entra-tenant. OIDC-jobbet fick token med förväntat GitHub issuer, main-subject och workflow-ref. Därefter hoppades samtliga Storage-steg över. Inga slutsatser kan dras om container-/bloblistning eller positiv blob-read.
+
+Kontrollera Entra-appregistreringens Application (client) ID och Directory (tenant) ID samt federerade credential `lantmateriet-main` (issuer/subject/audience) mot workflowets värden. Ändra inte RBAC innan identitetsmappningen är verifierad. Användarens Cloud Shell-session kopplades ned; ingen output bekräftar att canary-upload blev klar. Canarystatus är därför okänd/ej verifierad, inte bekräftat skapad.
+
+---
 ## 2026-12-06 – Lantmäteriet Azure RBAC: rolltilldelning och direkt IAM-inventering verifierade
 
 Cloud Shell bekräftar customrollen `Skogsspan Lantmateriet Blob Writer` (ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`) och rolltilldelningen `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2` för service principal `ef30cf06-9d72-49f9-b3f1-256882a442ba`. Tilldelningen är begränsad till containern `lantmateriet-fastighetsdata` och har ABAC condition version `2.0` som nekar `Blob.List`. En separat `az role assignment list --all` filtrerad på principal-ID returnerade endast denna tilldelning. Det verifierar direkt tilldelningsinventering i prenumerationen, men inte eventuella gruppbaserade behörigheter eller andra åtkomstmekanismer.
