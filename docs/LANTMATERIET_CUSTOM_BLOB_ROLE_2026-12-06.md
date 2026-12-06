@@ -1,7 +1,7 @@
 # Lantmäteriet – föreslagen anpassad Blob Data-roll
 
 **Datum:** 2026-12-06  
-**Status:** Förslag för granskning – inte skapad eller tilldelad i Azure.
+**Status:** Rollspecifikation för granskning – inte skapad eller tilldelad i Azure. Rolltilldelningen måste kompletteras med ABAC-conditionen nedan för att neka blob-listning.
 
 ## Syfte och avgränsning
 
@@ -18,13 +18,41 @@ Rollens DataActions begränsas till:
 - `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read`
 - `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write`
 
-Tomma `Actions` innebär att rollen inte får skapa/lista/radera containrar eller hantera deras egenskaper. Rollen saknar uttryckligen blob delete, move och container delete. Den ger inte rätt att lista andra containrar eftersom sådan kontrollplansbehörighet inte ingår.
+Tomma `Actions` innebär att rollen inte får skapa/lista/radera containrar eller hantera deras egenskaper. Rollen saknar uttryckligen blob delete, move och container delete. Den ger inte rätt att lista andra containrar eftersom sådan kontrollplansbehörighet inte ingår. **Viktigt:** DataAction `blobs/read` omfattar även `Blob.List` inom den tilldelade containern. Utan en ABAC-condition skulle identiteten alltså kunna lista blobbar i just Lantmäteriet-containern.
 
 Maskinläsbar definition: [lantmateriet-blob-writer-role.json](../azure/roles/lantmateriet-blob-writer-role.json).
 
 `AssignableScopes` är prenumerationen, vilket gör rollen möjlig att tilldela på den specifika containerresursen. Det är **assignment scope**, inte `AssignableScopes`, som begränsar den faktiska åtkomsten till containern.
 
+
+## Obligatorisk ABAC-condition: neka listning av blobbar
+
+Microsoft dokumenterar att `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read` används både för att läsa en namngiven blob och för suboperationen `Blob.List`. Vill vi tillåta readback av kända paket och manifest men inte lista containerns innehåll måste rolltilldelningen ha följande condition:
+
+```text
+!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})
+```
+
+Condition version: `2.0`.
+
+Conditionen ska sättas på **rolltilldelningen** till service principal `ef30cf06-9d72-49f9-b3f1-256882a442ba` på exakt container-scope, inte i role-definition JSON. Den nekar endast list-suboperationen för read-action och lämnar andra blob-read-operationer samt den tilldelade write-actionen tillgängliga. Detta behöver verifieras i Azure Portal/CLI efter tilldelning. Azure ABAC för Blob Storage är GA; vissa list-request-attribut för prefixfiltrering är preview, men denna condition använder endast `Blob.List`-suboperationen.
+
+Exempel på tilldelningskommando efter att role definition skapats och dess ID verifierats:
+
+```bash
+az role assignment create \
+  --assignee-object-id "ef30cf06-9d72-49f9-b3f1-256882a442ba" \
+  --assignee-principal-type ServicePrincipal \
+  --role "<VERIFIED_CUSTOM_ROLE_DEFINITION_ID>" \
+  --scope "/subscriptions/e758647f-da18-4063-adfd-f1ce79d5d2af/resourceGroups/rg-skogskoll-data/providers/Microsoft.Storage/storageAccounts/stskogkolldata/blobServices/default/containers/lantmateriet-fastighetsdata" \
+  --condition "!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})" \
+  --condition-version "2.0"
+```
+
+Detta kommando är dokumentation, inte genomfört. Kontrollera även att ingen annan direkt eller ärvd rolltilldelning ger identiteten bredare blob-behörigheter.
+
 ## Viktig säkerhetsbegränsning: write är inte append-only
+
 
 Blob write kan skriva över ett befintligt blobnamn. RBAC saknar en separat generell "create but never overwrite"-åtgärd. Därför måste importkoden:
 1. använda unika, deterministiska namn med leverans-ID, paket-ID och originalfilnamn;
@@ -41,13 +69,13 @@ Containern `lantmateriet-fastighetsdata` skapades separat och portalverifierades
 
 ## Vad som återstår före tilldelning
 
-- Den granskade importadaptern behöver endast skapa blobbar samt läsa blobegenskaper och innehåll för readback/idempotent retry. Den använder inte container- eller blob-listning. Behåll därför list-behörighet utanför rollen om inte en senare konkret operation motiverar den.
+- Den granskade importadaptern behöver endast skapa blobbar samt läsa blobegenskaper och innehåll för readback/idempotent retry. Den använder inte container- eller blob-listning. Eftersom `blobs/read` också ger `Blob.List` måste list-suboperationen nekas med ABAC-conditionen ovan.
 - Containern är redan provisionerad privat. Skapa och validera roll-definitionen; tilldela den endast på container-scope efter kontroll av resurs-ID och ärvda tilldelningar.
-- Bygg importadaptern och tester för create-only, idempotent retry, konflikt, readback-hash och ofullständig körning.
+- Importadaptern och syntetiska tester för create-only, idempotent retry, konflikt, readback-hash och ofullständig körning är implementerade och mergade via PR #1033.
 - Bygg separat manuellt utlöst GitHub Actions-workflow med OIDC för appens Client ID `785588a0-e338-4040-a18f-3631fd2be2ba` och tenant `1aca8cf3-88c0-4883-8e34-7ef391fec619`. Använd inga client secrets.
 - Testa positiv åtkomst endast i Lantmäteriet-containern och negativa försök mot andra containrar innan produktionsimport.
 
-Ingen custom Azure-roll har skapats eller tilldelats. Appregistreringen `skogskoll-lantmateriet`, service principalen och federerade OIDC-credentialen `lantmateriet-main` är skapade. Den privata containern `lantmateriet-fastighetsdata` är provisionerad men tom. Ingen separat Azure-importworkflow eller blobdata har skapats. Fastighetsindelning Direkt/OAPIF hålls separat.
+Ingen custom Azure-roll har skapats eller tilldelats. Appregistreringen `skogskoll-lantmateriet`, service principalen och federerade OIDC-credentialen `lantmateriet-main` är skapade. Den privata containern `lantmateriet-fastighetsdata` är provisionerad men tom. Ingen separat Azure-importworkflow eller blobdata har skapats. Fastighetsindelning Direkt/OAPIF hålls separat. Readback behöver blob-read men inte Blob.List; ABAC-conditionen ovan är därför en förutsättning för att uppfylla avsedd minsta behörighet.
 
 
 ## 2026-12-06 – statuskorrigering efter containerprovisionering
