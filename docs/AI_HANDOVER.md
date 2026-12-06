@@ -1,3 +1,13 @@
+## 2026-12-06 – Lantmäteriet Azure RBAC: custom role skapad, tilldelning blockerad av Bash
+
+- Cloud Shell-utskriften från användaren visar att custom role definition skapades i prenumerationen: `Skogsspan Lantmateriet Blob Writer`, role definition ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`. Liveutskriften visar exakt två DataActions: blob `read` och `write`; Actions, NotActions och NotDataActions är tomma.
+- Försöket att skapa role assignment kördes inte färdigt: interaktiv Bash avbröt vid `bash: !: event not found` när ABAC-villkoret innehöll `!`. CLI:s meddelande om `--condition-version` är följdfel eftersom `--condition` inte skickades vidare. Därmed är ingen ny rolltilldelning verifierad eller skapad genom detta försök.
+- Tilldelningsmålet är fortsatt service principal Object ID `ef30cf06-9d72-49f9-b3f1-256882a442ba` på exakt container-scope för `lantmateriet-fastighetsdata`, med condition version `2.0` och villkoret `!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})`.
+- Nästa steg: i samma Cloud Shell kör `set +H` (stänger av Bash history expansion), kontrollera först befintliga tilldelningar för principalen på scope, och skapa därefter tilldelningen med samma condition. Kontrollera efteråt tilldelningens principal, roll-ID, scope, condition och conditionVersion. Kontrollera även ärvda/andra direkta behörigheter innan positiv åtkomsttestning.
+- Read-only OIDC-workflowet finns efter PR #1036 men är ännu inte kört. Ingen canary har skapats och ingen Azure-blob har skrivits. Syntetisk canary-write kräver fortsatt uttryckligt godkännande.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: Azure-importpilot, ABAC-villkor krävs före RBAC
 
 - Rättighetsunderlaget för Fastighetsindelning Nedladdning, vektor, ärende LM2026/171968, är dokumenterat i `docs/rights-and-restrictions-matrix.md`: bifall för den beskrivna kommersiella kart-/analystjänsten och den angivna Azure-miljön Sweden Central/LRS. Följ CC BY 4.0-attribution och behandla personuppgifter endast för godkänt ändamål och nödvändig omfattning. Rådata får inte erbjudas som fristående nedladdningsprodukt eller vidareförsäljas. OAPIF är separat.
