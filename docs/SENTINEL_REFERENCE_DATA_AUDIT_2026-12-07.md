@@ -3,7 +3,7 @@
 **Kontrolldatum:** 2026-12-07  
 **Underlag:** `data/completed_latest.json` från `main`, snapshotens `checked_at=2026-12-02T19:26:31.876283Z`.  
 **Källa:** Skogsstyrelsens `GeodataportalVisaUtfordavverkning/MapServer/1`.  
-**Status:** Deskriptiv kontroll av befintligt arkiverat urval. Datumsemantik och koppling till planerade anmälningar är inte verifierade.
+**Status:** Deskriptiv kontroll av befintligt arkiverat urval. Fältsemantiken har verifierats mot Skogsstyrelsens produktbeskrivning; exakt händelsetid och matchning till planerade anmälningar återstår.
 
 ## Omfattning och täckning
 
@@ -39,3 +39,24 @@ Exempel ur snapshoten visar bland annat ärendeår 2002 med `Avvdatum` 2003-08-1
 ## Avgränsning
 
 Ingen extern hämtning, rasterhämtning, pixelanalys, Azure-write, schemaläggning, larm eller kundvisning utfördes i denna kontroll. Ingen källfil eller originalobservation ändrades. Beräkningarna gjordes på den befintliga `main`-snapshoten.
+
+
+## Verifierad fältsemantik och explorativ bilddatumprofil
+
+## 2026-12-07 – Sentinel: verifierad referenssemantik och bilddatumprofil
+
+Skogsstyrelsens produktbeskrivning *Utförda avverkningar* (2026-01-13, s. 2–3) definierar `Arendear` som registreringsår för anmälan/ansökan, `Avvdatum` som datum för avverkning, `KallaDatum` som ursprung för avverkningsdatumet och `Forebild`/`Efterbild` som gammal respektive ny bild i skillnadsanalysen. Vid `KallaDatum=Uppgift saknas` är det vanligen Skogsstyrelsens personal som registrerat datumet. Skillnaden mellan `Arendear` och `Avvdatum` i 1 380/1 631 poster är därför inte i sig ett datakvalitetsfel: fälten avser olika händelser.
+
+Produktbeskrivningen anger att referenslagret bygger på satellitbilders skillnadsanalys. Före 2022 detekterades drygt hälften automatiskt och resterande granskades manuellt; från 2022 sker detekteringen helt automatiskt, med potentiellt snabbare resultat men större osäkerhet. Vintertid uppdateras inte lagret eftersom nya satellitbilder inte hämtas. Oanmälda avverkningar och avverkningar under 0,5 ha visas inte. Skogsstyrelsen beskriver produkten som vägledande och olämplig att direkt använda för statistik/utvärdering; felaktiga detektioner kan förekomma, särskilt i lövdominerad skog. Kopplingen till anmälan/ansökan skedde manuellt före 2022 och automatiskt från 2022.
+
+**Metodbeslut:** använd `Avvdatum` som källans rapporterade avverkningsdatum med `KallaDatum` som proveniens, men inte som exakt ground-truth för startögonblicket eller första synliga förändring. Kalibreringen ska redovisa metodregim, källkategori, minsta areal, anmälningsurval, vinteruppehåll och detektionsosäkerhet.
+
+Explorativ datumextraktion från befintlig Gräsmyr-snapshot (endast tydliga Sentinel-liknande `YYYY-MM-DD` och `YYYYMMDDT...`-mönster; övriga bildnamn oparsade) visar:
+- `Bildanalys`: 516/517 objekt där datum kunde läsas ur `Efterbild` har samma kalenderdatum som `Avvdatum` när epochvärdet tolkas i Europe/Stockholm.
+- `Förändringsanalys`: motsvarande matchning i 149/151 objekt med läsbart datum i `Efterbild`.
+- I 67 `Förändringsanalys`-objekt där datum kunde extraheras ur både `Forebild` och `Efterbild` ligger `Avvdatum` inom det inklusiva bilddatumintervallet.
+
+Detta är en empirisk arbetshypotes, inte en fastslagen källregel eller verifiering av scenmetadata. Bildnamnen måste slås upp mot officiella Sentinel-2-produktmetadata och kontrolleras visuellt/semantiskt innan de används som tidsgränser. Ett fåtal undantag finns och äldre bildnamn har blandade format.
+
+Källa: https://www.skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/produktbeskrivningar/utforda-avverkningar---produktbeskrivning.pdf
+
