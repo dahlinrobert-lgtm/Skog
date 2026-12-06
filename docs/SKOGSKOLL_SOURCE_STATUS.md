@@ -1,11 +1,11 @@
-## 2026-12-06 – Lantmäteriet: in-memory plan-only för pilotkommuner (PR under arbete)
+## 2026-12-06 – Lantmäteriet: in-memory plan-only för pilotkommuner (PR #1056 mergad)
 
 - Read-only STAC inventory run #4 (`47710360534`) är `success` på main efter PR #1055. Inventeringen verifierade 290/290 kommuner, noll dubbletter, ogiltiga, saknade eller okända kommunkoder och `COVERAGE_EXACT=true`.
 - Alla 290 data-assets hade validerad HTTPS-host; enda observerade host var `dl1.lantmateriet.se`, och `ASSETS_WITHOUT_VALID_HTTPS_HOST=0`.
 - Pilotmetadata: Luleå 2580 28 044 604 byte; Boden 2582 16 967 310 byte. Båda saknar STAC-checksumma. Ingen asset har laddats ned.
-- Ny PR lägger till plan-only direkt från det kompletta STAC-resultatet i minnet. Workflowet väljer uttryckligen 2580 och 2582 och använder explicit host-allowlist `dl1.lantmateriet.se`. Hrefs får inte skrivas ut eller publiceras som artefakt.
-- Plan-only-utdata ska ange noll nätverksanrop, noll beständiga filer och noll Azure-skrivningar. Befintlig adapter validerar täckning, assettyp, storlek, host och gränsvärden; checksumma får vara null i plan-only.
-- **Nästa steg:** verifiera PR-CI och kör därefter manuellt inventory-workflowet. Förväntad status är `plan_only` för exakt två kommuner. Ingen GET ingår.
+- PR [#1056](https://github.com/dahlinrobert-lgtm/Skog/pull/1056) är mergad i `main` (merge commit `cbe129cc9844c3e0482f9261e512f5f0c47b20c5`). Workflowet väljer uttryckligen 2580 och 2582 och använder explicit host-allowlist `dl1.lantmateriet.se`. Planen byggs direkt från live-inventeringen i minnet; hrefs skrivs inte ut eller publiceras som artefakt.
+- Plan-only-utdata anger noll nätverksanrop, noll beständiga filer och noll Azure-skrivningar. Befintlig adapter validerar täckning, assettyp, storlek, host och gränsvärden; checksumma får vara null i plan-only. Post-merge CI på slutlig PR-head är grön: två `test`-jobb och `customer-ui-tests`.
+- **Nästa steg:** kör manuellt [inventory-workflowet](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/lantmateriet-stac-readonly-item-inventory.yml) på `main`. Verifiera `plan_only` för exakt två kommuner, rätt bytesumma och sanerad utdata. Ingen asset-GET ingår.
 - **Ej godkänt/ej utfört:** faktisk asset-GET, ZIP-validering av dessa aktuella paket, Azure-write, produktionsimport och kundvisning. Rättighets-/ändamåls-/dataskydds-/retentionbedömning saknas fortsatt för faktisk hämtning.
 
 ## 2026-12-06 – Lantmäteriet: post-merge CI och nästa säkra asset-host-steg

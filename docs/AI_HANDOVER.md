@@ -1,12 +1,12 @@
-## 2026-12-06 – Lantmäteriet: in-memory plan-only för Luleå/Boden (PR under arbete)
+## 2026-12-06 – Lantmäteriet: in-memory plan-only för Luleå/Boden (PR #1056 mergad)
 
 - PR #1055 är mergad i main (merge commit `80a4ca9f23b162407b7e00538493b1277e05e9b0`). Read-only STAC item inventory run #4 (`47710360534`) avslutades med success.
 - Körningen verifierade 290 items, exakt 290/290 kommuntäckning, inga dubbletter/ogiltiga/saknade/okända kommunkoder, en validerad HTTPS-host (`dl1.lantmateriet.se`) och noll assets utan giltig HTTPS-host.
 - Luleå 2580: 28 044 604 byte; Boden 2582: 16 967 310 byte. Båda har `checksum: null` i STAC-metadata.
 - Inventory-runnern skrev avsiktligt aldrig ut asset-hrefs. Körningen publicerade inte heller någon artefakt. Därför ska plan-only byggas direkt i minnet från samma kompletta STAC-resultat, inte från rekonstruerade loggar eller en exponerad URL-fil.
-- En separat PR lägger till valfria plan-only-argument i inventory-runnern och kopplar workflowet till Luleå/Boden med explicit allowlist `dl1.lantmateriet.se`. Planutdata filtrerar bort `asset_href` och redovisar `network_requests=0`, `persistent_files=0` och `azure_writes=0`.
+- PR [#1056](https://github.com/dahlinrobert-lgtm/Skog/pull/1056) är mergad i `main` (merge commit `cbe129cc9844c3e0482f9261e512f5f0c47b20c5`, head `8f0cce15c8ca867fe3040543f8156a095993b40e`). Inventory-workflowet bygger nu plan-only direkt från det kompletta live STAC-resultatet i minnet för Luleå/Boden med explicit allowlist `dl1.lantmateriet.se`. Planutdata filtrerar bort `asset_href` och redovisar `network_requests=0`, `persistent_files=0` och `azure_writes=0`. Post-merge CI på slutlig head: båda `test`-jobben och `customer-ui-tests` avslutades med `success`.
 - Plan-only använder befintlig `build_download_plan()`, vilket kräver komplett 290/290-täckning, exakt en ZIP-dataasset per kommun, positiv filstorlek, HTTPS och storleksgränser. Saknad checksumma visas som saknad; ingen checksumma fabriceras.
-- **Nästa steg:** invänta PR-CI, merge efter granskning och kör därefter manuellt inventory-workflowet för att verifiera plan-only-utdata för 2580/2582. Ingen ZIP-GET får läggas till i detta steg.
+- **Nästa steg:** kör manuellt [Lantmäteriets read-only STAC item inventory-workflow](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/lantmateriet-stac-readonly-item-inventory.yml) på `main` och verifiera exakt två planposter (2580/2582), summerad storlek 45 011 914 byte, `expected_sha256: null` och noll nätverksanrop, beständiga filer och Azure-skrivningar. Ingen ZIP-GET ingår.
 - **Säkerhetsgräns:** ingen asset-GET, ZIP-nedladdning, Azure-write, beständig lagring, produktionsimport eller kundpublicering har utförts. Kommersiella rättigheter, ändamål, dataskydd och retention är fortsatt separata grindar före eventuell hämtning.
 
 ## 2026-12-06 – Lantmäteriet: post-merge CI och nästa säkra asset-host-steg
