@@ -1,3 +1,12 @@
+## 2026-12-06 – Lantmäteriet: separat workflow för bekräftad read-only-pilot (PR #1061)
+
+- PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) inför ett separat manuellt workflow för endast Luleå 2580 och Boden 2582. Befintligt STAC inventory-workflow förblir read-only metadata/plan-only och laddar inte ned assets.
+- Nedladdningsworkflowet kräver `confirm_download=true` vid varje dispatch; standard är `false`. PR-skapandet eller merge startar ingen hämtning.
+- Färsk STAC-inventering och nedladdningsplan hålls i minnet. Endast `dl1.lantmateriet.se` tillåts. Byteantal, lokalt beräknad SHA-256, ZIP-integritet och befintlig GeoPackage-schema-/relationsvalidator kontrolleras.
+- URL:er och råa request-undantag loggas inte. Paket tas bort med temporärkatalogen. Inga artifacts, Azure-writes, permanenta filer, import eller kundpublicering.
+- Test för explicit bekräftelse och sanerad utdata är kopplat till GeoPackage CI; verifiering inväntas.
+- **Nästa steg:** invänta CI för PR #1061. Efter merge kan den manuella körningen startas med uttrycklig `confirm_download=true`; kontrollera båda kommunernas hash och QA-resultat innan någon separat lagrings-/importdiskussion.
+
 ## 2026-12-06 – Lantmäteriet: rättighetsstatus för nedladdningsprodukten förtydligad
 
 - Beslut LM2026/171968 är redan dokumenterat i `docs/rights-and-restrictions-matrix.md`: bifall 2026-12-04 för **Fastighetsindelning Nedladdning, vektor**, avsett kommersiellt kart-/analysändamål och angiven Azure-miljö (StorageV2, Sweden Central, LRS). Den beviljade användningen ska inte längre anges som en generell olöst rättighetsfråga.
