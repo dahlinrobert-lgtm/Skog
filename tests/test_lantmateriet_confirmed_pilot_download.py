@@ -106,11 +106,10 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                 self.assertEqual(raised.exception.municipality_code, "2580")
 
     def test_validation_http_errors_are_classified_and_temp_directory_is_cleaned(self):
-        plan = [{
-            "municipality_code": "2580",
-            "item_id": "2580",
-            "expected_sha256": None,
-        }]
+        plan = [
+            {"municipality_code": "2580", "item_id": "2580", "expected_sha256": None},
+            {"municipality_code": "2582", "item_id": "2582", "expected_sha256": None},
+        ]
         for status in (401, 403, 429, 500):
             with self.subTest(status=status):
                 with (
