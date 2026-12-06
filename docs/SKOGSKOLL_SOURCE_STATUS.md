@@ -1589,6 +1589,14 @@ Första manuella workflowkörningen #1 ([run 47672221850](https://github.com/dah
 - PR lägger till en återanvändbar auditfunktion och syntetiska tester; efter merge ska ny manuell livekörning verifiera att samma täckningssummering produceras av workflowet.
 
 
+## 2026-12-06 – SCB kommungeometrier: officiella villkor och WFS-produktidentitet
+
+- SCB:s aktuella användningsvillkor anger CC0 1.0 för statistik och geodata som SCB tillgängliggör som öppna data i statistikdatabasen och SCB:s geodataplattform. SCB:s sida ”Digitala gränser” anger uttryckligen CC0 även för de där publicerade kommun-/länsgränsfilerna, men varnar samtidigt för att just dessa förenklade gränser är avsedda för statistisk tematisering och inte är lämpliga för analyser.
+- OneDrive-arkivets manifest identifierar de befintliga `Kommun_YYYY.gml` som hämtade från SCB WFS via `https://geodata.scb.se/mapserver/mapserv.exe`, MapServer-konfiguration `/websites/geodata/pmn/mapfile/pmn2.map`, WFS 1.1.0. Detta är inte samma endpoint som SCB:s dokumenterade öppna WFS på `https://geodata.scb.se/geoserver/stat/wfs`.
+- Därför är den generella CC0-regeln för SCB:s öppna geodata en stark indikation men ännu inte tillräcklig dokumentation för att slå fast att just det arkiverade MapServer-lagret `Kommun_YYYY` omfattas av den. SCB:s särskilda varning om förenklade Digitala gränser får inte heller automatiskt överföras till GML-lagret utan produktidentifikation.
+- Geometrisk QA av 2024–2026 är redan dokumenterad: full 290/290-kodtäckning och EPSG:3006; 2026 har en ogiltig Leksandsgeometri. Ingen geometri har reparerats eller ersatts.
+- **Nästa steg:** identifiera MapServer-lagret genom dess WFS GetCapabilities/DescribeFeatureType och metadata (titel, abstract, källa, referensdatum, upplösning/generaliseringsnivå och villkor). Om produktens CC0-status eller analyslämplighet inte kan styrkas från metadata ska SCB tillfrågas skriftligen. Bevara original och använd inte SCB:s förenklade koordinatfiler som analysgeometri utan särskild bedömning.
+- Officiella källor kontrollerade 2026-12-06: SCB:s användningsvillkor (`https://www.scb.se/om-scb/om-scb.se-och-anvandningsvillkor/`), SCB Digitala gränser (`https://www.scb.se/hitta-statistik/regional-statistik-och-kartor/regionala-indelningar/digitala-granser/`) och SCB:s WFS-vägledning (`https://www.scb.se/contentassets/302de7b6076847e08e260d112475dfc5/scbs-oppna-geodata-via-wms-och-wfs-tjanster_20250303.pdf`).
 ## 2026-12-06 – Lantmäteriet nationell release: JSON-byteformat korrigerat efter CI-fel
 
 - Actions-körningarna #116 och #864 för PR #1047 visade `JSONDecodeError: Extra data` i readback av nationellt manifest. Den exakta branchkällan skrev manifestet med en bokstavlig backslash+n-sekvens, samtidigt som checksumme-/readback-logiken förutsatte en LF-radslutning.
