@@ -1,5 +1,12 @@
 ## 2026-12-06 – Lantmäteriet: separat workflow för bekräftad read-only-pilot (PR #1061)
 
+- PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) är mergad i `main` (merge commit `fff0d7a92350530a860575a93c757166e5211fc0`). Den inför ett separat manuellt workflow för endast Luleå 2580 och Boden 2582. Befintligt STAC inventory-workflow förblir read-only metadata/plan-only och laddar inte ned assets.
+- Nedladdningsworkflowet kräver `confirm_download=true` vid varje dispatch; standard är `false`. Merge startade inte hämtningen.
+- Färsk STAC-inventering och nedladdningsplan hålls i minnet. Endast `dl1.lantmateriet.se` tillåts. Byteantal, lokalt beräknad SHA-256, ZIP-integritet och befintlig GeoPackage-schema-/relationsvalidator kontrolleras.
+- URL:er och råa request-undantag loggas inte. Paket tas bort med temporärkatalogen. Inga artifacts, Azure-writes, permanenta filer, import eller kundpublicering.
+- Test för explicit bekräftelse och sanerad utdata är kopplat till GeoPackage CI. Post-merge GeoPackage validation #131, Snapshot storage #881 och Customer UI #1112 kördes på merge-commit `fff0d7a`; samtliga var `in_progress` vid senaste kontroll. Regional monitoring #716 var `pending`.
+- **Nästa steg:** verifiera de tre post-merge CI-utfallen. Efter grönt CI kan den manuella körningen startas med uttrycklig `confirm_download=true` efter separat operatörsbeslut; kontrollera båda kommunernas hash och QA-resultat innan någon separat lagrings-/importdiskussion.
+
 - PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) inför ett separat manuellt workflow för endast Luleå 2580 och Boden 2582. Befintligt STAC inventory-workflow förblir read-only metadata/plan-only och laddar inte ned assets.
 - Nedladdningsworkflowet kräver `confirm_download=true` vid varje dispatch; standard är `false`. PR-skapandet eller merge startar ingen hämtning.
 - Färsk STAC-inventering och nedladdningsplan hålls i minnet. Endast `dl1.lantmateriet.se` tillåts. Byteantal, lokalt beräknad SHA-256, ZIP-integritet och befintlig GeoPackage-schema-/relationsvalidator kontrolleras.
