@@ -11,6 +11,34 @@ from scripts.lantmateriet_stac_auth_smoke import (
 
 
 class StacAuthSmokeSafetyTests(unittest.TestCase):
+    def test_collection_inventory_exposes_only_bounded_identity_fields(self):
+        from scripts.lantmateriet_stac_auth_smoke import collection_inventory_rows
+
+        rows = collection_inventory_rows([{
+            "id": "ortnamn",
+            "title": "Ortnamn Nedladdning, vektor",
+            "description": "must not be emitted",
+            "links": [{"href": "https://example.invalid/secret"}],
+        }])
+        self.assertEqual(rows, [{"id": "ortnamn", "title": "Ortnamn Nedladdning, vektor"}])
+        self.assertNotIn("description", rows[0])
+        self.assertNotIn("links", rows[0])
+
+    def test_collection_inventory_is_bounded(self):
+        from scripts.lantmateriet_stac_auth_smoke import collection_inventory_rows
+
+        rows = collection_inventory_rows([{"id": str(index), "title": "x"} for index in range(105)])
+        self.assertEqual(len(rows), 100)
+        self.assertEqual(rows[0]["id"], "0")
+        self.assertEqual(rows[-1]["id"], "99")
+
+    def test_collection_inventory_bounds_text_fields(self):
+        from scripts.lantmateriet_stac_auth_smoke import collection_inventory_rows
+
+        rows = collection_inventory_rows([{"id": "i" * 250, "title": "t" * 250}])
+        self.assertEqual(len(rows[0]["id"]), 200)
+        self.assertEqual(len(rows[0]["title"]), 200)
+
     def test_catalog_origin_is_https(self):
         self.assertEqual(origin(CATALOG_URL), ("https", "api.lantmateriet.se", None))
 

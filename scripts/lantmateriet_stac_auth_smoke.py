@@ -39,6 +39,23 @@ class SameOriginRedirectHandler(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, resolved)
 
 
+
+def collection_inventory_rows(collections: list[dict], limit: int = 100) -> list[dict[str, str | None]]:
+    """Return a bounded summary of collection identity fields only.
+
+    Links, descriptions, licenses, and all item/asset metadata are excluded.
+    """
+    if limit < 1:
+        raise ValueError("limit must be positive")
+
+    def safe_text(value: object) -> str | None:
+        return value[:200] if isinstance(value, str) else None
+
+    return [
+        {"id": safe_text(item.get("id")), "title": safe_text(item.get("title"))}
+        for item in collections[:limit]
+    ]
+
 def main() -> int:
     username = os.environ.get("LANTMATERIET_USERNAME", "")
     password = os.environ.get("LANTMATERIET_PASSWORD", "")
@@ -116,6 +133,14 @@ def main() -> int:
 
         matches = [item for item in collections if item.get("title") == COLLECTION_TITLE]
         if len(matches) != 1:
+            print(f"COLLECTION_PAGES={pages}")
+            print(f"COLLECTION_COUNT={len(collections)}")
+            print("COLLECTION_INVENTORY_BEGIN")
+            for row in collection_inventory_rows(collections):
+                print(json.dumps(row, ensure_ascii=False, sort_keys=True))
+            if len(collections) > 100:
+                print(f"COLLECTION_INVENTORY_TRUNCATED={len(collections) - 100}")
+            print("COLLECTION_INVENTORY_END")
             raise RuntimeError(
                 f"Expected exactly one collection titled {COLLECTION_TITLE!r}; found {len(matches)}"
             )
