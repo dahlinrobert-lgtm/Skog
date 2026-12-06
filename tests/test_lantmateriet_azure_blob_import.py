@@ -32,8 +32,9 @@ class FakeDownloader:
 
 
 class FakeBlob:
-    def __init__(self, store, name):
+    def __init__(self, store, name, readback_events):
         self.store, self.name = store, name
+        self.readback_events = readback_events
     def upload_blob(self, data, *, overwrite, metadata, content_settings):
         if overwrite is not False:
             raise AssertionError("overwrite must always be false")
@@ -42,18 +43,21 @@ class FakeBlob:
             raise Exists()
         self.store[self.name] = (payload, dict(metadata))
     def get_blob_properties(self):
+        self.readback_events.append(("properties", self.name))
         if self.name not in self.store:
             raise FileNotFoundError(self.name)
         return SimpleNamespace(metadata=self.store[self.name][1])
     def download_blob(self):
+        self.readback_events.append(("download", self.name))
         return FakeDownloader(self.store[self.name][0])
 
 
 class FakeContainer:
     def __init__(self):
         self.store = {}
+        self.readback_events = []
     def get_blob_client(self, name):
-        return FakeBlob(self.store, name)
+        return FakeBlob(self.store, name, self.readback_events)
 
 
 class AzureBlobImportTests(unittest.TestCase):
@@ -119,6 +123,21 @@ class AzureBlobImportTests(unittest.TestCase):
         self.assertEqual(payload, b"remote-readback-check")
         self.assertEqual(metadata["sha256"], hashlib.sha256(payload).hexdigest())
         self.assertEqual(metadata["bytes"], str(len(payload)))
+        self.assertEqual(
+            self.container.readback_events,
+            [("properties", "deliveries/x/readback.zip"), ("download", "deliveries/x/readback.zip")],
+        )
+
+    def test_delivery_manifest_is_read_back_after_creation(self):
+        self.make_delivery()
+        publish_delivery(self.container, delivery_dir=self.root, delivery_id="delivery-20261206-a")
+        self.assertEqual(
+            self.container.readback_events[-2:],
+            [
+                ("properties", "deliveries/delivery-20261206-a/manifest.json"),
+                ("download", "deliveries/delivery-20261206-a/manifest.json"),
+            ],
+        )
 
     def test_conflicting_existing_blob_fails_closed(self):
         source = self.root / "source.zip"
