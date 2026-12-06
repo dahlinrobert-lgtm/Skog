@@ -1,5 +1,12 @@
 ## 2026-12-06 – Lantmäteriet: avgränsad pilotrunner för Luleå/Boden (PR #1061)
 
+- PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) är mergad i `main` (merge commit `fff0d7a92350530a860575a93c757166e5211fc0`). Ett separat manuellt GitHub Actions-workflow finns för engångshämtning av kommun 2580 och 2582. Det befintliga STAC inventory-workflowet förblir metadata/plan-only.
+- Dispatch kräver explicit boolesk `confirm_download=true` och har standard `false`. Merge startar inte workflowet eller någon asset-GET.
+- Runnern läser färsk komplett STAC-inventering i minnet, tillåter endast `dl1.lantmateriet.se`, kontrollerar storlek/bytes, beräknar lokal SHA-256 och validerar ZIP/GeoPackage i temporär lagring. Källans STAC-checksumma saknas och lokal hash märks därför separat.
+- Inga asset-URL:er eller råa HTTP-undantag loggas; inga artifacts, beständiga filer, Azure-skrivningar, importer eller publiceringar skapas.
+- Testerna är kopplade till GeoPackage CI. Post-merge GeoPackage validation #131, Snapshot storage #881 och Customer UI #1112 kördes på merge-commit `fff0d7a`; samtliga var `in_progress` vid senaste kontroll. Regional monitoring #716 var `pending`.
+- **Nästa steg:** verifiera de tre post-merge CI-utfallen. Vid grönt CI kan operatören manuellt starta workflowet med `confirm_download=true` efter uttryckligt beslut om engångshämtningen; granska hash och QA för båda kommunerna före separat lagrings-/importdiskussion.
+
 - Ett separat manuellt GitHub Actions-workflow föreslås i PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) för engångshämtning av kommun 2580 och 2582. Det befintliga STAC inventory-workflowet förblir metadata/plan-only.
 - Dispatch kräver explicit boolesk `confirm_download=true` och har standard `false`. Workflowet startas inte av PR:n eller merge.
 - Runnern läser färsk komplett STAC-inventering i minnet, tillåter endast `dl1.lantmateriet.se`, kontrollerar storlek/bytes, beräknar lokal SHA-256 och validerar ZIP/GeoPackage i temporär lagring. Källans STAC-checksumma saknas och lokal hash märks därför separat.
