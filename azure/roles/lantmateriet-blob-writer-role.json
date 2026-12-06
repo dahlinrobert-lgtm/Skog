@@ -1,7 +1,7 @@
 {
   "Name": "Skogsspan Lantmateriet Blob Writer",
   "IsCustom": true,
-  "Description": "Read and create/write blobs in the assigned Lantmateriet container. No container management, blob delete, move, or account-level listing permissions. Blob write must use create-only conditional requests and unique names.",
+  "Description": "Read and create/write blobs in the assigned Lantmateriet container. The role assignment MUST include an Azure ABAC condition excluding the Blob.List suboperation from blobs/read. No container management, blob delete, move, or account-level listing permissions. Blob write must use create-only conditional requests and unique names.",
   "Actions": [],
   "NotActions": [],
   "DataActions": [
