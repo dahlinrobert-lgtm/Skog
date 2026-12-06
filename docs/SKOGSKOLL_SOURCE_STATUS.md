@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet STAC: coverage audit mergad, post-merge CI grön
+
+- PR [#1029](https://github.com/dahlinrobert-lgtm/Skog/pull/1029) är mergad i `main` (merge commit `5a91f4f284fc300a8c5146b60888449b568eb6c9`).
+- Fyra post-merge-körningar är verifierade som `success`: Snapshot storage tests #847 ([47673238231](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47673238231)), Lantmäteriet GeoPackage validation #95 ([47673238281](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47673238281)), Skogskoll customer UI tests #1046 ([47673238282](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47673238282)) och Regional forest-change monitoring #710 ([47673238229](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47673238229)).
+- Den återanvändbara SCB-auditen är därmed integrerad och omfattas av Lantmäteriets syntetiska QA. Livekörning efter merge återstår för att verifiera att workflowloggen själv producerar täckningssummeringen.
+- Nästa steg är att manuellt starta [read-only STAC item inventory](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/lantmateriet-stac-readonly-item-inventory.yml) på `main` och kontrollera `COVERAGE_EXACT=true`, 290/290 koder, noll dubbletter/ogiltiga/saknade/okända samt asset- och storlekssummeringen. Workflowet har endast `workflow_dispatch`; tillgänglig GitHub-anslutning kan inte starta det.
+- Tidigare livekörning #2 gav 290/290 matchning mot SCB 2026. Det är inte samma sak som en efter-merge-körning av den nya auditen. Inga assets laddas ned och ingen Azure-write görs av inventory-workflowet. Kommersiell lagrings- och kundvisningsrätt är separat.
+
 ## 2026-12-06 – komplettering: officiell rolldefinition för Storage Blob Data Contributor
 
 Microsoft Learn listar följande behörigheter för inbyggda rollen `Storage Blob Data Contributor` (RoleDefinitionId `ba92f5b4-2d11-453d-a403-e96b0029c9fe`):
