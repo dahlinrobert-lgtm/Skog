@@ -5083,3 +5083,20 @@ A proposed correction on branch `fix/lansstyrelsen-diary-retry-transient-pager-5
 - Does not retry client errors, missing totals, pagination loops or other validation failures.
 
 The branch includes unit coverage for retryable versus non-retryable status codes. GitHub Actions CI and a live rerun remain pending; this is not yet verified as a successful production fix. No existing diary history was modified by this change.
+
+
+## 2026-12-06 – Länsstyrelsen diary: retry-fix live-verifierad och historikarkiv uppdaterat
+
+PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare anteckningen om att liveverifiering återstod ersätts av följande verifierade utfall:
+
+- Efter merge kördes main-workflow **Search Länsstyrelsen public diary #157** med Chromium. Samtliga steg passerade, inklusive faktisk sökning, validerad persistens, ombyggnad mot senaste main, audit och skapande/uppdatering av historik-PR.
+- Körningen sökte **21 län separat** och två sökfraser: `naturvårdsbränning` och `vattenverksamhet` (42 län/fras-frågor). `completed_counties=21`, `failed_counties=[]`, `county_coverage_ok=true`, `request_ok=true`.
+- Källans rapporterade total och insamlade råa resultatrader stämde: **3 348/3 348**, `total_reconciled=true`. 96 resultatsidor lästes. Skåne/`vattenverksamhet` gav 243 av 243 rader, alltså fungerade den sökning som tidigare fallerade.
+- Persistensrapporten för #157: state 4 096 → 4 118 poster; 22 first-seen-händelser, 38 ändringshändelser och 3 288 observationer. Noll ogiltiga/duplicerade poster. Frånvaro i en sökning tolkades inte som borttagning.
+- Separat all-county-validering **Validate Länsstyrelsen all-county diary search #72** passerade med 21/21 län, 21 lyckade frågor, 3 284 extraherade poster och full totalavstämning.
+- Historik-PR **#946** är mergad och tillför 3 348 append-only eventrader. PR **#1016** är också mergad och tillför ytterligare 3 402 eventrader från en senare validerad körning. Den senare uppdaterade state 4 118 → 4 123; 5 first-seen-händelser, 2 ändringshändelser och 3 395 observationer. Båda sammanfattningarna anger noll ogiltiga/duplicerade poster och `absent_ids_interpreted_as_removed=false`.
+- PR #1015, #946 och #1016 är alla mergade till main.
+
+**Verifieringsbegränsning:** Den lyckade livekörningen bekräftar att sökningen efter ändringen fungerar i alla 21 län och att Skåne/`vattenverksamhet` nu kan läsas komplett. Loggen visar inte att ett nytt HTTP 5xx faktiskt inträffade under körningen; därför är den specifika retry-grenen (omprövning efter 500/502/503/504) inte bevisad av denna lyckade körning. Den är implementerad och omfattas av statusklassificeringstester, men framtida transientfel är det som kommer att verifiera retry-beteendet i drift.
+
+**Nästa konkreta steg:** låt den dagliga schemalagda körningen fortsätta och kontrollera dess verkliga utfall/artifact. Behåll append-only-historiken och fail-closed-avstämningen; tolka aldrig uteblivna sökträffar som att ett ärende har försvunnit.
