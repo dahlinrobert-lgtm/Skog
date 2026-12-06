@@ -34,3 +34,12 @@ Ingen Azure-resurs, roll, RBAC, OIDC, GitHub secret eller befintlig workflow än
 ## Uppdatering 2026-12-06
 
 PR #1018 är mergad. Offline SDK-kontraktstestet verifierar SDK:ns ContentSettings och upload_blob:s **kwargs-stöd; post-merge CI är grön. Detta ersätter tidigare punkt 1 ovan. Faktisk Azure Storage-skrivning och serverbeteende är fortfarande overifierade och kräver separat uttryckligt godkännande för en isolerad testresurs.
+
+
+## Uppdatering 2026-12-06 – verifiera varje nyskrivet blobobjekt
+
+Importadaptern verifierar nu även varje objekt som just har skapats i Azure innan den rapporterar uppladdningen som lyckad. Efter en create-only-upload hämtas blobegenskaper och objektinnehåll tillbaka; metadatafältet SHA-256 och byteantal samt den nedladdade strömmen jämförs mot den lokala källfilen. Samma readback-kontroll görs för leveransmanifestet efter att det skapats. Om readback misslyckas avbryts publiceringen; ett eventuellt redan skapat paketobjekt lämnas utan manifest och kan hanteras idempotent vid en senare körning.
+
+Syntetiskt test täcker att den nya upload-vägen har rätt innehåll och kontrollmetadata. Detta är fortfarande endast fake-client-testning plus offline SDK-kontraktstest. Ingen verklig Azure Storage-upload eller server-side condition har verifierats. Readback kräver blob read-behörighet, vilket ingår i den föreslagna custom-rollen.
+
+**Aktuell pilotgräns:** ingen produktionsworkflow eller Azure-anslutning läggs till i denna ändring. OIDC-autentisering, custom role-tilldelning och positivt/negativt test av container-scope måste vara klara innan en Azure-testupload. Ingen befintlig originalblob skrivs över eller raderas.
