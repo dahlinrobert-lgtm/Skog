@@ -1,3 +1,13 @@
+## 2026-12-06 – Lantmäteriet: nationell release kopplad till inventory-envelope – PR #1047 mergad
+
+PR [#1047](https://github.com/dahlinrobert-lgtm/Skog/pull/1047) är mergad i `main` (merge commit `51b171bc1bca5f9c179b2379b323aa7178bb737f`; head `8116729eb2c88738b58f6c1a7c843380f31e7b93`). `NationalReleaseStore.publish()` tar nu ett SHA-256-validerat inventory-envelope och härleder kommunmedlemskap/digest från detta. Hela envelopet bevaras i release-manifestet och kontrolleras vid readback. JSON-filerna skrivs och hashverifieras över exakt samma kanoniska bytes utan suffixbytes.
+
+Post-merge-kontroller på PR-head passerade: GeoPackage validation, Snapshot storage och customer UI (alla `success`). Tidigare felaktiga newline-/JSON-serialiseringsförsök är åtgärdade.
+
+**Avgränsning:** lokal metadata-/referensmodell endast. Ingen STAC-livehämtning, ZIP-download, Azure-write, produktionsimport eller kundpublicering. Kommersiella/GDPR-rättigheter enligt LM2026/171968 kvarstår separat.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: LF-readback korrigerad (PR #1047)
 
 CI #114 och #862 visade att LF skrevs korrekt men readback-hashning och testassertion fortfarande använde fel byte-sekvens. Båda manifesthashningarna använder nu `removesuffix(b"\\n")` och regressionstestet verifierar verklig LF och frånvaro av bokstavlig backslash-n. Ny CI återstår. Inga produktionsdata eller Azure-resurser berörs.
