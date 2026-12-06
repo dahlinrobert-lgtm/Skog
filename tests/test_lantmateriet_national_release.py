@@ -100,7 +100,7 @@ class NationalReleaseTests(unittest.TestCase):
                 release_id="release-1",
                 inventory_envelope={**self.envelope, "inventory_sha256": "0" * 64},
             )
-        with self.assertRaisesRegex(ValueError, "non-empty"):
+        with self.assertRaisesRegex(ValueError, "invalid source_id"):
             self.national.publish(release_id="release-1", inventory_envelope={})
 
     def test_idempotent_retry(self):
