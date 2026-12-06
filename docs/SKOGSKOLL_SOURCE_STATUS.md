@@ -1,3 +1,32 @@
+## 2026-12-06 – Azure-behållare skapad och portalverifierad
+
+Användaren har skapat containern `lantmateriet-fastighetsdata` i Storage Account `stskogkolldata`.
+
+### Verifierat i Azure Portal-bilder 2026-12-06
+
+- Containern visas öppnad under `stskogkolldata`.
+- Behållarlistan visar totalt 10 objekt och den nya containern `lantmateriet-fastighetsdata`.
+- Kolumnen **Anonym åtkomstnivå** visar `Privat` för den nya containern.
+- Senast ändrad/skapat enligt behållarlistan: `2026-12-06 11:13:56` (portalens visning).
+- Den öppnade behållaren visar `Visar alla 0 objekt` och `Inga objekt hittades`; ingen blobdata har laddats upp.
+- Inga övriga behållare eller kontoinställningar har ändrats enligt användarens redovisning.
+
+### Avgränsning av vad bilden bevisar
+
+Behållarens anonymåtkomstnivå är Privat. Raden `Autentiseringsmetod: Åtkomstnyckel (Växla till Microsoft Entra-användarkonto)` i den öppnade behållarvyn beskriver portalens aktuella autentiseringsmetod för dataåtkomst, inte behållarens anonyma åtkomstnivå. Den ska inte tolkas som att containern är publik eller som verifiering av den kommande appidentitetens behörigheter.
+
+### Status och nästa steg
+
+- **Genomfört:** separat privat container skapad.
+- **Verifierat:** rätt container i rätt Storage Account, anonym åtkomst Privat, tom container.
+- **Inte genomfört:** separat Entra-appregistrering/service principal, federerad GitHub OIDC-credential, container-scope RBAC och positiva/negativa åtkomsttester.
+- Nästa steg är att skapa separat Entra-appregistrering för Lantmäteriet och därefter konfigurera OIDC och container-scope RBAC. Skapa inga credentials eller rolltilldelningar på den befintliga delade `skogskoll-github-actions`-identiteten.
+- Fastighetsindelning Direkt/OAPIF har fortsatt separat behörighetsprövning.
+
+Ingen blobdata har laddats upp och inga befintliga identiteter, credentials, RBAC-tilldelningar eller andra containrar har ändrats i detta steg.
+
+---
+
 ## 2026-12-06 – containerdesign för Lantmäteriets fastighetsdata
 
 - Föreslagen separat privat Blob-container: `lantmateriet-fastighetsdata` i `stskogkolldata`, för Fastighetsindelning Nedladdning, vektor (LM2026/171968). Containern är **inte skapad**.
