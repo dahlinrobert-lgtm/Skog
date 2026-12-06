@@ -22,7 +22,7 @@ Källa: Skogsstyrelsen, *Utförda avverkningar – produktbeskrivning*, 2026-01-
 
 ## 2026-12-07 – Sentinel: preliminär datumkontroll av utförd-avverkning-lagret
 
-Befintlig snapshot `data/completed_latest.json` (kontrollerad 2026-12-02) omfattar 1 631 objekt inom Gräsmyr 10 km, inte nationellt. `Avvdatum` är ifyllt för alla objekt som epoch-millisekunder; `KallaDatum` anger fem observerade kategorier. Året i `Avvdatum` avviker från `Arendear` för 1 380/1 631 objekt (84,61 %). Fälten är inte utbytbara och datumsemantiken är fortfarande obekräftad. `Forebild`/`Efterbild` är bildreferenser, inte verifierade acquisition timestamps. Se [preliminär referensdataaudit](SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md).
+Befintlig snapshot `data/completed_latest.json` (kontrollerad 2026-12-02) omfattar 1 631 objekt inom Gräsmyr 10 km, inte nationellt. `Avvdatum` är ifyllt för alla objekt som epoch-millisekunder; `KallaDatum` anger fem observerade kategorier. Året i `Avvdatum` avviker från `Arendear` för 1 380/1 631 objekt (84,61 %). Fälten avser olika händelser och är inte utbytbara. Skogsstyrelsens produktbeskrivning har därefter verifierat fältsemantiken; `Avvdatum` är rapporterat datum för avverkning, inte nödvändigtvis exakt startögonblick. `Forebild`/`Efterbild` är bildreferenser, inte verifierade acquisition timestamps. Se [preliminär referensdataaudit](SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md).
 
 Ingen livehämtning eller produktionsändring ingår. Nästa steg är att verifiera ArcGIS-fältmetadata/källdokumentation innan någon datumvariabel används som facit.
 
