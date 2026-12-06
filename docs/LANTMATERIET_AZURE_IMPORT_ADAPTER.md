@@ -9,7 +9,7 @@
 - Avvisar saknade filer, extra olistade filer, dubletter, osäkra relativa sökvägar och avvikande lokala checksummor innan någon uppladdning.
 - Skriver paket med `overwrite=False`. Konflikt (409/412) accepteras som idempotent retry endast om befintlig metadata och nedladdat innehåll matchar förväntad SHA-256 och storlek.
 - Manifestet skrivs sist, efter att alla paket skapats eller verifierats. Ett avbrott kan lämna olistade immutable paketobjekt, men ingen manifestpost som felaktigt markerar leveransen komplett.
-- Ingen container-listning, container creation, delete eller overwrite-fallback finns i modulen.
+- Ingen container-listning, blob-listning, container creation, delete eller overwrite-fallback finns i modulen. Azure-RBAC-rollen måste dessutom ha en ABAC-condition som nekar `Blob.List`, eftersom DataAction `blobs/read` annars omfattar listning trots att adaptern själv aldrig anropar den.
 
 ## Test
 
@@ -26,10 +26,11 @@ Tester använder en lokal fake-container och syntetiska bytes. De täcker create
 2. **Container:** `lantmateriet-fastighetsdata` är skapad och portalverifierad som privat och tom 2026-12-06. Den tidigare inventeringen med nio containrar är en äldre ögonblicksbild; se kompletteringen i `LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md`.
 3. **Identitet:** appregistrering/service principal `skogskoll-lantmateriet` och federerad credential `lantmateriet-main` är skapade. Client ID `785588a0-e338-4040-a18f-3631fd2be2ba`, service principal Object ID `ef30cf06-9d72-49f9-b3f1-256882a442ba`.
 4. **RBAC:** custom role-specifikationen finns, men den är inte skapad/tilldelad. Container-IAM-inventeringen visar ännu ingen tilldelning till den nya service principalen. Kontrollera även ärvda behörigheter och exakt scope.
-5. **Workflow:** inget separat Lantmäteriet Azure OIDC-importworkflow finns ännu. Det ska vara manuellt utlöst, använda endast den separata identiteten, fail-closed om containern saknas och aldrig skapa/radera containern eller skriva över blobbar.
-6. **Azure-test:** efter RBAC-tilldelning krävs positivt test på målcontainern och negativa tester mot annan container. Testa först ett syntetiskt ZIP-objekt, verifiera serverns create-only-beteende och readback SHA-256, och radera inte testobjektet genom pipeline. Faktisk Azure-upload har inte godkänts eller genomförts i denna ändring.
+5. **ABAC-condition:** `blobs/read` ger även `Blob.List`. Tilldelningen måste använda condition version `2.0` som nekar `Blob.List` men tillåter namngivna blob-read-anrop. Kontrollera att inga ärvda tilldelningar kringgår detta.
+6. **Workflow:** inget separat Lantmäteriet Azure OIDC-importworkflow finns ännu. Det ska vara manuellt utlöst, använda endast den separata identiteten, fail-closed om containern saknas och aldrig skapa/radera containern eller skriva över blobbar.
+7. **Azure-test:** efter RBAC-tilldelning krävs positivt test på målcontainern och negativa tester mot annan container. Testa först ett syntetiskt ZIP-objekt, verifiera serverns create-only-beteende och readback SHA-256, och radera inte testobjektet genom pipeline. Faktisk Azure-upload har inte godkänts eller genomförts i denna ändring.
 
-Ingen Azure-data har laddats upp genom adaptern. Ingen befintlig identitet eller rolltilldelning har ändrats.
+Ingen Azure-data har laddats upp genom adaptern. Ingen befintlig identitet eller rolltilldelning har ändrats. Readback behöver blob-read men inte Blob.List; ABAC-conditionen ovan är därför en förutsättning för att uppfylla avsedd minsta behörighet.
 
 
 ## Uppdatering 2026-12-06
