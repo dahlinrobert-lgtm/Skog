@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
   "generated_from": "data/lansstyrelsen-diary/case-details.json",
-  "case_count": 803,
-  "lead_count": 712,
+  "case_count": 806,
+  "lead_count": 716,
   "category_counts": {
-    "A": 74,
-    "B": 712
+    "A": 75,
+    "B": 716
   },
   "action_type_counts": {
-    "water_activity_general": 710,
+    "water_activity_general": 714,
     "excavation_or_groundwork": 23,
     "watercourse_modification": 30,
     "road_or_track": 32,
     "drainage_or_ditch": 28,
     "wetland_or_restoration": 12,
-    "construction_or_facility": 10,
+    "construction_or_facility": 11,
     "line_or_cable": 13,
     "culvert_or_crossing": 29
   },
@@ -25649,6 +25649,24 @@
           "text_kind": "handling_title",
           "date": "2026-11-05",
           "matched_text": "Komplettering"
+        },
+        {
+          "stage": "request_for_complement",
+          "text_kind": "handling_title",
+          "date": "2026-11-19",
+          "matched_text": "Begäran om komplettering"
+        },
+        {
+          "stage": "request_for_complement",
+          "text_kind": "handling_title",
+          "date": "2026-11-26",
+          "matched_text": "Förfrågan om förlängd svarstid till begäran om komplettering"
+        },
+        {
+          "stage": "request_for_complement",
+          "text_kind": "handling_title",
+          "date": "2026-11-26",
+          "matched_text": "Förlängd svarstid till begäran om komplettering"
         }
       ],
       "evidence_level": "title_and_handling_metadata_only",
@@ -26056,9 +26074,9 @@
       "diary": "Länsstyrelsen i Gotlands län",
       "diary_number": "4021-2026",
       "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Östersjön, Gotland kommun",
-      "status": "Handläggning",
+      "status": "Avslutat",
       "registered_date": "2026-10-05",
-      "decision_date": "",
+      "decision_date": "2026-11-16",
       "municipality": "Gotland",
       "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5638836",
       "categories": [
@@ -26122,11 +26140,61 @@
       "schema_version": 1,
       "classification_version": "1.0.0",
       "diary": "Länsstyrelsen i Gotlands län",
+      "diary_number": "4102-2026",
+      "title": "Begäran om synpunkter på uppdraget att se över indelningen i prövningsnivåer för vattenverksamheter, senast den 6 november 2026",
+      "status": "Avslutat",
+      "registered_date": "2026-10-08",
+      "decision_date": "2026-12-01",
+      "municipality": "",
+      "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5644389",
+      "categories": [
+        "B"
+      ],
+      "action_types": [
+        "water_activity_general"
+      ],
+      "evidence": [
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "handling_title",
+          "date": "2026-12-01",
+          "matched_text": "HaV 2026-003194 Synpunkter vattenverksamhet",
+          "rule_version": "1.0.0"
+        }
+      ],
+      "administrative_stages": [
+        {
+          "stage": "opinion_or_consultation",
+          "text_kind": "case_title",
+          "date": "2026-10-08",
+          "matched_text": "Begäran om synpunkter på uppdraget att se över indelningen i prövningsnivåer för vattenverksamheter, senast den 6 november 2026"
+        },
+        {
+          "stage": "opinion_or_consultation",
+          "text_kind": "handling_title",
+          "date": "2026-10-08",
+          "matched_text": "Begäran om synpunkter på uppdraget att se över indelningen i prövningsnivåer för vattenverksamheter, senast den 6 november 2026"
+        },
+        {
+          "stage": "opinion_or_consultation",
+          "text_kind": "handling_title",
+          "date": "2026-12-01",
+          "matched_text": "HaV 2026-003194 Synpunkter vattenverksamhet"
+        }
+      ],
+      "evidence_level": "title_and_handling_metadata_only",
+      "interpretation": "Discovery lead only. A keyword match does not establish legal applicability, a granted permit, a precise location, or completed physical work."
+    },
+    {
+      "schema_version": 1,
+      "classification_version": "1.0.0",
+      "diary": "Länsstyrelsen i Gotlands län",
       "diary_number": "4109-2026",
       "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Fårösund, Gotland kommun",
-      "status": "Handläggning",
+      "status": "Avslutat",
       "registered_date": "2026-10-10",
-      "decision_date": "",
+      "decision_date": "2026-12-03",
       "municipality": "Gotland",
       "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5645840",
       "categories": [
@@ -26191,6 +26259,12 @@
           "text_kind": "handling_title",
           "date": "2026-10-21",
           "matched_text": "Bekräftelse av anmälan"
+        },
+        {
+          "stage": "decision_or_conditions",
+          "text_kind": "handling_title",
+          "date": "2026-12-03",
+          "matched_text": "Beslut om bifall med villkor"
         }
       ],
       "evidence_level": "title_and_handling_metadata_only",
@@ -26451,6 +26525,12 @@
           "text_kind": "handling_title",
           "date": "2026-11-09",
           "matched_text": "Begäran om komplettering av ansökan"
+        },
+        {
+          "stage": "request_for_complement",
+          "text_kind": "handling_title",
+          "date": "2026-11-30",
+          "matched_text": "Påminnelse om begäran om komplettering"
         }
       ],
       "evidence_level": "title_and_handling_metadata_only",
@@ -26488,6 +26568,14 @@
           "text_kind": "handling_title",
           "date": "2026-10-29",
           "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
+          "rule_version": "1.0.0"
+        },
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "handling_title",
+          "date": "2026-12-04",
+          "matched_text": "Anmäld vattenverksamhet för kännedom och eventuella synpunkter_ dnr 4560-26",
           "rule_version": "1.0.0"
         }
       ],
@@ -35699,9 +35787,9 @@
       "diary": "Länsstyrelsen i Västmanlands län",
       "diary_number": "5868-2026",
       "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Mälaren, Västerås kommun",
-      "status": "Handläggning",
+      "status": "Avslutat",
       "registered_date": "2026-10-11",
-      "decision_date": "",
+      "decision_date": "2026-11-23",
       "municipality": "Västerås",
       "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5646273",
       "categories": [
@@ -35770,6 +35858,24 @@
           "text_kind": "handling_title",
           "date": "2026-10-29",
           "matched_text": "Komplettering med information om utförande mm"
+        },
+        {
+          "stage": "opinion_or_consultation",
+          "text_kind": "handling_title",
+          "date": "2026-11-13",
+          "matched_text": "Yttrande från Västerås kommun."
+        },
+        {
+          "stage": "decision_or_conditions",
+          "text_kind": "handling_title",
+          "date": "2026-11-23",
+          "matched_text": "Beslut om bifall med villkor"
+        },
+        {
+          "stage": "decision_or_conditions",
+          "text_kind": "handling_title",
+          "date": "2026-11-26",
+          "matched_text": "Meddelande om mottaget beslut."
         }
       ],
       "evidence_level": "title_and_handling_metadata_only",
@@ -58100,6 +58206,14 @@
           "date": "2026-11-11",
           "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
           "rule_version": "1.0.0"
+        },
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "handling_title",
+          "date": "2026-12-04",
+          "matched_text": "Anmäld vattenverksamhet för kännedom och eventuella synpunkter_ dnr 4753-26",
+          "rule_version": "1.0.0"
         }
       ],
       "administrative_stages": [
@@ -58114,6 +58228,12 @@
           "text_kind": "handling_title",
           "date": "2026-11-11",
           "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet"
+        },
+        {
+          "stage": "application_or_notification",
+          "text_kind": "handling_title",
+          "date": "2026-12-04",
+          "matched_text": "Bekräftelse av anmälan"
         }
       ],
       "evidence_level": "title_and_handling_metadata_only",
@@ -58414,6 +58534,224 @@
           "text_kind": "handling_title",
           "date": "2026-11-18",
           "matched_text": "Begäran om yttrande"
+        }
+      ],
+      "evidence_level": "title_and_handling_metadata_only",
+      "interpretation": "Discovery lead only. A keyword match does not establish legal applicability, a granted permit, a precise location, or completed physical work."
+    },
+    {
+      "schema_version": 1,
+      "classification_version": "1.0.0",
+      "diary": "Länsstyrelsen i Gotlands län",
+      "diary_number": "4918-2026",
+      "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
+      "status": "Handläggning",
+      "registered_date": "2026-11-20",
+      "decision_date": "",
+      "municipality": "",
+      "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5696621",
+      "categories": [
+        "B"
+      ],
+      "action_types": [
+        "water_activity_general"
+      ],
+      "evidence": [
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "case_title",
+          "date": "2026-11-20",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
+          "rule_version": "1.0.0"
+        },
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "handling_title",
+          "date": "2026-11-20",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
+          "rule_version": "1.0.0"
+        },
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "handling_title",
+          "date": "2026-11-23",
+          "matched_text": "Anmälan om vattenverksamhet för kännedom och eventuella synpunkter",
+          "rule_version": "1.0.0"
+        }
+      ],
+      "administrative_stages": [
+        {
+          "stage": "application_or_notification",
+          "text_kind": "case_title",
+          "date": "2026-11-20",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet"
+        },
+        {
+          "stage": "application_or_notification",
+          "text_kind": "handling_title",
+          "date": "2026-11-20",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet"
+        },
+        {
+          "stage": "application_or_notification",
+          "text_kind": "handling_title",
+          "date": "2026-11-23",
+          "matched_text": "Information om inkommen anmälan och förenklad delgivning"
+        },
+        {
+          "stage": "application_or_notification",
+          "text_kind": "handling_title",
+          "date": "2026-11-23",
+          "matched_text": "Anmälan om vattenverksamhet för kännedom och eventuella synpunkter"
+        },
+        {
+          "stage": "opinion_or_consultation",
+          "text_kind": "handling_title",
+          "date": "2026-11-23",
+          "matched_text": "Anmälan om vattenverksamhet för kännedom och eventuella synpunkter"
+        },
+        {
+          "stage": "opinion_or_consultation",
+          "text_kind": "handling_title",
+          "date": "2026-11-24",
+          "matched_text": "Yttrande över remiss"
+        },
+        {
+          "stage": "request_for_complement",
+          "text_kind": "handling_title",
+          "date": "2026-11-25",
+          "matched_text": "Begäran om komplettering"
+        },
+        {
+          "stage": "request_for_complement",
+          "text_kind": "handling_title",
+          "date": "2026-11-25",
+          "matched_text": "Tjänsteanteckning om svarstid till begäran om komplettering"
+        }
+      ],
+      "evidence_level": "title_and_handling_metadata_only",
+      "interpretation": "Discovery lead only. A keyword match does not establish legal applicability, a granted permit, a precise location, or completed physical work."
+    },
+    {
+      "schema_version": 1,
+      "classification_version": "1.0.0",
+      "diary": "Länsstyrelsen i Västmanlands län",
+      "diary_number": "7071-2026",
+      "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Stora Aspen och Åmänningen, Fagersta kommun",
+      "status": "Handläggning",
+      "registered_date": "2026-11-24",
+      "decision_date": "",
+      "municipality": "Fagersta",
+      "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5698946",
+      "categories": [
+        "B"
+      ],
+      "action_types": [
+        "water_activity_general"
+      ],
+      "evidence": [
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "case_title",
+          "date": "2026-11-24",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Stora Aspen och Åmänningen, Fagersta kommun",
+          "rule_version": "1.0.0"
+        },
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "handling_title",
+          "date": "2026-11-24",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Stora Aspen och Åmänningen, Fagersta kommun",
+          "rule_version": "1.0.0"
+        }
+      ],
+      "administrative_stages": [
+        {
+          "stage": "application_or_notification",
+          "text_kind": "case_title",
+          "date": "2026-11-24",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Stora Aspen och Åmänningen, Fagersta kommun"
+        },
+        {
+          "stage": "application_or_notification",
+          "text_kind": "handling_title",
+          "date": "2026-11-24",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Stora Aspen och Åmänningen, Fagersta kommun"
+        }
+      ],
+      "evidence_level": "title_and_handling_metadata_only",
+      "interpretation": "Discovery lead only. A keyword match does not establish legal applicability, a granted permit, a precise location, or completed physical work."
+    },
+    {
+      "schema_version": 1,
+      "classification_version": "1.0.0",
+      "diary": "Länsstyrelsen i Västmanlands län",
+      "diary_number": "7277-2026",
+      "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun",
+      "status": "Handläggning",
+      "registered_date": "2026-12-02",
+      "decision_date": "",
+      "municipality": "Köping",
+      "source_url": "https://diarium.lansstyrelsen.se/Case/CaseInfo.aspx?caseID=5709868",
+      "categories": [
+        "A",
+        "B"
+      ],
+      "action_types": [
+        "construction_or_facility",
+        "water_activity_general"
+      ],
+      "evidence": [
+        {
+          "category": "A",
+          "action_type": "construction_or_facility",
+          "text_kind": "case_title",
+          "date": "2026-12-02",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun",
+          "rule_version": "1.0.0"
+        },
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "case_title",
+          "date": "2026-12-02",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun",
+          "rule_version": "1.0.0"
+        },
+        {
+          "category": "A",
+          "action_type": "construction_or_facility",
+          "text_kind": "handling_title",
+          "date": "2026-12-02",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun",
+          "rule_version": "1.0.0"
+        },
+        {
+          "category": "B",
+          "action_type": "water_activity_general",
+          "text_kind": "handling_title",
+          "date": "2026-12-02",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun",
+          "rule_version": "1.0.0"
+        }
+      ],
+      "administrative_stages": [
+        {
+          "stage": "application_or_notification",
+          "text_kind": "case_title",
+          "date": "2026-12-02",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun"
+        },
+        {
+          "stage": "application_or_notification",
+          "text_kind": "handling_title",
+          "date": "2026-12-02",
+          "matched_text": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun"
         }
       ],
       "evidence_level": "title_and_handling_metadata_only",

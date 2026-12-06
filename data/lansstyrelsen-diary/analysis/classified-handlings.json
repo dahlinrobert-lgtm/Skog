@@ -39158,6 +39158,23 @@
     "classification_version": "1.0.0"
   },
   {
+    "diary_number": "2354-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "2354-2026-12",
+    "title": "Tjänsteanteckning vid besiktning_tillsyn(3177-2025-28) (1) (1/1)",
+    "date": "2026-09-22",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "follow_up",
+      "administrative"
+    ],
+    "matched_rules": [
+      "follow_up",
+      "administrative"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
     "diary_number": "2458-2026",
     "diary": "Länsstyrelsen i Gotlands län",
     "handling_number": "2458-2026-1",
@@ -39921,6 +39938,45 @@
     "classification_version": "1.0.0"
   },
   {
+    "diary_number": "2773-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "2773-2026-34",
+    "title": "Begäran om komplettering",
+    "date": "2026-11-19",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "2773-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "2773-2026-35",
+    "title": "Förfrågan om förlängd svarstid till begäran om komplettering",
+    "date": "2026-11-26",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "2773-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "2773-2026-36",
+    "title": "Förlängd svarstid till begäran om komplettering",
+    "date": "2026-11-26",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
     "diary_number": "3303-2024",
     "diary": "Länsstyrelsen i Gotlands län",
     "handling_number": "3303-2024-1",
@@ -40602,6 +40658,21 @@
     "classification_version": "1.0.0"
   },
   {
+    "diary_number": "4102-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4102-2026-2",
+    "title": "HaV 2026-003194 Synpunkter vattenverksamhet",
+    "date": "2026-12-01",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "opinion"
+    ],
+    "matched_rules": [
+      "opinion"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
     "diary_number": "4109-2026",
     "diary": "Länsstyrelsen i Gotlands län",
     "handling_number": "4109-2026-1",
@@ -40737,6 +40808,19 @@
     "matched_rules": [
       "notification"
     ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4109-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4109-2026-11",
+    "title": "Beslut om bifall med villkor",
+    "date": "2026-12-03",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
     "classification_version": "1.0.0"
   },
   {
@@ -40899,6 +40983,19 @@
     "classification_version": "1.0.0"
   },
   {
+    "diary_number": "4549-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4549-2026-6",
+    "title": "Påminnelse om begäran om komplettering",
+    "date": "2026-11-30",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
     "diary_number": "4560-2026",
     "diary": "Länsstyrelsen i Gotlands län",
     "handling_number": "4560-2026-1",
@@ -40910,6 +41007,34 @@
     ],
     "matched_rules": [
       "notification"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4560-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4560-2026-2",
+    "title": "bekräftelse av inkommet ärende och information om avgift och förenklad delgivning",
+    "date": "2026-12-04",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4560-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4560-2026-3",
+    "title": "Anmäld vattenverksamhet för kännedom och eventuella synpunkter_ dnr 4560-26",
+    "date": "2026-12-04",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "opinion"
+    ],
+    "matched_rules": [
+      "opinion"
     ],
     "classification_version": "1.0.0"
   },
@@ -54661,6 +54786,47 @@
     "classification_version": "1.0.0"
   },
   {
+    "diary_number": "4712-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4712-2026-3",
+    "title": "Begäran om förklaring",
+    "date": "2026-11-19",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4712-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4712-2026-5",
+    "title": "Begäran om förklaring (1)",
+    "date": "2026-11-19",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4712-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4712-2026-6",
+    "title": "Tjänsteanteckning vid samtal",
+    "date": "2026-11-25",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "administrative"
+    ],
+    "matched_rules": [
+      "administrative"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
     "diary_number": "5000-2026",
     "diary": "Länsstyrelsen i Västmanlands län",
     "handling_number": "5000-2026-1",
@@ -55458,6 +55624,47 @@
     "handling_number": "5868-2026-6",
     "title": "Komplettering med information om utförande mm",
     "date": "2026-10-29",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "5868-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "5868-2026-7",
+    "title": "Yttrande från Västerås kommun.",
+    "date": "2026-11-13",
+    "sender_recipient": "Västerås kommun",
+    "classes": [
+      "opinion"
+    ],
+    "matched_rules": [
+      "opinion"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "5868-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "5868-2026-8",
+    "title": "Beslut om bifall med villkor",
+    "date": "2026-11-23",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "5868-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "5868-2026-9",
+    "title": "Meddelande om mottaget beslut.",
+    "date": "2026-11-26",
     "sender_recipient": "Personuppgift",
     "classes": [
       "other"
@@ -90990,6 +91197,36 @@
     "classification_version": "1.0.0"
   },
   {
+    "diary_number": "4753-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4753-2026-2",
+    "title": "Bekräftelse av anmälan",
+    "date": "2026-12-04",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "notification"
+    ],
+    "matched_rules": [
+      "notification"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4753-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4753-2026-3",
+    "title": "Anmäld vattenverksamhet för kännedom och eventuella synpunkter_ dnr 4753-26",
+    "date": "2026-12-04",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "opinion"
+    ],
+    "matched_rules": [
+      "opinion"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
     "diary_number": "6841-2026",
     "diary": "Länsstyrelsen i Västmanlands län",
     "handling_number": "6841-2026-1",
@@ -91171,6 +91408,230 @@
     ],
     "matched_rules": [
       "opinion"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4918-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4918-2026-1",
+    "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet",
+    "date": "2026-11-20",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "notification"
+    ],
+    "matched_rules": [
+      "notification"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4918-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4918-2026-2",
+    "title": "Information om anmälningsavgift",
+    "date": "2026-11-23",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4918-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4918-2026-3",
+    "title": "Information om inkommen anmälan och förenklad delgivning",
+    "date": "2026-11-23",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "notification"
+    ],
+    "matched_rules": [
+      "notification"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4918-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4918-2026-4",
+    "title": "Anmälan om vattenverksamhet för kännedom och eventuella synpunkter",
+    "date": "2026-11-23",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "notification",
+      "opinion"
+    ],
+    "matched_rules": [
+      "notification",
+      "opinion"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4918-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4918-2026-5",
+    "title": "Yttrande över remiss",
+    "date": "2026-11-24",
+    "sender_recipient": "Region Gotland",
+    "classes": [
+      "opinion"
+    ],
+    "matched_rules": [
+      "opinion"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4918-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4918-2026-6",
+    "title": "Begäran om komplettering",
+    "date": "2026-11-25",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "4918-2026",
+    "diary": "Länsstyrelsen i Gotlands län",
+    "handling_number": "4918-2026-7",
+    "title": "Tjänsteanteckning om svarstid till begäran om komplettering",
+    "date": "2026-11-25",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "administrative"
+    ],
+    "matched_rules": [
+      "administrative"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "7071-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "7071-2026-1",
+    "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Stora Aspen och Åmänningen, Fagersta kommun",
+    "date": "2026-11-24",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "notification"
+    ],
+    "matched_rules": [
+      "notification"
+    ],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "7071-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "7071-2026-2",
+    "title": "Översiktkarta",
+    "date": "2026-11-24",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "7071-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "7071-2026-3",
+    "title": "Detaljkarta i ändamålsenlig skala (1:5 000  – 1:10 000)",
+    "date": "2026-11-24",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "7071-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "7071-2026-4",
+    "title": "Ritning (ange skalan och norrpil på ritning)",
+    "date": "2026-11-24",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "7071-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "7071-2026-5",
+    "title": "Foton/bilder från platsen",
+    "date": "2026-11-24",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "7071-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "7071-2026-6",
+    "title": "Uppgifter om verksamhet och miljöpåverkan",
+    "date": "2026-11-24",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "7071-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "7071-2026-7",
+    "title": "Uppgifter om verksamhet och miljöpåverkan",
+    "date": "2026-11-24",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "7071-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "7071-2026-8",
+    "title": "Meddelande om fråga om prövningsgrund miljöfarlig verksamhet?",
+    "date": "2026-11-30",
+    "sender_recipient": "Västmanland-Dalarna miljö- och byggförvaltning",
+    "classes": [
+      "other"
+    ],
+    "matched_rules": [],
+    "classification_version": "1.0.0"
+  },
+  {
+    "diary_number": "7277-2026",
+    "diary": "Länsstyrelsen i Västmanlands län",
+    "handling_number": "7277-2026-1",
+    "title": "Anmälan enligt 11 kap 9 a § Miljöbalken om vattenverksamhet, Anläggning av fast brygga i Köpings kommun",
+    "date": "2026-12-02",
+    "sender_recipient": "Personuppgift",
+    "classes": [
+      "notification"
+    ],
+    "matched_rules": [
+      "notification"
     ],
     "classification_version": "1.0.0"
   }

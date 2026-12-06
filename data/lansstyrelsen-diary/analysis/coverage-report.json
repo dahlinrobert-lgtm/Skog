@@ -1,158 +1,158 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-20T19:07:24.604797+00:00",
+  "generated_at": "2026-12-06T14:41:46.886787+00:00",
   "source": "Länsstyrelsernas offentliga diarium",
   "scope": "Current eligible national case set discovered by the collector",
-  "eligible_case_count": 3910,
-  "observed_case_count": 803,
-  "unobserved_case_count": 3107,
-  "coverage_percent": 20.54,
+  "eligible_case_count": 4123,
+  "observed_case_count": 806,
+  "unobserved_case_count": 3317,
+  "coverage_percent": 19.55,
   "by_county": [
     {
       "county": "Länsstyrelsen i Blekinge län",
-      "eligible_case_count": 143,
+      "eligible_case_count": 152,
       "observed_case_count": 139,
-      "unobserved_case_count": 4,
-      "coverage_percent": 97.2
+      "unobserved_case_count": 13,
+      "coverage_percent": 91.45
     },
     {
       "county": "Länsstyrelsen i Dalarnas län",
-      "eligible_case_count": 182,
+      "eligible_case_count": 194,
       "observed_case_count": 178,
-      "unobserved_case_count": 4,
-      "coverage_percent": 97.8
+      "unobserved_case_count": 16,
+      "coverage_percent": 91.75
     },
     {
       "county": "Länsstyrelsen i Gotlands län",
-      "eligible_case_count": 34,
-      "observed_case_count": 34,
+      "eligible_case_count": 35,
+      "observed_case_count": 35,
       "unobserved_case_count": 0,
       "coverage_percent": 100.0
     },
     {
       "county": "Länsstyrelsen i Gävleborgs län",
-      "eligible_case_count": 155,
+      "eligible_case_count": 167,
       "observed_case_count": 80,
-      "unobserved_case_count": 75,
-      "coverage_percent": 51.61
+      "unobserved_case_count": 87,
+      "coverage_percent": 47.9
     },
     {
       "county": "Länsstyrelsen i Hallands län",
-      "eligible_case_count": 84,
+      "eligible_case_count": 87,
       "observed_case_count": 84,
-      "unobserved_case_count": 0,
-      "coverage_percent": 100.0
+      "unobserved_case_count": 3,
+      "coverage_percent": 96.55
     },
     {
       "county": "Länsstyrelsen i Jämtlands län",
-      "eligible_case_count": 107,
+      "eligible_case_count": 124,
       "observed_case_count": 3,
-      "unobserved_case_count": 104,
-      "coverage_percent": 2.8
+      "unobserved_case_count": 121,
+      "coverage_percent": 2.42
     },
     {
       "county": "Länsstyrelsen i Jönköpings län",
-      "eligible_case_count": 205,
+      "eligible_case_count": 212,
       "observed_case_count": 8,
-      "unobserved_case_count": 197,
-      "coverage_percent": 3.9
+      "unobserved_case_count": 204,
+      "coverage_percent": 3.77
     },
     {
       "county": "Länsstyrelsen i Kalmar län",
-      "eligible_case_count": 210,
+      "eligible_case_count": 225,
       "observed_case_count": 6,
-      "unobserved_case_count": 204,
-      "coverage_percent": 2.86
+      "unobserved_case_count": 219,
+      "coverage_percent": 2.67
     },
     {
       "county": "Länsstyrelsen i Kronobergs län",
-      "eligible_case_count": 139,
+      "eligible_case_count": 144,
       "observed_case_count": 1,
-      "unobserved_case_count": 138,
-      "coverage_percent": 0.72
+      "unobserved_case_count": 143,
+      "coverage_percent": 0.69
     },
     {
       "county": "Länsstyrelsen i Norrbottens län",
-      "eligible_case_count": 310,
+      "eligible_case_count": 324,
       "observed_case_count": 0,
-      "unobserved_case_count": 310,
+      "unobserved_case_count": 324,
       "coverage_percent": 0.0
     },
     {
       "county": "Länsstyrelsen i Skåne län",
-      "eligible_case_count": 268,
+      "eligible_case_count": 272,
       "observed_case_count": 0,
-      "unobserved_case_count": 268,
+      "unobserved_case_count": 272,
       "coverage_percent": 0.0
     },
     {
       "county": "Länsstyrelsen i Stockholms län",
-      "eligible_case_count": 318,
+      "eligible_case_count": 343,
       "observed_case_count": 0,
-      "unobserved_case_count": 318,
+      "unobserved_case_count": 343,
       "coverage_percent": 0.0
     },
     {
       "county": "Länsstyrelsen i Södermanlands län",
-      "eligible_case_count": 205,
+      "eligible_case_count": 215,
       "observed_case_count": 0,
-      "unobserved_case_count": 205,
+      "unobserved_case_count": 215,
       "coverage_percent": 0.0
     },
     {
       "county": "Länsstyrelsen i Uppsala län",
-      "eligible_case_count": 95,
+      "eligible_case_count": 98,
       "observed_case_count": 95,
-      "unobserved_case_count": 0,
-      "coverage_percent": 100.0
+      "unobserved_case_count": 3,
+      "coverage_percent": 96.94
     },
     {
       "county": "Länsstyrelsen i Värmlands län",
-      "eligible_case_count": 180,
+      "eligible_case_count": 185,
       "observed_case_count": 0,
-      "unobserved_case_count": 180,
+      "unobserved_case_count": 185,
       "coverage_percent": 0.0
     },
     {
       "county": "Länsstyrelsen i Västerbottens län",
-      "eligible_case_count": 171,
+      "eligible_case_count": 188,
       "observed_case_count": 0,
-      "unobserved_case_count": 171,
+      "unobserved_case_count": 188,
       "coverage_percent": 0.0
     },
     {
       "county": "Länsstyrelsen i Västernorrlands län",
-      "eligible_case_count": 169,
+      "eligible_case_count": 175,
       "observed_case_count": 0,
-      "unobserved_case_count": 169,
+      "unobserved_case_count": 175,
       "coverage_percent": 0.0
     },
     {
       "county": "Länsstyrelsen i Västmanlands län",
-      "eligible_case_count": 77,
-      "observed_case_count": 77,
+      "eligible_case_count": 79,
+      "observed_case_count": 79,
       "unobserved_case_count": 0,
       "coverage_percent": 100.0
     },
     {
       "county": "Länsstyrelsen i Västra Götalands län",
-      "eligible_case_count": 581,
+      "eligible_case_count": 614,
       "observed_case_count": 0,
-      "unobserved_case_count": 581,
+      "unobserved_case_count": 614,
       "coverage_percent": 0.0
     },
     {
       "county": "Länsstyrelsen i Örebro län",
-      "eligible_case_count": 98,
+      "eligible_case_count": 106,
       "observed_case_count": 98,
-      "unobserved_case_count": 0,
-      "coverage_percent": 100.0
+      "unobserved_case_count": 8,
+      "coverage_percent": 92.45
     },
     {
       "county": "Länsstyrelsen i Östergötlands län",
-      "eligible_case_count": 179,
+      "eligible_case_count": 184,
       "observed_case_count": 0,
-      "unobserved_case_count": 179,
+      "unobserved_case_count": 184,
       "coverage_percent": 0.0
     }
   ]
