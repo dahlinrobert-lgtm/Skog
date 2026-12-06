@@ -1,3 +1,34 @@
+## 2026-12-06 – Lantmäteriet Azure RBAC: roll och tilldelning verifierade
+
+- Användarens Cloud Shell-utskrift visar att customrollen `Skogsspan Lantmateriet Blob Writer` skapades med ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`. Den har endast DataActions för blob read/write och inga Actions, NotActions eller NotDataActions.
+- Rolltilldelning skapad: ID `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2`, principal `ef30cf06-9d72-49f9-b3f1-256882a442ba`, exakt container-scope `.../containers/lantmateriet-fastighetsdata`, condition version `2.0` med `!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})`.
+- En separat `az role assignment list --all`-inventering filtrerad på principal-ID returnerade exakt denna enda tilldelning. Detta verifierar att ingen ytterligare direkt rolltilldelning till principalen finns i den aktuella prenumerationens inventering. Det är inte en fullständig kontroll av eventuella gruppbaserade behörigheter eller andra åtkomstmekanismer.
+- Read-only OIDC-workflowet efter PR #1036 är ännu inte kört. Ingen canary har skapats och ingen blob har skrivits. En beständig syntetisk canary under `__permission_probe__/` kräver uttryckligt användargodkännande innan write.
+- Nästa steg: efter godkännande skapa endast den syntetiska canaryn, därefter köra manuellt read-only OIDC-workflow och kontrollera både förväntade 403-svar och lyckad läsning av namngiven blob. Ingen ZIP-/originaldata-upload ingår.
+
+---
+
+## 2026-12-06 – Lantmäteriet Azure RBAC: rolltilldelning skapad med ABAC
+
+- Användarens Cloud Shell-utskrift visar att rolltilldelningen nu skapades framgångsrikt. Assignment ID: `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2`.
+- Principal: Service Principal Object ID `ef30cf06-9d72-49f9-b3f1-256882a442ba`; role definition ID `76b62011-4b1f-48f1-a03c-fa556d4a8897` (`Skogsspan Lantmateriet Blob Writer`).
+- Scope är exakt containern `lantmateriet-fastighetsdata` under storage account `stskogkolldata` i resource group `rg-skogskoll-data`.
+- Tilldelningen innehåller condition version `2.0`: `!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})`. Azure CLI returnerade assignment-objektet med rätt principal, roll, scope och condition.
+- Den föregående inventeringskommandoraden med `--all` plus `--scope` gav CLI-felet att group/scope inte ska anges med `--all`; därför är en fullständig inventering av andra/ärvda tilldelningar ännu inte verifierad. Gör separat inventering med `az role assignment list --all` och filtrera principal-ID, och kontrollera även eventuella bredare grupp-/ärvda behörigheter innan åtkomsttest.
+- Read-only OIDC-workflowet efter PR #1036 är ännu inte kört. Canary saknas enligt tidigare status. Ingen Azure-blob har skrivits; syntetisk canary-write kräver uttryckligt godkännande.
+
+---
+
+## 2026-12-06 – Lantmäteriet Azure RBAC: custom role skapad, tilldelning blockerad av Bash
+
+- Cloud Shell-utskriften från användaren visar att custom role definition skapades i prenumerationen: `Skogsspan Lantmateriet Blob Writer`, role definition ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`. Liveutskriften visar exakt två DataActions: blob `read` och `write`; Actions, NotActions och NotDataActions är tomma.
+- Försöket att skapa role assignment kördes inte färdigt: interaktiv Bash avbröt vid `bash: !: event not found` när ABAC-villkoret innehöll `!`. CLI:s meddelande om `--condition-version` är följdfel eftersom `--condition` inte skickades vidare. Därmed är ingen ny rolltilldelning verifierad eller skapad genom detta försök.
+- Tilldelningsmålet är fortsatt service principal Object ID `ef30cf06-9d72-49f9-b3f1-256882a442ba` på exakt container-scope för `lantmateriet-fastighetsdata`, med condition version `2.0` och villkoret `!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})`.
+- Nästa steg: i samma Cloud Shell kör `set +H` (stänger av Bash history expansion), kontrollera först befintliga tilldelningar för principalen på scope, och skapa därefter tilldelningen med samma condition. Kontrollera efteråt tilldelningens principal, roll-ID, scope, condition och conditionVersion. Kontrollera även ärvda/andra direkta behörigheter innan positiv åtkomsttestning.
+- Read-only OIDC-workflowet finns efter PR #1036 men är ännu inte kört. Ingen canary har skapats och ingen Azure-blob har skrivits. Syntetisk canary-write kräver fortsatt uttryckligt godkännande.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: Azure-importpilot, ABAC-villkor krävs före RBAC
 
 - Rättighetsunderlaget för Fastighetsindelning Nedladdning, vektor, ärende LM2026/171968, är dokumenterat i `docs/rights-and-restrictions-matrix.md`: bifall för den beskrivna kommersiella kart-/analystjänsten och den angivna Azure-miljön Sweden Central/LRS. Följ CC BY 4.0-attribution och behandla personuppgifter endast för godkänt ändamål och nödvändig omfattning. Rådata får inte erbjudas som fristående nedladdningsprodukt eller vidareförsäljas. OAPIF är separat.

@@ -1,3 +1,27 @@
+## 2026-12-06 – Lantmäteriet Azure RBAC: rolltilldelning och direkt IAM-inventering verifierade
+
+Cloud Shell bekräftar customrollen `Skogsspan Lantmateriet Blob Writer` (ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`) och rolltilldelningen `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2` för service principal `ef30cf06-9d72-49f9-b3f1-256882a442ba`. Tilldelningen är begränsad till containern `lantmateriet-fastighetsdata` och har ABAC condition version `2.0` som nekar `Blob.List`. En separat `az role assignment list --all` filtrerad på principal-ID returnerade endast denna tilldelning. Det verifierar direkt tilldelningsinventering i prenumerationen, men inte eventuella gruppbaserade behörigheter eller andra åtkomstmekanismer.
+
+Read-only OIDC-testet är ännu inte kört. Canary saknas och ingen blob har skrivits. Beständig syntetisk canary-write kräver uttryckligt godkännande. Efter godkännande kan workflowet testa nekad container-/bloblistning samt positiv läsning av en namngiven canary.
+
+---
+
+## 2026-12-06 – Lantmäteriet Azure RBAC: rolltilldelning skapad
+
+Cloud Shell returnerade en lyckad role assignment: ID `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2`, principal `ef30cf06-9d72-49f9-b3f1-256882a442ba`, custom role `76b62011-4b1f-48f1-a03c-fa556d4a8897`, exakt scope `.../containers/lantmateriet-fastighetsdata` och ABAC condition version `2.0` som nekar `Blob.List`. Detta verifierar att Azure accepterade tilldelningen. Den separata listinventeringen av andra/ärvda behörigheter återstår eftersom `az role assignment list --all` kombinerades med `--scope` och CLI avvisade den kombinationen.
+
+Read-only OIDC-workflowet är ännu inte kört. En syntetisk canary finns inte verifierad och ingen blob har skrivits. Canary-write kräver separat uttryckligt godkännande.
+
+---
+
+## 2026-12-06 – Lantmäteriet Azure RBAC: custom role skapad, assignment återstår
+
+Cloud Shell-utskriften visar att custom role definition `Skogsspan Lantmateriet Blob Writer` skapades med ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`. Den har endast DataActions för blob read/write och inga Actions, NotActions eller NotDataActions. Försöket att skapa rolltilldelningen avbröts av interaktiv Bash (`bash: !: event not found`) innan Azure CLI kunde skicka villkoret; ingen ny role assignment är därför verifierad. CLI-varningen om condition-version är ett följdfel från att condition-argumentet inte kom fram.
+
+Nästa steg är att stänga av Bash history expansion (`set +H`), inventera eventuella befintliga tilldelningar och skapa den container-scope-tilldelningen för principal `ef30cf06-9d72-49f9-b3f1-256882a442ba` med ABAC condition version `2.0` som nekar `Blob.List`. Kontrollera därefter live-rolltilldelningen och övriga direkta/ärvda behörigheter. Read-only OIDC-testet är ännu inte kört; syntetisk canary saknas och får inte skrivas utan separat uttryckligt godkännande. Ingen ZIP-/originaldata har laddats upp.
+
+---
+
 ## 2026-12-06 – Lantmäteriet Fastighetsindelning Nedladdning: rättighet och Azure-pilotstatus
 
 - Beslut LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och den ansökta kommersiella kart-/analystjänsten med Azure Blob Storage i Sweden Central/LRS. Se `docs/rights-and-restrictions-matrix.md` för beslutets avgränsningar och villkor.
