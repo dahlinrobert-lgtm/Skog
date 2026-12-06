@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet Azure RBAC: rolltilldelning skapad
+
+Cloud Shell returnerade en lyckad role assignment: ID `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2`, principal `ef30cf06-9d72-49f9-b3f1-256882a442ba`, custom role `76b62011-4b1f-48f1-a03c-fa556d4a8897`, exakt scope `.../containers/lantmateriet-fastighetsdata` och ABAC condition version `2.0` som nekar `Blob.List`. Detta verifierar att Azure accepterade tilldelningen. Den separata listinventeringen av andra/ärvda behörigheter återstår eftersom `az role assignment list --all` kombinerades med `--scope` och CLI avvisade den kombinationen.
+
+Read-only OIDC-workflowet är ännu inte kört. En syntetisk canary finns inte verifierad och ingen blob har skrivits. Canary-write kräver separat uttryckligt godkännande.
+
+---
+
 ## 2026-12-06 – Lantmäteriet Azure RBAC: custom role skapad, assignment återstår
 
 Cloud Shell-utskriften visar att custom role definition `Skogsspan Lantmateriet Blob Writer` skapades med ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`. Den har endast DataActions för blob read/write och inga Actions, NotActions eller NotDataActions. Försöket att skapa rolltilldelningen avbröts av interaktiv Bash (`bash: !: event not found`) innan Azure CLI kunde skicka villkoret; ingen ny role assignment är därför verifierad. CLI-varningen om condition-version är ett följdfel från att condition-argumentet inte kom fram.
