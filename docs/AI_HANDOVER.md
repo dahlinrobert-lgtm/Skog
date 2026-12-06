@@ -1,5 +1,13 @@
 ## 2026-12-06 – Lantmäteriet: manuellt bekräftad tvåkommuners read-only-hämtning (PR #1061)
 
+- PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) är mergad i `main` (merge commit `fff0d7a92350530a860575a93c757166e5211fc0`). Den tillför ett separat `workflow_dispatch`-workflow för en engångshämtning av endast Luleå (2580) och Boden (2582); befintligt inventory/plan-only-workflow är oförändrat.
+- Varje körning kräver att indata `confirm_download` uttryckligen sätts till `true` (standard `false`). Merge startade inte workflowet och utförde ingen asset-GET.
+- Runnern hämtar en färsk komplett autentiserad STAC-inventering i minnet, kräver exakt 290/290 kommuner, exakt två valda paket och allowlistad host `dl1.lantmateriet.se`. Därefter körs befintlig byte-/checksumme-/ZIP-/GeoPackage-validering.
+- Asset-URL:er, lokala paths och råa HTTP-undantag skrivs inte ut. Paket lagras endast i temporärkatalog och tas bort vid processavslut. Inga artifacts, Azure-writes, aktiva versionsändringar, importer eller kundpubliceringar ingår.
+- STAC saknar källchecksumma för båda paketen; runnern redovisar därför lokalt beräknad SHA-256, tydligt skild från källchecksumma.
+- Post-merge-körningarna på merge-commit `fff0d7a` startade: GeoPackage validation #131, Snapshot storage #881 och Customer UI #1112. Vid senaste kontroll var alla tre `in_progress`; regional monitoring #716 var `pending`. Inget av dessa utfall ska beskrivas som grönt ännu.
+- **Nästa steg:** invänta och verifiera de tre relevanta post-merge CI-körningarna. Därefter kan operatören manuellt starta det separata workflowet med `confirm_download=true`, efter uttryckligt beslut om just denna engångs-GET. Granska båda kommunernas hash och QA-resultat innan någon separat lagrings-/importdiskussion.
+
 - PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) lägger till ett separat `workflow_dispatch`-workflow för en engångshämtning av endast Luleå (2580) och Boden (2582). Detta ersätter inte det befintliga inventory/plan-only-workflowet.
 - Varje körning kräver att indata `confirm_download` uttryckligen sätts till `true` (standard `false`). Själva PR:n startar inte workflowet och utför ingen GET.
 - Runnern hämtar en färsk komplett autentiserad STAC-inventering i minnet, kräver exakt 290/290 kommuner, exakt två valda paket och allowlistad host `dl1.lantmateriet.se`. Därefter körs befintlig byte-/checksumme-/ZIP-/GeoPackage-validering.
