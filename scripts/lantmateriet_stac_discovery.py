@@ -95,6 +95,7 @@ def discover_collection_inventory(
     collection_title: str,
     request_json: JsonRequester,
     max_pages: int = 1000,
+    collection_id: str | None = None,
 ) -> dict[str, Any]:
     """Discover one exact-title collection and exhaust its item pagination.
 
@@ -119,11 +120,16 @@ def discover_collection_inventory(
         request_json=request_json,
         max_pages=max_pages,
     )
-    matches = [item for item in collections if item.get("title") == collection_title]
+    if collection_id is not None:
+        if not isinstance(collection_id, str) or not collection_id.strip():
+            raise ValueError("collection_id must be a non-empty string when supplied")
+        matches = [item for item in collections if item.get("id") == collection_id]
+        identity = f"id {collection_id!r}"
+    else:
+        matches = [item for item in collections if item.get("title") == collection_title]
+        identity = f"title {collection_title!r}"
     if len(matches) != 1:
-        raise StacDiscoveryError(
-            f"Expected exactly one collection titled {collection_title!r}; found {len(matches)}"
-        )
+        raise StacDiscoveryError(f"Expected exactly one collection with {identity}; found {len(matches)}")
     collection = matches[0]
     collection_id = collection.get("id")
     if not isinstance(collection_id, str) or not collection_id:

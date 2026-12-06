@@ -1,0 +1,66 @@
+"""Authenticated, read-only STAC item and asset-metadata inventory."""
+from __future__ import annotations
+import base64, json, os, sys
+from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin, urlsplit
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
+from scripts.lantmateriet_stac_discovery import discover_collection_inventory
+
+CATALOG_URL = "https://api.lantmateriet.se/stac-vektor/v1"
+COLLECTION_ID = "fastighetsindelning"
+COLLECTION_TITLE = "Fastighetsindelning"
+MAX_RESPONSE_BYTES = 5 * 1024 * 1024
+
+def origin(url):
+    p=urlsplit(url)
+    if p.scheme != "https" or not p.hostname: raise RuntimeError("Only absolute HTTPS URLs are allowed")
+    return p.scheme,p.hostname.lower(),p.port
+
+class SameOriginRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        resolved=urljoin(req.full_url,newurl)
+        if origin(resolved)!=origin(req.full_url): raise RuntimeError("Refusing cross-origin HTTP redirect")
+        return super().redirect_request(req,fp,code,msg,headers,resolved)
+
+def make_requester():
+    username=os.environ.get("LANTMATERIET_USERNAME","")
+    password=os.environ.get("LANTMATERIET_PASSWORD","")
+    if not username or not password: raise RuntimeError("Required GitHub Actions secrets are missing or empty")
+    token=base64.b64encode(f"{username}:{password}".encode()).decode("ascii")
+    opener=build_opener(SameOriginRedirectHandler(),HTTPSHandler())
+    def request_json(url):
+        if origin(url)!=origin(CATALOG_URL): raise RuntimeError("Refusing request outside configured STAC origin")
+        req=Request(url,headers={"Accept":"application/json","User-Agent":"Skogskoll-Lantmateriet-STAC-item-inventory/1.0","Authorization":f"Basic {token}"},method="GET")
+        with opener.open(req,timeout=30) as response:
+            if response.status!=200: raise RuntimeError(f"Unexpected HTTP status: {response.status}")
+            if "json" not in response.headers.get("Content-Type","").lower(): raise RuntimeError("STAC endpoint did not return JSON")
+            payload=response.read(MAX_RESPONSE_BYTES+1)
+            if len(payload)>MAX_RESPONSE_BYTES: raise RuntimeError("STAC metadata response exceeded 5 MiB")
+        value=json.loads(payload)
+        if not isinstance(value,dict): raise RuntimeError("STAC response must be a JSON object")
+        return value
+    return request_json
+
+def main():
+    try:
+        result=discover_collection_inventory(catalog_url=CATALOG_URL,collection_title=COLLECTION_TITLE,collection_id=COLLECTION_ID,request_json=make_requester())
+        print(f"COLLECTION_ID={result['collection_id']}")
+        print(f"COLLECTION_PAGES={result['collection_pages']}")
+        print(f"ITEM_PAGES={result['item_pages']}")
+        print(f"ITEM_COUNT={result['item_count']}")
+        print("ITEM_INVENTORY_BEGIN")
+        for item in result["items"]:
+            assets=[{k:a.get(k) for k in ("key","type","title","roles","file_size","checksum")} for a in item["assets"]]
+            print(json.dumps({"item_id":item["item_id"],"collection_id":item["collection_id"],"updated":item["updated"],"assets":assets},ensure_ascii=False,sort_keys=True))
+        print("ITEM_INVENTORY_END")
+        print("ITEMS_READ=1")
+        print("ASSET_DOWNLOADS=0")
+        print("AZURE_WRITES=0")
+        print("STATUS=complete_read_only_item_inventory")
+        return 0
+    except HTTPError as exc: print(f"ERROR: Lantmäteriet returned HTTP {exc.code}.",file=sys.stderr)
+    except (URLError,TimeoutError) as exc: print(f"ERROR: Network/TLS request failed ({type(exc).__name__}).",file=sys.stderr)
+    except Exception as exc: print(f"ERROR: {type(exc).__name__}: {exc}",file=sys.stderr)
+    return 1
+
+if __name__=="__main__": raise SystemExit(main())

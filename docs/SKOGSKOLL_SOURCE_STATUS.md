@@ -1363,3 +1363,10 @@ PR #1024 är mergad till main (merge commit `8649f7564c2d0e9abc1db1cc3426282f82d
 Övriga metadata och länkar skrivs inte ut. Exakt titelmatchning är oförändrad. De nya testerna täcker att endast ID/title exponeras och att outputen begränsas. Post-merge CI körs (Lantmäteriet GeoPackage validation #47661549515, Snapshot storage #47661549500, Regional monitoring #47661549484).
 
 **Nästa steg:** kör manuellt workflowet `Lantmäteriet STAC authenticated read-only smoke test` igen på main. Analysera collection-ID/title mot Geotorgets beviljade produkt. Ingen item-/assetinventering, nedladdning eller Azure-write innan målcollectionen identifierats och åtkomsten bekräftats.
+
+
+## 2026-12-06 – Lantmäteriet STAC: nästa steg efter verifierad collectionmetadata
+
+Autentiserat smoke-test #3 ([run 47662148903](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47662148903)) passerade på main-commit `f4f364c60d98391ed972f5e53a39831f34d27a9d`. Loggen bekräftar sex collections och metadata för ID `fastighetsindelning`, titel `Fastighetsindelning`, beskrivning `Fastighetsindelning kommunindelat i geopackage.`, licensmetadata `CC-BY-4.0`, spatial bbox och temporal extent. Runnen läste noll items, laddade ned noll assets och gjorde noll Azure-skrivningar.
+
+PR #1027 är öppen och lägger till ett manuellt autentiserat read-only item-/assetmetadata-workflow. Collection väljs via det liveverifierade ID:t, inte via en antagen titel. Workflowet ska först köras efter merge och CI-verifiering. Ingen iteminventering eller kommunmappning är ännu liveverifierad. Jämför först efter komplett pagination mot 290-kodsbaslinjen; saknade poster får inte räknas som borttagna vid ofullständig körning.
