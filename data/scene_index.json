@@ -1,4 +1,39 @@
 {
+  "S1D_IW_GRDH_1SDV_20261205T161340_20261205T161405_005772_00B1AA_B723_COG": {
+    "collection": "sentinel-1-grd",
+    "acquired_at": "2026-12-05T16:13:40.100072Z",
+    "published_at": "2026-12-05T16:18:19.098953Z"
+  },
+  "S1D_IW_GRDH_1SDV_20261205T045709_20261205T045734_005765_00B16D_6A91_COG": {
+    "collection": "sentinel-1-grd",
+    "acquired_at": "2026-12-05T04:57:09.230850Z",
+    "published_at": "2026-12-05T05:05:45.242214Z"
+  },
+  "S1D_IW_GRDH_1SDV_20261205T045644_20261205T045709_005765_00B16D_70BC_COG": {
+    "collection": "sentinel-1-grd",
+    "acquired_at": "2026-12-05T04:56:44.231234Z",
+    "published_at": "2026-12-05T05:05:44.985934Z"
+  },
+  "S1C_EW_GRDM_1SDH_20261204T162054_20261204T162154_010627_01540C_AC6C_COG": {
+    "collection": "sentinel-1-grd",
+    "acquired_at": "2026-12-04T16:20:54.464294Z",
+    "published_at": "2026-12-04T16:11:39.968150Z"
+  },
+  "S1C_EW_GRDM_1SDH_20261204T050420_20261204T050525_010620_0153CC_AA62_COG": {
+    "collection": "sentinel-1-grd",
+    "acquired_at": "2026-12-04T05:04:20.798396Z",
+    "published_at": "2026-12-04T04:52:57.465061Z"
+  },
+  "S1D_IW_GRDH_1SDV_20261203T051333_20261203T051358_005736_00B071_8814_COG": {
+    "collection": "sentinel-1-grd",
+    "acquired_at": "2026-12-03T05:13:33.688728Z",
+    "published_at": "2026-12-03T05:22:39.959323Z"
+  },
+  "S1D_IW_GRDH_1SDV_20261203T051308_20261203T051333_005736_00B071_4DC2_COG": {
+    "collection": "sentinel-1-grd",
+    "acquired_at": "2026-12-03T05:13:08.689520Z",
+    "published_at": "2026-12-03T05:24:08.207555Z"
+  },
   "S1D_IW_GRDH_1SDV_20261130T160534_20261130T160559_005699_00AF2E_68A1_COG": {
     "collection": "sentinel-1-grd",
     "acquired_at": "2026-11-30T16:05:34.415725Z",
@@ -963,41 +998,6 @@
     "collection": "sentinel-1-grd",
     "acquired_at": "2026-07-09T16:05:32.390773Z",
     "published_at": "2026-07-09T15:19:37.973172Z"
-  },
-  "S1C_IW_GRDH_1SDV_20260708T161325_20260708T161350_008454_010BB2_B967_COG": {
-    "collection": "sentinel-1-grd",
-    "acquired_at": "2026-07-08T16:13:25.840554Z",
-    "published_at": "2026-07-08T14:55:16.901479Z"
-  },
-  "S1C_IW_GRDH_1SDV_20260708T045653_20260708T045718_008447_010B6D_5353_COG": {
-    "collection": "sentinel-1-grd",
-    "acquired_at": "2026-07-08T04:56:53.993138Z",
-    "published_at": "2026-07-08T04:07:53.315717Z"
-  },
-  "S1C_IW_GRDH_1SDV_20260708T045628_20260708T045653_008447_010B6D_DDF5_COG": {
-    "collection": "sentinel-1-grd",
-    "acquired_at": "2026-07-08T04:56:28.993978Z",
-    "published_at": "2026-07-08T04:02:33.988396Z"
-  },
-  "S1D_IW_GRDH_1SDV_20260707T162148_20260707T162213_003570_006580_6D25_COG": {
-    "collection": "sentinel-1-grd",
-    "acquired_at": "2026-07-07T16:21:48.041747Z",
-    "published_at": "2026-07-07T15:32:08.492366Z"
-  },
-  "S1D_IW_GRDH_1SDV_20260707T050517_20260707T050542_003563_006543_BAF4_COG": {
-    "collection": "sentinel-1-grd",
-    "acquired_at": "2026-07-07T05:05:17.095838Z",
-    "published_at": "2026-07-07T04:20:41.980259Z"
-  },
-  "S1C_IW_GRDH_1SDV_20260706T051318_20260706T051343_008418_010A79_449E_COG": {
-    "collection": "sentinel-1-grd",
-    "acquired_at": "2026-07-06T05:13:18.343607Z",
-    "published_at": "2026-07-06T04:31:26.092458Z"
-  },
-  "S1C_IW_GRDH_1SDV_20260706T051253_20260706T051318_008418_010A79_C1E1_COG": {
-    "collection": "sentinel-1-grd",
-    "acquired_at": "2026-07-06T05:12:53.343464Z",
-    "published_at": "2026-07-06T04:15:25.220901Z"
   },
   "S2A_MSIL2A_20261125T101251_N0513_R022_T34VDR_20261125T145914": {
     "collection": "sentinel-2-l2a",
