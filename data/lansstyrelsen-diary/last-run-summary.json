@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-03T11:44:58.957607+00:00",
+  "observed_at": "2026-12-06T13:24:14.882202+00:00",
   "diary": "Alla län",
   "counties": [
     "Länsstyrelsen i Blekinge län",
@@ -30,14 +30,14 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 131
+      "unique_records": 141
     },
     {
       "county": "Länsstyrelsen i Dalarnas län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 144
+      "unique_records": 136
     },
     {
       "county": "Länsstyrelsen i Gotlands län",
@@ -58,7 +58,7 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 73
+      "unique_records": 74
     },
     {
       "county": "Länsstyrelsen i Jämtlands län",
@@ -72,77 +72,77 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 189
+      "unique_records": 181
     },
     {
       "county": "Länsstyrelsen i Kalmar län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 182
+      "unique_records": 187
     },
     {
       "county": "Länsstyrelsen i Kronobergs län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 107
+      "unique_records": 128
     },
     {
       "county": "Länsstyrelsen i Norrbottens län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 176
+      "unique_records": 169
     },
     {
       "county": "Länsstyrelsen i Skåne län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 244
+      "unique_records": 245
     },
     {
       "county": "Länsstyrelsen i Stockholms län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 306
+      "unique_records": 307
     },
     {
       "county": "Länsstyrelsen i Södermanlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 181
+      "unique_records": 177
     },
     {
       "county": "Länsstyrelsen i Uppsala län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 75
+      "unique_records": 73
     },
     {
       "county": "Länsstyrelsen i Värmlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 147
+      "unique_records": 137
     },
     {
       "county": "Länsstyrelsen i Västerbottens län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 147
+      "unique_records": 149
     },
     {
       "county": "Länsstyrelsen i Västernorrlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 135
+      "unique_records": 109
     },
     {
       "county": "Länsstyrelsen i Västmanlands län",
@@ -156,7 +156,7 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 567
+      "unique_records": 568
     },
     {
       "county": "Länsstyrelsen i Örebro län",
@@ -170,7 +170,7 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 134
+      "unique_records": 133
     }
   ],
   "query_count": 42,
@@ -180,18 +180,18 @@
     "vattenverksamhet"
   ],
   "request_ok": true,
-  "extracted_count": 3372,
-  "reported_total_results": 3372,
+  "extracted_count": 3348,
+  "reported_total_results": 3348,
   "total_reconciled": true,
   "pagination": {
-    "pages_read": 97,
+    "pages_read": 96,
     "has_next_page": false
   },
-  "state_record_count_before": 3910,
-  "state_record_count_after": 4096,
-  "first_seen_events": 186,
-  "changed_events": 178,
-  "observation_events": 3008,
+  "state_record_count_before": 4096,
+  "state_record_count_after": 4118,
+  "first_seen_events": 22,
+  "changed_events": 38,
+  "observation_events": 3288,
   "invalid_or_duplicate_records": 0,
   "absent_ids_interpreted_as_removed": false,
   "note": "Records absent from a search are not marked removed: they may not match the current search phrase or may be outside the source's current result window."
