@@ -56,6 +56,7 @@ def collection_inventory_rows(collections: list[dict], limit: int = 100) -> list
         for item in collections[:limit]
     ]
 
+
 def main() -> int:
     username = os.environ.get("LANTMATERIET_USERNAME", "")
     password = os.environ.get("LANTMATERIET_PASSWORD", "")
@@ -93,6 +94,7 @@ def main() -> int:
         return value
 
     try:
+        # First establish a fully paginated catalogue inventory.
         catalog = get_json(CATALOG_URL)
         if catalog.get("type") != "Catalog":
             raise RuntimeError("STAC root response is not a Catalog")
@@ -131,41 +133,63 @@ def main() -> int:
             if current and origin(current) != origin(CATALOG_URL):
                 raise RuntimeError("Pagination link points outside the STAC origin")
 
-        matches = [item for item in collections if item.get("title") == COLLECTION_TITLE]
-        if len(matches) != 1:
-            print(f"COLLECTION_PAGES={pages}")
-            print(f"COLLECTION_COUNT={len(collections)}")
-            print("COLLECTION_INVENTORY_BEGIN")
-            for row in collection_inventory_rows(collections):
-                print(json.dumps(row, ensure_ascii=False, sort_keys=True))
-            if len(collections) > 100:
-                print(f"COLLECTION_INVENTORY_TRUNCATED={len(collections) - 100}")
-            print("COLLECTION_INVENTORY_END")
-            raise RuntimeError(
-                f"Expected exactly one collection titled {COLLECTION_TITLE!r}; found {len(matches)}"
-            )
-        collection_id = matches[0].get("id")
-        if not isinstance(collection_id, str) or not collection_id:
-            raise RuntimeError("Matched collection has no valid id")
-
-        print("STATUS=success")
-        print("BASIC_AUTH_STAC_READ=success")
         print(f"COLLECTION_PAGES={pages}")
         print(f"COLLECTION_COUNT={len(collections)}")
-        print(f"TARGET_COLLECTION_ID={collection_id}")
-        print(f"TARGET_COLLECTION_TITLE={COLLECTION_TITLE}")
-        print("READ_SCOPE=catalog_root_and_collection_metadata_only")
+        print("COLLECTION_INVENTORY_BEGIN")
+        for row in collection_inventory_rows(collections):
+            print(json.dumps(row, ensure_ascii=False, sort_keys=True))
+        if len(collections) > 100:
+            print(f"COLLECTION_INVENTORY_TRUNCATED={len(collections) - 100}")
+        print("COLLECTION_INVENTORY_END")
+
+        # The catalogue ID 'fastighetsindelning' is the grounded candidate from
+        # the previous run. Read only its collection metadata, not its items/assets.
+        matches = [item for item in collections if item.get("id") == "fastighetsindelning"]
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"Expected exactly one collection id 'fastighetsindelning'; found {len(matches)}"
+            )
+
+        candidate_url = urljoin(CATALOG_URL.rstrip("/") + "/", "collections/fastighetsindelning")
+        candidate = get_json(candidate_url)
+        if candidate.get("type") != "Collection" or candidate.get("id") != "fastighetsindelning":
+            raise RuntimeError("Candidate endpoint did not return the expected STAC Collection")
+
+        title = candidate.get("title")
+        description = candidate.get("description")
+        license_id = candidate.get("license")
+        temporal = candidate.get("extent", {}).get("temporal", {}).get("interval")
+        bbox = candidate.get("extent", {}).get("spatial", {}).get("bbox")
+        if not isinstance(title, str) or not isinstance(description, str):
+            raise RuntimeError("Candidate collection metadata is incomplete")
+
+        print("CANDIDATE_COLLECTION_METADATA_BEGIN")
+        print(json.dumps({
+            "id": candidate["id"],
+            "title": title[:200],
+            "description": description[:500],
+            "license": license_id[:100] if isinstance(license_id, str) else None,
+            "temporal_extent": temporal,
+            "spatial_bbox": bbox,
+        }, ensure_ascii=False, sort_keys=True))
+        print("CANDIDATE_COLLECTION_METADATA_END")
+        print("READ_SCOPE=catalog_collections_and_one_collection_metadata")
+        print("ITEMS_READ=0")
         print("ASSET_DOWNLOADS=0")
         print("AZURE_WRITES=0")
+
+        if title != "Fastighetsindelning" or "kommunindelat i geopackage" not in description.lower():
+            raise RuntimeError("Candidate collection metadata does not match the expected municipal GeoPackage description")
+
+        print("STATUS=collection_metadata_verified_candidate")
         return 0
     except HTTPError as exc:
-        # Do not print response bodies or request headers; they may contain sensitive data.
         print(f"ERROR: Lantmäteriet returned HTTP {exc.code}.", file=sys.stderr)
     except (URLError, TimeoutError) as exc:
         print(f"ERROR: Network/TLS request failed ({type(exc).__name__}).", file=sys.stderr)
     except (RuntimeError, ValueError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
-    except Exception as exc:  # Fail closed without dumping request/session internals.
+    except Exception as exc:
         print(f"ERROR: Unexpected failure ({type(exc).__name__}).", file=sys.stderr)
     return 1
 
