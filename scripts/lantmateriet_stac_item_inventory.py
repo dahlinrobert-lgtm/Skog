@@ -43,6 +43,24 @@ def make_requester():
         return value
     return request_json
 
+
+def safe_asset_host(href):
+    """Return only a validated HTTPS hostname; never expose the asset URL."""
+    try:
+        parts = urlsplit(href)
+        if (
+            parts.scheme != "https"
+            or not parts.hostname
+            or parts.username is not None
+            or parts.password is not None
+            or parts.port not in (None, 443)
+            or parts.fragment
+        ):
+            return None
+        return parts.hostname.lower()
+    except (TypeError, ValueError):
+        return None
+
 def main():
     try:
         result=discover_collection_inventory(catalog_url=CATALOG_URL,collection_title=COLLECTION_TITLE,collection_id=COLLECTION_ID,request_json=make_requester())
@@ -50,9 +68,35 @@ def main():
         print(f"COLLECTION_PAGES={result['collection_pages']}")
         print(f"ITEM_PAGES={result['item_pages']}")
         print(f"ITEM_COUNT={result['item_count']}")
+        asset_hosts = sorted({
+            host
+            for item in result["items"]
+            for asset in item["assets"]
+            for host in [safe_asset_host(asset.get("href"))]
+            if host
+        })
+        invalid_asset_host_count = sum(
+            1
+            for item in result["items"]
+            for asset in item["assets"]
+            if safe_asset_host(asset.get("href")) is None
+        )
+        print(f"ASSET_HTTPS_HOSTS={json.dumps(asset_hosts)}")
+        print(f"ASSETS_WITHOUT_VALID_HTTPS_HOST={invalid_asset_host_count}")
         print("ITEM_INVENTORY_BEGIN")
         for item in result["items"]:
-            assets=[{k:a.get(k) for k in ("key","type","title","roles","file_size","checksum")} for a in item["assets"]]
+            assets=[
+                {
+                    "key":a.get("key"),
+                    "type":a.get("type"),
+                    "title":a.get("title"),
+                    "roles":a.get("roles"),
+                    "file_size":a.get("file_size"),
+                    "checksum":a.get("checksum"),
+                    "asset_host":safe_asset_host(a.get("href")),
+                }
+                for a in item["assets"]
+            ]
             print(json.dumps({"item_id":item["item_id"],"collection_id":item["collection_id"],"updated":item["updated"],"assets":assets},ensure_ascii=False,sort_keys=True))
         print("ITEM_INVENTORY_END")
         reference_path = Path(__file__).resolve().parents[1] / "data-platform/reference/municipality_codes_scb_2026.csv"
