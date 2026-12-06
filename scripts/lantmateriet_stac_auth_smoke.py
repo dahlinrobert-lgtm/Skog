@@ -133,6 +133,8 @@ def main() -> int:
 
         matches = [item for item in collections if item.get("title") == COLLECTION_TITLE]
         if len(matches) != 1:
+            print(f"COLLECTION_PAGES={pages}")
+            print(f"COLLECTION_COUNT={len(collections)}")
             print("COLLECTION_INVENTORY_BEGIN")
             for row in collection_inventory_rows(collections):
                 print(json.dumps(row, ensure_ascii=False, sort_keys=True))
