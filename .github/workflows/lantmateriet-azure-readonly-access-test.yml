@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      AZURE_CLIENT_ID: "785588a0-e338-4040-a18f-3631fd2be2ba"
+      AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET: ${{ vars.AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET }}
       AZURE_TENANT_ID: "1aca8cf3-88c0-4883-8e34-7ef391fec619"
       AZURE_SUBSCRIPTION_ID: "e758647f-da18-4063-adfd-f1ce79d5d2af"
       STORAGE_ACCOUNT: "stskogkolldata"
@@ -35,6 +35,15 @@ jobs:
       CONFIRM_ROLE_ASSIGNMENT: ${{ inputs.confirm_role_assignment }}
       PROBE_BLOB_NAME: ${{ inputs.probe_blob_name }}
     steps:
+      - name: Require dedicated client ID configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET" ]]; then
+            echo "::error::Set the GitHub Actions variable AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET to the Application (client) ID of the dedicated Lantmäteriet app registration."
+            exit 1
+          fi
+
       - name: Require main branch and explicit RBAC confirmation
         shell: bash
         run: |
@@ -51,7 +60,7 @@ jobs:
       - name: Sign in with the dedicated Lantmäteriet identity
         uses: azure/login@v2
         with:
-          client-id: ${{ env.AZURE_CLIENT_ID }}
+          client-id: ${{ env.AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
           subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
