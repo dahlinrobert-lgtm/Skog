@@ -39,6 +39,24 @@ class StacAuthSmokeSafetyTests(unittest.TestCase):
         self.assertEqual(len(rows[0]["id"]), 200)
         self.assertEqual(len(rows[0]["title"]), 200)
 
+    def test_collection_metadata_candidate_url_stays_on_catalog_origin(self):
+        from scripts.lantmateriet_stac_auth_smoke import CATALOG_URL, origin
+        from urllib.parse import urljoin
+
+        target = urljoin(CATALOG_URL.rstrip("/") + "/", "collections/fastighetsindelning")
+        self.assertEqual(origin(target), origin(CATALOG_URL))
+
+    def test_collection_identity_inventory_has_no_asset_metadata(self):
+        from scripts.lantmateriet_stac_auth_smoke import collection_inventory_rows
+
+        rows = collection_inventory_rows([{
+            "id": "fastighetsindelning",
+            "title": "Fastighetsindelning",
+            "assets": {"package": {"href": "https://example.invalid/package.zip"}},
+        }])
+        self.assertEqual(rows, [{"id": "fastighetsindelning", "title": "Fastighetsindelning"}])
+        self.assertNotIn("assets", rows[0])
+
     def test_catalog_origin_is_https(self):
         self.assertEqual(origin(CATALOG_URL), ("https", "api.lantmateriet.se", None))
 
