@@ -4,8 +4,9 @@
 - Adapter PR #1052: post-merge GeoPackage validation #121, Snapshot storage #870 och Customer UI #1112 har alla avslutats med `success`. Den separata regionala monitoring-körningen #715 var fortfarande `in_progress` vid senaste kontroll; den är inte en av de tre adapterkontrollerna.
 - STAC item inventory run #2 (`47672729812`) är `success`: 29 item-sidor, 290 items, exakt 290/290 kommunkodsmatchning mot SCB 2026. En `application/zip` data-asset per kommun. Luleå 2580: 28 044 604 byte; Boden 2582: 16 967 310 byte. Båda saknar checksumma i STAC-metadata (`checksum: null`).
 - Workflowets loggutskrift utelämnar avsiktligt fullständiga asset-hrefs. Därför går asset-host inte att verifiera från den befintliga körningens loggar. Host får inte gissas eller allowlistas från asset-titel.
-- En liten uppdatering till item-inventory-runnern ska endast skriva validerade HTTPS-hostnamn och antal asset-hrefs som inte uppfyller hostkraven; aldrig query, sökväg eller fullständig href. Efter merge körs det manuella read-only inventory-workflowet igen.
-- **Nästa steg:** invänta regional körning #715; mergea host-only-utskriften efter CI; kör workflowet manuellt och verifiera host för Luleå/Boden; använd därefter plan-only med exakt verifierad host och kommunerna 2580/2582.
+- PR [#1054](https://github.com/dahlinrobert-lgtm/Skog/pull/1054) är mergad i `main` (merge commit `fb0ad1462c615b4937a7292ec8f0ecb007ede7c9`). Item-inventory-runnern rapporterar nu endast validerade HTTPS-hostnamn och antal felaktiga/missing-host assets; fullständiga asset-URL:er skrivs inte ut.
+- De tre PR #1054-huvudkontrollerna var ännu pågående vid senaste kontroll. Regional monitoring #715 var också pågående.
+- **Nästa steg:** verifiera att PR #1054:s CI är grön och kör därefter manuell read-only STAC item inventory för att fastställa hostnamn för Luleå 2580 och Boden 2582. Gå vidare med plan-only först när hosten är hämtad från körningens metadata.
 - **Säkerhetsgräns:** ingen asset-GET, ZIP-nedladdning, Azure-write, permanent lagring, produktionsimport eller kundpublicering har utförts. Checksumma saknas i källmetadata för pilotpaketen; plan-only kan fortfarande kontrollera storlek/host, men eventuell nedladdningsgrind måste uttryckligen hantera avsaknad av källchecksumma.
 
 ## 2026-12-06 – Lantmäteriet: bounded ephemeral read-only ZIP-adapter – PR #1052 MERGAD
