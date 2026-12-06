@@ -39,7 +39,7 @@ def _atomic_json(path: Path, value: dict[str, Any]) -> None:
     temporary = Path(temporary_name)
     try:
         with os.fdopen(fd, "wb") as stream:
-            stream.write(_canonical_json(value) + b"\n")
+            stream.write(_canonical_json(value))
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
@@ -69,7 +69,7 @@ class NationalReleaseStore:
             raise ValueError("active pointer contains invalid release_id")
         manifest_path = self.root / "releases" / release_id / "manifest.json"
         raw = manifest_path.read_bytes()
-        digest = hashlib.sha256(raw.removesuffix(b"\n")).hexdigest()
+        digest = hashlib.sha256(raw).hexdigest()
         if digest != value.get("manifest_sha256"):
             raise ValueError("active national manifest checksum mismatch")
         manifest = json.loads(raw)
@@ -141,7 +141,7 @@ class NationalReleaseStore:
             "expected_municipality_count": len(codes),
             "members": members,
         }
-        manifest_bytes = _canonical_json(manifest) + b"\\n"
+        manifest_bytes = _canonical_json(manifest)
         releases = self.root / "releases"
         releases.mkdir(parents=True, exist_ok=True)
         final_release = releases / release_id
@@ -165,7 +165,7 @@ class NationalReleaseStore:
 
         pointer = {
             "release_id": release_id,
-            "manifest_sha256": hashlib.sha256(manifest_bytes.removesuffix(b"\n")).hexdigest(),
+            "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
         }
         # The national active pointer is the release commit boundary.
         _atomic_json(self.root / "active.json", pointer)
