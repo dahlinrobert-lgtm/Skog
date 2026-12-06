@@ -1,3 +1,9 @@
+## 2026-12-06 – Lantmäteriet: inventory-envelope under implementation
+
+En separat PR-branch innehåller ett kanoniskt SHA-256-bundet inventory-envelope och strikt typning av kommunmodellens numeriska fält. Envelopet binder source/collection/run/tidpunkt och sorterade kommunposter till asset-nyckel, byteantal och valfri käll-SHA-256. Ändringen är inte mergad; CI återstår. Ingen källdatahämtning eller Azure-write ingår.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: read-only produktionskedjegranskning
 
 Read-only-granskningen dokumenterad i [produktionskedjans readiness-audit](LANTMATERIET_PRODUCTION_PIPELINE_READINESS_AUDIT_2026-12-06.md). De befintliga kommun- och nationella publiceringsmodellerna är lokala metadatareferensmodeller, inte payloadlagring eller Azure-/Supabase-produktionsadaptrar. Den nationella release-modellen får kodlista och inventory-digest från anroparen; kopplingen till ett verifierat, versionsbundet STAC-inventory behöver göras explicit. Kommunmodellens heltalsfält bör avvisa bool-värden. 50-pakets-QA och 21-paketsanalysen är urval, inte bevis för 290/290 innehållsvalidering. Rättighets- och GDPR-grindar enligt LM2026/171968 kvarstår separat. Ingen kod, källdata, Azure-resurs eller release ändrades.
