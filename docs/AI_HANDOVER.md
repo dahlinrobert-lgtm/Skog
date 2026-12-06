@@ -1,3 +1,13 @@
+## 2026-12-06 – Lantmäteriet: post-merge CI och nästa säkra asset-host-steg
+
+- PR #1053 är mergad i `main` (merge commit `c45bebcd88cae21325ea18ee3928162b7201947b`). Dokumentationstilläggen är verifierade i PR-diffen och på main.
+- Adapter PR #1052: post-merge GeoPackage validation #121, Snapshot storage #870 och Customer UI #1112 har alla avslutats med `success`. Den separata regionala monitoring-körningen #715 var fortfarande `in_progress` vid senaste kontroll; den är inte en av de tre adapterkontrollerna.
+- STAC item inventory run #2 (`47672729812`) är `success`: 29 item-sidor, 290 items, exakt 290/290 kommunkodsmatchning mot SCB 2026. En `application/zip` data-asset per kommun. Luleå 2580: 28 044 604 byte; Boden 2582: 16 967 310 byte. Båda saknar checksumma i STAC-metadata (`checksum: null`).
+- Workflowets loggutskrift utelämnar avsiktligt fullständiga asset-hrefs. Därför går asset-host inte att verifiera från den befintliga körningens loggar. Host får inte gissas eller allowlistas från asset-titel.
+- En liten uppdatering till item-inventory-runnern ska endast skriva validerade HTTPS-hostnamn och antal asset-hrefs som inte uppfyller hostkraven; aldrig query, sökväg eller fullständig href. Efter merge körs det manuella read-only inventory-workflowet igen.
+- **Nästa steg:** invänta regional körning #715; mergea host-only-utskriften efter CI; kör workflowet manuellt och verifiera host för Luleå/Boden; använd därefter plan-only med exakt verifierad host och kommunerna 2580/2582.
+- **Säkerhetsgräns:** ingen asset-GET, ZIP-nedladdning, Azure-write, permanent lagring, produktionsimport eller kundpublicering har utförts. Checksumma saknas i källmetadata för pilotpaketen; plan-only kan fortfarande kontrollera storlek/host, men eventuell nedladdningsgrind måste uttryckligen hantera avsaknad av källchecksumma.
+
 ## 2026-12-06 – Lantmäteriet: bounded ephemeral read-only ZIP-adapter – MERGAD PR #1052
 
 - PR [#1052](https://github.com/dahlinrobert-lgtm/Skog/pull/1052) är mergad i `main`. Merge commit: `7080b291754b4752782909bacc20c92f113b3212`; slutlig PR-head: `acc57136697767d59c7dcc53e7232f2eb61f99b2`.

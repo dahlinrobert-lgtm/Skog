@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet pilotpaket: metadata för Luleå och Boden
+
+Senaste kompletta STAC-inventering (#2, 47672729812) visade en ZIP-dataasset per kommun:
+- Luleå (2580): 28 044 604 byte, `application/zip`, STAC checksumma saknas.
+- Boden (2582): 16 967 310 byte, `application/zip`, STAC checksumma saknas.
+
+Värdena är källmetadata, inte verifierade nedladdningsstorlekar. Asset-hrefs och hostnamn skrevs inte ut i workflow-loggen. Ingen asset har laddats ned och ingen geometri-/innehållsvalidering av dessa två paket har utförts. Nästa read-only inventeringskörning ska visa enbart validerade HTTPS-hostnamn, aldrig fullständiga asset-URL:er.
+
 ## 2026-12-06 – SCB:s befintliga kommungeometrier: 2024–2026 QA
 
 - Read-only QA har nu genomförts på OneDrive-originalen `Kommun_2024.gml`, `Kommun_2025.gml` och `Kommun_2026.gml`.
