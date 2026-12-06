@@ -1,3 +1,14 @@
+## 2026-12-06 – Lantmäteriet: nationell release binds till inventory-envelope (PR under arbete)
+
+- Efter merge av PR #1046 (merge commit `3559f3af8bd6507647fbe82900fbb83eaee61084`) kopplas den lokala nationella release-referensmodellen till `scripts/lantmateriet_inventory_envelope.py`.
+- `NationalReleaseStore.publish()` tar nu ett enda `inventory_envelope`; kommunkodslista och inventory-digest härleds från envelope efter SHA-256-validering och kan inte längre skickas in separat.
+- Release-manifestet bevarar hela det validerade envelope-underlaget och binder digest, source ID, collection ID, inventory-run ID, skapandetid och exakt kommunmedlemskap. Läsning av aktiv release kontrollerar även att manifestets medlemslista matchar envelopet.
+- Syntetiska tester täcker komplett publicering/readback, tampering, ogiltigt envelope, saknad kommun, idempotent retry, release-ID-konflikt, korrupt aktiv release, pointer-fel och att kommunernas aktiva versioner inte ändras.
+- Ändringen är fortfarande en lokal metadata-/referensmodell. Ingen STAC-livehämtning, ZIP-download, Azure-write, produktionsimport eller kundpublicering ingår.
+- **Nästa steg:** invänta och granska CI för PR:n. Vid grönt CI kan nästa fas vara read-only/torrkörningsadapter för avgränsad ZIP-hämtning och exakt main-validator, separat från rättighetsgrinden. 290-paketsimport och Azure-write kräver fortsatt uttryckligt separat godkännande.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: inventory-envelope och strikt typning under implementation
 
 - Efter merge av readiness-audit PR #1045 har en separat branch skapats för ett kanoniskt, SHA-256-bundet STAC-inventory-envelope. Envelopet binder source, collection, inventory-run, tidpunkt och sorterade kommunkoder till asset-nyckel, byteantal och valfri käll-SHA-256.
