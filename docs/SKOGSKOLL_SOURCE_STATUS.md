@@ -1643,3 +1643,14 @@ Första manuella workflowkörningen #1 ([run 47672221850](https://github.com/dah
 - Regressionstestet verifierar nu att aktiv pekare är giltig JSON utan suffixbytes. Ingen publiceringslogik, kommunversion, Azure-operation eller originaldata påverkas.
 - Ändringen är ännu inte verifierad av nya Actions-körningar. PR #1047 ska förbli öppen tills samtliga relevanta jobb passerar på exakt samma head SHA.
 - **Nästa steg:** invänta/verifiera nya CI-körningar för PR #1047 och vid fel läsa loggar för exakt head SHA. Ingen merge eller produktionsimport före gröna kontroller.
+
+
+## 2026-12-06 – Kommungeografi för operativ och historisk Skogskoll-statistik
+
+Beslutad analysprincip: senaste tillgängliga kommunindelning används som standard även när historiska avverkningsdata redovisas. Vid nuläget är 2026 års indelning standard. Det ger en stabil nutida geografisk referens för kundernas förståelse och jämförbara tidsserier över kommunreformer.
+
+- Operativ bevakning av planerade och utförda avverkningar: senaste kommungeometri.
+- Historisk avverkningsstatistik och trendanalys: samma senaste kommungeometri som standard för alla jämförda år.
+- Historisk kommungeografi: separat val för frågor där dåtidens administrativa indelning är relevant.
+- Källpolygoner och observationer ändras aldrig. Kommunattribut/statistik härleds genom överlagring mot vald versionshanterad geometri och metod/geometriversion bevaras.
+- 2026 års SCB-geometri är avsedd referens men får inte produktionsgodkännas innan Leksands topologiska avvikelse har en uttrycklig policy och användningsvillkoren för det specifika SCB MapServer-lagret har verifierats.
