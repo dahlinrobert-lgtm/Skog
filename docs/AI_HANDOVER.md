@@ -5806,3 +5806,21 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Regressionstestet verifierar nu att aktiv pekare är giltig JSON utan suffixbytes. Ingen publiceringslogik, kommunversion, Azure-operation eller originaldata påverkas.
 - Ändringen är ännu inte verifierad av nya Actions-körningar. PR #1047 ska förbli öppen tills samtliga relevanta jobb passerar på exakt samma head SHA.
 - **Nästa steg:** invänta/verifiera nya CI-körningar för PR #1047 och vid fel läsa loggar för exakt head SHA. Ingen merge eller produktionsimport före gröna kontroller.
+
+
+## 2026-12-06 – Skogskoll: aktuell kommungeografi som standard även för historik
+
+- Beslut: senaste tillgängliga officiella kommunindelning ska vara standardgeografi för operativ bevakning och historisk avverkningsstatistik. Vid nuläget är referensåret 2026.
+- Syftet är att visa historik i den kommunindelning som skogsägare, företag och andra användare möter i dag samt att göra tidsserier jämförbara utan att kommunreformer skapar skenbara trendbrott.
+- Historisk kommungeografi ska finnas kvar som ett uttryckligt alternativ för analyser där dåtidens administrativa indelning är själva frågan (t.ex. historisk myndighets-/kommunanalys).
+- Avverkningspolygoner, källposter och historik får aldrig skrivas om för att passa dagens kommunindelning. Kommunvis statistik härleds genom spatial överlagring mot vald, versionshanterad kommungeometri. Spara geometri-/referensversion och analysens metodmetadata.
+- SCB:s originalgeometrier ska bevaras oförändrade. 2026 års geometri är den avsedda operativa referensen, men dess användning är fortfarande villkorad av separat hantering av Leksands topologiska avvikelse och verifiering av rättigheter/produktvillkor för det specifika MapServer-lagret.
+- Historiska Kommun_All-attribut har inventerats read-only: 22 216 features, 52 förekommande årtal mellan 1952 och 2026, 1 147 unika kommunkoder och 1 536 unika namn. En identisk dubblettpost för kommunkod 1460/Bengtsfors kommun år 1998 observerades. Detta attributresultat verifierar inte historiska geometrier eller fullständighet för varje kalenderår.
+
+## Nästa steg – Sentinel-inventering mot planerade avverkningsytor
+
+- Utgå från Skogsstyrelsens planerade avverkningsanmälningar som prioriterade analysgeometrier, inte från ett generellt kommunomfattande rasteruttag.
+- Först inventera planerade polygoners geometri, identifierare, datum/status, historik och täckning. Välj ett begränsat och versionshanterat urval av polygoner för Sentinel-1 GRD och Sentinel-2 L2A.
+- Bygg en separat read-only STAC-inventering som frågar scener per polygon och tidsfönster, bevarar full pagination/proveniens och redovisar faktisk geografisk täckning. Scenmetadata och scen-bbox får inte misstas för pixel-/polygonövertäckning.
+- Därefter undersök lämpliga rasterassets och möjligheten att hämta/bearbeta endast relevanta utsnitt (AOI), inklusive pixelmaskning, tidsserier och kostnads-/kvotmätning. Ingen rasterhämtning, Azure-write, produktionslarm eller kundvisning ingår innan separat godkännande.
+- Sentinel-1/2-signaler ska klassas som osäkra kandidatobservationer; planerad anmälan är prioriteringssignal, inte bevis på utförd avverkning. Första kompletta baslinjen får inte skapa historiska larm och ofullständiga körningar får inte ge falska frånvarobesked.
