@@ -1,3 +1,15 @@
+## 2026-12-06 – Lantmäteriet: nationell release kopplad till validerat inventory-envelope – MERGAD PR #1047
+
+- PR [#1047](https://github.com/dahlinrobert-lgtm/Skog/pull/1047) är mergad i `main`. Merge commit: `51b171bc1bca5f9c179b2379b323aa7178bb737f`; slutlig PR-head: `8116729eb2c88738b58f6c1a7c843380f31e7b93`.
+- `NationalReleaseStore.publish()` tar ett enda SHA-256-validerat `inventory_envelope`. Kommunmedlemskap och inventory-digest härleds från envelopet; release-manifestet bevarar envelopet och binder source ID, collection ID, inventory-run ID, skapandetid och medlemskap. Readback verifierar manifestets medlemskap och digest mot envelopet.
+- JSON-serialiseringen använder exakt de kanoniska bytes som skrivs för både manifest och aktiv pekare; SHA-256 beräknas över samma byteinnehåll. Regressionstestet kontrollerar att aktiv pekare är giltig JSON utan suffixbytes.
+- Post-merge CI på slutlig PR-head: Lantmäteriet GeoPackage validation, Snapshot storage tests och Skogskoll customer UI tests – samtliga `success`.
+- Tidigare CI-fel i PR-historiken är därmed åtgärdade och ska inte beskrivas som aktuellt blockerande fel.
+- **Avgränsning:** detta är fortsatt en lokal metadata-/referensmodell. Ingen STAC-livehämtning, ZIP-download, Azure-write, produktionsimport eller kundpublicering utfördes. Kommersiella/GDPR-rättigheter och eventuell 290-paketsimport är separata grindar.
+- **Nästa steg:** bygg en separat read-only/torrkörningsadapter för avgränsad ZIP-hämtning och exakt main-validator, först efter separat granskning av rättigheter och dataskydd. Ingen produktionswrite före uttryckligt godkännande.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: kompletterad LF-hantering efter CI #114/#862 (PR #1047)
 
 - GeoPackage validation #114 och Snapshot storage #862 verifierade att write-steget nu lade till LF korrekt, men readback/hashningen tog fortfarande bort literal-sekvensen backslash+n i stället för en faktisk LF-byte.
