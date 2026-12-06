@@ -1,3 +1,9 @@
+## 2026-12-07 – Sentinel: preliminär datumkontroll av utförd-avverkning-lagret
+
+Befintlig snapshot `data/completed_latest.json` (kontrollerad 2026-12-02) omfattar 1 631 objekt inom Gräsmyr 10 km, inte nationellt. `Avvdatum` är ifyllt för alla objekt som epoch-millisekunder; `KallaDatum` anger fem observerade kategorier. Året i `Avvdatum` avviker från `Arendear` för 1 380/1 631 objekt (84,61 %). Fälten är inte utbytbara och datumsemantiken är fortfarande obekräftad. `Forebild`/`Efterbild` är bildreferenser, inte verifierade acquisition timestamps. Se [preliminär referensdataaudit](SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md).
+
+Ingen livehämtning eller produktionsändring ingår. Nästa steg är att verifiera ArcGIS-fältmetadata/källdokumentation innan någon datumvariabel används som facit.
+
 ## 2026-12-06 – Lantmäteriet: separat workflow för bekräftad read-only-pilot (PR #1061)
 
 - PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) är mergad i `main` (merge commit `fff0d7a92350530a860575a93c757166e5211fc0`). Den inför ett separat manuellt workflow för endast Luleå 2580 och Boden 2582. Befintligt STAC inventory-workflow förblir read-only metadata/plan-only och laddar inte ned assets.
