@@ -69,7 +69,7 @@ class NationalReleaseStore:
             raise ValueError("active pointer contains invalid release_id")
         manifest_path = self.root / "releases" / release_id / "manifest.json"
         raw = manifest_path.read_bytes()
-        digest = hashlib.sha256(raw.rstrip(b"\\n")).hexdigest()
+        digest = hashlib.sha256(raw.removesuffix(b"\n")).hexdigest()
         if digest != value.get("manifest_sha256"):
             raise ValueError("active national manifest checksum mismatch")
         manifest = json.loads(raw)
@@ -165,7 +165,7 @@ class NationalReleaseStore:
 
         pointer = {
             "release_id": release_id,
-            "manifest_sha256": hashlib.sha256(manifest_bytes.rstrip(b"\\n")).hexdigest(),
+            "manifest_sha256": hashlib.sha256(manifest_bytes.removesuffix(b"\n")).hexdigest(),
         }
         # The national active pointer is the release commit boundary.
         _atomic_json(self.root / "active.json", pointer)
