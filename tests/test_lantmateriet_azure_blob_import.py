@@ -88,8 +88,8 @@ class AzureBlobImportTests(unittest.TestCase):
         self.assertIsInstance(settings, ContentSettings)
         self.assertEqual(settings.content_type, "application/zip")
         parameters = inspect.signature(BlobClient.upload_blob).parameters
-        self.assertIn("overwrite", parameters)
-        self.assertIn("content_settings", parameters)
+        # Azure SDK v12 exposes upload options through **kwargs.
+        self.assertIn("kwargs", parameters)
         print(f"Verified azure-storage-blob SDK version: {version('azure-storage-blob')}")
 
     def test_create_only_upload_and_identical_retry(self):
