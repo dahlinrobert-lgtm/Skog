@@ -1,0 +1,156 @@
+name: Lantmäteriet Azure synthetic create-only upload probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_synthetic_write:
+        description: Confirm creation of two persistent synthetic blobs in the dedicated Lantmäteriet container
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: lantmateriet-azure-synthetic-write-probe
+  cancel-in-progress: false
+
+jobs:
+  synthetic-create-only-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET: ${{ secrets.AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET }}
+      AZURE_TENANT_ID: "1aca8cf3-88c0-4883-8e34-7ef391fec619"
+      AZURE_SUBSCRIPTION_ID: "e758647f-da18-4063-adfd-f1ce79d5d2af"
+      STORAGE_ACCOUNT: "stskogkolldata"
+      TARGET_CONTAINER: "lantmateriet-fastighetsdata"
+      CONFIRM_SYNTHETIC_WRITE: ${{ inputs.confirm_synthetic_write }}
+      DELIVERY_ID: synthetic-run-${{ github.run_id }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Azure Blob SDK and CLI credential adapter
+        run: python -m pip install -r requirements-lantmateriet-azure.txt
+
+      - name: Require explicit synthetic-write approval and main branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::This workflow must be dispatched from main."
+            exit 1
+          fi
+          if [[ "$CONFIRM_SYNTHETIC_WRITE" != "true" ]]; then
+            echo "::error::Explicitly confirm the two persistent synthetic blob writes."
+            exit 1
+          fi
+          if [[ -z "$AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET" ]]; then
+            echo "::error::Dedicated Lantmäteriet client ID secret is missing."
+            exit 1
+          fi
+
+      - name: Sign in with the dedicated Lantmäteriet identity
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify selected subscription
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_subscription="$(az account show --query id --output tsv)"
+          [[ "$actual_subscription" == "$AZURE_SUBSCRIPTION_ID" ]] || {
+            echo "::error::Unexpected Azure subscription."
+            exit 1
+          }
+
+      - name: Create synthetic delivery, upload create-only, and verify readback plus retry
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import tempfile
+          import zipfile
+          from pathlib import Path
+
+          from azure.identity import AzureCliCredential
+          from azure.storage.blob import BlobServiceClient
+          from scripts.lantmateriet_azure_blob_import import publish_delivery
+
+          delivery_id = os.environ["DELIVERY_ID"]
+          with tempfile.TemporaryDirectory() as temporary:
+              root = Path(temporary)
+              package_dir = root / "packages"
+              package_dir.mkdir()
+              package_path = package_dir / "synthetic.zip"
+              info = zipfile.ZipInfo("synthetic.txt", date_time=(2020, 1, 1, 0, 0, 0))
+              info.compress_type = zipfile.ZIP_STORED
+              with zipfile.ZipFile(package_path, "w") as archive:
+                  archive.writestr(info, b"Skogskoll synthetic Azure create-only probe; no source data.")
+              package_bytes = package_path.read_bytes()
+              manifest = {
+                  "schema_version": 1,
+                  "delivery_id": delivery_id,
+                  "status": "complete",
+                  "complete": True,
+                  "packages": [{
+                      "file": "packages/synthetic.zip",
+                      "bytes": len(package_bytes),
+                      "sha256": hashlib.sha256(package_bytes).hexdigest(),
+                  }],
+              }
+              (root / "manifest.json").write_text(
+                  json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n",
+                  encoding="utf-8",
+              )
+
+              credential = AzureCliCredential()
+              service = BlobServiceClient(
+                  account_url="https://stskogkolldata.blob.core.windows.net",
+                  credential=credential,
+              )
+              try:
+                  container = service.get_container_client(os.environ["TARGET_CONTAINER"])
+                  first = publish_delivery(
+                      container, delivery_dir=root, delivery_id=delivery_id
+                  )
+                  retry = publish_delivery(
+                      container, delivery_dir=root, delivery_id=delivery_id
+                  )
+                  if (
+                      first["newly_uploaded_packages"] != 1
+                      or first["manifest_created"] is not True
+                      or retry["newly_uploaded_packages"] != 0
+                      or retry["manifest_created"] is not False
+                  ):
+                      raise SystemExit("Create-only/idempotent retry assertions failed.")
+                  print(json.dumps({
+                      "delivery_id": delivery_id,
+                      "container": os.environ["TARGET_CONTAINER"],
+                      "first_publish": first,
+                      "identical_retry": retry,
+                      "package_sha256": hashlib.sha256(package_bytes).hexdigest(),
+                      "persistent_objects": [
+                          f"deliveries/{delivery_id}/packages/synthetic.zip",
+                          f"deliveries/{delivery_id}/manifest.json",
+                      ],
+                      "cleanup": "none; objects retained for audit",
+                  }, sort_keys=True))
+              finally:
+                  service.close()
+                  credential.close()
+          PY
