@@ -6,16 +6,15 @@ Credentials are read from environment variables and are never printed.
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import (
-    HTTPBasicAuthHandler,
     HTTPRedirectHandler,
     HTTPSHandler,
-    PasswordMgrWithDefaultRealm,
     Request,
     build_opener,
 )
@@ -47,13 +46,8 @@ def main() -> int:
         print("ERROR: Required GitHub Actions secrets are missing or empty.", file=sys.stderr)
         return 2
 
-    password_manager = PasswordMgrWithDefaultRealm()
-    password_manager.add_password(None, CATALOG_URL, username, password)
-    opener = build_opener(
-        HTTPBasicAuthHandler(password_manager),
-        SameOriginRedirectHandler(),
-        HTTPSHandler(),
-    )
+    basic_token = base64.b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
+    opener = build_opener(SameOriginRedirectHandler(), HTTPSHandler())
 
     def get_json(url: str) -> dict:
         if origin(url) != origin(CATALOG_URL):
@@ -63,6 +57,7 @@ def main() -> int:
             headers={
                 "Accept": "application/json",
                 "User-Agent": "Skogskoll-Lantmateriet-STAC-readonly/1.0",
+                "Authorization": f"Basic {basic_token}",
             },
             method="GET",
         )
@@ -129,7 +124,7 @@ def main() -> int:
             raise RuntimeError("Matched collection has no valid id")
 
         print("STATUS=success")
-        print("AUTHENTICATED_STAC_READ=success")
+        print("BASIC_AUTH_STAC_READ=success")
         print(f"COLLECTION_PAGES={pages}")
         print(f"COLLECTION_COUNT={len(collections)}")
         print(f"TARGET_COLLECTION_ID={collection_id}")
