@@ -18,9 +18,6 @@ on:
       - "scripts/lantmateriet_azure_blob_import.py"
       - "tests/test_lantmateriet_azure_blob_import.py"
       - "requirements-lantmateriet-azure.txt"
-      - "scripts/lantmateriet_azure_blob_import.py"
-      - "tests/test_lantmateriet_azure_blob_import.py"
-      - "requirements-lantmateriet-azure.txt"
       - "docs/LANTMATERIET_AZURE_IMPORT_ADAPTER.md"
       - "requirements-lantmateriet-qa.txt"
       - "data/lantmateriet/**"
@@ -38,27 +35,6 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/lantmateriet_national_release.py"
-      - "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py"
-      - "scripts/audit_lantmateriet_fastighetsindelning_geometry.py"
-      - "scripts/audit_lantmateriet_cross_package.py"
-      - "scripts/audit_lantmateriet_attribute_semantics.py"
-      - "scripts/resolve_lantmateriet_property.py"
-      - "scripts/resolve_lantmateriet_properties.py"
-      - "scripts/inspect_lantmateriet_non_simple_lines.py"
-      - "scripts/lantmateriet_municipal_publication.py"
-      - "requirements-lantmateriet-qa.txt"
-      - "data/lantmateriet/**"
-      - "tests/test_lantmateriet_fastighetsindelning_gpkg.py"
-      - "tests/test_lantmateriet_fastighetsindelning_geometry.py"
-      - "tests/test_lantmateriet_cross_package.py"
-      - "tests/test_lantmateriet_attribute_semantics.py"
-      - "tests/test_resolve_lantmateriet_property.py"
-      - "tests/test_resolve_lantmateriet_properties.py"
-      - "tests/test_lantmateriet_non_simple_lines.py"
-      - "tests/test_lantmateriet_municipal_publication.py"
-      - "tests/test_lantmateriet_national_release.py"
-      - ".github/workflows/lantmateriet-gpkg-tests.yml"
 
 jobs:
   test:
