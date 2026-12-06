@@ -80,6 +80,31 @@ Första kompletta baslinjen får inte generera historiska larm. Ofullständiga k
 5. Undersök fält och datumsemantik i utförd-avverkning-lagret innan det används som referens.
 6. Först därefter besluta om rasterutdrag och pixelanalys, med separat kostnads-/kvotbedömning.
 
+
+## Långsiktig arkitekturprincip: historisk kalibrering följd av löpande bevakning
+
+Sentinel-arbetet ska delas i två tydligt åtskilda faser:
+
+1. **Historisk kalibrering.** Bearbeta det tidsmässiga glappet mellan planerade avverkningsanmälningar och registrerade utförda avverkningar så långt referensunderlaget medger. Använd historiska Sentinel-observationer och utförda-avverkning-lagret för att undersöka när förändring blir synlig. Osäkra datum, ofullständiga referenser och osäkra polygonmatchningar ska märkas som sådana; de får inte omvandlas till säkra facit.
+2. **Löpande framåtblickande bevakning.** När historikens täckning och begränsningar är tillräckligt kartlagda ska varje ny användbar Sentinel-observation jämföras med aktuella planerade avverkningspolygoner och deras etablerade referensläge. Bevakningen ska följa nya observationer, inte anta ett fast avverkningsdatum eller ett universellt intervall.
+
+### Bias- och proveniensregler
+
+- En planerad anmälan är en prioriteringssignal för bevakning, inte bevis på att avverkning kommer att ske eller har skett.
+- Använd verifierade datum när de finns. Inkomdatum + 42 dagar är fortsatt endast ett provisoriskt tidsankare och får inte etiketteras som planerat/faktiskt startdatum.
+- Faktisk satellitförvärvstid (acquired_at) styr tidsjämförelsen. Katalogens publiceringstid och tidpunkten då data blev tillgängliga ska bevaras separat.
+- För att undvika efterklokhetsbias ska varje bedömning kunna rekonstrueras utifrån den information som faktiskt var känd vid analystillfället: anmälningsversion/status, satellitobservation och tillgänglighetstid, referensdataversion/tillgänglighetstid, algoritmversion samt geometri-/maskversion.
+- Senare utförd-avverkning-uppgifter får användas för efterhandsvalidering och kalibrering, men får inte skrivas bakåt som om de varit kända vid en tidigare operativ bedömning.
+- Bevara originalobservationer och tidigare analysresultat append-only. Nya algoritmversioner skapar nya resultat.
+- Saknad eller otillräcklig observation är insufficient_observation, inte no_detected_change. Första kompletta baslinjen får inte generera historiska larm.
+
+Detta är ett mål- och metodbeslut för fortsatt utveckling. Det aktiverar inte rasterhämtning, Azure-write, schemalagd analys, produktionslarm eller kundvisning.
+
+### Övergångskriterium
+
+Övergång från historisk kalibrering till löpande bevakning ska ske först när vi har dokumenterat hur stort historiskt tidsglapp som återstår, vilka delar som saknar tillförlitliga referenser och hur dessa osäkerheter påverkar utvärderingen. Fullständig historisk täckning krävs inte om begränsningarna är tydligt avgränsade och den operativa bevakningen startar med en ren, versionsmärkt baslinje.
+
+
 ## Avgränsning
 
 Denna metodbeskrivning aktiverar inte rasterhämtning, Azure-write, schemalagd analys, produktionslarm eller kundvisning. Befintlig scripts/monitor.py är fortsatt en Gräsmyr-baserad katalogmonitor och ska inte ändras som en bieffekt av denna pilot.
