@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet Azure synthetic create-only upload probe: liveverifierad
+
+GitHub Actions-run [#1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47703995155) på `main` (commit `208eb5e7db40dc782dac0be9ca8174a37feaea84`) genomförde en verklig syntetisk Azure-write med den dedikerade Lantmäteriet-identiteten till `lantmateriet-fastighetsdata`. OIDC-login och subscriptionkontroll passerade. Den faktiska adaptern publicerade en syntetisk ZIP med create-only, verifierade metadata och readback-innehåll med SHA-256/byteantal och skrev manifest sist. Första körningen gav `newly_uploaded_packages=1`, `manifest_created=true`. Identisk retry gav `newly_uploaded_packages=0`, `manifest_created=false` med samma manifesthash. Resultatloggen redovisade exakt två beständiga objekt under `deliveries/synthetic-run-47703995155/`: `packages/synthetic.zip` och `manifest.json`; ingen cleanup utfördes. Slutsats: live create-only, readback och idempotent retry är verifierade för denna syntetiska leverans.
+
+**Avgränsning:** detta är inte en produktionsimport. 290 kommunpaket, schemalagd import och kundpublicering är fortsatt avstängda. Testet validerar inte volym-/parallellbeteende eller WORM-policy i sig. Kommersiella lagrings- och visningsrättigheter enligt LM2026/171968 ska kontrolleras separat; OAPIF hålls separat.
+
+---
+
 ## 2026-12-06 – Lantmäteriet importadapter: write-probe förbereds, inte körd
 
 Den lokala create-only-adaptern har granskats mot den verifierade OIDC/read-only-identiteten. Den använder `overwrite=False`, kontrollerar lokala paket mot manifestets SHA-256/storlek, verifierar befintliga/nyskapade blobs med metadata och readback, och skriver manifest sist. Read-only Actions-run #4 är grön men bevisar inte Blob write eller Azure-serverns create-only-beteende.
