@@ -5423,3 +5423,12 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 **Verifieringsbegränsning:** Den lyckade livekörningen bekräftar att sökningen efter ändringen fungerar i alla 21 län och att Skåne/`vattenverksamhet` nu kan läsas komplett. Loggen visar inte att ett nytt HTTP 5xx faktiskt inträffade under körningen; därför är den specifika retry-grenen (omprövning efter 500/502/503/504) inte bevisad av denna lyckade körning. Den är implementerad och omfattas av statusklassificeringstester, men framtida transientfel är det som kommer att verifiera retry-beteendet i drift.
 
 **Nästa konkreta steg:** låt den dagliga schemalagda körningen fortsätta och kontrollera dess verkliga utfall/artifact. Behåll append-only-historiken och fail-closed-avstämningen; tolka aldrig uteblivna sökträffar som att ett ärende har försvunnit.
+
+## 2026-12-06 – Lantmäteriet Azure Blob-adapter: SDK-kontraktstest tillagt (PR pågår)
+
+- Efter PR #1014 har efterföljande main-körningar verifierats: Snapshot storage tests #814 och Lantmäteriet GeoPackage validation tests #63 passerade. Customer UI tests #1014 passerade. Regional forest-change monitoring #702 var fortfarande pågående vid kontrollen.
+- Granskning visade att `requirements-lantmateriet-qa.txt` endast installerar NumPy och Shapely. De befintliga syntetiska adaptertesterna kördes därför utan `azure-storage-blob` och testade inte SDK:ns `ContentSettings` eller metodsignatur.
+- En separat SDK-testdependency och ett offline-kontraktstest läggs till. Testet kontrollerar SDK-version, `ContentSettings` och parametrarna `overwrite`/`content_settings` på `BlobClient.upload_blob`. Det använder inga credentials, nätverksanrop eller Azure-resurser.
+- CI-workflow utökas så att adapter-/test-/dependencyändringar även triggar main-push-testning.
+- **Avgränsning:** detta bevisar endast lokal SDK-API-kompatibilitet. Det bevisar inte Azure Storage-serverns faktiska villkorade skrivbeteende. En isolerad Azure-testresurs får användas först efter separat uttryckligt godkännande. Containern `lantmateriet-fastighetsdata` är inte skapad; ingen Azure/RBAC/OIDC-konfiguration ändras.
+- **Nästa steg:** invänta CI för SDK-kontraktstestet; därefter ta ställning till separat godkännande för en isolerad Azure-testresurs.
