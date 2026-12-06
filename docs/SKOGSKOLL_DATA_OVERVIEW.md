@@ -5131,3 +5131,10 @@ PR #1019 är mergad i main (merge commit `fd070f5262833afc5022df40dcfdf539cdf6bb
 STAC-discovery är nu implementerad som read-only metadata-inventering med komplett paginationkedja. Den har inte körts mot den autentiserade Fastighetsindelning Nedladdning 2026.12-collectionen. Nästa steg är att verifiera autentiseringsmetod och åtkomst för just den produkten, därefter fastställa collection-ID, item-ID/kommunnyckel och ZIP-assetens metadata. En tidigare Basic-auth-pilot avsåg andra Lantmäteriet-produkter och bevisar inte automatiskt åtkomst till denna produkt.
 
 Ingen nedladdning, Azure-write, containerprovisionering eller kundpublicering har skett. Ofullständig katalog eller skillnad mot 290-kodsbaslinjen får inte ge falska borttagningar.
+
+
+## 2026-12-06 – Lantmäteriet: collectionmetadata verifierad, iteminventering förbereds
+
+Autentiserat STAC-smoketest #3 lyckades och verifierade collectionmetadata för `fastighetsindelning`. Körningen läste inte items/assets och utförde inga nedladdningar eller Azure-skrivningar.
+
+PR #1027 introducerar ett separat manuellt read-only workflow för komplett item-pagination och assetmetadata. Det är ännu inte mergat eller livekört. Item-ID:n har inte verifierats som kommunkoder och kommunpaketens täckning mot 290 kommuner är därför fortfarande okänd. Ingen slutsats om saknade kommunpaket får dras innan hela paginationkedjan har lästs och identifieringssemantiken verifierats.
