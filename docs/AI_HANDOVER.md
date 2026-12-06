@@ -30,6 +30,23 @@
 - **Nästa steg:** invänta och granska CI för PR:n. Vid grönt CI kan nästa fas vara read-only/torrkörningsadapter för avgränsad ZIP-hämtning och exakt main-validator, separat från rättighetsgrinden. 290-paketsimport och Azure-write kräver fortsatt uttryckligt separat godkännande.
 
 ---
+## 2026-12-06 – Kontroll av befintlig SCB-kommungeometri
+
+- GitHub `main` har kontrollerats före fortsatt arbete. Den befintliga `data-platform/reference/municipality_codes_scb_2026.csv` innehåller 290 kommuners kod/namn och CC0-metadata, men ingen geometri.
+- Lantmäteriets Ortnamn-GeoPackage/index innehåller kommunmärkta ortnamnspunkter/etikettpositioner, inte kommunpolygoner.
+- Ingen verifierad kommun-/länsgränsgeometri hittades i den riktade sökningen i GitHub `main`. Tidigare geometri-audit anger också att nationell kommungräns-/adjacensdata inte användes.
+- Lantmäteriets kommunvisa fastighetsindelningspaket är inte automatiskt administrativa kommungränser.
+- **Nästa steg:** kontrollera lagringsinventeringen/OneDrive efter befintlig SCB- eller Lantmäteriet-administrativ geometri. Om den saknas, hämta officiell SCB-geometri read-only och QA-verifiera CRS, lager, täckning, kodnycklar, topologi och checksummor innan Sentinel-inventeringen.
+- Ingen extern geometri hämtades och ingen kod, källdata eller drift ändrades.
+
+## 2026-12-06 – Sentinel-baserad skogsförändringsbevakning: förstudie påbörjad
+
+- GitHub `main` har kontrollerats före arbetet. Förstudien finns i `docs/SENTINEL_FOREST_CHANGE_FEASIBILITY_2026-12-06.md` på en separat dokumentationsbranch/PR.
+- Korrigerad pilotgeografi: utvalda kommuner och/eller län, inte jaktområden. Älgdata-pilotens områden ska inte återanvändas som skogsövervakningens analysområden.
+- Befintlig `scripts/monitor.py` använder redan CDSE STAC för `sentinel-1-grd` och `sentinel-2-l2a`, men den nuvarande Gräsmyr-konfigurationen hämtar endast scenmetadata. Ingen rasterhämtning eller pixelbaserad förändringsanalys finns verifierad i detta flöde.
+- Sentinel-data är fri/full/öppen enligt EU:s Sentinel-villkor; CDSE API:er och bearbetning har separata kvoter. Maxar-inköp skjuts åt sidan.
+- Ingen kod, rasterdata, Azure-resurs, schemaläggning eller kundfunktion har ändrats. Ingen satellitbild har laddats ned i denna förstudie.
+- **Nästa steg:** fastställ pilotens kommunkoder/län och bygg en separat read-only STAC-inventering med komplett pagination och kvalitets-/täckningsmått. Första körningen ska vara baslinje utan larm. Därefter väljs referensavverkningar för rasteranalys.
 
 ## 2026-12-06 – Lantmäteriet: inventory-envelope och strikt typning under implementation
 

@@ -21,6 +21,30 @@ PR #1047:s två misslyckade workflow (GeoPackage validation #109 och Snapshot st
 Den nationella lokala referensmodellen ändras så att `NationalReleaseStore.publish()` endast tar ett SHA-256-validerat `inventory_envelope`. Kommunmedlemskap och inventory-digest härleds ur envelopet; release-manifestet bevarar envelopet och binder source/collection/run/tidpunkt samt medlemskap. Aktiv release validerar åter kopplingen mellan manifest och envelope. Syntetiska regressionstester täcker tampering, ofullständigt inventory, saknad kommun, idempotens och skydd av aktiv pekare.
 
 Detta är metadata-/referenskod, inte produktionsadapter. Ingen STAC-livehämtning, ZIP-download, Azure-write, produktionsimport eller kundpublicering utförs. CI för PR återstår. Rättighets-/GDPR-grind enligt LM2026/171968 kvarstår separat.
+## 2026-12-06 – Kontroll av befintlig SCB-kommungeometri
+
+- GitHub `main` har kontrollerats före fortsatt arbete. Den befintliga `data-platform/reference/municipality_codes_scb_2026.csv` innehåller 290 kommuners kod/namn och CC0-metadata, men ingen geometri.
+- Lantmäteriets Ortnamn-GeoPackage/index innehåller kommunmärkta ortnamnspunkter/etikettpositioner, inte kommunpolygoner.
+- Ingen verifierad kommun-/länsgränsgeometri hittades i den riktade sökningen i GitHub `main`. Tidigare geometri-audit anger också att nationell kommungräns-/adjacensdata inte användes.
+- Lantmäteriets kommunvisa fastighetsindelningspaket är inte automatiskt administrativa kommungränser.
+- **Nästa steg:** kontrollera lagringsinventeringen/OneDrive efter befintlig SCB- eller Lantmäteriet-administrativ geometri. Om den saknas, hämta officiell SCB-geometri read-only och QA-verifiera CRS, lager, täckning, kodnycklar, topologi och checksummor innan Sentinel-inventeringen.
+- Ingen extern geometri hämtades och ingen kod, källdata eller drift ändrades.
+
+---
+
+## 2026-12-06 – Copernicus Sentinel för skogsförändring: teknisk förstudie
+
+Förstudien är dokumenterad i [SENTINEL_FOREST_CHANGE_FEASIBILITY_2026-12-06.md](SENTINEL_FOREST_CHANGE_FEASIBILITY_2026-12-06.md).
+
+**Verifierat nuläge:** `scripts/monitor.py` använder CDSE STAC för `sentinel-1-grd` och `sentinel-2-l2a`, med pagination och scenmetadata. Den befintliga regionala konfigurationen är Gräsmyr med 10 km sökområde. Flödet laddar inte ned raster och gör ingen pixelbaserad skogsförändringsanalys.
+
+**Korrigerad pilotgeografi:** utvalda kommuner och/eller län. Jaktområden/Älgdata är ett separat spår och ska inte användas som pilotindelning för avverkningsbevakning.
+
+**Rättigheter och drift:** Sentinel-data har fri, full och öppen användning enligt EU:s Sentinel-villkor, inklusive kommersiella bearbetade tjänster med föreskriven källangivelse. CDSE:s API- och bearbetningstjänster har separata kvoter och fair-use-begränsningar. Detaljer finns i förstudien.
+
+Ingen kod, rasterhämtning, Azure-write, produktionsschemaläggning eller kundpublicering har ändrats/genomförts.
+
+**Nästa steg:** besluta kommunkoder/län för piloturvalet och bygg en separat read-only STAC-inventering. Ofullständig körning får aldrig tolkas som saknade scener eller frånvaro av skogsförändring.
 
 ---
 

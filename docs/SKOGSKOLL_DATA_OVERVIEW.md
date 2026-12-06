@@ -1,3 +1,24 @@
+## 2026-12-06 – Kontroll av befintlig SCB-kommungeometri
+
+- GitHub `main` har kontrollerats före fortsatt arbete. Den befintliga `data-platform/reference/municipality_codes_scb_2026.csv` innehåller 290 kommuners kod/namn och CC0-metadata, men ingen geometri.
+- Lantmäteriets Ortnamn-GeoPackage/index innehåller kommunmärkta ortnamnspunkter/etikettpositioner, inte kommunpolygoner.
+- Ingen verifierad kommun-/länsgränsgeometri hittades i den riktade sökningen i GitHub `main`. Tidigare geometri-audit anger också att nationell kommungräns-/adjacensdata inte användes.
+- Lantmäteriets kommunvisa fastighetsindelningspaket är inte automatiskt administrativa kommungränser.
+- **Nästa steg:** kontrollera lagringsinventeringen/OneDrive efter befintlig SCB- eller Lantmäteriet-administrativ geometri. Om den saknas, hämta officiell SCB-geometri read-only och QA-verifiera CRS, lager, täckning, kodnycklar, topologi och checksummor innan Sentinel-inventeringen.
+- Ingen extern geometri hämtades och ingen kod, källdata eller drift ändrades.
+
+---
+
+## 2026-12-06 – Copernicus Sentinel: skogsförändringsspår
+
+Copernicus Sentinel är redan registrerad som befintlig källa i `data-platform/config/sources.yml`. Den befintliga regionala monitorn frågar STAC för Sentinel-1 GRD och Sentinel-2 L2A, men lagrar endast kompakt scenmetadata för Gräsmyr-området. Den utför ännu ingen rasterhämtning eller pixelbaserad skogsförändringsanalys.
+
+En separat teknisk förstudie har dokumenterats i [SENTINEL_FOREST_CHANGE_FEASIBILITY_2026-12-06.md](SENTINEL_FOREST_CHANGE_FEASIBILITY_2026-12-06.md). Den skiljer mellan Sentinel-datans öppna användningsvillkor och CDSE-tjänsternas API-/bearbetningskvoter. Den föreslår kommuner som primär pilotindelning, län som överordnad gruppering och avverkningspolygoner/skogsbestånd som analysobjekt.
+
+Ingen ny rasterdata har hämtats och ingen produktionsintegration, Azure-write eller kundvisning har aktiverats.
+
+---
+
 ## 2026-12-06 – Lantmäteriet STAC: coverage audit integrerad i main
 
 PR [#1029](https://github.com/dahlinrobert-lgtm/Skog/pull/1029) är mergad i `main` (merge commit `5a91f4f284fc300a8c5146b60888449b568eb6c9`). Den återanvändbara read-only-auditen jämför STAC item-ID:n med den versionerade SCB 2026-listan och redovisar kodtäckning, avvikelser, assetantal och känd metadatafilstorlek.
