@@ -94,6 +94,12 @@ class BoundedReadOnlyDownloadTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not allowlisted"):
             self.make_plan(value)
 
+    def test_non_default_https_port_fails_closed(self):
+        value = inventory()
+        value["items"][0]["assets"][0]["href"] = "https://downloads.example.test:8443/2580.zip"
+        with self.assertRaisesRegex(ValueError, "default HTTPS port"):
+            self.make_plan(value)
+
     def test_non_https_asset_fails_closed(self):
         value = inventory()
         value["items"][0]["assets"][0]["href"] = "http://downloads.example.test/2580.zip"
