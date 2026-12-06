@@ -1,3 +1,10 @@
+## 2026-12-06 – Lantmäteriet: andra CI-felsvängen för active pointer
+
+- Körningarna GeoPackage validation #111 och Snapshot storage #859 på head `ae4a10b31cda03bed28b25a56a6822c3dfb69f42` föll åter på samma serialiseringsrad: filen innehöll fortfarande Python-litteralen `b"\\\\n"`, vilket skriver två byte (backslash och n) i stället för LF. Det visar att föregående ersättning inte ändrade den faktiska källrepresentationen.
+- Ny commit korrigerar radens exakta källtext till `b"\\n"` (Python bytes-literal för LF) och lägger till testassertioner för att active pointer slutar med LF och inte innehåller literal backslash-n.
+- Snapshot storage-testet rapporterade 668 tester, 7 fel/failures; huvuddelen är följdfel från ogiltig active.json. Tom-envelope-testets feltext är redan anpassad.
+- Ny CI för den nya committen måste verifiera den faktiska källtexten och testutfallet. Ingen merge, Azure-write eller produktionsimport har skett.
+
 ## 2026-12-06 – Lantmäteriet: korrigering efter CI-fel i nationell release (PR #1047)
 
 - CI-körningarna GeoPackage validation #109 och Snapshot storage #857 på head `59ad3578a1d412aabbb65107b399f5b1a56b6ef9` hittade samma rotorsak i den nya `scripts/lantmateriet_national_release.py`: active-pointerns JSON-radbrytning skrevs som bokstavliga `\\n`-tecken i stället för en radbrytning. Efterföljande `json.loads(active.json)` gav `JSONDecodeError: Extra data`.
