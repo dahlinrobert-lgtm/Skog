@@ -47,6 +47,11 @@ on:
   push:
     branches: [main]
     paths:
+      - "scripts/lantmateriet_stac_item_inventory.py"
+      - "scripts/lantmateriet_stac_coverage_audit.py"
+      - "tests/test_lantmateriet_stac_item_inventory.py"
+      - "tests/test_lantmateriet_stac_coverage_audit.py"
+      - "data-platform/reference/municipality_codes_scb_2026.csv"
       - "scripts/lantmateriet_stac_auth_smoke.py"
       - "tests/test_lantmateriet_stac_auth_smoke.py"
       - ".github/workflows/lantmateriet-gpkg-tests.yml"
