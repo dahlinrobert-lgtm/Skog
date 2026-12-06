@@ -1,3 +1,13 @@
+## 2026-12-06 – Lantmäteriet: bounded ephemeral read-only ZIP-adapter – PR #1052 MERGAD
+
+PR [#1052](https://github.com/dahlinrobert-lgtm/Skog/pull/1052) är mergad i `main` (merge commit `7080b291754b4752782909bacc20c92f113b3212`; PR-head `acc57136697767d59c7dcc53e7232f2eb61f99b2`). Adaptern `scripts/lantmateriet_bounded_readonly_download.py` och dess syntetiska tester finns nu i main. Standardläget är plan-only utan nätverksanrop. Faktisk GET kräver explicit operatörsbekräftelse, allowlistad HTTPS-host och en/två valda kommuner; hämtade ZIP valideras i temporär katalog och ingen Azure-write/aktiv versionsändring görs.
+
+Testfixen skiljer avkortad response body från felaktig HTTP Content-Length genom två separata testfall. Post-merge CI GeoPackage #121, Snapshot storage #870 och customer UI #1112 är startade men ännu inte verifierade som success vid denna dokumentationsuppdatering.
+
+**Nästa steg:** verifiera alla tre post-merge CI-körningarna; hämta/inspektera sedan fullständig STAC discovery JSON med faktiska asset-hrefs, fastställ asset-host från källmetadata och kör plan-only för Luleå (2580) och Boden (2582). Ingen faktisk nedladdning före separat rättighets-, ändamåls-, dataskydds- och retentiongrind. Ingen live asset-GET eller produktionsimport har utförts.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: avgränsad read-only ZIP-adapter (PR under arbete)
 
 En ny `scripts/lantmateriet_bounded_readonly_download.py` finns på separat branch. Den tar komplett STAC discovery JSON, kräver exakt 290/290 kommunkodstäckning, väljer uttryckligen en eller två kommuner, en enda ZIP-dataasset per kommun, explicit HTTPS-host allowlist och bytegränser (64 MiB per paket/128 MiB totalt). Default är plan-only utan nätverksanrop. GET kräver explicit `--download --confirm-authorized-download`. Nedladdade filer valideras av befintlig GeoPackage-validator i temporär katalog och tas bort vid processens slut. Inga Azure writes eller aktiva versioner ändras.
