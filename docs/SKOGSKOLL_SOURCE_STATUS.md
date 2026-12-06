@@ -1,3 +1,14 @@
+## 2026-12-06 – Lantmäteriet Fastighetsindelning Nedladdning: rättighet och Azure-pilotstatus
+
+- Beslut LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och den ansökta kommersiella kart-/analystjänsten med Azure Blob Storage i Sweden Central/LRS. Se `docs/rights-and-restrictions-matrix.md` för beslutets avgränsningar och villkor.
+- Den privata containern `lantmateriet-fastighetsdata` är skapad och portalverifierad tom. Appregistreringen/service principalen `skogskoll-lantmateriet` och federerad credential `lantmateriet-main` finns.
+- Ingen egen RBAC-roll har tilldelats den nya service principalen enligt senast dokumenterade container-IAM-vy. Custom role-definitionen är ännu inte skapad/tilldelad. Ingen Azure-importworkflow eller Azure-testupload finns.
+- Den lokala create-only-adaptern `scripts/lantmateriet_azure_blob_import.py` är inte Azure-ansluten. PR #1033 lägger till remote readback-kontroll av nyskapade blobbar och manifest, med fake-client regressionstester. PR/CI är ännu inte slutförd.
+- 290/290 STAC item-ID:n är tidigare liveverifierade som kommuntäckning. Separat OneDrive-underlag visar att 290 ZIP-paket har laddats ned; manifestet anger total ZIP-storlek 4 077 550 214 byte. Detta är inte ett Azure-arkiv eller ett nytt verifierat Azure-uploadresultat.
+- Nästa steg efter CI/merge är RBAC-granskning och därefter ett separat, uttryckligen godkänt syntetiskt Azure-test. Rådatahistorik/retention, staging/backup/PITR/WAL och gallring får inte antas obegränsat tillåtna. OAPIF/Fastighetsindelning Direkt hålls separat.
+
+---
+
 ## 2026-12-06 – Lantmäteriet STAC: coverage audit mergad, post-merge CI grön
 
 - PR [#1029](https://github.com/dahlinrobert-lgtm/Skog/pull/1029) är mergad i `main` (merge commit `5a91f4f284fc300a8c5146b60888449b568eb6c9`).
