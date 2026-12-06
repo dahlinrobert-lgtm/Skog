@@ -1,13 +1,17 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
+from importlib.metadata import version
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from scripts.lantmateriet_azure_blob_import import publish_delivery, upload_file_create_only
+from azure.storage.blob import BlobClient, ContentSettings
+
+from scripts.lantmateriet_azure_blob_import import _content_settings, publish_delivery, upload_file_create_only
 
 
 class Exists(Exception):
@@ -77,6 +81,16 @@ class AzureBlobImportTests(unittest.TestCase):
         }
         (self.root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         return self.root
+
+    def test_installed_azure_sdk_contract(self):
+        # Offline SDK contract check: no credentials or network calls.
+        settings = _content_settings("application/zip")
+        self.assertIsInstance(settings, ContentSettings)
+        self.assertEqual(settings.content_type, "application/zip")
+        parameters = inspect.signature(BlobClient.upload_blob).parameters
+        self.assertIn("overwrite", parameters)
+        self.assertIn("content_settings", parameters)
+        print(f"Verified azure-storage-blob SDK version: {version('azure-storage-blob')}")
 
     def test_create_only_upload_and_identical_retry(self):
         source = self.root / "source.zip"
