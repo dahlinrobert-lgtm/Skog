@@ -5682,3 +5682,12 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Runnen laddade inte ned assets och skrev inte till Azure. Den visar teknisk item-/assetmetadataåtkomst och kommunnyckelmatchning; den fastställer inte rätt att ladda ned, lagra, bearbeta vidare eller visa data för kunder.
 - PR för återanvändbar SCB-täckningsaudit lägger till strikt fyrsiffrig kodläsning, mängdjämförelse, dubblett-/saknad-/okänd-/ogiltigrapportering samt assetantal och summerad känd filstorlek. Audit ska vara read-only och tom/ofullständig inventering får inte bli bevis på bortfall.
 - **Nästa steg:** granska och mergea PR:n; kör därefter det manuella item-inventory-workflowet igen så att kommunmängdsrapporten kommer direkt från samma körning och verifiera CI. Separat rättighetsgrind kvarstår innan någon ZIP-nedladdning eller kundvisning.
+
+
+## 2026-12-06 – Lantmäteriet nationell release: JSON-byteformat korrigerat efter CI-fel
+
+- Actions-körningarna #116 och #864 för PR #1047 visade `JSONDecodeError: Extra data` i readback av nationellt manifest. Den exakta branchkällan skrev manifestet med en bokstavlig backslash+n-sekvens, samtidigt som checksumme-/readback-logiken förutsatte en LF-radslutning.
+- Korrigeringen tar bort avslutande newline från både `manifest.json` och `active.json`. SHA-256 beräknas över exakt de serialiserade bytes som faktiskt skrivs och läses tillbaka; JSON parsas direkt från dessa bytes.
+- Regressionstestet verifierar nu att aktiv pekare är giltig JSON utan suffixbytes. Ingen publiceringslogik, kommunversion, Azure-operation eller originaldata påverkas.
+- Ändringen är ännu inte verifierad av nya Actions-körningar. PR #1047 ska förbli öppen tills samtliga relevanta jobb passerar på exakt samma head SHA.
+- **Nästa steg:** invänta/verifiera nya CI-körningar för PR #1047 och vid fel läsa loggar för exakt head SHA. Ingen merge eller produktionsimport före gröna kontroller.
