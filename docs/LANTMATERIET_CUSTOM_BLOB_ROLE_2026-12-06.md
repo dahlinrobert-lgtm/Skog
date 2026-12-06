@@ -83,3 +83,8 @@ Ingen custom Azure-roll har skapats eller tilldelats. Appregistreringen `skogsko
 Den ursprungliga portalinventeringen med nio containrar avsåg läget före skapandet. En senare Azure Portal-kontroll dokumenterad i `LANTMATERIET_AZURE_CONTAINER_DESIGN_2026-12-06.md` visar att `lantmateriet-fastighetsdata` därefter skapades privat och var tom. Container-IAM-inventeringen visar att den nya service principalen ännu inte har någon egen rolltilldelning där.
 
 Custom-rollen i `azure/roles/lantmateriet-blob-writer-role.json` är fortfarande endast en rollspecifikation. Den får inte tilldelas förrän dess behörigheter, containerresursens exakta ID och ärvda behörigheter har verifierats. Importworkflow ska inte skapa containern och ska fail-closed om den saknas.
+
+
+## Statuskorrigering 2026-12-06 efter OIDC-test #4
+
+De äldre statusstyckena ovan beskriver läget före rolltilldelning och read-only-test och är historiska. Aktuell verifierad status: customrollen med ID `76b62011-4b1f-48f1-a03c-fa556d4a8897` är tilldelad service principal `ef30cf06-9d72-49f9-b3f1-256882a442ba` på exakt container-scope genom assignment `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2`, condition version `2.0` nekar `Blob.List`. GitHub Actions-run [#4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47702664405) verifierade OIDC-login, rätt subscription, nekad container-/bloblistning samt positiv namngiven blob-read. Detta verifierar inte Blob write. Nästa steg är ett separat manuellt syntetiskt create-only-upload/readback/retry-test; det kräver explicit användargodkännande och ska inte omfatta produktionspaket.
