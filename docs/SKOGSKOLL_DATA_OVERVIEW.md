@@ -1,3 +1,14 @@
+## 2026-12-06 – Kontroll av befintlig SCB-kommungeometri
+
+- GitHub `main` har kontrollerats före fortsatt arbete. Den befintliga `data-platform/reference/municipality_codes_scb_2026.csv` innehåller 290 kommuners kod/namn och CC0-metadata, men ingen geometri.
+- Lantmäteriets Ortnamn-GeoPackage/index innehåller kommunmärkta ortnamnspunkter/etikettpositioner, inte kommunpolygoner.
+- Ingen verifierad kommun-/länsgränsgeometri hittades i den riktade sökningen i GitHub `main`. Tidigare geometri-audit anger också att nationell kommungräns-/adjacensdata inte användes.
+- Lantmäteriets kommunvisa fastighetsindelningspaket är inte automatiskt administrativa kommungränser.
+- **Nästa steg:** kontrollera lagringsinventeringen/OneDrive efter befintlig SCB- eller Lantmäteriet-administrativ geometri. Om den saknas, hämta officiell SCB-geometri read-only och QA-verifiera CRS, lager, täckning, kodnycklar, topologi och checksummor innan Sentinel-inventeringen.
+- Ingen extern geometri hämtades och ingen kod, källdata eller drift ändrades.
+
+---
+
 ## 2026-12-06 – Copernicus Sentinel: skogsförändringsspår
 
 Copernicus Sentinel är redan registrerad som befintlig källa i `data-platform/config/sources.yml`. Den befintliga regionala monitorn frågar STAC för Sentinel-1 GRD och Sentinel-2 L2A, men lagrar endast kompakt scenmetadata för Gräsmyr-området. Den utför ännu ingen rasterhämtning eller pixelbaserad skogsförändringsanalys.
