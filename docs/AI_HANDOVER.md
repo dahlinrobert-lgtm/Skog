@@ -1,3 +1,12 @@
+## 2026-12-06 – Sentinel-baserad skogsförändringsbevakning: förstudie påbörjad
+
+- GitHub `main` har kontrollerats före arbetet. Förstudien finns i `docs/SENTINEL_FOREST_CHANGE_FEASIBILITY_2026-12-06.md` på en separat dokumentationsbranch/PR.
+- Korrigerad pilotgeografi: utvalda kommuner och/eller län, inte jaktområden. Älgdata-pilotens områden ska inte återanvändas som skogsövervakningens analysområden.
+- Befintlig `scripts/monitor.py` använder redan CDSE STAC för `sentinel-1-grd` och `sentinel-2-l2a`, men den nuvarande Gräsmyr-konfigurationen hämtar endast scenmetadata. Ingen rasterhämtning eller pixelbaserad förändringsanalys finns verifierad i detta flöde.
+- Sentinel-data är fri/full/öppen enligt EU:s Sentinel-villkor; CDSE API:er och bearbetning har separata kvoter. Maxar-inköp skjuts åt sidan.
+- Ingen kod, rasterdata, Azure-resurs, schemaläggning eller kundfunktion har ändrats. Ingen satellitbild har laddats ned i denna förstudie.
+- **Nästa steg:** fastställ pilotens kommunkoder/län och bygg en separat read-only STAC-inventering med komplett pagination och kvalitets-/täckningsmått. Första körningen ska vara baslinje utan larm. Därefter väljs referensavverkningar för rasteranalys.
+
 ## 2026-12-06 – Lantmäteriet: inventory-envelope och strikt typning under implementation
 
 - Efter merge av readiness-audit PR #1045 har en separat branch skapats för ett kanoniskt, SHA-256-bundet STAC-inventory-envelope. Envelopet binder source, collection, inventory-run, tidpunkt och sorterade kommunkoder till asset-nyckel, byteantal och valfri käll-SHA-256.
