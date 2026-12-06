@@ -5,6 +5,11 @@
 - Programmet sanerar avsiktligt HTTP-undantag och loggar inte URL:er. Nuvarande logg anger därför inte HTTP-statuskod eller om felet inträffade under STAC-inventeringen eller vid någon av asset-hämtningarna. Orsaken är ännu inte fastställd; anta inte att det rör sig om autentisering, behörighet eller nedladdningshost.
 - Körningarna rapporterade noll Azure-skrivningar. De rapporterar inte tillräcklig fasinformation för att fastställa om någon asset-GET hann genomföras före felet. Eventuella temporärfiler hanteras av `TemporaryDirectory` och städas när processen lämnar blocket.
 - **Nästa steg:** förbättra felsökningen med en explicit intern fasmarkör och säker diagnostik för `HTTPError.code` (utan URL, headers, body eller signerade parametrar). Lägg till tester som verifierar att statuskod och fas kan rapporteras utan att känslig information exponeras. Kör inte om piloten innan detta är på plats och granskad.
+## 2026-12-07 – Sentinel: preliminär datumkontroll av utförd-avverkning-lagret
+
+Befintlig snapshot `data/completed_latest.json` (kontrollerad 2026-12-02) omfattar 1 631 objekt inom Gräsmyr 10 km, inte nationellt. `Avvdatum` är ifyllt för alla objekt som epoch-millisekunder; `KallaDatum` anger fem observerade kategorier. Året i `Avvdatum` avviker från `Arendear` för 1 380/1 631 objekt (84,61 %). Fälten är inte utbytbara och datumsemantiken är fortfarande obekräftad. `Forebild`/`Efterbild` är bildreferenser, inte verifierade acquisition timestamps. Se [preliminär referensdataaudit](SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md).
+
+Ingen livehämtning eller produktionsändring ingår. Nästa steg är att verifiera ArcGIS-fältmetadata/källdokumentation innan någon datumvariabel används som facit.
 
 ## 2026-12-06 – Lantmäteriet: separat workflow för bekräftad read-only-pilot (PR #1061)
 

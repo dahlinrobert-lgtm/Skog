@@ -1,3 +1,11 @@
+## 2026-12-07 – Sentinel: preliminär granskning av utförd-avverkning-referensdata
+
+- Granskade befintlig `data/completed_latest.json` från main (snapshot `checked_at=2026-12-02T19:26:31.876283Z`): 1 631 objekt inom Gräsmyr 10 km. Detta är inte nationell täckning.
+- `Avvdatum` är ifyllt för samtliga 1 631 objekt och lagrat som epoch-millisekunder. `KallaDatum` har fem värden (Förändringsanalys 1 048, Bildanalys 517, Uppgift saknas 64, SKS annan uppgift 1, Extern uppgift 1). `Forebild`/`Efterbild` är ifyllda för 1 621 objekt vardera.
+- `Avvdatum`-året skiljer sig från `Arendear` för 1 380/1 631 (84,61 %). Fälten får därför inte blandas ihop. Detta fastställer inte vilket datum som är faktisk avverkningsstart; fältdefinition, tidszon och precision måste verifieras hos källan.
+- Audit dokumenterad i `docs/SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md`. Ingen livehämtning, rasterhämtning, Azure-write eller produktionsfunktion utförd.
+- Nästa steg: verifiera ArcGIS-fältmetadata och datumsemantik för MapServer/1, därefter välja ett begränsat geografiskt urval av matchade planerade/utförda polygoner och först sedan inventera Sentinel-scener för de polygonerna. Använd inte `Avvdatum` som facit innan semantiken är bekräftad.
+
 ## 2026-12-07 – Sentinel: principbeslut för historisk kalibrering och löpande framåtblickande bevakning
 
 - Arkitekturprincip: skilj historisk kalibrering från operativ bevakning. Historisk kalibrering använder tillgängliga planerade anmälningar, utförda-avverkning-referenser och historiska Sentinel-observationer för att uppskatta när förändring blir synlig. Osäkerheter i historiska datum och referensmatchningar ska redovisas, inte döljas.

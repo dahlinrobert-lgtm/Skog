@@ -5,6 +5,9 @@
 - Programmet sanerar avsiktligt HTTP-undantag och loggar inte URL:er. Nuvarande logg anger därför inte HTTP-statuskod eller om felet inträffade under STAC-inventeringen eller vid någon av asset-hämtningarna. Orsaken är ännu inte fastställd; anta inte att det rör sig om autentisering, behörighet eller nedladdningshost.
 - Körningarna rapporterade noll Azure-skrivningar. De rapporterar inte tillräcklig fasinformation för att fastställa om någon asset-GET hann genomföras före felet. Eventuella temporärfiler hanteras av `TemporaryDirectory` och städas när processen lämnar blocket.
 - **Nästa steg:** förbättra felsökningen med en explicit intern fasmarkör och säker diagnostik för `HTTPError.code` (utan URL, headers, body eller signerade parametrar). Lägg till tester som verifierar att statuskod och fas kan rapporteras utan att känslig information exponeras. Kör inte om piloten innan detta är på plats och granskad.
+## 2026-12-07 – Sentinel-referens: observerade datumfält i Gräsmyr-snapshot
+
+`data/completed_latest.json` från 2026-12-02 innehåller 1 631 objekt inom Gräsmyr 10 km. Samtliga har `Avvdatum` som epoch-millisekunder; `KallaDatum` förekommer i fem kategorier. `Forebild` och `Efterbild` är ifyllda för 1 621 objekt vardera. Året i `Avvdatum` skiljer sig från `Arendear` i 1 380 fall (84,61 %), så dessa fält får inte behandlas som samma tidsuppgift. Fältens officiella semantik, tidszon och datumprecision är inte verifierade. Urvalet är en lokal pilot, inte nationell täckning. Se [referensdataaudit](SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md).
 
 ## 2026-12-06 – Lantmäteriet: avgränsad pilotrunner för Luleå/Boden (PR #1061)
 
