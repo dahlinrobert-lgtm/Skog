@@ -1,3 +1,14 @@
+## 2026-12-07 – Sentinel: principbeslut för historisk kalibrering och löpande framåtblickande bevakning
+
+- Arkitekturprincip: skilj historisk kalibrering från operativ bevakning. Historisk kalibrering använder tillgängliga planerade anmälningar, utförda-avverkning-referenser och historiska Sentinel-observationer för att uppskatta när förändring blir synlig. Osäkerheter i historiska datum och referensmatchningar ska redovisas, inte döljas.
+- När det historiska tidsglappet mellan planerade anmälningar och registrerade utförda avverkningar har bearbetats tillräckligt ska operativ bevakning arbeta framåtblickande: jämför varje ny användbar Sentinel-observation med aktuella planerade polygoner och deras senast etablerade referensläge. En anmälan är en prioriteringssignal, inte bevis på att avverkning skett.
+- Undvik kalenderbias: inget fast avverkningsdatum eller fast antal dagar får antas. Använd verifierade datum när de finns, annars tydligt märkta provisoriska tidsankare. Faktiska satellitförvärvstider styr jämförelsen; observationsintervall kalibreras empiriskt.
+- Undvik efterklokhetsbias i utvärderingen: varje analysresultat ska kunna knytas till vad som var känt och tillgängligt vid analystillfället, inklusive anmälningsstatus/-version, satellitens acquisition time och när observationen blev tillgänglig, referensdata och dess tillgänglighetstid, algoritmversion samt geometri-/maskversion. Senare referensinformation får inte skrivas bakåt som om den varit känd tidigare.
+- Bevara källobservationer och tidigare analysresultat append-only. Första kompletta baslinjen får inte skapa historiska larm. Ofullständig körning, saknad scen eller otillräcklig observerbarhet får aldrig tolkas som oförändrad skog eller bortfall.
+- Detta är ett dokumenterat mål och metodbeslut, inte en aktiverad produktionsfunktion. Ingen rasterhämtning, Azure-write, schemaläggning, produktionslarm eller kundvisning ingår i dokumentationsändringen.
+- Nästa steg: fortsätt med read-only pilotinventering och semantikvalidering av referensdata; utvärdera därefter ett versionsmärkt urval och mät upptäcktsfördröjning utan att använda framtida information i historiska bedömningar.
+
+
 ## 2026-12-06 – Lantmäteriet: manuellt bekräftad tvåkommuners read-only-hämtning (PR #1061)
 
 - PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) är mergad i `main` (merge commit `fff0d7a92350530a860575a93c757166e5211fc0`). Den tillför ett separat `workflow_dispatch`-workflow för en engångshämtning av endast Luleå (2580) och Boden (2582); befintligt inventory/plan-only-workflow är oförändrat.
