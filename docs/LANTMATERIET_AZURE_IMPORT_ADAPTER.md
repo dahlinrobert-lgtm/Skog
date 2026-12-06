@@ -1,3 +1,18 @@
+## Uppdatering 2026-12-06 – verklig Azure create-only-probe godkänd
+
+GitHub Actions-körning [#1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47703995155) slutfördes med `success` på `main` commit `208eb5e7db40dc782dac0be9ca8174a37feaea84`. Den körde den faktiska `publish_delivery`-adaptern mot Azure Storage med den dedikerade Lantmäteriet-identiteten i containern `lantmateriet-fastighetsdata`.
+
+Verifierade utfall från jobbloggen:
+
+- OIDC-login lyckades och Azure-prenumerationen matchade den förväntade prenumerationen.
+- Första publiceringen skapade en syntetisk ZIP: `newly_uploaded_packages=1`, `manifest_created=true`, `package_count=1`, `status=published`.
+- Readback verifierades av adaptern för både paket och manifest: metadata med SHA-256/byteantal samt nedladdat innehåll jämfördes mot källan. Pakethash: `9f4605f4f048c2fd44a5dc0b341893532fbc8619925b1129235c6806f8cd3ff4`. Manifesthash: `ba25d3a8cb3fb3dd1672a14bb160c763faacb57edc4ede5140662c25ef94579f`.
+- Manifestet skapades efter paketet.
+- Identisk retry skapade inget nytt paket och inget nytt manifest: `newly_uploaded_packages=0`, `manifest_created=false`, samma manifesthash.
+- Exakt två persistenta objekt redovisades och lämnades kvar för audit: `deliveries/synthetic-run-47703995155/packages/synthetic.zip` och `deliveries/synthetic-run-47703995155/manifest.json`. Ingen listning, delete, overwrite eller cleanup ingick.
+
+**Slutsats:** verklig Azure create-only-upload, readback och idempotent retry är verifierade för en syntetisk leverans via den faktiska adaptern. Detta visar inte produktionsberedskap för massimport: 290 kommunpaket är fortsatt utanför piloten. Volym-/parallelltester, immutability/WORM-verifiering och separat rättighetskontroll för kommersiell lagring och kundvisning återstår. Ingen produktionsworkflow eller kundpublicering aktiveras av denna probe.
+
 # Lantmäteriet – create-only Azure Blob-importadapter
 
 **Status:** Lokal adapter med syntetiska fake-client-tester och ett offline SDK-kontraktstest i CI; inte ansluten till Azure och inte produktionsaktiverad.
