@@ -5499,3 +5499,10 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - PR #1027 är öppen. CI-resultat ska verifieras innan merge. Ingen live item-inventering har ännu körts.
 - Efter merge: kör workflowet manuellt och granska item-ID, pagination, assettyp/storlek/checksumma. Fastställ kommunkodsmappning från verkliga metadata och jämför därefter mot 290-kommunbaslinjen. Ofullständig körning eller avvikelse får inte tolkas som borttagning.
 - Inga GeoPackage-filer laddas ned; ingen Azure-write, containerprovisionering, kundpublicering eller rättighetsändring ingår.
+
+## 2026-12-06 – Lantmäteriet item inventory: korrigering av module entrypoint
+
+- Första manuella körningen av `lantmateriet-stac-readonly-item-inventory.yml` (run [47672221850](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47672221850)) misslyckades innan något HTTP-anrop gjordes: `ModuleNotFoundError: No module named 'scripts'`.
+- Orsaken var att workflowet startade filen som ett direkt script trots import från `scripts.lantmateriet_stac_discovery`. Korrigerings-PR använder modulstart `python -m scripts.lantmateriet_stac_item_inventory`, lägger till entrypointtest och inkluderar testet i GeoPackage QA-workflowets push-paths/testsvit.
+- Autentiseringsuppgifterna fanns i Actions-miljön (maskerade); denna körning bevisar varken godkänd eller nekad Lantmäteriet-åtkomst eftersom den stannade före första request.
+- Ingen itemmetadata lästes, inga assetnedladdningar och inga Azure-skrivningar utfördes. Efter merge krävs en ny manuell körning innan item-/kommuninventering kan bedömas.
