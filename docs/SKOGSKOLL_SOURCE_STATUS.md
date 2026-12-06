@@ -2,10 +2,10 @@
 
 - Beslut LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och den ansökta kommersiella kart-/analystjänsten med Azure Blob Storage i Sweden Central/LRS. Se `docs/rights-and-restrictions-matrix.md` för beslutets avgränsningar och villkor.
 - Den privata containern `lantmateriet-fastighetsdata` är skapad och portalverifierad tom. Appregistreringen/service principalen `skogskoll-lantmateriet` och federerad credential `lantmateriet-main` finns.
-- Ingen egen RBAC-roll har tilldelats den nya service principalen enligt senast dokumenterade container-IAM-vy. Custom role-definitionen är ännu inte skapad/tilldelad. Ingen Azure-importworkflow eller Azure-testupload finns.
+- Ingen egen RBAC-roll har tilldelats den nya service principalen enligt senast dokumenterade container-IAM-vy. Custom role-definitionen är ännu inte skapad/tilldelad. Ingen Azure-importworkflow eller Azure-testupload finns. Microsofts ABAC-dokumentation visar att `blobs/read` inkluderar `Blob.List`; därför krävs en rolltilldelnings-condition som uttryckligen nekar list-suboperationen.
 - Den lokala create-only-adaptern `scripts/lantmateriet_azure_blob_import.py` är inte Azure-ansluten. PR #1033 är mergad (`0790891748a61b2c77b829eaa7a50fd28dcee7d3`) och lägger till readback-kontroll av nyskapade blobbar och manifest, med fake-client regressionstester. PR-kontrollerna Lantmäteriet QA #97 och Snapshot storage #849 passerade; post-merge-körningarna #99, #851, #711 och #1054 var ännu pågående vid dokumentationsuppdateringen.
 - 290/290 STAC item-ID:n är tidigare liveverifierade som kommuntäckning. Separat OneDrive-underlag visar att 290 ZIP-paket har laddats ned; manifestet anger total ZIP-storlek 4 077 550 214 byte. Detta är inte ett Azure-arkiv eller ett nytt verifierat Azure-uploadresultat.
-- Nästa steg efter godkända post-merge-kontroller är RBAC-granskning och därefter ett separat, uttryckligen godkänt syntetiskt Azure-test. Rådatahistorik/retention, staging/backup/PITR/WAL och gallring får inte antas obegränsat tillåtna. OAPIF/Fastighetsindelning Direkt hålls separat.
+- Nästa steg efter godkända post-merge-kontroller är RBAC-granskning och tilldelning med ABAC-condition som nekar `Blob.List`, därefter ett separat, uttryckligen godkänt syntetiskt Azure-test. Rådatahistorik/retention, staging/backup/PITR/WAL och gallring får inte antas obegränsat tillåtna. OAPIF/Fastighetsindelning Direkt hålls separat.
 
 ---
 
