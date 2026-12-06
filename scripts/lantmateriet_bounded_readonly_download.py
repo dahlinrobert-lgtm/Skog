@@ -32,12 +32,18 @@ CHUNK_BYTES = 1024 * 1024
 
 
 def _host(url: str) -> tuple[str, str, int | None]:
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("asset href must be a non-empty URL string")
     parts = urlsplit(url)
     if parts.scheme != "https" or not parts.hostname:
         raise ValueError("asset href must be an absolute HTTPS URL")
     if parts.username is not None or parts.password is not None:
         raise ValueError("asset href must not contain embedded credentials")
-    return "https", parts.hostname.lower(), parts.port
+    if parts.port not in (None, 443):
+        raise ValueError("asset href must use the default HTTPS port")
+    if parts.fragment:
+        raise ValueError("asset href must not contain a URL fragment")
+    return "https", parts.hostname.lower(), 443
 
 
 class SameOriginRedirectHandler(HTTPRedirectHandler):
