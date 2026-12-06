@@ -1,3 +1,27 @@
+## 2026-12-07 – Sentinel: officiell semantik och kvalitetsbegränsningar för utförda avverkningar
+
+Skogsstyrelsens produktbeskrivning för *Utförda avverkningar*, daterad 2026-01-13, har nu verifierats. Den definierar:
+- `Arendear`: år då anmälan/ansökan registrerades.
+- `Avvdatum`: datum för avverkning.
+- `KallaDatum`: ursprung för datumet; vid `Uppgift saknas` är det vanligen Skogsstyrelsens personal som registrerat datumet.
+- `Forebild`/`Efterbild`: namnen på gammal respektive ny bild i skillnadsanalysen.
+
+Därmed är skillnaden mellan `Arendear` och `Avvdatum` för 1 380/1 631 poster inte i sig ett datakvalitetsfel: de beskriver olika händelser. `Avvdatum` är officiellt beskrivet som datum för avverkning, men eftersom produkten bygger på skillnadsanalys ska det inte utan ytterligare metodbesked likställas med exakt faktisk startdag eller tidpunkt då förändringen först blev synlig i en viss Sentinel-scen.
+
+Produktbeskrivningen anger också viktiga begränsningar:
+- Produkten visar områden avverkade enligt skillnadsanalys i satellitbilder.
+- Sedan 2003 har satellitbaserad skillnadsanalys använts. Före 2022 detekterades drygt hälften automatiskt och resterande granskades manuellt; från 2022 görs detekteringen helt automatiskt, med potentiellt snabbare resultat men större osäkerhet.
+- Under vintern hämtas inga nya satellitbilder och lagret uppdateras därför inte.
+- Oanmälda avverkningar och avverkningar under 0,5 ha visas inte.
+- Skogsstyrelsen anger att lagret är vägledande, inte lämpligt att direkt använda för utvärderingar/statistik; felaktiga detektioner kan förekomma, särskilt i lövdominerad skog.
+- Från 2022 kopplas utförd avverkning automatiskt till anmälan/ansökan; tidigare skedde kopplingen manuellt.
+
+**Konsekvens:** använd `Avvdatum` som källans rapporterade avverkningsdatum med proveniens `KallaDatum`, men inte som exakt ground-truth för startögonblick. Historisk kalibrering måste stratifiera på metodregim/källkategori och ta hänsyn till minsta areal, anmälningsurval, vinteruppehåll och detektionsosäkerhet. Bevara bildnamnen som separata referenser; deras datum-/scen-ID-konvention och relation till `Avvdatum` ska verifieras innan de används som tidsgränser.
+
+Källa: Skogsstyrelsen, *Utförda avverkningar – produktbeskrivning*, 2026-01-13, s. 2–3: https://www.skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/produktbeskrivningar/utforda-avverkningar---produktbeskrivning.pdf
+
+Nästa steg: verifiera datumkonventionerna i `Forebild`/`Efterbild` mot Sentinel-produktmetadata och kontrollera hur `KallaDatum`-kategorierna fördelar sig över metodregimerna. Därefter välj pilotmatchningar. Ingen ny rasterhämtning eller produktionskörning har utförts.
+
 ## 2026-12-07 – Sentinel: preliminär granskning av utförd-avverkning-referensdata
 
 - Granskade befintlig `data/completed_latest.json` från main (snapshot `checked_at=2026-12-02T19:26:31.876283Z`): 1 631 objekt inom Gräsmyr 10 km. Detta är inte nationell täckning.
