@@ -1246,3 +1246,10 @@ Faktisk read-only-testning mot samma 17 paket som attributsemantikrapporten: 17/
 ## 2026-12-05 – Lantmäteriet: read-only fastighetsresolver PR #990 mergad
 
 PR #990 är mergad i commit 4ed067acad9010a2adb9db690b134f9273c97e54. PR-headens tre CI-checks är verifierade completed/success: Lantmäteriets GeoPackage-tester, Snapshot storage tests och Skogskolls customer UI tests. Resolvern (scripts/resolve_lantmateriet_property.py) har sex syntetiska tester och har körts read-only mot 17 manifestverifierade kommunpaket. Den returnerar samtliga representationer per registerenhetsreferens med paket-/arkivhash-/lager-/FID-proveniens och bevarar tvetydiga kandidater. Inga features slås samman/dedupliceras. Ingen geometri, import, Azure-write, kundpublicering eller kommersiell aktivering. Nästa steg är en read-only API-prototyp för listor av fastighetsbeteckningar, med explicit ambiguity status och oförändrade rättighetsgrindar.
+
+
+## 2026-12-06 – korrigering: Lantmäteriet-containern är inte skapad
+
+Den tidigare formuleringen att containern redan är provisionerad var felaktig. Den auktoritativa portalinventeringen i `docs/LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md` visar nio containrar och ingen `lantmateriet-fastighetsdata`. Även `docs/LANTMATERIET_AZURE_CONTAINER_DESIGN_2026-12-06.md` anger uttryckligen att containern är föreslagen och inte skapad.
+
+Följaktligen är custom-rollen i `azure/roles/lantmateriet-blob-writer-role.json` endast en rollspecifikation. Den får inte tilldelas innan containern har skapats som en separat, uttryckligen godkänd infrastrukturåtgärd. Importworkflow ska inte skapa containern och ska fail-closed om den saknas. Ingen Azure-resurs eller RBAC-tilldelning ändras genom denna dokumentationskorrigering.
