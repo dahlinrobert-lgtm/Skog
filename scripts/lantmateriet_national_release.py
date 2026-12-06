@@ -39,7 +39,7 @@ def _atomic_json(path: Path, value: dict[str, Any]) -> None:
     temporary = Path(temporary_name)
     try:
         with os.fdopen(fd, "wb") as stream:
-            stream.write(_canonical_json(value) + b"\\n")
+            stream.write(_canonical_json(value) + b"\n")
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
