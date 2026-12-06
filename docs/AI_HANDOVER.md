@@ -1,3 +1,10 @@
+## 2026-12-06 – Lantmäteriet: kompletterad LF-hantering efter CI #114/#862 (PR #1047)
+
+- GeoPackage validation #114 och Snapshot storage #862 verifierade att write-steget nu lade till LF korrekt, men readback/hashningen tog fortfarande bort literal-sekvensen backslash+n i stället för en faktisk LF-byte.
+- Följdfel: `json.loads(active.json)` fick trailing LF kvar efter att hashberäkningen inte normaliserat bytes på avsett sätt. Regressionstestets egna bytes-literal förväntade också fel sekvens.
+- Ny commit använder `removesuffix(b"\\n")` för både aktiv pekares readback-hash och manifesthash, och testet kontrollerar riktig LF-terminator samt frånvaro av literal backslash-n.
+- Ändringen är pushad till PR-branchen; ny CI-verifiering återstår. Ingen produktionsrelease eller Azure-resurs är ändrad.
+
 ## 2026-12-06 – Lantmäteriet: andra CI-felsvängen för active pointer
 
 - Körningarna GeoPackage validation #111 och Snapshot storage #859 på head `ae4a10b31cda03bed28b25a56a6822c3dfb69f42` föll åter på samma serialiseringsrad: filen innehöll fortfarande Python-litteralen `b"\\\\n"`, vilket skriver två byte (backslash och n) i stället för LF. Det visar att föregående ersättning inte ändrade den faktiska källrepresentationen.
