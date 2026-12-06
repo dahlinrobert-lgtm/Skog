@@ -1,3 +1,35 @@
+## 2026-12-06 – Lantmäteriet: kompletterad LF-hantering efter CI #114/#862 (PR #1047)
+
+- GeoPackage validation #114 och Snapshot storage #862 verifierade att write-steget nu lade till LF korrekt, men readback/hashningen tog fortfarande bort literal-sekvensen backslash+n i stället för en faktisk LF-byte.
+- Följdfel: `json.loads(active.json)` fick trailing LF kvar efter att hashberäkningen inte normaliserat bytes på avsett sätt. Regressionstestets egna bytes-literal förväntade också fel sekvens.
+- Ny commit använder `removesuffix(b"\\n")` för både aktiv pekares readback-hash och manifesthash, och testet kontrollerar riktig LF-terminator samt frånvaro av literal backslash-n.
+- Ändringen är pushad till PR-branchen; ny CI-verifiering återstår. Ingen produktionsrelease eller Azure-resurs är ändrad.
+
+## 2026-12-06 – Lantmäteriet: andra CI-felsvängen för active pointer
+
+- Körningarna GeoPackage validation #111 och Snapshot storage #859 på head `ae4a10b31cda03bed28b25a56a6822c3dfb69f42` föll åter på samma serialiseringsrad: filen innehöll fortfarande Python-litteralen `b"\\\\n"`, vilket skriver två byte (backslash och n) i stället för LF. Det visar att föregående ersättning inte ändrade den faktiska källrepresentationen.
+- Ny commit korrigerar radens exakta källtext till `b"\\n"` (Python bytes-literal för LF) och lägger till testassertioner för att active pointer slutar med LF och inte innehåller literal backslash-n.
+- Snapshot storage-testet rapporterade 668 tester, 7 fel/failures; huvuddelen är följdfel från ogiltig active.json. Tom-envelope-testets feltext är redan anpassad.
+- Ny CI för den nya committen måste verifiera den faktiska källtexten och testutfallet. Ingen merge, Azure-write eller produktionsimport har skett.
+
+## 2026-12-06 – Lantmäteriet: korrigering efter CI-fel i nationell release (PR #1047)
+
+- CI-körningarna GeoPackage validation #109 och Snapshot storage #857 på head `59ad3578a1d412aabbb65107b399f5b1a56b6ef9` hittade samma rotorsak i den nya `scripts/lantmateriet_national_release.py`: active-pointerns JSON-radbrytning skrevs som bokstavliga `\\n`-tecken i stället för en radbrytning. Efterföljande `json.loads(active.json)` gav `JSONDecodeError: Extra data`.
+- Samma körningar visade ett testkontraktsfel: tomt envelope avvisas först med `invalid source_id`, men testet förväntade `non-empty`. Testförväntningen är justerad till validerarens faktiska kontrakt.
+- CI-loggen visar att GeoPackage-jobbets övriga setup/beroendeinstallation passerade; Snapshot storage körde 668 tester och hade 8 fel/failures i den nya release-testsviten, där huvudparten följde av ogiltigt active.json.
+- Korrigeringarna är gjorda på PR-branch och behöver ny CI-körning. De har inte mergats.
+- Ingen Azure-write, källdataimport, kundpublicering eller ändring av aktiv produktionsrelease har utförts.
+
+## 2026-12-06 – Lantmäteriet: nationell release binds till inventory-envelope (PR under arbete)
+
+- Efter merge av PR #1046 (merge commit `3559f3af8bd6507647fbe82900fbb83eaee61084`) kopplas den lokala nationella release-referensmodellen till `scripts/lantmateriet_inventory_envelope.py`.
+- `NationalReleaseStore.publish()` tar nu ett enda `inventory_envelope`; kommunkodslista och inventory-digest härleds från envelope efter SHA-256-validering och kan inte längre skickas in separat.
+- Release-manifestet bevarar hela det validerade envelope-underlaget och binder digest, source ID, collection ID, inventory-run ID, skapandetid och exakt kommunmedlemskap. Läsning av aktiv release kontrollerar även att manifestets medlemslista matchar envelopet.
+- Syntetiska tester täcker komplett publicering/readback, tampering, ogiltigt envelope, saknad kommun, idempotent retry, release-ID-konflikt, korrupt aktiv release, pointer-fel och att kommunernas aktiva versioner inte ändras.
+- Ändringen är fortfarande en lokal metadata-/referensmodell. Ingen STAC-livehämtning, ZIP-download, Azure-write, produktionsimport eller kundpublicering ingår.
+- **Nästa steg:** invänta och granska CI för PR:n. Vid grönt CI kan nästa fas vara read-only/torrkörningsadapter för avgränsad ZIP-hämtning och exakt main-validator, separat från rättighetsgrinden. 290-paketsimport och Azure-write kräver fortsatt uttryckligt separat godkännande.
+
+---
 ## 2026-12-06 – SCB:s befintliga kommungeometrier: 2024–2026 QA
 
 - Read-only QA har nu genomförts på OneDrive-originalen `Kommun_2024.gml`, `Kommun_2025.gml` och `Kommun_2026.gml`.
@@ -5702,3 +5734,12 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Runnen laddade inte ned assets och skrev inte till Azure. Den visar teknisk item-/assetmetadataåtkomst och kommunnyckelmatchning; den fastställer inte rätt att ladda ned, lagra, bearbeta vidare eller visa data för kunder.
 - PR för återanvändbar SCB-täckningsaudit lägger till strikt fyrsiffrig kodläsning, mängdjämförelse, dubblett-/saknad-/okänd-/ogiltigrapportering samt assetantal och summerad känd filstorlek. Audit ska vara read-only och tom/ofullständig inventering får inte bli bevis på bortfall.
 - **Nästa steg:** granska och mergea PR:n; kör därefter det manuella item-inventory-workflowet igen så att kommunmängdsrapporten kommer direkt från samma körning och verifiera CI. Separat rättighetsgrind kvarstår innan någon ZIP-nedladdning eller kundvisning.
+
+
+## 2026-12-06 – Lantmäteriet nationell release: JSON-byteformat korrigerat efter CI-fel
+
+- Actions-körningarna #116 och #864 för PR #1047 visade `JSONDecodeError: Extra data` i readback av nationellt manifest. Den exakta branchkällan skrev manifestet med en bokstavlig backslash+n-sekvens, samtidigt som checksumme-/readback-logiken förutsatte en LF-radslutning.
+- Korrigeringen tar bort avslutande newline från både `manifest.json` och `active.json`. SHA-256 beräknas över exakt de serialiserade bytes som faktiskt skrivs och läses tillbaka; JSON parsas direkt från dessa bytes.
+- Regressionstestet verifierar nu att aktiv pekare är giltig JSON utan suffixbytes. Ingen publiceringslogik, kommunversion, Azure-operation eller originaldata påverkas.
+- Ändringen är ännu inte verifierad av nya Actions-körningar. PR #1047 ska förbli öppen tills samtliga relevanta jobb passerar på exakt samma head SHA.
+- **Nästa steg:** invänta/verifiera nya CI-körningar för PR #1047 och vid fel läsa loggar för exakt head SHA. Ingen merge eller produktionsimport före gröna kontroller.

@@ -1,8 +1,9 @@
 """Synthetic local model for complete national cadastral releases.
 
 Stores release manifests only; it never stores cadastral payloads. Each release
-pins one already-published municipal version for every expected municipality.
-This is a reference model, not an Azure/Supabase production adapter.
+pins one already-published municipal version for every municipality in a
+validated, SHA-256-bound source inventory envelope. This is a reference model,
+not an Azure/Supabase production adapter.
 """
 from __future__ import annotations
 
@@ -13,9 +14,13 @@ import re
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping
 
-_CODE = re.compile(r"^[0-9]{4}$")
+from scripts.lantmateriet_inventory_envelope import (
+    municipality_codes,
+    validate_inventory_envelope,
+)
+
 _TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -34,7 +39,7 @@ def _atomic_json(path: Path, value: dict[str, Any]) -> None:
     temporary = Path(temporary_name)
     try:
         with os.fdopen(fd, "wb") as stream:
-            stream.write(_canonical_json(value) + b"\n")
+            stream.write(_canonical_json(value))
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
@@ -45,9 +50,9 @@ def _atomic_json(path: Path, value: dict[str, Any]) -> None:
 class NationalReleaseStore:
     """Publish immutable national manifests over approved municipal versions.
 
-    The caller must provide the authoritative expected municipality list from
-    the current source inventory. This class deliberately does not hardcode
-    that list or assume it will always contain 290 codes.
+    The caller must provide the complete validated source inventory envelope.
+    Municipality membership and the source inventory digest are derived from
+    that envelope; callers cannot supply them independently.
     """
 
     def __init__(self, root: str | Path, municipal_store: Any):
@@ -64,27 +69,24 @@ class NationalReleaseStore:
             raise ValueError("active pointer contains invalid release_id")
         manifest_path = self.root / "releases" / release_id / "manifest.json"
         raw = manifest_path.read_bytes()
-        digest = hashlib.sha256(raw.rstrip(b"\n")).hexdigest()
+        digest = hashlib.sha256(raw).hexdigest()
         if digest != value.get("manifest_sha256"):
             raise ValueError("active national manifest checksum mismatch")
         manifest = json.loads(raw)
         if manifest.get("release_id") != release_id:
             raise ValueError("active national manifest identity mismatch")
+        envelope = validate_inventory_envelope(manifest.get("source_inventory"))
+        codes = municipality_codes(envelope)
         members = manifest.get("members")
         if not isinstance(members, list):
             raise ValueError("active national manifest has invalid members")
-        codes = [item.get("municipality_code") for item in members]
-        if codes != sorted(codes) or len(codes) != len(set(codes)):
-            raise ValueError("active national manifest municipality set is invalid")
-        if manifest.get("expected_municipality_count") != len(members):
+        member_codes = [item.get("municipality_code") for item in members]
+        if member_codes != codes:
+            raise ValueError("active national manifest membership does not match source inventory")
+        if type(manifest.get("expected_municipality_count")) is not int or manifest["expected_municipality_count"] != len(codes):
             raise ValueError("active national manifest member count mismatch")
-        codes_digest = hashlib.sha256(
-            _canonical_json({"municipality_codes": codes})
-        ).hexdigest()
-        if manifest.get("expected_municipality_codes_sha256") != codes_digest:
-            raise ValueError("active national manifest municipality-list checksum mismatch")
-        if not isinstance(manifest.get("source_inventory_sha256"), str) or not _SHA256.fullmatch(manifest["source_inventory_sha256"]):
-            raise ValueError("active national manifest has invalid source inventory SHA-256")
+        if manifest.get("source_inventory_sha256") != envelope["inventory_sha256"]:
+            raise ValueError("active national manifest inventory checksum mismatch")
         if manifest.get("status") != "complete":
             raise ValueError("active national manifest is not complete")
         return manifest
@@ -93,23 +95,15 @@ class NationalReleaseStore:
         self,
         *,
         release_id: str,
-        expected_municipality_codes: Sequence[str],
-        source_inventory_sha256: str,
+        inventory_envelope: Mapping[str, Any],
     ) -> dict[str, Any]:
         if not isinstance(release_id, str) or not _TOKEN.fullmatch(release_id):
             raise ValueError("release_id must be a safe path token")
-        if not isinstance(source_inventory_sha256, str) or not _SHA256.fullmatch(source_inventory_sha256):
-            raise ValueError("source_inventory_sha256 must be a lowercase SHA-256 hex digest")
-        if isinstance(expected_municipality_codes, (str, bytes)):
-            raise ValueError("expected_municipality_codes must be a sequence of codes")
-        codes = list(expected_municipality_codes)
-        if not codes:
-            raise ValueError("expected municipality set must not be empty")
-        if any(not isinstance(code, str) or not _CODE.fullmatch(code) for code in codes):
-            raise ValueError("every expected municipality code must be four digits")
-        if len(codes) != len(set(codes)):
-            raise ValueError("expected municipality codes must be unique")
-        codes.sort()
+
+        # Validate and normalize the complete source inventory before touching
+        # release state. This derives both membership and the source digest.
+        envelope = validate_inventory_envelope(inventory_envelope)
+        codes = municipality_codes(envelope)
 
         # Refuse to build on top of a corrupt active national pointer.
         self.current()
@@ -123,13 +117,13 @@ class NationalReleaseStore:
                 raise ValueError(f"municipality {code} active manifest identity mismatch")
             if municipal.get("validation_status") != "complete":
                 raise ValueError(f"municipality {code} active version is not complete")
-            digest = municipal.get("source_sha256")
-            if not isinstance(digest, str) or not _SHA256.fullmatch(digest):
+            source_digest = municipal.get("source_sha256")
+            if not isinstance(source_digest, str) or not _SHA256.fullmatch(source_digest):
                 raise ValueError(f"municipality {code} has invalid source SHA-256")
             members.append({
                 "municipality_code": code,
                 "municipal_version_id": municipal["version_id"],
-                "source_sha256": digest,
+                "source_sha256": source_digest,
                 "schema_version": municipal["schema_version"],
                 "layer_count": municipal["layer_count"],
                 "total_layer_rows": municipal["total_layer_rows"],
@@ -138,14 +132,16 @@ class NationalReleaseStore:
         manifest = {
             "release_id": release_id,
             "status": "complete",
-            "source_inventory_sha256": source_inventory_sha256,
+            "source_inventory": envelope,
+            "source_inventory_sha256": envelope["inventory_sha256"],
+            "source_id": envelope["source_id"],
+            "collection_id": envelope["collection_id"],
+            "inventory_run_id": envelope["inventory_run_id"],
+            "inventory_created_at": envelope["created_at"],
             "expected_municipality_count": len(codes),
-            "expected_municipality_codes_sha256": hashlib.sha256(
-                _canonical_json({"municipality_codes": codes})
-            ).hexdigest(),
             "members": members,
         }
-        manifest_bytes = _canonical_json(manifest) + b"\n"
+        manifest_bytes = _canonical_json(manifest)
         releases = self.root / "releases"
         releases.mkdir(parents=True, exist_ok=True)
         final_release = releases / release_id
@@ -169,7 +165,7 @@ class NationalReleaseStore:
 
         pointer = {
             "release_id": release_id,
-            "manifest_sha256": hashlib.sha256(manifest_bytes.rstrip(b"\n")).hexdigest(),
+            "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
         }
         # The national active pointer is the release commit boundary.
         _atomic_json(self.root / "active.json", pointer)

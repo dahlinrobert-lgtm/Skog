@@ -1,3 +1,26 @@
+## 2026-12-06 – Lantmäteriet: LF-readback korrigerad (PR #1047)
+
+CI #114 och #862 visade att LF skrevs korrekt men readback-hashning och testassertion fortfarande använde fel byte-sekvens. Båda manifesthashningarna använder nu `removesuffix(b"\\n")` och regressionstestet verifierar verklig LF och frånvaro av bokstavlig backslash-n. Ny CI återstår. Inga produktionsdata eller Azure-resurser berörs.
+
+---
+
+## 2026-12-06 – Lantmäteriet: korrigering av newline-serialisering i PR #1047
+
+Körningarna #111 (GeoPackage) och #859 (Snapshot storage) visade att föregående fix inte nådde rätt byte-/strängrepresentation. `_atomic_json()` skrev fortsatt literal backslash-n i `active.json`, vilket gav `JSONDecodeError: Extra data`. Ny commit ändrar Python bytes-literal till korrekt LF och lägger till explicita regressionassertioner. Ny CI-verifiering återstår.
+
+---
+
+## 2026-12-06 – Lantmäteriet: CI-fel och korrigering (PR #1047)
+
+PR #1047:s två misslyckade workflow (GeoPackage validation #109 och Snapshot storage #857) delade en rotorsak: `active.json` skrevs med bokstavliga `\\n`-tecken, vilket gjorde filen ogiltig JSON vid readback. En oberoende testassertion för tomt envelope förväntade feltexten `non-empty`, medan nuvarande envelope-validator rapporterar `invalid source_id`. Båda korrigeras i PR-branchen; ny CI-verifiering återstår. Inga produktionsdata eller Azure-resurser berörs.
+
+---
+
+## 2026-12-06 – Lantmäteriet: nationell release binds till validerat inventory-envelope (PR under arbete)
+
+Den nationella lokala referensmodellen ändras så att `NationalReleaseStore.publish()` endast tar ett SHA-256-validerat `inventory_envelope`. Kommunmedlemskap och inventory-digest härleds ur envelopet; release-manifestet bevarar envelopet och binder source/collection/run/tidpunkt samt medlemskap. Aktiv release validerar åter kopplingen mellan manifest och envelope. Syntetiska regressionstester täcker tampering, ofullständigt inventory, saknad kommun, idempotens och skydd av aktiv pekare.
+
+Detta är metadata-/referenskod, inte produktionsadapter. Ingen STAC-livehämtning, ZIP-download, Azure-write, produktionsimport eller kundpublicering utförs. CI för PR återstår. Rättighets-/GDPR-grind enligt LM2026/171968 kvarstår separat.
 ## 2026-12-06 – SCB:s befintliga kommungeometrier: 2024–2026 QA
 
 - Read-only QA har nu genomförts på OneDrive-originalen `Kommun_2024.gml`, `Kommun_2025.gml` och `Kommun_2026.gml`.
@@ -1554,3 +1577,12 @@ Första manuella workflowkörningen #1 ([run 47672221850](https://github.com/dah
 - Varje item hade en `data`-asset med role `data` och känd `file:size`. Summerad metadatafilstorlek 4 077 655 370 byte. Inga assetnedladdningar eller Azure-skrivningar utfördes.
 - Item-ID tolkas nu som kommunkod endast eftersom hela mängden matchade den versionerade SCB 2026-listan exakt. Detta bevisar inte geometriinnehåll, leveransrätt eller kundvisningsrätt.
 - PR lägger till en återanvändbar auditfunktion och syntetiska tester; efter merge ska ny manuell livekörning verifiera att samma täckningssummering produceras av workflowet.
+
+
+## 2026-12-06 – Lantmäteriet nationell release: JSON-byteformat korrigerat efter CI-fel
+
+- Actions-körningarna #116 och #864 för PR #1047 visade `JSONDecodeError: Extra data` i readback av nationellt manifest. Den exakta branchkällan skrev manifestet med en bokstavlig backslash+n-sekvens, samtidigt som checksumme-/readback-logiken förutsatte en LF-radslutning.
+- Korrigeringen tar bort avslutande newline från både `manifest.json` och `active.json`. SHA-256 beräknas över exakt de serialiserade bytes som faktiskt skrivs och läses tillbaka; JSON parsas direkt från dessa bytes.
+- Regressionstestet verifierar nu att aktiv pekare är giltig JSON utan suffixbytes. Ingen publiceringslogik, kommunversion, Azure-operation eller originaldata påverkas.
+- Ändringen är ännu inte verifierad av nya Actions-körningar. PR #1047 ska förbli öppen tills samtliga relevanta jobb passerar på exakt samma head SHA.
+- **Nästa steg:** invänta/verifiera nya CI-körningar för PR #1047 och vid fel läsa loggar för exakt head SHA. Ingen merge eller produktionsimport före gröna kontroller.
