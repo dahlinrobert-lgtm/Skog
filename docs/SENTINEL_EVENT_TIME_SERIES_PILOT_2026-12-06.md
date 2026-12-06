@@ -1,3 +1,11 @@
+## 2026-12-07 – Verifierad fältsemantik och begränsningar i utförd-avverkning-referensen
+
+Skogsstyrelsens produktbeskrivning definierar `Arendear` som registreringsår för anmälan/ansökan och `Avvdatum` som datum för avverkning. `KallaDatum` anger datumets ursprung; `Uppgift saknas` innebär vanligen att Skogsstyrelsens personal registrerat datumet. `Forebild`/`Efterbild` är gammal respektive ny bild i skillnadsanalysen. Skillnaden mellan `Arendear` och `Avvdatum` är därför inte i sig ett datakvalitetsfel.
+
+Referenslagret är baserat på satellitbilders skillnadsanalys. Före 2022 detekterades drygt hälften automatiskt och resterande granskades manuellt; från 2022 är detekteringen helt automatisk och har enligt Skogsstyrelsen större osäkerhet. Vintertid uppdateras inte lagret eftersom nya satellitbilder inte hämtas. Oanmälda avverkningar och avverkningar under 0,5 ha visas inte. Skogsstyrelsen varnar för felaktiga detektioner, särskilt i lövdominerad skog, och anger att produkten är vägledande snarare än direkt lämplig för statistik/utvärdering.
+
+För Sentinel-kalibrering används därför `Avvdatum` som rapporterat källdatum med `KallaDatum` som proveniens, inte som exakt starttid eller tidpunkt för första synliga förändring. `Forebild`/`Efterbild` ska bevaras, men deras datumkodning och relation till `Avvdatum` måste verifieras separat. Källa: Skogsstyrelsens *Utförda avverkningar – produktbeskrivning* (2026-01-13), s. 2–3.
+
 ## 2026-12-07 – Preliminär kontroll av utförd-avverkning-fält
 
 Den befintliga Gräsmyr-snapshoten `data/completed_latest.json` (2026-12-02, 1 631 objekt inom 10 km) har analyserats deskriptivt. `Avvdatum` finns för alla objekt som epoch-millisekunder. `KallaDatum` förekommer som Förändringsanalys (1 048), Bildanalys (517), Uppgift saknas (64), SKS annan uppgift (1) och Extern uppgift (1). `Forebild`/`Efterbild` är ifyllda för 1 621 objekt vardera.
