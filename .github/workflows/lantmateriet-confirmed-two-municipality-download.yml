@@ -1,0 +1,39 @@
+name: Lantmäteriet confirmed two-municipality read-only pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_download:
+        description: "Confirm one-time GET and ephemeral QA of Luleå (2580) and Boden (2582)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lantmateriet-confirmed-two-municipality-download
+  cancel-in-progress: false
+
+jobs:
+  bounded-read-only-download:
+    if: inputs.confirm_download == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned QA dependencies
+        run: python -m pip install -r requirements-lantmateriet-qa.txt
+      - name: Run fresh STAC inventory, bounded GET and ephemeral validation
+        env:
+          LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
+          LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
+        run: >-
+          python -m scripts.lantmateriet_confirmed_pilot_download
+          --confirm-authorized-download
