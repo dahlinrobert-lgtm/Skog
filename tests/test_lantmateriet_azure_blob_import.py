@@ -228,6 +228,7 @@ class AzureBlobImportTests(unittest.TestCase):
                 self.assertEqual(self.container.store, {})
 
     def test_symlink_package_rejected_before_upload(self):
+        self.make_delivery()
         outside = self.root.parent / f"{self.root.name}-outside.zip"
         outside.write_bytes(b"outside")
         package = self.root / "packages" / "2580.zip"
