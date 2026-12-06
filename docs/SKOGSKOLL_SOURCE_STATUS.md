@@ -1,3 +1,13 @@
+## 2026-12-06 – Lantmäteriet: in-memory plan-only för pilotkommuner (PR under arbete)
+
+- Read-only STAC inventory run #4 (`47710360534`) är `success` på main efter PR #1055. Inventeringen verifierade 290/290 kommuner, noll dubbletter, ogiltiga, saknade eller okända kommunkoder och `COVERAGE_EXACT=true`.
+- Alla 290 data-assets hade validerad HTTPS-host; enda observerade host var `dl1.lantmateriet.se`, och `ASSETS_WITHOUT_VALID_HTTPS_HOST=0`.
+- Pilotmetadata: Luleå 2580 28 044 604 byte; Boden 2582 16 967 310 byte. Båda saknar STAC-checksumma. Ingen asset har laddats ned.
+- Ny PR lägger till plan-only direkt från det kompletta STAC-resultatet i minnet. Workflowet väljer uttryckligen 2580 och 2582 och använder explicit host-allowlist `dl1.lantmateriet.se`. Hrefs får inte skrivas ut eller publiceras som artefakt.
+- Plan-only-utdata ska ange noll nätverksanrop, noll beständiga filer och noll Azure-skrivningar. Befintlig adapter validerar täckning, assettyp, storlek, host och gränsvärden; checksumma får vara null i plan-only.
+- **Nästa steg:** verifiera PR-CI och kör därefter manuellt inventory-workflowet. Förväntad status är `plan_only` för exakt två kommuner. Ingen GET ingår.
+- **Ej godkänt/ej utfört:** faktisk asset-GET, ZIP-validering av dessa aktuella paket, Azure-write, produktionsimport och kundvisning. Rättighets-/ändamåls-/dataskydds-/retentionbedömning saknas fortsatt för faktisk hämtning.
+
 ## 2026-12-06 – Lantmäteriet: post-merge CI och nästa säkra asset-host-steg
 
 - PR #1053 är mergad i `main` (merge commit `c45bebcd88cae21325ea18ee3928162b7201947b`). Dokumentationstilläggen är verifierade i PR-diffen och på main.
