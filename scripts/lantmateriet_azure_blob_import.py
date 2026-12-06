@@ -59,6 +59,15 @@ def _verify_existing(blob: Any, expected_sha256: str, expected_bytes: int) -> No
         raise RuntimeError("Existing blob content differs from source; refusing overwrite")
 
 
+def _content_settings(content_type: str) -> Any:
+    """Build Azure SDK content settings, with a lightweight fake-client fallback."""
+    try:
+        from azure.storage.blob import ContentSettings
+    except ImportError:
+        return {"content_type": content_type}
+    return ContentSettings(content_type=content_type)
+
+
 def upload_file_create_only(
     container_client: Any,
     *,
