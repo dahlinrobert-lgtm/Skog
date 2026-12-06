@@ -39,7 +39,7 @@ class ItemInventoryEntrypointTests(unittest.TestCase):
                 "items_without_exactly_one_data_asset": [],
             }
         ), patch("builtins.print") as output:
-            self.assertEqual(inventory.main(), 0)
+            self.assertEqual(inventory.main([]), 0)
         printed = "\n".join(str(call.args[0]) for call in output.call_args_list)
         self.assertIn("STATUS=complete_read_only_item_inventory", printed)
         self.assertIn('"item_id": "sample-item"', printed)
