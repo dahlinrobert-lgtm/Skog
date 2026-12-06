@@ -1326,3 +1326,13 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - En tidigare lokal pilot för andra Lantmäteriet-dataset dokumenterar HTTP Basic-auth. Detta är inte tillräckligt för att anta att autentiseringsmetod och behörighet är identiska för Fastighetsindelning Nedladdning. Verifiera det innan live discovery.
 - Nästa steg: verifiera behörig autentisering, kör komplett 2026.12-discovery och dokumentera faktisk collection-/item-/assetsemantik. Jämför kommunmängden med 290-kodsbaslinjen; avvikelse ska granskas och får inte tolkas som borttagning.
 - Ingen asset har laddats ned i denna fas. Ingen Azure-write, containerprovisionering, RBAC/OIDC eller kundpublicering har skett.
+
+
+## 2026-12-06 – Lantmäteriet Fastighetsindelning: autentiserad STAC-åtkomst förberedd
+
+- PR #1021 är mergad till main (merge commit `203cfa08a1cdb02333b48508658121150215fe9f`). Slutliga PR-headens två kontroller, Snapshot storage och Lantmäteriet GeoPackage validation, passerade.
+- GitHub Secrets `LANTMATERIET_USERNAME` och `LANTMATERIET_PASSWORD` är enligt användarens bekräftelse skapade på repository-nivå.
+- Ett manuellt workflow använder dessa secrets för HTTP Basic-auth och läser endast STAC-katalogrot och paginerad collectionmetadata. HTTPS/samma-origin kontroller, timeout och storleksgräns ingår.
+- **Teknisk liveåtkomst är ännu inte verifierad för Fastighetsindelning Nedladdning 2026.12.** Workflowet behöver köras manuellt efter merge. Det ska inte hämta item-/assetmetadata, ladda ned ZIP eller skriva till Azure.
+- Nästa steg efter godkänt smoke test: kör read-only STAC discovery mot exakt målcollection, inventera item-ID:n och assetmetadata och fastställ eventuell kommunnyckel/ZIP-asset först utifrån faktiskt källsvar. Jämför därefter med den dokumenterade 290-kommunbaslinjen; ofullständig paginering eller avvikelse får inte skapa falska borttagningar.
+- Ingen Azure-container, RBAC-tilldelning, OIDC-konfiguration eller kundpublicering har ändrats. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.
