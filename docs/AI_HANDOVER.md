@@ -5489,3 +5489,13 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Post-merge CI är pågående vid dokumentationstillfället: Lantmäteriet GeoPackage validation run 47661549515, Snapshot storage run 47661549500 och Regional forest-change monitoring run 47661549484.
 - **Nästa steg:** kör manuellt workflowet `Lantmäteriet STAC authenticated read-only smoke test` på main igen. Granska endast collection-ID/title och sid-/totalantal. Identifiera målcollection mot Geotorgets beviljade Fastighetsindelning Nedladdning 2026.12. Kör inte item discovery innan målcollection och åtkomst är styrkta.
 - Workflowet är fortsatt metadata-read-only. Inga items/assets, ZIP-filer eller nedladdningslänkar hämtas; ingen Azure-anslutning eller skrivning sker. Containern `lantmateriet-fastighetsdata` är inte skapad.
+
+
+## 2026-12-06 – Lantmäteriet: autentiserad read-only item-inventering (PR #1027 pågår)
+
+- Efter lyckat smoke-test #47662148903 på main-commit `f4f364c60d98391ed972f5e53a39831f34d27a9d` är autentiserad katalog-/collectionmetadata verifierad för collection-ID `fastighetsindelning`, titel `Fastighetsindelning`.
+- PR #1027 lägger till explicit collection-ID-val i `scripts/lantmateriet_stac_discovery.py`, en autentiserad read-only runner `scripts/lantmateriet_stac_item_inventory.py` och manuellt workflow `.github/workflows/lantmateriet-stac-readonly-item-inventory.yml`.
+- Inventeringen följer full item-pagination, failar stängt vid tomt resultat, dubbletter, felaktig collection eller osäkra länkar. Assetmetadata redovisas utan href; ingen asset-URL hämtas.
+- PR #1027 är öppen. CI-resultat ska verifieras innan merge. Ingen live item-inventering har ännu körts.
+- Efter merge: kör workflowet manuellt och granska item-ID, pagination, assettyp/storlek/checksumma. Fastställ kommunkodsmappning från verkliga metadata och jämför därefter mot 290-kommunbaslinjen. Ofullständig körning eller avvikelse får inte tolkas som borttagning.
+- Inga GeoPackage-filer laddas ned; ingen Azure-write, containerprovisionering, kundpublicering eller rättighetsändring ingår.
