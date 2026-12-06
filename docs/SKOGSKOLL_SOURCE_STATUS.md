@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet: rättighetsstatus för nedladdningsprodukten förtydligad
+
+- Beslut LM2026/171968 är redan dokumenterat i `docs/rights-and-restrictions-matrix.md`: bifall 2026-12-04 för **Fastighetsindelning Nedladdning, vektor**, avsett kommersiellt kart-/analysändamål och angiven Azure-miljö (StorageV2, Sweden Central, LRS). Den beviljade användningen ska inte längre anges som en generell olöst rättighetsfråga.
+- Villkoren omfattar den beskrivna tjänsten, inte fristående rådataförsäljning eller rådataexport. CC BY 4.0-attribution/bearbetningsuppgift och nödvändighetsbegränsad personuppgiftsbehandling ska följas.
+- OAPIF/Fastighetsindelning Direkt ingår inte i beslutet och förblir separat.
+- Kvarvarande grindar är avgränsade: dokumentera Skogs personuppgiftsansvar/biträdesroller och rättsliga grund, fastställ retention/gallring inklusive backup/PITR/WAL, verifiera faktisk Azure-konfiguration/avtalskedja mot beslutet och implementera attribution i kundnära kart-/analysytor.
+- Run #5 verifierade plan-only för 2580/2582. Nästa tekniska steg är att förbereda en begränsad read-only hämtning/lokal QA enligt befintlig adapter. Denna notering innebär inte att en GET eller Azure-write har utförts eller beställts.
+
 ## 2026-12-06 – Lantmäteriet: plan-only pilot verifierad i live-run #5
 
 - PR #1056 och dokumentations-PR #1057 är mergade i `main`.
