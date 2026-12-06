@@ -39,3 +39,14 @@ Exempel ur snapshoten visar bland annat ärendeår 2002 med `Avvdatum` 2003-08-1
 ## Avgränsning
 
 Ingen extern hämtning, rasterhämtning, pixelanalys, Azure-write, schemaläggning, larm eller kundvisning utfördes i denna kontroll. Ingen källfil eller originalobservation ändrades. Beräkningarna gjordes på den befintliga `main`-snapshoten.
+
+
+## Officiell fältsemantik och produktens kvalitetsbegränsningar (verifierat 2026-12-07)
+
+Skogsstyrelsens produktbeskrivning (2026-01-13) definierar `Arendear` som år då anmälan/ansökan registrerades, `Avvdatum` som datum för avverkning och `KallaDatum` som ursprung för avverkningsdatumet. Vid `Uppgift saknas` är det vanligen Skogsstyrelsens personal som registrerat datumet. `Forebild` och `Efterbild` är namnen på gammal respektive ny bild i skillnadsanalysen. Därmed är den tidigare observerade skillnaden mellan `Arendear` och `Avvdatum` för 1 380 objekt förväntad i den meningen att fälten avser olika händelser; den ska inte beskrivas som en avvikelse eller felprocent.
+
+Produkten består av områden avverkade enligt skillnadsanalys i satellitbilder. Skogsstyrelsen beskriver att analys har använts sedan 2003; före 2022 detekterades drygt hälften automatiskt och resterande granskades manuellt, medan det från 2022 sker helt automatiskt med potentiellt snabbare resultat men större osäkerhet. Vintertid hämtas inga nya satellitbilder och lagret uppdateras därför inte. Oanmälda avverkningar och avverkningar under 0,5 ha visas inte. Produkten anges vara vägledande och olämplig att direkt använda för utvärderingar/statistik; felaktiga detektioner kan förekomma, särskilt i lövdominerad skog. Kopplingen mellan utförd avverkning och anmälan/ansökan gjordes manuellt före 2022 och automatiskt från 2022.
+
+**Metodbeslut:** behandla `Avvdatum` som källans rapporterade avverkningsdatum med `KallaDatum` som proveniens, men inte som exakt ground-truth för startögonblicket eller första synliga förändring. Kalibreringen ska redovisa metodregim, källkategori, minsta areal, anmälningsurval, vinteruppehåll och detektionsosäkerhet. Datum-/scen-ID-konventionen i `Forebild`/`Efterbild` och dess relation till `Avvdatum` återstår att verifiera.
+
+Källa: https://www.skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/produktbeskrivningar/utforda-avverkningar---produktbeskrivning.pdf (2026-01-13, s. 2–3).
