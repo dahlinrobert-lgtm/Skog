@@ -1,3 +1,7 @@
+## 2026-12-07 – Sentinel: explorativ kontroll av bilddatum mot Avvdatum
+
+På Gräsmyr-snapshoten matchar `Avvdatum` (tolkat som Europe/Stockholm-kalenderdatum) datumet i `Efterbild` i 516/517 `Bildanalys`-objekt och 149/151 `Förändringsanalys`-objekt där ett tydligt datum kunde extraheras. För 67 `Förändringsanalys`-objekt med datum i både `Forebild` och `Efterbild` ligger `Avvdatum` inom bilddatumintervallet. Datumextraktionen omfattade endast tydliga Sentinel-liknande ISO-/compact-datumformat; övriga bildnamn lämnades oparsade. Detta är en arbetshypotes, inte en bekräftad tidsregel. Bild-ID:n måste verifieras mot officiell scenmetadata innan intervallen används. Se `docs/SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md`.
+
 ## 2026-12-07 – Sentinel: officiell semantik och kvalitetsbegränsningar för utförda avverkningar
 
 Skogsstyrelsens produktbeskrivning för *Utförda avverkningar*, daterad 2026-01-13, har nu verifierats. Den definierar:
