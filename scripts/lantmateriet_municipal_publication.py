@@ -87,11 +87,11 @@ class MunicipalPublicationStore:
             raise ValueError("source_sha256 must be a lowercase SHA-256 hex digest")
         if validation_status != "complete":
             raise ValueError("only complete validation results may be published")
-        if not isinstance(schema_version, int) or schema_version < 1:
+        if type(schema_version) is not int or schema_version < 1:
             raise ValueError("schema_version must be a positive integer")
-        if not isinstance(layer_count, int) or layer_count < 1:
+        if type(layer_count) is not int or layer_count < 1:
             raise ValueError("layer_count must be positive")
-        if not isinstance(total_layer_rows, int) or total_layer_rows < 0:
+        if type(total_layer_rows) is not int or total_layer_rows < 0:
             raise ValueError("total_layer_rows must be non-negative")
 
         # Refuse to build on a corrupt/unknown active pointer.
