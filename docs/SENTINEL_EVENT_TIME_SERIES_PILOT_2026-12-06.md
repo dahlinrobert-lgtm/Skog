@@ -1,3 +1,9 @@
+## 2026-12-07 – Preliminär kontroll av utförd-avverkning-fält
+
+Den befintliga Gräsmyr-snapshoten `data/completed_latest.json` (2026-12-02, 1 631 objekt inom 10 km) har analyserats deskriptivt. `Avvdatum` finns för alla objekt som epoch-millisekunder. `KallaDatum` förekommer som Förändringsanalys (1 048), Bildanalys (517), Uppgift saknas (64), SKS annan uppgift (1) och Extern uppgift (1). `Forebild`/`Efterbild` är ifyllda för 1 621 objekt vardera.
+
+Året i `Avvdatum` avviker från `Arendear` för 1 380 av 1 631 objekt (84,61 %). Därför får inget av fälten användas som ersättning för det andra, och `Avvdatum` får inte ännu beskrivas som faktiskt avverkningsdatum. Fältsemantik, datumprecision/tidszon och bildreferenser ska verifieras mot ArcGIS-metadata/källägaren. Se `docs/SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md`.
+
 # Sentinel-pilot: händelsebaserad tidsserie för planerad avverkning
 
 **Datum:** 2026-12-06  
