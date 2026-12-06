@@ -1,0 +1,164 @@
+name: Lantmäteriet Azure read-only OIDC permission check
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_role_assignment:
+        description: Confirm that the Lantmäteriet custom role and required ABAC condition are assigned on the exact container scope
+        required: true
+        type: boolean
+        default: false
+      probe_blob_name:
+        description: Optional existing synthetic canary blob under __permission_probe__/ to verify positive blob read
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: lantmateriet-azure-readonly-access-check
+  cancel-in-progress: false
+
+jobs:
+  permission-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AZURE_CLIENT_ID: "785588a0-e338-4040-a18f-3631fd2be2ba"
+      AZURE_TENANT_ID: "1aca8cf3-88c0-4883-8e34-7ef391fec619"
+      AZURE_SUBSCRIPTION_ID: "e758647f-da18-4063-adfd-f1ce79d5d2af"
+      STORAGE_ACCOUNT: "stskogkolldata"
+      TARGET_CONTAINER: "lantmateriet-fastighetsdata"
+      OTHER_CONTAINER: "metadata"
+      CONFIRM_ROLE_ASSIGNMENT: ${{ inputs.confirm_role_assignment }}
+      PROBE_BLOB_NAME: ${{ inputs.probe_blob_name }}
+    steps:
+      - name: Require main branch and explicit RBAC confirmation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::This workflow must be dispatched from main to match the dedicated federated credential."
+            exit 1
+          fi
+          if [[ "$CONFIRM_ROLE_ASSIGNMENT" != "true" ]]; then
+            echo "::error::Confirm the container-scoped custom role and Blob.List ABAC condition before running."
+            exit 1
+          fi
+
+      - name: Sign in with the dedicated Lantmäteriet identity
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify the selected subscription
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_subscription="$(az account show --query id --output tsv)"
+          if [[ "$actual_subscription" != "$AZURE_SUBSCRIPTION_ID" ]]; then
+            echo "::error::Azure CLI selected an unexpected subscription."
+            exit 1
+          fi
+          echo "Authenticated to the expected subscription."
+
+      - name: Verify container enumeration is denied
+        shell: bash
+        run: |
+          set -euo pipefail
+          expect_permission_denied() {
+            local label="$1"
+            shift
+            local log_file="$RUNNER_TEMP/${label}.log"
+            if "$@" >"$log_file" 2>&1; then
+              echo "::error::Unexpectedly succeeded: $label"
+              cat "$log_file"
+              exit 1
+            fi
+            if ! grep -Eiq 'AuthorizationPermissionMismatch|AuthorizationFailure|403|Forbidden|not authorized' "$log_file"; then
+              echo "::error::The operation failed, but not with a recognizable authorization denial: $label"
+              cat "$log_file"
+              exit 1
+            fi
+            echo "Expected authorization denial: $label"
+          }
+
+          expect_permission_denied target_container_list             az storage container list \
+              --account-name "$STORAGE_ACCOUNT" \
+              --auth-mode login \
+              --only-show-errors \
+              --output json
+
+      - name: Verify Blob.List is denied in the target container
+        shell: bash
+        run: |
+          set -euo pipefail
+          log_file="$RUNNER_TEMP/target-blob-list.log"
+          if az storage blob list \
+            --account-name "$STORAGE_ACCOUNT" \
+            --container-name "$TARGET_CONTAINER" \
+            --auth-mode login \
+            --only-show-errors \
+            --output json >"$log_file" 2>&1; then
+            echo "::error::Blob.List unexpectedly succeeded. Check the ABAC condition on the role assignment."
+            cat "$log_file"
+            exit 1
+          fi
+          if ! grep -Eiq 'AuthorizationPermissionMismatch|AuthorizationFailure|403|Forbidden|not authorized' "$log_file"; then
+            echo "::error::Blob listing failed for a reason other than an authorization denial."
+            cat "$log_file"
+            exit 1
+          fi
+          echo "Expected denial for Blob.List in the Lantmäteriet container."
+
+      - name: Verify the identity cannot list blobs in another container
+        shell: bash
+        run: |
+          set -euo pipefail
+          log_file="$RUNNER_TEMP/other-container-blob-list.log"
+          if az storage blob list \
+            --account-name "$STORAGE_ACCOUNT" \
+            --container-name "$OTHER_CONTAINER" \
+            --auth-mode login \
+            --only-show-errors \
+            --output json >"$log_file" 2>&1; then
+            echo "::error::The Lantmäteriet identity unexpectedly listed blobs in another container."
+            cat "$log_file"
+            exit 1
+          fi
+          if ! grep -Eiq 'AuthorizationPermissionMismatch|AuthorizationFailure|403|Forbidden|not authorized' "$log_file"; then
+            echo "::error::The other-container request failed for a reason other than an authorization denial."
+            cat "$log_file"
+            exit 1
+          fi
+          echo "Expected denial for blob listing outside the assigned container."
+
+      - name: Optionally verify read of a known synthetic canary
+        if: ${{ inputs.probe_blob_name != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$PROBE_BLOB_NAME" != __permission_probe__/* ]]; then
+            echo "::error::The read probe must be an existing synthetic blob under __permission_probe__/."
+            exit 1
+          fi
+          destination="$RUNNER_TEMP/lantmateriet-read-probe.bin"
+          az storage blob download \
+            --account-name "$STORAGE_ACCOUNT" \
+            --container-name "$TARGET_CONTAINER" \
+            --name "$PROBE_BLOB_NAME" \
+            --file "$destination" \
+            --auth-mode login \
+            --only-show-errors \
+            --no-progress
+          sha256sum "$destination"
+          echo "Read of the named synthetic canary succeeded; no Azure object was modified."
+
+      - name: Report skipped positive read probe when no canary was supplied
+        if: ${{ inputs.probe_blob_name == '' }}
+        run: echo "Positive blob-read probe skipped: no synthetic canary exists or was supplied. No write operation is performed by this workflow."
