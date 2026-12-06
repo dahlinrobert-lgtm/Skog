@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet: avgränsad pilotrunner för Luleå/Boden (PR #1061)
+
+- Ett separat manuellt GitHub Actions-workflow föreslås i PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) för engångshämtning av kommun 2580 och 2582. Det befintliga STAC inventory-workflowet förblir metadata/plan-only.
+- Dispatch kräver explicit boolesk `confirm_download=true` och har standard `false`. Workflowet startas inte av PR:n eller merge.
+- Runnern läser färsk komplett STAC-inventering i minnet, tillåter endast `dl1.lantmateriet.se`, kontrollerar storlek/bytes, beräknar lokal SHA-256 och validerar ZIP/GeoPackage i temporär lagring. Källans STAC-checksumma saknas och lokal hash märks därför separat.
+- Inga asset-URL:er eller råa HTTP-undantag loggas; inga artifacts, beständiga filer, Azure-skrivningar, importer eller publiceringar skapas.
+- Testerna är kopplade till GeoPackage CI; körningsresultat återstår.
+
 ## 2026-12-06 – Lantmäteriet: beviljad nedladdningsrätt och kvarvarande implementeringskontroller
 
 - Beslut LM2026/171968 (bifall 2026-12-04) för Fastighetsindelning Nedladdning, vektor omfattar den beskrivna kommersiella kart-/analystjänsten och den angivna Azure Blob StorageV2-miljön i Sweden Central/LRS. Se `docs/rights-and-restrictions-matrix.md`. Detta är inte ett generellt tillstånd för andra produkter, ändamål, regioner eller vidareförsäljning av rådata.
