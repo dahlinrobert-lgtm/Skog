@@ -1,3 +1,60 @@
+## 2026-12-06 – verifierad Azure RBAC-export för skogskoll-github-actions
+
+Azure Portal-exporten `role-assignments-2026-12-06.csv` har lästs och kontrollerats. Exporten innehåller två rolltilldelningsrader för den aktuella IAM-vyn.
+
+### Rolltilldelningen för skogskoll-github-actions
+
+| Fält | Exporterat värde |
+|---|---|
+| DisplayName | `skogskoll-github-actions` |
+| ObjectType | `ServicePrincipal` |
+| ObjectId (principal/service principal) | `3e2c096b-326c-432e-aa0c-e6a161efd74e` |
+| RoleDefinitionName | `Storage Blob Data-deltagare` |
+| RoleDefinitionId | `ba92f5b4-2d11-453d-a403-e96b0029c9fe` |
+| RoleAssignmentId | `b6075bef-1c75-471c-ba24-1fb5173fa413` |
+| Condition | Tom |
+| ConditionVersion | Tom |
+| SignInName | Tom (förväntat för tjänstens huvudnamn) |
+
+**Exakt scope från CSV:**
+
+```text
+/subscriptions/e758647f-da18-4063-adfd-f1ce79d5d2af/resourcegroups/rg-skogskoll-data/providers/Microsoft.Storage/storageAccounts/stskogkolldata
+```
+
+Detta fastställer att rolltilldelningen är gjord på lagringskontot `stskogkolldata`, inte på en enskild container. Containrar under lagringskontot omfattas av tilldelningens scope, om inte andra kontrollmekanismer begränsar åtkomsten. På container-vyn visas tilldelningen därför som ärvd från överordnad resurs.
+
+### Den andra raden i exporten
+
+Exporten innehåller även en separat tilldelning:
+
+- Roll: `Ägare`
+- Principaltyp: `User`
+- ObjectId: `4c272146-bd92-4524-846f-d1f8b097c009`
+- RoleAssignmentId: `734b627b-8af0-4ae0-a56c-85be69f2ca91`
+- Scope: prenumerationen `e758647f-da18-4063-adfd-f1ce79d5d2af`
+
+Den raden är inte en del av `skogskoll-github-actions`-identitetens tilldelning.
+
+### Avgränsningar
+
+- CSV-exporten verifierar rolltilldelningens identitet, roll, ID, scope och att villkorsfälten är tomma.
+- CSV-exporten innehåller inte rollens fullständiga `Actions`/`DataActions`-definition. Den måste granskas separat i rolldefinitionen.
+- Exporten visar inte eventuella deny assignments, nätverksregler eller andra åtkomstlager.
+- Exporten innehåller ingen rad för `skogskoll-lantmateriet`; detta ska inte tolkas som en global inventering av alla möjliga scopes utanför den exporterade vyn.
+- SHA-256 för den lokalt mottagna exportfilen: `cc964d8a56f996665a2521914cb44d2faec7f2563c7c7400567edf844062a68a`.
+
+### Säkerhetsbeslut och nästa steg
+
+- Ändra eller ta inte bort den befintliga tilldelningen. Den används av den delade identiteten och dess beroenden måste inventeras först.
+- Återanvänd inte denna identitet för Lantmäteriets pipeline.
+- Fortsätt utforma separat container-scope-behörighet för `skogskoll-lantmateriet`, med minsta nödvändiga dataåtgärder och utan delete om pipelinen inte kräver det.
+- Granska därefter de befintliga GitHub-workflows som använder den delade identiteten och verifiera rollens fullständiga dataåtgärder innan någon ny roll skapas.
+
+Ingen Azure RBAC-tilldelning, Entra-identitet, GitHub OIDC-konfiguration eller workflow har ändrats genom denna inventering. Ingen blobdata har laddats upp. OAPIF hålls separat.
+
+---
+
 ## 2026-12-06 – granskning av rolldefinitionen Storage Blob Data-deltagare
 
 Användarens Azure Portal-bild visar rollens **definition** (inbyggd roll), inte den enskilda rolltilldelningens detaljvy.
