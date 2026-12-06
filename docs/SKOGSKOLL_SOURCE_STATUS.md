@@ -1,3 +1,15 @@
+## 2026-12-06 – SCB Kommun_2026.gml: read-only QA
+
+- Återfunnen OneDrive-fil `Skogskoll/viltolycka_NVR/reference/nvdb-vagnummer/municipality-boundaries/scb/raw/Kommun_2026.gml` har hämtats och analyserats read-only.
+- 16 187 762 byte; SHA-256 `5b4d0d1833ef7ff2a01beed59fa1494cc8350bb901991606d7c830f5fff17121`; välformad XML; lager `Kommun_2026`; 290 features; EPSG:3006.
+- 290 unika kommunkoder matchar exakt 2026 års SCB-crosswalk i GitHub (290/290, inga saknade/okända). Alla årsvärden 2026; inga null-/tomma geometrier.
+- 148 Polygon + 142 MultiPolygon; 959 polygonkomponenter; 534 701 koordinatpar. 289/290 geometrier är topologiskt giltiga.
+- Leksands kommun (2029) har en självskärning vid `6742425.268 521414.457`. Diagnostisk `make_valid` gav en giltig 11-delad MultiPolygon, cirka +11 808 m² (+0,000833 %) area, men ingen reparation har sparats eller godkänts.
+- Befintlig QA-CSV markerar 2026 som ERROR/0 byte trots att den nuvarande OneDrive-råfilen är en läsbar 16,19 MB GML. Dokumentera avvikelsen; skriv inte över gammal QA-historik.
+- **Nästa steg:** granska Leksandsgeometrins självskärning och besluta om en separat, versionsmärkt reparerad analyskopia får användas; kör därefter motsvarande read-only QA på 2025/2024 om historisk jämförelse behövs. Kontrollera SCB:s licensvillkor separat. Bevara originalet.
+- Ingen originalfil ändrades. Analysen gjordes i en tillfällig miljö. Ingen produktionsimport, kundpublicering eller Azure-write.
+
+
 ## 2026-12-06 – SCB:s befintliga kommungränsdata återfunna i OneDrive
 
 - OneDrive-inventeringen hittade redan lagrade SCB WFS GML-årsfiler i `Skogskoll/viltolycka_NVR/reference/nvdb-vagnummer/municipality-boundaries/scb/`, med `raw/`, `qa/` och `quarantine/`.
