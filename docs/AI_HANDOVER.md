@@ -1,3 +1,13 @@
+## 2026-12-06 – Lantmäteriet: manuellt bekräftad tvåkommuners read-only-hämtning (PR #1061)
+
+- PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) lägger till ett separat `workflow_dispatch`-workflow för en engångshämtning av endast Luleå (2580) och Boden (2582). Detta ersätter inte det befintliga inventory/plan-only-workflowet.
+- Varje körning kräver att indata `confirm_download` uttryckligen sätts till `true` (standard `false`). Själva PR:n startar inte workflowet och utför ingen GET.
+- Runnern hämtar en färsk komplett autentiserad STAC-inventering i minnet, kräver exakt 290/290 kommuner, exakt två valda paket och allowlistad host `dl1.lantmateriet.se`. Därefter körs befintlig byte-/checksumme-/ZIP-/GeoPackage-validering.
+- Asset-URL:er, lokala paths och råa HTTP-undantag skrivs inte ut. Paket lagras endast i temporärkatalog och tas bort vid processavslut. Inga artifacts, Azure-writes, aktiva versionsändringar, importer eller kundpubliceringar ingår.
+- STAC saknar källchecksumma för båda paketen; runnern redovisar därför lokalt beräknad SHA-256, tydligt skild från källchecksumma.
+- Tester för bekräftelsegrind och sanerad valideringsutdata är tillagda i `tests/test_lantmateriet_confirmed_pilot_download.py` och kopplade till Lantmäteriets GeoPackage-testworkflow. CI-resultat inväntas.
+- **Nästa steg:** granska och mergea PR #1061 efter gröna CI-kontroller. Därefter startas workflowet manuellt endast när operatören aktivt bekräftar `confirm_download=true`. Ingen GET ska ske via plan-only-workflowet.
+
 ## 2026-12-06 – Lantmäteriet: rättighetsgrind korrigerad efter beviljat beslut
 
 - Rättighetsunderlaget är redan dokumenterat i `docs/rights-and-restrictions-matrix.md`: beslut LM2026/171968, bifall 2026-12-04 för **Fastighetsindelning Nedladdning, vektor**, den beskrivna kommersiella kart-/analystjänsten och Azure Blob StorageV2 i Sweden Central/LRS. Detta ska inte längre beskrivas som en generell olöst kommersiell rättighetsfråga för den beviljade produkten och det ansökta ändamålet.
