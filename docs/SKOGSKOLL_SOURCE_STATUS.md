@@ -1686,3 +1686,9 @@ Beslutad analysprincip: senaste tillgängliga kommunindelning används som stand
 - Historisk kommungeografi: separat val för frågor där dåtidens administrativa indelning är relevant.
 - Källpolygoner och observationer ändras aldrig. Kommunattribut/statistik härleds genom överlagring mot vald versionshanterad geometri och metod/geometriversion bevaras.
 - 2026 års SCB-geometri är avsedd referens men får inte produktionsgodkännas innan Leksands topologiska avvikelse har en uttrycklig policy och användningsvillkoren för det specifika SCB MapServer-lagret har verifierats.
+
+## 2026-12-06 – Sentinel: händelsebaserad uppföljning av planerade avverkningar
+
+Ny metodbeskrivning finns i docs/SENTINEL_EVENT_TIME_SERIES_PILOT_2026-12-06.md på separat branch. Anmälningslagrets verifierade fältlista har Inkomdatum men inget planerat avverkningsdatum. Skogsstyrelsens sexveckorsregel gäller normalt från komplett anmälan; datumet i bekräftelsen är relevant och undantag kan förekomma. Inkomdatum + 42 dagar får därför endast användas som provisorisk tidigaste möjliga startdag, inte som känt planerat datum.
+
+Utförd-avverkning-tjänstens publicerade fältlista innehåller Avvdatum, KallaDatum, Forebild och Efterbild. Källfältens semantik och matchning mot anmälningspolygoner är ännu inte verifierad. Sentinel-piloten föreslås etablera nollläge före möjlig start och söka uppföljningsobservationer runt +6/+12/+18/+24/+30/+42 dagar; dessa är initiala utvärderingspunkter som ska kalibreras från data, inte larmregler. Endast read-only STAC-inventering ingår i första steget.

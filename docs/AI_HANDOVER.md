@@ -5857,3 +5857,12 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Bygg en separat read-only STAC-inventering som frågar scener per polygon och tidsfönster, bevarar full pagination/proveniens och redovisar faktisk geografisk täckning. Scenmetadata och scen-bbox får inte misstas för pixel-/polygonövertäckning.
 - Därefter undersök lämpliga rasterassets och möjligheten att hämta/bearbeta endast relevanta utsnitt (AOI), inklusive pixelmaskning, tidsserier och kostnads-/kvotmätning. Ingen rasterhämtning, Azure-write, produktionslarm eller kundvisning ingår innan separat godkännande.
 - Sentinel-1/2-signaler ska klassas som osäkra kandidatobservationer; planerad anmälan är prioriteringssignal, inte bevis på utförd avverkning. Första kompletta baslinjen får inte skapa historiska larm och ofullständiga körningar får inte ge falska frånvarobesked.
+
+## 2026-12-06 – Sentinel: händelsebaserad avverkningspilot
+
+- Ny metodbeskrivning på branch docs/sentinel-event-time-series-baseline: docs/SENTINEL_EVENT_TIME_SERIES_PILOT_2026-12-06.md.
+- Sentinel-piloten ska använda en separat baslinje före möjlig avverkningsstart och därefter upprepade observationer. +6/+12/+18/+24/+30/+42 dagar är initiala utvärderingspunkter, inte fasta larmdatum; slutlig kadens ska kalibreras från pilotdata.
+- Viktig källbegränsning: avverkningsanmälans verifierade fältlista innehåller Inkomdatum, men inget planerat avverkningsdatum. Inkomdatum + 42 dagar är endast en provisorisk tidigaste möjlig startdag; Skogsstyrelsen anger att sexveckorsregeln utgår från komplett anmälan och datumet i myndighetens bekräftelse. Undantag kan förekomma.
+- Utförd-avverkning-lagret har bland annat Avvdatum, KallaDatum, Forebild och Efterbild; datumsemantik och matchning måste valideras innan det används som referensfacit.
+- Första pilotförslag: cirka fem polygoner ur de 20 topologiskt giltiga testpolygonerna. Först read-only STAC-inventering; ingen rasterhämtning, Azure-write, produktionslarm eller kundvisning.
+- Nästa steg: granska/mergea metod-PR:n; verifiera anmälningsdatumets relation till bekräftelsedatum och utförd-lagrets datumsemantik; därefter skapa ett versionsmärkt fempolygoners STAC-inventory-underlag.
