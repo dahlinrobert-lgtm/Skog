@@ -49,7 +49,7 @@ az role assignment create \
   --condition-version "2.0"
 ```
 
-Detta kommando är dokumentation, inte genomfört. Kontrollera även att ingen annan direkt eller ärvd rolltilldelning ger identiteten bredare blob-behörigheter.
+Detta kommando är dokumentation, inte genomfört. Kontrollera även att ingen annan direkt eller ärvd rolltilldelning ger identiteten bredare blob-behörigheter. Read-only-workflowet får inte köras förrän rolltilldelningen och en syntetisk canary är verifierade.
 
 ## Viktig säkerhetsbegränsning: write är inte append-only
 
@@ -72,8 +72,8 @@ Containern `lantmateriet-fastighetsdata` skapades separat och portalverifierades
 - Den granskade importadaptern behöver endast skapa blobbar samt läsa blobegenskaper och innehåll för readback/idempotent retry. Den använder inte container- eller blob-listning. Eftersom `blobs/read` också ger `Blob.List` måste list-suboperationen nekas med ABAC-conditionen ovan.
 - Containern är redan provisionerad privat. Skapa och validera roll-definitionen; tilldela den endast på container-scope efter kontroll av resurs-ID och ärvda tilldelningar.
 - Importadaptern och syntetiska tester för create-only, idempotent retry, konflikt, readback-hash och ofullständig körning är implementerade och mergade via PR #1033.
-- Bygg separat manuellt utlöst GitHub Actions-workflow med OIDC för appens Client ID `785588a0-e338-4040-a18f-3631fd2be2ba` och tenant `1aca8cf3-88c0-4883-8e34-7ef391fec619`. Använd inga client secrets.
-- Testa positiv åtkomst endast i Lantmäteriet-containern och negativa försök mot andra containrar innan produktionsimport.
+- Ett separat manuellt utlöst read-only GitHub Actions-workflow med OIDC finns i `.github/workflows/lantmateriet-azure-readonly-access-test.yml`. Det använder den dedikerade Client ID:n och tenant-ID:t utan client secret, kräver dispatch från `main`, explicit bekräftelse på RBAC/ABAC-tilldelningen och en befintlig syntetisk canary under `__permission_probe__/`.
+- Kör read-only-workflowet efter att rollen och ABAC-conditionen tilldelats. Det ska bekräfta positiv read av canary, nekad Blob.List i målcontainern, nekad containerlistning och nekad bloblistning i `metadata`. Workflowet skriver eller raderar inget.
 
 Ingen custom Azure-roll har skapats eller tilldelats. Appregistreringen `skogskoll-lantmateriet`, service principalen och federerade OIDC-credentialen `lantmateriet-main` är skapade. Den privata containern `lantmateriet-fastighetsdata` är provisionerad men tom. Ingen separat Azure-importworkflow eller blobdata har skapats. Fastighetsindelning Direkt/OAPIF hålls separat. Readback behöver blob-read men inte Blob.List; ABAC-conditionen ovan är därför en förutsättning för att uppfylla avsedd minsta behörighet.
 
