@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet: rättighetsgrind korrigerad efter beviljat beslut
+
+- Rättighetsunderlaget är redan dokumenterat i `docs/rights-and-restrictions-matrix.md`: beslut LM2026/171968, bifall 2026-12-04 för **Fastighetsindelning Nedladdning, vektor**, den beskrivna kommersiella kart-/analystjänsten och Azure Blob StorageV2 i Sweden Central/LRS. Detta ska inte längre beskrivas som en generell olöst kommersiell rättighetsfråga för den beviljade produkten och det ansökta ändamålet.
+- Beslutets omfattning är avgränsad: rådata får inte säljas vidare eller erbjudas som fristående nedladdningsprodukt; kundnytta sker genom den beskrivna kart-/analystjänsten. CC BY 4.0-attribution och bearbetningsangivelse ska implementeras där data publiceras/sprids. Personuppgifter får endast behandlas för det godkända ändamålet och i nödvändig omfattning.
+- Beslutet omfattar inte Fastighetsindelning Direkt/OAPIF. OAPIF hålls separat.
+- Kvarvarande frågor är konkreta genomförande- och kontrollpunkter, inte en generell rättighetsblockering: (1) dokumentera Skogs egen GDPR-rättsliga grund/roller och uppgiftsminimering, (2) fastställ retention/gallring för original, versioner, historik, staging, backup/PITR/WAL, (3) verifiera faktisk Azure-konfiguration mot ansökan (StorageV2, Sweden Central, LRS, åtkomstkontroller) samt relevanta avtals-/underbiträdesvillkor, och (4) implementera och testa attribution.
+- Run #5 plan-only är verifierad. Nästa tekniska fas kan förbereda en uttryckligt begränsad read-only hämtning och lokal QA av Luleå/Boden enligt den redan beviljade produkten. Ingen faktisk asset-GET, permanent lagring, Azure-write eller kundpublicering sker utan separat uttryckligt operatörsbeslut för just den åtgärden. Källans STAC-checksumma saknas för båda paketen; beräkna egen SHA-256 efter hämtning och dokumentera att den inte är en källchecksumma.
+
 ## 2026-12-06 – Lantmäteriet: in-memory plan-only verifierad i live-run #5
 
 - PR [#1056](https://github.com/dahlinrobert-lgtm/Skog/pull/1056) är mergad i `main` (merge commit `cbe129cc9844c3e0482f9261e512f5f0c47b20c5`). PR [#1057](https://github.com/dahlinrobert-lgtm/Skog/pull/1057) är också mergad (dokumentations-merge `98ac1733e53cfe6cb4cdafc9804e10f22bd463e4`).

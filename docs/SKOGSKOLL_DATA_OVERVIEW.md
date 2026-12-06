@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet: beviljad nedladdningsrätt och kvarvarande implementeringskontroller
+
+- Beslut LM2026/171968 (bifall 2026-12-04) för Fastighetsindelning Nedladdning, vektor omfattar den beskrivna kommersiella kart-/analystjänsten och den angivna Azure Blob StorageV2-miljön i Sweden Central/LRS. Se `docs/rights-and-restrictions-matrix.md`. Detta är inte ett generellt tillstånd för andra produkter, ändamål, regioner eller vidareförsäljning av rådata.
+- CC BY 4.0 kräver källangivelse med produktnamn, ©Lantmäteriet, uppgift om bearbetning och licens där publicering/spridning sker. Personuppgifter får endast behandlas för det godkända ändamålet och i nödvändig omfattning.
+- OAPIF/Fastighetsindelning Direkt omfattas inte av beslutet.
+- Kvar att omsätta i implementation/drift: attribution i kart-/analysgränssnitt, dokumenterad GDPR-roll/rättslig grund och minimering, retention/gallring för original/versioner/staging/backup/PITR/WAL samt verifiering av faktisk Azure-konfiguration och avtals-/underbiträdeskedja mot ansökan.
+- Run #5 plan-only är verifierad för Luleå/Boden. STAC saknar källchecksumma för båda; efter en uttryckligen godkänd read-only hämtning ska egen SHA-256 beräknas och märkas som lokalt beräknad, inte som källchecksumma.
+
 ## 2026-12-06 – Lantmäteriet pilotpaket: in-memory plan-only verifierad i run #5
 
 - PR #1056 och dokumentations-PR #1057 är mergade i `main`.
