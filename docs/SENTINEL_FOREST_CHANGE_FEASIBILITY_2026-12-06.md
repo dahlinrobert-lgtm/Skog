@@ -19,6 +19,21 @@ Skog-repot har redan en fungerande, read-only STAC-katalogfråga för `sentinel-
 - Scenernas `eo:cloud_cover` är scenmetadata och kan inte användas som molnandel för den exakta kommunytan eller enskild avverkningspolygon.
 - `data-platform/config/sources.yml` registrerar Copernicus Sentinel som befintlig källa med daglig katalogkontroll och villkorad rättighetsstatus för Sentinel-data.
 
+## Kompletterande kontroll: finns kommungeometrier redan i projektet?
+
+Kontrollerat mot `main` den 2026-12-06:
+
+- `data-platform/reference/municipality_codes_scb_2026.csv` finns och innehåller SCB:s versionshanterade 2026-förteckning med 290 kommunkoder, kommunnamn, referensår, källa, URL och CC0-licens. Den innehåller **ingen geometri**, koordinat eller polygon.
+- `scripts/build_ortnamn_search_index.py` använder SCB-filen som kod-/namnkorsreferens för Lantmäteriets Ortnamn-GeoPackage. Ortnamn-geometrierna är punkter/etikettpositioner och får inte tolkas som kommungränser.
+- `scripts/export_ortnamn_municipality_reference.py` exporterar ortnamnsobjekt per kommun från samma punktbaserade GeoPackage; inte kommunpolygoner.
+- `data-platform/config/sources.yml` har en generell SCB-post för öppna data/statistik-API, men ingen verifierad separat post eller lokal fil för SCB:s kommungränspolygoner.
+- Befintliga Lantmäteriet Fastighetsindelning-paket är kommunvis fastighets-/registergeometri. De är inte i sig ett verifierat administrativt gränslager och får inte användas som kommunpolygoner utan separat produkt-/lagervalidering.
+- En tidigare audit anger uttryckligen att nationell kommungräns-/adjacensdata inte användes. Detta bekräftar att sådan geometri inte redan var tillgänglig i den granskade auditkedjan.
+
+**Slutsats:** SCB:s kodregister finns, men någon verifierad kommun- eller länsgränsgeometri har inte hittats i GitHub `main` vid denna riktade sökning. Detta är inte ett bevis på att ingen kopia finns i OneDrive eller annan extern lagring; den behöver i så fall hittas och kontrolleras separat innan återanvändning.
+
+**Nästa steg:** inventera eventuell befintlig SCB-/Lantmäteriet-administrativ geometri i OneDrive/lagringsinventeringen. Om ingen lämplig versionerad geometri finns, hämta SCB:s officiella kommun- och länsindelning som en separat read-only referens med originalfil, hämtningstid, CRS, lager, feature counts, kommunkodsmatchning, geometri-QA och kontrollsumma. Bevara SCB-kodregistret oförändrat och länka geometrierna via fyrsiffrig kommunkod.
+
 ## API- och tjänsteval
 
 Föreslagen ordning:
