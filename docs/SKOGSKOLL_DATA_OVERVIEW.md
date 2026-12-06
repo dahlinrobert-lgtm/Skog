@@ -5122,3 +5122,12 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 PR #1018 är mergad och dess tre post-merge-kontroller är gröna: Lantmäteriet GeoPackage validation #67, Snapshot storage #820 och Customer UI #1022. Azure SDK-kontraktet är verifierat offline; Azure Storage-serverns faktiska villkorade skrivning är inte testad.
 
 Nästa utvecklingssteg är en read-only STAC-inventering som följer hela paginationkedjan och bevarar collection-, item- och assetmetadata. Collection-ID, item-ID till kommunkod och ZIP-asset måste fastställas från den behöriga produktionskatalogen innan nedladdningslogik aktiveras. Ofullständig katalog-/paginering får aldrig användas som kommuninventering eller som bevis för borttagna kommunpaket. Ingen nedladdning, Azure-write, schemaläggning eller kundvisning ingår i denna fas.
+
+
+## 2026-12-06 – Lantmäteriet STAC-discovery efter PR #1019
+
+PR #1019 är mergad i main (merge commit `fd070f5262833afc5022df40dcfdf539cdf6bbd5`). Post-merge CI passerade: Lantmäteriet GeoPackage validation #75 (78 tester, inklusive åtta STAC-tester), Snapshot storage #828 och Customer UI #1030.
+
+STAC-discovery är nu implementerad som read-only metadata-inventering med komplett paginationkedja. Den har inte körts mot den autentiserade Fastighetsindelning Nedladdning 2026.12-collectionen. Nästa steg är att verifiera autentiseringsmetod och åtkomst för just den produkten, därefter fastställa collection-ID, item-ID/kommunnyckel och ZIP-assetens metadata. En tidigare Basic-auth-pilot avsåg andra Lantmäteriet-produkter och bevisar inte automatiskt åtkomst till denna produkt.
+
+Ingen nedladdning, Azure-write, containerprovisionering eller kundpublicering har skett. Ofullständig katalog eller skillnad mot 290-kodsbaslinjen får inte ge falska borttagningar.
