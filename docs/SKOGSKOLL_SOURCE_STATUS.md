@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet: nationell release binds till validerat inventory-envelope (PR under arbete)
+
+Den nationella lokala referensmodellen ändras så att `NationalReleaseStore.publish()` endast tar ett SHA-256-validerat `inventory_envelope`. Kommunmedlemskap och inventory-digest härleds ur envelopet; release-manifestet bevarar envelopet och binder source/collection/run/tidpunkt samt medlemskap. Aktiv release validerar åter kopplingen mellan manifest och envelope. Syntetiska regressionstester täcker tampering, ofullständigt inventory, saknad kommun, idempotens och skydd av aktiv pekare.
+
+Detta är metadata-/referenskod, inte produktionsadapter. Ingen STAC-livehämtning, ZIP-download, Azure-write, produktionsimport eller kundpublicering utförs. CI för PR återstår. Rättighets-/GDPR-grind enligt LM2026/171968 kvarstår separat.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: inventory-envelope under implementation
 
 En separat PR-branch innehåller ett kanoniskt SHA-256-bundet inventory-envelope och strikt typning av kommunmodellens numeriska fält. Envelopet binder source/collection/run/tidpunkt och sorterade kommunposter till asset-nyckel, byteantal och valfri käll-SHA-256. Ändringen är inte mergad; CI återstår. Ingen källdatahämtning eller Azure-write ingår.
