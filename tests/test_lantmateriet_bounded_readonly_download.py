@@ -5,7 +5,6 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 
 from scripts.lantmateriet_bounded_readonly_download import (
     build_download_plan,
@@ -37,27 +36,33 @@ def inventory(payload: bytes = b"synthetic zip bytes"):
 
 
 class FakeResponse:
-    def __init__(self, payload: bytes):
+    def __init__(self, payload: bytes, *, content_length: int | None = None):
         self.payload = io.BytesIO(payload)
         self.status = 200
-        self.headers = {"Content-Length": str(len(payload))}
+        declared_length = len(payload) if content_length is None else content_length
+        self.headers = {"Content-Length": str(declared_length)}
+
     def __enter__(self):
         return self
+
     def __exit__(self, *_args):
         return False
+
     def read(self, size=-1):
         return self.payload.read(size)
 
 
 class FakeOpener:
-    def __init__(self, payload: bytes):
+    def __init__(self, payload: bytes, *, content_length: int | None = None):
         self.payload = payload
+        self.content_length = content_length
         self.urls = []
+
     def open(self, request, timeout):
         self.urls.append(request.full_url)
         if timeout != 60:
             raise AssertionError("unexpected network timeout")
-        return FakeResponse(self.payload)
+        return FakeResponse(self.payload, content_length=self.content_length)
 
 
 class BoundedReadOnlyDownloadTests(unittest.TestCase):
@@ -144,9 +149,26 @@ class BoundedReadOnlyDownloadTests(unittest.TestCase):
 
     def test_download_size_mismatch_fails_closed(self):
         plan = self.make_plan()
+        expected_bytes = plan[0]["expected_bytes"]
+        with tempfile.TemporaryDirectory() as temp:
+            # The server declares the STAC size but sends a truncated body.
+            # This reaches the streamed byte-count check rather than the
+            # independent Content-Length header check.
+            opener = FakeOpener(b"short", content_length=expected_bytes)
+            with self.assertRaisesRegex(RuntimeError, "byte count differs"):
+                execute_ephemeral_download_plan(
+                    plan,
+                    destination=Path(temp),
+                    max_package_bytes=1024,
+                    opener=opener,
+                    validator=lambda _path: {"status": "complete"},
+                )
+
+    def test_http_content_length_mismatch_fails_closed_before_body_read(self):
+        plan = self.make_plan()
         with tempfile.TemporaryDirectory() as temp:
             opener = FakeOpener(b"short")
-            with self.assertRaisesRegex(RuntimeError, "byte count differs"):
+            with self.assertRaisesRegex(RuntimeError, "Content-Length differs"):
                 execute_ephemeral_download_plan(
                     plan,
                     destination=Path(temp),
@@ -159,12 +181,13 @@ class BoundedReadOnlyDownloadTests(unittest.TestCase):
         payload = b"synthetic zip bytes"
         plan = self.make_plan()
         with tempfile.TemporaryDirectory() as temp:
+            opener = FakeOpener(payload)
             with self.assertRaisesRegex(RuntimeError, "did not return complete"):
                 execute_ephemeral_download_plan(
                     plan,
                     destination=Path(temp),
                     max_package_bytes=1024,
-                    opener=FakeOpener(payload),
+                    opener=opener,
                     validator=lambda _path: {"status": "failed"},
                 )
 
