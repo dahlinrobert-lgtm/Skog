@@ -1,4 +1,11 @@
-## 2026-12-06 – Lantmäteriet: in-memory plan-only för Luleå/Boden (PR #1056 mergad)
+## 2026-12-06 – Lantmäteriet: in-memory plan-only verifierad i live-run #5
+
+- PR [#1056](https://github.com/dahlinrobert-lgtm/Skog/pull/1056) är mergad i `main` (merge commit `cbe129cc9844c3e0482f9261e512f5f0c47b20c5`). PR [#1057](https://github.com/dahlinrobert-lgtm/Skog/pull/1057) är också mergad (dokumentations-merge `98ac1733e53cfe6cb4cdafc9804e10f22bd463e4`).
+- Post-merge CI på slutlig PR #1056-head `8f0cce15c8ca867fe3040543f8156a095993b40e`: båda `test`-jobben och `customer-ui-tests` avslutades med `success`.
+- Manuell live STAC item inventory run #5 ([run 47711581654](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47711581654)) avslutades med `success`; jobbet `stac-item-inventory` passerade. Inventeringen läste 290 items, `COVERAGE_EXACT=true`, enda validerade asset-host var `dl1.lantmateriet.se` och `ASSETS_WITHOUT_VALID_HTTPS_HOST=0`.
+- Plan-only verifierades i samma körning direkt från live-inventory-resultatet i minnet: `status=plan_only`, `selected_count=2`, kommuner 2580 och 2582, `planned_bytes=45011914`. Båda posterna har `expected_sha256: null`.
+- Säkerhetsvärden verifierade i loggen: `network_requests=0`, `persistent_files=0`, `azure_writes=0`, `ASSET_DOWNLOADS=0` och `AZURE_WRITES=0`. Run #5 publicerade inga artifacts. Fullständiga hrefs redovisades inte i de kontrollerade loggutdragen.
+- **Nästa steg:** plan-only-piloten är verifierad. Innan eventuell faktisk asset-GET krävs separat skriftlig bedömning/godkännande av användningsrättigheter, ändamål, dataskydd och retention. Källans STAC-checksumma saknas för båda paketen; nedladdningsgrinden måste uttryckligen hantera detta. Ingen ZIP-GET, ZIP-innehållsvalidering av dessa aktuella paket, Azure-write, permanent lagring, produktionsimport eller kundpublicering har utförts.
 
 - PR #1055 är mergad i main (merge commit `80a4ca9f23b162407b7e00538493b1277e05e9b0`). Read-only STAC item inventory run #4 (`47710360534`) avslutades med success.
 - Körningen verifierade 290 items, exakt 290/290 kommuntäckning, inga dubbletter/ogiltiga/saknade/okända kommunkoder, en validerad HTTPS-host (`dl1.lantmateriet.se`) och noll assets utan giltig HTTPS-host.
