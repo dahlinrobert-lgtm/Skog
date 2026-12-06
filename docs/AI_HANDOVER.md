@@ -1,3 +1,12 @@
+## 2026-12-06 – Lantmäteriet STAC coverage audit: PR #1029 mergad och CI verifierad
+
+- PR [#1029](https://github.com/dahlinrobert-lgtm/Skog/pull/1029) är mergad till `main`, merge commit `5a91f4f284fc300a8c5146b60888449b568eb6c9`.
+- Samtliga fyra post-merge-workflows på merge-commiten slutfördes med `success`: Snapshot storage tests #847 (run 47673238231), Lantmäteriet GeoPackage validation #95 (run 47673238281), Skogskoll customer UI tests #1046 (run 47673238282) och Regional forest-change monitoring #710 (run 47673238229).
+- PR #1029:s auditfunktion är nu del av main och skriver täckningssummering i det manuella read-only STAC item-inventory-workflowet. Syntetiska tester ingår i Lantmäteriets GeoPackage QA.
+- Den tidigare liveinventeringen #2 verifierade 290/290 item-ID:n mot SCB 2026, 290 assets med känd storlek och metadatafilstorlek 4 077 655 370 byte. Det är fortfarande tidigare logggranskad evidens; den nya auditrapporten har ännu inte verifierats i en körning efter PR #1029.
+- Workflowet är `workflow_dispatch` och GitHub-integrationen i denna session kan läsa körningar/loggar men saknar åtgärd för att starta ett workflow manuellt. **Nästa steg:** starta [Lantmäteriet STAC authenticated read-only item inventory](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/lantmateriet-stac-readonly-item-inventory.yml) på `main`; granska därefter hela loggen för `COVERAGE_EXACT=true`, 290 förväntade/observerade/distinkta koder, tomma dubblett-/ogiltig-/saknad-/okändlistor, 290 assets och 4 077 655 370 kända bytes. Om körningen är ofullständig eller täckningen avviker får det inte tolkas som borttagna kommunpaket.
+- Ingen assetnedladdning, Azure-write eller kundpublicering ingår. Teknisk metadataåtkomst är inte kommersiellt lagrings-/visningsbesked.
+
 ## 2026-12-06 – komplettering: officiell rolldefinition för Storage Blob Data Contributor
 
 Microsoft Learn listar följande behörigheter för inbyggda rollen `Storage Blob Data Contributor` (RoleDefinitionId `ba92f5b4-2d11-453d-a403-e96b0029c9fe`):
