@@ -5456,3 +5456,15 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Nästa steg är att etablera en explicit, säker HTTP Basic-auth-klient för behörig STAC-åtkomst och köra discovery mot den faktiska 2026.12-collectionen. Historisk pilot visar HTTP Basic för andra Lantmäteriet-produkter, men det måste verifieras att samma autentiseringsmetod och kontobehörighet gäller för just Fastighetsindelning Nedladdning.
 - Därefter verifieras collection-ID, item-ID/kommunnyckel, ZIP-asset, storlek och checksumma mot 290-kommunbaslinjen. Ingen kommunmappning eller assetselektion får antas innan detta är verifierat.
 - Ingen Azure-container, roll, RBAC/OIDC, GitHub secret, schemaläggning eller kundpublicering ändrades. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.
+
+
+## 2026-12-06 – Lantmäteriet: HTTP Basic-auth smoke test mergat
+
+- PR #1021 är mergad i main 2026-12-06 14:20:55 UTC, merge commit `203cfa08a1cdb02333b48508658121150215fe9f`.
+- PR-kontrollerna på slutlig PR-head `c29ccab76ad48ad50dafbb4944558456de47ff66` passerade: Snapshot storage tests och Lantmäteriet GeoPackage validation tests. Den tidigare PR-attempten före korrigering av Basic-auth-headern hade ett misslyckat Snapshot storage-test; den korrigerade slutliga headen är grön.
+- Ny klient `scripts/lantmateriet_stac_auth_smoke.py` läser `LANTMATERIET_USERNAME` och `LANTMATERIET_PASSWORD` från miljövariabler, skickar HTTP Basic-auth och skriver inte ut credentials. Den begränsar anrop och redirects till HTTPS på samma origin, med timeout och svarsstorleksgräns.
+- Manuellt workflow `.github/workflows/lantmateriet-stac-readonly-smoke.yml` använder endast `workflow_dispatch` och GitHub Secrets. Det läser STAC-katalogroten samt fullständig paginerad collectionmetadata och kräver exakt en collection med titeln `Fastighetsindelning Nedladdning, vektor`.
+- Scope är strikt metadata-read-only: inga STAC items/assets hämtas, inga ZIP-filer laddas ned och ingen Azure-anslutning eller skrivning sker.
+- **Post-merge CI är ännu pågående vid dokumentationstillfället:** Lantmäteriet GeoPackage validation run 47660305601, Snapshot storage run 47660305688 och Regional forest-change monitoring run 47660305699. PR-head-kontrollerna ovan är däremot gröna.
+- **Nästa steg:** starta manuellt workflowet `Lantmäteriet STAC authenticated read-only smoke test` via GitHub Actions och granska utfallet. Bekräfta att autentiserad läsning av catalog + collections fungerar och att exakt en målcollection hittas. Om det misslyckas, diagnostisera statuskod/åtkomst utan att exponera secrets. Därefter körs den befintliga read-only discovery-adaptern mot den faktiska collectionen för att inventera items/assets.
+- Ingen item-/assetmetadata från den behöriga collectionen är ännu liveverifierad. Ingen ZIP-nedladdning, Azure-write, containerprovisionering, RBAC/OIDC-ändring eller kundpublicering har skett. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.
