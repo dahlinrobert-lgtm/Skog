@@ -26,7 +26,7 @@ Nästa steg: verifiera datumkonventionerna i `Forebild`/`Efterbild` mot Sentinel
 
 - Granskade befintlig `data/completed_latest.json` från main (snapshot `checked_at=2026-12-02T19:26:31.876283Z`): 1 631 objekt inom Gräsmyr 10 km. Detta är inte nationell täckning.
 - `Avvdatum` är ifyllt för samtliga 1 631 objekt och lagrat som epoch-millisekunder. `KallaDatum` har fem värden (Förändringsanalys 1 048, Bildanalys 517, Uppgift saknas 64, SKS annan uppgift 1, Extern uppgift 1). `Forebild`/`Efterbild` är ifyllda för 1 621 objekt vardera.
-- `Avvdatum`-året skiljer sig från `Arendear` för 1 380/1 631 (84,61 %). Fälten får därför inte blandas ihop. Detta fastställer inte vilket datum som är faktisk avverkningsstart; fältdefinition, tidszon och precision måste verifieras hos källan.
+- `Avvdatum`-året skiljer sig från `Arendear` för 1 380/1 631 (84,61 %). Fälten får därför inte blandas ihop. Fältdefinitionen har därefter verifierats: `Avvdatum` är källans rapporterade datum för avverkning. Tidszon/precision och relationen till exakt startögonblick eller första synliga förändring behöver fortfarande hanteras separat.
 - Audit dokumenterad i `docs/SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md`. Ingen livehämtning, rasterhämtning, Azure-write eller produktionsfunktion utförd.
 - Nästa steg: verifiera ArcGIS-fältmetadata och datumsemantik för MapServer/1, därefter välja ett begränsat geografiskt urval av matchade planerade/utförda polygoner och först sedan inventera Sentinel-scener för de polygonerna. Använd inte `Avvdatum` som facit innan semantiken är bekräftad.
 
