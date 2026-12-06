@@ -1,4 +1,12 @@
-## 2026-12-06 – Lantmäteriet pilotpaket: read-only plan-only från live STAC (PR #1056 mergad)
+## 2026-12-06 – Lantmäteriet pilotpaket: in-memory plan-only verifierad i run #5
+
+- PR #1056 och dokumentations-PR #1057 är mergade i `main`.
+- Live workflow run #5 ([47711581654](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47711581654)) avslutades med `success`; 290 STAC-items lästes och kommuninventeringen var exakt (`COVERAGE_EXACT=true`). Samtliga assets hade validerad HTTPS-host; enda host var `dl1.lantmateriet.se`.
+- Plan-only byggdes direkt från inventeringsresultatet i minnet: `status=plan_only`, `selected_count=2`, Luleå 2580 och Boden 2582, total `planned_bytes=45 011 914`.
+- Luleå 2580: 28 044 604 byte. Boden 2582: 16 967 310 byte. För båda är `expected_sha256: null`, eftersom källans STAC-metadata saknar checksumma.
+- Körningsloggen verifierar `network_requests=0`, `persistent_files=0`, `azure_writes=0`, `ASSET_DOWNLOADS=0` och `AZURE_WRITES=0`. Inga workflow-artefakter publicerades och fullständiga hrefs ingick inte i de kontrollerade loggutdragen.
+- **Slutsats:** metadata-/plan-only-piloten för de två kommunerna är verifierad. Paketens aktuella ZIP-innehåll har inte hämtats eller validerats i denna körning.
+- **Avgränsning:** ingen asset-GET, ZIP-download, Azure-write, permanent lagring, produktionsimport eller kundpublicering. Kommersiella rättigheter, ändamål, dataskydd och retention behöver godkännas separat före eventuell faktisk hämtning.
 
 - Live item inventory run #4 (`47710360534`) verifierade 290 items och exakt 290/290 kommunkodstäckning mot SCB 2026. Inga dubbletter, ogiltiga, saknade eller okända koder; en ZIP-dataasset per item.
 - Alla 290 asset-hrefs gav samma validerade HTTPS-host: `dl1.lantmateriet.se`. Fullständiga hrefs exponerades inte.

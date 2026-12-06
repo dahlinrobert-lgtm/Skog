@@ -1,4 +1,12 @@
-## 2026-12-06 – Lantmäteriet: in-memory plan-only för pilotkommuner (PR #1056 mergad)
+## 2026-12-06 – Lantmäteriet: plan-only pilot verifierad i live-run #5
+
+- PR #1056 och dokumentations-PR #1057 är mergade i `main`.
+- Post-merge CI på slutlig PR #1056-head passerade: två `test`-jobb och `customer-ui-tests` med `success`.
+- Read-only STAC item inventory run #5 ([47711581654](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47711581654)) avslutades med `success`. Jobbet `stac-item-inventory` passerade, 290 items lästes, `COVERAGE_EXACT=true`, `ASSET_HTTPS_HOSTS=["dl1.lantmateriet.se"]` och `ASSETS_WITHOUT_VALID_HTTPS_HOST=0`.
+- In-memory plan-only gav `status=plan_only`, exakt två kommuner (Luleå 2580 och Boden 2582), `planned_bytes=45011914` och `expected_sha256=null` för båda paketen.
+- Loggen verifierar `network_requests=0`, `persistent_files=0`, `azure_writes=0`, `ASSET_DOWNLOADS=0` och `AZURE_WRITES=0`. Inga workflow-artefakter publicerades.
+- **Slutsats:** den avgränsade metadata-/plan-only-piloten för 2580/2582 är verifierad. Detta verifierar inte nedladdning eller paketens aktuella ZIP-innehåll.
+- **Ej godkänt/ej utfört:** asset-GET, ZIP-nedladdning/innehållsvalidering i denna körning, Azure-write, permanent lagring, produktionsimport och kundvisning. Kommersiella användningsrättigheter, ändamål, dataskydd och retention måste bedömas separat innan faktisk hämtning.
 
 - Read-only STAC inventory run #4 (`47710360534`) är `success` på main efter PR #1055. Inventeringen verifierade 290/290 kommuner, noll dubbletter, ogiltiga, saknade eller okända kommunkoder och `COVERAGE_EXACT=true`.
 - Alla 290 data-assets hade validerad HTTPS-host; enda observerade host var `dl1.lantmateriet.se`, och `ASSETS_WITHOUT_VALID_HTTPS_HOST=0`.
