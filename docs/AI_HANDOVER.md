@@ -1,3 +1,28 @@
+## 2026-12-06 – komplettering: officiell rolldefinition för Storage Blob Data Contributor
+
+Microsoft Learn listar följande behörigheter för inbyggda rollen `Storage Blob Data Contributor` (RoleDefinitionId `ba92f5b4-2d11-453d-a403-e96b0029c9fe`):
+
+**Actions**
+- `Microsoft.Storage/storageAccounts/blobServices/containers/delete`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/read`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/write`
+- `Microsoft.Storage/storageAccounts/blobServices/generateUserDelegationKey/action`
+
+**DataActions**
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/delete`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/move/action`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action`
+
+Rollen har enligt den publicerade definitionen inga `NotActions` eller `NotDataActions`. Det innebär att den omfattar mer än de operationer som de granskade Skog-workflows faktiskt använder: den tillåter även borttagning av containrar, borttagning/flytt av blobbar samt skrivning av container-egenskaper. På kontoscope blir behörighetsytan bred över kontots containrar.
+
+Detta är den officiella publicerade rolldefinitionen, inte en separat live-export av tenantens roll-definition. Källan är [Microsoft Learn – Azure built-in roles for Storage](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage). Den faktiska rolltilldelningen och dess Storage Account-scope verifierades separat i Azure-exporten dokumenterad i PR #1010.
+
+**Konsekvens:** använd inte Storage Blob Data Contributor som mall för Lantmäteriets container-scope-roll. Bygg en anpassad roll efter de operationer som den faktiska Lantmäteriet-pipelinen behöver. Det är särskilt viktigt att utesluta container-delete och blob-delete/move om historiska original ska bevaras. En roll utan delete behöver fortfarande kompletteras med create-only-uppladdning, unika namn och immutability där det krävs, eftersom write inte i sig är ett append-only-skydd.
+
+---
+
 ## 2026-12-06 – workflow-inventering för delad Azure OIDC-identitet
 
 Efter merge av PR #1010 har GitHub `main` granskats för Azure OIDC-användning. Kodgranskningen identifierar **11 workflows** som använder samma repository secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` och `AZURE_SUBSCRIPTION_ID` tillsammans med `azure/login@v2`:
