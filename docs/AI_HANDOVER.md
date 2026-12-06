@@ -1,3 +1,14 @@
+## 2026-12-06 – Lantmäteriet: in-memory plan-only för Luleå/Boden (PR under arbete)
+
+- PR #1055 är mergad i main (merge commit `80a4ca9f23b162407b7e00538493b1277e05e9b0`). Read-only STAC item inventory run #4 (`47710360534`) avslutades med success.
+- Körningen verifierade 290 items, exakt 290/290 kommuntäckning, inga dubbletter/ogiltiga/saknade/okända kommunkoder, en validerad HTTPS-host (`dl1.lantmateriet.se`) och noll assets utan giltig HTTPS-host.
+- Luleå 2580: 28 044 604 byte; Boden 2582: 16 967 310 byte. Båda har `checksum: null` i STAC-metadata.
+- Inventory-runnern skrev avsiktligt aldrig ut asset-hrefs. Körningen publicerade inte heller någon artefakt. Därför ska plan-only byggas direkt i minnet från samma kompletta STAC-resultat, inte från rekonstruerade loggar eller en exponerad URL-fil.
+- En separat PR lägger till valfria plan-only-argument i inventory-runnern och kopplar workflowet till Luleå/Boden med explicit allowlist `dl1.lantmateriet.se`. Planutdata filtrerar bort `asset_href` och redovisar `network_requests=0`, `persistent_files=0` och `azure_writes=0`.
+- Plan-only använder befintlig `build_download_plan()`, vilket kräver komplett 290/290-täckning, exakt en ZIP-dataasset per kommun, positiv filstorlek, HTTPS och storleksgränser. Saknad checksumma visas som saknad; ingen checksumma fabriceras.
+- **Nästa steg:** invänta PR-CI, merge efter granskning och kör därefter manuellt inventory-workflowet för att verifiera plan-only-utdata för 2580/2582. Ingen ZIP-GET får läggas till i detta steg.
+- **Säkerhetsgräns:** ingen asset-GET, ZIP-nedladdning, Azure-write, beständig lagring, produktionsimport eller kundpublicering har utförts. Kommersiella rättigheter, ändamål, dataskydd och retention är fortsatt separata grindar före eventuell hämtning.
+
 ## 2026-12-06 – Lantmäteriet: post-merge CI och nästa säkra asset-host-steg
 
 - PR #1053 är mergad i `main` (merge commit `c45bebcd88cae21325ea18ee3928162b7201947b`). Dokumentationstilläggen är verifierade i PR-diffen och på main.
