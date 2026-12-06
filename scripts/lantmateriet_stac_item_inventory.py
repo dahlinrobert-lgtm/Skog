@@ -1,11 +1,12 @@
 """Authenticated, read-only STAC item and asset-metadata inventory."""
 from __future__ import annotations
-import base64, json, os, sys
+import argparse, base64, json, os, sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 from pathlib import Path
 from scripts.lantmateriet_stac_coverage_audit import audit_inventory_coverage, load_expected_municipality_codes
+from scripts.lantmateriet_bounded_readonly_download import build_download_plan
 from scripts.lantmateriet_stac_discovery import discover_collection_inventory
 
 CATALOG_URL = "https://api.lantmateriet.se/stac-vektor/v1"
@@ -61,7 +62,21 @@ def safe_asset_host(href):
     except (TypeError, ValueError):
         return None
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--plan-only-municipality-code",
+        action="append",
+        default=[],
+        help="Also build a no-network plan for this municipality; repeat for up to two codes",
+    )
+    parser.add_argument(
+        "--plan-allowed-host",
+        action="append",
+        default=[],
+        help="Exact HTTPS host allowlist for the optional plan-only step",
+    )
+    args = parser.parse_args(argv)
     try:
         result=discover_collection_inventory(catalog_url=CATALOG_URL,collection_title=COLLECTION_TITLE,collection_id=COLLECTION_ID,request_json=make_requester())
         print(f"COLLECTION_ID={result['collection_id']}")
@@ -114,6 +129,32 @@ def main():
         print(f"KNOWN_ASSET_SIZE_BYTES={coverage['known_asset_size_bytes']}")
         print(f"ASSETS_MISSING_SIZE={coverage['assets_missing_size']}")
         print(f"ITEMS_WITHOUT_EXACTLY_ONE_DATA_ASSET={json.dumps(coverage['items_without_exactly_one_data_asset'])}")
+        if args.plan_only_municipality_code:
+            plan = build_download_plan(
+                {
+                    "status": "complete" if coverage["coverage_exact"] else "partial",
+                    "item_count": result["item_count"],
+                    "items": result["items"],
+                },
+                expected_codes=expected_codes,
+                selected_codes=args.plan_only_municipality_code,
+                allowed_hosts=set(args.plan_allowed_host),
+            )
+            safe_plan = [
+                {key: value for key, value in item.items() if key != "asset_href"}
+                for item in plan
+            ]
+            print("PLAN_ONLY_BEGIN")
+            print(json.dumps({
+                "status": "plan_only",
+                "selected_count": len(plan),
+                "planned_bytes": sum(item["expected_bytes"] for item in plan),
+                "packages": safe_plan,
+                "network_requests": 0,
+                "persistent_files": 0,
+                "azure_writes": 0,
+            }, ensure_ascii=False, indent=2, sort_keys=True))
+            print("PLAN_ONLY_END")
         print("ITEMS_READ=1")
         print("ASSET_DOWNLOADS=0")
         print("AZURE_WRITES=0")

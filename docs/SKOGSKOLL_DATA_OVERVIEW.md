@@ -1,3 +1,13 @@
+## 2026-12-06 – Lantmäteriet pilotpaket: read-only plan-only från live STAC (PR under arbete)
+
+- Live item inventory run #4 (`47710360534`) verifierade 290 items och exakt 290/290 kommunkodstäckning mot SCB 2026. Inga dubbletter, ogiltiga, saknade eller okända koder; en ZIP-dataasset per item.
+- Alla 290 asset-hrefs gav samma validerade HTTPS-host: `dl1.lantmateriet.se`. Fullständiga hrefs exponerades inte.
+- Luleå 2580: 28 044 604 byte; Boden 2582: 16 967 310 byte. STAC-checksumma saknas för båda.
+- Plan-only byggs nu som nästa steg direkt från det nyhämtade inventory-resultatet i minnet. Workflowet är konfigurerat för enbart 2580 och 2582 och explicit host-allowlist. Utdata tar bort href och ska visa `network_requests=0`, `persistent_files=0`, `azure_writes=0`.
+- Ingen artefakt med URL:er publiceras. Ingen asset-GET eller ZIP-nedladdning sker i plan-only.
+- **Nästa steg:** verifiera PR-CI och kör den manuella inventory-workflowen efter merge. Kontrollera att två planposter redovisas med rätt byteantal och utan href.
+- **Avgränsning:** saknad checksumma, produktens användningsvillkor, kommersiella rättigheter, ändamål, dataskydd och retention måste hanteras separat före eventuell faktisk hämtning.
+
 ## 2026-12-06 – Lantmäteriet pilotpaket: metadata för Luleå och Boden
 
 Senaste kompletta STAC-inventering (#2, 47672729812) visade en ZIP-dataasset per kommun:
