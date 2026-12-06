@@ -1,3 +1,17 @@
+## 2026-12-06 – Lantmäteriet Azure synthetic create-only upload probe: liveverifierad
+
+- GitHub Actions-körning [#1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47703995155) slutfördes med `success` på `main`, commit `208eb5e7db40dc782dac0be9ca8174a37feaea84`, workflow `.github/workflows/lantmateriet-azure-synthetic-upload-probe.yml`.
+- Loggen verifierar explicit `confirm_synthetic_write=true`, OIDC-login med den separata Lantmäteriet-identiteten och exakt förväntad subscription `e758647f-da18-4063-adfd-f1ce79d5d2af`. Installerad SDK var `azure-storage-blob 12.31.1` och `azure-identity 1.27.1`.
+- Den faktiska adaptern `publish_delivery` kördes mot containern `lantmateriet-fastighetsdata` med leverans-ID `synthetic-run-47703995155`. Första publiceringen rapporterade `newly_uploaded_packages=1`, `manifest_created=true`, `package_count=1`, status `published`. Manifestet skrevs alltså efter paketet.
+- Adaptervägen verifierar både metadata och nedladdat innehåll för nyuppladdade objekt (SHA-256 och byteantal). Körningen returnerade pakethash `9f4605f4f048c2fd44a5dc0b341893532fbc8619925b1129235c6806f8cd3ff4` och manifesthash `ba25d3a8cb3fb3dd1672a14bb160c763faacb57edc4ede5140662c25ef94579f`.
+- Identisk andra körning rapporterade `newly_uploaded_packages=0` och `manifest_created=false`, med samma manifesthash. Det verifierar idempotent retry för identisk leverans.
+- Exakt två beständiga objekt redovisades: `deliveries/synthetic-run-47703995155/packages/synthetic.zip` och `deliveries/synthetic-run-47703995155/manifest.json`. Loggen anger `cleanup: none; objects retained for audit`. Workflowkoden utför ingen listning, delete, overwrite eller automatisk cleanup.
+- **Verifierad slutsats:** verklig Azure create-only-upload, readback av paket/manifest och identisk retry har nu passerat med den dedikerade identiteten och den faktiska adaptern. Detta är inte en produktionsimport.
+- **Avgränsning:** testet täcker en syntetisk ZIP och manifest i en leverans. Det verifierar inte parallella skrivkonflikter, storleks-/volymbeteende för 290 paket, immutability/WORM-policy i sig eller fullständig inventering av alternativa Azure-behörighetsvägar. De två testobjekten ska ligga kvar för audit.
+- **Nästa steg:** uppdatera adapter-/statusdokumentation (denna notering). Därefter gör en separat, read-only granskning av produktionsleveransens källvalidering, package inventory och rättighetsgrind. Importera inte de 290 kommunpaketen eller aktivera kundvisning förrän separat godkännande och kommersiell rättighetskontroll är klara.
+
+---
+
 ## 2026-12-06 – Lantmäteriet importadapter: förberedelse för syntetisk Azure-write
 
 - Senaste `main` har granskats efter merge av dokumentations-PR #1042. Den faktiska adaptern finns i `scripts/lantmateriet_azure_blob_import.py`; den tar en komplett lokal leverans, verifierar fillista/storlek/SHA-256, laddar upp med `overwrite=False`, läser tillbaka metadata och innehåll och skriver manifest sist. Den skapar ingen Azure-anslutning själv.
