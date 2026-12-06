@@ -1,3 +1,14 @@
+## 2026-12-06 – Lantmäteriet: read-only granskning av produktionskedjan
+
+- Efter lyckad syntetisk Azure-probe och merge av PR #1044 granskades på `main` publiceringsmodellerna `scripts/lantmateriet_municipal_publication.py` och `scripts/lantmateriet_national_release.py`, Azure-adaptern, QA-/STAC-dokumentation och rättighetsunderlaget. Rapport: `docs/LANTMATERIET_PRODUCTION_PIPELINE_READINESS_AUDIT_2026-12-06.md`.
+- Kommun- och nationell publiceringsmodell är uttryckligen lokala referensmodeller som lagrar manifest/metadata, inte payload och inte Azure-/Supabase-produktionsadaptrar. Ingen komplett produktionskedja från STAC till nationell release är verifierad.
+- Identifierade luckor: nationell kodlista/digest tillhandahålls av anroparen och binds inte själv till ett verifierat inventory-envelope; kommunmodellens numeriska fält kan acceptera bool som int; 50-paket-QA är ett urval och får inte extrapoleras till 290; QA-varningar behöver explicita publiceringsregler.
+- Rättighetsgrinden för LM2026/171968 kvarstår separat: GDPR-rättslig grund, nödvändig retention/gallring, attribution, Azure-konfiguration, bolagsövergång och spärr mot fristående rådataexport. OAPIF ingår inte.
+- Ingen kod, källdata, Azure-resurs eller aktiv release ändrades. Ingen produktionsimport eller kundpublicering utfördes.
+- **Nästa steg:** implementera en versionsbunden inventory-envelope som kanoniskt binder komplett STAC-inventory till kommunkodslista och digest; lägg till strikt typvalidering/tester; bygg därefter read-only/torrkörningsadapter för begränsad ZIP-hämtning och exakt main-validator. Ingen Azure-write för produktionspaket före separat godkännande.
+
+---
+
 ## 2026-12-06 – Lantmäteriet Azure synthetic create-only upload probe: liveverifierad
 
 - GitHub Actions-körning [#1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47703995155) slutfördes med `success` på `main`, commit `208eb5e7db40dc782dac0be9ca8174a37feaea84`, workflow `.github/workflows/lantmateriet-azure-synthetic-upload-probe.yml`.
