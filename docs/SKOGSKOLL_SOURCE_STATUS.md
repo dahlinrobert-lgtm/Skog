@@ -2,6 +2,18 @@
 
 Manuell GitHub Actions-körning [#4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47702664405) på `main` slutfördes med `success` efter merge av PR #1041. OIDC-login med den separata GitHub-secret-konfigurerade Lantmäteriet-identiteten och val av förväntad subscription passerade. Fyra Storage-prober passerade: containerenumerering nekades, `Blob.List` nekades i `lantmateriet-fastighetsdata`, bloblistning nekades i annan container (`metadata`), och läsning av den namngivna syntetiska blobben `__permission_probe__/oidc-canary.txt` lyckades.
 
+Körning #3 ([run 47702419399](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47702419399)) hade lyckad OIDC-login och subscriptionkontroll, men avbröts eftersom workflowet inte kände igen Azure CLI:s textbaserade behörighetsnekande. PR #1041 utökade endast felmatchningen; inga Azure-RBAC- eller resursinställningar ändrades.
+
+Azure-loggen för körning #4 visar att canaryn hade storleken 204 byte och att den namngivna blobben kunde laddas ned. Den syntetiska filen ligger kvar under `__permission_probe__/`. Detta verifierar de testade operationerna, men utgör inte en fullständig inventering av gruppbaserade/ärvda tilldelningar eller samtliga andra åtkomstmekanismer. Ingen ZIP-/originaldata har laddats upp och ingen produktionsimport eller kundpublicering har skett.
+
+**Nästa steg:** använd den verifierade OIDC- och read-only-behörighetskonfigurationen som grund för separat granskning av produktionsimportens faktiska operationer och create-only/immutability. Rättigheter för kommersiell lagring och kundvisning förblir en separat grind.
+
+---
+
+## 2026-12-06 – Lantmäteriet Azure OIDC/containerbehörighet liveverifierad
+
+Manuell GitHub Actions-körning [#4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47702664405) på `main` slutfördes med `success` efter merge av PR #1041. OIDC-login med den separata GitHub-secret-konfigurerade Lantmäteriet-identiteten och val av förväntad subscription passerade. Fyra Storage-prober passerade: containerenumerering nekades, `Blob.List` nekades i `lantmateriet-fastighetsdata`, bloblistning nekades i annan container (`metadata`), och läsning av den namngivna syntetiska blobben `__permission_probe__/oidc-canary.txt` lyckades.
+
 Körning #3 ([run 47702419399](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47702419399)) hade redan lyckad OIDC-login och subscriptionkontroll, men avbröts eftersom workflowet inte kände igen Azure CLI:s textbaserade behörighetsnekande. PR #1041 utökade endast felmatchningen; inga Azure-RBAC- eller resursinställningar ändrades.
 
 Detta verifierar den avsedda read-only-behörighetsprofilen för de testade operationerna. Canary är syntetisk (204 byte enligt Azure Portal) och ligger kvar under `__permission_probe__/`. Ingen ZIP-/originaldata har laddats upp och ingen produktionsimport eller kundpublicering har skett. Testet är inte en fullständig inventering av gruppbaserade/ärvda tilldelningar eller alla andra möjliga åtkomstmekanismer.
