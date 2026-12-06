@@ -1,3 +1,54 @@
+## 2026-12-06 – workflow-inventering för delad Azure OIDC-identitet
+
+Efter merge av PR #1010 har GitHub `main` granskats för Azure OIDC-användning. Kodgranskningen identifierar **11 workflows** som använder samma repository secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` och `AZURE_SUBSCRIPTION_ID` tillsammans med `azure/login@v2`:
+
+1. `.github/workflows/test-azure-blob-oidc.yml`
+2. `.github/workflows/sync-kungjort-azure.yml`
+3. `.github/workflows/migrate-kungjort-archive-to-azure.yml`
+4. `.github/workflows/police-events.yml`
+5. `.github/workflows/police-events-azure-audit.yml`
+6. `.github/workflows/police-events-azure-restore.yml`
+7. `.github/workflows/police-events-azure-backfill.yml`
+8. `.github/workflows/police-event-history-analysis.yml`
+9. `.github/workflows/polisen-official-api-evaluation.yml`
+10. `.github/workflows/viltdata-azure-archive.yml`
+11. `.github/workflows/viltdata-azure-storage-smoke-test.yml`
+
+### Verifierade operationer i kod
+
+| Workflow/område | Container | Azure-operationer som framgår av workflow och granskad kod |
+|---|---|---|
+| OIDC-smoketest | `metadata` | Listar containrar; tar bort eventuell testblob före test; skriver testblob med overwrite; läser blobmetadata |
+| Kungjort sync | `metadata`, `kungjort-raw`, `kungjort-changes` | Läser state/batcher/index; skriver nya batcher med overwrite avstängt; uppdaterar state och vissa index med overwrite påslaget; läser tillbaka kvalitetsrapport |
+| Kungjort migration | `kungjort-raw`, `kungjort-changes` | Kontrollerar befintliga objekt och metadata; skapar saknade blobbar med overwrite avstängt; läser egenskaper för verifiering |
+| Police ingest | `police-events` | Skapar nya run-segment och manifest med overwrite avstängt; läser tillbaka och verifierar innehåll |
+| Police audit | `police-events` | Listar blobbar; läser manifest, metadata och blobegenskaper; deep audit laddar ned innehåll för hashkontroll |
+| Police restore | `police-events` | Listar och laddar ned arkivobjekt; återställer lokalt, ingen Azure-uppladdning i restore-skriptet |
+| Police backfill | `police-events` | Skapar containern om den saknas; skapar legacy-blob och manifest med overwrite avstängt; läser tillbaka och verifierar |
+| Police history analysis | `police-events` | Läser/återställer arkivet lokalt för analys; rapporter publiceras som GitHub Actions-artifacts |
+| Polisen official API | `police-events` | Skapar snapshot och manifest med overwrite avstängt; läser tillbaka och verifierar |
+| Viltdata archive | `viltdata-kill-statistics` | Upload skapar endast nya objekt (overwrite avstängt); audit listar/läser och verifierar; restore laddar ned till ny lokal katalog |
+| Viltdata smoke test | `viltdata-kill-statistics` | Skapar containern om den saknas; skriver syntetisk testblob/manifest med overwrite avstängt; läser tillbaka och verifierar |
+
+### Viktig tolkning
+
+- De elva workflows använder samma **namngivna GitHub repository secrets** i YAML. Själva secret-värdena är inte åtkomliga via kodgranskningen. Vi kan därför inte enbart från YAML bevisa att varje körning autentiserar som exakt den service principal som i Azure-exporten heter `skogskoll-github-actions`, även om detta är den avsedda gemensamma identiteten i tidigare projektunderlag.
+- Azure RBAC-exporten verifierar att `skogskoll-github-actions` har `Storage Blob Data Contributor` på Storage Account-scope `stskogkolldata`. Den rolltilldelningen ska inte ändras innan alla beroenden har verifierats.
+- Kodgranskningen visar minst en faktisk delete-operation i OIDC-smoketestet. Kungjort state och vissa index uppdateras med overwrite aktiverat. Övriga granskade arkivskrivningar använder huvudsakligen create-only/overwrite avstängt.
+- Två workflows kan skapa container om den saknas: Police backfill och Viltdata smoke test. Det är en container-management-åtgärd utöver blob-dataoperationer.
+- Inga granskade affärsflöden för Lantmäteriet finns i denna lista. Lantmäteriet ska använda den separata appregistreringen `skogskoll-lantmateriet` och dess federerade credential.
+- National-harvest-workflows med dedikerade client IDs eller GitHub Environment variables är separata och ingår inte bland dessa elva. De ska inte räknas som beroenden av repository secrets ovan eller återanvändas för Lantmäteriet utan separat beslut.
+
+### Konsekvens för least-privilege-design
+
+Lantmäteriets container-scope-roll ska härledas från dess egna faktiska operationer, inte från den gemensamma identitetens Contributor-roll. För Lantmäteriet ska vi i första hand undvika container creation från workflow (containern finns redan), delete och overwrite av historiska original. Skapa unika blobnamn och manifest; skriv create-only där det är möjligt; läs tillbaka och verifiera SHA-256. Bedöm om separat writer och reader behövs.
+
+**Återstår:** verifiera exakt Application (client) ID för repository secret `AZURE_CLIENT_ID` mot Entra service principal Object ID `3e2c096b-326c-432e-aa0c-e6a161efd74e`, samt granska fullständiga `Actions`/`DataActions` i roll-definitionen. GitHub secrets kan inte läsas ut med tillgänglig integration. Ingen Azure RBAC-, Entra-, OIDC-, workflow- eller blobkonfiguration har ändrats genom inventeringen. OAPIF hålls separat.
+
+Evidensrapport: `docs/AZURE_SHARED_OIDC_WORKFLOW_PERMISSION_INVENTORY_2026-12-06.md`.
+
+---
+
 ## 2026-12-06 – verifierad Azure RBAC-export för skogskoll-github-actions
 
 Azure Portal-exporten `role-assignments-2026-12-06.csv` har lästs och kontrollerats. Exporten innehåller två rolltilldelningsrader för den aktuella IAM-vyn.
