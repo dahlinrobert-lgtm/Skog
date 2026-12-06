@@ -29,3 +29,8 @@ Tester använder en lokal fake-container och syntetiska bytes. De täcker create
 5. Lägg till separat OIDC-workflow först efter ovanstående; workflow ska fail-closed om containern saknas.
 
 Ingen Azure-resurs, roll, RBAC, OIDC, GitHub secret eller befintlig workflow ändras här.
+
+
+## Uppdatering 2026-12-06
+
+PR #1018 är mergad. Offline SDK-kontraktstestet verifierar SDK:ns ContentSettings och upload_blob:s **kwargs-stöd; post-merge CI är grön. Detta ersätter tidigare punkt 1 ovan. Faktisk Azure Storage-skrivning och serverbeteende är fortfarande overifierade och kräver separat uttryckligt godkännande för en isolerad testresurs.
