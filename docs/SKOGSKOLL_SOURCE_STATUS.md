@@ -1336,3 +1336,18 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - **Teknisk liveåtkomst är ännu inte verifierad för Fastighetsindelning Nedladdning 2026.12.** Workflowet behöver köras manuellt efter merge. Det ska inte hämta item-/assetmetadata, ladda ned ZIP eller skriva till Azure.
 - Nästa steg efter godkänt smoke test: kör read-only STAC discovery mot exakt målcollection, inventera item-ID:n och assetmetadata och fastställ eventuell kommunnyckel/ZIP-asset först utifrån faktiskt källsvar. Jämför därefter med den dokumenterade 290-kommunbaslinjen; ofullständig paginering eller avvikelse får inte skapa falska borttagningar.
 - Ingen Azure-container, RBAC-tilldelning, OIDC-konfiguration eller kundpublicering har ändrats. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.
+
+
+## 2026-12-06 – Lantmäteriet STAC smoke test: autentiserad läsning fungerar, målcollection ej identifierad
+
+GitHub Actions-run [47660985842](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47660985842) kördes manuellt på main, commit `253c31b8968503824638d85a34cce4fe08b710a9`. Jobbet `stac-auth-smoke` checkade ut koden och exekverade klienten med båda repository secrets satta (maskerade i loggen). Inget HTTP 401/403, nätverksfel eller TLS-fel rapporterades. Klienten kunde läsa STAC-katalogroten och fullfölja collection-pagineringen; den stannade därefter med:
+
+```text
+ERROR: Expected exactly one collection titled 'Fastighetsindelning Nedladdning, vektor'; found 0
+```
+
+**Tolkning:** detta är belägg för att HTTP Basic-autentiserade metadataanrop kom tillräckligt långt för att hämta katalog- och collectionmetadata. Det är inte ett bevis på att kontot saknar produktbehörighet, och inte heller ett bevis på att exakt produktåtkomst är beviljad. Det är heller inte ett autentiseringsavslag. Den aktuella implementationens hårda titelmatchning misslyckas eftersom ingen returnerad collection har exakt den förväntade titeln.
+
+**Avgränsning:** runnen läste endast catalog + collections. Inga items/assets, ZIP-filer eller nedladdningslänkar hämtades. Ingen Azure-anslutning eller skrivning skedde. Inga resurser, RBAC/OIDC eller secrets ändrades.
+
+**Nästa steg:** gör en säker read-only diagnostik av collectionmetadata som redan hämtas från STAC: redovisa antal collection-sidor och totalt antal, samt en begränsad lista med collection-ID och title (utan item-/assetlänkar eller potentiellt känsliga metadata). Jämför faktisk collection-identitet med den beviljade Geotorget-produktvyn och den tidigare autentiserade Ortnamn-piloten. Fastställ om Fastighetsindelning 2026.12 saknas i den exponerade katalogmängden, har ett annat collection-ID/title, eller kräver annan produkt-/kontoaktivering. Ändra inte exakt matchning till gissad sökning och kör inte full item discovery förrän målcollectionen är identifierad och åtkomsten bekräftad.

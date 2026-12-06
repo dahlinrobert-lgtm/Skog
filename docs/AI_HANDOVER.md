@@ -5468,3 +5468,13 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - **Post-merge CI är ännu pågående vid dokumentationstillfället:** Lantmäteriet GeoPackage validation run 47660305601, Snapshot storage run 47660305688 och Regional forest-change monitoring run 47660305699. PR-head-kontrollerna ovan är däremot gröna.
 - **Nästa steg:** starta manuellt workflowet `Lantmäteriet STAC authenticated read-only smoke test` via GitHub Actions och granska utfallet. Bekräfta att autentiserad läsning av catalog + collections fungerar och att exakt en målcollection hittas. Om det misslyckas, diagnostisera statuskod/åtkomst utan att exponera secrets. Därefter körs den befintliga read-only discovery-adaptern mot den faktiska collectionen för att inventera items/assets.
 - Ingen item-/assetmetadata från den behöriga collectionen är ännu liveverifierad. Ingen ZIP-nedladdning, Azure-write, containerprovisionering, RBAC/OIDC-ändring eller kundpublicering har skett. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.
+
+
+## 2026-12-06 – Lantmäteriet: utfall av första autentiserade STAC-smoketestet
+
+- PR #1022 (dokumentationsuppdatering efter #1021) är enligt användarens bekräftelse mergad. GitHub main har kontrollerats efter merge.
+- Manuellt workflow `Lantmäteriet STAC authenticated read-only smoke test`, run [#47660985842](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47660985842), avslutades failure på main-commit `253c31b8968503824638d85a34cce4fe08b710a9`.
+- Jobbloggen visar att secrets injicerades (maskerade), checkout lyckades och Python-klienten genomförde catalog-/collectionläsningen. Inget 401/403- eller nätverksfel rapporterades. Exakt fel var `Expected exactly one collection titled 'Fastighetsindelning Nedladdning, vektor'; found 0`.
+- Detta betyder att autentiserad katalog-/collectionläsning lyckades så långt att klienten kunde enumerera collections, men att exakt titelmatchning inte hittade någon träff. Det fastställer inte orsaken: fel titel/ID, annat produktutbud i katalogen, eller produkt-/kontoåtkomst behöver skiljas åt.
+- Nästa steg är en read-only diagnostikkörning som visar pagineringsantal och en begränsad lista med collection-ID/title, utan att läsa items/assets eller skriva till någon lagring. Matcha sedan mot Geotorgets beviljade produkt och bekräfta rätt collection/behörighet innan full discovery.
+- Ingen ZIP-nedladdning, Azure-write, containerprovisionering, RBAC/OIDC-ändring eller kundpublicering har skett. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad.
