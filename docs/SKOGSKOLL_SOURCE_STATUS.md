@@ -1,3 +1,5 @@
+- Separat produkt **Årliga förändringsbilder** har verifierad produktbeskrivning med år-till-år-differenser för Röd, SWIR1 och NDVI samt metadata `ImageDate`, `Mission`, `GridRef`, `Instrument`. Den är en relevant historisk benchmark och möjlig scenmetadataingång; den är inte bevisat kopplad till `Forebild`/`Efterbild`.
+- Skogsstyrelsens REST-översikt (senast uppdaterad 2026-12-04 enligt sidan) listar ett separat API för molninformation i Sentinel-2. API:ets endpoint/schema och användningsvillkor behöver inventeras.
 ## 2026-12-07 – Sentinel: metod- och datakällsinventering för bildtolkning
 
 Read-only granskning av main och publicerad källdokumentation:
