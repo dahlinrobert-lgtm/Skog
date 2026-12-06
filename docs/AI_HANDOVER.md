@@ -1,3 +1,13 @@
+## 2026-12-06 – Lantmäteriet Azure OIDC-test #2: blockerad vid appidentifiering
+
+- Manuell GitHub Actions-körning [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47699188917) på `main` (`0e57c58e22e37d638ca002b1d45d401f44d2d2cb`) misslyckades i steget `azure/login@v2` med `AADSTS700016`: applikationen med angivet client-id hittades inte i tenant `1aca8cf3-88c0-4883-8e34-7ef391fec619`.
+- Branch-/bekräftelsegrindarna passerade. OIDC-tokenen utfärdades för subject `repo:dahlinrobert-lgtm@334291082/Skog@1431628710:ref:refs/heads/main` och workflow-ref för `.github/workflows/lantmateriet-azure-readonly-access-test.yml`.
+- Jobbstegen för subscription, containerlistning, Blob.List-kontrollerna och canary-read hoppades över. Därmed har varken RBAC-conditionens faktiska effekt eller namngiven blob-read verifierats. Körningen visar inte om canary-blobben finns eller har skapats.
+- Felorsaken är ännu inte isolerad mellan felaktigt/otillgängligt app client-ID, tenantkontext eller appregistrering. Kontrollera i Entra app registration att Application (client) ID, Directory (tenant) ID och Service Principal stämmer med workflowets fasta env-värden. Kontrollera federerad credential `lantmateriet-main` med exakt issuer, subject och audience från jobbloggen. Ändra inte RBAC eller skapa ny identitet innan denna jämförelse är klar.
+- Cloud Shell-sessionen kopplades ned enligt användarens bild. Det finns ingen Cloud Shell-output som bekräftar att canary-uploadkommandot slutfördes. Betrakta därför canary som ej verifierad; kontrollera fil/objektexistens innan eventuell ny create-only upload. Återanslutning i Cloud Shell är normal sessionshantering; inget indikerar att detta orsakade GitHub OIDC-felet.
+- Nästa steg: verifiera appregistreringens IDs och federerade credential i Entra, därefter korrigera endast den felaktiga workflow-/Entra-inställningen. Kontrollera om canary finns och skapa den endast om den saknas, utan overwrite. Kör sedan read-only-workflowet igen. Ingen ZIP-/originaldata-upload ingår.
+
+---
 ## 2026-12-06 – Lantmäteriet Azure RBAC: roll och tilldelning verifierade
 
 - Användarens Cloud Shell-utskrift visar att customrollen `Skogsspan Lantmateriet Blob Writer` skapades med ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`. Den har endast DataActions för blob read/write och inga Actions, NotActions eller NotDataActions.
