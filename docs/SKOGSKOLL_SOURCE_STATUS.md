@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet: read-only produktionskedjegranskning
+
+Read-only-granskningen dokumenterad i [produktionskedjans readiness-audit](LANTMATERIET_PRODUCTION_PIPELINE_READINESS_AUDIT_2026-12-06.md). De befintliga kommun- och nationella publiceringsmodellerna är lokala metadatareferensmodeller, inte payloadlagring eller Azure-/Supabase-produktionsadaptrar. Den nationella release-modellen får kodlista och inventory-digest från anroparen; kopplingen till ett verifierat, versionsbundet STAC-inventory behöver göras explicit. Kommunmodellens heltalsfält bör avvisa bool-värden. 50-pakets-QA och 21-paketsanalysen är urval, inte bevis för 290/290 innehållsvalidering. Rättighets- och GDPR-grindar enligt LM2026/171968 kvarstår separat. Ingen kod, källdata, Azure-resurs eller release ändrades.
+
+**Nästa steg:** bygg och testa inventory-envelope samt strikt fältvalidering, därefter read-only/torrkörningsadapter för begränsad paketinhämtning och main-validatorn. 290-paketsimport och kundpublicering är inte godkända av denna granskning.
+
+---
+
 ## 2026-12-06 – Lantmäteriet Azure synthetic create-only upload probe: liveverifierad
 
 GitHub Actions-run [#1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47703995155) på `main` (commit `208eb5e7db40dc782dac0be9ca8174a37feaea84`) genomförde en verklig syntetisk Azure-write med den dedikerade Lantmäteriet-identiteten till `lantmateriet-fastighetsdata`. OIDC-login och subscriptionkontroll passerade. Den faktiska adaptern publicerade en syntetisk ZIP med create-only, verifierade metadata och readback-innehåll med SHA-256/byteantal och skrev manifest sist. Första körningen gav `newly_uploaded_packages=1`, `manifest_created=true`. Identisk retry gav `newly_uploaded_packages=0`, `manifest_created=false` med samma manifesthash. Resultatloggen redovisade exakt två beständiga objekt under `deliveries/synthetic-run-47703995155/`: `packages/synthetic.zip` och `manifest.json`; ingen cleanup utfördes. Slutsats: live create-only, readback och idempotent retry är verifierade för denna syntetiska leverans.
