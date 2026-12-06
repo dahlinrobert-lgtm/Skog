@@ -3,7 +3,7 @@
 **Kontrolldatum:** 2026-12-07  
 **Underlag:** `data/completed_latest.json` från `main`, snapshotens `checked_at=2026-12-02T19:26:31.876283Z`.  
 **Källa:** Skogsstyrelsens `GeodataportalVisaUtfordavverkning/MapServer/1`.  
-**Status:** Deskriptiv kontroll av befintligt arkiverat urval. Datumsemantik och koppling till planerade anmälningar är inte verifierade.
+**Status:** Deskriptiv kontroll av befintligt arkiverat urval. Fältsemantiken har verifierats mot Skogsstyrelsens produktbeskrivning; koppling till planerade anmälningar och exakt händelsetid är inte verifierade.
 
 ## Omfattning och täckning
 
