@@ -143,7 +143,6 @@ class NationalReleaseTests(unittest.TestCase):
             )
         pointer = (self.root / "national" / "active.json").read_text(encoding="utf-8")
         self.assertIn("release-1", pointer)
-        self.assertNotEqual(self.national.current(), None) if False else None
 
     def test_pointer_failure_preserves_previous_national_release(self):
         first = self.national.publish(
