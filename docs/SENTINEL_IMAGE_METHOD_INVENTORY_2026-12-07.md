@@ -44,6 +44,23 @@ Men den är årsvis beskriven och är inte automatiskt likvärdig med en scen-f�
 
 Under denna inventering gick det inte att hämta tjänstens live ArcGIS JSON-metadata via webbåtkomsten. Endpoints och rasterfunktioner ovan är därför verifierade mot den publicerade PDF-specifikationen, inte genom ett färskt liveanrop till ImageServer.
 
+### Kompletterande jämförelsekälla: Årliga förändringsbilder
+
+Skogsstyrelsen har också en separat produkt, **Årliga förändringsbilder**, som inte ska blandas ihop med Satellitdata 2.0 eller lagret Utförda avverkningar. Produktbeskrivningen (2023-06-20) anger:
+
+- Årsvisa differenser mellan mosaiker från två på varandra följande år.
+- Variablerna Röd (10 m), SWIR1 (20 m) och NDVI (10 m).
+- Tillhörande metadata beskriver datum för före- och efterbild.
+- Metadatafält: `DN`, `ImageDate` (bilddatum), `Mission` (satellit), `GridRef` (ursprunglig satellitscen) och `Instrument`.
+- Den första leveransen omfattade årspar 2004–2005 till 2015–2016 samt 2017–2018 till 2021–2022; produktbeskrivningen från 2023 säger att den underhålls årligen när nya mosaiker finns.
+- Rasterdata är komprimerade till 8 bitar, vilket innebär förlust av digitala nivåer. Produktbeskrivningen anger att Sentinel-2-data är fritt tillgängliga och att mosaikerna kan återskapas med hjälp av metadata.
+
+Detta är särskilt intressant för vår referensgranskning: `ImageDate`, `Mission` och `GridRef` kan ge en verifierbar väg från en förändringsbilds geometri till ursprunglig satellitscen och datum. Det kan hjälpa oss förstå bildurval och källscener bakom förändringssignalerna. Men produkten är årsvis och dess metadata är inte automatiskt identiska med `Forebild`/`Efterbild` i Utförda avverkningar. En sådan koppling måste bevisas via ID-/datum-/tile-matchning.
+
+Källa: Skogsstyrelsen, *Årliga förändringsbilder – produktbeskrivning*, 2023-06-20: https://www.skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/produktbeskrivningar/raster-arliga-forandringsbilder---produktbeskrivning.pdf
+
+Skogsstyrelsens aktuella REST-översikt anger dessutom att ett separat API för molninformation i Sentinel-2 används för att underlätta val av bilder i förändringsanalyser. Det bör inventeras tillsammans med ImageServern, eftersom molnandel och täckning är avgörande för faktisk observerbarhet per polygon. Översikten anger att Skogsstyrelsens producerade geodata som huvudregel är CC0 om inget annat anges, men exakt produkt/lager och tjänstevillkor ska ändå kontrolleras. Källa: https://www.skogsstyrelsen.se/rest
+
 ## 3. Befintligt Sentinel-stöd i Skog-repot
 
 Kontrollerat mot GitHub `main` den 2026-12-07:
@@ -72,6 +89,8 @@ Följande måste utredas innan flygbilder blir ett analysunderlag:
 Lantmäteriets eller annan leverantörs tekniska åtkomst får inte tolkas som automatisk rätt till modellträning eller kundvisning. Ingen flygbild har hämtats i denna inventering.
 
 ## 5. Rekommenderad metodmatris
+
+Den separata produkten Årliga förändringsbilder ska tas med som historisk benchmark och som metadataingång till bilddatum/scenreferenser. Den är inte en ersättning för tätare Sentinel-2-tidsserier.
 
 | Metod | Primär användning | Styrka | Viktig risk/begränsning | Prioritet |
 |---|---|---|---|---|
@@ -111,6 +130,8 @@ Undvik att samma avverkningshändelse eller närliggande bildtile förekommer b�
 
 ## 8. Källor
 
+- Skogsstyrelsen, *Årliga förändringsbilder – produktbeskrivning* (2023-06-20): https://www.skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/produktbeskrivningar/raster-arliga-forandringsbilder---produktbeskrivning.pdf
+- Skogsstyrelsens REST-tjänsteöversikt (kontrollerad 2026-12-07): https://www.skogsstyrelsen.se/rest
 - Skogsstyrelsen, *Satellitdata_2_0 – teknisk specifikation* (2023-08-17): https://skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/teknisk-beskrivning/raster-satellitdata-2---teknisk-beskrivning.pdf
 - Skogsstyrelsen, *Årsredovisning 2023*, s. 84–85: https://www.skogsstyrelsen.se/globalassets/om-oss/var-verksamhet/arsredovisning/arsredovisning-2023.pdf
 - Copernicus Data Space, STAC-dokumentation: https://documentation.dataspace.copernicus.eu/APIs/STAC.html
