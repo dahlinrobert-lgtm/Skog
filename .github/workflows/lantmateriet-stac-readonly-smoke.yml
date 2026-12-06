@@ -1,0 +1,25 @@
+name: Lantmäteriet STAC authenticated read-only smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lantmateriet-stac-readonly-smoke
+  cancel-in-progress: false
+
+jobs:
+  stac-auth-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify authenticated STAC catalog access (read-only)
+        env:
+          LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
+          LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
+        run: python scripts/lantmateriet_stac_auth_smoke.py
