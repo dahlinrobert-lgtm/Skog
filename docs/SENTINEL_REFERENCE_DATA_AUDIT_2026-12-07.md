@@ -50,3 +50,18 @@ Produkten består av områden avverkade enligt skillnadsanalys i satellitbilder.
 **Metodbeslut:** behandla `Avvdatum` som källans rapporterade avverkningsdatum med `KallaDatum` som proveniens, men inte som exakt ground-truth för startögonblicket eller första synliga förändring. Kalibreringen ska redovisa metodregim, källkategori, minsta areal, anmälningsurval, vinteruppehåll och detektionsosäkerhet. Datum-/scen-ID-konventionen i `Forebild`/`Efterbild` och dess relation till `Avvdatum` återstår att verifiera.
 
 Källa: https://www.skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/produktbeskrivningar/utforda-avverkningar---produktbeskrivning.pdf (2026-01-13, s. 2–3).
+
+
+## 2026-12-07 – Explorativ jämförelse mellan Avvdatum och bildnamn
+
+En strikt, begränsad datumextraktion har gjorts på befintlig Gräsmyr-snapshot. Endast tydliga datumformat i bildnamnen har tolkats (`YYYY-MM-DD` i Sentinel-liknande namn samt `YYYYMMDDT...` i Sentinel-produktnamn); övriga äldre/okända namn lämnades oparsade. Epoch-värdet i `Avvdatum` jämfördes med kalenderdatum i Europe/Stockholm. Detta är en explorativ kontroll av namnmönster, inte en verifiering av bildernas faktiska acquisition metadata.
+
+- `Bildanalys`: 517/517 objekt har ett datum som kunde läsas ur `Efterbild`; i 516/517 fall matchar `Avvdatum` det datumet i Europe/Stockholm.
+- `Förändringsanalys`: 151 objekt har ett datum som kunde läsas ur `Efterbild`; i 149/151 fall matchar `Avvdatum` det datumet i Europe/Stockholm.
+- `Förändringsanalys`: i 67 objekt där både `Forebild` och `Efterbild` hade tydligt extraherbara datum ligger `Avvdatum` i Europe/Stockholm inom det inklusiva datumintervallet mellan dessa två bildnamn.
+- Ett fåtal undantag finns. Namnformaten är blandade och äldre ID:n kan inte tolkas med dessa enkla regler.
+
+**Arbetshypotes, inte fastslagen regel:** `Avvdatum` verkar ofta sammanfalla med datumet i `Efterbild`, särskilt för `Bildanalys`. För vissa förändringsanalysobjekt ligger det i stället vid eller inom före-/efterbildsintervallet. Vi får därför inte automatiskt anta att `Avvdatum` alltid är efterbildens förvärvsdatum eller exakt avverkningstid.
+
+**Nästa verifiering:** slå upp ett representativt urval av `Forebild`/`Efterbild` mot officiell Sentinel-2-produktmetadata (acquisition time, tile/product ID), och kontrollera om före-/efterbilderna verkligen representerar oförändrat respektive förändrat tillstånd för polygonen. Först därefter kan bildparet användas som ett observerat tidsintervall i historisk kalibrering.
+
