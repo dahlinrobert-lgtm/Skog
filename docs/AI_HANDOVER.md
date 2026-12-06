@@ -1,3 +1,14 @@
+## 2026-12-06 – Lantmäteriet: bounded ephemeral read-only ZIP-adapter – MERGAD PR #1052
+
+- PR [#1052](https://github.com/dahlinrobert-lgtm/Skog/pull/1052) är mergad i `main`. Merge commit: `7080b291754b4752782909bacc20c92f113b3212`; slutlig PR-head: `acc57136697767d59c7dcc53e7232f2eb61f99b2`.
+- Adaptern `scripts/lantmateriet_bounded_readonly_download.py` är nu del av main. Standard är plan-only utan nätverksanrop; faktisk GET kräver uttryckliga flaggor, host-allowlist och en/två kommuner. Komplett STAC-inventering, exakt 290/290-kodtäckning, ZIP-asset, HTTPS, storleksgränser, byteantal och stödd SHA-256 kontrolleras. ZIP valideras med befintlig validator i temporär katalog; ingen Azure-write eller aktiv versionsändring ingår.
+- CI-fix på PR-head separerade testet för avkortad body från testet för felaktig HTTP Content-Length. Fixen ändrade testfixturen och lade till ett separat header-regressionstest; adapterimplementationen ändrades inte.
+- Post-merge CI startade: GeoPackage validation #121, Snapshot storage #870 och customer UI #1112. Vid dokumentationstillfället är alla tre fortfarande `in_progress`; merge ska inte beskrivas som bevis på att dessa post-merge-körningar passerat.
+- **Nästa steg:** invänta och verifiera samtliga tre post-merge CI-körningar. Därefter ta fram fullständig STAC-inventering med faktiska asset-hrefs, verifiera asset-host enbart från källmetadata och kör plan-only för Luleå (2580) och Boden (2582). Ingen faktisk GET före separat rättighets-, ändamåls-, dataskydds- och retentionkontroll.
+- **Avgränsning:** ingen live asset-GET, ZIP-download, Azure-write, permanent lagring, produktionsimport eller kundpublicering har utförts.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: bounded ephemeral read-only ZIP-adapter (PR under arbete)
 
 - En separat adapter `scripts/lantmateriet_bounded_readonly_download.py` är tillagd. Standardläge är plan-only utan nätverksanrop; faktisk hämtning kräver både `--download` och `--confirm-authorized-download`, explicit host-allowlist och en/två explicita kommuner.
