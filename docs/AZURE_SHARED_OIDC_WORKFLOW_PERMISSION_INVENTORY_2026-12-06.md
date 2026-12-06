@@ -1,3 +1,28 @@
+## Built-in role definition cross-check
+
+Microsoft Learn documents the following permissions for built-in `Storage Blob Data Contributor` (RoleDefinitionId `ba92f5b4-2d11-453d-a403-e96b0029c9fe`).
+
+**Actions**
+- `Microsoft.Storage/storageAccounts/blobServices/containers/delete`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/read`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/write`
+- `Microsoft.Storage/storageAccounts/blobServices/generateUserDelegationKey/action`
+
+**DataActions**
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/delete`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/move/action`
+- `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action`
+
+The published definition has no `NotActions` or `NotDataActions`. The role therefore permits more than the operations observed in the reviewed workflows: it also permits deleting containers, deleting/moving blobs, and writing container properties. At Storage Account scope, this permission surface spans containers under the account.
+
+This is Microsoft's published built-in role definition, not a separate live export of the tenant's role definition. Source: [Microsoft Learn – Azure built-in roles for Storage](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage). The actual assignment and its Storage Account scope were separately verified in the Azure export documented in PR #1010.
+
+**Implication:** do not use Storage Blob Data Contributor as the template for the Lantmäteriet container role. Derive a custom role from the operations required by the actual Lantmäteriet pipeline. Exclude container-delete and blob-delete/move if historical originals must be preserved. A role without delete still needs create-only uploads, unique names, and immutability where required; write permission alone is not append-only protection.
+
+---
+
 # Azure shared OIDC workflow permission inventory – 2026-12-06
 
 ## Scope and method
