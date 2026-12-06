@@ -1,0 +1,28 @@
+name: Lantmäteriet STAC authenticated read-only item inventory
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lantmateriet-stac-readonly-item-inventory
+  cancel-in-progress: false
+
+jobs:
+  stac-item-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read authenticated STAC items and asset metadata (read-only)
+        env:
+          LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
+          LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
+        run: python scripts/lantmateriet_stac_item_inventory.py
