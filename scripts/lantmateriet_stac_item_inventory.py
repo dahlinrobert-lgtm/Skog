@@ -4,6 +4,8 @@ import base64, json, os, sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
+from pathlib import Path
+from scripts.lantmateriet_stac_coverage_audit import audit_inventory_coverage, load_expected_municipality_codes
 from scripts.lantmateriet_stac_discovery import discover_collection_inventory
 
 CATALOG_URL = "https://api.lantmateriet.se/stac-vektor/v1"
@@ -53,6 +55,21 @@ def main():
             assets=[{k:a.get(k) for k in ("key","type","title","roles","file_size","checksum")} for a in item["assets"]]
             print(json.dumps({"item_id":item["item_id"],"collection_id":item["collection_id"],"updated":item["updated"],"assets":assets},ensure_ascii=False,sort_keys=True))
         print("ITEM_INVENTORY_END")
+        reference_path = Path(__file__).resolve().parents[1] / "data-platform/reference/municipality_codes_scb_2026.csv"
+        expected_codes = load_expected_municipality_codes(reference_path.read_text(encoding="utf-8"))
+        coverage = audit_inventory_coverage(result["items"], expected_codes)
+        print(f"EXPECTED_MUNICIPALITIES={coverage['expected_count']}")
+        print(f"OBSERVED_ITEM_COUNT={coverage['observed_item_count']}")
+        print(f"DISTINCT_VALID_CODES={coverage['distinct_valid_code_count']}")
+        print(f"COVERAGE_EXACT={str(coverage['coverage_exact']).lower()}")
+        print(f"DUPLICATE_CODES={json.dumps(coverage['duplicate_codes'])}")
+        print(f"INVALID_ITEM_IDS={json.dumps(coverage['invalid_item_ids'])}")
+        print(f"MISSING_CODES={json.dumps(coverage['missing_codes'])}")
+        print(f"UNKNOWN_CODES={json.dumps(coverage['unknown_codes'])}")
+        print(f"ASSET_COUNT={coverage['asset_count']}")
+        print(f"KNOWN_ASSET_SIZE_BYTES={coverage['known_asset_size_bytes']}")
+        print(f"ASSETS_MISSING_SIZE={coverage['assets_missing_size']}")
+        print(f"ITEMS_WITHOUT_EXACTLY_ONE_DATA_ASSET={json.dumps(coverage['items_without_exactly_one_data_asset'])}")
         print("ITEMS_READ=1")
         print("ASSET_DOWNLOADS=0")
         print("AZURE_WRITES=0")

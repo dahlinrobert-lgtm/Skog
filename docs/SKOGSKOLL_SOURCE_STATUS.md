@@ -1374,3 +1374,12 @@ PR #1027 är öppen och lägger till ett manuellt autentiserat read-only item-/a
 ## 2026-12-06 – Lantmäteriet STAC item inventory: startfel identifierat
 
 Första manuella workflowkörningen #1 ([run 47672221850](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47672221850)) nådde Python-runnern men misslyckades omedelbart med `ModuleNotFoundError: No module named 'scripts'` vid import av discovery-adaptern. Detta är ett lokalt modulstartfel, inte ett autentiserings- eller API-fel. Inga STAC-requests, itemläsningar, assetnedladdningar eller Azure-skrivningar skedde. Korrigering via modulstart och separat regressionstest finns i PR som följer.
+
+
+## 2026-12-06 – Lantmäteriet STAC: 290/290 kommunnycklar matchar SCB 2026
+
+- Workflow run [47672729812](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47672729812) lyckades på main. Komplett itempagination: 29 sidor, 290 items.
+- Read-only jämförelse av samtliga item-ID:n mot SCB-referensen `data-platform/reference/municipality_codes_scb_2026.csv` (SHA-256 för Git blob: `964256dc19025a37d9a1fcbd69218f1039a9e0c1`) gav 290 unika fyrsiffriga koder, exakt mängdmatchning, inga dubbletter, ogiltiga, saknade eller okända koder.
+- Varje item hade en `data`-asset med role `data` och känd `file:size`. Summerad metadatafilstorlek 4 077 655 370 byte. Inga assetnedladdningar eller Azure-skrivningar utfördes.
+- Item-ID tolkas nu som kommunkod endast eftersom hela mängden matchade den versionerade SCB 2026-listan exakt. Detta bevisar inte geometriinnehåll, leveransrätt eller kundvisningsrätt.
+- PR lägger till en återanvändbar auditfunktion och syntetiska tester; efter merge ska ny manuell livekörning verifiera att samma täckningssummering produceras av workflowet.

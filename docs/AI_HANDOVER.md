@@ -5506,3 +5506,13 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Orsaken var att workflowet startade filen som ett direkt script trots import från `scripts.lantmateriet_stac_discovery`. Korrigerings-PR använder modulstart `python -m scripts.lantmateriet_stac_item_inventory`, lägger till entrypointtest och inkluderar testet i GeoPackage QA-workflowets push-paths/testsvit.
 - Autentiseringsuppgifterna fanns i Actions-miljön (maskerade); denna körning bevisar varken godkänd eller nekad Lantmäteriet-åtkomst eftersom den stannade före första request.
 - Ingen itemmetadata lästes, inga assetnedladdningar och inga Azure-skrivningar utfördes. Efter merge krävs en ny manuell körning innan item-/kommuninventering kan bedömas.
+
+
+## 2026-12-06 – Lantmäteriet STAC: komplett iteminventering och kommunmängd verifierad
+
+- Manuell workflowkörning #2 [47672729812](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47672729812) på main-commit `58d8a25b500716642a37b764fcf848ee847bfc35` slutfördes med success. Autentiserad read-only pagination gav 1 collection-sida, 29 item-sidor och 290 items i collection `fastighetsindelning`.
+- Loggutdraget jämfördes read-only mot `data-platform/reference/municipality_codes_scb_2026.csv` (SCB 2026, 290 koder; fil-SHA `964256dc19025a37d9a1fcbd69218f1039a9e0c1`). Resultat: 290/290 distinkta fyrsiffriga item-ID:n, noll dubbletter, noll ogiltiga ID:n, noll saknade och noll okända kommunkoder. Matchningen avser item-ID, inte asset-titel.
+- Samtliga 290 items redovisade exakt en asset med key `data` och role `data`. Alla 290 hade filstorlek. Summerad metadatafilstorlek: 4 077 655 370 byte (cirka 3,80 GiB). Detta är summerad STAC-metadata, inte verifierad nedladdad mängd eller lagringskostnad.
+- Runnen laddade inte ned assets och skrev inte till Azure. Den visar teknisk item-/assetmetadataåtkomst och kommunnyckelmatchning; den fastställer inte rätt att ladda ned, lagra, bearbeta vidare eller visa data för kunder.
+- PR för återanvändbar SCB-täckningsaudit lägger till strikt fyrsiffrig kodläsning, mängdjämförelse, dubblett-/saknad-/okänd-/ogiltigrapportering samt assetantal och summerad känd filstorlek. Audit ska vara read-only och tom/ofullständig inventering får inte bli bevis på bortfall.
+- **Nästa steg:** granska och mergea PR:n; kör därefter det manuella item-inventory-workflowet igen så att kommunmängdsrapporten kommer direkt från samma körning och verifiera CI. Separat rättighetsgrind kvarstår innan någon ZIP-nedladdning eller kundvisning.

@@ -5142,3 +5142,11 @@ PR #1027 introducerar ett separat manuellt read-only workflow för komplett item
 ## 2026-12-06 – Lantmäteriet STAC: första item-inventory-försöket
 
 Den första manuella körningen #1 ([run 47672221850](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47672221850)) misslyckades före STAC-anrop på grund av felaktig Python-importväg (`ModuleNotFoundError: No module named 'scripts'`). Därmed finns ännu inget live itemresultat. Ingen itemmetadata lästes, inga assetfiler hämtades och ingen Azure-write utfördes. Importstarten korrigeras i separat PR och måste verifieras med ny manuell körning.
+
+
+## 2026-12-06 – Lantmäteriet STAC item inventory: SCB-täckning och assetstorlek
+
+- Liveinventering #2 gav 290 items för collection `fastighetsindelning` över 29 sidor. Samtliga item-ID:n jämfördes mot SCB 2026-referensen `data-platform/reference/municipality_codes_scb_2026.csv`.
+- Resultat från logggranskningen: 290 förväntade, 290 observerade, 290 distinkta fyrsiffriga koder; inga dubbletter, ogiltiga, saknade eller okända koder. Kommunmängden matchar exakt.
+- 290 assets totalt; en `data`-asset med role `data` per item. Alla hade `file:size`; summerad storlek 4 077 655 370 byte (metadatauppgift).
+- Detta är metadataåtkomst och metadatajämförelse. Inga ZIP-filer laddades ned, inga GeoPackage-features lästes och ingen Azure-write utfördes. Innehållsvalidering och rättigheter för kommersiell lagring/visning är separata steg.
