@@ -1,3 +1,11 @@
+## 2026-12-06 – SCB:s befintliga kommungeometrier: 2024–2026 QA
+
+- Read-only QA har nu genomförts på OneDrive-originalen `Kommun_2024.gml`, `Kommun_2025.gml` och `Kommun_2026.gml`.
+- Alla tre har 290 features, EPSG:3006, 290 unika kommunkoder med exakt mängdmatchning mot SCB 2026-korsreferensen, korrekt årsvärde, välformad XML och inga null-/tomma geometrier.
+- Ogiltiga topologier: 2024 6/290 (Leksand, Heby, Berg, Örebro, Vara, Strängnäs); 2025 1/290 (Leksand); 2026 1/290 (Leksand). Leksands självskärning ligger vid samma rapporterade koordinat i samtliga tre år.
+- 2026 är därmed den bästa aktuella basen av de undersökta årgångarna, men ska inte godkännas för produktion förrän Leksandsavvikelsen har en explicit policy. Original ska bevaras; eventuell `make_valid`-geometri blir separat härlett derivat.
+- QA-CSV:ns tidigare ERROR/0-byte-status för 2024–2026 motsäger de nu lästa råfilerna. Bevara historisk QA och dokumentera ny QA knuten till SHA-256.
+- **Nästa steg:** bedöm Leksands självskärning och gör separat licens-/villkorskontroll för SCB WFS. Därefter kan en kommungeometri-referens byggas från 2026 med original + eventuellt godkänt derivat, utan ny SCB-hämtning.
 ## 2026 års GML – read-only geometrisk QA genomförd 2026-12-06
 
 Den befintliga OneDrive-filen `raw/Kommun_2026.gml` hämtades via filanslutningen till en tillfällig analysmiljö och lästes utan att originalet ändrades.
