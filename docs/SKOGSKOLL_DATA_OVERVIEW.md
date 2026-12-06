@@ -5109,3 +5109,10 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - CI-workflow utökas så att adapter-/test-/dependencyändringar även triggar main-push-testning.
 - **Avgränsning:** detta bevisar endast lokal SDK-API-kompatibilitet. Det bevisar inte Azure Storage-serverns faktiska villkorade skrivbeteende. En isolerad Azure-testresurs får användas först efter separat uttryckligt godkännande. Containern `lantmateriet-fastighetsdata` är inte skapad; ingen Azure/RBAC/OIDC-konfiguration ändras.
 - **Nästa steg:** invänta CI för SDK-kontraktstestet; därefter ta ställning till separat godkännande för en isolerad Azure-testresurs.
+
+## CI-felsökning – PR #1018 (2026-12-06)
+
+- Lantmäteriet GeoPackage validation #64 och Snapshot storage #817 föll på samma nya test `test_installed_azure_sdk_contract`; 70 respektive 634 tester kördes och övriga testfall passerade.
+- Det konkreta felet var att testet krävde `overwrite` och `content_settings` som explicita parametrar i `BlobClient.upload_blob`. Den installerade Azure Storage Blob-SDK:n exponerar dem via `**kwargs`; metodsignaturen har `kwargs` i stället. Detta är ett felaktigt antagande i kontraktstestet, inte belägg för fel i adapterns upload-anrop.
+- Testet korrigeras till att verifiera SDK-typ och content type för `ContentSettings`, samt att upload-metoden erbjuder `**kwargs` för dess SDK-stödda upload options. Faktisk upload mot Azure är fortfarande inte testad.
+- Customer UI tests #1019 passerade. PR #1018 är fortfarande öppen och ska inte mergas förrän samtliga relevanta CI-checks passerat.
