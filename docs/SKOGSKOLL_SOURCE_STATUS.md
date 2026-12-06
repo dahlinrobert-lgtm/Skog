@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet Azure RBAC: rolltilldelning och direkt IAM-inventering verifierade
+
+Cloud Shell bekräftar customrollen `Skogsspan Lantmateriet Blob Writer` (ID `76b62011-4b1f-48f1-a03c-fa556d4a8897`) och rolltilldelningen `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2` för service principal `ef30cf06-9d72-49f9-b3f1-256882a442ba`. Tilldelningen är begränsad till containern `lantmateriet-fastighetsdata` och har ABAC condition version `2.0` som nekar `Blob.List`. En separat `az role assignment list --all` filtrerad på principal-ID returnerade endast denna tilldelning. Det verifierar direkt tilldelningsinventering i prenumerationen, men inte eventuella gruppbaserade behörigheter eller andra åtkomstmekanismer.
+
+Read-only OIDC-testet är ännu inte kört. Canary saknas och ingen blob har skrivits. Beständig syntetisk canary-write kräver uttryckligt godkännande. Efter godkännande kan workflowet testa nekad container-/bloblistning samt positiv läsning av en namngiven canary.
+
+---
+
 ## 2026-12-06 – Lantmäteriet Azure RBAC: rolltilldelning skapad
 
 Cloud Shell returnerade en lyckad role assignment: ID `1a63f1a2-ce0e-4b5f-b422-9fb8a5870eb2`, principal `ef30cf06-9d72-49f9-b3f1-256882a442ba`, custom role `76b62011-4b1f-48f1-a03c-fa556d4a8897`, exakt scope `.../containers/lantmateriet-fastighetsdata` och ABAC condition version `2.0` som nekar `Blob.List`. Detta verifierar att Azure accepterade tilldelningen. Den separata listinventeringen av andra/ärvda behörigheter återstår eftersom `az role assignment list --all` kombinerades med `--scope` och CLI avvisade den kombinationen.
