@@ -1,0 +1,179 @@
+"""One-shot, explicitly confirmed Lantmäteriet pilot download for two municipalities.
+
+The command performs a fresh authenticated STAC inventory, builds the bounded
+plan in memory, downloads only municipalities 2580 and 2582 from the allowlisted
+host, validates both ZIP/GeoPackage packages, and removes all downloaded bytes
+when the process exits. It never writes artifacts, logs asset URLs, or writes
+to Azure.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any, Callable
+
+from scripts.lantmateriet_bounded_readonly_download import (
+    DEFAULT_MAX_PACKAGE_BYTES,
+    DEFAULT_MAX_TOTAL_BYTES,
+    build_download_plan,
+    execute_ephemeral_download_plan,
+)
+from scripts.lantmateriet_stac_coverage_audit import load_expected_municipality_codes
+from scripts.lantmateriet_stac_discovery import discover_collection_inventory
+from scripts.lantmateriet_stac_item_inventory import (
+    CATALOG_URL,
+    COLLECTION_ID,
+    COLLECTION_TITLE,
+    make_requester,
+)
+
+SELECTED_CODES = ["2580", "2582"]
+ALLOWED_HOSTS = {"dl1.lantmateriet.se"}
+REFERENCE_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "data-platform/reference/municipality_codes_scb_2026.csv"
+)
+
+
+def _safe_validation_summary(value: dict[str, Any]) -> dict[str, Any]:
+    """Keep useful QA counts while excluding local paths and arbitrary strings."""
+    layers = value.get("layers")
+    safe_layers = {}
+    if isinstance(layers, dict):
+        for name, layer in layers.items():
+            if isinstance(name, str) and isinstance(layer, dict):
+                safe_layers[name] = {
+                    key: layer.get(key)
+                    for key in ("data_type", "feature_count", "geometry_type", "srs_id")
+                }
+    relation = value.get("outrett_relation")
+    safe_relation = {}
+    if isinstance(relation, dict):
+        safe_relation = {
+            key: relation.get(key)
+            for key in (
+                "info_count",
+                "linked_info_count",
+                "orphan_info_count",
+                "null_reference_polygon_count",
+                "outrett_polygon_count",
+                "unlinked_outrett_polygon_count",
+            )
+        }
+    return {
+        "status": value.get("status"),
+        "sqlite_integrity": value.get("sqlite_integrity"),
+        "schema_version": value.get("schema_version"),
+        "layer_count": value.get("layer_count"),
+        "total_layer_rows": value.get("total_layer_rows"),
+        "layers": safe_layers,
+        "outrett_relation": safe_relation,
+        "geometry_validity_checked": value.get("geometry_validity_checked"),
+        "import_performed": value.get("import_performed"),
+        "publication_performed": value.get("publication_performed"),
+    }
+
+
+def run_confirmed_pilot(
+    *,
+    request_json: Callable[[str], dict[str, Any]] | None = None,
+    validator: Callable[[Path], dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    if request_json is None:
+        request_json = make_requester()
+    inventory = discover_collection_inventory(
+        catalog_url=CATALOG_URL,
+        collection_title=COLLECTION_TITLE,
+        collection_id=COLLECTION_ID,
+        request_json=request_json,
+    )
+    expected_codes = load_expected_municipality_codes(
+        REFERENCE_PATH.read_text(encoding="utf-8")
+    )
+    plan = build_download_plan(
+        inventory,
+        expected_codes=expected_codes,
+        selected_codes=SELECTED_CODES,
+        allowed_hosts=ALLOWED_HOSTS,
+        max_package_bytes=DEFAULT_MAX_PACKAGE_BYTES,
+        max_total_bytes=DEFAULT_MAX_TOTAL_BYTES,
+    )
+    if [entry["municipality_code"] for entry in plan] != SELECTED_CODES:
+        raise RuntimeError("fresh STAC plan did not contain exactly the two approved pilot municipalities")
+
+    with tempfile.TemporaryDirectory(prefix="skog-lm-pilot-") as temp:
+        results = execute_ephemeral_download_plan(
+            plan,
+            destination=Path(temp),
+            max_package_bytes=DEFAULT_MAX_PACKAGE_BYTES,
+            validator=validator if validator is not None else None,
+        )
+        summaries = []
+        for result in results:
+            validation = _safe_validation_summary(result["validation"])
+            if validation["status"] != "complete":
+                raise RuntimeError("GeoPackage validation did not complete")
+            summaries.append({
+                "municipality_code": result["municipality_code"],
+                "item_id": result["item_id"],
+                "bytes": result["bytes"],
+                "sha256_local": result["sha256"],
+                "sha256_source_checksum_available": bool(
+                    next(
+                        item["expected_sha256"]
+                        for item in plan
+                        if item["municipality_code"] == result["municipality_code"]
+                    )
+                ),
+                "validation": validation,
+            })
+    return {
+        "status": "complete_read_only_ephemeral_validation",
+        "municipalities": SELECTED_CODES,
+        "packages": summaries,
+        "persistent_files": 0,
+        "azure_writes": 0,
+        "active_versions_changed": 0,
+        "asset_urls_logged": 0,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--confirm-authorized-download",
+        action="store_true",
+        help="Explicitly authorize this one-time GET of Luleå 2580 and Boden 2582",
+    )
+    args = parser.parse_args(argv)
+    if not args.confirm_authorized_download:
+        print(json.dumps({
+            "status": "not_started",
+            "reason": "explicit --confirm-authorized-download is required",
+            "network_requests": 0,
+            "asset_downloads": 0,
+            "azure_writes": 0,
+        }, ensure_ascii=False))
+        return 0
+    try:
+        result = run_confirmed_pilot()
+        print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+        return 0
+    except Exception as exc:
+        # Deliberately omit exception text: HTTP/client errors can contain signed
+        # asset URLs or other request details.
+        print(json.dumps({
+            "status": "failed_closed",
+            "error_type": type(exc).__name__,
+            "asset_urls_logged": 0,
+            "azure_writes": 0,
+        }, ensure_ascii=False), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
