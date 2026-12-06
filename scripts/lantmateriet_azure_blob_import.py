@@ -87,7 +87,7 @@ def upload_file_create_only(
                 stream,
                 overwrite=False,
                 metadata=safe_metadata,
-                content_settings={"content_type": content_type},
+                content_settings=_content_settings(content_type),
             )
         return True
     except Exception as error:
@@ -180,7 +180,7 @@ def publish_delivery(
                 "sha256": manifest_sha,
                 "bytes": str(len(raw_manifest)),
             },
-            content_settings={"content_type": "application/json"},
+            content_settings=_content_settings("application/json"),
         )
         manifest_created = True
     except Exception as error:
