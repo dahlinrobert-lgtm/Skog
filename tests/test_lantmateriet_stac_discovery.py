@@ -61,6 +61,18 @@ class StacDiscoveryTests(unittest.TestCase):
             **kwargs,
         )
 
+    def test_explicit_collection_id_selects_collection_with_different_title(self):
+        docs = self.base_documents()
+        docs[ROOT + "/collections"]["collections"][0]["title"] = "Fastighetsindelning"
+        result = discover_collection_inventory(
+            catalog_url=ROOT,
+            collection_title="Fastighetsindelning Nedladdning, vektor",
+            collection_id="fastighetsindelning-2026.12",
+            request_json=self.make_requester(docs),
+        )
+        self.assertEqual(result["collection_id"], "fastighetsindelning-2026.12")
+        self.assertEqual(result["item_count"], 1)
+
     def test_exact_collection_and_complete_item_inventory(self):
         result = self.discover(self.base_documents())
         self.assertEqual(result["status"], "complete")
