@@ -5116,3 +5116,9 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Det konkreta felet var att testet krävde `overwrite` och `content_settings` som explicita parametrar i `BlobClient.upload_blob`. Den installerade Azure Storage Blob-SDK:n exponerar dem via `**kwargs`; metodsignaturen har `kwargs` i stället. Detta är ett felaktigt antagande i kontraktstestet, inte belägg för fel i adapterns upload-anrop.
 - Testet korrigeras till att verifiera SDK-typ och content type för `ContentSettings`, samt att upload-metoden erbjuder `**kwargs` för dess SDK-stödda upload options. Faktisk upload mot Azure är fortfarande inte testad.
 - Customer UI tests #1019 passerade. PR #1018 är fortfarande öppen och ska inte mergas förrän samtliga relevanta CI-checks passerat.
+
+## 2026-12-06 – Lantmäteriet: status efter PR #1018 och nästa STAC-steg
+
+PR #1018 är mergad och dess tre post-merge-kontroller är gröna: Lantmäteriet GeoPackage validation #67, Snapshot storage #820 och Customer UI #1022. Azure SDK-kontraktet är verifierat offline; Azure Storage-serverns faktiska villkorade skrivning är inte testad.
+
+Nästa utvecklingssteg är en read-only STAC-inventering som följer hela paginationkedjan och bevarar collection-, item- och assetmetadata. Collection-ID, item-ID till kommunkod och ZIP-asset måste fastställas från den behöriga produktionskatalogen innan nedladdningslogik aktiveras. Ofullständig katalog-/paginering får aldrig användas som kommuninventering eller som bevis för borttagna kommunpaket. Ingen nedladdning, Azure-write, schemaläggning eller kundvisning ingår i denna fas.
