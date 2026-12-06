@@ -1,3 +1,11 @@
+## 2026-12-06 – Lantmäteriet: avgränsad read-only ZIP-adapter (PR under arbete)
+
+En ny `scripts/lantmateriet_bounded_readonly_download.py` finns på separat branch. Den tar komplett STAC discovery JSON, kräver exakt 290/290 kommunkodstäckning, väljer uttryckligen en eller två kommuner, en enda ZIP-dataasset per kommun, explicit HTTPS-host allowlist och bytegränser (64 MiB per paket/128 MiB totalt). Default är plan-only utan nätverksanrop. GET kräver explicit `--download --confirm-authorized-download`. Nedladdade filer valideras av befintlig GeoPackage-validator i temporär katalog och tas bort vid processens slut. Inga Azure writes eller aktiva versioner ändras.
+
+Syntetiska regressionstester och CI-koppling är tillagda men ännu ej verifierade. Asset-host är inte fastställd i denna kodgranskning och får inte gissas. Kommersiell rätt, ändamål, retention och dataskydd måste fortsatt godkännas separat innan faktisk GET.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: nationell release kopplad till inventory-envelope – PR #1047 mergad
 
 PR [#1047](https://github.com/dahlinrobert-lgtm/Skog/pull/1047) är mergad i `main` (merge commit `51b171bc1bca5f9c179b2379b323aa7178bb737f`; head `8116729eb2c88738b58f6c1a7c843380f31e7b93`). `NationalReleaseStore.publish()` tar nu ett SHA-256-validerat inventory-envelope och härleder kommunmedlemskap/digest från detta. Hela envelopet bevaras i release-manifestet och kontrolleras vid readback. JSON-filerna skrivs och hashverifieras över exakt samma kanoniska bytes utan suffixbytes.

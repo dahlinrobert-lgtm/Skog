@@ -1,3 +1,13 @@
+## 2026-12-06 – Lantmäteriet: bounded ephemeral read-only ZIP-adapter (PR under arbete)
+
+- En separat adapter `scripts/lantmateriet_bounded_readonly_download.py` är tillagd. Standardläge är plan-only utan nätverksanrop; faktisk hämtning kräver både `--download` och `--confirm-authorized-download`, explicit host-allowlist och en/två explicita kommuner.
+- Adaptern kräver komplett STAC-inventering och exakt 290/290-kodtäckning mot SCB-registret, exakt en ZIP-dataasset per vald kommun, känd positiv storlek, HTTPS och storleksgränser (64 MiB/paket, 128 MiB totalt som standard). Den verifierar byteantal och stödd SHA-256-checksumma.
+- ZIP-filer hämtas endast till temporär katalog, valideras med befintlig `validate_archive()` och raderas vid processens slut. Ingen Azure-write, permanent lagring, publicering eller aktiv versionsändring ingår.
+- Syntetiska tester har lagts till och kopplats till GeoPackage CI; de har ännu inte körts på denna PR-head.
+- **Nästa steg:** verifiera CI; använd därefter endast plan-only mot fullständig sparad STAC-discovery JSON. Identifiera och verifiera asset-host från faktisk STAC-data innan någon GET. Rättighets-/GDPR-/retentiongrind måste godkännas separat före faktisk nedladdning.
+
+---
+
 ## 2026-12-06 – Lantmäteriet: nationell release kopplad till validerat inventory-envelope – MERGAD PR #1047
 
 - PR [#1047](https://github.com/dahlinrobert-lgtm/Skog/pull/1047) är mergad i `main`. Merge commit: `51b171bc1bca5f9c179b2379b323aa7178bb737f`; slutlig PR-head: `8116729eb2c88738b58f6c1a7c843380f31e7b93`.
