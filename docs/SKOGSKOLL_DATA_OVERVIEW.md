@@ -5060,3 +5060,12 @@ Read-only resolver finns i scripts/resolve_lantmateriet_property.py. Den använd
 Den tidigare formuleringen att containern redan är provisionerad var felaktig. Den auktoritativa portalinventeringen i `docs/LANTMATERIET_AZURE_CONTAINER_INVENTORY_2026-12-06.md` visar nio containrar och ingen `lantmateriet-fastighetsdata`. Även `docs/LANTMATERIET_AZURE_CONTAINER_DESIGN_2026-12-06.md` anger uttryckligen att containern är föreslagen och inte skapad.
 
 Följaktligen är custom-rollen i `azure/roles/lantmateriet-blob-writer-role.json` endast en rollspecifikation. Den får inte tilldelas innan containern har skapats som en separat, uttryckligen godkänd infrastrukturåtgärd. Importworkflow ska inte skapa containern och ska fail-closed om den saknas. Ingen Azure-resurs eller RBAC-tilldelning ändras genom denna dokumentationskorrigering.
+
+
+## 2026-12-06 – Lantmäteriet create-only Blob-importadapter (lokal referensimplementation)
+
+Ny adapter i `scripts/lantmateriet_azure_blob_import.py` tar emot en redan validerad leveranskatalog och en injicerad Blob-containerklient. Den skapar ingen Azure-anslutning och innehåller ingen credential-hantering. Den kräver komplett manifest, matchande leverans-ID, exakt fillista, storlek och SHA-256; laddar upp paket med `overwrite=False`; accepterar 409/412 endast när befintlig metadata och nedladdat innehåll matchar; och skriver leveransmanifest sist. Den har ingen container-listning, container creation, delete eller overwrite-fallback.
+
+Syntetiska tester finns i `tests/test_lantmateriet_azure_blob_import.py` och har kopplats till `.github/workflows/lantmateriet-gpkg-tests.yml`. Testerna körs i CI efter PR-merge/push enligt workflow-trigger. Ingen körning mot Azure är utförd. Modulen är inte produktionsansluten.
+
+**Nästa steg:** granska CI-resultatet; därefter verifiera adapteranrop mot installerad Azure SDK-version med en isolerad testresurs först efter separat godkännande. Containern `lantmateriet-fastighetsdata` är fortfarande inte skapad. Ingen Azure-resurs, roll, RBAC-tilldelning, OIDC-credential, GitHub secret eller befintlig produktionsworkflow ändras i denna implementation.
