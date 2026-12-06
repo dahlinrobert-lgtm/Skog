@@ -10,9 +10,8 @@ on:
         default: false
       probe_blob_name:
         description: Optional existing synthetic canary blob under __permission_probe__/ to verify positive blob read
-        required: false
+        required: true
         type: string
-        default: ""
 
 permissions:
   contents: read
@@ -138,8 +137,7 @@ jobs:
           fi
           echo "Expected denial for blob listing outside the assigned container."
 
-      - name: Optionally verify read of a known synthetic canary
-        if: ${{ inputs.probe_blob_name != '' }}
+      - name: Verify read of a known synthetic canary
         shell: bash
         run: |
           set -euo pipefail
@@ -158,7 +156,3 @@ jobs:
             --no-progress
           sha256sum "$destination"
           echo "Read of the named synthetic canary succeeded; no Azure object was modified."
-
-      - name: Report skipped positive read probe when no canary was supplied
-        if: ${{ inputs.probe_blob_name == '' }}
-        run: echo "Positive blob-read probe skipped: no synthetic canary exists or was supplied. No write operation is performed by this workflow."
