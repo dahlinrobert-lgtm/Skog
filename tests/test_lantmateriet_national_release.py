@@ -52,6 +52,9 @@ class NationalReleaseTests(unittest.TestCase):
         result = self.national.publish(
             release_id="release-1", inventory_envelope=self.envelope
         )
+        pointer_bytes = (self.root / "national" / "active.json").read_bytes()
+        self.assertTrue(pointer_bytes.endswith(b"\\n"))
+        self.assertNotIn(b"\\\\n", pointer_bytes)
         self.assertEqual(self.national.current(), result)
         self.assertEqual(
             [m["municipality_code"] for m in result["members"]],
