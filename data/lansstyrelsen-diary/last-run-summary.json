@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-06T13:24:14.882202+00:00",
+  "observed_at": "2026-12-06T13:35:05.303089+00:00",
   "diary": "Alla län",
   "counties": [
     "Länsstyrelsen i Blekinge län",
@@ -30,14 +30,14 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 141
+      "unique_records": 132
     },
     {
       "county": "Länsstyrelsen i Dalarnas län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 136
+      "unique_records": 150
     },
     {
       "county": "Länsstyrelsen i Gotlands län",
@@ -51,49 +51,49 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 136
+      "unique_records": 135
     },
     {
       "county": "Länsstyrelsen i Hallands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 74
+      "unique_records": 76
     },
     {
       "county": "Länsstyrelsen i Jämtlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 104
+      "unique_records": 101
     },
     {
       "county": "Länsstyrelsen i Jönköpings län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 181
+      "unique_records": 180
     },
     {
       "county": "Länsstyrelsen i Kalmar län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 187
+      "unique_records": 191
     },
     {
       "county": "Länsstyrelsen i Kronobergs län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 128
+      "unique_records": 125
     },
     {
       "county": "Länsstyrelsen i Norrbottens län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 169
+      "unique_records": 190
     },
     {
       "county": "Länsstyrelsen i Skåne län",
@@ -121,28 +121,28 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 73
+      "unique_records": 70
     },
     {
       "county": "Länsstyrelsen i Värmlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 137
+      "unique_records": 134
     },
     {
       "county": "Länsstyrelsen i Västerbottens län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 149
+      "unique_records": 136
     },
     {
       "county": "Länsstyrelsen i Västernorrlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 109
+      "unique_records": 142
     },
     {
       "county": "Länsstyrelsen i Västmanlands län",
@@ -163,14 +163,14 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 88
+      "unique_records": 92
     },
     {
       "county": "Länsstyrelsen i Östergötlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 133
+      "unique_records": 145
     }
   ],
   "query_count": 42,
@@ -180,18 +180,18 @@
     "vattenverksamhet"
   ],
   "request_ok": true,
-  "extracted_count": 3348,
-  "reported_total_results": 3348,
+  "extracted_count": 3402,
+  "reported_total_results": 3402,
   "total_reconciled": true,
   "pagination": {
     "pages_read": 96,
     "has_next_page": false
   },
-  "state_record_count_before": 4096,
-  "state_record_count_after": 4118,
-  "first_seen_events": 22,
-  "changed_events": 38,
-  "observation_events": 3288,
+  "state_record_count_before": 4118,
+  "state_record_count_after": 4123,
+  "first_seen_events": 5,
+  "changed_events": 2,
+  "observation_events": 3395,
   "invalid_or_duplicate_records": 0,
   "absent_ids_interpreted_as_removed": false,
   "note": "Records absent from a search are not marked removed: they may not match the current search phrase or may be outside the source's current result window."
