@@ -1,3 +1,7 @@
+## 2026-12-07 – Sentinel-referens: observerade datumfält i Gräsmyr-snapshot
+
+`data/completed_latest.json` från 2026-12-02 innehåller 1 631 objekt inom Gräsmyr 10 km. Samtliga har `Avvdatum` som epoch-millisekunder; `KallaDatum` förekommer i fem kategorier. `Forebild` och `Efterbild` är ifyllda för 1 621 objekt vardera. Året i `Avvdatum` skiljer sig från `Arendear` i 1 380 fall (84,61 %), så dessa fält får inte behandlas som samma tidsuppgift. Fältens officiella semantik, tidszon och datumprecision är inte verifierade. Urvalet är en lokal pilot, inte nationell täckning. Se [referensdataaudit](SENTINEL_REFERENCE_DATA_AUDIT_2026-12-07.md).
+
 ## 2026-12-06 – Lantmäteriet: avgränsad pilotrunner för Luleå/Boden (PR #1061)
 
 - PR [#1061](https://github.com/dahlinrobert-lgtm/Skog/pull/1061) är mergad i `main` (merge commit `fff0d7a92350530a860575a93c757166e5211fc0`). Ett separat manuellt GitHub Actions-workflow finns för engångshämtning av kommun 2580 och 2582. Det befintliga STAC inventory-workflowet förblir metadata/plan-only.
