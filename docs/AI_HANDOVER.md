@@ -6049,3 +6049,13 @@ Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad för�
 - Loggen visar att JSON-rapporten skrevs ut, men artifact-steget hittade ingen fil. Orsaken är felaktigt escape-tecken i workflowens artifact-sökväg; `if-no-files-found: warn` dolde felet och körningen blev ändå grön.
 - Säkerhetsräknare i rapporten var noll för asset-länkar, asset-GET, quicklooks, rasteranrop och Azure-skrivningar.
 - **Nästa steg:** korrigera artifact-sökvägen, gör utebliven rapport till hårt fel, validera rapportens fem poster och nollvärden före uppladdning. Därefter undersöks STAC-queryables och identifierarnas tids-/tile-semantik innan en bredare metadatafråga utformas. Ingen rasterhämtning eller Azure-write.
+
+## 2026-12-07 – Sentinel: separat STAC-queryables-diagnostik på PR-branch
+
+- Aktuell main kontrollerades före arbetet: AI_HANDOVER blob `2e10c2ef457e0c80a7f3d93734b2ed46d7c06d66`, SOURCE_STATUS `f04932b6d6344dcaf84b239a82174e97cb4aa213`, DATA_OVERVIEW `6fe0e13a1d5126d04b4dac3017edc2e6d279f518`.
+- Branch `feat/sentinel-stac-queryables-diagnostic` innehåller ett separat manuellt metadataworkflow och en read-only Python-probe. Den gör exakt fem GET-förfrågningar mot fast allowlist: STAC root, L1C collection + queryables och L2A collection + queryables. Redirects följs inte.
+- Proben sparar råa JSON-svar per endpoint och en rapport som visar fältförekomst separat per collection, inklusive `s2:mgrs_tile`, `grid:code`, `datetime`, `platform`, `product:type` och `processing:level`.
+- Offline-tester täcker endpoint-allowlist, schemaformer, separata collectionfält, fem GET och redirectskydd. Workflow kräver manuell `confirm_metadata_diagnostic=true`, kör offline-tester först och laddar upp run-unikt artifact.
+- Säkerhetsgräns: inga item-sökningar, asset-URL:er, quicklooks, raster, pixelåtkomst eller Azure-skrivningar. Inga secrets behövs.
+- **Status:** implementation skapad på PR-branch; CI och livekörning återstår. Ingen queryables-JSON har ännu hämtats. De fem historiska referenserna förblir `unresolved`.
+- **Nästa steg:** granska och kör offline-PR-tester. Efter merge startas workflowet manuellt med `confirm_metadata_diagnostic=true`; granska artifactens råscheman. Först därefter utformas en separat, begränsad datum-bred item-metadatafråga utifrån faktiskt queryable-fält.

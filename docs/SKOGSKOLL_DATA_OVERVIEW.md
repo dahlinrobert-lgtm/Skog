@@ -5424,3 +5424,11 @@ Föreslagen modell: en eller flera giltiga Sentinel-observationer före möjlig 
 - Loggen visar att JSON-rapporten skrevs ut, men artifact-steget hittade ingen fil. Orsaken är felaktigt escape-tecken i workflowens artifact-sökväg; `if-no-files-found: warn` dolde felet och körningen blev ändå grön.
 - Säkerhetsräknare i rapporten var noll för asset-länkar, asset-GET, quicklooks, rasteranrop och Azure-skrivningar.
 - **Nästa steg:** korrigera artifact-sökvägen, gör utebliven rapport till hårt fel, validera rapportens fem poster och nollvärden före uppladdning. Därefter undersöks STAC-queryables och identifierarnas tids-/tile-semantik innan en bredare metadatafråga utformas. Ingen rasterhämtning eller Azure-write.
+
+## Sentinel – read-only STAC queryables-diagnostik (2026-12-07)
+
+En separat PR-branch `feat/sentinel-stac-queryables-diagnostic` innehåller en metadata-probe för STAC root, Sentinel-2 L1C/L2A collectionmetadata och respektive queryables-schema. Den gör endast fem fasta GET-anrop och följer inga redirects. Råa JSON-svar sparas som separata filer i ett run-unikt artifact. Rapporten redovisar fältförekomst per collection för `s2:mgrs_tile`, `grid:code`, `datetime`, `platform`, `product:type` och `processing:level`.
+
+Proben gör inga item-sökningar och läser inte assets, thumbnails, quicklooks eller raster. Inga Azure-skrivningar eller pixelanalyser görs. Workflowet är manuellt och kräver `confirm_metadata_diagnostic=true`; offline-säkerhetstester körs först.
+
+**Status:** kod och workflow skapade på PR-branch; CI och live schemahämtning återstår. Inga queryables-fält är ännu verifierade från live-schema. Historiska bildreferenser förblir `unresolved` tills oberoende Item-ID-, tids- och geospatial verifiering är klar.
