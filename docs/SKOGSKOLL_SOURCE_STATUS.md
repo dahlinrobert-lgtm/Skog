@@ -1,3 +1,7 @@
+## 2026-12-07 – Sentinel: live queryables inventory verifierad
+
+Manuell workflow [#47890404961](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47890404961) passerade helt. Alla fem fasta metadataendpoints svarade HTTP 200; rapporten är `complete`. Artifact ID `16091726268` innehåller råa JSON-svar och rapport. Båda L1C/L2A-schemana deklarerar `grid:code`, `datetime`, `platform`, `product:type`; `s2:mgrs_tile` och `processing:level` saknas som deklarerade queryables. L1C grid code hänvisar till Grid extension; L2A regex kräver kodformat med bindestreck. Tidigare filter i historiska proben är därmed inte schema-giltigt. Ingen item-sökning, asset-/quicklook-/rasterhämtning eller Azure-write utfördes (samtliga säkerhetsräknare noll). Historiska referenser kvarstår `unresolved`. Nästa steg är att belägga MGRS-tile till `grid:code`-format/mappning innan en ny separat item-metadatafråga skapas.
+
 ## 2026-12-07 – Sentinel: live historisk STAC-probe #7 verifierad; nollträffar ännu ej tolkade som frånvaro
 
 PR [#1088](https://github.com/dahlinrobert-lgtm/Skog/pull/1088) är mergad i `main` (merge commit `cefa442237ddce1b71ac62176d1b98d52eed96e3`). Korrigeringen av artifact-sökvägen och strikt validering verifierades i manuell workflow-körning [#47886494603](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47886494603). Offline-test och live metadata-probe passerade; valideringssteget passerade och artifact `sentinel-historical-stac-metadata` (ID `16089087397`) finns uppladdad.
