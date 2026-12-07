@@ -1,3 +1,12 @@
+## 2026-12-07 – Sentinel: grid-code metadatajämförelse livekörd (#2)
+
+Manuell workflow [#47893740200](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47893740200) på main-commit `8002c53c140733b96ca053a9ffd28f833577f01f` avslutades `completed/success`. Offline-tester, live metadatajämförelse, rapportvalidering och artifact-uppladdning passerade. Artifact ID `16093946365`, 141 210 byte, SHA-256 `2c74e337076c1ea4bd8937a46a9637b55da4194b47256113d171d99a950b126c`; rapportstatus `complete`, 5 referenser, 20 logiska frågor och 24 faktiska HTTP-anrop.
+
+Korrigerat `grid:code`-filter gav en kandidat per referens och collection: `MGRS-33VWK` för den första referensen och `MGRS-34VDR` för de övriga fyra. Kandidaterna återfinns inte i datum-breda resultat, eftersom samtliga datum-breda svar nådde limit 100 och markerades potentiellt trunkerade. Detta är skäl att inte använda datum-resultatens första 100 som fullständig jämförelse.
+
+Samtliga fem historiska källreferenser kvarstår `unresolved`. Nästa steg är oberoende kontroll av Item-ID mot råreferensens identifierarformat, acquisition datetime mot den tidsstämpel som faktiskt avses i råreferensen, samt geometrisk täckning mot ursprungspolygonerna. En kandidat med matchande grid code och datum är inte i sig verifierad.
+
+Säkerhetsräknare är noll för asset links/GET, quicklooks, raster, redirects och Azure writes. Endast whitelistad metadata, bbox och geometri hämtades.
 ## 2026-12-07 – Lantmäteriet: preflight för tvåkommunerspilot
 
 Riktad CI efter PR #1096 är verifierad via workflow #141 (completed/success). En separat preflight-granskning har nu gjorts av den manuella piloten för kommun 2580 och 2582.
