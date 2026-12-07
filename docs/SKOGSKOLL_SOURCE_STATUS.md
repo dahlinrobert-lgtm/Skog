@@ -1868,3 +1868,11 @@ En separat PR-branch inför begränsade 429-återförsök (max två efter först
 
 **Nästa steg:** verifiera PR-kontrollerna på exakt head SHA, mergea först därefter och kör sedan den manuella diagnostiken igen.
 
+## 2026-12-07 – Sentinel queryables: partielltålig diagnostik mergad
+
+PR [#1092](https://github.com/dahlinrobert-lgtm/Skog/pull/1092) är mergad i main (merge commit `306447721427656c0186b5de2252f63f393967af`). Kontroller på PR-head passerade: `offline-tests`, `test` och `customer-ui-tests`. Det manuella jobbet `metadata-diagnostic` var `skipped`, enligt avsikt för en PR-körning.
+
+Proben har begränsade 429-återförsök, hantering av `Retry-After` med 30 sekunders tak, löpande skrivning av lyckade råsvar och statusrapport samt fortsatt insamling vid timeout/HTTP-fel. Partiella resultat märks `partial` och ska inte tolkas som komplett schema. Säkerhetsgränsen är oförändrad: fem fasta metadata-GET utan redirects, item-sökningar, assets, quicklooks, raster eller Azure-skrivningar.
+
+**Nästa steg:** starta manuellt [workflowet](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/sentinel-stac-queryables-diagnostic.yml) med `confirm_metadata_diagnostic=true` och granska råa L1C/L2A JSON samt rapportartifact. Ingen live queryables-hämtning är ännu verifierad. De fem historiska bildreferenserna kvarstår som `unresolved`.
+

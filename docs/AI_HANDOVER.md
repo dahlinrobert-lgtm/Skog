@@ -6080,3 +6080,12 @@ Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad för�
 - **Status:** kod, tester och dokumentationsändringar ligger på PR-branch; CI har ännu inte verifierats. Ingen ny livekörning har startats. De fem historiska bildreferenserna förblir `unresolved`.
 - **Nästa steg:** invänta gröna offline-/repo-kontroller på exakt PR-head. Efter merge körs den manuella diagnostiken igen; granska artifact även om körningen blir partiell. Ingen bredare item-fråga innan kompletta queryables-scheman finns.
 
+## 2026-12-07 – Sentinel queryables: robust partiell diagnostik mergad
+
+- PR [#1092](https://github.com/dahlinrobert-lgtm/Skog/pull/1092) är mergad i main. Merge commit: `306447721427656c0186b5de2252f63f393967af`; PR-head: `3d5af5fb0b488426aa18ce8b70eac3c2d15a383b`.
+- Kontroller på exakt PR-head: `offline-tests`, `test` och `customer-ui-tests` passerade. `metadata-diagnostic` var korrekt `skipped` eftersom PR-körningen inte var manuell bekräftad dispatch.
+- Proben hanterar nu HTTP 429 med högst två återförsök efter första försöket, begränsad `Retry-After` (max 30 sekunder) och begränsad reservfördröjning. Varje lyckat råsvar och statusrapport skrivs löpande; övriga endpoints behandlas även vid fel. Ofullständig körning markeras `partial` och ger felkod 2.
+- Säkerhetsgränsen är oförändrad: fem fasta metadata-GET, inga redirects, item-sökningar, assets, quicklooks, raster eller Azure-skrivningar.
+- **Nästa steg:** kör manuellt workflowet [Sentinel – STAC queryables schema diagnostic](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/sentinel-stac-queryables-diagnostic.yml) med `confirm_metadata_diagnostic=true`. Granska artifact även om körningen blir partiell. Utforma ingen item-sökning innan L1C/L2A queryables-scheman är kompletta och fälten verifierade.
+- De fem historiska bildreferenserna förblir `unresolved`; ingen live queryables-artifact eller historisk referensmatchning är ännu verifierad.
+
