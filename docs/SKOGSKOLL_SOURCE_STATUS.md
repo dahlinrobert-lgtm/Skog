@@ -1,3 +1,24 @@
+## 2026-12-07 – Lantmäteriet: tvåkommuners livepilot verifierad
+
+Manuell körning [#47895316699](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47895316699) på `main` (commit `0ea08cc93d129d524c02db62a20ac6ce73440aa6`) avslutades `completed/success` 2026-12-07 18:52 UTC. Jobbet `bounded-read-only-download` och samtliga steg passerade. Runnerns rapportstatus är `complete_read_only_ephemeral_validation`.
+
+Färsk STAC-inventering och GET omfattade exakt Luleå 2580 och Boden 2582. Båda ZIP-/GeoPackage-paketen validerades fullständigt på strukturell nivå:
+
+| Kommun | Byte | Lager | Rader totalt | SQLite | Lokal SHA-256 |
+|---|---:|---:|---:|---|---|
+| Luleå 2580 | 28 042 797 | 7 | 208 945 | ok | `fec9b3c66d5ffd2338ca679c1190f33440c181812fc149c3b6d2bf98c3e36d41` |
+| Boden 2582 | 16 967 307 | 7 | 113 839 | ok | `4a213d02ca3bc10fb8e0d6bb0147ae943a70e940e52b617a7ded88c01ba04626` |
+
+Båda har geografiska lager med SRS ID 3006. Relationskontrollen redovisar 0 orphan-info och 0 unlinked polygons per kommun. Källchecksumma fanns inte publicerad i STAC för paketen; endast lokal SHA-256 kunde beräknas. Geometrisk/topologisk giltighet testades inte (`geometry_validity_checked=false`). Ingen import eller publicering skedde.
+
+Skyddsräknare: 0 beständiga filer, 0 Azure writes, 0 ändrade aktiva versioner, 0 loggade asset-URL:er. Inget artifact skapades; nedladdade data hanterades temporärt och katalogen städades vid processens slut.
+
+**Status:** livehämtning och strukturell QA är verifierat framgångsrik för båda kommunerna. Geometrisk QA, import, beständig lagring och kundpublicering återstår och kräver separata bedömningar/godkännanden.
+
+**Nästa steg:** utför separat geometri-/topologi-QA på kontrollerade arbetskopior. Bevara källpaketen oförändrade; dra ingen slutsats om geometriernas giltighet utifrån att SQLite-integriteten är `ok`.
+
+---
+
 ## 2026-12-07 – Sentinel: grid-code metadatajämförelse livekörd (#2)
 
 Manuell workflow [#47893740200](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47893740200) på main-commit `8002c53c140733b96ca053a9ffd28f833577f01f` avslutades `completed/success`. Offline-tester, live metadatajämförelse, rapportvalidering och artifact-uppladdning passerade. Artifact ID `16093946365`, 141 210 byte, SHA-256 `2c74e337076c1ea4bd8937a46a9637b55da4194b47256113d171d99a950b126c`; rapportstatus `complete`, 5 referenser, 20 logiska frågor och 24 faktiska HTTP-anrop.
