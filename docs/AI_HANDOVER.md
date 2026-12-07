@@ -1,3 +1,11 @@
+## 2026-12-07 – Lantmäteriet: säker fasdiagnostik för bekräftad pilot (PR under validering)
+
+- Separat branch `fix/lantmateriet-pilot-safe-http-diagnostics` tillför säker HTTP-diagnostik i `scripts/lantmateriet_confirmed_pilot_download.py`.
+- HTTP-fel från STAC-inventeringen rapporteras som `phase=stac_inventory`; asset-GET rapporteras som `phase=asset_download` med kommun-ID; HTTP-fel under GeoPackage-validering rapporteras separat som `phase=geopackage_validation` med kommun-ID. Endast numerisk HTTP-statuskod, fast fasetikett och vid behov fyrsiffrigt pilotkommun-ID exponeras.
+- HTTP-undantagets text, URL, headers, body och signerade parametrar serialiseras inte. Fel fortsätter att fail-closed ge exit code 2. Tempkatalogen är fortsatt omsluten av `TemporaryDirectory`.
+- Regressionstester har lagts till för HTTP 401/403/429/500 i samtliga tre faser, säker utdata och städning vid valideringsfel. PR/CI är ännu inte verifierad; ingen ny pilotkörning har startats.
+- **Nästa steg:** invänta PR-kontrollerna, granska eventuella fel och verifiera att diagnostikens fas/status matchar rätt felkälla. Kör inte om bekräftad nedladdningspilot innan PR är granskad och separat operatörsbeslut fattats.
+
 ## 2026-12-07 – Sentinel: verifierad referenssemantik och bilddatumprofil
 
 Skogsstyrelsens produktbeskrivning *Utförda avverkningar* (2026-01-13, s. 2–3) definierar `Arendear` som registreringsår för anmälan/ansökan, `Avvdatum` som datum för avverkning, `KallaDatum` som ursprung för avverkningsdatumet och `Forebild`/`Efterbild` som gammal respektive ny bild i skillnadsanalysen. Vid `KallaDatum=Uppgift saknas` är det vanligen Skogsstyrelsens personal som registrerat datumet. Skillnaden mellan `Arendear` och `Avvdatum` i 1 380/1 631 poster är därför inte i sig ett datakvalitetsfel: fälten avser olika händelser.

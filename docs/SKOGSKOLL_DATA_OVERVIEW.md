@@ -1,3 +1,9 @@
+## 2026-12-07 – Lantmäteriet: diagnostik för tvåkommunerspiloten
+
+Den separata pilotrunnern får nu på en arbetsbranch säker fasdiagnostik för HTTP-fel: STAC-inventering, asset-hämtning respektive GeoPackage-validering. Utdatan begränsas till fas, numerisk HTTP-status och kommun-ID när det är relevant. Råa HTTP-undantag, URL:er, headers, body och signerade parametrar exponeras inte. Fel ger fortsatt fail-closed och nedladdade filer ligger endast i temporärkatalog.
+
+Tester för HTTP 401/403/429/500, fasindelning, sanerad utdata och städning har lagts till. PR/CI är ännu inte verifierad. Ingen ny nedladdningskörning, Azure-write, permanent lagring, import eller kundpublicering har skett. Nästa steg är att granska PR-kontrollerna; piloten får inte köras om innan diagnostiken är verifierad och ett separat operatörsbeslut finns.
+
 ## 2026-12-07 – Sentinel: referensdata, datumsemantik och bildpar
 
 ## 2026-12-07 – Sentinel: verifierad referenssemantik och bilddatumprofil

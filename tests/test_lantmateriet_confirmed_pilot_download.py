@@ -1,10 +1,28 @@
 from __future__ import annotations
 
+import io
 import json
 import unittest
+from pathlib import Path
+from urllib.error import HTTPError
 from unittest.mock import patch
 
-from scripts.lantmateriet_confirmed_pilot_download import main, _safe_validation_summary
+from scripts.lantmateriet_confirmed_pilot_download import (
+    PilotHTTPDiagnostic,
+    main,
+    run_confirmed_pilot,
+    _safe_validation_summary,
+)
+
+
+def http_error(status: int) -> HTTPError:
+    return HTTPError(
+        "https://signed.example.invalid/private?token=do-not-log",
+        status,
+        "private reason",
+        {"Authorization": "secret-header"},
+        io.BytesIO(b"private response body"),
+    )
 
 
 class ConfirmedPilotDownloadTests(unittest.TestCase):
@@ -41,6 +59,117 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
         self.assertNotIn("signed.example.invalid", serialized)
         self.assertEqual(result["status"], "complete")
         self.assertEqual(result["layers"]["polygon"]["feature_count"], 7)
+
+    def test_stac_http_errors_are_classified_without_request_details(self):
+        for status in (401, 403, 429, 500):
+            with self.subTest(status=status):
+                with patch(
+                    "scripts.lantmateriet_confirmed_pilot_download.discover_collection_inventory",
+                    side_effect=http_error(status),
+                ):
+                    with self.assertRaises(PilotHTTPDiagnostic) as raised:
+                        run_confirmed_pilot(request_json=lambda _url: {})
+                self.assertEqual(raised.exception.phase, "stac_inventory")
+                self.assertEqual(raised.exception.status, status)
+                self.assertIsNone(raised.exception.municipality_code)
+                self.assertNotIn("signed.example", str(raised.exception))
+
+    def test_asset_http_errors_are_classified_with_municipality_code(self):
+        plan = [
+            {"municipality_code": "2580", "item_id": "2580", "expected_sha256": None},
+            {"municipality_code": "2582", "item_id": "2582", "expected_sha256": None},
+        ]
+        for status in (401, 403, 429, 500):
+            with self.subTest(status=status):
+                with (
+                    patch(
+                        "scripts.lantmateriet_confirmed_pilot_download.discover_collection_inventory",
+                        return_value={"status": "complete", "items": []},
+                    ),
+                    patch(
+                        "scripts.lantmateriet_confirmed_pilot_download.load_expected_municipality_codes",
+                        return_value=["2580", "2582"],
+                    ),
+                    patch(
+                        "scripts.lantmateriet_confirmed_pilot_download.build_download_plan",
+                        return_value=plan,
+                    ),
+                    patch(
+                        "scripts.lantmateriet_confirmed_pilot_download._download_one",
+                        side_effect=http_error(status),
+                    ),
+                ):
+                    with self.assertRaises(PilotHTTPDiagnostic) as raised:
+                        run_confirmed_pilot(request_json=lambda _url: {})
+                self.assertEqual(raised.exception.phase, "asset_download")
+                self.assertEqual(raised.exception.status, status)
+                self.assertEqual(raised.exception.municipality_code, "2580")
+
+    def test_validation_http_errors_are_classified_and_temp_directory_is_cleaned(self):
+        plan = [
+            {"municipality_code": "2580", "item_id": "2580", "expected_sha256": None},
+            {"municipality_code": "2582", "item_id": "2582", "expected_sha256": None},
+        ]
+        for status in (401, 403, 429, 500):
+            with self.subTest(status=status):
+                with (
+                    patch(
+                        "scripts.lantmateriet_confirmed_pilot_download.discover_collection_inventory",
+                        return_value={"status": "complete", "items": []},
+                    ),
+                    patch(
+                        "scripts.lantmateriet_confirmed_pilot_download.load_expected_municipality_codes",
+                        return_value=["2580", "2582"],
+                    ),
+                    patch(
+                        "scripts.lantmateriet_confirmed_pilot_download.build_download_plan",
+                        return_value=plan,
+                    ),
+                    patch(
+                        "scripts.lantmateriet_confirmed_pilot_download._download_one",
+                        return_value={"path": Path("temporary-test.zip"), "bytes": 1, "sha256": "a" * 64},
+                    ),
+                    patch(
+                        "scripts.lantmateriet_confirmed_pilot_download.tempfile.TemporaryDirectory"
+                    ) as temporary_directory,
+                ):
+                    temporary_directory.return_value.__enter__.return_value = "/tmp/pilot-test"
+                    with self.assertRaises(PilotHTTPDiagnostic) as raised:
+                        run_confirmed_pilot(
+                            request_json=lambda _url: {},
+                            validator=lambda _path: (_ for _ in ()).throw(http_error(status)),
+                        )
+                    temporary_directory.return_value.__exit__.assert_called_once()
+                self.assertEqual(raised.exception.phase, "geopackage_validation")
+                self.assertEqual(raised.exception.status, status)
+                self.assertEqual(raised.exception.municipality_code, "2580")
+
+    def test_cli_diagnostic_never_serializes_http_exception_details(self):
+        secret_url = "https://signed.example.invalid/private?token=do-not-log"
+        for phase in ("stac_inventory", "asset_download", "geopackage_validation"):
+            diagnostic = PilotHTTPDiagnostic(
+                phase=phase, status=403,
+                municipality_code=None if phase == "stac_inventory" else "2580",
+            )
+            with self.subTest(phase=phase):
+                with patch(
+                    "scripts.lantmateriet_confirmed_pilot_download.run_confirmed_pilot",
+                    side_effect=diagnostic,
+                ), patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                    self.assertEqual(main(["--confirm-authorized-download"]), 2)
+                output = stderr.getvalue()
+                payload = json.loads(output)
+                self.assertEqual(payload["phase"], phase)
+                self.assertEqual(payload["http_status"], 403)
+                self.assertNotIn(secret_url, output)
+                self.assertNotIn("do-not-log", output)
+                self.assertNotIn("private reason", output)
+                self.assertNotIn("secret-header", output)
+                self.assertNotIn("private response body", output)
+                if phase == "stac_inventory":
+                    self.assertNotIn("municipality_code", payload)
+                else:
+                    self.assertEqual(payload["municipality_code"], "2580")
 
 
 if __name__ == "__main__":

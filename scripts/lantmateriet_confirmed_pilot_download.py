@@ -15,12 +15,15 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Callable
+from urllib.error import HTTPError
+from urllib.request import build_opener
 
 from scripts.lantmateriet_bounded_readonly_download import (
     DEFAULT_MAX_PACKAGE_BYTES,
     DEFAULT_MAX_TOTAL_BYTES,
+    SameOriginRedirectHandler,
+    _download_one,
     build_download_plan,
-    execute_ephemeral_download_plan,
 )
 from scripts.lantmateriet_stac_coverage_audit import load_expected_municipality_codes
 from scripts.lantmateriet_stac_discovery import discover_collection_inventory
@@ -30,6 +33,7 @@ from scripts.lantmateriet_stac_item_inventory import (
     COLLECTION_TITLE,
     make_requester,
 )
+from scripts.validate_lantmateriet_fastighetsindelning_gpkg import validate_archive
 
 SELECTED_CODES = ["2580", "2582"]
 ALLOWED_HOSTS = {"dl1.lantmateriet.se"}
@@ -37,6 +41,16 @@ REFERENCE_PATH = (
     Path(__file__).resolve().parents[1]
     / "data-platform/reference/municipality_codes_scb_2026.csv"
 )
+
+
+class PilotHTTPDiagnostic(RuntimeError):
+    """HTTP failure carrying only explicitly safe diagnostic fields."""
+
+    def __init__(self, *, phase: str, status: int, municipality_code: str | None = None):
+        super().__init__("Lantmäteriet pilot HTTP request failed")
+        self.phase = phase
+        self.status = status
+        self.municipality_code = municipality_code
 
 
 def _safe_validation_summary(value: dict[str, Any]) -> dict[str, Any]:
@@ -85,12 +99,20 @@ def run_confirmed_pilot(
 ) -> dict[str, Any]:
     if request_json is None:
         request_json = make_requester()
-    inventory = discover_collection_inventory(
-        catalog_url=CATALOG_URL,
-        collection_title=COLLECTION_TITLE,
-        collection_id=COLLECTION_ID,
-        request_json=request_json,
-    )
+    if validator is None:
+        validator = validate_archive
+
+    try:
+        inventory = discover_collection_inventory(
+            catalog_url=CATALOG_URL,
+            collection_title=COLLECTION_TITLE,
+            collection_id=COLLECTION_ID,
+            request_json=request_json,
+        )
+    except HTTPError as exc:
+        # Never retain or serialize the exception: it may contain a private URL.
+        raise PilotHTTPDiagnostic(phase="stac_inventory", status=exc.code) from None
+
     expected_codes = load_expected_municipality_codes(
         REFERENCE_PATH.read_text(encoding="utf-8")
     )
@@ -105,33 +127,43 @@ def run_confirmed_pilot(
     if [entry["municipality_code"] for entry in plan] != SELECTED_CODES:
         raise RuntimeError("fresh STAC plan did not contain exactly the two approved pilot municipalities")
 
+    opener = build_opener(SameOriginRedirectHandler())
     with tempfile.TemporaryDirectory(prefix="skog-lm-pilot-") as temp:
-        download_kwargs = {}
-        if validator is not None:
-            download_kwargs["validator"] = validator
-        results = execute_ephemeral_download_plan(
-            plan,
-            destination=Path(temp),
-            max_package_bytes=DEFAULT_MAX_PACKAGE_BYTES,
-            **download_kwargs,
-        )
+        destination = Path(temp)
         summaries = []
-        for result in results:
-            validation = _safe_validation_summary(result["validation"])
+        for entry in plan:
+            code = entry["municipality_code"]
+            try:
+                downloaded = _download_one(
+                    entry,
+                    destination,
+                    opener=opener,
+                    max_package_bytes=DEFAULT_MAX_PACKAGE_BYTES,
+                )
+            except HTTPError as exc:
+                raise PilotHTTPDiagnostic(
+                    phase="asset_download",
+                    status=exc.code,
+                    municipality_code=code,
+                ) from None
+            try:
+                validation_result = validator(downloaded["path"])
+            except HTTPError as exc:
+                raise PilotHTTPDiagnostic(
+                    phase="geopackage_validation",
+                    status=exc.code,
+                    municipality_code=code,
+                ) from None
+
+            validation = _safe_validation_summary(validation_result)
             if validation["status"] != "complete":
                 raise RuntimeError("GeoPackage validation did not complete")
             summaries.append({
-                "municipality_code": result["municipality_code"],
-                "item_id": result["item_id"],
-                "bytes": result["bytes"],
-                "sha256_local": result["sha256"],
-                "sha256_source_checksum_available": bool(
-                    next(
-                        item["expected_sha256"]
-                        for item in plan
-                        if item["municipality_code"] == result["municipality_code"]
-                    )
-                ),
+                "municipality_code": code,
+                "item_id": entry["item_id"],
+                "bytes": downloaded["bytes"],
+                "sha256_local": downloaded["sha256"],
+                "sha256_source_checksum_available": bool(entry["expected_sha256"]),
                 "validation": validation,
             })
     return {
@@ -166,9 +198,21 @@ def main(argv: list[str] | None = None) -> int:
         result = run_confirmed_pilot()
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
+    except PilotHTTPDiagnostic as exc:
+        diagnostic = {
+            "status": "failed_closed",
+            "error_type": "HTTPError",
+            "phase": exc.phase,
+            "http_status": exc.status,
+            "asset_urls_logged": 0,
+            "azure_writes": 0,
+        }
+        if exc.municipality_code is not None:
+            diagnostic["municipality_code"] = exc.municipality_code
+        print(json.dumps(diagnostic, ensure_ascii=False), file=sys.stderr)
+        return 2
     except Exception as exc:
-        # Deliberately omit exception text: HTTP/client errors can contain signed
-        # asset URLs or other request details.
+        # Deliberately omit exception text: it can contain signed URLs or request data.
         print(json.dumps({
             "status": "failed_closed",
             "error_type": type(exc).__name__,
