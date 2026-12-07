@@ -137,3 +137,22 @@ Undvik att samma avverkningshändelse eller närliggande bildtile förekommer b�
 - Copernicus Data Space, STAC-dokumentation: https://documentation.dataspace.copernicus.eu/APIs/STAC.html
 - Copernicus Data Space, API-översikt: https://documentation.dataspace.copernicus.eu/APIs.html
 - Skogsstyrelsen, *Utförda avverkningar – produktbeskrivning* (2026-01-13): https://www.skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/produktbeskrivningar/utforda-avverkningar---produktbeskrivning.pdf
+
+
+## 9. Liveinventering av Satellitdata 2.0 ImageServer (2026-12-07)
+
+Den tidigare inventeringen baserades på publicerad PDF eftersom live ArcGIS JSON då inte kunde hämtas. Detta är nu supersederat av den autentiserade, read-only-proben [#47864608104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104). Count och full inventory matchar: 22/22 poster, ingen transfer-limit.
+
+Katalogen innehåller en primär Analysmosaik per år 2004–2025. Mission-fältet visar SPOT 2004–2008 och 2010–2013, LANDSAT 2009 och 2014–2015 samt Sentinel-2 2016–2025. Råa missionvärden inkluderar både `SENTINEL2A` och `SENTINEL-2A`; bevara originalsträngarna.
+
+Live metadata anger 10 m, fem band, U8 och EPSG:3006. 29 rasterfunktioner returnerades. `Forandringsanalys` har live-help för `first`, `last`, `marktyp` (Skogsmark/Produktiv/Improduktiv/Allt) och `difftyp` (SWIR1/RED/NDVI). Tjänsten har årsvisa mosaikfunktioner från 2004 till 2025.
+
+Viktiga begränsningar:
+- `ProductionDate` är ett ArcGIS date-fält men dess semantik är inte fastställd som acquisition time.
+- Katalogen listar mosaikobjekt, inte verifierade enskilda scener eller MGRS-tile-/produkt-ID:n.
+- Ingen kataloggeometri, rasterpixel eller export hämtades.
+- Katalogens fullständighet gäller just ImageServerns katalog och bevisar inte fullständighet i ursprungliga satellitarkiv.
+- Sentinel-1 saknas i denna tjänstekatalog och hanteras fortsatt separat via Copernicus STAC.
+
+Fullständig objektlista, service metadata, funktionssemantik och nästa steg finns i `docs/SENTINEL_IMAGESERVER_LIVE_CATALOG_AUDIT_2026-12-07.md`.
+
