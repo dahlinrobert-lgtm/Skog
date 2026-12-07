@@ -89,18 +89,41 @@ def read_parcels_from_geopackage(
         connection.close()
 
 
-def read_parcels_from_archive(archive_path: str | Path) -> list[dict[str, Any]]:
+def resolve_package_municipality_code(
+    archive_path: str | Path,
+    *,
+    package_code: str | None = None,
+) -> str:
+    """Resolve the package municipality from its canonical name or trusted STAC context.
+
+    Temporary download paths may be named by the downloader, for example 2580.zip.
+    In that case the caller must pass the municipality code already validated
+    against the bounded STAC download plan.
+    """
+    stem = Path(archive_path).stem
+    prefix = "fastighetsindelning_kn"
+    if stem.startswith(prefix):
+        filename_code = stem[len(prefix):]
+        if not filename_code.isdigit() or len(filename_code) != 4:
+            raise ValueError("canonical archive filename must contain a four-digit municipality code")
+        if package_code is not None and filename_code != package_code:
+            raise ValueError("archive filename municipality does not match the supplied municipality code")
+        return filename_code
+    if package_code is None or not package_code.isdigit() or len(package_code) != 4:
+        raise ValueError("non-canonical temporary archive requires an explicit four-digit municipality code")
+    return package_code
+
+
+def read_parcels_from_archive(
+    archive_path: str | Path,
+    *,
+    package_code: str | None = None,
+) -> list[dict[str, Any]]:
     """Validate a municipal source ZIP before reading it into a temporary GPKG."""
     archive = Path(archive_path)
     validate_archive(archive)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest().upper()
-    prefix = "fastighetsindelning_kn"
-    stem = archive.stem
-    if not stem.startswith(prefix):
-        raise ValueError(f"archive name must start with {prefix!r}")
-    package_code = stem[len(prefix):]
-    if not package_code.isdigit() or len(package_code) != 4:
-        raise ValueError("archive filename must contain a four-digit municipality code")
+    package_code = resolve_package_municipality_code(archive, package_code=package_code)
     with zipfile.ZipFile(archive) as zipped:
         members = [item for item in zipped.infolist()
                    if not item.is_dir() and item.filename.lower().endswith(".gpkg")]
