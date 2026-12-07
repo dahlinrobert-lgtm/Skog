@@ -1,3 +1,11 @@
+## Sentinel – historisk STAC-metadata-probe (PR-branch, 2026-12-07)
+
+Ny separat probe på branch feat/sentinel-historical-stac-metadata-probe söker fem råa bildidentifierare som ingår i fyra unika historiska före-/efterbildpar. Den söker Sentinel-2 L1C/L2A med kandidatdatum och MGRS-tile. Råvärden bevaras; STAC assets/links exkluderas; endast whitelistad metadata sparas. En kandidat är inte en verifierad matchning utan oberoende kontroll av identifierarsemantik och geospatial täckning mot originalpolygon.
+
+Pull request kör endast offline-tester. Det separata metadata-jobbet är manuellt, kräver explicit confirm_metadata_probe=true och kör offline-tester före nätverksfrågor. PR/CI och live STAC-resultat återstår. Ingen asset-/rasterhämtning, Azure-write eller pixelanalys har skett.
+
+---
+
 ## Sentinel – historisk referensbildsidentitet (2026-12-07)
 
 `data/completed_latest.json` innehåller 1 631 avverkningsreferenser i den aktuella Gräsmyr-snapshoten. 375 objekt har minst en `Forebild` eller `Efterbild` med Sentinel-2-liknande råidentifierare. 318 objekt har sådana identifierare i båda fälten, men gruppering på de exakta råa bildparen ger endast fyra unika par. Denna skillnad är viktig vid urval och statistisk utvärdering: polygonobjekt som använder samma bildpar är inte oberoende bildpar.

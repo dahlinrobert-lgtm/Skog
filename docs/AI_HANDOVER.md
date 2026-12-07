@@ -1,3 +1,14 @@
+## 2026-12-07 – Sentinel: historisk STAC-metadata-probe implementerad på PR-branch
+
+- PR-branch `feat/sentinel-historical-stac-metadata-probe` innehåller en separat read-only-probe för de fem unika råa bildidentifierarna i de fyra Gräsmyr-bildparen.
+- Proben parsar explicita datum-/tile-mönster, bevarar råvärden och söker CDSE STAC L1C/L2A med datum och `s2:mgrs_tile`.
+- STAC-svaret exkluderar `assets` och `links`; redirects följs inte. Endast whitelistad item-metadata sparas. En träff är endast `candidate`, flera/trunkerade `ambiguous`, noll `unresolved`. Ingen automatisk `verified`.
+- Pull request kör endast offline-tester. Manuell workflow-dispatch kräver `confirm_metadata_probe=true`; offline-tester körs före nätverksanrop.
+- **Status:** PR/CI ej ännu verifierad och ingen live STAC-körning har startats. Ingen asset-GET, quicklook, raster, Azure-write, pixelanalys eller kundvisning.
+- **Nästa steg:** granska PR och CI. Efter merge startas workflow manuellt med explicit bekräftelse; granska artifactens kandidater och queryable-fält innan någon spatial matchning godkänns.
+
+---
+
 ## 2026-12-07 – Sentinel: gruppering av unika referensbildpar inför STAC-matchning
 
 - Read-only analys av main-snapshoten `data/completed_latest.json` (1 631 objekt, snapshot 2026-12-02) identifierade 375 objekt med minst en Sentinel-2-liknande `Forebild`/`Efterbild`-referens och 318 objekt med sådana referenser i båda fälten.

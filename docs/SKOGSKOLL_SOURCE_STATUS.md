@@ -1,3 +1,11 @@
+## 2026-12-07 – Sentinel: historisk STAC-metadata-probe på PR-branch
+
+En separat metadata-probe och manuell workflow har lagts till på branch `feat/sentinel-historical-stac-metadata-probe`. Den söker de fem råa bildidentifierarna som ingår i fyra unika Gräsmyr-bildpar mot Copernicus STAC Sentinel-2 L1C/L2A, med datum-/tile-kandidatfilter. Den exkluderar assets och länkar i STAC-svaret, följer inte redirects och klassar träffar endast som candidate/ambiguous/unresolved. Ingen matchning blir automatiskt verifierad.
+
+Pull request kör endast offline-tester. PR/CI och livefrågor är ännu inte verifierade. Det separata metadata-jobbet är manuellt och kräver confirm_metadata_probe=true. Ingen assethämtning eller rasteråtkomst har utförts.
+
+---
+
 ## 2026-12-07 – Sentinel: referensbildpar och historisk STAC-täckning
 
 Ny audit `docs/SENTINEL_REFERENCE_IMAGE_PAIR_AUDIT_2026-12-07.md` grupperar den befintliga Gräsmyr-snapshotens råa `Forebild`/`Efterbild`-värden. Av 1 631 objekt har 375 minst en Sentinel-2-liknande referens och 318 har detta i båda fälten. Dessa 318 objekt bildar bara fyra unika före-/efterbildpar. De ska därför inte räknas som 318 oberoende bildjämförelser.
