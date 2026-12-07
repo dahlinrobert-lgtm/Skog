@@ -5325,6 +5325,6 @@ Föreslagen modell: en eller flera giltiga Sentinel-observationer före möjlig 
 
 ## 2026-12-07 – Länsstyrelsens webbdiarium: användningsrätt och källbegränsning
 
-Länsstyrelsen har skriftligen bekräftat att offentligt publicerade diar uppgifter får sparas ned och bearbetas lokalt för jämförelser över tid och att inga särskilda avtalsvillkor ställs för kommersiellt vidareutnyttjande. Detta är positivt för historik och analys i Skogskoll.
+Länsstyrelsen har skriftligen bekräftat att offentligt publicerade diarieförda uppgifter får sparas ned och bearbetas lokalt för jämförelser över tid och att inga särskilda avtalsvillkor ställs för kommersiellt vidareutnyttjande. Detta är positivt för historik och analys i Skogskoll.
 
 Åtkomstvillkoret är samtidigt restriktivt: sökning ska motsvara normalt mänskligt användande och ske med stor återhållsamhet. Automatisering, scraping och upprepade belastande anrop avråds. Inga maxfrekvenser anges. Webbdiariet är inte en garanterad kommersiell datakälla med SLA. Uppgifterna ska därför behandlas som observerade offentliga sökresultat, inte som en fullständig eller garanterad registerleverans. Frånvaro i en senare sökning får inte tolkas som borttagning. Ingen uppskalning av automatiserad hämtning ska ske innan en lämplig åtkomstmetod har klarlagts.
