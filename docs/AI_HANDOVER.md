@@ -1,3 +1,31 @@
+## 2026-12-07 – Lantmäteriet: geometrisk QA liveverifierad i tvåkommunerspilot (#5)
+
+- Manuell workflow [Lantmäteriet confirmed two-municipality read-only pilot #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47899048237) kördes på `main`, commit `898c18981e535ac18022286cf94001405dd3d163`, event `workflow_dispatch`, och avslutades `completed/success` 2026-12-07 19:12 UTC. Jobbet `bounded-read-only-download` och samtliga steg passerade.
+- Runnerns status är `complete_read_only_ephemeral_validation`. Exakt kommun 2580 (Luleå) och 2582 (Boden) hämtades och analyserades. Båda geometrirapporterna har status `complete`, `geometry_audit_read_only=true`, `source_geometry_modified=false`, och ingen reparation/union/förenkling/deduplicering utfördes.
+- Luleå 2580: 28 042 797 byte, lokal SHA-256 `fec9b3c66d5ffd2338ca679c1190f33440c181812fc149c3b6d2bf98c3e36d41`, 7 lager, 208 945 rader, SQLite integrity `ok`. Samtliga sex geometrilager har 0 ogiltiga geometrier och 0 typavvikelser. Icke-simpla linjer: 0 i alla linjelager. Relationskontroll för `outrettomradesinformation`: 713 rader; 0 null-referenser, dubbletter eller orphan-referenser. Överlapp: `registerenhetsomradesyta` 45 positiva 2D-par över analysgränsen 0,01 m² (45 av 85 816 kandidatpar), varav 10 med 3D-inblandning, 19 konventionella 2D, 13 fiskeri och 3 outrett; `traktyta` 2 positiva par (2 av 1 375).
+- Boden 2582: 16 967 307 byte, lokal SHA-256 `4a213d02ca3bc10fb8e0d6bb0147ae943a70e940e52b617a7ded88c01ba04626`, 7 lager, 113 839 rader, SQLite integrity `ok`. Samtliga sex geometrilager har 0 ogiltiga geometrier och 0 typavvikelser. Ett icke-simpelt linjeobjekt registrerades i `registerenhetsomradeslinje` (1 av 402); inga andra linjeavvikelser. Relationskontroll: 501 rader; 0 null-referenser, dubbletter eller orphan-referenser. Överlapp: `registerenhetsomradesyta` 171 positiva 2D-par över 0,01 m² (171 av 48 247 kandidatpar), varav 14 med 3D-inblandning, 136 fiskeri och 21 outrett; `traktyta` 0 positiva par (0 av 1 053).
+- Överlappsräknarna är diagnostiska, inte felklassning. Gränsen 0,01 m² är en analysparameter och inte en officiell tolerans. 2D planimetri avgör inte om en 3D-konflikt föreligger. Överlapp ska därför inte automatiskt tolkas som fel eller lösas genom geometrireparation.
+- Båda källpaketens checksumma saknades i STAC; SHA-256 ovan är lokalt beräknade. Rapporten anger `persistent_files=0`, `azure_writes=0`, `active_versions_changed=0`, `asset_urls_logged=0`. Inget artifact skapades; paketen hanterades temporärt och katalogen städades efter körningen. Ingen import eller publicering genomfördes.
+- **Avgränsning:** den geometriska QA:n är nu liveverifierad för just dessa två kommunpaket. Det är inte ett beslut om beständig lagring, rådatahistorik, vidareexport, OAPIF eller kundvisning. Ingen geometri har reparerats eller ändrats.
+
+**Nästa konkreta steg:** granska det enda icke-simpla linjeobjektet i Boden och välj en separat, read-only detaljdiagnostik som inte exponerar feature-identiteter i publika loggar. Därefter kan överlappstypernas semantiska innebörd granskas med källdokumentation. Ingen automatisk reparation. Rättighets-/retentionsbeslut krävs separat före beständig lagring eller kundvisning.
+
+---
+
+## 2026-12-07 – Lantmäteriet: geometrisk QA integrerad i tvåkommunerspiloten (PR #1104)
+
+- PR [#1104](https://github.com/dahlinrobert-lgtm/Skog/pull/1104) är mergad i `main`, merge commit [`898c18981e535ac18022286cf94001405dd3d163`](https://github.com/dahlinrobert-lgtm/Skog/commit/898c18981e535ac18022286cf94001405dd3d163).
+- Pilotrunnern `scripts/lantmateriet_confirmed_pilot_download.py` kör nu den befintliga read-only geometriska QA:n via `audit_archive` för varje paket medan ZIP-filen fortfarande finns i pilotens temporära katalog. Geometrisk QA måste rapportera `complete`; annars avbryts piloten fail-closed.
+- Säker rapportering filtrerar geometrisammanfattningen till aggregerade lager-/relations-/överlappsräknare och utesluter feature-ID:n, objektidentiteter, provpar och lokala sökvägar. Originalgeometrier ändras inte; ingen reparation, union, förenkling eller deduplicering utförs.
+- Ett syntetiskt test verifierar att aggregerade värden bevaras och identifierande detaljuppgifter filtreras bort.
+- PR-kontrollerna på head `2f58d957ec2835eb2b504b300ab3282a7c84633e` passerade: båda `test`-checkarna avslutades `success` ([run #47898115146](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47898115146), [run #47898114487](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47898114487)). Post-merge-kontrollerna på merge commit startade; vid dokumentationstillfället var de inte alla färdiga.
+- **Viktigt:** detta är en kodändring och CI-verifiering, inte en ny livehämtning. De tidigare paketen var temporära och har rensats. Ingen ny geometrisk QA av Luleå/Boden har ännu körts med den uppdaterade runnern; inga Azure writes, beständig lagring, import eller publicering har utförts.
+- Workflowen `.github/workflows/lantmateriet-confirmed-two-municipality-download.yml` är fortsatt manuell och kräver `confirm_download=true`. Den enda godkända omfattningen för nästa livekörning är en engångs-GET för kommun 2580 (Luleå) och 2582 (Boden), med temporär QA och rensning.
+
+**Nästa konkreta steg:** starta manuellt workflowet efter att post-merge CI är grön, välj `main` och `confirm_download=true). Granska den aggregerade geometrirapporten för båda kommunerna. Permanent lagring, import, vidareexport och kundvisning kräver separata rättighets-/retentionsbeslut.
+
+---
+
 ## 2026-12-07 – Lantmäteriet tvåkommunerspilot livekörd (#4)
 
 - Manuell workflow [Lantmäteriet confirmed two-municipality read-only pilot #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47895316699) kördes på `main` via `workflow_dispatch` med uttrycklig `confirm_download=true`. Run ID `47895316699`, head commit `0ea08cc93d129d524c02db62a20ac6ce73440aa6`, avslutad `completed/success` 2026-12-07 18:52 UTC. Ett jobb `bounded-read-only-download` och samtliga steg passerade.
