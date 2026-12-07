@@ -1,0 +1,108 @@
+import unittest
+from datetime import date
+from unittest.mock import Mock, patch
+
+from scripts.probe_sentinel_planned_harvest_stac import (
+    parse_incoming_date,
+    run_probe,
+    search_collection,
+    select_representative_events,
+    stac_query_body,
+)
+
+
+def polygon(x0, y0, x1, y1):
+    return {
+        "type": "Polygon",
+        "coordinates": [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]],
+    }
+
+
+class SentinelPlannedHarvestProbeTests(unittest.TestCase):
+    def make_features(self):
+        features = []
+        for municipality, count, offset in (("2580", 8, 18.0), ("2582", 6, 20.0)):
+            for index in range(count):
+                features.append({
+                    "type": "Feature",
+                    "id": f"{municipality}-{index}",
+                    "properties": {
+                        "Kommunnr": municipality,
+                        "Inkomdatum": 1790000000000 + index * 86400000,
+                    },
+                    "geometry": polygon(offset + index * 0.001, 63.0, offset + index * 0.0015, 63.0005),
+                })
+        return features
+
+    def test_selects_five_deterministic_events_across_both_municipalities(self):
+        features = self.make_features()
+        first = select_representative_events(features)
+        second = select_representative_events(list(reversed(features)))
+        self.assertEqual(len(first), 5)
+        self.assertEqual([x["event_id"] for x in first], [x["event_id"] for x in second])
+        self.assertEqual({x["municipality"] for x in first}, {"2580", "2582"})
+        self.assertEqual(sum(x["municipality"] == "2580" for x in first), 3)
+        self.assertEqual(sum(x["municipality"] == "2582" for x in first), 2)
+        self.assertTrue(all(x["time_anchor_kind"] == "provisional_incoming_plus_42_days" for x in first))
+
+    def test_missing_incoming_date_is_not_replaced_with_an_assumed_date(self):
+        self.assertIsNone(parse_incoming_date(None))
+        feature = self.make_features()[0]
+        feature["properties"]["Inkomdatum"] = None
+        selected = select_representative_events(self.make_features()[:8] + [feature])
+        self.assertTrue(any(x["incoming_date"] is None for x in selected))
+
+    def test_query_uses_polygon_and_explicit_provisional_window(self):
+        body = stac_query_body("sentinel-2-l2a", polygon(18, 63, 18.1, 63.1), date(2026, 6, 1))
+        self.assertEqual(body["collections"], ["sentinel-2-l2a"])
+        self.assertEqual(body["datetime"], "2026-05-18T00:00:00Z/2026-07-14T00:00:00Z")
+        self.assertIn("intersects", body)
+        self.assertEqual(body["fields"]["exclude"], ["assets", "links"])
+
+    def test_stac_inventory_never_requests_assets_and_rejects_redirect(self):
+        session = Mock()
+        response = Mock()
+        response.is_redirect = False
+        response.url = "https://stac.dataspace.copernicus.eu/v1/search"
+        response.json.return_value = {
+            "features": [{
+                "id": "scene-1",
+                "collection": "sentinel-2-l2a",
+                "properties": {"datetime": "2026-06-02T10:00:00Z", "eo:cloud_cover": 12.5},
+                "bbox": [18, 63, 18.1, 63.1],
+                "geometry": polygon(18, 63, 18.1, 63.1),
+                "assets": {"visual": {"href": "https://example.invalid/asset"}},
+            }],
+            "links": [],
+        }
+        session.request.return_value = response
+        result = search_collection(session, "sentinel-2-l2a", polygon(18, 63, 18.1, 63.1), date(2026, 6, 1))
+        self.assertEqual(result["item_count"], 1)
+        self.assertNotIn("assets", result["items"][0])
+        self.assertEqual(session.request.call_args.kwargs["allow_redirects"], False)
+        self.assertEqual(session.request.call_args.kwargs["json"]["fields"]["exclude"], ["assets", "links"])
+
+    def test_probe_records_provisional_anchor_and_safety_counters(self):
+        prepared = {
+            "source_snapshot_id": "test-snapshot",
+            "source_captured_at_utc": "2026-12-02T18:07:27Z",
+            "source_state_sha256": "abc",
+            "geojson": {"features": self.make_features()},
+        }
+        fake_session = Mock()
+        fake_session.headers = {}
+        with patch("scripts.probe_sentinel_planned_harvest_stac.prepare_events", return_value=prepared), patch(
+            "scripts.probe_sentinel_planned_harvest_stac.search_collection",
+            return_value={"status": "complete", "item_count": 0, "items": [], "pages": 1},
+        ):
+            report = run_probe("unused", session=fake_session)
+        self.assertEqual(report["event_count"], 5)
+        self.assertEqual(report["asset_requests"], 0)
+        self.assertEqual(report["raster_downloads"], 0)
+        self.assertEqual(report["azure_writes"], 0)
+        self.assertEqual(report["customer_publication"], False)
+        self.assertTrue(all(event["time_anchor_kind"] == "provisional_incoming_plus_42_days" for event in report["events"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
