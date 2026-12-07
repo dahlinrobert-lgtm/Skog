@@ -5328,3 +5328,10 @@ Föreslagen modell: en eller flera giltiga Sentinel-observationer före möjlig 
 Länsstyrelsen har skriftligen bekräftat att offentligt publicerade diarieförda uppgifter får sparas ned och bearbetas lokalt för jämförelser över tid och att inga särskilda avtalsvillkor ställs för kommersiellt vidareutnyttjande. Detta är positivt för historik och analys i Skogskoll.
 
 Åtkomstvillkoret är samtidigt restriktivt: sökning ska motsvara normalt mänskligt användande och ske med stor återhållsamhet. Automatisering, scraping och upprepade belastande anrop avråds. Inga maxfrekvenser anges. Webbdiariet är inte en garanterad kommersiell datakälla med SLA. Uppgifterna ska därför behandlas som observerade offentliga sökresultat, inte som en fullständig eller garanterad registerleverans. Frånvaro i en senare sökning får inte tolkas som borttagning. Ingen uppskalning av automatiserad hämtning ska ske innan en lämplig åtkomstmetod har klarlagts.
+
+
+## 2026-12-07 – Länsstyrelsens webbdiarium: initial inventering och löpande bevakning
+
+Föreslagen tvåfasig modell dokumenterad i `docs/LANSSTYRELSEN_DIARY_COLLECTION_POLICY.md`: (1) avgränsad inventering av den sökbara historiken, med cirka sex månader som ännu overifierad planeringspremiss, och (2) försiktig löpande bevakning av nya/förändrade poster via roterande län-/sökfraskö. Full historisk inventering ska inte upprepas vid varje kontroll. En aktiv session åt gången, väntetider och stopp vid skyddssignaler. Alla observationer bevaras append-only; utebliven träff är inte borttagning.
+
+Befintlig main har redan daglig all-länssökning 04:17 UTC och daglig ärendehandlingsinsamling 05:43 UTC. Dessa konfigurationer behöver belastningsmätas och ses över innan ny rotationsplan implementeras. Denna notering ändrar inte scheman eller livehämtning.
