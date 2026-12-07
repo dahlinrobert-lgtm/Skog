@@ -1,3 +1,10 @@
+## 2026-12-07 – Lantmäteriet: CI-fel i Basic-auth-PR och testinjektion
+
+- PR #1081:s riktade GeoPackage validation #135 och Snapshot storage #900 misslyckades; Customer UI #1177 passerade.
+- Båda misslyckade testsviterna visar samma åtta testfel: syntetiska asset-/valideringsfelstester anropar `run_confirmed_pilot()` utan asset-opener och träffar därför den nya credential-kontrollen före den mockade HTTP-felkällan. Det är ett isolerat test-fixture-/dependency-injection-fel, inte belägg för fel i GeoPackage-validering eller Snapshot storage-funktionerna.
+- På separat branch `fix/lantmateriet-asset-basic-auth-test-injection` har `run_confirmed_pilot` fått ett valfritt `asset_opener`-beroende. Produktionsvägen bygger fortfarande en credential-scoped opener när ingen injiceras. Syntetiska tester injicerar nu en inert opener så att de simulerade HTTP-felen nås utan riktiga credentials eller nätverk.
+- Nästa steg: verifiera ny CI på PR. Ingen riktig asset-GET, pilot-rerun, Azure-write, permanent lagring, import eller publicering har utförts.
+
 ## 2026-12-07 – Lantmäteriet: avgränsad Basic-auth för asset-host på PR-branch
 
 - Officiell produkt-/supportinformation anger att Fastighetsindelning Nedladdning, vektor nås via STAC och att Basic-inloggning används för geodatatjänster. FAQ:n beskriver Basic som generell metod för geodatatjänster, men anger inte uttryckligen auth-headern för asset-host `dl1.lantmateriet.se`.
