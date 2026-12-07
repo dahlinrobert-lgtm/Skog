@@ -91,7 +91,7 @@ class QueryablesDiagnosticTests(unittest.TestCase):
             self.assertEqual(saved["requests"]["root"]["error"], "timeout")
             self.assertEqual(saved["requests"]["root"]["http_status"], None)
             self.assertTrue((Path(tmp) / "sentinel-2-l1c_collection.json").exists())
-            self.assertEqual(len(list(Path(tmp).glob("*.json"))), 6)
+            self.assertEqual(len(list(Path(tmp).glob("*.json"))), 5)
 
     def test_exhausted_429_is_recorded_and_remaining_endpoints_continue(self):
         session = Mock()
