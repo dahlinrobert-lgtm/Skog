@@ -1,16 +1,18 @@
-## 2026-12-07 – Sentinel: planerade avverkningspolygoner kopplas till STAC metadata (PR-branch)
+## 2026-12-07 – Sentinel STAC metadata-pilot implementerad och mergad (PR #1124)
 
-- Användarens prioritering är återställd: huvudspåret är Copernicus Sentinel-observationer mot planerade avverkningsanmälningar. Fastighetsmatchning är ett senare steg och ska inte styra denna arbetsström.
-- Ny implementation på branch `feat/sentinel-planned-harvest-stac-pilot`: `scripts/probe_sentinel_planned_harvest_stac.py`. Den återanvänder `prepare_national_harvest_event_pilot.prepare_events`, vilket granskar komplett nationell full-/deltakedja, manifestpekare och canonical hash innan händelser väljs.
-- Piloten väljer fem verkliga polygoner deterministiskt och arealstratifierat: tre från Luleå (2580) och två från Boden (2582). För varje polygon görs polygonbaserade STAC-sökningar mot Sentinel-1 GRD och Sentinel-2 L2A.
-- Tidsankaret är uttryckligen provisoriskt: `Inkomdatum + 42 dagar`. Sökfönstret är 14 dagar före till 42 dagar efter. Det är inte ett verifierat planerat/faktiskt avverkningsdatum. Saknat datum blir `insufficient_time_anchor`.
-- STAC-paginering är begränsad och fail-closed. Rapporten innehåller metadata/proveniens men inga asset-URL:er eller raster. Skyddsräknare: 0 asset-GET, 0 rasterhämtningar, 0 arkivändringar, 0 Azure writes, 0 kundpublicering.
-- Nytt workflow `.github/workflows/sentinel-planned-harvest-stac-pilot.yml` kräver manuell dispatch och explicit `confirm_metadata_only_probe=true`; rapport-artifact behålls 30 dagar.
-- Nya syntetiska tester: `tests/test_probe_sentinel_planned_harvest_stac.py`. PR-CI och live-STAC-körning är ännu inte verifierade.
-- Metodbeskrivning: `docs/SENTINEL_PLANNED_HARVEST_STAC_PILOT.md`.
-- **Nästa steg:** öppna PR, låt riktad CI verifiera implementationen, därefter granska PR och först separat starta den bekräftade metadata-only workflow-körningen. Ingen rasterhämtning eller fastighetsmatchning i detta steg.
+- PR [#1124](https://github.com/dahlinrobert-lgtm/Skog/pull/1124) är mergad till `main` 2026-12-07 21:41 UTC. Merge commit: [`f174620b43c676f568ae7bc8c89b387201de61d8`](https://github.com/dahlinrobert-lgtm/Skog/commit/f174620b43c676f568ae7bc8c89b387201de61d8).
+- Implementation: `scripts/probe_sentinel_planned_harvest_stac.py`. Den återanvänder `prepare_national_harvest_event_pilot.prepare_events`, som verifierar den kompletta nationella full-/deltakedjan, manifestpekare och canonical hash före urval.
+- Deterministiskt arealstratifierat urval: fem verkliga polygoner, tre från Luleå (2580) och två från Boden (2582). Polygonbaserade STAC-sökningar görs mot Sentinel-1 GRD och Sentinel-2 L2A.
+- Tidsankaret `Inkomdatum + 42 dagar` är endast provisoriskt. Sökfönstret går från 14 dagar före till 42 dagar efter ankaret. Det är inte ett verifierat avverkningsdatum; saknat datum ger `insufficient_time_anchor`.
+- STAC-paginering är begränsad och fail-closed. Endast metadata sammanställs; inga assets/raster hämtas. Koden rapporterar 0 asset-GET, 0 rasterhämtningar, 0 arkivändringar, 0 Azure writes och 0 kundpublicering.
+- Manuellt workflow `.github/workflows/sentinel-planned-harvest-stac-pilot.yml` kräver `confirm_metadata_only_probe=true` och laddar upp en metadata-rapport med 30 dagars retention.
+- Testfixture för saknat `Inkomdatum` korrigerades i commit `816f0cfea96c5b6d9ef1b0bb94c49af1ea93a4a4`: testet väljer först ett faktiskt urvalt event och tar sedan bort datumet. Produktionsurvalet ändrades inte.
+- Post-merge CI på merge commit startade: build [#47925651386](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47925651386), snapshot storage tests [#47925653845](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47925653845), customer UI [#47925653494](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47925653494) och regional forest-change validation [#47925653893](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47925653893). Vid dokumentationstillfället var de inte färdigverifierade.
+- **Ej genomfört:** ingen live STAC-metadatafråga har ännu körts med workflowet. Merge och CI verifierar implementation/integration, inte Copernicus täckning eller före-/efter-observationer.
+- **Nästa konkreta steg:** invänta grön post-merge CI och få separat uttryckligt klartecken att starta det manuella metadata-only-workflowet. Granska sedan sceninventering per polygon och collection. Ingen rasterhämtning, fastighetsmatchning, permanent analyslagring eller kundpublicering i detta steg.
 
 ---
+
 
 ## 2026-12-07 – Grupperade fastighetskandidater i matchningsrapporten (PR #1121)
 
