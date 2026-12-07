@@ -1,3 +1,9 @@
+## Sentinel – grid:code-format och nästa metadatajämförelse (2026-12-07)
+
+STAC Grid Extension definierar `grid:code` som `{grid designation}-{grid square code}`. ESA:s CDSE-katalogdokumentation anger Sentinel-2-värden i formen `MGRS-56NNG`, medan OData tileId är `56NNG`. Formatregeln för parserns kandidater blir därför `MGRS-{tile}` (exempel `34VDR → MGRS-34VDR`). Detta är formatstöd, inte verifiering av att äldre källreferenser semantiskt avser samma tile.
+
+En separat read-only-diagnostik på branch `feat/sentinel-grid-code-metadata-probe` jämför datum-breda och `grid:code`-filtrerade STAC-svar per collection för de fem historiska referenserna. Totalt 20 logiska frågor, limit 100 per fråga, eventuell truncering markeras. Endast whitelistad itemmetadata och geometri; inga assets/links, redirects, raster eller Azure-skrivningar. PR-CI och livekörning återstår. Se `docs/SENTINEL_GRID_CODE_METADATA_COMPARISON_2026-12-07.md`. Referenserna förblir `unresolved` tills oberoende Item-ID-, tids- och spatial verifiering är klar.
+
 ## Sentinel – verifierade queryables från live-schema (2026-12-07)
 
 Workflow [#47890404961](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47890404961) genomförde en fullständig, read-only inventering av CDSE STAC root, L1C/L2A collection metadata och respektive queryables-schema. Alla fem logiska endpoints gav HTTP 200; ett extra återförsök gav totalt 6 faktiska HTTP-anrop. Artifact ID `16091726268` innehåller rapport och råa JSON-svar.
