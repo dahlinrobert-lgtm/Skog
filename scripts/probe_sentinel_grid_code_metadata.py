@@ -193,8 +193,9 @@ def probe_reference(
             "grid_code_filter": grid_filtered,
             "filtered_ids_present_in_date_only": sorted(filtered_ids & broad_ids),
             "filtered_ids_missing_from_date_only": sorted(filtered_ids - broad_ids),
-            "all_filtered_items_have_expected_grid_code": all(
-                item.get("grid_code") == grid_code for item in filtered_items
+            "all_filtered_items_have_expected_grid_code": (
+                all(item.get("grid_code") == grid_code for item in filtered_items)
+                if filtered_items else None
             ),
         }
     result["status"] = "complete" if all_ok else "partial"
