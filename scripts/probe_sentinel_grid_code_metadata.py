@@ -37,10 +37,10 @@ REFERENCE_IDS = (
 
 def parse_reference(raw: str) -> dict[str, Any]:
     """Parse date/tile candidates while preserving the original identifier."""
-    tile_match = re.search(r"T(\\d{2}[A-Z]{3})", raw)
-    iso_match = re.search(r"(20\\d{6})T(\\d{6})", raw)
-    compact_match = re.search(r"L1C(\\d{6})(\\d{6})", raw)
-    legacy_match = re.match(r"S2[AB](?:T\\d{2}[A-Z]{3})?(\\d{6})(\\d{6})", raw)
+    tile_match = re.search(r"T(\d{2}[A-Z]{3})", raw)
+    iso_match = re.search(r"(20\d{6})T(\d{6})", raw)
+    compact_match = re.search(r"L1C(\d{6})(\d{6})", raw)
+    legacy_match = re.match(r"S2[AB](?:T\d{2}[A-Z]{3})?(\d{6})(\d{6})", raw)
 
     if iso_match:
         date_text, time_text = iso_match.groups()
@@ -258,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
     })
     report = collect_report(session)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["status"] == "complete" else 2
 
