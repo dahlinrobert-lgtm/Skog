@@ -44,7 +44,16 @@ class SentinelImageServerMetadataProbeTests(unittest.TestCase):
         response.status_code = 200
         response.headers = {"content-type": "application/json"}
         response.ok = True
-        response.json.return_value = {"fields": [], "features": [], "count": 0}
+        response.json.side_effect = [
+            {"name": "ImageServer", "capabilities": "Catalog"},
+            {"rasterFunctionInfos": []},
+            {"count": 1, "fields": []},
+            {
+                "fields": [{"name": "OBJECTID", "type": "esriFieldTypeOID"}],
+                "features": [{"attributes": {"OBJECTID": 1}}],
+                "exceededTransferLimit": False,
+            },
+        ]
         session.get.return_value = response
 
         report = collect_report(session)
@@ -52,8 +61,17 @@ class SentinelImageServerMetadataProbeTests(unittest.TestCase):
 
         self.assertFalse(report["raster_export_performed"])
         self.assertEqual(len(requested_urls), 4)
+        self.assertEqual(requested_urls[0], SERVICE)
+        self.assertTrue(requested_urls[1].endswith("/rasterFunctionInfos"))
         self.assertTrue(all("/exportImage" not in url for url in requested_urls))
         self.assertTrue(all("/query" in url or url == SERVICE or url.endswith("/rasterFunctionInfos") for url in requested_urls))
+        self.assertEqual(session.get.call_args_list[2].kwargs["params"]["returnCountOnly"], "true")
+        catalog_request = session.get.call_args_list[3]
+        self.assertEqual(catalog_request.kwargs["params"]["resultRecordCount"], 50)
+        self.assertEqual(report["checks"]["catalog_count"]["count"], 1)
+        self.assertEqual(report["checks"]["catalog_inventory"]["feature_count"], 1)
+        self.assertTrue(report["checks"]["catalog_inventory"]["matches_catalog_count"])
+        self.assertFalse(report["checks"]["catalog_inventory"]["exceeded_transfer_limit"])
 
 
 if __name__ == "__main__":
