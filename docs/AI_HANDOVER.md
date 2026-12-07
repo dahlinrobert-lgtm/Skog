@@ -1,3 +1,13 @@
+## 2026-12-07 – Lantmäteriet PR #1082: post-merge CI verifierad
+
+PR [#1082](https://github.com/dahlinrobert-lgtm/Skog/pull/1082) är mergad i main på commit `f3ac56d0f721baaf62bb509abc68d38d7826894b`. Post-merge Snapshot storage tests [#905](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877616849) passerade: hela `python -m unittest discover -s tests -v` körde 695 tester och avslutades med `OK`. Därmed passerade även den breda samlingen av Lantmäteriets syntetiska tester, inklusive de korrigerade offlinefallen. Customer UI tests [#1182](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615960) passerade.
+
+Regional forest-change monitoring validation [#723](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615919) är fortfarande pending vid dokumentationstillfället. Den separata riktade workflowen Lantmäteriet GeoPackage validation kördes inte på push till main eftersom dess push-path-filter inte omfattar `scripts/lantmateriet_confirmed_pilot_download.py` eller motsvarande testfil. Det breda Snapshot-jobbet körde dock samtliga 695 tester, inklusive dessa testmoduler, och passerade. Detta är inte en separat riktad workflow-verifiering.
+
+Ingen Lantmäteriet asset-GET, ny pilotkörning, Azure-write, permanent lagring, import eller kundpublicering har utförts. PR #1082 ändrade endast testinjektionen; produktionsvägens credential-scope är oförändrad.
+
+**Nästa steg:** kontrollera att regional validation #723 avslutas. Överväg separat PR för att komplettera push-path-filtret i `.github/workflows/lantmateriet-gpkg-tests.yml` så att pilotrunnern och dess tester även utlöser den riktade sviten efter merge. Ingen ny pilot-GET innan separat beslut.
+
 ## 2026-12-07 – Lantmäteriet: kompletterad testinjektion efter CI #136/#901
 
 - CI på PR #1082:s tidigare head `a95b6f40583cbba6f2e6a5a5f5ca67bf58999bf9` visade att de fyra asset-HTTP-deltesten (401/403/429/500) fortfarande anropade `run_confirmed_pilot()` utan `asset_opener`. De stoppades därför av credential-kontrollen innan mockad HTTPError nåddes. Samma fel gav GeoPackage validation #136 och Snapshot storage #901; Customer UI #1178 passerade.
