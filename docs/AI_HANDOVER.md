@@ -1,3 +1,15 @@
+## 2026-12-07 – Read-only matchning mellan skogshändelser och fastighetsarealer
+
+- Ny modul `scripts/match_forest_events_to_cadastral_areas.py` och syntetisk testmodul `tests/test_match_forest_events_to_cadastral_areas.py` har lagts till på arbetsgrenen `feat/read-only-forest-event-cadastral-matcher`.
+- Modulen läser `registerenhetsomradesyta` från ett strukturellt validerat kommunpaket och matchar skogliga GeoJSON-polygoner mot källpolygonerna i EPSG:3006. RFC 7946 GeoJSON antas vara EPSG:4326 om inget annat anges.
+- Automatisk kandidatmatchning begränsas till `objekttyp=fastighetsområde` med icke-tom `registerenhetsreferens`. Samfälligheter, 3D, fiskeri, outrett, saknad referens och oklassificerade objekt exkluderas och redovisas separat. Flera registerenhetsreferenser markeras `multiple_matches_review`; ingen vinnare väljs.
+- Resultatstatusar: `matched`, `multiple_matches_review`, `boundary_touch_only`, `unmatched`. Överlapp redovisas per källfeature med areal och andelar; inga geometrier unioneras, repareras, förenklas eller dedupliceras.
+- Standardtröskeln 0,01 m² är endast en analysparameter, inte officiell tolerans. Matchning bevisar inte äganderätt eller att avverkning utförts.
+- CI-workflow och QA-beroenden har uppdaterats för att köra testmodulen. **Verifiering återstår:** PR-kontrollerna har ännu inte körts; ingen verklig kommunfil eller verklig skogshändelse har matchats. Ingen Azure-write, beständig lagring eller kundpublicering sker.
+- **Nästa steg:** kör PR-CI, åtgärda eventuella fel och därefter kör ett separat read-only-test med temporära Luleå/Boden-paket och ett begränsat urval verkliga händelsepolygoner. Redovisa träffar/tvetydigheter/ej matchade utan att spara källdata eller publicera kunddata.
+
+---
+
 ## 2026-12-07 – Lantmäteriet: geometrisk QA liveverifierad i tvåkommunerspilot (#5)
 
 - Manuell workflow [Lantmäteriet confirmed two-municipality read-only pilot #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47899048237) kördes på `main`, commit `898c18981e535ac18022286cf94001405dd3d163`, event `workflow_dispatch`, och avslutades `completed/success` 2026-12-07 19:12 UTC. Jobbet `bounded-read-only-download` och samtliga steg passerade.
