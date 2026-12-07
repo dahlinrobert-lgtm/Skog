@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -78,7 +79,7 @@ def _request_json(
 
 
 def collect_report(session: requests.Session) -> dict[str, Any]:
-    username = __import__("os").environ.get("SKOGSSTYRELSEN_GEODATA_USERNAME", "")
+    username = os.environ.get("SKOGSSTYRELSEN_GEODATA_USERNAME", "")
     password = __import__("os").environ.get("SKOGSSTYRELSEN_GEODATA_PASSWORD", "")
     credentials_present = bool(username and password)
     if credentials_present:
