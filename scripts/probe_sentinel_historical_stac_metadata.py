@@ -113,6 +113,7 @@ def search_reference(
         "datetime": f"{start.isoformat().replace('+00:00', 'Z')}/{end.isoformat().replace('+00:00', 'Z')}",
         "limit": 100,
         "query": {"s2:mgrs_tile": {"eq": tile}},
+        "fields": {"exclude": ["assets", "links"]},
     }
     try:
         response = session.post(
