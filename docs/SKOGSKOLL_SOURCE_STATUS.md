@@ -1,5 +1,14 @@
 ## 2026-12-07 – Korrigering av spatialpilotens temporära paketläsning (PR #1127)
 
+## 2026-12-07 – Förtydligande av ärende- och fastighetssemantik
+
+- Avverkningshändelser behåller sin separata källidentitet. Närhet, samma entreprenör eller samordnad resursanvändning får inte användas för att slå ihop händelser.
+- Den nuvarande nationella pilotens attribut-allowlist innehåller ingen verifierad fastighetsreferens från själva anmälan. `Beteckn` är händelse-/ärendeidentitet. Spatial matchning ger därför fastighetskandidater, inte bevis för vilken fastighet anmälaren angett.
+- Föreslagen analysnivå: primär geometrisk kandidat = den unika fastighetsreferens som täcker störst del av händelsepolygonen; övriga fastigheter bevaras som sekundära överlapp. 99/1 är ett tydligt dominansfall, medan nära fördelningar ska kunna flaggas som tvetydiga.
+- Ingen numerisk dominansmarginal är fastställd. Överlapp mellan områdesfeatures ska inte dubbelräknas och andelar får inte tvingas summera till 100 %. Källgeometrier och proveniens bevaras.
+- Detta är ett dokumenterat analysbeslut; implementation och verkliga matchningsresultat återstår. Inga rättigheter, ägaruppgifter eller kundvisningsanspråk ändras.
+
+
 - PR [#1127](https://github.com/dahlinrobert-lgtm/Skog/pull/1127) är mergad i `main` 2026-12-07 22:01 UTC. Merge commit: `360d2d6a665dcb469c97abefe2191bc92d351666`.
 - Rotorsak till den första spatialpilotens `ValueError` verifierad: den avgränsade nedladdaren skapar temporära paket som `2580.zip`/`2582.zip`, medan matcharens arkivläsare tidigare krävde det kanoniska filnamnsprefixet `fastighetsindelning_kn`.
 - `read_parcels_from_archive` accepterar nu icke-kanoniska temporärnamn endast när den redan validerade kommun-koden skickas explicit från nedladdningsflödet. Kanoniska filnamn kontrolleras fortsatt mot eventuell explicit kod.
