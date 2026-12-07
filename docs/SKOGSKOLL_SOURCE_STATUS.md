@@ -1850,3 +1850,10 @@ Branch `feat/sentinel-stac-queryables-diagnostic` lägger till en separat read-o
 Offline-tester kontrollerar endpoint-allowlist, schemafält och att endast fem metadata-GET utförs. Manuell workflow-dispatch kräver `confirm_metadata_diagnostic=true` och kör offline-tester före nätverksåtkomst. Inga item-sökningar, assets, quicklooks, raster, pixelanrop eller Azure-skrivningar ingår.
 
 **Status:** PR-branch skapad; CI och livekörning återstår. Queryables-schema har ännu inte hämtats. De fem historiska bildreferenserna kvarstår som `unresolved`. Nästa steg är att verifiera PR-tester, därefter köra det manuella metadataworkflowet och granska råschemana innan en datum-bred itemfråga utformas.
+
+
+## 2026-12-07 – Sentinel queryables-diagnostik mergad
+
+PR [#1090](https://github.com/dahlinrobert-lgtm/Skog/pull/1090) är mergad i main (merge commit `cd33792d5fb3d7221e98ba2e2d6c54eb22897985`). Offline-tester, repo-test och customer UI-test passerade på PR-head. Det manuella jobbet `metadata-diagnostic` var `skipped`, enligt avsikt, eftersom PR-körningen inte var en bekräftad workflow_dispatch.
+
+Workflowet är aktivt i main, men livehämtning av queryables-scheman är ännu inte utförd/verifierad. Nästa steg är manuell dispatch med `confirm_metadata_diagnostic=true`, granskning av råa L1C/L2A queryables-JSON och rapportartifact. Därefter kan en separat datum-bred metadatafråga utformas med endast fält som respektive schema faktiskt exponerar. De fem historiska bildreferenserna kvarstår som `unresolved`.
