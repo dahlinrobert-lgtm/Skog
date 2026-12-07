@@ -1,3 +1,15 @@
+## 2026-12-07 – Lantmäteriet: GeoPackage push-trigger och riktad CI verifierade
+
+PR [#1096](https://github.com/dahlinrobert-lgtm/Skog/pull/1096) är mergad i `main` (merge commit `9ba51ff7d4136373c868b16e08aac34674483e99`). Workflowen [Lantmäteriet GeoPackage validation tests #141](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47892639518) utlöstes automatiskt av main-pushen och avslutades `completed/success`.
+
+Det enda jobbet `test` passerade samtliga steg: checkout, setup Python 3.12, installation av pinned geometry QA dependencies, Azure Blob SDK och körning av syntetiska GeoPackage-validator-/geometry-QA-tester. Detta verifierar att de två tillagda `push.paths`-sökvägarna fungerar och att den riktade sviten passerar på merge-committen.
+
+Ändringen omfattade endast workflow-triggern för `scripts/lantmateriet_confirmed_pilot_download.py` och `tests/test_lantmateriet_confirmed_pilot_download.py`. Ingen produktionskod, credential-scope eller nätverksåtkomst ändrades. Ingen verklig asset-GET, pilot, Azure-write, permanent lagring, import eller kundpublicering utfördes.
+
+**Status:** tidigare dokumenterad push-triggerlucka är åtgärdad och verifierad. En eventuell manuell Lantmäteriet-pilot är fortfarande ett separat beslut och ingår inte i denna CI-verifiering.
+
+---
+
 ## 2026-12-07 – Lantmäteriet: PR #1082 post-merge CI slutligt verifierad
 
 PR [#1082](https://github.com/dahlinrobert-lgtm/Skog/pull/1082) är mergad i `main`. Snapshot storage tests [#905](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877616849) passerade samtliga 695 tester (`unittest discover -s tests -v`, `OK`), inklusive de syntetiska/offline Lantmäteriet-testmodulerna. Customer UI tests [#1182](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615960) passerade.
