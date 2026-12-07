@@ -1,3 +1,11 @@
+## 2026-12-07 – Sentinel: liveinventering av Skogsstyrelsens ImageServer
+
+Körning [#47864608104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104) verifierade 22 av 22 katalogobjekt i Satellitdata 2.0 ImageServer. Katalogen innehåller en primär Analysmosaik per år 2004–2025. Mission-fältet anger SPOT (2004–2008, 2010–2013), LANDSAT (2009, 2014–2015) och Sentinel-2 (2016–2025). Sentinel-1 ingår inte i denna katalog. Live service metadata anger 10 m, fem band, U8 och EPSG:3006. Rasterfunktionslistan innehåller 29 funktioner, inklusive `Forandringsanalys` med SWIR1/RED/NDVI och årsvisa mosaikfunktioner. Full lista och metadata finns i [livekatalogauditen](SENTINEL_IMAGESERVER_LIVE_CATALOG_AUDIT_2026-12-07.md).
+
+Detta är metadata, inte rasterdata. Ingen geometri eller pixel hämtades; ingen rasterexport, Azure-write eller kundvisning utfördes. `ProductionDate` är inte verifierat som satellitens acquisition time och mosaikobjekten är inte bevisat likvärdiga med enskilda Copernicus-scener. Kommersiella analys- och kundvisningsvillkor kräver separat kontroll.
+
+**Nästa steg:** undersök metadatafältens tidssemantik och koppla ett litet urval av verifierade `Forebild`/`Efterbild`-referenser mot ImageServer-objekten och Copernicus STAC innan något rasterbaserat experiment övervägs.
+
 ## 2026-12-07 – Lantmäteriet: kompletterad offline-testfixture
 
 De fyra felen i GeoPackage validation #136 och Snapshot storage #901 på PR #1082 berodde på att asset-HTTP-testets fyra statusfall saknade injicerad opener och därför stoppades av produktionskodens credential-kontroll. Testanropet har kompletterats med en inert opener så att endast mockad HTTPError testas. Produktionsvägens credential-scoping är oförändrad. Ny CI inväntas; ingen riktig asset-GET, Azure-skrivning, beständig lagring, import eller kundpublicering har skett.
