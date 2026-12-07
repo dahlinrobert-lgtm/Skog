@@ -1,3 +1,13 @@
+## 2026-12-07 – Lantmäteriet: avgränsad tvåkommunerspilot preflight
+
+Kod- och workflowgranskning av .github/workflows/lantmateriet-confirmed-two-municipality-download.yml och scripts/lantmateriet_confirmed_pilot_download.py är genomförd. Workflowen är manuell och har obligatorisk bekräftelse confirm_download med standardvärde false. Runnern gör en färsk komplett STAC-inventering och begränsar piloturvalet till kommun 2580 och 2582. Den kräver exakt SCB-täckning, en ZIP-dataasset per kommun, allowlistad HTTPS-host dl1.lantmateriet.se, max 64 MiB per paket och 128 MiB totalt, kontroll av deklarerad storlek och eventuell SHA-256-checksumma. Asset-credentials är origin-scope:ade till asset-host; STAC-autentisering är separat.
+
+Paket hämtas till temporär katalog, valideras och tas bort vid processens slut. Runnern skapar inga artifacts eller Azure-objekt, ändrar ingen aktiv version och publicerar inga kunddata. Rättighetsunderlaget LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och den beskrivna tjänsten; det ska inte tolkas som tillstånd för OAPIF, rådataexport eller obegränsad permanent rådatahistorik.
+
+**Status:** tekniskt förberedd, men ingen live STAC-inventering eller asset-GET har utförts i denna preflight. Före körning återstår att bekräfta att GitHub Secrets LANTMATERIET_USERNAME och LANTMATERIET_PASSWORD finns och är giltiga (värden kan inte inspekteras via integrationen) samt att användaren uttryckligen godkänner den manuella GET-körningen.
+
+---
+
 ## 2026-12-07 – Lantmäteriet: GeoPackage push-trigger verifierad
 
 PR [#1096](https://github.com/dahlinrobert-lgtm/Skog/pull/1096) är mergad i `main` (merge commit `9ba51ff7d4136373c868b16e08aac34674483e99`). Den riktade workflowen [Lantmäteriet GeoPackage validation tests #141](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47892639518) startade automatiskt efter main-pushen och avslutades `completed/success`.
