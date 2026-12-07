@@ -1,3 +1,13 @@
+## 2026-12-07 – Lantmäteriet: PR #1082 post-merge CI
+
+PR [#1082](https://github.com/dahlinrobert-lgtm/Skog/pull/1082) mergades till main på commit `f3ac56d0f721baaf62bb509abc68d38d7826894b`. Snapshot storage tests [#905](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877616849) passerade med 695/695 tester (`unittest discover`, `OK`), inklusive Lantmäteriets syntetiska testmoduler och de korrigerade offlinefallen. Customer UI tests [#1182](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615960) passerade.
+
+Regional forest-change monitoring validation [#723](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615919) var fortfarande pending vid kontrollen. Den separata GeoPackage validation-workflowen utlöstes inte på main-push eftersom dess push-path-filter inte omfattar pilotrunnern och dess testfil. Detta begränsar endast den separata riktade körningen; Snapshot-jobbets fullständiga testupptäckt omfattade testmodulerna och passerade.
+
+Ingen riktig asset-GET, pilotkörning, Azure-write, permanent lagring, import eller kundpublicering har utförts. Produktionsvägens credential-scope ändrades inte av PR #1082.
+
+Nästa steg: invänta regional validation #723 och överväg att korrigera GeoPackage-workflowens push-path-filter i en separat PR.
+
 ## 2026-12-07 – Lantmäteriet: missad opener-injektion rättad i PR #1082
 
 CI #136 och #901 på PR #1082:s head visade fyra deltestfel i `test_asset_http_errors_are_classified_with_municipality_code`. Testet saknade `asset_opener`, vilket gjorde att credential-kontrollen avbröt före de mockade HTTP 401/403/429/500-svaren. Samma fel syntes i både GeoPackage- och Snapshot-suite; Customer UI #1178 passerade. Testanropet har nu fått en inert opener. Ny CI krävs för att verifiera rättningen. Ingen extern request eller Azure-write har utförts.
