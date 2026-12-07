@@ -1,3 +1,13 @@
+## 2026-12-07 – Read-only fastighetsmatchare implementerad på PR-gren
+
+- `scripts/match_forest_events_to_cadastral_areas.py` läser endast `registerenhetsomradesyta` från ett strukturellt validerat GeoPackage och utför exakt polygonöverlapp i EPSG:3006 mot skogliga GeoJSON-händelser.
+- Endast konventionella `fastighetsområde` med `registerenhetsreferens` är automatiskt matchningsbara. Samfällighet, 3D, fiskeri, outrett, nullreferens och okänd semantik exkluderas. Flera referenser redovisas som `multiple_matches_review` och ingen fastighet väljs automatiskt.
+- Modulens resultat är kandidatrelationer, inte juridisk fastighetsbestämning eller bevis för utförd avverkning. 0,01 m² är en konfigurerbar analyströskel, inte en officiell tolerans.
+- Syntetiska tester och riktad GitHub Actions-körning är tillagda i PR-grenen. CI-resultat och verklig datakörning är ännu ej verifierade.
+- Ingen data importeras, lagras beständigt, skrivs till Azure eller visas för kund.
+
+---
+
 ## 2026-12-07 – Lantmäteriet: geometrisk QA liveverifierad i tvåkommunerspilot (#5)
 
 - Manuell workflow [Lantmäteriet confirmed two-municipality read-only pilot #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47899048237) kördes på `main`, commit `898c18981e535ac18022286cf94001405dd3d163`, event `workflow_dispatch`, och avslutades `completed/success` 2026-12-07 19:12 UTC. Jobbet `bounded-read-only-download` och samtliga steg passerade.
