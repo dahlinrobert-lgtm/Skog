@@ -1,3 +1,13 @@
+## 2026-12-07 – Sentinel: liveinventering av Satellitdata 2.0 ImageServer
+
+Autentiserad read-only-körning [#47864608104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104) verifierade HTTP 200 för service metadata, rasterfunktioner, katalogantal och full kataloginventering. Katalogantalet var 22 och inventeringen returnerade 22/22 objekt utan transfer-limit; samtliga är primära Analysmosaik-poster för åren 2004–2025. Mission-fältet anger SPOT, LANDSAT och Sentinel-2. Ingen Sentinel-1-post finns i denna ImageServer-katalog.
+
+Live-metadata anger 10 m pixelstorlek, fem band, U8, EPSG:3006 och 29 rasterfunktioner. `Forandringsanalys` exponerar `first`, `last`, `marktyp` och `difftyp` (SWIR1/RED/NDVI). Se [livekatalogaudit](SENTINEL_IMAGESERVER_LIVE_CATALOG_AUDIT_2026-12-07.md) för samtliga 22 objekt och avgränsningar.
+
+Detta supersederar tidigare notering om att aktuell live ArcGIS JSON-metadata inte kunde hämtas. Proben begärde ingen geometri och inga rasterpixlar; ingen export, Azure-write eller kundvisning utfördes. `ProductionDate` är ännu inte verifierat som acquisition time. Kommersiella analys-/visningsvillkor behöver bedömas separat.
+
+**Nästa steg:** fastställ metadatafältens tidssemantik och välj ett litet urval av `Forebild`/`Efterbild`-referenser för koppling mot ImageServer och Copernicus STAC. Ingen pixelhämtning utan separat godkännande.
+
 ## 2026-12-07 – Lantmäteriet: missad opener-injektion rättad i PR #1082
 
 CI #136 och #901 på PR #1082:s head visade fyra deltestfel i `test_asset_http_errors_are_classified_with_municipality_code`. Testet saknade `asset_opener`, vilket gjorde att credential-kontrollen avbröt före de mockade HTTP 401/403/429/500-svaren. Samma fel syntes i både GeoPackage- och Snapshot-suite; Customer UI #1178 passerade. Testanropet har nu fått en inert opener. Ny CI krävs för att verifiera rättningen. Ingen extern request eller Azure-write har utförts.
