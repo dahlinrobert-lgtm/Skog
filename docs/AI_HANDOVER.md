@@ -6059,3 +6059,12 @@ Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad för�
 - Säkerhetsgräns: inga item-sökningar, asset-URL:er, quicklooks, raster, pixelåtkomst eller Azure-skrivningar. Inga secrets behövs.
 - **Status:** implementation skapad på PR-branch; CI och livekörning återstår. Ingen queryables-JSON har ännu hämtats. De fem historiska referenserna förblir `unresolved`.
 - **Nästa steg:** granska och kör offline-PR-tester. Efter merge startas workflowet manuellt med `confirm_metadata_diagnostic=true`; granska artifactens råscheman. Först därefter utformas en separat, begränsad datum-bred item-metadatafråga utifrån faktiskt queryable-fält.
+
+
+## 2026-12-07 – Sentinel queryables-diagnostik mergad
+
+- PR [#1090](https://github.com/dahlinrobert-lgtm/Skog/pull/1090) är mergad i main. Merge commit: `cd33792d5fb3d7221e98ba2e2d6c54eb22897985`.
+- PR-kontroller på head SHA `5e48fa6469b3a0d929715a450596ea60d18213cd`: `offline-tests`, `test` och `customer-ui-tests` passerade. Jobbet `metadata-diagnostic` var korrekt `skipped` eftersom PR-körningen inte var en manuellt bekräftad dispatch.
+- Workflowet `.github/workflows/sentinel-stac-queryables-diagnostic.yml` är aktivt i main. Ingen live queryables-hämtning eller artifact har ännu verifierats.
+- **Nästa steg:** starta workflowet manuellt med `confirm_metadata_diagnostic=true` och granska run-unikt artifact med de fem råa metadata-JSON-filerna och rapporten. Om workflow-dispatch inte kan göras via tillgänglig integration ska den startas från GitHub Actions UI. Därefter välj endast fält som faktiskt finns i respektive collection-schema för en separat datum-bred item-metadatafråga.
+- De fem historiska bildreferenserna förblir `unresolved`; ingen statusuppgradering utan oberoende Item-ID-, acquisition-time- och geospatial verifiering.
