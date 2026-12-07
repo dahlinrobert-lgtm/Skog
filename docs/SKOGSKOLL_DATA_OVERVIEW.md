@@ -6,6 +6,11 @@ Den befintliga Sentinel-integrationen i main är katalog-/metadataåtkomst, inte
 Skogsstyrelsens Satellitdata 2.0 är en relevant metodreferens: den publicerade tekniska specifikationen anger 10 m RED/NIR/SWIR1, metadataindex, molnmask, NDVI och förändringsanalys mellan två bildobjekt med SWIR1, RED eller NDVI. Årsredovisningen 2023 redovisar att AI inte gav större fördelar än traditionella metoder för avverkningsdetektion i deras försök, men kan vara användbart för gallring. AI-underlaget omfattade flera bildtyper; detta ska inte blandas ihop med den separata satellitbaserade Utförda avverkningar-produkten.
 
 Flygbilds-/ortofototillgång, bilddatum, historiska versioner och kommersiella tränings-/visningsrättigheter är inte verifierade i repot. Se `docs/SENTINEL_IMAGE_METHOD_INVENTORY_2026-12-07.md` för metodmatris, källor och nästa steg. Ingen bildhämtning eller modellträning utförd.
+## 2026-12-07 – Lantmäteriet: diagnostik för tvåkommunerspiloten
+
+Den separata pilotrunnern får nu på en arbetsbranch säker fasdiagnostik för HTTP-fel: STAC-inventering, asset-hämtning respektive GeoPackage-validering. Utdatan begränsas till fas, numerisk HTTP-status och kommun-ID när det är relevant. Råa HTTP-undantag, URL:er, headers, body och signerade parametrar exponeras inte. Fel ger fortsatt fail-closed och nedladdade filer ligger endast i temporärkatalog.
+
+Tester för HTTP 401/403/429/500, fasindelning, sanerad utdata och städning har lagts till. PR/CI är ännu inte verifierad. Ingen ny nedladdningskörning, Azure-write, permanent lagring, import eller kundpublicering har skett. Nästa steg är att granska PR-kontrollerna; piloten får inte köras om innan diagnostiken är verifierad och ett separat operatörsbeslut finns.
 
 ## 2026-12-07 – Sentinel: referensdata, datumsemantik och bildpar
 

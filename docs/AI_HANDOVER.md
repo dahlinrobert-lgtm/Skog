@@ -6,6 +6,13 @@ PR #1069 är mergad. En read-only inventering av aktuell main visar att repot re
 Skogsstyrelsens tekniska PDF för Satellitdata 2.0 beskriver en 10 m ImageServer med RED/NIR/SWIR1, metadataindex, molnmask, NDVI och `Forandringsanalys` med SWIR1/RED/NDVI. Det är en relevant benchmarkkandidat. Skogsstyrelsens årsredovisning 2023 säger samtidigt att AI i deras försök inte gav större fördelar för att upptäcka avverkningar än traditionella metoder, men kan hjälpa till att hitta gallringar. AI-arbetet omfattar satellitbilder, ortofoton och drönarbilder; det bevisar inte att Utförda avverkningar-lagret är AI-tolkat från flygbilder. Se `docs/SENTINEL_IMAGE_METHOD_INVENTORY_2026-12-07.md`.
 
 **Nästa konkreta steg:** genomför en avgränsad metadata-/semantikprobe av Skogsstyrelsens Satellitdata 2.0 ImageServer (service metadata, rasterFunctionInfos, katalog-/mosaic metadata och tillgängliga objekt-ID:n) samt kontrollera dess produktvillkor. Parallellt välj ett litet representativt urval `Forebild`/`Efterbild` från Gräsmyr och verifiera dem mot Copernicus STAC. Ingen rasterexport, modellträning, Azure-write, schemaläggning eller kundvisning före separat godkännande.
+## 2026-12-07 – Lantmäteriet: säker fasdiagnostik för bekräftad pilot (PR under validering)
+
+- Separat branch `fix/lantmateriet-pilot-safe-http-diagnostics` tillför säker HTTP-diagnostik i `scripts/lantmateriet_confirmed_pilot_download.py`.
+- HTTP-fel från STAC-inventeringen rapporteras som `phase=stac_inventory`; asset-GET rapporteras som `phase=asset_download` med kommun-ID; HTTP-fel under GeoPackage-validering rapporteras separat som `phase=geopackage_validation` med kommun-ID. Endast numerisk HTTP-statuskod, fast fasetikett och vid behov fyrsiffrigt pilotkommun-ID exponeras.
+- HTTP-undantagets text, URL, headers, body och signerade parametrar serialiseras inte. Fel fortsätter att fail-closed ge exit code 2. Tempkatalogen är fortsatt omsluten av `TemporaryDirectory`.
+- Regressionstester har lagts till för HTTP 401/403/429/500 i samtliga tre faser, säker utdata och städning vid valideringsfel. PR/CI är ännu inte verifierad; ingen ny pilotkörning har startats.
+- **Nästa steg:** invänta PR-kontrollerna, granska eventuella fel och verifiera att diagnostikens fas/status matchar rätt felkälla. Kör inte om bekräftad nedladdningspilot innan PR är granskad och separat operatörsbeslut fattats.
 
 ## 2026-12-07 – Sentinel: verifierad referenssemantik och bilddatumprofil
 

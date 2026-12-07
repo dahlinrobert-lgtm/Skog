@@ -10,6 +10,11 @@ Read-only granskning av main och publicerad källdokumentation:
 - Skogsstyrelsens årsredovisning 2023 anger att AI-försök inte gav större fördelar än traditionell metod för avverkningsdetektion, men kan hjälpa för gallring. Detta är inte belägg för att Utförda avverkningar-lagret i sig bygger på AI/flygbilder.
 
 Metodförslag och experimentplan finns i `docs/SENTINEL_IMAGE_METHOD_INVENTORY_2026-12-07.md`. Ingen rasterhämtning, bildexport, pixelanalys, modellträning eller produktionsändring utfördes.
+## 2026-12-07 – Lantmäteriet: säker HTTP-fasdiagnostik implementerad på PR-branch
+
+Kodändring på branch `fix/lantmateriet-pilot-safe-http-diagnostics` skiljer nu mellan HTTP-fel i STAC-inventering, asset-GET och GeoPackage-validering. Loggen kan endast innehålla fast fasetikett, numerisk HTTP-statuskod och kommun-ID för asset-/valideringsfas. URL, query-parametrar, headers, svarskropp och rå exceptiontext skrivs inte ut. Fel ger fortsatt fail-closed. Temporärfiler hanteras fortsatt i `TemporaryDirectory`.
+
+Regressionstester omfattar 401, 403, 429 och 500 för alla tre faser samt sanerad CLI-utdata och tempstädning. PR/CI återstår att verifiera. Ingen pilotkörning har startats om. Nästa steg är att invänta och granska PR-kontrollerna; ingen ny GET innan detta är verifierat och operatören fattat ett separat beslut.
 
 ## 2026-12-07 – Sentinel: referensfältens semantik och kvalitetsbegränsningar
 
