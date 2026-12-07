@@ -1,3 +1,7 @@
+## 2026-12-07 – Lantmäteriet: kompletterad offline-testfixture
+
+De fyra felen i GeoPackage validation #136 och Snapshot storage #901 på PR #1082 berodde på att asset-HTTP-testets fyra statusfall saknade injicerad opener och därför stoppades av produktionskodens credential-kontroll. Testanropet har kompletterats med en inert opener så att endast mockad HTTPError testas. Produktionsvägens credential-scoping är oförändrad. Ny CI inväntas; ingen riktig asset-GET, Azure-skrivning, beständig lagring, import eller kundpublicering har skett.
+
 ## 2026-12-07 – Lantmäteriet: korrigering av test-fixtures för asset-auth
 
 CI för PR #1081 visade att GeoPackage validation #135 och Snapshot storage #900 misslyckades på grund av åtta syntetiska HTTP-feltester som saknade asset-opener efter att credentialkontrollen lagts till. Samtliga fall stoppades i `_build_asset_opener()` innan den avsedda mockade asset-/valideringsfunktionen anropades. Customer UI #1177 passerade.
