@@ -1,3 +1,11 @@
+## 2026-12-07 – Lantmäteriet: avgränsad Basic-auth för asset-host på PR-branch
+
+- Officiell produkt-/supportinformation anger att Fastighetsindelning Nedladdning, vektor nås via STAC och att Basic-inloggning används för geodatatjänster. FAQ:n beskriver Basic som generell metod för geodatatjänster, men anger inte uttryckligen auth-headern för asset-host `dl1.lantmateriet.se`.
+- En oberoende STAC-browserimplementation dokumenterar att nedladdning av faktiska asset-filer kräver Geotorget-konto/produktbehörighet och skickar Basic Auth direkt till `dl1.lantmateriet.se`. Detta är teknisk kompletterande evidens, inte ett officiellt Lantmäteriet-besked.
+- Separat branch `fix/lantmateriet-asset-basic-auth-scoped` lägger därför till HTTP Basic challenge-handler med credential scope enbart till `https://dl1.lantmateriet.se/`. STAC-klientens auth förblir separat. Redirects är fortsatt same-origin-only; credentials ska inte skickas till annan host.
+- Syntetiska tester kontrollerar att credential manager matchar den godkända asset-hostens URL men inte STAC-origin eller annan host, samt att saknade credentials stoppar körningen. CI inväntas.
+- **Ingen riktig asset-GET eller pilotkörning har startats efter #47872039294.** Ingen ny autentisering mot Lantmäteriet har utförts. Nästa steg är att granska PR/CI och, om det passerar, separat besluta om ett enda manuellt bekräftat pilotförsök. Vid HTTP 401 ska försöket stoppas och behörighet/credentials utredas; ingen automatisk retry.
+
 ## 2026-12-07 – Lantmäteriet: pilot #3 nådde asset-GET men stoppades av HTTP 401
 
 - Manuellt bekräftad körning [#47872039294](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47872039294) avslutades med `failure` på commit `4d80aed20d88e9ae788a51ba25b588f4fc41440a` (`main` vid dispatch).
