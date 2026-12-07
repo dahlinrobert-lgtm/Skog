@@ -1,10 +1,46 @@
-## 2026-12-07 – Lantmäteriet: post-merge verifiering av PR #1082
+## Sentinel – historisk STAC-probe #7: rapport sparad och sökfilter under granskning (2026-12-07)
 
-PR [#1082](https://github.com/dahlinrobert-lgtm/Skog/pull/1082) är mergad i main. Snapshot storage tests [#905](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877616849) passerade med 695 tester (`Ran 695 tests`, `OK`), inklusive den breda testupptäckten av Lantmäteriets offline-/syntetiska tester. Customer UI tests [#1182](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615960) passerade. Regional forest-change monitoring validation [#723](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615919) var pending vid kontrollen.
+Manuell körning [#47886494603](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47886494603) på `main` (commit `cefa442237ddce1b71ac62176d1b98d52eed96e3`) passerade både offline-test och metadata-probe. Efter PR #1088 finns nu hård kontroll av rapportfilen och artifact-uppladdningen fungerade. Artifact `sentinel-historical-stac-metadata` (ID `16089087397`) innehåller fem resultat.
 
-Den separata Lantmäteriet GeoPackage validation-workflowen utlöstes inte av main-pushen eftersom dess push-path-filter saknar pilotrunnern och dess testfil. Den breda Snapshot-körningen använde däremot `unittest discover -s tests -v` och passerade samtliga 695 tester. Ingen extern asset-GET, pilotkörning, Azure-write, beständig lagring, import eller kundpublicering utfördes. Produktionsvägens credential-scope är oförändrad.
+Samtliga fem referenser gav HTTP 200 men noll STAC Items med den befintliga kombinationen datum och `s2:mgrs_tile` i L1C/L2A. De förblir `unresolved`; detta visar inte att observationerna saknas. CDSE anger collection-specifika queryables och dokumentationsunderlag identifierar `grid:code` som ett tile-relaterat fält. Det faktiska queryables-schemat för de två collection-endpoints är ännu inte direkt verifierat. Nästa test ska därför först registrera dessa scheman och sedan jämföra datum-bred sökning mot ett schema-verifierat tile-filter.
 
-Nästa steg: kontrollera regional validation #723 och bedöm en separat korrigering av GeoPackage-workflowens push-path-filter.
+Rapportens skyddsräknare är alla noll: inga asset-länkar följdes, inga asset-/quicklook-/rasteranrop och inga Azure-skrivningar. Ingen pixelhämtning, analys, modellträning eller kundvisning har skett. Råreferenser och ursprungliga bildpar bevaras oförändrade.
+
+---
+
+## Sentinel – historisk STAC-metadata-probe mergad (2026-12-07)
+
+PR #1086 är mergad i main (merge commit 1c1175d89181c1f8ac0abb2520f1a9c3fee5ded6). Offline-testjobbet passerade i PR-run #47881649090. Det separata live metadata-jobbet var skipped, vilket är avsiktligt: PR-körningar får inte göra live STAC-frågor. Snapshot storage och Customer UI passerade på PR-head; motsvarande post-merge-körningar pågår vid senaste kontroll.
+
+Nästa steg är manuell körning av Sentinel-workflow med explicit confirm_metadata_probe=true efter att post-merge CI passerat. Ingen live STAC-matchning, assethämtning, rasterhämtning, Azure-write eller pixelanalys är ännu utförd. Kandidater kräver oberoende identifierar- och geospatial verifiering.
+
+---
+
+## Sentinel – historisk STAC-metadata-probe (PR-branch, 2026-12-07)
+
+Ny separat probe på branch feat/sentinel-historical-stac-metadata-probe söker fem råa bildidentifierare som ingår i fyra unika historiska före-/efterbildpar. Den söker Sentinel-2 L1C/L2A med kandidatdatum och MGRS-tile. Råvärden bevaras; STAC assets/links exkluderas; endast whitelistad metadata sparas. En kandidat är inte en verifierad matchning utan oberoende kontroll av identifierarsemantik och geospatial täckning mot originalpolygon.
+
+Pull request kör endast offline-tester. Det separata metadata-jobbet är manuellt, kräver explicit confirm_metadata_probe=true och kör offline-tester före nätverksfrågor. PR/CI och live STAC-resultat återstår. Ingen asset-/rasterhämtning, Azure-write eller pixelanalys har skett.
+
+---
+
+## Sentinel – historisk referensbildsidentitet (2026-12-07)
+
+`data/completed_latest.json` innehåller 1 631 avverkningsreferenser i den aktuella Gräsmyr-snapshoten. 375 objekt har minst en `Forebild` eller `Efterbild` med Sentinel-2-liknande råidentifierare. 318 objekt har sådana identifierare i båda fälten, men gruppering på de exakta råa bildparen ger endast fyra unika par. Denna skillnad är viktig vid urval och statistisk utvärdering: polygonobjekt som använder samma bildpar är inte oberoende bildpar.
+
+`data/scene_index.json` är ett löpande katalogindex med 400 kompakta poster från Sentinel-1 GRD och Sentinel-2 L2A, där Sentinel-2-exemplen i den kontrollerade main-snapshoten är från 2026. Det är inte ett komplett historiskt arkiv för referensbildparen från 2016–2020.
+
+Bevara råa `Forebild`/`Efterbild`-värden. Härledda parserfält ska vara separata och versionsmärkta. Ingen STAC-matchning ska godkännas enbart på datum-/tile-liknande text; kräv fullständigt Item-ID, collection, acquisition datetime och geospatial förenlighet. Detaljer finns i `docs/SENTINEL_REFERENCE_IMAGE_PAIR_AUDIT_2026-12-07.md`.
+
+---
+
+## 2026-12-07 – Sentinel: liveinventering av Skogsstyrelsens ImageServer
+
+Körning [#47864608104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104) verifierade 22 av 22 katalogobjekt i Satellitdata 2.0 ImageServer. Katalogen innehåller en primär Analysmosaik per år 2004–2025. Mission-fältet anger SPOT (2004–2008, 2010–2013), LANDSAT (2009, 2014–2015) och Sentinel-2 (2016–2025). Sentinel-1 ingår inte i denna katalog. Live service metadata anger 10 m, fem band, U8 och EPSG:3006. Rasterfunktionslistan innehåller 29 funktioner, inklusive `Forandringsanalys` med SWIR1/RED/NDVI och årsvisa mosaikfunktioner. Full lista och metadata finns i [livekatalogauditen](SENTINEL_IMAGESERVER_LIVE_CATALOG_AUDIT_2026-12-07.md).
+
+Detta är metadata, inte rasterdata. Ingen geometri eller pixel hämtades; ingen rasterexport, Azure-write eller kundvisning utfördes. `ProductionDate` är inte verifierat som satellitens acquisition time och mosaikobjekten är inte bevisat likvärdiga med enskilda Copernicus-scener. Kommersiella analys- och kundvisningsvillkor kräver separat kontroll.
+
+**Nästa steg:** undersök metadatafältens tidssemantik och koppla ett litet urval av verifierade `Forebild`/`Efterbild`-referenser mot ImageServer-objekten och Copernicus STAC innan något rasterbaserat experiment övervägs.
 
 ## 2026-12-07 – Lantmäteriet: kompletterad offline-testfixture
 
@@ -5379,3 +5415,44 @@ Originalpolygoner och historiska källobservationer får aldrig ändras. Kommunv
 Metodförslag dokumenterat i docs/SENTINEL_EVENT_TIME_SERIES_PILOT_2026-12-06.md (separat branch). Anmälningspolygonens Inkomdatum är inte ett verifierat planerat avverkningsdatum. Inkomdatum + 42 dagar kan endast vara en provisorisk tidigaste möjlig startdag, eftersom sexveckorsregeln utgår från komplett anmälan och bekräftelsedatum kan skilja sig; undantag förekommer.
 
 Föreslagen modell: en eller flera giltiga Sentinel-observationer före möjlig start som nollläge, följt av observationer runt +6, +12, +18, +24, +30 och +42 dagar. Faktiska acquisition times används; saknad användbar observation klassas som insufficient_observation, inte som oförändrad skog. Intervallen ska kalibreras mot pilotutfall. Skogsstyrelsens utförd-avverkning-lager har publicerade fält som Avvdatum, KallaDatum, Forebild och Efterbild, men deras semantik och koppling till anmälningarna måste valideras innan de används som referens. Ingen rasterhämtning eller produktionsintegration ingår.
+
+
+## 2026-12-07 – Sentinel: live historisk STAC-probe granskad, artifact-fel identifierat
+
+- Manuell workflow-körning [#47882866183](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47882866183) på main-commit `3874e7785d4374a7831f891be44675726252047c` avslutades med success. Både offline-tests och metadata-probe passerade.
+- Fem unika råa bildreferenser skickades mot Copernicus STAC L1C/L2A. Alla fem gav HTTP 200 men noll objekt för kombinationen kandidatdatum + kandidat-MGRS-tile. Resultatstatus är unresolved; detta bevisar inte att scenerna saknas. Parserns datum-/tile-tolkning och sökfilter behöver granskas separat.
+- Loggen visar att JSON-rapporten skrevs ut, men artifact-steget hittade ingen fil. Orsaken är felaktigt escape-tecken i workflowens artifact-sökväg; `if-no-files-found: warn` dolde felet och körningen blev ändå grön.
+- Säkerhetsräknare i rapporten var noll för asset-länkar, asset-GET, quicklooks, rasteranrop och Azure-skrivningar.
+- **Nästa steg:** korrigera artifact-sökvägen, gör utebliven rapport till hårt fel, validera rapportens fem poster och nollvärden före uppladdning. Därefter undersöks STAC-queryables och identifierarnas tids-/tile-semantik innan en bredare metadatafråga utformas. Ingen rasterhämtning eller Azure-write.
+
+## Sentinel – read-only STAC queryables-diagnostik (2026-12-07)
+
+En separat PR-branch `feat/sentinel-stac-queryables-diagnostic` innehåller en metadata-probe för STAC root, Sentinel-2 L1C/L2A collectionmetadata och respektive queryables-schema. Den gör endast fem fasta GET-anrop och följer inga redirects. Råa JSON-svar sparas som separata filer i ett run-unikt artifact. Rapporten redovisar fältförekomst per collection för `s2:mgrs_tile`, `grid:code`, `datetime`, `platform`, `product:type` och `processing:level`.
+
+Proben gör inga item-sökningar och läser inte assets, thumbnails, quicklooks eller raster. Inga Azure-skrivningar eller pixelanalyser görs. Workflowet är manuellt och kräver `confirm_metadata_diagnostic=true`; offline-säkerhetstester körs först.
+
+**Status:** kod och workflow skapade på PR-branch; CI och live schemahämtning återstår. Inga queryables-fält är ännu verifierade från live-schema. Historiska bildreferenser förblir `unresolved` tills oberoende Item-ID-, tids- och geospatial verifiering är klar.
+
+
+## Sentinel – queryables-diagnostik mergad (2026-12-07)
+
+PR [#1090](https://github.com/dahlinrobert-lgtm/Skog/pull/1090) är mergad i main, merge commit `cd33792d5fb3d7221e98ba2e2d6c54eb22897985`. Offline-tester och övriga PR-kontroller `test` samt `customer-ui-tests` passerade. Det manuella nätverksjobbet var `skipped` under PR-körningen, vilket är avsiktligt. Workflowet är nu aktivt i main.
+
+Live queryables-schema har ännu inte hämtats. Nästa steg är att starta det manuella workflowet med `confirm_metadata_diagnostic=true` och granska dess råa metadata-JSON samt rapportartifact. Fältförekomst ska bedömas separat för L1C och L2A. Ingen item-sökning, asset-/rasterhämtning eller Azure-skrivning har utförts av PR-kontrollerna. Historiska bildreferenser är fortsatt `unresolved`.
+
+## 2026-12-07 – Sentinel: partielltålig queryables-metadatahämtning
+
+Copernicus STAC:s HTTP 429 vid manuell queryables-körning #2 visade att tidigare implementation tappade redan hämtade svar när ett senare endpoint-anrop misslyckades. En separat korrigeringsbranch inför därför omedelbar lagring av varje lyckat endpoint-svar och löpande statusrapportering. 429 hanteras med högst två återförsök och begränsad `Retry-After`; timeout och andra HTTP-fel blir sanerade endpointstatusar. Samtliga fem fasta metadataendpoints behandlas även när något misslyckas.
+
+Rapporten markerar ofullständig insamling som `partial`, anger faktiskt antal HTTP-försök och innehåller endast fält som har observerats i returnerade scheman. Ett partiellt schemaunderlag får inte tolkas som komplett. Workflowets artifactsteg kan då bevara de råsvar som hann hämtas.
+
+Ingen förändring görs av endpoint-allowlist eller åtkomstnivå: inga item-sökningar, assets, quicklooks, raster, redirects, pixelåtkomst eller Azure-skrivningar. PR/CI återstår; ingen ny livekörning har utförts. Historiska bildreferenser kvarstår som `unresolved`.
+
+## Sentinel – robust queryables-diagnostik mergad (2026-12-07)
+
+PR [#1092](https://github.com/dahlinrobert-lgtm/Skog/pull/1092) är mergad i main (merge commit `306447721427656c0186b5de2252f63f393967af`). Proben har begränsade HTTP 429-återförsök, begränsad `Retry-After`, löpande råsvar/rapport och fortsätter samla in metadata från resterande fasta endpoints vid partiella fel. Partiella rapporter markeras uttryckligen `partial`.
+
+PR-kontrollerna `offline-tests`, `test` och `customer-ui-tests` passerade. `metadata-diagnostic` var avsiktligt `skipped` i PR-körningen. Säkerhetsgränsen är oförändrad: fem fasta metadataendpoints, inga redirects, item-sökningar, assets, quicklooks, raster eller Azure-skrivningar.
+
+**Nästa steg:** kör manuellt workflowet med `confirm_metadata_diagnostic=true` och granska artifact. Fältnärvaro ska verifieras separat för L1C och L2A. Ingen live queryables-hämtning har ännu verifierats och historiska bildreferenser kvarstår som `unresolved`.
+
