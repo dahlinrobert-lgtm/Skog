@@ -1725,3 +1725,10 @@ Beslutad analysprincip: senaste tillgängliga kommunindelning används som stand
 Ny metodbeskrivning finns i docs/SENTINEL_EVENT_TIME_SERIES_PILOT_2026-12-06.md på separat branch. Anmälningslagrets verifierade fältlista har Inkomdatum men inget planerat avverkningsdatum. Skogsstyrelsens sexveckorsregel gäller normalt från komplett anmälan; datumet i bekräftelsen är relevant och undantag kan förekomma. Inkomdatum + 42 dagar får därför endast användas som provisorisk tidigaste möjliga startdag, inte som känt planerat datum.
 
 Utförd-avverkning-tjänstens publicerade fältlista innehåller Avvdatum, KallaDatum, Forebild och Efterbild. Källfältens semantik och matchning mot anmälningspolygoner är ännu inte verifierad. Sentinel-piloten föreslås etablera nollläge före möjlig start och söka uppföljningsobservationer runt +6/+12/+18/+24/+30/+42 dagar; dessa är initiala utvärderingspunkter som ska kalibreras från data, inte larmregler. Endast read-only STAC-inventering ingår i första steget.
+
+
+## 2026-12-07 – Länsstyrelsens webbdiarium: villkor för återanvändning och hämtning
+
+Skriftligt myndighetssvar bekräftar att publicerade uppgifter är offentliga, får sparas ned och bearbetas lokalt för jämförelser över tid, och att Länsstyrelsen inte ställer särskilda avtalsvillkor för kommersiellt vidareutnyttjande. Samtidigt krävs stor återhållsamhet vid sökning via webbgränssnittet. Automatisering, scraping och upprepade belastande anrop avråds uttryckligen; inga numeriska frekvensgränser anges. Webbdiariet är inte en garanterad datakälla med SLA.
+
+**Konsekvens:** återanvändnings-/kommersiella villkorsfrågan är positivt klarlagd för öppet publicerade uppgifter, men insamlingsmetoden är inte godkänd för automatiserad drift. Skala inte upp befintlig automation. Undersök godkänt datauttag eller uttryckligen accepterad lågintensiv metod. Bevara redan insamlade observationer och tolka aldrig uteblivna sökträffar som borttagna ärenden. Se `docs/LANSSTYRELSEN_DIARY_REUSE_CLARIFICATION_2026-12-07.md`.
