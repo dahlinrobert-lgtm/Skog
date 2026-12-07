@@ -1,3 +1,15 @@
+## 2026-12-07 – Sentinel: gruppering av unika referensbildpar inför STAC-matchning
+
+- Read-only analys av main-snapshoten `data/completed_latest.json` (1 631 objekt, snapshot 2026-12-02) identifierade 375 objekt med minst en Sentinel-2-liknande `Forebild`/`Efterbild`-referens och 318 objekt med sådana referenser i båda fälten.
+- Exakt gruppering efter råvärdena `Forebild` + `Efterbild` ger endast fyra unika bildpar (107, 60, 84 respektive 67 objekt). De fyra paren representerar alltså 318 polygonobjekt, inte 318 oberoende bildpar.
+- De fyra råa bildparen och representativa OBJECTID finns i `docs/SENTINEL_REFERENCE_IMAGE_PAIR_AUDIT_2026-12-07.md`.
+- `data/scene_index.json` har 400 poster, men Sentinel-2-delen består av de senaste katalogobjekten från 2026. Den innehåller inte de historiska 2016–2020-bilderna och kan inte användas som facit för dessa referenser.
+- Officiell Copernicus STAC-dokumentation beskriver temporal/geografisk item-sökning. Ingen av de äldre källsträngarna är ännu live-matchad mot ett STAC Item. Datum/tile-liknande substring är endast kandidatsignaler.
+- PR #1078 (premium action monitoring concept) är verifierad mergad. Konceptet förblir arkitektur/dokumentation och aktiverar inte rasteranalys eller kundfunktioner.
+- **Nästa konkreta steg:** separat read-only STAC metadata-probe för de fyra unika bildparen, med syntetiska tester för parsning, noll-/flerträffar, geospatial matchning och garanterad frånvaro av asset-GET. Kör via manuell workflow-dispatch först efter kodgranskning. Ingen rasterhämtning, Azure-write, pixelanalys, schemaläggning eller kundvisning i denna fas.
+
+---
+
 ## 2026-12-07 – Sentinel: live ImageServer-kataloginventering verifierad
 
 - PR #1077 är mergad. Post-merge-körningarna på merge-commit `7f30b2d22db32424d347f39328800cfc63d1725d` passerade: Snapshot storage tests #897, Sentinel ImageServer metadata probe och Regional forest-change monitoring validation #721.
