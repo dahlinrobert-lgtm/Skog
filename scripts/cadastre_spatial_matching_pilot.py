@@ -156,7 +156,7 @@ def run_spatial_pilot() -> dict[str, Any]:
             if code not in {"2580", "2582"}:
                 raise RuntimeError("downloaded package is outside the approved municipality scope")
             try:
-                records = read_parcels_from_archive(archive_path)
+                records = read_parcels_from_archive(archive_path, package_code=code)
             except Exception as exc:
                 raise SpatialPilotDiagnostic(
                     phase=phase,
