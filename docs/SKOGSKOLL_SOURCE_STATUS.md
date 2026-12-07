@@ -9,6 +9,9 @@ Det enda jobbet `test` passerade samtliga steg: checkout, setup Python 3.12, ins
 **Status:** tidigare dokumenterad push-triggerlucka är åtgärdad och verifierad. En eventuell manuell Lantmäteriet-pilot är fortfarande ett separat beslut och ingår inte i denna CI-verifiering.
 
 ---
+## 2026-12-07 – Sentinel: grid:code-metadatajämförelse på PR-branch
+
+STAC Grid Extension och ESA:s CDSE-katalogdokumentation anger MGRS-kodformatet `MGRS-{tile}` (exempel `MGRS-56NNG`); OData tileId är utan prefix. En separat read-only-probe har därför lagts till på branch `feat/sentinel-grid-code-metadata-probe-current-main`. För fem historiska referenser jämför den per collection (L1C/L2A) en datum-bred fråga med en separat queryables-baserad `grid:code=MGRS-{tile}`-fråga, totalt 20 logiska frågor. Resultaten begränsas till metadata, bbox och geometri; assets/links exkluderas och redirects följs inte. Limit 100 markeras som potentiellt trunkerad. 429 har högst två återförsök. PR-CI och manuell livekörning återstår. Ingen live item-sökning har ännu utförts och referenserna kvarstår `unresolved`. Se `docs/SENTINEL_GRID_CODE_METADATA_COMPARISON_2026-12-07.md`.
 
 ## 2026-12-07 – Lantmäteriet: PR #1082 post-merge CI slutligt verifierad
 

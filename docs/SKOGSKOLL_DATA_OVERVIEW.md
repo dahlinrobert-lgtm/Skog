@@ -7,6 +7,11 @@ Jobbet `test` passerade installation av Python 3.12, QA-beroenden och Azure Blob
 Ingen riktig Lantmäteriet asset-GET, pilotkörning, Azure-write, beständig lagring, import eller kundpublicering har skett. PR #1096 ändrade endast workflowens triggerfilter; kommersiella rättigheter och produktionsåtkomst påverkas inte.
 
 ---
+## Sentinel – grid:code-format och nästa metadatajämförelse (2026-12-07)
+
+STAC Grid Extension definierar `grid:code` som `{grid designation}-{grid square code}`. ESA:s CDSE-katalogdokumentation anger Sentinel-2-värden i formen `MGRS-56NNG`, medan OData tileId är `56NNG`. Formatregeln för parserns kandidater blir därför `MGRS-{tile}` (exempel `34VDR → MGRS-34VDR`). Detta är formatstöd, inte verifiering av att äldre källreferenser semantiskt avser samma tile.
+
+En separat read-only-diagnostik på branch `feat/sentinel-grid-code-metadata-probe-current-main` jämför datum-breda och `grid:code`-filtrerade STAC-svar per collection för de fem historiska referenserna. Totalt 20 logiska frågor, limit 100 per fråga, eventuell truncering markeras. Endast whitelistad itemmetadata och geometri; inga assets/links, redirects, raster eller Azure-skrivningar. PR-CI och livekörning återstår. Se `docs/SENTINEL_GRID_CODE_METADATA_COMPARISON_2026-12-07.md`. Referenserna förblir `unresolved` tills oberoende Item-ID-, tids- och spatial verifiering är klar.
 
 ## 2026-12-07 – Lantmäteriet: slutlig post-merge verifiering av PR #1082
 

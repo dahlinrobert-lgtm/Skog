@@ -9,6 +9,15 @@
 **Nästa konkreta steg:** behåll pilotrunnern som uttryckligen bekräftad och avgränsad operation. Innan eventuell manuell pilot ska rättigheter/credentials, tillåtna kommuner och att nedladdade bytes hanteras enligt pilotens temporära/raderande modell kontrolleras. Ingen pilot-GET utan separat beslut.
 
 ---
+## 2026-12-07 – Sentinel: grid:code-metadatajämförelse implementerad på PR-branch
+
+- STAC Grid Extension anger `grid:code` som `{grid designation}-{grid square code}`; MGRS-exemplet från ESA:s CDSE-katalogdokumentation är `MGRS-56NNG`, medan OData tileId är `56NNG`. Därmed är den dokumenterade formatmappningen `34VDR → MGRS-34VDR` och `33VWK → MGRS-33VWK`. Detta belägger formatet, inte att äldre Skogsstyrelsen-referenser säkert identifierar samma tile.
+- Separat branch `feat/sentinel-grid-code-metadata-probe-current-main` innehåller `scripts/probe_sentinel_grid_code_metadata.py`, syntetiska tester, manuellt workflow och metodnot `docs/SENTINEL_GRID_CODE_METADATA_COMPARISON_2026-12-07.md`.
+- Diagnostiken gör för var och en av fem råreferenser och båda collections (L1C/L2A) en datum-bred sökning och en separat `grid:code=MGRS-{tile}`-sökning: totalt 20 logiska item-frågor. Datum-bred och filtrerad resultatuppsättning jämförs per collection.
+- Varje fråga har UTC-dagsintervall och `limit=100`; exakt 100 markeras potentiellt trunkerat. HTTP 429 får högst två återförsök. Ofullständig körning rapporteras `partial` och ger felkod efter att artifact kan laddas upp.
+- Endast whitelistad item-metadata och geometri sparas. `assets`/`links` exkluderas, redirects följs inte. Inga asset-GET, quicklooks, raster, pixelåtkomst eller Azure-writes.
+- **Status:** PR-branch skapad från aktuell main; offline-CI och manuell livekörning återstår. Ingen live item-sökning har utförts av denna implementation. De fem historiska referenserna förblir `unresolved`.
+- **Nästa konkreta steg:** granska och köra offline-testsviten via PR-CI. Efter merge startas workflowet manuellt med `confirm_grid_code_probe=true`; granska artifactens date-wide kontra grid-filter-resultat innan någon referens kan uppgraderas.
 
 ## 2026-12-07 – Lantmäteriet PR #1082: slutlig post-merge CI verifierad
 
