@@ -1,3 +1,9 @@
+## 2026-12-07 – Lantmäteriet: säker pilotdiagnostik mergad
+
+PR [#1070](https://github.com/dahlinrobert-lgtm/Skog/pull/1070) är mergad i `main` (merge commit [df2ac8e](https://github.com/dahlinrobert-lgtm/Skog/commit/df2ac8e19060ce47a9d57239a71aeba4b62e1072)). Pilotrunnern kan skilja HTTP-fel i STAC-inventering, asset-hämtning och GeoPackage-validering. Säker utdata begränsas till fas, HTTP-statuskod och kommun-ID när det är relevant. Råa undantagsdetaljer, URL:er, headers, svarsinnehåll och signerade parametrar loggas inte. Fail-closed och temporär hantering bibehålls.
+
+Regressionstester för HTTP 401/403/429/500, sanerad diagnostik och städning vid fel har lagts till. Snapshot storage tests #885 och customer UI tests #1163 passerade efter merge; regional forest-change monitoring validation #719 pågick vid kontrollen. Riktad Lantmäteriet-CI är ännu inte verifierad. Ingen ny nedladdningskörning, Azure-write, permanent lagring, import eller kundpublicering har skett. Nästa steg är att verifiera riktad CI och därefter ta ett separat beslut om en manuellt bekräftad pilot för kommun 2580 och 2582.
+
 ## 2026-12-07 – Lantmäteriet: diagnostik för tvåkommunerspiloten
 
 Den separata pilotrunnern får nu på en arbetsbranch säker fasdiagnostik för HTTP-fel: STAC-inventering, asset-hämtning respektive GeoPackage-validering. Utdatan begränsas till fas, numerisk HTTP-status och kommun-ID när det är relevant. Råa HTTP-undantag, URL:er, headers, body och signerade parametrar exponeras inte. Fel ger fortsatt fail-closed och nedladdade filer ligger endast i temporärkatalog.
