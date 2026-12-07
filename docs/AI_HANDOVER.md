@@ -1,3 +1,17 @@
+## 2026-12-07 – Sentinel: planerade avverkningspolygoner kopplas till STAC metadata (PR-branch)
+
+- Användarens prioritering är återställd: huvudspåret är Copernicus Sentinel-observationer mot planerade avverkningsanmälningar. Fastighetsmatchning är ett senare steg och ska inte styra denna arbetsström.
+- Ny implementation på branch `feat/sentinel-planned-harvest-stac-pilot`: `scripts/probe_sentinel_planned_harvest_stac.py`. Den återanvänder `prepare_national_harvest_event_pilot.prepare_events`, vilket granskar komplett nationell full-/deltakedja, manifestpekare och canonical hash innan händelser väljs.
+- Piloten väljer fem verkliga polygoner deterministiskt och arealstratifierat: tre från Luleå (2580) och två från Boden (2582). För varje polygon görs polygonbaserade STAC-sökningar mot Sentinel-1 GRD och Sentinel-2 L2A.
+- Tidsankaret är uttryckligen provisoriskt: `Inkomdatum + 42 dagar`. Sökfönstret är 14 dagar före till 42 dagar efter. Det är inte ett verifierat planerat/faktiskt avverkningsdatum. Saknat datum blir `insufficient_time_anchor`.
+- STAC-paginering är begränsad och fail-closed. Rapporten innehåller metadata/proveniens men inga asset-URL:er eller raster. Skyddsräknare: 0 asset-GET, 0 rasterhämtningar, 0 arkivändringar, 0 Azure writes, 0 kundpublicering.
+- Nytt workflow `.github/workflows/sentinel-planned-harvest-stac-pilot.yml` kräver manuell dispatch och explicit `confirm_metadata_only_probe=true`; rapport-artifact behålls 30 dagar.
+- Nya syntetiska tester: `tests/test_probe_sentinel_planned_harvest_stac.py`. PR-CI och live-STAC-körning är ännu inte verifierade.
+- Metodbeskrivning: `docs/SENTINEL_PLANNED_HARVEST_STAC_PILOT.md`.
+- **Nästa steg:** öppna PR, låt riktad CI verifiera implementationen, därefter granska PR och först separat starta den bekräftade metadata-only workflow-körningen. Ingen rasterhämtning eller fastighetsmatchning i detta steg.
+
+---
+
 ## 2026-12-07 – Grupperade fastighetskandidater i matchningsrapporten (PR #1121)
 
 - PR [#1121](https://github.com/dahlinrobert-lgtm/Skog/pull/1121) är mergad i `main` 2026-12-07 21:25 UTC. Merge commit: `baf8744e3ade11c9f303b83fe7eb70e4e8c4ae63`.

@@ -1,0 +1,60 @@
+# Sentinel – metadata-pilot mot planerade avverkningsanmälningar
+
+**Status:** Implementerad på PR-branch; ännu inte livekörd mot Copernicus STAC.  
+**Avgränsning:** fem verkliga händelsepolygoner från det kompletta nationella arkivet, metadata-only.
+
+## Syfte
+
+Koppla planerade avverkningsanmälningar till faktiska Sentinel-1 GRD- och Sentinel-2 L2A-observationer genom polygonbaserad STAC-sökning. Detta är första datakopplingen i den händelsebaserade tidsserien, inte en förändringsklassificerare.
+
+## Händelseurval och proveniens
+
+- Urvalet skapas av `scripts.prepare_national_harvest_event_pilot.prepare_events`, som granskar hela nationella full-/deltakedjan, manifestpekaren och canonical SHA-256 innan några händelser väljs.
+- Piloten är avgränsad till Luleå (2580) och Boden (2582).
+- Fem polygoner väljs deterministiskt och arealstratifierat: tre från 2580 och två från 2582. Urvalet spänner över kvantiler i respektive kommuns giltiga polygonarealer.
+- Källans händelse-ID, kommun, inkomdatum, geometrihash och beräknad areal bevaras i rapporten. Geometrin ändras inte.
+- Om en kommun inte har tillräckligt många giltiga polygoner avbryts hela piloten.
+
+## Tidsfönster
+
+Anmälningslagret har `Inkomdatum`, inte ett verifierat planerat avverkningsdatum. Därför används endast en provisorisk sökankare:
+
+`provisional_anchor = Inkomdatum + 42 dagar`
+
+STAC-fönstret är 14 dagar före till och med 42 dagar efter detta ankare. Fönstret är en initial inventeringsdesign, inte en avverkningsprognos eller larmregel. Rapporten anger uttryckligen `provisional_incoming_plus_42_days`. Saknat inkomdatum ger `insufficient_time_anchor`; inget datum antas.
+
+## STAC-frågor
+
+För varje vald polygon görs separata STAC-sökningar mot:
+- `sentinel-1-grd`
+- `sentinel-2-l2a`
+
+Sökningen använder polygonens GeoJSON-geometri via `intersects`, faktisk STAC `datetime`-filtrering och paginering. Rapporten bevarar Item-ID, collection, acquisition datetime, publiceringstid, plattform, molnprocent när tillgänglig, grid/tile- och processeringsmetadata samt bbox/geometrihash.
+
+Scenens molnprocent är endast metadata på scenivå och får inte tolkas som molnandel inom anmälningspolygonen.
+
+## Skyddsgränser
+
+- Metadata-only: STAC Item-assets exkluderas från svarsfälten.
+- Ingen asset-GET, rasterhämtning, pixelanalys eller bildexport.
+- Ingen ändring av nationellt arkiv eller dess historik.
+- Ingen Azure-write, beständig analyslagring eller kundpublicering.
+- Redirects, felaktiga svar, pagineringsloopar och nådd pagineringsgräns avbryter körningen fail-closed.
+- Ofullständig STAC-inventering får inte publiceras som komplett.
+- Detta är inte bevis på att avverkning har skett eller inte skett.
+
+## Körning
+
+Workflow: `.github/workflows/sentinel-planned-harvest-stac-pilot.yml`
+
+Manuell `workflow_dispatch` kräver explicit boolean-bekräftelse `confirm_metadata_only_probe=true`. Rapporten laddas upp som ett 30-dagars artifact. PR-CI kör syntetiska tester; livekörningen görs separat efter merge eller på godkänd branch.
+
+## Nästa steg efter metadata-piloten
+
+1. Kontrollera om varje händelse har observationer på båda sidor om det provisoriska ankaret.
+2. Bedöm tidsluckor, scenöverlapp och metadatafullständighet. Avsaknad av STAC-träff är inte bevis på oförändrad skog.
+3. Välj ett ännu mindre urval för eventuell rasterhämtning först efter separat beslut och kostnads-/kvotkontroll.
+4. Implementera pixelbaserad observerbarhet (moln/skugga/snö/giltig pixelandel) innan förändringsmått.
+5. Använd utförda avverkningar endast som separat referens med dokumenterad osäkerhet och proveniens.
+
+Ingen fastighetsmatchning ingår i denna pilot.
