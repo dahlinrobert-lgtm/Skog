@@ -1,3 +1,11 @@
+## 2026-12-07 – Lantmäteriet: asset-auth undersökt, hostbegränsad ändring på PR-branch
+
+Officiell Lantmäteriet-information anger STAC som åtkomstpunkt för Fastighetsindelning Nedladdning, vektor och Basic som autentiseringsmetod för geodatatjänster. Den publika FAQ:n specificerar dock inte uttryckligen om Basic Authorization ska skickas till asset-host `dl1.lantmateriet.se`. En oberoende STAC-browserimplementation visar som kompletterande teknisk evidens att assethämtning sker med Basic Auth direkt mot den hosten och att faktisk nedladdning kräver Geotorget-produktbehörighet. Detta är inte ett officiellt besked.
+
+På branch `fix/lantmateriet-asset-basic-auth-scoped` har en HTTP Basic challenge-handler lagts till, begränsad till exakt `https://dl1.lantmateriet.se/`. STAC-auth hålls separat, och same-origin redirectskyddet behålls. Syntetiska tester verifierar att credentials inte matchar STAC-origin eller annan host och att saknade credentials fail-closed. PR/CI inväntas.
+
+Ingen riktig asset-GET eller ny pilotkörning har utförts. Efter CI krävs separat beslut om ett enda manuellt pilotförsök; inga automatiska retries.
+
 ## 2026-12-07 – Lantmäteriet: pilot #3 gav HTTP 401 vid asset-hämtning
 
 Manuella workflow-körningen [#47872039294](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47872039294) misslyckades under asset-GET med säker diagnostik `phase=asset_download`, `http_status=401`, `municipality_code=2580`. STAC-inventeringen hade passerat eftersom felet registrerades i den efterföljande asset-hämtningsfasen. Inga Azure-skrivningar rapporterades; inga artifacts publicerades. Inget belägg finns för att Bodenpaketet hämtades. Ingen import, permanent lagring eller kundpublicering skedde.
