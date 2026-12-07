@@ -1,3 +1,11 @@
+## 2026-12-07 – Lantmäteriet: read-only geometrisk QA i livepilotens runner (PR #1104)
+
+PR [#1104](https://github.com/dahlinrobert-lgtm/Skog/pull/1104) är mergad i `main` (merge commit `898c18981e535ac18022286cf94001405dd3d163`). Pilotrunnern `scripts/lantmateriet_confirmed_pilot_download.py` anropar nu den befintliga `audit_archive` för varje kommunpaket medan ZIP-filen finns i `TemporaryDirectory`. QA måste slutföras med status `complete`, annars avbryts körningen. Resultatet innehåller aggregerade lager-, relations- och överlappsräknare, utan feature-ID:n, objektidentiteter, provpar eller paths. Källgeometrierna ändras inte och ingen reparation/union/förenkling/deduplicering görs.
+
+PR-testkontrollerna passerade (runs [#47898115146](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47898115146) och [#47898114487](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47898114487)). Post-merge CI startade men dess fullständiga slutstatus är ännu inte dokumenterad.
+
+Ingen ny live-GET eller geometrisk analys av Luleå/Boden har utförts med den nya runnern. Nästa steg är en uttryckligen bekräftad manuell körning för endast kommun 2580 och 2582, följd av granskning av rapporten. Inga Azure writes, beständiga filer, import eller kundpublicering. Beständig lagring och kundvisning kräver separat rättighets-/retentionsbedömning.
+
 ## 2026-12-07 – Lantmäteriet: livepilot för Luleå och Boden (#4)
 
 Workflow [#47895316699](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47895316699) kördes manuellt på `main` och avslutades `completed/success`. Rapportstatus `complete_read_only_ephemeral_validation`. Exakt två kommunpaket hämtades temporärt och validerades:
