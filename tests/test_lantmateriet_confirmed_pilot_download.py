@@ -126,7 +126,7 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                     ),
                 ):
                     with self.assertRaises(PilotHTTPDiagnostic) as raised:
-                        run_confirmed_pilot(request_json=lambda _url: {})
+                        run_confirmed_pilot(request_json=lambda _url: {}, asset_opener=object())
                 self.assertEqual(raised.exception.phase, "asset_download")
                 self.assertEqual(raised.exception.status, status)
                 self.assertEqual(raised.exception.municipality_code, "2580")
