@@ -61,6 +61,13 @@ class ForestEventCadastralMatcherTests(unittest.TestCase):
             {item["source"]["fid"] for item in result["matches"]},
             {1, 2},
         )
+        self.assertEqual(len(result["property_candidates"]), 1)
+        self.assertEqual(result["property_candidates"][0]["registerenhetsreferens"], "ref-A")
+        self.assertEqual(result["property_candidates"][0]["area_feature_count"], 2)
+        self.assertEqual(
+            {item["source"]["fid"] for item in result["property_candidates"][0]["area_features"]},
+            {1, 2},
+        )
 
     def test_multiple_register_references_are_all_retained_for_review(self):
         parcels = [
