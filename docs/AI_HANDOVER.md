@@ -1,3 +1,16 @@
+## 2026-12-07 – Lantmäteriet PR #1082: slutlig post-merge CI verifierad
+
+- PR [#1082](https://github.com/dahlinrobert-lgtm/Skog/pull/1082) är mergad i `main` (merge commit `f3ac56d0f721baaf62bb509abc68d38d7826894b`). Den ändrade endast testinjektionen: de syntetiska asset-HTTP-feltesterna fick en inert `asset_opener=object()`; produktionskodens credential-scope ändrades inte.
+- Snapshot storage tests [#905](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877616849) passerade med `python -m unittest discover -s tests -v`: 695 tester, `OK`. Customer UI tests [#1182](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615960) passerade.
+- Regional forest-change monitoring validation [#723](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615919) avslutades därefter `completed/success`. Jobbet `monitor` och samtliga steg passerade, inklusive återställning/sparande av regional snapshot-historik, `scripts/monitor.py`, completed-harvest snapshot, historiskt notifikationsregister, analys, event bundle och snapshot-PR.
+- PR [#1083](https://github.com/dahlinrobert-lgtm/Skog/pull/1083) är mergad, men GitHub rapporterar `0 files changed`. Den här uppföljningen för in den saknade dokumentationsändringen i faktiska filer på `main`.
+- Den separata Lantmäteriet GeoPackage validation-workflowen utlöstes inte på main-push eftersom dess `push.paths` inte omfattar pilotrunnern och dess testfil. Den breda 695-testsviten passerade dock. Detta är fortsatt en separat CI-triggerförbättring, inte ett testfel.
+- Ingen verklig Lantmäteriet asset-GET, pilotkörning, Azure-write, permanent lagring, import eller kundpublicering har utförts.
+
+**Nästa konkreta steg:** granska och vid behov skapa en separat, avgränsad PR som kompletterar `.github/workflows/lantmateriet-gpkg-tests.yml` `push.paths` för pilotrunnern och dess tester. Starta inte en riktig pilot/asset-GET utan separat beslut.
+
+---
+
 ## 2026-12-07 – Sentinel: live queryables-schema verifiering genomförd (workflow #4)
 
 - PR [#1093](https://github.com/dahlinrobert-lgtm/Skog/pull/1093) är mergad i `main`. Merge commit: `bf336eea5af44e1d20f67af27945449940343396`.
