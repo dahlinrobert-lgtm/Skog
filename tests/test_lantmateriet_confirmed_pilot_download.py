@@ -172,6 +172,53 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                 self.assertEqual(raised.exception.status, status)
                 self.assertEqual(raised.exception.municipality_code, "2580")
 
+    def test_package_callback_runs_inside_ephemeral_directory_after_validation(self):
+        plan = [
+            {"municipality_code": "2580", "item_id": "2580", "expected_sha256": None},
+            {"municipality_code": "2582", "item_id": "2582", "expected_sha256": None},
+        ]
+        seen = []
+
+        def download_one(entry, destination, *, opener, max_package_bytes):
+            path = Path(destination) / f"{entry['municipality_code']}.zip"
+            return {"path": path, "bytes": 12, "sha256": entry["municipality_code"] * 16}
+
+        def callback(path, code, digest):
+            self.assertTrue(path.parent.exists())
+            seen.append((code, digest))
+
+        with (
+            patch(
+                "scripts.lantmateriet_confirmed_pilot_download.discover_collection_inventory",
+                return_value={"status": "complete", "items": []},
+            ),
+            patch(
+                "scripts.lantmateriet_confirmed_pilot_download.load_expected_municipality_codes",
+                return_value=["2580", "2582"],
+            ),
+            patch(
+                "scripts.lantmateriet_confirmed_pilot_download.build_download_plan",
+                return_value=plan,
+            ),
+            patch(
+                "scripts.lantmateriet_confirmed_pilot_download._download_one",
+                side_effect=download_one,
+            ),
+            patch(
+                "scripts.lantmateriet_confirmed_pilot_download.audit_archive",
+                return_value={"geometry_qa": {"status": "complete"}},
+            ),
+        ):
+            result = run_confirmed_pilot(
+                request_json=lambda _url: {},
+                validator=lambda _path: {"status": "complete"},
+                asset_opener=object(),
+                package_callback=callback,
+            )
+        self.assertEqual([item[0] for item in seen], ["2580", "2582"])
+        self.assertEqual(result["persistent_files"], 0)
+        self.assertEqual(result["azure_writes"], 0)
+
     def test_cli_diagnostic_never_serializes_http_exception_details(self):
         secret_url = "https://signed.example.invalid/private?token=do-not-log"
         for phase in ("stac_inventory", "asset_download", "geopackage_validation"):
