@@ -119,7 +119,7 @@ def main() -> int:
         result = prepare_events(args.data_dir)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
-            json.dumps(result["geojson"], ensure_ascii=False, separators=(",", ":")) + "\\n",
+            json.dumps(result["geojson"], ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
         result.pop("geojson")
