@@ -57,7 +57,10 @@ on:
     branches: [main]
     paths:
       - "scripts/lantmateriet_confirmed_pilot_download.py"
+      - "scripts/match_forest_events_to_cadastral_areas.py"
       - "tests/test_lantmateriet_confirmed_pilot_download.py"
+      - "tests/test_match_forest_events_to_cadastral_areas.py"
+      - "requirements-lantmateriet-qa.txt"
       - "scripts/lantmateriet_stac_item_inventory.py"
       - "scripts/lantmateriet_stac_coverage_audit.py"
       - "tests/test_lantmateriet_stac_item_inventory.py"
