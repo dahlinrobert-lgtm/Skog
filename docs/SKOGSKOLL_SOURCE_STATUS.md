@@ -1,3 +1,9 @@
+## 2026-12-07 – Lantmäteriet: två CI-fel berodde på test-fixtures i asset-auth-PR
+
+PR #1081:s Lantmäteriet GeoPackage validation #135 och Snapshot storage #900 misslyckades, medan customer UI #1177 passerade. Loggarna visar samma grundorsak: åtta syntetiska HTTP 401/403/429/500-tester för asset_download och geopackage_validation gick in i den nya `_build_asset_opener()`-credentialkontrollen innan det mockade nedladdnings-/valideringsfelet nåddes. De kördes utan Lantmäteriet-miljövariabler, vilket gav `RuntimeError: required Lantmäteriet asset credentials are missing or empty`.
+
+Detta är verifierat som ett test-fixture-problem och inte belägg för att de underliggande geometri- eller snapshot-testfunktionerna har brutits. En ny branch injicerar en inert opener i de syntetiska testerna; produktionsvägen behåller credential-scoped opener som standard. CI inväntas. Ingen riktig asset-GET eller ny pilotkörning har utförts.
+
 ## 2026-12-07 – Lantmäteriet: asset-auth undersökt, hostbegränsad ändring på PR-branch
 
 Officiell Lantmäteriet-information anger STAC som åtkomstpunkt för Fastighetsindelning Nedladdning, vektor och Basic som autentiseringsmetod för geodatatjänster. Den publika FAQ:n specificerar dock inte uttryckligen om Basic Authorization ska skickas till asset-host `dl1.lantmateriet.se`. En oberoende STAC-browserimplementation visar som kompletterande teknisk evidens att assethämtning sker med Basic Auth direkt mot den hosten och att faktisk nedladdning kräver Geotorget-produktbehörighet. Detta är inte ett officiellt besked.
