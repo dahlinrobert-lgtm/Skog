@@ -2,7 +2,7 @@
 
 En separat metadata-probe och manuell workflow har lagts till på branch `feat/sentinel-historical-stac-metadata-probe`. Den söker de fem råa bildidentifierarna som ingår i fyra unika Gräsmyr-bildpar mot Copernicus STAC Sentinel-2 L1C/L2A, med datum-/tile-kandidatfilter. Den exkluderar assets och länkar i STAC-svaret, följer inte redirects och klassar träffar endast som candidate/ambiguous/unresolved. Ingen matchning blir automatiskt verifierad.
 
-PR/CI och livefrågor är ännu inte verifierade. Ingen assethämtning eller rasteråtkomst har utförts. Workflowet är endast manuellt och kräver confirm_metadata_probe=true.
+Pull request kör endast offline-tester. PR/CI och livefrågor är ännu inte verifierade. Det separata metadata-jobbet är manuellt och kräver confirm_metadata_probe=true. Ingen assethämtning eller rasteråtkomst har utförts.
 
 ---
 
