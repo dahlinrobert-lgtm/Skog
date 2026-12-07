@@ -1,0 +1,60 @@
+import unittest
+from unittest.mock import Mock
+
+import requests
+
+from scripts.probe_sentinel_sks_imageserver_metadata import (
+    SERVICE,
+    _request_json,
+    collect_report,
+)
+
+
+class SentinelImageServerMetadataProbeTests(unittest.TestCase):
+    def test_service_url_is_the_documented_image_server(self):
+        self.assertTrue(SERVICE.endswith("/Publikt/Satellitdata_2_0/ImageServer"))
+
+    def test_arcgis_error_is_reported_without_payload_dump(self):
+        session = Mock()
+        response = Mock()
+        response.status_code = 403
+        response.headers = {"content-type": "application/json"}
+        response.json.return_value = {
+            "error": {"code": 403, "message": "Forbidden", "details": ["No access"]}
+        }
+        session.get.return_value = response
+
+        result = _request_json(session, SERVICE, {"f": "json"})
+
+        self.assertEqual(result["status"], "service_error")
+        self.assertEqual(result["error"]["code"], 403)
+        self.assertNotIn("payload", result)
+
+    def test_transport_error_is_sanitized(self):
+        session = Mock()
+        session.get.side_effect = requests.Timeout("sensitive URL and query")
+        result = _request_json(session, SERVICE, {"f": "json"})
+        self.assertEqual(result["status"], "request_error")
+        self.assertEqual(result["error_type"], "Timeout")
+        self.assertNotIn("sensitive", str(result))
+
+    def test_probe_never_requests_export_image(self):
+        session = Mock()
+        response = Mock()
+        response.status_code = 200
+        response.headers = {"content-type": "application/json"}
+        response.ok = True
+        response.json.return_value = {"fields": [], "features": [], "count": 0}
+        session.get.return_value = response
+
+        report = collect_report(session)
+        requested_urls = [call.args[0] for call in session.get.call_args_list]
+
+        self.assertFalse(report["raster_export_performed"])
+        self.assertEqual(len(requested_urls), 4)
+        self.assertTrue(all("/exportImage" not in url for url in requested_urls))
+        self.assertTrue(all("/query" in url or url == SERVICE or url.endswith("/rasterFunctionInfos") for url in requested_urls))
+
+
+if __name__ == "__main__":
+    unittest.main()
