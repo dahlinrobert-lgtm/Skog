@@ -1,3 +1,16 @@
+## 2026-12-07 – Sammanhängande read-only spatialpilot för 1 631 händelser (PR-branch)
+
+- PR-branch `feat/cadastre-full-spatial-pilot-1631` lägger till `.github/workflows/cadastre-spatial-matching-pilot.yml` och `scripts/cadastre_spatial_matching_pilot.py`.
+- Piloten låser det nationella händelseunderlaget till snapshot `20261202T180727Z`, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`, 692 händelser i 2580 och 939 i 2582. Avvikande snapshot/hash/antal ger fail-closed.
+- Kommunpaketen hämtas temporärt från Lantmäteriet och matchas innan tempkatalogen städas. Befintlig paketvalidering och read-only geometrisk QA måste vara kompletta.
+- Rapporteringen är aggregerad: status och kandidater per kommun, flera referenser, omatchade händelser, gränskontakter, undertröskel och semantiska exkluderingar. Inga händelse-ID, registerenhetsreferenser, FID eller asset-URL:er skrivs ut.
+- Workflowet kräver två separata manuella bekräftelser och har endast read-only repository-permission. Inga artifacts, Azure writes, beständiga matchningsresultat eller kundpublicering.
+- **Status:** implementation på PR-branch; ingen live spatial matchning och inga matchningsgrader verifierade ännu. Riktade tester/CI återstår.
+- **Nästa steg:** merge efter grön CI och därefter manuell dispatch med båda bekräftelserna. Granska rapportens fullständighet och specialfall innan någon fortsatt produktbedömning.
+
+---
+
+## 2026-12-07 – Fastighetskandidatgruppering i matcharen (PR #1121)
 ## 2026-12-07 – Sentinel STAC metadata-pilot mergad (PR #1124)
 
 PR [#1124](https://github.com/dahlinrobert-lgtm/Skog/pull/1124) är mergad till `main` i commit [`f174620b43c676f568ae7bc8c89b387201de61d8`](https://github.com/dahlinrobert-lgtm/Skog/commit/f174620b43c676f568ae7bc8c89b387201de61d8).

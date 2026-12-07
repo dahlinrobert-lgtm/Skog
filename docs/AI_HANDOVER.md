@@ -1,3 +1,16 @@
+## 2026-12-07 – Sammanhängande spatial fastighetspilot för 1 631 händelser (PR-branch)
+
+- PR-branch `feat/cadastre-full-spatial-pilot-1631` förbereder ett sammanhängande manuellt workflow `.github/workflows/cadastre-spatial-matching-pilot.yml` och runner `scripts/cadastre_spatial_matching_pilot.py`.
+- Flödet återställer det nationella arkivet och fail-closed-kontrollerar exakt baslinje `20261202T180727Z`, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`, Luleå 692, Boden 939 och totalt 1 631 polygonhändelser.
+- Samma process gör färsk, avgränsad Lantmäteriet STAC-inventering och temporär GET av endast kommun 2580/2582. Efter strukturell och geometrisk QA används paketen via callback innan den temporära katalogen rensas.
+- Matchningen körs mot separata källfeatures i `registerenhetsomradesyta`; endast konventionella fastighetsområden med registerenhetsreferens blir kandidater. Gruppering på unik referens bevarar skillnaden mellan featureträff och fastighetskandidat.
+- Rapporten är aggregerad och utesluter händelse-ID, registerenhetsreferenser, FID och asset-URL:er. Den redovisar status per kommun, enkel/multipel kandidat, unmatched, gränskontakt, undertröskel samt semantiska specialfall som 3D, samfällighet och outrett.
+- Två manuella booleska grindar krävs: `confirm_spatial_match=true` och `confirm_download=true`. Workflowet har endast `contents: read`, skapar inga artifacts eller commits och utför 0 Azure writes, 0 beständiga matchningsfiler och 0 kundpublicering.
+- PR-branchen innehåller nya tester för baslinjelåsning, aggregerad rapportering och callbackens temporära livscykel. **Ingen verklig spatial matchning är ännu körd**; implementationen och CI måste först granskas och mergas.
+- **Nästa konkreta steg:** granska och mergea PR när CI är grön. Kör därefter det manuella workflowet på main med båda bekräftelserna true och granska endast den aggregerade rapporten. Om baslinje, paketvalidering eller matchning inte är komplett ska körningen avbrytas utan resultatpublicering.
+
+---
+
 ## 2026-12-07 – Sentinel STAC metadata-pilot implementerad och mergad (PR #1124)
 
 - PR [#1124](https://github.com/dahlinrobert-lgtm/Skog/pull/1124) är mergad till `main` 2026-12-07 21:41 UTC. Merge commit: [`f174620b43c676f568ae7bc8c89b387201de61d8`](https://github.com/dahlinrobert-lgtm/Skog/commit/f174620b43c676f568ae7bc8c89b387201de61d8).

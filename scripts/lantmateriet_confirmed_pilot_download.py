@@ -183,6 +183,7 @@ def run_confirmed_pilot(
     request_json: Callable[[str], dict[str, Any]] | None = None,
     validator: Callable[[Path], dict[str, Any]] | None = None,
     asset_opener: Any | None = None,
+    package_callback: Callable[[Path, str, str], None] | None = None,
 ) -> dict[str, Any]:
     if request_json is None:
         request_json = make_requester()
@@ -253,6 +254,10 @@ def run_confirmed_pilot(
             geometry_qa = _safe_geometry_summary(geometry_result.get("geometry_qa", {}))
             if geometry_qa["status"] != "complete":
                 raise RuntimeError("read-only geometry QA did not complete")
+            if package_callback is not None:
+                # The callback may inspect the validated package only while it is
+                # inside this temporary directory; callers must not persist it.
+                package_callback(downloaded["path"], code, downloaded["sha256"])
             summaries.append({
                 "municipality_code": code,
                 "item_id": entry["item_id"],

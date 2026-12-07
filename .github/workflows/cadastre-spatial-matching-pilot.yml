@@ -1,0 +1,47 @@
+name: Cadastre spatial matching pilot – Luleå and Boden
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_spatial_match:
+        description: "Confirm the one-time spatial analysis of the fixed 1,631-event baseline"
+        required: true
+        type: boolean
+        default: false
+      confirm_download:
+        description: "Confirm fresh temporary Lantmäteriet GET requests for municipalities 2580 and 2582"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cadastre-spatial-matching-pilot
+  cancel-in-progress: false
+
+jobs:
+  spatial-match:
+    if: inputs.confirm_spatial_match == true && inputs.confirm_download == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the approved main snapshot and event archive
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned geospatial dependencies
+        run: python -m pip install -r requirements-lantmateriet-qa.txt
+      - name: Run bounded ephemeral spatial matching
+        env:
+          LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
+          LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
+        run: >-
+          python -m scripts.cadastre_spatial_matching_pilot
+          --confirm-spatial-match
+          --confirm-authorized-download
