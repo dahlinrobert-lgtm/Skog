@@ -14,7 +14,7 @@ import json
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from pyproj import Transformer
@@ -190,9 +190,15 @@ def search_collection(
         next_link = next((link for link in payload.get("links", []) if link.get("rel") == "next"), None)
         if not next_link:
             break
-        next_url = urljoin(response.url, str(next_link.get("href") or ""))
-        if not next_url or next_url in seen:
-            raise RuntimeError("STAC pagination loop or invalid next link")
+        href = str(next_link.get("href") or "").strip()
+        if not href:
+            raise RuntimeError("STAC next link has no href")
+        next_url = urljoin(response.url, href)
+        parsed_next = urlsplit(next_url)
+        if parsed_next.scheme != "https" or parsed_next.hostname != "stac.dataspace.copernicus.eu":
+            raise RuntimeError("STAC next link points outside the approved catalogue host")
+        if next_url in seen:
+            raise RuntimeError("STAC pagination loop detected")
         seen.add(next_url)
         method = str(next_link.get("method") or "GET").upper()
         if method not in {"GET", "POST"}:
