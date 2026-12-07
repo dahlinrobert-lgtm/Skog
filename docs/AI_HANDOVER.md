@@ -1,3 +1,16 @@
+## 2026-12-07 – Nationellt urval av avverkningshändelser för fastighetspilot (PR #1112 mergad)
+
+- PR [#1112](https://github.com/dahlinrobert-lgtm/Skog/pull/1112) är mergad i `main` 2026-12-07 21:02 UTC. Merge commit [`1c6562bda715ba8d787e94f20e9327077ac14a17`](https://github.com/dahlinrobert-lgtm/Skog/commit/1c6562bda715ba8d787e94f20e9327077ac14a17).
+- Ny `scripts/prepare_national_harvest_event_pilot.py` återskapar den daterade nationella full-/delta-arkivkedjan via befintliga funktioner och kräver godkänd `audit_archive`, manifestpekare till rekonstruerad head och matchande canonical SHA-256 innan urval.
+- Urvalet är hårt begränsat till kommun 2580 och 2582 och polygon-/multipolygongeometrier. Endast allowlistade attribut förs vidare till ett GeoJSON-underlag. Om någon kommun saknar polygoner, kedjan är ofullständig eller integritetskontrollen misslyckas avbryts körningen fail-closed.
+- Syntetiska tester finns i `tests/test_prepare_national_harvest_event_pilot.py`; riktad workflow finns i `.github/workflows/national-harvest-event-pilot-tests.yml`.
+- PR-CI passerade: [National harvest event pilot preparation tests #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47917990984) och [Snapshot storage tests #929](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47917990727), båda `completed/success`; samtliga jobb/steg passerade.
+- **Ej verifierat ännu:** inget verkligt eventurval eller någon matchning mot Lantmäteriets kommunpaket har körts. PR:n skapar endast förberedelsekomponenten; den läser lokalt befintligt arkiv och utför ingen ny källhämtning.
+- Säkerhetsgränser: inget arkiv ändras, ingen Azure-write, ingen beständig lagring och ingen kundpublicering.
+- **Nästa konkreta steg:** kör först den nya urvalskomponenten mot main-arkivet och kontrollera att verkliga polygoner finns i båda kommunerna. Därefter, efter separat uttryckligt klartecken, kör den redan manuellt grindade Lantmäteriet-hämtningen för 2580/2582 och matcha det temporära urvalet med befintlig read-only-matchare. Ingen kundintegration innan kvalitet, rättigheter och produktnytta bedömts.
+
+---
+
 ## 2026-12-07 – Read-only matchning mellan skogshändelser och fastighetsarealer (PR #1108 mergad)
 
 - PR [#1108](https://github.com/dahlinrobert-lgtm/Skog/pull/1108) är mergad i `main` 2026-12-07 20:52 UTC. Merge commit: [`349f11bb59242df5905d464c98ae29a955177066`](https://github.com/dahlinrobert-lgtm/Skog/commit/349f11bb59242df5905d464c98ae29a955177066).

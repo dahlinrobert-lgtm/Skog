@@ -1,3 +1,13 @@
+## 2026-12-07 – Nationell händelseurvalsmodul mergad och CI-verifierad (PR #1112)
+
+- PR [#1112](https://github.com/dahlinrobert-lgtm/Skog/pull/1112) är mergad i `main`, merge commit [`1c6562bda715ba8d787e94f20e9327077ac14a17`](https://github.com/dahlinrobert-lgtm/Skog/commit/1c6562bda715ba8d787e94f20e9327077ac14a17).
+- `scripts/prepare_national_harvest_event_pilot.py` validerar nationell arkivkedja/manifest innan den väljer polygonhändelser med `Kommunnr` för endast 2580 och 2582. Attribut begränsas till en allowlist.
+- Syntetisk testworkflow [#47917990984](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47917990984) och Snapshot storage [#47917990727](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47917990727) avslutades båda `completed/success`.
+- **Ej verifierat:** urvalet har ännu inte körts mot verkligt arkivinnehåll i workflow eller matchats mot Lantmäteriet-geometrier. Ingen ny källhämtning, Azure-write, beständig lagring eller kundpublicering har skett.
+- **Nästa steg:** kör en read-only kontroll av verkligt urval från nationella arkivet; därefter krävs separat uttryckligt godkännande innan den manuella Lantmäteriet-GET:en för Luleå/Boden startas.
+
+---
+
 ## 2026-12-07 – Read-only fastighetsmatchare mergad och CI-verifierad (PR #1108)
 
 - PR [#1108](https://github.com/dahlinrobert-lgtm/Skog/pull/1108) är mergad i `main`, merge commit [`349f11bb59242df5905d464c98ae29a955177066`](https://github.com/dahlinrobert-lgtm/Skog/commit/349f11bb59242df5905d464c98ae29a955177066).

@@ -1,3 +1,14 @@
+## 2026-12-07 – Avgränsat nationellt händelseurval till fastighetspilot (PR #1112)
+
+- PR [#1112](https://github.com/dahlinrobert-lgtm/Skog/pull/1112) är mergad i `main` (merge commit `1c6562bda715ba8d787e94f20e9327077ac14a17`).
+- Ny urvalskomponent rekonstruerar full-/delta-arkivkedjan och kontrollerar arkivets integritet samt manifestets head/hash innan urval.
+- Urvalet omfattar endast polygon-/multipolygonhändelser med kommunnummer 2580 eller 2582. Utvalda attribut är allowlistade; övriga attribut lämnas utanför.
+- Syntetiska urvalstester och riktad workflow är mergade. PR-kontrollerna [#47917990984](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47917990984) och [#47917990727](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47917990727) passerade.
+- Komponenten har ännu inte körts mot det verkliga arkivet och ingen spatial matchning har utförts. GeoJSON-underlaget är avsett för temporär pilotbearbetning; ingen permanent lagring eller kundvisning ingår.
+- Nästa steg är verkligt, read-only urval ur nationella arkivet och därefter separat godkänd tvåkommunershämtning för att testa fastighetsmatchningen.
+
+---
+
 ## 2026-12-07 – Read-only matchningskomponent mergad (PR #1108)
 
 - PR [#1108](https://github.com/dahlinrobert-lgtm/Skog/pull/1108) är mergad i `main` (merge commit `349f11bb59242df5905d464c98ae29a955177066`).
