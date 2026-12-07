@@ -11,7 +11,7 @@ På branch `feat/sentinel-planned-harvest-stac-pilot` finns nu:
 
 **Verifieringsstatus:** implementationen är skapad på PR-branch. CI, verklig STAC-åtkomst och innehållet i live-rapporten är ännu inte verifierade. Ingen rasterhämtning, Azure-write, beständig analyslagring eller kundpublicering har utförts. Fastighetsmatchning ingår inte.
 
-**Nästa steg:** verifiera riktad PR-CI och granska ändringarna; därefter separat manuell metadata-only körning.## 2026-12-07 – Fastighetskandidatgruppering i matcharen (PR #1121)
+**Nästa steg:** verifiera riktad PR-CI och granska ändringarna; därefter separat manuell metadata-only körning.\n\n## 2026-12-07 – Fastighetskandidatgruppering i matcharen (PR #1121)
 
 - PR [#1121](https://github.com/dahlinrobert-lgtm/Skog/pull/1121) är mergad i `main`, merge commit `baf8744e3ade11c9f303b83fe7eb70e4e8c4ae63`.
 - Matchningsrapporten innehåller nu `property_candidates`, grupperade på unika `registerenhetsreferens`. Varje kandidat innehåller separata områdesfeatures med källproveniens.
