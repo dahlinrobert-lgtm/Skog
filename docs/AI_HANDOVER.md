@@ -1,3 +1,13 @@
+## 2026-12-07 – Sentinel: historisk STAC-metadata-probe mergad
+
+- PR [#1086](https://github.com/dahlinrobert-lgtm/Skog/pull/1086) är mergad i main, merge commit `1c1175d89181c1f8ac0abb2520f1a9c3fee5ded6`.
+- PR-körningens offline-test för Sentinel-proben passerade: [run #47881649090](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47881649090). Metadata-jobbet var korrekt `skipped`, eftersom PR inte får starta livefrågor.
+- Snapshot storage tests [#47881648988](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47881648988) och Customer UI tests [#47881648852](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47881648852) passerade på PR-head.
+- På merge commit körningarna Customer UI [#47881865374](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47881865374) och Snapshot storage [#47881865063](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47881865063) pågår; Regional forest-change validation #47881865047 är köad vid dokumentationsuppdateringen.
+- **Ingen live STAC-fråga har körts.** Nästa steg är att invänta post-merge CI och därefter starta den manuella workflowen med `confirm_metadata_probe=true`. Granska kandidater och queryable-fält; ingen träff är automatiskt verifierad. Ingen asset-GET, quicklook, raster, Azure-write, pixelanalys eller kundvisning.
+
+---
+
 ## 2026-12-07 – Sentinel: historisk STAC-metadata-probe implementerad på PR-branch
 
 - PR-branch `feat/sentinel-historical-stac-metadata-probe` innehåller en separat read-only-probe för de fem unika råa bildidentifierarna i de fyra Gräsmyr-bildparen.
