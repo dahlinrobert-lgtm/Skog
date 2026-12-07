@@ -1732,3 +1732,10 @@ Utförd-avverkning-tjänstens publicerade fältlista innehåller Avvdatum, Kalla
 Skriftligt myndighetssvar bekräftar att publicerade uppgifter är offentliga, får sparas ned och bearbetas lokalt för jämförelser över tid, och att Länsstyrelsen inte ställer särskilda avtalsvillkor för kommersiellt vidareutnyttjande. Samtidigt krävs stor återhållsamhet vid sökning via webbgränssnittet. Automatisering, scraping och upprepade belastande anrop avråds uttryckligen; inga numeriska frekvensgränser anges. Webbdiariet är inte en garanterad datakälla med SLA.
 
 **Konsekvens:** återanvändnings-/kommersiella villkorsfrågan är positivt klarlagd för öppet publicerade uppgifter, men insamlingsmetoden är inte godkänd för automatiserad drift. Skala inte upp befintlig automation. Undersök godkänt datauttag eller uttryckligen accepterad lågintensiv metod. Bevara redan insamlade observationer och tolka aldrig uteblivna sökträffar som borttagna ärenden. Se `docs/LANSSTYRELSEN_DIARY_REUSE_CLARIFICATION_2026-12-07.md`.
+
+
+## 2026-12-07 – Länsstyrelsens webbdiarium: tvåfasig insamlingspolicy under utformning
+
+Användarens mål är en första inventering av den historik som är sökbar i webbdiariet (cirka sex månader är en planeringspremiss, inte en bekräftad myndighetsregel) följd av försiktig, utspridd bevakning av nytillkomna och ändrade ärenden. Policyförslaget finns i `docs/LANSSTYRELSEN_DIARY_COLLECTION_POLICY.md`.
+
+Kontroll av main visar redan daglig all-länssökning 04:17 UTC, daglig ärendehandlingsinsamling 05:43 UTC samt manuell månadssnapshot. Befintliga scheman ska inte betraktas som godkända av Länsstyrelsen. Före ändring krävs requestinventering och belastningsmätning ur befintliga loggar. Policyn föreslår en roterande smal bevakning, en aktiv session åt gången, väntetider, stopp/backoff vid skyddssignaler och oförändrad append-only-historik. Ingen numerisk anropsfrekvens är fastställd.
