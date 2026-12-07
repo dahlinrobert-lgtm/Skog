@@ -1,0 +1,88 @@
+name: Sentinel – 2016 source-polygon STAC investigation
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_sentinel_2016_polygon_intersects.py"
+      - "tests/test_sentinel_2016_polygon_intersects.py"
+      - ".github/workflows/sentinel-2016-polygon-intersects-probe.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_polygon_intersects_probe:
+        description: Confirm read-only source polygon and 2016-07-21 L1C/L2A STAC metadata searches (no assets or rasters)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-2016-polygon-intersects-probe
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install spatial dependencies
+        run: python -m pip install --upgrade pip requests shapely pyproj
+      - name: Run offline tests
+        run: python -m unittest discover -s tests -p 'test_sentinel_2016_polygon_intersects.py' -v
+
+  polygon-intersects-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_polygon_intersects_probe == true
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install spatial dependencies
+        run: python -m pip install --upgrade pip requests shapely pyproj
+      - name: Run bounded polygon-intersects metadata probe
+        id: probe
+        continue-on-error: true
+        run: |
+          python scripts/probe_sentinel_2016_polygon_intersects.py \
+            --output "$RUNNER_TEMP/sentinel-2016-polygon-intersects.json"
+      - name: Validate report and safety counters
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "sentinel-2016-polygon-intersects.json"
+          assert path.exists(), "Probe report missing"
+          report = json.loads(path.read_text(encoding="utf-8"))
+          assert report.get("source", {}).get("objectid") == 2624694
+          assert report.get("source", {}).get("legacy_reference_raw") == "S2AT33VWKL1C160721102059MS"
+          assert report.get("search_date_utc") == "2016-07-21"
+          assert set(report.get("collection_results", {})) == {"sentinel-2-l1c", "sentinel-2-l2a"}
+          safety = report.get("safety", {})
+          for key in ("asset_links_followed", "asset_get_requests", "quicklook_requests",
+                      "raster_requests", "azure_writes", "redirects_followed",
+                      "persistent_source_writes"):
+              assert safety.get(key) == 0, f"Unsafe counter {key} was nonzero"
+          print("Validated source identity, date, both collections and zero unsafe counters")
+          PY
+      - name: Upload metadata report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-2016-polygon-intersects
+          path: ${{ runner.temp }}/sentinel-2016-polygon-intersects.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Fail incomplete probe
+        if: steps.probe.outcome != 'success'
+        run: exit 2
