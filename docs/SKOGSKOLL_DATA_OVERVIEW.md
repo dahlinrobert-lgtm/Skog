@@ -5321,3 +5321,10 @@ Originalpolygoner och historiska källobservationer får aldrig ändras. Kommunv
 Metodförslag dokumenterat i docs/SENTINEL_EVENT_TIME_SERIES_PILOT_2026-12-06.md (separat branch). Anmälningspolygonens Inkomdatum är inte ett verifierat planerat avverkningsdatum. Inkomdatum + 42 dagar kan endast vara en provisorisk tidigaste möjlig startdag, eftersom sexveckorsregeln utgår från komplett anmälan och bekräftelsedatum kan skilja sig; undantag förekommer.
 
 Föreslagen modell: en eller flera giltiga Sentinel-observationer före möjlig start som nollläge, följt av observationer runt +6, +12, +18, +24, +30 och +42 dagar. Faktiska acquisition times används; saknad användbar observation klassas som insufficient_observation, inte som oförändrad skog. Intervallen ska kalibreras mot pilotutfall. Skogsstyrelsens utförd-avverkning-lager har publicerade fält som Avvdatum, KallaDatum, Forebild och Efterbild, men deras semantik och koppling till anmälningarna måste valideras innan de används som referens. Ingen rasterhämtning eller produktionsintegration ingår.
+
+
+## 2026-12-07 – Länsstyrelsens webbdiarium: användningsrätt och källbegränsning
+
+Länsstyrelsen har skriftligen bekräftat att offentligt publicerade diar uppgifter får sparas ned och bearbetas lokalt för jämförelser över tid och att inga särskilda avtalsvillkor ställs för kommersiellt vidareutnyttjande. Detta är positivt för historik och analys i Skogskoll.
+
+Åtkomstvillkoret är samtidigt restriktivt: sökning ska motsvara normalt mänskligt användande och ske med stor återhållsamhet. Automatisering, scraping och upprepade belastande anrop avråds. Inga maxfrekvenser anges. Webbdiariet är inte en garanterad kommersiell datakälla med SLA. Uppgifterna ska därför behandlas som observerade offentliga sökresultat, inte som en fullständig eller garanterad registerleverans. Frånvaro i en senare sökning får inte tolkas som borttagning. Ingen uppskalning av automatiserad hämtning ska ske innan en lämplig åtkomstmetod har klarlagts.
