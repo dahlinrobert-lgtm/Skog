@@ -42,6 +42,26 @@ class ForestEventCadastralMatcherTests(unittest.TestCase):
         self.assertTrue(report["read_only"])
         self.assertFalse(report["source_geometry_modified"])
 
+    def test_multiple_area_features_of_same_property_remain_separate_but_one_property_candidate(self):
+        parcels = [
+            parcel(1, polygon(0, 0, 5, 10), reference="ref-A"),
+            parcel(2, polygon(5, 0, 10, 10), reference="ref-A"),
+        ]
+        result = match_event_features(
+            [event(polygon(2, 2, 8, 4))], parcels, event_crs="EPSG:3006"
+        )["results"][0]
+        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["unique_property_reference_count"], 1)
+        self.assertEqual(len(result["matches"]), 2)
+        self.assertEqual(
+            {item["registerenhetsreferens"] for item in result["matches"]},
+            {"ref-A"},
+        )
+        self.assertEqual(
+            {item["source"]["fid"] for item in result["matches"]},
+            {1, 2},
+        )
+
     def test_multiple_register_references_are_all_retained_for_review(self):
         parcels = [
             parcel(1, polygon(0, 0, 10, 10), reference="ref-A"),
