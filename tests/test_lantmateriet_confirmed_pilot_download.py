@@ -12,6 +12,7 @@ from scripts.lantmateriet_confirmed_pilot_download import (
     main,
     run_confirmed_pilot,
     _safe_validation_summary,
+    _build_asset_opener,
 )
 
 
@@ -26,6 +27,31 @@ def http_error(status: int) -> HTTPError:
 
 
 class ConfirmedPilotDownloadTests(unittest.TestCase):
+    def test_asset_basic_auth_is_scoped_to_exact_allowlisted_origin(self):
+        opener = _build_asset_opener(username="pilot-user", password="pilot-password")
+        auth_handlers = [
+            handler for handler in opener.handlers
+            if handler.__class__.__name__ == "HTTPBasicAuthHandler"
+        ]
+        self.assertEqual(len(auth_handlers), 1)
+        manager = auth_handlers[0].passwd
+        self.assertEqual(
+            manager.find_user_password(None, "https://dl1.lantmateriet.se/package.zip"),
+            ("pilot-user", "pilot-password"),
+        )
+        self.assertEqual(
+            manager.find_user_password(None, "https://api.lantmateriet.se/stac-vektor/v1"),
+            (None, None),
+        )
+        self.assertEqual(
+            manager.find_user_password(None, "https://other.example.test/package.zip"),
+            (None, None),
+        )
+
+    def test_asset_basic_auth_requires_both_credentials(self):
+        with self.assertRaisesRegex(RuntimeError, "credentials are missing"):
+            _build_asset_opener(username="pilot-user", password="")
+
     def test_cli_without_confirmation_makes_no_request(self):
         with patch(
             "scripts.lantmateriet_confirmed_pilot_download.run_confirmed_pilot"
