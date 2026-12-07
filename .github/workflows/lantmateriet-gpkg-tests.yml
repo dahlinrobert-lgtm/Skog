@@ -51,6 +51,8 @@ on:
   push:
     branches: [main]
     paths:
+      - "scripts/lantmateriet_confirmed_pilot_download.py"
+      - "tests/test_lantmateriet_confirmed_pilot_download.py"
       - "scripts/lantmateriet_stac_item_inventory.py"
       - "scripts/lantmateriet_stac_coverage_audit.py"
       - "tests/test_lantmateriet_stac_item_inventory.py"
