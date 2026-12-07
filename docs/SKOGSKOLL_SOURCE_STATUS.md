@@ -1979,3 +1979,15 @@ Proben har begränsade 429-återförsök, hantering av `Retry-After` med 30 seku
 
 **Nästa steg:** starta manuellt [workflowet](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/sentinel-stac-queryables-diagnostic.yml) med `confirm_metadata_diagnostic=true` och granska råa L1C/L2A JSON samt rapportartifact. Ingen live queryables-hämtning är ännu verifierad. De fem historiska bildreferenserna kvarstår som `unresolved`.
 
+---
+
+## 2026-12-07 – Sentinel spatial reference verification: post-merge CI
+
+PR [#1103](https://github.com/dahlinrobert-lgtm/Skog/pull/1103) är mergad i `main` (merge commit `85f15090bbc74fb7731cfa4316a68df588e3de2c`). Snapshot storage tests [#47897173863](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47897173863) efter merge avslutades `completed/success`; jobbet `test` passerade. Monitor-körning [#47897173896](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47897173896) avbröts (`cancelled`) och räknas inte som godkänd monitorvalidering.
+
+Den senare monitor-körningen [#47898471880](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47898471880), utlöst efter merge av PR #1104 på commit `898c18981e535ac18022286cf94001405dd3d163`, avslutades `completed/success`. Jobbet `monitor` passerade samtliga steg: historikåterställning, monitor, webbdataset, completed-harvest snapshot, historiskt notifikationsregister, analys, event bundle, snapshot-historikens persistens och snapshot-PR. Den verifierar monitorflödet på en senare commit som innehåller #1103 och #1104; den utgör inte en livekörning av Sentinel spatial verifiering.
+
+**Status:** #1103:s read-only spatiala verifieringskod är mergad och offline-/snapshot-kontrollen är grön. De fem historiska Sentinel-referenserna kvarstår `unresolved` tills manuell spatial livekörning och artifactgranskning har genomförts.
+
+**Nästa steg:** separat godkännande krävs före dispatch av `.github/workflows/sentinel-spatial-reference-verification.yml` med `confirm_spatial_verification=true`. Granska 20 polygon-/Item-jämförelser, geometrihashar samt 33VWK/34VDR-frågan. Ingen asset-, quicklook-, raster- eller Azure-hämtning.
+

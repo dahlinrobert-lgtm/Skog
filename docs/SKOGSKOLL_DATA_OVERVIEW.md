@@ -5570,3 +5570,13 @@ PR-kontrollerna `offline-tests`, `test` och `customer-ui-tests` passerade. `meta
 
 **Nästa steg:** kör manuellt workflowet med `confirm_metadata_diagnostic=true` och granska artifact. Fältnärvaro ska verifieras separat för L1C och L2A. Ingen live queryables-hämtning har ännu verifierats och historiska bildreferenser kvarstår som `unresolved`.
 
+---
+
+## 2026-12-07 – Sentinel: post-merge-kontroller för spatial referensverifiering
+
+PR [#1103](https://github.com/dahlinrobert-lgtm/Skog/pull/1103) är mergad i `main`. Snapshot storage tests [#47897173863](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47897173863) avslutades `completed/success`. Den samtidiga monitor-körningen [#47897173896](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47897173896) avbröts och räknas inte som godkänd.
+
+Efterföljande monitor-körning [#47898471880](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47898471880), utlöst på main efter PR #1104 (commit `898c18981e535ac18022286cf94001405dd3d163`), avslutades `completed/success`. Samtliga monitorsteg passerade, inklusive historikåterställning/persistens, monitoranalys, event bundle och snapshot-PR. Den verifierar monitorflödet på den senare main-versionen, men inte Sentinel-workflowens spatiala livefrågor.
+
+PR #1103:s spatiala verifieringsimplementation är integrerad i main och post-merge snapshot-testet är grönt. De fem historiska Sentinel-referenserna är dock fortsatt `unresolved`; en manuell workflow-dispatch med `confirm_spatial_verification=true` och efterföljande artifactgranskning krävs innan någon geospatial slutsats eller statusuppgradering. Inga asset-, quicklook-, raster- eller Azure-skrivningar utfördes av dessa post-merge-kontroller.
+

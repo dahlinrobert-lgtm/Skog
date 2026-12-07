@@ -6207,3 +6207,20 @@ Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad för�
 - **Nästa steg:** kör manuellt workflowet [Sentinel – STAC queryables schema diagnostic](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/sentinel-stac-queryables-diagnostic.yml) med `confirm_metadata_diagnostic=true`. Granska artifact även om körningen blir partiell. Utforma ingen item-sökning innan L1C/L2A queryables-scheman är kompletta och fälten verifierade.
 - De fem historiska bildreferenserna förblir `unresolved`; ingen live queryables-artifact eller historisk referensmatchning är ännu verifierad.
 
+---
+
+## 2026-12-07 – Sentinel spatial reference verification: PR #1103 post-merge CI
+
+- PR [#1103](https://github.com/dahlinrobert-lgtm/Skog/pull/1103) är mergad i `main` (merge commit `85f15090bbc74fb7731cfa4316a68df588e3de2c`). Snapshot storage tests [#47897173863](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47897173863) på merge commit avslutades `completed/success`; jobbet `test` passerade. Regional monitor-körning [#47897173896](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47897173896) avbröts (`cancelled`) och räknas inte som verifiering.
+- Den avbrutna #728 ersattes som aktuell monitorverifiering av senare körning #729 på main efter PR #1104 (se nedan). #729 verifierar monitorflödet på en senare commit, inte den manuella Sentinel-workflowens spatiala livefrågor.
+- PR #1103 tillför en read-only spatial jämförelse av fyra Skogsstyrelsen-originalpolygoner mot fem Sentinel-2 STAC-kandidater (20 jämförelser). Inga historiska referenser uppgraderas automatiskt till `verified`; de fem referenserna förblir `unresolved` tills live-artifact och geospatiala resultat har granskats.
+- **Nästa konkreta steg:** efter separat uttryckligt godkännande, kör den manuella spatiala verifieringen. Granska samtliga 20 jämförelser, geometrihashar och särskilt MGRS-kandidaten 33VWK mot Gräsmyrs originalpolygon. Ingen asset-/rasterhämtning eller Azure-write.
+
+## 2026-12-07 – Regional forest-change monitor: post-merge validering efter PR #1104
+
+- Monitor-workflow [#729](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47898471880) kördes automatiskt på `main` efter merge av PR [#1104](https://github.com/dahlinrobert-lgtm/Skog/pull/1104), commit `898c18981e535ac18022286cf94001405dd3d163`. Run avslutades `completed/success` 2026-12-07 19:54 UTC; jobbet `monitor` avslutades `success`.
+- Samtliga exekverade steg passerade: checkout, Python setup/installation, återställning av kumulativ regional snapshot-historik, `scripts/monitor.py`, lättviktigt webbdataset, completed-harvest snapshot, historiskt notifikationsregister, analys av planerade/utförda förändringar, kanoniskt event bundle, persistens av kumulativ snapshot-historik och skapande/uppdatering av snapshot-PR.
+- Inga artifacts skapades av körningen. Workflow-run och jobbsteg verifierades direkt via GitHub Actions API.
+- Tolkning: detta är en lyckad post-merge monitor-validering på en commit som innehåller #1103 och #1104. Den ersätter den avbrutna #728 som aktuell monitorverifiering, men är inte en separat livekörning av Sentinel spatial workflow och bekräftar inte Sentinel-referensernas geospatiala matchning.
+- **Nästa konkreta steg:** håll Sentinel-referenserna `unresolved`; invänta separat godkännande för den manuella spatiala liveverifieringen och granska dess artifact innan statusändring.
+
