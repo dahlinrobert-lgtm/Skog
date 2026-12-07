@@ -1,3 +1,11 @@
+## Sentinel – historisk STAC-metadata-probe mergad (2026-12-07)
+
+PR #1086 är mergad i main (merge commit 1c1175d89181c1f8ac0abb2520f1a9c3fee5ded6). Offline-testjobbet passerade i PR-run #47881649090. Det separata live metadata-jobbet var skipped, vilket är avsiktligt: PR-körningar får inte göra live STAC-frågor. Snapshot storage och Customer UI passerade på PR-head; motsvarande post-merge-körningar pågår vid senaste kontroll.
+
+Nästa steg är manuell körning av Sentinel-workflow med explicit confirm_metadata_probe=true efter att post-merge CI passerat. Ingen live STAC-matchning, assethämtning, rasterhämtning, Azure-write eller pixelanalys är ännu utförd. Kandidater kräver oberoende identifierar- och geospatial verifiering.
+
+---
+
 ## Sentinel – historisk STAC-metadata-probe (PR-branch, 2026-12-07)
 
 Ny separat probe på branch feat/sentinel-historical-stac-metadata-probe söker fem råa bildidentifierare som ingår i fyra unika historiska före-/efterbildpar. Den söker Sentinel-2 L1C/L2A med kandidatdatum och MGRS-tile. Råvärden bevaras; STAC assets/links exkluderas; endast whitelistad metadata sparas. En kandidat är inte en verifierad matchning utan oberoende kontroll av identifierarsemantik och geospatial täckning mot originalpolygon.
