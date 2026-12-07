@@ -2024,3 +2024,14 @@ Manuell körning [#47916726328](https://github.com/dahlinrobert-lgtm/Skog/action
 **Tolkning och begränsning:** 34VDR-resultaten visar geometrisk förenlighet, inte verifierad historisk bildmatchning eller pixelvis täckning. Kandidaternas footprint-geometrier är stora; polygonerna utgör bara cirka 0,00008–0,00064 % av respektive footprint. 33VWK-resultatet är en tydlig avvikelse som måste utredas, inte bevis för att originalidentifieraren ska ersättas. Alla fem legacyreferenser förblir `unresolved` tills identifierarnas format/semantik och proveniens är oberoende verifierade.
 
 **Nästa steg:** utred specifikt 2016 års 33VWK-avvikelse: kontrollera parsing av gamla `Forebild`/`Efterbild`-strängar, MGRS-kod, acquisition time, STAC Item-egenskaper och ursprunglig registerpost. Behåll originalvärdet och historiken. Ingen automatisk ommappning, asset-/rasterhämtning eller Azure-skrivning.
+
+
+## 2026-12-07 – Sentinel: 2016 polygon-intersects-probe mergad
+
+PR [#1113](https://github.com/dahlinrobert-lgtm/Skog/pull/1113) är mergad i main (merge commit `b0b943abd4204d3967cacb25f7ea5b69377b3992`). Workflowet [Sentinel – 2016 source-polygon STAC investigation](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/sentinel-2016-polygon-intersects-probe.yml) är aktivt.
+
+Implementationen söker CDSE STAC för hela UTC-dygnet 2016-07-21 i både Sentinel-2 L1C och L2A med originalpolygonen för Skogsstyrelsens OBJECTID `2624694` som `intersects`-villkor. Råvärdet `Forebild=S2AT33VWKL1C160721102059MS` kontrolleras exakt, men den extraherade tile-kandidaten används inte som filter. Ingen asset-/rasterhämtning eller beständig skrivning ingår.
+
+PR:s offline-jobb passerade 5/5 tester. PR-körningen verifierar inte liveåtkomst. **Livekörning återstår** och kräver manuell dispatch med `confirm_polygon_intersects_probe=true`. Tills dess finns inga nya STAC-kandidater från denna metod och historiska referenser kvarstår `unresolved`.
+
+**Nästa steg:** kör det manuella workflowet efter separat godkännande och granska om resultatet är komplett (inte potentiellt trunkerat) innan geografiska kandidater bedöms.

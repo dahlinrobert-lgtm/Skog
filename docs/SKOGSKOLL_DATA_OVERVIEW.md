@@ -5632,3 +5632,12 @@ Körningen gjorde en source feature query och en STAC item search. `asset_links_
 **Statusbeslut:** alla fem historiska referenser förblir `unresolved`. 2016 års 33VWK-resultat är en konkret geografisk avvikelse som ska utredas; det får inte leda till automatisk ersättning med 34VDR. De fyra 34VDR-resultaten är geografiskt förenliga med polygonerna men räcker inte ensamma för status `verified`.
 
 **Nästa steg:** spåra 2016 års legacy-ID-format och MGRS-kod tillbaka till ursprunglig registerpost, kontrollera parsern och itemets metadata. Bevara originalidentifierare och observationer. Ingen asset-/rasterhämtning eller Azure-write utan separat behov och godkännande.
+
+
+## 2026-12-07 – Sentinel: avgränsad 2016 legacyreferens-probe
+
+PR [#1113](https://github.com/dahlinrobert-lgtm/Skog/pull/1113) är mergad i main (merge commit `b0b943abd4204d3967cacb25f7ea5b69377b3992`). Ny kod söker Sentinel-2 L1C/L2A STAC-metadata för 2016-07-21 med originalpolygonen för OBJECTID `2624694` som spatialt `intersects`-filter. Den exakta råreferensen `S2AT33VWKL1C160721102059MS` valideras men tile-delen `33VWK` används inte för att begränsa sökningen.
+
+Offline-CI passerade 5/5 tester. Livefrågan har inte körts och inga nya kandidater/artifacts finns ännu. Resultatgränsen 100 markeras som potentiellt trunkerad. En träff är endast en geografisk kandidat, inte bevis för att Skogsstyrelsen använde just det Item:et. Ingen historisk referensstatus ändras automatiskt; originaldata bevaras. Workflowet är manuellt och kräver `confirm_polygon_intersects_probe=true`.
+
+**Nästa steg:** manuell livekörning och artifactgranskning. Om svaret är komplett, jämför Item-ID, acquisition datetime och geometri mot originalpolygonen och ursprunglig registerpost. Inga assets/raster eller Azure writes.
