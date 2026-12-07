@@ -1,3 +1,14 @@
+## 2026-12-07 – Spatial matchningspilot mergad (PR #1123)
+
+- PR [#1123](https://github.com/dahlinrobert-lgtm/Skog/pull/1123) är mergad till `main` (merge commit `458b2f2488ef6599aa1240e3aba8da5cf462ae6c`).
+- Workflowet använder låst händelsebaslinje `20261202T180727Z`: Luleå 692, Boden 939, totalt 1 631. Matchning sker i EPSG:3006 mot separata `registerenhetsomradesyta`-features i temporärt hämtade kommunpaket.
+- Featureträffar och fastighetskandidater hålls åtskilda; kandidater grupperas på unik `registerenhetsreferens`. Ingen union, geometriändring eller summering av arealer.
+- Endast aggregerade mått ska skrivas ut. Händelse-ID, registerenhetsreferenser, FID och asset-URL:er ska inte loggas. Inga beständiga matchningsfiler, Azure writes eller kundpublicering.
+- **Status:** implementation mergad; inga verkliga matchningsresultat finns ännu. Post-merge CI är pågående.
+- **Nästa steg:** verifiera grön CI, dispatcha manuellt med båda bekräftelserna och dokumentera faktiskt utfall separat från käll- och ägarsemantik.
+
+---
+
 ## 2026-12-07 – Temporär spatial matchningsrapport för 1 631 händelser (PR-branch)
 
 - Ny planerad rapportpipeline på PR-branch `feat/cadastre-full-spatial-pilot-1631` låser händelsebaslinjen till snapshot `20261202T180727Z` och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`: Luleå 692, Boden 939, totalt 1 631.

@@ -1,3 +1,14 @@
+## 2026-12-07 – Spatial fastighetspilot mergad (PR #1123)
+
+- PR [#1123](https://github.com/dahlinrobert-lgtm/Skog/pull/1123) är mergad till `main` 2026-12-07 21:45 UTC. Merge commit: `458b2f2488ef6599aa1240e3aba8da5cf462ae6c`.
+- Workflow `.github/workflows/cadastre-spatial-matching-pilot.yml` och runner `scripts/cadastre_spatial_matching_pilot.py` finns nu på `main`.
+- Piloten är avgränsad till den låsta baslinjen `20261202T180727Z`: Luleå 692, Boden 939, totalt 1 631 händelser. Den hämtar kommunpaketen temporärt och gör spatial matchning efter paket-QA.
+- Workflowet kräver två manuella bekräftelser: `confirm_spatial_match=true` och `confirm_download=true`. Endast `contents: read`; inga Azure writes, beständiga matchningsresultat, artifacts eller kundpublicering.
+- **Status:** PR är mergad, men verklig spatial matchning är ännu inte körd. Post-merge CI för merge commit är pågående vid dokumentationstillfället; resultat ska kontrolleras innan dispatch.
+- **Nästa konkreta steg:** verifiera att post-merge CI är grön. Därefter dispatcha workflowet manuellt på `main` med båda bekräftelserna true och granska den aggregerade rapporten.
+
+---
+
 ## 2026-12-07 – Sammanhängande spatial fastighetspilot för 1 631 händelser (PR-branch)
 
 - PR-branch `feat/cadastre-full-spatial-pilot-1631` förbereder ett sammanhängande manuellt workflow `.github/workflows/cadastre-spatial-matching-pilot.yml` och runner `scripts/cadastre_spatial_matching_pilot.py`.
