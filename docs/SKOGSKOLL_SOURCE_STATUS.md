@@ -1,3 +1,15 @@
+## 2026-12-07 – Sentinel: live historisk STAC-probe #7 verifierad; nollträffar ännu ej tolkade som frånvaro
+
+PR [#1088](https://github.com/dahlinrobert-lgtm/Skog/pull/1088) är mergad i `main` (merge commit `cefa442237ddce1b71ac62176d1b98d52eed96e3`). Korrigeringen av artifact-sökvägen och strikt validering verifierades i manuell workflow-körning [#47886494603](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47886494603). Offline-test och live metadata-probe passerade; valideringssteget passerade och artifact `sentinel-historical-stac-metadata` (ID `16089087397`) finns uppladdad.
+
+Den hämtade rapporten kontrollerar fem unika historiska råreferenser. Alla fem Copernicus STAC-frågor gav HTTP 200 men noll objekt för kandidatdatum + `s2:mgrs_tile` över `sentinel-2-l1c` och `sentinel-2-l2a`. Samtliga är `unresolved`. Nollträffarna bevisar inte att scenerna saknas; filtret måste valideras mot kollektionernas faktiska queryables och identifierarnas semantik.
+
+Säkerhetsräknare är verifierade som noll: inga asset-länkar följdes, inga asset-GET/quicklook/raster-anrop och inga Azure-skrivningar utfördes. Ingen pixelanalys eller kundvisning.
+
+**Nästa steg:** kontrollera L1C/L2A queryables och collection metadata, därefter gör en datum-bred diagnostisk item-sökning och jämför schema-verifierad tile-filtrering. CDSE:s dokumentation visar att queryables definieras per collection och pekar på `grid:code` som ett tile-relaterat attribut; faktisk tillgänglighet i L1C respektive L2A måste bekräftas innan fältet används. Ingen asset-/rasterhämtning.
+
+---
+
 ## 2026-12-07 – Sentinel: historisk STAC-metadata-probe mergad
 
 PR [#1086](https://github.com/dahlinrobert-lgtm/Skog/pull/1086) är mergad i main (merge commit `1c1175d89181c1f8ac0abb2520f1a9c3fee5ded6`). Offline-testjobbet för proben passerade i PR-körning [#47881649090](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47881649090); live metadata-jobbet hoppades över enligt avsikt. Snapshot storage #47881648988 och Customer UI #47881648852 passerade på PR-head. Post-merge Customer UI #47881865374 och Snapshot storage #47881865063 pågår; Regional forest-change validation #47881865047 var köad vid kontrollen.
