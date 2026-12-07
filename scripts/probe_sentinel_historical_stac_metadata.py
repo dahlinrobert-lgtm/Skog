@@ -21,7 +21,6 @@ TIMEOUT = (15, 45)
 USER_AGENT = "Skog-Sentinel-Historical-Metadata-Probe/1.0"
 PARSER_VERSION = "1.0.0"
 
-# The five distinct raw identifiers represented by four image pairs.
 REFERENCE_IDS = (
     "S2AT33VWKL1C160721102059MS",
     "S2B170701102023T34VDR_S2MSI1C_170701102023",
@@ -30,18 +29,14 @@ REFERENCE_IDS = (
     "S2B_MSI_L1C_TL_MPS__20200625T123149_A017251_T34VDR",
 )
 
-SAFE_PROPERTIES = (
-    "datetime", "start_datetime", "end_datetime", "created", "updated",
-    "platform", "instruments", "constellation", "s2:mgrs_tile",
-    "processing:level", "proj:epsg", "eo:cloud_cover",
-)
-
 
 def parse_reference(raw: str) -> dict[str, Any]:
-    """Parse only explicit date/time patterns; preserve raw input unchanged."""
-    tile_match = re.search(r"T(\\d{2}[A-Z]{3})", raw)
-    iso_match = re.search(r"(20\\d{6})T(\\d{6})", raw)
-    compact_match = re.search(r"L1C(\\d{6})(\\d{6})", raw)
+    """Parse explicit date/tile patterns without modifying the source value."""
+    tile_match = re.search(r"T(\d{2}[A-Z]{3})", raw)
+    iso_match = re.search(r"(20\d{6})T(\d{6})", raw)
+    compact_match = re.search(r"L1C(\d{6})(\d{6})", raw)
+    legacy_match = re.match(r"S2[AB](?:T\d{2}[A-Z]{3})?(\d{6})(\d{6})", raw)
+
     if iso_match:
         date_text, time_text = iso_match.groups()
         date_value = datetime.strptime(date_text + time_text, "%Y%m%d%H%M%S").date()
@@ -50,6 +45,10 @@ def parse_reference(raw: str) -> dict[str, Any]:
         date_text, time_text = compact_match.groups()
         date_value = datetime.strptime("20" + date_text + time_text, "%Y%m%d%H%M%S").date()
         pattern = "YYMMDDHHMMSS_after_L1C"
+    elif legacy_match:
+        date_text, time_text = legacy_match.groups()
+        date_value = datetime.strptime("20" + date_text + time_text, "%Y%m%d%H%M%S").date()
+        pattern = "YYMMDDHHMMSS_after_mission_or_tile"
     else:
         date_value = None
         pattern = "unparsed"
@@ -142,9 +141,7 @@ def search_reference(
         return result
 
     features = payload["features"]
-    candidates = [
-        _safe_item(item) for item in features if isinstance(item, dict)
-    ]
+    candidates = [_safe_item(item) for item in features if isinstance(item, dict)]
     result["candidate_count"] = len(candidates)
     result["candidates"] = candidates
     result["possibly_truncated"] = len(features) >= body["limit"]
@@ -163,10 +160,7 @@ def collect_report(
     references: tuple[str, ...] = REFERENCE_IDS,
 ) -> dict[str, Any]:
     unique = list(dict.fromkeys(references))
-    results = [
-        search_reference(session, parse_reference(raw))
-        for raw in unique
-    ]
+    results = [search_reference(session, parse_reference(raw)) for raw in unique]
     return {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "status": "metadata_probe_complete",
