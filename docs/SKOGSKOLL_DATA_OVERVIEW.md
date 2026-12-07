@@ -1,3 +1,11 @@
+## 2026-12-07 – Lantmäteriet: post-merge verifiering av PR #1082
+
+PR [#1082](https://github.com/dahlinrobert-lgtm/Skog/pull/1082) är mergad i main. Snapshot storage tests [#905](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877616849) passerade med 695 tester (`Ran 695 tests`, `OK`), inklusive den breda testupptäckten av Lantmäteriets offline-/syntetiska tester. Customer UI tests [#1182](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615960) passerade. Regional forest-change monitoring validation [#723](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615919) var pending vid kontrollen.
+
+Den separata Lantmäteriet GeoPackage validation-workflowen utlöstes inte av main-pushen eftersom dess push-path-filter saknar pilotrunnern och dess testfil. Den breda Snapshot-körningen använde däremot `unittest discover -s tests -v` och passerade samtliga 695 tester. Ingen extern asset-GET, pilotkörning, Azure-write, beständig lagring, import eller kundpublicering utfördes. Produktionsvägens credential-scope är oförändrad.
+
+Nästa steg: kontrollera regional validation #723 och bedöm en separat korrigering av GeoPackage-workflowens push-path-filter.
+
 ## 2026-12-07 – Lantmäteriet: kompletterad offline-testfixture
 
 De fyra felen i GeoPackage validation #136 och Snapshot storage #901 på PR #1082 berodde på att asset-HTTP-testets fyra statusfall saknade injicerad opener och därför stoppades av produktionskodens credential-kontroll. Testanropet har kompletterats med en inert opener så att endast mockad HTTPError testas. Produktionsvägens credential-scoping är oförändrad. Ny CI inväntas; ingen riktig asset-GET, Azure-skrivning, beständig lagring, import eller kundpublicering har skett.
