@@ -2004,3 +2004,13 @@ Den senare monitor-körningen [#47898471880](https://github.com/dahlinrobert-lgt
 
 **Nästa steg:** separat godkännande krävs före dispatch av `.github/workflows/sentinel-spatial-reference-verification.yml` med `confirm_spatial_verification=true`. Granska 20 polygon-/Item-jämförelser, geometrihashar samt 33VWK/34VDR-frågan. Ingen asset-, quicklook-, raster- eller Azure-hämtning.
 
+
+## 2026-12-07 – Sentinel spatial live verification #2: resultat och avvikelse
+
+Manuell körning [#47916726328](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916726328) är `completed/success` på main commit `349f11bb59242df5905d464c98ae29a955177066`. Offline-testjobbet och livejobbet passerade. Artifact [16104170472](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916726328/artifacts/16104170472) är `complete`: 4 originalpolygoner, 5 exakta STAC Item-ID:n och 20 jämförelser. Samtliga polygon- och itemgeometrier är giltiga. Säkerhetsräknarna visar en Skogsstyrelsen feature-query och en CDSE STAC-query samt noll följda asset-länkar, asset-GET, quicklooks, raster, redirects, Azure-skrivningar och beständiga källskrivningar.
+
+**Geografiskt utfall:** de fyra originalpolygonerna ligger runt 19,47–19,74°E, 63,72–63,74°N. 2016 års kandidat med `MGRS-33VWK` har footprint cirka 15,12–17,18°E och noll skärning med alla fyra polygonerna. Den avvikelsen gäller bland annat originalattributet `Forebild=S2AT33VWKL1C160721102059MS` på OBJECTID 2624694. De fyra 2017–2020-kandidaterna med `MGRS-34VDR` innehåller däremot samtliga fyra polygoner helt enligt STAC item-geometrierna.
+
+**Tolkning och begränsning:** 34VDR-resultaten visar geometrisk förenlighet, inte verifierad historisk bildmatchning eller pixelvis täckning. Kandidaternas footprint-geometrier är stora; polygonerna utgör bara cirka 0,00008–0,00064 % av respektive footprint. 33VWK-resultatet är en tydlig avvikelse som måste utredas, inte bevis för att originalidentifieraren ska ersättas. Alla fem legacyreferenser förblir `unresolved` tills identifierarnas format/semantik och proveniens är oberoende verifierade.
+
+**Nästa steg:** utred specifikt 2016 års 33VWK-avvikelse: kontrollera parsing av gamla `Forebild`/`Efterbild`-strängar, MGRS-kod, acquisition time, STAC Item-egenskaper och ursprunglig registerpost. Behåll originalvärdet och historiken. Ingen automatisk ommappning, asset-/rasterhämtning eller Azure-skrivning.
