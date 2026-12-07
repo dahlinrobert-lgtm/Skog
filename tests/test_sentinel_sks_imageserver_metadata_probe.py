@@ -44,7 +44,7 @@ class SentinelImageServerMetadataProbeTests(unittest.TestCase):
         response.status_code = 200
         response.headers = {"content-type": "application/json"}
         response.ok = True
-        response.json.return_value = {"fields": [], "features": [], "count": 0}
+        response.json.side_effect = [\n            {"fields": [], "features": [], "count": 1},\n            {"fields": [], "features": [{"attributes": {"OBJECTID": 1}}]},\n        ]
         session.get.return_value = response
 
         report = collect_report(session)
