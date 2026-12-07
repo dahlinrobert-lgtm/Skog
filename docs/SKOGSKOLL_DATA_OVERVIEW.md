@@ -1,3 +1,12 @@
+## 2026-12-07 – Lantmäteriet: GeoPackage push-trigger verifierad
+
+PR [#1096](https://github.com/dahlinrobert-lgtm/Skog/pull/1096) är mergad i `main` (merge commit `9ba51ff7d4136373c868b16e08aac34674483e99`). Den riktade workflowen [Lantmäteriet GeoPackage validation tests #141](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47892639518) startade automatiskt efter main-pushen och avslutades `completed/success`.
+
+Jobbet `test` passerade installation av Python 3.12, QA-beroenden och Azure Blob SDK samt det syntetiska GeoPackage-/geometri-teststeget. Därmed är både push-triggern och testsviten verifierade för merge-committen. Push-filtret omfattar nu pilotrunnern och dess testfil.
+
+Ingen riktig Lantmäteriet asset-GET, pilotkörning, Azure-write, beständig lagring, import eller kundpublicering har skett. PR #1096 ändrade endast workflowens triggerfilter; kommersiella rättigheter och produktionsåtkomst påverkas inte.
+
+---
 ## Sentinel – grid:code-format och nästa metadatajämförelse (2026-12-07)
 
 STAC Grid Extension definierar `grid:code` som `{grid designation}-{grid square code}`. ESA:s CDSE-katalogdokumentation anger Sentinel-2-värden i formen `MGRS-56NNG`, medan OData tileId är `56NNG`. Formatregeln för parserns kandidater blir därför `MGRS-{tile}` (exempel `34VDR → MGRS-34VDR`). Detta är formatstöd, inte verifiering av att äldre källreferenser semantiskt avser samma tile.

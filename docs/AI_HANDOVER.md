@@ -1,3 +1,14 @@
+## 2026-12-07 – Lantmäteriet GeoPackage push-trigger verifierad efter PR #1096
+
+- PR [#1096](https://github.com/dahlinrobert-lgtm/Skog/pull/1096) är mergad i `main` (merge commit `9ba51ff7d4136373c868b16e08aac34674483e99`). Den lade till `scripts/lantmateriet_confirmed_pilot_download.py` och `tests/test_lantmateriet_confirmed_pilot_download.py` i workflowens `push.paths`.
+- Ändringen verifierades direkt efter merge: [Lantmäteriet GeoPackage validation tests #141](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47892639518) startade automatiskt från push till `main` och avslutades `completed/success`.
+- Jobbet `test` passerade samtliga steg: checkout, Python 3.12, installation av QA-beroenden, Azure Blob SDK och syntetiska GeoPackage-/geometri-tester. Detta verifierar både triggern och den riktade testsviten.
+- Ingen riktig Lantmäteriet asset-GET, pilotkörning, Azure-write, permanent lagring, import eller kundpublicering har utförts. PR #1096 ändrade endast workflowens push-path-filter.
+- Tidigare status om att pilotrunnern och dess test saknades i `push.paths` är därmed åtgärdad.
+
+**Nästa konkreta steg:** behåll pilotrunnern som uttryckligen bekräftad och avgränsad operation. Innan eventuell manuell pilot ska rättigheter/credentials, tillåtna kommuner och att nedladdade bytes hanteras enligt pilotens temporära/raderande modell kontrolleras. Ingen pilot-GET utan separat beslut.
+
+---
 ## 2026-12-07 – Sentinel: grid:code-metadatajämförelse implementerad på PR-branch
 
 - STAC Grid Extension anger `grid:code` som `{grid designation}-{grid square code}`; MGRS-exemplet från ESA:s CDSE-katalogdokumentation är `MGRS-56NNG`, medan OData tileId är `56NNG`. Därmed är den dokumenterade formatmappningen `34VDR → MGRS-34VDR` och `33VWK → MGRS-33VWK`. Detta belägger formatet, inte att äldre Skogsstyrelsen-referenser säkert identifierar samma tile.
