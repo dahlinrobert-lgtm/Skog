@@ -8,7 +8,9 @@
 - Båda källpaketens checksumma saknades i STAC; SHA-256 ovan är lokalt beräknade. Rapporten anger `persistent_files=0`, `azure_writes=0`, `active_versions_changed=0`, `asset_urls_logged=0`. Inget artifact skapades; paketen hanterades temporärt och katalogen städades efter körningen. Ingen import eller publicering genomfördes.
 - **Avgränsning:** den geometriska QA:n är nu liveverifierad för just dessa två kommunpaket. Det är inte ett beslut om beständig lagring, rådatahistorik, vidareexport, OAPIF eller kundvisning. Ingen geometri har reparerats eller ändrats.
 
-**Nästa konkreta steg:** granska det enda icke-simpla linjeobjektet i Boden och välj en separat, read-only detaljdiagnostik som inte exponerar feature-identiteter i publika loggar. Därefter kan överlappstypernas semantiska innebörd granskas med källdokumentation. Ingen automatisk reparation. Rättighets-/retentionsbeslut krävs separat före beständig lagring eller kundvisning.
+**Prioriteringsbeslut:** vidare feature-diagnostik av Bodens enda icke-simpla linje avförs tills vidare. Samma objekt (`KN2582`, `registerenhetsomradeslinje`, FID `287000104`) finns redan i den tidigare 12-objektsgranskningen och Shapely 2.2.0-reproduktionen; det rapporterades som giltigt (`is_valid=true`) med en kontaktpunkt. Ingen reparation ska göras.
+
+**Nästa steg med högre produktnytta:** verifiera read-only-kopplingen mellan skogliga händelsepolygoner och fastighetsarealer via `registerenhetsomradesyta`. Bevara separata semantiska klasser för bland annat 3D, fiskeri, samfälligheter och outrett. Testa träff, tvetydighet och ej matchad händelse; ingen permanent lagring eller kundpublicering.
 
 ---
 
