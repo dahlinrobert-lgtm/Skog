@@ -48,9 +48,9 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
     def test_missing_incoming_date_is_not_replaced_with_an_assumed_date(self):
         self.assertIsNone(parse_incoming_date(None))
         features = self.make_features()
-        features[0]["properties"]["Inkomdatum"] = None
+        features[1]["properties"]["Inkomdatum"] = None
         selected = select_representative_events(features)
-        first_event = next(x for x in selected if x["event_id"] == "2580-0")
+        first_event = next(x for x in selected if x["event_id"] == "2580-1")
         self.assertIsNone(first_event["incoming_date"])
         self.assertEqual(first_event["time_anchor_kind"], "unavailable")
         self.assertIsNone(first_event["provisional_anchor"])
