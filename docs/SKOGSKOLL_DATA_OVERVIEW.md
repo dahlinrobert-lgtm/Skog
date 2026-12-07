@@ -1,3 +1,15 @@
+## 2026-12-07 – Temporär spatial matchningsrapport för 1 631 händelser (PR-branch)
+
+- Ny planerad rapportpipeline på PR-branch `feat/cadastre-full-spatial-pilot-1631` låser händelsebaslinjen till snapshot `20261202T180727Z` och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`: Luleå 692, Boden 939, totalt 1 631.
+- Matchning görs i EPSG:3006 mot separata `registerenhetsomradesyta`-features från de temporärt hämtade kommunpaketen. Featureträffar bevaras och grupperas till kandidater på unik `registerenhetsreferens`; inga geometrier unioneras och arealer summeras inte.
+- Aggregerad rapport ska redovisa `matched`, `multiple_matches_review`, `boundary_touch_only`, `subthreshold_overlap_only`, `unmatched`, kandidatantal och antal separata arealfeatureträffar. Semantiska exkluderingar redovisas separat, bland annat 3D, samfällighet, outrett, fiskeri och saknad referens.
+- Råa händelse-ID:n, registerenhetsreferenser, FID, objektidentiteter och asset-URL:er ska inte loggas. Endast summerade antal skrivs till workflow-loggen.
+- Underlaget och kommunpaketen är temporära. Inga beständiga matchningsfiler, Azure writes, artifacts eller kundpublicering ingår.
+- **Status:** PR-branch; verkliga spatiala matchningsresultat finns ännu inte. Rapportmåtten är planerade, inte uppmätta.
+- **Nästa steg:** granska/merga efter grön CI, kör manuellt med båda bekräftelserna och dokumentera det faktiska aggregerade utfallet separat från käll- och ägarsemantik.
+
+---
+
 ## 2026-12-07 – Fastighetskandidater som grupperad rapportnivå (PR #1121)
 
 - PR [#1121](https://github.com/dahlinrobert-lgtm/Skog/pull/1121) är mergad i `main` (merge commit `baf8744e3ade11c9f303b83fe7eb70e4e8c4ae63`).
