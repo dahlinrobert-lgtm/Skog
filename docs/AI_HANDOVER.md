@@ -1,3 +1,16 @@
+## 2026-12-07 – Område-först-hierarki för fastighetsmatchning beslutad och mergad (PR #1119)
+
+- PR [#1119](https://github.com/dahlinrobert-lgtm/Skog/pull/1119) är mergad i `main` 2026-12-07 21:18 UTC.
+- Beslutad matchningshierarki: skogshändelsepolygon → separata arealfeatures i `registerenhetsomradesyta` → fastighetskandidat genom gruppering på `registerenhetsreferens` → kundens bevakade fastighet.
+- Områdesfeatures bevaras separat med källproveniens (bland annat FID). Flera features med samma icke-tomma referens räknas som en fastighetskandidat, inte flera fastigheter. Flera olika referenser ska fortsatt ge `multiple_matches_review`; ingen automatisk vinnare väljs.
+- Ingen primär dissolve/union görs. Eventuell union för visning eller prestanda måste vara en separat, versionsbunden härledd produkt och får inte ersätta källfeatures. Summera inte överlappsarealer utan särskild kontroll mot dubbelräkning.
+- PR:n lade till `docs/FOREST_EVENT_CADASTRAL_MATCHING_HIERARCHY.md` och regressionstestet `test_multiple_area_features_of_same_property_remain_separate_but_one_property_candidate` i `tests/test_match_forest_events_to_cadastral_areas.py`.
+- Testet använder syntetiska geometrier. Merge bekräftar att ändringen integrerats, men det är inte evidens för en verklig matchning eller för matchningsgrad i Luleå/Boden.
+- **Aktuell begränsning:** verklig spatial matchning mellan de 1 631 nationellt urvalda händelsepolygonerna (Luleå 692, Boden 939) och kommunernas Lantmäteriet-arealfeatures har ännu inte genomförts.
+- **Nästa konkreta steg:** genomför en avgränsad read-only-pilot för 2580 och 2582 med det verkliga händelseurvalet och de redan QA-kontrollerade kommunpaketen. Den manuella Lantmäteriet-hämtningen är separat grindad och får endast startas efter uttryckligt klartecken. Ingen beständig lagring, Azure-write eller kundpublicering i piloten.
+
+---
+
 ## 2026-12-07 – Verkligt nationellt händelseurval för Luleå och Boden (#1115 körning #2)
 
 - GitHub Actions [Prepare bounded national harvest event sample #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47919622554) kördes på `main` commit `7ffcfdc8d6fffb021226776667e4f9e0c504d236` och avslutades `completed/success` 2026-12-07 21:12 UTC. Jobbet `prepare` och samtliga steg passerade, inklusive rekonstruktion av arkiv och urval av polygonhändelser.
