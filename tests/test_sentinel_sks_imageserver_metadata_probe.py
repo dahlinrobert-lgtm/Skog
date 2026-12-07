@@ -45,8 +45,14 @@ class SentinelImageServerMetadataProbeTests(unittest.TestCase):
         response.headers = {"content-type": "application/json"}
         response.ok = True
         response.json.side_effect = [
-            {"fields": [], "features": [], "count": 1},
-            {"fields": [], "features": [{"attributes": {"OBJECTID": 1}}]},
+            {"name": "ImageServer", "capabilities": "Catalog"},
+            {"rasterFunctionInfos": []},
+            {"count": 1, "fields": []},
+            {
+                "fields": [{"name": "OBJECTID", "type": "esriFieldTypeOID"}],
+                "features": [{"attributes": {"OBJECTID": 1}}],
+                "exceededTransferLimit": False,
+            },
         ]
         session.get.return_value = response
 
@@ -55,6 +61,16 @@ class SentinelImageServerMetadataProbeTests(unittest.TestCase):
 
         self.assertFalse(report["raster_export_performed"])
         self.assertEqual(len(requested_urls), 4)
+        self.assertEqual(requested_urls[0], SERVICE)
+        self.assertTrue(requested_urls[1].endswith("/rasterFunctionInfos"))
+        self.assertTrue(all("/exportImage" not in url for url in requested_urls))
+        self.assertTrue(all("/query" in url or url == SERVICE or url.endswith("/rasterFunctionInfos") for url in requested_urls))
+        self.assertEqual(session.get.call_args_list[2].kwargs["params"]["returnCountOnly"], "true")
+        catalog_request = session.get.call_args_list[3]
+        self.assertEqual(catalog_request.kwargs["params"]["resultRecordCount"], 10)
+        self.assertEqual(report["checks"]["catalog_count"]["count"], 1)
+        self.assertEqual(len(report["checks"]["catalog_sample"]["sample_features"]), 1)
+        self.assertFalse(report["checks"]["catalog_sample"]["exceeded_transfer_limit"])
         self.assertTrue(all("/exportImage" not in url for url in requested_urls))
         self.assertTrue(all("/query" in url or url == SERVICE or url.endswith("/rasterFunctionInfos") for url in requested_urls))
         catalog_request = session.get.call_args_list[-1]
