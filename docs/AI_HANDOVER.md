@@ -1,3 +1,17 @@
+## 2026-12-07 – Sentinel: grid-code metadatajämförelse livekörd (#2)
+
+- PR [#1098](https://github.com/dahlinrobert-lgtm/Skog/pull/1098) är mergad i `main`, merge commit `8002c53c140733b96ca053a9ffd28f833577f01f`.
+- Manuell workflow [Sentinel – historical grid-code metadata comparison #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47893740200) kördes på `main` via `workflow_dispatch` och avslutades `completed/success` 2026-12-07 18:44 UTC. Både `offline-tests` och `metadata-comparison` passerade; rapportvalidering och artifact-uppladdning passerade.
+- Artifact `sentinel-grid-code-metadata-comparison`, ID `16093946365`, 141 210 byte, SHA-256 `2c74e337076c1ea4bd8937a46a9637b55da4194b47256113d171d99a950b126c`; ZIP innehåller JSON-rapporten. Rapportstatus `complete`, fem referenser, 20 logiska item-frågor och 24 faktiska HTTP-anrop (inklusive återförsök).
+- Korrigerad `grid:code`-filtrering gav exakt en kandidat per referens och collection (L1C/L2A). Referens 1 gav `MGRS-33VWK`; referens 2–5 gav `MGRS-34VDR`. Kandidaternas acquisition datetime ligger på respektive parsade kandidatdatum och deras bbox/geometrier finns i artifacten.
+- Datum-breda sökningar gav 100 kandidater i varje collection för samtliga fem referenser och markerades därför `possibly_truncated=true`. Filtrerade Item-ID:n finns inte bland de 100 returnerade datum-breda objekten. Detta är förenligt med trunkering; det är inte en motsägelse och visar att datum-breda svaret inte var komplett.
+- Första granskningen av artifacten kontrollerade dessutom de filtrerade kandidaternas grid code mot förväntat värde. Resultaten är lovande men de fem råa historiska referenserna kvarstår `unresolved`: kandidat-ID:n, acquisition datetime och geografisk täckning måste jämföras oberoende med ursprungliga källidentifierare och referenspolygoner innan status kan uppgraderas.
+- Säkerhetsräknare: `asset_links_followed=0`, `asset_get_requests=0`, `quicklook_requests=0`, `raster_requests=0`, `azure_writes=0`, `redirects_followed=0`. Endast item-metadata/bbox/geometri lästes; ingen asset-/rasterhämtning eller Azure-write.
+
+**Nästa konkreta steg:** genomför en separat oberoende jämförelse av de fem råreferenserna mot respektive filtrerat Item-ID, exakta acquisition datetime inklusive avvikelse mot källans inbäddade tidsstämpel, samt överlapp/täckning mellan Item-geometrin och ursprungspolygonen. Bevara rapport och ursprungsdata; uppgradera inte någon referens automatiskt.
+
+---
+
 ## 2026-12-07 – Sentinel: grid:code-metadatajämförelse implementerad på PR-branch
 
 - STAC Grid Extension anger `grid:code` som `{grid designation}-{grid square code}`; MGRS-exemplet från ESA:s CDSE-katalogdokumentation är `MGRS-56NNG`, medan OData tileId är `56NNG`. Därmed är den dokumenterade formatmappningen `34VDR → MGRS-34VDR` och `33VWK → MGRS-33VWK`. Detta belägger formatet, inte att äldre Skogsstyrelsen-referenser säkert identifierar samma tile.
