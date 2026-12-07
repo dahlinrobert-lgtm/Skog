@@ -1,3 +1,9 @@
+## 2026-12-07 – Lantmäteriet: asset-auth på avgränsad PR-branch
+
+Officiell produktinformation anger STAC-åtkomst för Fastighetsindelning Nedladdning, vektor och Lantmäteriets FAQ anger Basic-inloggning för geodatatjänster. FAQ:n fastställer inte separat hur asset-GET mot `dl1.lantmateriet.se` ska autentiseras. En oberoende STAC-browserimplementation dokumenterar Basic Auth direkt till asset-host för filhämtning och produktbehörighet i Geotorget; detta är stödjande teknisk evidens, inte ett officiellt myndighetsbesked.
+
+En PR-branch inför därför en Basic challenge-handler med credentials begränsade till exakt `https://dl1.lantmateriet.se/`. STAC-origin och andra hosts får inte credentials. Same-origin redirects och befintliga nedladdningsgränser bevaras. Syntetiska tester kontrollerar credential-isolering och fail-closed vid saknade uppgifter. Ingen riktig asset-GET eller ny pilotkörning har utförts; CI inväntas.
+
 ## 2026-12-07 – Lantmäteriet: pilot #3 stoppad av HTTP 401 på asset-GET
 
 Körning [#47872039294](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47872039294) passerade checkout, Python och beroendeinstallation men misslyckades vid assethämtning för Luleå (2580): `phase=asset_download`, HTTP 401. STAC-inventeringsfasen hade passerat. Ingen bekräftelse finns på att Boden (2582) hämtades. Loggen rapporterar noll Azure-skrivningar och inga artifacts finns. Ingen beständig lagring, import eller publicering skedde.
