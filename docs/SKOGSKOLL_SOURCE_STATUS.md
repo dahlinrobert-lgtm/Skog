@@ -1,3 +1,13 @@
+## 2026-12-07 – Sentinel: referensbildpar och historisk STAC-täckning
+
+Ny audit `docs/SENTINEL_REFERENCE_IMAGE_PAIR_AUDIT_2026-12-07.md` grupperar den befintliga Gräsmyr-snapshotens råa `Forebild`/`Efterbild`-värden. Av 1 631 objekt har 375 minst en Sentinel-2-liknande referens och 318 har detta i båda fälten. Dessa 318 objekt bildar bara fyra unika före-/efterbildpar. De ska därför inte räknas som 318 oberoende bildjämförelser.
+
+De fyra bildparen har flera historiska namnformer. Fullständig STAC Item-identitet, collection, acquisition datetime och geospatial täckning är inte verifierad för något av paren. Det befintliga `data/scene_index.json` innehåller aktuell begränsad scenhistorik från 2026 och täcker inte historiska par från 2016–2020. En separat read-only historisk STAC-probe behövs.
+
+Ingen raster-/asset-hämtning, pixelanalys eller modellträning har gjorts.
+
+---
+
 ## 2026-12-07 – Sentinel: liveinventering av Satellitdata 2.0 ImageServer
 
 Autentiserad read-only-körning [#47864608104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104) verifierade HTTP 200 för service metadata, rasterfunktioner, katalogantal och full kataloginventering. Katalogantalet var 22 och inventeringen returnerade 22/22 objekt utan transfer-limit; samtliga är primära Analysmosaik-poster för åren 2004–2025. Mission-fältet anger SPOT, LANDSAT och Sentinel-2. Ingen Sentinel-1-post finns i denna ImageServer-katalog.

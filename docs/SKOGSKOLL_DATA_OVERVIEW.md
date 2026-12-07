@@ -1,3 +1,13 @@
+## Sentinel – historisk referensbildsidentitet (2026-12-07)
+
+`data/completed_latest.json` innehåller 1 631 avverkningsreferenser i den aktuella Gräsmyr-snapshoten. 375 objekt har minst en `Forebild` eller `Efterbild` med Sentinel-2-liknande råidentifierare. 318 objekt har sådana identifierare i båda fälten, men gruppering på de exakta råa bildparen ger endast fyra unika par. Denna skillnad är viktig vid urval och statistisk utvärdering: polygonobjekt som använder samma bildpar är inte oberoende bildpar.
+
+`data/scene_index.json` är ett löpande katalogindex med 400 kompakta poster från Sentinel-1 GRD och Sentinel-2 L2A, där Sentinel-2-exemplen i den kontrollerade main-snapshoten är från 2026. Det är inte ett komplett historiskt arkiv för referensbildparen från 2016–2020.
+
+Bevara råa `Forebild`/`Efterbild`-värden. Härledda parserfält ska vara separata och versionsmärkta. Ingen STAC-matchning ska godkännas enbart på datum-/tile-liknande text; kräv fullständigt Item-ID, collection, acquisition datetime och geospatial förenlighet. Detaljer finns i `docs/SENTINEL_REFERENCE_IMAGE_PAIR_AUDIT_2026-12-07.md`.
+
+---
+
 ## 2026-12-07 – Sentinel: liveinventering av Skogsstyrelsens ImageServer
 
 Körning [#47864608104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104) verifierade 22 av 22 katalogobjekt i Satellitdata 2.0 ImageServer. Katalogen innehåller en primär Analysmosaik per år 2004–2025. Mission-fältet anger SPOT (2004–2008, 2010–2013), LANDSAT (2009, 2014–2015) och Sentinel-2 (2016–2025). Sentinel-1 ingår inte i denna katalog. Live service metadata anger 10 m, fem band, U8 och EPSG:3006. Rasterfunktionslistan innehåller 29 funktioner, inklusive `Forandringsanalys` med SWIR1/RED/NDVI och årsvisa mosaikfunktioner. Full lista och metadata finns i [livekatalogauditen](SENTINEL_IMAGESERVER_LIVE_CATALOG_AUDIT_2026-12-07.md).
