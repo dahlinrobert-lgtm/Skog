@@ -165,12 +165,15 @@ def match_event_features(
         matches = []
         excluded = Counter()
         boundary_touch_count = 0
+        subthreshold_overlap_count = 0
         for index in candidate_indices:
             parcel = valid_records[int(index)]
             parcel_geometry = parcel["geometry"]
             intersection_area = float(event_geometry.intersection(parcel_geometry).area)
             if intersection_area <= min_intersection_area_m2:
-                if event_geometry.touches(parcel_geometry) or intersection_area == 0:
+                if intersection_area > 0:
+                    subthreshold_overlap_count += 1
+                else:
                     boundary_touch_count += 1
                 continue
             exclusion = parcel.get("exclusion_class")
@@ -196,6 +199,8 @@ def match_event_features(
             status = "matched"
         elif len(unique_references) > 1:
             status = "multiple_matches_review"
+        elif subthreshold_overlap_count:
+            status = "subthreshold_overlap_only"
         elif boundary_touch_count:
             status = "boundary_touch_only"
         else:
@@ -211,6 +216,7 @@ def match_event_features(
             )),
             "excluded_semantic_intersections": dict(sorted(excluded.items())),
             "boundary_touch_count": boundary_touch_count,
+            "subthreshold_overlap_count": subthreshold_overlap_count,
             "interpretation": (
                 "One cadastral reference has positive-area overlap; candidate match only."
                 if status == "matched" else
@@ -218,6 +224,8 @@ def match_event_features(
                 if status == "multiple_matches_review" else
                 "Only boundary contact or sub-threshold overlap was found."
                 if status == "boundary_touch_only" else
+                "Positive-area overlap exists but is at or below the configured analysis threshold."
+                if status == "subthreshold_overlap_only" else
                 "No eligible positive-area cadastral overlap was found."
             ),
         })
