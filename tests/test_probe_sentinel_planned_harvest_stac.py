@@ -47,10 +47,13 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
 
     def test_missing_incoming_date_is_not_replaced_with_an_assumed_date(self):
         self.assertIsNone(parse_incoming_date(None))
-        feature = self.make_features()[0]
-        feature["properties"]["Inkomdatum"] = None
-        selected = select_representative_events(self.make_features()[:8] + [feature])
-        self.assertTrue(any(x["incoming_date"] is None for x in selected))
+        features = self.make_features()
+        features[0]["properties"]["Inkomdatum"] = None
+        selected = select_representative_events(features)
+        first_event = next(x for x in selected if x["event_id"] == "2580-0")
+        self.assertIsNone(first_event["incoming_date"])
+        self.assertEqual(first_event["time_anchor_kind"], "unavailable")
+        self.assertIsNone(first_event["provisional_anchor"])
 
     def test_query_uses_polygon_and_explicit_provisional_window(self):
         body = stac_query_body("sentinel-2-l2a", polygon(18, 63, 18.1, 63.1), date(2026, 6, 1))
