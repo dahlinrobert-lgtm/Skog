@@ -80,7 +80,7 @@ def _request_json(
 
 def collect_report(session: requests.Session) -> dict[str, Any]:
     username = os.environ.get("SKOGSSTYRELSEN_GEODATA_USERNAME", "")
-    password = __import__("os").environ.get("SKOGSSTYRELSEN_GEODATA_PASSWORD", "")
+    password = os.environ.get("SKOGSSTYRELSEN_GEODATA_PASSWORD", "")
     credentials_present = bool(username and password)
     if credentials_present:
         session.auth = (username, password)
@@ -88,7 +88,7 @@ def collect_report(session: requests.Session) -> dict[str, Any]:
     report: dict[str, Any] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "service": SERVICE,
-        "purpose": "Read-only service/function/catalog metadata; no raster pixels requested",
+        "purpose": "Read-only service/function/full catalog metadata; no raster pixels requested",
         "authentication_method": "HTTP Basic authentication" if credentials_present else "anonymous",
         "credentials_present": credentials_present,
         "raster_export_performed": False,
@@ -128,7 +128,7 @@ def collect_report(session: requests.Session) -> dict[str, Any]:
             count["fields"] = payload["fields"]
     report["checks"]["catalog_count"] = count
 
-    sample = _request_json(
+    inventory = _request_json(
         session,
         f"{SERVICE}/query",
         {
@@ -136,21 +136,27 @@ def collect_report(session: requests.Session) -> dict[str, Any]:
             "outFields": "*",
             "returnGeometry": "false",
             "orderByFields": "OBJECTID",
-            "resultRecordCount": 10,
+            "resultRecordCount": 50,
             "f": "json",
         },
     )
-    if sample.get("status") == "ok":
-        payload = sample.pop("payload")
-        sample["fields"] = payload.get("fields", [])
+    if inventory.get("status") == "ok":
+        payload = inventory.pop("payload")
+        inventory["fields"] = payload.get("fields", [])
         features = payload.get("features", [])
-        sample["sample_features"] = [
+        inventory["features"] = [
             {"attributes": feature.get("attributes", {})}
-            for feature in features[:10]
+            for feature in features
             if isinstance(feature, dict)
         ] if isinstance(features, list) else []
-        sample["exceeded_transfer_limit"] = payload.get("exceededTransferLimit")
-    report["checks"]["catalog_sample"] = sample
+        inventory["feature_count"] = len(inventory["features"])
+        inventory["exceeded_transfer_limit"] = payload.get("exceededTransferLimit", False)
+        expected_count = report["checks"]["catalog_count"].get("count")
+        inventory["matches_catalog_count"] = (
+            expected_count == inventory["feature_count"]
+            and not inventory["exceeded_transfer_limit"]
+        )
+    report["checks"]["catalog_inventory"] = inventory
     return report
 
 
