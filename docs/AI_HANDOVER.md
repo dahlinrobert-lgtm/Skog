@@ -1,3 +1,11 @@
+## 2026-12-07 – Lantmäteriet: pilotredo efter verifierad diagnostik
+
+- PR #1070 (säker HTTP-fasdiagnostik) och PR #1074 (dokumentationsuppföljning) är mergade i `main`.
+- Riktad Lantmäteriet GeoPackage validation tests #134 ([run 47715622855](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47715622855)) passerade. Snapshot storage #885, customer UI #1163 och regional forest-change monitoring #719 är också verifierade som success.
+- Arbetsflödet `.github/workflows/lantmateriet-confirmed-two-municipality-download.yml` är manuellt `workflow_dispatch` och kräver `confirm_download=true`. Det utför färsk STAC-inventering och en begränsad GET/ephemeral QA för endast kommun 2580 och 2582. Programmet begränsar asset-host till `dl1.lantmateriet.se`, använder storleksgränser, skriver inte artifacts eller Azure och tar bort temporära filer efter körning.
+- Användaren har i chatten sagt ”ok fortsätt” efter att syftet och säkerhetsgränserna för den nya piloten presenterats. Detta är godkännande av nästa pilotsteg. Ingen körning har dock startats från ChatGPT: GitHub-integrationen i denna session exponerar ingen `workflow_dispatch`-åtgärd.
+- **Nästa konkreta steg:** starta workflowet manuellt i GitHub Actions med `confirm_download=true` på `main`, granska fas/statusdiagnostiken och rapportera resultatet. Starta inte om automatiskt vid fel. Ingen Azure-write, beständig lagring, import eller kundpublicering ingår.
+
 ## 2026-12-07 – Lantmäteriet: säker HTTP-fasdiagnostik mergad
 
 - PR [#1070](https://github.com/dahlinrobert-lgtm/Skog/pull/1070) är mergad i `main`; merge commit [df2ac8e](https://github.com/dahlinrobert-lgtm/Skog/commit/df2ac8e19060ce47a9d57239a71aeba4b62e1072).
