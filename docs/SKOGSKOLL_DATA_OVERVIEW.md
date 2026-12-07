@@ -1,3 +1,11 @@
+## 2026-12-07 – Lantmäteriet: pilot #3 stoppad av HTTP 401 på asset-GET
+
+Körning [#47872039294](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47872039294) passerade checkout, Python och beroendeinstallation men misslyckades vid assethämtning för Luleå (2580): `phase=asset_download`, HTTP 401. STAC-inventeringsfasen hade passerat. Ingen bekräftelse finns på att Boden (2582) hämtades. Loggen rapporterar noll Azure-skrivningar och inga artifacts finns. Ingen beständig lagring, import eller publicering skedde.
+
+Nuvarande kod skickar Basic Authorization till STAC-origin `api.lantmateriet.se`, men inte till asset-origin `dl1.lantmateriet.se`. Det kan vara relevant för utredningen, men autentiseringskravet på asset-host är inte fastställt. Återanvänd eller vidarebefordra inte STAC-credentials till separat host utan verifierad dokumentation/ett uttryckligt besked från Lantmäteriet.
+
+Nästa steg: fastställ rätt authkrav för asset-URL:erna och testa flödet syntetiskt inklusive redirects och credential-isolering. Ingen ny asset-GET innan dess.
+
 ## 2026-12-07 – Lantmäteriet: nästa bekräftade tvåkommunerspilot
 
 Diagnostikändringen i PR #1070 och dokumentationsuppföljningen i PR #1074 är mergade. Riktade Lantmäteriet GeoPackage validation tests #134 ([run 47715622855](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47715622855)) passerade. Snapshot storage #885, customer UI #1163 och regional forest-change monitoring #719 har också verifierats som success.
