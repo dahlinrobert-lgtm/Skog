@@ -78,10 +78,18 @@ def _request_json(
 
 
 def collect_report(session: requests.Session) -> dict[str, Any]:
+    username = __import__("os").environ.get("SKOGSSTYRELSEN_GEODATA_USERNAME", "")
+    password = __import__("os").environ.get("SKOGSSTYRELSEN_GEODATA_PASSWORD", "")
+    credentials_present = bool(username and password)
+    if credentials_present:
+        session.auth = (username, password)
+
     report: dict[str, Any] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "service": SERVICE,
         "purpose": "Read-only service/function/catalog metadata; no raster pixels requested",
+        "authentication_method": "HTTP Basic authentication" if credentials_present else "anonymous",
+        "credentials_present": credentials_present,
         "raster_export_performed": False,
         "checks": {},
     }
