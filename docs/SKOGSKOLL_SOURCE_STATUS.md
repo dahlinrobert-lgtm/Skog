@@ -1,3 +1,16 @@
+## 2026-12-07 – Korrigering av spatialpilotens temporära paketläsning (PR #1127)
+
+- PR [#1127](https://github.com/dahlinrobert-lgtm/Skog/pull/1127) är mergad i `main` 2026-12-07 22:01 UTC. Merge commit: `360d2d6a665dcb469c97abefe2191bc92d351666`.
+- Rotorsak till den första spatialpilotens `ValueError` verifierad: den avgränsade nedladdaren skapar temporära paket som `2580.zip`/`2582.zip`, medan matcharens arkivläsare tidigare krävde det kanoniska filnamnsprefixet `fastighetsindelning_kn`.
+- `read_parcels_from_archive` accepterar nu icke-kanoniska temporärnamn endast när den redan validerade kommun-koden skickas explicit från nedladdningsflödet. Kanoniska filnamn kontrolleras fortsatt mot eventuell explicit kod.
+- Säker fasdiagnostik rapporterar fas, undantagstyp och vid behov kommunnummer; undantagsmeddelanden, URL:er, hashvärden och händelse-/fastighetsidentifierare exponeras inte.
+- Regressionstester tillagda för temporära filnamn, saknad explicit kommun-kod, kodkonflikt och säker felrapportering.
+- **Verifieringsstatus:** PR #1127 mergad. Post-merge Snapshot storage tests [#47929482778](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47929482778) kör fortfarande; Regional forest-change monitoring validation [#47929483036](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47929483036) är ännu pending vid kontrollen. Inga gröna post-merge-resultat kan ännu bekräftas.
+- **Ej genomfört:** ingen ny fullständig spatial matchning har körts efter korrigeringen. Inga matchningsgrader är kända.
+- **Nästa konkreta steg:** verifiera att post-merge CI är grön. Därefter körs `.github/workflows/cadastre-spatial-matching-pilot.yml` manuellt på `main` med både `confirm_spatial_match=true` och `confirm_download=true`. Granska endast den aggregerade rapporten. Inga Azure writes, beständiga matchningsresultat eller kundpublicering ingår.
+
+---
+
 ## 2026-12-07 – Spatial fastighetspilot mergad (PR #1123)
 
 - PR [#1123](https://github.com/dahlinrobert-lgtm/Skog/pull/1123) är mergad till `main`, merge commit `458b2f2488ef6599aa1240e3aba8da5cf462ae6c`.
