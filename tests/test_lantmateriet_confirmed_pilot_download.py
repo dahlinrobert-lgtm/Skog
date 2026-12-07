@@ -94,7 +94,7 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                     side_effect=http_error(status),
                 ):
                     with self.assertRaises(PilotHTTPDiagnostic) as raised:
-                        run_confirmed_pilot(request_json=lambda _url: {})
+                        run_confirmed_pilot(request_json=lambda _url: {}, asset_opener=object())
                 self.assertEqual(raised.exception.phase, "stac_inventory")
                 self.assertEqual(raised.exception.status, status)
                 self.assertIsNone(raised.exception.municipality_code)
@@ -164,6 +164,7 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                         run_confirmed_pilot(
                             request_json=lambda _url: {},
                             validator=lambda _path: (_ for _ in ()).throw(http_error(status)),
+                            asset_opener=object(),
                         )
                     temporary_directory.return_value.__exit__.assert_called_once()
                 self.assertEqual(raised.exception.phase, "geopackage_validation")
