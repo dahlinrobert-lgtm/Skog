@@ -206,14 +206,37 @@ def match_event_features(
         else:
             status = "unmatched"
         properties = event.get("properties") or {}
+        sorted_matches = sorted(matches, key=lambda item: (
+            item["registerenhetsreferens"], item["source"]["package_municipality_code"],
+            item["source"]["fid"]
+        ))
+        property_candidates = []
+        for reference in unique_references:
+            feature_matches = [
+                item for item in sorted_matches
+                if item["registerenhetsreferens"] == reference
+            ]
+            property_candidates.append({
+                "registerenhetsreferens": reference,
+                "area_feature_count": len(feature_matches),
+                "area_features": [
+                    {
+                        "source": item["source"],
+                        "objektidentitet": item["objektidentitet"],
+                        "objekttyp": item["objekttyp"],
+                        "intersection_area_m2": item["intersection_area_m2"],
+                        "event_overlap_pct": item["event_overlap_pct"],
+                        "parcel_overlap_pct": item["parcel_overlap_pct"],
+                    }
+                    for item in feature_matches
+                ],
+            })
         results.append({
             "event_id": str(event.get("id") or properties.get("Beteckn") or ""),
             "status": status,
             "unique_property_reference_count": len(unique_references),
-            "matches": sorted(matches, key=lambda item: (
-                item["registerenhetsreferens"], item["source"]["package_municipality_code"],
-                item["source"]["fid"]
-            )),
+            "property_candidates": property_candidates,
+            "matches": sorted_matches,
             "excluded_semantic_intersections": dict(sorted(excluded.items())),
             "boundary_touch_count": boundary_touch_count,
             "subthreshold_overlap_count": subthreshold_overlap_count,
