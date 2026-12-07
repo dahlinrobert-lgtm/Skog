@@ -7,6 +7,14 @@
 - Ingen ny Lantmäteriet-pilotkörning eller asset-GET har startats. Ingen Azure-write, permanent lagring, import eller kundpublicering har utförts.
 - **Nästa steg:** verifiera Lantmäteriets riktade testsvit/PR-kontroller. Om den passerar, gör ett separat operatörsbeslut om en ny manuellt bekräftad, avgränsad pilot för 2580/2582. Kör inte nedladdningsworkflow automatiskt.
 
+Kompletterande fynd: Skogsstyrelsens separata produkt **Årliga förändringsbilder** innehåller år-till-år-differenser för Röd, SWIR1 och NDVI samt metadatafälten `ImageDate`, `Mission`, `GridRef` och `Instrument`. Detta kan ge en väg till ursprungliga satellitscener och bilddatum och bör undersökas före egen modellträning. Produkten är årsvis, 8-bitarskomprimerad och inte automatiskt samma sak som `Forebild`/`Efterbild`. Skogsstyrelsens REST-översikt pekar också på ett separat Sentinel-2-molninfo-API. Se metodinventeringen.
+## 2026-12-07 – Sentinel: metod- och datakällsinventering för bildtolkning
+
+PR #1069 är mergad. En read-only inventering av aktuell main visar att repot redan har STAC-katalogbevakning för Sentinel-1 GRD och Sentinel-2 L2A, men ingen rasterbaserad pixelanalys eller tränad avverkningsmodell. `data/scene_index.json` innehåller 400 kompakta scenposter (200 per collection), med acquisition dates 2026-04-15–2026-11-30. `scripts/monitor.py` är fortsatt en Gräsmyr-baserad katalogmonitor, inte en bildtolkare.
+
+Skogsstyrelsens tekniska PDF för Satellitdata 2.0 beskriver en 10 m ImageServer med RED/NIR/SWIR1, metadataindex, molnmask, NDVI och `Forandringsanalys` med SWIR1/RED/NDVI. Det är en relevant benchmarkkandidat. Skogsstyrelsens årsredovisning 2023 säger samtidigt att AI i deras försök inte gav större fördelar för att upptäcka avverkningar än traditionella metoder, men kan hjälpa till att hitta gallringar. AI-arbetet omfattar satellitbilder, ortofoton och drönarbilder; det bevisar inte att Utförda avverkningar-lagret är AI-tolkat från flygbilder. Se `docs/SENTINEL_IMAGE_METHOD_INVENTORY_2026-12-07.md`.
+
+**Nästa konkreta steg:** genomför en avgränsad metadata-/semantikprobe av Skogsstyrelsens Satellitdata 2.0 ImageServer (service metadata, rasterFunctionInfos, katalog-/mosaic metadata och tillgängliga objekt-ID:n) samt kontrollera dess produktvillkor. Parallellt välj ett litet representativt urval `Forebild`/`Efterbild` från Gräsmyr och verifiera dem mot Copernicus STAC. Ingen rasterexport, modellträning, Azure-write, schemaläggning eller kundvisning före separat godkännande.
 ## 2026-12-07 – Lantmäteriet: säker fasdiagnostik för bekräftad pilot (PR under validering)
 
 - Separat branch `fix/lantmateriet-pilot-safe-http-diagnostics` tillför säker HTTP-diagnostik i `scripts/lantmateriet_confirmed_pilot_download.py`.
@@ -5930,3 +5938,11 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Utförd-avverkning-lagret har bland annat Avvdatum, KallaDatum, Forebild och Efterbild; datumsemantik och matchning måste valideras innan det används som referensfacit.
 - Första pilotförslag: cirka fem polygoner ur de 20 topologiskt giltiga testpolygonerna. Först read-only STAC-inventering; ingen rasterhämtning, Azure-write, produktionslarm eller kundvisning.
 - Nästa steg: granska/mergea metod-PR:n; verifiera anmälningsdatumets relation till bekräftelsedatum och utförd-lagrets datumsemantik; därefter skapa ett versionsmärkt fempolygoners STAC-inventory-underlag.
+
+## 2026-12-07 – Sentinel: premiumkoncept för åtgärdsbevakning
+
+Ett produktförslag har dokumenterats i `docs/SENTINEL_PREMIUM_ACTION_MONITORING_CONCEPT_2026-12-07.md`: en framtida abonnemangs- och behörighetsstyrd analystjänst för förändringsbevakning av planerade avverkningar, samrådsåtgärder och naturvårdsåtgärder. Konceptet föreslår gemensamma lager för åtgärder, observationer, versionsmärkta analyser och händelser samt premiumfunktioner som polygonbevakning, tidslinje, förändringskartor, förklarbara resultat och notifieringar.
+
+Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad förändring; teknisk åtkomst hålls åtskild från kommersiell bearbetning och kundvisning; källvillkor ska bedömas per källa. Förslaget är inte implementation eller rättighetsgodkännande. Ingen pixelhämtning, Azure-write, betalvägg, kundvisning eller produktionslarm aktiveras av dokumentet.
+
+**Nästa steg:** verifiera PR #1077:s testkörning, slutför därefter read-only inventeringen av Skogsstyrelsens ImageServer-katalog och välj referensområden för metodjämförelsen. Inventera samråds- och naturvårdskällor separat först efter att bildanalysens grund är verifierad.
