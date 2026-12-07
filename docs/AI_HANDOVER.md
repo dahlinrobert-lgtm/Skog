@@ -1,3 +1,13 @@
+## 2026-12-07 – Sentinel: live ImageServer-kataloginventering verifierad
+
+- PR #1077 är mergad. Post-merge-körningarna på merge-commit `7f30b2d22db32424d347f39328800cfc63d1725d` passerade: Snapshot storage tests #897, Sentinel ImageServer metadata probe och Regional forest-change monitoring validation #721.
+- Sentinel-proben [#47864608104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104) gav HTTP 200 för service metadata, rasterFunctionInfos, catalog count och catalog inventory. Count=22, features=22, `exceededTransferLimit=false`, `matches_catalog_count=true`.
+- Katalogen innehåller en primär mosaik per år 2004–2025. Mission: SPOT 2004–2008, 2010–2013; LANDSAT 2009, 2014–2015; Sentinel-2 2016–2025 (Mission-fältets råa stavning bevaras). Ingen Sentinel-1-post finns i denna katalog.
+- Tjänsten rapporterar 10 m, fem band, U8 och EPSG:3006. Live rasterfunktionslista innehåller 29 funktioner. `Forandringsanalys` kräver `first`/`last`, har `marktyp` (Skogsmark/Produktiv/Improduktiv/Allt) och `difftyp` (SWIR1/RED/NDVI), och beskriver output som 8-bitars differens plus metadata för äldsta/yngsta bild.
+- Artifactrapporten är arkiverad som verifieringsunderlag i Actions-run #47864608104. Ingen geometri, rasterpixel eller bildexport hämtades; `raster_export_performed=false`.
+- Ny dokumentation finns i `docs/SENTINEL_IMAGESERVER_LIVE_CATALOG_AUDIT_2026-12-07.md`. Den tidigare formuleringen att live JSON-metadata inte kunde hämtas är därmed supersederad.
+- **Nästa steg:** verifiera semantiken för `ProductionDate` och om mosaikobjekten kan kopplas till `Forebild`/`Efterbild` eller Copernicus STAC. Välj därefter 3–5 referensfall för en separat godkänd metodjämförelse. Ingen rasterexport, pixelhämtning, Azure-write, schemaläggning eller kundvisning utan separat beslut.
+
 ## 2026-12-07 – Lantmäteriet: kompletterad testinjektion efter CI #136/#901
 
 - CI på PR #1082:s tidigare head `a95b6f40583cbba6f2e6a5a5f5ca67bf58999bf9` visade att de fyra asset-HTTP-deltesten (401/403/429/500) fortfarande anropade `run_confirmed_pilot()` utan `asset_opener`. De stoppades därför av credential-kontrollen innan mockad HTTPError nåddes. Samma fel gav GeoPackage validation #136 och Snapshot storage #901; Customer UI #1178 passerade.
