@@ -89,7 +89,7 @@ def build_aggregate_report(match_report: dict[str, Any], events: list[dict[str, 
         "unmatched_events": counts.get("unmatched", 0),
         "boundary_touch_only_events": counts.get("boundary_touch_only", 0),
         "subthreshold_overlap_only_events": counts.get("subthreshold_overlap_only", 0),
-        "property_candidate_count_total": total_candidates,
+        "event_property_candidate_associations": total_candidates,
         "area_feature_intersection_count_total": total_area_features,
         "status_counts": dict(sorted((str(k), int(v)) for k, v in counts.items())),
         "municipality_status_counts": {
@@ -123,8 +123,9 @@ def run_spatial_pilot() -> dict[str, Any]:
         if not records:
             raise RuntimeError("municipality package contains no area features")
         if any(record["source"]["package_municipality_code"] != municipality_code
+               or record["source"]["archive_sha256"] != archive_sha256
                for record in records):
-            raise RuntimeError("package provenance does not match the selected municipality")
+            raise RuntimeError("package municipality or checksum provenance does not match the download")
         package_feature_counts[municipality_code] = len(records)
         parcel_records.extend(records)
 
