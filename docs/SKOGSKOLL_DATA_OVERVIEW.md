@@ -1,3 +1,20 @@
+## 2026-12-07 – Lantmäteriet: livepilot för Luleå och Boden (#4)
+
+Workflow [#47895316699](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47895316699) kördes manuellt på `main` och avslutades `completed/success`. Rapportstatus `complete_read_only_ephemeral_validation`. Exakt två kommunpaket hämtades temporärt och validerades:
+
+| Kommun | Storlek (byte) | Lager | Rader | SRS ID | SQLite integrity |
+|---|---:|---:|---:|---:|---|
+| 2580 Luleå | 28 042 797 | 7 | 208 945 | 3006 för geografiska lager | ok |
+| 2582 Boden | 16 967 307 | 7 | 113 839 | 3006 för geografiska lager | ok |
+
+Lokal SHA-256 Luleå: `fec9b3c66d5ffd2338ca679c1190f33440c181812fc149c3b6d2bf98c3e36d41`. Lokal SHA-256 Boden: `4a213d02ca3bc10fb8e0d6bb0147ae943a70e940e52b617a7ded88c01ba04626`. STAC-källchecksumma saknades för båda. Relationskontroll för outrett-områdesinformation gav 0 orphan-info och 0 unlinked polygons per paket.
+
+Viktigt: `geometry_validity_checked=false`. Körningen verifierade strukturell GeoPackage-/SQLite-integritet, sju lager, antal och koordinatreferens men inte topologisk giltighet. Ingen import/publicering utfördes. Skyddsräknare var 0 för beständiga filer, Azure writes, ändrade aktiva versioner och loggade asset-URL:er. ZIP-paketen låg endast temporärt och rensades efter körningen; inga artifacts skapades.
+
+**Nästa steg:** separat geometrisk/topologisk QA på arbetskopior med källoriginalen oförändrade. Beständig lagring och kundvisning kräver separat rättighets-/retentionsbedömning; piloten ger inte i sig sådant godkännande.
+
+---
+
 ## Sentinel – resultat av live grid-code metadatajämförelse (#2, 2026-12-07)
 
 Workflow [#47893740200](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47893740200) passerade helt på main-commit `8002c53c140733b96ca053a9ffd28f833577f01f`. Artifact ID `16093946365` (141 210 byte, SHA-256 `2c74e337076c1ea4bd8937a46a9637b55da4194b47256113d171d99a950b126c`) innehåller rapport med status `complete`: fem referenser, 20 logiska item-frågor, 24 faktiska HTTP-anrop.
