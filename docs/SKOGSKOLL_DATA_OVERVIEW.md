@@ -5439,3 +5439,12 @@ Proben gör inga item-sökningar och läser inte assets, thumbnails, quicklooks 
 PR [#1090](https://github.com/dahlinrobert-lgtm/Skog/pull/1090) är mergad i main, merge commit `cd33792d5fb3d7221e98ba2e2d6c54eb22897985`. Offline-tester och övriga PR-kontroller `test` samt `customer-ui-tests` passerade. Det manuella nätverksjobbet var `skipped` under PR-körningen, vilket är avsiktligt. Workflowet är nu aktivt i main.
 
 Live queryables-schema har ännu inte hämtats. Nästa steg är att starta det manuella workflowet med `confirm_metadata_diagnostic=true` och granska dess råa metadata-JSON samt rapportartifact. Fältförekomst ska bedömas separat för L1C och L2A. Ingen item-sökning, asset-/rasterhämtning eller Azure-skrivning har utförts av PR-kontrollerna. Historiska bildreferenser är fortsatt `unresolved`.
+
+## 2026-12-07 – Sentinel: partielltålig queryables-metadatahämtning
+
+Copernicus STAC:s HTTP 429 vid manuell queryables-körning #2 visade att tidigare implementation tappade redan hämtade svar när ett senare endpoint-anrop misslyckades. En separat korrigeringsbranch inför därför omedelbar lagring av varje lyckat endpoint-svar och löpande statusrapportering. 429 hanteras med högst två återförsök och begränsad `Retry-After`; timeout och andra HTTP-fel blir sanerade endpointstatusar. Samtliga fem fasta metadataendpoints behandlas även när något misslyckas.
+
+Rapporten markerar ofullständig insamling som `partial`, anger faktiskt antal HTTP-försök och innehåller endast fält som har observerats i returnerade scheman. Ett partiellt schemaunderlag får inte tolkas som komplett. Workflowets artifactsteg kan då bevara de råsvar som hann hämtas.
+
+Ingen förändring görs av endpoint-allowlist eller åtkomstnivå: inga item-sökningar, assets, quicklooks, raster, redirects, pixelåtkomst eller Azure-skrivningar. PR/CI återstår; ingen ny livekörning har utförts. Historiska bildreferenser kvarstår som `unresolved`.
+
