@@ -1,3 +1,14 @@
+## 2026-12-07 – Fastighetskandidatgruppering i matcharen (PR #1121)
+
+- PR [#1121](https://github.com/dahlinrobert-lgtm/Skog/pull/1121) är mergad i `main`, merge commit `baf8744e3ade11c9f303b83fe7eb70e4e8c4ae63`.
+- Matchningsrapporten innehåller nu `property_candidates`, grupperade på unika `registerenhetsreferens`. Varje kandidat innehåller separata områdesfeatures med källproveniens.
+- De ursprungliga `matches` och statusklassningen bevaras; ingen geometriunion eller automatisk vinnare mellan olika referenser införs.
+- Regressionen för två features med samma referens har utökats för att kontrollera en grupperad kandidat och två separata featureträffar.
+- Post-merge [Snapshot storage tests #936](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47922754210) pågår; [Regional forest-change monitoring validation #733](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47922754309) väntar. Resultat är ännu inte verifierade.
+- **Nästa steg:** efter grön CI, kör verklig read-only-matchning av 1 631 händelser från nationella urvalet mot de QA-kontrollerade kommunpaketen 2580/2582. Ingen beständig lagring, Azure-write eller kundvisning.
+ 
+---
+
 ## 2026-12-07 – Område-först-hierarki för händelsematchning (PR #1119)
 
 - PR [#1119](https://github.com/dahlinrobert-lgtm/Skog/pull/1119) är mergad i `main` 2026-12-07 21:18 UTC.

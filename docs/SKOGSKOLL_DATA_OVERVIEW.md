@@ -1,3 +1,14 @@
+## 2026-12-07 – Fastighetskandidater som grupperad rapportnivå (PR #1121)
+
+- PR [#1121](https://github.com/dahlinrobert-lgtm/Skog/pull/1121) är mergad i `main` (merge commit `baf8744e3ade11c9f303b83fe7eb70e4e8c4ae63`).
+- Spatiala träffar i `registerenhetsomradesyta` bevaras som individuella poster. Efteråt skapas `property_candidates` genom gruppering på unik `registerenhetsreferens`.
+- Varje kandidat anger antal och innehåll av de ingående arealfeaturesen, inklusive proveniens och respektive överlappsindikatorer. Arealer summeras inte och geometrier slås inte ihop.
+- Detta ger två separata rapportnivåer: källfeatureträffar och fastighetskandidater. Flera olika referenser för samma händelse fortsätter att kräva manuell granskning.
+- Regressionstestet täcker två separata features med samma referens som en kandidat. Post-merge CI [#936](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47922754210) pågår; verklig matchningsgrad är fortfarande okänd.
+- **Nästa steg:** verifiera CI och genomför den temporära read-only-piloten för Luleå/Boden. Inga beständiga matchningsresultat eller kundkopplingar skapas i detta steg.
+
+---
+
 ## 2026-12-07 – Datamodell för fastighetsmatchning: område först (PR #1119)
 
 - PR [#1119](https://github.com/dahlinrobert-lgtm/Skog/pull/1119) är mergad i `main` 2026-12-07 21:18 UTC.

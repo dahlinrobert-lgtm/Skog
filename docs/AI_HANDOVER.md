@@ -1,3 +1,15 @@
+## 2026-12-07 – Grupperade fastighetskandidater i matchningsrapporten (PR #1121)
+
+- PR [#1121](https://github.com/dahlinrobert-lgtm/Skog/pull/1121) är mergad i `main` 2026-12-07 21:25 UTC. Merge commit: `baf8744e3ade11c9f303b83fe7eb70e4e8c4ae63`.
+- `scripts/match_forest_events_to_cadastral_areas.py` redovisar nu `property_candidates` separat från `matches`. Kandidater grupperas på unik `registerenhetsreferens`; varje kandidats underliggande arealfeatures och proveniens behålls.
+- Ingen union/dissolve eller summering av arealträffar görs. Individuella featureträffar finns fortsatt kvar.
+- Regressionstestet för två arealfeatures med samma referens verifierar en kandidat och två separata featureträffar.
+- Post-merge CI: [Snapshot storage tests #936](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47922754210) är startad men ännu inte färdig vid dokumentationstillfället. [Regional forest-change monitoring validation #733](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47922754309) är också utlöst och väntar.
+- **Aktuell begränsning:** verklig matchning av de 1 631 händelserna mot kommunpaketen för Luleå/Boden är ännu inte utförd.
+- **Nästa konkreta steg:** verifiera post-merge CI och därefter bygga en manuell, temporär read-only-pipeline som i samma runner återskapar det nationella urvalet, hämtar kommunpaketen, kör matcharen och skriver endast aggregerad pilotstatistik till loggen. Ingen Azure-write, beständig rådatapersistens eller kundpublicering.
+
+---
+
 ## 2026-12-07 – Område-först-hierarki för fastighetsmatchning beslutad och mergad (PR #1119)
 
 - PR [#1119](https://github.com/dahlinrobert-lgtm/Skog/pull/1119) är mergad i `main` 2026-12-07 21:18 UTC.
