@@ -1,3 +1,19 @@
+## 2026-12-07 – Lantmäteriet: preflight för tvåkommunerspilot
+
+Riktad CI efter PR #1096 är verifierad via workflow #141 (completed/success). En separat preflight-granskning har nu gjorts av den manuella piloten för kommun 2580 och 2582.
+
+**Verifierat i kod/workflow:**
+- Workflow .github/workflows/lantmateriet-confirmed-two-municipality-download.yml kräver manuell workflow_dispatch och confirm_download=true; standardvärdet är false.
+- Runnern gör färsk STAC-inventering och tillåter endast exakt kommunlista 2580/2582, komplett inventory med exakt SCB-täckning, en ZIP-dataasset per kommun, HTTPS-host dl1.lantmateriet.se, max 64 MiB per paket/128 MiB totalt samt kontroll av file:size och eventuell käll-SHA-256.
+- STAC- och asset-credentials hålls i separata origin-scope. Assethämtningen använder Basic-auth endast för dl1.lantmateriet.se; temporära ZIP-filer valideras och katalogen rensas när processen avslutas. Inga Azure-writes eller artifacts skapas.
+- Rättighetsunderlaget LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och den beskrivna användningen. Tillfällig bearbetning ingår enligt granskningen; permanent rådatahistorik/rådataexport ingår inte generellt. OAPIF är en separat produkt.
+
+**Ej verifierat:** att GitHub Secrets LANTMATERIET_USERNAME och LANTMATERIET_PASSWORD fortfarande finns och är giltiga. Secret-värden kan inte läsas via denna integration. Ingen live STAC-inventering eller asset-GET har utförts i denna preflight.
+
+**Status:** förberedd men inte körd. Livepilot kräver separat uttryckligt operatörsgodkännande via confirm_download=true.
+
+---
+
 ## 2026-12-07 – Lantmäteriet: GeoPackage push-trigger och riktad CI verifierade
 
 PR [#1096](https://github.com/dahlinrobert-lgtm/Skog/pull/1096) är mergad i `main` (merge commit `9ba51ff7d4136373c868b16e08aac34674483e99`). Workflowen [Lantmäteriet GeoPackage validation tests #141](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47892639518) utlöstes automatiskt av main-pushen och avslutades `completed/success`.

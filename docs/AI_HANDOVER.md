@@ -1,3 +1,16 @@
+## 2026-12-07 – Lantmäteriet tvåkommunerspilot: preflight-granskning
+
+- Aktuell main har granskats. PR #1096 och riktad GeoPackage-workflow #141 är mergade/godkända; PR #1099 dokumenterar detta.
+- Pilotworkflow .github/workflows/lantmateriet-confirmed-two-municipality-download.yml är manuell (workflow_dispatch), har confirm_download som obligatorisk boolean med default false, och kör endast när den uttryckligen är true. Den skickar LANTMATERIET_USERNAME och LANTMATERIET_PASSWORD från GitHub Secrets till runnern. Secret-namn/värden kunde inte verifieras via den tillgängliga GitHub-åtkomsten; inga värden har lästs eller exponerats.
+- Runner scripts/lantmateriet_confirmed_pilot_download.py gör färsk autentiserad STAC-inventering för exakt collection fastighetsindelning, väljer endast kommun 2580 (Luleå) och 2582 (Boden), kräver komplett inventering och exakt SCB-täckning, exakt en ZIP-dataasset per kommun, allowlistad HTTPS-host dl1.lantmateriet.se, storleksgränser (64 MiB/paket, 128 MiB totalt) och verifierar file:size samt käll-SHA-256 när sådan finns.
+- Asset Basic-auth är separat och begränsad till https://dl1.lantmateriet.se/; STAC Basic-auth är begränsad till katalogens origin. Redirects för asset-hämtning får inte byta origin. ZIP-filer valideras i TemporaryDirectory; inget artifact, Azure-write, permanent fil eller kundpublicering skapas. Säker summering utelämnar lokala paths och okända strängfält.
+- Rättighetsgranskningen docs/source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md anger bifall för exakt produkten Fastighetsindelning Nedladdning, vektor, ärende LM2026/171968, och tillfällig bearbetning inom det godkända ändamålet. Den anger också GDPR-/retention-/bolagsfrågor som separata och att beslutet inte omfattar OAPIF. Detta ska inte utvidgas till rådataexport eller permanent historiskt rådataarkiv.
+- Befintlig pilotrapport docs/LANTMATERIET_FASTIGHETSINDELNING_PILOT.md avser tidigare lokalt tillhandahållna paket och strukturell/geometrisk QA; den är inte bevis för att den nya live-STAC/asset-workflowen har körts.
+- Bedömning: kod- och workflowgrindarna är förberedda och riktad offline-CI är grön. Livepilot är inte körd. Credentials kan inte verifieras från denna granskning. Den manuella workflowen får inte startas med confirm_download=true utan separat uttryckligt klartecken i chatten.
+- Nästa konkreta steg: efter användarens uttryckliga godkännande kan den manuella tvåkommuners-workflowen startas med confirm_download=true. Granska därefter endast säker rapport (status, kommun, bytes, lokala SHA-256, valideringssummering); spara inte ZIP:arna eller asset-URL:erna och gör ingen Azure-write.
+
+---
+
 ## 2026-12-07 – Lantmäteriet GeoPackage push-trigger verifierad efter PR #1096
 
 - PR [#1096](https://github.com/dahlinrobert-lgtm/Skog/pull/1096) är mergad i `main` (merge commit `9ba51ff7d4136373c868b16e08aac34674483e99`). Den lade till `scripts/lantmateriet_confirmed_pilot_download.py` och `tests/test_lantmateriet_confirmed_pilot_download.py` i workflowens `push.paths`.
