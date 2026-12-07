@@ -1,0 +1,127 @@
+from __future__ import annotations
+
+import unittest
+from shapely.geometry import Polygon
+
+from scripts.match_forest_events_to_cadastral_areas import match_event_features, semantic_exclusion
+
+
+def polygon(x1, y1, x2, y2):
+    return Polygon([(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, y1)])
+
+
+def parcel(fid, geometry, reference="ref-1", object_type="fastighetsområde", identity=None, **extra):
+    item = {
+        "geometry": geometry,
+        "registerenhetsreferens": reference,
+        "objekttyp": object_type,
+        "objektidentitet": identity or f"feature-{fid}",
+        "source": {"package_municipality_code": "2580", "archive_sha256": "A" * 64,
+                   "layer": "registerenhetsomradesyta", "fid": fid},
+    }
+    item.update(extra)
+    item["exclusion_class"] = semantic_exclusion(item)
+    return item
+
+
+def event(geometry, event_id="event-1"):
+    return {"type": "Feature", "id": event_id, "properties": {}, "geometry": geometry.__geo_interface__}
+
+
+class ForestEventCadastralMatcherTests(unittest.TestCase):
+    def test_single_conventional_parcel_is_matched_with_exact_area_and_provenance(self):
+        source = parcel(1, polygon(0, 0, 10, 10))
+        original_wkb = source["geometry"].wkb
+        report = match_event_features([event(polygon(2, 2, 6, 6))], [source], event_crs="EPSG:3006")
+        result = report["results"][0]
+        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["matches"][0]["intersection_area_m2"], 16.0)
+        self.assertEqual(result["matches"][0]["event_overlap_pct"], 100.0)
+        self.assertEqual(result["matches"][0]["source"]["fid"], 1)
+        self.assertEqual(source["geometry"].wkb, original_wkb)
+        self.assertTrue(report["read_only"])
+        self.assertFalse(report["source_geometry_modified"])
+
+    def test_multiple_register_references_are_all_retained_for_review(self):
+        parcels = [
+            parcel(1, polygon(0, 0, 10, 10), reference="ref-A"),
+            parcel(2, polygon(5, 0, 15, 10), reference="ref-B"),
+        ]
+        result = match_event_features(
+            [event(polygon(6, 2, 8, 4))], parcels, event_crs="EPSG:3006"
+        )["results"][0]
+        self.assertEqual(result["status"], "multiple_matches_review")
+        self.assertEqual(
+            {item["registerenhetsreferens"] for item in result["matches"]},
+            {"ref-A", "ref-B"},
+        )
+
+    def test_no_intersection_is_unmatched(self):
+        result = match_event_features(
+            [event(polygon(20, 20, 25, 25))],
+            [parcel(1, polygon(0, 0, 10, 10))],
+            event_crs="EPSG:3006",
+        )["results"][0]
+        self.assertEqual(result["status"], "unmatched")
+        self.assertEqual(result["matches"], [])
+
+    def test_boundary_touch_is_not_reported_as_positive_area_match(self):
+        result = match_event_features(
+            [event(polygon(10, 2, 12, 4))],
+            [parcel(1, polygon(0, 0, 10, 10))],
+            event_crs="EPSG:3006",
+        )["results"][0]
+        self.assertEqual(result["status"], "boundary_touch_only")
+        self.assertEqual(result["matches"], [])
+        self.assertEqual(result["boundary_touch_count"], 1)
+
+    def test_special_semantics_are_excluded_not_assigned(self):
+        parcels = [
+            parcel(1, polygon(0, 0, 10, 10), reference="fish", object_type="fiskelott"),
+            parcel(2, polygon(0, 0, 10, 10), reference="shared", object_type="samfällighetsområde"),
+            parcel(3, polygon(0, 0, 10, 10), reference=None, object_type="outrett fastighetsområde"),
+        ]
+        result = match_event_features(
+            [event(polygon(2, 2, 4, 4))], parcels, event_crs="EPSG:3006"
+        )["results"][0]
+        self.assertEqual(result["status"], "unmatched")
+        self.assertEqual(result["excluded_semantic_intersections"], {
+            "fishery": 1, "outrett": 1, "shared_property": 1
+        })
+
+    def test_3d_features_are_excluded(self):
+        self.assertEqual(
+            semantic_exclusion(parcel(1, polygon(0, 0, 1, 1),
+                                     reference="3d", object_type="ägarlägenhet")),
+            "3d",
+        )
+
+    def test_invalid_event_geometry_fails_closed_without_repair(self):
+        invalid = Polygon([(0, 0), (2, 2), (0, 2), (2, 0), (0, 0)])
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            match_event_features(
+                [event(invalid)], [parcel(1, polygon(0, 0, 10, 10))],
+                event_crs="EPSG:3006",
+            )
+
+    def test_invalid_parcel_geometry_fails_closed_without_repair(self):
+        invalid = Polygon([(0, 0), (2, 2), (0, 2), (2, 0), (0, 0)])
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            match_event_features(
+                [event(polygon(1, 1, 2, 2))], [parcel(1, invalid)],
+                event_crs="EPSG:3006",
+            )
+
+    def test_area_threshold_is_explicit_and_configurable(self):
+        result = match_event_features(
+            [event(polygon(9.9, 0, 10.1, 1))],
+            [parcel(1, polygon(0, 0, 10, 10))],
+            event_crs="EPSG:3006",
+            min_intersection_area_m2=0.2,
+        )
+        self.assertTrue(result["threshold_is_analysis_parameter_not_official_tolerance"])
+        self.assertEqual(result["results"][0]["status"], "unmatched")
+
+
+if __name__ == "__main__":
+    unittest.main()
