@@ -256,3 +256,17 @@ En separat implementation finns på branch `feat/lantmateriet-bounded-readonly-d
 - Ingen Azure-write, permanent rådataretention, aktiv versionsväxling eller kundpublicering sker.
 
 Syntetiska tester och GeoPackage CI-koppling är tillagda; CI-verifiering återstår. Detta tekniska bekräftelseflöde ersätter inte separat rättighets-/GDPR-/retentiongodkännande enligt LM2026/171968. Asset-host ska verifieras från faktisk STAC-metadata och får inte antas.
+
+
+## 14. Read-only matchning av skogshändelser mot arealobjekt (pilotkomponent)
+
+Arbetsgrenen `feat/read-only-forest-event-cadastral-matcher` innehåller en första fristående komponent: `scripts/match_forest_events_to_cadastral_areas.py`.
+
+- Indata är ett strukturellt validerat kommunpaket och GeoJSON med skogshändelser. GeoJSON tolkas enligt RFC 7946 som EPSG:4326 som standard och transformeras till EPSG:3006.
+- Endast `registerenhetsomradesyta` används som arealrepresentation. Punkt-, linje- och traktlager används inte för att tillskriva händelser till fastigheter.
+- Automatisk matchning begränsas till `objekttyp=fastighetsområde` med icke-tom `registerenhetsreferens`. Samfälligheter, 3D, fiskeri, outrett, saknad referens och oklassificerad semantik exkluderas och redovisas separat.
+- En enda unik referens ger status `matched`; flera referenser ger `multiple_matches_review` och samtliga kandidater bevaras; gränskontakt utan positiv areal ger `boundary_touch_only`; övrigt ger `unmatched`.
+- Skärningsareal och andelar beräknas per källfeature. Källpolygoner unioneras eller dedupliceras inte. Ogiltiga geometrier stoppar körningen; automatisk reparation är förbjuden.
+- Standardtröskeln 0,01 m² är en teknisk analysparameter, inte en officiell tolerans. Matchning är endast rumslig evidens och fastställer inte äganderätt eller avverkning.
+
+**Status och grindar:** komponenten är read-only och saknar lagring/publicering. Syntetisk CI ska passera innan verkliga paket testas. Nästa test ska använda temporära Luleå-/Bodenpaket och ett avgränsat urval händelser; resultatet ska granskas innan eventuell integration i kundflödet. Rättighets-, retention- och kundvisningsbeslut är separata och påverkas inte av denna komponent.
