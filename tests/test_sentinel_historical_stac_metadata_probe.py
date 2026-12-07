@@ -118,6 +118,26 @@ class HistoricalStacMetadataProbeTests(unittest.TestCase):
         self.assertEqual(result["error_type"], "Timeout")
         self.assertNotIn("private URL", str(result))
 
+    def test_default_report_contains_all_five_unique_references(self):
+        session = Mock()
+        response = Mock()
+        response.status_code = 200
+        response.is_redirect = False
+        response.json.return_value = {"features": []}
+        session.post.return_value = response
+
+        report = probe.collect_report(session)
+
+        self.assertEqual(report["references_checked"], 5)
+        self.assertEqual(
+            [item["raw_reference"] for item in report["results"]],
+            list(probe.REFERENCE_IDS),
+        )
+        self.assertTrue(all(item["status"] == "unresolved" for item in report["results"]))
+        self.assertEqual(report["asset_get_requests"], 0)
+        self.assertEqual(report["raster_requests"], 0)
+        self.assertEqual(report["azure_writes"], 0)
+
     def test_report_declares_no_asset_or_raster_requests(self):
         session = Mock()
         report = probe.collect_report(session, references=("unparseable",))

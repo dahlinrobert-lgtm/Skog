@@ -5405,3 +5405,12 @@ Originalpolygoner och historiska källobservationer får aldrig ändras. Kommunv
 Metodförslag dokumenterat i docs/SENTINEL_EVENT_TIME_SERIES_PILOT_2026-12-06.md (separat branch). Anmälningspolygonens Inkomdatum är inte ett verifierat planerat avverkningsdatum. Inkomdatum + 42 dagar kan endast vara en provisorisk tidigaste möjlig startdag, eftersom sexveckorsregeln utgår från komplett anmälan och bekräftelsedatum kan skilja sig; undantag förekommer.
 
 Föreslagen modell: en eller flera giltiga Sentinel-observationer före möjlig start som nollläge, följt av observationer runt +6, +12, +18, +24, +30 och +42 dagar. Faktiska acquisition times används; saknad användbar observation klassas som insufficient_observation, inte som oförändrad skog. Intervallen ska kalibreras mot pilotutfall. Skogsstyrelsens utförd-avverkning-lager har publicerade fält som Avvdatum, KallaDatum, Forebild och Efterbild, men deras semantik och koppling till anmälningarna måste valideras innan de används som referens. Ingen rasterhämtning eller produktionsintegration ingår.
+
+
+## 2026-12-07 – Sentinel: live historisk STAC-probe granskad, artifact-fel identifierat
+
+- Manuell workflow-körning [#47882866183](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47882866183) på main-commit `3874e7785d4374a7831f891be44675726252047c` avslutades med success. Både offline-tests och metadata-probe passerade.
+- Fem unika råa bildreferenser skickades mot Copernicus STAC L1C/L2A. Alla fem gav HTTP 200 men noll objekt för kombinationen kandidatdatum + kandidat-MGRS-tile. Resultatstatus är unresolved; detta bevisar inte att scenerna saknas. Parserns datum-/tile-tolkning och sökfilter behöver granskas separat.
+- Loggen visar att JSON-rapporten skrevs ut, men artifact-steget hittade ingen fil. Orsaken är felaktigt escape-tecken i workflowens artifact-sökväg; `if-no-files-found: warn` dolde felet och körningen blev ändå grön.
+- Säkerhetsräknare i rapporten var noll för asset-länkar, asset-GET, quicklooks, rasteranrop och Azure-skrivningar.
+- **Nästa steg:** korrigera artifact-sökvägen, gör utebliven rapport till hårt fel, validera rapportens fem poster och nollvärden före uppladdning. Därefter undersöks STAC-queryables och identifierarnas tids-/tile-semantik innan en bredare metadatafråga utformas. Ingen rasterhämtning eller Azure-write.

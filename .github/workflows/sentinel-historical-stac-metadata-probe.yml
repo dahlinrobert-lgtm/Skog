@@ -55,11 +55,29 @@ jobs:
         run: |
           python scripts/probe_sentinel_historical_stac_metadata.py \
             --output "$RUNNER_TEMP/sentinel-historical-stac-metadata-report.json"
+      - name: Validate metadata report before upload
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report_path = Path(os.environ["RUNNER_TEMP"]) / "sentinel-historical-stac-metadata-report.json"
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          assert report.get("references_checked") == 5, "Expected exactly five checked references"
+          assert len(report.get("results", [])) == 5, "Expected five result records"
+          assert report.get("asset_links_followed") == 0
+          assert report.get("asset_get_requests") == 0
+          assert report.get("quicklook_requests") == 0
+          assert report.get("raster_requests") == 0
+          assert report.get("azure_writes") == 0
+          print(f"Validated {len(report['results'])} metadata-only reference results")
+          PY
       - name: Upload metadata report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sentinel-historical-stac-metadata
-          path: \${{ runner.temp }}/sentinel-historical-stac-metadata-report.json
-          if-no-files-found: warn
+          path: ${{ runner.temp }}/sentinel-historical-stac-metadata-report.json
+          if-no-files-found: error
           retention-days: 30

@@ -6029,3 +6029,12 @@ Ett produktförslag har dokumenterats i `docs/SENTINEL_PREMIUM_ACTION_MONITORING
 Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad förändring; teknisk åtkomst hålls åtskild från kommersiell bearbetning och kundvisning; källvillkor ska bedömas per källa. Förslaget är inte implementation eller rättighetsgodkännande. Ingen pixelhämtning, Azure-write, betalvägg, kundvisning eller produktionslarm aktiveras av dokumentet.
 
 **Nästa steg:** verifiera PR #1077:s testkörning, slutför därefter read-only inventeringen av Skogsstyrelsens ImageServer-katalog och välj referensområden för metodjämförelsen. Inventera samråds- och naturvårdskällor separat först efter att bildanalysens grund är verifierad.
+
+
+## 2026-12-07 – Sentinel: live historisk STAC-probe granskad, artifact-fel identifierat
+
+- Manuell workflow-körning [#47882866183](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47882866183) på main-commit `3874e7785d4374a7831f891be44675726252047c` avslutades med success. Både offline-tests och metadata-probe passerade.
+- Fem unika råa bildreferenser skickades mot Copernicus STAC L1C/L2A. Alla fem gav HTTP 200 men noll objekt för kombinationen kandidatdatum + kandidat-MGRS-tile. Resultatstatus är unresolved; detta bevisar inte att scenerna saknas. Parserns datum-/tile-tolkning och sökfilter behöver granskas separat.
+- Loggen visar att JSON-rapporten skrevs ut, men artifact-steget hittade ingen fil. Orsaken är felaktigt escape-tecken i workflowens artifact-sökväg; `if-no-files-found: warn` dolde felet och körningen blev ändå grön.
+- Säkerhetsräknare i rapporten var noll för asset-länkar, asset-GET, quicklooks, rasteranrop och Azure-skrivningar.
+- **Nästa steg:** korrigera artifact-sökvägen, gör utebliven rapport till hårt fel, validera rapportens fem poster och nollvärden före uppladdning. Därefter undersöks STAC-queryables och identifierarnas tids-/tile-semantik innan en bredare metadatafråga utformas. Ingen rasterhämtning eller Azure-write.
