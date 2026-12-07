@@ -1,5 +1,19 @@
 # Hierarki för matchning mellan skogshändelse, arealobjekt och fastighet
 
+## 2026-12-07 – Ärendeidentitet, samordnad avverkning och primär fastighetskandidat
+
+- En skoglig avverkningsanmälan/händelse ska behålla sin egen källidentitet. Händelser får inte slås ihop eller betraktas som ett gemensamt ärende enbart för att de ligger nära varandra, berör närliggande fastigheter eller kan utföras av samma skogsföretag/entreprenör.
+- Samordning av maskiner, transporter eller entreprenör mellan flera fastigheter är en operativ omständighet, inte bevis för gemensam anmälan eller gemensam fastighetsägare.
+- Skilj på (a) eventuell fastighetsuppgift som uttryckligen finns i källärendet, (b) geometriskt berörda fastighetsreferenser och (c) en härledd primär fastighetskandidat. Dessa uppgifter får inte blandas ihop.
+- Den nuvarande pilotens attribut-allowlist innehåller `OBJECTID`, `Beteckn`, `Kommunnr`, `Kommun`, `Inkomdatum`, `AnmaldHa`, `Avverktyp`, `ArendeStatus` och `Lan`; den innehåller inte någon verifierad fastighetsreferens från själva anmälan. Därför kan piloten i nuläget endast härleda fastighetskoppling geometriskt. `Beteckn` behandlas som händelse-/ärendeidentitet, inte som fastighetsbeteckning.
+- För varje händelse ska alla kvalificerade positiva arealöverlapp bevaras och grupperas på unik `registerenhetsreferens`. Beräkna därefter varje fastighetsreferens andel av händelsepolygonen. Största geometriska andel blir `primary_property_candidate`; övriga träffar bevaras som sekundära överlapp. 99/1 är ett tydligt exempel på en dominerande kandidat.
+- Beräkningen ska undvika dubbelräkning när flera källfeatures med samma referens täcker samma del av händelsen. Härledd täckningsarea får användas för beräkning, men källfeatures, deras identiteter och proveniens ska alltid bevaras oförändrade.
+- Andelarna ska redovisas mot händelsepolygonens areal och får inte normaliseras till 100 procent om det finns luckor eller exkluderade ytor. Om olika fastighetsreferenser överlappar varandra kan andelarna tillsammans överstiga 100 procent; detta ska flaggas, inte döljas.
+- En dominerande geometrisk kandidat är inte juridiskt ägandebevis och ska inte beskrivas som den fastighet som anmälaren uppgett. Om en källuppgift om anmäld fastighet senare verifieras ska den lagras separat från den geometriskt härledda primärkandidaten.
+- Ingen fast numerisk gräns för när en dominerande kandidat är tillräckligt säker beslutas i detta dokument. Nära fördelningar (t.ex. 51/49) ska kunna markeras som tvetydiga; gräns/marginal kalibreras efter den verkliga read-only-piloten. Inga kandidater får tappas bort.
+- Detta är ett dokumenterat analysbeslut, inte en ändring av matcharens implementation. Nästa steg är att köra den redan godkända read-only-piloten och därefter lägga till separat beräkning/tester för primär kandidat, sekundära överlapp, överlappsdubbelräkning och tvetydighet.
+
+
 **Status:** tekniskt beslut för fortsatt read-only-pilot  
 **Datum:** 2026-12-07  
 **Omfattning:** Lantmäteriets `registerenhetsomradesyta` och skogliga händelsepolygoner
