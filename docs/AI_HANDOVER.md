@@ -5913,3 +5913,12 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Utförd-avverkning-lagret har bland annat Avvdatum, KallaDatum, Forebild och Efterbild; datumsemantik och matchning måste valideras innan det används som referensfacit.
 - Första pilotförslag: cirka fem polygoner ur de 20 topologiskt giltiga testpolygonerna. Först read-only STAC-inventering; ingen rasterhämtning, Azure-write, produktionslarm eller kundvisning.
 - Nästa steg: granska/mergea metod-PR:n; verifiera anmälningsdatumets relation till bekräftelsedatum och utförd-lagrets datumsemantik; därefter skapa ett versionsmärkt fempolygoners STAC-inventory-underlag.
+
+
+## 2026-12-07 – Länsstyrelsens webbdiarium: skriftligt besked om återanvändning och åtkomst
+
+- Skriftligt svar från Marcus Ericson, förvaltningsledare, Länsstyrelsen: webbdiariets publicerade uppgifter är offentliga; det finns inget hinder mot att spara ned och lokalt bearbeta dem för jämförelser över tid. Inga särskilda avtalsvillkor anges för vidareutnyttjande, inklusive kommersiell användning.
+- Viktig begränsning: sökning/läsning ska motsvara normalt mänskligt användande och ske med stor återhållsamhet. Länsstyrelsen varnar uttryckligen för automatisering, web scraping och upprepade belastande anrop. Inga frekvenströsklar anges.
+- Webbdiariet är inte en garanterad kommersiell datakälla och omfattas inte av något servicenivåavtal.
+- Bedömning: positivt klarläggande för lokal lagring, historik och kommersiellt vidareutnyttjande av offentliga diariedata, men inte ett godkännande av befintlig automatiserad insamlingsmetod.
+- **Nästa steg:** skala inte upp automatiserad hämtning. Undersök uttryckligen godkänd/lämplig dataåtkomst eller en begränsad insamlingsmetod med Länsstyrelsen. Bevara befintliga observationer append-only; frånvaro i en sökning är inte bevis på att ett ärende har försvunnit. Se `docs/LANSSTYRELSEN_DIARY_REUSE_CLARIFICATION_2026-12-07.md`.
