@@ -137,6 +137,7 @@ class HistoricalStacMetadataProbeTests(unittest.TestCase):
         self.assertEqual(report["asset_get_requests"], 0)
         self.assertEqual(report["raster_requests"], 0)
         self.assertEqual(report["azure_writes"], 0)
+
     def test_report_declares_no_asset_or_raster_requests(self):
         session = Mock()
         report = probe.collect_report(session, references=("unparseable",))
