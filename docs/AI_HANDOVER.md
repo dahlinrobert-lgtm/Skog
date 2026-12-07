@@ -1,3 +1,14 @@
+## 2026-12-07 – Lantmäteriet: pilot #3 nådde asset-GET men stoppades av HTTP 401
+
+- Manuellt bekräftad körning [#47872039294](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47872039294) avslutades med `failure` på commit `4d80aed20d88e9ae788a51ba25b588f4fc41440a` (`main` vid dispatch).
+- Checkout, Python 3.12 och installation av QA-beroenden passerade. Nya säkra diagnostiken gav `phase=asset_download`, `http_status=401`, `municipality_code=2580`, `asset_urls_logged=0`, `azure_writes=0`.
+- Felet inträffade alltså efter STAC-inventeringen, under GET för Luleåpaketet. Ingen uppgift visar att Bodenpaketet (2582) hämtades eller validerades.
+- Loggen visar inga Azure-skrivningar. Workflowet publicerade inga artifacts. Processen avslutades med exit code 2 och temporärkatalogens `TemporaryDirectory`-scope lämnades. Ingen import, permanent lagring eller kundpublicering har skett.
+- Kodinspektion visar att STAC-kataloganropet använder Basic Authorization mot `api.lantmateriet.se`, medan asset-GET mot separat host endast skickar Accept och User-Agent. Detta är ett verifierat skillnadsmönster, men det bevisar inte vilken autentiseringsmetod asset-host kräver. Orsaken till 401 är inte fastställd.
+- Felsökning ska nu ske utan nya asset-GET:ar: kontrollera produkt-/tjänstevillkor och Lantmäteriets besked om autentisering för paket-host, redirect-/hostbeteende och om separat nedladdningsbehörighet/credential krävs. Utgå inte från att STAC Basic credentials ska skickas till asset-host.
+- En separat branch `fix/lantmateriet-asset-download-401-investigation` är skapad för endast diagnostisk kod-/dokumentationsutredning. Inga ytterligare GET-anrop har utförts.
+- **Nästa steg:** fastställ autentiseringskravet för `dl1.lantmateriet.se` från officiell dokumentation eller Lantmäteriet-support och gör syntetiska tester för godkänt/icke-godkänt authflöde, redirects och credential-isolering innan någon ny nätverkskörning. Skicka inte STAC Basic Authorization till asset-host utan uttryckligt verifierat stöd.
+
 ## 2026-12-07 – Lantmäteriet: pilotredo efter verifierad diagnostik
 
 - PR #1070 (säker HTTP-fasdiagnostik) och PR #1074 (dokumentationsuppföljning) är mergade i `main`.
