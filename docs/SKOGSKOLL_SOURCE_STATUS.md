@@ -7,6 +7,31 @@ Korrigerat `grid:code`-filter gav en kandidat per referens och collection: `MGRS
 Samtliga fem historiska källreferenser kvarstår `unresolved`. Nästa steg är oberoende kontroll av Item-ID mot råreferensens identifierarformat, acquisition datetime mot den tidsstämpel som faktiskt avses i råreferensen, samt geometrisk täckning mot ursprungspolygonerna. En kandidat med matchande grid code och datum är inte i sig verifierad.
 
 Säkerhetsräknare är noll för asset links/GET, quicklooks, raster, redirects och Azure writes. Endast whitelistad metadata, bbox och geometri hämtades.
+## 2026-12-07 – Lantmäteriet: preflight för tvåkommunerspilot
+
+Riktad CI efter PR #1096 är verifierad via workflow #141 (completed/success). En separat preflight-granskning har nu gjorts av den manuella piloten för kommun 2580 och 2582.
+
+**Verifierat i kod/workflow:**
+- Workflow .github/workflows/lantmateriet-confirmed-two-municipality-download.yml kräver manuell workflow_dispatch och confirm_download=true; standardvärdet är false.
+- Runnern gör färsk STAC-inventering och tillåter endast exakt kommunlista 2580/2582, komplett inventory med exakt SCB-täckning, en ZIP-dataasset per kommun, HTTPS-host dl1.lantmateriet.se, max 64 MiB per paket/128 MiB totalt samt kontroll av file:size och eventuell käll-SHA-256.
+- STAC- och asset-credentials hålls i separata origin-scope. Assethämtningen använder Basic-auth endast för dl1.lantmateriet.se; temporära ZIP-filer valideras och katalogen rensas när processen avslutas. Inga Azure-writes eller artifacts skapas.
+- Rättighetsunderlaget LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och den beskrivna användningen. Tillfällig bearbetning ingår enligt granskningen; permanent rådatahistorik/rådataexport ingår inte generellt. OAPIF är en separat produkt.
+
+**Ej verifierat:** att GitHub Secrets LANTMATERIET_USERNAME och LANTMATERIET_PASSWORD fortfarande finns och är giltiga. Secret-värden kan inte läsas via denna integration. Ingen live STAC-inventering eller asset-GET har utförts i denna preflight.
+
+**Status:** förberedd men inte körd. Livepilot kräver separat uttryckligt operatörsgodkännande via confirm_download=true.
+
+---
+
+## 2026-12-07 – Lantmäteriet: GeoPackage push-trigger och riktad CI verifierade
+
+PR [#1096](https://github.com/dahlinrobert-lgtm/Skog/pull/1096) är mergad i `main` (merge commit `9ba51ff7d4136373c868b16e08aac34674483e99`). Workflowen [Lantmäteriet GeoPackage validation tests #141](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47892639518) utlöstes automatiskt av main-pushen och avslutades `completed/success`.
+
+Det enda jobbet `test` passerade samtliga steg: checkout, setup Python 3.12, installation av pinned geometry QA dependencies, Azure Blob SDK och körning av syntetiska GeoPackage-validator-/geometry-QA-tester. Detta verifierar att de två tillagda `push.paths`-sökvägarna fungerar och att den riktade sviten passerar på merge-committen.
+
+Ändringen omfattade endast workflow-triggern för `scripts/lantmateriet_confirmed_pilot_download.py` och `tests/test_lantmateriet_confirmed_pilot_download.py`. Ingen produktionskod, credential-scope eller nätverksåtkomst ändrades. Ingen verklig asset-GET, pilot, Azure-write, permanent lagring, import eller kundpublicering utfördes.
+
+**Status:** tidigare dokumenterad push-triggerlucka är åtgärdad och verifierad. En eventuell manuell Lantmäteriet-pilot är fortfarande ett separat beslut och ingår inte i denna CI-verifiering.
 
 ---
 ## 2026-12-07 – Sentinel: grid:code-metadatajämförelse på PR-branch
