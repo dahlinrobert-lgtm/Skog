@@ -5602,3 +5602,22 @@ Efterföljande monitor-körning [#47898471880](https://github.com/dahlinrobert-l
 
 PR #1103:s spatiala verifieringsimplementation är integrerad i main och post-merge snapshot-testet är grönt. De fem historiska Sentinel-referenserna är dock fortsatt `unresolved`; en manuell workflow-dispatch med `confirm_spatial_verification=true` och efterföljande artifactgranskning krävs innan någon geospatial slutsats eller statusuppgradering. Inga asset-, quicklook-, raster- eller Azure-skrivningar utfördes av dessa post-merge-kontroller.
 
+
+## 2026-12-07 – Sentinel spatial liveverifiering #2 (4 polygoner × 5 STAC Items)
+
+GitHub Actions-körning [#47916726328](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916726328) avslutades `completed/success` på `main` commit `349f11bb59242df5905d464c98ae29a955177066`. Artifact [sentinel-spatial-reference-verification](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916726328/artifacts/16104170472) innehåller en komplett JSON-rapport (12 951 bytes; SHA-256 `cc519e5f85b91466258da46de9bb045a6d1542f7f279b2b098a99eddec49a700`). Den innehåller 4/4 begärda Skogsstyrelsen-polygoner, 5/5 exakta Sentinel-2 L1C STAC Items och 20/20 area-/coverage-/IoU-jämförelser i EPSG:6933. Samtliga geometriska objekt var giltiga.
+
+### Spatiala fynd
+
+- Fyra originalpolygoner (OBJECTID `2624694`, `2702676`, `3781831`, `2839353`) ligger vid cirka 19,47–19,74°E och 63,72–63,74°N.
+- 2016 Item `S2A_MSIL1C_20160721T102032_N0500_R065_T33VWK_20231027T011245`, grid `MGRS-33VWK`, har footprint bbox cirka 15,12–17,18°E och noll intersection med samtliga fyra polygoner. Detta motsäger en enkel geografisk koppling mellan denna footprint och legacyreferensen `S2AT33VWKL1C160721102059MS` för OBJECTID `2624694`.
+- 2017 Item `S2B_MSIL1C_20170701T102029_N0500_R065_T34VDR_20230818T062059`, 2018 Item `S2A_MSIL1C_20180624T103021_N0500_R108_T34VDR_20230721T092930`, 2019 Item `S2B_MSIL1C_20190721T102029_N0500_R065_T34VDR_20230522T010551` och 2020 Item `S2B_MSIL1C_20200625T101559_N0500_R065_T34VDR_20230507T030438` har grid `MGRS-34VDR`; var och en innehåller samtliga fyra polygoner helt enligt returnerad item-geometri.
+- För 34VDR är polygonens täckning av footprinten mycket liten (polygon/scene fraction cirka 0,00008–0,00064 %), medan footprinten täcker polygonen helt (`polygon_coverage_by_scene` ≈ 1). Footprintöverlagring är endast metadata-geometrisk evidens, inte pixel-/assetkontroll eller bevis för historisk bildanvändning.
+
+### Säkerhet och status
+
+Körningen gjorde en source feature query och en STAC item search. `asset_links_followed`, `asset_get_requests`, `quicklook_requests`, `raster_requests`, `azure_writes`, `redirects_followed` och `persistent_source_writes` var alla 0. STAC-frågan exkluderade `assets` och `links`. Inga källgeometrier skrevs eller ändrades.
+
+**Statusbeslut:** alla fem historiska referenser förblir `unresolved`. 2016 års 33VWK-resultat är en konkret geografisk avvikelse som ska utredas; det får inte leda till automatisk ersättning med 34VDR. De fyra 34VDR-resultaten är geografiskt förenliga med polygonerna men räcker inte ensamma för status `verified`.
+
+**Nästa steg:** spåra 2016 års legacy-ID-format och MGRS-kod tillbaka till ursprunglig registerpost, kontrollera parsern och itemets metadata. Bevara originalidentifierare och observationer. Ingen asset-/rasterhämtning eller Azure-write utan separat behov och godkännande.
