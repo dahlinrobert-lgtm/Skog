@@ -1,3 +1,15 @@
+## 2026-12-07 – Sentinel: live queryables-schema verifiering genomförd (workflow #4)
+
+- PR [#1093](https://github.com/dahlinrobert-lgtm/Skog/pull/1093) är mergad i `main`. Merge commit: `bf336eea5af44e1d20f67af27945449940343396`.
+- Manuell livekörning [Sentinel – STAC queryables schema diagnostic #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47890404961) kördes på `main` med commit `bf336eea5af44e1d20f67af27945449940343396`, event `workflow_dispatch`, conclusion `success`.
+- Både `offline-tests` och `metadata-diagnostic` passerade. Alla fem fasta metadataendpoints svarade HTTP 200. L2A queryables krävde två försök; faktisk request count blev 6 av 5 logiska endpoints. Rapportstatus är `complete`.
+- Artifact [sentinel-stac-queryables-diagnostic-47890404961](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47890404961) ID `16091726268`, 11 027 byte, SHA-256 `c3b68dbb5099b658cd42ab0547bec8babdff2c4f90a88ad559eee04e6a990a00`. ZIP innehåller root, båda collection-metadata, båda queryables-scheman och rapport.
+- Både `sentinel-2-l1c` och `sentinel-2-l2a` deklarerar `grid:code`, `datetime`, `platform` och `product:type`. Varken `s2:mgrs_tile` eller `processing:level` är deklarerade queryables i någon av dessa två collection-scheman.
+- L1C:s `grid:code` hänvisar till Grid extension schema definition. L2A har pattern `^[A-Z0-9]+-[-_.A-Za-z0-9]+$`. En rå tile-kandidat som `34VDR` får därför inte skickas direkt som `grid:code` utan belagd mapping/value.
+- Säkerhetsräknare: `asset_urls_followed=0`, `asset_get_requests=0`, `thumbnail_or_quicklook_requests=0`, `raster_requests=0`, `azure_writes=0`, `item_search_requests=0`, `redirects_followed=0`.
+- Detta bekräftar att den äldre historiska proben använde ett icke-deklarerat queryable (`s2:mgrs_tile`). De tidigare nollträffarna kan därför inte användas som belägg för att historiska scener saknas.
+- **Nästa konkreta steg:** utred och dokumentera formatet/mappningen mellan den extraherade MGRS-tile-kandidaten och CDSE:s `grid:code` utifrån officiell schema-/itemmetadata. Därefter kan en separat, begränsad datum-bred item-metadatafråga med schema-verifierat filter och `limit=100` utformas. Inga assets/quicklooks/raster. Behåll de fem historiska referenserna som `unresolved` tills Item-ID, acquisition datetime och geospatial täckning mot ursprunglig referenspolygon verifierats oberoende.
+
 ## 2026-12-07 – Sentinel: live historisk STAC-metadata-probe #7 verifierad; filtergranskning pågår
 
 - PR [#1088](https://github.com/dahlinrobert-lgtm/Skog/pull/1088) är mergad i `main` (merge commit `cefa442237ddce1b71ac62176d1b98d52eed96e3`). Den korrigerar artifact-sökvägen, gör saknad rapport till hårt fel och validerar fem referensposter samt nollvärden för asset-/raster-/Azure-räknare.
