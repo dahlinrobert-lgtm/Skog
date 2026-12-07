@@ -7,7 +7,9 @@ from scripts.cadastre_spatial_matching_pilot import (
     EXPECTED_MUNICIPALITY_COUNTS,
     EXPECTED_SNAPSHOT_ID,
     EXPECTED_STATE_SHA256,
+    SpatialPilotDiagnostic,
     build_aggregate_report,
+    safe_failure_payload,
     validate_baseline,
 )
 
@@ -46,6 +48,31 @@ class CadastreSpatialMatchingPilotTests(unittest.TestCase):
         value["selected_polygon_counts"] = {"2580": 691, "2582": 939}
         with self.assertRaisesRegex(RuntimeError, "counts"):
             validate_baseline(value)
+
+    def test_failure_diagnostic_reports_phase_without_exception_message(self):
+        exc = SpatialPilotDiagnostic(
+            phase="spatial_intersection_and_candidate_classification",
+            error_type="ValueError",
+            municipality_code=None,
+        )
+        payload = safe_failure_payload(exc)
+        self.assertEqual(payload["phase"], "spatial_intersection_and_candidate_classification")
+        self.assertEqual(payload["error_type"], "ValueError")
+        self.assertEqual(payload["azure_writes"], 0)
+        self.assertFalse(payload["customer_publication"])
+        self.assertNotIn("SECRET", str(payload))
+        self.assertNotIn("registerenhetsreferens", str(payload))
+
+    def test_package_failure_diagnostic_includes_only_municipality_scope(self):
+        exc = SpatialPilotDiagnostic(
+            phase="read_validated_package_features",
+            error_type="ValueError",
+            municipality_code="2580",
+        )
+        payload = safe_failure_payload(exc)
+        self.assertEqual(payload["municipality_code"], "2580")
+        self.assertNotIn("archive_sha256", str(payload))
+        self.assertNotIn("asset_url", str(payload))
 
     def test_aggregate_metrics_do_not_expose_event_or_property_identifiers(self):
         events = [

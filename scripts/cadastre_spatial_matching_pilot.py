@@ -23,6 +23,35 @@ EXPECTED_MUNICIPALITY_COUNTS = {"2580": 692, "2582": 939}
 EXPECTED_EVENT_COUNT = 1631
 
 
+class SpatialPilotDiagnostic(RuntimeError):
+    """Safe failure metadata; deliberately excludes exception messages and source values."""
+
+    def __init__(
+        self,
+        *,
+        phase: str,
+        error_type: str,
+        municipality_code: str | None = None,
+    ) -> None:
+        super().__init__("spatial pilot step failed")
+        self.phase = phase
+        self.error_type = error_type
+        self.municipality_code = municipality_code
+
+
+def safe_failure_payload(exc: SpatialPilotDiagnostic) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "status": "failed_closed",
+        "error_type": exc.error_type,
+        "phase": exc.phase,
+        "azure_writes": 0,
+        "customer_publication": False,
+    }
+    if exc.municipality_code is not None:
+        payload["municipality_code"] = exc.municipality_code
+    return payload
+
+
 def validate_baseline(prepared: dict[str, Any]) -> list[dict[str, Any]]:
     """Fail closed if the reconstructed source is not the documented 1,631-event baseline."""
     if prepared.get("status") != "complete" or prepared.get("read_only") is not True:
@@ -111,42 +140,69 @@ def build_aggregate_report(match_report: dict[str, Any], events: list[dict[str, 
 
 
 def run_spatial_pilot() -> dict[str, Any]:
-    prepared = prepare_events("data/national")
-    events = validate_baseline(prepared)
-    parcel_records: list[dict[str, Any]] = []
-    package_feature_counts: dict[str, int] = {}
+    phase = "prepare_national_event_archive"
+    municipality_code: str | None = None
+    try:
+        prepared = prepare_events("data/national")
+        phase = "validate_fixed_event_baseline"
+        events = validate_baseline(prepared)
+        parcel_records: list[dict[str, Any]] = []
+        package_feature_counts: dict[str, int] = {}
 
-    def collect_package(archive_path, municipality_code: str, archive_sha256: str) -> None:
-        if municipality_code not in {"2580", "2582"}:
-            raise RuntimeError("downloaded package is outside the approved municipality scope")
-        records = read_parcels_from_archive(archive_path)
-        if not records:
-            raise RuntimeError("municipality package contains no area features")
-        if any(record["source"]["package_municipality_code"] != municipality_code
-               or record["source"]["archive_sha256"] != archive_sha256
-               for record in records):
-            raise RuntimeError("package municipality or checksum provenance does not match the download")
-        package_feature_counts[municipality_code] = len(records)
-        parcel_records.extend(records)
+        def collect_package(archive_path, code: str, archive_sha256: str) -> None:
+            nonlocal phase, municipality_code
+            municipality_code = code
+            phase = "read_validated_package_features"
+            if code not in {"2580", "2582"}:
+                raise RuntimeError("downloaded package is outside the approved municipality scope")
+            try:
+                records = read_parcels_from_archive(archive_path, package_code=code)
+            except Exception as exc:
+                raise SpatialPilotDiagnostic(
+                    phase=phase,
+                    error_type=type(exc).__name__,
+                    municipality_code=code,
+                ) from None
+            if not records:
+                raise RuntimeError("municipality package contains no area features")
+            if any(record["source"]["package_municipality_code"] != code
+                   or record["source"]["archive_sha256"] != archive_sha256
+                   for record in records):
+                raise RuntimeError("package municipality or checksum provenance does not match the download")
+            package_feature_counts[code] = len(records)
+            parcel_records.extend(records)
 
-    download = run_confirmed_pilot(package_callback=collect_package)
-    if download.get("status") != "complete_read_only_ephemeral_validation":
-        raise RuntimeError("Lantmäteriet package validation did not complete")
-    if set(package_feature_counts) != {"2580", "2582"}:
-        raise RuntimeError("both approved municipal packages were not processed")
-    match_report = match_event_features(events, parcel_records, event_crs="EPSG:4326")
-    aggregate = build_aggregate_report(match_report, events)
-    if aggregate["event_count"] != EXPECTED_EVENT_COUNT:
-        raise RuntimeError("spatial pilot did not match the complete approved event baseline")
-    aggregate["source_snapshot_id"] = EXPECTED_SNAPSHOT_ID
-    aggregate["source_event_counts"] = EXPECTED_MUNICIPALITY_COUNTS
-    aggregate["municipalities"] = {
-        code: {"area_feature_count": package_feature_counts[code]}
-        for code in ("2580", "2582")
-    }
-    aggregate["package_validation_status"] = download["status"]
-    aggregate["package_geometry_qa_complete"] = True
-    return aggregate
+        phase = "download_and_validate_municipal_packages"
+        municipality_code = None
+        download = run_confirmed_pilot(package_callback=collect_package)
+        if download.get("status") != "complete_read_only_ephemeral_validation":
+            raise RuntimeError("Lantmäteriet package validation did not complete")
+        if set(package_feature_counts) != {"2580", "2582"}:
+            raise RuntimeError("both approved municipal packages were not processed")
+        phase = "spatial_intersection_and_candidate_classification"
+        municipality_code = None
+        match_report = match_event_features(events, parcel_records, event_crs="EPSG:4326")
+        phase = "aggregate_report_validation"
+        aggregate = build_aggregate_report(match_report, events)
+        if aggregate["event_count"] != EXPECTED_EVENT_COUNT:
+            raise RuntimeError("spatial pilot did not match the complete approved event baseline")
+        aggregate["source_snapshot_id"] = EXPECTED_SNAPSHOT_ID
+        aggregate["source_event_counts"] = EXPECTED_MUNICIPALITY_COUNTS
+        aggregate["municipalities"] = {
+            code: {"area_feature_count": package_feature_counts[code]}
+            for code in ("2580", "2582")
+        }
+        aggregate["package_validation_status"] = download["status"]
+        aggregate["package_geometry_qa_complete"] = True
+        return aggregate
+    except (PilotHTTPDiagnostic, SpatialPilotDiagnostic):
+        raise
+    except Exception as exc:
+        raise SpatialPilotDiagnostic(
+            phase=phase,
+            error_type=type(exc).__name__,
+            municipality_code=municipality_code,
+        ) from None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -178,6 +234,9 @@ def main(argv: list[str] | None = None) -> int:
             "customer_publication": False,
         }
         print(json.dumps(safe, ensure_ascii=False), file=sys.stderr)
+        return 2
+    except SpatialPilotDiagnostic as exc:
+        print(json.dumps(safe_failure_payload(exc), ensure_ascii=False), file=sys.stderr)
         return 2
     except Exception as exc:
         print(json.dumps({
