@@ -3,7 +3,11 @@ from __future__ import annotations
 import unittest
 from shapely.geometry import Polygon
 
-from scripts.match_forest_events_to_cadastral_areas import match_event_features, semantic_exclusion
+from scripts.match_forest_events_to_cadastral_areas import (
+    match_event_features,
+    resolve_package_municipality_code,
+    semantic_exclusion,
+)
 
 
 def polygon(x1, y1, x2, y2):
@@ -29,6 +33,27 @@ def event(geometry, event_id="event-1"):
 
 
 class ForestEventCadastralMatcherTests(unittest.TestCase):
+    def test_temporary_download_filename_uses_explicit_stac_municipality(self):
+        self.assertEqual(
+            resolve_package_municipality_code("/tmp/2580.zip", package_code="2580"),
+            "2580",
+        )
+        self.assertEqual(
+            resolve_package_municipality_code("/tmp/fastighetsindelning_kn2582.zip"),
+            "2582",
+        )
+
+    def test_temporary_download_filename_requires_explicit_municipality(self):
+        with self.assertRaisesRegex(ValueError, "explicit four-digit"):
+            resolve_package_municipality_code("/tmp/2580.zip")
+
+    def test_canonical_filename_must_match_explicit_municipality(self):
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            resolve_package_municipality_code(
+                "/tmp/fastighetsindelning_kn2580.zip",
+                package_code="2582",
+            )
+
     def test_single_conventional_parcel_is_matched_with_exact_area_and_provenance(self):
         source = parcel(1, polygon(0, 0, 10, 10))
         original_wkb = source["geometry"].wkb
