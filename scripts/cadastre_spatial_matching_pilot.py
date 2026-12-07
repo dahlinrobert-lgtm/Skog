@@ -106,7 +106,7 @@ def build_aggregate_report(match_report: dict[str, Any], events: list[dict[str, 
         "persistent_files": 0,
         "azure_writes": 0,
         "customer_publication": False,
-        "event_ids_property_references_feature_ids_and_asset_urls_logged": False,
+        "sensitive_identifiers_or_asset_urls_included_in_output": False,
     }
 
 
