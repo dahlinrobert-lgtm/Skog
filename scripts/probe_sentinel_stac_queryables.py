@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Read-only inventory of Copernicus Sentinel-2 STAC queryables and collection metadata.
 
-The only permitted requests are fixed GETs to the public CDSE STAC root,
-two collection documents, and their two queryables endpoints. No links are
-followed; assets, thumbnails, quicklooks and rasters are never requested.
+Only five fixed metadata endpoints are permitted. Requests never follow redirects;
+assets, thumbnails, quicklooks, items and rasters are never requested.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import time
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import urlparse
 
 import requests
@@ -19,7 +20,9 @@ import requests
 ROOT = "https://stac.dataspace.copernicus.eu/v1"
 COLLECTIONS = ("sentinel-2-l1c", "sentinel-2-l2a")
 TIMEOUT = (15, 45)
-USER_AGENT = "Skog-Sentinel-STAC-Queryables-Diagnostic/1.0"
+USER_AGENT = "Skog-Sentinel-STAC-Queryables-Diagnostic/1.1"
+MAX_429_RETRIES = 2
+MAX_RETRY_AFTER_SECONDS = 30
 FIELDS_OF_INTEREST = (
     "s2:mgrs_tile",
     "grid:code",
@@ -42,27 +45,65 @@ def allowed_url(url: str) -> bool:
     return parsed.path in allowed_paths and not parsed.query and not parsed.fragment
 
 
-def get_json(session: requests.Session, url: str) -> tuple[int, dict[str, Any] | None, str | None]:
+def retry_delay(value: str | None, retry_number: int) -> float:
+    """Return a bounded delay; never trust an unbounded server Retry-After value."""
+    fallback = float(2 ** retry_number)
+    if not value:
+        return fallback
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError):
+        try:
+            target = parsedate_to_datetime(value)
+            if target.tzinfo is None:
+                target = target.replace(tzinfo=timezone.utc)
+            seconds = (target - datetime.now(timezone.utc)).total_seconds()
+        except (TypeError, ValueError, OverflowError):
+            seconds = fallback
+    return min(MAX_RETRY_AFTER_SECONDS, max(0.0, seconds))
+
+
+def get_json(
+    session: requests.Session,
+    url: str,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> tuple[int | None, dict[str, Any] | None, str | None, int]:
     if not allowed_url(url):
         raise ValueError("Request URL is outside the fixed STAC metadata allowlist")
-    response = session.get(url, timeout=TIMEOUT, allow_redirects=False)
-    if response.is_redirect:
-        return response.status_code, None, "redirect_rejected"
-    response.raise_for_status()
-    try:
-        payload = response.json()
-    except ValueError:
-        return response.status_code, None, "non_json_response"
-    if not isinstance(payload, dict):
-        return response.status_code, None, "unexpected_json_shape"
-    return response.status_code, payload, None
+
+    attempts = 0
+    while True:
+        attempts += 1
+        try:
+            response = session.get(url, timeout=TIMEOUT, allow_redirects=False)
+        except requests.Timeout:
+            return None, None, "timeout", attempts
+        except requests.RequestException:
+            return None, None, "request_error", attempts
+
+        code = response.status_code
+        if 300 <= code < 400:
+            return code, None, "redirect_rejected", attempts
+        if code == 429:
+            if attempts <= MAX_429_RETRIES:
+                sleep_fn(retry_delay(response.headers.get("Retry-After"), attempts))
+                continue
+            return code, None, "http_429", attempts
+        if code < 200 or code >= 300:
+            return code, None, f"http_{code}", attempts
+        try:
+            payload = response.json()
+        except ValueError:
+            return code, None, "non_json_response", attempts
+        if not isinstance(payload, dict):
+            return code, None, "unexpected_json_shape", attempts
+        return code, payload, None, attempts
 
 
 def schema_properties(payload: dict[str, Any]) -> dict[str, Any]:
     properties = payload.get("properties")
     if isinstance(properties, dict):
         return properties
-    # Some STAC implementations wrap queryables in a JSON Schema $defs object.
     defs = payload.get("$defs")
     if isinstance(defs, dict):
         for value in defs.values():
@@ -71,20 +112,12 @@ def schema_properties(payload: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
-def collect(session: requests.Session) -> dict[str, Any]:
-    targets = {"root": f"{ROOT}"}
-    for collection in COLLECTIONS:
-        targets[f"{collection}_collection"] = f"{ROOT}/collections/{collection}"
-        targets[f"{collection}_queryables"] = f"{ROOT}/collections/{collection}/queryables"
-
-    raw: dict[str, Any] = {}
-    status: dict[str, Any] = {}
-    for key, url in targets.items():
-        code, payload, error = get_json(session, url)
-        status[key] = {"url": url, "http_status": code, "error": error}
-        if payload is not None:
-            raw[key] = payload
-
+def build_report(
+    status: dict[str, Any],
+    raw: dict[str, Any],
+    actual_request_count: int,
+) -> dict[str, Any]:
+    targets_count = 5
     collections_report: dict[str, Any] = {}
     for collection in COLLECTIONS:
         key = f"{collection}_queryables"
@@ -93,18 +126,19 @@ def collect(session: requests.Session) -> dict[str, Any]:
         collections_report[collection] = {
             "queryables_schema_available": bool(payload),
             "properties_count": len(props),
-            "fields_of_interest": {
-                field: (field in props) for field in FIELDS_OF_INTEREST
-            },
+            "fields_of_interest": {field: field in props for field in FIELDS_OF_INTEREST},
             "available_property_names": sorted(props),
             "collection_metadata_available": f"{collection}_collection" in raw,
         }
 
     return {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "status": "complete" if len(raw) == len(targets) else "partial",
+        "status": "complete" if len(status) == targets_count and all(
+            item["error"] is None for item in status.values()
+        ) else "partial",
         "purpose": "Read-only STAC root, collection and queryables metadata inventory",
-        "request_count": len(targets),
+        "request_count": targets_count,
+        "actual_http_request_count": actual_request_count,
         "requests": status,
         "collections": collections_report,
         "safety": {
@@ -117,11 +151,57 @@ def collect(session: requests.Session) -> dict[str, Any]:
             "redirects_followed": 0,
         },
         "interpretation": (
-            "Field presence is reported from each collection's returned JSON Schema. "
-            "No field is assumed queryable unless present in that collection schema. "
-            "This diagnostic does not search for items or verify historical references."
+            "Field presence is reported only from each collection's returned JSON Schema. "
+            "A partial run is diagnostic evidence only and must not be treated as a "
+            "complete schema inventory. No item search or historical reference verification "
+            "is performed."
         ),
-    }, raw
+    }
+
+
+def write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def collect(
+    session: requests.Session,
+    output_dir: Path | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    targets = {"root": ROOT}
+    for collection in COLLECTIONS:
+        targets[f"{collection}_collection"] = f"{ROOT}/collections/{collection}"
+        targets[f"{collection}_queryables"] = f"{ROOT}/collections/{collection}/queryables"
+
+    if output_dir is not None:
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+    raw: dict[str, Any] = {}
+    status: dict[str, Any] = {}
+    actual_request_count = 0
+    for key, url in targets.items():
+        code, payload, error, attempts = get_json(session, url, sleep_fn=sleep_fn)
+        actual_request_count += attempts
+        status[key] = {
+            "url": url,
+            "http_status": code,
+            "error": error,
+            "attempts": attempts,
+        }
+        if payload is not None:
+            raw[key] = payload
+            if output_dir is not None:
+                write_json(output_dir / f"{key}.json", payload)
+
+        # Persist progress after every endpoint, including failures.
+        report = build_report(status, raw, actual_request_count)
+        if output_dir is not None:
+            write_json(output_dir / "queryables-diagnostic-report.json", report)
+
+    return build_report(status, raw, actual_request_count), raw
 
 
 def main() -> int:
@@ -129,21 +209,8 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
     session = requests.Session()
-    session.headers.update({
-        "User-Agent": USER_AGENT,
-        "Accept": "application/json",
-    })
-    report, raw = collect(session)
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    for name, payload in raw.items():
-        (args.output_dir / f"{name}.json").write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-    (args.output_dir / "queryables-diagnostic-report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
+    report, _ = collect(session, output_dir=args.output_dir)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["status"] == "complete" else 2
 
