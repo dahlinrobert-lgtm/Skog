@@ -1,3 +1,7 @@
+## 2026-12-07 – Lantmäteriet: missad opener-injektion rättad i PR #1082
+
+CI #136 och #901 på PR #1082:s head visade fyra deltestfel i `test_asset_http_errors_are_classified_with_municipality_code`. Testet saknade `asset_opener`, vilket gjorde att credential-kontrollen avbröt före de mockade HTTP 401/403/429/500-svaren. Samma fel syntes i både GeoPackage- och Snapshot-suite; Customer UI #1178 passerade. Testanropet har nu fått en inert opener. Ny CI krävs för att verifiera rättningen. Ingen extern request eller Azure-write har utförts.
+
 ## 2026-12-07 – Lantmäteriet: två CI-fel berodde på test-fixtures i asset-auth-PR
 
 PR #1081:s Lantmäteriet GeoPackage validation #135 och Snapshot storage #900 misslyckades, medan customer UI #1177 passerade. Loggarna visar samma grundorsak: åtta syntetiska HTTP 401/403/429/500-tester för asset_download och geopackage_validation gick in i den nya `_build_asset_opener()`-credentialkontrollen innan det mockade nedladdnings-/valideringsfelet nåddes. De kördes utan Lantmäteriet-miljövariabler, vilket gav `RuntimeError: required Lantmäteriet asset credentials are missing or empty`.
