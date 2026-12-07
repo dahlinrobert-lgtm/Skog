@@ -1,3 +1,20 @@
+## Sentinel – resultat av live grid-code metadatajämförelse (#2, 2026-12-07)
+
+Workflow [#47893740200](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47893740200) passerade helt på main-commit `8002c53c140733b96ca053a9ffd28f833577f01f`. Artifact ID `16093946365` (141 210 byte, SHA-256 `2c74e337076c1ea4bd8937a46a9637b55da4194b47256113d171d99a950b126c`) innehåller rapport med status `complete`: fem referenser, 20 logiska item-frågor, 24 faktiska HTTP-anrop.
+
+| Råreferens | Kandidatdatum | Filtervärde | L1C-kandidater | L2A-kandidater |
+|---|---|---|---:|---:|
+| `S2AT33VWKL1C160721102059MS` | 2016-07-21 | `MGRS-33VWK` | 1 | 1 |
+| `S2B170701102023T34VDR_S2MSI1C_170701102023` | 2017-07-01 | `MGRS-34VDR` | 1 | 1 |
+| `S2A180624103022T34VDR_S2MSI1C_180624141219` | 2018-06-24 | `MGRS-34VDR` | 1 | 1 |
+| `S2B_MSI_20190721T121512_A012389_T34VDR` | 2019-07-21 | `MGRS-34VDR` | 1 | 1 |
+| `S2B_MSI_L1C_TL_MPS__20200625T123149_A017251_T34VDR` | 2020-06-25 | `MGRS-34VDR` | 1 | 1 |
+
+Varje filtrerad kandidat hade förväntat `grid:code`. Datum-breda frågor returnerade 100 kandidater per collection för samtliga referenser och markerade `possibly_truncated=true`; de filtrerade kandidaternas Item-ID:n saknades följaktligen i de begränsade datumlistorna. Detta bevisar inte att kandidaterna saknas ur datumkollektionen.
+
+Alla fem statusar är fortsatt `unresolved` tills råreferensernas ID-/tidssemantik, Item-ID och exakta acquisition datetime samt geometrisk täckning mot ursprungspolygonerna har verifierats oberoende. Säkerhetsräknare för asset-/quicklook-/rasterhämtning, redirects och Azure writes var samtliga noll.
+
+---
 ## Sentinel – grid:code-format och nästa metadatajämförelse (2026-12-07)
 
 STAC Grid Extension definierar `grid:code` som `{grid designation}-{grid square code}`. ESA:s CDSE-katalogdokumentation anger Sentinel-2-värden i formen `MGRS-56NNG`, medan OData tileId är `56NNG`. Formatregeln för parserns kandidater blir därför `MGRS-{tile}` (exempel `34VDR → MGRS-34VDR`). Detta är formatstöd, inte verifiering av att äldre källreferenser semantiskt avser samma tile.
