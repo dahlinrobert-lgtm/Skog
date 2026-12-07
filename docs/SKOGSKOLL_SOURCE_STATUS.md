@@ -1,3 +1,14 @@
+## 2026-12-07 – Verkligt nationellt händelseurval för Luleå och Boden (#1115 körning #2)
+
+- GitHub Actions [Prepare bounded national harvest event sample #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47919622554) kördes på `main` commit `7ffcfdc8d6fffb021226776667e4f9e0c504d236` och avslutades `completed/success` 2026-12-07 21:12 UTC. Jobbet `prepare` och samtliga steg passerade, inklusive rekonstruktion av arkiv och urval av polygonhändelser.
+- Arkivstatus `complete`. Källsnapshot `20261202T180727Z`, fångad `2026-12-02T18:07:27.261546Z`, 133 809 nationella poster. Återskapad källtillstånds-SHA-256: `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
+- Verkligt urval: Luleå (2580) 692 polygonhändelser; Boden (2582) 939 polygonhändelser; totalt 1 631. `skipped_non_polygon_or_missing_geometry=0`.
+- Skyddsindikatorer: `read_only=true`, `archive_modified=false`, `azure_writes=0`, `customer_publication=false`. GeoJSON skapades i runnerns temporära katalog, kontrollerades som icke-tom och togs därefter bort. Inga artifacts laddades upp.
+- Detta verifierar att arkivet innehåller ett användbart geografiskt underlag för båda kommunerna. Det är ännu inte en fastighetsmatchning och säger inget om matchningsgrad, korrekt registerenhetsreferens eller om avverkning faktiskt genomförts.
+- **Nästa konkreta steg:** genomför en avgränsad read-only-matchning av dessa temporära händelser mot Lantmäteriets `registerenhetsomradesyta` för 2580 och 2582. Den separata manuella Lantmäteriet-hämtningen kräver uttryckligt klartecken innan workflowet startas. Ingen beständig lagring, Azure-write eller kundpublicering i piloten.
+
+---
+
 ## 2026-12-07 – Nationell händelseurvalsmodul mergad och CI-verifierad (PR #1112)
 
 - PR [#1112](https://github.com/dahlinrobert-lgtm/Skog/pull/1112) är mergad i `main`, merge commit [`1c6562bda715ba8d787e94f20e9327077ac14a17`](https://github.com/dahlinrobert-lgtm/Skog/commit/1c6562bda715ba8d787e94f20e9327077ac14a17).
