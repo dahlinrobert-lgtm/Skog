@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError
-from urllib.request import build_opener
+from urllib.request import HTTPBasicAuthHandler, HTTPPasswordMgrWithDefaultRealm, build_opener
 
 from scripts.lantmateriet_bounded_readonly_download import (
     DEFAULT_MAX_PACKAGE_BYTES,
@@ -51,6 +51,33 @@ class PilotHTTPDiagnostic(RuntimeError):
         self.phase = phase
         self.status = status
         self.municipality_code = municipality_code
+
+
+def _build_asset_opener(*, username: str | None = None, password: str | None = None):
+    """Build a Basic-auth opener scoped exclusively to the approved asset origin.
+
+    Credentials are supplied only in response to a Basic challenge from the
+    exact HTTPS asset host. The STAC requester remains separate, and redirects
+    are restricted to the same origin by SameOriginRedirectHandler.
+    """
+    import os
+
+    username = os.environ.get("LANTMATERIET_USERNAME", "") if username is None else username
+    password = os.environ.get("LANTMATERIET_PASSWORD", "") if password is None else password
+    if not username or not password:
+        raise RuntimeError("required Lantmäteriet asset credentials are missing or empty")
+
+    password_manager = HTTPPasswordMgrWithDefaultRealm()
+    password_manager.add_password(
+        None,
+        "https://dl1.lantmateriet.se/",
+        username,
+        password,
+    )
+    return build_opener(
+        SameOriginRedirectHandler(),
+        HTTPBasicAuthHandler(password_manager),
+    )
 
 
 def _safe_validation_summary(value: dict[str, Any]) -> dict[str, Any]:
@@ -96,6 +123,7 @@ def run_confirmed_pilot(
     *,
     request_json: Callable[[str], dict[str, Any]] | None = None,
     validator: Callable[[Path], dict[str, Any]] | None = None,
+    asset_opener: Any | None = None,
 ) -> dict[str, Any]:
     if request_json is None:
         request_json = make_requester()
@@ -127,7 +155,7 @@ def run_confirmed_pilot(
     if [entry["municipality_code"] for entry in plan] != SELECTED_CODES:
         raise RuntimeError("fresh STAC plan did not contain exactly the two approved pilot municipalities")
 
-    opener = build_opener(SameOriginRedirectHandler())
+    opener = asset_opener if asset_opener is not None else _build_asset_opener()
     with tempfile.TemporaryDirectory(prefix="skog-lm-pilot-") as temp:
         destination = Path(temp)
         summaries = []

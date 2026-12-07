@@ -12,6 +12,7 @@ from scripts.lantmateriet_confirmed_pilot_download import (
     main,
     run_confirmed_pilot,
     _safe_validation_summary,
+    _build_asset_opener,
 )
 
 
@@ -26,6 +27,31 @@ def http_error(status: int) -> HTTPError:
 
 
 class ConfirmedPilotDownloadTests(unittest.TestCase):
+    def test_asset_basic_auth_is_scoped_to_exact_allowlisted_origin(self):
+        opener = _build_asset_opener(username="pilot-user", password="pilot-password")
+        auth_handlers = [
+            handler for handler in opener.handlers
+            if handler.__class__.__name__ == "HTTPBasicAuthHandler"
+        ]
+        self.assertEqual(len(auth_handlers), 1)
+        manager = auth_handlers[0].passwd
+        self.assertEqual(
+            manager.find_user_password(None, "https://dl1.lantmateriet.se/package.zip"),
+            ("pilot-user", "pilot-password"),
+        )
+        self.assertEqual(
+            manager.find_user_password(None, "https://api.lantmateriet.se/stac-vektor/v1"),
+            (None, None),
+        )
+        self.assertEqual(
+            manager.find_user_password(None, "https://other.example.test/package.zip"),
+            (None, None),
+        )
+
+    def test_asset_basic_auth_requires_both_credentials(self):
+        with self.assertRaisesRegex(RuntimeError, "credentials are missing"):
+            _build_asset_opener(username="pilot-user", password="")
+
     def test_cli_without_confirmation_makes_no_request(self):
         with patch(
             "scripts.lantmateriet_confirmed_pilot_download.run_confirmed_pilot"
@@ -68,7 +94,7 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                     side_effect=http_error(status),
                 ):
                     with self.assertRaises(PilotHTTPDiagnostic) as raised:
-                        run_confirmed_pilot(request_json=lambda _url: {})
+                        run_confirmed_pilot(request_json=lambda _url: {}, asset_opener=object())
                 self.assertEqual(raised.exception.phase, "stac_inventory")
                 self.assertEqual(raised.exception.status, status)
                 self.assertIsNone(raised.exception.municipality_code)
@@ -100,7 +126,7 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                     ),
                 ):
                     with self.assertRaises(PilotHTTPDiagnostic) as raised:
-                        run_confirmed_pilot(request_json=lambda _url: {})
+                        run_confirmed_pilot(request_json=lambda _url: {}, asset_opener=object())
                 self.assertEqual(raised.exception.phase, "asset_download")
                 self.assertEqual(raised.exception.status, status)
                 self.assertEqual(raised.exception.municipality_code, "2580")
@@ -138,6 +164,7 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                         run_confirmed_pilot(
                             request_json=lambda _url: {},
                             validator=lambda _path: (_ for _ in ()).throw(http_error(status)),
+                            asset_opener=object(),
                         )
                     temporary_directory.return_value.__exit__.assert_called_once()
                 self.assertEqual(raised.exception.phase, "geopackage_validation")

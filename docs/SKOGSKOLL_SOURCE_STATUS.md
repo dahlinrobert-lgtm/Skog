@@ -1,3 +1,21 @@
+## 2026-12-07 – Lantmäteriet: missad opener-injektion rättad i PR #1082
+
+CI #136 och #901 på PR #1082:s head visade fyra deltestfel i `test_asset_http_errors_are_classified_with_municipality_code`. Testet saknade `asset_opener`, vilket gjorde att credential-kontrollen avbröt före de mockade HTTP 401/403/429/500-svaren. Samma fel syntes i både GeoPackage- och Snapshot-suite; Customer UI #1178 passerade. Testanropet har nu fått en inert opener. Ny CI krävs för att verifiera rättningen. Ingen extern request eller Azure-write har utförts.
+
+## 2026-12-07 – Lantmäteriet: två CI-fel berodde på test-fixtures i asset-auth-PR
+
+PR #1081:s Lantmäteriet GeoPackage validation #135 och Snapshot storage #900 misslyckades, medan customer UI #1177 passerade. Loggarna visar samma grundorsak: åtta syntetiska HTTP 401/403/429/500-tester för asset_download och geopackage_validation gick in i den nya `_build_asset_opener()`-credentialkontrollen innan det mockade nedladdnings-/valideringsfelet nåddes. De kördes utan Lantmäteriet-miljövariabler, vilket gav `RuntimeError: required Lantmäteriet asset credentials are missing or empty`.
+
+Detta är verifierat som ett test-fixture-problem och inte belägg för att de underliggande geometri- eller snapshot-testfunktionerna har brutits. En ny branch injicerar en inert opener i de syntetiska testerna; produktionsvägen behåller credential-scoped opener som standard. CI inväntas. Ingen riktig asset-GET eller ny pilotkörning har utförts.
+
+## 2026-12-07 – Lantmäteriet: asset-auth undersökt, hostbegränsad ändring på PR-branch
+
+Officiell Lantmäteriet-information anger STAC som åtkomstpunkt för Fastighetsindelning Nedladdning, vektor och Basic som autentiseringsmetod för geodatatjänster. Den publika FAQ:n specificerar dock inte uttryckligen om Basic Authorization ska skickas till asset-host `dl1.lantmateriet.se`. En oberoende STAC-browserimplementation visar som kompletterande teknisk evidens att assethämtning sker med Basic Auth direkt mot den hosten och att faktisk nedladdning kräver Geotorget-produktbehörighet. Detta är inte ett officiellt besked.
+
+På branch `fix/lantmateriet-asset-basic-auth-scoped` har en HTTP Basic challenge-handler lagts till, begränsad till exakt `https://dl1.lantmateriet.se/`. STAC-auth hålls separat, och same-origin redirectskyddet behålls. Syntetiska tester verifierar att credentials inte matchar STAC-origin eller annan host och att saknade credentials fail-closed. PR/CI inväntas.
+
+Ingen riktig asset-GET eller ny pilotkörning har utförts. Efter CI krävs separat beslut om ett enda manuellt pilotförsök; inga automatiska retries.
+
 ## 2026-12-07 – Lantmäteriet: pilot #3 gav HTTP 401 vid asset-hämtning
 
 Manuella workflow-körningen [#47872039294](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47872039294) misslyckades under asset-GET med säker diagnostik `phase=asset_download`, `http_status=401`, `municipality_code=2580`. STAC-inventeringen hade passerat eftersom felet registrerades i den efterföljande asset-hämtningsfasen. Inga Azure-skrivningar rapporterades; inga artifacts publicerades. Inget belägg finns för att Bodenpaketet hämtades. Ingen import, permanent lagring eller kundpublicering skedde.

@@ -1,3 +1,24 @@
+## 2026-12-07 – Lantmäteriet: kompletterad testinjektion efter CI #136/#901
+
+- CI på PR #1082:s tidigare head `a95b6f40583cbba6f2e6a5a5f5ca67bf58999bf9` visade att de fyra asset-HTTP-deltesten (401/403/429/500) fortfarande anropade `run_confirmed_pilot()` utan `asset_opener`. De stoppades därför av credential-kontrollen innan mockad HTTPError nåddes. Samma fel gav GeoPackage validation #136 och Snapshot storage #901; Customer UI #1178 passerade.
+- Testanropet har nu kompletterats med inert `asset_opener=object()`, i linje med övriga offline-tester. Produktionsvägen och credential-scope ändras inte av denna testkorrigering.
+- **Verifiering återstår:** nya PR-körningar för GeoPackage validation och Snapshot storage måste passera. Ingen Lantmäteriet-request, asset-GET, pilot-rerun, Azure-write, permanent lagring, import eller publicering har utförts.
+
+## 2026-12-07 – Lantmäteriet: CI-fel i Basic-auth-PR och testinjektion
+
+- PR #1081:s riktade GeoPackage validation #135 och Snapshot storage #900 misslyckades; Customer UI #1177 passerade.
+- Båda misslyckade testsviterna visar samma åtta testfel: syntetiska asset-/valideringsfelstester anropar `run_confirmed_pilot()` utan asset-opener och träffar därför den nya credential-kontrollen före den mockade HTTP-felkällan. Det är ett isolerat test-fixture-/dependency-injection-fel, inte belägg för fel i GeoPackage-validering eller Snapshot storage-funktionerna.
+- På separat branch `fix/lantmateriet-asset-basic-auth-test-injection` har `run_confirmed_pilot` fått ett valfritt `asset_opener`-beroende. Produktionsvägen bygger fortfarande en credential-scoped opener när ingen injiceras. Syntetiska tester injicerar nu en inert opener så att de simulerade HTTP-felen nås utan riktiga credentials eller nätverk.
+- Nästa steg: verifiera ny CI på PR. Ingen riktig asset-GET, pilot-rerun, Azure-write, permanent lagring, import eller publicering har utförts.
+
+## 2026-12-07 – Lantmäteriet: avgränsad Basic-auth för asset-host på PR-branch
+
+- Officiell produkt-/supportinformation anger att Fastighetsindelning Nedladdning, vektor nås via STAC och att Basic-inloggning används för geodatatjänster. FAQ:n beskriver Basic som generell metod för geodatatjänster, men anger inte uttryckligen auth-headern för asset-host `dl1.lantmateriet.se`.
+- En oberoende STAC-browserimplementation dokumenterar att nedladdning av faktiska asset-filer kräver Geotorget-konto/produktbehörighet och skickar Basic Auth direkt till `dl1.lantmateriet.se`. Detta är teknisk kompletterande evidens, inte ett officiellt Lantmäteriet-besked.
+- Separat branch `fix/lantmateriet-asset-basic-auth-scoped` lägger därför till HTTP Basic challenge-handler med credential scope enbart till `https://dl1.lantmateriet.se/`. STAC-klientens auth förblir separat. Redirects är fortsatt same-origin-only; credentials ska inte skickas till annan host.
+- Syntetiska tester kontrollerar att credential manager matchar den godkända asset-hostens URL men inte STAC-origin eller annan host, samt att saknade credentials stoppar körningen. CI inväntas.
+- **Ingen riktig asset-GET eller pilotkörning har startats efter #47872039294.** Ingen ny autentisering mot Lantmäteriet har utförts. Nästa steg är att granska PR/CI och, om det passerar, separat besluta om ett enda manuellt bekräftat pilotförsök. Vid HTTP 401 ska försöket stoppas och behörighet/credentials utredas; ingen automatisk retry.
+
 ## 2026-12-07 – Lantmäteriet: pilot #3 nådde asset-GET men stoppades av HTTP 401
 
 - Manuellt bekräftad körning [#47872039294](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47872039294) avslutades med `failure` på commit `4d80aed20d88e9ae788a51ba25b588f4fc41440a` (`main` vid dispatch).
