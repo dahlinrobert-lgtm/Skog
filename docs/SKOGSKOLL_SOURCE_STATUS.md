@@ -1842,3 +1842,11 @@ Utförd-avverkning-tjänstens publicerade fältlista innehåller Avvdatum, Kalla
 - Loggen visar att JSON-rapporten skrevs ut, men artifact-steget hittade ingen fil. Orsaken är felaktigt escape-tecken i workflowens artifact-sökväg; `if-no-files-found: warn` dolde felet och körningen blev ändå grön.
 - Säkerhetsräknare i rapporten var noll för asset-länkar, asset-GET, quicklooks, rasteranrop och Azure-skrivningar.
 - **Nästa steg:** korrigera artifact-sökvägen, gör utebliven rapport till hårt fel, validera rapportens fem poster och nollvärden före uppladdning. Därefter undersöks STAC-queryables och identifierarnas tids-/tile-semantik innan en bredare metadatafråga utformas. Ingen rasterhämtning eller Azure-write.
+
+## 2026-12-07 – Sentinel: queryables-diagnostik implementerad på PR-branch
+
+Branch `feat/sentinel-stac-queryables-diagnostic` lägger till en separat read-only kontroll av Copernicus STAC root, collectionmetadata och queryables för `sentinel-2-l1c` och `sentinel-2-l2a`. Den hämtar fem fasta metadataendpoints med GET, utan redirects. Rå JSON sparas separat tillsammans med en rapport som visar vilka fält som faktiskt finns i respektive schema: `s2:mgrs_tile`, `grid:code`, `datetime`, `platform`, `product:type` och `processing:level`.
+
+Offline-tester kontrollerar endpoint-allowlist, schemafält och att endast fem metadata-GET utförs. Manuell workflow-dispatch kräver `confirm_metadata_diagnostic=true` och kör offline-tester före nätverksåtkomst. Inga item-sökningar, assets, quicklooks, raster, pixelanrop eller Azure-skrivningar ingår.
+
+**Status:** PR-branch skapad; CI och livekörning återstår. Queryables-schema har ännu inte hämtats. De fem historiska bildreferenserna kvarstår som `unresolved`. Nästa steg är att verifiera PR-tester, därefter köra det manuella metadataworkflowet och granska råschemana innan en datum-bred itemfråga utformas.
