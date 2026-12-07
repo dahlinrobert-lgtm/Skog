@@ -5448,3 +5448,11 @@ Rapporten markerar ofullständig insamling som `partial`, anger faktiskt antal H
 
 Ingen förändring görs av endpoint-allowlist eller åtkomstnivå: inga item-sökningar, assets, quicklooks, raster, redirects, pixelåtkomst eller Azure-skrivningar. PR/CI återstår; ingen ny livekörning har utförts. Historiska bildreferenser kvarstår som `unresolved`.
 
+## Sentinel – robust queryables-diagnostik mergad (2026-12-07)
+
+PR [#1092](https://github.com/dahlinrobert-lgtm/Skog/pull/1092) är mergad i main (merge commit `306447721427656c0186b5de2252f63f393967af`). Proben har begränsade HTTP 429-återförsök, begränsad `Retry-After`, löpande råsvar/rapport och fortsätter samla in metadata från resterande fasta endpoints vid partiella fel. Partiella rapporter markeras uttryckligen `partial`.
+
+PR-kontrollerna `offline-tests`, `test` och `customer-ui-tests` passerade. `metadata-diagnostic` var avsiktligt `skipped` i PR-körningen. Säkerhetsgränsen är oförändrad: fem fasta metadataendpoints, inga redirects, item-sökningar, assets, quicklooks, raster eller Azure-skrivningar.
+
+**Nästa steg:** kör manuellt workflowet med `confirm_metadata_diagnostic=true` och granska artifact. Fältnärvaro ska verifieras separat för L1C och L2A. Ingen live queryables-hämtning har ännu verifierats och historiska bildreferenser kvarstår som `unresolved`.
+
