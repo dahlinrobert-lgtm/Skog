@@ -1,3 +1,15 @@
+## 2026-12-07 – Område-först-hierarki för händelsematchning (PR #1119)
+
+- PR [#1119](https://github.com/dahlinrobert-lgtm/Skog/pull/1119) är mergad i `main` 2026-12-07 21:18 UTC.
+- Matchningsprincipen är nu dokumenterad: matcha först mot separata polygonfeatures i `registerenhetsomradesyta`; gruppera därefter matchade features på `registerenhetsreferens` för att bilda fastighetskandidater.
+- Flera arealfeatures med samma referens bevaras som separata källträffar men räknas som en fastighetskandidat. Flera olika referenser för samma händelse kräver manuell granskning (`multiple_matches_review`).
+- Ingen källgeometri unioneras, repareras, förenklas eller dedupliceras. En eventuell kart-/prestandaunion ska vara separat och versionsbunden. Arealer får inte summeras okritiskt över potentiellt överlappande features.
+- Dokumentation: [FOREST_EVENT_CADASTRAL_MATCHING_HIERARCHY.md](https://github.com/dahlinrobert-lgtm/Skog/blob/main/docs/FOREST_EVENT_CADASTRAL_MATCHING_HIERARCHY.md). Regressionstestet verifierar två separata områdesfeatures med samma referens som två featureträffar men en fastighetskandidat.
+- **Verifieringsgräns:** testet är syntetiskt. Ingen verklig händelsepolygon har ännu matchats mot ett verkligt Lantmäteriet-paket. Kommersiella rättigheter, retention och kundvisning påverkas inte eller utökas av PR:n.
+- **Nästa steg:** avgränsad read-only-matchning av verkligt urval i Luleå (2580) och Boden (2582), efter separat uttryckligt klartecken för den manuella Lantmäteriet-hämtningen.
+
+---
+
 ## 2026-12-07 – Verkligt nationellt händelseurval för Luleå och Boden (#1115 körning #2)
 
 - GitHub Actions [Prepare bounded national harvest event sample #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47919622554) kördes på `main` commit `7ffcfdc8d6fffb021226776667e4f9e0c504d236` och avslutades `completed/success` 2026-12-07 21:12 UTC. Jobbet `prepare` och samtliga steg passerade, inklusive rekonstruktion av arkiv och urval av polygonhändelser.

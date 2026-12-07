@@ -1,3 +1,15 @@
+## 2026-12-07 – Datamodell för fastighetsmatchning: område först (PR #1119)
+
+- PR [#1119](https://github.com/dahlinrobert-lgtm/Skog/pull/1119) är mergad i `main` 2026-12-07 21:18 UTC.
+- Spatial matchning sker på källans enskilda arealfeatures i `registerenhetsomradesyta`. Varje träff behåller sin egen featureidentitet och proveniens; features slås inte ihop före matchning.
+- Fastighetskandidat är en separat, härledd grupperingsnivå: matchade features grupperas på icke-tom `registerenhetsreferens`. Två eller fler separata arealfeatures med samma referens innebär en fastighetskandidat, inte flera fastigheter.
+- Om en händelse träffar flera olika registerenhetsreferenser blir utfallet `multiple_matches_review`; ingen automatisk vinnare väljs. Semantiska specialfall som 3D, fiskeri, samfällighet och outrett hanteras fortsatt enligt matcharens exkluderings-/redovisningsregler.
+- En eventuell unionerad geometri för karta eller prestanda är en separat versionsbunden härledd produkt och får aldrig ersätta eller skriva över källfeatures. Överlappsarealer ska inte summeras utan kontroll mot dubbelräkning.
+- Regressionstestet för två features med samma referens verifierar bevarade separata featureträffar och en unik fastighetskandidat. Testet är syntetiskt; verklig matchningsgrad är ännu okänd.
+- Ingen permanent lagring, Azure-write, ägaridentifiering eller kundpublicering tillkommer genom detta beslut.
+
+---
+
 ## 2026-12-07 – Verkligt nationellt händelseurval för Luleå och Boden (#1115 körning #2)
 
 - GitHub Actions [Prepare bounded national harvest event sample #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47919622554) kördes på `main` commit `7ffcfdc8d6fffb021226776667e4f9e0c504d236` och avslutades `completed/success` 2026-12-07 21:12 UTC. Jobbet `prepare` och samtliga steg passerade, inklusive rekonstruktion av arkiv och urval av polygonhändelser.
