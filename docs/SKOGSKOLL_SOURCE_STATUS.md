@@ -1,3 +1,17 @@
+## 2026-12-07 – Lantmäteriet: PR #1082 post-merge CI slutligt verifierad
+
+PR [#1082](https://github.com/dahlinrobert-lgtm/Skog/pull/1082) är mergad i `main`. Snapshot storage tests [#905](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877616849) passerade samtliga 695 tester (`unittest discover -s tests -v`, `OK`), inklusive de syntetiska/offline Lantmäteriet-testmodulerna. Customer UI tests [#1182](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615960) passerade.
+
+Regional forest-change monitoring validation [#723](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615919) avslutades `completed/success`. Jobbet `monitor` och samtliga steg passerade, inklusive monitor, historikåterställning, webbdataset, completed-harvest snapshot, notifikationsregister, analys, event bundle, beständig regional snapshot-historik och snapshot-PR.
+
+Den separata GeoPackage validation-workflowen utlöstes inte av main-pushen eftersom `.github/workflows/lantmateriet-gpkg-tests.yml` saknar pilotrunnern och dess testfil i `push.paths`. Den breda Snapshot-körningen omfattade dock testmodulerna och passerade. PR [#1083](https://github.com/dahlinrobert-lgtm/Skog/pull/1083) mergades men GitHub redovisar noll ändrade filer; denna uppföljning dokumenterar därför den faktiska slutstatusen.
+
+Ingen riktig asset-GET, pilotkörning, Azure-write, permanent lagring, import eller kundpublicering har utförts. Produktionsvägens credential-scope ändrades inte av PR #1082.
+
+**Nästa steg:** bedöm en separat, begränsad korrigering av GeoPackage-workflowens `push.paths`. Ingen ny pilot-GET utan separat beslut.
+
+---
+
 ## 2026-12-07 – Sentinel: live queryables inventory verifierad
 
 Manuell workflow [#47890404961](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47890404961) passerade helt. Alla fem fasta metadataendpoints svarade HTTP 200; rapporten är `complete`. Artifact ID `16091726268` innehåller råa JSON-svar och rapport. Båda L1C/L2A-schemana deklarerar `grid:code`, `datetime`, `platform`, `product:type`; `s2:mgrs_tile` och `processing:level` saknas som deklarerade queryables. L1C grid code hänvisar till Grid extension; L2A regex kräver kodformat med bindestreck. Tidigare filter i historiska proben är därmed inte schema-giltigt. Ingen item-sökning, asset-/quicklook-/rasterhämtning eller Azure-write utfördes (samtliga säkerhetsräknare noll). Historiska referenser kvarstår `unresolved`. Nästa steg är att belägga MGRS-tile till `grid:code`-format/mappning innan en ny separat item-metadatafråga skapas.
