@@ -1,3 +1,11 @@
+## 2026-12-07 – Lantmäteriet: geometrisk QA integrerad i tvåkommunerspiloten (PR #1104)
+
+PR [#1104](https://github.com/dahlinrobert-lgtm/Skog/pull/1104) är mergad i `main` (merge commit `898c18981e535ac18022286cf94001405dd3d163`). Pilotrunnern kör nu `audit_archive` på varje nedladdat GeoPackage innan den temporära katalogen rensas. QA:n är read-only och fail-closed: status måste vara `complete`. Rapporten exponerar endast aggregerade lager-, relations- och överlappsräknare; feature-ID:n, objektidentiteter, provpar och lokala sökvägar filtreras bort. Originalgeometrierna repareras eller ändras inte.
+
+Båda PR-branchens `test`-kontroller passerade ([#47898115146](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47898115146), [#47898114487](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47898114487)). Post-merge CI startade på merge commit; fullständigt slutresultat inväntas/verifieras separat.
+
+**Status:** implementationen är mergad och PR-CI är grön. Live geometrisk QA för kommun 2580 och 2582 med den nya runnern är ännu inte utförd. Nästa steg är en manuell workflow-dispatch med `confirm_download=true`, begränsad till Luleå och Boden och endast temporär bearbetning. Ingen Azure-write, beständig lagring, import eller publicering.
+
 ## 2026-12-07 – Lantmäteriet: tvåkommuners livepilot verifierad
 
 Manuell körning [#47895316699](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47895316699) på `main` (commit `0ea08cc93d129d524c02db62a20ac6ce73440aa6`) avslutades `completed/success` 2026-12-07 18:52 UTC. Jobbet `bounded-read-only-download` och samtliga steg passerade. Runnerns rapportstatus är `complete_read_only_ephemeral_validation`.
