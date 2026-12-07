@@ -6068,3 +6068,15 @@ Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad för�
 - Workflowet `.github/workflows/sentinel-stac-queryables-diagnostic.yml` är aktivt i main. Ingen live queryables-hämtning eller artifact har ännu verifierats.
 - **Nästa steg:** starta workflowet manuellt med `confirm_metadata_diagnostic=true` och granska run-unikt artifact med de fem råa metadata-JSON-filerna och rapporten. Om workflow-dispatch inte kan göras via tillgänglig integration ska den startas från GitHub Actions UI. Därefter välj endast fält som faktiskt finns i respektive collection-schema för en separat datum-bred item-metadatafråga.
 - De fem historiska bildreferenserna förblir `unresolved`; ingen statusuppgradering utan oberoende Item-ID-, acquisition-time- och geospatial verifiering.
+
+## 2026-12-07 – Sentinel: robust queryables-diagnostik efter HTTP 429 (PR under validering)
+
+- Manuell körning [#47888553408](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47888553408) på main-commit `cd33792d5fb3d7221e98ba2e2d6c54eb22897985` misslyckades i `metadata-diagnostic`. Offline-tester passerade. Loggen visar HTTP 429 på L2A queryables-endpointen. Valideringssteget hoppades över och artifact saknades eftersom proben avbröt innan den skrev filer.
+- En separat branch `fix/sentinel-queryables-partial-retry` förbättrar proben utan att bredda endpoint-allowlisten: högst två återförsök efter första HTTP 429, respekt för `Retry-After` med 30 sekunders övre gräns och begränsad exponentiell reservfördröjning. Redirects följs inte.
+- Varje lyckat endpoint-svar skrivs omedelbart som rå JSON. En statusrapport skrivs efter varje endpoint även vid 429, timeout eller annat HTTP-fel. Insamlingen fortsätter till resterande fasta endpoints och slutstatus blir `partial`; processen returnerar fortfarande felkod 2 om alla fem endpoints inte lyckas.
+- Rapporten skiljer mellan fem logiska endpoints och faktiskt antal HTTP-försök. Felmeddelanden är sanerade kategorier (t.ex. `http_429`, `timeout`), inte råa undantag med potentiellt känsliga detaljer.
+- Regressionstester tillagda för 429 med Retry-After, övre fördröjningsgräns, uttömda återförsök, timeout, fortsatt insamling och beständig partiell rapport.
+- Säkerhetsgränsen är oförändrad: endast fem fasta GET-metadataendpoints; inga item-sökningar, assets, quicklooks, raster, redirects eller Azure-skrivningar.
+- **Status:** kod, tester och dokumentationsändringar ligger på PR-branch; CI har ännu inte verifierats. Ingen ny livekörning har startats. De fem historiska bildreferenserna förblir `unresolved`.
+- **Nästa steg:** invänta gröna offline-/repo-kontroller på exakt PR-head. Efter merge körs den manuella diagnostiken igen; granska artifact även om körningen blir partiell. Ingen bredare item-fråga innan kompletta queryables-scheman finns.
+
