@@ -18,6 +18,7 @@ from typing import Any, Callable
 from urllib.error import HTTPError
 from urllib.request import HTTPBasicAuthHandler, HTTPPasswordMgrWithDefaultRealm, build_opener
 
+from scripts.audit_lantmateriet_fastighetsindelning_geometry import audit_archive
 from scripts.lantmateriet_bounded_readonly_download import (
     DEFAULT_MAX_PACKAGE_BYTES,
     DEFAULT_MAX_TOTAL_BYTES,
@@ -119,6 +120,64 @@ def _safe_validation_summary(value: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+
+def _safe_geometry_summary(value: dict[str, Any]) -> dict[str, Any]:
+    """Expose aggregate QA counts only; omit feature IDs and source identities."""
+    layers = value.get("layers")
+    safe_layers: dict[str, Any] = {}
+    if isinstance(layers, dict):
+        for name, layer in layers.items():
+            if isinstance(name, str) and isinstance(layer, dict):
+                safe_layers[name] = {
+                    key: layer.get(key)
+                    for key in (
+                        "feature_count",
+                        "invalid_geometry_count",
+                        "geometry_type_mismatch_count",
+                        "non_simple_line_count",
+                    )
+                }
+    overlaps = value.get("polygon_overlaps")
+    safe_overlaps: dict[str, Any] = {}
+    if isinstance(overlaps, dict):
+        for name, audit in overlaps.items():
+            if isinstance(name, str) and isinstance(audit, dict):
+                safe_overlaps[name] = {
+                    key: audit.get(key)
+                    for key in (
+                        "candidate_pairs",
+                        "positive_area_pairs",
+                        "equal_geometry_pairs",
+                        "by_semantic_group",
+                        "area_threshold_m2",
+                        "threshold_is_analysis_parameter_not_official_tolerance",
+                    )
+                }
+    relation = value.get("outrett_semantic_relation")
+    safe_relation = {}
+    if isinstance(relation, dict):
+        safe_relation = {
+            key: relation.get(key)
+            for key in (
+                "row_count",
+                "null_omradesreferens",
+                "duplicate_omradesreferens",
+                "orphan_omradesreferens",
+                "duplicate_polygon_objektidentitet",
+            )
+        }
+    return {
+        "status": value.get("status"),
+        "geometry_audit_read_only": value.get("geometry_audit_read_only"),
+        "source_geometry_modified": value.get("source_geometry_modified"),
+        "repair_union_simplification_or_deduplication_performed":
+            value.get("repair_union_simplification_or_deduplication_performed"),
+        "outrett_semantic_relation": safe_relation,
+        "layers": safe_layers,
+        "polygon_overlaps": safe_overlaps,
+        "interpretation": value.get("interpretation"),
+    }
+
 def run_confirmed_pilot(
     *,
     request_json: Callable[[str], dict[str, Any]] | None = None,
@@ -186,6 +245,14 @@ def run_confirmed_pilot(
             validation = _safe_validation_summary(validation_result)
             if validation["status"] != "complete":
                 raise RuntimeError("GeoPackage validation did not complete")
+            try:
+                geometry_result = audit_archive(downloaded["path"])
+            except Exception:
+                # Do not serialize exception text: it may contain local paths or source data.
+                raise RuntimeError("read-only geometry QA failed") from None
+            geometry_qa = _safe_geometry_summary(geometry_result.get("geometry_qa", {}))
+            if geometry_qa["status"] != "complete":
+                raise RuntimeError("read-only geometry QA did not complete")
             summaries.append({
                 "municipality_code": code,
                 "item_id": entry["item_id"],
@@ -193,6 +260,7 @@ def run_confirmed_pilot(
                 "sha256_local": downloaded["sha256"],
                 "sha256_source_checksum_available": bool(entry["expected_sha256"]),
                 "validation": validation,
+                "geometry_qa": geometry_qa,
             })
     return {
         "status": "complete_read_only_ephemeral_validation",

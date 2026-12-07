@@ -12,6 +12,7 @@ from scripts.lantmateriet_confirmed_pilot_download import (
     main,
     run_confirmed_pilot,
     _safe_validation_summary,
+    _safe_geometry_summary,
     _build_asset_opener,
 )
 
@@ -197,6 +198,51 @@ class ConfirmedPilotDownloadTests(unittest.TestCase):
                     self.assertNotIn("municipality_code", payload)
                 else:
                     self.assertEqual(payload["municipality_code"], "2580")
+
+
+    def test_geometry_summary_keeps_aggregates_and_excludes_feature_identifiers(self):
+        result = _safe_geometry_summary({
+            "status": "complete",
+            "geometry_audit_read_only": True,
+            "source_geometry_modified": False,
+            "repair_union_simplification_or_deduplication_performed": False,
+            "outrett_semantic_relation": {
+                "row_count": 4,
+                "orphan_omradesreferens": 0,
+                "private_identity": "must-not-appear",
+            },
+            "layers": {
+                "registerenhetsomradesyta": {
+                    "feature_count": 100,
+                    "invalid_geometry_count": 2,
+                    "geometry_type_mismatch_count": 0,
+                    "non_simple_line_count": 0,
+                    "invalid_geometry_samples": [{"fid": 987654, "reason": "private sample"}],
+                }
+            },
+            "polygon_overlaps": {
+                "registerenhetsomradesyta": {
+                    "candidate_pairs": 10,
+                    "positive_area_pairs": 3,
+                    "equal_geometry_pairs": 1,
+                    "by_semantic_group": {"conventional_2d_only": 3},
+                    "sample_pairs": [{"identity_pair": ["private-a", "private-b"]}],
+                    "area_threshold_m2": 0.01,
+                    "threshold_is_analysis_parameter_not_official_tolerance": True,
+                }
+            },
+            "interpretation": "Diagnostic only",
+            "source_geopackage": "/private/path/delivery.gpkg",
+        })
+        serialized = json.dumps(result)
+        self.assertIn('"invalid_geometry_count": 2', serialized)
+        self.assertIn('"positive_area_pairs": 3', serialized)
+        self.assertNotIn("987654", serialized)
+        self.assertNotIn("private-a", serialized)
+        self.assertNotIn("private-identity", serialized)
+        self.assertNotIn("/private/path", serialized)
+        self.assertTrue(result["geometry_audit_read_only"])
+        self.assertFalse(result["source_geometry_modified"])
 
 
 if __name__ == "__main__":
