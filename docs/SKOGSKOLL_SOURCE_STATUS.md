@@ -1,3 +1,11 @@
+## 2026-12-07 – Lantmäteriet: säker HTTP-diagnostik mergad i main
+
+PR [#1070](https://github.com/dahlinrobert-lgtm/Skog/pull/1070) är mergad i `main` (merge commit [df2ac8e](https://github.com/dahlinrobert-lgtm/Skog/commit/df2ac8e19060ce47a9d57239a71aeba4b62e1072)). Pilotrunnern skiljer HTTP-fel i STAC-inventering, asset-GET och GeoPackage-validering och rapporterar endast fas, numerisk HTTP-status och kommun-ID när det är relevant. Råa HTTP-undantag, URL:er, headers, body och signerade parametrar exponeras inte. Fel ger fortsatt fail-closed; paket hanteras i temporärkatalog.
+
+Regressionstester för HTTP 401/403/429/500 i samtliga tre faser samt sanerad utdata och tempstädning har lagts till. Efter merge passerade Snapshot storage tests #885 och customer UI tests #1163. Regional forest-change monitoring validation #719 pågick vid kontrollen. Den riktade Lantmäteriet GeoPackage validation tests #134 ([run 47715622855](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47715622855)) passerade; samtliga jobbets steg avslutades med success.
+
+Ingen ny pilotkörning eller asset-GET har utförts. Nästa steg är att verifiera riktad CI och därefter fatta separat beslut om eventuell manuellt bekräftad pilot för 2580/2582. Ingen Azure-write, permanent lagring, import eller kundpublicering.
+
 - Separat produkt **Årliga förändringsbilder** har verifierad produktbeskrivning med år-till-år-differenser för Röd, SWIR1 och NDVI samt metadata `ImageDate`, `Mission`, `GridRef`, `Instrument`. Den är en relevant historisk benchmark och möjlig scenmetadataingång; den är inte bevisat kopplad till `Forebild`/`Efterbild`.
 - Skogsstyrelsens REST-översikt (senast uppdaterad 2026-12-04 enligt sidan) listar ett separat API för molninformation i Sentinel-2. API:ets endpoint/schema och användningsvillkor behöver inventeras.
 ## 2026-12-07 – Sentinel: metod- och datakällsinventering för bildtolkning

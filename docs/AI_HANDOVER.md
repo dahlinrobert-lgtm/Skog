@@ -1,3 +1,12 @@
+## 2026-12-07 – Lantmäteriet: säker HTTP-fasdiagnostik mergad
+
+- PR [#1070](https://github.com/dahlinrobert-lgtm/Skog/pull/1070) är mergad i `main`; merge commit [df2ac8e](https://github.com/dahlinrobert-lgtm/Skog/commit/df2ac8e19060ce47a9d57239a71aeba4b62e1072).
+- Pilotrunnern klassificerar HTTP-fel i `stac_inventory`, `asset_download` och `geopackage_validation`. Diagnostiken begränsas till fast fasetikett, numerisk HTTP-statuskod och kommun-ID för asset-/valideringsfel. Rå URL, headers, body och signerade parametrar exponeras inte.
+- Regressionstester för 401/403/429/500 i dessa faser samt sanerad CLI-utdata och tempstädning finns i main.
+- Efter merge har Snapshot storage tests #885 och customer UI tests #1163 passerat. Regional forest-change monitoring validation #719 pågick vid kontrollen. Den riktade Lantmäteriet GeoPackage validation tests #134 ([run 47715622855](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47715622855)) passerade, inklusive installation av QA- och Azure SDK-beroenden samt det samlade syntetiska GeoPackage-/geometri-teststeget.
+- Ingen ny Lantmäteriet-pilotkörning eller asset-GET har startats. Ingen Azure-write, permanent lagring, import eller kundpublicering har utförts.
+- **Nästa steg:** verifiera Lantmäteriets riktade testsvit/PR-kontroller. Om den passerar, gör ett separat operatörsbeslut om en ny manuellt bekräftad, avgränsad pilot för 2580/2582. Kör inte nedladdningsworkflow automatiskt.
+
 Kompletterande fynd: Skogsstyrelsens separata produkt **Årliga förändringsbilder** innehåller år-till-år-differenser för Röd, SWIR1 och NDVI samt metadatafälten `ImageDate`, `Mission`, `GridRef` och `Instrument`. Detta kan ge en väg till ursprungliga satellitscener och bilddatum och bör undersökas före egen modellträning. Produkten är årsvis, 8-bitarskomprimerad och inte automatiskt samma sak som `Forebild`/`Efterbild`. Skogsstyrelsens REST-översikt pekar också på ett separat Sentinel-2-molninfo-API. Se metodinventeringen.
 ## 2026-12-07 – Sentinel: metod- och datakällsinventering för bildtolkning
 

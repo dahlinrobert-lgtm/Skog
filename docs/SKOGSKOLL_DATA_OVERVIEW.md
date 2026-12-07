@@ -1,3 +1,9 @@
+## 2026-12-07 – Lantmäteriet: säker pilotdiagnostik mergad
+
+PR [#1070](https://github.com/dahlinrobert-lgtm/Skog/pull/1070) är mergad i `main` (merge commit [df2ac8e](https://github.com/dahlinrobert-lgtm/Skog/commit/df2ac8e19060ce47a9d57239a71aeba4b62e1072)). Pilotrunnern kan skilja HTTP-fel i STAC-inventering, asset-hämtning och GeoPackage-validering. Säker utdata begränsas till fas, HTTP-statuskod och kommun-ID när det är relevant. Råa undantagsdetaljer, URL:er, headers, svarsinnehåll och signerade parametrar loggas inte. Fail-closed och temporär hantering bibehålls.
+
+Regressionstester för HTTP 401/403/429/500, sanerad diagnostik och städning vid fel har lagts till. Snapshot storage tests #885 och customer UI tests #1163 passerade efter merge; regional forest-change monitoring validation #719 pågick vid kontrollen. Den riktade Lantmäteriet GeoPackage validation tests #134 ([run 47715622855](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47715622855)) passerade. Ingen ny nedladdningskörning, Azure-write, permanent lagring, import eller kundpublicering har skett. Nästa steg är att verifiera riktad CI och därefter ta ett separat beslut om en manuellt bekräftad pilot för kommun 2580 och 2582.
+
 Skogsstyrelsens separata produkt **Årliga förändringsbilder** innehåller årsvisa differenser för Röd (10 m), SWIR1 (20 m) och NDVI (10 m), med metadata om före-/efterbild samt fälten `ImageDate`, `Mission`, `GridRef` och `Instrument`. Den kan ge en historisk benchmark och spårbarhet till ursprungliga satellitscener, men är 8-bitarskomprimerad och årsvis. Den ska inte antas vara samma bildpar som `Forebild`/`Efterbild` i Utförda avverkningar utan verifierad ID-/datum-/tile-matchning. Skogsstyrelsens REST-översikt listar även ett separat API för molninformation i Sentinel-2.
 ## 2026-12-07 – Sentinel: tillgängliga bildmetoder och nuläge
 
