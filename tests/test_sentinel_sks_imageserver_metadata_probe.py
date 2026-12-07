@@ -67,10 +67,11 @@ class SentinelImageServerMetadataProbeTests(unittest.TestCase):
         self.assertTrue(all("/query" in url or url == SERVICE or url.endswith("/rasterFunctionInfos") for url in requested_urls))
         self.assertEqual(session.get.call_args_list[2].kwargs["params"]["returnCountOnly"], "true")
         catalog_request = session.get.call_args_list[3]
-        self.assertEqual(catalog_request.kwargs["params"]["resultRecordCount"], 10)
+        self.assertEqual(catalog_request.kwargs["params"]["resultRecordCount"], 50)
         self.assertEqual(report["checks"]["catalog_count"]["count"], 1)
-        self.assertEqual(len(report["checks"]["catalog_sample"]["sample_features"]), 1)
-        self.assertFalse(report["checks"]["catalog_sample"]["exceeded_transfer_limit"])
+        self.assertEqual(report["checks"]["catalog_inventory"]["feature_count"], 1)
+        self.assertTrue(report["checks"]["catalog_inventory"]["matches_catalog_count"])
+        self.assertFalse(report["checks"]["catalog_inventory"]["exceeded_transfer_limit"])
 
 
 if __name__ == "__main__":
