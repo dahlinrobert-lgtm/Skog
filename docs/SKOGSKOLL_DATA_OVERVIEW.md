@@ -1,3 +1,13 @@
+## 2026-12-07 – Ny read-only matchningskomponent (på PR-gren)
+
+- Händelsegeometrier (GeoJSON; standard EPSG:4326) transformeras till EPSG:3006 och jämförs med `registerenhetsomradesyta`.
+- Varje matchning behåller källkommun, ZIP-SHA-256, lager, FID, `objektidentitet` och `registerenhetsreferens`. Flera källpolygoner slås inte ihop.
+- Endast `fastighetsområde` med referens ingår som automatisk kandidat. Semantiska specialfall exkluderas och räknas separat. Resultatet skiljer en referens (`matched`), flera referenser (`multiple_matches_review`), enbart gränskontakt (`boundary_touch_only`) och ingen behörig träff (`unmatched`).
+- 0,01 m² är en arbetsparameter för att sortera bort obetydliga skärningar; den får inte beskrivas som Lantmäteriets tolerans.
+- Implementationen finns på PR-gren; CI och verklig read-only-körning återstår. Inga beständiga data eller kundhändelser skapas.
+
+---
+
 ## 2026-12-07 – Lantmäteriet: geometrisk QA liveverifierad i tvåkommunerspilot (#5)
 
 - Manuell workflow [Lantmäteriet confirmed two-municipality read-only pilot #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47899048237) kördes på `main`, commit `898c18981e535ac18022286cf94001405dd3d163`, event `workflow_dispatch`, och avslutades `completed/success` 2026-12-07 19:12 UTC. Jobbet `bounded-read-only-download` och samtliga steg passerade.
