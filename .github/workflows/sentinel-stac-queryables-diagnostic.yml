@@ -1,0 +1,83 @@
+name: Sentinel – STAC queryables schema diagnostic
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_sentinel_stac_queryables.py"
+      - "tests/test_sentinel_stac_queryables.py"
+      - ".github/workflows/sentinel-stac-queryables-diagnostic.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_diagnostic:
+        description: Confirm read-only GET of STAC root, collection and queryables metadata only
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-stac-queryables-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP client
+        run: python -m pip install --upgrade pip requests
+      - name: Run offline safety tests
+        run: python -m unittest discover -s tests -p 'test_sentinel_stac_queryables.py'
+
+  metadata-diagnostic:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_diagnostic == true
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP client
+        run: python -m pip install --upgrade pip requests
+      - name: Fetch allowlisted STAC metadata only
+        run: |
+          python scripts/probe_sentinel_stac_queryables.py \
+            --output-dir "$RUNNER_TEMP/sentinel-stac-queryables-diagnostic"
+      - name: Validate diagnostic safety and completeness
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          folder = Path(os.environ["RUNNER_TEMP"]) / "sentinel-stac-queryables-diagnostic"
+          report = json.loads((folder / "queryables-diagnostic-report.json").read_text(encoding="utf-8"))
+          assert report["request_count"] == 5
+          assert report["safety"] == {
+              "asset_urls_followed": 0,
+              "asset_get_requests": 0,
+              "thumbnail_or_quicklook_requests": 0,
+              "raster_requests": 0,
+              "azure_writes": 0,
+              "item_search_requests": 0,
+              "redirects_followed": 0,
+          }
+          assert len(list(folder.glob("*.json"))) == 6
+          print("Validated five metadata requests, raw JSON files and zero safety counters")
+          PY
+      - name: Upload immutable-per-run metadata artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-stac-queryables-diagnostic-${{ github.run_id }}
+          path: ${{ runner.temp }}/sentinel-stac-queryables-diagnostic/
+          if-no-files-found: error
+          retention-days: 90
