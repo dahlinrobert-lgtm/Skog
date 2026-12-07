@@ -2,7 +2,7 @@
 
 Ny separat probe på branch feat/sentinel-historical-stac-metadata-probe söker fem råa bildidentifierare som ingår i fyra unika historiska före-/efterbildpar. Den söker Sentinel-2 L1C/L2A med kandidatdatum och MGRS-tile. Råvärden bevaras; STAC assets/links exkluderas; endast whitelistad metadata sparas. En kandidat är inte en verifierad matchning utan oberoende kontroll av identifierarsemantik och geospatial täckning mot originalpolygon.
 
-Workflowet är manuellt, kräver explicit confirm_metadata_probe=true och kör offline-tester före nätverksfrågor. PR/CI och live STAC-resultat återstår. Ingen asset-/rasterhämtning, Azure-write eller pixelanalys har skett.
+Pull request kör endast offline-tester. Det separata metadata-jobbet är manuellt, kräver explicit confirm_metadata_probe=true och kör offline-tester före nätverksfrågor. PR/CI och live STAC-resultat återstår. Ingen asset-/rasterhämtning, Azure-write eller pixelanalys har skett.
 
 ---
 
