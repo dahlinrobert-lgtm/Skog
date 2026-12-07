@@ -18,6 +18,9 @@ jobs:
   metadata-probe:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      SKOGSSTYRELSEN_GEODATA_USERNAME: ${{ secrets.SKOGSSTYRELSEN_GEODATA_USERNAME }}
+      SKOGSSTYRELSEN_GEODATA_PASSWORD: ${{ secrets.SKOGSSTYRELSEN_GEODATA_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
