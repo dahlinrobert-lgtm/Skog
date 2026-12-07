@@ -1,3 +1,17 @@
+## 2026-12-07 – Lantmäteriet: slutlig post-merge verifiering av PR #1082
+
+PR [#1082](https://github.com/dahlinrobert-lgtm/Skog/pull/1082) är mergad i `main`. Snapshot storage tests [#905](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877616849) passerade med 695 tester (`Ran 695 tests`, `OK`), inklusive Lantmäteriets syntetiska offline-testmoduler. Customer UI tests [#1182](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615960) passerade.
+
+Regional forest-change monitoring validation [#723](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47877615919) avslutades `completed/success`; monitor-jobbets samtliga steg passerade, inklusive snapshot- och historikstegen.
+
+Den separata Lantmäteriet GeoPackage validation-workflowen utlöstes inte av main-pushen eftersom dess `push.paths` inte omfattar pilotrunnern och dess testfil. Detta är en triggerlucka; den breda Snapshot-körningen upptäckte och körde 695 tester och passerade. PR #1083 mergades men GitHub redovisar noll filändringar; denna notering säkerställer att verifieringen finns i dokumentationen.
+
+Ingen extern asset-GET, pilotkörning, Azure-write, beständig lagring, import eller kundpublicering utfördes. Produktionsvägens credential-scope är oförändrad.
+
+**Nästa steg:** granska separat korrigering av GeoPackage-workflowens `push.paths`; starta ingen riktig Lantmäteriet-pilot utan separat beslut.
+
+---
+
 ## Sentinel – verifierade queryables från live-schema (2026-12-07)
 
 Workflow [#47890404961](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47890404961) genomförde en fullständig, read-only inventering av CDSE STAC root, L1C/L2A collection metadata och respektive queryables-schema. Alla fem logiska endpoints gav HTTP 200; ett extra återförsök gav totalt 6 faktiska HTTP-anrop. Artifact ID `16091726268` innehåller rapport och råa JSON-svar.
