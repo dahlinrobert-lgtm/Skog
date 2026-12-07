@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Read-only, metadata-only Copernicus STAC probe for planned harvest events.
+
+The input events must come from the verified national harvest archive helper.
+This pilot uses Inkomdatum + 42 days only as a provisional earliest-start anchor;
+it is never represented as a planned or actual felling date. No STAC assets are
+requested and no raster data is downloaded.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
+from typing import Any
+from urllib.parse import urljoin, urlsplit
+
+import requests
+from pyproj import Transformer
+from shapely.geometry import shape
+from shapely.ops import transform
+
+from scripts.prepare_national_harvest_event_pilot import prepare_events
+
+STAC_SEARCH = "https://stac.dataspace.copernicus.eu/v1/search"
+COLLECTIONS = ("sentinel-1-grd", "sentinel-2-l2a")
+TIMEOUT = (15, 60)
+MAX_PAGES_PER_QUERY = 10
+PAGE_SIZE = 100
+SAMPLE_COUNTS = {"2580": 3, "2582": 2}
+USER_AGENT = "Skog-Sentinel-Planned-Harvest-Metadata-Pilot/1.0"
+TO_AREA = Transformer.from_crs("EPSG:4326", "EPSG:6933", always_xy=True).transform
+
+
+def canonical_sha256(value: Any) -> str:
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def parse_incoming_date(value: Any) -> datetime | None:
+    if value in (None, ""):
+        return None
+    try:
+        if isinstance(value, (int, float)):
+            # Skogsstyrelsen ArcGIS date fields are epoch milliseconds.
+            return datetime.fromtimestamp(float(value) / 1000, tz=timezone.utc)
+        raw = str(value).strip()
+        if raw.isdigit():
+            return datetime.fromtimestamp(int(raw) / 1000, tz=timezone.utc)
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+def municipality_code(feature: dict[str, Any]) -> str:
+    value = (feature.get("properties") or {}).get("Kommunnr")
+    if value in (None, ""):
+        return ""
+    try:
+        return str(int(value)).zfill(4)
+    except (TypeError, ValueError):
+        return str(value).strip().zfill(4)
+
+
+def select_representative_events(features: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Select a deterministic, area-stratified 3+2 sample from 2580 and 2582."""
+    grouped: dict[str, list[tuple[float, dict[str, Any]]]] = {code: [] for code in SAMPLE_COUNTS}
+    for feature in features:
+        code = municipality_code(feature)
+        if code not in grouped:
+            continue
+        geometry_json = feature.get("geometry")
+        if not isinstance(geometry_json, dict):
+            continue
+        geometry = shape(geometry_json)
+        if geometry.is_empty or geometry.geom_type not in {"Polygon", "MultiPolygon"} or not geometry.is_valid:
+            continue
+        area = float(transform(TO_AREA, geometry).area)
+        if area <= 0:
+            continue
+        grouped[code].append((area, feature))
+
+    selected: list[dict[str, Any]] = []
+    for code, count in SAMPLE_COUNTS.items():
+        candidates = sorted(grouped[code], key=lambda pair: (pair[0], str(pair[1].get("id") or "")))
+        if len(candidates) < count:
+            raise RuntimeError(f"insufficient valid polygon events for municipality {code}")
+        # Quantile positions span small, middle and large polygons without randomness.
+        if count == 2:
+            fractions = (0.25, 0.75)
+        else:
+            fractions = (0.10, 0.50, 0.90)
+        used: set[int] = set()
+        for fraction in fractions:
+            index = round(fraction * (len(candidates) - 1))
+            while index in used and index + 1 < len(candidates):
+                index += 1
+            used.add(index)
+            area, feature = candidates[index]
+            props = feature.get("properties") or {}
+            incoming = parse_incoming_date(props.get("Inkomdatum"))
+            selected.append({
+                "event_id": str(feature.get("id") or props.get("OBJECTID") or ""),
+                "municipality": code,
+                "incoming_date": incoming.isoformat().replace("+00:00", "Z") if incoming else None,
+                "time_anchor_kind": "provisional_incoming_plus_42_days" if incoming else "unavailable",
+                "provisional_anchor": (
+                    (incoming + timedelta(days=42)).date().isoformat() if incoming else None
+                ),
+                "geometry": feature["geometry"],
+                "geometry_sha256": canonical_sha256(feature["geometry"]),
+                "area_m2": area,
+            })
+    if len(selected) != sum(SAMPLE_COUNTS.values()) or any(not item["event_id"] for item in selected):
+        raise RuntimeError("representative sample failed identity or count validation")
+    return selected
+
+
+def stac_query_body(collection: str, geometry: dict[str, Any], anchor: date) -> dict[str, Any]:
+    start = datetime.combine(anchor - timedelta(days=14), time.min, tzinfo=timezone.utc)
+    end = datetime.combine(anchor + timedelta(days=43), time.min, tzinfo=timezone.utc)
+    return {
+        "collections": [collection],
+        "datetime": (
+            f"{start.isoformat().replace('+00:00', 'Z')}/"
+            f"{end.isoformat().replace('+00:00', 'Z')}"
+        ),
+        "intersects": geometry,
+        "limit": PAGE_SIZE,
+        # Explicitly omit assets: this workflow inventories metadata only.
+        "fields": {"exclude": ["assets", "links"]},
+    }
+
+
+def compact_item(item: dict[str, Any], collection: str) -> dict[str, Any]:
+    props = item.get("properties") if isinstance(item.get("properties"), dict) else {}
+    return {
+        "item_id": item.get("id"),
+        "collection": item.get("collection") or collection,
+        "acquired_at": props.get("datetime") or props.get("start_datetime"),
+        "published_at": props.get("created") or props.get("published"),
+        "platform": props.get("platform"),
+        "cloud_cover_percent": props.get("eo:cloud_cover"),
+        "grid_code": props.get("grid:code"),
+        "mgrs_tile": props.get("s2:mgrs_tile"),
+        "processing_level": props.get("processing:level"),
+        "processing_version": props.get("processing:version"),
+        "bbox": item.get("bbox"),
+        "geometry_sha256": canonical_sha256(item["geometry"]) if isinstance(item.get("geometry"), dict) else None,
+    }
+
+
+def search_collection(
+    session: requests.Session, collection: str, geometry: dict[str, Any], anchor: date
+) -> dict[str, Any]:
+    body = stac_query_body(collection, geometry, anchor)
+    url = STAC_SEARCH
+    method = "POST"
+    next_body: dict[str, Any] | None = body
+    seen: set[str] = set()
+    items: dict[str, dict[str, Any]] = {}
+    pages = 0
+
+    while url:
+        if pages >= MAX_PAGES_PER_QUERY:
+            raise RuntimeError("STAC pagination cap reached; refusing partial inventory")
+        response = session.request(
+            method,
+            url,
+            json=next_body if method == "POST" else None,
+            timeout=TIMEOUT,
+            allow_redirects=False,
+        )
+        if response.is_redirect:
+            raise RuntimeError("STAC redirect rejected")
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("features"), list):
+            raise RuntimeError("STAC response has invalid FeatureCollection structure")
+        pages += 1
+        for item in payload["features"]:
+            if not isinstance(item, dict) or not item.get("id"):
+                raise RuntimeError("STAC response contains item without stable ID")
+            compact = compact_item(item, collection)
+            items[str(compact["item_id"])] = compact
+        next_link = next((link for link in payload.get("links", []) if link.get("rel") == "next"), None)
+        if not next_link:
+            break
+        href = str(next_link.get("href") or "").strip()
+        if not href:
+            raise RuntimeError("STAC next link has no href")
+        next_url = urljoin(response.url, href)
+        parsed_next = urlsplit(next_url)
+        if parsed_next.scheme != "https" or parsed_next.hostname != "stac.dataspace.copernicus.eu":
+            raise RuntimeError("STAC next link points outside the approved catalogue host")
+        if next_url in seen:
+            raise RuntimeError("STAC pagination loop detected")
+        seen.add(next_url)
+        method = str(next_link.get("method") or "GET").upper()
+        if method not in {"GET", "POST"}:
+            raise RuntimeError("unsupported STAC pagination method")
+        url = next_url
+        candidate_body = next_link.get("body")
+        next_body = candidate_body if method == "POST" and isinstance(candidate_body, dict) else body
+
+    ordered = sorted(items.values(), key=lambda item: (str(item.get("acquired_at") or ""), item["item_id"]))
+    return {
+        "status": "complete",
+        "collection": collection,
+        "pages": pages,
+        "item_count": len(ordered),
+        "items": ordered,
+    }
+
+
+def run_probe(data_dir: Path, session: requests.Session | None = None) -> dict[str, Any]:
+    prepared = prepare_events(data_dir)
+    events = select_representative_events(prepared["geojson"]["features"])
+    client = session or requests.Session()
+    client.headers.update({"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json"})
+    results = []
+    for event in events:
+        if not event["provisional_anchor"]:
+            results.append({
+                **{key: value for key, value in event.items() if key != "geometry"},
+                "status": "insufficient_time_anchor",
+                "sentinel": {},
+            })
+            continue
+        anchor = date.fromisoformat(event["provisional_anchor"])
+        collections = {
+            collection: search_collection(client, collection, event["geometry"], anchor)
+            for collection in COLLECTIONS
+        }
+        results.append({
+            **{key: value for key, value in event.items() if key != "geometry"},
+            "status": "metadata_inventory_complete",
+            "search_window": {
+                "start": (anchor - timedelta(days=14)).isoformat(),
+                "end": (anchor + timedelta(days=42)).isoformat(),
+                "time_anchor_kind": event["time_anchor_kind"],
+            },
+            "sentinel": collections,
+        })
+    return {
+        "schema_version": 1,
+        "status": "complete",
+        "source_id": "skogsstyrelsen.harvest_notifications",
+        "source_snapshot_id": prepared["source_snapshot_id"],
+        "source_captured_at_utc": prepared["source_captured_at_utc"],
+        "source_state_sha256": prepared["source_state_sha256"],
+        "sample_method": "deterministic_area_quantiles_by_municipality",
+        "sample_counts": SAMPLE_COUNTS,
+        "event_count": len(results),
+        "events": results,
+        "stac_endpoint": STAC_SEARCH,
+        "collections": list(COLLECTIONS),
+        "metadata_only": True,
+        "asset_requests": 0,
+        "raster_downloads": 0,
+        "archive_modified": False,
+        "azure_writes": 0,
+        "customer_publication": False,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", type=Path, default=Path("data/national"))
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        report = run_probe(args.data_dir)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({
+            "status": report["status"],
+            "event_count": report["event_count"],
+            "sample_counts": report["sample_counts"],
+            "metadata_only": report["metadata_only"],
+            "asset_requests": report["asset_requests"],
+            "raster_downloads": report["raster_downloads"],
+            "archive_modified": report["archive_modified"],
+            "azure_writes": report["azure_writes"],
+            "customer_publication": report["customer_publication"],
+            "output": str(args.output),
+        }, ensure_ascii=False))
+        return 0
+    except Exception as exc:
+        print(json.dumps({
+            "status": "failed_closed",
+            "error_type": type(exc).__name__,
+            "metadata_only": True,
+            "asset_requests": 0,
+            "raster_downloads": 0,
+            "archive_modified": False,
+            "azure_writes": 0,
+            "customer_publication": False,
+        }, ensure_ascii=False))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -11,6 +11,37 @@
 ---
 
 ## 2026-12-07 – Fastighetskandidatgruppering i matcharen (PR #1121)
+## 2026-12-07 – Sentinel STAC metadata-pilot mergad (PR #1124)
+
+PR [#1124](https://github.com/dahlinrobert-lgtm/Skog/pull/1124) är mergad till `main` i commit [`f174620b43c676f568ae7bc8c89b387201de61d8`](https://github.com/dahlinrobert-lgtm/Skog/commit/f174620b43c676f568ae7bc8c89b387201de61d8).
+
+- `scripts/probe_sentinel_planned_harvest_stac.py` väljer fem verkliga polygoner deterministiskt och arealstratifierat: 3 × Luleå (2580), 2 × Boden (2582).
+- Per polygon söks Sentinel-1 GRD och Sentinel-2 L2A via Copernicus STAC `intersects`.
+- Tidsankare `Inkomdatum + 42 dagar` och fönstret −14/+42 dagar är provisoriska, inte verifierade avverkningsdatum. Saknat datum blir `insufficient_time_anchor`.
+- Metadata-only: assetfält exkluderas; inga asset-/rasteranrop, arkivändringar, Azure writes eller kundpublicering. Paginering och felhantering är fail-closed.
+- Manuellt workflow `.github/workflows/sentinel-planned-harvest-stac-pilot.yml` kräver explicit `confirm_metadata_only_probe=true`; rapport-artifact behålls 30 dagar.
+- Regressionstestet för saknat datum har justerats så att det manipulerar ett faktiskt valt event; produktionsurvalet är oförändrat.
+
+**Verifieringsstatus:** PR är mergad. Post-merge build, snapshot storage tests, customer UI tests och regional forest-change validation startade på merge commit; resultaten behöver kontrolleras innan de markeras gröna. Ingen live STAC-körning är ännu verifierad. Därmed är Copernicus-kataloganslutningen implementerad men observationstäckning för de fem polygonerna ännu okänd.
+
+**Nästa steg:** efter grön post-merge CI, separat klartecken för en manuell metadata-only-körning. Ingen rasterhämtning, fastighetsmatchning, permanent analyslagring eller kundpublicering ingår.
+
+---
+
+## 2026-12-07 – Sentinel: metadata-pilot mot planerade avverkningsanmälningar (PR-branch)
+
+Användarens prioritering är att återgå till huvudspåret planerade avverkningspolygoner → Copernicus Sentinel-observationer → förändringsanalys. Fastighetsmatchning är ett senare steg och ingår inte här.
+
+På branch `feat/sentinel-planned-harvest-stac-pilot` finns nu:
+- `scripts/probe_sentinel_planned_harvest_stac.py`: verifierar/återskapar det kompletta nationella arkivet via befintlig urvalsfunktion, väljer fem giltiga polygoner (3 × 2580, 2 × 2582) och frågar STAC per polygon mot Sentinel-1 GRD och Sentinel-2 L2A.
+- Tidsfönster: provisoriskt `Inkomdatum + 42 dagar`, från 14 dagar före till 42 dagar efter. Detta får inte beskrivas som känt planerat avverkningsdatum.
+- Metadata-only: asset-fält exkluderas, inga asset-/rasteranrop görs. STAC-fel, pagineringsloop eller nådd sidgräns avbryter körningen.
+- `.github/workflows/sentinel-planned-harvest-stac-pilot.yml` kräver manuell dispatch med explicit boolean-bekräftelse och laddar upp en metadata-rapport med 30 dagars retention.
+- Syntetiska tester finns i `tests/test_probe_sentinel_planned_harvest_stac.py`; metod och skyddsgränser dokumenteras i `docs/SENTINEL_PLANNED_HARVEST_STAC_PILOT.md`.
+
+**Verifieringsstatus:** implementationen är skapad på PR-branch. CI, verklig STAC-åtkomst och innehållet i live-rapporten är ännu inte verifierade. Ingen rasterhämtning, Azure-write, beständig analyslagring eller kundpublicering har utförts. Fastighetsmatchning ingår inte.
+
+**Nästa steg:** verifiera riktad PR-CI och granska ändringarna; därefter separat manuell metadata-only körning.\n\n## 2026-12-07 – Fastighetskandidatgruppering i matcharen (PR #1121)
 
 - PR [#1121](https://github.com/dahlinrobert-lgtm/Skog/pull/1121) är mergad i `main`, merge commit `baf8744e3ade11c9f303b83fe7eb70e4e8c4ae63`.
 - Matchningsrapporten innehåller nu `property_candidates`, grupperade på unika `registerenhetsreferens`. Varje kandidat innehåller separata områdesfeatures med källproveniens.
