@@ -47,3 +47,10 @@ Därför gäller tills vidare:
 
 Pausa uppskalning av automatiserad hämtning och skicka vid behov en avgränsad följdfråga till Länsstyrelsen om en godtagbar metod för lågintensiv historisk insamling eller ett maskinläsbart uttag. Under tiden kan redan insamlade och validerade observationer användas för lokal utveckling och analys inom tillämpliga dataskyddsregler.
 
+
+
+## Föreslagen insamlingspolicy (2026-12-07)
+
+En tvåfasig modell har tagits fram i `docs/LANSSTYRELSEN_DIARY_COLLECTION_POLICY.md`: först en begränsad inventering av sökbar historik (cirka sex månader är tills vidare endast en planeringspremiss), därefter försiktig löpande bevakning via roterande, smala län-/sökfraskombinationer. Policyn innehåller en-session-i-taget, väntetider, stopp/backoff vid skyddssignaler, fail-closed för ofullständiga sökningar och append-only historik.
+
+GitHub main har redan daglig all-länssökning 04:17 UTC och daglig ärendehandlingsinsamling 05:43 UTC. Befintlig drift är inte godkänd genom myndighetens svar. Requestvolym ska mätas från befintliga loggar innan frekvens eller rotation beslutas. Inga workflow-scheman ändras i denna PR.
