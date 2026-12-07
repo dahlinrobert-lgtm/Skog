@@ -1,3 +1,22 @@
+## Sentinel – verifierade queryables från live-schema (2026-12-07)
+
+Workflow [#47890404961](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47890404961) genomförde en fullständig, read-only inventering av CDSE STAC root, L1C/L2A collection metadata och respektive queryables-schema. Alla fem logiska endpoints gav HTTP 200; ett extra återförsök gav totalt 6 faktiska HTTP-anrop. Artifact ID `16091726268` innehåller rapport och råa JSON-svar.
+
+| Fält | L1C | L2A |
+|---|---:|---:|
+| `grid:code` | Ja | Ja |
+| `datetime` | Ja | Ja |
+| `platform` | Ja | Ja |
+| `product:type` | Ja | Ja |
+| `s2:mgrs_tile` | Nej | Nej |
+| `processing:level` | Nej | Nej |
+
+L1C:s grid property refererar till Grid extension definition; L2A beskriver ett strängmönster med bindestreck. MGRS-token som `34VDR` är därför inte verifierat som direkt `grid:code`-värde. Den befintliga historiska proben filtrerade på `s2:mgrs_tile`, som inte är deklarerat av dessa scheman. Tidigare nollträffar är därmed inte ett giltigt negativt resultat.
+
+Säkerhetsräknarna var noll för item searches, asset URL/GET, thumbnail/quicklook, raster, redirects och Azure writes. Ingen item search har ännu utförts med det korrigerade fältet. De fem råreferenserna ska fortsätta vara `unresolved`.
+
+**Nästa steg:** verifiera grid-code-formatet och eventuell MGRS-mappning från belagd källa; utför därefter separat avgränsad item-metadata-diagnostik (datum-brett, schema-verifierat filter, begränsad limit, utan assets/links). Uppgradera inte till `verified` utan Item-ID, acquisition datetime och geospatial kontroll mot ursprunglig polygon.
+
 ## Sentinel – historisk STAC-probe #7: rapport sparad och sökfilter under granskning (2026-12-07)
 
 Manuell körning [#47886494603](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47886494603) på `main` (commit `cefa442237ddce1b71ac62176d1b98d52eed96e3`) passerade både offline-test och metadata-probe. Efter PR #1088 finns nu hård kontroll av rapportfilen och artifact-uppladdningen fungerade. Artifact `sentinel-historical-stac-metadata` (ID `16089087397`) innehåller fem resultat.
