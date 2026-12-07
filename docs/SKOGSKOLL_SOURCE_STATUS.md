@@ -2035,3 +2035,22 @@ Implementationen söker CDSE STAC för hela UTC-dygnet 2016-07-21 i både Sentin
 PR:s offline-jobb passerade 5/5 tester. PR-körningen verifierar inte liveåtkomst. **Livekörning återstår** och kräver manuell dispatch med `confirm_polygon_intersects_probe=true`. Tills dess finns inga nya STAC-kandidater från denna metod och historiska referenser kvarstår `unresolved`.
 
 **Nästa steg:** kör det manuella workflowet efter separat godkännande och granska om resultatet är komplett (inte potentiellt trunkerat) innan geografiska kandidater bedöms.
+
+
+
+## Sentinel – 2016 legacyreferens: live spatial sökning komplett (2026-12-07)
+
+[Livekörning #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47919185957) av det manuella polygon-intersects-workflowet avslutades `completed/success`. Artifact [sentinel-2016-polygon-intersects](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47919185957/artifacts/16103999696) är `complete`, inte trunkerat. Sökningen använde originalpolygonen för Skogsstyrelsens OBJECTID `2624694` och datum 2016-07-21 utan MGRS-filter.
+
+| Collection | STAC Item | Grid | Acquisition UTC | Polygon täckt av footprint |
+|---|---|---|---|---:|
+| L1C | `S2A_MSIL1C_20160721T102032_N0500_R065_T34VDR_20231027T011245` | MGRS-34VDR | 2016-07-21 10:20:32.026 | ≈100 % |
+| L2A | `S2A_MSIL2A_20160721T102032_N0500_R065_T34VDR_20231027T221807` | MGRS-34VDR | 2016-07-21 10:20:32.026 | ≈100 % |
+
+Båda collections gav HTTP 200, en kandidat vardera och `possibly_truncated=false`. Skärningsarean var cirka 35 161,51 m², i praktiken hela originalpolygonen. L1C och L2A representerar samma acquisition och är inte två oberoende observationstillfällen.
+
+**Tolkning:** resultatet ger stark geografisk evidens för `MGRS-34VDR` som scen-footprint för den aktuella polygonen och visar att den tidigare `MGRS-33VWK`-kandidaten inte var geografiskt förenlig. Det bevisar inte vilken produktnivå eller vilket item Skogsstyrelsen faktiskt använde i sin historiska analys. Råreferensen `S2AT33VWKL1C160721102059MS` bevaras oförändrad; historisk referensstatus är fortsatt `unresolved`.
+
+Säkerhetsräknare: en källfeaturefråga, två STAC item-sökningar; noll asset-/quicklook-/rasteranrop, redirects, Azure writes och beständiga källskrivningar. Inga assets eller pixlar lästes.
+
+**Prioritering:** ingen ytterligare STAC-/rasterutredning nu. Återuppta endast om Skogsstyrelsens ursprungliga bildreferens eller en auktoritativ metodbeskrivning kan knyta legacyvärdet till ett bestämt Item-ID. Prioritera i stället fastighetsmatchningspiloten enligt aktuellt AI_HANDOVER.
