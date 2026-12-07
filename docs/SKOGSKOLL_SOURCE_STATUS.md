@@ -1857,3 +1857,14 @@ Offline-tester kontrollerar endpoint-allowlist, schemafält och att endast fem m
 PR [#1090](https://github.com/dahlinrobert-lgtm/Skog/pull/1090) är mergad i main (merge commit `cd33792d5fb3d7221e98ba2e2d6c54eb22897985`). Offline-tester, repo-test och customer UI-test passerade på PR-head. Det manuella jobbet `metadata-diagnostic` var `skipped`, enligt avsikt, eftersom PR-körningen inte var en bekräftad workflow_dispatch.
 
 Workflowet är aktivt i main, men livehämtning av queryables-scheman är ännu inte utförd/verifierad. Nästa steg är manuell dispatch med `confirm_metadata_diagnostic=true`, granskning av råa L1C/L2A queryables-JSON och rapportartifact. Därefter kan en separat datum-bred metadatafråga utformas med endast fält som respektive schema faktiskt exponerar. De fem historiska bildreferenserna kvarstår som `unresolved`.
+
+## 2026-12-07 – Sentinel: queryables-körning begränsad av HTTP 429; partiell diagnostik införs
+
+Manuell körning [#47888553408](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47888553408) misslyckades när Copernicus STAC returnerade HTTP 429 för Sentinel-2 L2A queryables. Offline-testerna passerade. Inget komplett artifact skapades eftersom den tidigare proben endast skrev rapport och rå JSON efter att samtliga fem GET-anrop avslutats.
+
+En separat PR-branch inför begränsade 429-återförsök (max två efter första försök), hantering av `Retry-After` med 30 sekunders tak, löpande skrivning av varje lyckat råsvar och rapport efter varje endpoint. Timeout och HTTP-fel registreras med sanerade felkategorier; övriga fasta endpoints behandlas ändå. Partiella resultat får inte förväxlas med komplett schema eller användas för att dra slutsatser om saknade fält.
+
+**Säkerhetsgräns oförändrad:** fem fasta GET-endpoints, inga redirects, item-sökningar, asset-/quicklook-/rasteranrop eller Azure-skrivningar. Ingen ny livekörning har gjorts. De fem historiska bildreferenserna är fortsatt `unresolved`.
+
+**Nästa steg:** verifiera PR-kontrollerna på exakt head SHA, mergea först därefter och kör sedan den manuella diagnostiken igen.
+
