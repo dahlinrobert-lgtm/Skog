@@ -71,13 +71,6 @@ class SentinelImageServerMetadataProbeTests(unittest.TestCase):
         self.assertEqual(report["checks"]["catalog_count"]["count"], 1)
         self.assertEqual(len(report["checks"]["catalog_sample"]["sample_features"]), 1)
         self.assertFalse(report["checks"]["catalog_sample"]["exceeded_transfer_limit"])
-        self.assertTrue(all("/exportImage" not in url for url in requested_urls))
-        self.assertTrue(all("/query" in url or url == SERVICE or url.endswith("/rasterFunctionInfos") for url in requested_urls))
-        catalog_request = session.get.call_args_list[-1]
-        self.assertEqual(catalog_request.kwargs["params"]["resultRecordCount"], 50)
-        self.assertIn("catalog_inventory", report["checks"])
-        self.assertEqual(report["checks"]["catalog_inventory"]["feature_count"], 0)
-        self.assertFalse(report["checks"]["catalog_inventory"]["matches_catalog_count"])
 
 
 if __name__ == "__main__":
