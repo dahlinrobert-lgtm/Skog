@@ -270,3 +270,17 @@ Arbetsgrenen `feat/read-only-forest-event-cadastral-matcher` innehåller en för
 - Standardtröskeln 0,01 m² är en teknisk analysparameter, inte en officiell tolerans. Matchning är endast rumslig evidens och fastställer inte äganderätt eller avverkning.
 
 **Status och grindar:** komponenten är read-only och saknar lagring/publicering. Syntetisk CI ska passera innan verkliga paket testas. Nästa test ska använda temporära Luleå-/Bodenpaket och ett avgränsat urval händelser; resultatet ska granskas innan eventuell integration i kundflödet. Rättighets-, retention- och kundvisningsbeslut är separata och påverkas inte av denna komponent.
+
+
+## 14. Read-only matchning av skogshändelser mot arealobjekt – mergad implementation
+
+PR [#1108](https://github.com/dahlinrobert-lgtm/Skog/pull/1108) är mergad i main (merge commit `349f11bb59242df5905d464c98ae29a955177066`). Komponenten `scripts/match_forest_events_to_cadastral_areas.py` är nu del av repot.
+
+- Indata är ett strukturellt validerat kommunpaket och GeoJSON med skogshändelser. GeoJSON tolkas som EPSG:4326 som standard och transformeras till EPSG:3006.
+- Endast `registerenhetsomradesyta` används som arealrepresentation. Automatisk kandidatmatchning begränsas till `objekttyp=fastighetsområde` med icke-tom `registerenhetsreferens`.
+- Samfälligheter, 3D, fiskeri, outrett, saknad referens och oklassificerad semantik exkluderas och redovisas separat.
+- En enda unik referens ger `matched`; flera referenser ger `multiple_matches_review` och samtliga kandidater bevaras; `boundary_touch_only`, `subthreshold_overlap_only` och `unmatched` skiljs åt.
+- Skärningsareal och andelar beräknas per källfeature. Källpolygoner unioneras eller dedupliceras inte. Ogiltiga geometrier stoppar körningen; automatisk reparation är förbjuden.
+- Standardtröskeln 0,01 m² är en teknisk analysparameter, inte en officiell tolerans. Matchning är endast rumslig evidens och fastställer inte äganderätt eller avverkning.
+
+PR-kontrollerna passerade (GeoPackage validation, customer UI och snapshot storage). Verklig matchning med aktuella Luleå-/Bodenpaket och händelsepolygoner återstår. Ingen beständig lagring eller kundvisning ingår; sådana beslut kräver separat rättighets- och retentionsbedömning.
