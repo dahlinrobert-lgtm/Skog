@@ -1,3 +1,11 @@
+## 2026-12-07 – Sentinel: historisk STAC-metadata-probe mergad
+
+PR [#1086](https://github.com/dahlinrobert-lgtm/Skog/pull/1086) är mergad i main (merge commit `1c1175d89181c1f8ac0abb2520f1a9c3fee5ded6`). Offline-testjobbet för proben passerade i PR-körning [#47881649090](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47881649090); live metadata-jobbet hoppades över enligt avsikt. Snapshot storage #47881648988 och Customer UI #47881648852 passerade på PR-head. Post-merge Customer UI #47881865374 och Snapshot storage #47881865063 pågår; Regional forest-change validation #47881865047 var köad vid kontrollen.
+
+Ingen live STAC-fråga har utförts. Nästa steg är manuell workflow-dispatch med confirm_metadata_probe=true efter att post-merge CI har verifierats. Ingen asset-/rasterhämtning, Azure-write eller pixelanalys har skett.
+
+---
+
 ## 2026-12-07 – Sentinel: historisk STAC-metadata-probe på PR-branch
 
 En separat metadata-probe och manuell workflow har lagts till på branch `feat/sentinel-historical-stac-metadata-probe`. Den söker de fem råa bildidentifierarna som ingår i fyra unika Gräsmyr-bildpar mot Copernicus STAC Sentinel-2 L1C/L2A, med datum-/tile-kandidatfilter. Den exkluderar assets och länkar i STAC-svaret, följer inte redirects och klassar träffar endast som candidate/ambiguous/unresolved. Ingen matchning blir automatiskt verifierad.
