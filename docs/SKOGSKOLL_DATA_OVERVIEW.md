@@ -1,3 +1,13 @@
+## Sentinel – historisk STAC-probe #7: rapport sparad och sökfilter under granskning (2026-12-07)
+
+Manuell körning [#47886494603](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47886494603) på `main` (commit `cefa442237ddce1b71ac62176d1b98d52eed96e3`) passerade både offline-test och metadata-probe. Efter PR #1088 finns nu hård kontroll av rapportfilen och artifact-uppladdningen fungerade. Artifact `sentinel-historical-stac-metadata` (ID `16089087397`) innehåller fem resultat.
+
+Samtliga fem referenser gav HTTP 200 men noll STAC Items med den befintliga kombinationen datum och `s2:mgrs_tile` i L1C/L2A. De förblir `unresolved`; detta visar inte att observationerna saknas. CDSE anger collection-specifika queryables och dokumentationsunderlag identifierar `grid:code` som ett tile-relaterat fält. Det faktiska queryables-schemat för de två collection-endpoints är ännu inte direkt verifierat. Nästa test ska därför först registrera dessa scheman och sedan jämföra datum-bred sökning mot ett schema-verifierat tile-filter.
+
+Rapportens skyddsräknare är alla noll: inga asset-länkar följdes, inga asset-/quicklook-/rasteranrop och inga Azure-skrivningar. Ingen pixelhämtning, analys, modellträning eller kundvisning har skett. Råreferenser och ursprungliga bildpar bevaras oförändrade.
+
+---
+
 ## Sentinel – historisk STAC-metadata-probe mergad (2026-12-07)
 
 PR #1086 är mergad i main (merge commit 1c1175d89181c1f8ac0abb2520f1a9c3fee5ded6). Offline-testjobbet passerade i PR-run #47881649090. Det separata live metadata-jobbet var skipped, vilket är avsiktligt: PR-körningar får inte göra live STAC-frågor. Snapshot storage och Customer UI passerade på PR-head; motsvarande post-merge-körningar pågår vid senaste kontroll.

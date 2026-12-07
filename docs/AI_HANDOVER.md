@@ -1,3 +1,14 @@
+## 2026-12-07 – Sentinel: live historisk STAC-metadata-probe #7 verifierad; filtergranskning pågår
+
+- PR [#1088](https://github.com/dahlinrobert-lgtm/Skog/pull/1088) är mergad i `main` (merge commit `cefa442237ddce1b71ac62176d1b98d52eed96e3`). Den korrigerar artifact-sökvägen, gör saknad rapport till hårt fel och validerar fem referensposter samt nollvärden för asset-/raster-/Azure-räknare.
+- Manuell livekörning [#47886494603](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47886494603) på `main` passerade. Både `offline-tests` och `metadata-probe` är success; validering och uppladdning av artifact passerade.
+- Artifact `sentinel-historical-stac-metadata` (ID `16089087397`, 1 058 byte) är hämtad och innehållet granskat. Rapporten innehåller fem unika råreferenser; samtliga fick HTTP 200 men noll träffar i de använda datums-/tile-frågorna över L1C/L2A. Samtliga fem kvarstår därför som `unresolved`, inte som belägg för frånvarande scener.
+- Säkerhetsräknare i rapporten: `asset_links_followed=0`, `asset_get_requests=0`, `quicklook_requests=0`, `raster_requests=0`, `azure_writes=0`. Ingen pixelhämtning eller kundvisning.
+- Repo-kodkontrollen visar att sökningen fortfarande använder `query: {"s2:mgrs_tile": {"eq": tile}}`. CDSE:s aktuella dokumentation anger att queryables är kollektionsspecifika och visar `grid:code` som ett centralt Sentinel-2 tile-attribut. Officiell docs har dessutom direkt Item-ID-läsning när ett exakt ID är känt. Det är ännu inte live-verifierat om `s2:mgrs_tile` är queryable i de två använda kollektionerna; webbläsarverktyget kunde inte läsa själva schema-endpointen.
+- **Nästa konkreta steg:** skapa en separat read-only metadata-diagnostik som hämtar/registrerar L1C- och L2A-queryables samt collection metadata, och jämför ett datum-brett sökresultat med tile-filtrering via det schema-verifierade fältet (t.ex. `grid:code` endast om det finns i respektive schema). Hämta inga assets/quicklooks/raster. Behåll råreferenser och tidigare rapport orörda; ingen status får uppgraderas till `verified` utan full Item-ID-, acquisition-time- och geospatial kontroll.
+
+---
+
 ## 2026-12-07 – Sentinel: historisk STAC-metadata-probe mergad
 
 - PR [#1086](https://github.com/dahlinrobert-lgtm/Skog/pull/1086) är mergad i main, merge commit `1c1175d89181c1f8ac0abb2520f1a9c3fee5ded6`.
