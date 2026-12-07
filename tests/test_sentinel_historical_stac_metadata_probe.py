@@ -70,6 +70,7 @@ class HistoricalStacMetadataProbeTests(unittest.TestCase):
         self.assertEqual(args[0], probe.STAC_SEARCH)
         self.assertFalse(kwargs["allow_redirects"])
         self.assertEqual(kwargs["json"]["query"]["s2:mgrs_tile"]["eq"], "34VDR")
+        self.assertEqual(kwargs["json"]["fields"]["exclude"], ["assets", "links"])
         self.assertEqual(
             kwargs["json"]["datetime"],
             "2017-07-01T00:00:00Z/2017-07-02T00:00:00Z",
