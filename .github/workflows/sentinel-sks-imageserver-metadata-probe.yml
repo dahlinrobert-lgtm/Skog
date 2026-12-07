@@ -1,0 +1,44 @@
+name: Sentinel – Skogsstyrelsen ImageServer metadata probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/probe_sentinel_sks_imageserver_metadata.py"
+      - ".github/workflows/sentinel-sks-imageserver-metadata-probe.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-sks-imageserver-metadata-probe
+  cancel-in-progress: false
+
+jobs:
+  metadata-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SKOGSSTYRELSEN_GEODATA_USERNAME: ${{ secrets.SKOGSSTYRELSEN_GEODATA_USERNAME }}
+      SKOGSSTYRELSEN_GEODATA_PASSWORD: ${{ secrets.SKOGSSTYRELSEN_GEODATA_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP client
+        run: python -m pip install --upgrade pip requests
+      - name: Run metadata-probe unit tests
+        run: python -m unittest discover -s tests -p 'test_sentinel_sks_imageserver_metadata_probe.py'
+      - name: Read service and catalog metadata only
+        run: |
+          python scripts/probe_sentinel_sks_imageserver_metadata.py \
+            --output "$RUNNER_TEMP/sentinel-imageserver-metadata-report.json"
+      - name: Upload metadata report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-sks-imageserver-metadata
+          path: ${{ runner.temp }}/sentinel-imageserver-metadata-report.json
+          if-no-files-found: warn
+          retention-days: 30
