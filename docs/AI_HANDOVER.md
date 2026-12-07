@@ -3,7 +3,7 @@
 - PR-branch `feat/sentinel-historical-stac-metadata-probe` innehåller en separat read-only-probe för de fem unika råa bildidentifierarna i de fyra Gräsmyr-bildparen.
 - Proben parsar explicita datum-/tile-mönster, bevarar råvärden och söker CDSE STAC L1C/L2A med datum och `s2:mgrs_tile`.
 - STAC-svaret exkluderar `assets` och `links`; redirects följs inte. Endast whitelistad item-metadata sparas. En träff är endast `candidate`, flera/trunkerade `ambiguous`, noll `unresolved`. Ingen automatisk `verified`.
-- Manuell workflow-dispatch kräver `confirm_metadata_probe=true`; offline-tester körs före nätverksanrop.
+- Pull request kör endast offline-tester. Manuell workflow-dispatch kräver `confirm_metadata_probe=true`; offline-tester körs före nätverksanrop.
 - **Status:** PR/CI ej ännu verifierad och ingen live STAC-körning har startats. Ingen asset-GET, quicklook, raster, Azure-write, pixelanalys eller kundvisning.
 - **Nästa steg:** granska PR och CI. Efter merge startas workflow manuellt med explicit bekräftelse; granska artifactens kandidater och queryable-fält innan någon spatial matchning godkänns.
 
