@@ -1,12 +1,15 @@
-## 2026-12-07 – Read-only fastighetsmatchare implementerad på PR-gren
+## 2026-12-07 – Read-only fastighetsmatchare mergad och CI-verifierad (PR #1108)
 
-- `scripts/match_forest_events_to_cadastral_areas.py` läser endast `registerenhetsomradesyta` från ett strukturellt validerat GeoPackage och utför exakt polygonöverlapp i EPSG:3006 mot skogliga GeoJSON-händelser.
+- PR [#1108](https://github.com/dahlinrobert-lgtm/Skog/pull/1108) är mergad i `main`, merge commit [`349f11bb59242df5905d464c98ae29a955177066`](https://github.com/dahlinrobert-lgtm/Skog/commit/349f11bb59242df5905d464c98ae29a955177066).
+- `scripts/match_forest_events_to_cadastral_areas.py` läser endast `registerenhetsomradesyta` från ett strukturellt validerat GeoPackage och utför polygonöverlapp i EPSG:3006 mot skogliga GeoJSON-händelser.
 - Endast konventionella `fastighetsområde` med `registerenhetsreferens` är automatiskt matchningsbara. Samfällighet, 3D, fiskeri, outrett, nullreferens och okänd semantik exkluderas. Flera referenser redovisas som `multiple_matches_review` och ingen fastighet väljs automatiskt.
-- Modulens resultat är kandidatrelationer, inte juridisk fastighetsbestämning eller bevis för utförd avverkning. 0,01 m² är en konfigurerbar analyströskel, inte en officiell tolerans.
-- Syntetiska tester och riktad GitHub Actions-körning är tillagda i PR-grenen. CI-resultat och verklig datakörning är ännu ej verifierade.
-- Ingen data importeras, lagras beständigt, skrivs till Azure eller visas för kund.
+- Resultat skiljer `matched`, `multiple_matches_review`, `boundary_touch_only`, `subthreshold_overlap_only` och `unmatched`. 0,01 m² är en konfigurerbar analyströskel, inte officiell tolerans.
+- PR-kontrollerna passerade: Lantmäteriet GeoPackage validation tests [#47916088831](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916088831), customer UI tests [#47916088649](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916088649), Snapshot storage tests [#47916088626](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916088626), alla `completed/success`.
+- **Ej verifierat:** ingen verklig skogshändelse har ännu matchats. Ingen data lagras beständigt, skrivs till Azure eller visas för kund.
+- **Nästa steg:** avgränsad temporär read-only-pilot med Luleå 2580, Boden 2582 och ett litet urval verkliga händelsepolygoner. Mät matchningsgrad och tvetydighet innan integration i kundflödet.
 
 ---
+
 
 ## 2026-12-07 – Lantmäteriet: geometrisk QA liveverifierad i tvåkommunerspilot (#5)
 

@@ -1,14 +1,16 @@
-## 2026-12-07 – Read-only matchning mellan skogshändelser och fastighetsarealer
+## 2026-12-07 – Read-only matchning mellan skogshändelser och fastighetsarealer (PR #1108 mergad)
 
-- Ny modul `scripts/match_forest_events_to_cadastral_areas.py` och syntetisk testmodul `tests/test_match_forest_events_to_cadastral_areas.py` har lagts till på arbetsgrenen `feat/read-only-forest-event-cadastral-matcher`.
-- Modulen läser `registerenhetsomradesyta` från ett strukturellt validerat kommunpaket och matchar skogliga GeoJSON-polygoner mot källpolygonerna i EPSG:3006. RFC 7946 GeoJSON antas vara EPSG:4326 om inget annat anges.
+- PR [#1108](https://github.com/dahlinrobert-lgtm/Skog/pull/1108) är mergad i `main` 2026-12-07 20:52 UTC. Merge commit: [`349f11bb59242df5905d464c98ae29a955177066`](https://github.com/dahlinrobert-lgtm/Skog/commit/349f11bb59242df5905d464c98ae29a955177066).
+- Ny modul `scripts/match_forest_events_to_cadastral_areas.py` och syntetisk testmodul `tests/test_match_forest_events_to_cadastral_areas.py` finns nu på main. Modulen läser `registerenhetsomradesyta` från strukturellt validerat kommunpaket och matchar skogliga GeoJSON-polygoner mot källpolygonerna i EPSG:3006. RFC 7946 GeoJSON antas vara EPSG:4326 om inget annat anges.
 - Automatisk kandidatmatchning begränsas till `objekttyp=fastighetsområde` med icke-tom `registerenhetsreferens`. Samfälligheter, 3D, fiskeri, outrett, saknad referens och oklassificerade objekt exkluderas och redovisas separat. Flera registerenhetsreferenser markeras `multiple_matches_review`; ingen vinnare väljs.
-- Resultatstatusar: `matched`, `multiple_matches_review`, `boundary_touch_only`, `unmatched`. Överlapp redovisas per källfeature med areal och andelar; inga geometrier unioneras, repareras, förenklas eller dedupliceras.
+- Utfall skiljer `matched`, `multiple_matches_review`, `boundary_touch_only`, `subthreshold_overlap_only` och `unmatched`. Överlapp redovisas per källfeature med areal och andelar; inga geometrier unioneras, repareras, förenklas eller dedupliceras.
 - Standardtröskeln 0,01 m² är endast en analysparameter, inte officiell tolerans. Matchning bevisar inte äganderätt eller att avverkning utförts.
-- CI-workflow och QA-beroenden har uppdaterats för att köra testmodulen. **Verifiering återstår:** PR-kontrollerna har ännu inte körts; ingen verklig kommunfil eller verklig skogshändelse har matchats. Ingen Azure-write, beständig lagring eller kundpublicering sker.
-- **Nästa steg:** kör PR-CI, åtgärda eventuella fel och därefter kör ett separat read-only-test med temporära Luleå/Boden-paket och ett begränsat urval verkliga händelsepolygoner. Redovisa träffar/tvetydigheter/ej matchade utan att spara källdata eller publicera kunddata.
+- PR-kontrollerna passerade: [Lantmäteriet GeoPackage validation tests #147](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916088831), [Skogskoll customer UI tests #1229](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916088649) och [Snapshot storage tests #926](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47916088626) avslutades alla `completed/success`. GeoPackage-testjobbet installerade QA-beroenden och körde den utökade syntetiska testsviten.
+- **Ej verifierat ännu:** ingen verklig kommunfil eller verklig skogshändelse har matchats med den nya motorn. Ingen Azure-write, beständig lagring eller kundpublicering sker.
+- **Nästa konkreta steg:** genomför en avgränsad read-only-matchning med temporära Luleå (2580) och Boden (2582)-paket och ett litet urval verkliga händelsepolygoner. Redovisa antal träffar, flera referenser, gränskontakter, under-tröskel-överlapp och ej matchade. Jämför gärna med befintlig punktbaserad resolver. Rensa temporära källpaket efter körningen; inga resultat går till kundflödet innan kvalitet, rättigheter och produktnytta bedömts.
 
 ---
+
 
 ## 2026-12-07 – Lantmäteriet: geometrisk QA liveverifierad i tvåkommunerspilot (#5)
 

@@ -1,3 +1,15 @@
+## 2026-12-07 – Read-only matchningskomponent mergad (PR #1108)
+
+- PR [#1108](https://github.com/dahlinrobert-lgtm/Skog/pull/1108) är mergad i `main` (merge commit `349f11bb59242df5905d464c98ae29a955177066`).
+- Händelsegeometrier (GeoJSON; standard EPSG:4326) transformeras till EPSG:3006 och jämförs med `registerenhetsomradesyta`.
+- Varje matchning behåller källkommun, ZIP-SHA-256, lager, FID, `objektidentitet` och `registerenhetsreferens`. Flera källpolygoner slås inte ihop.
+- Endast `fastighetsområde` med referens ingår som automatisk kandidat. Semantiska specialfall exkluderas och räknas separat. Utfall: `matched`, `multiple_matches_review`, `boundary_touch_only`, `subthreshold_overlap_only` och `unmatched`.
+- 0,01 m² är en arbetsparameter för att sortera bort obetydliga skärningar; den får inte beskrivas som Lantmäteriets tolerans.
+- PR-CI passerade för Lantmäteriet GeoPackage validation, customer UI och snapshot storage. Verklig matchning återstår. Inga beständiga data eller kundhändelser skapas.
+- Nästa steg är en avgränsad temporär pilot med Luleå/Boden och ett begränsat urval verkliga skogshändelser; mät matchningsgrad och tvetydighet före beslut om kundintegration.
+
+---
+
 ## 2026-12-07 – Ny read-only matchningskomponent (på PR-gren)
 
 - Händelsegeometrier (GeoJSON; standard EPSG:4326) transformeras till EPSG:3006 och jämförs med `registerenhetsomradesyta`.
