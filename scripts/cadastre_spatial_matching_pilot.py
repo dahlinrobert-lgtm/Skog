@@ -77,8 +77,8 @@ def build_aggregate_report(match_report: dict[str, Any], events: list[dict[str, 
             if int(count) > 0:
                 events_with_special[safe_category] += 1
 
-    if sum(counts.values()) != EXPECTED_EVENT_COUNT:
-        raise RuntimeError("aggregate status counts do not reconcile to the baseline event count")
+    if sum(counts.values()) != len(events):
+        raise RuntimeError("aggregate status counts do not reconcile to the supplied event count")
 
     return {
         "status": "complete",
@@ -136,6 +136,8 @@ def run_spatial_pilot() -> dict[str, Any]:
         raise RuntimeError("both approved municipal packages were not processed")
     match_report = match_event_features(events, parcel_records, event_crs="EPSG:4326")
     aggregate = build_aggregate_report(match_report, events)
+    if aggregate["event_count"] != EXPECTED_EVENT_COUNT:
+        raise RuntimeError("spatial pilot did not match the complete approved event baseline")
     aggregate["source_snapshot_id"] = EXPECTED_SNAPSHOT_ID
     aggregate["source_event_counts"] = EXPECTED_MUNICIPALITY_COUNTS
     aggregate["municipalities"] = {
