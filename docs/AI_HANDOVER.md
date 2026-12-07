@@ -1,3 +1,18 @@
+## 2026-12-07 – Lantmäteriet tvåkommunerspilot livekörd (#4)
+
+- Manuell workflow [Lantmäteriet confirmed two-municipality read-only pilot #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47895316699) kördes på `main` via `workflow_dispatch` med uttrycklig `confirm_download=true`. Run ID `47895316699`, head commit `0ea08cc93d129d524c02db62a20ac6ce73440aa6`, avslutad `completed/success` 2026-12-07 18:52 UTC. Ett jobb `bounded-read-only-download` och samtliga steg passerade.
+- Runnerns säkra rapport hade status `complete_read_only_ephemeral_validation`; inventeringen omfattade exakt kommun 2580 (Luleå) och 2582 (Boden). Båda paketen hämtades och validerades i tillfällig katalog.
+- Luleå: 28 042 797 byte, lokal SHA-256 `fec9b3c66d5ffd2338ca679c1190f33440c181812fc149c3b6d2bf98c3e36d41`, 7 lager, 208 945 rader totalt, SQLite integrity `ok`, status `complete`.
+- Boden: 16 967 307 byte, lokal SHA-256 `4a213d02ca3bc10fb8e0d6bb0147ae943a70e940e52b617a7ded88c01ba04626`, 7 lager, 113 839 rader totalt, SQLite integrity `ok`, status `complete`.
+- Båda paketen har samma sju lagernamn och SRS ID 3006 för de geografiska lagren. Relationstabellen för `outrettomradesinformation` rapporterar 0 orphan-info och 0 unlinked polygons i båda kommunerna. Källans SHA-256 saknades i STAC-metadata för båda paketen; rapporten innehåller därför lokalt beräknade hashvärden men ingen källjämförelse.
+- Viktig QA-avgränsning: `geometry_validity_checked=false` för båda paketen. Körningen verifierade GeoPackage/SQLite-struktur, lagerinventering, feature counts, SRS och relationssummering, men inte topologisk/geometrisk giltighet. `import_performed=false` och `publication_performed=false`.
+- Skyddsräknare: `persistent_files=0`, `azure_writes=0`, `active_versions_changed=0`, `asset_urls_logged=0`. Inga Actions artifacts skapades. Tillfälliga paket låg i `TemporaryDirectory` och katalogen rensades vid avslut.
+- Detta är en lyckad teknisk GET-/QA-pilot för den godkända produkten Fastighetsindelning Nedladdning, vektor, och de två avgränsade kommunerna. Det innebär inte automatiskt godkännande av permanent retention, historiskt rådataarkiv, OAPIF, vidareexport eller kundpublicering. Fortsätt skilja åtkomst, bearbetning, lagring och kundvisning.
+
+**Nästa konkreta steg:** genomför separat geometrisk/topologisk QA av de två kommunernas källpaket på en kontrollerad arbetskopia, med originalfilerna oförändrade. Därefter dokumentera eventuell härledd normalisering och gör ett separat rättighets-/retentionsbeslut innan någon beständig lagring eller kundvisning övervägs.
+
+---
+
 ## 2026-12-07 – Sentinel: grid-code metadatajämförelse livekörd (#2)
 
 - PR [#1098](https://github.com/dahlinrobert-lgtm/Skog/pull/1098) är mergad i `main`, merge commit `8002c53c140733b96ca053a9ffd28f833577f01f`.
