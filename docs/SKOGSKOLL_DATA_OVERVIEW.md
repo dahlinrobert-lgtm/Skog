@@ -5641,3 +5641,20 @@ PR [#1113](https://github.com/dahlinrobert-lgtm/Skog/pull/1113) är mergad i mai
 Offline-CI passerade 5/5 tester. Livefrågan har inte körts och inga nya kandidater/artifacts finns ännu. Resultatgränsen 100 markeras som potentiellt trunkerad. En träff är endast en geografisk kandidat, inte bevis för att Skogsstyrelsen använde just det Item:et. Ingen historisk referensstatus ändras automatiskt; originaldata bevaras. Workflowet är manuellt och kräver `confirm_polygon_intersects_probe=true`.
 
 **Nästa steg:** manuell livekörning och artifactgranskning. Om svaret är komplett, jämför Item-ID, acquisition datetime och geometri mot originalpolygonen och ursprunglig registerpost. Inga assets/raster eller Azure writes.
+
+
+
+## Sentinel – 2016 polygonbaserad STAC-sökning, liveutfall (2026-12-07)
+
+Livekörning [#47919185957](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47919185957) av den avgränsade 2016-proben avslutades `completed/success`. Artifact [16103999696](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47919185957/artifacts/16103999696) har rapportstatus `complete`, exakt en kandidat i vardera collection och ingen trunkering.
+
+Sökningen använde Skogsstyrelsens originalpolygon OBJECTID `2624694` och `Forebild=S2AT33VWKL1C160721102059MS` som källkontroll, men inte den extraherade tile-koden som STAC-filter. För UTC-datumet 2016-07-21 returnerade CDSE:
+
+- L1C: `S2A_MSIL1C_20160721T102032_N0500_R065_T34VDR_20231027T011245`, `MGRS-34VDR`.
+- L2A: `S2A_MSIL2A_20160721T102032_N0500_R065_T34VDR_20231027T221807`, `MGRS-34VDR`.
+
+Båda har acquisition `2016-07-21T10:20:32.026Z` och footprint som täcker cirka 100 % av originalpolygonen (intersection cirka 35 161,51 m²). L1C och L2A är produktnivåer från samma acquisition, inte oberoende tidsobservationer.
+
+**Evidensgräns:** den polygonbaserade sökningen visar en stark geografisk kandidat på `34VDR` och motsäger den tidigare geografiskt oförenliga `33VWK`-footprinten. Den visar inte att Skogsstyrelsen använde just L1C- eller L2A-itemet eller att rasterpixlarna faktiskt användes i analysen. Bevara legacy-ID exakt och låt status för historisk bildreferens vara `unresolved`.
+
+Säkerhet: 1 source feature query, 2 STAC item-search requests; 0 asset links followed, 0 asset GET, 0 quicklook, 0 raster, 0 redirects, 0 Azure writes, 0 persistent source writes. Nästa steg är inte mer STAC-probing eller rasterhämtning; prioritera kopplingen mellan verkliga skogshändelsepolygoner och fastighetsarealer. Återuppta legacy-ID-utredningen endast om direkt källproveniens blir tillgänglig.
