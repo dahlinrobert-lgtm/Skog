@@ -1,3 +1,11 @@
+Skogsstyrelsens separata produkt **Årliga förändringsbilder** innehåller årsvisa differenser för Röd (10 m), SWIR1 (20 m) och NDVI (10 m), med metadata om före-/efterbild samt fälten `ImageDate`, `Mission`, `GridRef` och `Instrument`. Den kan ge en historisk benchmark och spårbarhet till ursprungliga satellitscener, men är 8-bitarskomprimerad och årsvis. Den ska inte antas vara samma bildpar som `Forebild`/`Efterbild` i Utförda avverkningar utan verifierad ID-/datum-/tile-matchning. Skogsstyrelsens REST-översikt listar även ett separat API för molninformation i Sentinel-2.
+## 2026-12-07 – Sentinel: tillgängliga bildmetoder och nuläge
+
+Den befintliga Sentinel-integrationen i main är katalog-/metadataåtkomst, inte pixelbaserad bildanalys. `scripts/monitor.py` frågar Copernicus STAC för Sentinel-1 GRD och Sentinel-2 L2A. `data/scene_index.json` innehåller 400 scenposter (200 per collection; acquisition dates 2026-04-15–2026-11-30). Inga rastermått eller modellprediktioner skapas av denna kod.
+
+Skogsstyrelsens Satellitdata 2.0 är en relevant metodreferens: den publicerade tekniska specifikationen anger 10 m RED/NIR/SWIR1, metadataindex, molnmask, NDVI och förändringsanalys mellan två bildobjekt med SWIR1, RED eller NDVI. Årsredovisningen 2023 redovisar att AI inte gav större fördelar än traditionella metoder för avverkningsdetektion i deras försök, men kan vara användbart för gallring. AI-underlaget omfattade flera bildtyper; detta ska inte blandas ihop med den separata satellitbaserade Utförda avverkningar-produkten.
+
+Flygbilds-/ortofototillgång, bilddatum, historiska versioner och kommersiella tränings-/visningsrättigheter är inte verifierade i repot. Se `docs/SENTINEL_IMAGE_METHOD_INVENTORY_2026-12-07.md` för metodmatris, källor och nästa steg. Ingen bildhämtning eller modellträning utförd.
 ## 2026-12-07 – Lantmäteriet: diagnostik för tvåkommunerspiloten
 
 Den separata pilotrunnern får nu på en arbetsbranch säker fasdiagnostik för HTTP-fel: STAC-inventering, asset-hämtning respektive GeoPackage-validering. Utdatan begränsas till fas, numerisk HTTP-status och kommun-ID när det är relevant. Råa HTTP-undantag, URL:er, headers, body och signerade parametrar exponeras inte. Fel ger fortsatt fail-closed och nedladdade filer ligger endast i temporärkatalog.

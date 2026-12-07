@@ -1,3 +1,15 @@
+- Separat produkt **Årliga förändringsbilder** har verifierad produktbeskrivning med år-till-år-differenser för Röd, SWIR1 och NDVI samt metadata `ImageDate`, `Mission`, `GridRef`, `Instrument`. Den är en relevant historisk benchmark och möjlig scenmetadataingång; den är inte bevisat kopplad till `Forebild`/`Efterbild`.
+- Skogsstyrelsens REST-översikt (senast uppdaterad 2026-12-04 enligt sidan) listar ett separat API för molninformation i Sentinel-2. API:ets endpoint/schema och användningsvillkor behöver inventeras.
+## 2026-12-07 – Sentinel: metod- och datakällsinventering för bildtolkning
+
+Read-only granskning av main och publicerad källdokumentation:
+- Copernicus STAC är redan ansluten i `scripts/monitor.py` för `sentinel-1-grd` och `sentinel-2-l2a`. Den sparar scenmetadata, inte raster/pixelmått.
+- `data/scene_index.json` innehåller 400 poster, 200 per collection, med acquisition dates 2026-04-15–2026-11-30.
+- Ingen implementerad ortofoto-/flygbildsconnector eller tränad avverkningsklassificerare hittades i den riktade main-sökningen.
+- Skogsstyrelsens Satellitdata 2.0-specifikation beskriver 10 m RED/NIR/SWIR1, metadataindex, molnmask, NDVI och `Forandringsanalys` med valbara SWIR1/RED/NDVI. Live ArcGIS service JSON kunde inte hämtas via webbåtkomsten; aktuell servicekonfiguration och exakta tidsmetadata är därför ännu inte liveverifierade.
+- Skogsstyrelsens årsredovisning 2023 anger att AI-försök inte gav större fördelar än traditionell metod för avverkningsdetektion, men kan hjälpa för gallring. Detta är inte belägg för att Utförda avverkningar-lagret i sig bygger på AI/flygbilder.
+
+Metodförslag och experimentplan finns i `docs/SENTINEL_IMAGE_METHOD_INVENTORY_2026-12-07.md`. Ingen rasterhämtning, bildexport, pixelanalys, modellträning eller produktionsändring utfördes.
 ## 2026-12-07 – Lantmäteriet: säker HTTP-fasdiagnostik implementerad på PR-branch
 
 Kodändring på branch `fix/lantmateriet-pilot-safe-http-diagnostics` skiljer nu mellan HTTP-fel i STAC-inventering, asset-GET och GeoPackage-validering. Loggen kan endast innehålla fast fasetikett, numerisk HTTP-statuskod och kommun-ID för asset-/valideringsfas. URL, query-parametrar, headers, svarskropp och rå exceptiontext skrivs inte ut. Fel ger fortsatt fail-closed. Temporärfiler hanteras fortsatt i `TemporaryDirectory`.
