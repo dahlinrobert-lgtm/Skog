@@ -120,7 +120,7 @@ class ForestEventCadastralMatcherTests(unittest.TestCase):
             min_intersection_area_m2=0.2,
         )
         self.assertTrue(result["threshold_is_analysis_parameter_not_official_tolerance"])
-        self.assertEqual(result["results"][0]["status"], "unmatched")
+        self.assertEqual(result["results"][0]["status"], "subthreshold_overlap_only")
 
 
 if __name__ == "__main__":
