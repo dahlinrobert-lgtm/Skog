@@ -123,6 +123,7 @@ def run_confirmed_pilot(
     *,
     request_json: Callable[[str], dict[str, Any]] | None = None,
     validator: Callable[[Path], dict[str, Any]] | None = None,
+    asset_opener: Any | None = None,
 ) -> dict[str, Any]:
     if request_json is None:
         request_json = make_requester()
@@ -154,7 +155,7 @@ def run_confirmed_pilot(
     if [entry["municipality_code"] for entry in plan] != SELECTED_CODES:
         raise RuntimeError("fresh STAC plan did not contain exactly the two approved pilot municipalities")
 
-    opener = _build_asset_opener()
+    opener = asset_opener if asset_opener is not None else _build_asset_opener()
     with tempfile.TemporaryDirectory(prefix="skog-lm-pilot-") as temp:
         destination = Path(temp)
         summaries = []
