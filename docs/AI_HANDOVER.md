@@ -5929,3 +5929,11 @@ PR #1015 (retry vid transient pager HTTP 5xx) är mergad. Den tidigare antecknin
 - Utförd-avverkning-lagret har bland annat Avvdatum, KallaDatum, Forebild och Efterbild; datumsemantik och matchning måste valideras innan det används som referensfacit.
 - Första pilotförslag: cirka fem polygoner ur de 20 topologiskt giltiga testpolygonerna. Först read-only STAC-inventering; ingen rasterhämtning, Azure-write, produktionslarm eller kundvisning.
 - Nästa steg: granska/mergea metod-PR:n; verifiera anmälningsdatumets relation till bekräftelsedatum och utförd-lagrets datumsemantik; därefter skapa ett versionsmärkt fempolygoners STAC-inventory-underlag.
+
+## 2026-12-07 – Sentinel: premiumkoncept för åtgärdsbevakning
+
+Ett produktförslag har dokumenterats i `docs/SENTINEL_PREMIUM_ACTION_MONITORING_CONCEPT_2026-12-07.md`: en framtida abonnemangs- och behörighetsstyrd analystjänst för förändringsbevakning av planerade avverkningar, samrådsåtgärder och naturvårdsåtgärder. Konceptet föreslår gemensamma lager för åtgärder, observationer, versionsmärkta analyser och händelser samt premiumfunktioner som polygonbevakning, tidslinje, förändringskartor, förklarbara resultat och notifieringar.
+
+Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad förändring; teknisk åtkomst hålls åtskild från kommersiell bearbetning och kundvisning; källvillkor ska bedömas per källa. Förslaget är inte implementation eller rättighetsgodkännande. Ingen pixelhämtning, Azure-write, betalvägg, kundvisning eller produktionslarm aktiveras av dokumentet.
+
+**Nästa steg:** verifiera PR #1077:s testkörning, slutför därefter read-only inventeringen av Skogsstyrelsens ImageServer-katalog och välj referensområden för metodjämförelsen. Inventera samråds- och naturvårdskällor separat först efter att bildanalysens grund är verifierad.
