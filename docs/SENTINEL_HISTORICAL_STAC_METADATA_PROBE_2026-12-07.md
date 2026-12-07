@@ -19,7 +19,7 @@ Slå upp de fem unika råa bildidentifierarna som ingår i de fyra historiska Fo
 
 ## Körning och skydd
 
-Workflow .github/workflows/sentinel-historical-stac-metadata-probe.yml är endast workflow_dispatch och kräver confirm_metadata_probe=true. Offline-enhetstester körs före nätverkssteget. Artefakten sparas i 30 dagar.
+Workflow .github/workflows/sentinel-historical-stac-metadata-probe.yml kör offline-tester på pull_request. Det separata metadata-jobbet körs endast via workflow_dispatch och kräver confirm_metadata_probe=true. Offline-enhetstester körs före nätverkssteget. Artefakten sparas i 30 dagar.
 
 Proben gör endast POST-anrop till den fasta STAC-search-endpointen. Den hämtar inte assetfiler, quicklooks eller raster och skriver inte till Azure. Rapporterar explicit noll asset-GET, quicklook-request, raster-request och Azure-write.
 
