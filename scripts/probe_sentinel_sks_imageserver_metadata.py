@@ -2,7 +2,7 @@
 """Read-only metadata probe for Skogsstyrelsen Satellitdata 2.0 ImageServer.
 
 This probe reads service metadata, raster-function metadata and a bounded
-catalog sample/count. It never calls exportImage or downloads raster pixels.
+catalog sample/count. It never calls exportImage or downloads raster pixels.\n\nThe catalog request is limited to one metadata page (10 rows maximum).
 """
 from __future__ import annotations
 
