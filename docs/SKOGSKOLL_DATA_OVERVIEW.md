@@ -1,3 +1,9 @@
+## 2026-12-07 – Lantmäteriet: nästa bekräftade tvåkommunerspilot
+
+Diagnostikändringen i PR #1070 och dokumentationsuppföljningen i PR #1074 är mergade. Riktade Lantmäteriet GeoPackage validation tests #134 ([run 47715622855](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47715622855)) passerade. Snapshot storage #885, customer UI #1163 och regional forest-change monitoring #719 har också verifierats som success.
+
+Nästa steg är en manuellt startad engångskörning av `.github/workflows/lantmateriet-confirmed-two-municipality-download.yml` med `confirm_download=true`. Den omfattar endast Luleå (2580) och Boden (2582), fresh STAC-inventering, begränsad asset-GET från allowlistad host och temporär GeoPackage-QA. Inga artifacts, Azure-skrivningar, beständiga filer, importer eller kundpubliceringar ingår. Användaren har godkänt pilotsteget, men körningen har ännu inte startats eftersom tillgänglig GitHub-anslutning saknar workflow-dispatch-funktion.
+
 ## 2026-12-07 – Lantmäteriet: säker pilotdiagnostik mergad
 
 PR [#1070](https://github.com/dahlinrobert-lgtm/Skog/pull/1070) är mergad i `main` (merge commit [df2ac8e](https://github.com/dahlinrobert-lgtm/Skog/commit/df2ac8e19060ce47a9d57239a71aeba4b62e1072)). Pilotrunnern kan skilja HTTP-fel i STAC-inventering, asset-hämtning och GeoPackage-validering. Säker utdata begränsas till fas, HTTP-statuskod och kommun-ID när det är relevant. Råa undantagsdetaljer, URL:er, headers, svarsinnehåll och signerade parametrar loggas inte. Fail-closed och temporär hantering bibehålls.
