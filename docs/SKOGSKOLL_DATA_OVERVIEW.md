@@ -5432,3 +5432,10 @@ En separat PR-branch `feat/sentinel-stac-queryables-diagnostic` innehåller en m
 Proben gör inga item-sökningar och läser inte assets, thumbnails, quicklooks eller raster. Inga Azure-skrivningar eller pixelanalyser görs. Workflowet är manuellt och kräver `confirm_metadata_diagnostic=true`; offline-säkerhetstester körs först.
 
 **Status:** kod och workflow skapade på PR-branch; CI och live schemahämtning återstår. Inga queryables-fält är ännu verifierade från live-schema. Historiska bildreferenser förblir `unresolved` tills oberoende Item-ID-, tids- och geospatial verifiering är klar.
+
+
+## Sentinel – queryables-diagnostik mergad (2026-12-07)
+
+PR [#1090](https://github.com/dahlinrobert-lgtm/Skog/pull/1090) är mergad i main, merge commit `cd33792d5fb3d7221e98ba2e2d6c54eb22897985`. Offline-tester och övriga PR-kontroller `test` samt `customer-ui-tests` passerade. Det manuella nätverksjobbet var `skipped` under PR-körningen, vilket är avsiktligt. Workflowet är nu aktivt i main.
+
+Live queryables-schema har ännu inte hämtats. Nästa steg är att starta det manuella workflowet med `confirm_metadata_diagnostic=true` och granska dess råa metadata-JSON samt rapportartifact. Fältförekomst ska bedömas separat för L1C och L2A. Ingen item-sökning, asset-/rasterhämtning eller Azure-skrivning har utförts av PR-kontrollerna. Historiska bildreferenser är fortsatt `unresolved`.
