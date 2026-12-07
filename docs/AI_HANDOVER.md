@@ -1,3 +1,9 @@
+## 2026-12-07 – Lantmäteriet: kompletterad testinjektion efter CI #136/#901
+
+- CI på PR #1082:s tidigare head `a95b6f40583cbba6f2e6a5a5f5ca67bf58999bf9` visade att de fyra asset-HTTP-deltesten (401/403/429/500) fortfarande anropade `run_confirmed_pilot()` utan `asset_opener`. De stoppades därför av credential-kontrollen innan mockad HTTPError nåddes. Samma fel gav GeoPackage validation #136 och Snapshot storage #901; Customer UI #1178 passerade.
+- Testanropet har nu kompletterats med inert `asset_opener=object()`, i linje med övriga offline-tester. Produktionsvägen och credential-scope ändras inte av denna testkorrigering.
+- **Verifiering återstår:** nya PR-körningar för GeoPackage validation och Snapshot storage måste passera. Ingen Lantmäteriet-request, asset-GET, pilot-rerun, Azure-write, permanent lagring, import eller publicering har utförts.
+
 ## 2026-12-07 – Lantmäteriet: CI-fel i Basic-auth-PR och testinjektion
 
 - PR #1081:s riktade GeoPackage validation #135 och Snapshot storage #900 misslyckades; Customer UI #1177 passerade.
