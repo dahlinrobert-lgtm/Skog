@@ -44,8 +44,18 @@ def _unmatched_content_features(
     from collections import Counter
 
     previous_counts = Counter(feature_content_hash(item) for item in previous_features.values())
+    unchanged_same_id = set()
+    for key, item in current_features.items():
+        previous_item = previous_features.get(key)
+        if previous_item is not None and feature_content_hash(previous_item) == feature_content_hash(item):
+            fingerprint = feature_content_hash(item)
+            previous_counts[fingerprint] -= 1
+            unchanged_same_id.add(key)
+
     unmatched = {}
     for key, item in sorted(current_features.items()):
+        if key in unchanged_same_id:
+            continue
         fingerprint = feature_content_hash(item)
         if previous_counts[fingerprint] > 0:
             previous_counts[fingerprint] -= 1
