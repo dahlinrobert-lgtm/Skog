@@ -1,3 +1,14 @@
+## 2026-12-08 – Lokal granskning av befintligt Luleåpaket
+
+- Uppladdad ZIP-kopia matchar tidigare dokumenterad fil: 28 033 470 byte, SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`. ZIP CRC passerade och innehåller en GeoPackage-medlem i arkivroten.
+- SQLite integrity check är `ok`; sju datalager finns. `registerenhetsomradesyta`: 34 599 Polygon-features, EPSG:3006. Samtliga geometrier kunde avkodas med projektets GeoPackage-header/WKB-logik; 0 tomma och 0 ogiltiga geometrier i lagret. Pyogrio kunde läsa samtliga 34 599 rader.
+- Läsarens relevanta SQL-frågor fungerade. 713 outrett-referenser motsvarar 713 outrett-polygoner; 0 orphan relationer. De 713 polygonerna saknar `registerenhetsreferens` och kopplas via `objektidentitet` till relationstabellen.
+- **Tolkning:** felet i tidigare Actions-körningar har inte reproducerats på den uppladdade kopian med dessa lokala kontroller. Full `validate_archive` och full `read_parcels_from_archive` har ännu inte körts lokalt. Ingen rotorsak är fastställd.
+- Ingen ny nedladdning eller livepilot. Baslinje och originaldata oförändrade.
+- **Nästa steg:** kör projektets fullständiga validator och arkivläsare lokalt mot befintlig kopia, utan nätverksanrop.
+
+---
+
 ## 2026-12-08 – PR #1136 post-merge verifierad; historiska pilotloggar ger ingen subfas
 
 - PR [#1136](https://github.com/dahlinrobert-lgtm/Skog/pull/1136) är mergad i `main` (merge commit `f375cbad3d025f511ba683eb4cbc4d2246a9add2`). PR-CI och samtliga tre post-merge-kontroller passerade: [Snapshot storage tests #965](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48120346090), [Customer UI tests #1287](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48120346105), [Regional validation #741](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48120346047).

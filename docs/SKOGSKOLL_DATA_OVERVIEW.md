@@ -1,3 +1,14 @@
+## 2026-12-08 – Befintligt Luleåpaket: lokal läsdiagnostik
+
+- ZIP-filen som användaren laddade upp matchar tidigare dokumenterad kopia (28 033 470 byte; SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`). CRC-kontrollen passerade och arkivet innehåller en GeoPackage i rotkatalogen.
+- GeoPackage SQLite integrity check: `ok`. Ytskiktet `registerenhetsomradesyta` har 34 599 Polygon-features i EPSG:3006. Samtliga 34 599 geometrier kunde avkodas med projektets GeoPackage-header/WKB-regler; inga tomma eller ogiltiga geometrier identifierades. Pyogrio läste lagret utan null- eller ogiltiga geometrier.
+- Outrett-relationen innehåller 713 rader; samtliga kopplade till polygon-FID och motsvarande 713 polygoner hittades via `objektidentitet`. Inga orphan-relationer. De outrett polygonerna saknar fastighetsreferens enligt datamodellen.
+- **Avgränsning:** lokala kontrollerna reproducerar inte det tidigare läsfelet. Full projektvalidator och full arkivläsare är ännu inte körda lokalt; därför är rotorsaken fortsatt okänd. Ingen matchning mot händelsebaslinjen har gjorts.
+- Ingen ny Lantmäteriet-hämtning, Azure-write eller kundpublicering. Baslinjen `20261202T180727Z` (692 + 939 = 1 631) och originaldata är oförändrade.
+- **Nästa steg:** kör fullständig projektvalidering och arkivläsning mot befintlig kopia i lokal, read-only miljö.
+
+---
+
 ## 2026-12-08 – Spatialpilot #2/#3: historiska loggar granskade, rotorsak fortfarande okänd
 
 - GitHub Actions-loggar för [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) och [#48117768901](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48117768901) har granskats. Båda saknar sparade artifacts. Checkout, Python 3.12 och geospatial beroendeinstallation passerade; spatialsteget misslyckades med `RuntimeError` vid `read_validated_package_features` för kommun 2580.
