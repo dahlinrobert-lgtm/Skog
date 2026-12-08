@@ -167,8 +167,73 @@ def stac_query_body(collection: str, geometry: dict[str, Any], anchor: date) -> 
     }
 
 
-def compact_item(item: dict[str, Any], collection: str) -> dict[str, Any]:
+def spatial_coverage_metrics(
+    event_geometry_json: dict[str, Any], item_geometry_json: Any
+) -> dict[str, Any]:
+    """Measure item-footprint coverage of the event polygon in equal-area metres.
+
+    Raw item geometry is deliberately not retained. Invalid or missing geometry
+    is reported as unavailable; no geometry repair or implicit full coverage.
+    """
+    unavailable = {
+        "spatial_coverage_status": "unavailable",
+        "spatial_coverage_reason": None,
+        "event_polygon_area_m2": None,
+        "intersection_area_m2": None,
+        "event_polygon_coverage_percent": None,
+    }
+    try:
+        event_geometry = shape(event_geometry_json)
+    except Exception:
+        return {**unavailable, "spatial_coverage_reason": "invalid_event_geometry"}
+    if (
+        event_geometry.is_empty
+        or event_geometry.geom_type not in {"Polygon", "MultiPolygon"}
+        or not event_geometry.is_valid
+    ):
+        return {**unavailable, "spatial_coverage_reason": "invalid_event_geometry"}
+
+    event_area = float(transform(TO_AREA, event_geometry).area)
+    if event_area <= 0:
+        return {**unavailable, "spatial_coverage_reason": "non_positive_event_area"}
+
+    if not isinstance(item_geometry_json, dict):
+        return {**unavailable, "spatial_coverage_reason": "missing_item_geometry"}
+    try:
+        item_geometry = shape(item_geometry_json)
+    except Exception:
+        return {**unavailable, "spatial_coverage_reason": "invalid_item_geometry"}
+    if (
+        item_geometry.is_empty
+        or item_geometry.geom_type not in {"Polygon", "MultiPolygon"}
+        or not item_geometry.is_valid
+    ):
+        return {**unavailable, "spatial_coverage_reason": "invalid_item_geometry"}
+
+    try:
+        projected_item = transform(TO_AREA, item_geometry)
+        projected_event = transform(TO_AREA, event_geometry)
+        intersection_area = float(projected_event.intersection(projected_item).area)
+    except Exception:
+        return {**unavailable, "spatial_coverage_reason": "intersection_failed"}
+
+    if intersection_area < 0:
+        return {**unavailable, "spatial_coverage_reason": "invalid_intersection_area"}
+    coverage_percent = (intersection_area / event_area) * 100.0
+    return {
+        "spatial_coverage_status": "measured",
+        "spatial_coverage_reason": None,
+        "event_polygon_area_m2": round(event_area, 3),
+        "intersection_area_m2": round(intersection_area, 3),
+        "event_polygon_coverage_percent": round(coverage_percent, 4),
+    }
+
+
+def compact_item(
+    item: dict[str, Any], collection: str, event_geometry: dict[str, Any]
+) -> dict[str, Any]:
     props = item.get("properties") if isinstance(item.get("properties"), dict) else {}
+    item_geometry = item.get("geometry")
     return {
         "item_id": item.get("id"),
         "collection": item.get("collection") or collection,
@@ -181,7 +246,8 @@ def compact_item(item: dict[str, Any], collection: str) -> dict[str, Any]:
         "processing_level": props.get("processing:level"),
         "processing_version": props.get("processing:version"),
         "bbox": item.get("bbox"),
-        "geometry_sha256": canonical_sha256(item["geometry"]) if isinstance(item.get("geometry"), dict) else None,
+        "geometry_sha256": canonical_sha256(item_geometry) if isinstance(item_geometry, dict) else None,
+        **spatial_coverage_metrics(event_geometry, item_geometry),
     }
 
 
@@ -272,7 +338,7 @@ def search_collection(
         for item in payload["features"]:
             if not isinstance(item, dict) or not item.get("id"):
                 raise RuntimeError("STAC response contains item without stable ID")
-            compact = compact_item(item, collection)
+            compact = compact_item(item, collection, geometry)
             items[str(compact["item_id"])] = compact
         next_link = next((link for link in payload.get("links", []) if link.get("rel") == "next"), None)
         if not next_link:
