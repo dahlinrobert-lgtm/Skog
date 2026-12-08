@@ -5737,3 +5737,11 @@ Båda har acquisition `2016-07-21T10:20:32.026Z` och footprint som täcker cirka
 **Evidensgräns:** den polygonbaserade sökningen visar en stark geografisk kandidat på `34VDR` och motsäger den tidigare geografiskt oförenliga `33VWK`-footprinten. Den visar inte att Skogsstyrelsen använde just L1C- eller L2A-itemet eller att rasterpixlarna faktiskt användes i analysen. Bevara legacy-ID exakt och låt status för historisk bildreferens vara `unresolved`.
 
 Säkerhet: 1 source feature query, 2 STAC item-search requests; 0 asset links followed, 0 asset GET, 0 quicklook, 0 raster, 0 redirects, 0 Azure writes, 0 persistent source writes. Nästa steg är inte mer STAC-probing eller rasterhämtning; prioritera kopplingen mellan verkliga skogshändelsepolygoner och fastighetsarealer. Återuppta legacy-ID-utredningen endast om direkt källproveniens blir tillgänglig.
+
+## 2026-12-08 – Fastighetsöverlapp: neutral kundpresentation och proveniens
+
+- Fastighetsreferenser från Lantmäteriets underlag och avverkningsgeometrier från Skogsstyrelsen hålls som separata källuppgifter. Skogskoll beräknar geometriskt överlapp; beräkningen ska inte framställas som myndighetsbedömd.
+- Kundpresentationen ska redovisa överlappsarea och andel per unik fastighetsreferens neutralt. Ingen ”rätt” eller juridiskt primär fastighet utses.
+- Föreslagen presentationsgräns är 1 m². Underliggande råa träffar under gränsen bevaras för spårbarhet och framtida omprövning. Tröskeln är inte en officiell gränstolerans och måste valideras före produktionslåsning.
+- Bevara källmyndighet, dataset/produkt, källversion/hämtningstid, ursprunglig featureproveniens, beräkningsmetod och använd tröskel. Andelar normaliseras inte till 100 %; överlapp mellan referenser ska inte döljas.
+- Lantmäteriet är fastighetskälla i denna integration. SCB ska endast refereras för data som faktiskt hämtats från SCB.
