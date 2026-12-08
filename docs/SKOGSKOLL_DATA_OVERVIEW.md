@@ -1,10 +1,10 @@
-## 2026-12-08 – Sentinel metadata: acquisition-group coverage fields (PR branch)
+## 2026-12-08 – Sentinel acquisition-group report schema (PR #1153 mergad)
 
-The Sentinel metadata report is being extended with an acquisition_group_count and acquisition_groups per collection. Each group records a stable group hash, acquisition date/time and platform; Sentinel-1 groups also retain orbit direction, relative orbit, instrument mode and polarizations. Derived fields include item count, invalid item count, union coverage status, union intersection area and event-polygon coverage percentage. The group union is calculated in EPSG:6933 in memory. Raw item geometry coordinates are not persisted.
+PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) är mergad i main (merge commit 2978061d6e70a59730d81c142c219a765a3226d9). Per collection innehåller rapporten nu acquisition_group_count och acquisition_groups. Gruppobjekt redovisar stabilt grupphashvärde, förvärvsdatum/tid, plattform, antal item, antal ogiltiga item, union coverage-status, union intersection area och täckning av händelsepolygonen. Sentinel-1-grupper innehåller även omloppsriktning, relativt omlopp, instrumentläge och polarisationer.
 
-Sentinel-1 grouping requires matching acquisition date, platform, orbit direction and relative orbit; unknown orbit identity leaves items separate. Sentinel-2 grouping uses exact acquisition timestamp and platform. A group with any missing/invalid item geometry is unavailable, not partially measured. These are footprint-level metadata measures only, not pixel-quality or forest-change classifications.
+Sentinel-1 kräver matchande UTC-datum, plattform, omloppsriktning och relativt omlopp; annars hålls item separat. Sentinel-2 grupperas på exakt acquisition timestamp och plattform. Unionen beräknas i EPSG:6933 medan geometrierna finns i minnet. Råa footprint-koordinater lagras inte. Grupp med saknad/ogiltig geometri rapporteras unavailable, inte som en partiell mätning.
 
-**Status:** proposed report-schema extension on branch feat/sentinel-acquisition-group-coverage-20261208; PR/CI and live verification pending. Existing artifacts without these fields remain valid and are not retroactively assigned group metrics.
+**Status:** implementation mergad; merge-commitens build, test och customer-ui-tests var ännu in_progress vid senaste kontrollen. Nya gruppmått är inte liveverifierade. Äldre rapporter utan gruppfält förblir giltiga utan retroaktivt påhittade gruppmått.
 
 ---
 
