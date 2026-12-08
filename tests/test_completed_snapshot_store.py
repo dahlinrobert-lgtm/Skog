@@ -302,6 +302,43 @@ class CompletedSnapshotStoreTests(unittest.TestCase):
             self.assertEqual(set(by_id), {"1"})
             self.assertEqual(by_id["1"]["properties"]["ArendeStatus"], "B")
 
+    def test_latest_archive_reconstructs_only_selected_delta_chain(self):
+        from scripts.completed_snapshot_store import read_latest_completed_archive
+
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            first = collection("2026-01-01T05:00:00Z", [feature(1), feature(2)])
+            first_result = write_completed_archive(first, directory)
+            second = collection("2026-01-02T05:00:00Z", [feature(1, status="B"), feature(3, x=0.02)])
+            second_result = write_completed_archive(
+                second, directory,
+                previous_collection=first, previous_filename=first_result["filename"],
+                prefer_delta=True,
+            )
+            # An unrelated broken delta after a valid snapshot must not force a
+            # reconstruction attempt for every earlier archive or hide the valid
+            # latest chain. The base chain of second_result remains authoritative.
+            broken = {
+                "snapshot_format": "completed-feature-delta-v1",
+                "checked_at": "2026-01-03T05:00:00Z",
+                "query_scope_sha256": "scope-A",
+                "base_snapshot": "missing-base.geojson.gz",
+                "feature_delta": {"added": [], "updated": [], "removed": [], "features": {}},
+            }
+            with gzip.open(directory / "completed_20260103T050000Z.geojson.gz", "wt", encoding="utf-8") as handle:
+                json.dump(broken, handle)
+
+            # A second broken late candidate must also fall back to the
+            # newest reconstructable archive rather than hide the valid chain.
+            broken_again = dict(broken)
+            broken_again["checked_at"] = "2026-01-04T05:00:00Z"
+            with gzip.open(directory / "completed_20260104T050000Z.geojson.gz", "wt", encoding="utf-8") as handle:
+                json.dump(broken_again, handle)
+
+            latest = read_latest_completed_archive(directory)
+            self.assertEqual(latest[0], second_result["filename"])
+            self.assertEqual({row["id"] for row in latest[1]["features"]}, {"1", "3"})
+
     def test_scope_change_starts_full_checkpoint_without_removals(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
