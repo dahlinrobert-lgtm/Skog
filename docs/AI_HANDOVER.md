@@ -1,3 +1,15 @@
+## 2026-12-08 – Retrospektiv Sentinel-referenskohort: auditverktyg PR #1156 mergad
+
+- PR [#1156](https://github.com/dahlinrobert-lgtm/Skog/pull/1156) mergades 2026-12-08 22:00:29 UTC. Merge commit: `70e91ff4e7c20287ded5e70a4d5175e743d81799`.
+- Tillagt `scripts/build_sentinel_reference_cohort.py`: read-only kandidat-inventering som rekonstruerar senaste utförda-avverkningstillståndet från full-/deltakedjan och fail-closed jämför snapshot-tid, scope, antal, ID-mängd och geometrihashar mot `data/completed_latest.json`.
+- Tillagt `tests/test_build_sentinel_reference_cohort.py` med syntetiska tester för arkivavstämning, geometrihash, ogiltig geometri, bildparsklustring, källproveniens och UTC/lokalt datum.
+- Tillagt manuellt offline-workflow `.github/workflows/sentinel-reference-cohort-audit.yml`. Det gör inga externa anrop och skapar endast ett härlett audit-artifact; det är ännu inte manuellt kört mot den verkliga snapshotkedjan.
+- Ny design: `docs/SENTINEL_RETROSPECTIVE_COHORT_DESIGN.md`. Den skiljer svaga satellitbaserade etiketter från okänt/ej verifierat källursprung, behandlar `Avvdatum` som rapporterat datum och kräver klustring per bildpar samt separata negativa kontroller.
+- PR-kontroller före merge avslutades `success`: [offline-audit #48171264767](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48171264767) och [Snapshot storage tests #48171264536](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48171264536). Post-merge-kontroller var fortfarande pågående vid dokumentationstillfället.
+- **Nästa konkreta steg:** kör manuellt `Sentinel retrospective reference cohort audit` från `main` och granska artifactens avstämning av 1 631 poster, geometrier, källkategorier och fyra Sentinel-2-bildpar. Detta är offline/read-only. Därefter krävs separat uttryckligt klartecken för den befintliga metadata-only STAC-proben av fem bildreferenser. Ingen rasterhämtning eller pixelanalys ingår.
+
+---
+
 ## 2026-12-08 – Sentinel acquisition-group coverage: metadata-only liveverifiering #6 godkänd
 
 - Manuell [Sentinel planned-harvest STAC metadata pilot #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095) kördes från `main` på commit `b18e0b5b7af094a3c37d15624465f04a58ce1644` och avslutades `completed/success` 2026-12-08 21:48:47 UTC. Jobbet `probe` passerade checkout, Python 3.12.16, beroendeinstallation, metadata-probe och artifact-uppladdning. Bekräftelsesteget var `skipped` eftersom bekräftelsevillkoret var uppfyllt.

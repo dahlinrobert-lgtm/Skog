@@ -1,3 +1,13 @@
+## 2026-12-08 – Sentinel retrospective reference cohort audit
+
+PR [#1156](https://github.com/dahlinrobert-lgtm/Skog/pull/1156) is merged on main at `70e91ff4e7c20287ded5e70a4d5175e743d81799`. The repository now includes a read-only candidate inventory that reconstructs the latest completed-harvest state from the full/delta archive and reconciles snapshot time, scope, feature count, IDs and geometry hashes against `data/completed_latest.json`. Any mismatch fails closed.
+
+Pre-merge PR checks passed: offline cohort tests [#48171264767](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48171264767) and snapshot storage tests [#48171264536](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48171264536). The manual offline audit workflow has not yet been run against the real archive chain. No external requests, STAC calls, asset/raster downloads, archive writes, Azure writes or customer publication are performed by this audit.
+
+The candidate manifest retains provenance, reported date, image-pair grouping and geometry hashes without duplicating raw geometries. Satellite-derived Skogsstyrelsen labels are weak references, not independent ground truth. Next step: run the offline workflow and inspect its artifact before any STAC metadata matching.
+ 
+---
+
 ## 2026-12-08 – Sentinel acquisition-group live report #6
 
 Live report #6 ([run 48168845095](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095), artifact [16221532782](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095/artifacts/16221532782)) is complete on main commit `b18e0b5b7af094a3c37d15624465f04a58ce1644`. It covers five events, both collections, 488 items and 451 acquisition groups. All ten event/collection inventories are complete. All 488 item footprints and all 451 group unions are measured; every group reports 100% event-polygon coverage and zero invalid items. Per-inventory item IDs are unique, group counts match, and group item_count totals reconcile to item counts. Two partially intersecting Sentinel-1 items in event 6151317 (16.8197% and 80.6916% individually) are part of the same four-item acquisition group; its union covers 100% of the event polygon.
