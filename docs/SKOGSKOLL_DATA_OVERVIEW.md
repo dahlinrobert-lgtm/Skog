@@ -1,3 +1,13 @@
+## 2026-12-08 – Sentinel metadata: acquisition-group coverage fields (PR branch)
+
+The Sentinel metadata report is being extended with an acquisition_group_count and acquisition_groups per collection. Each group records a stable group hash, acquisition date/time and platform; Sentinel-1 groups also retain orbit direction, relative orbit, instrument mode and polarizations. Derived fields include item count, invalid item count, union coverage status, union intersection area and event-polygon coverage percentage. The group union is calculated in EPSG:6933 in memory. Raw item geometry coordinates are not persisted.
+
+Sentinel-1 grouping requires matching acquisition date, platform, orbit direction and relative orbit; unknown orbit identity leaves items separate. Sentinel-2 grouping uses exact acquisition timestamp and platform. A group with any missing/invalid item geometry is unavailable, not partially measured. These are footprint-level metadata measures only, not pixel-quality or forest-change classifications.
+
+**Status:** proposed report-schema extension on branch feat/sentinel-acquisition-group-coverage-20261208; PR/CI and live verification pending. Existing artifacts without these fields remain valid and are not retroactively assigned group metrics.
+
+---
+
 ## 2026-12-08 – Sentinel STAC metadata-only livekörning #5: komplett och footprint-mått verifierade
 
 - Manuell [Sentinel planned-harvest STAC metadata pilot #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48163154584) kördes från `main` på commit `0cf56269b3697b39392c46b1490f3eed1a2c88f5` och avslutades `completed/success` 2026-12-08 21:19 UTC. Jobbet `probe` passerade checkout, Python 3.12.16, installation av beroenden, STAC metadata-probe och artifact-uppladdning.
