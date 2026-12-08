@@ -1,3 +1,13 @@
+## 2026-12-08 – Spatialpilot #4: sanerad feature-/proveniensdiagnostik
+
+- Körning [#48157286024](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48157286024) på main-commit `520fe5d7da8888bf583bccdf136013b19eea73f6` misslyckades vid `read_validated_package_features` för 2580 med `RuntimeError`. Checkout, Python 3.12.16 och pinnade beroenden passerade; inga artifacts skapades.
+- Den befintliga läsaren skiljer redan på arkiv- och GeoPackage-subfaser. Pilotens efterkontroller av tom featurelista och featureproveniens saknade däremot särskilda felmarkörer. Ny PR-branch lägger till säkra faser för tom/ogiltig feature collection, ogiltig provenance, provenienskonflikt och kommunkod utanför godkänd omfattning samt särskiljer oklassificerade läsarfel.
+- Felrapporten ska endast innehålla fas, felklass, kommunkod och befintliga säkerhetsräknare. Inga feature-ID:n, fastighetsreferenser, hashvärden, lokala sökvägar eller undantagsmeddelanden exponeras.
+- Detta fastställer inte rotorsaken till körning #4; den gamla loggen saknar information för att skilja mellan de möjliga efterkontrollerna. Ingen ny Lantmäteriet-hämtning eller spatialpilot har körts. PR-CI återstår.
+- Baslinjen och originaldata är oförändrade: snapshot `20261202T180727Z`, 2580=692, 2582=939, totalt 1 631. Ingen Azure-write eller kundpublicering.
+
+---
+
 ## 2026-12-08 – PR #1146 mergad och lokal fullständig ZIP-diagnostik genomförd
 
 - PR [#1146](https://github.com/dahlinrobert-lgtm/Skog/pull/1146) är mergad i `main` 2026-12-08 20:37:36 UTC. Merge commit: `efe5016b8c2f7cdc11446f5b98594881d6580e81`.
