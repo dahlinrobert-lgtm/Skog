@@ -199,7 +199,7 @@ def build_report(
             "efterbild_raw": after or None,
             "sentinel2_image_pair_id": pair_id,
             "geometry_sha256": geometry_hash,
-            "geometry_source_archive": archive_name,
+            "geometry_archive_head": archive_name,
             "geometry_included": False,
         })
 
