@@ -1,3 +1,15 @@
+## 2026-12-08 – Lantmäteriet ZIP-filnamn #1142: post-merge verifiering
+
+- PR [#1142](https://github.com/dahlinrobert-lgtm/Skog/pull/1142) är mergad i `main` (merge commit `af2e56a163a49f1ba2537ca7176ba34fe7bd527c`). Läsaren accepterar nu en verifierad Windows-dubblettsuffixform som `fastighetsindelning_kn2580(1).zip` endast med explicit, matchande validerad kommunkod. Kodkonflikter och saknad/ogiltig explicit kod avvisas.
+- Post-merge [Snapshot storage tests #968](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144071617) är `completed/success`; hela unittest-samlingen passerade.
+- Post-merge [Regional forest-change monitoring validation #742](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144071708) är `completed/success`; samtliga monitorsteg passerade, inklusive historikrestore/persistens, monitoranalys, event bundle och snapshot-PR.
+- Lokal isolerad reproduktion på befintlig ZIP-kopia: ZIP SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`; valideringsstatus `complete`; 7 lager/208 930 rader; 34 599 ytskiktsfeatures; 713/713 outrettrelationer länkade och 0 orphan; 0 ogiltiga geometrier i ytskiktet. Detta var inte direkt körning av projektmodulerna och ska inte beskrivas som fullständig lokal projektvalidering.
+- Den lokala miljön hade Shapely 2.1.2 jämfört med projektets QA-pin 2.2.0. Ingen spatial matchningsgrad har därmed verifierats.
+- Ingen ny Lantmäteriet-hämtning eller verklig pilot har gjorts. Baslinjen och originaldata är oförändrade: snapshot `20261202T180727Z`, 2580=692, 2582=939, totalt 1 631, SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Ingen Azure-write eller kundpublicering.
+- **Nästa steg:** pilotspärren kvarstår. Endast lokala/syntetiska tester utan nätverksanrop får fortsätta utan nytt godkännande.
+
+---
+
 ## 2026-12-08 – Sentinel STAC footprint coverage implementation
 
 - PR #1143 är mergad i `main` (merge commit `c68ca17896310430270a4b464f2cd26881f0af9d`). Post-merge Snapshot storage tests #969 passerade hela unittest-samlingen och Customer UI tests #1297 passerade. Regional validation #743 var ännu pending vid dokumentationstillfället.
