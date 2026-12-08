@@ -335,10 +335,17 @@ def iter_completed_archive_transitions(snapshots_dir: Path):
         state_scope = scope
 
 def read_latest_completed_archive(snapshots_dir: Path):
-    """Return the latest reconstructable archive by following declared base links."""
+    """Return the latest reconstructable archive by following declared base links.
+
+    Snapshot filenames are chronological identifiers, so the latest readable
+    archive is the last valid candidate. Resolve only that candidate's declared
+    base chain instead of reconstructing every intermediate delta independently.
+    A broken newest chain is skipped and the previous valid candidate is retained.
+    """
     paths = sorted(snapshots_dir.glob(f"{PREFIX}*{SUFFIX}"))
     paths_by_name = {path.name: path for path in paths}
     latest = None
+
     for path in paths:
         raw = _read_raw(path)
         if raw is None:
@@ -346,16 +353,27 @@ def read_latest_completed_archive(snapshots_dir: Path):
         if raw.get("snapshot_format") != FORMAT:
             if not isinstance(raw.get("features"), list):
                 continue
-            latest = (_feature_map(raw), raw, path.name)
+            latest = (path.name, raw)
             continue
-        rebuilt = _reconstruct_archive_state(path.name, paths_by_name)
-        if rebuilt is not None:
-            state, metadata = rebuilt
-            latest = (state, metadata, path.name)
+        delta = raw.get("feature_delta")
+        base_name = raw.get("base_snapshot")
+        if not isinstance(delta, dict) or not base_name:
+            continue
+        latest = (path.name, raw)
 
     if latest is None:
         return None
-    state, metadata, filename = latest
+
+    filename, latest_raw = latest
+    if latest_raw.get("snapshot_format") != FORMAT:
+        state = _feature_map(latest_raw)
+        metadata = latest_raw
+    else:
+        rebuilt = _reconstruct_archive_state(filename, paths_by_name)
+        if rebuilt is None:
+            return None
+        state, metadata = rebuilt
+
     collection = {
         key: value for key, value in metadata.items()
         if key not in {"snapshot_format", "base_snapshot", "feature_delta"}
