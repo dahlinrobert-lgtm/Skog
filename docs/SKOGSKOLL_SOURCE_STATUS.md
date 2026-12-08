@@ -1,3 +1,13 @@
+## 2026-12-08 – Sentinel acquisition-group coverage implementation on PR branch
+
+Branch feat/sentinel-acquisition-group-coverage-20261208 adds acquisition-group footprint union metrics to the metadata-only STAC probe. Sentinel-1 scenes are combined only when date, platform, orbit direction and relative orbit identify a common pass; Sentinel-2 items use exact acquisition timestamp and platform. Unknown S1 orbit identity is never guessed. The probe retains derived union coverage and safe group metadata, not raw geometries. Offline analysis summarizes measured/unavailable groups and validates the group inventory. Synthetic tests cover complementary partial scenes and distinct orbit separation.
+
+**Status:** branch implementation only; PR/CI and live metadata verification remain outstanding. No live query, asset/raster download, archive change, Azure write, alert or customer publication. The existing five-event live run #5 does not verify this new group calculation.
+
+**Next step:** open PR and require green offline CI. After merge, request separate approval for a metadata-only live verification. Historical detection testing remains a later phase and requires independently reviewed reference dates/geometries.
+
+---
+
 ## 2026-12-08 – Sentinel STAC metadata-only livekörning #5: komplett och footprint-mått verifierade
 
 - Manuell [Sentinel planned-harvest STAC metadata pilot #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48163154584) kördes från `main` på commit `0cf56269b3697b39392c46b1490f3eed1a2c88f5` och avslutades `completed/success` 2026-12-08 21:19 UTC. Jobbet `probe` passerade checkout, Python 3.12.16, installation av beroenden, STAC metadata-probe och artifact-uppladdning.
