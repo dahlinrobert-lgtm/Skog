@@ -1,3 +1,14 @@
+## 2026-12-08 – Luleå GeoPackage: verifieringsstatus efter PR #1142
+
+- PR [#1142](https://github.com/dahlinrobert-lgtm/Skog/pull/1142) är mergad (merge commit `af2e56a163a49f1ba2537ca7176ba34fe7bd527c`). ZIP-läsaren accepterar dubblettsuffixer endast med explicit matchande validerad kommunkod; kodkonflikt eller saknad/ogiltig kod avvisas.
+- Post-merge [Snapshot storage tests #968](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144071617) och [Regional validation #742](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144071708) avslutades båda `completed/success`. Förstnämnda körde hela unittest-samlingen; sistnämnda passerade samtliga monitorsteg.
+- Den befintliga ZIP-kopian har SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9` och har inte ändrats. En isolerad reproduktion av arkiv-/schema-/läslogiken gav sju lager och 208 930 rader totalt; `registerenhetsomradesyta` hade 34 599 Polygon-features i EPSG:3006. Outrettrelationen omfattade 713/713 länkade poster och 0 orphan. Ytskiktets 34 599 geometrier avkodades; 0 ogiltiga geometrier observerades. 32 336 features klassades som konventionella `fastighetsområde`.
+- Den lokala kontrollen var inte en direkt körning av projektets moduler. Den lokala Shapely-versionen var 2.1.2, medan QA-kravet anger 2.2.0. Resultatet verifierar därför inte fullständig projektvalidering eller spatial matchning.
+- Baslinjen ska fortsatt behandlas som låst: snapshot `20261202T180727Z`, Luleå 692, Boden 939, totalt 1 631, SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Ingen ny källhämtning, Azure-write, originaldataändring eller kundpublicering har gjorts.
+- En verklig spatialpilot är fortsatt spärrad tills användaren ger ett separat uttryckligt godkännande. Fortsatt diagnostik ska i första hand använda befintliga lokala kopior och syntetiska tester.
+
+---
+
 ## 2026-12-08 – Sentinel STAC metadata: härledda footprint-täckningsmått
 
 Nästa version av metadata-proben beräknar scen-footprintens skärningsarea med respektive avverknings-/händelsepolygon i EPSG:6933 (lika-area). Metadataresultatet innehåller härledda fält: `event_polygon_area_m2`, `intersection_area_m2`, `event_polygon_coverage_percent`, `spatial_coverage_status` och `spatial_coverage_reason`, tillsammans med befintlig `geometry_sha256`. STAC-itemgeometrins råa koordinater sparas inte. Saknad eller ogiltig geometri markeras ej bedömbar; giltig geometri utan överlapp ger 0 %. Detta är metadata-/geometribaserad täckning, inte moln-/pixelgiltighet eller bevis på skogsförändring. Implementationen är ännu inte liveverifierad; äldre rapportartefakt saknar dessa fält. Ny livekörning kräver separat godkännande.
