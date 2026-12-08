@@ -144,6 +144,7 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
                 polygon(18, 63, 18.1, 63.1), date(2026, 6, 1)
             )
         self.assertEqual(session.request.call_count, 4)
+        self.assertEqual(mocked_sleep.call_count, 3)
 
     def test_probe_records_provisional_anchor_and_safety_counters(self):
         prepared = {
@@ -206,7 +207,7 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
         with self.assertRaises(HTTPError):
             request_with_retry(session, "GET", "https://stac.example/search", json_body=None)
         self.assertEqual(session.request.call_count, 4)
-        self.assertEqual([call.args[0] for call in mocked_sleep.call_args_list], [2.5, 4.5, 8.5])
+        self.assertEqual([call.args[0] for call in mocked_sleep.call_args_list], [1.5, 2.5, 4.5])
 
     @patch("scripts.probe_sentinel_planned_harvest_stac.sleep")
     def test_does_not_retry_permanent_400(self, mocked_sleep):
