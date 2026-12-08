@@ -1,3 +1,13 @@
+## 2026-12-08 – PR #1149 mergad och post-merge-kontroller uppdaterade
+
+- PR [#1149](https://github.com/dahlinrobert-lgtm/Skog/pull/1149) mergades i `main` 2026-12-08 20:56:33 UTC. Merge commit: `3ce79935b2315ed2228627f2d01eae405db08f4f`. PR:en uppdaterade de tre projektstatusdokumenten med verifieringen av PR #1148.
+- PR #1149:s [Customer UI tests #48159202067](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48159202067) avslutades `completed/success`.
+- Post-merge-kontroller för PR #1148 på commit `2ccaaedaa87ea828164cfb9f817738d6a0407d4b`: [Snapshot storage tests #48159039236](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48159039236), [Customer UI tests #48159039240](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48159039240) och [Pages build/deployment #48159039027](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48159039027) är `completed/success`. [Regional forest-change monitoring validation #48159039297](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48159039297) är fortfarande `pending` vid senaste kontrollen; den får inte räknas som godkänd.
+- Därmed är PR #1148:s diagnostikändring och PR #1149:s dokumentationsändring mergade. Den tidigare spatialpilotens rotorsak är fortfarande inte fastställd. Ingen ny Lantmäteriet-hämtning eller spatialpilot har körts; den låsta baslinjen är oförändrad och inga Azure writes, beständiga matchningslagringar eller kundpubliceringar har utförts.
+- **Nästa steg:** invänta/undersök varför Regional validation #48159039297 fortfarande är pending. Först därefter bedöms om ytterligare read-only verifiering behövs. En ny verklig Lantmäteriet-pilot kräver separat uttryckligt godkännande.
+
+---
+
 ## 2026-12-08 – PR #1148 mergad: säker feature-/proveniensdiagnostik
 
 - PR [#1148](https://github.com/dahlinrobert-lgtm/Skog/pull/1148) är mergad i `main` 2026-12-08 20:54:05 UTC. Merge commit: `2ccaaedaa87ea828164cfb9f817738d6a0407d4b`.
