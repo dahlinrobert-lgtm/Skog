@@ -1,3 +1,15 @@
+## 2026-12-08 – Sentinel acquisition-group coverage PR in progress
+
+- Latest main status was checked before work: AI_HANDOVER.md SHA f175b1ae0f8600c50d1b04865971b407986fa037, SKOGSKOLL_SOURCE_STATUS.md SHA dee98341d6a5813d0a1192d70b323ddc8f5c47e, and SKOGSKOLL_DATA_OVERVIEW.md SHA e2ea11f1d7d9c52922cd81c9abc65f54d79c02e8.
+- Branch feat/sentinel-acquisition-group-coverage-20261208 adds per-item Sentinel-1 orbit metadata and conservative acquisition grouping. It computes the union of scene footprints in EPSG:6933 while geometries are in memory, then stores only group metadata and derived coverage metrics.
+- Sentinel-1 items are unioned only when acquisition date, platform, orbit direction and relative orbit match; unknown orbit identity prevents grouping. Sentinel-2 items are grouped by exact acquisition timestamp and platform. Any invalid/missing footprint makes its group unavailable.
+- The offline analyzer now summarizes acquisition-group coverage and validates group count/structure while remaining compatible with older artifacts. Synthetic tests cover complementary partial S1 footprints and separation of different relative orbits.
+- **Status:** implementation and documentation are on the PR branch; not merged, CI not yet run/verified, and new group metrics have not been live-verified. Existing live run #5 remains valid only for the prior per-item metadata/footprint implementation.
+- **Safety:** no STAC live query, asset/raster download, national archive modification, Azure write, alert generation or customer publication was performed. No raw item geometries are persisted.
+- **Next step:** open/verify PR CI. If green and merged, separately approve a metadata-only live run to validate group coverage on the five-event sample. Then design the historical retrospective detection cohort using verified reference events and their actual acquisition timelines; do not treat Inkomdatum + 42 days as a confirmed harvest date.
+
+---
+
 ## 2026-12-08 – Sentinel STAC metadata-only livekörning #5: komplett och footprint-mått verifierade
 
 - Manuell [Sentinel planned-harvest STAC metadata pilot #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48163154584) kördes från `main` på commit `0cf56269b3697b39392c46b1490f3eed1a2c88f5` och avslutades `completed/success` 2026-12-08 21:19 UTC. Jobbet `probe` passerade checkout, Python 3.12.16, installation av beroenden, STAC metadata-probe och artifact-uppladdning.
