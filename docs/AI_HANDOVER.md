@@ -1,3 +1,18 @@
+## 2026-12-08 – PR #1146 mergad och lokal fullständig ZIP-diagnostik genomförd
+
+- PR [#1146](https://github.com/dahlinrobert-lgtm/Skog/pull/1146) är mergad i `main` 2026-12-08 20:37:36 UTC. Merge commit: `efe5016b8c2f7cdc11446f5b98594881d6580e81`.
+- PR-CI för [Lantmäteriet GeoPackage validation tests #48155658664](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48155658664) avslutades `completed/success`. Jobbet installerade `requirements-lantmateriet-qa.txt` och körde den utökade syntetiska testsviten, inklusive `tests.test_diagnose_lantmateriet_local_archive`. [Snapshot storage tests #48155658676](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48155658676) passerade också före merge.
+- Post-merge [Snapshot storage tests #48155920092](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48155920092) avslutades `completed/success`. Regional validation #48155920102 var `pending` vid kontrollen; den är inte ett krav för ZIP-diagnostikens resultat.
+- Användarens uppladdade `fastighetsindelning_kn2580(2).zip` matchar den tidigare verifierade originalkopian: 28 033 470 byte, SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`. ZIP CRC passerade; en GeoPackage-medlem i arkivroten, 74 293 248 byte. Hash och storlek var oförändrade efter diagnostiken.
+- Full schema-/arkivvalidering gav `status=complete`, schema v1, 7 lager, 208 930 rader totalt, SQLite integrity `ok`. Outrettrelationen: 713/713 kopplade poster, 0 orphan, 713 outrett-polygoner och 0 olänkade outrett-polygoner.
+- Produktionsläsarens funktioner läste 34 599 features från `registerenhetsomradesyta`; samtliga var Polygon. 0 tomma och 0 ogiltiga geometrier. Objekttyper: 32 336 `fastighetsområde`, 1 517 `samfällighetsområde`, 713 outrett (224 fastighetsområde + 489 samfällighetsområde), 17 `sämjedelad fastighet`, 10 `fastighetsutrymme` och 6 `fiskesamfällighet`. Läsarens semantiska klassning gav 32 336 eligible, 1 517 shared_property, 713 outrett, 17 other_or_unclassified, 10 3d och 6 fishery.
+- **Miljöreservation:** den lokala körningen genomfördes i Python 3.13.5 med NumPy 2.3.5, Shapely 2.1.2 och pyproj 3.7.2. Projektets QA-workflow använder Python 3.12 och Shapely 2.2.0. Därför är ZIP-/schema-/läsarresultatet verifierat på den befintliga filen, men den lokala körningen är inte en full reproduktion i exakt QA-runtime. PR-CI verifierar de syntetiska testerna i den pinnade QA-miljön; original-ZIP:en kördes inte i GitHub Actions.
+- Diagnostiken utfördes read-only: 0 nätverksanrop, 0 Azure writes, 0 beständiga utdata, ingen baslinjeläsning, ingen spatial matchning och ingen kundpublicering. Original-ZIP:en och baslinjen är oförändrade.
+- **Slutsats:** det tidigare felet i Actions har inte reproducerats av den fullständiga lokala valideringen/läsningen mot den befintliga Luleå-ZIP:en. Det visar att paketet kan valideras och läsas med projektets schema och läsarlogik i den lokala miljön. Det fastställer inte rotorsaken till tidigare Actions-fel och verifierar inte spatial matchningsgrad.
+- **Nästa steg / spärr:** ingen ny Lantmäteriet-hämtning eller spatialpilot startas automatiskt. Om spatial matchning ska provas igen krävs separat uttryckligt godkännande. Använd fortsatt baslinje snapshot `20261202T180727Z`: Luleå 692 + Boden 939 = 1 631, SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
+
+---
+
 ## 2026-12-08 – Lantmäteriet ZIP-filnamn #1142: merge och post-merge CI verifierad
 
 - PR [#1142](https://github.com/dahlinrobert-lgtm/Skog/pull/1142) är mergad i `main`, merge commit `af2e56a163a49f1ba2537ca7176ba34fe7bd527c`.
