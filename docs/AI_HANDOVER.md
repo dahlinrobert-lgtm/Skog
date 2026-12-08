@@ -1,5 +1,15 @@
 ## 2026-12-07 – Korrigering av spatialpilotens temporära paketläsning (PR #1127)
 
+## 2026-12-07 – Ärendeidentitet och primär fastighetskandidat
+
+- Beslut: behåll varje avverkningsanmälan/händelse som egen källhändelse. Samordnad entreprenör eller resursanvändning över flera fastigheter får inte slå ihop ärenden.
+- Skilj eventuell fastighetsuppgift från källärendet, alla geometriska fastighetsöverlapp och den härledda primära fastighetskandidaten.
+- Den nationella pilotens nuvarande attribut-allowlist saknar verifierad fastighetsreferens från anmälan; `Beteckn` är händelse-/ärendeidentitet, inte fastighetsbeteckning. Nuvarande pilot kan därför bara härleda kopplingen spatialt.
+- Föreslagen analys: gruppera överlapp på unik `registerenhetsreferens`, beräkna andel av händelsepolygonen per referens, välj största andel som primär kandidat och bevara alla övriga som sekundära överlapp. Undvik dubbelräkning mellan flera områdesfeatures med samma referens; flagga överlapp mellan olika referenser och normalisera inte andelar till 100 %.
+- 99/1 är ett tydligt dominansfall; 51/49 ska kunna flaggas som tvetydigt. Ingen numerisk marginal beslutas före verklig pilot och analys. Primärkandidaten är inte juridiskt ägandebevis eller källans uppgift om anmäld fastighet.
+- Ingen kodändring gjord i detta steg. Hierarkidokumentet uppdateras via separat PR. Nästa steg: verifiera post-merge CI för #1127, kör read-only spatialpilot med båda manuella bekräftelserna, utvärdera verkliga överlapp och utforma därefter separat implementation/test för primär/sekundär kandidat.
+
+
 - PR [#1127](https://github.com/dahlinrobert-lgtm/Skog/pull/1127) är mergad i `main` 2026-12-07 22:01 UTC. Merge commit: `360d2d6a665dcb469c97abefe2191bc92d351666`.
 - Rotorsak till den första spatialpilotens `ValueError` verifierad: den avgränsade nedladdaren skapar temporära paket som `2580.zip`/`2582.zip`, medan matcharens arkivläsare tidigare krävde det kanoniska filnamnsprefixet `fastighetsindelning_kn`.
 - `read_parcels_from_archive` accepterar nu icke-kanoniska temporärnamn endast när den redan validerade kommun-koden skickas explicit från nedladdningsflödet. Kanoniska filnamn kontrolleras fortsatt mot eventuell explicit kod.
