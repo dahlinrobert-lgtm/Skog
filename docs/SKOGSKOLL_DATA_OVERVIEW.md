@@ -1,3 +1,13 @@
+## 2026-12-08 – PR #1148 mergad: spatialpilotens featureläsning får säkrare diagnos
+
+- PR [#1148](https://github.com/dahlinrobert-lgtm/Skog/pull/1148) mergades i `main` med commit `2ccaaedaa87ea828164cfb9f817738d6a0407d4b`.
+- PR-CI [Lantmäteriet GeoPackage validation tests #48158737117](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48158737117) passerade. Testerna kördes i pinnad QA-miljö och omfattade syntetisk GeoPackage-validator/geometri-QA samt nya regressioner för featuremängd och proveniens.
+- Läsresultat från kommunpaket kontrolleras nu explicit för giltig collection, featureposter och proveniens mot förväntad kommunkod och arkivhash. Felklasserna är sanerade; inga källidentifierare eller hashvärden exponeras i felrapporten.
+- Detta är en diagnostikförbättring, inte ett nytt dataresultat. Ingen spatial matchning eller ny Lantmäteriet-hämtning har gjorts. Den låsta baslinjen `20261202T180727Z` (1 631 händelser) och originaldata är oförändrade.
+- Post-merge UI- och regionala kontroller var ännu inte klara vid senaste kontrollen.
+
+---
+
 ## 2026-12-08 – PR #1146 mergad och lokal fullständig ZIP-diagnostik genomförd
 
 - PR [#1146](https://github.com/dahlinrobert-lgtm/Skog/pull/1146) är mergad i `main` 2026-12-08 20:37:36 UTC. Merge commit: `efe5016b8c2f7cdc11446f5b98594881d6580e81`.
