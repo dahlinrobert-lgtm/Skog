@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlsplit
 import requests
 from pyproj import Transformer
 from shapely.geometry import shape
-from shapely.ops import transform
+from shapely.ops import transform, unary_union
 
 from scripts.prepare_national_harvest_event_pilot import prepare_events
 
@@ -229,6 +229,123 @@ def spatial_coverage_metrics(
     }
 
 
+def _acquisition_group_fields(item: dict[str, Any], collection: str) -> tuple[tuple[str, ...], dict[str, Any]]:
+    """Build a conservative pass key; never combine scenes when orbit identity is unknown."""
+    props = item.get("properties") if isinstance(item.get("properties"), dict) else {}
+    acquired = props.get("datetime") or props.get("start_datetime")
+    acquired_date = None
+    if isinstance(acquired, str) and acquired:
+        try:
+            acquired_date = datetime.fromisoformat(acquired.replace("Z", "+00:00")).date().isoformat()
+        except ValueError:
+            acquired_date = None
+    platform = str(props.get("platform") or "unknown")
+    if collection == "sentinel-1-grd":
+        orbit_state = props.get("sat:orbit_state")
+        relative_orbit = props.get("sat:relative_orbit")
+        instrument_mode = props.get("sar:instrument_mode")
+        polarizations = props.get("sar:polarizations")
+        # A same-day match is not enough: require orbit identity before unioning S1 scenes.
+        if acquired_date and orbit_state and relative_orbit is not None:
+            key = (
+                collection, acquired_date, platform, str(orbit_state),
+                str(relative_orbit), str(instrument_mode or ""),
+                json.dumps(polarizations, sort_keys=True),
+            )
+        else:
+            key = (collection, str(item.get("id") or "unknown-item"))
+        metadata = {
+            "orbit_direction": orbit_state,
+            "relative_orbit": relative_orbit,
+            "instrument_mode": instrument_mode,
+            "polarizations": polarizations,
+        }
+    else:
+        # Sentinel-2 tiles from the same platform/acquisition share the exact sensing timestamp.
+        acquired_at = str(acquired or "")
+        if acquired_at and platform != "unknown":
+            key = (collection, acquired_at, platform)
+        else:
+            key = (collection, str(item.get("id") or "unknown-item"))
+        metadata = {}
+    return key, {
+        "acquisition_date": acquired_date,
+        "acquired_at": acquired,
+        "platform": platform,
+        **metadata,
+    }
+
+
+def summarize_acquisition_group_coverage(
+    items: list[dict[str, Any]], collection: str, event_geometry_json: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Union footprints from one acquisition/pass while retaining no raw geometry."""
+    groups: dict[tuple[str, ...], dict[str, Any]] = {}
+    for item in items:
+        key, metadata = _acquisition_group_fields(item, collection)
+        group = groups.setdefault(key, {"metadata": metadata, "item_count": 0, "geometries": [], "invalid_count": 0})
+        group["item_count"] += 1
+        geometry_json = item.get("geometry")
+        try:
+            geometry = shape(geometry_json) if isinstance(geometry_json, dict) else None
+            if (
+                geometry is None or geometry.is_empty
+                or geometry.geom_type not in {"Polygon", "MultiPolygon"}
+                or not geometry.is_valid
+            ):
+                group["invalid_count"] += 1
+            else:
+                group["geometries"].append(transform(TO_AREA, geometry))
+        except Exception:
+            group["invalid_count"] += 1
+
+    try:
+        event_geometry = shape(event_geometry_json)
+        if (
+            event_geometry.is_empty or event_geometry.geom_type not in {"Polygon", "MultiPolygon"}
+            or not event_geometry.is_valid
+        ):
+            raise ValueError("invalid event geometry")
+        projected_event = transform(TO_AREA, event_geometry)
+        event_area = float(projected_event.area)
+        if event_area <= 0:
+            raise ValueError("non-positive event area")
+    except Exception:
+        projected_event = None
+        event_area = 0.0
+
+    summaries = []
+    for key, group in groups.items():
+        valid_geometries = group["geometries"]
+        unavailable = group["invalid_count"] > 0 or not valid_geometries or projected_event is None
+        intersection_area = None
+        coverage_percent = None
+        status = "unavailable"
+        if not unavailable:
+            try:
+                footprint_union = unary_union(valid_geometries)
+                intersection_area = float(projected_event.intersection(footprint_union).area)
+                coverage_percent = min(100.0, max(0.0, intersection_area / event_area * 100.0))
+                status = "measured"
+            except Exception:
+                unavailable = True
+        metadata = group["metadata"]
+        summaries.append({
+            **metadata,
+            "group_id": canonical_sha256(list(key)),
+            "item_count": group["item_count"],
+            "invalid_item_count": group["invalid_count"],
+            "union_coverage_status": status,
+            "union_intersection_area_m2": round(intersection_area, 3) if intersection_area is not None else None,
+            "union_event_polygon_coverage_percent": round(coverage_percent, 4) if coverage_percent is not None else None,
+        })
+    return sorted(summaries, key=lambda group: (
+        str(group.get("acquisition_date") or ""),
+        str(group.get("acquired_at") or ""),
+        str(group.get("group_id") or ""),
+    ))
+
+
 def compact_item(
     item: dict[str, Any], collection: str, event_geometry: dict[str, Any]
 ) -> dict[str, Any]:
@@ -245,6 +362,10 @@ def compact_item(
         "mgrs_tile": props.get("s2:mgrs_tile"),
         "processing_level": props.get("processing:level"),
         "processing_version": props.get("processing:version"),
+        "orbit_direction": props.get("sat:orbit_state"),
+        "relative_orbit": props.get("sat:relative_orbit"),
+        "instrument_mode": props.get("sar:instrument_mode"),
+        "polarizations": props.get("sar:polarizations"),
         "bbox": item.get("bbox"),
         "geometry_sha256": canonical_sha256(item_geometry) if isinstance(item_geometry, dict) else None,
         **spatial_coverage_metrics(event_geometry, item_geometry),
@@ -308,6 +429,7 @@ def search_collection(
     next_body: dict[str, Any] | None = body
     seen: set[str] = set()
     items: dict[str, dict[str, Any]] = {}
+    raw_items: dict[str, dict[str, Any]] = {}
     pages = 0
 
     while url:
@@ -340,6 +462,7 @@ def search_collection(
                 raise RuntimeError("STAC response contains item without stable ID")
             compact = compact_item(item, collection, geometry)
             items[str(compact["item_id"])] = compact
+            raw_items[str(compact["item_id"])] = item
         next_link = next((link for link in payload.get("links", []) if link.get("rel") == "next"), None)
         if not next_link:
             break
@@ -361,12 +484,17 @@ def search_collection(
         next_body = candidate_body if method == "POST" and isinstance(candidate_body, dict) else body
 
     ordered = sorted(items.values(), key=lambda item: (str(item.get("acquired_at") or ""), item["item_id"]))
+    acquisition_groups = summarize_acquisition_group_coverage(
+        list(raw_items.values()), collection, geometry
+    )
     return {
         "status": "complete",
         "collection": collection,
         "pages": pages,
         "item_count": len(ordered),
         "items": ordered,
+        "acquisition_group_count": len(acquisition_groups),
+        "acquisition_groups": acquisition_groups,
     }
 
 
