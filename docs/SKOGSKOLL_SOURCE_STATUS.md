@@ -4,7 +4,7 @@ PR [#1159](https://github.com/dahlinrobert-lgtm/Skog/pull/1159) mergades i main 
 
 PR-headens Completed snapshot storage tests #48176759858, Snapshot storage tests #48176760059 och Sentinel retrospective reference cohort audit #48176760231 avslutades success. Auditens offline-regressionstester passerade, men dess fullständiga arkivrekonstruktion, rapportvalidering och artifact-upload var skipped på pull_request-eventet.
 
-Post-merge Completed snapshot storage tests #48177224872 och Snapshot storage tests #48177224496 är ännu in_progress. Regional monitor #48177224916 väntar bakom tidigare monitor #748. Ingen fullständig offline-kohortrekonstruktion efter merge är ännu verifierad; kör den manuellt via workflow_dispatch när post-merge CI är grön.
+Post-merge Completed snapshot storage tests #48177224872, Snapshot storage tests #48177224496 och Pages build/deployment #48177222773 avslutades completed/success. Regional monitor #48177224916 väntar fortfarande bakom tidigare monitor #748. Ingen fullständig offline-kohortrekonstruktion efter merge är ännu verifierad; kör den manuellt via workflow_dispatch.
 
 ## 2026-12-08 – PR #1158 mergad; Regional monitor #749 väntar
 
