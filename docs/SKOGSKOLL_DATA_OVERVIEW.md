@@ -1,3 +1,14 @@
+## 2026-12-08 – Spatialpilot #3: paketläsning ännu inte rotorsaksbestämd
+
+- Körning [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48117768901) misslyckades vid läsning av Luleåpaketet på äldre commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`. Den kördes före merge av snapshot-PR #921.
+- Den låsta baslinjen `20261202T180727Z` (Luleå 692, Boden 939, totalt 1 631) matchades inte. Inga matchningsgrader får härledas.
+- Ny diagnostikgren `fix/cadastre-archive-read-diagnostics-20261208` delar upp ZIP-/GPKG-arkivläsningen i säkra subfaser: arkivvalidering, SHA-256, kommunupplösning, ZIP-öppning, medlemsurval, temporär extrahering och GeoPackage-läsning. Fel vid anslutningsstängning får inte dölja tidigare läsfel.
+- Tester använder syntetiska arkiv/fel. Ingen verklig Lantmäteriet-nedladdning, ändring av originalpaket, Azure-write eller kundpublicering ingår.
+- **Status:** PR/CI återstår. Exakt fel i det verkliga Luleåpaketet är ännu inte verifierat.
+- **Nästa steg:** verifiera hela testsviten och PR-CI; först därefter bedöma om en ny manuell pilot behövs.
+
+---
+
 ## 2026-12-08 – Efterkontroll av GeoPackage-diagnostik och regional monitor
 
 - PR #1133 är mergad i `main` (merge commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`). GeoPackage-läsningen har säkra subfaser för anslutning, relationsfråga, featurefråga, geometriavkodning, klassificering och iteration.
