@@ -71,3 +71,15 @@ The metadata probe now derives acquisition-group coverage while STAC item geomet
 The offline analyzer reports group counts, measured/unavailable counts and median union coverage when the group fields exist. Older artifacts remain readable and are not assigned invented group results. Synthetic regression tests cover two partial Sentinel-1 slices whose union covers the event polygon and ensure different relative orbits are never merged into one group.
 
 This is preparatory metadata work for retrospective detection calibration; it does not change the provisional Inkomdatum + 42 days anchor, trigger a live query, download assets/rasters, or create alerts.
+
+## Acquisition-group union coverage – implementation merged
+
+PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) merged into main on 2026-12-08 (merge commit 2978061d6e70a59730d81c142c219a765a3226d9). The metadata probe now computes union footprint coverage per conservative acquisition group.
+
+- Sentinel-1 GRD grouping requires matching UTC acquisition date, platform, orbit direction and relative orbit. Items without orbit identity are kept separate. Instrument mode and polarizations are retained as metadata.
+- Sentinel-2 L2A grouping uses exact acquisition timestamp and platform.
+- Footprints are unioned in EPSG:6933 while item geometries are in memory. Only derived group metrics and safe metadata are persisted; raw geometry coordinates are not.
+- A group with missing or invalid item geometry is unavailable, rather than reporting a potentially misleading partial union.
+- The offline analyzer validates group count/structure and summarizes measured/unavailable group coverage. Synthetic tests cover complementary partial Sentinel-1 footprints and separation of different relative orbits.
+
+**Verification boundary:** PR merge is verified. At the time this note was written, merge-commit build, test and customer-ui-tests were still in progress. No new metadata-only live run has validated these group metrics. Existing live artifact #5 predates this implementation. The work remains metadata-only and does not establish pixel validity or forest change.
