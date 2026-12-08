@@ -1,3 +1,15 @@
+## 2026-12-08 – PR #1148 mergad: säker feature-/proveniensdiagnostik
+
+- PR [#1148](https://github.com/dahlinrobert-lgtm/Skog/pull/1148) är mergad i `main` 2026-12-08 20:54:05 UTC. Merge commit: `2ccaaedaa87ea828164cfb9f817738d6a0407d4b`.
+- PR-CI [Lantmäteriet GeoPackage validation tests #48158737117](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48158737117) avslutades `completed/success`. Checkout, Python setup, pinnade geospatiala QA-beroenden, Azure Blob SDK och syntetiska GeoPackage-/geometri-QA-tester passerade.
+- Ändringen inför explicita, sanerade diagnostikfaser för ogiltig feature collection, tom featuremängd, ogiltig featurepost/proveniens, provenienskonflikt och kommunkod utanför godkänd omfattning. Oklassificerade fel i arkivläsaren särskiljs från kända arkiv-/GeoPackage-fel. Fyra regressionstester täcker tom lista, felaktig collection, provenienskonflikt och giltig proveniens.
+- Diagnostiken exponerar inte fastighetsreferenser, feature-ID:n, hashvärden, lokala sökvägar eller undantagsmeddelanden. Ändringen förbättrar felavgränsningen men fastställer inte rotorsaken till tidigare spatialpilot #4; den körningens fel är fortsatt inte klassificerat på den nya detaljnivån.
+- Post-merge Customer UI tests [#48159039240](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48159039240) var `in_progress` vid senaste kontrollen. Regional forest-change monitoring validation [#48159039297](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48159039297) var `pending`; dessa post-merge-kontroller är ännu inte verifierade som gröna.
+- Ingen ny Lantmäteriet-hämtning eller spatialpilot har körts. Baslinjen `20261202T180727Z` (2580=692, 2582=939, totalt 1 631; SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`) är oförändrad. Ingen Azure-write, beständig matchningslagring eller kundpublicering.
+- **Nästa steg:** kontrollera post-merge Customer UI och Regional validation. Därefter kan en ny verklig Lantmäteriet-pilot övervägas endast efter separat uttryckligt godkännande; använd de nya diagnostikfaserna för att avgöra om den tidigare läsfasen fortfarande fallerar.
+
+---
+
 ## 2026-12-08 – Spatialpilot #4: nästa diagnostiksteg avgränsat
 
 - [Spatialpilot #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48157286024) kördes på main-commit `520fe5d7da8888bf583bccdf136013b19eea73f6`. Checkout, Python 3.12.16 och installation av pinnade geospatiala beroenden passerade. Jobbet misslyckades i `read_validated_package_features` för kommun 2580 med `RuntimeError`; inga artifacts skapades.
