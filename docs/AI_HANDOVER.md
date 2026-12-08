@@ -7,8 +7,40 @@
 - Regional körning [#738](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48101311599) på #1133-commit avslutades `cancelled` innan jobb kördes. Den behöver inte köras om: #737 täcker regional pipeline och #958 täcker den ändrade kodens regressionstester.
 - [Snapshot-PR #921](https://github.com/dahlinrobert-lgtm/Skog/pull/921) skapades/uppdaterades av #737 och är öppen. Den innehåller nya regionala snapshot-/scene-index-/notifikationshistorikdata och ska granskas separat; den är inte automatiskt godkänd för merge.
 - **Nästa konkreta steg:** kör den manuella, read-only spatialpiloten för den låsta baslinjen 1 631 händelser (Luleå 2580: 692; Boden 2582: 939) efter explicit bekräftelse av både spatial analys och färska temporära Lantmäteriet-GET-anrop. Granska endast aggregerad rapport. Inga Azure writes, beständig matchningslagring eller kundpublicering.
+## 2026-12-08 – Sentinel STAC 429: kontrollerad retry på separat branch
+
+- Livekörning [#48113956663](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48113956663), försök #3 på commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`, passerade checkout, Python och beroenden men avbröts i `stac_search`: HTTP 429 för `sentinel-1-grd`, sida 1, händelseposition 3.
+- Felet är en tillfällig hastighetsbegränsning i STAC-tjänsten. Det är inte ett fel i arkivrekonstruktionen eller installationen. Rapportsteget hoppades över; körningen ger ingen komplett sceninventering.
+- Säkerhetsgränser verifierade i runnerlogg: 0 asset-anrop, 0 rasterhämtningar, ingen arkivändring, 0 Azure writes och ingen kundpublicering.
+- Ny branch `fix/sentinel-stac-rate-limit-retry` inför begränsade omförsök för HTTP 429 och 500/502/503/504. `Retry-After` respekteras (max 120 sekunder); annars används exponentiell backoff med jitter. Högst tre omförsök utöver första anropet. Permanenta 4xx-fel återförsöks inte.
+- Samtliga försök använder samma read-only metadatafråga; inga parallella anrop, asset-GET eller rasterhämtningar införs. Om alla försök misslyckas fortsätter befintlig fail-closed-diagnostik.
+- Regressionstester tillagda för 429→success, uttömda 503-försök, permanent 400 och övre gräns för Retry-After.
+- **Verifieringsstatus:** implementation och tester är committade på separat branch; GitHub CI/PR-kontroller ska avgöra om ändringen är godkänd. Ingen liveomkörning är gjord.
+- **Nästa steg:** granska och mergea PR först efter grön CI. Kör därefter metadata-only-piloten manuellt; granska rapportens fullständighet och säkerhetsräknare innan några slutsatser dras.
 
 ---
+
+## 2026-12-08 – Spatial fastighetspilot #2: säker subfasdiagnostik för GeoPackage-läsning
+
+- Manuell körning [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) avslutades `failure`. Checkout, Python 3.12 och installation av geospatiala beroenden passerade. Felet inträffade i `read_validated_package_features` för kommun 2580; den aggregerade runnerdiagnostiken angav `RuntimeError`.
+- Körningen avslutades fail-closed. `azure_writes=0` och `customer_publication=false`. Spatial matchning av baslinjens 1 631 händelser genomfördes inte och inga matchningsgrader finns.
+- Viktig korrigering av tidigare felsökningshypotes: GeoPackage-tabellen `outrettomradesinformation` är inte belagd som saknad. Schema v1 kräver tabellen och kolumnerna `omradesreferens` samt `registerenhetsomradesytaid`; valideraren kontrollerar dessutom relationen till `registerenhetsomradesyta.fid`. Tidigare dokumenterad QA av 12 paket inkluderade Luleå och Boden. Den tidigare hypotesen om en saknad tabell ska därför inte behandlas som rotorsak.
+- Jobbloggen exponerar avsiktligt inte undantagsmeddelandet. Exakt felande operation inne i paketläsningen är därför ännu okänd. Ingen ändring av källdata eller valideringskrav görs på antagande.
+- PR-branch `fix/cadastre-package-read-diagnostics` delar nu upp läsningen i säkra subfaser: öppna read-only-anslutning, läsa outrett-relation, fråga arealfeatures, avkoda geometri, klassificera feature samt iterera features. Runnern rapporterar endast subfas och undantagstyp, aldrig undantagsmeddelande eller källidentifierare. Regressionstester täcker säker subfasdiagnostik för geometriavkodning och relationsfråga.
+- **Nästa steg:** låt PR-kontrollerna köra. Om de passerar, mergea diagnostikändringen och kör om samma manuella tvåkommunspilot med båda bekräftelserna. Använd nästa säkra subfasutfall för att göra en riktad rotorsaksfix. Ändra inte originaldata, gör inga Azure writes och publicera inga kundresultat.
+
+---
+
+## 2026-12-08 – PR #1135: första CI-utfall för retryfixen
+
+- PR [#1135](https://github.com/dahlinrobert-lgtm/Skog/pull/1135) har nuvarande head `ac393ca833793579abc3c736947cf50249ebc337`.
+- Snapshot storage tests [#960](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48115504199) kördes på senaste head och misslyckades i två testassertioner i `tests/test_probe_sentinel_planned_harvest_stac.py`. Totalt 767 tester kördes; 765 passerade.
+- Den befintliga 429-testen hade en gammal förväntan om ett enda HTTP-anrop; retryfixen ska göra fyra försök innan fail-closed. Testet förväntar nu fyra anrop och tre väntesteg.
+- 503-testets förväntade jitterade backoff-värden korrigeras till `1.5, 2.5, 4.5` (retry-index 0, 1, 2). Produktionskodens retrybeteende ändras inte.
+- Kund-UI-testet [#48115504255](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48115504255) passerade på samma PR-head.
+- **Verifieringsstatus:** PR #1135 är öppen och inte mergad. CI är inte grön ännu. Ingen ny Sentinel-livekörning har gjorts; integrationen är inte verifierad.
+- **Beslutad verifieringsgräns:** Sentinel-integrationen får inte beskrivas som verifierad förrän en komplett lyckad livekörning har inventerat alla fem utvalda händelser och båda collections per händelse utan trunkering eller ofullständig paginering. Metadata-only-gränsen kvarstår: inga asset-/rasterhämtningar, arkivändringar, Azure writes eller kundpublicering.
+- **Nästa steg:** korrigera endast testförväntningarna, få full CI grön på exakt PR-head, mergea först därefter och genomför separat manuell livekörning. Granska rapportens status, event_count=5 och fullständighet per collection innan verifieringsstatus ändras.
 
 ## 2026-12-08 – Sentinel STAC HTTP-diagnostik efter liveförsök #2
 

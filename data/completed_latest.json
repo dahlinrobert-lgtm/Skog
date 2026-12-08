@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-02T19:26:31.876283Z",
+  "checked_at": "2026-12-08T16:48:29.936797Z",
   "source": "https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaUtfordavverkning/MapServer/1/query",
   "request_url": "https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaUtfordavverkning/MapServer/1/query?where=1%3D1&geometry=%7B%22x%22%3A+19.66455%2C+%22y%22%3A+63.74646%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+4326%7D%7D&geometryType=esriGeometryPoint&inSR=4326&distance=10000&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID%2CLannr%2CLan%2CKommunnr%2CKommun%2CArendear%2CBeteckn%2CAvverktyp%2CSkogstyp%2CAnmaldHa%2CSkogsodlHa%2CNatforha%2CAvvdatum%2CKallaDatum%2CKallaAreal%2CForebild%2CEfterbild%2CArealha&returnGeometry=true&outSR=4326&f=geojson&resultRecordCount=2000",
   "area": {
@@ -15224,29 +15224,6 @@
         "Arealha": 9
       },
       "geometry_sha256": "85da8bd4290c3ed3afebb25f2871b0b297c984e428fc858b539c4b14c3c98242"
-    },
-    "5269499": {
-      "properties": {
-        "OBJECTID": 5269499,
-        "Lannr": "24",
-        "Lan": "VÄSTERBOTTENS LÄN",
-        "Kommunnr": "2401",
-        "Kommun": "NORDMALING",
-        "Arendear": 2021,
-        "Beteckn": "Visas ej",
-        "Avverktyp": "Föryngringsavverkning",
-        "Skogstyp": "Normal skog",
-        "AnmaldHa": 1.7,
-        "SkogsodlHa": 1.7,
-        "Natforha": null,
-        "Avvdatum": 1653350400000,
-        "KallaDatum": "Bildanalys",
-        "KallaAreal": "Bildanalys",
-        "Forebild": "S2MSI2A_2018-05-12",
-        "Efterbild": "S2MSI2A_2022-05-24",
-        "Arealha": 1.3
-      },
-      "geometry_sha256": "08e98eed50016483538b4ccbd55b806a71842c875bebcf79d8377b8fd267319b"
     },
     "5269887": {
       "properties": {
@@ -37534,6 +37511,29 @@
         "Arealha": 1.9
       },
       "geometry_sha256": "891c76b31e5547b2e9989236f581efa9f93fdad591781d2508a0be55f2a43b96"
+    },
+    "6134596": {
+      "properties": {
+        "OBJECTID": 6134596,
+        "Lannr": "24",
+        "Lan": "VÄSTERBOTTENS LÄN",
+        "Kommunnr": "2401",
+        "Kommun": "NORDMALING",
+        "Arendear": 2021,
+        "Beteckn": "Visas ej",
+        "Avverktyp": "Föryngringsavverkning",
+        "Skogstyp": "Normal skog",
+        "AnmaldHa": 1.7,
+        "SkogsodlHa": 1.7,
+        "Natforha": null,
+        "Avvdatum": 1653350400000,
+        "KallaDatum": "Bildanalys",
+        "KallaAreal": "Bildanalys",
+        "Forebild": "S2MSI2A_2018-05-12",
+        "Efterbild": "S2MSI2A_2022-05-24",
+        "Arealha": 1.3
+      },
+      "geometry_sha256": "08e98eed50016483538b4ccbd55b806a71842c875bebcf79d8377b8fd267319b"
     }
   },
   "note": "Current public-layer snapshot. Comparisons are emitted only when consecutive successful snapshots have the same query-scope fingerprint. Missing IDs mean absent from this query, not proof of deletion or felling; service coverage, filtering and source revisions may also explain changes."

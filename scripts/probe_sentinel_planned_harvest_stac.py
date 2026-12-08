@@ -11,8 +11,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import random
 from datetime import date, datetime, time, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
+from time import sleep
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
@@ -26,6 +29,9 @@ from scripts.prepare_national_harvest_event_pilot import prepare_events
 STAC_SEARCH = "https://stac.dataspace.copernicus.eu/v1/search"
 COLLECTIONS = ("sentinel-1-grd", "sentinel-2-l2a")
 TIMEOUT = (15, 60)
+MAX_HTTP_RETRIES = 3  # retries after the initial request; four attempts total
+MAX_RETRY_DELAY_SECONDS = 120
+RETRYABLE_HTTP_STATUSES = {429, 500, 502, 503, 504}
 MAX_PAGES_PER_QUERY = 10
 PAGE_SIZE = 100
 SAMPLE_COUNTS = {"2580": 3, "2582": 2}
@@ -179,6 +185,54 @@ def compact_item(item: dict[str, Any], collection: str) -> dict[str, Any]:
     }
 
 
+
+def retry_delay_seconds(response: requests.Response, retry_index: int) -> float:
+    """Return a bounded delay, honoring Retry-After before using jittered backoff."""
+    retry_after = response.headers.get("Retry-After")
+    if retry_after:
+        try:
+            delay = max(0.0, float(retry_after.strip()))
+            return min(delay, MAX_RETRY_DELAY_SECONDS)
+        except (TypeError, ValueError):
+            try:
+                retry_at = parsedate_to_datetime(retry_after)
+                if retry_at.tzinfo is None:
+                    retry_at = retry_at.replace(tzinfo=timezone.utc)
+                delay = max(0.0, (retry_at - datetime.now(timezone.utc)).total_seconds())
+                return min(delay, MAX_RETRY_DELAY_SECONDS)
+            except (TypeError, ValueError, OverflowError):
+                pass
+    base = 2 ** retry_index
+    return min(base + random.uniform(0.0, 1.0), MAX_RETRY_DELAY_SECONDS)
+
+
+def request_with_retry(
+    session: requests.Session,
+    method: str,
+    url: str,
+    *,
+    json_body: dict[str, Any] | None,
+) -> requests.Response:
+    """Retry only explicitly transient HTTP statuses; never retry permanent 4xx."""
+    for attempt in range(MAX_HTTP_RETRIES + 1):
+        response = session.request(
+            method,
+            url,
+            json=json_body,
+            timeout=TIMEOUT,
+            allow_redirects=False,
+        )
+        try:
+            response.raise_for_status()
+            return response
+        except requests.HTTPError:
+            status_code = getattr(response, "status_code", None)
+            if status_code not in RETRYABLE_HTTP_STATUSES or attempt >= MAX_HTTP_RETRIES:
+                raise
+            sleep(retry_delay_seconds(response, attempt))
+    raise RuntimeError("unreachable retry state")
+
+
 def search_collection(
     session: requests.Session, collection: str, geometry: dict[str, Any], anchor: date
 ) -> dict[str, Any]:
@@ -194,16 +248,14 @@ def search_collection(
         if pages >= MAX_PAGES_PER_QUERY:
             raise RuntimeError("STAC pagination cap reached; refusing partial inventory")
         try:
-            response = session.request(
+            response = request_with_retry(
+                session,
                 method,
                 url,
-                json=next_body if method == "POST" else None,
-                timeout=TIMEOUT,
-                allow_redirects=False,
+                json_body=next_body if method == "POST" else None,
             )
             if response.is_redirect:
                 raise RuntimeError("STAC redirect rejected")
-            response.raise_for_status()
         except requests.HTTPError as exc:
             failed_response = exc.response
             status_code = getattr(failed_response, "status_code", None)
