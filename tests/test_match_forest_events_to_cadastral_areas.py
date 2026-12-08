@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 from shapely.geometry import Polygon
 
 from scripts.match_forest_events_to_cadastral_areas import (
+    ParcelReadError,
     match_event_features,
+    read_parcels_from_geopackage,
     resolve_package_municipality_code,
     semantic_exclusion,
 )
@@ -33,6 +39,46 @@ def event(geometry, event_id="event-1"):
 
 
 class ForestEventCadastralMatcherTests(unittest.TestCase):
+    def test_geopackage_reader_reports_geometry_decode_subphase_without_message(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            gpkg = Path(temp_dir) / "fixture.gpkg"
+            connection = sqlite3.connect(gpkg)
+            connection.executescript("""
+                CREATE TABLE outrettomradesinformation (omradesreferens TEXT);
+                CREATE TABLE registerenhetsomradesyta (
+                    fid INTEGER, geom BLOB, objektidentitet TEXT,
+                    registerenhetsreferens TEXT, objekttyp TEXT
+                );
+                INSERT INTO registerenhetsomradesyta
+                    VALUES (1, X'00', 'identity', 'reference', 'fastighetsområde');
+            """)
+            connection.close()
+            with patch(
+                "scripts.match_forest_events_to_cadastral_areas.decode_gpkg_geometry",
+                side_effect=RuntimeError("must never appear in diagnostics"),
+            ):
+                with self.assertRaises(ParcelReadError) as caught:
+                    read_parcels_from_geopackage(gpkg, "2580", "A" * 64)
+            self.assertEqual(caught.exception.stage, "decode_area_geometry")
+            self.assertEqual(caught.exception.error_type, "RuntimeError")
+            self.assertNotIn("must never appear", str(caught.exception))
+
+    def test_geopackage_reader_reports_outrett_relation_subphase(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            gpkg = Path(temp_dir) / "fixture.gpkg"
+            connection = sqlite3.connect(gpkg)
+            connection.execute("""
+                CREATE TABLE registerenhetsomradesyta (
+                    fid INTEGER, geom BLOB, objektidentitet TEXT,
+                    registerenhetsreferens TEXT, objekttyp TEXT
+                )
+            """)
+            connection.close()
+            with self.assertRaises(ParcelReadError) as caught:
+                read_parcels_from_geopackage(gpkg, "2580", "A" * 64)
+            self.assertEqual(caught.exception.stage, "read_outrett_relation")
+            self.assertEqual(caught.exception.error_type, "OperationalError")
+
     def test_temporary_download_filename_uses_explicit_stac_municipality(self):
         self.assertEqual(
             resolve_package_municipality_code("/tmp/2580.zip", package_code="2580"),

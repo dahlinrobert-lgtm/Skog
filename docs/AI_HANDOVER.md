@@ -1,3 +1,14 @@
+## 2026-12-08 – Spatial fastighetspilot #2: säker subfasdiagnostik för GeoPackage-läsning
+
+- Manuell körning [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) avslutades `failure`. Checkout, Python 3.12 och installation av geospatiala beroenden passerade. Felet inträffade i `read_validated_package_features` för kommun 2580; den aggregerade runnerdiagnostiken angav `RuntimeError`.
+- Körningen avslutades fail-closed. `azure_writes=0` och `customer_publication=false`. Spatial matchning av baslinjens 1 631 händelser genomfördes inte och inga matchningsgrader finns.
+- Viktig korrigering av tidigare felsökningshypotes: GeoPackage-tabellen `outrettomradesinformation` är inte belagd som saknad. Schema v1 kräver tabellen och kolumnerna `omradesreferens` samt `registerenhetsomradesytaid`; valideraren kontrollerar dessutom relationen till `registerenhetsomradesyta.fid`. Tidigare dokumenterad QA av 12 paket inkluderade Luleå och Boden. Den tidigare hypotesen om en saknad tabell ska därför inte behandlas som rotorsak.
+- Jobbloggen exponerar avsiktligt inte undantagsmeddelandet. Exakt felande operation inne i paketläsningen är därför ännu okänd. Ingen ändring av källdata eller valideringskrav görs på antagande.
+- PR-branch `fix/cadastre-package-read-diagnostics` delar nu upp läsningen i säkra subfaser: öppna read-only-anslutning, läsa outrett-relation, fråga arealfeatures, avkoda geometri, klassificera feature samt iterera features. Runnern rapporterar endast subfas och undantagstyp, aldrig undantagsmeddelande eller källidentifierare. Regressionstester täcker säker subfasdiagnostik för geometriavkodning och relationsfråga.
+- **Nästa steg:** låt PR-kontrollerna köra. Om de passerar, mergea diagnostikändringen och kör om samma manuella tvåkommunspilot med båda bekräftelserna. Använd nästa säkra subfasutfall för att göra en riktad rotorsaksfix. Ändra inte originaldata, gör inga Azure writes och publicera inga kundresultat.
+
+---
+
 ## 2026-12-08 – Sentinel STAC HTTP-diagnostik efter liveförsök #2
 
 - [Sentinel planned-harvest STAC metadata pilot #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098443247) kördes manuellt på `main`, commit `c2b2b82553310c6d88f3195a4c0e8d62998da57d`.

@@ -12,6 +12,7 @@ from scripts.lantmateriet_confirmed_pilot_download import (
     run_confirmed_pilot,
 )
 from scripts.match_forest_events_to_cadastral_areas import (
+    ParcelReadError,
     match_event_features,
     read_parcels_from_archive,
 )
@@ -157,9 +158,15 @@ def run_spatial_pilot() -> dict[str, Any]:
                 raise RuntimeError("downloaded package is outside the approved municipality scope")
             try:
                 records = read_parcels_from_archive(archive_path, package_code=code)
+            except ParcelReadError as exc:
+                raise SpatialPilotDiagnostic(
+                    phase=f"{phase}:{exc.stage}",
+                    error_type=exc.error_type,
+                    municipality_code=code,
+                ) from None
             except Exception as exc:
                 raise SpatialPilotDiagnostic(
-                    phase=phase,
+                    phase=f"{phase}:archive_validation_or_extraction",
                     error_type=type(exc).__name__,
                     municipality_code=code,
                 ) from None

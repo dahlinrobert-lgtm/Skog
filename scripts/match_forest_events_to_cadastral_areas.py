@@ -48,29 +48,52 @@ def semantic_exclusion(record: dict[str, Any]) -> str | None:
     return None
 
 
+class ParcelReadError(RuntimeError):
+    """Safe subphase marker for package reads; never includes source values."""
+
+    def __init__(self, stage: str, cause: Exception) -> None:
+        super().__init__("GeoPackage feature read failed")
+        self.stage = stage
+        self.error_type = type(cause).__name__
+
+
 def read_parcels_from_geopackage(
     gpkg_path: str | Path, package_code: str, archive_sha256: str
 ) -> list[dict[str, Any]]:
     """Read area features only, preserving every source representation."""
     path = Path(gpkg_path)
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    except Exception as exc:
+        raise ParcelReadError("open_read_only_connection", exc) from None
     connection.row_factory = sqlite3.Row
     try:
-        outrett_ids = {
-            str(row[0]) for row in connection.execute(
+        try:
+            outrett_rows = connection.execute(
                 "SELECT omradesreferens FROM outrettomradesinformation "
                 "WHERE omradesreferens IS NOT NULL"
             )
-        }
+            outrett_ids = {str(row[0]) for row in outrett_rows}
+        except Exception as exc:
+            raise ParcelReadError("read_outrett_relation", exc) from None
+
+        try:
+            rows = connection.execute(
+                f'SELECT fid, geom, objektidentitet, registerenhetsreferens, objekttyp '
+                f'FROM "{TARGET_LAYER}" ORDER BY fid'
+            )
+        except Exception as exc:
+            raise ParcelReadError("query_area_features", exc) from None
+
         records = []
-        rows = connection.execute(
-            f'SELECT fid, geom, objektidentitet, registerenhetsreferens, objekttyp '
-            f'FROM "{TARGET_LAYER}" ORDER BY fid'
-        )
         for row in rows:
             identity = row["objektidentitet"]
+            try:
+                geometry = decode_gpkg_geometry(row["geom"])
+            except Exception as exc:
+                raise ParcelReadError("decode_area_geometry", exc) from None
             record = {
-                "geometry": decode_gpkg_geometry(row["geom"]),
+                "geometry": geometry,
                 "objektidentitet": identity,
                 "registerenhetsreferens": row["registerenhetsreferens"],
                 "objekttyp": row["objekttyp"],
@@ -82,9 +105,16 @@ def read_parcels_from_geopackage(
                     "fid": row["fid"],
                 },
             }
-            record["exclusion_class"] = semantic_exclusion(record)
+            try:
+                record["exclusion_class"] = semantic_exclusion(record)
+            except Exception as exc:
+                raise ParcelReadError("classify_area_feature", exc) from None
             records.append(record)
         return records
+    except ParcelReadError:
+        raise
+    except Exception as exc:
+        raise ParcelReadError("iterate_area_features", exc) from None
     finally:
         connection.close()
 
