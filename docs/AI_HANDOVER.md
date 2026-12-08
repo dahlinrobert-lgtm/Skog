@@ -1,3 +1,17 @@
+## 2026-12-08 – Sentinel STAC metadata-only livekörning #5: komplett och footprint-mått verifierade
+
+- Manuell [Sentinel planned-harvest STAC metadata pilot #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48163154584) kördes från `main` på commit `0cf56269b3697b39392c46b1490f3eed1a2c88f5` och avslutades `completed/success` 2026-12-08 21:19 UTC. Jobbet `probe` passerade checkout, Python 3.12.16, installation av beroenden, STAC metadata-probe och artifact-uppladdning.
+- Rapportartifact [sentinel-planned-harvest-stac-metadata-report](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48163154584/artifacts/16219341026), artifact ID `16219341026`, 49 905 byte, SHA-256 `c38915bfcb3c1c099c7eca62fc8f5342709b9c5682e380e90298235ed4b168c2`. Artifact har laddats ned och JSON-innehållet granskats.
+- Rapporten har `status=complete`, `event_count=5`, urval 2580: 3 och 2582: 2. Alla fem event har status `metadata_inventory_complete`; båda collections `sentinel-1-grd` och `sentinel-2-l2a` har status `complete` för varje event. Samtliga 10 collection/event-inventeringar rapporterar en sida; totalt 488 STAC-item (256 Sentinel-1, 232 Sentinel-2), med 0 dubbletter av item-ID inom varje event/collection.
+- Nya coverage-fält finns för samtliga 488 item: `spatial_coverage_status=measured`, `event_polygon_area_m2`, `intersection_area_m2`, `event_polygon_coverage_percent`, `geometry_sha256`. 0 saknade/ej bedömbara värden och 0 saknade täckningsfält. Råa geometrikoordinater finns inte i rapporten.
+- Täckningsgrad: 486/488 item har 100 %. Två Sentinel-1-item för event `6151317` har delvis täckning: 16,8197 % respektive 80,6916 %. Alla 232 Sentinel-2-item har 100 %; övriga 254 Sentinel-1-item har 100 %. Medianen är 100 % i båda collections. Detta är geometrisk footprintöverlappning, inte moln-/pixelgiltighet eller bevisad skogsförändring.
+- Säkerhetsräknare: `metadata_only=true`, `asset_requests=0`, `raster_downloads=0`, `archive_modified=false`, `azure_writes=0`, `customer_publication=false`. Jobbloggen visar endast STAC metadata-probe och artifact-upload. Shapely 2.2.0 gav DeprecationWarning för `shapely.ops.transform`; inget runtime-fel, men bör hanteras separat i framtida underhåll.
+- Tidsankaret är fortfarande provisoriskt `Inkomdatum + 42 dagar`, inte faktiskt avverkningsdatum. Rapporten baseras på nationellt arkivs snapshot `20261202T180727Z`, SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
+- **Bedömning:** den avgränsade Sentinel metadata-integrationen och de nya footprint-täckningsmåtten är nu verifierade live för femhändelseurvalet och båda collections, inklusive fullständig inventeringsstatus/paginering enligt rapporten. Detta verifierar inte asset-/rasteråtkomst, pixelmolnfilter, skogsförändringsklassning eller nationell täckning.
+- **Nästa konkreta steg:** analysera de två partiellt täckande Sentinel-1-itemen och bedöm om befintlig sökperiod/urvalsstrategi lämnar spatiala luckor. Behåll metadata-only-gränsen; raster/asset-hämtning, arkivändringar, Azure-write och kundpublicering kräver separat beslut.
+
+---
+
 ## 2026-12-08 – Sentinel STAC footprint coverage: PR #1144 post-merge CI godkänd
 
 - PR [#1144](https://github.com/dahlinrobert-lgtm/Skog/pull/1144) är mergad i `main`; merge commit `bd7b9acd4b20fa6ace0e454a8822f609147d89fc`.
