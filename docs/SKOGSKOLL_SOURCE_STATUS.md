@@ -2164,3 +2164,13 @@ Båda collections gav HTTP 200, en kandidat vardera och `possibly_truncated=fals
 Säkerhetsräknare: en källfeaturefråga, två STAC item-sökningar; noll asset-/quicklook-/rasteranrop, redirects, Azure writes och beständiga källskrivningar. Inga assets eller pixlar lästes.
 
 **Prioritering:** ingen ytterligare STAC-/rasterutredning nu. Återuppta endast om Skogsstyrelsens ursprungliga bildreferens eller en auktoritativ metodbeskrivning kan knyta legacyvärdet till ett bestämt Item-ID. Prioritera i stället fastighetsmatchningspiloten enligt aktuellt AI_HANDOVER.
+
+## 2026-12-08 – Produktbeslut: neutral redovisning av fastighetsöverlapp
+
+- Skogskoll ska inte avgöra vilken fastighet som är ”rätt” när flera fastighetsreferenser överlappar en skogshändelse. Kundvyn ska neutralt visa varje kvalificerad fastighetsreferens med geometrisk överlappsarea och andel av händelsepolygonen.
+- Största överlapp får inte markeras som juridiskt korrekt primärfastighet. Intern kandidatgruppering får endast vara teknisk.
+- 1 m² är föreslagen presentationsgräns för kundens separata fastighetsrader. Alla råa träffar under gränsen bevaras; tröskeln är inte en myndighetstolerans och ska valideras mot verkliga pilotdata.
+- Källansvar: Lantmäteriet = fastighetsindelning/registerreferenser; Skogsstyrelsen = avverkningsanmälans geometri/attribut; Skogskoll = egen beräkning av överlapp och andelar. SCB anges endast när en faktisk SCB-uppgift används.
+- Källhänvisning, dataset/version/hämtningstid, metod och tröskel ska kunna spåras. Myndigheten har inte därmed godkänt Skogskolls beräkning.
+- Fastighetssökrutan i skogskoll/index.html är en UI-platshållare, inte en fungerande sökning. OAPIF/Fastighetsindelning Direkt saknar separat verifierad ändamålsprövning, behörighet och systemkonto. LM2026/171968 gäller endast Fastighetsindelning Nedladdning, vektor.
+- Ingen kundintegration eller OAPIF-datahämtning får aktiveras före rättighetsbeslut och verifierad serverbaserad integration. Nästa steg är verklig read-only matchningspilot, OAPIF-ansökan och därefter serveradapter/UI enligt skogskoll/docs/PROPERTY_SEARCH_INTEGRATION.md.
