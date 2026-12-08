@@ -1,3 +1,17 @@
+## 2026-12-08 – Lantmäteriet ZIP-filnamn #1142: merge och post-merge CI verifierad
+
+- PR [#1142](https://github.com/dahlinrobert-lgtm/Skog/pull/1142) är mergad i `main`, merge commit `af2e56a163a49f1ba2537ca7176ba34fe7bd527c`.
+- Ändringen accepterar Windows-dubblettsuffixer som `fastighetsindelning_kn2580(1).zip` endast när anroparen skickar en matchande, redan validerad fyrsiffrig kommunkod. Konflikt mellan filnamn och explicit kod avvisas; saknad/ogiltig kod för suffixnamn avvisas. Kanoniska namn och temporära filnamn omfattas av separata regressionsfall.
+- Båda post-merge-kontrollerna på merge commit är nu `completed/success`:
+  - [Snapshot storage tests #968](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144071617), jobb `test`: hela `python -m unittest discover -s tests -v` passerade.
+  - [Regional forest-change monitoring validation #742](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144071708), jobb `monitor`: samtliga steg passerade, inklusive historikåterställning, `monitor.py`, datasetbygge, snapshot-/notifikationshistorik, analys, event bundle, persistens och snapshot-PR.
+- Lokal kontroll av den befintliga uppladdade ZIP-kopian gjordes utan ny Lantmäteriet-hämtning. ZIP-storlek 28 033 470 byte; SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`, oförändrad. En isolerad lokal reproduktion av validerings-/läslogiken gav `validation.status=complete`, sju lager och 208 930 rader totalt; `registerenhetsomradesyta` gav 34 599 polygoner. Relationstestet gav 713/713 kopplade outrettposter, 0 orphan. Läsresultatet omfattade 32 336 konventionella `fastighetsområde`; övriga objekttyper exkluderades enligt befintliga regler. 0 ogiltiga geometrier observerades i ytskiktet.
+- **Viktig verifieringsgräns:** den lokala körningen var en isolerad reproduktion, inte direkt import/körning av projektets moduler. Lokalt fanns Shapely 2.1.2 medan QA-kravet anger 2.2.0. CI verifierar testsviten på merge commit, men varken CI eller den lokala reproduktionen bevisar ännu att en fullständig spatial matchningspilot lyckas.
+- **Datagränser:** ingen ny Lantmäteriet-hämtning, ingen spatialpilot, ingen Azure-write, ingen ändring av original-ZIP eller baslinje och ingen kundpublicering. Baslinjen är fortsatt snapshot `20261202T180727Z`: Luleå 692 + Boden 939 = 1 631; SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
+- **Nästa steg:** fortsätt med befintliga lokala/syntetiska kontroller om de kan göras utan nätverksanrop. Den uttryckliga spärren mot ny verklig Lantmäteriet-pilot gäller fortfarande; en sådan pilot kräver ett separat nytt godkännande.
+
+---
+
 ## 2026-12-08 – Sentinel STAC footprint coverage implementation
 
 - PR #1143 är mergad i `main` (merge commit `c68ca17896310430270a4b464f2cd26881f0af9d`). Post-merge Snapshot storage tests #969 passerade hela unittest-samlingen och Customer UI tests #1297 passerade. Regional validation #743 var ännu pending vid dokumentationstillfället.
