@@ -1,3 +1,15 @@
+## 2026-12-08 – Spatialpilot #3 och ny diagnostikgren
+
+- [Spatialpilot #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48117768901) misslyckades i läsfasen för Luleåpaketet på commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`. Den körningen inträffade före merge av PR #921.
+- Ingen spatial matchning slutfördes. Baslinjen 1 631 händelser (2580: 692; 2582: 939) är oförändrad och inga matchningsresultat finns.
+- Kodgranskningen identifierade att arkivläsningens ZIP-validering, SHA-256, kommunupplösning, medlemsurval och extrahering saknade egna säkra subfasmarkörer. SQLite-close kunde också maskera ett tidigare fel.
+- Separat branch `fix/cadastre-archive-read-diagnostics-20261208` inför säker subfasdiagnostik och syntetiska tester. Inga valideringskrav eller källdata ändras.
+- PR #1134 och snapshot-PR #921 är mergade. Ingen ny Lantmäteriet-hämtning eller spatialpilot har gjorts.
+- **Status:** diagnostikimplementation och tester väntar på GitHub CI. Ingen rotorsak i själva paketet är ännu fastställd.
+- **Nästa steg:** få hela testsviten och PR-CI gröna innan någon ny verklig pilot övervägs.
+
+---
+
 ## 2026-12-08 – Efterkontroll efter PR #1133
 
 - PR [#1133](https://github.com/dahlinrobert-lgtm/Skog/pull/1133) är mergad i `main`, merge commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`.

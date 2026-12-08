@@ -8,8 +8,10 @@ from unittest.mock import patch
 from shapely.geometry import Polygon
 
 from scripts.match_forest_events_to_cadastral_areas import (
+    ParcelArchiveReadError,
     ParcelReadError,
     match_event_features,
+    read_parcels_from_archive,
     read_parcels_from_geopackage,
     resolve_package_municipality_code,
     semantic_exclusion,
@@ -39,6 +41,45 @@ def event(geometry, event_id="event-1"):
 
 
 class ForestEventCadastralMatcherTests(unittest.TestCase):
+    def test_archive_validation_failure_reports_safe_subphase(self):
+        with patch(
+            "scripts.match_forest_events_to_cadastral_areas.validate_archive",
+            side_effect=RuntimeError("private validation detail"),
+        ):
+            with self.assertRaises(ParcelArchiveReadError) as caught:
+                read_parcels_from_archive("/tmp/2580.zip", package_code="2580")
+        self.assertEqual(caught.exception.stage, "validate_archive")
+        self.assertEqual(caught.exception.error_type, "RuntimeError")
+        self.assertNotIn("private validation detail", str(caught.exception))
+
+    def test_archive_open_failure_reports_safe_subphase(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            archive = Path(temp_dir) / "2580.zip"
+            archive.write_bytes(b"not a zip archive")
+            with patch(
+                "scripts.match_forest_events_to_cadastral_areas.validate_archive",
+                return_value={"status": "complete"},
+            ):
+                with self.assertRaises(ParcelArchiveReadError) as caught:
+                    read_parcels_from_archive(archive, package_code="2580")
+        self.assertEqual(caught.exception.stage, "open_zip_archive")
+        self.assertEqual(caught.exception.error_type, "BadZipFile")
+
+    def test_archive_without_geopackage_reports_member_selection_failure(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as temp_dir:
+            archive = Path(temp_dir) / "2580.zip"
+            with zipfile.ZipFile(archive, "w") as zipped:
+                zipped.writestr("readme.txt", "synthetic fixture")
+            with patch(
+                "scripts.match_forest_events_to_cadastral_areas.validate_archive",
+                return_value={"status": "complete"},
+            ):
+                with self.assertRaises(ParcelArchiveReadError) as caught:
+                    read_parcels_from_archive(archive, package_code="2580")
+        self.assertEqual(caught.exception.stage, "select_geopackage_member")
+        self.assertEqual(caught.exception.error_type, "ValueError")
+
     def test_geopackage_reader_reports_geometry_decode_subphase_without_message(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             gpkg = Path(temp_dir) / "fixture.gpkg"

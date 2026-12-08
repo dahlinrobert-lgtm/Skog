@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import sqlite3
+import sys
 import tempfile
 import zipfile
 from collections import Counter
@@ -49,10 +50,19 @@ def semantic_exclusion(record: dict[str, Any]) -> str | None:
 
 
 class ParcelReadError(RuntimeError):
-    """Safe subphase marker for package reads; never includes source values."""
+    """Safe subphase marker for GeoPackage reads; never includes source values."""
 
     def __init__(self, stage: str, cause: Exception) -> None:
         super().__init__("GeoPackage feature read failed")
+        self.stage = stage
+        self.error_type = type(cause).__name__
+
+
+class ParcelArchiveReadError(RuntimeError):
+    """Safe subphase marker for ZIP validation and temporary extraction."""
+
+    def __init__(self, stage: str, cause: Exception) -> None:
+        super().__init__("GeoPackage archive read failed")
         self.stage = stage
         self.error_type = type(cause).__name__
 
@@ -116,7 +126,13 @@ def read_parcels_from_geopackage(
     except Exception as exc:
         raise ParcelReadError("iterate_area_features", exc) from None
     finally:
-        connection.close()
+        active_exception = sys.exc_info()[0] is not None
+        try:
+            connection.close()
+        except Exception as exc:
+            # Do not let cleanup hide an earlier, more useful read-stage failure.
+            if not active_exception:
+                raise ParcelReadError("close_read_only_connection", exc) from None
 
 
 def resolve_package_municipality_code(
@@ -149,22 +165,94 @@ def read_parcels_from_archive(
     *,
     package_code: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Validate a municipal source ZIP before reading it into a temporary GPKG."""
+    """Validate a municipal source ZIP before reading it into a temporary GPKG.
+
+    Every archive operation has a safe stage marker. Exception messages, archive
+    member names, paths, hashes and source identifiers are deliberately omitted.
+    """
     archive = Path(archive_path)
-    validate_archive(archive)
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest().upper()
-    package_code = resolve_package_municipality_code(archive, package_code=package_code)
-    with zipfile.ZipFile(archive) as zipped:
-        members = [item for item in zipped.infolist()
-                   if not item.is_dir() and item.filename.lower().endswith(".gpkg")]
+
+    stage = "validate_archive"
+    try:
+        validate_archive(archive)
+    except Exception as exc:
+        raise ParcelArchiveReadError(stage, exc) from None
+
+    stage = "calculate_archive_sha256"
+    try:
+        digest_builder = hashlib.sha256()
+        with archive.open("rb") as source:
+            while chunk := source.read(1024 * 1024):
+                digest_builder.update(chunk)
+        digest = digest_builder.hexdigest().upper()
+    except Exception as exc:
+        raise ParcelArchiveReadError(stage, exc) from None
+
+    stage = "resolve_package_municipality_code"
+    try:
+        resolved_code = resolve_package_municipality_code(
+            archive, package_code=package_code
+        )
+    except Exception as exc:
+        raise ParcelArchiveReadError(stage, exc) from None
+
+    stage = "open_zip_archive"
+    try:
+        zipped = zipfile.ZipFile(archive)
+    except Exception as exc:
+        raise ParcelArchiveReadError(stage, exc) from None
+
+    try:
+        stage = "inspect_archive_members"
+        try:
+            members = [
+                item for item in zipped.infolist()
+                if not item.is_dir() and item.filename.lower().endswith(".gpkg")
+            ]
+        except Exception as exc:
+            raise ParcelArchiveReadError(stage, exc) from None
         if len(members) != 1:
-            raise ValueError("expected exactly one GeoPackage member")
-        with tempfile.TemporaryDirectory(prefix="skog-cadastral-match-") as temp:
-            gpkg = Path(temp) / "delivery.gpkg"
-            with zipped.open(members[0]) as source, gpkg.open("wb") as target:
-                while chunk := source.read(1024 * 1024):
-                    target.write(chunk)
-            return read_parcels_from_geopackage(gpkg, package_code, digest)
+            raise ParcelArchiveReadError(
+                "select_geopackage_member",
+                ValueError("expected exactly one GeoPackage member"),
+            )
+
+        stage = "create_temporary_directory"
+        try:
+            temp_context = tempfile.TemporaryDirectory(
+                prefix="skog-cadastral-match-"
+            )
+            temp_path = temp_context.__enter__()
+        except Exception as exc:
+            raise ParcelArchiveReadError(stage, exc) from None
+
+        try:
+            gpkg = Path(temp_path) / "delivery.gpkg"
+            stage = "extract_geopackage_member"
+            try:
+                with zipped.open(members[0]) as source, gpkg.open("wb") as target:
+                    while chunk := source.read(1024 * 1024):
+                        target.write(chunk)
+            except Exception as exc:
+                raise ParcelArchiveReadError(stage, exc) from None
+
+            stage = "read_geopackage_features"
+            return read_parcels_from_geopackage(gpkg, resolved_code, digest)
+        finally:
+            stage = "cleanup_temporary_directory"
+            active_exception = sys.exc_info()[0] is not None
+            try:
+                temp_context.cleanup()
+            except Exception as exc:
+                if not active_exception:
+                    raise ParcelArchiveReadError(stage, exc) from None
+    finally:
+        active_exception = sys.exc_info()[0] is not None
+        try:
+            zipped.close()
+        except Exception as exc:
+            if not active_exception:
+                raise ParcelArchiveReadError("close_zip_archive", exc) from None
 
 
 def _project_event_geometry(geometry, transformer):

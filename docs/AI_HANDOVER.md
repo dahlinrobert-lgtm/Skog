@@ -1,3 +1,15 @@
+## 2026-12-08 – Spatialpilot #3: utökad säker diagnostik för ZIP/GPKG-läsning
+
+- PR [#1134](https://github.com/dahlinrobert-lgtm/Skog/pull/1134) är mergad. Snapshot-PR [#921](https://github.com/dahlinrobert-lgtm/Skog/pull/921) är också mergad; den tidigare texten längre ned som beskriver #921 som öppen är historisk och ersätts av denna status.
+- Spatialpilot [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48117768901) misslyckades på äldre commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`, innan #921:s merge. Felet rapporterades vid `read_validated_package_features` för kommun 2580. Baslinjens 1 631 händelser matchades inte; inga matchningsgrader finns.
+- Diagnostikluckan är verifierad i kod: `read_parcels_from_archive` saknade säkra subfaser runt ZIP-validering, SHA-256, kommunupplösning, ZIP-medlemsval och temporär extrahering. Dessutom kunde fel vid stängning av SQLite-anslutningen skriva över ett tidigare läsfel.
+- Ny branch `fix/cadastre-archive-read-diagnostics-20261208` inför `ParcelArchiveReadError`, separata säkra arkivfaser, streaming SHA-256 med oförändrat digestinnehåll och rapportering av arkivsubfas i spatialpilotens fail-closed-diagnostik. Råa undantagsmeddelanden, fil-/medlemsnamn, sökvägar, hashvärden och källidentifierare exponeras inte.
+- Syntetiska regressionstester täcker fel i arkivvalidering, ZIP-öppning och GeoPackage-medlemsurval. Befintliga kontroller och krav kring originaldata, schema, geometrier och baslinje ändras inte.
+- **Verifieringsstatus:** implementationen är committad på separat branch. PR/CI ska ännu köras och granskas. Ingen ny Lantmäteriet-nedladdning eller verklig spatialpilot har gjorts.
+- **Nästa steg:** kör hela testsviten och full PR-CI. Om diagnostikändringen godkänns ska nästa manuella pilot fortfarande kräva båda explicita bekräftelserna och använda exakt samma baslinje: snapshot `20261202T180727Z`, Luleå 692, Boden 939, totalt 1 631. Ingen Azure-write, beständig matchningslagring eller kundpublicering.
+
+---
+
 ## 2026-12-08 – Efterkontroll efter PR #1133 och beslut om regional körning
 
 - PR [#1133](https://github.com/dahlinrobert-lgtm/Skog/pull/1133) är mergad i `main`, merge commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`. GeoPackage-läsaren rapporterar nu säkra subfaser utan råa undantagsmeddelanden eller källidentifierare.
