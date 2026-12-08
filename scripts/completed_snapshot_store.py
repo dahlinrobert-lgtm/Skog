@@ -344,35 +344,36 @@ def read_latest_completed_archive(snapshots_dir: Path):
     """
     paths = sorted(snapshots_dir.glob(f"{PREFIX}*{SUFFIX}"))
     paths_by_name = {path.name: path for path in paths}
-    latest = None
+    candidates = []
 
     for path in paths:
         raw = _read_raw(path)
         if raw is None:
             continue
         if raw.get("snapshot_format") != FORMAT:
-            if not isinstance(raw.get("features"), list):
-                continue
-            latest = (path.name, raw)
+            if isinstance(raw.get("features"), list):
+                candidates.append((path.name, raw))
             continue
         delta = raw.get("feature_delta")
         base_name = raw.get("base_snapshot")
-        if not isinstance(delta, dict) or not base_name:
-            continue
-        latest = (path.name, raw)
+        if isinstance(delta, dict) and base_name:
+            candidates.append((path.name, raw))
 
-    if latest is None:
-        return None
-
-    filename, latest_raw = latest
-    if latest_raw.get("snapshot_format") != FORMAT:
-        state = _feature_map(latest_raw)
-        metadata = latest_raw
+    # Try newest candidates first. Usually the newest chain succeeds on the
+    # first attempt; only a broken late chain causes a fallback to an older
+    # candidate. This avoids reconstructing every historical archive.
+    for filename, latest_raw in reversed(candidates):
+        if latest_raw.get("snapshot_format") != FORMAT:
+            state = _feature_map(latest_raw)
+            metadata = latest_raw
+        else:
+            rebuilt = _reconstruct_archive_state(filename, paths_by_name)
+            if rebuilt is None:
+                continue
+            state, metadata = rebuilt
+        break
     else:
-        rebuilt = _reconstruct_archive_state(filename, paths_by_name)
-        if rebuilt is None:
-            return None
-        state, metadata = rebuilt
+        return None
 
     collection = {
         key: value for key, value in metadata.items()
