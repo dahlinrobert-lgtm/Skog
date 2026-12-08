@@ -59,6 +59,23 @@ class EvidenceTransitionTests(unittest.TestCase):
             self.assertEqual(result["snapshot_count"], 1)
             self.assertEqual(result["events"], [])
 
+    def test_identical_completed_polygon_with_renumbered_objectid_is_not_new_evidence(self):
+        import copy
+
+        planned = make_feature("1", box(0, 0, 100, 100))
+        original = make_feature("10", box(0, 0, 60, 100))
+        renumbered = copy.deepcopy(original)
+        renumbered["id"] = "20"
+        renumbered["properties"]["OBJECTID"] = 20
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive(root / "completed_20261024T000000Z.geojson.gz", "2026-10-24T00:00:00Z", [original])
+            archive(root / "completed_20261025T000000Z.geojson.gz", "2026-10-25T00:00:00Z", [renumbered])
+            with patch.object(ac, "SNAPSHOTS", root):
+                result = ac.evidence_transition_events({"1": planned}, [])
+            self.assertEqual(result["comparable_pairs"], 1)
+            self.assertEqual(result["events"], [])
+
     def test_new_completed_polygon_overlapping_plan_emits_event(self):
         planned = make_feature("1", box(0, 0, 100, 100))
         done = make_feature("10", box(0, 0, 60, 100))
