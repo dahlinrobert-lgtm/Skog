@@ -1,3 +1,11 @@
+## 2026-12-08 – Completed archive reconstruction performance fix merged
+
+PR [#1159](https://github.com/dahlinrobert-lgtm/Skog/pull/1159) merged to main as `df6abf35f496ab74a0a288fd6162e8038af6a884`. The completed-archive reader now evaluates structurally valid candidates newest-first and reconstructs each candidate's declared base chain until it finds the newest reconstructable archive. In the normal case, only the newest candidate chain is reconstructed; broken late delta chains fall back to the previous valid archive. A regression test covers two broken late deltas followed by a valid chain.
+
+PR-head checks passed: Completed snapshot storage tests #48176759858, Snapshot storage tests #48176760059, and Sentinel retrospective reference cohort audit #48176760231. The audit's offline regression tests passed, but its full archive reconstruction, report validation, and artifact upload were skipped because the run was triggered by pull_request rather than workflow_dispatch.
+
+Post-merge checks #48177224872 and #48177224496 remain in_progress at the time of this update. Regional monitor #48177224916 is pending behind earlier monitor #748. The full offline retrospective inventory reconstruction has not yet been verified after merge; run the audit manually through workflow_dispatch after post-merge CI passes. No source archive, compact latest state, external source, raster/asset, Azure or customer publication operation was performed by this PR.
+
 ## 2026-12-08 – OBJECTID renumbering fix merged; post-merge monitor queued
 
 Corrective PR [#1158](https://github.com/dahlinrobert-lgtm/Skog/pull/1158) was merged to main as commit `d9bc9b1e05b0f3dee49214232b8b273b7bb8495e`. The implementation reconciles identical completed-harvest records by content excluding GeoJSON `id` and ArcGIS `OBJECTID`, reports rekeyed IDs separately, and suppresses identical rekeyed records from evidence transitions. All PR checks passed: #48174823403, #48174823181, #48174823232, #48174823187 and #48174823246. The monthly source audit's live collection steps were skipped on the pull-request event.
