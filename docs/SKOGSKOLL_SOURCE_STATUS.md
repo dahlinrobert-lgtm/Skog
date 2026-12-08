@@ -4,7 +4,7 @@ PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) mergades i main 
 
 Offlineanalysen validerar gruppantal och summerar täckningsmått. Regressionstester täcker kompletterande partiella Sentinel-1-footprints och separation av olika relativa omlopp.
 
-**Verifieringsstatus:** PR är mergad. Merge-commitens build, test och customer-ui-tests var fortfarande in_progress vid senaste kontrollen; CI är alltså inte ännu verifierat grönt. Den nya gruppberäkningen har inte liveverifierats. Ingen ny STAC-fråga, asset-/rasterhämtning, arkivändring, Azure-write eller kundpublicering har utförts.
+**Verifieringsstatus:** PR är mergad och samtliga merge-commit-kontroller är `completed/success`: build #48167702458, test #48167705060 och customer-ui-tests #48167705229. Den nya gruppberäkningen har inte liveverifierats. Ingen ny STAC-fråga, asset-/rasterhämtning, arkivändring, Azure-write eller kundpublicering har utförts.
 
 **Nästa steg:** invänta gröna merge-commit-kontroller. Därefter krävs separat uttryckligt godkännande för metadata-only-liveverifiering. Historisk detektionsstudie kräver därefter oberoende granskade referenshändelser och datum.
 
