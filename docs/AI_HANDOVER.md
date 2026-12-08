@@ -1,12 +1,13 @@
-## 2026-12-08 – Sentinel acquisition-group coverage PR in progress
+## 2026-12-08 – Sentinel acquisition-group coverage PR #1153 mergad
 
-- Latest main status was checked before work: AI_HANDOVER.md SHA f175b1ae0f8600c50d1b04865971b407986fa037, SKOGSKOLL_SOURCE_STATUS.md SHA dee98341d6a5813d0a1192d70b323ddc8f5c47e, and SKOGSKOLL_DATA_OVERVIEW.md SHA e2ea11f1d7d9c52922cd81c9abc65f54d79c02e8.
-- Branch feat/sentinel-acquisition-group-coverage-20261208 adds per-item Sentinel-1 orbit metadata and conservative acquisition grouping. It computes the union of scene footprints in EPSG:6933 while geometries are in memory, then stores only group metadata and derived coverage metrics.
-- Sentinel-1 items are unioned only when acquisition date, platform, orbit direction and relative orbit match; unknown orbit identity prevents grouping. Sentinel-2 items are grouped by exact acquisition timestamp and platform. Any invalid/missing footprint makes its group unavailable.
-- The offline analyzer now summarizes acquisition-group coverage and validates group count/structure while remaining compatible with older artifacts. Synthetic tests cover complementary partial S1 footprints and separation of different relative orbits.
-- **Status:** implementation and documentation are on the PR branch; not merged, CI not yet run/verified, and new group metrics have not been live-verified. Existing live run #5 remains valid only for the prior per-item metadata/footprint implementation.
-- **Safety:** no STAC live query, asset/raster download, national archive modification, Azure write, alert generation or customer publication was performed. No raw item geometries are persisted.
-- **Next step:** open/verify PR CI. If green and merged, separately approve a metadata-only live run to validate group coverage on the five-event sample. Then design the historical retrospective detection cohort using verified reference events and their actual acquisition timelines; do not treat Inkomdatum + 42 days as a confirmed harvest date.
+- PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) mergades 2026-12-08 21:39:36 UTC. Merge commit: 2978061d6e70a59730d81c142c219a765a3226d9.
+- Implementationen grupperar Sentinel-1 GRD konservativt efter UTC-förvärvsdatum, plattform, omloppsriktning och relativt omlopp; saknad omloppsidentitet innebär att scenen hålls separat. Sentinel-2 L2A grupperas efter exakt förvärvstid och plattform.
+- Footprints unioneras i EPSG:6933 medan STAC-geometrierna finns i minnet. Rapporten sparar endast gruppmetadata och härledda täckningsmått, inte råa koordinater. En grupp med saknad/ogiltig geometri blir unavailable.
+- Offlineanalysen validerar gruppantal och summerar mätta/tillgängliga täckningsmått. Syntetiska regressionstester täcker kompletterande partiella Sentinel-1-scener och att olika relativa omlopp inte slås ihop.
+- **CI-status:** samtliga tre kontroller på merge commit avslutades `completed/success`: [build #48167702458](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48167702458), [test #48167705060](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48167705060) och [customer-ui-tests #48167705229](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48167705229).
+- **Liveverifiering:** den nya gruppberäkningen har ännu inte liveverifierats. Femhändelsekörning #5 verifierar den tidigare per-item-versionen, inte gruppmåtten.
+- **Säkerhet:** ingen ny STAC-livefråga, asset-/rasterhämtning, arkivändring, Azure-write, larmgenerering eller kundpublicering har utförts.
+- **Nästa steg:** invänta gröna merge-commit-kontroller. Därefter krävs separat uttryckligt godkännande för en metadata-only-livekörning på femhändelseurvalet. Först efter den verifieringen utformas den retrospektiva detektionskohorten med oberoende granskade referensdatum/geometrier. Inkomdatum + 42 dagar är fortsatt endast ett provisoriskt sökankare, aldrig ett faktiskt avverkningsdatum.
 
 ---
 

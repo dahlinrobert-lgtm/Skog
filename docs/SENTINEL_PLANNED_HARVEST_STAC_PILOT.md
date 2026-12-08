@@ -73,3 +73,9 @@ The probe additionally groups scene footprints into conservative acquisition gro
 For Sentinel-1, grouping requires a shared UTC acquisition date, platform, orbit direction and relative orbit; instrument mode and polarization are retained. Items without orbit identity are kept separate. Sentinel-2 grouping uses exact acquisition timestamp and platform. Any missing/invalid geometry makes the group coverage unavailable. Only derived coverage metrics and safe metadata are reported; raw footprint coordinates are not stored.
 
 This is still metadata-only evidence. It does not determine whether pixels are cloud-free or whether a harvest has occurred. The existing five-event live artifact predates this addition, so the new group metrics require a separate manual metadata-only run after merge and approval.
+
+## Acquisition-group footprint coverage – PR #1153 merged
+
+PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) is merged into main (merge commit 2978061d6e70a59730d81c142c219a765a3226d9). The probe now calculates event-polygon coverage from the union of scene footprints within conservative acquisition groups. Sentinel-1 grouping requires a matching UTC acquisition date, platform, orbit direction and relative orbit; unknown orbit identity keeps items separate. Sentinel-2 grouping uses exact acquisition timestamp and platform. Raw geometry coordinates are not persisted.
+
+This remains metadata-only. It does not determine pixel-level cloud/shadow/snow validity or detect forest change. Merge-commit build #48167702458, test #48167705060 and customer-ui-tests #48167705229 all completed successfully. A separate metadata-only live run is required to verify the new group metrics on the five-event sample; it has not yet been started.

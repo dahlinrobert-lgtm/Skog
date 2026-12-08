@@ -1,10 +1,12 @@
-## 2026-12-08 – Sentinel acquisition-group coverage implementation on PR branch
+## 2026-12-08 – Sentinel acquisition-group coverage PR #1153 mergad
 
-Branch feat/sentinel-acquisition-group-coverage-20261208 adds acquisition-group footprint union metrics to the metadata-only STAC probe. Sentinel-1 scenes are combined only when date, platform, orbit direction and relative orbit identify a common pass; Sentinel-2 items use exact acquisition timestamp and platform. Unknown S1 orbit identity is never guessed. The probe retains derived union coverage and safe group metadata, not raw geometries. Offline analysis summarizes measured/unavailable groups and validates the group inventory. Synthetic tests cover complementary partial scenes and distinct orbit separation.
+PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) mergades i main med merge commit 2978061d6e70a59730d81c142c219a765a3226d9. Metadata-proben beräknar nu union-footprint per konservativ acquisition group: Sentinel-1 kräver matchande UTC-datum, plattform, omloppsriktning och relativt omlopp; Sentinel-2 använder exakt förvärvstid och plattform. Okänd Sentinel-1-omloppsidentitet ger separata grupper. Geometrier unioneras i EPSG:6933 i minnet; endast härledda mått och metadata sparas. Ogiltig/saknad gruppgeometri ger unavailable.
 
-**Status:** branch implementation only; PR/CI and live metadata verification remain outstanding. No live query, asset/raster download, archive change, Azure write, alert or customer publication. The existing five-event live run #5 does not verify this new group calculation.
+Offlineanalysen validerar gruppantal och summerar täckningsmått. Regressionstester täcker kompletterande partiella Sentinel-1-footprints och separation av olika relativa omlopp.
 
-**Next step:** open PR and require green offline CI. After merge, request separate approval for a metadata-only live verification. Historical detection testing remains a later phase and requires independently reviewed reference dates/geometries.
+**Verifieringsstatus:** PR är mergad och samtliga merge-commit-kontroller är `completed/success`: build #48167702458, test #48167705060 och customer-ui-tests #48167705229. Den nya gruppberäkningen har inte liveverifierats. Ingen ny STAC-fråga, asset-/rasterhämtning, arkivändring, Azure-write eller kundpublicering har utförts.
+
+**Nästa steg:** invänta gröna merge-commit-kontroller. Därefter krävs separat uttryckligt godkännande för metadata-only-liveverifiering. Historisk detektionsstudie kräver därefter oberoende granskade referenshändelser och datum.
 
 ---
 
