@@ -1,11 +1,12 @@
-## 2026-12-08 – Spatial fastighetspilot #2: säker subfasdiagnostik för GeoPackage-läsning
+## 2026-12-08 – Efterkontroll efter PR #1133 och beslut om regional körning
 
-- Manuell körning [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) avslutades `failure`. Checkout, Python 3.12 och installation av geospatiala beroenden passerade. Felet inträffade i `read_validated_package_features` för kommun 2580; den aggregerade runnerdiagnostiken angav `RuntimeError`.
-- Körningen avslutades fail-closed. `azure_writes=0` och `customer_publication=false`. Spatial matchning av baslinjens 1 631 händelser genomfördes inte och inga matchningsgrader finns.
-- Viktig korrigering av tidigare felsökningshypotes: GeoPackage-tabellen `outrettomradesinformation` är inte belagd som saknad. Schema v1 kräver tabellen och kolumnerna `omradesreferens` samt `registerenhetsomradesytaid`; valideraren kontrollerar dessutom relationen till `registerenhetsomradesyta.fid`. Tidigare dokumenterad QA av 12 paket inkluderade Luleå och Boden. Den tidigare hypotesen om en saknad tabell ska därför inte behandlas som rotorsak.
-- Jobbloggen exponerar avsiktligt inte undantagsmeddelandet. Exakt felande operation inne i paketläsningen är därför ännu okänd. Ingen ändring av källdata eller valideringskrav görs på antagande.
-- PR-branch `fix/cadastre-package-read-diagnostics` delar nu upp läsningen i säkra subfaser: öppna read-only-anslutning, läsa outrett-relation, fråga arealfeatures, avkoda geometri, klassificera feature samt iterera features. Runnern rapporterar endast subfas och undantagstyp, aldrig undantagsmeddelande eller källidentifierare. Regressionstester täcker säker subfasdiagnostik för geometriavkodning och relationsfråga.
-- **Nästa steg:** låt PR-kontrollerna köra. Om de passerar, mergea diagnostikändringen och kör om samma manuella tvåkommunspilot med båda bekräftelserna. Använd nästa säkra subfasutfall för att göra en riktad rotorsaksfix. Ändra inte originaldata, gör inga Azure writes och publicera inga kundresultat.
+- PR [#1133](https://github.com/dahlinrobert-lgtm/Skog/pull/1133) är mergad i `main`, merge commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`. GeoPackage-läsaren rapporterar nu säkra subfaser utan råa undantagsmeddelanden eller källidentifierare.
+- Post-merge [Snapshot storage tests #958](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48101311773) är grönt. Jobbet körde `python -m unittest discover -s tests -v`; därmed kördes även de nya regressionstesterna för `decode_area_geometry` och `read_outrett_relation`.
+- Post-merge [Skogskoll customer UI tests #1277](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48101311708) är grönt.
+- [Regional forest-change monitoring validation #737](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48100269263) är grönt på föregående commit `918c404e36ccbd695744d9965f6eb6b05ad38c8d`. Alla monitorsteg passerade, inklusive historikåterställning/-persistens, `monitor.py`, analys och snapshot-PR. Den verifierar regional övervakning men inte GeoPackage-läsningen i #1133.
+- Regional körning [#738](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48101311599) på #1133-commit avslutades `cancelled` innan jobb kördes. Den behöver inte köras om: #737 täcker regional pipeline och #958 täcker den ändrade kodens regressionstester.
+- [Snapshot-PR #921](https://github.com/dahlinrobert-lgtm/Skog/pull/921) skapades/uppdaterades av #737 och är öppen. Den innehåller nya regionala snapshot-/scene-index-/notifikationshistorikdata och ska granskas separat; den är inte automatiskt godkänd för merge.
+- **Nästa konkreta steg:** kör den manuella, read-only spatialpiloten för den låsta baslinjen 1 631 händelser (Luleå 2580: 692; Boden 2582: 939) efter explicit bekräftelse av både spatial analys och färska temporära Lantmäteriet-GET-anrop. Granska endast aggregerad rapport. Inga Azure writes, beständig matchningslagring eller kundpublicering.
 
 ---
 
