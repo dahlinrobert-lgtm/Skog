@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-08 – PR #1135: första CI-utfall för retryfixen
+
+- PR [#1135](https://github.com/dahlinrobert-lgtm/Skog/pull/1135) har nuvarande head `ac393ca833793579abc3c736947cf50249ebc337`.
+- Snapshot storage tests [#960](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48115504199) kördes på senaste head och misslyckades i två testassertioner i `tests/test_probe_sentinel_planned_harvest_stac.py`. Totalt 767 tester kördes; 765 passerade.
+- Den befintliga 429-testen hade en gammal förväntan om ett enda HTTP-anrop; retryfixen ska göra fyra försök innan fail-closed. Testet förväntar nu fyra anrop och tre väntesteg.
+- 503-testets förväntade jitterade backoff-värden korrigeras till `1.5, 2.5, 4.5` (retry-index 0, 1, 2). Produktionskodens retrybeteende ändras inte.
+- Kund-UI-testet [#48115504255](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48115504255) passerade på samma PR-head.
+- **Verifieringsstatus:** PR #1135 är öppen och inte mergad. CI är inte grön ännu. Ingen ny Sentinel-livekörning har gjorts; integrationen är inte verifierad.
+- **Beslutad verifieringsgräns:** Sentinel-integrationen får inte beskrivas som verifierad förrän en komplett lyckad livekörning har inventerat alla fem utvalda händelser och båda collections per händelse utan trunkering eller ofullständig paginering. Metadata-only-gränsen kvarstår: inga asset-/rasterhämtningar, arkivändringar, Azure writes eller kundpublicering.
+- **Nästa steg:** korrigera endast testförväntningarna, få full CI grön på exakt PR-head, mergea först därefter och genomför separat manuell livekörning. Granska rapportens status, event_count=5 och fullständighet per collection innan verifieringsstatus ändras.
+
 ## 2026-12-08 – Sentinel STAC HTTP-diagnostik efter liveförsök #2
 
 - [Sentinel planned-harvest STAC metadata pilot #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098443247) kördes manuellt på `main`, commit `c2b2b82553310c6d88f3195a4c0e8d62998da57d`.
