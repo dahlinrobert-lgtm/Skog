@@ -1,3 +1,9 @@
+## 2026-12-08 – OBJECTID renumbering fix merged; post-merge monitor queued
+
+Corrective PR [#1158](https://github.com/dahlinrobert-lgtm/Skog/pull/1158) was merged to main as commit `d9bc9b1e05b0f3dee49214232b8b273b7bb8495e`. The implementation reconciles identical completed-harvest records by content excluding GeoJSON `id` and ArcGIS `OBJECTID`, reports rekeyed IDs separately, and suppresses identical rekeyed records from evidence transitions. All PR checks passed: #48174823403, #48174823181, #48174823232, #48174823187 and #48174823246. The monthly source audit's live collection steps were skipped on the pull-request event.
+
+Post-merge Regional monitor run [#749](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48175189697) is pending with no jobs because prior run [#748](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48171539274), triggered by the preceding main commit, is still running and holds the `regional-forest-change-monitoring` concurrency group. Run #748 started before the fix and uses the old code; #749 is the first run expected to use the fix. Snapshot PR [#1137](https://github.com/dahlinrobert-lgtm/Skog/pull/1137) remains open and must not be merged until #749 refreshes it and the result is reviewed.
+
 ## 2026-12-08 – Completed-harvest source ID renumbering
 
 Regional monitor run [#746](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48159039297) completed successfully and created/updated snapshot PR [#1137](https://github.com/dahlinrobert-lgtm/Skog/pull/1137). Review of two complete snapshots with the same query-scope fingerprint found 1,631 records in each. The OBJECTID-based comparison reported 1,057 additions and 1,057 missing IDs, but all 1,631 records matched exactly when GeoJSON `id` and ArcGIS `OBJECTID` were excluded from the content fingerprint. The latest archive transition therefore emitted 27 false `new_completed_detection_overlap` events caused by ID renumbering alone.

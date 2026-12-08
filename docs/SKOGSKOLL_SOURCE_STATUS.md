@@ -1,3 +1,9 @@
+## 2026-12-08 – PR #1158 mergad; Regional monitor #749 väntar
+
+PR [#1158](https://github.com/dahlinrobert-lgtm/Skog/pull/1158) är mergad i main (merge commit `d9bc9b1e05b0f3dee49214232b8b273b7bb8495e`). Innehållsbaserad jämförelse exkluderar GeoJSON `id` och ArcGIS `OBJECTID`, redovisar identiska omnumrerade poster som `rekeyed_ids` och filtrerar dem från evidensövergångar. Alla PR-kontroller är gröna: #48174823403, #48174823181, #48174823232, #48174823187 och #48174823246.
+
+Post-merge monitor #749 ([run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48175189697)) är pending utan jobb. Monitor #748 ([run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48171539274)) på föregående main-commit kör fortfarande och håller concurrency-gruppen. #748 startade före korrigeringen och använder gammal kod; #749 ska använda den nya. Snapshot-PR [#1137](https://github.com/dahlinrobert-lgtm/Skog/pull/1137) är fortsatt öppen och får inte mergas innan #749 har uppdaterat dataförslaget och verifieringen är klar.
+
 ## 2026-12-08 – Utförda avverkningar: ArcGIS OBJECTID-omnumrering
 
 Monitor-körning [#746](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48159039297) avslutades `completed/success` och skapade/uppdaterade snapshot-PR [#1137](https://github.com/dahlinrobert-lgtm/Skog/pull/1137). Granskning av de två senaste kompletta inventeringarna visade 1 631 features i båda och samma query-scope-fingerprint. 1 057 ID:n skilde sig åt i vardera riktningen, men samtliga 1 631 poster matchade exakt när ArcGIS `OBJECTID` och GeoJSON `id` exkluderades från innehållsfingeravtrycket. Den senaste arkivövergången genererade 27 falska `new_completed_detection_overlap`-händelser på grund av denna omnumrering.
