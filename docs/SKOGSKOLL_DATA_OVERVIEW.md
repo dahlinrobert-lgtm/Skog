@@ -1,3 +1,13 @@
+## 2026-12-08 – Spatialpilot #2/#3: historiska loggar granskade, rotorsak fortfarande okänd
+
+- GitHub Actions-loggar för [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) och [#48117768901](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48117768901) har granskats. Båda saknar sparade artifacts. Checkout, Python 3.12 och geospatial beroendeinstallation passerade; spatialsteget misslyckades med `RuntimeError` vid `read_validated_package_features` för kommun 2580.
+- Båda körningarna föregår PR #1136 och saknar därför de nya säkra arkivsubfasmarkörerna. De kan inte avgöra om felet uppstod vid arkivvalidering, SHA-256, kommunupplösning, ZIP-öppning, medlemsurval, extrahering eller GeoPackage-läsning.
+- PR [#1136](https://github.com/dahlinrobert-lgtm/Skog/pull/1136) är mergad och dess PR-CI samt post-merge CI är gröna. Detta verifierar diagnostikimplementationen och syntetiska tester, inte det verkliga Luleåpaketets rotorsak.
+- Ingen ny nedladdning eller pilot har gjorts. Baslinjen `20261202T180727Z` (2580: 692; 2582: 939; totalt 1 631) och originaldata är oförändrade. Inga matchningsgrader finns.
+- **Nästa steg:** använd endast en redan tillgänglig lokal kopia av originalpaketet för vidare diagnostik, om sådan finns. Ny verklig Lantmäteriet-pilot är spärrad tills användaren uttryckligen beslutar att häva spärren.
+
+---
+
 ## 2026-12-08 – Spatialpilot #3: paketläsning ännu inte rotorsaksbestämd
 
 - Körning [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48117768901) misslyckades vid läsning av Luleåpaketet på äldre commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`. Den kördes före merge av snapshot-PR #921.

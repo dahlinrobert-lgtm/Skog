@@ -1,3 +1,15 @@
+## 2026-12-08 – PR #1136 verifierad; äldre spatialpilotloggar uttömda
+
+- PR [#1136](https://github.com/dahlinrobert-lgtm/Skog/pull/1136) är mergad i `main`, merge commit `f375cbad3d025f511ba683eb4cbc4d2246a9add2`. PR-CI passerade hela unittest-samlingen, Lantmäteriets GeoPackage-valideringstester och kund-UI-tester.
+- Samtliga tre post-merge-körningar på merge commit passerade: [Snapshot storage tests #965](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48120346090), [Customer UI tests #1287](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48120346105) och [Regional forest-change monitoring validation #741](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48120346047). Respektive jobb `test`, `customer-ui-tests` och `monitor` avslutades `completed/success`.
+- Efterkontroll av [Spatialpilot #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48117768901) och [Spatialpilot #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424): båda körningarna saknar Actions-artifacts. Jobbloggarna visar lyckad checkout, Python 3.12 och installation av pinnade geospatiala beroenden; båda misslyckades i steget `Run bounded ephemeral spatial matching` med `RuntimeError`, kommun 2580, fas `read_validated_package_features`.
+- Båda körningarna checkade ut äldre main-commits (`3fc603fb1d1b4996b9fe4eff46ac63417cedc127` respektive `c2b2b82553310c6d88f3195a4c0e8d62998da57d`), före PR #1136:s arkivsubfasdiagnostik. Därför kan de äldre loggarna inte identifiera ZIP-/GPKG-operationen som felade. De visar inte heller någon matchningsgrad.
+- Nuvarande kod på main innehåller säkra subfasmarkörer i `read_parcels_from_archive` och `read_parcels_from_geopackage`. PR #1136 verifierar diagnostikkoden syntetiskt, men den fastställer inte rotorsaken i det verkliga Luleåpaketet.
+- **Datagränser:** ingen ny Lantmäteriet-hämtning eller verklig pilot har gjorts i denna utredning. Baslinjen är oförändrad: snapshot `20261202T180727Z`, Luleå 692, Boden 939, totalt 1 631, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Originaldata, Azure och kundpublicering har inte ändrats.
+- **Nästa steg / spärr:** ingen ny verklig Lantmäteriet-pilot startas enligt uttrycklig instruktion. Befintliga loggar och artifacts är uttömda; konkret paketrotorsak kan inte fastställas med nu tillgängligt underlag. Fortsätt endast med redan tillgänglig lokal kopia av det ursprungliga kommunpaketet om sådan finns och kan undersökas utan ny hämtning. Om ingen sådan kopia finns krävs ett nytt uttryckligt beslut om att häva pilotspärren innan ny diagnostisk GET-körning kan göras.
+
+---
+
 ## 2026-12-08 – Sentinel STAC retryfix #1135: post-merge CI godkänd
 
 - PR [#1135](https://github.com/dahlinrobert-lgtm/Skog/pull/1135) är mergad i `main`. Merge commit: `c8605fa3e50c8b78544e1426a20114cf5ffe4bec`.

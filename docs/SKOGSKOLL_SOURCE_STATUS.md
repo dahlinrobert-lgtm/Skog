@@ -1,3 +1,14 @@
+## 2026-12-08 – PR #1136 post-merge verifierad; historiska pilotloggar ger ingen subfas
+
+- PR [#1136](https://github.com/dahlinrobert-lgtm/Skog/pull/1136) är mergad i `main` (merge commit `f375cbad3d025f511ba683eb4cbc4d2246a9add2`). PR-CI och samtliga tre post-merge-kontroller passerade: [Snapshot storage tests #965](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48120346090), [Customer UI tests #1287](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48120346105), [Regional validation #741](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48120346047).
+- Jobbloggar och artifactinventering för [#48117768901](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48117768901) och [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) kontrollerades. Båda saknar artifacts. Båda nådde `Run bounded ephemeral spatial matching` och rapporterade `RuntimeError`, `read_validated_package_features`, kommun 2580. Checkout, Python och beroendeinstallation passerade.
+- De två körningarna kördes på äldre commits före #1136. De har därför inte de nya subfasmarkörerna och kan inte användas för att identifiera exakt arkivoperation. Ingen spatial matchning slutfördes och inga matchningsresultat finns.
+- PR #1136:s säkra arkivdiagnostik är mergad och CI-verifierad. Verklig paketrotorsak är fortfarande okänd.
+- **Status:** ingen ny Lantmäteriet-hämtning eller pilot har startats. Baslinjen 1 631 händelser och originaldata är oförändrade.
+- **Nästa steg:** respektera spärren mot ny verklig pilot. Undersök endast redan tillgänglig lokal originalkopia av kommun 2580 om den finns. Om den saknas krävs ett nytt uttryckligt beslut innan en diagnostisk livekörning får startas.
+
+---
+
 ## 2026-12-08 – Sentinel STAC retryfix #1135: post-merge CI godkänd
 
 - PR [#1135](https://github.com/dahlinrobert-lgtm/Skog/pull/1135) är mergad i `main`. Merge commit: `c8605fa3e50c8b78544e1426a20114cf5ffe4bec`.
