@@ -1,3 +1,14 @@
+## 2026-12-08 – Sentinel STAC HTTP-diagnostik efter liveförsök #2
+
+- [Sentinel planned-harvest STAC metadata pilot #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098443247) kördes manuellt på `main`, commit `c2b2b82553310c6d88f3195a4c0e8d62998da57d`.
+- Beroendeinstallationen och modulstarten passerade. Händelseurvalet startade och en STAC-förfrågan gav `HTTPError`; körningen avbröts fail-closed innan metadataresultat kunde skapas. Importfelet från körning #1 var alltså inte längre aktuellt.
+- Säkerhetsräknare: 0 asset-anrop, 0 rasterhämtningar, ingen arkivändring, 0 Azure writes och ingen kundpublicering. Ingen sceninventering kan ännu redovisas.
+- Den befintliga felhanteringen dolde HTTP-status och sökkontext. Diagnostikändringen exponerar endast fas, collection, sidnummer, HTTP-metod, statuskod och händelseposition. URL:er, parametrar, svarskroppar och källidentifierare exponeras inte.
+- Regressionstester täcker HTTP 400, 429 och 503 samt säker diagnostik och avbruten paginering.
+- **Nästa steg:** invänta grön CI, mergea PR och kör därefter metadata-only-workflowet manuellt igen. Ingen rasterhämtning eller fastighetsmatchning ingår.
+
+---
+
 ## 2026-12-07 – Korrigering av spatialpilotens temporära paketläsning (PR #1127)
 
 ## 2026-12-07 – Förtydligande av ärende- och fastighetssemantik
