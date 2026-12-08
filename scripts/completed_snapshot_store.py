@@ -26,6 +26,61 @@ def feature_id(feature: dict[str, Any]) -> str:
     return str(value) if value not in (None, "") else ""
 
 
+def feature_content_hash(feature: dict[str, Any]) -> str:
+    """Hash source content while excluding the unstable ArcGIS OBJECTID identity."""
+    normalized = dict(feature)
+    normalized.pop("id", None)
+    properties = dict(normalized.get("properties") or {})
+    properties.pop("OBJECTID", None)
+    normalized["properties"] = properties
+    return canonical_hash(normalized)
+
+
+def _unmatched_content_features(
+    previous_features: dict[str, dict[str, Any]],
+    current_features: dict[str, dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Return current records whose source content was not present before, regardless of OBJECTID."""
+    from collections import Counter
+
+    previous_counts = Counter(feature_content_hash(item) for item in previous_features.values())
+    unmatched = {}
+    for key, item in sorted(current_features.items()):
+        fingerprint = feature_content_hash(item)
+        if previous_counts[fingerprint] > 0:
+            previous_counts[fingerprint] -= 1
+        else:
+            unmatched[key] = item
+    return unmatched
+
+
+def _rekeyed_id_pairs(
+    previous_features: dict[str, dict[str, Any]],
+    current_features: dict[str, dict[str, Any]],
+) -> list[dict[str, str]]:
+    """Pair identical source records whose OBJECTID changed between snapshots."""
+    from collections import defaultdict
+
+    previous_by_hash = defaultdict(list)
+    current_by_hash = defaultdict(list)
+    for key, item in previous_features.items():
+        previous_by_hash[feature_content_hash(item)].append(str(key))
+    for key, item in current_features.items():
+        current_by_hash[feature_content_hash(item)].append(str(key))
+
+    pairs = []
+    for fingerprint in sorted(set(previous_by_hash) & set(current_by_hash)):
+        old_ids = sorted(previous_by_hash[fingerprint])
+        new_ids = sorted(current_by_hash[fingerprint])
+        same_ids = set(old_ids) & set(new_ids)
+        old_ids = [key for key in old_ids if key not in same_ids]
+        new_ids = [key for key in new_ids if key not in same_ids]
+        for old_id, new_id in zip(old_ids, new_ids):
+            if old_id != new_id:
+                pairs.append({"previous_id": old_id, "current_id": new_id})
+    return sorted(pairs, key=lambda item: (item["previous_id"], item["current_id"]))
+
+
 def _feature_map(collection: dict[str, Any]) -> dict[str, dict[str, Any]]:
     result = {}
     for feature in collection.get("features") or []:
@@ -50,8 +105,11 @@ def compare_completed_latest(
     if comparable:
         previous_ids = set(previous_features)
         current_ids = set(current_features_by_id)
-        new_ids = sorted(current_ids - previous_ids)
-        missing_ids = sorted(previous_ids - current_ids)
+        rekeyed_ids = _rekeyed_id_pairs(previous_features, current_features_by_id)
+        rekeyed_previous = {item["previous_id"] for item in rekeyed_ids}
+        rekeyed_current = {item["current_id"] for item in rekeyed_ids}
+        new_ids = sorted((current_ids - previous_ids) - rekeyed_current)
+        missing_ids = sorted((previous_ids - current_ids) - rekeyed_previous)
         changed_geometry_ids = sorted(
             key for key in current_ids & previous_ids
             if current_features_by_id[key].get("geometry_sha256")
@@ -62,6 +120,7 @@ def compare_completed_latest(
     else:
         new_ids = []
         missing_ids = []
+        rekeyed_ids = []
         changed_geometry_ids = []
         if previous is None:
             status = "baseline"
@@ -83,6 +142,7 @@ def compare_completed_latest(
         "scope_transition": transition,
         "new_ids": new_ids,
         "missing_ids": missing_ids,
+        "rekeyed_ids": rekeyed_ids,
         "changed_geometry_ids": changed_geometry_ids,
     }
 
@@ -206,10 +266,7 @@ def iter_completed_archive_transitions(snapshots_dir: Path):
             before = {}
             reason = None
             if comparable:
-                changed = {
-                    key: item for key, item in current.items()
-                    if key not in state or canonical_hash(item) != canonical_hash(state[key])
-                }
+                changed = _unmatched_content_features(state, current)
                 before = {key: state[key] for key in changed if key in state}
             elif state_filename is not None and (not state_scope or not scope or state_scope != scope):
                 reason = "Completed-layer query scope is missing or changed; source differences are not interpreted as evidence transitions."
@@ -247,23 +304,9 @@ def iter_completed_archive_transitions(snapshots_dir: Path):
         if not scope or scope != base_metadata.get("query_scope_sha256"):
             continue
 
-        changed_ids = sorted({
-            str(key) for key in (delta.get("added", []) + delta.get("updated", []))
-        })
-        before = {key: base_state[key] for key in changed_ids if key in base_state}
-        after = {}
-        payloads = delta.get("features") or {}
-        geometry_unchanged = {str(key) for key in delta.get("geometry_unchanged", [])}
-        for key in changed_ids:
-            item = payloads.get(key)
-            if not isinstance(item, dict):
-                continue
-            if key in geometry_unchanged and key in base_state:
-                item = dict(item)
-                item["geometry"] = base_state[key].get("geometry")
-            after[key] = item
-
         current = _apply_delta_features(base_state, raw)
+        after = _unmatched_content_features(base_state, current)
+        before = {key: base_state[key] for key in after if key in base_state}
         comparable = base_metadata.get("checked_at") != checked_at
         yield {
             "before_snapshot": base_name,
