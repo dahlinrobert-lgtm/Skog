@@ -150,11 +150,27 @@ def resolve_package_municipality_code(
     prefix = "fastighetsindelning_kn"
     if stem.startswith(prefix):
         filename_code = stem[len(prefix):]
-        if not filename_code.isdigit() or len(filename_code) != 4:
-            raise ValueError("canonical archive filename must contain a four-digit municipality code")
-        if package_code is not None and filename_code != package_code:
-            raise ValueError("archive filename municipality does not match the supplied municipality code")
-        return filename_code
+        if filename_code.isdigit() and len(filename_code) == 4:
+            if package_code is not None and filename_code != package_code:
+                raise ValueError("archive filename municipality does not match the supplied municipality code")
+            return filename_code
+
+        # Windows may append a duplicate-download suffix such as "(1)" to
+        # an otherwise canonical filename. Accept that form only when the
+        # caller also supplies the already validated four-digit package code.
+        if (
+            len(filename_code) > 5
+            and filename_code[:4].isdigit()
+            and filename_code[4] == "("
+            and filename_code.endswith(")")
+            and filename_code[5:-1].isdigit()
+        ):
+            filename_code_prefix = filename_code[:4]
+            if package_code is None or package_code != filename_code_prefix:
+                raise ValueError("archive filename municipality does not match the supplied municipality code")
+            return package_code
+
+        raise ValueError("canonical archive filename must contain a four-digit municipality code")
     if package_code is None or not package_code.isdigit() or len(package_code) != 4:
         raise ValueError("non-canonical temporary archive requires an explicit four-digit municipality code")
     return package_code
