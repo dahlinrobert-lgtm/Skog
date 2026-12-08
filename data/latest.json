@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-02T19:26:14.272483Z",
+  "checked_at": "2026-12-08T16:48:11.061843Z",
   "area": {
     "name": "Gräsmyr, Nordmalings kommun",
     "latitude": 63.74646,
@@ -25966,7 +25966,7 @@
           "ArendeStatus": "Anmält för avverkning",
           "AvvSasong": "Uppgift saknas",
           "AvvHa": null,
-          "AvverkningsanmalanKlass": "NyAvverkningsanmalan"
+          "AvverkningsanmalanKlass": "Avverkningsamalan"
         }
       },
       {
@@ -27436,7 +27436,7 @@
       },
       {
         "type": "Feature",
-        "id": 6571113,
+        "id": 6575496,
         "geometry": {
           "type": "Polygon",
           "coordinates": [
@@ -27625,7 +27625,7 @@
           ]
         },
         "properties": {
-          "OBJECTID": 6571113,
+          "OBJECTID": 6575496,
           "Lannr": "24",
           "Lan": "VÄSTERBOTTENS LÄN",
           "Kommunnr": "2401",
@@ -27658,6 +27658,110 @@
     "url": "https://stac.dataspace.copernicus.eu/v1/search",
     "collection": "sentinel-1-grd",
     "items": [
+      {
+        "id": "S1C_EW_GRDM_1SDH_20261206T160431_20261206T160531_010656_0154FD_A40A_COG",
+        "collection": "sentinel-1-grd",
+        "acquired_at": "2026-12-06T16:04:31.435135Z",
+        "published_at": "2026-12-06T15:53:11.990356Z",
+        "cloud_cover_percent": null,
+        "bbox": [
+          16.575377,
+          60.071285,
+          26.092607,
+          64.400337
+        ]
+      },
+      {
+        "id": "S1D_IW_GRDH_1SDV_20261205T161340_20261205T161405_005772_00B1AA_B723_COG",
+        "collection": "sentinel-1-grd",
+        "acquired_at": "2026-12-05T16:13:40.100072Z",
+        "published_at": "2026-12-05T16:18:19.098953Z",
+        "cloud_cover_percent": null,
+        "bbox": [
+          16.969124,
+          62.83757,
+          22.948275,
+          64.787178
+        ]
+      },
+      {
+        "id": "S1D_IW_GRDH_1SDV_20261205T045709_20261205T045734_005765_00B16D_6A91_COG",
+        "collection": "sentinel-1-grd",
+        "acquired_at": "2026-12-05T04:57:09.230850Z",
+        "published_at": "2026-12-05T05:05:45.242214Z",
+        "cloud_cover_percent": null,
+        "bbox": [
+          19.201748,
+          61.886147,
+          24.994017,
+          63.828667
+        ]
+      },
+      {
+        "id": "S1D_IW_GRDH_1SDV_20261205T045644_20261205T045709_005765_00B16D_70BC_COG",
+        "collection": "sentinel-1-grd",
+        "acquired_at": "2026-12-05T04:56:44.231234Z",
+        "published_at": "2026-12-05T05:05:44.985934Z",
+        "cloud_cover_percent": null,
+        "bbox": [
+          19.718697,
+          63.363266,
+          25.835403,
+          65.315704
+        ]
+      },
+      {
+        "id": "S1C_EW_GRDM_1SDH_20261204T162054_20261204T162154_010627_01540C_AC6C_COG",
+        "collection": "sentinel-1-grd",
+        "acquired_at": "2026-12-04T16:20:54.464294Z",
+        "published_at": "2026-12-04T16:11:39.968150Z",
+        "cloud_cover_percent": null,
+        "bbox": [
+          12.656432,
+          59.803635,
+          22.055696,
+          64.103294
+        ]
+      },
+      {
+        "id": "S1C_EW_GRDM_1SDH_20261204T050420_20261204T050525_010620_0153CC_AA62_COG",
+        "collection": "sentinel-1-grd",
+        "acquired_at": "2026-12-04T05:04:20.798396Z",
+        "published_at": "2026-12-04T04:52:57.465061Z",
+        "cloud_cover_percent": null,
+        "bbox": [
+          17.04122,
+          62.139915,
+          27.58651,
+          66.771202
+        ]
+      },
+      {
+        "id": "S1D_IW_GRDH_1SDV_20261203T051333_20261203T051358_005736_00B071_8814_COG",
+        "collection": "sentinel-1-grd",
+        "acquired_at": "2026-12-03T05:13:33.688728Z",
+        "published_at": "2026-12-03T05:22:39.959323Z",
+        "cloud_cover_percent": null,
+        "bbox": [
+          15.158164,
+          62.064819,
+          20.967737,
+          64.00766
+        ]
+      },
+      {
+        "id": "S1D_IW_GRDH_1SDV_20261203T051308_20261203T051333_005736_00B071_4DC2_COG",
+        "collection": "sentinel-1-grd",
+        "acquired_at": "2026-12-03T05:13:08.689520Z",
+        "published_at": "2026-12-03T05:24:08.207555Z",
+        "cloud_cover_percent": null,
+        "bbox": [
+          15.674018,
+          63.542126,
+          21.810619,
+          65.494965
+        ]
+      },
       {
         "id": "S1D_IW_GRDH_1SDV_20261130T160534_20261130T160559_005699_00AF2E_68A1_COG",
         "collection": "sentinel-1-grd",
@@ -30152,110 +30256,6 @@
           63.542255,
           21.806627,
           65.494957
-        ]
-      },
-      {
-        "id": "S1D_IW_GRDH_1SDV_20260709T160532_20260709T160557_003599_00666F_225A_COG",
-        "collection": "sentinel-1-grd",
-        "acquired_at": "2026-07-09T16:05:32.390773Z",
-        "published_at": "2026-07-09T15:19:37.973172Z",
-        "cloud_cover_percent": null,
-        "bbox": [
-          18.738878,
-          63.302952,
-          24.839481,
-          65.256882
-        ]
-      },
-      {
-        "id": "S1C_IW_GRDH_1SDV_20260708T161325_20260708T161350_008454_010BB2_B967_COG",
-        "collection": "sentinel-1-grd",
-        "acquired_at": "2026-07-08T16:13:25.840554Z",
-        "published_at": "2026-07-08T14:55:16.901479Z",
-        "cloud_cover_percent": null,
-        "bbox": [
-          16.913771,
-          62.88731,
-          22.936277,
-          64.84024
-        ]
-      },
-      {
-        "id": "S1C_IW_GRDH_1SDV_20260708T045653_20260708T045718_008447_010B6D_5353_COG",
-        "collection": "sentinel-1-grd",
-        "acquired_at": "2026-07-08T04:56:53.993138Z",
-        "published_at": "2026-07-08T04:07:53.315717Z",
-        "cloud_cover_percent": null,
-        "bbox": [
-          19.201969,
-          61.886063,
-          24.992819,
-          63.828468
-        ]
-      },
-      {
-        "id": "S1C_IW_GRDH_1SDV_20260708T045628_20260708T045653_008447_010B6D_DDF5_COG",
-        "collection": "sentinel-1-grd",
-        "acquired_at": "2026-07-08T04:56:28.993978Z",
-        "published_at": "2026-07-08T04:02:33.988396Z",
-        "cloud_cover_percent": null,
-        "bbox": [
-          19.718704,
-          63.363197,
-          25.834116,
-          65.315529
-        ]
-      },
-      {
-        "id": "S1D_IW_GRDH_1SDV_20260707T162148_20260707T162213_003570_006580_6D25_COG",
-        "collection": "sentinel-1-grd",
-        "acquired_at": "2026-07-07T16:21:48.041747Z",
-        "published_at": "2026-07-07T15:32:08.492366Z",
-        "cloud_cover_percent": null,
-        "bbox": [
-          15.031644,
-          62.617088,
-          20.973917,
-          64.564651
-        ]
-      },
-      {
-        "id": "S1D_IW_GRDH_1SDV_20260707T050517_20260707T050542_003563_006543_BAF4_COG",
-        "collection": "sentinel-1-grd",
-        "acquired_at": "2026-07-07T05:05:17.095838Z",
-        "published_at": "2026-07-07T04:20:41.980259Z",
-        "cloud_cover_percent": null,
-        "bbox": [
-          17.226191,
-          62.107697,
-          23.054579,
-          64.051041
-        ]
-      },
-      {
-        "id": "S1C_IW_GRDH_1SDV_20260706T051318_20260706T051343_008418_010A79_449E_COG",
-        "collection": "sentinel-1-grd",
-        "acquired_at": "2026-07-06T05:13:18.343607Z",
-        "published_at": "2026-07-06T04:31:26.092458Z",
-        "cloud_cover_percent": null,
-        "bbox": [
-          15.1497,
-          62.062225,
-          20.990139,
-          64.008034
-        ]
-      },
-      {
-        "id": "S1C_IW_GRDH_1SDV_20260706T051253_20260706T051318_008418_010A79_C1E1_COG",
-        "collection": "sentinel-1-grd",
-        "acquired_at": "2026-07-06T05:12:53.343464Z",
-        "published_at": "2026-07-06T04:15:25.220901Z",
-        "cloud_cover_percent": null,
-        "bbox": [
-          15.665307,
-          63.539459,
-          21.834269,
-          65.49543
         ]
       }
     ],
@@ -32873,7 +32873,112 @@
     "pagination_cap_reached": false,
     "note": "Compact scene metadata. Cloud cover is scene-level and may not describe the Gräsmyr area itself."
   },
-  "new_scenes_since_previous_run": [],
+  "new_scenes_since_previous_run": [
+    {
+      "id": "S1C_EW_GRDM_1SDH_20261206T160431_20261206T160531_010656_0154FD_A40A_COG",
+      "collection": "sentinel-1-grd",
+      "acquired_at": "2026-12-06T16:04:31.435135Z",
+      "published_at": "2026-12-06T15:53:11.990356Z",
+      "cloud_cover_percent": null,
+      "bbox": [
+        16.575377,
+        60.071285,
+        26.092607,
+        64.400337
+      ]
+    },
+    {
+      "id": "S1D_IW_GRDH_1SDV_20261205T161340_20261205T161405_005772_00B1AA_B723_COG",
+      "collection": "sentinel-1-grd",
+      "acquired_at": "2026-12-05T16:13:40.100072Z",
+      "published_at": "2026-12-05T16:18:19.098953Z",
+      "cloud_cover_percent": null,
+      "bbox": [
+        16.969124,
+        62.83757,
+        22.948275,
+        64.787178
+      ]
+    },
+    {
+      "id": "S1D_IW_GRDH_1SDV_20261205T045709_20261205T045734_005765_00B16D_6A91_COG",
+      "collection": "sentinel-1-grd",
+      "acquired_at": "2026-12-05T04:57:09.230850Z",
+      "published_at": "2026-12-05T05:05:45.242214Z",
+      "cloud_cover_percent": null,
+      "bbox": [
+        19.201748,
+        61.886147,
+        24.994017,
+        63.828667
+      ]
+    },
+    {
+      "id": "S1D_IW_GRDH_1SDV_20261205T045644_20261205T045709_005765_00B16D_70BC_COG",
+      "collection": "sentinel-1-grd",
+      "acquired_at": "2026-12-05T04:56:44.231234Z",
+      "published_at": "2026-12-05T05:05:44.985934Z",
+      "cloud_cover_percent": null,
+      "bbox": [
+        19.718697,
+        63.363266,
+        25.835403,
+        65.315704
+      ]
+    },
+    {
+      "id": "S1C_EW_GRDM_1SDH_20261204T162054_20261204T162154_010627_01540C_AC6C_COG",
+      "collection": "sentinel-1-grd",
+      "acquired_at": "2026-12-04T16:20:54.464294Z",
+      "published_at": "2026-12-04T16:11:39.968150Z",
+      "cloud_cover_percent": null,
+      "bbox": [
+        12.656432,
+        59.803635,
+        22.055696,
+        64.103294
+      ]
+    },
+    {
+      "id": "S1C_EW_GRDM_1SDH_20261204T050420_20261204T050525_010620_0153CC_AA62_COG",
+      "collection": "sentinel-1-grd",
+      "acquired_at": "2026-12-04T05:04:20.798396Z",
+      "published_at": "2026-12-04T04:52:57.465061Z",
+      "cloud_cover_percent": null,
+      "bbox": [
+        17.04122,
+        62.139915,
+        27.58651,
+        66.771202
+      ]
+    },
+    {
+      "id": "S1D_IW_GRDH_1SDV_20261203T051333_20261203T051358_005736_00B071_8814_COG",
+      "collection": "sentinel-1-grd",
+      "acquired_at": "2026-12-03T05:13:33.688728Z",
+      "published_at": "2026-12-03T05:22:39.959323Z",
+      "cloud_cover_percent": null,
+      "bbox": [
+        15.158164,
+        62.064819,
+        20.967737,
+        64.00766
+      ]
+    },
+    {
+      "id": "S1D_IW_GRDH_1SDV_20261203T051308_20261203T051333_005736_00B071_4DC2_COG",
+      "collection": "sentinel-1-grd",
+      "acquired_at": "2026-12-03T05:13:08.689520Z",
+      "published_at": "2026-12-03T05:24:08.207555Z",
+      "cloud_cover_percent": null,
+      "bbox": [
+        15.674018,
+        63.542126,
+        21.810619,
+        65.494965
+      ]
+    }
+  ],
   "commercial_imagery": {
     "status": "manual_verification_required",
     "services": [
