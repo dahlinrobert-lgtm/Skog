@@ -1,3 +1,9 @@
+## 2026-12-08 – Sentinel STAC footprint coverage: implementation mergad och CI godkänd
+
+PR [#1144](https://github.com/dahlinrobert-lgtm/Skog/pull/1144) är mergad i `main` (merge commit `bd7b9acd4b20fa6ace0e454a8822f609147d89fc`). PR-CI och samtliga post-merge-kontroller är `success`: Snapshot storage tests #971, Customer UI tests #1299 och Regional forest-change monitoring validation #744. Täckningsmåtten beräknas i EPSG:6933 och rapporterar händelsepolygonarea, skärningsarea, täckningsprocent samt status-/orsakskod; råa STAC-geometrikoordinater sparas inte. Giltig geometri utan överlapp ger 0 %, medan saknad/ogiltig geometri markeras `unavailable`. Detta är fortfarande en implementerings- och CI-verifiering, inte liveverifiering. En ny metadata-only-livekörning kräver separat uttryckligt godkännande. Ingen ny STAC-hämtning, asset-/rasterhämtning, arkivändring, Azure write eller kundpublicering har utförts.
+
+---
+
 ## 2026-12-08 – PR #1149 mergad och post-merge-kontroller uppdaterade
 
 - PR [#1149](https://github.com/dahlinrobert-lgtm/Skog/pull/1149) mergades i `main` 2026-12-08 20:56:33 UTC. Merge commit: `3ce79935b2315ed2228627f2d01eae405db08f4f`. PR:en uppdaterade de tre projektstatusdokumenten med verifieringen av PR #1148.
