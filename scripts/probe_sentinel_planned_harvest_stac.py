@@ -33,6 +33,31 @@ USER_AGENT = "Skog-Sentinel-Planned-Harvest-Metadata-Pilot/1.0"
 TO_AREA = Transformer.from_crs("EPSG:4326", "EPSG:6933", always_xy=True).transform
 
 
+class ProbeHttpError(RuntimeError):
+    """Sanitized HTTP failure context; never retains request URLs or response bodies."""
+
+    def __init__(self, *, collection: str, page: int, method: str, status_code: int | None):
+        super().__init__("STAC catalogue request returned an HTTP error")
+        self.collection = collection
+        self.page = page
+        self.method = method
+        self.status_code = status_code
+        self.error_type = "HTTPError"
+        self.phase = "stac_search"
+        self.event_index: int | None = None
+
+    def diagnostic(self) -> dict[str, Any]:
+        return {
+            "phase": self.phase,
+            "error_type": self.error_type,
+            "collection": self.collection,
+            "page": self.page,
+            "method": self.method,
+            "http_status": self.status_code,
+            "event_index": self.event_index,
+        }
+
+
 def canonical_sha256(value: Any) -> str:
     payload = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -168,16 +193,26 @@ def search_collection(
     while url:
         if pages >= MAX_PAGES_PER_QUERY:
             raise RuntimeError("STAC pagination cap reached; refusing partial inventory")
-        response = session.request(
-            method,
-            url,
-            json=next_body if method == "POST" else None,
-            timeout=TIMEOUT,
-            allow_redirects=False,
-        )
-        if response.is_redirect:
-            raise RuntimeError("STAC redirect rejected")
-        response.raise_for_status()
+        try:
+            response = session.request(
+                method,
+                url,
+                json=next_body if method == "POST" else None,
+                timeout=TIMEOUT,
+                allow_redirects=False,
+            )
+            if response.is_redirect:
+                raise RuntimeError("STAC redirect rejected")
+            response.raise_for_status()
+        except requests.HTTPError as exc:
+            failed_response = exc.response
+            status_code = getattr(failed_response, "status_code", None)
+            raise ProbeHttpError(
+                collection=collection,
+                page=pages + 1,
+                method=method,
+                status_code=status_code,
+            ) from None
         payload = response.json()
         if not isinstance(payload, dict) or not isinstance(payload.get("features"), list):
             raise RuntimeError("STAC response has invalid FeatureCollection structure")
@@ -223,7 +258,7 @@ def run_probe(data_dir: Path, session: requests.Session | None = None) -> dict[s
     client = session or requests.Session()
     client.headers.update({"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json"})
     results = []
-    for event in events:
+    for event_index, event in enumerate(events, start=1):
         if not event["provisional_anchor"]:
             results.append({
                 **{key: value for key, value in event.items() if key != "geometry"},
@@ -232,10 +267,15 @@ def run_probe(data_dir: Path, session: requests.Session | None = None) -> dict[s
             })
             continue
         anchor = date.fromisoformat(event["provisional_anchor"])
-        collections = {
-            collection: search_collection(client, collection, event["geometry"], anchor)
-            for collection in COLLECTIONS
-        }
+        collections = {}
+        for collection in COLLECTIONS:
+            try:
+                collections[collection] = search_collection(
+                    client, collection, event["geometry"], anchor
+                )
+            except ProbeHttpError as exc:
+                exc.event_index = event_index
+                raise
         results.append({
             **{key: value for key, value in event.items() if key != "geometry"},
             "status": "metadata_inventory_complete",
@@ -290,9 +330,22 @@ def main() -> int:
             "output": str(args.output),
         }, ensure_ascii=False))
         return 0
+    except ProbeHttpError as exc:
+        print(json.dumps({
+            "status": "failed_closed",
+            **exc.diagnostic(),
+            "metadata_only": True,
+            "asset_requests": 0,
+            "raster_downloads": 0,
+            "archive_modified": False,
+            "azure_writes": 0,
+            "customer_publication": False,
+        }, ensure_ascii=False))
+        return 2
     except Exception as exc:
         print(json.dumps({
             "status": "failed_closed",
+            "phase": "probe",
             "error_type": type(exc).__name__,
             "metadata_only": True,
             "asset_requests": 0,
