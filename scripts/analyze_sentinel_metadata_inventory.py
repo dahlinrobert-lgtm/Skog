@@ -164,7 +164,7 @@ def main() -> int:
     report = json.loads(args.input.read_text(encoding="utf-8"))
     analysis = analyze_report(report)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(analysis, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(analysis, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "analysis_status": analysis["analysis_status"],
         "event_count": analysis["source_report_event_count"],
