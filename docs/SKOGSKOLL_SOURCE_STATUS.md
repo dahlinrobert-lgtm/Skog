@@ -1,3 +1,13 @@
+## 2026-12-08 – Retrospektiv Sentinel-referenskohort: offline auditverktyg mergat
+
+PR [#1156](https://github.com/dahlinrobert-lgtm/Skog/pull/1156) är mergad i `main` (merge commit `70e91ff4e7c20287ded5e70a4d5175e743d81799`). Den nya `scripts/build_sentinel_reference_cohort.py` rekonstruerar senaste kompletta utförda-avverkningstillståndet från full-/deltakedjan och verifierar snapshot-tid, scope, antal, ID-mängd och geometrihashar mot `data/completed_latest.json`. Avvikelser stoppar körningen.
+
+PR-CI före merge: offline-audit #48171264767 och Snapshot storage tests #48171264536 avslutades success. Det manuella offline-workflowet `.github/workflows/sentinel-reference-cohort-audit.yml` är tillagt men har ännu inte körts mot den verkliga datakedjan. Inga externa anrop, STAC-frågor, asset-/rasterhämtningar, arkivändringar, Azure-skrivningar eller kundpubliceringar ingår.
+
+Kandidatmanifestet bevarar källproveniens, rapporterat datum, bildpar och geometrihash, men kopierar inte rå geometri. Skogsstyrelsens satellitbaserade etiketter är svaga referenser, inte oberoende facit. Nästa steg är att köra och granska offline-artifacten innan STAC-metadata-matchning.
+ 
+---
+
 ## 2026-12-08 – Sentinel acquisition-group coverage: liveverifiering #6 komplett
 
 [Manuell pilotkörning #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095) avslutades `completed/success` på main-commit `b18e0b5b7af094a3c37d15624465f04a58ce1644`. Rapportartifact [ID 16221532782](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095/artifacts/16221532782) har granskats. Den innehåller 5/5 kompletta händelser och 10/10 kompletta inventories för Sentinel-1 GRD och Sentinel-2 L2A, 488 item och 451 acquisition groups. Alla item är `measured`, alla grupper är `measured`, samtliga grupper har 0 ogiltiga item och 100 % uniontäckning av respektive händelsepolygon. Item-ID:n är unika; gruppantal och summerat itemantal är konsekventa. De två partiella S1-itemen i event 6151317 (16,8197 % och 80,6916 %) ingår i en gemensam fyr-item-grupp med 100 % uniontäckning.
