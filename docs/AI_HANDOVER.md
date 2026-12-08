@@ -1,3 +1,16 @@
+## 2026-12-08 – Sentinel STAC footprint coverage implementation
+
+- PR #1143 är mergad i `main` (merge commit `c68ca17896310430270a4b464f2cd26881f0af9d`). Post-merge Snapshot storage tests #969 passerade hela unittest-samlingen och Customer UI tests #1297 passerade. Regional validation #743 var ännu pending vid dokumentationstillfället.
+- Ny branch `feat/sentinel-footprint-coverage-metrics` implementerar nästa steg: beräkning av STAC-item-footprintens skärningsarea och täckningsandel av händelsepolygonen direkt i metadata-proben.
+- Båda geometrierna projiceras till lika-area CRS EPSG:6933 före areaberäkning. Rapporten behåller endast händelsepolygonens area, skärningsarea, täckningsprocent, status-/orsakskod och befintlig geometrihash; råa koordinater sparas inte.
+- Saknad, tom, ogiltig eller icke-polygon geometri samt misslyckad overlay ger `spatial_coverage_status=unavailable`. Ingen automatisk geometri-reparation görs. Giltig geometri utan överlapp ger ett mätt värde på 0 procent.
+- Offline-analysverktyget summerar nu antal mätta/ej bedömbara täckningsvärden och median täckningsgrad per collection. Äldre rapporter utan fälten klassas som ej rapporterade, inte som noll.
+- Regressionstester tillagda för fullständig, partiell och nollöverlappning, saknad/ogiltig geometri, frånvaro av råa koordinater i kompakt rapport samt summering av nya och äldre rapportformat.
+- **Verifieringsgräns:** implementationen är ännu inte liveverifierad. PR-CI för den nya branchen återstår. En ny metadata-only-livekörning kräver separat godkännande; inga asset-/rasterhämtningar, arkivändringar, Azure writes eller kundpublicering.
+- **Nästa steg:** invänta grön PR-CI, mergea implementationen och därefter begära separat godkännande för en ny metadata-only-körning för att verifiera de nya täckningsfälten på femhändelseurvalet.
+
+---
+
 ## 2026-12-08 – Sentinel STAC metadataanalys och nästa spatiala steg
 
 - PR #1141 är mergad; post-merge Customer UI tests #1295 passerade.

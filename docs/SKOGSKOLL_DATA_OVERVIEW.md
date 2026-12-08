@@ -1,3 +1,9 @@
+## 2026-12-08 – Sentinel STAC metadata: härledda footprint-täckningsmått
+
+Nästa version av metadata-proben beräknar scen-footprintens skärningsarea med respektive avverknings-/händelsepolygon i EPSG:6933 (lika-area). Metadataresultatet innehåller härledda fält: `event_polygon_area_m2`, `intersection_area_m2`, `event_polygon_coverage_percent`, `spatial_coverage_status` och `spatial_coverage_reason`, tillsammans med befintlig `geometry_sha256`. STAC-itemgeometrins råa koordinater sparas inte. Saknad eller ogiltig geometri markeras ej bedömbar; giltig geometri utan överlapp ger 0 %. Detta är metadata-/geometribaserad täckning, inte moln-/pixelgiltighet eller bevis på skogsförändring. Implementationen är ännu inte liveverifierad; äldre rapportartefakt saknar dessa fält. Ny livekörning kräver separat godkännande.
+
+---
+
 ## 2026-12-08 – Befintligt Luleåpaket: lokal läsdiagnostik
 
 - ZIP-filen som användaren laddade upp matchar tidigare dokumenterad kopia (28 033 470 byte; SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`). CRC-kontrollen passerade och arkivet innehåller en GeoPackage i rotkatalogen.

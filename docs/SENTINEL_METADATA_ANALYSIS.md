@@ -35,7 +35,9 @@ These are scene-level cloud percentages. They do **not** measure cloud cover ove
 
 The source report retains each STAC item's bbox and a SHA-256 hash of its geometry, but not the geometry coordinates. Consequently, this report cannot support an exact intersection-area or event-polygon coverage calculation. STAC `intersects` establishes that the returned item footprint intersects the event geometry, not that it covers the entire event polygon.
 
-The next metadata-only enhancement should calculate, while the STAC item geometry is available in memory, the intersection area and percentage of the event polygon covered by each item. It should retain only derived metrics and the existing geometry hash in the report, not publish or download assets. Invalid/missing item geometries must be marked unavailable rather than repaired silently or treated as full coverage.
+The metadata-only probe now calculates, while each STAC item geometry is available in memory, the intersection area and percentage of the event polygon covered by that item. Areas are measured after transforming both geometries to equal-area CRS EPSG:6933. The report retains the event polygon area, intersection area, coverage percentage, a status/reason code and the existing item geometry hash; raw geometry coordinates are not retained. Missing, invalid, empty, non-polygon or failed-intersection geometries are marked unavailable rather than repaired silently or treated as full coverage. A valid footprint with no overlap is a measured zero-percent result.
+
+The existing live artifact predates these metrics. The new implementation has not yet been live-verified; a fresh metadata-only run is required after separate approval.
 
 ## Time-anchor limitation
 
@@ -53,4 +55,4 @@ python -m scripts.analyze_sentinel_metadata_inventory \
   --output sentinel-metadata-analysis.json
 ```
 
-The analyzer explicitly records spatial coverage as not assessed when source geometry coordinates are absent. It does not infer pixel-level forest change or actual harvesting.
+The analyzer reports item-footprint coverage summaries when the source report contains the new derived metrics. For older reports it explicitly records coverage as not assessed/not reported. It does not infer pixel-level forest change or actual harvesting.

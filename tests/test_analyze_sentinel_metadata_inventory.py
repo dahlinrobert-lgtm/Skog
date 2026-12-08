@@ -59,6 +59,39 @@ class SentinelMetadataAnalysisTests(unittest.TestCase):
         self.assertIn("scene_level_only", s2["interpretation"])
         self.assertIn("not_assessed", event["spatial_coverage_assessment"])
 
+
+    def test_summarizes_spatial_coverage_when_new_report_metrics_exist(self):
+        report = make_report()
+        items = report["events"][0]["sentinel"]["sentinel-1-grd"]["items"]
+        items[0].update({
+            "spatial_coverage_status": "measured",
+            "event_polygon_coverage_percent": 100.0,
+        })
+        items[1].update({
+            "spatial_coverage_status": "unavailable",
+            "event_polygon_coverage_percent": None,
+        })
+        result = analyze_report(report)
+        coverage = result["events"][0]["collections"]["sentinel-1-grd"]["spatial_coverage"]
+        self.assertEqual(coverage["measured_count"], 1)
+        self.assertEqual(coverage["unavailable_count"], 1)
+        self.assertEqual(coverage["not_reported_count"], 0)
+        self.assertEqual(coverage["median_event_polygon_coverage_percent"], 100.0)
+        self.assertEqual(
+            result["events"][0]["spatial_coverage_assessment"],
+            "measured_from_item_footprints",
+        )
+
+    def test_legacy_report_marks_spatial_coverage_not_reported(self):
+        result = analyze_report(make_report())
+        coverage = result["events"][0]["collections"]["sentinel-1-grd"]["spatial_coverage"]
+        self.assertEqual(coverage["not_reported_count"], 2)
+        self.assertEqual(coverage["measured_count"], 0)
+        self.assertEqual(
+            result["events"][0]["spatial_coverage_assessment"],
+            "not_assessed_source_report_has_no_coverage_metrics",
+        )
+
     def test_rejects_partial_event_or_collection(self):
         report = make_report()
         report["events"][0]["sentinel"]["sentinel-1-grd"]["status"] = "partial"

@@ -4,6 +4,8 @@ from unittest.mock import Mock, patch
 
 from scripts.probe_sentinel_planned_harvest_stac import (
     ProbeHttpError,
+    compact_item,
+    spatial_coverage_metrics,
     parse_incoming_date,
     run_probe,
     request_with_retry,
@@ -91,6 +93,51 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
         self.assertEqual(session.request.call_args.kwargs["allow_redirects"], False)
         self.assertEqual(session.request.call_args.kwargs["json"]["fields"]["exclude"], ["assets", "links"])
 
+
+
+    def test_spatial_coverage_measures_full_partial_and_zero_overlap(self):
+        event = polygon(18.0, 63.0, 18.02, 63.02)
+        full = spatial_coverage_metrics(event, polygon(17.99, 62.99, 18.03, 63.03))
+        partial = spatial_coverage_metrics(event, polygon(18.0, 63.0, 18.01, 63.02))
+        none = spatial_coverage_metrics(event, polygon(18.03, 63.03, 18.04, 63.04))
+
+        self.assertEqual(full["spatial_coverage_status"], "measured")
+        self.assertAlmostEqual(full["event_polygon_coverage_percent"], 100.0, places=3)
+        self.assertGreater(full["event_polygon_area_m2"], 0)
+        self.assertGreater(full["intersection_area_m2"], 0)
+        self.assertAlmostEqual(partial["event_polygon_coverage_percent"], 50.0, delta=0.1)
+        self.assertEqual(none["spatial_coverage_status"], "measured")
+        self.assertEqual(none["intersection_area_m2"], 0.0)
+        self.assertEqual(none["event_polygon_coverage_percent"], 0.0)
+
+    def test_spatial_coverage_marks_missing_or_invalid_geometry_unavailable(self):
+        event = polygon(18.0, 63.0, 18.02, 63.02)
+        missing = spatial_coverage_metrics(event, None)
+        invalid = spatial_coverage_metrics(event, {
+            "type": "Polygon",
+            "coordinates": [[[18, 63], [18.02, 63.02], [18, 63.02], [18.02, 63], [18, 63]]],
+        })
+
+        self.assertEqual(missing["spatial_coverage_status"], "unavailable")
+        self.assertEqual(missing["spatial_coverage_reason"], "missing_item_geometry")
+        self.assertIsNone(missing["event_polygon_coverage_percent"])
+        self.assertEqual(invalid["spatial_coverage_status"], "unavailable")
+        self.assertEqual(invalid["spatial_coverage_reason"], "invalid_item_geometry")
+        self.assertIsNone(invalid["intersection_area_m2"])
+
+    def test_compact_item_keeps_only_hash_and_derived_coverage_not_geometry(self):
+        event = polygon(18.0, 63.0, 18.02, 63.02)
+        footprint = polygon(18.0, 63.0, 18.01, 63.02)
+        compact = compact_item({
+            "id": "scene-coverage",
+            "properties": {"datetime": "2026-06-02T10:00:00Z"},
+            "geometry": footprint,
+        }, "sentinel-2-l2a", event)
+
+        self.assertEqual(compact["spatial_coverage_status"], "measured")
+        self.assertIsNotNone(compact["geometry_sha256"])
+        self.assertNotIn("geometry", compact)
+        self.assertNotIn("coordinates", compact)
 
     @patch("scripts.probe_sentinel_planned_harvest_stac.sleep")
     def test_http_errors_expose_safe_status_and_request_context(self, mocked_sleep):
