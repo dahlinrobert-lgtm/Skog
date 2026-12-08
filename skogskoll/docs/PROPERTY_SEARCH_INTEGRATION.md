@@ -50,3 +50,27 @@ Före implementation ska ansökan uttryckligen beskriva kommersiell abonnemangst
 ## Nuvarande status
 
 Den statiska Skogskoll-prototypen sparar områden endast i webbläsarens localStorage. Den har ingen serverfunktion, ingen Lantmäteriet-behörighet och ingen automatisk fastighetssökning. Nästa implementeringssteg som kräver extern förutsättning är att ordna API-behörighet och godkänd användning. Därefter kan serveradapter och UI kopplas ihop utan att exponera hemligheter i klienten.
+
+## Produktbeslut 2026-12-08 – neutral fastighetsredovisning
+
+Fastighetssökningen ska hjälpa användaren att hitta och välja sitt bevakningsområde. Den ska inte presentera Skogskolls geometriska matchning som ett beslut om juridiskt korrekt fastighet eller gräns.
+
+När en händelse senare redovisas mot flera fastigheter ska kundvyn visa alla kvalificerade fastighetsreferenser med överlappsarea och andel av händelsepolygonen. Ingen fastighet utses till ”rätt” fastighet. En föreslagen presentationsgräns på 1 m² får användas först efter validering; mindre råa överlapp bevaras. Källhänvisning ska skilja Lantmäteriets fastighetsunderlag från Skogskolls egen beräkning och Skogsstyrelsens händelsegeometri.
+
+## Fastighetssökrutan – genomförbarhet och beroenden
+
+Kundsidans skogskoll/index.html innehåller redan en platshållare för fastighetspolygon och beskriver sökning på fastighetsbeteckning. Det finns ännu ingen fungerande fastighetssökning, serverfunktion eller ansluten Lantmäteriet-resolver i kundflödet.
+
+Den avsedda vägen är fortsatt Fastighetsindelning Direkt (OAPIF), inte Min kartas interna endpoint. Följande måste ske före riktig sökning:
+
+1. Separat formell OAPIF-ändamålsprövning och skriftligt beslut för kommersiell tjänst, sökning, geometrihämtning, kombination med andra källor, kundvisning/export och lagring av användarvalt bevakningsområde.
+2. Särskilt besked om extern molnlagring/-behandling samt retention/historik och attribution.
+3. Beställd OAPIF-produktbehörighet och systemkonto för serveranrop. Beslut LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och ger inte OAPIF-behörighet.
+4. Verifiera aktuell autentisering, collections/queryables, sökbara fält, filter, pagination, begränsningar och CRS mot den behöriga produktversionen.
+5. Bygg en serverbaserad adapter/proxy som håller hemligheter på serversidan, kontrollerar användning och returnerar endast tillåtna kandidatfält/geometrier.
+6. Koppla UI: sök kommun + fastighetsbeteckning, visa kandidatlista, låt användaren välja, visa samtliga geometrier på karta och låt användaren uttryckligen bekräfta bevakningsområdet innan det sparas.
+7. Testa CRS-transformation, geometri-/delområdesbevarande, fel/timeout, pagination, åtkomstisolering och källproveniens.
+
+**Vad kan göras före beslut?** UI-skal/prototyp kan byggas utan nätverksanrop, med sökfält tydligt markerat som inaktivt och syntetiska testdata endast i testmiljö. Ingen verklig sökning, datahämtning eller kundlagring av OAPIF-geometri får aktiveras. Befintlig radiebevakning och manuell GeoJSON-import ska finnas kvar.
+
+**Bedömning:** sökrutan som gränssnitt är nära; en fungerande myndighetskopplad sökning är beroende av OAPIF-beslut, systembehörighet och serveradapter och är därför inte redo att aktiveras ännu.
