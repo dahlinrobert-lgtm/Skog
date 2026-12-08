@@ -3,6 +3,7 @@ from datetime import date
 from unittest.mock import Mock, patch
 
 from scripts.probe_sentinel_planned_harvest_stac import (
+    ProbeHttpError,
     parse_incoming_date,
     run_probe,
     search_collection,
@@ -88,6 +89,54 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
         self.assertNotIn("assets", result["items"][0])
         self.assertEqual(session.request.call_args.kwargs["allow_redirects"], False)
         self.assertEqual(session.request.call_args.kwargs["json"]["fields"]["exclude"], ["assets", "links"])
+
+
+    def test_http_errors_expose_safe_status_and_request_context(self):
+        from requests import HTTPError
+
+        for status_code in (400, 429, 503):
+            with self.subTest(status_code=status_code):
+                session = Mock()
+                response = Mock()
+                response.is_redirect = False
+                response.status_code = status_code
+                response.raise_for_status.side_effect = HTTPError(
+                    "private response details", response=response
+                )
+                session.request.return_value = response
+
+                with self.assertRaises(ProbeHttpError) as raised:
+                    search_collection(
+                        session, "sentinel-2-l2a",
+                        polygon(18, 63, 18.1, 63.1), date(2026, 6, 1)
+                    )
+
+                diagnostic = raised.exception.diagnostic()
+                self.assertEqual(diagnostic["phase"], "stac_search")
+                self.assertEqual(diagnostic["collection"], "sentinel-2-l2a")
+                self.assertEqual(diagnostic["page"], 1)
+                self.assertEqual(diagnostic["method"], "POST")
+                self.assertEqual(diagnostic["http_status"], status_code)
+                self.assertNotIn("private response details", str(raised.exception))
+                self.assertNotIn("url", diagnostic)
+                self.assertNotIn("response", diagnostic)
+
+    def test_http_failure_does_not_continue_to_later_pages(self):
+        from requests import HTTPError
+
+        session = Mock()
+        response = Mock()
+        response.is_redirect = False
+        response.status_code = 429
+        response.raise_for_status.side_effect = HTTPError("rate limited", response=response)
+        session.request.return_value = response
+
+        with self.assertRaises(ProbeHttpError):
+            search_collection(
+                session, "sentinel-1-grd",
+                polygon(18, 63, 18.1, 63.1), date(2026, 6, 1)
+            )
+        session.request.assert_called_once()
 
     def test_probe_records_provisional_anchor_and_safety_counters(self):
         prepared = {
