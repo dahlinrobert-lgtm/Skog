@@ -1,3 +1,16 @@
+## 2026-12-08 – Spatialpilot #4: nästa diagnostiksteg avgränsat
+
+- [Spatialpilot #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48157286024) kördes på main-commit `520fe5d7da8888bf583bccdf136013b19eea73f6`. Checkout, Python 3.12.16 och installation av pinnade geospatiala beroenden passerade. Jobbet misslyckades i `read_validated_package_features` för kommun 2580 med `RuntimeError`; inga artifacts skapades.
+- Loggen visar `azure_writes=0` och `customer_publication=false`. Ingen matchningsrapport eller matchningsgrad producerades. Körningen nådde inte ett verifierat resultat för Boden.
+- Kodgranskningen visar att arkiv-/GeoPackage-läsaren redan har säkra subfasmarkörer. Två efterföljande kontroller i pilotens callback saknade däremot egna diagnosfaser: tom featurelista och avvikande/trasig featureproveniens (kommunkod eller arkivhash). Även en oväntad oklassificerad läsarexception rapporterades tidigare endast på den generiska callbackfasen.
+- Ny branch `fix/cadastre-safe-feature-read-diagnostics-20261208` inför explicita, sanerade faser för ogiltig feature collection, tom featuremängd, ogiltig feature/proveniens, provenienskonflikt och kommunkod utanför tillåten omfattning. Felrapporten innehåller inte feature-ID, fastighetsreferens, hash, sökväg eller undantagsmeddelande.
+- Detta är en diagnostikförbättring, inte en rotorsakskorrigering. Den verkliga orsaken till #4 är fortsatt **inte fastställd**; det går inte att avgöra från den gamla loggen om den föll på tom lista eller provenienskontroll.
+- Regressionstester tillagda för tom lista, felaktig feature collection, provenienskonflikt och giltig proveniens. PR-CI återstår.
+- Ingen ny Lantmäteriet-hämtning eller pilotkörning ingår i denna ändring. Baslinjen `20261202T180727Z` (2580=692, 2582=939, totalt 1 631; SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`) är oförändrad. Ingen Azure-write, beständig matchningslagring eller kundpublicering.
+- **Nästa steg:** invänta grön PR-CI. Om diagnostikändringen mergas krävs separat uttryckligt beslut innan en ny verklig Lantmäteriet-pilot/GET-körning; den ska då kunna skilja mellan de nya säkra delfaserna.
+
+---
+
 ## 2026-12-08 – PR #1146 mergad och lokal fullständig ZIP-diagnostik genomförd
 
 - PR [#1146](https://github.com/dahlinrobert-lgtm/Skog/pull/1146) är mergad i `main` 2026-12-08 20:37:36 UTC. Merge commit: `efe5016b8c2f7cdc11446f5b98594881d6580e81`.
