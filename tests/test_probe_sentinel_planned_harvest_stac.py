@@ -6,6 +6,7 @@ from scripts.probe_sentinel_planned_harvest_stac import (
     ProbeHttpError,
     parse_incoming_date,
     run_probe,
+    request_with_retry,
     search_collection,
     select_representative_events,
     stac_query_body,
@@ -158,6 +159,71 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
         self.assertEqual(report["azure_writes"], 0)
         self.assertEqual(report["customer_publication"], False)
         self.assertTrue(all(event["time_anchor_kind"] == "provisional_incoming_plus_42_days" for event in report["events"]))
+
+
+    @patch("scripts.probe_sentinel_planned_harvest_stac.sleep")
+    @patch("scripts.probe_sentinel_planned_harvest_stac.random.uniform", return_value=0.25)
+    def test_retries_429_then_succeeds(self, _jitter, mocked_sleep):
+        session = Mock()
+        limited = Mock()
+        limited.status_code = 429
+        limited.headers = {"Retry-After": "3"}
+        limited.raise_for_status.side_effect = __import__("requests").HTTPError(
+            "rate limited", response=limited
+        )
+        success = Mock()
+        success.status_code = 200
+        success.headers = {}
+        success.raise_for_status.return_value = None
+        session.request.side_effect = [limited, success]
+
+        result = request_with_retry(session, "POST", "https://stac.example/search", json_body={"limit": 1})
+        self.assertIs(result, success)
+        self.assertEqual(session.request.call_count, 2)
+        mocked_sleep.assert_called_once_with(3.0)
+
+    @patch("scripts.probe_sentinel_planned_harvest_stac.sleep")
+    @patch("scripts.probe_sentinel_planned_harvest_stac.random.uniform", return_value=0.5)
+    def test_retries_transient_503_with_bounded_exponential_backoff(self, _jitter, mocked_sleep):
+        from requests import HTTPError
+
+        session = Mock()
+        failures = []
+        for _ in range(4):
+            response = Mock()
+            response.status_code = 503
+            response.headers = {}
+            response.raise_for_status.side_effect = HTTPError("temporary", response=response)
+            failures.append(response)
+        session.request.side_effect = failures
+
+        with self.assertRaises(HTTPError):
+            request_with_retry(session, "GET", "https://stac.example/search", json_body=None)
+        self.assertEqual(session.request.call_count, 4)
+        self.assertEqual([call.args[0] for call in mocked_sleep.call_args_list], [2.5, 4.5, 8.5])
+
+    @patch("scripts.probe_sentinel_planned_harvest_stac.sleep")
+    def test_does_not_retry_permanent_400(self, mocked_sleep):
+        from requests import HTTPError
+
+        session = Mock()
+        response = Mock()
+        response.status_code = 400
+        response.headers = {}
+        response.raise_for_status.side_effect = HTTPError("bad request", response=response)
+        session.request.return_value = response
+
+        with self.assertRaises(HTTPError):
+            request_with_retry(session, "POST", "https://stac.example/search", json_body={})
+        session.request.assert_called_once()
+        mocked_sleep.assert_not_called()
+
+    def test_retry_after_is_capped(self):
+        from scripts.probe_sentinel_planned_harvest_stac import retry_delay_seconds
+
+        response = Mock()
+        response.headers = {"Retry-After": "9999"}
+        self.assertEqual(retry_delay_seconds(response, 0), 120)
 
 
 if __name__ == "__main__":

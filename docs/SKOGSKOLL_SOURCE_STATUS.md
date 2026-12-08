@@ -1,3 +1,16 @@
+## 2026-12-08 – Sentinel STAC 429: kontrollerad retry på separat branch
+
+- Livekörning [#48113956663](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48113956663), försök #3 på commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`, passerade checkout, Python och beroenden men avbröts i `stac_search`: HTTP 429 för `sentinel-1-grd`, sida 1, händelseposition 3.
+- Felet är en tillfällig hastighetsbegränsning i STAC-tjänsten. Det är inte ett fel i arkivrekonstruktionen eller installationen. Rapportsteget hoppades över; körningen ger ingen komplett sceninventering.
+- Säkerhetsgränser verifierade i runnerlogg: 0 asset-anrop, 0 rasterhämtningar, ingen arkivändring, 0 Azure writes och ingen kundpublicering.
+- Ny branch `fix/sentinel-stac-rate-limit-retry` inför begränsade omförsök för HTTP 429 och 500/502/503/504. `Retry-After` respekteras (max 120 sekunder); annars används exponentiell backoff med jitter. Högst tre omförsök utöver första anropet. Permanenta 4xx-fel återförsöks inte.
+- Samtliga försök använder samma read-only metadatafråga; inga parallella anrop, asset-GET eller rasterhämtningar införs. Om alla försök misslyckas fortsätter befintlig fail-closed-diagnostik.
+- Regressionstester tillagda för 429→success, uttömda 503-försök, permanent 400 och övre gräns för Retry-After.
+- **Verifieringsstatus:** implementation och tester är committade på separat branch; GitHub CI/PR-kontroller ska avgöra om ändringen är godkänd. Ingen liveomkörning är gjord.
+- **Nästa steg:** granska och mergea PR först efter grön CI. Kör därefter metadata-only-piloten manuellt; granska rapportens fullständighet och säkerhetsräknare innan några slutsatser dras.
+
+---
+
 ## 2026-12-08 – Lantmäteriet spatialpilot #2: läsfel ännu inte rotorsaksbestämt
 
 - Körning [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) passerade checkout och beroendeinstallation men misslyckades vid läsning av validerade GeoPackage-features för 2580. Status `failed_closed`; 0 Azure writes och ingen kundpublicering. Spatial matchning utfördes inte.
