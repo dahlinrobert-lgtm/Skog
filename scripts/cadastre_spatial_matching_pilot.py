@@ -141,6 +141,52 @@ def build_aggregate_report(match_report: dict[str, Any], events: list[dict[str, 
     }
 
 
+def validate_package_feature_records(
+    records: Any,
+    *,
+    municipality_code: str,
+    archive_sha256: str,
+) -> list[dict[str, Any]]:
+    """Validate callback output and provenance with safe, non-source diagnostics."""
+    base_phase = "read_validated_package_features"
+    if not isinstance(records, list):
+        raise SpatialPilotDiagnostic(
+            phase=f"{base_phase}:invalid_feature_collection",
+            error_type="InvalidFeatureCollection",
+            municipality_code=municipality_code,
+        )
+    if not records:
+        raise SpatialPilotDiagnostic(
+            phase=f"{base_phase}:empty_feature_set",
+            error_type="EmptyPackageFeatures",
+            municipality_code=municipality_code,
+        )
+    for record in records:
+        if not isinstance(record, dict):
+            raise SpatialPilotDiagnostic(
+                phase=f"{base_phase}:invalid_feature_record",
+                error_type="InvalidFeatureRecord",
+                municipality_code=municipality_code,
+            )
+        source = record.get("source")
+        if not isinstance(source, dict):
+            raise SpatialPilotDiagnostic(
+                phase=f"{base_phase}:invalid_feature_provenance",
+                error_type="InvalidFeatureProvenance",
+                municipality_code=municipality_code,
+            )
+        if (
+            source.get("package_municipality_code") != municipality_code
+            or source.get("archive_sha256") != archive_sha256
+        ):
+            raise SpatialPilotDiagnostic(
+                phase=f"{base_phase}:feature_provenance_mismatch",
+                error_type="FeatureProvenanceMismatch",
+                municipality_code=municipality_code,
+            )
+    return records
+
+
 def run_spatial_pilot() -> dict[str, Any]:
     phase = "prepare_national_event_archive"
     municipality_code: str | None = None
@@ -156,7 +202,11 @@ def run_spatial_pilot() -> dict[str, Any]:
             municipality_code = code
             phase = "read_validated_package_features"
             if code not in {"2580", "2582"}:
-                raise RuntimeError("downloaded package is outside the approved municipality scope")
+                raise SpatialPilotDiagnostic(
+                    phase="read_validated_package_features:municipality_scope",
+                    error_type="PackageOutsideApprovedScope",
+                    municipality_code=code,
+                )
             try:
                 records = read_parcels_from_archive(archive_path, package_code=code)
             except (ParcelArchiveReadError, ParcelReadError) as exc:
@@ -167,16 +217,15 @@ def run_spatial_pilot() -> dict[str, Any]:
                 ) from None
             except Exception as exc:
                 raise SpatialPilotDiagnostic(
-                    phase=f"{phase}:archive_validation_or_extraction",
+                    phase=f"{phase}:unclassified_reader_failure",
                     error_type=type(exc).__name__,
                     municipality_code=code,
                 ) from None
-            if not records:
-                raise RuntimeError("municipality package contains no area features")
-            if any(record["source"]["package_municipality_code"] != code
-                   or record["source"]["archive_sha256"] != archive_sha256
-                   for record in records):
-                raise RuntimeError("package municipality or checksum provenance does not match the download")
+            records = validate_package_feature_records(
+                records,
+                municipality_code=code,
+                archive_sha256=archive_sha256,
+            )
             package_feature_counts[code] = len(records)
             parcel_records.extend(records)
 
