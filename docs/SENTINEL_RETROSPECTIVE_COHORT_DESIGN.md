@@ -1,6 +1,6 @@
 # Sentinel – design för retrospektiv referenskohort
 
-**Status:** Design och read-only kandidat-inventering under införande. Ingen pixelanalys, modellträning eller kundsignal ingår.
+**Status:** Design och read-only kandidat-inventeringsverktyg implementerat och mergat via PR #1156. Det faktiska offline-artifactet från den verkliga arkivkedjan är ännu inte genererat. Ingen pixelanalys, modellträning eller kundsignal ingår.
 
 ## Syfte
 
@@ -84,7 +84,7 @@ När ett nytt sannolikt avverkningsfall upptäcks ska det ligga kvar som obekrä
 
 ## Nästa steg
 
-1. Merg:a och testa den offlinebaserade kandidat-inventeringen.
-2. Kör det manuella offline-workflowet och granska dess artifact mot 1 631-posterna och full-/deltakedjan.
-3. Därefter kan vi med separat uttryckligt klartecken köra befintlig metadata-only STAC-probe för de fem unika bildreferenserna.
+1. PR #1156 är mergad och dess offline-audit- samt snapshot storage-testkontroller före merge är godkända.
+2. Kör det manuella offline-workflowet från main och granska artifact mot 1 631-posterna och full-/deltakedjan.
+3. Därefter krävs separat uttryckligt klartecken för befintlig metadata-only STAC-probe för de fem unika bildreferenserna.
 4. Efter metadata- och geometri-matchning väljer vi ett litet, geografiskt spritt urval för eventuell pixelpilot.
