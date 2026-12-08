@@ -1,3 +1,16 @@
+## 2026-12-08 – Befintlig Luleåkopia lokalt granskad utan ny hämtning
+
+- Användaren tillhandahöll den tidigare nedladdade ZIP-filen `fastighetsindelning_kn2580(1).zip`. Filstorlek 28 033 470 byte och SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`, vilket matchar den tidigare dokumenterade kopian. Original-ZIP har inte ändrats.
+- ZIP CRC-kontroll passerade; exakt en GeoPackage-medlem finns i arkivroten: `fastighetsindelning_kn2580.gpkg` (74 293 248 byte). Extrahering gjordes endast till temporär arbetskopia.
+- GeoPackage SQLite `PRAGMA integrity_check` gav `ok`. Sju datalager finns. `registerenhetsomradesyta` innehåller 34 599 features och har 2D Polygon i EPSG:3006. Samtliga 34 599 geometri-BLOB:ar passerade samma GeoPackage-header-/WKB-avkodningslogik som projektets decoder; inga tomma geometrier eller ogiltiga polygoner hittades i detta lager. Pyogrio läste också hela lagret (34 599 rader, 0 nullgeometrier, 0 ogiltiga geometrier).
+- De centrala SQL-operationerna från läsaren fungerade: frågan mot `outrettomradesinformation` gav 713 referenser; featurefrågan mot `registerenhetsomradesyta` fungerade. Läsarens identitetskoppling hittade 713 outrett-features, samtliga 713 saknade `registerenhetsreferens`. Relationstabellens 713 rader var kopplade till polygon-FID enligt kontrollfrågan; 0 orphan-rader och 0 outrett-polygoner utan relation.
+- Objekttyper i ytskiktet: 32 336 `fastighetsområde`, 1 517 `samfällighetsområde`, 489 `outrett samfällighetsområde`, 224 `outrett fastighetsområde`, 17 `sämjedelad fastighet`, 10 `fastighetsutrymme`, 6 `fiskesamfällighet`.
+- **Tolkning:** de relevanta ZIP-, SQLite-, SQL- och geometriläsningsstegen kan inte reproducera det tidigare felet på den här kopian i den lokala miljön. Det fastställer inte varför GitHub Actions-körningarna misslyckades. Vi har ännu inte kört projektets fullständiga `validate_archive` mot den lokala filen med hela schemafixturen eller kört hela matchningsflödet. Orsaken kan exempelvis bero på skillnad i miljö, paketversion eller körningskontext; detta är hypoteser, inte fastställda fakta.
+- Ingen ny Lantmäteriet-hämtning, verklig pilot, Azure-write eller kundpublicering har gjorts. Den låsta baslinjen `20261202T180727Z` (2580: 692; 2582: 939; totalt 1 631) och originaldata är oförändrade.
+- **Nästa steg:** genomför full lokal körning av projektets validerare och `read_parcels_from_archive` mot denna befintliga ZIP-kopia, med samma beroendeversioner som workflowet. Fortsätt utan nätverksanrop och utan att häva spärren mot ny verklig pilot.
+
+---
+
 ## 2026-12-08 – PR #1136 verifierad; äldre spatialpilotloggar uttömda
 
 - PR [#1136](https://github.com/dahlinrobert-lgtm/Skog/pull/1136) är mergad i `main`, merge commit `f375cbad3d025f511ba683eb4cbc4d2246a9add2`. PR-CI passerade hela unittest-samlingen, Lantmäteriets GeoPackage-valideringstester och kund-UI-tester.
