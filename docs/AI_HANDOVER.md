@@ -1,3 +1,16 @@
+## 2026-12-08 – Sentinel STAC metadataanalys och nästa spatiala steg
+
+- PR #1141 är mergad; post-merge Customer UI tests #1295 passerade.
+- Den befintliga rapportartefakten från Sentinel livekörning #4 analyserades offline. 5 händelser, 256 Sentinel-1 GRD-item och 232 Sentinel-2 L2A-item; samtliga 488 poster har acquisition timestamp.
+- Mellan unika observationsdagar var maximalt datumgap 3 dagar i båda collections för samtliga fem händelser. Sentinel-1 hade 24–48 unika observationsdagar per händelse; Sentinel-2 hade 23–40.
+- Sentinel-2 `eo:cloud_cover` finns för 232/232 item. Medianen är 68,8 % på scenivå; 47/232 har scenmolntäcke <=20 %, 74/232 <=40 % och 107/232 <=60 %. Detta är scenövergripande metadata, inte molntäcke över avverkningspolygonen.
+- Rapporten innehåller bbox och geometrihash men inte STAC-itemgeometrins koordinater. Exakt polygon-/scenöverlapp kan därför inte räknas ut från den befintliga artefakten. STAC `intersects` bekräftar endast att footprinten skär händelsepolygonen.
+- Ny offline-analys finns i `docs/SENTINEL_METADATA_ANALYSIS.md`, med reproducerbar validator/sammanfattare `scripts/analyze_sentinel_metadata_inventory.py` och regressionstester `tests/test_analyze_sentinel_metadata_inventory.py`.
+- **Nästa steg:** förbättra metadata-proben så att den beräknar scen-footprintens skärningsarea och täckningsandel av händelsepolygonen medan itemgeometrin finns i minnet. Behåll bara härledda areamått och geometrihash i rapporten. Saknad/ogiltig geometri ska redovisas som ej bedömbar, aldrig lagas tyst eller räknas som full täckning. Ingen asset-/rasterhämtning eller ny livekörning utan separat godkännande.
+- Tidsankaret `Inkomdatum + 42 dagar` är fortsatt provisoriskt och får inte tolkas som faktiskt avverkningsdatum.
+
+---
+
 ## 2026-12-08 – Sentinel STAC metadata-only liveverifiering godkänd
 
 - Manuell GitHub Actions-körning [Sentinel planned-harvest STAC metadata pilot #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48141787069) avslutades `completed/success` på `main`, commit `80f726591d36abddc93b29abb81c741800d1983b`.

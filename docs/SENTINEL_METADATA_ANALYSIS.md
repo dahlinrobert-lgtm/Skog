@@ -1,0 +1,56 @@
+# Sentinel metadata inventory – temporal analysis
+
+## Scope and provenance
+
+This analysis uses only the existing metadata-only report from [Sentinel planned-harvest STAC metadata pilot #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48141787069). The source artifact is [sentinel-planned-harvest-stac-metadata-report](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48141787069/artifacts/16208180239), artifact SHA-256 `7f72809beeafc3d8f3614a71e07e827cf5ea48415da280a46d908aba9e457742`.
+
+The analysis is offline. It does not call STAC, download assets or rasters, modify the archive, write to Azure, or publish customer data. Source snapshot: `20261202T180727Z`; source state SHA-256: `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
+
+The five-event sample has 256 Sentinel-1 GRD item records and 232 Sentinel-2 L2A item records. All 488 records contain an acquisition timestamp. The analysis counts unique UTC calendar dates per collection and computes the gaps between consecutive unique dates.
+
+## Temporal availability
+
+| Event ID | Municipality | Event area (ha) | S1 items | S1 unique dates | S1 median / max gap (days) | S2 items | S2 unique dates | S2 median / max gap (days) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 6151317 | 2580 | 0.8 | 57 | 45 | 1 / 3 | 52 | 40 | 1 / 2 |
+| 5244702 | 2580 | 2.4 | 29 | 24 | 2 / 3 | 34 | 34 | 2 / 2 |
+| 6532729 | 2580 | 9.2 | 59 | 48 | 1 / 2 | 30 | 23 | 1.5 / 3 |
+| 5208910 | 2582 | 1.7 | 55 | 46 | 1 / 2 | 50 | 40 | 1 / 2 |
+| 6527135 | 2582 | 6.4 | 56 | 47 | 1 / 2 | 66 | 25 | 1.5 / 3 |
+
+**Interpretation:** both collections provide repeated observations throughout each selected 57-day search window. Sentinel-1 has a maximum gap of three days between unique acquisition dates in this sample. Sentinel-2 has a maximum gap of three days. This describes catalogue acquisition dates, not proof that every acquisition is usable over the event polygon.
+
+## Sentinel-2 scene cloud metadata
+
+All 232 Sentinel-2 items have numeric `eo:cloud_cover` metadata.
+
+- Median scene cloud cover across all items: **68.8%**.
+- At or below 20%: **47 / 232**.
+- At or below 40%: **74 / 232**.
+- At or below 60%: **107 / 232**.
+
+These are scene-level cloud percentages. They do **not** measure cloud cover over the small event polygon. They are useful for initial catalogue triage only; they cannot establish whether the event area itself is optically clear.
+
+## Spatial coverage limitation
+
+The source report retains each STAC item's bbox and a SHA-256 hash of its geometry, but not the geometry coordinates. Consequently, this report cannot support an exact intersection-area or event-polygon coverage calculation. STAC `intersects` establishes that the returned item footprint intersects the event geometry, not that it covers the entire event polygon.
+
+The next metadata-only enhancement should calculate, while the STAC item geometry is available in memory, the intersection area and percentage of the event polygon covered by each item. It should retain only derived metrics and the existing geometry hash in the report, not publish or download assets. Invalid/missing item geometries must be marked unavailable rather than repaired silently or treated as full coverage.
+
+## Time-anchor limitation
+
+Each search window is based on `Inkomdatum + 42 days`, with a window from 14 days before through 42 days after that provisional anchor. This is a pilot search heuristic, not a verified planned or actual felling date. The acquisition-date patterns therefore do not establish before/after timing relative to the real harvest.
+
+## Reproducible analyzer
+
+`scripts/analyze_sentinel_metadata_inventory.py` validates that the source report is complete, both collections are present, item counts and stable IDs reconcile, and all safety counters retain their expected values. It produces an offline JSON summary with acquisition cadence and scene-level cloud statistics. Regression tests are in `tests/test_analyze_sentinel_metadata_inventory.py`.
+
+Example:
+
+```bash
+python -m scripts.analyze_sentinel_metadata_inventory \
+  --input sentinel-planned-harvest-stac-report.json \
+  --output sentinel-metadata-analysis.json
+```
+
+The analyzer explicitly records spatial coverage as not assessed when source geometry coordinates are absent. It does not infer pixel-level forest change or actual harvesting.
