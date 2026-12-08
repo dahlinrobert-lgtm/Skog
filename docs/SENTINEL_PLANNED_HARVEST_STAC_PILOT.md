@@ -64,3 +64,12 @@ Diagnostikändringen exponerar endast fas, collection, sidnummer, HTTP-metod, st
 5. Använd utförda avverkningar endast som separat referens med dokumenterad osäkerhet och proveniens.
 
 Ingen fastighetsmatchning ingår i denna pilot.
+
+
+## Acquisition-level footprint coverage
+
+The probe additionally groups scene footprints into conservative acquisition groups and calculates the union footprint coverage of each event polygon in EPSG:6933. This avoids treating individual partial footprints as spatial gaps when several scenes from the same acquisition/pass complement one another.
+
+For Sentinel-1, grouping requires a shared UTC acquisition date, platform, orbit direction and relative orbit; instrument mode and polarization are retained. Items without orbit identity are kept separate. Sentinel-2 grouping uses exact acquisition timestamp and platform. Any missing/invalid geometry makes the group coverage unavailable. Only derived coverage metrics and safe metadata are reported; raw footprint coordinates are not stored.
+
+This is still metadata-only evidence. It does not determine whether pixels are cloud-free or whether a harvest has occurred. The existing five-event live artifact predates this addition, so the new group metrics require a separate manual metadata-only run after merge and approval.
