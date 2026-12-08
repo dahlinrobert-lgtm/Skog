@@ -1,3 +1,12 @@
+## 2026-12-08 – Lantmäteriet spatialpilot: paketläsning avbröts före matchning
+
+- Spatialpilotens körning [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) avbröts fail-closed vid läsning av GeoPackage-features i Luleåpaketet. Den fastlåsta händelsebaslinjen 1 631 (Luleå 692, Boden 939) matchades inte; inga resultat eller matchningsgrader får härledas från körningen.
+- ZIP/GPKG-strukturvalidering och efterföljande featureläsning är separata steg. Schema v1 beskriver `outrettomradesinformation` med både `omradesreferens` och lokal relationskolumn `registerenhetsomradesytaid`. Relationen går via `registerenhetsomradesytaid` till `registerenhetsomradesyta.fid`; lokala FID är inte nationella nycklar.
+- Exakt felande läsoperation är ännu inte verifierad. Diagnostikändring på branch `fix/cadastre-package-read-diagnostics` lägger till subfasrapportering utan råa felmeddelanden, fastighetsreferenser, FID eller asset-URL:er.
+- Originalpaket och geometrier lämnas oförändrade. Ingen beständig matchningslagring, Azure-write eller kundpublicering ingår.
+
+---
+
 ## 2026-12-07 – Korrigering av spatialpilotens temporära paketläsning (PR #1127)
 
 ## 2026-12-07 – Förtydligande av ärende- och fastighetssemantik
