@@ -126,11 +126,12 @@ def read_parcels_from_geopackage(
     except Exception as exc:
         raise ParcelReadError("iterate_area_features", exc) from None
     finally:
+        active_exception = sys.exc_info()[0] is not None
         try:
             connection.close()
         except Exception as exc:
             # Do not let cleanup hide an earlier, more useful read-stage failure.
-            if sys.exc_info()[0] is None:
+            if not active_exception:
                 raise ParcelReadError("close_read_only_connection", exc) from None
 
 
@@ -239,15 +240,18 @@ def read_parcels_from_archive(
             return read_parcels_from_geopackage(gpkg, resolved_code, digest)
         finally:
             stage = "cleanup_temporary_directory"
+            active_exception = sys.exc_info()[0] is not None
             try:
                 temp_context.cleanup()
             except Exception as exc:
-                raise ParcelArchiveReadError(stage, exc) from None
+                if not active_exception:
+                    raise ParcelArchiveReadError(stage, exc) from None
     finally:
+        active_exception = sys.exc_info()[0] is not None
         try:
             zipped.close()
         except Exception as exc:
-            if sys.exc_info()[0] is None:
+            if not active_exception:
                 raise ParcelArchiveReadError("close_zip_archive", exc) from None
 
 
