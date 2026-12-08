@@ -104,5 +104,75 @@ class CadastreSpatialMatchingPilotTests(unittest.TestCase):
         self.assertNotIn("event_id", rendered)
 
 
+
+    def test_empty_package_feature_list_has_specific_safe_diagnostic(self):
+        from scripts.cadastre_spatial_matching_pilot import validate_package_feature_records
+
+        with self.assertRaises(SpatialPilotDiagnostic) as caught:
+            validate_package_feature_records(
+                [], municipality_code="2580", archive_sha256="A" * 64
+            )
+        self.assertEqual(
+            caught.exception.phase,
+            "read_validated_package_features:empty_feature_set",
+        )
+        self.assertEqual(caught.exception.error_type, "EmptyPackageFeatures")
+        payload = safe_failure_payload(caught.exception)
+        self.assertEqual(payload["municipality_code"], "2580")
+        self.assertNotIn("archive_sha256", str(payload))
+        self.assertNotIn("registerenhetsreferens", str(payload))
+
+    def test_invalid_feature_collection_has_specific_safe_diagnostic(self):
+        from scripts.cadastre_spatial_matching_pilot import validate_package_feature_records
+
+        with self.assertRaises(SpatialPilotDiagnostic) as caught:
+            validate_package_feature_records(
+                None, municipality_code="2580", archive_sha256="A" * 64
+            )
+        self.assertEqual(
+            caught.exception.phase,
+            "read_validated_package_features:invalid_feature_collection",
+        )
+        self.assertEqual(caught.exception.error_type, "InvalidFeatureCollection")
+
+    def test_feature_provenance_mismatch_has_specific_safe_diagnostic(self):
+        from scripts.cadastre_spatial_matching_pilot import validate_package_feature_records
+
+        records = [{
+            "source": {
+                "package_municipality_code": "2582",
+                "archive_sha256": "B" * 64,
+            }
+        }]
+        with self.assertRaises(SpatialPilotDiagnostic) as caught:
+            validate_package_feature_records(
+                records, municipality_code="2580", archive_sha256="A" * 64
+            )
+        self.assertEqual(
+            caught.exception.phase,
+            "read_validated_package_features:feature_provenance_mismatch",
+        )
+        self.assertEqual(caught.exception.error_type, "FeatureProvenanceMismatch")
+        rendered = str(safe_failure_payload(caught.exception))
+        self.assertNotIn("B" * 64, rendered)
+        self.assertNotIn("A" * 64, rendered)
+        self.assertNotIn("2582", rendered)
+
+    def test_valid_package_feature_provenance_is_accepted(self):
+        from scripts.cadastre_spatial_matching_pilot import validate_package_feature_records
+
+        records = [{
+            "source": {
+                "package_municipality_code": "2580",
+                "archive_sha256": "A" * 64,
+            }
+        }]
+        self.assertIs(
+            validate_package_feature_records(
+                records, municipality_code="2580", archive_sha256="A" * 64
+            ),
+            records,
+        )
+
 if __name__ == "__main__":
     unittest.main()
