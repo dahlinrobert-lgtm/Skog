@@ -1,3 +1,18 @@
+## 2026-12-08 – Sentinel STAC retryfix #1135: post-merge CI godkänd
+
+- PR [#1135](https://github.com/dahlinrobert-lgtm/Skog/pull/1135) är mergad i `main`. Merge commit: `c8605fa3e50c8b78544e1426a20114cf5ffe4bec`.
+- Samtliga fyra post-merge CI-körningar på merge commit avslutades `completed/success`:
+  - [Build](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48118416953): build, statusrapport och deploy passerade.
+  - [Skogskoll customer UI tests #1283](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48118420068): `customer-ui-tests` passerade.
+  - [Snapshot storage tests #963](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48118420219): `test` passerade.
+  - [Regional forest-change monitoring validation #740](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48118419812): `monitor` passerade.
+- Retryfixen begränsar omförsök till HTTP 429 och 500/502/503/504, respekterar `Retry-After` med 120 sekunders tak och använder exponentiell backoff med jitter när headern saknas. Högst tre omförsök görs efter första försöket; permanenta 4xx återförsöks inte.
+- **Verifieringsstatus:** PR #1135 och post-merge CI är godkända. Detta verifierar implementationens bygg-/testkontroller, inte att Sentinel STAC-liveinventeringen fungerar komplett.
+- **Nästa steg:** genomför separat manuell metadata-only-livekörning av `.github/workflows/sentinel-planned-harvest-stac-pilot.yml` först efter uttryckligt godkännande. Workflowet kräver `confirm_metadata_only_probe=true`. Granska rapporten för `status=complete`, `event_count=5`, båda collections per händelse, fullständig paginering och säkerhetsräknare. Ingen asset-/rasterhämtning, arkivändring, Azure-write eller kundpublicering.
+- Tidigare avsnitt längre ned som beskriver PR #1135 som öppen, CI som pågående eller merge som framtida är historiska statusnoteringar och ersätts av denna efterkontroll.
+
+---
+
 ## 2026-12-08 – Spatialpilot #3 och ny diagnostikgren
 
 - [Spatialpilot #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48117768901) misslyckades i läsfasen för Luleåpaketet på commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`. Den körningen inträffade före merge av PR #921.
