@@ -4,7 +4,7 @@ PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) är mergad i mai
 
 Sentinel-1 kräver matchande UTC-datum, plattform, omloppsriktning och relativt omlopp; annars hålls item separat. Sentinel-2 grupperas på exakt acquisition timestamp och plattform. Unionen beräknas i EPSG:6933 medan geometrierna finns i minnet. Råa footprint-koordinater lagras inte. Grupp med saknad/ogiltig geometri rapporteras unavailable, inte som en partiell mätning.
 
-**Status:** implementation mergad; merge-commitens build, test och customer-ui-tests var ännu in_progress vid senaste kontrollen. Nya gruppmått är inte liveverifierade. Äldre rapporter utan gruppfält förblir giltiga utan retroaktivt påhittade gruppmått.
+**Status:** implementation mergad och merge-commitens build #48167702458, test #48167705060 samt customer-ui-tests #48167705229 är `completed/success`. Nya gruppmått är inte liveverifierade. Äldre rapporter utan gruppfält förblir giltiga utan retroaktivt påhittade gruppmått.
 
 ---
 
