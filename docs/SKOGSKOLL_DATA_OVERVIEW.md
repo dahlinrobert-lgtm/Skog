@@ -1,9 +1,10 @@
-## 2026-12-08 – Lantmäteriet spatialpilot: paketläsning avbröts före matchning
+## 2026-12-08 – Efterkontroll av GeoPackage-diagnostik och regional monitor
 
-- Spatialpilotens körning [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) avbröts fail-closed vid läsning av GeoPackage-features i Luleåpaketet. Den fastlåsta händelsebaslinjen 1 631 (Luleå 692, Boden 939) matchades inte; inga resultat eller matchningsgrader får härledas från körningen.
-- ZIP/GPKG-strukturvalidering och efterföljande featureläsning är separata steg. Schema v1 beskriver `outrettomradesinformation` med både `omradesreferens` och lokal relationskolumn `registerenhetsomradesytaid`. Relationen går via `registerenhetsomradesytaid` till `registerenhetsomradesyta.fid`; lokala FID är inte nationella nycklar.
-- Exakt felande läsoperation är ännu inte verifierad. Diagnostikändring på branch `fix/cadastre-package-read-diagnostics` lägger till subfasrapportering utan råa felmeddelanden, fastighetsreferenser, FID eller asset-URL:er.
-- Originalpaket och geometrier lämnas oförändrade. Ingen beständig matchningslagring, Azure-write eller kundpublicering ingår.
+- PR #1133 är mergad i `main` (merge commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`). GeoPackage-läsningen har säkra subfaser för anslutning, relationsfråga, featurefråga, geometriavkodning, klassificering och iteration.
+- Post-merge Snapshot storage tests #958 passerade hela testsamlingen (`python -m unittest discover -s tests -v`), inklusive nya tester för fel i geometriavkodning och outrett-relation. Customer UI tests #1277 passerade också.
+- Regional monitor #737 passerade samtliga steg på föregående commit `918c404e36ccbd695744d9965f6eb6b05ad38c8d`. Körningen #738 på #1133-commit avbröts före jobbstart och behöver inte upprepas: regional monitor är verifierad via #737, medan ändringarna i #1133 testades via #958.
+- Snapshot-PR #921 är öppen efter #737 och innehåller uppdaterade regionala snapshots, scene index och notifikationshistorik. PR:n ska granskas separat; frånvaro i snapshot får inte tolkas som bevis för borttagning eller avverkning.
+- Spatial matchning av den låsta baslinjen är fortfarande inte genomförd. Baslinjen är snapshot `20261202T180727Z`, 1 631 händelser (2580: 692; 2582: 939). Nästa steg är en manuell, temporär read-only-pilot med båda bekräftelserna för spatial analys och färska Lantmäteriet-GET-anrop. Inga Azure writes, beständig matchningslagring eller kundpublicering.
 
 ---
 

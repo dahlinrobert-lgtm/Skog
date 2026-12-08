@@ -1,3 +1,12 @@
+## 2026-12-08 – Efterkontroll efter PR #1133 och beslut om regional körning
+
+- PR [#1133](https://github.com/dahlinrobert-lgtm/Skog/pull/1133) är mergad i `main`, merge commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`. GeoPackage-läsaren rapporterar nu säkra subfaser utan råa undantagsmeddelanden eller källidentifierare.
+- Post-merge [Snapshot storage tests #958](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48101311773) är grönt. Jobbet körde `python -m unittest discover -s tests -v`; därmed kördes även de nya regressionstesterna för `decode_area_geometry` och `read_outrett_relation`.
+- Post-merge [Skogskoll customer UI tests #1277](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48101311708) är grönt.
+- [Regional forest-change monitoring validation #737](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48100269263) är grönt på föregående commit `918c404e36ccbd695744d9965f6eb6b05ad38c8d`. Alla monitorsteg passerade, inklusive historikåterställning/-persistens, `monitor.py`, analys och snapshot-PR. Den verifierar regional övervakning men inte GeoPackage-läsningen i #1133.
+- Regional körning [#738](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48101311599) på #1133-commit avslutades `cancelled` innan jobb kördes. Den behöver inte köras om: #737 täcker regional pipeline och #958 täcker den ändrade kodens regressionstester.
+- [Snapshot-PR #921](https://github.com/dahlinrobert-lgtm/Skog/pull/921) skapades/uppdaterades av #737 och är öppen. Den innehåller nya regionala snapshot-/scene-index-/notifikationshistorikdata och ska granskas separat; den är inte automatiskt godkänd för merge.
+- **Nästa konkreta steg:** kör den manuella, read-only spatialpiloten för den låsta baslinjen 1 631 händelser (Luleå 2580: 692; Boden 2582: 939) efter explicit bekräftelse av både spatial analys och färska temporära Lantmäteriet-GET-anrop. Granska endast aggregerad rapport. Inga Azure writes, beständig matchningslagring eller kundpublicering.
 ## 2026-12-08 – Sentinel STAC 429: kontrollerad retry på separat branch
 
 - Livekörning [#48113956663](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48113956663), försök #3 på commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`, passerade checkout, Python och beroenden men avbröts i `stac_search`: HTTP 429 för `sentinel-1-grd`, sida 1, händelseposition 3.
