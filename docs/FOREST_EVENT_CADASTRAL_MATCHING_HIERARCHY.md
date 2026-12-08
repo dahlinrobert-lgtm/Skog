@@ -60,3 +60,35 @@ En separat, härledd fastighetsgeometri kan senare användas för snabb kartvisn
 ## Nästa pilot
 
 Den befintliga matcharen gör redan områdesintersektion och klassificerar därefter på unika registerenhetsreferenser. En syntetisk regression ska säkra det centrala fallet: två separata områdesfeatures med samma referens ska ge två bevarade områdesträffar men en fastighetskandidat. Därefter körs den riktiga temporära Luleå/Boden-piloten med samma hierarki och aggregerad rapportering.
+
+## 2026-12-08 – Neutral kundredovisning av fastighetsöverlapp
+
+### Produktbeslut
+
+Skogskoll ska vara en neutral informationsförmedlare och får inte bedöma vilken fastighet som är den rätta när en skogshändelse geometriskt överlappar flera fastighetsreferenser. En internt beräknad största överlappsyta får därför inte presenteras som en utsedd primär eller juridiskt korrekt fastighet.
+
+- Redovisa varje unik fastighetsreferens som har ett kvalificerat geometriskt överlapp, tillsammans med beräknad överlappsarea och andel av skogshändelsens polygon.
+- Kundtext ska beskriva resultatet som exempelvis ”geometriskt överlapp med fastighet X: cirka 99 % (5,00 ha)”. Undvik ”rätt fastighet”, ”tillhör” eller andra formuleringar som antyder ett rättsligt ställningstagande.
+- Ingen fastighet väljs bort eller utses till vinnare på grund av att den har störst andel. Intern sortering för presentation får inte uttrycka juridisk säkerhet.
+- En preliminär presentationsgräns på 1 m² används som produktförslag för vilka överlapp som visas som separata fastighetsrader. Gränsen är inte en myndighetstolerans eller bedömning av gränsens riktighet. Alla råa träffar, även under 1 m², ska bevaras i analysunderlag och proveniens.
+- Arealandelarna ska beräknas mot händelsepolygonens area och får inte normaliseras till 100 %. Överlapp mellan olika referenser och eventuell dubbelräkning ska kunna redovisas öppet.
+- Källmyndighet, dataset/produkt, källversion eller hämtningstid, beräkningsmetod och använd tröskel ska kunna följas i dokumentation och teknisk proveniens.
+
+### Källansvar och kundinformation
+
+- Lantmäteriet är källan för den fastighetsindelning och de registerreferenser som används i den aktuella integrationen.
+- Skogsstyrelsen är källan för avverkningsanmälans geometri och dess attribut.
+- Skogskoll ansvarar för själva geometriska överlappsberäkningen. Beräkningen är inte utförd eller godkänd av Lantmäteriet.
+- SCB ska inte anges som källa för fastighetsgränser när underlaget kommer från Lantmäteriet. SCB kan anges för de statistikuppgifter som faktiskt hämtas därifrån.
+
+Föreslagen kundtext:
+
+> Fastighetsuppgifterna bygger på Lantmäteriets geografiska registerunderlag. Överlapp och arealandelar har beräknats av Skogskoll genom geometrisk jämförelse med avverkningsområdets geometri. Uppgifterna är vägledande och utgör inte ett juridiskt ställningstagande om fastighetsgränser eller äganderätt.
+
+Källhänvisning och spårbarhet är viktiga, men innebär inte att myndigheten har granskat Skogskolls beräkning eller garanterar dess utfall.
+
+### Konsekvens för intern modell
+
+Den interna kandidat-/matchningsmodellen får fortsatt användas för att identifiera och gruppera unika registerenhetsreferenser samt beräkna överlapp. Fält eller statusar som antyder att Skogskoll har utsett en ”primär/rätt” fastighet ska inte exponeras i kundgränssnittet. Eventuell intern sorteringsordning är endast teknisk och ska märkas därefter.
+
+**Status:** produktbeslut dokumenterat; 1 m² är en föreslagen presentationsgräns som ska verifieras mot verkliga pilotutfall innan den låses i produktionslogik.
