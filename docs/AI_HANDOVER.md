@@ -1,3 +1,15 @@
+## 2026-12-08 – Sentinel STAC footprint coverage: PR #1144 post-merge CI godkänd
+
+- PR [#1144](https://github.com/dahlinrobert-lgtm/Skog/pull/1144) är mergad i `main`; merge commit `bd7b9acd4b20fa6ace0e454a8822f609147d89fc`.
+- PR-kontrollerna på head `c08ca12ae64e2b809eb29d1fb27114c171b23b03` avslutades `success`: [Snapshot storage tests #48144632074](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144632074) och [Customer UI tests #48144632041](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144632041).
+- Samtliga tre post-merge-kontroller på merge commit avslutades också `completed/success`: [Snapshot storage tests #971](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144888788), [Customer UI tests #1299](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144888618) och [Regional forest-change monitoring validation #744](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48144888644).
+- Implementationen beräknar footprintöverlapp och händelsepolygontäckning i EPSG:6933, sparar härledda areamått/statusorsaker och geometrihash men inte råa koordinater. Saknad/ogiltig geometri blir `unavailable`; giltigt nollöverlapp är mätt 0 %. Offlineanalysen skiljer mellan measured, unavailable och not-reported för bakåtkompatibilitet.
+- **Verifieringsgräns:** merge och CI är verifierade, men de nya täckningsmåtten har ännu inte verifierats mot en ny komplett Sentinel-liveinventering. Tidigare metadata-only-livekörning verifierar inte den nya implementationen.
+- **Säkerhetsgräns:** ingen ny STAC-livekörning, asset-/rasterhämtning, arkivändring, Azure write eller kundpublicering har utförts i samband med PR #1144 eller post-merge-kontrollerna.
+- **Nästa konkreta steg:** invänta separat uttryckligt godkännande innan en manuell metadata-only-livekörning startas med `confirm_metadata_only_probe=true`. Efter körningen granskas fullständighet för samtliga fem händelser och båda collections samt täckningsfält och säkerhetsräknare. Sentinel-integrationen markeras inte som verifierad förrän hela livekörningen uppfyller kriterierna.
+
+---
+
 ## 2026-12-08 – PR #1149 mergad och post-merge-kontroller uppdaterade
 
 - PR [#1149](https://github.com/dahlinrobert-lgtm/Skog/pull/1149) mergades i `main` 2026-12-08 20:56:33 UTC. Merge commit: `3ce79935b2315ed2228627f2d01eae405db08f4f`. PR:en uppdaterade de tre projektstatusdokumenten med verifieringen av PR #1148.
