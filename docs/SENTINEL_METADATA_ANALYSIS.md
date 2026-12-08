@@ -1,3 +1,10 @@
+## Live acquisition-group report #6 – verified
+
+The metadata-only live run [#6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095) completed successfully on main commit `b18e0b5b7af094a3c37d15624465f04a58ce1644`. The report artifact [16221532782](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095/artifacts/16221532782) contains five complete event inventories: 256 Sentinel-1 GRD items and 232 Sentinel-2 L2A items. All 488 item footprints are measured; 451 acquisition groups are measured and each has 100% union coverage of its event polygon. The two individually partial Sentinel-1 footprints for event 6151317 (16.8197% and 80.6916%) belong to one four-item group whose union covers 100% of the event polygon.
+
+All item IDs are unique within each event/collection; group counts and item totals reconcile; no invalid geometries were reported. Safety counters are all safe: metadata-only true, asset/raster requests zero, archive modification false, Azure writes zero, customer publication false.
+
+**Interpretation boundary:** footprint union is not pixel-level cloud/shadow/snow screening and does not detect forest change. This five-event sample is not national validation. A Shapely 2.2.0 deprecation warning remains for `shapely.ops.transform`.
 # Sentinel metadata inventory – temporal analysis
 
 ## Scope and provenance

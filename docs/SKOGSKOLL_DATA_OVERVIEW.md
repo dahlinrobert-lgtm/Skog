@@ -1,3 +1,11 @@
+## 2026-12-08 – Sentinel acquisition-group live report #6
+
+Live report #6 ([run 48168845095](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095), artifact [16221532782](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095/artifacts/16221532782)) is complete on main commit `b18e0b5b7af094a3c37d15624465f04a58ce1644`. It covers five events, both collections, 488 items and 451 acquisition groups. All ten event/collection inventories are complete. All 488 item footprints and all 451 group unions are measured; every group reports 100% event-polygon coverage and zero invalid items. Per-inventory item IDs are unique, group counts match, and group item_count totals reconcile to item counts. Two partially intersecting Sentinel-1 items in event 6151317 (16.8197% and 80.6916% individually) are part of the same four-item acquisition group; its union covers 100% of the event polygon.
+
+Safety counters: metadata_only=true; asset_requests=0; raster_downloads=0; archive_modified=false; azure_writes=0; customer_publication=false. The JSON report is 891,850 bytes, SHA-256 `4c3e8b158491dfbbd0fe7c7a56ebfa022eb4b70b8b3d5285c83605d561178e96`; source snapshot `20261202T180727Z`.
+
+This verifies footprint-level grouping only, not pixel usability, forest change or harvest timing, and is not national validation. Shapely 2.2.0 emitted deprecation warnings for `shapely.ops.transform`; address separately.
+
 ## 2026-12-08 – Sentinel acquisition-group report schema (PR #1153 mergad)
 
 PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) är mergad i main (merge commit 2978061d6e70a59730d81c142c219a765a3226d9). Per collection innehåller rapporten nu acquisition_group_count och acquisition_groups. Gruppobjekt redovisar stabilt grupphashvärde, förvärvsdatum/tid, plattform, antal item, antal ogiltiga item, union coverage-status, union intersection area och täckning av händelsepolygonen. Sentinel-1-grupper innehåller även omloppsriktning, relativt omlopp, instrumentläge och polarisationer.

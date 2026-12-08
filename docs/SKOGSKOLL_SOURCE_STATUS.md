@@ -1,3 +1,15 @@
+## 2026-12-08 – Sentinel acquisition-group coverage: liveverifiering #6 komplett
+
+[Manuell pilotkörning #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095) avslutades `completed/success` på main-commit `b18e0b5b7af094a3c37d15624465f04a58ce1644`. Rapportartifact [ID 16221532782](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48168845095/artifacts/16221532782) har granskats. Den innehåller 5/5 kompletta händelser och 10/10 kompletta inventories för Sentinel-1 GRD och Sentinel-2 L2A, 488 item och 451 acquisition groups. Alla item är `measured`, alla grupper är `measured`, samtliga grupper har 0 ogiltiga item och 100 % uniontäckning av respektive händelsepolygon. Item-ID:n är unika; gruppantal och summerat itemantal är konsekventa. De två partiella S1-itemen i event 6151317 (16,8197 % och 80,6916 %) ingår i en gemensam fyr-item-grupp med 100 % uniontäckning.
+
+Säkerhetsräknare: `metadata_only=true`, `asset_requests=0`, `raster_downloads=0`, `archive_modified=false`, `azure_writes=0`, `customer_publication=false`. JSON-rapport 891 850 byte, SHA-256 `4c3e8b158491dfbbd0fe7c7a56ebfa022eb4b70b8b3d5285c83605d561178e96`; källsnapshot `20261202T180727Z`.
+
+**Verifieringsgräns:** 100 % avser endast geografisk footprintunion, inte pixelvaliditet, skogsförändring eller avverkningsdatum. Fem händelser i kommun 2580/2582 ger inte nationell validering. Shapely 2.2.0 ger `DeprecationWarning` för `shapely.ops.transform`; hantera separat.
+
+**Nästa steg:** offlineanalys av acquisitions tidsserier och utformning av retrospektiv detektionskohort med oberoende granskade händelsegeometrier och faktiska referensdatum. Asset-/rasteråtkomst kräver separat beslut.
+
+---
+
 ## 2026-12-08 – Sentinel acquisition-group coverage PR #1153 mergad
 
 PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) mergades i main med merge commit 2978061d6e70a59730d81c142c219a765a3226d9. Metadata-proben beräknar nu union-footprint per konservativ acquisition group: Sentinel-1 kräver matchande UTC-datum, plattform, omloppsriktning och relativt omlopp; Sentinel-2 använder exakt förvärvstid och plattform. Okänd Sentinel-1-omloppsidentitet ger separata grupper. Geometrier unioneras i EPSG:6933 i minnet; endast härledda mått och metadata sparas. Ogiltig/saknad gruppgeometri ger unavailable.
