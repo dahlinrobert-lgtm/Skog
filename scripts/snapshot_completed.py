@@ -140,6 +140,7 @@ def main():
         "comparison_status": comparison["comparison_status"],
         "new_ids": comparison["new_ids"],
         "missing_ids": comparison["missing_ids"],
+        "rekeyed_ids": comparison["rekeyed_ids"],
         "changed_geometry_ids": comparison["changed_geometry_ids"],
         "features_by_id": compact,
         "note": "Current public-layer snapshot. Comparisons are emitted only when consecutive successful snapshots have the same query-scope fingerprint. Missing IDs mean absent from this query, not proof of deletion or felling; service coverage, filtering and source revisions may also explain changes."
@@ -166,6 +167,7 @@ def main():
         "baseline": comparison["baseline"],
         "new_ids": len(result["new_ids"]),
         "missing_ids": len(result["missing_ids"]),
+        "rekeyed_ids": len(result["rekeyed_ids"]),
         "changed_geometry_ids": len(result["changed_geometry_ids"]),
         "archive": str((SNAPSHOTS / archive_result["filename"]).relative_to(ROOT)),
         "archive_format": archive_result["format"],
