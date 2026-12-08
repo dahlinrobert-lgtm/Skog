@@ -1,6 +1,6 @@
 # Sentinel – metadata-pilot mot planerade avverkningsanmälningar
 
-**Status:** Implementerad på PR-branch; ännu inte livekörd mot Copernicus STAC.  
+**Status:** Implementerad; liveförsök #2 avbröts med HTTPError under STAC-sökningen. Ingen komplett inventering skapades.  
 **Avgränsning:** fem verkliga händelsepolygoner från det kompletta nationella arkivet, metadata-only.
 
 ## Syfte
@@ -48,6 +48,12 @@ Scenens molnprocent är endast metadata på scenivå och får inte tolkas som mo
 Workflow: `.github/workflows/sentinel-planned-harvest-stac-pilot.yml`
 
 Manuell `workflow_dispatch` kräver explicit boolean-bekräftelse `confirm_metadata_only_probe=true`. Rapporten laddas upp som ett 30-dagars artifact. PR-CI kör syntetiska tester; livekörningen görs separat efter merge eller på godkänd branch.
+
+## Liveförsök #2 och HTTP-diagnostik
+
+Körning [#48098443247](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098443247) passerade beroendeinstallation och modulstart men avbröts under STAC-sökningen med `HTTPError`. Loggen saknade HTTP-status, collection och sidnummer, så orsaken kunde inte klassificeras. Körningen avslutades fail-closed med 0 asset-anrop, 0 rasterhämtningar, 0 arkivändringar, 0 Azure writes och 0 kundpublicering. Inget scenresultat ska tolkas från försöket.
+
+Diagnostikändringen exponerar endast fas, collection, sidnummer, HTTP-metod, statuskod och händelseposition. URL:er, parametrar, svarskroppar och källidentifierare ska inte loggas.
 
 ## Nästa steg efter metadata-piloten
 
