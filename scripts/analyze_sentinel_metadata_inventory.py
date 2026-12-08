@@ -79,6 +79,34 @@ def _summarize_collection(collection: str, payload: dict[str, Any]) -> dict[str,
         platform_counts[str(platform)] = platform_counts.get(str(platform), 0) + 1
     summary["platform_counts"] = dict(sorted(platform_counts.items()))
 
+    acquisition_groups = payload.get("acquisition_groups")
+    if acquisition_groups is not None:
+        if (
+            not isinstance(acquisition_groups, list)
+            or payload.get("acquisition_group_count") != len(acquisition_groups)
+            or any(not isinstance(group, dict) for group in acquisition_groups)
+        ):
+            raise ValueError(f"{collection} acquisition group count or structure is invalid")
+        measured_groups = [
+            group.get("union_event_polygon_coverage_percent")
+            for group in acquisition_groups
+            if group.get("union_coverage_status") == "measured"
+            and isinstance(group.get("union_event_polygon_coverage_percent"), (int, float))
+            and 0 <= group.get("union_event_polygon_coverage_percent") <= 100
+        ]
+        summary["acquisition_group_coverage"] = {
+            "group_count": len(acquisition_groups),
+            "measured_count": len(measured_groups),
+            "unavailable_count": sum(
+                group.get("union_coverage_status") == "unavailable"
+                for group in acquisition_groups
+            ),
+            "median_union_event_polygon_coverage_percent": (
+                round(statistics.median(measured_groups), 4) if measured_groups else None
+            ),
+            "interpretation": "union_of_item_footprints_within_one_acquisition_or_orbit_group",
+        }
+
     measured_coverage = [
         item.get("event_polygon_coverage_percent")
         for item in items

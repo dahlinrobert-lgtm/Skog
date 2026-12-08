@@ -12,6 +12,7 @@ from scripts.probe_sentinel_planned_harvest_stac import (
     search_collection,
     select_representative_events,
     stac_query_body,
+    summarize_acquisition_group_coverage,
 )
 
 
@@ -138,6 +139,64 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
         self.assertIsNotNone(compact["geometry_sha256"])
         self.assertNotIn("geometry", compact)
         self.assertNotIn("coordinates", compact)
+
+    def test_sentinel1_adjacent_slices_union_to_full_event_coverage(self):
+        event = polygon(18.0, 63.0, 18.02, 63.02)
+        common = {
+            "collection": "sentinel-1-grd",
+            "properties": {
+                "platform": "sentinel-1a",
+                "sat:orbit_state": "ascending",
+                "sat:relative_orbit": 123,
+                "sar:instrument_mode": "IW",
+                "sar:polarizations": ["VV", "VH"],
+            },
+        }
+        left = {
+            **common,
+            "id": "s1-left",
+            "properties": {**common["properties"], "datetime": "2025-04-29T10:00:00Z"},
+            "geometry": polygon(18.0, 63.0, 18.01, 63.02),
+        }
+        right = {
+            **common,
+            "id": "s1-right",
+            "properties": {**common["properties"], "datetime": "2025-04-29T10:00:25Z"},
+            "geometry": polygon(18.01, 63.0, 18.02, 63.02),
+        }
+
+        groups = summarize_acquisition_group_coverage([left, right], "sentinel-1-grd", event)
+
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["item_count"], 2)
+        self.assertEqual(groups[0]["union_coverage_status"], "measured")
+        self.assertAlmostEqual(groups[0]["union_event_polygon_coverage_percent"], 100.0, delta=0.1)
+        self.assertEqual(groups[0]["relative_orbit"], 123)
+        self.assertNotIn("geometry", groups[0])
+        self.assertNotIn("coordinates", groups[0])
+
+    def test_sentinel1_scenes_with_different_orbits_are_not_union_grouped(self):
+        event = polygon(18.0, 63.0, 18.02, 63.02)
+        items = []
+        for item_id, orbit in (("s1-orbit-a", 123), ("s1-orbit-b", 124)):
+            items.append({
+                "id": item_id,
+                "properties": {
+                    "datetime": "2025-04-29T10:00:00Z",
+                    "platform": "sentinel-1a",
+                    "sat:orbit_state": "ascending",
+                    "sat:relative_orbit": orbit,
+                    "sar:instrument_mode": "IW",
+                    "sar:polarizations": ["VV", "VH"],
+                },
+                "geometry": polygon(18.0, 63.0, 18.01, 63.02),
+            })
+
+        groups = summarize_acquisition_group_coverage(items, "sentinel-1-grd", event)
+
+        self.assertEqual(len(groups), 2)
+        self.assertEqual({group["relative_orbit"] for group in groups}, {123, 124})
+        self.assertTrue(all(group["item_count"] == 1 for group in groups))
 
     @patch("scripts.probe_sentinel_planned_harvest_stac.sleep")
     def test_http_errors_expose_safe_status_and_request_context(self, mocked_sleep):

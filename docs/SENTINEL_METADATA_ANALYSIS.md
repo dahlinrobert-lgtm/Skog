@@ -56,3 +56,18 @@ python -m scripts.analyze_sentinel_metadata_inventory \
 ```
 
 The analyzer reports item-footprint coverage summaries when the source report contains the new derived metrics. For older reports it explicitly records coverage as not assessed/not reported. It does not infer pixel-level forest change or actual harvesting.
+
+
+## Acquisition groups and union footprint coverage
+
+The metadata probe now derives acquisition-group coverage while STAC item geometries are available in memory. This addresses an important limitation of per-item coverage: two adjacent or overlapping Sentinel scenes can jointly cover an event polygon even when neither scene covers it alone.
+
+- Sentinel-1 GRD items are grouped only when UTC acquisition date, platform, orbit direction and relative orbit are available and agree; instrument mode and polarization are retained as additional grouping metadata. If orbit identity is missing, the item remains its own group rather than being combined on date alone.
+- Sentinel-2 L2A items are grouped by exact acquisition timestamp and platform, allowing adjacent tiles from the same acquisition to be assessed together.
+- Footprints are unioned in EPSG:6933 before intersection with the event polygon. The report retains group metadata, item counts and derived union area/coverage only; raw item geometries are not persisted.
+- If any item geometry in a group is missing or invalid, the group is marked unavailable rather than reporting a potentially misleading partial union.
+- Group coverage remains metadata geometry only. It does not establish pixel validity, cloud/shadow/snow conditions, or forest change.
+
+The offline analyzer reports group counts, measured/unavailable counts and median union coverage when the group fields exist. Older artifacts remain readable and are not assigned invented group results. Synthetic regression tests cover two partial Sentinel-1 slices whose union covers the event polygon and ensure different relative orbits are never merged into one group.
+
+This is preparatory metadata work for retrospective detection calibration; it does not change the provisional Inkomdatum + 42 days anchor, trigger a live query, download assets/rasters, or create alerts.

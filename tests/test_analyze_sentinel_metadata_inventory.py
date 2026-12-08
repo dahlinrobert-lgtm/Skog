@@ -92,6 +92,29 @@ class SentinelMetadataAnalysisTests(unittest.TestCase):
             "not_assessed_source_report_has_no_coverage_metrics",
         )
 
+    def test_summarizes_union_coverage_by_acquisition_group(self):
+        report = make_report()
+        collection = report["events"][0]["sentinel"]["sentinel-1-grd"]
+        collection["acquisition_group_count"] = 2
+        collection["acquisition_groups"] = [
+            {"union_coverage_status": "measured", "union_event_polygon_coverage_percent": 100.0},
+            {"union_coverage_status": "unavailable", "union_event_polygon_coverage_percent": None},
+        ]
+        result = analyze_report(report)
+        summary = result["events"][0]["collections"]["sentinel-1-grd"]["acquisition_group_coverage"]
+        self.assertEqual(summary["group_count"], 2)
+        self.assertEqual(summary["measured_count"], 1)
+        self.assertEqual(summary["unavailable_count"], 1)
+        self.assertEqual(summary["median_union_event_polygon_coverage_percent"], 100.0)
+
+    def test_rejects_acquisition_group_count_mismatch(self):
+        report = make_report()
+        collection = report["events"][0]["sentinel"]["sentinel-1-grd"]
+        collection["acquisition_group_count"] = 2
+        collection["acquisition_groups"] = []
+        with self.assertRaises(ValueError):
+            analyze_report(report)
+
     def test_rejects_partial_event_or_collection(self):
         report = make_report()
         report["events"][0]["sentinel"]["sentinel-1-grd"]["status"] = "partial"
