@@ -328,6 +328,13 @@ class CompletedSnapshotStoreTests(unittest.TestCase):
             with gzip.open(directory / "completed_20260103T050000Z.geojson.gz", "wt", encoding="utf-8") as handle:
                 json.dump(broken, handle)
 
+            # A second broken late candidate must also fall back to the
+            # newest reconstructable archive rather than hide the valid chain.
+            broken_again = dict(broken)
+            broken_again["checked_at"] = "2026-01-04T05:00:00Z"
+            with gzip.open(directory / "completed_20260104T050000Z.geojson.gz", "wt", encoding="utf-8") as handle:
+                json.dump(broken_again, handle)
+
             latest = read_latest_completed_archive(directory)
             self.assertEqual(latest[0], second_result["filename"])
             self.assertEqual({row["id"] for row in latest[1]["features"]}, {"1", "3"})
