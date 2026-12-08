@@ -1,9 +1,12 @@
-## 2026-12-08 – Lantmäteriet spatialpilot #2: läsfel ännu inte rotorsaksbestämt
+## 2026-12-08 – Efterkontroll efter PR #1133
 
-- Körning [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) passerade checkout och beroendeinstallation men misslyckades vid läsning av validerade GeoPackage-features för 2580. Status `failed_closed`; 0 Azure writes och ingen kundpublicering. Spatial matchning utfördes inte.
-- Schema v1 och strukturvalidatorn visar att `outrettomradesinformation` är en förväntad tabell med `omradesreferens` och `registerenhetsomradesytaid`. Tidigare dokumenterade paketkontroller omfattade 2580 och 2582. Därför finns inget stöd för att ange en saknad tabell som rotorsak.
-- Exakt läsoperation är ännu okänd eftersom den nuvarande runnern endast loggar fas och undantagstyp. PR-branch `fix/cadastre-package-read-diagnostics` inför säkra subfaser och tester utan att exponera undantagsmeddelanden eller identifierare.
-- **Status:** ingen matchningsstatistik finns. Ny pilotkörning ska ske först efter att diagnostik-PR:n passerat och mergats; därefter görs en riktad korrigering utifrån den identifierade subfasen.
+- PR [#1133](https://github.com/dahlinrobert-lgtm/Skog/pull/1133) är mergad i `main`, merge commit `3fc603fb1d1b4996b9fe4eff46ac63417cedc127`.
+- [Snapshot storage tests #958](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48101311773) passerade på merge commit. Jobbet körde hela `python -m unittest discover -s tests -v`, vilket inkluderar de nya regressionstesterna för GeoPackage-läsarens säkra subfasdiagnostik.
+- [Customer UI tests #1277](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48101311708) passerade på samma merge commit.
+- Regional [#737](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48100269263) passerade samtliga steg på föregående commit `918c404e36ccbd695744d9965f6eb6b05ad38c8d`. Den verifierar regional monitorfunktionalitet men inte den nya GeoPackage-läsningen.
+- Regional #738 på merge commit #1133 avbröts innan jobbstart (`cancelled`). Ingen ny full regional körning bedöms behövas eftersom #737 verifierade monitorflödet och #958 verifierade hela testsamlingen efter #1133.
+- [Snapshot-PR #921](https://github.com/dahlinrobert-lgtm/Skog/pull/921) är öppen efter #737. Den innehåller nya snapshot- och scene-indexdata och måste granskas separat före eventuell merge.
+- **Nästa steg:** genomför den manuella read-only spatialpiloten för Luleå/Boden med båda workflowbekräftelserna. Den använder fasta 1 631 händelser och färska temporära Lantmäteriet-anrop. Inga Azure writes eller kundpublicering.
 
 ---
 
