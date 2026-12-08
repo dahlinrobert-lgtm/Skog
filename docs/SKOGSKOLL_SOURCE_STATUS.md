@@ -1,3 +1,12 @@
+## 2026-12-08 – Lantmäteriet spatialpilot #2: läsfel ännu inte rotorsaksbestämt
+
+- Körning [#48098973424](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098973424) passerade checkout och beroendeinstallation men misslyckades vid läsning av validerade GeoPackage-features för 2580. Status `failed_closed`; 0 Azure writes och ingen kundpublicering. Spatial matchning utfördes inte.
+- Schema v1 och strukturvalidatorn visar att `outrettomradesinformation` är en förväntad tabell med `omradesreferens` och `registerenhetsomradesytaid`. Tidigare dokumenterade paketkontroller omfattade 2580 och 2582. Därför finns inget stöd för att ange en saknad tabell som rotorsak.
+- Exakt läsoperation är ännu okänd eftersom den nuvarande runnern endast loggar fas och undantagstyp. PR-branch `fix/cadastre-package-read-diagnostics` inför säkra subfaser och tester utan att exponera undantagsmeddelanden eller identifierare.
+- **Status:** ingen matchningsstatistik finns. Ny pilotkörning ska ske först efter att diagnostik-PR:n passerat och mergats; därefter görs en riktad korrigering utifrån den identifierade subfasen.
+
+---
+
 ## 2026-12-08 – Sentinel STAC HTTP-diagnostik efter liveförsök #2
 
 - [Sentinel planned-harvest STAC metadata pilot #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48098443247) kördes manuellt på `main`, commit `c2b2b82553310c6d88f3195a4c0e8d62998da57d`.
