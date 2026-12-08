@@ -73,6 +73,51 @@ class CompletedSnapshotStoreTests(unittest.TestCase):
         self.assertEqual(result["missing_ids"], ["2"])
         self.assertEqual(result["changed_geometry_ids"], ["1"])
 
+    def test_latest_comparison_suppresses_identical_records_with_renumbered_objectids(self):
+        previous = {
+            "query_scope_sha256": "scope-A",
+            "features_by_id": {
+                "101": {
+                    "properties": {"OBJECTID": 101, "Avvdatum": 1735689600000, "Arealha": 1.2},
+                    "geometry_sha256": "same-geometry",
+                },
+            },
+        }
+        current = {
+            "201": {
+                "properties": {"OBJECTID": 201, "Avvdatum": 1735689600000, "Arealha": 1.2},
+                "geometry_sha256": "same-geometry",
+            },
+        }
+        result = compare_completed_latest(previous, current, "scope-A")
+        self.assertEqual(result["new_ids"], [])
+        self.assertEqual(result["missing_ids"], [])
+        self.assertEqual(
+            result["rekeyed_ids"],
+            [{"previous_id": "101", "current_id": "201"}],
+        )
+
+    def test_latest_comparison_reports_real_content_change_after_id_renumbering(self):
+        previous = {
+            "query_scope_sha256": "scope-A",
+            "features_by_id": {
+                "101": {
+                    "properties": {"OBJECTID": 101, "Avvdatum": 1735689600000, "Arealha": 1.2},
+                    "geometry_sha256": "old-geometry",
+                },
+            },
+        }
+        current = {
+            "201": {
+                "properties": {"OBJECTID": 201, "Avvdatum": 1735689600000, "Arealha": 1.8},
+                "geometry_sha256": "new-geometry",
+            },
+        }
+        result = compare_completed_latest(previous, current, "scope-A")
+        self.assertEqual(result["new_ids"], ["201"])
+        self.assertEqual(result["missing_ids"], ["101"])
+        self.assertEqual(result["rekeyed_ids"], [])
+
     def test_latest_comparison_unknown_scope_suppresses_differences(self):
         previous = {"features_by_id": {"old": {"geometry_sha256": "old"}}}
         result = compare_completed_latest(
