@@ -1,3 +1,18 @@
+## 2026-12-08 – Sentinel STAC metadata-only liveverifiering godkänd
+
+- Manuell GitHub Actions-körning [Sentinel planned-harvest STAC metadata pilot #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48141787069) avslutades `completed/success` på `main`, commit `80f726591d36abddc93b29abb81c741800d1983b`.
+- Jobbet `probe` passerade checkout, Python 3.12, installation av pinnade beroenden, urval från komplett nationellt arkiv, STAC metadatafrågor och artifact-uppladdning. Bekräftelsegrinden hoppades över eftersom `confirm_metadata_only_probe=true`.
+- Rapportartifact [sentinel-planned-harvest-stac-metadata-report](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48141787069/artifacts/16208180239) är uppladdad (47 772 byte), skapad 2026-12-08 19:28:20 UTC. Artifactens SHA-256 enligt GitHub: `7f72809beeafc3d8f3614a71e07e827cf5ea48415da280a46d908aba9e457742`. Nedladdad rapportfil SHA-256: `da15cd63d7841a2dcb5dc31193bc1131f0d7bfbb307db577c7576874447de76e`.
+- Rapporten anger `status=complete`, `event_count=5`, urvalsmetod `deterministic_area_quantiles_by_municipality`, 3 händelser för Luleå 2580 och 2 för Boden 2582. Källbaslinjen är snapshot `20261202T180727Z`, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
+- Båda collections inventerades komplett för samtliga fem händelser: `sentinel-1-grd` och `sentinel-2-l2a`. Varje sökning avslutades efter en sida. Itemantal per händelse: 57+52, 29+34, 59+30, 55+50 och 56+66; totalt 488 itemposter. För varje collection stämmer `item_count` med listans längd; samtliga itemposter har ifyllda, unika item-ID:n inom respektive resultatlista. Inga händelser eller collections är `partial`.
+- Säkerhetsgränser i rapporten: `metadata_only=true`, `asset_requests=0`, `raster_downloads=0`, `archive_modified=false`, `azure_writes=0`, `customer_publication=false`. Workflowet avvisar redirects, pagineringsloopar och sidtak som annars skulle ge ofullständigt resultat; samtliga tio frågor returnerade en enda sida och fullständiga itemlistor.
+- **Verifieringsbeslut:** Sentinel STAC metadata-only-integrationen är liveverifierad för det avgränsade deterministiska 5-händelseurvalet och de två angivna collections. Detta verifierar metadataåtkomst och fullständig inventering för just denna pilot, inte generell tillgänglighet för alla händelser eller ett produktionsflöde för skogsavverkningsdetektion.
+- **Tidsmodellens begränsning:** sökfönstren använder `Inkomdatum + 42 dagar` som provisoriskt ankare. Det är inte ett verifierat planerat eller faktiskt avverkningsdatum. Rapporten innehåller metadata och footprintar, inte pixelanalys eller bevis för faktisk förändring i skogen.
+- **Nästa steg:** analysera metadataresultaten mot pilotens tidsmodell och utforma separat read-only geospatial/temporär täckningsanalys för de fem händelserna. Ingen asset-/rasterhämtning, arkivändring, Azure-write eller kundpublicering utan separat avgränsning och godkännande.
+- Äldre noteringar längre ned om att Sentinel-liveinventeringen väntade på godkännande är historiska och ersätts av denna verifierade status.
+
+---
+
 ## 2026-12-08 – Lokal granskning av befintligt Luleåpaket
 
 - Uppladdad ZIP-kopia matchar tidigare dokumenterad fil: 28 033 470 byte, SHA-256 `F3C7FF06256A5F810737253EE921476DE3B045F8966FDF4B5A46FEDCE075E1F9`. ZIP CRC passerade och innehåller en GeoPackage-medlem i arkivroten.
