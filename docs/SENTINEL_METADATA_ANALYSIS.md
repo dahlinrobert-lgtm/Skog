@@ -82,4 +82,4 @@ PR [#1153](https://github.com/dahlinrobert-lgtm/Skog/pull/1153) merged into main
 - A group with missing or invalid item geometry is unavailable, rather than reporting a potentially misleading partial union.
 - The offline analyzer validates group count/structure and summarizes measured/unavailable group coverage. Synthetic tests cover complementary partial Sentinel-1 footprints and separation of different relative orbits.
 
-**Verification boundary:** PR merge is verified. At the time this note was written, merge-commit build, test and customer-ui-tests were still in progress. No new metadata-only live run has validated these group metrics. Existing live artifact #5 predates this implementation. The work remains metadata-only and does not establish pixel validity or forest change.
+**Verification boundary:** PR merge and all three merge-commit checks are verified successful: build #48167702458, test #48167705060 and customer-ui-tests #48167705229. No new metadata-only live run has validated these group metrics. Existing live artifact #5 predates this implementation. The work remains metadata-only and does not establish pixel validity or forest change.
