@@ -92,7 +92,8 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
         self.assertEqual(session.request.call_args.kwargs["json"]["fields"]["exclude"], ["assets", "links"])
 
 
-    def test_http_errors_expose_safe_status_and_request_context(self):
+    @patch("scripts.probe_sentinel_planned_harvest_stac.sleep")
+    def test_http_errors_expose_safe_status_and_request_context(self, mocked_sleep):
         from requests import HTTPError
 
         for status_code in (400, 429, 503):
@@ -121,8 +122,13 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
                 self.assertNotIn("private response details", str(raised.exception))
                 self.assertNotIn("url", diagnostic)
                 self.assertNotIn("response", diagnostic)
+                self.assertEqual(
+                    session.request.call_count,
+                    4 if status_code in (429, 503) else 1,
+                )
 
-    def test_http_failure_does_not_continue_to_later_pages(self):
+    @patch("scripts.probe_sentinel_planned_harvest_stac.sleep")
+    def test_http_failure_does_not_continue_to_later_pages(self, mocked_sleep):
         from requests import HTTPError
 
         session = Mock()
@@ -137,7 +143,7 @@ class SentinelPlannedHarvestProbeTests(unittest.TestCase):
                 session, "sentinel-1-grd",
                 polygon(18, 63, 18.1, 63.1), date(2026, 6, 1)
             )
-        session.request.assert_called_once()
+        self.assertEqual(session.request.call_count, 4)
 
     def test_probe_records_provisional_anchor_and_safety_counters(self):
         prepared = {
