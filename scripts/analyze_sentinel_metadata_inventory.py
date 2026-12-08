@@ -79,6 +79,29 @@ def _summarize_collection(collection: str, payload: dict[str, Any]) -> dict[str,
         platform_counts[str(platform)] = platform_counts.get(str(platform), 0) + 1
     summary["platform_counts"] = dict(sorted(platform_counts.items()))
 
+    measured_coverage = [
+        item.get("event_polygon_coverage_percent")
+        for item in items
+        if item.get("spatial_coverage_status") == "measured"
+        and isinstance(item.get("event_polygon_coverage_percent"), (int, float))
+        and item.get("event_polygon_coverage_percent") >= 0
+    ]
+    coverage_status_present = [
+        item for item in items if "spatial_coverage_status" in item
+    ]
+    summary["spatial_coverage"] = {
+        "measured_count": len(measured_coverage),
+        "unavailable_count": sum(
+            item.get("spatial_coverage_status") == "unavailable"
+            for item in coverage_status_present
+        ),
+        "not_reported_count": len(items) - len(coverage_status_present),
+        "median_event_polygon_coverage_percent": (
+            round(statistics.median(measured_coverage), 4) if measured_coverage else None
+        ),
+        "interpretation": "item_footprint_intersection_over_event_polygon_area",
+    }
+
     if collection == "sentinel-2-l2a":
         cloud_values = [
             item.get("cloud_cover_percent")
@@ -133,7 +156,15 @@ def analyze_report(report: dict[str, Any]) -> dict[str, Any]:
                 collection: _summarize_collection(collection, sentinel[collection])
                 for collection in EXPECTED_COLLECTIONS
             },
-            "spatial_coverage_assessment": "not_assessed_item_geometry_not_retained_in_source_report",
+            "spatial_coverage_assessment": (
+                "measured_from_item_footprints"
+                if any(
+                    item.get("spatial_coverage_status") == "measured"
+                    for collection_payload in sentinel.values()
+                    for item in collection_payload.get("items", [])
+                )
+                else "not_assessed_source_report_has_no_coverage_metrics"
+            ),
         })
 
     return {
