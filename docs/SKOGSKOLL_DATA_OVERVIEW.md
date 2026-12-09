@@ -5996,3 +5996,12 @@ Evidensgränserna är oförändrade: katalogen innehåller årsvisa mosaikobjekt
 Den lokala arbetsboken har uppdaterats med ImageServer-år, mission per år och källbegränsningar: `SLU_NFI_spatial_review_imagery_plan_v3_2026-12-09.xlsx`, 45 252 byte, SHA-256 `f96b17acebe8bd8409f13f9820e9fa0812d9ac5417e95eac5f3fe953cd9c06ef`. Den är lokal och inte committad.
 
 **Nästa konkreta steg:** genomför en avgränsad read-only metadata-/katalogkoppling för de 18 kandidaterna till ImageServerns årsobjekt, bevara råa `ImageYear`, `Mission` och objekt-ID:n, och redovisa vilka event-/inventeringsår som saknar mosaik (bl.a. rapporterade 2001/2002 och 2026-datum). Kontrollera därefter med källägaren villkor för rasterfunktionens interna analys och härledda resultat. Inga rasterpixlar, exportbilder eller kunddata har hämtats i detta steg.
+
+
+## 2026-12-09 – SLU NFI: metadata-koppling till Skogsstyrelsens årsobjekt
+
+De 18 geometriska NFI-kandidaterna har read-only matchats mot den verifierade Satellitdata 2.0 ImageServer-katalogen. Jämförelsefönstret är rapporterat Avvdatum ±2 kalenderår samt respektive SLU-inventeringsår.
+
+Katalogen har 22 poster med ImageYear 2004–2025. Totalt 91 av 106 efterfrågade kandidat-årsreferenser täcks av katalogposter; 10 kandidater har full årstäckning. Saknade år ligger i intervallen 1999–2003 och 2026–2028. Fullständig katalogtabell och kandidatvisa OBJECTID/Mission-kopplingar finns i den lokala arbetsboken SLU_NFI_spatial_review_imageserver_catalog_mapping_2026-12-09.xlsx (SHA-256 398a4f784e8a682a9f1f96b4e120dbdf550cf17322edcfc28cdd787d48e1805b), inte i det publika repot.
+
+Detta är endast katalogmetadata. En årsvis mosaikpost bevisar inte acquisition date, enskild scen eller pixelobservation på provytan. ProductionDate är inte verifierad som acquisition time. Inga rasterpixlar eller Forandringsanalys-resultat har hämtats. Villkor för intern analys, härledda resultat, lagring och kundvisning måste klargöras med källägaren innan sådan användning.
