@@ -16,6 +16,7 @@ import statistics
 from datetime import date, datetime, time, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from time import sleep
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
@@ -153,7 +154,6 @@ def _request(session: requests.Session, method: str, url: str, body: dict[str, A
         except requests.HTTPError:
             if response.status_code not in RETRYABLE_HTTP_STATUSES or attempt >= MAX_HTTP_RETRIES:
                 raise
-            from time import sleep
             sleep(_retry_delay(response, attempt))
     raise RuntimeError("unreachable retry state")
 
