@@ -4,7 +4,7 @@
 - Esris REST-dokumentation beskriver endpointen som XML-metadata för ett enskilt rasterkatalogobjekt. Skogsstyrelsens tekniska PDF beskriver band 4 som `mosaic_index` och kopplar detta till `Dataset_Sources/Source_Information` i `.dim`-metadata. Det är ännu inte verifierat att Skogsstyrelsens endpoint exponerar denna nod eller källbildsdatum.
 - Proben sparar inte full XML; den rapporterar metadatahash, storlek, nodantal, attributnamn och allowlistade proveniensfält. Sökvägar, filnamn och URL:er filtreras bort. DTD/ENTITY avvisas, enskild XML-respons begränsas till 2 MiB.
 - Inga pixel-, exportImage-, identify-, getSamples-, raster image- eller raster file-anrop ingår. Ingen Azure-write, arkivändring, etikettändring eller kundpublicering.
-- Kod och enhetstester ligger på separat branch. Live endpoint-resultat och CI är ännu ej verifierade; workflow körs via befintlig push-trigger när ändringen mergas.
+- Kod och enhetstester ligger på separat branch. Live endpoint-resultat och CI är ännu ej verifierade. - Workflowen har ändrats så att probe-testsviten körs både på `pull_request` och `push` för probe-scriptet, testfilen och workflowfilen; `workflow_dispatch` finns kvar.
 - **Nästa steg:** granska/merga PR och analysera artifactet. Om metadata saknas eller endpointen inte är tillgänglig ska detta inte tolkas som att källbilder saknas; begär i stället metadata-only export/schema från Skogsstyrelsen. Ingen rasterhämtning utan separat uttryckligt godkännande.
 - Full avgränsning: [SENTINEL_IMAGESERVER_RASTER_METADATA_PROBE_2026-12-09.md](SENTINEL_IMAGESERVER_RASTER_METADATA_PROBE_2026-12-09.md).
 
