@@ -219,6 +219,25 @@ class ForestEventCadastralMatcherTests(unittest.TestCase):
         self.assertEqual(result["property_shares"][0]["event_area_share_pct"], 40.0)
         self.assertEqual(result["outside_eligible_candidate_union_share_pct"], 60.0)
 
+    def test_area_distribution_excludes_semantic_and_subthreshold_intersections_from_candidate_union(self):
+        parcels = [
+            parcel(1, polygon(0, 0, 4, 10), reference="ref-A"),
+            parcel(2, polygon(4, 0, 7, 10), reference="fish", object_type="fiskelott"),
+            parcel(3, polygon(7, 0, 7.0005, 10), reference="ref-B"),
+        ]
+        result = match_event_features(
+            [event(polygon(0, 0, 10, 10))], parcels, event_crs="EPSG:3006",
+            min_intersection_area_m2=0.01,
+        )["results"][0]
+        distribution = result["area_distribution"]
+        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["excluded_semantic_intersections"], {"fishery": 1})
+        self.assertEqual(result["subthreshold_overlap_count"], 1)
+        self.assertEqual(distribution["property_shares"][0]["registerenhetsreferens"], "ref-A")
+        self.assertEqual(distribution["property_shares"][0]["event_area_share_pct"], 40.0)
+        self.assertEqual(distribution["eligible_candidate_union_share_pct"], 40.0)
+        self.assertEqual(distribution["outside_eligible_candidate_union_share_pct"], 60.0)
+
     def test_multiple_register_references_are_all_retained_for_review(self):
         parcels = [
             parcel(1, polygon(0, 0, 10, 10), reference="ref-A"),
