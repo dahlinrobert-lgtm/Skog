@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 
 from scripts.cadastre_spatial_matching_pilot import (
@@ -9,6 +10,7 @@ from scripts.cadastre_spatial_matching_pilot import (
     EXPECTED_STATE_SHA256,
     SpatialPilotDiagnostic,
     build_aggregate_report,
+    build_review_report,
     safe_failure_payload,
     validate_baseline,
 )
@@ -102,6 +104,70 @@ class CadastreSpatialMatchingPilotTests(unittest.TestCase):
         self.assertNotIn("SECRET", rendered)
         self.assertNotIn("fid", rendered)
         self.assertNotIn("event_id", rendered)
+
+
+    def test_review_report_pseudonymizes_ids_and_preserves_feature_level_metrics(self):
+        events = [
+            {"id": "PRIVATE-EVENT-123", "properties": {"Kommunnr": "2580", "Beteckn": "PRIVATE-CASE"}},
+            {"id": "PRIVATE-EVENT-456", "properties": {"Kommunnr": "2582"}},
+            {"id": "PRIVATE-EVENT-789", "properties": {"Kommunnr": "2582"}},
+        ]
+        match_report = {
+            "analysis_crs": "EPSG:3006",
+            "min_intersection_area_m2": 0.01,
+            "results": [
+                {
+                    "status": "multiple_matches_review",
+                    "property_candidates": [{
+                        "registerenhetsreferens": "PRIVATE-PROPERTY-A",
+                        "area_feature_count": 2,
+                        "area_features": [
+                            {"intersection_area_m2": 12.5, "event_overlap_pct": 5.0,
+                             "parcel_overlap_pct": 1.0, "objekttyp": "fastighetsområde"},
+                            {"intersection_area_m2": 7.5, "event_overlap_pct": 3.0,
+                             "parcel_overlap_pct": 0.5, "objekttyp": "fastighetsområde"},
+                        ],
+                    }, {
+                        "registerenhetsreferens": "PRIVATE-PROPERTY-B",
+                        "area_feature_count": 1,
+                        "area_features": [
+                            {"intersection_area_m2": 20.0, "event_overlap_pct": 8.0,
+                             "parcel_overlap_pct": 2.0, "objekttyp": "fastighetsområde"},
+                        ],
+                    }],
+                    "excluded_semantic_intersections": {"outrett": 1},
+                },
+                {
+                    "status": "unmatched",
+                    "property_candidates": [],
+                    "matches": [],
+                    "excluded_semantic_intersections": {"shared_property": 2},
+                    "boundary_touch_count": 1,
+                    "subthreshold_overlap_count": 0,
+                },
+                {
+                    "status": "matched",
+                    "property_candidates": [{"registerenhetsreferens": "NOT-IN-REVIEW"}],
+                },
+            ],
+        }
+        report = build_review_report(match_report, events, pseudonym_key=b"test-only-key")
+        self.assertEqual(report["event_count"], 2)
+        self.assertEqual(report["included_status_counts"], {
+            "multiple_matches_review": 1, "unmatched": 1
+        })
+        first = next(row for row in report["events"] if row["match_status"] == "multiple_matches_review")
+        self.assertEqual(first["candidate_count"], 2)
+        self.assertEqual(first["candidates"][0]["source_area_feature_count"], 2)
+        self.assertEqual(first["candidates"][0]["feature_intersection_area_sum_m2_not_union"], 20.0)
+        rendered = json.dumps(report, ensure_ascii=False)
+        for private_value in (
+            "PRIVATE-EVENT-123", "PRIVATE-EVENT-456", "PRIVATE-EVENT-789",
+            "PRIVATE-CASE", "PRIVATE-PROPERTY-A", "PRIVATE-PROPERTY-B",
+        ):
+            self.assertNotIn(private_value, rendered)
+        self.assertNotIn("NOT-IN-REVIEW", rendered)
+        self.assertIn("run-scoped HMAC pseudonyms", rendered)
 
 
 

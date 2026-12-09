@@ -2,8 +2,12 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import hmac
 import json
+import secrets
 import sys
+from pathlib import Path
 from collections import Counter
 from typing import Any
 
@@ -141,6 +145,114 @@ def build_aggregate_report(match_report: dict[str, Any], events: list[dict[str, 
     }
 
 
+
+def build_review_report(
+    match_report: dict[str, Any],
+    events: list[dict[str, Any]],
+    *,
+    pseudonym_key: bytes | None = None,
+) -> dict[str, Any]:
+    """Build event-level review metrics without emitting source identifiers or geometries."""
+    results = match_report.get("results") or []
+    if len(results) != len(events):
+        raise RuntimeError("matcher result count does not equal input event count")
+    key = pseudonym_key or secrets.token_bytes(32)
+
+    def pseudonym(namespace: str, value: Any) -> str:
+        digest = hmac.new(
+            key, f"{namespace}:{value}".encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+        return digest[:20]
+
+    review_statuses = {"multiple_matches_review", "unmatched", "subthreshold_overlap_only"}
+    rows = []
+    for event, result in zip(events, results):
+        status = str(result.get("status") or "unknown")
+        if status not in review_statuses:
+            continue
+        props = event.get("properties") or {}
+        code_value = props.get("Kommunnr")
+        try:
+            municipality_code = str(int(code_value)).zfill(4)
+        except (TypeError, ValueError):
+            raise RuntimeError("event has no valid municipality code")
+        if municipality_code not in EXPECTED_MUNICIPALITY_COUNTS:
+            raise RuntimeError("event falls outside the approved municipality scope")
+
+        candidates_out = []
+        for candidate in result.get("property_candidates") or []:
+            reference = candidate.get("registerenhetsreferens")
+            if reference in (None, ""):
+                raise RuntimeError("candidate has no cadastral reference")
+            feature_rows = []
+            for feature_index, feature in enumerate(candidate.get("area_features") or [], start=1):
+                feature_rows.append({
+                    "feature_ordinal": feature_index,
+                    "intersection_area_m2": feature.get("intersection_area_m2"),
+                    "event_overlap_pct": feature.get("event_overlap_pct"),
+                    "parcel_overlap_pct": feature.get("parcel_overlap_pct"),
+                    "object_type": feature.get("objekttyp"),
+                })
+            areas = [
+                float(item["intersection_area_m2"])
+                for item in feature_rows
+                if isinstance(item.get("intersection_area_m2"), (int, float))
+            ]
+            candidates_out.append({
+                "candidate_key": pseudonym("parcel", reference),
+                "source_area_feature_count": int(candidate.get("area_feature_count") or len(feature_rows)),
+                "feature_intersection_area_sum_m2_not_union": round(sum(areas), 3),
+                "largest_single_feature_intersection_m2": round(max(areas), 3) if areas else None,
+                "area_features": feature_rows,
+            })
+
+        event_identity = event.get("id") or props.get("Beteckn") or ""
+        rows.append({
+            "event_key": pseudonym("event", event_identity),
+            "municipality_code": municipality_code,
+            "match_status": status,
+            "candidate_count": len(candidates_out),
+            "candidates": candidates_out,
+            "excluded_semantic_intersections": dict(sorted(
+                (str(name), int(count))
+                for name, count in (result.get("excluded_semantic_intersections") or {}).items()
+            )),
+            "boundary_touch_feature_count": int(result.get("boundary_touch_count") or 0),
+            "subthreshold_overlap_feature_count": int(result.get("subthreshold_overlap_count") or 0),
+        })
+
+    rows.sort(key=lambda item: (item["municipality_code"], item["event_key"]))
+    counts = Counter(row["match_status"] for row in rows)
+    return {
+        "report_schema_version": 1,
+        "status": "complete",
+        "source_snapshot_id": EXPECTED_SNAPSHOT_ID,
+        "analysis_crs": match_report.get("analysis_crs", "EPSG:3006"),
+        "minimum_intersection_area_m2": match_report.get("min_intersection_area_m2"),
+        "threshold_is_analysis_parameter_not_official_tolerance": True,
+        "included_status_counts": dict(sorted(counts.items())),
+        "event_count": len(rows),
+        "events": rows,
+        "identifier_handling": {
+            "event_and_candidate_keys": "run-scoped HMAC pseudonyms",
+            "pseudonym_key_included": False,
+            "source_event_ids_included": False,
+            "cadastral_references_included": False,
+            "source_fids_or_asset_urls_included": False,
+            "source_geometries_included": False,
+            "warning": "Pseudonymization is not anonymization; treat this report as restricted analytical material.",
+        },
+        "area_semantics": {
+            "feature_intersections_are_reported_separately": True,
+            "candidate_feature_area_sum_is_not_a_union": True,
+            "overlaps_between_candidates_must_not_be_summed_as_unique_event_area": True,
+            "source_geometries_modified": False,
+        },
+        "read_only": True,
+        "azure_writes": 0,
+        "customer_publication": False,
+    }
+
 def validate_package_feature_records(
     records: Any,
     *,
@@ -189,7 +301,7 @@ def validate_package_feature_records(
     return records
 
 
-def run_spatial_pilot() -> dict[str, Any]:
+def run_spatial_pilot(review_report_output: Path | None = None) -> dict[str, Any]:
     phase = "prepare_national_event_archive"
     municipality_code: str | None = None
     try:
@@ -241,8 +353,17 @@ def run_spatial_pilot() -> dict[str, Any]:
         phase = "spatial_intersection_and_candidate_classification"
         municipality_code = None
         match_report = match_event_features(events, parcel_records, event_crs="EPSG:4326")
+        if review_report_output is not None:
+            phase = "write_pseudonymized_review_report"
+            review_report = build_review_report(match_report, events)
+            review_report_output.parent.mkdir(parents=True, exist_ok=True)
+            review_report_output.write_text(
+                json.dumps(review_report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
         phase = "aggregate_report_validation"
         aggregate = build_aggregate_report(match_report, events)
+        aggregate["pseudonymized_review_report_created"] = review_report_output is not None
         if aggregate["event_count"] != EXPECTED_EVENT_COUNT:
             raise RuntimeError("spatial pilot did not match the complete approved event baseline")
         aggregate["source_snapshot_id"] = EXPECTED_SNAPSHOT_ID
@@ -279,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
         }, ensure_ascii=False))
         return 0
     try:
-        result = run_spatial_pilot()
+        result = run_spatial_pilot(review_report_output=args.review_report_output)
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
     except PilotHTTPDiagnostic as exc:

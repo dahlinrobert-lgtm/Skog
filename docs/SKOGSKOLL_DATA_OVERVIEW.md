@@ -1,3 +1,9 @@
+## 2026-12-09 – Cadastre: detaljrapport för kandidatgranskning under utveckling
+
+PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) föreslår en separat read-only-rapport för de 772 flerkandidatfallen och 7 omatchade fallen i Luleå/Boden-baslinjen, samt separat redovisning av subtröskelfall. Händelse- och fastighetskandidatnycklar pseudonymiseras med run-scopad HMAC; nyckeln ingår inte i rapporten. Featurevisa överlappsareor redovisas separat. Summerad featurearea är inte union och får inte tolkas som unik täckt yta. Ingen källgeometri ändras och inget juridiskt fastighetsval görs. Artifact-uppladdning kräver separat bekräftelse eftersom repot är publikt. Se [CADASTRE_SPATIAL_REVIEW_REPORT.md](CADASTRE_SPATIAL_REVIEW_REPORT.md). Implementation och CI är ännu inte slutverifierade.
+
+---
+
 ## 2026-12-09 – Cadastre spatial matching pilot #6: Luleå och Boden genomförd
 
 - Manuell [Cadastre spatial matching pilot #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48338759252) kördes via `workflow_dispatch` på `main` commit `9b31c8b58948764e37d9340aaad5755f2fdacaa0` (PR #1166:s merge-commit) och avslutades `completed/success`. Jobbet `spatial-match` passerade checkout, Python 3.12, installation av pinnade geospatiala beroenden och `Run bounded ephemeral spatial matching`.

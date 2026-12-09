@@ -13,6 +13,11 @@ on:
         required: true
         type: boolean
         default: false
+      confirm_public_report_artifact:
+        description: "Confirm publishing the pseudonymized event-level report as a short-lived artifact in this public repository"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,3 +50,13 @@ jobs:
           python -m scripts.cadastre_spatial_matching_pilot
           --confirm-spatial-match
           --confirm-authorized-download
+          --review-report-output artifacts/cadastre-review-report.json
+
+      - name: Upload pseudonymized review report
+        if: inputs.confirm_public_report_artifact == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadastre-spatial-review-report
+          path: artifacts/cadastre-review-report.json
+          if-no-files-found: error
+          retention-days: 3
