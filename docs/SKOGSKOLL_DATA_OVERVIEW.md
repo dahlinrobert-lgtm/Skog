@@ -1,3 +1,13 @@
+## 2026-12-09 – SLU NFI sample-plot source and spatial review
+
+The SLU NFI workbook `swe_nfi_plotdata2(2).xlsx` was reattached and inspected for a bounded spatial comparison with Skogsstyrelsen completed-harvest polygons. It contains 43,892 records and 47 columns for inventory years 2007–2025. Its ReadMe defines `Easting`/`Northing` as metres in SWEREF 99 TM (EPSG:3006), `Inventory_Date` as YYYY-MM-DD, and `PlotArea` as a circular plot with radius 7 m (153.94 m²). The ReadMe also states that only undivided plots are included and that the data are reference/validation data, not for geographic area totals or means.
+
+The reproduced study cohort consists of 56 plots within 10 km of 63.74646°N, 19.66455°E (11 within 5 km; nearest 3,786.417 m). Overlay against the read-only 1,631-polygon completed-harvest checkpoint gives 16 centre-point intersections and 2 additional 7 m-radius-only candidates. Of the 16 centre hits, 12 are at least 7 m inside a polygon boundary and 4 are within 7 m of a boundary. Temporal ordering is 7 `Avvdatum` before and 9 after `Inventory_Date`; two earlier cases have `KallaDatum=Uppgift saknas`.
+
+These are geometric candidates, not independent proof of harvest. The 7 m buffer is an analysis rule, not a historical GPS accuracy or confidence interval. SLU's dataset description states handheld Garmin GPS navigation through 2023 and RTK-GNSS from 2024 (reported 2–5 cm); no numeric accuracy is supplied for the 2008–2019 cohort. Do not infer negative labels from absence of a polygon or calculate harvested-area totals/prevalence from this selected sample. Exact plot coordinates and IDs remain in a local review workbook and are not committed to this public repository. See `SLU_NFI_SPATIAL_REVIEW_2026-12-09.md` for the full aggregate method and provenance.
+
+---
+
 ## 2026-12-09 – Cadastre: PR #1171 mergad, detaljrapport redo för godkänd artifact-körning
 
 - PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) mergades i `main` 2026-12-09 15:58:26 UTC. Merge-commit: `68d69c584a423ecd3ccfc48c7c739adde186e2c5`.
