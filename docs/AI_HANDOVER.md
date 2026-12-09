@@ -6919,3 +6919,12 @@ Den lokala arbetsboken har uppdaterats med ImageServer-år, mission per år och 
 - Lokal arbetsbok SLU_NFI_spatial_review_imageserver_catalog_mapping_2026-12-09.xlsx, 47 969 byte, SHA-256 398a4f784e8a682a9f1f96b4e120dbdf550cf17322edcfc28cdd787d48e1805b. Den innehåller 18 kandidatkopplingar, full 22-raders katalogtabell och aggregerad täckningssummering. Den är lokal och inte committad; exakta provyteidentifierare och koordinater ska inte publiceras.
 - Inga rasterpixlar, exportbilder eller Forandringsanalys-resultat har hämtats. Ingen Azure-/arkiv-/kunddata eller referensetikett har ändrats.
 - **Nästa konkreta steg:** kontakta Skogsstyrelsens produktägare/support för skriftlig semantik för ImageYear, Mission, OBJECTID och ProductionDate samt villkor för intern rasteranalys, härledda resultat, lagring och eventuell kundvisning. Ingen rasterhämtning eller Forandringsanalys innan separat uttryckligt godkännande.
+
+
+## 2026-12-09 – privat exportväg för topologisk fastighetsgranskning
+
+En implementation är förberedd på branchen `feat/cadastre-private-topology-review-export`. Den lägger till källattribut från GeoPackage-lagret (kommunkod, kommunnamn, trakt, block, enhet, etikett, omradesnummer och samjelittera) i minnesrepresentationen och i en separat privat gransknings-CSV. CSV-urvalet räknar om de 37 diffusa fallen: status multiple_matches_review, minst två kandidater och ingen kandidats summerade featurevisa eventandel når 75 %. Exporten bevarar råa händelse-/registerreferenser, källfeature/FID och källattribut; det är begränsat granskningsmaterial, inte verifierade juridiska fastighetsbeteckningar.
+
+Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten, privata containern `lantmateriet-fastighetsdata` och create-only/readback-adaptern. Det manuella workflowet har separata bekräftelser för spatial analys, färsk Lantmäteriet-download och privat export. Rå CSV laddas inte som GitHub artifact och exceptionstext skrivs inte till Actions-logg. Den lokala exportkatalogen raderas efter uppladdningssteget; runnern är kortlivad.
+
+**Status:** implementation och tester är förberedda på PR-branch; CI, kodgranskning, merge och faktisk manuell körning återstår. Ingen ny Lantmäteriet-download, Azure-upload eller fastighetslista har genomförts. Nästa steg är att låta PR-CI verifiera testerna, granska workflowets OIDC/secret-koppling och därefter köra det manuellt efter merge med samtliga tre bekräftelser. Dokumentation: `docs/CADASTRE_PRIVATE_TOPOLOGY_REVIEW_EXPORT.md`.

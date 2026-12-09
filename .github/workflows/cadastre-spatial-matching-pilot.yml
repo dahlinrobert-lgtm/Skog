@@ -13,14 +13,15 @@ on:
         required: true
         type: boolean
         default: false
-      confirm_public_report_artifact:
-        description: "Confirm publishing the pseudonymized event-level report as a short-lived artifact in this public repository"
+      confirm_private_export:
+        description: "Confirm creating the 37-case raw-identifier review CSV and storing it in the private Azure container"
         required: true
         type: boolean
         default: false
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: cadastre-spatial-matching-pilot
@@ -28,21 +29,41 @@ concurrency:
 
 jobs:
   spatial-match:
-    if: inputs.confirm_spatial_match == true && inputs.confirm_download == true
+    if: inputs.confirm_spatial_match == true && inputs.confirm_download == true && inputs.confirm_private_export == true
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET: ${{ secrets.AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET }}
+      AZURE_TENANT_ID: "1aca8cf3-88c0-4883-8e34-7ef391fec619"
+      AZURE_SUBSCRIPTION_ID: "e758647f-da18-4063-adfd-f1ce79d5d2af"
+      STORAGE_ACCOUNT: "stskogkolldata"
+      TARGET_CONTAINER: "lantmateriet-fastighetsdata"
     steps:
-      - name: Check out the approved main snapshot and event archive
+      - name: Check out the workflow revision
         uses: actions/checkout@v4
-        with:
-          ref: main
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install pinned geospatial dependencies
-        run: python -m pip install -r requirements-lantmateriet-qa.txt
-      - name: Run bounded ephemeral spatial matching
+      - name: Install pinned geospatial and Azure dependencies
+        run: |
+          python -m pip install -r requirements-lantmateriet-qa.txt
+          python -m pip install -r requirements-lantmateriet-azure.txt
+      - name: Require dedicated Lantmäteriet identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET" ]]; then
+            echo "::error::Dedicated Lantmäteriet Azure identity is not configured."
+            exit 1
+          fi
+      - name: Sign in to Azure with the dedicated container-scoped identity
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Run bounded spatial matching and build restricted review CSV
         env:
           LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
           LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
@@ -50,13 +71,14 @@ jobs:
           python -m scripts.cadastre_spatial_matching_pilot
           --confirm-spatial-match
           --confirm-authorized-download
-          --review-report-output artifacts/cadastre-review-report.json
-
-      - name: Upload pseudonymized review report
-        if: inputs.confirm_public_report_artifact == true
-        uses: actions/upload-artifact@v4
-        with:
-          name: cadastre-spatial-review-report
-          path: artifacts/cadastre-review-report.json
-          if-no-files-found: error
-          retention-days: 3
+          --private-review-export-output private-output/topology-review.csv
+      - name: Publish restricted CSV to private Azure Blob Storage
+        run: >-
+          python -m scripts.publish_cadastre_private_review
+          --csv private-output/topology-review.csv
+          --delivery-id cadastre-review-run-${{ github.run_id }}
+          --confirm-private-upload
+      - name: Remove local restricted review material
+        if: always()
+        shell: bash
+        run: rm -rf private-output

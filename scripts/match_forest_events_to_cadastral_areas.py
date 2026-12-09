@@ -88,9 +88,25 @@ def read_parcels_from_geopackage(
             raise ParcelReadError("read_outrett_relation", exc) from None
 
         try:
+            available_columns = {
+                item[1] for item in connection.execute(
+                    f'PRAGMA table_info("{TARGET_LAYER}")'
+                )
+            }
+            source_attribute_fields = (
+                "kommunkod", "kommunnamn", "trakt", "block", "enhet",
+                "etikett", "omradesnummer", "samjelittera",
+            )
+            selected_attributes = [
+                field for field in source_attribute_fields if field in available_columns
+            ]
+            select_fields = [
+                "fid", "geom", "objektidentitet", "registerenhetsreferens", "objekttyp",
+                *selected_attributes,
+            ]
             rows = connection.execute(
-                f'SELECT fid, geom, objektidentitet, registerenhetsreferens, objekttyp '
-                f'FROM "{TARGET_LAYER}" ORDER BY fid'
+                "SELECT " + ", ".join(f'"{field}"' for field in select_fields)
+                + f' FROM "{TARGET_LAYER}" ORDER BY fid'
             )
         except Exception as exc:
             raise ParcelReadError("query_area_features", exc) from None
@@ -107,6 +123,9 @@ def read_parcels_from_geopackage(
                 "objektidentitet": identity,
                 "registerenhetsreferens": row["registerenhetsreferens"],
                 "objekttyp": row["objekttyp"],
+                "source_attributes": {
+                    field: row[field] for field in selected_attributes
+                },
                 "is_outrett": identity is not None and str(identity) in outrett_ids,
                 "source": {
                     "package_municipality_code": str(package_code),
@@ -435,6 +454,7 @@ def match_event_features(
                         "source": item["source"],
                         "objektidentitet": item["objektidentitet"],
                         "objekttyp": item["objekttyp"],
+                        "source_attributes": item.get("source_attributes") or {},
                         "intersection_area_m2": item["intersection_area_m2"],
                         "event_overlap_pct": item["event_overlap_pct"],
                         "parcel_overlap_pct": item["parcel_overlap_pct"],
