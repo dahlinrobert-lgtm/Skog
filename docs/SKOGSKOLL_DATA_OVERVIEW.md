@@ -6106,3 +6106,10 @@ De 18 geometriska NFI-kandidaterna har read-only matchats mot den verifierade Sa
 Katalogen har 22 poster med ImageYear 2004–2025. Totalt 91 av 106 efterfrågade kandidat-årsreferenser täcks av katalogposter; 10 kandidater har full årstäckning. Saknade år ligger i intervallen 1999–2003 och 2026–2028. Fullständig katalogtabell och kandidatvisa OBJECTID/Mission-kopplingar finns i den lokala arbetsboken SLU_NFI_spatial_review_imageserver_catalog_mapping_2026-12-09.xlsx (SHA-256 398a4f784e8a682a9f1f96b4e120dbdf550cf17322edcfc28cdd787d48e1805b), inte i det publika repot.
 
 Detta är endast katalogmetadata. En årsvis mosaikpost bevisar inte acquisition date, enskild scen eller pixelobservation på provytan. ProductionDate är inte verifierad som acquisition time. Inga rasterpixlar eller Forandringsanalys-resultat har hämtats. Villkor för intern analys, härledda resultat, lagring och kundvisning måste klargöras med källägaren innan sådan användning.
+
+
+## 2026-12-09 – privat topologisk granskningsfil för Lantmäteriet
+
+En exportväg är under implementation för att skapa en privat CSV av de 37 diffusa händelsefallen i Luleå/Boden-piloten. CSV:n behåller exakta källattribut (`etikett`, `kommunkod`, `trakt`, `block`, `enhet`) samt registerreferens och featureproveniens. `registerenhetsreferens` är inte en fastighetsbeteckning; ingen parser eller normalisering görs. Leverans är planerad till den privata Azure-containern `lantmateriet-fastighetsdata`, create-only och med readback. Ingen rå identifierare ska publiceras i GitHub-artifacts eller loggar.
+
+PR/CI och faktisk körning återstår. Inga nya källdata har laddats ned och ingen export har levererats. Se `docs/CADASTRE_PRIVATE_TOPOLOGY_REVIEW_EXPORT.md`.
