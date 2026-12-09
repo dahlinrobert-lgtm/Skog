@@ -1,13 +1,15 @@
-## 2026-12-09 – ImageServer: rasterkatalogobjektens XML-metadata (probe förberedd)
+## 2026-12-09 – ImageServer: rasterkatalogobjektens XML-metadata – liveprobe genomförd
 
-- PR förbereder en strikt read-only utökning av `scripts/probe_sentinel_sks_imageserver_metadata.py`: högst 50 sekventiella metadataanrop till `/ImageServer/{OBJECTID}/info/metadata`, baserat på katalogens befintliga OBJECTID.
-- Esris REST-dokumentation beskriver endpointen som XML-metadata för ett enskilt rasterkatalogobjekt. Skogsstyrelsens tekniska PDF beskriver band 4 som `mosaic_index` och kopplar detta till `Dataset_Sources/Source_Information` i `.dim`-metadata. Det är ännu inte verifierat att Skogsstyrelsens endpoint exponerar denna nod eller källbildsdatum.
-- Proben sparar inte full XML; den rapporterar metadatahash, storlek, nodantal, attributnamn och allowlistade proveniensfält. Sökvägar, filnamn och URL:er filtreras bort. DTD/ENTITY avvisas, enskild XML-respons begränsas till 2 MiB.
-- Inga pixel-, exportImage-, identify-, getSamples-, raster image- eller raster file-anrop ingår. Ingen Azure-write, arkivändring, etikettändring eller kundpublicering.
-- Kod och enhetstester ligger på separat branch. Live endpoint-resultat och CI är ännu ej verifierade.
-- Workflowen har ändrats så att probe-testsviten körs både på `pull_request` och `push` för probe-scriptet, testfilen och workflowfilen; `workflow_dispatch` finns kvar.
-- **Nästa steg:** granska/merga PR och analysera artifactet. Om metadata saknas eller endpointen inte är tillgänglig ska detta inte tolkas som att källbilder saknas; begär i stället metadata-only export/schema från Skogsstyrelsen. Ingen rasterhämtning utan separat uttryckligt godkännande.
-- Full avgränsning: [SENTINEL_IMAGESERVER_RASTER_METADATA_PROBE_2026-12-09.md](SENTINEL_IMAGESERVER_RASTER_METADATA_PROBE_2026-12-09.md).
+- PR [#1184](https://github.com/dahlinrobert-lgtm/Skog/pull/1184) mergades 2026-12-09 17:45:48 UTC. Merge commit: `a8524add8f3e8a1607a78a27e3a5f7ad1ba06ab5`.
+- GitHub Actions [körning #18](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48363922773) avslutades `completed/success`. Jobbet `metadata-probe` passerade checkout, Python-setup, HTTP-klientinstallation, probe-enhetstester, live metadatahämtning och artifact-uppladdning. De samtidiga PR-kontrollerna [Customer UI tests #1394](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48363922377) och [Snapshot storage tests #1005](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48363922469) avslutades också `completed/success`.
+- Artifact [sentinel-sks-imageserver-metadata](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48363922773/artifacts/16313819099), ID `16313819099`, ZIP 4 595 byte, SHA-256 `a7ab9e93a0a0d5306541ff696b47a575ea90989cc70f8940fc18b97a5091f777`. JSON `sentinel-imageserver-metadata-report.json`, 30 371 byte, SHA-256 `766a6a803736267ea3958edb6e94c8073bae6b8330a74480610acb6b5876ed86`.
+- Service metadata, rasterfunktioner, katalogantal och kataloginventering svarade HTTP 200. Kataloginventeringen gav 22/22 poster och matchade katalogantalet utan transfer-limit.
+- Metadataendpointen `/ImageServer/{OBJECTID}/info/metadata` gav HTTP 200, `text/xml`, och parserstatus `ok` för samtliga 22 objekt (OBJECTID 22–43). XML-storleken var 7 583–7 598 byte. Proben detekterade 0 `Source_Information`-noder i samtliga 22 svar.
+- **Tolkning:** den exponerade objektmetadata som testades innehöll ingen nod som matchade proben `Source_Information`-sökning. Detta visar inte att källbildsproveniens saknas i underliggande `.dim`-metadata eller rasterdataset; det visar endast att den inte kunde hämtas via denna endpoint med den aktuella strukturella sökningen. Inga källbildsdatum eller `mosaic_index`-värden har därmed verifierats.
+- Säkerhetsgränsen hölls: metadata-only GET-anrop, ingen `exportImage`, `identify`, `getSamples`, rasterbild, rasterfil eller pixelåtkomst. Ingen Azure-write, arkiv-/etikettändring eller kundpublicering.
+- **Nästa steg:** begär från Skogsstyrelsen en metadata-only export/schema för `.dim`-filernas `Dataset_Sources/Source_Information`, inklusive hur `mosaic_index` kopplas till källbilder och vilka datumfält som avser acquisition. Fortsätt inte med band-4-pixelvärden eller rasterhämtning utan separat uttryckligt godkännande. Rättigheter för intern analys, härledda resultat, lagring och kundvisning måste klarläggas separat.
+
+Full metod och resultat: [SENTINEL_IMAGESERVER_RASTER_METADATA_PROBE_2026-12-09.md](SENTINEL_IMAGESERVER_RASTER_METADATA_PROBE_2026-12-09.md).
 
 
 ## 2026-12-09 – Skogsstyrelsen Satellitdata 2.0: ProductionDate granskat
