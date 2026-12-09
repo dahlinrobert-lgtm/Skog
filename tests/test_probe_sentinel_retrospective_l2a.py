@@ -7,6 +7,7 @@ from scripts.probe_sentinel_retrospective_l2a import (
     COLLECTION,
     _coverage,
     _event_date_window,
+    catalogue_preflight,
     search_event,
     select_representative_sample,
     stac_query_body,
@@ -64,6 +65,21 @@ class FakeSession:
 
 
 class RetrospectiveSentinelMetadataTests(unittest.TestCase):
+    def test_new_opensearch_catalogue_preflight_reads_landing_and_collection_only(self):
+        class PreflightSession:
+            headers = {}
+            def __init__(self): self.calls = []
+            def request(self, method, url, **kwargs):
+                self.calls.append((method, url, kwargs))
+                payload = {"id": "sentinel-2-l2a", "type": "Collection"} if url.endswith("/collections/sentinel-2-l2a") else {"id": "stac-fastapi-opensearch", "stac_version": "1.1.0", "links": []}
+                return FakeResponse(payload, url)
+        client = PreflightSession()
+        result = catalogue_preflight(client)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["collection_id"], COLLECTION)
+        self.assertEqual(len(client.calls), 2)
+        self.assertTrue(all(call[0] == "GET" for call in client.calls))
+
     def test_sample_is_deterministic_unique_and_spans_time_and_area(self):
         rows = []
         start = date(2018, 1, 1)
