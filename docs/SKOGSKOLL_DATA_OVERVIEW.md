@@ -1,3 +1,15 @@
+## 2026-12-09 – Sentinel STAC: migrering till nya OpenSearch-backend under verifiering
+
+- Aktuell main före ändringen: `3492cd8304fd1cff896fd59792f5cc2f04fb8a3a`; körning #6 [48393408512](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48393408512) misslyckades på första POST-sidan med HTTP 200, `text/html; charset=utf-8`, 247 bytes. Inga assets/raster/quicklooks, Azure-writes, arkivändringar eller kundpubliceringar gjordes.
+- PR #1199:s headers-fix ändrade inte feltypen. Rotorsaken till HTML-svaret är fortfarande okänd.
+- Copernicus meddelade 2026-10-16 att ny STAC-katalog finns på `https://stac.opensearch.dataspace.copernicus.eu/v1`; nya och gamla API:et kör parallellt till 2027-01-12. Nytt API bygger på SFEOS/OpenSearch. Källa: https://dataspace.copernicus.eu/news/2026-10-16-new-sfeos-stac-catalogue-endpoint.
+- PR migrerar piloten till nya endpointen som standard, gör metadata-only GET-preflight av landing page och `sentinel-2-l2a` collection, och behåller samma 12 polygoner, tidsfönster, metadatafält och fail-closed-policy.
+- Pagination begränsas till de två explicita CDSE STAC-värdarna. Ingen automatisk fallback mellan kataloger.
+- Offline-tester verifierar preflight; liveverifiering av nya endpointens POST-sökning återstår efter merge och manuell workflow-dispatch.
+- **Nästa steg:** granska PR-kontrollerna, mergea om gröna, kör manuell metadata-only-pilot på main och inspektera rapportens preflight samt 12 inventeringar. Pixel-/assetåtkomst kräver separat uttryckligt godkännande.
+
+---
+
 ## 2026-12-09 – Retrospektiv Sentinel-2 L2A: körning #4 bekräftar HTML-svar från STAC
 
 - Manuell körning [#4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48389592430), på main commit `079936a5675ebe1fe1d87fc440010e1f243444f0`, avslutades `completed/failure`. `offline-tests` passerade; `metadata-probe` misslyckades på första STAC-sidan och inget artifact skapades.
