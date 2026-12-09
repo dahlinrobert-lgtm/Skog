@@ -1,3 +1,9 @@
+## 2026-12-09 – Cadastre: eventnivårapport implementerad på main
+
+PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) är mergad. Den read-only rapportfunktionen omfattar `multiple_matches_review`, `unmatched` och separat `subthreshold_overlap_only`. Den bevarar källfeaturevisa skärningsmått utan union eller deduplicering och använder körningsspecifika HMAC-pseudonymer. Inga juridiska fastighetsval görs. PR-kontrollerna är gröna; post-merge-kontrollerna var ännu pågående. Livekörningen mot Lantmäteriet är inte startad. Artifact-uppladdning kräver separat bekräftelse eftersom repot är publikt. Se [CADASTRE_SPATIAL_REVIEW_REPORT.md](CADASTRE_SPATIAL_REVIEW_REPORT.md).
+
+---
+
 ## 2026-12-09 – Cadastre: detaljrapport för kandidatgranskning under utveckling
 
 PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) föreslår en separat read-only-rapport för de 772 flerkandidatfallen och 7 omatchade fallen i Luleå/Boden-baslinjen, samt separat redovisning av subtröskelfall. Händelse- och fastighetskandidatnycklar pseudonymiseras med run-scopad HMAC; nyckeln ingår inte i rapporten. Featurevisa överlappsareor redovisas separat. Summerad featurearea är inte union och får inte tolkas som unik täckt yta. Ingen källgeometri ändras och inget juridiskt fastighetsval görs. Artifact-uppladdning kräver separat bekräftelse eftersom repot är publikt. Se [CADASTRE_SPATIAL_REVIEW_REPORT.md](CADASTRE_SPATIAL_REVIEW_REPORT.md). Implementation och CI är ännu inte slutverifierade.
