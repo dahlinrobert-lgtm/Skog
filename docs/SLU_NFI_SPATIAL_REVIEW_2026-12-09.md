@@ -118,8 +118,9 @@ Användaren har bekräftat att behörighet saknas till Lantmäteriets avgiftsbel
 
 ### Tillgängliga alternativ
 
-- **USGS Landsat Collection 2 Level-2:** global ytreflektans från 1982 och framåt, 30 m multispektral upplösning. USGS anger att Landsat-data från deras arkiv saknar begränsningar för användning och vidare distribution. Detta är huvudspåret för rapporterade händelser och inventeringar 2008–2010 samt kompletterande jämförelser för senare år.
-- **Copernicus Sentinel-2:** tillgängligt från juli 2015; 10 m för synligt/NIR relevanta band. Detta är ett kompletterande huvudspår för 2016- och 2019-kandidaterna.
+- **Skogsstyrelsen Satellitdata 2.0 ImageServer:** primärt historiskt benchmarkspår; årsvisa mosaiker 2004–2025, 10 m, fem band, EPSG:3006 och dokumenterad `Forandringsanalys` med SWIR1/RED/NDVI. Endast katalog-/tjänstemetadata är verifierad i tidigare projektarbete; inga pixelvärden eller förändringsresultat har hämtats i NFI-granskningen.
+- **USGS Landsat Collection 2 Level-2:** global ytreflektans från 1982 och framåt, 30 m multispektral upplösning. USGS anger att Landsat-data från deras arkiv saknar begränsningar för användning och vidare distribution. Används som oberoende öppet jämförelsespår, särskilt för datum före 2004.
+- **Copernicus Sentinel-2:** tillgängligt från juli 2015; 10 m för synligt/NIR relevanta band. Används som oberoende öppet jämförelsespår för 2016- och 2019-kandidaterna.
 - **Lantmäteriet Saccess:** årliga rikstäckande dataset från 2007, 10–30 m. Sökning och resultatvisning kan göras utan inloggning, men beställning kräver konto. Saccess EULA begränsar användningen till eget/internt bruk och förbjuder normalt att produkten eller värdeförädlade produkter görs tillgängliga för tredje part utan skriftligt medgivande. Saccess behandlas därför endast som möjlig intern granskningskälla, inte som kundvisningskälla.
 - **Ortofoto Visning Årsvisa:** 0,25 m färg/0,5 m IR för 2006–2018 och 0,16 m färg/0,4 m IR från 2019, men avgiftsbelagd WMS och användaren saknar behörighet. Exkluderad från nuvarande arbetsflöde.
 
