@@ -124,6 +124,9 @@ class RetrospectiveSentinelMetadataTests(unittest.TestCase):
         self.assertEqual(session.calls[0][0], "POST")
         self.assertEqual(session.calls[0][2]["allow_redirects"], False)
         self.assertEqual(session.calls[0][2]["json"]["fields"]["exclude"], ["assets", "links"])
+        self.assertEqual(session.calls[0][2]["headers"]["Accept"], "application/geo+json, application/json")
+        self.assertEqual(session.calls[0][2]["headers"]["Content-Type"], "application/json")
+        self.assertEqual(session.calls[0][2]["headers"]["User-Agent"], "Skog-Sentinel-Retrospective-L2A-Metadata-Pilot/1.0")
 
     def test_invalid_stac_json_has_safe_response_diagnostics(self):
         polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))
