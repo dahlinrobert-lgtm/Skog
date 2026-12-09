@@ -1,13 +1,15 @@
-## 2026-12-09 – Separat retrospektiv Sentinel-2 L2A metadata-pilot skapad
+## 2026-12-09 – Retrospektiv Sentinel-2 L2A pilot #1189 mergad; livekörning väntar
 
-- Ny separat implementation på branch `feat/sentinel-retrospective-l2a-metadata-pilot`: `scripts/probe_sentinel_retrospective_l2a.py`, offline-regressionstester och gated workflow `.github/workflows/sentinel-retrospective-l2a-metadata-pilot.yml`.
-- Populationen är det verifierade completed-harvest-snapshotet (1 631 poster enligt senaste fullständiga audit). Urvalet är 12 deterministiska poster: fyra kronologiska strata × tre areakvantiler.
-- STAC-frågan är endast Sentinel-2 L2A, polygonbaserad, med tidsfönster ±90 dagar kring rapporterat Avvdatum. Rapporten mäter acquisition-datum, tidsluckor, scene-level molnmetadata och footprint-/acquisition-grupptäckning.
-- Säkerhetsgränsen är metadata-only: inga assets, rasterpixlar, quicklooks, arkivändringar, Azure-skrivningar eller kundpublicering. Rapporten pseudonymiserar händelse-ID och lagrar inte polygonkoordinater.
-- **Status:** kod och dokumentation ligger på separat branch. PR/CI och liveinventering återstår. Workflowet kräver manuell dispatch med `confirm_metadata_only=true`; ingen livefråga har startats. Pixelbaserad analys kräver fortsatt separat uttryckligt godkännande.
-- Metod och avgränsningar: [SENTINEL_RETROSPECTIVE_L2A_METADATA_PILOT.md](SENTINEL_RETROSPECTIVE_L2A_METADATA_PILOT.md).
+- PR [#1189](https://github.com/dahlinrobert-lgtm/Skog/pull/1189) är mergad i main 2026-12-09 18:32:37 UTC. Merge commit: `792b1747337e9339916810fc43ded17893773a29`.
+- Workflow `.github/workflows/sentinel-retrospective-l2a-metadata-pilot.yml` är aktivt i main. Livejobbet kräver manuell `workflow_dispatch` med `confirm_metadata_only=true`; PR-körningen gör endast offline-tester.
+- PR CI körde workflow `Sentinel retrospective L2A metadata-only pilot`, run [#48374580160](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48374580160), samt Snapshot storage tests [#48374579937](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48374579937) och Customer UI tests [#48374579944](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48374579944). Användaren rapporterar att PR-pilotens Actions-körning slutfördes framgångsrikt.
+- GitHub-integrationen i denna arbetsmiljö saknar åtgärd för att starta en ny workflow_dispatch. Ingen retrospektiv liveinventering eller Copernicus STAC-fråga har därför startats av assistenten; inget rapport-artifact finns verifierat.
+- Metod: 12 deterministiska polygoner, fyra tidsstrata × tre areakvantiler; endast Sentinel-2 L2A; polygonbaserad STAC-sökning ±90 dagar kring rapporterat Avvdatum. Metadata-only; inga assets/rasterpixlar/quicklooks, Azure-writes, arkivändringar eller kundpublicering.
+- **Nästa konkreta steg:** starta workflowet manuellt från Actions > Sentinel retrospective L2A metadata-only pilot > Run workflow, välj branch `main`, sätt `confirm_metadata_only=true`. Efter körning granskas status, 12 inventeringar, pagination, acquisition cadence, cloud metadata, footprint-/acquisition-group coverage och säkerhetsräknare innan eventuell pixelpilot övervägs.
+- Pixel-/assetåtkomst kräver separat uttryckligt godkännande.
 
 ---
+
 
 ## 2026-12-09 – ImageServer: rasterkatalogobjektens XML-metadata – liveprobe genomförd
 
