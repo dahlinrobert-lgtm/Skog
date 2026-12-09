@@ -1,3 +1,16 @@
+## 2026-12-09 – Cadastre: read-only analys av 772 flerkandidatfall och 7 omatchade genomförd
+
+- Analyserat det verifierade JSON-artifactet från körning [#8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48358164537), SHA-256 `8838c44fae647e11af5bee9828ba820515405d724a20cf74f5dc97c14d4b97ec`. Analysen är attributbaserad och read-only; inga råa registerreferenser eller geometrier användes.
+- De 772 flerkandidatfallen fördelar sig efter antal kandidater: 437 med 2, 213 med 3, 76 med 4, 27 med 5, 8 med 6, 6 med 7, 2 med 8, 1 med 9, 1 med 15 och 1 med 16.
+- Featurevisa andelar ger en prioriteringssignal: 606 fall har största kandidat ≥99 % och näst största <1 %; ytterligare 84 har ≥95 %/<5 %, 26 har ≥90 %/<10 %, 19 har största kandidat ≥75 % utanför dessa grupper och 37 saknar kandidat ≥75 %. Detta är inte sannolikheter och innebär inte juridiskt fastighetsval.
+- 2 098 kandidatassociationer motsvarar 1 347 unika run-scopade kandidatpseudonymer; 433 pseudonymer återkommer i minst två händelser. 55 kandidatassociationer har flera källfeatures, fördelade på 46 händelser. 126 flerkandidatfall har minst en subtröskelfeature.
+- 76 flerkandidatfall har exkluderade semantiska skärningar: 40 `outrett`, 39 `shared_property`, 1 `fishery` (kategorierna överlappar). Samtliga 7 omatchade har också exkluderad semantik: 5 Boden med `outrett`, 2 Luleå med `shared_property`. Det separata subtröskelfallet i Luleå har tre `outrett`-skärningar.
+- Ingen av de 780 rapporterade händelserna har boundary-touch-feature. Areor och andelar är featurevisa; summeringar är inte union och får inte tolkas som unik täckt yta.
+- Full aggregerad metod, fördelningar, begränsningar och granskningsordning dokumenteras i `docs/CADASTRE_SPATIAL_REVIEW_ANALYSIS_2026-12-09.md`. Ingen per-händelsepseudonym eller källidentifierare publiceras i dokumentet.
+- **Nästa steg:** skyddad read-only geometrisk granskning av de 37 diffusa fallen, 46 händelserna med flerfeatures-kandidater, subtröskelfallen och de semantiskt exkluderade händelserna. Behöriga källdata/geometrier krävs för att skilja sliver-överlapp, delade gränser och verkliga kandidatkonflikter. Inga automatiska juridiska fastighetsval.
+
+---
+
 
 ## 2026-12-09 – Cadastre spatial matching pilot #8 komplett; pseudonymiserat artifact verifierat
 
