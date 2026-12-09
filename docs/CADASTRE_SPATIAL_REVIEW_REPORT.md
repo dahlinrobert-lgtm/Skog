@@ -1,6 +1,6 @@
 # Cadastre spatial review report – Luleå och Boden
 
-**Status:** Implementation merged in PR #1171. The first manual run #7 ([run 48353697080](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48353697080)) failed before source processing because the CLI did not register `--review-report-output`; no artifact was produced. The CLI fix is now merged in PR [#1177](https://github.com/dahlinrobert-lgtm/Skog/pull/1177), merge commit `775bbeb9da8adba8345d46ea1b7681d87a3ba38e`. A new manual workflow dispatch with all three previously approved confirmations is still required; no successful live report or artifact has yet been verified.
+**Status:** Implementation merged in PR #1171; CLI correction merged in PR #1177. Manual run #8 ([run 48358164537](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48358164537)) completed successfully. Artifact [cadastre-spatial-review-report](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48358164537/artifacts/16310533937) was uploaded and its JSON content validated: 780 review rows (772 multiple-candidate, 7 unmatched, 1 subthreshold), with no raw event/property identifiers, FIDs, asset URLs or geometries detected. User-approved public artifact retention is three days (expires 2026-12-12 17:13:52 UTC). Pseudonymization is not anonymization. Read-only analysis remains; no juridical parcel selection or customer publication.
 
 ## Syfte
 

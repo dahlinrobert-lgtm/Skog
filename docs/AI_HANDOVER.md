@@ -1,4 +1,16 @@
 
+## 2026-12-09 – Cadastre spatial matching pilot #8 komplett; pseudonymiserat artifact verifierat
+
+- Manuell [körning #8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48358164537) kördes efter PR #1177 och PR #1179:s merge och avslutades `completed/success` på main commit `cc43ed7b8f67d3c3fa5b88132cd5123c7035a96b`. Jobbet `spatial-match` passerade checkout, Python 3.12, pinnade geospatiala beroenden, `Run bounded ephemeral spatial matching` och `Upload pseudonymized review report`.
+- Den aggregerade rapporten anger `status=complete`, `event_count=1631`, source snapshot `20261202T180727Z`, 3 011 feature-intersections och 2 949 händelse–fastighetskandidat-associationer. Status: 851 `matched`, 772 `multiple_matches_review`, 1 `subthreshold_overlap_only`, 7 `unmatched`. Kommunvis: Luleå 2580 = 307/382/1/2; Boden 2582 = 544/390/0/5 (i ordningen matched/multiple/subthreshold/unmatched). 34 602 fastighetsområdesfeatures i Luleå och 18 722 i Boden. `package_validation_status=complete_read_only_ephemeral_validation`; `source_geometry_modified=false`, `azure_writes=0`, `customer_publication=false`, `sensitive_identifiers_or_asset_urls_included_in_output=false`.
+- Artifact [cadastre-spatial-review-report](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48358164537/artifacts/16310533937), ID `16310533937`, uppladdat 2026-12-09 17:13:53 UTC, storlek ZIP 94 637 bytes, SHA-256 enligt Actions metadata `0715416b0c741170df46fc1332c6183558d7ba60958e27ab944adcab499dd2d9`, retention till 2026-12-12 17:13:52 UTC. Innehåller `cadastre-review-report.json`, 1 378 491 bytes; JSON SHA-256 `8838c44fae647e11af5bee9828ba820515405d724a20cf74f5dc97c14d4b97ec`.
+- Detaljrapporten är `status=complete`, schema v1, 780 händelser: 772 flerkandidatfall, 7 omatchade och 1 subtröskelfall. Statusräknare och kommunfördelning matchar den aggregerade rapporten. Den innehåller 2 098 kandidatassociationer och 2 158 feature-rader. Samtliga 780 eventnycklar är unika 20-teckens HMAC-pseudonymer; kandidatnycklarna återanvänds inom rapporten för samma pseudonymiserade kandidat.
+- Validering av innehåll: 0 strukturella/area-summeringsfel; varje kandidatantal stämmer med kandidatlistan och varje käll-feature-antal med featurelistan. Inga URL:er, råa event-ID, Beteckn, registerenhetsreferenser, FID, geometrier eller källidentifierande fält upptäcktes. Pseudonymisering är fortfarande inte anonymisering; artifactet är publikt åtkomligt och får behandlas som känsligt analysmaterial.
+- Areor redovisas per källfeature. Kandidatens summerade featurearea är inte union och får inte tolkas som unik täckt yta. Ingen geometriändring, juridisk fastighetsbestämning, beständig matchningslagring, Azure-write eller kundpublicering har skett.
+- **Nästa steg:** genomför separat read-only analys av kandidatkollisionerna i de 772 händelserna och de 7 omatchade händelserna. Granska kandidatrelationer, featureöverlapp, areaandelar och semantiska undantag utan att välja juridiskt korrekt fastighet eller publicera kunddata.
+
+---
+
 ## 2026-12-09 – Cadastre körning #7: CLI-fix mergad, ny analyskörning återstår
 
 - Manuell [körning #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48353697080) avslutades `completed/failure` före källbearbetning. CLI-parsern avvisade `--review-report-output`; inga Lantmäteriet-anrop, spatiala analyser eller rapport-artifacts skapades i körningen.
@@ -7,7 +19,6 @@
 - Ändringen påverkar inte workflowens tre separata bekräftelser eller artifact-policy: `confirm_spatial_match=true`, `confirm_download=true`, `confirm_public_report_artifact=true`; artifact `cadastre-spatial-review-report`, retention 3 dagar. Den tidigare uttryckliga användargodkännandet gäller fortfarande.
 - **Status:** CLI-fixen är mergad i `main`. Ingen ny cadastre livekörning har startats och inget nytt rapport-artifact finns ännu.
 - **Nästa steg:** starta en ny manuell workflow-dispatch med samtliga tre inputs true. Därefter verifiera att körningen slutför spatialmatchningen och publicerar ett komplett pseudonymiserat artifact innan någon detaljanalys görs.
-
 ---
 
 ## 2026-12-09 – SLU NFI spatial review: 56 plots and 18 candidates reproduced
