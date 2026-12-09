@@ -2521,8 +2521,9 @@ Säkerhetsräknare: en källfeaturefråga, två STAC item-sökningar; noll asset
 
 Användaren saknar behörighet till Lantmäteriets avgiftsbelagda Ortofoto Visning Årsvisa WMS. Fortsatt SLU-granskning ska därför inte vara beroende av den tjänsten.
 
-- **Landsat Collection 2 Level-2 (USGS):** ytreflektans globalt från 1982, 30 m upplösning. USGS anger att Landsat-data från USGS-arkivet saknar användnings- och distributionsbegränsningar. Lämpligt huvudspår för samtliga historiska år i NFI-kohorten, men endast på bestånds-/landskapsnivå.
-- **Sentinel-2 (Copernicus):** Level-2A från juli 2015 och framåt i Europa; 10 m synliga/NIR-band. Lämpligt komplement för 2016 och 2019.
+- **Skogsstyrelsen Satellitdata 2.0 ImageServer:** primärt historiskt benchmarkspår, med verifierad katalog på 22/22 årsobjekt för 2004–2025, 10 m, fem band, EPSG:3006 och dokumenterad `Forandringsanalys`. Inga NFI-pixelvärden eller förändringsresultat har hämtats.
+- **Landsat Collection 2 Level-2 (USGS):** ytreflektans globalt från 1982, 30 m upplösning. USGS anger att Landsat-data från USGS-arkivet saknar användnings- och distributionsbegränsningar. Oberoende öppet jämförelsespår, särskilt före 2004.
+- **Sentinel-2 (Copernicus):** Level-2A från juli 2015 och framåt i Europa; 10 m synliga/NIR-band. Oberoende öppet jämförelsespår för 2016 och 2019.
 - **Saccess (Lantmäteriet):** årliga rikstäckande dataset från 2007, 10–30 m. Kräver konto för beställning. EULA medger eget/internt bruk men begränsar tillgängliggörande till tredje part utan skriftligt medgivande. Ska inte användas i kundvisning eller distribueras utan rättighetskontroll.
 - **Ortofoto Visning Årsvisa:** avgiftsbelagd WMS, användaren saknar behörighet; inte aktuell källa.
 
