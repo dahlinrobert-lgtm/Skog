@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/probe_sentinel_retrospective_l2a.py"
       - "tests/test_probe_sentinel_retrospective_l2a.py"
+      - "tests/test_probe_sentinel_retrospective_l2a.py"
       - "scripts/build_sentinel_reference_cohort.py"
       - "scripts/completed_snapshot_store.py"
       - ".github/workflows/sentinel-retrospective-l2a-metadata-pilot.yml"
@@ -54,6 +55,8 @@ jobs:
       - name: Install metadata and geometry dependencies
         run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
       - name: Run retrospective Sentinel-2 L2A metadata-only inventory
+        env:
+          COPERNICUS_STAC_API_BASE_URL: https://stac.opensearch.dataspace.copernicus.eu/v1
         run: |
           python -m scripts.probe_sentinel_retrospective_l2a \
             --data-dir data \
