@@ -11,8 +11,6 @@
 
 ---
 
----
-
 ## 2026-12-09 – Cadastre spatial matching pilot #6: Luleå och Boden genomförd
 
 - Manuell [Cadastre spatial matching pilot #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48338759252) kördes via `workflow_dispatch` på `main` commit `9b31c8b58948764e37d9340aaad5755f2fdacaa0` (PR #1166:s merge-commit) och avslutades `completed/success`. Jobbet `spatial-match` passerade checkout, Python 3.12, installation av pinnade geospatiala beroenden och `Run bounded ephemeral spatial matching`.
