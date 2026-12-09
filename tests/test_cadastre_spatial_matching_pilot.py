@@ -174,5 +174,36 @@ class CadastreSpatialMatchingPilotTests(unittest.TestCase):
             records,
         )
 
+    def test_valid_package_feature_provenance_accepts_sha256_hex_case_difference(self):
+        from scripts.cadastre_spatial_matching_pilot import validate_package_feature_records
+
+        records = [{
+            "source": {
+                "package_municipality_code": "2580",
+                "archive_sha256": "A" * 64,
+            }
+        }]
+        self.assertIs(
+            validate_package_feature_records(
+                records, municipality_code="2580", archive_sha256="a" * 64
+            ),
+            records,
+        )
+
+    def test_feature_provenance_rejects_sha256_mismatch_with_matching_municipality(self):
+        from scripts.cadastre_spatial_matching_pilot import validate_package_feature_records
+
+        records = [{
+            "source": {
+                "package_municipality_code": "2580",
+                "archive_sha256": "B" * 64,
+            }
+        }]
+        with self.assertRaises(SpatialPilotDiagnostic) as caught:
+            validate_package_feature_records(
+                records, municipality_code="2580", archive_sha256="A" * 64
+            )
+        self.assertEqual(caught.exception.error_type, "FeatureProvenanceMismatch")
+
 if __name__ == "__main__":
     unittest.main()
