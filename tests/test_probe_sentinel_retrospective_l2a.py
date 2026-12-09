@@ -31,13 +31,25 @@ class FakeResponse:
         self.url = url
         self.is_redirect = False
         self.status_code = 200
-        self.headers = {}
+        self.headers = {"Content-Type": "application/geo+json"}
+        self.content = b'{"type":"FeatureCollection","features":[]}'
 
     def raise_for_status(self):
         return None
 
     def json(self):
         return self._payload
+
+
+class InvalidJsonResponse(FakeResponse):
+    def __init__(self, url="https://stac.dataspace.copernicus.eu/v1/search"):
+        super().__init__(None, url)
+        self.headers = {"Content-Type": "text/html; charset=utf-8"}
+        self.content = b"<html>temporary upstream error</html>"
+
+    def json(self):
+        import json
+        raise json.JSONDecodeError("Expecting value", self.content.decode("utf-8"), 0)
 
 
 class FakeSession:
@@ -112,6 +124,21 @@ class RetrospectiveSentinelMetadataTests(unittest.TestCase):
         self.assertEqual(session.calls[0][0], "POST")
         self.assertEqual(session.calls[0][2]["allow_redirects"], False)
         self.assertEqual(session.calls[0][2]["json"]["fields"]["exclude"], ["assets", "links"])
+
+    def test_invalid_stac_json_has_safe_response_diagnostics(self):
+        polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))
+
+        class InvalidJsonSession:
+            headers = {}
+
+            def request(self, method, url, **kwargs):
+                return InvalidJsonResponse(url)
+
+        with self.assertRaisesRegex(
+            RuntimeError,
+            r"STAC response JSON decode failed \(HTTP 200, content_type=text/html; charset=utf-8, response_bytes=37, body_sha256=[0-9a-f]{64}, page=1\)",
+        ):
+            search_event(InvalidJsonSession(), polygon, date(2020, 6, 1))
 
     def test_footprint_geometry_unavailable_is_not_zero_coverage(self):
         polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))

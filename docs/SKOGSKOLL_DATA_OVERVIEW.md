@@ -1,3 +1,14 @@
+## 2026-12-09 – Retrospektiv Sentinel-2 L2A pilot: körning #2 misslyckades, diagnostikfix under arbete
+
+- Manuell workflow-dispatch [körning #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48375677775) på `main` commit `792b1747337e9339916810fc43ded17893773a29` avslutades `completed/failure`. Jobbet `offline-tests` passerade; `metadata-probe` misslyckades i steget `Run retrospective Sentinel-2 L2A metadata-only inventory`. Rapportvalidering och artifact-uppladdning hoppades över; inget rapport-artifact skapades.
+- Full jobblogg verifierar att proben skrev `status=failed_closed` och `error_type=JSONDecodeError`. Felet uppstod efter STAC-fråge-/geometribearbetning; Shapely-deprecation-varningarna var inte fatal. Befintlig felhantering exponerade inte HTTP-status, Content-Type eller svarsinformation. Exakt upstream-orsak är därför inte fastställd.
+- Säkerhetsräknarna i felrapporten var noll: inga asset-, raster- eller quicklook-anrop, ingen arkivändring, Azure-write eller kundpublicering.
+- En separat korrigeringsbranch lägger till sanerad JSON-dekodningsdiagnostik (HTTP-status, Content-Type, svarsstorlek, SHA-256 av svarskroppen och sidnummer; ingen rå svarskropp), regressionstest för HTML/ogiltigt JSON och ersätter deprecierat Shapely-transform-API. Detta är ännu inte verifierat förrän PR-kontrollerna har körts.
+- **Status:** liveinventeringen är misslyckad och det finns inget resultat att analysera. Ingen automatisk omkörning görs. Nästa steg är att granska korrigerings-PR:ens tester, därefter köra metadata-only-piloten på nytt och inspektera rapportartifactet.
+- Metadata-only-gränsen kvarstår. Ingen pixel-/assetåtkomst utan separat uttryckligt godkännande.
+
+---
+
 ## 2026-12-09 – Retrospektiv Sentinel-2 L2A pilot #1189 mergad; livekörning väntar
 
 - PR [#1189](https://github.com/dahlinrobert-lgtm/Skog/pull/1189) är mergad i main 2026-12-09 18:32:37 UTC. Merge commit: `792b1747337e9339916810fc43ded17893773a29`.
