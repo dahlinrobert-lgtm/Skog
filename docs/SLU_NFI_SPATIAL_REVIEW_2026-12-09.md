@@ -110,3 +110,39 @@ Coordinates and identifiers should not be put into a public report or customer-f
 ## Next concrete step
 
 The 56-row cohort and 18 candidates are now reproduced. Next, conduct a human review of the 18 candidates, prioritising the two earlier dates with missing `KallaDatum`, the four boundary-sensitive centre hits and the two radius-only candidates. Seek independent evidence before assigning any status beyond `candidate_only` or `indeterminate`. Do not infer negative labels from the 38 plots without a candidate, and do not estimate harvested area or prevalence from this selected SLU sample.
+
+
+## 2026-12-09 – Bildunderlag utan årsvisa ortofoto-WMS
+
+Användaren har bekräftat att behörighet saknas till Lantmäteriets avgiftsbelagda Ortofoto Visning Årsvisa via WMS. Den produkten används därför inte som förutsättning för fortsatt granskning.
+
+### Tillgängliga alternativ
+
+- **Skogsstyrelsen Satellitdata 2.0 ImageServer:** primärt historiskt benchmarkspår; årsvisa mosaiker 2004–2025, 10 m, fem band, EPSG:3006 och dokumenterad `Forandringsanalys` med SWIR1/RED/NDVI. Endast katalog-/tjänstemetadata är verifierad i tidigare projektarbete; inga pixelvärden eller förändringsresultat har hämtats i NFI-granskningen.
+- **USGS Landsat Collection 2 Level-2:** global ytreflektans från 1982 och framåt, 30 m multispektral upplösning. USGS anger att Landsat-data från deras arkiv saknar begränsningar för användning och vidare distribution. Används som oberoende öppet jämförelsespår, särskilt för datum före 2004.
+- **Copernicus Sentinel-2:** tillgängligt från juli 2015; 10 m för synligt/NIR relevanta band. Används som oberoende öppet jämförelsespår för 2016- och 2019-kandidaterna.
+- **Lantmäteriet Saccess:** årliga rikstäckande dataset från 2007, 10–30 m. Sökning och resultatvisning kan göras utan inloggning, men beställning kräver konto. Saccess EULA begränsar användningen till eget/internt bruk och förbjuder normalt att produkten eller värdeförädlade produkter görs tillgängliga för tredje part utan skriftligt medgivande. Saccess behandlas därför endast som möjlig intern granskningskälla, inte som kundvisningskälla.
+- **Ortofoto Visning Årsvisa:** 0,25 m färg/0,5 m IR för 2006–2018 och 0,16 m färg/0,4 m IR från 2019, men avgiftsbelagd WMS och användaren saknar behörighet. Exkluderad från nuvarande arbetsflöde.
+
+### Upplösningsbegränsning
+
+En provyta med 7 m radie omfattar cirka 154 m². En Sentinel-2-pixel på 10 × 10 m omfattar 100 m² och en Landsat-pixel på 30 × 30 m omfattar 900 m². Inget av dessa satellitunderlag kan därför ensamt klassificera en enskild provyta på ett tillförlitligt sätt. De kan användas för att bedöma förändringar i omgivande bestånd/landskap och för att hitta tidsmässigt rimliga förändringsfönster. De får inte omvandlas till automatiska positiva eller negativa provyteetiketter.
+
+### Lokal granskningsplan
+
+En lokal arbetsbok har skapats med bladet `Imagery_review_plan` (18 kandidater) och `Imagery_source_notes`. Den anger separata sökfönster kring rapporterat `Avvdatum` och SLU:s inventeringsår, föreslagna satellitkällor och tolkningsbegränsningar. Fil: `SLU_NFI_spatial_review_imagery_plan_2026-12-09.xlsx`, 43 992 byte, SHA-256 `587456b809299e23b6a3a41ce2f164dd68cb2bad561455afac48fa471863458a`. Arbetsboken är lokal och innehåller även underliggande granskningsdata; den är inte publicerad i repot.
+
+**Status:** inga Landsat-, Sentinel- eller Saccess-scener har ännu valts, laddats ned eller bildtolkats i denna fortsättning. Ingen oberoende bildbekräftelse finns ännu för de 18 kandidaterna. Nästa steg är read-only-sökning av scenmetadata för de prioriterade tidsfönstren, följt av kontroll av moln/snö/skugga, acquisition date och faktisk bildtäckning innan någon visuell tolkning.
+
+
+## 2026-12-09 – Prioritering uppdaterad efter kontroll av befintlig Satellitdata 2.0
+
+En genomgång av redan mergade projektunderlag visar att Skogsstyrelsens Satellitdata 2.0 ImageServer redan är den mest relevanta första benchmarkkällan för NFI-kohorten. Liveinventeringen i `docs/SENTINEL_IMAGESERVER_LIVE_CATALOG_AUDIT_2026-12-07.md` verifierade 22/22 katalogobjekt, en årsvis Analysmosaik för varje år 2004–2025, 10 × 10 m, fem band och EPSG:3006. Missionerna är SPOT 2004–2008 och 2010–2013, LANDSAT 2009 och 2014–2015 samt Sentinel-2 2016–2025. Rasterfunktionen `Forandringsanalys` finns med parametrarna `first`, `last`, `marktyp` och `difftyp` (SWIR1/RED/NDVI).
+
+Detta ersätter tidigare prioritering av Landsat som förstahandskälla. **Ny ordning:** (1) använd Satellitdata 2.0 som historisk benchmark och kontrollera vilka årsobjekt som täcker kandidatens händelse-/inventeringsfönster, (2) använd öppna Landsat-/Sentinel-2-arkiv som oberoende jämförelse, (3) överväg Saccess endast för intern analys efter separat licenskontroll.
+
+Evidensgränserna är oförändrade: katalogen innehåller årsvisa mosaikobjekt, inte verifierade enskilda acquisition-scener. `ProductionDate` är inte fastställd som acquisition time. Den tidigare liveinventeringen hämtade endast JSON-metadata; inga pixelvärden eller förändringsresultat lästes. Kommersiella villkor för analys, härledda resultat, lagring och kundvisning är inte fastställda. Ingen rasterhämtning eller pixelbaserad `Forandringsanalys` ska utföras utan separat uttryckligt godkännande.
+
+Den lokala arbetsboken har uppdaterats med ImageServer-år, mission per år och källbegränsningar: `SLU_NFI_spatial_review_imagery_plan_v3_2026-12-09.xlsx`, 45 252 byte, SHA-256 `f96b17acebe8bd8409f13f9820e9fa0812d9ac5417e95eac5f3fe953cd9c06ef`. Den är lokal och inte committad.
+
+**Nästa konkreta steg:** genomför en avgränsad read-only metadata-/katalogkoppling för de 18 kandidaterna till ImageServerns årsobjekt, bevara råa `ImageYear`, `Mission` och objekt-ID:n, och redovisa vilka event-/inventeringsår som saknar mosaik (bl.a. rapporterade 2001/2002 och 2026-datum). Kontrollera därefter med källägaren villkor för rasterfunktionens interna analys och härledda resultat. Inga rasterpixlar, exportbilder eller kunddata har hämtats i detta steg.
