@@ -6805,3 +6805,16 @@ Evidensgränserna är oförändrade: katalogen innehåller årsvisa mosaikobjekt
 Den lokala arbetsboken har uppdaterats med ImageServer-år, mission per år och källbegränsningar: `SLU_NFI_spatial_review_imagery_plan_v3_2026-12-09.xlsx`, 45 252 byte, SHA-256 `f96b17acebe8bd8409f13f9820e9fa0812d9ac5417e95eac5f3fe953cd9c06ef`. Den är lokal och inte committad.
 
 **Nästa konkreta steg:** genomför en avgränsad read-only metadata-/katalogkoppling för de 18 kandidaterna till ImageServerns årsobjekt, bevara råa `ImageYear`, `Mission` och objekt-ID:n, och redovisa vilka event-/inventeringsår som saknar mosaik (bl.a. rapporterade 2001/2002 och 2026-datum). Kontrollera därefter med källägaren villkor för rasterfunktionens interna analys och härledda resultat. Inga rasterpixlar, exportbilder eller kunddata har hämtats i detta steg.
+
+
+## 2026-12-09 – SLU NFI: read-only-koppling mot Satellitdata 2.0-katalogen
+
+- PR #1178 är mergad i main. Användaren saknar behörighet till Lantmäteriets Ortofoto Visning Årsvisa WMS; detta är inte längre ett hinder för granskningen.
+- Read-only-koppling har nu gjorts mellan samtliga 18 geometriska NFI-kandidaters rapporterade Avvdatum-fönster (±2 år) och inventeringsår samt den verifierade Skogsstyrelsen Satellitdata 2.0-katalogen.
+- Katalogunderlaget kommer från liveinventeringen 2026-12-07: 22/22 poster, ImageYear 2004–2025. Råa katalogfält bevaras: ImageYear, OBJECTID, Name och Mission. OBJECTID är 22–43 i årsordning. Mission återges exakt som källan levererade den.
+- För de 18 kandidatfönstren efterfrågades totalt 106 kandidat-årsreferenser. 91 har katalogpost; totalsumman räknar kandidat-årsreferenser, inte unika mosaikobjekt.
+- 10 kandidater har full katalogtäckning för samtliga efterfrågade jämförelseår; övriga 8 har minst ett år utanför katalogens täckning. Saknade år förekommer i intervallen 1999–2003 och 2026–2028.
+- Katalogens täckning visar endast att en årsvis mosaikpost finns. Det verifierar inte enskilda acquisition-datum, exakt scenkomposition eller pixeltäckning. ProductionDate får inte tolkas som acquisition time.
+- Lokal arbetsbok SLU_NFI_spatial_review_imageserver_catalog_mapping_2026-12-09.xlsx, 47 969 byte, SHA-256 398a4f784e8a682a9f1f96b4e120dbdf550cf17322edcfc28cdd787d48e1805b. Den innehåller 18 kandidatkopplingar, full 22-raders katalogtabell och aggregerad täckningssummering. Den är lokal och inte committad; exakta provyteidentifierare och koordinater ska inte publiceras.
+- Inga rasterpixlar, exportbilder eller Forandringsanalys-resultat har hämtats. Ingen Azure-/arkiv-/kunddata eller referensetikett har ändrats.
+- **Nästa konkreta steg:** kontakta Skogsstyrelsens produktägare/support för skriftlig semantik för ImageYear, Mission, OBJECTID och ProductionDate samt villkor för intern rasteranalys, härledda resultat, lagring och eventuell kundvisning. Ingen rasterhämtning eller Forandringsanalys innan separat uttryckligt godkännande.
