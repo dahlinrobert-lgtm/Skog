@@ -1,3 +1,17 @@
+## 2026-12-09 – Cadastre spatial matching pilot #6: Luleå och Boden genomförd
+
+- Manuell [Cadastre spatial matching pilot #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48338759252) kördes via `workflow_dispatch` på `main` commit `9b31c8b58948764e37d9340aaad5755f2fdacaa0` (PR #1166:s merge-commit) och avslutades `completed/success`. Jobbet `spatial-match` passerade checkout, Python 3.12, installation av pinnade geospatiala beroenden och `Run bounded ephemeral spatial matching`.
+- Rapporten i jobbets logg har `status=complete`, `package_validation_status=complete_read_only_ephemeral_validation`, `package_geometry_qa_complete=true`, `event_count=1631` och `source_snapshot_id=20261202T180727Z`. Eventfördelning: Luleå 2580 = 692, Boden 2582 = 939. Antal fastighetsområdesfeatures: 34 602 respektive 18 722.
+- Totalt registrerades 3 011 feature-intersections och 2 949 event–fastighetskandidat-associationer. 1 623 av 1 631 händelser hade minst en kandidat; 851 hade en kandidat och 772 hade flera kandidater som kräver granskning. 7 händelser saknade kandidat över analysgränsen och 1 hade endast överlapp under analysgränsen. `boundary_touch_only_events=0`.
+- Status per kommun: Luleå: `matched=307`, `multiple_matches_review=382`, `subthreshold_overlap_only=1`, `unmatched=2`. Boden: `matched=544`, `multiple_matches_review=390`, `unmatched=5`. Totalt: 851 `matched`, 772 `multiple_matches_review`, 1 `subthreshold_overlap_only`, 7 `unmatched`.
+- Analysgränsen är 0,01 m² och rapporten markerar uttryckligen att detta är en analysparameter, inte en officiell gränstolerans. Specialsemantik redovisades separat: skärningar i outrett-områden (74 event/83 intersectioner), samfällda fastigheter (59/69) och fiske (1/2). Dessa ska inte blandas ihop med vanliga entydiga fastighetskandidater.
+- Ingen reparation, union, förenkling eller deduplicering utfördes. `source_geometry_modified=false`, `persistent_files=0`, `azure_writes=0`, `customer_publication=false`. Inga känsliga identifierare eller asset-URL:er ingick i loggutskriften.
+- Run #6 publicerade inga Actions artifacts. Detaljgranskning av individuella händelser, fastighetsreferenser, överlappsareor och kandidatkonflikter kan därför inte göras från artifact; endast aggregerad rapport i jobbloggen är verifierad.
+- **Tolkning:** tekniskt lyckad spatial kandidatmatchning för båda kommunerna. `matched` betyder en enda geometrisk kandidat enligt pilotens semantik, inte juridiskt fastställd fastighet. `multiple_matches_review` är en uttrycklig granskningskö, inte ett automatiskt avgörande. Sju omatchade och ett subtröskelfall är kvar för fortsatt analys.
+- **Nästa steg:** skapa en separat, read-only uppföljning som förklarar flerkandidatfallen och omatchade händelser med spårbar källproveniens, samt fastställer hur överlappsareor/andelar ska redovisas neutralt. Kundpublicering eller beständig lagring kräver separat beslut och rättighetsbedömning.
+
+---
+
 ## 2026-12-09 – PR #1164 mergad: Sentinel oberoende referensdata och negativa kontroller
 
 - PR [#1164](https://github.com/dahlinrobert-lgtm/Skog/pull/1164) mergades 2026-12-09 12:53:16 UTC. Merge commit: `26a0285c24cd9661b758fe83827f58f71c8bb4f3`. Fyra dokumentfiler ändrades, 182 additions och 0 deletions.
