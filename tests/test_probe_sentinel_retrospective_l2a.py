@@ -159,6 +159,85 @@ class RetrospectiveSentinelMetadataTests(unittest.TestCase):
         ):
             search_event(InvalidJsonSession(), polygon, date(2020, 6, 1))
 
+    def test_build_pilot_report_preserves_failed_event_and_returns_partial_status(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from scripts import probe_sentinel_retrospective_l2a as pilot
+
+        records = [
+            _record(index, date(2020, 1, 1).replace(day=index), float(index))
+            for index in range(1, 13)
+        ]
+        fake_features = [
+            {"type": "Feature", "id": str(row["source_record_id"]), "geometry": mapping(
+                Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)])
+            )}
+            for row in records
+        ]
+        fake_archive = ("snapshot.json.gz", {"type": "FeatureCollection", "features": fake_features})
+        fake_base = {
+            "status": "candidate_inventory_complete",
+            "candidate_records": records,
+            "source": {"reconstructed_archive_sha256": "archive-sha", "checked_at": "2026-12-01",
+                       "query_scope_sha256": "scope-sha"},
+            "summary": {"records_with_reported_date_and_valid_polygon": 12, "valid_polygon_count": 12},
+        }
+        def fake_search(session, geometry, anchor):
+            if anchor.day == 1:
+                raise RuntimeError("STAC Item Search page 1 JSON decode failed (HTTP 200, content_type=text/html)")
+            return {"status": "no_items", "collection": COLLECTION, "pages": 1, "item_count": 0, "items": []}
+
+        with patch.object(pilot, "catalogue_preflight", return_value={"status": "ok"}), \\
+             patch.object(pilot, "read_latest_completed_archive", return_value=fake_archive), \\
+             patch.object(pilot, "build_report", return_value=fake_base), \\
+             patch.object(Path, "read_text", return_value="{}"), \\
+             patch.object(Path, "read_bytes", return_value=b"archive"), \\
+             patch.object(pilot, "search_event", side_effect=fake_search):
+            report = pilot.build_pilot_report(Path("unused-data"))
+
+        self.assertEqual(report["status"], "partial")
+        self.assertEqual(len(report["events"]), 12)
+        failed = [row for row in report["events"] if row["inventory"]["status"] == "query_failed"]
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(failed[0]["inventory"]["error_type"], "RuntimeError")
+        self.assertEqual(report["safety"]["asset_requests"], 0)
+        self.assertFalse(report["safety"]["archive_modified"])
+
+    def test_build_pilot_report_is_complete_when_all_event_searches_succeed(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from scripts import probe_sentinel_retrospective_l2a as pilot
+
+        records = [
+            _record(index, date(2020, 1, 1).replace(day=index), float(index))
+            for index in range(1, 13)
+        ]
+        fake_features = [
+            {"type": "Feature", "id": str(row["source_record_id"]), "geometry": mapping(
+                Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)])
+            )}
+            for row in records
+        ]
+        fake_archive = ("snapshot.json.gz", {"type": "FeatureCollection", "features": fake_features})
+        fake_base = {
+            "status": "candidate_inventory_complete",
+            "candidate_records": records,
+            "source": {"reconstructed_archive_sha256": "archive-sha", "checked_at": "2026-12-01",
+                       "query_scope_sha256": "scope-sha"},
+            "summary": {"records_with_reported_date_and_valid_polygon": 12, "valid_polygon_count": 12},
+        }
+        with patch.object(pilot, "catalogue_preflight", return_value={"status": "ok"}), \\
+             patch.object(pilot, "read_latest_completed_archive", return_value=fake_archive), \\
+             patch.object(pilot, "build_report", return_value=fake_base), \\
+             patch.object(Path, "read_text", return_value="{}"), \\
+             patch.object(Path, "read_bytes", return_value=b"archive"), \\
+             patch.object(pilot, "search_event", return_value={"status": "no_items", "collection": COLLECTION, "pages": 1, "item_count": 0, "items": []}):
+            report = pilot.build_pilot_report(Path("unused-data"))
+
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(len(report["events"]), 12)
+        self.assertTrue(all(row["inventory"]["status"] == "no_items" for row in report["events"]))
+
     def test_footprint_geometry_unavailable_is_not_zero_coverage(self):
         polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))
         result = _coverage(polygon, None)
