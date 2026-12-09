@@ -17,7 +17,7 @@ from scripts.monitor_national import read_archive_rows
 
 ALLOWED_MUNICIPALITIES = ("2580", "2582")
 PROPERTY_ALLOWLIST = (
-    "OBJECTID", "Beteckn", "Kommunnr", "Kommun", "Inkomdatum",
+    "OBJECTID", "Beteckn", "Kommunnr", "Kommun", "Avvdatum", "Inkomdatum",
     "AnmaldHa", "Avverktyp", "ArendeStatus", "Lan",
 )
 
