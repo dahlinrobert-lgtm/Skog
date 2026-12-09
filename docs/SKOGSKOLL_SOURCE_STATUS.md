@@ -1,3 +1,14 @@
+## 2026-12-09 – ImageServer: rasterkatalogobjektens XML-metadata (probe förberedd)
+
+- PR förbereder en strikt read-only utökning av `scripts/probe_sentinel_sks_imageserver_metadata.py`: högst 50 sekventiella metadataanrop till `/ImageServer/{OBJECTID}/info/metadata`, baserat på katalogens befintliga OBJECTID.
+- Esris REST-dokumentation beskriver endpointen som XML-metadata för ett enskilt rasterkatalogobjekt. Skogsstyrelsens tekniska PDF beskriver band 4 som `mosaic_index` och kopplar detta till `Dataset_Sources/Source_Information` i `.dim`-metadata. Det är ännu inte verifierat att Skogsstyrelsens endpoint exponerar denna nod eller källbildsdatum.
+- Proben sparar inte full XML; den rapporterar metadatahash, storlek, nodantal, attributnamn och allowlistade proveniensfält. Sökvägar, filnamn och URL:er filtreras bort. DTD/ENTITY avvisas, enskild XML-respons begränsas till 2 MiB.
+- Inga pixel-, exportImage-, identify-, getSamples-, raster image- eller raster file-anrop ingår. Ingen Azure-write, arkivändring, etikettändring eller kundpublicering.
+- Kod och enhetstester ligger på separat branch. Live endpoint-resultat och CI är ännu ej verifierade; workflow körs via befintlig push-trigger när ändringen mergas.
+- **Nästa steg:** granska/merga PR och analysera artifactet. Om metadata saknas eller endpointen inte är tillgänglig ska detta inte tolkas som att källbilder saknas; begär i stället metadata-only export/schema från Skogsstyrelsen. Ingen rasterhämtning utan separat uttryckligt godkännande.
+- Full avgränsning: [SENTINEL_IMAGESERVER_RASTER_METADATA_PROBE_2026-12-09.md](SENTINEL_IMAGESERVER_RASTER_METADATA_PROBE_2026-12-09.md).
+
+
 ## 2026-12-09 – Skogsstyrelsen Satellitdata 2.0: ProductionDate granskat
 
 - GitHub Actions metadata-probe [#9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104) och artifact [16078679375](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104/artifacts/16078679375) har hämtats och analyserats read-only. ZIP SHA-256 `5969d35023613890911aeda8c4acf8ec6106e92ca168820e638e74e139ea7c7a`; extraherad JSON 21 795 byte, SHA-256 `04ccd53e4662c52170613b3f4b39934706c5c1decfd53168554f08abec04ae67`.
