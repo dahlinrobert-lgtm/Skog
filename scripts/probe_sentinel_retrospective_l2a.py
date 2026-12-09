@@ -20,8 +20,9 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 from pyproj import Transformer
+from shapely import transform as shapely_transform
 from shapely.geometry import shape
-from shapely.ops import transform, unary_union
+from shapely.ops import unary_union
 
 from scripts.build_sentinel_reference_cohort import build_report
 from scripts.completed_snapshot_store import read_latest_completed_archive
@@ -163,8 +164,8 @@ def _coverage(event_geometry_json: dict[str, Any], item_geometry_json: Any) -> d
             or not event_geometry.is_valid or not item_geometry.is_valid
         ):
             return unavailable
-        projected_event = transform(TO_AREA, event_geometry)
-        projected_item = transform(TO_AREA, item_geometry)
+        projected_event = shapely_transform(event_geometry, TO_AREA, interleaved=False)
+        projected_item = shapely_transform(item_geometry, TO_AREA, interleaved=False)
         event_area = float(projected_event.area)
         if event_area <= 0:
             return unavailable
@@ -210,7 +211,7 @@ def _acquisition_groups(raw_items: list[dict[str, Any]], event_geometry: dict[st
 
     output = []
     event_shape = shape(event_geometry)
-    projected_event = transform(TO_AREA, event_shape)
+    projected_event = shapely_transform(event_shape, TO_AREA, interleaved=False)
     event_area = float(projected_event.area)
     for (acquired, platform), items in sorted(groups.items()):
         valid = []
@@ -225,7 +226,7 @@ def _acquisition_groups(raw_items: list[dict[str, Any]], event_geometry: dict[st
                 ):
                     invalid += 1
                 else:
-                    valid.append(transform(TO_AREA, geometry))
+                    valid.append(shapely_transform(geometry, TO_AREA, interleaved=False))
             except Exception:
                 invalid += 1
         status = "unavailable"
@@ -264,7 +265,21 @@ def search_event(session: requests.Session, geometry: dict[str, Any], anchor: da
         if pages >= MAX_PAGES_PER_QUERY:
             raise RuntimeError("STAC pagination cap reached; inventory completeness is unknown")
         response = _request(session, method, url, next_body if method == "POST" else None)
-        payload = response.json()
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            response_content = getattr(response, "content", b"")
+            if isinstance(response_content, str):
+                response_content = response_content.encode("utf-8", errors="replace")
+            if not isinstance(response_content, bytes):
+                response_content = b""
+            content_type = str(response.headers.get("Content-Type", "unknown"))[:120]
+            body_digest = hashlib.sha256(response_content).hexdigest()
+            raise RuntimeError(
+                "STAC response JSON decode failed "
+                f"(HTTP {response.status_code}, content_type={content_type}, "
+                f"response_bytes={len(response_content)}, body_sha256={body_digest}, page={pages + 1})"
+            ) from exc
         if not isinstance(payload, dict) or not isinstance(payload.get("features"), list):
             raise RuntimeError("STAC response has invalid FeatureCollection structure")
         pages += 1
@@ -465,6 +480,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({
             "status": "failed_closed",
             "error_type": type(exc).__name__,
+            "error_message": str(exc)[:600],
             "metadata_only": True,
             "asset_requests": 0,
             "raster_downloads": 0,
