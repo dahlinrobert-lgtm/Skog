@@ -2549,3 +2549,19 @@ Evidensgränserna är oförändrade: katalogen innehåller årsvisa mosaikobjekt
 Den lokala arbetsboken har uppdaterats med ImageServer-år, mission per år och källbegränsningar: `SLU_NFI_spatial_review_imagery_plan_v3_2026-12-09.xlsx`, 45 252 byte, SHA-256 `f96b17acebe8bd8409f13f9820e9fa0812d9ac5417e95eac5f3fe953cd9c06ef`. Den är lokal och inte committad.
 
 **Nästa konkreta steg:** genomför en avgränsad read-only metadata-/katalogkoppling för de 18 kandidaterna till ImageServerns årsobjekt, bevara råa `ImageYear`, `Mission` och objekt-ID:n, och redovisa vilka event-/inventeringsår som saknar mosaik (bl.a. rapporterade 2001/2002 och 2026-datum). Kontrollera därefter med källägaren villkor för rasterfunktionens interna analys och härledda resultat. Inga rasterpixlar, exportbilder eller kunddata har hämtats i detta steg.
+
+
+## 2026-12-09 – SLU NFI: ImageServer-katalogkoppling
+
+En read-only-koppling har genomförts för 18 geometriska kandidater. För varje kandidat jämfördes dess rapporterade Avvdatum-fönster (±2 kalenderår) och SLU-inventeringsår mot Skogsstyrelsens redan verifierade katalogposter.
+
+- Katalogen innehåller 22 årsobjekt för 2004–2025, med råa fält ImageYear, OBJECTID, Name och Mission.
+- 91 av 106 efterfrågade kandidat-årsreferenser har en katalogpost. 10 av 18 kandidater har full täckning för sina efterfrågade år.
+- Saknade år i kandidatfönstren ligger i intervallen 1999–2003 och 2026–2028.
+- Katalogtäckning är inte samma sak som enskilda satellitacquisitioner. ProductionDate är inte verifierad som acquisition time och mosaikens exakta scenkomposition är inte känd.
+- Detta är metadata-koppling, inte pixelanalys. Inga rasterpixlar, exportbilder eller resultat från Forandringsanalys har hämtats.
+- Kommersiella och interna nyttjanderättsvillkor för rasterfunktion, härledda resultat, lagring och kundvisning är fortfarande inte fastställda.
+
+Lokal arbetsbok: SLU_NFI_spatial_review_imageserver_catalog_mapping_2026-12-09.xlsx (47 969 byte; SHA-256 398a4f784e8a682a9f1f96b4e120dbdf550cf17322edcfc28cdd787d48e1805b). Innehåller kandidatkoppling och full katalogtabell; inte committad på grund av underliggande provyteidentifierare.
+
+**Nästa steg:** begär skriftlig källsemantik och användningsvillkor från Skogsstyrelsen innan pixeldata eller förändringsfunktion används.
