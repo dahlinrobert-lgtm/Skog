@@ -1,0 +1,109 @@
+# SLU NFI – spatial review of sample-plot matches
+
+**Review date:** 2026-12-09  
+**Status:** aggregate result recorded; row-level evidence not revalidated in this branch  
+**Branch:** `docs/slu-nfi-spatial-review-20261209`
+
+## Purpose and scope
+
+This note records the reported spatial comparison between the SLU NFI sample plots and the Skogsstyrelsen completed-harvest polygons. It is an evidence-review note, not a verification that a harvest occurred on any particular sample plot.
+
+The source-level polygon checkpoint was independently recovered from the short-lived GitHub Actions artifact produced by PR #1173. The checkpoint contains 1,631 completed-harvest polygon features and reports `checked_at=2026-12-08T22:57:54.070825Z`. The artifact was downloaded read-only. No original archive, `main` data, or Azure objects were changed.
+
+The SLU workbook containing the 56 plot records was not available in the repository tree or in the files exposed to this review. The PDF dataset description was available, but it does not contain individual plot coordinates, plot IDs, inventory dates or the 56 row-level measurements. Consequently, the numerical results below are transcribed from the preceding analysis summary and have not been independently recomputed here.
+
+## Reported aggregate result
+
+| Measure | Reported result |
+|---|---:|
+| Completed-harvest polygon geometries checked | 1,631 / 1,631 |
+| SLU sample plots analysed | 56 |
+| Centre-point intersections | 16 |
+| Additional possible matches using the nominal 7 m plot radius | 2 |
+| Total candidate hits requiring review | 18 |
+| Centre-point matches with multiple polygon candidates | 0 |
+| Centre-point hits at least 7 m inside polygon boundary | 12 |
+| Centre-point hits within 7 m of polygon boundary | 4 |
+| Sample plots outside the 7 m candidate buffer | 38 |
+| Reported `Avvdatum` earlier than SLU inventory date | 7 of 16 centre hits |
+| Reported `Avvdatum` later than SLU inventory date | 9 of 16 centre hits |
+
+The two additional possible radius-based matches were reported at distances of 1.6 m and 4.3 m. They are particularly sensitive to positional uncertainty.
+
+## Interpretation and limitations
+
+### Position uncertainty
+
+According to SLU's dataset information, field staff navigated to the theoretical plot position using a handheld Garmin GPS through 2023. From 2024, SLU reports using an Emlid RS3 RTK-GNSS device with a stated accuracy of 2–5 cm.
+
+No numerical accuracy estimate is stated in the dataset description for the 2008–2019 plot positions considered in the reported comparison. Therefore:
+
+- A centre point at least 7 m inside a polygon has stronger geometric support than a near-boundary match, but it is not proof of a harvest on the plot.
+- Centre points within 7 m of a polygon boundary are sensitive to position displacement and polygon-boundary uncertainty.
+- The two additional radius-based candidates at 1.6 m and 4.3 m should remain low-confidence geometric candidates.
+- The 38 plots outside the 7 m buffer are not proof that no harvest occurred. They only lack a candidate match under the tested geometric rule and current polygon inventory.
+
+The 7 m radius is an analysis threshold, not a verified historical GPS accuracy or a confidence interval.
+
+### Temporal comparison
+
+Seven of the sixteen centre-point matches reportedly have a Skogsstyrelsen `Avvdatum` earlier than the SLU inventory date; nine are later.
+
+This is a review flag, not a verified contradiction. The project's source assessment is that `Avvdatum` must not be interpreted as an exact change-onset timestamp. Further, `Bildanalys` and `Förändringsanalys` are satellite-derived source labels and are not independent ground truth.
+
+The row-level review should preserve both source dates as reported and must not silently adjust, infer or overwrite event dates.
+
+### Dataset purpose
+
+SLU describes the sample-plot dataset as reference and validation data for remote-sensing applications. It explicitly states that the dataset must not be used to calculate geographic area totals or means. Boundary plots are excluded from the dataset.
+
+The observations should therefore be treated as selected field reference observations, not as a statistically representative sample for estimating harvested area or prevalence.
+
+## Required row-level review schema
+
+The next reproducible review should contain one row for each of the 56 sample plots and preserve source values separately from derived review values.
+
+| Field | Meaning |
+|---|---|
+| `plot_id_source` | Original SLU plot identifier; do not replace with a derived ID |
+| `inventory_date_source` | Original SLU inventory date |
+| `position_x_source`, `position_y_source` | Original SWEREF 99 TM coordinates; retain in restricted review output |
+| `positioning_method_regime` | Garmin-era / RTK-GNSS-era / unknown, based only on documented method |
+| `nearest_polygon_objectid` | Nearest candidate polygon, if present |
+| `centre_point_intersects` | Whether the plot centre intersects a polygon |
+| `centre_to_boundary_distance_m` | Distance from centre to the nearest boundary of the intersecting polygon |
+| `plot_radius_candidate` | Whether a polygon intersects the nominal 7 m plot radius |
+| `radius_match_distance_m` | Distance supporting the radius-based candidate; method must be specified |
+| `avvdatum_source_raw` | Original reported `Avvdatum` value |
+| `avvdatum_date_normalized` | Normalized date, without implying exact change onset |
+| `temporal_order` | before / same_day / after / unavailable |
+| `geometry_review_class` | strong_interior_support / boundary_sensitive / radius_only / no_candidate / ambiguous |
+| `evidence_status` | candidate_only / independently_corrobated / contradicted / indeterminate |
+| `review_notes` | Human review notes and unresolved caveats |
+
+Coordinates and identifiers should not be put into a public report or customer-facing view unless their access and publication conditions have been checked. The workbook is CC0 according to the supplied SLU description, but a release decision must still consider exact-coordinate sensitivity and the intended use.
+
+## Review protocol for the 18 candidates
+
+1. Recompute centre-point and nominal-radius relations from the original SLU workbook and the verified 1,631-polygon checkpoint. Preserve geometry hashes and use a projected metric CRS suitable for the region.
+2. Keep the 16 centre-point hits separate from the 2 additional radius-only candidates.
+3. For each of the 18 candidates, inspect source attributes, reported dates, polygon geometry and available image-pair metadata. Do not equate a polygon match or source label with an independently observed harvest.
+4. Prioritize the 7 temporal-order flags, while also reviewing the 9 later-date cases and the four boundary-sensitive centre matches.
+5. Assign an evidence status only when independent evidence is available. Otherwise retain `candidate_only` or `indeterminate`.
+6. Do not infer a negative reference from absence of a polygon.
+7. Do not calculate area totals or average harvest rates from the selected SLU plot sample.
+
+## Verification record
+
+- Current `main` at start of work: `68d69c584a423ecd3ccfc48c7c739adde186e2c5`.
+- PR #1173: closed without merge; no code from it was merged.
+- Reconstructed polygon artifact: workflow run `48346898926`, artifact `16306511483`, name `completed-reconstructed-geometry-read-only`; SHA-256 `2928addf0fb9dcc946209e1b1ffa66461623a4d5cd32ff58405f67a3f95d5006`.
+- Reconstructed file content: 1,631 features; checkpoint time `2026-12-08T22:57:54.070825Z`.
+- SLU PDF description located in Library: `info-data-for-calibration.pdf`. It documents the Garmin / RTK-GNSS method boundary and dataset purpose.
+- The workbook `swe_nfi_plotdata2.xlsx` / `swe_nfi_plotdata2(1).xlsx` was not found in the repository, current conversation files or searched Library results.
+- No row-level distances, SLU plot identifiers or dates were recreated in this review because the workbook was unavailable.
+- No changes to `main`, source data, snapshot archives or Azure were made.
+
+## Next concrete step
+
+Reattach `swe_nfi_plotdata2.xlsx` (or its exact current source) so the 56 rows and 18 candidates can be reconstructed and revalidated against the verified polygon checkpoint. Then add the row-level appendix, tests and provenance hashes. Until that is done, the aggregate counts above remain reported prior results rather than independently reproduced results.
