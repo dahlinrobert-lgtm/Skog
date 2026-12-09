@@ -146,3 +146,25 @@ Evidensgränserna är oförändrade: katalogen innehåller årsvisa mosaikobjekt
 Den lokala arbetsboken har uppdaterats med ImageServer-år, mission per år och källbegränsningar: `SLU_NFI_spatial_review_imagery_plan_v3_2026-12-09.xlsx`, 45 252 byte, SHA-256 `f96b17acebe8bd8409f13f9820e9fa0812d9ac5417e95eac5f3fe953cd9c06ef`. Den är lokal och inte committad.
 
 **Nästa konkreta steg:** genomför en avgränsad read-only metadata-/katalogkoppling för de 18 kandidaterna till ImageServerns årsobjekt, bevara råa `ImageYear`, `Mission` och objekt-ID:n, och redovisa vilka event-/inventeringsår som saknar mosaik (bl.a. rapporterade 2001/2002 och 2026-datum). Kontrollera därefter med källägaren villkor för rasterfunktionens interna analys och härledda resultat. Inga rasterpixlar, exportbilder eller kunddata har hämtats i detta steg.
+
+
+## 2026-12-09 – Read-only-koppling till Skogsstyrelsens ImageServer-katalog
+
+De 18 geometriska kandidaternas tidsfönster har kopplats mot den tidigare verifierade Satellitdata 2.0-katalogen. För varje kandidat användes rapporterat Avvdatum ±2 kalenderår samt SLU:s inventeringsår. Katalogens råa ImageYear, OBJECTID, Name och Mission har bevarats i den lokala granskningsarbetsboken.
+
+| Mått | Resultat |
+|---|---:|
+| Geometriska kandidater | 18 |
+| Katalogposter i ImageServer | 22 (2004–2025) |
+| Efterfrågade kandidat-årsreferenser | 106 |
+| Kandidat-årsreferenser med katalogpost | 91 |
+| Kandidater med full täckning av efterfrågade år | 10 av 18 |
+| Saknade år | 1999–2003 samt 2026–2028 |
+
+En årsvis katalogpost betyder att en mosaik finns för ImageYear. Det är inte bevis för en specifik acquisition, ett visst flygfotodatum eller att provytan är synlig i pixeldata. ProductionDate är inte verifierad som acquisition time. Mission-värden ska bevaras exakt som källan levererade dem, inklusive skillnaden mellan SENTINEL2A och SENTINEL-2A.
+
+Den lokala arbetsboken SLU_NFI_spatial_review_imageserver_catalog_mapping_2026-12-09.xlsx innehåller 18 kandidatvisa årsfönster, tillgängliga år, OBJECTID, Mission och en fullständig 22-raders katalogtabell. Storlek 47 969 byte; SHA-256 398a4f784e8a682a9f1f96b4e120dbdf550cf17322edcfc28cdd787d48e1805b. Arbetsboken är inte publicerad i repot eftersom den även innehåller underliggande exakta provyteidentifierare och koordinater.
+
+**Evidensgräns:** ingen rasterpixel, exportbild eller Forandringsanalys-utdata har hämtats. Inga av de 18 kandidaterna uppgraderas till verifierad avverkning. Inga arkiv, Azure-objekt, kundvyer eller referensetiketter har ändrats.
+
+**Nästa steg:** inhämta skriftligt svar från Skogsstyrelsen om semantiken för ImageYear, Mission, OBJECTID och ProductionDate, samt användningsvillkor för intern analys, härledda resultat, lagring och kundvisning. Därefter kan ett separat avgränsat metodtest övervägas efter uttryckligt godkännande.
