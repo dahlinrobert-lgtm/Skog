@@ -1,6 +1,6 @@
 # Cadastre spatial review report – Luleå och Boden
 
-**Status:** implementation merged in PR #1171 (merge commit `68d69c584a423ecd3ccfc48c7c739adde186e2c5`) and post-merge checks passed. The report has not yet been live-generated or artifact-verified. User approved public artifact upload with three-day retention on 2026-12-09; a new manual workflow dispatch with all three confirmations is still required.
+**Status:** implementation merged in PR #1171 (merge commit `68d69c584a423ecd3ccfc48c7c739adde186e2c5`) and post-merge checks passed. Manual run #7 (2026-12-09, [run 48353697080](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48353697080)) failed before source processing because the CLI did not register `--review-report-output`; no report artifact was produced. A CLI fix and regression test are being prepared on branch `fix/cadastre-review-report-cli-argument-20261209`. User approval for public artifact upload with three-day retention remains in effect; rerun only after the fix is merged and CI passes.
 
 ## Syfte
 

@@ -1,3 +1,11 @@
+
+## 2026-12-09 – Cadastre körning #7: CLI-fel identifierat, korrigering på branch
+
+- Manuell [körning #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48353697080) avslutades `completed/failure`. Checkout, Python 3.12 och installation av pinnade geospatiala beroenden passerade. Spatialjobbet avbröts direkt när CLI-parsern avvisade workflow-argumentet `--review-report-output`; analyskommandot hann inte bearbeta arkiv eller göra Lantmäteriet-anrop.
+- Loggen visar exakt `unrecognized arguments: --review-report-output artifacts/cadastre-review-report.json`. Artifact-steget `Upload pseudonymized review report` blev `skipped`; run #7 har inga artifacts.
+- Rotorsaken verifierad i `scripts/cadastre_spatial_matching_pilot.py`: `run_spatial_pilot(review_report_output=...)` och rapportbyggaren stöder redan filsökvägen, men `main()` registrerade inte flaggan i `argparse` och försökte dessutom läsa `args.review_report_output`.
+- Korrigering med regressionstest för CLI-flaggan förbereds på separat branch `fix/cadastre-review-report-cli-argument-20261209`. Ingen ny livekörning har startats. Alla tidigare godkännanden gäller fortfarande; ny körning får göras först efter att fixen är mergad och CI verifierad.
+- **Nästa steg:** genomför PR-granskning och CI för CLI-fixen. Efter merge startas en ny manuell körning med de tre redan godkända inputs-värdena. Verifiera först att spatialanalysen och pseudonymiseringsrapporten är kompletta innan artifact eller detaljanalys används.
 ## 2026-12-09 – SLU NFI sample-plot source and spatial review
 
 The SLU NFI workbook `swe_nfi_plotdata2(2).xlsx` was reattached and inspected for a bounded spatial comparison with Skogsstyrelsen completed-harvest polygons. It contains 43,892 records and 47 columns for inventory years 2007–2025. Its ReadMe defines `Easting`/`Northing` as metres in SWEREF 99 TM (EPSG:3006), `Inventory_Date` as YYYY-MM-DD, and `PlotArea` as a circular plot with radius 7 m (153.94 m²). The ReadMe also states that only undivided plots are included and that the data are reference/validation data, not for geographic area totals or means.
