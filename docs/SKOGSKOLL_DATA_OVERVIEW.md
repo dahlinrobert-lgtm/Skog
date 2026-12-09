@@ -5967,8 +5967,9 @@ För den read-only-granskning av 56 SLU-provytor och 18 geometriska kandidater s
 
 Alternativ för fortsatt evidensinsamling:
 
-- USGS Landsat Collection 2 Level-2: global ytreflektans från 1982, 30 m. USGS anger inga begränsningar för användning eller distribution av data från USGS-arkivet.
-- Copernicus Sentinel-2: Level-2A från juli 2015, 10 m för relevanta synliga/NIR-band.
+- Skogsstyrelsen Satellitdata 2.0 ImageServer: primärt historiskt benchmarkspår med 10 m årsvisa mosaiker 2004–2025, fem band och `Forandringsanalys` (SWIR1/RED/NDVI). Tidigare projektarbete verifierade katalogmetadata men inte NFI-specifika pixelresultat.
+- USGS Landsat Collection 2 Level-2: global ytreflektans från 1982, 30 m. Oberoende öppet jämförelsespår, särskilt för år före 2004; USGS anger inga begränsningar för användning eller distribution av data från USGS-arkivet.
+- Copernicus Sentinel-2: Level-2A från juli 2015, 10 m för relevanta synliga/NIR-band; oberoende jämförelsespår för senare år.
 - Lantmäteriet Saccess: årliga rikstäckande dataset från 2007, 10–30 m; beställning kräver konto och EULA begränsar normalt extern spridning utan skriftligt medgivande.
 
 En 7 m-radieprovytas area är cirka 154 m². Satellitpixlarna är större eller i samma storleksordning som provytan och kan inte användas för säker individuell provyteklassificering. De kan endast ge omgivande beståndskontext och tidsmässiga förändringsindikatorer. Exakta scener, molnförhållanden, snötäcke, skuggor och acquisition-datum måste kontrolleras innan bildtolkning.
