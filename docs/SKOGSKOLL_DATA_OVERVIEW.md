@@ -1,3 +1,12 @@
+## 2026-12-09 – Sentinel 12-polygonpilot: explicit partiellt utfall
+
+- PR [#1207](https://github.com/dahlinrobert-lgtm/Skog/pull/1207) är integrerad i `main` (merge-commit `4dcc24de8bcf54c2ae818e9a2acc776984d80821`). Rapporten behåller en post per vald polygon; misslyckade STAC-frågor får status `query_failed` och totalstatus `partial`. `complete` kräver att alla 12 frågor har giltigt avslut, inklusive `no_items`.
+- Post-merge Snapshot storage tests #1036 och Regional forest-change validation #764 passerade på merge-commiten.
+- En ny livekörning efter mergningen är ännu inte verifierad och inget nytt rapportartifact är granskat. Den tidigare POST/GET-diagnostiken gällde en liten bbox-fråga, inte de 12 polygonfrågorna.
+- Nästa steg är manuell metadata-only-dispatch på `main` med `confirm_metadata_only=true`, därefter granskning av alla 12 inventeringar, pagination och säkerhetsräknare. Ingen asset-/pixel-/quicklookhämtning eller arkiv-/Azure-/kundskrivning.
+
+---
+
 ## 2026-12-09 – Sentinel CDSE STAC live-diagnostik: POST och GET fungerar
 
 - Live-diagnostik [48411111827](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827) lyckades och rapportartifact [16336993222](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827/artifacts/16336993222) skapades.

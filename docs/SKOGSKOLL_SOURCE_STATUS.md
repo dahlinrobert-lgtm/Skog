@@ -1,3 +1,13 @@
+## 2026-12-09 – Sentinel 12-polygon metadata pilot: partiell rapportering mergad
+
+- PR [#1207](https://github.com/dahlinrobert-lgtm/Skog/pull/1207) är mergad i `main`, merge-commit `4dcc24de8bcf54c2ae818e9a2acc776984d80821`.
+- Varje vald polygon bevaras som en resultatpost även vid STAC-frågefel. Fel markeras `query_failed`; övergripande status blir `partial`. Status `complete` används endast när samtliga 12 sökningar slutförts eller returnerat `no_items`. Saknad `items`-lista hanteras av workflowvalideringen utan att rapporten felaktigt godkänns som komplett.
+- Post-merge CI på merge-commiten är grön: [Regional validation #764](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48417118366) och [Snapshot storage #1036](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48417118194), båda `completed/success`.
+- **Ej verifierat:** ny livekörning av 12-polygonpiloten efter mergningen. Tidigare avgränsad POST/GET-diagnostik visar endast att en liten bbox-fråga returnerade STAC FeatureCollection; den bevisar inte att polygonfrågorna fungerar.
+- **Nästa steg:** kör manuellt på `main` med `confirm_metadata_only=true`. Granska 12/12 poster, individuella statusar, pagination, tidsfönster och säkerhetsräknare. Inga assets, rasterpixlar, quicklooks, Azure-writes, arkivändringar eller kundpubliceringar.
+
+---
+
 ## 2026-12-09 – Sentinel CDSE STAC: POST och GET liveverifierade
 
 - Diagnostikkörning [#3 / 48411111827](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827) på main avslutades `completed/success`; både offline-test och livejobbet passerade. Artifact [16336993222](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827/artifacts/16336993222) innehåller den sanerade JSON-rapporten.

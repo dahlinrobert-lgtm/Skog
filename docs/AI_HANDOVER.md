@@ -1,3 +1,14 @@
+## 2026-12-09 – Sentinel 12-polygon metadata pilot: PR #1207 mergad, post-merge CI grön
+
+- PR [#1207](https://github.com/dahlinrobert-lgtm/Skog/pull/1207) mergades i `main` med merge-commit `4dcc24de8bcf54c2ae818e9a2acc776984d80821`; ändrade filer: workflowvalidering, pilotimplementation och regressionstester.
+- Ändringen bevarar en post för var och en av de 12 valda polygonerna även när en enskild STAC-fråga misslyckas. Händelser markeras `query_failed`, rapporten blir `partial`; `complete` kräver att samtliga händelsefrågor avslutats eller returnerat `no_items`. Validatorn accepterar uttryckligen partiella rapporter men kräver fortsatt 12 poster och metadata-only-säkerhetsinvarianter.
+- Post-merge-kontroller på merge-commiten passerade: [Regional forest-change validation #764](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48417118366) och [Snapshot storage tests #1036](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48417118194), båda `completed/success`. Snapshot-jobbet genomförde `python -m unittest discover -s tests -v` framgångsrikt.
+- **Liveverifiering återstår:** ingen ny 12-polygon workflow-dispatch eller rapportartifact är ännu verifierad efter PR #1207. GitHub-integrationen i denna arbetsmiljö har läs- och fil-/PR-skrivfunktioner men ingen workflow_dispatch-åtgärd. Kör manuellt från Actions på `main` med `confirm_metadata_only=true`.
+- Granska preflight, samtliga 12 händelseposter, `complete/partial`, `query_failed`, pagination, datumfönster och samtliga säkerhetsräknare. Ingen asset-, pixel-, quicklook-, arkiv-, Azure- eller kundskrivning får ske. Pixel-/assetåtkomst kräver separat uttryckligt godkännande.
+- **Nästa konkreta steg:** genomför den manuella metadata-only-körningen och granska dess artifact innan någon ny teknisk ändring eller pixelpilot övervägs.
+
+---
+
 ## 2026-12-09 – Sentinel CDSE STAC Item Search: live POST/GET-diagnostik godkänd
 
 - Manuell workflow-körning [#3 / 48411111827](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827) på main commit `cfd3a2c201b23dfb8cb17c5a0ca391ba366db747` avslutades `completed/success`. Både `offline-tests` och `live-diagnostic` passerade; sanerat artifact laddades upp.
