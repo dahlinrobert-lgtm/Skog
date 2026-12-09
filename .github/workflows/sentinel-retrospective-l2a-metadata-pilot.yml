@@ -76,7 +76,7 @@ jobs:
           for event in report["events"]:
               assert event["inventory"]["status"] in {"complete", "no_items", "query_failed"}
               assert "geometry" not in event
-              for item in event["inventory"]["items"]:
+              for item in event["inventory"].get("items", []):
                   assert "assets" not in item and "geometry" not in item
           assert report["status"] == ("partial" if any(event["inventory"]["status"] == "query_failed" for event in report["events"]) else "complete")
           safety = report["safety"]
