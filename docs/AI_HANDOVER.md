@@ -6961,3 +6961,13 @@ Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten
 - Corrective branch fix/cadastre-review-designation-fields carries source attributes through each match, retains Avvdatum, and adds a clearly labelled non-authoritative fastighetsbeteckning_candidate formatted as trakt block:enhet (example format: Gräsmyr 3:22) only when all three components exist. Exact source fields remain separately preserved; no legal designation is asserted.
 - Added regression assertions for source attribute propagation, event-date retention in the prepared allowlist, and candidate formatting. CI/live package verification remains pending; no new private Azure delivery has been created. The previous delivery is preserved unchanged.
 - Next step: run PR checks, then a manually confirmed fresh spatial pilot after merge to verify non-empty source fields and date coverage before publishing a new private delivery under a new run ID. Do not reuse or overwrite the prior blob.
+
+
+## 2026-12-09 – PR #1202 mergad: korrigerad privat fastighetsgranskning
+
+- PR #1202 är mergad i main med merge-commit `51d9a534da7f50aebd23cd1e73dc7cec9b20243e`.
+- Spatial matchningens matchposter bevarar nu `source_attributes` från GeoPackage-läsningen. Den nationella händelse-pilotens allowlist inkluderar `Avvdatum`.
+- Privat gransknings-CSV får ett separat fält `fastighetsbeteckning_candidate`, formaterat `trakt block:enhet` endast när alla tre komponenter finns. Exempel på format: `Gräsmyr 3:22`. Detta är en sökkandidat, inte en juridiskt verifierad fastighetsbeteckning; ursprungliga källfält bevaras separat.
+- Regressionstester omfattar attributpropagering, datumfält och formattering. Main-pushens fem kontroller (build, prepare, två testjobb och customer-ui-tests) var fortfarande `in_progress` vid dokumentationsuppdateringen; resultat får inte betraktas som godkända förrän GitHub rapporterar success.
+- Den tidigare privata Azure-leveransen `cadastre-review-run-48391939683` är oförändrad och innehåller de konstaterat tomma fälten. Ingen ny Azure-leverans har ännu skapats.
+- Nästa steg efter gröna kontroller: starta en ny manuellt bekräftad Luleå/Boden-pilot med färska Lantmäteriet-paket, kontrollera att `trakt`, `block`, `enhet`, `fastighetsbeteckning_candidate` och `Avvdatum` faktiskt är ifyllda, och publicera endast en ny create-only-leverans med nytt run-ID. Därefter kan Min karta-granskningen börja.
