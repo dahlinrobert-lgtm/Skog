@@ -160,7 +160,7 @@ class RetrospectiveSentinelMetadataTests(unittest.TestCase):
         with patch("scripts.probe_sentinel_retrospective_l2a.sleep"):
             with self.assertRaisesRegex(
                 RuntimeError,
-                r"STAC Item Search page 1 JSON decode failed \\(HTTP 200, content_type=text/html; charset=utf-8, response_bytes=37, body_sha256=[0-9a-f]{64}\\)",
+                r"STAC Item Search page 1 JSON decode failed \(HTTP 200, content_type=text/html; charset=utf-8, response_bytes=37, body_sha256=[0-9a-f]{64}\)",
             ):
                 search_event(client, polygon, date(2020, 6, 1))
         self.assertEqual(len(client.calls), 4)
