@@ -28,6 +28,7 @@ def parcel(fid, geometry, reference="ref-1", object_type="fastighetsområde", id
         "registerenhetsreferens": reference,
         "objekttyp": object_type,
         "objektidentitet": identity or f"feature-{fid}",
+        "source_attributes": {"trakt": "Gräsmyr", "block": "3", "enhet": 22},
         "source": {"package_municipality_code": "2580", "archive_sha256": "A" * 64,
                    "layer": "registerenhetsomradesyta", "fid": fid},
     }
@@ -150,6 +151,7 @@ class ForestEventCadastralMatcherTests(unittest.TestCase):
         self.assertEqual(result["matches"][0]["intersection_area_m2"], 16.0)
         self.assertEqual(result["matches"][0]["event_overlap_pct"], 100.0)
         self.assertEqual(result["matches"][0]["source"]["fid"], 1)
+        self.assertEqual(result["matches"][0]["source_attributes"]["trakt"], "Gräsmyr")
         self.assertEqual(source["geometry"].wkb, original_wkb)
         self.assertTrue(report["read_only"])
         self.assertFalse(report["source_geometry_modified"])
