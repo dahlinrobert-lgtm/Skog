@@ -57,7 +57,7 @@ jobs:
         run: |
           python -m scripts.probe_sentinel_retrospective_l2a \
             --data-dir data \
-            --output "$RUNNER_TEMP/sentinel-retrospective-l2a-metadata-report.json"
+            --output "sentinel-retrospective-l2a-metadata-report.json"
       - name: Validate report and safety boundary
         run: |
           python - <<'PY'
@@ -65,7 +65,7 @@ jobs:
           import os
           from pathlib import Path
 
-          path = Path(os.environ["RUNNER_TEMP"]) / "sentinel-retrospective-l2a-metadata-report.json"
+          path = Path("sentinel-retrospective-l2a-metadata-report.json")
           report = json.loads(path.read_text(encoding="utf-8"))
           assert report["status"] == "complete"
           assert report["stac"]["collection"] == "sentinel-2-l2a"
@@ -98,6 +98,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sentinel-retrospective-l2a-metadata-report
-          path: \${{ runner.temp }}/sentinel-retrospective-l2a-metadata-report.json
+          path: sentinel-retrospective-l2a-metadata-report.json
           if-no-files-found: error
           retention-days: 30
