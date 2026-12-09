@@ -1,3 +1,15 @@
+## 2026-12-09 – Sentinel retrospective reference cohort audit #9 verifierad; regional snapshot PR #1162 mergad
+
+[Manuell workflow_dispatch-körning #9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48286888529) på main `0f5b9106c7fdcd2b2b86ccc2279ba9a7fc26ecc5` avslutades `completed/success`. Samtliga auditsteg passerade inklusive fullständig arkivrekonstruktion, rapportvalidering och artifact-upload. Artifact [16274966098](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48286888529/artifacts/16274966098) (`sentinel-retrospective-reference-cohort`) innehåller rapportstatus `candidate_inventory_complete`, 1 631 poster, 1 631 giltiga polygoner, 1 631 poster med rapporterat datum och giltig polygon, fyra grupperade Sentinel-2-bildpar och 318 poster med bildparsreferens. Rekonstruerat arkiv: `completed_20261208T211512Z.geojson.gz`, SHA-256 `14b771dae792e92657fb5b613f67065488e29f8ff095754562f6181b6988166d`.
+
+Säkerhetsräknare verifierade: read_only=true, external_requests=0, asset_requests=0, raster_downloads=0, archive_modified=false, azure_writes=0, customer_publication=false.
+
+**Evidensbegränsning:** 1 565 poster har weak_satellite_derived_label, 64 source_unspecified och 2 potential_non_satellite_source_unverified. Inga oberoende ground-truth-poster eller negativa kontroller ingår. Ingen pixelanalys eller spatial/temporal validering har utförts; Avvdatum är inte exakt förändringsstart och bildparsgrupperna är inte oberoende stickprov. Inventeringen är komplett som kandidatkohort, inte som validerat facit.
+
+Regional monitor #750 avslutades success och uppdaterade [snapshot-PR #1162](https://github.com/dahlinrobert-lgtm/Skog/pull/1162), som mergades 2026-12-09 11:08:30 UTC som `0b1a3a57ffd1efec882a67ca5c6cf2e8a969ae01`. I `completed_latest.json` kvarstår count=1631, baseline=false och comparison_status=comparable; PR-diffen tog bort stora new_ids/missing_ids-listor. notification_history.json uppdaterade snapshot_count_compared från 431 till 433. Historikens arkivdata rekonstruerades separat och bevarades; ta inte bort äldre arkiv baserat på att diffen har färre listfält.
+
+---
+
 ## 2026-12-08 – PR #1159 mergad; completed archive reader optimerad
 
 PR [#1159](https://github.com/dahlinrobert-lgtm/Skog/pull/1159) mergades i main med commit `df6abf35f496ab74a0a288fd6162e8038af6a884`. `read_latest_completed_archive()` försöker nu rekonstruera strukturellt giltiga arkivkandidater från nyast till äldst och faller tillbaka vid trasig/saknad baskedja. Normalfallet behöver därmed endast rekonstruera senaste kandidatens deklarerade kedja. Regressionstestet täcker två trasiga sena deltaarkiv och fallback till senaste rekonstruerbara arkiv.
