@@ -43,3 +43,9 @@ SLU_NFI_spatial_review_imageserver_catalog_mapping_2026-12-09.xlsx
 ## Next step
 
 Ask Skogsstyrelsen's product owner/support to clarify ImageYear, Mission, OBJECTID and ProductionDate, and to confirm terms for internal raster analysis, derived results, storage and customer display. Consider a separate small method test only after written rights clarification and explicit approval.
+
+## Uppföljning: katalogdatumens semantik (2026-12-09)
+
+Det hämtade originalartifactet visar 22 `ProductionDate`-värden; 19 har samma kalenderår som `ImageYear`, medan tre ligger året därpå. Fältet är ett ArcGIS Date-fält med alias `Production Date`, men saknar definition i den tekniska PDF:en. Det får därför inte användas som acquisition date. Läs [den fullständiga granskningen](SENTINEL_IMAGESERVER_PRODUCTIONDATE_REVIEW_2026-12-09.md).
+
+PDF:ens band 4 pekar vidare till `mosaic_index` i `.dim`-filens `Dataset_Sources/Source_Information`. En metadata-only mapping av detta är nästa steg innan någon pixelbaserad kontroll. Inga rasterpixlar eller förändringsresultat hämtades.

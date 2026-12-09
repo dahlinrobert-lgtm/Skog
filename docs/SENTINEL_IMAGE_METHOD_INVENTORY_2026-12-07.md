@@ -156,3 +156,8 @@ Viktiga begränsningar:
 
 Fullständig objektlista, service metadata, funktionssemantik och nästa steg finns i `docs/SENTINEL_IMAGESERVER_LIVE_CATALOG_AUDIT_2026-12-07.md`.
 
+## 10. Uppföljning: datumsemantik och källproveniens i Satellitdata 2.0 (2026-12-09)
+
+Det ursprungliga katalogartifactet har analyserats i [ProductionDate-granskningen](SENTINEL_IMAGESERVER_PRODUCTIONDATE_REVIEW_2026-12-09.md). 22/22 katalogobjekt har datumvärden. Nitton `ProductionDate` ligger i samma kalenderår som `ImageYear`, tre i efterföljande år; alla har tid 00:00 UTC. Fältet är ett ArcGIS Date-fält med alias `Production Date`, men den tekniska PDF:en ger ingen formell definition. Mönstret talar för produkt-/mosaikdatum snarare än enskilt satellitförvärv; detta är fortfarande en hypotes.
+
+PDF:ens band 4 (`MosaicIndex`) är enligt specifikationen en pixelbaserad `mosaic_index` som pekar mot `Dataset_Sources/Source_Information` i `.dim`-metadata. Det är nästa proveniensspår för att knyta en plats/pixel till ursprunglig källbild. Ingen pixelbegäran gjordes i denna uppföljning. En metadata-only export av källmappningen bör efterfrågas först.
