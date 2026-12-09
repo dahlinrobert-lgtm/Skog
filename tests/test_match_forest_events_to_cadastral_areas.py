@@ -181,6 +181,44 @@ class ForestEventCadastralMatcherTests(unittest.TestCase):
             {1, 2},
         )
 
+    def test_area_distribution_unions_overlapping_features_within_same_property(self):
+        parcels = [
+            parcel(1, polygon(0, 0, 6, 10), reference="ref-A"),
+            parcel(2, polygon(4, 0, 10, 10), reference="ref-A"),
+        ]
+        result = match_event_features(
+            [event(polygon(0, 0, 10, 10))], parcels, event_crs="EPSG:3006"
+        )["results"][0]["area_distribution"]
+        self.assertEqual(result["property_shares"][0]["unique_intersection_area_m2"], 100.0)
+        self.assertEqual(result["property_shares"][0]["event_area_share_pct"], 100.0)
+        self.assertEqual(result["eligible_candidate_union_share_pct"], 100.0)
+        self.assertEqual(result["cross_reference_overlap_excess_area_m2"], 0.0)
+        self.assertFalse(result["property_shares_may_sum_above_100_pct"])
+
+    def test_area_distribution_reports_overlap_between_different_references_without_normalizing(self):
+        parcels = [
+            parcel(1, polygon(0, 0, 6, 10), reference="ref-A"),
+            parcel(2, polygon(4, 0, 10, 10), reference="ref-B"),
+        ]
+        result = match_event_features(
+            [event(polygon(0, 0, 10, 10))], parcels, event_crs="EPSG:3006"
+        )["results"][0]["area_distribution"]
+        shares = {row["registerenhetsreferens"]: row["event_area_share_pct"]
+                  for row in result["property_shares"]}
+        self.assertEqual(shares, {"ref-A": 60.0, "ref-B": 60.0})
+        self.assertEqual(result["eligible_candidate_union_share_pct"], 100.0)
+        self.assertEqual(result["cross_reference_overlap_excess_area_m2"], 20.0)
+        self.assertTrue(result["property_shares_may_sum_above_100_pct"])
+        self.assertFalse(result["is_probability_or_legal_allocation"])
+
+    def test_area_distribution_reports_area_outside_eligible_candidates(self):
+        parcels = [parcel(1, polygon(0, 0, 4, 10), reference="ref-A")]
+        result = match_event_features(
+            [event(polygon(0, 0, 10, 10))], parcels, event_crs="EPSG:3006"
+        )["results"][0]["area_distribution"]
+        self.assertEqual(result["property_shares"][0]["event_area_share_pct"], 40.0)
+        self.assertEqual(result["outside_eligible_candidate_union_share_pct"], 60.0)
+
     def test_multiple_register_references_are_all_retained_for_review(self):
         parcels = [
             parcel(1, polygon(0, 0, 10, 10), reference="ref-A"),
