@@ -108,3 +108,9 @@ Detta visar att tjänsten exponerar årsvisa mosaikobjekt och en färdig förän
 - Kommersiella villkor för analys, härledda resultat, lagring och kundvisning behöver bedömas separat. Teknisk autentiserad åtkomst innebär inte i sig kommersiell nyttjanderätt.
 
 **Nästa konkreta arbetssteg:** gör en read-only semantikgranskning av `ProductionDate`, `ImageYear`, `Mission` och `Dataset_ID`; därefter välj 3–5 Gräsmyr-referensobjekt med verifierade `Forebild`/`Efterbild`-datum och kontrollera om de kan kopplas till ImageServer-objekten eller Copernicus STAC. Ingen rasterexport eller pixelhämtning utan separat godkännande.
+
+## Uppföljning 2026-12-09 – ProductionDate-värden avkodade
+
+Det ursprungliga metadata-artifactet har hämtats och avkodats. Samtliga 22 `ProductionDate`-värden finns i [den separata semantikgranskningen](SENTINEL_IMAGESERVER_PRODUCTIONDATE_REVIEW_2026-12-09.md). 19/22 datum ligger i samma kalenderår som `ImageYear`; tre ligger året efter. Alla är datum vid 00:00 UTC. Fältet är definierat som `esriFieldTypeDate`/alias `Production Date`, men PDF-specifikationen saknar fältdefinition. Tolkningen som mosaik-/produktframställningsdatum är sannolik men inte bekräftad av Skogsstyrelsen. Använd inte fältet som acquisition time.
+
+PDF:ens band 4 ger en dokumenterad proveniensväg: pixelvärdet är `mosaic_index` som motsvarar `Dataset_Sources/Source_Information` i `.dim`-metadata. Ingen sådan mappning eller rasterpixel har hämtats i denna uppföljning. Ingen rasterexport eller `Forandringsanalys` utfördes.
