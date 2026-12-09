@@ -22,6 +22,7 @@ from scripts.match_forest_events_to_cadastral_areas import (
     read_parcels_from_archive,
 )
 from scripts.prepare_national_harvest_event_pilot import prepare_events
+from scripts.cadastre_private_review_export import build_private_review_export
 
 EXPECTED_SNAPSHOT_ID = "20261202T180727Z"
 EXPECTED_STATE_SHA256 = "9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325"
@@ -301,7 +302,10 @@ def validate_package_feature_records(
     return records
 
 
-def run_spatial_pilot(review_report_output: Path | None = None) -> dict[str, Any]:
+def run_spatial_pilot(
+    review_report_output: Path | None = None,
+    private_review_export_output: Path | None = None,
+) -> dict[str, Any]:
     phase = "prepare_national_event_archive"
     municipality_code: str | None = None
     try:
@@ -353,6 +357,12 @@ def run_spatial_pilot(review_report_output: Path | None = None) -> dict[str, Any
         phase = "spatial_intersection_and_candidate_classification"
         municipality_code = None
         match_report = match_event_features(events, parcel_records, event_crs="EPSG:4326")
+        private_export_summary = None
+        if private_review_export_output is not None:
+            phase = "build_private_topology_review_export"
+            private_export_summary = build_private_review_export(
+                match_report, events, private_review_export_output
+            )
         if review_report_output is not None:
             phase = "write_pseudonymized_review_report"
             review_report = build_review_report(match_report, events)
@@ -364,6 +374,10 @@ def run_spatial_pilot(review_report_output: Path | None = None) -> dict[str, Any
         phase = "aggregate_report_validation"
         aggregate = build_aggregate_report(match_report, events)
         aggregate["pseudonymized_review_report_created"] = review_report_output is not None
+        aggregate["private_topology_review_export_created"] = private_export_summary is not None
+        if private_export_summary is not None:
+            aggregate["private_topology_review_event_count"] = private_export_summary["selected_event_count"]
+            aggregate["private_topology_review_feature_row_count"] = private_export_summary["candidate_feature_row_count"]
         if aggregate["event_count"] != EXPECTED_EVENT_COUNT:
             raise RuntimeError("spatial pilot did not match the complete approved event baseline")
         aggregate["source_snapshot_id"] = EXPECTED_SNAPSHOT_ID
@@ -395,6 +409,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="write the pseudonymized event-level review report to this path",
     )
+    parser.add_argument(
+        "--private-review-export-output",
+        type=Path,
+        default=None,
+        help="write the restricted raw-identifier topology review CSV; never upload as a GitHub artifact",
+    )
     args = parser.parse_args(argv)
     if not (args.confirm_spatial_match and args.confirm_authorized_download):
         print(json.dumps({
@@ -406,7 +426,10 @@ def main(argv: list[str] | None = None) -> int:
         }, ensure_ascii=False))
         return 0
     try:
-        result = run_spatial_pilot(review_report_output=args.review_report_output)
+        result = run_spatial_pilot(
+            review_report_output=args.review_report_output,
+            private_review_export_output=args.private_review_export_output,
+        )
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
     except PilotHTTPDiagnostic as exc:
