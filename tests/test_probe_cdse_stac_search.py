@@ -20,7 +20,7 @@ class FakeResponse:
 
 
 class FakeSession:
-    def __init__(self, search_payload=None):
+    def __init__(self, search_payload=False):
         self.search_payload = {"type": "FeatureCollection", "features": [], "links": []} if search_payload is False else search_payload
         self.calls = []
 
