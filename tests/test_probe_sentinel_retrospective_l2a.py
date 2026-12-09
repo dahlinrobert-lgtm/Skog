@@ -227,11 +227,11 @@ class RetrospectiveSentinelMetadataTests(unittest.TestCase):
                        "query_scope_sha256": "scope-sha"},
             "summary": {"records_with_reported_date_and_valid_polygon": 12, "valid_polygon_count": 12},
         }
-        with patch.object(pilot, "catalogue_preflight", return_value={"status": "ok"}), \\
-             patch.object(pilot, "read_latest_completed_archive", return_value=fake_archive), \\
-             patch.object(pilot, "build_report", return_value=fake_base), \\
-             patch.object(Path, "read_text", return_value="{}"), \\
-             patch.object(Path, "read_bytes", return_value=b"archive"), \\
+        with patch.object(pilot, "catalogue_preflight", return_value={"status": "ok"}), \
+             patch.object(pilot, "read_latest_completed_archive", return_value=fake_archive), \
+             patch.object(pilot, "build_report", return_value=fake_base), \
+             patch.object(Path, "read_text", return_value="{}"), \
+             patch.object(Path, "read_bytes", return_value=b"archive"), \
              patch.object(pilot, "search_event", return_value={"status": "no_items", "collection": COLLECTION, "pages": 1, "item_count": 0, "items": []}):
             report = pilot.build_pilot_report(Path("unused-data"))
 
