@@ -1,3 +1,12 @@
+## 2026-12-09 – Sentinel CDSE STAC Item Search: felsökning avgränsad
+
+- Körning #11 [48399909856](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48399909856) bekräftar att nya OpenSearch-katalogens Item Search returnerar HTTP 200 men HTML (`text/html; charset=utf-8`, 246 byte) i stället för STAC JSON. Offline-tester passerade; liveinventeringen stoppades fail-closed och inget rapportartifact skapades.
+- Säkerhetsräknare: asset/raster/quicklook requests=0, archive_modified=false, azure_writes=0, customer_publication=false.
+- En separat, manuell metadata-only-diagnostik läggs till på branch `feat/sentinel-stac-search-diagnostics`. Den jämför annonserad POST Search och canonical GET Search med en begränsad bbox-fråga; råa svar och assetlänkar lagras inte, redirects följs inte.
+- **Ej verifierat ännu:** om POST/GET-variant, katalogens Search-länk eller ett upstream-/gatewaylager orsakar HTML-svaret. Ingen pixel- eller assetåtkomst.
+
+---
+
 ## 2026-12-09 – Sentinel STAC: migrering till nya OpenSearch-backend under verifiering
 
 - Aktuell main före ändringen: `3492cd8304fd1cff896fd59792f5cc2f04fb8a3a`; körning #6 [48393408512](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48393408512) misslyckades på första POST-sidan med HTTP 200, `text/html; charset=utf-8`, 247 bytes. Inga assets/raster/quicklooks, Azure-writes, arkivändringar eller kundpubliceringar gjordes.

@@ -1,3 +1,14 @@
+## 2026-12-09 – Sentinel CDSE STAC Item Search: separat diagnostik under PR
+
+- Livekörning #11 [48399909856](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48399909856) på main commit `46a32f5b8ef5695398418f9c5cf88b70a3299581`: offline-tester passerade, men metadata-proben fick HTTP 200 med `text/html; charset=utf-8`, 246 bytes, SHA-256 `a390e8ebfc1b57fb22dc87b3b8405608050a883854ec48f592a8cc483d3d0861` från nya OpenSearch-endpointens första Item Search. Inget rapportartifact skapades.
+- Fail-closed fungerade: asset_requests=0, raster_downloads=0, quicklook_requests=0, archive_modified=false, azure_writes=0, customer_publication=false.
+- Separat branch `feat/sentinel-stac-search-diagnostics` innehåller en avgränsad diagnostik som först läser landing page och collection, använder katalogens annonserade Search-länk, och jämför POST och GET med en liten bbox-/datumfråga mot Sentinel-2 L2A. Den sparar endast status, Content-Type, svarsstorlek, SHA-256, utvalda säkra headers och FeatureCollection-räknare; råa svar/assetlänkar sparas inte. Redirects följs inte.
+- Nytt manuellt workflow: `.github/workflows/sentinel-stac-search-diagnostics.yml`. Livekörning kräver `workflow_dispatch` med `confirm_metadata_only=true`; PR-körning är offline-tester.
+- **Status:** diagnostik-PR är under arbete; inga livevarianter har ännu testats och orsaken till HTML-svaret är inte fastställd. Kör inte om den fullständiga 12-polygonpiloten som felsökningsmetod.
+- **Nästa steg:** låt PR-kontrollerna verifiera testfallen, mergea först efter gröna kontroller, kör därefter det nya manuella diagnostikworkflowet och granska dess artifact. Behåll metadata-only-gränsen; pixel-/assetåtkomst kräver separat uttryckligt godkännande.
+
+---
+
 ## 2026-12-09 – Sentinel STAC: migrering till nya OpenSearch-backend under verifiering
 
 - Aktuell main före ändringen: `3492cd8304fd1cff896fd59792f5cc2f04fb8a3a`; körning #6 [48393408512](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48393408512) misslyckades på första POST-sidan med HTTP 200, `text/html; charset=utf-8`, 247 bytes. Inga assets/raster/quicklooks, Azure-writes, arkivändringar eller kundpubliceringar gjordes.
