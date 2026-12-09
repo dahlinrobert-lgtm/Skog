@@ -1,0 +1,103 @@
+name: Sentinel retrospective L2A metadata-only pilot
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_sentinel_retrospective_l2a.py"
+      - "tests/test_probe_sentinel_retrospective_l2a.py"
+      - "scripts/build_sentinel_reference_cohort.py"
+      - "scripts/completed_snapshot_store.py"
+      - ".github/workflows/sentinel-retrospective-l2a-metadata-pilot.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_only:
+        description: "Run the 12-polygon Sentinel-2 L2A metadata-only inventory (no assets or pixels)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-retrospective-l2a-metadata-pilot
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install metadata and geometry dependencies
+        run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
+      - name: Run retrospective metadata pilot tests
+        run: python -m unittest discover -s tests -p 'test_probe_sentinel_retrospective_l2a.py' -v
+
+  metadata-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install metadata and geometry dependencies
+        run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
+      - name: Run retrospective Sentinel-2 L2A metadata-only inventory
+        run: |
+          python -m scripts.probe_sentinel_retrospective_l2a \
+            --data-dir data \
+            --output "$RUNNER_TEMP/sentinel-retrospective-l2a-metadata-report.json"
+      - name: Validate report and safety boundary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "sentinel-retrospective-l2a-metadata-report.json"
+          report = json.loads(path.read_text(encoding="utf-8"))
+          assert report["status"] == "complete"
+          assert report["stac"]["collection"] == "sentinel-2-l2a"
+          assert report["sample"]["sample_count"] == 12
+          assert len(report["events"]) == 12
+          for event in report["events"]:
+              assert event["inventory"]["status"] in {"complete", "no_items"}
+              assert "geometry" not in event
+              for item in event["inventory"]["items"]:
+                  assert "assets" not in item and "geometry" not in item
+          safety = report["safety"]
+          assert safety["metadata_only"] is True
+          assert safety["asset_requests"] == 0
+          assert safety["raster_downloads"] == 0
+          assert safety["quicklook_requests"] == 0
+          assert safety["archive_modified"] is False
+          assert safety["azure_writes"] == 0
+          assert safety["customer_publication"] is False
+          assert safety["raw_event_ids_in_report"] is False
+          assert safety["raw_event_geometries_in_report"] is False
+          print(json.dumps({
+              "status": report["status"],
+              "population_count": report["source"]["population_count"],
+              "sample": report["sample"],
+              "event_inventory_statuses": [event["inventory"]["status"] for event in report["events"]],
+              "safety": safety,
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload metadata-only report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-retrospective-l2a-metadata-report
+          path: \${{ runner.temp }}/sentinel-retrospective-l2a-metadata-report.json
+          if-no-files-found: error
+          retention-days: 30
