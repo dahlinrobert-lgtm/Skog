@@ -132,3 +132,16 @@ En provyta med 7 m radie omfattar cirka 154 m². En Sentinel-2-pixel på 10 × 1
 En lokal arbetsbok har skapats med bladet `Imagery_review_plan` (18 kandidater) och `Imagery_source_notes`. Den anger separata sökfönster kring rapporterat `Avvdatum` och SLU:s inventeringsår, föreslagna satellitkällor och tolkningsbegränsningar. Fil: `SLU_NFI_spatial_review_imagery_plan_2026-12-09.xlsx`, 43 992 byte, SHA-256 `587456b809299e23b6a3a41ce2f164dd68cb2bad561455afac48fa471863458a`. Arbetsboken är lokal och innehåller även underliggande granskningsdata; den är inte publicerad i repot.
 
 **Status:** inga Landsat-, Sentinel- eller Saccess-scener har ännu valts, laddats ned eller bildtolkats i denna fortsättning. Ingen oberoende bildbekräftelse finns ännu för de 18 kandidaterna. Nästa steg är read-only-sökning av scenmetadata för de prioriterade tidsfönstren, följt av kontroll av moln/snö/skugga, acquisition date och faktisk bildtäckning innan någon visuell tolkning.
+
+
+## 2026-12-09 – Prioritering uppdaterad efter kontroll av befintlig Satellitdata 2.0
+
+En genomgång av redan mergade projektunderlag visar att Skogsstyrelsens Satellitdata 2.0 ImageServer redan är den mest relevanta första benchmarkkällan för NFI-kohorten. Liveinventeringen i `docs/SENTINEL_IMAGESERVER_LIVE_CATALOG_AUDIT_2026-12-07.md` verifierade 22/22 katalogobjekt, en årsvis Analysmosaik för varje år 2004–2025, 10 × 10 m, fem band och EPSG:3006. Missionerna är SPOT 2004–2008 och 2010–2013, LANDSAT 2009 och 2014–2015 samt Sentinel-2 2016–2025. Rasterfunktionen `Forandringsanalys` finns med parametrarna `first`, `last`, `marktyp` och `difftyp` (SWIR1/RED/NDVI).
+
+Detta ersätter tidigare prioritering av Landsat som förstahandskälla. **Ny ordning:** (1) använd Satellitdata 2.0 som historisk benchmark och kontrollera vilka årsobjekt som täcker kandidatens händelse-/inventeringsfönster, (2) använd öppna Landsat-/Sentinel-2-arkiv som oberoende jämförelse, (3) överväg Saccess endast för intern analys efter separat licenskontroll.
+
+Evidensgränserna är oförändrade: katalogen innehåller årsvisa mosaikobjekt, inte verifierade enskilda acquisition-scener. `ProductionDate` är inte fastställd som acquisition time. Den tidigare liveinventeringen hämtade endast JSON-metadata; inga pixelvärden eller förändringsresultat lästes. Kommersiella villkor för analys, härledda resultat, lagring och kundvisning är inte fastställda. Ingen rasterhämtning eller pixelbaserad `Forandringsanalys` ska utföras utan separat uttryckligt godkännande.
+
+Den lokala arbetsboken har uppdaterats med ImageServer-år, mission per år och källbegränsningar: `SLU_NFI_spatial_review_imagery_plan_v2_2026-12-09.xlsx`, 44 845 byte, SHA-256 `42279f0f255fd33c2882ae7588828dafebfec0ee0a8457ffd5a6b43e2d6a8f4a`. Den är lokal och inte committad.
+
+**Nästa konkreta steg:** genomför en avgränsad read-only metadata-/katalogkoppling för de 18 kandidaterna till ImageServerns årsobjekt, bevara råa `ImageYear`, `Mission` och objekt-ID:n, och redovisa vilka event-/inventeringsår som saknar mosaik (bl.a. rapporterade 2001/2002 och 2026-datum). Kontrollera därefter med källägaren villkor för rasterfunktionens interna analys och härledda resultat. Inga rasterpixlar, exportbilder eller kunddata har hämtats i detta steg.
