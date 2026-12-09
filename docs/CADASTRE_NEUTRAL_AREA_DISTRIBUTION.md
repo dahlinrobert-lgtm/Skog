@@ -21,7 +21,7 @@ Olika registerenhetsreferenser kan själva ha överlappande källgeometrier. Dä
 - yta utanför unionen av kvalificerade kandidater;
 - eventuell överlappningsöverskjutning mellan olika registerenhetsreferenser.
 
-Summan av fastighetsandelarna är alltså inte nödvändigtvis 100 %. En yta utanför kvalificerade kandidater kan bero på luckor eller objekt som exkluderats av semantiska regler; den ska inte beskrivas som säkert oregistrerad.
+Summan av fastighetsandelarna är alltså inte nödvändigtvis 100 %. En yta utanför kvalificerade kandidater kan bero på luckor, skärningar under analysgränsen eller objekt som exkluderats av semantiska regler; den ska inte beskrivas som säkert oregistrerad.
 
 ## Söksemantik
 
