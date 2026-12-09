@@ -13,6 +13,7 @@ from scripts.cadastre_spatial_matching_pilot import (
     build_review_report,
     safe_failure_payload,
     validate_baseline,
+    main,
 )
 
 
@@ -21,6 +22,13 @@ def feature(code: str, event_id: str) -> dict:
 
 
 class CadastreSpatialMatchingPilotTests(unittest.TestCase):
+    def test_cli_accepts_review_report_output_argument(self):
+        # Missing confirmations must stop before any network/data processing.
+        self.assertEqual(
+            main(["--review-report-output", "artifacts/cadastre-review-report.json"]),
+            0,
+        )
+
     def baseline(self):
         features = (
             [feature("2580", f"l-{i}") for i in range(692)]
