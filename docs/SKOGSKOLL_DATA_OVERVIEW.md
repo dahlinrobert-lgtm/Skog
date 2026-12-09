@@ -1,3 +1,16 @@
+## 2026-12-09 – Sentinel referensdata: oberoende evidens och kontrollområden
+
+Se [SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md](SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md) för källbedömning, föreslagen referensmodell och urvalsprotokoll.
+
+Skogsstyrelsens utförda-avverkningar är en satellitbaserad kandidatram, inte oberoende ground truth. Lantmäteriets flygbilder/ortofoton föreslås som primär oberoende bildkälla, med faktiska förvärvsdatum och tidsintervall; skogstäckningen uppdateras normalt vart fjärde till vart sjätte år. SLU Riksskogstaxering kan ge oberoende fältbaserad komplettering men dataåtkomst och spridningsvillkor måste först klarläggas.
+
+Negativa kontroller ska vara slumpmässigt/stratifierat valda oberoende av modellscore och måste ha observerad stabilitet under utvärderingsfönstret. Frånvaro i en snapshot är inte negativ evidens. Etiketter med otillräcklig tids-/rumslig evidens klassas `indeterminate`.
+
+Ingen ny datakälla har anslutits och ingen ny referensdata har samlats in. Befintliga original och audit #9 är oförändrade.
+
+
+---
+
 ## 2026-12-09 – Retrospective candidate cohort reconstructed; monitor snapshot PR #1162 merged
 
 Manual [Sentinel retrospective reference cohort audit #9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48286888529) ran via `workflow_dispatch` on main revision `0f5b9106c7fdcd2b2b86ccc2279ba9a7fc26ecc5`, completed successfully, and executed reconstruction, report validation and artifact upload. Artifact [16274966098](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48286888529/artifacts/16274966098) reports `candidate_inventory_complete`: 1,631 records, 1,631 valid polygons, 1,631 records with reported date and valid polygon, four Sentinel-2 image-pair groups, and 318 records with an image-pair reference. Reconstructed archive `completed_20261208T211512Z.geojson.gz`, SHA-256 `14b771dae792e92657fb5b613f67065488e29f8ff095754562f6181b6988166d`.

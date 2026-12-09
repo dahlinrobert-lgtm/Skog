@@ -1,3 +1,16 @@
+## 2026-12-09 – Sentinel: oberoende referenskällor inventerade, åtkomst ej verifierad
+
+Metoddesign: [SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md](SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md).
+
+- Skogsstyrelsens utförda-avverkningar är uttryckligen satellitbaserad skillnadsanalys och beskrivs som vägledande; efter 2022 sker detekteringen automatiskt. Den får inte användas som oberoende positivt facit.
+- Lantmäteriets flygbilder/ortofoton är en oberoende sensorkälla för blindad visuell granskning. Uppdateringsintervallet för skog är normalt 4–6 år; exakt händelsetid kan därför ofta bara anges som ett intervall. Faktiska bilddatum och produktvillkor måste verifieras.
+- SLU Riksskogstaxeringen är en möjlig fältbaserad oberoende källa. Georefererade objektdetaljer, tidsupplösning, åtkomst och spridningsvillkor är inte verifierade; den räknas inte som tillgänglig referensdata ännu.
+- Föreslagna negativa kontroller kräver oberoende observation av stabilitet före och efter samma tidsfönster. Frånvaro i avverkningslager/snapshot är aldrig tillräckligt.
+- Ingen extern datainsamling, rasterhämtning, Azure-write, arkivändring eller prestandavalidering har utförts. Audit #9:s 0 oberoende referensposter och 0 negativa kontroller kvarstår.
+
+
+---
+
 ## 2026-12-09 – Sentinel retrospective reference cohort audit #9 verifierad; regional snapshot PR #1162 mergad
 
 [Manuell workflow_dispatch-körning #9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48286888529) på main `0f5b9106c7fdcd2b2b86ccc2279ba9a7fc26ecc5` avslutades `completed/success`. Samtliga auditsteg passerade inklusive fullständig arkivrekonstruktion, rapportvalidering och artifact-upload. Artifact [16274966098](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48286888529/artifacts/16274966098) (`sentinel-retrospective-reference-cohort`) innehåller rapportstatus `candidate_inventory_complete`, 1 631 poster, 1 631 giltiga polygoner, 1 631 poster med rapporterat datum och giltig polygon, fyra grupperade Sentinel-2-bildpar och 318 poster med bildparsreferens. Rekonstruerat arkiv: `completed_20261208T211512Z.geojson.gz`, SHA-256 `14b771dae792e92657fb5b613f67065488e29f8ff095754562f6181b6988166d`.
