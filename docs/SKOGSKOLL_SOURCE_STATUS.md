@@ -1,11 +1,15 @@
 
-## 2026-12-09 – Cadastre körning #7: CLI-fel identifierat, korrigering på branch
+## 2026-12-09 – Cadastre körning #7: CLI-fix mergad, ny analyskörning återstår
 
-- Manuell [körning #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48353697080) avslutades `completed/failure`. Checkout, Python 3.12 och installation av pinnade geospatiala beroenden passerade. Spatialjobbet avbröts direkt när CLI-parsern avvisade workflow-argumentet `--review-report-output`; analyskommandot hann inte bearbeta arkiv eller göra Lantmäteriet-anrop.
-- Loggen visar exakt `unrecognized arguments: --review-report-output artifacts/cadastre-review-report.json`. Artifact-steget `Upload pseudonymized review report` blev `skipped`; run #7 har inga artifacts.
-- Rotorsaken verifierad i `scripts/cadastre_spatial_matching_pilot.py`: `run_spatial_pilot(review_report_output=...)` och rapportbyggaren stöder redan filsökvägen, men `main()` registrerade inte flaggan i `argparse` och försökte dessutom läsa `args.review_report_output`.
-- Korrigering med regressionstest för CLI-flaggan förbereds på separat branch `fix/cadastre-review-report-cli-argument-20261209`. Ingen ny livekörning har startats. Alla tidigare godkännanden gäller fortfarande; ny körning får göras först efter att fixen är mergad och CI verifierad.
-- **Nästa steg:** genomför PR-granskning och CI för CLI-fixen. Efter merge startas en ny manuell körning med de tre redan godkända inputs-värdena. Verifiera först att spatialanalysen och pseudonymiseringsrapporten är kompletta innan artifact eller detaljanalys används.
+- Manuell [körning #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48353697080) avslutades `completed/failure` före källbearbetning. CLI-parsern avvisade `--review-report-output`; inga Lantmäteriet-anrop, spatiala analyser eller rapport-artifacts skapades i körningen.
+- Rotorsaken korrigerades i PR [#1177](https://github.com/dahlinrobert-lgtm/Skog/pull/1177), mergad 2026-12-09 17:06:25 UTC. Merge commit: `775bbeb9da8adba8345d46ea1b7681d87a3ba38e`. `main()` registrerar nu `--review-report-output` som en `Path`-parameter och skickar den vidare till den befintliga pseudonymiserade rapportfunktionen.
+- PR #1177 innehåller regressionstest som verifierar att CLI accepterar rapportargumentet och avbryter utan nätverks-/databehandling när de två körningsbekräftelserna saknas. Testets CI-resultat ska kontrolleras separat; merge i sig dokumenteras inte som bevis för en specifik post-merge-workflow.
+- Ändringen påverkar inte workflowens tre separata bekräftelser eller artifact-policy: `confirm_spatial_match=true`, `confirm_download=true`, `confirm_public_report_artifact=true`; artifact `cadastre-spatial-review-report`, retention 3 dagar. Den tidigare uttryckliga användargodkännandet gäller fortfarande.
+- **Status:** CLI-fixen är mergad i `main`. Ingen ny cadastre livekörning har startats och inget nytt rapport-artifact finns ännu.
+- **Nästa steg:** starta en ny manuell workflow-dispatch med samtliga tre inputs true. Därefter verifiera att körningen slutför spatialmatchningen och publicerar ett komplett pseudonymiserat artifact innan någon detaljanalys görs.
+
+---
+
 ## 2026-12-09 – SLU NFI spatial review: row-level reproduction complete
 
 The original SLU workbook was reattached and the previously recorded 56-plot selection was reproduced. The 10 km cohort around 63.74646°N, 19.66455°E contains 56 plots (11 within 5 km; nearest 3,786.417 m), from inventory years 2008, 2009, 2010, 2016 and 2019. Source workbook: 43,892 rows / 47 columns; SHA-256 `862d13f26b868e3b32504f0f714f369018e700e54b245fcd2e16c80640316294`.
