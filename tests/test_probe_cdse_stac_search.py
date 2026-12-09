@@ -9,7 +9,7 @@ class FakeResponse:
         self._payload = payload
         self.url = url
         self.status_code = status
-        self.headers = {"Content-Type": content_type, "Server": "test"}
+        self.headers = {"Content-Type": ("text/html; charset=utf-8" if payload is None else content_type), "Server": "test"}
         self.content = json.dumps(payload).encode() if payload is not None else b"<html>blocked</html>"
         self.is_redirect = status in {301, 302, 307, 308}
 
