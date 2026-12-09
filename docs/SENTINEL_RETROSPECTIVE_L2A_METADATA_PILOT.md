@@ -1,5 +1,15 @@
 # Sentinel-2 L2A – retrospektiv metadata-only-pilot
 
+## Aktuell endpointmigrering – 2026-12-09
+
+- Primär endpoint är nya CDSE STAC/OpenSearch-katalogen: `https://stac.opensearch.dataspace.copernicus.eu/v1`.
+- Copernicus anger att nya och gamla STAC-API:erna kör parallellt till 12 januari 2027 och rekommenderar test/migrering till den nya tjänsten.
+- Före Item Search gör klienten metadata-only GET mot katalogens landing page och `/collections/sentinel-2-l2a`. Båda svaren måste vara giltiga JSON-objekt och collection-ID måste matcha.
+- Därefter används samma metadata-only POST-sökning med samma urval, datumfönster och fältbegränsning. Pagination tillåts endast på de två uttryckligen godkända CDSE STAC-värdarna.
+- Endpointen kan konfigureras via `COPERNICUS_STAC_API_BASE_URL`, men endast HTTPS och de två godkända Copernicus-värdarna accepteras.
+- Preflight hämtar enbart katalog-/collection-metadata. Ingen Item-asset, quicklook, raster eller pixel hämtas. HTML/ogiltigt JSON och felaktig katalogstruktur ger fortsatt fail-closed.
+- Offline-test verifierar preflightens två GET-anrop. Liveverifiering återstår efter PR-merge och manuell workflow-dispatch.
+
 ## Syfte och avgränsning
 
 Detta är en separat pilot för retrospektiv observationstäckning mot utförda avverkningar. Den återanvänder inte urval, datumankare eller söklogik från den befintliga planerade-avverkningar-piloten.
