@@ -5,7 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.cadastre_private_review_export import build_private_review_export
+from scripts.cadastre_private_review_export import (
+    build_private_review_export,
+    format_fastighetsbeteckning_candidate,
+)
 
 
 class PrivateCadastreReviewExportTests(unittest.TestCase):
@@ -73,7 +76,22 @@ class PrivateCadastreReviewExportTests(unittest.TestCase):
         self.assertEqual(rows[0]["registerenhetsreferens_source"], "private-ref-a-0")
         self.assertEqual(rows[0]["etikett_source_exact"], "TEST 1:1")
         self.assertEqual(rows[0]["trakt_source"], "TEST")
+        self.assertEqual(rows[0]["fastighetsbeteckning_candidate"], "TEST 1:1")
         self.assertEqual(rows[0]["manual_min_karta_check"], "NOT_CHECKED")
+
+    def test_formats_candidate_as_trakt_block_enhet(self):
+        self.assertEqual(
+            format_fastighetsbeteckning_candidate(
+                {"trakt": "Gräsmyr", "block": "3", "enhet": 22}
+            ),
+            "Gräsmyr 3:22",
+        )
+        self.assertEqual(
+            format_fastighetsbeteckning_candidate(
+                {"trakt": "Gräsmyr", "block": "", "enhet": 22}
+            ),
+            "",
+        )
 
     def test_excludes_event_when_any_candidate_reaches_75_percent(self):
         events = [{

@@ -13,6 +13,16 @@ REVIEW_THRESHOLD_PCT = 75.0
 EXPECTED_DIFFUSE_EVENT_COUNT = 37
 
 
+def format_fastighetsbeteckning_candidate(attributes: dict[str, Any]) -> str:
+    """Format a lookup candidate as trakt block:enhet, without legal validation."""
+    trakt = str(attributes.get("trakt") or "").strip()
+    block = str(attributes.get("block") or "").strip()
+    enhet = str(attributes.get("enhet") or "").strip()
+    if not (trakt and block and enhet):
+        return ""
+    return f"{trakt} {block}:{enhet}"
+
+
 def build_private_review_export(
     match_report: dict[str, Any],
     events: list[dict[str, Any]],
@@ -76,6 +86,7 @@ def build_private_review_export(
                     "block_source": attrs.get("block") if attrs.get("block") is not None else "",
                     "enhet_source": attrs.get("enhet") if attrs.get("enhet") is not None else "",
                     "etikett_source_exact": attrs.get("etikett") or "",
+                    "fastighetsbeteckning_candidate": format_fastighetsbeteckning_candidate(attrs),
                     "omradesnummer_source": attrs.get("omradesnummer") if attrs.get("omradesnummer") is not None else "",
                     "samjelittera_source": attrs.get("samjelittera") or "",
                     "manual_min_karta_check": "NOT_CHECKED",

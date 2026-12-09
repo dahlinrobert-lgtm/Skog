@@ -40,7 +40,7 @@ class PrepareNationalHarvestEventsTests(unittest.TestCase):
                 "latest_complete_state": {"canonical_sha256": "abc"},
             }), encoding="utf-8")
             features = [
-                {"id": "1", "properties": {"Kommunnr": 2580, "Beteckn": "A", "secret": "drop"},
+                {"id": "1", "properties": {"Kommunnr": 2580, "Beteckn": "A", "Avvdatum": "2024-06-01", "secret": "drop"},
                  "geometry": {"type": "Polygon", "coordinates": []}},
                 {"id": "2", "properties": {"Kommunnr": "2582", "Beteckn": "B"},
                  "geometry": {"type": "MultiPolygon", "coordinates": []}},
@@ -60,6 +60,7 @@ class PrepareNationalHarvestEventsTests(unittest.TestCase):
             self.assertEqual(result["selected_polygon_counts"], {"2580": 1, "2582": 1})
             self.assertEqual(result["event_count"], 2)
             self.assertNotIn("secret", result["geojson"]["features"][0]["properties"])
+            self.assertEqual(result["geojson"]["features"][0]["properties"]["Avvdatum"], "2024-06-01")
             self.assertFalse(result["archive_modified"])
             self.assertEqual(result["azure_writes"], 0)
 

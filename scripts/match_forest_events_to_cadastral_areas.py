@@ -422,6 +422,7 @@ def match_event_features(
                 "source": parcel["source"],
                 "objektidentitet": parcel.get("objektidentitet"),
                 "objekttyp": parcel.get("objekttyp"),
+                "source_attributes": dict(parcel.get("source_attributes") or {}),
             })
 
         unique_references = sorted({item["registerenhetsreferens"] for item in matches})
