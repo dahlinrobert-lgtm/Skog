@@ -358,7 +358,7 @@ def run_spatial_pilot(review_report_output: Path | None = None) -> dict[str, Any
             review_report = build_review_report(match_report, events)
             review_report_output.parent.mkdir(parents=True, exist_ok=True)
             review_report_output.write_text(
-                json.dumps(review_report, ensure_ascii=False, indent=2, sort_keys=True) + "\\n",
+                json.dumps(review_report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
                 encoding="utf-8",
             )
         phase = "aggregate_report_validation"
