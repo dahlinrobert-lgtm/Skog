@@ -35,7 +35,7 @@ Nya enhetstester täcker:
 - att katalogobjektets metadataendpoint används,
 - att proben inte anropar exportImage.
 
-GitHub Actions kör befintlig probe-testsvit när ändringen når main. Ingen livekörning av den nya endpointen är ännu verifierad.
+GitHub Actions kör probe-testsviten både på pull_request och push för relevanta filer. Ingen livekörning av den nya endpointen är ännu verifierad.
 
 ## Förväntade utfall och tolkning
 
