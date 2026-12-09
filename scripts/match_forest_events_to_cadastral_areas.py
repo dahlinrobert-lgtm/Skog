@@ -20,7 +20,7 @@ from typing import Any
 
 from pyproj import Transformer
 from shapely.geometry import shape
-from shapely.ops import transform
+from shapely.ops import transform, unary_union
 from shapely.strtree import STRtree
 
 from scripts.audit_lantmateriet_fastighetsindelning_geometry import decode_gpkg_geometry
@@ -284,6 +284,55 @@ def _project_event_geometry(geometry, transformer):
     return projected
 
 
+def calculate_property_area_distribution(
+    event_geometry,
+    intersections_by_reference: dict[str, list[Any]],
+) -> dict[str, Any]:
+    """Measure unique event area intersecting each reference without changing sources.
+
+    Each property's intersection pieces are unioned only in-memory for measurement.
+    Different property unions are deliberately not forced to be mutually exclusive:
+    overlapping cadastral source polygons can therefore produce shares summing above
+    100 percent, which is reported explicitly rather than normalized away.
+    """
+    event_area = float(event_geometry.area)
+    if event_area <= 0:
+        raise ValueError("event geometry must have positive area")
+    property_geometries = {
+        reference: unary_union(geometries)
+        for reference, geometries in intersections_by_reference.items()
+        if geometries
+    }
+    property_rows = []
+    for reference, geometry in sorted(property_geometries.items()):
+        area = float(geometry.area)
+        property_rows.append({
+            "registerenhetsreferens": reference,
+            "unique_intersection_area_m2": round(area, 3),
+            "event_area_share_pct": round(area / event_area * 100, 3),
+        })
+    all_candidate_union = (
+        unary_union(list(property_geometries.values()))
+        if property_geometries else None
+    )
+    covered_area = float(all_candidate_union.area) if all_candidate_union is not None else 0.0
+    sum_property_area = sum(float(g.area) for g in property_geometries.values())
+    overlap_excess = max(0.0, sum_property_area - covered_area)
+    outside_area = max(0.0, event_area - covered_area)
+    return {
+        "method": "in_memory_union_of_intersections_per_register_reference",
+        "event_area_m2": round(event_area, 3),
+        "property_shares": property_rows,
+        "eligible_candidate_union_area_m2": round(covered_area, 3),
+        "eligible_candidate_union_share_pct": round(covered_area / event_area * 100, 3),
+        "outside_eligible_candidate_union_area_m2": round(outside_area, 3),
+        "outside_eligible_candidate_union_share_pct": round(outside_area / event_area * 100, 3),
+        "cross_reference_overlap_excess_area_m2": round(overlap_excess, 3),
+        "property_shares_may_sum_above_100_pct": overlap_excess > 0.0005,
+        "is_probability_or_legal_allocation": False,
+    }
+
+
 def match_event_features(
     events: list[dict[str, Any]],
     parcel_records: list[dict[str, Any]],
@@ -320,6 +369,7 @@ def match_event_features(
             if tree is not None else []
         )
         matches = []
+        intersections_by_reference: dict[str, list[Any]] = {}
         excluded = Counter()
         boundary_touch_count = 0
         subthreshold_overlap_count = 0
@@ -341,8 +391,12 @@ def match_event_features(
                 continue
             event_area = float(event_geometry.area)
             parcel_area = float(parcel_geometry.area)
+            reference = str(parcel["registerenhetsreferens"])
+            intersections_by_reference.setdefault(reference, []).append(
+                event_geometry.intersection(parcel_geometry)
+            )
             matches.append({
-                "registerenhetsreferens": str(parcel["registerenhetsreferens"]),
+                "registerenhetsreferens": reference,
                 "intersection_area_m2": round(intersection_area, 3),
                 "event_overlap_pct": round(intersection_area / event_area * 100, 3),
                 "parcel_overlap_pct": round(intersection_area / parcel_area * 100, 3),
@@ -393,6 +447,9 @@ def match_event_features(
             "status": status,
             "unique_property_reference_count": len(unique_references),
             "property_candidates": property_candidates,
+            "area_distribution": calculate_property_area_distribution(
+                event_geometry, intersections_by_reference
+            ),
             "matches": sorted_matches,
             "excluded_semantic_intersections": dict(sorted(excluded.items())),
             "boundary_touch_count": boundary_touch_count,
@@ -431,7 +488,8 @@ def match_event_features(
             "Only conventional fastighetsområde polygons with a non-empty registerenhetsreferens are eligible.",
             "Samfälligheter, 3D, fishery, outrett, missing-reference and unclassified features are not assigned automatically.",
             "Multiple property references are retained and flagged for review; no winner is selected.",
-            "Each source polygon is reported separately; geometries are never unioned or deduplicated.",
+            "Source polygons remain unchanged; in-memory unions of event intersections are used only to measure unique area per register reference.",
+            "Different register references may overlap; property area shares can sum above 100 percent and are not normalized.",
             "The area threshold is a configurable analysis parameter, not an official cadastral tolerance.",
             "Input event GeoJSON is interpreted in its declared CRS; RFC 7946 GeoJSON normally uses EPSG:4326."
         ],
