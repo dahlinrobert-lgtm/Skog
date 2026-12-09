@@ -2515,3 +2515,15 @@ Säkerhetsräknare: en källfeaturefråga, två STAC item-sökningar; noll asset
 - Källhänvisning, dataset/version/hämtningstid, metod och tröskel ska kunna spåras. Myndigheten har inte därmed godkänt Skogskolls beräkning.
 - Fastighetssökrutan i skogskoll/index.html är en UI-platshållare, inte en fungerande sökning. OAPIF/Fastighetsindelning Direkt saknar separat verifierad ändamålsprövning, behörighet och systemkonto. LM2026/171968 gäller endast Fastighetsindelning Nedladdning, vektor.
 - Ingen kundintegration eller OAPIF-datahämtning får aktiveras före rättighetsbeslut och verifierad serverbaserad integration. Nästa steg är verklig read-only matchningspilot, OAPIF-ansökan och därefter serveradapter/UI enligt skogskoll/docs/PROPERTY_SEARCH_INTEGRATION.md.
+
+
+## 2026-12-09 – SLU NFI: alternativa satellitkällor när årsvisa ortofoton saknas
+
+Användaren saknar behörighet till Lantmäteriets avgiftsbelagda Ortofoto Visning Årsvisa WMS. Fortsatt SLU-granskning ska därför inte vara beroende av den tjänsten.
+
+- **Landsat Collection 2 Level-2 (USGS):** ytreflektans globalt från 1982, 30 m upplösning. USGS anger att Landsat-data från USGS-arkivet saknar användnings- och distributionsbegränsningar. Lämpligt huvudspår för samtliga historiska år i NFI-kohorten, men endast på bestånds-/landskapsnivå.
+- **Sentinel-2 (Copernicus):** Level-2A från juli 2015 och framåt i Europa; 10 m synliga/NIR-band. Lämpligt komplement för 2016 och 2019.
+- **Saccess (Lantmäteriet):** årliga rikstäckande dataset från 2007, 10–30 m. Kräver konto för beställning. EULA medger eget/internt bruk men begränsar tillgängliggörande till tredje part utan skriftligt medgivande. Ska inte användas i kundvisning eller distribueras utan rättighetskontroll.
+- **Ortofoto Visning Årsvisa:** avgiftsbelagd WMS, användaren saknar behörighet; inte aktuell källa.
+
+En provyta med 7 m radie är cirka 154 m². Sentinel-2 10 m-pixel och Landsat 30 m-pixel är för grova för säker provyteklassificering. Använd bilder endast som kontextuell, oberoende evidens om förändring i omgivande bestånd. Ingen scen har ännu valts eller bildtolkats; källstatus är därför planerad/ej verifierad för dessa konkreta kandidater.
