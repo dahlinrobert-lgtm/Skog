@@ -1,7 +1,7 @@
 # Skogsstyrelsen ImageServer – metadata för rasterkatalogobjekt
 
 **Datum:** 2026-12-09  
-**Status:** Implementerad probe på separat branch; liveanrop till objektens metadataresurs ännu inte verifierat.
+**Status:** PR #1184 mergad; live metadata-probe genomförd och artifact verifierat. Se resultat nedan.
 
 ## Bakgrund
 
@@ -35,7 +35,22 @@ Nya enhetstester täcker:
 - att katalogobjektets metadataendpoint används,
 - att proben inte anropar exportImage.
 
-GitHub Actions kör probe-testsviten både på pull_request och push för relevanta filer. Ingen livekörning av den nya endpointen är ännu verifierad.
+GitHub Actions kör probe-testsviten både på pull_request och push för relevanta filer. PR-körning #18 genomförde både enhetstester och live metadatahämtning med success.
+
+## Liveutfall 2026-12-09
+
+PR [#1184](https://github.com/dahlinrobert-lgtm/Skog/pull/1184) mergades 2026-12-09 17:45:48 UTC (merge commit `a8524add8f3e8a1607a78a27e3a5f7ad1ba06ab5`). GitHub Actions [körning #18](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48363922773) avslutades `completed/success`; enhetstester, livehämtning och artifact-uppladdning passerade.
+
+Artifact [sentinel-sks-imageserver-metadata](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48363922773/artifacts/16313819099), ID `16313819099`:
+- ZIP: 4 595 byte; SHA-256 `a7ab9e93a0a0d5306541ff696b47a575ea90989cc70f8940fc18b97a5091f777`.
+- JSON: 30 371 byte; SHA-256 `766a6a803736267ea3958edb6e94c8073bae6b8330a74480610acb6b5876ed86`.
+- Kataloginventering: 22 objekt, komplett enligt katalogantalet.
+- Objektmetadata: 22/22 HTTP 200, `text/xml`, parserstatus `ok`; XML-rot `metadata`; storlek 7 583–7 598 byte.
+- `Source_Information`: 0 detekterade noder av 22. Inga `mosaic_index`- eller acquisition-date-värden kunde extraheras via denna nodbaserade probe.
+
+Detta är ett negativt resultat för den specifika nodsökningen, inte bevis för att `.dim`-metadata eller källbildsproveniens saknas. Proben sparade inte full XML och rapporten ger därför inte en komplett inventering av andra XML-element eller attribut. För att gå vidare behövs metadata-only export/schema från Skogsstyrelsen eller en separat, uttryckligt godkänd undersökning av metadataformatet.
+
+Säkerhetsgränsen hölls: inga rasterpixlar, exportbilder, `identify`, `getSamples`, rasterfiler, Azure-skrivningar eller kundpubliceringar.
 
 ## Förväntade utfall och tolkning
 
