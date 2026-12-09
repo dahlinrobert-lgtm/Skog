@@ -1,3 +1,14 @@
+## 2026-12-09 – Retrospektiv Sentinel-2 L2A: diagnostikfix #1193 mergad
+
+- PR [#1193](https://github.com/dahlinrobert-lgtm/Skog/pull/1193) mergades 2026-12-09 18:43:54 UTC. Merge commit: `d44e1b69fec47fb983d2e176cf3aead7171e530a`.
+- Samtliga tre PR-kontroller avslutades `completed/success`: Sentinel retrospective L2A metadata-only pilot [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48376936995), Snapshot storage tests [#1012](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48376937211), Customer UI tests [#1404](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48376936965).
+- Ändringen lägger till sanerad diagnostik för ogiltiga STAC JSON-svar (HTTP-status, Content-Type, svarsstorlek, svarskroppens SHA-256 och sidnummer; ingen rå svarskropp loggas), regressionstest för HTML/ogiltigt JSON och Shapely 2-transform-API.
+- Livekörning #2 [#48375677775](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48375677775) kvarstår som `completed/failure`, `JSONDecodeError`; inget rapportartifact skapades. Exakt upstream-orsak är ännu inte verifierad.
+- **Nästa konkreta steg:** kör manuellt workflowet på `main` med `confirm_metadata_only=true`. Granska därefter körningslogg och rapportartifact. Den här miljön kan läsa GitHub Actions men saknar funktion för att starta `workflow_dispatch`; assistenten har inte startat någon ny livekörning.
+- Metadata-only-gränsen kvarstår: inga assets, rasterpixlar, quicklooks, Azure-writes, arkivändringar eller kundpublicering. Pixel-/assetåtkomst kräver separat uttryckligt godkännande.
+
+---
+
 ## 2026-12-09 – Retrospektiv Sentinel-2 L2A pilot: körning #2 misslyckades, diagnostikfix under arbete
 
 - Manuell workflow-dispatch [körning #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48375677775) på `main` commit `792b1747337e9339916810fc43ded17893773a29` avslutades `completed/failure`. Jobbet `offline-tests` passerade; `metadata-probe` misslyckades i steget `Run retrospective Sentinel-2 L2A metadata-only inventory`. Rapportvalidering och artifact-uppladdning hoppades över; inget rapport-artifact skapades.
