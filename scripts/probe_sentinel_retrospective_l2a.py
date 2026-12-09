@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import random
 import statistics
 from datetime import date, datetime, time, timedelta, timezone
@@ -27,8 +28,10 @@ from shapely.ops import unary_union
 from scripts.build_sentinel_reference_cohort import build_report
 from scripts.completed_snapshot_store import read_latest_completed_archive
 
-STAC_SEARCH = "https://stac.dataspace.copernicus.eu/v1/search"
+STAC_API_BASE = os.environ.get("COPERNICUS_STAC_API_BASE_URL", "https://stac.opensearch.dataspace.copernicus.eu/v1").rstrip("/")
+STAC_SEARCH = f"{STAC_API_BASE}/search"
 COLLECTION = "sentinel-2-l2a"
+APPROVED_STAC_HOSTS = {"stac.opensearch.dataspace.copernicus.eu", "stac.dataspace.copernicus.eu"}
 TIMEOUT = (15, 60)
 MAX_HTTP_RETRIES = 3
 MAX_RETRY_DELAY_SECONDS = 60
@@ -155,6 +158,39 @@ def _request(session: requests.Session, method: str, url: str, body: dict[str, A
     raise RuntimeError("unreachable retry state")
 
 
+def _decode_json_response(response: requests.Response, context: str) -> dict[str, Any]:
+    try:
+        payload = response.json()
+    except ValueError as exc:
+        response_content = getattr(response, "content", b"")
+        if isinstance(response_content, str):
+            response_content = response_content.encode("utf-8", errors="replace")
+        if not isinstance(response_content, bytes):
+            response_content = b""
+        content_type = str(response.headers.get("Content-Type", "unknown"))[:120]
+        body_digest = hashlib.sha256(response_content).hexdigest()
+        raise RuntimeError(f"{context} JSON decode failed (HTTP {response.status_code}, content_type={content_type}, response_bytes={len(response_content)}, body_sha256={body_digest})") from exc
+    if not isinstance(payload, dict):
+        raise RuntimeError(f"{context} returned a non-object JSON document")
+    return payload
+
+
+def catalogue_preflight(session: requests.Session) -> dict[str, Any]:
+    """Read only the STAC landing page and target Collection before Item Search."""
+    parsed = urlsplit(STAC_API_BASE)
+    if parsed.scheme != "https" or parsed.hostname not in APPROVED_STAC_HOSTS or parsed.path not in {"", "/v1"}:
+        raise RuntimeError("STAC API base URL is outside the approved Copernicus endpoints")
+    landing = _request(session, "GET", f"{STAC_API_BASE}/", None)
+    landing_json = _decode_json_response(landing, "STAC landing page")
+    if not isinstance(landing_json.get("stac_version"), str) or not isinstance(landing_json.get("links"), list):
+        raise RuntimeError("STAC landing page has invalid Catalog structure")
+    collection = _request(session, "GET", f"{STAC_API_BASE}/collections/{COLLECTION}", None)
+    collection_json = _decode_json_response(collection, "STAC collection metadata")
+    if collection_json.get("id") != COLLECTION:
+        raise RuntimeError("STAC collection metadata ID does not match the requested collection")
+    return {"api_base": STAC_API_BASE, "catalogue_id": landing_json.get("id"), "stac_version": landing_json.get("stac_version"), "collection_id": collection_json.get("id"), "status": "ok"}
+
+
 def _coverage(event_geometry_json: dict[str, Any], item_geometry_json: Any) -> dict[str, Any]:
     unavailable = {
         "status": "unavailable", "event_polygon_coverage_percent": None,
@@ -271,22 +307,8 @@ def search_event(session: requests.Session, geometry: dict[str, Any], anchor: da
         if pages >= MAX_PAGES_PER_QUERY:
             raise RuntimeError("STAC pagination cap reached; inventory completeness is unknown")
         response = _request(session, method, url, next_body if method == "POST" else None)
-        try:
-            payload = response.json()
-        except ValueError as exc:
-            response_content = getattr(response, "content", b"")
-            if isinstance(response_content, str):
-                response_content = response_content.encode("utf-8", errors="replace")
-            if not isinstance(response_content, bytes):
-                response_content = b""
-            content_type = str(response.headers.get("Content-Type", "unknown"))[:120]
-            body_digest = hashlib.sha256(response_content).hexdigest()
-            raise RuntimeError(
-                "STAC response JSON decode failed "
-                f"(HTTP {response.status_code}, content_type={content_type}, "
-                f"response_bytes={len(response_content)}, body_sha256={body_digest}, page={pages + 1})"
-            ) from exc
-        if not isinstance(payload, dict) or not isinstance(payload.get("features"), list):
+        payload = _decode_json_response(response, f"STAC Item Search page {pages + 1}")
+        if not isinstance(payload.get("features"), list):
             raise RuntimeError("STAC response has invalid FeatureCollection structure")
         pages += 1
         for item in payload["features"]:
@@ -301,7 +323,7 @@ def search_event(session: requests.Session, geometry: dict[str, Any], anchor: da
             raise RuntimeError("STAC next link has no href")
         next_url = urljoin(response.url, href)
         parsed = urlsplit(next_url)
-        if parsed.scheme != "https" or parsed.hostname != "stac.dataspace.copernicus.eu":
+        if parsed.scheme != "https" or parsed.hostname not in APPROVED_STAC_HOSTS:
             raise RuntimeError("STAC pagination link outside approved catalogue host")
         if next_url in seen:
             raise RuntimeError("STAC pagination loop detected")
@@ -371,6 +393,9 @@ def search_event(session: requests.Session, geometry: dict[str, Any], anchor: da
 
 
 def build_pilot_report(data_dir: Path, session: requests.Session | None = None) -> dict[str, Any]:
+    client = session or requests.Session()
+    client.headers.update({"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json"})
+    stac_preflight = catalogue_preflight(client)
     latest_path = data_dir / "completed_latest.json"
     snapshots_dir = data_dir / "snapshots"
     compact_latest = json.loads(latest_path.read_text(encoding="utf-8"))
@@ -387,8 +412,6 @@ def build_pilot_report(data_dir: Path, session: requests.Session | None = None) 
         raise RuntimeError("completed-harvest candidate inventory is incomplete")
     features_by_id = {_feature_id(feature): feature for feature in archive_collection.get("features", [])}
     sample = select_representative_sample(base_report["candidate_records"])
-    client = session or requests.Session()
-    client.headers.update({"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json"})
     events = []
     for record in sample:
         source_id = str(record["source_record_id"])
@@ -437,6 +460,7 @@ def build_pilot_report(data_dir: Path, session: requests.Session | None = None) 
         },
         "stac": {
             "endpoint": STAC_SEARCH,
+            "catalogue_preflight": stac_preflight,
             "collection": COLLECTION,
             "metadata_only": True,
             "assets_excluded_from_response": True,
