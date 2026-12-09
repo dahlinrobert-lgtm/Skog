@@ -1,8 +1,10 @@
 # Privat topologisk fastighetsgranskning – Luleå och Boden
 
-**Status 2026-12-09:** Implementation prepared on branch
-`feat/cadastre-private-topology-review-export`. Not yet merged, CI not yet verified,
-and no new Lantmäteriet download or Azure delivery has been run.
+**Status 2026-12-09:** Merged to `main` in PR #1197, merge commit
+`64ea49b62f39bb006c7fc1422d53119aa49a7fa2`. The PR GeoPackage validation CI
+passed, including the new private-export tests. The post-merge main-push CI runs
+were still in progress at the time of this update. No manual Lantmäteriet
+download or Azure delivery has been run.
 
 ## Syfte och avgränsning
 
