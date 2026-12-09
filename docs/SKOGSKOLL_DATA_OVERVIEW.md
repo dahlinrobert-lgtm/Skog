@@ -6112,4 +6112,4 @@ Detta är endast katalogmetadata. En årsvis mosaikpost bevisar inte acquisition
 
 En exportväg är under implementation för att skapa en privat CSV av de 37 diffusa händelsefallen i Luleå/Boden-piloten. CSV:n behåller exakta källattribut (`etikett`, `kommunkod`, `trakt`, `block`, `enhet`) samt registerreferens och featureproveniens. `registerenhetsreferens` är inte en fastighetsbeteckning; ingen parser eller normalisering görs. Leverans är planerad till den privata Azure-containern `lantmateriet-fastighetsdata`, create-only och med readback. Ingen rå identifierare ska publiceras i GitHub-artifacts eller loggar.
 
-PR/CI och faktisk körning återstår. Inga nya källdata har laddats ned och ingen export har levererats. Se `docs/CADASTRE_PRIVATE_TOPOLOGY_REVIEW_EXPORT.md`.
+PR #1197 är mergad i `main` (merge-commit `64ea49b62f39bb006c7fc1422d53119aa49a7fa2`) och PR-CI:s GeoPackage-validering passerade inklusive det nya exporttestet. Ingen manuell källdatainhämtning eller privat export har ännu körts. CSV:n är alltså inte skapad eller levererad. Se `docs/CADASTRE_PRIVATE_TOPOLOGY_REVIEW_EXPORT.md`.
