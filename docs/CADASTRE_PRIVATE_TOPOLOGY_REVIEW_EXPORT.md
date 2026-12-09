@@ -1,10 +1,18 @@
 # Privat topologisk fastighetsgranskning – Luleå och Boden
 
 **Status 2026-12-09:** Merged to `main` in PR #1197, merge commit
-`64ea49b62f39bb006c7fc1422d53119aa49a7fa2`. The PR GeoPackage validation CI
-passed, including the new private-export tests. The post-merge main-push CI runs
-were still in progress at the time of this update. No manual Lantmäteriet
-download or Azure delivery has been run.
+`64ea49b62f39bb006c7fc1422d53119aa49a7fa2`. The manual `workflow_dispatch`
+run [48391939683](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48391939683)
+completed successfully from `main`. Spatial matching reported `complete` for
+1,631 events and selected 37 diffuse events for private topology review. The
+private CSV and manifest were published to Azure container
+`lantmateriet-fastighetsdata` using delivery ID
+`cadastre-review-run-48391939683`. CSV size: 35,964 bytes; SHA-256:
+`eb108a5d2372c9a9e430507fcd3bcafcaead21cd6f687f72217afd4650f06e9b`.
+The workflow reported no list, overwrite, or delete operations and removed its
+local private output directory. No GitHub Actions artifact was created. The
+CSV has not yet been manually reviewed in Lantmäteriet Min karta; its source
+attributes are not legally verified property designations.
 
 ## Syfte och avgränsning
 
