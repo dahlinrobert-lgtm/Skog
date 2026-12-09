@@ -1,0 +1,57 @@
+name: Sentinel CDSE STAC search diagnostics
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_cdse_stac_search.py"
+      - "tests/test_probe_cdse_stac_search.py"
+      - ".github/workflows/sentinel-stac-search-diagnostics.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_only:
+        description: "Run the bounded metadata-only CDSE STAC search diagnostics"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-stac-search-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "requests>=2.31,<3"
+      - run: python -m unittest discover -s tests -p 'test_probe_cdse_stac_search.py' -v
+
+  live-diagnostic:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "requests>=2.31,<3"
+      - name: Run bounded metadata-only STAC search diagnostics
+        run: |
+          python -m scripts.probe_cdse_stac_search \
+            --output "sentinel-cdse-stac-search-diagnostic.json"
+      - name: Upload sanitized diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-cdse-stac-search-diagnostic
+          path: sentinel-cdse-stac-search-diagnostic.json
+          if-no-files-found: error
+          retention-days: 14

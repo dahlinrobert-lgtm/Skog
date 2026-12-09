@@ -1,3 +1,12 @@
+## 2026-12-09 – Sentinel STAC-diagnostik: metadata-only avgränsning
+
+- Den retrospektiva 12-polygonpiloten använder fortsatt endast STAC-metadata och geometrier. Körning #11 [48399909856](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48399909856) stoppades fail-closed när Item Search returnerade HTML i stället för JSON; inget fullständigt inventeringsunderlag finns.
+- En separat diagnostik-PR jämför en liten bbox-/datumfråga via annonserad POST Search och canonical GET Search. Den samlar endast sanerade svarsfingeravtryck och räknare, inte item payloads eller assetlänkar.
+- Diagnostiken är ännu inte livekörd. Den kan därför inte användas som belägg för att Copernicus POST eller GET fungerar.
+- Säkerhetsgräns: inga assets, rasterpixlar, quicklooks, arkivändringar, Azure-writes eller kundpubliceringar. Eventuell senare pixelpilot kräver separat beslut och rättighetsbedömning.
+
+---
+
 ## 2026-12-09 – Sentinel STAC: migrering till nya OpenSearch-backend under verifiering
 
 - Aktuell main före ändringen: `3492cd8304fd1cff896fd59792f5cc2f04fb8a3a`; körning #6 [48393408512](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48393408512) misslyckades på första POST-sidan med HTTP 200, `text/html; charset=utf-8`, 247 bytes. Inga assets/raster/quicklooks, Azure-writes, arkivändringar eller kundpubliceringar gjordes.
