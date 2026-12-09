@@ -1,3 +1,13 @@
+## 2026-12-09 – Sentinel CDSE STAC live-diagnostik: POST och GET fungerar
+
+- Live-diagnostik [48411111827](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827) lyckades och rapportartifact [16336993222](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827/artifacts/16336993222) skapades.
+- Både annonserad POST Search och canonical GET Search returnerade HTTP 200, `application/geo+json` och STAC FeatureCollection med ett objekt i en begränsad Sentinel-2 L2A-fråga för juni 2024 och bbox [18,63,19,64].
+- Detta visar att båda sökmetoderna fungerar för den avgränsade frågan. Det är ännu inte ett bevis på att den större 12-polygonpiloten eller fullständig pagination fungerar.
+- Diagnostiken hämtade inte assets eller raster, följde inga redirects och sparade inte råa payloads eller assetlänkar. Ingen arkivändring, Azure-write eller kundpublicering.
+- Nästa steg är en separat körning av 12-polygon metadata-only-piloten med granskning av samtliga resultat och pagination. Pixel-/assetåtkomst kräver separat beslut.
+
+---
+
 ## 2026-12-09 – Sentinel CDSE STAC-diagnostik mergad
 
 - PR [#1203](https://github.com/dahlinrobert-lgtm/Skog/pull/1203) är mergad i main (merge commit `41ab14fd69fa85b1a41a3f0917db0661fb3b27d3`).
