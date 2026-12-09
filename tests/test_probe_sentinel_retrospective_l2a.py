@@ -187,11 +187,11 @@ class RetrospectiveSentinelMetadataTests(unittest.TestCase):
                 raise RuntimeError("STAC Item Search page 1 JSON decode failed (HTTP 200, content_type=text/html)")
             return {"status": "no_items", "collection": COLLECTION, "pages": 1, "item_count": 0, "items": []}
 
-        with patch.object(pilot, "catalogue_preflight", return_value={"status": "ok"}), \\
-             patch.object(pilot, "read_latest_completed_archive", return_value=fake_archive), \\
-             patch.object(pilot, "build_report", return_value=fake_base), \\
-             patch.object(Path, "read_text", return_value="{}"), \\
-             patch.object(Path, "read_bytes", return_value=b"archive"), \\
+        with patch.object(pilot, "catalogue_preflight", return_value={"status": "ok"}), \
+             patch.object(pilot, "read_latest_completed_archive", return_value=fake_archive), \
+             patch.object(pilot, "build_report", return_value=fake_base), \
+             patch.object(Path, "read_text", return_value="{}"), \
+             patch.object(Path, "read_bytes", return_value=b"archive"), \
              patch.object(pilot, "search_event", side_effect=fake_search):
             report = pilot.build_pilot_report(Path("unused-data"))
 
