@@ -413,15 +413,28 @@ def build_pilot_report(data_dir: Path, session: requests.Session | None = None) 
     features_by_id = {_feature_id(feature): feature for feature in archive_collection.get("features", [])}
     sample = select_representative_sample(base_report["candidate_records"])
     events = []
-    for record in sample:
+    failed_events = 0
+    for sample_index, record in enumerate(sample, start=1):
         source_id = str(record["source_record_id"])
         feature = features_by_id.get(source_id)
         if not isinstance(feature, dict) or not isinstance(feature.get("geometry"), dict):
             raise RuntimeError("selected record has no matching source polygon")
         anchor = _reported_date(record["reported_date_local"])
         start, end = _event_date_window(anchor)
-        inventory = search_event(client, feature["geometry"], anchor)
+        try:
+            inventory = search_event(client, feature["geometry"], anchor)
+        except Exception as exc:
+            failed_events += 1
+            inventory = {
+                "status": "query_failed",
+                "collection": COLLECTION,
+                "pages": 0,
+                "item_count": None,
+                "error_type": type(exc).__name__,
+                "error_message": str(exc)[:600],
+            }
         events.append({
+            "sample_index": sample_index,
             "event_key": canonical_sha256([source_id, record["geometry_sha256"]]),
             "reported_date_local": record["reported_date_local"],
             "reported_date_utc": record["reported_date_utc"],
@@ -433,9 +446,10 @@ def build_pilot_report(data_dir: Path, session: requests.Session | None = None) 
             "search_window_utc": {"start": start, "end": end},
             "inventory": inventory,
         })
+    report_status = "complete" if failed_events == 0 else "partial"
     return {
         "schema_version": 1,
-        "status": "complete",
+        "status": report_status,
         "generated_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "source": {
             "kind": "completed_harvest_snapshot",
