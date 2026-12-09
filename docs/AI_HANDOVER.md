@@ -1,3 +1,16 @@
+## 2026-12-09 – Cadastre: PR #1188 mergad, exkluderade och subtröskelöverlapp verifierade
+
+- PR [#1188](https://github.com/dahlinrobert-lgtm/Skog/pull/1188) mergades 2026-12-09 18:29:42 UTC. Merge commit: `f2d35cc6f8943fdf372435273c88051b00f96b60`.
+- PR:en lade till ett syntetiskt regressionstest som verifierar att semantiskt exkluderade skärningar och skärningar under analysgränsen inte ingår i unionen av kvalificerade fastighetskandidater.
+- Dokumentationen förtydligar att area utanför den kvalificerade kandidatunionen kan bestå av geometriska luckor, skärningar under tröskeln och semantiskt exkluderade objekt. Den får därför inte beskrivas som säkert oregistrerad mark.
+- Ingen produktionsberäkningslogik ändrades. Testet använder enbart syntetiska geometrier; inga källdata, arkiv eller kunddata lästes eller ändrades.
+- PR-kontrollerna passerade: [Snapshot storage tests #1008](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48374059071) och [Lantmäteriet GeoPackage validation tests #171](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48374059223), båda `completed/success`.
+- Post-merge-kontrollen på merge-commit passerade: [Snapshot storage tests #1009](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48374486752), `completed/success`. Jobbet körde `python -m unittest discover -s tests -v` efter installation av testberoenden.
+- **Status:** PR #1188 är integrerad i `main`; regressionstest och post-merge snapshot-test är gröna. Ingen produktionslogik, källgeometri, beständig data eller kundvisning ändrades.
+- **Nästa steg:** fortsätt den separata read-only geometriska granskningen enligt `docs/CADASTRE_SPATIAL_REVIEW_ANALYSIS_2026-12-09.md`. Prioritera de diffusa kandidatfallen och fallen med fler källfeatures. Behåll neutral redovisning och gör inga automatiska juridiska fastighetsval.
+
+---
+
 ## 2026-12-09 – Separat retrospektiv Sentinel-2 L2A metadata-pilot skapad
 
 - Ny separat implementation på branch `feat/sentinel-retrospective-l2a-metadata-pilot`: `scripts/probe_sentinel_retrospective_l2a.py`, offline-regressionstester och gated workflow `.github/workflows/sentinel-retrospective-l2a-metadata-pilot.yml`.
