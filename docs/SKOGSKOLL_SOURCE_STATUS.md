@@ -6,6 +6,20 @@
 - Rotorsaken verifierad i `scripts/cadastre_spatial_matching_pilot.py`: `run_spatial_pilot(review_report_output=...)` och rapportbyggaren stöder redan filsökvägen, men `main()` registrerade inte flaggan i `argparse` och försökte dessutom läsa `args.review_report_output`.
 - Korrigering med regressionstest för CLI-flaggan förbereds på separat branch `fix/cadastre-review-report-cli-argument-20261209`. Ingen ny livekörning har startats. Alla tidigare godkännanden gäller fortfarande; ny körning får göras först efter att fixen är mergad och CI verifierad.
 - **Nästa steg:** genomför PR-granskning och CI för CLI-fixen. Efter merge startas en ny manuell körning med de tre redan godkända inputs-värdena. Verifiera först att spatialanalysen och pseudonymiseringsrapporten är kompletta innan artifact eller detaljanalys används.
+## 2026-12-09 – SLU NFI spatial review: row-level reproduction complete
+
+The original SLU workbook was reattached and the previously recorded 56-plot selection was reproduced. The 10 km cohort around 63.74646°N, 19.66455°E contains 56 plots (11 within 5 km; nearest 3,786.417 m), from inventory years 2008, 2009, 2010, 2016 and 2019. Source workbook: 43,892 rows / 47 columns; SHA-256 `862d13f26b868e3b32504f0f714f369018e700e54b245fcd2e16c80640316294`.
+
+The read-only completed-harvest geometry checkpoint from workflow run [#48346898926](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48346898926), artifact [16306511483](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48346898926/artifacts/16306511483), contains 1,631 valid polygon geometries. Its checkpoint time is `2026-12-08T22:57:54.070825Z`.
+
+Recomputed in EPSG:3006:
+- 16 centre-point intersections; 0 multiple centre matches.
+- 12 centre hits at least 7 m inside polygon boundaries; 4 within 7 m of a boundary.
+- 2 additional radius-only candidates, at 1.615 m and 4.326 m.
+- 38 of the 56 plots have no candidate within the tested 7 m rule; this does not establish that no harvest occurred.
+- Temporal ordering for the 16 centre hits: 7 `Avvdatum` before and 9 after `Inventory_Date`. Two of the seven earlier cases have `KallaDatum=Uppgift saknas`.
+
+The row-level workbook is a local restricted review output and is not stored in the public repository because it contains exact plot coordinates and identifiers. The public review note contains aggregate results and provenance only. No independent ground-truth status is assigned, no customer view is changed, and the SLU sample is not used to estimate harvested area or prevalence.
 
 ---
 
