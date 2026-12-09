@@ -425,7 +425,7 @@ def build_pilot_report(data_dir: Path, session: requests.Session | None = None) 
             inventory = search_event(client, feature["geometry"], anchor)
         except Exception as exc:
             failed_events += 1
-            inventory = {
+            failure = {
                 "status": "query_failed",
                 "collection": COLLECTION,
                 "pages": 0,
@@ -433,6 +433,9 @@ def build_pilot_report(data_dir: Path, session: requests.Session | None = None) 
                 "error_type": type(exc).__name__,
                 "error_message": str(exc)[:600],
             }
+            if isinstance(exc, RuntimeError) and "JSON decode failed (" in str(exc):
+                failure["response_diagnostics"] = str(exc)[:600]
+            inventory = failure
         events.append({
             "sample_index": sample_index,
             "event_key": canonical_sha256([source_id, record["geometry_sha256"]]),
