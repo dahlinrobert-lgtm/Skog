@@ -52,7 +52,7 @@ class StacSearchDiagnosticTests(unittest.TestCase):
         report = run_diagnostic(client)
         self.assertEqual(report["status"], "search_variants_unresolved")
         for row in report["probes"]:
-            self.assertEqual(row["content_type"], "application/json")
+            self.assertEqual(row["content_type"], "text/html; charset=utf-8")
             self.assertNotIn("content", row)
             self.assertNotIn("features", row)
 
