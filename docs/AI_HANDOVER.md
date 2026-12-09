@@ -1,3 +1,13 @@
+## 2026-12-09 – Cadastre: separat pseudonymiserad granskningsrapport under utveckling
+
+- PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) lägger till eventnivårapport för `multiple_matches_review`, `unmatched` och separat `subthreshold_overlap_only`.
+- Rapportdesign och säkerhetsgränser: [CADASTRE_SPATIAL_REVIEW_REPORT.md](CADASTRE_SPATIAL_REVIEW_REPORT.md). Run-scopade HMAC-pseudonymer används för händelser och fastighetskandidater; nyckeln sparas inte. Käll-ID:n, registerenhetsreferenser, FID, asset-URL:er och geometrier ska inte ingå.
+- Eftersom repot är publikt är artifact-uppladdning avstängd som standard och kräver en tredje separat workflow-bekräftelse. Retention är tre dagar. Pseudonymisering är inte anonymisering.
+- Rapporten bevarar featurevisa areor; summeringar är uttryckligen inte union. Inga juridiska fastighetsval, geometriändringar, Azure-writes eller kundpubliceringar görs.
+- **Status:** PR under CI; ingen ny Lantmäteriet-körning har startats. Efter merge behöver manuell workflow-dispatch göras med de två befintliga bekräftelserna. Artifact kräver dessutom separat uttryckligt godkännande.
+
+---
+
 ## 2026-12-09 – Cadastre spatial matching pilot #6: Luleå och Boden genomförd
 
 - Manuell [Cadastre spatial matching pilot #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48338759252) kördes via `workflow_dispatch` på `main` commit `9b31c8b58948764e37d9340aaad5755f2fdacaa0` (PR #1166:s merge-commit) och avslutades `completed/success`. Jobbet `spatial-match` passerade checkout, Python 3.12, installation av pinnade geospatiala beroenden och `Run bounded ephemeral spatial matching`.
