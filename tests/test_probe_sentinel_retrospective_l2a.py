@@ -200,6 +200,7 @@ class RetrospectiveSentinelMetadataTests(unittest.TestCase):
         failed = [row for row in report["events"] if row["inventory"]["status"] == "query_failed"]
         self.assertEqual(len(failed), 1)
         self.assertEqual(failed[0]["inventory"]["error_type"], "RuntimeError")
+        self.assertIn("response_diagnostics", failed[0]["inventory"])
         self.assertEqual(report["safety"]["asset_requests"], 0)
         self.assertFalse(report["safety"]["archive_modified"])
 
