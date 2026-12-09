@@ -1,3 +1,15 @@
+## 2026-12-09 – Retrospektiv Sentinel-2 L2A: körning #4 bekräftar HTML-svar från STAC
+
+- Manuell körning [#4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48389592430), på main commit `079936a5675ebe1fe1d87fc440010e1f243444f0`, avslutades `completed/failure`. `offline-tests` passerade; `metadata-probe` misslyckades på första STAC-sidan och inget artifact skapades.
+- Ny diagnostik verifierar HTTP 200 med `Content-Type: text/html; charset=utf-8`, 247 bytes, sidnummer 1 och svarskroppens SHA-256 `fe880b94a80bcec272f415579ad0c6c3b4739746448c0520fd354a3946f300d6`. Rå HTML-kropp loggas inte.
+- Detta är inte ett normalt STAC FeatureCollection-svar. Orsaken i HTML-innehållet är inte känd. Endpoint och POST-mönster överensstämmer med Copernicus officiella STAC-dokumentation; dokumentationen anger POST JSON till `https://stac.dataspace.copernicus.eu/v1/search` och CQL2 JSON som rekommenderat POST-format. Källa: [Copernicus STAC documentation](https://documentation.dataspace.copernicus.eu/APIs/STAC.html).
+- Nästa isolerade kontroll är att skicka explicita `Accept: application/geo+json, application/json` och `Content-Type: application/json` headers, och köra en separat collection-metadata smoke test mot `/v1/collections/sentinel-2-l2a` före polygonfrågorna. Collection-proben hämtar enbart katalogmetadata, aldrig Item-assets eller raster.
+- Detta är en diagnostisk hypotesprövning; ännu inte verifierat att headers förklarar HTML-svaret. Fortsatt fail-closed vid HTML/ogiltigt JSON.
+- Säkerhetsräknare i körning #4: asset_requests=0, raster_downloads=0, quicklook_requests=0, archive_modified=false, azure_writes=0, customer_publication=false.
+- Pixel-/assetåtkomst är fortsatt separat och kräver uttryckligt godkännande.
+
+---
+
 ## 2026-12-09 – Retrospektiv Sentinel-2 L2A: diagnostikfix #1193 mergad
 
 - PR [#1193](https://github.com/dahlinrobert-lgtm/Skog/pull/1193) mergades 2026-12-09 18:43:54 UTC. Merge commit: `d44e1b69fec47fb983d2e176cf3aead7171e530a`.

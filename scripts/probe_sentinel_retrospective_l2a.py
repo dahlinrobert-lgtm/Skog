@@ -132,9 +132,15 @@ def _retry_delay(response: requests.Response, retry_index: int) -> float:
 
 
 def _request(session: requests.Session, method: str, url: str, body: dict[str, Any] | None) -> requests.Response:
+    headers = {
+        "Accept": "application/geo+json, application/json",
+        "User-Agent": USER_AGENT,
+    }
+    if method.upper() == "POST":
+        headers["Content-Type"] = "application/json"
     for attempt in range(MAX_HTTP_RETRIES + 1):
         response = session.request(
-            method, url, json=body, timeout=TIMEOUT, allow_redirects=False
+            method, url, json=body, headers=headers, timeout=TIMEOUT, allow_redirects=False
         )
         if response.is_redirect:
             raise RuntimeError("STAC redirect rejected")
