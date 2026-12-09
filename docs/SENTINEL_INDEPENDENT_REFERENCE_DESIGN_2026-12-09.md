@@ -165,3 +165,20 @@ Källor kontrollerade 2026-12-09:
 - Lantmäteriet, Villkor och avgifter: https://www.lantmateriet.se/sv/geodata/vara-produkter/Villkor-och-avgifter/
 - SLU, Våra data – Ytdata 2007–2025: https://www.slu.se/om-slu/organisation/institutioner/skoglig-resurshushallning/miljoanalys/riksskogstaxeringen/vara-data/
 - SLU, Policy för tillgång till data från Riksskogstaxeringen, 2023-06-14: https://www.slu.se/globalassets/slu.se/om-slu/organisation/institutioner/skoglig-resurshushallning/riksskogstaxeringen/dokument/dokument/policy_utlamnande_0621_sve.pdf
+
+
+### 2.6 SLU Ytdata – faktisk metadata- och variabelgranskning (2026-12-09)
+
+SLU:s separata datasetbeskrivning *NFI data for calibration* har granskats. Den anger:
+- CC0 1.0.
+- Tillfälliga Riksskogstaxeringsprovytor på skogsmark med fältdata från 2007–2025.
+- Plot ID, position i SWEREF 99 TM och inventeringsdatum.
+- Navigation till teoretisk position skedde till och med 2023 med handhållen Garmin-GPS; från 2024 används Emlid RS3 RTK GNSS med angiven noggrannhet 2–5 cm.
+- Variablerna beskriver bland annat land use class, antal trädskikt, beståndshöjd, beståndsålder, bonitet, mognadsklass, täthet, luckighet, volym per trädslag, grundyta, diameter, stamantal, markfuktighet, jordart/textur/djup och fält-/bottenskiktsvegetation.
+- Gränsprovytor (mellan bestånd eller markanvändningsklasser) ingår inte. Datasetet får inte användas för skattning av totaler eller medelvärden för geografiska områden.
+
+**Metodkonsekvens:** datat är relevant och oberoende fältreferens för beståndstillstånd/struktur och kan ge negativa kontroller när en plats inventerats före och efter ett relevant tidsfönster utan indikation på beståndsomvandling. Däremot innehåller den dokumenterade variabellistan ingen direkt avverkningshändelseklass eller avverkningsdatum. Ett enstaka tillståndsvärde är inte facit för utförd avverkning och två besök måste granskas med hänsyn till provytans storlek, inventeringsmetod, positioneringsnoggrannhet och förändring mellan besöksår.
+
+Själva XLSX-filen kunde inte hämtas via webbläsarkällan; variabelgranskningen bygger därför på SLU:s officiella tvåsidiga datasetbeskrivning, inte på en egen data-/radinspektion. Ingen XLSX-rådata har laddats ned eller lagrats i repot.
+
+Källa: https://www.slu.se/globalassets/slu.se/om-slu/organisation/institutioner/skoglig-resurshushallning/riksskogstaxeringen/dokument/dokument/info-data-for-calibration.pdf
