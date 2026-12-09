@@ -1,3 +1,35 @@
+## 2026-12-09 – Sentinel: SLU Ytdata variabler verifierade, flygbildstäckning per plats återstår
+
+- Officiell SLU-datasetbeskrivning *NFI data for calibration* (2 sidor) har granskats. Den anger CC0 1.0, tillfälliga Riksskogstaxeringsprovytor 2007–2025, SWEREF 99 TM-position och inventeringsdatum. Variablerna beskriver skogs-/beståndstillstånd (bl.a. trädskikt, höjd, ålder, täthet, volym, mark och vegetation), inte explicit avverkningshändelse eller avverkningsdatum.
+- Datasetet är därför relevant fältbaserad valideringsdata för skogstillstånd och potentiellt negativa kontroller, men inte ensamt positivt facit för utförd avverkning. Gränsprovytor ingår inte och datasetet får inte användas för geografiska totaler/medelvärden. Positioneringsmetod ändrades: Garmin till 2023; RTK GNSS 2–5 cm från 2024 enligt SLU-dokumentet.
+- XLSX-filen gick inte att läsa via webbläsarkällan; variabelgenomgången baseras på SLU:s officiella beskrivning, inte egen radinspektion.
+- GeoLex öppnades men tjänsten visade ingen karta för ett förvalt område. Inga exakta flygbildsdatum eller bild-ID har därför verifierats för Gräsmyr. Geolex-kontroll är fortfarande öppen och kräver platsvis interaktiv kontroll.
+- Nästa steg: kontrollera om SLU:s fältvariabler och inventeringsår kan ge oberoende stabilitetskontroller efter variabel-/radinspektion; fortsätt därefter med GeoLex för bildår och bild-ID i Gräsmyr och Nordmaling. Lås inte pilotområdet eller kalla några kontroller negativa innan dessa två plats-/datatester är gjorda.
+
+
+---
+
+## 2026-12-09 – Sentinel oberoende referenskällor: extern källkontroll fördjupad
+
+- Lantmäteriets flygfotografering: cirka en tredjedel av Sverige fotograferas årligen; landsbygd/skog uppdateras normalt vart 4–6 år med cirka 37 cm/pixel. Det innebär att bildserier kan ge högupplöst oberoende visuell evidens men ofta bara ett intervall mellan sista oförändrade och första förändrade bild. GeoLex visar historiska bildpunkter, årsintervall, bild-ID och detaljmetadata; beställning av flygbilder sker via Geodatasupport, inte direkt i GeoLex.
+- Lantmäteriets produktskillnad: `Ortofoto historiska Visning` innehåller historiska ortofoton från 1949–2005, är uttryckligen avgiftsfri och CC0 enligt Geotorget, men API/WMS-behörighet måste beställas på konto. Den hjälper främst för äldre bakgrund/stabilitetskontroll och inte direkt för Sentinel-2-perioden 2015–2026. `Ortofoto Visning Årsvisa` har enligt Geotorgets produktkatalog avgift och omfattar årsvisa produkter från 2006; detta är en möjlig tidsmässigt relevant källa men dess avgiftsnivå och villkor för kommersiell vidareförädling/kundvisning måste kontrolleras för den valda användningen. CC0 för historisk visning får inte ärvas till andra ortofotoprodukter.
+- Lantmäteriets allmänna användningsvillkor skiljer uttryckligen mellan kommersiell slutanvändning och kommersiell vidareförädling/spridning; avgiftsbelagda grunddata kan inte göras tillgängliga för externa användare utan rätt kategori/avtal. Det är produkt- och användningsspecifikt, inte avgjort av enbart teknisk WMS-åtkomst.
+- SLU Riksskogstaxeringen har ett offentligt dataset `Ytdata 2007–2025` från tillfälliga provytor, uttryckligen framtaget som valideringsdata för fjärranalys. SLU:s policy 2023-06-14 säger att exakta koordinater för tillfälliga provytor kan lämnas till alla användare och att en stor delmängd är fritt nedladdningsbar; vissa känsliga fält är undantagna. Detta är den mest lovande direkt tillgängliga första fältkällan, men variablernas semantik, observationsår, skogshändelseinformation, koordinatnoggrannhet och datasetvillkor måste granskas innan den blir avverkningsfacit.
+- Exakta koordinater för permanenta provytor är sekretesskyddade. Störda koordinater kan avvika upp till 800 meter och är därmed inte tillräckliga för Sentinel-pixel-/polygonetiketter. Exakta permanenta koordinater lämnas normalt inte till privata företag; särskilda forsknings-/miljöövervakningsprojekt kan ansöka och kan kräva avtal som förbjuder vidare spridning.
+- **Pilotområde:** föreslå Gräsmyr med ett utvidgat pilotfönster, inte enbart den ursprungliga 10 km-kandidatradien, eftersom befintlig Sentinel-kandidatram kommer från Gräsmyr 10 km. Detta håller datakopplingen praktisk och möjliggör oberoende urval, men urvalet får inte förankras i modellens utfall. Kommun 2401/Nordmaling är en möjlig alternativ avgränsning om SLU:s tillfälliga provytedata eller flygbildstäckningen är bättre där; faktisk täckning är inte kontrollerad ännu. Pilotvalet är preliminärt, ingen geometri eller bildbeställning har gjorts.
+- **Nästa genomförande:** först granska metadata för det öppna SLU Ytdata 2007–2025 datasetet (endast datasetbeskrivning/variabellista, utan att sprida eller lagra känsliga koordinater i publik repo); parallellt använd GeoLex visuellt för att inventera exakta bildår/bild-ID över Gräsmyr. Be om skriftlig bekräftelse från Lantmäteriet om Årsvisa ortofoto-produkten och användningen för intern referensanalys kontra kundvisning. Ingen extern bild- eller fältdatahämtning och ingen prestandavalidering innan dessa villkor är dokumenterade.
+
+Källor kontrollerade 2026-12-09:
+- Lantmäteriet, Flygfotografering i Sverige: https://www.lantmateriet.se/sv/geodata/vara-produkter/produktsupport/Bildforsorjningsprogram/flygfotografering-i-sverige/
+- Lantmäteriet, GeoLex-guide: https://www.lantmateriet.se/sv/geotorget-produktstod/guider/hitta-flygbilder-och-ortofoton-i-geolex/
+- Geotorget, Ortofoto historiska Visning: https://geotorget.lantmateriet.se/geodataprodukter/ortofoto-historiska-visning-api
+- Geotorget, produktkatalog: https://geotorget.lantmateriet.se/geodataprodukter
+- Lantmäteriet, Villkor och avgifter: https://www.lantmateriet.se/sv/geodata/vara-produkter/Villkor-och-avgifter/
+- SLU, Våra data – Ytdata 2007–2025: https://www.slu.se/om-slu/organisation/institutioner/skoglig-resurshushallning/miljoanalys/riksskogstaxeringen/vara-data/
+- SLU, Policy för tillgång till data från Riksskogstaxeringen, 2023-06-14: https://www.slu.se/globalassets/slu.se/om-slu/organisation/institutioner/skoglig-resurshushallning/riksskogstaxeringen/dokument/dokument/policy_utlamnande_0621_sve.pdf
+
+---
+
 ## 2026-12-09 – PR #1164 mergad: Sentinel oberoende referensdata och negativa kontroller
 
 - PR [#1164](https://github.com/dahlinrobert-lgtm/Skog/pull/1164) mergades 2026-12-09 12:53:16 UTC. Merge commit: `26a0285c24cd9661b758fe83827f58f71c8bb4f3`. Fyra dokumentfiler ändrades, 182 additions och 0 deletions.
@@ -6732,3 +6764,43 @@ Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad för�
 - Fastighetssökruta finns som planerad UI-funktion i skogskoll/index.html, men är inte ansluten. skogskoll/docs/PROPERTY_SEARCH_INTEGRATION.md anger Fastighetsindelning Direkt/OAPIF som avsedd integrationsväg. Separat OAPIF-ändamålsprövning, behörighet/systemkonto och API-verifiering saknas. Bifallet LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och får inte användas som OAPIF-tillstånd.
 - Nästa steg: (1) slutför read-only spatialpilot för Luleå/Boden och granska aggregerade överlapp, (2) förbered/skicka separat OAPIF-ansökan som beskriver sökning, hämtning, användarvalt bevakningsområde, backend, molnlagring, retention, kundvisning och export, (3) efter godkännande verifiera systemkonto, collections/queryables, sökfält, pagination och CRS, (4) bygg serveradapter och därefter koppla sökrutan till kandidatlista, kartförhandsvisning och uttrycklig användarbekräftelse.
 - UI kan förberedas med en tydligt markerad inaktiv prototyp utan nätverksanrop eller skenbar sökfunktion. Ingen API-nyckel får exponeras i webbläsaren. Manuell GeoJSON-import och befintlig radiebevakning ska finnas kvar som alternativ.
+
+
+### 2.7 Lantmäteriets WMS-teknik – metod för exakt flygfototid (2026-12-09)
+
+Lantmäteriets tekniska beskrivning för Ortofoto Visning Årsvisa v1.8.0 specificerar årsvisa lager:
+- `Ortofoto_farg_YYYY` och `Ortofoto_IR_YYYY` för ortofotomosaiker per år från 2006 och framåt.
+- `Ortofoto_farg_fs_YYYY`, `Ortofoto_IR_fs_YYYY` (2010–2018) och `Ortofoto_fs_YYYY` (2019 och framåt) för flygbildssömmar. Sömlagren redovisar flygfototidpunktens UTC-offset (+01/+02).
+- WMS stöder GetCapabilities/GetMap och EPSG:3006. Detta gör en framtida coverage-inventering reproducerbar genom att jämföra sömlinjegeometrier med pilotpolygoner och läsa bild-/fototid från attribut/metadata. Det tekniska dokumentet anger inte att denna avgiftsbelagda tjänst får anropas utan behörighet; Geotorget anger avgift och att API-behörighet måste beställas.
+
+Lantmäteriets tekniska beskrivning för Historiska ortofoton visar även att mosaiker kan innehålla flygbilder från olika flygår. Referensår/filår representerar då huvuddelen av ytan; säkert flygår måste hämtas från flygbildssömmarnas lager. Därför får `ortho_reference_year` inte användas som exakt acquisition date.
+
+**Konsekvens för referensmodellen:** spara `orthophoto_reference_year`, `aerial_photo_year`, `aerial_photo_datetime_local` (om det går att få), `utc_offset_hours`, `seamline_geometry_source` och eventuell `image_id` separat. Använd aldrig mosaikens referensår som ersättning för de faktiska flygbildsdatumen.
+
+Källor:
+- Lantmäteriet, *Visning Årsvisa v1.8.0 – teknisk beskrivning*: https://www.lantmateriet.se/globalassets/geodata/geodatatjanster/ortofoto-visning-arsvisa-v1.8.0---teknisk-beskrivning.pdf
+- Lantmäteriet, *Historiska ortofoton Visning v1.0 – teknisk beskrivning*: https://www.lantmateriet.se/globalassets/geodata/geodataprodukter/flyg--och-satellitbilder/tb_ortofoto_historiska_visning_v1.0.pdf
+
+
+
+### 2.8 Korrigering efter kontroll av SLU:s aktuella datasida och Lantmäteriets regionala uppdateringsintervall (2026-12-09)
+
+Två tidigare slutsatser behöver nyanseras utifrån aktuella officiella webbsidor:
+
+**SLU Ytdata 2007–2025**
+- SLU:s aktuella datasida anger att datasetet nu omfattar 2007–2025 och uttryckligen har uppdaterats med antal trädskikt, indikator för full krontäckning, kronslutenhet, luckighet och **harvesting class**. Detta är mer lovande för Sentinel-referensarbetet än den äldre tvåsidiga PDF-beskrivningen, som endast beskriver fältdata 2007–2023 och saknar de nya tilläggen.
+- Den aktuella sidan beskriver fortfarande datat som valideringsdata för fjärranalys. Den nedladdningsbara XLSX-filen kunde inte hämtas i denna körning. Vi har därför ännu inte läst Read_me-fliken, variabeldefinitionen för `harvesting class`, eventuella kodvärden, observations-/händelseår eller hur klassen kopplas till inventeringsdatum och provytans geometri.
+- **Metodstatus ändras till kandidat för oberoende positiva/negativa fältetiketter, men inte verifierat facit.** Innan klassen används måste Read_me och faktiska poster granskas, inklusive definition, tidsfönster, positionering, klassningsmetod och om den beskriver avverkning på provytan eller en bredare omgivning. Ingen etikett får genereras från fältnamnet ensamt.
+
+**Lantmäteriets uppdateringsfrekvens**
+- Den aktuella produktbeskrivningen för Ortofoto Visning Årsvisa anger uppdateringsintervall 2–10 år beroende på plats, inte ett generellt 4–6-årsintervall. Den anger särskilt att ortofoton över områden längs Norrlandskusten tas fram vartannat år, växelvis före respektive efter lövsprickning, med 0,16 m upplösning.
+- Gräsmyr/Nordmaling ligger i kustnära Norrland. Detta gör området till en intressant pilotkandidat med potentiellt tätare bildtidsserie, men det är **inte bevis** för att just pilotpolygonen har ortofoton vartannat år. Faktiska bildår, täckning och sömlinjer måste fortfarande verifieras platsvis.
+- Ortofoto Visning Årsvisa är avgiftsbelagd, kräver licens och dess produktbeskrivning anger att användaren får titta på bilderna men inte bearbeta eller förändra dem. Det är en potentiell avgörande begränsning för pixel-/bildanalys och vidareförädling. Innan produkten kan användas som modellreferens måste Lantmäteriet skriftligen bekräfta om den tänkta manuella, interna referensgranskningen och eventuell derivation av etiketter/metadata är tillåten. Kundvisning/vidarespridning är en separat fråga.
+
+**Aktuell pilotbedömning:** behåll Gräsmyr/Nordmaling som *förstahandsområde att kontrollera*, inte som slutligt låst pilot. Om årsvisa ortofoton med faktisk täckning och tillåtna granskningsvillkor inte kan bekräftas ska alternativt pilotområde väljas utifrån faktisk flygbilds- och fältdataöverlappning, inte utifrån administrativ närhet.
+
+Källor:
+- SLU, Our data – Sample plot data 2007–2025 (aktuellt dataset och nya harvesting class-variabler): https://www.slu.se/en/about-slu/organisation/departments/forest-resource-management/miljoanalys/nfi/our-data/
+- SLU, äldre NFI data for calibration-beskrivning (2007–2023, variabellista): https://www.slu.se/globalassets/ew/org/centrb/rt/dokument/info-data-for-calibration.pdf
+- Geotorget, Ortofoto Visning Årsvisa v1.8 – produktbeskrivning, upplösning, licens och regional uppdateringsfrekvens: https://geotorget.lantmateriet.se/dokument/projects/ortofoto-visning-aarsvisa/released/1.8/
+- Lantmäteriet, GeoLex-guide (bildpunkter, årsintervall, bild-ID och detaljinformation): https://www.lantmateriet.se/sv/geotorget-produktstod/guider/hitta-flygbilder-och-ortofoton-i-geolex/
