@@ -1,3 +1,24 @@
+## 2026-12-09 – Sentinel oberoende referenskällor: extern källkontroll fördjupad
+
+- Lantmäteriets flygfotografering: cirka en tredjedel av Sverige fotograferas årligen; landsbygd/skog uppdateras normalt vart 4–6 år med cirka 37 cm/pixel. Det innebär att bildserier kan ge högupplöst oberoende visuell evidens men ofta bara ett intervall mellan sista oförändrade och första förändrade bild. GeoLex visar historiska bildpunkter, årsintervall, bild-ID och detaljmetadata; beställning av flygbilder sker via Geodatasupport, inte direkt i GeoLex.
+- Lantmäteriets produktskillnad: `Ortofoto historiska Visning` innehåller historiska ortofoton från 1949–2005, är uttryckligen avgiftsfri och CC0 enligt Geotorget, men API/WMS-behörighet måste beställas på konto. Den hjälper främst för äldre bakgrund/stabilitetskontroll och inte direkt för Sentinel-2-perioden 2015–2026. `Ortofoto Visning Årsvisa` har enligt Geotorgets produktkatalog avgift och omfattar årsvisa produkter från 2006; detta är en möjlig tidsmässigt relevant källa men dess avgiftsnivå och villkor för kommersiell vidareförädling/kundvisning måste kontrolleras för den valda användningen. CC0 för historisk visning får inte ärvas till andra ortofotoprodukter.
+- Lantmäteriets allmänna användningsvillkor skiljer uttryckligen mellan kommersiell slutanvändning och kommersiell vidareförädling/spridning; avgiftsbelagda grunddata kan inte göras tillgängliga för externa användare utan rätt kategori/avtal. Det är produkt- och användningsspecifikt, inte avgjort av enbart teknisk WMS-åtkomst.
+- SLU Riksskogstaxeringen har ett offentligt dataset `Ytdata 2007–2025` från tillfälliga provytor, uttryckligen framtaget som valideringsdata för fjärranalys. SLU:s policy 2023-06-14 säger att exakta koordinater för tillfälliga provytor kan lämnas till alla användare och att en stor delmängd är fritt nedladdningsbar; vissa känsliga fält är undantagna. Detta är den mest lovande direkt tillgängliga första fältkällan, men variablernas semantik, observationsår, skogshändelseinformation, koordinatnoggrannhet och datasetvillkor måste granskas innan den blir avverkningsfacit.
+- Exakta koordinater för permanenta provytor är sekretesskyddade. Störda koordinater kan avvika upp till 800 meter och är därmed inte tillräckliga för Sentinel-pixel-/polygonetiketter. Exakta permanenta koordinater lämnas normalt inte till privata företag; särskilda forsknings-/miljöövervakningsprojekt kan ansöka och kan kräva avtal som förbjuder vidare spridning.
+- **Pilotområde:** föreslå Gräsmyr med ett utvidgat pilotfönster, inte enbart den ursprungliga 10 km-kandidatradien, eftersom befintlig Sentinel-kandidatram kommer från Gräsmyr 10 km. Detta håller datakopplingen praktisk och möjliggör oberoende urval, men urvalet får inte förankras i modellens utfall. Kommun 2401/Nordmaling är en möjlig alternativ avgränsning om SLU:s tillfälliga provytedata eller flygbildstäckningen är bättre där; faktisk täckning är inte kontrollerad ännu. Pilotvalet är preliminärt, ingen geometri eller bildbeställning har gjorts.
+- **Nästa genomförande:** först granska metadata för det öppna SLU Ytdata 2007–2025 datasetet (endast datasetbeskrivning/variabellista, utan att sprida eller lagra känsliga koordinater i publik repo); parallellt använd GeoLex visuellt för att inventera exakta bildår/bild-ID över Gräsmyr. Be om skriftlig bekräftelse från Lantmäteriet om Årsvisa ortofoto-produkten och användningen för intern referensanalys kontra kundvisning. Ingen extern bild- eller fältdatahämtning och ingen prestandavalidering innan dessa villkor är dokumenterade.
+
+Källor kontrollerade 2026-12-09:
+- Lantmäteriet, Flygfotografering i Sverige: https://www.lantmateriet.se/sv/geodata/vara-produkter/produktsupport/Bildforsorjningsprogram/flygfotografering-i-sverige/
+- Lantmäteriet, GeoLex-guide: https://www.lantmateriet.se/sv/geotorget-produktstod/guider/hitta-flygbilder-och-ortofoton-i-geolex/
+- Geotorget, Ortofoto historiska Visning: https://geotorget.lantmateriet.se/geodataprodukter/ortofoto-historiska-visning-api
+- Geotorget, produktkatalog: https://geotorget.lantmateriet.se/geodataprodukter
+- Lantmäteriet, Villkor och avgifter: https://www.lantmateriet.se/sv/geodata/vara-produkter/Villkor-och-avgifter/
+- SLU, Våra data – Ytdata 2007–2025: https://www.slu.se/om-slu/organisation/institutioner/skoglig-resurshushallning/miljoanalys/riksskogstaxeringen/vara-data/
+- SLU, Policy för tillgång till data från Riksskogstaxeringen, 2023-06-14: https://www.slu.se/globalassets/slu.se/om-slu/organisation/institutioner/skoglig-resurshushallning/riksskogstaxeringen/dokument/dokument/policy_utlamnande_0621_sve.pdf
+
+---
+
 ## 2026-12-09 – Sentinel: oberoende referenskällor inventerade, åtkomst ej verifierad
 
 Metoddesign: [SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md](SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md).
