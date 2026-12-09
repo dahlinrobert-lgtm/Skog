@@ -1,0 +1,124 @@
+import unittest
+from datetime import date
+
+from shapely.geometry import Polygon, mapping
+
+from scripts.probe_sentinel_retrospective_l2a import (
+    COLLECTION,
+    _coverage,
+    _event_date_window,
+    search_event,
+    select_representative_sample,
+    stac_query_body,
+)
+
+
+def _record(record_id, day, area):
+    return {
+        "source_record_id": str(record_id),
+        "reported_date_local": day.isoformat(),
+        "reported_date_utc": f"{day.isoformat()}T00:00:00Z",
+        "area_ha": area,
+        "reference_tier": "source_unspecified",
+        "method_regime": "2022_plus_automated_detection",
+        "geometry_sha256": f"geometry-{record_id}",
+    }
+
+
+class FakeResponse:
+    def __init__(self, payload, url="https://stac.dataspace.copernicus.eu/v1/search"):
+        self._payload = payload
+        self.url = url
+        self.is_redirect = False
+        self.status_code = 200
+        self.headers = {}
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self._payload
+
+
+class FakeSession:
+    def __init__(self, payloads):
+        self.payloads = list(payloads)
+        self.headers = {}
+        self.calls = []
+
+    def request(self, method, url, **kwargs):
+        self.calls.append((method, url, kwargs))
+        return FakeResponse(self.payloads.pop(0), url)
+
+
+class RetrospectiveSentinelMetadataTests(unittest.TestCase):
+    def test_sample_is_deterministic_unique_and_spans_time_and_area(self):
+        rows = []
+        start = date(2018, 1, 1)
+        for index in range(120):
+            rows.append(_record(index, date.fromordinal(start.toordinal() + index * 20), (index % 17) + 0.5))
+        first = select_representative_sample(rows)
+        second = select_representative_sample(rows)
+        self.assertEqual([row["source_record_id"] for row in first],
+                         [row["source_record_id"] for row in second])
+        self.assertEqual(len(first), 12)
+        self.assertEqual(len({row["source_record_id"] for row in first}), 12)
+        self.assertEqual(len({row["reported_date_local"] for row in first}), 12)
+        self.assertGreater(len({row["area_ha"] for row in first}), 1)
+
+    def test_sample_rejects_insufficient_population(self):
+        with self.assertRaisesRegex(RuntimeError, "fewer than 12"):
+            select_representative_sample([_record(i, date(2020, 1, 1), 1.0) for i in range(11)])
+
+    def test_query_is_l2a_only_and_excludes_assets_and_links(self):
+        polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))
+        body = stac_query_body(polygon, date(2020, 6, 1))
+        self.assertEqual(body["collections"], [COLLECTION])
+        self.assertEqual(COLLECTION, "sentinel-2-l2a")
+        self.assertEqual(body["fields"]["exclude"], ["assets", "links"])
+        self.assertEqual(body["intersects"], polygon)
+        self.assertIn("2020-03-03T00:00:00Z", body["datetime"])
+        self.assertIn("2020-08-30T23:59:59Z", body["datetime"])
+
+    def test_search_records_metadata_and_never_retains_assets_or_geometry(self):
+        polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))
+        item = {
+            "type": "Feature",
+            "id": "S2A_TEST_ITEM",
+            "collection": COLLECTION,
+            "geometry": polygon,
+            "assets": {"B04": {"href": "https://example.invalid/raster.tif"}},
+            "properties": {
+                "datetime": "2020-06-01T10:20:30Z",
+                "platform": "sentinel-2a",
+                "eo:cloud_cover": 12.5,
+                "s2:mgrs_tile": "34VDR",
+                "processing:level": "L2A",
+                "processing:version": "05.00",
+            },
+        }
+        session = FakeSession([{"type": "FeatureCollection", "features": [item], "links": []}])
+        result = search_event(session, polygon, date(2020, 6, 1))
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["item_count"], 1)
+        self.assertEqual(result["unique_acquisition_date_count"], 1)
+        self.assertEqual(result["items"][0]["item_id"], "S2A_TEST_ITEM")
+        self.assertEqual(result["items"][0]["cloud_cover_scene_percent"], 12.5)
+        self.assertEqual(result["items"][0]["processing_level"], "L2A")
+        self.assertNotIn("assets", result["items"][0])
+        self.assertNotIn("geometry", result["items"][0])
+        self.assertEqual(result["items"][0]["status"], "measured")
+        self.assertEqual(result["items"][0]["event_polygon_coverage_percent"], 100.0)
+        self.assertEqual(session.calls[0][0], "POST")
+        self.assertEqual(session.calls[0][2]["allow_redirects"], False)
+        self.assertEqual(session.calls[0][2]["json"]["fields"]["exclude"], ["assets", "links"])
+
+    def test_footprint_geometry_unavailable_is_not_zero_coverage(self):
+        polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))
+        result = _coverage(polygon, None)
+        self.assertEqual(result["status"], "unavailable")
+        self.assertIsNone(result["event_polygon_coverage_percent"])
+
+
+if __name__ == "__main__":
+    unittest.main()
