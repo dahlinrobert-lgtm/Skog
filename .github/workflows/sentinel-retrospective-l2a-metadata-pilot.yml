@@ -5,7 +5,6 @@ on:
     paths:
       - "scripts/probe_sentinel_retrospective_l2a.py"
       - "tests/test_probe_sentinel_retrospective_l2a.py"
-      - "tests/test_probe_sentinel_retrospective_l2a.py"
       - "scripts/build_sentinel_reference_cohort.py"
       - "scripts/completed_snapshot_store.py"
       - ".github/workflows/sentinel-retrospective-l2a-metadata-pilot.yml"
