@@ -21,7 +21,7 @@ class FakeResponse:
 
 class FakeSession:
     def __init__(self, search_payload=None):
-        self.search_payload = search_payload or {"type": "FeatureCollection", "features": [], "links": []}
+        self.search_payload = {"type": "FeatureCollection", "features": [], "links": []} if search_payload is False else search_payload
         self.calls = []
 
     def request(self, method, url, **kwargs):
