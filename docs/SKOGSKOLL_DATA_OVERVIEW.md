@@ -1,3 +1,13 @@
+## 2026-12-10 – Sentinel L2A Item Search: retry för HTTP 200 utan JSON
+
+PR [#1210](https://github.com/dahlinrobert-lgtm/Skog/pull/1210) är mergad i main med commit `2bb0e6d8af7d1901d9a7ad5515f3013fd5bd824c`. Item Search-funktionen återförsöker nu begränsat när servern returnerar HTTP 200 men svarskroppen inte kan JSON-avkodas. Endast JSON-dekodningsfel triggar retry; övriga HTTP-, redirect-, STAC-struktur- och pagineringsregler är oförändrade. Efter uttömda försök bevaras fail-closed-statusen `query_failed`.
+
+Tester täcker transient HTML följt av giltig STAC JSON och permanent HTML. Ett fel i testernas patchning av `sleep` rättades före merge genom att importera symbolen på modulnivå. PR-kontrollen före korrigeringen misslyckades av testtekniska skäl. Post-merge-kontrollerna Snapshot storage tests [48427852526](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48427852526) och Regional forest-change monitoring validation [48427852539](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48427852539) var ännu `in_progress` vid senaste kontroll.
+
+Detta ändrar inte metadata-only-avgränsningen. Inga assets, rasterpixlar, quicklooks, arkivskrivningar, Azure-writes eller kundpubliceringar tillåts. Ingen ny livepilot har körts efter merge. Nästa steg är att verifiera post-merge-CI och därefter köra den manuella 12-polygonpiloten med `confirm_metadata_only=true`, utan att ändra eller skriva över tidigare rapportartifact.
+
+---
+
 ## 2026-12-09 – Sentinel 12-polygonpilot: explicit partiellt utfall
 
 - PR [#1207](https://github.com/dahlinrobert-lgtm/Skog/pull/1207) är integrerad i `main` (merge-commit `4dcc24de8bcf54c2ae818e9a2acc776984d80821`). Rapporten behåller en post per vald polygon; misslyckade STAC-frågor får status `query_failed` och totalstatus `partial`. `complete` kräver att alla 12 frågor har giltigt avslut, inklusive `no_items`.

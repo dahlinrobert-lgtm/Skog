@@ -1,3 +1,15 @@
+## 2026-12-10 – Sentinel STAC JSON retry: PR #1210 mergad
+
+- PR [#1210](https://github.com/dahlinrobert-lgtm/Skog/pull/1210) är mergad i `main` med merge-commit `2bb0e6d8af7d1901d9a7ad5515f3013fd5bd824c`. Main verifierades på samma SHA.
+- Ändrade filer: `scripts/probe_sentinel_retrospective_l2a.py` och `tests/test_probe_sentinel_retrospective_l2a.py`.
+- Item Search återförsöker nu ett svar som ger HTTP 200 men inte kan JSON-avkodas, med befintligt begränsat retry-antal och backoff. Retry gäller endast JSON-dekodningsfel; HTTP-status-/redirecthantering, STAC-strukturvalidering och pagination behåller befintligt beteende. Efter uttömda försök kvarstår fail-closed `query_failed`.
+- Regressionstester täcker transient HTML följt av giltig FeatureCollection samt permanent HTML efter samtliga försök. Under PR-verifieringen upptäcktes dessutom att testernas patchning av `sleep` inte kunde nå en lokalt importerad symbol; importen flyttades till modulnivå och den korrigerade ändringen mergades.
+- PR-kontrollen före korrigeringen misslyckades på de två testerna på grund av detta patchningsfel. Den slutliga PR-head var `4dced673e5e82f79339c58cb8ae761b118062cd7`; merge-committen är verifierad. Post-merge-kontrollerna [Snapshot storage tests #48427852526](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48427852526) och [Regional forest-change monitoring validation #48427852539](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48427852539) var `in_progress` vid dokumentationstillfället. De ska inte räknas som godkända förrän de avslutats med success.
+- Metadata-only-gränsen är oförändrad: inga assets, rasterpixlar, quicklooks, arkivskrivningar, Azure-writes eller kundpubliceringar. Ingen ny livepilot har körts efter ändringen.
+- **Nästa konkreta steg:** följ upp de två post-merge-kontrollerna. När de är gröna, starta den manuella 12-polygon metadata-only-piloten på `main` med `confirm_metadata_only=true` och granska rapportens alla 12 poster, statusar, pagination och säkerhetsräknare.
+
+---
+
 ## 2026-12-09 – Sentinel 12-polygon metadata pilot: PR #1207 mergad, post-merge CI grön
 
 - PR [#1207](https://github.com/dahlinrobert-lgtm/Skog/pull/1207) mergades i `main` med merge-commit `4dcc24de8bcf54c2ae818e9a2acc776984d80821`; ändrade filer: workflowvalidering, pilotimplementation och regressionstester.

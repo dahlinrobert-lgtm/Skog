@@ -1,3 +1,14 @@
+## 2026-12-10 – Sentinel STAC: HTTP 200 utan JSON – retryfix mergad
+
+- PR [#1210](https://github.com/dahlinrobert-lgtm/Skog/pull/1210) är integrerad i `main`, merge-commit `2bb0e6d8af7d1901d9a7ad5515f3013fd5bd824c`.
+- Item Search gör begränsade återförsök när HTTP 200-svaret inte går att JSON-avkoda. Endast JSON-dekodningsfel återförsöks; befintlig hantering av HTTP-fel, redirects, STAC-struktur och pagination ändras inte. Uttömda försök ger fortsatt `query_failed`.
+- Regressionstester finns för både transient HTML följt av giltig STAC JSON och permanent HTML. Ett patchningsfel i testernas mockning av `sleep` rättades före merge genom modulnivåimport.
+- PR-kontrollen misslyckades före den sista patchningskorrigeringen. Post-merge-kontrollerna Snapshot storage tests [48427852526](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48427852526) och Regional forest-change monitoring validation [48427852539](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48427852539) var fortfarande pågående vid senaste kontroll; resultat är ännu inte verifierade.
+- Ingen ny liveinventering har körts. Metadata-only gäller fortsatt: inga assets/raster/quicklooks, arkiv- eller Azure-skrivningar eller kundpublicering.
+- **Nästa steg:** verifiera gröna post-merge-kontroller och kör därefter en manuellt bekräftad metadata-only-pilot.
+
+---
+
 ## 2026-12-09 – Sentinel 12-polygon metadata pilot: partiell rapportering mergad
 
 - PR [#1207](https://github.com/dahlinrobert-lgtm/Skog/pull/1207) är mergad i `main`, merge-commit `4dcc24de8bcf54c2ae818e9a2acc776984d80821`.
