@@ -1,3 +1,15 @@
+## 2026-12-09 – PR #1164 mergad: Sentinel oberoende referensdata och negativa kontroller
+
+- PR [#1164](https://github.com/dahlinrobert-lgtm/Skog/pull/1164) mergades 2026-12-09 12:53:16 UTC. Merge commit: `26a0285c24cd9661b758fe83827f58f71c8bb4f3`. Fyra dokumentfiler ändrades, 182 additions och 0 deletions.
+- Ny metoddesign: [docs/SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md](SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md). Den dokumenterar oberoende källor, referensschema, etikettregler, negativa kontrollområden, blindad pilot, acceptanskriterier och säkerhetsspärrar.
+- Källstatus: Skogsstyrelsens utförda-avverkningar används endast som kandidatram; Lantmäteriets flygbilder/ortofoton är primär kandidat för oberoende visuell granskning men faktiska bilddatum och användningsvillkor måste verifieras; SLU Riksskogstaxering är möjlig fältbaserad komplettering men objektvis åtkomst och spridningsvillkor är inte verifierade.
+- Negativa kontroller kräver positiv oberoende evidens för stabilitet. Frånvaro i avverkningslager eller snapshot får aldrig skapa negativ etikett. Osäkra fall klassas `indeterminate`.
+- Post-merge workflow för commit `26a0285c24cd9661b758fe83827f58f71c8bb4f3`: Customer UI tests run [#48306309969](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48306309969) var `in_progress` vid senaste kontrollen. Post-merge-verifiering är därför ännu inte avslutad.
+- Ingen datainsamling, raster-/assetåtkomst, Azure-write, ändring av befintligt arkiv eller modellprestandavalidering har utförts.
+- **Nästa steg:** invänta och kontrollera post-merge run #48306309969. Därefter verifiera Lantmäteriets bildtäckning/datum/rättigheter och SLU:s åtkomstvillkor för ett avgränsat pilotområde. Först därefter kan oberoende positiva referenser och negativa kontroller samlas in; prestandavalidering förblir spärrad tills kohorten är godkänd.
+
+---
+
 ## 2026-12-09 – Sentinel oberoende referensdesign framtagen (PR under granskning)
 
 - Ny metoddesign finns i [docs/SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md](SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md). Den skiljer kandidatram från oberoende facit och definierar positiva händelser, negativa stabilitetskontroller, annan förändring och indeterminate.
