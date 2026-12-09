@@ -1,3 +1,14 @@
+## 2026-12-09 – Sentinel oberoende referensdesign framtagen (PR under granskning)
+
+- Ny metoddesign finns i [docs/SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md](SENTINEL_INDEPENDENT_REFERENCE_DESIGN_2026-12-09.md). Den skiljer kandidatram från oberoende facit och definierar positiva händelser, negativa stabilitetskontroller, annan förändring och indeterminate.
+- Källbedömning: Skogsstyrelsens utförda-avverkningar är satellitbaserat vägledningslager och inte oberoende facit. Lantmäteriets flygbilder/ortofoton är primär kandidat för oberoende bildgranskning, men skogsmarkens uppdateringsintervall (normalt 4–6 år) innebär ofta endast ett tidsintervall. SLU Riksskogstaxeringen är potentiellt oberoende fältunderlag; objektvis georeferering, åtkomst och spridningsrätt är inte verifierade.
+- Designen föreslår en liten blindad pilot (20–30 positiva kandidater och lika många kontroller) först när bilddatum, källproveniens och användningsvillkor är bekräftade. Kontroller får inte skapas enbart från frånvaro i ett avverkningslager.
+- Ingen kod för referensinsamling, raster-/assetåtkomst, extern hämtning, Azure-write, arkivändring eller kundpublicering har införts. Audit #9 och originalarkiv är oförändrade.
+- Nästa steg: klarlägg Lantmäteriets flygbildstäckning/rättigheter och SLU:s möjliga fältdataåtkomst; därefter avgränsa pilotområde och referensurval. Modellprestandavalidering är fortsatt spärrad.
+
+
+---
+
 ## 2026-12-09 – Sentinel retrospective reference cohort audit #9 komplett; monitor snapshot PR #1162 mergad
 
 - Manuell [Sentinel retrospective reference cohort audit #9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48286888529) kördes via `workflow_dispatch` på main commit `0f5b9106c7fdcd2b2b86ccc2279ba9a7fc26ecc5` och avslutades `completed/success` 2026-12-09 11:01:30 UTC. Alla jobb-/stegstatusar gröna: offline regression tests, `Reconstruct and audit the completed-harvest reference inventory`, `Validate read-only report`, `Upload retrospective reference inventory`.
