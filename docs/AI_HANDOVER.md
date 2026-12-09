@@ -1,10 +1,15 @@
-## 2026-12-09 – Cadastre: separat pseudonymiserad granskningsrapport under utveckling
+## 2026-12-09 – Cadastre: PR #1171 mergad, detaljrapport redo för godkänd artifact-körning
 
-- PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) lägger till eventnivårapport för `multiple_matches_review`, `unmatched` och separat `subthreshold_overlap_only`.
-- Rapportdesign och säkerhetsgränser: [CADASTRE_SPATIAL_REVIEW_REPORT.md](CADASTRE_SPATIAL_REVIEW_REPORT.md). Run-scopade HMAC-pseudonymer används för händelser och fastighetskandidater; nyckeln sparas inte. Käll-ID:n, registerenhetsreferenser, FID, asset-URL:er och geometrier ska inte ingå.
-- Eftersom repot är publikt är artifact-uppladdning avstängd som standard och kräver en tredje separat workflow-bekräftelse. Retention är tre dagar. Pseudonymisering är inte anonymisering.
-- Rapporten bevarar featurevisa areor; summeringar är uttryckligen inte union. Inga juridiska fastighetsval, geometriändringar, Azure-writes eller kundpubliceringar görs.
-- **Status:** PR under CI; ingen ny Lantmäteriet-körning har startats. Efter merge behöver manuell workflow-dispatch göras med de två befintliga bekräftelserna. Artifact kräver dessutom separat uttryckligt godkännande.
+- PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) mergades i `main` 2026-12-09 15:58:26 UTC. Merge-commit: `68d69c584a423ecd3ccfc48c7c739adde186e2c5`.
+- Implementationen skapar en separat read-only eventnivårapport för `multiple_matches_review`, `unmatched` och separat `subthreshold_overlap_only`. Händelse- och fastighetskandidatnycklar pseudonymiseras med run-scopad HMAC; nyckeln sparas inte. Råa event-ID:n, registerenhetsreferenser, FID, asset-URL:er och geometrier ska inte ingå.
+- Featurevisa skärningsareor och andelar bevaras. Summerad featurearea är uttryckligen inte union och får inte tolkas som unik täckt yta. Ingen juridisk fastighetsbestämning, geometriändring, union, reparation, deduplicering, beständig matchningslagring, Azure-write eller kundpublicering sker.
+- Workflow `.github/workflows/cadastre-spatial-matching-pilot.yml` har tre separata inputs: `confirm_spatial_match=true`, `confirm_download=true` och `confirm_public_report_artifact=true`. Artifactnamn `cadastre-spatial-review-report`, retention 3 dagar, `if-no-files-found: error`. Den tredje bekräftelsen är nu uttryckligen godkänd av användaren 2026-12-09; eftersom repot är publikt är artifactet åtkomligt för andra. Pseudonymisering är inte anonymisering.
+- Post-merge-kontroller på merge-commit är verifierade: [Snapshot storage tests #994](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48343073567), [Customer UI tests #1355](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48343073631) och [Regional forest-change monitoring validation #752](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48343073669) avslutades samtliga `completed/success`.
+- Den tidigare cadastre-körningen [#6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48338759252) kördes före PR #1171:s merge och har inga artifacts. Den är inte detaljrapportkörningen.
+- **Status:** implementation mergad och post-merge-kontroller gröna. Användaren har godkänt publik artifact-uppladdning med tre dagars retention. Ny manuell `workflow_dispatch` återstår; ingen ny cadastre-körning eller artifact har startats/publicerats i denna dokumentationsuppdatering.
+- **Nästa steg:** starta cadastre-workflowen manuellt med samtliga tre inputs satta till true. Kontrollera efteråt att rapporten är komplett och innehåller 772 flerkandidatfall och 7 omatchade fall (subtröskelfallet separat), att statusantal stämmer och att inga förbjudna identifierare/URL:er/geometrier förekommer. Ladda därefter ned artifactet och genomför read-only-analysen.
+
+---
 
 ---
 
