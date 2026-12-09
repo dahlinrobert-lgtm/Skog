@@ -5959,3 +5959,18 @@ Säkerhet: 1 source feature query, 2 STAC item-search requests; 0 asset links fo
 - Föreslagen presentationsgräns är 1 m². Underliggande råa träffar under gränsen bevaras för spårbarhet och framtida omprövning. Tröskeln är inte en officiell gränstolerans och måste valideras före produktionslåsning.
 - Bevara källmyndighet, dataset/produkt, källversion/hämtningstid, ursprunglig featureproveniens, beräkningsmetod och använd tröskel. Andelar normaliseras inte till 100 %; överlapp mellan referenser ska inte döljas.
 - Lantmäteriet är fastighetskälla i denna integration. SCB ska endast refereras för data som faktiskt hämtats från SCB.
+
+
+## 2026-12-09 – SLU NFI: bildkällor och upplösningsgränser
+
+För den read-only-granskning av 56 SLU-provytor och 18 geometriska kandidater som dokumenteras i `docs/SLU_NFI_SPATIAL_REVIEW_2026-12-09.md` saknas användarbehörighet till Lantmäteriets avgiftsbelagda Ortofoto Visning Årsvisa WMS.
+
+Alternativ för fortsatt evidensinsamling:
+
+- USGS Landsat Collection 2 Level-2: global ytreflektans från 1982, 30 m. USGS anger inga begränsningar för användning eller distribution av data från USGS-arkivet.
+- Copernicus Sentinel-2: Level-2A från juli 2015, 10 m för relevanta synliga/NIR-band.
+- Lantmäteriet Saccess: årliga rikstäckande dataset från 2007, 10–30 m; beställning kräver konto och EULA begränsar normalt extern spridning utan skriftligt medgivande.
+
+En 7 m-radieprovytas area är cirka 154 m². Satellitpixlarna är större eller i samma storleksordning som provytan och kan inte användas för säker individuell provyteklassificering. De kan endast ge omgivande beståndskontext och tidsmässiga förändringsindikatorer. Exakta scener, molnförhållanden, snötäcke, skuggor och acquisition-datum måste kontrolleras innan bildtolkning.
+
+Ingen ny satellitdata har laddats ned eller lagrats i projektets arkiv i detta steg. Saccess-material får inte föras vidare till kundvisning utan separat rättighetsprövning.
