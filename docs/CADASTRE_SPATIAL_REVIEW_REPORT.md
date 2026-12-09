@@ -1,6 +1,6 @@
 # Cadastre spatial review report – Luleå och Boden
 
-**Status:** implementation proposed in PR #1171; not yet merged or live-verified.
+**Status:** implementation merged in PR #1171; live run not yet performed.
 
 ## Syfte
 

@@ -1,3 +1,9 @@
+## 2026-12-09 – Cadastre: pseudonymiserad detaljrapport mergad, livekörning återstår
+
+PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) är mergad i `main` som `68d69c584a423ecd3ccfc48c7c739adde186e2c5`. Tre PR-kontroller är verifierat gröna (Lantmäteriet GeoPackage tests, Snapshot storage tests och Customer UI tests). Post-merge-kontrollerna build, customer UI, regional monitor och snapshot tests var ännu `in_progress` vid dokumentuppdateringen. Ingen ny Lantmäteriet-körning har startats. Se [CADASTRE_SPATIAL_REVIEW_REPORT.md](CADASTRE_SPATIAL_REVIEW_REPORT.md) för rapportens fält, pseudonymisering och publiceringsspärr.
+
+---
+
 ## 2026-12-09 – Cadastre: pseudonymiserad detaljrapport för spatial granskning under utveckling
 
 PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) lägger till en separat rapport för flerkandidatfall, omatchade fall och separat subtröskelkontroll. Rapportens HMAC-pseudonymer är körningsspecifika; råa event-/fastighets-ID:n, FID, asset-URL:er och geometrier exkluderas. Källfeaturevisa skärningsmått bevaras utan union eller deduplicering. Artifact publiceras inte automatiskt eftersom repot är publikt; en tredje workflow-bekräftelse krävs och retention är tre dagar. Se [CADASTRE_SPATIAL_REVIEW_REPORT.md](CADASTRE_SPATIAL_REVIEW_REPORT.md). PR och tester är ännu inte verifierade som gröna och ingen ny livekörning har gjorts.
