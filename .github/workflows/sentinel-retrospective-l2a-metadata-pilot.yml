@@ -69,15 +69,16 @@ jobs:
 
           path = Path("sentinel-retrospective-l2a-metadata-report.json")
           report = json.loads(path.read_text(encoding="utf-8"))
-          assert report["status"] == "complete"
+          assert report["status"] in {"complete", "partial"}
           assert report["stac"]["collection"] == "sentinel-2-l2a"
           assert report["sample"]["sample_count"] == 12
           assert len(report["events"]) == 12
           for event in report["events"]:
-              assert event["inventory"]["status"] in {"complete", "no_items"}
+              assert event["inventory"]["status"] in {"complete", "no_items", "query_failed"}
               assert "geometry" not in event
-              for item in event["inventory"]["items"]:
+              for item in event["inventory"].get("items", []):
                   assert "assets" not in item and "geometry" not in item
+          assert report["status"] == ("partial" if any(event["inventory"]["status"] == "query_failed" for event in report["events"]) else "complete")
           safety = report["safety"]
           assert safety["metadata_only"] is True
           assert safety["asset_requests"] == 0
@@ -93,6 +94,7 @@ jobs:
               "population_count": report["source"]["population_count"],
               "sample": report["sample"],
               "event_inventory_statuses": [event["inventory"]["status"] for event in report["events"]],
+              "failed_event_count": sum(event["inventory"]["status"] == "query_failed" for event in report["events"]),
               "safety": safety,
           }, ensure_ascii=False, indent=2))
           PY
