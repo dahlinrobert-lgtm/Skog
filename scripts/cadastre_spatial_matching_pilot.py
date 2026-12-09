@@ -175,9 +175,11 @@ def validate_package_feature_records(
                 error_type="InvalidFeatureProvenance",
                 municipality_code=municipality_code,
             )
+        source_archive_sha256 = source.get("archive_sha256")
         if (
             source.get("package_municipality_code") != municipality_code
-            or source.get("archive_sha256") != archive_sha256
+            or not isinstance(source_archive_sha256, str)
+            or source_archive_sha256.lower() != archive_sha256.lower()
         ):
             raise SpatialPilotDiagnostic(
                 phase=f"{base_phase}:feature_provenance_mismatch",
