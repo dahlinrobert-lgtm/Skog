@@ -1,3 +1,15 @@
+## 2026-12-09 – Retrospective candidate cohort reconstructed; monitor snapshot PR #1162 merged
+
+Manual [Sentinel retrospective reference cohort audit #9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48286888529) ran via `workflow_dispatch` on main revision `0f5b9106c7fdcd2b2b86ccc2279ba9a7fc26ecc5`, completed successfully, and executed reconstruction, report validation and artifact upload. Artifact [16274966098](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48286888529/artifacts/16274966098) reports `candidate_inventory_complete`: 1,631 records, 1,631 valid polygons, 1,631 records with reported date and valid polygon, four Sentinel-2 image-pair groups, and 318 records with an image-pair reference. Reconstructed archive `completed_20261208T211512Z.geojson.gz`, SHA-256 `14b771dae792e92657fb5b613f67065488e29f8ff095754562f6181b6988166d`.
+
+Safety counters: read_only=true; external_requests=0; asset_requests=0; raster_downloads=0; archive_modified=false; azure_writes=0; customer_publication=false.
+
+This is a complete candidate inventory, not validated ground truth: 1,565 records are weak_satellite_derived_label, 64 source_unspecified, two potential_non_satellite_source_unverified, zero independent ground-truth records verified, and zero negative controls. No pixel or spatial/temporal validation was performed. Avvdatum is not exact change onset and image-pair records are not independent samples.
+
+Regional monitor #750 succeeded and updated snapshot PR [#1162](https://github.com/dahlinrobert-lgtm/Skog/pull/1162), merged 2026-12-09 11:08:30 UTC as `0b1a3a57ffd1efec882a67ca5c6cf2e8a969ae01`. The diff retains count=1,631, baseline=false, comparison_status=comparable, while removing large new_ids/missing_ids lists from completed_latest.json; notification_history.json snapshot_count_compared increased from 431 to 433. Do not equate this compacted comparison metadata with deletion of source archive history; audit #9 reconstructed the preserved archive independently.
+
+---
+
 ## 2026-12-08 – Completed archive reconstruction performance fix merged
 
 PR [#1159](https://github.com/dahlinrobert-lgtm/Skog/pull/1159) merged to main as `df6abf35f496ab74a0a288fd6162e8038af6a884`. The completed-archive reader now evaluates structurally valid candidates newest-first and reconstructs each candidate's declared base chain until it finds the newest reconstructable archive. In the normal case, only the newest candidate chain is reconstructed; broken late delta chains fall back to the previous valid archive. A regression test covers two broken late deltas followed by a valid chain.
