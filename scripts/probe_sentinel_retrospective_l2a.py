@@ -16,6 +16,7 @@ import statistics
 from datetime import date, datetime, time, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from time import sleep
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
@@ -153,7 +154,6 @@ def _request(session: requests.Session, method: str, url: str, body: dict[str, A
         except requests.HTTPError:
             if response.status_code not in RETRYABLE_HTTP_STATUSES or attempt >= MAX_HTTP_RETRIES:
                 raise
-            from time import sleep
             sleep(_retry_delay(response, attempt))
     raise RuntimeError("unreachable retry state")
 
@@ -173,6 +173,24 @@ def _decode_json_response(response: requests.Response, context: str) -> dict[str
     if not isinstance(payload, dict):
         raise RuntimeError(f"{context} returned a non-object JSON document")
     return payload
+
+def _request_json(
+    session: requests.Session,
+    method: str,
+    url: str,
+    body: dict[str, Any] | None,
+    context: str,
+) -> dict[str, Any]:
+    """Request and decode STAC JSON, retrying transient HTTP-200 non-JSON responses."""
+    for attempt in range(MAX_HTTP_RETRIES + 1):
+        response = _request(session, method, url, body)
+        try:
+            return _decode_json_response(response, context)
+        except RuntimeError as exc:
+            if "JSON decode failed (" not in str(exc) or attempt >= MAX_HTTP_RETRIES:
+                raise
+            sleep(_retry_delay(response, attempt))
+    raise RuntimeError("unreachable JSON retry state")
 
 
 def catalogue_preflight(session: requests.Session) -> dict[str, Any]:
@@ -306,8 +324,13 @@ def search_event(session: requests.Session, geometry: dict[str, Any], anchor: da
     while url:
         if pages >= MAX_PAGES_PER_QUERY:
             raise RuntimeError("STAC pagination cap reached; inventory completeness is unknown")
-        response = _request(session, method, url, next_body if method == "POST" else None)
-        payload = _decode_json_response(response, f"STAC Item Search page {pages + 1}")
+        payload = _request_json(
+            session,
+            method,
+            url,
+            next_body if method == "POST" else None,
+            f"STAC Item Search page {pages + 1}",
+        )
         if not isinstance(payload.get("features"), list):
             raise RuntimeError("STAC response has invalid FeatureCollection structure")
         pages += 1
