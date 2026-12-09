@@ -1,3 +1,14 @@
+## 2026-12-09 – SLU Ytdata som oberoende tillståndsreferens
+
+SLU:s Ytdata 2007–2025 är ett CC0-subset från Riksskogstaxeringens tillfälliga provytor, skapat för fjärranalysvalidering. Officiell datasetbeskrivning anger koordinat i SWEREF 99 TM, inventeringsdatum samt fältvariabler för beståndsstruktur och mark. Provytor på gränser exkluderas; datat ska inte användas till totaler eller medelvärden för geografiska områden.
+
+**Användningsgräns i Sentinel:** datat kan bidra med oberoende fältbaserat skogstillstånd och efter noggrann temporal/jämförbarhetsgranskning möjliga negativa stabilitetskontroller. Det innehåller enligt metadata inte en explicit avverkningsklass eller avverkningsdatum och är därför inte självständigt positivt avverkningsfacit. Rå XLSX-data har inte hämtats eller inspekterats.
+
+GeoLex-täckning för Gräsmyr är ännu inte verifierad; inga bildår eller bild-ID ska antas.
+
+
+---
+
 ## 2026-12-09 – Sentinel oberoende referenskällor: extern källkontroll fördjupad
 
 - Lantmäteriets flygfotografering: cirka en tredjedel av Sverige fotograferas årligen; landsbygd/skog uppdateras normalt vart 4–6 år med cirka 37 cm/pixel. Det innebär att bildserier kan ge högupplöst oberoende visuell evidens men ofta bara ett intervall mellan sista oförändrade och första förändrade bild. GeoLex visar historiska bildpunkter, årsintervall, bild-ID och detaljmetadata; beställning av flygbilder sker via Geodatasupport, inte direkt i GeoLex.
