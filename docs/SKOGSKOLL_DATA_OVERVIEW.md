@@ -1,3 +1,9 @@
+## 2026-12-09 – Cadastre: neutral arealfördelning per fastighetsreferens
+
+PR [#1185](https://github.com/dahlinrobert-lgtm/Skog/pull/1185) är mergad i `main`. Beräkningsresultatet innehåller nu geometrisk arealfördelning per fastighetsreferens. Flera källfeatures för samma referens unioneras temporärt i minnet för att undvika intern dubbelräkning. Olika referenser hålls separata, så deras andelar kan summera till mer än 100 % vid överlapp; överlappsexcess och area utanför unionen av behöriga kandidater redovisas separat.
+
+Detta är neutral geometrisk rapportering, inte juridisk tilldelning eller sannolikhet. Källgeometrier och befintliga matchningsstatusar ändras inte. Ingen UI/API, beständig lagring eller kundpublicering tillkom. PR-kontrollerna passerade; post-merge-kontrollerna var ännu pågående vid senaste kontroll. Metod: [CADASTRE_NEUTRAL_AREA_DISTRIBUTION.md](CADASTRE_NEUTRAL_AREA_DISTRIBUTION.md).
+
 ## 2026-12-09 – ImageServer: rasterkatalogobjektens XML-metadata (probe förberedd)
 
 - PR förbereder en strikt read-only utökning av `scripts/probe_sentinel_sks_imageserver_metadata.py`: högst 50 sekventiella metadataanrop till `/ImageServer/{OBJECTID}/info/metadata`, baserat på katalogens befintliga OBJECTID.

@@ -1,3 +1,15 @@
+## 2026-12-09 – Cadastre: neutral arealfördelning per fastighetsreferens mergad
+
+- PR [#1185](https://github.com/dahlinrobert-lgtm/Skog/pull/1185) mergades i `main` 2026-12-09 17:45:23 UTC. Merge commit: `64593b0f31b4d4b19c3d1034a6d1c14160d09e55`.
+- `scripts/match_forest_events_to_cadastral_areas.py` beräknar nu `area_distribution` genom in-memory-union av skärningsgeometrier per fastighetsreferens. Flera/överlappande källfeatures för samma referens dubbelräknas därmed inte.
+- Olika fastighetsreferenser hålls oberoende. Deras andelar kan summera till mer än 100 %; överlapp mellan referenser redovisas separat. Täckning av unionen av behöriga kandidater och händelsearea utanför denna union redovisas separat.
+- Resultatet är geometrisk rapportering, inte sannolikhet eller juridisk tilldelning. Befintliga matchningsstatusar och feature-rader ändras inte. Källgeometrier modifieras inte; unioner skapas endast temporärt i minnet.
+- Tre syntetiska testfall lades till för överlappande källfeatures inom samma referens, överlapp mellan olika referenser samt area utanför kandidaternas union.
+- PR-kontrollerna `Snapshot storage tests` [#48363733947](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48363733947) och `Lantmäteriet GeoPackage validation tests` [#48363734069](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48363734069) avslutades `completed/success`. Snapshot-jobbet körde `python -m unittest discover -s tests -v`.
+- Post-merge-kontrollerna på merge-commiten var vid dokumentationstillfället fortfarande `in_progress`: [Snapshot storage tests #1006](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48365511654) och [Regional forest-change monitoring validation #754](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48365511943). De räknas inte som godkända förrän de avslutats med success.
+- Ingen UI/API-ändring, livehämtning, beständig lagring, Azure-write, kundpublicering eller automatisk juridisk fastighetsbestämning ingick.
+- **Nästa steg:** verifiera att post-merge-kontrollerna avslutas grönt. Därefter gör en avgränsad read-only granskning av `area_distribution` på representativa syntetiska och/eller behöriga händelseunderlag innan eventuell kundvisning eller produktionsanvändning. Fastställ separat presentationströskel och rättighetsvillkor.
+
 ## 2026-12-09 – ImageServer: rasterkatalogobjektens XML-metadata (probe förberedd)
 
 - PR förbereder en strikt read-only utökning av `scripts/probe_sentinel_sks_imageserver_metadata.py`: högst 50 sekventiella metadataanrop till `/ImageServer/{OBJECTID}/info/metadata`, baserat på katalogens befintliga OBJECTID.
