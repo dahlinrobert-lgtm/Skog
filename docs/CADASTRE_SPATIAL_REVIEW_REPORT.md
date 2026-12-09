@@ -1,6 +1,6 @@
 # Cadastre spatial review report – Luleå och Boden
 
-**Status:** implementation proposed in PR #1171; not yet merged or live-verified.
+**Status:** implementation merged in PR #1171 (merge commit `68d69c584a423ecd3ccfc48c7c739adde186e2c5`) and post-merge checks passed. The report has not yet been live-generated or artifact-verified. User approved public artifact upload with three-day retention on 2026-12-09; a new manual workflow dispatch with all three confirmations is still required.
 
 ## Syfte
 
