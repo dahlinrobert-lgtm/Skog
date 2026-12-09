@@ -80,3 +80,12 @@ attributkolumnerna kan läsas.
 
 Ingen fastighetslista är ännu skapad eller uppladdad. Ingen ny datanedladdning
 har genomförts i denna implementation.
+
+
+## 2026-12-09 – Cadastre private review export: identifier propagation correction under review
+
+- Inspection of the downloaded private delivery confirmed 37 events and 155 candidate-feature rows, but the source designation columns (trakt, block, enhet, etikett, etc.) and event date were empty in all rows. The Azure object itself passed SHA-256 verification; this was an export-pipeline data propagation defect, not a transfer issue.
+- Root cause identified in code: read_parcels_from_geopackage selected the source attributes, but match_event_features omitted source_attributes when constructing its matches records. The private export therefore received empty attribute dictionaries. Separately, prepare_national_harvest_event_pilot.PROPERTY_ALLOWLIST omitted Avvdatum, so the event date was discarded before export.
+- Corrective branch fix/cadastre-review-designation-fields carries source attributes through each match, retains Avvdatum, and adds a clearly labelled non-authoritative fastighetsbeteckning_candidate formatted as trakt block:enhet (example format: Gräsmyr 3:22) only when all three components exist. Exact source fields remain separately preserved; no legal designation is asserted.
+- Added regression assertions for source attribute propagation, event-date retention in the prepared allowlist, and candidate formatting. CI/live package verification remains pending; no new private Azure delivery has been created. The previous delivery is preserved unchanged.
+- Next step: run PR checks, then a manually confirmed fresh spatial pilot after merge to verify non-empty source fields and date coverage before publishing a new private delivery under a new run ID. Do not reuse or overwrite the prior blob.
