@@ -144,20 +144,52 @@ class RetrospectiveSentinelMetadataTests(unittest.TestCase):
         self.assertEqual(session.calls[0][2]["headers"]["Content-Type"], "application/json")
         self.assertEqual(session.calls[0][2]["headers"]["User-Agent"], "Skog-Sentinel-Retrospective-L2A-Metadata-Pilot/1.0")
 
-    def test_invalid_stac_json_has_safe_response_diagnostics(self):
+    def test_invalid_stac_json_retries_and_has_safe_response_diagnostics(self):
+        from unittest.mock import patch
         polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))
 
         class InvalidJsonSession:
             headers = {}
-
+            def __init__(self):
+                self.calls = []
             def request(self, method, url, **kwargs):
+                self.calls.append((method, url, kwargs))
                 return InvalidJsonResponse(url)
 
-        with self.assertRaisesRegex(
-            RuntimeError,
-            r"STAC Item Search page 1 JSON decode failed \(HTTP 200, content_type=text/html; charset=utf-8, response_bytes=37, body_sha256=[0-9a-f]{64}\)",
-        ):
-            search_event(InvalidJsonSession(), polygon, date(2020, 6, 1))
+        client = InvalidJsonSession()
+        with patch("scripts.probe_sentinel_retrospective_l2a.sleep"):
+            with self.assertRaisesRegex(
+                RuntimeError,
+                r"STAC Item Search page 1 JSON decode failed \\(HTTP 200, content_type=text/html; charset=utf-8, response_bytes=37, body_sha256=[0-9a-f]{64}\\)",
+            ):
+                search_event(client, polygon, date(2020, 6, 1))
+        self.assertEqual(len(client.calls), 4)
+        self.assertTrue(all(call[2]["allow_redirects"] is False for call in client.calls))
+
+    def test_transient_html_response_retries_then_accepts_stac_json(self):
+        from unittest.mock import patch
+        polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))
+
+        class SequenceSession:
+            headers = {}
+            def __init__(self):
+                self.responses = [
+                    InvalidJsonResponse(),
+                    FakeResponse({"type": "FeatureCollection", "features": [], "links": []}),
+                ]
+                self.calls = []
+            def request(self, method, url, **kwargs):
+                self.calls.append((method, url, kwargs))
+                return self.responses.pop(0)
+
+        client = SequenceSession()
+        with patch("scripts.probe_sentinel_retrospective_l2a.sleep"):
+            result = search_event(client, polygon, date(2020, 6, 1))
+        self.assertEqual(result["status"], "no_items")
+        self.assertEqual(result["item_count"], 0)
+        self.assertEqual(len(client.calls), 2)
+        self.assertEqual(client.calls[0][0], "POST")
+        self.assertEqual(client.calls[1][0], "POST")
 
     def test_build_pilot_report_preserves_failed_event_and_returns_partial_status(self):
         from unittest.mock import patch
