@@ -239,7 +239,7 @@ def _acquisition_groups(raw_items: list[dict[str, Any]], event_geometry: dict[st
             except Exception:
                 pass
         output.append({
-            "acquired_at": acquired if acquired != "unknown-item" else None,
+            "acquired_at": acquired if len(acquired) >= 10 and acquired[4:5] == "-" else None,
             "acquisition_date": acquired[:10] if len(acquired) >= 10 and acquired[4:5] == "-" else None,
             "platform": platform,
             "item_count": len(items),
@@ -357,7 +357,11 @@ def build_pilot_report(data_dir: Path, session: requests.Session | None = None) 
     if latest_archive is None:
         raise RuntimeError("no complete reconstructable completed-harvest archive")
     archive_name, archive_collection = latest_archive
-    base_report = build_report(compact_latest, archive_name, archive_collection)
+    archive_path = snapshots_dir / archive_name
+    archive_digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+    base_report = build_report(
+        compact_latest, archive_name, archive_collection, archive_sha256=archive_digest
+    )
     if base_report["status"] != "candidate_inventory_complete":
         raise RuntimeError("completed-harvest candidate inventory is incomplete")
     features_by_id = {_feature_id(feature): feature for feature in archive_collection.get("features", [])}
