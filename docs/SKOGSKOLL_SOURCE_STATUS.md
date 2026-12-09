@@ -1,3 +1,14 @@
+## 2026-12-09 – Sentinel CDSE STAC Item Search: diagnostik mergad
+
+- PR [#1203](https://github.com/dahlinrobert-lgtm/Skog/pull/1203) mergades 2026-12-09; merge commit `41ab14fd69fa85b1a41a3f0917db0661fb3b27d3`.
+- Slutliga PR-kontroller passerade: offline-diagnostik [48403374782](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403374782), Snapshot storage [48403374765](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403374765) och Customer UI [48403374740](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403374740).
+- Diagnostikverktyget jämför annonserad POST Search och canonical GET Search (samt canonical POST när sökvägarna skiljer sig) med en liten Sentinel-2 L2A bbox-/datumfråga. Det lagrar sanerade svarsfingeravtryck och räknare, inte råa svar eller assetlänkar; redirects följs inte.
+- **Ej verifierat:** liveanropen har ännu inte körts. Körning #11 [48399909856](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48399909856) visade fortsatt HTTP 200 med HTML i stället för STAC JSON; rotorsaken är okänd.
+- Post-merge-kontroller på main var ännu pågående/pending vid senaste kontroll: [Customer UI 48403764042](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403764042), [Snapshot storage 48403764054](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403764054), [Regional validation 48403764262](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403764262).
+- **Nästa steg:** kör det manuella diagnostikworkflowet på main med `confirm_metadata_only=true` och granska artifact. Ingen pixel-/assetåtkomst ingår.
+
+---
+
 ## 2026-12-09 – Sentinel CDSE STAC Item Search: felsökning avgränsad
 
 - Körning #11 [48399909856](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48399909856) bekräftar att nya OpenSearch-katalogens Item Search returnerar HTTP 200 men HTML (`text/html; charset=utf-8`, 246 byte) i stället för STAC JSON. Offline-tester passerade; liveinventeringen stoppades fail-closed och inget rapportartifact skapades.

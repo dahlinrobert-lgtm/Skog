@@ -1,3 +1,14 @@
+## 2026-12-09 – Sentinel CDSE STAC Item Search: diagnostikverktyg mergat
+
+- PR [#1203](https://github.com/dahlinrobert-lgtm/Skog/pull/1203) mergades 2026-12-09 20:58:29 UTC. Merge commit: `41ab14fd69fa85b1a41a3f0917db0661fb3b27d3`; main verifierad på samma SHA vid dokumentationsuppdateringen.
+- PR-kontrollerna på slutlig PR-commit `8584a38b5847a11c0d693a24557289124ecdbdca` passerade: Sentinel CDSE STAC search diagnostics [48403374782](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403374782), Snapshot storage tests [48403374765](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403374765) och Customer UI tests [48403374740](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403374740), samtliga `completed/success`. Live-diagnostic-jobbet var avsiktligt `skipped` eftersom PR-körningen endast kör offline-tester.
+- Korrigeringen i test-fixturen ändrade förväntad Content-Type för det simulerade blockerade svaret till `text/html; charset=utf-8`. Produktionsdiagnostiken ändrades inte av den korrigeringen.
+- Post-merge push-kontroller på main commit `41ab14f...`: Customer UI [48403764042](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403764042) och Snapshot storage [48403764054](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403764054) var `in_progress`; Regional forest-change validation [48403764262](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403764262) var `pending` vid senaste kontroll. Dessa är separata post-merge-kontroller och ska följas upp.
+- Det nya manuella workflowet `.github/workflows/sentinel-stac-search-diagnostics.yml` är ännu inte livekört. Ingen `workflow_dispatch`-körning hittades för merge-committen.
+- **Nästa konkreta steg:** starta workflowet manuellt på `main` med `confirm_metadata_only=true`, granska POST/GET-resultaten och sanerat artifact. Den här GitHub-integrationen kan läsa Actions men saknar workflow-dispatch-funktion; användaren behöver starta körningen i GitHub UI. Behåll metadata-only-gränsen: inga assets, rasterpixlar, quicklooks, arkivändringar, Azure-writes eller kundpubliceringar.
+
+---
+
 ## 2026-12-09 – Sentinel CDSE STAC Item Search: separat diagnostik under PR
 
 - Livekörning #11 [48399909856](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48399909856) på main commit `46a32f5b8ef5695398418f9c5cf88b70a3299581`: offline-tester passerade, men metadata-proben fick HTTP 200 med `text/html; charset=utf-8`, 246 bytes, SHA-256 `a390e8ebfc1b57fb22dc87b3b8405608050a883854ec48f592a8cc483d3d0861` från nya OpenSearch-endpointens första Item Search. Inget rapportartifact skapades.

@@ -1,3 +1,13 @@
+## 2026-12-09 – Sentinel CDSE STAC-diagnostik mergad
+
+- PR [#1203](https://github.com/dahlinrobert-lgtm/Skog/pull/1203) är mergad i main (merge commit `41ab14fd69fa85b1a41a3f0917db0661fb3b27d3`).
+- Offline-regressionstesterna för diagnostiken, Snapshot storage och Customer UI passerade i PR-kontrollerna.
+- Diagnostiken är ännu inte livekörd. Den jämför begränsade POST-/GET-sökvarianter och sparar endast sanerade svarsfingeravtryck, inte item payloads eller assetlänkar.
+- Det tidigare observerade HTML-svaret från Item Search är fortsatt oförklarat. Inga slutsatser om att Copernicus POST eller GET fungerar kan dras före livekörningen.
+- Säkerhetsgräns: inga assets, rasterpixlar, quicklooks, arkivändringar, Azure-writes eller kundpubliceringar. En senare pixelpilot kräver separat beslut och rättighetsbedömning.
+
+---
+
 ## 2026-12-09 – Sentinel STAC-diagnostik: metadata-only avgränsning
 
 - Den retrospektiva 12-polygonpiloten använder fortsatt endast STAC-metadata och geometrier. Körning #11 [48399909856](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48399909856) stoppades fail-closed när Item Search returnerade HTML i stället för JSON; inget fullständigt inventeringsunderlag finns.
