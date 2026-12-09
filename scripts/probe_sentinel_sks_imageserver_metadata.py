@@ -7,8 +7,11 @@ catalog sample/count. It never calls exportImage or downloads raster pixels.\n\n
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -20,6 +23,16 @@ SERVICE = (
     "Publikt/Satellitdata_2_0/ImageServer"
 )
 TIMEOUT = (15, 45)
+MAX_ITEM_METADATA_BYTES = 2 * 1024 * 1024
+MAX_CATALOG_ITEMS_FOR_METADATA = 50
+SAFE_SOURCE_FIELDS = {
+    "mosaic_index", "acquisitiondate", "acquisition_date", "imagedate",
+    "image_date", "mission", "sensor", "satellite", "instrument",
+    "productid", "product_id", "sceneid", "scene_id", "granuleid",
+    "granule_id", "tileid", "tile_id", "cloudcover", "cloud_cover",
+    "date", "datetime", "starttime", "endtime", "sensingtime",
+    "sensing_time", "platform", "spacecraft", "instrumentname",
+}
 USER_AGENT = "Skog-Sentinel-ImageServer-Metadata-Probe/1.0"
 
 SERVICE_FIELDS = (
@@ -75,6 +88,93 @@ def _request_json(
 
     result["status"] = "ok" if response.ok else "http_error"
     result["payload"] = payload
+    return result
+
+
+
+def _local_name(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1].split(":")[-1]
+
+
+def extract_source_information(xml_bytes: bytes) -> dict[str, Any]:
+    """Extract only allowlisted source metadata; never publish file paths or URLs."""
+    digest = hashlib.sha256(xml_bytes).hexdigest()
+    if len(xml_bytes) > MAX_ITEM_METADATA_BYTES:
+        return {
+            "status": "metadata_too_large",
+            "metadata_bytes": len(xml_bytes),
+            "metadata_sha256": digest,
+        }
+    if re.search(br"<!DOCTYPE|<!ENTITY", xml_bytes, flags=re.IGNORECASE):
+        return {
+            "status": "unsafe_xml_declaration",
+            "metadata_bytes": len(xml_bytes),
+            "metadata_sha256": digest,
+        }
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError:
+        return {
+            "status": "invalid_xml",
+            "metadata_bytes": len(xml_bytes),
+            "metadata_sha256": digest,
+        }
+
+    nodes = []
+    for element in root.iter():
+        if _local_name(element.tag).lower() != "source_information":
+            continue
+        attributes = {}
+        attribute_names = []
+        for key, value in element.attrib.items():
+            name = _local_name(key)
+            attribute_names.append(name)
+            if name.lower() in SAFE_SOURCE_FIELDS:
+                attributes[name] = value[:300]
+        child_values = {}
+        for child in list(element):
+            name = _local_name(child.tag)
+            value = (child.text or "").strip()
+            if value and name.lower() in SAFE_SOURCE_FIELDS:
+                child_values[name] = value[:300]
+        nodes.append({
+            "attribute_names": sorted(attribute_names),
+            "safe_attributes": attributes,
+            "safe_child_values": child_values,
+        })
+
+    return {
+        "status": "ok",
+        "metadata_bytes": len(xml_bytes),
+        "metadata_sha256": digest,
+        "xml_root": _local_name(root.tag),
+        "source_information_count": len(nodes),
+        "source_information": nodes,
+    }
+
+
+def _request_raster_metadata(
+    session: requests.Session, raster_id: int
+) -> dict[str, Any]:
+    endpoint = f"{SERVICE}/{raster_id}/info/metadata"
+    try:
+        response = session.get(endpoint, timeout=TIMEOUT)
+    except requests.RequestException as exc:
+        return {
+            "object_id": raster_id,
+            "status": "request_error",
+            "error_type": type(exc).__name__,
+        }
+
+    result: dict[str, Any] = {
+        "object_id": raster_id,
+        "http_status": response.status_code,
+        "content_type": response.headers.get("content-type", "").split(";")[0],
+    }
+    if not response.ok:
+        result["status"] = "http_error"
+        return result
+    result.update(extract_source_information(response.content))
     return result
 
 
@@ -157,6 +257,26 @@ def collect_report(session: requests.Session) -> dict[str, Any]:
             and not inventory["exceeded_transfer_limit"]
         )
     report["checks"]["catalog_inventory"] = inventory
+
+    # XML metadata only; no raster pixels or rendered images are requested.
+    features = inventory.get("features", [])
+    object_ids = []
+    for feature in features:
+        attributes = feature.get("attributes", {}) if isinstance(feature, dict) else {}
+        object_id = attributes.get("OBJECTID")
+        if isinstance(object_id, int) and object_id not in object_ids:
+            object_ids.append(object_id)
+    object_ids = object_ids[:MAX_CATALOG_ITEMS_FOR_METADATA]
+    item_metadata = [
+        _request_raster_metadata(session, object_id)
+        for object_id in object_ids
+    ]
+    report["checks"]["raster_catalog_item_metadata"] = {
+        "requested_count": len(object_ids),
+        "max_items": MAX_CATALOG_ITEMS_FOR_METADATA,
+        "metadata_only": True,
+        "items": item_metadata,
+    }
     return report
 
 
