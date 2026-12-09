@@ -1,3 +1,13 @@
+## 2026-12-09 – Cadastre: pseudonymiserad granskningsrapport mergad, livekörning återstår
+
+- PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) mergades som `68d69c584a423ecd3ccfc48c7c739adde186e2c5`. Implementationen skapar en separat rapport för flerkandidatfall, omatchade fall och subtröskelfall.
+- PR-kontroller på head `704aa1df312652a826b738dbc7a6c3e78e6d80b4` är gröna: [Lantmäteriet GeoPackage validation tests #48342759259](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48342759259), [Snapshot storage tests #48342759295](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48342759295), [Customer UI tests #48342759377](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48342759377). Post-merge build, customer UI, monitor och snapshot tests på merge-commit kör fortfarande vid dokumentuppdateringen.
+- Rapporten använder run-scopade HMAC-pseudonymer. Den innehåller inte råa event-ID, `Beteckn`, registerenhetsreferenser, FID, asset-URL:er eller geometrier. Pseudonymisering är inte anonymisering.
+- Artifact-uppladdning är avstängd som standard eftersom repot är publikt. Den kräver `confirm_public_report_artifact=true` separat och har tre dagars retention. Ingen artifact har skapats ännu.
+- **Nästa steg:** slutför post-merge-kontrollerna. Därefter startas den manuella workflowen med `confirm_spatial_match=true` och `confirm_download=true`. Artifact-bekräftelsen kräver separat uttryckligt godkännande. GitHub-integrationen här saknar workflow-dispatch/write-action, så själva manuella startknappen måste aktiveras i GitHub Actions-gränssnittet.
+
+---
+
 ## 2026-12-09 – Cadastre: separat pseudonymiserad granskningsrapport under utveckling
 
 - PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) lägger till eventnivårapport för `multiple_matches_review`, `unmatched` och separat `subthreshold_overlap_only`.
