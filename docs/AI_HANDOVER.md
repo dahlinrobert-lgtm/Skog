@@ -6764,3 +6764,20 @@ Viktiga gränser: åtgärdsstatus hålls åtskild från satellitobserverad för�
 - Fastighetssökruta finns som planerad UI-funktion i skogskoll/index.html, men är inte ansluten. skogskoll/docs/PROPERTY_SEARCH_INTEGRATION.md anger Fastighetsindelning Direkt/OAPIF som avsedd integrationsväg. Separat OAPIF-ändamålsprövning, behörighet/systemkonto och API-verifiering saknas. Bifallet LM2026/171968 gäller Fastighetsindelning Nedladdning, vektor och får inte användas som OAPIF-tillstånd.
 - Nästa steg: (1) slutför read-only spatialpilot för Luleå/Boden och granska aggregerade överlapp, (2) förbered/skicka separat OAPIF-ansökan som beskriver sökning, hämtning, användarvalt bevakningsområde, backend, molnlagring, retention, kundvisning och export, (3) efter godkännande verifiera systemkonto, collections/queryables, sökfält, pagination och CRS, (4) bygg serveradapter och därefter koppla sökrutan till kandidatlista, kartförhandsvisning och uttrycklig användarbekräftelse.
 - UI kan förberedas med en tydligt markerad inaktiv prototyp utan nätverksanrop eller skenbar sökfunktion. Ingen API-nyckel får exponeras i webbläsaren. Manuell GeoJSON-import och befintlig radiebevakning ska finnas kvar som alternativ.
+
+
+### 2.7 Lantmäteriets WMS-teknik – metod för exakt flygfototid (2026-12-09)
+
+Lantmäteriets tekniska beskrivning för Ortofoto Visning Årsvisa v1.8.0 specificerar årsvisa lager:
+- `Ortofoto_farg_YYYY` och `Ortofoto_IR_YYYY` för ortofotomosaiker per år från 2006 och framåt.
+- `Ortofoto_farg_fs_YYYY`, `Ortofoto_IR_fs_YYYY` (2010–2018) och `Ortofoto_fs_YYYY` (2019 och framåt) för flygbildssömmar. Sömlagren redovisar flygfototidpunktens UTC-offset (+01/+02).
+- WMS stöder GetCapabilities/GetMap och EPSG:3006. Detta gör en framtida coverage-inventering reproducerbar genom att jämföra sömlinjegeometrier med pilotpolygoner och läsa bild-/fototid från attribut/metadata. Det tekniska dokumentet anger inte att denna avgiftsbelagda tjänst får anropas utan behörighet; Geotorget anger avgift och att API-behörighet måste beställas.
+
+Lantmäteriets tekniska beskrivning för Historiska ortofoton visar även att mosaiker kan innehålla flygbilder från olika flygår. Referensår/filår representerar då huvuddelen av ytan; säkert flygår måste hämtas från flygbildssömmarnas lager. Därför får `ortho_reference_year` inte användas som exakt acquisition date.
+
+**Konsekvens för referensmodellen:** spara `orthophoto_reference_year`, `aerial_photo_year`, `aerial_photo_datetime_local` (om det går att få), `utc_offset_hours`, `seamline_geometry_source` och eventuell `image_id` separat. Använd aldrig mosaikens referensår som ersättning för de faktiska flygbildsdatumen.
+
+Källor:
+- Lantmäteriet, *Visning Årsvisa v1.8.0 – teknisk beskrivning*: https://www.lantmateriet.se/globalassets/geodata/geodatatjanster/ortofoto-visning-arsvisa-v1.8.0---teknisk-beskrivning.pdf
+- Lantmäteriet, *Historiska ortofoton Visning v1.0 – teknisk beskrivning*: https://www.lantmateriet.se/globalassets/geodata/geodataprodukter/flyg--och-satellitbilder/tb_ortofoto_historiska_visning_v1.0.pdf
+
