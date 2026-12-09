@@ -1,3 +1,16 @@
+## 2026-12-08 – PR #1159 mergad; arkivrekonstruktion optimerad, post-merge CI pågår
+
+- PR [#1159](https://github.com/dahlinrobert-lgtm/Skog/pull/1159) mergades 2026-12-08 22:31:08 UTC. Merge commit: `df6abf35f496ab74a0a288fd6162e8038af6a884`.
+- `read_latest_completed_archive()` samlar strukturellt giltiga kandidater och försöker rekonstruera dem i fallande tidsordning. Normalt rekonstrueras endast senaste kandidatens deklarerade baskedja; vid saknad/oläsbar bas går funktionen bakåt till senaste rekonstruerbara arkiv.
+- Regressionstestet täcker två trasiga sena deltaarkiv följt av en tidigare giltig delta. Ändrade filer: `scripts/completed_snapshot_store.py` och `tests/test_completed_snapshot_store.py`.
+- PR-headens kontroller avslutades gröna: Completed snapshot storage tests [#48176759858](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48176759858), Snapshot storage tests [#48176760059](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48176760059) och Sentinel retrospective reference cohort audit [#48176760231](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48176760231). I auditkörningen passerade offline-regressionstesterna, men själva arkivrekonstruktionen, rapportvalideringen och artifact-uppladdningen var `skipped` eftersom körningen utlöstes av `pull_request`, inte `workflow_dispatch`.
+- Post-merge-kontroller på merge commit är nu gröna: Completed snapshot storage tests [#48177224872](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48177224872), Snapshot storage tests [#48177224496](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48177224496) och Pages build/deployment [#48177222773](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48177222773) avslutades `completed/success`. Regional monitor [#48177224916](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48177224916) är fortfarande `pending`.
+- Regional monitor #748 [run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48171539274), som startade före PR #1159-merge, kör fortfarande och håller concurrency-gruppen. Post-merge monitor #48177224916 väntar därför.
+- Ingen offline fullständig kohortrekonstruktion har ännu verifierats efter merge. Workflowen stöder manuell `workflow_dispatch`; den manuella körningen behöver genomföras efter att post-merge CI har passerat. Ingen källinsamling, raster-/asset-hämtning, Azure-write, arkivändring eller kundpublicering har utförts av PR #1159.
+- **Nästa konkreta steg:** invänta post-merge testerna och Pages. Därefter starta `Sentinel retrospective reference cohort audit` manuellt via GitHub Actions (`workflow_dispatch`) och granska rapportens status, antal poster, giltiga polygoner, säkerhetsräknare och körtid. Vänta därefter på regional monitor och granska dess resultat innan någon data-PR eller vidare ändring godkänns.
+
+---
+
 ## 2026-12-08 – PR #1158 mergad; korrigerad monitor-körning väntar på concurrency
 
 - PR [#1158](https://github.com/dahlinrobert-lgtm/Skog/pull/1158) mergades i `main` 2026-12-08 22:19:52 UTC. Merge commit: `d9bc9b1e05b0f3dee49214232b8b273b7bb8495e`. Den innehåller innehållsbaserad avstämning av utförda avverkningar över ArcGIS `OBJECTID`-omnumrering, separat `rekeyed_ids`-redovisning och filtrering av identiska omnumrerade poster från evidensövergångar.

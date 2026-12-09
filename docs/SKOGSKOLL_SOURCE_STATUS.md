@@ -1,3 +1,11 @@
+## 2026-12-08 – PR #1159 mergad; completed archive reader optimerad
+
+PR [#1159](https://github.com/dahlinrobert-lgtm/Skog/pull/1159) mergades i main med commit `df6abf35f496ab74a0a288fd6162e8038af6a884`. `read_latest_completed_archive()` försöker nu rekonstruera strukturellt giltiga arkivkandidater från nyast till äldst och faller tillbaka vid trasig/saknad baskedja. Normalfallet behöver därmed endast rekonstruera senaste kandidatens deklarerade kedja. Regressionstestet täcker två trasiga sena deltaarkiv och fallback till senaste rekonstruerbara arkiv.
+
+PR-headens Completed snapshot storage tests #48176759858, Snapshot storage tests #48176760059 och Sentinel retrospective reference cohort audit #48176760231 avslutades success. Auditens offline-regressionstester passerade, men dess fullständiga arkivrekonstruktion, rapportvalidering och artifact-upload var skipped på pull_request-eventet.
+
+Post-merge Completed snapshot storage tests #48177224872, Snapshot storage tests #48177224496 och Pages build/deployment #48177222773 avslutades completed/success. Regional monitor #48177224916 väntar fortfarande bakom tidigare monitor #748. Ingen fullständig offline-kohortrekonstruktion efter merge är ännu verifierad; kör den manuellt via workflow_dispatch.
+
 ## 2026-12-08 – PR #1158 mergad; Regional monitor #749 väntar
 
 PR [#1158](https://github.com/dahlinrobert-lgtm/Skog/pull/1158) är mergad i main (merge commit `d9bc9b1e05b0f3dee49214232b8b273b7bb8495e`). Innehållsbaserad jämförelse exkluderar GeoJSON `id` och ArcGIS `OBJECTID`, redovisar identiska omnumrerade poster som `rekeyed_ids` och filtrerar dem från evidensövergångar. Alla PR-kontroller är gröna: #48174823403, #48174823181, #48174823232, #48174823187 och #48174823246.
