@@ -389,6 +389,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--confirm-spatial-match", action="store_true")
     parser.add_argument("--confirm-authorized-download", action="store_true")
+    parser.add_argument(
+        "--review-report-output",
+        type=Path,
+        default=None,
+        help="write the pseudonymized event-level review report to this path",
+    )
     args = parser.parse_args(argv)
     if not (args.confirm_spatial_match and args.confirm_authorized_download):
         print(json.dumps({
