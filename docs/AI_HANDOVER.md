@@ -1,3 +1,14 @@
+## 2026-12-09 – Separat retrospektiv Sentinel-2 L2A metadata-pilot skapad
+
+- Ny separat implementation på branch `feat/sentinel-retrospective-l2a-metadata-pilot`: `scripts/probe_sentinel_retrospective_l2a.py`, offline-regressionstester och gated workflow `.github/workflows/sentinel-retrospective-l2a-metadata-pilot.yml`.
+- Populationen är det verifierade completed-harvest-snapshotet (1 631 poster enligt senaste fullständiga audit). Urvalet är 12 deterministiska poster: fyra kronologiska strata × tre areakvantiler.
+- STAC-frågan är endast Sentinel-2 L2A, polygonbaserad, med tidsfönster ±90 dagar kring rapporterat Avvdatum. Rapporten mäter acquisition-datum, tidsluckor, scene-level molnmetadata och footprint-/acquisition-grupptäckning.
+- Säkerhetsgränsen är metadata-only: inga assets, rasterpixlar, quicklooks, arkivändringar, Azure-skrivningar eller kundpublicering. Rapporten pseudonymiserar händelse-ID och lagrar inte polygonkoordinater.
+- **Status:** kod och dokumentation ligger på separat branch. PR/CI och liveinventering återstår. Workflowet kräver manuell dispatch med `confirm_metadata_only=true`; ingen livefråga har startats. Pixelbaserad analys kräver fortsatt separat uttryckligt godkännande.
+- Metod och avgränsningar: [SENTINEL_RETROSPECTIVE_L2A_METADATA_PILOT.md](SENTINEL_RETROSPECTIVE_L2A_METADATA_PILOT.md).
+
+---
+
 ## 2026-12-09 – ImageServer: rasterkatalogobjektens XML-metadata – liveprobe genomförd
 
 - PR [#1184](https://github.com/dahlinrobert-lgtm/Skog/pull/1184) mergades 2026-12-09 17:45:48 UTC. Merge commit: `a8524add8f3e8a1607a78a27e3a5f7ad1ba06ab5`.
