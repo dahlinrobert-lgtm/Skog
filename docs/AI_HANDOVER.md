@@ -1,3 +1,14 @@
+## 2026-12-09 – Sentinel: SLU Ytdata variabler verifierade, flygbildstäckning per plats återstår
+
+- Officiell SLU-datasetbeskrivning *NFI data for calibration* (2 sidor) har granskats. Den anger CC0 1.0, tillfälliga Riksskogstaxeringsprovytor 2007–2025, SWEREF 99 TM-position och inventeringsdatum. Variablerna beskriver skogs-/beståndstillstånd (bl.a. trädskikt, höjd, ålder, täthet, volym, mark och vegetation), inte explicit avverkningshändelse eller avverkningsdatum.
+- Datasetet är därför relevant fältbaserad valideringsdata för skogstillstånd och potentiellt negativa kontroller, men inte ensamt positivt facit för utförd avverkning. Gränsprovytor ingår inte och datasetet får inte användas för geografiska totaler/medelvärden. Positioneringsmetod ändrades: Garmin till 2023; RTK GNSS 2–5 cm från 2024 enligt SLU-dokumentet.
+- XLSX-filen gick inte att läsa via webbläsarkällan; variabelgenomgången baseras på SLU:s officiella beskrivning, inte egen radinspektion.
+- GeoLex öppnades men tjänsten visade ingen karta för ett förvalt område. Inga exakta flygbildsdatum eller bild-ID har därför verifierats för Gräsmyr. Geolex-kontroll är fortfarande öppen och kräver platsvis interaktiv kontroll.
+- Nästa steg: kontrollera om SLU:s fältvariabler och inventeringsår kan ge oberoende stabilitetskontroller efter variabel-/radinspektion; fortsätt därefter med GeoLex för bildår och bild-ID i Gräsmyr och Nordmaling. Lås inte pilotområdet eller kalla några kontroller negativa innan dessa två plats-/datatester är gjorda.
+
+
+---
+
 ## 2026-12-09 – Sentinel oberoende referenskällor: extern källkontroll fördjupad
 
 - Lantmäteriets flygfotografering: cirka en tredjedel av Sverige fotograferas årligen; landsbygd/skog uppdateras normalt vart 4–6 år med cirka 37 cm/pixel. Det innebär att bildserier kan ge högupplöst oberoende visuell evidens men ofta bara ett intervall mellan sista oförändrade och första förändrade bild. GeoLex visar historiska bildpunkter, årsintervall, bild-ID och detaljmetadata; beställning av flygbilder sker via Geodatasupport, inte direkt i GeoLex.
