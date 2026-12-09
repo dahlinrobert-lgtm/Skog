@@ -2,19 +2,19 @@
 
 **Review date:** 2026-12-09  
 **Status:** 56-row cohort and 18 geometric candidates independently reproduced on 2026-12-09  
-**Branch:** `docs/slu-nfi-spatial-review-20261209`
+**Branch:** `docs/slu-nfi-row-level-reproduction-20261209`
 
 ## Purpose and scope
 
-This note records the reported spatial comparison between the SLU NFI sample plots and the Skogsstyrelsen completed-harvest polygons. It is an evidence-review note, not a verification that a harvest occurred on any particular sample plot.
+This note records the reproduced spatial comparison between the SLU NFI sample plots and the Skogsstyrelsen completed-harvest polygons. It is an evidence-review note, not a verification that a harvest occurred on any particular sample plot.
 
 The source-level polygon checkpoint was independently recovered from the short-lived GitHub Actions artifact produced by PR #1173. The checkpoint contains 1,631 completed-harvest polygon features and reports `checked_at=2026-12-08T22:57:54.070825Z`. The artifact was downloaded read-only. No original archive, `main` data, or Azure objects were changed.
 
 The original SLU workbook was reattached and inspected. Its SHA-256 is `862d13f26b868e3b32504f0f714f369018e700e54b245fcd2e16c80640316294` (14,381,338 bytes); it contains 43,892 rows and 47 columns. The 56-plot cohort was reproduced using the recorded 10 km radius around 63.74646°N, 19.66455°E. The full row-level output contains exact plot identifiers and coordinates and is therefore retained only as a local review workbook, not committed to this public repository.
 
-## Reported aggregate result
+## Reproduced aggregate result
 
-| Measure | Reported result |
+| Measure | Reproduced result |
 |---|---:|
 | Completed-harvest polygon geometries checked | 1,631 / 1,631 |
 | SLU sample plots analysed | 56 |
@@ -36,7 +36,7 @@ The two additional radius-only candidates were reproduced at 1.615 m and 4.326 m
 
 According to SLU's dataset information, field staff navigated to the theoretical plot position using a handheld Garmin GPS through 2023. From 2024, SLU reports using an Emlid RS3 RTK-GNSS device with a stated accuracy of 2–5 cm.
 
-No numerical accuracy estimate is stated in the dataset description for the 2008–2019 plot positions considered in the reported comparison. Therefore:
+No numerical accuracy estimate is stated in the dataset description for the 2008–2019 plot positions in this reproduced cohort. Therefore:
 
 - A centre point at least 7 m inside a polygon has stronger geometric support than a near-boundary match, but it is not proof of a harvest on the plot.
 - Centre points within 7 m of a polygon boundary are sensitive to position displacement and polygon-boundary uncertainty.
@@ -95,14 +95,17 @@ Coordinates and identifiers should not be put into a public report or customer-f
 
 ## Verification record
 
-- Current `main` at start of work: `68d69c584a423ecd3ccfc48c7c739adde186e2c5`.
+- Main revision used as PR base: `6b04110719cbfb911755c46db614166c95cde154`.
 - PR #1173: closed without merge; no code from it was merged.
-- Reconstructed polygon artifact: workflow run `48346898926`, artifact `16306511483`, name `completed-reconstructed-geometry-read-only`; SHA-256 `2928addf0fb9dcc946209e1b1ffa66461623a4d5cd32ff58405f67a3f95d5006`.
-- Reconstructed file content: 1,631 features; checkpoint time `2026-12-08T22:57:54.070825Z`.
-- SLU PDF description located in Library: `info-data-for-calibration.pdf`. It documents the Garmin / RTK-GNSS method boundary and dataset purpose.
-- The workbook `swe_nfi_plotdata2.xlsx` / `swe_nfi_plotdata2(1).xlsx` was not found in the repository, current conversation files or searched Library results.
-- No row-level distances, SLU plot identifiers or dates were recreated in this review because the workbook was unavailable.
-- No changes to `main`, source data, snapshot archives or Azure were made.
+- Reconstructed polygon artifact: workflow run [#48346898926](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48346898926), artifact [16306511483](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48346898926/artifacts/16306511483), name `completed-reconstructed-geometry-read-only`.
+- Artifact ZIP: 6,218,757 bytes; SHA-256 `2928addf0fb9dcc946209e1b1ffa66461623a4d5cd32ff58405f67a3f95d5006`.
+- Extracted GeoJSON.GZ: 6,216,938 bytes; SHA-256 `9ef65509b2b3693dbf5a0a8b8d9fb209a22cc24bba4aba9896985bd7c70a46cb`; 1,631 features; checkpoint time `2026-12-08T22:57:54.070825Z`.
+- Reattached workbook: `swe_nfi_plotdata2(2).xlsx`, 14,381,338 bytes; 43,892 rows / 47 columns; SHA-256 `862d13f26b868e3b32504f0f714f369018e700e54b245fcd2e16c80640316294`.
+- Reproduced cohort: 56 plots within 10 km of 63.74646°N, 19.66455°E; 11 within 5 km; nearest 3,786.417 m. Coordinates in the workbook ReadMe are SWEREF 99 TM (EPSG:3006).
+- Recomputed spatial results: 16 unique centre hits; no multiple centre matches; 12 at least 7 m from the matched polygon boundary; 4 within 7 m; 2 additional radius-only candidates at 1.615 m and 4.326 m. All 1,631 polygon geometries passed validity checks.
+- Recomputed temporal ordering: 7 before and 9 after. Two earlier cases have `KallaDatum=Uppgift saknas`.
+- Local row-level workbook: 56 rows and 18 candidates, SHA-256 `6191d65aaa6eefc6c86d784363a6d7dbb70c9f977f2f95c089ec39b3ca4b81e6`. It includes exact plot IDs and coordinates and is deliberately not committed to this public repository.
+- No changes to source archives, monitor history, Azure objects, customer views or reference labels. The analysis is read-only. No automated test suite was run because no code was changed; analysis assertions verified cohort size, geometry validity, candidate counts, boundary classes and temporal split.
 
 ## Next concrete step
 
