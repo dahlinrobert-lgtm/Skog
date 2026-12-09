@@ -1,3 +1,16 @@
+## 2026-12-09 – SLU NFI spatial review: 56 plots and 18 candidates reproduced
+
+- The original workbook was reattached as `swe_nfi_plotdata2(2).xlsx` (43,892 rows, 47 columns; 14,381,338 bytes; SHA-256 `862d13f26b868e3b32504f0f714f369018e700e54b245fcd2e16c80640316294`). The 56-plot cohort was reproduced using the recorded 10 km selection radius around 63.74646°N, 19.66455°E; the workbook's ReadMe identifies the point coordinates as SWEREF 99 TM (EPSG:3006).
+- Cohort check: 56 plots; 11 within 5 km; nearest plot 3,786.417 m. Inventory years represented: 2008 (9), 2009 (6), 2010 (16), 2016 (17), 2019 (8).
+- Reused the read-only reconstructed completed-harvest geometry checkpoint from workflow run [#48346898926](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48346898926), artifact [16306511483](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48346898926/artifacts/16306511483). It contains 1,631 polygons, checked at `2026-12-08T22:57:54.070825Z`; artifact ZIP SHA-256 `2928addf0fb9dcc946209e1b1ffa66461623a4d5cd32ff58405f67a3f95d5006`; extracted GeoJSON.GZ SHA-256 `9ef65509b2b3693dbf5a0a8b8d9fb209a22cc24bba4aba9896985bd7c70a46cb`.
+- Reprojection and spatial overlay were recomputed in EPSG:3006. All 1,631 polygon geometries were valid. Results: 16 unique centre-point intersections, no multiple centre matches; 12 centres at least 7 m from the matched polygon boundary and 4 within 7 m; 2 additional radius-only candidates at 1.615 m and 4.326 m. The 38 remaining cohort plots have no candidate under the tested 7 m rule; this is not negative evidence.
+- Temporal comparison on the 16 centre hits reproduces 7 `Avvdatum` dates before and 9 after `Inventory_Date`. Two of the seven earlier cases have `KallaDatum=Uppgift saknas`; retain their source dates but flag provenance as missing. `Avvdatum` is not exact change onset and source categories are not independent ground truth.
+- A local review workbook was generated with 56 rows, 18 candidate rows, summary and method/provenance sheets. It contains plot IDs and exact coordinates and is deliberately not committed to this public repository. SHA-256 `6191d65aaa6eefc6c86d784363a6d7dbb70c9f977f2f95c089ec39b3ca4b81e6`.
+- Analysis was read-only: no source archive, snapshot, Azure object, monitor history, labels or customer data were modified. No automated test suite was run; this change records a reproducible spatial analysis, not a code change.
+- **Next step:** manually review the 18 candidates, prioritising the 2 missing-provenance earlier dates, 4 boundary-sensitive centre hits and 2 radius-only candidates. Seek independent evidence before assigning any status beyond `candidate_only`/`indeterminate`. Do not infer negative labels from the 38 no-candidate plots or calculate harvested-area totals from the selected SLU sample.
+
+---
+
 ## 2026-12-09 – Cadastre: PR #1171 mergad, detaljrapport redo för godkänd artifact-körning
 
 - PR [#1171](https://github.com/dahlinrobert-lgtm/Skog/pull/1171) mergades i `main` 2026-12-09 15:58:26 UTC. Merge-commit: `68d69c584a423ecd3ccfc48c7c739adde186e2c5`.
