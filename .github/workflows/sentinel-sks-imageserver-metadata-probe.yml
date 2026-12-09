@@ -2,9 +2,15 @@ name: Sentinel – Skogsstyrelsen ImageServer metadata probe
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/probe_sentinel_sks_imageserver_metadata.py"
+      - "tests/test_sentinel_sks_imageserver_metadata_probe.py"
+      - ".github/workflows/sentinel-sks-imageserver-metadata-probe.yml"
   push:
     paths:
       - "scripts/probe_sentinel_sks_imageserver_metadata.py"
+      - "tests/test_sentinel_sks_imageserver_metadata_probe.py"
       - ".github/workflows/sentinel-sks-imageserver-metadata-probe.yml"
 
 permissions:

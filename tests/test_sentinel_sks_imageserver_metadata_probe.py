@@ -7,6 +7,7 @@ from scripts.probe_sentinel_sks_imageserver_metadata import (
     SERVICE,
     _request_json,
     collect_report,
+    extract_source_information,
 )
 
 
@@ -38,12 +39,39 @@ class SentinelImageServerMetadataProbeTests(unittest.TestCase):
         self.assertEqual(result["error_type"], "Timeout")
         self.assertNotIn("sensitive", str(result))
 
+
+    def test_source_information_extraction_keeps_allowlisted_fields_only(self):
+        xml = (
+            b'<metadata><Dataset_Sources>'
+            b'<Source_Information mosaic_index="17" Mission="SENTINEL-2A" '
+            b'Source_Path="/private/server/path/scene.tif" Scene_ID="S2A_TEST">'
+            b'<AcquisitionDate>2018-06-24</AcquisitionDate>'
+            b'<FileName>private.tif</FileName>'
+            b'</Source_Information></Dataset_Sources></metadata>'
+        )
+        result = extract_source_information(xml)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["source_information_count"], 1)
+        record = result["source_information"][0]
+        self.assertEqual(record["safe_attributes"]["mosaic_index"], "17")
+        self.assertEqual(record["safe_attributes"]["Mission"], "SENTINEL-2A")
+        self.assertEqual(record["safe_attributes"]["Scene_ID"], "S2A_TEST")
+        self.assertEqual(record["safe_child_values"]["AcquisitionDate"], "2018-06-24")
+        self.assertNotIn("Source_Path", record["safe_attributes"])
+        self.assertNotIn("FileName", record["safe_child_values"])
+
+    def test_source_information_rejects_doctype(self):
+        xml = b'<!DOCTYPE metadata [<!ENTITY x "boom">]><metadata>&x;</metadata>'
+        result = extract_source_information(xml)
+        self.assertEqual(result["status"], "unsafe_xml_declaration")
+
     def test_probe_never_requests_export_image(self):
         session = Mock()
         response = Mock()
         response.status_code = 200
         response.headers = {"content-type": "application/json"}
         response.ok = True
+        response.content = b'<metadata />'
         response.json.side_effect = [
             {"name": "ImageServer", "capabilities": "Catalog"},
             {"rasterFunctionInfos": []},
@@ -60,11 +88,14 @@ class SentinelImageServerMetadataProbeTests(unittest.TestCase):
         requested_urls = [call.args[0] for call in session.get.call_args_list]
 
         self.assertFalse(report["raster_export_performed"])
-        self.assertEqual(len(requested_urls), 4)
+        self.assertEqual(len(requested_urls), 5)
         self.assertEqual(requested_urls[0], SERVICE)
         self.assertTrue(requested_urls[1].endswith("/rasterFunctionInfos"))
         self.assertTrue(all("/exportImage" not in url for url in requested_urls))
-        self.assertTrue(all("/query" in url or url == SERVICE or url.endswith("/rasterFunctionInfos") for url in requested_urls))
+        self.assertTrue(all("/query" in url or url == SERVICE or url.endswith("/rasterFunctionInfos") or url.endswith("/1/info/metadata") for url in requested_urls))
+        self.assertTrue(requested_urls[4].endswith("/1/info/metadata"))
+        self.assertEqual(report["checks"]["raster_catalog_item_metadata"]["requested_count"], 1)
+        self.assertTrue(report["checks"]["raster_catalog_item_metadata"]["metadata_only"])
         self.assertEqual(session.get.call_args_list[2].kwargs["params"]["returnCountOnly"], "true")
         catalog_request = session.get.call_args_list[3]
         self.assertEqual(catalog_request.kwargs["params"]["resultRecordCount"], 50)
