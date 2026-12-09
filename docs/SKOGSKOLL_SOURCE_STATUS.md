@@ -1,3 +1,15 @@
+## 2026-12-09 – Sentinel CDSE STAC: POST och GET liveverifierade
+
+- Diagnostikkörning [#3 / 48411111827](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827) på main avslutades `completed/success`; både offline-test och livejobbet passerade. Artifact [16336993222](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827/artifacts/16336993222) innehåller den sanerade JSON-rapporten.
+- Landing page och collection `sentinel-2-l2a` passerade preflight (STAC 1.1.0).
+- Annonserad POST Search returnerade HTTP 200, `application/geo+json`, FeatureCollection, 1 feature. Svar 4 706 byte, SHA-256 `ec802d939c2ed6621a23d5875aed1314bd00c03cdf54ff2c6a621c2cb5b20f1c`.
+- Canonical GET Search returnerade HTTP 200, `application/geo+json`, FeatureCollection, 1 feature. Svar 949 byte, SHA-256 `07ffebd84720e1b3088500df0fb68affdd2c1138ae9f5c12b641be2ae634e5f9`.
+- Testet använde en liten bbox [18,63,19,64], perioden 2024-06-01–2024-06-30 UTC och limit=1. Båda sökmetoderna fungerar för denna fråga. Det bevisar inte full pagination eller komplett 12-polygoninventering.
+- Alla säkerhetsräknare är noll/false: inga assets/raster/quicklooks, inga redirects, ingen persistering av råa payloads eller assetlänkar, ingen arkivändring, Azure-write eller kundpublicering.
+- **Nästa steg:** kör 12-polygonpiloten som separat metadata-only-verifiering. Kontrollera samtliga polygonresultat och pagination innan observationstillgänglighet analyseras. Pixel-/assetåtkomst kräver separat beslut.
+
+---
+
 ## 2026-12-09 – Sentinel CDSE STAC Item Search: diagnostik mergad
 
 - PR [#1203](https://github.com/dahlinrobert-lgtm/Skog/pull/1203) mergades 2026-12-09; merge commit `41ab14fd69fa85b1a41a3f0917db0661fb3b27d3`.

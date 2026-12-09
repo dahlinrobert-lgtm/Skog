@@ -1,3 +1,17 @@
+## 2026-12-09 – Sentinel CDSE STAC Item Search: live POST/GET-diagnostik godkänd
+
+- Manuell workflow-körning [#3 / 48411111827](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827) på main commit `cfd3a2c201b23dfb8cb17c5a0ca391ba366db747` avslutades `completed/success`. Både `offline-tests` och `live-diagnostic` passerade; sanerat artifact laddades upp.
+- Artifact [sentinel-cdse-stac-search-diagnostic](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48411111827/artifacts/16336993222), ID `16336993222`, 1 156 byte, SHA-256 `074b9c87fa8a5fd450faba2cb33dbc9b753434a41cbbeb1cd3c8ad55426eabf0`. JSON-rapporten är 2 678 byte.
+- Katalogens landing page och collection-preflight passerade: katalog-ID `stac-fastapi`, STAC 1.1.0, collection `sentinel-2-l2a`; annonserad sökväg var `https://stac.opensearch.dataspace.copernicus.eu/v1/search`.
+- **POST (advertised_post):** HTTP 200, `application/geo+json`, FeatureCollection med 1 feature, `has_next_link=true`, svar 4 706 byte, body SHA-256 `ec802d939c2ed6621a23d5875aed1314bd00c03cdf54ff2c6a621c2cb5b20f1c`.
+- **GET (canonical_get):** HTTP 200, `application/geo+json`, FeatureCollection med 1 feature, `has_next_link=true`, svar 949 byte, body SHA-256 `07ffebd84720e1b3088500df0fb68affdd2c1138ae9f5c12b641be2ae634e5f9`.
+- Frågan var avgränsad: Sentinel-2 L2A, 2024-06-01–2024-06-30 UTC, bbox WGS84 [18,63,19,64], limit=1. Detta verifierar att båda sökmetoderna kan returnera STAC JSON; det verifierar inte full pagination, nationell täckning eller att den större 12-polygoninventeringen nu kommer att fungera.
+- Säkerhetsräknare: metadata_only=true, asset_requests=0, raster_downloads=0, quicklook_requests=0, response_payloads_persisted=false, asset_links_persisted=false, redirects_followed=0, archive_modified=false, azure_writes=0, customer_publication=false.
+- PR [#1205](https://github.com/dahlinrobert-lgtm/Skog/pull/1205) är också mergad. Post-merge-kontroller från PR #1203 är verifierade gröna: Customer UI [48403764042](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403764042), Snapshot storage [48403764054](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403764054), Regional forest-change validation [48403764262](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48403764262).
+- **Nästa konkreta steg:** kör den befintliga 12-polygon metadata-only-piloten manuellt på main med `confirm_metadata_only=true` och granska alla 12 inventeringar, pagination, datumtäckning och säkerhetsräknare. Inga assets/raster/quicklooks eller Azure-/arkiv-/kundskrivningar får införas. Pixel-/assetåtkomst kräver separat uttryckligt godkännande.
+
+---
+
 ## 2026-12-09 – Sentinel CDSE STAC Item Search: diagnostikverktyg mergat
 
 - PR [#1203](https://github.com/dahlinrobert-lgtm/Skog/pull/1203) mergades 2026-12-09 20:58:29 UTC. Merge commit: `41ab14fd69fa85b1a41a3f0917db0661fb3b27d3`; main verifierad på samma SHA vid dokumentationsuppdateringen.
