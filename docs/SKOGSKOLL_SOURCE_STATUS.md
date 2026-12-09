@@ -2666,3 +2666,10 @@ En read-only-koppling har genomförts för 18 geometriska kandidater. För varje
 Lokal arbetsbok: SLU_NFI_spatial_review_imageserver_catalog_mapping_2026-12-09.xlsx (47 969 byte; SHA-256 398a4f784e8a682a9f1f96b4e120dbdf550cf17322edcfc28cdd787d48e1805b). Innehåller kandidatkoppling och full katalogtabell; inte committad på grund av underliggande provyteidentifierare.
 
 **Nästa steg:** begär skriftlig källsemantik och användningsvillkor från Skogsstyrelsen innan pixeldata eller förändringsfunktion används.
+
+
+## 2026-12-09 – privat exportväg för topologisk fastighetsgranskning (PR under arbete)
+
+En separat implementation har förberetts på branchen `feat/cadastre-private-topology-review-export`. Den utökar GeoPackage-läsningen med källfält för fastighetskomponenter/etikett och bygger en CSV för de 37 diffusa kandidatfallen (flera kandidater, ingen summerad featurevis eventandel ≥75 %). Exporten avser källattribut, inte verifierade fastighetsbeteckningar. Den är avsedd för privat Azure-container `lantmateriet-fastighetsdata` via den separata Lantmäteriet-identiteten och create-only/readback-adaptern. GitHub-artifact för råa identifierare tas bort ur detta workflow.
+
+Status: PR och CI-verifiering återstår. Ingen ny Lantmäteriet-download, Azure-upload eller fastighetslista har genomförts. Se `docs/CADASTRE_PRIVATE_TOPOLOGY_REVIEW_EXPORT.md`.
