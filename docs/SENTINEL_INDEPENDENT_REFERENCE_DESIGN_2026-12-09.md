@@ -199,3 +199,26 @@ Källor:
 - Lantmäteriet, *Visning Årsvisa v1.8.0 – teknisk beskrivning*: https://www.lantmateriet.se/globalassets/geodata/geodatatjanster/ortofoto-visning-arsvisa-v1.8.0---teknisk-beskrivning.pdf
 - Lantmäteriet, *Historiska ortofoton Visning v1.0 – teknisk beskrivning*: https://www.lantmateriet.se/globalassets/geodata/geodataprodukter/flyg--och-satellitbilder/tb_ortofoto_historiska_visning_v1.0.pdf
 
+
+
+### 2.8 Korrigering efter kontroll av SLU:s aktuella datasida och Lantmäteriets regionala uppdateringsintervall (2026-12-09)
+
+Två tidigare slutsatser behöver nyanseras utifrån aktuella officiella webbsidor:
+
+**SLU Ytdata 2007–2025**
+- SLU:s aktuella datasida anger att datasetet nu omfattar 2007–2025 och uttryckligen har uppdaterats med antal trädskikt, indikator för full krontäckning, kronslutenhet, luckighet och **harvesting class**. Detta är mer lovande för Sentinel-referensarbetet än den äldre tvåsidiga PDF-beskrivningen, som endast beskriver fältdata 2007–2023 och saknar de nya tilläggen.
+- Den aktuella sidan beskriver fortfarande datat som valideringsdata för fjärranalys. Den nedladdningsbara XLSX-filen kunde inte hämtas i denna körning. Vi har därför ännu inte läst Read_me-fliken, variabeldefinitionen för `harvesting class`, eventuella kodvärden, observations-/händelseår eller hur klassen kopplas till inventeringsdatum och provytans geometri.
+- **Metodstatus ändras till kandidat för oberoende positiva/negativa fältetiketter, men inte verifierat facit.** Innan klassen används måste Read_me och faktiska poster granskas, inklusive definition, tidsfönster, positionering, klassningsmetod och om den beskriver avverkning på provytan eller en bredare omgivning. Ingen etikett får genereras från fältnamnet ensamt.
+
+**Lantmäteriets uppdateringsfrekvens**
+- Den aktuella produktbeskrivningen för Ortofoto Visning Årsvisa anger uppdateringsintervall 2–10 år beroende på plats, inte ett generellt 4–6-årsintervall. Den anger särskilt att ortofoton över områden längs Norrlandskusten tas fram vartannat år, växelvis före respektive efter lövsprickning, med 0,16 m upplösning.
+- Gräsmyr/Nordmaling ligger i kustnära Norrland. Detta gör området till en intressant pilotkandidat med potentiellt tätare bildtidsserie, men det är **inte bevis** för att just pilotpolygonen har ortofoton vartannat år. Faktiska bildår, täckning och sömlinjer måste fortfarande verifieras platsvis.
+- Ortofoto Visning Årsvisa är avgiftsbelagd, kräver licens och dess produktbeskrivning anger att användaren får titta på bilderna men inte bearbeta eller förändra dem. Det är en potentiell avgörande begränsning för pixel-/bildanalys och vidareförädling. Innan produkten kan användas som modellreferens måste Lantmäteriet skriftligen bekräfta om den tänkta manuella, interna referensgranskningen och eventuell derivation av etiketter/metadata är tillåten. Kundvisning/vidarespridning är en separat fråga.
+
+**Aktuell pilotbedömning:** behåll Gräsmyr/Nordmaling som *förstahandsområde att kontrollera*, inte som slutligt låst pilot. Om årsvisa ortofoton med faktisk täckning och tillåtna granskningsvillkor inte kan bekräftas ska alternativt pilotområde väljas utifrån faktisk flygbilds- och fältdataöverlappning, inte utifrån administrativ närhet.
+
+Källor:
+- SLU, Our data – Sample plot data 2007–2025 (aktuellt dataset och nya harvesting class-variabler): https://www.slu.se/en/about-slu/organisation/departments/forest-resource-management/miljoanalys/nfi/our-data/
+- SLU, äldre NFI data for calibration-beskrivning (2007–2023, variabellista): https://www.slu.se/globalassets/ew/org/centrb/rt/dokument/info-data-for-calibration.pdf
+- Geotorget, Ortofoto Visning Årsvisa v1.8 – produktbeskrivning, upplösning, licens och regional uppdateringsfrekvens: https://geotorget.lantmateriet.se/dokument/projects/ortofoto-visning-aarsvisa/released/1.8/
+- Lantmäteriet, GeoLex-guide (bildpunkter, årsintervall, bild-ID och detaljinformation): https://www.lantmateriet.se/sv/geotorget-produktstod/guider/hitta-flygbilder-och-ortofoton-i-geolex/
