@@ -1,7 +1,7 @@
 # SLU NFI – spatial review of sample-plot matches
 
 **Review date:** 2026-12-09  
-**Status:** aggregate result recorded; row-level evidence not revalidated in this branch  
+**Status:** 56-row cohort and 18 geometric candidates independently reproduced on 2026-12-09  
 **Branch:** `docs/slu-nfi-spatial-review-20261209`
 
 ## Purpose and scope
@@ -10,7 +10,7 @@ This note records the reported spatial comparison between the SLU NFI sample plo
 
 The source-level polygon checkpoint was independently recovered from the short-lived GitHub Actions artifact produced by PR #1173. The checkpoint contains 1,631 completed-harvest polygon features and reports `checked_at=2026-12-08T22:57:54.070825Z`. The artifact was downloaded read-only. No original archive, `main` data, or Azure objects were changed.
 
-The SLU workbook containing the 56 plot records was not available in the repository tree or in the files exposed to this review. The PDF dataset description was available, but it does not contain individual plot coordinates, plot IDs, inventory dates or the 56 row-level measurements. Consequently, the numerical results below are transcribed from the preceding analysis summary and have not been independently recomputed here.
+The original SLU workbook was reattached and inspected. Its SHA-256 is `862d13f26b868e3b32504f0f714f369018e700e54b245fcd2e16c80640316294` (14,381,338 bytes); it contains 43,892 rows and 47 columns. The 56-plot cohort was reproduced using the recorded 10 km radius around 63.74646°N, 19.66455°E. The full row-level output contains exact plot identifiers and coordinates and is therefore retained only as a local review workbook, not committed to this public repository.
 
 ## Reported aggregate result
 
@@ -28,7 +28,7 @@ The SLU workbook containing the 56 plot records was not available in the reposit
 | Reported `Avvdatum` earlier than SLU inventory date | 7 of 16 centre hits |
 | Reported `Avvdatum` later than SLU inventory date | 9 of 16 centre hits |
 
-The two additional possible radius-based matches were reported at distances of 1.6 m and 4.3 m. They are particularly sensitive to positional uncertainty.
+The two additional radius-only candidates were reproduced at 1.615 m and 4.326 m from their nearest polygon boundaries and remain particularly sensitive to positional uncertainty.
 
 ## Interpretation and limitations
 
@@ -47,7 +47,7 @@ The 7 m radius is an analysis threshold, not a verified historical GPS accuracy 
 
 ### Temporal comparison
 
-Seven of the sixteen centre-point matches reportedly have a Skogsstyrelsen `Avvdatum` earlier than the SLU inventory date; nine are later.
+Recomputation confirms that seven of the sixteen centre-point matches have a Skogsstyrelsen `Avvdatum` earlier than the SLU inventory date and nine are later. Two of the seven earlier cases have `KallaDatum=Uppgift saknas`; their raw `Avvdatum` values are preserved but provenance is flagged as missing.
 
 This is a review flag, not a verified contradiction. The project's source assessment is that `Avvdatum` must not be interpreted as an exact change-onset timestamp. Further, `Bildanalys` and `Förändringsanalys` are satellite-derived source labels and are not independent ground truth.
 
@@ -106,4 +106,4 @@ Coordinates and identifiers should not be put into a public report or customer-f
 
 ## Next concrete step
 
-Reattach `swe_nfi_plotdata2.xlsx` (or its exact current source) so the 56 rows and 18 candidates can be reconstructed and revalidated against the verified polygon checkpoint. Then add the row-level appendix, tests and provenance hashes. Until that is done, the aggregate counts above remain reported prior results rather than independently reproduced results.
+The 56-row cohort and 18 candidates are now reproduced. Next, conduct a human review of the 18 candidates, prioritising the two earlier dates with missing `KallaDatum`, the four boundary-sensitive centre hits and the two radius-only candidates. Seek independent evidence before assigning any status beyond `candidate_only` or `indeterminate`. Do not infer negative labels from the 38 plots without a candidate, and do not estimate harvested area or prevalence from this selected SLU sample.
