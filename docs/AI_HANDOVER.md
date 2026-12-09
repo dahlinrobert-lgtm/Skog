@@ -1,3 +1,14 @@
+## 2026-12-09 – Skogsstyrelsen Satellitdata 2.0: ProductionDate granskat
+
+- GitHub Actions metadata-probe [#9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104) och artifact [16078679375](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47864608104/artifacts/16078679375) har hämtats och analyserats read-only. ZIP SHA-256 `5969d35023613890911aeda8c4acf8ec6106e92ca168820e638e74e139ea7c7a`; extraherad JSON 21 795 byte, SHA-256 `04ccd53e4662c52170613b3f4b39934706c5c1decfd53168554f08abec04ae67`.
+- Katalogen innehåller 22/22 poster (2004–2025). Samtliga har `Category=Primary`, `ProductName=Analysmosaik`, `Dataset_ID=Primary`. `ProductionDate` är ett `esriFieldTypeDate` med alias `Production Date`; `ImageYear` är `esriFieldTypeSmallInteger` med alias `Image Year`.
+- Alla 22 `ProductionDate`-värden är 00:00 UTC. Nitton ligger i samma kalenderår som `ImageYear`; tre ligger i nästa kalenderår (2004, 2007 och 2018). Mönstret talar emot att använda `ProductionDate` som bildens acquisition date. Trolig tolkning är mosaik-/produktframställningsdatum, men officiell fältdefinition saknas.
+- Skogsstyrelsens PDF definierar inte katalogfältens semantik. Den bekräftar däremot att band 4 är ett metadataindex vars pixelvärde motsvarar `mosaic_index` i `.dim`-filens `Dataset_Sources/Source_Information`. Detta är den dokumenterade vägen till källbildsproveniens; mappningen har ännu inte hämtats.
+- `Mission` behålls som rå katalogetikett och får inte tolkas som komplett scenlista. `ImageYear` behandlas som årsangivelse för mosaikobjektet, inte exakt observationstid.
+- Ingen rasterexport, pixelbegäran, `Forandringsanalys`, Azure-write, arkivändring, etikettändring eller kundpublicering har utförts.
+- **Nästa steg:** begär metadata-only mappning för `mosaic_index` och skriftlig semantik för `ProductionDate`, `ImageYear` och `Mission`; klarlägg rättigheter separat. Ingen raster-/pixelbegäran utan separat uttryckligt godkännande. Full analys: [SENTINEL_IMAGESERVER_PRODUCTIONDATE_REVIEW_2026-12-09.md](SENTINEL_IMAGESERVER_PRODUCTIONDATE_REVIEW_2026-12-09.md).
+
+
 ## 2026-12-09 – Cadastre: read-only analys av 772 flerkandidatfall och 7 omatchade genomförd
 
 - Analyserat det verifierade JSON-artifactet från körning [#8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48358164537), SHA-256 `8838c44fae647e11af5bee9828ba820515405d724a20cf74f5dc97c14d4b97ec`. Analysen är attributbaserad och read-only; inga råa registerreferenser eller geometrier användes.
