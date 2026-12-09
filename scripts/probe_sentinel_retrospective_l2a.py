@@ -189,7 +189,6 @@ def _request_json(
         except RuntimeError as exc:
             if "JSON decode failed (" not in str(exc) or attempt >= MAX_HTTP_RETRIES:
                 raise
-            from time import sleep
             sleep(_retry_delay(response, attempt))
     raise RuntimeError("unreachable JSON retry state")
 
