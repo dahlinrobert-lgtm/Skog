@@ -1,3 +1,14 @@
+## 2026-12-09 – SLU Ytdata 2007–2025: metadata verifierad, användning avgränsad
+
+SLU:s officiella *NFI data for calibration* beskriver ett CC0-dataset med fältdata från tillfälliga provytor 2007–2025. Det innehåller SWEREF 99 TM-position, inventeringsdatum och bestånds-/markvariabler (trädskikt, höjd, ålder, täthet, volym, mark och vegetation). Datasetet är uttryckligen avsett som fjärranalysreferens/validering, men gränsprovytor utesluts och datasetet får inte användas för arealtotaler eller områdesmedel.
+
+Ingen uttrycklig avverkningsklass eller avverkningsdatum anges i den officiella variabellistan. Därför klassas SLU Ytdata som **oberoende tillståndsreferens och möjlig källa för stabilitetskontroller**, inte som självständigt positivt avverkningsfacit. Enskilda negativa kontroller kräver ändå granskning av två eller fler jämförbara observationer, faktisk koordinatprecision och förändring mellan inventeringsår. Excel-filen har inte hämtats; slutsatsen grundas på den officiella datasetbeskrivningen.
+
+Lantmäteriets flygbildsmetadata för Gräsmyr har ännu inte kontrollerats: GeoLex öppnades men gav ingen karta för initialt vyområde. Inga faktiska bildår eller bild-ID är verifierade.
+
+
+---
+
 ## 2026-12-09 – Sentinel oberoende referenskällor: extern källkontroll fördjupad
 
 - Lantmäteriets flygfotografering: cirka en tredjedel av Sverige fotograferas årligen; landsbygd/skog uppdateras normalt vart 4–6 år med cirka 37 cm/pixel. Det innebär att bildserier kan ge högupplöst oberoende visuell evidens men ofta bara ett intervall mellan sista oförändrade och första förändrade bild. GeoLex visar historiska bildpunkter, årsintervall, bild-ID och detaljmetadata; beställning av flygbilder sker via Geodatasupport, inte direkt i GeoLex.
