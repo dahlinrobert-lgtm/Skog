@@ -4,8 +4,21 @@
 - Samtliga tre PR-kontroller avslutades `completed/success`: Sentinel retrospective L2A metadata-only pilot [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48376936995), Snapshot storage tests [#1012](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48376937211), Customer UI tests [#1404](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48376936965).
 - Ändringen lägger till sanerad diagnostik för ogiltiga STAC JSON-svar (HTTP-status, Content-Type, svarsstorlek, svarskroppens SHA-256 och sidnummer; ingen rå svarskropp loggas), regressionstest för HTML/ogiltigt JSON och Shapely 2-transform-API.
 - Livekörning #2 [#48375677775](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48375677775) kvarstår som `completed/failure`, `JSONDecodeError`; inget rapportartifact skapades. Exakt upstream-orsak är ännu inte verifierad.
-- **Nästa konkreta steg:** kör manuellt workflowet på `main` med `confirm_metadata_only=true`. Granska därefter körningslogg och rapportartifact. Den här miljön kan läsa GitHub Actions men saknar funktion för att starta `workflow_dispatch`; assistenten har inte startat någon ny livekörning.
+- **Nästa konkreta steg:** kör manuellt workflowet på `main` med `confirm_metadata_only=true`. Granska därefter körningslogg och rapportartifact. Den här miljön kan läsa GitHub Actions men saknar funktion för att starta `workflow_dispatch`; ingen ny livekörning har startats.
 - Metadata-only-gränsen kvarstår: inga assets, rasterpixlar, quicklooks, Azure-writes, arkivändringar eller kundpublicering. Pixel-/assetåtkomst kräver separat uttryckligt godkännande.
+
+---
+
+## 2026-12-09 – Cadastre: PR #1188 mergad, exkluderade och subtröskelöverlapp verifierade
+
+- PR [#1188](https://github.com/dahlinrobert-lgtm/Skog/pull/1188) mergades 2026-12-09 18:29:42 UTC. Merge commit: `f2d35cc6f8943fdf372435273c88051b00f96b60`.
+- PR:en lade till ett syntetiskt regressionstest som verifierar att semantiskt exkluderade skärningar och skärningar under analysgränsen inte ingår i unionen av kvalificerade fastighetskandidater.
+- Dokumentationen förtydligar att area utanför den kvalificerade kandidatunionen kan bestå av geometriska luckor, skärningar under tröskeln och semantiskt exkluderade objekt. Den får därför inte beskrivas som säkert oregistrerad mark.
+- Ingen produktionsberäkningslogik ändrades. Testet använder enbart syntetiska geometrier; inga källdata, arkiv eller kunddata lästes eller ändrades.
+- PR-kontrollerna passerade: [Snapshot storage tests #1008](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48374059071) och [Lantmäteriet GeoPackage validation tests #171](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48374059223), båda `completed/success`.
+- Post-merge-kontrollen på merge-commit passerade: [Snapshot storage tests #1009](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48374486752), `completed/success`. Jobbet körde `python -m unittest discover -s tests -v` efter installation av testberoenden.
+- **Status:** PR #1188 är integrerad i `main`; regressionstest och post-merge snapshot-test är gröna. Ingen produktionslogik, källgeometri, beständig data eller kundvisning ändrades.
+- **Nästa steg:** fortsätt den separata read-only geometriska granskningen enligt `docs/CADASTRE_SPATIAL_REVIEW_ANALYSIS_2026-12-09.md`. Prioritera de diffusa kandidatfallen och fallen med fler källfeatures. Behåll neutral redovisning och gör inga automatiska juridiska fastighetsval.
 
 ---
 
