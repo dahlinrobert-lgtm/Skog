@@ -6,6 +6,7 @@ on:
       - "scripts/probe_cdse_stac_search.py"
       - "scripts/probe_sentinel_item_search_retries.py"
       - "tests/test_probe_cdse_stac_search.py"
+      - "tests/test_probe_sentinel_item_search_retries.py"
       - ".github/workflows/sentinel-item-search-retry-diagnostics.yml"
   workflow_dispatch:
     inputs:
@@ -32,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install "requests>=2.31,<3"
-      - run: python -m unittest discover -s tests -p 'test_probe_cdse_stac_search.py' -v
+      - run: python -m unittest discover -s tests -p 'test_probe_*sentinel*retry*.py' -v
 
   targeted-diagnostic:
     if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only
