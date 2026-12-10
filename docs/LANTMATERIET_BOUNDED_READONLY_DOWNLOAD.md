@@ -5,7 +5,7 @@
 ## Flöde
 
 1. Läs en komplett STAC item-inventering sparad som JSON från den befintliga discoverymodulen. Inventeringen måste ha `status=complete`, rätt `item_count`, exakt täckning mot SCB:s 290 kommunkoder och inga dubbletter/okända ID:n.
-2. Välj uttryckligen en eller två kommunkoder. Item-ID används som kommunkod endast eftersom den befintliga coverage-auditen redan verifierar exakt fyra-siffriga item-ID:n mot SCB-registret.
+2. Välj uttryckligen en till elva kommunkoder. Item-ID används som kommunkod endast eftersom den befintliga coverage-auditen redan verifierar exakt fyra-siffriga item-ID:n mot SCB-registret.
 3. Välj den enda asset som har `key=data` och rollen `data`. Asset måste ha MIME-typ `application/zip`, positiv `file:size`, HTTPS-href och en explicit allowlistad host.
 4. Planen begränsas av max 64 MiB per paket och 128 MiB totalt som standard. Överskridande, saknad storlek, flera assets, saknad kommun eller ofullständig inventering stoppar körningen.
 5. Standardläget skriver endast en plan och gör noll nätverksanrop. Faktisk GET kräver både `--download` och `--confirm-authorized-download`, explicit `--allowed-host` och uttryckliga kommunval.

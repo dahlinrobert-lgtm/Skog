@@ -1,3 +1,7 @@
+## 2026-12-10 – Lantmäteriet grupp 1: read-only torrkörning under PR
+
+Separat PR-branch lägger till ett manuellt workflow för exakt tio kommunpaket enligt grupp 1 i det versionshanterade manifestet. Färsk STAC-inventering måste vara komplett för samtliga 290 kommuner. Nedladdningen begränsas till 80 MiB per paket och 192 MiB totalt; ZIP/GeoPackage och geometri granskas read-only i temporär katalog. Sanerad rapport skrivs till Actions-loggen. Ingen artifact, beständig fil, Azure-write, kommunpekare, databasimport eller kundpublicering skapas. Workflowet är inte kört och PR-CI återstår. Rättighets-/retentionsgrinden är oförändrad.
+
 ## 2026-12-10 – Sentinel STAC: känd positiv Item Search-kontroll godkänd
 
 Manuell körning [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48642113890) på `main`-commit `d0258142b2429a06dbafdc9a0ab7ed01d46b3ebf` avslutades `success`. Offline-regressionstest och live metadata-only-jobb passerade. Artifact `16453243725` har status `positive_control_passed`.

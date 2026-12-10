@@ -1,7 +1,7 @@
 """Bounded, ephemeral, read-only Lantmäteriet ZIP download and validation.
 
 The default mode only creates a download plan. Network GETs require an explicit
-authorization acknowledgement, exact HTTPS host allowlist, one or two explicit
+authorization acknowledgement, exact HTTPS host allowlist, one to eleven explicit
 municipality codes, and byte ceilings. Downloaded packages are validated in a
 temporary directory and removed when the process exits. No remote or cloud write
 is performed.
@@ -25,7 +25,7 @@ from scripts.validate_lantmateriet_fastighetsindelning_gpkg import validate_arch
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REFERENCE = ROOT / "data-platform/reference/municipality_codes_scb_2026.csv"
-MAX_SELECTED_CODES = 2
+MAX_SELECTED_CODES = 11
 DEFAULT_MAX_PACKAGE_BYTES = 64 * 1024 * 1024
 DEFAULT_MAX_TOTAL_BYTES = 128 * 1024 * 1024
 CHUNK_BYTES = 1024 * 1024
