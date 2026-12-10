@@ -1,3 +1,13 @@
+## 2026-12-10 – Sentinel L2A Item Search: riktad retry-diagnostik
+
+PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) är mergad i `main` (commit `b09746fd58fd8bb8f2f846ec64b5fdf56d7a7c7e`). PR-CI passerade för Snapshot storage tests [48596376962](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596376962) och det riktade diagnostikworkflowets offline-tester [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002).
+
+Nästa steg är en separat manuell metadata-only-körning av workflowet `sentinel-item-search-retry-diagnostics.yml` med `confirm_metadata_only=true`. Den undersöker de tre tidigare HTTP 200/HTML-frågorna (urvalsindex 6, 9 och 11), med högst fyra försök vardera. Rapporten innehåller enbart sanerade svarsfingeravtryck och begränsad STAC-metadata; query-geometrier och event-ID:n sparas inte.
+
+Ingen live-dispatch har ännu utförts. Inga assets, rasterpixlar, quicklooks, arkivändringar, Azure-writes eller kundpubliceringar ingår.
+
+---
+
 ## 2026-12-10 – Fastighetssökning: nationella kvalitetsregler under PR
 
 Fastighetssökningen ska behandla fastigheten som sökingång och returnera separata geodataobjekt (planerade anmälningar, utförda avverkningsindikationer, samråd och andra lager) med en spårbar spatial relation. Nytt dokumentationsförslag: `docs/CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md`.
