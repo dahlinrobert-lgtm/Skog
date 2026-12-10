@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -18,7 +17,6 @@ from typing import Any, Callable
 
 from scripts.audit_lantmateriet_fastighetsindelning_geometry import audit_archive
 from scripts.lantmateriet_bounded_readonly_download import (
-    SameOriginRedirectHandler,
     _download_one,
     build_download_plan,
 )
