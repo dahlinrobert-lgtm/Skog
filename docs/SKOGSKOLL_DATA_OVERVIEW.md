@@ -6292,3 +6292,8 @@ Fastighetslagret ska vara Lantmäteriets aktuella live-dataset; ingen historisk 
 PR #1226 lägger till `scripts/spatial_overlay.py` som en första lagerneutral polygon–polygon-funktion. Två featurelistor med separata CRS kan jämföras; resultatet redovisar varje positiv parvis skärning, skärningsarea samt andel av respektive objekt. Källgeometrier bevaras och andelar normaliseras inte.
 
 Ogiltiga och ej stödda geometrier klassificeras separat. Om geolager 1 innehåller en feature som inte kan analyseras markeras resultaten konservativt som komplicerade i stället för att ge falska `no_overlap`. Modulen är ännu inte integrerad i befintligt Lantmäteriet-flöde eller verifierad mot Luleå/Boden-data. Se även `GENERAL_SPATIAL_OVERLAY_ENGINE.md`.
+
+
+## 2026-12-10 – PR #1226 mergad
+
+Den generella polygon–polygon-prototypen (`scripts/spatial_overlay.py`) och syntetiska tester (`tests/test_spatial_overlay.py`) är nu mergade till main via PR #1226, merge commit `fb14da12e5683639594860885dc3017abd7933e4`. Funktionen är ännu inte integrerad i befintligt produktionsflöde eller verifierad mot Luleå/Boden-data. Merge ska inte tolkas som bevis på runtime-kvalitet. Nästa steg är testverifiering och därefter separat read-only-pilotjämförelse.
