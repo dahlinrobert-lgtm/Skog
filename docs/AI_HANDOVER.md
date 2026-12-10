@@ -1,3 +1,14 @@
+## 2026-12-10 – Cadastre: ny privat 37-falsexport #11 genomförd
+
+- Körning [#11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48603982019) genomfördes från `main` commit `1dac7edeb777ec8fcb9d7360e1d57e8576059adc` och avslutades `completed/success`. Alla steg passerade, inklusive färsk Lantmäteriet-hämtning för 2580/2582, Azure OIDC och privat publicering.
+- Komplett 1 631-händelsebaslinje; 53 324 kommunala fastighetsområdesfeatures analyserades. Resultat: 851 `matched`, 772 `multiple_matches_review`, 1 `subthreshold_overlap_only`, 7 `unmatched`. Totalt 2 949 event–kandidatassociationer och 3 011 area-feature-intersektioner.
+- 37 diffusa granskningshändelser exporterades till 155 källfeature-rader. Ny privat Azure-leverans: `cadastre-review-run-48603982019`, CSV 49 491 byte, SHA-256 `d990947791cb57c0729ebe55175d534830ee95064b714171d909b1d4926a4a0`; manifest skapades. Create-only verifierat (`overwrite_used=false`, `delete_used=false`). Ingen GitHub-artifact; runnerns lokala privata katalog togs bort. Gammal leverans `cadastre-review-run-48391939683` har inte ändrats.
+- Exportkoden anger för planerade anmälningar `Inkomdatum` med semantiken `notification_received`. Actions-loggen verifierar lyckad skapelse/publicering, radräkning, storlek och hash men exponerar inte CSV-innehållet. Faktisk ifyllnad av datum- och beteckningskolumner är därför fortfarande **ej verifierad**.
+- Inga källgeometrier reparerades, förenklades, unionerades eller deduplicerades; `persistent_files=0`, ingen kundpublicering eller juridisk fastighetsbestämning.
+- **Nästa konkreta steg:** hämta CSV från privat Azure via användarens behöriga Cloud Shell, verifiera SHA-256 mot manifestvärdet ovan och granska 37 unika händelser/155 rader, `Inkomdatum`-täckning och källfälten `trakt`, `block`, `enhet`, `etikett`. Därefter fortsätt read-only-granskningen av de 46 flerfeatures-händelserna, 126 subtröskelfallen, 76 semantiska undantagsfallen och 7 omatchade. Bevara alla kandidater; utse ingen automatisk juridisk vinnare.
+
+---
+
 ## 2026-12-10 – Nationell fastighetssökning: kvalitetsregler och datumsemantik
 
 - Nytt dokument på branch `docs/property-geometry-search-quality-rules`: [CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md](CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md). Det definierar fastigheten som sökingång och källgeometrier/händelser som separata resultat med spårbar spatial relation.
