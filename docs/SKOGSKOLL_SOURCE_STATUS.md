@@ -2934,3 +2934,10 @@ Post-merge-kontroller på merge-committen startade: Snapshot storage tests [4862
 PR [#1238](https://github.com/dahlinrobert-lgtm/Skog/pull/1238) är mergad till `main` (merge commit `70036df5a0ddb8a13c573379ec36bf264b30c739`). Kommunpekaren implementeras i `scripts/lantmateriet_azure_municipal_pointer.py`: komplett leveransmanifest och kommunpaket verifieras med SHA-256, byteantal och readback. Första aktivering är create-only; senare växling använder ETag + `IfNotModified`, med fail-closed vid 409/412. Syntetiska tester ingår i Lantmäteriets GeoPackage-workflow.
 
 Post-merge CI för PR-head: [GeoPackage validation tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238308) och [Snapshot storage tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238317) avslutades båda med success. Ingen Azure-livewrite eller faktisk kommunaktivering har utförts. 27-gruppsschema, nationell release och kundåtkomst är fortsatt inaktiva. Före liveprobe måste ETag-villkorad skrivbehörighet verifieras separat.
+
+
+## 2026-12-10 – Lantmäteriet Azure kommunpekare: ETag-säkerhetstest förberett
+
+En separat PR utökar testerna för Azure-kommunpekaren med misslyckad villkorad skrivning och konkurrerande uppdatering. En isolerad, manuellt utlöst Azure-probe har förberetts med OIDC. Den använder ett unikt syntetiskt kommunkodsintervall (9000–9999), en separat delivery och en pekarblob; tre syntetiska objekt lämnas kvar för audit. Workflowet kräver `confirm_synthetic_pointer_write=true` och gör ingen listning eller cleanup.
+
+Den befintliga customrollen har Blob read/write på Lantmäteriets container-scope och ABAC-villkor som nekar Blob.List. Read-only OIDC-test #4 bekräftar namngiven blob-read och nekad listning, men verifierar inte ETag-villkorad write. Den nya liveproben har inte körts och ingen kommunpekare har aktiverats.

@@ -84,3 +84,12 @@ Branch `feat/lantmateriet-azure-municipal-pointer-20261210` innehåller en förs
 Första pekaren skapas create-only. Senare växling använder Azure ETag + `IfNotModified` (compare-and-swap) och readback; konkurrerande ändring ska ge fail-closed. Adaptern listar eller raderar inte blobbar och skriver aldrig om ZIP-/manifestobjekt. Syntetiska tester och GeoPackage-testworkflow har utökats. PR-CI återstår.
 
 **Gräns:** detta är ännu inte liveverifierat mot Azure och ingen kommunversion har aktiverats med den nya pekaren. Ingen nationell releasepekare, 27-gruppsschedule, full ZIP-hämtare, GPKG-valideringskedja eller kundläsare ingår. Behörighet för att uppdatera en befintlig pekarblob med villkorad ETag-skrivning måste verifieras separat innan liveaktivering.
+
+
+## 2026-12-10 – Azure-kommunpekare: ETag-probe förberedd
+
+PR-grenen `feat/lantmateriet-azure-municipal-pointer-live-probe-20261210` utökar fake-client-testerna med två kritiska fall: villkorad ETag-skrivning som avvisas ska lämna befintlig pekare byte-identisk, och en konkurrerande skrivare som vinner ska inte skrivas över av den förlorande skrivaren. Ett nytt manuellt workflow `.github/workflows/lantmateriet-azure-municipal-pointer-probe.yml` förbereder en riktig Azure-probe via den dedikerade OIDC-identiteten.
+
+Workflowet kräver dispatch från `main` och `confirm_synthetic_pointer_write=true`. Det skapar ett nytt syntetiskt paket, manifest och en kommunpekare under ett reserverat syntetiskt kommunkodsintervall 9000–9999, verifierar create-only och ETag-villkorad retry, testar att en stale ETag nekas och återställer därefter den ursprungliga syntetiska pekaren. Tre objekt blir kvar för audit; ingen listning eller cleanup sker. Befintliga kommunpaket och pekare utanför syntetiska kodintervallet berörs inte.
+
+**Behörighetsstatus:** customrollen innehåller Blob read/write och är dokumenterad som tilldelad på container-scope med ABAC som nekar Blob.List. Read-only OIDC-run #4 verifierade namngiven read och nekad listning. Det bevisar inte att Azure accepterar ETag-villkorad Blob write för denna identitet. Den nya workflowkörningen är därför fortsatt spärrad bakom uttryckligt godkännande; ingen live-write har utförts i denna ändring.
