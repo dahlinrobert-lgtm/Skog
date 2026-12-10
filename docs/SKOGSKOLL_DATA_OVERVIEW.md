@@ -6334,3 +6334,13 @@ Metodbyte löser inte felet; orsaken är ännu okänd. Nästa steg är begränsa
 PR [#1234](https://github.com/dahlinrobert-lgtm/Skog/pull/1234) är mergad till `main` (merge commit `a53ea67f13f0a80b70d7817cb5107726808edba6`). Diagnostiken och fyra offline-tester finns i main. PR-kontrollerna passerade: transportkontrakttester 4/4, Snapshot storage tests 856/856 och Customer UI tests 116/116.
 
 Livekontrollen är ännu inte utförd. Starta workflowet `.github/workflows/sentinel-stac-transport-contract-diagnostics.yml` manuellt på `main` med `confirm_metadata_only=true`. Det gör tre metadata-only-par mot nya endpointen och en POST-kontroll mot den äldre endpointen. Inga assets, raster, quicklooks, pixlar, arkivskrivningar, Azure-writes eller kundpubliceringar ingår. Granska artifacten innan eventuell fortsatt kodändring.
+
+## 2026-12-10 – Sentinel STAC transportkontraktsdiagnostik #11
+
+Workflow #11 avslutades med success för både offline- och livejobb. Fyra offline-tester passerade. Sanerat artifact: ID `16440465779`, SHA-256 `830794069f543274fe79d9b253254426143206577319ac09e7a0910140eda69b`.
+
+Nya katalogens GET/POST-annonsering matchar OpenAPI 3.1.0. Tre POST-frågor gav dock HTTP 200 HTML (246 byte). GET gav remote-close för två frågor och HTTP 200 HTML för en. En POST mot äldre katalog, med samma sample 6 och request body-storlek, gav giltig FeatureCollection men noll features.
+
+Resultatet avgränsar felet till Search-svarsvägen i nya katalogen under dessa tester, men pekar inte ut backend/gateway/proxy/WAF. GET-URL-storlek är en möjlig bidragande faktor, inte ensam förklaring. Metadata-only-gränsen höll; inga assets, raster, arkiv- eller Azure-skrivningar eller kundpublicering.
+
+Nästa steg: begränsa nya endpointens requeststorleks-/queryproblem med en minimal metadatafråga utan stor geometri och isolerade GET/POST-försök. Ingen automatisk fallback eller produktionsändring innan ny evidens.

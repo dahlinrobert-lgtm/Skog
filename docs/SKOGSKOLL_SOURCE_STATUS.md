@@ -2902,3 +2902,15 @@ PR-CI verifierad:
 - Skogskoll customer UI tests [#1482](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48617946474): success, 116 tester.
 
 Livekörningen är ännu inte utförd. Workflowet `.github/workflows/sentinel-stac-transport-contract-diagnostics.yml` måste startas manuellt med `confirm_metadata_only=true`. Ingen produktionslogik eller transportstrategi ändras innan artifacten har granskats.
+
+## 2026-12-10 – Sentinel STAC transportkontraktsdiagnostik #11
+
+Manuell [workflow-körning #11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48619473992) på main avslutades `completed/success`. Offline-tester 4/4. Artifact: [16440465779](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48619473992/artifacts/16440465779), SHA-256 `830794069f543274fe79d9b253254426143206577319ac09e7a0910140eda69b`.
+
+Nya katalogens landing page och OpenAPI 3.1.0 är överens om GET och POST för `/v1/search`. POST använder `application/json`. Ändå gav alla tre POST-frågor HTTP 200 HTML (246 byte). GET gav remote-close/ConnectionError för sample 6 och 11 och HTTP 200 HTML för sample 9. GET-URL-längder var 25 488–51 785 byte; POST bodies 22 203–45 122 byte.
+
+En kontrollerad POST mot äldre katalogen med samma sample 6 och samma body-size gav HTTP 200 application/json och FeatureCollection med noll features. Detta är inte ett positivt fynd för observationstäckning, men visar att samma request kunde ge giltigt STAC-svar via äldre tjänsten.
+
+Slutsats: felet är isolerat till nya endpointens Search-svarsväg i dessa tester; den bakomliggande komponenten är inte identifierad. Stor GET-URL kan bidra men förklarar inte ensamt POST-felet. Ingen fallback eller produktionsändring. Säkerhetsgränsen höll: metadata-only, inga assets/raster/quicklooks, råa bodies/URL:er, arkivändringar, Azure-writes eller kundpubliceringar.
+
+Nästa steg: avgränsad diagnostik av nya Search-endpointens requeststorleksgränser, liten query utan `intersects` och därefter minskad geometri/POST, separat per hypotes. Behåll fail-closed.
