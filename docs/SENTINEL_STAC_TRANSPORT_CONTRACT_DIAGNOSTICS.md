@@ -31,6 +31,7 @@ Diagnostiken:
 5. Mäter endast requestens storlek och struktur: JSON-bodyns byteantal, kodad GET-URL-längd och parameternamn. URL, query-parametervärden och geometrier sparas inte.
 6. Klassificerar anslutningsfel med undantagsklasskedja och eventuella numeriska errno-värden. Råa undantagsmeddelanden sparas inte.
 7. Gör en enda POST-kontroll mot den äldre STAC-katalogen med sample 6, efter motsvarande katalog-/collection-preflight.
+8. Pacerar liveanropen med minst 1,1 sekund mellan HTTP-anropen för att hålla sig under CDSE:s dokumenterade 60 anrop/minut för oautentiserade anrop.
 
 ## Hur resultaten ska tolkas
 
