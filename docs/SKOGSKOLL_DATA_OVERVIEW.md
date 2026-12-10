@@ -1,3 +1,17 @@
+## 2026-12-10 – Cadastre: ny privat 37-falsexport publicerad efter körning #11
+
+Körning [Cadastre spatial matching pilot #11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48603982019) lyckades på `main` commit `1dac7edeb777ec8fcb9d7360e1d57e8576059adc`. Den kompletta 1 631-händelsebaslinjen matchades mot färska GeoPackage-paket för Luleå (2580) och Boden (2582). Paket-QA var komplett; källgeometrier ändrades inte och inga beständiga mellanresultat skapades.
+
+Resultat: 851 `matched`, 772 `multiple_matches_review`, 1 `subthreshold_overlap_only` och 7 `unmatched`. Antal relationer: 2 949 händelse–kandidatassociationer och 3 011 featurevisa areaintersektioner. 37 diffusa händelser gav 155 rader i den privata topologiska granskningsfilen.
+
+Den nya CSV:n och manifestet publicerades create-only i privat Azure-container `lantmateriet-fastighetsdata` med delivery-ID `cadastre-review-run-48603982019`. CSV storlek 49 491 byte; SHA-256 `d990947791cb57c0729ebe55175d534830ee95064b714171d909b1d4926a4a0`. Ingen overwrite eller delete användes; den gamla leveransen `cadastre-review-run-48391939683` ska förbli orörd. Ingen GitHub artifact skapades. Loggen visar inte CSV-cellvärden, så `Inkomdatum`-täckning och faktiska källbeteckningar måste kontrolleras från den privata filen efter nedladdning.
+
+Exportens datumroll är `Inkomdatum` / `notification_received` eftersom dessa poster är planerade avverkningsanmälningar. `Avvdatum` är inte korrekt ersättningsfält. Råvärde, fältnamn och semantik finns i exportens separata kolumner. Exporten är granskningsmaterial, inte juridisk fastighetsbestämning eller kundpublicering.
+
+**Nästa steg:** ladda ner via behörig privat Azure-väg, verifiera SHA-256, kontrollera 37 event/155 feature-rader och datum-/fastighetsfältens faktiska ifyllnad. Fortsätt därefter med 46 flerfeatures-händelser, subtröskelfall, semantiska undantag och 7 omatchade. Ingen automatisk juridisk vinnare ska utses.
+
+---
+
 ## 2026-12-10 – Fastighetssökning: nationella kvalitetsregler under PR
 
 Fastighetssökningen ska behandla fastigheten som sökingång och returnera separata geodataobjekt (planerade anmälningar, utförda avverkningsindikationer, samråd och andra lager) med en spårbar spatial relation. Nytt dokumentationsförslag: `docs/CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md`.
