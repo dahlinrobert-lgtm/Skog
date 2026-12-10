@@ -1,3 +1,13 @@
+## 2026-12-10 – Sentinel STAC geografisk kontroll och storleksserie: PR #1249 mergad
+
+- PR [#1249](https://github.com/dahlinrobert-lgtm/Skog/pull/1249) är mergad i `main` via merge-commit `811d2fbb4f7094d7e8aa15d7a146a79c2111f075`. Diagnostikscript, regressionstester, manuellt workflow och metodbeskrivning finns nu i `main`.
+- PR:ens sista verifierade ändring finns på head `4be3836bbaf7f69448c475ea47a5f2b49237d757`. De tidigare PR-körningarna hade ett kvarvarande testfel i testmocken; korrigeringen separerar rent ID-uppslag från geografisk kontroll. Merge-status är verifierad, men post-merge-kontroller är ännu inte färdiga.
+- Post-merge-kontroller på merge-committen pågår: Snapshot storage tests [#1104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734534), Customer UI tests [#1520](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734541) och Regional forest-change monitoring validation [#779](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734598). Inga av dessa ska betraktas som godkända förrän de avslutats med success.
+- Live-diagnostiken är **inte körd**. Workflowet `.github/workflows/sentinel-stac-geographic-size-series.yml` är manuellt utlöst och kräver `confirm_metadata_only=true`. Det gör först fokuserade offline-tester och därefter högst 11 Item Search-försök i livejobbet. Metadata-only; inga assets/raster/quicklooks, pagination/redirects, arkivändringar, Azure-skrivningar eller kundpubliceringar.
+- **Nästa konkreta steg:** invänta gröna post-merge-kontroller och kör därefter workflowet manuellt på `main` med `confirm_metadata_only=true`. Granska artifacten: exakt-ID-footprintkontroll först, därefter de fyra GET/POST-geometriparen. Dra ingen slutsats om grundorsak om kontrollen inte bekräftar exakt referens-ID eller om svaren inte är FeatureCollections.
+
+---
+
 ## 2026-12-10 – Sentinel STAC exakt geografisk kontroll och geometrisk storleksserie under PR
 
 - Separat branch `feat/sentinel-geographic-size-series-v1` innehåller en ny metadata-only-diagnostik för att korrigera den tidigare footprint-kontrollen och testa geometri-/requeststorlek.
