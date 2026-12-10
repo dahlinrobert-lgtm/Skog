@@ -157,12 +157,33 @@ def main(argv=None) -> int:
                         help="Three selected-sample indexes to diagnose (default: 6 9 11).")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    queries = build_target_queries(args.data_dir, tuple(args.indices))
-    report = run_selected_diagnostics(queries)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"status": report["status"], "diagnostic_count": len(report["diagnostics"]),
+    try:
+        queries = build_target_queries(args.data_dir, tuple(args.indices))
+        report = run_selected_diagnostics(queries)
+    except Exception as exc:
+        report = {
+            "schema_version": 1,
+            "status": "failed_closed",
+            "error_type": type(exc).__name__,
+            "safety": {
+                "metadata_only": True,
+                "asset_requests": 0,
+                "raster_downloads": 0,
+                "quicklook_requests": 0,
+                "response_bodies_persisted": False,
+                "event_ids_persisted": False,
+                "event_geometries_persisted": False,
+                "archive_modified": False,
+                "azure_writes": 0,
+                "customer_publication": False,
+            },
+        }
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print(json.dumps({"status": report["status"], "diagnostic_count": len(report.get("diagnostics", [])),
                       "safety": report["safety"]}, ensure_ascii=False))
     return 0
+
+
 
 
 if __name__ == "__main__":
