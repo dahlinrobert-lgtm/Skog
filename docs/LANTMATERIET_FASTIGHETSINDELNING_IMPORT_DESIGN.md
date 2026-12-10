@@ -289,3 +289,12 @@ PR [#1108](https://github.com/dahlinrobert-lgtm/Skog/pull/1108) är mergad i mai
 - Standardtröskeln 0,01 m² är en teknisk analysparameter, inte en officiell tolerans. Matchning är endast rumslig evidens och fastställer inte äganderätt eller avverkning.
 
 PR-kontrollerna passerade (GeoPackage validation, customer UI och snapshot storage). Verklig matchning med aktuella Luleå-/Bodenpaket och händelsepolygoner återstår. Ingen beständig lagring eller kundvisning ingår; sådana beslut kräver separat rättighets- och retentionsbedömning.
+
+
+## 14. Azure kommunvis aktiv pekare – första adaptersteg
+
+En separat adapter `scripts/lantmateriet_azure_municipal_pointer.py` implementerar den avgränsade commit-gränsen efter att en fullständig leverans redan har publicerats med `publish_delivery`. Den verifierar Azure-manifestets identitet/status och den aktuella kommunens ZIP mot manifestets SHA-256 och byteantal. Därefter skapas eller växlas `municipalities/<kommunkod>/active.json`.
+
+Den första pekaren skapas create-only. Vid befintlig pekare används ETag-baserad villkorad ersättning (`IfNotModified`) och readback. En 409/412-konflikt avbryter utan automatisk retry. Inga list-, delete- eller package-overwrite-operationer används. Den lokala filsystemsmodellen är fortsatt referens, medan denna adapter är en första Azure-komponent som måste verifieras i CI och därefter separat med en uttryckligen godkänd syntetisk Azure-körning.
+
+Detta steg skapar inte en nationell releasepekare och aktiverar inte schema eller import. Full ZIP-hämtning, källmetadata-/kommunidentitetskontroll, GPKG-strukturell validering och rättighets-/retentionsgrindar måste ligga före pekarväxlingen.
