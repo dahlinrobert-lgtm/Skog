@@ -94,7 +94,8 @@ def overlay_polygon_layers(layer_1, layer_2, *, layer_1_crs, layer_2_crs, analys
 
     problem_counts_1 = Counter(error for _, error in prepared_1 if error is not None)
     problem_counts_2 = Counter(error for _, error in prepared_2 if error is not None)
-    has_source_problems = bool(problem_counts_1 or problem_counts_2)
+    has_overlay_problems = any(item.get("status") == "complicated_geometry" for result in results_2 for item in result.get("matches", []))
+    has_source_problems = bool(problem_counts_1 or problem_counts_2 or has_overlay_problems)
     return {
         "status": "partial" if has_source_problems else "complete",
         "read_only": True, "source_geometry_modified": False,
