@@ -1,0 +1,75 @@
+name: Sentinel STAC geographic size series
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_sentinel_geographic_size_series.py"
+      - "tests/test_probe_sentinel_geographic_size_series.py"
+      - ".github/workflows/sentinel-stac-geographic-size-series.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_only:
+        description: "Run bounded exact-ID spatial control and GET/POST geometry-size series"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: sentinel-stac-geographic-size-series
+  cancel-in-progress: false
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
+      - name: Run focused regression tests
+        run: python -m unittest discover -s tests -p 'test_probe_sentinel_geographic_size_series.py' -v
+  live-metadata-diagnostic:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
+      - name: Run bounded geographic size series
+        run: python -m scripts.probe_sentinel_geographic_size_series --data-dir data --scene-index data/scene_index.json --sample-index 6 --output sentinel-stac-geographic-size-series.json
+      - name: Validate sanitized report and safety invariants
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("sentinel-stac-geographic-size-series.json").read_text())
+          assert report["status"] in ("complete", "positive_reference_unavailable")
+          safety = report["safety"]
+          assert safety["metadata_only"] is True
+          assert safety["item_search_requests_attempted"] <= safety["item_search_requests_max"] == 11
+          for key in ("asset_requests", "raster_downloads", "quicklook_requests", "pagination_requests", "redirects_followed", "azure_writes"):
+              assert safety[key] == 0, key
+          for key in ("request_bodies_persisted", "response_bodies_persisted", "item_ids_persisted", "event_geometries_persisted", "asset_links_persisted", "archive_modified", "customer_publication"):
+              assert safety[key] is False, key
+          serialized = json.dumps(report)
+          for forbidden in ('"coordinates":', '"ids":', '"response_body":', '"asset_href":'):
+              assert forbidden not in serialized, forbidden
+          if report["status"] == "complete":
+              assert len(report["diagnostics"]) == 11
+              assert len(report["size_series"]) == 4
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Upload sanitized report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-stac-geographic-size-series
+          path: sentinel-stac-geographic-size-series.json
+          if-no-files-found: error
+          retention-days: 14
