@@ -30,20 +30,23 @@ from scripts.completed_snapshot_store import read_latest_completed_archive
 
 
 def run_item_search_retry_diagnostic(session=None, *, query=None, retry_count=3):
+    """Fingerprint each safe HTTP attempt; never persist response payloads."""
     if retry_count < 0 or retry_count > 3:
         raise ValueError("retry_count must be between 0 and 3")
     client = session or requests.Session()
     request_body = query or QUERY
     if not isinstance(request_body, dict):
         raise ValueError("query must be an object")
+
     attempts = []
     url = API_BASE + "/search"
     for attempt in range(retry_count + 1):
         try:
             response = _request(client, "POST", url, body=request_body)
         except requests.RequestException as exc:
-            attempts.append({"attempt": attempt + 1, "transport_error_type": type(exc).__name__, "transport_error": str(exc)[:240]})
+            attempts.append({"attempt": attempt + 1, "transport_error_type": type(exc).__name__})
             break
+
         content = response.content if isinstance(response.content, bytes) else b""
         summary = {
             "attempt": attempt + 1,
@@ -67,14 +70,24 @@ def run_item_search_retry_diagnostic(session=None, *, query=None, retry_count=3)
             summary["json_type"] = parsed.get("type")
             features = parsed.get("features")
             summary["feature_count"] = len(features) if isinstance(features, list) else None
-            summary["has_next_link"] = any(isinstance(link, dict) and link.get("rel") == "next" for link in parsed.get("links", [])) if isinstance(parsed.get("links"), list) else False
+            summary["has_next_link"] = any(
+                isinstance(link, dict) and link.get("rel") == "next"
+                for link in parsed.get("links", [])
+            ) if isinstance(parsed.get("links"), list) else False
             break
         summary["outcome"] = "http_200_non_json"
         if attempt >= retry_count:
             break
+
     final = attempts[-1] if attempts else {}
     succeeded = final.get("outcome") == "json_object" and final.get("json_type") == "FeatureCollection"
-    return {"status": "feature_collection_returned" if succeeded else "unresolved", "attempt_count": len(attempts), "attempts": attempts, "retry_limit": retry_count}
+    return {
+        "status": "feature_collection_returned" if succeeded else "unresolved",
+        "attempt_count": len(attempts),
+        "attempts": attempts,
+        "retry_limit": retry_count,
+    }
+
 
 def build_target_queries(data_dir: Path, indices: tuple[int, ...] = (6, 9, 11)) -> list[dict]:
     latest = json.loads((data_dir / "completed_latest.json").read_text(encoding="utf-8"))
