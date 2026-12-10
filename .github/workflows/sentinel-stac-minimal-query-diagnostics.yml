@@ -33,7 +33,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
       - name: Run focused regression tests
-        run: python -m unittest tests.test_probe_sentinel_minimal_query -v
+        run: python -m unittest discover -s tests -p 'test_probe_sentinel_minimal_query.py' -v
 
   live-metadata-diagnostic:
     if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only
