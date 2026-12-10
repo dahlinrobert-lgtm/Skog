@@ -1,3 +1,13 @@
+## 2026-12-10 – Sentinel pilot #27: riktad Item Search retry-diagnostik mergad
+
+PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) är mergad i `main` (merge-commit `b09746fd58fd8bb8f2f846ec64b5fdf56d7a7c7e`). PR-kontrollerna passerade: Snapshot storage tests [48596376962](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596376962) och Sentinel targeted Item Search retry diagnostics [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002).
+
+Det nya manuella workflowet spårar upp till fyra HTTP-försök per fråga för de tre tidigare HTTP 200/HTML-fallen (urvalsindex 6, 9, 11). Det återskapar frågorna från senaste kompletta källarkivet och sparar endast sanerade svarsfingeravtryck och begränsad STAC-metadata. Inga svarskroppar, query-geometrier, event-ID:n, assets eller raster sparas/hämtas. Ingen arkiv-, Azure- eller kundskrivning.
+
+**Ej utfört ännu:** ingen live-dispatch av det nya workflowet. Nästa steg är manuell körning från `main` med `confirm_metadata_only=true` och granskning av artifactet.
+
+---
+
 ## 2026-12-10 – Fastighetsbaserad geometristjänst: kvalitetsregler under PR
 
 - Nytt dokumentationsförslag [CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md](CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md) beskriver nationell produktmodell: fastigheten är sökingång, medan avverkningsanmälningar, utförda avverkningar, samråd och andra geodataobjekt returneras som separata källobjekt med en beräknad spatial relation.
