@@ -1,6 +1,14 @@
+## 2026-12-10 – Korrigering: Sentinel retry-diagnostikens PR-test
+
+- Efter merge av PR #1220 granskades den faktiska Actions-loggen för [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002). GitHub visade `success`, men unittest kunde inte importera testmodulen: `ModuleNotFoundError: No module named 'pyproj'`. Pipeline saknade `pipefail`, vilket gjorde att efterföljande `grep` maskerade unittest-felet. Detta var alltså inte ett giltigt grönt testresultat.
+- Korrigerings-PR [#1222](https://github.com/dahlinrobert-lgtm/Skog/pull/1222) installerar Shapely/pyproj i offline-jobbet och aktiverar `set -o pipefail`. Ny CI-verifiering krävs innan diagnostikworkflowet används.
+- Live-dispatch är inte utförd. Inga nya STAC-försök eller rapport-artifact finns.
+
+---
+
 ## 2026-12-10 – Sentinel pilot #27: riktad Item Search retry-diagnostik mergad
 
-PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) är mergad i `main` (merge-commit `b09746fd58fd8bb8f2f846ec64b5fdf56d7a7c7e`). PR-kontrollerna passerade: Snapshot storage tests [48596376962](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596376962) och Sentinel targeted Item Search retry diagnostics [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002).
+PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) är mergad i `main` (merge-commit `b09746fd58fd8bb8f2f846ec64b5fdf56d7a7c7e`). Snapshot storage tests [48596376962](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596376962) passerade. Sentinel-jobbet [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002) rapporterades success men hade ett importfel som maskades av pipeline; se korrigering ovan och PR #1222.
 
 Det nya manuella workflowet spårar upp till fyra HTTP-försök per fråga för de tre tidigare HTTP 200/HTML-fallen (urvalsindex 6, 9, 11). Det återskapar frågorna från senaste kompletta källarkivet och sparar endast sanerade svarsfingeravtryck och begränsad STAC-metadata. Inga svarskroppar, query-geometrier, event-ID:n, assets eller raster sparas/hämtas. Ingen arkiv-, Azure- eller kundskrivning.
 
