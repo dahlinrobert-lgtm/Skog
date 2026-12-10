@@ -75,3 +75,12 @@ Syntetiskt test täcker att den nya upload-vägen har rätt innehåll och kontro
 ## Uppdatering efter OIDC-test #4 – förberedelse för write-probe
 
 OIDC- och read-only-behörighetskontrollerna är liveverifierade i körning #4. Den verkliga create-only-uploaden är ännu inte körd. Den separata write-proben är manuellt utlöst, kräver explicit bekräftelse och behåller sina två syntetiska objekt för audit; den gör ingen automatisk cleanup. Se workflowfilen och nästa steg ovan.
+
+
+## 2026-12-10 – Azure-kommunpekare: första adapter under PR
+
+Branch `feat/lantmateriet-azure-municipal-pointer-20261210` innehåller en första Azure-baserad kommunpekare i `scripts/lantmateriet_azure_municipal_pointer.py`. Den läser och verifierar befintligt create-only-leveransmanifest och kommunens ZIP via SHA-256/byteantal innan den publicerar `municipalities/<kommunkod>/active.json`.
+
+Första pekaren skapas create-only. Senare växling använder Azure ETag + `IfNotModified` (compare-and-swap) och readback; konkurrerande ändring ska ge fail-closed. Adaptern listar eller raderar inte blobbar och skriver aldrig om ZIP-/manifestobjekt. Syntetiska tester och GeoPackage-testworkflow har utökats. PR-CI återstår.
+
+**Gräns:** detta är ännu inte liveverifierat mot Azure och ingen kommunversion har aktiverats med den nya pekaren. Ingen nationell releasepekare, 27-gruppsschedule, full ZIP-hämtare, GPKG-valideringskedja eller kundläsare ingår. Behörighet för att uppdatera en befintlig pekarblob med villkorad ETag-skrivning måste verifieras separat innan liveaktivering.
