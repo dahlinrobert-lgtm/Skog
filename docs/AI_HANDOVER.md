@@ -1,3 +1,18 @@
+## 2026-12-10 – Sentinel pilot #25 analyserad; PR #1212 mergad
+
+- PR [#1212](https://github.com/dahlinrobert-lgtm/Skog/pull/1212) är mergad i `main`, merge-commit `b1415bad1838ad31d12598395fe0579127adc3c3`. PR-kontrollerna på head `444b5859b675e8ee644f31ff16c11a95290d6fe6` passerade: Sentinel retrospective L2A metadata-only pilot [48586537303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537303) (offline-tests success; metadata-probe avsiktligt skipped i PR) och Snapshot storage tests [48586537459](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537459) (success).
+- PR #1212 bevarar HTTP-responsobjektet och dess URL vid Item Search JSON-retry, så pagination kan bygga nästa URL. Det första svaret återanvänds vid avkodningsförsöket; extra HTTP-anrop görs endast vid retry. Regressionstest täcker transient HTML följt av en giltig första sida med next-länk och lyckad andra sida.
+- Livepilot [#25](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48584515164) kördes på commit `64631bd4b26710d66170da79b7de2ed2f65df2d0` före PR #1212. Artifact [16422648705](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48584515164/artifacts/16422648705) har status `partial`, sample_count 12, population_count 1 631. Inventeringsstatus: 1 `complete`, 4 `no_items`, 7 `query_failed`. Samtliga 12 händelser finns kvar.
+- Fyra `query_failed` (sample_index 7, 8, 10, 12; datum 2019-07-21, 2021-05-28, 2023-06-02, 2026-08-25) berodde på `NameError: name 'response' is not defined`. Detta är regressionsfelet som PR #1212 åtgärdar.
+- Tre andra `query_failed` (sample_index 6, 9, 11; datum 2013-08-05, 2019-07-21, 2022-06-05) fick HTTP 200, `text/html; charset=utf-8`, 246 byte, i stället för STAC JSON. De tre säkra body-hasharna är olika. PR #1212 åtgärdar inte dessa upstream-/svarsproblem; retryfixens effekt på dessa tre återstår att verifiera i en ny livekörning.
+- Fyra `no_items`-fall: 2003-08-10, 2003-12-01, 2005-07-04 och 2012-06-23. De ligger före Sentinel-2 L2A-täckning och visar inte frånvaro av observationer från andra sensorer.
+- Säkerhetsinvarianter i #25: `metadata_only=true`, `asset_requests=0`, `raster_downloads=0`, `quicklook_requests=0`, `archive_modified=false`, `azure_writes=0`, `customer_publication=false`, `raw_event_ids_in_report=false`, `raw_event_geometries_in_report=false`. Inga assets, pixlar, quicklooks, arkiv- eller Azure-skrivningar eller kundpubliceringar utfördes. Originalartifactet bevaras oförändrat.
+- Post-merge-kontroller på #1212-merge-commit `b1415bad...`: Snapshot storage tests [48588224697](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48588224697) och Regional forest-change monitoring validation [48588224544](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48588224544) ska verifieras i efterföljande statuskontroll.
+- **Nästa konkreta steg:** följ upp post-merge-kontrollerna. När de är gröna, kör om den manuella 12-polygon metadata-only-piloten på `main` med `confirm_metadata_only=true`. Jämför särskilt sample_index 6, 9 och 11 (tidigare HTTP 200/HTML) och kontrollera att pagination inte längre ger NameError. Bevara #25-artifactet och använd nytt run-ID. Ingen pixel-/assetåtkomst, arkivändring, Azure-write eller kundpublicering utan separat uttryckligt godkännande.
+
+
+---
+
 ## 2026-12-10 – Cadastre: generell regel för specialfall dokumenterad
 
 - Ny regel i `docs/CADASTRE_SPECIAL_CASE_HANDLING.md` beskriver hur flera fastighetsreferenser, flera källfeatures per referens, små positiva överlapp, semantiska undantag, boundary-touch, yta utanför kandidatunionen och ofullständiga uttag ska hanteras.
