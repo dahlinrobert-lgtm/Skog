@@ -2882,12 +2882,13 @@ Artifact ID `16438565306`, SHA-256 `fb4c93380f37a369690e1f183516db7460f925304d44
 
 Resultatet visar att metodbyte inte löser problemet och fastställer inte orsaken till HTML-svaret eller anslutningsfelen. Nästa steg är avgränsad metadata-only-diagnostik av katalogens annonserade Search-länkar, requestformat/parametrar och anslutningsfel. Behåll fail-closed; ingen asset-/pixelåtkomst, arkivändring, Azure-write eller kundpublicering.
 
-## 2026-12-10 – Sentinel STAC transportkontraktsdiagnostik under PR
+## 2026-12-10 – Sentinel STAC transportkontraktsdiagnostik mergad
 
-Ny separat metadata-only-diagnostik har lagts till i branch `feat/sentinel-stac-transport-contract-diagnostics`. Den jämför katalogens annonserade Search-metoder med OpenAPI-beskrivningens `/search`-operationer, registrerar GET-parameternamn och POST-media types, mäter kodad GET-URL-längd och POST-body-storlek, samt klassificerar underliggande anslutningsfel utan råa felmeddelanden.
+PR [#1234](https://github.com/dahlinrobert-lgtm/Skog/pull/1234) är mergad till `main` (merge commit `a53ea67f13f0a80b70d7817cb5107726808edba6`). Den nya diagnostiken läser katalogens annonserade Search-metoder och OpenAPI `/search`-kontrakt, mäter requeststorlek utan att spara queryvärden/geometrier, klassificerar anslutningsfel och gör en enda POST-kontroll mot äldre STAC-endpoint.
 
-Den aktuella nya katalogens landing page har kontrollerats externt och annonserar både GET och POST till samma Search-resurs samt en OpenAPI `service-desc`-länk. CDSE beskriver den nya katalogen som SFEOS/OpenSearch-baserad och anger parallell drift med äldre STAC till 2027-01-12. En enda POST-kontroll mot äldre katalog ingår för jämförelse; detta är inte en produktionsfallback.
+PR-CI verifierad:
+- Sentinel STAC transport contract diagnostics [#6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48617946487): success, 4 tester.
+- Snapshot storage tests [#1076](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48617946691): success, 856 tester.
+- Skogskoll customer UI tests [#1482](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48617946474): success, 116 tester.
 
-Säkerhetsgräns: metadata-only, inga assets/raster/quicklooks/pixlar, inga redirects, inga råa request-/response bodies, query-URL:er, event-ID:n, geometrier eller assetlänkar sparas. Inga arkiv-, Azure- eller kundskrivningar.
-
-**Status:** PR [#1234](https://github.com/dahlinrobert-lgtm/Skog/pull/1234) är öppen och mergeable. PR-kontrollerna har startat men är ännu inte verifierade som gröna. Livekörningen är inte utförd. Nästa steg är att invänta CI, därefter mergea och manuellt starta workflowet med `confirm_metadata_only=true` för en enda kontrollerad metadata-only-körning.
+Livekörningen är ännu inte utförd. Workflowet `.github/workflows/sentinel-stac-transport-contract-diagnostics.yml` måste startas manuellt med `confirm_metadata_only=true`. Ingen produktionslogik eller transportstrategi ändras innan artifacten har granskats.
