@@ -66,7 +66,21 @@ def _simplified_geometry(geometry: dict[str, Any], tolerance_m: float) -> dict[s
 
 
 def _get_params(query: dict[str, Any]) -> dict[str, str]:
-    params = build_get_params(query)
+    if isinstance(query.get("intersects"), dict):
+        params = build_get_params(query)
+    else:
+        collections = query.get("collections")
+        if not isinstance(collections, list) or not collections:
+            raise ValueError("query must contain collections")
+        params = {"collections": ",".join(str(value) for value in collections)}
+        if query.get("datetime") is not None:
+            params["datetime"] = str(query["datetime"])
+        if query.get("limit") is not None:
+            params["limit"] = str(query["limit"])
+        fields = query.get("fields") if isinstance(query.get("fields"), dict) else {}
+        excluded = fields.get("exclude", [])
+        if excluded:
+            params["fields"] = ",".join(f"-{value}" for value in excluded)
     ids = query.get("ids")
     if isinstance(ids, list) and ids:
         if any(not isinstance(value, str) or not value for value in ids):
