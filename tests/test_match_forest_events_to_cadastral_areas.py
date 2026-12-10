@@ -321,5 +321,40 @@ class ForestEventCadastralMatcherTests(unittest.TestCase):
         self.assertEqual(result["results"][0]["status"], "subthreshold_overlap_only")
 
 
+    def test_multiple_references_keep_minor_positive_overlap_without_selecting_dominant_candidate(self):
+        event_geometry = polygon(0, 0, 100, 100)
+        parcels = [
+            parcel(1, polygon(0, 0, 99.8, 100), reference="ref-dominant"),
+            parcel(2, polygon(99.8, 0, 99.995, 100), reference="ref-secondary"),
+            # 0.5 m² is below the proposed 1 m² presentation emphasis,
+            # but above the 0.01 m² analysis threshold and must remain a candidate.
+            parcel(3, polygon(99.995, 0, 100, 100), reference="ref-minor"),
+        ]
+        result = match_event_features(
+            [event(event_geometry)], parcels, event_crs="EPSG:3006",
+            min_intersection_area_m2=0.01,
+        )["results"][0]
+
+        self.assertEqual(result["status"], "multiple_matches_review")
+        self.assertEqual(result["unique_property_reference_count"], 3)
+        self.assertEqual(
+            {item["registerenhetsreferens"] for item in result["matches"]},
+            {"ref-dominant", "ref-secondary", "ref-minor"},
+        )
+        minor = next(
+            item for item in result["matches"]
+            if item["registerenhetsreferens"] == "ref-minor"
+        )
+        self.assertEqual(minor["intersection_area_m2"], 0.5)
+        self.assertEqual(result["subthreshold_overlap_count"], 0)
+        self.assertFalse(
+            result["area_distribution"]["is_probability_or_legal_allocation"]
+        )
+        self.assertEqual(
+            result["area_distribution"]["eligible_candidate_union_area_m2"],
+            10000.0,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
