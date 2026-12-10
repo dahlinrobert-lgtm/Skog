@@ -1,3 +1,9 @@
+## 2026-12-10 – Sentinel STAC geografisk GET/POST-paritet #2: grundorsak fortsatt okänd
+
+Manuell körning [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485) avslutades success och skapade artifact [16460736026](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485/artifacts/16460736026). ID-lookup fungerade (1 FeatureCollection-feature och känt item bekräftat). Footprint GET/POST gav också 1 feature vardera men **referens-ID bekräftades inte** i något svar; kontrollen är därför inte ett godkänt item-specifikt positivt filtertest. För problemgeometrin gav GET anslutningsavbrott vid URL 33 206 byte och POST HTTP 200 HTML 246 byte vid request body 28 919 byte. Inget geografiskt feature-count-resultat erhölls. Slutsats: ingen verifierad metodparitet eller geografisk filtering; felbilden är fortsatt oförklarad och kan involvera metod/transport, gateway eller query-/geometrihantering. Ingen fallback eller produktionsändring. Metadata-only-gränsen höll; inga assets/raster/pagination/redirects/arkiv/Azure/kundskrivningar. Nästa steg är att korrigera referensmatchningskontrollen och göra begränsad storleks-/geometrisensitivitetstestning.
+
+---
+
 ## 2026-12-10 – Lantmäteriet grupp 1: read-only torrkörning under PR
 
 Separat PR-branch lägger till ett manuellt workflow för exakt tio kommunpaket enligt grupp 1 i det versionshanterade manifestet. Färsk STAC-inventering måste vara komplett för samtliga 290 kommuner. Nedladdningen begränsas till 80 MiB per paket och 192 MiB totalt; ZIP/GeoPackage och geometri granskas read-only i temporär katalog. Sanerad rapport skrivs till Actions-loggen. Ingen artifact, beständig fil, Azure-write, kommunpekare, databasimport eller kundpublicering skapas. Workflowet är inte kört och PR-CI återstår. Rättighets-/retentionsgrinden är oförändrad.
