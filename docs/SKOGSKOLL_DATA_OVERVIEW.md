@@ -6357,3 +6357,10 @@ Diagnostiken gör åtta begränsade Search-försök mot nya CDSE-endpointen: min
 Post-merge-kontroller på merge-committen startade: Snapshot storage tests [48623603909](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623603909) och Pages build [48623599391](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623599391) var `in_progress`; Regional forest-change monitoring validation [48623603953](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623603953) var `pending`. Följ upp dem innan de betraktas som godkända.
 
 **Nästa konkreta steg:** när post-merge-kontrollerna är gröna, kör workflowet `.github/workflows/sentinel-stac-minimal-query-diagnostics.yml` manuellt på `main` med `confirm_metadata_only=true`. Granska artifactens åtta försök och säkerhetsräknare. `status=complete` betyder att försöken registrerades, inte att STAC-sökningarna lyckades. Behåll fail-closed; ingen endpointfallback eller produktionsändring utan separat evidensbaserat beslut.
+
+
+## 2026-12-10 – Lantmäteriet Azure kommunpekare mergad (PR #1238)
+
+PR [#1238](https://github.com/dahlinrobert-lgtm/Skog/pull/1238) är mergad till `main` via `70036df5a0ddb8a13c573379ec36bf264b30c739`. Den nya komponenten `scripts/lantmateriet_azure_municipal_pointer.py` verifierar ett komplett leveransmanifest och exakt ett kommunpaket mot SHA-256/byteantal/readback innan kommunens `municipalities/<kommunkod>/active.json` skapas eller växlas. Första publicering är create-only; senare uppdatering använder ETag compare-and-swap. Konflikter ger fail-closed. Paket och manifest skrivs inte över och inga blobbar listas eller raderas.
+
+Syntetiska tester har kopplats till Lantmäteriets GeoPackage-workflow. Post-merge körningarna [48624238308](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238308) (GeoPackage validation) och [48624238317](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238317) (Snapshot storage) avslutades med success. Ingen verklig Azure-skrivning, kommunaktivering, 27-gruppsschedule, nationell releasepekare eller kundläsare ingår i denna merge.

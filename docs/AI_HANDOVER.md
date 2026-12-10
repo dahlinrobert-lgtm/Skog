@@ -7201,3 +7201,14 @@ Diagnostiken gör åtta begränsade Search-försök mot nya CDSE-endpointen: min
 Post-merge-kontroller på merge-committen startade: Snapshot storage tests [48623603909](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623603909) och Pages build [48623599391](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623599391) var `in_progress`; Regional forest-change monitoring validation [48623603953](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623603953) var `pending`. Följ upp dem innan de betraktas som godkända.
 
 **Nästa konkreta steg:** när post-merge-kontrollerna är gröna, kör workflowet `.github/workflows/sentinel-stac-minimal-query-diagnostics.yml` manuellt på `main` med `confirm_metadata_only=true`. Granska artifactens åtta försök och säkerhetsräknare. `status=complete` betyder att försöken registrerades, inte att STAC-sökningarna lyckades. Behåll fail-closed; ingen endpointfallback eller produktionsändring utan separat evidensbaserat beslut.
+
+
+## 2026-12-10 – Lantmäteriet Azure kommunpekare mergad (PR #1238)
+
+- PR [#1238](https://github.com/dahlinrobert-lgtm/Skog/pull/1238) är mergad till `main` via merge commit `70036df5a0ddb8a13c573379ec36bf264b30c739`.
+- Implementationen finns i `scripts/lantmateriet_azure_municipal_pointer.py`. Den verifierar komplett leveransmanifest och exakt ett kommunpaket med SHA-256, byteantal och readback innan `municipalities/<kommunkod>/active.json` skapas eller växlas.
+- Första pekaren publiceras create-only. Befintlig pekare växlas med ETag + `IfNotModified`; 409/412 avbryter fail-closed. Inga listningar, deletes eller package-overwrites införs.
+- Syntetiska tester finns i `tests/test_lantmateriet_azure_municipal_pointer.py` och ingår nu i `.github/workflows/lantmateriet-gpkg-tests.yml`.
+- Post-merge workflow runs för PR-head `923ef2003127ebfb873bb85092fad43276deb500`: [Lantmäteriet GeoPackage validation tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238308) success och [Snapshot storage tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238317) success.
+- **Avgränsning:** ingen Azure-livekörning eller faktisk kommunpekarskrivning har utförts. Ingen 27-gruppsschedule, nationell releasepekare, full importpipeline eller kundläsare har aktiverats. ETag-villkorad skrivbehörighet måste verifieras före en separat, uttryckligen godkänd liveprobe.
+- **Nästa konkreta steg:** granska adapterkontraktet och planera en isolerad syntetisk Azure-write/readback-probe med explicit godkännande, efter att behörighet för create-only och ETag-villkorad uppdatering verifierats.

@@ -2927,3 +2927,10 @@ Diagnostiken gör åtta begränsade Search-försök mot nya CDSE-endpointen: min
 Post-merge-kontroller på merge-committen startade: Snapshot storage tests [48623603909](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623603909) och Pages build [48623599391](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623599391) var `in_progress`; Regional forest-change monitoring validation [48623603953](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623603953) var `pending`. Följ upp dem innan de betraktas som godkända.
 
 **Nästa konkreta steg:** när post-merge-kontrollerna är gröna, kör workflowet `.github/workflows/sentinel-stac-minimal-query-diagnostics.yml` manuellt på `main` med `confirm_metadata_only=true`. Granska artifactens åtta försök och säkerhetsräknare. `status=complete` betyder att försöken registrerades, inte att STAC-sökningarna lyckades. Behåll fail-closed; ingen endpointfallback eller produktionsändring utan separat evidensbaserat beslut.
+
+
+## 2026-12-10 – Lantmäteriet Azure kommunpekare mergad (PR #1238)
+
+PR [#1238](https://github.com/dahlinrobert-lgtm/Skog/pull/1238) är mergad till `main` (merge commit `70036df5a0ddb8a13c573379ec36bf264b30c739`). Kommunpekaren implementeras i `scripts/lantmateriet_azure_municipal_pointer.py`: komplett leveransmanifest och kommunpaket verifieras med SHA-256, byteantal och readback. Första aktivering är create-only; senare växling använder ETag + `IfNotModified`, med fail-closed vid 409/412. Syntetiska tester ingår i Lantmäteriets GeoPackage-workflow.
+
+Post-merge CI för PR-head: [GeoPackage validation tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238308) och [Snapshot storage tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238317) avslutades båda med success. Ingen Azure-livewrite eller faktisk kommunaktivering har utförts. 27-gruppsschema, nationell release och kundåtkomst är fortsatt inaktiva. Före liveprobe måste ETag-villkorad skrivbehörighet verifieras separat.
