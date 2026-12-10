@@ -59,11 +59,11 @@ Den operativa månadsplaneringen är definierad i [LANTMATERIET_27_GROUP_ROTATIO
 För varje kommun i dagens grupp:
 
 1. Hämta aktuell STAC-metadata och jämför källans item-/asset-identitet, updated-värde, filstorlek och tillgänglig källidentifierare mot senast godkända kommunversion.
-2. Hämta hela kommunens ZIP när källversionen ändrats eller när en planerad integritets-/ålderskontroll kräver omhämtning. En kommun är uppdaterings- och valideringsenhet; enskilda registerenheter hämtas inte separat.
+2. På kommunens planerade gruppdag hämtas en färsk hel ZIP för varje kommun i gruppen. Detta är den avsedda månadsvisa refreshen även om STAC-metadata inte tydligt signalerar ändring; metadata används för att identifiera källversion och jämföra utfallet, inte som enda villkor för att hoppa över gruppens uppdatering. En kommun är uppdaterings- och valideringsenhet; enskilda registerenheter hämtas inte separat.
 3. Bevara nedladdade originalbytes, beräkna SHA-256 och validera hela ZIP-arkivet och GeoPackage-filen innan publicering.
 4. Publicera en ny kommunversion create-only under ett nytt versions-/delivery-ID i Azure. Skriv manifest sist efter paketens readback och checksummeverifiering.
 5. Växla kommunens aktiva versionspekare först när hela kommunpaketet är complete och godkänt. Detta är en versionsväxling, inte overwrite av tidigare ZIP-blob.
-6. Om hämtning, avkodning eller validering misslyckas behålls senast godkända aktiva kommunversion oförändrad. Felet registreras för omkörning i reservfönstret.
+6. Om hämtning, avkodning eller validering misslyckas behålls senast godkända aktiva kommunversion oförändrad. Felet registreras för omkörning i reservfönstret. Föregående original-/arbetsversion får inte automatiskt raderas; retention och gallring kräver separat godkänt beslut.
 7. Uppdatera nationell releasekandidat enligt separat regel. Den aktiva nationella releasen ska fortsatt innehålla en godkänd version för samtliga 290 förväntade kommuner; en dagsgrupp ersätter inte nationell fullständighet.
 
 Gruppmanifestets balans är verifierad mot komprimerad ZIP-storlek, inte mot extraherad GeoPackage-storlek, feature count, indexbyggnad eller faktisk körtid. Dessa belastningsmått måste mätas under en kontrollerad pilot innan parallellism och driftfönster fastställs.
