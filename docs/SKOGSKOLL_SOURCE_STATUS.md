@@ -2914,3 +2914,7 @@ En kontrollerad POST mot äldre katalogen med samma sample 6 och samma body-size
 Slutsats: felet är isolerat till nya endpointens Search-svarsväg i dessa tester; den bakomliggande komponenten är inte identifierad. Stor GET-URL kan bidra men förklarar inte ensamt POST-felet. Ingen fallback eller produktionsändring. Säkerhetsgränsen höll: metadata-only, inga assets/raster/quicklooks, råa bodies/URL:er, arkivändringar, Azure-writes eller kundpubliceringar.
 
 Nästa steg: avgränsad diagnostik av nya Search-endpointens requeststorleksgränser, liten query utan `intersects` och därefter minskad geometri/POST, separat per hypotes. Behåll fail-closed.
+
+## 2026-12-10 – Lantmäteriet Azure kommunpekare under implementation
+
+En första Azure-baserad kommunpekare har lagts till på separat branch. Den verifierar redan publicerat leveransmanifest och kommunpaket med SHA-256/byteantal och använder ETag-villkorad pekarväxling. Den är inte ännu mergad, CI-verifierad eller livekörd mot Azure. Ingen produktionsimport eller kundåtkomst är aktiverad.
