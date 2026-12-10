@@ -6371,4 +6371,9 @@ Post-merge-kontroller på merge-committen startade: Snapshot storage tests [4862
 PR [#1238](https://github.com/dahlinrobert-lgtm/Skog/pull/1238) är mergad till `main` via `70036df5a0ddb8a13c573379ec36bf264b30c739`. Den nya komponenten `scripts/lantmateriet_azure_municipal_pointer.py` verifierar ett komplett leveransmanifest och exakt ett kommunpaket mot SHA-256/byteantal/readback innan kommunens `municipalities/<kommunkod>/active.json` skapas eller växlas. Första publicering är create-only; senare uppdatering använder ETag compare-and-swap. Konflikter ger fail-closed. Paket och manifest skrivs inte över och inga blobbar listas eller raderas.
 
 Syntetiska tester har kopplats till Lantmäteriets GeoPackage-workflow. Post-merge körningarna [48624238308](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238308) (GeoPackage validation) och [48624238317](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238317) (Snapshot storage) avslutades med success. Ingen verklig Azure-skrivning, kommunaktivering, 27-gruppsschedule, nationell releasepekare eller kundläsare ingår i denna merge.
-undefined
+
+## 2026-12-10 – Lantmäteriet Azure kommunpekare: PR #1242 mergad
+
+PR [#1242](https://github.com/dahlinrobert-lgtm/Skog/pull/1242) är mergad i main via `fa5a02cffa25374f5ea0043d8fd1dab82ea5d092`. Regressionstesterna täcker att avvisad ETag-skrivning bevarar befintlig pekare och att en konkurrerande vinnande skrivning inte skrivs över. PR-kontrollerna GeoPackage validation, Snapshot storage och Customer UI passerade. Post-merge Snapshot storage och Customer UI passerade.
+
+Den syntetiska Azure-proben är godkänd men ännu inte körd. Workflowet är aktivt och kräver manuell dispatch med `confirm_synthetic_pointer_write=true`. Inga Azure-objekt har skapats i samband med PR-merge eller dokumentationsuppdateringen. 27-gruppsrotation, nationell release och kundåtkomst är fortsatt inaktiva.

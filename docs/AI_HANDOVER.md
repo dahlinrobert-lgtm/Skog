@@ -7232,3 +7232,12 @@ Post-merge-kontroller på merge-committen startade: Snapshot storage tests [4862
 - Ett manuellt OIDC-workflow för syntetisk Azure-kommunpekare har lagts till. Det kräver uttrycklig `confirm_synthetic_pointer_write=true`, skapar endast syntetiska objekt i kodintervallet 9000–9999 och lämnar tre objekt för audit. Det utför ingen listning eller cleanup.
 - Customrollen har dokumenterad Blob read/write på container-scope och ABAC som nekar Blob.List; read-only-test #4 har verifierat read/list-gränser. ETag-villkorad write är ännu inte liveverifierad. Ingen Azure-livewrite eller kommunaktivering har utförts.
 - **Nästa konkreta steg:** granska och mergea PR:en efter CI. Därefter invänta uttryckligt godkännande innan workflowet dispatchas från `main` med `confirm_synthetic_pointer_write=true`. Kontrollera att tre syntetiska objekt skapats, att stale ETag gav 412 och att slutlig pekare lästes tillbaka korrekt.
+
+
+## 2026-12-10 – PR #1242 mergad; syntetisk Azure-probe väntar på dispatch
+
+PR [#1242](https://github.com/dahlinrobert-lgtm/Skog/pull/1242) är mergad via `fa5a02cffa25374f5ea0043d8fd1dab82ea5d092`. Alla tre PR-kontroller passerade: GeoPackage validation [48640902530](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48640902530), Snapshot storage [48640902483](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48640902483) och Customer UI [48640902701](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48640902701). Post-merge Snapshot storage [48641212326](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48641212326) och Customer UI [48641211933](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48641211933) passerade.
+
+Användaren har godkänt manuell syntetisk Azure-probe med tre beständiga testobjekt. Workflowet är aktivt på main men har inte körts. GitHub-integrationen här saknar workflow-dispatch, så körningen måste startas i GitHub Actions UI: välj workflowet “Lantmäteriet Azure synthetic municipal pointer probe”, branch `main`, bekräfta `confirm_synthetic_pointer_write=true`. Granska därefter create-only, ETag compare-and-swap, stale ETag 412, bevarande av konkurrerande skrivning och readback.
+
+**Nästa steg:** genomför dispatchen och analysera resultatet innan någon planering eller aktivering av 27-gruppsrotationen påbörjas. Ingen Azure-livewrite är ännu utförd.

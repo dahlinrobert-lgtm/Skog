@@ -2950,3 +2950,10 @@ Post-merge CI för PR-head: [GeoPackage validation tests](https://github.com/dah
 En separat PR utökar testerna för Azure-kommunpekaren med misslyckad villkorad skrivning och konkurrerande uppdatering. En isolerad, manuellt utlöst Azure-probe har förberetts med OIDC. Den använder ett unikt syntetiskt kommunkodsintervall (9000–9999), en separat delivery och en pekarblob; tre syntetiska objekt lämnas kvar för audit. Workflowet kräver `confirm_synthetic_pointer_write=true` och gör ingen listning eller cleanup.
 
 Den befintliga customrollen har Blob read/write på Lantmäteriets container-scope och ABAC-villkor som nekar Blob.List. Read-only OIDC-test #4 bekräftar namngiven blob-read och nekad listning, men verifierar inte ETag-villkorad write. Den nya liveproben har inte körts och ingen kommunpekare har aktiverats.
+
+
+## 2026-12-10 – Lantmäteriet Azure: PR #1242 mergad, liveprobe väntar
+
+PR #1242 är mergad i main via `fa5a02cffa25374f5ea0043d8fd1dab82ea5d092`. Fake-client-regressionstesterna täcker nu misslyckad villkorad ETag-skrivning och konkurrerande uppdatering. PR-kontrollerna GeoPackage validation, Snapshot storage och Customer UI passerade. Post-merge Snapshot storage och Customer UI passerade också.
+
+Manuell syntetisk Azure-probe är godkänd av användaren men ännu inte dispatchad. Workflowet är aktivt på main och kräver `confirm_synthetic_pointer_write=true`. GitHub-integrationen saknar workflow-dispatch; ingen live-write eller Azure-objektsskapelse har därför skett. Nästa steg är manuell dispatch från Actions UI och granskning av stale ETag 412, konkurrensbevarande och readback. 27-gruppsrotationen är fortsatt inaktiv.
