@@ -98,7 +98,7 @@ def _pair_comparison(rows):
     }
 
 def _safety():
-    return {"metadata_only":True,"item_search_requests":5,"asset_requests":0,"raster_downloads":0,"quicklook_requests":0,"pagination_requests":0,"redirects_followed":0,"request_bodies_persisted":False,"response_bodies_persisted":False,"item_ids_persisted":False,"event_geometries_persisted":False,"asset_links_persisted":False,"archive_modified":False,"azure_writes":0,"customer_publication":False}
+    return {"metadata_only":True,"item_search_requests_max":5,"asset_requests":0,"raster_downloads":0,"quicklook_requests":0,"pagination_requests":0,"redirects_followed":0,"request_bodies_persisted":False,"response_bodies_persisted":False,"item_ids_persisted":False,"event_geometries_persisted":False,"asset_links_persisted":False,"archive_modified":False,"azure_writes":0,"customer_publication":False}
 
 def run_geographic_comparison(scene_index_path:Path,target_query:dict[str,Any],session=None,*,api_base:str=API_BASE,pace:bool=True):
     if not isinstance(target_query,dict) or not isinstance(target_query.get("intersects"),dict): raise ValueError("target query must contain an intersects geometry")
