@@ -2873,3 +2873,10 @@ Manuell workflow-körning [#2](https://github.com/dahlinrobert-lgtm/Skog/actions
 Diagnostiken var metadata-only och sanerad: inga råa bodies, event-ID:n, geometrier eller assetlänkar sparades; inga redirects följdes och inga arkiv-, Azure- eller kundskrivningar gjordes. Artifact ID `16435379687`, SHA-256 `5aa74a76da9a982052067f91f14dfb1656f7ae3eff5e8a9def4c191a5bd4c9e3`, retention till 2026-12-24.
 
 Resultatet stödjer inte POST→GET-fallback. Behåll JSON-validering och partiell status vid fel; utred CDSE:s svarsväg vidare innan transportstrategin ändras.
+
+
+## 2026-12-10 – CDSE: dual-endpoint-diagnostik under PR
+
+En separat metadata-only-jämförelse för de tre olösta Sentinel-frågorna (index 6, 9 och 11) har lagts till under PR. Den kör samma befintliga POST/GET-transportdiagnostik mot både nya OpenSearch-baserade STAC-endpointen och den nuvarande STAC-endpointen. Syftet är att avgöra om HTTP 200 HTML-/anslutningsfelen är specifika för den nya katalogen eller förekommer på båda.
+
+Rapporten utökas med en begränsad allowlist av säkra cache-, proxy-/edge-, Envoy-, Azure- och request-correlation-headers. Inga råa svarskroppar, requestdata, event-ID:n, geometrier eller assetlänkar sparas. Offline-test, PR-CI och livekörning återstår; livekörningen kräver separat manuell workflow-dispatch.
