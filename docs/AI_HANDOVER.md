@@ -7149,3 +7149,13 @@ Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten
 - Artifact [sentinel-item-search-post-get-transport-diagnostics](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48613291954/artifacts/16435379687), ID `16435379687`, 1 053 byte, SHA-256 `5aa74a76da9a982052067f91f14dfb1656f7ae3eff5e8a9def4c191a5bd4c9e3`, retention till 2026-12-24.
 - **Tolkning:** GET är inte en fungerande fallback i den här körningen och transportbyte från POST löser inte HTTP 200 HTML-felet. Detta isolerar inte orsaken till katalog-/edge-/proxybeteendet. Urvalet består endast av tre tidigare problemfrågor.
 - **Nästa konkreta steg:** behåll befintlig fail-closed JSON-validering och partiellt bevarande. Utred svarsvägen/edge-lagret med en ny avgränsad diagnostik av säkra response headers och endpointbeteende, eller kontrollera med CDSE-support. Ingen blind POST→GET-fallback, ingen ändring av historiska Sentinel-resultat och ingen asset-/pixelåtkomst utan separat godkännande.
+
+
+## 2026-12-10 – CDSE: jämförelse mellan två STAC-endpoints under PR
+
+- PR lägger till ett separat manuellt metadata-only-workflow som kör exakt samma tre tidigare problemfrågor (sample index 6, 9 och 11) mot både nya OpenSearch-baserade `stac.opensearch.dataspace.copernicus.eu/v1` och nuvarande `stac.dataspace.copernicus.eu/v1`.
+- Jämförelsen använder befintlig transportdiagnostik, katalog-/collection-preflight och samma POST/GET-parametrar. Endpoint väljs via `COPERNICUS_STAC_API_BASE_URL`; båda värdarna finns redan i allowlisten.
+- Säkra diagnostikheaders utökas med cache-, proxy-/edge-, Envoy-, Azure- och request-correlation-fält. Råa bodies, requestdata, event-ID:n, geometrier och assetlänkar sparas inte.
+- Offline-regressionstest utökas för att verifiera att de tillåtna headersen faktiskt fångas. Inga ändringar görs i produktionsfrågornas transportval eller i historiska resultat.
+- PR-CI och livekörning återstår. Livekörningen kräver manuell dispatch med `confirm_metadata_only=true`; ingen workflow-dispatch har utförts av denna ändring.
+- **Nästa steg:** verifiera PR-CI, mergea efter godkända tester och kör därefter dual-endpoint-workflowet manuellt. Jämför om samma problemfrågor fallerar på båda katalogerna och granska säkra response headers för att avgränsa upstream-/edge-beteendet.
