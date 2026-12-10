@@ -2854,3 +2854,8 @@ PR #1226 innehåller nu design samt en första lagerneutral modul `scripts/spati
 Viktig fail-closed-regel: om geolager 1 innehåller features som inte kan matchas får geolager 2 inte rapporteras som säkert omatchat; resultatet markeras som komplicerat. Detta förhindrar falska frånvarobesked.
 
 Status: kod och syntetiska tester är tillagda, men CI-resultat och körning på Luleå/Boden är ännu inte verifierade. Modulen är inte inkopplad i befintligt workflow.
+
+
+## 2026-12-10 – PR #1226 mergad
+
+PR #1226 är mergad till main (merge commit `fb14da12e5683639594860885dc3017abd7933e4`). Den generiska polygonprototypen och dess syntetiska tester finns nu i main. Den är fortfarande inte integrerad i det befintliga Lantmäteriet-flödet och har ännu inte verifierats mot Luleå/Boden-underlaget. Nästa steg är att verifiera CI/testkörning och därefter genomföra en separat read-only-jämförelse mot pilotdata.
