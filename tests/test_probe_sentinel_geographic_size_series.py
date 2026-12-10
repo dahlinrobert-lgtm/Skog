@@ -56,7 +56,7 @@ class Session:
         if url.endswith("/collections/sentinel-2-l2a"):
             return Response({"id": COLLECTION}, url)
         params = kwargs.get("params") or {}
-        body = kwargs.get("json") or {}
+        body = kwargs.get("json") or kwargs.get("body") or {}
         ids = params.get("ids") or body.get("ids")
         intersects = params.get("intersects")
         if isinstance(intersects, str):
@@ -111,7 +111,7 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         get_call, post_call = client.calls[3], client.calls[4]
         self.assertEqual(get_call[2]["params"]["ids"], KNOWN_ID)
         self.assertEqual(post_call[2]["json"]["ids"], [KNOWN_ID])
-        self.assertEqual(json.loads(get_call[2]["params"]["intersects"]), post_call[2]["json"]["intersects"])
+        self.assertEqual(json.loads(get_call[2]["params"]["intersects"]), json.loads(json.dumps(post_call[2]["json"]["intersects"])))
         self.assertEqual(get_call[2]["params"]["datetime"], post_call[2]["json"]["datetime"])
 
     def test_original_and_three_simplification_pairs_share_same_query_scope(self):
@@ -134,7 +134,7 @@ class GeographicSizeSeriesTests(unittest.TestCase):
             post_body = post_call[2]["json"]
             self.assertEqual(get_params["collections"], ",".join(post_body["collections"]))
             self.assertEqual(get_params["datetime"], post_body["datetime"])
-            self.assertEqual(json.loads(get_params["intersects"]), post_body["intersects"])
+            self.assertEqual(json.loads(get_params["intersects"]), json.loads(json.dumps(post_body["intersects"])))
             self.assertEqual(get_params["limit"], str(post_body["limit"]))
         self.assertNotIn(KNOWN_ID, json.dumps(report))
         self.assertNotIn('"coordinates"', json.dumps(report))
