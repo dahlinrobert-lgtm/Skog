@@ -118,10 +118,17 @@ def run_selected_diagnostics(queries: list[dict], session: requests.Session | No
     client = session or requests.Session()
     rows = []
     for index, query in enumerate(queries, start=1):
-        rows.append({
-            "diagnostic_index": index,
-            **run_item_search_retry_diagnostic(client, query=query),
-        })
+        try:
+            rows.append({
+                "diagnostic_index": index,
+                **run_item_search_retry_diagnostic(client, query=query),
+            })
+        except Exception as exc:
+            rows.append({
+                "diagnostic_index": index,
+                "status": "failed_closed",
+                "error_type": type(exc).__name__,
+            })
     return {
         "schema_version": 1,
         "status": "complete" if all(row["status"] == "feature_collection_returned" for row in rows) else "partial",
