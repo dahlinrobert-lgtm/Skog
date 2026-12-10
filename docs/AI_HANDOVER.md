@@ -1,3 +1,15 @@
+## 2026-12-10 – Sentinel Item Search: riktad retry-diagnostik #9 avslutad; transportutredning återstår
+
+- PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) är mergad och tillförde ett separat metadata-only-workflow för riktade försök mot urvalsindex 6, 9 och 11. PR [#1222](https://github.com/dahlinrobert-lgtm/Skog/pull/1222) är mergad och rättade testmiljön: Shapely/pyproj installeras och `set -o pipefail` gör att unittest-fel inte maskeras av pipelinen.
+- Offline-testerna i diagnostikkörning [#9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48600074756) passerade (5 riktade unittest). Livejobbet avslutades success och skapade artifact [16431302326](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48600074756/artifacts/16431302326).
+- Live-resultatet är `partial`: tre frågor (sample index 6, 9 och 11) fick vardera fyra försök. Samtliga 12 försök gav HTTP 200, `text/html; charset=utf-8`, 246 byte och outcome `http_200_non_json`. Alla tre slutstatusar är `unresolved`. Hasharna varierade mellan försök, men eftersom svarskropparna inte sparades kan HTML-källan eller rotorsaken inte identifieras.
+- Säkerhetsinvarianter verifierade i rapporten: metadata_only=true; asset_requests=0; raster_downloads=0; quicklook_requests=0; response_bodies_persisted=false; event_ids/geometries_persisted=false; archive_modified=false; azure_writes=0; customer_publication=false.
+- **Slutsats:** ytterligare identiska retries är inte motiverade. Felet är reproducerat och avgränsat till STAC Item Search-svaret; upstream-/gatewaykälla är fortfarande okänd. Ingen ändring av pilotens fail-closed-beteende eller datalagring ska göras på detta underlag.
+- **Nästa konkreta steg:** genomför en separat, begränsad metadata-only-utredning av transport/request-kontraktet: jämför annonserad POST och canonical GET Search, verifiera `Accept`/`Content-Type`, samt katalogens annonserade Search-länk och collection. Logga endast säkra request-/response-metadata och klassificering; spara inga svarskroppar, query-geometrier, event-ID:n eller assetlänkar. Lägg implementation och regressionstester i separat branch/PR efter konsekvensbedömning. Ingen asset-, raster-, quicklook-, arkiv-, Azure- eller kundåtkomst.
+- Dokumentationsuppdateringen görs från aktuell `main` i separat branch. Den äldre PR [#1221](https://github.com/dahlinrobert-lgtm/Skog/pull/1221) hade en föråldrad beskrivning och en divergerad branch; den ska inte mergas i befintligt skick.
+
+---
+
 ## 2026-12-10 – Nationell fastighetssökning: kvalitetsregler och datumsemantik
 
 - Nytt dokument på branch `docs/property-geometry-search-quality-rules`: [CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md](CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md). Det definierar fastigheten som sökingång och källgeometrier/händelser som separata resultat med spårbar spatial relation.

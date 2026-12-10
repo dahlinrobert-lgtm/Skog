@@ -1,3 +1,15 @@
+## 2026-12-10 – Sentinel Item Search: riktad retry-diagnostik #9 olöst; nästa steg transportkontrakt
+
+- PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) är mergad. Den tillförde ett avgränsat metadata-only-workflow för de tre kvarstående frågorna (sample index 6, 9, 11).
+- PR [#1222](https://github.com/dahlinrobert-lgtm/Skog/pull/1222) är mergad och korrigerade offline-testjobbet genom att installera Shapely/pyproj samt aktivera `set -o pipefail`. De fem riktade unittest passerade i körning #9.
+- Livekörning [#9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48600074756) avslutades success för workflowet och skapade artifact [16431302326](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48600074756/artifacts/16431302326). Diagnostikrapportens status är `partial`.
+- Tre riktade frågor × fyra försök = 12 försök. Samtliga returnerade HTTP 200, `text/html; charset=utf-8`, 246 byte, klassificerat `http_200_non_json`. Alla tre frågor slutade `unresolved`. Hashvariation förekom, men råa svarskroppar sparades inte; rotorsaken och HTML-källan är därför inte fastställda.
+- Säkerhetsräknare: metadata_only=true; asset_requests=0; raster_downloads=0; quicklook_requests=0; response_bodies_persisted=false; event_ids/geometries_persisted=false; archive_modified=false; azure_writes=0; customer_publication=false.
+- **Statusbedömning:** retry har inte löst problemet. Upprepa inte samma retrystrategi utan ny hypotes. Ingen evidens finns för att ändra fail-closed-hanteringen eller markera frågorna som kompletta.
+- **Nästa steg:** separat metadata-only-test av request/transport: annonserad POST jämförs med canonical GET; verifiera requestens `Accept` och `Content-Type`; kontrollera katalogens annonserade Search-länk och collection. Spara endast säkra headers/status/content-type/storlek/klassificering och eventuellt hash. Inga svarskroppar, query-inputs, geometrier, event-ID:n eller assetlänkar. Ingen asset-/raster-/quicklookåtkomst, arkivändring, Azure-write eller kundpublicering.
+
+---
+
 ## 2026-12-10 – Fastighetsbaserad geometristjänst: kvalitetsregler under PR
 
 - Nytt dokumentationsförslag [CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md](CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md) beskriver nationell produktmodell: fastigheten är sökingång, medan avverkningsanmälningar, utförda avverkningar, samråd och andra geodataobjekt returneras som separata källobjekt med en beräknad spatial relation.
