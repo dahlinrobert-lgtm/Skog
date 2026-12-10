@@ -1,3 +1,17 @@
+## 2026-12-10 – Sentinel STAC geografisk GET/POST-paritetsdiagnostik #2
+
+- Manuell metadata-only-körning [#2 / 48655280485](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485) kördes från `main` på commit `56b1f95e075102c10ee2250501bd7bad282e29b2` och avslutades `completed/success`. Både `offline-tests` och `live-metadata-diagnostic` passerade.
+- Sanerat artifact [sentinel-stac-geographic-get-post-parity](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485/artifacts/16460736026), ID `16460736026`, 1 754 byte, SHA-256 `318951f4fd74914f7b64904cfd71c0c7aac75f12203a0dc94fc578eb381c69e5`; retention till 2026-12-24. JSON-rapporten är 6 903 byte, SHA-256 `919f0d70919b91bb417c65ef4e4a8ea1cedf71aa370d5fdf2592f9aa565f881d`.
+- Katalog-/collection-preflight och exakt ID-baserad kontroll passerade. ID-uppslaget returnerade HTTP 200 `application/geo+json`, FeatureCollection med 1 feature och `expected_item_returned=true`.
+- **Footprint-kontrollen är inte fullt verifierad:** GET och POST returnerade båda HTTP 200 `application/geo+json`, FeatureCollection med 1 feature, men rapportens `expected_item_returned=false` för båda. Båda har `has_next_link=true`. Att ett svar innehåller en feature räcker alltså inte för att bevisa att den kända referensscenen returnerades. Svarens SHA-256 skiljer sig; detta är inte bevis för olika träffmängd.
+- Den tidigare problemgeometrin gav GET `transport_error` (`ConnectionError/ProtocolError/RemoteDisconnected`) med encoded URL 33 206 byte och ingen HTTP-status. POST gav HTTP 200 men `text/html; charset=utf-8`, 246 byte, body 28 919 byte, hash `c34fe608e809fcc0c87fd326dffca0d7cb06878d4033075beef367449fdeca9f`. Ingen av metoderna gav en FeatureCollection; feature-count-jämförelse kan därför inte göras.
+- **Tolkning:** resultatet isolerar ännu inte geografisk filtrering. GET:s långa URL kan bidra till anslutningsavbrottet, medan POST:s HTML-svar tyder på att fel uppstår även med request body. Eftersom POST gav HTML vid 28 919 body-byte kan vi inte fastslå att stor geometri eller enbart URL-längd är orsaken. Metodspecifik transport-/gateway-/backendproblematik och geometrirelaterad hantering är fortfarande möjliga; grundorsaken är **oförklarad**.
+- Säkerhetsinvarianter verifierade i rapport och live-jobb: `metadata_only=true`; 0 asset-/raster-/quicklook-/pagination-/redirect-anrop; inga persistade request-/response bodies, ID:n, händelsegeometrier eller assetlänkar; ingen arkivändring, Azure-write eller kundpublicering. Fem Item Search-anrop var maxgräns; testet använde exakt ID-lookup + två footprintfrågor + två händelsefrågor.
+- Ingen produktionskod, fallback, snapshot, arkiv, Azure eller kundvisning ändrades.
+- **Nästa konkreta steg:** förbättra kontrollen innan en ny slutsats: verifiera att footprint GET/POST-svaren faktiskt innehåller det kända itemet, och skapa därefter en liten kontrollerad storleksserie för samma händelsegeometri (t.ex. förenklad geometri med flera toleranser), med GET/POST-par för varje nivå och samma datum/collection/limit. Håll maxantal anrop tydligt begränsat och fortsätt metadata-only. Separera URL-byte från POST body-byte och spara endast sanerade resultat. Ingen automatisk fallback eller produktionsändring.
+
+---
+
 ## 2026-12-10 – Lantmäteriet grupp 1: avgränsad torrkörning under PR
 
 - Separat branch `feat/lantmateriet-group1-bounded-dry-run-20261210` innehåller ett manuellt utlöst, read-only flöde för de tio kommunkoderna i grupp 1 av det versionshanterade 27-gruppsmanifestet.
