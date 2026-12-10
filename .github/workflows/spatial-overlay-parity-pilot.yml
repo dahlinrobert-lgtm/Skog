@@ -1,0 +1,56 @@
+name: Spatial overlay parity pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_spatial_comparison:
+        description: "Confirm one-time read-only comparison on the fixed 1,631-event Luleå/Boden baseline"
+        required: true
+        type: boolean
+        default: false
+      confirm_authorized_download:
+        description: "Confirm fresh temporary Lantmäteriet GET requests for municipalities 2580 and 2582"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spatial-overlay-parity-pilot
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: inputs.confirm_spatial_comparison == true && inputs.confirm_authorized_download == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
+      LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
+    steps:
+      - name: Check out main workflow revision
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned geospatial dependencies
+        run: |
+          python -m pip install -r requirements-lantmateriet-qa.txt
+      - name: Run parity tests
+        run: python -m unittest tests.test_spatial_overlay_parity_pilot -v
+      - name: Run read-only parity comparison
+        run: |
+          python -m scripts.spatial_overlay_parity_pilot \
+            --confirm-spatial-comparison \
+            --confirm-authorized-download \
+            --output parity-output/aggregate-report.json
+      - name: Upload aggregate-only report
+        uses: actions/upload-artifact@v4
+        with:
+          name: spatial-overlay-parity-aggregate-report
+          path: parity-output/aggregate-report.json
+          if-no-files-found: error
+          retention-days: 14
