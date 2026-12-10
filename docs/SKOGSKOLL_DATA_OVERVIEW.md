@@ -1,6 +1,14 @@
+## 2026-12-10 – Korrigering: Sentinel retry-diagnostikens PR-test
+
+- Efter merge av PR #1220 granskades den faktiska Actions-loggen för [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002). GitHub visade `success`, men unittest kunde inte importera testmodulen: `ModuleNotFoundError: No module named 'pyproj'`. Pipeline saknade `pipefail`, vilket gjorde att efterföljande `grep` maskerade unittest-felet. Detta var alltså inte ett giltigt grönt testresultat.
+- Korrigerings-PR [#1222](https://github.com/dahlinrobert-lgtm/Skog/pull/1222) installerar Shapely/pyproj i offline-jobbet och aktiverar `set -o pipefail`. Ny CI-verifiering krävs innan diagnostikworkflowet används.
+- Live-dispatch är inte utförd. Inga nya STAC-försök eller rapport-artifact finns.
+
+---
+
 ## 2026-12-10 – Sentinel L2A Item Search: riktad retry-diagnostik
 
-PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) är mergad i `main` (commit `b09746fd58fd8bb8f2f846ec64b5fdf56d7a7c7e`). PR-CI passerade för Snapshot storage tests [48596376962](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596376962) och det riktade diagnostikworkflowets offline-tester [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002).
+PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) är mergad i `main` (commit `b09746fd58fd8bb8f2f846ec64b5fdf56d7a7c7e`). Snapshot storage tests [48596376962](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596376962) passerade. Sentinel-jobbet [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002) rapporterades success men hade ett importfel som maskades av pipeline; se korrigering ovan och PR #1222.
 
 Nästa steg är en separat manuell metadata-only-körning av workflowet `sentinel-item-search-retry-diagnostics.yml` med `confirm_metadata_only=true`. Den undersöker de tre tidigare HTTP 200/HTML-frågorna (urvalsindex 6, 9 och 11), med högst fyra försök vardera. Rapporten innehåller enbart sanerade svarsfingeravtryck och begränsad STAC-metadata; query-geometrier och event-ID:n sparas inte.
 
