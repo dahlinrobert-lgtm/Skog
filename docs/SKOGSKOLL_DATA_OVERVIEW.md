@@ -6344,3 +6344,16 @@ Nya katalogens GET/POST-annonsering matchar OpenAPI 3.1.0. Tre POST-frågor gav 
 Resultatet avgränsar felet till Search-svarsvägen i nya katalogen under dessa tester, men pekar inte ut backend/gateway/proxy/WAF. GET-URL-storlek är en möjlig bidragande faktor, inte ensam förklaring. Metadata-only-gränsen höll; inga assets, raster, arkiv- eller Azure-skrivningar eller kundpublicering.
 
 Nästa steg: begränsa nya endpointens requeststorleks-/queryproblem med en minimal metadatafråga utan stor geometri och isolerade GET/POST-försök. Ingen automatisk fallback eller produktionsändring innan ny evidens.
+
+
+## 2026-12-10 – Sentinel minimal query/requeststorleksdiagnostik: PR #1239 mergad
+
+PR [#1239](https://github.com/dahlinrobert-lgtm/Skog/pull/1239) är mergad till `main` med merge-commit `0e39b7319ac99597b560c2114ae75c006a4edc6e`. Fyra filer tillkom: `scripts/probe_sentinel_minimal_query.py`, `tests/test_probe_sentinel_minimal_query.py`, `.github/workflows/sentinel-stac-minimal-query-diagnostics.yml` och `docs/SENTINEL_STAC_MINIMAL_QUERY_DIAGNOSTICS.md`.
+
+PR-kontrollerna på head `ddb493701b8dbe2fef7794e8fde19661fe68069c` passerade: Sentinel STAC minimal query size diagnostics [48621136286](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48621136286) och Snapshot storage tests [48621136355](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48621136355), båda `completed/success`. Detta verifierar offline-regressionstesterna; ingen live-diagnostik kördes i PR.
+
+Diagnostiken gör åtta begränsade Search-försök mot nya CDSE-endpointen: minimal fråga utan `intersects` via GET/POST, därefter samma representativa sample 6 med geometri förenklad i EPSG:6933 vid 100, 500 och 2 000 meters tolerans, också via GET/POST. Samtliga frågor använder `limit=1`. Rapporten sparar requeststorleksmått och sanerade svarsklassificeringar, inte geometrier, råa bodies, URL-parametervärden eller event-ID:n. Ingen pagination, asset-/raster-/quicklook-/pixelåtkomst, redirect, arkivändring, Azure-write eller kundpublicering ingår.
+
+Post-merge-kontroller på merge-committen startade: Snapshot storage tests [48623603909](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623603909) och Pages build [48623599391](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623599391) var `in_progress`; Regional forest-change monitoring validation [48623603953](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48623603953) var `pending`. Följ upp dem innan de betraktas som godkända.
+
+**Nästa konkreta steg:** när post-merge-kontrollerna är gröna, kör workflowet `.github/workflows/sentinel-stac-minimal-query-diagnostics.yml` manuellt på `main` med `confirm_metadata_only=true`. Granska artifactens åtta försök och säkerhetsräknare. `status=complete` betyder att försöken registrerades, inte att STAC-sökningarna lyckades. Behåll fail-closed; ingen endpointfallback eller produktionsändring utan separat evidensbaserat beslut.
