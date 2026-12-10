@@ -7158,6 +7158,7 @@ Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten
 - **GET:** sample 6 och 11 gav `ConnectionError`; sample 9 gav HTTP 200, samma HTML Content-Type och 246 byte, hash `76ef549d32ce750e1704bc833697e4daa8ad0bd736a4e76ccd1c87ccc26af2b9`. Metodbytet löser alltså inte problemet. Inga svarskroppar sparades; HTML-innehållets orsak/tjänst kan därför inte fastställas från artifacten.
 - Säkerhetsinvarianter: `metadata_only=true`; asset/raster/quicklook-anrop 0; request-/response bodies, event-ID:n/geometrier och assetlänkar persistades inte; redirects följdes 0; archive modified false; Azure writes 0; customer publication false. Originaldata och tidigare artifacts är oförändrade.
 - **Teknisk slutsats/nästa steg:** fler identiska retries eller en generell POST→GET-ändring är inte motiverade. Undersök katalogens annonserade Search-länkar, requestformat/parametrar och anslutningsfel med minimal metadata-only-diagnostik. Spara inte råa HTML-svar, eventdata eller querygeometrier. Behåll fail-closed; ingen raster-/asset-/quicklookåtkomst, arkivändring, Azure-write eller kundpublicering.
+
 ## 2026-12-10 – Sentinel STAC transportkontraktsdiagnostik under PR
 
 - Ny separat implementation i branch `feat/sentinel-stac-transport-contract-diagnostics`: `scripts/probe_sentinel_transport_contract.py`, offline-tester och manuellt workflow. Ingen befintlig produktionskod eller Sentinel-inventeringslogik ändras.
