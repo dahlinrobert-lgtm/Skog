@@ -6302,3 +6302,12 @@ Den generella polygon–polygon-prototypen (`scripts/spatial_overlay.py`) och sy
 ## 2026-12-10 – Spatial overlay parity pilot under PR #1228
 
 A separate parity harness is proposed in PR [#1228](https://github.com/dahlinrobert-lgtm/Skog/pull/1228). Both matchers receive the same event geometries and the same validated 2580/2582 cadastral feature collection. The generic result retains all positive polygon intersections; the legacy matcher applies semantic eligibility and the 0.01 m² minimum. The aggregate report keeps these differences separate and contains no source identifiers or geometries. No live result exists yet; PR CI and manual execution remain pending.
+
+
+## 2026-12-10 – Sentinel Item Search POST/GET-diagnostik #2
+
+Workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48613291954) är `completed/success`; både offline-tester och live metadata-diagnostik passerade. Tre tidigare olösta Item Search-frågor jämfördes via POST och GET. **Ingen transport gav STAC FeatureCollection:** alla POST-svar var HTTP 200 `text/html` (246 byte); GET gav två `ConnectionError` och ett HTTP 200 HTML-svar (246 byte). Workflowets `complete` betyder att alla tre jämförelser utfördes, inte att sökfrågorna lyckades.
+
+Rapporten är sanerad och metadata-only. Inga asset-/raster-/quicklook-anrop, råa request-/response bodies, event-ID:n eller geometrier sparades; inga arkiv-/Azure-skrivningar eller kundpublicering skedde. Artifact ID `16435379687`, SHA-256 `5aa74a76da9a982052067f91f14dfb1656f7ae3eff5e8a9def4c191a5bd4c9e3`, retention till 2026-12-24.
+
+**Nästa steg:** behåll fail-closed JSON-hantering och utred CDSE:s svarsväg vidare. GET ska inte införas som fallback utifrån detta resultat.
