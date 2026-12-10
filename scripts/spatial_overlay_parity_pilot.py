@@ -80,18 +80,11 @@ def compare_pair_results(
     ]
     # The generic engine reports all positive geometric pairs. Classify the extra
     # pairs by the legacy's semantic and minimum-area rules without discarding them.
-    event_ids = {
-        str(event.get("id") or (event.get("properties") or {}).get("Beteckn") or "")
-        for event in events
-    }
-    semantic_by_parcel = {
-        _parcel_key(record["source"]): record.get("exclusion_class")
-        for record in parcel_records
-    }
     extra_pairs = generic_pairs - legacy_pairs
+ = generic_pairs - legacy_pairs
     extra_semantic = sum(
         1 for event_id, parcel_id in extra_pairs
-        if event_id in event_ids and semantic_by_parcel.get(parcel_id) is not None
+        if semantic_by_parcel.get(parcel_id) is not None
     )
     extra_above_threshold = sum(
         1 for pair in extra_pairs
@@ -101,6 +94,7 @@ def compare_pair_results(
     extra_at_or_below_threshold = sum(
         1 for pair in extra_pairs
         if overlay_by_pair[pair] <= min_intersection_area_m2
+        and semantic_by_parcel.get(pair[1]) is None
     )
     return {
         "status": "complete",
