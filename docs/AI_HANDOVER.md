@@ -7212,3 +7212,11 @@ Post-merge-kontroller på merge-committen startade: Snapshot storage tests [4862
 - Post-merge workflow runs för PR-head `923ef2003127ebfb873bb85092fad43276deb500`: [Lantmäteriet GeoPackage validation tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238308) success och [Snapshot storage tests](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48624238317) success.
 - **Avgränsning:** ingen Azure-livekörning eller faktisk kommunpekarskrivning har utförts. Ingen 27-gruppsschedule, nationell releasepekare, full importpipeline eller kundläsare har aktiverats. ETag-villkorad skrivbehörighet måste verifieras före en separat, uttryckligen godkänd liveprobe.
 - **Nästa konkreta steg:** granska adapterkontraktet och planera en isolerad syntetisk Azure-write/readback-probe med explicit godkännande, efter att behörighet för create-only och ETag-villkorad uppdatering verifierats.
+
+
+## 2026-12-10 – Lantmäteriet Azure kommunpekare: ETag-säkerhetstest förberett
+
+- Ny PR förbereder regressionstester för att ett misslyckat villkorat pekarskriv inte ändrar den befintliga pekaren och att en konkurrerande vinnande skrivare bevaras.
+- Ett manuellt OIDC-workflow för syntetisk Azure-kommunpekare har lagts till. Det kräver uttrycklig `confirm_synthetic_pointer_write=true`, skapar endast syntetiska objekt i kodintervallet 9000–9999 och lämnar tre objekt för audit. Det utför ingen listning eller cleanup.
+- Customrollen har dokumenterad Blob read/write på container-scope och ABAC som nekar Blob.List; read-only-test #4 har verifierat read/list-gränser. ETag-villkorad write är ännu inte liveverifierad. Ingen Azure-livewrite eller kommunaktivering har utförts.
+- **Nästa konkreta steg:** granska och mergea PR:en efter CI. Därefter invänta uttryckligt godkännande innan workflowet dispatchas från `main` med `confirm_synthetic_pointer_write=true`. Kontrollera att tre syntetiska objekt skapats, att stale ETag gav 412 och att slutlig pekare lästes tillbaka korrekt.
