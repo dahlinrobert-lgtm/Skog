@@ -1,3 +1,15 @@
+## 2026-12-10 – Cadastre: generell regel för specialfall dokumenterad
+
+- Ny regel i `docs/CADASTRE_SPECIAL_CASE_HANDLING.md` beskriver hur flera fastighetsreferenser, flera källfeatures per referens, små positiva överlapp, semantiska undantag, boundary-touch, yta utanför kandidatunionen och ofullständiga uttag ska hanteras.
+- Kärnprincip: behåll samtliga kvalificerade referenser och källfeatureproveniens; gruppera endast för arealredovisning per unik registerenhetsreferens; välj aldrig automatiskt en juridiskt primär fastighet. Andelar normaliseras inte.
+- Befintlig matcherlogik har granskats och bedöms redan implementera kärnreglerna. Ett syntetiskt regressionstest har lagts till för tre olika referenser där en positiv skärning på 0,5 m² ska behållas som kandidat utan att den dominerande referensen väljs automatiskt.
+- Inga råa fastighetsbeteckningar, objekt-ID:n eller privata geometrier från Råneå-exemplet förs in i publika repo-filer.
+- **Verifiering:** PR CI återstår. Ingen produktionslogik, källdata, snapshot, Azure eller kundvisning har ändrats.
+- **Nästa konkreta steg:** granska PR-kontrollerna. Om testet passerar, mergea dokumentations-/regressionsteständringen och fortsätt med read-only-granskningen av de 37 diffusa fallen och 46 händelserna med flerfeatures-kandidater.
+
+
+---
+
 ## 2026-12-10 – Sentinel STAC JSON retry: PR #1210 mergad
 
 - PR [#1210](https://github.com/dahlinrobert-lgtm/Skog/pull/1210) är mergad i `main` med merge-commit `2bb0e6d8af7d1901d9a7ad5515f3013fd5bd824c`. Main verifierades på samma SHA.
