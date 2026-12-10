@@ -7130,3 +7130,11 @@ Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten
 - `scripts/spatial_overlay.py`, `tests/test_spatial_overlay.py` och `docs/GENERAL_SPATIAL_OVERLAY_ENGINE.md` finns nu på main.
 - Den första generiska polygon–polygon-funktionen är ännu inte integrerad i Lantmäteriets befintliga workflow och är inte verifierad mot Luleå/Boden-data. Merge är inte liktydigt med godkänd runtime-verifiering.
 - **Nästa steg:** verifiera testkörning/CI för de nya testerna, åtgärda eventuella fel och gör därefter ett separat read-only-test mot pilotdata. Befintligt produktionsflöde ska lämnas orört tills jämförelsen är godkänd.
+
+
+## 2026-12-10 – Read-only parity pilot under PR #1228
+
+- PR [#1228](https://github.com/dahlinrobert-lgtm/Skog/pull/1228) adds `scripts/spatial_overlay_parity_pilot.py`, synthetic tests and a manually confirmed workflow for comparing the generic overlay with the existing cadastral matcher on the same fixed 1,631-event Luleå/Boden baseline and freshly validated municipality packages 2580/2582.
+- The comparison is aggregate-only. It separates generic positive pairs from legacy eligible pairs, semantic exclusions and the legacy 0.01 m² threshold; it also reports pair identity and area deltas. Raw identifiers/geometries are not written to the report. No Azure writes, archive changes or customer publication.
+- PR CI and live comparison are pending. The manual workflow requires two explicit confirmations and performs temporary authorized GET requests only. Existing cadastral production/pilot workflow is unchanged.
+- **Next step:** verify PR checks, merge only after tests pass, then manually dispatch `Spatial overlay parity pilot` with both confirmations. Review aggregate report before any integration decision.
