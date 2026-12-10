@@ -1,3 +1,14 @@
+## 2026-12-10 – Cadastre: gemensam hanteringsregel för specialfall
+
+- Ny dokumentation: [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md).
+- Regeln fastslår att alla kvalificerade fastighetsreferenser behålls när en avverkningspolygon skär flera fastigheter; ingen dominant kandidat väljs automatiskt. Källfeatures grupperas endast per unik registerenhetsreferens för unik arealredovisning, med proveniens bevarad.
+- Små positiva överlapp över analysgränsen 0,01 m² behålls som kandidater. Gränsen är teknisk, inte en officiell gränstolerans. Boundary-touch och semantiska undantag redovisas separat. Andelar normaliseras inte.
+- Befintlig produktionsmatcher är oförändrad. Ett nytt syntetiskt regressionstest kontrollerar att en 0,5 m² skärning inte försvinner och att flera referenser fortsatt ger `multiple_matches_review`.
+- PR CI återstår; inga livekörningar, källdataändringar, Azure-writes eller kundpubliceringar har gjorts.
+
+
+---
+
 ## 2026-12-10 – Sentinel STAC: HTTP 200 utan JSON – retryfix mergad
 
 - PR [#1210](https://github.com/dahlinrobert-lgtm/Skog/pull/1210) är integrerad i `main`, merge-commit `2bb0e6d8af7d1901d9a7ad5515f3013fd5bd824c`.
