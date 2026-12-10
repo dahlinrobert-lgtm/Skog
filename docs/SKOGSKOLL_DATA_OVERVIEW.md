@@ -6297,3 +6297,8 @@ Ogiltiga och ej stödda geometrier klassificeras separat. Om geolager 1 innehål
 ## 2026-12-10 – PR #1226 mergad
 
 Den generella polygon–polygon-prototypen (`scripts/spatial_overlay.py`) och syntetiska tester (`tests/test_spatial_overlay.py`) är nu mergade till main via PR #1226, merge commit `fb14da12e5683639594860885dc3017abd7933e4`. Funktionen är ännu inte integrerad i befintligt produktionsflöde eller verifierad mot Luleå/Boden-data. Merge ska inte tolkas som bevis på runtime-kvalitet. Nästa steg är testverifiering och därefter separat read-only-pilotjämförelse.
+
+
+## 2026-12-10 – Spatial overlay parity pilot under PR #1228
+
+A separate parity harness is proposed in PR [#1228](https://github.com/dahlinrobert-lgtm/Skog/pull/1228). Both matchers receive the same event geometries and the same validated 2580/2582 cadastral feature collection. The generic result retains all positive polygon intersections; the legacy matcher applies semantic eligibility and the 0.01 m² minimum. The aggregate report keeps these differences separate and contains no source identifiers or geometries. No live result exists yet; PR CI and manual execution remain pending.
