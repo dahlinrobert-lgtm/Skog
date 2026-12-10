@@ -10,12 +10,18 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import hashlib
+from pathlib import Path
 
 import requests
 
-from scripts.probe_cdse_stac_search import _request, _json_or_none, API_BASE, QUERY, SAFE_RESPONSE_HEADERS
+from scripts.probe_cdse_stac_search import (
+    API_BASE,
+    QUERY,
+    SAFE_RESPONSE_HEADERS,
+    _json_or_none,
+    _request,
+)
 from scripts.probe_sentinel_retrospective_l2a import (
     _feature_id,
     _reported_date,
@@ -24,7 +30,6 @@ from scripts.probe_sentinel_retrospective_l2a import (
 )
 from scripts.build_sentinel_reference_cohort import build_report
 from scripts.completed_snapshot_store import read_latest_completed_archive
-
 
 
 def run_item_search_retry_diagnostic(session=None, *, query=None, retry_count=3):
@@ -108,7 +113,6 @@ def build_target_queries(data_dir: Path, indices: tuple[int, ...] = (6, 9, 11)) 
         anchor = _reported_date(record["reported_date_local"])
         queries.append(stac_query_body(feature["geometry"], anchor))
     return queries
-
 
 
 
