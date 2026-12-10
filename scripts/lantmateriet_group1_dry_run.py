@@ -18,7 +18,6 @@ from typing import Any, Callable
 
 from scripts.audit_lantmateriet_fastighetsindelning_geometry import audit_archive
 from scripts.lantmateriet_bounded_readonly_download import (
-    DEFAULT_MAX_PACKAGE_BYTES,
     SameOriginRedirectHandler,
     _download_one,
     build_download_plan,
@@ -48,14 +47,14 @@ MAX_GROUP_PACKAGE_BYTES = 80 * 1024 * 1024
 MAX_GROUP_TOTAL_BYTES = 192 * 1024 * 1024
 
 
-def load_group_codes(path: str | Path = GROUP_MANIFEST, group_number: int = GROUP_NUMBER) -> list[str]:
+def load_group_manifest(path: str | Path = GROUP_MANIFEST, group_number: int = GROUP_NUMBER) -> list[dict[str, Any]]:
     """Read and strictly validate one group from the committed rotation manifest."""
     with Path(path).open("r", encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     selected = [row for row in rows if row.get("group") == str(group_number)]
     if len(selected) != EXPECTED_GROUP_SIZE:
         raise ValueError(f"group {group_number} must contain exactly {EXPECTED_GROUP_SIZE} municipalities")
-    codes: list[str] = []
+    entries: list[dict[str, Any]] = []
     for row in selected:
         code = row.get("municipality_code", "")
         if len(code) != 4 or not code.isdigit():
@@ -68,10 +67,15 @@ def load_group_codes(path: str | Path = GROUP_MANIFEST, group_number: int = GROU
             raise ValueError("group manifest contains an invalid ZIP size") from exc
         if size <= 0:
             raise ValueError("group manifest ZIP sizes must be positive")
-        codes.append(code)
+        entries.append({"municipality_code": code, "zip_size_bytes": size})
+    codes = [entry["municipality_code"] for entry in entries]
     if len(set(codes)) != len(codes):
         raise ValueError("group manifest contains duplicate municipality codes")
-    return codes
+    return entries
+
+
+def load_group_codes(path: str | Path = GROUP_MANIFEST, group_number: int = GROUP_NUMBER) -> list[str]:
+    return [entry["municipality_code"] for entry in load_group_manifest(path, group_number)]
 
 
 def _safe_package_result(
@@ -99,7 +103,8 @@ def run_group1_dry_run(
     reference_path: str | Path = REFERENCE_PATH,
 ) -> dict[str, Any]:
     """Execute the approved bounded download/QA in ephemeral storage only."""
-    codes = load_group_codes(manifest_path, GROUP_NUMBER)
+    group_entries = load_group_manifest(manifest_path, GROUP_NUMBER)
+    codes = [entry["municipality_code"] for entry in group_entries]
     expected_codes = load_expected_municipality_codes(
         Path(reference_path).read_text(encoding="utf-8")
     )
@@ -124,6 +129,9 @@ def run_group1_dry_run(
     )
     if [item["municipality_code"] for item in plan] != sorted(codes):
         raise RuntimeError("fresh STAC plan did not contain exactly the group-1 municipalities")
+    manifest_sizes = {entry["municipality_code"]: entry["zip_size_bytes"] for entry in group_entries}
+    if any(item["expected_bytes"] != manifest_sizes[item["municipality_code"]] for item in plan):
+        raise RuntimeError("fresh STAC ZIP sizes differ from the committed group manifest")
 
     opener = asset_opener if asset_opener is not None else _build_asset_opener()
     package_results = []
