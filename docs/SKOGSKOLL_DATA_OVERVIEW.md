@@ -6344,3 +6344,7 @@ Nya katalogens GET/POST-annonsering matchar OpenAPI 3.1.0. Tre POST-frågor gav 
 Resultatet avgränsar felet till Search-svarsvägen i nya katalogen under dessa tester, men pekar inte ut backend/gateway/proxy/WAF. GET-URL-storlek är en möjlig bidragande faktor, inte ensam förklaring. Metadata-only-gränsen höll; inga assets, raster, arkiv- eller Azure-skrivningar eller kundpublicering.
 
 Nästa steg: begränsa nya endpointens requeststorleks-/queryproblem med en minimal metadatafråga utan stor geometri och isolerade GET/POST-försök. Ingen automatisk fallback eller produktionsändring innan ny evidens.
+
+## Lantmäteriet Azure kommunversionspekare – PR under granskning
+
+En första Azure-adapter för `municipalities/<kommunkod>/active.json` finns på separat PR. Den bygger vidare på create-only leveransadaptern och verifierar manifest/paket innan pekaren skapas eller växlas med ETag compare-and-swap. Detta är inte en full importpipeline eller kundläsare. 27-gruppsschemat är fortsatt inaktivt och nationell release kräver fortfarande godkända versioner för samtliga 290 kommuner.
