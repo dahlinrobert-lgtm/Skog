@@ -1,3 +1,13 @@
+## 2026-12-10 – Sentinel L2A Item Search: riktade HTML-svar kvarstår efter fyra försök
+
+Den riktade metadata-only-diagnostiken [körning #9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48600074756) undersökte sample index 6, 9 och 11 från den senaste kompletta completed-harvest-källan. Varje fråga fick fyra försök. Samtliga tolv försök returnerade HTTP 200 med `text/html; charset=utf-8`, 246 byte; klassificering `http_200_non_json`. Alla tre frågor har slutstatus `unresolved`. Svarshasharna varierade, men svarskroppar lagrades inte och deras innehåll/källa kan därför inte fastställas.
+
+Diagnostikens säkerhetsgräns verifierades: metadata-only; inga assets, rasterpixlar eller quicklooks; inga beständiga svarskroppar, event-ID:n eller geometrier; ingen arkivändring, Azure-write eller kundpublicering. PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) och testkorrigering [#1222](https://github.com/dahlinrobert-lgtm/Skog/pull/1222) är mergade. Offline-testjobbet i körning #9 passerade fem riktade tester.
+
+**Tolkning:** retries löser inte det observerade HTML-svaret. Rotorsaken är inte identifierad. Nästa utredning ska isolera request-/transportkontraktet (annonserad POST jämfört med canonical GET, `Accept`/`Content-Type`, katalogens Search-länk och collection) med enbart sanerade metadata. Upprepa inte identiska retries. Bevara pilotens fail-closed-status och tidigare rapportartifact. Ingen asset-/pixel-/quicklookåtkomst, arkivändring, Azure-write eller kundpublicering.
+
+---
+
 ## 2026-12-10 – Fastighetssökning: nationella kvalitetsregler under PR
 
 Fastighetssökningen ska behandla fastigheten som sökingång och returnera separata geodataobjekt (planerade anmälningar, utförda avverkningsindikationer, samråd och andra lager) med en spårbar spatial relation. Nytt dokumentationsförslag: `docs/CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md`.
