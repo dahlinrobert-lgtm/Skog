@@ -2890,3 +2890,5 @@ Den aktuella nya katalogens landing page har kontrollerats externt och annonsera
 Säkerhetsgräns: metadata-only, inga assets/raster/quicklooks/pixlar, inga redirects, inga råa request-/response bodies, query-URL:er, event-ID:n, geometrier eller assetlänkar sparas. Inga arkiv-, Azure- eller kundskrivningar.
 
 **Status:** implementation, tester och manuellt workflow finns på PR-branchen; CI och livekörning är ännu inte verifierade. Se `docs/SENTINEL_STAC_TRANSPORT_CONTRACT_DIAGNOSTICS.md`. Nästa steg är PR-CI och därefter en manuellt bekräftad livekörning.
+
+**Status:** PR [#1234](https://github.com/dahlinrobert-lgtm/Skog/pull/1234) är öppen och mergeable. PR-kontrollerna har startat men är ännu inte verifierade som gröna. Livekörningen är inte utförd. Nästa steg är att invänta CI, därefter mergea och manuellt starta workflowet med `confirm_metadata_only=true` för en enda kontrollerad metadata-only-körning.
