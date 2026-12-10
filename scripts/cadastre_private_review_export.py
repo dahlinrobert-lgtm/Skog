@@ -64,7 +64,11 @@ def build_private_review_export(
                 attrs = feature.get("source_attributes") or {}
                 rows.append({
                     "event_id_source": str(event.get("id") or props.get("Beteckn") or ""),
-                    "event_date_source": str(props.get("Avvdatum") or ""),
+                    # This pilot input is planned cutting notifications, not completed harvests.
+                    # Inkomdatum is the notification receipt date; Avvdatum belongs to completed-harvest records.
+                    "event_date_value_source": str(props.get("Inkomdatum") or ""),
+                    "event_date_field_source": "Inkomdatum" if props.get("Inkomdatum") not in (None, "") else "",
+                    "event_date_semantics": "notification_received" if props.get("Inkomdatum") not in (None, "") else "",
                     "event_municipality_code": str(props.get("Kommunnr") or ""),
                     "event_municipality_name": str(props.get("Kommun") or ""),
                     "match_status": str(result.get("status") or ""),

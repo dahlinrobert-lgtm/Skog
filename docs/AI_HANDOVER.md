@@ -1,3 +1,14 @@
+## 2026-12-10 – Nationell fastighetssökning: kvalitetsregler och datumsemantik
+
+- Nytt dokument på branch `docs/property-geometry-search-quality-rules`: [CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md](CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md). Det definierar fastigheten som sökingång och källgeometrier/händelser som separata resultat med spårbar spatial relation.
+- Reglerna omfattar identitet/geometri/händelse-separation, polygon-/linje-/punktrelationer, närhet som separat evidens, CRS/geometrikvalitet, små överlapp, flera referenser/features, källspecifik datumsemantik, proveniens, partiella uttag, rättigheter och nationella acceptanstester.
+- Datumavvikelsen i den privata 37-fallsfilen är förklarad: pilotens händelser kommer från `cutting_notifications` (planerade anmälningar). Där är `Inkomdatum` rätt datumroll; `Avvdatum` avser utförd avverkning och ska inte användas som ersättning. Exporten har justerats på branchen till explicita fält `event_date_value_source`, `event_date_field_source` och `event_date_semantics`.
+- Testet för privat export har uppdaterats för att kontrollera att `Inkomdatum` bevaras som råvärde och märks `notification_received`. Tester är ännu inte körda i GitHub CI.
+- Ingen ny pilotkörning, Azure-publicering, kundvisning eller ändring av befintlig privat leverans har utförts.
+- **Nästa steg:** kör PR-CI, granska diffen och mergea först efter gröna kontroller. Därefter krävs en separat manuellt godkänd ny Luleå/Boden-körning för att verifiera datumkolumnerna i en ny create-only-leverans. Behåll gamla leveranser oförändrade.
+
+---
+
 ## 2026-12-10 – Sentinel pilot #25 analyserad; PR #1212 mergad
 
 - PR [#1212](https://github.com/dahlinrobert-lgtm/Skog/pull/1212) är mergad i `main`, merge-commit `b1415bad1838ad31d12598395fe0579127adc3c3`. PR-kontrollerna på head `444b5859b675e8ee644f31ff16c11a95290d6fe6` passerade: Sentinel retrospective L2A metadata-only pilot [48586537303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537303) (offline-tests success; metadata-probe avsiktligt skipped i PR) och Snapshot storage tests [48586537459](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537459) (success).
