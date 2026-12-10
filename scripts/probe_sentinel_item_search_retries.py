@@ -16,7 +16,7 @@ import hashlib
 
 import requests
 
-from scripts.probe_cdse_stac_search import run_item_search_retry_diagnostic
+from scripts.probe_cdse_stac_search import _request, _json_or_none, API_BASE, QUERY, SAFE_RESPONSE_HEADERS
 from scripts.probe_sentinel_retrospective_l2a import (
     _event_date_window,
     _feature_id,
@@ -27,6 +27,54 @@ from scripts.probe_sentinel_retrospective_l2a import (
 from scripts.build_sentinel_reference_cohort import build_report
 from scripts.completed_snapshot_store import read_latest_completed_archive
 
+
+
+def run_item_search_retry_diagnostic(session=None, *, query=None, retry_count=3):
+    if retry_count < 0 or retry_count > 3:
+        raise ValueError("retry_count must be between 0 and 3")
+    client = session or requests.Session()
+    request_body = query or QUERY
+    if not isinstance(request_body, dict):
+        raise ValueError("query must be an object")
+    attempts = []
+    url = API_BASE + "/search"
+    for attempt in range(retry_count + 1):
+        try:
+            response = _request(client, "POST", url, body=request_body)
+        except requests.RequestException as exc:
+            attempts.append({"attempt": attempt + 1, "transport_error_type": type(exc).__name__, "transport_error": str(exc)[:240]})
+            break
+        content = response.content if isinstance(response.content, bytes) else b""
+        summary = {
+            "attempt": attempt + 1,
+            "http_status": response.status_code,
+            "content_type": str(response.headers.get("Content-Type", "unknown"))[:120],
+            "response_bytes": len(content),
+            "body_sha256": hashlib.sha256(content).hexdigest(),
+            "safe_headers": {key: str(response.headers[key])[:200] for key in SAFE_RESPONSE_HEADERS if key in response.headers},
+            "redirect_rejected": bool(response.is_redirect),
+        }
+        attempts.append(summary)
+        if response.is_redirect:
+            summary["outcome"] = "redirect_rejected"
+            break
+        if response.status_code != 200:
+            summary["outcome"] = "non_200_response"
+            break
+        parsed = _json_or_none(response)
+        if parsed is not None:
+            summary["outcome"] = "json_object"
+            summary["json_type"] = parsed.get("type")
+            features = parsed.get("features")
+            summary["feature_count"] = len(features) if isinstance(features, list) else None
+            summary["has_next_link"] = any(isinstance(link, dict) and link.get("rel") == "next" for link in parsed.get("links", [])) if isinstance(parsed.get("links"), list) else False
+            break
+        summary["outcome"] = "http_200_non_json"
+        if attempt >= retry_count:
+            break
+    final = attempts[-1] if attempts else {}
+    succeeded = final.get("outcome") == "json_object" and final.get("json_type") == "FeatureCollection"
+    return {"status": "feature_collection_returned" if succeeded else "unresolved", "attempt_count": len(attempts), "attempts": attempts, "retry_limit": retry_count}
 
 def build_target_queries(data_dir: Path, indices: tuple[int, ...] = (6, 9, 11)) -> list[dict]:
     latest = json.loads((data_dir / "completed_latest.json").read_text(encoding="utf-8"))
