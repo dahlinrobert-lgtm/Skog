@@ -1,3 +1,12 @@
+## 2026-12-10 – Sentinel STAC: känd positiv Item Search-kontroll godkänd
+
+Manuell körning [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48642113890) på `main`-commit `d0258142b2429a06dbafdc9a0ab7ed01d46b3ebf` avslutades `success`. Offline-regressionstest och live metadata-only-jobb passerade. Artifact `16453243725` har status `positive_control_passed`.
+
+CDSE endpoint `stac.opensearch.dataspace.copernicus.eu/v1/search` returnerade via både GET och POST HTTP 200, `application/geo+json`, FeatureCollection med 1 feature och exakt känd item-match. Detta verifierar transport och ID-filter för ett enskilt känt Sentinel-2 L2A-item, inte geografisk täckning i Sverige, komplett inventering, polygon-/datumfilter eller pagination.
+
+Säkerhetskontroller: metadata-only; 0 asset-, raster-, quicklook-, pagination- eller redirectanrop; inga persistade bodies/item-ID/assetlänkar; ingen arkivändring, Azure-write eller kundpublicering.
+
+**Nästa steg:** undersök den tidigare POST-anomalin med samma kontrollerade intersects-/datetime-/limit-fråga för GET och POST, med den här positiva kontrollen som jämförelse. Ingen automatisk fallback eller produktionsändring innan frågekontraktet är verifierat.
 ## 2026-12-10 – Lantmäteriet: 27-gruppers kommunrotation för Azure-import
 
 Det versionshanterade planeringsunderlaget från PR [#961](https://github.com/dahlinrobert-lgtm/Skog/pull/961) omfattar 290 kommunpaket i 27 deterministiskt storleksbalanserade grupper. Grupp N är planerad till kalenderdag N; dag 28–31 är reservfönster. Varje grupp innehåller 10 eller 11 hela kommun-ZIP-paket. Detta ska inte förväxlas med 10 procent av enskilda fastigheter.
