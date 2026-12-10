@@ -6302,3 +6302,11 @@ Den generella polygon–polygon-prototypen (`scripts/spatial_overlay.py`) och sy
 ## 2026-12-10 – Spatial overlay parity pilot under PR #1228
 
 A separate parity harness is proposed in PR [#1228](https://github.com/dahlinrobert-lgtm/Skog/pull/1228). Both matchers receive the same event geometries and the same validated 2580/2582 cadastral feature collection. The generic result retains all positive polygon intersections; the legacy matcher applies semantic eligibility and the 0.01 m² minimum. The aggregate report keeps these differences separate and contains no source identifiers or geometries. No live result exists yet; PR CI and manual execution remain pending.
+
+## 2026-12-10 – PR #1228 mergad: paritypilot tillagd
+
+PR [#1228](https://github.com/dahlinrobert-lgtm/Skog/pull/1228) är mergad till main via `dd30529ae9ca884b1c8df5a235a119ef29ad7b7a`. Jämförelseskriptet använder samma händelsebaslinje och fastighetsunderlag för gammal och ny matchare. Rapporten är aggregerad och skiljer semantiska undantag från den gamla matcharens 0,01 m²-tröskel. Inga råa event-/fastighets-ID:n eller geometrier ska publiceras.
+
+Detta är ännu inte ett verifierat liveutfall. Manuell workflow-körning kräver två separata bekräftelser. Inga Azure-/arkivskrivningar eller kundpubliceringar utförs.
+
+**Nästa steg:** verifiera merge-CI, kör därefter parity-workflowet manuellt och analysera rapportens paritet, areadifferenser och geometri-problem innan eventuell integration.
