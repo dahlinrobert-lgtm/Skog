@@ -47,7 +47,7 @@ class PrivateCadastreReviewExportTests(unittest.TestCase):
             events.append({
                 "id": f"private-event-{index}",
                 "properties": {
-                    "Avvdatum": "2024-06-01",
+                    "Inkomdatum": 1790812800000,
                     "Kommunnr": "2580",
                     "Kommun": "Luleå",
                 },
@@ -73,6 +73,9 @@ class PrivateCadastreReviewExportTests(unittest.TestCase):
                 rows = list(csv.DictReader(stream))
 
         self.assertEqual(len(rows), 74)
+        self.assertEqual(rows[0]["event_date_value_source"], "1790812800000")
+        self.assertEqual(rows[0]["event_date_field_source"], "Inkomdatum")
+        self.assertEqual(rows[0]["event_date_semantics"], "notification_received")
         self.assertEqual(rows[0]["registerenhetsreferens_source"], "private-ref-a-0")
         self.assertEqual(rows[0]["etikett_source_exact"], "TEST 1:1")
         self.assertEqual(rows[0]["trakt_source"], "TEST")
