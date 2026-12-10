@@ -1,3 +1,11 @@
+## 2026-12-10 – Sentinel STAC exakt positiv kontroll och geometrisk storleksserie
+
+Ny metadata-only-diagnostik på separat PR-branch. Den kombinerar exakt ID-filter med känd item-footprint i GET och POST och testar sedan samma sample-index-6-geometri i originalform samt tre oberoende förenklingar (100/500/2 000 m). Samma collection, datumintervall, fälturval och `limit=1` används för varje metodpar. GET- och POST-storlekar redovisas separat.
+
+Max 11 Item Search-försök; endast sanerade svarsmått och hash persistades. Inga item-ID:n, koordinater, råa bodies, assets, raster, pagination, arkivändringar, Azure-skrivningar eller kundpubliceringar. PR/CI och livekörning återstår; resultat och slutsatser ska dokumenteras efter artifactgranskning.
+
+---
+
 ## 2026-12-10 – Sentinel STAC geografisk GET/POST-diagnostik #2
 
 Metadata-only-körning [48655280485](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485) på main commit `56b1f95e075102c10ee2250501bd7bad282e29b2` gav ett sanerat artifact [16460736026](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485/artifacts/16460736026). Känd Item Search via ID fungerade. Footprint-fråga via GET och POST returnerade varsin FeatureCollection med 1 feature, men det kända referensobjektet kunde inte bekräftas i något svar (`expected_item_returned=false`). Problemgeometrin gav GET anslutningsavbrott vid 33 206 bytes URL och POST HTTP 200 HTML-svar (246 byte) vid 28 919 bytes JSON-body. Därför finns ingen träffmängd att jämföra. Råa bodies, eventgeometrier och item-ID persistades inte. Metadata-only-säkerhet höll; inga assets/raster/pagination, arkiv/Azure-skrivningar eller kundpublicering skedde. Geografisk filtrering och orsak är fortfarande oförklarade; ingen fallback eller produktionsändring.
