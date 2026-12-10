@@ -32,6 +32,9 @@ TIMEOUT = (15, 30)
 SAFE_RESPONSE_HEADERS = (
     "server", "via", "date", "content-length", "retry-after",
     "x-request-id", "x-correlation-id", "cf-ray",
+    "x-cache", "x-cache-status", "x-served-by", "server-timing",
+    "x-envoy-upstream-service-time", "x-envoy-decorator-operation",
+    "x-azure-ref", "x-ms-request-id", "traceparent",
 )
 QUERY = {
     "collections": [COLLECTION],
