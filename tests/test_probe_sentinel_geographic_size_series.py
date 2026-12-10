@@ -64,11 +64,15 @@ class Session:
         if ids:
             id_values = ids.split(",") if isinstance(ids, str) else ids
             has_spatial_filter = intersects is not None
-            if has_spatial_filter and not self.positive_ids_match:
-                features = [{"type": "Feature", "id": "unrelated-item", "geometry": KNOWN_GEOMETRY,
+            is_exact_id_lookup = not has_spatial_filter
+            if is_exact_id_lookup and self.lookup_id != KNOWN_ID:
+                features = [{"type": "Feature", "id": self.lookup_id, "geometry": KNOWN_GEOMETRY,
                              "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}]
             elif KNOWN_ID not in id_values:
                 features = []
+            elif has_spatial_filter and not self.positive_ids_match:
+                features = [{"type": "Feature", "id": "unrelated-item", "geometry": KNOWN_GEOMETRY,
+                             "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}]
             elif has_spatial_filter and isinstance(intersects, dict) and intersects != KNOWN_GEOMETRY:
                 features = []
             else:
