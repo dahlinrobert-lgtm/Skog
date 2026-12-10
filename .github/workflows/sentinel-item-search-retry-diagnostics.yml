@@ -59,8 +59,10 @@ jobs:
           report = json.loads(Path("sentinel-targeted-retry-diagnostics.json").read_text())
           assert len(report["diagnostics"]) == 3
           assert all(row["attempt_count"] <= 4 for row in report["diagnostics"])
-          assert all("response_bodies_persisted" in report["safety"] for _ in [0])
           assert report["safety"]["metadata_only"] is True
+          assert report["safety"]["response_bodies_persisted"] is False
+          assert report["safety"]["event_ids_persisted"] is False
+          assert report["safety"]["event_geometries_persisted"] is False
           assert report["safety"]["archive_modified"] is False
           assert report["safety"]["azure_writes"] == 0
           assert report["safety"]["customer_publication"] is False
