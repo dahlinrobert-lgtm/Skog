@@ -29,13 +29,16 @@ class SpatialOverlayTests(unittest.TestCase):
         invalid = Polygon([(0,0),(2,2),(0,2),(2,0),(0,0)])
         result = overlay_polygon_layers([feature("invalid", invalid), feature("valid", square(0,0,5,5))], [feature("event", square(1,1,2,2))], layer_1_crs="EPSG:3006", layer_2_crs="EPSG:3006")
         self.assertEqual(result["layer_1_problem_counts"], {"invalid_geometry": 1})
-        self.assertEqual(result["results_layer_2"][0]["status"], "matched")
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["results_layer_2"][0]["status"], "complicated_geometry")
+        self.assertEqual(result["results_layer_2"][0]["problem_class"], "layer_1_contains_unmatchable_features")
         self.assertEqual(result["results_layer_2"][0]["matches"][0]["layer_1_feature_id"], "valid")
 
     def test_unsupported_geometry_is_classified(self):
         result = overlay_polygon_layers([feature("point", Point(1,1))], [feature("event", square(0,0,2,2))], layer_1_crs="EPSG:3006", layer_2_crs="EPSG:3006")
         self.assertEqual(result["layer_1_problem_counts"], {"unsupported_geometry_type": 1})
-        self.assertEqual(result["results_layer_2"][0]["status"], "no_overlap")
+        self.assertEqual(result["results_layer_2"][0]["status"], "complicated_geometry")
+        self.assertEqual(result["results_layer_2"][0]["problem_class"], "layer_1_contains_unmatchable_features")
 
     def test_invalid_crs_fails_closed(self):
         result = overlay_polygon_layers([feature("A", square(0,0,1,1))], [feature("B", square(0,0,1,1))], layer_1_crs="not-a-crs", layer_2_crs="EPSG:3006")
