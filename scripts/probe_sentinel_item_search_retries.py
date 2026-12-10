@@ -112,6 +112,8 @@ def build_target_queries(data_dir: Path, indices: tuple[int, ...] = (6, 9, 11)) 
     return queries
 
 
+
+
 def run_selected_diagnostics(queries: list[dict], session: requests.Session | None = None) -> dict:
     if len(queries) != 3 or any(not isinstance(query, dict) for query in queries):
         raise ValueError("exactly three query objects are required")
