@@ -178,7 +178,7 @@ def main(argv=None) -> int:
                 "customer_publication": False,
             },
         }
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": report["status"], "diagnostic_count": len(report.get("diagnostics", [])),
                       "safety": report["safety"]}, ensure_ascii=False))
     return 0
