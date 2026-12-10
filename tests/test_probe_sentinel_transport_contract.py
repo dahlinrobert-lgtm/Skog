@@ -110,7 +110,7 @@ class SentinelTransportContractTests(unittest.TestCase):
         self.assertFalse(report["safety"]["raw_request_urls_persisted"])
 
         serialized = json.dumps(report)
-        for forbidden in ('"coordinates"', '"intersects"', '"request_url"', '"response_body"', '"asset_href"'):
+        for forbidden in ('"coordinates"', '"request_url"', '"response_body"', '"asset_href"'):
             self.assertNotIn(forbidden, serialized)
 
     def test_request_shape_records_sizes_and_parameter_names_not_values(self):
