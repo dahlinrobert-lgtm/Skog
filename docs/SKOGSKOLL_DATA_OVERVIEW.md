@@ -1,3 +1,9 @@
+## 2026-12-10 – Sentinel STAC geografisk GET/POST-diagnostik #2
+
+Metadata-only-körning [48655280485](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485) på main commit `56b1f95e075102c10ee2250501bd7bad282e29b2` gav ett sanerat artifact [16460736026](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485/artifacts/16460736026). Känd Item Search via ID fungerade. Footprint-fråga via GET och POST returnerade varsin FeatureCollection med 1 feature, men det kända referensobjektet kunde inte bekräftas i något svar (`expected_item_returned=false`). Problemgeometrin gav GET anslutningsavbrott vid 33 206 bytes URL och POST HTTP 200 HTML-svar (246 byte) vid 28 919 bytes JSON-body. Därför finns ingen träffmängd att jämföra. Råa bodies, eventgeometrier och item-ID persistades inte. Metadata-only-säkerhet höll; inga assets/raster/pagination, arkiv/Azure-skrivningar eller kundpublicering skedde. Geografisk filtrering och orsak är fortfarande oförklarade; ingen fallback eller produktionsändring.
+
+---
+
 ## 2026-12-10 – Lantmäteriet grupp 1: avgränsad torrkörning under PR
 
 Ny separat PR-branch lägger till en manuellt utlöst read-only-pilot för de tio kommunpaketen i grupp 1. Den använder färsk komplett STAC-inventering, begränsad HTTPS-hämtning (80 MiB per paket, 192 MiB totalt), befintlig ZIP/GeoPackage-validering och read-only geometrisk QA. Paketdata ligger endast i temporär katalog och sanerad QA-rapport skrivs till Actions-loggen. Inga beständiga filer, Azure-objekt, aktiva kommunversioner, databasimporter eller kundpubliceringar skapas. PR-CI och själva pilotkörningen återstår; ingen körning mot asset-URL:erna har gjorts. Rättighetsbeslut LM2026/171968 tolkas inte som stöd för obegränsad historisk rådata.
