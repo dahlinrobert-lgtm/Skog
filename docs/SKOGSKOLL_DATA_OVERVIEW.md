@@ -1,3 +1,9 @@
+## 2026-12-10 – Fastighetsmatchning: specialfallsregel mergad
+
+PR [#1213](https://github.com/dahlinrobert-lgtm/Skog/pull/1213) är mergad. Den generella hanteringsregeln finns i [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md). Samtliga tre PR-kontroller passerade: Snapshot storage tests, Customer UI tests och Lantmäteriet GeoPackage validation. Snapshot storage-jobbet körde `python -m unittest discover -s tests -v`.
+
+Ändringen omfattar dokumentation och ett syntetiskt regressionstest; produktionsmatcharen och beständiga datamängder ändrades inte. Testet säkerställer att även en liten positiv skärning på 0,5 m² behålls när den ligger över analysgränsen 0,01 m², och att flera olika registerenhetsreferenser fortsatt kräver granskning i stället för automatisk tilldelning.
+
 ## 2026-12-10 – Fastighetsmatchning: tolkning av specialfall
 
 Den generella regeln finns i [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md). En avverkningspolygon som skär flera olika kvalificerade registerenhetsreferenser ska behålla samtliga kandidater och få granskningsstatus; ingen fastighet väljs automatiskt utifrån störst överlapp. Flera källfeatures med samma registerenhetsreferens redovisas som en kandidat, men varje källfeature och dess proveniens bevaras.

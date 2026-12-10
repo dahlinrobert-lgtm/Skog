@@ -1,3 +1,14 @@
+## 2026-12-10 – Cadastre: PR #1213 mergad och CI verifierad
+
+- PR [#1213](https://github.com/dahlinrobert-lgtm/Skog/pull/1213) är mergad i `main`. Den generella regeln för geometriska fastighetsmatchningsspecialfall finns i [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md).
+- PR:en ändrade dokumentation och regressionstest, inte produktionsmatcharen. Testet verifierar att tre olika fastighetsreferenser behålls vid positiv överlapp, inklusive en liten 0,5 m² skärning över analysgränsen, och att statusen förblir `multiple_matches_review` utan automatisk vinnare.
+- Samtliga tre PR-kontroller verifierades `completed/success`: Snapshot storage tests [#1044](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48587782614), Customer UI tests [#1443](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48587782307) och Lantmäteriet GeoPackage validation [#176](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48587782135). Snapshot-jobbet körde `python -m unittest discover -s tests -v`.
+- Ingen produktionslogik, källdata, snapshot, Azure eller kundvisning ändrades. Inga privata fastighetsbeteckningar eller geometrier från Råneå-exemplet publicerades.
+- **Nästa konkreta steg:** genomför fortsatt read-only-granskning av de 37 diffusa kandidatfallen och 46 händelserna med flerfeatures-kandidater enligt `docs/CADASTRE_SPATIAL_REVIEW_ANALYSIS_2026-12-09.md`. Bevara alla kandidater och redovisa osäkerhet; gör inga automatiska juridiska fastighetsval.
+
+---
+
+
 ## 2026-12-10 – Cadastre: generell regel för specialfall dokumenterad
 
 - Ny regel i `docs/CADASTRE_SPECIAL_CASE_HANDLING.md` beskriver hur flera fastighetsreferenser, flera källfeatures per referens, små positiva överlapp, semantiska undantag, boundary-touch, yta utanför kandidatunionen och ofullständiga uttag ska hanteras.
