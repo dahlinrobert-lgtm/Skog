@@ -1,6 +1,5 @@
 import json
 import unittest
-from unittest.mock import patch
 
 from scripts.probe_sentinel_item_search_retries import (
     run_item_search_retry_diagnostic,
@@ -66,7 +65,7 @@ class SentinelRetryDiagnosticTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exactly three"):
             run_selected_diagnostics([{}, {}])
 
-    def test_selected_diagnostics_persists_no_query_or_geometry(self):
+    def test_selected_diagnostics_never_persists_inputs_or_response_bodies(self):
         client = RetrySession([
             FakeResponse({"type": "FeatureCollection", "features": [], "links": []},
                          "https://stac.opensearch.dataspace.copernicus.eu/v1/search")
@@ -80,9 +79,5 @@ class SentinelRetryDiagnosticTests(unittest.TestCase):
         self.assertNotIn("queries", report)
 
 
-
-    def test_selected_diagnostics_requires_exactly_three_queries(self):
-        with self.assertRaisesRegex(ValueError, "exactly three"):
-            run_selected_diagnostics([{}, {}])
 if __name__ == "__main__":
     unittest.main()
