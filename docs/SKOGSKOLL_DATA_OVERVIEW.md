@@ -1,3 +1,13 @@
+## 2026-12-10 – Fastighetsdata: 27-gruppers Azure-uppdateringsplan
+
+Den tidigare dokumenterade månadsplanen har verifierats mot docs/LANTMATERIET_27_GROUP_ROTATION_MANIFEST.md och data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv: 290 hela kommunpaket är fördelade i 27 storleksbalanserade grupper, en grupp per planerad kalenderdag 1–27. Dag 28–31 är reservfönster. Grupperna innehåller 10 eller 11 kommunpaket. Det är kommunvisa ZIP-versioner som roteras, inte enskilda registerenheter.
+
+Vid Azure-publicering skapas en ny immutable create-only-version per uppdaterat kommunpaket. Aktiv kommunpekare får flyttas först efter komplett ZIP-/GeoPackage-validering och readback; tidigare version skrivs inte över. En dagsgrupp utgör inte en komplett nationell release, som fortsatt kräver godkända kommunversioner för alla 290 kommuner.
+
+Detta är ett planeringsunderlag, inte aktiverad schemaläggning eller produktionsimport. Faktisk belastning per grupp, Azure-baserad versionsväxling/nationell release och rättighets-/retentionsgrindar återstår.
+
+---
+
 ## 2026-12-10 – Cadastre: ny privat 37-falsexport publicerad efter körning #11
 
 Körning [Cadastre spatial matching pilot #11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48603982019) lyckades på `main` commit `1dac7edeb777ec8fcb9d7360e1d57e8576059adc`. Den kompletta 1 631-händelsebaslinjen matchades mot färska GeoPackage-paket för Luleå (2580) och Boden (2582). Paket-QA var komplett; källgeometrier ändrades inte och inga beständiga mellanresultat skapades.
