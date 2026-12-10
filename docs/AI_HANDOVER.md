@@ -7188,3 +7188,11 @@ Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten
 - **Tolkning:** katalogens metadata/OpenAPI-kontrakt är konsekvent. Det reproducerade felet är avgränsat till den nya endpointens Search-svarsväg, medan äldre endpointen kunde besvara kontrollfrågan. Det bevisar inte vilken intern komponent (SFEOS, gateway, proxy, WAF eller annan edge) som orsakar felet. Stor GET-URL är en relevant hypotes, men POST ger samma HTML-fel trots bodytransport och därmed är URL-längd ensam inte en fullständig förklaring.
 - Säkerhetsinvarianter verifierade i artifact: metadata-only; asset/raster/quicklook 0; request-/response bodies, eventdata, geometrier, råa URL:er och assetlänkar sparades inte; redirects 0; archive modified false; Azure writes 0; customer publication false. Ingen befintlig produktionskod ändrades.
 - **Nästa konkreta steg:** gör en separat, smal metadata-only-diagnostik mot nya endpointen: kontrollera om det finns dokumenterad gräns för URL/body och använd OpenAPI-beskrivna GET-parametrar för en liten query utan stor `intersects`-geometri, och testa därefter minskad geometri/POST var för sig. Lägg till endast säkra response-header-fält om de faktiskt finns. Kör inte automatisk fallback och använd inte äldre endpoint i produktion utan separat beslut. Behåll fail-closed.
+
+## 2026-12-10 – Azure kommunpekare under PR
+
+- Ny branch/PR implementerar första Azure-baserade kommunvisa aktiva pekaren efter befintlig create-only leveranspublicering.
+- Adapter verifierar leveransmanifest och kommunpaket via metadata, SHA-256 och readback. Pekaren använder create-only vid första publicering och ETag/IfNotModified vid växling; 409/412 stoppar körningen. Inga listningar, deletes eller paket-overwrites.
+- Syntetiska tester och Lantmäteriet GeoPackage CI-workflow har utökats. CI-resultat och Azure-liveverifiering återstår.
+- Ingen schedule, full 290-kommunimport, nationell releasepekare, kundläsare eller faktisk Azure-pekarskrivning har aktiverats.
+- **Nästa steg:** granska PR och CI. Om grönt, genomför separat kodgranskning av Azure conditional-write-kontraktet och planera en syntetisk liveprobe med uttryckligt godkännande innan någon verklig kommunversion får aktiveras.
