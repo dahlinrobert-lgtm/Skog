@@ -2859,3 +2859,12 @@ Status: kod och syntetiska tester är tillagda, men CI-resultat och körning på
 ## 2026-12-10 – PR #1226 mergad
 
 PR #1226 är mergad till main (merge commit `fb14da12e5683639594860885dc3017abd7933e4`). Den generiska polygonprototypen och dess syntetiska tester finns nu i main. Den är fortfarande inte integrerad i det befintliga Lantmäteriet-flödet och har ännu inte verifierats mot Luleå/Boden-underlaget. Nästa steg är att verifiera CI/testkörning och därefter genomföra en separat read-only-jämförelse mot pilotdata.
+
+
+## 2026-12-10 – Sentinel Item Search POST/GET-diagnostik #2
+
+Workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48613291954) är `completed/success`; både offline-tester och live metadata-diagnostik passerade. Tre tidigare olösta Item Search-frågor jämfördes via POST och GET. **Ingen transport gav STAC FeatureCollection:** alla POST-svar var HTTP 200 `text/html` (246 byte); GET gav två `ConnectionError` och ett HTTP 200 `text/html` (246 byte). Workflowets `complete` betyder att alla tre jämförelser utfördes, inte att sökfrågorna lyckades.
+
+Rapporten är sanerad och metadata-only. Inga asset-/raster-/quicklook-anrop, råa request-/response bodies, event-ID:n eller geometrier sparades; inga arkiv-/Azure-skrivningar eller kundpublicering skedde. Artifact ID `16435379687`, SHA-256 `5aa74a76da9a982052067f91f14dfb1656f7ae3eff5e8a9def4c191a5bd4c9e3`, retention till 2026-12-24.
+
+**Nästa steg:** behåll fail-closed JSON-hantering och utred CDSE:s svarsväg vidare. GET ska inte införas som fallback utifrån detta resultat.
