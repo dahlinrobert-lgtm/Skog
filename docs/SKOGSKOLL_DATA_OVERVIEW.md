@@ -6311,3 +6311,10 @@ Workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48613291954
 Rapporten är sanerad och metadata-only. Inga asset-/raster-/quicklook-anrop, råa request-/response bodies, event-ID:n eller geometrier sparades; inga arkiv-/Azure-skrivningar eller kundpublicering skedde. Artifact ID `16435379687`, SHA-256 `5aa74a76da9a982052067f91f14dfb1656f7ae3eff5e8a9def4c191a5bd4c9e3`, retention till 2026-12-24.
 
 **Nästa steg:** behåll fail-closed JSON-hantering och utred CDSE:s svarsväg vidare. GET ska inte införas som fallback utifrån detta resultat.
+
+
+## 2026-12-10 – CDSE: jämförande STAC-endpointdiagnostik under PR
+
+En ny manuell metadata-only-diagnostik jämför de tre tidigare olösta Item Search-frågorna mot både den nya OpenSearch-baserade STAC-katalogen och den nuvarande STAC-katalogen. Samma query-underlag, tidsfönster, POST/GET-parametrar och säkerhetsgränser används för båda endpointsen. Säkra svarshuvuden utökas för att kunna identifiera cache-, proxy-/edge- eller gatewaylager utan att lagra råa svarskroppar eller identifierande querydata.
+
+Ingen runtime-fallback eller ändring av historiska Sentinel-resultat ingår. PR-CI och en separat manuellt bekräftad livekörning återstår.
