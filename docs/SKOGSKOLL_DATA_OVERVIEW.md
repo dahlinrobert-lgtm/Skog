@@ -6327,4 +6327,4 @@ Den nya katalogens aktuella landing page annonserar både GET och POST till samm
 
 Endast metadata hämtas. Inga assets, raster, quicklooks eller pixlar begärs; inga redirects följs; inga råa bodies, request-URL:er, event-ID:n, geometrier eller assetlänkar sparas. Arkiv, Azure och kundvisning påverkas inte.
 
-Implementation och offline-tester ligger i separat PR. CI och livekörning återstår. Se `docs/SENTINEL_STAC_TRANSPORT_CONTRACT_DIAGNOSTICS.md`.
+Implementation och offline-tester ligger i [PR #1234](https://github.com/dahlinrobert-lgtm/Skog/pull/1234), inklusive ett utökat befintligt PR-workflow för att köra de nya regressionstesterna. PR-CI har startat men är ännu inte verifierad som grön. Livekörningen är separat och manuell; den ska startas först efter godkända tester och merge.
