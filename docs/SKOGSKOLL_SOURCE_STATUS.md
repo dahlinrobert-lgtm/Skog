@@ -2837,3 +2837,20 @@ Status: PR #1197 är mergad i `main` (merge-commit `64ea49b62f39bb006c7fc1422d53
 - Säkerhetsgränsen verifierades i rapportvalidatorn: `metadata_only=true`, `asset_requests=0`, `raster_downloads=0`, `quicklook_requests=0`, `archive_modified=false`, `azure_writes=0`, `customer_publication=false`, `raw_event_ids_in_report=false`, `raw_event_geometries_in_report=false`. Inga assets, rasterpixlar, quicklooks, arkivändringar eller Azure-/kundskrivningar utfördes.
 - **Tolkning:** PR #1207:s partiella bevarande fungerar live: inga av de 12 händelserna försvann när tre STAC-frågor misslyckades. Däremot är CDSE Item Search fortsatt intermittent; HTML-svaren matchar den tidigare feltypen. Urvalet är litet och får inte användas för att uppskatta nationell observationsandel. Scene cloud-cover är scenmetadata, inte molntäcke över polygonen.
 - **Nästa konkreta steg:** isolera de tre HTML-svarsfelen med en separat begränsad metadata-only-diagnostik eller en kontrollerad omkörning av endast de tre händelsefrågorna. Behåll 12-polygonrapportens originalartifact oförändrat och jämför nya försök separat. Ingen pixel-/assetåtkomst, rasterfunktion, arkivändring, Azure-write eller kundpublicering utan separat uttryckligt godkännande.
+
+
+## 2026-12-10 – Generell geolager-matchning: design dokumenterad
+
+- Designen för generell tvålagermatchning är dokumenterad i [GENERAL_SPATIAL_OVERLAY_ENGINE.md](GENERAL_SPATIAL_OVERLAY_ENGINE.md). Lantmäteriets aktuella live-dataset är fastighetsunderlag; historisk fastighetsrekonstruktion ingår inte.
+- Resultat ska redovisa geometriska relationer, skärningsarea och andelar per objekt/referens utan normalisering till 100 procent. Källfeatures/proveniens bevaras och ingen juridisk vinnare utses.
+- Komplicerad geometri skiljs från ingen överlappning och från ofullständigt underlag. Orsaksklassning ska baseras på faktiska verifierade problem. Första versionen är read-only och ändrar inte källgeometrier.
+- **Nästa steg:** generalisera nuvarande polygon–polygon-matchare med explicit resultatkontrakt och testad problemklassificering; kör read-only på Luleå/Boden före nationell skala.
+
+
+## 2026-12-10 – Första generiska polygonöverlagringen under PR #1226
+
+PR #1226 innehåller nu design samt en första lagerneutral modul `scripts/spatial_overlay.py` med tester. Den kan jämföra två polygon-featurelistor med separata CRS, beräkna parvisa skärningsarealer och andelar av båda objekten samt klassificera ogiltiga/ej stödda geometrier. Originalgeometrier bevaras och andelar normaliseras inte.
+
+Viktig fail-closed-regel: om geolager 1 innehåller features som inte kan matchas får geolager 2 inte rapporteras som säkert omatchat; resultatet markeras som komplicerat. Detta förhindrar falska frånvarobesked.
+
+Status: kod och syntetiska tester är tillagda, men CI-resultat och körning på Luleå/Boden är ännu inte verifierade. Modulen är inte inkopplad i befintligt workflow.

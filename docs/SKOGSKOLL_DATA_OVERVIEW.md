@@ -6276,3 +6276,19 @@ PR #1197 är mergad i `main` (merge-commit `64ea49b62f39bb006c7fc1422d53119aa49a
 - Säkerhetsgränsen verifierades i rapportvalidatorn: `metadata_only=true`, `asset_requests=0`, `raster_downloads=0`, `quicklook_requests=0`, `archive_modified=false`, `azure_writes=0`, `customer_publication=false`, `raw_event_ids_in_report=false`, `raw_event_geometries_in_report=false`. Inga assets, rasterpixlar, quicklooks, arkivändringar eller Azure-/kundskrivningar utfördes.
 - **Tolkning:** PR #1207:s partiella bevarande fungerar live: inga av de 12 händelserna försvann när tre STAC-frågor misslyckades. Däremot är CDSE Item Search fortsatt intermittent; HTML-svaren matchar den tidigare feltypen. Urvalet är litet och får inte användas för att uppskatta nationell observationsandel. Scene cloud-cover är scenmetadata, inte molntäcke över polygonen.
 - **Nästa konkreta steg:** isolera de tre HTML-svarsfelen med en separat begränsad metadata-only-diagnostik eller en kontrollerad omkörning av endast de tre händelsefrågorna. Behåll 12-polygonrapportens originalartifact oförändrat och jämför nya försök separat. Ingen pixel-/assetåtkomst, rasterfunktion, arkivändring, Azure-write eller kundpublicering utan separat uttryckligt godkännande.
+
+
+## 2026-12-10 – Generell geometrisk överlagring mellan geolager
+
+Designen för en generell tvålagermotor har lagts till i [GENERAL_SPATIAL_OVERLAY_ENGINE.md](GENERAL_SPATIAL_OVERLAY_ENGINE.md). Den bygger vidare på befintlig neutral redovisning av skärningsarea och andelar, men utvidgar omfattningen från fastighetsmatchning till lagerneutrala relationer mellan geolager 1 och geolager 2.
+
+Fastighetslagret ska vara Lantmäteriets aktuella live-dataset; ingen historisk fastighetsindelning ska rekonstrueras. Resultatet ska redovisa skärningsarea och andelar per matchad yta/referens utan att normalisera till 100 procent eller utse juridisk vinnare. Komplicerad geometri, ingen överlappning och ofullständigt underlag är separata statusar. Originalgeometrier bevaras och automatisk reparation/förenkling ingår inte i första versionen.
+
+**Nästa konkreta steg:** definiera ett lagerneutralt input-/resultatkontrakt och generalisera den befintliga polygon–polygon-matcharen med tester för area/andel, multipla features, överlappande källpolygoner, slivers, geometri-/CRS-fel och partiella körningar. Verifiera read-only mot Luleå/Boden innan nationell körning.
+
+
+## 2026-12-10 – Första generiska polygonmotorn
+
+PR #1226 lägger till `scripts/spatial_overlay.py` som en första lagerneutral polygon–polygon-funktion. Två featurelistor med separata CRS kan jämföras; resultatet redovisar varje positiv parvis skärning, skärningsarea samt andel av respektive objekt. Källgeometrier bevaras och andelar normaliseras inte.
+
+Ogiltiga och ej stödda geometrier klassificeras separat. Om geolager 1 innehåller en feature som inte kan analyseras markeras resultaten konservativt som komplicerade i stället för att ge falska `no_overlap`. Modulen är ännu inte integrerad i befintligt Lantmäteriet-flöde eller verifierad mot Luleå/Boden-data. Se även `GENERAL_SPATIAL_OVERLAY_ENGINE.md`.
