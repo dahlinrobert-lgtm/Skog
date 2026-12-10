@@ -1,0 +1,83 @@
+name: Sentinel targeted Item Search retry diagnostics
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_cdse_stac_search.py"
+      - "scripts/probe_sentinel_item_search_retries.py"
+      - "tests/test_probe_cdse_stac_search.py"
+      - ".github/workflows/sentinel-item-search-retry-diagnostics.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_only:
+        description: "Run three targeted Sentinel Item Search metadata-only diagnostics"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-item-search-retry-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "requests>=2.31,<3"
+      - run: python -m unittest discover -s tests -p 'test_probe_cdse_stac_search.py' -v
+
+  targeted-diagnostic:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
+      - name: Run bounded per-attempt metadata-only diagnostics
+        run: |
+          python -m scripts.probe_sentinel_item_search_retries \
+            --data-dir data \
+            --indices 6 9 11 \
+            --output sentinel-targeted-retry-diagnostics.json
+      - name: Validate sanitized report
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("sentinel-targeted-retry-diagnostics.json").read_text())
+          assert len(report["diagnostics"]) == 3
+          assert all(row["attempt_count"] <= 4 for row in report["diagnostics"])
+          assert report["safety"]["metadata_only"] is True
+          assert report["safety"]["response_bodies_persisted"] is False
+          assert report["safety"]["event_ids_persisted"] is False
+          assert report["safety"]["event_geometries_persisted"] is False
+          assert report["safety"]["archive_modified"] is False
+          assert report["safety"]["azure_writes"] == 0
+          assert report["safety"]["customer_publication"] is False
+          print(json.dumps({"status": report["status"], "diagnostics": [
+              {"index": row["diagnostic_index"], "status": row["status"],
+               "attempts": [{"attempt": a["attempt"], "http_status": a.get("http_status"),
+                             "content_type": a.get("content_type"), "response_bytes": a.get("response_bytes"),
+                             "body_sha256": a.get("body_sha256"), "outcome": a.get("outcome")}
+                            for a in row["attempts"]]}
+              for row in report["diagnostics"]]}, indent=2))
+          PY
+      - name: Upload sanitized targeted diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-targeted-item-search-retry-diagnostics
+          path: sentinel-targeted-retry-diagnostics.json
+          if-no-files-found: error
+          retention-days: 14
