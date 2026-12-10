@@ -7138,3 +7138,11 @@ Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten
 - The comparison is aggregate-only. It separates generic positive pairs from legacy eligible pairs, semantic exclusions and the legacy 0.01 m² threshold; it also reports pair identity and area deltas. Raw identifiers/geometries are not written to the report. No Azure writes, archive changes or customer publication.
 - PR CI and live comparison are pending. The manual workflow requires two explicit confirmations and performs temporary authorized GET requests only. Existing cadastral production/pilot workflow is unchanged.
 - **Next step:** verify PR checks, merge only after tests pass, then manually dispatch `Spatial overlay parity pilot` with both confirmations. Review aggregate report before any integration decision.
+
+## 2026-12-10 – PR #1228 mergad: read-only spatial overlay parity pilot
+
+- PR [#1228](https://github.com/dahlinrobert-lgtm/Skog/pull/1228) är mergad till `main` via merge commit `dd30529ae9ca884b1c8df5a235a119ef29ad7b7a`. Branchens slutliga head var `b24736928b9b1d0107fd04b2fc7831e0fa452700`.
+- PR:en tillför `scripts/spatial_overlay_parity_pilot.py`, syntetiska regressionstester och workflowet `.github/workflows/spatial-overlay-parity-pilot.yml`. Jämförelsen använder samma fasta 1 631-händelsebaslinje och färskvaliderade Lantmäteriet-paket för kommun 2580 och 2582.
+- Merge verifierar att implementationen finns på main, men innebär inte att livejämförelsen är körd. Vid dokumentationstillfället är merge-commitens vanliga push-kontroller fortfarande `in_progress/pending`; invänta slutresultat.
+- Livejobbet kräver manuell workflow-dispatch och båda bekräftelserna (`confirm_spatial_comparison` och `confirm_authorized_download`). Det gör tillfälliga auktoriserade GET-anrop och laddar endast upp aggregerad rapport. Ingen Azure-skrivning, arkivändring eller kundpublicering.
+- **Nästa konkreta steg:** verifiera att merge-commitens CI slutförs. Därefter starta `Spatial overlay parity pilot` manuellt med båda bekräftelserna, granska aggregerad rapport och dokumentera faktisk parity/avvikelser innan någon integrationsändring övervägs.
