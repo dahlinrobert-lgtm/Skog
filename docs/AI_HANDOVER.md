@@ -1,3 +1,13 @@
+## 2026-12-10 – Lantmäteriet grupp 1: avgränsad torrkörning under PR
+
+- Separat branch `feat/lantmateriet-group1-bounded-dry-run-20261210` innehåller ett manuellt utlöst, read-only flöde för de tio kommunkoderna i grupp 1 av det versionshanterade 27-gruppsmanifestet.
+- Flödet hämtar färsk komplett STAC-inventering, väljer exakt gruppens tio ZIP-paket, begränsar varje paket till 80 MiB och gruppen till 192 MiB, kör befintlig ZIP/GeoPackage-validering och read-only geometrisk QA samt skriver en sanerad rapport.
+- Paketbytes ligger endast i temporär katalog. Inga beständiga filer, Azure writes, kommunpekare, databasimporter, arkivändringar eller kundpubliceringar görs. Körningen kräver manuell workflow-dispatch med `confirm_download=true`.
+- PR och CI är ännu inte verifierade. Ingen verklig grupphämtning har utförts. Rättighets-/retentionsgrinden är oförändrad; detta är inte ett nytt tillstånd för beständig lagring.
+- **Nästa steg:** granska PR-diffen och CI. Efter merge krävs separat kontroll av rättighetsvillkor innan grupp-1-workflowet manuellt körs. Därefter analysera nedladdningsvolym, QA-tid och feature counts per kommun; aktivera inte Azure-import eller rotation.
+
+---
+
 ## 2026-12-10 – Sentinel STAC: känd positiv Item Search-kontroll godkänd
 
 - PR [#1243](https://github.com/dahlinrobert-lgtm/Skog/pull/1243) är mergad i `main`, merge-commit `d0258142b2429a06dbafdc9a0ab7ed01d46b3ebf`. PR-jobben `offline-tests` och `test` passerade. Post-merge Snapshot storage tests [#1090](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48641654437) rapporterades `completed/success`.
