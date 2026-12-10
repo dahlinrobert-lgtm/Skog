@@ -6,7 +6,9 @@ on:
       - "scripts/probe_sentinel_item_search_transport.py"
       - "scripts/probe_sentinel_item_search_retries.py"
       - "scripts/probe_cdse_stac_search.py"
+      - "scripts/probe_sentinel_transport_contract.py"
       - "tests/test_probe_sentinel_item_search_transport.py"
+      - "tests/test_probe_sentinel_transport_contract.py"
       - ".github/workflows/sentinel-item-search-transport-diagnostics.yml"
   workflow_dispatch:
     inputs:
@@ -38,6 +40,11 @@ jobs:
           set -o pipefail
           python -m unittest discover -s tests -p 'test_probe_sentinel_item_search_transport.py' -v 2>&1 | tee sentinel-transport-tests.log
           grep -q '^Ran [1-9][0-9]* tests\? in ' sentinel-transport-tests.log
+      - name: Run transport contract regression tests
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p 'test_probe_sentinel_transport_contract.py' -v 2>&1 | tee sentinel-contract-tests.log
+          grep -q '^Ran [1-9][0-9]* tests\? in ' sentinel-contract-tests.log
 
   live-metadata-diagnostic:
     if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only
