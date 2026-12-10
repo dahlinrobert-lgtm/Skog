@@ -1,3 +1,16 @@
+## 2026-12-10 – Sentinel pilot #25: resultat och paginationfix #1212
+
+- PR [#1212](https://github.com/dahlinrobert-lgtm/Skog/pull/1212) mergad i main med merge-commit `b1415bad1838ad31d12598395fe0579127adc3c3`. PR-kontroller: Sentinel offline-tests [48586537303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537303) success; metadata-probe skipped enligt PR-flödet. Snapshot storage tests [48586537459](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537459) success.
+- Livekörning #25 [48584515164](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48584515164), körd före #1212 på commit `64631bd4b26710d66170da79b7de2ed2f65df2d0`, har rapportstatus `partial`: 12/12 poster bevarade; 1 `complete`, 4 `no_items`, 7 `query_failed`.
+- Fyra fel (`NameError: name 'response' is not defined`, sample_index 7, 8, 10, 12) berodde på att pagination saknade responsobjektets URL efter retry-refaktorn. PR #1212 bevarar responsen och har regressionstest för transient HTML, next-länk och andra sida.
+- Tre separata fel (sample_index 6, 9, 11) fick HTTP 200 med `text/html; charset=utf-8`, 246 byte. Dessa är fortfarande olösta och ska jämföras efter ny livekörning; #1212 bevisar inte att CDSE:s HTML-svar har försvunnit.
+- Fyra `no_items`-datum: 2003-08-10, 2003-12-01, 2005-07-04 och 2012-06-23; samtliga före Sentinel-2 L2A-täckning.
+- Säkerhetsinvarianter i rapport #25 passerade: inga asset-, raster-, quicklook-, arkiv-, Azure- eller kundpubliceringsåtgärder. Alla 12 händelser bevarades; originalartifactet ska inte skrivas över.
+- Post-merge-kontroller på #1212-merge-commit var ännu pågående: Snapshot storage tests [48588224697](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48588224697), Regional forest-change validation [48588224544](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48588224544).
+- **Nästa steg:** invänta gröna post-merge-kontroller och kör därefter en ny manuell 12-polygon metadata-only-pilot på main. Jämför sample_index 6, 9, 11 och kontrollera pagination för de fyra tidigare NameError-fallen.
+
+---
+
 ## 2026-12-10 – Cadastre: gemensam hanteringsregel för specialfall
 
 - Ny dokumentation: [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md).
