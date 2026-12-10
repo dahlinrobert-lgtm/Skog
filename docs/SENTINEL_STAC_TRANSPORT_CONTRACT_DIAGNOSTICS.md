@@ -55,3 +55,16 @@ Diagnostiken:
 Implementation, offline-tester och workflow är mergade till `main` via commit `a53ea67f13f0a80b70d7817cb5107726808edba6`. PR-kontrollerna passerade: 4 transportkontrakttester, 856 Snapshot storage tests och 116 Customer UI tests.
 
 **Återstår:** manuell livekörning av `Sentinel STAC transport contract diagnostics` med `confirm_metadata_only=true`. Rapporten ska granskas innan någon slutsats om endpointfel, transportstrategi eller produktionsintegration dras.
+
+## Liveverifiering #11 – 2026-12-10
+
+Körning [#11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48619473992) på main är klar med success för offline- och livejobbet. Artifact ID `16440465779`, SHA-256 `830794069f543274fe79d9b253254426143206577319ac09e7a0910140eda69b`.
+
+- Landing page och OpenAPI 3.1.0 är överens om GET och POST; POST request media type är application/json.
+- Nya endpointen: POST ger HTML 200 för samtliga tre queries. GET ger remote-close för två och HTML 200 för en. GET URL: 25–52 kB; POST body: 22–45 kB.
+- Äldre endpoint: POST av sample 6 ger giltig FeatureCollection, 0 features. Samma body-size som nya endpointens sample 6. Detta är kontroll av transportrespons, inte av observationstäckning.
+- Metadata-only: inga råa bodies, URL:er, eventdata eller geometrier sparade; asset/raster/quicklook 0, redirects 0, arkiv-/Azure-skrivningar 0, kundpublicering false.
+
+Tolkning: nya endpointens Search-väg är felande i dessa försök; intern orsak är ännu inte identifierad. Stor GET-URL kan vara en hypotes men förklarar inte ensam POST-felet.
+
+Nästa steg är en separat minimalfråga utan stor geometri för att isolera query-/requeststorlek. Behåll fail-closed och ingen fallback.
