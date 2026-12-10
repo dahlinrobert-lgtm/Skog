@@ -13,6 +13,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from shapely.geometry import shape
+
 from scripts.cadastre_spatial_matching_pilot import (
     EXPECTED_EVENT_COUNT,
     validate_baseline,
@@ -64,17 +66,10 @@ def compare_pair_results(
     if len(overlay_report.get("results_layer_2", [])) != len(events):
         raise ValueError("generic overlay result count does not match the fixed event input")
 
-    expected_legacy_pairs = set()
     for event in events:
         event_id = str(event.get("id") or (event.get("properties") or {}).get("Beteckn") or "")
         if not event_id:
             raise ValueError("event without stable identifier")
-        # Keep event-key validation in-memory; no identifier is included in output.
-        for parcel in parcel_records:
-            if parcel.get("exclusion_class") is None:
-                continue
-        # The legacy matcher is the authoritative filtered pair set for this comparison.
-        expected_legacy_pairs.update(pair for pair in legacy_by_pair if pair[0] == event_id)
 
     legacy_pairs = set(legacy_by_pair)
     generic_pairs = set(overlay_by_pair)
@@ -171,7 +166,7 @@ def run_comparison() -> dict[str, Any]:
     layer_2 = [
         {
             "id": str(event.get("id") or (event.get("properties") or {}).get("Beteckn") or ""),
-            "geometry": __import__("shapely.geometry", fromlist=["shape"]).shape(event["geometry"]),
+            "geometry": shape(event["geometry"]),
         }
         for event in events
     ]
