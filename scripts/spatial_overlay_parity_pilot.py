@@ -81,7 +81,6 @@ def compare_pair_results(
     # The generic engine reports all positive geometric pairs. Classify the extra
     # pairs by the legacy's semantic and minimum-area rules without discarding them.
     extra_pairs = generic_pairs - legacy_pairs
- = generic_pairs - legacy_pairs
     extra_semantic = sum(
         1 for event_id, parcel_id in extra_pairs
         if semantic_by_parcel.get(parcel_id) is not None
