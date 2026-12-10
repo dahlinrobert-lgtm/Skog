@@ -365,7 +365,7 @@ def run_contract_diagnostics(
 
     spec = new_catalogue.get("service_description", {})
     advertised_methods = sorted({row["method"] for row in new_catalogue["search_links"]})
-    spec_methods = spec.get("search_operations", []) if spec.get("status") == "ok" else []
+    spec_methods = [method.upper() for method in spec.get("search_operations", [])] if spec.get("status") == "ok" else []
     return {
         "schema_version": 1,
         "status": "complete",
