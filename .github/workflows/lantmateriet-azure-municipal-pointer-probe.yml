@@ -1,0 +1,119 @@
+name: Lantmäteriet Azure synthetic municipal pointer probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_synthetic_pointer_write:
+        description: Confirm three persistent synthetic blob writes (package, manifest, pointer); no cleanup is performed
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: lantmateriet-azure-synthetic-municipal-pointer-probe
+  cancel-in-progress: false
+
+jobs:
+  synthetic-pointer-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET: ${{ secrets.AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET }}
+      AZURE_TENANT_ID: "1aca8cf3-88c0-4883-8e34-7ef391fec619"
+      AZURE_SUBSCRIPTION_ID: "e758647f-da18-4063-adfd-f1ce79d5d2af"
+      TARGET_CONTAINER: "lantmateriet-fastighetsdata"
+      CONFIRM_WRITE: ${{ inputs.confirm_synthetic_pointer_write }}
+      DELIVERY_ID: synthetic-pointer-run-${{ github.run_id }}
+      MUNICIPALITY_CODE: ${{ format('9{0:03d}', github.run_id % 1000) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Azure Blob SDK
+        run: python -m pip install -r requirements-lantmateriet-azure.txt
+      - name: Require explicit approval and main
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/heads/main" ]] || { echo "::error::Dispatch from main only."; exit 1; }
+          [[ "$CONFIRM_WRITE" == "true" ]] || { echo "::error::Explicit approval required."; exit 1; }
+          [[ -n "$AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET" ]] || { echo "::error::Dedicated client ID secret missing."; exit 1; }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID_LANTMATERIET_FASTIGHET }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Verify subscription
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(az account show --query id --output tsv)" == "$AZURE_SUBSCRIPTION_ID" ]]
+      - name: Create synthetic delivery and verify ETag CAS / stale writer rejection
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, tempfile, zipfile
+          from pathlib import Path
+          from azure.core import MatchConditions
+          from azure.core.exceptions import ResourceModifiedError, ResourceNotFoundError
+          from azure.identity import AzureCliCredential
+          from azure.storage.blob import BlobServiceClient
+          from scripts.lantmateriet_azure_blob_import import publish_delivery
+          from scripts.lantmateriet_azure_municipal_pointer import publish_active_municipal_version
+
+          delivery_id=os.environ["DELIVERY_ID"]; code=os.environ["MUNICIPALITY_CODE"]
+          pointer_name=f"municipalities/{code}/active.json"
+          credential=AzureCliCredential()
+          service=BlobServiceClient(account_url="https://stskogkolldata.blob.core.windows.net",credential=credential)
+          try:
+              container=service.get_container_client(os.environ["TARGET_CONTAINER"])
+              pointer=container.get_blob_client(pointer_name)
+              try: pointer.get_blob_properties()
+              except ResourceNotFoundError: pass
+              else: raise SystemExit("Synthetic pointer path already exists; refusing to replace it.")
+              with tempfile.TemporaryDirectory() as tmp:
+                  root=Path(tmp); package_dir=root/"packages"; package_dir.mkdir()
+                  package=package_dir/f"{code}.zip"
+                  info=zipfile.ZipInfo("synthetic.txt",date_time=(2020,1,1,0,0,0)); info.compress_type=zipfile.ZIP_STORED
+                  with zipfile.ZipFile(package,"w") as archive: archive.writestr(info,b"Synthetic pointer probe only; no source data.")
+                  raw=package.read_bytes()
+                  manifest={"schema_version":1,"delivery_id":delivery_id,"status":"complete","complete":True,
+                    "packages":[{"file":f"packages/{code}.zip","bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()}]}
+                  (root/"manifest.json").write_text(json.dumps(manifest,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
+                  delivery=publish_delivery(container,delivery_dir=root,delivery_id=delivery_id)
+              first=publish_active_municipal_version(container,municipality_code=code,delivery_id=delivery_id)
+              second=publish_active_municipal_version(container,municipality_code=code,delivery_id=delivery_id)
+              if first!=second: raise SystemExit("Pointer retry changed its result.")
+              props=pointer.get_blob_properties(); active=pointer.download_blob().readall()
+              competing=dict(json.loads(active),concurrency_probe="competing-writer")
+              competing_bytes=json.dumps(competing,sort_keys=True,separators=(",",":")).encode()
+              pointer.upload_blob(competing_bytes,overwrite=True,metadata={"object_type":"active_municipal_pointer","municipality_code":code,
+                "sha256":hashlib.sha256(competing_bytes).hexdigest(),"bytes":str(len(competing_bytes))},
+                etag=props.etag,match_condition=MatchConditions.IfNotModified)
+              try:
+                  pointer.upload_blob(active,overwrite=True,metadata={"object_type":"active_municipal_pointer","municipality_code":code,
+                    "sha256":hashlib.sha256(active).hexdigest(),"bytes":str(len(active))},
+                    etag=props.etag,match_condition=MatchConditions.IfNotModified)
+              except ResourceModifiedError: pass
+              else: raise SystemExit("Stale ETag write unexpectedly succeeded.")
+              if pointer.download_blob().readall()!=competing_bytes:
+                  raise SystemExit("Stale writer overwrote the competing pointer.")
+              winner=pointer.get_blob_properties()
+              pointer.upload_blob(active,overwrite=True,metadata={"object_type":"active_municipal_pointer","municipality_code":code,
+                "sha256":hashlib.sha256(active).hexdigest(),"bytes":str(len(active))},
+                etag=winner.etag,match_condition=MatchConditions.IfNotModified)
+              if pointer.download_blob().readall()!=active: raise SystemExit("Final pointer readback failed.")
+              print(json.dumps({"delivery_id":delivery_id,"municipality_code":code,"pointer_blob":pointer_name,
+                "delivery_publish":delivery,"pointer_create_and_retry":True,"etag_conditional_write":True,
+                "stale_etag_rejected":True,"competing_write_preserved":True,"final_pointer_restored":True,
+                "persistent_objects":[f"deliveries/{delivery_id}/packages/{code}.zip",f"deliveries/{delivery_id}/manifest.json",pointer_name],
+                "cleanup":"none; three synthetic objects retained for audit"},sort_keys=True))
+          finally:
+              service.close(); credential.close()
+          PY
