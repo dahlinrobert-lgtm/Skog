@@ -1,10 +1,7 @@
 import json
 import unittest
 
-from scripts.probe_sentinel_item_search_retries import (
-    run_item_search_retry_diagnostic,
-    run_selected_diagnostics,
-)
+from scripts.probe_sentinel_item_search_retries import run_item_search_retry_diagnostic
 
 
 class FakeResponse:
@@ -34,8 +31,6 @@ class RetrySession:
 
 class SentinelRetryDiagnosticTests(unittest.TestCase):
     def test_records_each_http_200_non_json_retry_without_body(self):
-        from scripts.probe_sentinel_item_search_retries import run_item_search_retry_diagnostic
-
         class RetrySequenceSession:
             def __init__(self):
                 self.calls = 0
@@ -57,9 +52,8 @@ class SentinelRetryDiagnosticTests(unittest.TestCase):
         self.assertTrue(all("body" not in row and "content" not in row for row in result["attempts"]))
 
     def test_retry_diagnostic_caps_retry_count(self):
-        from scripts.probe_sentinel_item_search_retries import run_item_search_retry_diagnostic
         with self.assertRaisesRegex(ValueError, "between 0 and 3"):
-            run_item_search_retry_diagnostic(FakeSession(), retry_count=4)
+            run_item_search_retry_diagnostic(RetrySession([]), retry_count=4)
 
 
 if __name__ == "__main__":
