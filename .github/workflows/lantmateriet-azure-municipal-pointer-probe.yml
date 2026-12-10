@@ -28,7 +28,6 @@ jobs:
       TARGET_CONTAINER: "lantmateriet-fastighetsdata"
       CONFIRM_WRITE: ${{ inputs.confirm_synthetic_pointer_write }}
       DELIVERY_ID: synthetic-pointer-run-${{ github.run_id }}
-      MUNICIPALITY_CODE: ${{ format('9{0:03d}', github.run_id % 1000) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
