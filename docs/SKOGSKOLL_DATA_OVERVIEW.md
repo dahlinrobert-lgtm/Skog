@@ -1,3 +1,13 @@
+## 2026-12-10 – Fastighetssökning: nationella kvalitetsregler under PR
+
+Fastighetssökningen ska behandla fastigheten som sökingång och returnera separata geodataobjekt (planerade anmälningar, utförda avverkningsindikationer, samråd och andra lager) med en spårbar spatial relation. Nytt dokumentationsförslag: `docs/CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md`.
+
+Piloten visar polygon–polygon-matchning i två kommuner men verifierar inte nationell täckning eller punkt-/linjeobjekt. Nationella tester ska täcka relationstyp, geometri/CRS-kvalitet, flera källfeatures, flera fastighetsreferenser, gränsfall, partiella uttag, proveniens och rättighetsstatus.
+
+Datumkontrollen av 37-fallsfilen har förklarats: händelserna är planerade avverkningsanmälningar och ska använda `Inkomdatum` med semantiken `notification_received`; `Avvdatum` hör till utförda avverkningar. Exportkod och regressionstest har uppdaterats på branch, men CI och ny privat leverans återstår. Ingen Azure-write har utförts.
+
+---
+
 ## 2026-12-10 – Sentinel L2A: pilot #25 och paginationfix
 
 Livepilot #25 [48584515164](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48584515164) kördes på commit `64631bd4b26710d66170da79b7de2ed2f65df2d0`, före paginationfixen i PR #1212. Rapporten är `partial`: population 1 631, urval 12, statusfördelning 1 `complete`, 4 `no_items`, 7 `query_failed`. Samtliga 12 händelser bevarades.
