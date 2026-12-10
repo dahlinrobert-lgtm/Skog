@@ -66,7 +66,7 @@ jobs:
           from scripts.lantmateriet_azure_blob_import import publish_delivery
           from scripts.lantmateriet_azure_municipal_pointer import publish_active_municipal_version
 
-          delivery_id=os.environ["DELIVERY_ID"]; code=os.environ["MUNICIPALITY_CODE"]
+          delivery_id=os.environ["DELIVERY_ID"]; code="9" + str(int(os.environ["GITHUB_RUN_ID"]) % 1000).zfill(3)
           pointer_name=f"municipalities/{code}/active.json"
           credential=AzureCliCredential()
           service=BlobServiceClient(account_url="https://stskogkolldata.blob.core.windows.net",credential=credential)
