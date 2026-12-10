@@ -54,20 +54,25 @@ Därför ska en 10-procentig rotation av fastigheter per månad **inte** använd
 
 ### 3.2 Rekommenderad uppdateringsstrategi
 
-1. Läs STAC-metadata för samtliga kommuner.
-2. Jämför varje kommuns källmetadata med senast publicerade kommunversion: `updated`, filstorlek och tillgänglig källidentifierare. Använd checksumma för nedladdad fil.
-3. Ladda endast ned kommunpaket där källmetadata indikerar förändring eller där en schemalagd integritetskontroll kräver omhämtning.
-4. Validera hela ZIP-arkivet och hela GeoPackage-filen innan den kan bli aktiv.
-5. Bygg den nya kommunversionen isolerat.
-6. Publicera den nya kommunversionen atomiskt först när alla obligatoriska kontroller passerat.
-7. Om hämtning, avkodning eller validering misslyckas behålls den senast godkända aktiva kommunversionen oförändrad.
-8. Efter lyckad publicering gallras föregående rå-/arbetsversion enligt separat beslutad retention. Ingen permanent rådatahistorik antas i denna design.
+Den operativa månadsplaneringen är definierad i [LANTMATERIET_27_GROUP_ROTATION_MANIFEST.md](LANTMATERIET_27_GROUP_ROTATION_MANIFEST.md) och [CSV-manifestet](../data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv): 290 kommunpaket delas deterministiskt i 27 grupper, storleksbalanserade efter ZIP-byte. Grupp N är planerad till kalenderdag N. Grupperna innehåller 10 eller 11 kommuner. Dag 28–31 är reservfönster för omkörning och återhämtning. Detta är en månadsvis kommunrotation, inte en rotation av 10 procent av enskilda fastigheter.
 
-Detta ger ändringsstyrd kommunvis uppdatering, inte en garanti om omedelbar upptäckt om STAC-metadata inte ändras korrekt. En periodisk kontroll av innehållshashar behövs för att upptäcka metadatafel.
+För varje kommun i dagens grupp:
+
+1. Hämta aktuell STAC-metadata och jämför källans item-/asset-identitet, updated-värde, filstorlek och tillgänglig källidentifierare mot senast godkända kommunversion.
+2. På kommunens planerade gruppdag hämtas en färsk hel ZIP för varje kommun i gruppen. Detta är den avsedda månadsvisa refreshen även om STAC-metadata inte tydligt signalerar ändring; metadata används för att identifiera källversion och jämföra utfallet, inte som enda villkor för att hoppa över gruppens uppdatering. En kommun är uppdaterings- och valideringsenhet; enskilda registerenheter hämtas inte separat.
+3. Bevara nedladdade originalbytes, beräkna SHA-256 och validera hela ZIP-arkivet och GeoPackage-filen innan publicering.
+4. Publicera en ny kommunversion create-only under ett nytt versions-/delivery-ID i Azure. Skriv manifest sist efter paketens readback och checksummeverifiering.
+5. Växla kommunens aktiva versionspekare först när hela kommunpaketet är complete och godkänt. Detta är en versionsväxling, inte overwrite av tidigare ZIP-blob.
+6. Om hämtning, avkodning eller validering misslyckas behålls senast godkända aktiva kommunversion oförändrad. Felet registreras för omkörning i reservfönstret. Föregående original-/arbetsversion får inte automatiskt raderas; retention och gallring kräver separat godkänt beslut.
+7. Uppdatera nationell releasekandidat enligt separat regel. Den aktiva nationella releasen ska fortsatt innehålla en godkänd version för samtliga 290 förväntade kommuner; en dagsgrupp ersätter inte nationell fullständighet.
+
+Gruppmanifestets balans är verifierad mot komprimerad ZIP-storlek, inte mot extraherad GeoPackage-storlek, feature count, indexbyggnad eller faktisk körtid. Dessa belastningsmått måste mätas under en kontrollerad pilot innan parallellism och driftfönster fastställs.
+
+Detta ger en planerad maximal månadsvis genomgång när schemat fungerar; det är inte ett garanterat exakt 30-dagars SLA. Kalenderdagarna 1–27 är planerade kördagar och 28–31 återhämtningsfönster. En missad/partiell grupp får inte räknas som uppdaterad.
 
 ### 3.3 Klocka och uppdateringsfrekvens
 
-STAC `updated` ska behandlas som källmetadata, inte som ett juridiskt giltighetsdatum för varje registerenhet. Schemaläggning och maximal tillåten datålder beslutas separat. Daglig kontroll av STAC är möjlig designmässigt, men ingen schedule aktiveras här.
+STAC updated är källmetadata, inte juridiskt giltighetsdatum för varje registerenhet. 27-gruppsplanen styr vilken kommunmängd som behandlas respektive kalenderdag; STAC-metadata och nedladdad filhash styr om en ny kommunversion behöver publiceras. Den dagliga schedule som driver gruppmanifestet är ännu inte aktiverad. Maximal tillåten datålder, extra kontrollfrekvens och avvikelsehantering ska fastställas i driftkontraktet.
 
 ## 4. Logisk datamodell
 

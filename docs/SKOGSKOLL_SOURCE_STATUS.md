@@ -1,3 +1,13 @@
+## 2026-12-10 – Lantmäteriet: 27-gruppers kommunrotation för Azure-import
+
+Det versionshanterade planeringsunderlaget från PR [#961](https://github.com/dahlinrobert-lgtm/Skog/pull/961) omfattar 290 kommunpaket i 27 deterministiskt storleksbalanserade grupper. Grupp N är planerad till kalenderdag N; dag 28–31 är reservfönster. Varje grupp innehåller 10 eller 11 hela kommun-ZIP-paket. Detta ska inte förväxlas med 10 procent av enskilda fastigheter.
+
+Azure-versionering ska ske genom nya create-only-objekt och kommunvisa aktiva versionspekare, aldrig overwrite av befintligt original. Endast komplett validerade kommunpaket får aktiveras. En dagsgrupp är inte en nationell release; nationell release kräver godkända versioner för alla 290 kommuner. Planen är inte schemalagd/produktionsaktiverad. Syntetisk Azure-write/readback är verifierad; full massimport och release-adapter återstår.
+
+Se docs/LANTMATERIET_27_GROUP_ROTATION_MANIFEST.md, docs/LANTMATERIET_AZURE_IMPORT_ADAPTER.md och docs/LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md.
+
+---
+
 ## 2026-12-10 – Cadastre: 37-falsexport #11 publicerad privat; nästa granskningssteg
 
 - Manuell Luleå/Boden-körning [#11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48603982019) på `main` commit `1dac7edeb777ec8fcb9d7360e1d57e8576059adc` avslutades `completed/success`. Alla steg passerade: färska paket för kommun 2580 och 2582, read-only spatial matchning, privat CSV-export, create-only Azure-publicering och borttagning av lokal granskningskatalog.

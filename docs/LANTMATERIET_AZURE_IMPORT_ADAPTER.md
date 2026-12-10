@@ -1,3 +1,13 @@
+## Förtydligande 2026-12-10 – 27-gruppers kommunrotation till Azure
+
+Den planerade månadsrytmen är redan fastställd i [27-gruppsmanifestet](LANTMATERIET_27_GROUP_ROTATION_MANIFEST.md) och dess [kommunkods-CSV](../data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv): 290 kommunpaket är deterministiskt fördelade på 27 storleksbalanserade grupper. Grupp N körs planerat kalenderdag N; dag 28–31 är reservfönster för omkörning/återhämtning. Grupperna innehåller 10 eller 11 hela kommunpaket vardera. Det är alltså en rotation av kommunvisa ZIP-leveranser, inte en rotation av enskilda fastigheter och inte en slumpmässig 10-procentsuppdatering.
+
+För Azure innebär ersätta kommunens data en versionsväxling, inte overwrite av en befintlig ZIP-blob: varje ny, komplett och validerad ZIP publiceras create-only under ett nytt versions-/delivery-ID med manifest och SHA-256. Först därefter får kommunens aktiva versionspekare uppdateras. Misslyckad, partiell eller felaktig hämtning/validering lämnar föregående aktiva version oförändrad. Tidigare original och leveransobjekt skrivs inte över. En nationell release ska fortsatt peka på exakt en godkänd version för var och en av de 290 förväntade kommunerna; en enskild dags batch är inte i sig en ny komplett nationell release.
+
+**Status:** 27-gruppsmanifestet är ett versionshanterat planeringsunderlag (PR [#961](https://github.com/dahlinrobert-lgtm/Skog/pull/961), mergad), inte en aktiverad schemaläggning. Azure create-only/readback är liveverifierat med syntetisk ZIP och manifest, men den riktiga 290-kommunersimporten, Azure-baserad kommunversionspekare/nationell release och driftsschemat är inte implementerade/verifierade. Gruppbalansen är baserad på ZIP-storlek; faktisk extraktions-, QA- och lagringsbelastning per grupp återstår att mäta. Rättighets-/GDPR-/retentiongrindarna i manifestet gäller fortsatt.
+
+---
+
 ## Uppdatering 2026-12-06 – verklig Azure create-only-probe godkänd
 
 GitHub Actions-körning [#1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/47703995155) slutfördes med `success` på `main` commit `208eb5e7db40dc782dac0be9ca8174a37feaea84`. Den körde den faktiska `publish_delivery`-adaptern mot Azure Storage med den dedikerade Lantmäteriet-identiteten i containern `lantmateriet-fastighetsdata`.

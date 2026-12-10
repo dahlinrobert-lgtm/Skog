@@ -1,3 +1,13 @@
+## 2026-12-10 – Lantmäteriet Azure: förtydligad 27-gruppers kommunrotation
+
+- Återfunnet och verifierat planeringsbeslut från PR [#961](https://github.com/dahlinrobert-lgtm/Skog/pull/961): 290 kommunpaket fördelas deterministiskt i 27 storleksbalanserade grupper. Grupp N körs planerat kalenderdag N; dag 28–31 är reservfönster. Varje grupp innehåller 10 eller 11 kommunpaket.
+- Detta är en rotation av hela kommunvisa ZIP-paket, inte en rotation av enskilda fastigheter eller 10 procent av registerenheterna. Azure ska använda immutable create-only-versioner och aktiv kommunversionspekare, inte overwrite av originalblob. Endast komplett validerad kommunversion får aktiveras; fel lämnar föregående version aktiv.
+- En dagsgrupp är inte en komplett nationell release. Nationell release måste fortsatt referera till en godkänd version för samtliga 290 kommuner.
+- Planen finns i docs/LANTMATERIET_27_GROUP_ROTATION_MANIFEST.md och data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv. Den är inte aktiverad som schedule. Azure live-proben gäller fortsatt endast syntetisk ZIP/manifest; massimport, Azure-versionspekare, nationell release och faktisk gruppbelastning återstår.
+- Rättighets-/GDPR-/retentiongrindar är oförändrade. Se även docs/LANTMATERIET_AZURE_IMPORT_ADAPTER.md och docs/LANTMATERIET_FASTIGHETSINDELNING_IMPORT_DESIGN.md.
+
+---
+
 ## 2026-12-10 – Cadastre: ny privat 37-falsexport #11 genomförd
 
 - Körning [#11](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48603982019) genomfördes från `main` commit `1dac7edeb777ec8fcb9d7360e1d57e8576059adc` och avslutades `completed/success`. Alla steg passerade, inklusive färsk Lantmäteriet-hämtning för 2580/2582, Azure OIDC och privat publicering.
