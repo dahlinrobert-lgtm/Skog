@@ -17,10 +17,10 @@ class FakeResponse:
         self.is_redirect = status in {301, 302, 307, 308}
         if payload is None:
             self.content = b"<html>temporary upstream error</html>"
-            self.headers = {"Content-Type": content_type or "text/html; charset=utf-8"}
+            self.headers = {"Content-Type": content_type or "text/html; charset=utf-8", "Server": "test-edge", "Via": "test-proxy", "X-Request-Id": "synthetic-request-id"}
         else:
             self.content = json.dumps(payload).encode("utf-8")
-            self.headers = {"Content-Type": content_type or "application/geo+json"}
+            self.headers = {"Content-Type": content_type or "application/geo+json", "Server": "test-edge", "Via": "test-proxy", "X-Request-Id": "synthetic-request-id"}
 
     def json(self):
         if self.headers["Content-Type"].startswith("text/html"):
@@ -113,6 +113,9 @@ class SentinelTransportDiagnosticTests(unittest.TestCase):
             self.assertEqual(row["post"]["response_bytes"], len(b"<html>temporary upstream error</html>"))
             self.assertNotIn("body", row["post"])
             self.assertNotIn("content", row["post"])
+            self.assertEqual(row["post"]["safe_headers"]["server"], "test-edge")
+            self.assertEqual(row["post"]["safe_headers"]["via"], "test-proxy")
+            self.assertEqual(row["post"]["safe_headers"]["x-request-id"], "synthetic-request-id")
 
     def test_rejects_missing_advertised_search_link_before_search_requests(self):
         landing = {"type": "Catalog", "id": "catalog", "links": []}
