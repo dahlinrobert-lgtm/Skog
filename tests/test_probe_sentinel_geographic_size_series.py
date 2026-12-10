@@ -105,6 +105,8 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         get_call, post_call = client.calls[3], client.calls[4]
         self.assertEqual(get_call[2]["params"]["ids"], KNOWN_ID)
         self.assertEqual(post_call[2]["json"]["ids"], [KNOWN_ID])
+        self.assertEqual(json.loads(get_call[2]["params"]["intersects"]), post_call[2]["json"]["intersects"])
+        self.assertEqual(get_call[2]["params"]["datetime"], post_call[2]["json"]["datetime"])
 
     def test_original_and_three_simplification_pairs_share_same_query_scope(self):
         client = Session()
@@ -112,6 +114,10 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertEqual([row["variant"] for row in report["size_series"]],
                          ["original", "simplified_100m", "simplified_500m", "simplified_2000m"])
         self.assertEqual(len(report["size_series"]), 4)
+        coordinate_counts = [row["geometry_coordinate_count"] for row in report["size_series"]]
+        self.assertEqual(coordinate_counts[0], 97)
+        self.assertTrue(all(left >= right for left, right in zip(coordinate_counts, coordinate_counts[1:])))
+        self.assertGreater(coordinate_counts[0], coordinate_counts[-1])
         self.assertEqual(report["safety"]["item_search_requests_attempted"], REQUEST_BUDGET)
         self.assertEqual(len(client.calls), 13)  # 2 preflight + 1 ID lookup + 10 paired searches
         search_calls = client.calls[5:]
