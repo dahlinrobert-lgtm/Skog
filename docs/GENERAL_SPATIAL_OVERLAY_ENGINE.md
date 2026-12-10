@@ -98,3 +98,8 @@ Nationella sammanställningar får inte dölja regionala luckor. Partiella eller
 Den befintliga `scripts/match_forest_events_to_cadastral_areas.py` är en read-only polygon–polygon-matchare för skogshändelser mot konventionella fastighetsområdespolygoner. Den använder EPSG:3006 för analys, bevarar källfeatures och proveniens, och utför inte reparation/förenkling/deduplicering av källgeometri. Den är inte ännu en generell tvålagermotor. Den nuvarande pilotens resultat är inte bevis för nationell täckning eller för stöd till punkt-/linjeobjekt.
 
 Gällande regler om semantiska fastighetsundantag, rättigheter, källproveniens och partiella körningar fortsätter att gälla. Detta dokument ersätter inte dessa regler.
+
+
+## 10. Read-only parity pilot (PR #1228)
+
+A separate comparison harness is proposed in `scripts/spatial_overlay_parity_pilot.py`. It runs the legacy cadastral matcher and the generic polygon overlay on the same fixed event baseline and freshly validated municipal packages. The report compares pair identities and intersection areas while separately accounting for semantic exclusions and the legacy 0.01 m² threshold. It emits aggregate-only output and does not change the existing matcher, source archives, Azure storage or customer data. Synthetic tests run in PR CI; live comparison is a separate manually confirmed workflow. No live comparison result is verified until its aggregate report has been reviewed.
