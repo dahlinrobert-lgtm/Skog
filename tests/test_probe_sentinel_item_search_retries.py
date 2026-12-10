@@ -1,6 +1,35 @@
+import json
 import unittest
 
-from tests.test_probe_cdse_stac_search import FakeResponse, FakeSession
+from scripts.probe_sentinel_item_search_retries import (
+    run_item_search_retry_diagnostic,
+    run_selected_diagnostics,
+)
+
+
+class FakeResponse:
+    def __init__(self, payload, url, status=200):
+        self.payload = payload
+        self.url = url
+        self.status_code = status
+        self.headers = {"Content-Type": "application/json" if payload is not None else "text/html; charset=utf-8"}
+        self.content = json.dumps(payload).encode() if payload is not None else b"<html>temporary upstream error</html>"
+        self.is_redirect = status in {301, 302, 307, 308}
+
+    def json(self):
+        if self.payload is None:
+            raise ValueError("not JSON")
+        return self.payload
+
+
+class RetrySession:
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = []
+
+    def request(self, method, url, **kwargs):
+        self.calls.append((method, url, kwargs))
+        return self.responses.pop(0)
 
 
 class SentinelRetryDiagnosticTests(unittest.TestCase):
