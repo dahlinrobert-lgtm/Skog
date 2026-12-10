@@ -6319,3 +6319,12 @@ Workflow [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48614432051
 Sanerat artifact: ID `16438565306`, SHA-256 `fb4c93380f37a369690e1f183516db7460f925304d44191a7d7d7d95b3481b32`. Inga råa request-/response bodies, event-ID:n, geometrier eller assetlänkar sparades. Inga asset-/raster-/quicklook-anrop, redirects, arkivändringar, Azure-writes eller kundpubliceringar utfördes.
 
 Metodbyte löser inte felet; orsaken är ännu okänd. Nästa steg är begränsad metadata-only-diagnostik av annonserade Search-länkar, requestformat/parametrar och anslutningsfel. Fail-closed kvarstår. Ingen asset-/pixelåtkomst eller produktionsintegration innan orsaken är bättre förstådd.
+## 2026-12-10 – Sentinel STAC transportkontraktsdiagnostik under PR
+
+En separat metadata-only-diagnostik tillförs för att undersöka CDSE:s faktiska transportkontrakt. Den läser landing page, annonserade `rel=search`-metoder och `rel=service-desc`, sammanfattar OpenAPI-operationerna för `/search`, mäter requeststorlek (kodad GET-URL respektive POST-JSON) och klassificerar anslutningsfel. Tre befintliga problemfrågor jämförs mot nya endpointen; en POST-kontroll görs mot den äldre endpointen medan den fortfarande är i parallell drift.
+
+Den nya katalogens aktuella landing page annonserar både GET och POST till samma sökresurs. CDSE anger att nya katalogen bygger på SFEOS/OpenSearch och att den äldre STAC-endpointen kör parallellt till 2027-01-12. Denna kontroll är diagnostisk och innebär ingen automatisk fallback.
+
+Endast metadata hämtas. Inga assets, raster, quicklooks eller pixlar begärs; inga redirects följs; inga råa bodies, request-URL:er, event-ID:n, geometrier eller assetlänkar sparas. Arkiv, Azure och kundvisning påverkas inte.
+
+Implementation och offline-tester ligger i [PR #1234](https://github.com/dahlinrobert-lgtm/Skog/pull/1234), inklusive ett utökat befintligt PR-workflow för att köra de nya regressionstesterna. PR-CI har startat men är ännu inte verifierad som grön. Livekörningen är separat och manuell; den ska startas först efter godkända tester och merge.

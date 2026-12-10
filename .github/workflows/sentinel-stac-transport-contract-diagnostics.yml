@@ -1,0 +1,116 @@
+name: Sentinel STAC transport contract diagnostics
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_sentinel_transport_contract.py"
+      - "scripts/probe_sentinel_item_search_transport.py"
+      - "scripts/probe_sentinel_item_search_retries.py"
+      - "scripts/probe_cdse_stac_search.py"
+      - "tests/test_probe_sentinel_transport_contract.py"
+      - ".github/workflows/sentinel-stac-transport-contract-diagnostics.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_only:
+        description: "Run bounded metadata-only contract diagnostics against new and legacy CDSE STAC endpoints"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-stac-transport-contract-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install diagnostic dependencies
+        run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
+      - name: Run transport contract regression tests
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p 'test_probe_sentinel_transport_contract.py' -v 2>&1 | tee sentinel-contract-tests.log
+          grep -q '^Ran [1-9][0-9]* tests\? in ' sentinel-contract-tests.log
+
+  live-metadata-diagnostic:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install diagnostic dependencies
+        run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
+      - name: Run bounded metadata-only transport contract diagnostics
+        run: |
+          python -m scripts.probe_sentinel_transport_contract \
+            --data-dir data \
+            --indices 6 9 11 \
+            --output sentinel-stac-transport-contract-diagnostics.json
+      - name: Validate sanitized report and safety invariants
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("sentinel-stac-transport-contract-diagnostics.json")
+          report = json.loads(path.read_text(encoding="utf-8"))
+          assert report["status"] == "complete"
+          assert len(report["new_endpoint_diagnostics"]) == 3
+          assert report["safety"]["metadata_only"] is True
+          assert report["safety"]["asset_requests"] == 0
+          assert report["safety"]["raster_downloads"] == 0
+          assert report["safety"]["quicklook_requests"] == 0
+          assert report["safety"]["request_bodies_persisted"] is False
+          assert report["safety"]["response_bodies_persisted"] is False
+          assert report["safety"]["event_ids_persisted"] is False
+          assert report["safety"]["event_geometries_persisted"] is False
+          assert report["safety"]["asset_links_persisted"] is False
+          assert report["safety"]["raw_request_urls_persisted"] is False
+          assert report["safety"]["redirects_followed"] == 0
+          assert report["safety"]["archive_modified"] is False
+          assert report["safety"]["azure_writes"] == 0
+          assert report["safety"]["customer_publication"] is False
+          serialized = json.dumps(report)
+          for forbidden in ('"coordinates":', '"request_url":', '"response_body":', '"asset_href":'):
+              assert forbidden not in serialized, forbidden
+          print(json.dumps({
+              "status": report["status"],
+              "contract_comparison": report["contract_comparison"],
+              "new_endpoint_diagnostics": [
+                  {
+                      "sample_index": row["sample_index"],
+                      "post": {
+                          key: row["post"].get(key)
+                          for key in ("http_status", "content_type", "response_bytes", "outcome", "transport_error")
+                      },
+                      "get": {
+                          key: row["get"].get(key)
+                          for key in ("http_status", "content_type", "response_bytes", "outcome", "transport_error")
+                      },
+                  }
+                  for row in report["new_endpoint_diagnostics"]
+              ],
+              "legacy_control": report["legacy_control"],
+              "safety": report["safety"],
+          }, indent=2))
+          PY
+      - name: Upload sanitized transport contract report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-stac-transport-contract-diagnostics
+          path: sentinel-stac-transport-contract-diagnostics.json
+          if-no-files-found: error
+          retention-days: 14
