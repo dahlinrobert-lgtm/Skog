@@ -80,5 +80,23 @@ class SentinelRetryDiagnosticTests(unittest.TestCase):
         self.assertNotIn("queries", report)
 
 
+
+    def test_selected_diagnostics_requires_exactly_three_queries(self):
+        with self.assertRaisesRegex(ValueError, "exactly three"):
+            run_selected_diagnostics([{}, {}])
+
+    def test_selected_diagnostics_never_persists_inputs_or_response_bodies(self):
+        client = RetrySession([
+            FakeResponse({"type": "FeatureCollection", "features": [], "links": []},
+                         "https://stac.opensearch.dataspace.copernicus.eu/v1/search")
+            for _ in range(3)
+        ])
+        report = run_selected_diagnostics([{"collections": ["sentinel-2-l2a"]}] * 3, client)
+        self.assertEqual(len(report["diagnostics"]), 3)
+        self.assertFalse(report["safety"]["event_geometries_persisted"])
+        self.assertFalse(report["safety"]["event_ids_persisted"])
+        self.assertFalse(report["safety"]["response_bodies_persisted"])
+        self.assertNotIn("queries", report)
+
 if __name__ == "__main__":
     unittest.main()
