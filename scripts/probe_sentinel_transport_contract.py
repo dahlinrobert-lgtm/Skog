@@ -14,7 +14,6 @@ import argparse
 import hashlib
 import json
 import os
-import socket
 import time
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
