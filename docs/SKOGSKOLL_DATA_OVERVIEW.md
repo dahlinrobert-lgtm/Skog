@@ -1,3 +1,14 @@
+## 2026-12-10 – Fastighetsmatchning: tolkning av specialfall
+
+Den generella regeln finns i [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md). En avverkningspolygon som skär flera olika kvalificerade registerenhetsreferenser ska behålla samtliga kandidater och få granskningsstatus; ingen fastighet väljs automatiskt utifrån störst överlapp. Flera källfeatures med samma registerenhetsreferens redovisas som en kandidat, men varje källfeature och dess proveniens bevaras.
+
+Areal redovisas som unik skärningsarea per referens genom in-memory-union av skärningsgeometrier. Andelar räknas mot hela händelsepolygonen och normaliseras inte. Små positiva överlapp över den tekniska analysgränsen 0,01 m² bevaras som kandidater; semantiska undantag, subtröskelträffar och gränskontakter hålls separata. Arealöverlapp är en geometrisk relation, inte juridisk äganderätt eller automatisk kostnads-/kundallokering.
+
+Ingen produktionslogik eller beständig datamängd ändras av denna dokumentations- och teständring.
+
+
+---
+
 ## 2026-12-10 – Sentinel L2A Item Search: retry för HTTP 200 utan JSON
 
 PR [#1210](https://github.com/dahlinrobert-lgtm/Skog/pull/1210) är mergad i main med commit `2bb0e6d8af7d1901d9a7ad5515f3013fd5bd824c`. Item Search-funktionen återförsöker nu begränsat när servern returnerar HTTP 200 men svarskroppen inte kan JSON-avkodas. Endast JSON-dekodningsfel triggar retry; övriga HTTP-, redirect-, STAC-struktur- och pagineringsregler är oförändrade. Efter uttömda försök bevaras fail-closed-statusen `query_failed`.
