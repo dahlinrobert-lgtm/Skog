@@ -40,7 +40,12 @@ class Group1ManifestTests(unittest.TestCase):
         self.assertEqual(codes[0], "0191")
         self.assertEqual(codes[-1], "0200")
 
-    def test_rejects_incomplete_group(self):
+
+    def test_group_manifest_entries_preserve_expected_zip_sizes(self):
+        entries = group1.load_group_manifest(self.write_manifest(self.rows()))
+        self.assertEqual(len(entries), 10)
+        self.assertEqual(entries[0], {"municipality_code": "0191", "zip_size_bytes": 1000})
+\n    def test_rejects_incomplete_group(self):
         with self.assertRaisesRegex(ValueError, "exactly 10"):
             group1.load_group_codes(self.write_manifest(self.rows()[:-1]))
 
