@@ -1,3 +1,7 @@
+## 2026-12-10 – Lantmäteriet grupp 1: avgränsad torrkörning under PR
+
+Ny separat PR-branch lägger till en manuellt utlöst read-only-pilot för de tio kommunpaketen i grupp 1. Den använder färsk komplett STAC-inventering, begränsad HTTPS-hämtning (80 MiB per paket, 192 MiB totalt), befintlig ZIP/GeoPackage-validering och read-only geometrisk QA. Paketdata ligger endast i temporär katalog och sanerad QA-rapport skrivs till Actions-loggen. Inga beständiga filer, Azure-objekt, aktiva kommunversioner, databasimporter eller kundpubliceringar skapas. PR-CI och själva pilotkörningen återstår; ingen körning mot asset-URL:erna har gjorts. Rättighetsbeslut LM2026/171968 tolkas inte som stöd för obegränsad historisk rådata.
+
 ## 2026-12-10 – Sentinel STAC Item Search: positiv kontroll mot känt item
 
 Manuell kontroll [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48642113890) lyckades. Både GET och POST till CDSE STAC Item Search returnerade en giltig FeatureCollection med en feature och bekräftad exakt träff på känt item i collection `sentinel-2-l2a`. Artifact-id `16453243725`; rapportstatus `positive_control_passed`.
