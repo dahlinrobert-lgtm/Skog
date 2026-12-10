@@ -1,3 +1,13 @@
+## 2026-12-10 – Fastighetsbaserad geometristjänst: kvalitetsregler under PR
+
+- Nytt dokumentationsförslag [CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md](CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md) beskriver nationell produktmodell: fastigheten är sökingång, medan avverkningsanmälningar, utförda avverkningar, samråd och andra geodataobjekt returneras som separata källobjekt med en beräknad spatial relation.
+- Viktiga generella regler: skilj fastighetsidentitet, fastighetsgeometri, källobjekt, händelse/observation och spatial relation; skilj skärning från närhet; bevara flera källfeatures och fastighetsreferenser; inga automatiska juridiska vinnare; källspecifika datum; proveniens och fullständighetsstatus måste följa varje resultat.
+- Dokumentet anger uttryckligen att Luleå/Boden-piloten inte bevisar nationell täckning eller punkt-/linjehantering. Dessa är separata kvalitetsdimensioner före uppskalning.
+- Privat exportkod på samma branch ändrar datumkolumnerna från felaktigt generiskt `event_date_source` (hämtade `Avvdatum`) till rått `Inkomdatum` med fältnamn och semantik. Detta gäller planerade anmälningar, inte utförda avverkningar.
+- PR-CI och ny liveverifiering återstår. Ingen produktionslogik för matchning eller kundvisning ändras i denna ändring.
+
+---
+
 ## 2026-12-10 – Sentinel pilot #25 och paginationfix #1212
 
 - PR [#1212](https://github.com/dahlinrobert-lgtm/Skog/pull/1212) är mergad i `main`, merge-commit `b1415bad1838ad31d12598395fe0579127adc3c3`. PR-kontrollerna passerade: Sentinel offline-tests [48586537303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537303) och Snapshot storage tests [48586537459](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537459).
