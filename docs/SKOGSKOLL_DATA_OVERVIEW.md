@@ -1,3 +1,20 @@
+## 2026-12-10 – Sentinel L2A: pilot #25 och paginationfix
+
+Livepilot #25 [48584515164](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48584515164) kördes på commit `64631bd4b26710d66170da79b7de2ed2f65df2d0`, före paginationfixen i PR #1212. Rapporten är `partial`: population 1 631, urval 12, statusfördelning 1 `complete`, 4 `no_items`, 7 `query_failed`. Samtliga 12 händelser bevarades.
+
+Fyra av frågefelen var `NameError: name 'response' is not defined` (sample_index 7, 8, 10, 12). PR [#1212](https://github.com/dahlinrobert-lgtm/Skog/pull/1212) är mergad med commit `b1415bad1838ad31d12598395fe0579127adc3c3`. Ändringen bevarar HTTP-responsens URL under JSON-retry och pagination och har regressionstest för transient HTML följt av en första sida med next-länk och en lyckad andra sida. PR-kontrollerna passerade: offline Sentinel-tester och Snapshot storage tests.
+
+Tre andra frågor (sample_index 6, 9, 11; datum 2013-08-05, 2019-07-21, 2022-06-05) fick HTTP 200 med `text/html; charset=utf-8`, 246 byte. Detta är ett separat kvarstående problem; effekten av JSON-retryfixen på dessa svar måste verifieras i en ny livekörning. Fyra `no_items`-fall (2003-08-10, 2003-12-01, 2005-07-04, 2012-06-23) ligger före Sentinel-2 L2A-täckning.
+
+Säkerhetskontrollerna i #25 passerade: metadata_only=true, asset_requests=0, raster_downloads=0, quicklook_requests=0, archive_modified=false, azure_writes=0, customer_publication=false, raw_event_ids_in_report=false och raw_event_geometries_in_report=false. Inga assets, rasterpixlar, quicklooks, arkivändringar eller Azure-/kundskrivningar utfördes. Originalrapporten ska bevaras.
+
+Post-merge-kontroller för #1212: Snapshot storage tests [48588224697](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48588224697) och Regional forest-change validation [48588224544](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48588224544) ska verifieras innan ny livekörning.
+
+**Nästa steg:** följ upp post-merge-CI och kör därefter en ny manuellt bekräftad 12-polygon metadata-only-pilot på main. Jämför de tre HTML-felen och kontrollera att paginationfelen inte återkommer. Ingen asset-/pixelåtkomst, arkivändring, Azure-write eller kundpublicering utan separat uttryckligt godkännande.
+
+
+---
+
 ## 2026-12-10 – Fastighetsmatchning: specialfallsregel mergad
 
 PR [#1213](https://github.com/dahlinrobert-lgtm/Skog/pull/1213) är mergad. Den generella hanteringsregeln finns i [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md). Samtliga tre PR-kontroller passerade: Snapshot storage tests, Customer UI tests och Lantmäteriet GeoPackage validation. Snapshot storage-jobbet körde `python -m unittest discover -s tests -v`.
