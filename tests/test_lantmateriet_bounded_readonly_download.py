@@ -191,6 +191,68 @@ class BoundedReadOnlyDownloadTests(unittest.TestCase):
                     validator=lambda _path: {"status": "failed"},
                 )
 
+    def test_exact_inventory_supports_eleven_package_group(self):
+        payload = b"synthetic zip bytes"
+        codes = [f"{value:04d}" for value in range(10, 21)]
+        value = {
+            "status": "complete",
+            "item_count": len(codes),
+            "items": [
+                {
+                    "item_id": code,
+                    "collection_id": "fastighetsindelning-2026.12",
+                    "updated": "2026-12-06T00:00:00Z",
+                    "assets": [{
+                        "key": "data",
+                        "href": f"https://downloads.example.test/{code}.zip",
+                        "type": "application/zip",
+                        "roles": ["data"],
+                        "file_size": len(payload),
+                        "checksum": hashlib.sha256(payload).hexdigest(),
+                    }],
+                }
+                for code in codes
+            ],
+        }
+        plan = build_download_plan(
+            value,
+            expected_codes=codes,
+            selected_codes=codes,
+            allowed_hosts={"downloads.example.test"},
+        )
+        self.assertEqual(len(plan), 11)
+        self.assertEqual([item["municipality_code"] for item in plan], codes)
+
+    def test_selection_above_eleven_is_rejected(self):
+        codes = [f"{value:04d}" for value in range(10, 22)]
+        value = {
+            "status": "complete",
+            "item_count": len(codes),
+            "items": [
+                {
+                    "item_id": code,
+                    "collection_id": "fastighetsindelning-2026.12",
+                    "updated": "2026-12-06T00:00:00Z",
+                    "assets": [{
+                        "key": "data",
+                        "href": f"https://downloads.example.test/{code}.zip",
+                        "type": "application/zip",
+                        "roles": ["data"],
+                        "file_size": 1,
+                        "checksum": None,
+                    }],
+                }
+                for code in codes
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "between one and 11"):
+            build_download_plan(
+                value,
+                expected_codes=codes,
+                selected_codes=codes,
+                allowed_hosts={"downloads.example.test"},
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
