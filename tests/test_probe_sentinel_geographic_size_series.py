@@ -63,9 +63,15 @@ class Session:
             intersects = json.loads(intersects)
         if ids:
             id_values = ids.split(",") if isinstance(ids, str) else ids
-            should_match = self.positive_ids_match and KNOWN_ID in id_values
-            features = [{"type": "Feature", "id": KNOWN_ID, "geometry": KNOWN_GEOMETRY,
-                         "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}] if should_match else []
+            has_spatial_filter = intersects is not None
+            if KNOWN_ID not in id_values:
+                features = []
+            elif has_spatial_filter and not self.positive_ids_match:
+                features = [{"type": "Feature", "id": "unrelated-item", "geometry": KNOWN_GEOMETRY,
+                             "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}]
+            else:
+                features = [{"type": "Feature", "id": KNOWN_ID, "geometry": KNOWN_GEOMETRY,
+                             "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}]
             return Response({"type": "FeatureCollection", "features": features, "links": []}, url)
         if intersects is None:
             intersects = body.get("intersects")
@@ -135,8 +141,17 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertFalse(report["safety"]["request_bodies_persisted"])
         self.assertFalse(report["safety"]["response_bodies_persisted"])
 
-    def test_positive_reference_mismatch_fails_closed_before_geographic_series(self):
+    def test_positive_control_rejects_unrelated_feature_with_same_feature_count(self):
         client = Session(positive_ids_match=False)
+        report = self.run_with(client)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["positive_control_comparison"]["get_feature_count"], 1)
+        self.assertEqual(report["positive_control_comparison"]["post_feature_count"], 1)
+        self.assertFalse(report["positive_control_comparison"]["get_expected_item_returned"])
+        self.assertFalse(report["positive_control_comparison"]["post_expected_item_returned"])
+
+    def test_positive_reference_mismatch_fails_closed_before_geographic_series(self):
+        client = Session(lookup_id="different-item")
         report = self.run_with(client)
         self.assertEqual(report["status"], "positive_reference_unavailable")
         self.assertEqual(len(report["diagnostics"]), 1)
