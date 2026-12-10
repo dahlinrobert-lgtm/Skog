@@ -1,3 +1,11 @@
+## 2026-12-10 – Sentinel retry-diagnostik: PR #1222 verifierad
+
+- PR [#1222](https://github.com/dahlinrobert-lgtm/Skog/pull/1222) är mergad i `main`, merge-commit `1dac7edeb777ec8fcb9d7360e1d57e8576059adc`.
+- Korrigerings-CI [48597241584](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48597241584) avslutades `completed/success`. Offline-jobbet installerade requests, Shapely och pyproj; `set -o pipefail` var aktivt. Loggen visar 5/5 riktade unittest godkända. Live-diagnostikjobbet var `skipped` enligt PR-säkerhetsgränsen.
+- **Nästa konkreta steg:** starta manuellt workflowet [Sentinel targeted Item Search retry diagnostics](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/sentinel-item-search-retry-diagnostics.yml) från `main` med `confirm_metadata_only=true`. Granska artifactet och försök 1–4 för urvalsindex 6, 9 och 11. Ingen livekörning är ännu utförd.
+
+---
+
 ## 2026-12-10 – Korrigering: Sentinel retry-diagnostikens PR-test
 
 - Efter merge av PR #1220 granskades den faktiska Actions-loggen för [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002). GitHub visade `success`, men unittest kunde inte importera testmodulen: `ModuleNotFoundError: No module named 'pyproj'`. Pipeline saknade `pipefail`, vilket gjorde att efterföljande `grep` maskerade unittest-felet. Detta var alltså inte ett giltigt grönt testresultat.
