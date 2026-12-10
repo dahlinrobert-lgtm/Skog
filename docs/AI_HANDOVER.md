@@ -7138,3 +7138,14 @@ Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten
 - The comparison is aggregate-only. It separates generic positive pairs from legacy eligible pairs, semantic exclusions and the legacy 0.01 m² threshold; it also reports pair identity and area deltas. Raw identifiers/geometries are not written to the report. No Azure writes, archive changes or customer publication.
 - PR CI and live comparison are pending. The manual workflow requires two explicit confirmations and performs temporary authorized GET requests only. Existing cadastral production/pilot workflow is unchanged.
 - **Next step:** verify PR checks, merge only after tests pass, then manually dispatch `Spatial overlay parity pilot` with both confirmations. Review aggregate report before any integration decision.
+
+
+## 2026-12-10 – Sentinel Item Search POST/GET transportdiagnostik #2
+
+- Manuell workflow-körning [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48613291954) på main-commit `85a1e7fb3105e57b4274b4a9b5cd13bd7b0c7e3b` avslutades `completed/success`. Både `offline-tests` och `live-metadata-diagnostic` passerade.
+- Diagnostiken jämförde POST och GET mot samma annonserade STAC Search endpoint för de tre olösta urvalsfrågorna (index 6, 9 och 11). Rapportstatus `complete` betyder att samtliga tre transportpar undersöktes – inte att sökningarna lyckades.
+- **Resultat:** POST returnerade för alla tre HTTP 200 med `text/html; charset=utf-8`, 246 byte, alltså `http_200_non_json`. GET gav `ConnectionError` för index 6 och 11; för index 9 returnerade GET också HTTP 200 med samma HTML content type och storlek. Ingen metod returnerade en STAC FeatureCollection i denna körning.
+- Säkerhetsvalidatorn passerade: metadata-only; 0 asset-/raster-/quicklook-anrop; inga request-/response bodies, event-ID:n, geometrier eller assetlänkar sparade; 0 följda redirects; arkiv oförändrat; 0 Azure writes; ingen kundpublicering.
+- Artifact [sentinel-item-search-post-get-transport-diagnostics](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48613291954/artifacts/16435379687), ID `16435379687`, 1 053 byte, SHA-256 `5aa74a76da9a982052067f91f14dfb1656f7ae3eff5e8a9def4c191a5bd4c9e3`, retention till 2026-12-24.
+- **Tolkning:** GET är inte en fungerande fallback i den här körningen och transportbyte från POST löser inte HTTP 200 HTML-felet. Detta isolerar inte orsaken till katalog-/edge-/proxybeteendet. Urvalet består endast av tre tidigare problemfrågor.
+- **Nästa konkreta steg:** behåll befintlig fail-closed JSON-validering och partiellt bevarande. Utred svarsvägen/edge-lagret med en ny avgränsad diagnostik av säkra response headers och endpointbeteende, eller kontrollera med CDSE-support. Ingen blind POST→GET-fallback, ingen ändring av historiska Sentinel-resultat och ingen asset-/pixelåtkomst utan separat godkännande.
