@@ -1,3 +1,10 @@
+## 2026-12-10 – Sentinel STAC Item Search: positiv kontroll mot känt item
+
+Manuell kontroll [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48642113890) lyckades. Både GET och POST till CDSE STAC Item Search returnerade en giltig FeatureCollection med en feature och bekräftad exakt träff på känt item i collection `sentinel-2-l2a`. Artifact-id `16453243725`; rapportstatus `positive_control_passed`.
+
+Resultatet visar att endpointen och ID-filtret fungerar via båda transportmetoderna för ett enskilt känt item. Det bevisar inte geografisk täckning i Sverige, polygon-/datumfrågor, pagination eller fullständig katalogtäckning. Inga asset-/raster-/quicklookanrop, redirects, arkivändringar, Azure-skrivningar eller kundpubliceringar utfördes.
+
+**Nästa tekniska test:** jämför GET och POST för en avgränsad geografisk Item Search-fråga med identisk geometri, datetime, collection och limit. Behåll känd positiv kontroll som referens och redovisa svarens struktur/antal och sanerade hashvärden. Ingen produktionsfallback införs ännu.
 ## 2026-12-10 – Fastighetsdata: 27-gruppers Azure-uppdateringsplan
 
 Den tidigare dokumenterade månadsplanen har verifierats mot docs/LANTMATERIET_27_GROUP_ROTATION_MANIFEST.md och data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv: 290 hela kommunpaket är fördelade i 27 storleksbalanserade grupper, en grupp per planerad kalenderdag 1–27. Dag 28–31 är reservfönster. Grupperna innehåller 10 eller 11 kommunpaket. Det är kommunvisa ZIP-versioner som roteras, inte enskilda registerenheter.
