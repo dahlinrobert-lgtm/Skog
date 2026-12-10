@@ -1,3 +1,11 @@
+## 2026-12-10 – Sentinel STAC: exakt positiv geografisk kontroll och storleksserie under PR
+
+Ny separat PR-branch lägger till en korrigerad positiv kontroll och en begränsad GET/POST-serie för originalgeometri samt förenklingar 100, 500 och 2 000 m. Den positiva kontrollen kombinerar exakt känt item-ID med itemets footprint och acquisition-datetime; GET måste uttryckligen skicka `ids` som query-parameter. Samtliga frågor använder samma collection, datumsemantik och `limit=1`.
+
+Högst 11 Item Search-försök, ingen pagination/redirect eller asset-/rasteråtkomst. Sanerad rapport sparar endast status, feature count, requeststorlekar och hash. PR/CI och livekörning återstår. Ingen produktionsfallback eller ändring görs innan artifacten analyserats.
+
+---
+
 ## 2026-12-10 – Sentinel STAC geografisk GET/POST-paritet #2: grundorsak fortsatt okänd
 
 Manuell körning [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485) avslutades success och skapade artifact [16460736026](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48655280485/artifacts/16460736026). ID-lookup fungerade (1 FeatureCollection-feature och känt item bekräftat). Footprint GET/POST gav också 1 feature vardera men **referens-ID bekräftades inte** i något svar; kontrollen är därför inte ett godkänt item-specifikt positivt filtertest. För problemgeometrin gav GET anslutningsavbrott vid URL 33 206 byte och POST HTTP 200 HTML 246 byte vid request body 28 919 byte. Inget geografiskt feature-count-resultat erhölls. Slutsats: ingen verifierad metodparitet eller geografisk filtering; felbilden är fortsatt oförklarad och kan involvera metod/transport, gateway eller query-/geometrihantering. Ingen fallback eller produktionsändring. Metadata-only-gränsen höll; inga assets/raster/pagination/redirects/arkiv/Azure/kundskrivningar. Nästa steg är att korrigera referensmatchningskontrollen och göra begränsad storleks-/geometrisensitivitetstestning.
