@@ -2864,3 +2864,12 @@ PR #1226 är mergad till main (merge commit `fb14da12e5683639594860885dc3017abd7
 ## 2026-12-10 – Spatial overlay parity pilot under PR #1228
 
 PR [#1228](https://github.com/dahlinrobert-lgtm/Skog/pull/1228) adds a separate read-only comparison harness for the generic polygon overlay and legacy Lantmäteriet matcher. It uses the same fixed 1,631-event baseline and fresh validated packages for 2580/2582. It reports aggregate pair counts, semantic exclusions, threshold-only positives, area deltas and generic geometry problem counts. No source identifiers/geometries are included in the report and no Azure/archive/customer writes are performed. PR checks and the live run are pending; no comparison result is yet verified.
+
+
+## 2026-12-10 – Sentinel Item Search POST/GET transportdiagnostik #2
+
+Manuell workflow-körning [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48613291954) på main-commit `85a1e7fb3105e57b4274b4a9b5cd13bd7b0c7e3b` avslutades `completed/success`; både offline-test och live metadata-diagnostik passerade. Tre tidigare olösta Item Search-frågor jämfördes via POST och GET. **Ingen transport gav STAC FeatureCollection:** alla POST-svar var HTTP 200 `text/html` (246 byte); GET gav två anslutningsfel och ett HTTP 200 HTML-svar med samma storlek. Rapportstatus `complete` betyder att alla jämförelser genomfördes, inte att sökningarna lyckades.
+
+Diagnostiken var metadata-only och sanerad: inga råa bodies, event-ID:n, geometrier eller assetlänkar sparades; inga redirects följdes och inga arkiv-, Azure- eller kundskrivningar gjordes. Artifact ID `16435379687`, SHA-256 `5aa74a76da9a982052067f91f14dfb1656f7ae3eff5e8a9def4c191a5bd4c9e3`, retention till 2026-12-24.
+
+Resultatet stödjer inte POST→GET-fallback. Behåll JSON-validering och partiell status vid fel; utred CDSE:s svarsväg vidare innan transportstrategin ändras.
