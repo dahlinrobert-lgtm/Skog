@@ -6311,3 +6311,11 @@ Workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48613291954
 Rapporten är sanerad och metadata-only. Inga asset-/raster-/quicklook-anrop, råa request-/response bodies, event-ID:n eller geometrier sparades; inga arkiv-/Azure-skrivningar eller kundpublicering skedde. Artifact ID `16435379687`, SHA-256 `5aa74a76da9a982052067f91f14dfb1656f7ae3eff5e8a9def4c191a5bd4c9e3`, retention till 2026-12-24.
 
 **Nästa steg:** behåll fail-closed JSON-hantering och utred CDSE:s svarsväg vidare. GET ska inte införas som fallback utifrån detta resultat.
+
+## 2026-12-10 – Sentinel Item Search POST/GET transportdiagnostik #3
+
+Workflow [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48614432051) avslutades `completed/success` med både offline-tester och live metadata-diagnostik godkända. Katalogens annonserade Search-endpoint undersöktes för sample 6, 9 och 11. POST gav tre HTTP 200-svar med `text/html; charset=utf-8` (246 byte). GET gav `ConnectionError` för sample 6 och 11; sample 9 gav HTTP 200 HTML. Ingen transport gav en STAC FeatureCollection.
+
+Sanerat artifact: ID `16438565306`, SHA-256 `fb4c93380f37a369690e1f183516db7460f925304d44191a7d7d7d95b3481b32`. Inga råa request-/response bodies, event-ID:n, geometrier eller assetlänkar sparades. Inga asset-/raster-/quicklook-anrop, redirects, arkivändringar, Azure-writes eller kundpubliceringar utfördes.
+
+Metodbyte löser inte felet; orsaken är ännu okänd. Nästa steg är begränsad metadata-only-diagnostik av annonserade Search-länkar, requestformat/parametrar och anslutningsfel. Fail-closed kvarstår. Ingen asset-/pixelåtkomst eller produktionsintegration innan orsaken är bättre förstådd.

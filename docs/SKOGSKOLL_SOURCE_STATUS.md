@@ -2873,3 +2873,11 @@ Manuell workflow-körning [#2](https://github.com/dahlinrobert-lgtm/Skog/actions
 Diagnostiken var metadata-only och sanerad: inga råa bodies, event-ID:n, geometrier eller assetlänkar sparades; inga redirects följdes och inga arkiv-, Azure- eller kundskrivningar gjordes. Artifact ID `16435379687`, SHA-256 `5aa74a76da9a982052067f91f14dfb1656f7ae3eff5e8a9def4c191a5bd4c9e3`, retention till 2026-12-24.
 
 Resultatet stödjer inte POST→GET-fallback. Behåll JSON-validering och partiell status vid fel; utred CDSE:s svarsväg vidare innan transportstrategin ändras.
+
+## 2026-12-10 – Sentinel Item Search POST/GET transportdiagnostik #3
+
+Manuell workflow-körning [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48614432051) avslutades `completed/success` på main commit `dd30529ae9ca884b1c8df5a235a119ef29ad7b7a`; både offline-tester och live metadata-diagnostik passerade. Tre urvalsfrågor (6, 9 och 11) jämfördes mot katalogens annonserade Search-endpoint. POST gav för samtliga HTTP 200 med `text/html; charset=utf-8`, 246 byte. GET gav `ConnectionError` för sample 6 och 11; sample 9 gav också HTTP 200 HTML. Ingen metod returnerade STAC FeatureCollection.
+
+Artifact ID `16438565306`, SHA-256 `fb4c93380f37a369690e1f183516db7460f925304d44191a7d7d7d95b3481b32`. Rapportstatus `complete` betyder att alla tre transportpar undersöktes, inte att sökningarna lyckades. Inga råa svarskroppar, eventdata, geometrier eller assetlänkar sparades. Metadata-only-gränsen höll: inga asset-/raster-/quicklook-anrop, redirects, arkivändringar, Azure-writes eller kundpubliceringar.
+
+Resultatet visar att metodbyte inte löser problemet och fastställer inte orsaken till HTML-svaret eller anslutningsfelen. Nästa steg är avgränsad metadata-only-diagnostik av katalogens annonserade Search-länkar, requestformat/parametrar och anslutningsfel. Behåll fail-closed; ingen asset-/pixelåtkomst, arkivändring, Azure-write eller kundpublicering.
