@@ -180,16 +180,20 @@ def _request_json(
     url: str,
     body: dict[str, Any] | None,
     context: str,
+    initial_response: requests.Response | None = None,
 ) -> dict[str, Any]:
     """Request and decode STAC JSON, retrying transient HTTP-200 non-JSON responses."""
+    response = initial_response
     for attempt in range(MAX_HTTP_RETRIES + 1):
-        response = _request(session, method, url, body)
+        if response is None:
+            response = _request(session, method, url, body)
         try:
             return _decode_json_response(response, context)
         except RuntimeError as exc:
             if "JSON decode failed (" not in str(exc) or attempt >= MAX_HTTP_RETRIES:
                 raise
             sleep(_retry_delay(response, attempt))
+            response = None
     raise RuntimeError("unreachable JSON retry state")
 
 
@@ -324,13 +328,20 @@ def search_event(session: requests.Session, geometry: dict[str, Any], anchor: da
     while url:
         if pages >= MAX_PAGES_PER_QUERY:
             raise RuntimeError("STAC pagination cap reached; inventory completeness is unknown")
-        payload = _request_json(
-            session,
-            method,
-            url,
-            next_body if method == "POST" else None,
-            f"STAC Item Search page {pages + 1}",
-        )
+        response = _request(session, method, url, next_body if method == "POST" else None)
+        try:
+            payload = _decode_json_response(response, f"STAC Item Search page {pages + 1}")
+        except RuntimeError as exc:
+            if "JSON decode failed (" not in str(exc):
+                raise
+            payload = _request_json(
+                session,
+                method,
+                url,
+                next_body if method == "POST" else None,
+                f"STAC Item Search page {pages + 1}",
+                initial_response=response,
+            )
         if not isinstance(payload.get("features"), list):
             raise RuntimeError("STAC response has invalid FeatureCollection structure")
         pages += 1
