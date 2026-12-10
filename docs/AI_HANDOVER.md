@@ -1,7 +1,7 @@
 ## 2026-12-10 – Sentinel STAC exakt geografisk kontroll och geometrisk storleksserie under PR
 
 - Separat branch `feat/sentinel-geographic-size-series-v1` innehåller en ny metadata-only-diagnostik för att korrigera den tidigare footprint-kontrollen och testa geometri-/requeststorlek.
-- Positiv kontroll gör först exakt ID-lookup, därefter GET och POST med samma `ids`, collection, känd item-footprint, acquisition-datetime ±1 sekund, `limit=1` och fälturval. GET-parametern `ids` läggs uttryckligen till; detta saknades i den tidigare GET-översättningen och kan förklara att tidigare footprintkontroll inte verifierade referensobjektet.
+- Positiv kontroll gör först exakt ID-lookup, därefter GET och POST med samma `ids`, collection, känd item-footprint, acquisition-datetime ±1 sekund, `limit=1` och fälturval. den tidigare footprintkontrollen saknade ett explicit ID-filter och verifierade därför inte att feature-träffen var referensobjektet. Den nya kontrollen kräver samma exakta ID i GET-parametern respektive POST-body.
 - Storleksserien använder samma sample index 6 och oförändrat collection/datetime/limit för originalgeometri samt tre oberoende förenklingar (100, 500 och 2 000 m i EPSG:6933). Varje variant jämförs via GET/POST.
 - Budget: högst 11 Item Search-försök (1 ID-lookup + 2 positiva kontrollfrågor + 8 storleksseriefrågor), utöver katalog-/collection-preflight. Inga pagination-/redirect-/asset-/raster-/quicklook-anrop; inga råa ID:n, geometrier eller bodies persistades; inga arkiv-/Azure-/kundskrivningar.
 - Fyra filer har lagts till: probe, regressionstester, manuellt workflow och metodbeskrivning. PR/CI och livekörning återstår; ingen slutsats om grundorsak eller produktionsändring är ännu gjord.
