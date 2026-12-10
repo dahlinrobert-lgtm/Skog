@@ -11,14 +11,12 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from datetime import date
 import hashlib
 
 import requests
 
 from scripts.probe_cdse_stac_search import _request, _json_or_none, API_BASE, QUERY, SAFE_RESPONSE_HEADERS
 from scripts.probe_sentinel_retrospective_l2a import (
-    _event_date_window,
     _feature_id,
     _reported_date,
     select_representative_sample,
