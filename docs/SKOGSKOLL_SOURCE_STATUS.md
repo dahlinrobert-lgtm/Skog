@@ -1,3 +1,10 @@
+## 2026-12-10 – Cadastre: generell specialfallshantering mergad
+
+- PR [#1213](https://github.com/dahlinrobert-lgtm/Skog/pull/1213) är mergad i `main`; den generella regeln finns i [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md).
+- Tre PR-kontroller passerade: Snapshot storage tests [#1044](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48587782614), Customer UI tests [#1443](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48587782307) och Lantmäteriet GeoPackage validation [#176](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48587782135). Snapshot-jobbet körde hela unittest-discovery.
+- Regressionstestet verifierar att en positiv överlappning på 0,5 m² behålls bland tre olika registerenhetsreferenser och att ingen dominant kandidat väljs automatiskt.
+- Endast dokumentation och test ändrades. Produktionsmatcharen, källdata, snapshots, Azure och kundpublicering är oförändrade.
+
 ## 2026-12-10 – Cadastre: gemensam hanteringsregel för specialfall
 
 - Ny dokumentation: [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md).
