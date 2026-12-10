@@ -7122,3 +7122,11 @@ Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten
 - Källfeatures och geometrier ändras inte. Andelar normaliseras inte. Ogiltiga/ej stödda features klassas som problem; om geolager 1 innehåller en omatchningsbar feature klassas geolager 2-resultat konservativt som `complicated_geometry` så att ett osäkert nollresultat inte blir `no_overlap`.
 - Modulen är en första avgränsad polygon–polygon-prototyp. Den är ännu inte integrerad i befintligt Lantmäteriet-workflow, har inte körts mot Luleå/Boden-data och har inte verifierats av GitHub CI i denna anteckning.
 - **Nästa steg:** få PR-CI att köra och granska resultaten; därefter förbättra kontraktet vid behov och koppla mot befintlig pilot genom ett separat read-only test utan att ändra nuvarande produktionsflöde.
+
+
+## 2026-12-10 – PR #1226 mergad
+
+- PR #1226 är mergad till main med merge commit `fb14da12e5683639594860885dc3017abd7933e4`.
+- `scripts/spatial_overlay.py`, `tests/test_spatial_overlay.py` och `docs/GENERAL_SPATIAL_OVERLAY_ENGINE.md` finns nu på main.
+- Den första generiska polygon–polygon-funktionen är ännu inte integrerad i Lantmäteriets befintliga workflow och är inte verifierad mot Luleå/Boden-data. Merge är inte liktydigt med godkänd runtime-verifiering.
+- **Nästa steg:** verifiera testkörning/CI för de nya testerna, åtgärda eventuella fel och gör därefter ett separat read-only-test mot pilotdata. Befintligt produktionsflöde ska lämnas orört tills jämförelsen är godkänd.
