@@ -191,6 +191,37 @@ class RetrospectiveSentinelMetadataTests(unittest.TestCase):
         self.assertEqual(client.calls[0][0], "POST")
         self.assertEqual(client.calls[1][0], "POST")
 
+    def test_search_pagination_uses_response_url_after_json_retry(self):
+        from unittest.mock import patch
+        polygon = mapping(Polygon([(19, 63), (19.01, 63), (19.01, 63.01), (19, 63.01), (19, 63)]))
+
+        class PaginationSession:
+            headers = {}
+            def __init__(self):
+                self.calls = []
+                self.responses = [
+                    InvalidJsonResponse("https://stac.opensearch.dataspace.copernicus.eu/v1/search"),
+                    FakeResponse({
+                        "type": "FeatureCollection",
+                        "features": [],
+                        "links": [{"rel": "next", "href": "/v1/search?page=2", "method": "GET"}],
+                    }, "https://stac.opensearch.dataspace.copernicus.eu/v1/search"),
+                    FakeResponse({"type": "FeatureCollection", "features": [], "links": []},
+                                 "https://stac.opensearch.dataspace.copernicus.eu/v1/search?page=2"),
+                ]
+            def request(self, method, url, **kwargs):
+                self.calls.append((method, url, kwargs))
+                return self.responses.pop(0)
+
+        client = PaginationSession()
+        with patch("scripts.probe_sentinel_retrospective_l2a.sleep"):
+            result = search_event(client, polygon, date(2020, 6, 1))
+        self.assertEqual(result["status"], "no_items")
+        self.assertEqual(len(client.calls), 3)
+        self.assertEqual(client.calls[0][1], "https://stac.opensearch.dataspace.copernicus.eu/v1/search")
+        self.assertEqual(client.calls[1][1], "https://stac.opensearch.dataspace.copernicus.eu/v1/search")
+        self.assertEqual(client.calls[2][1], "https://stac.opensearch.dataspace.copernicus.eu/v1/search?page=2")
+
     def test_build_pilot_report_preserves_failed_event_and_returns_partial_status(self):
         from unittest.mock import patch
         from pathlib import Path
