@@ -58,7 +58,7 @@ class Session:
         params = kwargs.get("params") or {}
         body = kwargs.get("json") or kwargs.get("body") or {}
         ids = params.get("ids") or body.get("ids")
-        intersects = params.get("intersects")
+        intersects = params.get("intersects") or body.get("intersects")
         if isinstance(intersects, str):
             intersects = json.loads(intersects)
         if ids:
@@ -69,6 +69,8 @@ class Session:
             elif has_spatial_filter and not self.positive_ids_match:
                 features = [{"type": "Feature", "id": "unrelated-item", "geometry": KNOWN_GEOMETRY,
                              "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}]
+            elif has_spatial_filter and isinstance(intersects, dict) and intersects != KNOWN_GEOMETRY:
+                features = []
             else:
                 features = [{"type": "Feature", "id": KNOWN_ID, "geometry": KNOWN_GEOMETRY,
                              "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}]
