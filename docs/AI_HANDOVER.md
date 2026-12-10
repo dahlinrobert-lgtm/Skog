@@ -1,3 +1,15 @@
+## 2026-12-10 – Sentinel STAC: känd positiv Item Search-kontroll godkänd
+
+- PR [#1243](https://github.com/dahlinrobert-lgtm/Skog/pull/1243) är mergad i `main`, merge-commit `d0258142b2429a06dbafdc9a0ab7ed01d46b3ebf`. PR-jobben `offline-tests` och `test` passerade. Post-merge Snapshot storage tests [#1090](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48641654437) rapporterades `completed/success`.
+- Manuell metadata-only-körning [Sentinel STAC known-item positive control #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48642113890) kördes på `main`-commit ovan och avslutades `completed/success`. Både `offline-tests` och `live-metadata-positive-control` passerade.
+- Sanerat artifact: [sentinel-stac-known-item-positive-control](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48642113890). Artifact-id `16453243725`, SHA-256 `46c883c458edb0a44bd731abe1aa576e9ed77f496183d38babc75f3a243ba0f5`. Status `positive_control_passed`; collection `sentinel-2-l2a`; det utvalda indexobjektet har acquisition-tid `2026-11-25T10:12:51.024000Z`. Inget item-ID finns i rapporten.
+- Både annonserade metoder mot `https://stac.opensearch.dataspace.copernicus.eu/v1/search` returnerade HTTP 200 och `application/geo+json`, giltig FeatureCollection med exakt 1 feature och `expected_item_returned=true`. GET: svar 71 526 byte, encoded URL 157 byte, request-body 0 byte. POST: svar 71 426 byte, encoded URL 57 byte, request-body 115 byte. Body-hasharna är olika, vilket visar att GET/POST gav skilda svarsinnehåll för detta test.
+- Säkerhetsinvarianter verifierade i artifactet: `metadata_only=true`; asset-, raster-, quicklook-, pagination- och redirect-antal 0; request-/response bodies, item-ID och asset-länkar inte persistade; `archive_modified=false`, `azure_writes=0`, `customer_publication=false`.
+- **Slutsats:** CDSE STAC Item Search endpointen kan returnera ett känt Sentinel-2 L2A-item via både GET och POST med exakt ID-filter. Detta är en positiv transport-/ID-filterkontroll för ett enda känt item. Den verifierar inte svensk geografisk täckning, fullständig kataloginventering, polygon-/datumfrågor, pagination eller Sentinel-pilotens tidigare misslyckanden. Ingen metodfallback eller produktionsändring införs på grund av detta test.
+- **Nästa konkreta steg:** isolera den tidigare geografiska POST-anomalin: återanvänd ett kontrollerat frågefall och jämför GET/POST med exakt samma collection, intersects-geometri, datetime och limit, men inkludera en känd positiv kontroll som kontrollpunkt. Spara endast sanerade mått/resultat; ingen pagination, assets, raster, Azure eller kundpublicering. Separat bedöm om indexets item/tile ligger inom relevant svensk studiegeografi innan geografisk slutsats dras.
+
+---
+
 ## 2026-12-10 – Lantmäteriet Azure: förtydligad 27-gruppers kommunrotation
 
 - Återfunnet och verifierat planeringsbeslut från PR [#961](https://github.com/dahlinrobert-lgtm/Skog/pull/961): 290 kommunpaket fördelas deterministiskt i 27 storleksbalanserade grupper. Grupp N körs planerat kalenderdag N; dag 28–31 är reservfönster. Varje grupp innehåller 10 eller 11 kommunpaket.
