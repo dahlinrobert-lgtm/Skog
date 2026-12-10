@@ -6285,3 +6285,10 @@ Designen för en generell tvålagermotor har lagts till i [GENERAL_SPATIAL_OVERL
 Fastighetslagret ska vara Lantmäteriets aktuella live-dataset; ingen historisk fastighetsindelning ska rekonstrueras. Resultatet ska redovisa skärningsarea och andelar per matchad yta/referens utan att normalisera till 100 procent eller utse juridisk vinnare. Komplicerad geometri, ingen överlappning och ofullständigt underlag är separata statusar. Originalgeometrier bevaras och automatisk reparation/förenkling ingår inte i första versionen.
 
 **Nästa konkreta steg:** definiera ett lagerneutralt input-/resultatkontrakt och generalisera den befintliga polygon–polygon-matcharen med tester för area/andel, multipla features, överlappande källpolygoner, slivers, geometri-/CRS-fel och partiella körningar. Verifiera read-only mot Luleå/Boden innan nationell körning.
+
+
+## 2026-12-10 – Första generiska polygonmotorn
+
+PR #1226 lägger till `scripts/spatial_overlay.py` som en första lagerneutral polygon–polygon-funktion. Två featurelistor med separata CRS kan jämföras; resultatet redovisar varje positiv parvis skärning, skärningsarea samt andel av respektive objekt. Källgeometrier bevaras och andelar normaliseras inte.
+
+Ogiltiga och ej stödda geometrier klassificeras separat. Om geolager 1 innehåller en feature som inte kan analyseras markeras resultaten konservativt som komplicerade i stället för att ge falska `no_overlap`. Modulen är ännu inte integrerad i befintligt Lantmäteriet-flöde eller verifierad mot Luleå/Boden-data. Se även `GENERAL_SPATIAL_OVERLAY_ENGINE.md`.
