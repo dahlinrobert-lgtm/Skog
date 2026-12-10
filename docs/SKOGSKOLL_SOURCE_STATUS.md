@@ -1,3 +1,17 @@
+## 2026-12-10 – Sentinel pilot #25 och paginationfix #1212
+
+- PR [#1212](https://github.com/dahlinrobert-lgtm/Skog/pull/1212) är mergad i `main`, merge-commit `b1415bad1838ad31d12598395fe0579127adc3c3`. PR-kontrollerna passerade: Sentinel offline-tests [48586537303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537303) och Snapshot storage tests [48586537459](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48586537459).
+- Livepilot #25 [48584515164](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48584515164), före #1212, gav `partial`: 12/12 poster bevarade; 1 `complete`, 4 `no_items`, 7 `query_failed`.
+- Fyra fel (`NameError: name 'response' is not defined`, sample_index 7, 8, 10, 12) berodde på att pagination saknade responsobjektets URL. PR #1212 bevarar responsen och har regressionstest för transient HTML, next-länk och lyckad andra sida.
+- Tre separata fel (sample_index 6, 9, 11) fick HTTP 200 med `text/html; charset=utf-8`, 246 byte. Dessa är fortsatt olösta; retryfixens effekt ska verifieras med ny livekörning.
+- Fyra `no_items`-datum: 2003-08-10, 2003-12-01, 2005-07-04 och 2012-06-23, före Sentinel-2 L2A-täckning.
+- Säkerhetsinvarianterna i #25 passerade: inga asset-, raster-, quicklook-, arkiv-, Azure- eller kundpubliceringsåtgärder. Alla 12 händelser bevarades; originalartifactet ska inte skrivas över.
+- Post-merge Snapshot storage tests [48588224697](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48588224697) och Regional forest-change monitoring validation [48588224544](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48588224544) behöver följas upp.
+- **Nästa steg:** verifiera post-merge-CI och kör därefter en ny manuell 12-polygon metadata-only-pilot på main. Jämför sample_index 6, 9, 11 och kontrollera pagination för de fyra tidigare NameError-fallen.
+
+
+---
+
 ## 2026-12-10 – Cadastre: gemensam hanteringsregel för specialfall
 
 - Ny dokumentation: [CADASTRE_SPECIAL_CASE_HANDLING.md](CADASTRE_SPECIAL_CASE_HANDLING.md).
