@@ -83,16 +83,21 @@ def overlay_polygon_layers(layer_1, layer_2, *, layer_1_crs, layer_2_crs, analys
                 "status": "matched",
             })
         has_problem = any(item["status"] == "complicated_geometry" for item in matches)
+        # Invalid/unreadable layer-1 features make absence or completeness uncertain.
+        layer_1_incomplete = any(error is not None for _, error in prepared_1)
         results_2.append({
             "feature_id": feature_2.get("id"),
-            "status": "complicated_geometry" if has_problem else "matched" if matches else "no_overlap",
+            "status": "complicated_geometry" if has_problem or layer_1_incomplete else "matched" if matches else "no_overlap",
+            "problem_class": "layer_1_contains_unmatchable_features" if layer_1_incomplete else None,
             "matches": sorted(matches, key=lambda item: str(item.get("layer_1_feature_id", ""))),
         })
 
     problem_counts_1 = Counter(error for _, error in prepared_1 if error is not None)
     problem_counts_2 = Counter(error for _, error in prepared_2 if error is not None)
+    has_source_problems = bool(problem_counts_1 or problem_counts_2)
     return {
-        "status": "complete", "read_only": True, "source_geometry_modified": False,
+        "status": "partial" if has_source_problems else "complete",
+        "read_only": True, "source_geometry_modified": False,
         "automatic_repair_or_simplification": False, "analysis_crs": target_crs.to_string(),
         "layer_1_feature_count": len(layer_1), "layer_2_feature_count": len(layer_2),
         "layer_1_valid_polygon_count": len(geometries_1),
