@@ -6297,3 +6297,12 @@ Ogiltiga och ej stödda geometrier klassificeras separat. Om geolager 1 innehål
 ## 2026-12-10 – PR #1226 mergad
 
 Den generella polygon–polygon-prototypen (`scripts/spatial_overlay.py`) och syntetiska tester (`tests/test_spatial_overlay.py`) är nu mergade till main via PR #1226, merge commit `fb14da12e5683639594860885dc3017abd7933e4`. Funktionen är ännu inte integrerad i befintligt produktionsflöde eller verifierad mot Luleå/Boden-data. Merge ska inte tolkas som bevis på runtime-kvalitet. Nästa steg är testverifiering och därefter separat read-only-pilotjämförelse.
+
+
+## 2026-12-10 – Sentinel Item Search POST/GET transportdiagnostik #2
+
+Den manuella diagnostikkörningen [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48613291954) passerade offline-test och livejobbet. Tre tidigare olösta STAC Item Search-frågor jämfördes via POST och GET. POST gav HTTP 200 men HTML (246 byte) för samtliga. GET gav två anslutningsfel och ett likadant HTTP 200 HTML-svar. Inget svar var en FeatureCollection. Rapportstatus `complete` avser att alla tre parvisa försök redovisades, inte att sökresultat erhölls.
+
+Diagnostiken var metadata-only och sanerad: inga råa bodies, identifierare, geometrier, assetlänkar eller pixeldata sparades. Inga arkiv- eller Azure-skrivningar/kundpublicering gjordes.
+
+Resultatet stödjer inte POST→GET-fallback. Behåll JSON-validering och partiell status vid fel; utred CDSE:s svarsväg vidare innan ändring av transportstrategi.
