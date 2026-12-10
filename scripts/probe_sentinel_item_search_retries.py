@@ -82,11 +82,12 @@ def run_selected_diagnostics(queries: list[dict], session: requests.Session | No
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--queries", type=Path, required=True,
-                        help="Local JSON file with exactly three query objects; do not commit it.")
+    parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    parser.add_argument("--indices", type=int, nargs=3, default=(6, 9, 11),
+                        help="Three selected-sample indexes to diagnose (default: 6 9 11).")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    queries = json.loads(args.queries.read_text(encoding="utf-8"))
+    queries = build_target_queries(args.data_dir, tuple(args.indices))
     report = run_selected_diagnostics(queries)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": report["status"], "diagnostic_count": len(report["diagnostics"]),
