@@ -1,7 +1,7 @@
 """Bounded, ephemeral, read-only Lantmäteriet ZIP download and validation.
 
 The default mode only creates a download plan. Network GETs require an explicit
-authorization acknowledgement, exact HTTPS host allowlist, one or two explicit
+authorization acknowledgement, exact HTTPS host allowlist, one to eleven explicit
 municipality codes, and byte ceilings. Downloaded packages are validated in a
 temporary directory and removed when the process exits. No remote or cloud write
 is performed.
