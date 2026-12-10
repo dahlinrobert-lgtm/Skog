@@ -1,3 +1,13 @@
+## 2026-12-10 – Sentinel pilot #27: riktad Item Search retry-diagnostik mergad (#1220)
+
+- PR [#1220](https://github.com/dahlinrobert-lgtm/Skog/pull/1220) är mergad i `main` med merge-commit `b09746fd58fd8bb8f2f846ec64b5fdf56d7a7c7e`. Ändringarna är tre nya filer: `.github/workflows/sentinel-item-search-retry-diagnostics.yml`, `scripts/probe_sentinel_item_search_retries.py` och `tests/test_probe_sentinel_item_search_retries.py`.
+- PR-kontrollerna passerade: Snapshot storage tests [48596376962](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596376962) och Sentinel targeted Item Search retry diagnostics [48596377002](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48596377002). Det korrigerade offline-jobbet körde riktade tester och godkänner inte noll körda tester.
+- Det nya manuella workflowet återskapar urvalsindex 6, 9 och 11 från senaste kompletta completed-harvest-arkivet. Query-geometrier används endast i minnet. Varje fråga får högst fyra försök och rapporten innehåller endast status, Content-Type, svarsstorlek, SHA-256, säkra headers samt begränsad JSON-/paginationmetadata.
+- Säkerhetsgräns: inga svarskroppar, query-inputs, händelse-ID:n eller geometrier i artifactet. Inga assets, rasterpixlar, quicklooks, arkivändringar, Azure-writes eller kundpubliceringar. Workflowet fail-closed om källinventeringen inte kan rekonstrueras.
+- **Nästa konkreta steg:** starta manuellt workflowet [Sentinel targeted Item Search retry diagnostics](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/sentinel-item-search-retry-diagnostics.yml) från `main` med `confirm_metadata_only=true`. Granska artifactet och jämför försök 1–4 för de tre urvalsfrågorna. Workflow-dispatch har inte körts ännu; inga nya liveförsök är verifierade.
+
+---
+
 ## 2026-12-10 – Nationell fastighetssökning: kvalitetsregler och datumsemantik
 
 - Nytt dokument på branch `docs/property-geometry-search-quality-rules`: [CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md](CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md). Det definierar fastigheten som sökingång och källgeometrier/händelser som separata resultat med spårbar spatial relation.
