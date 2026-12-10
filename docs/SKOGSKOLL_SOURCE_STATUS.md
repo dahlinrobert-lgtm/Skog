@@ -2864,3 +2864,9 @@ PR #1226 är mergad till main (merge commit `fb14da12e5683639594860885dc3017abd7
 ## 2026-12-10 – Spatial overlay parity pilot under PR #1228
 
 PR [#1228](https://github.com/dahlinrobert-lgtm/Skog/pull/1228) adds a separate read-only comparison harness for the generic polygon overlay and legacy Lantmäteriet matcher. It uses the same fixed 1,631-event baseline and fresh validated packages for 2580/2582. It reports aggregate pair counts, semantic exclusions, threshold-only positives, area deltas and generic geometry problem counts. No source identifiers/geometries are included in the report and no Azure/archive/customer writes are performed. PR checks and the live run are pending; no comparison result is yet verified.
+
+## 2026-12-10 – PR #1228 mergad: read-only parity pilot tillgänglig
+
+PR [#1228](https://github.com/dahlinrobert-lgtm/Skog/pull/1228) är mergad till main via `dd30529ae9ca884b1c8df5a235a119ef29ad7b7a`. Den separata jämförelsemodulen, syntetiska testerna och det manuellt startbara workflowet finns nu på main. Merge-commitens vanliga CI-kontroller inväntas fortfarande vid dokumentationstillfället. Ingen livejämförelse mot Luleå/Boden är ännu verifierad. Workflowet kräver två uttryckliga manuella bekräftelser och rapporterar endast aggregerade mått; befintligt produktionsflöde påverkas inte.
+
+**Nästa steg:** invänta gröna merge-kontroller och kör därefter parity-workflowet manuellt med båda bekräftelserna. Granska rapporten innan beslut om eventuell integration.
