@@ -7113,3 +7113,12 @@ Leveransvägen använder den befintliga separata Lantmäteriet Azure-identiteten
 - Matchade relationer, ingen överlappning, komplicerad geometri, ej stödd relation och ofullständigt underlag ska hållas isär. Nationell problemklassificering ska baseras på verifierade fel och geometri-/källkvalitet, inte på subjektiv visuell komplexitet.
 - Originalgeometrier och källfeatures bevaras. Första versionen gör ingen automatisk reparation eller förenkling; eventuell framtida härledd arbetsgeometri kräver separat validering mot originalet.
 - **Nästa steg:** specificera och implementera ett lagerneutralt körkontrakt ovanpå den befintliga polygon–polygon-matcharen, med regressionstester för area/andel, flera features, överlappande källpolygoner, slivers, ogiltig geometri, CRS och ofullständiga körningar. Verifiera först på Luleå/Boden innan nationell uppskalning.
+
+
+## 2026-12-10 – Första lagerneutrala polygonmotorn under PR #1226
+
+- PR #1226 har utökats från enbart dokumentation till att även innehålla första generiska modulen `scripts/spatial_overlay.py` och tester i `tests/test_spatial_overlay.py`.
+- Modulen tar två featurelistor med separata CRS, transformerar till analys-CRS (standard EPSG:3006), använder STRtree för kandidatsökning och redovisar parvisa positiva polygonöverlapp, skärningsarea samt andel av respektive feature.
+- Källfeatures och geometrier ändras inte. Andelar normaliseras inte. Ogiltiga/ej stödda features klassas som problem; om geolager 1 innehåller en omatchningsbar feature klassas geolager 2-resultat konservativt som `complicated_geometry` så att ett osäkert nollresultat inte blir `no_overlap`.
+- Modulen är en första avgränsad polygon–polygon-prototyp. Den är ännu inte integrerad i befintligt Lantmäteriet-workflow, har inte körts mot Luleå/Boden-data och har inte verifierats av GitHub CI i denna anteckning.
+- **Nästa steg:** få PR-CI att köra och granska resultaten; därefter förbättra kontraktet vid behov och koppla mot befintlig pilot genom ett separat read-only test utan att ändra nuvarande produktionsflöde.
