@@ -50,6 +50,8 @@ Diagnostiken:
 - Inga arkivändringar, Azure-skrivningar eller kundpubliceringar.
 - Befintliga Sentinel-resultat och produktionsflöden ändras inte.
 
-## Status och nästa steg
+## Status efter PR #1234
 
-Implementation och offline-tester ligger i en separat PR. Livekörningen är avsiktligt inte automatisk. Efter merge ska workflowet startas manuellt med `confirm_metadata_only=true`; artifacten granskas innan någon ytterligare kodändring eller transportstrategi övervägs.
+Implementation, offline-tester och workflow är mergade till `main` via commit `a53ea67f13f0a80b70d7817cb5107726808edba6`. PR-kontrollerna passerade: 4 transportkontrakttester, 856 Snapshot storage tests och 116 Customer UI tests.
+
+**Återstår:** manuell livekörning av `Sentinel STAC transport contract diagnostics` med `confirm_metadata_only=true`. Rapporten ska granskas innan någon slutsats om endpointfel, transportstrategi eller produktionsintegration dras.

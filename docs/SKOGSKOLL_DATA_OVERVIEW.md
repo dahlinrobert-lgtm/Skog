@@ -6319,12 +6319,8 @@ Workflow [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48614432051
 Sanerat artifact: ID `16438565306`, SHA-256 `fb4c93380f37a369690e1f183516db7460f925304d44191a7d7d7d95b3481b32`. Inga råa request-/response bodies, event-ID:n, geometrier eller assetlänkar sparades. Inga asset-/raster-/quicklook-anrop, redirects, arkivändringar, Azure-writes eller kundpubliceringar utfördes.
 
 Metodbyte löser inte felet; orsaken är ännu okänd. Nästa steg är begränsad metadata-only-diagnostik av annonserade Search-länkar, requestformat/parametrar och anslutningsfel. Fail-closed kvarstår. Ingen asset-/pixelåtkomst eller produktionsintegration innan orsaken är bättre förstådd.
-## 2026-12-10 – Sentinel STAC transportkontraktsdiagnostik under PR
+## 2026-12-10 – Sentinel STAC transportkontraktsdiagnostik mergad
 
-En separat metadata-only-diagnostik tillförs för att undersöka CDSE:s faktiska transportkontrakt. Den läser landing page, annonserade `rel=search`-metoder och `rel=service-desc`, sammanfattar OpenAPI-operationerna för `/search`, mäter requeststorlek (kodad GET-URL respektive POST-JSON) och klassificerar anslutningsfel. Tre befintliga problemfrågor jämförs mot nya endpointen; en POST-kontroll görs mot den äldre endpointen medan den fortfarande är i parallell drift.
+PR [#1234](https://github.com/dahlinrobert-lgtm/Skog/pull/1234) är mergad till `main` (merge commit `a53ea67f13f0a80b70d7817cb5107726808edba6`). Diagnostiken och fyra offline-tester finns i main. PR-kontrollerna passerade: transportkontrakttester 4/4, Snapshot storage tests 856/856 och Customer UI tests 116/116.
 
-Den nya katalogens aktuella landing page annonserar både GET och POST till samma sökresurs. CDSE anger att nya katalogen bygger på SFEOS/OpenSearch och att den äldre STAC-endpointen kör parallellt till 2027-01-12. Denna kontroll är diagnostisk och innebär ingen automatisk fallback.
-
-Endast metadata hämtas. Inga assets, raster, quicklooks eller pixlar begärs; inga redirects följs; inga råa bodies, request-URL:er, event-ID:n, geometrier eller assetlänkar sparas. Arkiv, Azure och kundvisning påverkas inte.
-
-Implementation och offline-tester ligger i [PR #1234](https://github.com/dahlinrobert-lgtm/Skog/pull/1234), inklusive ett utökat befintligt PR-workflow för att köra de nya regressionstesterna. PR-CI har startat men är ännu inte verifierad som grön. Livekörningen är separat och manuell; den ska startas först efter godkända tester och merge.
+Livekontrollen är ännu inte utförd. Starta workflowet `.github/workflows/sentinel-stac-transport-contract-diagnostics.yml` manuellt på `main` med `confirm_metadata_only=true`. Det gör tre metadata-only-par mot nya endpointen och en POST-kontroll mot den äldre endpointen. Inga assets, raster, quicklooks, pixlar, arkivskrivningar, Azure-writes eller kundpubliceringar ingår. Granska artifacten innan eventuell fortsatt kodändring.
