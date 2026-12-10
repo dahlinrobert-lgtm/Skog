@@ -99,7 +99,7 @@ class SentinelTransportContractTests(unittest.TestCase):
 
         self.assertEqual(report["status"], "complete")
         self.assertEqual(report["contract_comparison"]["advertised_search_methods"], ["GET", "POST"])
-        self.assertEqual(report["contract_comparison"]["openapi_search_methods"], ["get", "post"])
+        self.assertEqual(report["contract_comparison"]["openapi_search_methods"], ["GET", "POST"])
         self.assertEqual(report["contract_comparison"]["advertised_methods_missing_from_openapi"], [])
         self.assertEqual(len(report["new_endpoint_diagnostics"]), 3)
         self.assertEqual(report["new_endpoint_diagnostics"][0]["post"]["outcome"], "feature_collection")
