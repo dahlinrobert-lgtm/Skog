@@ -4,7 +4,7 @@
 Uses the same bounded request/response fingerprinting code as the existing CDSE
 search diagnostic. This module intentionally contains no event identifiers or
 geometries; the manually selected event queries are supplied as a local input
-only by a future controlled workflow step.
+only in memory during the controlled workflow step.
 """
 from __future__ import annotations
 
