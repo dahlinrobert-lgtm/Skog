@@ -1,3 +1,13 @@
+## 2026-12-11 – Nationell offlineåterställning tillagd på separat branch
+
+Branch `feat/national-archive-offline-restore-20261211` innehåller `scripts/restore_national_archive.py`, som återanvänder `audit_national_archive.audit_archive` och `monitor_national.read_archive_rows` för att återskapa hela manifestpekade nationella tillståndet offline. Den kräver komplett manifest, nationell scope, exakt kedje-head, canonical SHA-256 och postantal. Exporten skrivs atomiskt endast utanför `data/national`; befintlig fil kräver explicit `--overwrite`. Den ändrar inte källarkiv, monitor, Azure, larm eller kundvisning.
+
+Tester finns i `tests/test_restore_national_archive.py`. De ska köras i PR-CI innan implementationen betraktas som verifierad. Dokumentation: `docs/NATIONAL_ARCHIVE_OFFLINE_RESTORE.md`. Senast dokumenterade databaslinje är fortfarande snapshot `20261202T180727Z` (133 809 poster); ingen ny källobservation har gjorts.
+
+**Nästa steg:** verifiera PR-CI inklusive archive read-only audit; därefter kan en kontrollerad export köras i lokal checkout med befintliga GitHub-arkivfiler. Spara exporten utanför repot och jämför dess antal/hash mot manifestet. Ingen Azure- eller OneDrive-återläsning ingår.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen: probe #15 verifierar GitHub-runnerblockering; lokal Windows når även XML-feed
 
 Efter PR [#1278](https://github.com/dahlinrobert-lgtm/Skog/pull/1278) och merge-commit [c5637a46](https://github.com/dahlinrobert-lgtm/Skog/commit/c5637a46f6cf4da496c28ca85518dceeab11906d) kördes den manuella, read-only jämförelsen [workflow #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48882306276) på både GitHub-hosted Ubuntu och Windows. Jobbloggarna verifierar följande:
