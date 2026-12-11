@@ -3025,6 +3025,6 @@ Manuell diagnostik [run #3](https://github.com/dahlinrobert-lgtm/alg-grasmyr/act
 
 Korrigering: de fem tidigare utpekade ID-numren kom från en separat statisk rekonstruktion, inte från det faktiska liveurvalet. De är inte fel i piloturvalet och ska inte registreras som nya identiteter. Run #3 använder produktionsfunktionens urval och visar 30/30 exakta matchningar. Detta godkänner det avgränsade piloturvalet, inte hela nationella katalogen och förklarar inte daily run #44:s tre extra ID:n.
 
-Alg-grasmyr PR [#101](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/101) föreslår explicit granskad portal-ID-aliasupplösning, med unik fingerprint, läns-/beteckningskontroll, evidens och godkännandereferens. Den är öppen och CI körs; ingen registrypost eller alias har ändrats.
+Alg-grasmyr PR [#101](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/101) är mergad via c125b5d070b6c5547970e96eb10df04edf67a697. Test och registervalidering passerade. Alias kan bara registreras efter explicit godkännande, unik fingerprintmatch, läns-/beteckningskontroll, evidens och godkännandereferens. Inga verkliga aliases har registrerats.
 
 **Nästa steg:** granska CI och merge först efter godkända tester. Behåll fail-closed för okända portal-ID:n. Följ nästa schemalagda daily run och jämför bevarad katalog med #3 och #44.
