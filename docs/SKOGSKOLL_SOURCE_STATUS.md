@@ -3011,10 +3011,16 @@ Alg-grasmyr PR #97 har mergats och gör att daily artifacts framåt bevarar sele
 **Status:** okänd portalidentitet ska fortsatt stoppa den berörda körningen fail-closed. Ingen ny identitet/alias för 719375 får skapas utan en observerad källrad och manuell granskning. Nästa daily artifact ska jämföras per län, ÄFO, current/historical, portal-ID, officiell display-ID och rå label.
 
 
-## 2026-12-11 – Älgdata: 30-områdesurvalet kräver bredare identitetsgranskning
+## 2026-12-11 – Älgdata: live identitetsaudit #3 – 30 av 30 valda områden matchar
 
-En statisk reproduktion av daily pilotens urvalsfunktion mot den commit:ade katalogen på alg-grasmyr main valde 30 områden. Endast 25 hade exakt portal-ID i registry v2; fem kräver identitetsgranskning. De fem: Norrbotten ÄFO 4 (`719294`, display `25-01-02-108-A`), Västerbotten Nordöstra ÄFO (`718472`, `24-82-09-036-A`), Jämtland Östersund/Sundsvall (`717749`, `22-60-04-080-A`), Dalarna Älvdalen (`724528`, `20-39-02-070-Ä`) och Dalarna Gävle-Dala (`772020`, `20-84-03-005-A`). Detta är baserat på commit:ad katalog, inte en färsk livecrawl, och är inte i sig skäl att skapa fem nya identiteter.
+Manuell diagnostik [run #3](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48758010470) är completed/success. Artifact [16507483477](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48758010470/artifacts/16507483477) innehåller den färska katalogen och fullständig rapport. Katalogen har 3 714 observationer, 1 857 unika portal-ID:n (1 857 current och 1 857 historical). Run #2 och #3 har samma 3 714 kärnobservationer.
 
-Alg-grasmyr PR [#99](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/99) är mergad. Den utökar read-only diagnostiken så att den återanvänder den faktiska `select_candidates`-funktionen och granskar hela dagliga urvalet, inklusive exakt portal-ID, county/display/key-kontroll och fingerprint-kandidater. 719375 undersöks parallellt. Fingerprintmatchningar kräver manuell granskning; ingen automatisk tilldelning/merge sker. PR-CI passerade; post-merge-kontroller är startade.
+Viktigast: rapporten anropar produktionsfunktionens exakta urval `scripts.run_geographic_pilot.select_candidates`. Samtliga 30 valda kandidater fick `exact_registry_match` och klarade `resolve_candidate_identity`. Inga kandidater kräver granskning; inga län saknas och inga portal-ID-kollisioner rapporteras. Registry v2 har 30 områden. Inga identiteter tilldelades, inga registerskrivningar gjordes, ingen statistik laddades ned och inga snapshots skrevs.
 
-**Status:** daily workflow är fortfarande fail-closed. Nästa manuella diagnostikkörning på main ska granska färsk katalog och hela 30-områdesurvalet. Ingen registryändring eller snapshotarkivering innan alla valda områden har säker identitetsmatchning.
+**Korrigering av föregående preliminära bedömning:** en lokal rekonstruktion som pekade ut fem områden använde inte produktionsurvalsfunktionen. Dessa fem portal-ID:n finns i katalogen men ingår inte i det faktiska 30-områdesurvalet. De är därför inte fem saknade identiteter i den aktuella piloten.
+
+Portal-ID `719375` saknas fortfarande i både run #2 och #3. Daily run #44 rapporterade 1 860 unika ID:n och stoppade på 719375; de tre extra observationerna kan inte återskapas eftersom #44 saknar katalogartifact. Orsaken är olöst. Alg-grasmyr PR #97 gör att framtida daily artifacts sparar den exakta katalogen.
+
+Alg-grasmyr PR [#99](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/99) och Skog PR [#1254](https://github.com/dahlinrobert-lgtm/Skog/pull/1254) är mergade. Skog PR #1254:s post-merge UI-test och Pages build passerade.
+
+**Status:** de 30 områdena i aktuellt piloturval är identitetsmässigt godkända. Den tidigare okända portalidentiteten 719375 och skillnaden i daily run #44 är fortsatt olösta. Behåll fail-closed för okända portal-ID:n och skapa ingen ny identitet utan en faktisk källobservation och manuell granskning.
