@@ -1,0 +1,87 @@
+name: Prepare national harvest analysis export
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_export:
+        description: "Confirm that a temporary private Actions artifact containing the national analysis export may be created"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: national-harvest-analysis-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    if: ${{ inputs.confirm_export == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test offline restore
+        run: python -m unittest discover -s tests -p 'test_restore_national_archive.py' -v
+      - name: Restore and verify complete national state
+        shell: bash
+        run: |
+          set -euo pipefail
+          export_path="$RUNNER_TEMP/national-harvest.json"
+          report_path="$RUNNER_TEMP/restore-report.json"
+          manifest_path="$RUNNER_TEMP/export-manifest.json"
+          python scripts/restore_national_archive.py \
+            --data-dir data/national \
+            --output "$export_path" > "$report_path"
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          export_path = root / "national-harvest.json"
+          report_path = root / "restore-report.json"
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          if report.get("status") != "complete":
+              raise SystemExit("restore did not complete")
+          size = export_path.stat().st_size
+          digest = hashlib.sha256(export_path.read_bytes()).hexdigest()
+          manifest = {
+              "format_version": 1,
+              "export_file": export_path.name,
+              "export_bytes": size,
+              "export_sha256": digest,
+              "record_count": report["record_count"],
+              "canonical_sha256": report["canonical_sha256"],
+              "source_snapshot_id": report["source_snapshot_id"],
+              "source_captured_at_utc": report["source_captured_at_utc"],
+              "source_archive_path": report["source_archive_path"],
+              "archive_snapshot_count": report["archive_snapshot_count"],
+              "full_snapshot_count": report["full_snapshot_count"],
+              "delta_snapshot_count": report["delta_snapshot_count"],
+              "read_only": report["read_only"],
+              "source_archive_modified": report["source_archive_modified"],
+          }
+          (root / "export-manifest.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          print(json.dumps(manifest, ensure_ascii=False, indent=2))
+          assert manifest["record_count"] == 133809
+          assert manifest["canonical_sha256"] == "9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325"
+          PY
+      - name: Upload temporary export artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-harvest-analysis-export-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/national-harvest.json
+            ${{ runner.temp }}/export-manifest.json
+            ${{ runner.temp }}/restore-report.json
+          if-no-files-found: error
+          retention-days: 1
