@@ -1,3 +1,31 @@
+## 2026-12-12 – Nationell analyskopia i OneDrive verifierad; Azure rekommenderas för automatiserad läsning
+
+PR [#1284](https://github.com/dahlinrobert-lgtm/Skog/pull/1284) är mergad i commit [69bcc03c](https://github.com/dahlinrobert-lgtm/Skog/commit/69bcc03c235bc2790a4c31ac11f6e36d139c5177). Manuell exportkörning [Prepare national harvest analysis export #48894190150](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48894190150) avslutades `completed/success`; samtliga exportsteg passerade.
+
+**Återställd analysfil och proveniens**
+- Källsnapshot: `20261202T180727Z`, captured `2026-12-02T18:07:27.261546Z` (inte en ny liveobservation).
+- 133 809 poster; canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
+- JSON `national-harvest.json`: 319 998 857 byte; SHA-256 `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2`. JSON parsades lokalt och innehöll 133 809 features.
+- Exportmanifest och restore-rapport ingår i ZIP-paketet. GitHub-artifact ZIP: 103 771 805 byte, SHA-256 `c6d40a95259fd342d91a3777070393a029f8d8d4995666b3df00d0a1879f76d3`, artifact ID `16579143541`.
+- Artifacten laddades ned och ZIP-testades lokalt. Samma ZIP laddades upp till OneDrive med konfliktläget `fail`, hämtades sedan tillbaka och jämfördes byte för byte via SHA-256; OneDrive-readback gav samma storlek/hash och ZIP-testet passerade.
+
+**OneDrive-kopia (manuell analys-/överföringskopia)**
+- Sökväg: `Skogskoll/national-harvest-analysis/exports/national-harvest-analysis-20261202-github-artifact.zip`.
+- OneDrive item ID: `FDA5CD345A37C354!s4b7c41ab07e64b5db675e7ab4b64fe39`.
+- Metadata: 103 771 805 byte, MIME `application/zip`; create-only/fail-on-conflict. Kopian är ett manuellt engångsuttag, inte en synkroniserad källa eller automatiserad produktionskanal.
+- OneDrive-kvot avläst från användarens bild 2026-12-11: 35,0 GB av 100 GB använt (cirka 65 GB ledigt). Detta är kvotstatus vid avläsningen, inte en kontinuerlig kontroll.
+
+**Lagringsarkitektur framåt**
+OneDrive används för manuella engångs- och lågfrekventa nedladdningar samt analysmaterial som inte behöver automatiska flöden. Azure Blob Storage är lämpligare när Skogskoll behöver en stabil tjänstegräns för automatiserad läsning, större historik eller kontrollerad maskin-till-maskin-åtkomst. För nationella arkivet är Azure-container, rolltilldelningar och separata identiteter ännu inte skapade/verifierade. Nästa Azure-steg är rättighetsgrind och därefter containeravgränsad RBAC med separat läsidentitet för konsumenten och separat skrividentitet för producenten. Återanvänd inte den breda gemensamma `skogskoll-github-actions`-identiteten utan separat konsekvensanalys.
+
+**Offentlig artifact-begränsning:** Skog-repot är publikt. GitHub Actions-artifacten är därför inte privat; repository-läsare kan ladda ned den medan den finns kvar. Artifacten har en dags retention och är endast en tillfällig transport av material som redan finns i repots publika nationella arkiv. Använd inte detta workflow för konfidentiella eller icke-publicerade data. GitHub Docs: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts och https://docs.github.com/en/rest/actions/artifacts.
+
+Originalarkivet `data/national/` är fortsatt auktoritativt och orört. OneDrive-filen är en separat analyskopia. Ingen Azure-uppladdning, schemaläggning, kundpublicering eller rättighetsändring har genomförts.
+
+**Nästa konkreta steg:** genomför separat rättighets- och Azure-designgrind för ett eventuellt framtida automatiserat läsflöde; behåll OneDrive-kopian som manuell lågfrekevent arbetskopia.
+
+---
+
 ## 2026-12-11 – Full nationell offlineåterställning verifierad; PR #1281 mergad
 
 PR [#1281](https://github.com/dahlinrobert-lgtm/Skog/pull/1281) är mergad till main via commit [900ce3ec](https://github.com/dahlinrobert-lgtm/Skog/commit/900ce3ec46daf85f3214750ef9b8b711cc6d1096). Den faktiska end-to-end-körningen [National harvest archive read-only audit #48890411904](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48890411904) avslutades `completed/success` på head `653f1efebe353e75782f6fc338c8657803c541be` (inklusive mergad importfix från PR #1282).
