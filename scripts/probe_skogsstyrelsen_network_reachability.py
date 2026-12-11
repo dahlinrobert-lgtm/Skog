@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import socket
 import ssl
@@ -24,6 +25,10 @@ REST_URL = (
     "Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer"
 )
 ZIP_URL = "https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip"
+EGRESS_ENDPOINTS = {
+    "ipify": "https://api.ipify.org?format=json",
+    "amazon_checkip": "https://checkip.amazonaws.com/",
+}
 DOH_ENDPOINTS = {
     "cloudflare": "https://cloudflare-dns.com/dns-query",
     "google": "https://dns.google/resolve",
@@ -134,6 +139,61 @@ def doh_lookup(provider: str, endpoint: str) -> dict[str, Any]:
         return {"status": "failed", "error_category": classify_exception(exc)}
 
 
+
+def public_egress_lookup(provider: str, endpoint: str) -> dict[str, Any]:
+    """Return only the public IP observed by an external reflector."""
+    try:
+        response = requests.get(
+            endpoint,
+            headers={"Accept": "application/json, text/plain", "User-Agent": USER_AGENT},
+            timeout=HTTP_TIMEOUT,
+            allow_redirects=False,
+        )
+        if not response.ok:
+            return {"status": "failed", "error_category": f"http_{response.status_code}"}
+        if provider == "ipify":
+            payload = response.json()
+            candidate = payload.get("ip") if isinstance(payload, dict) else None
+        else:
+            candidate = response.text.strip()
+        address = ipaddress.ip_address(candidate)
+        return {
+            "status": "success",
+            "ip_address": str(address),
+            "ip_version": address.version,
+        }
+    except Exception as exc:
+        return {"status": "failed", "error_category": classify_exception(exc)}
+
+
+def public_egress_probe() -> dict[str, Any]:
+    providers = {
+        provider: public_egress_lookup(provider, endpoint)
+        for provider, endpoint in EGRESS_ENDPOINTS.items()
+    }
+    addresses = sorted({
+        result["ip_address"]
+        for result in providers.values()
+        if result.get("status") == "success"
+    })
+    if len(addresses) == 1 and all(
+        result.get("status") == "success" for result in providers.values()
+    ):
+        status = "matched"
+    elif len(addresses) > 1:
+        status = "provider_mismatch"
+    elif len(addresses) == 1:
+        status = "partial"
+    else:
+        status = "failed"
+    return {
+        "status": status,
+        "observed_ip_count": len(addresses),
+        "addresses": addresses,
+        "providers": providers,
+    }
+
+
 def tls_probe(addresses: list[str]) -> dict[str, Any]:
     context = ssl.create_default_context()
     attempts = []
@@ -223,6 +283,7 @@ def run_diagnostic(environment_label: str) -> dict[str, Any]:
         "checked_at_utc": utc_now(),
         "environment_label": environment_label,
         "host": HOST,
+        "public_egress": public_egress_probe(),
         "dns": {
             "system_resolver": system_dns,
             "dns_over_https": doh,
@@ -248,6 +309,8 @@ def run_diagnostic(environment_label: str) -> dict[str, Any]:
             "http_response_sample_max_bytes": MAX_HTTP_BYTES,
         },
         "interpretation_limits": [
+            "Public egress addresses are the addresses observed by two external reflectors; they are not guaranteed to be the runner VM addresses and may vary between jobs.",
+            "A mismatch or partial response from public egress reflectors is inconclusive and must not be used as an allowlist decision.",
             "A successful DNS-over-HTTPS lookup is a resolver comparison, not an independent network path.",
             "Run this same script on a workstation or network outside GitHub Actions and compare reports for an independent network vantage point.",
             "A ZIP HTTP response does not establish GeoPackage validity or REST/ZIP data parity.",
@@ -276,6 +339,8 @@ def main() -> None:
     print(json.dumps({
         "report_path": str(output),
         "environment_label": report["environment_label"],
+        "public_egress_status": report["public_egress"]["status"],
+        "public_egress_addresses": report["public_egress"]["addresses"],
         "system_dns": report["dns"]["system_resolver"]["status"],
         "tls": report["tls"]["status"],
         "rest_http": report["http"]["rest_service_metadata"]["status"],
