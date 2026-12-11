@@ -1,3 +1,13 @@
+## 2026-12-11 – Offlineåterställning: CLI-importfel i PR #1281 och korrigering
+
+End-to-end-körningen [#48888927173](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48888927173) i PR [#1281](https://github.com/dahlinrobert-lgtm/Skog/pull/1281) nådde återställningssteget efter att arkivrevision, enhetstester och benchmark passerat. Direkt CLI-körning misslyckades dock eftersom Python satte sys.path[0] till scripts/, så paketimporten scripts.audit_national_archive inte hittades. Ingen full export skapades och återställningen är inte verifierad mot hela payloadkedjan ännu.
+
+En separat fix-branch lägger till reporoten explicit i importvägen före interna paketimporter och ett subprocess-regressionstest som kör CLI-filen direkt. Testet kräver att importen fungerar och att en tom syntetisk arkivkatalog ger ett strukturerat failed_closed-JSON-resultat i stället för ett importfel. Inga produktionsdata, snapshots, Azure/OneDrive eller kundvisning ändras.
+
+**Nästa steg:** kör PR-CI för importfixen; när den är grön, kör om end-to-end-steget och verifiera faktisk export med 133 809 poster och canonical SHA-256 9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325.
+
+---
+
 ## Status efter PR #1280 (2026-12-11)
 
 Återställarskriptet och dess enhetstester är mergade i [PR #1280](https://github.com/dahlinrobert-lgtm/Skog/pull/1280). PR-CI [#48888028265](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48888028265) passerade enhetstesterna och den separata read-only-arkivrevisionen. Det bekräftar integriteten i arkivkedjan och återställarens isolerade logik, men körningen anropade ännu inte själva fulla exportfunktionen mot payloads.

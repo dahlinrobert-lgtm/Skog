@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -40,6 +42,22 @@ class NationalArchiveOfflineRestoreTests(unittest.TestCase):
             patch("scripts.restore_national_archive.read_archive_rows",
                   return_value=[("head.json.gz", state)]),
         )
+
+    def test_direct_cli_execution_resolves_repository_package_imports(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "data" / "national"
+            root.mkdir(parents=True)
+            output = Path(temp) / "restore.json"
+            script = Path(__file__).resolve().parents[1] / "scripts" / "restore_national_archive.py"
+            result = subprocess.run(
+                [sys.executable, str(script), "--data-dir", str(root), "--output", str(output)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn("ModuleNotFoundError", result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["status"], "failed_closed")
+            self.assertEqual(report["error_type"], "RuntimeError")
 
     def test_restores_only_audited_manifest_head(self):
         with tempfile.TemporaryDirectory() as temp:
