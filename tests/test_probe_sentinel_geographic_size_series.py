@@ -8,7 +8,7 @@ from shapely.geometry import mapping
 from shapely.geometry import Polygon
 
 from scripts.probe_sentinel_geographic_size_series import (
-    COLLECTION, REQUEST_BUDGET, run_size_series,
+    CALIBRATION_TOLERANCES_M, COLLECTION, REQUEST_BUDGET, run_size_series,
 )
 
 BASE = "https://stac.opensearch.dataspace.copernicus.eu/v1"
@@ -42,10 +42,11 @@ class Response:
 
 
 class Session:
-    def __init__(self, lookup_id=KNOWN_ID, positive_ids_match=True):
+    def __init__(self, lookup_id=KNOWN_ID, positive_ids_match=True, positive_has_next=False):
         self.calls = []
         self.lookup_id = lookup_id
         self.positive_ids_match = positive_ids_match
+        self.positive_has_next = positive_has_next
 
     def request(self, method, url, **kwargs):
         self.calls.append((method, url, kwargs))
@@ -67,7 +68,9 @@ class Session:
                        if self.positive_ids_match else
                        [{"type": "Feature", "id": "unrelated-item", "geometry": KNOWN_GEOMETRY,
                          "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}])
-            return Response({"type": "FeatureCollection", "features": features, "links": []}, url)
+            links = ([{"rel": "next", "href": "https://example.invalid/next"}]
+                     if self.positive_has_next else [])
+            return Response({"type": "FeatureCollection", "features": features, "links": links}, url)
         if ids:
             id_values = ids.split(",") if isinstance(ids, str) else ids
             has_spatial_filter = intersects is not None
@@ -121,9 +124,15 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertEqual(positive["post_feature_count"], 1)
         self.assertTrue(positive["get_expected_item_returned"])
         self.assertTrue(positive["post_expected_item_returned"])
+        self.assertEqual(positive["get_positive_control_status"], "matched")
+        self.assertEqual(positive["post_positive_control_status"], "matched")
+        self.assertFalse(positive["get_has_next_link"])
+        self.assertFalse(positive["post_has_next_link"])
         get_call, post_call = client.calls[3], client.calls[4]
         self.assertNotIn("ids", get_call[2]["params"])
         self.assertNotIn("ids", post_call[2]["json"])
+        self.assertEqual(get_call[2]["params"]["limit"], str(50))
+        self.assertEqual(post_call[2]["json"]["limit"], 50)
         self.assertEqual(json.loads(get_call[2]["params"]["intersects"]), json.loads(json.dumps(post_call[2]["json"]["intersects"])))
         self.assertEqual(get_call[2]["params"]["datetime"], post_call[2]["json"]["datetime"])
 
@@ -145,6 +154,12 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertTrue(all(left >= right for left, right in zip(coordinate_counts, coordinate_counts[1:])))
         self.assertGreater(coordinate_counts[0], coordinate_counts[-1])
         self.assertEqual(report["safety"]["item_search_requests_attempted"], REQUEST_BUDGET)
+        self.assertEqual(len(report["simplification_calibration"]), len(CALIBRATION_TOLERANCES_M))
+        self.assertEqual([row["tolerance_m"] for row in report["simplification_calibration"]],
+                         list(CALIBRATION_TOLERANCES_M))
+        self.assertTrue(all(row["valid_polygon"] for row in report["simplification_calibration"]))
+        self.assertTrue(all(row["area_preservation"]["candidate_area_m2"] > 0
+                            for row in report["simplification_calibration"]))
         self.assertEqual(len(client.calls), 13)  # 2 preflight + 1 ID lookup + 10 paired searches
         search_calls = client.calls[5:]
         for offset in range(0, len(search_calls), 2):
@@ -169,6 +184,17 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertEqual(report["positive_control_comparison"]["post_feature_count"], 1)
         self.assertFalse(report["positive_control_comparison"]["get_expected_item_returned"])
         self.assertFalse(report["positive_control_comparison"]["post_expected_item_returned"])
+        self.assertEqual(report["positive_control_comparison"]["get_positive_control_status"], "not_found_complete")
+        self.assertEqual(report["positive_control_comparison"]["post_positive_control_status"], "not_found_complete")
+
+    def test_missing_reference_on_truncated_first_page_is_inconclusive(self):
+        client = Session(positive_ids_match=False, positive_has_next=True)
+        report = self.run_with(client)
+        positive = report["positive_control_comparison"]
+        self.assertFalse(positive["get_expected_item_returned"])
+        self.assertTrue(positive["get_has_next_link"])
+        self.assertEqual(positive["get_positive_control_status"], "inconclusive_truncated")
+        self.assertEqual(positive["post_positive_control_status"], "inconclusive_truncated")
 
     def test_positive_reference_mismatch_fails_closed_before_geographic_series(self):
         client = Session(lookup_id="different-item")
