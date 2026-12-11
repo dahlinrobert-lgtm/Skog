@@ -37,6 +37,7 @@ CONNECT_TIMEOUT = 8
 HTTP_TIMEOUT = (8, 12)
 MAX_TLS_ADDRESSES = 3
 MAX_HTTP_BYTES = 4096
+MAX_EGRESS_RESPONSE_BYTES = 256
 USER_AGENT = "Skogsstyrelsen-Network-Reachability-Diagnostic/1.0"
 
 
@@ -142,17 +143,22 @@ def doh_lookup(provider: str, endpoint: str) -> dict[str, Any]:
 
 def public_egress_lookup(provider: str, endpoint: str) -> dict[str, Any]:
     """Return only the public IP observed by an external reflector."""
+    response = None
     try:
         response = requests.get(
             endpoint,
-            headers={"Accept": "application/json, text/plain", "Accept-Encoding": "identity", "User-Agent": USER_AGENT},
+            headers={
+                "Accept": "application/json, text/plain",
+                "Accept-Encoding": "identity",
+                "User-Agent": USER_AGENT,
+            },
             timeout=HTTP_TIMEOUT,
             allow_redirects=False,
             stream=True,
         )
         if not response.ok:
             return {"status": "failed", "error_category": f"http_{response.status_code}"}
-        sample = response.raw.read(256)
+        sample = response.raw.read(MAX_EGRESS_RESPONSE_BYTES)
         text = sample.decode("utf-8", errors="strict").strip()
         if provider == "ipify":
             payload = json.loads(text)
@@ -167,6 +173,9 @@ def public_egress_lookup(provider: str, endpoint: str) -> dict[str, Any]:
         }
     except Exception as exc:
         return {"status": "failed", "error_category": classify_exception(exc)}
+    finally:
+        if response is not None:
+            response.close()
 
 
 def public_egress_probe() -> dict[str, Any]:
