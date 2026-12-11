@@ -1,3 +1,15 @@
+## 2026-12-11 – PR #1280 mergad; faktisk offlineåterställning återstår att köra
+
+PR [#1280](https://github.com/dahlinrobert-lgtm/Skog/pull/1280) är mergad till main via commit [0d7436a0](https://github.com/dahlinrobert-lgtm/Skog/commit/0d7436a0bbb1d0a1baab6eb7a7d2c3086b068d84). PR-körningen [National harvest archive read-only audit #48888028265](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48888028265) passerade: arkivrevisionstester, offlineåterställarens enhetstester och read-only-integritetsrevision av arkivpayloads.
+
+En uppföljningsbranch `test/national-archive-real-restore-20261211` lägger till ett faktiskt end-to-end-steg i samma read-only-workflow: återställ hela nationella tillståndet från checkoutens lokala arkiv till en temporär fil under `RUNNER_TEMP`, kontrollera rapportstatus och att exportfilen är icke-tom, och spara endast återställningsrapporten som artifact. Själva stora JSON-exporten behålls inte som artifact och runnerns temporära fil försvinner med jobbet. Källarkivet, Azure/OneDrive, larm och kundvisning ändras inte.
+
+**Nästa steg:** få uppföljnings-PR:n mergad och kontrollera att end-to-end-steget rapporterar 133 809 poster samt canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Om det lyckas är återställningsmekanismen verifierad mot faktiska arkivpayloads. Därefter planeras en användbar exportdestination separat; publicera inte hela datamängden som artifact eller kunddata utan separat beslut.
+
+Datagrunden är fortfarande snapshot `20261202T180727Z`, inte en ny observation från 2026-12-11.
+
+---
+
 ## 2026-12-11 – Nationell offlineåterställning tillagd på separat branch
 
 Branch `feat/national-archive-offline-restore-20261211` innehåller `scripts/restore_national_archive.py`, som återanvänder `audit_national_archive.audit_archive` och `monitor_national.read_archive_rows` för att återskapa hela manifestpekade nationella tillståndet offline. Den kräver komplett manifest, nationell scope, exakt kedje-head, canonical SHA-256 och postantal. Exporten skrivs atomiskt endast utanför `data/national`; befintlig fil kräver explicit `--overwrite`. Den ändrar inte källarkiv, monitor, Azure, larm eller kundvisning.
