@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_metadata_only:
-        description: "Run bounded exact-ID spatial control and GET/POST geometry-size series"
+        description: "Run bounded exact-ID spatial control and GET/POST geometry-size series, including calibrated 2 m and 1 m candidates"
         required: true
         type: boolean
         default: false
@@ -53,7 +53,7 @@ jobs:
           assert report["status"] in ("complete", "positive_reference_unavailable")
           safety = report["safety"]
           assert safety["metadata_only"] is True
-          assert safety["item_search_requests_attempted"] <= safety["item_search_requests_max"] == 11
+          assert safety["item_search_requests_attempted"] <= safety["item_search_requests_max"] == 15
           for key in ("asset_requests", "raster_downloads", "quicklook_requests", "pagination_requests", "redirects_followed", "azure_writes"):
               assert safety[key] == 0, key
           for key in ("request_bodies_persisted", "response_bodies_persisted", "item_ids_persisted", "event_geometries_persisted", "asset_links_persisted", "archive_modified", "customer_publication"):
@@ -62,8 +62,8 @@ jobs:
           for forbidden in ('"coordinates":', '"ids":', '"response_body":', '"asset_href":'):
               assert forbidden not in serialized, forbidden
           if report["status"] == "complete":
-              assert len(report["diagnostics"]) == 11
-              assert len(report["size_series"]) == 4
+              assert len(report["diagnostics"]) == 15
+              assert len(report["size_series"]) == 6
               assert len(report["simplification_calibration"]) == 8
               assert len(report["precision_grid_calibration"]) == 6
               positive = report["positive_control_comparison"]
