@@ -1,3 +1,13 @@
+## 2026-12-11 – PR #1280 mergad; end-to-end-återställning planerad
+
+PR [#1280](https://github.com/dahlinrobert-lgtm/Skog/pull/1280) är mergad via [0d7436a0](https://github.com/dahlinrobert-lgtm/Skog/commit/0d7436a0bbb1d0a1baab6eb7a7d2c3086b068d84). CI-körningen [#48888028265](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48888028265) passerade arkivrevisionstester, offlineåterställarens enhetstester och read-only-integritetsrevision av de faktiska arkivpayloads som finns i GitHub-checkouten.
+
+En uppföljningsändring på branch `test/national-archive-real-restore-20261211` lägger till faktisk körning av `restore_national_archive.py` mot den kompletta arkivkedjan. Den skapar en temporär export i runnerns `RUNNER_TEMP`, kontrollerar att exporten skapats och att rapporten är komplett samt sparar enbart rapporten som artifact. Denna end-to-end-körning är ännu inte verifierad.
+
+Senaste kompletta observationen är fortsatt snapshot `20261202T180727Z`, 133 809 poster. Ingen ny källhämtning har skett.
+
+---
+
 ## 2026-12-11 – Offlineåterställning av nationellt planerade avverkningar
 
 Ny separat återställare utvecklas på branch `feat/national-archive-offline-restore-20261211`. Den återanvänder den befintliga integritetsrevisionen och full-/deltakedjans återspelning. Den är offline/read-only mot källarkivet och skriver en full JSON-analyskopia endast till en uttryckligen angiven destination utanför `data/national`. Den skapar inte snapshots, larm eller kunddata. Implementationen är föremål för PR-CI; den är ännu inte verifierad mot faktiska arkivpayloads i denna arbetskörning.
