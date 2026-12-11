@@ -1,3 +1,15 @@
+## 2026-12-11 – Skogsstyrelsen nätverksprobe PR #1267 mergad; regional monitor #783 fortsatt blockerad
+
+PR [#1267](https://github.com/dahlinrobert-lgtm/Skog/pull/1267) är mergad till `main` via [`dece54f7fdc4e0002ed703f9ddc9e1c1a7708fd7`](https://github.com/dahlinrobert-lgtm/Skog/commit/dece54f7fdc4e0002ed703f9ddc9e1c1a7708fd7). Den tillför `.github/workflows/skogsstyrelsen-network-reachability.yml`, ett manuellt `workflow_dispatch`-workflow med obligatorisk `confirm_read_only=true`. Workflowet kör först befintliga offline unit tests. Live-jobbet körs endast vid manuell dispatch och uttrycklig bekräftelse; rapporten valideras för read-only-invarianter och laddas upp som sanerad artifact med 14 dagars retention. Workflowet är aktivt på GitHub.
+
+PR-kontrollerna på PR #1267: `offline-tests` avslutades `success`; `live-probe` hoppades över, vilket är avsiktligt för pull-request-event. Detta verifierar inte live-nätverksanslutningen. Ingen produktionsmonitor, endpoint, timeout/retry, datainsamling, snapshot-/arkivhistorik eller kundpublicering ändrades.
+
+Regional forest-change monitoring validation [#783](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48859743778) avslutades `completed/failure`. Jobbet `monitor` misslyckades i `scripts/monitor.py` med `ConnectTimeoutError` efter 45 sekunder mot `geodpags.skogsstyrelsen.se:443`, ArcGIS Query-endpointen `Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer/0/query`. Före felet lyckades historikåterställningen: 52 filer kopierades; 445 completed-delta/458 snapshots och 444 planned-delta/459 snapshots återställdes. Deriverad notifikationshistorik byggdes lokalt från 459 lyckade snapshots (466 kända notifikationer; 164 för närvarande observerade). Efter monitorfelet hoppades webbdataset, snapshots, register, analys, eventbundle, historikpersistens och snapshot-PR över. Körningen innehåller därför ingen ny fullständig källobservation; den får inte användas för att dra slutsatser om borttagningar eller förändrad källtäckning.
+
+**Nästa konkreta steg:** starta det nya manuella workflowet [Skogsstyrelsen network reachability diagnostic](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-network-reachability.yml) med `confirm_read_only=true`. Granska den sanerade artifacten för system-DNS, DNS-over-HTTPS, TCP/TLS och HTTP-status separat för REST/ZIP. Kör därefter samma probe från en oberoende Windows-/lokal nätverksmiljö och jämför. Proben ska inte användas som bevis för dataparitet eller som skäl att aktivera ZIP-fallback. Behåll produktionsmonitorn fail-closed och ändra inte timeout/retry innan diagnosen ger belägg.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen ZIP/REST read-only-körning #2
 
 - Workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248) avslutades `completed/success`. `offline-tests` och `live-source-comparison`-jobbets rapport-/säkerhetsvalidering passerade.
