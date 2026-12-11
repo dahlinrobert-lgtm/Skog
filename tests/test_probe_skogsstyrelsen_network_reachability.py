@@ -5,10 +5,12 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
+import ssl
 
 from scripts.probe_skogsstyrelsen_network_reachability import (
     classify_exception,
     http_probe,
+    transport_probe,
     public_egress_lookup,
     public_egress_probe,
     system_dns_lookup,
@@ -41,6 +43,34 @@ class ExceptionClassificationTests(unittest.TestCase):
     def test_connection_refused_is_distinct(self):
         exc = requests.exceptions.ConnectionError("Connection refused")
         self.assertEqual(classify_exception(exc), "connection_refused")
+
+
+class TransportProbeTests(unittest.TestCase):
+    def test_tcp_timeout_is_reported_separately_from_tls(self):
+        with patch(
+            "scripts.probe_skogsstyrelsen_network_reachability.socket.create_connection",
+            side_effect=TimeoutError("tcp timed out"),
+        ):
+            result = transport_probe(["192.0.2.10"])
+        self.assertEqual(result["tcp_status"], "failed")
+        self.assertEqual(result["tls_status"], "failed")
+        self.assertEqual(result["attempts"][0]["tcp_error_category"], "connect_or_handshake_timeout")
+        self.assertEqual(result["attempts"][0]["tls_status"], "not_attempted")
+
+    def test_tls_failure_is_reported_after_successful_tcp(self):
+        raw = Mock()
+        with patch(
+            "scripts.probe_skogsstyrelsen_network_reachability.socket.create_connection",
+            return_value=raw,
+        ), patch(
+            "scripts.probe_skogsstyrelsen_network_reachability.ssl.create_default_context",
+        ) as context_factory:
+            context_factory.return_value.wrap_socket.side_effect = ssl.SSLError("handshake failed")
+            result = transport_probe(["192.0.2.10"])
+        self.assertEqual(result["tcp_status"], "success")
+        self.assertEqual(result["tls_status"], "failed")
+        self.assertEqual(result["attempts"][0]["tls_error_category"], "tls_certificate_or_handshake_error")
+        raw.close.assert_called_once()
 
 
 class PublicEgressProbeTests(unittest.TestCase):
