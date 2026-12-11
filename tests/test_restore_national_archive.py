@@ -29,7 +29,8 @@ class NationalArchiveOfflineRestoreTests(unittest.TestCase):
         (root / "latest-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         return state
 
-    def patched(self, state, *, status="ok", digest="expected", count=2):
+    def patched(self, state, *, status="ok", digest=None, count=2):
+        digest = digest or canonical_hash(state)
         return (
             patch("scripts.restore_national_archive.audit_archive", return_value={
                 "status": status, "latest_state_sha256": digest,
