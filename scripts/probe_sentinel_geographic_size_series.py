@@ -27,7 +27,7 @@ PRECISION_GRID_SIZES_M = (0.01, 0.05, 0.1, 0.25, 0.5, 1.0)
 POSITIVE_CONTROL_LIMIT = 50
 TO_METRES = Transformer.from_crs("EPSG:4326", "EPSG:6933", always_xy=True).transform
 TO_WGS84 = Transformer.from_crs("EPSG:6933", "EPSG:4326", always_xy=True).transform
-REQUEST_BUDGET = 11
+REQUEST_BUDGET = 15
 
 
 def _utc_datetime(value: str) -> datetime:
@@ -392,6 +392,11 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
     for tolerance in SIMPLIFY_TOLERANCES_M:
         variants.append((f"simplified_{int(tolerance)}m", tolerance,
                          _simplified_geometry(target["intersects"], tolerance)))
+    # These two candidates had the best local area/shape preservation in PR #1261.
+    # They are sent only as bounded metadata-only STAC intersects probes; neither
+    # method is promoted to production by this diagnostic.
+    variants.append(("simplified_2m", 2.0, _simplified_geometry(target["intersects"], 2.0)))
+    variants.append(("precision_grid_1m", None, _precision_reduced_geometry(target["intersects"], 1.0)))
 
     size_series = []
     for label, tolerance, geometry in variants:
@@ -408,6 +413,10 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
         size_series.append({
             "variant": label,
             "simplification_tolerance_m": tolerance,
+            "precision_grid_size_m": 1.0 if label == "precision_grid_1m" else None,
+            "geometry_method": ("original" if label == "original" else
+                                "precision_grid" if label.startswith("precision_grid_") else
+                                "douglas_peucker"),
             "geometry_coordinate_count": _coordinate_count(geometry),
             "area_preservation": _area_preservation(target["intersects"], geometry),
             "comparison": _comparison(rows),

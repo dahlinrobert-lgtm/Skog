@@ -57,3 +57,12 @@ Alla arealer beräknas efter projektion till EPSG:6933. `area_ratio` är kandida
 ## Körning
 
 Manuellt workflow: `.github/workflows/sentinel-stac-geographic-size-series.yml`, på `main`, med `confirm_metadata_only=true`. Granska först om den exakta positiva kontrollen är godkänd och därefter varje GET/POST-par i storleksserien.
+
+
+## Fine geometry candidates – follow-up to PR #1261
+
+PR branch `feat/sentinel-validate-fine-geometry-candidates` extends the existing bounded metadata-only series with two live candidates selected for further testing from the local calibration: Douglas–Peucker at 2 m and precision-grid reduction at 1 m in EPSG:6933. The original and 100/500/2,000 m comparisons remain unchanged. GET and POST use identical collection, datetime and limit settings for each geometry.
+
+The Item Search budget increases from 11 to 15 attempts: one known-item lookup, two ID-free positive-control searches, and six geometry variants queried with GET and POST. The report stores only sanitized response summaries, coordinate counts and area/shape metrics; candidate coordinates and raw request/response bodies are not persisted. No pagination, asset/raster/quicklook access, archive/Azure writes, production integration or customer publication is introduced.
+
+The 2 m and 1 m candidates are hypotheses for live validation, not approved production geometry methods. A successful STAC response alone is insufficient: compare GET/POST behavior, returned feature counts, area/shape preservation and positive-control status. Any incomplete or transport-failed result remains inconclusive; do not infer no coverage or no change.
