@@ -10,7 +10,7 @@ from typing import Any
 
 import requests
 from pyproj import Transformer
-from shapely import transform as shapely_transform
+from shapely import set_precision, transform as shapely_transform
 from shapely.geometry import mapping, shape
 
 from scripts.probe_cdse_stac_search import API_BASE, _json_or_none, _request
@@ -23,6 +23,7 @@ from scripts.probe_sentinel_transport_contract import (
 
 SIMPLIFY_TOLERANCES_M = (100.0, 500.0, 2000.0)
 CALIBRATION_TOLERANCES_M = (0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0)
+PRECISION_GRID_SIZES_M = (0.01, 0.05, 0.1, 0.25, 0.5, 1.0)
 POSITIVE_CONTROL_LIMIT = 50
 TO_METRES = Transformer.from_crs("EPSG:4326", "EPSG:6933", always_xy=True).transform
 TO_WGS84 = Transformer.from_crs("EPSG:6933", "EPSG:4326", always_xy=True).transform
@@ -262,6 +263,38 @@ def _comparison(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _precision_reduced_geometry(geometry: dict[str, Any], grid_size_m: float) -> dict[str, Any]:
+    """Snap projected coordinates to a metric precision grid, retaining valid topology."""
+    original = shape(geometry)
+    if original.is_empty or not original.is_valid or original.geom_type not in {"Polygon", "MultiPolygon"}:
+        raise ValueError("event geometry is empty, invalid or not polygonal")
+    projected = shapely_transform(original, TO_METRES, interleaved=False)
+    reduced = set_precision(projected, grid_size_m, mode="valid_output")
+    if reduced.is_empty or not reduced.is_valid or reduced.geom_type not in {"Polygon", "MultiPolygon"}:
+        raise ValueError("precision reduction did not produce a valid polygon")
+    result = shapely_transform(reduced, TO_WGS84, interleaved=False)
+    if result.is_empty or not result.is_valid:
+        raise ValueError("transformed precision-reduced geometry is invalid")
+    return mapping(result)
+
+
+def _precision_grid_calibration(geometry: dict[str, Any]) -> list[dict[str, Any]]:
+    """Measure metric precision-grid candidates locally; never send them to STAC."""
+    rows = []
+    for grid_size in PRECISION_GRID_SIZES_M:
+        try:
+            candidate = _precision_reduced_geometry(geometry, grid_size)
+            rows.append({
+                "grid_size_m": grid_size,
+                "valid_polygon": True,
+                "geometry_coordinate_count": _coordinate_count(candidate),
+                "area_preservation": _area_preservation(geometry, candidate),
+            })
+        except (TypeError, ValueError):
+            rows.append({"grid_size_m": grid_size, "valid_polygon": False})
+    return rows
+
+
 def _simplification_calibration(geometry: dict[str, Any]) -> list[dict[str, Any]]:
     """Measure fine-tolerance candidates locally; never send them to STAC."""
     rows = []
@@ -395,6 +428,7 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
         },
         "positive_control_comparison": _comparison(positive_rows),
         "simplification_calibration": _simplification_calibration(target["intersects"]),
+        "precision_grid_calibration": _precision_grid_calibration(target["intersects"]),
         "size_series": size_series,
         "diagnostics": diagnostics,
         "interpretation_note": "complete means all bounded attempts were recorded, not that every STAC query succeeded",
