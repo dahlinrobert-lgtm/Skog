@@ -56,6 +56,7 @@ Följande regler kvarstår:
 
 ## Planerad read-only-paritetsdiagnostik
 
+PR: [#1263](https://github.com/dahlinrobert-lgtm/Skog/pull/1263)  
 Workflow: `.github/workflows/skogsstyrelsen-planned-zip-rest-parity.yml`  
 Script: `scripts/probe_skogsstyrelsen_planned_zip_rest_parity.py`
 

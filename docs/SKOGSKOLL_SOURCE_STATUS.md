@@ -9,7 +9,13 @@ Post-merge:
 
 Regional körning #781 återställde historiken (52 filer; 445 completed-delta/458 snapshots och 444 planned-delta/459 snapshots), men monitorsteget föll innan data byggdes. Efterföljande webbdata-, snapshot-, register-, analys- och persistenssteg hoppades över. Inga borttagningar eller nya källhändelser får härledas ur körningen. Ingen ny historik- eller kundskrivning gjordes efter felet.
 
-Nästa steg: merge dokumentationsuppdateringen i PR #1262. Håll regional omkörning separat och fail-closed; ingen timeout-/retry-ändring innan ny evidens. Sentinel metadata-only-körning kräver separat manuell dispatch med `confirm_metadata_only=true`.
+Senaste uppföljning 2026-12-11:
+- PR #1262 är mergad i `main` via `04d44e061f595e1f3f4124d5f922306c1723c100`.
+- Sentinel STAC geographic size series [#26](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48830337677): `completed/success`. ID-fri positiv kontroll matchade referensitemet i både GET och POST; den stora händelsepolygonen fungerar fortfarande inte tillförlitligt. Se `docs/SKOGSKOLL_DATA_OVERVIEW.md` och den kommande read-only-källutredningen.
+- Regional monitor [#781](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808173), attempt 2: `completed/failure`, samma 45 s `ConnectTimeoutError` mot Skogsstyrelsens Query-endpoint. Historikåterställning lyckades; monitor-, snapshot-, register-, analys-, persistens- och PR-steg stoppades/skipades. Inga borttagningar får härledas.
+- ZIP-kandidatens URL och schema är ännu inte verifierade; den är under separat read-only-paritetsdiagnostik. Produktionskälla, historik och kundflöden är oförändrade.
+
+Nästa steg: slutför PR:n för read-only ZIP/REST-paritet, kör endast dess manuella diagnostik efter merge och granska artifacten. Håll produktionsmonitorn fail-closed; ingen timeout-/retry- eller endpointändring innan käll-/nätverksorsaken är bättre avgränsad.
 
 ## 2026-12-11 – Sentinel geografisk kontroll och förenklingskalibrering: PR #1261 mergad
 
