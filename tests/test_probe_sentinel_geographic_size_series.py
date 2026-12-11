@@ -8,7 +8,7 @@ from shapely.geometry import mapping
 from shapely.geometry import Polygon
 
 from scripts.probe_sentinel_geographic_size_series import (
-    CALIBRATION_TOLERANCES_M, COLLECTION, REQUEST_BUDGET, run_size_series,
+    CALIBRATION_TOLERANCES_M, COLLECTION, PRECISION_GRID_SIZES_M, REQUEST_BUDGET, run_size_series,
 )
 
 BASE = "https://stac.opensearch.dataspace.copernicus.eu/v1"
@@ -166,6 +166,12 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertTrue(all(row["valid_polygon"] for row in report["simplification_calibration"]))
         self.assertTrue(all(row["area_preservation"]["candidate_area_m2"] > 0
                             for row in report["simplification_calibration"]))
+        self.assertEqual(len(report["precision_grid_calibration"]), len(PRECISION_GRID_SIZES_M))
+        self.assertEqual([row["grid_size_m"] for row in report["precision_grid_calibration"]],
+                         list(PRECISION_GRID_SIZES_M))
+        self.assertTrue(all(row["valid_polygon"] for row in report["precision_grid_calibration"]))
+        self.assertTrue(all(row["area_preservation"]["candidate_area_m2"] > 0
+                            for row in report["precision_grid_calibration"]))
         self.assertEqual(len(client.calls), 13)  # 2 preflight + 1 ID lookup + 10 paired searches
         search_calls = client.calls[5:]
         for offset in range(0, len(search_calls), 2):
