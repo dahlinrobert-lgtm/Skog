@@ -6443,4 +6443,4 @@ Read-only-diagnostik [run #3](https://github.com/dahlinrobert-lgtm/alg-grasmyr/a
 
 Den tidigare statiska analysen som pekade ut fem ID:n med saknad matchning var inte samma sak som liveurvalet. Run #3 är auktoritativ för det faktiska avgränsade urvalet och visar 30/30. Den säger inget om full nationell identitetstäckning eller orsaken till daily run #44:s 1 860 kontra 1 857.
 
-Nästa robusthetsförbättring är granskad aliaslivscykel. Alg-grasmyr PR [#101](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/101) är öppen och CI körs. Den föreslår alias endast efter explicit approval, exakt en fingerprintmatch och evidens-/godkännandereferens. Inga befintliga identiteter eller aliases har ändrats.
+Alg-grasmyr PR [#101](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/101) är mergad via c125b5d070b6c5547970e96eb10df04edf67a697. Aliaslivscykeln kräver explicit godkännande, exakt en fingerprintmatch och evidens-/godkännandereferens. Inga befintliga identiteter eller aliases har ändrats. Post-merge snapshotvalidering och Pages build pågår.
