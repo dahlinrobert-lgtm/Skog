@@ -6406,3 +6406,14 @@ Daily run #44:s live crawl gav 3 717 observationer, 1 860 unika portal-ID:n, 92 
 Registry v2 behåller 30 befintliga `area_uid`/`area_key`, tilldelar permanent numeriskt `area_id` och reserverar `0` endast för saknade attribut. `0` är aldrig områdesidentitet. Fingerprint baserat på county + official display ID, eller fallback county + area type + observed area name, kan föreslå granskningskandidater men får inte automatiskt slå ihop eller tilldela identiteter.
 
 Read-only diagnostik PR #95 i alg-grasmyr är mergad. Nästa artifact ska innehålla färsk current/historical-katalog och jämförelse för 719375. Fram till dess förblir identiteten olöst och daily pilotens strikta spärr ska bevaras.
+
+
+## 2026-12-11 – Färsk Älgdata-katalog från diagnostik run #1
+
+Artifact [16504161529](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48752143205/artifacts/16504161529) innehåller en ny selector-katalog för sex pilotlän. Den omfattar 3 714 observationer och 1 857 unika portal-ID:n: 1 857 current och 1 857 historical. De sex länen har 12 län/boundary-mode-kombinationer och de kontrollerade kärnfälten (county, AFO, boundary_mode, from_year, to_year, area_portal_id, area_display_id, area_name) saknar tomma värden. Portal-ID 719375 saknas i denna katalog.
+
+Diagnostikrapporten skapades inte i run #1 eftersom CLI-importen misslyckades (`ModuleNotFoundError: No module named 'scripts'`). Katalogartifacten är ändå tillgänglig. Fix PR [#96](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/96) är mergad: repo-root läggs till i importvägen, workflow kör CLI:t som modul och frånvarande ID redovisas som ett normalt diagnostikresultat. PR-CI passerade 46 tester.
+
+Jämförelse med daily run #44 visar att #44 rapporterade 1 860 unika portal-ID:n, tre fler än den nya crawlens 1 857. Run #44:s färska katalog saknas i dess artifact och skillnaden är ännu inte förklarad. Det går därför inte att avgöra om 719375 är ett transient selectorresultat, en källaidentitet som inte längre visas eller en annan observation.
+
+Nästa steg är en ny manuell read-only-diagnostik efter fixen, följt av jämförelse av aktuell/historisk katalog och utredning av de tre ID-skillnaderna. Inga identiteter tilldelas automatiskt och ingen historik skrivs.
