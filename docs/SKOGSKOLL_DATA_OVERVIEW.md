@@ -1,3 +1,15 @@
+## 2026-12-11 – Read-only nätverksdiagnostik för Skogsstyrelsen
+
+Efter att REST och ZIP båda fick timeout från GitHub-runnern införs en separat diagnostik som inte läser eller lagrar avverkningsobjekt.
+
+Den testar system-DNS, DNS-over-HTTPS via två publika resolvers, TCP/TLS med certifikatverifiering, HTTP mot REST service metadata och en Range-begäran mot ZIP-sökvägen. Samma skript ska köras från GitHub Actions och en oberoende lokal miljö för att jämföra nätverksvägar.
+
+ZIP Range-proben läser högst 4 KiB till minnet och sparar inte innehållet; ingen full ZIP hämtas. Rapporten innehåller endast anslutningsstatus, felkategori, resolveradresser, TLS-metadata och HTTP-headers/status. Inga featuredata, ObjectID:n, geometrier, snapshots eller kunddata hanteras.
+
+Denna diagnostik kan lokalisera vilket lager som fallerar men verifierar inte GeoPackage-innehåll eller dataparitet. Inga produktionsändringar följer automatiskt av en lyckad nätverkskontroll.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen ZIP/REST read-only-diagnostik #2
 
 Manuell workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248) avslutades `completed/success`. Båda jobben passerade: offline unit tests samt livejobbets rapport-/säkerhetsvalidering. Detta innebär inte att källjämförelsen lyckades.

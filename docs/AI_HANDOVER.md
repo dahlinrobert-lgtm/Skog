@@ -1,3 +1,14 @@
+## 2026-12-11 – Nästa steg: read-only DNS/TLS/HTTP-diagnostik
+
+- PR #1265 är mergad via `05d349f117437526268a363f7dd782d0ba2970d3`.
+- Ny separat implementation byggs på branch `diag/skogsstyrelsen-network-reachability-20261211`: `scripts/probe_skogsstyrelsen_network_reachability.py`, offline-tester och manuellt GitHub Actions-workflow.
+- Samma skript ska köras dels från GitHub Actions, dels från användarens Windows-arbetsstation eller annan oberoende nätverksmiljö. Rapportjämförelsen skiljer runnerns väg från lokal resolver/nätverksväg.
+- Diagnostiken testar system-DNS, Cloudflare/Google DNS-over-HTTPS, TCP/TLS med certifikatverifiering, REST service metadata och en HTTP Range-begäran på ZIP-sökvägen. ZIP-payload hämtas inte; högst 4 KiB HTTP-svarssample läses i minnet och sparas inte.
+- Endast sanerade statusar, felkategorier, resolver-IP-adresser, TLS-version/cipher/certifikatfingeravtryck och HTTP-metadata skrivs. Inga svarskroppar, källdata, ObjectID:n, snapshots, Azure-/databas-/kundskrivningar eller aviseringar.
+- **Nästa steg:** granska och mergea nätverksdiagnostik-PR:n; kör sedan workflow manuellt med `confirm_read_only=true`. Kör därefter samma skript lokalt och jämför de två JSON-rapporterna. Ändra inte produktionsendpoint, timeout/retry eller historik före den jämförelsen.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen ZIP/REST read-only-körning #2
 
 - Workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248) avslutades `completed/success`. `offline-tests` och `live-source-comparison`-jobbets rapport-/säkerhetsvalidering passerade.
