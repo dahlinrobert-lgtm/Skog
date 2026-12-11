@@ -3149,3 +3149,12 @@ En statisk reproduktion av daily pilotens urvalsfunktion mot den commit:ade kata
 Alg-grasmyr PR [#99](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/99) är mergad. Den utökar read-only diagnostiken så att den återanvänder den faktiska `select_candidates`-funktionen och granskar hela dagliga urvalet, inklusive exakt portal-ID, county/display/key-kontroll och fingerprint-kandidater. 719375 undersöks parallellt. Fingerprintmatchningar kräver manuell granskning; ingen automatisk tilldelning/merge sker. PR-CI passerade; post-merge-kontroller är startade.
 
 **Status:** daily workflow är fortfarande fail-closed. Nästa manuella diagnostikkörning på main ska granska färsk katalog och hela 30-områdesurvalet. Ingen registryändring eller snapshotarkivering innan alla valda områden har säker identitetsmatchning.
+
+
+## 2026-12-11 – Sentinel STAC geografisk storleksserie: PR #1274 mergad
+
+PR [#1274](https://github.com/dahlinrobert-lgtm/Skog/pull/1274) är mergad via `961c2c2fae2913035046d799c45c7a76387b8744`. Den metadata-only-geometriserien omfattar nu original, Douglas–Peucker 100/500/2 000/2 m samt precision-grid 1 m, alla jämförda via GET och POST med samma query scope och limit. Requestbudget: högst 15 Item Search-försök. Offline-regressionstester och ordinarie PR-test passerade (PR-head run [48874501082](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48874501082), [48874501136](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48874501136)).
+
+Post-merge Snapshot storage, Regional forest-change monitoring validation och Pages build startade på merge-committen och var ännu in_progress vid senaste kontroll ([48874986119](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48874986119), [48874985982](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48874985982), [48874983113](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48874983113)).
+
+**Live-status:** ingen livegeometrivalidering mot CDSE har ännu körts efter PR #1274. Workflowet `.github/workflows/sentinel-stac-geographic-size-series.yml` kräver manuell dispatch från `main` med `confirm_metadata_only=true`. Sessionens GitHub-integration saknar workflow-dispatch, så dispatch måste göras i GitHub Actions UI. Bedöm svaren per GET/POST och geometri; positiv kontroll måste vara verifierad. `complete` är inte lika med lyckad STAC-matchning. Alla transportfel, trunkeringar och ofullständiga svar är inkonklusiva. Ingen geometrimetod får väljas för produktion enbart på lokal kalibrering eller HTTP-status.
