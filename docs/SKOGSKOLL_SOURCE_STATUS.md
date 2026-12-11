@@ -1,3 +1,21 @@
+## 2026-12-11 – Skogsstyrelsen GitHub-egress jämförd; lokal egress behöver kompletteras
+
+Den manuella read-only-nätverksproben [#12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512) kördes efter merge av PR #1271. Både offline-tester och båda live-jobben avslutades tekniskt med success, men detta betyder endast att rapporterna validerades och laddades upp – inte att Skogsstyrelsens tjänst var åtkomlig.
+
+- GitHub Actions Ubuntu, kontrollerad 2026-12-11 20:45:30 UTC: två reflektorer (ipify och Amazon checkip) rapporterade samma publika egress-IP `13.87.216.125`. DNS via systemresolver, Cloudflare DoH och Google DoH gav `193.183.24.47`. TLS gav `connect_or_handshake_timeout`; REST och ZIP Range gav `connect_timeout`.
+- GitHub Actions Windows, kontrollerad 2026-12-11 20:45:31 UTC: båda reflektorerna rapporterade `172.206.23.55`. Samma DNS-resultat `193.183.24.47`; TLS gav `connect_or_handshake_timeout`; REST och ZIP Range gav `connect_timeout`.
+- Sanerade artifacts: Ubuntu [16566409185](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512/artifacts/16566409185), Windows [16568385413](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512/artifacts/16568385413).
+- Den tidigare lokala Windows PowerShell 5.1-proben 2026-12-11 19:46:54 UTC nådde TLS 1.2, REST HTTP 200 och ZIP Range HTTP 206 (endast byte 0 lästes). Den rapporten kördes innan egress-IP-delen fanns med; lokal publik egress-IP är därför **inte uppmätt/verifierad** och får inte gissas.
+- Egress-IP från reflektorer är observerade utgående adresser vid just den körningen, inte en garanti om fasta runneradresser. De kan variera mellan körningar och ska inte ensamma användas som permanent allowlistunderlag.
+
+Tolkning: två olika GitHub-hosted runnerplattformar kunde inte etablera anslutning, medan den tidigare lokala Windows-miljön kunde det. DNS-resultaten var identiska. Detta stärker hypotesen om en skillnad i nätverksväg eller filtrering för GitHub-hosted runners, men fastställer inte om blockeringen sker hos Skogsstyrelsen, en mellanliggande operatör eller på annan del av vägen.
+
+**Nästa steg:** kör samma befintliga probe lokalt från Windows efter att PR #1270/1271 finns på aktuell checkout, med `--environment-label windows-local-egress --output skogsstyrelsen-network-reachability-windows-local.json`. Jämför de två reflektorresultaten med GitHub-adresserna ovan. Skicka därefter en saklig förfrågan till Skogsstyrelsens drift-/nätverksägare om kontroll av loggar och eventuell filtrering för destination `geodpags.skogsstyrelsen.se` / `193.183.24.47:443` och de två observerade källadresserna. Be dem även ange om GitHub-hosted runnertrafik omfattas av generella begränsningar och vilken process som gäller för eventuell tillåten åtkomst. Gör ingen allowliständring utifrån dessa två enstaka IP-observationer utan bekräftelse av ägarskap, stabilitet och officiella adressintervall.
+
+Produktionsmonitorn ska fortsatt vara oförändrad och fail-closed. Ingen ny monitoromkörning, timeout-/retryändring, endpointändring, ZIP-fallback, snapshot-/arkivskrivning eller kundpublicering har gjorts. Ny GitHub-livekontroll väntar tills nätverksägaren har granskat frågan och vi har en verifierad hypotes att pröva.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen egress-IP-diagnostik PR #1270 mergad och runnerjämförelse PR #1271
 
 PR [#1270](https://github.com/dahlinrobert-lgtm/Skog/pull/1270) är mergad. Den manuella read-only-proben observerar publik egress via två reflektortjänster (ipify och Amazon checkip), läser högst 256 bytes per reflektorsvar och sparar endast validerad IP/status. Två lika adresser ger `matched`; ett ensamt svar ger `partial`; olika adresser ger `provider_mismatch`. Partiella eller motstridiga svar är inkonklusiva och får inte användas som allowlistbeslut.
