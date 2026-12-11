@@ -1,3 +1,11 @@
+## 2026-12-10 – Sentinel STAC geografisk kontroll och storleksserie: PR #1249 mergad
+
+PR [#1249](https://github.com/dahlinrobert-lgtm/Skog/pull/1249) är mergad i `main` via `811d2fbb4f7094d7e8aa15d7a146a79c2111f075`. Den nya metadata-only-diagnostiken kombinerar exakt ID + känd footprint som positiv kontroll med originalgeometri och tre förenklingar (100, 500 och 2 000 m), var och en via GET och POST. Max 11 Item Search-försök. Inga råa bodies, item-ID eller eventgeometrier ska sparas; inga assets/raster/quicklooks, pagination, arkivändringar, Azure-writes eller kundpubliceringar.
+
+Post-merge Snapshot storage [#1104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734534), Customer UI [#1520](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734541) och regional validering [#779](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734598) var vid dokumentationstillfället fortfarande pågående. Live-diagnostiken är inte körd; den kräver manuell workflow-dispatch med `confirm_metadata_only=true` efter gröna post-merge-kontroller.
+
+---
+
 ## 2026-12-10 – Sentinel STAC exakt positiv kontroll och geometrisk storleksserie
 
 Ny metadata-only-diagnostik på separat PR-branch. Den kombinerar exakt ID-filter med känd item-footprint i GET och POST och testar sedan samma sample-index-6-geometri i originalform samt tre oberoende förenklingar (100/500/2 000 m). Samma collection, datumintervall, fälturval och `limit=1` används för varje metodpar. GET- och POST-storlekar redovisas separat.
