@@ -2,7 +2,7 @@
 
 PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) föreslår en korrigering av den ID-fria positiva kontrollen: använd `limit=50` i stället för 1 och klassificera resultat som inkonklusivt när nästa-sida finns men referensitemet saknas i första sidan. Item-ID, datetime och footprint jämförs endast i minnet. Ingen pagination tillåts. Övriga frågor har fortsatt `limit=1` och total Item Search-budget är fortsatt högst 11.
 
-Samma PR lägger till lokal geometri-/arealkalibrering för toleranser 0,1, 0,5, 1, 2, 5, 10, 25 och 50 m. Dessa kandidater skickas inte till STAC. De befintliga livefrågorna vid 100/500/2 000 m finns kvar för jämförbarhet. PR-CI ska verifieras före merge; ny livekörning kräver separat manuell dispatch med metadata-only-bekräftelse. Ingen produktionskod eller kundpublicering ändras.
+Samma PR lägger till lokal geometri-/arealkalibrering för Douglas–Peucker-toleranser 0,1–50 m och jämför med precision-grid-reduktion (`shapely.set_precision`) vid 0,01–1 m. Kandidaterna skickas inte till STAC. De befintliga livefrågorna vid 100/500/2 000 m finns kvar för jämförbarhet. PR-CI ska verifieras före merge; ny livekörning kräver separat manuell dispatch med metadata-only-bekräftelse. Ingen produktionskod eller kundpublicering ändras.
 
 ## 2026-12-11 – Sentinel STAC live-diagnostik #12: metadata-only resultat
 
