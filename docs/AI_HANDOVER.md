@@ -1,3 +1,16 @@
+## 2026-12-11 – Sentinel uppföljningsdiagnostik: PR #1261 mergad och efterkontroller
+
+- PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är mergad till `main` via merge-commit [`6cb26b5ffa71381d4477d6147d35eb81082a0408`](https://github.com/dahlinrobert-lgtm/Skog/commit/6cb26b5ffa71381d4477d6147d35eb81082a0408) den 11 december 2026.
+- Den ID-fria positiva kontrollen använder `limit=50` för GET/POST och verifierar lokalt referens-ID, acquisition datetime och topologisk footprintlikhet. Om referensitemet saknas på första sidan samtidigt som `rel=next` finns klassificeras utfallet som `inconclusive_truncated`; ingen pagination följs. Övriga Item Search-frågor behåller `limit=1`; maxbudgeten är 11 försök.
+- Lokal Douglas–Peucker-kalibrering testar 0,1/0,5/1/2/5/10/25/50 m. Precision-grid-reduktion (`shapely.set_precision`) i EPSG:6933 jämför 0,01/0,05/0,1/0,25/0,5/1 m. Båda rapporterar giltighet, koordinatantal, areakvot, signerad areaförändring och symmetrisk differens. Kalibreringsgeometrier skickas inte till STAC; ingen metod eller tolerans godkänns automatiskt.
+- Post-merge Customer UI tests [#1557](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808274) avslutades `completed/success`; Snapshot storage tests [#1120](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808341) avslutades också `completed/success`.
+- Regional forest-change monitoring validation [#781](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808173) avslutades `completed/failure`. Endast jobbet `monitor` fallerade i `python scripts/monitor.py` (rad 201) när Skogsstyrelsens ArcGIS-värd `geodpags.skogsstyrelsen.se` inte kunde nås: `ConnectTimeoutError`, anslutningstimeout 45 sekunder, endpoint `GeodataportalVisaAvverkningsanmalan/MapServer/0/query`. Felet uppstod innan monitorresultat byggdes och är förenligt med käll-/nätverksanslutningsproblem; grundorsaken är inte fastställd. Ingen evidens pekar på Sentinel-ändringen som orsak.
+- Historikåterställningen före felet lyckades: 52 snapshotfiler kopierades; 445 completed-delta och 444 planned-delta återställdes (458 respektive 459 snapshotposter). Webbdataset, snapshots, register, analys, historikpersistens och snapshot-PR hoppades över efter monitorfelet. Körningen får inte användas för att dra slutsatser om borttagningar eller källförändringar.
+- Ingen ny datainsamling, snapshotpersistens eller kundpublicering slutfördes i #781. Ingen produktionskod eller historik ändrades av denna diagnostik.
+- **Nästa steg:** uppdatera/merge dokumentations-PR [#1262](https://github.com/dahlinrobert-lgtm/Skog/pull/1262). Därefter kör en separat manuellt bekräftad metadata-only-körning av `.github/workflows/sentinel-stac-geographic-size-series.yml` med `confirm_metadata_only=true`. Regional monitor ska få en separat kontrollerad omkörning efter bedömning av källtillgänglighet; ändra inte timeout/retry innan felet verifierats ytterligare. Bevara fail-closed och historikskydd.
+
+---
+
 ## 2026-12-11 – Sentinel uppföljningsdiagnostik: PR #1261 mergad
 
 - PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är mergad till `main` via merge-commit [`6cb26b5ffa71381d4477d6147d35eb81082a0408`](https://github.com/dahlinrobert-lgtm/Skog/commit/6cb26b5ffa71381d4477d6147d35eb81082a0408) kl. 17:36 CET den 11 december 2026.
