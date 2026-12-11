@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-06T13:35:05.303089+00:00",
+  "observed_at": "2026-12-11T20:58:27.908731+00:00",
   "diary": "Alla län",
   "counties": [
     "Länsstyrelsen i Blekinge län",
@@ -30,28 +30,28 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 132
+      "unique_records": 138
     },
     {
       "county": "Länsstyrelsen i Dalarnas län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 150
+      "unique_records": 157
     },
     {
       "county": "Länsstyrelsen i Gotlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 30
+      "unique_records": 29
     },
     {
       "county": "Länsstyrelsen i Gävleborgs län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 135
+      "unique_records": 143
     },
     {
       "county": "Länsstyrelsen i Hallands län",
@@ -65,112 +65,112 @@
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 101
+      "unique_records": 110
     },
     {
       "county": "Länsstyrelsen i Jönköpings län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 180
+      "unique_records": 198
     },
     {
       "county": "Länsstyrelsen i Kalmar län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 191
+      "unique_records": 190
     },
     {
       "county": "Länsstyrelsen i Kronobergs län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 125
+      "unique_records": 134
     },
     {
       "county": "Länsstyrelsen i Norrbottens län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 190
+      "unique_records": 235
     },
     {
       "county": "Länsstyrelsen i Skåne län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 245
+      "unique_records": 247
     },
     {
       "county": "Länsstyrelsen i Stockholms län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 307
+      "unique_records": 304
     },
     {
       "county": "Länsstyrelsen i Södermanlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 177
+      "unique_records": 193
     },
     {
       "county": "Länsstyrelsen i Uppsala län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 70
+      "unique_records": 84
     },
     {
       "county": "Länsstyrelsen i Värmlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 134
+      "unique_records": 142
     },
     {
       "county": "Länsstyrelsen i Västerbottens län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 136
+      "unique_records": 155
     },
     {
       "county": "Länsstyrelsen i Västernorrlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 142
+      "unique_records": 150
     },
     {
       "county": "Länsstyrelsen i Västmanlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 76
+      "unique_records": 73
     },
     {
       "county": "Länsstyrelsen i Västra Götalands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 568
+      "unique_records": 569
     },
     {
       "county": "Länsstyrelsen i Örebro län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 92
+      "unique_records": 95
     },
     {
       "county": "Länsstyrelsen i Östergötlands län",
       "query_count": 2,
       "successful_queries": 2,
       "failed_queries": 0,
-      "unique_records": 145
+      "unique_records": 163
     }
   ],
   "query_count": 42,
@@ -180,18 +180,18 @@
     "vattenverksamhet"
   ],
   "request_ok": true,
-  "extracted_count": 3402,
-  "reported_total_results": 3402,
+  "extracted_count": 3585,
+  "reported_total_results": 3585,
   "total_reconciled": true,
   "pagination": {
-    "pages_read": 96,
+    "pages_read": 97,
     "has_next_page": false
   },
-  "state_record_count_before": 4118,
-  "state_record_count_after": 4123,
-  "first_seen_events": 5,
-  "changed_events": 2,
-  "observation_events": 3395,
+  "state_record_count_before": 4123,
+  "state_record_count_after": 4191,
+  "first_seen_events": 68,
+  "changed_events": 118,
+  "observation_events": 3399,
   "invalid_or_duplicate_records": 0,
   "absent_ids_interpreted_as_removed": false,
   "note": "Records absent from a search are not marked removed: they may not match the current search phrase or may be outside the source's current result window."
