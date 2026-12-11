@@ -61,6 +61,16 @@ class SanitizedHttpProbeTests(unittest.TestCase):
         self.assertEqual(result["error_category"], "dns_resolution_error")
         self.assertNotIn("Temporary failure", str(result))
 
+    def test_unknown_os_error_does_not_expose_exception_text(self):
+        with patch(
+            "scripts.probe_skogsstyrelsen_network_reachability.socket.getaddrinfo",
+            side_effect=OSError("private resolver detail"),
+        ):
+            result = system_dns_lookup()
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["error_category"], "unexpected_error")
+        self.assertNotIn("private resolver detail", str(result))
+
 
 if __name__ == "__main__":
     unittest.main()

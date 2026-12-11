@@ -1,15 +1,3 @@
-## 2026-12-11 – Read-only DNS/TLS/HTTP-diagnostik under införande
-
-Efter ZIP/REST-körning #2 (båda vägar `connection_or_read_timeout`, `comparison=inconclusive`) byggs en separat reachability-diagnostik på branch `diag/skogsstyrelsen-network-reachability-20261211`.
-
-Diagnostiken ska separera system-DNS från två DNS-over-HTTPS-resolvers, TCP/TLS-handshake med normal certifikatverifiering, HTTP GET av REST service metadata samt begränsad HTTP Range-kontroll av ZIP-sökvägen. Samma skript körs från GitHub Actions och från en oberoende lokal nätverksmiljö. ZIP-filen laddas inte ned.
-
-Resultatet ska tolkas per lager. DNS-success bevisar inte TCP/TLS/HTTP; TLS-success bevisar inte applikationssvar; HTTP-status/headers bevisar inte ZIP-innehåll eller REST/ZIP-paritet. Om GitHub misslyckas men lokal körning fungerar talar det för en runner-specifik nätverksväg, men är inte ensam grund för produktionsändring.
-
-Produktionsmonitor, endpoint, timeout/retry, snapshots och historik lämnas oförändrade tills DNS/TLS/HTTP-resultaten har jämförts.
-
----
-
 ## 2026-12-11 – Skogsstyrelsen ZIP/REST-körning #2
 
 Workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248) avslutades `completed/success`; offline-tester och livejobbets artifact-/säkerhetsvalidering passerade. Den sanerade artifacten [16551325872](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248/artifacts/16551325872) visar däremot `status=partial`: REST `failed`, ZIP `failed`, båda med `connection_or_read_timeout`; jämförelsen är `inconclusive`.

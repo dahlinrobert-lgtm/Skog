@@ -65,6 +65,21 @@ def classify_exception(exc: BaseException) -> str:
         return "connection_error"
     if isinstance(exc, (socket.gaierror,)):
         return "dns_resolution_error"
+    if isinstance(exc, OSError):
+        # getaddrinfo may raise a plain OSError in mocked/platform-specific environments.
+        message = str(exc).lower()
+        if any(term in message for term in (
+            "name or service not known",
+            "temporary failure in name resolution",
+            "name resolution",
+            "getaddrinfo failed",
+            "nodename nor servname",
+        )):
+            return "dns_resolution_error"
+        if "connection refused" in message:
+            return "connection_refused"
+        if "network is unreachable" in message or "no route to host" in message:
+            return "network_unreachable"
     if isinstance(exc, (socket.timeout, TimeoutError)):
         return "connect_or_handshake_timeout"
     if isinstance(exc, ssl.SSLError):
