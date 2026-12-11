@@ -8,8 +8,9 @@ Denna uppföljning korrigerar den positiva footprint-kontrollen i den tidigare G
 
 1. Hämta ett känt Sentinel-2 L2A-item via exakt ID-filter.
 2. Läs dess footprint och acquisition-datetime i minnet.
-3. Skicka footprinten som `intersects` via GET och POST med collection, tidsintervall ±1 sekund, `limit=1` och samma fälturval – utan `ids` i vare sig query-parametrar eller POST-body.
-4. Rapportera separat om varje metod returnerar just det kända item-ID:t. ID:t används endast lokalt för verifiering och sparas inte i rapporten.
+3. Skicka footprinten som `intersects` via GET och POST med collection, tidsintervall ±1 sekund och samma fälturval – utan `ids` i vare sig query-parametrar eller POST-body. Denna kontroll använder `limit=50` för att undvika att en enda godtycklig första träff döljer referensscenen.
+4. Rapportera om varje metod returnerar just det kända item-ID:t, om itemets `datetime` stämmer med ID-uppslaget och om dess geometri är topologiskt likvärdig med den kända footprinten. ID och geometri används endast lokalt och sparas inte i rapporten.
+5. Om referensscenen inte finns bland de 50 returnerade posterna och svaret har en `rel=next`-länk klassificeras kontrollen som `inconclusive_truncated`. Ingen pagination följs. Endast när svaret saknar nästa-länk kan frånvaro klassificeras som `not_found_complete`.
 
 Om ID-lookup inte fungerar eller footprinten saknas körs inga efterföljande geografiska tester. Om exakt ID inte återkommer i båda ID-fria footprint-svaren är den geografiska positiva kontrollen underkänd/inkonklusiv.
 
@@ -23,6 +24,8 @@ Samma ursprungliga sample-index 6, collection, datumintervall, fälturval och `l
 
 Varje förenklad variant skapas oberoende från originalgeometrin, i EPSG:6933 med `preserve_topology=true`, och transformeras tillbaka till WGS84. Varje variant skickas via både GET och POST med identisk semantik. Rapporten innehåller koordinatantal, kodad URL-längd, JSON-body-byte, svarsklassificering, feature count, SHA-256 samt arealbevaring i EPSG:6933: originalarea, kandidatarea, areakvot, procentuell areaförändring och symmetrisk differens i procent av originalarean. Inga koordinater eller råa URL-/body-värden sparas.
 
+Utöver de tre historiska livevarianterna görs en separat lokal kalibrering från originalgeometrin med toleranserna 0,1, 0,5, 1, 2, 5, 10, 25 och 50 m. Kalibreringen beräknar endast giltighet, koordinatantal och areal-/symmetrisk-differensmått. Dessa kandidater skickas inte till STAC och ger därför inga extra nätverksanrop. Ingen tolerans godkänns automatiskt; resultatet är underlag för nästa bedömning.
+
 ## C. Arealbevaring
 
 Alla arealer beräknas efter projektion till EPSG:6933. `area_ratio` är kandidatens area dividerad med originalarean. `area_change_percent` redovisar signerad areaförändring. `symmetric_difference_percent` redovisar hur stor del av originalarean som skiljer sig geometriskt; detta fångar även förskjutningar där arean i sig är nästan oförändrad. Måtten är diagnostik, inte automatiska godkännandegränser.
@@ -30,7 +33,9 @@ Alla arealer beräknas efter projektion till EPSG:6933. `area_ratio` är kandida
 ## Tolkning
 
 - Positiv kontroll godkänd via båda metoderna: footprint + datumfilter utan ID-filter returnerar det kända itemet. Detta är geografisk evidens för just den kända scenen, inte nationell täckningsverifiering.
-- Positiv kontroll underkänd: stoppa tolkningen av storleksserien som ett validerat metodparitetstest; undersök först ID-/filtersemantiken.
+- Positiv kontroll `inconclusive_truncated`: referensitemet saknas i första sidan men resultatmängden fortsätter; ingen slutsats om frånvaro får dras utan pagination, och pagination är avsiktligt avstängd.
+- Positiv kontroll `not_found_complete`: hela den begränsade resultatmängden saknar referensitemet; undersök datum-/geometrisemantik och katalogbeteende vidare.
+- Positiv kontroll `matched`: referens-ID, datetime och footprint stämmer; detta är en positiv kontroll för just den kända scenen, inte nationell täckningsverifiering.
 - Original misslyckas men en förenklad variant fungerar: evidens för att queryns geometriska komplexitet/storlek påverkar utfallet. Det identifierar inte ensamt om gränsen ligger i klient, gateway eller backend.
 - GET misslyckas medan POST fungerar för samma variant: metod-/URL-transportskillnad är sannolik.
 - Båda misslyckas på alla nivåer: stor geometri är inte tillräcklig för att förklara felet; undersök Search-svarsväg och mindre query-delar separat.
@@ -41,7 +46,7 @@ Alla arealer beräknas efter projektion till EPSG:6933. `area_ratio` är kandida
 
 - Högst 11 Item Search-försök: 1 exakt ID-lookup, 2 ID-fria geografiska footprint-kontroller och 8 försök för fyra geometrier × GET/POST.
 - Katalog-/collection-preflight tillkommer; dessa är inte Item Search.
-- `limit=1` på samtliga Item Search-anrop. Ingen pagination eller redirect följs.
+- `limit=50` endast för de två ID-fria positiva kontrollfrågorna; `limit=1` för övriga Item Search-anrop. Högst 50 metadatafeatures behandlas per positiv kontroll. Ingen pagination eller redirect följs.
 - Endast metadata. Inga assets, raster, quicklooks eller pixlar.
 - Item-ID, geometrier och request-/response bodies används endast i minnet.
 - Artifact innehåller endast sanerade statusar, antal, byte, parameternamn och hashvärden.
