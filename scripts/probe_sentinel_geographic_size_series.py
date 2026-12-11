@@ -65,6 +65,24 @@ def _simplified_geometry(geometry: dict[str, Any], tolerance_m: float) -> dict[s
     return mapping(result)
 
 
+def _area_preservation(original_geometry: dict[str, Any], candidate_geometry: dict[str, Any]) -> dict[str, float]:
+    """Return projected area and shape-change metrics without persisting coordinates."""
+    original = shapely_transform(shape(original_geometry), TO_METRES, interleaved=False)
+    candidate = shapely_transform(shape(candidate_geometry), TO_METRES, interleaved=False)
+    original_area = float(original.area)
+    candidate_area = float(candidate.area)
+    if original_area <= 0 or candidate_area <= 0:
+        raise ValueError("geometry area must be positive")
+    symmetric_difference_area = float(original.symmetric_difference(candidate).area)
+    return {
+        "original_area_m2": round(original_area, 3),
+        "candidate_area_m2": round(candidate_area, 3),
+        "area_ratio": round(candidate_area / original_area, 8),
+        "area_change_percent": round((candidate_area - original_area) / original_area * 100.0, 6),
+        "symmetric_difference_percent": round(symmetric_difference_area / original_area * 100.0, 6),
+    }
+
+
 def _get_params(query: dict[str, Any]) -> dict[str, str]:
     if isinstance(query.get("intersects"), dict):
         params = build_get_params(query)
@@ -238,7 +256,7 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
     endpoints = {method: next((row["_url"] for row in links if row["method"] == method), None)
                  for method in ("GET", "POST")}
     if not endpoints["GET"]:
-        raise RuntimeError("catalogue does not advertise GET Search required for exact-ID lookup")
+        raise RuntimeError("catalogue does not advertise GET Search required for known-item lookup")
 
     lookup, known = _lookup_known_item(client, endpoints["GET"], item_id)
     if known is None:
@@ -248,7 +266,6 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
 
     positive_query = {
         "collections": [COLLECTION],
-        "ids": [item_id],
         "datetime": _time_interval(known["acquired_at"]),
         "intersects": known["geometry"],
         "limit": 1,
@@ -259,12 +276,12 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
     for method in ("GET", "POST"):
         url = endpoints[method]
         if not url:
-            positive_rows.append({"stage": "known_item_footprint_with_exact_id", "method": method,
+            positive_rows.append({"stage": "known_item_footprint_geographic_positive_control", "method": method,
                                   "outcome": "not_advertised", "feature_count": None,
                                   "expected_item_returned": False})
         else:
             positive_rows.append(_probe(client, method, url, positive_query,
-                                        "known_item_footprint_with_exact_id", item_id))
+                                        "known_item_footprint_geographic_positive_control", item_id))
     diagnostics.extend(positive_rows)
 
     variants = [("original", None, target["intersects"])]
@@ -288,6 +305,7 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
             "variant": label,
             "simplification_tolerance_m": tolerance,
             "geometry_coordinate_count": _coordinate_count(geometry),
+            "area_preservation": _area_preservation(target["intersects"], geometry),
             "comparison": _comparison(rows),
         })
 

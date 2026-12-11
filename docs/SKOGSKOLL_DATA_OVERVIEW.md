@@ -1,3 +1,14 @@
+## 2026-12-11 – Sentinel STAC geografisk positiv kontroll och arealbevaring: separat PR
+
+- Ny branch `feat/sentinel-geographic-positive-control-area-preservation` bygger vidare på verifierad `main`-commit `0d731da6728929b005dd82f19d32008d9c630566`. Diagnostiken ändrar inte produktionsflöden eller befintlig historik.
+- Nästa version gör den kända scenens footprintkontroll utan `ids`-filter: item-ID används endast för att verifiera att just referensscenen återkommer. GET och POST får samma collection, footprint, acquisition-datetime ±1 sekund, `limit=1` och fälturval. Därmed testas geografisk filtrering i stället för en kombination som också kan styras av ID-filtret.
+- Varje original-/förenklad händelsegeometri får sanerade arealmått beräknade i EPSG:6933: originalarea, kandidatarea, areakvot, procentuell areaförändring och symmetrisk differens som andel av originalarean. Inga koordinater eller råa bodies sparas.
+- Budgeten är fortsatt högst 11 Item Search-försök (1 ID-lookup + 2 ID-fria geografiska positiva kontroller + 8 GET/POST-försök). Metadata-only, `limit=1`, ingen pagination/redirect/asset/raster/quicklook, inga arkiv-/Azure-/kundskrivningar.
+- PR-CI och eventuell livekörning återstår. Inga slutsatser om CDSE:s geografiska täckning eller produktionslämplighet dras innan den ID-fria positiva kontrollen och arealrapporten granskats.
+- **Nästa steg:** granska PR-diffen och CI. Efter merge krävs separat manuell dispatch med explicit metadata-only-bekräftelse; granska först om exakt referensitem återkommer utan ID-filter i både GET och POST, därefter arealbevarandet per tolerans.
+
+---
+
 ## 2026-12-11 – Sentinel STAC geografisk storleksserie: verifieringsstatus
 
 Efter PR #1249 är samtliga post-merge-kontroller på dess merge-commit godkända: Snapshot storage tests #1104, Customer UI tests #1520 och Regional forest-change monitoring validation #779. Dokumentationsuppdateringen PR #1250 är mergad. Detta verifierar CI/post-merge-kontroller, inte den externa STAC-tjänstens livebeteende. Den separata metadata-only-diagnostiken har ännu inte verifierats som körd. Nästa steg är manuell workflow-dispatch med `confirm_metadata_only=true`, följd av granskning av den sanerade artifacten. Ingen produktionsändring eller kundpublicering följer automatiskt av detta steg.

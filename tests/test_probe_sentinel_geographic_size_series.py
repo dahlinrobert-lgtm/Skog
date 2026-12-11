@@ -61,6 +61,13 @@ class Session:
         intersects = params.get("intersects") or body.get("intersects")
         if isinstance(intersects, str):
             intersects = json.loads(intersects)
+        if not ids and intersects == KNOWN_GEOMETRY:
+            features = ([{"type": "Feature", "id": KNOWN_ID, "geometry": KNOWN_GEOMETRY,
+                          "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}]
+                       if self.positive_ids_match else
+                       [{"type": "Feature", "id": "unrelated-item", "geometry": KNOWN_GEOMETRY,
+                         "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}])
+            return Response({"type": "FeatureCollection", "features": features, "links": []}, url)
         if ids:
             id_values = ids.split(",") if isinstance(ids, str) else ids
             has_spatial_filter = intersects is not None
@@ -115,8 +122,8 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertTrue(positive["get_expected_item_returned"])
         self.assertTrue(positive["post_expected_item_returned"])
         get_call, post_call = client.calls[3], client.calls[4]
-        self.assertEqual(get_call[2]["params"]["ids"], KNOWN_ID)
-        self.assertEqual(post_call[2]["json"]["ids"], [KNOWN_ID])
+        self.assertNotIn("ids", get_call[2]["params"])
+        self.assertNotIn("ids", post_call[2]["json"])
         self.assertEqual(json.loads(get_call[2]["params"]["intersects"]), json.loads(json.dumps(post_call[2]["json"]["intersects"])))
         self.assertEqual(get_call[2]["params"]["datetime"], post_call[2]["json"]["datetime"])
 
@@ -126,6 +133,13 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertEqual([row["variant"] for row in report["size_series"]],
                          ["original", "simplified_100m", "simplified_500m", "simplified_2000m"])
         self.assertEqual(len(report["size_series"]), 4)
+        for row in report["size_series"]:
+            metrics = row["area_preservation"]
+            self.assertGreater(metrics["original_area_m2"], 0)
+            self.assertGreater(metrics["candidate_area_m2"], 0)
+            self.assertGreater(metrics["area_ratio"], 0)
+            self.assertGreaterEqual(metrics["symmetric_difference_percent"], 0)
+        self.assertAlmostEqual(report["size_series"][0]["area_preservation"]["area_ratio"], 1.0, places=7)
         coordinate_counts = [row["geometry_coordinate_count"] for row in report["size_series"]]
         self.assertEqual(coordinate_counts[0], 97)
         self.assertTrue(all(left >= right for left, right in zip(coordinate_counts, coordinate_counts[1:])))
