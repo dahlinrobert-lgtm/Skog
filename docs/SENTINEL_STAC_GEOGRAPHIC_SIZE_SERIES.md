@@ -26,6 +26,8 @@ Varje förenklad variant skapas oberoende från originalgeometrin, i EPSG:6933 m
 
 Utöver de tre historiska livevarianterna görs en separat lokal kalibrering från originalgeometrin med toleranserna 0,1, 0,5, 1, 2, 5, 10, 25 och 50 m. Kalibreringen beräknar endast giltighet, koordinatantal och areal-/symmetrisk-differensmått. Dessa kandidater skickas inte till STAC och ger därför inga extra nätverksanrop. Ingen tolerans godkänns automatiskt; resultatet är underlag för nästa bedömning.
 
+En andra lokal metod jämförs med Douglas–Peucker: precision-grid-reduktion (`shapely.set_precision`) i EPSG:6933 med rutnätsstorlekarna 0,01, 0,05, 0,1, 0,25, 0,5 och 1 m. Den mäter samma giltighet-, koordinatantal- och areal-/symmetrisk-differensmått. Kandidaterna skickas inte till STAC. Jämförelsen visar om koordinatkvantisering kan minska antalet koordinater med mindre geometrisk avvikelse; ingen metod godkänns automatiskt.
+
 ## C. Arealbevaring
 
 Alla arealer beräknas efter projektion till EPSG:6933. `area_ratio` är kandidatens area dividerad med originalarean. `area_change_percent` redovisar signerad areaförändring. `symmetric_difference_percent` redovisar hur stor del av originalarean som skiljer sig geometriskt; detta fångar även förskjutningar där arean i sig är nästan oförändrad. Måtten är diagnostik, inte automatiska godkännandegränser.
