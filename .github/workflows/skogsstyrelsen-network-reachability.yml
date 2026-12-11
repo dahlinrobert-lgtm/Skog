@@ -81,6 +81,7 @@ jobs:
           for key in (
               "source_payload_persisted",
               "response_body_persisted",
+              "xml_feed_payload_persisted",
               "zip_downloaded",
               "source_features_persisted",
               "object_ids_persisted",
@@ -96,9 +97,11 @@ jobs:
               "public_egress_status": report["public_egress"]["status"],
               "public_egress_addresses": report["public_egress"]["addresses"],
               "system_dns": report["dns"]["system_resolver"]["status"],
-              "tls": report["tls"]["status"],
+              "tcp": report["transport"]["tcp_status"],
+              "tls": report["transport"]["tls_status"],
               "rest_http": report["http"]["rest_service_metadata"]["status"],
               "zip_http": report["http"]["planned_harvest_zip_range"]["status"],
+              "xml_feed_http": report["http"]["planned_harvest_xml_feed"]["status"],
               "safety": safety,
           }, ensure_ascii=False, indent=2))
           PY

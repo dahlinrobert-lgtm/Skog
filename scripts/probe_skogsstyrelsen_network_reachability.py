@@ -25,6 +25,7 @@ REST_URL = (
     "Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer"
 )
 ZIP_URL = "https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip"
+XML_FEED_URL = "https://geodpags.skogsstyrelsen.se/geodataport/feeds/AvverkAnm.xml"
 EGRESS_ENDPOINTS = {
     "ipify": "https://api.ipify.org?format=json",
     "amazon_checkip": "https://checkip.amazonaws.com/",
@@ -206,25 +207,39 @@ def public_egress_probe() -> dict[str, Any]:
     }
 
 
-def tls_probe(addresses: list[str]) -> dict[str, Any]:
-    context = ssl.create_default_context()
+def transport_probe(addresses: list[str]) -> dict[str, Any]:
+    """Separate TCP connection establishment from TLS negotiation per resolved IP."""
     attempts = []
     for address in addresses[:MAX_TLS_ADDRESSES]:
-        item: dict[str, Any] = {"address": address}
+        item: dict[str, Any] = {
+            "address": address,
+            "ip_version": ipaddress.ip_address(address).version,
+            "tcp_status": "not_attempted",
+            "tls_status": "not_attempted",
+        }
         raw_socket = None
         tls_socket = None
         try:
             raw_socket = socket.create_connection((address, 443), timeout=CONNECT_TIMEOUT)
+            item["tcp_status"] = "success"
+        except Exception as exc:
+            item["tcp_status"] = "failed"
+            item["tcp_error_category"] = classify_exception(exc)
+            attempts.append(item)
+            continue
+        try:
+            context = ssl.create_default_context()
             tls_socket = context.wrap_socket(raw_socket, server_hostname=HOST)
             certificate = tls_socket.getpeercert(binary_form=True)
             item.update(
-                status="success",
+                tls_status="success",
                 tls_version=tls_socket.version(),
                 cipher=tls_socket.cipher()[0] if tls_socket.cipher() else None,
                 certificate_sha256=hashlib.sha256(certificate).hexdigest(),
             )
         except Exception as exc:
-            item.update(status="failed", error_category=classify_exception(exc))
+            item["tls_status"] = "failed"
+            item["tls_error_category"] = classify_exception(exc)
         finally:
             if tls_socket is not None:
                 tls_socket.close()
@@ -232,7 +247,8 @@ def tls_probe(addresses: list[str]) -> dict[str, Any]:
                 raw_socket.close()
         attempts.append(item)
     return {
-        "status": "success" if any(item["status"] == "success" for item in attempts) else "failed",
+        "tcp_status": "success" if any(x["tcp_status"] == "success" for x in attempts) else "failed",
+        "tls_status": "success" if any(x["tls_status"] == "success" for x in attempts) else "failed",
         "attempts": attempts,
     }
 
@@ -266,6 +282,7 @@ def http_probe(url: str, *, range_request: bool = False) -> dict[str, Any]:
                 result["body_signature"] = (
                     "zip_local_file_header" if sample.startswith(b"PK\x03\x04")
                     else "json_object" if sample.lstrip().startswith(b"{")
+                    else "xml_document" if sample.lstrip().startswith(b"<?xml") or sample.lstrip().startswith(b"<")
                     else "other_or_empty"
                 )
             return result
@@ -300,10 +317,11 @@ def run_diagnostic(environment_label: str) -> dict[str, Any]:
             "system_resolver": system_dns,
             "dns_over_https": doh,
         },
-        "tls": tls_probe(addresses),
+        "transport": transport_probe(addresses),
         "http": {
             "rest_service_metadata": http_probe(REST_URL + "?f=pjson"),
             "planned_harvest_zip_range": http_probe(ZIP_URL, range_request=True),
+            "planned_harvest_xml_feed": http_probe(XML_FEED_URL),
         },
         "safety": {
             "read_only": True,
@@ -319,6 +337,7 @@ def run_diagnostic(environment_label: str) -> dict[str, Any]:
             "notifications_sent": False,
             "tls_verification_disabled": False,
             "http_response_sample_max_bytes": MAX_HTTP_BYTES,
+            "xml_feed_payload_persisted": False,
         },
         "interpretation_limits": [
             "Public egress addresses are the addresses observed by two external reflectors; they are not guaranteed to be the runner VM addresses and may vary between jobs.",
@@ -354,9 +373,11 @@ def main() -> None:
         "public_egress_status": report["public_egress"]["status"],
         "public_egress_addresses": report["public_egress"]["addresses"],
         "system_dns": report["dns"]["system_resolver"]["status"],
-        "tls": report["tls"]["status"],
+        "tcp": report["transport"]["tcp_status"],
+        "tls": report["transport"]["tls_status"],
         "rest_http": report["http"]["rest_service_metadata"]["status"],
         "zip_http": report["http"]["planned_harvest_zip_range"]["status"],
+        "xml_feed_http": report["http"]["planned_harvest_xml_feed"]["status"],
         "safety": report["safety"],
     }, ensure_ascii=False, indent=2))
 
