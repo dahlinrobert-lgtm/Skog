@@ -249,6 +249,10 @@ def _comparison(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "feature_count_equal": get_count == post_count if get_count is not None and post_count is not None else None,
         "get_expected_item_returned": get.get("expected_item_returned"),
         "post_expected_item_returned": post.get("expected_item_returned"),
+        "get_expected_item_datetime_matches": get.get("expected_item_datetime_matches"),
+        "post_expected_item_datetime_matches": post.get("expected_item_datetime_matches"),
+        "get_expected_item_geometry_matches": get.get("expected_item_geometry_matches"),
+        "post_expected_item_geometry_matches": post.get("expected_item_geometry_matches"),
         "get_positive_control_status": get.get("positive_control_status"),
         "post_positive_control_status": post.get("positive_control_status"),
         "get_has_next_link": get.get("has_next_link"),
@@ -340,7 +344,9 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
         if not url:
             positive_rows.append({"stage": "known_item_footprint_geographic_positive_control", "method": method,
                                   "outcome": "not_advertised", "feature_count": None,
-                                  "expected_item_returned": False})
+                                  "expected_item_returned": False,
+                                  "positive_control_status": "not_advertised",
+                                  "has_next_link": False})
         else:
             positive_rows.append(_probe(
                 client, method, url, positive_query,
