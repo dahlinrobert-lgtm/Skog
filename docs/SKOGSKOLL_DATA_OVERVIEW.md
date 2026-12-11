@@ -1,3 +1,17 @@
+## 2026-12-11 – Sentinel live metadata-only #26 och regional monitor återförsök
+
+Manuell [Sentinel STAC geographic size series #26](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48830337677) på `main` commit `04d44e061f595e1f3f4124d5f922306c1723c100` avslutades `completed/success`. Både offline-tester och live metadata-diagnostik passerade. Artifact [16545289921](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48830337677/artifacts/16545289921) har SHA-256 `4cf96b1da5c697c0cc2369b616df6e205edab8a39b94b5d144926a31dac1e837`.
+
+- ID-fri positiv kontroll: GET och POST gav FeatureCollection med 11 features vardera, ingen nästa-sida, och exakt referensitem med matchande acquisition datetime och footprint (`matched`). Detta är en verifierad positiv kontroll för det lilla kända referensobjektet, inte bevis för den stora händelsepolygonen.
+- Stor händelsepolygon: original 704 koordinater och 104 593,963 m². GET fick transportavbrott; POST gav HTTP 200 `text/html` (246 byte), inte STAC JSON. Förenklingarna 100/500/2 000 m gav 0 features i GET och POST. Arealförlusten var 50,35 % vid 100 m och 76,50 % vid 500/2 000 m. Dessa toleranser är inte godkända.
+- Lokal kalibrering ger kandidater för vidare test (bl.a. Douglas–Peucker 2 m med cirka −0,32 % area och 1,28 % symmetrisk differens, samt precision-grid 1 m med cirka +0,05 % area och 0,57 % symmetrisk differens). Dessa har inte skickats till STAC och är inte valda för produktion.
+- Säkerhetsinvarianter verifierades: metadata-only, 11/11 maxförsök, noll asset-/raster-/quicklook-/pagination-/redirect-anrop, inga persistade request-/response bodies, ID:n, eventgeometrier eller assetlänkar; ingen arkivändring, Azure-write eller kundpublicering.
+- Regional monitor [#781](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808173) återkördes som attempt 2. Historikåterställningen lyckades, men `monitor.py` misslyckades åter med `ConnectTimeoutError` efter 45 sekunder mot `geodpags.skogsstyrelsen.se`, samma avverkningsanmälan Query-endpoint. Alla efterföljande data-/snapshot-/historik-/PR-steg hoppades över. Inga nya källresultat eller borttagningar får härledas.
+- Separat read-only ZIP/REST-paritetsdiagnostik utvecklas på branch `diag/skogsstyrelsen-planned-zip-rest-parity-20261211`. Den direkta ZIP-adressen och innehållet är ännu inte verifierade; ingen produktionskod eller källkonfiguration ändras.
+
+Se även [Skogsstyrelsens källutredning](SKOGSSTYRELSEN_HARVEST_NOTIFICATION_SOURCE_AUDIT_2026-12-11.md) för produkt-/leveransskillnader och planerat read-only-test.
+
+---
 ## 2026-12-11 – Sentinel STAC PR #1261 mergad och efterkontroller
 
 PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är mergad till `main` via [`6cb26b5ffa71381d4477d6147d35eb81082a0408`](https://github.com/dahlinrobert-lgtm/Skog/commit/6cb26b5ffa71381d4477d6147d35eb81082a0408). Den ID-fria positiva kontrollen använder `limit=50`; referens-ID, datetime och footprint verifieras lokalt. Trunkerad första sida med `rel=next` klassificeras som inkonklusiv utan pagination. Lokal kalibrering jämför Douglas–Peucker 0,1–50 m med precision-grid-reduktion (`shapely.set_precision`) 0,01–1 m i EPSG:6933. Inga kalibreringsgeometrier skickas till STAC.
