@@ -6395,3 +6395,14 @@ Syntetiska tester har kopplats till Lantmäteriets GeoPackage-workflow. Post-mer
 PR [#1242](https://github.com/dahlinrobert-lgtm/Skog/pull/1242) är mergad i main via `fa5a02cffa25374f5ea0043d8fd1dab82ea5d092`. Regressionstesterna täcker att avvisad ETag-skrivning bevarar befintlig pekare och att en konkurrerande vinnande skrivning inte skrivs över. PR-kontrollerna GeoPackage validation, Snapshot storage och Customer UI passerade. Post-merge Snapshot storage och Customer UI passerade.
 
 Den syntetiska Azure-proben är godkänd men ännu inte körd. Workflowet är aktivt och kräver manuell dispatch med `confirm_synthetic_pointer_write=true`. Inga Azure-objekt har skapats i samband med PR-merge eller dokumentationsuppdateringen. 27-gruppsrotation, nationell release och kundåtkomst är fortsatt inaktiva.
+
+
+## 2026-12-11 – Älgdata: verifierad katalogstatus och okänd identitet 719375
+
+Den commit:ade selector-katalogen i `alg-grasmyr` innehåller 6 478 observationer över 20 operativa län, 3 239 unika portal-ID:n i både current och historical boundary mode. Inga tomma värden hittades i county, AFO, boundary mode, from_year, to_year, portal-ID, officiell display-ID eller area name. Det är katalogobservationer, inte bevis på stabil geografisk identitet.
+
+Daily run #44:s live crawl gav 3 717 observationer, 1 860 unika portal-ID:n, 92 län/ÄFO/mode-kombinationer och 0 discovery-fel. Kandidaten portal-ID `719375` stoppade identitetsberikningen eftersom den saknas i registry v2. Den live-katalogen följde inte med artifacten, så dess attribut måste hämtas i den separata read-only diagnostiken.
+
+Registry v2 behåller 30 befintliga `area_uid`/`area_key`, tilldelar permanent numeriskt `area_id` och reserverar `0` endast för saknade attribut. `0` är aldrig områdesidentitet. Fingerprint baserat på county + official display ID, eller fallback county + area type + observed area name, kan föreslå granskningskandidater men får inte automatiskt slå ihop eller tilldela identiteter.
+
+Read-only diagnostik PR #95 i alg-grasmyr är mergad. Nästa artifact ska innehålla färsk current/historical-katalog och jämförelse för 719375. Fram till dess förblir identiteten olöst och daily pilotens strikta spärr ska bevaras.

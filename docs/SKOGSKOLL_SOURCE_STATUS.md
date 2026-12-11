@@ -2975,3 +2975,14 @@ Den befintliga customrollen har Blob read/write på Lantmäteriets container-sco
 PR #1242 är mergad i main via `fa5a02cffa25374f5ea0043d8fd1dab82ea5d092`. Fake-client-regressionstesterna täcker nu misslyckad villkorad ETag-skrivning och konkurrerande uppdatering. PR-kontrollerna GeoPackage validation, Snapshot storage och Customer UI passerade. Post-merge Snapshot storage och Customer UI passerade också.
 
 Manuell syntetisk Azure-probe är godkänd av användaren men ännu inte dispatchad. Workflowet är aktivt på main och kräver `confirm_synthetic_pointer_write=true`. GitHub-integrationen saknar workflow-dispatch; ingen live-write eller Azure-objektsskapelse har därför skett. Nästa steg är manuell dispatch från Actions UI och granskning av stale ETag 412, konkurrensbevarande och readback. 27-gruppsrotationen är fortsatt inaktiv.
+
+
+## 2026-12-11 – Älgdata identity v2: daily run #44 stoppad av okänd portalidentitet
+
+Daily run [#44](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48694237510) uppdaterade den tillfälliga sexlänskatalogen korrekt: 3 717 observationer, 1 860 unika portal-ID:n, 92 län/ÄFO/boundary-mode-kombinationer och noll discovery-fel. Därefter stoppade `scripts/run_geographic_pilot.py` i `enrich_candidates` på okänt portal-ID `719375`. Statistiknedladdning och efterföljande validering/arkivering/dashboard hoppades över. Inga snapshots eller dashboarddata skrevs.
+
+Den commit:ade nationella katalogen på main har 6 478 observationer, 3 239 unika portal-ID:n och både current/historical poster. ID 719375 finns inte där. Run #44-artifacten innehöll inte den färska katalogen, så kandidatens metadata är ännu okända.
+
+Identity registry v2 PR [#94](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/94) och read-only diagnostik PR [#95](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/95) är mergade. Diagnostikworkflowet i alg-grasmyr kräver manuell dispatch med `confirm_read_only=true`; det hämtar färsk selector-katalog, rapporterar exakt portal-ID- och fingerprintmatchning och gör inga statistik-, register-, snapshot- eller kundskrivningar. PR-CI för #95 passerade.
+
+**Status:** produktionsspärren ska ligga kvar tills artifacten för 719375 har granskats. Ingen ny identitet eller alias ska registreras enbart utifrån numerisk närhet mellan portal-ID:n.
