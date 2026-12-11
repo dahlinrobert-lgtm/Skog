@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import unittest
 from unittest.mock import Mock, patch
 
@@ -45,7 +46,7 @@ class ExceptionClassificationTests(unittest.TestCase):
 class PublicEgressProbeTests(unittest.TestCase):
     def test_ipify_response_is_reduced_to_validated_ip(self):
         response = Mock(ok=True, status_code=200)
-        response.json.return_value = {"ip": "203.0.113.10"}
+        response.raw = io.BytesIO(b'{"ip":"203.0.113.10"}')
         with patch(
             "scripts.probe_skogsstyrelsen_network_reachability.requests.get",
             return_value=response,
@@ -58,7 +59,8 @@ class PublicEgressProbeTests(unittest.TestCase):
         })
 
     def test_invalid_reflector_body_is_not_exposed(self):
-        response = Mock(ok=True, status_code=200, text="private response detail")
+        response = Mock(ok=True, status_code=200)
+        response.raw = io.BytesIO(b"private response detail")
         with patch(
             "scripts.probe_skogsstyrelsen_network_reachability.requests.get",
             return_value=response,
