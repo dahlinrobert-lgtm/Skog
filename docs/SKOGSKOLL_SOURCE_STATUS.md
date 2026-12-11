@@ -2997,3 +2997,15 @@ Den färska sexlänskatalogen hade 3 714 observationer, 1 857 unika portal-ID:n 
 PR [alg-grasmyr #96](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/96) är mergad. CLI importerar nu robust även vid direkt körning, workflowet kör modulen med `python -m`, och frånvarande ID producerar en lyckad rapport i stället för att markeras som tekniskt fel. PR-CI passerade 46 tester.
 
 **Nästa steg:** kör om den manuella read-only-diagnostiken på main. Granska rapporten och undersök skillnaden 1 860 vs 1 857. Ingen ny identitet, registry-ändring, snapshot- eller dashboardskrivning innan källan är fastställd.
+
+
+
+## 2026-12-11 – Älgdata identity diagnostic run #2 och evidensbevarande
+
+Manuell diagnostikkörning [#2](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48754056584) är completed/success. Den färska sexlänskatalogen hade 3 714 observationer, 1 857 unika portal-ID:n (1 857 current och 1 857 historical), 92 ÄFO-kombinationer och inga discovery-fel. Portal-ID `719375` gav noll observationer och listas som saknat i rapporten. Registry v2 har 30 områden; diagnostiken gjorde inga identitetstilldelningar, registerskrivningar, statistiknedladdningar eller snapshot-skrivningar. Artifact [16504757684](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48754056584/artifacts/16504757684).
+
+Daily run #44 rapporterade 3 717 observationer och 1 860 unika ID:n. Källkodsjämförelse mot dess commit visar samma discovery-script och daily workflow revision som diagnostik #2. Eftersom #44-artifacten inte innehöll katalogen går de tre extra ID-observationerna inte att identifiera retrospektivt. Orsaken är fortsatt okänd.
+
+Alg-grasmyr PR #97 har mergats och gör att daily artifacts framåt bevarar selector CSV och JSON även om statistik-/identitetssteget senare misslyckas. PR #98 dokumenterar run #2 och evidensluckan. Skog PR #1252 är mergad och dokumenterar run #1/importfixen.
+
+**Status:** okänd portalidentitet ska fortsatt stoppa den berörda körningen fail-closed. Ingen ny identitet/alias för 719375 får skapas utan en observerad källrad och manuell granskning. Nästa daily artifact ska jämföras per län, ÄFO, current/historical, portal-ID, officiell display-ID och rå label.
