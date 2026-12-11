@@ -33,7 +33,7 @@ jobs:
           python-version: "3.12"
       - name: Test archive audit
         run: python -m unittest discover -s tests -p 'test_audit_national_archive.py' -v
-      - name: Run read-only archive integrity and storage benchmark
+      - name: Test offline national archive restore\n        run: python -m unittest discover -s tests -p 'test_restore_national_archive.py' -v\n      - name: Run read-only archive integrity and storage benchmark
         run: |
           python scripts/audit_national_archive.py \
             --data-dir data/national \
