@@ -1,3 +1,25 @@
+## 2026-12-11 – Full nationell offlineåterställning verifierad; PR #1281 mergad
+
+PR [#1281](https://github.com/dahlinrobert-lgtm/Skog/pull/1281) är mergad till main via commit [900ce3ec](https://github.com/dahlinrobert-lgtm/Skog/commit/900ce3ec46daf85f3214750ef9b8b711cc6d1096). Den faktiska end-to-end-körningen [National harvest archive read-only audit #48890411904](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48890411904) avslutades `completed/success` på head `653f1efebe353e75782f6fc338c8657803c541be` (inklusive mergad importfix från PR #1282).
+
+Verifierad återställningsrapport från artifact [16578380303](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48890411904/artifacts/16578380303):
+- `status=complete`
+- `record_count=133809`
+- `canonical_sha256=9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`
+- source snapshot `20261202T180727Z`, captured `2026-12-02T18:07:27.261546Z`
+- 5 snapshots (2 full, 3 delta)
+- `read_only=true`, `source_archive_modified=false`, `azure_writes=0`, `network_requests=0`, `customer_publication=false`.
+
+Auditrapporten i samma artifact anger `status=ok`, 5/5 giltiga snapshotfiler, manifestets gzip-byteantal/SHA-256 matchat och samma rekonstruerade postantal/hash. End-to-end-steget `Restore full national archive offline` och teststegen för archive audit samt offline restore passerade. Customer UI tests #1597 avslutades också `success`.
+
+Artifacten innehåller endast auditrapporter och den kompakta återställningsrapporten (2 941 byte); den fullständiga JSON-exporten behölls temporärt under `RUNNER_TEMP` och laddades inte upp. Rapportens output_path var `/home/runner/work/_temp/national-harvest-restored.json`, som tillhörde den tillfälliga runnern.
+
+**Bedömning:** återställningsförfarandet är nu verifierat mot samtliga faktiska arkivpayloads i GitHub-checkouten och manifestets head. Källdatan är fortfarande observationen från 2026-12-02; detta är en lyckad offlineåterställning, inte en ny livehämtning.
+
+**Nästa konkreta steg:** besluta separat var en långlivad analyskopia ska lagras (lokal analyskatalog, OneDrive eller Azure) och kör därefter en kontrollerad export till just den destinationen. Ingen destination har skrivits till eller valts i denna PR. Originalarkivet i `data/national` ska fortsatt vara auktoritativt och orört.
+
+---
+
 ## 2026-12-11 – Offlineåterställning: CLI-importfel i PR #1281 och korrigering
 
 End-to-end-körningen [#48888927173](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48888927173) i PR [#1281](https://github.com/dahlinrobert-lgtm/Skog/pull/1281) nådde återställningssteget efter att arkivrevision, enhetstester och benchmark passerat. Direkt CLI-körning misslyckades dock eftersom Python satte sys.path[0] till scripts/, så paketimporten scripts.audit_national_archive inte hittades. Ingen full export skapades och återställningen är inte verifierad mot hela payloadkedjan ännu.
