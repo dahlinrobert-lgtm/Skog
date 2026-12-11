@@ -1,3 +1,23 @@
+## 2026-12-11 – Skogsstyrelsen: ny runnerjämförelse #15 och lokal XML-feed verifierad
+
+PR [#1278](https://github.com/dahlinrobert-lgtm/Skog/pull/1278) är mergad via [c5637a46](https://github.com/dahlinrobert-lgtm/Skog/commit/c5637a46f6cf4da496c28ca85518dceeab11906d). Den uppdaterade read-only-proben skiljer TCP-anslutning från TLS-handshake och kontrollerar även XML-feeden /geodataport/feeds/AvverkAnm.xml.
+
+GitHub Actions [run #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48882306276):
+- Ubuntu, cirka 21:47:03 UTC: egressreflektorer matched; system-DNS success; TCP failed; TLS failed; REST, ZIP Range och XML-feed failed.
+- Windows, cirka 21:47:09 UTC: egressreflektorer matched; system-DNS success; TCP failed; TLS failed; REST, ZIP Range och XML-feed failed.
+- Observerade egressadresser i respektive jobblogg var 20.42.9.230 (Ubuntu) och 172.179.6.2 (Windows). De är enskilda observationer och får inte behandlas som fasta allowlistintervall.
+- Båda jobben validerade rapportens säkerhetsinvarianter och laddade upp varsin artifact. Jobbstatus success avser diagnostik/validering/uppladdning, inte lyckad källåtkomst.
+
+Lokal Windows-rapport, checked_at_utc=2026-12-11T22:01:17Z: system-DNS, TCP, TLS, REST, ZIP Range och XML-feed lyckades. Lokal egress-adress utelämnas ur publikt underlag. Tidigare lokal kontroll kl. 21:22:19 UTC hade redan verifierat REST HTTP 200 och ZIP Range HTTP 206 (en byte läst).
+
+**Bedömning:** resultatmönstret stärker en skillnad i nätverksväg/egress/filtrering mellan GitHub-hosted runners och lokal Windows. Det pekar inte ut ansvarig komponent. Jobbloggarnas sammanfattning visar DNS success men inte detaljerad resolveradress eller TCP-felkategori för #15; överdriv därför inte felklassificeringen.
+
+Säkerhetsgränserna var uppfyllda: read-only, TLS-verifiering aktiv, ingen full ZIP, inga käll- eller response-payloads, XML-payloads, features/ObjectID:n, snapshots, databas-/Azure-skrivningar, kundpubliceringar eller aviseringar.
+
+**Nästa steg:** använd den uppdaterade eskaleringsbegäran i docs/SKOGSSTYRELSEN_NETWORK_ACCESS_ESCALATION.md med Skogsstyrelsens drift-/nätverksägare. Begär loggkontroll vid de exakta UTC-tiderna och fråga efter faktisk observerad källadress och godkänd automatiserad åtkomstväg. Behåll produktionsmonitorn fail-closed; ingen produktionskod eller historik ändras av denna diagnostik. Avvakta Azure-resurser tills nätverksägarens återkoppling har bedömts.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen: lokal egress verifierad; GitHub Actions timeoutar
 
 Den manuella read-only-nätverksproben [#12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512) jämfördes med en ny lokal Windows-körning av samma uppdaterade probe. GitHub-jobbens tekniska success betyder att rapporterna validerades och laddades upp – inte att Skogsstyrelsens tjänst var åtkomlig från runners.
