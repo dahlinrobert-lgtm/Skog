@@ -1,3 +1,15 @@
+## 2026-12-11 – Skogsstyrelsen reachability: Windows fungerar, GitHub Actions timeoutar
+
+Samma read-only-script kördes från GitHub Actions och Windows PowerShell 5.1. GitHub Actions [probe #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48861086219), `2026-12-11T19:44:07Z`: system-DNS, Cloudflare DoH och Google DoH gav alla `193.183.24.47`, men TCP/TLS fick `connect_or_handshake_timeout` och REST/ZIP fick `connect_timeout`. Artifact [16562224051](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48861086219/artifacts/16562224051), SHA-256 `8dc1a2030309b0cc0db468fee35f307093cdd4e419e7bffa4639f3981fc0e759`.
+
+Windows PowerShell 5.1 (`windows-local`), `2026-12-11T19:46:54Z`: samma DNS/IP; TLS 1.2 lyckades, REST gav HTTP 200 med JSON-objektsignatur (4 785 byte) och ZIP Range gav HTTP 206, `bytes 0-0/72454103`. Endast en ZIP-byte lästes; ingen hel ZIP hämtades. Certifikatets SHA-256 på Windows: `fef88afbade6f1e3a97241dbd811b6f653c0376dbfa62f7fe83d6bec6f911474`.
+
+Tolkning: stark evidens för en skillnad i GitHub Actions nätverksväg/åtkomst (t.ex. egress, routing eller filtrering), inte ett generellt DNS-fel eller generellt tjänsteavbrott. Exakt felande part är inte fastställd. Windows-resultatet verifierar inte ZIP-innehåll, GeoPackage-validitet eller REST/ZIP-paritet. Samtliga säkerhetsinvarianter var fortsatt uppfyllda.
+
+Nästa steg: behåll produktionsmonitorn fail-closed; undersök GitHub-runnerns egress och eventuell filtrering hos Skogsstyrelsens drift-/nätverksägare. Vid behov jämför från ett andra oberoende nät. Ändra inte endpoint, timeout/retry eller ZIP-fallback. Först efter verifierad GitHub-åtkomst planeras separat read-only ZIP-hämtning och hash/CRC/GeoPackage-/paritetskontroll.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen nätverksprobe PR #1267 mergad; regional monitor #783 fortsatt blockerad
 
 PR [#1267](https://github.com/dahlinrobert-lgtm/Skog/pull/1267) är mergad till `main` via [`dece54f7fdc4e0002ed703f9ddc9e1c1a7708fd7`](https://github.com/dahlinrobert-lgtm/Skog/commit/dece54f7fdc4e0002ed703f9ddc9e1c1a7708fd7). Den tillför `.github/workflows/skogsstyrelsen-network-reachability.yml`, ett manuellt `workflow_dispatch`-workflow med obligatorisk `confirm_read_only=true`. Workflowet kör först befintliga offline unit tests. Live-jobbet körs endast vid manuell dispatch och uttrycklig bekräftelse; rapporten valideras för read-only-invarianter och laddas upp som sanerad artifact med 14 dagars retention. Workflowet är aktivt på GitHub.
