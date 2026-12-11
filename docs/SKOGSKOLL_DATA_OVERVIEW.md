@@ -6574,3 +6574,12 @@ Den commit:ade katalogen på alg-grasmyr main reproducerades genom exakt daily p
 Alg-grasmyr PR [#99](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/99) utökar read-only diagnostiken med hela det dagliga 30-områdesurvalet, genom att anropa samma `select_candidates` som produktionen. Rapporten klassificerar exakt match, attribut-/key-avvikelse, unik/tvetydig fingerprintkandidat och omatchad kandidat. Ingen ID-tilldelning, register-/snapshot-/dashboardskrivning eller statistiknedladdning sker. PR-CI passerade.
 
 Nästa steg är att dispatcha diagnostiken manuellt på main och granska färsk livekatalog. Behåll fail-closed tills samtliga urvalskandidater är godkända.
+
+
+## 2026-12-11 – Sentinel: finare geometrikandidater inför livevalidering
+
+PR [#1274](https://github.com/dahlinrobert-lgtm/Skog/pull/1274) är mergad. Sentinel STAC metadata-only-proben jämför sex geometrier: original, Douglas–Peucker 100 m, 500 m, 2 000 m, 2 m samt precision-grid 1 m (projektion EPSG:6933). Varje geometri skickas med både GET och POST. Total Item Search-budget är 15 inklusive känd-item-lookup och två ID-fria positiva kontroller.
+
+Kandidaterna 2 m och 1 m hade valts ut från lokal areal-/formkalibrering och är ännu inte liveverifierade. PR-regressionstesterna passerade. Ingen geometri, item-ID, rå request-/response-body eller assetlänk sparas i rapporten. Inga assets, raster, quicklooks, pixlar, pagination, arkivändringar, Azure-writes eller kundpubliceringar ingår.
+
+Nästa steg är manuell dispatch av `.github/workflows/sentinel-stac-geographic-size-series.yml` från `main` med `confirm_metadata_only=true`, därefter granskning av positiv kontroll och samtliga GET/POST-resultat. Ofullständig positiv kontroll eller transportfel ska klassas som inkonklusivt, aldrig som frånvaro av Sentinel-täckning. Ingen produktionsmetod väljs innan liveevidensen har granskats.
