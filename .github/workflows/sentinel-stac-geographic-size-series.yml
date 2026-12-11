@@ -65,6 +65,7 @@ jobs:
               assert len(report["diagnostics"]) == 11
               assert len(report["size_series"]) == 4
               assert len(report["simplification_calibration"]) == 8
+              assert len(report["precision_grid_calibration"]) == 6
               positive = report["positive_control_comparison"]
               allowed = {"matched", "item_returned_metadata_mismatch", "inconclusive_truncated", "not_found_complete", "inconclusive_non_feature_collection", "request_error", "not_advertised"}
               assert positive["get_positive_control_status"] in allowed
