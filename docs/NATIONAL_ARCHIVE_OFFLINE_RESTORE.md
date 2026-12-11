@@ -1,3 +1,9 @@
+## Status efter PR #1280 (2026-12-11)
+
+Återställarskriptet och dess enhetstester är mergade i [PR #1280](https://github.com/dahlinrobert-lgtm/Skog/pull/1280). PR-CI [#48888028265](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48888028265) passerade enhetstesterna och den separata read-only-arkivrevisionen. Det bekräftar integriteten i arkivkedjan och återställarens isolerade logik, men körningen anropade ännu inte själva fulla exportfunktionen mot payloads.
+
+En uppföljningsändring lägger till full offlineexport i temporär runnerkatalog, med kontroll av rapportstatus, filskapande, postantal och canonical SHA-256. Endast rapporten ska sparas i artifact; den fullständiga JSON-exporten ska inte publiceras eller långtidslagras av workflowet.
+
 # Nationell offlineåterställning av planerade avverkningsanmälningar
 
 ## Syfte
