@@ -1,3 +1,9 @@
+## 2026-12-11 – Sentinel geografisk kontroll och förenklingskalibrering: PR #1261
+
+PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är öppen och ännu inte mergad. Den rättar tolkningsbegränsningen från run #12: positiv kontroll hade `limit=1` trots `has_next_link=true`. Ny version använder `limit=50` endast för ID-fria footprintfrågor och klassificerar frånvaro med `rel=next` som inkonklusiv; ingen pagination görs. Rapporten verifierar även referensitemets datetime och footprint.
+
+PR:n lägger dessutom till lokal förenklingskalibrering med toleranser 0,1–50 m, enbart geometriberäkningar utan STAC-anrop. Befintliga livefrågor och 11-anropsbudget bevaras. PR-CI pågår/återstår; ingen ny livekörning eller produktionsändring är gjord. Metadata-only och övriga säkerhetsgränser är oförändrade.
+
 ## 2026-12-11 – Sentinel live metadata-only-diagnostik #12: status
 
 Manuell [körning #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875) avslutades `completed/success`, och artifact [16539627184](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875/artifacts/16539627184) granskades. ID-lookup passerade, men ID-fri geografisk positiv kontroll kunde inte verifiera referensitemet i varken GET eller POST. Originalgeometrins GET misslyckades med transportavbrott; POST gav HTTP 200 HTML i stället för GeoJSON. Förenklingar 100/500/2 000 m gav giltiga tomma FeatureCollections via båda metoderna. Arealförlusten var 50,35 % vid 100 m och 76,50 % vid 500/2 000 m. Därmed är geografisk kontroll och nuvarande förenklingstoleranser inte godkända för arealkänslig användning. Metadata-only-gränsen höll (11/11 försök; noll asset/raster/quicklook/pagination/redirect; inga persistade rådata, arkiv-, Azure- eller kundskrivningar). Ingen produktionsändring eller grundorsak fastställd. Nästa steg är avgränsad diagnostik av referensmatchning och geometriförenkling, utan fallback eller produktionsintegration.
