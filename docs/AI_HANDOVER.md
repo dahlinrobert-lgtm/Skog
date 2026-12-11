@@ -1,3 +1,13 @@
+## 2026-12-11 – Sentinel STAC geografisk storleksserie: post-merge-kontroller godkända
+
+- Dokumentations-PR [#1250](https://github.com/dahlinrobert-lgtm/Skog/pull/1250) är mergad i `main` via `2eef9af8095e400c0001f423a97c7fd328ab7ce8`.
+- Samtliga tre post-merge-kontroller på #1249:s merge-commit `811d2fbb4f7094d7e8aa15d7a146a79c2111f075` är nu `completed/success`: Snapshot storage tests [#1104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734534), Customer UI tests [#1520](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734541) och Regional forest-change monitoring validation [#779](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734598).
+- Detta ersätter statusen ”pågår” i den tidigare anteckningen nedan. Det bekräftar inte att Sentinel live-diagnostiken har körts.
+- Workflowet `.github/workflows/sentinel-stac-geographic-size-series.yml` är aktivt och kräver manuell dispatch på `main` med `confirm_metadata_only=true`. Livekörningen är ännu inte verifierad i denna uppdatering.
+- **Nästa konkreta steg:** starta workflowet manuellt i GitHub Actions och granska dess sanerade artifact. Börja med exakt-ID-footprintkontrollen; tolka därefter de fyra GET/POST-geometriparen separat. `status=complete` betyder att försöken registrerats, inte att samtliga STAC-frågor lyckades. Behåll metadata-only och fail-closed; ingen produktionsfallback eller kundpublicering.
+
+---
+
 ## 2026-12-10 – Sentinel STAC geografisk kontroll och storleksserie: PR #1249 mergad
 
 - PR [#1249](https://github.com/dahlinrobert-lgtm/Skog/pull/1249) är mergad i `main` via merge-commit `811d2fbb4f7094d7e8aa15d7a146a79c2111f075`. Diagnostikscript, regressionstester, manuellt workflow och metodbeskrivning finns nu i `main`.

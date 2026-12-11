@@ -1,3 +1,9 @@
+## 2026-12-11 – Sentinel STAC geografisk storleksserie: efterkontroller
+
+PR #1249:s tre post-merge-kontroller på merge-commit `811d2fbb4f7094d7e8aa15d7a146a79c2111f075` är avslutade med `completed/success`: Snapshot storage tests [#1104](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734534), Customer UI tests [#1520](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734541) och Regional forest-change monitoring validation [#779](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48659734598). Dokumentations-PR [#1250](https://github.com/dahlinrobert-lgtm/Skog/pull/1250) är också mergad. Sentinel live-diagnostiken återstår; kör workflowet manuellt med `confirm_metadata_only=true` och granska artifacten innan tekniska slutsatser dras.
+
+---
+
 ## 2026-12-10 – Sentinel STAC geografisk kontroll och storleksserie: PR #1249 mergad
 
 PR [#1249](https://github.com/dahlinrobert-lgtm/Skog/pull/1249) är mergad i `main` via `811d2fbb4f7094d7e8aa15d7a146a79c2111f075`. Exakt-ID-baserad footprintkontroll och kontrollerad GET/POST-storleksserie finns nu i main. PR-körningarnas sista testkorrigering separerade ID-lookup utan geometri från geografisk kontroll i mocken.

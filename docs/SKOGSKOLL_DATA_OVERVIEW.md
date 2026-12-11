@@ -1,3 +1,9 @@
+## 2026-12-11 – Sentinel STAC geografisk storleksserie: verifieringsstatus
+
+Efter PR #1249 är samtliga post-merge-kontroller på dess merge-commit godkända: Snapshot storage tests #1104, Customer UI tests #1520 och Regional forest-change monitoring validation #779. Dokumentationsuppdateringen PR #1250 är mergad. Detta verifierar CI/post-merge-kontroller, inte den externa STAC-tjänstens livebeteende. Den separata metadata-only-diagnostiken har ännu inte verifierats som körd. Nästa steg är manuell workflow-dispatch med `confirm_metadata_only=true`, följd av granskning av den sanerade artifacten. Ingen produktionsändring eller kundpublicering följer automatiskt av detta steg.
+
+---
+
 ## 2026-12-10 – Sentinel STAC geografisk kontroll och storleksserie: PR #1249 mergad
 
 PR [#1249](https://github.com/dahlinrobert-lgtm/Skog/pull/1249) är mergad i `main` via `811d2fbb4f7094d7e8aa15d7a146a79c2111f075`. Den nya metadata-only-diagnostiken kombinerar exakt ID + känd footprint som positiv kontroll med originalgeometri och tre förenklingar (100, 500 och 2 000 m), var och en via GET och POST. Max 11 Item Search-försök. Inga råa bodies, item-ID eller eventgeometrier ska sparas; inga assets/raster/quicklooks, pagination, arkivändringar, Azure-writes eller kundpubliceringar.
