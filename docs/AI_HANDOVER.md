@@ -1,3 +1,14 @@
+## 2026-12-11 – Skogsstyrelsen ZIP/REST read-only-körning #2
+
+- Workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248) avslutades `completed/success`. `offline-tests` och `live-source-comparison`-jobbets rapport-/säkerhetsvalidering passerade.
+- Artifact [16551325872](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248/artifacts/16551325872) visar dock `status=partial`, `rest.status=failed`, `zip.status=failed`, båda med `connection_or_read_timeout`; `comparison.status=inconclusive`.
+- REST MapServer och ZIP-kandidaten `sksAvverkAnm_gpkg.zip` ligger på samma värd `geodpags.skogsstyrelsen.se`. Båda fick timeout från GitHub-runnern. ZIP hämtades inte; filstorlek, schema, CRC, GeoPackage-lager, ObjectID-inventering och paritet är därför fortfarande okända.
+- Säkerhetskontrollerna passerade: endast temporär källprobe och sanerad artifact; inga ZIP-bytes, feature-attribut, geometrier eller ObjectID sparades. Inga snapshots, arkiv-, databas-, Azure- eller kundskrivningar och inga aviseringar.
+- Detta stärker hypotesen om ett värd-/nätverksvägsproblem från GitHub-runnern, men bevisar inte om orsaken är DNS, routing, egress, TLS eller Skogsstyrelsens server. Workflow success ska inte tolkas som källparitet.
+- **Nästa konkreta steg:** genomför en separat read-only DNS/TLS/HTTP reachability-probe från GitHub-runnern mot värdnamnet och jämför med en oberoende körmiljö eller officiell leveranslänk. Bygg inte ZIP-fallback och ändra inte production timeout/retry innan oberoendet och innehållet verifierats. Behåll fail-closed.
+
+---
+
 ## 2026-12-11 – Sentinel uppföljningsdiagnostik: PR #1261 mergad och efterkontroller
 
 - PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är mergad till `main` via merge-commit [`6cb26b5ffa71381d4477d6147d35eb81082a0408`](https://github.com/dahlinrobert-lgtm/Skog/commit/6cb26b5ffa71381d4477d6147d35eb81082a0408) den 11 december 2026.

@@ -1,3 +1,15 @@
+## 2026-12-11 – Skogsstyrelsen ZIP/REST-körning #2
+
+Workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248) avslutades `completed/success`; offline-tester och livejobbets artifact-/säkerhetsvalidering passerade. Den sanerade artifacten [16551325872](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248/artifacts/16551325872) visar däremot `status=partial`: REST `failed`, ZIP `failed`, båda med `connection_or_read_timeout`; jämförelsen är `inconclusive`.
+
+REST- och ZIP-kandidaten använder samma `geodpags.skogsstyrelsen.se`-värd. ZIP kunde inte laddas ned. Ingen filhash, CRC, GeoPackage-struktur, fältparitet eller ObjectID-paritet är verifierad. Workflowets gröna slutsats avser att diagnostiken och säkerhetsvalideringen kördes utan fel, inte att datakällorna är tillgängliga eller likvärdiga.
+
+Säkerhetsinvarianter verifierades: ingen beständig ZIP, inga råa ID:n/attribut/geometrier, inga snapshot-/arkiv-/databas-/Azure-skrivningar, kundpubliceringar eller aviseringar.
+
+**Status:** Skogsstyrelsens två testade leveransvägar går inte att nå från GitHub-runnern i denna körning. Det bevisar inte tjänstens generella driftstatus eller exakt felorsak. Ändra inte endpoint, timeout, retry eller produktionsinsamling. Nästa steg är en avgränsad read-only DNS/TLS/HTTP-diagnostik och jämförelse från en oberoende nätverksmiljö.
+
+---
+
 ## 2026-12-11 – Sentinel PR #1261 mergad: post-merge-kontroller
 
 PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är mergad till `main` via merge-commit [`6cb26b5ffa71381d4477d6147d35eb81082a0408`](https://github.com/dahlinrobert-lgtm/Skog/commit/6cb26b5ffa71381d4477d6147d35eb81082a0408). Den ID-fria positiva kontrollen använder `limit=50`, verifierar lokalt referens-ID/datetime/footprint och markerar trunkerade utfall som inkonklusiva utan pagination. Lokal kalibrering jämför Douglas–Peucker 0,1–50 m med precision-grid-reduktion 0,01–1 m i EPSG:6933. Kandidatgeometrierna skickas inte till STAC.

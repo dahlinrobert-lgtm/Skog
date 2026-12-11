@@ -1,3 +1,21 @@
+## 2026-12-11 – Skogsstyrelsen ZIP/REST read-only-diagnostik #2
+
+Manuell workflow [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248) avslutades `completed/success`. Båda jobben passerade: offline unit tests samt livejobbets rapport-/säkerhetsvalidering. Detta innebär inte att källjämförelsen lyckades.
+
+Artifact [16551325872](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48834593248/artifacts/16551325872) rapporterar:
+- `status=partial`
+- REST: `failed`, felkategori `connection_or_read_timeout`
+- ZIP: `failed`, felkategori `connection_or_read_timeout`
+- `comparison.status=inconclusive` eftersom en eller båda källorna inte var tillgängliga.
+
+Båda begärandena riktades mot `geodpags.skogsstyrelsen.se`. REST metadata/inventering kunde inte hämtas och ZIP-kandidaten kunde inte laddas ned. Därför har vi inte verifierat ZIP-filens existens/innehåll, CRC, GeoPackage, lager, CRS, fältstruktur, objektantal eller ObjectID-hash. Resultatet visar samma anslutningssymptom på de två transportvägarna från GitHub-runnern men fastställer inte om felet ligger hos DNS, routing, egress, TLS, mellanliggande nät eller servern.
+
+Säkerhetsrapporten bekräftar att inga råa objekt-ID:n, attribut eller geometrier sparades; inga snapshots, arkiv, databaser, Azure-resurser, kundytor eller aviseringar ändrades.
+
+**Tolkning:** workflowet är grönt för att den read-only-diagnostiken genomfördes och rapporten verifierades. Källpariteten är inte testad och ZIP får inte användas som reservkälla ännu. Nästa steg är en separat nätverksdiagnostik som skiljer DNS/TLS/HTTP och jämför med en oberoende körmiljö; produktionsmonitor och timeout/retry lämnas oförändrade.
+
+---
+
 ## 2026-12-11 – Sentinel live metadata-only #26 och regional monitor återförsök
 
 Manuell [Sentinel STAC geographic size series #26](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48830337677) på `main` commit `04d44e061f595e1f3f4124d5f922306c1723c100` avslutades `completed/success`. Både offline-tester och live metadata-diagnostik passerade. Artifact [16545289921](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48830337677/artifacts/16545289921) har SHA-256 `4cf96b1da5c697c0cc2369b616df6e205edab8a39b94b5d144926a31dac1e837`.
