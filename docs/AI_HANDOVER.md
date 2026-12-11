@@ -1,3 +1,13 @@
+## 2026-12-11 – Sentinel STAC geografisk positiv kontroll och arealbevaring: PR #1257 mergad
+
+- PR [#1257](https://github.com/dahlinrobert-lgtm/Skog/pull/1257) är mergad i `main` via merge-commit `2228eff222549209dcc578f20130e60619c8268d`.
+- PR-kontrollerna på head `5f293ef98e47443547badfb15e8f6b9fb69c8711` avslutades `completed/success`: Sentinel STAC geographic size series [#48814923742](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48814923742), Snapshot storage tests [#48814923661](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48814923661) och Skogskoll customer UI tests [#48814923704](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48814923704).
+- Tre post-merge-kontroller på merge-committen startade och var vid senaste kontrollen `in_progress`: Snapshot storage tests [#48815196983](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48815196983), Skogskoll customer UI tests [#48815196978](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48815196978) och Regional forest-change monitoring validation [#48815197130](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48815197130). De ska inte räknas som godkända förrän de avslutats med success.
+- Live metadata-only-diagnostiken är ännu inte körd. Nästa steg är att invänta post-merge-kontrollerna och därefter manuellt dispatcha `.github/workflows/sentinel-stac-geographic-size-series.yml` på `main` med `confirm_metadata_only=true`. Granska först den ID-fria geografiska positiva kontrollen för GET/POST och därefter arealbevarandet för original samt 100/500/2 000 m.
+- Säkerhetsgränserna är oförändrade: högst 11 Item Search-försök, metadata-only, `limit=1`, ingen pagination/redirect/asset/raster/quicklook, inga beständiga råa ID:n/geometrier/bodies, inga arkiv-/Azure-/kundskrivningar. Ingen produktionsfallback eller produktionsintegration.
+
+---
+
 ## 2026-12-11 – Sentinel STAC geografisk positiv kontroll och arealbevaring: separat PR
 
 - Ny branch `feat/sentinel-geographic-positive-control-area-preservation` bygger vidare på verifierad `main`-commit `0d731da6728929b005dd82f19d32008d9c630566`. Diagnostiken ändrar inte produktionsflöden eller befintlig historik.
