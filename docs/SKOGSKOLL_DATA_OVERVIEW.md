@@ -6417,3 +6417,13 @@ Diagnostikrapporten skapades inte i run #1 eftersom CLI-importen misslyckades (`
 Jämförelse med daily run #44 visar att #44 rapporterade 1 860 unika portal-ID:n, tre fler än den nya crawlens 1 857. Run #44:s färska katalog saknas i dess artifact och skillnaden är ännu inte förklarad. Det går därför inte att avgöra om 719375 är ett transient selectorresultat, en källaidentitet som inte längre visas eller en annan observation.
 
 Nästa steg är en ny manuell read-only-diagnostik efter fixen, följt av jämförelse av aktuell/historisk katalog och utredning av de tre ID-skillnaderna. Inga identiteter tilldelas automatiskt och ingen historik skrivs.
+
+
+
+## 2026-12-11 – Älgdata selector-katalog: live diagnostik run #2
+
+Run [#2](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48754056584) skapade en fullständig read-only diagnostikrapport från 3 714 observationer och 1 857 unika portal-ID:n, jämnt fördelade på 1 857 current och 1 857 historical. De sex pilotlänen täckte 92 ÄFO-kombinationer. Portal-ID `719375` saknades helt i observationerna. Registry v2 innehöll 30 områden; inga identiteter eller snapshots ändrades. Artifact [16504757684](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48754056584/artifacts/16504757684).
+
+Daily run #44 rapporterade 3 717 observationer / 1 860 unika portal-ID:n. Den använde samma discovery-script och workflowfilrevision som diagnostik #2, men dess artifact saknar katalogfiler. Därför kan de tre extra observationerna inte återfinnas. Källvariation eller timing är möjliga hypoteser, inte fastställda fakta.
+
+Alg-grasmyr PR #97 har mergats för att alltid inkludera den exakta selector-katalogens CSV och JSON i framtida daily artifacts. PR #98 dokumenterar diagnostik #2 och skillnaden. Portal-ID 719375 är fortfarande olöst; skapa ingen identitet förrän en konkret källobservation finns och dess egenskaper har granskats.
