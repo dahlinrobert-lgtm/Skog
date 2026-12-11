@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.restore_national_archive import restore_state, write_export
+from scripts.monitor_national import canonical_hash
 
 
 class NationalArchiveOfflineRestoreTests(unittest.TestCase):
@@ -22,7 +23,7 @@ class NationalArchiveOfflineRestoreTests(unittest.TestCase):
                 "storage": "reconstructed_from_archive_chain",
                 "head_snapshot": "data/national/snapshots/head.json.gz",
                 "records": 2,
-                "canonical_sha256": "expected",
+                "canonical_sha256": canonical_hash(state),
             },
         }
         (root / "latest-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
