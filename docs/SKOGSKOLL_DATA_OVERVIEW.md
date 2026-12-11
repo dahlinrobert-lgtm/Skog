@@ -1,3 +1,13 @@
+## 2026-12-11 – PR #1280 mergad; full payloadåterställning ska verifieras
+
+Offlineåterställaren i PR [#1280](https://github.com/dahlinrobert-lgtm/Skog/pull/1280) är mergad via [0d7436a0](https://github.com/dahlinrobert-lgtm/Skog/commit/0d7436a0bbb1d0a1baab6eb7a7d2c3086b068d84). Enhets- och arkivrevisionstester passerade i [GitHub Actions #48888028265](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48888028265).
+
+Uppföljnings-PR:n `test/national-archive-real-restore-20261211` lägger till en riktig offlineexport av hela arkivkedjan till runnerns temporära katalog och kontrollerar status/postantal/hashrapport. Endast rapporten sparas som artifact; exportfilen behålls inte efter jobbet. Körningen mot verkliga payloads är ännu inte verifierad.
+
+Källans senaste kompletta observation är fortfarande `20261202T180727Z`, 133 809 poster.
+
+---
+
 ## 2026-12-11 – Offlineexport från nationellt arkiv tillagd på separat branch
 
 En separat CLI-återställare har lagts till på `feat/national-archive-offline-restore-20261211`. Den återspelar den befintliga daterade full-/deltakedjan efter full integritetsrevision och kontrollerar manifestets nationella scope, head-pekare, canonical SHA-256 och postantal. Exporten skrivs utanför `data/national`; källfiler, manifest, Azure och kundvisning ändras inte. CI-verifiering och faktisk export mot payloads återstår.
