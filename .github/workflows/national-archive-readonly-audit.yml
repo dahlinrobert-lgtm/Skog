@@ -43,6 +43,13 @@ jobs:
             --data-dir data/national \
             --output "$RUNNER_TEMP/national-archive-audit.json" \
             | tee "$RUNNER_TEMP/national-archive-audit-console.json"
+      - name: Restore full national archive offline
+        run: |
+          python scripts/restore_national_archive.py \
+            --data-dir data/national \
+            --output "$RUNNER_TEMP/national-harvest-restored.json" \
+            | tee "$RUNNER_TEMP/national-archive-restore-report.json"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'national-archive-restore-report.json'); r=json.load(open(p, encoding='utf-8')); assert r['status']=='complete'; assert os.path.getsize(os.path.join(os.environ['RUNNER_TEMP'], 'national-harvest-restored.json')) > 0; print('Offline restore verified:', r['record_count'], 'records; SHA-256', r['canonical_sha256'])"
       - name: Upload audit report
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,5 +58,6 @@ jobs:
           path: |
             ${{ runner.temp }}/national-archive-audit.json
             ${{ runner.temp }}/national-archive-audit-console.json
+            ${{ runner.temp }}/national-archive-restore-report.json
           if-no-files-found: warn
           retention-days: 30

@@ -1,3 +1,23 @@
+## 2026-12-11 – Offlineåterställning: CLI-importfel i PR #1281 och korrigering
+
+End-to-end-körningen [#48888927173](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48888927173) i PR [#1281](https://github.com/dahlinrobert-lgtm/Skog/pull/1281) nådde återställningssteget efter att arkivrevision, enhetstester och benchmark passerat. Direkt CLI-körning misslyckades dock eftersom Python satte sys.path[0] till scripts/, så paketimporten scripts.audit_national_archive inte hittades. Ingen full export skapades och återställningen är inte verifierad mot hela payloadkedjan ännu.
+
+En separat fix-branch lägger till reporoten explicit i importvägen före interna paketimporter och ett subprocess-regressionstest som kör CLI-filen direkt. Testet kräver att importen fungerar och att en tom syntetisk arkivkatalog ger ett strukturerat failed_closed-JSON-resultat i stället för ett importfel. Inga produktionsdata, snapshots, Azure/OneDrive eller kundvisning ändras.
+
+**Nästa steg:** kör PR-CI för importfixen; när den är grön, kör om end-to-end-steget och verifiera faktisk export med 133 809 poster och canonical SHA-256 9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325.
+
+---
+
+## 2026-12-11 – PR #1280 mergad; full payloadåterställning ska verifieras
+
+Offlineåterställaren i PR [#1280](https://github.com/dahlinrobert-lgtm/Skog/pull/1280) är mergad via [0d7436a0](https://github.com/dahlinrobert-lgtm/Skog/commit/0d7436a0bbb1d0a1baab6eb7a7d2c3086b068d84). Enhets- och arkivrevisionstester passerade i [GitHub Actions #48888028265](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48888028265).
+
+Uppföljnings-PR:n `test/national-archive-real-restore-20261211` lägger till en riktig offlineexport av hela arkivkedjan till runnerns temporära katalog och kontrollerar status/postantal/hashrapport. Endast rapporten sparas som artifact; exportfilen behålls inte efter jobbet. Körningen mot verkliga payloads är ännu inte verifierad.
+
+Källans senaste kompletta observation är fortfarande `20261202T180727Z`, 133 809 poster.
+
+---
+
 ## 2026-12-11 – Offlineexport från nationellt arkiv tillagd på separat branch
 
 En separat CLI-återställare har lagts till på `feat/national-archive-offline-restore-20261211`. Den återspelar den befintliga daterade full-/deltakedjan efter full integritetsrevision och kontrollerar manifestets nationella scope, head-pekare, canonical SHA-256 och postantal. Exporten skrivs utanför `data/national`; källfiler, manifest, Azure och kundvisning ändras inte. CI-verifiering och faktisk export mot payloads återstår.
