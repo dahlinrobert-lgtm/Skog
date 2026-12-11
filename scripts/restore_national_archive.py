@@ -9,9 +9,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
+
+# Direct execution sets sys.path[0] to scripts/, not the repository root.
+# Add the root explicitly so sibling modules can be imported in CLI/workflow runs.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from scripts.audit_national_archive import audit_archive
 from scripts.monitor_national import canonical_hash, read_archive_rows
