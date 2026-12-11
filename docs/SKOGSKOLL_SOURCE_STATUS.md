@@ -1,3 +1,11 @@
+## 2026-12-11 – Offlineåterställning av nationellt planerade avverkningar
+
+Ny separat återställare utvecklas på branch `feat/national-archive-offline-restore-20261211`. Den återanvänder den befintliga integritetsrevisionen och full-/deltakedjans återspelning. Den är offline/read-only mot källarkivet och skriver en full JSON-analyskopia endast till en uttryckligen angiven destination utanför `data/national`. Den skapar inte snapshots, larm eller kunddata. Implementationen är föremål för PR-CI; den är ännu inte verifierad mot faktiska arkivpayloads i denna arbetskörning.
+
+Datagrund: manifestets senaste kompletta tillstånd är fortsatt snapshot `20261202T180727Z`, 133 809 poster. Detta är inte en ny observation från 2026-12-11. Se `docs/NATIONAL_ARCHIVE_OFFLINE_RESTORE.md`.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen: ny runnerjämförelse #15 och lokal XML-feed verifierad
 
 PR [#1278](https://github.com/dahlinrobert-lgtm/Skog/pull/1278) är mergad via [c5637a46](https://github.com/dahlinrobert-lgtm/Skog/commit/c5637a46f6cf4da496c28ca85518dceeab11906d). Den uppdaterade read-only-proben skiljer TCP-anslutning från TLS-handshake och kontrollerar även XML-feeden /geodataport/feeds/AvverkAnm.xml.
