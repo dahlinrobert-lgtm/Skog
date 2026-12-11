@@ -3009,3 +3009,12 @@ Daily run #44 rapporterade 3 717 observationer och 1 860 unika ID:n. Källkodsj�
 Alg-grasmyr PR #97 har mergats och gör att daily artifacts framåt bevarar selector CSV och JSON även om statistik-/identitetssteget senare misslyckas. PR #98 dokumenterar run #2 och evidensluckan. Skog PR #1252 är mergad och dokumenterar run #1/importfixen.
 
 **Status:** okänd portalidentitet ska fortsatt stoppa den berörda körningen fail-closed. Ingen ny identitet/alias för 719375 får skapas utan en observerad källrad och manuell granskning. Nästa daily artifact ska jämföras per län, ÄFO, current/historical, portal-ID, officiell display-ID och rå label.
+
+
+## 2026-12-11 – Älgdata: 30-områdesurvalet kräver bredare identitetsgranskning
+
+En statisk reproduktion av daily pilotens urvalsfunktion mot den commit:ade katalogen på alg-grasmyr main valde 30 områden. Endast 25 hade exakt portal-ID i registry v2; fem kräver identitetsgranskning. De fem: Norrbotten ÄFO 4 (`719294`, display `25-01-02-108-A`), Västerbotten Nordöstra ÄFO (`718472`, `24-82-09-036-A`), Jämtland Östersund/Sundsvall (`717749`, `22-60-04-080-A`), Dalarna Älvdalen (`724528`, `20-39-02-070-Ä`) och Dalarna Gävle-Dala (`772020`, `20-84-03-005-A`). Detta är baserat på commit:ad katalog, inte en färsk livecrawl, och är inte i sig skäl att skapa fem nya identiteter.
+
+Alg-grasmyr PR [#99](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/99) är mergad. Den utökar read-only diagnostiken så att den återanvänder den faktiska `select_candidates`-funktionen och granskar hela dagliga urvalet, inklusive exakt portal-ID, county/display/key-kontroll och fingerprint-kandidater. 719375 undersöks parallellt. Fingerprintmatchningar kräver manuell granskning; ingen automatisk tilldelning/merge sker. PR-CI passerade; post-merge-kontroller är startade.
+
+**Status:** daily workflow är fortfarande fail-closed. Nästa manuella diagnostikkörning på main ska granska färsk katalog och hela 30-områdesurvalet. Ingen registryändring eller snapshotarkivering innan alla valda områden har säker identitetsmatchning.

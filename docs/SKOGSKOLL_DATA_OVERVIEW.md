@@ -6427,3 +6427,12 @@ Run [#2](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/487540565
 Daily run #44 rapporterade 3 717 observationer / 1 860 unika portal-ID:n. Den använde samma discovery-script och workflowfilrevision som diagnostik #2, men dess artifact saknar katalogfiler. Därför kan de tre extra observationerna inte återfinnas. Källvariation eller timing är möjliga hypoteser, inte fastställda fakta.
 
 Alg-grasmyr PR #97 har mergats för att alltid inkludera den exakta selector-katalogens CSV och JSON i framtida daily artifacts. PR #98 dokumenterar diagnostik #2 och skillnaden. Portal-ID 719375 är fortfarande olöst; skapa ingen identitet förrän en konkret källobservation finns och dess egenskaper har granskats.
+
+
+## 2026-12-11 – Älgdata: audit av hela piloturvalet, inte bara portal-ID 719375
+
+Den commit:ade katalogen på alg-grasmyr main reproducerades genom exakt daily pilot-urvalslogik. Resultatet blev 30 valda kandidater, varav 25 har exakt portal-ID i registry v2 och fem saknar exakt matchning. De fem har portal-ID/display-ID: `719294 / 25-01-02-108-A` (Norrbotten), `718472 / 24-82-09-036-A` (Västerbotten), `717749 / 22-60-04-080-A` (Jämtland), `724528 / 20-39-02-070-Ä` och `772020 / 20-84-03-005-A` (Dalarna). Underlaget är den commit:ade katalogen, inte en ny livecrawl. Portal-ID 719375 saknas fortfarande i diagnostik run #2 och ska inte blandas ihop med dessa fem.
+
+Alg-grasmyr PR [#99](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/99) utökar read-only diagnostiken med hela det dagliga 30-områdesurvalet, genom att anropa samma `select_candidates` som produktionen. Rapporten klassificerar exakt match, attribut-/key-avvikelse, unik/tvetydig fingerprintkandidat och omatchad kandidat. Ingen ID-tilldelning, register-/snapshot-/dashboardskrivning eller statistiknedladdning sker. PR-CI passerade.
+
+Nästa steg är att dispatcha diagnostiken manuellt på main och granska färsk livekatalog. Behåll fail-closed tills samtliga urvalskandidater är godkända.
