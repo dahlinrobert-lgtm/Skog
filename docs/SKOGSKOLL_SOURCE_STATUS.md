@@ -2986,3 +2986,14 @@ Den commit:ade nationella katalogen på main har 6 478 observationer, 3 239 unik
 Identity registry v2 PR [#94](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/94) och read-only diagnostik PR [#95](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/95) är mergade. Diagnostikworkflowet i alg-grasmyr kräver manuell dispatch med `confirm_read_only=true`; det hämtar färsk selector-katalog, rapporterar exakt portal-ID- och fingerprintmatchning och gör inga statistik-, register-, snapshot- eller kundskrivningar. PR-CI för #95 passerade.
 
 **Status:** produktionsspärren ska ligga kvar tills artifacten för 719375 har granskats. Ingen ny identitet eller alias ska registreras enbart utifrån numerisk närhet mellan portal-ID:n.
+
+
+## 2026-12-11 – Älgdata identity diagnostic run #1 och CLI-fix
+
+Manuell diagnostik [run #1](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48752143205) passerade 23 tester och selectorhämtningen, men CLI-steget misslyckades på `ModuleNotFoundError: No module named 'scripts'`. Artifacten [16504161529](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48752143205/artifacts/16504161529) innehåller därför endast katalogens CSV/JSON, ingen diagnostikrapport.
+
+Den färska sexlänskatalogen hade 3 714 observationer, 1 857 unika portal-ID:n (lika många current och historical), 12 län/mode-kombinationer och inga saknade kärnfält. Portal-ID 719375 finns inte i katalogen. Daily run #44 hade 1 860 unika ID:n, tre fler än denna crawl; skillnaden är olöst.
+
+PR [alg-grasmyr #96](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/96) är mergad. CLI importerar nu robust även vid direkt körning, workflowet kör modulen med `python -m`, och frånvarande ID producerar en lyckad rapport i stället för att markeras som tekniskt fel. PR-CI passerade 46 tester.
+
+**Nästa steg:** kör om den manuella read-only-diagnostiken på main. Granska rapporten och undersök skillnaden 1 860 vs 1 857. Ingen ny identitet, registry-ändring, snapshot- eller dashboardskrivning innan källan är fastställd.
