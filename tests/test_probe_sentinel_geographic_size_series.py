@@ -146,8 +146,9 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         client = Session()
         report = self.run_with(client)
         self.assertEqual([row["variant"] for row in report["size_series"]],
-                         ["original", "simplified_100m", "simplified_500m", "simplified_2000m"])
-        self.assertEqual(len(report["size_series"]), 4)
+                         ["original", "simplified_100m", "simplified_500m", "simplified_2000m",
+                          "simplified_2m", "precision_grid_1m"])
+        self.assertEqual(len(report["size_series"]), 6)
         for row in report["size_series"]:
             metrics = row["area_preservation"]
             self.assertGreater(metrics["original_area_m2"], 0)
@@ -159,6 +160,10 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertEqual(coordinate_counts[0], 97)
         self.assertTrue(all(left >= right for left, right in zip(coordinate_counts, coordinate_counts[1:])))
         self.assertGreater(coordinate_counts[0], coordinate_counts[-1])
+        self.assertEqual(report["size_series"][-2]["geometry_method"], "douglas_peucker")
+        self.assertEqual(report["size_series"][-2]["simplification_tolerance_m"], 2.0)
+        self.assertEqual(report["size_series"][-1]["geometry_method"], "precision_grid")
+        self.assertEqual(report["size_series"][-1]["precision_grid_size_m"], 1.0)
         self.assertEqual(report["safety"]["item_search_requests_attempted"], REQUEST_BUDGET)
         self.assertEqual(len(report["simplification_calibration"]), len(CALIBRATION_TOLERANCES_M))
         self.assertEqual([row["tolerance_m"] for row in report["simplification_calibration"]],
@@ -172,7 +177,7 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertTrue(all(row["valid_polygon"] for row in report["precision_grid_calibration"]))
         self.assertTrue(all(row["area_preservation"]["candidate_area_m2"] > 0
                             for row in report["precision_grid_calibration"]))
-        self.assertEqual(len(client.calls), 13)  # 2 preflight + 1 ID lookup + 10 paired searches
+        self.assertEqual(len(client.calls), 17)  # 2 preflight + 1 ID lookup + 14 paired searches
         search_calls = client.calls[5:]
         for offset in range(0, len(search_calls), 2):
             get_call, post_call = search_calls[offset], search_calls[offset + 1]
