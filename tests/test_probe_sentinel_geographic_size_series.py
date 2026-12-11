@@ -42,11 +42,13 @@ class Response:
 
 
 class Session:
-    def __init__(self, lookup_id=KNOWN_ID, positive_ids_match=True, positive_has_next=False):
+    def __init__(self, lookup_id=KNOWN_ID, positive_ids_match=True, positive_has_next=False,
+                 positive_datetime="2026-11-25T10:12:51.024000Z"):
         self.calls = []
         self.lookup_id = lookup_id
         self.positive_ids_match = positive_ids_match
         self.positive_has_next = positive_has_next
+        self.positive_datetime = positive_datetime
 
     def request(self, method, url, **kwargs):
         self.calls.append((method, url, kwargs))
@@ -64,10 +66,10 @@ class Session:
             intersects = json.loads(intersects)
         if not ids and intersects == KNOWN_GEOMETRY:
             features = ([{"type": "Feature", "id": KNOWN_ID, "geometry": KNOWN_GEOMETRY,
-                          "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}]
+                          "properties": {"datetime": self.positive_datetime}}]
                        if self.positive_ids_match else
                        [{"type": "Feature", "id": "unrelated-item", "geometry": KNOWN_GEOMETRY,
-                         "properties": {"datetime": "2026-11-25T10:12:51.024000Z"}}])
+                         "properties": {"datetime": self.positive_datetime}}])
             links = ([{"rel": "next", "href": "https://example.invalid/next"}]
                      if self.positive_has_next else [])
             return Response({"type": "FeatureCollection", "features": features, "links": links}, url)
@@ -126,6 +128,10 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertTrue(positive["post_expected_item_returned"])
         self.assertEqual(positive["get_positive_control_status"], "matched")
         self.assertEqual(positive["post_positive_control_status"], "matched")
+        self.assertTrue(positive["get_expected_item_datetime_matches"])
+        self.assertTrue(positive["post_expected_item_datetime_matches"])
+        self.assertTrue(positive["get_expected_item_geometry_matches"])
+        self.assertTrue(positive["post_expected_item_geometry_matches"])
         self.assertFalse(positive["get_has_next_link"])
         self.assertFalse(positive["post_has_next_link"])
         get_call, post_call = client.calls[3], client.calls[4]
@@ -195,6 +201,14 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertTrue(positive["get_has_next_link"])
         self.assertEqual(positive["get_positive_control_status"], "inconclusive_truncated")
         self.assertEqual(positive["post_positive_control_status"], "inconclusive_truncated")
+
+    def test_returned_reference_with_datetime_mismatch_is_not_accepted(self):
+        client = Session(positive_datetime="2026-11-25T10:13:10.000000Z")
+        report = self.run_with(client)
+        positive = report["positive_control_comparison"]
+        self.assertTrue(positive["get_expected_item_returned"])
+        self.assertFalse(positive["get_expected_item_datetime_matches"])
+        self.assertEqual(positive["get_positive_control_status"], "item_returned_metadata_mismatch")
 
     def test_positive_reference_mismatch_fails_closed_before_geographic_series(self):
         client = Session(lookup_id="different-item")
