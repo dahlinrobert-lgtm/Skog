@@ -22,7 +22,7 @@ OneDrive används för manuella engångs- och lågfrekventa nedladdningar samt a
 
 Originalarkivet `data/national/` är fortsatt auktoritativt och orört. OneDrive-filen är en separat analyskopia. Ingen Azure-uppladdning, schemaläggning, kundpublicering eller rättighetsändring har genomförts.
 
-**Nästa konkreta steg:** genomför separat rättighets- och Azure-designgrind för ett eventuellt framtida automatiserat läsflöde; behåll OneDrive-kopian som manuell lågfrekevent arbetskopia.
+**Nästa konkreta steg:** genomför separat rättighets- och Azure-designgrind för ett eventuellt framtida automatiserat läsflöde; behåll OneDrive-kopian som manuell lågfrekvent arbetskopia.
 
 ---
 
