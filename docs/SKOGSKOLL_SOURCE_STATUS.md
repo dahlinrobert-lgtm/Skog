@@ -1,8 +1,23 @@
-## 2026-12-11 – Sentinel geografisk kontroll och förenklingskalibrering: PR #1261
+## 2026-12-11 – Sentinel PR #1261 mergad: post-merge-kontroller
 
-PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är öppen och ännu inte mergad. Den rättar tolkningsbegränsningen från run #12: positiv kontroll hade `limit=1` trots `has_next_link=true`. Ny version använder `limit=50` endast för ID-fria footprintfrågor och klassificerar frånvaro med `rel=next` som inkonklusiv; ingen pagination görs. Rapporten verifierar även referensitemets datetime och footprint.
+PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är mergad till `main` via merge-commit [`6cb26b5ffa71381d4477d6147d35eb81082a0408`](https://github.com/dahlinrobert-lgtm/Skog/commit/6cb26b5ffa71381d4477d6147d35eb81082a0408). Den ID-fria positiva kontrollen använder `limit=50`, verifierar lokalt referens-ID/datetime/footprint och markerar trunkerade utfall som inkonklusiva utan pagination. Lokal kalibrering jämför Douglas–Peucker 0,1–50 m med precision-grid-reduktion 0,01–1 m i EPSG:6933. Kandidatgeometrierna skickas inte till STAC.
 
-PR:n lägger dessutom till lokal förenklingskalibrering med Douglas–Peucker-toleranser 0,1–50 m och en jämförelsemetod med precision-grid-reduktion (`shapely.set_precision`) vid 0,01–1 m. Båda är enbart geometriberäkningar utan STAC-anrop och rapporterar areal-/formavvikelse. Befintliga livefrågor och 11-anropsbudget bevaras. PR-CI pågår/återstår; ingen ny livekörning eller produktionsändring är gjord. Metadata-only och övriga säkerhetsgränser är oförändrade.
+Post-merge:
+- Customer UI tests [#1557](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808274): `completed/success`.
+- Snapshot storage tests [#1120](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808341): `completed/success`.
+- Regional forest-change monitoring validation [#781](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808173): `completed/failure`. Jobbet `monitor` misslyckades vid Skogsstyrelsens ArcGIS-fråga med `ConnectTimeoutError` efter 45 sekunder till `geodpags.skogsstyrelsen.se`, endpoint `GeodataportalVisaAvverkningsanmalan/MapServer/0/query`. Felet är inte belagt som orsakat av Sentinel-PR:n; den externa/nätverksmässiga grundorsaken är inte fastställd.
+
+Regional körning #781 återställde historiken (52 filer; 445 completed-delta/458 snapshots och 444 planned-delta/459 snapshots), men monitorsteget föll innan data byggdes. Efterföljande webbdata-, snapshot-, register-, analys- och persistenssteg hoppades över. Inga borttagningar eller nya källhändelser får härledas ur körningen. Ingen ny historik- eller kundskrivning gjordes efter felet.
+
+Nästa steg: merge dokumentationsuppdateringen i PR #1262. Håll regional omkörning separat och fail-closed; ingen timeout-/retry-ändring innan ny evidens. Sentinel metadata-only-körning kräver separat manuell dispatch med `confirm_metadata_only=true`.
+
+## 2026-12-11 – Sentinel geografisk kontroll och förenklingskalibrering: PR #1261 mergad
+
+PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är mergad till `main` via merge-commit [`6cb26b5ffa71381d4477d6147d35eb81082a0408`](https://github.com/dahlinrobert-lgtm/Skog/commit/6cb26b5ffa71381d4477d6147d35eb81082a0408). Den ID-fria positiva kontrollen använder `limit=50` och klassificerar frånvaro med `rel=next` som inkonklusiv; ingen pagination görs. Rapporten verifierar referensitemets ID, acquisition datetime och footprint.
+
+PR:n lägger till lokal Douglas–Peucker-kalibrering med toleranser 0,1–50 m samt precision-grid-reduktion (`shapely.set_precision`) vid 0,01–1 m. Båda rapporterar areal-/formavvikelse utan STAC-anrop. Befintliga livefrågor och 11-anropsbudget bevaras. Ingen ny livekörning eller produktionsändring är gjord. Metadata-only och övriga säkerhetsgränser är oförändrade.
+
+Post-merge Customer UI tests [#1557](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808274) är `completed/success`. Snapshot storage tests [#1120](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808341) och Regional forest-change monitoring validation [#781](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48826808173) pågår.
 
 ## 2026-12-11 – Sentinel live metadata-only-diagnostik #12: status
 
