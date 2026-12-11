@@ -6,15 +6,15 @@ Vi felsöker en read-only anslutningskontroll mot Skogsstyrelsens ArcGIS-tjänst
 
 ## Observerade resultat
 
-Kontrollerna genomfördes 2026-12-11. Samma värdnamn löstes till `193.183.24.47` via system-DNS samt Cloudflare och Google DNS-over-HTTPS.
+Kontrollerna genomfördes 2026-12-11; den kompletterande lokala Windows-körningen gjordes 21:22:19 UTC. Samma värdnamn löstes till `193.183.24.47` via system-DNS samt Cloudflare och Google DNS-over-HTTPS.
 
 | Körmiljö | Publik egress enligt två reflektorer | TLS mot mål | REST | ZIP Range |
 |---|---|---|---|---|
 | GitHub Actions Ubuntu | `13.87.216.125` | Anslutningstimeout | Anslutningstimeout | Anslutningstimeout |
 | GitHub Actions Windows | `172.206.23.55` | Anslutningstimeout | Anslutningstimeout | Anslutningstimeout |
-| Lokal Windows PowerShell 5.1 | Ej uppmätt i den körningen | TLS 1.2 lyckades | HTTP 200 | HTTP 206 |
+| Lokal Windows, 2026-12-11 21:22:19 UTC | Två reflektorer matchade; adress utelämnad ur publikt repo | TLS 1.2 lyckades | HTTP 200 | HTTP 206 (en byte av 72 534 184) |
 
-De publika egressadresserna verifierades av både ipify och Amazon checkip i respektive GitHub-körning. De är observationer från dessa specifika körningar och ska inte betraktas som garanterat fasta adresser. Den lokala Windows-kontrollen gjordes tidigare och dess egress-IP behöver kompletteras.
+De publika egressadresserna för GitHub-körningarna verifierades av både ipify och Amazon checkip och är observationer från dessa specifika körningar, inte garanterat fasta adresser. Den nya lokala Windows-körningen verifierades också av båda reflektorerna (`matched`); den faktiska lokala IP-adressen utelämnas ur det publika repot eftersom den identifierar användarens nätverksanslutning. Lokal DNS gav samma adress som GitHub-körningarna; TLS 1.2 och REST HTTP 200 lyckades. ZIP Range gav HTTP 206 för en enda byte, med rapporterad totalstorlek 72 534 184 byte. Ingen hel ZIP hämtades.
 
 Måltjänst:
 - Värd: `geodpags.skogsstyrelsen.se`
