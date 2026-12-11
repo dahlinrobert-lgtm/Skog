@@ -156,7 +156,7 @@ def public_egress_lookup(provider: str, endpoint: str) -> dict[str, Any]:
             allow_redirects=False,
             stream=True,
         )
-        if not response.ok:
+        if not 200 <= response.status_code < 300:
             return {"status": "failed", "error_category": f"http_{response.status_code}"}
         sample = response.raw.read(MAX_EGRESS_RESPONSE_BYTES)
         text = sample.decode("utf-8", errors="strict").strip()
