@@ -64,6 +64,11 @@ jobs:
           if report["status"] == "complete":
               assert len(report["diagnostics"]) == 11
               assert len(report["size_series"]) == 4
+              assert len(report["simplification_calibration"]) == 8
+              positive = report["positive_control_comparison"]
+              allowed = {"matched", "item_returned_metadata_mismatch", "inconclusive_truncated", "not_found_complete", "inconclusive_non_feature_collection", "request_error"}
+              assert positive["get_positive_control_status"] in allowed
+              assert positive["post_positive_control_status"] in allowed
           print(json.dumps(report, indent=2))
           PY
       - name: Upload sanitized report
