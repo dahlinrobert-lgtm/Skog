@@ -1,3 +1,22 @@
+## 2026-12-11 – Skogsstyrelsen nätverksåtkomst: lokal XML-feed fungerar, GitHub-hosted runners når inte TCP
+
+Den uppdaterade read-only-proben i PR [#1278](https://github.com/dahlinrobert-lgtm/Skog/pull/1278) omfattar DNS, separat TCP/TLS, ArcGIS REST, ZIP Range och XML-feeden https://geodpags.skogsstyrelsen.se/geodataport/feeds/AvverkAnm.xml.
+
+[GitHub Actions run #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48882306276), 2026-12-11:
+- Ubuntu (cirka 21:47:03 UTC): system-DNS lyckades; TCP/TLS misslyckades; REST, ZIP Range och XML-feed gav ingen HTTP-respons.
+- Windows (cirka 21:47:09 UTC): system-DNS lyckades; TCP/TLS misslyckades; REST, ZIP Range och XML-feed gav ingen HTTP-respons.
+- Två egressreflektorer matchade i båda jobben. Observerade adresser var 20.42.9.230 respektive 172.179.6.2; detta är ögonblicksbilder, inte garanterade eller officiella intervall.
+
+Lokal Windows-rapport 2026-12-11T22:01:17Z: DNS, TCP, TLS, REST, ZIP Range och XML-feed lyckades. Den tidigare lokala kontrollen kl. 21:22:19 UTC verifierade REST HTTP 200 och ZIP Range HTTP 206 med en enda byte läst. Den nya körningen tillförde XML och separat TCP/TLS.
+
+**Datatolkning:** detta är endast en åtkomstdiagnostik. En misslyckad probe från GitHub är inte bevis för att källan saknar eller har tagit bort data. Den får inte skapa frånvarohändelser, historiska larm, snapshots, delta eller kundvisning. En lyckad HTTP-/ZIP-respons bevisar inte GeoPackage-validitet eller REST/ZIP-paritet.
+
+**Säkerhet:** #15 var read-only; TLS-verifiering var aktiv; inga payloads, features, ObjectID:n, ZIP-filer, snapshots, databaser, Azure-resurser, kunddata eller aviseringar skrevs.
+
+**Nästa steg:** få Skogsstyrelsens drift-/nätverksägare att granska GitHub-anslutningsförsöken och klargöra tillåten automatiserad åtkomstväg. Ingen produktionsmonitor-, endpoint-, timeout-/retry- eller fallbackändring ska göras före verifierad grundorsak. Avvakta Azure-resurser tills extern återkoppling visar att ett isolerat Azure-test behövs.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen: lokal egress verifierad; GitHub Actions timeoutar
 
 Den manuella read-only-nätverksproben [#12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512) jämfördes med en ny lokal Windows-körning av samma uppdaterade probe. GitHub-jobbens tekniska success betyder att rapporterna validerades och laddades upp – inte att Skogsstyrelsens tjänst var åtkomlig från runners.
