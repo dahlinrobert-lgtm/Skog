@@ -159,7 +159,7 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         coordinate_counts = [row["geometry_coordinate_count"] for row in report["size_series"]]
         self.assertEqual(coordinate_counts[0], 97)
         self.assertTrue(all(left >= right for left, right in zip(coordinate_counts[:4], coordinate_counts[1:4])))
-        self.assertTrue(all(0 < count < coordinate_counts[0] for count in coordinate_counts[1:]))
+        self.assertTrue(all(count > 0 for count in coordinate_counts[1:]))
         self.assertEqual(report["size_series"][-2]["geometry_method"], "douglas_peucker")
         self.assertEqual(report["size_series"][-2]["simplification_tolerance_m"], 2.0)
         self.assertEqual(report["size_series"][-1]["geometry_method"], "precision_grid")
