@@ -1,3 +1,14 @@
+## 2026-12-11 – Sentinel uppföljningsdiagnostik: PR #1261 under granskning
+
+- PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) bygger vidare på verifierad `main` efter PR #1260. Den är en separat metadata-only-diagnostik; ännu inte mergad och ingen ny livekörning är gjord.
+- Run #12 visade `has_next_link=true` i båda ID-fria positiva kontrollsvaren samtidigt som `limit=1` användes. Att referensitemet saknades i första posten var därför inte bevis för att geografifiltret missade itemet.
+- PR #1261 höjer endast den ID-fria positiva kontrollens limit till 50 och verifierar lokalt referens-ID, acquisition datetime och topologisk footprintlikhet. Om itemet inte finns i första sidan och `rel=next` finns klassificeras utfallet som `inconclusive_truncated`; ingen pagination följs. Övriga Item Search-frågor behåller `limit=1`. Maxbudgeten är fortsatt 11 Item Search-försök.
+- En separat lokal förenklingskalibrering från originalpolygonen testar 0,1/0,5/1/2/5/10/25/50 m och rapporterar giltighet, koordinatantal, areakvot, signerad areaförändring och symmetrisk differens. Kalibreringsgeometrierna skickas inte till STAC och tillför inga nätverksanrop. De tidigare 100/500/2 000 m-frågorna lämnas kvar för jämförbarhet.
+- Säkerhetsgränser: metadata-only; ingen pagination/redirect/asset/raster/quicklook, inga beständiga råa ID:n/geometrier/bodies, inga arkiv-/Azure-/kundskrivningar eller produktionsintegration. Regional monitoromkörning är fortsatt separat.
+- **Nästa steg:** invänta PR-CI, granska regressionstesterna och först efter merge göra en ny manuellt bekräftad metadata-only-körning. Dra ingen slutsats om frånvaro om resultatmängden är trunkerad.
+
+---
+
 ## 2026-12-11 – Sentinel live metadata-only-diagnostik #12: geografisk kontroll ej verifierad
 
 - Manuell körning [Sentinel STAC geographic size series #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875) kördes på `main`-commit `ccb8c6d4abbc2f12aa6efbe50b24c3dbe4944131` och avslutades `completed/success`. Både `offline-tests` och `live-metadata-diagnostic` passerade, inklusive validering av sanerad rapport och säkerhetsinvarianter.
