@@ -1,3 +1,11 @@
+## 2026-12-11 – Offlineexport från nationellt arkiv tillagd på separat branch
+
+En separat CLI-återställare har lagts till på `feat/national-archive-offline-restore-20261211`. Den återspelar den befintliga daterade full-/deltakedjan efter full integritetsrevision och kontrollerar manifestets nationella scope, head-pekare, canonical SHA-256 och postantal. Exporten skrivs utanför `data/national`; källfiler, manifest, Azure och kundvisning ändras inte. CI-verifiering och faktisk export mot payloads återstår.
+
+Källans senaste dokumenterade kompletta observation är fortfarande `20261202T180727Z` med 133 809 poster. Se `docs/NATIONAL_ARCHIVE_OFFLINE_RESTORE.md`.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen nätverksåtkomst: lokal XML-feed fungerar, GitHub-hosted runners når inte TCP
 
 Den uppdaterade read-only-proben i PR [#1278](https://github.com/dahlinrobert-lgtm/Skog/pull/1278) omfattar DNS, separat TCP/TLS, ArcGIS REST, ZIP Range och XML-feeden https://geodpags.skogsstyrelsen.se/geodataport/feeds/AvverkAnm.xml.
