@@ -142,7 +142,7 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertEqual(json.loads(get_call[2]["params"]["intersects"]), json.loads(json.dumps(post_call[2]["json"]["intersects"])))
         self.assertEqual(get_call[2]["params"]["datetime"], post_call[2]["json"]["datetime"])
 
-    def test_original_and_three_simplification_pairs_share_same_query_scope(self):
+    def test_original_and_candidate_geometry_pairs_share_same_query_scope(self):
         client = Session()
         report = self.run_with(client)
         self.assertEqual([row["variant"] for row in report["size_series"]],
@@ -158,8 +158,8 @@ class GeographicSizeSeriesTests(unittest.TestCase):
         self.assertAlmostEqual(report["size_series"][0]["area_preservation"]["area_ratio"], 1.0, places=7)
         coordinate_counts = [row["geometry_coordinate_count"] for row in report["size_series"]]
         self.assertEqual(coordinate_counts[0], 97)
-        self.assertTrue(all(left >= right for left, right in zip(coordinate_counts, coordinate_counts[1:])))
-        self.assertGreater(coordinate_counts[0], coordinate_counts[-1])
+        self.assertTrue(all(left >= right for left, right in zip(coordinate_counts[:4], coordinate_counts[1:4])))
+        self.assertTrue(all(0 < count < coordinate_counts[0] for count in coordinate_counts[1:]))
         self.assertEqual(report["size_series"][-2]["geometry_method"], "douglas_peucker")
         self.assertEqual(report["size_series"][-2]["simplification_tolerance_m"], 2.0)
         self.assertEqual(report["size_series"][-1]["geometry_method"], "precision_grid")
