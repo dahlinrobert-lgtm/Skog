@@ -148,14 +148,17 @@ def public_egress_lookup(provider: str, endpoint: str) -> dict[str, Any]:
             headers={"Accept": "application/json, text/plain", "User-Agent": USER_AGENT},
             timeout=HTTP_TIMEOUT,
             allow_redirects=False,
+            stream=True,
         )
         if not response.ok:
             return {"status": "failed", "error_category": f"http_{response.status_code}"}
+        sample = response.raw.read(256, decode_content=True)
+        text = sample.decode("utf-8", errors="strict").strip()
         if provider == "ipify":
-            payload = response.json()
+            payload = json.loads(text)
             candidate = payload.get("ip") if isinstance(payload, dict) else None
         else:
-            candidate = response.text.strip()
+            candidate = text
         address = ipaddress.ip_address(candidate)
         return {
             "status": "success",
