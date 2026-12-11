@@ -1,3 +1,9 @@
+## 2026-12-11 – Sentinel STAC: avgränsad uppföljningsdiagnostik under PR #1261
+
+PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) föreslår en korrigering av den ID-fria positiva kontrollen: använd `limit=50` i stället för 1 och klassificera resultat som inkonklusivt när nästa-sida finns men referensitemet saknas i första sidan. Item-ID, datetime och footprint jämförs endast i minnet. Ingen pagination tillåts. Övriga frågor har fortsatt `limit=1` och total Item Search-budget är fortsatt högst 11.
+
+Samma PR lägger till lokal geometri-/arealkalibrering för toleranser 0,1, 0,5, 1, 2, 5, 10, 25 och 50 m. Dessa kandidater skickas inte till STAC. De befintliga livefrågorna vid 100/500/2 000 m finns kvar för jämförbarhet. PR-CI ska verifieras före merge; ny livekörning kräver separat manuell dispatch med metadata-only-bekräftelse. Ingen produktionskod eller kundpublicering ändras.
+
 ## 2026-12-11 – Sentinel STAC live-diagnostik #12: metadata-only resultat
 
 Körning [#12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875) avslutades `success` och artifact [16539627184](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875/artifacts/16539627184) granskades. Känd ID-lookup bekräftades, men geografisk positiv kontroll utan ID-filter returnerade inte referensitemet i GET eller POST, trots en feature i vardera svaret. Originalgeometri gav GET transportavbrott vid URL 33 206 byte och POST HTTP 200 HTML i stället för GeoJSON. Förenkling 100 m tappade 50,35 % area; 500 och 2 000 m tappade 76,50 %. De förenklade frågorna gav noll features i båda metoderna. Arealbevarandet är därmed otillräckligt för dessa toleranser och geografiskt positivt filter är ännu inte verifierat.
