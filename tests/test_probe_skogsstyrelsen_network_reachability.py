@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import requests
 
 from scripts.probe_skogsstyrelsen_network_reachability import (
     classify_exception,
     http_probe,
+    public_egress_lookup,
+    public_egress_probe,
     system_dns_lookup,
 )
 
@@ -38,6 +40,57 @@ class ExceptionClassificationTests(unittest.TestCase):
     def test_connection_refused_is_distinct(self):
         exc = requests.exceptions.ConnectionError("Connection refused")
         self.assertEqual(classify_exception(exc), "connection_refused")
+
+
+class PublicEgressProbeTests(unittest.TestCase):
+    def test_ipify_response_is_reduced_to_validated_ip(self):
+        response = Mock(ok=True, status_code=200)
+        response.json.return_value = {"ip": "203.0.113.10"}
+        with patch(
+            "scripts.probe_skogsstyrelsen_network_reachability.requests.get",
+            return_value=response,
+        ):
+            result = public_egress_lookup("ipify", "https://example.invalid")
+        self.assertEqual(result, {
+            "status": "success",
+            "ip_address": "203.0.113.10",
+            "ip_version": 4,
+        })
+
+    def test_invalid_reflector_body_is_not_exposed(self):
+        response = Mock(ok=True, status_code=200, text="private response detail")
+        with patch(
+            "scripts.probe_skogsstyrelsen_network_reachability.requests.get",
+            return_value=response,
+        ):
+            result = public_egress_lookup("amazon_checkip", "https://example.invalid")
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["error_category"], "unexpected_error")
+        self.assertNotIn("private response detail", str(result))
+
+    def test_provider_mismatch_is_inconclusive(self):
+        with patch(
+            "scripts.probe_skogsstyrelsen_network_reachability.public_egress_lookup",
+            side_effect=[
+                {"status": "success", "ip_address": "203.0.113.10", "ip_version": 4},
+                {"status": "success", "ip_address": "203.0.113.11", "ip_version": 4},
+            ],
+        ):
+            result = public_egress_probe()
+        self.assertEqual(result["status"], "provider_mismatch")
+        self.assertEqual(result["observed_ip_count"], 2)
+
+    def test_one_provider_success_is_partial(self):
+        with patch(
+            "scripts.probe_skogsstyrelsen_network_reachability.public_egress_lookup",
+            side_effect=[
+                {"status": "success", "ip_address": "203.0.113.10", "ip_version": 4},
+                {"status": "failed", "error_category": "connect_timeout"},
+            ],
+        ):
+            result = public_egress_probe()
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["addresses"], ["203.0.113.10"])
 
 
 class SanitizedHttpProbeTests(unittest.TestCase):
