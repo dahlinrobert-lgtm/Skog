@@ -1,0 +1,98 @@
+name: Skogsstyrelsen network reachability diagnostic (read-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_read_only:
+        description: "Run the read-only DNS/TCP/TLS/HTTP probe and publish only its sanitized report"
+        required: true
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - ".github/workflows/skogsstyrelsen-network-reachability.yml"
+      - "scripts/probe_skogsstyrelsen_network_reachability.py"
+      - "tests/test_probe_skogsstyrelsen_network_reachability.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skogsstyrelsen-network-reachability
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install probe dependency
+        run: python -m pip install "requests>=2.31,<3"
+      - name: Run network probe unit tests
+        run: python -m unittest discover -s tests -p 'test_probe_skogsstyrelsen_network_reachability.py' -v
+
+  live-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_read_only
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install probe dependency
+        run: python -m pip install "requests>=2.31,<3"
+      - name: Run read-only DNS, TCP, TLS and HTTP probe
+        run: |
+          python scripts/probe_skogsstyrelsen_network_reachability.py \
+            --environment-label github-actions \
+            --output skogsstyrelsen-network-reachability.json
+      - name: Validate sanitized report and safety invariants
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("skogsstyrelsen-network-reachability.json")
+          assert path.exists(), "The diagnostic must write a report."
+          report = json.loads(path.read_text(encoding="utf-8"))
+          assert report["diagnostic"] == "skogsstyrelsen_dns_tcp_tls_http_reachability"
+          safety = report["safety"]
+          assert safety["read_only"] is True
+          assert safety["tls_verification_disabled"] is False
+          for key in (
+              "source_payload_persisted",
+              "response_body_persisted",
+              "zip_downloaded",
+              "source_features_persisted",
+              "object_ids_persisted",
+              "snapshots_written",
+              "database_writes",
+              "azure_writes",
+              "customer_publication",
+              "notifications_sent",
+          ):
+              assert safety[key] is False, key
+          print(json.dumps({
+              "environment_label": report["environment_label"],
+              "system_dns": report["dns"]["system_resolver"]["status"],
+              "tls": report["tls"]["status"],
+              "rest_http": report["http"]["rest_service_metadata"]["status"],
+              "zip_http": report["http"]["planned_harvest_zip_range"]["status"],
+              "safety": safety,
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload sanitized network report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skogsstyrelsen-network-reachability-github-actions
+          path: skogsstyrelsen-network-reachability.json
+          if-no-files-found: error
+          retention-days: 14
