@@ -1,3 +1,20 @@
+## 2026-12-11 – Skogsstyrelsen runner-matris #12: Ubuntu och Windows timeoutar
+
+Manuell read-only-körning [Skogsstyrelsen network reachability diagnostic #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512) är slutförd på Skog `main`. Offline-testerna och båda live-jobben passerade; detta betyder att proben och rapportvalideringen slutfördes, inte att källan kunde nås.
+
+- Ubuntu-hosted runner och Windows-hosted runner gav samma DNS-adress `193.183.24.47` via system-DNS, Cloudflare DoH och Google DoH.
+- Båda hosted runner-miljöerna fick TCP/TLS-timeout och anslutningstimeout för REST metadata och ZIP Range.
+- Två egress-reflektorer rapporterade `13.87.216.125` för Ubuntu-jobbet respektive `172.206.23.55` för Windows-jobbet. Dessa är observerade utgående adresser från reflektortjänsterna, inte bevis för exakt vilken adress Skogsstyrelsen ser i varje anslutning.
+- Artifacts: [Ubuntu 16566409185](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512/artifacts/16566409185) och [Windows 16568385413](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512/artifacts/16568385413).
+
+Jämfört med den tidigare lokala Windows PowerShell 5.1-proben, som nådde REST HTTP 200 och ZIP Range HTTP 206 (endast en byte läst), pekar detta på en GitHub-hosted nätverksvägsskillnad snarare än ett operativsystemsspecifikt fel. Grundorsaken och ansvarig nätverksägare är inte fastställda. DNS-fel är inte belagt.
+
+Samtliga read-only-säkerhetsinvarianter validerades. Ingen full ZIP hämtades; inga features, ObjectID:n, råa svarskroppar, snapshots, arkiv, databaser, Azure-resurser, kundpubliceringar eller aviseringar ändrades. Produktionsmonitorn, timeout/retry, endpoint och ZIP-fallback är oförändrade. Fortsatt fail-closed.
+
+**Nästa steg:** genomför de återstående read-only-/designgrindarna i det separata `skog-infrastructure-control`-repot. Azure-proben är implementerad men inte körd. Ingen Azure-provisionering får starta innan image-fit, RBAC, full kostnad, OIDC/approval och oberoende cleanup recovery är verifierade samt en separat uttrycklig körningsapproval finns.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen egress-IP-diagnostik PR #1270 mergad och runnerjämförelse PR #1271
 
 PR [#1270](https://github.com/dahlinrobert-lgtm/Skog/pull/1270) är mergad. Den manuella read-only-proben observerar publik egress via två reflektortjänster (ipify och Amazon checkip), läser högst 256 bytes per reflektorsvar och sparar endast validerad IP/status. Två lika adresser ger `matched`; ett ensamt svar ger `partial`; olika adresser ger `provider_mismatch`. Partiella eller motstridiga svar är inkonklusiva och får inte användas som allowlistbeslut.
