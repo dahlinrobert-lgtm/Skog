@@ -2,7 +2,7 @@
 
 PR [#1261](https://github.com/dahlinrobert-lgtm/Skog/pull/1261) är öppen och ännu inte mergad. Den rättar tolkningsbegränsningen från run #12: positiv kontroll hade `limit=1` trots `has_next_link=true`. Ny version använder `limit=50` endast för ID-fria footprintfrågor och klassificerar frånvaro med `rel=next` som inkonklusiv; ingen pagination görs. Rapporten verifierar även referensitemets datetime och footprint.
 
-PR:n lägger dessutom till lokal förenklingskalibrering med toleranser 0,1–50 m, enbart geometriberäkningar utan STAC-anrop. Befintliga livefrågor och 11-anropsbudget bevaras. PR-CI pågår/återstår; ingen ny livekörning eller produktionsändring är gjord. Metadata-only och övriga säkerhetsgränser är oförändrade.
+PR:n lägger dessutom till lokal förenklingskalibrering med Douglas–Peucker-toleranser 0,1–50 m och en jämförelsemetod med precision-grid-reduktion (`shapely.set_precision`) vid 0,01–1 m. Båda är enbart geometriberäkningar utan STAC-anrop och rapporterar areal-/formavvikelse. Befintliga livefrågor och 11-anropsbudget bevaras. PR-CI pågår/återstår; ingen ny livekörning eller produktionsändring är gjord. Metadata-only och övriga säkerhetsgränser är oförändrade.
 
 ## 2026-12-11 – Sentinel live metadata-only-diagnostik #12: status
 
