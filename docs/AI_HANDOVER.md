@@ -1,3 +1,23 @@
+## 2026-12-11 – Skogsstyrelsen: probe #15 verifierar GitHub-runnerblockering; lokal Windows når även XML-feed
+
+Efter PR [#1278](https://github.com/dahlinrobert-lgtm/Skog/pull/1278) och merge-commit [c5637a46](https://github.com/dahlinrobert-lgtm/Skog/commit/c5637a46f6cf4da496c28ca85518dceeab11906d) kördes den manuella, read-only jämförelsen [workflow #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48882306276) på både GitHub-hosted Ubuntu och Windows. Jobbloggarna verifierar följande:
+
+- Ubuntu, probe omkring 2026-12-11 21:47:03 UTC: egressreflektorerna matchade (20.42.9.230 observerad); system-DNS lyckades; TCP och TLS misslyckades; REST, ZIP Range och XML-feed gav ingen HTTP-respons.
+- Windows, probe omkring 2026-12-11 21:47:09 UTC: egressreflektorerna matchade (172.179.6.2 observerad); system-DNS lyckades; TCP och TLS misslyckades; REST, ZIP Range och XML-feed gav ingen HTTP-respons.
+- Lokal Windows, rapportens checked_at_utc 2026-12-11T22:01:17Z: system-DNS, TCP, TLS, REST, ZIP Range och XML-feed lyckades. Den tidigare lokala körningen kl. 21:22:19 UTC verifierade REST HTTP 200 och ZIP Range HTTP 206; den nya rapporten kompletterar med separata TCP/TLS-resultat och XML-feed.
+
+Egressadresserna för GitHub-jobben är observationer från dessa specifika körningar, inte fasta eller officiella intervall och inte automatiskt runnerns permanenta adresser. Lokal egress-adress ska inte publiceras eftersom den identifierar användarens nätverksanslutning. Loggarna från #15 visar DNS-status men den sammanfattade jobbutskriften exponerar inte DNS-adress eller detaljerad TCP-felkategori; dra därför ingen mer precis slutsats än att TCP misslyckades före TLS.
+
+**Tolkning:** samma diagnostik fungerar lokalt men når inte TCP/TLS från båda GitHub-hosted runner-OS. Det stärker hypotesen om en skillnad i egress, routing eller filtrering för GitHub-hosted runners. Det fastställer inte vilken part eller nätverkskomponent som blockerar trafiken. DNS lyckas i samtliga miljöer och är inte den primära felindikationen i dessa körningar.
+
+**Säkerhet:** run #15 validerade read_only=true, TLS-verifiering aktiverad och samtliga skriv-/persistensflaggor falska: inga käll-/response-payloads, XML-feed-payloads, ZIP, features, ObjectID:n, snapshots, databas-/Azure-skrivningar, kundpubliceringar eller aviseringar. Högst 4096 bytes provades per HTTP-svar; ingen hel ZIP hämtades.
+
+**Nästa konkreta steg:** uppdatera och använda docs/SKOGSSTYRELSEN_NETWORK_ACCESS_ESCALATION.md för att be Skogsstyrelsens drift-/nätverksägare granska loggarna vid tiderna ovan och bekräfta vilka källadresser som faktiskt syns, om GitHub-hosted trafik filtreras och vilken officiell åtkomstväg som gäller. Gör ingen allowliständring utifrån dessa ögonblicksbilder. Avvakta med Azure-resurser tills nätverksägarens svar har bedömts.
+
+Produktionsmonitorn ska fortsatt vara oförändrad och fail-closed. Ingen endpoint-, timeout-/retry-, ZIP-fallback-, snapshot-/arkiv- eller kundvisningsändring har gjorts. Första baslinje-/historikreglerna påverkas inte.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen: lokal egress verifierad; GitHub Actions timeoutar
 
 Den manuella read-only-nätverksproben [#12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512) jämfördes med en ny lokal Windows-körning av samma uppdaterade probe. GitHub-jobbens tekniska success betyder att rapporterna validerades och laddades upp – inte att Skogsstyrelsens tjänst var åtkomlig från runners.
