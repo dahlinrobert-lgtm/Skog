@@ -6436,3 +6436,11 @@ Den commit:ade katalogen på alg-grasmyr main reproducerades genom exakt daily p
 Alg-grasmyr PR [#99](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/99) utökar read-only diagnostiken med hela det dagliga 30-områdesurvalet, genom att anropa samma `select_candidates` som produktionen. Rapporten klassificerar exakt match, attribut-/key-avvikelse, unik/tvetydig fingerprintkandidat och omatchad kandidat. Ingen ID-tilldelning, register-/snapshot-/dashboardskrivning eller statistiknedladdning sker. PR-CI passerade.
 
 Nästa steg är att dispatcha diagnostiken manuellt på main och granska färsk livekatalog. Behåll fail-closed tills samtliga urvalskandidater är godkända.
+
+## 2026-12-11 – Älgdata: live identity audit #3
+
+Read-only-diagnostik [run #3](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48758010470) är completed/success på alg-grasmyr main commit 949a15e. Färsk sexlänskatalog: 3 714 observationer och 1 857 unika portal-ID:n. Den faktiska produktionsfunktionen select_candidates valde 30 områden; alla 30 hade exakt registermatchning. Rapporten redovisar 0 identitetsärenden, 0 saknade pilotlän och 0 portal-ID-kollisioner. ID 719375 saknas fortsatt. Inga identitetstilldelningar, registerskrivningar, statistiknedladdningar eller snapshot-skrivningar gjordes.
+
+Den tidigare statiska analysen som pekade ut fem ID:n med saknad matchning var inte samma sak som liveurvalet. Run #3 är auktoritativ för det faktiska avgränsade urvalet och visar 30/30. Den säger inget om full nationell identitetstäckning eller orsaken till daily run #44:s 1 860 kontra 1 857.
+
+Alg-grasmyr PR [#101](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/101) är mergad via c125b5d070b6c5547970e96eb10df04edf67a697. Aliaslivscykeln kräver explicit godkännande, exakt en fingerprintmatch och evidens-/godkännandereferens. Inga befintliga identiteter eller aliases har ändrats. Post-merge snapshotvalidering och Pages build pågår.

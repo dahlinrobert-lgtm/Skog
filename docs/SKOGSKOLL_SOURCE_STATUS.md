@@ -3018,3 +3018,13 @@ En statisk reproduktion av daily pilotens urvalsfunktion mot den commit:ade kata
 Alg-grasmyr PR [#99](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/99) är mergad. Den utökar read-only diagnostiken så att den återanvänder den faktiska `select_candidates`-funktionen och granskar hela dagliga urvalet, inklusive exakt portal-ID, county/display/key-kontroll och fingerprint-kandidater. 719375 undersöks parallellt. Fingerprintmatchningar kräver manuell granskning; ingen automatisk tilldelning/merge sker. PR-CI passerade; post-merge-kontroller är startade.
 
 **Status:** daily workflow är fortfarande fail-closed. Nästa manuella diagnostikkörning på main ska granska färsk katalog och hela 30-områdesurvalet. Ingen registryändring eller snapshotarkivering innan alla valda områden har säker identitetsmatchning.
+
+## 2026-12-11 – Älgdata: live identity audit #3 och portalalias
+
+Manuell diagnostik [run #3](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48758010470) är completed/success. Färsk katalog: 3 714 observationer, 1 857 unika portal-ID:n. Den exakta produktionsurvalsfunktionen valde 30 områden; samtliga 30 matchade registret exakt. 0 identitetsärenden, 0 saknade pilotlän och 0 ID-kollisioner. 719375 saknas fortfarande i katalogen. Read-only-räknarna var 0 för identitetstilldelning, registerskrivning, statistiknedladdning och snapshot-skrivning.
+
+Korrigering: de fem tidigare utpekade ID-numren kom från en separat statisk rekonstruktion, inte från det faktiska liveurvalet. De är inte fel i piloturvalet och ska inte registreras som nya identiteter. Run #3 använder produktionsfunktionens urval och visar 30/30 exakta matchningar. Detta godkänner det avgränsade piloturvalet, inte hela nationella katalogen och förklarar inte daily run #44:s tre extra ID:n.
+
+Alg-grasmyr PR [#101](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/101) är mergad via c125b5d070b6c5547970e96eb10df04edf67a697. Test och registervalidering passerade. Alias kan bara registreras efter explicit godkännande, unik fingerprintmatch, läns-/beteckningskontroll, evidens och godkännandereferens. Inga verkliga aliases har registrerats.
+
+**Nästa steg:** granska CI och merge först efter godkända tester. Behåll fail-closed för okända portal-ID:n. Följ nästa schemalagda daily run och jämför bevarad katalog med #3 och #44.
