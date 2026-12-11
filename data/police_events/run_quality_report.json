@@ -1,79 +1,79 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-01T23:08:12.674009+00:00",
+  "generated_at": "2026-12-11T21:23:53.677443+00:00",
   "scope": "Norrbottens län",
   "source": "Brottsplatskartan API; public Police event material",
   "interpretation": "Successful workflow and counts do not attest complete historical API coverage. Extracted wildlife rows are candidates, not confirmed collisions.",
   "archive": {
-    "event_count": 558,
-    "unique_event_ids": 558,
+    "event_count": 617,
+    "unique_event_ids": 617,
     "missing_publication_date_count": 0,
     "publication_year_counts": {
-      "2026": 558
+      "2026": 617
     },
     "oldest_publication_date": "2026-08-01",
-    "newest_publication_date": "2026-12-01",
+    "newest_publication_date": "2026-12-11",
     "event_type_counts": {
-      "Arbetsplatsolycka": 16,
+      "Arbetsplatsolycka": 20,
       "Bedrägeri": 4,
-      "Brand": 14,
+      "Brand": 17,
       "Bråk": 2,
       "Fjällräddning": 9,
       "Fylleri": 26,
       "Försvunnen person": 5,
       "Häleri": 1,
-      "Inbrott": 4,
+      "Inbrott": 5,
       "Knivlagen": 4,
-      "Misshandel": 16,
+      "Misshandel": 18,
       "Misshandel,  grov": 1,
       "Mord/dråp": 2,
       "Mord/dråp,  försök": 1,
-      "Motorfordon,  anträffat stulet": 1,
+      "Motorfordon,  anträffat stulet": 2,
       "Motorfordon,  stöld": 1,
       "Narkotikabrott": 8,
       "Ofredande/förargelse": 3,
-      "Olaga hot": 4,
+      "Olaga hot": 5,
       "Olaga intrång": 3,
       "Olovlig körning": 7,
-      "Rattfylleri": 30,
+      "Rattfylleri": 37,
       "Sammanfattning dag": 1,
-      "Sammanfattning natt": 120,
-      "Skadegörelse": 4,
+      "Sammanfattning natt": 131,
+      "Skadegörelse": 5,
       "Skyddslagen": 2,
-      "Stöld": 22,
+      "Stöld": 24,
       "Stöld/inbrott": 3,
       "Trafikbrott": 20,
       "Trafikhinder": 2,
-      "Trafikkontroll": 96,
-      "Trafikolycka": 85,
+      "Trafikkontroll": 108,
+      "Trafikolycka": 95,
       "Trafikolycka,  singel": 6,
       "Trafikolycka,  smitning från": 6,
-      "Trafikolycka,  vilt": 24,
+      "Trafikolycka,  vilt": 28,
       "Vållande till kroppsskada": 1,
       "Övrigt": 4
     }
   },
   "wildlife_text": {
-    "broad_candidate_count": 72,
-    "individual_incident_candidate_count": 136,
+    "broad_candidate_count": 85,
+    "individual_incident_candidate_count": 172,
     "candidate_year_counts": {
-      "2026": 26
+      "2026": 31
     },
-    "candidate_missing_occurrence_date_count": 110,
+    "candidate_missing_occurrence_date_count": 141,
     "extraction_method_counts": {
-      "explicit_count_v1": 43,
-      "wildlife_text_line_v1": 65,
-      "wildlife_time_segment_v2": 28
+      "explicit_count_v1": 53,
+      "wildlife_text_line_v1": 86,
+      "wildlife_time_segment_v2": 33
     },
     "confidence_counts": {
-      "low": 43,
-      "review": 93
+      "low": 53,
+      "review": 119
     },
     "species_mentions": {
-      "(missing)": 80,
-      "ren": 22,
-      "rådjur": 16,
-      "älg": 18
+      "(missing)": 97,
+      "ren": 30,
+      "rådjur": 23,
+      "älg": 22
     }
   }
 }
