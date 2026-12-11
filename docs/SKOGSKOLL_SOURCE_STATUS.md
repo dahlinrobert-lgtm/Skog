@@ -1,3 +1,7 @@
+## 2026-12-11 – Sentinel live metadata-only-diagnostik #12: status
+
+Manuell [körning #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875) avslutades `completed/success`, och artifact [16539627184](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875/artifacts/16539627184) granskades. ID-lookup passerade, men ID-fri geografisk positiv kontroll kunde inte verifiera referensitemet i varken GET eller POST. Originalgeometrins GET misslyckades med transportavbrott; POST gav HTTP 200 HTML i stället för GeoJSON. Förenklingar 100/500/2 000 m gav giltiga tomma FeatureCollections via båda metoderna. Arealförlusten var 50,35 % vid 100 m och 76,50 % vid 500/2 000 m. Därmed är geografisk kontroll och nuvarande förenklingstoleranser inte godkända för arealkänslig användning. Metadata-only-gränsen höll (11/11 försök; noll asset/raster/quicklook/pagination/redirect; inga persistade rådata, arkiv-, Azure- eller kundskrivningar). Ingen produktionsändring eller grundorsak fastställd. Nästa steg är avgränsad diagnostik av referensmatchning och geometriförenkling, utan fallback eller produktionsintegration.
+
 ## 2026-12-11 – PR #1257 post-merge-kontroller och regional monitor-timeout
 
 - Dokumentations-PR [#1258](https://github.com/dahlinrobert-lgtm/Skog/pull/1258) är mergad via `12a8453259562b6c02fa79d4daf17c574d084e8d`.

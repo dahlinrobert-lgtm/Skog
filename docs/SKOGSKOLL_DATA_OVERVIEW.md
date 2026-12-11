@@ -1,3 +1,9 @@
+## 2026-12-11 – Sentinel STAC live-diagnostik #12: metadata-only resultat
+
+Körning [#12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875) avslutades `success` och artifact [16539627184](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875/artifacts/16539627184) granskades. Känd ID-lookup bekräftades, men geografisk positiv kontroll utan ID-filter returnerade inte referensitemet i GET eller POST, trots en feature i vardera svaret. Originalgeometri gav GET transportavbrott vid URL 33 206 byte och POST HTTP 200 HTML i stället för GeoJSON. Förenkling 100 m tappade 50,35 % area; 500 och 2 000 m tappade 76,50 %. De förenklade frågorna gav noll features i båda metoderna. Arealbevarandet är därmed otillräckligt för dessa toleranser och geografiskt positivt filter är ännu inte verifierat.
+
+Säkerhetskontroller: 11 av 11 maxförsök; metadata-only; noll asset-, raster-, quicklook-, pagination- eller redirectanrop; inga persistade råa bodies, item-ID:n, eventgeometrier eller assetlänkar; ingen arkivändring, Azure-write eller kundpublicering. Ingen produktionsändring. Se [workflow-run #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875) och artifact #16539627184.
+
 ## 2026-12-11 – PR #1257 post-merge-kontroller och regional monitor-timeout
 
 - Dokumentations-PR [#1258](https://github.com/dahlinrobert-lgtm/Skog/pull/1258) är mergad via `12a8453259562b6c02fa79d4daf17c574d084e8d`.

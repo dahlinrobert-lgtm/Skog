@@ -1,3 +1,16 @@
+## 2026-12-11 – Sentinel live metadata-only-diagnostik #12: geografisk kontroll ej verifierad
+
+- Manuell körning [Sentinel STAC geographic size series #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875) kördes på `main`-commit `ccb8c6d4abbc2f12aa6efbe50b24c3dbe4944131` och avslutades `completed/success`. Både `offline-tests` och `live-metadata-diagnostic` passerade, inklusive validering av sanerad rapport och säkerhetsinvarianter.
+- Artifact [sentinel-stac-geographic-size-series](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48817361875/artifacts/16539627184), artifact-id `16539627184`, SHA-256 `e39e9d4b6a66c96572c74e8298f056b30c9f7d2ee16ae3f4c3b2e040f61daad0`. Rapportstatus `complete` betyder att de 11 avgränsade försöken registrerades – inte att alla geografiska frågor lyckades.
+- Känd ID-lookup fungerade: HTTP 200, FeatureCollection med 1 feature och `expected_item_returned=true`. Den efterföljande ID-fria footprintkontrollen fungerade däremot inte som positiv kontroll: GET och POST gav HTTP 200 FeatureCollection med 1 feature vardera, men `expected_item_returned=false` för båda. Svarens hashvärden skiljer sig. Det går därför inte att hävda att det kända itemet återfanns genom geografiskt filter.
+- Originalgeometrin (704 koordinater; 104 593,963 m² i EPSG:6933) gav GET `transport_error` (`RemoteDisconnected`) vid encoded URL 33 206 byte och POST HTTP 200 `text/html` (246 svarbytes; request body 28 919 byte), alltså ingen giltig FeatureCollection att jämföra.
+- Geometrisk arealbevaring: original 104 593,963 m²; 100 m-förenkling 51 927,849 m² (area ratio 0,49647081; −50,352919 %; symmetrisk differens 54,142485 %); 500 m och 2 000 m gav båda 24 580,341 m² (area ratio 0,23500726; −76,499274 %; symmetrisk differens 80,277251 %). Förenklingarna gav FeatureCollection med 0 träffar via både GET och POST. Dessa toleranser är inte godkända för arealkänslig användning.
+- Säkerhetsinvarianter verifierade i artifacten: 11/11 maxförsök; metadata-only; 0 asset-/raster-/quicklook-/pagination-/redirect-anrop; inga persistade request-/response bodies, item-ID:n, eventgeometrier eller assetlänkar; ingen arkivändring, Azure-write eller kundpublicering.
+- Ingen produktionskod, fallback, arkiv, Azure eller kundvisning ändrades. Ingen slutsats dras om geografisk täckning eller grundorsak.
+- **Nästa steg:** en ny separat, begränsad diagnostik bör först isolera varför ID-fri positiv kontroll inte återkommer som referensitem och undersöka geometri-förenklingens arealförlust. Behåll metadata-only och fail-closed; ändra inte produktionsfrågor eller välj ny tolerans innan testresultat stödjer det. Regional monitoromkörning är fortsatt separat och kräver eget beslut.
+
+---
+
 ## 2026-12-11 – PR #1257 post-merge-kontroller och regional monitor-timeout
 
 - Dokumentations-PR [#1258](https://github.com/dahlinrobert-lgtm/Skog/pull/1258) är mergad via `12a8453259562b6c02fa79d4daf17c574d084e8d`.
