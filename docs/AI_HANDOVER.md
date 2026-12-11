@@ -1,3 +1,13 @@
+## 2026-12-11 – Skogsstyrelsen egress-IP-diagnostik under PR #1270
+
+PR [#1270](https://github.com/dahlinrobert-lgtm/Skog/pull/1270) utökar den manuella read-only nätverksproben med observation av publik utgående IP via två separata reflektortjänster: ipify och Amazon checkip. Proben läser högst 256 bytes per reflektorsvar, validerar resultatet som IP-adress och sparar endast validerad adress/status – aldrig råa svar. Två lika adresser ger `matched`; ett ensamt svar ger `partial`; olika adresser ger `provider_mismatch`. Avvikelse eller partiellt resultat är inkonklusivt och får inte användas som allowlistbeslut.
+
+Det som registreras är den publika adress som reflektorerna ser, inte en garanterad stabil VM-adress för runnern. GitHub Actions-workflowet använder `ubuntu-latest`; egress-adressen kan variera mellan jobb. Offline-tester har lagts till för validering, sanering, mismatch och partiellt svar. PR-verifiering återstår vid dokumentationstillfället.
+
+**Nästa konkreta steg:** efter godkännande och merge, kör workflowet [Skogsstyrelsen network reachability diagnostic](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-network-reachability.yml) manuellt med `confirm_read_only=true`. Jämför de observerade egress-adresserna med GitHubs aktuella `actions`-intervall och kör samma uppdaterade script från ett andra oberoende nätverk (exempelvis mobil hotspot). Använd resultaten för en riktad fråga till Skogsstyrelsens tekniska support om loggkontroll/filtrering mot `geodpags.skogsstyrelsen.se:443`. Be inte om bred IP-allowlisting utan verifierat underlag. Produktionsmonitorn ska fortsatt vara fail-closed; ingen endpoint-, timeout-, retry-, ZIP-fallback-, snapshot-, arkiv-, Azure- eller kundändring ingår.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen reachability: Windows fungerar, GitHub Actions timeoutar
 
 Samma read-only-script kördes från GitHub Actions och Windows PowerShell 5.1. GitHub Actions [probe #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48861086219), `2026-12-11T19:44:07Z`: system-DNS, Cloudflare DoH och Google DoH gav alla `193.183.24.47`, men TCP/TLS fick `connect_or_handshake_timeout` och REST/ZIP fick `connect_timeout`. Artifact [16562224051](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48861086219/artifacts/16562224051), SHA-256 `8dc1a2030309b0cc0db468fee35f307093cdd4e419e7bffa4639f3981fc0e759`.

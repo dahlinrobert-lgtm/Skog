@@ -1,3 +1,13 @@
+## 2026-12-11 – Skogsstyrelsen egress-IP-diagnostik under PR #1270
+
+PR [#1270](https://github.com/dahlinrobert-lgtm/Skog/pull/1270) utökar den manuella read-only nätverksproben med observation av publik utgående IP via två separata reflektortjänster: ipify och Amazon checkip. Proben läser högst 256 bytes per reflektorsvar, validerar resultatet som IP-adress och sparar endast validerad adress/status – aldrig råa svar. Två lika adresser ger `matched`; ett ensamt svar ger `partial`; olika adresser ger `provider_mismatch`. Avvikelse eller partiellt resultat är inkonklusivt och får inte användas som allowlistbeslut.
+
+Det som registreras är den publika adress som reflektorerna ser, inte en garanterad stabil VM-adress för runnern. GitHub Actions-workflowet använder `ubuntu-latest`; egress-adressen kan variera mellan jobb. Offline-tester har lagts till för validering, sanering, mismatch och partiellt svar. PR-verifiering återstår vid dokumentationstillfället.
+
+**Nästa konkreta steg:** efter godkännande och merge, kör workflowet [Skogsstyrelsen network reachability diagnostic](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/skogsstyrelsen-network-reachability.yml) manuellt med `confirm_read_only=true`. Jämför de observerade egress-adresserna med GitHubs aktuella `actions`-intervall och kör samma uppdaterade script från ett andra oberoende nätverk (exempelvis mobil hotspot). Använd resultaten för en riktad fråga till Skogsstyrelsens tekniska support om loggkontroll/filtrering mot `geodpags.skogsstyrelsen.se:443`. Be inte om bred IP-allowlisting utan verifierat underlag. Produktionsmonitorn ska fortsatt vara fail-closed; ingen endpoint-, timeout-, retry-, ZIP-fallback-, snapshot-, arkiv-, Azure- eller kundändring ingår.
+
+---
+
 ## 2026-12-11 – Skogsstyrelsen reachability: Windows fungerar, GitHub Actions timeoutar
 
 Samma read-only-script `scripts/probe_skogsstyrelsen_network_reachability.py` kördes först från GitHub Actions och därefter från användarens Windows PowerShell 5.1-miljö. Båda körningarna använde samma värd `geodpags.skogsstyrelsen.se` och gav samma DNS-resultat/IP, men olika anslutningsresultat.

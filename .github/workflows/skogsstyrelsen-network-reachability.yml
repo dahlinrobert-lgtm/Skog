@@ -81,6 +81,8 @@ jobs:
               assert safety[key] is False, key
           print(json.dumps({
               "environment_label": report["environment_label"],
+              "public_egress_status": report["public_egress"]["status"],
+              "public_egress_addresses": report["public_egress"]["addresses"],
               "system_dns": report["dns"]["system_resolver"]["status"],
               "tls": report["tls"]["status"],
               "rest_http": report["http"]["rest_service_metadata"]["status"],
