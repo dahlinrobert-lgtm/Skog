@@ -10,7 +10,7 @@ from typing import Any
 
 import requests
 from pyproj import Transformer
-from shapely import transform as shapely_transform
+from shapely import set_precision, transform as shapely_transform
 from shapely.geometry import mapping, shape
 
 from scripts.probe_cdse_stac_search import API_BASE, _json_or_none, _request
@@ -22,6 +22,9 @@ from scripts.probe_sentinel_transport_contract import (
 )
 
 SIMPLIFY_TOLERANCES_M = (100.0, 500.0, 2000.0)
+CALIBRATION_TOLERANCES_M = (0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0)
+PRECISION_GRID_SIZES_M = (0.01, 0.05, 0.1, 0.25, 0.5, 1.0)
+POSITIVE_CONTROL_LIMIT = 50
 TO_METRES = Transformer.from_crs("EPSG:4326", "EPSG:6933", always_xy=True).transform
 TO_WGS84 = Transformer.from_crs("EPSG:6933", "EPSG:4326", always_xy=True).transform
 REQUEST_BUDGET = 11
@@ -125,18 +128,53 @@ def _request_profile(method: str, url: str, query: dict[str, Any]) -> dict[str, 
     }
 
 
-def _feature_result(response, expected_item_id: str | None = None) -> dict[str, Any]:
+def _feature_result(response, expected_item_id: str | None = None,
+                    expected_geometry: dict[str, Any] | None = None,
+                    expected_datetime: str | None = None) -> dict[str, Any]:
     summary = _response_summary(response)
     parsed = _json_or_none(response) if response.status_code == 200 and not response.is_redirect else None
     features = parsed.get("features") if isinstance(parsed, dict) and parsed.get("type") == "FeatureCollection" else None
     if isinstance(features, list):
         summary["feature_count"] = len(features)
         if expected_item_id is not None:
-            summary["expected_item_returned"] = any(
-                isinstance(feature, dict) and feature.get("id") == expected_item_id for feature in features
-            )
+            matches = [feature for feature in features
+                       if isinstance(feature, dict) and feature.get("id") == expected_item_id]
+            summary["expected_item_returned"] = bool(matches)
+            if expected_geometry is not None and expected_datetime is not None:
+                summary["result_set_truncated"] = bool(summary.get("has_next_link"))
+                if matches:
+                    feature = matches[0]
+                    properties = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+                    actual_datetime = properties.get("datetime")
+                    actual_geometry = feature.get("geometry")
+                    try:
+                        summary["expected_item_datetime_matches"] = (
+                            isinstance(actual_datetime, str)
+                            and _utc_datetime(actual_datetime) == _utc_datetime(expected_datetime)
+                        )
+                    except (TypeError, ValueError):
+                        summary["expected_item_datetime_matches"] = False
+                    try:
+                        summary["expected_item_geometry_matches"] = (
+                            isinstance(actual_geometry, dict)
+                            and shape(actual_geometry).equals(shape(expected_geometry))
+                        )
+                    except (TypeError, ValueError):
+                        summary["expected_item_geometry_matches"] = False
+                    summary["positive_control_status"] = (
+                        "matched" if summary["expected_item_datetime_matches"]
+                        and summary["expected_item_geometry_matches"]
+                        else "item_returned_metadata_mismatch"
+                    )
+                elif summary.get("has_next_link"):
+                    summary["positive_control_status"] = "inconclusive_truncated"
+                else:
+                    summary["positive_control_status"] = "not_found_complete"
     elif expected_item_id is not None:
         summary["expected_item_returned"] = False
+        if expected_geometry is not None and expected_datetime is not None:
+            summary["result_set_truncated"] = False
+            summary["positive_control_status"] = "inconclusive_non_feature_collection"
     return summary
 
 
@@ -179,7 +217,9 @@ def _lookup_known_item(session, url: str, item_id: str):
 
 
 def _probe(session, method: str, url: str, query: dict[str, Any], stage: str,
-           expected_item_id: str | None = None) -> dict[str, Any]:
+           expected_item_id: str | None = None,
+           expected_item_geometry: dict[str, Any] | None = None,
+           expected_item_datetime: str | None = None) -> dict[str, Any]:
     profile = _request_profile(method, url, query)
     try:
         if method == "GET":
@@ -190,9 +230,11 @@ def _probe(session, method: str, url: str, query: dict[str, Any], stage: str,
         return {"stage": stage, "method": method, "outcome": "transport_error",
                 "transport_error": transport_error_summary(exc), "request_shape": profile,
                 "feature_count": None,
-                **({"expected_item_returned": False} if expected_item_id is not None else {})}
+                **({"expected_item_returned": False} if expected_item_id is not None else {}),
+                **({"positive_control_status": "request_error", "result_set_truncated": False}
+                   if expected_item_geometry is not None and expected_item_datetime is not None else {})}
     return {"stage": stage, "method": method, "request_shape": profile,
-            **_feature_result(response, expected_item_id)}
+            **_feature_result(response, expected_item_id, expected_item_geometry, expected_item_datetime)}
 
 
 def _comparison(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -208,9 +250,66 @@ def _comparison(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "feature_count_equal": get_count == post_count if get_count is not None and post_count is not None else None,
         "get_expected_item_returned": get.get("expected_item_returned"),
         "post_expected_item_returned": post.get("expected_item_returned"),
+        "get_expected_item_datetime_matches": get.get("expected_item_datetime_matches"),
+        "post_expected_item_datetime_matches": post.get("expected_item_datetime_matches"),
+        "get_expected_item_geometry_matches": get.get("expected_item_geometry_matches"),
+        "post_expected_item_geometry_matches": post.get("expected_item_geometry_matches"),
+        "get_positive_control_status": get.get("positive_control_status"),
+        "post_positive_control_status": post.get("positive_control_status"),
+        "get_has_next_link": get.get("has_next_link"),
+        "post_has_next_link": post.get("has_next_link"),
         "response_sha256_equal": get.get("body_sha256") == post.get("body_sha256")
         if get.get("body_sha256") and post.get("body_sha256") else None,
     }
+
+
+def _precision_reduced_geometry(geometry: dict[str, Any], grid_size_m: float) -> dict[str, Any]:
+    """Snap projected coordinates to a metric precision grid, retaining valid topology."""
+    original = shape(geometry)
+    if original.is_empty or not original.is_valid or original.geom_type not in {"Polygon", "MultiPolygon"}:
+        raise ValueError("event geometry is empty, invalid or not polygonal")
+    projected = shapely_transform(original, TO_METRES, interleaved=False)
+    reduced = set_precision(projected, grid_size_m, mode="valid_output")
+    if reduced.is_empty or not reduced.is_valid or reduced.geom_type not in {"Polygon", "MultiPolygon"}:
+        raise ValueError("precision reduction did not produce a valid polygon")
+    result = shapely_transform(reduced, TO_WGS84, interleaved=False)
+    if result.is_empty or not result.is_valid:
+        raise ValueError("transformed precision-reduced geometry is invalid")
+    return mapping(result)
+
+
+def _precision_grid_calibration(geometry: dict[str, Any]) -> list[dict[str, Any]]:
+    """Measure metric precision-grid candidates locally; never send them to STAC."""
+    rows = []
+    for grid_size in PRECISION_GRID_SIZES_M:
+        try:
+            candidate = _precision_reduced_geometry(geometry, grid_size)
+            rows.append({
+                "grid_size_m": grid_size,
+                "valid_polygon": True,
+                "geometry_coordinate_count": _coordinate_count(candidate),
+                "area_preservation": _area_preservation(geometry, candidate),
+            })
+        except (TypeError, ValueError):
+            rows.append({"grid_size_m": grid_size, "valid_polygon": False})
+    return rows
+
+
+def _simplification_calibration(geometry: dict[str, Any]) -> list[dict[str, Any]]:
+    """Measure fine-tolerance candidates locally; never send them to STAC."""
+    rows = []
+    for tolerance in CALIBRATION_TOLERANCES_M:
+        try:
+            candidate = _simplified_geometry(geometry, tolerance)
+            rows.append({
+                "tolerance_m": tolerance,
+                "valid_polygon": True,
+                "geometry_coordinate_count": _coordinate_count(candidate),
+                "area_preservation": _area_preservation(geometry, candidate),
+            })
+        except (TypeError, ValueError):
+            rows.append({"tolerance_m": tolerance, "valid_polygon": False})
+    return rows
 
 
 def _safety(request_count: int = 0) -> dict[str, Any]:
@@ -268,7 +367,7 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
         "collections": [COLLECTION],
         "datetime": _time_interval(known["acquired_at"]),
         "intersects": known["geometry"],
-        "limit": 1,
+        "limit": POSITIVE_CONTROL_LIMIT,
         "fields": {"exclude": ["assets", "links"]},
     }
     diagnostics = [lookup]
@@ -278,10 +377,15 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
         if not url:
             positive_rows.append({"stage": "known_item_footprint_geographic_positive_control", "method": method,
                                   "outcome": "not_advertised", "feature_count": None,
-                                  "expected_item_returned": False})
+                                  "expected_item_returned": False,
+                                  "positive_control_status": "not_advertised",
+                                  "has_next_link": False})
         else:
-            positive_rows.append(_probe(client, method, url, positive_query,
-                                        "known_item_footprint_geographic_positive_control", item_id))
+            positive_rows.append(_probe(
+                client, method, url, positive_query,
+                "known_item_footprint_geographic_positive_control", item_id,
+                known["geometry"], known["acquired_at"],
+            ))
     diagnostics.extend(positive_rows)
 
     variants = [("original", None, target["intersects"])]
@@ -313,7 +417,7 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
     if attempted > REQUEST_BUDGET:
         raise RuntimeError("Item Search request budget exceeded")
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "status": "complete",
         "catalogue": catalogue,
         "positive_reference": {
@@ -323,6 +427,8 @@ def run_size_series(scene_index_path: Path, target_query: dict[str, Any], sessio
             "known_item_id_lookup_confirmed": True,
         },
         "positive_control_comparison": _comparison(positive_rows),
+        "simplification_calibration": _simplification_calibration(target["intersects"]),
+        "precision_grid_calibration": _precision_grid_calibration(target["intersects"]),
         "size_series": size_series,
         "diagnostics": diagnostics,
         "interpretation_note": "complete means all bounded attempts were recorded, not that every STAC query succeeded",
