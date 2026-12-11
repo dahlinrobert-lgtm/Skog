@@ -1,0 +1,95 @@
+name: Skogsstyrelsen planned-harvest ZIP vs REST parity (read-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_read_only:
+        description: "Download the candidate ZIP to temporary storage and compare metadata/ObjectID inventories only"
+        required: true
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - ".github/workflows/skogsstyrelsen-planned-zip-rest-parity.yml"
+      - "scripts/probe_skogsstyrelsen_planned_zip_rest_parity.py"
+      - "tests/test_probe_skogsstyrelsen_planned_zip_rest_parity.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skogsstyrelsen-planned-zip-rest-parity
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install probe dependency
+        run: python -m pip install "requests>=2.31,<3"
+      - name: Run read-only parity unit tests
+        run: python -m unittest discover -s tests -p 'test_probe_skogsstyrelsen_planned_zip_rest_parity.py' -v
+
+  live-source-comparison:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_read_only
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install probe dependency
+        run: python -m pip install "requests>=2.31,<3"
+      - name: Inspect planned-harvest REST and candidate ZIP (read-only)
+        run: python scripts/probe_skogsstyrelsen_planned_zip_rest_parity.py --output skogsstyrelsen-planned-zip-rest-parity.json
+      - name: Validate sanitized report and read-only invariants
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("skogsstyrelsen-planned-zip-rest-parity.json")
+          assert path.exists(), "The diagnostic must write a report, including on source failure."
+          report = json.loads(path.read_text(encoding="utf-8"))
+          assert report["status"] in ("complete", "partial")
+          safety = report["safety"]
+          assert safety["read_only"] is True
+          for key in (
+              "zip_payload_persisted",
+              "feature_attributes_persisted",
+              "feature_geometries_persisted",
+              "object_ids_persisted",
+              "source_snapshots_written",
+              "source_archive_modified",
+              "database_writes",
+              "azure_writes",
+              "customer_publication",
+              "notifications_sent",
+          ):
+              assert safety[key] is False, key
+          serialized = json.dumps(report)
+          for forbidden in ('"object_ids":', '"features":', '"coordinates":', '"response_body":'):
+              assert forbidden not in serialized, forbidden
+          print(json.dumps({
+              "status": report["status"],
+              "rest_status": report["rest"]["status"],
+              "zip_status": report["zip"]["status"],
+              "comparison_status": report["comparison"]["status"],
+              "safety": safety,
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload sanitized parity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skogsstyrelsen-planned-zip-rest-parity
+          path: skogsstyrelsen-planned-zip-rest-parity.json
+          if-no-files-found: error
+          retention-days: 14
