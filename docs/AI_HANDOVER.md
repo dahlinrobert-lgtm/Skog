@@ -7305,3 +7305,17 @@ Användaren har godkänt manuell syntetisk Azure-probe med tre beständiga testo
 - Daily run [#44](https://github.com/dahlinrobert-lgtm/alg-grasmyr/actions/runs/48694237510) rapporterade 3 717 observationer och 1 860 unika portal-ID:n. Kontroll mot commit `7249ed6deb42ec2565fe56836523bab0080b5116` visar att den använde samma `discover_national_areas.py` och daily workflow revision som diagnostik #2. Run #44 artifact saknar selector CSV/JSON; de tre extra observationerna kan därför inte identifieras retrospektivt. Skillnadens orsak är inte fastställd; behandla inte transient selector/timing som verifierad förklaring.
 - Alg-grasmyr PR [#97](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/97) är mergad: daily pilot artifact inkluderar nu `data/national_area_catalog/national_area_catalog.csv` och `.json`, även vid senare stegfel. PR [#98](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/98) är mergad och dokumenterar run #2 samt evidensluckan i #44.
 - **Nästa konkreta steg:** behåll produktionsspärren för okända portal-ID:n. Nästa daily run ska ge en artifact med den exakta selector-katalogen. Om identitetsstopp återkommer, jämför run-katalogen direkt med tidigare crawl (per county/ÄFO/mode, portal-ID, officiell display-ID och label) innan någon registryändring. Undersök 719375 som ett separat källspår; den är inte bekräftad som ny eller historisk entitet.
+
+
+## 2026-12-11 – Älgdata: utökat identitetsaudit för hela dagliga 30-områdesurvalet
+
+- Efter PR [alg-grasmyr #99](https://github.com/dahlinrobert-lgtm/alg-grasmyr/pull/99) finns en read-only diagnostik som återanvänder exakt `scripts.run_geographic_pilot.select_candidates` för att granska samma sex län, current boundary mode, minsta säsongsår 2026 och fem områden per län. Den rapporterar exakt portal-ID-matchning, county/display/key-avvikelser och fingerprint-kandidater. Fingerprint är endast granskningsunderlag; ingen automatisk ID-tilldelning eller merge sker.
+- En reproduktion mot den commit:ade katalogen på alg-grasmyr main (6 478 observationer, 3 239 unika portal-ID:n) valde 30 pilotkandidater. 25 hade exakt portal-ID i det nuvarande 30-postersregistret; fem saknade exakt portal-ID-matchning. Detta är en statisk katalogreproduktion, inte färsk livekatalog. De fem kandidaterna var:
+  - Norrbottens län / ÄFO 4: portal `719294`, officiell beteckning `25-01-02-108-A`.
+  - Västerbottens län / Nordöstra älgförvaltningsområdet: `718472`, `24-82-09-036-A`.
+  - Jämtlands län / Östersund/Sundsvall: `717749`, `22-60-04-080-A`.
+  - Dalarnas län / Älvdalens ÄFO: `724528`, `20-39-02-070-Ä`.
+  - Dalarnas län / Gävle-Dala ÄFO: `772020`, `20-84-03-005-A`.
+- Portal-ID `719375` saknas fortsatt i den senaste färska diagnostikens katalog. Den får inte likställas med någon av de fem statiska kandidatposterna utan källbevis.
+- PR #99 är mergad i alg-grasmyr via `949a15e99ccf63f8507b3438b6058a2f1255d090`; PR-CI för auditändringen passerade. Post-merge snapshotvalidering och Pages build har startats och ska verifieras separat.
+- **Nästa konkreta steg:** kör manuellt `Diagnose regional Älgdata area identity` på alg-grasmyr main med `confirm_read_only=true`. Artifacten ska nu innehålla både mål-ID 719375 och identitetsgranskning av det exakta 30-områdesurvalet mot färsk livekatalog. Granska samtliga fem eller fler ej exakt matchande kandidater, fingerprintmatchningar och eventuella attribute/key-avvikelser innan registry ändras eller daily pilot återupptas.
