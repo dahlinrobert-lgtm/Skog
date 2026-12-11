@@ -1,3 +1,15 @@
+## 2026-12-11 – PR #1257 post-merge-kontroller och regional monitor-timeout
+
+- Dokumentations-PR [#1258](https://github.com/dahlinrobert-lgtm/Skog/pull/1258) är mergad via `12a8453259562b6c02fa79d4daf17c574d084e8d`.
+- Post-merge Snapshot storage tests [#1106](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48815196983) och Customer UI tests [#1538](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48815196978) avslutades `completed/success` på PR #1257:s merge-commit `2228eff222549209dcc578f20130e60619c8268d`.
+- Regional forest-change monitoring validation [#780](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48815197130) avslutades `completed/failure`. Endast jobbet `monitor` fallerade: `python scripts/monitor.py` fick `ConnectTimeoutError` efter 45 sekunder vid HTTPS-anslutning till Skogsstyrelsens ArcGIS-värd `geodpags.skogsstyrelsen.se`, endpointen för `GeodataportalVisaAvverkningsanmalan/MapServer/0/query`. Felet uppstod innan monitorresultat kunde byggas.
+- Historikåterställningen före felet lyckades: 52 snapshotfiler kopierades; 445 completed-delta och 444 planned-delta återställdes (458 respektive 459 snapshotposter). Härledd notifikationshistorik byggdes i runnerns arbetsyta. Monitorjobbet stoppades därefter; webbdataset, nya snapshots, analys, historikpersistens och snapshot-PR hoppades över. Inga nya källresultat eller borttagningar får härledas från denna ofullständiga körning.
+- Felet är förenligt med ett tillfälligt eller externt anslutningsproblem, men orsaken är inte fastställd. Ingen ändring av timeout/retry eller datakällskonfiguration har gjorts. Sentinel PR #1257:s CI och de två övriga post-merge-kontrollerna är gröna; monitorfelet är separat och det finns inget belägg för att Sentinel-ändringen orsakade det.
+- **Nästa steg:** genomför en avgränsad, kontrollerad omkörning av regional monitor efter separat beslut. Vid upprepat timeoutfel, utred källans tillgänglighet och nätverksväg innan eventuell retry-/timeout-ändring. Bevara historik och fail-closed-beteende; ofullständig körning får inte skapa falska borttagningar.
+- Sentinel live metadata-only-diagnostik för PR #1257 återstår fortfarande och ska köras separat med `confirm_metadata_only=true`; ingen asset-/raster-/pixelåtkomst, arkivändring, Azure-write eller kundpublicering ingår.
+
+---
+
 ## 2026-12-11 – Sentinel STAC geografisk positiv kontroll och arealbevaring: PR #1257 mergad
 
 - PR [#1257](https://github.com/dahlinrobert-lgtm/Skog/pull/1257) är mergad i `main` via merge-commit `2228eff222549209dcc578f20130e60619c8268d`.
