@@ -2,44 +2,50 @@
 
 ## Syfte
 
-Vi felsöker en read-only anslutningskontroll mot Skogsstyrelsens ArcGIS-tjänst och vill få klarhet i om trafik från GitHub-hosted runners filtreras eller blockeras på vägen till tjänsten.
+Vi felsöker read-only anslutningskontroller mot Skogsstyrelsens tjänster på geodpags.skogsstyrelsen.se:443. Samma uppdaterade probe kördes från GitHub-hosted Ubuntu, GitHub-hosted Windows och en lokal Windows-miljö. Vi önskar hjälp att fastställa om GitHub-hosted runnertrafik filtreras eller blockeras och vilken officiell åtkomstväg som gäller för automatiserade, read-only-anrop.
 
-## Observerade resultat
+## Senaste jämförelse – 2026-12-11
 
-Kontrollerna genomfördes 2026-12-11; den kompletterande lokala Windows-körningen gjordes 21:22:19 UTC. Samma värdnamn löstes till `193.183.24.47` via system-DNS samt Cloudflare och Google DNS-over-HTTPS.
+GitHub Actions [manuella nätverksprobe #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48882306276) körde samma diagnostik från båda runner-OS:
 
-| Körmiljö | Publik egress enligt två reflektorer | TLS mot mål | REST | ZIP Range |
-|---|---|---|---|---|
-| GitHub Actions Ubuntu | `13.87.216.125` | Anslutningstimeout | Anslutningstimeout | Anslutningstimeout |
-| GitHub Actions Windows | `172.206.23.55` | Anslutningstimeout | Anslutningstimeout | Anslutningstimeout |
-| Lokal Windows, 2026-12-11 21:22:19 UTC | Två reflektorer matchade; adress utelämnad ur publikt repo | TLS 1.2 lyckades | HTTP 200 | HTTP 206 (en byte av 72 534 184) |
+| Körmiljö | Tid (UTC, cirka) | Egressreflektorer | System-DNS | TCP | TLS | REST | ZIP Range | XML-feed |
+|---|---:|---|---|---|---|---|---|---|
+| GitHub Actions Ubuntu | 21:47:03 | matched; observerad 20.42.9.230 | success | failed | failed | failed | failed | failed |
+| GitHub Actions Windows | 21:47:09 | matched; observerad 172.179.6.2 | success | failed | failed | failed | failed | failed |
+| Lokal Windows | 22:01:17 rapporttid | lokal adress utelämnad | success | success | success | success | success | success |
 
-De publika egressadresserna för GitHub-körningarna verifierades av både ipify och Amazon checkip och är observationer från dessa specifika körningar, inte garanterat fasta adresser. Den nya lokala Windows-körningen verifierades också av båda reflektorerna (`matched`); den faktiska lokala IP-adressen utelämnas ur det publika repot eftersom den identifierar användarens nätverksanslutning. Lokal DNS gav samma adress som GitHub-körningarna; TLS 1.2 och REST HTTP 200 lyckades. ZIP Range gav HTTP 206 för en enda byte, med rapporterad totalstorlek 72 534 184 byte. Ingen hel ZIP hämtades.
+De två GitHub-egressadresserna är observationer från respektive körning och är inte garanterat fasta runneradresser eller officiella intervall. De anges endast som ledtrådar för loggsökning; vänligen bekräfta vilka källadresser ni faktiskt ser. Den lokala egressadressen utelämnas eftersom den identifierar användarens nätverksanslutning.
 
-Måltjänst:
-- Värd: `geodpags.skogsstyrelsen.se`
-- DNS-resultat: `193.183.24.47`
+Den lokala körningen bekräftade även XML-feeden. En tidigare lokal körning kl. 21:22:19 UTC hade redan verifierat REST HTTP 200 och ZIP Range HTTP 206 (bytes 0-0/72534184, en byte läst). Ingen hel ZIP har hämtats.
+
+## Måltjänster
+
+- Värd: geodpags.skogsstyrelsen.se
 - Port/protokoll: TCP 443 / HTTPS
-- REST-tjänst: `/arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer`
-- ZIP-resurs: `/geodataport/data/sksAvverkAnm_gpkg.zip`
+- DNS-adress i tidigare jämförelser: 193.183.24.47 (run #15:s sammanfattade jobblogg redovisar DNS-status, inte resolverad adress)
+- ArcGIS REST: /arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer
+- ZIP-resurs: /geodataport/data/sksAvverkAnm_gpkg.zip
+- XML-feed: /geodataport/feeds/AvverkAnm.xml
 
 ## Frågor till drift-/nätverksägaren
 
-1. Kan ni kontrollera brandväggs-, WAF-, IPS-, proxy- eller routingloggar för anslutningsförsök till `193.183.24.47:443` vid de angivna UTC-tiderna?
-2. Ser ni trafik eller nekade anslutningar från `13.87.216.125` eller `172.206.23.55`? Om loggarna visar andra källadresser, kan ni ange vilken adress ni faktiskt ser?
+1. Kan ni kontrollera brandväggs-, WAF-, IPS-, proxy- eller routingloggar för anslutningsförsök till tjänsten på port 443 omkring 2026-12-11 21:47:03 UTC och 21:47:09 UTC?
+2. Ser ni anslutningsförsök eller nekade anslutningar från de observerade GitHub-egressadresserna 20.42.9.230 och 172.179.6.2? Om loggarna visar andra källadresser, vilka?
 3. Finns geografisk, ASN-baserad, molnleverantörsbaserad eller annan filtrering/rate limiting som kan påverka GitHub-hosted runners?
 4. Om åtkomst behöver tillåtas: vilken officiell process och vilket underlag krävs? Finns en rekommenderad stabil åtkomstväg för automatiserade, read-only-anrop?
 
-Vi ber inte om en ändring av skydd eller allowlist innan ni har bekräftat vad som faktiskt blockeras och vilken åtkomstpolicy som gäller.
+Vi ber inte om en allowliständring innan ni har bekräftat vad som faktiskt blockeras och vilken åtkomstpolicy som gäller.
 
 ## Avgränsning och säkerhet
 
-Kontrollerna är read-only. Ingen ZIP-fil har laddats ned i sin helhet, inga källfeatures eller ObjectID:n har sparats, och inga snapshots, arkiv, Azure-resurser, kunddata eller aviseringar har skrivits. TLS-verifiering har varit aktiverad.
+Samtliga kontroller var read-only. TCP misslyckades före TLS från båda GitHub-runnerna, medan lokal Windows kunde genomföra kontrollerna. TLS-verifiering var aktiverad. HTTP-proben läste högst 4096 bytes; ingen hel ZIP hämtades. Inga källpayloads, XML-payloads, features, ObjectID:n, snapshots, arkiv, databaser, Azure-resurser, kunddata eller aviseringar skrevs.
 
-Vi vill endast fastställa nätverksorsaken. Vi ber inte om att produktionsåtkomst eller någon alternativ dataleverans aktiveras i detta skede.
+Vi vill endast fastställa nätverksorsaken och lämplig åtkomstväg. Vi ber inte om att produktionsåtkomst eller alternativ dataleverans aktiveras i detta skede.
 
 ## Referenser
 
-- [GitHub Actions nätverksprobe #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512)
-- [Ubuntu artifact](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512/artifacts/16566409185)
-- [Windows artifact](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48871844512/artifacts/16568385413)
+- [GitHub Actions nätverksprobe #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48882306276)
+- [Ubuntu artifact 16572228028](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48882306276/artifacts/16572228028)
+- [Windows artifact 16572831123](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48882306276/artifacts/16572831123)
+- [PR #1278 – TCP/TLS och XML-feed-probe](https://github.com/dahlinrobert-lgtm/Skog/pull/1278)
+
