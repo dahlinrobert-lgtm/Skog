@@ -1,3 +1,10 @@
+## 2026-12-12 – Geometriavvikelser i nationella harvest-snapshoten klassificerade
+
+Read-only workflow [#48990331397](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48990331397) analyserade den fullständigt återställda snapshoten `20261202T180727Z` (133 809 features; canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`). Åtta geometrier var ogiltiga: sex self-intersections, en nested shell och en hole outside shell; tre Polygon och fem MultiPolygon.
+
+Rapporten innehåller endast felkategori, geometri-typ och begränsade strukturmått per feature-ordinal. Den innehåller inga käll-ID:n, attributvärden, koordinatvärden eller råa geometrier. Originalarkiv och features ändrades inte; `make_valid` tillämpades inte.
+
+**Konsekvens:** spatial benchmark är fortsatt blockerad av korrekthetsgrinden. Nästa steg är att separat analysera hypotetisk normalisering i runnerns temporära katalog och jämföra spatiala matchmängder mot oförändrad full scan. Inget serving-derivat eller partitioneringsval godkänns i detta skede.
 ## 2026-12-12 – Resultat från nationell serving-census
 
 Den manuella read-only-körningen [National harvest serving read-only benchmark #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48968453914) är genomförd. Snapshot `20261202T180727Z` återställdes med 133 809 poster och census-rapporten laddades upp. Rapportstatus `census_complete_benchmark_blocked`: åtta ogiltiga geometrier hindrade benchmarken från att köra full scan, STRtree och SWEREF99-grid 10/25/50 km. 133 809 geometrier fanns; 114 249 Polygon och 19 560 MultiPolygon. Inga saknade, malformed eller tomma geometrier; käll-ID:n kompletta och unika. Fältcensus visar faktiska källnycklar och typer; arealfälten kan blanda integer, number och null.

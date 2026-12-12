@@ -1,3 +1,10 @@
+## 2026-12-12 – Read-only-diagnostik av nationella geometriavvikelser genomförd
+
+[Diagnostikkörning #48990331397](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48990331397) avslutades `completed/success` på main commit `5b55efdf2f78ef1f6622ae93a4c895adb77b34a0`. Full restore av snapshot `20261202T180727Z` verifierades: 133 809 poster och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Samtliga jobbets steg passerade, inklusive 2 diagnostiktester.
+
+Åtta invaliditeter: 6 self-intersections, 1 nested shell, 1 hole outside shell. Typer: 3 Polygon och 5 MultiPolygon. Endast aggregerad artifact publicerades, utan käll-ID:n, attribut, koordinater eller geometrier. Originalarkiv/features lämnades oförändrade; `make_valid` användes inte.
+
+Korrekthetsgrinden i serving-benchmarken ska ligga kvar: felkategorier är inte bevis på semantiskt säker reparation. Benchmarkens full scan, STRtree och grid 10/25/50 km har därför ännu inte körts och inga prestandamått/partitioneringsval finns. Nästa steg är en separat, temporär och read-only normaliserings-/matchparitetsstudie. Ingen full regional monitoromkörning innan Skogsstyrelsens nätverksfel isolerats.
 ## 2026-12-12 – Nationell benchmark körd; geometriavvikelse blockerar indexjämförelse
 
 [Benchmark #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48968453914) passerade workflowets tekniska steg och producerade aggregerad artifact. Census omfattar 133 809 features och 133 809 geometrier: 114 249 Polygon, 19 560 MultiPolygon, noll saknade/malformed/tomma geometrier, men 8 ogiltiga geometrier. Käll-ID:n var kompletta och unika (0 saknade, 0 dubbletter).
