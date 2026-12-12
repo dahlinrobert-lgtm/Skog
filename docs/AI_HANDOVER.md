@@ -1,3 +1,7 @@
+## 2026-12-12 – Fastighetscentrerat grannprov
+
+PR #1325 mergad 166ff3d8b68734fa09d555e02fbc241936d0066c; PR CI 49029516173, 49029516180, 49029516171 success. Ny separat PR tillför find_property_neighbors i property_first_offline.py och sju syntetiska tester i befintlig CI-testmodul. Grupperar per registerenhetsreferens, beräknar union endast i minne, skiljer gemensam gräns, punktkontakt, positiv överlappning (review) och avstånd i EPSG:3006. Scope är explicit testförutsättning, inte verifierad nationell täckning. Specialfall blockerar hela provet konservativt. Ingen tolerans/snapping, juridisk slutsats, kundpublicering eller molnändring. CI återstår. Nästa steg: verifiera CI och koppla valda grannreferenser till samma lageranalys, därefter sparat urval/bevakning. Nationell indexering, scope/proveniens och rättigheter kvarstår.
+
 ## 2026-12-12 – Fastighetsprov: geometrikvalitet och precision
 
 PR #1324 mergad (535dc3759f3b3681affa79c51b9a4fc8bf8118e1), PR CI Lantmäteriet 49029216125, Customer UI 49029216129 och Snapshot storage 49029216192 success. Ny separat PR tillför fail-closed geometristatus, explicit flagga för positiv area avrundad till noll (befintlig matcher rapporterar tre decimaler), samt sex regressionstest inklusive unik unionarea, dubblett-ID och proveniens. Ny CI återstår. Ingen ändring av matcher, källor eller moln. Nästa steg: verifiera CI, därefter separat syntetiskt grann-/närhetsprov; hörnkontakt, gemensam gränslängd och avstånd hålls separata. Nationell scope och kundrättigheter ej verifierade.
