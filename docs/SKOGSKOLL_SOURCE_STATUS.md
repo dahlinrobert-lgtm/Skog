@@ -1,3 +1,13 @@
+## 2026-12-12 – Normaliseringsstudie genomförd; källdata bevarad och benchmark fortsatt spärrad
+
+[Read-only normaliseringsstudie #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48991639513) avslutades `completed/success` på main commit `bc817a09f64fd2f84bf95257caba15c3e226eb1a`. Snapshot `20261202T180727Z` återställdes komplett: 133 809 poster, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`; Shapely 2.2.0.
+
+Åtta invaliditeter normaliserades endast temporärt i minnet med `make_valid`: geometrityp ändrades för 2, polygon-/icke-polygonkomponentantal för 3, och 0 normaliserade geometrier innehöll icke-polygona komponenter. 72 syntetiska rå/normaliserade predikatjämförelser gav 0 avvikelser och 0 undantag; detta är inte en korrekthets-orakel. STRtree matchade full scan exakt för 9/9 syntetiska frågor. STRtree-bygge: cirka 74,4 ms; frågetider: cirka 0,06–21,3 ms.
+
+Källarkiv och originalfeatures ändrades inte. Rapporten innehåller endast aggregerade mått, inga käll-ID:n, attribut, koordinater eller geometrier. CRS och metriska enheter verifierades inte (`crs_and_metric_units_verified=false`).
+
+**Status:** serving-benchmarken är fortsatt blockerad. Ingen produktionsnormalisering, export, index-/partitioneringsstrategi eller kundvisning godkänns av denna studie. Nästa steg är separat read-only nätverksdiagnostik av Skogsstyrelsens DNS/TCP/TLS/REST/ZIP-åtkomst. Full regional monitor ska fortsatt hållas stoppad tills anslutningen är isolerad.
+
 ## 2026-12-12 – Read-only-diagnostik av nationella geometriavvikelser genomförd
 
 [Diagnostikkörning #48990331397](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48990331397) avslutades `completed/success` på main commit `5b55efdf2f78ef1f6622ae93a4c895adb77b34a0`. Full restore av snapshot `20261202T180727Z` verifierades: 133 809 poster och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Samtliga jobbets steg passerade, inklusive 2 diagnostiktester.
