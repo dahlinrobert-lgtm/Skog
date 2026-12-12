@@ -154,7 +154,7 @@ def inspect_geopackage_zip(zip_path: Path) -> dict[str, Any]:
 
 def inspect_geopackage(path: Path, gpkg_sha: str, archive_member_count: int,
                        member_name: str) -> dict[str, Any]:
-    connection = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    connection = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     try:
         integrity = connection.execute("PRAGMA integrity_check").fetchone()
         if not integrity or integrity[0] != "ok":
