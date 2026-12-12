@@ -1,7 +1,7 @@
 # Nationellt avverkningsarkiv – separat Azure-identitet och behörighetsdesign
 
 **Datum:** 2026-11-28  
-**Status:** Ursprungligt designunderlag; se statusnoteringen 2026-12-12 nedan. Dedikerad container, separata reader-/writer-identiteter, containeravgränsad RBAC/OIDC och syntetisk verifieringskedja har därefter etablerats. Ingen riktig Skogsstyrelsen-källdata är uppladdad.  
+**Status:** Ursprungligt designunderlag; se statusnoteringen 2026-12-12 nedan. Dedikerad container, separata reader-/writer-identiteter, containeravgränsad RBAC/OIDC och syntetisk verifieringskedja har därefter etablerats. Den daterade nationella analyskopian av snapshot 2026-12-02 är uppladdad och verifierad i privat Azure; ingen livefeed eller automatiserad produktionsläsare är driftsatt.  
 **Omfattning:** Syntetisk pilot för Azure Blob write/readback/audit/restore
 
 ## Statusnotering 2026-12-12 – syntetisk Azure-pilot genomförd
@@ -14,7 +14,7 @@ Den ursprungliga designen ovan har delvis genomförts och verifierats med syntet
 - Syntetisk kedja [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181104835) verifierade manifest-/SHA-256-audit, återläsning och oberoende reader-inventering. Syntetisk kedja [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46182519266) verifierade server-side overwrite-denial med `BlobImmutableDueToPolicy`, byte-for-byte-readback och restore.
 - Container-level time-based WORM är en dag och `Unlocked`. Overwrite-denial är verifierad under retention; olåst WORM ger inte delete-skydd. Writer-delete-denial är RBAC. Villkorad auto-lock har tidigaste datum 2026-12-28 och kräver fortsatt godkänd guard; anta inte att policyn är låst utan en ny verifierad körning.
 
-**Kvarstående produktionsgrind:** endast syntetiska objekt har använts. Ingen riktig nationell Skogsstyrelsen-payload har laddats upp och ingen produktionsmässig nationell Azure-arkiv-audit/restore är genomförd. Rätt till permanent historisk lagring måste dokumenteras före uppladdning. Kommersiell användning och kundvisning är separata beslut. Befintlig Git-publicering och historik ska vara oförändrad tills övergången är separat godkänd.
+**Kvarstående produktionsgrind:** den daterade analyskopian är verifierad med oberoende reader-readback (se statusavsnittet 2026-12-12 och AI_HANDOVER.md). Detta är inte en löpande nationell arkivpipeline eller automatiserad tjänsteläsare. Framtida runtime kräver separat tjänsteidentitet, minsta RBAC, nätverksgranskning och dataskydds-/kundvisningsbeslut. Rätt till permanent historisk lagring måste dokumenteras före uppladdning. Kommersiell användning och kundvisning är separata beslut. Befintlig Git-publicering och historik ska vara oförändrad tills övergången är separat godkänd.
 
 Azure är den föredragna målplattformen för framtida automatiserad tjänsteläsning efter rättighetsgrinden. Den redan verifierade reader-identiteten ska användas; skapa inte en ny identitet eller återanvänd den breda gemensamma `skogskoll-github-actions`-identiteten.
 
@@ -23,7 +23,7 @@ Azure är den föredragna målplattformen för framtida automatiserad tjänstel�
 
 Målet är att testa arkivmönstret för nationella avverkningsanmälningar utan att återanvända eller ändra den gemensamma OIDC-identiteten `skogskoll-github-actions`.
 
-Föreslagen lösning är en separat Microsoft Entra-applikation/service principal för skrivning och en separat läsidentitet för audit/restore. Båda federeras via GitHub Actions OIDC och får behörighet endast på en särskild container i det befintliga Storage Account `stskogkolldata`. Containern och identiteterna är förslag, inte verifierat skapade resurser.
+Föreslagen lösning är en separat Microsoft Entra-applikation/service principal för skrivning och en separat läsidentitet för audit/restore. Båda federeras via GitHub Actions OIDC och får behörighet endast på en särskild container i det befintliga Storage Account `stskogkolldata`. Detta beskriver det ursprungliga designläget; container och dedikerade GitHub OIDC-identiteter är sedan etablerade och verifierade enligt statusnoteringen 2026-12-12.
 
 Föreslaget container-namn: `skogsstyrelsen-national-harvest`.
 
@@ -36,7 +36,7 @@ Föreslaget container-namn: `skogsstyrelsen-national-harvest`.
 - Gemensam identitet `skogskoll-github-actions` har `Storage Blob Data Contributor` på Storage Account-scope och används av flera workflows.
 - Viltdata-arkivets kod ger ett återanvändbart mönster för create-only upload, SHA-256/byte count, readback, djup audit och restore. Det är källspecifik kod och ska inte kopieras utan anpassning.
 - Viltdata-containern har syntetisk write/readback-evidens, men Viltdata-arkivets fullständiga upload/audit/restore är inte live-verifierade.
-- Nationalarkivets container, separata identiteter, RBAC, GitHub environment och rätt till permanent historisk lagring är inte verifierade.
+- Container, separata GitHub OIDC-identiteter, containeravgränsad RBAC och GitHub environment är etablerade och verifierade. Den daterade analyskopian är dessutom verifierad i Azure. Permanent retention, framtida runtime och kundvisning är fortfarande separata beslut.
 
 ## 3. Identiteter och RBAC
 
@@ -67,13 +67,13 @@ Rolltilldelningens scope ska vara exakt:
 
 `/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Storage/storageAccounts/stskogkolldata/blobServices/default/containers/skogsstyrelsen-national-harvest`
 
-Prenumerationens och kontots namn är kända, men aktuell Resource Group och den faktiska container-resursens existens har inte verifierats i denna uppgift. De får inte gissas. Bekräfta dem i Azure innan någon rolltilldelning görs.
+Den faktiska Resource Group `rg-skogskoll-data` och containern har senare verifierats i Azure. Denna text beskriver den ursprungliga förkontrollen; verifierad status finns i statusnoteringen 2026-12-12.
 
 Skapa containern separat med administrativt konto/behörighet innan dataidentiteterna får åtkomst. Workflows ska inte ha behörighet att skapa containrar eller ändra Storage Account-konfiguration.
 
 ## 4. GitHub Actions OIDC
 
-Föreslaget GitHub Environment: `national-harvest-archive`.
+Etablerat GitHub Environment: `national-harvest-archive` (använt av de dedikerade OIDC-workflows).
 
 - Begränsa environment till `main`; konfigurera vid behov godkännandekrav innan skrivjobb får köras.
 - Lägg respektive `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` och `AZURE_SUBSCRIPTION_ID` som environment secrets/variables enligt vald workflow-konvention. Inga hemliga nycklar behövs för OIDC.
@@ -82,9 +82,9 @@ Föreslaget GitHub Environment: `national-harvest-archive`.
 - Kontrollera att workflow-jobbet uttryckligen anger `environment: national-harvest-archive` och endast begär `id-token: write` där Azure-inloggning behövs.
 - Använd separata client IDs för writer och reader. Dela inte den befintliga Viltdata-/gemensamma identiteten.
 
-Före aktivering ska GitHub environment-skydd, branch policy, federated credential subject och faktisk OIDC-tokenkontext verifieras tillsammans. Exempelvärden ovan är design, inte skapade inställningar.
+Den faktiska OIDC-inloggningen för de dedikerade GitHub Actions-identiteterna är verifierad i de dokumenterade smoke-/copy-workflows. Eventuella framtida runtime-credentials måste granskas separat; de får inte antas ärva dessa verifieringar.
 
-## 5. Syntetisk verifieringsplan
+## 5. Syntetisk verifieringsplan (ursprunglig plan; genomförd enligt statusnoteringen 2026-12-12)
 
 Genomför i denna ordning efter separat uttryckligt godkännande och när Azure-administrativ åtkomst finns:
 
@@ -130,7 +130,7 @@ Detta utökar befintligt nationalarkiv och återanvänder verifieringsprincipern
 
 Ingen ändring görs nu i `scripts/monitor_national.py`, `.github/workflows/national-monitor.yml`, befintliga snapshots eller Git-historik.
 
-## 9. Nästa konkreta steg
+## 9. Ursprungliga nästa steg (historik – ersatta av statusnoteringen 2026-12-12)
 
 1. Granska och godkänn denna design.
 2. Verifiera aktuell Azure Resource Group och om den föreslagna containern finns.
@@ -148,3 +148,12 @@ Förstahandsalternativet är en olåst, kort time-based immutability policy på 
 **Viktig precisering från Microsoft Learn:** en olåst containerpolicy ger inte delete-skydd. Den kan användas för att verifiera server-side overwrite-skydd, medan nuvarande negativa delete-test med writer endast verifierar RBAC. WORM-skydd mot delete kräver låst policy. Låsning är irreversibel i den meningen att policyn inte kan tas bort eller kortas; containern måste vara tom före borttagning. Låsning är därför en separat, ännu inte godkänd driftbeslutspunkt.
 
 Ingen policy har skapats eller ändrats. Ingen riktig källdata har laddats upp. Git-publicering, snapshots, produktionsinsamling och gemensam Storage Account-konfiguration är oförändrade.
+
+
+## 2026-12-12 – Förtydligande: GitHub reader är inte framtida runtime-identitet
+
+Den befintliga reader-identiteten (`6348d03f-5b10-45b8-8e50-40022b901b49`) är federerad för GitHub Actions Environment `national-harvest-archive` och används för inventory, audit och readback. Den har container-scope `Storage Blob Data Reader`, vilket innebär list-/läsbehörighet för hela containern. Den är inte en Managed Identity för en applikationsruntime och ska inte utan separat beslut återanvändas som kundtjänstens identitet.
+
+En framtida runtime ska använda en separat Managed Identity om den körs i Azure, annars separat workload federation/OIDC. Begränsa läsningen till ett curated serving-lager eller annan minsta datayta. Prefixbegränsning följer inte automatiskt av vanlig container-scope RBAC; utred separat container eller verifierade ABAC-villkor. Inventera ärvda konto-/resursgrupps-/prenumerationsroller för den nya principalen och verifiera nekad write/delete/policy-/role-/container-hantering.
+
+Dataskydd och kundvisning är separata från CC0 och från teknisk läsbehörighet. Se `NATIONAL_HARVEST_SERVICE_READER_SECURITY_REVIEW.md`.
