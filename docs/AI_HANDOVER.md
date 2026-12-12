@@ -1,3 +1,7 @@
+## 2026-12-12 – Diskdelta Windows URI-fel
+
+PR #1310 mergad; lokalt audit-test 1/1 OK, fullskalig körning stoppad vid ATTACH med unable to open database. Sannolik orsak: första SQLite-anslutningen saknade uri=True. Fix aktiverar URI med mode=rw för redan skapad deltafil; bas/target mode=ro kvarstår. Nytt filbaserat regressionstest med mellanslag, noll-delta, baslinjehash och read-only-kontroll. Tester och Windows-omkörning återstår. Ingen komplett rapport skapades; använd ny outputkatalog `skog-payload-delta-20261212-zero-run2`, behåll baslinjen. Ingen produktionsändring.
+
 ## 2026-12-12 – Fullskalig payloadbaslinje verifierad; diskdeltapilot
 
 PR #1309 mergad; användarens tester 4/4 OK. Lokal `skog-payload-baseline-20261212-run1` i TEMP, status complete, 746.14 s. Planerade 134807 rader/134807 unika, 176558080 byte, SQLite SHA256 `be16ea838be7d55241a8b7688ff5fece66ea02c6172f5bf9040c5c89c615fcd6`, referens `f7b71e3ceb3a025faa1828713fdb11e091b8fd544478a2280686e1c1aef94e41`. Utförda 1385498 rader/1385194 unika, 4398469120 byte, SQLite SHA256 `de0ea9d3996cb0c555fdf51b3bfa67f02790f520c8852699fa0da4e9bc1e2327`, referens `1629591b6c7b8da4014f57508ccc4f7f29ed9aecaede2b5aa615bc534f340cfb`. Totalt 4575027200 byte, 65.6% större än original-ZIP. Exakt radvis readback, ej ZIP-restore.
