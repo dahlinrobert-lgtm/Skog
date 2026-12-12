@@ -1,3 +1,17 @@
+## 2026-12-12 – Serving-kontrakt för nationella avverkningsdata utformat
+
+PR [#1290](https://github.com/dahlinrobert-lgtm/Skog/pull/1290) är mergad i commit [8db4302410294e3ff624651529ac1605a89525d5](https://github.com/dahlinrobert-lgtm/Skog/commit/8db4302410294e3ff624651529ac1605a89525d5). De tre obligatoriska statusdokumenten har lästs från aktuell `main`.
+
+Ett separat kontraktsförslag finns i [NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md](NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md). Det skiljer intern serving-allowlist från kundsvarsallowlist, klassar käll-ID/ärendereferens/geometri som interna, föreslår ett strikt versionsmanifest och definierar benchmarkkandidater (full scan, STRtree, SWEREF99-grid 10/25/50 km samt länsindelning). Skogsstyrelsens officiella produktbeskrivning och ArcGIS metadata har använts för fältinventering. Fältmappningen är ännu inte låst: faktisk property-key census mot återställd snapshot måste köras först.
+
+**Verifierat:** källsnapshot `20261202T180727Z`, 133 809 poster, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`; originalarkiv och Azure-analyskopia ska endast läsas. PR #1290:s `customer-ui-tests` passerade, men branch status API visar `pending` utan statusposter; detta är dokumentations-/kontraktsarbete och inte bevis för benchmark eller drift.
+
+**Inte gjort:** ingen faktisk property census/partitioneringsbenchmark, ingen serving-export, ingen Azure-/Supabase-ändring, ingen Function/MI/RBAC, ingen kundvisning. Ingen data har transformerats eller skrivits.
+
+**Nästa steg:** bygg och kör en manuell read-only GitHub Actions benchmark på den återställda analyskopian. Den ska bara publicera aggregerade mått och schema/geometry census, aldrig rådata. Därefter låses fältmappning/partitionering och kan separat granskas före provisionering.
+
+---
+
 ## 2026-12-12 – Liveinventering av Skogskolls tjänsteruntime och målbeslut för nationell läsning
 
 PR [#1289](https://github.com/dahlinrobert-lgtm/Skog/pull/1289) är mergad. Den nationella Azure-analyskopian av snapshot `20261202T180727Z` är verifierad; ingen kundruntime läser den ännu.
