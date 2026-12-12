@@ -1,3 +1,7 @@
+## 2026-12-12 – Syntetisk delta verifierad; diskbaserad baslinjepilot
+
+PR #1308 mergad; användarens unittest 6/6 OK. Ny experimentell `scripts/harvest_disk_payload.py` verifierar komplett v1-backupmanifest och ZIP/GPKG-hashar, läser GeoPackage read-only, kontrollerar CRS och schema, lagrar radvis typad payload med rå geometri, zlib per unik innehållshash och separata fid/OBJECTID-referenser i create-only SQLite per lager. Transaktion för payload/ref, stänger och öppnar read-only igen och jämför varje återläst rad mot originalet. Rapport först efter båda lager; avbruten katalog får inte återanvändas. Ingen diskbaserad delta mellan snapshots ännu, ingen återställning av hela GPKG/ZIP. Fyra syntetiska tester för roundtrip, rollback, antal och mismatch; ännu ej körda. Nästa steg: tester och lokal fullskalig pilot med gott diskutrymme (minst 25 GB rekommenderad preliminär marginal, ej uppmätt), därefter diskbaserad delta och avbrottstest på filnivå. Original och produktionsmonitor orörda.
+
 ## 2026-12-12 – Fullskalig indexjämförelse godkänd; syntetisk payloadpilot
 
 PR #1307 mergad. Användarens lokala test 1/1 OK; comparison_complete för run1/run2 från samma ZIP-observation 2026-12-12T16:16:45.583958Z. Båda lagren same_source_zip=true, 134807 respektive 1385498 matchande OBJECTID, råa och normaliserade innehållsförekomster; samtliga förändrings- och omatchade räknare 0. Ingen stabilitet mellan olika leveranser verifierad.
