@@ -19,7 +19,6 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 from shapely.geometry import shape
-from shapely.validation import explain_validity
 
 from scripts.analyze_sentinel_metadata_inventory import analyze_report
 from scripts.analyze_sentinel_pair_screen import SOURCE_SHA
@@ -283,8 +282,7 @@ def footprint_discrepancy_class(current: dict, frozen_geometry: dict | None) -> 
 
 def frozen_footprint_geometry(original_event: dict, known: dict) -> dict | None:
     """Only original frozen reports with retained footprint geometry can be compared."""
-    # The historic report stores a SHA256 for the scene footprint, not its raw
-    # geometry. Never reconstruct a digest as geometry or equate hashes with shapes.
+    # An absent historical geometry is an explicit unknown, never a parity pass.
     return known.get("geometry") if isinstance(known.get("geometry"), dict) else None
 
 
