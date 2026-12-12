@@ -1,3 +1,26 @@
+## 2026-12-12 – Skogsstyrelsens avverkningsanmälningar: produktspecifik CC0-granskning och Azure-grind
+
+Den officiella sidan [Villkor för nyttjande av Skogsstyrelsens geodata](https://www.skogsstyrelsen.se/e-tjanster-och-kartor/karttjanster/geodatatjanster/villkor/) kontrollerades 2026-12-12. Den anger att villkoren gäller geodata producerade av Skogsstyrelsen och att geodata, om inget annat anges, är öppna data under CC0 1.0 Universal. Sidan var senast uppdaterad 2026-12-10.
+
+Den exakta produkten är **Yttre gränser för avverkningsanmälda områden** (produktbeskrivning daterad 2025-03-26). Produktbeskrivningen anger distribution via nedladdning för eget GIS och REST för maskin-maskin-integration. Den beskriver urvalet som anmälningar yngre än fem år och inte avverkade; den innehåller ingen särskild licenssektion eller annan produktlicens. Den aktuella ArcGIS MapServer-metadata som kontrollerades 2026-12-12 har tomt `copyrightText` och ingen alternativ licensdeklaration. Därmed har ingen produktspecifik avvikelse från Skogsstyrelsens generella CC0-villkor identifierats.
+
+**Rättighetsbedömning – licens:** CC0 1.0 är därför tillämplig på denna publicerade Skogsstyrelsen-geodataprodukt enligt tillgängligt officiellt underlag. Kopiering till privat Azure Blob Storage, bearbetning, kommersiell användning och bevarande av egna daterade observationer omfattas av CC0:s fria användning. Skogsstyrelsen rekommenderar källangivelse även om CC0 inte kräver attribution. Detta är en produktspecifik licensbedömning, inte ett generellt tillstånd för andra Skogsstyrelsen-lager, statistik, kartbilder eller tredjepartsinnehåll.
+
+**Dataskydd och historik – separat avgränsning:** Produktens dokumenterade fält är OBJECTID, geometri, ärendebeteckning, anmälningsår/-datum, län/kommun, avverkningstyp, skogstyp, arealer, ärendestatus och relaterade attribut. Den publicerade fältlistan innehåller inte namn eller personnummer. Geometri och ärendebeteckning kan dock i kombination med andra register vara indirekt identifierande; denna granskning är inte en fullständig GDPR-klassificering eller konsekvensbedömning. Azure-kopian ska därför hållas privat och åtkomstbegränsad. Rätt att använda geodata enligt CC0 ska inte blandas ihop med bedömningen av personuppgiftsbehandling, dataminimering eller kundvisning.
+
+**Källans historiksemantik:** produktbeskrivningen säger att det aktiva lagret visar anmälningar som är yngre än fem år och inte avverkade. Det är inte ett permanent historiskt register. Skogskolls daterade snapshots är egna observationer av vad källan exponerade vid respektive tillfälle. De får inte beskrivas som en officiell fullständig historik eller användas för att dra slutsatser om borttagning utan befintliga jämförbarhets- och fail-closed-kontroller.
+
+**Azure-beslut:** licensgrinden för en privat, versions-/hashverifierad engångskopia i befintlig container `skogsstyrelsen-national-harvest` bedöms som **godkänd enligt CC0**. Använd befintlig privat container i `stskogkolldata` / Sweden Central och den redan verifierade separata writer-/reader-OIDC-identiteten. Ingen ny identitet eller bred gemensam identitet. Innan faktisk upload ska workflowet kräva explicit manuell bekräftelse av rättighetsgrinden, kontrollera containerinventering/policy och skriva create-only under ett nytt prefix. Reader-identiteten ska därefter göra oberoende readback och SHA-256-/postantal-/manifestkontroll. Den nuvarande en-dagars olåsta WORM-policyn ger endast verifierat overwrite-skydd under retentionen; den är inte i sig ett permanent bevarandebeslut. Ingen GitHub-historik eller originalfil ska tas bort.
+
+**Status:** licensbedömningen är dokumenterad; privat Azure-kopia av den verkliga payloaden är ännu inte uppladdad. Kundvisning är fortsatt separat från licens och lagring.
+
+Källor:
+- Skogsstyrelsen, [Villkor för nyttjande av Skogsstyrelsens geodata](https://www.skogsstyrelsen.se/e-tjanster-och-kartor/karttjanster/geodatatjanster/villkor/) (CC0-default; kontrollerad 2026-12-12).
+- Skogsstyrelsen, [Yttre gränser för avverkningsanmälningar – produktbeskrivning](https://www.skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/produktbeskrivningar/yttre-granser-for-avverkningsanmalda-omraden---produktbeskrivning.pdf) (2025-03-26).
+- [ArcGIS MapServer-metadata](https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer?f=pjson) (kontrollerad 2026-12-12).
+
+---
+
 ## 2026-12-12 – Nationell analyskopia i OneDrive verifierad; Azure rekommenderas för automatiserad läsning
 
 PR [#1284](https://github.com/dahlinrobert-lgtm/Skog/pull/1284) är mergad i commit [69bcc03c](https://github.com/dahlinrobert-lgtm/Skog/commit/69bcc03c235bc2790a4c31ac11f6e36d139c5177). Manuell exportkörning [Prepare national harvest analysis export #48894190150](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48894190150) avslutades `completed/success`; samtliga exportsteg passerade.
