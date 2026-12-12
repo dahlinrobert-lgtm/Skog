@@ -1,3 +1,20 @@
+## Uppföljning efter regional monitor #791 – 2026-12-12
+
+Efter jämförelsen den 11 december misslyckades även den regionala monitorvalideringen [#791](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48987843254) den 12 december. Historikåterställningen passerade, men `scripts/monitor.py` fick återigen `ConnectTimeoutError` vid anslutning till `geodpags.skogsstyrelsen.se:443` efter 45 sekunder. Felet inträffade före TLS/HTTP och innan Sentinel- eller efterföljande datasetsteg; dessa hoppades över. De senast giltiga datauppgifterna bevarades.
+
+Körningens relevanta loggrad är tidsstämplad `2026-12-12T14:54:29Z`. Den bekräftar att problemet kvarstod efter den tidigare låg-nivå-proben, men den är inte en ny Ubuntu/Windows-jämförelse.
+
+**Samlad bedömning:** 11 december-proben visar att GitHub-hosted Ubuntu och Windows båda kunde slå upp samma DNS-adress (`193.183.24.47`) men misslyckades med TCP-anslutning. Lokal Windows kunde däremot nå TCP/TLS och genomföra begränsade REST-, ZIP-range- och XML-kontroller. Detta talar för en skillnad i nätverksväg/egress mellan GitHub-hosted runners och den lokala miljön. Det fastställer inte om filtreringen finns hos Skogsstyrelsen, deras nätverksleverantör, en mellanliggande routing-/säkerhetskomponent eller i GitHub-runnerns utgående väg.
+
+De rapporterade publika egressadresserna `20.42.9.230` och `172.179.6.2` är endast observationer från respektive körning; de är inte bekräftade fasta adresser eller officiella allowlistintervall.
+
+**Nästa steg:** be tjänste-/nätverksägaren kontrollera brandväggs-, WAF-, IPS-, proxy- och routingloggar kring:
+- 2026-12-11 21:46:26–21:47:04 UTC (Ubuntu)
+- 2026-12-11 21:46:36–21:47:10 UTC (Windows)
+- 2026-12-12 14:53–14:55 UTC (regional monitor #791)
+
+Begär bekräftelse på om försöken nådde nätverksperimetern och vilka källadresser som faktiskt observerades. Ingen allowliständring bör begäras innan detta är verifierat. Skapa inte Azure NAT Gateway, self-hosted runner eller annan nätverksresurs utan ett separat beslut baserat på källägarens svar. Full regional monitor fortsätter vara stoppad.
+
 # Skogsstyrelsen – begäran om kontroll av nätverksåtkomst från GitHub Actions
 
 ## Syfte
