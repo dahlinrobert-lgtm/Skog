@@ -1,3 +1,7 @@
+## 2026-12-12 – Status för planerad OneDrive-reserv av harvest-ZIP
+
+OneDrive-destinationen `Skogskoll/Skogsstyrelsen/harvest-backups/<UTC-timestamp>/` är avsedd för original-ZIP:arna och manifest. Planerad ZIP har endast en lokal HTTP Range-verifiering (1 byte; Content-Range total 72 534 184 byte). Utförd ZIP är identifierad via officiell feed men inte hämtad. Ingen full ZIP eller OneDrive-backup finns ännu. Create-only-verktyget och runbook finns i PR #1301; efter merge krävs lokal Windows-körning och separat OneDrive-readback innan status kan sättas till verifierad.
+
 ## 2026-12-12 – Lokal create-only hämtare för Skogsstyrelsens ZIP-reserv tillagd
 
 En lokal hämtare har skapats på branch `feat/local-harvest-zip-backup-20261212`. Avsedd destination är OneDrive `Skogskoll/Skogsstyrelsen/harvest-backups/<UTC-timestamp>/`. Verktyget behåller båda ursprungliga ZIP-filerna oförändrade och skriver manifest med HTTP-/filmetadata, byteantal, SHA-256 och GeoPackage-kontroller. Det skriver inte till Azure och skapar ingen schedule.
