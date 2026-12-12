@@ -1,3 +1,7 @@
+## 2026-12-12 – Offline CRS-transformationsprototyp
+
+PR #1337 mergad. Separat experimentell polygontransformation EPSG:4326 till 3006 med explicit axelordning, geografisk envelope och giltighetsgrind före/efter. Syntetiska kontrollpunkts-, enhets- och feltester i separat offline-CI. Ingen automatisk reparation, ingen nationell körning, ingen verifierad historisk CRS-proveniens och ingen ändring av serving-grinden. Nästa steg: CI, historisk proveniens och snapshotbunden representation med ID-paritet samt separat invaliditetsstudie. Ingen Azure-skrivning eller kundpublicering.
+
 ## 2026-12-12 – Serving: explicit CRS-grind före metertest
 
 Insamlingskod monitor_national.py begär outSR 4326 även vid JSON-fallback; restore_national_archive.py återspelar och serialiserar utan reprojektion. Historisk respons-CRS är ännu inte oberoende verifierad. Benchmark blockerar nu råexport även om alla geometrier är giltiga; endast syntetiska testfixtures utan förväntad källhash och med explicit EPSG:3006-deklaration kan köra indexjämförelsen. Ingen transformation eller reparation ännu. Ny regression för giltig geografisk fixture; CI återstår. Nästa steg: verifiera historisk proveniens och implementera separat versionsbunden transformation med kontrollpunkter, därefter invaliditetsstudie. Ingen molnändring eller kundpublicering.
