@@ -1,3 +1,26 @@
+## 2026-12-12 – Liveinventering av Skogskolls tjänsteruntime och målbeslut för nationell läsning
+
+PR [#1289](https://github.com/dahlinrobert-lgtm/Skog/pull/1289) är mergad. Den nationella Azure-analyskopian av snapshot `20261202T180727Z` är verifierad; ingen kundruntime läser den ännu.
+
+Read-only inventering av GitHub main och enda anslutna Supabase-projektet `skogskoll-test` visar:
+- Kundappen är statisk GitHub Pages HTML med Supabase Auth och publishable key. `watch_areas` hanteras genom RLS.
+- Supabase har en aktiv Edge Function, `search-ortnamn`, version 1 med `verify_jwt=true`. Den är endast för Luleå-testindexet i privat Supabase Storage, inte för nationella avverkningsdata eller Azure.
+- Den manuella `run-scan.mjs`-workern läser ArcGIS direkt och skriver via Supabase service-role/RPC. Den är inte schemalagd och använder inte Azure.
+- Supabase-projektet är `ACTIVE_HEALTHY`, PostgreSQL 17.12 i `eu-west-1`; ingen separat produktionsmiljö finns i den anslutna projektlistan.
+- Live radantal: watch_areas 0, source_observations 2, source_observation_history 3, snapshot_envelopes 4, poll_runs 4, scan_sessions 4. Ingen nationell payload är importerad i Supabase.
+
+**Arkitekturbeslut:** använd inte Supabase Edge Function som Azure Managed Identity-runtime. Rekommenderad målbild är Azure Functions HTTP API med separat system-assigned Managed Identity, som endast får `Storage Blob Data Reader` på en ny privat curated serving-container. Supabase fortsätter hantera användaridentitet och kundens bevakningsområden; API:t validerar Supabase user JWT och läser området med användarens JWT/RLS. Råcontainern ska inte vara åtkomlig för kundruntime.
+
+Ett separat curated serving-lager behövs eftersom råkopian är cirka 320 MB och innehåller källattribut/geometrier som inte ska exponeras direkt. Fältallowlist, versionsmanifest och spatial partitioneringsstrategi ska utformas och benchmarkas innan container eller runtime skapas.
+
+**Säkerhetsavvikelse:** Supabase Security Advisor rapporterar kritiskt RLS-avstängning på `public.spatial_ref_sys`; `anon` och `authenticated` har SELECT/INSERT/UPDATE/DELETE. Ingen SQL har körts. Se `docs/SKOGSSIKT_SECURITY_REVIEW.md` och den nya liveinventeringen.
+
+Full evidens, målflöde, identitetsgränser och negativa tester: [NATIONAL_HARVEST_SERVICE_RUNTIME_INVENTORY.md](NATIONAL_HARVEST_SERVICE_RUNTIME_INVENTORY.md).
+
+**Nästa konkreta steg:** utforma serving-datasetkontraktet (fältallowlist, manifest/version, geometri-/identifieringsnivå och spatial partitionering) och benchmarka det read-only mot befintlig analyskopia. Ingen Azure-/Supabase-resurs, policy, secret eller kundfunktion ska skapas innan kontraktet och dataskyddsgrinden är godkända.
+
+---
+
 ## 2026-12-12 – Arkitekturgranskning av framtida nationell tjänsteläsare
 
 PR [#1288](https://github.com/dahlinrobert-lgtm/Skog/pull/1288) är mergad. Den privata Azure-analyskopian av snapshot `20261202T180727Z` är verifierad med separat GitHub OIDC-reader och byte-for-byte-readback av JSON, manifest och restore-rapport. Se [Copy national harvest analysis export to Azure #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766).
@@ -6,7 +29,7 @@ En separat dokumentbaserad arkitektur-/säkerhetsgranskning har lagts till i [NA
 
 Dokumentationsgranskningen har också identifierat äldre motstridiga statusrader i lagrings- och rättighetsdokumentationen. De korrigeras i samma dokumentationsbranch. Ingen Azure-resurs, RBAC, nätverksregel, monitor, historik eller kundfunktion har ändrats.
 
-**Nästa steg:** granska PR för arkitektur- och dokumentationskorrigeringarna. Efter merge: inventera vilken faktisk Skogskoll-runtime som ska läsa materialet och besluta om curated serving-lager behövs innan någon runtime-identitet skapas.
+**Status:** PR #1289 är mergad och runtime-inventeringen är genomförd. Se den nyare noteringen 2026-12-12 högst upp och `NATIONAL_HARVEST_SERVICE_RUNTIME_INVENTORY.md`.
 
 ---
 
@@ -29,7 +52,7 @@ Den officiella geodatavillkorssidan anger CC0 1.0 som standard för Skogsstyrels
 
 Produktens publicerade fältlista innehåller inga namn eller personnummer, men geometri och ärendebeteckning kan vara indirekt identifierande. Dataskydd/indirekt identifiering och kundvisning hålls därför separata. Produktens aktiva vy är begränsad till anmälningar yngre än fem år och inte avverkade; Skogskolls snapshots är egna daterade observationer, inte ett officiellt historiskt register.
 
-Detaljer, källor och avgränsningar finns i [rights-and-restrictions-matrix.md](rights-and-restrictions-matrix.md). En privat Azure-kopia har ännu inte laddats upp. Nästa steg är ett manuellt, create-only exportflöde till den befintliga privata containern med oberoende reader-readback, SHA-256, postantal och restore-kontroll. Ingen Git-historik eller originalfil tas bort.
+Detaljer, källor och avgränsningar finns i [rights-and-restrictions-matrix.md](rights-and-restrictions-matrix.md). Den privata Azure-analyskopian är nu uppladdad och verifierad enligt statusavsnittet 2026-12-12 ovan. Den är en daterad analyskopia, inte en livefeed eller produktionsruntime. Ingen Git-historik eller originalfil har tagits bort.
 
 ---
 
