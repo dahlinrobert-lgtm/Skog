@@ -1,0 +1,33 @@
+name: Sentinel frozen CLI replay
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_replay:
+        description: Confirm read-only frozen artifact replay
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: inputs.confirm_replay && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch exact historical artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/actions/artifacts/16221532782/zip > "$RUNNER_TEMP/frozen.zip"
+      - name: Verify and replay
+        run: python -m scripts.verify_sentinel_frozen_cli --archive "$RUNNER_TEMP/frozen.zip" --output "$RUNNER_TEMP/pair-result.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-frozen-cli-result
+          path: ${{ runner.temp }}/pair-result.json
+          if-no-files-found: error
