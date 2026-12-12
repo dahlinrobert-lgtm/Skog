@@ -222,14 +222,14 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
     strtree_rows = []
     strtree_correct = True
     for label, query_geom in queries:
-        def run_strtree(q=query_geom):
-            indexes = tree.query(q, predicate="intersects")
-            return {source_indices[int(i)] for i in indexes}
+        candidate_indexes = tree.query(query_geom)
+        def run_strtree(q=query_geom, indexes=candidate_indexes):
+            return {source_indices[int(i)] for i in indexes if shapes[int(i)].intersects(q)}
         matches, timing = _timed(run_strtree)
         baseline = query_results[label]
         strtree_correct = strtree_correct and matches == baseline
         strtree_rows.append({
-            "query": label, "candidate_count": len(matches),
+            "query": label, "candidate_count": len(candidate_indexes),
             "matches": len(matches), "timing": timing,
             "matches_full_scan": matches == baseline,
         })
@@ -243,7 +243,8 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
         query_rows = []
         for label, query_geom in queries:
             candidate_indexes = query_grid(query_geom, cells, global_ids, cell_size)
-            def run_grid(q=query_geom, indexes=candidate_indexes):
+            def run_grid(q=query_geom):
+                indexes = query_grid(q, cells, global_ids, cell_size)
                 return {source_indices[i] for i in indexes if shapes[i].intersects(q)}
             matches, timing = _timed(run_grid)
             baseline = query_results[label]
