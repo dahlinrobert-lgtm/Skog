@@ -7,6 +7,7 @@ from scripts.probe_sentinel_extended_windows import (
     COLLECTION, STAC_SEARCH, _get_url, _check_url, checked_cohort,
     fetch_page, fetch_segment, positive_parity, query, screened, segments,
     canonical_sha256, PilotFailure, guarded, PositiveControlFailure,
+    footprint_discrepancy_class,
 )
 
 
@@ -217,6 +218,61 @@ class ExtendedWindowsTests(unittest.TestCase):
                 positive_parity(Mock(), polygon(), original, {"count": 0})
         self.assertEqual(capture.exception.reason, "stac_response")
         self.assertNotIn("private URL", repr(capture.exception.__dict__))
+
+
+    def test_footprint_discrepancy_study_does_not_weaken_hash_gate(self):
+        """Equivalent ring representations are diagnostic only, never automatic approval."""
+        base = polygon()
+        rotated = {"type": "Polygon", "coordinates": [[
+            [18.1, 63], [18.1, 63.1], [18, 63.1], [18, 63], [18.1, 63]
+        ]]}
+        different = {"type": "Polygon", "coordinates": [[
+            [17, 62], [17.1, 62], [17.1, 62.1], [17, 62.1], [17, 62]
+        ]]}
+        self.assertEqual(footprint_discrepancy_class(rotated, base),
+                         "geometry_semantically_equal")
+        self.assertEqual(footprint_discrepancy_class(different, base),
+                         "geometry_different_extent")
+        self.assertEqual(footprint_discrepancy_class(rotated, None),
+                         "frozen_geometry_unavailable")
+        self.assertEqual(footprint_discrepancy_class({"type": "Polygon", "coordinates": []}, base),
+                         "geometry_invalid_or_unreadable")
+        original = {"sentinel": {COLLECTION: {"items": [{
+            "item_id": "known", "acquired_at": "2025-01-02T10:00:00Z",
+            "geometry_sha256": canonical_sha256(base), "geometry": base
+        }]}}}
+        matched = {"type": "FeatureCollection", "features": [
+            {"id": "known", "collection": COLLECTION,
+             "geometry": rotated, "properties": {"datetime": "2025-01-02T10:00:00Z"}}],
+            "links": []}
+        with patch("scripts.probe_sentinel_extended_windows.fetch_page",
+                   side_effect=[matched, matched]):
+            with self.assertRaises(PilotFailure) as capture:
+                guarded("positive_parity",
+                        lambda: positive_parity(Mock(), base, original, {"count": 0}), polygon=1)
+        self.assertEqual(capture.exception.reason, "known_scene_footprint_mismatch")
+        self.assertEqual(capture.exception.footprint_class, "geometry_semantically_equal")
+
+    def test_frozen_hash_without_geometry_is_not_treated_as_equal(self):
+        base = polygon()
+        original = {"sentinel": {COLLECTION: {"items": [{
+            "item_id": "known", "acquired_at": "2025-01-02T10:00:00Z",
+            "geometry_sha256": canonical_sha256(base)
+        }]}}}
+        alternative = {"type": "Polygon", "coordinates": [[
+            [18.1, 63], [18.1, 63.1], [18, 63.1], [18, 63], [18.1, 63]
+        ]]}
+        matched = {"type": "FeatureCollection", "features": [
+            {"id": "known", "collection": COLLECTION,
+             "geometry": alternative, "properties": {"datetime": "2025-01-02T10:00:00Z"}}],
+            "links": []}
+        with patch("scripts.probe_sentinel_extended_windows.fetch_page",
+                   side_effect=[matched, matched]):
+            with self.assertRaises(PilotFailure) as capture:
+                guarded("positive_parity",
+                        lambda: positive_parity(Mock(), base, original, {"count": 0}), polygon=1)
+        self.assertEqual(capture.exception.reason, "known_scene_footprint_mismatch")
+        self.assertEqual(capture.exception.footprint_class, "frozen_geometry_unavailable")
 
 
 if __name__ == "__main__":
