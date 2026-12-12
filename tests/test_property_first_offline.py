@@ -3,7 +3,7 @@ import unittest
 
 from shapely.geometry import Polygon
 
-from scripts.property_first_offline import search_property, find_property_neighbors
+from scripts.property_first_offline import search_property, find_property_neighbors, search_property_surroundings
 from scripts.resolve_lantmateriet_property import LAYERS, REPRESENTATION_FIELDS
 from tests.test_match_forest_events_to_cadastral_areas import parcel, polygon, event
 
@@ -112,6 +112,63 @@ class PropertyFirstOfflineTests(unittest.TestCase):
     def test_wrong_archive_provenance(self):
         self.parcels[0]["source"]["archive_sha256"] = "B" * 64
         self.assertEqual(self.search()["reason"], "area_provenance_mismatch")
+
+    def surroundings(self, **options):
+        return search_property_surroundings(
+            self.db, self.designation, self.parcels, self.layers,
+            package_code="2580", archive_sha256="A" * 64,
+            parcel_scope_complete=True, crs="EPSG:3006", distance_m=10,
+            **options)
+
+    def test_surroundings_per_property(self):
+        self.parcels.extend([
+            parcel(3, polygon(100, 0, 150, 100), "edge"),
+            parcel(4, polygon(300, 100, 350, 150), "corner"),
+            parcel(5, polygon(310, 0, 320, 10), "near"),
+        ])
+        self.layers["completed"]["events"].append(
+            event(polygon(311, 1, 319, 9), "near-event"))
+        r = self.surroundings()
+        self.assertEqual(r["status"], "complete")
+        self.assertEqual([p["reference"] for p in r["properties"]], ["ref-1", "edge"])
+        edge = r["properties"][1]
+        hits = {h["event_id"]: h for h in edge["layers"]["planned"]["hits"]}
+        self.assertEqual(hits["partial"]["area_m2"], 100)
+        self.assertEqual(hits["touch"]["area_m2"], 100)
+        r = self.surroundings(include_point_contact=True, include_nearby=True)
+        properties = {p["reference"]: p for p in r["properties"]}
+        self.assertEqual(set(properties), {"ref-1", "edge", "corner", "near"})
+        self.assertEqual(properties["near"]["layers"]["completed"]["hits"][0]["event_id"],
+                         "near-event")
+
+    def test_surroundings_overlap_review(self):
+        self.parcels.append(parcel(3, polygon(10, 10, 20, 20), "overlap"))
+        r = self.surroundings()
+        self.assertEqual(r["status"], "partial")
+        self.assertEqual(len(r["properties"]), 1)
+        self.assertEqual(r["review"][0]["reference"], "overlap")
+
+    def test_surroundings_rights_propagate(self):
+        self.parcels.append(parcel(3, polygon(100, 0, 150, 100), "edge"))
+        self.layers["planned"]["customer_visibility"] = "not_assessed"
+        r = self.surroundings()
+        self.assertEqual(r["status"], "partial")
+        for p in r["properties"]:
+            self.assertEqual(p["layers"]["planned"], {"status": "rights_blocked"})
+
+    def test_surroundings_wrong_package(self):
+        other = parcel(3, polygon(100, 0, 150, 100), "edge")
+        other["source"]["archive_sha256"] = "B" * 64
+        self.parcels.append(other)
+        self.assertEqual(self.surroundings()["reason"], "package_provenance_mismatch")
+
+    def test_surroundings_ambiguous(self):
+        self.insert(3, "ref-2")
+        self.assertEqual(self.surroundings()["reason"], "ambiguous")
+
+    def test_surroundings_invalid_selection(self):
+        self.assertEqual(self.surroundings(include_nearby="yes")["reason"],
+                         "invalid_selection")
 
 
 class PropertyNeighborTests(unittest.TestCase):
