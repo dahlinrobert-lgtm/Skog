@@ -1,3 +1,17 @@
+## 2026-12-12 – Nationell avverkningsanalys verifierad i privat Azure
+
+Manuellt workflow [Copy national harvest analysis export to Azure #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766) avslutades `completed/success` på main commit `78a9d6831a40c8caa288261373387741ed05531d`.
+
+- Offline restore var komplett: 133 809 poster, snapshot `20261202T180727Z`, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`; read-only och källarkivet oförändrat.
+- Azure-destinationen innehöll exakt tre förväntade objekt. Upload hoppades över; dedikerad OIDC-reader gjorde full readback. Alla tre filer jämfördes byte-for-byte.
+- Output `status=verified`, `record_count=133809`, JSON 319 998 857 byte, SHA-256 `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2`, canonical SHA enligt ovan, `reader_identity_used=true`, `azure_writes=0`.
+
+Kopia i privat Azure Blob Storage `stskogkolldata/skogsstyrelsen-national-harvest/analysis-exports/20261202T180727Z/`. Detta är en privat, daterad analyskopia av snapshot 2026-12-02, inte en ny källobservation, livefeed eller driftsatt tjänsteläsning. GitHub-arkivet `data/national/` förblir auktoritativt och OneDrive-kopian är separat reserv; ingen av dem ändrades av Azure-readbacken.
+
+CC0-granskningen gäller licensgrinden. Dataskydd/indirekt identifiering och kundvisning är fortsatt separata bedömningar. Ingen kundpublicering eller monitorändring har skett.
+
+---
+
 ## 2026-12-12 – Skogsstyrelsens avverkningsanmälningar: CC0-granskning och Azure-grind
 
 Den officiella geodatavillkorssidan anger CC0 1.0 som standard för Skogsstyrelsens producerade geodata om inget annat anges (sidan senast uppdaterad 2026-12-10). Den specifika produktbeskrivningen för **Yttre gränser för avverkningsanmälda områden** (2025-03-26) och aktuell ArcGIS MapServer-metadata visar ingen produktspecifik licensavvikelse. Licensgrinden för privat Azure-kopiering, historiskt bevarande och kommersiell återanvändning bedöms därför som godkänd enligt CC0.
