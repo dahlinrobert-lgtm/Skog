@@ -1,3 +1,13 @@
+## 2026-12-12 – Planerad separat OneDrive-reserv för Skogsstyrelsens harvest-ZIP
+
+Två nationella ZIP-kandidater är identifierade men **ingen ny backup har skapats**:
+- Planerade avverkningsanmälningar: `https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip` (tidigare lokal Windows Range-probe: HTTP 206, total 72 534 184 byte; endast en byte lästes).
+- Utförda avverkningar: `https://geodpags.skogsstyrelsen.se/geodataport/data/sksUtfordAvverk_gpkg.zip` (officiell feed anger rikstäckande GeoPackage-ZIP och EPSG:3006; full fil ej verifierad).
+
+Föreslagen destination: OneDrive `Skogskoll/Skogsstyrelsen/harvest-backups/<UTC-timestamp>/`. Varje leverans ska behållas som oförändrad ZIP med manifest, retrieval-tid, käll-URL, HTTP-status, Content-Length om tillgänglig, byteantal, SHA-256, GeoPackage-lager, featureantal och CRS. Katalogen ska vara create-only; en ny hämtning skapar ny timestamp och skriver aldrig över en tidigare leverans.
+
+**Status:** nätverksprobe för planerad ZIP bekräftade endast Range-åtkomst från lokal Windows, inte en full nedladdning. Utförd-ZIP har ännu inte provats. Container-/verktygsmiljön i denna körning kunde inte slå upp `geodpags.skogsstyrelsen.se`; därför har ingen full nedladdning eller lagringsskrivning gjorts. 1–3 veckors kadens är förslag, inte aktiverad schedule.
+
 ## 2026-12-12 – Korrigering: nationell Azure-analysexport verifierad
 
 Den privata containern `stskogkolldata/skogsstyrelsen-national-harvest` finns i Sweden Central. Den daterade analyskopian under `analysis-exports/20261202T180727Z/` är verifierad: 133 809 features, JSON 319 998 857 byte, SHA-256 `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2` och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Separat GitHub OIDC-reader verifierade byte-for-byte-readback av JSON, manifest och restore-rapport. Workflow [#5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766) rapporterade `status=verified` och `azure_writes=0`, eftersom exakt förväntat blob-set redan fanns.
