@@ -1,3 +1,26 @@
+## 2026-12-12 – Skogsstyrelsens avverkningsanmälningar: produktspecifik CC0-granskning och Azure-grind
+
+Den officiella sidan [Villkor för nyttjande av Skogsstyrelsens geodata](https://www.skogsstyrelsen.se/e-tjanster-och-kartor/karttjanster/geodatatjanster/villkor/) kontrollerades 2026-12-12. Den anger att villkoren gäller geodata producerade av Skogsstyrelsen och att geodata, om inget annat anges, är öppna data under CC0 1.0 Universal. Sidan var senast uppdaterad 2026-12-10.
+
+Den exakta produkten är **Yttre gränser för avverkningsanmälda områden** (produktbeskrivning daterad 2025-03-26). Produktbeskrivningen anger distribution via nedladdning för eget GIS och REST för maskin-maskin-integration. Den beskriver urvalet som anmälningar yngre än fem år och inte avverkade; den innehåller ingen särskild licenssektion eller annan produktlicens. Den aktuella ArcGIS MapServer-metadata som kontrollerades 2026-12-12 har tomt `copyrightText` och ingen alternativ licensdeklaration. Därmed har ingen produktspecifik avvikelse från Skogsstyrelsens generella CC0-villkor identifierats.
+
+**Rättighetsbedömning – licens:** CC0 1.0 är därför tillämplig på denna publicerade Skogsstyrelsen-geodataprodukt enligt tillgängligt officiellt underlag. Kopiering till privat Azure Blob Storage, bearbetning, kommersiell användning och bevarande av egna daterade observationer omfattas av CC0:s fria användning. Skogsstyrelsen rekommenderar källangivelse även om CC0 inte kräver attribution. Detta är en produktspecifik licensbedömning, inte ett generellt tillstånd för andra Skogsstyrelsen-lager, statistik, kartbilder eller tredjepartsinnehåll.
+
+**Dataskydd och historik – separat avgränsning:** Produktens dokumenterade fält är OBJECTID, geometri, ärendebeteckning, anmälningsår/-datum, län/kommun, avverkningstyp, skogstyp, arealer, ärendestatus och relaterade attribut. Den publicerade fältlistan innehåller inte namn eller personnummer. Geometri och ärendebeteckning kan dock i kombination med andra register vara indirekt identifierande; denna granskning är inte en fullständig GDPR-klassificering eller konsekvensbedömning. Azure-kopian ska därför hållas privat och åtkomstbegränsad. Rätt att använda geodata enligt CC0 ska inte blandas ihop med bedömningen av personuppgiftsbehandling, dataminimering eller kundvisning.
+
+**Källans historiksemantik:** produktbeskrivningen säger att det aktiva lagret visar anmälningar som är yngre än fem år och inte avverkade. Det är inte ett permanent historiskt register. Skogskolls daterade snapshots är egna observationer av vad källan exponerade vid respektive tillfälle. De får inte beskrivas som en officiell fullständig historik eller användas för att dra slutsatser om borttagning utan befintliga jämförbarhets- och fail-closed-kontroller.
+
+**Azure-beslut:** licensgrinden för en privat, versions-/hashverifierad engångskopia i befintlig container `skogsstyrelsen-national-harvest` bedöms som **godkänd enligt CC0**. Använd befintlig privat container i `stskogkolldata` / Sweden Central och den redan verifierade separata writer-/reader-OIDC-identiteten. Ingen ny identitet eller bred gemensam identitet. Innan faktisk upload ska workflowet kräva explicit manuell bekräftelse av rättighetsgrinden, kontrollera containerinventering/policy och skriva create-only under ett nytt prefix. Reader-identiteten ska därefter göra oberoende readback och SHA-256-/postantal-/manifestkontroll. Den nuvarande en-dagars olåsta WORM-policyn ger endast verifierat overwrite-skydd under retentionen; den är inte i sig ett permanent bevarandebeslut. Ingen GitHub-historik eller originalfil ska tas bort.
+
+**Status:** licensbedömningen är dokumenterad; privat Azure-kopia av den verkliga payloaden är ännu inte uppladdad. Kundvisning är fortsatt separat från licens och lagring.
+
+Källor:
+- Skogsstyrelsen, [Villkor för nyttjande av Skogsstyrelsens geodata](https://www.skogsstyrelsen.se/e-tjanster-och-kartor/karttjanster/geodatatjanster/villkor/) (CC0-default; kontrollerad 2026-12-12).
+- Skogsstyrelsen, [Yttre gränser för avverkningsanmälningar – produktbeskrivning](https://www.skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/produktbeskrivningar/yttre-granser-for-avverkningsanmalda-omraden---produktbeskrivning.pdf) (2025-03-26).
+- [ArcGIS MapServer-metadata](https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer?f=pjson) (kontrollerad 2026-12-12).
+
+---
+
 ## 2026-12-11 – Full nationell offlineåterställning verifierad; PR #1281 mergad
 
 PR [#1281](https://github.com/dahlinrobert-lgtm/Skog/pull/1281) är mergad till main via commit [900ce3ec](https://github.com/dahlinrobert-lgtm/Skog/commit/900ce3ec46daf85f3214750ef9b8b711cc6d1096). Den faktiska end-to-end-körningen [National harvest archive read-only audit #48890411904](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48890411904) avslutades `completed/success` på head `653f1efebe353e75782f6fc338c8657803c541be` (inklusive mergad importfix från PR #1282).
@@ -2501,7 +2524,7 @@ Nästa steg är en manuell workflow_dispatch på `main` med sample_size 1000 och
 
 | Datakälla | Käll-ID | Åtkomst | Snapshots | Historik | Kommersiellt | Kundvisning | Senast verifierad |
 |---|---|---|---|---|---|---|---|
-| Skogsstyrelsen – avverkningsanmälningar | skogsstyrelsen.harvest_notifications | Verifierad | Pilot | Delvis historik | Villkorad | Inväntar lagerkontroll | 2026-11-15 |
+| Skogsstyrelsen – avverkningsanmälningar | skogsstyrelsen.harvest_notifications | Verifierad | Nationellt snapshotarkiv (senast komplett 2026-12-02) + separat Gräsmyr-pilot | Egna daterade observationer; inte officiellt historiskt register | CC0 1.0 enligt produktspecifik kontroll 2026-12-12 | Separat produkt-/dataskyddsgranskning kvarstår | 2026-12-12 |
 | Skogsstyrelsen – Samråd point, line and area layers | skogsstyrelsen.samrad | Verifierad | Pilot | Delvis historik | Villkorad | Inväntar lagerkontroll | 2026-11-14 |
 | Länsstyrelsen – offentliga diarier och ärendehandlingar | lansstyrelsen.public_diary | Delvis verifierad | Pilot | Delvis historik | Villkorad per handling/post | Inväntar dokumentgranskning | 2026-11-16 |
 | Lantmäteriet – Ortnamn Nedladdning, vektor | lantmateriet.ortnamn | Verifierad | Privat Luleå-testindex; search-ortnamn ACTIVE i test, E2E återstår | Ingen | Verifierad med källhänvisning | Villkorad av attribution/källomfattning | 2026-12-01 |
