@@ -7,3 +7,9 @@ Offline inspection of artifact 16221532782 matched the pinned report SHA-256 4c3
 Reproduce with python -m scripts.audit_sentinel_frozen_footprints --archive <downloaded ZIP>. This reports field presence only. No CDSE calls, raster, Azure writes or source modifications.
 
 Next: investigate whether an independently preserved original STAC response exists with a matching digest. If unavailable, retain the old evidence and design a separately versioned prospective control baseline; do not substitute current geometry for historical geometry. No live pilot retry or digest bypass pending review.
+
+## Historical candidate search after PR #1347
+
+Offline downloaded and recursively inspected JSON in artifacts 16219341026, 16221532782, 16545289921, 16635479166, 16639775802 and 16641256541. No Polygon/MultiPolygon coordinate objects were found in any of these six JSON reports. The first known Sentinel-2 item of polygon 1 has the same exact item ID and geometry digest in pilot #5 and #6, but neither retains its geometry. Producer compact_item at original run #6 commit b18e0b5b7af094a3c37d15624465f04a58ce1644 confirms omission. This is a bounded search, not proof that no other copy exists.
+
+Recommended next gate: separately versioned prospective metadata-only control baseline, retaining exact returned footprint geometry, canonical digest, acquisition time, collection, item ID and source provenance. Require GET/POST identity and geometry parity, valid geometry and full pagination accounting; preserve old digest mismatch as unresolved, never overwrite historical reports. Establish baseline separately from extended window evaluation; no raster or production access. Design and synthetic tests before any manual live capture.

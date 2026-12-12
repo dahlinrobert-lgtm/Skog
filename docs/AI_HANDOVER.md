@@ -1,4 +1,9 @@
 
+## 2026-12-12 — Sentinel historical footprint search
+
+Six historical JSON artifacts inspected offline; no Polygon/MultiPolygon coordinate objects. Pilot #5 and #6 agree on first positive-control item ID and digest, but lack raw footprint. Original producer confirms omission. See [provenance audit](SENTINEL_FROZEN_FOOTPRINT_PROVENANCE.md). Next: design separately versioned prospective control baseline and synthetic tests, preserve unresolved historical mismatch. No live retry or gate bypass.
+
+
 ## 2026-12-12 — Sentinel run #14: frozen footprint provenance
 
 Run #14 failed closed at positive_parity polygon 1 with frozen_geometry_unavailable. Offline inspection of artifact 16221532782 verified pinned report SHA and 232 scene records with digest and bbox but zero geometry objects. See [audit](SENTINEL_FROZEN_FOOTPRINT_PROVENANCE.md). Next: investigate independently preserved original STAC responses; if unavailable design a separately versioned prospective baseline. No live retry, digest bypass, raster or Azure writes.
