@@ -1,3 +1,9 @@
+## 2026-12-12 – Hashindex reproducerat; jämförelsepilot
+
+PR #1306 mergad. Användarens lokala tester 3/3 OK, Shapely 2.2.0 / GEOS 3.14.1. Två kompletta körningar på samma backup gav identiska stream- och gzip-SHA256 per lager. Planerade 134807 rader, 47341871/26599970 byte okomprimerat/gzip, 0 råa/normaliserade dubblettöverskott. Utförda 1385498 rader, 487970578/273253985 byte, 304 råa/normaliserade dubblettöverskott. Multiplicitet måste bevaras. Index är inte återställningspayload. Ingen stabilitet över tid eller faktisk deltastorlek verifierad.
+
+Ny experimentell `scripts/compare_harvest_hash_indexes.py` jämför kompletta v1-index, verifierar komprimerad och okomprimerad identitet, schema och versionsparitet, använder temporär SQLite och multiset-matchning samt aggregerade OBJECTID-överlappar. Inga borttagningar eller larm härleds. Nästa steg: syntetiska tester och jämför run1/run2 lokalt (alla rader matchar förväntat); därefter separat daterad leverans och payloadbaserad återställningspilot. Indexfiler i TEMP är inte beständig backup. Inga original raderas eller produktionsflöden aktiveras.
+
 ## 2026-12-12 – Nyckelcensus verifierad; experimentellt hashindex förberett
 
 PR #1305 mergad. Användarens lokala unittest: 2/2 OK; census_complete för 134807 planerade och 1385498 utförda objekt. fid och OBJECTID unika och utan saknade värden i båda. Beteckn och Kommunnr+Beteckn: 134694 distinkta i planerade (113 överskott); utförda 1 respektive 283 distinkta (1385497 respektive 1385215 överskott). Ingen stabilitet över tid verifierad.
