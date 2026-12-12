@@ -96,6 +96,16 @@ class ExtendedWindowsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "redirect"):
                 fetch_page(Mock(), "POST", STAC_SEARCH, {}, {"count": 0})
 
+    def test_workflow_github_expressions_are_not_shell_escaped(self):
+        """The GH token must be a GitHub expression, not a literal backslash-prefixed token."""
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/sentinel-extended-geographic-pilot.yml"
+        workflow = path.read_text(encoding="utf-8")
+        self.assertIn("GH_TOKEN: " + "$" + "{{ github.token }}", workflow)
+        self.assertIn("gh api repos/" + "$" + "{{ github.repository }}", workflow)
+        self.assertIn("path: " + "$" + "{{ runner.temp }}/sentinel-extended-geographic-report.json", workflow)
+        self.assertNotIn(chr(92) + "$" + "{{", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
