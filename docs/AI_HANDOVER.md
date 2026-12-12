@@ -1,3 +1,12 @@
+## 2026-12-12 – PR #1299 verifierad efter merge och exakta ZIP-kandidater fastställda
+
+PR [#1299](https://github.com/dahlinrobert-lgtm/Skog/pull/1299) är mergad via commit `7be9d9fc861ffa2f1ca68b144e853336b23228ad`. Customer UI tests #1633 och post-merge #1634 passerade. Azure-reader-workflowet finns på main men är ännu inte manuellt dispatchat; faktisk Azure-readback och benchmarkrapport återstår. Manuell körning kräver `confirm_benchmark=true`.
+
+ZIP-källor:
+- Planerade avverkningsanmälningar: `https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip`. Extern GIS-konfiguration anger GeoPackage `sksAvverkAnm.gpkg`, lager `AvverkningsAnmalanYta` och EPSG:3006. Lokal Windows-probe 2026-12-11 verifierade endast HTTP 206 Range bytes 0–0 med totalstorlek 72 534 184 byte; full fil/hash/schema är inte verifierade.
+- Utförda avverkningar: officiell feed-visare `UtfordAvverk.xml` listar rikstäckande GeoPackage-ZIP `sksUtfordAvverk_gpkg.zip`, EPSG:3006 och uppdatering 2026-11-05 22:43. URL-kandidat `https://geodpags.skogsstyrelsen.se/geodataport/data/sksUtfordAvverk_gpkg.zip` stöds av extern GIS-konfiguration; själva ZIP-filen är inte hämtad.
+- Båda använder samma host som REST och är därför inte host-oberoende failover.
+
 ## 2026-12-12 – Lokal create-only ZIP-backupklient tillagd på separat PR
 
 Branch `feat/local-harvest-zip-backup-20261212` innehåller:
