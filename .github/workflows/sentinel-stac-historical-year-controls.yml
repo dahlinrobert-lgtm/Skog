@@ -50,7 +50,7 @@ jobs:
       - name: Compare original window, adjacent years, June 2024 and known acquisition
         run: |
           python -m scripts.probe_sentinel_historical_year_controls \
-            --data-dir data --scene-index data/scene_index.json --sample-index 6 \
+            --data-dir data --scene-index data/scene_index.json --sample-index 9 \
             --output sentinel-stac-historical-year-controls.json
       - name: Validate sanitized report and safety gates
         run: |
@@ -86,7 +86,38 @@ jobs:
                  "post":x["post"].get("outcome"),"post_count":x["post"].get("feature_count")}
                  for x in r["comparison"]]}))
           PY
+      - name: Validate safe diagnostic report even on fail-closed exit
+        id: sanitized
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("sentinel-stac-historical-year-controls.json")
+          assert p.exists(), "diagnostic report missing"
+          r=json.loads(p.read_text(encoding="utf-8"))
+          assert r["status"] in {"complete","failed_closed","positive_reference_unavailable"}
+          s=r["safety"]
+          assert s["metadata_only"] is True
+          attempted=s["item_search_requests_attempted"]
+          assert attempted is None or (isinstance(attempted,int) and 0<=attempted<=13)
+          assert s["item_search_requests_max"]==13
+          for name in ("asset_requests","raster_downloads","quicklook_requests",
+                       "pagination_requests","redirects_followed","azure_writes"):
+              assert s[name]==0,name
+          for name in ("request_bodies_persisted","response_bodies_persisted",
+                       "event_geometries_persisted","event_ids_persisted",
+                       "item_ids_persisted","asset_links_persisted",
+                       "archive_modified","customer_publication"):
+              assert s[name] is False,name
+          serialized=json.dumps(r)
+          for forbidden in ('"coordinates":','"assets":','"bbox":','"ids":','"response_url":'):
+              assert forbidden not in serialized,forbidden
+          print(json.dumps({"safe_report":True,"status":r["status"],
+                            "error_type":r.get("error_type")}))
+          PY
       - name: Upload sanitized report
+        if: always() && steps.sanitized.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: sentinel-stac-historical-year-controls

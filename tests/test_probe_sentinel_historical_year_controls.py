@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.probe_sentinel_historical_year_controls import (
-    SEARCH_BUDGET, historical_year, run_historical_year_controls, year_window,
+    SEARCH_BUDGET, historical_year, main, run_historical_year_controls, year_window,
 )
 
 BASE = "https://stac.opensearch.dataspace.copernicus.eu/v1/search"
@@ -129,6 +129,39 @@ class HistoricalYearControlTests(unittest.TestCase):
                 with self.assertRaises((TypeError, ValueError)):
                     run_historical_year_controls(candidate, scene, object(), pace=False)
 
+
+
+    def test_prelaunch_2013_sample_is_rejected_before_any_stac_preflight(self):
+        candidate = source()
+        candidate["datetime"] = "2013-05-07T00:00:00Z/2013-11-03T23:59:59Z"
+        with patch("scripts.probe_sentinel_historical_year_controls._catalogue_preflight") as preflight:
+            with self.assertRaisesRegex(ValueError, "historical window outside catalogue observation period"):
+                run_historical_year_controls(candidate, Path("does-not-exist"), object(), pace=False)
+        preflight.assert_not_called()
+
+    def test_cli_defaults_to_later_sample_and_reports_fail_closed_without_claiming_zero_calls(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "safe-report.json"
+            selected = []
+            def samples(data_dir, indices):
+                selected.extend(indices)
+                # Reproduce prelaunch failure without involving network.
+                candidate = source()
+                candidate["datetime"] = "2013-05-07T00:00:00Z/2013-11-03T23:59:59Z"
+                return [candidate]
+            with patch("scripts.probe_sentinel_historical_year_controls.build_target_queries",
+                       side_effect=samples), \
+                 patch("scripts.probe_sentinel_historical_year_controls._catalogue_preflight") as preflight:
+                result = main(["--output", str(out)])
+            self.assertEqual(selected, [9])
+            self.assertEqual(result, 2)
+            preflight.assert_not_called()
+            report = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(report["status"], "failed_closed")
+            self.assertEqual(report["error_type"], "ValueError")
+            self.assertIsNone(report["safety"]["item_search_requests_attempted"])
+            self.assertEqual(report["comparison"], [])
+            self.assertNotIn('"coordinates"', json.dumps(report))
 
 if __name__ == "__main__":
     unittest.main()
