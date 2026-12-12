@@ -59,6 +59,7 @@ class PilotFailure(RuntimeError):
         self.phase = phase
         self.error_type = type(cause).__name__
         self.polygon = polygon if type(polygon) is int and 1 <= polygon <= 5 else None
+        self.reason = cause.reason if phase == "positive_parity" and isinstance(cause, PositiveControlFailure) else None
 
 
 def guarded(phase: str, callback, *, polygon: int | None = None):
@@ -236,33 +237,79 @@ def utc_datetime(item: dict) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
+# Explicit reviewed failure reasons: no dynamic messages or raw source values.
+POSITIVE_CONTROL_REASONS = frozenset({
+    "no_frozen_scene", "invalid_frozen_timestamp", "get_query_length",
+    "stac_response", "pagination_invalid", "first_page_truncated",
+    "empty_post", "empty_get", "get_post_mismatch", "known_scene_absent",
+    "missing_frozen_geometry_digest", "known_scene_timestamp_mismatch",
+    "known_scene_geometry_missing", "known_scene_footprint_mismatch",
+})
+
+
+class PositiveControlFailure(ValueError):
+    """Classify a positive-control invariant without persisting payload details."""
+
+    def __init__(self, reason: str):
+        if reason not in POSITIVE_CONTROL_REASONS:
+            raise ValueError("unapproved positive-control reason")
+        super().__init__("positive control failed")
+        self.reason = reason
+
+
 def positive_parity(session: requests.Session, geometry: dict, original_event: dict,
                     budget: dict) -> str:
     original = original_event["sentinel"][COLLECTION]["items"]
     known = next((item for item in original if isinstance(item.get("item_id"), str)
                   and isinstance(item.get("acquired_at"), str)), None)
     if known is None:
-        raise ValueError("no known original-scene positive control")
-    day = utc_datetime({"properties": {"datetime": known["acquired_at"]}}).date()
+        raise PositiveControlFailure("no_frozen_scene")
+    try:
+        day = utc_datetime({"properties": {"datetime": known["acquired_at"]}}).date()
+    except Exception:
+        raise PositiveControlFailure("invalid_frozen_timestamp") from None
     body = query(geometry, day, day)
-    post = fetch_page(session, "POST", STAC_SEARCH, body, budget)
-    get = fetch_page(session, "GET", _get_url(body), None, budget)
-    if next_request(post, STAC_SEARCH, body) or next_request(get, STAC_SEARCH, body):
-        raise ValueError("positive-control first page truncated")
+    try:
+        get_url = _get_url(body)
+    except ValueError:
+        raise PositiveControlFailure("get_query_length") from None
+    try:
+        post = fetch_page(session, "POST", STAC_SEARCH, body, budget)
+        get = fetch_page(session, "GET", get_url, None, budget)
+    except Exception:
+        raise PositiveControlFailure("stac_response") from None
+    try:
+        truncated = next_request(post, STAC_SEARCH, body) or next_request(get, STAC_SEARCH, body)
+    except Exception:
+        raise PositiveControlFailure("pagination_invalid") from None
+    if truncated:
+        raise PositiveControlFailure("first_page_truncated")
     a = {item["id"] for item in post["features"]}
     b = {item["id"] for item in get["features"]}
-    if not a or a != b or known["item_id"] not in a:
-        raise ValueError("spatial GET/POST positive-control parity failed")
+    if not a:
+        raise PositiveControlFailure("empty_post")
+    if not b:
+        raise PositiveControlFailure("empty_get")
+    if a != b:
+        raise PositiveControlFailure("get_post_mismatch")
+    if known["item_id"] not in a:
+        raise PositiveControlFailure("known_scene_absent")
     expected_geometry = known.get("geometry_sha256")
     if not isinstance(expected_geometry, str) or not expected_geometry:
-        raise ValueError("missing frozen scene footprint digest")
+        raise PositiveControlFailure("missing_frozen_geometry_digest")
     expected_time = utc_datetime({"properties": {"datetime": known["acquired_at"]}})
     for payload in (get, post):
         hit = next(item for item in payload["features"] if item["id"] == known["item_id"])
-        if (utc_datetime(hit) != expected_time or
-                not isinstance(hit.get("geometry"), dict) or
-                canonical_sha256(hit["geometry"]) != expected_geometry):
-            raise ValueError("spatial positive-control footprint or acquisition mismatch")
+        try:
+            actual_time = utc_datetime(hit)
+        except Exception:
+            raise PositiveControlFailure("known_scene_timestamp_mismatch") from None
+        if actual_time != expected_time:
+            raise PositiveControlFailure("known_scene_timestamp_mismatch")
+        if not isinstance(hit.get("geometry"), dict):
+            raise PositiveControlFailure("known_scene_geometry_missing")
+        if canonical_sha256(hit["geometry"]) != expected_geometry:
+            raise PositiveControlFailure("known_scene_footprint_mismatch")
     return known["item_id"]
 
 
@@ -409,6 +456,8 @@ def main() -> int:
         }
         if isinstance(exc, PilotFailure) and exc.polygon is not None:
             diagnostic["polygon_index"] = exc.polygon
+        if isinstance(exc, PilotFailure) and exc.reason is not None:
+            diagnostic["reason"] = exc.reason
         print(json.dumps(diagnostic))
         return 2
 
