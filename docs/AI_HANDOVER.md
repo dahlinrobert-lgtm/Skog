@@ -1,4 +1,9 @@
 
+## 2026-12-12 — Sentinel V2 offline contract
+
+Separate prospective V2 module and seven synthetic tests added on feature branch; PR-only CI, no live entrypoint. Retains GET/POST footprints and hashes in memory, checks identity, UTC timestamp, valid WGS84 polygon, topological equality and synthetic page completeness. V1 mismatch remains unresolved. CI pending. Next: verify tests, then design run-bound provenance, real pagination transport and restricted create-only artifact policy before manual capture. No change to existing pilot or production.
+
+
 ## 2026-12-12 — Sentinel historical footprint search
 
 Six historical JSON artifacts inspected offline; no Polygon/MultiPolygon coordinate objects. Pilot #5 and #6 agree on first positive-control item ID and digest, but lack raw footprint. Original producer confirms omission. See [provenance audit](SENTINEL_FROZEN_FOOTPRINT_PROVENANCE.md). Next: design separately versioned prospective control baseline and synthetic tests, preserve unresolved historical mismatch. No live retry or gate bypass.
