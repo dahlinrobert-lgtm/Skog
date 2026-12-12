@@ -1,3 +1,11 @@
+## 2026-12-12 – Källmetadata för kompletterande harvest-ZIP
+
+Planerad ZIP-kandidat: `https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip`. Tidigare lokal Range-probe gav HTTP 206 med totalstorlek 72 534 184 byte (en byte läst). Extern GIS-konfiguration anger `sksAvverkAnm.gpkg`, lagret `AvverkningsAnmalanYta` och EPSG:3006. Full leverans ej verifierad.
+
+Utförd ZIP-kandidat: `https://geodpags.skogsstyrelsen.se/geodataport/data/sksUtfordAvverk_gpkg.zip`. Officiell feed-visare listar nationell GeoPackage `sksUtfordAvverk_gpkg.zip` i EPSG:3006, uppdaterad 2026-11-05 22:43. Full leverans ej verifierad.
+
+Båda filerna ligger på samma host som ArcGIS REST. De är separata distributionsvägar, inte oberoende nätverksfailover. Ingen full ZIP eller backup har skapats.
+
 ## 2026-12-12 – Verktyg för manuell ZIP-reservhämtning tillagt
 
 Branch `feat/local-harvest-zip-backup-20261212` lägger till `scripts/download_skogsstyrelsen_harvest_backups.py` och runbook `docs/SKOGSSTYRELSEN_HARVEST_BACKUP_RUNBOOK.md`. Verktyget hämtar planerade avverkningsanmälningar och utförda avverkningar separat till en ny UTC-stämplad katalog. Original-ZIP bevaras; manifest innehåller käll-URL, HTTP-/filmetadata, SHA-256, GeoPackage-lager, antal, CRS och extent. ZIP CRC, SQLite integrity check och EPSG:3006 kontrolleras. Inga feature-ID:n eller attributvärden exporteras till manifestet.
