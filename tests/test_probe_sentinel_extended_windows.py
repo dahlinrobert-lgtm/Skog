@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 from scripts.probe_sentinel_extended_windows import (
     COLLECTION, STAC_SEARCH, _get_url, _check_url, checked_cohort,
     fetch_page, fetch_segment, positive_parity, query, screened, segments,
-    canonical_sha256,
+    canonical_sha256, PilotFailure, guarded,
 )
 
 
@@ -105,6 +105,37 @@ class ExtendedWindowsTests(unittest.TestCase):
         self.assertIn("gh api repos/" + "$" + "{{ github.repository }}", workflow)
         self.assertIn("path: " + "$" + "{{ runner.temp }}/sentinel-extended-geographic-report.json", workflow)
         self.assertNotIn(chr(92) + "$" + "{{", workflow)
+
+
+    def test_sanitized_failure_stage_drops_exception_message_and_identifiers(self):
+        """Never print raw error text, locations, event/item IDs or URLs."""
+        secret = "https://private.invalid/?coords=18,63 event-id-123 item-id-456"
+        with self.assertRaises(PilotFailure) as capture:
+            guarded("positive_parity", lambda: (_ for _ in ()).throw(ValueError(secret)), polygon=2)
+        exc = capture.exception
+        self.assertEqual((exc.phase, exc.error_type, exc.polygon),
+                         ("positive_parity", "ValueError", 2))
+        self.assertNotIn(secret, str(exc))
+        self.assertNotIn(secret, repr(exc))
+        self.assertNotIn(secret, repr(exc.__dict__))
+        self.assertIsNone(exc.__cause__)
+
+    def test_failure_diagnostic_rejects_unreviewed_label_and_indices(self):
+        with self.assertRaisesRegex(ValueError, "unapproved diagnostic phase"):
+            guarded("https://private.invalid", lambda: (_ for _ in ()).throw(ValueError("secret")))
+        for index in (-1, 0, 6, "1"):
+            with self.assertRaises(PilotFailure) as capture:
+                guarded("segment_inventory", lambda: (_ for _ in ()).throw(ValueError("secret")), polygon=index)
+            self.assertIsNone(capture.exception.polygon)
+
+    def test_frozen_source_failure_labels_phase_before_network(self):
+        from scripts.probe_sentinel_extended_windows import run
+        with patch("scripts.probe_sentinel_extended_windows.frozen_report",
+                   side_effect=ValueError("private source path")):
+            with self.assertRaises(PilotFailure) as capture:
+                run(Mock(), Mock())
+        self.assertEqual((capture.exception.phase, capture.exception.error_type),
+                         ("frozen_report", "ValueError"))
 
 
 if __name__ == "__main__":
