@@ -1,3 +1,18 @@
+## 2026-12-12 – Read-only-geometridiagnostik genomförd; benchmark fortsatt spärrad
+
+Workflow [National harvest invalid geometry diagnostics (read-only) #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48990331397) avslutades `completed/success` på main commit `5b55efdf2f78ef1f6622ae93a4c895adb77b34a0`. Jobbet körde med Python 3.12.16 och Shapely 2.2.0. Diagnostiktesterna (2/2), komplett offlineåterställning och rapportvalidering passerade. Snapshot `20261202T180727Z`: 133 809 poster, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
+
+Åtta ogiltiga geometrier klassificerades:
+- 6 `Self-intersection`
+- 1 `Nested shells`
+- 1 `Hole lies outside shell`
+- 3 `Polygon` och 5 `MultiPolygon`
+
+Artifact [national-harvest-geometry-diagnostics-48990331397](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48990331397/artifacts/16624090651) är endast en 2 652 byte stor aggregerad JSON-rapport (artifactens ZIP 774 byte), med ett dygns retention. Den innehåller feature-ordinal och begränsad strukturmetadata men inga käll-ID:n, attributvärden, koordinatvärden eller råa geometrier. Rapporten anger `source_archive_modified=false`, `source_features_modified=false`, `make_valid_applied=false`; inga nätverksanrop eller Azure-skrivningar gjordes.
+
+**Bedömning:** felorsakerna är nu klassificerade, men det visar inte att geometrierna kan repareras utan semantisk eller spatial förändring. Benchmarkscriptet blockerar fortfarande på alla ogiltiga geometrier; den fail-closed-grinden ska behållas. Ingen `make_valid`, källändring eller serving-normalisering har utförts. Full scan, STRtree och gridjämförelser är fortsatt ej körda och partitioneringsbeslut ej valt.
+
+**Nästa steg:** separat read-only normaliserings-/paritetsstudie i temporär runnerkatalog, där råa geometrier jämförs internt med hypotetiskt reparerade representationer. Rapportera endast aggregerat antal typer av ändringar, geometri-komponentförändringar och spatial matchningsparitet mot oförändrad full-scan-referens. Ingen automatisk öppning av benchmarkgrinden innan detta godkänts. Därefter fortsätter separat nätverksdiagnostik för regional monitorering; full monitor ska inte startas om före isolerad anslutningsverifiering.
 ## 2026-12-12 – Nationell serving-benchmark körd; korrekthetsgrind blockerar spatial jämförelse
 
 Workflow [National harvest serving read-only benchmark #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48968453914) avslutades `completed/success` på main commit `2c8da3dee12c17b625208d9c2f2458822c9ecff5`. Restore-tester, benchmarktester, full offlineåterställning, census, rapportvalidering och artifact-upload passerade. Artifact `national-harvest-serving-benchmark-48968453914` innehåller endast en aggregerad rapport.
