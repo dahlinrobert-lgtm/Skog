@@ -1,3 +1,7 @@
+## 2026-12-12 – Sentinel tidsfönster och fryst CLI-verifiering
+
+PR #1327 mergad, CI 49030147421 och 49030147448 success. Före 14/30/60, efter 42/90/180/360 dagar; slutdagen måste ha passerat. Separat PR tillför manuellt gated read-only replay av artifact 16221532782, exakt JSON-digest, förväntade 71 par/3 polygoner, create-only och negativ digestkontroll. Live replay ännu ej körd. Nästa steg: verifiera replay, därefter geografisk GET/POST med segmentering och fullständighetsgrind. Ingen STAC, pixel, produktion eller molnändring.
+
 ## 2026-12-12 – Reproducerbar offline-screening för fryst fempolygonrapport
 
 Separat PR tillför `scripts/analyze_sentinel_pair_screen.py`, syntetiskt regressionstest och offline-CI. CLI kräver exakt dokumenterad JSON SHA-256, komplett metadata-only rapport, snapshot 20261202T180727Z och fem event; output create-only, endast datum, molnmetadata, räknare och itemhashar. Samma kvalitetsgränser som tidigare, UTC-datum inom ursprungsfönster, strikt före/efter och samma MGRS. CI och körning av ny kod mot originalartifact återstår. Nästa steg: verifiera reproduktion av 71 kombinationer/3 polygoner, därefter separat geografisk GET/POST-kontroll och längre förefönster för polygon 1/4. Ingen ny STAC, pixel, produktion eller cloud-write.
