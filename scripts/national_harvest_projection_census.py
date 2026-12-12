@@ -8,9 +8,9 @@ from shapely.geometry import shape
 from shapely.validation import explain_validity
 from pyproj import Geod
 try:
-    from .harvest_projection_study import project_polygon, VERSION
+    from .harvest_projection_study import project_polygon, VERSION, ProjectionRejected
 except ImportError:
-    from harvest_projection_study import project_polygon, VERSION
+    from harvest_projection_study import project_polygon, VERSION, ProjectionRejected
 
 EXPECTED = "b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2"
 
@@ -18,6 +18,7 @@ def study(features):
     ids = set()
     counts = Counter()
     reasons = Counter()
+    other_reasons = Counter()
     geod = Geod(ellps="WGS84")
     area_ratios = []
     from shapely.geometry.polygon import orient
@@ -28,6 +29,7 @@ def study(features):
             raise ValueError("missing or duplicate source identity")
         ids.add(str(ident))
         raw = f.get("geometry")
+        phase = "source_geometry_error"
         try:
             geom = shape(raw)
             if not geom.is_valid:
@@ -35,17 +37,33 @@ def study(features):
                 reasons[reason if reason in ("Self-intersection", "Ring Self-intersection", "Hole lies outside shell", "Nested shells", "Too few points in geometry component", "Disconnected interior") else "other"] += 1
                 counts["invalid_source"] += 1
                 continue
+            phase = "unexpected_projection_error"
             projected = project_polygon(raw, source_crs="EPSG:4326")
+            phase = "reference_area_error"
             parts = [geom] if geom.geom_type == "Polygon" else list(geom.geoms)
             area = sum(abs(geod.geometry_area_perimeter(orient(p, sign=1))[0]) for p in parts)
             if area <= 0:
-                raise ValueError("nonpositive reference area")
+                raise ProjectionRejected("nonpositive_reference_area")
             area_ratios.append(projected.area / area)
             counts["projected"] += 1
-        except Exception:
+        except ProjectionRejected as exc:
+            code = str(exc)
+            allowed = {"source_crs", "geometry_type_dimension", "geographic_envelope",
+                       "invalid_source", "invalid_projected_geometry", "transformation_error",
+                       "nonpositive_reference_area"}
+            other_reasons[code if code in allowed else phase] += 1
             counts["other_rejected"] += 1
+        except Exception:
+            other_reasons[phase] += 1
+            counts["other_rejected"] += 1
+    if sum(counts.values()) != len(features) or sum(other_reasons.values()) != counts["other_rejected"]:
+        raise ValueError("diagnostic accounting mismatch")
+    if not counts["other_rejected"]:
+        del counts["other_rejected"]
     return {"record_count": len(features), "unique_source_id_count": len(ids),
             "counts": dict(counts), "invalid_reason_counts": dict(reasons),
+            "other_rejection_reason_counts": dict(other_reasons),
+            "diagnostic_version": "projection-rejections/v1",
             "projected_to_geodesic_area_ratio_min": min(area_ratios, default=None),
             "projected_to_geodesic_area_ratio_max": max(area_ratios, default=None),
             "projection_version": VERSION, "source_crs_assumption": "EPSG:4326",
