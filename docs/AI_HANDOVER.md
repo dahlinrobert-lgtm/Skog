@@ -1,3 +1,7 @@
+## 2026-12-12 – Fastighetscentrerad MVP: första kodinventering
+
+[Kodinventering](PROPERTY_FIRST_CODE_INVENTORY.md) identifierar befintlig event→fastighet-matcher, äldre Min karta-kandidatpilot (ej kund-API), kundsidans fastighetssökplatshållare, watch-area och change-feed-grund. Nästa steg: granska matcher/fixtures och CI i detalj och implementera syntetiskt offline E2E från beteckning via registerenhetsreferens till lagerrelationer. Ingen ny körtest eller molnändring; befintliga säkerhets-, rättighets- och monitorgrindar kvarstår.
+
 ## 2026-12-12 – Fastighetscentrerad MVP prioriterad
 
 Projektägaren har godkänt [fastighetscentrerad MVP](PROPERTY_FIRST_MVP_PRIORITY.md): aktiv fastighetssökning, gemensam geodataanalys, grannfastigheter och bevakning före avancerad provisionering. Nästa steg är kodbaserad inventering/gapmatris och isolerat E2E-test med syntetiska data. Control WebAuthn pausas efter PR #92; F-03–F-06 öppna, provisionering spärrad. Befintliga käll-, benchmark-, rättighets- och monitorgrindar kvarstår. Ingen molnändring.
