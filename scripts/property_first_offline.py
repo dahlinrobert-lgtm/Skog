@@ -38,6 +38,12 @@ def search_property(connection, designation, parcels, layers, *,
            or p["geometry"].geom_type != "Polygon" or not p["geometry"].is_valid
            or p["geometry"].area <= 0 for p in selected):
         return {**result, "reason": "invalid_parcel_geometry"}
+    return analyze_property_layers(reference, selected, layers)
+
+
+def analyze_property_layers(reference, selected, layers):
+    """Shared layer analysis for already validated synthetic property areas."""
+    result = {"status": "blocked", "customer_publication": False, "layers": {}}
     if set(layers) != {"planned", "completed"}:
         return {**result, "reason": "missing_layer"}
     result["reference"] = reference
@@ -132,3 +138,53 @@ def find_property_neighbors(reference, parcels, *, scope_complete, crs, distance
         return {**blocked, "reason": "geometry_operation_failed"}
     return {"status": "complete", "customer_publication": False,
             "reference": reference, "distance_m": distance_m, "hits": hits}
+
+
+def search_property_surroundings(connection, designation, parcels, layers, *,
+                                 package_code, archive_sha256, parcel_scope_complete,
+                                 crs, distance_m, include_point_contact=False,
+                                 include_nearby=False):
+    """Compose the existing resolver, neighbor classification and layer analysis."""
+    blocked = {"status": "blocked", "customer_publication": False}
+    if type(include_point_contact) is not bool or type(include_nearby) is not bool:
+        return {**blocked, "reason": "invalid_selection"}
+    if crs != "EPSG:3006":
+        return {**blocked, "reason": "unsupported_crs"}
+    if parcel_scope_complete is not True:
+        return {**blocked, "reason": "incomplete_scope"}
+    if any(p.get("source", {}).get("package_municipality_code") != package_code
+           or p.get("source", {}).get("archive_sha256") != archive_sha256
+           for p in parcels):
+        return {**blocked, "reason": "package_provenance_mismatch"}
+    own = search_property(connection, designation, parcels, layers,
+                          package_code=package_code, archive_sha256=archive_sha256,
+                          parcel_scope_complete=parcel_scope_complete)
+    if own["status"] == "blocked":
+        return {**blocked, "reason": own["reason"]}
+    neighbors = find_property_neighbors(own["reference"], parcels,
+                                        scope_complete=parcel_scope_complete,
+                                        crs=crs, distance_m=distance_m)
+    if neighbors["status"] != "complete":
+        return neighbors
+    relations = {"shared_boundary"}
+    if include_point_contact:
+        relations.add("point_contact")
+    if include_nearby:
+        relations.add("nearby")
+    results = [{"relation": "selected_property", **own}]
+    review = []
+    for hit in neighbors["hits"]:
+        if hit["relation"] == "overlap_review":
+            review.append(hit)
+        elif hit["relation"] in relations:
+            selected = [p for p in parcels
+                        if p["registerenhetsreferens"] == hit["reference"]]
+            analysis = analyze_property_layers(hit["reference"], selected, layers)
+            results.append({**hit, **analysis})
+    return {"status": "complete" if not review and all(
+                r["status"] == "complete" for r in results) else "partial",
+            "customer_publication": False, "reference": own["reference"],
+            "selection": {"distance_m": distance_m,
+                          "include_point_contact": include_point_contact,
+                          "include_nearby": include_nearby},
+            "properties": results, "review": review}
