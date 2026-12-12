@@ -1,3 +1,25 @@
+## 2026-12-12 – Nationell serving-benchmark körd; korrekthetsgrind blockerar spatial jämförelse
+
+Workflow [National harvest serving read-only benchmark #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48968453914) avslutades `completed/success` på main commit `2c8da3dee12c17b625208d9c2f2458822c9ecff5`. Restore-tester, benchmarktester, full offlineåterställning, census, rapportvalidering och artifact-upload passerade. Artifact `national-harvest-serving-benchmark-48968453914` innehåller endast en aggregerad rapport.
+
+Verifierat mot snapshot `20261202T180727Z`: 133 809 poster. Census:
+- 114 249 Polygon och 19 560 MultiPolygon; totalt 133 809 geometrier.
+- Saknad, malformed eller tom geometri: 0.
+- Ogiltig geometri: 8.
+- Käll-ID: 133 809 unika; saknade och dubblerade: 0.
+- Koordinatintervall i rapporten: X 11.1383–24.1172, Y 55.3775–68.4556.
+- Fälten omfattar bland annat `Andamal`, `AnmaldHa`, `ArendeAr`, `ArendeStatus`, `AvvHa`, `AvvSasong`, `Avverktyp`, `Beteckn`, `Inkomdatum`, `Kommun`, `Kommunnr`, `Lan`, `Lannr`, `NatforHa`, `OBJECTID`, `SkogsodlHa` och `Skogstyp`. Vissa arealfält har blandade integer/number/null-värden.
+
+Benchmarkrapportens status är `census_complete_benchmark_blocked`. Full scan, STRtree och grid 10/25/50 km kördes inte eftersom åtta ogiltiga geometrier och deras exakta orsaker/objekt ännu måste granskas. Partitionering är inte vald. County partitioning är inte benchmarkad; arkivet innehåller inga auktoritativa länsgränspolygoner. Ingen rå feature-data eller geometri ingick i artifact.
+
+Säker nästa åtgärd: separat read-only-diagnostik som identifierar de åtta geometriavvikelserna och deras feltyper utan att publicera ärende-ID, attribut eller geometrier. Reparera inte källoriginal. Eventuell normaliseringsstrategi kräver separat test av semantik och matchparitet mot oförändrad full-scan-referens.
+
+## 2026-12-12 – Regional monitoring #791 stoppad av källanslutning
+
+Manuellt workflow [Regional forest-change monitoring validation #791](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48987843254) avslutades `failure`. Historikåterställningen och rekonstruktionen av derived notification history passerade: 459 planned snapshots, 458 completed snapshots, 466 kända anmälningar, 164 aktuellt observerade och 8 134 härledda händelser. Därefter misslyckades `scripts/monitor.py` i Skogsstyrelsens cutting-notification query mot `geodpags.skogsstyrelsen.se:443` med `ConnectTimeoutError` efter 45 sekunder.
+
+Felet ligger före Sentinel-frågor och efterföljande dataset-/snapshot-/PR-steg; dessa hoppades över. Monitorernas fail-closed-skydd bevarade senast giltiga data. Detta är förenligt med tidigare runner-anslutningsproblem dokumenterade 2026-12-11. Grundorsaken är inte fastställd. Starta inte om full regional monitorering förrän separat read-only nätverksdiagnostik har körts och nåbarheten bedömts. Ingen timeout-/retry-ändring, Azure-/Supabase-ändring eller källdataändring gjordes.
+
 ## 2026-12-12 – Read-only serving-benchmark workflow implementerad
 
 PR #1291 är mergad via commit `5dc7d02fa7c5b07819eac00c0dececbf90eea248`. En separat benchmark-branch har skapats: `feat/national-harvest-serving-readonly-benchmark-20261212`.

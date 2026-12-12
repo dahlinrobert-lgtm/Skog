@@ -1,3 +1,15 @@
+## 2026-12-12 – Nationell benchmark körd; geometriavvikelse blockerar indexjämförelse
+
+[Benchmark #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48968453914) passerade workflowets tekniska steg och producerade aggregerad artifact. Census omfattar 133 809 features och 133 809 geometrier: 114 249 Polygon, 19 560 MultiPolygon, noll saknade/malformed/tomma geometrier, men 8 ogiltiga geometrier. Käll-ID:n var kompletta och unika (0 saknade, 0 dubbletter).
+
+Faktiska fält inkluderar `Andamal`, `AnmaldHa`, `ArendeAr`, `ArendeStatus`, `AvvHa`, `AvvSasong`, `Avverktyp`, `Beteckn`, `Inkomdatum`, `Kommun`, `Kommunnr`, `Lan`, `Lannr`, `NatforHa`, `OBJECTID`, `SkogsodlHa` och `Skogstyp`. Arealfält kan ha integer/number/null. Rapporten innehåller endast aggregerade typ-/antaluppgifter.
+
+Status `census_complete_benchmark_blocked`: full scan, STRtree och grid 10/25/50 km startade inte, eftersom korrekthetsgrinden fail-closed på åtta ogiltiga geometrier. Inga prestandasiffror eller matchparitet finns. Ingen partitioneringsstrategi vald. Nästa steg är read-only-diagnostik av de åtta geometrierna; bevara originalen och publicera inte deras ID:n, attribut eller koordinater. County partitioning är fortsatt obestämd eftersom auktoritativa länsgränser saknas i arkivet.
+
+## 2026-12-12 – Regional monitoring #791: timeout till Skogsstyrelsen
+
+[Regional monitoring #791](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48987843254) föll i `scripts/monitor.py` på HTTPS ConnectTimeout mot `geodpags.skogsstyrelsen.se:443` efter 45 sekunder. Historikåterställning och `notification_history.py` passerade. Därefter stoppades körningen innan övriga monitorsteg. Senast giltiga dataset bevarades; ingen tom snapshot publicerades. Tidigare liknande fel finns dokumenterade från 11 december. Grundorsak är inte fastställd. Ingen ny full monitoromkörning förrän read-only nätverksdiagnostik isolerat anslutningsfelet.
+
 ## 2026-12-12 – Read-only benchmark för serving-lager implementerad
 
 En separat manuell benchmark-branch innehåller workflow, census-/benchmarkscript och tester. Workflowet återställer endast den hashverifierade nationella snapshoten till GitHub-runnerns temporära katalog och laddar endast upp aggregerad rapport (1 dags retention). Det jämför full scan, STRtree och SWEREF99-grid 10/25/50 km med identiska match-ID-mängder som korrekthetskrav. Rådata, attributvärden och geometrier publiceras inte i artifact.
