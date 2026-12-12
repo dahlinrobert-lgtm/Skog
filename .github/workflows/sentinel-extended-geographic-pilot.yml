@@ -1,0 +1,62 @@
+name: Sentinel extended geographic metadata pilot
+on:
+  pull_request:
+    paths:
+      - 'scripts/probe_sentinel_extended_windows.py'
+      - 'tests/test_probe_sentinel_extended_windows.py'
+      - '.github/workflows/sentinel-extended-geographic-pilot.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_only:
+        description: Confirm frozen-cohort Sentinel-2 STAC metadata only (no pixels)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sentinel-extended-geographic-metadata-pilot
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_probe_sentinel_extended_windows.py
+
+  probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only == true && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Fetch frozen, content-verified historical metadata source
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: gh api repos/\${{ github.repository }}/actions/artifacts/16221532782/zip > "$RUNNER_TEMP/frozen.zip"
+      - name: Probe bounded geographic STAC segments and screen mature windows
+        run: |
+          python -m scripts.probe_sentinel_extended_windows \
+            --data-dir data/national \
+            --frozen-archive "$RUNNER_TEMP/frozen.zip" \
+            --output "$RUNNER_TEMP/sentinel-extended-geographic-report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-extended-geographic-metadata-summary
+          path: \${{ runner.temp }}/sentinel-extended-geographic-report.json
+          if-no-files-found: error
+          retention-days: 30
