@@ -19,6 +19,7 @@ def study(features):
     counts = Counter()
     reasons = Counter()
     other_reasons = Counter()
+    postcheck_reasons = Counter()
     geod = Geod(ellps="WGS84")
     area_ratios = []
     from shapely.geometry.polygon import orient
@@ -48,6 +49,10 @@ def study(features):
             counts["projected"] += 1
         except ProjectionRejected as exc:
             code = str(exc)
+            if code in {"projected_empty", "projected_invalid_topology",
+                        "projected_nonfinite_bounds", "projected_nonpositive_area"}:
+                postcheck_reasons[code] += 1
+                code = "invalid_projected_geometry"
             allowed = {"source_crs", "geometry_type_dimension", "geographic_envelope",
                        "invalid_source", "invalid_projected_geometry", "transformation_error",
                        "nonpositive_reference_area"}
@@ -58,12 +63,15 @@ def study(features):
             counts["other_rejected"] += 1
     if sum(counts.values()) != len(features) or sum(other_reasons.values()) != counts["other_rejected"]:
         raise ValueError("diagnostic accounting mismatch")
+    if sum(postcheck_reasons.values()) != other_reasons.get("invalid_projected_geometry", 0):
+        raise ValueError("postcheck accounting mismatch")
     if not counts["other_rejected"]:
         del counts["other_rejected"]
     return {"record_count": len(features), "unique_source_id_count": len(ids),
             "counts": dict(counts), "invalid_reason_counts": dict(reasons),
             "other_rejection_reason_counts": dict(other_reasons),
-            "diagnostic_version": "projection-rejections/v1",
+            "diagnostic_version": "projection-rejections/v2",
+            "projected_rejection_subtype_counts": dict(postcheck_reasons),
             "projected_to_geodesic_area_ratio_min": min(area_ratios, default=None),
             "projected_to_geodesic_area_ratio_max": max(area_ratios, default=None),
             "projection_version": VERSION, "source_crs_assumption": "EPSG:4326",
