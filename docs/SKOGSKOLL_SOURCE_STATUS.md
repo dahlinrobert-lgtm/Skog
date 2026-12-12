@@ -1,3 +1,13 @@
+## 2026-12-12 – Azure-reader-benchmark tillagd; kompletterande nedladdningslager under utredning
+
+En separat manuell workflowfil har lagts till på branch `feat/azure-reader-national-harvest-benchmark-20261212`: `.github/workflows/national-harvest-azure-reader-serving-benchmark.yml`. Den använder den befintliga dedikerade OIDC-reader-identiteten, hämtar endast de tre blobbarna för snapshot `20261202T180727Z`, verifierar bytehash/manifest/restore-rapport och kör den befintliga fail-closed census/benchmarken. Inga Azure-skrivningar eller rådata-artifacts ingår. PR-CI och livekörning återstår; benchmarkgrinden är fortsatt stängd av åtta invaliditeter.
+
+Skogsstyrelsens officiella nedladdningssida listar ZIP-leveranser, nationellt eller länsvis, för både *Avverkningsanmälda områden* och *Utförda avverkningar* (https://www.skogsstyrelsen.se/laddanergeodata; kontrollerad 2026-12-12). *Utförda avverkningar* är ett kompletterande lager och kan ge en kontrollsignal vid förändringar i anmälningslagret, men får inte likställas med en anmälan eller användas för att skriva om historiken. Skogsstyrelsens driftinformation 2026-12-09 beskriver att stormskador i vissa fall kan klassas som avverkade och därmed försvinna ur kartans anmälningslager trots att de finns i lagret Utförda avverkningar. Produktbeskrivningen för anmälningslagret anger EPSG:3006 och att den aktiva produkten är ett urval av giltiga, yngre än fem år och ej avverkade områden.
+
+**Status:** officiella produktfamiljer och nedladdningsmöjlighet verifierade. Exakta direkta ZIP-URL:er, assetformat/schema, aktuell filstorlek, publiceringstid, rikstäckande täckning i en enskild fil och produktspecifika villkor har ännu inte verifierats. Ingen ZIP har hämtats. Ingen reservkopia skapad.
+
+**Planerad backup:** först manuell nationell nedladdning av de relevanta ZIP:arna och create-only lagring med manifest, retrieval-tid, exakt URL, byteantal och SHA-256. Därefter utvärderas 1–3 veckors kadens. Anmälningslagret och utförda-avverkningar ska hållas som två separata observationstyper. Ingen full monitoromkörning eller ändring av timeout/retry görs.
+
 ## 2026-12-12 – Normaliseringsstudie genomförd; källdata bevarad och benchmark fortsatt spärrad
 
 [Read-only normaliseringsstudie #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48991639513) avslutades `completed/success` på main commit `bc817a09f64fd2f84bf95257caba15c3e226eb1a`. Snapshot `20261202T180727Z` återställdes komplett: 133 809 poster, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`; Shapely 2.2.0.
