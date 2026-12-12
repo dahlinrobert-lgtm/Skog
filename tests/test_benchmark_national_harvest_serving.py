@@ -34,7 +34,7 @@ class NationalHarvestServingBenchmarkTests(unittest.TestCase):
             source = Path(tmp) / "source.json"
             output = Path(tmp) / "report.json"
             source.write_text(json.dumps(payload), encoding="utf-8")
-            report = census_and_benchmark(source, expected_records=1, expected_hash="unused")
+            report = census_and_benchmark(source, expected_records=1, expected_hash="")
             output.write_text(json.dumps(report), encoding="utf-8")
             serialized = output.read_text(encoding="utf-8")
         self.assertEqual(report["status"], "census_complete_benchmark_blocked")
@@ -52,7 +52,7 @@ class NationalHarvestServingBenchmarkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "source.json"
             source.write_text(json.dumps({"cutting_notifications": {"features": features}}), encoding="utf-8")
-            report = census_and_benchmark(source, expected_records=2)
+            report = census_and_benchmark(source, expected_records=2, expected_hash="")
         self.assertEqual(report["status"], "benchmark_complete")
         self.assertTrue(report["benchmark"]["all_candidates_exactly_match_full_scan"])
         self.assertTrue(report["benchmark"]["strtree"]["all_queries_match_full_scan"])
