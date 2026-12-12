@@ -1,3 +1,7 @@
+## 2026-12-13 – Sentinel V2: verifierad fryst fempolygonkohort
+
+[Offline replay #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49038364802), verifierad via logg och artefakt `16643912283`, gav fem originalpolygoner med verifierade geometrihashar (5/5), fem historiska scen-footprint-hashar tillgängliga (5/5) och noll STAC-anrop. Fryst referensrapport har SHA-256 `4c3e8b158491dfbbd0fe7c7a56ebfa022eb4b70b8b3d5285c83605d561178e96`. Ingen ny rå scengeometri fångades; V1-historisk footprintparitet är fortfarande olöst. Separat prospektiv V2-baslinje får endast skapas efter verifierad skyddad lagring och körningsproveniens.
+
 ## 2026-12-12 – Sentinel pilot #12 och verifierad footprintdiagnostik
 
 [Run #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49034754781) stoppade fail-closed vid positive_parity, polygon 1, reason known_scene_footprint_mismatch. Scen-ID-paritet passerade; minst en aktuell footprint-digest avvek från fryst digest. Ingen komplett rapport. [PR #1344](https://github.com/dahlinrobert-lgtm/Skog/pull/1344) mergad (de6e14a3a204b3908d6c758826c707cb20bc115b), Sentinel CI 49035296221 och Snapshot storage 49035296181 godkända. Ny sanerad footprintklassificering ändrar inte digestgrinden. Historisk rågeometri kan saknas; digest ensam bevisar inte geometrisk likhet. Nästa steg: ny manuell metadata-only pilot från main med confirm_metadata_only=true; granska footprint_class. Vid saknad historisk geometri utred verifierbar historisk källa innan normalisering. Inga raster, kundlarm eller Azure-skrivningar.
