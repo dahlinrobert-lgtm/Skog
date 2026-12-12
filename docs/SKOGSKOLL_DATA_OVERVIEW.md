@@ -1,3 +1,7 @@
+## 2026-12-12 – Azure-analyskopia: nationell schema-/geometricensus genomförd
+
+[Azure-reader benchmark #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49031900794) bekräftade daterad privat planerad-avverkning-JSON med 133 809 objekt och matchande bytes-/canonical SHA-256. Aggregerad rapport: 114 249 Polygon, 19 560 MultiPolygon, 8 invaliditeter; 0 saknade/tomma/malformed geometrier och 0 saknade/dubbla ID. Spatial benchmarking för STRtree och 10/25/50 km grid är **`not_run`** och serving/partitionering ej godkänd. Uppmätta JSON-koordinatgränser 11–24/55–68 tyder på geografiska grader; CRS och EPSG:3006-transform måste bekräftas. Se [verifierat protokoll](NATIONAL_HARVEST_AZURE_READER_BENCHMARK_20261212.md). Data är ej kundpublicerad.
+
 ## 2026-12-12 – Sentinel: fryst CLI-replay verifierad, geografisk metadatautökning under test
 
 PR #1330 mergad (a721e6bb4afc6c9797e9d9160ad8bdce43641fb8). Manuell [Sentinel frozen CLI replay #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49030906211) verifierades success: exakt originalartifakt #16221532782 och rapport-SHA256 `4c3e8b158491dfbbd0fe7c7a56ebfa022eb4b70b8b3d5285c83605d561178e96`; reproducerade 71 par för 3 av 5 polygoner; create-only och ändrad-digest avvisades. Ny resultatartifakt [#16641256541](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49030906211/artifacts/16641256541) finns. Detta verifierar endast den gamla 14/42-dagarsrapporten, inte de längre fönstren eller faktisk avverkning.
