@@ -1,3 +1,9 @@
+## 2026-12-12 – Sentinel geographic pilot #8 och verifierad diagnostikmerge
+
+[Run #8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49033150916) stoppade fail-closed vid `positive_parity`, polygonindex 1, med ValueError. Arkiv/kohort och katalogkontrakt passerade; exakt underorsak och geografisk täckning är fortfarande okända. [PR #1342](https://github.com/dahlinrobert-lgtm/Skog/pull/1342) är mergad (c257ffeb0b092efd526354aaeb4b76334a47937d), med godkänd Sentinel offline-CI 49034543906 och Snapshot storage 49034543864. Kod och tester klassificerar positiva kontrollens fel med fasta sanerade reason-koder; ingen rå geometri, identifierare eller payload loggas. Inga fullständighetskrav har sänkts. PR #1339/#1340 ersattes på grund av samtidiga dokumentkonflikter.
+
+Nästa steg: ny manuell Sentinel extended geographic metadata pilot från main med confirm_metadata_only=true; granska phase/reason/polygon_index vid fel, annars fullständiga mogna 42/90/180/360-dagarsfönster. Ingen rasterhämtning, produktionsmonitor, kundlarm eller Azure-skrivning.
+
 ## 2026-12-12 – Nationell experimentell Azure-projektionscensus
 
 PR #1338 mergad med tre godkända CI. Ny separat manuellt bekräftad reader-studie återanvänder exakt snapshot/manifest/hash-grindar, räknar unika ID och utfall, klassificerar invaliditeter utan koordinater och jämför projicerad area med geodetisk referens. EPSG:4326 är uttryckligen ett studieantagande, historisk CRS ej verifierad. Ingen reparation eller serving-approval. Syntetiskt test körs före Azure-login. Nästa steg: merge, manuell confirm_projection=true från main, granska aggregerad rapport och separat historisk proveniens. Ingen Azure-skrivning.
