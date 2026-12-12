@@ -205,7 +205,7 @@ def utc_datetime(item: dict) -> datetime:
 
 
 def positive_parity(session: requests.Session, geometry: dict, original_event: dict,
-                    budget: dict) -> None:
+                    budget: dict) -> str:
     original = original_event["sentinel"][COLLECTION]["items"]
     known = next((item for item in original if isinstance(item.get("item_id"), str)
                   and isinstance(item.get("acquired_at"), str)), None)
@@ -221,6 +221,7 @@ def positive_parity(session: requests.Session, geometry: dict, original_event: d
     b = {item["id"] for item in get["features"]}
     if not a or a != b or known["item_id"] not in a:
         raise ValueError("spatial GET/POST positive-control parity failed")
+    return known["item_id"]
 
 
 def screened(items: list[dict], anchor: date, first: date, last: date) -> dict:
@@ -263,7 +264,7 @@ def run(data_dir: Path, archive: Path, session: requests.Session | None = None,
             raise ValueError("frozen event has no mature windows")
         first = min(date.fromisoformat(row["start"]) for row in eligible)
         last = max(date.fromisoformat(row["end"]) for row in eligible)
-        positive_parity(client, event["geometry"], original, budget)
+        known_id = positive_parity(client, event["geometry"], original, budget)
         scenes: dict[str, dict] = {}
         pages = 0
         parts = segments(first, last)
@@ -276,6 +277,8 @@ def run(data_dir: Path, archive: Path, session: requests.Session | None = None,
                 scenes[identifier] = item
             if len(scenes) > MAX_ITEMS_PER_EVENT:
                 raise ValueError("item inventory budget exceeded")
+        if known_id not in scenes:
+            raise ValueError("known positive-control item missing from complete inventory")
         rows = []
         for window in eligible:
             result = screened(list(scenes.values()), anchor,
