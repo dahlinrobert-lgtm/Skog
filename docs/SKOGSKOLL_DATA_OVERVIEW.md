@@ -1,3 +1,9 @@
+## 2026-12-12 – Monitor #794: historik återställd men källhämtning blockerad
+
+Oavsiktlig workflowkörning [#794](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48995386332) efter PR #1301 återställde 459 planned och 458 completed historiksnapshots samt byggde 8 134 derived notification events på runnern. Den aktuella inventeringen innehöll 466 kända anmälningar och 164 aktuellt observerade. `scripts/monitor.py` misslyckades sedan med `ConnectTimeoutError` mot Skogsstyrelsens ArcGIS-host efter 45 sekunder. Datasetbyggnad, completed-harvest snapshot, registeruppdatering, analys, historikpersistens och snapshot-PR hoppades över. Ingen ny källsnapshot eller beständig historikskrivning skapades; runnerns arbetskatalog kastades efter körningen.
+
+PR #1302 tog bort automatiska push- och schedule-triggers. Regional monitor kan nu endast startas manuellt med `confirm_network_ready=true`, som har default false. Detta öppnar inte produktionen; nätverksfelet är fortsatt olöst.
+
 ## 2026-12-12 – Monitor #794 oavsiktligt startad av push-trigger
 
 Efter PR #1301 startade workflow [Regional forest-change monitoring validation #794](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48995386332) automatiskt via `push`-triggern på `scripts/**`. Vid kontroll var det i historikåterställningssteget; `scripts/monitor.py` hade ännu inte startat. Slutstatus och eventuella artifacts måste granskas innan det går att säga om någon snapshot eller historik ändrats.

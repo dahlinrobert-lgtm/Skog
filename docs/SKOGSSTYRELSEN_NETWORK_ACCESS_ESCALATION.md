@@ -1,3 +1,9 @@
+## Uppföljning efter oavsiktlig regional monitor #794 – 2026-12-12 16:08 UTC
+
+Efter PR #1301 utlöstes monitor-workflowet automatiskt av push-triggern. Run [#794](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48995386332) återställde historik och byggde derived notification history i runnerns temporära arbetskatalog, men `scripts/monitor.py` misslyckades med samma `ConnectTimeoutError` efter 45 sekunder mot `geodpags.skogsstyrelsen.se:443`. Loggens slutpunkt: 2026-12-12 16:08:54 UTC. Samtliga senare steg hoppades över. Ingen ny snapshot, historikpersistens, Azure-/Supabase-skrivning eller snapshot-PR genomfördes. Körningen bekräftar att GitHub-runnerns nätverksproblem kvarstod.
+
+PR [#1302](https://github.com/dahlinrobert-lgtm/Skog/pull/1302) har nu tagit bort både push- och schedule-triggern. Monitor-workflowet är endast manuellt och kräver `confirm_network_ready=true` (default false). Ingen ny monitor får startas innan nätverksorsaken isolerats och källägarens svar har bedömts.
+
 ## Uppföljning efter regional monitor #791 – 2026-12-12
 
 Efter jämförelsen den 11 december misslyckades även den regionala monitorvalideringen [#791](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48987843254) den 12 december. Historikåterställningen passerade, men `scripts/monitor.py` fick återigen `ConnectTimeoutError` vid anslutning till `geodpags.skogsstyrelsen.se:443` efter 45 sekunder. Felet inträffade före TLS/HTTP och innan Sentinel- eller efterföljande datasetsteg; dessa hoppades över. De senast giltiga datauppgifterna bevarades.

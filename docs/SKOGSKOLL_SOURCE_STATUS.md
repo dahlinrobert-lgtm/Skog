@@ -1,3 +1,9 @@
+## 2026-12-12 – Monitor #794 avslutad med källtimeout; automatisk körning avstängd
+
+Regional monitor [#794](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48995386332) startade oavsiktligt efter PR #1301 genom workflowets push-trigger på `scripts/**`. Historikrestore och derived notification history passerade (459 planned snapshots, 458 completed snapshots, 466 kända anmälningar, 164 aktuellt observerade, 8 134 härledda events). `scripts/monitor.py` misslyckades därefter med TCP/HTTPS ConnectTimeout mot `geodpags.skogsstyrelsen.se:443` efter 45 sekunder. Alla efterföljande steg hoppades över. Inga nya snapshots, historikpersistens eller snapshot-PR skapades; arbetskopian var endast på runnern. Inga timeout-/retry-ändringar gjordes.
+
+PR [#1302](https://github.com/dahlinrobert-lgtm/Skog/pull/1302) är mergad. Push- och schedule-triggers är borttagna; workflowet kräver nu manuell `confirm_network_ready=true` (default false). Nätverksfelet är olöst och regional monitor fortsatt stoppad. Post-merge Customer UI tests passerade.
+
 ## 2026-12-12 – Regional monitor #794 startade automatiskt efter kod-PR
 
 Regional forest-change monitoring validation [#794](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48995386332) startade automatiskt på push till main efter PR #1301, eftersom workflowet triggas av ändringar under `scripts/**`. Vid senaste kontroll var jobbet i återställning av historik; `scripts/monitor.py` hade ännu inte startat. Körningen behöver avbrytas manuellt om den fortfarande pågår och slutstatus granskas. Inga slutsatser om snapshot-/historikpåverkan dras innan run och artifacts är granskade.
