@@ -21,14 +21,17 @@ import requests
 
 from scripts.analyze_sentinel_metadata_inventory import analyze_report
 from scripts.analyze_sentinel_pair_screen import SOURCE_SHA
+from scripts.probe_cdse_stac_search import API_BASE
+from scripts.probe_sentinel_transport_contract import _PacedSession, _catalogue_preflight
 from scripts.prepare_national_harvest_event_pilot import prepare_events
 from scripts.probe_sentinel_planned_harvest_stac import (
-    STAC_SEARCH, USER_AGENT, canonical_sha256, compact_item,
+    USER_AGENT, canonical_sha256, compact_item,
     request_with_retry, select_representative_events,
 )
 from scripts.sentinel_window_plan import plan_windows
 
 COLLECTION = "sentinel-2-l2a"
+STAC_SEARCH = API_BASE.rstrip("/") + "/search"
 SEGMENT_DAYS = 30
 MAX_PAGES = 10
 MAX_REQUESTS = 200
@@ -110,7 +113,7 @@ def _get_url(body: dict) -> str:
 
 def _check_url(url: str) -> None:
     parts = urlsplit(url)
-    if (parts.scheme != "https" or parts.hostname != "stac.dataspace.copernicus.eu"
+    if (parts.scheme != "https" or parts.hostname != "stac.opensearch.dataspace.copernicus.eu"
             or parts.username or parts.password or parts.port is not None
             or parts.path != "/v1/search"):
         raise ValueError("STAC pagination URL outside approved search endpoint")
@@ -253,8 +256,14 @@ def run(data_dir: Path, archive: Path, session: requests.Session | None = None,
     frozen = frozen_report(archive)
     events = checked_cohort(data_dir, frozen)
     today = as_of or datetime.now(timezone.utc).date()
-    client = session or requests.Session()
-    client.headers.update({"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json"})
+    raw_client = session or requests.Session()
+    raw_client.headers.update({"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json"})
+    client = _PacedSession(raw_client)
+    catalogue = _catalogue_preflight(client, API_BASE.rstrip("/"))
+    advertised = catalogue.get("_search_links") or []
+    for method in ("GET", "POST"):
+        if not any(row.get("method") == method and row.get("_url") == STAC_SEARCH for row in advertised):
+            raise ValueError("required canonical STAC Search method not advertised")
     budget = {"count": 0}
     summaries = []
     for index, (event, original) in enumerate(zip(events, frozen["events"], strict=True), 1):
