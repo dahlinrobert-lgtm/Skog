@@ -1,3 +1,11 @@
+## 2026-12-12 – Benchmarkflöde för nationellt serving-dataset
+
+Ett separat read-only benchmarkflöde har implementerats på branch `feat/national-harvest-serving-readonly-benchmark-20261212`. Det ska först verifiera restore-manifest, snapshot-ID, postantal och canonical SHA-256; därefter inventeras property-nycklar, typer och geometriintegritet och spatial matchning jämförs mot full scan. Kandidaterna är STRtree samt SWEREF99-grid 10/25/50 km.
+
+Endast aggregerade census- och prestandamått får lämna runnern. Rå JSON, ärendereferenser, attributvärden, geometrier och restore-rapport ingår inte i artifact. Artifact retention är en dag. Ingen serving-export skapas och ingen partitioneringsstrategi är vald innan full benchmark och korrekthetskontroll.
+
+---
+
 ## 2026-12-12 – Nationellt serving-dataset: kontraktsförslag
 
 Nytt designunderlag: [NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md](NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md). Kontraktet föreslår en explicit canonical intern fältallowlist och ett versionsmanifest som binder serving-release till källsnapshot, canonical hash, postantal, schema, geometri-CRS och hash för varje serving-fil. Okända källfält ska inte följa med automatiskt. Källfältmappningen måste först verifieras mot faktiska property-nycklar i snapshot `20261202T180727Z`.
