@@ -46,8 +46,8 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Fetch frozen, content-verified historical metadata source
         env:
-          GH_TOKEN: \${{ github.token }}
-        run: gh api repos/\${{ github.repository }}/actions/artifacts/16221532782/zip > "$RUNNER_TEMP/frozen.zip"
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/${{ github.repository }}/actions/artifacts/16221532782/zip > "$RUNNER_TEMP/frozen.zip"
       - name: Probe bounded geographic STAC segments and screen mature windows
         run: |
           python -m scripts.probe_sentinel_extended_windows \
@@ -57,6 +57,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: sentinel-extended-geographic-metadata-summary
-          path: \${{ runner.temp }}/sentinel-extended-geographic-report.json
+          path: ${{ runner.temp }}/sentinel-extended-geographic-report.json
           if-no-files-found: error
           retention-days: 30
