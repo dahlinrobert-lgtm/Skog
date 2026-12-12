@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/sentinel_v2_control.py'
+      - 'scripts/sentinel_v2_provenance.py'
+      - 'tests/test_sentinel_v2_provenance.py'
       - 'tests/test_sentinel_v2_control.py'
       - '.github/workflows/sentinel-v2-offline.yml'
 permissions:
@@ -17,4 +19,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -p test_sentinel_v2_control.py
+      - run: python -m unittest discover -s tests -p 'test_sentinel_v2_*.py'

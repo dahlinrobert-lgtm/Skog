@@ -1,4 +1,9 @@
 
+## 2026-12-12 — V2 offline integrity envelope
+
+PR #1351 merged at 1ab4d0523616e00c411f6e8973e18760a3172a4f; V2 CI 49036409172, snapshot 49036409119 and UI 49036409144 succeeded. New separate branch adds synthetic run metadata envelope, pinned historical digest, external digest comparison and local create-only writer with six tests. Caller-supplied run metadata is NOT authenticated provenance; no live capture or upload. Next: verify CI, bind trusted workflow context and verified cohort, implement bounded real pagination and restricted artifact policy. V1 unresolved and unchanged.
+
+
 ## 2026-12-12 — Sentinel V2 offline contract
 
 Separate prospective V2 module and seven synthetic tests added on feature branch; PR-only CI, no live entrypoint. Retains GET/POST footprints and hashes in memory, checks identity, UTC timestamp, valid WGS84 polygon, topological equality and synthetic page completeness. V1 mismatch remains unresolved. CI pending. Next: verify tests, then design run-bound provenance, real pagination transport and restricted create-only artifact policy before manual capture. No change to existing pilot or production.
