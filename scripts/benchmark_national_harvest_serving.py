@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
 import math
 import statistics
@@ -20,6 +21,7 @@ from shapely.strtree import STRtree
 
 
 EXPECTED_RECORDS = 133809
+EXPECTED_CANONICAL_SHA256 = "9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325"
 COUNTY_KEYS = ("Lannr", "Lan", "Län", "county_code", "county_name")
 
 
@@ -106,6 +108,10 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
                          expected_hash: str = EXPECTED_CANONICAL_SHA256) -> dict[str, Any]:
     source = Path(export_path)
     payload = json.loads(source.read_text(encoding="utf-8"))
+    canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+    actual_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    if expected_hash and actual_hash != expected_hash:
+        raise ValueError("restored export canonical SHA-256 does not match expected source snapshot")
     cuts = payload.get("cutting_notifications") or {}
     features = cuts.get("features")
     if not isinstance(features, list):
