@@ -28,3 +28,26 @@ class CensusTests(unittest.TestCase):
         self.assertEqual(result["other_rejection_reason_counts"], {"unexpected_projection_error":1})
         self.assertNotIn("secret", str(result))
         self.assertFalse(result["serving_approved"])
+
+    def test_projected_postchecks(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scripts.harvest_projection_study import validate_projected, ProjectionRejected
+        cases = [("projected_empty", {"is_empty": True}),
+                 ("projected_invalid_topology", {"is_valid": False}),
+                 ("projected_nonfinite_bounds", {"bounds": (0, 0, float("inf"), 1)}),
+                 ("projected_nonpositive_area", {"area": 0})]
+        rows = [{"id":"secret-id","geometry":mapping(box(15,60,15.001,60.001))}]
+        for code, overrides in cases:
+            with self.subTest(code=code):
+                values = dict(is_empty=False, is_valid=True, bounds=(0,0,1,1), area=1)
+                values.update(overrides)
+                with self.assertRaisesRegex(ProjectionRejected, "^"+code+"$"):
+                    validate_projected(SimpleNamespace(**values))
+                with patch.object(census, "project_polygon", side_effect=ProjectionRejected(code)):
+                    result = census.study(rows)
+                self.assertEqual(result["other_rejection_reason_counts"], {"invalid_projected_geometry":1})
+                self.assertEqual(result["projected_rejection_subtype_counts"], {code:1})
+                self.assertNotIn("secret", str(result))
+                self.assertFalse(result["serving_approved"])
+        validate_projected(SimpleNamespace(is_empty=False, is_valid=True, bounds=(0,0,1,1), area=1))
