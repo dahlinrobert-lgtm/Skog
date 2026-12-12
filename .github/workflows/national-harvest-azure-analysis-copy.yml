@@ -1,0 +1,220 @@
+name: Copy national harvest analysis export to Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_rights_approved:
+        description: "Confirm the product-specific CC0 and separate data-protection review recorded in docs/rights-and-restrictions-matrix.md."
+        required: true
+        type: boolean
+        default: false
+      confirm_upload:
+        description: "Confirm one create-only upload of the 2026-12-02 national export to the private Azure container. No GitHub artifact is created."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: national-harvest-azure-analysis-copy
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    if: ${{ inputs.confirm_rights_approved == true && inputs.confirm_upload == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: national-harvest-archive
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test offline restore
+        run: python -m unittest discover -s tests -p 'test_restore_national_archive.py' -v
+
+      - name: Restore and verify national export locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/national-harvest-azure-copy"
+          mkdir -p "$ROOT"
+          python scripts/restore_national_archive.py \
+            --data-dir data/national \
+            --output "$ROOT/national-harvest.json" > "$ROOT/restore-report.json"
+
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "national-harvest-azure-copy"
+          export_path = root / "national-harvest.json"
+          report_path = root / "restore-report.json"
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          if report.get("status") != "complete":
+              raise SystemExit("FAIL: national archive restore is not complete")
+          if report.get("record_count") != 133809:
+              raise SystemExit("FAIL: unexpected national record count")
+          if report.get("canonical_sha256") != "9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325":
+              raise SystemExit("FAIL: canonical source state hash differs from reviewed baseline")
+          if report.get("read_only") is not True or report.get("source_archive_modified") is not False:
+              raise SystemExit("FAIL: restore did not satisfy read-only/source-preservation invariants")
+          export_bytes = export_path.stat().st_size
+          export_sha = hashlib.sha256(export_path.read_bytes()).hexdigest()
+          manifest = {
+              "format_version": 1,
+              "dataset": "skogsstyrelsen.harvest_notifications",
+              "export_file": "national-harvest.json",
+              "export_bytes": export_bytes,
+              "export_sha256": export_sha,
+              "record_count": report["record_count"],
+              "canonical_sha256": report["canonical_sha256"],
+              "source_snapshot_id": report["source_snapshot_id"],
+              "source_captured_at_utc": report["source_captured_at_utc"],
+              "archive_snapshot_count": report["archive_snapshot_count"],
+              "full_snapshot_count": report["full_snapshot_count"],
+              "delta_snapshot_count": report["delta_snapshot_count"],
+              "read_only": True,
+              "source_archive_modified": False,
+              "purpose": "one-time private analysis copy; not an authoritative source or live feed",
+          }
+          (root / "export-manifest.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          print(json.dumps(manifest, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Sign in with dedicated national archive writer
+        uses: azure/login@v2
+        with:
+          client-id: 67c08a68-0d58-4968-bb70-e3ed81b2c036
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify private container policy and empty destination prefix
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACCOUNT="stskogkolldata"
+          CONTAINER="skogsstyrelsen-national-harvest"
+          PREFIX="analysis-exports/20261202T180727Z"
+          POLICY_JSON="$(az storage container-rm show \
+            --storage-account "$ACCOUNT" \
+            --name "$CONTAINER" \
+            --resource-group "rg-skogskoll-data" \
+            --auth-mode login \
+            --query '{publicAccess:publicAccess,hasImmutabilityPolicy:hasImmutabilityPolicy,immutabilityPolicy:immutabilityPolicy}' \
+            --output json)"
+          printf '%s\n' "$POLICY_JSON"
+          python -c 'import json,sys; p=json.load(sys.stdin); policy=p.get("immutabilityPolicy") or {}; assert p.get("publicAccess") in (None,"None"), "container is not private"; assert p.get("hasImmutabilityPolicy") is True, "expected existing container WORM policy"; assert policy.get("immutabilityPeriodSinceCreationInDays") == 1, "unexpected WORM retention"; assert str(policy.get("state","")).lower() == "unlocked", "WORM policy state is not unlocked"' <<< "$POLICY_JSON"
+
+          EXISTING="$(az storage blob list \
+            --account-name "$ACCOUNT" \
+            --container-name "$CONTAINER" \
+            --prefix "$PREFIX/" \
+            --auth-mode login \
+            --query '[].name' \
+            --output tsv)"
+          if [[ -n "$EXISTING" ]]; then
+            echo "FAIL: destination prefix already contains blobs; refusing to overwrite or append."
+            printf '%s\n' "$EXISTING"
+            exit 1
+          fi
+          echo "PASS: private container, expected one-day unlocked policy, and empty create-only prefix."
+
+      - name: Upload export, manifest, and restore report with create-only semantics
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACCOUNT="stskogkolldata"
+          CONTAINER="skogsstyrelsen-national-harvest"
+          PREFIX="analysis-exports/20261202T180727Z"
+          ROOT="$RUNNER_TEMP/national-harvest-azure-copy"
+          for NAME in national-harvest.json export-manifest.json restore-report.json; do
+            echo "Create-only upload: $PREFIX/$NAME"
+            az storage blob upload \
+              --account-name "$ACCOUNT" \
+              --container-name "$CONTAINER" \
+              --name "$PREFIX/$NAME" \
+              --file "$ROOT/$NAME" \
+              --auth-mode login \
+              --overwrite false \
+              --content-type application/json \
+              --only-show-errors \
+              --output none
+          done
+
+      - name: Sign in independently with dedicated read-only identity
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Read back from Azure and verify bytes, manifest, and feature count
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACCOUNT="stskogkolldata"
+          CONTAINER="skogsstyrelsen-national-harvest"
+          PREFIX="analysis-exports/20261202T180727Z"
+          ROOT="$RUNNER_TEMP/national-harvest-azure-copy"
+          READBACK="$RUNNER_TEMP/national-harvest-azure-readback"
+          mkdir -p "$READBACK"
+
+          for NAME in national-harvest.json export-manifest.json restore-report.json; do
+            az storage blob download \
+              --account-name "$ACCOUNT" \
+              --container-name "$CONTAINER" \
+              --name "$PREFIX/$NAME" \
+              --file "$READBACK/$NAME" \
+              --auth-mode login \
+              --overwrite true \
+              --only-show-errors \
+              --output none
+            cmp "$ROOT/$NAME" "$READBACK/$NAME"
+            echo "PASS: byte-for-byte readback $NAME"
+          done
+
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "national-harvest-azure-copy"
+          readback = Path(os.environ["RUNNER_TEMP"]) / "national-harvest-azure-readback"
+          manifest = json.loads((readback / "export-manifest.json").read_text(encoding="utf-8"))
+          export_path = readback / "national-harvest.json"
+          report = json.loads((readback / "restore-report.json").read_text(encoding="utf-8"))
+          actual_bytes = export_path.stat().st_size
+          actual_sha = hashlib.sha256(export_path.read_bytes()).hexdigest()
+          if actual_bytes != manifest["export_bytes"] or actual_sha != manifest["export_sha256"]:
+              raise SystemExit("FAIL: Azure JSON readback size/SHA-256 differs from manifest")
+          if report.get("record_count") != manifest["record_count"] or report.get("canonical_sha256") != manifest["canonical_sha256"]:
+              raise SystemExit("FAIL: Azure restore report differs from export manifest")
+          data = json.loads(export_path.read_text(encoding="utf-8"))
+          features = data.get("features") if isinstance(data, dict) else None
+          if not isinstance(features, list) or len(features) != manifest["record_count"]:
+              raise SystemExit("FAIL: Azure JSON feature count differs from manifest")
+          print(json.dumps({
+              "status": "verified",
+              "record_count": len(features),
+              "export_bytes": actual_bytes,
+              "export_sha256": actual_sha,
+              "canonical_sha256": manifest["canonical_sha256"],
+              "source_snapshot_id": manifest["source_snapshot_id"],
+              "reader_identity_used": True,
+              "byte_for_byte_readback": True,
+              "azure_writes": 3,
+          }, ensure_ascii=False, indent=2))
+          PY
+
