@@ -1,3 +1,9 @@
+## 2026-12-12 – Nyckelcensus verifierad; experimentellt hashindex förberett
+
+PR #1305 mergad. Användarens lokala unittest: 2/2 OK; census_complete för 134807 planerade och 1385498 utförda objekt. fid och OBJECTID unika och utan saknade värden i båda. Beteckn och Kommunnr+Beteckn: 134694 distinkta i planerade (113 överskott); utförda 1 respektive 283 distinkta (1385497 respektive 1385215 överskott). Ingen stabilitet över tid verifierad.
+
+Experimentellt `scripts/analyze_harvest_hash_index.py` skapar create-only lokal katalog med gzip JSONL per lager och report.json först efter komplett körning. Manifestbundna ZIP/GPKG-hashar, read-only SQLite, sortering på fid, typad attributserialisering utan fid/OBJECTID, rå GPKG-geometri och Shapely/GEOS-normaliserad WKB samt kombinerade hashvärden. Normalisering är inte full topologisk ekvivalens; versionsberoende. Index innehåller ID:n och hashvärden, inte originalpayload; får inte publiceras eller ersätta backup. Kräver Shapely 2.x och lokalt diskutrymme/RAM; syntetiska tester och två oberoende körningar återstår. Jämför stream_sha256 och gzip_sha256 mellan körningar med samma miljö. Ofullständig output saknar komplett report.json och får inte användas. Ingen delta- eller monitoraktivering. Nästa steg: verifiera tester, kör lokalt två gånger, jämför rapporter; nästa daterade leverans krävs för stabilitet och faktisk deltastorlek.
+
 ## 2026-12-12 – Första OneDrive-reserven av Skogsstyrelsens ZIP-leveranser verifierad
 
 Lokal create-only-hämtning 2026-12-12T16:16:45.583958Z, katalog `Skogskoll/Skogsstyrelsen/harvest-backups/skogsstyrelsen-harvest-backup-20261212T161645Z/`. Båda officiella direkt-URL:erna under `https://geodpags.skogsstyrelsen.se/geodataport/data/` gav HTTP 200. Manifest `status=complete`, original ZIP bevarade, inga Azure-/databasskrivningar eller kundpublicering.
