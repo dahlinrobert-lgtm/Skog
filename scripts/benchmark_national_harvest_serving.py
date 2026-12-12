@@ -20,7 +20,6 @@ from shapely.strtree import STRtree
 
 
 EXPECTED_RECORDS = 133809
-EXPECTED_CANONICAL_SHA256 = "9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325"
 COUNTY_KEYS = ("Lannr", "Lan", "Län", "county_code", "county_name")
 
 
