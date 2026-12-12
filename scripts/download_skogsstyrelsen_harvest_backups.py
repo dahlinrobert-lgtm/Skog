@@ -15,7 +15,7 @@ import tempfile
 import urllib.request
 import zipfile
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import urlparse
 
@@ -118,8 +118,8 @@ def inspect_geopackage_zip(zip_path: Path) -> dict[str, Any]:
             if not members:
                 raise BackupError("zip_is_empty")
             for member in members:
-                path = Path(member.filename)
-                if path.is_absolute() or ".." in path.parts:
+                path = PurePosixPath(member.filename)
+                if path.is_absolute() or ".." in path.parts or "\\\\" in member.filename:
                     raise BackupError("zip_contains_unsafe_path")
             gpkg_members = [m for m in members if m.filename.lower().endswith(".gpkg")]
             if len(gpkg_members) != 1:
