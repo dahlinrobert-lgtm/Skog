@@ -188,3 +188,55 @@ def search_property_surroundings(connection, designation, parcels, layers, *,
                           "include_point_contact": include_point_contact,
                           "include_nearby": include_nearby},
             "properties": results, "review": review}
+
+
+def selection_v1(mode, buffer_m=0):
+    """Serializable selection parameters shared by search and future watches."""
+    if mode not in ("property", "adjacent", "buffer"):
+        raise ValueError("invalid mode")
+    if type(buffer_m) is not int:
+        raise ValueError("buffer must be integer metres")
+    if mode == "buffer":
+        if not 1 <= buffer_m <= 500:
+            raise ValueError("buffer outside 1–500 metres")
+    elif buffer_m != 0:
+        raise ValueError("buffer only valid in buffer mode")
+    return {"version": 1, "mode": mode, "buffer_m": buffer_m}
+
+
+def search_selection_v1(connection, designation, parcels, layers, *,
+                        package_code, archive_sha256, parcel_scope_complete,
+                        crs, selection):
+    """Offline selection proof; buffer measures area in derived search geometry."""
+    blocked = {"status": "blocked", "customer_publication": False}
+    try:
+        if selection != selection_v1(selection["mode"], selection["buffer_m"]):
+            raise ValueError("invalid selection")
+        if type(selection["version"]) is not int:
+            raise ValueError("invalid version")
+    except (ValueError, KeyError, TypeError):
+        return {**blocked, "reason": "invalid_selection"}
+    if crs != "EPSG:3006":
+        return {**blocked, "reason": "unsupported_crs"}
+    args = dict(package_code=package_code, archive_sha256=archive_sha256,
+                parcel_scope_complete=parcel_scope_complete)
+    if selection["mode"] == "adjacent":
+        result = search_property_surroundings(
+            connection, designation, parcels, layers, crs=crs, distance_m=0, **args)
+    else:
+        result = search_property(connection, designation, parcels, layers, **args)
+        if selection["mode"] == "buffer" and result["status"] != "blocked":
+            reference = result["reference"]
+            try:
+                derived = [
+                    {**p, "geometry": p["geometry"].buffer(selection["buffer_m"])}
+                    for p in parcels if p["registerenhetsreferens"] == reference
+                ]
+                if any(not p["geometry"].is_valid or p["geometry"].is_empty
+                       for p in derived):
+                    return {**blocked, "reason": "invalid_buffer_geometry"}
+                result = analyze_property_layers(reference, derived, layers)
+            except GEOSException:
+                return {**blocked, "reason": "geometry_operation_failed"}
+            result["area_basis"] = "property_plus_buffer"
+    return {**result, "selection": dict(selection)}

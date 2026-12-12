@@ -3,7 +3,7 @@ import unittest
 
 from shapely.geometry import Polygon
 
-from scripts.property_first_offline import search_property, find_property_neighbors, search_property_surroundings
+from scripts.property_first_offline import search_property, find_property_neighbors, search_property_surroundings, selection_v1, search_selection_v1
 from scripts.resolve_lantmateriet_property import LAYERS, REPRESENTATION_FIELDS
 from tests.test_match_forest_events_to_cadastral_areas import parcel, polygon, event
 
@@ -169,6 +169,51 @@ class PropertyFirstOfflineTests(unittest.TestCase):
     def test_surroundings_invalid_selection(self):
         self.assertEqual(self.surroundings(include_nearby="yes")["reason"],
                          "invalid_selection")
+
+    def selected(self, selection):
+        return search_selection_v1(
+            self.db, self.designation, self.parcels, self.layers,
+            package_code="2580", archive_sha256="A" * 64,
+            parcel_scope_complete=True, crs="EPSG:3006", selection=selection)
+
+    def test_selection_bounds(self):
+        for value in (0, 501, -1, True, 10.5):
+            with self.assertRaises(ValueError):
+                selection_v1("buffer", value)
+        self.assertEqual(selection_v1("buffer", 500)["buffer_m"], 500)
+        self.assertEqual(self.selected({"version": 2, "mode": "property",
+                                        "buffer_m": 0})["reason"], "invalid_selection")
+
+    def test_buffer_excludes_far_part_of_neighbor(self):
+        self.parcels.append(parcel(3, polygon(100, 0, 1500, 100), "edge"))
+        self.layers["planned"]["events"] = [
+            event(polygon(105, 10, 115, 20), "cross"),
+            event(polygon(1000, 10, 1010, 20), "far"),
+        ]
+        r = self.selected(selection_v1("buffer", 10))
+        self.assertEqual(r["status"], "complete")
+        self.assertEqual(r["area_basis"], "property_plus_buffer")
+        hits = r["layers"]["planned"]["hits"]
+        self.assertEqual([h["event_id"] for h in hits], ["cross"])
+        self.assertEqual(hits[0]["area_m2"], 50)
+        self.assertEqual(self.parcels[0]["geometry"].area, 10000)
+
+    def test_buffer_multiple_areas_and_no_double_count(self):
+        self.layers["planned"]["events"] = [
+            event(polygon(145, 10, 155, 20), "between")]
+        r = self.selected(selection_v1("buffer", 60))
+        self.assertEqual(r["layers"]["planned"]["hits"][0]["area_m2"], 100)
+
+    def test_selection_adjacent_and_property(self):
+        self.parcels.append(parcel(3, polygon(100, 0, 150, 100), "edge"))
+        self.assertEqual(self.selected(selection_v1("property"))["reference"], "ref-1")
+        self.assertEqual(len(self.selected(selection_v1("adjacent"))["properties"]), 2)
+
+    def test_buffer_rights(self):
+        self.layers["planned"]["customer_visibility"] = "not_assessed"
+        r = self.selected(selection_v1("buffer", 500))
+        self.assertEqual(r["status"], "partial")
+        self.assertEqual(r["layers"]["planned"], {"status": "rights_blocked"})
 
 
 class PropertyNeighborTests(unittest.TestCase):
