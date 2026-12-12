@@ -1,3 +1,11 @@
+## Tillägg 2026-12-12 – kompletterande lager och ZIP-backup
+
+Den officiella feed-visaren för utförda avverkningar (`UtfordAvverk.xml`) listar en rikstäckande GeoPackage-ZIP med filnamnet `sksUtfordAvverk_gpkg.zip`, EPSG:3006 och uppdatering 2026-11-05 22:43: https://geodpags.skogsstyrelsen.se/geodataport/feeds/atom-visare.html?url=UtfordAvverk.xml. URL-kandidaten `https://geodpags.skogsstyrelsen.se/geodataport/data/sksUtfordAvverk_gpkg.zip` stöds av extern GIS-konfiguration men själva ZIP-filen har inte hämtats.
+
+För planerade anmälningar är `https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip` fortsatt en kandidat från extern GIS-konfiguration. Lokal Windows-probe 2026-12-11 verifierade HTTP 206 för Range bytes 0–0 och total Content-Range-storlek 72 534 184 byte; endast en byte lästes. Full fil, SHA-256, GPKG-schema och REST-paritet är inte verifierade.
+
+Båda ZIP-kandidaterna ligger på samma host som REST. De ger separat leveransmetod men inte host-oberoende failover. Ingen full ZIP eller reservkopia finns. PR #1301 lägger till en lokal create-only OneDrive-hämtare med ZIP/GPKG-kontroller; efter merge ska den köras från lokal Windows och OneDrive-readback verifieras. 1–3 veckors kadens beslutas först efter lyckad första backup.
+
 # Skogsstyrelsen – avverkningsanmälningar: read-only-källutredning
 
 **Kontrolldatum:** 2026-12-11  
