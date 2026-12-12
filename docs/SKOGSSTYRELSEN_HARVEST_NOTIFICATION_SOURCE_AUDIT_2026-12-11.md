@@ -1,3 +1,16 @@
+## Tillägg 2026-12-12 – separat ZIP-kandidat för utförda avverkningar och uppdaterad åtkomststatus
+
+Den tidigare utredningen ovan avsåg primärt planerade avverkningsanmälningar. Följande komplettering skiljer på de två produkterna:
+
+- **Planerade avverkningsanmälningar:** kandidat-URL `https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip`. Lokal Windows-probe 2026-12-11 verifierade HTTP 206 för Range bytes 0–0 och total Content-Range-storlek 72 534 184 byte. Endast en byte lästes; ZIP-integritet, SHA-256, GPKG-innehåll och REST-paritet är inte verifierade.
+- **Utförda avverkningar:** officiell feed-visare för `UtfordAvverk.xml` listar rikstäckande GeoPackage-ZIP `sksUtfordAvverk_gpkg.zip`, EPSG:3006, uppdaterad 2026-11-05 22:43. Kandidat-URL `https://geodpags.skogsstyrelsen.se/geodataport/data/sksUtfordAvverk_gpkg.zip` stöds av extern GIS-konfiguration. Själva ZIP-filen har inte hämtats; HTTP-status, storlek, hash, lagerstruktur och aktualitet måste verifieras.
+- Officiell feed-visare: https://geodpags.skogsstyrelsen.se/geodataport/feeds/atom-visare.html?url=UtfordAvverk.xml
+- Officiell nedladdningssida: https://www.skogsstyrelsen.se/laddanergeodata
+
+Båda filkandidaterna ligger på samma host som REST. De är separata leveransobjekt men inte oberoende nätverksmässig failover. Den tidigare GitHub-runnerproben misslyckades med TCP 443 för REST, ZIP-range och XML-feed; lokal Windows lyckades med de begränsade kontrollerna. Ingen full ZIP har hämtats och ingen reservkopia skapats.
+
+**Nästa steg:** full nedladdning och read-only validering från lokal Windows till OneDrive. Bevara båda ZIP-originalen, verifiera ZIP CRC och GeoPackage SQLite-integritet, EPSG:3006, lager-/featureantal, extent, byteantal och SHA-256. Nationell täckning ska inte anses bevisad enbart av extent. Först efter lyckad första backup beslutas eventuell 1–3 veckors kadens. Ingen automatisk REST-fallback och ingen produktionsmonitorändring godkänns av detta tillägg.
+
 # Skogsstyrelsen – avverkningsanmälningar: read-only-källutredning
 
 **Kontrolldatum:** 2026-12-11  
