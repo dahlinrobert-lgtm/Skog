@@ -1,4 +1,11 @@
 
+## 2026-12-13 — V2 five-polygon archive replay verified; offline assembly next
+
+[Sentinel V2 frozen cohort replay #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49038364802) completed successfully on main commit `2ae0c9969dc110bb1ec8b22750c7736f2e09e247`. Independently inspected job log and artifact `16643912283`: frozen report SHA-256 `4c3e8b158491dfbbd0fe7c7a56ebfa022eb4b70b8b3d5285c83605d561178e96`, polygon_count=5, event_geometry_digests_verified=5, historical_control_digests_present=5, stac_requests=0, historical_v1_status=unresolved. Linux network namespace replay succeeded. Presence of frozen scene hashes is NOT present-day footprint parity.
+
+New branch adds pure synthetic assembly of five V2 control page pairs to offline integrity envelopes and a sanitized summary, with seven regression tests. No network entrypoint, no public raw geometry, no durable storage; caller-supplied run metadata is NOT independently authenticated. Next: verify offline assembly CI, merge PR, then independently verify restricted-access storage and workflow provenance before any prospective manual STAC capture. V1 historical mismatch and all production/raster gates remain blocked.
+
+
 ## 2026-12-13 — V2 actual frozen cohort replay gate
 
 PR #1356 merged aa8b1f6c6bb32ed001d4e4798e6583f1339550ed; CI 49037751643, 49037751577, 49037751563 success. New manual workflow Sentinel V2 frozen cohort replay uses pinned artifact 16221532782 and existing archive, network namespace isolation during replay, sanitized aggregate summary only. After merge dispatch main with confirm_offline=true. Verify five event geometry digests and historical control digests present; if failed closed inspect sanitized phase. Runner namespace support and actual replay not yet verified. No STAC requests, Azure writes or V1 changes. Next integrate V2 capture only after replay and restricted storage review.

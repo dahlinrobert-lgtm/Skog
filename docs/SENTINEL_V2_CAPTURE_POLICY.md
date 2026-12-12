@@ -7,3 +7,9 @@ Reuse frozen_report and checked_cohort from extended pilot to verify the exact h
 Raw scene footprints and IDs must not be published to public artifacts or logs. Before live capture verify repository visibility and authorized artifact access, or choose a restricted store. Public summaries may contain counts and digests only. No raw event geometry, assets, tokens or response bodies persisted. Use run/attempt-specific create-only output, independently pinned digest, and explicit retention decision before any upload. Local create-only is not durable storage or authentication.
 
 No capture workflow exists yet. No raster, Azure write, production or V1 bypass. Historical mismatch remains unresolved.
+
+## 2026-12-13 — verified offline cohort and proposed assembly (not capture)
+
+[Offline replay #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49038364802) completed successfully from main `2ae0c9969dc110bb1ec8b22750c7736f2e09e247`. Job log and uploaded artifact `16643912283` agree: five original event geometries and their SHA-256 digests verified, historical known-scene digest present for all five, `stac_requests: 0`, `historical_v1_status: unresolved`. Network namespace isolation succeeded for the Python replay. These are existing digest presence and original geometry integrity checks, **not** Sentinel footprint parity.
+
+The proposed `scripts/sentinel_v2_assembly.py` composes five caller-supplied synthetic GET/POST page sequences with cohort records into V2 offline integrity envelopes and a sanitized summary. Envelope inputs and run metadata are caller supplied, not authenticated. Only the aggregate summary may be surfaced in public logs/artifacts; raw envelopes stay private and in memory. It does not retrieve scenes, write storage, authorize capture, or supersede the restricted-storage and independent-run-provenance gates.
