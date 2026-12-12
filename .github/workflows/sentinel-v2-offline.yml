@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/sentinel_v2_control.py'
       - 'scripts/sentinel_v2_cohort.py'
+      - 'scripts/sentinel_v2_assembly.py'
+      - 'tests/test_sentinel_v2_assembly.py'
       - 'tests/test_sentinel_v2_cohort.py'
       - 'scripts/sentinel_v2_pagination.py'
       - 'tests/test_sentinel_v2_pagination.py'
