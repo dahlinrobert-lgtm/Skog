@@ -71,7 +71,7 @@ def run_historical_year_controls(source, scene_index_path: Path, session=None, *
     interval = _validate_historical(source)
     year = historical_year(interval)
     if year < 2016 or year >= datetime.now(timezone.utc).year:
-        raise ValueError("historical year has no bounded adjacent-year controls")
+        raise ValueError("pre_sentinel2_year_or_missing_adjacent_year_controls")
     item_id = _index_reference(scene_index_path)
     client = session or requests.Session()
     if pace:
@@ -144,7 +144,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--scene-index", type=Path, default=Path("data/scene_index.json"))
-    parser.add_argument("--sample-index", type=int, default=6)
+    parser.add_argument("--sample-index", type=int, default=9)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -154,11 +154,11 @@ def main(argv=None):
     except Exception as exc:
         report = {
             "schema_version": 1, "status": "failed_closed",
-            "error_type": type(exc).__name__, "comparison": [], "safety": safety(),
+            "error_type": type(exc).__name__, "comparison": [], "safety": safety(None),
         }
         code = 2
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"status": report["status"], "safety": report["safety"]}))
+    print(json.dumps({"status": report["status"], "error_type": report.get("error_type"), "safety": report["safety"]}))
     return code
 
 
