@@ -81,7 +81,7 @@ Särskilt viktigt: `skogskoll_match_observations(watch_area_id, since)` kontroll
 
 **Rekommendation:** Utred först vilka PostGIS-operationer i appen och databasen som kräver åtkomst till tabellen. Ta därefter fram en separat, testad minsta-privilegium-åtgärd: ta bort onödiga INSERT/UPDATE/DELETE från klientrollerna och behåll endast den läsåtkomst som faktiskt behövs, alternativt använd RLS med en avsiktlig läspolicy. Att enbart slå på RLS utan policy kan blockera legitim läsning. Flytt av PostGIS från `public` till annat schema är en separat, mer omfattande förändring och ska inte blandas ihop med den första åtgärden.
 
-**Status:** Åtgärdsförslag i PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875), ännu inte mergad eller körd. Ingen live-SQL har körts.
+**Status:** Kodåtgärden är mergad i PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) som migration 007. Den är inte tillämpad i Supabase; det dokumenterade liveförsöket avvisades med `42501 must be owner of table spatial_ref_sys` eftersom tabellen ägs av `supabase_admin` som del av PostGIS-extensionen. Dagens read-only inventering bekräftar att RLS är fortsatt av och grants kvarstår. Ingen SQL har körts i denna uppgift.
 
 ### S2 – Varning: PostGIS `ST_EstimatedExtent` är SECURITY DEFINER och körbar för klientroller
 
@@ -190,7 +190,7 @@ Testet innehåller däremot inte uttryckliga försök från A att UPDATE:a eller
 
 ## 5. Rekommenderad åtgärdsordning
 
-1. **S1:** Ta fram en separat, testbar minsta-privilegium-plan för `spatial_ref_sys`. Kontrollera PostGIS-beroenden innan grants eller RLS ändras.
+1. **S1:** Migration 007 finns mergad och har isolerade PostGIS-tester. Lös extensionägarhindret med Supabase-support/plattformsstödd metod; kringgå inte ägarskapet och upprepa inte samma DDL via postgres-rollen.
 2. **S2–S5:** Granska och hårdgör exponerade PostGIS-/plattformfunktioner, triggerfunktionernas search_path och Auth lösenordsskydd. Separera miljöinställningar från SQL-migration.
 3. **S6–S7:** Besluta kund-API-exekveringsmodell. Behåll worker-RPC:erna service-role-only; designa en ägarbunden kundväg.
 4. **S8–S9:** Förbättra alert-relationens integritet och tvåkontos-RLS-testning innan aviseringar byggs.
@@ -241,3 +241,15 @@ Orsaken är verifierad i katalogerna: `public.spatial_ref_sys` ägs av `supabase
 **Beslut:** ingen ägarändring, `ALTER EXTENSION ... DROP`, eller annan kringgång av extension-/plattformsskydd ska göras. S1 är fortfarande öppen och risknivån kvarstår.
 
 **Nästa steg:** öppna ett supportärende hos Supabase och begär en plattformsstödd metod att ta bort skrivbehörigheter och/eller aktivera RLS på extension-ägda `spatial_ref_sys` utan att bryta PostGIS extension membership. Om Supabase inte stöder detta, utred en alternativ begränsning av exponering/åtkomst och dokumentera residualrisk innan kundlansering.
+
+## 9. S1-status efter ny liveinventering 2026-12-12
+
+Read-only liveinventering via Supabase-integration bekräftar fortsatt:
+- `public.spatial_ref_sys` har RLS avstängt.
+- `anon` och `authenticated` har SELECT/INSERT/UPDATE/DELETE.
+- Supabase Security Advisor rapporterar fortsatt `RLS Disabled in Public` som critical.
+- Projektets migrationslista visar endast `20261130223123 create_private_reference_data_bucket`; migration 007 är inte registrerad som tillämpad.
+
+PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) och dokumentations-PR [#876](https://github.com/dahlinrobert-lgtm/Skog/pull/876) är mergade. Migration `skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql` är den granskade kodlösningen: RLS + SELECT-policy för API-/workerroller, revoke av alla tidigare privilegier och endast SELECT-grants. Testet `skogskoll/db/tests/spatial-ref-sys-security.sql` verifierar read-only och `ST_Transform`.
+
+Den tidigare appliceringen i `skogskoll-test` misslyckades med `42501: must be owner of table spatial_ref_sys`. Tabellen ägs av `supabase_admin` som del av PostGIS-extensionen; den anslutna `postgres`-rollen kan inte ändra den. **Beslutet kvarstår: ingen ägarändring, extension-drop eller annan kringgång.** Begär plattformsstödd lösning från Supabase eller utred en separat begränsning av åtkomst/exponering. Ingen liveändring har genomförts i denna uppgift.
