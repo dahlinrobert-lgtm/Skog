@@ -106,9 +106,13 @@ jobs:
             writeFileSync("/tmp/skogskoll-page.js", html.slice(openEnd + 1, end));
           '
           node --check /tmp/skogskoll-page.js
+      # Live reachability remains fail-closed, but is not a PR code-quality gate.
+      # Scheduled and manually dispatched runs still fail on network/source errors.
       - name: Probe public ArcGIS source (read-only)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: node skogskoll/scripts/probe-source.mjs
       - name: Probe worker ArcGIS snapshot metadata (read-only)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: node skogskoll/scripts/probe-worker-metadata.mjs
       - name: Upload source diagnostics
         if: always()
