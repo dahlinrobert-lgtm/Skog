@@ -232,7 +232,8 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
     strtree_correct = True
     for label, query_geom in queries:
         candidate_indexes = tree.query(query_geom)
-        def run_strtree(q=query_geom, indexes=candidate_indexes):
+        def run_strtree(q=query_geom):
+            indexes = tree.query(q)
             return {source_indices[int(i)] for i in indexes if shapes[int(i)].intersects(q)}
         matches, timing = _timed(run_strtree)
         baseline = query_results[label]
