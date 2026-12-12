@@ -45,6 +45,14 @@ class BackupError(RuntimeError):
     pass
 
 
+class SameHostRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urlparse(newurl)
+        if parsed.scheme != "https" or parsed.hostname != HOST:
+            raise BackupError("redirect_outside_approved_host")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -65,7 +73,8 @@ def download_file(url: str, destination: Path, *, max_bytes: int, timeout: int) 
     digest = hashlib.sha256()
     byte_count = 0
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        opener = urllib.request.build_opener(SameHostRedirectHandler())
+        with opener.open(request, timeout=timeout) as response:
             final = urlparse(response.geturl())
             if final.scheme != "https" or final.hostname != HOST:
                 raise BackupError("redirect_outside_approved_host")
@@ -99,6 +108,9 @@ def download_file(url: str, destination: Path, *, max_bytes: int, timeout: int) 
                 "http_status": int(response.status),
                 "content_type": response.headers.get("Content-Type"),
                 "content_length_header": content_length,
+                "last_modified": response.headers.get("Last-Modified"),
+                "etag": response.headers.get("ETag"),
+                "content_disposition": response.headers.get("Content-Disposition"),
                 "bytes": byte_count,
                 "sha256": digest.hexdigest(),
             }
@@ -179,6 +191,8 @@ def inspect_geopackage(path: Path, gpkg_sha: str, archive_member_count: int,
                 """,
                 (table,),
             ).fetchone()
+            if int(count) <= 0:
+                raise BackupError("feature_layer_empty")
             if not geom_row:
                 raise BackupError("feature_table_missing_geometry_metadata")
             srs_id = int(geom_row[2])
@@ -221,6 +235,7 @@ def inspect_geopackage(path: Path, gpkg_sha: str, archive_member_count: int,
             "geopackage_bytes": path.stat().st_size,
             "geopackage_sha256": gpkg_sha,
             "archive_member_count": archive_member_count,
+            "zip_crc_check": "ok",
             "sqlite_integrity": "ok",
             "feature_layers": layers,
             "crs_validation": "all_feature_layers_epsg_3006",
