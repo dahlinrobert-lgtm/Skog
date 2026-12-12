@@ -1,3 +1,18 @@
+## 2026-12-12 – Nationella ZIP-kandidater för avverkningslager
+
+Två nationella GeoPackage-ZIP-kandidater är identifierade:
+
+| Lager | ZIP-kandidat | Evidens och status |
+|---|---|---|
+| Avverkningsanmälningar | `https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip` | Extern GIS-konfiguration anger `sksAvverkAnm.gpkg`, lager `AvverkningsAnmalanYta`, EPSG:3006. Lokal Windows-probe 2026-12-11 verifierade HTTP 206 för en byte och Content-Range totalstorlek 72 534 184 byte. Full ZIP och innehåll ej verifierade. |
+| Utförda avverkningar | `https://geodpags.skogsstyrelsen.se/geodataport/data/sksUtfordAvverk_gpkg.zip` | Officiell feed-visare `UtfordAvverk.xml` listar rikstäckande GeoPackage-ZIP `sksUtfordAvverk_gpkg.zip`, EPSG:3006, uppdaterad 2026-11-05 22:43. Extern GIS-konfiguration stöder filnamn och URL-mönster. ZIP-bytes, hash och innehåll ej verifierade. |
+
+Källor: [Skogsstyrelsens nedladdningssida](https://www.skogsstyrelsen.se/laddanergeodata), [officiell feed-visare för utförda avverkningar](https://geodpags.skogsstyrelsen.se/geodataport/feeds/atom-visare.html?url=UtfordAvverk.xml), samt [extern GIS-konfiguration för ZIP-kandidater](https://git.guilhem.org/KlimatanalysNorr/tools/tree/config.yml).
+
+Båda ZIP-adresserna använder `geodpags.skogsstyrelsen.se`, samma host som REST. De är därför alternativa leveransmetoder, inte oberoende host-failover. GitHub-hosted runners har tidigare misslyckats före TLS mot denna host; lokal Windows lyckades med en begränsad ZIP-range-probe för anmälningslagret. Ingen full ZIP har hämtats, och ingen reservkopia finns ännu.
+
+**Nästa steg:** hämta båda fullständiga ZIP:arna från den lokala Windows-miljö som tidigare nådde värden. Spara originalen oförändrade i OneDrive i en ny UTC-stämplad katalog. Verifiera ZIP CRC, GeoPackage SQLite-integritet, feature-lagernamn/antal, EPSG:3006, extent, byteantal och SHA-256; dokumentera att extent inte ensam bevisar nationell täckning. Skapa manifest först när båda filerna är kompletta. Efter lyckad engångskopia kan en 1–3-veckorskadens införas. Använd inte de utförda avverkningarna som ersättning för anmälningshistorik.
+
 ## 2026-12-12 – Alternativ reservleverans för avverkningslager identifierad
 
 Skogsstyrelsens officiella nedladdningssida (https://www.skogsstyrelsen.se/laddanergeodata, kontrollerad 2026-12-12) listar ZIP-nedladdningar, nationellt eller länsvis, för *Avverkningsanmälda områden* och *Utförda avverkningar*. Produktbeskrivningen för anmälningslagret anger EPSG:3006 (SWEREF99 TM) och att den aktiva kartprodukten visar giltiga anmälningar yngre än fem år som inte är avverkade. Skogsstyrelsens driftinformation (senast uppdaterad 2026-12-09) anger att vissa stormskadade områden kan felklassas som avverkade och därmed försvinna ur anmälningslagret men finnas i lagret Utförda avverkningar.
