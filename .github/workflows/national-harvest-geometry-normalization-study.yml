@@ -71,6 +71,7 @@ jobs:
           assert report["read_only"] is True
           assert report["source_archive_modified"] is False
           assert report["source_features_modified"] is False
+          assert report["production_benchmark_unblocked"] is False
           assert report["source_canonical_sha256"] == "9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325"
           assert report["raw_source_ids_in_report"] is False
           assert report["raw_attributes_in_report"] is False
