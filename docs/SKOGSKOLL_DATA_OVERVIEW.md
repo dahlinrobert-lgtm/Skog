@@ -1,3 +1,9 @@
+## 2026-12-12 – Monitor #794 oavsiktligt startad av push-trigger
+
+Efter PR #1301 startade workflow [Regional forest-change monitoring validation #794](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48995386332) automatiskt via `push`-triggern på `scripts/**`. Vid kontroll var det i historikåterställningssteget; `scripts/monitor.py` hade ännu inte startat. Slutstatus och eventuella artifacts måste granskas innan det går att säga om någon snapshot eller historik ändrats.
+
+En fix-branch tar bort automatiska push- och schedule-triggers och kräver uttrycklig manuell bekräftelse av nätverksberedskap. Detta ändrar inte källans nuvarande nätverksstatus och öppnar inte monitoreringen.
+
 ## 2026-12-12 – Källmetadata för kompletterande harvest-ZIP
 
 Planerad ZIP-kandidat: `https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip`. Tidigare lokal Range-probe gav HTTP 206 med totalstorlek 72 534 184 byte (en byte läst). Extern GIS-konfiguration anger `sksAvverkAnm.gpkg`, lagret `AvverkningsAnmalanYta` och EPSG:3006. Full leverans ej verifierad.
