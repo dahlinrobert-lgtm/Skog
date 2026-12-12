@@ -40,6 +40,35 @@ MAX_GET_URL_BYTES = 7500
 EXPECTED_SNAPSHOT = "20261202T180727Z"
 GRID = re.compile(r"MGRS-[0-9]{2}[A-Z]{3}")
 
+# Fixed diagnostic labels: original exception messages and sensitive inputs never leave the runner.
+DIAGNOSTIC_PHASES = frozenset({
+    "frozen_report", "checked_cohort", "catalogue_preflight",
+    "catalogue_contract", "window_plan", "positive_parity",
+    "segment_inventory", "inventory_completeness", "screen_windows",
+    "create_only_output",
+})
+
+
+class PilotFailure(RuntimeError):
+    """Preserve the original exception class, but never its unsafe message."""
+
+    def __init__(self, phase: str, cause: Exception, polygon: int | None = None):
+        if phase not in DIAGNOSTIC_PHASES:
+            raise ValueError("unapproved diagnostic phase")
+        super().__init__("geographic metadata pilot failed closed")
+        self.phase = phase
+        self.error_type = type(cause).__name__
+        self.polygon = polygon if type(polygon) is int and 1 <= polygon <= 5 else None
+
+
+def guarded(phase: str, callback, *, polygon: int | None = None):
+    """Attach sanitized phase context without exposing source exceptions."""
+    try:
+        return callback()
+    except Exception as exc:
+        raise PilotFailure(phase, exc, polygon) from None
+
+
 
 def frozen_report(path: Path) -> dict:
     matches = []
@@ -263,48 +292,76 @@ def screened(items: list[dict], anchor: date, first: date, last: date) -> dict:
 
 def run(data_dir: Path, archive: Path, session: requests.Session | None = None,
         as_of: date | None = None) -> dict:
-    frozen = frozen_report(archive)
-    events = checked_cohort(data_dir, frozen)
+    frozen = guarded("frozen_report", lambda: frozen_report(archive))
+    events = guarded("checked_cohort", lambda: checked_cohort(data_dir, frozen))
     today = as_of or datetime.now(timezone.utc).date()
     raw_client = session or requests.Session()
     raw_client.headers.update({"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json"})
     client = _PacedSession(raw_client)
-    catalogue = _catalogue_preflight(client, API_BASE.rstrip("/"))
+    catalogue = guarded(
+        "catalogue_preflight", lambda: _catalogue_preflight(client, API_BASE.rstrip("/")))
     advertised = catalogue.get("_search_links") or []
-    for method in ("GET", "POST"):
-        if not any(row.get("method") == method and row.get("_url") == STAC_SEARCH for row in advertised):
-            raise ValueError("required canonical STAC Search method not advertised")
+
+    def check_contract():
+        for method in ("GET", "POST"):
+            if not any(row.get("method") == method and row.get("_url") == STAC_SEARCH
+                       for row in advertised):
+                raise ValueError("required canonical STAC Search method not advertised")
+
+    guarded("catalogue_contract", check_contract)
     budget = {"count": 0}
     summaries = []
+
     for index, (event, original) in enumerate(zip(events, frozen["events"], strict=True), 1):
-        anchor = date.fromisoformat(event["provisional_anchor"])
-        eligible = [row for row in plan_windows(anchor, today) if row["status"] == "eligible"]
-        if not eligible:
-            raise ValueError("frozen event has no mature windows")
-        first = min(date.fromisoformat(row["start"]) for row in eligible)
-        last = max(date.fromisoformat(row["end"]) for row in eligible)
-        known_id = positive_parity(client, event["geometry"], original, budget)
-        scenes: dict[str, dict] = {}
-        pages = 0
-        parts = segments(first, last)
-        for low, high in parts:
-            found, page_count = fetch_segment(client, event["geometry"], low, high, budget)
-            pages += page_count
-            for identifier, item in found.items():
-                if identifier in scenes and scenes[identifier] != item:
-                    raise ValueError("conflicting item across segments")
-                scenes[identifier] = item
-            if len(scenes) > MAX_ITEMS_PER_EVENT:
-                raise ValueError("item inventory budget exceeded")
-        if known_id not in scenes:
-            raise ValueError("known positive-control item missing from complete inventory")
-        rows = []
-        for window in eligible:
-            result = screened(list(scenes.values()), anchor,
-                              date.fromisoformat(window["start"]),
-                              date.fromisoformat(window["end"]))
-            rows.append({"before_days": window["before_days"],
-                         "after_days": window["after_days"], **result})
+        def plan():
+            anchor = date.fromisoformat(event["provisional_anchor"])
+            eligible = [row for row in plan_windows(anchor, today) if row["status"] == "eligible"]
+            if not eligible:
+                raise ValueError("frozen event has no mature windows")
+            first = min(date.fromisoformat(row["start"]) for row in eligible)
+            last = max(date.fromisoformat(row["end"]) for row in eligible)
+            return anchor, eligible, first, last
+
+        anchor, eligible, first, last = guarded("window_plan", plan, polygon=index)
+        known_id = guarded(
+            "positive_parity",
+            lambda: positive_parity(client, event["geometry"], original, budget),
+            polygon=index)
+
+        def inventory():
+            scenes: dict[str, dict] = {}
+            pages = 0
+            parts = segments(first, last)
+            for low, high in parts:
+                found, page_count = fetch_segment(client, event["geometry"], low, high, budget)
+                pages += page_count
+                for identifier, item in found.items():
+                    if identifier in scenes and scenes[identifier] != item:
+                        raise ValueError("conflicting item across segments")
+                    scenes[identifier] = item
+                if len(scenes) > MAX_ITEMS_PER_EVENT:
+                    raise ValueError("item inventory budget exceeded")
+            return scenes, pages, parts
+
+        scenes, pages, parts = guarded("segment_inventory", inventory, polygon=index)
+
+        def check_complete():
+            if known_id not in scenes:
+                raise ValueError("known positive-control item missing from complete inventory")
+
+        guarded("inventory_completeness", check_complete, polygon=index)
+
+        def screen():
+            rows = []
+            for window in eligible:
+                result = screened(list(scenes.values()), anchor,
+                                  date.fromisoformat(window["start"]),
+                                  date.fromisoformat(window["end"]))
+                rows.append({"before_days": window["before_days"],
+                             "after_days": window["after_days"], **result})
+            return rows
+
+        rows = guarded("screen_windows", screen, polygon=index)
         summaries.append({
             "polygon": index, "anchor": anchor.isoformat(),
             "spatial_get_post_control": "matched",
@@ -335,15 +392,24 @@ def main() -> int:
     args = parser.parse_args()
     try:
         report = run(args.data_dir, args.frozen_archive)
-        with args.output.open("x", encoding="utf-8") as file:
-            json.dump(report, file, ensure_ascii=False, indent=2)
-            file.write("\n")
+        def write_complete():
+            with args.output.open("x", encoding="utf-8") as file:
+                json.dump(report, file, ensure_ascii=False, indent=2)
+                file.write("\n")
+        guarded("create_only_output", write_complete)
         print(json.dumps({"status": "complete", "events": len(report["events"]),
                           "mature_windows": report["mature_window_count"]}))
         return 0
     except Exception as exc:
         # Never log raw request URLs, event IDs, item IDs, coordinates or response bodies.
-        print(json.dumps({"status": "failed_closed", "error_type": type(exc).__name__}))
+        diagnostic = {
+            "status": "failed_closed",
+            "error_type": exc.error_type if isinstance(exc, PilotFailure) else type(exc).__name__,
+            "phase": exc.phase if isinstance(exc, PilotFailure) else "unclassified",
+        }
+        if isinstance(exc, PilotFailure) and exc.polygon is not None:
+            diagnostic["polygon_index"] = exc.polygon
+        print(json.dumps(diagnostic))
         return 2
 
 
