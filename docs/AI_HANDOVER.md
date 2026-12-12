@@ -1,4 +1,9 @@
 
+## 2026-12-12 — V2 runner context and capture policy
+
+PR #1352 merged at 85cbb3dc3e5f9176a49ab4e7bb896c686ea7e3b8; CI 49036590843, 49036590805, 49036590824 success. Separate PR adds offline runner-context validator and four tests, proposed [capture policy](SENTINEL_V2_CAPTURE_POLICY.md). No independent authentication or live workflow. Next: verify CI, implement bounded pagination with mocked transport and verify repository visibility/access before choosing raw-footprint storage. V1 unresolved, no live retry.
+
+
 ## 2026-12-12 — V2 offline integrity envelope
 
 PR #1351 merged at 1ab4d0523616e00c411f6e8973e18760a3172a4f; V2 CI 49036409172, snapshot 49036409119 and UI 49036409144 succeeded. New separate branch adds synthetic run metadata envelope, pinned historical digest, external digest comparison and local create-only writer with six tests. Caller-supplied run metadata is NOT authenticated provenance; no live capture or upload. Next: verify CI, bind trusted workflow context and verified cohort, implement bounded real pagination and restricted artifact policy. V1 unresolved and unchanged.
