@@ -1,3 +1,19 @@
+## 2026-12-12 – Alternativ reservleverans för avverkningslager identifierad
+
+Skogsstyrelsens officiella nedladdningssida (https://www.skogsstyrelsen.se/laddanergeodata, kontrollerad 2026-12-12) listar ZIP-nedladdningar, nationellt eller länsvis, för *Avverkningsanmälda områden* och *Utförda avverkningar*. Produktbeskrivningen för anmälningslagret anger EPSG:3006 (SWEREF99 TM) och att den aktiva kartprodukten visar giltiga anmälningar yngre än fem år som inte är avverkade. Skogsstyrelsens driftinformation (senast uppdaterad 2026-12-09) anger att vissa stormskadade områden kan felklassas som avverkade och därmed försvinna ur anmälningslagret men finnas i lagret Utförda avverkningar.
+
+Det utförda lagret är därför en möjlig kompletterande kontrollkälla, inte en ersättning för anmälningsarkivet och inte bevis för att en viss anmälan faktiskt har avverkats. De två lagren måste lagras separat och jämföras utan att ändra ursprunglig anmälningshistorik.
+
+**Ej verifierat ännu:** direkta ZIP-asset-URL:er, exakta filformat/schema, datumstämplar, storlek, nationell/länsvis leveransstruktur och produktens exakta villkor. Ingen ZIP har laddats ned och ingen ny reservkopia finns.
+
+Föreslagen första åtgärd är manuell nedladdning av aktuell nationell leverans för båda relevanta lagren, om direktlänkar och kompletthet kan verifieras. Spara original ZIP oförändrad med manifest, retrieval-tid, URL, byteantal och SHA-256. Utvärdera därefter en återkommande 1–3-veckorskadens. Det ska vara ett separat backupflöde, inte en del av den sex-timmars regionala monitoreringen.
+
+## 2026-12-12 – Azure-reader-baserad benchmarkworkflow tillagd på separat branch
+
+Branch `feat/azure-reader-national-harvest-benchmark-20261212` lägger till `.github/workflows/national-harvest-azure-reader-serving-benchmark.yml`. Workflowet använder befintlig OIDC-reader för att hämta de tre objekten i Azure-prefixet för snapshot `20261202T180727Z`, verifierar manifest, restore-rapport, 133 809 poster, canonical SHA-256 samt JSON-byteantal och SHA-256 innan befintlig benchmark körs. Endast aggregerad benchmarkrapport laddas upp med ett dygns retention. Inga Azure-skrivningar eller rådata-artifacts görs.
+
+PR-CI och manuell livekörning återstår. Åtta ogiltiga geometrier ska fortsatt blockera spatial benchmark; workflowet ändrar inte den grinden.
+
 ## 2026-12-12 – Resultat från read-only normaliseringsstudie av nationella geometrier
 
 Workflow [National harvest geometry normalization parity study #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48991639513) verifierade återställning av snapshot `20261202T180727Z`: 133 809 poster och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Körningen använde Shapely 2.2.0 och avslutades `completed/success`.
