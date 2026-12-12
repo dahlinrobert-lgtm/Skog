@@ -1,3 +1,7 @@
+## 2026-12-12 – Fastighetscentrerad MVP prioriterad
+
+Projektägaren har godkänt [fastighetscentrerad MVP](PROPERTY_FIRST_MVP_PRIORITY.md): aktiv fastighetssökning, gemensam geodataanalys, grannfastigheter och bevakning före avancerad provisionering. Nästa steg är kodbaserad inventering/gapmatris och isolerat E2E-test med syntetiska data. Control WebAuthn pausas efter PR #92; F-03–F-06 öppna, provisionering spärrad. Befintliga käll-, benchmark-, rättighets- och monitorgrindar kvarstår. Ingen molnändring.
+
 ## 2026-12-12 – Reproducerbar offline-screening för fryst fempolygonrapport
 
 Separat PR tillför `scripts/analyze_sentinel_pair_screen.py`, syntetiskt regressionstest och offline-CI. CLI kräver exakt dokumenterad JSON SHA-256, komplett metadata-only rapport, snapshot 20261202T180727Z och fem event; output create-only, endast datum, molnmetadata, räknare och itemhashar. Samma kvalitetsgränser som tidigare, UTC-datum inom ursprungsfönster, strikt före/efter och samma MGRS. CI och körning av ny kod mot originalartifact återstår. Nästa steg: verifiera reproduktion av 71 kombinationer/3 polygoner, därefter separat geografisk GET/POST-kontroll och längre förefönster för polygon 1/4. Ingen ny STAC, pixel, produktion eller cloud-write.
