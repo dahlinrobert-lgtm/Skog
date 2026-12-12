@@ -1,4 +1,6 @@
 """Offline property-first integration proof; not a customer API."""
+from shapely.errors import GEOSException
+
 from scripts.resolve_lantmateriet_property import resolve_connection
 from scripts.match_forest_events_to_cadastral_areas import (
     match_event_features, semantic_exclusion, TARGET_LAYER,
@@ -28,6 +30,10 @@ def search_property(connection, designation, parcels, layers, *,
         return {**result, "reason": "area_provenance_mismatch"}
     if any(semantic_exclusion(p) or p.get("exclusion_class") for p in selected):
         return {**result, "reason": "special_area_requires_review"}
+    if any(p.get("geometry") is None or p["geometry"].is_empty
+           or p["geometry"].geom_type != "Polygon" or not p["geometry"].is_valid
+           or p["geometry"].area <= 0 for p in selected):
+        return {**result, "reason": "invalid_parcel_geometry"}
     if set(layers) != {"planned", "completed"}:
         return {**result, "reason": "missing_layer"}
     result["reference"] = reference
@@ -47,14 +53,19 @@ def search_property(connection, designation, parcels, layers, *,
         if any(not isinstance(i, str) or not i for i in ids) or len(set(ids)) != len(ids):
             result["layers"][name] = {"status": "invalid_event_identity"}
             continue
-        report = match_event_features(events, selected, event_crs="EPSG:3006",
-                                      min_intersection_area_m2=0)
+        try:
+            report = match_event_features(events, selected, event_crs="EPSG:3006",
+                                          min_intersection_area_m2=0)
+        except (ValueError, TypeError, KeyError, GEOSException):
+            result["layers"][name] = {"status": "invalid_event_geometry"}
+            continue
         hits = []
         for row in report["results"]:
             if row["status"] == "matched":
                 area = row["area_distribution"]["property_shares"][0]["unique_intersection_area_m2"]
                 hits.append({"event_id": row["event_id"], "relation": "positive_area",
-                             "area_m2": area, "area_ha": area / 10000})
+                             "area_m2": area, "area_ha": area / 10000,
+                             "area_below_reporting_precision": area == 0})
             elif row["status"] == "boundary_touch_only":
                 hits.append({"event_id": row["event_id"], "relation": "boundary_touch",
                              "area_m2": 0, "area_ha": 0})
