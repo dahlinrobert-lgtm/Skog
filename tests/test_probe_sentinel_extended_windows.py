@@ -1,0 +1,98 @@
+"""Synthetic, network-free checks for the bounded geographic STAC pilot."""
+import unittest
+from datetime import date
+from unittest.mock import Mock, patch
+
+from scripts.probe_sentinel_extended_windows import (
+    COLLECTION, STAC_SEARCH, _get_url, _check_url, checked_cohort,
+    fetch_page, fetch_segment, positive_parity, query, screened, segments,
+)
+
+
+def polygon():
+    return {"type": "Polygon", "coordinates": [
+        [[18, 63], [18.1, 63], [18.1, 63.1], [18, 63.1], [18, 63]]
+    ]}
+
+
+def item(name, day, *, cloud=5.0, grid="MGRS-33WXP"):
+    return {"item_id": name, "acquired_at": f"{day}T10:00:00Z",
+            "spatial_coverage_status": "measured",
+            "event_polygon_coverage_percent": 100.0,
+            "cloud_cover_percent": cloud, "grid_code": grid}
+
+
+class ExtendedWindowsTests(unittest.TestCase):
+    def test_exact_30_day_segments_and_no_gaps(self):
+        parts = segments(date(2025, 1, 1), date(2025, 1, 31))
+        self.assertEqual(parts, [(date(2025, 1, 1), date(2025, 1, 30)),
+                                 (date(2025, 1, 31), date(2025, 1, 31))])
+        with self.assertRaises(ValueError):
+            segments(date(2025, 1, 2), date(2025, 1, 1))
+
+    def test_query_is_spatial_and_excludes_assets(self):
+        body = query(polygon(), date(2025, 1, 1), date(2025, 1, 30))
+        self.assertEqual(body["collections"], [COLLECTION])
+        self.assertEqual(body["fields"], {"exclude": ["assets", "links"]})
+        self.assertEqual(body["datetime"],
+                         "2025-01-01T00:00:00Z/2025-01-30T23:59:59.999999Z")
+        self.assertIn("intersects=", _get_url(body))
+        with self.assertRaises(ValueError):
+            _check_url("https://untrusted.invalid/v1/search")
+
+    def test_window_screen_requires_same_grid_and_quality(self):
+        source = [
+            item("before", "2025-01-01"),
+            item("after", "2025-01-20"),
+            item("wrong-grid", "2025-01-23", grid="MGRS-34WXP"),
+            item("cloudy", "2025-01-25", cloud=21),
+            item("anchor", "2025-01-10"),
+        ]
+        result = screened(source, date(2025, 1, 10), date(2025, 1, 1), date(2025, 1, 30))
+        self.assertEqual((result["before"], result["after"], result["pairs"]), (1, 2, 1))
+        self.assertNotIn("before", str(result))
+
+    def test_incomplete_pagination_fails_closed(self):
+        body = query(polygon(), date(2025, 1, 1), date(2025, 1, 30))
+        first = {"type": "FeatureCollection", "features": [],
+                 "links": [{"rel": "next", "href": STAC_SEARCH,
+                            "method": "POST", "body": body}]}
+        with patch("scripts.probe_sentinel_extended_windows.fetch_page", return_value=first):
+            with self.assertRaisesRegex(ValueError, "pagination cycle"):
+                fetch_segment(Mock(), polygon(), date(2025, 1, 1), date(2025, 1, 30), {"count": 0})
+
+    def test_get_post_positive_control_rejects_mismatch(self):
+        original = {"sentinel": {COLLECTION: {"items": [
+            {"item_id": "known", "acquired_at": "2025-01-02T10:00:00Z"}]}}}
+        matched = {"type": "FeatureCollection", "features": [
+            {"id": "known", "collection": COLLECTION}], "links": []}
+        missing = {"type": "FeatureCollection", "features": [], "links": []}
+        with patch("scripts.probe_sentinel_extended_windows.fetch_page",
+                   side_effect=[matched, missing]):
+            with self.assertRaisesRegex(ValueError, "parity failed"):
+                positive_parity(Mock(), polygon(), original, {"count": 0})
+        with patch("scripts.probe_sentinel_extended_windows.fetch_page",
+                   side_effect=[matched, matched]):
+            self.assertEqual(positive_parity(Mock(), polygon(), original, {"count": 0}), "known")
+
+    def test_invalid_cohort_snapshot_rejected_before_stac(self):
+        frozen = {"source_snapshot_id": "20261202T180727Z",
+                  "source_state_sha256": "expected", "events": []}
+        with patch("scripts.probe_sentinel_extended_windows.prepare_events",
+                   return_value={"source_snapshot_id": "other", "source_state_sha256": "expected"}):
+            with self.assertRaisesRegex(ValueError, "archive head differs"):
+                checked_cohort(Mock(), frozen)
+
+    def test_fetch_page_requires_feature_collection_and_fails_redirect(self):
+        response = Mock(is_redirect=False)
+        response.json.return_value = {"type": "FeatureCollection", "features": [], "links": []}
+        with patch("scripts.probe_sentinel_extended_windows.request_with_retry", return_value=response):
+            self.assertEqual(fetch_page(Mock(), "POST", STAC_SEARCH, {}, {"count": 0})["features"], [])
+        response.is_redirect = True
+        with patch("scripts.probe_sentinel_extended_windows.request_with_retry", return_value=response):
+            with self.assertRaisesRegex(ValueError, "redirect"):
+                fetch_page(Mock(), "POST", STAC_SEARCH, {}, {"count": 0})
+
+
+if __name__ == "__main__":
+    unittest.main()
