@@ -125,13 +125,22 @@ jobs:
             --prefix "$PREFIX/" \
             --auth-mode login \
             --query '[].name' \
-            --output tsv)"
-          if [[ -n "$EXISTING" ]]; then
-            echo "FAIL: destination prefix already contains blobs; refusing to overwrite or append."
-            printf '%s\n' "$EXISTING"
+            --output tsv | sort)"
+          EXPECTED="$(printf '%s\\n' \
+            "$PREFIX/national-harvest.json" \
+            "$PREFIX/restore-report.json" \
+            "$PREFIX/export-manifest.json" | sort)"
+          if [[ -z "$EXISTING" ]]; then
+            echo "upload_needed=true" >> "$GITHUB_OUTPUT"
+            echo "PASS: private container, expected one-day unlocked policy, and empty destination prefix."
+          elif [[ "$EXISTING" == "$EXPECTED" ]]; then
+            echo "upload_needed=false" >> "$GITHUB_OUTPUT"
+            echo "PASS: exactly the three expected blobs already exist; skip writes and perform reader-only verification."
+          else
+            echo "FAIL: destination prefix contains a partial or unexpected blob set; refusing writes and cleanup."
+            printf 'Existing:\\n%s\\nExpected:\\n%s\\n' "$EXISTING" "$EXPECTED"
             exit 1
           fi
-          echo "PASS: private container, expected one-day unlocked policy, and empty create-only prefix."
 
       - name: Upload export, manifest, and restore report with create-only semantics
         shell: bash
@@ -210,9 +219,14 @@ jobs:
           if report.get("record_count") != manifest["record_count"] or report.get("canonical_sha256") != manifest["canonical_sha256"]:
               raise SystemExit("FAIL: Azure restore report differs from export manifest")
           data = json.loads(export_path.read_text(encoding="utf-8"))
-          features = data.get("features") if isinstance(data, dict) else None
+          source_layer = data.get("cutting_notifications") if isinstance(data, dict) else None
+          features = source_layer.get("features") if isinstance(source_layer, dict) else None
           if not isinstance(features, list) or len(features) != manifest["record_count"]:
-              raise SystemExit("FAIL: Azure JSON feature count differs from manifest")
+              actual = len(features) if isinstance(features, list) else "missing"
+              raise SystemExit(
+                  f"FAIL: Azure nested cutting_notifications.features count differs from manifest "
+                  f"(actual={actual}, expected={manifest['record_count']})"
+              )
           print(json.dumps({
               "status": "verified",
               "record_count": len(features),
