@@ -224,6 +224,16 @@ def positive_parity(session: requests.Session, geometry: dict, original_event: d
     b = {item["id"] for item in get["features"]}
     if not a or a != b or known["item_id"] not in a:
         raise ValueError("spatial GET/POST positive-control parity failed")
+    expected_geometry = known.get("geometry_sha256")
+    if not isinstance(expected_geometry, str) or not expected_geometry:
+        raise ValueError("missing frozen scene footprint digest")
+    expected_time = utc_datetime({"properties": {"datetime": known["acquired_at"]}})
+    for payload in (get, post):
+        hit = next(item for item in payload["features"] if item["id"] == known["item_id"])
+        if (utc_datetime(hit) != expected_time or
+                not isinstance(hit.get("geometry"), dict) or
+                canonical_sha256(hit["geometry"]) != expected_geometry):
+            raise ValueError("spatial positive-control footprint or acquisition mismatch")
     return known["item_id"]
 
 
