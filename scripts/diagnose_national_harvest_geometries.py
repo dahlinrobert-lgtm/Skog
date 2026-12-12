@@ -78,7 +78,6 @@ def diagnose(export_path: str | Path, *, expected_records: int = EXPECTED_RECORD
             "polygon_component_count": polygons,
             "interior_ring_count": holes,
             "coordinate_count": coordinate_count,
-            "area_source_units_squared": round(float(geom.area), 6),
         }
         invalid.append(row)
         reason_counts[category] += 1
