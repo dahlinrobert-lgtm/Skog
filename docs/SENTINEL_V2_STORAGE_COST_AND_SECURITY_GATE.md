@@ -1,0 +1,59 @@
+# Sentinel V2 – separat Azure-lagring: kostnads- och säkerhetsgrind
+
+**Datum:** 2026-12-13. **Status:** planeringsmodell, inte priskvotering eller provisioneringsgodkännande.
+
+## Verifierad utgångspunkt
+- PR #1361 är mergad i Skog `main` (merge-SHA `8012ae33e7f736fc4687fa277cf1e7a128d6390b`).
+- Befintliga `stskogkolldata` har bred kontoärvd Blob Data Contributor för aktiva `skogskoll-github-actions`, enligt dokumenterad begränsad Azure CLI-inventering. Ett separat container i samma konto löser inte isoleringen.
+- Control-repot `skog-infrastructure-control` anger F-03 (oberoende godkännandemyndighet) och F-04 (broker-ägd skyddad policy) som öppna. Dess runner-provisionerare gäller syntetisk VM, **inte** Sentinel-lagring. Ingen befintlig runner-gate får tas som automatisk lagringsauktorisation.
+- Budgetlogg 2026-12-10: `Skogskoll-budget` 200 SEK/månad; notifieringar 50/75/90 %, **ingen hård kostnadsgräns**. Budgeten omfattar annan möjlig Azure-användning.
+
+## Föreslagen jämförelsematris (ingen resurs skapad)
+| Dimension | Pilotkandidat | Alternativ eller spärr |
+|---|---|---|
+| Region | Sweden Central (`swedencentral`) | Verifiera faktisk regiontillgänglighet och regelefterlevnad |
+| Konto | Separat general-purpose v2 Block Blob-konto | Inget nytt container i `stskogkolldata` |
+| Redundans | LRS för billig syntetisk pilot | ZRS endast efter pris-/resiliensbeslut; LRS är inte geografisk backup |
+| Tier | Hot för omedelbar syntetisk readback | Cool/Cold först efter faktisk åtkomst- och retentionmodell, med retrieval/minimitid |
+| Nät | Ingen anonym åtkomst; Shared Key av; HTTPS/TLS 1.2+; default deny om korrekt privat åtkomst kan verifieras | Nätverksdesign, GitHub-hosted egress, privat endpoint/DNS och kostnad är öppna |
+| RBAC | Separat OIDC writer och oberoende reader på minsta möjliga container-scope | Konto-, RG- och abonnemangsärvda roller måste kontrolleras; ingen återanvändning av bred SP |
+| Säkerhet | Immutable run-ID/manifest/digests, create-only och readback; logga inga råa footprints offentligt | Kontrollerad soft delete/versioning/retention och audit-policy krävs |
+
+## Parametriserad månadskalkyl
+Låt `G` = genomsnittlig fakturerad GiB under månaden (även versioner, borttagna men återställbara blobs, metadata/overhead), `W` = skrivtransaktioner, `R` = lästransaktioner, `D` = uthämtade GiB från avgiftsbelagd tier, `E` = utgående GiB och `M` = ytterligare monitorerings-/nätverkskostnad. Låt aktuella priser från **Microsoft Azure Retail Prices API** för `swedencentral`, rätt `Hot/Cool` och `LRS/ZRS` vara `pG` (per GiB-månad), `pW` och `pR` (per specificerat antal transaktioner), `pD`, `pE`. Räkna först i prislistans valuta:
+```
+monthly = G*pG + ceil(W/batchW)*pW + ceil(R/batchR)*pR + D*pD + E*pE + M
+```
+Normalisera **faktureringsenheter** enligt respektive mätare; avrundning i formeln är en konservativ budgetmodell, inte ett påstående om Azures faktiska avrundning. SEK-belopp kräver dokumenterad valutakurs, skatteantagande och eventuell avtalsrabatt. Det går inte att ge en verifierad SEK-total utan aktuella individuella mätarpriser.
+
+### Dimensioneringsfall att fylla med uppmätta data
+| Scenario | Genomsnittlig lagring | Skrivningar | Läsningar | Ytterligare kostnader |
+|---|---:|---:|---:|---|
+| Syntetisk verifiering | 0,1 GiB (antagande) | 100 (antagande) | 100 (antagande) | egress/nät/diagnostik utreds |
+| Begränsad V2 metadata | 1 GiB (antagande) | 1 000 (antagande) | 1 000 (antagande) | egress/nät/diagnostik utreds |
+| Tillväxttest | 10 GiB (antagande) | 10 000 (antagande) | 10 000 (antagande) | versioner/soft delete, egress, nät utreds |
+
+**Dessa värden är illustrativa kapacitetsantaganden, inte observerad Sentinel-datamängd eller kostnad.** Jämför faktisk uppskattning mot hela återstående 200 SEK/månad och lägg till säkerhetsmarginal.
+
+## Exakt priskontroll före beslut
+1. Hämta alla relevanta Storage-mätare från [Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices) med `armRegionName eq 'swedencentral'` och `priceType eq 'Consumption'`; filtrera produkt/SKU/tier/redundans och dokumentera mätarnamn, enhet, `retailPrice`, valuta, `effectiveStartDate`, tidpunkt och länk.
+2. Beräkna kapacitet, transaktioner, retrieval, egress, soft-delete/versioner, loggning och eventuellt Private Endpoint/DNS. Kontrollera kostnaden för oavsiktligt kvarlämnade resurser.
+3. Läs nuvarande budget/återstående konsumtion i Azure read-only och besluta om explicit **separat kostnadstak för piloten** och avvecklingsplan. Budgetlarm ersätter inte avveckling.
+4. Kontrollera faktiskt ärvda RBAC-tilldelningar på nytt separat konto (när det existerar), särskilt abonnemangs-/RG-scope, med effektiva data-plane-rättigheter. Isolering är inte verifierad i förväg.
+5. Ta fram en ny strikt allowlist för Sentinel storage i oberoende broker/policy. F-03/F-04 samt no-cloud proofs måste vara godkända innan någon skrivande Azure-identitet får verkställighet.
+6. Begär därefter separat uttryckligt användargodkännande för kostnad och exakt provisioneringsåtgärd. Ingen automatisk skapandeåtgärd följer av denna PR.
+
+## Säkerhetsgrind (fail closed)
+- **BLOCKED:** Azure storage account, container, OIDC-federation, nya RBAC-roller, nätändringar och riktiga STAC-anrop.
+- **Tillåtet nu:** read-only revision, priskalkyl och syntetiska offline-tester.
+- **Framtida bevis:** endast godkänd provisionering, två separata OIDC-roller, create-only syntetisk uppladdning, oberoende readback med exakt digest och rättighetsnegativa tester kan föra grinden vidare.
+- Sentinel V1-historisk footprintparitet är fortfarande olöst; V2 får en separat versionsbunden baslinje och får inte tyst tolka den som historisk validering.
+
+## Granskade källor
+- `Skog/docs/AI_HANDOVER.md`, `Skog/docs/STORAGE_INVENTORY.md`, PR #1361.
+- `skog-infrastructure-control/docs/AZURE_INVENTORY_AND_COST_LOG.md`.
+- `skog-infrastructure-control/docs/AZURE_INDEPENDENT_PROVISIONING_APPROVAL_DESIGN.md`.
+- `skog-infrastructure-control/docs/APPROVAL_TRUST_BOUNDARY_F02_F04.md`.
+- Microsoft Azure [kostnadsmodell för Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/blob-storage-estimate-costs) och [Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices).
+
+**Nästa arbetssteg:** verifiera reala aktuella prismätare och motsvarande kostnadsintervall; komplettera separat no-cloud Sentinel-storage policy/approval-design. Fortsatt ingen live provisionering.
