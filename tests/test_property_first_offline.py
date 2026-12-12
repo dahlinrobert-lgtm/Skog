@@ -3,7 +3,7 @@ import unittest
 
 from shapely.geometry import Polygon
 
-from scripts.property_first_offline import search_property, find_property_neighbors, search_property_surroundings, selection_v1, search_selection_v1
+from scripts.property_first_offline import search_property, find_property_neighbors, search_property_surroundings, selection_v1, search_selection_v1, build_watch_v1, evaluate_watch_search_v1
 from scripts.resolve_lantmateriet_property import LAYERS, REPRESENTATION_FIELDS
 from tests.test_match_forest_events_to_cadastral_areas import parcel, polygon, event
 
@@ -214,6 +214,57 @@ class PropertyFirstOfflineTests(unittest.TestCase):
         r = self.selected(selection_v1("buffer", 500))
         self.assertEqual(r["status"], "partial")
         self.assertEqual(r["layers"]["planned"], {"status": "rights_blocked"})
+
+    def watch(self, result=None, **options):
+        return build_watch_v1(
+            self.selected(selection_v1("buffer", 100)) if result is None else result,
+            owner_id="owner-a", watch_id="watch-a", geometry_version="a" * 64,
+            **options)
+
+    def test_watch_deterministic_and_pending(self):
+        a = self.watch(layer_names=("planned", "completed"))
+        b = self.watch(layer_names=("completed", "planned"))
+        self.assertEqual(a, b)
+        self.assertEqual(a["baseline_status"], "pending")
+        self.assertFalse(a["customer_publication"])
+
+    def test_watch_compatible_search_silent(self):
+        r = self.selected(selection_v1("buffer", 100))
+        w = self.watch(r)
+        check = evaluate_watch_search_v1(w, r, owner_id="owner-a",
+                                         geometry_version="a" * 64)
+        self.assertTrue(check["eligible"])
+        self.assertEqual(check["events"], [])
+        self.assertEqual(check["status"], "awaiting_snapshot_validation")
+
+    def test_watch_owner_and_geometry_mismatch(self):
+        r = self.selected(selection_v1("buffer", 100))
+        w = self.watch(r)
+        self.assertEqual(evaluate_watch_search_v1(
+            w, r, owner_id="owner-b", geometry_version="a" * 64)["reason"],
+            "owner_mismatch")
+        self.assertEqual(evaluate_watch_search_v1(
+            w, r, owner_id="owner-a", geometry_version="b" * 64)["reason"],
+            "geometry_version_changed")
+
+    def test_watch_selection_change(self):
+        w = self.watch()
+        r = self.selected(selection_v1("buffer", 200))
+        self.assertEqual(evaluate_watch_search_v1(
+            w, r, owner_id="owner-a", geometry_version="a" * 64)["reason"],
+            "definition_mismatch")
+
+    def test_watch_partial_search_rejected(self):
+        self.layers["planned"]["status"] = "partial"
+        with self.assertRaises(ValueError):
+            self.watch()
+
+    def test_watch_tampered_digest(self):
+        r = self.selected(selection_v1("buffer", 100))
+        w = self.watch(r)
+        w["definition_sha256"] = "0" * 64
+        self.assertFalse(evaluate_watch_search_v1(
+            w, r, owner_id="owner-a", geometry_version="a" * 64)["eligible"])
 
 
 class PropertyNeighborTests(unittest.TestCase):
