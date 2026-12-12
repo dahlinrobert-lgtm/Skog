@@ -23,6 +23,7 @@ test("only complete snapshots with identical scope and versions are comparable",
 test("first complete baseline is silent", () => {
   const result = buildFeedEvents({ previousSnapshot: null, currentSnapshot: current, currentRecords: [{ source_id: "A", content_hash: "h1" }] });
   assert.equal(result.baseline, true);
+  assert.equal(result.eligible, true);
   assert.deepEqual(result.events, []);
 });
 
@@ -60,7 +61,55 @@ test("absence from current snapshot never creates a removal event", () => {
   assert.deepEqual(result.events, []);
 });
 
-test("missing record IDs or hashes are ignored rather than assigned invented identities", () => {
-  const result = buildFeedEvents({ previousSnapshot: previous, currentSnapshot: current, currentRecords: [{ content_hash: "h" }, { source_id: "id" }] });
+test("missing record IDs or hashes block comparison", () => {
+  const result = buildFeedEvents({ previousSnapshot: previous, currentSnapshot: current, previousRecords: [], currentRecords: [{ content_hash: "h" }, { source_id: "id" }] });
+  assert.equal(result.eligible, false);
   assert.deepEqual(result.events, []);
+});
+
+
+test("baseline requires metadata, rights and explicit records", () => {
+  for (const patch of [{ snapshot_id: "" }, { captured_at: "invalid" },
+    { status: "partial" }, { customer_visibility: "pending" }, { rights_evidence_ref: "" }]) {
+    const r = buildFeedEvents({ previousSnapshot: null, currentSnapshot: { ...current, ...patch }, currentRecords: [] });
+    assert.equal(r.eligible, false);
+    assert.deepEqual(r.events, []);
+  }
+  assert.equal(buildFeedEvents({ previousSnapshot: null, currentSnapshot: current }).eligible, false);
+  assert.equal(buildFeedEvents({ previousSnapshot: null, currentSnapshot: current, currentRecords: [] }).eligible, true);
+});
+
+test("duplicates block baseline and either side of comparison", () => {
+  const duplicate = [{ source_id: "A", content_hash: "h" }, { source_id: "A", content_hash: "h" }];
+  for (const args of [
+    { previousSnapshot: null, currentRecords: duplicate },
+    { previousSnapshot: previous, previousRecords: duplicate, currentRecords: [] },
+    { previousSnapshot: previous, previousRecords: [], currentRecords: duplicate }
+  ]) {
+    const r = buildFeedEvents({ currentSnapshot: current, ...args });
+    assert.equal(r.eligible, false);
+    assert.deepEqual(r.events, []);
+  }
+});
+
+test("missing previous records or previous rights block comparison", () => {
+  for (const args of [
+    { previousSnapshot: previous },
+    { previousSnapshot: { ...previous, customer_visibility: "pending" }, previousRecords: [] },
+    { previousSnapshot: undefined, previousRecords: [] }
+  ]) {
+    const r = buildFeedEvents({ currentSnapshot: current, currentRecords: [], ...args });
+    assert.equal(r.eligible, false);
+    assert.deepEqual(r.events, []);
+  }
+});
+
+test("partial intermediate run cannot produce events; caller retains complete baseline", () => {
+  const records = [{ source_id: "A", content_hash: "h" }];
+  const failed = buildFeedEvents({ previousSnapshot: previous, currentSnapshot: { ...current, status: "partial" }, previousRecords: records, currentRecords: [] });
+  assert.equal(failed.eligible, false);
+  const later = { ...current, snapshot_id: "snap-3", run_id: "run-3", captured_at: "2026-11-22T10:00:00Z" };
+  const recovered = buildFeedEvents({ previousSnapshot: previous, currentSnapshot: later, previousRecords: records, currentRecords: [...records, { source_id: "B", content_hash: "new" }] });
+  assert.equal(recovered.eligible, true);
+  assert.deepEqual(recovered.events.map(e => e.source_id), ["B"]);
 });
