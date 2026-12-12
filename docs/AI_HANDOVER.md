@@ -1,3 +1,15 @@
+## 2026-12-12 – Arkitekturgranskning av framtida nationell tjänsteläsare
+
+PR [#1288](https://github.com/dahlinrobert-lgtm/Skog/pull/1288) är mergad. Den privata Azure-analyskopian av snapshot `20261202T180727Z` är verifierad med separat GitHub OIDC-reader och byte-for-byte-readback av JSON, manifest och restore-rapport. Se [Copy national harvest analysis export to Azure #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766).
+
+En separat dokumentbaserad arkitektur-/säkerhetsgranskning har lagts till i [NATIONAL_HARVEST_SERVICE_READER_SECURITY_REVIEW.md](NATIONAL_HARVEST_SERVICE_READER_SECURITY_REVIEW.md). Slutsats: GitHub Actions-reader är en CI-/auditidentitet, inte automatiskt en produktionsidentitet. En framtida tjänst ska ha separat managed identity/OIDC, minsta möjliga läsbehörighet, server-side kund-/fastighetskontroll och helst ett separat curated serving-lager. Container-scope Storage Blob Data Reader kan läsa hela containern; prefixisolering är inte automatiskt uppnådd. Dataskydd/indirekt identifiering, runtime-nätverk och kundvisning är fortsatt öppna grindar.
+
+Dokumentationsgranskningen har också identifierat äldre motstridiga statusrader i lagrings- och rättighetsdokumentationen. De korrigeras i samma dokumentationsbranch. Ingen Azure-resurs, RBAC, nätverksregel, monitor, historik eller kundfunktion har ändrats.
+
+**Nästa steg:** granska PR för arkitektur- och dokumentationskorrigeringarna. Efter merge: inventera vilken faktisk Skogskoll-runtime som ska läsa materialet och besluta om curated serving-lager behövs innan någon runtime-identitet skapas.
+
+---
+
 ## 2026-12-12 – Nationell analyskopia i privat Azure verifierad
 
 Manuellt workflow [Copy national harvest analysis export to Azure #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766) avslutades `completed/success` på `main`, commit `78a9d6831a40c8caa288261373387741ed05531d` (PR #1287). Jobbloggen verifierar:
