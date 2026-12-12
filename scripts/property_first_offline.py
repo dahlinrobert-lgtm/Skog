@@ -1,4 +1,8 @@
 """Offline property-first integration proof; not a customer API."""
+import math
+from collections import defaultdict
+
+from shapely.ops import unary_union
 from shapely.errors import GEOSException
 
 from scripts.resolve_lantmateriet_property import resolve_connection
@@ -73,3 +77,58 @@ def search_property(connection, designation, parcels, layers, *,
     result["status"] = ("complete" if all(l["status"] == "complete"
                         for l in result["layers"].values()) else "partial")
     return result
+
+
+def find_property_neighbors(reference, parcels, *, scope_complete, crs, distance_m):
+    """Synthetic complete-scope proof, not legal boundary determination."""
+    blocked = {"status": "blocked", "customer_publication": False}
+    if scope_complete is not True:
+        return {**blocked, "reason": "incomplete_scope"}
+    if crs != "EPSG:3006":
+        return {**blocked, "reason": "unsupported_crs"}
+    if (isinstance(distance_m, bool) or not isinstance(distance_m, (int, float))
+            or not math.isfinite(distance_m) or distance_m < 0):
+        return {**blocked, "reason": "invalid_distance"}
+    groups = defaultdict(list)
+    seen = set()
+    for p in parcels:
+        if semantic_exclusion(p) or p.get("exclusion_class"):
+            return {**blocked, "reason": "special_area_requires_review"}
+        g = p.get("geometry")
+        if (g is None or g.is_empty or g.geom_type != "Polygon"
+                or not g.is_valid or g.area <= 0):
+            return {**blocked, "reason": "invalid_parcel_geometry"}
+        try:
+            source = p["source"]
+            key = tuple(source[k] for k in ("package_municipality_code",
+                                           "archive_sha256", "layer", "fid"))
+        except KeyError:
+            return {**blocked, "reason": "missing_provenance"}
+        if key in seen or source["layer"] != TARGET_LAYER:
+            return {**blocked, "reason": "invalid_provenance"}
+        seen.add(key)
+        groups[p["registerenhetsreferens"]].append(g)
+    if reference not in groups:
+        return {**blocked, "reason": "reference_not_found"}
+    try:
+        target = unary_union(groups[reference])
+        hits = []
+        for ref, geometries in sorted(groups.items()):
+            if ref == reference:
+                continue
+            other = unary_union(geometries)
+            distance = target.distance(other)
+            if distance > distance_m:
+                continue
+            shared = target.boundary.intersection(other.boundary).length
+            overlap = target.intersection(other).area
+            relation = ("overlap_review" if overlap > 0 else
+                        "shared_boundary" if shared > 0 else
+                        "point_contact" if target.touches(other) else "nearby")
+            hits.append({"reference": ref, "relation": relation,
+                         "distance_m": distance, "shared_boundary_m": shared,
+                         "overlap_m2": overlap})
+    except GEOSException:
+        return {**blocked, "reason": "geometry_operation_failed"}
+    return {"status": "complete", "customer_publication": False,
+            "reference": reference, "distance_m": distance_m, "hits": hits}
