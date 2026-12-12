@@ -1,4 +1,9 @@
 
+## 2026-12-13 — V2 frozen cohort preparation
+
+PR #1355 merged 1a35840d114cb01a4c8a0689333f8628ca78d38d; CI 49037509211, 49037509133, 49037509214 success. New branch reuses frozen_report and checked_cohort, prepares exactly five original event geometries and known scene controls, checks event digest and historical scene digest presence, adds five mocked tests. No network or persistence. Next: verify CI, run actual frozen archive preparation offline, integrate V2 control and provenance with restricted storage gate. Provider pagination compatibility remains unverified. V1 unresolved.
+
+
 ## 2026-12-12 — V2 continuation scope
 
 PR #1354 merged 2ab368b9d81a1bf8476c6e063df75c00cddfd6c1; CI 49037204058, 49037203997, 49037204017 success. Existing retry transport disables redirects. New PR conservatively requires explicit unchanged GET/POST query scope, rejects opaque cursor-only continuations and unexpected fields; two additional synthetic tests. Actual provider continuation format unverified. Next: verify CI, review real provider compatibility before live capture, bind frozen cohort and verify restricted storage. No live calls or V1 changes.
