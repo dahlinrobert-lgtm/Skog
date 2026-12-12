@@ -1,3 +1,13 @@
+## 2026-12-12 – Skogsstyrelsens avverkningsanmälningar: CC0-granskning och Azure-grind
+
+Den officiella geodatavillkorssidan anger CC0 1.0 som standard för Skogsstyrelsens producerade geodata om inget annat anges (sidan senast uppdaterad 2026-12-10). Den specifika produktbeskrivningen för **Yttre gränser för avverkningsanmälda områden** (2025-03-26) och aktuell ArcGIS MapServer-metadata visar ingen produktspecifik licensavvikelse. Licensgrinden för privat Azure-kopiering, historiskt bevarande och kommersiell återanvändning bedöms därför som godkänd enligt CC0.
+
+Produktens publicerade fältlista innehåller inga namn eller personnummer, men geometri och ärendebeteckning kan vara indirekt identifierande. Dataskydd/indirekt identifiering och kundvisning hålls därför separata. Produktens aktiva vy är begränsad till anmälningar yngre än fem år och inte avverkade; Skogskolls snapshots är egna daterade observationer, inte ett officiellt historiskt register.
+
+Detaljer, källor och avgränsningar finns i [rights-and-restrictions-matrix.md](rights-and-restrictions-matrix.md). En privat Azure-kopia har ännu inte laddats upp. Nästa steg är ett manuellt, create-only exportflöde till den befintliga privata containern med oberoende reader-readback, SHA-256, postantal och restore-kontroll. Ingen Git-historik eller originalfil tas bort.
+
+---
+
 # Komplettering 2026-12-12 – nationell analyskopia i OneDrive
 
 En engångskopia av den fullständigt återställda nationella avverkningsdatan har lagts i OneDrive som manuell analys-/överföringskopia. Den är inte en automatiserad synkronisering, produktionskälla eller ersättning för GitHub-arkivet.
@@ -387,9 +397,9 @@ PR [#604](https://github.com/dahlinrobert-lgtm/Skog/pull/604) mergades 2026-11-2
 
 | ID | Innehåll | Plattform | Plats | Status | Kommentar |
 |---|---|---|---|---|---|
-| GH-17 | Skogsstyrelsen – nationella avverkningsanmälningar | GitHub | `dahlinrobert-lgtm/Skog/data/national/` | Bekräftad, storleksrisk | Efter PR #733 finns `latest.json.gz` (104 609 986 byte) och daterade snapshots 20261024 (99 824 572 byte), 20261101 (96 754 321 byte) och 20261128 (104 609 996 byte). Nuvarande filer omfattar cirka 387 MiB. GitHub varnade för filer över 50 MiB; båda senaste filerna ligger cirka 242 KiB under hård gräns 100 MiB. GitHub API rapporterade repo-storlek 671 115 KB vid inventeringen. Git-historiken kan innehålla ytterligare versioner av den ändrade latest-filen. Azure-arkiv för denna källa är inte etablerat/verifierat. |
+| GH-17 | Skogsstyrelsen – nationella avverkningsanmälningar | GitHub | `dahlinrobert-lgtm/Skog/data/national/` | Bekräftad, storleksrisk | Efter PR #733 finns `latest.json.gz` (104 609 986 byte) och daterade snapshots 20261024 (99 824 572 byte), 20261101 (96 754 321 byte) och 20261128 (104 609 996 byte). Nuvarande filer omfattar cirka 387 MiB. GitHub varnade för filer över 50 MiB; båda senaste filerna ligger cirka 242 KiB under hård gräns 100 MiB. GitHub API rapporterade repo-storlek 671 115 KB vid inventeringen. Git-historiken kan innehålla ytterligare versioner av den ändrade latest-filen. Den dedikerade privata Azure-containern `skogsstyrelsen-national-harvest`, containeravgränsad OIDC-reader/writer och syntetisk WORM-/restore-kedja är etablerade och verifierade. Riktig nationell payload är ännu inte uppladdad; produktspecifik CC0-granskning 2026-12-12 bedömer licensgrinden som godkänd, medan dataskydd/kundvisning hålls separat. |
 
-**Bedömning och åtgärd:** GH-17 är en befintlig lagringsplats som behöver migreringsplan, inte en plats som ska raderas omedelbart. Målbilden i avsnitt 1 är Azure Blob Storage för stora/historiska snapshots och GitHub för kod samt små manifest/pekare. Före flytt ska en särskild container och minsta nödvändiga RBAC verifieras, därefter immutable upload, SHA-256/byte count, readback-audit och restore-test genomföras. Den befintliga gemensamma identiteten `skogskoll-github-actions` har bred Storage Account-scope och ska inte återanvändas/ändras utan separat konsekvensanalys. Behåll alla befintliga Git-filer och historik tills Azure-arkivet är verifierat och övergången godkänd. Rättigheter till historisk lagring och kundvisning är separata bedömningar.
+**Bedömning och åtgärd:** GH-17 är en befintlig lagringsplats som behöver migreringsplan, inte en plats som ska raderas omedelbart. Målbilden i avsnitt 1 är Azure Blob Storage för stora/historiska snapshots och GitHub för kod samt små manifest/pekare. Före payloadflytt ska den befintliga containerns aktuella policy/inventering och separata writer-/reader-RBAC läsas av. Därefter ska en manuell, create-only upload följas av oberoende reader-readback, SHA-256/byte count, manifest-/postantal-audit och restore-test. En-dagars olåst WORM är inte ett permanent retentionbeslut. Den befintliga gemensamma identiteten `skogskoll-github-actions` har bred Storage Account-scope och ska inte återanvändas/ändras utan separat konsekvensanalys. Behåll alla befintliga Git-filer och historik tills Azure-arkivet är verifierat och övergången godkänd. Rättigheter till historisk lagring och kundvisning är separata bedömningar.
 
 | Datum | Ändring | Underlag |
 |---|---|---|

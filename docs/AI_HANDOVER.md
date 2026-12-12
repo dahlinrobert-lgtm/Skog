@@ -1,3 +1,13 @@
+## 2026-12-12 – Skogsstyrelsens avverkningsanmälningar: CC0-granskning och Azure-grind
+
+Den officiella geodatavillkorssidan anger CC0 1.0 som standard för Skogsstyrelsens producerade geodata om inget annat anges (sidan senast uppdaterad 2026-12-10). Den specifika produktbeskrivningen för **Yttre gränser för avverkningsanmälda områden** (2025-03-26) och aktuell ArcGIS MapServer-metadata visar ingen produktspecifik licensavvikelse. Licensgrinden för privat Azure-kopiering, historiskt bevarande och kommersiell återanvändning bedöms därför som godkänd enligt CC0.
+
+Produktens publicerade fältlista innehåller inga namn eller personnummer, men geometri och ärendebeteckning kan vara indirekt identifierande. Dataskydd/indirekt identifiering och kundvisning hålls därför separata. Produktens aktiva vy är begränsad till anmälningar yngre än fem år och inte avverkade; Skogskolls snapshots är egna daterade observationer, inte ett officiellt historiskt register.
+
+Detaljer, källor och avgränsningar finns i [rights-and-restrictions-matrix.md](rights-and-restrictions-matrix.md). En privat Azure-kopia har ännu inte laddats upp. Nästa steg är ett manuellt, create-only exportflöde till den befintliga privata containern med oberoende reader-readback, SHA-256, postantal och restore-kontroll. Ingen Git-historik eller originalfil tas bort.
+
+---
+
 ## 2026-12-12 – Nationell analyskopia i OneDrive verifierad; Azure rekommenderas för automatiserad läsning
 
 PR [#1284](https://github.com/dahlinrobert-lgtm/Skog/pull/1284) är mergad i commit [69bcc03c](https://github.com/dahlinrobert-lgtm/Skog/commit/69bcc03c235bc2790a4c31ac11f6e36d139c5177). Manuell exportkörning [Prepare national harvest analysis export #48894190150](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48894190150) avslutades `completed/success`; samtliga exportsteg passerade.
