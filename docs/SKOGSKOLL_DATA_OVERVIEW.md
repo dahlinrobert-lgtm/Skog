@@ -1,3 +1,15 @@
+## 2026-12-12 – Nationell avverkningsanalys: privat Azure-kopia verifierad
+
+Körning [Copy national harvest analysis export to Azure #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766) avslutades `completed/success` på main commit `78a9d6831a40c8caa288261373387741ed05531d`.
+
+Kopian innehåller den fullständigt återställda analysrepresentationen av källsnapshot `20261202T180727Z` (captured `2026-12-02T18:07:27.261546Z`), inte en ny liveobservation. Verifierat: `record_count=133809`, `status=verified`, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`; JSON 319 998 857 byte med SHA-256 `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2`. Antalet features i `cutting_notifications.features` matchade manifestet.
+
+Oberoende reader-readback verifierade byte-for-byte för alla tre objekten (JSON, exportmanifest och restore-rapport). Destinationen hade redan exakt de tre förväntade objekten; upload-steget hoppades över och `azure_writes=0`. Reader-identiteten användes. GitHub-originalet `data/national/` och OneDrive-reserven lämnades orörda.
+
+Azure: Storage Account `stskogkolldata`, privat container `skogsstyrelsen-national-harvest`, prefix `analysis-exports/20261202T180727Z/`. Kopian är endast en privat analyskopia; ingen automatiserad tjänsteläsning eller kundpublicering är aktiverad. Dataskydd/indirekt identifiering och kundvisning är separata grindar.
+
+---
+
 ## 2026-12-12 – Skogsstyrelsens avverkningsanmälningar: CC0-granskning och Azure-grind
 
 Den officiella geodatavillkorssidan anger CC0 1.0 som standard för Skogsstyrelsens producerade geodata om inget annat anges (sidan senast uppdaterad 2026-12-10). Den specifika produktbeskrivningen för **Yttre gränser för avverkningsanmälda områden** (2025-03-26) och aktuell ArcGIS MapServer-metadata visar ingen produktspecifik licensavvikelse. Licensgrinden för privat Azure-kopiering, historiskt bevarande och kommersiell återanvändning bedöms därför som godkänd enligt CC0.
