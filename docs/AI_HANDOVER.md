@@ -1,4 +1,9 @@
 
+## 2026-12-12 — V2 bounded pagination and public repository gate
+
+PR #1353 merged c2feeaabdc1f01b66f331b04088d3dc9a6fef14a; CI 49037011567, 49037011520, 49037011515 success. GitHub repository metadata confirms visibility public. Raw V2 footprint artifacts remain blocked; Azure restricted storage is proposed, not approved or verified. New branch reuses existing bounded STAC transport and adds seven mocked traversal tests. No live entrypoint. Next: verify CI, review continuation query scope and retry/redirect behavior, bind verified five-event cohort and independently verify restricted storage before capture. V1 unchanged.
+
+
 ## 2026-12-12 — V2 runner context and capture policy
 
 PR #1352 merged at 85cbb3dc3e5f9176a49ab4e7bb896c686ea7e3b8; CI 49036590843, 49036590805, 49036590824 success. Separate PR adds offline runner-context validator and four tests, proposed [capture policy](SENTINEL_V2_CAPTURE_POLICY.md). No independent authentication or live workflow. Next: verify CI, implement bounded pagination with mocked transport and verify repository visibility/access before choosing raw-footprint storage. V1 unresolved, no live retry.
