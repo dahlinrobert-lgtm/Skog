@@ -1,3 +1,7 @@
+## 2026-12-12 – Fastighetscentrerat offlineprov
+
+Befintlig resolve_connection återanvänds tillsammans med match_event_features i scripts/property_first_offline.py. Syntetiskt enpaketsprov med exakt beteckningskomponenter, FID/proveniens, två lager, area och gränskontakt; sex testfall anslutna till Lantmäteriet CI. Ingen kundpublicering. CI ännu ej verifierad; ingen nationell scope-, parser-, närhets-, live- eller rättighetsverifiering. Nästa steg: verifiera CI och komplettera negativa fall, särskilt ogiltig geometri och små areor/avrundning, innan utvidgning till grannar. Befintliga grindar kvarstår.
+
 ## 2026-12-12 – Fastighetscentrerad MVP: första kodinventering
 
 [Kodinventering](PROPERTY_FIRST_CODE_INVENTORY.md) identifierar befintlig event→fastighet-matcher, äldre Min karta-kandidatpilot (ej kund-API), kundsidans fastighetssökplatshållare, watch-area och change-feed-grund. Nästa steg: granska matcher/fixtures och CI i detalj och implementera syntetiskt offline E2E från beteckning via registerenhetsreferens till lagerrelationer. Ingen ny körtest eller molnändring; befintliga säkerhets-, rättighets- och monitorgrindar kvarstår.
