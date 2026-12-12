@@ -1,7 +1,7 @@
 # Nationellt avverkningsarkiv – separat Azure-identitet och behörighetsdesign
 
 **Datum:** 2026-11-28  
-**Status:** Ursprungligt designunderlag; se statusnoteringen 2026-12-12 nedan. Dedikerad container, separata reader-/writer-identiteter, containeravgränsad RBAC/OIDC och syntetisk verifieringskedja har därefter etablerats. Ingen riktig Skogsstyrelsen-källdata är uppladdad.  
+**Status:** Ursprungligt designunderlag; se statusnoteringen 2026-12-12 nedan. Dedikerad container, separata reader-/writer-identiteter, containeravgränsad RBAC/OIDC och syntetisk verifieringskedja har därefter etablerats. Den daterade nationella analyskopian av snapshot 2026-12-02 är uppladdad och verifierad i privat Azure; ingen livefeed eller automatiserad produktionsläsare är driftsatt.  
 **Omfattning:** Syntetisk pilot för Azure Blob write/readback/audit/restore
 
 ## Statusnotering 2026-12-12 – syntetisk Azure-pilot genomförd
@@ -14,7 +14,7 @@ Den ursprungliga designen ovan har delvis genomförts och verifierats med syntet
 - Syntetisk kedja [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181104835) verifierade manifest-/SHA-256-audit, återläsning och oberoende reader-inventering. Syntetisk kedja [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46182519266) verifierade server-side overwrite-denial med `BlobImmutableDueToPolicy`, byte-for-byte-readback och restore.
 - Container-level time-based WORM är en dag och `Unlocked`. Overwrite-denial är verifierad under retention; olåst WORM ger inte delete-skydd. Writer-delete-denial är RBAC. Villkorad auto-lock har tidigaste datum 2026-12-28 och kräver fortsatt godkänd guard; anta inte att policyn är låst utan en ny verifierad körning.
 
-**Kvarstående produktionsgrind:** endast syntetiska objekt har använts. Ingen riktig nationell Skogsstyrelsen-payload har laddats upp och ingen produktionsmässig nationell Azure-arkiv-audit/restore är genomförd. Rätt till permanent historisk lagring måste dokumenteras före uppladdning. Kommersiell användning och kundvisning är separata beslut. Befintlig Git-publicering och historik ska vara oförändrad tills övergången är separat godkänd.
+**Kvarstående produktionsgrind:** den daterade analyskopian är verifierad med oberoende reader-readback (se statusavsnittet 2026-12-12 och AI_HANDOVER.md). Detta är inte en löpande nationell arkivpipeline eller automatiserad tjänsteläsare. Framtida runtime kräver separat tjänsteidentitet, minsta RBAC, nätverksgranskning och dataskydds-/kundvisningsbeslut. Rätt till permanent historisk lagring måste dokumenteras före uppladdning. Kommersiell användning och kundvisning är separata beslut. Befintlig Git-publicering och historik ska vara oförändrad tills övergången är separat godkänd.
 
 Azure är den föredragna målplattformen för framtida automatiserad tjänsteläsning efter rättighetsgrinden. Den redan verifierade reader-identiteten ska användas; skapa inte en ny identitet eller återanvänd den breda gemensamma `skogskoll-github-actions`-identiteten.
 
@@ -148,3 +148,12 @@ Förstahandsalternativet är en olåst, kort time-based immutability policy på 
 **Viktig precisering från Microsoft Learn:** en olåst containerpolicy ger inte delete-skydd. Den kan användas för att verifiera server-side overwrite-skydd, medan nuvarande negativa delete-test med writer endast verifierar RBAC. WORM-skydd mot delete kräver låst policy. Låsning är irreversibel i den meningen att policyn inte kan tas bort eller kortas; containern måste vara tom före borttagning. Låsning är därför en separat, ännu inte godkänd driftbeslutspunkt.
 
 Ingen policy har skapats eller ändrats. Ingen riktig källdata har laddats upp. Git-publicering, snapshots, produktionsinsamling och gemensam Storage Account-konfiguration är oförändrade.
+
+
+## 2026-12-12 – Förtydligande: GitHub reader är inte framtida runtime-identitet
+
+Den befintliga reader-identiteten (`6348d03f-5b10-45b8-8e50-40022b901b49`) är federerad för GitHub Actions Environment `national-harvest-archive` och används för inventory, audit och readback. Den har container-scope `Storage Blob Data Reader`, vilket innebär list-/läsbehörighet för hela containern. Den är inte en Managed Identity för en applikationsruntime och ska inte utan separat beslut återanvändas som kundtjänstens identitet.
+
+En framtida runtime ska använda en separat Managed Identity om den körs i Azure, annars separat workload federation/OIDC. Begränsa läsningen till ett curated serving-lager eller annan minsta datayta. Prefixbegränsning följer inte automatiskt av vanlig container-scope RBAC; utred separat container eller verifierade ABAC-villkor. Inventera ärvda konto-/resursgrupps-/prenumerationsroller för den nya principalen och verifiera nekad write/delete/policy-/role-/container-hantering.
+
+Dataskydd och kundvisning är separata från CC0 och från teknisk läsbehörighet. Se `NATIONAL_HARVEST_SERVICE_READER_SECURITY_REVIEW.md`.
