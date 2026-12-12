@@ -1,3 +1,7 @@
+## 2026-12-12 – Azure-reader readback och nationell geometricensus #2
+
+[Verifierad read-only-körning #49031900794](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49031900794) använde existerande OIDC-reader på privat Azure-container `stskogkolldata/skogsstyrelsen-national-harvest`, prefix `analysis-exports/20261202T180727Z/`. Snapshot 133 809 objekt, JSON 319 998 857 byte, SHA-256 `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2` och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325` verifierade. Inga skrivningar. Geometricensus färdig (8 invaliditeter), serving-benchmark blockerad; koordinat-CRS och avståndsenheter måste granskas före indexbenchmark. Artefakt #16640289553 (ett dygns retention). Utförda avverkningar har verifierad OneDrive-reserv men ännu ingen dokumenterat verifierad Azure-kopia. Se [protokoll](NATIONAL_HARVEST_AZURE_READER_BENCHMARK_20261212.md).
+
 ## 2026-12-12 – Första OneDrive-reserven av Skogsstyrelsens ZIP-leveranser verifierad
 
 Lokal create-only-hämtning 2026-12-12T16:16:45.583958Z, katalog `Skogskoll/Skogsstyrelsen/harvest-backups/skogsstyrelsen-harvest-backup-20261212T161645Z/`. Båda officiella direkt-URL:erna under `https://geodpags.skogsstyrelsen.se/geodataport/data/` gav HTTP 200. Manifest `status=complete`, original ZIP bevarade, inga Azure-/databasskrivningar eller kundpublicering.
