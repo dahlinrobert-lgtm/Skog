@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_rights_approved:
-        description: "Confirm the product-specific CC0 and separate data-protection review recorded in docs/rights-and-restrictions-matrix.md."
+        description: "Confirm you reviewed the CC0 assessment and determined this private one-time copy is permitted under the applicable data-protection requirements."
         required: true
         type: boolean
         default: false
