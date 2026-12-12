@@ -1,3 +1,7 @@
+## 2026-12-13 – Sentinel storage meter metadata and draft policy
+
+PR #1366 merged at `bdabc6a0f927832c61202844586a376ffc5bf651`. [Cost gate](SENTINEL_V2_STORAGE_COST_AND_SECURITY_GATE.md) now records exact capacity tiers and core meter IDs, billing-account MTD observation (not subscription budget), and proposed separate storage policy/test matrix. Control trust-boundary and runner provisioner docs reviewed; Control docs/AI_HANDOVER.md returned 404. Next locate authoritative Control handover, verify current approval boundary and design isolated no-cloud policy tests; verify subscription budget/network cost. No executed tests, cloud writes or live STAC. Provisioning blocked.
+
 ## 2026-12-13 – Sentinel V2 Retail API price evidence
 
 PR #1363 merged at `650dc04b2e3645bdab2e9114723fd506df12a1a9`. User Cloud Shell transcript supplies General Block Blob v2 Hot LRS/ZRS retail prices; [cost gate](SENTINEL_V2_STORAGE_COST_AND_SECURITY_GATE.md) records meter values, effective dates, proportional scenarios and limitations. Core 10 billed GB + 10k reads/writes each: USD 0.238 LRS / 0.2965 ZRS. All-in cost, remaining budget, meter IDs/tier thresholds and current control approval boundary remain open. No Azure changes or live STAC. Next read-only budget and meter metadata verification, then separate no-cloud storage policy design.
