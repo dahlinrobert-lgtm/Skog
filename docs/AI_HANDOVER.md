@@ -1,3 +1,7 @@
+## 2026-12-12 – Serving: explicit CRS-grind före metertest
+
+Insamlingskod monitor_national.py begär outSR 4326 även vid JSON-fallback; restore_national_archive.py återspelar och serialiserar utan reprojektion. Historisk respons-CRS är ännu inte oberoende verifierad. Benchmark blockerar nu råexport även om alla geometrier är giltiga; endast syntetiska testfixtures utan förväntad källhash och med explicit EPSG:3006-deklaration kan köra indexjämförelsen. Ingen transformation eller reparation ännu. Ny regression för giltig geografisk fixture; CI återstår. Nästa steg: verifiera historisk proveniens och implementera separat versionsbunden transformation med kontrollpunkter, därefter invaliditetsstudie. Ingen molnändring eller kundpublicering.
+
 ## 2026-12-12 – Sentinel extended geographic #6: sanerad stegdiagnostik efter ValueError
 
 [Manuell pilot #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49032506049) kördes efter merge av [PR #1334](https://github.com/dahlinrobert-lgtm/Skog/pull/1334) på main 297da959ddf71f97b89dc305f455100c77c90a91. GitHub-artefakten 16221532782 hämtades korrekt; alltså är föregående HTTP 401 åtgärdad i livekörningen. Geografisk Python-probe körde därefter cirka 102 sekunder och stoppade fail-closed med enbart `{"status":"failed_closed","error_type":"ValueError"}`. Ingen komplett geografisk rapport skapades eller laddades upp. Den exakta ValueError-grinden är **ännu inte identifierad**, och varken scenbrist eller lyckad GET/POST-paritet får hävdas.

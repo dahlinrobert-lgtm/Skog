@@ -42,6 +42,18 @@ class NationalHarvestServingBenchmarkTests(unittest.TestCase):
         self.assertNotIn("do-not-export", serialized)
         self.assertNotIn("internal-secret-id", serialized)
 
+    def test_valid_geographic_fixture_blocks_metric_benchmark(self):
+        payload = {"cutting_notifications": {"features": [
+            {"id": "a", "geometry": {"type": "Polygon",
+             "coordinates": [[[18,59],[18.01,59],[18.01,59.01],[18,59.01],[18,59]]]}}
+        ]}}
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.json"
+            source.write_text(json.dumps(payload), encoding="utf-8")
+            report = census_and_benchmark(source, expected_records=1, expected_hash="")
+        self.assertEqual(report["status"], "census_complete_benchmark_blocked")
+        self.assertIn("metric CRS", report["benchmark"]["reason"])
+
     def test_valid_fixture_runs_all_index_candidates_against_full_scan(self):
         features = [
             {"id": "a", "properties": {"OBJECTID": 1, "County": "A"},
@@ -52,7 +64,7 @@ class NationalHarvestServingBenchmarkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "source.json"
             source.write_text(json.dumps({"cutting_notifications": {"features": features}}), encoding="utf-8")
-            report = census_and_benchmark(source, expected_records=2, expected_hash="")
+            report = census_and_benchmark(source, expected_records=2, expected_hash="", verified_metric_crs="EPSG:3006")
         self.assertEqual(report["status"], "benchmark_complete")
         self.assertTrue(report["benchmark"]["all_candidates_exactly_match_full_scan"])
         self.assertTrue(report["benchmark"]["strtree"]["all_queries_match_full_scan"])
