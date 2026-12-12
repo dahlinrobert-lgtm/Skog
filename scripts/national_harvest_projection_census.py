@@ -8,14 +8,18 @@ from shapely.geometry import shape
 from shapely.validation import explain_validity
 from pyproj import Geod
 try:
+    from .harvest_quarantine_contract import validate_partition, REASONS
     from .harvest_projection_study import project_polygon, VERSION, ProjectionRejected
 except ImportError:
+    from harvest_quarantine_contract import validate_partition, REASONS
     from harvest_projection_study import project_polygon, VERSION, ProjectionRejected
 
 EXPECTED = "b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2"
 
 def study(features):
     ids = set()
+    projected_ids = []
+    quarantined = []
     counts = Counter()
     reasons = Counter()
     other_reasons = Counter()
@@ -36,6 +40,7 @@ def study(features):
             if not geom.is_valid:
                 reason = explain_validity(geom).split("[", 1)[0].strip()
                 reasons[reason if reason in ("Self-intersection", "Ring Self-intersection", "Hole lies outside shell", "Nested shells", "Too few points in geometry component", "Disconnected interior") else "other"] += 1
+                quarantined.append((str(ident), "invalid_source"))
                 counts["invalid_source"] += 1
                 continue
             phase = "unexpected_projection_error"
@@ -46,9 +51,11 @@ def study(features):
             if area <= 0:
                 raise ProjectionRejected("nonpositive_reference_area")
             area_ratios.append(projected.area / area)
+            projected_ids.append(str(ident))
             counts["projected"] += 1
         except ProjectionRejected as exc:
             code = str(exc)
+            quarantined.append((str(ident), code if code in REASONS else phase))
             if code in {"projected_empty", "projected_invalid_topology",
                         "projected_nonfinite_bounds", "projected_nonpositive_area"}:
                 postcheck_reasons[code] += 1
@@ -59,15 +66,19 @@ def study(features):
             other_reasons[code if code in allowed else phase] += 1
             counts["other_rejected"] += 1
         except Exception:
+            quarantined.append((str(ident), phase))
             other_reasons[phase] += 1
             counts["other_rejected"] += 1
     if sum(counts.values()) != len(features) or sum(other_reasons.values()) != counts["other_rejected"]:
         raise ValueError("diagnostic accounting mismatch")
     if sum(postcheck_reasons.values()) != other_reasons.get("invalid_projected_geometry", 0):
         raise ValueError("postcheck accounting mismatch")
+    partition = validate_partition(ids, projected_ids, quarantined)
+    if partition["projected_count"] != counts["projected"] or partition["quarantine_count"] != counts["invalid_source"] + counts["other_rejected"]:
+        raise ValueError("partition accounting mismatch")
     if not counts["other_rejected"]:
         del counts["other_rejected"]
-    return {"record_count": len(features), "unique_source_id_count": len(ids),
+    return {"identity_partition": partition, "record_count": len(features), "unique_source_id_count": len(ids),
             "counts": dict(counts), "invalid_reason_counts": dict(reasons),
             "other_rejection_reason_counts": dict(other_reasons),
             "diagnostic_version": "projection-rejections/v2",
