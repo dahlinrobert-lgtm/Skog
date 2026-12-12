@@ -57,3 +57,16 @@ Normalisera **faktureringsenheter** enligt respektive mätare; avrundning i form
 - Microsoft Azure [kostnadsmodell för Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/blob-storage-estimate-costs) och [Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices).
 
 **Nästa arbetssteg:** verifiera reala aktuella prismätare och motsvarande kostnadsintervall; komplettera separat no-cloud Sentinel-storage policy/approval-design. Fortsatt ingen live provisionering.
+
+## 2026-12-13 – Retail API evidence (user Cloud Shell)
+User-provided PowerShell transcript from the Sweden Central Storage Consumption query, paginated via NextPageLink, contains General Block Blob v2 (not HNS) Hot LRS/ZRS meters. Region/filter are inherited from the preceding command, not printed per row. USD list prices, not subscription quote:
+
+| Meter | Unit | LRS | ZRS |
+|---|---|---:|---:|
+| Data Stored (highest returned tier price) | 1 GB/month | 0.0184 | 0.023 |
+| Write Operations | 10K | 0.05 | 0.0625 |
+| Read Operations | 10K | 0.004 | 0.004 |
+| All Other Operations | 10K | 0.004 | 0.004 |
+| List and Create Container Operations | 10K | 0.05 | 0.0625 |
+
+LRS effective dates 2021-06-08; ZRS storage/write/list 2022-12-01, read/other 2022-11-01. Lower capacity prices returned: LRS 0.017664/0.016928; ZRS 0.02208/0.02116. Tier thresholds and meter IDs were not printed. Use highest rate conservatively. For 0.1/1/10 billed GB and 100/1000/10000 writes and reads each, proportional core USD estimates are LRS 0.00238/0.0238/0.238 and ZRS 0.002965/0.02965/0.2965. At illustrative 10 SEK/USD (not observed FX), 10 GB case is 2.38/2.965 SEK before tax. Conservative whole-batch rounding from the earlier model gives higher small-scenario estimates. Excludes list/other operations, egress, network, DNS, diagnostics and additional retained bytes. No all-in estimate or approval yet. Next obtain meter IDs, tierMinimumUnits, region and remaining subscription budget; review current control trust boundary and separate no-cloud storage policy. No cloud writes or live STAC authorized.
