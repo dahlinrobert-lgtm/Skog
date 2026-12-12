@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/analyze_sentinel_pair_screen.py'
+      - 'scripts/sentinel_window_plan.py'
+      - 'tests/test_sentinel_window_plan.py'
       - 'tests/test_analyze_sentinel_pair_screen.py'
       - '.github/workflows/sentinel-offline-pair-screen.yml'
   workflow_dispatch:
@@ -17,3 +19,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_analyze_sentinel_pair_screen.py
+
+      - run: python -m unittest discover -s tests -p test_sentinel_window_plan.py
