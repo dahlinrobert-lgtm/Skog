@@ -1,3 +1,13 @@
+## 2026-12-12 – PR #1299 mergad; kompletterande ZIP-källor identifierade
+
+PR [#1299](https://github.com/dahlinrobert-lgtm/Skog/pull/1299) är mergad via `7be9d9fc861ffa2f1ca68b144e853336b23228ad`. Customer UI tests #1633 (PR) och #1634 (post-merge) passerade. Azure-reader-benchmarkworkflowet finns på main men är ännu inte manuellt kört; läsbehörighet, blob-readback och benchmarkrapport är inte liveverifierade.
+
+**Planerade avverkningsanmälningar:** ZIP-kandidat `https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip`. Lokal Windows-probe 2026-12-11 fick HTTP 206 för Range bytes 0–0 och rapporterade total ZIP-storlek 72 534 184 byte; endast en byte lästes. Full ZIP, hash, innehåll och paritet är inte verifierade.
+
+**Utförda avverkningar:** officiell Skogsstyrelsen-feed-visare för `UtfordAvverk.xml` anger nationell GeoPackage-ZIP `sksUtfordAvverk_gpkg.zip`, EPSG:3006 och senast publicerad 2026-11-05 22:43. Kandidat-URL: `https://geodpags.skogsstyrelsen.se/geodataport/data/sksUtfordAvverk_gpkg.zip`. Själva filen har inte hämtats eller verifierats.
+
+Båda ZIP:erna ligger på samma host som REST-tjänsten. De kan ge en alternativ leveransmetod men skyddar inte mot DNS-/host-/nätverksavbrott på den gemensamma värden. Ingen reservkopia har skapats. Nästa steg är full lokal nedladdning och validering till OneDrive med oförändrade ZIP-original, UTC-stämplad katalog, manifest och SHA-256; därefter utvärderas 1–3 veckors kadens. ZIP-fallback i produktion är inte godkänd.
+
 ## 2026-12-12 – Azure-reader-benchmark tillagd; kompletterande nedladdningslager under utredning
 
 En separat manuell workflowfil har lagts till på branch `feat/azure-reader-national-harvest-benchmark-20261212`: `.github/workflows/national-harvest-azure-reader-serving-benchmark.yml`. Den använder den befintliga dedikerade OIDC-reader-identiteten, hämtar endast de tre blobbarna för snapshot `20261202T180727Z`, verifierar bytehash/manifest/restore-rapport och kör den befintliga fail-closed census/benchmarken. Inga Azure-skrivningar eller rådata-artifacts ingår. PR-CI och livekörning återstår; benchmarkgrinden är fortsatt stängd av åtta invaliditeter.
