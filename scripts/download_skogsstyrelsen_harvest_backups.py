@@ -17,7 +17,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 
 HOST = "geodpags.skogsstyrelsen.se"
@@ -47,10 +47,11 @@ class BackupError(RuntimeError):
 
 class SameHostRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        parsed = urlparse(newurl)
+        resolved_url = urljoin(req.full_url, newurl)
+        parsed = urlparse(resolved_url)
         if parsed.scheme != "https" or parsed.hostname != HOST:
             raise BackupError("redirect_outside_approved_host")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        return super().redirect_request(req, fp, code, msg, headers, resolved_url)
 
 
 def sha256_file(path: Path) -> str:
