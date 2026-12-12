@@ -28,8 +28,17 @@ def project_polygon(raw, *, source_crs):
         projected = transform(lambda x, y: transformer.transform(x, y, errcheck=True), geom)
     except Exception:
         raise ProjectionRejected("transformation_error") from None
-    if projected.is_empty or not projected.is_valid or not all(
-        math.isfinite(v) for v in projected.bounds
-    ) or projected.area <= 0:
-        raise ProjectionRejected("invalid_projected_geometry")
+    validate_projected(projected)
     return projected
+
+
+def validate_projected(projected):
+    """Preserve the original rejection order; report only fixed codes."""
+    if projected.is_empty:
+        raise ProjectionRejected("projected_empty")
+    if not projected.is_valid:
+        raise ProjectionRejected("projected_invalid_topology")
+    if not all(math.isfinite(v) for v in projected.bounds):
+        raise ProjectionRejected("projected_nonfinite_bounds")
+    if projected.area <= 0:
+        raise ProjectionRejected("projected_nonpositive_area")
