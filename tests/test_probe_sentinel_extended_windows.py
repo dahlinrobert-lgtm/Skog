@@ -72,8 +72,9 @@ class ExtendedWindowsTests(unittest.TestCase):
         missing = {"type": "FeatureCollection", "features": [], "links": []}
         with patch("scripts.probe_sentinel_extended_windows.fetch_page",
                    side_effect=[matched, missing]):
-            with self.assertRaisesRegex(ValueError, "parity failed"):
+            with self.assertRaises(PositiveControlFailure) as capture:
                 positive_parity(Mock(), polygon(), original, {"count": 0})
+            self.assertEqual(capture.exception.reason, "empty_get")
         with patch("scripts.probe_sentinel_extended_windows.fetch_page",
                    side_effect=[matched, matched]):
             self.assertEqual(positive_parity(Mock(), polygon(), original, {"count": 0}), "known")
