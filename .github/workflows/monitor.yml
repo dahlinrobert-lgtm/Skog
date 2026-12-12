@@ -1,15 +1,12 @@
 name: Regional forest-change monitoring validation
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "scripts/**"
-      - "requirements.txt"
-      - ".github/workflows/monitor.yml"
-  schedule:
-    - cron: "17 5 * * *"
+    inputs:
+      confirm_network_ready:
+        description: "Confirm Skogsstyrelsen TCP/TLS/REST connectivity has been independently verified and a full regional monitor is approved."
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: write
   pull-requests: write
@@ -18,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.confirm_network_ready == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

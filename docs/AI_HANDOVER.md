@@ -1,3 +1,9 @@
+## 2026-12-12 – Oavsiktlig automatisk monitortrigger efter PR #1301; spärrfix förberedd
+
+Efter merge av PR #1301 startade Regional forest-change monitoring validation [#794](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48995386332) automatiskt eftersom `.github/workflows/monitor.yml` hade `push`-trigger på `scripts/**`. Detta var inte avsiktligt och stred mot den dokumenterade spärren medan Skogsstyrelsens nätverksfel är olöst. Vid kontroll 16:06 UTC hade jobbet passerat checkout och dependency installation och befann sig i `Restore cumulative regional snapshot history`; `scripts/monitor.py` hade ännu inte startat. Den tillgängliga GitHub-integrationen i denna session saknar cancel-åtgärd, så användaren måste avbryta run #794 manuellt om den fortfarande körs. Följ upp slutstatus/artifact innan några dataändringar bedöms.
+
+En separat fix-branch `fix/disable-regional-monitor-auto-trigger-20261212` tar bort både `push`- och `schedule`-triggers från monitor-workflowet och kräver manuell `confirm_network_ready=true` innan monitor-jobbet får starta. PR-CI och merge återstår. Detta är en skyddsåtgärd, inte ett bevis på att nätverksfelet är löst. Full regional monitor ska fortsatt inte köras förrän separat read-only DNS/TCP/TLS/REST-verifiering och källägarens nätverksbedömning är klara.
+
 ## 2026-12-12 – PR #1299 verifierad efter merge och exakta ZIP-kandidater fastställda
 
 PR [#1299](https://github.com/dahlinrobert-lgtm/Skog/pull/1299) är mergad via commit `7be9d9fc861ffa2f1ca68b144e853336b23228ad`. Customer UI tests #1633 och post-merge #1634 passerade. Azure-reader-workflowet finns på main men är ännu inte manuellt dispatchat; faktisk Azure-readback och benchmarkrapport återstår. Manuell körning kräver `confirm_benchmark=true`.
