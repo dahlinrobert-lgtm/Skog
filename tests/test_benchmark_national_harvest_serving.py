@@ -9,6 +9,14 @@ from scripts.benchmark_national_harvest_serving import (
 
 
 class NationalHarvestServingBenchmarkTests(unittest.TestCase):
+    def test_canonical_hash_mismatch_fails_before_census(self):
+        payload = {"cutting_notifications": {"features": []}}
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.json"
+            source.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "canonical SHA-256"):
+                census_and_benchmark(source, expected_records=0, expected_hash="0" * 64)
+
     def test_grid_candidates_include_intersections_across_cell_boundaries(self):
         from shapely.geometry import box
         geoms = [box(9990, 9990, 10010, 10010), box(50000, 50000, 50100, 50100)]
