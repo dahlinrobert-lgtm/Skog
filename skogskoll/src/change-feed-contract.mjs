@@ -11,23 +11,46 @@ function validTime(value) {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
 }
 
+function validateSnapshot(snapshot, label) {
+  if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
+    return [label + "_snapshot_missing"];
+  }
+  const reasons = [];
+  for (const field of REQUIRED) {
+    if (!nonEmpty(snapshot[field])) reasons.push(label + "_missing_" + field);
+  }
+  if (snapshot.status !== "complete") reasons.push(label + "_snapshot_not_complete");
+  if (!validTime(snapshot.captured_at)) reasons.push(label + "_invalid_captured_at");
+  return reasons;
+}
+
+function validateRecords(records, label) {
+  if (!Array.isArray(records)) return [label + "_records_missing"];
+  const reasons = new Set();
+  const ids = new Set();
+  for (const record of records) {
+    if (!nonEmpty(record?.source_id) || !nonEmpty(record?.content_hash)) {
+      reasons.add(label + "_invalid_record");
+      continue;
+    }
+    if (ids.has(record.source_id)) reasons.add(label + "_duplicate_source_id");
+    ids.add(record.source_id);
+  }
+  return [...reasons];
+}
+
+function validateRights(snapshot, label) {
+  return snapshot?.customer_visibility === "approved" &&
+    nonEmpty(snapshot?.rights_evidence_ref) ? [] : [label + "_rights_not_approved"];
+}
+
 /**
  * Fail-closed comparison gate for immutable snapshot envelopes.
  * This function creates no disappearance events and performs no persistence.
  */
 export function evaluateSnapshotPair(previous, current) {
   const reasons = [];
-  for (const [label, snapshot] of [["previous", previous], ["current", current]]) {
-    if (!snapshot || typeof snapshot !== "object") {
-      reasons.push(label + "_snapshot_missing");
-      continue;
-    }
-    for (const field of REQUIRED) {
-      if (!nonEmpty(snapshot[field])) reasons.push(label + "_missing_" + field);
-    }
-    if (snapshot.status !== "complete") reasons.push(label + "_snapshot_not_complete");
-    if (!validTime(snapshot.captured_at)) reasons.push(label + "_invalid_captured_at");
-  }
+  reasons.push(...validateSnapshot(previous, "previous"), ...validateSnapshot(current, "current"));
   if (reasons.length) return { eligible: false, reasons: [...new Set(reasons)] };
 
   for (const field of ["source", "product", "layer", "coverage_key", "schema_version", "identity_version"]) {
@@ -45,31 +68,25 @@ export function evaluateSnapshotPair(previous, current) {
  * A null previous snapshot is the silent first baseline.
  * Missing IDs in the current snapshot never become removal events.
  */
-export function buildFeedEvents({ previousSnapshot, currentSnapshot, previousRecords = [], currentRecords = [] }) {
-  if (!previousSnapshot) {
-    return { eligible: currentSnapshot?.status === "complete", baseline: true, events: [], reasons: currentSnapshot?.status === "complete" ? [] : ["baseline_not_complete"] };
+export function buildFeedEvents({ previousSnapshot, currentSnapshot, previousRecords, currentRecords }) {
+  const baseline = previousSnapshot === null;
+  const reasons = [
+    ...validateSnapshot(currentSnapshot, "current"),
+    ...validateRights(currentSnapshot, "current"),
+    ...validateRecords(currentRecords, "current")
+  ];
+  if (!baseline) {
+    reasons.push(...evaluateSnapshotPair(previousSnapshot, currentSnapshot).reasons,
+      ...validateRights(previousSnapshot, "previous"),
+      ...validateRecords(previousRecords, "previous"));
+  }
+  if (reasons.length || baseline) {
+    return { eligible: reasons.length === 0, baseline, events: [], reasons: [...new Set(reasons)] };
   }
 
-  const gate = evaluateSnapshotPair(previousSnapshot, currentSnapshot);
-  if (!gate.eligible) return { eligible: false, baseline: false, events: [], reasons: gate.reasons };
-
-  const rightsApproved = currentSnapshot.customer_visibility === "approved" &&
-    nonEmpty(currentSnapshot.rights_evidence_ref);
-  if (!rightsApproved) {
-    return { eligible: false, baseline: false, events: [], reasons: ["customer_visibility_not_approved_or_evidence_missing"] };
-  }
-
-  const prior = new Map();
-  for (const record of previousRecords) {
-    if (nonEmpty(record?.source_id)) prior.set(record.source_id, record);
-  }
-
-  const seen = new Set();
+  const prior = new Map(previousRecords.map(record => [record.source_id, record]));
   const events = [];
   for (const record of currentRecords) {
-    if (!nonEmpty(record?.source_id) || !nonEmpty(record?.content_hash)) continue;
-    if (seen.has(record.source_id)) continue;
-    seen.add(record.source_id);
     const before = prior.get(record.source_id);
     const event_type = !before ? "first_seen" :
       before.content_hash !== record.content_hash ? "changed" : null;
