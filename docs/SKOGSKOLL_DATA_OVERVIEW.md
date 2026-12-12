@@ -1,3 +1,9 @@
+## 2026-12-12 – Resultat från nationell serving-census
+
+Den manuella read-only-körningen [National harvest serving read-only benchmark #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48968453914) är genomförd. Snapshot `20261202T180727Z` återställdes med 133 809 poster och census-rapporten laddades upp. Rapportstatus `census_complete_benchmark_blocked`: åtta ogiltiga geometrier hindrade benchmarken från att köra full scan, STRtree och SWEREF99-grid 10/25/50 km. 133 809 geometrier fanns; 114 249 Polygon och 19 560 MultiPolygon. Inga saknade, malformed eller tomma geometrier; käll-ID:n kompletta och unika. Fältcensus visar faktiska källnycklar och typer; arealfälten kan blanda integer, number och null.
+
+Partitioneringsbeslut är fortsatt `not_selected`. Nästa steg är read-only-geometridiagnostik för de åtta avvikelserna. Behåll källoriginal oförändrade och lås ingen serving-normalisering innan geometriavvikelsernas innebörd och full-scan-matchparitet är verifierade. Länsindelning kräver auktoritativa gränspolygoner som inte finns i arkivet.
+
 ## 2026-12-12 – Benchmarkflöde för nationellt serving-dataset
 
 Ett separat read-only benchmarkflöde har implementerats på branch `feat/national-harvest-serving-readonly-benchmark-20261212`. Det ska först verifiera restore-manifest, snapshot-ID, postantal och canonical SHA-256; därefter inventeras property-nycklar, typer och geometriintegritet och spatial matchning jämförs mot full scan. Kandidaterna är STRtree samt SWEREF99-grid 10/25/50 km.
