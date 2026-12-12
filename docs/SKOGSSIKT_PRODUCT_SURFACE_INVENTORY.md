@@ -1,6 +1,25 @@
+## 2026-12-12 – Uppdaterad liveinventering efter PR #1289
+
+**Underlag:** GitHub main efter PR #1289 samt live read-only inventering av enda anslutna Supabase-projektet `skogskoll-test` (`jdfekakdxmltaccslrkp`). Ingen kod, databas, policy, secret eller kundkonfiguration ändrades.
+
+- Kundwebben är fortsatt en statisk HTML-app på GitHub Pages. Supabase Auth/publishable key används i browsern; bevakningsområden hanteras av `watch-area-repository.mjs` och ägar-RLS.
+- Liveprojektet är `ACTIVE_HEALTHY`, PostgreSQL 17.12, region `eu-west-1`. Projektlistan innehöll endast `skogskoll-test`; separat produktionsmiljö är inte identifierad.
+- Endast Edge Function `search-ortnamn` finns aktiv (version 1, `verify_jwt=true`). Den läser en privat Luleå-testpartition från Supabase Storage och är inte ansluten till kund-UI eller Azure.
+- Ingestion-worker `run-scan.mjs` är manuell/opt-in, direkt ArcGIS → Supabase och inte schemalagd. Den använder server-side service-role/RPC; den läser inte Azure.
+- Ingen nationell avverkningspayload finns i Supabase. Live-radantal: `watch_areas=0`, `source_observations=2`, `source_observation_history=3`, `snapshot_envelopes=4`, `poll_runs=4`, `scan_sessions=4`.
+- Supabase Storage har en privat bucket `reference-data`; ingen Azure-anslutning eller Azure-reader finns verifierad i Edge Function-koden.
+- Live Security Advisor visar kritisk RLS-avvikelse på `public.spatial_ref_sys` (RLS av, anon/authenticated har SELECT/INSERT/UPDATE/DELETE). Åtgärda inte automatiskt genom att enbart slå på RLS; läsbehov och policy måste utredas först. Se `docs/SKOGSSIKT_SECURITY_REVIEW.md`.
+- Supabase migrationslistan rapporterar endast `20261130223123 create_private_reference_data_bucket`, trots fler liveobjekt; migrationslistan är inte en fullständig schemahistorik.
+
+**Målbeslut för nationell läsning:** separat Azure Functions HTTP API med system-assigned Managed Identity och endast reader på en ny privat curated serving-container. Supabase ska fortsatt vara användar-/kunddatagräns; API:t validerar användar-JWT och läser kundens bevakningsområde genom befintlig RLS. Råarkivet ska inte exponeras. Serving-lager, fältallowlist och spatial partitionering måste designas och benchmarkas innan provisionering.
+
+Fullständiga detaljer: `docs/NATIONAL_HARVEST_SERVICE_RUNTIME_INVENTORY.md`.
+
+---
+
 # Skogssikt – inventering av kundytor och åtkomstkontroller
 
-**Inventeringsdatum:** 2026-12-01  
+**Inventeringsdatum:** 2026-12-12 (uppdaterad liveinventering; historiska observationer behålls nedan)  
 **Underlag:** GitHub `main` vid commit `8c14c7ad5f6cdcb18673c653035f7706bd3b904d` samt read-only-inventering av Supabase-projektet `skogskoll-test` (`jdfekakdxmltaccslrkp`).  
 **Status:** Inventering genomförd. Ingen kod, databas, policy, Edge Function eller kundkonfiguration har ändrats.
 
