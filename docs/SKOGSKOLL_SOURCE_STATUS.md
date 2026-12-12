@@ -1,3 +1,9 @@
+## 2026-12-12 – Regional monitor #794 startade automatiskt efter kod-PR
+
+Regional forest-change monitoring validation [#794](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48995386332) startade automatiskt på push till main efter PR #1301, eftersom workflowet triggas av ändringar under `scripts/**`. Vid senaste kontroll var jobbet i återställning av historik; `scripts/monitor.py` hade ännu inte startat. Körningen behöver avbrytas manuellt om den fortfarande pågår och slutstatus granskas. Inga slutsatser om snapshot-/historikpåverkan dras innan run och artifacts är granskade.
+
+Fix-branch `fix/disable-regional-monitor-auto-trigger-20261212` tar bort push- och schedule-triggers och inför manuell bekräftelse `confirm_network_ready=true`. Full monitor förblir spärrad tills nätverksfelet är isolerat. PR och post-merge-verifiering återstår.
+
 ## 2026-12-12 – Källstatus för de två nationella ZIP-leveranserna
 
 Planerade anmälningar: `sksAvverkAnm_gpkg.zip` på `geodpags.skogsstyrelsen.se` är en kandidat från extern GIS-konfiguration. Lokal Windows Range-probe verifierade HTTP 206 och totalstorlek 72 534 184 byte, men läste endast en byte. Full ZIP, SHA-256, schema och paritet är ej verifierade.
