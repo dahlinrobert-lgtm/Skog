@@ -1,3 +1,20 @@
+## 2026-12-12 – Read-only serving-benchmark workflow implementerad
+
+PR #1291 är mergad via commit `5dc7d02fa7c5b07819eac00c0dececbf90eea248`. En separat benchmark-branch har skapats: `feat/national-harvest-serving-readonly-benchmark-20261212`.
+
+Nytt innehåll:
+- `.github/workflows/national-harvest-serving-readonly-benchmark.yml`: manuell `workflow_dispatch` med obligatorisk `confirm_benchmark=true`, read-only restore till `RUNNER_TEMP`, tester och kortlivad artifact.
+- `scripts/benchmark_national_harvest_serving.py`: aggregerad property-/geometry-census samt full-scan-referens, STRtree och grid 10/25/50 km. Match-ID:n, attributvärden och geometrier skrivs inte till rapporten.
+- `tests/test_benchmark_national_harvest_serving.py`: tester för grid-cellgräns, invalid geometry fail-closed, rapportens dataminimering och exakt matchparitet mot full scan på fixture.
+
+Workflowet verifierar före benchmark att offline restore är komplett och matchar snapshot `20261202T180727Z`, 133 809 poster och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Endast `serving-benchmark-report.json` laddas upp med 1 dags retention. Råexport och restore-rapport stannar på runnern. Ingen Azure-/Supabase-resurs, identitet, RBAC eller kundvisning ändras.
+
+Länsbaserad partitionering benchmarkas inte i första versionen: det nationella arkivet innehåller inte auktoritativa länsgränspolygoner, så attributfält ensamt räcker inte för att välja query-partitioner utan risk för falska negativa resultat. Detta dokumenteras i benchmarkrapporten.
+
+**Status:** implementation skapad, men ännu inte CI-verifierad eller körd mot hela snapshoten. PR ska först få tester godkända. Efter merge körs workflowet manuellt med bekräftelse; därefter granskas rapportens geometri-/fältcensus och matchparitet innan partitioneringsval eller serving-export.
+
+---
+
 ## 2026-12-12 – Serving-kontrakt för nationella avverkningsdata utformat
 
 PR [#1290](https://github.com/dahlinrobert-lgtm/Skog/pull/1290) är mergad i commit [8db4302410294e3ff624651529ac1605a89525d5](https://github.com/dahlinrobert-lgtm/Skog/commit/8db4302410294e3ff624651529ac1605a89525d5). De tre obligatoriska statusdokumenten har lästs från aktuell `main`.

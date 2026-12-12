@@ -1,3 +1,11 @@
+## 2026-12-12 – Read-only benchmark för serving-lager implementerad
+
+En separat manuell benchmark-branch innehåller workflow, census-/benchmarkscript och tester. Workflowet återställer endast den hashverifierade nationella snapshoten till GitHub-runnerns temporära katalog och laddar endast upp aggregerad rapport (1 dags retention). Det jämför full scan, STRtree och SWEREF99-grid 10/25/50 km med identiska match-ID-mängder som korrekthetskrav. Rådata, attributvärden och geometrier publiceras inte i artifact.
+
+Benchmarken är ännu inte körd mot full dataset; implementationen måste först passera PR-kontroller. Länsbaserad partitionering är tills vidare ej benchmarkbar utan auktoritativa länsgränspolygoner. Ingen Azure-/Supabase-resurs eller kundfunktion har ändrats.
+
+---
+
 ## 2026-12-12 – Kontraktsförslag för nationellt serving-lager
 
 PR #1290 är mergad. Ett designförslag har lagts till i [NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md](NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md). Föreslagen intern allowlist omfattar canonical källnyckel, ärendereferens, registreringsår, län/kommun, avverkningstyp/ändamål/skogstyp, inkomdatum, arealfält, status/säsongsklass och geometri. Källans faktiska property-key-namn måste verifieras med census mot den fullständigt återställda snapshoten; produktbeskrivningens och REST-lagrets stavning skiljer sig i vissa fält.
