@@ -1,0 +1,3 @@
+# Experimentell identitetsparitet
+
+Efter mergad PR #1364 integreras validatorn i befintlig census. Faktiska ID hålls i minnet, endast aggregerad partition publiceras. Befintlig fryst exporthash och create-only rapport kvarstår. Ingen härledd geometrilagring eller CRS-approval. Syntetiska integrationstester tillagda, körverifiering återstår. Efter merge kör befintlig manuell census med confirm_projection=true; verifiera partition 133809/133799/10, orsaker 8 invalid_source och 2 projected_invalid_topology samt oförändrade grindar. Historisk respons-CRS fortsatt obestyrkt. Gemensamma dokument samordnas senare.
