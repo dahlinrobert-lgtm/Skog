@@ -23,7 +23,7 @@ Azure är den föredragna målplattformen för framtida automatiserad tjänstel�
 
 Målet är att testa arkivmönstret för nationella avverkningsanmälningar utan att återanvända eller ändra den gemensamma OIDC-identiteten `skogskoll-github-actions`.
 
-Föreslagen lösning är en separat Microsoft Entra-applikation/service principal för skrivning och en separat läsidentitet för audit/restore. Båda federeras via GitHub Actions OIDC och får behörighet endast på en särskild container i det befintliga Storage Account `stskogkolldata`. Containern och identiteterna är förslag, inte verifierat skapade resurser.
+Föreslagen lösning är en separat Microsoft Entra-applikation/service principal för skrivning och en separat läsidentitet för audit/restore. Båda federeras via GitHub Actions OIDC och får behörighet endast på en särskild container i det befintliga Storage Account `stskogkolldata`. Detta beskriver det ursprungliga designläget; container och dedikerade GitHub OIDC-identiteter är sedan etablerade och verifierade enligt statusnoteringen 2026-12-12.
 
 Föreslaget container-namn: `skogsstyrelsen-national-harvest`.
 
@@ -36,7 +36,7 @@ Föreslaget container-namn: `skogsstyrelsen-national-harvest`.
 - Gemensam identitet `skogskoll-github-actions` har `Storage Blob Data Contributor` på Storage Account-scope och används av flera workflows.
 - Viltdata-arkivets kod ger ett återanvändbart mönster för create-only upload, SHA-256/byte count, readback, djup audit och restore. Det är källspecifik kod och ska inte kopieras utan anpassning.
 - Viltdata-containern har syntetisk write/readback-evidens, men Viltdata-arkivets fullständiga upload/audit/restore är inte live-verifierade.
-- Nationalarkivets container, separata identiteter, RBAC, GitHub environment och rätt till permanent historisk lagring är inte verifierade.
+- Container, separata GitHub OIDC-identiteter, containeravgränsad RBAC och GitHub environment är etablerade och verifierade. Den daterade analyskopian är dessutom verifierad i Azure. Permanent retention, framtida runtime och kundvisning är fortfarande separata beslut.
 
 ## 3. Identiteter och RBAC
 
@@ -67,13 +67,13 @@ Rolltilldelningens scope ska vara exakt:
 
 `/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Storage/storageAccounts/stskogkolldata/blobServices/default/containers/skogsstyrelsen-national-harvest`
 
-Prenumerationens och kontots namn är kända, men aktuell Resource Group och den faktiska container-resursens existens har inte verifierats i denna uppgift. De får inte gissas. Bekräfta dem i Azure innan någon rolltilldelning görs.
+Den faktiska Resource Group `rg-skogskoll-data` och containern har senare verifierats i Azure. Denna text beskriver den ursprungliga förkontrollen; verifierad status finns i statusnoteringen 2026-12-12.
 
 Skapa containern separat med administrativt konto/behörighet innan dataidentiteterna får åtkomst. Workflows ska inte ha behörighet att skapa containrar eller ändra Storage Account-konfiguration.
 
 ## 4. GitHub Actions OIDC
 
-Föreslaget GitHub Environment: `national-harvest-archive`.
+Etablerat GitHub Environment: `national-harvest-archive` (använt av de dedikerade OIDC-workflows).
 
 - Begränsa environment till `main`; konfigurera vid behov godkännandekrav innan skrivjobb får köras.
 - Lägg respektive `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` och `AZURE_SUBSCRIPTION_ID` som environment secrets/variables enligt vald workflow-konvention. Inga hemliga nycklar behövs för OIDC.
@@ -82,9 +82,9 @@ Föreslaget GitHub Environment: `national-harvest-archive`.
 - Kontrollera att workflow-jobbet uttryckligen anger `environment: national-harvest-archive` och endast begär `id-token: write` där Azure-inloggning behövs.
 - Använd separata client IDs för writer och reader. Dela inte den befintliga Viltdata-/gemensamma identiteten.
 
-Före aktivering ska GitHub environment-skydd, branch policy, federated credential subject och faktisk OIDC-tokenkontext verifieras tillsammans. Exempelvärden ovan är design, inte skapade inställningar.
+Den faktiska OIDC-inloggningen för de dedikerade GitHub Actions-identiteterna är verifierad i de dokumenterade smoke-/copy-workflows. Eventuella framtida runtime-credentials måste granskas separat; de får inte antas ärva dessa verifieringar.
 
-## 5. Syntetisk verifieringsplan
+## 5. Syntetisk verifieringsplan (ursprunglig plan; genomförd enligt statusnoteringen 2026-12-12)
 
 Genomför i denna ordning efter separat uttryckligt godkännande och när Azure-administrativ åtkomst finns:
 
@@ -130,7 +130,7 @@ Detta utökar befintligt nationalarkiv och återanvänder verifieringsprincipern
 
 Ingen ändring görs nu i `scripts/monitor_national.py`, `.github/workflows/national-monitor.yml`, befintliga snapshots eller Git-historik.
 
-## 9. Nästa konkreta steg
+## 9. Ursprungliga nästa steg (historik – ersatta av statusnoteringen 2026-12-12)
 
 1. Granska och godkänn denna design.
 2. Verifiera aktuell Azure Resource Group och om den föreslagna containern finns.
