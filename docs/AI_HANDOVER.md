@@ -1,4 +1,9 @@
 
+## 2026-12-12 — V2 continuation scope
+
+PR #1354 merged 2ab368b9d81a1bf8476c6e063df75c00cddfd6c1; CI 49037204058, 49037203997, 49037204017 success. Existing retry transport disables redirects. New PR conservatively requires explicit unchanged GET/POST query scope, rejects opaque cursor-only continuations and unexpected fields; two additional synthetic tests. Actual provider continuation format unverified. Next: verify CI, review real provider compatibility before live capture, bind frozen cohort and verify restricted storage. No live calls or V1 changes.
+
+
 ## 2026-12-12 — V2 bounded pagination and public repository gate
 
 PR #1353 merged c2feeaabdc1f01b66f331b04088d3dc9a6fef14a; CI 49037011567, 49037011520, 49037011515 success. GitHub repository metadata confirms visibility public. Raw V2 footprint artifacts remain blocked; Azure restricted storage is proposed, not approved or verified. New branch reuses existing bounded STAC transport and adds seven mocked traversal tests. No live entrypoint. Next: verify CI, review continuation query scope and retry/redirect behavior, bind verified five-event cohort and independently verify restricted storage before capture. V1 unchanged.
