@@ -1,0 +1,3 @@
+# Nationell projektionsdiagnostik v1
+
+Utgår från [verifierad census #1](NATIONAL_HARVEST_AZURE_PROJECTION_CENSUS_20261212.md). Fasta aggregerade orsakskoder för other_rejected; inga råvärden, ID eller undantagsmeddelanden i rapporten. Samma projektion och snapshotgrindar, ingen reparation. Syntetiska regressioner tillagda; CI och livekörning återstår. Efter merge: kör National harvest Azure projection census på main med confirm_projection=true. Kontrollera 133809 unika ID, 133799 projected, 8 invalid_source och 2 other_rejected samt exakt summering av orsakskoder. Vid avvikelse utred innan fortsatt arbete. Historisk CRS ej verifierad, serving fortsatt spärrad. Gemensamma styrdokument uppdateras samordnat senare.
