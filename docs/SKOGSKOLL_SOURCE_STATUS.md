@@ -1,3 +1,13 @@
+## 2026-12-12 – Lokal reservhämtare för nationella harvest-ZIP:ar tillagd
+
+En separat implementation finns på branch `feat/local-harvest-zip-backup-20261212`:
+- Python-verktyg för create-only full ZIP-hämtning till en angiven OneDrive-synkroniserad katalog.
+- Read-only-inspektion av ZIP CRC, GeoPackage SQLite-integritet, feature-tabeller, antal, fältnamn, extent och EPSG:3006.
+- SHA-256 för både ZIP och GeoPackage; manifest utan råa feature-ID:n, attribut eller geometrier.
+- Offline-tester och separat runbook.
+
+PR-CI och faktisk lokal körning återstår. Ingen backup finns ännu. Ingen schedule, Azure-write, REST-fallback eller produktionsändring ingår. Full regional monitor förblir stoppad.
+
 ## 2026-12-12 – Azure-reader-benchmark tillagd; kompletterande nedladdningslager under utredning
 
 En separat manuell workflowfil har lagts till på branch `feat/azure-reader-national-harvest-benchmark-20261212`: `.github/workflows/national-harvest-azure-reader-serving-benchmark.yml`. Den använder den befintliga dedikerade OIDC-reader-identiteten, hämtar endast de tre blobbarna för snapshot `20261202T180727Z`, verifierar bytehash/manifest/restore-rapport och kör den befintliga fail-closed census/benchmarken. Inga Azure-skrivningar eller rådata-artifacts ingår. PR-CI och livekörning återstår; benchmarkgrinden är fortsatt stängd av åtta invaliditeter.
