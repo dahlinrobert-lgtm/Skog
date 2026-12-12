@@ -1,3 +1,7 @@
+## 2026-12-12 – Fullskalig noll-delta godkänd; separat restore-audit
+
+Användarens Windows-körning efter PR #1311: status complete, samma observation 2026-12-12T16:16:45.583958Z som bas och mål. Planerade 134807 rader, 0 nya payloads, 10641408 byte; utförda 1385498 rader, 0 nya payloads, 109408256 byte. Referenshashar matchar dokumenterad baslinje. Totalt 120049664 byte. Lokal delta `skog-payload-delta-zero-20261212-201957-125` i TEMP; behåll baslinje och original. PR #1312 inför separat read-only logisk restore-audit utan mål-SQLite och fem syntetiska tester; CI och fullskalig separat verifiering återstår. Nästa steg: godkänd CI och merge, kör `python scripts/harvest_disk_restore.py --base-dir <baseline> --delta-dir <delta>` lokalt, därefter jämför två daterade leveranser (preliminärt 2026-12-26). Ingen ZIP-byteåterställning eller produktionsintegration; monitor fortsatt spärrad.
+
 ## 2026-12-12 – Diskdelta Windows URI-fel
 
 PR #1310 mergad; lokalt audit-test 1/1 OK, fullskalig körning stoppad vid ATTACH med unable to open database. Sannolik orsak: första SQLite-anslutningen saknade uri=True. Fix aktiverar URI med mode=rw för redan skapad deltafil; bas/target mode=ro kvarstår. Nytt filbaserat regressionstest med mellanslag, noll-delta, baslinjehash och read-only-kontroll. Tester och Windows-omkörning återstår. Ingen komplett rapport skapades; använd ny outputkatalog `skog-payload-delta-20261212-zero-run2`, behåll baslinjen. Ingen produktionsändring.

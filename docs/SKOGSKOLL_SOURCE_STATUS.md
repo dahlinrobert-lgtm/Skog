@@ -1,3 +1,7 @@
+## 2026-12-12 – Fullskalig noll-delta godkänd; separat restore-audit
+
+Användarens Windows-körning efter PR #1311: status complete, samma observation 2026-12-12T16:16:45.583958Z som bas och mål. Planerade 134807 rader, 0 nya payloads, 10641408 byte; utförda 1385498 rader, 0 nya payloads, 109408256 byte. Referenshashar matchar dokumenterad baslinje. Totalt 120049664 byte. Lokal delta `skog-payload-delta-zero-20261212-201957-125` i TEMP; behåll baslinje och original. PR #1312 inför separat read-only logisk restore-audit utan mål-SQLite och fem syntetiska tester; CI och fullskalig separat verifiering återstår. Nästa steg: godkänd CI och merge, kör `python scripts/harvest_disk_restore.py --base-dir <baseline> --delta-dir <delta>` lokalt, därefter jämför två daterade leveranser (preliminärt 2026-12-26). Ingen ZIP-byteåterställning eller produktionsintegration; monitor fortsatt spärrad.
+
 ## 2026-12-12 – Första OneDrive-reserven av Skogsstyrelsens ZIP-leveranser verifierad
 
 Lokal create-only-hämtning 2026-12-12T16:16:45.583958Z, katalog `Skogskoll/Skogsstyrelsen/harvest-backups/skogsstyrelsen-harvest-backup-20261212T161645Z/`. Båda officiella direkt-URL:erna under `https://geodpags.skogsstyrelsen.se/geodataport/data/` gav HTTP 200. Manifest `status=complete`, original ZIP bevarade, inga Azure-/databasskrivningar eller kundpublicering.
