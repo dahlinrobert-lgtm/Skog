@@ -1,8 +1,23 @@
 # Nationellt avverkningsarkiv – separat Azure-identitet och behörighetsdesign
 
 **Datum:** 2026-11-28  
-**Status:** Designförslag – ingen Azure-resurs, identitet, rolltilldelning eller GitHub-secret har skapats eller ändrats  
+**Status:** Ursprungligt designunderlag; se statusnoteringen 2026-12-12 nedan. Dedikerad container, separata reader-/writer-identiteter, containeravgränsad RBAC/OIDC och syntetisk verifieringskedja har därefter etablerats. Ingen riktig Skogsstyrelsen-källdata är uppladdad.  
 **Omfattning:** Syntetisk pilot för Azure Blob write/readback/audit/restore
+
+## Statusnotering 2026-12-12 – syntetisk Azure-pilot genomförd
+
+Den ursprungliga designen ovan har delvis genomförts och verifierats med syntetiska data:
+
+- Privat container `skogsstyrelsen-national-harvest` finns i Storage Account `stskogkolldata`, Resource Group `rg-skogskoll-data`, region `swedencentral`; public access är None.
+- Dedikerad reader-identitet `6348d03f-5b10-45b8-8e50-40022b901b49` har container-scope `Storage Blob Data Reader`. Reader run [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175296730) verifierade listning och nekad upload. Reader inventory [#6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46183045642) såg exakt 11 dokumenterade syntetiska blobbar.
+- Dedikerad writer-identitet `67c08a68-0d58-4968-bb70-e3ed81b2c036` har separat container-scope custom role. Writer run [#1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46175605189) verifierade syntetisk upload/readback och nekad delete.
+- Syntetisk kedja [#2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46181104835) verifierade manifest-/SHA-256-audit, återläsning och oberoende reader-inventering. Syntetisk kedja [#3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46182519266) verifierade server-side overwrite-denial med `BlobImmutableDueToPolicy`, byte-for-byte-readback och restore.
+- Container-level time-based WORM är en dag och `Unlocked`. Overwrite-denial är verifierad under retention; olåst WORM ger inte delete-skydd. Writer-delete-denial är RBAC. Villkorad auto-lock har tidigaste datum 2026-12-28 och kräver fortsatt godkänd guard; anta inte att policyn är låst utan en ny verifierad körning.
+
+**Kvarstående produktionsgrind:** endast syntetiska objekt har använts. Ingen riktig nationell Skogsstyrelsen-payload har laddats upp och ingen produktionsmässig nationell Azure-arkiv-audit/restore är genomförd. Rätt till permanent historisk lagring måste dokumenteras före uppladdning. Kommersiell användning och kundvisning är separata beslut. Befintlig Git-publicering och historik ska vara oförändrad tills övergången är separat godkänd.
+
+Azure är den föredragna målplattformen för framtida automatiserad tjänsteläsning efter rättighetsgrinden. Den redan verifierade reader-identiteten ska användas; skapa inte en ny identitet eller återanvänd den breda gemensamma `skogskoll-github-actions`-identiteten.
+
 
 ## 1. Beslut och avgränsning
 

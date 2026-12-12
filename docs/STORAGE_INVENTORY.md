@@ -1,3 +1,33 @@
+# Komplettering 2026-12-12 – nationell analyskopia i OneDrive
+
+En engångskopia av den fullständigt återställda nationella avverkningsdatan har lagts i OneDrive som manuell analys-/överföringskopia. Den är inte en automatiserad synkronisering, produktionskälla eller ersättning för GitHub-arkivet.
+
+| Fält | Verifierat värde |
+|---|---|
+| OneDrive-sökväg | `Skogskoll/national-harvest-analysis/exports/national-harvest-analysis-20261202-github-artifact.zip` |
+| OneDrive item ID | `FDA5CD345A37C354!s4b7c41ab07e64b5db675e7ab4b64fe39` |
+| Paketstorlek | 103 771 805 byte |
+| Paketets SHA-256 | `c6d40a95259fd342d91a3777070393a029f8d8d4995666b3df00d0a1879f76d3` |
+| Innehåll | `national-harvest.json`, `export-manifest.json`, `restore-report.json` |
+| JSON-storlek | 319 998 857 byte |
+| JSON SHA-256 | `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2` |
+| Poster | 133 809 |
+| Canonical SHA-256 | `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325` |
+| Källsnapshot | `20261202T180727Z` (`2026-12-02T18:07:27.261546Z`) |
+| GitHub Actions-körning | [#48894190150](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48894190150) |
+| GitHub artifact | [16579143541](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48894190150/artifacts/16579143541), 103 771 805 byte |
+| Readback | OneDrive-filen hämtades tillbaka; storlek och SHA-256 matchade GitHub-artifacten; ZIP-test utan fel |
+
+Kvotbild 2026-12-11 visade 35,0 GB av 100 GB använt (cirka 65 GB ledigt). Kvoten är endast avläst vid detta tillfälle.
+
+**Lagringsroll:** OneDrive är avsett för manuella engångs-/lågfrekventa nedladdningar och tillfälliga analyskopior. Azure Blob Storage bör användas för framtida automatiserade läsflöden, åtkomst från tjänster och långlivade maskinhanterade dataarkiv. Nationell Azure-container och dedikerade identiteter är ännu inte skapade/verifierade. Ett framtida upplägg ska använda containeravgränsad least-privilege RBAC med separata läs- och skrividentiteter; bred gemensam identitet ska inte återanvändas utan analys.
+
+**Öppen åtkomst:** repot är publikt. Den tillfälliga Actions-artifacten kan laddas ned av personer med läsåtkomst till repot och är därför inte en privat transportkanal. Retention är en dag. Workflowet ska endast användas för material vars placering i ett publikt repo/artifact är godtagbar. Se GitHub Docs om artifactåtkomst och REST: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts och https://docs.github.com/en/rest/actions/artifacts.
+
+Originalarkivet i `data/national/` är fortsatt auktoritativt och har inte ändrats. OneDrive-kopian är ett separat derivat. Ingen Azure-skrivning, automatisk synkronisering, kundpublicering eller rättighetsändring har genomförts.
+
+---
+
 
 | 2026-12-02 | Schemalagd national-monitor run #23: test och nationell insamling passerade, men PR-publicering avvisades av GitHub eftersom `data/national/latest.json.gz` var 100.02 MB (>100.00 MB). Ingen ny data-PR publicerades; main-manifestet är fortsatt 2026-11-29. Azure national-container/identiteter och verklig payloadmigrering är fortfarande ej verifierade enligt designunderlaget. Nästa steg: rättighetsgrind och separat restore-verifierad payloadlagring innan workflow/publicering ändras. | [Actions #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46778745369); `docs/NATIONAL_HARVEST_ARCHIVE_STORAGE_DESIGN.md`; `docs/NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md` |
 
@@ -375,10 +405,11 @@ PR [#604](https://github.com/dahlinrobert-lgtm/Skog/pull/604) mergades 2026-11-2
 | 2026-11-28 | Konsumentinventering av GH-17: producent scripts/monitor_national.py, publiceringsworkflow .github/workflows/national-monitor.yml, read-only-audit scripts/audit_national_archive.py samt tester identifierade. Ingen intern runtime-konsument i webb-/kundgränssnitt hittades i repots indexerade main. Separata pilotflöden data/latest.json och AFO-dashboarden alg-grasmyr är inte beroenden. Externa repos/kloner är ej täckta. Ingen publicering eller lagring ändrad. | GitHub code search på main, 2026-11-28 |
 
 
-### AZ-06 – Nationellt avverkningsarkiv (planerad, ej skapad)
+### AZ-06 – Nationellt avverkningsarkiv (container och syntetisk Azure-pilot verifierade; produktionspayload saknas)
 
-Föreslagen container: `skogsstyrelsen-national-harvest` i `stskogkolldata` / `swedencentral`. Separata GitHub OIDC-writer- och reader-identiteter med containeravgränsad RBAC föreslås i `docs/NATIONAL_HARVEST_AZURE_IDENTITY_DESIGN.md`. Resource Group, container, identiteter, federerade credentials, GitHub environment och rolltilldelningar är inte verifierade eller skapade. Ingen källdata har laddats upp. Gemensam Storage Account-scope-identitet ska inte återanvändas eller ändras. Permanent historisk lagring kräver separat rättighetsbedömning.
+Container `skogsstyrelsen-national-harvest` finns i Storage Account `stskogkolldata`, Resource Group `rg-skogskoll-data`, region `swedencentral`. Den är privat (public access None). Dedikerad GitHub OIDC-reader har container-scope `Storage Blob Data Reader`; dedikerad OIDC-writer har separat container-scope custom role. Reader-smoketest #3 verifierade listning och nekad upload. Writer-smoketest #1 verifierade syntetisk upload/readback och nekad delete. Syntetisk kedja #3 verifierade manifest-/SHA-256-audit, byte-for-byte restore och server-side overwrite-denial med `BlobImmutableDueToPolicy`; reader-inventering #6 såg exakt de dokumenterade syntetiska objekten. Container-level time-based WORM är 1 dag och olåst; overwrite-skydd under retention är verifierat, delete-skydd ingår inte i olåst policy och writer-delete-denial är RBAC. En separat villkorad auto-lock-grind anger tidigaste datum 2026-12-28; ingen låsning får antas ha skett utan en ny verifierad körning.
 
+**Viktig avgränsning:** Azure-infrastrukturen och de syntetiska identitetstesterna är etablerade, men ingen riktig Skogsstyrelsen-national-harvest-payload har laddats upp. Fullständig produktionsmässig arkiv-audit/restore av denna datamängd i Azure är därför inte verifierad. Rätt till permanent historisk lagring måste dokumenteras före uppladdning. Kommersiell användning och kundvisning är separata rättighetsgrindar. Använd inte den gemensamma Storage Account-scope-identiteten `skogskoll-github-actions` för detta arkiv.
 
 | 2026-11-28 | Implementationen av `data/national/latest-manifest.json` för det nationella avverkningsarkivet är mergad via PR #769 (merge commit `b6d16687fac23a268d20751efcb3e45d796e715a`). Manifestet innehåller nationellt scope, kompletthets-/inventeringsbevis, snapshot- och latest-referenser, byteantal och SHA-256 utan featurepayload. Ingen körning efter merge har ännu skapat/liveverifierat manifestfilen; PM-adaptern är ännu inte ansluten. | Skog PR #769 |
 

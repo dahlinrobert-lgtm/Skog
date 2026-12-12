@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_export:
-        description: "Confirm that a temporary private Actions artifact containing the national analysis export may be created"
+        description: "Confirm creation of a temporary Actions artifact in this PUBLIC repository; repository readers can download it. Use only for already-public data."
         required: true
         type: boolean
         default: false
