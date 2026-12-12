@@ -117,7 +117,7 @@ class HarvestBackupInspectionTests(unittest.TestCase):
         )
         self.assertEqual(
             redirected.full_url,
-            "https://geodpags.skogsstyrelsen.se/data/next.zip",
+            "https://geodpags.skogsstyrelsen.se/geodataport/data/next.zip",
         )
 
     def test_external_redirect_is_rejected(self):
