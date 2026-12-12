@@ -120,6 +120,8 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
     geometries = []
     feature_ids = []
     duplicate_id_count = 0
+    missing_source_id_count = 0
+    malformed_geometry_count = 0
     seen_ids = set()
     county_key_counts = collections.Counter()
     all_bounds = []
@@ -132,6 +134,7 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
                 county_key_counts[key] += 1
         raw_id = feature.get("id") or props.get("OBJECTID") or props.get("Beteckn")
         if raw_id in (None, ""):
+            missing_source_id_count += 1
             feature_ids.append(f"__missing_{len(feature_ids)}")
         else:
             feature_id = str(raw_id)
@@ -143,7 +146,11 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
         if not raw_geom:
             missing_geometry += 1
             continue
-        geom = shape(raw_geom)
+        try:
+            geom = shape(raw_geom)
+        except Exception:
+            malformed_geometry_count += 1
+            continue
         geometry_types[geom.geom_type] += 1
         if geom.is_empty:
             empty_geometry += 1
@@ -162,9 +169,11 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
         "geometry_types": dict(sorted(geometry_types.items())),
         "geometry_count": sum(geometry_types.values()),
         "missing_geometry_count": missing_geometry,
+        "malformed_geometry_count": malformed_geometry_count,
         "empty_geometry_count": empty_geometry,
         "invalid_geometry_count": invalid_geometry,
         "unique_source_id_count": len(seen_ids),
+        "missing_source_id_count": missing_source_id_count,
         "duplicate_source_id_count": duplicate_id_count,
         "county_field_non_null_counts": dict(sorted(county_key_counts.items())),
         "coordinate_bounds": {
@@ -190,8 +199,8 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
         "raw_feature_values_in_report": False,
         "raw_geometries_in_report": False,
     }
-    if missing_geometry or empty_geometry or invalid_geometry or duplicate_id_count:
-        report["benchmark"]["reason"] = "missing, empty, invalid geometry or duplicate source IDs require review; no index comparison was run"
+    if missing_geometry or malformed_geometry_count or empty_geometry or invalid_geometry or duplicate_id_count or missing_source_id_count:
+        report["benchmark"]["reason"] = "missing/malformed/empty/invalid geometry or missing/duplicate source IDs require review; no index comparison was run"
         return report
     if len(geometries) != len(features) or not all_bounds:
         report["benchmark"]["reason"] = "not all source records have one usable geometry"
