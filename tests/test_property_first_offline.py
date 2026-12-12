@@ -3,7 +3,7 @@ import unittest
 
 from shapely.geometry import Polygon
 
-from scripts.property_first_offline import search_property
+from scripts.property_first_offline import search_property, find_property_neighbors
 from scripts.resolve_lantmateriet_property import LAYERS, REPRESENTATION_FIELDS
 from tests.test_match_forest_events_to_cadastral_areas import parcel, polygon, event
 
@@ -112,3 +112,60 @@ class PropertyFirstOfflineTests(unittest.TestCase):
     def test_wrong_archive_provenance(self):
         self.parcels[0]["source"]["archive_sha256"] = "B" * 64
         self.assertEqual(self.search()["reason"], "area_provenance_mismatch")
+
+
+class PropertyNeighborTests(unittest.TestCase):
+    def setUp(self):
+        self.parcels = [
+            parcel(1, polygon(0, 0, 100, 100)),
+            parcel(2, polygon(200, 0, 300, 100)),
+            parcel(3, polygon(100, 0, 150, 100), "edge"),
+            parcel(4, polygon(300, 100, 350, 150), "corner"),
+            parcel(5, polygon(310, 0, 320, 10), "near"),
+            parcel(6, polygon(90, 10, 95, 20), "overlap"),
+            parcel(7, polygon(1000, 0, 1010, 10), "far"),
+            parcel(8, polygon(150, 0, 160, 10), "edge"),
+        ]
+
+    def search(self, distance=10, complete=True, crs="EPSG:3006"):
+        return find_property_neighbors("ref-1", self.parcels,
+                                       scope_complete=complete, crs=crs,
+                                       distance_m=distance)
+
+    def test_relations_and_multiple_areas(self):
+        r = self.search()
+        self.assertEqual(r["status"], "complete")
+        self.assertFalse(r["customer_publication"])
+        hits = {h["reference"]: h for h in r["hits"]}
+        self.assertEqual(set(hits), {"edge", "corner", "near", "overlap"})
+        self.assertEqual(hits["edge"]["relation"], "shared_boundary")
+        self.assertEqual(hits["edge"]["shared_boundary_m"], 100)
+        self.assertEqual(hits["corner"]["relation"], "point_contact")
+        self.assertEqual(hits["near"]["distance_m"], 10)
+        self.assertEqual(hits["near"]["relation"], "nearby")
+        self.assertEqual(hits["overlap"]["relation"], "overlap_review")
+
+    def test_zero_distance_excludes_nearby(self):
+        self.assertEqual({h["reference"] for h in self.search(0)["hits"]},
+                         {"edge", "corner", "overlap"})
+
+    def test_scope_and_crs(self):
+        self.assertEqual(self.search(complete=False)["reason"], "incomplete_scope")
+        self.assertEqual(self.search(crs="EPSG:4326")["reason"], "unsupported_crs")
+
+    def test_invalid_distance(self):
+        for value in (-1, float("nan"), float("inf"), True):
+            self.assertEqual(self.search(value)["reason"], "invalid_distance")
+
+    def test_invalid_geometry(self):
+        self.parcels[2]["geometry"] = Polygon([(0, 0), (10, 10), (0, 10), (10, 0)])
+        self.assertEqual(self.search()["reason"], "invalid_parcel_geometry")
+
+    def test_duplicate_provenance(self):
+        self.parcels.append(self.parcels[0])
+        self.assertEqual(self.search()["reason"], "invalid_provenance")
+
+    def test_special_area_blocks_scope(self):
+        self.parcels.append(parcel(9, polygon(0, 0, 1, 1), "special",
+                                   object_type="samfällighetsområde"))
+        self.assertEqual(self.search()["reason"], "special_area_requires_review")
