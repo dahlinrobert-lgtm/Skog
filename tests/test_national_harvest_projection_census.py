@@ -51,3 +51,18 @@ class CensusTests(unittest.TestCase):
                 self.assertNotIn("secret", str(result))
                 self.assertFalse(result["serving_approved"])
         validate_projected(SimpleNamespace(is_empty=False, is_valid=True, bounds=(0,0,1,1), area=1))
+
+    def test_partition_integration(self):
+        from unittest.mock import patch
+        rows = [{"id":"private-a","geometry":mapping(box(15,60,15.001,60.001))},
+                {"id":"private-b","geometry":mapping(box(1,2,3,4))}]
+        result = census.study(rows)
+        partition = result["identity_partition"]
+        self.assertEqual(partition["source_count"], 2)
+        self.assertEqual(partition["projected_count"], 1)
+        self.assertEqual(partition["quarantine_reasons"], {"geographic_envelope":1})
+        self.assertNotIn("private", str(result))
+        self.assertFalse(partition["source_removal_inference_allowed"])
+        with patch.object(census, "validate_partition", side_effect=ValueError("identity partition mismatch")):
+            with self.assertRaisesRegex(ValueError, "identity partition mismatch"):
+                census.study(rows)
