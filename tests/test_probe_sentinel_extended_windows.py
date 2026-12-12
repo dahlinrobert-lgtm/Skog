@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 from scripts.probe_sentinel_extended_windows import (
     COLLECTION, STAC_SEARCH, _get_url, _check_url, checked_cohort,
     fetch_page, fetch_segment, positive_parity, query, screened, segments,
+    canonical_sha256,
 )
 
 
@@ -63,9 +64,11 @@ class ExtendedWindowsTests(unittest.TestCase):
 
     def test_get_post_positive_control_rejects_mismatch(self):
         original = {"sentinel": {COLLECTION: {"items": [
-            {"item_id": "known", "acquired_at": "2025-01-02T10:00:00Z"}]}}}
+            {"item_id": "known", "acquired_at": "2025-01-02T10:00:00Z",
+             "geometry_sha256": canonical_sha256(polygon())}]}}}
         matched = {"type": "FeatureCollection", "features": [
-            {"id": "known", "collection": COLLECTION}], "links": []}
+            {"id": "known", "collection": COLLECTION,
+             "geometry": polygon(), "properties": {"datetime": "2025-01-02T10:00:00Z"}}], "links": []}
         missing = {"type": "FeatureCollection", "features": [], "links": []}
         with patch("scripts.probe_sentinel_extended_windows.fetch_page",
                    side_effect=[matched, missing]):
