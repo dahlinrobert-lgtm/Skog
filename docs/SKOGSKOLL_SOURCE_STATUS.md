@@ -13,7 +13,7 @@ Read-only inventering av GitHub main och enda anslutna Supabase-projektet `skogs
 
 Ett separat curated serving-lager behövs eftersom råkopian är cirka 320 MB och innehåller källattribut/geometrier som inte ska exponeras direkt. Fältallowlist, versionsmanifest och spatial partitioneringsstrategi ska utformas och benchmarkas innan container eller runtime skapas.
 
-**Säkerhetsavvikelse:** Supabase Security Advisor rapporterar kritiskt RLS-avstängning på `public.spatial_ref_sys`; `anon` och `authenticated` har SELECT/INSERT/UPDATE/DELETE. Ingen SQL har körts. Se `docs/SKOGSSIKT_SECURITY_REVIEW.md` och den nya liveinventeringen.
+**Säkerhetsavvikelse:** Supabase Security Advisor rapporterar kritiskt RLS-avstängning på `public.spatial_ref_sys`; `anon` och `authenticated` har SELECT/INSERT/UPDATE/DELETE. PR #875 har mergat migration 007 med RLS + read-only SELECT-policy, men den är inte live. Dokumenterad applicering misslyckades med `42501 must be owner of table spatial_ref_sys` eftersom tabellen ägs av `supabase_admin` som del av PostGIS-extensionen. Upprepa inte DDL via nuvarande postgres-anslutning; begär plattformsstödd lösning. Ingen SQL har körts i denna uppgift. Se `docs/SKOGSSIKT_SECURITY_REVIEW.md`.
 
 Full evidens, målflöde, identitetsgränser och negativa tester: [NATIONAL_HARVEST_SERVICE_RUNTIME_INVENTORY.md](NATIONAL_HARVEST_SERVICE_RUNTIME_INVENTORY.md).
 
