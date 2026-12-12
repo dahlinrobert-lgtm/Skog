@@ -1,3 +1,16 @@
+## 2026-12-12 – Första OneDrive-reserven av Skogsstyrelsens ZIP-leveranser verifierad
+
+Lokal create-only-hämtning 2026-12-12T16:16:45.583958Z, katalog `Skogskoll/Skogsstyrelsen/harvest-backups/skogsstyrelsen-harvest-backup-20261212T161645Z/`. Båda officiella direkt-URL:erna under `https://geodpags.skogsstyrelsen.se/geodataport/data/` gav HTTP 200. Manifest `status=complete`, original ZIP bevarade, inga Azure-/databasskrivningar eller kundpublicering.
+
+| ZIP | Byte | SHA-256 | Lager | Objekt |
+|---|---:|---|---|---:|
+| `sksAvverkAnm_gpkg.zip` | 72534184 | `584d4ea5d109fcd84d72032e19202c1e227b16c4f121c2543addcd072e5c5d22` | AvverkningsAnmalanYta | 134807 |
+| `sksUtfordAvverk_gpkg.zip` | 2690834814 | `029c6facffae80e250b52ed7a1a8993da02668d28640c131d26184c7bb2af7f5` | UtfordAvverkningYta | 1385498 |
+
+Båda ZIP CRC och SQLite-integritetskontroller passerade; polygonlager EPSG:3006. OneDrive-listning visade rätt storlekar och manifest (5507 byte). Användaren laddade ned båda ZIP separat från OneDrive-webben och rapporterade PowerShell SizeMatch=True, HashMatch=True, Verified=True för båda; nedladdat manifest kontrollerat innehållsmässigt. Manifestets egen bytehash har inte jämförts. Connectorns råfilshämtning gav 403; verifieringen av ZIP bygger därför på användarens oberoende readback. Geografisk fullständighet och REST-paritet är inte bevisade. ZIP-reserven ersätter inte befintlig REST-historik. Detta avsnitt ersätter äldre statusuppgifter om ej hämtad backup.
+
+**Nästa steg:** kontrollera aktuell OneDrive-kvot (tidigare 35/100 GB, ej aktuell mätning), planera manuell hämtning var 14:e dag med nästa observation 2026-12-26. Ingen schedule aktiverad. Bevara första originalbaslinjen. Utvärdera separat feature-delta/checkpoints med återanvändning av befintlig nationell full-/delta-arkitektur, stabila nycklar per lager, schema/CRS-kontroll, canonical hash och exakt återspelning. Frånvaro är observation, inte avverkning eller radering; partiella leveranser får aldrig ge borttagningar och första baslinjen får inte larma. Feature-delta återställer inte nödvändigtvis original-ZIP byte för byte; utvärdera separat förlustfri binär delta/deduplicering innan original kan ersättas. Mät faktisk deltastorlek på minst två daterade leveranser; inga original raderas. Separat read-only ZIP/REST-jämförelse ska beakta datum, scope, nycklar, CRS och fält; inga produktionsändringar eller Azure-skrivningar. Regional monitor förblir spärrad.
+
 ## 2026-12-12 – Status för planerad OneDrive-reserv av harvest-ZIP
 
 OneDrive-destinationen `Skogskoll/Skogsstyrelsen/harvest-backups/<UTC-timestamp>/` är avsedd för original-ZIP:arna och manifest. Planerad ZIP har endast en lokal HTTP Range-verifiering (1 byte; Content-Range total 72 534 184 byte). Utförd ZIP är identifierad via officiell feed men inte hämtad. Ingen full ZIP eller OneDrive-backup finns ännu. Create-only-verktyget och runbook finns i PR #1301; efter merge krävs lokal Windows-körning och separat OneDrive-readback innan status kan sättas till verifierad.
