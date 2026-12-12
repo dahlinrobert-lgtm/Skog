@@ -18,6 +18,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 import requests
+from shapely.geometry import shape
+from shapely.validation import explain_validity
 
 from scripts.analyze_sentinel_metadata_inventory import analyze_report
 from scripts.analyze_sentinel_pair_screen import SOURCE_SHA
@@ -60,6 +62,9 @@ class PilotFailure(RuntimeError):
         self.error_type = type(cause).__name__
         self.polygon = polygon if type(polygon) is int and 1 <= polygon <= 5 else None
         self.reason = cause.reason if phase == "positive_parity" and isinstance(cause, PositiveControlFailure) else None
+        self.footprint_class = (cause.footprint_class if phase == "positive_parity"
+                                and isinstance(cause, PositiveControlFailure)
+                                and cause.footprint_class in FOOTPRINT_CLASSES else None)
 
 
 def guarded(phase: str, callback, *, polygon: int | None = None):
@@ -247,6 +252,42 @@ POSITIVE_CONTROL_REASONS = frozenset({
 })
 
 
+# Coarse, allowlisted classifications only: no numerical shape metrics or coordinate output.
+FOOTPRINT_CLASSES = frozenset({
+    "geometry_semantically_equal", "geometry_different_extent",
+    "geometry_different_shape", "geometry_invalid_or_unreadable",
+    "frozen_geometry_unavailable",
+})
+
+
+def footprint_discrepancy_class(current: dict, frozen_geometry: dict | None) -> str:
+    """Classify in memory only. Never loosen the frozen JSON-digest invariant."""
+    if not isinstance(frozen_geometry, dict):
+        return "frozen_geometry_unavailable"
+    try:
+        current_shape = shape(current)
+        old_shape = shape(frozen_geometry)
+        if (current_shape.is_empty or old_shape.is_empty
+                or not current_shape.is_valid or not old_shape.is_valid
+                or current_shape.geom_type not in {"Polygon", "MultiPolygon"}
+                or old_shape.geom_type not in {"Polygon", "MultiPolygon"}):
+            return "geometry_invalid_or_unreadable"
+        if current_shape.equals(old_shape):
+            return "geometry_semantically_equal"
+        if current_shape.bounds != old_shape.bounds:
+            return "geometry_different_extent"
+        return "geometry_different_shape"
+    except Exception:
+        return "geometry_invalid_or_unreadable"
+
+
+def frozen_footprint_geometry(original_event: dict, known: dict) -> dict | None:
+    """Only original frozen reports with retained footprint geometry can be compared."""
+    # The historic report stores a SHA256 for the scene footprint, not its raw
+    # geometry. Never reconstruct a digest as geometry or equate hashes with shapes.
+    return known.get("geometry") if isinstance(known.get("geometry"), dict) else None
+
+
 class PositiveControlFailure(ValueError):
     """Classify a positive-control invariant without persisting payload details."""
 
@@ -255,6 +296,7 @@ class PositiveControlFailure(ValueError):
             raise ValueError("unapproved positive-control reason")
         super().__init__("positive control failed")
         self.reason = reason
+        self.footprint_class = None
 
 
 def positive_parity(session: requests.Session, geometry: dict, original_event: dict,
@@ -309,7 +351,10 @@ def positive_parity(session: requests.Session, geometry: dict, original_event: d
         if not isinstance(hit.get("geometry"), dict):
             raise PositiveControlFailure("known_scene_geometry_missing")
         if canonical_sha256(hit["geometry"]) != expected_geometry:
-            raise PositiveControlFailure("known_scene_footprint_mismatch")
+            failure = PositiveControlFailure("known_scene_footprint_mismatch")
+            failure.footprint_class = footprint_discrepancy_class(
+                hit["geometry"], frozen_footprint_geometry(original_event, known))
+            raise failure
     return known["item_id"]
 
 
@@ -458,6 +503,8 @@ def main() -> int:
             diagnostic["polygon_index"] = exc.polygon
         if isinstance(exc, PilotFailure) and exc.reason is not None:
             diagnostic["reason"] = exc.reason
+        if isinstance(exc, PilotFailure) and exc.footprint_class is not None:
+            diagnostic["footprint_class"] = exc.footprint_class
         print(json.dumps(diagnostic))
         return 2
 
