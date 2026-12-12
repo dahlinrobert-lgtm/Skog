@@ -1,3 +1,9 @@
+## 2026-12-12 – Sentinel geographic pilot #8 och verifierad diagnostikmerge
+
+[Run #8](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49033150916) stoppade fail-closed vid `positive_parity`, polygonindex 1, med ValueError. Arkiv/kohort och katalogkontrakt passerade; exakt underorsak och geografisk täckning är fortfarande okända. [PR #1342](https://github.com/dahlinrobert-lgtm/Skog/pull/1342) är mergad (c257ffeb0b092efd526354aaeb4b76334a47937d), med godkänd Sentinel offline-CI 49034543906 och Snapshot storage 49034543864. Kod och tester klassificerar positiva kontrollens fel med fasta sanerade reason-koder; ingen rå geometri, identifierare eller payload loggas. Inga fullständighetskrav har sänkts. PR #1339/#1340 ersattes på grund av samtidiga dokumentkonflikter.
+
+Nästa steg: ny manuell Sentinel extended geographic metadata pilot från main med confirm_metadata_only=true; granska phase/reason/polygon_index vid fel, annars fullständiga mogna 42/90/180/360-dagarsfönster. Ingen rasterhämtning, produktionsmonitor, kundlarm eller Azure-skrivning.
+
 ## 2026-12-12 – Sentinel extended geographic #6: sanerad stegdiagnostik efter ValueError
 
 [Manuell pilot #6](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49032506049) kördes efter merge av [PR #1334](https://github.com/dahlinrobert-lgtm/Skog/pull/1334) på main 297da959ddf71f97b89dc305f455100c77c90a91. GitHub-artefakten 16221532782 hämtades korrekt; alltså är föregående HTTP 401 åtgärdad i livekörningen. Geografisk Python-probe körde därefter cirka 102 sekunder och stoppade fail-closed med enbart `{"status":"failed_closed","error_type":"ValueError"}`. Ingen komplett geografisk rapport skapades eller laddades upp. Den exakta ValueError-grinden är **ännu inte identifierad**, och varken scenbrist eller lyckad GET/POST-paritet får hävdas.
