@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 from scripts.probe_sentinel_extended_windows import (
     COLLECTION, STAC_SEARCH, _get_url, _check_url, checked_cohort,
     fetch_page, fetch_segment, positive_parity, query, screened, segments,
-    canonical_sha256, PilotFailure, guarded,
+    canonical_sha256, PilotFailure, guarded, PositiveControlFailure,
 )
 
 
@@ -136,6 +136,86 @@ class ExtendedWindowsTests(unittest.TestCase):
                 run(Mock(), Mock())
         self.assertEqual((capture.exception.phase, capture.exception.error_type),
                          ("frozen_report", "ValueError"))
+
+
+    def test_positive_parity_subreasons_without_payload_leaks(self):
+        """Live stage remains fail closed; reported reason is a fixed token."""
+        original = {"sentinel": {COLLECTION: {"items": [{
+            "item_id": "known-identifier-private", "acquired_at": "2025-01-02T10:00:00Z",
+            "geometry_sha256": canonical_sha256(polygon())
+        }]}}}
+        matched = {"type": "FeatureCollection", "features": [
+            {"id": "known-identifier-private", "collection": COLLECTION,
+             "geometry": polygon(), "properties": {"datetime": "2025-01-02T10:00:00Z"}}],
+            "links": []}
+        missing = {"type": "FeatureCollection", "features": [], "links": []}
+        alternate = {"type": "FeatureCollection", "features": [
+            {"id": "another-private-id", "collection": COLLECTION,
+             "geometry": polygon(), "properties": {"datetime": "2025-01-02T10:00:00Z"}}],
+            "links": []}
+        for payloads, expected in [
+            ([missing, matched], "empty_post"),
+            ([matched, missing], "empty_get"),
+            ([matched, alternate], "get_post_mismatch"),
+            ([alternate, alternate], "known_scene_absent"),
+        ]:
+            with self.subTest(expected=expected):
+                with patch("scripts.probe_sentinel_extended_windows.fetch_page",
+                           side_effect=payloads):
+                    with self.assertRaises(PilotFailure) as capture:
+                        guarded("positive_parity",
+                                lambda: positive_parity(Mock(), polygon(), original, {"count": 0}),
+                                polygon=1)
+                exc = capture.exception
+                self.assertEqual((exc.phase, exc.error_type, exc.reason, exc.polygon),
+                                 ("positive_parity", "PositiveControlFailure", expected, 1))
+                self.assertNotIn("known-identifier-private", repr(exc.__dict__))
+                self.assertNotIn("another-private-id", repr(exc.__dict__))
+
+    def test_positive_parity_footprint_and_timestamp_rejection(self):
+        original = {"sentinel": {COLLECTION: {"items": [{
+            "item_id": "known", "acquired_at": "2025-01-02T10:00:00Z",
+            "geometry_sha256": canonical_sha256(polygon())
+        }]}}}
+        def payload(geometry, timestamp="2025-01-02T10:00:00Z"):
+            return {"type": "FeatureCollection", "features": [{
+                "id": "known", "collection": COLLECTION, "geometry": geometry,
+                "properties": {"datetime": timestamp}
+            }], "links": []}
+        for changed, expected in [
+            (payload(None), "known_scene_geometry_missing"),
+            (payload(polygon(), "2025-01-02T11:00:00Z"), "known_scene_timestamp_mismatch"),
+            (payload({"type": "Polygon", "coordinates": [
+                [[[17, 62], [17.1, 62], [17.1, 62.1], [17, 62.1], [17, 62]]]
+            ]}), "known_scene_footprint_mismatch"),
+        ]:
+            with self.subTest(expected=expected):
+                with patch("scripts.probe_sentinel_extended_windows.fetch_page",
+                           side_effect=[changed, changed]):
+                    with self.assertRaises(PositiveControlFailure) as capture:
+                        positive_parity(Mock(), polygon(), original, {"count": 0})
+                self.assertEqual(capture.exception.reason, expected)
+
+    def test_positive_parity_pagination_and_stac_errors_classified(self):
+        original = {"sentinel": {COLLECTION: {"items": [{
+            "item_id": "known", "acquired_at": "2025-01-02T10:00:00Z",
+            "geometry_sha256": canonical_sha256(polygon())
+        }]}}}
+        response = {"type": "FeatureCollection", "features": [
+            {"id": "known", "collection": COLLECTION, "geometry": polygon(),
+             "properties": {"datetime": "2025-01-02T10:00:00Z"}}],
+            "links": [{"rel": "next", "href": STAC_SEARCH}]}
+        with patch("scripts.probe_sentinel_extended_windows.fetch_page",
+                   side_effect=[response, response]):
+            with self.assertRaises(PositiveControlFailure) as capture:
+                positive_parity(Mock(), polygon(), original, {"count": 0})
+        self.assertEqual(capture.exception.reason, "first_page_truncated")
+        with patch("scripts.probe_sentinel_extended_windows.fetch_page",
+                   side_effect=ValueError("private URL")):
+            with self.assertRaises(PositiveControlFailure) as capture:
+                positive_parity(Mock(), polygon(), original, {"count": 0})
+        self.assertEqual(capture.exception.reason, "stac_response")
+        self.assertNotIn("private URL", repr(capture.exception.__dict__))
 
 
 if __name__ == "__main__":
