@@ -1,3 +1,11 @@
+## 2026-12-12 – Korrigering: nationell Azure-analysexport verifierad
+
+Den privata containern `stskogkolldata/skogsstyrelsen-national-harvest` finns i Sweden Central. Den daterade analyskopian under `analysis-exports/20261202T180727Z/` är verifierad: 133 809 features, JSON 319 998 857 byte, SHA-256 `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2` och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Separat GitHub OIDC-reader verifierade byte-for-byte-readback av JSON, manifest och restore-rapport. Workflow [#5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766) rapporterade `status=verified` och `azure_writes=0`, eftersom exakt förväntat blob-set redan fanns.
+
+Detta korrigerar äldre statusrader längre ned i inventeringen: container och dedikerade GitHub OIDC reader/writer-identiteter är etablerade och syntetiskt verifierade; den verkliga daterade analyskopian är nu också verifierad i Azure. Det är inte en livefeed eller en driftsatt produktionsläsare. Framtida tjänsteläsare ska få separat runtime-identitet och separat behörighetsgranskning. Se [NATIONAL_HARVEST_SERVICE_READER_SECURITY_REVIEW.md](NATIONAL_HARVEST_SERVICE_READER_SECURITY_REVIEW.md).
+
+---
+
 ## 2026-12-12 – AZ-06 kompletterad: nationell avverkningsanalys verifierad i Azure
 
 Manuell körning [Copy national harvest analysis export to Azure #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766), `completed/success`, main commit `78a9d6831a40c8caa288261373387741ed05531d`.
@@ -53,7 +61,7 @@ En engångskopia av den fullständigt återställda nationella avverkningsdatan 
 
 Kvotbild 2026-12-11 visade 35,0 GB av 100 GB använt (cirka 65 GB ledigt). Kvoten är endast avläst vid detta tillfälle.
 
-**Lagringsroll:** OneDrive är avsett för manuella engångs-/lågfrekventa nedladdningar och tillfälliga analyskopior. Azure Blob Storage bör användas för framtida automatiserade läsflöden, åtkomst från tjänster och långlivade maskinhanterade dataarkiv. Nationell Azure-container och dedikerade identiteter är ännu inte skapade/verifierade. Ett framtida upplägg ska använda containeravgränsad least-privilege RBAC med separata läs- och skrividentiteter; bred gemensam identitet ska inte återanvändas utan analys.
+**Lagringsroll:** OneDrive är avsett för manuella engångs-/lågfrekventa nedladdningar och tillfälliga analyskopior. Azure Blob Storage bör användas för framtida automatiserade läsflöden, åtkomst från tjänster och långlivade maskinhanterade dataarkiv. Nationell Azure-container och dedikerade GitHub OIDC-identiteter är etablerade och verifierade; den verkliga daterade analyskopian är verifierad enligt statusavsnittet 2026-12-12. Ett framtida upplägg ska använda containeravgränsad least-privilege RBAC med separata läs- och skrividentiteter; bred gemensam identitet ska inte återanvändas utan analys.
 
 **Öppen åtkomst:** repot är publikt. Den tillfälliga Actions-artifacten kan laddas ned av personer med läsåtkomst till repot och är därför inte en privat transportkanal. Retention är en dag. Workflowet ska endast användas för material vars placering i ett publikt repo/artifact är godtagbar. Se GitHub Docs om artifactåtkomst och REST: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts och https://docs.github.com/en/rest/actions/artifacts.
 
