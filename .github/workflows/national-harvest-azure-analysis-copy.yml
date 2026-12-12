@@ -181,12 +181,12 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Read back from Azure and verify bytes, manifest, and feature count
+        env:
+          AZURE_UPLOAD_PERFORMED: ${{ steps.destination.outputs.upload_needed }}
         shell: bash
         run: |
           set -euo pipefail
           ACCOUNT="stskogkolldata"
-        env:
-          AZURE_UPLOAD_PERFORMED: ${{ steps.destination.outputs.upload_needed }}
           CONTAINER="skogsstyrelsen-national-harvest"
           PREFIX="analysis-exports/20261202T180727Z"
           ROOT="$RUNNER_TEMP/national-harvest-azure-copy"
