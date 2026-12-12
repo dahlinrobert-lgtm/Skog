@@ -1,0 +1,92 @@
+name: Sentinel STAC temporal positive control
+on:
+  pull_request:
+    paths:
+      - "scripts/probe_sentinel_temporal_positive_control.py"
+      - "tests/test_probe_sentinel_temporal_positive_control.py"
+      - ".github/workflows/sentinel-stac-temporal-positive-control.yml"
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_only:
+        description: "Run seven bounded metadata-only STAC searches across historical, June 2024 and known-acquisition windows"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-stac-temporal-positive-control
+  cancel-in-progress: false
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
+      - name: Test temporal probe offline
+        run: python -m unittest discover -s tests -p 'test_probe_sentinel_temporal_positive_control.py' -v
+
+  live-metadata-only:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_metadata_only
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install "requests>=2.31,<3" "shapely>=2.0,<3" "pyproj>=3.6,<4"
+      - name: Run bounded time-only comparisons using completed-harvest reference sample
+        run: |
+          python -m scripts.probe_sentinel_temporal_positive_control \
+            --data-dir data --scene-index data/scene_index.json --sample-index 6 \
+            --output sentinel-stac-temporal-positive-control.json
+      - name: Enforce sanitized report and metadata-only safeguards
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("sentinel-stac-temporal-positive-control.json").read_text())
+          assert r["status"]=="complete"
+          assert r["sample_semantics"]=="completed_harvest_reference_not_planned_notification"
+          assert [x["variant"] for x in r["comparison"]]==[
+              "historical_sample_window","june_2024_control_window",
+              "known_scene_acquisition_window"]
+          s=r["safety"]
+          assert s["metadata_only"] is True
+          assert s["item_search_requests_attempted"]==s["item_search_requests_max"]==7
+          for name in ("asset_requests","raster_downloads","quicklook_requests",
+                       "pagination_requests","redirects_followed","azure_writes"):
+              assert s[name]==0, name
+          for name in ("request_bodies_persisted","response_bodies_persisted",
+                       "event_geometries_persisted","event_ids_persisted",
+                       "item_ids_persisted","asset_links_persisted",
+                       "archive_modified","customer_publication"):
+              assert s[name] is False, name
+          payload=json.dumps(r)
+          for forbidden in ('"coordinates":','"assets":','"bbox":','"ids":','"response_url":'):
+              assert forbidden not in payload, forbidden
+          print(json.dumps({"status":r["status"],
+              "temporal_positive_control_status":r["temporal_positive_control_status"],
+              "results":[{"variant":x["variant"],
+                 "get":x["get"].get("outcome"),"get_count":x["get"].get("feature_count"),
+                 "post":x["post"].get("outcome"),"post_count":x["post"].get("feature_count")}
+                 for x in r["comparison"]]}))
+          PY
+      - name: Upload sanitized report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-stac-temporal-positive-control
+          path: sentinel-stac-temporal-positive-control.json
+          if-no-files-found: error
+          retention-days: 14
