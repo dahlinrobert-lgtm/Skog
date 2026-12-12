@@ -66,6 +66,8 @@ jobs:
               raise SystemExit("FAIL: unexpected national record count")
           if report.get("canonical_sha256") != "9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325":
               raise SystemExit("FAIL: canonical source state hash differs from reviewed baseline")
+          if report.get("source_snapshot_id") != "20261202T180727Z":
+              raise SystemExit("FAIL: source snapshot differs from reviewed baseline")
           if report.get("read_only") is not True or report.get("source_archive_modified") is not False:
               raise SystemExit("FAIL: restore did not satisfy read-only/source-preservation invariants")
           export_bytes = export_path.stat().st_size
@@ -112,7 +114,6 @@ jobs:
             --storage-account "$ACCOUNT" \
             --name "$CONTAINER" \
             --resource-group "rg-skogskoll-data" \
-            --auth-mode login \
             --query '{publicAccess:publicAccess,hasImmutabilityPolicy:hasImmutabilityPolicy,immutabilityPolicy:immutabilityPolicy}' \
             --output json)"
           printf '%s\n' "$POLICY_JSON"
@@ -140,7 +141,7 @@ jobs:
           CONTAINER="skogsstyrelsen-national-harvest"
           PREFIX="analysis-exports/20261202T180727Z"
           ROOT="$RUNNER_TEMP/national-harvest-azure-copy"
-          for NAME in national-harvest.json export-manifest.json restore-report.json; do
+          for NAME in national-harvest.json restore-report.json export-manifest.json; do
             echo "Create-only upload: $PREFIX/$NAME"
             az storage blob upload \
               --account-name "$ACCOUNT" \
