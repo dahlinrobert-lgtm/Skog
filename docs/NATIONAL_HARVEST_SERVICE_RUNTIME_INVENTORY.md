@@ -82,13 +82,11 @@ Supabase Security Advisor rapporterade `RLS Disabled in Public` med kritisk allv
 - `anon` och `authenticated` har SELECT, INSERT, UPDATE och DELETE.
 - Tabellen är PostGIS-koordinatsystemmetadata, inte en kundtabell, men skrivbehörigheten kan påverka integriteten i geografiska operationer.
 
-Supabase angav följande RLS-aktivering som grundförslag:
+En färdig, granskad kodåtgärd finns redan i main: PR [#875](https://github.com/dahlinrobert-lgtm/Skog/pull/875) mergade migration `skogskoll/db/migrations/007_spatial_ref_sys_read_only.sql`. Den aktiverar RLS, skapar en uttrycklig SELECT-policy för `anon`, `authenticated` och `service_role`, återkallar övriga privilegier och beviljar endast SELECT. Testet `skogskoll/db/tests/spatial-ref-sys-security.sql` verifierar läsning, nekad UPDATE och `ST_Transform` under de tre rollerna.
 
-```sql
-ALTER TABLE "public"."spatial_ref_sys" ENABLE ROW LEVEL SECURITY;
-```
+**Migrationen är inte live i Supabase.** Dokumenterad körning 2026-12-01 misslyckades med `42501: must be owner of table spatial_ref_sys`: tabellen ägs av `supabase_admin` som del av PostGIS-extensionen, medan anslutningen arbetar som `postgres`. Dagens read-only liveinventering bekräftar att RLS fortfarande är av och att de breda skrivgrantsen kvarstår. Migrationslistan visar inte version 007.
 
-Den har **inte** körts. RLS utan policy kan blockera legitim läsning. Utred först vilka roller och PostGIS-operationer som behöver läsa tabellen, återkalla onödiga skrivgrants och välj en avsiktlig läspolicy. Ändra inte detta som del av Azure-runtime-PR:n.
+Återförsök inte samma DDL via den nuvarande MCP-/postgres-anslutningen och kringgå inte extensionägarskapet. Nästa steg är en plattformsstödd lösning via Supabase-support eller en dokumenterad alternativ begränsning av åtkomst/exponering. Ingen SQL har körts i denna uppgift.
 
 ### Övriga Advisor-varningar
 
