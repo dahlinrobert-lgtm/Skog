@@ -105,7 +105,8 @@ def _make_queries(bounds):
 
 
 def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXPECTED_RECORDS,
-                         expected_hash: str = EXPECTED_CANONICAL_SHA256) -> dict[str, Any]:
+                         expected_hash: str = EXPECTED_CANONICAL_SHA256,
+                         verified_metric_crs: str | None = None) -> dict[str, Any]:
     source = Path(export_path)
     payload = json.loads(source.read_text(encoding="utf-8"))
     canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
@@ -212,6 +213,12 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
         report["benchmark"]["reason"] = "not all source records have one usable geometry"
         return report
 
+    # A caller declaration is only supported for synthetic fixtures for now.
+    # The frozen national export has no verified metric representation.
+    if expected_hash or verified_metric_crs != "EPSG:3006":
+        report["benchmark"]["reason"] = "verified metric CRS representation required; raw export cannot be benchmarked"
+        return report
+
     geometries.sort(key=lambda pair: pair[0])
     source_indices = [pair[0] for pair in geometries]
     shapes = [pair[1] for pair in geometries]
@@ -282,7 +289,7 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
 
     report["status"] = "benchmark_complete"
     report["benchmark"] = {
-        "crs_assumption": "EPSG:3006 (source layer CRS; verify against current service metadata before production)",
+        "crs_assumption": "EPSG:3006 (explicit synthetic fixture declaration only)",
         "query_count": len(queries),
         "query_sizes": ["small", "medium", "large"],
         "repeats_per_query": 3,
