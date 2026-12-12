@@ -1,3 +1,7 @@
+## 2026-12-12 – Offline nyckelcensus för harvest-ZIP förberedd
+
+Separat PR introducerar `scripts/analyze_harvest_zip_keys.py` och syntetiska tester. Verktyget verifierar manifest och ZIP-/GeoPackage-hash, extraherar temporärt och läser SQLite read-only. Endast aggregerad nyckelunikhet, saknade värden, dubblettöverskott och schema skrivs till stdout. Ingen stabilitet över tid påstås. Kör lokalt med `python scripts/analyze_harvest_zip_keys.py --backup-dir <backupkatalog>` efter merge; kräver temporärt diskutrymme för största GeoPackage (cirka 7,55 GB). Testkörning och verklig census återstår. Ingen deltaimplementering, källändring eller monitorstart.
+
 ## 2026-12-12 – Första OneDrive-reserven av Skogsstyrelsens ZIP-leveranser verifierad
 
 Lokal create-only-hämtning 2026-12-12T16:16:45.583958Z, katalog `Skogskoll/Skogsstyrelsen/harvest-backups/skogsstyrelsen-harvest-backup-20261212T161645Z/`. Båda officiella direkt-URL:erna under `https://geodpags.skogsstyrelsen.se/geodataport/data/` gav HTTP 200. Manifest `status=complete`, original ZIP bevarade, inga Azure-/databasskrivningar eller kundpublicering.
