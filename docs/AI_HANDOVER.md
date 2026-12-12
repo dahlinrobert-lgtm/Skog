@@ -1,3 +1,8 @@
+
+## 2026-12-12 — Sentinel run #14: frozen footprint provenance
+
+Run #14 failed closed at positive_parity polygon 1 with frozen_geometry_unavailable. Offline inspection of artifact 16221532782 verified pinned report SHA and 232 scene records with digest and bbox but zero geometry objects. See [audit](SENTINEL_FROZEN_FOOTPRINT_PROVENANCE.md). Next: investigate independently preserved original STAC responses; if unavailable design a separately versioned prospective baseline. No live retry, digest bypass, raster or Azure writes.
+
 ## 2026-12-12 – Sentinel pilot #12 och verifierad footprintdiagnostik
 
 [Run #12](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49034754781) stoppade fail-closed vid positive_parity, polygon 1, reason known_scene_footprint_mismatch. Scen-ID-paritet passerade; minst en aktuell footprint-digest avvek från fryst digest. Ingen komplett rapport. [PR #1344](https://github.com/dahlinrobert-lgtm/Skog/pull/1344) mergad (de6e14a3a204b3908d6c758826c707cb20bc115b), Sentinel CI 49035296221 och Snapshot storage 49035296181 godkända. Ny sanerad footprintklassificering ändrar inte digestgrinden. Historisk rågeometri kan saknas; digest ensam bevisar inte geometrisk likhet. Nästa steg: ny manuell metadata-only pilot från main med confirm_metadata_only=true; granska footprint_class. Vid saknad historisk geometri utred verifierbar historisk källa innan normalisering. Inga raster, kundlarm eller Azure-skrivningar.
