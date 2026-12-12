@@ -1,3 +1,7 @@
+## 2026-12-12 – Fastighetsprov: geometrikvalitet och precision
+
+PR #1324 mergad (535dc3759f3b3681affa79c51b9a4fc8bf8118e1), PR CI Lantmäteriet 49029216125, Customer UI 49029216129 och Snapshot storage 49029216192 success. Ny separat PR tillför fail-closed geometristatus, explicit flagga för positiv area avrundad till noll (befintlig matcher rapporterar tre decimaler), samt sex regressionstest inklusive unik unionarea, dubblett-ID och proveniens. Ny CI återstår. Ingen ändring av matcher, källor eller moln. Nästa steg: verifiera CI, därefter separat syntetiskt grann-/närhetsprov; hörnkontakt, gemensam gränslängd och avstånd hålls separata. Nationell scope och kundrättigheter ej verifierade.
+
 ## 2026-12-12 – Fastighetscentrerat offlineprov
 
 Befintlig resolve_connection återanvänds tillsammans med match_event_features i scripts/property_first_offline.py. Syntetiskt enpaketsprov med exakt beteckningskomponenter, FID/proveniens, två lager, area och gränskontakt; sex testfall anslutna till Lantmäteriet CI. Ingen kundpublicering. CI ännu ej verifierad; ingen nationell scope-, parser-, närhets-, live- eller rättighetsverifiering. Nästa steg: verifiera CI och komplettera negativa fall, särskilt ogiltig geometri och små areor/avrundning, innan utvidgning till grannar. Befintliga grindar kvarstår.
