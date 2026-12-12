@@ -135,7 +135,7 @@ class HistoricalYearControlTests(unittest.TestCase):
         candidate = source()
         candidate["datetime"] = "2013-05-07T00:00:00Z/2013-11-03T23:59:59Z"
         with patch("scripts.probe_sentinel_historical_year_controls._catalogue_preflight") as preflight:
-            with self.assertRaisesRegex(ValueError, "pre_sentinel2_year"):
+            with self.assertRaisesRegex(ValueError, "historical window outside catalogue observation period"):
                 run_historical_year_controls(candidate, Path("does-not-exist"), object(), pace=False)
         preflight.assert_not_called()
 
