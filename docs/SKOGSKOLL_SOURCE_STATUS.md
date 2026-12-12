@@ -1,3 +1,7 @@
+## 2026-12-12 – Nationell planerad avverkning: Azure reader-only census verifierad
+
+[Benchmark #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49031900794) `completed/success` innebar läsning från privat Azure-analyskopia av snapshot `20261202T180727Z`, 133 809 objekt, verifierade SHA-256/manifest/restore. Aggregerad rapport: 8 ogiltiga geometrier, inga saknade eller dubbla objekt-ID. **`census_complete_benchmark_blocked` / `not_run`** betyder att spatial jämförelse inte genomförts. Koordinatintervall motsvarar sannolikt grader, medan serving-scriptets meterbaserade CRS-antagande inte är verifierat; granskning av exportens CRS är nödvändig. Se [benchmarkprotokoll](NATIONAL_HARVEST_AZURE_READER_BENCHMARK_20261212.md). Ingen ny källa, livehämtning eller Azure-skrivning.
+
 ## 2026-12-12 – Sentinel: fryst CLI-replay verifierad, geografisk metadatautökning under test
 
 PR #1330 mergad (a721e6bb4afc6c9797e9d9160ad8bdce43641fb8). Manuell [Sentinel frozen CLI replay #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49030906211) verifierades success: exakt originalartifakt #16221532782 och rapport-SHA256 `4c3e8b158491dfbbd0fe7c7a56ebfa022eb4b70b8b3d5285c83605d561178e96`; reproducerade 71 par för 3 av 5 polygoner; create-only och ändrad-digest avvisades. Ny resultatartifakt [#16641256541](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49030906211/artifacts/16641256541) finns. Detta verifierar endast den gamla 14/42-dagarsrapporten, inte de längre fönstren eller faktisk avverkning.
