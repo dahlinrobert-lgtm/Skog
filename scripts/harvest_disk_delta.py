@@ -71,7 +71,7 @@ def build(base, target, output):
         p=output/(dataset+".sqlite")
         with p.open("xb"):
             pass
-        with closing(sqlite3.connect(p)) as db:
+        with closing(sqlite3.connect(p.resolve().as_uri()+"?mode=rw",uri=True)) as db:
             db.execute("ATTACH DATABASE ? AS base",(au,))
             db.execute("ATTACH DATABASE ? AS target",(bu,))
             additions=create_layer(db,old,new)
