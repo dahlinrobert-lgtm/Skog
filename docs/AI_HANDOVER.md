@@ -1,3 +1,16 @@
+## 2026-12-12 – Nationell analyskopia i privat Azure verifierad
+
+Manuellt workflow [Copy national harvest analysis export to Azure #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766) avslutades `completed/success` på `main`, commit `78a9d6831a40c8caa288261373387741ed05531d` (PR #1287). Jobbloggen verifierar:
+- Lokal offlineåterställning: `status=complete`, `record_count=133809`, källsnapshot `20261202T180727Z`, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`, `read_only=true`, `source_archive_modified=false`.
+- Destination: exakt de tre förväntade blobbarna fanns; create-only upload-steget hoppades över. Separat OIDC-reader loggade in och läste tillbaka `national-harvest.json`, `export-manifest.json` och `restore-report.json`; samtliga tre `cmp` byte-for-byte passerade.
+- Slutlig output: `status=verified`, 133 809 features i `cutting_notifications.features`, JSON 319 998 857 byte, SHA-256 `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2`, canonical SHA-256 enligt ovan, `reader_identity_used=true`, `byte_for_byte_readback=true`, `azure_writes=0`.
+
+Azure-kopian är därmed verifierad för den daterade analyskopian – inte en ny livehämtning, produktionsfeed eller kundpublicering. GitHub-originalet `data/national/` och OneDrive-reserven är orörda. Privat container: `stskogkolldata/skogsstyrelsen-national-harvest`, prefix `analysis-exports/20261202T180727Z/`. Ingen automatiserad nationell tjänsteläsning är driftsatt; dataskydd och kundvisning är fortsatt separata grindar.
+
+**Nästa konkreta steg:** gör en separat arkitektur-/säkerhetsgranskning av tänkt tjänsteläsare (reader-only, container-/blob-scope, hantering av indirekt identifierande geometrier och kundvisning). Ändra inte källmonitor eller aktivera kundvisning som del av detta lagringssteg.
+
+---
+
 ## 2026-12-12 – Skogsstyrelsens avverkningsanmälningar: CC0-granskning och Azure-grind
 
 Den officiella geodatavillkorssidan anger CC0 1.0 som standard för Skogsstyrelsens producerade geodata om inget annat anges (sidan senast uppdaterad 2026-12-10). Den specifika produktbeskrivningen för **Yttre gränser för avverkningsanmälda områden** (2025-03-26) och aktuell ArcGIS MapServer-metadata visar ingen produktspecifik licensavvikelse. Licensgrinden för privat Azure-kopiering, historiskt bevarande och kommersiell återanvändning bedöms därför som godkänd enligt CC0.
