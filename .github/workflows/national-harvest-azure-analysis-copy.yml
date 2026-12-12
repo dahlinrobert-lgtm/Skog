@@ -155,6 +155,13 @@ jobs:
               --output none
           done
 
+      - name: End writer Azure CLI session
+        shell: bash
+        run: |
+          set -euo pipefail
+          az logout
+          az account clear
+
       - name: Sign in independently with dedicated read-only identity
         uses: azure/login@v2
         with:
