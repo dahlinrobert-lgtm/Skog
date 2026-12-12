@@ -1,3 +1,15 @@
+## 2026-12-12 – Resultat från read-only normaliseringsstudie av nationella geometrier
+
+Workflow [National harvest geometry normalization parity study #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48991639513) verifierade återställning av snapshot `20261202T180727Z`: 133 809 poster och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Körningen använde Shapely 2.2.0 och avslutades `completed/success`.
+
+Temporär `make_valid` i minnet på de åtta ogiltiga geometrierna gav geometritypsändring för 2 och ändrat antal polygon-/icke-polygonkomponenter för 3. Inga normaliserade resultat innehöll icke-polygona komponenter. Originalarkiv och originalfeatures var oförändrade.
+
+Nio syntetiska frågor gav noll avvikelser i 72 evaluerbara rå/normaliserade predikatjämförelser. STRtree gav exakt matchparitet mot full scan i 9/9 frågor. Detta är begränsad indexparitet och inte bevis för semantiskt korrekt geometri. Rapporten anger att CRS/metriska enheter inte verifierats. Därför kvarstår benchmarkens fail-closed-grind; ingen serving-normalisering, metrisk gridbenchmark eller partitionering är godkänd.
+
+Rapportartefakt: [16624425216](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48991639513/artifacts/16624425216), kort retention. Endast aggregat publicerades, inga identifierare, attribut, koordinater eller geometrier.
+
+**Nästa steg:** verifiera källans CRS och enheter via auktoritativa metadata och fortsätt med separat read-only nätverksdiagnostik mot Skogsstyrelsen. Regional monitor förblir stoppad tills nätverksfelet är isolerat.
+
 ## 2026-12-12 – Geometriavvikelser i nationella harvest-snapshoten klassificerade
 
 Read-only workflow [#48990331397](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48990331397) analyserade den fullständigt återställda snapshoten `20261202T180727Z` (133 809 features; canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`). Åtta geometrier var ogiltiga: sex self-intersections, en nested shell och en hole outside shell; tre Polygon och fem MultiPolygon.
