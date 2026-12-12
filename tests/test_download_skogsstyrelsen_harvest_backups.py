@@ -4,10 +4,12 @@ import sqlite3
 import tempfile
 import unittest
 import zipfile
+from urllib.request import Request
 from pathlib import Path
 
 from scripts.download_skogsstyrelsen_harvest_backups import (
     BackupError,
+    SameHostRedirectHandler,
     inspect_geopackage_zip,
 )
 
@@ -107,6 +109,23 @@ class HarvestBackupInspectionTests(unittest.TestCase):
                 archive.writestr("../escape.gpkg", b"not a database")
             with self.assertRaisesRegex(BackupError, "unsafe_path"):
                 inspect_geopackage_zip(archive_path)
+
+    def test_same_host_relative_redirect_is_allowed(self):
+        request = Request("https://geodpags.skogsstyrelsen.se/geodataport/data/source.zip")
+        redirected = SameHostRedirectHandler().redirect_request(
+            request, None, 302, "Found", {}, "../data/next.zip"
+        )
+        self.assertEqual(
+            redirected.full_url,
+            "https://geodpags.skogsstyrelsen.se/data/next.zip",
+        )
+
+    def test_external_redirect_is_rejected(self):
+        request = Request("https://geodpags.skogsstyrelsen.se/geodataport/data/source.zip")
+        with self.assertRaisesRegex(BackupError, "redirect_outside_approved_host"):
+            SameHostRedirectHandler().redirect_request(
+                request, None, 302, "Found", {}, "https://example.com/next.zip"
+            )
 
 
 if __name__ == "__main__":
