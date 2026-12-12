@@ -127,7 +127,7 @@ jobs:
             --auth-mode login \
             --query '[].name' \
             --output tsv | sort)"
-          EXPECTED="$(printf '%s\\n' \
+          EXPECTED="$(printf '%s\n' \
             "$PREFIX/national-harvest.json" \
             "$PREFIX/restore-report.json" \
             "$PREFIX/export-manifest.json" | sort)"
@@ -139,7 +139,7 @@ jobs:
             echo "PASS: exactly the three expected blobs already exist; skip writes and perform reader-only verification."
           else
             echo "FAIL: destination prefix contains a partial or unexpected blob set; refusing writes and cleanup."
-            printf 'Existing:\\n%s\\nExpected:\\n%s\\n' "$EXISTING" "$EXPECTED"
+            printf 'Existing:\n%s\nExpected:\n%s\n' "$EXISTING" "$EXPECTED"
             exit 1
           fi
 
