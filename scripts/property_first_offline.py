@@ -1,5 +1,8 @@
 """Offline property-first integration proof; not a customer API."""
+import hashlib
+import json
 import math
+import re
 from collections import defaultdict
 
 from shapely.ops import unary_union
@@ -240,3 +243,53 @@ def search_selection_v1(connection, designation, parcels, layers, *,
                 return {**blocked, "reason": "geometry_operation_failed"}
             result["area_basis"] = "property_plus_buffer"
     return {**result, "selection": dict(selection)}
+
+
+def build_watch_v1(search_result, *, owner_id, watch_id, geometry_version,
+                   layer_names=("planned", "completed")):
+    """Build a synthetic immutable watch definition, not an authorization check."""
+    if search_result.get("status") != "complete":
+        raise ValueError("search must be complete")
+    selection = search_result["selection"]
+    if selection != selection_v1(selection["mode"], selection["buffer_m"]):
+        raise ValueError("invalid selection")
+    reference = search_result["reference"]
+    for value in (owner_id, watch_id, reference):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("missing identity")
+    if not isinstance(geometry_version, str) or not re.fullmatch(
+            r"[0-9a-f]{64}", geometry_version):
+        raise ValueError("geometry version must be SHA-256")
+    if (not layer_names or len(set(layer_names)) != len(layer_names)
+            or not set(layer_names) <= {"planned", "completed"}):
+        raise ValueError("invalid layers")
+    definition = {
+        "version": 1, "owner_id": owner_id, "watch_id": watch_id,
+        "reference": reference, "selection": dict(selection),
+        "geometry_version": geometry_version, "crs": "EPSG:3006",
+        "layers": sorted(layer_names),
+    }
+    digest = hashlib.sha256(json.dumps(
+        definition, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode("utf-8")).hexdigest()
+    return {**definition, "definition_sha256": digest,
+            "customer_publication": False, "baseline_status": "pending"}
+
+
+def evaluate_watch_search_v1(watch, search_result, *, owner_id, geometry_version):
+    """Check definition integrity and search compatibility before baseline work."""
+    blocked = {"eligible": False, "events": [], "customer_publication": False}
+    if owner_id != watch.get("owner_id"):
+        return {**blocked, "reason": "owner_mismatch"}
+    if geometry_version != watch.get("geometry_version"):
+        return {**blocked, "reason": "geometry_version_changed"}
+    try:
+        expected = build_watch_v1(
+            search_result, owner_id=owner_id, watch_id=watch["watch_id"],
+            geometry_version=geometry_version, layer_names=watch["layers"])
+    except (ValueError, KeyError, TypeError):
+        return {**blocked, "reason": "invalid_or_incomplete_search"}
+    if expected != watch:
+        return {**blocked, "reason": "definition_mismatch"}
+    return {"eligible": True, "events": [], "customer_publication": False,
+            "status": "awaiting_snapshot_validation"}
