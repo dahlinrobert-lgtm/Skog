@@ -109,3 +109,14 @@ Innan driftsättning ska minst följande verifieras i isolerad testmiljö:
 Denna granskning har endast använt dokumentation och källfiler på GitHub `main`. Ingen Azure Portal/CLI-livekontroll, Entra-rollinventering, nätverkskontroll, kodändring i runtime eller kundpublicering har utförts.
 
 **Nästa konkreta steg:** uppdatera och godkänn denna design som målarkitektur; därefter inventera den faktiska Skogskoll-runtime som ska läsa materialet och besluta om curated serving-lager behövs. Först därefter ska runtime-identitet och RBAC skapas. Behåll kundvisning avstängd tills dataskydds- och kundbehörighetsgrindarna är dokumenterat godkända.
+
+
+## 10. Uppföljning 2026-12-12 – faktisk runtime inventerad
+
+Efter denna dokumentbaserade granskning har liveprojektet och kundkodens runtime inventerats. Resultatet och det mer konkreta arkitekturbeslutet finns i [NATIONAL_HARVEST_SERVICE_RUNTIME_INVENTORY.md](NATIONAL_HARVEST_SERVICE_RUNTIME_INVENTORY.md).
+
+Den faktiska kundappen är statisk GitHub Pages med Supabase Auth. Det enda anslutna Supabase-projektet är `skogskoll-test`; den enda aktiva Edge Function är `search-ortnamn`, som är en separat Luleå-testfunktion och inte läser Azure. Den manuella ingestion-workern läser ArcGIS direkt och använder Supabase service-role/RPC. Ingen nationell payload är importerad i Supabase och ingen tjänsteläsare finns.
+
+**Målbeslut:** Azure Functions HTTP API med system-assigned Managed Identity, läsbehörighet endast på en ny privat curated serving-container. API:t validerar Supabase user JWT och läser kundens område med användarens JWT/RLS. Supabase Edge Function ska inte få en Azure client secret som genväg. Råcontainern förblir utanför kundruntime.
+
+**Nästa steg:** utforma och benchmarka serving-datasetkontraktet innan någon Azure- eller Supabase-resurs skapas. Kundvisning är fortsatt avstängd.
