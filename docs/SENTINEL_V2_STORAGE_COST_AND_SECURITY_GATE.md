@@ -70,3 +70,23 @@ User-provided PowerShell transcript from the Sweden Central Storage Consumption 
 | List and Create Container Operations | 10K | 0.05 | 0.0625 |
 
 LRS effective dates 2021-06-08; ZRS storage/write/list 2022-12-01, read/other 2022-11-01. Lower capacity prices returned: LRS 0.017664/0.016928; ZRS 0.02208/0.02116. Tier thresholds and meter IDs were not printed. Use highest rate conservatively. For 0.1/1/10 billed GB and 100/1000/10000 writes and reads each, proportional core USD estimates are LRS 0.00238/0.0238/0.238 and ZRS 0.002965/0.02965/0.2965. At illustrative 10 SEK/USD (not observed FX), 10 GB case is 2.38/2.965 SEK before tax. Conservative whole-batch rounding from the earlier model gives higher small-scenario estimates. Excludes list/other operations, egress, network, DNS, diagnostics and additional retained bytes. No all-in estimate or approval yet. Next obtain meter IDs, tierMinimumUnits, region and remaining subscription budget; review current control trust boundary and separate no-cloud storage policy. No cloud writes or live STAC authorized.
+
+## 2026-12-13 – Meter metadata and billing observation
+PR #1366 merged at bdabc6a0f927832c61202844586a376ffc5bf651. User Cloud Shell output explicitly confirms swedencentral and capacity tierMinimumUnits 0, 51200, 512000 for both SKUs. Meter IDs:
+| Meter | LRS | ZRS |
+|---|---|---|
+| Capacity | 39d8c6c1-22c0-5719-9330-593a56b3a2e0 | cafbbbf4-3ae8-5529-8559-499dd6c15371 |
+| Write | 0ce2115f-eedc-5ac1-82ed-b0651b1d7e5b | b9180483-43cc-5118-b655-90efd68eda68 |
+| Read | 9f764feb-a8b0-5a2a-b7f4-0fd86cb48011 | b6ecd6e2-cbe1-5c47-b71a-a4898d1c8373 |
+| List/create container | 339bb841-344a-588e-84d3-b1ff0df06a24 | 369bb8eb-c6b5-5ff8-a5b6-a3e8ab3f83fa |
+| Other | 54fb26f0-ed74-5178-9e5a-7a406732b087 | 54fb26f0-ed74-5178-9e5a-7a406732b087 |
+
+User portal screenshot reports approximately SEK 0.00177 month-to-date pre-tax at billing-account scope. This is not subscription-scoped actual cost, forecast or verified remaining budget. Do not retain billing identifiers. Network, DNS, diagnostics, FX and tax remain open.
+
+## Draft storage policy boundary (not executable or approved)
+Separate operation/profile proposed: provision.sentinel_storage / sentinel-storage-synthetic-v1. Existing runner approval must never authorize this operation. Control main trust-boundary and provisioner documents reviewed; docs/AI_HANDOVER.md in Control returned 404, so latest overall control status is not established. Do not infer F-03/F-04 closure from older design documents.
+- Broker-owned exact subscription, pre-existing dedicated resource group, account name, region swedencentral, StorageV2 Standard_LRS Hot, HNS off, one private synthetic container; exact identifiers remain unset pending read-only discovery and approval.
+- HTTPS only, TLS >=1.2, anonymous and Shared Key disabled; network default deny, no bypass unless separately reviewed. No live access until private or tightly scoped network path is verified. No changes to existing accounts.
+- Separate provisioner, writer, reader and cleanup boundaries; no caller-defined RBAC or role assignment authority. Writer create-only semantics require conditional creation plus enforceable authorization/immutability review; a client condition alone is not a security boundary. Reader cannot write/delete. No real Sentinel payloads.
+- Broker pins operation, resource profile, policy version, exact workflow identity and trusted revision, authenticated run/attempt, independent approval and request digest. No reuse of runner assertions. No cloud token before validated approval and atomic replay consumption. Explicit all-in cost envelope, expiry, retention and cleanup plan required; values remain unset.
+- Proposed offline acceptance cases: valid synthetic plan only; deny wrong region/SKU/account/group, extra container, public access/shared key, widened network, caller-supplied policy, runner assertion, missing/expired/self approval, replay, missing budget or cleanup, unavailable authority. Verify zero Azure calls on every denial. These are test specifications, not executed tests.
