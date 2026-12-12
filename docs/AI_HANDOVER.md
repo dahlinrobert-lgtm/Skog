@@ -3,7 +3,7 @@
 Branch `feat/local-harvest-zip-backup-20261212` innehåller:
 - `scripts/download_skogsstyrelsen_harvest_backups.py`: lokal Windows-/OneDrive-hämtning av de två nationella ZIP-kandidaterna. Den bevarar original-ZIP:arna oförändrade i en ny UTC-stämplad katalog, tillåter endast HTTPS-redirects på Skogsstyrelsens host, kontrollerar storleksgränser, ZIP CRC, GeoPackage/SQLite-integritet, feature-tabeller och EPSG:3006 samt skriver manifest med SHA-256 och aggregerade metadata.
 - `tests/test_download_skogsstyrelsen_harvest_backups.py`: syntetiska offline-tester för giltigt GeoPackage, fel CRS, saknat GeoPackage och osäker ZIP-sökväg.
-- `.github/workflows/skogsstyrelsen-harvest-backup-tests.yml`: offline-test/compile-kontroll, ingen live-nedladdning.
+- `.github/workflows/skogsstyrelsen-planned-zip-rest-parity.yml`: offline-test/compile-kontroll, ingen live-nedladdning.
 - `docs/SKOGSSTYRELSEN_HARVEST_BACKUP_RUNBOOK.md`: körinstruktion och efterkontroll.
 
 **Status:** implementation skapad men PR-CI och lokal Windows-körning återstår. Ingen ZIP har hämtats och ingen OneDrive-/Azure-skrivning har utförts. Första körningen ska göras lokalt från Windows eftersom GitHub-hosted runners tidigare inte kunnat etablera TCP till samma host. Använd runbookens PowerShell-kommando och behandla `status=partial` som misslyckad backup. Verifiera OneDrive-readback innan den markeras molnlagrad. Ingen 1–3-veckors schedule aktiveras ännu.
