@@ -103,7 +103,8 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Verify private container policy and empty destination prefix
+      - name: Verify private container policy and destination state
+        id: destination
         shell: bash
         run: |
           set -euo pipefail
@@ -143,6 +144,7 @@ jobs:
           fi
 
       - name: Upload export, manifest, and restore report with create-only semantics
+        if: steps.destination.outputs.upload_needed == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -183,6 +185,8 @@ jobs:
         run: |
           set -euo pipefail
           ACCOUNT="stskogkolldata"
+        env:
+          AZURE_UPLOAD_PERFORMED: ${{ steps.destination.outputs.upload_needed }}
           CONTAINER="skogsstyrelsen-national-harvest"
           PREFIX="analysis-exports/20261202T180727Z"
           ROOT="$RUNNER_TEMP/national-harvest-azure-copy"
@@ -236,7 +240,7 @@ jobs:
               "source_snapshot_id": manifest["source_snapshot_id"],
               "reader_identity_used": True,
               "byte_for_byte_readback": True,
-              "azure_writes": 3,
+              "azure_writes": 3 if os.environ.get("AZURE_UPLOAD_PERFORMED") == "true" else 0,
           }, ensure_ascii=False, indent=2))
           PY
 
