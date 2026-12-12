@@ -1,3 +1,9 @@
+## 2026-12-13 – Sentinel V2 storage security inventory
+
+PR #1360 merged at `3f8e60bdec8a20d9ec43d41adb72fc159804ce99`; CI [49039232381](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49039232381) log confirms 38 tests OK. User-supplied read-only Azure CLI output confirms existing `stskogkolldata` in Sweden Central, anonymous blob access disabled, nine private containers, Shared Key enabled, HTTPS only, TLS 1.2, public network enabled/default Allow, AzureServices bypass, no IP/VNet rules, versioning enabled and blob/container soft delete 14 days. Account-scope unconditional Storage Blob Data Contributor belongs to active `skogskoll-github-actions`; subscription Owner also observed. A new container in this account would inherit the broad service principal access. This is a bounded inventory, not a complete effective-access audit. No Azure changes made.
+
+Recommend a separate Sentinel storage account (proposal only), with Shared Key disabled, dedicated narrowly scoped reader/writer, private container, create-only and independent readback. Review cost, inherited access, retention, network and infrastructure-control approval gates before provisioning; do not bypass disabled provisioning or reuse broad identity. Existing account unchanged. V1 unresolved; live STAC capture remains blocked pending storage and independent provenance. Next: review separate-account design and cost against control-plane gates.
+
 
 ## 2026-12-13 — V2 five-polygon archive replay verified; offline assembly next
 
