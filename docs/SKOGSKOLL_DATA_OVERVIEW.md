@@ -1,3 +1,11 @@
+## 2026-12-12 – Nationellt serving-dataset: kontraktsförslag
+
+Nytt designunderlag: [NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md](NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md). Kontraktet föreslår en explicit canonical intern fältallowlist och ett versionsmanifest som binder serving-release till källsnapshot, canonical hash, postantal, schema, geometri-CRS och hash för varje serving-fil. Okända källfält ska inte följa med automatiskt. Källfältmappningen måste först verifieras mot faktiska property-nycklar i snapshot `20261202T180727Z`.
+
+Exakt geometri, OBJECTID och ärendereferens är interna och får inte exponeras i kundsvar. Kundsvarsprofilen är fortsatt avstängd i väntan på separat dataskydds- och produktbeslut. Spatial partitionering är inte vald; benchmark ska jämföra full scan, STRtree och 10/25/50 km SWEREF99-grid med full-scan som korrekthetsreferens. Benchmarken ska vara read-only och lämna råarkiv/analyskopia oförändrade.
+
+---
+
 ## 2026-12-12 – Liveinventering av Skogskolls tjänsteruntime och målbeslut för nationell läsning
 
 PR [#1289](https://github.com/dahlinrobert-lgtm/Skog/pull/1289) är mergad. Den nationella Azure-analyskopian av snapshot `20261202T180727Z` är verifierad; ingen kundruntime läser den ännu.

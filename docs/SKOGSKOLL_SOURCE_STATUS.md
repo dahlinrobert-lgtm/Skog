@@ -1,3 +1,11 @@
+## 2026-12-12 – Kontraktsförslag för nationellt serving-lager
+
+PR #1290 är mergad. Ett designförslag har lagts till i [NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md](NATIONAL_HARVEST_SERVING_DATA_CONTRACT.md). Föreslagen intern allowlist omfattar canonical källnyckel, ärendereferens, registreringsår, län/kommun, avverkningstyp/ändamål/skogstyp, inkomdatum, arealfält, status/säsongsklass och geometri. Källans faktiska property-key-namn måste verifieras med census mot den fullständigt återställda snapshoten; produktbeskrivningens och REST-lagrets stavning skiljer sig i vissa fält.
+
+Kundprofilen är uttryckligen spärrad: inga fält eller exakta geometrier är godkända för kundsvar i detta kontrakt. Nästa tekniska steg är read-only census och benchmark av full scan, STRtree och gridpartitioner. Ingen runtime, serving-container, MI eller kundfunktion har skapats.
+
+---
+
 ## 2026-12-12 – Liveinventering av Skogskolls tjänsteruntime och målbeslut för nationell läsning
 
 PR [#1289](https://github.com/dahlinrobert-lgtm/Skog/pull/1289) är mergad. Den nationella Azure-analyskopian av snapshot `20261202T180727Z` är verifierad; ingen kundruntime läser den ännu.
