@@ -1,3 +1,13 @@
+## 2026-12-12 – Status för planerad OneDrive-reserv av harvest-ZIP
+
+OneDrive-destinationen `Skogskoll/Skogsstyrelsen/harvest-backups/<UTC-timestamp>/` är avsedd för original-ZIP:arna och manifest. Planerad ZIP har endast en lokal HTTP Range-verifiering (1 byte; Content-Range total 72 534 184 byte). Utförd ZIP är identifierad via officiell feed men inte hämtad. Ingen full ZIP eller OneDrive-backup finns ännu. Create-only-verktyget och runbook finns i PR #1301; efter merge krävs lokal Windows-körning och separat OneDrive-readback innan status kan sättas till verifierad.
+
+## 2026-12-12 – Lokal create-only hämtare för Skogsstyrelsens ZIP-reserv tillagd
+
+En lokal hämtare har skapats på branch `feat/local-harvest-zip-backup-20261212`. Avsedd destination är OneDrive `Skogskoll/Skogsstyrelsen/harvest-backups/<UTC-timestamp>/`. Verktyget behåller båda ursprungliga ZIP-filerna oförändrade och skriver manifest med HTTP-/filmetadata, byteantal, SHA-256 och GeoPackage-kontroller. Det skriver inte till Azure och skapar ingen schedule.
+
+**Status:** kod och offline-tester finns på öppen PR; PR-CI ej verifierad, ingen fil hämtad och ingen OneDrive-backup skapad. Efter merge ska verktyget köras från lokal Windows och OneDrive-readback verifieras innan backupen registreras som komplett. Partiell katalog får inte betraktas som backup.
+
 ## 2026-12-12 – Korrigering: nationell Azure-analysexport verifierad
 
 Den privata containern `stskogkolldata/skogsstyrelsen-national-harvest` finns i Sweden Central. Den daterade analyskopian under `analysis-exports/20261202T180727Z/` är verifierad: 133 809 features, JSON 319 998 857 byte, SHA-256 `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2` och canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Separat GitHub OIDC-reader verifierade byte-for-byte-readback av JSON, manifest och restore-rapport. Workflow [#5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766) rapporterade `status=verified` och `azure_writes=0`, eftersom exakt förväntat blob-set redan fanns.

@@ -1,3 +1,22 @@
+## 2026-12-12 – PR #1299 verifierad efter merge och exakta ZIP-kandidater fastställda
+
+PR [#1299](https://github.com/dahlinrobert-lgtm/Skog/pull/1299) är mergad via commit `7be9d9fc861ffa2f1ca68b144e853336b23228ad`. Customer UI tests #1633 och post-merge #1634 passerade. Azure-reader-workflowet finns på main men är ännu inte manuellt dispatchat; faktisk Azure-readback och benchmarkrapport återstår. Manuell körning kräver `confirm_benchmark=true`.
+
+ZIP-källor:
+- Planerade avverkningsanmälningar: `https://geodpags.skogsstyrelsen.se/geodataport/data/sksAvverkAnm_gpkg.zip`. Extern GIS-konfiguration anger GeoPackage `sksAvverkAnm.gpkg`, lager `AvverkningsAnmalanYta` och EPSG:3006. Lokal Windows-probe 2026-12-11 verifierade endast HTTP 206 Range bytes 0–0 med totalstorlek 72 534 184 byte; full fil/hash/schema är inte verifierade.
+- Utförda avverkningar: officiell feed-visare `UtfordAvverk.xml` listar rikstäckande GeoPackage-ZIP `sksUtfordAvverk_gpkg.zip`, EPSG:3006 och uppdatering 2026-11-05 22:43. URL-kandidat `https://geodpags.skogsstyrelsen.se/geodataport/data/sksUtfordAvverk_gpkg.zip` stöds av extern GIS-konfiguration; själva ZIP-filen är inte hämtad.
+- Båda använder samma host som REST och är därför inte host-oberoende failover.
+
+## 2026-12-12 – Lokal create-only ZIP-backupklient tillagd på separat PR
+
+Branch `feat/local-harvest-zip-backup-20261212` innehåller:
+- `scripts/download_skogsstyrelsen_harvest_backups.py`: lokal Windows-/OneDrive-hämtning av de två nationella ZIP-kandidaterna. Den bevarar original-ZIP:arna oförändrade i en ny UTC-stämplad katalog, tillåter endast HTTPS-redirects på Skogsstyrelsens host, kontrollerar storleksgränser, ZIP CRC, GeoPackage/SQLite-integritet, feature-tabeller och EPSG:3006 samt skriver manifest med SHA-256 och aggregerade metadata.
+- `tests/test_download_skogsstyrelsen_harvest_backups.py`: syntetiska offline-tester för giltigt GeoPackage, fel CRS, saknat GeoPackage och osäker ZIP-sökväg.
+- `.github/workflows/skogsstyrelsen-planned-zip-rest-parity.yml`: det befintliga PR-triggerade offline-jobbet kör även backupverktygets compile- och enhetstester; live-källjobbet körs inte av denna kodändring.
+- `docs/SKOGSSTYRELSEN_HARVEST_BACKUP_RUNBOOK.md`: körinstruktion och efterkontroll.
+
+**Status:** implementation skapad men PR-CI och lokal Windows-körning återstår. Ingen ZIP har hämtats och ingen OneDrive-/Azure-skrivning har utförts. Första körningen ska göras lokalt från Windows eftersom GitHub-hosted runners tidigare inte kunnat etablera TCP till samma host. Använd runbookens PowerShell-kommando och behandla `status=partial` som misslyckad backup. Verifiera OneDrive-readback innan den markeras molnlagrad. Ingen 1–3-veckors schedule aktiveras ännu.
+
 ## 2026-12-12 – Azure-reader-baserad benchmark tillagd; kompletterande reservkälla identifierad
 
 Branch `feat/azure-reader-national-harvest-benchmark-20261212` innehåller ett separat manuellt workflow `.github/workflows/national-harvest-azure-reader-serving-benchmark.yml`. Det använder befintlig GitHub OIDC-reader i Environment `national-harvest-archive`, laddar ned exakt de tre verifierade objekten under `analysis-exports/20261202T180727Z/`, kontrollerar snapshot-ID, postantal, canonical SHA-256, JSON-byteantal/SHA-256, manifest och restore-rapport och kör därefter befintlig census/benchmark mot JSON-filen. Workflowet saknar Azure-skrivsteg och laddar endast upp aggregerad rapport med ett dygns retention. Det kräver manuell dispatch med `confirm_benchmark=true`.
