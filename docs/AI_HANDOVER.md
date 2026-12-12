@@ -1,3 +1,15 @@
+## 2026-12-12 – Normaliseringsstudie av nationella geometrier genomförd; benchmark fortsatt spärrad
+
+Workflow [National harvest geometry normalization parity study (read-only) #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48991639513) avslutades `completed/success` på main commit `bc817a09f64fd2f84bf95257caba15c3e226eb1a`. Alla nio jobbsp steg passerade: tester, fullständig offlineåterställning, normaliseringsstudie, rapport-/källkontroll och artifact-upload. Snapshot `20261202T180727Z`: 133 809 poster, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`. Shapely 2.2.0.
+
+`shapely.make_valid` användes endast i minnet på åtta ogiltiga geometrier. Två bytte geometrityp och tre ändrade polygon-/icke-polygonkomponentantal. Noll normaliserade resultat innehöll icke-polygona komponenter. Ursprungliga typantal var 114 249 Polygon och 19 560 MultiPolygon; efter normalisering var typantalen desamma. Originalarkiv och originalfeatures ändrades inte.
+
+På nio syntetiska rektangelfrågor registrerades 72 evaluerbara rå/normaliserade predikatjämförelser, noll undantag och noll matchavvikelser. Jämförelsen är uttryckligen inte en correctness oracle. STRtree på de normaliserade geometrierna gav exakt samma matchmängd som full scan för samtliga nio syntetiska frågor. Indexbygge cirka 74,4 ms; frågetider cirka 0,06–21,3 ms. Detta verifierar endast indexparitet för dessa testfrågor, inte normaliseringens semantiska korrekthet eller verkliga användarfrågor.
+
+Rapporten anger `crs_and_metric_units_verified=false`. CRS och metriska enheter måste verifieras från källmetadata innan metrisk grid-/avståndsbenchmark. Rapporten är aggregerad och innehåller inga käll-ID:n, attributvärden, koordinater eller rågeometrier. Artefakt [16624425216](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48991639513/artifacts/16624425216), retention ett dygn från körningstidpunkten.
+
+**Beslut:** korrekthetsgrinden för serving-benchmarken förblir stängd. Ingen automatisk normalisering, källändring, serving-export eller partitionering godkänns. Nästa steg är att verifiera CRS/koordinatenheter och utforma separat read-only nätverksdiagnostik för Skogsstyrelsen (DNS, TCP 443, TLS och begränsade REST-/ZIP-HTTP-prober). Full regional monitor får inte startas innan anslutningsfelet är isolerat. Inga timeout-/retry-, Azure-, Supabase- eller monitorändringar gjordes i studien.
+
 ## 2026-12-12 – Read-only-geometridiagnostik genomförd; benchmark fortsatt spärrad
 
 Workflow [National harvest invalid geometry diagnostics (read-only) #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48990331397) avslutades `completed/success` på main commit `5b55efdf2f78ef1f6622ae93a4c895adb77b34a0`. Jobbet körde med Python 3.12.16 och Shapely 2.2.0. Diagnostiktesterna (2/2), komplett offlineåterställning och rapportvalidering passerade. Snapshot `20261202T180727Z`: 133 809 poster, canonical SHA-256 `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325`.
