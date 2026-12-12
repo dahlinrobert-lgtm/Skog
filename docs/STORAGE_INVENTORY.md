@@ -1,3 +1,26 @@
+## 2026-12-12 – AZ-06 kompletterad: nationell avverkningsanalys verifierad i Azure
+
+Manuell körning [Copy national harvest analysis export to Azure #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766), `completed/success`, main commit `78a9d6831a40c8caa288261373387741ed05531d`.
+
+| Fält | Verifierat värde |
+|---|---|
+| Konto / region | `stskogkolldata` / `swedencentral` |
+| Container | `skogsstyrelsen-national-harvest` (private, public access None) |
+| Prefix | `analysis-exports/20261202T180727Z/` |
+| JSON-blob | `national-harvest.json` |
+| JSON-storlek | 319 998 857 byte |
+| JSON SHA-256 | `b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2` |
+| Post-/featureantal | 133 809 |
+| Canonical SHA-256 | `9e9a9e7f6e0e2206a1c9c49d9d40c421d578989aa356c2582ce15ff7b5fc0325` |
+| Källsnapshot | `20261202T180727Z` (2026-12-02T18:07:27.261546Z) |
+| Övriga blobbar | `export-manifest.json`, `restore-report.json` |
+| Azure-readback | Separat OIDC-reader; byte-for-byte `cmp` passerade för alla tre blobbar |
+| Upload | Hoppades över eftersom exakt förväntat blob-set redan fanns; `azure_writes=0` |
+| Workflow output | `status=verified`, `reader_identity_used=true`, `byte_for_byte_readback=true` |
+| Run | [#5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48963632766) |
+
+Kopian är en privat, daterad analyskopia – inte ett nytt liveuttag, auktoritativt original, automatiserad tjänsteläsning eller kundpublicering. GitHub `data/national/` är fortsatt auktoritativt och OneDrive ZIP-reserven är separat och oförändrad. Ingen cleanup eller overwrite utfördes.
+
 ## 2026-12-12 – Skogsstyrelsens avverkningsanmälningar: CC0-granskning och Azure-grind
 
 Den officiella geodatavillkorssidan anger CC0 1.0 som standard för Skogsstyrelsens producerade geodata om inget annat anges (sidan senast uppdaterad 2026-12-10). Den specifika produktbeskrivningen för **Yttre gränser för avverkningsanmälda områden** (2025-03-26) och aktuell ArcGIS MapServer-metadata visar ingen produktspecifik licensavvikelse. Licensgrinden för privat Azure-kopiering, historiskt bevarande och kommersiell återanvändning bedöms därför som godkänd enligt CC0.
