@@ -1,3 +1,7 @@
+## 2026-12-12 – Nationell experimentell Azure-projektionscensus
+
+PR #1338 mergad med tre godkända CI. Ny separat manuellt bekräftad reader-studie återanvänder exakt snapshot/manifest/hash-grindar, räknar unika ID och utfall, klassificerar invaliditeter utan koordinater och jämför projicerad area med geodetisk referens. EPSG:4326 är uttryckligen ett studieantagande, historisk CRS ej verifierad. Ingen reparation eller serving-approval. Syntetiskt test körs före Azure-login. Nästa steg: merge, manuell confirm_projection=true från main, granska aggregerad rapport och separat historisk proveniens. Ingen Azure-skrivning.
+
 ## 2026-12-12 – Offline CRS-transformationsprototyp
 
 PR #1337 mergad. Separat experimentell polygontransformation EPSG:4326 till 3006 med explicit axelordning, geografisk envelope och giltighetsgrind före/efter. Syntetiska kontrollpunkts-, enhets- och feltester i separat offline-CI. Ingen automatisk reparation, ingen nationell körning, ingen verifierad historisk CRS-proveniens och ingen ändring av serving-grinden. Nästa steg: CI, historisk proveniens och snapshotbunden representation med ID-paritet samt separat invaliditetsstudie. Ingen Azure-skrivning eller kundpublicering.
