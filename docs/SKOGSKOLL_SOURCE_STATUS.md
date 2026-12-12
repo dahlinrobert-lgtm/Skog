@@ -1,3 +1,11 @@
+## 2026-12-12 – Källstatus för de två nationella ZIP-leveranserna
+
+Planerade anmälningar: `sksAvverkAnm_gpkg.zip` på `geodpags.skogsstyrelsen.se` är en kandidat från extern GIS-konfiguration. Lokal Windows Range-probe verifierade HTTP 206 och totalstorlek 72 534 184 byte, men läste endast en byte. Full ZIP, SHA-256, schema och paritet är ej verifierade.
+
+Utförda avverkningar: officiell Skogsstyrelsen-feed-visare för `UtfordAvverk.xml` listar `sksUtfordAvverk_gpkg.zip` som nationell GeoPackage i EPSG:3006, uppdaterad 2026-11-05 22:43. Kandidat-URL är `https://geodpags.skogsstyrelsen.se/geodataport/data/sksUtfordAvverk_gpkg.zip`; filen är ej hämtad.
+
+Källor: https://www.skogsstyrelsen.se/laddanergeodata och https://geodpags.skogsstyrelsen.se/geodataport/feeds/atom-visare.html?url=UtfordAvverk.xml. Båda ZIP-vägarna använder samma host som REST. Ingen full backup finns ännu.
+
 ## 2026-12-12 – Lokal reservhämtare för nationella harvest-ZIP:ar tillagd
 
 En separat implementation finns på branch `feat/local-harvest-zip-backup-20261212`:
