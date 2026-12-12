@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/sentinel_v2_control.py'
+      - 'scripts/sentinel_v2_cohort.py'
+      - 'tests/test_sentinel_v2_cohort.py'
       - 'scripts/sentinel_v2_pagination.py'
       - 'tests/test_sentinel_v2_pagination.py'
       - 'scripts/probe_sentinel_extended_windows.py'
