@@ -41,7 +41,7 @@ Partitioneringsbeslut är fortsatt `not_selected`. Nästa steg är read-only-geo
 
 ## 2026-12-12 – Benchmarkflöde för nationellt serving-dataset
 
-Ett separat read-only benchmarkflöde har implementerats på branch `feat/national-harvest-serving-readonly-benchmark-20261212`. Det ska först verifiera restore-manifest, snapshot-ID, postantal och canonical SHA-256; därefter inventeras property-nycklar, typer och geometriintegritet och spatial matchning jämförs mot full scan. Kandidaterna är STRtree samt SWEREF99-grid 10/25/50 km.
+Ett separat read-only benchmarkflöde har implementerats på branch `feat/azure-reader-national-harvest-benchmark-20261212`. Det ska först verifiera restore-manifest, snapshot-ID, postantal och canonical SHA-256; därefter inventeras property-nycklar, typer och geometriintegritet och spatial matchning jämförs mot full scan. Kandidaterna är STRtree samt SWEREF99-grid 10/25/50 km.
 
 Endast aggregerade census- och prestandamått får lämna runnern. Rå JSON, ärendereferenser, attributvärden, geometrier och restore-rapport ingår inte i artifact. Artifact retention är en dag. Ingen serving-export skapas och ingen partitioneringsstrategi är vald innan full benchmark och korrekthetskontroll.
 
