@@ -1,6 +1,8 @@
 import sqlite3
 import unittest
 
+from shapely.geometry import Polygon
+
 from scripts.property_first_offline import search_property
 from scripts.resolve_lantmateriet_property import LAYERS, REPRESENTATION_FIELDS
 from tests.test_match_forest_events_to_cadastral_areas import parcel, polygon, event
@@ -75,3 +77,38 @@ class PropertyFirstOfflineTests(unittest.TestCase):
     def test_crs(self):
         self.layers["planned"]["crs"] = "EPSG:4326"
         self.assertEqual(self.search()["layers"]["planned"]["status"], "unsupported_crs")
+
+    def test_invalid_parcel_blocks_search(self):
+        self.parcels[0]["geometry"] = Polygon([(0, 0), (10, 10), (0, 10), (10, 0)])
+        self.assertEqual(self.search()["reason"], "invalid_parcel_geometry")
+
+    def test_invalid_event_does_not_return_empty_success(self):
+        bad = Polygon([(0, 0), (10, 10), (0, 10), (10, 0)])
+        self.layers["planned"]["events"].append(event(bad, "bad"))
+        r = self.search()
+        self.assertEqual(r["status"], "partial")
+        self.assertEqual(r["layers"]["planned"], {"status": "invalid_event_geometry"})
+        self.assertEqual(r["layers"]["completed"]["status"], "complete")
+
+    def test_tiny_positive_area_not_boundary(self):
+        self.layers["planned"]["events"] = [event(polygon(1, 1, 1.01, 1.01), "tiny")]
+        hit = self.search()["layers"]["planned"]["hits"][0]
+        self.assertEqual(hit["relation"], "positive_area")
+        self.assertEqual(hit["area_m2"], 0)
+        self.assertTrue(hit["area_below_reporting_precision"])
+
+    def test_overlapping_parcel_areas_counted_once(self):
+        self.parcels[1]["geometry"] = polygon(50, 0, 150, 100)
+        self.layers["planned"]["events"] = [event(polygon(40, 10, 110, 20), "both")]
+        hit = self.search()["layers"]["planned"]["hits"][0]
+        self.assertEqual(hit["area_m2"], 700)
+        self.assertFalse(hit["area_below_reporting_precision"])
+
+    def test_duplicate_event_identity_blocks_layer(self):
+        self.layers["planned"]["events"].append(self.layers["planned"]["events"][0])
+        self.assertEqual(self.search()["layers"]["planned"],
+                         {"status": "invalid_event_identity"})
+
+    def test_wrong_archive_provenance(self):
+        self.parcels[0]["source"]["archive_sha256"] = "B" * 64
+        self.assertEqual(self.search()["reason"], "area_provenance_mismatch")
