@@ -50,7 +50,7 @@ class ExtendedWindowsTests(unittest.TestCase):
         ]
         result = screened(source, date(2025, 1, 10), date(2025, 1, 1), date(2025, 1, 30))
         self.assertEqual((result["before"], result["after"], result["pairs"]), (1, 2, 1))
-        self.assertNotIn("before", str(result))
+        self.assertFalse(any("item_id" in key for key in result))
 
     def test_incomplete_pagination_fails_closed(self):
         body = query(polygon(), date(2025, 1, 1), date(2025, 1, 30))
