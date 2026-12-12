@@ -1,3 +1,9 @@
+## 2026-12-12 – Fullskalig indexjämförelse godkänd; syntetisk payloadpilot
+
+PR #1307 mergad. Användarens lokala test 1/1 OK; comparison_complete för run1/run2 från samma ZIP-observation 2026-12-12T16:16:45.583958Z. Båda lagren same_source_zip=true, 134807 respektive 1385498 matchande OBJECTID, råa och normaliserade innehållsförekomster; samtliga förändrings- och omatchade räknare 0. Ingen stabilitet mellan olika leveranser verifierad.
+
+Experimentell `scripts/harvest_payload_delta.py` är en isolerad in-memory prototyp för typade JSON-payloads, rå geometri som hex, innehållshash och fullständiga snapshotreferenser med fid/OBJECTID. Delta återanvänder basens payloads och bär nya payloads; återställning kontrollerar bas, externt förväntad målhash, schema, referenser och payloadhash. Ingen integration med nationellt REST-arkiv; ingen ny produktionsmotor. Fullständighet är i prototypen en explicit bool, inte bevisad källtäckning. Inga disktransaktioner, GeoPackage-adapter, ZIP-restore eller fullskalig återställning ännu. Sex syntetiska tester för återställning, korruption, saknad payload, fel målhash, partiell input och schema. Nästa steg: kör tester efter merge, därefter separat manifestverifierad streaming/diskbaserad adapter och avbrottstester. Behåll original och regional monitor spärrad.
+
 ## 2026-12-12 – Hashindex reproducerat; jämförelsepilot
 
 PR #1306 mergad. Användarens lokala tester 3/3 OK, Shapely 2.2.0 / GEOS 3.14.1. Två kompletta körningar på samma backup gav identiska stream- och gzip-SHA256 per lager. Planerade 134807 rader, 47341871/26599970 byte okomprimerat/gzip, 0 råa/normaliserade dubblettöverskott. Utförda 1385498 rader, 487970578/273253985 byte, 304 råa/normaliserade dubblettöverskott. Multiplicitet måste bevaras. Index är inte återställningspayload. Ingen stabilitet över tid eller faktisk deltastorlek verifierad.
