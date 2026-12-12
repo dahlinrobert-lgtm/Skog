@@ -162,7 +162,8 @@ def census_and_benchmark(export_path: str | Path, *, expected_records: int = EXP
     # Report the full schema census even if geometries prevent a safe spatial benchmark.
     schema = {
         "property_keys": {
-            key: {"types": dict(sorted(counter.items())), "non_null_count": sum(counter.values())}
+            key: {"types": dict(sorted(counter.items())), "value_count": sum(counter.values()),
+                  "null_count": counter.get("null", 0)}
             for key, counter in sorted(key_types.items())
         },
         "geometry_types": dict(sorted(geometry_types.items())),
