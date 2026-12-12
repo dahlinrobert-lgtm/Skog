@@ -1,0 +1,3 @@
+# Projektionsdiagnostik v2
+
+Efter [census #2](NATIONAL_HARVEST_AZURE_PROJECTION_CENSUS_RUN2_20261213.md) delas efterkontrollen upp i fyra fasta koder med oförändrad kontrollordning: empty, invalid topology, nonfinite bounds, nonpositive area. Bounds är inte en fullständig koordinatkontroll. Överordnad kod och summering bevaras. Syntetiska tester tillagda, ännu ej körverifierade. Efter merge kör samma manuella census med confirm_projection=true och kontrollera 133809/133799/8/2 samt två underklassificerade avvisningar. Historisk CRS kräver separat bevis från historiska responser och insamlingsrevisioner; outSR=4326 är inte ensamt bevis. Ingen reparation, Azure-skrivning eller serving. Gemensam handover uppdateras samordnat senare.
