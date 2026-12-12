@@ -1,4 +1,9 @@
 
+## 2026-12-13 — V2 actual frozen cohort replay gate
+
+PR #1356 merged aa8b1f6c6bb32ed001d4e4798e6583f1339550ed; CI 49037751643, 49037751577, 49037751563 success. New manual workflow Sentinel V2 frozen cohort replay uses pinned artifact 16221532782 and existing archive, network namespace isolation during replay, sanitized aggregate summary only. After merge dispatch main with confirm_offline=true. Verify five event geometry digests and historical control digests present; if failed closed inspect sanitized phase. Runner namespace support and actual replay not yet verified. No STAC requests, Azure writes or V1 changes. Next integrate V2 capture only after replay and restricted storage review.
+
+
 ## 2026-12-13 — V2 frozen cohort preparation
 
 PR #1355 merged 1a35840d114cb01a4c8a0689333f8628ca78d38d; CI 49037509211, 49037509133, 49037509214 success. New branch reuses frozen_report and checked_cohort, prepares exactly five original event geometries and known scene controls, checks event digest and historical scene digest presence, adds five mocked tests. No network or persistence. Next: verify CI, run actual frozen archive preparation offline, integrate V2 control and provenance with restricted storage gate. Provider pagination compatibility remains unverified. V1 unresolved.
