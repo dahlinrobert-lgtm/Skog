@@ -1,0 +1,19 @@
+name: Private property scaled synthetic performance
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_scaled_perf.py'
+      - '.github/workflows/private-property-scaled-perf.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scaled-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m scripts.private_property_scaled_perf
