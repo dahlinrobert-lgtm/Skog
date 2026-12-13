@@ -2,13 +2,14 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 from scripts.private_property_synthetic_transport import handle
+from scripts.private_property_versioned_index import SyntheticIndexStore
 
 class TransportTests(unittest.TestCase):
     def setUp(self):
         self.verify = Mock(return_value="synthetic-user")
         self.entitled = Mock(return_value=True)
         self.admit = Mock(return_value=True)
-        self.store = object()
+        self.store = SyntheticIndexStore("/synthetic-fixture-do-not-read")
         self.body = [b'{"designation":{"kommunkod":"2580","trakt":"TEST","block":"1","enhet":1}}']
         self.result = {"status":"ambiguous","synthetic":True,"customer_publication":False,
                        "source_attested":False,"national_coverage_verified":False,
@@ -119,3 +120,31 @@ class TransportTests(unittest.TestCase):
                     status, _, body = self.call()
                 self.assertEqual(status, 503)
                 self.assertNotIn(b"references", body)
+
+    def test_unsupported_store_denied_before_any_fixture_decision(self):
+        verify = Mock(side_effect=AssertionError("verification forbidden"))
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            status, _, body = self.call(store=object(), verify=verify)
+        self.assertEqual(status, 503)
+        self.assertNotIn(b"references", body)
+        verify.assert_not_called()
+        search.assert_not_called()
+
+    def test_invalid_component_schema_denied_before_index_read(self):
+        valid = {"kommunkod": "2580", "trakt": "TEST", "block": "1", "enhet": 1}
+        samples = (
+            dict(valid, kommunkod="25/0"),
+            dict(valid, enhet=True),
+            dict(valid, enhet=-1),
+            dict(valid, trakt="   "),
+            dict(valid, trakt="X"*201),
+            dict(valid, block=8),
+        )
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            for designation in samples:
+                with self.subTest(designation=designation):
+                    payload = json.dumps({"designation": designation}).encode()
+                    status, _, body = self.call(chunks=[payload])
+                    self.assertEqual(status, 400)
+                    self.assertNotIn(b"references", body)
+            search.assert_not_called()
