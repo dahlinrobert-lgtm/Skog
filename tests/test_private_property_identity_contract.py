@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import replace
 from unittest.mock import Mock
-from scripts.private_property_identity_contract import FixtureClaims, decide_fixture
+from scripts.private_property_identity_contract import FixtureClaims, decide_fixture, verify_fixture_subject
 
 class IdentityContractTests(unittest.TestCase):
     def setUp(self):
@@ -41,4 +41,17 @@ class IdentityContractTests(unittest.TestCase):
     def test_untyped_claims(self):
         self.resolve.return_value = {"subject":"alice"}
         self.assertEqual(self.decide(), 401)
+        self.entitlement.assert_not_called()
+
+    def test_shared_subject_verifier_returns_only_synthetic_subject(self):
+        self.assertEqual(verify_fixture_subject("fixture:opaque", resolve=self.resolve, now=100),
+                         (200, "alice"))
+        self.resolve.return_value = replace(self.claims, issuer="wrong")
+        self.assertEqual(verify_fixture_subject("fixture:opaque", resolve=self.resolve, now=100),
+                         (401, None))
+
+    def test_shared_verifier_fault_does_not_authorize(self):
+        self.resolve.side_effect = RuntimeError("secret")
+        self.assertEqual(verify_fixture_subject("fixture:opaque", resolve=self.resolve, now=100),
+                         (503, None))
         self.entitlement.assert_not_called()
