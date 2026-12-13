@@ -8074,3 +8074,8 @@ Post-merge-kontroller på merge-committen var vid senaste kontroll fortfarande i
 ## 2026-12-13 – Fastighetssökning: HTTP-säkerhetsgranskning
 
 Se [PRIVATE_PROPERTY_HTTP_SECURITY_REVIEW.md](PRIVATE_PROPERTY_HTTP_SECURITY_REVIEW.md). Repoevidens stödjer villkorad kundpresentation inom LM2026/171968, inte OAPIF eller rådataexport. Ortnamn-handlerns sessionskontroll är referens men service role ska inte automatiskt återanvändas. Aktuell Azure IAM och originalvillkor ej liveverifierade. Ingen runtime vald. Nästa steg efter granskning: syntetisk transportadapter utan nätverk, injicerad verifierare, behörighet före indexläsning och minimerade svar. Ingen deployment eller verklig data.
+
+
+## 2026-12-13 – Syntetisk transportadapter (staged)
+
+PR-stage: socketfri Python-adapter med injicerade sessions-, produktbehörighets- och kvotbeslut före indexanrop, begränsad chunkad JSON och minimerade referenssvar. Mocktester, inte verklig JWT, kvotimplementation, timeout eller liveintegration. Ingen deployment. Nästa steg: verifiera PR-CI och manuell `Private property synthetic transport` på main efter merge; därefter verklig syntetisk store-integration och verifierargräns. Rättighets- och IAM-grindar kvarstår.

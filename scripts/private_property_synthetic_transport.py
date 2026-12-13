@@ -1,0 +1,67 @@
+"""Socket-free synthetic transport. Injected decisions are not real authentication."""
+import json
+from scripts.private_property_offline_api import private_search
+
+MAX_BODY = 4096
+MAX_RESPONSE = 16384
+
+def handle(store, method, content_type, token, chunks, *, verify, entitled, admit):
+    """Return (status, headers, bytes); callbacks are trusted test fixtures only."""
+    def reply(status, body):
+        return status, {"content-type": "application/json", "cache-control": "no-store"}, json.dumps(body, ensure_ascii=True).encode()
+    def deny(status):
+        return reply(status, {"status": "blocked", "synthetic": True, "customer_publication": False})
+    if method != "POST":
+        return deny(405)
+    if content_type != "application/json":
+        return deny(415)
+    if type(token) is not str or not token or len(token) > 4096:
+        return deny(401)
+    try:
+        subject = verify(token)
+        if type(subject) is not str or not subject or len(subject) > 256:
+            return deny(401)
+        if entitled(subject) is not True:
+            return deny(403)
+        if admit(subject) is not True:
+            return deny(429)
+    except Exception:
+        return deny(503)
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate key")
+            result[key] = value
+        return result
+    try:
+        raw = bytearray()
+        for count, chunk in enumerate(chunks):
+            if count >= MAX_BODY or type(chunk) is not bytes:
+                return deny(400)
+            if len(chunk) > MAX_BODY - len(raw):
+                return deny(413)
+            raw.extend(chunk)
+        request = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    except Exception:
+        return deny(400)
+    try:
+        result = private_search(store, request, offline_authorized=True)
+        if result["status"] == "blocked":
+            return deny(400 if result.get("reason") in {"invalid_request", "invalid_designation"} else 503)
+        if result["status"] not in {"candidate", "ambiguous", "missing_reference", "no_match_in_synthetic_scope"}:
+            return deny(503)
+        if result.get("synthetic") is not True or result.get("customer_publication") is not False:
+            return deny(503)
+        refs = []
+        for candidate in result["candidates"]:
+            ref = candidate["reference"]
+            if type(ref) is not str or not ref or len(ref) > 256:
+                return deny(503)
+            refs.append(ref)
+        response = reply(200, {"status": result["status"], "synthetic": True,
+                               "customer_publication": False, "national_coverage_verified": False,
+                               "references": refs})
+        return response if len(response[2]) <= MAX_RESPONSE else deny(503)
+    except Exception:
+        return deny(503)
