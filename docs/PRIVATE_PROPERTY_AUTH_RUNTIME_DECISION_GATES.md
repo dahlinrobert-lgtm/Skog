@@ -38,3 +38,9 @@ Bygg en fristående **injekterbar autentiserings-/entitlement-kontraktsprototyp*
 ## 2026-12-13 – Syntetiskt identitetskontrakt staged
 
 PR #1416 verifierad mergad på `05b011515e6ae91d51552cec3e204d919a1de98c`. Ny fristående `scripts/private_property_identity_contract.py` testar fixture-claims (issuer, audience, subject, expiry) och separat produktbeslut med åtta unittest-fall. Ingen JWT/signaturverifiering, nätverk, riktig identitet, Azure eller integration med transporten. CI ännu ej verifierad. Nästa steg: granska PR-CI, merga och kör `Private property identity contract synthetic` manuellt på main; därefter utvärdera integration och runtime-val separat.
+
+## Verifiering #1417 och syntetisk identitet–transport-paritet (2026-12-13)
+
+PR [#1417](https://github.com/dahlinrobert-lgtm/Skog/pull/1417) är mergad i `main` via `a7b363683b2b66d0a09f52826f63e8d984f59429`. Manuell [Private property identity contract synthetic #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49163874664) kördes från `main` på samma SHA: `workflow_dispatch` attempt 1, `completed/success`; logg `Ran 8 tests` och `OK`. Endast fristående fixture-kontroll, inte verifierad integration eller verklig JWT.
+
+Nästa PR-stage tillför en **paritetskontroll**, inte en produktionskoppling: samma syntetiska claims och entitlement-fixtures jämförs mot den separata Python-transportens vägran före indexläsning. Den testar issuer, audience, expiry, subject, produktbehörighet, admit samt verifierarfel. Positiv identitetsbedömning med saknat aktivt index ska fortsatt ge generiskt `503`, aldrig påhittad `no_match`. Inga verkliga tokens, hemligheter, socketar, Azure-read eller kunddata. Observera att testets transportverifierare duplicerar syntetiska claimsregler och därför **inte** i sig utgör en säker integrerad identitetsadapter; framtida integration behöver en auktoritativ verifierargräns. PR-CI och manuell main-körning återstår.
