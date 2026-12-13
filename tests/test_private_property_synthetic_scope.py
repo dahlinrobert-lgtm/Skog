@@ -31,14 +31,22 @@ class SyntheticScopeContractTests(unittest.TestCase):
             return subject if status == 200 else None
 
         def entitled(subject):
-            # Production requires a server-derived tenant, not a client-provided value.
-            return authorize_fixture_scope(
-                subject, tenant=tenant, municipality="2580", lookup=self.lookup) == 200
+            # Still a synthetic product gate, separate from geographical scope.
+            return subject == "alice"
+
+        def scoped_entitled(subject, municipality):
+            # Tenant is a trusted test fixture, never a request-body value.
+            status = authorize_fixture_scope(
+                subject, tenant=tenant, municipality=municipality, lookup=self.lookup)
+            if status == 503:
+                raise RuntimeError("synthetic scope ledger unavailable")
+            return status == 200
 
         status, headers, raw = handle(
             self.store, "POST", "application/json", "fixture:opaque",
             self.request if request is None else request,
             verify=verify, entitled=entitled, admit=self.admit,
+            scoped_entitled=scoped_entitled,
         )
         return status, headers, json.loads(raw)
 
