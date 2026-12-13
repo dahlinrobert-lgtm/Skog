@@ -11,7 +11,6 @@ import json
 import resource
 import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 from unittest.mock import patch
@@ -78,7 +77,6 @@ def reader(root: Path, n: int):
 
 def parent():
     # Use existing fixture publication workflow without altering its semantics.
-    from scripts.private_property_scaled_perf import run as _unused_build_validation
     from scripts.lantmateriet_municipal_publication import MunicipalPublicationStore
     from scripts.lantmateriet_national_release import NationalReleaseStore
     from tests.test_private_property_versioned_index import VersionedIndexTests
