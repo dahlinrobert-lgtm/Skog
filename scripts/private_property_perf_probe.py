@@ -116,7 +116,7 @@ def run():
         }
         return report
     finally:
-        fixture.doCleanups()
+        fixture.temp.cleanup()
         tracemalloc.stop()
 
 
