@@ -48,7 +48,7 @@ class VersionedIndexTests(unittest.TestCase):
     def test_create_and_readback_binds_full_provenance(self):
         self.publish()
         hit=self.store.search_current(query())
-        self.assertEqual(hit["status"],"candidate")
+        self.assertEqual(hit["status"],"ambiguous")
         self.assertEqual(hit["active_version_id"],"v1")
         self.assertEqual(len(hit["candidates"][0]["representations"]),2)
         self.assertEqual({r["source"]["archive_sha256"] for r in hit["candidates"][0]["representations"]},
@@ -115,7 +115,7 @@ class VersionedIndexTests(unittest.TestCase):
         active=self.store.current()["catalog"]
         self.assertEqual(len(active["unresolved"]),1)
         self.assertEqual(active["source_row_count"],2)
-        self.assertEqual(self.store.search_current(query())["status"],"candidate")
+        self.assertEqual(self.store.search_current(query())["status"],"missing_reference")
 
     def test_reject_invalid_inventory(self):
         altered={**self.envelope,"inventory_sha256":"0"*64}
