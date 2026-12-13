@@ -1,3 +1,7 @@
+## 2026-12-13 – Python benchmark #1435 verifierad; skalningsprob staged
+
+PR #1435 mergad via `66642c9c307f2dddaa4cd7ac500f75136d9b53f5`; fyra PR-kontroller success. [Benchmarklogg](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49174814788/job/151273757823): tre tester OK, två syntetiska rader, first 0.778 ms, warm median 0.620 ms, p95 0.664 ms, tracemalloc peak 0.052 MiB. Ny separat branch `test/property-scaled-offline-rss` mäter 200/2000/20000 rader i två kommuner, separat process per storlek, Linux peak RSS inklusive fixture/publicering, validerad kataloginläsning och process/importtid. Kontroll av saknad kommun, negativ träff, deny-before-read och korrupt katalog. Ingen Azure eller riktig data. CI ännu ej verifierad. Nästa: granska CI och rapport, merga efter grönt; därefter manuell main-körning och fler kommuner samt serving-only RSS separat från byggfas. Inget runtimeval.
+
 ## 2026-12-13 – Privat Python-serving: syntetisk prestandaprob PR #1435
 
 [PR #1434](https://github.com/dahlinrobert-lgtm/Skog/pull/1434) verifierades mergad i main (merge SHA `1c940ec958c57d117c6ef7a6b937c0808e5bb683`). Jämförelse av Azure Functions Flex och Container Apps är fortsatt ett prisunderlag, inte runtimeval eller molngodkännande. Granskning av `SyntheticIndexStore`, `private_search`, befintliga tvåkommunfixtures och socketfri transport visade att varje aktuell sökning kontrollerar aktiv pointer, manifest, kataloghash och release/census; ingen cache finns i denna kodväg.
