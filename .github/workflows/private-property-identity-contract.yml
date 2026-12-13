@@ -4,10 +4,12 @@ on:
     paths:
       - 'scripts/private_property_identity_contract.py'
       - 'scripts/private_property_synthetic_scope.py'
+      - 'scripts/private_property_strict_fixture_adapter.py'
       - 'tests/test_private_property_identity_contract.py'
       - 'tests/test_private_property_identity_transport_parity.py'
       - 'tests/test_private_property_identity_boundary_matrix.py'
       - 'tests/test_private_property_synthetic_scope.py'
+      - 'tests/test_private_property_strict_fixture_adapter.py'
       - 'scripts/private_property_synthetic_transport.py'
       - '.github/workflows/private-property-identity-contract.yml'
   workflow_dispatch:
@@ -26,3 +28,4 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_private_property_identity_transport_parity.py' -v
       - run: python -m unittest discover -s tests -p 'test_private_property_identity_boundary_matrix.py' -v
       - run: python -m unittest discover -s tests -p 'test_private_property_synthetic_scope.py' -v
+      - run: python -m unittest discover -s tests -p 'test_private_property_strict_fixture_adapter.py' -v
