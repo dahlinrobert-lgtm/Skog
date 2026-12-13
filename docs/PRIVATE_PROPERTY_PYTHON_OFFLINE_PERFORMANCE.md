@@ -1,3 +1,24 @@
+# Verifierad syntetisk Python-prestanda, 2026-12-13
+
+**Status:** PR [#1435](https://github.com/dahlinrobert-lgtm/Skog/pull/1435) och [#1436](https://github.com/dahlinrobert-lgtm/Skog/pull/1436) mergade. [PR-prov #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175098341) och [manuell main-prov #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175440139) genomfördes framgångsrikt, den senare som `workflow_dispatch` på `main`, commit `e2db0ea7bbaeefd7e3a466e688cbb1c6a8e5e8dc`.
+
+| Källa och mått | 200 rader | 2 000 rader | 20 000 rader |
+| --- | ---: | ---: | ---: |
+| PR #1 warm median (ms) | 0.758 | 7.593 | 90.553 |
+| Main #2 warm median (ms) | 1.190 | 11.015 | 133.224 |
+| PR #1 warm p95 (ms) | 0.775 | 7.875 | 103.856 |
+| Main #2 warm p95 (ms) | 1.217 | 11.093 | 146.186 |
+| PR #1 validerad indexläsning (ms) | 0.692 | 6.275 | 72.560 |
+| Main #2 validerad indexläsning (ms) | 1.025 | 9.066 | 99.967 |
+| PR #1 peak process RSS (MiB) | 30.902 | 34.992 | 92.004 |
+| Main #2 peak process RSS (MiB) | 30.629 | 34.852 | 91.656 |
+
+Båda mätserierna omfattar bara två syntetiska kommuner och 9 warm-anrop per storlek. Samtliga tre rapporter i båda körningarna anger `safety_checks: passed`. Minne avser **bygg- plus servingprocess**, medan varken Azure cold start, faktisk kundautentisering, verklig multi-property endpoint eller nätverkskostnad testats. Processstart/import cirka 64 ms avser ett separat begränsat kommando i GitHub Actions, inte full appstart. Runner-tider varierar kraftigt (cirka 45–57 % längre median i main-prov #2); prestandavärdena ska därför inte läsas som garantier.
+
+**Nästa isolerade test, staged:** separat läsprocess med färdigbyggt syntetiskt index; mät max-RSS och first/warm-sökning i läsprocessen och försäkra att deny-before-read samt korrumperat index fortfarande blockeras. Ingen cache, ingen produktionskod, ingen Azure-resurs. Efter grön CI och eventuell main-körning: bedöm fler kommuner, serving-indexminne, skalskillnad och prestanda utan att välja 512 MB/2 GB/4 GB ännu.
+
+---
+
 # Privat fastighetssökning – första offline Python-prestandaprob
 
 **Status 2026-12-13:** Syntetisk GitHub Actions-prob föreslagen i separat PR. Inga uppmätta CI-värden förrän körning verifierats.
