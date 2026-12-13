@@ -30,3 +30,9 @@ Create a **non-networking, fail-closed synthetic request-budget and approval-gat
 ## Offline policy simulation checkpoint
 
 PR #1396 merged at `a7d0b134076beda7007729ffee2709c4820b9a2e`. Next staged fixture uses only example.invalid, at most five synthetic IDs, two ordered simulated attempts, no retries and stop on failure. All outcomes retain live budget zero and live_authorized=false. This is not an authenticated approval consumer, durable replay protection or a real transport gate. Six test methods staged; CI pending. No source requests or storage changes. Next verify manual main workflow `harvest-crs-offline-budget.yml`, then review authenticated owner approval and durable attempt accounting separately. Shared handover coordination remains pending.
+
+## Verified offline request budget synthetic #2 (2026-12-13)
+
+PR #1397 merged to main at `404bc963c1fff23d2714b6e0578bb02b2abaf571`. [Harvest CRS offline budget synthetic #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49139272460) was successful (`workflow_dispatch` from exact main commit, attempt 1); GitHub job 151160161089 explicitly ran six tests, all passed. No artifacts were created. This proves only that the purely local simulated request scope rejects mismatches/retries and retains `live_budget=0`, `live_authorized=false`. It does not authorize requests or track attempts across process lifetimes.
+
+Next separately stage a **synthetic-only, in-memory decision and replay-state study**, immutable exact request digest, deny/approve fixture, one consumable synthetic decision ID, ordered consume/stop events, rejection of duplicate/reordered/conflicting events. The fixture is **not a real owner approval, identity check, signature, durable replay ledger, or transport authorization**. All results retain live budget zero. CI and main manual run must be verified before progressing to a separate durable/authenticated architecture review; keep the two-request live proposal unapproved.
