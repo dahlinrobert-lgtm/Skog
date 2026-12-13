@@ -107,3 +107,12 @@ Adaptern är inte en produktionsruntime, verklig JWT/OIDC-verifiering eller tena
 Nästa separata PR-stage lägger till en **ren offline-testmatris** för att kontrollera ordning och deny-before-read i den obligatoriska scope-adaptern: identitet, produktbehörighet, validerad begäran, geografiskt scope, admission och indexsökning. Tester omfattar varje nekad grind, tekniska undantag utan feltextläckage, ogiltig begäran/tenant-injektion och att kommunkoden skickas oförändrad. Ingen produktionskod eller arkitektur ändras. Den sjätte CI-sviten är staged men **inte CI-verifierad eller mergad**.
 
 Fortsatt blockerade frågor: riktig JWT/OIDC och pålitligt tenant-ursprung, produktentitlement, faktisk rate limiter, Azure-serving-IAM, releasekompletthet, rättigheter, GDPR och kundpublicering. Nästa: granska CI, merga först efter grön status, kör manuell workflow på `main` och kontrollera SHA och sex sviter.
+
+
+## PR #1425 verifierad; parallell syntetisk isoleringsmatris staged (2026-12-13)
+
+[PR #1425](https://github.com/dahlinrobert-lgtm/Skog/pull/1425) är mergad i `main` via `b3ac5c68c06c16fbbde8f6de1d716a6fb78c20c8`. Manuell [identity contract synthetic #18](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49168123911) på exakt samma SHA, `workflow_dispatch` attempt 1, `completed/success`: verifierad logg 10 identitet, 4 paritet, 5 denial, 12 scope, 6 strikt adapter och 5 ordningsmatris = 42 tester `OK`.
+
+Nästa PR-stage inför tre rent syntetiska 2-trådarsregressioner med en avgränsad barriär som tvingar samtidiga sökförsök att överlappa vid kommunbehörighetskontrollen. Varje försök använder separat fixture-subject, tenant, kommunkod och spårning. Kontroller: två tillåtna försök behåller sina uppgifter; nekad kommunbehörighet för försök B påverkar inte försök A; tekniskt ledger-fel för B läcker inte feltext och påverkar inte A. Ingen sökning läser faktiskt index eftersom aktiv syntetisk release saknas. Sjunde CI-sviten är staged men **inte CI-verifierad eller mergad**.
+
+Begränsning: testen verifierar inte delad tillståndshantering i framtida produktionsdatabas, JWT/OIDC, distribuerad rate limiter eller Azure. Ingen verklig behörighet, källa eller kundvisning ändras. **Nästa konkreta steg:** granska CI och korrigera fel, merga först efter grön status, kör manuell workflow på `main`, verifiera commit-SHA och sju sviter; därefter separat bedömning av produktionsidentitet, runtime och Azure-serving.
