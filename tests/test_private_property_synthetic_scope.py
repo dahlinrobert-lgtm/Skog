@@ -46,7 +46,7 @@ class SyntheticScopeContractTests(unittest.TestCase):
             self.store, "POST", "application/json", "fixture:opaque",
             self.request if request is None else request,
             verify=verify, entitled=entitled, admit=self.admit,
-            scoped_entitled=scoped_entitled,
+            scoped_entitled=scoped_entitled, require_scope=True,
         )
         return status, headers, json.loads(raw)
 
@@ -152,6 +152,34 @@ class SyntheticScopeContractTests(unittest.TestCase):
             self.assertEqual(status, 503)
             self.assertNotIn("sensitive", json.dumps(body))
             self.admit.assert_not_called()
+            search.assert_not_called()
+
+    def test_strict_scope_missing_callback_fails_before_verification_or_read(self):
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            status, headers, raw = handle(
+                self.store, "POST", "application/json", "fixture:opaque",
+                self.request, verify=self.resolve, entitled=lambda _: True,
+                admit=self.admit, require_scope=True,
+            )
+            self.assertEqual(status, 503)
+            self.assertEqual(headers["cache-control"], "no-store")
+            self.assertEqual(json.loads(raw)["status"], "blocked")
+            self.resolve.assert_not_called()
+            self.admit.assert_not_called()
+            search.assert_not_called()
+
+    def test_strict_scope_rejects_noncallable_and_nonboolean_flag(self):
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            for requirement, scoped in ((True, True), (1, lambda *_: True), ("true", lambda *_: True)):
+                with self.subTest(requirement=requirement, scoped=scoped):
+                    status, _, raw = handle(
+                        self.store, "POST", "application/json", "fixture:opaque",
+                        self.request, verify=self.resolve, entitled=lambda _: True,
+                        admit=self.admit, scoped_entitled=scoped, require_scope=requirement,
+                    )
+                    self.assertEqual(status, 503)
+                    self.assertNotIn("references", json.loads(raw))
+            self.resolve.assert_not_called()
             search.assert_not_called()
 
 if __name__ == "__main__":
