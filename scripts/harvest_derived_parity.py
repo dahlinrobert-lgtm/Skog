@@ -2,6 +2,7 @@
 import json
 from .national_harvest_projection_census import study
 from .harvest_derived_geometry_proof import derive
+from .harvest_derived_commitment import commitment, VERSION as COMMITMENT_VERSION
 
 def compare(*, source_bytes, expected_sha256, snapshot_id):
     envelope = derive(source_bytes=source_bytes, expected_sha256=expected_sha256,
@@ -21,5 +22,7 @@ def compare(*, source_bytes, expected_sha256, snapshot_id):
             "partition": report["identity_partition"],
             "exact_disposition_parity": True,
             "geometry_digest_coverage": len(expected),
+            "replay_commitment_version": COMMITMENT_VERSION,
+            "replay_commitment_sha256": commitment(envelope),
             "runtime": envelope["runtime"],
             "historical_crs_verified": False, "serving_approved": False}
