@@ -1,0 +1,62 @@
+import json
+import unittest
+from unittest.mock import Mock, patch
+from scripts.private_property_synthetic_transport import handle
+
+class TransportTests(unittest.TestCase):
+    def setUp(self):
+        self.verify = Mock(return_value="synthetic-user")
+        self.entitled = Mock(return_value=True)
+        self.admit = Mock(return_value=True)
+        self.store = object()
+        self.body = [b'{"designation":{"kommunkod":"2580","trakt":"TEST","block":"1","enhet":1}}']
+        self.result = {"status":"ambiguous","synthetic":True,"customer_publication":False,
+                       "candidates":[{"reference":"SYNTHETIC-A","representations":[{"secret":"internal"}]}]}
+    def call(self, **kw):
+        args = dict(store=self.store, method="POST", content_type="application/json",
+                    token="synthetic-token", chunks=self.body, verify=self.verify,
+                    entitled=self.entitled, admit=self.admit)
+        args.update(kw)
+        return handle(**args)
+    def test_denials_before_read(self):
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            for kw, status in [({"token":None},401),({"method":"GET"},405),
+                               ({"content_type":"text/plain"},415),
+                               ({"verify":lambda _:None},401),
+                               ({"entitled":lambda _:False},403),
+                               ({"admit":lambda _:False},429),
+                               ({"chunks":[b"x"*4097]},413),
+                               ({"chunks":[b'{"a":1,"a":2}']},400)]:
+                with self.subTest(kw=kw):
+                    self.assertEqual(self.call(**kw)[0],status)
+            search.assert_not_called()
+    def test_verifier_error(self):
+        self.verify.side_effect = RuntimeError("private")
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            self.assertEqual(self.call()[0],503)
+            search.assert_not_called()
+    def test_minimized_response(self):
+        with patch("scripts.private_property_synthetic_transport.private_search",return_value=self.result) as search:
+            status, headers, body = self.call()
+            self.assertEqual(status,200)
+            self.assertEqual(headers["cache-control"],"no-store")
+            self.assertEqual(json.loads(body)["references"],["SYNTHETIC-A"])
+            self.assertNotIn(b"internal",body)
+            self.assertNotIn(b"synthetic-token",body)
+            search.assert_called_once_with(self.store,json.loads(self.body[0]),offline_authorized=True)
+    def test_blocked_never_no_match(self):
+        with patch("scripts.private_property_synthetic_transport.private_search",return_value={"status":"blocked","reason":"private"}):
+            status, _, body = self.call()
+            self.assertEqual(status,503)
+            self.assertNotIn(b"private",body)
+    def test_unexpected_scope(self):
+        self.result["customer_publication"]=True
+        with patch("scripts.private_property_synthetic_transport.private_search",return_value=self.result):
+            self.assertEqual(self.call()[0],503)
+    def test_backend_exception(self):
+        with patch("scripts.private_property_synthetic_transport.private_search",side_effect=RuntimeError("secret")):
+            self.assertEqual(self.call()[0],503)
+    def test_response_limit(self):
+        self.result["candidates"]=[{"reference":"x"*256} for _ in range(100)]
+        with patch("scripts.private_property_synthetic_transport.private_search",return_value=self.result):
+            self.assertEqual(self.call()[0],503)
