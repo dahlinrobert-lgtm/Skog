@@ -8119,3 +8119,10 @@ PR-stage: socketfri Python-adapter med injicerade sessions-, produktbehörighets
 ## 2026-12-13 – Syntetiskt identitetskontrakt staged
 
 PR #1416 verifierad mergad på `05b011515e6ae91d51552cec3e204d919a1de98c`. Ny fristående `scripts/private_property_identity_contract.py` testar fixture-claims (issuer, audience, subject, expiry) och separat produktbeslut med åtta unittest-fall. Ingen JWT/signaturverifiering, nätverk, riktig identitet, Azure eller integration med transporten. CI ännu ej verifierad. Nästa steg: granska PR-CI, merga och kör `Private property identity contract synthetic` manuellt på main; därefter utvärdera integration och runtime-val separat.
+
+
+## 2026-12-13 – Syntetiskt identitetskontrakt #2 verifierat; transportparitet staged
+
+- PR [#1417](https://github.com/dahlinrobert-lgtm/Skog/pull/1417) mergad i `main` via `a7b363683b2b66d0a09f52826f63e8d984f59429`. Manuell [Private property identity contract synthetic #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49163874664) kördes på samma `main`-SHA, `workflow_dispatch` attempt 1, completed/success, job `151238797682`, `Ran 8 tests`, `OK`.
+- Följande PR-stage lägger paritetstester mellan fixture-claims och socketfri transport för identitet, produktbehörighet, quota-admit, tekniska fel och deny-before-read. Ingen driftintegration och ingen riktig JWT; testverifieraren är separat fixturelogik. Se [PRIVATE_PROPERTY_AUTH_RUNTIME_DECISION_GATES.md](PRIVATE_PROPERTY_AUTH_RUNTIME_DECISION_GATES.md). **Ännu ej CI-/main-verifierat.**
+- Nästa arbetssteg: granska PR-CI och merga efter grön status; kör `Private property identity contract synthetic` manuellt från `main`, verifiera SHA och testsviter. Därefter design av gemensam säker verifierargräns före val av runtime eller separat Azure-serving-identitet. Inga kunddata eller driftändringar.
