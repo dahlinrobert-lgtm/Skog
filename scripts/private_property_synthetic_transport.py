@@ -38,6 +38,9 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
             return deny(401)
         if entitled(subject) is not True:
             return deny(403)
+        # For legacy non-scoped fixtures, preserve admission-before-body behavior.
+        if scoped_entitled is None and admit(subject) is not True:
+            return deny(429)
     except Exception:
         return deny(503)
     def unique(pairs):
@@ -83,7 +86,7 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
         # Neither the client nor a hard-coded test municipality selects the scope.
         if scoped_entitled is not None and scoped_entitled(subject, code) is not True:
             return deny(403)
-        if admit(subject) is not True:
+        if scoped_entitled is not None and admit(subject) is not True:
             return deny(429)
     except Exception:
         return deny(503)
