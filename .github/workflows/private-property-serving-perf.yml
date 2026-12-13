@@ -1,0 +1,20 @@
+name: Private property serving-only synthetic RSS
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_serving_perf.py'
+      - '.github/workflows/private-property-serving-perf.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  serving-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate isolated read-only process baseline
+        run: python -m scripts.private_property_serving_perf
