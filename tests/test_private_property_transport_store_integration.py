@@ -121,3 +121,12 @@ class TransportStoreIntegrationTests(VersionedIndexTests):
         status, _, response = self.send(entitled=lambda _: False)
         self.assertEqual(status, 403)
         self.assertNotIn("SYNTHETIC-UNIT-A", json.dumps(response))
+
+    def test_bad_json_extras_denied_before_active_index_read(self):
+        self.publish()
+        forged = b'{"designation":{"kommunkod":"2580","trakt":"TEST","block":"1","enhet":7},"source_attested":true}'
+        with patch.object(self.store, "search_current", side_effect=AssertionError("store read")) as search:
+            status, _, response = self.send(chunks=[forged])
+            self.assertEqual(status, 400)
+            self.assertEqual(response["status"], "blocked")
+            search.assert_not_called()
