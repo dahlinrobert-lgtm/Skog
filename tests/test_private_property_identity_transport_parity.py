@@ -6,7 +6,7 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 
-from scripts.private_property_identity_contract import FixtureClaims, decide_fixture
+from scripts.private_property_identity_contract import FixtureClaims, decide_fixture, verify_fixture_subject
 from scripts.private_property_synthetic_transport import handle
 from scripts.private_property_versioned_index import SyntheticIndexStore
 
@@ -21,17 +21,13 @@ class IdentityTransportParityTests(unittest.TestCase):
         self.admit = Mock(return_value=True)
 
     def send(self, token="fixture:opaque"):
-        # Keep a single fixture resolver/entitlement for both paths; use a
-        # transport verifier that explicitly narrows the accepted claims.
+        # Reuse the same synthetic claim verifier as decide_fixture.
+        # The transport still accepts only an opaque subject from this fixture.
         def verify(presented):
-            claims = self.resolve(presented)
-            if (type(claims) is not FixtureClaims or claims.issuer != "fixture-issuer"
-                    or claims.audience != "fixture-property" or
-                    type(claims.subject) is not str or not claims.subject or
-                    len(claims.subject) > 256 or type(claims.expires) is not int or
-                    claims.expires <= 100):
-                return None
-            return claims.subject
+            status, subject = verify_fixture_subject(presented, resolve=self.resolve, now=100)
+            if status == 503:
+                raise RuntimeError("fixture verifier unavailable")
+            return subject if status == 200 else None
 
         status, headers, raw = handle(
             self.store, "POST", "application/json", token, self.request,
