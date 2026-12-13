@@ -11,9 +11,9 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
         return status, {"content-type": "application/json", "cache-control": "no-store"}, json.dumps(body, ensure_ascii=True).encode()
     def deny(status):
         return reply(status, {"status": "blocked", "synthetic": True, "customer_publication": False})
-    if method != "POST":
+    if type(method) is not str or method != "POST":
         return deny(405)
-    if content_type != "application/json":
+    if type(content_type) is not str or content_type != "application/json":
         return deny(415)
     if type(token) is not str or not token or len(token) > 4096:
         return deny(401)
@@ -37,13 +37,23 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
     try:
         raw = bytearray()
         for count, chunk in enumerate(chunks):
-            if count >= MAX_BODY or type(chunk) is not bytes:
+            if count >= MAX_BODY:
+                return deny(413)
+            if type(chunk) is not bytes:
                 return deny(400)
             if len(chunk) > MAX_BODY - len(raw):
                 return deny(413)
             raw.extend(chunk)
-        request = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+        def reject_non_finite(value):
+            raise ValueError("non-finite JSON value")
+        request = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
+                             parse_constant=reject_non_finite)
     except Exception:
+        return deny(400)
+    if type(request) is not dict or set(request) != {"designation"}:
+        return deny(400)
+    designation = request["designation"]
+    if type(designation) is not dict or set(designation) != {"kommunkod", "trakt", "block", "enhet"}:
         return deny(400)
     try:
         result = private_search(store, request, offline_authorized=True)
@@ -51,14 +61,22 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
             return deny(400 if result.get("reason") in {"invalid_request", "invalid_designation"} else 503)
         if result["status"] not in {"candidate", "ambiguous", "missing_reference", "no_match_in_synthetic_scope"}:
             return deny(503)
-        if result.get("synthetic") is not True or result.get("customer_publication") is not False:
+        if (result.get("synthetic") is not True or result.get("customer_publication") is not False
+                or result.get("source_attested") is not False
+                or result.get("national_coverage_verified") is not False):
+            return deny(503)
+        if type(result.get("candidates")) is not list:
             return deny(503)
         refs = []
         for candidate in result["candidates"]:
+            if type(candidate) is not dict:
+                return deny(503)
             ref = candidate["reference"]
             if type(ref) is not str or not ref or len(ref) > 256:
                 return deny(503)
             refs.append(ref)
+        if len(set(refs)) != len(refs):
+            return deny(503)
         response = reply(200, {"status": result["status"], "synthetic": True,
                                "customer_publication": False, "national_coverage_verified": False,
                                "references": refs})
