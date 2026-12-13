@@ -26,3 +26,7 @@ Archived national baseline `data/national/snapshots/20261128T124344Z.json.gz` ha
 ## Next concrete step
 
 Create a **non-networking, fail-closed synthetic request-budget and approval-gate test** before implementation of a real probe. Keep the approved request budget at **zero** until the project owner expressly approves the exact live scope and private evidence handling. Do not wire this design into the national monitor or Azure service path. No automatic baseline updates, deletes, or historical notifications.
+
+## Offline policy simulation checkpoint
+
+PR #1396 merged at `a7d0b134076beda7007729ffee2709c4820b9a2e`. Next staged fixture uses only example.invalid, at most five synthetic IDs, two ordered simulated attempts, no retries and stop on failure. All outcomes retain live budget zero and live_authorized=false. This is not an authenticated approval consumer, durable replay protection or a real transport gate. Six test methods staged; CI pending. No source requests or storage changes. Next verify manual main workflow `harvest-crs-offline-budget.yml`, then review authenticated owner approval and durable attempt accounting separately. Shared handover coordination remains pending.
