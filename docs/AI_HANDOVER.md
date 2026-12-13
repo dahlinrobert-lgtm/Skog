@@ -8069,3 +8069,8 @@ Post-merge-kontroller på merge-committen var vid senaste kontroll fortfarande i
 - Manuell [Private property offline API synthetic #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49144248064) kördes från `main` på exakt samma commit: `completed/success`, `workflow_dispatch` attempt 1, job `151176055387`, 36/36 tester godkända, inga artifacts.
 - Verifierat kontrakt är endast lokal syntetisk Python-sökning med fail-closed, bevarade originalreferenser och explicita statusar. `offline_authorized=True` är **inte autentisering** eller kommersiellt godkännande. Ingen HTTP-server, verklig Lantmäteriet-import, Azure-konfigurationsändring eller kundpublicering har skett.
 - **Nästa konkreta arbetssteg:** gör en read-only granskning av nedladdningsproduktens rättigheter (separat från ej godkänd OAPIF Direkt), privat lagrings- och läsbehörighet, personuppgiftsskydd och säkerhetskrav för en autentiserad HTTP-transport. Dokumentera beslut och tester innan någon verklig endpoint, datakoppling eller kundåtkomst övervägs. Behåll nuvarande kod och datakällestatus tills granskningen är slutförd.
+
+
+## 2026-12-13 – Fastighetssökning: HTTP-säkerhetsgranskning
+
+Se [PRIVATE_PROPERTY_HTTP_SECURITY_REVIEW.md](PRIVATE_PROPERTY_HTTP_SECURITY_REVIEW.md). Repoevidens stödjer villkorad kundpresentation inom LM2026/171968, inte OAPIF eller rådataexport. Ortnamn-handlerns sessionskontroll är referens men service role ska inte automatiskt återanvändas. Aktuell Azure IAM och originalvillkor ej liveverifierade. Ingen runtime vald. Nästa steg efter granskning: syntetisk transportadapter utan nätverk, injicerad verifierare, behörighet före indexläsning och minimerade svar. Ingen deployment eller verklig data.

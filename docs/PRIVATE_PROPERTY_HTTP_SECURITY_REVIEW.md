@@ -1,0 +1,17 @@
+# Privat fastighetssökning – säkerhets- och rättighetsgranskning 2026-12-13
+
+## Evidens från main
+- [Källspecifik rättighetsgranskning](source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md) och [rättighetsmatris](rights-and-restrictions-matrix.md): LM2026/171968, villkor LM2025/009269 v1.1, villkorat stöd för registrerade kunders kartor, analyser och bevakning inom ansökt ändamål. Ingen fristående rådataexport. OAPIF separat. Originalbeslut och villkor har inte återhämtats i denna granskning.
+- [RBAC-export](LANTMATERIET_AZURE_RBAC_ASSIGNMENT_EXPORT_2026-12-06.md): äldre bred kontoövergripande Contributor-identitet får inte återanvändas för serving. [OIDC-probe](../.github/workflows/lantmateriet-azure-readonly-access-test.yml) testar namngiven syntetisk blob och nekad listning för pipelineidentitet, inte en separat runtime-läsare. Aktuell Azure IAM har inte liveinventerats.
+- [Ortnamn-handler](../supabase/functions/_shared/search-ortnamn-handler.mjs) verifierar användarsession via auth/v1/user före Storage-read, har CORS-allowlist, POST och no-store. Den använder service role, läser hela request-body före faktisk storlekskontroll och saknar i denna fil särskild produktbehörighet/rate limit. Återanvänd principerna, inte automatiskt identiteten eller implementationen.
+- [Offline API](../scripts/private_property_offline_api.py) är Python, inte direkt körbart i Deno. Run 49144248064 verifierar syntetisk funktion, inte nätverk. Ingen portning eller runtime vald.
+
+## Föreslagna acceptansgrindar (ej godkänd deployment)
+1. Verifierad session samt separat serverstyrd produktbehörighet; neka före indexåtkomst. CORS är inte autentisering. Testa saknad/utgången session, fel issuer/audience, nekad behörighet och verifierarfel.
+2. POST med strikt JSON-schema, streaming bytegräns, timeout, begränsad samtidighet och per-användare kvot. Ingen söktext, token eller källrad i loggar. Generiska fel, no-store.
+3. Separat runtime-identitet med minsta läsbehörighet till namngivna serving-objekt; ingen writer, listning, råarkiv, andra containrar eller klientcredentials. Verifiera faktiskt scope och ärvda roller före tilldelning; negativa tester på syntetiska canaries först efter godkännande.
+4. Minimera svar: kandidatbeteckning, nödvändig referens och status; full intern proveniens stannar server-side. Ingen bulkexport, ingen automatisk juridisk upplösning, ingen falsk no-match vid fel. Attribution och explicit användarval. Separat geometri-/bevakningskontrakt.
+5. Dokumentera GDPR-grund, roller, retention, gallring, EU/EES, DPF, biträden och bolagsövergång. Ansökt Azure-lagring innebär inte automatiskt godkännande av annan lagring eller behandling.
+6. Nästa steg: syntetisk transportadapter utan socket, deployment eller verkliga credentials, med injicerad verifierare och deny-before-read tester. Jämför därefter Python-runtime med befintlig Deno-gateway utan att välja driftplattform i förväg.
+
+Ingen produktionskod, Azure/Supabase-konfiguration, rättighetsstatus eller kundvisning ändras.
