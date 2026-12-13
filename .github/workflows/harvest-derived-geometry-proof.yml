@@ -5,6 +5,7 @@ on:
       - 'scripts/harvest_derived*.py'
       - 'scripts/harvest_projection_study.py'
       - 'scripts/national_harvest_projection_census.py'
+      - 'scripts/harvest_frozen_manifest_replay.py'
       - 'scripts/harvest_quarantine_contract.py'
       - 'tests/test_harvest_derived*.py'
       - '.github/workflows/harvest-derived-geometry-proof.yml'
@@ -21,3 +22,4 @@ jobs:
       - run: python -m pip install 'shapely>=2,<3' 'pyproj>=3.6,<4'
       - run: python -m unittest discover -s tests -p 'test_harvest_derived*.py' -v
       - run: python -m unittest discover -s tests -p 'test_national_harvest_projection_census.py' -v
+      - run: python -m unittest discover -s tests -p 'test_harvest_frozen_manifest_replay.py' -v

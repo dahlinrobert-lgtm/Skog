@@ -4,6 +4,7 @@ import json
 from .harvest_derived_parity import compare
 from .harvest_derived_geometry_proof import derive
 from .harvest_derived_test_envelope import replay_matches
+from .harvest_derived_commitment import commitment
 
 EXPECTED = {
     "source_snapshot_id": "20261202T180727Z",
@@ -37,6 +38,8 @@ def replay(raw, manifest, restore, *, expected):
     replay_matches(first, second)
     if first["partition"] != report["partition"] or first["runtime"] != report["runtime"]:
         raise ValueError("replay aggregate mismatch")
+    if commitment(first) != report["replay_commitment_sha256"]:
+        raise ValueError("replay commitment mismatch")
     return {**report, "manifest_binding_verified": True,
             "same_process_geometry_replay_verified": True,
             "canonical_sha256": expected["canonical_sha256"],
