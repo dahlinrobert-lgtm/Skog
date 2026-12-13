@@ -120,3 +120,37 @@ Begränsning: testen verifierar inte delad tillståndshantering i framtida produ
 
 ### PR #1426 CI correction (2026-12-13)
 Both [identity CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49168461917) and [snapshot CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49168461912) failed on the same three new parallel tests; snapshot suite ran 1339 tests with three failures. The test incorrectly asserted zero private_search calls even for admitted attempts. Commit `d633e1b441706fe9c42d0b8df22118219a8352bd` corrects the mock to return an explicit missing-release block and asserts exact municipality call multiset (two allowed, or only 2580 when B is denied/fails), store identity and authorization argument. No actual index read is performed by the mock. This supersedes earlier wording implying zero search-function calls for admitted attempts. No serving code changed. Corrected CI remains to be verified before merge.
+
+
+## 2026-12-13 – PR #1426 verifierad på main; produktionsidentitet/runtime: avgränsad beslutsgranskning
+
+**Verifierad baslinje:** [PR #1426](https://github.com/dahlinrobert-lgtm/Skog/pull/1426) är mergad i `main` via `29192424e6ab5f02256545cfe96be135fbd0a7d5`. Den manuella [Private property identity contract synthetic #23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49169156745) kördes från `main` på exakt samma SHA (`workflow_dispatch` attempt 1, `completed/success`): inspekterad jobblogg visar 10 + 4 + 5 + 12 + 6 + 5 + 3 = **45/45** offline-tester `OK`. PR-head-CI efter korrigeringen var också grön: [identity #49168692929](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49168692929) och [snapshot #49168692921](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49168692921) (1 339 tester, `OK`). Detta är testbevis, inte produktionsgodkännande.
+
+### Vad som faktiskt finns i koden
+
+- `scripts/private_property_strict_fixture_adapter.py` är en socketfri Python-wrapper som alltid sätter `require_scope=True`. `scripts/private_property_synthetic_transport.py` använder injicerade, **betrodda testcallbacks** för `verify`, `entitled`, `scoped_entitled` och `admit`. Inget säkert token- eller tenant-ursprung finns i den adaptern.
+- `scripts/private_property_synthetic_scope.py` representerar en immutable fixture-entitlement med subject, tenant, produkt, status och kommunmängd. Ingen extern behörighetskälla, revokationsmekanism eller skarp rate limit har granskats som integrerad fastighetslösning.
+- `scripts/private_property_offline_api.py` och `scripts/private_property_versioned_index.py` kräver en syntetisk lokal release och validerar aktiv pekare, manifest, checksumma och paket-/radinventering. De är inte en skarp Azure-serving-läsare eller nationell publiceringsgrind.
+- Den befintliga `supabase/functions/_shared/search-ortnamn-handler.mjs` använder Supabase `/auth/v1/user` för ortnamn, origin-allowlist och service-role-Storage-läsning. Den är en **annan produkt och datakälla**; den verifierar inte fastighetsbehörighet, tenant-binding eller privat Azure-access.
+- `docs/LANTMATERIET_AZURE_IMPORT_ADAPTER.md` dokumenterar create-only **skrividentitet** samt syntetisk Azure-readback, inte en separat least-privilege-läsidentitet för serving. Rättighetsgranskningen `docs/source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md` anger tillstånd inom godkänt ändamål, men lämnar GDPR, retention och framtida bolagsövergång som separata grindar.
+
+### Arkitekturalternativ som ska granskas – inget val är fattat
+
+| Alternativ | Återanvändning | Huvudrisk och krav |
+|---|---|---|
+| A. Isolerad Python-service med autentiserad ingång | Bevarar befintligt Python-index och avgränsad söklogik | Välj faktisk identitetsverifiering, privat ingress, strikt serverägd tenant/entitlement, timeout, loggminimering och dedikerad serving-identitet. |
+| B. Supabase/Deno Edge-gateway med privat Python-adapter | Kan använda befintliga Supabase Auth-mönster från ortnamn | Tillit över två runtime-gränser måste granskas: oåterspelbar/auktoriserad intern identitet, request-municipality-binding, sekretess och ingen oavsiktlig rådataexponering. |
+| C. Fristående OIDC/JWKS-verifiering i Python-ingång | Möjlig utan särskild Deno-gateway | Exakt provider, issuer/audience/JWKS, algoritmbegränsning, rotation, expiry, revokations-/sessionsmodell och felbeteende måste väljas och verifieras. |
+
+**Avgränsad teknisk bedömning, inte beslut:** behåll Python-indexet och använd verifierad Supabase Auth som kandidat för identitetsursprung; besluta inte om Edge kontra Python-runtime innan aktuell driftkonfiguration och trust boundary har inventerats. Inga externa web-/Azure-konfigurationspåståenden ingår i denna bedömning.
+
+### Krävd evidens före första skarpa adapter-PR
+
+1. **Identitet/tenant:** välj authoritative provider och verifierad serverside sessionskontroll. Dokumentera exakt trusted subject/tenant-derivation; inga tenant-värden från request-body eller klientstyrda headers. Testa felaktig/utgången session, identitetsprovider-fel, revokation och tenant-separation.
+2. **Behörighet:** definiera verklig serverägd entitlement-store för produkt, kommun och aktiv status; verifiera återkallelse, datakälla och transaktions-/cachebeteende. Den validerade kommunkoden från samma request ska alltid krävas före första index-/Azure-read.
+3. **Runtime/transport:** välj ingress, intern autentisering mellan eventuella komponenter, body-size/timeout/rate limit, generiska felkoder, `no-store`, minimal resultatyta och frånvaro av personuppgiftslogg. Syntetiska callbacks får inte marknadsföras som autentisering.
+4. **Azure reader:** läs en ny *live* IAM-export för relevanta resurser. Utforma separat least-privilege serving identity med named-object-read samt explicit negativa prov för List/Write/Delete, tvärcontainer och äldre ärvda roller. Ingen reader/credential skapas av detta dokument.
+5. **Datagrind:** definiera versionspekare och signerad/checksummad release-fullständighet. Nationell sökning får inte visa `no match` på ofullständig 290-kommunstäckning eller transient läsfel. Gammal godkänd aktiv release ska ligga kvar vid partiell rotation.
+6. **Kundrättigheter:** kontrollera aktuella villkor, geografisk behandling, attribution, GDPR-roller, personuppgiftsminimering/retention och kommersiell registrerad kundvisning före faktisk publicering.
+
+**Nästa konkreta arbetssteg:** granska denna beslutsmatris på en separat PR. Därefter verifiera aktuell Supabase-auth-konfiguration, tänkbar Python-servingmiljö, Azure IAM och rättighetsvillkor med read-only inventering. Först efter explicit designbeslut och säkerhetstester ska en **skild**, icke-produktionsansluten integration prototypas. Ingen molnåtkomst, deployment, datamigrering eller kundåtkomst ingår här.
