@@ -88,3 +88,13 @@ Detta är inte verklig JWT/OIDC, ett säkert tenant-ursprung, en driftsatt gatew
 Nästa PR-stage inför `require_scope=True` som ett **uttryckligt testläge** i `scripts/private_property_synthetic_transport.py`. Där måste `scoped_entitled` vara callable före någon identitetscallback, begärandeparsning, admission eller indexläsning. Saknad/icke-anropbar kontroll eller icke-boolsk flagga ger generiskt `503`; testerna kontrollerar att index aldrig läses. Läge utan `require_scope` finns kvar för bakåtkompatibla offlinefixtures och är **inte** en säker produktionsdefault. Ny PR-CI och manuell verifiering återstår.
 
 **Arkitekturgrind:** Det syntetiska läget kan inte bevisa faktisk klient-/tenantidentitet. En framtida produktionstransport måste välja en säker obligatorisk kontroll i egen kod, inte lita på klientvald flagga eller testcallback. Ingen JWT/OIDC, Azure IAM, kunddata eller drift ändras. Nästa: granska CI och merga efter grönt, kör identity workflow manuellt från `main`, verifiera SHA och alla sviter. Därefter designa faktisk runtime-/identity-/tenantauktoritet samt scope-/release-grind separat.
+
+
+ 
+## PR #1423 verifierad; obligatorisk scope-fixture staged (2026-12-13)
+
+[PR #1423](https://github.com/dahlinrobert-lgtm/Skog/pull/1423) är mergad i `main` via `6618e38b51f96374970008f73d41c398b3edca03`. Den manuella [identity contract synthetic #14](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49167107206) kördes från samma SHA och gav `completed/success`; granskad jobblogg visar 10 identitetskontrakt, 4 transportparitet, 5 säkerhetsmatris och 12 scope-tester, totalt 31 OK.
+
+En separat PR-stage introducerar `scripts/private_property_strict_fixture_adapter.py` med `handle_strict_fixture` som **alltid** anropar socketfri syntetisk transport med `require_scope=True`. Ingen anropare kan välja `require_scope=False` genom adaptergränssnittet. Sex nya offline-regressioner testar saknad scope-callback, fel kommun, produkt-/ledgerfel, nekad admission, frånvarande aktiv release och den obligatoriska flaggan. CI har utökats med en femte testsvit. **PR-CI och merge återstår.**
+
+Adaptern är inte en produktionsruntime, verklig JWT/OIDC-verifiering eller tenantauktoritet; den har inga verkliga nätverksanrop, användare, Azure-läsningar eller kundsvar. En produktionsadapter ska dessutom härleda tenant pålitligt, använda verklig rättighetskälla och ha dokumenterad rate limit och IAM. Nästa: granska CI, merga först efter grön kontroll, kör därefter manuell `Private property identity contract synthetic` från `main` och verifiera SHA och alla fem sviter.
