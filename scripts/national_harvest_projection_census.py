@@ -16,7 +16,7 @@ except ImportError:
 
 EXPECTED = "b992c98560f33c6a040237e54a8183125e2956b4bd1b4f7d78191bcd417b59e2"
 
-def study(features):
+def study(features, *, private_dispositions=None):
     ids = set()
     projected_ids = []
     quarantined = []
@@ -76,6 +76,12 @@ def study(features):
     partition = validate_partition(ids, projected_ids, quarantined)
     if partition["projected_count"] != counts["projected"] or partition["quarantine_count"] != counts["invalid_source"] + counts["other_rejected"]:
         raise ValueError("partition accounting mismatch")
+    if private_dispositions is not None:
+        if private_dispositions:
+            raise ValueError("private disposition output must be empty")
+        private_dispositions.extend(sorted(
+            [(i, "projected", None) for i in projected_ids] +
+            [(i, "quarantined", reason) for i, reason in quarantined]))
     if not counts["other_rejected"]:
         del counts["other_rejected"]
     return {"identity_partition": partition, "record_count": len(features), "unique_source_id_count": len(ids),
