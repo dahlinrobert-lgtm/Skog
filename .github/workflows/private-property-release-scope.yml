@@ -1,0 +1,23 @@
+name: Private property release scope synthetic
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_release_scope.py'
+      - 'scripts/private_property_search_index.py'
+      - 'scripts/lantmateriet_inventory_envelope.py'
+      - 'scripts/lantmateriet_municipal_publication.py'
+      - 'scripts/lantmateriet_national_release.py'
+      - 'tests/test_private_property_release_scope.py'
+      - '.github/workflows/private-property-release-scope.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_private_property_release_scope.py' -v
