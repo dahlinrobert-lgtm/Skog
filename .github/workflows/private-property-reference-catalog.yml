@@ -1,0 +1,21 @@
+name: Private property reference catalog synthetic
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_reference_catalog.py'
+      - 'scripts/private_property_search_index.py'
+      - 'scripts/resolve_lantmateriet_property.py'
+      - 'tests/test_private_property_reference_catalog.py'
+      - '.github/workflows/private-property-reference-catalog.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_private_property_reference_catalog.py' -v
