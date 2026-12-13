@@ -1,0 +1,3 @@
+# Cross-run baseline gate
+
+Reviewed constants from merged #1379 and run 49102830410. National CLI must match snapshot, source and canonical hashes, exact partition, safety flags, runtime labels, commitment version and SHA before writing a successful aggregate report. Strict type comparison prevents integer/boolean substitution. Synthetic negative tests; CI pending. No new Azure run. Runtime labels are checked after computation, not a fully pinned or authenticated environment. Next merge after CI, manually dispatch existing replay workflow from main with confirm_replay=true, verify actual artifact and distinct run provenance. Historical CRS and serving remain blocked. Shared handover links deferred to coordinated update.
