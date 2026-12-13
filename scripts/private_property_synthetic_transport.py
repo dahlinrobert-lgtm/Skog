@@ -1,6 +1,13 @@
-"""Socket-free synthetic transport. Injected decisions are not real authentication."""
+"""Socket-free synthetic transport. Injected decisions are not real authentication.
+
+This boundary can only handle the local SyntheticIndexStore; it never exposes a
+network service or validates an identity-provider token. Callback functions are
+trusted synthetic fixtures, not a production authentication implementation.
+"""
 import json
 from scripts.private_property_offline_api import private_search
+from scripts.private_property_versioned_index import SyntheticIndexStore
+from scripts.private_property_search_index import normalize
 
 MAX_BODY = 4096
 MAX_RESPONSE = 16384
@@ -11,6 +18,8 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
         return status, {"content-type": "application/json", "cache-control": "no-store"}, json.dumps(body, ensure_ascii=True).encode()
     def deny(status):
         return reply(status, {"status": "blocked", "synthetic": True, "customer_publication": False})
+    if type(store) is not SyntheticIndexStore:
+        return deny(503)
     if type(method) is not str or method != "POST":
         return deny(405)
     if type(content_type) is not str or content_type != "application/json":
@@ -54,6 +63,16 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
         return deny(400)
     designation = request["designation"]
     if type(designation) is not dict or set(designation) != {"kommunkod", "trakt", "block", "enhet"}:
+        return deny(400)
+    code, unit = designation["kommunkod"], designation["enhet"]
+    if (type(code) is not str or len(code) != 4 or
+            not code.isascii() or not code.isdigit() or
+            type(unit) is not int or unit < 0):
+        return deny(400)
+    try:
+        normalize(designation["trakt"])
+        normalize(designation["block"])
+    except (ValueError, TypeError):
         return deny(400)
     try:
         result = private_search(store, request, offline_authorized=True)
