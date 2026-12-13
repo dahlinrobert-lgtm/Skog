@@ -148,3 +148,43 @@ class TransportTests(unittest.TestCase):
                     self.assertEqual(status, 400)
                     self.assertNotIn(b"references", body)
             search.assert_not_called()
+
+    def test_missing_auth_callbacks_fail_closed_without_index_read(self):
+        for callback in ("verify", "entitled", "admit"):
+            with self.subTest(callback=callback):
+                with patch("scripts.private_property_synthetic_transport.private_search") as search:
+                    status, headers, body = self.call(**{callback: None})
+                self.assertEqual(status, 503)
+                self.assertEqual(headers["cache-control"], "no-store")
+                self.assertNotIn(b"references", body)
+                search.assert_not_called()
+
+    def test_truthy_nonboolean_entitlement_and_admission_are_denied(self):
+        for callback in ("entitled", "admit"):
+            for payload in (1, "yes", {"allow": True}, [True]):
+                with self.subTest(callback=callback, payload=payload):
+                    with patch("scripts.private_property_synthetic_transport.private_search") as search:
+                        status, _, body = self.call(**{callback: lambda _: payload})
+                    self.assertEqual(status, 403 if callback == "entitled" else 429)
+                    self.assertNotIn(b"references", body)
+                    search.assert_not_called()
+
+    def test_invalid_identity_shape_is_denied_before_private_search(self):
+        for subject in (None, 42, True, "", "x" * 257, {"id": "test"}):
+            with self.subTest(subject=subject):
+                with patch("scripts.private_property_synthetic_transport.private_search") as search:
+                    status, _, body = self.call(verify=lambda _: subject)
+                self.assertEqual(status, 401)
+                self.assertNotIn(b"references", body)
+                search.assert_not_called()
+
+    def test_callback_faults_are_not_leaked_to_response(self):
+        for callback in ("verify", "entitled", "admit"):
+            with self.subTest(callback=callback):
+                def faulty(_):
+                    raise RuntimeError("sensitive-secret-should-not-leak")
+                with patch("scripts.private_property_synthetic_transport.private_search") as search:
+                    status, _, body = self.call(**{callback: faulty})
+                self.assertEqual(status, 503)
+                self.assertNotIn(b"sensitive-secret-should-not-leak", body)
+                search.assert_not_called()

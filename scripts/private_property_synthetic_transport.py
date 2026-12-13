@@ -12,6 +12,9 @@ from scripts.private_property_search_index import normalize
 MAX_BODY = 4096
 MAX_RESPONSE = 16384
 
+# Only opaque, fixture-specific decisions are supported in this offline prototype.
+# A callback returning a truthy object must never be treated as authorization.
+
 def handle(store, method, content_type, token, chunks, *, verify, entitled, admit):
     """Return (status, headers, bytes); callbacks are trusted test fixtures only."""
     def reply(status, body):
@@ -26,6 +29,8 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
         return deny(415)
     if type(token) is not str or not token or len(token) > 4096:
         return deny(401)
+    if not callable(verify) or not callable(entitled) or not callable(admit):
+        return deny(503)
     try:
         subject = verify(token)
         if type(subject) is not str or not subject or len(subject) > 256:
