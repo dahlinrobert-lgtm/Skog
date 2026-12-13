@@ -8079,3 +8079,10 @@ Se [PRIVATE_PROPERTY_HTTP_SECURITY_REVIEW.md](PRIVATE_PROPERTY_HTTP_SECURITY_REV
 ## 2026-12-13 – Syntetisk transportadapter (staged)
 
 PR-stage: socketfri Python-adapter med injicerade sessions-, produktbehörighets- och kvotbeslut före indexanrop, begränsad chunkad JSON och minimerade referenssvar. Mocktester, inte verklig JWT, kvotimplementation, timeout eller liveintegration. Ingen deployment. Nästa steg: verifiera PR-CI och manuell `Private property synthetic transport` på main efter merge; därefter verklig syntetisk store-integration och verifierargräns. Rättighets- och IAM-grindar kvarstår.
+
+
+## 2026-12-13 – Syntetisk transport #2 verifierad och indexintegration förberedd
+
+- PR [#1411](https://github.com/dahlinrobert-lgtm/Skog/pull/1411) mergad i `main` som `2cd8849b92b0acd5b25e417e4782d682cfb5bd0c`. [Private property synthetic transport #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49159282296) kördes från `main`, exakt samma commit, `workflow_dispatch` attempt 1, `completed/success`; job `151224102438`, logg `Ran 7 tests in 0.004s` och `OK`; inga artifacts. Endast socketfri adapter med mockad backend verifierades i den körningen.
+- Separat PR-steg testar nu riktig syntetisk `SyntheticIndexStore` genom `handle`, inklusive proveniensintegritet, explicit status, behörighet före read och fail-closed. Se `docs/PRIVATE_PROPERTY_HTTP_SECURITY_REVIEW.md`. **Ännu ej CI-verifierat eller mergat** vid dokumentationstillfället.
+- Nästa steg: verifiera båda workflow-stegen på PR, merga efter grön CI och kör `Private property synthetic transport` manuellt från `main`, utan parametrar. Verifiera commit och testantal. Välj inte runtime eller verklig autentisering/Azure-läsare före separat godkännande. Ingen kundpublicering eller datakällestatusändring.
