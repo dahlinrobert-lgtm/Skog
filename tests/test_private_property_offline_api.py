@@ -7,11 +7,12 @@ from unittest.mock import patch
 from scripts.private_property_offline_api import private_search
 from scripts.private_property_versioned_index import SyntheticIndexStore
 from tests.test_private_property_versioned_index import VersionedIndexTests
-from tests.test_private_property_reference_catalog import row, package, query
+from tests.test_private_property_reference_catalog import row, query
 
 
 class OfflinePrivateAPITests(VersionedIndexTests):
     """Reuse the established complete two-municipality synthetic release fixture."""
+    __test__ = True
 
     def call(self, designation=None, *, enabled=True):
         return private_search(self.store, {"designation": query() if designation is None else designation},
