@@ -114,5 +114,45 @@ class SyntheticScopeContractTests(unittest.TestCase):
         self.assertNotEqual(body["status"], "no_match_in_synthetic_scope")
 
 
+    def test_requested_unauthorized_municipality_is_denied_before_read(self):
+        request = [b'{"designation":{"kommunkod":"2480","trakt":"TEST","block":"1","enhet":1}}']
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            status, headers, body = self.send(request=request)
+            self.assertEqual(status, 403)
+            self.assertEqual(headers["cache-control"], "no-store")
+            self.assertEqual(body["status"], "blocked")
+            self.assertNotIn("references", body)
+            self.lookup.assert_called_once_with("alice", "tenant-a")
+            self.admit.assert_not_called()
+            search.assert_not_called()
+
+    def test_second_allowed_municipality_is_not_rewritten_to_first(self):
+        request = [b'{"designation":{"kommunkod":"2582","trakt":"TEST","block":"1","enhet":1}}']
+        status, _, body = self.send(request=request)
+        self.assertEqual(status, 503)
+        self.assertEqual(body["status"], "blocked")
+        self.assertNotIn("references", body)
+        self.lookup.assert_called_once_with("alice", "tenant-a")
+        self.admit.assert_called_once_with("alice")
+
+    def test_client_cannot_inject_tenant_or_scope_metadata(self):
+        request = [b'{"tenant":"tenant-a","designation":{"kommunkod":"2480","trakt":"TEST","block":"1","enhet":1}}']
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            status, _, body = self.send(request=request)
+            self.assertEqual(status, 400)
+            self.assertEqual(body["status"], "blocked")
+            self.lookup.assert_not_called()
+            self.admit.assert_not_called()
+            search.assert_not_called()
+
+    def test_scope_ledger_failure_is_503_before_index(self):
+        self.lookup.side_effect = RuntimeError("sensitive ledger")
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            status, _, body = self.send()
+            self.assertEqual(status, 503)
+            self.assertNotIn("sensitive", json.dumps(body))
+            self.admit.assert_not_called()
+            search.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
