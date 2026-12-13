@@ -11,6 +11,7 @@ class TransportTests(unittest.TestCase):
         self.store = object()
         self.body = [b'{"designation":{"kommunkod":"2580","trakt":"TEST","block":"1","enhet":1}}']
         self.result = {"status":"ambiguous","synthetic":True,"customer_publication":False,
+                       "source_attested":False,"national_coverage_verified":False,
                        "candidates":[{"reference":"SYNTHETIC-A","representations":[{"secret":"internal"}]}]}
     def call(self, **kw):
         args = dict(store=self.store, method="POST", content_type="application/json",
@@ -60,3 +61,61 @@ class TransportTests(unittest.TestCase):
         self.result["candidates"]=[{"reference":"x"*256} for _ in range(100)]
         with patch("scripts.private_property_synthetic_transport.private_search",return_value=self.result):
             self.assertEqual(self.call()[0],503)
+
+    def test_strict_scope_prevents_results_from_invalid_backend_flags(self):
+        for flag, value in (("source_attested", True), ("national_coverage_verified", True),
+                            ("source_attested", None), ("national_coverage_verified", None)):
+            with self.subTest(flag=flag, value=value):
+                original = self.result[flag]
+                self.result[flag] = value
+                try:
+                    with patch("scripts.private_property_synthetic_transport.private_search", return_value=self.result):
+                        status, _, body = self.call()
+                    self.assertEqual(status, 503)
+                    self.assertNotIn(b"SYNTHETIC-A", body)
+                finally:
+                    self.result[flag] = original
+
+    def test_duplicate_reference_rejected_without_partial_response(self):
+        data = dict(self.result, candidates=[
+            {"reference": "SYNTHETIC-A"}, {"reference": "SYNTHETIC-A"}])
+        with patch("scripts.private_property_synthetic_transport.private_search", return_value=data):
+            status, _, body = self.call()
+        self.assertEqual(status, 503)
+        self.assertNotIn(b"references", body)
+
+    def test_invalid_json_and_request_scope_denied_before_store(self):
+        samples = (
+            b'{"designation":{},"debug":true}',
+            b'{"designation":[]}',
+            b'{"designation": {"kommunkod":"2580"}}',
+            b'{"designation":{"kommunkod":"2580","trakt":"TEST","block":"1","enhet":1},"extra":1}',
+            b'{"designation":{"kommunkod":"2580","trakt":"TEST","block":"1","enhet":NaN}}',
+            b'{"designation":{"kommunkod":"2580","trakt":"TEST","block":"1","enhet":Infinity}}',
+        )
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            for sample in samples:
+                with self.subTest(body=sample):
+                    status, _, body = self.call(chunks=[sample])
+                    self.assertEqual(status, 400)
+                    self.assertNotIn(b"references", body)
+            search.assert_not_called()
+
+    def test_untrusted_chunk_iterators_fail_closed(self):
+        def broken():
+            yield self.body[0]
+            raise OSError("private")
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            status, _, body = self.call(chunks=broken())
+            self.assertEqual(status, 400)
+            self.assertNotIn(b"private", body)
+            search.assert_not_called()
+
+    def test_bad_backend_shape_fails_closed(self):
+        for result in ([], {"status":"candidate"}, dict(self.result, candidates=[None]),
+                       dict(self.result, candidates=[{"reference":123}])):
+            with self.subTest(result=result):
+                with patch("scripts.private_property_synthetic_transport.private_search", return_value=result):
+                    status, _, body = self.call()
+                self.assertEqual(status, 503)
+                self.assertNotIn(b"references", body)
