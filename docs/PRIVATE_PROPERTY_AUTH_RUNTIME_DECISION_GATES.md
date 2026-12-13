@@ -98,3 +98,12 @@ Nästa PR-stage inför `require_scope=True` som ett **uttryckligt testläge** i 
 En separat PR-stage introducerar `scripts/private_property_strict_fixture_adapter.py` med `handle_strict_fixture` som **alltid** anropar socketfri syntetisk transport med `require_scope=True`. Ingen anropare kan välja `require_scope=False` genom adaptergränssnittet. Sex nya offline-regressioner testar saknad scope-callback, fel kommun, produkt-/ledgerfel, nekad admission, frånvarande aktiv release och den obligatoriska flaggan. CI har utökats med en femte testsvit. **PR-CI och merge återstår.**
 
 Adaptern är inte en produktionsruntime, verklig JWT/OIDC-verifiering eller tenantauktoritet; den har inga verkliga nätverksanrop, användare, Azure-läsningar eller kundsvar. En produktionsadapter ska dessutom härleda tenant pålitligt, använda verklig rättighetskälla och ha dokumenterad rate limit och IAM. Nästa: granska CI, merga först efter grön kontroll, kör därefter manuell `Private property identity contract synthetic` från `main` och verifiera SHA och alla fem sviter.
+
+
+## PR #1424 verifierad; strikt offline-sekvensmatris staged (2026-12-13)
+
+[PR #1424](https://github.com/dahlinrobert-lgtm/Skog/pull/1424) är mergad i `main` som `aec465c71a7e197db5e9a445cbd585fb035d5071`. Manuell [identity contract synthetic #16](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49167702009) på exakt samma SHA, attempt 1, jobb `151250985403` med `success`; verifierad logg: 10 identitet, 4 transportparitet, 5 denial-matris, 12 scope och 6 strikt adapter = 37 tester `OK`.
+
+Nästa separata PR-stage lägger till en **ren offline-testmatris** för att kontrollera ordning och deny-before-read i den obligatoriska scope-adaptern: identitet, produktbehörighet, validerad begäran, geografiskt scope, admission och indexsökning. Tester omfattar varje nekad grind, tekniska undantag utan feltextläckage, ogiltig begäran/tenant-injektion och att kommunkoden skickas oförändrad. Ingen produktionskod eller arkitektur ändras. Den sjätte CI-sviten är staged men **inte CI-verifierad eller mergad**.
+
+Fortsatt blockerade frågor: riktig JWT/OIDC och pålitligt tenant-ursprung, produktentitlement, faktisk rate limiter, Azure-serving-IAM, releasekompletthet, rättigheter, GDPR och kundpublicering. Nästa: granska CI, merga först efter grön status, kör manuell workflow på `main` och kontrollera SHA och sex sviter.
