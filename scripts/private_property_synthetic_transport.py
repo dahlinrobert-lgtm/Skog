@@ -15,7 +15,7 @@ MAX_RESPONSE = 16384
 # Only opaque, fixture-specific decisions are supported in this offline prototype.
 # A callback returning a truthy object must never be treated as authorization.
 
-def handle(store, method, content_type, token, chunks, *, verify, entitled, admit):
+def handle(store, method, content_type, token, chunks, *, verify, entitled, admit, scoped_entitled=None):
     """Return (status, headers, bytes); callbacks are trusted test fixtures only."""
     def reply(status, body):
         return status, {"content-type": "application/json", "cache-control": "no-store"}, json.dumps(body, ensure_ascii=True).encode()
@@ -29,7 +29,8 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
         return deny(415)
     if type(token) is not str or not token or len(token) > 4096:
         return deny(401)
-    if not callable(verify) or not callable(entitled) or not callable(admit):
+    if (not callable(verify) or not callable(entitled) or not callable(admit) or
+            (scoped_entitled is not None and not callable(scoped_entitled))):
         return deny(503)
     try:
         subject = verify(token)
@@ -37,7 +38,8 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
             return deny(401)
         if entitled(subject) is not True:
             return deny(403)
-        if admit(subject) is not True:
+        # For legacy non-scoped fixtures, preserve admission-before-body behavior.
+        if scoped_entitled is None and admit(subject) is not True:
             return deny(429)
     except Exception:
         return deny(503)
@@ -79,6 +81,15 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
         normalize(designation["block"])
     except (ValueError, TypeError):
         return deny(400)
+    try:
+        # The scoped fixture checks the municipality parsed from this exact request.
+        # Neither the client nor a hard-coded test municipality selects the scope.
+        if scoped_entitled is not None and scoped_entitled(subject, code) is not True:
+            return deny(403)
+        if scoped_entitled is not None and admit(subject) is not True:
+            return deny(429)
+    except Exception:
+        return deny(503)
     try:
         result = private_search(store, request, offline_authorized=True)
         if result["status"] == "blocked":

@@ -70,3 +70,12 @@ Separat branch `test/private-property-authz-scope-contract` innehåller en **ren
 **Begränsning:** Den nya fixturen är inte kopplad till verklig JWT/OIDC, ett verkligt entitlementsystem eller en produktionsgateway. Exempelintegrationen i testerna använder en fast testkommun och ett injicerat servervärde för tenant; den verifierar inte faktisk geografisk request-to-scope-bindning. **PR-CI och merge återstår.** Ingen Azure-identitet, nätverksserver, kunddata eller release ändras.
 
 **Nästa arbetssteg:** granska CI för fjärde sviten, merga först efter lyckade tester och kör manuellt `Private property identity contract synthetic` från `main`, med exakt SHA- och testloggkontroll. Efter det: designa och granska bindning av begärd kommunkod till behörighetskontrollen, innan någon verklig runtime eller Azure-serving-åtkomst godkänns.
+
+
+## #1421 verifierad och begärd kommunkod bunden i syntetisk transport (2026-12-13)
+
+[PR #1421](https://github.com/dahlinrobert-lgtm/Skog/pull/1421) är mergad i `main` via `3c3217e74640b3700a828c8e2d1b6738a4baa6c3`. Manuell [identity contract synthetic #10](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49165842913) kördes från samma SHA, `workflow_dispatch` attempt 1, `completed/success`. Verifierad logg: 10 identitetskontrakt, 4 transportparitet, 5 boundary-matris och 6 scope-kontrakt = 25 godkända tester.
+
+Följande separata PR-stage lägger till valfri `scoped_entitled(subject, municipality)` i den socketfria syntetiska transporten. Kommunkoden kommer från begärans validerade `designation.kommunkod` och kontrolleras innan `private_search` kan anropas. Den tidigare produktbehörighetskontrollen ligger fortsatt före läsning av begärandekroppen. För anrop utan `scoped_entitled` bibehålls tidigare admission-före-body-ordning; för anrop med scope gäller produktbehörighet, begärandevalidering, scope, admission, indexläsning. Tester omfattar otillåten kommun, andra tillåtna kommunen, försök att injicera tenant och tekniskt ledger-fel. **Ännu inte CI- eller main-verifierat**.
+
+Detta är inte verklig JWT/OIDC, ett säkert tenant-ursprung, en driftsatt gateway, verklig rate limiter, Azure-serving eller kundpublicering. Ingen riktig källa eller behörighet ändras. **Nästa konkreta steg:** granska PR-CI för alla fyra existerande sviter samt de nya regressionerna, korrigera fel, merga efter grönt och kör `Private property identity contract synthetic` manuellt från `main`. Verifiera exact SHA och förväntat testantal. För verklig runtime krävs separat design och godkännande.
