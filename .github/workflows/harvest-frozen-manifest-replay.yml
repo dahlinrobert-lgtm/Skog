@@ -5,6 +5,7 @@ on:
       - 'scripts/harvest_*.py'
       - 'scripts/national_harvest_projection_census.py'
       - 'tests/test_harvest_frozen_manifest_replay.py'
+      - 'tests/test_harvest_replay_baseline.py'
       - '.github/workflows/harvest-frozen-manifest-replay.yml'
 permissions:
   contents: read
@@ -18,3 +19,5 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install 'shapely>=2,<3' 'pyproj>=3.6,<4'
       - run: python -m unittest discover -s tests -p 'test_harvest_frozen_manifest_replay.py' -v
+
+      - run: python -m unittest discover -s tests -p 'test_harvest_replay_baseline.py' -v
