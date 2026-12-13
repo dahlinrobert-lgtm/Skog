@@ -1,0 +1,19 @@
+name: Harvest CRS paired observation binding synthetic
+on:
+  pull_request:
+    paths:
+      - 'scripts/harvest_crs_paired_observation.py'
+      - 'tests/test_harvest_crs_paired_observation.py'
+      - '.github/workflows/harvest-crs-paired-observation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_harvest_crs_paired_observation.py' -v
