@@ -1,0 +1,5 @@
+# Offline derived test envelope v1
+
+Efter [verifierad census #4](NATIONAL_HARVEST_AZURE_IDENTITY_PARITY_RUN4_20261213.md) tillkommer en separat syntetisk in-memory dispositionrepresentation. SHA-256 kontrolleras mot tillhandahållen förväntad hash, ID extraheras oberoende ur samma bytes, exakt partition valideras och sorteras. Samma snapshot kan jämföras för exakt replay. Snapshotlabel och förväntad hash är caller-supplied; inte oberoende autentiserade. Versionsetiketter beskriver avsett kontrakt, inte bevis för faktiskt utförd transformation. Ingen geometri eller geometridigest binds ännu, ingen lagring, ingen CLI eller integration i nationell census. Privat disposition får inte loggas eller publiceras. Syntetiska tester och PR-CI tillagda; körverifiering återstår.
+
+Nästa: verifiera CI, bind faktiskt projektionsresultat och geometridigest till dispositionen i separat offline proof, verifiera snapshotmanifest och runtimeversioner. Historisk respons-CRS fortsatt obestyrkt; ingen meterbenchmark, serving, Azure-skrivning eller borttagningsinferens. Gemensam handover samordnas senare.
