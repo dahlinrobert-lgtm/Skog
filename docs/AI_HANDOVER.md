@@ -1,3 +1,7 @@
+## 2026-12-13 – Sentinel Control offline checkpoint
+
+Control PRs #94–97 merged; post-merge CI runs 49096066960, 49096282711, 49096453666 and 49096567091 reported success. #97 merge `0bbb1256807051ecaaacf7b94abc793431977ea7`. Isolated fixtures now cover request digest, selected proof composition, local SQLite decision/replay, nonce and synthetic owner binding, append-only decision triggers and rollback/restart scenarios. These are separate offline fixtures, not a unified authenticated broker; exact individual test counts not independently audited. Next consolidate a single trusted persisted request/challenge/decision path and revalidate canonical proof freshness at decision time; test cross-path replay and fail-closed behavior. F-03–F-06, subscription budget, network cost and real identity/provenance remain open. No Azure writes or live STAC; provisioning blocked.
+
 ## 2026-12-13 – Control Sentinel policy fixture merged
 
 Control PR #93 merged at `1f3761523ac6ab288a8b2e7319f3e856e7013387`; post-merge static validation run 49043178122 completed/success. Main code and five unittest methods read back. Fixed synthetic plan comparison only; no authorization, Azure adapter or Model B integration. Correct Control handover is `docs/CONTROL_PLANE_HANDOVER.md`. Next review separate request contract with digest, expiry, cost and cleanup bindings; keep F-03–F-06 and live provisioning blocked. Subscription budget and network cost remain open. No Azure writes or live STAC.
