@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/private_property_identity_contract.py'
       - 'tests/test_private_property_identity_contract.py'
+      - 'tests/test_private_property_identity_transport_parity.py'
+      - 'scripts/private_property_synthetic_transport.py'
       - '.github/workflows/private-property-identity-contract.yml'
   workflow_dispatch:
 permissions:
@@ -18,3 +20,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p 'test_private_property_identity_contract.py' -v
+      - run: python -m unittest discover -s tests -p 'test_private_property_identity_transport_parity.py' -v
