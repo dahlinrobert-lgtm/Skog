@@ -15,3 +15,9 @@
 6. Nästa steg: syntetisk transportadapter utan socket, deployment eller verkliga credentials, med injicerad verifierare och deny-before-read tester. Jämför därefter Python-runtime med befintlig Deno-gateway utan att välja driftplattform i förväg.
 
 Ingen produktionskod, Azure/Supabase-konfiguration, rättighetsstatus eller kundvisning ändras.
+
+## Syntetisk transport mot faktisk versionslagring – staged 2026-12-13
+
+PR efter #1411: `tests/test_private_property_transport_store_integration.py` integrerar den riktiga `SyntheticIndexStore.publish/current/search_current` med `scripts/private_property_synthetic_transport.handle` utan mock av datalagret, nätverk eller verifieringstjänst. Fall: inget aktivt index, komplett release med tvetydig referens, en kandidat, olöst referens, scoped no-match, ofullständig ersättning, korrupt katalog/checksumma, otillåtet kommunområde och nekade förfrågningar före indexläsning. Referenssvar är minimerade och bevarar status; full intern proveniens ligger endast i lagret. Separata callbacks är fortfarande **simulerade**, inte verklig session, produktentitlement eller kvot. Även streaming-timeout, attackbudget och runtime-identitet återstår.
+
+Testklassen ärver `VersionedIndexTests`, så unittest-discovery återkör de befintliga indexfallen utöver nya tester; CI-antalet inkluderar dessa ärvda tester, inte bara unika integrationstester. PR och main-test återstår; inga produktionsrättigheter ändras.
