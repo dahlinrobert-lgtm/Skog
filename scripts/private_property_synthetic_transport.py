@@ -15,8 +15,8 @@ MAX_RESPONSE = 16384
 # Only opaque, fixture-specific decisions are supported in this offline prototype.
 # A callback returning a truthy object must never be treated as authorization.
 
-def handle(store, method, content_type, token, chunks, *, verify, entitled, admit, scoped_entitled=None):
-    """Return (status, headers, bytes); callbacks are trusted test fixtures only."""
+def handle(store, method, content_type, token, chunks, *, verify, entitled, admit, scoped_entitled=None, require_scope=False):
+    """Return a synthetic result; require_scope fails closed without scope verifier."""
     def reply(status, body):
         return status, {"content-type": "application/json", "cache-control": "no-store"}, json.dumps(body, ensure_ascii=True).encode()
     def deny(status):
@@ -29,7 +29,9 @@ def handle(store, method, content_type, token, chunks, *, verify, entitled, admi
         return deny(415)
     if type(token) is not str or not token or len(token) > 4096:
         return deny(401)
-    if (not callable(verify) or not callable(entitled) or not callable(admit) or
+    if (type(require_scope) is not bool or
+            (require_scope and not callable(scoped_entitled)) or
+            not callable(verify) or not callable(entitled) or not callable(admit) or
             (scoped_entitled is not None and not callable(scoped_entitled))):
         return deny(503)
     try:
