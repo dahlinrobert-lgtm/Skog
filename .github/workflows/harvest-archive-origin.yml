@@ -1,0 +1,41 @@
+name: Harvest archive origin census
+on:
+  pull_request:
+    paths:
+      - 'scripts/harvest_archive_origin.py'
+      - 'tests/test_harvest_archive_origin.py'
+      - '.github/workflows/harvest-archive-origin.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_offline:
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_harvest_archive_origin.py' -v
+  census:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_offline
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m scripts.harvest_archive_origin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-origin-report
+          path: archive-origin-report.json
+          retention-days: 1
+          if-no-files-found: error
