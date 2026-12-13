@@ -1,0 +1,96 @@
+name: National harvest Azure geometry replay
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_replay:
+        description: "Confirm read-only Azure download and aggregate-only experimental geometry replay. No Azure writes or raw GitHub artifact."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: national-harvest-azure-projection-census
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    if: ${{ inputs.confirm_replay == true && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: national-harvest-archive
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install geospatial dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "shapely>=2.0,<3" "pyproj>=3.6,<4"
+
+      - name: Test benchmark implementation
+        run: |
+          python -m unittest discover -s tests -p 'test_harvest_derived*.py' -v
+          python -m unittest discover -s tests -p 'test_harvest_frozen_manifest_replay.py' -v
+          python -m unittest discover -s tests -p 'test_national_harvest_projection_census.py' -v
+          python -m unittest discover -s tests -p 'test_harvest_national_replay_cli.py' -v
+
+      - name: Sign in with dedicated national archive reader
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Download the exact verified Azure snapshot (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACCOUNT="stskogkolldata"
+          CONTAINER="skogsstyrelsen-national-harvest"
+          PREFIX="analysis-exports/20261202T180727Z"
+          ROOT="$RUNNER_TEMP/national-harvest-azure-reader"
+          mkdir -p "$ROOT"
+          for NAME in national-harvest.json export-manifest.json restore-report.json; do
+            az storage blob download \
+              --account-name "$ACCOUNT" \
+              --container-name "$CONTAINER" \
+              --name "$PREFIX/$NAME" \
+              --file "$ROOT/$NAME" \
+              --auth-mode login \
+              --overwrite false \
+              --only-show-errors \
+              --output none
+            test -s "$ROOT/$NAME"
+            echo "Downloaded read-only: $NAME"
+          done
+
+      - name: Run bounded experimental replay
+        env:
+          PROJ_NETWORK: "OFF"
+        run: |
+          python -m scripts.harvest_national_replay_cli \
+            --root "$RUNNER_TEMP/national-harvest-azure-reader" \
+            --output "$RUNNER_TEMP/geometry-replay.json"
+      - name: Upload aggregate report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-harvest-geometry-replay-${{ github.run_id }}
+          path: ${{ runner.temp }}/geometry-replay.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Remove temporary source files
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/national-harvest-azure-reader"
