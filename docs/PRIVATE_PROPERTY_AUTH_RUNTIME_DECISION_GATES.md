@@ -1,0 +1,35 @@
+# Privat fastighetssökning – beslutspunkter för autentisering och drift
+
+**Granskning:** 2026-12-13. **Status:** read-only repoanalys; inget driftbeslut eller produktionsgodkännande.
+
+## Verifierad utgångspunkt
+- PR [#1415](https://github.com/dahlinrobert-lgtm/Skog/pull/1415) är mergad i `main` via `292dad21ee350b28c5688703f904b226b81fc1f1`. Manuell [Private property synthetic transport #10](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49163051698), `main` på samma SHA, `workflow_dispatch` attempt 1, `completed/success`: `Ran 18 tests`, `OK` och `Ran 35 tests`, `OK`; 53 exekveringar med återkörda ärvda indexfall.
+- `scripts/private_property_synthetic_transport.py` är socketfri Python och kräver exakt `SyntheticIndexStore`. De tre injicerade callbacks är uttryckligen testfixtures, **inte** tokenverifiering, kundbehörighet eller rate limiter. Indata avgränsas och resultatet minimeras utan historisk källa till klienten.
+- `supabase/functions/_shared/search-ortnamn-handler.mjs` är befintlig Deno/Edge-referens: användarsession via Supabase Auth `/auth/v1/user`, origin-allowlist, `POST`, `no-store`, service-role Storage-läsning. Den är byggd för ortnamn, inte fastighetsdata. Ingen motsvarande fastighetsfunktion verifierad.
+- `docs/LANTMATERIET_AZURE_IMPORT_ADAPTER.md` anger dedikerad OIDC writer på `lantmateriet-fastighetsdata`, create-only och nekad Blob.List genom ABAC, med genomförda syntetiska read-/write-prober. Dessa bevisar **inte** en separat, least-privilege serving-identitet. Äldre `skogskoll-github-actions` har kontoövergripande Contributor enligt äldre IAM-export och ska inte användas som serving-identitet.
+- Rättighetsmatrisen och `docs/source-rights-reviews/2026-12-04-lantmateriet-fastighetsindelning.md` ger villkorat stöd för registrerad kundvisning inom beviljat ändamål LM2026/171968 (Nedladdning, vektor), men inte oberoende OAPIF Direkt, rådataexport eller obegränsat bevarande. GDPR, gallring, åtkomstisolering, molnleverantörsvillkor och eventuell bolagsövergång måste behandlas separat.
+
+## Arkitekturval som fortfarande är öppna
+
+| Fråga | Alternativ att undersöka | Blockerande verifiering |
+|---|---|---|
+| Verifiering av inloggning | Supabase Auth-verifiering i serveradapter; alternativ fristående OIDC/JWKS-verifiering | Exakt issuer/audience, signatur, utgångstid, återkallning och nätverksfel; tester för felaktiga tokens |
+| Produktbehörighet | Serverstyrd entitlement knuten till verifierat subject | Rätt tenant/användare, status och återkallelse; ingen klientstyrd flagga eller testcallback |
+| Python-index + HTTP-runtime | Isolerad Python-service med autentiserad gateway, eller separat Deno-gateway med strikt intern Python-adapter | Driftsäkerhet, språkgräns, privat anslutning, minimerade svar, timeout och spårbarhet utan personuppgiftslogg |
+| Azure serving-läsning | Separat managed identity/workload identity med access endast till explicit aktiva serving-objekt | RBAC/ABAC/ärvda roller, named-object read, negativ read/list/write/delete och tvärcontaineråtkomst; inga lagringsnycklar i klient |
+| Data/retention | Versionerat serving-index från fullständiga, verifierade kommunpaket | Aktiv pekare, checksumma, releasekompletthet, GDPR-lagringstid, säker gallring samt ingen falsk borttagning |
+
+**Teknisk bedömning, inte beslut:** behåll Python-indexet och befintlig Supabase Auth som möjliga byggblock; gör inte en Deno-port bara för att ortnamn redan körs på Edge. Ett separat HTTP-gränssnitt får inte implementeras mot verkligt Azure-index innan identitets- och IAM-designen är godkänd. Den exakta runtime-miljön är **ej vald**.
+
+## Föreslagna acceptanskrav före produktionsadapter
+
+1. Säker tokensignatur, issuer, audience, session och giltighet kontrolleras av serversidan; ingen trust i body eller godtyckliga headers. Fel och utgångna tokens ger deny-before-read. Skilj `401`, `403` och tekniskt `503`; logga inte tokens eller fastighetsbeteckningar.
+2. Produktentitlement, tenant-scope och begärd geografisk omfattning verifieras server-side före Azure/index read. Uttagsbegränsning, samtidighetsgräns och tydlig timeout behövs oberoende av befintlig offline-bytebudget.
+3. Serving-identitet får endast läsa nödvändiga **namngivna** indexobjekt. Den får inte skriva, lista råarchive, skriva över aktiva pekare eller komma åt annan container. Testa både positiva och negativa rättigheter med syntetiska canaries före livekoppling.
+4. Aktivering kräver komplett release (inklusive 290 kommuner för nationell täckning), manifest/checksums och känd aktiv version. Partiella körningar bevarar föregående aktiva version; ingen false no-match eller falsk borttagning. Kundresultat ska inte innehålla onödig original-/personuppgiftsproveniens.
+5. Dokumentera attribut som visas, attribution `©Lantmäteriet`, behörig registrerad kund, GDPR-roller och retention, ingen rådataexport och separat bedömning för framtida bolag.
+6. Före driftbeslut: uppdaterad *live* inventering av Azure IAM, Supabase tenant/auth och aktuella juridiska villkor; denna granskning bygger på GitHub-kod och dokumentation, inte livekonfiguration.
+
+## Nästa konkreta implementation (fortfarande endast syntetisk)
+
+Bygg en fristående **injekterbar autentiserings-/entitlement-kontraktsprototyp** utan riktiga tokens, hemligheter eller socket; testa issuer/audience/expiry, nekad produktåtkomst, verifierarfel och separation av subjects. Använd inte testcallbacken `verify` som bevis för verklig JWT. Därefter välj runtime genom en explicit jämförelse och separat godkännande. Ingen Azure-rolltilldelning, Deno-deploy eller kundanslutning i detta steg.
