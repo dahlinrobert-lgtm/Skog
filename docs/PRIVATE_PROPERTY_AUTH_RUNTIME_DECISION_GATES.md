@@ -33,3 +33,8 @@
 ## Nästa konkreta implementation (fortfarande endast syntetisk)
 
 Bygg en fristående **injekterbar autentiserings-/entitlement-kontraktsprototyp** utan riktiga tokens, hemligheter eller socket; testa issuer/audience/expiry, nekad produktåtkomst, verifierarfel och separation av subjects. Använd inte testcallbacken `verify` som bevis för verklig JWT. Därefter välj runtime genom en explicit jämförelse och separat godkännande. Ingen Azure-rolltilldelning, Deno-deploy eller kundanslutning i detta steg.
+
+
+## 2026-12-13 – Syntetiskt identitetskontrakt staged
+
+PR #1416 verifierad mergad på `05b011515e6ae91d51552cec3e204d919a1de98c`. Ny fristående `scripts/private_property_identity_contract.py` testar fixture-claims (issuer, audience, subject, expiry) och separat produktbeslut med åtta unittest-fall. Ingen JWT/signaturverifiering, nätverk, riktig identitet, Azure eller integration med transporten. CI ännu ej verifierad. Nästa steg: granska PR-CI, merga och kör `Private property identity contract synthetic` manuellt på main; därefter utvärdera integration och runtime-val separat.
