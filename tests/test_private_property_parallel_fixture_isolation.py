@@ -52,13 +52,21 @@ class ParallelFixtureIsolationTests(unittest.TestCase):
             )
             return status, headers, json.loads(raw)
 
-        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+        with patch("scripts.private_property_synthetic_transport.private_search",
+                   return_value={"status": "blocked", "reason": "missing_release"}) as search:
             # One request cannot finish the scope gate until the other enters it.
             with ThreadPoolExecutor(max_workers=2) as pool:
                 fa = pool.submit(attempt, "alice", "tenant-a", self.request_a)
                 fb = pool.submit(attempt, "bob", "tenant-b", self.request_b)
                 result_a, result_b = fa.result(timeout=10), fb.result(timeout=10)
-            search.assert_not_called()
+            expected = ["2580"] if reject_b or fail_b else ["2580", "2582"]
+            self.assertCountEqual(
+                [call.args[1]["designation"]["kommunkod"] for call in search.call_args_list],
+                expected,
+            )
+            for call in search.call_args_list:
+                self.assertIs(call.args[0], self.store)
+                self.assertEqual(call.kwargs, {"offline_authorized": True})
         return result_a, result_b, observations
 
     def assert_blocked(self, result, status):
