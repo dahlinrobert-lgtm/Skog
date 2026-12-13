@@ -1,0 +1,28 @@
+# Prospective harvest CRS live-evidence gate — design only
+
+Status: PROPOSED, NOT APPROVED. Scope: Skogsstyrelsen planned harvest ArcGIS layer, not a national recrawl. No workflow, credentials, network calls or storage changes are made by this document.
+
+## Why this gate is needed
+
+Archived national baseline `data/national/snapshots/20261128T124344Z.json.gz` has 133,468 stored GeoJSON-shaped features but does not embed an independently authenticated CRS declaration. The offline checks and synthetic response/geometry tests (PRs #1385–#1395; see `docs/NATIONAL_HARVEST_BASELINE_20261128_PROVENANCE.md`) cannot retroactively attest the CRS or source of the historical snapshot.
+
+## Preconditions: separate owner approval required
+
+1. Confirm technical availability and any source usage limits with current source-owner guidance. Do not treat technical reachability as a commercial right or permission to expose data to customers.
+2. Select a *known, stable, small* set of positive integer OBJECTIDs from a read-only approved existing inventory (avoid rediscovery through full national ID enumeration). Require immutable selection manifest with exact ID list digest, source endpoint/layer, selection origin and observation timestamp. No invented IDs.
+3. Independently review and approve the exact request budget, destination, retention, privacy, and egress identity **before** sending any request. Default budget 0. Proposed upper limit after separate approval: 2 bounded requests for the exact same OBJECTID set (one ArcGIS JSON and one GeoJSON), no automatic retries, pagination, fallback, parallelism or expanding object-ID discovery. Keep a fixed `outSR=4326` and explicit response `f`; record the full actual query request for attestation.
+4. Approval must name an operator and approve how evidence is held. Synthetic request/response digests do not by themselves establish source authenticity. No raw payloads in workflow logs, public Actions artifacts, pull requests, or customer data. A separately approved private short-retention evidence storage path, or in-memory checks with restricted aggregate-only output, is required.
+5. The connection path must log bounded request timing, target endpoint, response HTTP status and content type; where possible retain authenticated TLS provenance from the actual client execution and the cryptographic hashes of original response bytes. No secrets/tokens in evidence output.
+
+## Verification, failure classes, and acceptance gates
+
+- Validate same exact ID set/record count; any missing/duplicate/unexpected ID, error field, truncation, HTTP failure, empty positive-control response, format change or timeout is **inconclusive**. It must not be interpreted as no features and must not remove last known-good state or create historical alarms.
+- Check **actual** ArcGIS JSON top-level `spatialReference` (`wkid/latestWkid`) rather than inferring it from requested `outSR`. GeoJSON follows a separate response-contract interpretation; record observed format and endpoint/service metadata without claiming GeoJSON contains an explicit CRS declaration.
+- Apply independent bounded geometry validation and paired coordinate-equivalence checks. A pair may differ numerically because of the provider's export format/precision, which must be investigated, never silently normalized with a tolerance. Cases outside the current single-exterior/holes-only shape support are classified unsupported/inconclusive, not absent.
+- Record request hashes, response hashes, timestamps and explicit fail reasons in a small versioned manifest. The existing `bind_paired_observation` checks caller-controlled metadata; genuine provenance requires trustworthy execution evidence and independently checked source context. Where response timestamps are not server-signed, describe them as client observation times.
+- A successful tiny prospective pair demonstrates only that selected objects in that **new** observation can be checked; it does not prove that every item in the 2026-11-28 historical baseline has a known CRS, or justify approval to serve the Azure national archive.
+- After an accepted bounded pilot, separately review immutable evidence retention, repeatability, geometry quality, metric CRS transformations, complete national inventory, snapshot promotion, source rights and customer-display policy before considering any production approval.
+
+## Next concrete step
+
+Create a **non-networking, fail-closed synthetic request-budget and approval-gate test** before implementation of a real probe. Keep the approved request budget at **zero** until the project owner expressly approves the exact live scope and private evidence handling. Do not wire this design into the national monitor or Azure service path. No automatic baseline updates, deletes, or historical notifications.
