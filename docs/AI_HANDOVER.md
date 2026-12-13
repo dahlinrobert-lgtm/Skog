@@ -1,3 +1,7 @@
+## 2026-12-13 – Control Sentinel policy fixture merged
+
+Control PR #93 merged at `1f3761523ac6ab288a8b2e7319f3e856e7013387`; post-merge static validation run 49043178122 completed/success. Main code and five unittest methods read back. Fixed synthetic plan comparison only; no authorization, Azure adapter or Model B integration. Correct Control handover is `docs/CONTROL_PLANE_HANDOVER.md`. Next review separate request contract with digest, expiry, cost and cleanup bindings; keep F-03–F-06 and live provisioning blocked. Subscription budget and network cost remain open. No Azure writes or live STAC.
+
 ## 2026-12-13 – Sentinel storage meter metadata and draft policy
 
 PR #1366 merged at `bdabc6a0f927832c61202844586a376ffc5bf651`. [Cost gate](SENTINEL_V2_STORAGE_COST_AND_SECURITY_GATE.md) now records exact capacity tiers and core meter IDs, billing-account MTD observation (not subscription budget), and proposed separate storage policy/test matrix. Control trust-boundary and runner provisioner docs reviewed; Control docs/AI_HANDOVER.md returned 404. Next locate authoritative Control handover, verify current approval boundary and design isolated no-cloud policy tests; verify subscription budget/network cost. No executed tests, cloud writes or live STAC. Provisioning blocked.
