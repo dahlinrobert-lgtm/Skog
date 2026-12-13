@@ -1,0 +1,25 @@
+name: Private property Python synthetic performance
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_perf_probe.py'
+      - 'tests/test_private_property_perf_probe.py'
+      - '.github/workflows/private-property-perf-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run bounded offline regressions
+        run: python -m unittest discover -s tests -p 'test_private_property_perf_probe.py' -v
+      - name: Measure existing synthetic index and offline API
+        run: python -m scripts.private_property_perf_probe --out "$RUNNER_TEMP/property-perf-aggregate.json"
+      - name: Show sanitized aggregate
+        run: cat "$RUNNER_TEMP/property-perf-aggregate.json"
