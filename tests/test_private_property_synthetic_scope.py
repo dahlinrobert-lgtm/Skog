@@ -1,0 +1,110 @@
+"""Synthetic server-owned entitlement and municipality scope tests.
+
+No real tokens, HTTP listener, Azure storage, or customer authorization.
+"""
+import json
+import unittest
+from unittest.mock import Mock, patch
+
+from scripts.private_property_identity_contract import FixtureClaims, verify_fixture_subject
+from scripts.private_property_synthetic_scope import FixtureEntitlement, authorize_fixture_scope
+from scripts.private_property_synthetic_transport import handle
+from scripts.private_property_versioned_index import SyntheticIndexStore
+
+
+class SyntheticScopeContractTests(unittest.TestCase):
+    def setUp(self):
+        self.store = SyntheticIndexStore("/synthetic-fixture-do-not-read")
+        self.claims = FixtureClaims("fixture-issuer", "fixture-property", "alice", 101)
+        self.resolve = Mock(return_value=self.claims)
+        self.entitlement = FixtureEntitlement(
+            "alice", "tenant-a", "fixture-property", frozenset({"2580", "2582"}), True)
+        self.lookup = Mock(return_value=self.entitlement)
+        self.admit = Mock(return_value=True)
+        self.request = [b'{"designation":{"kommunkod":"2580","trakt":"TEST","block":"1","enhet":1}}']
+
+    def send(self, *, tenant="tenant-a", request=None):
+        def verify(token):
+            status, subject = verify_fixture_subject(token, resolve=self.resolve, now=100)
+            if status == 503:
+                raise RuntimeError("synthetic verifier failure")
+            return subject if status == 200 else None
+
+        def entitled(subject):
+            # Production requires a server-derived tenant, not a client-provided value.
+            return authorize_fixture_scope(
+                subject, tenant=tenant, municipality="2580", lookup=self.lookup) == 200
+
+        status, headers, raw = handle(
+            self.store, "POST", "application/json", "fixture:opaque",
+            self.request if request is None else request,
+            verify=verify, entitled=entitled, admit=self.admit,
+        )
+        return status, headers, json.loads(raw)
+
+    def test_exact_authorized_scope(self):
+        self.assertEqual(authorize_fixture_scope(
+            "alice", tenant="tenant-a", municipality="2580", lookup=self.lookup), 200)
+        self.lookup.assert_called_once_with("alice", "tenant-a")
+
+    def test_cross_subject_tenant_product_and_inactive_denied(self):
+        cases = (
+            FixtureEntitlement("bob", "tenant-a", "fixture-property", frozenset({"2580"}), True),
+            FixtureEntitlement("alice", "tenant-b", "fixture-property", frozenset({"2580"}), True),
+            FixtureEntitlement("alice", "tenant-a", "other-product", frozenset({"2580"}), True),
+            FixtureEntitlement("alice", "tenant-a", "fixture-property", frozenset({"2580"}), False),
+        )
+        for record in cases:
+            with self.subTest(subject=record.subject, tenant=record.tenant,
+                              product=record.product, active=record.active):
+                self.lookup.return_value = record
+                self.assertEqual(authorize_fixture_scope(
+                    "alice", tenant="tenant-a", municipality="2580", lookup=self.lookup), 403)
+
+    def test_geographical_scope_and_malformed_ledger_denied(self):
+        self.assertEqual(authorize_fixture_scope(
+            "alice", tenant="tenant-a", municipality="2480", lookup=self.lookup), 403)
+        for record in (
+            None, {"subject": "alice"}, True,
+            FixtureEntitlement("alice", "tenant-a", "fixture-property", {"2580"}, True),
+            FixtureEntitlement("alice", "tenant-a", "fixture-property", frozenset(), True),
+            FixtureEntitlement("alice", "tenant-a", "fixture-property", frozenset({"junk"}), True),
+        ):
+            with self.subTest(record_type=type(record).__name__):
+                self.lookup.return_value = record
+                self.assertEqual(authorize_fixture_scope(
+                    "alice", tenant="tenant-a", municipality="2580", lookup=self.lookup), 403)
+
+    def test_ledger_failure_is_technical_and_never_grants(self):
+        self.lookup.side_effect = RuntimeError("private customer entitlement data")
+        self.assertEqual(authorize_fixture_scope(
+            "alice", tenant="tenant-a", municipality="2580", lookup=self.lookup), 503)
+
+    def test_denial_precedes_synthetic_index_read(self):
+        with patch("scripts.private_property_synthetic_transport.private_search") as search:
+            for record in (
+                FixtureEntitlement("bob", "tenant-a", "fixture-property", frozenset({"2580"}), True),
+                FixtureEntitlement("alice", "tenant-b", "fixture-property", frozenset({"2580"}), True),
+                FixtureEntitlement("alice", "tenant-a", "fixture-property", frozenset({"2480"}), True),
+                FixtureEntitlement("alice", "tenant-a", "fixture-property", frozenset({"2580"}), False),
+            ):
+                with self.subTest(record=record):
+                    self.lookup.return_value = record
+                    self.admit.reset_mock()
+                    status, headers, result = self.send()
+                    self.assertEqual(status, 403)
+                    self.assertEqual(result["status"], "blocked")
+                    self.assertEqual(headers["cache-control"], "no-store")
+                    self.assertNotIn("references", result)
+                    self.admit.assert_not_called()
+            search.assert_not_called()
+
+    def test_authorized_scope_does_not_override_missing_release(self):
+        status, _, body = self.send()
+        self.assertEqual(status, 503)
+        self.assertNotIn("references", body)
+        self.assertNotEqual(body["status"], "no_match_in_synthetic_scope")
+
+
+if __name__ == "__main__":
+    unittest.main()
