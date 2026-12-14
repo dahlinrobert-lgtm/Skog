@@ -1,3 +1,22 @@
+## 2026-12-14 – syntetisk fasprofil replikerad från main (#9)
+
+[Main-run #9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49332776011) verifierades direkt mot GitHub-run och fullständig jobblogg: workflow_dispatch, main, SHA `989c3773c8eb9e95a28101dbed4041c258502840`, success. [PR #1444 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49331752940) hade också passerat. Sex isolerade storleksklasser, två syntetiska kommuner, nine warm, ingen cache, ingen kundpublicering, denial/integrity passed på samtliga.
+
+| Syntetiska rader | PR peak VmHWM MiB | Main #9 peak VmHWM MiB | Main warm median ms | Main p95 ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 200 | 28.711 | 28.707 | 1.006 | 1.196 |
+| 2000 | 33.910 | 33.938 | 10.009 | 11.361 |
+| 20000 | 80.504 | 80.406 | 131.508 | 143.963 |
+| 50000 | 161.715 | 161.590 | 362.696 | 389.959 |
+| 100000 | 291.012 | 290.945 | 836.016 | 875.001 |
+| 200000 | 548.500 | 548.363 | 1779.228 | 1808.098 |
+
+Main #9 vid 200k: start RSS 28.125 MiB; catalog_read 45.871 ms och HWM 124.516 MiB; catalog_sha256 69.475 ms och HWM 124.516; catalog_json_decode 906.877 ms och HWM 544.188 (RSS efter 440.559); bound_validation 535.732 ms (RSS efter 463.438, HWM oförändrad); lookup 163.006 ms (RSS efter 367.051); instrumenterad first totalt 1791.592 ms, RSS efter sökning 55.699 MiB. JSON+bound stod för 1442.609 ms (ca 80.5 % av första sökningen); total peak inklusive warm och integritetsprov 548.363 MiB. HWM är kumulativ, inte en fas-separat minnespeak. Skillnaden 0.137 MiB i 200k-peak mellan PR/main visar repeterbarhet för detta test, inte för verklig last.
+
+**Nästa arbetssteg (plan, ej verifierad implementation):** separat, begränsad syntetisk jämförelse av alternativa avkodnings-/indexupplägg. För varje alternativ krävs samma fullständighets-, SHA256-, census- och provenancekontroller, fail-closed vid byteförändring och nekad åtkomst, samt jämförbara process-RSS/tider. Inga ändringar av serving-implementation eller cache innan evidens och separat beslut. Tvåkommunfixture är inte underlag för Azure-dimensionering, flera samtidiga användare, juridisk rätt eller produktionsrättighet. Ingen Azure-resurs eller riktig fastighetsdata ändrad.
+
+---
+
 ## 2026-12-14 – fasmätning PR #1444 verifierad
 
 PR #1444 mergad (`a32aced80b1b6c94e2211c66ba1a790e9c611746`), tre CI success. [Serving CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49331752940) alla sex storlekar, exakt fasordning och denial/integrity passed. Vid 200k: start RSS 28.195 MiB; read 38.735 ms/HWM 124.598 MiB; SHA256 56.167 ms/HWM 124.598; JSON decode 816.628 ms/HWM 544.273 (RSS efter 440.641); bound validation 405.865 ms/HWM 544.273 (RSS efter 463.520); lookup 135.617 ms/HWM 544.273; first total 1541.259 ms; RSS efter första 54.641; hela testets peak 548.500; warm median 1555.694 ms, p95 1607.553. JSON-fasen etablerade första sökningens högsta HWM vid alla sex storlekar; kumulativ HWM visar inte separata senare faspeakar. Första sökning instrumenterad; inte direkt jämförbar med oinstrumenterad latency. Korruptionsprov simulerade bytes utan filskrivning. Nästa: replikera från main, därefter separat syntetisk jämförelse av minnessnål avkodning eller indexformat med oförändrad checksumma, census, provenance och fail-closed semantik. Inget cache-, Azure- eller produktionsbeslut.
