@@ -29,12 +29,12 @@ def audit(request_json):
     if catalog.get("type") != "Catalog":
         raise StacDiscoveryError("STAC root must be a Catalog")
     collections_url = _resolve_same_origin(CATALOG_URL, _link(catalog, "data"))
-    collections, collection_pages = _read_pages(
+    collection_rows, collection_pages = _read_pages(
         start_url=collections_url, base_url=CATALOG_URL,
         list_key="collections", request_json=request_json,
         max_pages=MAX_COLLECTION_PAGES,
     )
-    matches = [c for c in collections if c.get("id") == COLLECTION_ID]
+    matches = [c for c in collection_rows if c.get("id") == COLLECTION_ID]
     if len(matches) != 1:
         raise StacDiscoveryError("Expected exactly one kommun-lan-rike collection")
     candidate = matches[0]
