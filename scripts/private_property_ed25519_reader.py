@@ -1,0 +1,46 @@
+"""Synthetic serving gate: ledger and active snapshot must agree.
+
+No cross-file atomic activation claim. A mismatch fails closed. Trusted local
+ledger and cooperating publisher assumed; no protection against ledger rollback.
+"""
+import json
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from scripts.private_property_ed25519_pin import verify
+import hashlib
+from scripts.private_property_reusable_snapshot_probe import ReusableSnapshot, blocked, ERRORS
+
+
+class GenerationReader:
+    def __init__(self, path, store, envelope, *, trusted_key, expected_generation):
+        self.path = Path(path)
+        self.fingerprint = hashlib.sha256(trusted_key).hexdigest()
+        self.generation = expected_generation
+        self.pin = verify(envelope, trusted_key=trusted_key,
+                          expected_generation=expected_generation)
+        self.reader = ReusableSnapshot(store, self.pin)
+
+    def close(self):
+        self.reader.close()
+
+    def search(self, designation, *, authorized=False):
+        if authorized is not True:
+            return blocked()
+        try:
+            # Serialize serving against cooperating ledger writers through lookup.
+            with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=rw",
+                                         uri=True, timeout=5)) as db:
+                db.execute("BEGIN IMMEDIATE")
+                if db.execute("SELECT fingerprint FROM issuer").fetchall() != [(self.fingerprint,)]:
+                    self.close()
+                    return blocked()
+                rows = db.execute("SELECT id,generation,pin FROM state").fetchall()
+                expected = [(1, self.generation, json.dumps(self.pin, separators=(",", ":")))]
+                if rows != expected:
+                    self.close()
+                    return blocked()
+                return self.reader.search(designation, authorized=True)
+        except ERRORS:
+            self.close()
+            return blocked()
