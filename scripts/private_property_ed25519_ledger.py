@@ -22,6 +22,8 @@ def provision(path, *, trusted_key):
         with db:
             db.execute("CREATE TABLE state (id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER NOT NULL, pin TEXT NOT NULL)")
             db.execute("INSERT INTO state VALUES (1, 0, '')")
+            db.execute('CREATE TABLE rotation_floor (generation INTEGER NOT NULL)')
+            db.execute('INSERT INTO rotation_floor VALUES (-1)')
             db.execute('CREATE TABLE issuer (fingerprint TEXT NOT NULL)')
             db.execute('INSERT INTO issuer VALUES (?)', (hashlib.sha256(trusted_key).hexdigest(),))
 
@@ -42,6 +44,9 @@ def accept(path, envelope, *, trusted_key, expected_generation):
         try:
             if db.execute("SELECT fingerprint FROM issuer").fetchall() != [(hashlib.sha256(trusted_key).hexdigest(),)]:
                 raise ValueError("issuer mismatch")
+            floor = db.execute('SELECT generation FROM rotation_floor').fetchall()
+            if len(floor) != 1 or type(floor[0][0]) is not int or not -1 <= floor[0][0] < expected_generation:
+                raise ValueError('rotation floor')
             rows = db.execute("SELECT id,generation,pin FROM state").fetchall()
             if len(rows) != 1 or rows[0][0] != 1:
                 raise ValueError("missing or invalid state")
