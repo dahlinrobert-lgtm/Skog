@@ -177,3 +177,76 @@ apply(sys.argv[1], json.loads(sys.argv[2]), trusted_admin=bytes.fromhex(sys.argv
         self.assertEqual(reader(third, 4, True).search(query(), authorized=True), expected)
         self.assertEqual(old.search(query(), authorized=True)["status"], "blocked")
         self.assertEqual(new.search(query(), authorized=True)["status"], "blocked")
+
+    def test_inflight_read_holds_ledger_lock_until_lookup_finishes(self):
+        from threading import Event
+        from unittest.mock import patch
+        from tests.test_private_property_versioned_index import VersionedIndexTests
+        from tests.test_private_property_reference_catalog import query
+        from scripts.private_property_streaming_probe import freeze
+        from scripts.private_property_sqlite_selective_probe import create_projection
+        from scripts.private_property_ed25519_reader import GenerationReader
+        fixture = VersionedIndexTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        fixture.publish()
+        create_projection(fixture.store)
+        pin = freeze(fixture.store)
+        envelope = sign_pin(pin, 2, private_key=self.old)
+        accept(self.path, envelope, trusted_key=public(self.old), expected_generation=2)
+        entered, release, attempted = Event(), Event(), Event()
+        intent = self.signed(0, self.old, None, "revoke", 2)
+        original = sqlite3.connect
+        class ObservedConnection(sqlite3.Connection):
+            def execute(connection, sql, *args):
+                if sql == "BEGIN IMMEDIATE":
+                    attempted.set()
+                return super().execute(sql, *args)
+        def revoke():
+            def connect(*args, **kwargs):
+                kwargs["factory"] = ObservedConnection
+                return original(*args, **kwargs)
+            with patch("scripts.private_property_admin_cas.sqlite3.connect", side_effect=connect):
+                return self.apply(intent)
+        def read():
+            reader = GenerationReader(self.path, fixture.store, envelope,
+                                      trusted_key=public(self.old), expected_generation=2)
+            try:
+                search = reader.reader.search
+                def paused(*args, **kwargs):
+                    entered.set()
+                    if not release.wait(4):
+                        raise AssertionError("lookup release timeout")
+                    return search(*args, **kwargs)
+                with patch.object(reader.reader, "search", side_effect=paused):
+                    return reader.search(query(), authorized=True)
+            finally:
+                reader.close()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            reading = pool.submit(read)
+            try:
+                self.assertTrue(entered.wait(4))
+                # Independent zero-timeout writer proves the actual SQLite lock.
+                with original(self.path, timeout=0) as probe:
+                    with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                        probe.execute("BEGIN IMMEDIATE")
+                revoking = pool.submit(revoke)
+                self.assertTrue(attempted.wait(4))
+                self.assertFalse(revoking.done())
+            finally:
+                release.set()
+            self.assertNotEqual(reading.result(timeout=8)["status"], "blocked")
+            self.assertEqual(revoking.result(timeout=8), 1)
+        reader = GenerationReader(self.path, fixture.store, envelope,
+                                  trusted_key=public(self.old), expected_generation=2)
+        self.addCleanup(reader.close)
+        self.assertEqual(reader.search(query(), authorized=True)["status"], "blocked")
+
+    def test_manipulated_signed_revocation_preserves_all_state(self):
+        intent = self.signed(0, self.old, None, "revoke")
+        signature = intent["signature"]
+        intent["signature"] = ("0" if signature[0] != "0" else "1") + signature[1:]
+        before = self.state()
+        with self.assertRaises(ValueError):
+            self.apply(intent)
+        self.assertEqual(self.state(), before)
