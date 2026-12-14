@@ -101,3 +101,79 @@ class AdminCASTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.apply(self.signed(0, self.old, self.new, "rotate"), self.new)
         self.assertEqual(self.state(), state)
+
+    def test_process_exit_before_and_after_admin_commit(self):
+        import subprocess
+        import sys
+        import json
+        child = """
+import os,sys,json,sqlite3
+from scripts.private_property_admin_cas import apply
+class ExitConnection(sqlite3.Connection):
+    def __exit__(self, kind, value, tb):
+        if kind is None and sys.argv[5] == 'before':
+            os._exit(73)
+        result = super().__exit__(kind,value,tb)
+        if kind is None:
+            os._exit(73)
+        return result
+original = sqlite3.connect
+def connect(*args, **kwargs):
+    kwargs['factory'] = ExitConnection
+    return original(*args, **kwargs)
+sqlite3.connect = connect
+apply(sys.argv[1], json.loads(sys.argv[2]), trusted_admin=bytes.fromhex(sys.argv[3]),
+      ledger_id='a'*64, replacement=bytes.fromhex(sys.argv[4]))
+"""
+        intent = self.signed(0, self.old, self.new, "rotate")
+        state = self.state()
+        for phase in ("before", "after"):
+            result = subprocess.run([sys.executable, "-c", child, str(self.path),
+                                     json.dumps(intent), public(self.admin).hex(),
+                                     public(self.new).hex(), phase],
+                                    capture_output=True, timeout=20)
+            self.assertEqual(result.returncode, 73, result.stderr.decode(errors="replace"))
+            if phase == "before":
+                self.assertEqual(self.state(), state)
+        self.assertEqual(self.state()[0][0][1], 1)
+        self.assertEqual(self.state()[1], [(fingerprint(public(self.new)),)])
+        self.assertEqual(self.state()[2], [(fingerprint(public(self.old)),)])
+        with self.assertRaises(ValueError):
+            self.apply(intent, self.new)
+
+    def test_managed_serving_rotation_revocation_recovery(self):
+        from tests.test_private_property_versioned_index import VersionedIndexTests
+        from tests.test_private_property_reference_catalog import query
+        from scripts.private_property_streaming_probe import freeze
+        from scripts.private_property_sqlite_selective_probe import create_projection
+        from scripts.private_property_ed25519_reader import GenerationReader
+        fixture = VersionedIndexTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        fixture.publish()
+        create_projection(fixture.store)
+        pin = freeze(fixture.store)
+        def reader(key, generation, admit=False):
+            envelope = sign_pin(pin, generation, private_key=key)
+            if admit:
+                accept(self.path, envelope, trusted_key=public(key), expected_generation=generation)
+            result = GenerationReader(self.path, fixture.store, envelope,
+                                      trusted_key=public(key), expected_generation=generation)
+            self.addCleanup(result.close)
+            return result
+        old = reader(self.old, 2, True)
+        expected = old.search(query(), authorized=True)
+        self.assertNotEqual(expected["status"], "blocked")
+        self.apply(self.signed(0, self.old, self.new, "rotate", 2), self.new)
+        self.assertEqual(old.search(query(), authorized=True)["status"], "blocked")
+        self.assertEqual(reader(self.new, 2).search(query(), authorized=True)["status"], "blocked")
+        new = reader(self.new, 3, True)
+        self.assertEqual(new.search(query(), authorized=True), expected)
+        self.apply(self.signed(1, self.new, None, "revoke", 3))
+        self.assertEqual(new.search(query(), authorized=True)["status"], "blocked")
+        third = Ed25519PrivateKey.generate()
+        self.apply(self.signed(2, None, third, "recover", 3), third)
+        self.assertEqual(reader(third, 3).search(query(), authorized=True)["status"], "blocked")
+        self.assertEqual(reader(third, 4, True).search(query(), authorized=True), expected)
+        self.assertEqual(old.search(query(), authorized=True)["status"], "blocked")
+        self.assertEqual(new.search(query(), authorized=True)["status"], "blocked")
