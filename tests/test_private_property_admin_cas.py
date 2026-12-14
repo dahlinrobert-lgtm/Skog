@@ -350,3 +350,141 @@ print(apply(sys.argv[1],json.loads(sys.argv[2]),trusted_admin=bytes.fromhex(sys.
                     self.apply(intent)
         self.assertEqual(self.state(), before)
         self.assertEqual(self.apply(intent), 1)
+
+    def test_managed_multiprocess_load_matrix(self):
+        import json
+        import multiprocessing as mp
+        import time
+        from tests.test_private_property_versioned_index import VersionedIndexTests
+        from tests.test_private_property_reference_catalog import query
+        from scripts.private_property_streaming_probe import freeze
+        from scripts.private_property_sqlite_selective_probe import create_projection
+        from scripts.private_property_ed25519_reader import GenerationReader
+        fixture = VersionedIndexTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        fixture.publish()
+        create_projection(fixture.store)
+        pin = freeze(fixture.store)
+        ctx = mp.get_context("spawn")
+        for count in (1, 2, 4, 8):
+            with self.subTest(readers=count):
+                path = self.path.with_name("load-" + str(count))
+                provision(path, trusted_key=public(self.old), admin_key=public(self.admin), ledger_id=self.id)
+                envelope = sign_pin(pin, 2, private_key=self.old)
+                accept(path, envelope, trusted_key=public(self.old), expected_generation=2)
+                reference = GenerationReader(path, fixture.store, envelope,
+                                             trusted_key=public(self.old), expected_generation=2)
+                try:
+                    expected = reference.search(query(), authorized=True)
+                    self.assertNotEqual(expected["status"], "blocked")
+                finally:
+                    reference.close()
+                start, committed = ctx.Event(), ctx.Event()
+                ready, results = ctx.Queue(), ctx.Queue()
+                workers = [ctx.Process(target=_managed_load_worker,
+                    args=(path, fixture.root, envelope, public(self.old), expected,
+                          start, committed, ready, results)) for _ in range(count)]
+                try:
+                    for worker in workers:
+                        worker.start()
+                    for _ in workers:
+                        self.assertEqual(ready.get(timeout=30), "ready")
+                    t0 = time.monotonic()
+                    start.set()
+                    for _ in workers:
+                        self.assertEqual(ready.get(timeout=30), "active")
+                    admin_start = time.monotonic()
+                    self.assertEqual(apply(path, self.signed(0, self.old, None, "revoke", 2),
+                                           trusted_admin=public(self.admin), ledger_id=self.id), 1)
+                    admin_ms = (time.monotonic() - admin_start) * 1000
+                    committed.set()
+                    reports = [results.get(timeout=30) for _ in workers]
+                    elapsed = time.monotonic() - t0
+                    for report in reports:
+                        self.assertEqual(report["unexpected"], 0, report)
+                        self.assertEqual(report["post_commit_blocked"], 5, report)
+                        self.assertGreater(report["successful"], 0, report)
+                    samples = sorted(x for report in reports for x in report["latencies_ms"])
+                    waits = sorted(x for report in reports for x in report["lock_wait_ms"])
+                    def p95(values):
+                        return values[max(0, (95 * len(values) + 99)//100 - 1)] if values else None
+                    print("MANAGED_LOAD " + json.dumps(dict(
+                        readers=count, elapsed_s=elapsed, revoke_ms=admin_ms,
+                        attempts_per_s=len(samples)/elapsed, p95_ms=p95(samples),
+                        lock_wait_p95_ms=p95(waits),
+                        successful=sum(x["successful"] for x in reports),
+                        blocked=sum(x["blocked"] for x in reports),
+                        lock_timeouts=sum(x["lock_timeouts"] for x in reports),
+                        post_commit_blocked=5*count)), flush=True)
+                finally:
+                    start.set()
+                    committed.set()
+                    for worker in workers:
+                        if worker.pid is not None:
+                            worker.join(timeout=10)
+                            if worker.is_alive():
+                                worker.kill()
+                                worker.join(timeout=5)
+                    ready.close()
+                    results.close()
+                self.assertTrue(all(w.exitcode == 0 for w in workers))
+
+
+def _managed_load_worker(path, root, envelope, key, expected, start, committed, ready, results):
+    import time
+    from unittest.mock import patch
+    from scripts.private_property_versioned_index import SyntheticIndexStore
+    from scripts.private_property_ed25519_reader import GenerationReader
+    from scripts.private_property_reusable_snapshot_probe import blocked
+    from tests.test_private_property_reference_catalog import query
+    reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
+                              trusted_key=key, expected_generation=2)
+    report = dict(successful=0, blocked=0, unexpected=0, post_commit_blocked=0,
+                  latencies_ms=[], lock_wait_ms=[], lock_timeouts=0)
+    original = sqlite3.connect
+    class Measured(sqlite3.Connection):
+        def execute(self, sql, *args):
+            if sql != "BEGIN IMMEDIATE":
+                return super().execute(sql, *args)
+            t = time.monotonic()
+            try:
+                return super().execute(sql, *args)
+            except sqlite3.OperationalError as exc:
+                if "locked" in str(exc):
+                    report["lock_timeouts"] += 1
+                raise
+            finally:
+                report["lock_wait_ms"].append((time.monotonic()-t)*1000)
+    def connect(*args, **kwargs):
+        kwargs["factory"] = Measured
+        return original(*args, **kwargs)
+    def attempt():
+        t = time.monotonic()
+        value = reader.search(query(), authorized=True)
+        report["latencies_ms"].append((time.monotonic()-t)*1000)
+        if value == expected:
+            report["successful"] += 1
+        elif value == blocked():
+            report["blocked"] += 1
+        else:
+            report["unexpected"] += 1
+        return value
+    try:
+        with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=connect):
+            ready.put("ready")
+            if not start.wait(30):
+                raise RuntimeError("start timeout")
+            attempt()
+            ready.put("active")
+            deadline = time.monotonic()+15
+            while not committed.is_set() and time.monotonic() < deadline:
+                attempt()
+            if not committed.wait(20):
+                raise RuntimeError("commit timeout")
+            for _ in range(5):
+                if attempt() == blocked():
+                    report["post_commit_blocked"] += 1
+            results.put(report)
+    finally:
+        reader.close()
