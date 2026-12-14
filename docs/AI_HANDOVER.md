@@ -1,3 +1,19 @@
+## 2026-12-14 – SQLite-selektiv jämförelse PR #1447 verifierad i begränsad CI
+
+[PR #1447](https://github.com/dahlinrobert-lgtm/Skog/pull/1447) är **öppen, inte mergad**. Efter två test-/fixturekorrigeringar gav [GitHub Actions-run 49335331151](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49335331151) `completed/success` på PR-head `a50a675a940557833dca08ee11c88067615d8a6d` (Ubuntu, Python 3.12). Loggen bekräftar 24/24 registrerade unittest-fall OK (12 direkt nya SQLite-testmetoder; 12 befintliga importerade tester) och 200/2000/20000 syntetiska rader med 3 olika designation-fall per storlek, `parity_cases=3`, `denial_and_integrity_tests=passed`, `cache_enabled=false`, `customer_publication=false`. Samtliga tre rapporter är syntetiska och från separata readerprocesser.
+
+| Rader | JSON median, ms | SQLite median, ms | Gemensam reader peak VmHWM, MiB |
+| ---: | ---: | ---: | ---: |
+| 200 | 0.713 | 1.948 | 29.355 |
+| 2 000 | 6.666 | 17.148 | 34.477 |
+| 20 000 | 93.394 | 200.362 | 81.422 |
+
+**Tolkning:** jämförelsen avser tre olika sökfall, inte upprepade identiska anrop. Processens peak omfattar både JSON- och SQLite-vägar i samma reader och får *inte* användas som separat metod-RSS. SQLite-vägen återvaliderar fortfarande hela JSON-katalogen via `SyntheticIndexStore.current()` och kontrollerar dessutom sin projektion: detta är **inte** en säkerhetsgranskad frikopplad ersättare, lägre minnesförbrukning, snabbare sökning, eller godkänd produktionsarkitektur. Integritets-/deny-paritet gäller endast de uttryckliga syntetiska fallen; sidecar-sealen saknar extern autentiserad trust root.
+
+**Nästa arbetssteg:** kontrollera övriga PR-kontroller på aktuell commit; merga inte före grön CI och separat granskning. Vid fortsatt utveckling: isolera ett verkligt strömmande SHA256- och komplett SQL-census-/provenancekontrakt utan full JSON-dekodning och med verifierbar förankring av projektionen mot originalmanifestet; testa manipulation, ofullständighet, referensexpansion, many municipalities och rättigheter före eventuell ny kandidat. Ingen Azure, riktig fastighetsdata, kundpublicering eller ändring av befintlig sökning.
+
+---
+
 ## 2026-12-14 – isolerad SQLite-jämförelse staged efter verifierad #1446
 
 PR [#1446](https://github.com/dahlinrobert-lgtm/Skog/pull/1446) verifierat mergad på main (`ff1e9b71f5449333ce682579199a9f55eefbc3e8`). Main-profil #9 (200k syntetiska rader) redovisar 548.363 MiB VmHWM och 1442.609 ms i JSON-dekodning plus bound-validation vid första sökningen. Nya experimentbranchen `test/property-sqlite-selective-offline-20261214` introducerar ett separat, create-only SQLite-projektionsformat med selektivt uppslag och ett helt separat CI-workflow. **Befintlig `SyntheticIndexStore` och privat API förblir helt orörda.** Två syntetiska kommuner och avgränsade 200/2000/20000 rader, isolerad readerprocess, ingen cache, Azure, nätverksåtkomst eller verklig fastighetsdata.
