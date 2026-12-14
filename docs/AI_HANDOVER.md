@@ -1,3 +1,9 @@
+## 2026-12-14 – 200k serving main #7 verifierad; fortsatt kapacitetsdiagnostik
+
+[PR #1442](https://github.com/dahlinrobert-lgtm/Skog/pull/1442) mergad (`7d1fecc585ff2d958fdb1f864b8b92af2e4d64aa`), tre PR-checks success. [Main-run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49330540365) verifierad direkt i jobblogg (`workflow_dispatch`, `main`, samma commit): 200/2000/20000/50000/100000/200000 rader har peak VmHWM 28.578/33.816/80.355/161.648/290.738/553.191 MiB och warm median 1.194/11.414/143.664/416.049/867.477/1723.214 ms. Alla denial/integrity passed, cache false, customer_publication false. 200k PR-peak 553.234 MiB; main 553.191 MiB. [Fullt protokoll](PRIVATE_PROPERTY_PYTHON_OFFLINE_PERFORMANCE.md).
+
+**Arkitekturobservation (kod verifierad, effekt ännu ej isolerad):** `SyntheticIndexStore.current()` laddar, hashverifierar, JSON-tolkar och omfattnings-/provenancevaliderar katalogen vid varje `search_current()`. Nästa arbetssteg: föreslå isolerad syntetisk fasmätning av indexinläsning/validering för att lokalisera RSS-toppen utan att relaxera någon kontroll; sedan flerkommun- och samtidighetsprov. Ännu inget minnes-/Azure-/cache-/kundbeslut, ingen riktig data eller produktionsändring. Dokumentations-PR för resultatet staged, CI ej verifierad.
+
 ## 2026-12-14 – 100k serving verifierad; 200k staged
 
 PR #1441 mergad (`f48781fa0f88fadf37a822d987e2a8e7a264aa95`), tre CI success. [Serving CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49328666818) 100000 rader: peak VmHWM 290.645 MiB, start VmRSS 28.027, efter första 42.625 MiB, first 696.613 ms, warm median 671.809 ms, p95 709.309 ms; denial/integrity passed. Ny separat PR lägger till 200000 rader (100000 per kommun), behåller tidigare nivåer och samma tidsgränser. CI ännu ej verifierad. Nästa: granska 200k-logg, replikera från main, därefter separat flerkommunstudie och cache-/concurrency-design. Ingen cache, Azure eller riktig data.
