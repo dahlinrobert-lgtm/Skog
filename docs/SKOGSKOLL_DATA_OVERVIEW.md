@@ -6949,3 +6949,8 @@ Nästa steg är manuell dispatch av `.github/workflows/sentinel-stac-geographic-
 ## 2026-12-14 – Offline datumtolkare staged
 
 Originalarkivet återinventerat lokalt: SHA-256 oförändrad, ZIP CRC OK, 22/22 årsvisa filer byteidentiska med inre arkivet. Ny `scripts/satmosaik_date_lookup.py` validerar oföränderliga arkivbytes före uppslag på (år, index), returnerar originalmetadata och arkivhash, okända index utan datum, ingen tidszons- eller pixelproveniensinferens. Sex syntetiska testfall tillagda. Körverifiering av exakt GitHub-kod och tester återstår. Nästa steg: kör `python -m unittest discover -s tests -p 'test_*satmosaik*.py'` samt privat originaltest; därefter geografisk QA utan CRS-gissning. Pixelpilot separat godkännande. Ingen rasterhämtning eller Azure-write.
+
+
+## 2026-12-14 – Satmosaik CRS-diagnostik staged
+
+PR #1476 mergad; Satmosaik offline QA run 49395568367 success. Ny separat `scripts/satmosaik_crs_qa.py` jämför båda explicita axelhypoteserna med pyproj always_xy, offline och utan ballpark; strukturella flaggor exkluderas, saknat WKID gissas inte. Shapely testar överlapp med grov kontrollrektangel 8–30 E / 53–72 N, inte Sveriges landsgräns. Fyra nya testmetoder, CI med versionspinnade men ej hash-låsta beroenden. CI och originalkörning av nya koden återstår. Kör `python -m scripts.satmosaik_crs_qa <privat arkiv>` efter beroendeinstallation; granska årsutfall, transformationsoperationer och verifierad landsgräns samt bekräfta axelordning med leverantör. OneDrive återhämtning gav HTTP 403 vid tidigare försök. Ingen pixelpilot, rasterhämtning, Azure-write eller kundpublicering godkänd.
