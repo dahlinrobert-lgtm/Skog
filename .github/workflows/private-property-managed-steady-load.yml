@@ -1,0 +1,27 @@
+name: Private property managed steady load
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        rows: [20000, 200000]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/audit_private_property_crypto_lock.py
+      - name: Download frozen binary wheels
+        run: |
+          python -m pip download --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt --dest wheels
+      - name: Install frozen wheels without network
+        run: |
+          python -m pip install --no-index --find-links wheels --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt
+      - run: python -m pip check
+      - run: python -m scripts.private_property_managed_steady_load --rows ${{ matrix.rows }}
