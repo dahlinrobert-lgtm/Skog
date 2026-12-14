@@ -1,3 +1,7 @@
+## 2026-12-14 – 50k PR #1440 verifierad
+
+[CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49328161692) success. Två syntetiska kommuner, 9 warm-anrop, ingen cache. Peak VmHWM 28.648/33.770/80.254/161.695 MiB för 200/2000/20000/50000 rader; warm median 0.624/6.436/91.905/278.543 ms, p95 0.698/7.005/115.333/302.154 ms. Alla denial/integrity passed. 50k start RSS 28.164 MiB, efter första 39.309 MiB. PR-resultat, inte manuell main-replikation eller Azure-minnesgräns. Nästa staged test 100k, CI ej verifierad.
+
 ## 2026-12-14 – korrigerad serving RSS: manuell main-körning #3 verifierad
 
 [PR-run #1438](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49326600326) och [manuell main-run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49327236243) completed successfully. Main-run: `workflow_dispatch`, branch `main`, commit `6be53010a472ff9b0068267c4dba9e42570a4737`. Testet använder Linux `/proc/self/status` (VmRSS/VmHWM) i readerprocessen och exkluderar separat föräldraprocess som bygger indexet.
