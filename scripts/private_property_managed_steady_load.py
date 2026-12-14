@@ -1,0 +1,178 @@
+"""Bounded synthetic managed-reader benchmark, never production data."""
+import argparse
+import json
+import multiprocessing as mp
+import random
+import sqlite3
+import time
+from pathlib import Path
+from unittest.mock import patch
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from scripts.private_property_admin_cas import apply
+from scripts.private_property_admin_intent import body, issue
+from scripts.private_property_ed25519_ledger import provision, accept
+from scripts.private_property_ed25519_pin import issue as sign
+from scripts.private_property_ed25519_reader import GenerationReader
+from scripts.private_property_issuer_lifecycle import fingerprint
+from scripts.private_property_reusable_snapshot_probe import blocked
+from scripts.private_property_streaming_probe import freeze, search
+from scripts.private_property_sqlite_selective_probe import create_projection
+from scripts.private_property_versioned_index import SyntheticIndexStore
+from scripts.private_property_serving_perf import rss_mib
+from tests.test_private_property_admin_cas import public
+from tests.test_private_property_reference_catalog import row, package, query
+from tests.test_private_property_versioned_index import VersionedIndexTests
+from scripts.lantmateriet_municipal_publication import MunicipalPublicationStore
+from scripts.lantmateriet_national_release import NationalReleaseStore
+
+
+def worker(path, root, envelope, key, cases, expected, start, stop, committed, ready, reports):
+    reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
+                              trusted_key=key, expected_generation=2)
+    waits, times = [], []
+    original = sqlite3.connect
+    class Measured(sqlite3.Connection):
+        def execute(self, sql, *args):
+            if sql != "BEGIN IMMEDIATE":
+                return super().execute(sql, *args)
+            t = time.monotonic()
+            try:
+                return super().execute(sql, *args)
+            finally:
+                waits.append((time.monotonic()-t)*1000)
+    def connect(*args, **kwargs):
+        kwargs["factory"] = Measured
+        return original(*args, **kwargs)
+    try:
+        t = time.monotonic()
+        if reader.search(cases[0], authorized=True) != expected[0]:
+            raise AssertionError("warmup parity")
+        init_ms = (time.monotonic()-t)*1000
+        ready.put(True)
+        if not start.wait(90):
+            raise AssertionError("start timeout")
+        i = 0
+        with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=connect):
+            while not stop.is_set():
+                t = time.monotonic()
+                result = reader.search(cases[i%4], authorized=True)
+                times.append((time.monotonic()-t)*1000)
+                if result != expected[i%4]:
+                    raise AssertionError("steady-state parity or timeout")
+                i += 1
+            steady_waits = waits[:]
+            if not committed.wait(90):
+                raise AssertionError("revoke timeout")
+            for _ in range(5):
+                if reader.search(cases[0], authorized=True) != blocked():
+                    raise AssertionError("post-commit access")
+        reports.put(dict(times=times, waits=steady_waits, init_ms=init_ms,
+                         peak_rss_mib=rss_mib(), post_commit_blocked=5))
+    finally:
+        reader.close()
+
+
+def p95(values):
+    return sorted(values)[(95*len(values)+99)//100-1] if values else None
+
+
+def trial(store, pin, cases, expected, count, seconds, path):
+    ctx = mp.get_context("spawn")
+    issuer, admin = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
+    key, admin_key = public(issuer), public(admin)
+    identity = "a"*64
+    provision(path, trusted_key=key, admin_key=admin_key, ledger_id=identity)
+    envelope = sign(pin, 2, private_key=issuer)
+    accept(path, envelope, trusted_key=key, expected_generation=2)
+    intent = issue(body(identity, 0, 2, fingerprint(key), None, "revoke"), private_key=admin)
+    start, stop, committed = ctx.Event(), ctx.Event(), ctx.Event()
+    ready, reports = ctx.Queue(), ctx.Queue()
+    workers = [ctx.Process(target=worker, args=(path, store.root, envelope, key,
+               cases, expected, start, stop, committed, ready, reports)) for _ in range(count)]
+    try:
+        for w in workers:
+            w.start()
+        for w in workers:
+            if ready.get(timeout=90) is not True:
+                raise AssertionError("warmup")
+        t = time.monotonic()
+        start.set()
+        time.sleep(seconds)
+        stop.set()
+        elapsed = time.monotonic()-t
+        t = time.monotonic()
+        if apply(path, intent, trusted_admin=admin_key, ledger_id=identity) != 1:
+            raise AssertionError("revoke")
+        revoke_ms = (time.monotonic()-t)*1000
+        committed.set()
+        data = [reports.get(timeout=90) for w in workers]
+        samples = [v for d in data for v in d["times"]]
+        waits = [v for d in data for v in d["waits"]]
+        if not samples or sum(d["post_commit_blocked"] for d in data) != count*5:
+            raise AssertionError("incomplete observations")
+        return dict(readers=count, window_s=elapsed, successful=len(samples),
+                    successful_per_window_s=len(samples)/elapsed,
+                    p95_ms=p95(samples), lock_wait_p95_ms=p95(waits),
+                    revoke_ms=revoke_ms, post_commit_blocked=count*5,
+                    per_reader_successful=[len(d["times"]) for d in data],
+                    init_ms=[d["init_ms"] for d in data],
+                    peak_rss_mib=[d["peak_rss_mib"] for d in data])
+    finally:
+        start.set()
+        stop.set()
+        committed.set()
+        for w in workers:
+            if w.pid is not None:
+                w.join(timeout=10)
+                if w.is_alive():
+                    w.kill()
+                    w.join(timeout=5)
+        ready.close()
+        reports.close()
+        if any(w.exitcode != 0 for w in workers):
+            raise AssertionError("worker failed")
+
+
+def run(n, repeats, seconds):
+    fixture = VersionedIndexTests()
+    fixture.setUp()
+    try:
+        root = Path(fixture.temp.name)
+        municipal = MunicipalPublicationStore(root/"bench-municipal")
+        national = NationalReleaseStore(root/"bench-national", municipal)
+        packages = {}
+        for code in ("2580", "2582"):
+            pkg = package([row(code=code, fid=i+1, ref=f"SYNTHETIC-{code}-{i}", unit=i)
+                           for i in range(n)], code)
+            packages[code] = pkg
+            municipal.publish(municipality_code=code, version_id="v1", run_id="bench-"+code,
+                source_sha256=pkg["archive_sha256"], schema_version=1, layer_count=7,
+                total_layer_rows=n, validation_status="complete")
+        release = national.publish(release_id="bench-v1", inventory_envelope=fixture.envelope)
+        store = fixture.store
+        store.publish(version_id="v1", packages=packages, release=release,
+                      inventory_envelope=fixture.envelope)
+        create_projection(store)
+        pin = freeze(store)
+        cases = [dict(query(), kommunkod=c, enhet=u)
+                 for c in ("2580","2582") for u in (n-1,n)]
+        expected = [search(store,q,pin=pin,authorized=True) for q in cases]
+        if [v["status"] for v in expected] != ["candidate","no_match_in_synthetic_scope"]*2:
+            raise AssertionError("reference parity")
+        rng = random.Random(1503)
+        for rep in range(repeats):
+            levels = [1,2,4,8]
+            rng.shuffle(levels)
+            for count in levels:
+                result = trial(store,pin,cases,expected,count,seconds,root/f"ledger-{rep}-{count}")
+                print("MANAGED_STEADY "+json.dumps(dict(rows=2*n, repeat=rep+1, **result)), flush=True)
+        print("MANAGED_STEADY_COMPLETE "+json.dumps(dict(rows=2*n, trials=repeats*4)), flush=True)
+    finally:
+        fixture.doCleanups()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rows", type=int, choices=(200,20000,200000), required=True)
+    args = parser.parse_args()
+    run(args.rows//2, 1 if args.rows==200 else 3, 0.25 if args.rows==200 else 10)
