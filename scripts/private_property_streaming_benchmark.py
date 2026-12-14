@@ -11,11 +11,11 @@ from scripts.private_property_serving_perf import rss_mib
 from scripts.private_property_versioned_index import SyntheticIndexStore
 from tests.test_private_property_reference_catalog import query, row, package
 
-N = 10000
+SIZES = (10000, 25000)
 
-def reader(root, method, pin):
+def reader(root, method, pin, n):
     store = SyntheticIndexStore(root)
-    cases = [dict(query(), enhet=N-1), dict(query(), enhet=N),
+    cases = [dict(query(), enhet=n-1), dict(query(), enhet=n),
              dict(query(), kommunkod="9999")]
     before = rss_mib("VmRSS")
     timings, results = [], []
@@ -28,7 +28,7 @@ def reader(root, method, pin):
             "first_ms":timings[0],"all_search_ms":summarized(timings),
             "repeat_hit_ms":summarized(timings[3::3]),"results":results}
 
-def parent():
+def parent(n):
     from scripts.lantmateriet_municipal_publication import MunicipalPublicationStore
     from scripts.lantmateriet_national_release import NationalReleaseStore
     from tests.test_private_property_versioned_index import VersionedIndexTests
@@ -41,11 +41,11 @@ def parent():
         packages = {}
         for code in ("2580","2582"):
             pkg = package([row(code=code,fid=i+1,ref=f"SYNTHETIC-{code}-{i}",unit=i)
-                           for i in range(N)],code)
+                           for i in range(n)],code)
             packages[code] = pkg
             municipal.publish(municipality_code=code,version_id="v1",run_id="bench-"+code,
                 source_sha256=pkg["archive_sha256"],schema_version=1,layer_count=7,
-                total_layer_rows=N,validation_status="complete")
+                total_layer_rows=n,validation_status="complete")
         release = national.publish(release_id="bench-v1",inventory_envelope=fixture.envelope)
         store = SyntheticIndexStore(root/"index")
         store.publish(version_id="v1",packages=packages,release=release,inventory_envelope=fixture.envelope)
@@ -54,7 +54,7 @@ def parent():
         reports = []
         for method in ("json","sqlite","sqlite","json"):
             proc = subprocess.run([sys.executable,"-m","scripts.private_property_streaming_benchmark",
-                str(store.root),method,json.dumps(pin)],capture_output=True,text=True,check=True,timeout=180)
+                str(store.root),method,json.dumps(pin),str(n)],capture_output=True,text=True,check=True,timeout=180)
             reports.append(json.loads(proc.stdout))
         expected = reports[0]["results"]
         if [x["status"] for x in expected[:3]] != ["candidate","no_match_in_synthetic_scope","blocked"]:
@@ -62,7 +62,7 @@ def parent():
         for report in reports:
             if report.pop("results") != expected:
                 raise AssertionError("result parity failed")
-        print(json.dumps({"rows":2*N,"parity_cases_per_reader":9,"readers":reports,
+        print(json.dumps({"rows":2*n,"parity_cases_per_reader":9,"readers":reports,
             "catalog_bytes":(path.parent/"catalog.json").stat().st_size,
             "sqlite_bytes":path.stat().st_size,"customer_publication":False,
             "source_attested":False,"cache_enabled":False,
@@ -72,8 +72,10 @@ def parent():
 
 if __name__ == "__main__":
     if len(sys.argv)==1:
-        parent()
-    elif len(sys.argv)==4 and sys.argv[2] in ("json","sqlite"):
-        print(json.dumps(reader(Path(sys.argv[1]),sys.argv[2],tuple(json.loads(sys.argv[3])))))
+        parent(10000)
+    elif len(sys.argv)==2 and int(sys.argv[1]) in SIZES:
+        parent(int(sys.argv[1]))
+    elif len(sys.argv)==5 and sys.argv[2] in ("json","sqlite") and int(sys.argv[4]) in SIZES:
+        print(json.dumps(reader(Path(sys.argv[1]),sys.argv[2],tuple(json.loads(sys.argv[3])),int(sys.argv[4]))))
     else:
         raise SystemExit("invalid benchmark arguments")
