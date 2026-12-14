@@ -40,6 +40,20 @@ class KommunLanRikeMetadataTests(unittest.TestCase):
         self.assertEqual(report["asset_downloads"], 0)
         self.assertFalse(report["land_boundary_verified"])
 
+    def test_descriptions_are_opt_in_and_exclude_urls(self):
+        docs = fixture()
+        item = docs[ITEMS]["features"][0]
+        item["properties"]["title"] = "Rike candidate"
+        item["assets"]["data"]["title"] = "https://example.test/secret"
+        self.assertNotIn("item_descriptions", audit(requester(docs)))
+        report = audit(requester(docs), describe=True)
+        row = report["item_descriptions"][0]
+        self.assertEqual(row["item_title"], "Rike candidate")
+        self.assertIsNone(row["asset_title"])
+        self.assertEqual(row["declared_bytes"], 120)
+        self.assertFalse(report["national_rike_asset_selected"])
+        self.assertNotIn("https://", str(report))
+
     def test_missing_license_fail_closed(self):
         docs = fixture()
         docs[DETAIL].pop("license")
