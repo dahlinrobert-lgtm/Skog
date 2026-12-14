@@ -5,6 +5,8 @@ Collection and item metadata only. Never fetches asset hrefs or publishes data.
 from __future__ import annotations
 
 import collections
+import hashlib
+import re
 import json
 import sys
 from urllib.error import HTTPError, URLError
@@ -24,7 +26,7 @@ MAX_ITEMS = 5000
 MAX_ASSETS = 10000
 
 
-def audit(request_json):
+def audit(request_json, *, describe=False):
     catalog = request_json(CATALOG_URL)
     if catalog.get("type") != "Catalog":
         raise StacDiscoveryError("STAC root must be a Catalog")
@@ -57,6 +59,7 @@ def audit(request_json):
     )
     if not items or len(items) > MAX_ITEMS:
         raise StacDiscoveryError("Empty or excessive item inventory")
+    descriptions = []
     seen = set()
     asset_count = 0
     asset_types = collections.Counter()
@@ -97,11 +100,29 @@ def audit(request_json):
                 missing_size += 1
             if not (asset.get("checksum:multihash") or asset.get("file:checksum")):
                 missing_checksum += 1
+            if describe:
+                # Only short, plain metadata labels; never URLs or raw bodies.
+                def label(value):
+                    if isinstance(value, str) and re.fullmatch(r"[\w .(),+–-]{1,160}", value):
+                        return value
+                    return None
+                descriptions.append({
+                    "item_id": label(item_id),
+                    "item_id_sha256": hashlib.sha256(item_id.encode()).hexdigest(),
+                    "item_title": label(item["properties"].get("title")),
+                    "asset_key": label(key),
+                    "asset_title": label(asset.get("title")),
+                    "datetime": label(item["properties"].get("datetime")),
+                    "updated": label(item["properties"].get("updated")),
+                    "property_keys": sorted(k for k in item["properties"] if label(k)),
+                    "declared_bytes": size if type(size) is int and size > 0 else None,
+                })
             asset_count += 1
             if asset_count > MAX_ASSETS:
                 raise StacDiscoveryError("Asset limit exceeded")
     # Output aggregates only, with no item ids, coordinates, hrefs or raw bodies.
     return {
+        **({"item_descriptions": descriptions, "national_rike_asset_selected": False} if describe else {}),
         "collection_id": COLLECTION_ID,
         "collection_title": detail["title"][:200],
         "license_declared": license_id[:100],
@@ -127,7 +148,7 @@ def audit(request_json):
 
 def main():
     try:
-        result = audit(make_requester())
+        result = audit(make_requester(), describe=True)
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         print("STATUS=complete_read_only_kommun_lan_rike_metadata")
         return 0
@@ -136,7 +157,7 @@ def main():
     except (URLError, TimeoutError) as exc:
         print(f"ERROR: Network failure ({type(exc).__name__})", file=sys.stderr)
     except Exception as exc:
-        print(f"ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"ERROR: {type(exc).__name__}", file=sys.stderr)
     return 1
 
 
