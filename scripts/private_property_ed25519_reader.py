@@ -35,6 +35,10 @@ class GenerationReader:
                 if db.execute("SELECT fingerprint FROM issuer").fetchall() != [(self.fingerprint,)]:
                     self.close()
                     return blocked()
+                floor = db.execute('SELECT generation FROM rotation_floor').fetchall()
+                if len(floor) != 1 or type(floor[0][0]) is not int or not -1 <= floor[0][0] < self.generation:
+                    self.close()
+                    return blocked()
                 rows = db.execute("SELECT id,generation,pin FROM state").fetchall()
                 expected = [(1, self.generation, json.dumps(self.pin, separators=(",", ":")))]
                 if rows != expected:
