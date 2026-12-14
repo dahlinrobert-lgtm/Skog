@@ -40,10 +40,32 @@ class SelectiveSQLiteTests(unittest.TestCase):
             db.close()
 
     def test_unresolved_and_mixed_reference_parity(self):
-        packages = {"2580":package([row(ref=None),row(fid=2,ref="SYNTHETIC-UNIT-B")]),
+        packages = {"2580":package([row(ref=None)]),
                     "2582":package([row(code="2582")],"2582")}
-        # Different row counts are not accepted by the current municipal release.
-        # Publish no replacement release here: incomplete census must fail closed.
+        self.publish(packages)
+        compare(self.store,query())
+        active, db = checked_db(self.store)
+        try:
+            self.assertEqual(selective_lookup(db,active["catalog"],query())["status"],
+                             "ambiguous")
+        finally:
+            db.close()
+
+    def test_only_unresolved_matching_returns_missing_reference(self):
+        packages = {"2580":package([row(ref=None)]),
+                    "2582":package([row(code="2582",unit=8)],"2582")}
+        self.publish(packages)
+        compare(self.store,query())
+        active, db = checked_db(self.store)
+        try:
+            self.assertEqual(selective_lookup(db,active["catalog"],query())["status"],
+                             "missing_reference")
+        finally:
+            db.close()
+
+    def test_incomplete_release_blocks_before_projection(self):
+        packages = {"2580":package([row(),row(fid=2)]),
+                    "2582":package([row(code="2582")],"2582")}
         with self.assertRaises(ValueError):
             self.fixture.publish(packages=packages)
 
