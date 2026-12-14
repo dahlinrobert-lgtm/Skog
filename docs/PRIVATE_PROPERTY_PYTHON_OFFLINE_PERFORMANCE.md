@@ -1,3 +1,7 @@
+## 2026-12-14 – 100k PR #1441 verifierad
+
+[CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49328666818) success. Två syntetiska kommuner, 9 warm-anrop, ingen cache. Peak VmHWM 28.625/33.820/80.465/161.496/290.645 MiB för 200/2000/20000/50000/100000 rader; warm median 0.737/6.495/95.838/295.680/671.809 ms, p95 1.191/11.152/105.791/327.382/709.309 ms. Alla denial/integrity passed. 100k start RSS 28.027 MiB, efter första 42.625 MiB. PR-resultat, inte manuell main-replikation eller Azure-minnesgräns. Nästa staged test 200k, CI ej verifierad.
+
 ## 2026-12-14 – 50k PR #1440 verifierad
 
 [CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49328161692) success. Två syntetiska kommuner, 9 warm-anrop, ingen cache. Peak VmHWM 28.648/33.770/80.254/161.695 MiB för 200/2000/20000/50000 rader; warm median 0.624/6.436/91.905/278.543 ms, p95 0.698/7.005/115.333/302.154 ms. Alla denial/integrity passed. 50k start RSS 28.164 MiB, efter första 39.309 MiB. PR-resultat, inte manuell main-replikation eller Azure-minnesgräns. Nästa staged test 100k, CI ej verifierad.
