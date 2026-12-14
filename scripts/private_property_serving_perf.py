@@ -18,7 +18,7 @@ from scripts.private_property_perf_probe import invoke, summarized
 from scripts.private_property_versioned_index import SyntheticIndexStore
 from tests.test_private_property_reference_catalog import query
 
-SIZES = (100, 1000, 10000)
+SIZES = (100, 1000, 10000, 25000)
 SAMPLES = 9
 
 
@@ -53,7 +53,7 @@ def reader(root: Path, n: int):
         start = time.perf_counter_ns()
         response = invoke(store, designation)
         times.append((time.perf_counter_ns() - start) / 1e6)
-        if response.get("status") != "candidate":
+        if response.get("status") != "candidate" or response.get("candidate_count") != 1:
             raise AssertionError("warm reader candidate mismatch")
     if invoke(store, dict(designation, enhet=n)).get("status") != "no_match_in_synthetic_scope":
         raise AssertionError("negative match mismatch")
@@ -84,7 +84,7 @@ def reader(root: Path, n: int):
         "denial_and_integrity_tests": "passed",
         "customer_publication": False,
         "cache_enabled": False,
-        "note": "VmRSS is current resident memory; VmHWM is process address-space peak since exec. Includes imports, excludes parent fixture build.",
+        "note": "VmRSS is current resident memory; VmHWM is peak resident memory since exec. Includes imports, excludes parent fixture build.",
     }
 
 
