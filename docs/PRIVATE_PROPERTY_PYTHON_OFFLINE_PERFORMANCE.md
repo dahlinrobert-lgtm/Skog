@@ -1,3 +1,9 @@
+## 2026-12-14 – verifierad 50k jämförelse #1453, 100k staged #1454
+
+[CI 49340810463](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49340810463) verifierad: 24/24 tester, fyra separata processer, nio frågor per process, fyra kärnresultatfält identiska. JSON peak MiB 161.777/161.770, SQLite 31.059/31.027 (medel -80.8%). Median ms JSON 385.400/386.870, SQLite 285.369/286.077 (medel -26.0%). Första ms JSON 385.400/386.565, SQLite 288.443/288.934. Katalog 25167110 bytes, SQLite 43237376 bytes (derivat utöver original). SQLite RAM ungefär konstant jämfört med 20k men latens ökar. Snapshotkopiering ingår; byggare exkluderad, OS-cache okontrollerad, endast två processer per metod och nio frågor per process; P95 är max vid detta urval. Ingen full API-paritet eller produktionssäkerhet. [#1454](https://github.com/dahlinrobert-lgtm/Skog/pull/1454) utökar oförändrad metod till 100k, CI ej verifierad. Nästa: verifiera 100k före 200k och arkitekturbedömning. Ingen Azure eller riktig data.
+
+---
+
 ## 2026-12-14 – verifierad 20k jämförelse #1452, 50k staged #1453
 
 [CI 49339474408](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49339474408) verifierad: 24/24 tester, fyra separata processer, nio frågor per process, fyra kärnresultatfält identiska. JSON peak MiB 80.773/80.840, SQLite 31.277/31.281 (medel -61.3%). Median ms JSON 93.882/94.082, SQLite 81.038/81.978 (medel -13.3%). Första ms JSON 101.029/101.654, SQLite 86.343/85.183. Katalog 9987110 bytes, SQLite 17326080 bytes (derivat utöver original). Snapshotkopiering ingår; byggare exkluderad, OS-cache okontrollerad, endast två processer per metod och nio frågor per process; P95 är max vid detta urval. Ingen full API-paritet eller produktionssäkerhet. [#1453](https://github.com/dahlinrobert-lgtm/Skog/pull/1453) utökar samma jämförelse till 50k, CI ej verifierad. Nästa: verifiera 50k före 100k och 200k. Ingen Azure eller riktig data.
