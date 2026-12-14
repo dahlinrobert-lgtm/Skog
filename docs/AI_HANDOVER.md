@@ -1,3 +1,9 @@
+## 2026-12-14 – serving RSS-korrigering #1438 verifierad på main (#3)
+
+PR [#1438](https://github.com/dahlinrobert-lgtm/Skog/pull/1438) mergad (`6be53010a472ff9b0068267c4dba9e42570a4737`). [Manuell main-körning #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49327236243) success; Linux VmRSS/VmHWM från isolerad readerprocess: peak 28.617/33.879/80.469 MiB för 200/2000/20000 syntetiska rader, warm median 1.209/11.111/144.037 ms; denial/integrity passed utan cache. [PR-mätning](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49326600326) peak 28.699/33.727/80.574 MiB. [Mätprotokoll](PRIVATE_PROPERTY_PYTHON_OFFLINE_PERFORMANCE.md). Minnet stabilt mellan två körningar, svarstider varierar kraftigt. Inget Azure-runtime-/storleksbeslut.
+
+**Nästa konkreta steg:** godkänd dokumentations-PR med denna verifiering; efter merge utred begränsad syntetisk större-skala (t.ex. 50k/100k/200k rader, fler kommuner), serving RSS och inga falska negativa vid ofullständig scope. Separat cachebeslut först efter säkerhetsgranskning. Ingen riktig fastighetsdata, kundvisning eller Azure-resurs ändrad.
+
 ## 2026-12-14 – Serving #1437 verifierad; RSS-mätmetod behöver korrigeras
 
 PR #1437 mergad (`a5604c9908ae76c3e6d3d5c4998514b44b15c8c0`), tre CI success. [Serving PR-run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175657762) visar 200/2000/20000 rader, warm median 1.208/11.102/136.830 ms, alla denial/integrity passed. Rapporterad ru_maxrss 30.324/35.824/92.039 MiB identisk före/efter sökning i respektive process; möjlig ärvd pre-exec high-water mark, inte bevisad serving-only RSS. Ny separat PR ersätter mätningen med Linux /proc/self/status VmRSS och VmHWM. CI ej verifierad. Nästa: verifiera ny CI och manuell main-körning innan dimensionering; inga Azure-resurser, cache eller riktiga data.
