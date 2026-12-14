@@ -5,3 +5,8 @@ PR #1476 mergad; Satmosaik offline QA run 49395568367 success. Ny separat `scrip
 ## Corner-order diagnostic staged
 
 PR #1480 CI success (49396928761). Preliminary local original study suggested swapped lower corner labels; exact metadata validator blob verification was incomplete, so counts are not accepted as verified evidence. New `scripts/satmosaik_corner_qa.py` compares all three distinct ring orders without selecting one, reports annual validity and missing WKID counts, and preserves raw data. Seven synthetic regression methods staged. Run CI and `python -m scripts.satmosaik_corner_qa <private archive>` with all source blobs verified; investigate zero-valid and multiple-valid cases, confirm source semantics with provider before changing CRS pipeline. No pixels or Azure. Shared AI_HANDOVER unchanged to avoid concurrent conflicts.
+
+
+## 2026-12-14 – Satmosaik anomaly detail staged
+
+PR #1482 CI success (49398453304). Ny privat offline avvikelsevalidator `scripts/satmosaik_anomaly_qa.py` redovisar år/index, mission, instrument, originalkoordinater, WKID, alternativa giltiga ringordningar och area i källkoordinaternas kvadrerade enhet. Referenshypotesen är diagnostisk, inte vald geometri. Fyra syntetiska testmetoder staged; CI och originalkörning återstår. Tidigare uppgivna originalantal saknar fullständig verifierad körproveniens och får inte användas som fastställda resultat. Kör privat `python -m scripts.satmosaik_anomaly_qa <arkiv>` efter exakt blobkontroll; håll detaljrapport privat. Bekräfta källsemantik och använd separat verifierad landsgräns före geografiskt beslut. Ingen rasterhämtning eller Azure-write.
