@@ -11,7 +11,7 @@ from scripts.private_property_serving_perf import rss_mib
 from scripts.private_property_versioned_index import SyntheticIndexStore
 from tests.test_private_property_reference_catalog import query, row, package
 
-SIZES = (10000, 25000, 50000)
+SIZES = (10000, 25000, 50000, 100000)
 
 def reader(root, method, pin, n):
     store = SyntheticIndexStore(root)
