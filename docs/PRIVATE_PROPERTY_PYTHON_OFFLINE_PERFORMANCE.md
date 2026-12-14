@@ -1,3 +1,9 @@
+## 2026-12-14 – verifierad #1449 och utökade negativa tester #1450
+
+PR #1449 CI [49336636082](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49336636082) verifierad: 15/15 tester (3 nya, 12 importerade). Övriga tre CI-kontroller success. [PR #1450](https://github.com/dahlinrobert-lgtm/Skog/pull/1450) utökar syntetisk input- och resultatgräns, nekad kapabilitet, borttagen rad med omskriven seal, ändrad payload, kommunöverskridande expansion och förändring under läsning. CI ännu ej verifierad. Full API-paritet och skydd mot aktiv samtidig angripare kvarstår; ingen produktionsautentisering. Nästa: verifiera #1450, avgränsa immutable custody och kör därefter separat 20k RSS/latens. Ingen Azure eller riktig data.
+
+---
+
 ## 2026-12-14 – staged streaming SQLite trust boundary #1449
 
 [PR #1449](https://github.com/dahlinrobert-lgtm/Skog/pull/1449) stages a synthetic-only reader with 64 KiB streaming SHA256, an external in-memory fixture pin for pointer/manifest/catalog/database, exact logical projection comparison at build, SQL integrity/census/provenance and denial before IO. Existing search unchanged. CI not yet verified. Pin is not production authentication; concurrent hostile writers and full authorization contract parity are not proven. Next: verify CI, extend negative cases and immutable custody before isolated RSS/latency comparison. No Azure or real property data.
