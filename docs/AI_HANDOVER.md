@@ -8530,3 +8530,8 @@ PR #1477 mergad; [CI 49395836273](https://github.com/dahlinrobert-lgtm/Skog/acti
 ## 2026-12-14 – #1479 mergad; syntetisk utgivarrotation staged
 
 #1479 head 5f06a200: endast UI workflow success synligt; PyPI/OSV/hashinstallation ej körverifierad. Ny administrativ issuer lifecycle i betrodd lokal ledger: atomisk rotation/revocation, permanent revoked-lista, strikt ny generation efter rotation, gamla läsare blockeras. Två integrationstestmetoder staged; CI återstår. Administratörens autentisering är extern förutsättning, inte implementerad; ingen privat nyckellagring, recovery efter total revocation, migration av äldre ledger eller skydd mot ledger rollback. Ingen Azure eller riktig data. Nästa: kör authenticated-pin workflow och verifiera audit, rotation och regression; därefter administrativ trust/recovery-design, asymmetriska krasch/manipulationstester och parallell belastning 1/2/4/8, låsoptimering och arkitekturbeslut.
+
+
+## 2026-12-14 – Satmosaik anomaly detail staged
+
+PR #1482 CI success (49398453304). Ny privat offline avvikelsevalidator `scripts/satmosaik_anomaly_qa.py` redovisar år/index, mission, instrument, originalkoordinater, WKID, alternativa giltiga ringordningar och area i källkoordinaternas kvadrerade enhet. Referenshypotesen är diagnostisk, inte vald geometri. Fyra syntetiska testmetoder staged; CI och originalkörning återstår. Tidigare uppgivna originalantal saknar fullständig verifierad körproveniens och får inte användas som fastställda resultat. Kör privat `python -m scripts.satmosaik_anomaly_qa <arkiv>` efter exakt blobkontroll; håll detaljrapport privat. Bekräfta källsemantik och använd separat verifierad landsgräns före geografiskt beslut. Ingen rasterhämtning eller Azure-write.

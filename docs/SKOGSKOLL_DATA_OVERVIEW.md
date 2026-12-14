@@ -6954,3 +6954,8 @@ Originalarkivet återinventerat lokalt: SHA-256 oförändrad, ZIP CRC OK, 22/22 
 ## 2026-12-14 – Satmosaik CRS-diagnostik staged
 
 PR #1476 mergad; Satmosaik offline QA run 49395568367 success. Ny separat `scripts/satmosaik_crs_qa.py` jämför båda explicita axelhypoteserna med pyproj always_xy, offline och utan ballpark; strukturella flaggor exkluderas, saknat WKID gissas inte. Shapely testar överlapp med grov kontrollrektangel 8–30 E / 53–72 N, inte Sveriges landsgräns. Fyra nya testmetoder, CI med versionspinnade men ej hash-låsta beroenden. CI och originalkörning av nya koden återstår. Kör `python -m scripts.satmosaik_crs_qa <privat arkiv>` efter beroendeinstallation; granska årsutfall, transformationsoperationer och verifierad landsgräns samt bekräfta axelordning med leverantör. OneDrive återhämtning gav HTTP 403 vid tidigare försök. Ingen pixelpilot, rasterhämtning, Azure-write eller kundpublicering godkänd.
+
+
+## 2026-12-14 – Satmosaik anomaly detail staged
+
+PR #1482 CI success (49398453304). Ny privat offline avvikelsevalidator `scripts/satmosaik_anomaly_qa.py` redovisar år/index, mission, instrument, originalkoordinater, WKID, alternativa giltiga ringordningar och area i källkoordinaternas kvadrerade enhet. Referenshypotesen är diagnostisk, inte vald geometri. Fyra syntetiska testmetoder staged; CI och originalkörning återstår. Tidigare uppgivna originalantal saknar fullständig verifierad körproveniens och får inte användas som fastställda resultat. Kör privat `python -m scripts.satmosaik_anomaly_qa <arkiv>` efter exakt blobkontroll; håll detaljrapport privat. Bekräfta källsemantik och använd separat verifierad landsgräns före geografiskt beslut. Ingen rasterhämtning eller Azure-write.
