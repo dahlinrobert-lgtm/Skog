@@ -1,3 +1,17 @@
+## 2026-12-14 – begränsad SQLite-selektiv CI jämfört med JSON
+
+[Experiment PR #1447](https://github.com/dahlinrobert-lgtm/Skog/pull/1447), [CI-run 49335331151](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49335331151), PR-head `a50a675a940557833dca08ee11c88067615d8a6d`: 24 registrerade unittest-testfall OK, tre isolerade readerprocesser och 3/3 parity-fall per storlek, inklusive negativ och otillgänglig kommun; `denial_and_integrity_tests=passed`. Extra regressioner omfattar förändrad katalog/manifest, saknad SQLite, ändrade SQLite-bytes, omhashad SQLite med saknad rad, partial release/package, unresolved och tvärkommunreferens.
+
+| Total syntetisk katalog | JSON median (ms) | SQLite median (ms) | Delad reader VmHWM (MiB) |
+| ---: | ---: | ---: | ---: |
+| 200 | 0.713 | 1.948 | 29.355 |
+| 2000 | 6.666 | 17.148 | 34.477 |
+| 20000 | 93.394 | 200.362 | 81.422 |
+
+**Väsentliga begränsningar:** tre *olika* queries, inte warm-latensdistribution. SQLite-tiden inkluderar originalets fulla JSON-read/decode/validation, plus ny SQLite-hash/integrity/census/provenance; den selektiva SQL-uppslagstiden är inte isolerad. Samma process kör båda jämförelserna, så VmHWM kan inte attribueras till en av dem. Ingen RSS-, speed-, kostnads-, Azure- eller produktionsvinst påvisad. Sidecar med SHA256 är inte självständigt autentiserad; inga ändringar i original serving. Nästa: fristående strömmande verifieringsdesign, fullständigt testad och med separat förtroendeförankring, före prestandabedömning. PR ej mergad.
+
+---
+
 ## 2026-12-14 – staged SQLite selektiv jämförelse efter main-fasprofil #9
 
 Baseline: 200000 syntetiska rader, peak VmHWM 548.363 MiB, JSON-dekodning 906.877 ms, bound-validering 535.732 ms, enligt verifierade main-run #9. Ny separat experimentbranch bygger en lokal SQLite-projektion från fullständigt verifierad JSON och använder SQL-index på kommun, trakt, block och enhet; utvidgar hittad referens till alla dess representationer. Endast 200/2000/20000 syntetiska rader ingår i denna första kontroll.
