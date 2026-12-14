@@ -39,7 +39,7 @@ class SelectiveSQLiteTests(unittest.TestCase):
         finally:
             db.close()
 
-    def test_unresolved_and_mixed_reference_parity(self):
+    def test_unresolved_cross_municipality_nonmatch_parity(self):
         packages = {"2580":package([row(ref=None)]),
                     "2582":package([row(code="2582")],"2582")}
         self.publish(packages)
@@ -47,7 +47,7 @@ class SelectiveSQLiteTests(unittest.TestCase):
         active, db = checked_db(self.store)
         try:
             self.assertEqual(selective_lookup(db,active["catalog"],query())["status"],
-                             "ambiguous")
+                             "missing_reference")
         finally:
             db.close()
 
@@ -64,7 +64,12 @@ class SelectiveSQLiteTests(unittest.TestCase):
             db.close()
 
     def test_incomplete_release_blocks_before_projection(self):
-        packages = {"2580":package([row(),row(fid=2)]),
+        incomplete = dict(self.fixture.release, status="partial")
+        with self.assertRaisesRegex(ValueError, "release incomplete"):
+            self.fixture.publish(release=incomplete)
+
+    def test_incomplete_package_blocks_before_projection(self):
+        packages = {"2580":dict(package([row()]), status="partial"),
                     "2582":package([row(code="2582")],"2582")}
         with self.assertRaises(ValueError):
             self.fixture.publish(packages=packages)
