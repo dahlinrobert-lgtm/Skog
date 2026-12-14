@@ -87,3 +87,20 @@ class StreamingTests(unittest.TestCase):
             return result
         with patch("scripts.private_property_streaming_probe.selective_lookup",side_effect=changed):
             self.assertEqual(search(self.store,query(),pin=self.pin,authorized=True)["status"],"blocked")
+
+    def test_copy_race_rejected(self):
+        import shutil
+        original = shutil.copyfileobj
+        def altered(source, target, *args, **kwargs):
+            original(source,target,*args,**kwargs)
+            target.write(b"altered")
+        with patch("scripts.private_property_streaming_probe.shutil.copyfileobj",side_effect=altered):
+            self.assertEqual(search(self.store,query(),pin=self.pin,authorized=True)["status"],"blocked")
+
+    def test_source_sidecar_not_used_by_snapshot(self):
+        from pathlib import Path
+        sidecar = Path(str(self.path)+"-wal")
+        sidecar.write_bytes(b"synthetic invalid WAL")
+        expected = invoke(self.store,query())
+        self.assertEqual(search(self.store,query(),pin=self.pin,authorized=True),
+                         {k:expected[k] for k in KEYS})
