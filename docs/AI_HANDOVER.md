@@ -1,3 +1,7 @@
+## 2026-12-14 – Offline datumtolkare staged
+
+Originalarkivet återinventerat lokalt: SHA-256 oförändrad, ZIP CRC OK, 22/22 årsvisa filer byteidentiska med inre arkivet. Ny `scripts/satmosaik_date_lookup.py` validerar oföränderliga arkivbytes före uppslag på (år, index), returnerar originalmetadata och arkivhash, okända index utan datum, ingen tidszons- eller pixelproveniensinferens. Sex syntetiska testfall tillagda. Körverifiering av exakt GitHub-kod och tester återstår. Nästa steg: kör `python -m unittest discover -s tests -p 'test_*satmosaik*.py'` samt privat originaltest; därefter geografisk QA utan CRS-gissning. Pixelpilot separat godkännande. Ingen rasterhämtning eller Azure-write.
+
 ## 2026-12-14 – Satellitdata 2.0: metadata mottagen, offlinevalidator staged
 
 Projektägaren har levererat Satmosaik_2_0.zip (450980 byte, SHA-256 `6e6928cf1d920e0c057f1f5383dd818d234fd280bce35a617a9fce940723755d`). Lokal inventering av originalet visar 22 årsvisa CSV-textfiler 2004–2025, 3747 rader, 16 kolumner, samt ett inre mosaik2025.zip med årsvisa filer. WKID saknas för 434 rader 2005–2006; 2004 anger EPSG:2400, senare år EPSG:3006. Ingen CRS- eller tidszonsgissning. Indexluckor rapporteras från 1 till max, inte som bevis för saknade pixlar.
