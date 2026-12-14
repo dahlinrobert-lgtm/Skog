@@ -1,5 +1,5 @@
-# Ubuntu x86_64 / CPython 3.12; candidate from CI 49395836273.
+# Ubuntu x86_64 / CPython 3.12; cryptography candidate from PyPI 51.0.1 metadata; other hashes from CI 49395836273.
 # Metadata and vulnerability gate must pass before installation.
-cryptography==46.0.5 --hash=sha256:4c3341037c136030cb46e4b1e17b7418ea4cbd9dd207e4a6f3b2b24e0d4ac731
+cryptography==51.0.1 --hash=sha256:17805e0fa1d90997b0841d4091e7f96b333af9ad5807f6dfee3ea2e630f5ed54
 cffi==2.1.1 --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf
 pycparser==3.12 --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e

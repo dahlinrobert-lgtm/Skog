@@ -6,7 +6,7 @@ from pathlib import Path
 
 LOCK = Path("requirements/private-property-crypto-linux-py312.txt")
 FILES = {
-    "cryptography": "cryptography-46.0.5-cp311-abi3-manylinux_2_34_x86_64.whl",
+    "cryptography": "cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl",
     "cffi": "cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
     "pycparser": "pycparser-3.12-py3-none-any.whl",
 }
