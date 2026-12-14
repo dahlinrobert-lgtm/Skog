@@ -18,7 +18,7 @@ from scripts.private_property_perf_probe import invoke, summarized
 from scripts.private_property_versioned_index import SyntheticIndexStore
 from tests.test_private_property_reference_catalog import query
 
-SIZES = (100, 1000, 10000, 25000, 50000)
+SIZES = (100, 1000, 10000, 25000, 50000, 100000)
 SAMPLES = 9
 
 
