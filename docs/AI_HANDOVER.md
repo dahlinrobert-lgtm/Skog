@@ -1,3 +1,19 @@
+## 2026-12-14 – SQLite-jämförelse #1447 mergad, PR-CI verifierad
+
+[PR #1447](https://github.com/dahlinrobert-lgtm/Skog/pull/1447) är verifierat **mergad** i main (merge SHA `0ec47b67dc1528fc7107315b85b3743f15aa9e09`, 2026-12-14 16:30:32 UTC). Fyra kontroller på PR-head `a50a675a940557833dca08ee11c88067615d8a6d` avslutades `completed/success`: [SQLite selective CI #49335331151](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49335331151), customer UI #49335331107, synthetic transport #49335331288, snapshot storage #49335331323. SQLite-jobbloggen bekräftar 24/24 registrerade unittest-fall OK (12 nya testmetoder samt 12 importerade befintliga) och tre separata readerprocesser med paritet för tre syntetiska frågefall per storlek, `denial_and_integrity_tests=passed`, `cache_enabled=false` och `customer_publication=false`.
+
+| Totalt syntetiska rader | JSON median, ms | SQLite median, ms | Gemensam reader VmHWM, MiB |
+| ---: | ---: | ---: | ---: |
+| 200 | 0.713 | 1.948 | 29.355 |
+| 2000 | 6.666 | 17.148 | 34.477 |
+| 20000 | 93.394 | 200.362 | 81.422 |
+
+**Resultattolkning:** dessa medianer bygger på tre olika designation-fall, inte tre upprepade identiska anrop. VmHWM uppmäts efter att *båda* vägarna har körts i samma reader och är inte isolerad SQLite- respektive JSON-RSS. SQLite-jämförelsen verifierar fortfarande *hela original-JSON-katalogen* vid varje frågetillfälle och är i detta experiment långsammare. Den separata SQLite-sealen är inte självständigt autentiserad och ger ingen ny trust root. Detta är **inte** ett godkänt indexbyte, inte bevis på lägre RSS och inte ett produktions-/rättighetsbeslut. Säkerhetsbeviset är begränsat till uttryckligt syntetiska fall. Ingen Azure-resurs, riktig data, cache, kundpublicering eller befintlig sökimplementation har ändrats.
+
+**Nästa konkreta arbetssteg:** designa och testa på ny isolerad branch en strömmande SHA256-kontroll av katalogbytes med komplett SQL-baserad census-/provenancekontroll, utan full JSON-dekodning vid varje fråga; redovisa separat hur en SQLite-projektion förankras i autentiserad, oföränderlig källa. Kör en ny isolerad metod-RSS/latensstudie med samma exakta sökfall först när säkerhetsgrindarna är tillräckligt verifierade. Inga produktions-/Azure-beslut.
+
+---
+
 ## 2026-12-14 – isolerad SQLite-jämförelse staged efter verifierad #1446
 
 PR [#1446](https://github.com/dahlinrobert-lgtm/Skog/pull/1446) verifierat mergad på main (`ff1e9b71f5449333ce682579199a9f55eefbc3e8`). Main-profil #9 (200k syntetiska rader) redovisar 548.363 MiB VmHWM och 1442.609 ms i JSON-dekodning plus bound-validation vid första sökningen. Nya experimentbranchen `test/property-sqlite-selective-offline-20261214` introducerar ett separat, create-only SQLite-projektionsformat med selektivt uppslag och ett helt separat CI-workflow. **Befintlig `SyntheticIndexStore` och privat API förblir helt orörda.** Två syntetiska kommuner och avgränsade 200/2000/20000 rader, isolerad readerprocess, ingen cache, Azure, nätverksåtkomst eller verklig fastighetsdata.
