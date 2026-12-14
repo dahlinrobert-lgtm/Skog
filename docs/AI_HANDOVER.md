@@ -1,3 +1,7 @@
+## 2026-12-14 – 100k serving verifierad; 200k staged
+
+PR #1441 mergad (`f48781fa0f88fadf37a822d987e2a8e7a264aa95`), tre CI success. [Serving CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49328666818) 100000 rader: peak VmHWM 290.645 MiB, start VmRSS 28.027, efter första 42.625 MiB, first 696.613 ms, warm median 671.809 ms, p95 709.309 ms; denial/integrity passed. Ny separat PR lägger till 200000 rader (100000 per kommun), behåller tidigare nivåer och samma tidsgränser. CI ännu ej verifierad. Nästa: granska 200k-logg, replikera från main, därefter separat flerkommunstudie och cache-/concurrency-design. Ingen cache, Azure eller riktig data.
+
 ## 2026-12-14 – 50k serving verifierad; 100k staged
 
 PR #1440 mergad (`5ee9360f186e0220bf56396161a90146e9d911ae`), tre CI success. [Serving CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49328161692) 50000 rader: peak VmHWM 161.695 MiB, start VmRSS 28.164, efter första 39.309 MiB, first 255.790 ms, warm median 278.543 ms, p95 302.154 ms; denial/integrity passed. Ny separat PR lägger till 100000 rader (50000 per kommun), behåller tidigare nivåer och samma tidsgränser. CI ännu ej verifierad. Nästa: granska 100k-logg, därefter bedöm 200k och separat flerkommunstudie. Ingen cache, Azure eller riktig data.
