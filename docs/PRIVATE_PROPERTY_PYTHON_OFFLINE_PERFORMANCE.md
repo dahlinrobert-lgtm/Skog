@@ -1,3 +1,23 @@
+## 2026-12-14 – korrigerad serving RSS: manuell main-körning #3 verifierad
+
+[PR-run #1438](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49326600326) och [manuell main-run #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49327236243) completed successfully. Main-run: `workflow_dispatch`, branch `main`, commit `6be53010a472ff9b0068267c4dba9e42570a4737`. Testet använder Linux `/proc/self/status` (VmRSS/VmHWM) i readerprocessen och exkluderar separat föräldraprocess som bygger indexet.
+
+| Testvärde | 200 rader | 2 000 rader | 20 000 rader |
+| --- | ---: | ---: | ---: |
+| PR reader VmHWM max (MiB) | 28.699 | 33.727 | 80.574 |
+| Main reader VmHWM max (MiB) | 28.617 | 33.879 | 80.469 |
+| PR warm median (ms) | 0.721 | 7.345 | 93.149 |
+| Main warm median (ms) | 1.209 | 11.111 | 144.037 |
+| Main warm p95 (ms) | 2.045 | 11.796 | 156.320 |
+| Main reader VmRSS före sökning (MiB) | 28.105 | 28.141 | 28.082 |
+| Main reader VmRSS efter första sökning (MiB) | 28.594 | 31.617 | 35.055 |
+
+Alla tre main-rapporter anger `denial_and_integrity_tests: passed`, `cache_enabled: false`, `customer_publication: false`. Peak är reproducerbar med ~0.2 MiB mellan PR/main, men tidsvariation är hög. 9 warm-anrop per storlek och endast två fabrikerade kommuner. VmHWM avser processens högsta residens inklusive interpreter/importer, **inte** Azure/container-gräns, autentiserad endpoint, concurrency, 50k–200k rader eller verkliga rättigheter. Dimensionering och runtimeval fortsatt öppna.
+
+**Nästa föreslagna gate (ej genomförd):** offline skalningsstudie med större syntetiska datamängder och tydligt begränsad runner-resursförbrukning, isolerad readerprocess, säkerhetskontroller och längre run-to-run-serie. Planera exakta storlekar utifrån risk för GitHub Actions resurskostnad, verifiera utan att ändra befintlig integritetsmodell. Ingen cache innan separat design- och säkerhetsgranskning.
+
+---
+
 ## 2026-12-14 – Serving-only PR #1437
 
 [PR CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175657762) success: 200/2000/20000 rows, first 1.687/13.074/138.404 ms, warm median 1.208/11.102/136.830 ms, p95 1.266/11.580/150.616 ms. All denial/integrity checks passed. ru_maxrss 30.324/35.824/92.039 MiB was unchanged before and after each reader workload; potential inherited pre-exec peak, not reliable isolated sizing. Pending correction uses Linux VmRSS (current) and VmHWM (peak) from /proc/self/status. No Azure sizing decision.
