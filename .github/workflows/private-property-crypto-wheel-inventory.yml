@@ -1,0 +1,40 @@
+name: Private property crypto wheel inventory
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/private-property-crypto-wheel-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download exact binary dependencies
+        run: |
+          python -m pip download --only-binary=:all: --no-deps --dest wheels cryptography==46.0.5 cffi==2.1.1 pycparser==3.12
+      - name: Inventory and offline installation
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          files = sorted(Path("wheels").glob("*.whl"))
+          assert len(files) == 3
+          lines = []
+          for p in files:
+              name, version, *_ = p.name.split("-")
+              digest = hashlib.sha256(p.read_bytes()).hexdigest()
+              lines.append(f"{name}=={version} --hash=sha256:{digest}")
+              print(p.name, digest)
+          Path("candidate-lock.txt").write_text("\n".join(lines)+"\n")
+          PY
+          python -m venv proof
+          proof/bin/python -m pip install --no-index --find-links wheels --require-hashes -r candidate-lock.txt
+          proof/bin/python -m pip check
+          proof/bin/python -c 'from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey; k=Ed25519PrivateKey.generate(); k.public_key().verify(k.sign(b"proof"), b"proof")'
+          cat candidate-lock.txt
