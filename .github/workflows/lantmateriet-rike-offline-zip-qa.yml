@@ -1,0 +1,21 @@
+name: Lantmäteriet Rike offline ZIP GeoPackage schema tests
+on:
+  pull_request:
+    paths:
+      - scripts/validate_lantmateriet_rike_zip.py
+      - tests/test_validate_lantmateriet_rike_zip.py
+      - .github/workflows/lantmateriet-rike-offline-zip-qa.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run synthetic ZIP and GeoPackage safety tests only
+        run: python -m unittest discover -s tests -p 'test_validate_lantmateriet_rike_zip.py' -v
