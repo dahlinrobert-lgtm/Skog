@@ -1,3 +1,13 @@
+## 2026-12-14 – isolerad SQLite-jämförelse staged efter verifierad #1446
+
+PR [#1446](https://github.com/dahlinrobert-lgtm/Skog/pull/1446) verifierat mergad på main (`ff1e9b71f5449333ce682579199a9f55eefbc3e8`). Main-profil #9 (200k syntetiska rader) redovisar 548.363 MiB VmHWM och 1442.609 ms i JSON-dekodning plus bound-validation vid första sökningen. Nya experimentbranchen `test/property-sqlite-selective-offline-20261214` introducerar ett separat, create-only SQLite-projektionsformat med selektivt uppslag och ett helt separat CI-workflow. **Befintlig `SyntheticIndexStore` och privat API förblir helt orörda.** Två syntetiska kommuner och avgränsade 200/2000/20000 rader, isolerad readerprocess, ingen cache, Azure, nätverksåtkomst eller verklig fastighetsdata.
+
+**Säkerhetsavgränsning:** Jämförelsevägen anropar avsiktligt originalets `current()` och verifierar därmed full JSON, aktiv pointer, manifest, release/census/provenance *före* selektiv SQLite-fråga. Dessutom kontrolleras SQLite-sidecars SHA256, SQLite integrity_check, rad- och paket-census och ursprungsproveniens; nekad offlinekapabilitet testas före originalets indexläsning. Isolerad testsamling omfattar korrupt katalog och manifest, manipulerad SQLite, saknad projektion, omräknad SQLite-hash med saknad rad, ofullständig release och jämförelse av tvärkommunreferens, olösta träffar, negativ träff och ej tillgänglig kommun. **CI och utfall har ännu inte verifierats.** En separat sidecar-hash är inte självständig autentiserad datakällesäkring. Lösningen är därför *inte* ett godkänt indexbyte, inte bevis för lägre RSS och inte ett produktions- eller behörighetsbeslut.
+
+**Nästa konkreta steg:** granska GitHub Actions och tester för nya PR:n; rätta eventuella fel och merga först efter grön CI. Därefter verifiera från main och utforma separat strömmande SHA256 + SQL-census-/provenancegrind utan full JSON-avkodning för en *rättvist mätbar* RSS-jämförelse. Skydd mot godtycklig omskrivning av både data och oautentiserad sidecar måste behandlas separat innan något alternativ kan väljas.
+
+---
+
 ## 2026-12-14 – syntetisk fasprofil replikerad från main (#9)
 
 [Main-run #9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49332776011) verifierades direkt mot GitHub-run och fullständig jobblogg: workflow_dispatch, main, SHA `989c3773c8eb9e95a28101dbed4041c258502840`, success. [PR #1444 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49331752940) hade också passerat. Sex isolerade storleksklasser, två syntetiska kommuner, nine warm, ingen cache, ingen kundpublicering, denial/integrity passed på samtliga.
