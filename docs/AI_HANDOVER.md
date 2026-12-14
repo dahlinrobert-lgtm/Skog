@@ -1,3 +1,7 @@
+## 2026-12-14 – 50k syntetisk serving-gate staged
+
+PR #1439 mergad (`d2b1b4f3da9b4fd26d2aba0d9a15c1840a19b7da`), customer-ui-tests success. Ny separat PR utökar befintlig isolerad readerstudie med 25000 rader per kommun (50000 totalt), behåller 200/2000/20000 som jämförelse och kräver en kandidat även vid warm-anrop. Samma två kommuner, VmRSS/VmHWM, 120 s reader-timeout och 12 min job-timeout, inga ändrade integritetsgrindar. CI ej verifierad. Nästa: granska logg och minnesnivå innan 100k/200k eller fler kommuner. Ingen cache, Azure eller riktig data.
+
 ## 2026-12-14 – serving RSS-korrigering #1438 verifierad på main (#3)
 
 PR [#1438](https://github.com/dahlinrobert-lgtm/Skog/pull/1438) mergad (`6be53010a472ff9b0068267c4dba9e42570a4737`). [Manuell main-körning #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49327236243) success; Linux VmRSS/VmHWM från isolerad readerprocess: peak 28.617/33.879/80.469 MiB för 200/2000/20000 syntetiska rader, warm median 1.209/11.111/144.037 ms; denial/integrity passed utan cache. [PR-mätning](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49326600326) peak 28.699/33.727/80.574 MiB. [Mätprotokoll](PRIVATE_PROPERTY_PYTHON_OFFLINE_PERFORMANCE.md). Minnet stabilt mellan två körningar, svarstider varierar kraftigt. Inget Azure-runtime-/storleksbeslut.
