@@ -8530,3 +8530,13 @@ PR #1477 mergad; [CI 49395836273](https://github.com/dahlinrobert-lgtm/Skog/acti
 ## 2026-12-14 – #1479 mergad; syntetisk utgivarrotation staged
 
 #1479 head 5f06a200: endast UI workflow success synligt; PyPI/OSV/hashinstallation ej körverifierad. Ny administrativ issuer lifecycle i betrodd lokal ledger: atomisk rotation/revocation, permanent revoked-lista, strikt ny generation efter rotation, gamla läsare blockeras. Två integrationstestmetoder staged; CI återstår. Administratörens autentisering är extern förutsättning, inte implementerad; ingen privat nyckellagring, recovery efter total revocation, migration av äldre ledger eller skydd mot ledger rollback. Ingen Azure eller riktig data. Nästa: kör authenticated-pin workflow och verifiera audit, rotation och regression; därefter administrativ trust/recovery-design, asymmetriska krasch/manipulationstester och parallell belastning 1/2/4/8, låsoptimering och arkitekturbeslut.
+
+
+## 2026-12-14 – Återställ startbart authenticated-pin workflow (YAML-reparation)
+
+GitHub API visar `private-property-authenticated-pin.yml` som `active`, men upprepade workflow-runs på push (t.ex. 49398977082 och 49397800413) rapporterar `failure` med **noll jobb** och workflowets filväg som namn. Orsak reproducerad lokalt med PyYAML: två omarkerade YAML-skalärer med `--only-binary=:all: --require-hashes` tolkas som otillåtet kolon-mellanslag (`mapping values are not allowed here`). Raderna ersatta med `run: |` och namngivna steg utan ändring av pip-argument. Korrigerings-PR behöver CI-granskning och därefter merge innan manuell `workflow_dispatch` från main. PyPI/OSV/hashed-offline-installation och utgivarrotation från #1479/#1481 är **inte** körverifierade förrän jobb faktiskt har exekverats. Inga säkerhetsgrindar har kopplats bort; ingen Azure/produktionsdata ändrad. Nästa: verifiera fungerande PR-workflow, granska alla steg/OSV-resultat, merge, kör manuellt på main och dokumentera slutligt testresultat; fortsätt därefter med crash/parallel reader QA.
+
+
+## 2026-12-14 – #1483 OSV-stopp och uppgraderingskandidat
+
+Run 49399351107 (#24) startade proof-jobbet men OSV rapporterade 11 poster för cryptography 46.0.5 efter korrekt PyPI-hashmatch. GHSA-537c-gmf6-5ccf anger fix 48.0.1. Kandidat 51.0.1 med exakt cp311-abi3-manylinux_2_34_x86_64 wheel och SHA-256 från https://pypi.org/project/cryptography/51.0.1/ har lagts i lock och audit-filnamn. Övriga pins oförändrade. Kandidatens bytes, OSV-resultat, cffi-kompatibilitet och regression ännu ej körverifierade. Ingen dispens. Nästa: granska PR CI, inklusive alla tre OSV-svar, offlineinstallation, pip check och rotationstester; merge endast vid success, sedan manuell main-körning. Ingen Azure eller riktig data.
