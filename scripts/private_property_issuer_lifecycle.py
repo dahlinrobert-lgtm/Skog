@@ -30,6 +30,8 @@ def change_issuer(path, *, expected_current, replacement=None):
         db.execute("PRAGMA synchronous=FULL")
         db.execute("BEGIN IMMEDIATE")
         with db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='admin_state'").fetchone():
+                raise ValueError("signed administrative instruction required")
             if db.execute("SELECT fingerprint FROM issuer").fetchall() != [(old,)]:
                 raise ValueError("issuer mismatch")
             db.execute("CREATE TABLE IF NOT EXISTS revoked (fingerprint TEXT PRIMARY KEY)")

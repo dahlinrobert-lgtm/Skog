@@ -11,9 +11,14 @@ from scripts.private_property_ed25519_pin import verify
 import hashlib
 
 
-def provision(path, *, trusted_key):
+def provision(path, *, trusted_key, admin_key=None, ledger_id=None):
     if type(trusted_key) is not bytes or len(trusted_key) != 32:
         raise ValueError('public key')
+    if admin_key is not None or ledger_id is not None:
+        from scripts.private_property_admin_intent import digest
+        digest(ledger_id)
+        if type(admin_key) is not bytes or len(admin_key) != 32 or admin_key == trusted_key:
+            raise ValueError('separate admin key required')
     path = Path(path)
     with path.open("xb"):
         pass
@@ -26,6 +31,10 @@ def provision(path, *, trusted_key):
             db.execute('INSERT INTO rotation_floor VALUES (-1)')
             db.execute('CREATE TABLE issuer (fingerprint TEXT NOT NULL)')
             db.execute('INSERT INTO issuer VALUES (?)', (hashlib.sha256(trusted_key).hexdigest(),))
+            if admin_key is not None:
+                db.execute('CREATE TABLE admin_state (ledger_id TEXT NOT NULL, epoch INTEGER NOT NULL, fingerprint TEXT NOT NULL)')
+                db.execute('INSERT INTO admin_state VALUES (?,0,?)', (ledger_id, hashlib.sha256(admin_key).hexdigest()))
+                db.execute('CREATE TABLE revoked (fingerprint TEXT PRIMARY KEY)')
 
 
 def _commit(db):
