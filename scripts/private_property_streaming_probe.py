@@ -49,6 +49,15 @@ def search(store, designation, *, pin, authorized=False):
     if authorized is not True:
         return blocked
     try:
+        from scripts.private_property_search_index import normalize
+        from scripts.private_property_offline_api import MAX_CANDIDATES, MAX_REPRESENTATIONS
+        if type(store) is not SyntheticIndexStore or type(designation) is not dict or set(designation) != {"kommunkod","trakt","block","enhet"}:
+            return blocked
+        code, unit = designation["kommunkod"], designation["enhet"]
+        if type(code) is not str or len(code) != 4 or not code.isascii() or not code.isdigit() or type(unit) is not int or unit < 0:
+            return blocked
+        normalize(designation["trakt"])
+        normalize(designation["block"])
         # Pin is passed by trusted test harness, never loaded from mutable sidecar.
         if digest(store.root/"active.json") != pin[0]:
             raise ValueError("pointer mismatch")
@@ -77,8 +86,10 @@ def search(store, designation, *, pin, authorized=False):
             if (digest(path) != pin[3] or digest(store.root/"active.json") != pin[0]
                     or digest(folder/"manifest.json") != pin[1] or digest(folder/"catalog.json") != pin[2]):
                 raise ValueError("changed during read")
+            if (len(result["candidates"]) > MAX_CANDIDATES or len(result["unresolved_matching_features"]) > MAX_REPRESENTATIONS or sum(len(c["representations"]) for c in result["candidates"]) > MAX_REPRESENTATIONS):
+                return blocked
             return result
         finally:
             db.close()
-    except (ValueError, TypeError, KeyError, IndexError, OSError, sqlite3.Error):
+    except (ValueError, TypeError, KeyError, IndexError, OSError, UnicodeError, RecursionError, sqlite3.Error):
         return blocked
