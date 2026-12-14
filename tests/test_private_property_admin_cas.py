@@ -250,3 +250,103 @@ apply(sys.argv[1], json.loads(sys.argv[2]), trusted_admin=bytes.fromhex(sys.argv
         with self.assertRaises(ValueError):
             self.apply(intent)
         self.assertEqual(self.state(), before)
+
+    def test_revoke_first_cross_process_and_reader_timeout(self):
+        import json
+        import subprocess
+        import sys
+        from contextlib import closing
+        from unittest.mock import patch
+        from tests.test_private_property_versioned_index import VersionedIndexTests
+        from tests.test_private_property_reference_catalog import query
+        from scripts.private_property_streaming_probe import freeze
+        from scripts.private_property_sqlite_selective_probe import create_projection
+        from scripts.private_property_ed25519_reader import GenerationReader
+        fixture = VersionedIndexTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        fixture.publish()
+        create_projection(fixture.store)
+        pin = freeze(fixture.store)
+        envelope = sign_pin(pin, 2, private_key=self.old)
+        accept(self.path, envelope, trusted_key=public(self.old), expected_generation=2)
+        def reader():
+            result = GenerationReader(self.path, fixture.store, envelope,
+                                      trusted_key=public(self.old), expected_generation=2)
+            self.addCleanup(result.close)
+            return result
+        self.assertNotEqual(reader().search(query(), authorized=True)["status"], "blocked")
+        intent = self.signed(0, self.old, None, "revoke", 2)
+        child = """
+import json,sqlite3,sys
+from scripts.private_property_admin_cas import apply
+class Paused(sqlite3.Connection):
+    def __exit__(self, kind, value, tb):
+        if kind is None:
+            print("ready", flush=True)
+            if sys.stdin.readline().strip() != "commit":
+                raise RuntimeError("abort fixture")
+        return super().__exit__(kind,value,tb)
+original=sqlite3.connect
+def connect(*args, **kwargs):
+    kwargs["factory"]=Paused
+    return original(*args, **kwargs)
+sqlite3.connect=connect
+print(apply(sys.argv[1],json.loads(sys.argv[2]),trusted_admin=bytes.fromhex(sys.argv[3]),
+            ledger_id="a"*64),flush=True)
+"""
+        import queue
+        import threading
+        proc = subprocess.Popen([sys.executable, "-c", child, str(self.path),
+                                 json.dumps(intent), public(self.admin).hex()],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True)
+        lines = queue.Queue()
+        def collect():
+            for line in proc.stdout:
+                lines.put(line.strip())
+        thread = threading.Thread(target=collect, daemon=True)
+        thread.start()
+        original = sqlite3.connect
+        try:
+            self.assertEqual(lines.get(timeout=10), "ready")
+            with closing(original(self.path, timeout=0)) as probe:
+                with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                    probe.execute("BEGIN IMMEDIATE")
+            timed = reader()
+            def short_connect(*args, **kwargs):
+                kwargs["timeout"] = 0.05
+                return original(*args, **kwargs)
+            with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=short_connect):
+                with patch.object(timed.reader, "search", side_effect=AssertionError("lookup must not run")):
+                    self.assertEqual(timed.search(query(), authorized=True)["status"], "blocked")
+            proc.stdin.write("commit\n")
+            proc.stdin.flush()
+            self.assertEqual(lines.get(timeout=10), "1")
+            self.assertEqual(proc.wait(timeout=10), 0)
+            self.assertEqual(reader().search(query(), authorized=True)["status"], "blocked")
+            self.assertEqual(self.state()[1], [])
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+            proc.wait(timeout=10)
+            thread.join(timeout=5)
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                stream.close()
+
+    def test_admin_lock_timeout_does_not_consume_intent(self):
+        from contextlib import closing
+        from unittest.mock import patch
+        intent = self.signed(0, self.old, None, "revoke")
+        before = self.state()
+        original = sqlite3.connect
+        def short_connect(*args, **kwargs):
+            kwargs["timeout"] = 0.05
+            return original(*args, **kwargs)
+        with closing(original(self.path)) as holder:
+            holder.execute("BEGIN IMMEDIATE")
+            with patch("scripts.private_property_admin_cas.sqlite3.connect", side_effect=short_connect):
+                with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                    self.apply(intent)
+        self.assertEqual(self.state(), before)
+        self.assertEqual(self.apply(intent), 1)
