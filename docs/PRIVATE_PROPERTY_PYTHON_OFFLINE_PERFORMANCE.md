@@ -1,3 +1,17 @@
+## 2026-12-14 – verifierat SQLite-experiment #1447 från GitHub Actions
+
+PR [#1447](https://github.com/dahlinrobert-lgtm/Skog/pull/1447) mergad i main med SHA `0ec47b67dc1528fc7107315b85b3743f15aa9e09`. [SQLite CI-run 49335331151](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49335331151) `completed/success` på PR-head `a50a675a940557833dca08ee11c88067615d8a6d`: 24 registrerade unittest-fall OK, tre separata readerprocesser, tre identiska *frågedefinitioner* per metod och storlek (en träff, en negativ, en okänd kommun), 3/3 parity per storlek och `denial_and_integrity_tests=passed` på samtliga. Den tillagda testsviten täcker också manipulerad katalog/manifest, saknad/modifierad SQLite, rehashad SQLite med saknad rad, partial package/release, obehörig åtkomst före läsning och olösta/tvärkommunala representationer.
+
+| Syntetiska rader | JSON median ms | SQLite median ms | Delad reader VmHWM MiB |
+| ---: | ---: | ---: | ---: |
+| 200 | 0.713 | 1.948 | 29.355 |
+| 2 000 | 6.666 | 17.148 | 34.477 |
+| 20 000 | 93.394 | 200.362 | 81.422 |
+
+**Metodgräns:** medianerna omfattar tre olika sökfall, inte upprepade identiska operationer; minnestoppen är gemensam för båda metoderna. SQLite-vägen går fortfarande igenom `SyntheticIndexStore.current()` och läser/avkodar full JSON, plus validerar SQLite-seal/checksum/integrity/census/provenance. Resultatet visar en korrekthetspilot inom syntetiska prov, **ingen** minnesvinst, hastighetsvinst eller produktionssäker SQL-design. SHA256-sidecar saknar separat autentiserad trust root. Ingen riktig fastighetsdata, kundpublicering, cache eller Azure-resurs. Nästa test kräver separat kontrollerad strömmande referensverifiering och metodspecifik RSS innan val av alternativ.
+
+---
+
 ## 2026-12-14 – staged SQLite selektiv jämförelse efter main-fasprofil #9
 
 Baseline: 200000 syntetiska rader, peak VmHWM 548.363 MiB, JSON-dekodning 906.877 ms, bound-validering 535.732 ms, enligt verifierade main-run #9. Ny separat experimentbranch bygger en lokal SQLite-projektion från fullständigt verifierad JSON och använder SQL-index på kommun, trakt, block och enhet; utvidgar hittad referens till alla dess representationer. Endast 200/2000/20000 syntetiska rader ingår i denna första kontroll.
