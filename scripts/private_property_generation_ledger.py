@@ -1,0 +1,64 @@
+"""Synthetic durable generation ledger in a trusted local directory.
+
+Explicit provisioning only. Protects against replay of envelopes, not rollback
+or replacement of the trusted ledger itself. Admission is not activation.
+"""
+import json
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from scripts.private_property_authenticated_pin import verify
+
+
+def provision(path):
+    path = Path(path)
+    with path.open("xb"):
+        pass
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("PRAGMA synchronous=FULL")
+        with db:
+            db.execute("CREATE TABLE state (id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER NOT NULL, pin TEXT NOT NULL)")
+            db.execute("INSERT INTO state VALUES (1, 0, '')")
+
+
+def _commit(db):
+    db.commit()
+
+
+def accept(path, envelope, *, trusted_key, expected_generation):
+    # Expected generation remains independently supplied by the trusted caller.
+    pin = verify(envelope, trusted_key=trusted_key,
+                 expected_generation=expected_generation)
+    encoded = json.dumps(pin, separators=(",", ":"))
+    uri = Path(path).resolve().as_uri() + "?mode=rw"
+    with closing(sqlite3.connect(uri, uri=True, timeout=5)) as db:
+        db.execute("PRAGMA synchronous=FULL")
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            rows = db.execute("SELECT id,generation,pin FROM state").fetchall()
+            if len(rows) != 1 or rows[0][0] != 1:
+                raise ValueError("missing or invalid state")
+            _, generation, previous = rows[0]
+            if type(generation) is not int or not 0 <= generation < 2**63:
+                raise ValueError("invalid generation state")
+            if generation == 0:
+                if previous != "":
+                    raise ValueError("invalid initial state")
+            else:
+                from scripts.private_property_authenticated_pin import payload
+                if type(previous) is not str:
+                    raise ValueError("invalid stored pin")
+                payload(json.loads(previous), generation)
+            if expected_generation < generation:
+                raise ValueError("rollback")
+            if expected_generation == generation:
+                if previous != encoded:
+                    raise ValueError("generation conflict")
+            else:
+                db.execute("UPDATE state SET generation=?,pin=? WHERE id=1",
+                           (expected_generation, encoded))
+            _commit(db)
+        except BaseException:
+            db.rollback()
+            raise
+    return pin
