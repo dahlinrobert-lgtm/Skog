@@ -1,0 +1,16 @@
+name: Satmosaik offline QA
+on:
+  pull_request:
+    paths:
+      - 'scripts/*satmosaik*.py'
+      - 'tests/*satmosaik*.py'
+      - '.github/workflows/satmosaik-offline-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p 'test_*satmosaik*.py' -v
