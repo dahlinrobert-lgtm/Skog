@@ -1,3 +1,11 @@
+## 2026-12-14 – staged SQLite selektiv jämförelse efter main-fasprofil #9
+
+Baseline: 200000 syntetiska rader, peak VmHWM 548.363 MiB, JSON-dekodning 906.877 ms, bound-validering 535.732 ms, enligt verifierade main-run #9. Ny separat experimentbranch bygger en lokal SQLite-projektion från fullständigt verifierad JSON och använder SQL-index på kommun, trakt, block och enhet; utvidgar hittad referens till alla dess representationer. Endast 200/2000/20000 syntetiska rader ingår i denna första kontroll.
+
+Jämförelsen bevarar just nu **alla** originalgrindar genom att läsa/avkoda/validera original-JSON vid *varje* SQLite-fråga, och verifierar dessutom projektionens SHA256, SQLite-integritet, rad-census och proveniens. Detta är ett säkert utgångsläge för funktionell paritet, **inte** en mätning av en minnesoptimerad ersättare. En oautentiserad lokal seal får inte anses vara en ny trusted root. Tider/RSS är enbart diagnostiska, inte jämförbara som en arkitekturförbättring. GitHub Actions-regressioner och skalprover har staged kod; **inga verifierade CI-resultat ännu**. Ingen ändring av befintlig sökväg, cache, Azure eller riktiga data. Nästa: verifiera tester/CI, därefter designa en fristående säkerhetsgranskad strömmande verifieringsväg om resultaten motiverar det.
+
+---
+
 ## 2026-12-14 – syntetisk fasprofil replikerad från main (#9)
 
 [Main-run #9](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49332776011) verifierades direkt mot GitHub-run och fullständig jobblogg: workflow_dispatch, main, SHA `989c3773c8eb9e95a28101dbed4041c258502840`, success. [PR #1444 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49331752940) hade också passerat. Sex isolerade storleksklasser, två syntetiska kommuner, nine warm, ingen cache, ingen kundpublicering, denial/integrity passed på samtliga.
