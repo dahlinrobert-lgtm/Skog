@@ -36,3 +36,54 @@ class StreamingTests(unittest.TestCase):
                 self.assertEqual(search(self.store,query(),pin=self.pin,authorized=True)["status"],"blocked")
             finally:
                 p.write_bytes(raw)
+
+    def test_invalid_designation_before_io(self):
+        for q in (None, {}, dict(query(), enhet=True), dict(query(), enhet=-1),
+                  dict(query(), kommunkod="abcd"), dict(query(), extra=True)):
+            with patch("scripts.private_property_streaming_probe.digest", side_effect=AssertionError("read")):
+                self.assertEqual(search(self.store,q,pin=self.pin,authorized=True)["status"],"blocked")
+
+    def test_non_boolean_authorization(self):
+        for capability in (None, 1, "true", False):
+            with patch("scripts.private_property_streaming_probe.digest", side_effect=AssertionError("read")):
+                self.assertEqual(search(self.store,query(),pin=self.pin,authorized=capability)["status"],"blocked")
+
+    def test_deleted_row_and_resealed_sidecar(self):
+        import sqlite3, json
+        from scripts.private_property_streaming_probe import digest
+        with sqlite3.connect(self.path) as db:
+            db.execute("DELETE FROM entries WHERE ordinal=0")
+        seal = self.path.parent/"experimental-selective.seal.json"
+        value = json.loads(seal.read_bytes())
+        value["sqlite_sha256"] = digest(self.path)
+        seal.write_text(json.dumps(value))
+        self.assertEqual(search(self.store,query(),pin=self.pin,authorized=True)["status"],"blocked")
+        with self.assertRaises(ValueError):
+            freeze(self.store)
+
+    def test_same_count_payload_tamper(self):
+        import sqlite3
+        with sqlite3.connect(self.path) as db:
+            db.execute("UPDATE entries SET payload='{}' WHERE ordinal=0")
+        self.assertEqual(search(self.store,query(),pin=self.pin,authorized=True)["status"],"blocked")
+        with self.assertRaises(ValueError):
+            freeze(self.store)
+
+    def test_cross_municipality_expansion(self):
+        result = search(self.store,query(),pin=self.pin,authorized=True)
+        self.assertEqual(result["status"],"ambiguous")
+        self.assertEqual(len(result["candidates"][0]["representations"]),2)
+
+    def test_result_limit(self):
+        with patch("scripts.private_property_offline_api.MAX_REPRESENTATIONS",1):
+            self.assertEqual(search(self.store,query(),pin=self.pin,authorized=True)["status"],"blocked")
+
+    def test_change_during_lookup(self):
+        from scripts.private_property_sqlite_selective_probe import selective_lookup
+        def changed(*args):
+            result = selective_lookup(*args)
+            p = self.path.parent/"catalog.json"
+            p.write_bytes(p.read_bytes()+b" ")
+            return result
+        with patch("scripts.private_property_streaming_probe.selective_lookup",side_effect=changed):
+            self.assertEqual(search(self.store,query(),pin=self.pin,authorized=True)["status"],"blocked")
