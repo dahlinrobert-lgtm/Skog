@@ -45,6 +45,7 @@ class Ed25519CrashBoundaryTests(unittest.TestCase):
         child = """
 import os,sys
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from scripts import private_property_ed25519_ledger as ledger
 from scripts.private_property_ed25519_pin import issue
 def die(db): os._exit(73)
@@ -52,7 +53,7 @@ ledger._commit=die
 key=Ed25519PrivateKey.from_private_bytes(bytes.fromhex(sys.argv[2]))
 pin=('a'*64,'b'*64,'c'*64,'d'*64,'v2')
 ledger.accept(sys.argv[1],issue(pin,3,private_key=key),
-              trusted_key=key.public_key().public_bytes_raw(),expected_generation=3)
+              trusted_key=key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw),expected_generation=3)
 """
         from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, NoEncryption
         seed = self.key.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption()).hex()
@@ -64,6 +65,7 @@ ledger.accept(sys.argv[1],issue(pin,3,private_key=key),
         child = """
 import os,sys
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from scripts import private_property_ed25519_ledger as ledger
 from scripts.private_property_ed25519_pin import issue
 def die(db): db.commit(); os._exit(73)
@@ -71,7 +73,7 @@ ledger._commit=die
 key=Ed25519PrivateKey.from_private_bytes(bytes.fromhex(sys.argv[2]))
 pin=('a'*64,'b'*64,'c'*64,'d'*64,'v2')
 ledger.accept(sys.argv[1],issue(pin,3,private_key=key),
-              trusted_key=key.public_key().public_bytes_raw(),expected_generation=3)
+              trusted_key=key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw),expected_generation=3)
 """
         from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, NoEncryption
         seed = self.key.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption()).hex()
