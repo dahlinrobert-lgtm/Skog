@@ -1,0 +1,23 @@
+name: Private property SQLite selective synthetic comparison
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_sqlite_selective_probe.py'
+      - 'tests/test_private_property_sqlite_selective_probe.py'
+      - '.github/workflows/private-property-sqlite-selective.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sqlite-selective-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run isolated projection safety regression
+        run: python -m unittest -v tests.test_private_property_sqlite_selective_probe
+      - name: Compare bounded isolated readers (no Azure or real data)
+        run: python -m scripts.private_property_sqlite_selective_probe
