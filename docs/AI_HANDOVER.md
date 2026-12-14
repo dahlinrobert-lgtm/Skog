@@ -1,3 +1,7 @@
+## 2026-12-14 – Serving #1437 verifierad; RSS-mätmetod behöver korrigeras
+
+PR #1437 mergad (`a5604c9908ae76c3e6d3d5c4998514b44b15c8c0`), tre CI success. [Serving PR-run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175657762) visar 200/2000/20000 rader, warm median 1.208/11.102/136.830 ms, alla denial/integrity passed. Rapporterad ru_maxrss 30.324/35.824/92.039 MiB identisk före/efter sökning i respektive process; möjlig ärvd pre-exec high-water mark, inte bevisad serving-only RSS. Ny separat PR ersätter mätningen med Linux /proc/self/status VmRSS och VmHWM. CI ej verifierad. Nästa: verifiera ny CI och manuell main-körning innan dimensionering; inga Azure-resurser, cache eller riktiga data.
+
 ## 2026-12-13 – Syntetisk serving-baslinje: main-körning #2 verifierad
 
 PR #1436 mergad (`e2db0ea7bbaeefd7e3a466e688cbb1c6a8e5e8dc`), [scaled main workflow #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175440139) success på `main`: 200/2000/20000 rader, warm median 1.190/11.015/133.224 ms; peak RSS 30.629/34.852/91.656 MiB; `safety_checks: passed`. [PR-run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175098341) success med 0.758/7.593/90.553 ms warm och 30.902/34.992/92.004 MiB RSS. [Detaljer](PRIVATE_PROPERTY_PYTHON_OFFLINE_PERFORMANCE.md). RSS inkluderar uppbyggnad i samma process, inte serving-only; runner-varianser stora och ingen Azure-förutsägelse.
