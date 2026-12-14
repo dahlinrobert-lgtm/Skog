@@ -1,3 +1,24 @@
+## 2026-12-14 – 200k syntetisk serving-baslinje verifierad på main (#7)
+
+[PR #1442](https://github.com/dahlinrobert-lgtm/Skog/pull/1442) mergad (`7d1fecc585ff2d958fdb1f864b8b92af2e4d64aa`), alla tre CI-checks `success`; [PR serving-run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49329838263) och [manuell main-run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49330540365) båda `success`. Main-run `workflow_dispatch` på `main`, exakt commit `7d1fecc585ff2d958fdb1f864b8b92af2e4d64aa`. Varje storlek kör isolerad Linux-reader, 2 syntetiska kommuner, 9 warm-anrop, ingen cache, ingen kundpublicering. Alla `denial_and_integrity_tests: passed`.
+
+| Totalt antal syntetiska rader | Peak VmHWM PR (MiB) | Peak VmHWM main (MiB) | Warm median main (ms) | Warm p95 main (ms) |
+| ---: | ---: | ---: | ---: | ---: |
+| 200 | 28.633 | 28.578 | 1.194 | 1.249 |
+| 2 000 | 33.688 | 33.816 | 11.414 | 12.184 |
+| 20 000 | 80.457 | 80.355 | 143.664 | 155.538 |
+| 50 000 | 161.422 | 161.648 | 416.049 | 437.390 |
+| 100 000 | 291.016 | 290.738 | 867.477 | 891.400 |
+| 200 000 | 553.234 | 553.191 | 1723.214 | 1774.308 |
+
+Vid 200k var `reader_start_rss_mib=28.004`, `reader_after_first_rss_mib=54.418` och `reader_after_first_hwm_mib=544.137`. VmHWM visar en **tillfällig peak** som överstiger 512 MiB även i en ensam syntetisk reader; en värdtjänsts minnesgräns, fler samtidiga användare, autentisering, verklig datadistribution och kommersiell licens/visningsrätt är **inte** testade eller godkända. Att PR/main peak bara skiljer 0.043 MiB stöder repeterbarhet för samma testform, inte generaliserbarhet till produktion.
+
+Kodgranskning av `SyntheticIndexStore.current()` i `scripts/private_property_versioned_index.py` visar att varje `search_current()` läser hela katalogfilen med `read_bytes`, verifierar SHA-256, JSON-dekodar och kontrollerar alla referensers census och provenance före `lookup_catalog`. Detta är verifierad kodmekanik; exakt bidrag från varje del till minnestoppen är **ännu inte uppmätt**. Ingen ändring av säkerhet, originaldata eller cache rekommenderas utan isolerad metodjämförelse och fail-closed regression.
+
+**Nästa föreslagna arbetssteg (inte utfört):** begränsad syntetisk diagnostik av minnesallokeringarnas faser vid t.ex. 20k/100k/200k med samma kontrollväg, samt separat flerkommun- och samtidighetsstudie. Utred endast säkra optimeringsalternativ efter mätning, med explicita checksumme- och omfattningsgrindar. Ingen Azure-resurs, riktig fastighetsdata, produktionsserving eller cache ändrad.
+
+---
+
 ## 2026-12-14 – 100k PR #1441 verifierad
 
 [CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49328666818) success. Två syntetiska kommuner, 9 warm-anrop, ingen cache. Peak VmHWM 28.625/33.820/80.465/161.496/290.645 MiB för 200/2000/20000/50000/100000 rader; warm median 0.737/6.495/95.838/295.680/671.809 ms, p95 1.191/11.152/105.791/327.382/709.309 ms. Alla denial/integrity passed. 100k start RSS 28.027 MiB, efter första 42.625 MiB. PR-resultat, inte manuell main-replikation eller Azure-minnesgräns. Nästa staged test 200k, CI ej verifierad.
