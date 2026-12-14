@@ -96,3 +96,35 @@ class IntegratedEd25519Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.accept((*self.pin[:4], "other"), 3)
         self.assertEqual(self.accept(self.pin, 3), self.pin)
+
+    def test_rotation_and_revocation(self):
+        from scripts.private_property_issuer_lifecycle import change_issuer
+        old = self.reader(self.pin, 2)
+        self.assertNotEqual(old.search(query(), authorized=True)["status"], "blocked")
+        other = Ed25519PrivateKey.generate()
+        public = other.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        change_issuer(self.path, expected_current=self.key, replacement=public)
+        self.assertEqual(old.search(query(), authorized=True)["status"], "blocked")
+        with self.assertRaises(ValueError):
+            self.accept(self.pin, 3)
+        with self.assertRaises(ValueError):
+            accept(self.path, issue(self.pin, 2, private_key=other),
+                   trusted_key=public, expected_generation=2)
+        with self.assertRaises(ValueError):
+            change_issuer(self.path, expected_current=public, replacement=self.key)
+        envelope = issue(self.pin, 3, private_key=other)
+        accept(self.path, envelope, trusted_key=public, expected_generation=3)
+        reader = GenerationReader(self.path, self.store, envelope,
+                                  trusted_key=public, expected_generation=3)
+        self.addCleanup(reader.close)
+        self.assertNotEqual(reader.search(query(), authorized=True)["status"], "blocked")
+        change_issuer(self.path, expected_current=public)
+        self.assertEqual(reader.search(query(), authorized=True)["status"], "blocked")
+        with self.assertRaises(ValueError):
+            accept(self.path, envelope, trusted_key=public, expected_generation=3)
+
+    def test_rotation_wrong_current_preserves_state(self):
+        from scripts.private_property_issuer_lifecycle import change_issuer
+        with self.assertRaises(ValueError):
+            change_issuer(self.path, expected_current=b"Z"*32)
+        self.assertEqual(self.accept(self.pin, 2), self.pin)
