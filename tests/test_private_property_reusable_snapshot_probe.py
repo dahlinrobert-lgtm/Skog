@@ -136,3 +136,62 @@ class ReusableTests(unittest.TestCase):
         p.write_bytes(p.read_bytes() + b" ")
         self.assertEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
         self.assertIsNone(self.reader._custody)
+
+    def test_mixed_municipal_concurrent_parity(self):
+        cases = [(query(code="2580"), True), (query(code="2582"), True),
+                 (query(code="2580", tract="ABSENT"), True),
+                 (query(code="2582", tract="ABSENT"), True),
+                 (query(code="9999"), True), (query(code="2582"), False)]
+        expected = [search(self.store, q, pin=self.pin, authorized=a) for q,a in cases]
+        self.assertEqual(expected[0]["status"], "ambiguous")
+        self.assertEqual(expected[1]["status"], "ambiguous")
+        for workers in (1, 2, 4, 8):
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                results = list(pool.map(lambda qa: self.reader.search(
+                    qa[0], authorized=qa[1]), cases * 4))
+            self.assertEqual(results, expected * 4)
+
+    def test_independent_readers_have_distinct_custody(self):
+        from pathlib import Path
+        readers = [ReusableSnapshot(self.store, self.pin) for _ in range(4)]
+        for reader in readers:
+            self.addCleanup(reader.close)
+        expected = search(self.store, query(), pin=self.pin, authorized=True)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            self.assertEqual(list(pool.map(lambda r: r.search(query(), authorized=True),
+                                           readers)), [expected] * 4)
+        paths = [Path(r._custody.name) for r in readers]
+        self.assertEqual(len(set(paths)), 4)
+        readers[0].close()
+        self.assertFalse(paths[0].exists())
+        for r,p in zip(readers[1:], paths[1:]):
+            self.assertTrue(p.exists())
+            self.assertEqual(r.search(query(), authorized=True), expected)
+
+    def test_queued_requests_block_after_version_switch(self):
+        from threading import Event
+        from scripts.private_property_sqlite_selective_probe import selective_lookup
+        entered, release = Event(), Event()
+        self.assertNotEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
+        def paused(*args):
+            result = selective_lookup(*args)
+            entered.set()
+            if not release.wait(5):
+                raise AssertionError("test synchronization timeout")
+            return result
+        with patch("scripts.private_property_reusable_snapshot_probe.selective_lookup",
+                   side_effect=paused):
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                first = pool.submit(self.reader.search, query(), authorized=True)
+                try:
+                    self.assertTrue(entered.wait(5))
+                    queued = [pool.submit(self.reader.search, query(code="2582"),
+                                          authorized=True) for _ in range(3)]
+                    self.fixture.publish("v2")
+                finally:
+                    release.set()
+                for future in [first] + queued:
+                    result = future.result(timeout=5)
+                    self.assertEqual(result["status"], "blocked")
+                    self.assertEqual(result["candidates"], [])
+        self.assertIsNone(self.reader._custody)
