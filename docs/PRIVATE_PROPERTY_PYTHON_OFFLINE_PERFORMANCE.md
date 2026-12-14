@@ -1,3 +1,7 @@
+## 2026-12-14 – Serving-only PR #1437
+
+[PR CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175657762) success: 200/2000/20000 rows, first 1.687/13.074/138.404 ms, warm median 1.208/11.102/136.830 ms, p95 1.266/11.580/150.616 ms. All denial/integrity checks passed. ru_maxrss 30.324/35.824/92.039 MiB was unchanged before and after each reader workload; potential inherited pre-exec peak, not reliable isolated sizing. Pending correction uses Linux VmRSS (current) and VmHWM (peak) from /proc/self/status. No Azure sizing decision.
+
 # Verifierad syntetisk Python-prestanda, 2026-12-13
 
 **Status:** PR [#1435](https://github.com/dahlinrobert-lgtm/Skog/pull/1435) och [#1436](https://github.com/dahlinrobert-lgtm/Skog/pull/1436) mergade. [PR-prov #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175098341) och [manuell main-prov #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49175440139) genomfördes framgångsrikt, den senare som `workflow_dispatch` på `main`, commit `e2db0ea7bbaeefd7e3a466e688cbb1c6a8e5e8dc`.

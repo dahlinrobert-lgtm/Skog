@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import resource
 import subprocess
 import sys
 import time
@@ -23,21 +22,32 @@ SIZES = (100, 1000, 10000)
 SAMPLES = 9
 
 
-def rss_mib():
-    # Linux ru_maxrss reports KiB.
-    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 3)
+def rss_mib(field="VmHWM"):
+    # /proc/self/status describes this Linux process's current mm, rather
+    # than getrusage's potentially inherited pre-exec high-water mark.
+    if field not in ("VmRSS", "VmHWM"):
+        raise ValueError("unsupported memory field")
+    for line in Path("/proc/self/status").read_text().splitlines():
+        if line.startswith(field + ":"):
+            parts = line.split()
+            if len(parts) != 3 or parts[2] != "kB":
+                raise ValueError("unexpected proc memory unit")
+            return round(int(parts[1]) / 1024, 3)
+    raise RuntimeError("missing proc memory field")
 
 
 def reader(root: Path, n: int):
     store = SyntheticIndexStore(root)
     designation = dict(query(), enhet=n - 1)
-    before = rss_mib()
+    before = rss_mib("VmRSS")
+    before_peak = rss_mib()
     start = time.perf_counter_ns()
     first = invoke(store, designation)
     first_ms = (time.perf_counter_ns() - start) / 1e6
     if first.get("status") != "candidate" or first.get("candidate_count") != 1:
         raise AssertionError("reader candidate mismatch")
-    after = rss_mib()
+    after = rss_mib("VmRSS")
+    after_peak = rss_mib()
     times = []
     for _ in range(SAMPLES):
         start = time.perf_counter_ns()
@@ -64,6 +74,9 @@ def reader(root: Path, n: int):
         "source_row_count": n * 2,
         "municipalities": 2,
         "reader_start_rss_mib": before,
+        "reader_start_hwm_mib": before_peak,
+        "reader_after_first_hwm_mib": after_peak,
+        "memory_source": "linux_proc_self_status",
         "reader_after_first_rss_mib": after,
         "reader_peak_rss_mib": rss_mib(),
         "reader_first_ms": round(first_ms, 3),
@@ -71,7 +84,7 @@ def reader(root: Path, n: int):
         "denial_and_integrity_tests": "passed",
         "customer_publication": False,
         "cache_enabled": False,
-        "note": "RSS includes Python interpreter, imports and loaded runtime but excludes index build in the reader process.",
+        "note": "VmRSS is current resident memory; VmHWM is process address-space peak since exec. Includes imports, excludes parent fixture build.",
     }
 
 
