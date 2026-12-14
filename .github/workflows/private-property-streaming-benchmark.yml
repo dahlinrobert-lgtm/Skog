@@ -17,4 +17,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest -v tests.test_private_property_streaming_probe
-      - run: python -m scripts.private_property_streaming_benchmark 25000
+      - run: python -m scripts.private_property_streaming_benchmark 50000
