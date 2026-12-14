@@ -61,6 +61,7 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
                     raise AssertionError("steady-state parity or timeout")
                 i += 1
             steady_waits = waits[:]
+            ready.put(True)
             if not committed.wait(90):
                 raise AssertionError("revoke timeout")
             for _ in range(5):
@@ -99,6 +100,10 @@ def trial(store, pin, cases, expected, count, seconds, path):
         start.set()
         time.sleep(seconds)
         stop.set()
+        window = time.monotonic()-t
+        for w in workers:
+            if ready.get(timeout=90) is not True:
+                raise AssertionError("drain")
         elapsed = time.monotonic()-t
         t = time.monotonic()
         if apply(path, intent, trusted_admin=admin_key, ledger_id=identity) != 1:
@@ -110,8 +115,8 @@ def trial(store, pin, cases, expected, count, seconds, path):
         waits = [v for d in data for v in d["waits"]]
         if not samples or sum(d["post_commit_blocked"] for d in data) != count*5:
             raise AssertionError("incomplete observations")
-        return dict(readers=count, window_s=elapsed, successful=len(samples),
-                    successful_per_window_s=len(samples)/elapsed,
+        return dict(readers=count, window_s=window, drained_elapsed_s=elapsed, successful=len(samples),
+                    successful_per_drained_s=len(samples)/elapsed,
                     p95_ms=p95(samples), lock_wait_p95_ms=p95(waits),
                     revoke_ms=revoke_ms, post_commit_blocked=count*5,
                     per_reader_successful=[len(d["times"]) for d in data],
