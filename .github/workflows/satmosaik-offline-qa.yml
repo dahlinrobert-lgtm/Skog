@@ -13,4 +13,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python3 -m pip install pyproj==3.7.2 shapely==2.1.2
       - run: python3 -m unittest discover -s tests -p 'test_*satmosaik*.py' -v
