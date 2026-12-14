@@ -1,3 +1,9 @@
+## 2026-12-14 – verifierad #1451 och isolerad 20k benchmark #1452
+
+#1451 CI [49338800475](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49338800475) verifierad 24/24 inklusive kopieringskorruption och WAL-isolering; tre övriga kontroller success. [#1452](https://github.com/dahlinrobert-lgtm/Skog/pull/1452) staged: 20 000 syntetiska rader, fyra separata readerprocesser JSON/SQLite/SQLite/JSON, nio frågor per process, exakt paritet för fyra kärnresultatfält, VmRSS/VmHWM, första och upprepad latens, katalog- och SQLite-bytes. Snapshotkopiering ingår, byggarminne exkluderas, OS-cache okontrollerad. Ingen full API-paritet eller produktionssäkerhet påstås. CI ej verifierad. Nästa: granska loggens faktiska mätvärden och paritet före 50k/100k/200k. Ingen Azure eller riktig data.
+
+---
+
 ## 2026-12-14 – verifierad #1450 och privat snapshot #1451
 
 #1450 CI [49338039807](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49338039807) verifierad 22/22 (10 streaming, 12 importerade); tre övriga kontroller success. [#1451](https://github.com/dahlinrobert-lgtm/Skog/pull/1451) staged: privat temporär SQLite-kopia med 64 KiB kopiering, verifiering av exakta kopierade bytes före read-only immutable öppning, verifiering av faktiskt lästa manifestbytes. Två nya tester för kopieringskorruption och käll-WAL. CI ej verifierad. Förutsätter betrodd reader och privat katalog; ingen garanti mot angripare med samma identitet. Extra disk-I/O måste ingå i benchmark. Nästa: verifiera CI och kör separat 20k syntetisk RSS/latens med samma frågor och full resultatparitet. Ingen Azure eller riktig data.
