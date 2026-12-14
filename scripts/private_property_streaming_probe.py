@@ -1,5 +1,7 @@
 """Synthetic-only streaming integrity experiment; external pin is not production attestation."""
 import hashlib
+import tempfile
+import shutil
 import json
 import sqlite3
 from pathlib import Path
@@ -64,12 +66,24 @@ def search(store, designation, *, pin, authorized=False):
         folder = store.root/"versions"/pin[4]
         if digest(folder/"manifest.json") != pin[1] or digest(folder/"catalog.json") != pin[2]:
             raise ValueError("original mismatch")
-        m = json.loads((folder/"manifest.json").read_bytes())
+        raw_manifest = (folder/"manifest.json").read_bytes()
+        if hashlib.sha256(raw_manifest).hexdigest() != pin[1]:
+            raise ValueError("manifest read mismatch")
+        m = json.loads(raw_manifest)
         path = folder/"experimental-selective.sqlite3"
         if digest(path) != pin[3]:
             raise ValueError("projection mismatch")
-        db = sqlite3.connect(path.resolve().as_uri()+"?mode=ro", uri=True)
+        # Private snapshot: hash the exact copied bytes before SQLite opens them.
+        # Assumes the reader process and its private directory are trusted.
+        custody = tempfile.TemporaryDirectory(prefix="synthetic-reader-")
+        db = None
         try:
+            snapshot = Path(custody.name)/"verified.sqlite3"
+            with path.open("rb") as source, snapshot.open("xb") as target:
+                shutil.copyfileobj(source, target, length=65536)
+            if digest(snapshot) != pin[3]:
+                raise ValueError("snapshot mismatch")
+            db = sqlite3.connect(snapshot.as_uri()+"?mode=ro&immutable=1", uri=True)
             db.execute("PRAGMA query_only=ON")
             if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 raise ValueError("integrity")
@@ -90,6 +104,8 @@ def search(store, designation, *, pin, authorized=False):
                 return blocked
             return result
         finally:
-            db.close()
+            if db is not None:
+                db.close()
+            custody.cleanup()
     except (ValueError, TypeError, KeyError, IndexError, OSError, UnicodeError, RecursionError, sqlite3.Error):
         return blocked

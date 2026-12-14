@@ -1,3 +1,9 @@
+## 2026-12-14 – verifierad #1450 och privat snapshot #1451
+
+#1450 CI [49338039807](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49338039807) verifierad 22/22 (10 streaming, 12 importerade); tre övriga kontroller success. [#1451](https://github.com/dahlinrobert-lgtm/Skog/pull/1451) staged: privat temporär SQLite-kopia med 64 KiB kopiering, verifiering av exakta kopierade bytes före read-only immutable öppning, verifiering av faktiskt lästa manifestbytes. Två nya tester för kopieringskorruption och käll-WAL. CI ej verifierad. Förutsätter betrodd reader och privat katalog; ingen garanti mot angripare med samma identitet. Extra disk-I/O måste ingå i benchmark. Nästa: verifiera CI och kör separat 20k syntetisk RSS/latens med samma frågor och full resultatparitet. Ingen Azure eller riktig data.
+
+---
+
 ## 2026-12-14 – verifierad #1449 och utökade negativa tester #1450
 
 PR #1449 CI [49336636082](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49336636082) verifierad: 15/15 tester (3 nya, 12 importerade). Övriga tre CI-kontroller success. [PR #1450](https://github.com/dahlinrobert-lgtm/Skog/pull/1450) utökar syntetisk input- och resultatgräns, nekad kapabilitet, borttagen rad med omskriven seal, ändrad payload, kommunöverskridande expansion och förändring under läsning. CI ännu ej verifierad. Full API-paritet och skydd mot aktiv samtidig angripare kvarstår; ingen produktionsautentisering. Nästa: verifiera #1450, avgränsa immutable custody och kör därefter separat 20k RSS/latens. Ingen Azure eller riktig data.
