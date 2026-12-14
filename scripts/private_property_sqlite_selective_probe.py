@@ -257,8 +257,9 @@ def parent():
         fixture.setUp()
         try:
             root = Path(fixture.temp.name)
-            municipal = MunicipalPublicationStore(root/"municipal")
-            national = NationalReleaseStore(root/"national",municipal)
+            # Keep the new scaled fixture separate from VersionedIndexTests.setUp().
+            municipal = MunicipalPublicationStore(root/"reader-municipal")
+            national = NationalReleaseStore(root/"reader-national",municipal)
             packages = {}
             for code in ("2580","2582"):
                 pkg = package([row(code=code,fid=i+1,
