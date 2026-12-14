@@ -128,3 +128,25 @@ class IntegratedEd25519Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             change_issuer(self.path, expected_current=b"Z"*32)
         self.assertEqual(self.accept(self.pin, 2), self.pin)
+
+    def test_rotation_revocation_fail_closed_after_reopen(self):
+        from scripts.private_property_issuer_lifecycle import change_issuer
+        other = Ed25519PrivateKey.generate()
+        public = other.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        old = self.reader(self.pin, 2)
+        change_issuer(self.path, expected_current=self.key, replacement=public)
+        self.assertEqual(old.search(query(), authorized=True)["status"], "blocked")
+        with self.assertRaises(ValueError):
+            accept(self.path, issue(self.pin, 2, private_key=other),
+                   trusted_key=public, expected_generation=2)
+        envelope = issue(self.pin, 3, private_key=other)
+        accept(self.path, envelope, trusted_key=public, expected_generation=3)
+        new_reader = GenerationReader(self.path, self.store, envelope,
+                                     trusted_key=public, expected_generation=3)
+        self.addCleanup(new_reader.close)
+        self.assertNotEqual(new_reader.search(query(), authorized=True)["status"], "blocked")
+        change_issuer(self.path, expected_current=public)
+        self.assertEqual(new_reader.search(query(), authorized=True)["status"], "blocked")
+        with self.assertRaises(ValueError):
+            change_issuer(self.path, expected_current=public, replacement=self.key)
+

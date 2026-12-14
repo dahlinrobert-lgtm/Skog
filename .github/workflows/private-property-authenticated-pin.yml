@@ -5,9 +5,12 @@ on:
       - 'requirements/private-property-crypto-linux-py312.txt'
       - 'scripts/audit_private_property_crypto_lock.py'
       - 'scripts/private_property_issuer_lifecycle.py'
+      - 'scripts/private_property_admin_intent.py'
+      - 'tests/test_private_property_admin_intent.py'
       - 'scripts/private_property_ed25519_ledger.py'
       - 'scripts/private_property_ed25519_reader.py'
       - 'tests/test_private_property_ed25519_integrated.py'
+      - 'tests/test_private_property_ed25519_crash.py'
       - 'scripts/private_property_ed25519_pin.py'
       - 'tests/test_private_property_ed25519_pin.py'
       - 'scripts/private_property_generation_reader.py'
@@ -37,4 +40,4 @@ jobs:
         run: |
           python -m pip install --no-index --find-links wheels --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt
       - run: python -m pip check
-      - run: python -m unittest -v tests.test_private_property_ed25519_integrated tests.test_private_property_ed25519_pin tests.test_private_property_generation_crash tests.test_private_property_generation_ledger tests.test_private_property_authenticated_pin tests.test_private_property_reusable_snapshot_probe tests.test_private_property_streaming_probe
+      - run: python -m unittest -v tests.test_private_property_admin_intent tests.test_private_property_ed25519_integrated tests.test_private_property_ed25519_crash tests.test_private_property_ed25519_pin tests.test_private_property_generation_crash tests.test_private_property_generation_ledger tests.test_private_property_authenticated_pin tests.test_private_property_reusable_snapshot_probe tests.test_private_property_streaming_probe
