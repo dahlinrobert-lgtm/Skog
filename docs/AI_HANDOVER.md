@@ -8545,3 +8545,8 @@ GitHub API visar `private-property-authenticated-pin.yml` som `active`, men uppr
 ## 2026-12-14 – #1483 OSV-stopp och uppgraderingskandidat
 
 Run 49399351107 (#24) startade proof-jobbet men OSV rapporterade 11 poster för cryptography 46.0.5 efter korrekt PyPI-hashmatch. GHSA-537c-gmf6-5ccf anger fix 48.0.1. Kandidat 51.0.1 med exakt cp311-abi3-manylinux_2_34_x86_64 wheel och SHA-256 från https://pypi.org/project/cryptography/51.0.1/ har lagts i lock och audit-filnamn. Övriga pins oförändrade. Kandidatens bytes, OSV-resultat, cffi-kompatibilitet och regression ännu ej körverifierade. Ingen dispens. Nästa: granska PR CI, inklusive alla tre OSV-svar, offlineinstallation, pip check och rotationstester; merge endast vid success, sedan manuell main-körning. Ingen Azure eller riktig data.
+
+
+## 2026-12-14 – #1485 mergad; kryptogrind och rotation verifierade i PR CI
+
+PR #1485 merge 02428265dcaaec690750768b77acbbc78010497d. [Run #36](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49400757247), job 152049587225, checkout 7910690 (syntetisk PR merge): PyPI exakt filnamn/hash och not-yanked för cryptography 51.0.1, cffi 2.1.1, pycparser 3.12; OSV noll returnerade fynd för alla tre. Hashlåst wheel-download, offlineinstallation, pip check OK; 125 testkörningar OK på 1.714 s, inklusive rotation/revocation och felaktig current issuer. UI CI 49400757214 success. Ingen garanti mot okända sårbarheter eller full native audit. Ingen main-run observerad på merge-SHA; manuell workflow_dispatch från main återstår (integrationen saknar dispatch). Därefter administrativ trust/recovery-design och integrerade asymmetriska processkrasch/manipulationstester, parallell läsning 1/2/4/8, låsoptimering och arkitekturbeslut. Ingen Azure eller riktig data.
