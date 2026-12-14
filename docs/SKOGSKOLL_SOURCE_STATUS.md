@@ -1,3 +1,9 @@
+## 2026-12-14 – Satellitdata 2.0: metadata mottagen, offlinevalidator staged
+
+Projektägaren har levererat Satmosaik_2_0.zip (450980 byte, SHA-256 `6e6928cf1d920e0c057f1f5383dd818d234fd280bce35a617a9fce940723755d`). Lokal inventering av originalet visar 22 årsvisa CSV-textfiler 2004–2025, 3747 rader, 16 kolumner, samt ett inre mosaik2025.zip med årsvisa filer. WKID saknas för 434 rader 2005–2006; 2004 anger EPSG:2400, senare år EPSG:3006. Ingen CRS- eller tidszonsgissning. Indexluckor rapporteras från 1 till max, inte som bevis för saknade pixlar.
+
+Ny offlinevalidator: `python scripts/validate_satmosaik_metadata.py /path/to/Satmosaik_2_0.zip`. Syntetiska tester: `python -m unittest discover -s tests -p test_validate_satmosaik_metadata.py`. Validatorn är staged, inte ännu körverifierad. Originalarkivet publiceras inte; metadataåterpubliceringens licensomfattning behöver kontrolleras. Nästa steg: kör tester och validator mot originalet, jämför rapport och dokumentera verifierat resultat innan datumtolkare. Ingen rasteråtkomst, Azure-write eller kundpublicering; separat pixelgodkännande kvarstår.
+
 ## 2026-12-14 – Satellitdata 2.0: CC0-besked och väntande datumindex
 
 Skogsstyrelsens kundtjänst uppger i mejl återgivet av projektägaren att datasetet är CC0-licensierat av Lantmäteriet. ImageYear/ProductionDate-tolkningen bekräftas; Mission är endast övergripande datakälla. År/index-till-datum-textfil utlovad men ej mottagen; framtida datumband övervägs utan fast tid. 2026 års mosaik väntas sannolikt först 2027. Se [besked, licensomfattning och nästa steg](SATELLITDATA_CC0_DATE_MAPPING_2026-12-14.md). Detta uppdaterar tidigare väntande licens- och semantikstatus, inte teknisk åtkomst. Nästa steg: invänta filen, bevara original och hash, validera schema, täckning och datumsemantik offline. Pixelpilot kräver fortsatt separat uttryckligt godkännande. Ingen rasterhämtning, Azure-write, produktion eller kundpublicering; Copernicus-spåret oförändrat.
