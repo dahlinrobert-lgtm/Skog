@@ -36,13 +36,68 @@ def rss_mib(field="VmHWM"):
     raise RuntimeError("missing proc memory field")
 
 
+def phase_profile(store, designation):
+    """Observe actual call boundaries without replacing validation semantics."""
+    from contextlib import ExitStack
+    from scripts import private_property_versioned_index as index
+
+    phases = []
+    original_read = Path.read_bytes
+    original_load = json.loads
+    original_digest = index._digest
+    original_validate = SyntheticIndexStore._validate_bound
+    original_lookup = index.lookup_catalog
+    catalog_path = store.root / "versions" / "v1" / "catalog.json"
+    catalog_size = catalog_path.stat().st_size
+
+    def measured(name, fn, *args, **kwargs):
+        before = rss_mib("VmRSS")
+        peak_before = rss_mib()
+        start = time.perf_counter_ns()
+        result = fn(*args, **kwargs)
+        elapsed = (time.perf_counter_ns() - start) / 1e6
+        phases.append({"phase": name, "elapsed_ms": round(elapsed, 3),
+                       "rss_before_mib": before, "rss_after_mib": rss_mib("VmRSS"),
+                       "hwm_before_mib": peak_before, "hwm_after_mib": rss_mib()})
+        return result
+
+    def read(path):
+        if path == catalog_path:
+            return measured("catalog_read", original_read, path)
+        return original_read(path)
+
+    def digest(raw):
+        if len(raw) == catalog_size:
+            return measured("catalog_sha256", original_digest, raw)
+        return original_digest(raw)
+
+    def loads(raw, *args, **kwargs):
+        if isinstance(raw, bytes) and len(raw) == catalog_size:
+            return measured("catalog_json_decode", original_load, raw, *args, **kwargs)
+        return original_load(raw, *args, **kwargs)
+
+    with ExitStack() as stack:
+        stack.enter_context(patch.object(Path, "read_bytes", read))
+        stack.enter_context(patch.object(index, "_digest", digest))
+        stack.enter_context(patch.object(json, "loads", loads))
+        stack.enter_context(patch.object(SyntheticIndexStore, "_validate_bound",
+            staticmethod(lambda *a, **kw: measured("bound_validation", original_validate, *a, **kw))))
+        stack.enter_context(patch.object(index, "lookup_catalog",
+            lambda *a, **kw: measured("lookup", original_lookup, *a, **kw)))
+        result = invoke(store, designation)
+    expected = ["catalog_read", "catalog_sha256", "catalog_json_decode", "bound_validation", "lookup"]
+    if [p["phase"] for p in phases] != expected:
+        raise AssertionError("unexpected phase sequence")
+    return result, phases
+
+
 def reader(root: Path, n: int):
     store = SyntheticIndexStore(root)
     designation = dict(query(), enhet=n - 1)
     before = rss_mib("VmRSS")
     before_peak = rss_mib()
     start = time.perf_counter_ns()
-    first = invoke(store, designation)
+    first, phases = phase_profile(store, designation)
     first_ms = (time.perf_counter_ns() - start) / 1e6
     if first.get("status") != "candidate" or first.get("candidate_count") != 1:
         raise AssertionError("reader candidate mismatch")
@@ -62,11 +117,14 @@ def reader(root: Path, n: int):
     with patch.object(SyntheticIndexStore, "search_current", side_effect=AssertionError("unauthorized read")):
         if invoke(store, designation, authorized=False).get("status") != "blocked":
             raise AssertionError("unauthorized request was not blocked")
-    # No caching permitted here. Mutating a fresh temporary index must
-    # fail closed even after all warm lookups completed.
+    # Simulate corrupt catalog bytes without modifying any file.
+    # The real checksum validation must still fail closed.
     catalog = root / "versions" / "v1" / "catalog.json"
-    catalog.write_bytes(b"{}")
-    corrupt = invoke(store, designation)
+    original_read = Path.read_bytes
+    def corrupt_read(path):
+        return b"{}" if path == catalog else original_read(path)
+    with patch.object(Path, "read_bytes", corrupt_read):
+        corrupt = invoke(store, designation)
     if corrupt.get("status") != "blocked" or corrupt.get("reason") != "index_integrity_unavailable":
         raise AssertionError("integrity check was bypassed")
     return {
@@ -80,6 +138,8 @@ def reader(root: Path, n: int):
         "reader_after_first_rss_mib": after,
         "reader_peak_rss_mib": rss_mib(),
         "reader_first_ms": round(first_ms, 3),
+        "first_search_phases": phases,
+        "first_search_instrumented": True,
         "reader_warm": summarized(times),
         "denial_and_integrity_tests": "passed",
         "customer_publication": False,
