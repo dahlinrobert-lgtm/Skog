@@ -6944,3 +6944,8 @@ PR [#1274](https://github.com/dahlinrobert-lgtm/Skog/pull/1274) är mergad. Sent
 Kandidaterna 2 m och 1 m hade valts ut från lokal areal-/formkalibrering och är ännu inte liveverifierade. PR-regressionstesterna passerade. Ingen geometri, item-ID, rå request-/response-body eller assetlänk sparas i rapporten. Inga assets, raster, quicklooks, pixlar, pagination, arkivändringar, Azure-writes eller kundpubliceringar ingår.
 
 Nästa steg är manuell dispatch av `.github/workflows/sentinel-stac-geographic-size-series.yml` från `main` med `confirm_metadata_only=true`, därefter granskning av positiv kontroll och samtliga GET/POST-resultat. Ofullständig positiv kontroll eller transportfel ska klassas som inkonklusivt, aldrig som frånvaro av Sentinel-täckning. Ingen produktionsmetod väljs innan liveevidensen har granskats.
+
+
+## 2026-12-14 – Offline datumtolkare staged
+
+Originalarkivet återinventerat lokalt: SHA-256 oförändrad, ZIP CRC OK, 22/22 årsvisa filer byteidentiska med inre arkivet. Ny `scripts/satmosaik_date_lookup.py` validerar oföränderliga arkivbytes före uppslag på (år, index), returnerar originalmetadata och arkivhash, okända index utan datum, ingen tidszons- eller pixelproveniensinferens. Sex syntetiska testfall tillagda. Körverifiering av exakt GitHub-kod och tester återstår. Nästa steg: kör `python -m unittest discover -s tests -p 'test_*satmosaik*.py'` samt privat originaltest; därefter geografisk QA utan CRS-gissning. Pixelpilot separat godkännande. Ingen rasterhämtning eller Azure-write.
