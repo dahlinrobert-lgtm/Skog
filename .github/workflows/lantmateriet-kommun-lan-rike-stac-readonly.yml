@@ -1,0 +1,24 @@
+name: Lantmäteriet Kommun Län Rike STAC read-only inventory
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lantmateriet-kommun-lan-rike-stac-readonly
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Synthetic safety regression
+        run: python -m unittest discover -s tests -p 'test_lantmateriet_kommun_lan_rike_inventory.py' -v
+      - name: Authenticated collection and item metadata only
+        env:
+          LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
+          LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
+        run: python -m scripts.lantmateriet_kommun_lan_rike_inventory
