@@ -1,3 +1,7 @@
+## 2026-12-14 – syntetisk fasmätning staged
+
+PR #1443 mergad (`26dc2bd6e14f966d601a0a3a01daa69da2e860d2`), customer-ui-tests success. Ny separat PR instrumenterar första faktiska sökningen i befintlig isolerad reader: katalogläsning, SHA-256, JSON-dekodning, bound validation, lookup; VmRSS/VmHWM före/efter och faslatens. Kräver exakt fasordning, delegerar till originalfunktioner, warm-anrop fortsatt oinstrumenterade. Första sökningens total inkluderar mät-overhead; HWM är kumulativ, inte separat faspeak. Korruptionsprov simulerar felaktiga bytes utan filskrivning. Samma sex storlekar, inga ändringar i index-/API-implementation, cache eller Azure. CI ej verifierad. Nästa: granska fasloggar och säkerhetskontroller innan optimeringsbeslut.
+
 ## 2026-12-14 – 200k serving main #7 verifierad; fortsatt kapacitetsdiagnostik
 
 [PR #1442](https://github.com/dahlinrobert-lgtm/Skog/pull/1442) mergad (`7d1fecc585ff2d958fdb1f864b8b92af2e4d64aa`), tre PR-checks success. [Main-run #7](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49330540365) verifierad direkt i jobblogg (`workflow_dispatch`, `main`, samma commit): 200/2000/20000/50000/100000/200000 rader har peak VmHWM 28.578/33.816/80.355/161.648/290.738/553.191 MiB och warm median 1.194/11.414/143.664/416.049/867.477/1723.214 ms. Alla denial/integrity passed, cache false, customer_publication false. 200k PR-peak 553.234 MiB; main 553.191 MiB. [Fullt protokoll](PRIVATE_PROPERTY_PYTHON_OFFLINE_PERFORMANCE.md).
