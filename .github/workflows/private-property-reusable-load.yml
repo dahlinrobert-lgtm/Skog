@@ -1,0 +1,21 @@
+name: Private property reusable load offline
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_reusable_load.py'
+      - '.github/workflows/private-property-reusable-load.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v tests.test_private_property_reusable_snapshot_probe tests.test_private_property_streaming_probe
+      - run: python -m scripts.private_property_reusable_load 10000
+      - run: python -m scripts.private_property_reusable_load 100000
