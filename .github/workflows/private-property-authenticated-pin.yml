@@ -4,6 +4,7 @@ on:
     paths:
       - 'requirements/private-property-crypto-linux-py312.txt'
       - 'scripts/audit_private_property_crypto_lock.py'
+      - 'scripts/private_property_issuer_lifecycle.py'
       - 'scripts/private_property_ed25519_ledger.py'
       - 'scripts/private_property_ed25519_reader.py'
       - 'tests/test_private_property_ed25519_integrated.py'
