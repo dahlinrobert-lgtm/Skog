@@ -1,3 +1,9 @@
+## 2026-12-14 – verifierad 20k jämförelse #1452, 50k staged #1453
+
+[CI 49339474408](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49339474408) verifierad: 24/24 tester, fyra separata processer, nio frågor per process, fyra kärnresultatfält identiska. JSON peak MiB 80.773/80.840, SQLite 31.277/31.281 (medel -61.3%). Median ms JSON 93.882/94.082, SQLite 81.038/81.978 (medel -13.3%). Första ms JSON 101.029/101.654, SQLite 86.343/85.183. Katalog 9987110 bytes, SQLite 17326080 bytes (derivat utöver original). Snapshotkopiering ingår; byggare exkluderad, OS-cache okontrollerad, endast två processer per metod och nio frågor per process; P95 är max vid detta urval. Ingen full API-paritet eller produktionssäkerhet. [#1453](https://github.com/dahlinrobert-lgtm/Skog/pull/1453) utökar samma jämförelse till 50k, CI ej verifierad. Nästa: verifiera 50k före 100k och 200k. Ingen Azure eller riktig data.
+
+---
+
 ## 2026-12-14 – verifierad #1451 och isolerad 20k benchmark #1452
 
 #1451 CI [49338800475](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49338800475) verifierad 24/24 inklusive kopieringskorruption och WAL-isolering; tre övriga kontroller success. [#1452](https://github.com/dahlinrobert-lgtm/Skog/pull/1452) staged: 20 000 syntetiska rader, fyra separata readerprocesser JSON/SQLite/SQLite/JSON, nio frågor per process, exakt paritet för fyra kärnresultatfält, VmRSS/VmHWM, första och upprepad latens, katalog- och SQLite-bytes. Snapshotkopiering ingår, byggarminne exkluderas, OS-cache okontrollerad. Ingen full API-paritet eller produktionssäkerhet påstås. CI ej verifierad. Nästa: granska loggens faktiska mätvärden och paritet före 50k/100k/200k. Ingen Azure eller riktig data.
