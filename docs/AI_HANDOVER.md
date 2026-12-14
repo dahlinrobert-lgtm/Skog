@@ -1,3 +1,9 @@
+## 2026-12-14 – staged streaming SQLite trust boundary #1449
+
+[PR #1449](https://github.com/dahlinrobert-lgtm/Skog/pull/1449) stages a synthetic-only reader with 64 KiB streaming SHA256, an external in-memory fixture pin for pointer/manifest/catalog/database, exact logical projection comparison at build, SQL integrity/census/provenance and denial before IO. Existing search unchanged. CI not yet verified. Pin is not production authentication; concurrent hostile writers and full authorization contract parity are not proven. Next: verify CI, extend negative cases and immutable custody before isolated RSS/latency comparison. No Azure or real property data.
+
+---
+
 ## 2026-12-14 – SQLite-jämförelse #1447 mergad, PR-CI verifierad
 
 [PR #1447](https://github.com/dahlinrobert-lgtm/Skog/pull/1447) är verifierat **mergad** i main (merge SHA `0ec47b67dc1528fc7107315b85b3743f15aa9e09`, 2026-12-14 16:30:32 UTC). Fyra kontroller på PR-head `a50a675a940557833dca08ee11c88067615d8a6d` avslutades `completed/success`: [SQLite selective CI #49335331151](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49335331151), customer UI #49335331107, synthetic transport #49335331288, snapshot storage #49335331323. SQLite-jobbloggen bekräftar 24/24 registrerade unittest-fall OK (12 nya testmetoder samt 12 importerade befintliga) och tre separata readerprocesser med paritet för tre syntetiska frågefall per storlek, `denial_and_integrity_tests=passed`, `cache_enabled=false` och `customer_publication=false`.

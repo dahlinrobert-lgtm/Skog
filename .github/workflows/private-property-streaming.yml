@@ -1,0 +1,18 @@
+name: Private property streaming synthetic boundary
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_streaming_probe.py'
+      - 'tests/test_private_property_streaming_probe.py'
+      - '.github/workflows/private-property-streaming.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v tests.test_private_property_streaming_probe
