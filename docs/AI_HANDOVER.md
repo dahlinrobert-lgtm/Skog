@@ -1,3 +1,9 @@
+## 2026-12-14 – reusable snapshot #1459 verifierad; utökade versionsgrindar staged
+
+[#1459](https://github.com/dahlinrobert-lgtm/Skog/pull/1459) mergad e6d4ea7c5ba6c0466d90cd49e044fd40dfff7b6b. [CI 49376354600](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49376354600), job 151962711400, verifierad logg: 44/44 OK (32 unika testmetoder, 12 upprepade importerade regressioner), fyra PR-workflows success. Ny separat testbranch utökar med sex testmetoder: verklig v1→v2-publicering och ny pin, avbruten aktivering, versionsbyte under lookup, katalogändring under lookup, varm denial före IO, manifestmanipulation. Ingen readerkod ändrad; nya CI-resultat återstår. Boolesk fixture är inte verklig revocation, ingen garanti mot ABA eller fientlig samtidig skrivare. Nästa: verifiera nya CI och därefter separat kall/varm benchmark med oförändrade hashgrindar. Ingen Azure, riktig data eller produktionsintegration.
+
+---
+
 ## 2026-12-14 – återanvändbar privat SQLite-snapshot staged
 
 PR #1458 verifierat mergad (b2e138f18b565f4f533080087087b3a274efa67e). Separat testbranch inför syntetisk ReusableSnapshot: kopiera och kontrollera SQLite integrity/census/proveniens en gång, behåll fulla källhashar och snapshot-hash före/efter varje sökning, ny read-only connection per fråga, serialiserade samtidiga anrop och permanent stängning vid upptäckt integritetsfel. Åtta nya testmetoder för paritet, återanvändning, denial före IO, pointerändring, avbruten kopiering, manipulation, samtidiga anrop och stängning. CI ännu ej verifierad. Boolesk kapabilitet är endast fixture, inte verklig rättighetsåterkallelse; ingen garanti mot samma skrividentitet, ABA eller distribuerad samtidighet. Ingen produktionskod eller Azure ändrad. Nästa: verifiera CI, komplettera faktisk versionsväxling och förändring under lookup, därefter separat kall/varm prestandamätning. Ingen cache i produktion.

@@ -14,6 +14,7 @@ class ReusableTests(unittest.TestCase):
         f.setUp()
         self.addCleanup(f.doCleanups)
         f.publish()
+        self.fixture = f
         self.store = f.store
         self.path = create_projection(self.store)
         self.pin = freeze(self.store)
@@ -72,3 +73,66 @@ class ReusableTests(unittest.TestCase):
     def test_close_blocks(self):
         self.reader.close()
         self.assertEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
+
+    def test_real_version_switch(self):
+        expected = self.reader.search(query(), authorized=True)
+        self.assertNotEqual(expected["status"], "blocked")
+        self.fixture.publish("v2")
+        create_projection(self.store)
+        new_pin = freeze(self.store)
+        self.assertNotEqual(new_pin, self.pin)
+        self.assertEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
+        self.assertIsNone(self.reader._custody)
+        fresh = ReusableSnapshot(self.store, new_pin)
+        self.addCleanup(fresh.close)
+        self.assertEqual(fresh.search(query(), authorized=True), expected)
+
+    def test_failed_activation_preserves_reader(self):
+        expected = self.reader.search(query(), authorized=True)
+        self.assertNotEqual(expected["status"], "blocked")
+        with patch("scripts.private_property_versioned_index._activate",
+                   side_effect=OSError("interrupted activation")):
+            with self.assertRaises(OSError):
+                self.fixture.publish("v2")
+        self.assertEqual(self.reader.search(query(), authorized=True), expected)
+
+    def test_switch_during_lookup_discards_result(self):
+        from scripts.private_property_sqlite_selective_probe import selective_lookup
+        self.assertNotEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
+        def changed(*args):
+            result = selective_lookup(*args)
+            self.fixture.publish("v2")
+            return result
+        with patch("scripts.private_property_reusable_snapshot_probe.selective_lookup",
+                   side_effect=changed):
+            self.assertEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
+        self.assertIsNone(self.reader._custody)
+
+    def test_catalog_change_during_lookup(self):
+        from scripts.private_property_sqlite_selective_probe import selective_lookup
+        self.assertNotEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
+        def changed(*args):
+            result = selective_lookup(*args)
+            p = self.path.parent / "catalog.json"
+            p.write_bytes(p.read_bytes() + b" ")
+            return result
+        with patch("scripts.private_property_reusable_snapshot_probe.selective_lookup",
+                   side_effect=changed):
+            self.assertEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
+        self.assertIsNone(self.reader._custody)
+
+    def test_warm_denial_before_io(self):
+        expected = self.reader.search(query(), authorized=True)
+        self.assertNotEqual(expected["status"], "blocked")
+        with patch("scripts.private_property_reusable_snapshot_probe.digest",
+                   side_effect=AssertionError("unexpected read")), patch.object(
+                       self.reader, "_open", side_effect=AssertionError("unexpected open")):
+            self.assertEqual(self.reader.search(query(), authorized=False)["status"], "blocked")
+        self.assertEqual(self.reader.search(query(), authorized=True), expected)
+
+    def test_manifest_change_invalidates(self):
+        self.assertNotEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
+        p = self.path.parent / "manifest.json"
+        p.write_bytes(p.read_bytes() + b" ")
+        self.assertEqual(self.reader.search(query(), authorized=True)["status"], "blocked")
+        self.assertIsNone(self.reader._custody)
