@@ -1,15 +1,17 @@
 """Offline synthetic topology tests; no source files, requests or external data."""
 import hashlib
+import importlib.util
 import sqlite3
 import struct
 import tempfile
 import unittest
 from pathlib import Path
 
-from shapely.geometry import MultiPolygon, Polygon
-from shapely.wkb import dumps
-
-from scripts.lantmateriet_rike_topology_qa import audit_topology
+SHAPELY_AVAILABLE = importlib.util.find_spec("shapely") is not None
+if SHAPELY_AVAILABLE:
+    from shapely.geometry import MultiPolygon, Polygon
+    from shapely.wkb import dumps
+    from scripts.lantmateriet_rike_topology_qa import audit_topology
 
 
 def gpkg_blob(geom):
@@ -40,6 +42,7 @@ def make_fixture(path, *, rike_blob=None, mutate=None):
             mutate(db)
 
 
+@unittest.skipUnless(SHAPELY_AVAILABLE, "optional GEOS topology dependency not installed")
 class TopologyQATests(unittest.TestCase):
     def run_fixture(self, *, bad=None, mutate=None, expected=None):
         with tempfile.TemporaryDirectory() as temp:
