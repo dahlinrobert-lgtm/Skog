@@ -36,3 +36,33 @@ Stage a synthetic, read-only timing wrapper for the **existing** `scripts.privat
 The pinned PR CI should run the classification, existing crypto/snapshot tests, hash-wrapper unit tests and short synthetic single-reader smoke. A separate *manual*, main-only `Private property digest cost diagnostic` workflow compares two independent 200,000-row/2-second experiments: one reader and eight readers with serial first-use admission. Both preserve signed CAS revoke, existing 5-second SQLite timeout, exact search parity, full hash/integrity/census validations and fail-closed denials. A job that completes with denied readers remains `capacity_verdict=inconclusive` despite GitHub success; no performance SLA or production architectural change is authorized by these experiments.
 
 Shared `docs/AI_HANDOVER.md` deliberately excluded from the diagnostic PR because parallel work repeatedly caused unresolved merges. Update it in a separate, carefully rebased documentation change after the diagnostic code merges, preserving all other workstreams. No real data, Azure writes or customer publication.
+
+
+## Verified main-only manual run #3 – digest decomposition (2026-12-15)
+
+PR [#1518](https://github.com/dahlinrobert-lgtm/Skog/pull/1518) merged as `af89bcad7cc4eaa1e8b29c3a33414617230d9fce`. [GitHub Actions run 49594833883](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49594833883) completed successfully in both independent jobs with original hash validation, original ledger locking and signed revoke:
+
+| Observation, 200,000 synthetic rows | Solo (job 152721861337) | Eight serial warmups (job 152721862171) |
+|---|---:|---:|
+| First-use admission matched | 1/1 | 8/8 |
+| Successful steady lookups | 4 | 9 |
+| Fail-closed steady denials | 0 | 2 (both BEGIN IMMEDIATE timeouts) |
+| Total steady lock holds | 2,643.813 ms | 5,236.691 ms |
+| Total steady digest time | 2,637.847 ms | 5,222.341 ms |
+| Metadata digest time | 581.514 ms | 1,165.926 ms |
+| Private snapshot digest time | 1,003.974 ms | 2,011.685 ms |
+| Source selective SQLite digest time | 1,052.359 ms | 2,044.730 ms |
+| First-use lock hold | 1,630.904 ms | about 1,298–1,322 ms each |
+| Signed revoke postcommit denial | 5/5 live-reader | 40/40, 30 live-reader proofs |
+
+Measured digest totals divided by observed held-lock totals are approximately **99.8% (solo)** and **99.7% (eight-reader)**. These are aggregate durations rounded from observed job metrics; they support the narrow causal finding that repeated full-byte hash checks happen *inside* the exclusive ledger transaction and dominate its measured hold time. The wrapper measures synchronous call durations, not independent CPU time, and cannot separate page-cache effects, I/O or kernel scheduling. This must not be interpreted as a full performance-model or national-data SLA.
+
+The solo result was `capacity_verdict=diagnostic_only`, not a production approval. Eight-reader job emitted `capacity_verdict=inconclusive` despite GitHub success: 2 readers timed out after ~5 seconds, and all their postcommit denies were from readers already closed; 30/40 are live-reader post-revoke proofs. No parity mismatch, data access after correctly signed commit, snapshot integrity relaxation or lost original data was reported.
+
+### Architectural boundary, not yet a change decision
+
+The existing trusted-reader model uses `GenerationReader.search` to acquire `BEGIN IMMEDIATE`, validates fingerprint, rotation floor and current pinned generation, then calls `ReusableSnapshot.search` *before releasing the ledger lock*. That inner call hashes the active pointer, manifest, catalog, source SQLite and private snapshot at least twice per warm lookup. The synchronized lock prevents a cooperating administrative revoke from committing while an admitted reader is still serving, which is an important verified safety property. Moving full-byte digests outside this critical section **could change authorization and revocation ordering**, particularly when the issuer is revoked while a read is in flight. Do not move hashing, cache verification across requests, lower admission checks, change read isolation or increase the 5-second timeout based solely on these measurements.
+
+**Next concrete work:** Create a separate synthetic and deterministic *revoke-versus-hash scheduling* experiment; keep existing runtime code intact. It must model both read-first and revoke-first interleavings with a paused digest and prove fail-closed postcommit behavior, no premature return, full digest parity and no bypass in the presence of injected hash failures. Compare future architectural variants only after this boundary is tested, then repeat realistic concurrency benchmarks with explicit per-reader fairness. Trusted ledger rollback and same-identity hostile publisher assumptions remain unresolved. Keep separate the technical ability to read fastighetsdata and any customer/commercial entitlement.
+
+No real property data, Azure writes, customer publication or automatic alerts were triggered by this run. The large shared AI handover file is handled separately after code/diagnostic decisions to avoid recurrent concurrent PR conflicts.
