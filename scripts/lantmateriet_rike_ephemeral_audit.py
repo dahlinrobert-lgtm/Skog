@@ -13,6 +13,8 @@ from scripts.lantmateriet_stac_item_inventory import make_requester
 from scripts.validate_lantmateriet_rike_zip import inspect_archive
 
 EXPECTED_BYTES = 6005729
+# Pin observed in successful authorized run #4; integrity reference, NOT provider attestation.
+EXPECTED_SOURCE_SHA256 = "d20aef9375e2c0b06b982806051b21242ce19900d92f0f31bf81a85fbfebc610"
 
 class AuditHTTPFailure(RuntimeError):
     """Sanitized failure: keep only audited stage and numeric HTTP status."""
@@ -99,6 +101,8 @@ def audit(request_json, *, authorized=False, asset_basic_confirmed=False,
             result = validator(path, expected_bytes=size)
         if result.get("status") != "complete_offline_schema_inventory":
             raise ValueError("Schema audit incomplete")
+        if result.get("source_zip_sha256") != EXPECTED_SOURCE_SHA256:
+            raise ValueError("Current ZIP SHA256 differs from reviewed source; manual review required")
         if geometry_census_confirmed is True and result.get("geometry_census", {}).get("status") != "complete_header_census":
             raise ValueError("Structural census incomplete")
     return {"status":"complete_ephemeral_audit", "collection_id":plan["collection_id"],
