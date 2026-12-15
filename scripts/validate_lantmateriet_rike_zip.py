@@ -95,7 +95,8 @@ def _inspect_database(path: Path) -> dict:
         }
 
 
-def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729) -> dict:
+def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729,
+                    geometry_census: bool = False) -> dict:
     path = Path(archive_path)
     if not path.is_file() or path.is_symlink():
         raise ArchiveValidationError("Expected a regular local ZIP file")
@@ -149,6 +150,9 @@ def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729) 
                 if copied != gpkg[0].file_size:
                     raise ArchiveValidationError("Unpacked GeoPackage size mismatch")
                 schema = _inspect_database(extracted)
+                if geometry_census is True:
+                    from scripts.lantmateriet_rike_geometry_census import audit_headers
+                    schema["geometry_census"] = audit_headers(extracted)
             return {
                 "status": "complete_offline_schema_inventory",
                 "source_zip_sha256": sha,
