@@ -96,9 +96,9 @@ def audit(request_json, *, authorized=False, asset_basic_confirmed=False,
             if count != size:
                 raise ValueError("Incomplete asset")
         if geometry_census_confirmed is True:
-            result = validator(path, expected_bytes=size, geometry_census=True)
+            result = validator(path, expected_bytes=size, expected_sha256=EXPECTED_SOURCE_SHA256, geometry_census=True)
         else:
-            result = validator(path, expected_bytes=size)
+            result = validator(path, expected_bytes=size, expected_sha256=EXPECTED_SOURCE_SHA256)
         if result.get("status") != "complete_offline_schema_inventory":
             raise ValueError("Schema audit incomplete")
         if result.get("source_zip_sha256") != EXPECTED_SOURCE_SHA256:
