@@ -286,8 +286,41 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(report["stage"], "coverage_qa")
         self.assertEqual(report["reason"], "coverage_computation_incomplete")
         self.assertEqual(report["operation"], "unknown")
+        self.assertIsNone(report["negative_aggregate_magnitude_band"])
         self.assertEqual(report["aggregate_layers"], [])
         self.assertNotIn("PRIVATE_GEOMETRY_DETAIL", stream.getvalue())
+
+    def test_negative_aggregate_magnitude_band_is_fixed_and_sanitized(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts.lantmateriet_rike_ephemeral_audit import main
+        for candidate, expected in (
+            ("under_1_m2", "under_1_m2"),
+            ("1_to_100_m2", "1_to_100_m2"),
+            ("100_to_10000_m2", "100_to_10000_m2"),
+            ("at_least_10000_m2", "at_least_10000_m2"),
+            ("PRIVATE_GEOMETRY_COORDINATE", None),
+        ):
+            with self.subTest(candidate=candidate), patch(
+                "scripts.lantmateriet_rike_ephemeral_audit.audit",
+                side_effect=CoverageComputationError(
+                    "kommun_metrics_negative_aggregate",
+                    aggregate_magnitude_band=candidate,
+                ),
+            ), patch("scripts.lantmateriet_rike_ephemeral_audit.make_requester"), \
+                 patch("sys.argv", ["audit", "--confirm-authorized-download"]):
+                stream = io.StringIO()
+                with redirect_stdout(stream):
+                    rc = main()
+                report = json.loads(stream.getvalue())
+                self.assertEqual(rc, 2)
+                self.assertEqual(report["operation"], "kommun_metrics_negative_aggregate")
+                self.assertEqual(report["negative_aggregate_magnitude_band"], expected)
+                self.assertEqual(report["aggregate_layers"], [])
+                self.assertNotIn("PRIVATE_GEOMETRY", stream.getvalue())
+        other = CoverageComputationError(
+            "kommun_metrics_nonfinite", aggregate_magnitude_band="at_least_10000_m2",
+        )
+        self.assertIsNone(other.aggregate_magnitude_band)
 
     def test_incomplete_overlay_reports_allowlisted_operation(self):
         from scripts.validate_lantmateriet_rike_zip import CoverageComputationError

@@ -217,6 +217,9 @@ def main():
             "stage": "coverage_qa",
             "reason": "coverage_computation_incomplete",
             "operation": CoverageComputationError(exc.stage).stage,
+            "negative_aggregate_magnitude_band": CoverageComputationError(
+                exc.stage, aggregate_magnitude_band=exc.aggregate_magnitude_band
+            ).aggregate_magnitude_band,
             "aggregate_layers": [],
             "land_boundary_verified": False,
             "customer_publication": False,

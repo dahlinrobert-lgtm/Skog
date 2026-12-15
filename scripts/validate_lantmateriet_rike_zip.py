@@ -34,8 +34,17 @@ class CoverageComputationError(ArchiveValidationError):
                           "metrics_negative_aggregate")
     )})
 
-    def __init__(self, stage="unknown"):
+    def __init__(self, stage="unknown", *, aggregate_magnitude_band=None):
         self.stage = stage if type(stage) is str and stage in self.STAGES else "unknown"
+        # This optional diagnosis is never a measured area or a replacement for
+        # the failed-close decision. Only the fixed labels below are permitted.
+        bands = frozenset(("under_1_m2", "1_to_100_m2",
+                           "100_to_10000_m2", "at_least_10000_m2"))
+        self.aggregate_magnitude_band = (
+            aggregate_magnitude_band if self.stage.endswith("_metrics_negative_aggregate")
+            and type(aggregate_magnitude_band) is str
+            and aggregate_magnitude_band in bands else None
+        )
         super().__init__("Incomplete coverage computation")
 
 

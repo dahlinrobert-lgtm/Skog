@@ -101,6 +101,37 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(CoverageComputationError(stage).stage, stage)
         self.assertEqual(CoverageComputationError("PRIVATE_GEOMETRY").stage, "unknown")
 
+    def test_negative_aggregate_magnitude_buckets_are_bounded(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts import lantmateriet_rike_coverage_qa as coverage
+        from shapely.geometry.base import BaseGeometry
+        original_union = coverage.unary_union
+        original_area = BaseGeometry.area
+
+        for delta, expected in ((0.5, "under_1_m2"), (8.0, "1_to_100_m2"),
+                                (800.0, "100_to_10000_m2"),
+                                (18_000.0, "at_least_10000_m2"),
+                                (1.0, "1_to_100_m2"),
+                                (100.0, "100_to_10000_m2"),
+                                (10_000.0, "at_least_10000_m2")):
+            unions = []
+            def capture_union(geoms):
+                result = original_union(geoms)
+                unions.append(result)
+                return result
+            def shifted_area(geom):
+                value = original_area.fget(geom)
+                return value + delta if unions and geom is unions[0] else value
+            # Keep genuine GEOS geometry objects in both difference calls.
+            # Inject only the municipal union's scalar area.
+            with self.subTest(delta=delta), patch.object(
+                coverage, "unary_union", side_effect=capture_union
+            ), patch.object(BaseGeometry, "area", property(shifted_area)):
+                with self.assertRaises(CoverageComputationError) as err:
+                    self.run_data()
+                self.assertEqual(err.exception.stage, "kommun_metrics_negative_aggregate")
+                self.assertEqual(err.exception.aggregate_magnitude_band, expected)
+
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
         self.assertEqual(r["status"], "complete_coverage_qa")
