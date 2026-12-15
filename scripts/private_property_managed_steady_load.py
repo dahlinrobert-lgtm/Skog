@@ -26,10 +26,20 @@ from scripts.lantmateriet_municipal_publication import MunicipalPublicationStore
 from scripts.lantmateriet_national_release import NationalReleaseStore
 
 
+def classify_lookup(result, expected):
+    """Distinguish a fail-closed denial from data inconsistency."""
+    if result == expected:
+        return "success"
+    if result == blocked():
+        return "denied"
+    raise AssertionError("lookup parity mismatch: expected_status=%s observed_status=%s" %
+                         (expected["status"], result.get("status")
+                          if isinstance(result, dict) else type(result).__name__))
+
+
 def worker(path, root, envelope, key, cases, expected, start, stop, committed, ready, reports):
-    reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
-                              trusted_key=key, expected_generation=2)
-    waits, times = [], []
+    reader = None
+    waits, times, lock_conflicts = [], [], []
     original = sqlite3.connect
     class Measured(sqlite3.Connection):
         def execute(self, sql, *args):
@@ -38,12 +48,18 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
             t = time.monotonic()
             try:
                 return super().execute(sql, *args)
+            except sqlite3.OperationalError as exc:
+                if "locked" in str(exc).lower():
+                    lock_conflicts.append(1)
+                raise
             finally:
                 waits.append((time.monotonic()-t)*1000)
     def connect(*args, **kwargs):
         kwargs["factory"] = Measured
         return original(*args, **kwargs)
     try:
+        reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
+                                  trusted_key=key, expected_generation=2)
         t = time.monotonic()
         if reader.search(cases[0], authorized=True) != expected[0]:
             raise AssertionError("warmup parity")
@@ -52,15 +68,21 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
         if not start.wait(90):
             raise AssertionError("start timeout")
         i = 0
+        denied_during_load = 0
         with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=connect):
             while not stop.is_set():
                 t = time.monotonic()
                 result = reader.search(cases[i%4], authorized=True)
+                outcome = classify_lookup(result, expected[i%4])
+                if outcome == "denied":
+                    # Fail-closed is a capacity observation, never successful throughput.
+                    # GenerationReader is terminally closed after a ledger/IO failure.
+                    denied_during_load += 1
+                    break
                 times.append((time.monotonic()-t)*1000)
-                if result != expected[i%4]:
-                    raise AssertionError("steady-state parity or timeout")
                 i += 1
             steady_waits = waits[:]
+            steady_conflicts = len(lock_conflicts)
             ready.put(True)
             if not committed.wait(90):
                 raise AssertionError("revoke timeout")
@@ -68,9 +90,19 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
                 if reader.search(cases[0], authorized=True) != blocked():
                     raise AssertionError("post-commit access")
         reports.put(dict(times=times, waits=steady_waits, init_ms=init_ms,
-                         peak_rss_mib=rss_mib(), post_commit_blocked=5))
+                         peak_rss_mib=rss_mib(), denied_during_load=denied_during_load,
+                         begin_immediate_lock_errors=steady_conflicts,
+                         post_commit_blocked=5,
+                         post_commit_live_reader_proof=5 if not denied_during_load else 0))
+    except BaseException as exc:
+        # Send errors on both queues: warmup/drain and post-commit phases.
+        message = "worker_error:" + type(exc).__name__ + ":" + str(exc)[:160]
+        ready.put(message)
+        reports.put({"worker_error": message})
+        raise
     finally:
-        reader.close()
+        if reader is not None:
+            reader.close()
 
 
 def p95(values):
@@ -90,6 +122,7 @@ def trial(store, pin, cases, expected, count, seconds, path):
     ready, reports = ctx.Queue(), ctx.Queue()
     workers = [ctx.Process(target=worker, args=(path, store.root, envelope, key,
                cases, expected, start, stop, committed, ready, reports)) for _ in range(count)]
+    primary_error = None
     try:
         for w in workers:
             w.start()
@@ -111,17 +144,30 @@ def trial(store, pin, cases, expected, count, seconds, path):
         revoke_ms = (time.monotonic()-t)*1000
         committed.set()
         data = [reports.get(timeout=90) for w in workers]
+        for item in data:
+            if "worker_error" in item:
+                raise AssertionError(item["worker_error"])
         samples = [v for d in data for v in d["times"]]
         waits = [v for d in data for v in d["waits"]]
-        if not samples or sum(d["post_commit_blocked"] for d in data) != count*5:
-            raise AssertionError("incomplete observations")
+        if sum(d["post_commit_blocked"] for d in data) != count*5:
+            raise AssertionError("incomplete post-commit denial")
+        denied = sum(d["denied_during_load"] for d in data)
+        live_proofs = sum(d["post_commit_live_reader_proof"] for d in data)
         return dict(readers=count, window_s=window, drained_elapsed_s=elapsed, successful=len(samples),
                     successful_per_drained_s=len(samples)/elapsed,
                     p95_ms=p95(samples), lock_wait_p95_ms=p95(waits),
                     revoke_ms=revoke_ms, post_commit_blocked=count*5,
+                    post_commit_live_reader_proof=live_proofs,
+                    denied_during_load=denied,
+                    begin_immediate_lock_errors=sum(d["begin_immediate_lock_errors"] for d in data),
+                    capacity_observation="inconclusive_fail_closed_denial" if denied else "all_reads_matched",
                     per_reader_successful=[len(d["times"]) for d in data],
+                    per_reader_denied=[d["denied_during_load"] for d in data],
                     init_ms=[d["init_ms"] for d in data],
                     peak_rss_mib=[d["peak_rss_mib"] for d in data])
+    except BaseException as exc:
+        primary_error = exc
+        raise
     finally:
         start.set()
         stop.set()
@@ -134,11 +180,11 @@ def trial(store, pin, cases, expected, count, seconds, path):
                     w.join(timeout=5)
         ready.close()
         reports.close()
-        if any(w.exitcode != 0 for w in workers):
-            raise AssertionError("worker failed")
+        if primary_error is None and any(w.exitcode != 0 for w in workers):
+            raise AssertionError("worker exited abnormally")
 
 
-def run(n, repeats, seconds):
+def run(n, repeats, seconds, levels=(1, 2, 4, 8)):
     fixture = VersionedIndexTests()
     fixture.setUp()
     try:
@@ -165,13 +211,18 @@ def run(n, repeats, seconds):
         if [v["status"] for v in expected] != ["candidate","no_match_in_synthetic_scope"]*2:
             raise AssertionError("reference parity")
         rng = random.Random(1503)
+        trials_with_denials = 0
         for rep in range(repeats):
-            levels = [1,2,4,8]
-            rng.shuffle(levels)
-            for count in levels:
+            order = list(levels)
+            rng.shuffle(order)
+            for count in order:
                 result = trial(store,pin,cases,expected,count,seconds,root/f"ledger-{rep}-{count}")
+                if result["denied_during_load"]:
+                    trials_with_denials += 1
                 print("MANAGED_STEADY "+json.dumps(dict(rows=2*n, repeat=rep+1, **result)), flush=True)
-        print("MANAGED_STEADY_COMPLETE "+json.dumps(dict(rows=2*n, trials=repeats*4)), flush=True)
+        print("MANAGED_STEADY_COMPLETE "+json.dumps(dict(rows=2*n, trials=repeats*len(levels),
+              trials_with_fail_closed_denials=trials_with_denials,
+              capacity_verdict="inconclusive" if trials_with_denials else "diagnostic_only")), flush=True)
     finally:
         fixture.doCleanups()
 
@@ -179,5 +230,10 @@ def run(n, repeats, seconds):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rows", type=int, choices=(200,20000,200000), required=True)
+    parser.add_argument("--smoke", action="store_true",
+                        help="One short 2-reader smoke trial, no performance claim")
     args = parser.parse_args()
-    run(args.rows//2, 1 if args.rows==200 else 3, 0.25 if args.rows==200 else 10)
+    if args.smoke:
+        run(args.rows//2, 1, 0.25, levels=(2,))
+    else:
+        run(args.rows//2, 1 if args.rows==200 else 3, 0.25 if args.rows==200 else 10)
