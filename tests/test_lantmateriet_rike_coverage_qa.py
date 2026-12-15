@@ -271,6 +271,29 @@ class CoverageTests(unittest.TestCase):
                 self.run_data()
         self.assertEqual(err.exception.direct_overlap_verdict, "incomplete")
 
+    def test_sub_1m2_negative_with_incomplete_cross_layer_still_fails_closed(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts import lantmateriet_rike_coverage_qa as coverage
+        from shapely.geometry.base import BaseGeometry
+        original_union = coverage.unary_union
+        original_area = BaseGeometry.area
+        unions = []
+        def capture_union(geoms):
+            result = original_union(geoms)
+            unions.append(result)
+            return result
+        def shifted_area(geom):
+            value = original_area.fget(geom)
+            return value + 0.5 if unions and geom is unions[0] else value
+        with patch.object(coverage, "unary_union", side_effect=capture_union), \
+             patch.object(BaseGeometry, "area", property(shifted_area)), \
+             patch.object(coverage, "_cross_layer_difference_verdict",
+                          return_value="incomplete"):
+            with self.assertRaises(CoverageComputationError) as err:
+                self.run_data()
+        self.assertEqual(err.exception.direct_overlap_verdict, "no_positive_area")
+        self.assertEqual(err.exception.cross_layer_difference_verdict, "incomplete")
+
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
         self.assertEqual(r["status"], "complete_coverage_qa")
