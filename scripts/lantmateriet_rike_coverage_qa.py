@@ -48,6 +48,38 @@ def _read_layer(db: sqlite3.Connection, table: str, column: str, expected_n: int
     return result
 
 
+def _direct_pairwise_overlap_verdict(geometries):
+    """Bounded pairwise GEOS intersection diagnosis, not a coverage proof.
+
+    All inputs have already passed reviewed shape/count/topology gates. This
+    extra O(n²) check runs only *after* a negative aggregate has failed. It
+    never exports geometry, coordinates, feature IDs or numeric areas.
+    """
+    if len(geometries) > MAX_UNION_COMPONENTS:
+        return "incomplete"
+    total = 0.0
+    try:
+        for i, left in enumerate(geometries):
+            for right in geometries[i + 1:]:
+                # Bounding boxes can avoid costly exact overlay for disjoint
+                # geometries, but cannot establish no overlap on their own.
+                a, b = left.bounds, right.bounds
+                if (a[2] <= b[0] or b[2] <= a[0]
+                        or a[3] <= b[1] or b[3] <= a[1]):
+                    continue
+                area = left.intersection(right).area
+                if not math.isfinite(area) or area < 0:
+                    return "incomplete"
+                total += area
+                if total >= AREA_TOLERANCE_M2:
+                    return "positive_at_least_1_m2"
+    except (GEOSException, ValueError, OverflowError, TypeError):
+        return "incomplete"
+    if total > 0:
+        return "positive_under_1_m2"
+    return "no_positive_area"
+
+
 def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> dict:
     """Compare exact union coverage of municipal/county layers to Rike.
 
@@ -142,6 +174,9 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
                     f"{name}_metrics_negative_aggregate",
                     aggregate_magnitude_band=band,
                     independent_sum_verdict=verdict,
+                    direct_overlap_verdict=_direct_pairwise_overlap_verdict(
+                        all_layers[name]
+                    ),
                 ) from None
             within = max(0.0, overlap_area)
             missing = max(0.0, uncovered)
