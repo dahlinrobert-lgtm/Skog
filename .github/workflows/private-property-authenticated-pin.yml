@@ -11,6 +11,7 @@ on:
       - 'tests/test_private_property_digest_revoke_ordering.py'
       - 'tests/test_private_property_shared_ledger_reader.py'
       - 'tests/test_private_property_shared_ledger_admin_crash.py'
+      - 'tests/test_private_property_shared_ledger_rotation_transaction.py'
       - 'scripts/private_property_shared_ledger_reader.py'
       - 'scripts/private_property_managed_steady_load.py'
       - 'tests/test_private_property_managed_steady_load.py'
@@ -54,7 +55,7 @@ jobs:
         run: timeout --kill-after=5s 45s python -m unittest -v tests.test_private_property_shared_ledger_reader.SharedLedgerProcessTests.test_killed_reader_releases_shared_lock_for_signed_revoke
       - name: Bounded signed rotation crash preflight
         run: timeout --kill-after=5s 45s python -m unittest -v tests.test_private_property_shared_ledger_admin_crash
-      - run: python -m unittest -v tests.test_private_property_shared_ledger_admin_crash tests.test_private_property_managed_steady_load tests.test_summarize_private_property_managed_load tests.test_private_property_admin_cas tests.test_private_property_digest_revoke_ordering tests.test_private_property_shared_ledger_reader tests.test_private_property_admin_intent tests.test_private_property_ed25519_integrated tests.test_private_property_ed25519_crash tests.test_private_property_ed25519_pin tests.test_private_property_generation_crash tests.test_private_property_generation_ledger tests.test_private_property_authenticated_pin tests.test_private_property_reusable_snapshot_probe tests.test_private_property_streaming_probe
+      - run: python -m unittest -v tests.test_private_property_shared_ledger_rotation_transaction tests.test_private_property_shared_ledger_admin_crash tests.test_private_property_managed_steady_load tests.test_summarize_private_property_managed_load tests.test_private_property_admin_cas tests.test_private_property_digest_revoke_ordering tests.test_private_property_shared_ledger_reader tests.test_private_property_admin_intent tests.test_private_property_ed25519_integrated tests.test_private_property_ed25519_crash tests.test_private_property_ed25519_pin tests.test_private_property_generation_crash tests.test_private_property_generation_ledger tests.test_private_property_authenticated_pin tests.test_private_property_reusable_snapshot_probe tests.test_private_property_streaming_probe
 
       - run: python -m scripts.private_property_managed_steady_load --rows 200
       - name: Short 20k synthetic scale smoke (fail-closed outcomes explicitly reported)
