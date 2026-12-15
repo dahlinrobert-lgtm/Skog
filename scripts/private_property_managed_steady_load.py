@@ -153,7 +153,7 @@ def trial(store, pin, cases, expected, count, seconds, path):
                     post_commit_live_reader_proof=live_proofs,
                     denied_during_load=denied,
                     begin_immediate_lock_errors=sum(d["begin_immediate_lock_errors"] for d in data),
-                    capacity_observation="limited_by_fail_closed_denial" if denied else "all_reads_matched",
+                    capacity_observation="inconclusive_fail_closed_denial" if denied else "all_reads_matched",
                     per_reader_successful=[len(d["times"]) for d in data],
                     per_reader_denied=[d["denied_during_load"] for d in data],
                     init_ms=[d["init_ms"] for d in data],
@@ -204,13 +204,18 @@ def run(n, repeats, seconds, levels=(1, 2, 4, 8)):
         if [v["status"] for v in expected] != ["candidate","no_match_in_synthetic_scope"]*2:
             raise AssertionError("reference parity")
         rng = random.Random(1503)
+        trials_with_denials = 0
         for rep in range(repeats):
             order = list(levels)
             rng.shuffle(order)
             for count in order:
                 result = trial(store,pin,cases,expected,count,seconds,root/f"ledger-{rep}-{count}")
+                if result["denied_during_load"]:
+                    trials_with_denials += 1
                 print("MANAGED_STEADY "+json.dumps(dict(rows=2*n, repeat=rep+1, **result)), flush=True)
-        print("MANAGED_STEADY_COMPLETE "+json.dumps(dict(rows=2*n, trials=repeats*len(levels))), flush=True)
+        print("MANAGED_STEADY_COMPLETE "+json.dumps(dict(rows=2*n, trials=repeats*len(levels),
+              trials_with_fail_closed_denials=trials_with_denials,
+              capacity_verdict="inconclusive" if trials_with_denials else "diagnostic_only")), flush=True)
     finally:
         fixture.doCleanups()
 
