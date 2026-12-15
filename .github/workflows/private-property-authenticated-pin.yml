@@ -16,6 +16,7 @@ on:
       - 'scripts/private_property_shared_reader_comparison.py'
       - 'tests/test_private_property_shared_reader_comparison.py'
       - '.github/workflows/private-property-shared-reader-comparison.yml'
+      - '.github/workflows/private-property-shared-reader-comparison-200k.yml'
       - 'scripts/private_property_shared_ledger_reader.py'
       - 'scripts/private_property_managed_steady_load.py'
       - 'tests/test_private_property_managed_steady_load.py'

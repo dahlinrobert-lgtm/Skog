@@ -1,10 +1,33 @@
 """Classification and accounting tests for finite synthetic diagnostics."""
 import unittest
 from scripts.private_property_reusable_snapshot_probe import blocked
-from scripts.private_property_shared_reader_comparison import classify, summarize, LOOKUPS, p95
+from scripts.private_property_shared_reader_comparison import classify, summarize, LOOKUPS, p95, trial_plan
 
 
 class SharedComparisonTests(unittest.TestCase):
+    def test_200k_plan_matches_verified_20k_design(self):
+        plan = trial_plan(200000)
+        self.assertEqual(plan, trial_plan(20000))
+        self.assertEqual(len(plan), 16)
+        self.assertEqual(len(set(plan)), 16)
+        self.assertEqual(sum(count*LOOKUPS for _, count, _ in plan), 480)
+        self.assertEqual(set(plan), {(rep, count, mode) for rep in (1, 2)
+                                    for count in (1, 2, 4, 8)
+                                    for mode in ("serialized", "shared")})
+        first = [count for rep, count, _ in plan[::2] if rep == 1]
+        second = [count for rep, count, _ in plan[::2] if rep == 2]
+        self.assertEqual(first, second[::-1])
+        for count in (1, 2, 4, 8):
+            modes1 = [mode for rep, n, mode in plan if rep == 1 and n == count]
+            modes2 = [mode for rep, n, mode in plan if rep == 2 and n == count]
+            self.assertEqual(modes1, modes2[::-1])
+        self.assertEqual(len(trial_plan(200)), 8)
+
+    def test_unsupported_size_rejected(self):
+        for size in (0, 100000, 200001, "200000", 200000.0):
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                trial_plan(size)
+
     def test_denial_is_not_success_or_parity_failure(self):
         expected = {"status": "candidate", "candidates": []}
         self.assertEqual(classify(expected, expected), "matched")
