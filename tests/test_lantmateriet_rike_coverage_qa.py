@@ -59,7 +59,7 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(r["coordinates_or_feature_ids_exposed"])
 
     def test_equal_sum_area_but_internal_gap_and_overlap_is_detected(self):
-        r = self.run_data(kommun=[one(0, 9), one(8, 19), one(19, 20)])
+        r = self.run_data(kommun=[one(0, 9), one(8, 18), one(19, 20)])
         self.assertEqual(r["status"], "requires_review")
         self.assertGreater(r["layers"][0]["within_layer_overlap_m2"], 0)
         self.assertGreater(r["layers"][0]["uncovered_vs_rike_m2"], 0)
