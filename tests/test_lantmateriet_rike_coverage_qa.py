@@ -101,6 +101,44 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(CoverageComputationError(stage).stage, stage)
         self.assertEqual(CoverageComputationError("PRIVATE_GEOMETRY").stage, "unknown")
 
+    def test_negative_aggregate_magnitude_buckets_are_bounded(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts import lantmateriet_rike_coverage_qa as coverage
+        from unittest.mock import patch
+        original_unary_union = coverage.unary_union
+
+        for delta, expected in ((0.5, "under_1_m2"), (8.0, "1_to_100_m2"),
+                                (800.0, "100_to_10000_m2"),
+                                (18_000.0, "at_least_10000_m2")):
+            # Synthetic union-area offset models cancellation/failure while
+            # allowing each original directional GEOS difference to execute.
+            class ShiftedArea:
+                def __init__(self, base):
+                    self.base = base
+                @property
+                def area(self):
+                    return self.base.area + delta
+                @property
+                def is_valid(self):
+                    return self.base.is_valid
+                @property
+                def is_empty(self):
+                    return self.base.is_empty
+                def difference(self, other):
+                    return self.base.difference(getattr(other, "base", other))
+            calls = iter(range(3))
+            def synthetic_union(geoms):
+                index = next(calls)
+                result = original_unary_union(geoms)
+                return ShiftedArea(result) if index == 0 else result
+            with self.subTest(delta=delta), patch.object(
+                coverage, "unary_union", side_effect=synthetic_union
+            ):
+                with self.assertRaises(CoverageComputationError) as err:
+                    self.run_data()
+                self.assertEqual(err.exception.stage, "kommun_metrics_negative_aggregate")
+                self.assertEqual(err.exception.aggregate_magnitude_band, expected)
+
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
         self.assertEqual(r["status"], "complete_coverage_qa")
