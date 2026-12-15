@@ -126,9 +126,22 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
                     band = "100_to_10000_m2"
                 else:
                     band = "at_least_10000_m2"
+                # Re-sum the original scalar GEOS areas in compensated order.
+                # This is diagnostic only: the original failure must still
+                # stop processing irrespective of the independent result.
+                with _stage(f"{name}_sum_area"):
+                    compensated = math.fsum(g.area for g in all_layers[name])
+                    corrected_difference = compensated - union_area
+                if not math.isfinite(corrected_difference):
+                    verdict = "nonfinite"
+                elif corrected_difference < -1e-4:
+                    verdict = "still_negative"
+                else:
+                    verdict = "nonnegative"
                 raise CoverageComputationError(
                     f"{name}_metrics_negative_aggregate",
                     aggregate_magnitude_band=band,
+                    independent_sum_verdict=verdict,
                 ) from None
             within = max(0.0, overlap_area)
             missing = max(0.0, uncovered)

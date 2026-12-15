@@ -131,6 +131,9 @@ class CoverageTests(unittest.TestCase):
                     self.run_data()
                 self.assertEqual(err.exception.stage, "kommun_metrics_negative_aggregate")
                 self.assertEqual(err.exception.aggregate_magnitude_band, expected)
+                # The independently compensated sum is diagnostic only;
+                # a synthetic union-area shift must still fail closed.
+                self.assertEqual(err.exception.independent_sum_verdict, "still_negative")
 
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
