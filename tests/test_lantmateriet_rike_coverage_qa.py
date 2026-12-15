@@ -52,6 +52,28 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
             return report
 
+    def test_union_failure_stage_is_sanitized(self):
+        from shapely.errors import GEOSException
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts.lantmateriet_rike_coverage_qa import unary_union
+        for index, name in enumerate(("kommun", "lan", "rike")):
+            calls = iter(range(3))
+            def fail_selected(geoms):
+                if next(calls) == index:
+                    raise GEOSException("PRIVATE_COORDINATES")
+                return unary_union(geoms)
+            with self.subTest(name=name), patch(
+                "scripts.lantmateriet_rike_coverage_qa.unary_union", side_effect=fail_selected
+            ):
+                with self.assertRaises(CoverageComputationError) as err:
+                    self.run_data()
+                self.assertEqual(err.exception.stage, name + "_union")
+                self.assertNotIn("PRIVATE", str(err.exception))
+
+    def test_stage_allowlist_rejects_arbitrary_text(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        self.assertEqual(CoverageComputationError("PRIVATE").stage, "unknown")
+
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
         self.assertEqual(r["status"], "complete_coverage_qa")
