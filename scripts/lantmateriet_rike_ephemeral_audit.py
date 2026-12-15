@@ -3,6 +3,7 @@ import argparse
 import base64
 import os
 import json
+import math
 from urllib.error import HTTPError
 import tempfile
 from pathlib import Path
@@ -10,11 +11,58 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 from urllib.parse import urlsplit
 from scripts.lantmateriet_rike_current_plan import _build_plan, MAX_PACKAGE_BYTES, ALLOWED_HOST
 from scripts.lantmateriet_stac_item_inventory import make_requester
-from scripts.validate_lantmateriet_rike_zip import inspect_archive
+from scripts.validate_lantmateriet_rike_zip import inspect_archive, CoverageComputationError
 
 EXPECTED_BYTES = 6005729
 # Pin observed in successful authorized run #4; integrity reference, NOT provider attestation.
 EXPECTED_SOURCE_SHA256 = "d20aef9375e2c0b06b982806051b21242ce19900d92f0f31bf81a85fbfebc610"
+
+# Only release aggregate, pre-approved keys; never raw exception text or source geometry.
+_COVERAGE_KEYS = (
+    "sum_area_km2", "union_area_km2", "within_layer_overlap_m2",
+    "uncovered_vs_rike_m2", "outside_rike_m2", "coverage_tolerance_m2",
+)
+_EXPECTED_COVERAGE = {"kommun": 290, "lan": 21, "rike": 1}
+
+
+def _safe_coverage_diagnostic(coverage):
+    """Strictly whitelist finite aggregate metrics from the reviewed three layers."""
+    if not isinstance(coverage, dict) or coverage.get("status") != "requires_review":
+        raise ValueError("Coverage report invalid")
+    layers = coverage.get("layers")
+    if not isinstance(layers, list) or len(layers) != 3:
+        raise ValueError("Coverage layer set invalid")
+    output = []
+    observed = set()
+    for layer in layers:
+        if not isinstance(layer, dict):
+            raise ValueError("Coverage layer invalid")
+        name, count = layer.get("table_name"), layer.get("feature_count")
+        if name not in _EXPECTED_COVERAGE or name in observed or type(count) is not int or count != _EXPECTED_COVERAGE[name]:
+            raise ValueError("Coverage layer count invalid")
+        observed.add(name)
+        metric = {}
+        for key in _COVERAGE_KEYS:
+            value = layer.get(key)
+            if type(value) not in (int, float) or not math.isfinite(value) or value < 0 or value > 1e12:
+                raise ValueError("Coverage metric invalid")
+            metric[key] = value
+        flag = layer.get("within_tolerance")
+        if type(flag) is not bool:
+            raise ValueError("Coverage flag invalid")
+        output.append({"table_name": name, "feature_count": count,
+                       "within_tolerance": flag, **metric})
+    if observed != set(_EXPECTED_COVERAGE):
+        raise ValueError("Coverage layer set incomplete")
+    return sorted(output, key=lambda row: row["table_name"])
+
+
+class CoverageReviewRequired(ValueError):
+    """Aggregate threshold result only; no source identifiers or exception text."""
+    def __init__(self, coverage):
+        self.safe_layers = _safe_coverage_diagnostic(coverage)
+        super().__init__("Inter-layer coverage review is incomplete")
+
 
 class AuditHTTPFailure(RuntimeError):
     """Sanitized failure: keep only audited stage and numeric HTTP status."""
@@ -119,7 +167,7 @@ def audit(request_json, *, authorized=False, asset_basic_confirmed=False,
         if topology_qa_confirmed is True and result.get("topology_qa", {}).get("status") != "complete_topology_qa":
             raise ValueError("Topological review is incomplete")
         if coverage_qa_confirmed is True and result.get("coverage_qa", {}).get("status") != "complete_coverage_qa":
-            raise ValueError("Inter-layer coverage review is incomplete")
+            raise CoverageReviewRequired(result.get("coverage_qa"))
     return {"status":"complete_ephemeral_audit", "collection_id":plan["collection_id"],
             "item_id":plan["item_id"], "license_declared":plan["license_declared"],
             "asset_downloads":1, "persistent_files":0, "azure_writes":0,
@@ -150,6 +198,31 @@ def main():
             asset_password=os.environ.get("LANTMATERIET_PASSWORD"),
         ), sort_keys=True))
         return 0
+    except CoverageReviewRequired as exc:
+        # The source archive was destroyed by TemporaryDirectory before this handler.
+        print(json.dumps({
+            "status": "failed_closed",
+            "stage": "coverage_qa",
+            "reason": "measured_difference_requires_review",
+            "aggregate_layers": exc.safe_layers,
+            "land_boundary_verified": False,
+            "customer_publication": False,
+            "azure_writes": 0,
+            "persistent_files": 0,
+        }, sort_keys=True, allow_nan=False))
+        return 2
+    except CoverageComputationError:
+        print(json.dumps({
+            "status": "failed_closed",
+            "stage": "coverage_qa",
+            "reason": "coverage_computation_incomplete",
+            "aggregate_layers": [],
+            "land_boundary_verified": False,
+            "customer_publication": False,
+            "azure_writes": 0,
+            "persistent_files": 0,
+        }, sort_keys=True))
+        return 2
     except AuditHTTPFailure as exc:
         print(json.dumps({
             "status": "failed_closed",
