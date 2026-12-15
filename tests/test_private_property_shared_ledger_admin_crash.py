@@ -14,6 +14,8 @@ from unittest.mock import patch
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
+from scripts.private_property_issuer_lifecycle import fingerprint
+from scripts.private_property_ed25519_ledger import accept
 from scripts.private_property_reusable_snapshot_probe import blocked
 from scripts.private_property_ed25519_pin import issue as issue_pin
 from scripts.private_property_shared_ledger_reader import SharedLedgerReader
@@ -46,8 +48,6 @@ class SharedLedgerSignedCrashTests(unittest.TestCase):
         """Inject crash in a real signed CAS transaction, before/after SQLite commit."""
         child = r"""
 import json,os,sqlite3,sys
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, NoEncryption
 from scripts import private_property_admin_cas
 class CrashConnection(sqlite3.Connection):
     def __exit__(self, kind, value, tb):
@@ -80,10 +80,10 @@ private_property_admin_cas.apply(
         return apply(self.path, intent, trusted_admin=self.fixture.admin_public,
                      ledger_id=self.fixture.id, replacement=public(replacement))
 
-    def test_signed_rotation_crash_before_commit_with_active_reader(self):
+    def test_signed_rotation_crash_before_commit_after_shared_read(self):
         self._crash_case("before")
 
-    def test_signed_rotation_crash_after_commit_with_active_reader(self):
+    def test_signed_rotation_crash_after_commit_after_shared_read(self):
         self._crash_case("after")
 
     def _crash_case(self, phase):
@@ -117,15 +117,27 @@ private_property_admin_cas.apply(
             self.assertEqual(self.fixture.state(), before)
             self.assertEqual(old.search(query(), authorized=True), self.expected)
             self.assertEqual(self.apply_rotation(intent, replacement), 1)
-        else:
-            self.assertNotEqual(self.fixture.state(), before)
-            with self.assertRaises(ValueError):
-                self.fixture.apply(intent, replacement=public(replacement))
+        committed = self.fixture.state()
+        self.assertEqual(committed, (
+            [(self.fixture.id, 1, fingerprint(self.fixture.admin_public))],
+            [(fingerprint(public(replacement)),)],
+            [(fingerprint(self.fixture.issuer_public),)],
+            [(2,)],
+            before[4],
+        ))
         self.assertEqual(old.search(query(), authorized=True), blocked())
-        # New issuer requires newer generation and explicit signed admission.
+        # Replay must call the actual CAS (not the revoke-only fixture helper).
         with self.assertRaises(ValueError):
-            from scripts.private_property_ed25519_ledger import accept
+            self.apply_rotation(intent, replacement)
+        self.assertEqual(self.fixture.state(), committed)
+        # New issuer requires newer generation and explicit signed admission.
+        self.assertEqual(self.reader(replacement, 2).search(query(), authorized=True), blocked())
+        self.assertEqual(self.reader(replacement, 3).search(query(), authorized=True), blocked())
+        with self.assertRaises(ValueError):
             accept(self.path, issue_pin(self.pin, 2, private_key=replacement),
                    trusted_key=public(replacement), expected_generation=2)
-        with self.assertRaises(ValueError):
-            self.fixture.apply(intent, replacement=public(replacement))
+        self.assertEqual(self.fixture.state(), committed)
+        self.assertEqual(accept(self.path, issue_pin(self.pin, 3, private_key=replacement),
+                                trusted_key=public(replacement), expected_generation=3), self.pin)
+        self.assertEqual(self.reader(replacement, 3).search(query(), authorized=True), self.expected)
+        self.assertEqual(self.reader(self.fixture.old).search(query(), authorized=True), blocked())
