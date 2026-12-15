@@ -134,6 +134,34 @@ class CoverageTests(unittest.TestCase):
                 # The independently compensated sum is diagnostic only;
                 # a synthetic union-area shift must still fail closed.
                 self.assertEqual(err.exception.independent_sum_verdict, "still_negative")
+                self.assertEqual(err.exception.direct_overlap_verdict, "no_positive_area")
+
+    def test_direct_pairwise_overlap_diagnostic_is_geometric(self):
+        from scripts.lantmateriet_rike_coverage_qa import _direct_pairwise_overlap_verdict
+        with self.subTest("touching"):
+            self.assertEqual(_direct_pairwise_overlap_verdict(
+                [one(0, 10), one(10, 20)]
+            ), "no_positive_area")
+        with self.subTest("small overlap"):
+            self.assertEqual(_direct_pairwise_overlap_verdict(
+                [one(0, 10), one(9.95, 20)]
+            ), "positive_under_1_m2")
+        with self.subTest("large overlap"):
+            self.assertEqual(_direct_pairwise_overlap_verdict(
+                [one(0, 10), one(9, 20)]
+            ), "positive_at_least_1_m2")
+
+    def test_direct_pairwise_overlap_incomplete_is_never_zero(self):
+        from scripts.lantmateriet_rike_coverage_qa import _direct_pairwise_overlap_verdict
+        from shapely.errors import GEOSException
+        from shapely.geometry.base import BaseGeometry
+        original = BaseGeometry.intersection
+        def broken(*args, **kwargs):
+            raise GEOSException("PRIVATE_COORDINATES")
+        with patch.object(BaseGeometry, "intersection", broken):
+            self.assertEqual(_direct_pairwise_overlap_verdict(
+                [one(0, 10), one(9, 20)]
+            ), "incomplete")
 
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
