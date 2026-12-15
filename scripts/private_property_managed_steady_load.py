@@ -38,8 +38,7 @@ def classify_lookup(result, expected):
 
 
 def worker(path, root, envelope, key, cases, expected, start, stop, committed, ready, reports):
-    reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
-                              trusted_key=key, expected_generation=2)
+    reader = None
     waits, times, lock_conflicts = [], [], []
     original = sqlite3.connect
     class Measured(sqlite3.Connection):
@@ -59,6 +58,8 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
         kwargs["factory"] = Measured
         return original(*args, **kwargs)
     try:
+        reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
+                                  trusted_key=key, expected_generation=2)
         t = time.monotonic()
         if reader.search(cases[0], authorized=True) != expected[0]:
             raise AssertionError("warmup parity")
@@ -98,7 +99,8 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
         ready.put("worker_error:" + type(exc).__name__ + ":" + str(exc)[:160])
         raise
     finally:
-        reader.close()
+        if reader is not None:
+            reader.close()
 
 
 def p95(values):
