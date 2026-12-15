@@ -220,6 +220,9 @@ def main():
             "negative_aggregate_magnitude_band": CoverageComputationError(
                 exc.stage, aggregate_magnitude_band=exc.aggregate_magnitude_band
             ).aggregate_magnitude_band,
+            "independent_sum_verdict": CoverageComputationError(
+                exc.stage, independent_sum_verdict=exc.independent_sum_verdict
+            ).independent_sum_verdict,
             "aggregate_layers": [],
             "land_boundary_verified": False,
             "customer_publication": False,
