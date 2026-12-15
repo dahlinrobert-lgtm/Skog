@@ -102,10 +102,18 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
                 uncovered = rike.difference(union).area
             with _stage(f"{name}_excess"):
                 excess = union.difference(rike).area
+            # Aggregate-only difference from area summation can be slightly
+            # negative because GEOS union and per-feature areas round
+            # differently at national scale. Never turn a *material* negative
+            # or a nonfinite value into a zero-overlap claim.
             with _stage(f"{name}_metrics"):
-                if not all(math.isfinite(x) and x >= -1e-4 for x in
-                           (union_area, overlap_area, uncovered, excess)):
-                    raise ValueError("Nonfinite or negative union metric")
+                if not all(math.isfinite(x) for x in
+                           (sums[name], union_area, overlap_area, uncovered, excess)):
+                    raise ValueError("Nonfinite union metric")
+                if any(x < 0 for x in (union_area, uncovered, excess)):
+                    raise ValueError("Negative geometric area")
+                if overlap_area < -1e-4:
+                    raise ValueError("Negative aggregate area difference")
             within = max(0.0, overlap_area)
             missing = max(0.0, uncovered)
             outside = max(0.0, excess)
