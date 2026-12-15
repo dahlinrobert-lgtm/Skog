@@ -4,7 +4,7 @@ import json
 from contextlib import redirect_stdout
 from urllib.error import HTTPError
 from unittest.mock import Mock, patch
-from scripts.lantmateriet_rike_ephemeral_audit import audit, NoRedirect, EXPECTED_BYTES, AuditHTTPFailure, main
+from scripts.lantmateriet_rike_ephemeral_audit import audit, NoRedirect, EXPECTED_BYTES, AuditHTTPFailure, main, _asset_basic_header
 
 class AuditTests(unittest.TestCase):
     def test_denied_before_metadata(self):
@@ -79,3 +79,42 @@ class AuditTests(unittest.TestCase):
         self.assertIsNone(AuditHTTPFailure("asset_get", 999).status_code)
         with self.assertRaises(ValueError):
             AuditHTTPFailure("unknown_phase", 403)
+
+    def test_asset_basic_requires_separate_approval(self):
+        with self.assertRaisesRegex(ValueError, "not approved"):
+            _asset_basic_header("test-user", "secret", confirmed=False,
+                                href="https://dl1.lantmateriet.se/candidate.zip")
+
+    def test_asset_basic_never_sent_outside_exact_host(self):
+        for href in (
+            "https://example.test/a.zip",
+            "http://dl1.lantmateriet.se/a.zip",
+            "https://dl1.lantmateriet.se.evil.test/a.zip",
+            "https://dl1.lantmateriet.se:8443/a.zip",
+            "https://dl1.lantmateriet.se/a.zip?token=example",
+        ):
+            with self.subTest(href=href), self.assertRaises(ValueError):
+                _asset_basic_header("test-user", "secret", confirmed=True, href=href)
+
+    def test_asset_basic_missing_dedicated_credentials_denied(self):
+        with self.assertRaisesRegex(ValueError, "missing"):
+            _asset_basic_header("", "", confirmed=True,
+                                href="https://dl1.lantmateriet.se/candidate.zip")
+
+    @patch("scripts.lantmateriet_rike_ephemeral_audit._build_plan")
+    def test_explicit_asset_basic_header_only_for_approved_url(self, plan):
+        plan.return_value = ("https://dl1.lantmateriet.se/candidate.zip",
+                             {"declared_bytes": EXPECTED_BYTES})
+        opener = Mock()
+        from contextlib import nullcontext
+        response = Mock(status=200, headers={})
+        response.geturl.return_value = plan.return_value[0]
+        response.read.return_value = b""
+        opener.open.return_value = nullcontext(response)
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            audit(Mock(), authorized=True, asset_basic_confirmed=True,
+                  asset_username="test-user", asset_password="secret",
+                  opener=opener)
+        outgoing = opener.open.call_args.args[0]
+        self.assertTrue(outgoing.get_header("Authorization").startswith("Basic "))
+        self.assertNotIn("secret", str(outgoing.header_items()))

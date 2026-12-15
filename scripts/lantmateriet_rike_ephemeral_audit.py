@@ -1,11 +1,14 @@
 """Explicitly authorized, single-package ephemeral administrative ZIP audit."""
 import argparse
+import base64
+import os
 import json
 from urllib.error import HTTPError
 import tempfile
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
-from scripts.lantmateriet_rike_current_plan import _build_plan, MAX_PACKAGE_BYTES
+from urllib.parse import urlsplit
+from scripts.lantmateriet_rike_current_plan import _build_plan, MAX_PACKAGE_BYTES, ALLOWED_HOST
 from scripts.lantmateriet_stac_item_inventory import make_requester
 from scripts.validate_lantmateriet_rike_zip import inspect_archive
 
@@ -31,7 +34,25 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         raise ValueError("Asset redirect refused")
 
-def audit(request_json, *, authorized=False, opener=None, validator=inspect_archive):
+def _asset_basic_header(username, password, *, confirmed, href):
+    """Only for a separately authorized dedicated asset account on exact host."""
+    if confirmed is not True:
+        raise ValueError("Dedicated asset authentication was not approved")
+    parsed = urlsplit(href)
+    if (parsed.scheme != "https" or parsed.hostname != ALLOWED_HOST
+            or parsed.port not in (None, 443) or parsed.username or parsed.password
+            or parsed.fragment or parsed.query):
+        raise ValueError("Dedicated asset authentication host policy failed")
+    if not isinstance(username, str) or not isinstance(password, str) or not username or not password:
+        raise ValueError("Dedicated asset credentials are missing")
+    if any(ord(c) < 33 or ord(c) > 126 for c in username) or ":" in username or any(ord(c) < 32 for c in password):
+        raise ValueError("Dedicated asset credentials have invalid syntax")
+    token = base64.b64encode((username + ":" + password).encode("utf-8")).decode("ascii")
+    return "Basic " + token
+
+
+def audit(request_json, *, authorized=False, asset_basic_confirmed=False,
+          asset_username=None, asset_password=None, opener=None, validator=inspect_archive):
     if authorized is not True:
         raise ValueError("Explicit authorization required")
     try:
@@ -43,8 +64,12 @@ def audit(request_json, *, authorized=False, opener=None, validator=inspect_arch
         raise ValueError("Current package size changed; review required")
     if opener is None:
         opener = build_opener(ProxyHandler({}), NoRedirect())
-    request = Request(href, headers={"Accept":"application/zip,application/octet-stream",
-                                    "Accept-Encoding":"identity"}, method="GET")
+    headers = {"Accept":"application/zip,application/octet-stream", "Accept-Encoding":"identity"}
+    if asset_basic_confirmed:
+        headers["Authorization"] = _asset_basic_header(
+            asset_username, asset_password, confirmed=True, href=href
+        )
+    request = Request(href, headers=headers, method="GET")
     with tempfile.TemporaryDirectory(prefix="skog-rike-live-") as tmp:
         path = Path(tmp) / "current.zip"
         with _open_asset(opener, request) as response:
@@ -78,11 +103,18 @@ def audit(request_json, *, authorized=False, opener=None, validator=inspect_arch
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--confirm-authorized-download", action="store_true")
+    parser.add_argument("--confirm-dedicated-asset-basic", action="store_true",
+                        help="Separately permit dedicated credentials to approved asset host")
     args = parser.parse_args()
     if not args.confirm_authorized_download:
         parser.error("Explicit authorization required")
     try:
-        print(json.dumps(audit(make_requester(), authorized=True), sort_keys=True))
+        print(json.dumps(audit(
+            make_requester(), authorized=True,
+            asset_basic_confirmed=args.confirm_dedicated_asset_basic,
+            asset_username=os.environ.get("LANTMATERIET_ASSET_USERNAME"),
+            asset_password=os.environ.get("LANTMATERIET_ASSET_PASSWORD"),
+        ), sort_keys=True))
         return 0
     except AuditHTTPFailure as exc:
         print(json.dumps({
