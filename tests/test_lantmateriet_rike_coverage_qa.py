@@ -104,36 +104,29 @@ class CoverageTests(unittest.TestCase):
     def test_negative_aggregate_magnitude_buckets_are_bounded(self):
         from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
         from scripts import lantmateriet_rike_coverage_qa as coverage
-        from unittest.mock import patch
-        original_unary_union = coverage.unary_union
+        from shapely.geometry.base import BaseGeometry
+        original_union = coverage.unary_union
+        original_area = BaseGeometry.area
 
         for delta, expected in ((0.5, "under_1_m2"), (8.0, "1_to_100_m2"),
                                 (800.0, "100_to_10000_m2"),
-                                (18_000.0, "at_least_10000_m2")):
-            # Synthetic union-area offset models cancellation/failure while
-            # allowing each original directional GEOS difference to execute.
-            class ShiftedArea:
-                def __init__(self, base):
-                    self.base = base
-                @property
-                def area(self):
-                    return self.base.area + delta
-                @property
-                def is_valid(self):
-                    return self.base.is_valid
-                @property
-                def is_empty(self):
-                    return self.base.is_empty
-                def difference(self, other):
-                    return self.base.difference(getattr(other, "base", other))
-            calls = iter(range(3))
-            def synthetic_union(geoms):
-                index = next(calls)
-                result = original_unary_union(geoms)
-                return ShiftedArea(result) if index == 0 else result
+                                (18_000.0, "at_least_10000_m2"),
+                                (1.0, "1_to_100_m2"),
+                                (100.0, "100_to_10000_m2"),
+                                (10_000.0, "at_least_10000_m2")):
+            unions = []
+            def capture_union(geoms):
+                result = original_union(geoms)
+                unions.append(result)
+                return result
+            def shifted_area(geom):
+                value = original_area.fget(geom)
+                return value + delta if unions and geom is unions[0] else value
+            # Keep genuine GEOS geometry objects in both difference calls.
+            # Inject only the municipal union's scalar area.
             with self.subTest(delta=delta), patch.object(
-                coverage, "unary_union", side_effect=synthetic_union
-            ):
+                coverage, "unary_union", side_effect=capture_union
+            ), patch.object(BaseGeometry, "area", property(shifted_area)):
                 with self.assertRaises(CoverageComputationError) as err:
                     self.run_data()
                 self.assertEqual(err.exception.stage, "kommun_metrics_negative_aggregate")
