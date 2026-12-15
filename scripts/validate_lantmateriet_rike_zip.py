@@ -96,7 +96,7 @@ def _inspect_database(path: Path) -> dict:
 
 
 def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729,
-                    geometry_census: bool = False,
+                    geometry_census: bool = False, topology_qa: bool = False,
                     expected_sha256: str | None = None) -> dict:
     path = Path(archive_path)
     if not path.is_file() or path.is_symlink():
@@ -153,9 +153,16 @@ def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729,
                 if copied != gpkg[0].file_size:
                     raise ArchiveValidationError("Unpacked GeoPackage size mismatch")
                 schema = _inspect_database(extracted)
+                if topology_qa is True and geometry_census is not True:
+                    raise ArchiveValidationError("Topology QA requires approved header census")
                 if geometry_census is True:
                     from scripts.lantmateriet_rike_geometry_census import audit_headers
                     schema["geometry_census"] = audit_headers(extracted)
+                if topology_qa is True:
+                    if schema["geometry_census"]["status"] != "complete_header_census":
+                        raise ArchiveValidationError("Header census anomalies prevent topology QA")
+                    from scripts.lantmateriet_rike_topology_qa import audit_topology
+                    schema["topology_qa"] = audit_topology(extracted)
             return {
                 "status": "complete_offline_schema_inventory",
                 "source_zip_sha256": sha,
