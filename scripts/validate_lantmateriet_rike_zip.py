@@ -24,6 +24,11 @@ class ArchiveValidationError(ValueError):
     pass
 
 
+class CoverageComputationError(ArchiveValidationError):
+    """Safe stage marker: overlay failed before a complete aggregate result."""
+    pass
+
+
 def _name(value: str) -> str:
     if not isinstance(value, str) or not value or len(value) > 160:
         raise ArchiveValidationError("Invalid member or layer name")
@@ -169,7 +174,11 @@ def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729,
                     if schema["topology_qa"]["status"] != "complete_topology_qa":
                         raise ArchiveValidationError("Topological anomalies prevent coverage QA")
                     from scripts.lantmateriet_rike_coverage_qa import audit_coverage
-                    schema["coverage_qa"] = audit_coverage(extracted)
+                    try:
+                        schema["coverage_qa"] = audit_coverage(extracted)
+                    except (ValueError, sqlite3.Error) as exc:
+                        # Do not log exception text, WKB, filenames or source details.
+                        raise CoverageComputationError("Incomplete coverage computation") from None
             return {
                 "status": "complete_offline_schema_inventory",
                 "source_zip_sha256": sha,
