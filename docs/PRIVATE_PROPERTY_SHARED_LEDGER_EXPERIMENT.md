@@ -9,3 +9,20 @@ Next: verify CI, then cross-process crash and writer-pending tests before benchm
 ## Follow-up
 
 #1522 merged as 4535c7c2276219bdaaef369fe7016180f027d97c; all three PR workflows succeeded (authenticated pin 49598298206). Stage a spawned reader killed while holding a real shared ledger lock, then actual signed CAS and post-revoke denial. Separately test pending-writer exclusion using a zero-timeout SQLite transaction and failed commit, then rollback and real signed revoke. The paused lookup is synthetic instrumentation, not a full hash crash or network delivery proof. Pending-writer test uses a diagnostic SQL writer, not a signed CAS at the pending boundary. No runtime changes. CI pending. Next: signed writer crash/rotation and controlled load comparison; shared handover still pending separate reconciliation.
+
+
+## PR #1524: hanging CI reproduced and bounded test repair (2026-12-15)
+
+Initial PR head `482a50c11b3f72b6d8047251f308f02f91c10de8` was **not verified**. [Authenticated pin workflow #49598900214](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49598900214) was cancelled by the ten-minute job limit: after `SharedLedgerProcessTests.test_hash_failure ... ok` (17:54:03 UTC), the following process-crash test did not complete and the runner cleaned up orphan Python processes. [Snapshot workflow #49598900086](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49598900086) also remained in progress under `python -m unittest discover`. This was a **test-harness hang**, not evidence that the actual ledger safety invariant failed. The exact low-level process synchronization deadlock was not independently isolated.
+
+The crash test previously used `multiprocessing.get_context("spawn")`, cross-process `Event` objects, and a hard-killed child waiting for release. It now uses a fresh `subprocess.Popen` with a one-line readiness pipe, an independent parent-side read deadline (10 s), explicit process kill/wait in `finally`, and no shared `multiprocessing.Event` semaphore. The parent proves the child holds the real shared SQLite lock, kills it, then applies the signed CAS revocation and verifies new reads fail closed. Pinned CI adds a 45-second per-test preflight with `timeout --kill-after=5s`; the rest of the full unit suite continues unchanged. One interim workflow edit had literal backslash-n tokens and was rejected before jobs started; corrected in final head.
+
+At final verified test/CI head `b243f61aa517af242ab847641a39a00a31e4d5b8`:
+
+- [Private property authenticated pin offline #49618443780](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49618443780): **success**. Isolated crash test `ok`; full suite **193 tests OK**, including process crash and pending-writer tests.
+- [Snapshot storage tests #49618444119](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49618444119): **success**, **1,690 tests OK** with discovery including crash and writer tests.
+- [Private property synthetic transport #49618443762](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49618443762): **success**.
+
+These CI outcomes verify the **test harness and synthetic security cases**, not a production-capacity claim, cross-process distributed lock semantics, or guarantee that future writer starvation is impossible. The earlier stale runs may still need manual cancellation in GitHub UI. No production reader, locking scheme, 5-second transaction timeout, signed CAS, SHA validation, real fastighetsdata, or Azure resources were changed.
+
+**Next step:** after CI remains green and PR #1524 is merged, stage separate test-only signed-administrator *commit/crash* and rotation-vs-reader ordering; then an opt-in bounded 20k/200k synthetic comparison with 1/2/4/8 readers, per-reader fairness and revoke latency. Any faster reader architecture must retain fail-closed and independent custody validation. Update the shared `AI_HANDOVER.md` in a separately reconciled commit to avoid concurrent editing conflicts.
