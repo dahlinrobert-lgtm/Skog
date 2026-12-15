@@ -93,6 +93,31 @@ class CoverageTests(unittest.TestCase):
         from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
         self.assertEqual(CoverageComputationError("PRIVATE").stage, "unknown")
 
+    def test_nonfinite_aggregate_is_never_accepted(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from shapely.geometry.base import BaseGeometry
+        original_area = BaseGeometry.area
+        # Simulate the already verified real calculation boundary without
+        # persisting or exporting any private source geometry.
+        call = 0
+        def nonfinite_area(self):
+            nonlocal call
+            call += 1
+            if call == 7:
+                return float("nan")
+            return original_area.fget(self)
+        with patch.object(BaseGeometry, "area", property(nonfinite_area)):
+            with self.assertRaises((CoverageComputationError, ValueError)):
+                self.run_data()
+
+    def test_aggregate_metric_stage_allowlist(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        for stage in ("kommun_metrics_nonfinite",
+                      "kommun_metrics_negative_geometry",
+                      "kommun_metrics_negative_aggregate"):
+            self.assertEqual(CoverageComputationError(stage).stage, stage)
+        self.assertEqual(CoverageComputationError("PRIVATE_GEOMETRY").stage, "unknown")
+
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
         self.assertEqual(r["status"], "complete_coverage_qa")
