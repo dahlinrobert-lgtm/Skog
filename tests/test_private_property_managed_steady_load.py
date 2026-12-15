@@ -1,6 +1,7 @@
 """Regression cases for benchmark classification; no runtime safety downgrade."""
 import unittest
 import queue
+from pathlib import Path
 from threading import Event
 from unittest.mock import patch
 from scripts.private_property_managed_steady_load import classify_lookup, await_gate, worker
@@ -68,7 +69,7 @@ class ManagedSteadyAbortOrderingTests(unittest.TestCase):
         instance = FakeReader()
         with patch("scripts.private_property_managed_steady_load.GenerationReader",
                    return_value=instance):
-            worker(None, None, None, None, [{}], [expected],
+            worker(None, Path("."), None, None, [{}], [expected],
                    start, stop, committed, abort, ready, reports)
         self.assertIs(ready.get_nowait(), True)
         self.assertTrue(reports.empty())
@@ -89,7 +90,7 @@ class ManagedSteadyAbortOrderingTests(unittest.TestCase):
         committed, abort = Event(), Event()
         with patch("scripts.private_property_managed_steady_load.GenerationReader", FakeReader):
             with self.assertRaisesRegex(AssertionError, "warmup fail-closed denial"):
-                worker(None, None, None, None, [{}], [expected],
+                worker(None, Path("."), None, None, [{}], [expected],
                        Event(), Event(), committed, abort, ready, reports)
         self.assertIn("warmup fail-closed denial", ready.get_nowait())
         self.assertIn("warmup fail-closed denial", reports.get_nowait()["worker_error"])
