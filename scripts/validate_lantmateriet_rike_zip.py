@@ -35,7 +35,8 @@ class CoverageComputationError(ArchiveValidationError):
     )})
 
     def __init__(self, stage="unknown", *, aggregate_magnitude_band=None,
-                 independent_sum_verdict=None, direct_overlap_verdict=None):
+                 independent_sum_verdict=None, direct_overlap_verdict=None,
+                 cross_layer_difference_verdict=None):
         self.stage = stage if type(stage) is str and stage in self.STAGES else "unknown"
         # Fixed, aggregate-only diagnostics: never emit original geometry,
         # exact measurements, source references or arbitrary exception strings.
@@ -60,6 +61,15 @@ class CoverageComputationError(ArchiveValidationError):
             direct_overlap_verdict if self.stage.endswith("_metrics_negative_aggregate")
             and type(direct_overlap_verdict) is str
             and direct_overlap_verdict in overlap_verdicts else None
+        )
+        # Read-only cross-layer difference computed after the existing negative
+        # aggregate guard. This categorization is NOT a passed coverage audit.
+        diff_verdicts = frozenset(("all_within_1_m2", "difference_over_1_m2",
+                                   "incomplete"))
+        self.cross_layer_difference_verdict = (
+            cross_layer_difference_verdict if self.stage.endswith("_metrics_negative_aggregate")
+            and type(cross_layer_difference_verdict) is str
+            and cross_layer_difference_verdict in diff_verdicts else None
         )
         super().__init__("Incomplete coverage computation")
 
