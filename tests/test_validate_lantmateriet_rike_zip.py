@@ -1,5 +1,6 @@
 """Synthetic only: no Lantmäteriet network or real delivery."""
 import io
+import hashlib
 import sqlite3
 import tempfile
 import unittest
@@ -43,6 +44,17 @@ class RikeOfflineTests(unittest.TestCase):
         self.assertFalse(report["land_boundary_verified"])
         self.assertFalse(report["source_authenticity_verified"])
         self.assertEqual(report["asset_downloads"], 0)
+
+    def test_observed_hash_pin_applied_before_zip_unpack(self):
+        data = make_zip([("sample.gpkg", make_gpkg())])
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "candidate.zip"
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ArchiveValidationError, "SHA256 mismatch"):
+                inspect_archive(path, expected_bytes=len(data), expected_sha256="0" * 64)
+            report = inspect_archive(path, expected_bytes=len(data),
+                                     expected_sha256=hashlib.sha256(data).hexdigest())
+            self.assertEqual(report["source_zip_sha256"], hashlib.sha256(data).hexdigest())
 
     def test_size_mismatch(self):
         data = make_zip([("sample.gpkg", make_gpkg())])

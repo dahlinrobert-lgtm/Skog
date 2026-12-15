@@ -95,7 +95,9 @@ def _inspect_database(path: Path) -> dict:
         }
 
 
-def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729) -> dict:
+def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729,
+                    geometry_census: bool = False,
+                    expected_sha256: str | None = None) -> dict:
     path = Path(archive_path)
     if not path.is_file() or path.is_symlink():
         raise ArchiveValidationError("Expected a regular local ZIP file")
@@ -105,6 +107,8 @@ def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729) 
     if type(expected_bytes) is not int or expected_bytes <= 0 or size != expected_bytes:
         raise ArchiveValidationError("ZIP size differs from independently declared STAC size")
     sha = _source_sha256(path)
+    if expected_sha256 is not None and sha != expected_sha256:
+        raise ArchiveValidationError("ZIP SHA256 mismatch with reviewed source version")
     try:
         with zipfile.ZipFile(path, "r") as zf:
             members = zf.infolist()
@@ -149,6 +153,9 @@ def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729) 
                 if copied != gpkg[0].file_size:
                     raise ArchiveValidationError("Unpacked GeoPackage size mismatch")
                 schema = _inspect_database(extracted)
+                if geometry_census is True:
+                    from scripts.lantmateriet_rike_geometry_census import audit_headers
+                    schema["geometry_census"] = audit_headers(extracted)
             return {
                 "status": "complete_offline_schema_inventory",
                 "source_zip_sha256": sha,
