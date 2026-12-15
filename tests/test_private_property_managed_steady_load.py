@@ -1,6 +1,9 @@
 """Regression cases for benchmark classification; no runtime safety downgrade."""
 import unittest
-from scripts.private_property_managed_steady_load import classify_lookup
+import queue
+from threading import Event
+from unittest.mock import patch
+from scripts.private_property_managed_steady_load import classify_lookup, await_gate, worker
 from scripts.private_property_reusable_snapshot_probe import blocked
 
 
@@ -25,5 +28,71 @@ class ManagedSteadyClassificationTests(unittest.TestCase):
             classify_lookup({"status": "ambiguous"}, self.expected)
 
 
+
+
+class ManagedSteadyAbortOrderingTests(unittest.TestCase):
+    def test_abort_takes_precedence_over_a_set_commit_flag(self):
+        committed, abort = Event(), Event()
+        committed.set()
+        abort.set()
+        self.assertFalse(await_gate(committed, abort, .01, "revoke"))
+
+    def test_abort_interrupts_pending_commit(self):
+        self.assertFalse(await_gate(Event(), self._set_event(), .01, "revoke"))
+
+    @staticmethod
+    def _set_event():
+        event = Event()
+        event.set()
+        return event
+
+    def test_event_timeout_is_not_reported_as_commit(self):
+        with self.assertRaisesRegex(AssertionError, "revoke timeout"):
+            await_gate(Event(), Event(), .001, "revoke")
+
+    def test_aborted_warm_reader_never_runs_post_commit_checks(self):
+        expected = {"status": "candidate", "candidates": [],
+                    "unresolved_matching_features": [], "ambiguous_reasons": []}
+        class FakeReader:
+            calls = 0
+            def __init__(self, *args, **kwargs):
+                pass
+            def search(self, *args, **kwargs):
+                self.calls += 1
+                return dict(expected)
+            def close(self):
+                pass
+        start, stop, committed, abort = Event(), Event(), Event(), Event()
+        abort.set()
+        ready, reports = queue.Queue(), queue.Queue()
+        instance = FakeReader()
+        with patch("scripts.private_property_managed_steady_load.GenerationReader",
+                   return_value=instance):
+            worker(None, None, None, None, [{}], [expected],
+                   start, stop, committed, abort, ready, reports)
+        self.assertIs(ready.get_nowait(), True)
+        self.assertTrue(reports.empty())
+        self.assertEqual(instance.calls, 1)
+        self.assertFalse(committed.is_set())
+
+    def test_fail_closed_warmup_is_not_labeled_parity_error_or_commit(self):
+        expected = {"status": "candidate", "candidates": [],
+                    "unresolved_matching_features": [], "ambiguous_reasons": []}
+        class FakeReader:
+            def __init__(self, *args, **kwargs):
+                pass
+            def search(self, *args, **kwargs):
+                return blocked()
+            def close(self):
+                pass
+        ready, reports = queue.Queue(), queue.Queue()
+        committed, abort = Event(), Event()
+        with patch("scripts.private_property_managed_steady_load.GenerationReader", FakeReader):
+            with self.assertRaisesRegex(AssertionError, "warmup fail-closed denial"):
+                worker(None, None, None, None, [{}], [expected],
+                       Event(), Event(), committed, abort, ready, reports)
+        self.assertIn("warmup fail-closed denial", ready.get_nowait())
+        self.assertIn("warmup fail-closed denial", reports.get_nowait()["worker_error"])
+        self.assertFalse(committed.is_set())
 if __name__ == "__main__":
     unittest.main()
