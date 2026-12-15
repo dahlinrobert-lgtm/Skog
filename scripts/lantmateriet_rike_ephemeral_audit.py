@@ -211,11 +211,12 @@ def main():
             "persistent_files": 0,
         }, sort_keys=True, allow_nan=False))
         return 2
-    except CoverageComputationError:
+    except CoverageComputationError as exc:
         print(json.dumps({
             "status": "failed_closed",
             "stage": "coverage_qa",
             "reason": "coverage_computation_incomplete",
+            "operation": CoverageComputationError(exc.stage).stage,
             "aggregate_layers": [],
             "land_boundary_verified": False,
             "customer_publication": False,
