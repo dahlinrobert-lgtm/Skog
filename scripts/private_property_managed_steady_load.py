@@ -95,8 +95,10 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
                          post_commit_blocked=5,
                          post_commit_live_reader_proof=5 if not denied_during_load else 0))
     except BaseException as exc:
-        # Never strand the parent in a blind 90-second drain wait.
-        ready.put("worker_error:" + type(exc).__name__ + ":" + str(exc)[:160])
+        # Send errors on both queues: warmup/drain and post-commit phases.
+        message = "worker_error:" + type(exc).__name__ + ":" + str(exc)[:160]
+        ready.put(message)
+        reports.put({"worker_error": message})
         raise
     finally:
         if reader is not None:
@@ -142,6 +144,9 @@ def trial(store, pin, cases, expected, count, seconds, path):
         revoke_ms = (time.monotonic()-t)*1000
         committed.set()
         data = [reports.get(timeout=90) for w in workers]
+        for item in data:
+            if "worker_error" in item:
+                raise AssertionError(item["worker_error"])
         samples = [v for d in data for v in d["times"]]
         waits = [v for d in data for v in d["waits"]]
         if sum(d["post_commit_blocked"] for d in data) != count*5:
