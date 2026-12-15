@@ -8,7 +8,7 @@ on:
         default: false
         required: true
       asset_basic_authorized:
-        description: Separately approve sending dedicated asset account credentials to dl1.lantmateriet.se
+        description: Separately approve sending existing account credentials to dl1.lantmateriet.se
         type: boolean
         default: false
         required: true
@@ -35,6 +35,4 @@ jobs:
         env:
           LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
           LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
-          LANTMATERIET_ASSET_USERNAME: ${{ secrets.LANTMATERIET_ASSET_USERNAME }}
-          LANTMATERIET_ASSET_PASSWORD: ${{ secrets.LANTMATERIET_ASSET_PASSWORD }}
-        run: python -m scripts.lantmateriet_rike_ephemeral_audit --confirm-authorized-download --confirm-dedicated-asset-basic
+        run: python -m scripts.lantmateriet_rike_ephemeral_audit --confirm-authorized-download --confirm-asset-basic

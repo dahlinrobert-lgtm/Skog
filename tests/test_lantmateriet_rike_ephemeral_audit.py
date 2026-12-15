@@ -118,3 +118,13 @@ class AuditTests(unittest.TestCase):
         outgoing = opener.open.call_args.args[0]
         self.assertTrue(outgoing.get_header("Authorization").startswith("Basic "))
         self.assertNotIn("secret", str(outgoing.header_items()))
+
+    @patch("scripts.lantmateriet_rike_ephemeral_audit.audit")
+    @patch("scripts.lantmateriet_rike_ephemeral_audit.make_requester")
+    def test_main_reuses_existing_account_only(self, requester, audit_mock):
+        audit_mock.return_value = {"status": "synthetic"}
+        with patch.dict("os.environ", {"LANTMATERIET_USERNAME": "fixture-user", "LANTMATERIET_PASSWORD": "fixture-password"}, clear=True), patch("sys.argv", ["audit", "--confirm-authorized-download", "--confirm-asset-basic"]), redirect_stdout(io.StringIO()):
+            self.assertEqual(main(), 0)
+        self.assertEqual(audit_mock.call_args.kwargs["asset_username"], "fixture-user")
+        self.assertEqual(audit_mock.call_args.kwargs["asset_password"], "fixture-password")
+        self.assertTrue(audit_mock.call_args.kwargs["asset_basic_confirmed"])
