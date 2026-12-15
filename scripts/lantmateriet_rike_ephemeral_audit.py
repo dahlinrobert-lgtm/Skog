@@ -223,6 +223,9 @@ def main():
             "independent_sum_verdict": CoverageComputationError(
                 exc.stage, independent_sum_verdict=exc.independent_sum_verdict
             ).independent_sum_verdict,
+            "direct_overlap_verdict": CoverageComputationError(
+                exc.stage, direct_overlap_verdict=exc.direct_overlap_verdict
+            ).direct_overlap_verdict,
             "aggregate_layers": [],
             "land_boundary_verified": False,
             "customer_publication": False,
