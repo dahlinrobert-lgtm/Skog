@@ -1,5 +1,7 @@
 """Offline synthetic geometry-header regression tests; never fetch real datasets."""
+import io
 import sqlite3
+import zipfile
 import struct
 import tempfile
 import unittest
@@ -8,7 +10,14 @@ from unittest.mock import patch
 
 from scripts.lantmateriet_rike_geometry_census import audit_headers
 from scripts.validate_lantmateriet_rike_zip import inspect_archive
-from tests.test_validate_lantmateriet_rike_zip import make_zip
+
+
+def make_zip(members):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name, contents in members:
+            zf.writestr(name, contents)
+    return out.getvalue()
 
 
 def blob(*, srs=3006, wkb_type=6, flags=1):
