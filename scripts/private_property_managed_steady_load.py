@@ -93,6 +93,10 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
                          begin_immediate_lock_errors=steady_conflicts,
                          post_commit_blocked=5,
                          post_commit_live_reader_proof=5 if not denied_during_load else 0))
+    except BaseException as exc:
+        # Never strand the parent in a blind 90-second drain wait.
+        ready.put("worker_error:" + type(exc).__name__ + ":" + str(exc)[:160])
+        raise
     finally:
         reader.close()
 
@@ -114,6 +118,7 @@ def trial(store, pin, cases, expected, count, seconds, path):
     ready, reports = ctx.Queue(), ctx.Queue()
     workers = [ctx.Process(target=worker, args=(path, store.root, envelope, key,
                cases, expected, start, stop, committed, ready, reports)) for _ in range(count)]
+    primary_error = None
     try:
         for w in workers:
             w.start()
@@ -153,6 +158,9 @@ def trial(store, pin, cases, expected, count, seconds, path):
                     per_reader_denied=[d["denied_during_load"] for d in data],
                     init_ms=[d["init_ms"] for d in data],
                     peak_rss_mib=[d["peak_rss_mib"] for d in data])
+    except BaseException as exc:
+        primary_error = exc
+        raise
     finally:
         start.set()
         stop.set()
@@ -165,8 +173,8 @@ def trial(store, pin, cases, expected, count, seconds, path):
                     w.join(timeout=5)
         ready.close()
         reports.close()
-        if any(w.exitcode != 0 for w in workers):
-            raise AssertionError("worker failed")
+        if primary_error is None and any(w.exitcode != 0 for w in workers):
+            raise AssertionError("worker exited abnormally")
 
 
 def run(n, repeats, seconds, levels=(1, 2, 4, 8)):
