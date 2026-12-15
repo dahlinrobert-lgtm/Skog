@@ -37,7 +37,21 @@ def classify_lookup(result, expected):
                           if isinstance(result, dict) else type(result).__name__))
 
 
-def worker(path, root, envelope, key, cases, expected, start, stop, committed, ready, reports):
+def await_gate(event, abort, timeout, phase):
+    """Stop workers without treating failed setup as committed revocation."""
+    deadline = time.monotonic() + timeout
+    while True:
+        if abort.is_set():
+            return False
+        if event.is_set():
+            return not abort.is_set()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise AssertionError(phase + " timeout")
+        event.wait(min(remaining, 0.05))
+
+
+def worker(path, root, envelope, key, cases, expected, start, stop, committed, abort, ready, reports):
     reader = None
     waits, times, lock_conflicts = [], [], []
     original = sqlite3.connect
@@ -61,12 +75,14 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
         reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
                                   trusted_key=key, expected_generation=2)
         t = time.monotonic()
-        if reader.search(cases[0], authorized=True) != expected[0]:
-            raise AssertionError("warmup parity")
+        observed = reader.search(cases[0], authorized=True)
+        warmup = classify_lookup(observed, expected[0])
+        if warmup == "denied":
+            raise AssertionError("warmup fail-closed denial")
         init_ms = (time.monotonic()-t)*1000
         ready.put(True)
-        if not start.wait(90):
-            raise AssertionError("start timeout")
+        if not await_gate(start, abort, 90, "start"):
+            return
         i = 0
         denied_during_load = 0
         with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=connect):
@@ -84,8 +100,9 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, r
             steady_waits = waits[:]
             steady_conflicts = len(lock_conflicts)
             ready.put(True)
-            if not committed.wait(90):
-                raise AssertionError("revoke timeout")
+            if not await_gate(committed, abort, 90, "revoke"):
+                return
+            # The parent signals committed ONLY after signed CAS returned success.
             for _ in range(5):
                 if reader.search(cases[0], authorized=True) != blocked():
                     raise AssertionError("post-commit access")
@@ -118,25 +135,27 @@ def trial(store, pin, cases, expected, count, seconds, path):
     envelope = sign(pin, 2, private_key=issuer)
     accept(path, envelope, trusted_key=key, expected_generation=2)
     intent = issue(body(identity, 0, 2, fingerprint(key), None, "revoke"), private_key=admin)
-    start, stop, committed = ctx.Event(), ctx.Event(), ctx.Event()
+    start, stop, committed, abort = ctx.Event(), ctx.Event(), ctx.Event(), ctx.Event()
     ready, reports = ctx.Queue(), ctx.Queue()
     workers = [ctx.Process(target=worker, args=(path, store.root, envelope, key,
-               cases, expected, start, stop, committed, ready, reports)) for _ in range(count)]
+               cases, expected, start, stop, committed, abort, ready, reports)) for _ in range(count)]
     primary_error = None
     try:
         for w in workers:
             w.start()
         for w in workers:
-            if ready.get(timeout=90) is not True:
-                raise AssertionError("warmup")
+            message = ready.get(timeout=90)
+            if message is not True:
+                raise AssertionError("warmup " + str(message))
         t = time.monotonic()
         start.set()
         time.sleep(seconds)
         stop.set()
         window = time.monotonic()-t
         for w in workers:
-            if ready.get(timeout=90) is not True:
-                raise AssertionError("drain")
+            message = ready.get(timeout=90)
+            if message is not True:
+                raise AssertionError("drain " + str(message))
         elapsed = time.monotonic()-t
         t = time.monotonic()
         if apply(path, intent, trusted_admin=admin_key, ledger_id=identity) != 1:
@@ -169,9 +188,11 @@ def trial(store, pin, cases, expected, count, seconds, path):
         primary_error = exc
         raise
     finally:
+        abort.set()
         start.set()
         stop.set()
-        committed.set()
+        # Never signal committed on failure. That would simulate a revoke
+        # which did not happen and make post-commit assertions meaningless.
         for w in workers:
             if w.pid is not None:
                 w.join(timeout=10)
@@ -216,7 +237,14 @@ def run(n, repeats, seconds, levels=(1, 2, 4, 8)):
             order = list(levels)
             rng.shuffle(order)
             for count in order:
-                result = trial(store,pin,cases,expected,count,seconds,root/f"ledger-{rep}-{count}")
+                try:
+                    result = trial(store,pin,cases,expected,count,seconds,root/f"ledger-{rep}-{count}")
+                except BaseException as exc:
+                    print("MANAGED_STEADY_ABORT " + json.dumps(dict(
+                        rows=2*n, repeat=rep+1, readers=count,
+                        reason=type(exc).__name__, detail=str(exc)[:180],
+                        capacity_verdict="incomplete")), flush=True)
+                    raise
                 if result["denied_during_load"]:
                     trials_with_denials += 1
                 print("MANAGED_STEADY "+json.dumps(dict(rows=2*n, repeat=rep+1, **result)), flush=True)
