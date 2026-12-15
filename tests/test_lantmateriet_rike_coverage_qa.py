@@ -135,6 +135,8 @@ class CoverageTests(unittest.TestCase):
                 # a synthetic union-area shift must still fail closed.
                 self.assertEqual(err.exception.independent_sum_verdict, "still_negative")
                 self.assertEqual(err.exception.direct_overlap_verdict, "no_positive_area")
+                self.assertEqual(err.exception.cross_layer_difference_verdict,
+                                 "all_within_1_m2")
 
     def test_direct_pairwise_overlap_diagnostic_is_geometric(self):
         from scripts.lantmateriet_rike_coverage_qa import _direct_pairwise_overlap_verdict
@@ -162,6 +164,37 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(_direct_pairwise_overlap_verdict(
                 [one(0, 10), one(9, 20)]
             ), "incomplete")
+
+    def test_post_failure_cross_layer_symmetric_difference(self):
+        from scripts.lantmateriet_rike_coverage_qa import _cross_layer_difference_verdict
+        good = one(0, 20)
+        self.assertEqual(_cross_layer_difference_verdict(
+            {"kommun": good, "lan": good, "rike": good}
+        ), "all_within_1_m2")
+        self.assertEqual(_cross_layer_difference_verdict(
+            {"kommun": one(0, 19), "lan": good, "rike": good}
+        ), "difference_over_1_m2")
+        self.assertEqual(_cross_layer_difference_verdict(
+            {"kommun": one(0, 21), "lan": good, "rike": good}
+        ), "difference_over_1_m2")
+        self.assertEqual(_cross_layer_difference_verdict(
+            {"kommun": good, "lan": one(0, 19), "rike": good}
+        ), "difference_over_1_m2")
+        self.assertEqual(_cross_layer_difference_verdict(
+            {"kommun": good, "lan": good}
+        ), "incomplete")
+
+    def test_post_failure_cross_layer_geos_failure_stays_incomplete(self):
+        from scripts.lantmateriet_rike_coverage_qa import _cross_layer_difference_verdict
+        from shapely.errors import GEOSException
+        from shapely.geometry.base import BaseGeometry
+        with patch.object(BaseGeometry, "difference",
+                          side_effect=GEOSException("PRIVATE_SOURCE_URL")):
+            value = _cross_layer_difference_verdict(
+                {"kommun": one(0, 20), "lan": one(0, 20),
+                 "rike": one(0, 20)}
+            )
+        self.assertEqual(value, "incomplete")
 
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
