@@ -70,6 +70,25 @@ class CoverageTests(unittest.TestCase):
                 self.assertEqual(err.exception.stage, name + "_union")
                 self.assertNotIn("PRIVATE", str(err.exception))
 
+    def test_difference_failure_stage_is_sanitized(self):
+        from shapely.errors import GEOSException
+        from shapely.geometry.base import BaseGeometry
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        original = BaseGeometry.difference
+        for index, name in enumerate(("kommun_uncovered", "kommun_excess",
+                                      "lan_uncovered", "lan_excess",
+                                      "rike_uncovered", "rike_excess")):
+            calls = iter(range(6))
+            def fail_selected(geom, other, *args, **kwargs):
+                if next(calls) == index:
+                    raise GEOSException("PRIVATE_COORDINATES")
+                return original(geom, other, *args, **kwargs)
+            with self.subTest(name=name), patch.object(BaseGeometry, "difference", fail_selected):
+                with self.assertRaises(CoverageComputationError) as err:
+                    self.run_data()
+                self.assertEqual(err.exception.stage, name)
+                self.assertNotIn("PRIVATE", str(err.exception))
+
     def test_stage_allowlist_rejects_arbitrary_text(self):
         from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
         self.assertEqual(CoverageComputationError("PRIVATE").stage, "unknown")
