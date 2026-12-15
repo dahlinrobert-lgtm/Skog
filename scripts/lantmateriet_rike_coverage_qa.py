@@ -194,15 +194,28 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
                     verdict = "still_negative"
                 else:
                     verdict = "nonnegative"
-                raise CoverageComputationError(
-                    f"{name}_metrics_negative_aggregate",
-                    aggregate_magnitude_band=band,
-                    independent_sum_verdict=verdict,
-                    direct_overlap_verdict=_direct_pairwise_overlap_verdict(
-                        all_layers[name]
-                    ),
-                    cross_layer_difference_verdict=_cross_layer_difference_verdict(unions),
-                ) from None
+                direct_verdict = _direct_pairwise_overlap_verdict(all_layers[name])
+                cross_verdict = _cross_layer_difference_verdict(unions)
+                # The arithmetic sum-minus-union is not a geometric overlap
+                # measurement. A narrowly qualified negative roundoff case
+                # may proceed only with a complete direct geometric check.
+                # Never relax the -0.0001 m2 guard for material negatives,
+                # positive pairwise intersections, or incomplete overlays.
+                if not (
+                    magnitude < AREA_TOLERANCE_M2
+                    and direct_verdict == "no_positive_area"
+                    and cross_verdict == "all_within_1_m2"
+                ):
+                    raise CoverageComputationError(
+                        f"{name}_metrics_negative_aggregate",
+                        aggregate_magnitude_band=band,
+                        independent_sum_verdict=verdict,
+                        direct_overlap_verdict=direct_verdict,
+                        cross_layer_difference_verdict=cross_verdict,
+                    ) from None
+                # The measured overlap is zero from direct intersections;
+                # do not modify any original area, coordinate, or geometry.
+                overlap_area = 0.0
             within = max(0.0, overlap_area)
             missing = max(0.0, uncovered)
             outside = max(0.0, excess)
