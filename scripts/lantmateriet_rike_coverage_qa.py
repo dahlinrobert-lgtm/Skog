@@ -113,9 +113,23 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
             with _stage(f"{name}_metrics_negative_geometry"):
                 if any(x < 0 for x in (union_area, uncovered, excess)):
                     raise ValueError("Negative geometric area")
-            with _stage(f"{name}_metrics_negative_aggregate"):
-                if overlap_area < -1e-4:
-                    raise ValueError("Negative aggregate area difference")
+            # Fail closed as before, but permit one fixed coarse magnitude
+            # class for diagnosis, not a raw national-area measurement.
+            # Do not publish geometry, coordinates or source identifiers.
+            if overlap_area < -1e-4:
+                magnitude = -overlap_area
+                if magnitude < 1.0:
+                    band = "under_1_m2"
+                elif magnitude < 100.0:
+                    band = "1_to_100_m2"
+                elif magnitude < 10_000.0:
+                    band = "100_to_10000_m2"
+                else:
+                    band = "at_least_10000_m2"
+                raise CoverageComputationError(
+                    f"{name}_metrics_negative_aggregate",
+                    aggregate_magnitude_band=band,
+                ) from None
             within = max(0.0, overlap_area)
             missing = max(0.0, uncovered)
             outside = max(0.0, excess)
