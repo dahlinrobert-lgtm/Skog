@@ -81,7 +81,7 @@ def audit_headers(path: str | Path) -> dict:
                 raise ValueError("Geometry row census mismatch")
             output.append({"table_name": table, "feature_count": n, **counts})
     anomalies = sum(r[k] for r in output for k in
-                    ("null_geometry", "invalid_binary", "srs_mismatch", "type_mismatch"))
+                    ("null_geometry", "empty_flag", "invalid_binary", "srs_mismatch", "type_mismatch"))
     return {
         "status": "complete_header_census" if anomalies == 0 else "structural_anomalies",
         "layers": output, "total_features": total, "structural_anomaly_count": anomalies,
