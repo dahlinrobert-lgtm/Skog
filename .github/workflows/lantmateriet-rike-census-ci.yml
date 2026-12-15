@@ -1,0 +1,27 @@
+name: Lantmäteriet Rike structural census offline tests
+on:
+  pull_request:
+    paths:
+      - 'scripts/lantmateriet_rike_geometry_census.py'
+      - 'scripts/validate_lantmateriet_rike_zip.py'
+      - 'scripts/lantmateriet_rike_ephemeral_audit.py'
+      - 'tests/test_lantmateriet_rike_geometry_census.py'
+      - 'tests/test_validate_lantmateriet_rike_zip.py'
+      - 'tests/test_lantmateriet_rike_ephemeral_audit.py'
+      - '.github/workflows/lantmateriet-rike-census-ci.yml'
+      - '.github/workflows/lantmateriet-rike-ephemeral-audit.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Synthetic Rike census and existing ZIP safety tests
+        run: |
+          python -m unittest discover -s tests -p 'test_lantmateriet_rike*.py' -v
+          python -m unittest discover -s tests -p 'test_validate_lantmateriet_rike_zip.py' -v
