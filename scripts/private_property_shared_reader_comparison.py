@@ -25,6 +25,7 @@ from tests.test_private_property_versioned_index import VersionedIndexTests
 MODES = {"serialized": GenerationReader, "shared": SharedLedgerReader}
 LEVELS = (1, 2, 4, 8)
 LOOKUPS = 8
+EXTENDED_LOOKUPS = 32
 SUPPORTED_ROWS = (200, 20000, 200000)
 
 
@@ -50,12 +51,13 @@ def ledger_state(path):
             "SELECT * FROM state")]
 
 
-def worker(reader, index, ready, cases, expected):
+def worker(reader, index, ready, cases, expected, lookups=LOOKUPS):
     durations = []
+    milestones = []
     denied = 0
     ready.wait()
     start = perf_counter()
-    for step in range(LOOKUPS):
+    for step in range(lookups):
         i = (step + index) % len(cases)
         t = perf_counter()
         result = reader.search(cases[i], authorized=True)
@@ -64,26 +66,39 @@ def worker(reader, index, ready, cases, expected):
             denied += 1
             break  # Do not retry or interpret a denied request as throughput.
         durations.append(elapsed)
-    return dict(reader=index, matched=len(durations), denied=denied,
-                unattempted=LOOKUPS-len(durations)-denied,
-                elapsed_ms=(perf_counter()-start)*1000, durations=durations)
+        if lookups == EXTENDED_LOOKUPS and len(durations) % 8 == 0:
+            milestones.append((perf_counter()-start)*1000)
+    record = dict(reader=index, matched=len(durations), denied=denied,
+                  unattempted=lookups-len(durations)-denied,
+                  elapsed_ms=(perf_counter()-start)*1000, durations=durations)
+    if lookups == EXTENDED_LOOKUPS:
+        record["completion_ms_every_8"] = milestones
+    return record
 
 
-def summarize(mode, count, elapsed, records):
+def summarize(mode, count, elapsed, records, lookups=LOOKUPS):
+    if lookups not in (LOOKUPS, EXTENDED_LOOKUPS):
+        raise ValueError("unsupported lookup count")
     if [r["reader"] for r in records] != list(range(count)):
         raise AssertionError("reader coverage")
     for record in records:
         if (len(record["durations"]) != record["matched"] or
-                record["matched"] + record["denied"] + record["unattempted"] != LOOKUPS or
+                record["matched"] + record["denied"] + record["unattempted"] != lookups or
                 not 0 <= record["denied"] <= 1 or
                 min(record["matched"], record["unattempted"]) < 0 or
                 (record["unattempted"] and not record["denied"])):
             raise AssertionError("reader accounting")
+        if lookups == EXTENDED_LOOKUPS:
+            milestones = record.get("completion_ms_every_8")
+            if (not isinstance(milestones, list) or len(milestones) != record["matched"]//8 or
+                    milestones != sorted(milestones) or
+                    any(not 0 <= value <= record["elapsed_ms"] for value in milestones)):
+                raise AssertionError("reader progress accounting")
     matched = sum(r["matched"] for r in records)
     denied = sum(r["denied"] for r in records)
     unattempted = sum(r["unattempted"] for r in records)
     durations = [v for record in records for v in record["durations"]]
-    return dict(mode=mode, readers=count, scheduled=count*LOOKUPS, matched=matched,
+    return dict(mode=mode, readers=count, scheduled=count*lookups, matched=matched,
                 denied=denied, unattempted=unattempted,
                 elapsed_ms=round(elapsed*1000, 3),
                 matched_per_second=round(matched/elapsed, 3) if elapsed else None,
@@ -97,7 +112,9 @@ def public(key):
     return key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
 
 
-def trial(store, pin, cases, expected, count, mode, path):
+def trial(store, pin, cases, expected, count, mode, path, lookups=LOOKUPS):
+    if lookups not in (LOOKUPS, EXTENDED_LOOKUPS) or (lookups == EXTENDED_LOOKUPS and mode != "shared"):
+        raise ValueError("unsupported trial profile")
     key, admin = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
     pub = public(key)
     provision(path, trusted_key=pub, admin_key=public(admin), ledger_id="a"*64)
@@ -119,16 +136,16 @@ def trial(store, pin, cases, expected, count, mode, path):
             started[0] = perf_counter()
         ready = Barrier(count, action=mark, timeout=15)
         with ThreadPoolExecutor(max_workers=count) as pool:
-            jobs = [pool.submit(worker, reader, i, ready, cases, expected)
+            jobs = [pool.submit(worker, reader, i, ready, cases, expected, lookups)
                     for i, reader in enumerate(readers)]
-            records = [job.result(timeout=90) for job in jobs]
+            records = [job.result(timeout=180 if lookups == EXTENDED_LOOKUPS else 90) for job in jobs]
             elapsed = perf_counter() - started[0]
         if ledger_state(path) != prior:
             raise AssertionError("read-only ledger changed")
         for reader in readers:
             if reader.search(cases[0], authorized=False) != blocked():
                 raise AssertionError("authorization boundary")
-        return summarize(mode, count, elapsed, records)
+        return summarize(mode, count, elapsed, records, lookups)
     finally:
         for reader in readers:
             reader.close()
@@ -151,8 +168,16 @@ def trial_plan(rows):
     return plan
 
 
-def run(rows):
-    plan = trial_plan(rows)
+def extended_plan(rows):
+    if type(rows) is not int or rows not in (200, 200000):
+        raise ValueError("extended profile supports 200 or 200000 generated rows")
+    return [entry for entry in trial_plan(rows) if entry[2] == "shared"]
+
+
+def run(rows, extended=False):
+    plan = extended_plan(rows) if extended else trial_plan(rows)
+    lookups = EXTENDED_LOOKUPS if extended else LOOKUPS
+    prefix = "SHARED_EXTENDED" if extended else "SHARED_COMPARISON"
     n = rows // 2
     fixture = VersionedIndexTests()
     fixture.setUp()
@@ -184,11 +209,11 @@ def run(rows):
         results = []
         for rep, count, mode in plan:
             report = trial(store, pin, cases, expected, count, mode,
-                           root/f"comparison-{rep}-{count}-{mode}.sqlite3")
+                           root/f"comparison-{rep}-{count}-{mode}.sqlite3", lookups)
             results.append(report)
-            print("SHARED_COMPARISON " + json.dumps(
+            print(prefix + " " + json.dumps(
                 dict(rows=rows, repeat=rep, **report), sort_keys=True), flush=True)
-        print("SHARED_COMPARISON_COMPLETE " + json.dumps(dict(
+        print(prefix + "_COMPLETE " + json.dumps(dict(
             rows=rows, trials=len(results), scheduled=sum(r["scheduled"] for r in results),
             matched=sum(r["matched"] for r in results), denied=sum(r["denied"] for r in results),
             unattempted=sum(r["unattempted"] for r in results),
@@ -201,5 +226,7 @@ def run(rows):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rows", required=True, type=int, choices=SUPPORTED_ROWS)
+    parser.add_argument("--extended-shared", action="store_true",
+                        help="32 finite lookups per independent shared reader; synthetic only")
     args = parser.parse_args()
-    run(args.rows)
+    run(args.rows, extended=args.extended_shared)

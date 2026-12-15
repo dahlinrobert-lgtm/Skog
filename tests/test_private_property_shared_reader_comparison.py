@@ -1,10 +1,36 @@
 """Classification and accounting tests for finite synthetic diagnostics."""
 import unittest
 from scripts.private_property_reusable_snapshot_probe import blocked
-from scripts.private_property_shared_reader_comparison import classify, summarize, LOOKUPS, p95, trial_plan
+from scripts.private_property_shared_reader_comparison import classify, summarize, LOOKUPS, p95, trial_plan, extended_plan, EXTENDED_LOOKUPS
 
 
 class SharedComparisonTests(unittest.TestCase):
+    def test_extended_plan_is_shared_only_and_bounded(self):
+        plan = extended_plan(200000)
+        self.assertEqual(len(plan), 8)
+        self.assertEqual(set(plan), {(rep, count, "shared") for rep in (1, 2)
+                                    for count in (1, 2, 4, 8)})
+        self.assertEqual(sum(count*EXTENDED_LOOKUPS for _, count, _ in plan), 960)
+        self.assertEqual(len(extended_plan(200)), 4)
+        self.assertEqual(sum(count*EXTENDED_LOOKUPS for _, count, _ in extended_plan(200)), 480)
+        with self.assertRaises(ValueError):
+            extended_plan(20000)
+
+    def test_extended_progress_and_denied_work_accounting(self):
+        record = dict(reader=0, matched=16, denied=1, unattempted=15,
+                      durations=[10]*16, elapsed_ms=180, completion_ms_every_8=[80, 160])
+        report = summarize("shared", 1, 0.18, [record], EXTENDED_LOOKUPS)
+        self.assertEqual(report["scheduled"], 32)
+        self.assertEqual(report["matched"], 16)
+        self.assertEqual(report["denied"], 1)
+        self.assertEqual(report["unattempted"], 15)
+        self.assertEqual(report["verdict"], "incomplete_denial")
+        self.assertEqual(report["per_reader"][0]["completion_ms_every_8"], [80, 160])
+        for invalid in ([80], [160, 80], [80, 181]):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(AssertionError, "reader progress accounting"):
+                summarize("shared", 1, 0.18,
+                          [dict(record, completion_ms_every_8=invalid)], EXTENDED_LOOKUPS)
+
     def test_200k_plan_matches_verified_20k_design(self):
         plan = trial_plan(200000)
         self.assertEqual(plan, trial_plan(20000))
