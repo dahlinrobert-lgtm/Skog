@@ -52,7 +52,8 @@ def _asset_basic_header(username, password, *, confirmed, href):
 
 
 def audit(request_json, *, authorized=False, asset_basic_confirmed=False,
-          asset_username=None, asset_password=None, opener=None, validator=inspect_archive):
+          asset_username=None, asset_password=None, geometry_census_confirmed=False,
+          opener=None, validator=inspect_archive):
     if authorized is not True:
         raise ValueError("Explicit authorization required")
     try:
@@ -92,9 +93,14 @@ def audit(request_json, *, authorized=False, asset_basic_confirmed=False,
                     target.write(chunk)
             if count != size:
                 raise ValueError("Incomplete asset")
-        result = validator(path, expected_bytes=size)
+        if geometry_census_confirmed is True:
+            result = validator(path, expected_bytes=size, geometry_census=True)
+        else:
+            result = validator(path, expected_bytes=size)
         if result.get("status") != "complete_offline_schema_inventory":
             raise ValueError("Schema audit incomplete")
+        if geometry_census_confirmed is True and result.get("geometry_census", {}).get("status") != "complete_header_census":
+            raise ValueError("Structural census incomplete")
     return {"status":"complete_ephemeral_audit", "collection_id":plan["collection_id"],
             "item_id":plan["item_id"], "license_declared":plan["license_declared"],
             "asset_downloads":1, "persistent_files":0, "azure_writes":0,
@@ -105,6 +111,8 @@ def main():
     parser.add_argument("--confirm-authorized-download", action="store_true")
     parser.add_argument("--confirm-asset-basic", action="store_true",
                         help="Separately permit existing account credentials to approved asset host")
+    parser.add_argument("--confirm-geometry-census", action="store_true",
+                        help="Separately approve aggregate Rike geometry-header census")
     args = parser.parse_args()
     if not args.confirm_authorized_download:
         parser.error("Explicit authorization required")
@@ -112,6 +120,7 @@ def main():
         print(json.dumps(audit(
             make_requester(), authorized=True,
             asset_basic_confirmed=args.confirm_asset_basic,
+            geometry_census_confirmed=args.confirm_geometry_census,
             asset_username=os.environ.get("LANTMATERIET_USERNAME"),
             asset_password=os.environ.get("LANTMATERIET_PASSWORD"),
         ), sort_keys=True))
