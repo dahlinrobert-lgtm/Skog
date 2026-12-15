@@ -97,7 +97,7 @@ def _inspect_database(path: Path) -> dict:
 
 def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729,
                     geometry_census: bool = False, topology_qa: bool = False,
-                    expected_sha256: str | None = None) -> dict:
+                    coverage_qa: bool = False, expected_sha256: str | None = None) -> dict:
     path = Path(archive_path)
     if not path.is_file() or path.is_symlink():
         raise ArchiveValidationError("Expected a regular local ZIP file")
@@ -153,6 +153,8 @@ def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729,
                 if copied != gpkg[0].file_size:
                     raise ArchiveValidationError("Unpacked GeoPackage size mismatch")
                 schema = _inspect_database(extracted)
+                if coverage_qa is True and topology_qa is not True:
+                    raise ArchiveValidationError("Coverage QA requires approved topology QA")
                 if topology_qa is True and geometry_census is not True:
                     raise ArchiveValidationError("Topology QA requires approved header census")
                 if geometry_census is True:
@@ -163,6 +165,11 @@ def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729,
                         raise ArchiveValidationError("Header census anomalies prevent topology QA")
                     from scripts.lantmateriet_rike_topology_qa import audit_topology
                     schema["topology_qa"] = audit_topology(extracted)
+                if coverage_qa is True:
+                    if schema["topology_qa"]["status"] != "complete_topology_qa":
+                        raise ArchiveValidationError("Topological anomalies prevent coverage QA")
+                    from scripts.lantmateriet_rike_coverage_qa import audit_coverage
+                    schema["coverage_qa"] = audit_coverage(extracted)
             return {
                 "status": "complete_offline_schema_inventory",
                 "source_zip_sha256": sha,
