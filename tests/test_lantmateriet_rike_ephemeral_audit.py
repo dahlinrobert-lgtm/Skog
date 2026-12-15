@@ -306,8 +306,8 @@ class AuditTests(unittest.TestCase):
                     "kommun_metrics_negative_aggregate",
                     aggregate_magnitude_band=candidate,
                 ),
-            ), patch("scripts.lantmateriet_rike_ephemeral_audit.make_requester"), \\
-                patch("sys.argv", ["audit", "--confirm-authorized-download"]):
+            ), patch("scripts.lantmateriet_rike_ephemeral_audit.make_requester"), \
+                    patch("sys.argv", ["audit", "--confirm-authorized-download"]):
                 stream = io.StringIO()
                 with redirect_stdout(stream):
                     rc = main()
