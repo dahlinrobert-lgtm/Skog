@@ -64,6 +64,11 @@ class HeaderCensusTests(unittest.TestCase):
         report = self.with_fixture(audit_headers, bad=blob(wkb_type=3))
         self.assertEqual(report["layers"][-1]["type_mismatch"], 1)
 
+    def test_empty_geometry_flag_is_reviewed(self):
+        report = self.with_fixture(audit_headers, bad=blob(flags=0x11))
+        self.assertEqual(report["layers"][-1]["empty_flag"], 1)
+        self.assertEqual(report["status"], "structural_anomalies")
+
     def test_truncated_header_is_reported(self):
         report = self.with_fixture(audit_headers, bad=b"GP")
         self.assertEqual(report["layers"][-1]["invalid_binary"], 1)
