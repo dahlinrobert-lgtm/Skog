@@ -127,16 +127,24 @@ class CoverageTests(unittest.TestCase):
             with self.subTest(delta=delta), patch.object(
                 coverage, "unary_union", side_effect=capture_union
             ), patch.object(BaseGeometry, "area", property(shifted_area)):
-                with self.assertRaises(CoverageComputationError) as err:
-                    self.run_data()
-                self.assertEqual(err.exception.stage, "kommun_metrics_negative_aggregate")
-                self.assertEqual(err.exception.aggregate_magnitude_band, expected)
-                # The independently compensated sum is diagnostic only;
-                # a synthetic union-area shift must still fail closed.
-                self.assertEqual(err.exception.independent_sum_verdict, "still_negative")
-                self.assertEqual(err.exception.direct_overlap_verdict, "no_positive_area")
-                self.assertEqual(err.exception.cross_layer_difference_verdict,
-                                 "all_within_1_m2")
+                if delta < 1:
+                    # Only sub-1m² negative arithmetic + independently
+                    # confirmed zero GEOS intersections + complete cross-layer
+                    # differences may continue, with an explicit audit flag.
+                    report = self.run_data()
+                    self.assertEqual(report["status"], "complete_coverage_qa")
+                    self.assertTrue(report["layers"][0]["negative_sum_verified_geometrically"])
+                    self.assertEqual(report["layers"][0]["within_layer_overlap_m2"], 0)
+                    self.assertFalse(report["layers"][1]["negative_sum_verified_geometrically"])
+                else:
+                    with self.assertRaises(CoverageComputationError) as err:
+                        self.run_data()
+                    self.assertEqual(err.exception.stage, "kommun_metrics_negative_aggregate")
+                    self.assertEqual(err.exception.aggregate_magnitude_band, expected)
+                    self.assertEqual(err.exception.independent_sum_verdict, "still_negative")
+                    self.assertEqual(err.exception.direct_overlap_verdict, "no_positive_area")
+                    self.assertEqual(err.exception.cross_layer_difference_verdict,
+                                     "all_within_1_m2")
 
     def test_direct_pairwise_overlap_diagnostic_is_geometric(self):
         from scripts.lantmateriet_rike_coverage_qa import _direct_pairwise_overlap_verdict
@@ -196,11 +204,80 @@ class CoverageTests(unittest.TestCase):
             )
         self.assertEqual(value, "incomplete")
 
+    def test_sub_1m2_negative_with_true_overlap_still_fails_closed(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts import lantmateriet_rike_coverage_qa as coverage
+        from shapely.geometry.base import BaseGeometry
+        original_union = coverage.unary_union
+        original_area = BaseGeometry.area
+        # The source shapes genuinely overlap by 0.5 m²; the injected
+        # scalar +0.75 m² makes the arithmetic difference negative.
+        unions = []
+        def capture_union(geoms):
+            result = original_union(geoms)
+            unions.append(result)
+            return result
+        def shifted_area(geom):
+            value = original_area.fget(geom)
+            return value + 0.75 if unions and geom is unions[0] else value
+        with patch.object(coverage, "unary_union", side_effect=capture_union), \
+             patch.object(BaseGeometry, "area", property(shifted_area)):
+            with self.assertRaises(CoverageComputationError) as err:
+                self.run_data(kommun=[one(0, 10), one(9.95, 20)])
+        self.assertEqual(err.exception.aggregate_magnitude_band, "under_1_m2")
+        self.assertEqual(err.exception.direct_overlap_verdict, "positive_under_1_m2")
+
+    def test_sub_1m2_negative_with_missing_coverage_still_fails_closed(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts import lantmateriet_rike_coverage_qa as coverage
+        from shapely.geometry.base import BaseGeometry
+        original_union = coverage.unary_union
+        original_area = BaseGeometry.area
+        unions = []
+        def capture_union(geoms):
+            result = original_union(geoms)
+            unions.append(result)
+            return result
+        def shifted_area(geom):
+            value = original_area.fget(geom)
+            return value + 0.5 if unions and geom is unions[0] else value
+        with patch.object(coverage, "unary_union", side_effect=capture_union), \
+             patch.object(BaseGeometry, "area", property(shifted_area)):
+            with self.assertRaises(CoverageComputationError) as err:
+                self.run_data(kommun=[one(0, 9), one(10, 20)])
+        self.assertEqual(err.exception.aggregate_magnitude_band, "under_1_m2")
+        self.assertEqual(err.exception.direct_overlap_verdict, "no_positive_area")
+        self.assertEqual(err.exception.cross_layer_difference_verdict, "difference_over_1_m2")
+
+    def test_sub_1m2_negative_with_incomplete_overlap_still_fails_closed(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts import lantmateriet_rike_coverage_qa as coverage
+        from shapely.geometry.base import BaseGeometry
+        original_union = coverage.unary_union
+        original_area = BaseGeometry.area
+        unions = []
+        def capture_union(geoms):
+            result = original_union(geoms)
+            unions.append(result)
+            return result
+        def shifted_area(geom):
+            value = original_area.fget(geom)
+            return value + 0.5 if unions and geom is unions[0] else value
+        with patch.object(coverage, "unary_union", side_effect=capture_union), \
+             patch.object(BaseGeometry, "area", property(shifted_area)), \
+             patch.object(coverage, "_direct_pairwise_overlap_verdict",
+                          return_value="incomplete"):
+            with self.assertRaises(CoverageComputationError) as err:
+                self.run_data()
+        self.assertEqual(err.exception.direct_overlap_verdict, "incomplete")
+
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
         self.assertEqual(r["status"], "complete_coverage_qa")
         self.assertTrue(all(x["within_tolerance"] for x in r["layers"]))
         self.assertTrue(r["cross_layer_coverage_checked"])
+        self.assertTrue(all(not row["negative_sum_verified_geometrically"]
+                            for row in r["layers"]))
         self.assertFalse(r["land_boundary_verified"])
         self.assertFalse(r["water_exclusion_verified"])
         self.assertFalse(r["coordinates_or_feature_ids_exposed"])
