@@ -1,0 +1,30 @@
+name: Lantmäteriet Rike offline topology QA tests
+on:
+  pull_request:
+    paths:
+      - 'scripts/lantmateriet_rike_topology_qa.py'
+      - 'scripts/lantmateriet_rike_geometry_census.py'
+      - 'scripts/validate_lantmateriet_rike_zip.py'
+      - 'scripts/lantmateriet_rike_ephemeral_audit.py'
+      - 'tests/test_lantmateriet_rike_topology_qa.py'
+      - 'tests/test_lantmateriet_rike_ephemeral_audit.py'
+      - '.github/workflows/lantmateriet-rike-topology-ci.yml'
+      - '.github/workflows/lantmateriet-rike-ephemeral-audit.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned topology dependencies
+        run: python -m pip install 'numpy==2.2.6' 'shapely==2.1.2'
+      - name: Offline topology regressions (no network source retrieval)
+        run: |
+          python -m unittest discover -s tests -p 'test_lantmateriet_rike_topology_qa.py' -v
+          python -m unittest discover -s tests -p 'test_lantmateriet_rike*.py' -v
+          python -m unittest discover -s tests -p 'test_validate_lantmateriet_rike_zip.py' -v
