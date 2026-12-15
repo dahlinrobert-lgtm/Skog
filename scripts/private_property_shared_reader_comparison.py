@@ -25,6 +25,7 @@ from tests.test_private_property_versioned_index import VersionedIndexTests
 MODES = {"serialized": GenerationReader, "shared": SharedLedgerReader}
 LEVELS = (1, 2, 4, 8)
 LOOKUPS = 8
+SUPPORTED_ROWS = (200, 20000, 200000)
 
 
 def classify(result, expected):
@@ -133,9 +134,25 @@ def trial(store, pin, cases, expected, count, mode, path):
             reader.close()
 
 
-def run(rows):
-    if rows not in (200, 20000):
+def trial_plan(rows):
+    if type(rows) is not int or rows not in SUPPORTED_ROWS:
         raise ValueError("supported synthetic sizes")
+    repeats = 1 if rows == 200 else 2
+    order = list(LEVELS)
+    random.Random(1535).shuffle(order)
+    plan = []
+    for rep in range(repeats):
+        for count in (order if rep == 0 else reversed(order)):
+            modes = list(MODES)
+            if (LEVELS.index(count) + rep) % 2:
+                modes.reverse()
+            for mode in modes:
+                plan.append((rep+1, count, mode))
+    return plan
+
+
+def run(rows):
+    plan = trial_plan(rows)
     n = rows // 2
     fixture = VersionedIndexTests()
     fixture.setUp()
@@ -164,22 +181,13 @@ def run(rows):
         expected = [search(store, q, pin=pin, authorized=True) for q in cases]
         if [v["status"] for v in expected] != ["candidate", "no_match_in_synthetic_scope"]*2:
             raise AssertionError("reference parity")
-        repeats = 1 if rows == 200 else 2
-        rng = random.Random(1535)
         results = []
-        order = list(LEVELS)
-        rng.shuffle(order)
-        for rep in range(repeats):
-            for count in (order if rep == 0 else reversed(order)):
-                modes = list(MODES)
-                if (LEVELS.index(count) + rep) % 2:
-                    modes.reverse()
-                for mode in modes:
-                    report = trial(store, pin, cases, expected, count, mode,
-                                   root/f"comparison-{rep}-{count}-{mode}.sqlite3")
-                    results.append(report)
-                    print("SHARED_COMPARISON " + json.dumps(
-                        dict(rows=rows, repeat=rep+1, **report), sort_keys=True), flush=True)
+        for rep, count, mode in plan:
+            report = trial(store, pin, cases, expected, count, mode,
+                           root/f"comparison-{rep}-{count}-{mode}.sqlite3")
+            results.append(report)
+            print("SHARED_COMPARISON " + json.dumps(
+                dict(rows=rows, repeat=rep, **report), sort_keys=True), flush=True)
         print("SHARED_COMPARISON_COMPLETE " + json.dumps(dict(
             rows=rows, trials=len(results), scheduled=sum(r["scheduled"] for r in results),
             matched=sum(r["matched"] for r in results), denied=sum(r["denied"] for r in results),
@@ -192,6 +200,6 @@ def run(rows):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rows", required=True, type=int, choices=(200, 20000))
+    parser.add_argument("--rows", required=True, type=int, choices=SUPPORTED_ROWS)
     args = parser.parse_args()
     run(args.rows)
