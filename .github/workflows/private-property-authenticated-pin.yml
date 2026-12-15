@@ -17,6 +17,7 @@ on:
       - 'tests/test_private_property_shared_reader_comparison.py'
       - '.github/workflows/private-property-shared-reader-comparison.yml'
       - '.github/workflows/private-property-shared-reader-comparison-200k.yml'
+      - '.github/workflows/private-property-shared-reader-extended-200k.yml'
       - 'scripts/private_property_shared_ledger_reader.py'
       - 'scripts/private_property_managed_steady_load.py'
       - 'tests/test_private_property_managed_steady_load.py'
@@ -64,6 +65,9 @@ jobs:
 
       - name: Finite 200-row serialized versus shared reader diagnostic smoke
         run: python -m scripts.private_property_shared_reader_comparison --rows 200
+
+      - name: Extended 200-row independent shared-reader progress smoke
+        run: python -m scripts.private_property_shared_reader_comparison --rows 200 --extended-shared
 
       - run: python -m scripts.private_property_managed_steady_load --rows 200
       - name: Short 20k synthetic scale smoke (fail-closed outcomes explicitly reported)
