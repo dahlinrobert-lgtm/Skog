@@ -17,6 +17,11 @@ on:
         type: boolean
         default: false
         required: true
+      coverage_qa_authorized:
+        description: Separately approve administrative Rike/Lan/Kommun overlay; not land boundary
+        type: boolean
+        default: false
+        required: true
       asset_basic_authorized:
         description: Separately approve sending existing account credentials to dl1.lantmateriet.se
         type: boolean
@@ -46,9 +51,14 @@ jobs:
         env:
           TOPOLOGY_APPROVED: ${{ inputs.topology_qa_authorized }}
           CENSUS_APPROVED: ${{ inputs.geometry_census_authorized }}
+          COVERAGE_APPROVED: ${{ inputs.coverage_qa_authorized }}
         run: |
           if [[ "$TOPOLOGY_APPROVED" == "true" && "$CENSUS_APPROVED" != "true" ]]; then
             echo "Topology QA requires structural census opt-in" >&2
+            exit 2
+          fi
+          if [[ "$COVERAGE_APPROVED" == "true" && "$TOPOLOGY_APPROVED" != "true" ]]; then
+            echo "Coverage QA requires separate topology QA opt-in" >&2
             exit 2
           fi
       - name: Install pinned topology dependencies
@@ -57,12 +67,16 @@ jobs:
       - name: Offline topology regressions
         if: inputs.topology_qa_authorized == true
         run: python -m unittest discover -s tests -p 'test_lantmateriet_rike_topology_qa.py' -v
+      - name: Offline cross-layer coverage regressions
+        if: inputs.coverage_qa_authorized == true
+        run: python -m unittest discover -s tests -p 'test_lantmateriet_rike_coverage_qa.py' -v
       - name: Single authorized ephemeral audit
         env:
           LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
           LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
           RIKE_GEOMETRY_CENSUS_AUTHORIZED: ${{ inputs.geometry_census_authorized }}
           RIKE_TOPOLOGY_QA_AUTHORIZED: ${{ inputs.topology_qa_authorized }}
+          RIKE_COVERAGE_QA_AUTHORIZED: ${{ inputs.coverage_qa_authorized }}
         run: |
           args=(--confirm-authorized-download --confirm-asset-basic)
           if [[ "$RIKE_GEOMETRY_CENSUS_AUTHORIZED" == "true" ]]; then
@@ -70,5 +84,8 @@ jobs:
           fi
           if [[ "$RIKE_TOPOLOGY_QA_AUTHORIZED" == "true" ]]; then
             args+=(--confirm-topology-qa)
+          fi
+          if [[ "$RIKE_COVERAGE_QA_AUTHORIZED" == "true" ]]; then
+            args+=(--confirm-coverage-qa)
           fi
           python -m scripts.lantmateriet_rike_ephemeral_audit "${args[@]}"
