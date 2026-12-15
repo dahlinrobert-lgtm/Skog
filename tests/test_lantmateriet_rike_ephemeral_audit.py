@@ -197,7 +197,17 @@ class AuditTests(unittest.TestCase):
             "source_zip_sha256": EXPECTED_SOURCE_SHA256,
             "geometry_census": {"status": "complete_header_census"},
             "topology_qa": {"status": "complete_topology_qa"},
-            "coverage_qa": {"status": "requires_review"},
+            "coverage_qa": {
+                "status": "requires_review",
+                "layers": [
+                    {"table_name": name, "feature_count": n,
+                     "sum_area_km2": 531929.321, "union_area_km2": 531929.32,
+                     "within_layer_overlap_m2": 0.0, "uncovered_vs_rike_m2": 2.0,
+                     "outside_rike_m2": 0.0, "coverage_tolerance_m2": 1.0,
+                     "within_tolerance": False}
+                    for name, n in (("kommun", 290), ("lan", 21), ("rike", 1))
+                ],
+            },
         })
         with self.assertRaisesRegex(ValueError, "Inter-layer coverage review is incomplete"):
             audit(Mock(), authorized=True, geometry_census_confirmed=True,
