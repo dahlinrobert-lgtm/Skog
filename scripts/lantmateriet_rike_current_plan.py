@@ -25,7 +25,7 @@ MAX_PACKAGE_BYTES = 16 * 1024 * 1024
 ALLOWED_HOST = "dl1.lantmateriet.se"
 
 
-def build_plan(request_json):
+def _build_plan(request_json):
     catalog = request_json(CATALOG_URL)
     if not isinstance(catalog, dict) or catalog.get("type") != "Catalog":
         raise StacDiscoveryError("Expected STAC catalog")
@@ -84,7 +84,7 @@ def build_plan(request_json):
         raise StacDiscoveryError("Changed checksum metadata: manual review required")
     # Deterministic identity fingerprint, not byte integrity or provenance evidence.
     digest = hashlib.sha256((COLLECTION_ID + "/" + ITEM_ID).encode()).hexdigest()
-    return {
+    return href, {
         "status": "plan_only",
         "collection_id": COLLECTION_ID,
         "item_id": ITEM_ID,
@@ -108,6 +108,10 @@ def build_plan(request_json):
         "commercial_rights_verified": False,
         "download_authorized": False,
     }
+
+
+def build_plan(request_json):
+    return _build_plan(request_json)[1]
 
 
 def main():
