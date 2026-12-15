@@ -51,7 +51,7 @@ def await_gate(event, abort, timeout, phase):
         event.wait(min(remaining, 0.05))
 
 
-def worker(path, root, envelope, key, cases, expected, start, stop, committed, abort, ready, reports):
+def worker(path, root, envelope, key, cases, expected, start, stop, committed, abort, ready, reports, warmup_gate=None):
     reader = None
     waits, times, lock_conflicts = [], [], []
     original = sqlite3.connect
@@ -74,9 +74,17 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, a
     try:
         reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
                                   trusted_key=key, expected_generation=2)
+        if warmup_gate is not None and not await_gate(warmup_gate, abort, 90, "warmup gate"):
+            return
         t = time.monotonic()
-        observed = reader.search(cases[0], authorized=True)
+        with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=connect):
+            observed = reader.search(cases[0], authorized=True)
         warmup = classify_lookup(observed, expected[0])
+        print("MANAGED_WARMUP " + json.dumps(dict(outcome=warmup,
+              elapsed_ms=(time.monotonic()-t)*1000, lock_wait_ms=waits[:],
+              begin_immediate_lock_errors=len(lock_conflicts))), flush=True)
+        waits.clear()
+        lock_conflicts.clear()
         if warmup == "denied":
             raise AssertionError("warmup fail-closed denial")
         init_ms = (time.monotonic()-t)*1000
@@ -126,7 +134,7 @@ def p95(values):
     return sorted(values)[(95*len(values)+99)//100-1] if values else None
 
 
-def trial(store, pin, cases, expected, count, seconds, path):
+def trial(store, pin, cases, expected, count, seconds, path, *, serial_warmup=False):
     ctx = mp.get_context("spawn")
     issuer, admin = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
     key, admin_key = public(issuer), public(admin)
@@ -137,13 +145,16 @@ def trial(store, pin, cases, expected, count, seconds, path):
     intent = issue(body(identity, 0, 2, fingerprint(key), None, "revoke"), private_key=admin)
     start, stop, committed, abort = ctx.Event(), ctx.Event(), ctx.Event(), ctx.Event()
     ready, reports = ctx.Queue(), ctx.Queue()
+    gates = [ctx.Event() for _ in range(count)] if serial_warmup else [None]*count
     workers = [ctx.Process(target=worker, args=(path, store.root, envelope, key,
-               cases, expected, start, stop, committed, abort, ready, reports)) for _ in range(count)]
+               cases, expected, start, stop, committed, abort, ready, reports, gates[i])) for i in range(count)]
     primary_error = None
     try:
         for w in workers:
             w.start()
-        for w in workers:
+        for i in range(count):
+            if serial_warmup:
+                gates[i].set()
             message = ready.get(timeout=90)
             if message is not True:
                 raise AssertionError("warmup " + str(message))
@@ -205,7 +216,7 @@ def trial(store, pin, cases, expected, count, seconds, path):
             raise AssertionError("worker exited abnormally")
 
 
-def run(n, repeats, seconds, levels=(1, 2, 4, 8)):
+def run(n, repeats, seconds, levels=(1, 2, 4, 8), *, serial_warmup=False):
     fixture = VersionedIndexTests()
     fixture.setUp()
     try:
@@ -238,16 +249,16 @@ def run(n, repeats, seconds, levels=(1, 2, 4, 8)):
             rng.shuffle(order)
             for count in order:
                 try:
-                    result = trial(store,pin,cases,expected,count,seconds,root/f"ledger-{rep}-{count}")
+                    result = trial(store,pin,cases,expected,count,seconds,root/f"ledger-{rep}-{count}", serial_warmup=serial_warmup)
                 except BaseException as exc:
                     print("MANAGED_STEADY_ABORT " + json.dumps(dict(
-                        rows=2*n, repeat=rep+1, readers=count,
+                        rows=2*n, repeat=rep+1, readers=count, serial_warmup=serial_warmup,
                         reason=type(exc).__name__, detail=str(exc)[:180],
                         capacity_verdict="incomplete")), flush=True)
                     raise
                 if result["denied_during_load"]:
                     trials_with_denials += 1
-                print("MANAGED_STEADY "+json.dumps(dict(rows=2*n, repeat=rep+1, **result)), flush=True)
+                print("MANAGED_STEADY "+json.dumps(dict(rows=2*n, repeat=rep+1, serial_warmup=serial_warmup, **result)), flush=True)
         print("MANAGED_STEADY_COMPLETE "+json.dumps(dict(rows=2*n, trials=repeats*len(levels),
               trials_with_fail_closed_denials=trials_with_denials,
               capacity_verdict="inconclusive" if trials_with_denials else "diagnostic_only")), flush=True)
@@ -260,7 +271,11 @@ if __name__ == "__main__":
     parser.add_argument("--rows", type=int, choices=(200,20000,200000), required=True)
     parser.add_argument("--smoke", action="store_true",
                         help="One short 2-reader smoke trial, no performance claim")
+    parser.add_argument("--warmup-diagnostic", choices=("concurrent", "serial"))
     args = parser.parse_args()
+    if args.warmup_diagnostic:
+        run(args.rows//2, 1, 2, levels=(8,), serial_warmup=args.warmup_diagnostic=="serial")
+        raise SystemExit(0)
     if args.smoke:
         run(args.rows//2, 1, 0.25, levels=(2,))
     else:
