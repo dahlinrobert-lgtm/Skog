@@ -6,6 +6,8 @@ reuse rights. It emits aggregate area comparisons only, never raw geometry.
 from __future__ import annotations
 
 import math
+from contextlib import contextmanager
+from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
 import sqlite3
 from pathlib import Path
 
@@ -20,6 +22,14 @@ from scripts.lantmateriet_rike_topology_qa import (
 MAX_UNION_COMPONENTS = 2_000
 # Mismatch tolerance is a diagnostic threshold, not a generalized topology guarantee.
 AREA_TOLERANCE_M2 = 1.0
+
+
+@contextmanager
+def _stage(name):
+    try:
+        yield
+    except (GEOSException, ValueError, OverflowError, sqlite3.Error):
+        raise CoverageComputationError(name) from None
 
 
 def _read_layer(db: sqlite3.Connection, table: str, column: str, expected_n: int):
@@ -71,22 +81,31 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
         raise ValueError("Union workload exceeds configured bound")
     try:
         # Never combine layers to make a presumed land-only mask.
-        unions = {name: unary_union(geoms) for name, geoms in all_layers.items()}
-        sums = {name: sum(g.area for g in geoms) for name, geoms in all_layers.items()}
+        unions, sums = {}, {}
+        for name, geoms in all_layers.items():
+            with _stage(f"{name}_union"):
+                unions[name] = unary_union(geoms)
+            with _stage(f"{name}_sum_area"):
+                sums[name] = sum(g.area for g in geoms)
+            with _stage(f"{name}_union_validity"):
+                if unions[name].is_empty or not unions[name].is_valid:
+                    raise ValueError("Invalid union geometry")
         rike = unions["rike"]
-        if any(g.is_empty or not g.is_valid for g in unions.values()):
-            raise ValueError("Invalid union geometry")
         layer_reports = []
         all_match = True
         for name in ("kommun", "lan", "rike"):
             union = unions[name]
-            union_area = union.area
-            overlap_area = sums[name] - union_area
-            uncovered = rike.difference(union).area
-            excess = union.difference(rike).area
-            if not all(math.isfinite(x) and x >= -1e-4 for x in
-                       (union_area, overlap_area, uncovered, excess)):
-                raise ValueError("Nonfinite or negative union metric")
+            with _stage(f"{name}_union_area"):
+                union_area = union.area
+                overlap_area = sums[name] - union_area
+            with _stage(f"{name}_uncovered"):
+                uncovered = rike.difference(union).area
+            with _stage(f"{name}_excess"):
+                excess = union.difference(rike).area
+            with _stage(f"{name}_metrics"):
+                if not all(math.isfinite(x) and x >= -1e-4 for x in
+                           (union_area, overlap_area, uncovered, excess)):
+                    raise ValueError("Nonfinite or negative union metric")
             within = max(0.0, overlap_area)
             missing = max(0.0, uncovered)
             outside = max(0.0, excess)

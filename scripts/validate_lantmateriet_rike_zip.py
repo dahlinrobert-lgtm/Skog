@@ -26,7 +26,15 @@ class ArchiveValidationError(ValueError):
 
 class CoverageComputationError(ArchiveValidationError):
     """Safe stage marker: overlay failed before a complete aggregate result."""
-    pass
+    STAGES = frozenset({"unknown", "input", *(
+        f"{layer}_{operation}" for layer in ("kommun", "lan", "rike")
+        for operation in ("union", "union_validity", "sum_area", "union_area",
+                          "uncovered", "excess", "metrics")
+    )})
+
+    def __init__(self, stage="unknown"):
+        self.stage = stage if type(stage) is str and stage in self.STAGES else "unknown"
+        super().__init__("Incomplete coverage computation")
 
 
 def _name(value: str) -> str:
@@ -176,9 +184,11 @@ def inspect_archive(archive_path: str | Path, *, expected_bytes: int = 6005729,
                     from scripts.lantmateriet_rike_coverage_qa import audit_coverage
                     try:
                         schema["coverage_qa"] = audit_coverage(extracted)
-                    except (ValueError, sqlite3.Error) as exc:
+                    except CoverageComputationError:
+                        raise
+                    except (ValueError, sqlite3.Error):
                         # Do not log exception text, WKB, filenames or source details.
-                        raise CoverageComputationError("Incomplete coverage computation") from None
+                        raise CoverageComputationError("input") from None
             return {
                 "status": "complete_offline_schema_inventory",
                 "source_zip_sha256": sha,

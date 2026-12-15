@@ -52,6 +52,47 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
             return report
 
+    def test_union_failure_stage_is_sanitized(self):
+        from shapely.errors import GEOSException
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts.lantmateriet_rike_coverage_qa import unary_union
+        for index, name in enumerate(("kommun", "lan", "rike")):
+            calls = iter(range(3))
+            def fail_selected(geoms):
+                if next(calls) == index:
+                    raise GEOSException("PRIVATE_COORDINATES")
+                return unary_union(geoms)
+            with self.subTest(name=name), patch(
+                "scripts.lantmateriet_rike_coverage_qa.unary_union", side_effect=fail_selected
+            ):
+                with self.assertRaises(CoverageComputationError) as err:
+                    self.run_data()
+                self.assertEqual(err.exception.stage, name + "_union")
+                self.assertNotIn("PRIVATE", str(err.exception))
+
+    def test_difference_failure_stage_is_sanitized(self):
+        from shapely.errors import GEOSException
+        from shapely.geometry.base import BaseGeometry
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        original = BaseGeometry.difference
+        for index, name in enumerate(("kommun_uncovered", "kommun_excess",
+                                      "lan_uncovered", "lan_excess",
+                                      "rike_uncovered", "rike_excess")):
+            calls = iter(range(6))
+            def fail_selected(geom, other, *args, **kwargs):
+                if next(calls) == index:
+                    raise GEOSException("PRIVATE_COORDINATES")
+                return original(geom, other, *args, **kwargs)
+            with self.subTest(name=name), patch.object(BaseGeometry, "difference", fail_selected):
+                with self.assertRaises(CoverageComputationError) as err:
+                    self.run_data()
+                self.assertEqual(err.exception.stage, name)
+                self.assertNotIn("PRIVATE", str(err.exception))
+
+    def test_stage_allowlist_rejects_arbitrary_text(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        self.assertEqual(CoverageComputationError("PRIVATE").stage, "unknown")
+
     def test_exact_tiling_has_zero_difference(self):
         r = self.run_data()
         self.assertEqual(r["status"], "complete_coverage_qa")

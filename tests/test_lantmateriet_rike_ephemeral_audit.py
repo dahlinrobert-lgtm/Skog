@@ -285,5 +285,23 @@ class AuditTests(unittest.TestCase):
         report = json.loads(stream.getvalue())
         self.assertEqual(report["stage"], "coverage_qa")
         self.assertEqual(report["reason"], "coverage_computation_incomplete")
+        self.assertEqual(report["operation"], "unknown")
+        self.assertEqual(report["aggregate_layers"], [])
+        self.assertNotIn("PRIVATE_GEOMETRY_DETAIL", stream.getvalue())
+
+    def test_incomplete_overlay_reports_allowlisted_operation(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        with patch("scripts.lantmateriet_rike_ephemeral_audit.audit",
+                   side_effect=CoverageComputationError("kommun_uncovered")), \
+                patch("scripts.lantmateriet_rike_ephemeral_audit.make_requester"), \
+                patch("sys.argv", ["audit", "--confirm-authorized-download"]):
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                rc = main()
+        self.assertEqual(rc, 2)
+        report = json.loads(stream.getvalue())
+        self.assertEqual(report["stage"], "coverage_qa")
+        self.assertEqual(report["reason"], "coverage_computation_incomplete")
+        self.assertEqual(report["operation"], "kommun_uncovered")
         self.assertEqual(report["aggregate_layers"], [])
         self.assertNotIn("PRIVATE_GEOMETRY_DETAIL", stream.getvalue())
