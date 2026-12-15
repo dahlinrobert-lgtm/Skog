@@ -29,7 +29,9 @@ class CoverageComputationError(ArchiveValidationError):
     STAGES = frozenset({"unknown", "input", *(
         f"{layer}_{operation}" for layer in ("kommun", "lan", "rike")
         for operation in ("union", "union_validity", "sum_area", "union_area",
-                          "uncovered", "excess", "metrics")
+                          "uncovered", "excess", "metrics",
+                          "metrics_nonfinite", "metrics_negative_geometry",
+                          "metrics_negative_aggregate")
     )})
 
     def __init__(self, stage="unknown"):
