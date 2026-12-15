@@ -8,6 +8,7 @@ on:
       - 'scripts/private_property_admin_intent.py'
       - 'scripts/private_property_admin_cas.py'
       - 'tests/test_private_property_admin_cas.py'
+      - 'tests/test_private_property_digest_revoke_ordering.py'
       - 'scripts/private_property_managed_steady_load.py'
       - 'tests/test_private_property_managed_steady_load.py'
       - 'scripts/summarize_private_property_managed_load.py'
@@ -46,7 +47,7 @@ jobs:
         run: |
           python -m pip install --no-index --find-links wheels --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt
       - run: python -m pip check
-      - run: python -m unittest -v tests.test_private_property_managed_steady_load tests.test_summarize_private_property_managed_load tests.test_private_property_admin_cas tests.test_private_property_admin_intent tests.test_private_property_ed25519_integrated tests.test_private_property_ed25519_crash tests.test_private_property_ed25519_pin tests.test_private_property_generation_crash tests.test_private_property_generation_ledger tests.test_private_property_authenticated_pin tests.test_private_property_reusable_snapshot_probe tests.test_private_property_streaming_probe
+      - run: python -m unittest -v tests.test_private_property_managed_steady_load tests.test_summarize_private_property_managed_load tests.test_private_property_admin_cas tests.test_private_property_digest_revoke_ordering tests.test_private_property_admin_intent tests.test_private_property_ed25519_integrated tests.test_private_property_ed25519_crash tests.test_private_property_ed25519_pin tests.test_private_property_generation_crash tests.test_private_property_generation_ledger tests.test_private_property_authenticated_pin tests.test_private_property_reusable_snapshot_probe tests.test_private_property_streaming_probe
 
       - run: python -m scripts.private_property_managed_steady_load --rows 200
       - name: Short 20k synthetic scale smoke (fail-closed outcomes explicitly reported)
