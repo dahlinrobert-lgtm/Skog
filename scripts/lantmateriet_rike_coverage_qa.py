@@ -172,6 +172,9 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
             # Fail closed as before, but permit one fixed coarse magnitude
             # class for diagnosis, not a raw national-area measurement.
             # Do not publish geometry, coordinates or source identifiers.
+            # Keep the original signed arithmetic difference for diagnosis.
+            # This flag makes any use of direct geometric evidence explicit.
+            negative_sum_verified_geometrically = False
             if overlap_area < -1e-4:
                 magnitude = -overlap_area
                 if magnitude < 1.0:
@@ -194,16 +197,30 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
                     verdict = "still_negative"
                 else:
                     verdict = "nonnegative"
-                raise CoverageComputationError(
-                    f"{name}_metrics_negative_aggregate",
-                    aggregate_magnitude_band=band,
-                    independent_sum_verdict=verdict,
-                    direct_overlap_verdict=_direct_pairwise_overlap_verdict(
-                        all_layers[name]
-                    ),
-                    cross_layer_difference_verdict=_cross_layer_difference_verdict(unions),
-                ) from None
-            within = max(0.0, overlap_area)
+                direct_verdict = _direct_pairwise_overlap_verdict(all_layers[name])
+                cross_verdict = _cross_layer_difference_verdict(unions)
+                # The arithmetic sum-minus-union is not a geometric overlap
+                # measurement. A narrowly qualified negative roundoff case
+                # may proceed only with a complete direct geometric check.
+                # Never relax the -0.0001 m2 guard for material negatives,
+                # positive pairwise intersections, or incomplete overlays.
+                if not (
+                    magnitude < AREA_TOLERANCE_M2
+                    and direct_verdict == "no_positive_area"
+                    and cross_verdict == "all_within_1_m2"
+                ):
+                    raise CoverageComputationError(
+                        f"{name}_metrics_negative_aggregate",
+                        aggregate_magnitude_band=band,
+                        independent_sum_verdict=verdict,
+                        direct_overlap_verdict=direct_verdict,
+                        cross_layer_difference_verdict=cross_verdict,
+                    ) from None
+                # Keep the original negative scalar intact; geometric zero
+                # is a separate observation, not arithmetic normalization.
+                negative_sum_verified_geometrically = True
+            within = (0.0 if negative_sum_verified_geometrically
+                      else max(0.0, overlap_area))
             missing = max(0.0, uncovered)
             outside = max(0.0, excess)
             matches = max(within, missing, outside) <= AREA_TOLERANCE_M2
@@ -214,6 +231,7 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
                 "sum_area_km2": round(sums[name] / 1e6, 6),
                 "union_area_km2": round(union_area / 1e6, 6),
                 "within_layer_overlap_m2": round(within, 3),
+                "negative_sum_verified_geometrically": negative_sum_verified_geometrically,
                 "uncovered_vs_rike_m2": round(missing, 3),
                 "outside_rike_m2": round(outside, 3),
                 "coverage_tolerance_m2": AREA_TOLERANCE_M2,
