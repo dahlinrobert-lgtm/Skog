@@ -54,3 +54,6 @@ jobs:
 
       - name: Serial admission diagnostic smoke
         run: python -m scripts.private_property_managed_steady_load --rows 200 --warmup-diagnostic serial
+
+      - name: One-reader digest-cost diagnostic smoke
+        run: python -m scripts.private_property_managed_steady_load --rows 200 --digest-diagnostic solo
