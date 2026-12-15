@@ -7,6 +7,11 @@ on:
         type: boolean
         default: false
         required: true
+      geometry_census_authorized:
+        description: Separately approve read-only aggregate GeoPackage header counts (no coordinates)
+        type: boolean
+        default: false
+        required: true
       asset_basic_authorized:
         description: Separately approve sending existing account credentials to dl1.lantmateriet.se
         type: boolean
@@ -31,8 +36,15 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_lantmateriet_rike*.py' -v
           python -m unittest discover -s tests -p 'test_validate_lantmateriet_rike_zip.py' -v
+          python -m unittest discover -s tests -p 'test_lantmateriet_rike_geometry_census.py' -v
       - name: Single authorized ephemeral audit
         env:
           LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
           LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
-        run: python -m scripts.lantmateriet_rike_ephemeral_audit --confirm-authorized-download --confirm-asset-basic
+          RIKE_GEOMETRY_CENSUS_AUTHORIZED: ${{ inputs.geometry_census_authorized }}
+        run: |
+          args=(--confirm-authorized-download --confirm-asset-basic)
+          if [[ "$RIKE_GEOMETRY_CENSUS_AUTHORIZED" == "true" ]]; then
+            args+=(--confirm-geometry-census)
+          fi
+          python -m scripts.lantmateriet_rike_ephemeral_audit "${args[@]}"
