@@ -1,0 +1,33 @@
+name: Lantmäteriet Rike ephemeral ZIP audit
+on:
+  workflow_dispatch:
+    inputs:
+      authorized:
+        description: Confirm source rights and temporary processing for one current ZIP
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: lantmateriet-rike-ephemeral-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main' && inputs.authorized == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline tests
+        run: |
+          python -m unittest discover -s tests -p 'test_lantmateriet_rike*.py' -v
+          python -m unittest discover -s tests -p 'test_validate_lantmateriet_rike_zip.py' -v
+      - name: Single authorized ephemeral audit
+        env:
+          LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
+          LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
+        run: python -m scripts.lantmateriet_rike_ephemeral_audit --confirm-authorized-download
