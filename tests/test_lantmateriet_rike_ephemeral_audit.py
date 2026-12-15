@@ -205,3 +205,75 @@ class AuditTests(unittest.TestCase):
                   opener=opener, validator=validator)
         self.assertTrue(validator.call_args.kwargs["coverage_qa"])
         self.assertTrue(validator.call_args.kwargs["topology_qa"])
+
+    def test_coverage_review_diagnostic_whitelists_aggregate_fields(self):
+        from scripts.lantmateriet_rike_ephemeral_audit import CoverageReviewRequired
+        rows = [
+            {"table_name": name, "feature_count": count,
+             "sum_area_km2": 531929.321, "union_area_km2": 531929.320,
+             "within_layer_overlap_m2": 6.0,
+             "uncovered_vs_rike_m2": 3.25,
+             "outside_rike_m2": 0.0,
+             "coverage_tolerance_m2": 1.0,
+             "within_tolerance": False,
+             "private_identifier": "MUST_NOT_APPEAR"}
+            for name, count in (("kommun", 290), ("lan", 21), ("rike", 1))
+        ]
+        err = CoverageReviewRequired({
+            "status": "requires_review", "layers": rows,
+            "source_url": "https://private.example.test/secret",
+            "secret": "MUST_NOT_APPEAR",
+        })
+        with patch("scripts.lantmateriet_rike_ephemeral_audit.audit", side_effect=err), \
+                patch("scripts.lantmateriet_rike_ephemeral_audit.make_requester"), \
+                patch("sys.argv", ["audit", "--confirm-authorized-download"]):
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                rc = main()
+        self.assertEqual(rc, 2)
+        text = stream.getvalue()
+        report = json.loads(text)
+        self.assertEqual(report["reason"], "measured_difference_requires_review")
+        self.assertEqual(report["stage"], "coverage_qa")
+        self.assertEqual(report["aggregate_layers"][0]["uncovered_vs_rike_m2"], 3.25)
+        self.assertEqual(len(report["aggregate_layers"]), 3)
+        self.assertNotIn("MUST_NOT_APPEAR", text)
+        self.assertNotIn("private.example", text)
+        self.assertNotIn("source_url", text)
+        self.assertEqual(report["persistent_files"], 0)
+        self.assertFalse(report["customer_publication"])
+
+    def test_untrusted_coverage_report_does_not_bypass_diagnostic_whitelist(self):
+        from scripts.lantmateriet_rike_ephemeral_audit import CoverageReviewRequired
+        def row(name, n):
+            return {"table_name": name, "feature_count": n,
+                    "sum_area_km2": 1., "union_area_km2": 1.,
+                    "within_layer_overlap_m2": 0., "uncovered_vs_rike_m2": 0.,
+                    "outside_rike_m2": 0., "coverage_tolerance_m2": 1.,
+                    "within_tolerance": True}
+        rows = [row("kommun", 290), row("lan", 21), row("rike", 1)]
+        for tampered in (
+            [{**rows[0], "uncovered_vs_rike_m2": float("nan")}, *rows[1:]],
+            [{**rows[0], "table_name": "secret table"}, *rows[1:]],
+            [{**rows[0], "feature_count": 291}, *rows[1:]],
+            [{**rows[0], "uncovered_vs_rike_m2": float("inf")}, *rows[1:]],
+            [{**rows[0], "within_tolerance": "false"}, *rows[1:]],
+        ):
+            with self.subTest(tampered=tampered[0]), self.assertRaises(ValueError):
+                CoverageReviewRequired({"status": "requires_review", "layers": tampered})
+
+    def test_incomplete_overlay_has_only_fixed_stage_and_reason(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        with patch("scripts.lantmateriet_rike_ephemeral_audit.audit",
+                   side_effect=CoverageComputationError("PRIVATE_GEOMETRY_DETAIL")), \
+                patch("scripts.lantmateriet_rike_ephemeral_audit.make_requester"), \
+                patch("sys.argv", ["audit", "--confirm-authorized-download"]):
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                rc = main()
+        self.assertEqual(rc, 2)
+        report = json.loads(stream.getvalue())
+        self.assertEqual(report["stage"], "coverage_qa")
+        self.assertEqual(report["reason"], "coverage_computation_incomplete")
+        self.assertEqual(report["aggregate_layers"], [])
+        self.assertNotIn("PRIVATE_GEOMETRY_DETAIL", stream.getvalue())
