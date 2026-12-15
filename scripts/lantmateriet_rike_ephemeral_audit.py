@@ -1,6 +1,7 @@
 """Explicitly authorized, single-package ephemeral administrative ZIP audit."""
 import argparse
 import json
+from urllib.error import HTTPError
 import tempfile
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -10,6 +11,22 @@ from scripts.validate_lantmateriet_rike_zip import inspect_archive
 
 EXPECTED_BYTES = 6005729
 
+class AuditHTTPFailure(RuntimeError):
+    """Sanitized failure: keep only audited stage and numeric HTTP status."""
+    def __init__(self, stage, status_code):
+        if stage not in ("stac_metadata", "asset_get"):
+            raise ValueError("Invalid diagnostic stage")
+        self.stage = stage
+        self.status_code = status_code if type(status_code) is int and 100 <= status_code <= 599 else None
+        super().__init__("Sanitized HTTP failure at " + stage)
+
+def _open_asset(opener, request):
+    try:
+        return opener.open(request, timeout=30)
+    except HTTPError as exc:
+        # Never pass URL, headers, request or response body to a public job log.
+        raise AuditHTTPFailure("asset_get", exc.code) from None
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         raise ValueError("Asset redirect refused")
@@ -17,7 +34,10 @@ class NoRedirect(HTTPRedirectHandler):
 def audit(request_json, *, authorized=False, opener=None, validator=inspect_archive):
     if authorized is not True:
         raise ValueError("Explicit authorization required")
-    href, plan = _build_plan(request_json)
+    try:
+        href, plan = _build_plan(request_json)
+    except HTTPError as exc:
+        raise AuditHTTPFailure("stac_metadata", exc.code) from None
     size = plan["declared_bytes"]
     if size != EXPECTED_BYTES or size > MAX_PACKAGE_BYTES:
         raise ValueError("Current package size changed; review required")
@@ -27,7 +47,7 @@ def audit(request_json, *, authorized=False, opener=None, validator=inspect_arch
                                     "Accept-Encoding":"identity"}, method="GET")
     with tempfile.TemporaryDirectory(prefix="skog-rike-live-") as tmp:
         path = Path(tmp) / "current.zip"
-        with opener.open(request, timeout=30) as response:
+        with _open_asset(opener, request) as response:
             if response.status != 200 or response.geturl() != href:
                 raise ValueError("Unexpected response")
             if response.headers.get("Content-Encoding", "identity").lower() != "identity":
@@ -64,6 +84,16 @@ def main():
     try:
         print(json.dumps(audit(make_requester(), authorized=True), sort_keys=True))
         return 0
+    except AuditHTTPFailure as exc:
+        print(json.dumps({
+            "status": "failed_closed",
+            "stage": exc.stage,
+            "http_status": exc.status_code,
+            "source_sha256_verified": False,
+            "customer_publication": False,
+            "azure_writes": 0,
+        }, sort_keys=True))
+        return 2
     except Exception as exc:
         print("ERROR: ephemeral audit failed (" + type(exc).__name__ + ")")
         return 2
