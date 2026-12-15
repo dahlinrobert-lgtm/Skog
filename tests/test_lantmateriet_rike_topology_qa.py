@@ -79,7 +79,7 @@ class TopologyQATests(unittest.TestCase):
 
     def test_header_valid_but_wkb_corrupt(self):
         r = self.run_fixture(bad=b"GP" + bytes([0, 1]) + struct.pack("<i", 3006) +
-                             b"\\x01\\x06\\x00\\x00\\x00\\xff")
+                             bytes([1, 6, 0, 0, 0, 255]))
         self.assertEqual(r["layers"][-1]["invalid_wkb"], 1)
 
     def test_unexpected_wkb_geometry_type(self):
