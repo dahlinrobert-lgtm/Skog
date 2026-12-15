@@ -80,6 +80,30 @@ def _direct_pairwise_overlap_verdict(geometries):
     return "no_positive_area"
 
 
+def _cross_layer_difference_verdict(unions, *, tolerance=AREA_TOLERANCE_M2):
+    """Bounded, aggregate-only Rike comparison after failed negative guard.
+
+    Exactly three previously validated union geometries are expected. Every
+    direction is measured before a pass-like diagnostic is returned.
+    No coordinates or per-feature information leave the function.
+    """
+    if set(unions) != {"kommun", "lan", "rike"}:
+        return "incomplete"
+    try:
+        rike = unions["rike"]
+        for name in ("kommun", "lan", "rike"):
+            layer = unions[name]
+            for left, right in ((rike, layer), (layer, rike)):
+                value = left.difference(right).area
+                if not math.isfinite(value) or value < 0:
+                    return "incomplete"
+                if value > tolerance:
+                    return "difference_over_1_m2"
+    except (GEOSException, ValueError, OverflowError, TypeError):
+        return "incomplete"
+    return "all_within_1_m2"
+
+
 def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> dict:
     """Compare exact union coverage of municipal/county layers to Rike.
 
@@ -177,6 +201,7 @@ def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> 
                     direct_overlap_verdict=_direct_pairwise_overlap_verdict(
                         all_layers[name]
                     ),
+                    cross_layer_difference_verdict=_cross_layer_difference_verdict(unions),
                 ) from None
             within = max(0.0, overlap_area)
             missing = max(0.0, uncovered)

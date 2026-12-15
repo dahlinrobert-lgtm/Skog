@@ -226,6 +226,9 @@ def main():
             "direct_overlap_verdict": CoverageComputationError(
                 exc.stage, direct_overlap_verdict=exc.direct_overlap_verdict
             ).direct_overlap_verdict,
+            "cross_layer_difference_verdict": CoverageComputationError(
+                exc.stage, cross_layer_difference_verdict=exc.cross_layer_difference_verdict
+            ).cross_layer_difference_verdict,
             "aggregate_layers": [],
             "land_boundary_verified": False,
             "customer_publication": False,
