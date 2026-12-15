@@ -12,6 +12,11 @@ on:
         type: boolean
         default: false
         required: true
+      topology_qa_authorized:
+        description: Separately approve bounded GEOS topology QA of reviewed administrative GeoPackage
+        type: boolean
+        default: false
+        required: true
       asset_basic_authorized:
         description: Separately approve sending existing account credentials to dl1.lantmateriet.se
         type: boolean
@@ -37,14 +42,33 @@ jobs:
           python -m unittest discover -s tests -p 'test_lantmateriet_rike*.py' -v
           python -m unittest discover -s tests -p 'test_validate_lantmateriet_rike_zip.py' -v
           python -m unittest discover -s tests -p 'test_lantmateriet_rike_geometry_census.py' -v
+      - name: Require structural census permission before topology QA
+        env:
+          TOPOLOGY_APPROVED: ${{ inputs.topology_qa_authorized }}
+          CENSUS_APPROVED: ${{ inputs.geometry_census_authorized }}
+        run: |
+          if [[ "$TOPOLOGY_APPROVED" == "true" && "$CENSUS_APPROVED" != "true" ]]; then
+            echo "Topology QA requires structural census opt-in" >&2
+            exit 2
+          fi
+      - name: Install pinned topology dependencies
+        if: inputs.topology_qa_authorized == true
+        run: python -m pip install 'numpy==2.2.6' 'shapely==2.1.2'
+      - name: Offline topology regressions
+        if: inputs.topology_qa_authorized == true
+        run: python -m unittest discover -s tests -p 'test_lantmateriet_rike_topology_qa.py' -v
       - name: Single authorized ephemeral audit
         env:
           LANTMATERIET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
           LANTMATERIET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
           RIKE_GEOMETRY_CENSUS_AUTHORIZED: ${{ inputs.geometry_census_authorized }}
+          RIKE_TOPOLOGY_QA_AUTHORIZED: ${{ inputs.topology_qa_authorized }}
         run: |
           args=(--confirm-authorized-download --confirm-asset-basic)
           if [[ "$RIKE_GEOMETRY_CENSUS_AUTHORIZED" == "true" ]]; then
             args+=(--confirm-geometry-census)
+          fi
+          if [[ "$RIKE_TOPOLOGY_QA_AUTHORIZED" == "true" ]]; then
+            args+=(--confirm-topology-qa)
           fi
           python -m scripts.lantmateriet_rike_ephemeral_audit "${args[@]}"
