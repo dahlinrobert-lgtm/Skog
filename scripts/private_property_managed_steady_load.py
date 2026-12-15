@@ -14,7 +14,7 @@ from scripts.private_property_ed25519_ledger import provision, accept
 from scripts.private_property_ed25519_pin import issue as sign
 from scripts.private_property_ed25519_reader import GenerationReader
 from scripts.private_property_issuer_lifecycle import fingerprint
-from scripts.private_property_reusable_snapshot_probe import blocked
+from scripts.private_property_reusable_snapshot_probe import blocked, digest as source_digest
 from scripts.private_property_streaming_probe import freeze, search
 from scripts.private_property_sqlite_selective_probe import create_projection
 from scripts.private_property_versioned_index import SyntheticIndexStore
@@ -89,26 +89,57 @@ def observed_sqlite_connect(original_connect, waits, conflicts, holds):
     return connect
 
 
+def observed_digest(original_digest, metrics):
+    """Time real full-byte hash calls, never alter data or accept a stale hash."""
+    def measured(path):
+        filename = Path(path).name
+        category = ("source_sqlite" if filename == "experimental-selective.sqlite3"
+                    else "private_snapshot" if filename == "verified.sqlite3"
+                    else "metadata" if filename in ("active.json", "manifest.json", "catalog.json")
+                    else "other")
+        record = metrics.setdefault(category, {"attempts": 0, "errors": 0, "elapsed_ms": 0.0})
+        started = time.monotonic()
+        record["attempts"] += 1
+        try:
+            return original_digest(path)
+        except BaseException:
+            record["errors"] += 1
+            raise
+        finally:
+            record["elapsed_ms"] += (time.monotonic() - started) * 1000
+    return measured
+
+
+def digest_snapshot(metrics):
+    return {category: {"attempts": record["attempts"], "errors": record["errors"],
+                       "elapsed_ms": round(record["elapsed_ms"], 3)}
+            for category, record in sorted(metrics.items())}
+
+
 def worker(path, root, envelope, key, cases, expected, start, stop, committed, abort, ready, reports, warmup_gate=None):
     reader = None
     waits, times, lock_conflicts, holds = [], [], [], []
+    digest_metrics = {}
     connect = observed_sqlite_connect(sqlite3.connect, waits, lock_conflicts, holds)
+    measured_digest = observed_digest(source_digest, digest_metrics)
     try:
         reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
                                   trusted_key=key, expected_generation=2)
         if warmup_gate is not None and not await_gate(warmup_gate, abort, 90, "warmup gate"):
             return
         t = time.monotonic()
-        with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=connect):
+        with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=connect), \
+             patch("scripts.private_property_reusable_snapshot_probe.digest", side_effect=measured_digest):
             observed = reader.search(cases[0], authorized=True)
         warmup = classify_lookup(observed, expected[0])
         print("MANAGED_WARMUP " + json.dumps(dict(outcome=warmup,
               elapsed_ms=(time.monotonic()-t)*1000, lock_wait_ms=waits[:],
-              lock_hold_ms=holds[:],
+              lock_hold_ms=holds[:], digest_cost=digest_snapshot(digest_metrics),
               begin_immediate_lock_errors=len(lock_conflicts))), flush=True)
         waits.clear()
         holds.clear()
         lock_conflicts.clear()
+        digest_metrics.clear()
         if warmup == "denied":
             raise AssertionError("warmup fail-closed denial")
         init_ms = (time.monotonic()-t)*1000
@@ -117,7 +148,8 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, a
             return
         i = 0
         denied_during_load = 0
-        with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=connect):
+        with patch("scripts.private_property_ed25519_reader.sqlite3.connect", side_effect=connect), \
+             patch("scripts.private_property_reusable_snapshot_probe.digest", side_effect=measured_digest):
             while not stop.is_set():
                 t = time.monotonic()
                 result = reader.search(cases[i%4], authorized=True)
@@ -131,6 +163,7 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, a
                 i += 1
             steady_waits = waits[:]
             steady_holds = holds[:]
+            steady_digest = digest_snapshot(digest_metrics)
             steady_conflicts = len(lock_conflicts)
             ready.put(True)
             if not await_gate(committed, abort, 90, "revoke"):
@@ -140,7 +173,7 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, a
                 if reader.search(cases[0], authorized=True) != blocked():
                     raise AssertionError("post-commit access")
         reports.put(dict(times=times, waits=steady_waits, holds=steady_holds,
-                         init_ms=init_ms,
+                         digest_cost=steady_digest, init_ms=init_ms,
                          peak_rss_mib=rss_mib(), denied_during_load=denied_during_load,
                          begin_immediate_lock_errors=steady_conflicts,
                          post_commit_blocked=5,
@@ -206,6 +239,14 @@ def trial(store, pin, cases, expected, count, seconds, path, *, serial_warmup=Fa
         samples = [v for d in data for v in d["times"]]
         waits = [v for d in data for v in d["waits"]]
         holds = [v for d in data for v in d["holds"]]
+        digest_by_category = {}
+        for record in data:
+            for category, bucket in record["digest_cost"].items():
+                total = digest_by_category.setdefault(category,
+                          {"attempts": 0, "errors": 0, "elapsed_ms": 0.0})
+                for field in ("attempts", "errors", "elapsed_ms"):
+                    total[field] += bucket[field]
+        digest_by_category = digest_snapshot(digest_by_category)
         if sum(d["post_commit_blocked"] for d in data) != count*5:
             raise AssertionError("incomplete post-commit denial")
         denied = sum(d["denied_during_load"] for d in data)
@@ -216,6 +257,9 @@ def trial(store, pin, cases, expected, count, seconds, path, *, serial_warmup=Fa
                     lock_hold_p95_ms=p95(holds),
                     lock_hold_total_ms=sum(holds),
                     per_reader_lock_hold_ms=[round(sum(d["holds"]), 3) for d in data],
+                    digest_cost=digest_by_category,
+                    per_reader_digest_total_ms=[round(sum(v["elapsed_ms"] for v in d["digest_cost"].values()), 3)
+                                                for d in data],
                     revoke_ms=revoke_ms, post_commit_blocked=count*5,
                     post_commit_live_reader_proof=live_proofs,
                     denied_during_load=denied,
@@ -302,7 +346,13 @@ if __name__ == "__main__":
     parser.add_argument("--smoke", action="store_true",
                         help="One short 2-reader smoke trial, no performance claim")
     parser.add_argument("--warmup-diagnostic", choices=("concurrent", "serial"))
+    parser.add_argument("--digest-diagnostic", choices=("solo", "serial8"),
+                        help="One 2-second synthetic digest-cost diagnostic, no production SLA")
     args = parser.parse_args()
+    if args.digest_diagnostic:
+        run(args.rows//2, 1, 2, levels=(1,) if args.digest_diagnostic=="solo" else (8,),
+            serial_warmup=True)
+        raise SystemExit(0)
     if args.warmup_diagnostic:
         run(args.rows//2, 1, 2, levels=(8,), serial_warmup=args.warmup_diagnostic=="serial")
         raise SystemExit(0)

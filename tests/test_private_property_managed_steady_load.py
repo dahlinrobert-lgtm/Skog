@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from threading import Event
 from unittest.mock import patch
-from scripts.private_property_managed_steady_load import classify_lookup, await_gate, worker, observed_sqlite_connect
+from scripts.private_property_managed_steady_load import classify_lookup, await_gate, worker, observed_sqlite_connect, observed_digest, digest_snapshot
 from scripts.private_property_reusable_snapshot_probe import blocked
 
 
@@ -139,6 +139,40 @@ class ObservedLedgerLockTests(unittest.TestCase):
             self.assertEqual(len(waits), 1)
             self.assertEqual(conflicts, [1])
             self.assertEqual(holds, [])
+
+
+class ObservedDigestCostTests(unittest.TestCase):
+    def test_digest_wrapper_preserves_results_and_tracks_safe_categories(self):
+        observations = {}
+        called = []
+        def original(path):
+            called.append(str(path))
+            return "full-byte-" + Path(path).name
+        measured = observed_digest(original, observations)
+        self.assertEqual(measured(Path("/synthetic/experimental-selective.sqlite3")),
+                         "full-byte-experimental-selective.sqlite3")
+        self.assertEqual(measured(Path("/private/verified.sqlite3")),
+                         "full-byte-verified.sqlite3")
+        self.assertEqual(measured(Path("/synthetic/active.json")), "full-byte-active.json")
+        self.assertEqual(len(called), 3)
+        snapshot = digest_snapshot(observations)
+        self.assertEqual(set(snapshot), {"source_sqlite", "private_snapshot", "metadata"})
+        self.assertTrue(all(v["attempts"] == 1 and v["errors"] == 0
+                            and v["elapsed_ms"] >= 0 for v in snapshot.values()))
+        self.assertNotIn("/private/", str(snapshot))
+        observations.clear()
+        self.assertEqual(len(snapshot), 3)
+
+    def test_digest_errors_remain_fail_closed_and_are_counted(self):
+        observations = {}
+        def failure(path):
+            raise OSError("hash source unavailable")
+        measured = observed_digest(failure, observations)
+        with self.assertRaisesRegex(OSError, "hash source unavailable"):
+            measured(Path("experimental-selective.sqlite3"))
+        self.assertEqual(observations["source_sqlite"]["attempts"], 1)
+        self.assertEqual(observations["source_sqlite"]["errors"], 1)
+        self.assertGreaterEqual(observations["source_sqlite"]["elapsed_ms"], 0)
 
 if __name__ == "__main__":
     unittest.main()
