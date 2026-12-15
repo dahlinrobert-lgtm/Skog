@@ -1,6 +1,10 @@
 import unittest
+import io
+import json
+from contextlib import redirect_stdout
+from urllib.error import HTTPError
 from unittest.mock import Mock, patch
-from scripts.lantmateriet_rike_ephemeral_audit import audit, NoRedirect, EXPECTED_BYTES
+from scripts.lantmateriet_rike_ephemeral_audit import audit, NoRedirect, EXPECTED_BYTES, AuditHTTPFailure, main
 
 class AuditTests(unittest.TestCase):
     def test_denied_before_metadata(self):
@@ -34,3 +38,44 @@ class AuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             audit(Mock(), authorized=True, opener=opener, validator=validator)
         validator.assert_not_called()
+
+    @patch("scripts.lantmateriet_rike_ephemeral_audit._build_plan")
+    def test_metadata_http_error_reports_only_stage_and_status(self, plan):
+        secret_url = "https://api.lantmateriet.se/private?credential=DO_NOT_LOG"
+        plan.side_effect = HTTPError(secret_url, 401, "PRIVATE TEXT", {}, None)
+        with self.assertRaises(AuditHTTPFailure) as caught:
+            audit(Mock(), authorized=True)
+        self.assertEqual((caught.exception.stage, caught.exception.status_code), ("stac_metadata", 401))
+        self.assertNotIn("DO_NOT_LOG", str(caught.exception))
+        self.assertNotIn(secret_url, str(caught.exception))
+
+    @patch("scripts.lantmateriet_rike_ephemeral_audit._build_plan")
+    def test_asset_http_error_reports_only_stage_and_status(self, plan):
+        secret_url = "https://dl1.lantmateriet.se/private.zip?token=DO_NOT_LOG"
+        plan.return_value = (secret_url, {"declared_bytes": EXPECTED_BYTES})
+        opener = Mock()
+        opener.open.side_effect = HTTPError(secret_url, 403, "PRIVATE TEXT", {}, None)
+        with self.assertRaises(AuditHTTPFailure) as caught:
+            audit(Mock(), authorized=True, opener=opener)
+        self.assertEqual((caught.exception.stage, caught.exception.status_code), ("asset_get", 403))
+        self.assertNotIn("DO_NOT_LOG", str(caught.exception))
+
+    @patch("scripts.lantmateriet_rike_ephemeral_audit.audit")
+    @patch("scripts.lantmateriet_rike_ephemeral_audit.make_requester")
+    def test_main_sanitizes_http_error_as_machine_readable_json(self, requester, audit_mock):
+        audit_mock.side_effect = AuditHTTPFailure("asset_get", 403)
+        with patch("sys.argv", ["audit", "--confirm-authorized-download"]):
+            result = io.StringIO()
+            with redirect_stdout(result):
+                rc = main()
+        self.assertEqual(rc, 2)
+        payload = json.loads(result.getvalue())
+        self.assertEqual(payload["stage"], "asset_get")
+        self.assertEqual(payload["http_status"], 403)
+        self.assertFalse(payload["source_sha256_verified"])
+        self.assertNotIn("https://", result.getvalue())
+
+    def test_http_status_is_bounded_and_stage_is_allowlisted(self):
+        self.assertIsNone(AuditHTTPFailure("asset_get", 999).status_code)
+        with self.assertRaises(ValueError):
+            AuditHTTPFailure("unknown_phase", 403)
