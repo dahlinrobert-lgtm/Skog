@@ -4,7 +4,7 @@ import json
 from contextlib import redirect_stdout
 from urllib.error import HTTPError
 from unittest.mock import Mock, patch
-from scripts.lantmateriet_rike_ephemeral_audit import audit, NoRedirect, EXPECTED_BYTES, AuditHTTPFailure, main, _asset_basic_header
+from scripts.lantmateriet_rike_ephemeral_audit import audit, NoRedirect, EXPECTED_BYTES, EXPECTED_SOURCE_SHA256, AuditHTTPFailure, main, _asset_basic_header
 
 class AuditTests(unittest.TestCase):
     def test_denied_before_metadata(self):
@@ -128,3 +128,24 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(audit_mock.call_args.kwargs["asset_username"], "fixture-user")
         self.assertEqual(audit_mock.call_args.kwargs["asset_password"], "fixture-password")
         self.assertTrue(audit_mock.call_args.kwargs["asset_basic_confirmed"])
+
+    def test_pinned_observed_source_hash_has_expected_shape(self):
+        self.assertEqual(len(EXPECTED_SOURCE_SHA256), 64)
+        self.assertTrue(all(c in "0123456789abcdef" for c in EXPECTED_SOURCE_SHA256))
+
+    @patch("scripts.lantmateriet_rike_ephemeral_audit._build_plan")
+    def test_changed_source_hash_denied_after_complete_structural_zip(self, plan):
+        plan.return_value = ("https://dl1.lantmateriet.se/test.zip", {"declared_bytes": EXPECTED_BYTES})
+        opener = Mock()
+        from contextlib import nullcontext
+        response = Mock(status=200, headers={})
+        response.geturl.return_value = plan.return_value[0]
+        response.read.side_effect = [b"x" * EXPECTED_BYTES, b""]
+        opener.open.return_value = nullcontext(response)
+        validator = Mock(return_value={
+            "status": "complete_offline_schema_inventory",
+            "source_zip_sha256": "0" * 64,
+        })
+        with self.assertRaisesRegex(ValueError, "SHA256 differs"):
+            audit(Mock(), authorized=True, opener=opener, validator=validator)
+        validator.assert_called_once()
