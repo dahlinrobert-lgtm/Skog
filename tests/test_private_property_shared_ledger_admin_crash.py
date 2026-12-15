@@ -2,7 +2,6 @@
 Test-only: no production adoption, data access, or network calls.
 """
 import json
-import os
 import sqlite3
 import subprocess
 import sys
@@ -13,10 +12,8 @@ from threading import Event
 from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat, NoEncryption, PrivateFormat
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from scripts.private_property_admin_intent import body, issue as issue_admin
-from scripts.private_property_issuer_lifecycle import fingerprint
 from scripts.private_property_reusable_snapshot_probe import blocked
 from scripts.private_property_ed25519_pin import issue as issue_pin
 from scripts.private_property_shared_ledger_reader import SharedLedgerReader
@@ -78,6 +75,11 @@ private_property_admin_cas.apply(
         self.assertEqual(proc.returncode, 73,
                          proc.stderr.decode(errors="replace")[-1200:])
 
+    def apply_rotation(self, intent, replacement):
+        from scripts.private_property_admin_cas import apply
+        return apply(self.path, intent, trusted_admin=self.fixture.admin_public,
+                     ledger_id=self.fixture.id, replacement=public(replacement))
+
     def test_signed_rotation_crash_before_commit_with_active_reader(self):
         self._crash_case("before")
 
@@ -114,7 +116,7 @@ private_property_admin_cas.apply(
         if phase == "before":
             self.assertEqual(self.fixture.state(), before)
             self.assertEqual(old.search(query(), authorized=True), self.expected)
-            self.assertEqual(self.fixture.apply(intent, replacement=public(replacement)), 1)
+            self.assertEqual(self.apply_rotation(intent, replacement), 1)
         else:
             self.assertNotEqual(self.fixture.state(), before)
             with self.assertRaises(ValueError):
