@@ -7,22 +7,58 @@ import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from pathlib import Path
+import tempfile
 from threading import Event
 from unittest.mock import patch
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+from scripts.private_property_admin_intent import body, issue
+from scripts.private_property_admin_cas import apply
+from scripts.private_property_issuer_lifecycle import fingerprint
 from scripts.private_property_ed25519_reader import GenerationReader
 from scripts.private_property_reusable_snapshot_probe import blocked
 from scripts.private_property_streaming_probe import digest as original_digest, freeze, search
 from scripts.private_property_sqlite_selective_probe import create_projection
-from scripts.private_property_ed25519_ledger import accept
+from scripts.private_property_ed25519_ledger import provision, accept
 from scripts.private_property_ed25519_pin import issue as sign_pin
-from tests.test_private_property_admin_cas import AdminCASTests, public
 from tests.test_private_property_reference_catalog import query
 from tests.test_private_property_versioned_index import VersionedIndexTests
 
 
-class DigestRevokeOrderingTests(AdminCASTests):
-    """Reuse the actual signed CAS fixture, trust ledger and immutable index."""
+class DigestRevokeOrderingTests(unittest.TestCase):
+    """Use actual signed CAS and verified snapshots, not mock authorization."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "ledger.sqlite3"
+        self.admin = Ed25519PrivateKey.generate()
+        self.old = Ed25519PrivateKey.generate()
+        self.id = "a" * 64
+        self.admin_public = self.admin.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        self.issuer_public = self.old.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        provision(self.path, trusted_key=self.issuer_public,
+                  admin_key=self.admin_public, ledger_id=self.id)
+
+    def signed(self, epoch, issuer, replacement, action, generation=0):
+        current = fingerprint(self.issuer_public) if issuer is not None else None
+        new = (fingerprint(replacement.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
+               if replacement is not None else None)
+        return issue(body(self.id, epoch, generation, current, new, action),
+                     private_key=self.admin)
+
+    def apply(self, intent):
+        return apply(self.path, intent, trusted_admin=self.admin_public,
+                     ledger_id=self.id)
+
+    def state(self):
+        with sqlite3.connect(self.path) as db:
+            return tuple(db.execute(sql).fetchall() for sql in (
+                "SELECT * FROM admin_state", "SELECT * FROM issuer",
+                "SELECT * FROM revoked ORDER BY fingerprint", "SELECT * FROM rotation_floor",
+                "SELECT * FROM state"))
 
     def make_reader(self):
         fixture = VersionedIndexTests()
@@ -32,9 +68,9 @@ class DigestRevokeOrderingTests(AdminCASTests):
         create_projection(fixture.store)
         pin = freeze(fixture.store)
         envelope = sign_pin(pin, 2, private_key=self.old)
-        accept(self.path, envelope, trusted_key=public(self.old), expected_generation=2)
+        accept(self.path, envelope, trusted_key=self.issuer_public, expected_generation=2)
         reader = GenerationReader(self.path, fixture.store, envelope,
-                                  trusted_key=public(self.old), expected_generation=2)
+                                  trusted_key=self.issuer_public, expected_generation=2)
         self.addCleanup(reader.close)
         expected = search(fixture.store, query(), pin=pin, authorized=True)
         self.assertNotEqual(expected, blocked())
