@@ -1,10 +1,13 @@
 """Regression cases for benchmark classification; no runtime safety downgrade."""
 import unittest
 import queue
+import sqlite3
+import tempfile
+import time
 from pathlib import Path
 from threading import Event
 from unittest.mock import patch
-from scripts.private_property_managed_steady_load import classify_lookup, await_gate, worker
+from scripts.private_property_managed_steady_load import classify_lookup, await_gate, worker, observed_sqlite_connect
 from scripts.private_property_reusable_snapshot_probe import blocked
 
 
@@ -95,5 +98,47 @@ class ManagedSteadyAbortOrderingTests(unittest.TestCase):
         self.assertIn("warmup fail-closed denial", ready.get_nowait())
         self.assertIn("warmup fail-closed denial", reports.get_nowait()["worker_error"])
         self.assertFalse(committed.is_set())
+
+
+class ObservedLedgerLockTests(unittest.TestCase):
+    def test_successful_begin_records_wait_and_hold_until_close(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ledger.sqlite3"
+            waits, conflicts, holds = [], [], []
+            connect = observed_sqlite_connect(sqlite3.connect, waits, conflicts, holds)
+            db = connect(path, timeout=0.1)
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute("SELECT 1")
+                time.sleep(0.002)
+            finally:
+                db.close()
+            self.assertEqual(len(waits), 1)
+            self.assertEqual(len(holds), 1)
+            self.assertEqual(conflicts, [])
+            self.assertGreaterEqual(holds[0], 1)
+            self.assertGreaterEqual(waits[0], 0)
+
+    def test_failed_begin_is_not_counted_as_held_lock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ledger.sqlite3"
+            waits, conflicts, holds = [], [], []
+            connect = observed_sqlite_connect(sqlite3.connect, waits, conflicts, holds)
+            holder = sqlite3.connect(path)
+            waiter = None
+            try:
+                holder.execute("BEGIN IMMEDIATE")
+                waiter = connect(path, timeout=0.01)
+                with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                    waiter.execute("BEGIN IMMEDIATE")
+            finally:
+                if waiter is not None:
+                    waiter.close()
+                holder.rollback()
+                holder.close()
+            self.assertEqual(len(waits), 1)
+            self.assertEqual(conflicts, [1])
+            self.assertEqual(holds, [])
+
 if __name__ == "__main__":
     unittest.main()
