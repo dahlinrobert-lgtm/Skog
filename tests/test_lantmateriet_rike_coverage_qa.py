@@ -1,0 +1,94 @@
+"""Synthetic only; exact union gaps/overlaps and source-custody controls."""
+import hashlib
+import importlib.util
+import sqlite3
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+HAS_SHAPELY = importlib.util.find_spec("shapely") is not None
+if HAS_SHAPELY:
+    from shapely.geometry import MultiPolygon, Polygon
+    from shapely.wkb import dumps
+    from scripts.lantmateriet_rike_coverage_qa import audit_coverage
+
+
+def gpkg(geom):
+    return b"GP" + bytes([0, 1]) + struct.pack("<i", 3006) + dumps(geom)
+
+
+def one(x0, x1):
+    return MultiPolygon([Polygon([(x0, 0), (x1, 0), (x1, 10), (x0, 10)])])
+
+
+def make_fixture(path, *, kommun=None, lan=None, rike=None):
+    data = {"kommun": kommun or [one(0, 10), one(10, 20)],
+            "lan": lan or [one(0, 20)], "rike": rike or [one(0, 20)]}
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT)")
+        db.execute("CREATE TABLE gpkg_contents (table_name TEXT, data_type TEXT, srs_id INTEGER)")
+        db.execute("CREATE TABLE gpkg_geometry_columns (table_name TEXT,column_name TEXT,geometry_type_name TEXT,srs_id INTEGER)")
+        for name, geometries in data.items():
+            db.execute(f'CREATE TABLE "{name}" (fid INTEGER PRIMARY KEY, geometri BLOB)')
+            db.execute("INSERT INTO gpkg_contents VALUES (?, 'features', 3006)", (name,))
+            db.execute("INSERT INTO gpkg_geometry_columns VALUES (?, 'geometri', 'MULTIPOLYGON', 3006)", (name,))
+            db.executemany(f'INSERT INTO "{name}" (geometri) VALUES (?)', [(gpkg(g),) for g in geometries])
+
+
+@unittest.skipUnless(HAS_SHAPELY, "optional GEOS topology dependency absent")
+class CoverageTests(unittest.TestCase):
+    def run_data(self, **kw):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.gpkg"
+            make_fixture(path, **kw)
+            before = hashlib.sha256(path.read_bytes()).hexdigest()
+            report = audit_coverage(path, expected_counts={"kommun": len(kw.get("kommun") or [0, 1]),
+                                                         "lan": len(kw.get("lan") or [0]),
+                                                         "rike": len(kw.get("rike") or [0])})
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
+            return report
+
+    def test_exact_tiling_has_zero_difference(self):
+        r = self.run_data()
+        self.assertEqual(r["status"], "complete_coverage_qa")
+        self.assertTrue(all(x["within_tolerance"] for x in r["layers"]))
+        self.assertTrue(r["cross_layer_coverage_checked"])
+        self.assertFalse(r["land_boundary_verified"])
+        self.assertFalse(r["water_exclusion_verified"])
+        self.assertFalse(r["coordinates_or_feature_ids_exposed"])
+
+    def test_equal_sum_area_but_internal_gap_and_overlap_is_detected(self):
+        r = self.run_data(kommun=[one(0, 9), one(8, 18), one(19, 20)])
+        self.assertEqual(r["status"], "requires_review")
+        self.assertGreater(r["layers"][0]["within_layer_overlap_m2"], 0)
+        self.assertGreater(r["layers"][0]["uncovered_vs_rike_m2"], 0)
+
+    def test_missing_coverage(self):
+        r = self.run_data(kommun=[one(0, 9), one(10, 20)])
+        self.assertEqual(r["status"], "requires_review")
+        self.assertGreater(r["layers"][0]["uncovered_vs_rike_m2"], 0)
+
+    def test_outside_rike(self):
+        r = self.run_data(kommun=[one(0, 10), one(10, 21)])
+        self.assertEqual(r["status"], "requires_review")
+        self.assertGreater(r["layers"][0]["outside_rike_m2"], 0)
+
+    def test_changed_reviewed_count_is_denied(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.gpkg"
+            make_fixture(path)
+            with self.assertRaisesRegex(ValueError, "Reviewed feature count changed"):
+                audit_coverage(path)
+
+    def test_invalid_source_shape_is_denied(self):
+        crossing = MultiPolygon([Polygon([(0, 0), (2, 2), (0, 2), (2, 0), (0, 0)])])
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.gpkg"
+            make_fixture(path, rike=[crossing])
+            with self.assertRaisesRegex(ValueError, "Geometry invalid"):
+                audit_coverage(path, expected_counts={"kommun": 2, "lan": 1, "rike": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -55,11 +55,14 @@ def _asset_basic_header(username, password, *, confirmed, href):
 
 def audit(request_json, *, authorized=False, asset_basic_confirmed=False,
           asset_username=None, asset_password=None, geometry_census_confirmed=False,
-          topology_qa_confirmed=False, opener=None, validator=inspect_archive):
+          topology_qa_confirmed=False, coverage_qa_confirmed=False,
+          opener=None, validator=inspect_archive):
     if authorized is not True:
         raise ValueError("Explicit authorization required")
     if topology_qa_confirmed is True and geometry_census_confirmed is not True:
         raise ValueError("Topology QA requires separate structural census approval")
+    if coverage_qa_confirmed is True and topology_qa_confirmed is not True:
+        raise ValueError("Coverage QA requires separately approved topology QA")
     try:
         href, plan = _build_plan(request_json)
     except HTTPError as exc:
@@ -97,7 +100,10 @@ def audit(request_json, *, authorized=False, asset_basic_confirmed=False,
                     target.write(chunk)
             if count != size:
                 raise ValueError("Incomplete asset")
-        if topology_qa_confirmed is True:
+        if coverage_qa_confirmed is True:
+            result = validator(path, expected_bytes=size, expected_sha256=EXPECTED_SOURCE_SHA256,
+                               geometry_census=True, topology_qa=True, coverage_qa=True)
+        elif topology_qa_confirmed is True:
             result = validator(path, expected_bytes=size, expected_sha256=EXPECTED_SOURCE_SHA256,
                                geometry_census=True, topology_qa=True)
         elif geometry_census_confirmed is True:
@@ -112,6 +118,8 @@ def audit(request_json, *, authorized=False, asset_basic_confirmed=False,
             raise ValueError("Structural census incomplete")
         if topology_qa_confirmed is True and result.get("topology_qa", {}).get("status") != "complete_topology_qa":
             raise ValueError("Topological review is incomplete")
+        if coverage_qa_confirmed is True and result.get("coverage_qa", {}).get("status") != "complete_coverage_qa":
+            raise ValueError("Inter-layer coverage review is incomplete")
     return {"status":"complete_ephemeral_audit", "collection_id":plan["collection_id"],
             "item_id":plan["item_id"], "license_declared":plan["license_declared"],
             "asset_downloads":1, "persistent_files":0, "azure_writes":0,
@@ -126,6 +134,8 @@ def main():
                         help="Separately approve aggregate Rike geometry-header census")
     parser.add_argument("--confirm-topology-qa", action="store_true",
                         help="Separately approve bounded GEOS topology audit without publishing geometry")
+    parser.add_argument("--confirm-coverage-qa", action="store_true",
+                        help="Separately approve bounded administrative union and coverage metrics")
     args = parser.parse_args()
     if not args.confirm_authorized_download:
         parser.error("Explicit authorization required")
@@ -135,6 +145,7 @@ def main():
             asset_basic_confirmed=args.confirm_asset_basic,
             geometry_census_confirmed=args.confirm_geometry_census,
             topology_qa_confirmed=args.confirm_topology_qa,
+            coverage_qa_confirmed=args.confirm_coverage_qa,
             asset_username=os.environ.get("LANTMATERIET_USERNAME"),
             asset_password=os.environ.get("LANTMATERIET_PASSWORD"),
         ), sort_keys=True))

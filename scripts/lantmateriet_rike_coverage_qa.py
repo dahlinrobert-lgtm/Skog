@@ -1,0 +1,120 @@
+"""Optional offline cross-layer administrative coverage QA on reviewed GeoPackage.
+
+This does not determine terrestrial shoreline, source authority or commercial
+reuse rights. It emits aggregate area comparisons only, never raw geometry.
+"""
+from __future__ import annotations
+
+import math
+import sqlite3
+from pathlib import Path
+
+from shapely import unary_union
+from shapely.errors import GEOSException
+
+from scripts.lantmateriet_rike_geometry_census import _identifier
+from scripts.lantmateriet_rike_topology_qa import (
+    REVIEWED_COUNTS, MAX_FEATURES, _geometry_from_gpkg,
+)
+
+MAX_UNION_COMPONENTS = 2_000
+# Mismatch tolerance is a diagnostic threshold, not a generalized topology guarantee.
+AREA_TOLERANCE_M2 = 1.0
+
+
+def _read_layer(db: sqlite3.Connection, table: str, column: str, expected_n: int):
+    name, geom_col = _identifier(table), _identifier(column)
+    n = db.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]
+    if n != expected_n:
+        raise ValueError("Reviewed feature count changed")
+    result = []
+    for (blob,) in db.execute(f"SELECT {geom_col} FROM {name}"):
+        geom = _geometry_from_gpkg(blob)
+        if (geom.geom_type != "MultiPolygon" or geom.is_empty or geom.has_z
+                or not geom.is_valid or not math.isfinite(geom.area)
+                or geom.area <= 0):
+            raise ValueError("Geometry invalid before cross-layer union")
+        result.append(geom)
+    return result
+
+
+def audit_coverage(path: str | Path, *, expected_counts: dict | None = None) -> dict:
+    """Compare exact union coverage of municipal/county layers to Rike.
+
+    Within-layer overlaps are measured by sum(area) minus union(area);
+    union symmetric differences expose missing and excess geometry.
+    No coordinates or objects are returned. The bounding 1m2 threshold
+    is NOT the project's cadastral cutoff or proof of land-only status.
+    """
+    expected = REVIEWED_COUNTS if expected_counts is None else expected_counts
+    if (not isinstance(expected, dict) or set(expected) != set(REVIEWED_COUNTS)
+            or any(type(n) is not int or n < 0 for n in expected.values())
+            or sum(expected.values()) > MAX_FEATURES):
+        raise ValueError("Unreviewed expected feature counts")
+    file = Path(path)
+    if not file.is_file() or file.is_symlink():
+        raise ValueError("GeoPackage must be regular local file")
+    with sqlite3.connect(file.as_uri() + "?mode=ro&immutable=1", uri=True) as db:
+        db.execute("PRAGMA query_only=ON")
+        rows = db.execute(
+            "SELECT table_name,column_name,geometry_type_name,srs_id "
+            "FROM gpkg_geometry_columns ORDER BY table_name"
+        ).fetchall()
+        if len(rows) != 3 or {r[0] for r in rows} != set(REVIEWED_COUNTS):
+            raise ValueError("Unreviewed layer declaration")
+        all_layers = {}
+        for table, column, kind, crs in rows:
+            if kind != "MULTIPOLYGON" or type(crs) is not int or crs != 3006:
+                raise ValueError("Unexpected geometry declaration")
+            all_layers[table] = _read_layer(db, table, column, expected[table])
+    if sum(map(len, all_layers.values())) > MAX_UNION_COMPONENTS:
+        raise ValueError("Union workload exceeds configured bound")
+    try:
+        # Never combine layers to make a presumed land-only mask.
+        unions = {name: unary_union(geoms) for name, geoms in all_layers.items()}
+        sums = {name: sum(g.area for g in geoms) for name, geoms in all_layers.items()}
+        rike = unions["rike"]
+        if any(g.is_empty or not g.is_valid for g in unions.values()):
+            raise ValueError("Invalid union geometry")
+        layer_reports = []
+        all_match = True
+        for name in ("kommun", "lan", "rike"):
+            union = unions[name]
+            union_area = union.area
+            overlap_area = sums[name] - union_area
+            uncovered = rike.difference(union).area
+            excess = union.difference(rike).area
+            if not all(math.isfinite(x) and x >= -1e-4 for x in
+                       (union_area, overlap_area, uncovered, excess)):
+                raise ValueError("Nonfinite or negative union metric")
+            within = max(0.0, overlap_area)
+            missing = max(0.0, uncovered)
+            outside = max(0.0, excess)
+            matches = max(within, missing, outside) <= AREA_TOLERANCE_M2
+            all_match = all_match and matches
+            layer_reports.append({
+                "table_name": name,
+                "feature_count": len(all_layers[name]),
+                "sum_area_km2": round(sums[name] / 1e6, 6),
+                "union_area_km2": round(union_area / 1e6, 6),
+                "within_layer_overlap_m2": round(within, 3),
+                "uncovered_vs_rike_m2": round(missing, 3),
+                "outside_rike_m2": round(outside, 3),
+                "coverage_tolerance_m2": AREA_TOLERANCE_M2,
+                "within_tolerance": matches,
+            })
+    except (GEOSException, OverflowError) as exc:
+        raise ValueError("Union overlay failed") from exc
+    return {
+        "status": "complete_coverage_qa" if all_match else "requires_review",
+        "layers": layer_reports,
+        "cross_layer_coverage_checked": True,
+        "administrative_semantics_verified": False,
+        "land_boundary_verified": False,
+        "water_exclusion_verified": False,
+        "source_authenticity_verified": False,
+        "coordinates_or_feature_ids_exposed": False,
+        "geometry_repaired": False,
+        "azure_writes": 0,
+        "customer_publication": False,
+    }
