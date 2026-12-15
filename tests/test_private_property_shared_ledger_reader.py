@@ -1,8 +1,8 @@
 """Synthetic shared read transaction tests; no production adoption."""
 import sqlite3
-import multiprocessing
-import tempfile
-from scripts.private_property_versioned_index import SyntheticIndexStore
+import json
+import subprocess
+import sys
 import unittest
 from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
@@ -97,49 +97,64 @@ class SharedLedgerTests(unittest.TestCase):
         self.assertEqual(reader.search(query(), authorized=True), blocked())
 
 
-def paused_process(path, root, envelope, key, entered, release, custody):
-    # Keep any crash-created private temporary files within the parent fixture.
-    tempfile.tempdir = str(custody)
-    reader = SharedLedgerReader(path, SyntheticIndexStore(root), envelope,
-                                trusted_key=key, expected_generation=2)
-    def pause(*args, **kwargs):
-        entered.set()
-        if not release.wait(20):
-            raise AssertionError("parent did not release")
-        return blocked()
-    try:
-        with patch.object(reader.reader, "search", side_effect=pause):
-            reader.search(query(), authorized=True)
-    finally:
-        reader.close()
-
-
 class SharedLedgerProcessTests(SharedLedgerTests):
     def test_killed_reader_releases_shared_lock_for_signed_revoke(self):
-        ctx = multiprocessing.get_context("spawn")
-        entered, release = ctx.Event(), ctx.Event()
-        with tempfile.TemporaryDirectory() as custody:
-            process = ctx.Process(target=paused_process, args=(
-                self.path, self.store.root, issue(self.pin, 2, private_key=self.fixture.old),
-                self.fixture.issuer_public, entered, release, custody))
-            process.start()
-            try:
-                self.assertTrue(entered.wait(10))
-                # An independent connection cannot acquire exclusive access.
-                with closing(sqlite3.connect(self.path, timeout=0)) as db:
-                    with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
-                        db.execute("BEGIN EXCLUSIVE")
-                process.kill()
-                process.join(10)
-                self.assertFalse(process.is_alive())
-                self.assertNotEqual(process.exitcode, 0)
-                self.assertEqual(self.fixture.apply(self.intent), 1)
-                self.assertEqual(self.reader().search(query(), authorized=True), blocked())
-            finally:
-                release.set()
-                if process.is_alive():
-                    process.kill()
-                process.join(10)
+        # A standalone child avoids multiprocessing semaphore locks surviving
+        # SIGKILL and ensures stdout readiness is bounded by the parent.
+        child = r"""
+import json,sys
+from pathlib import Path
+from unittest.mock import patch
+from scripts.private_property_shared_ledger_reader import SharedLedgerReader
+from scripts.private_property_reusable_snapshot_probe import blocked
+from scripts.private_property_versioned_index import SyntheticIndexStore
+from tests.test_private_property_reference_catalog import query
+
+reader = SharedLedgerReader(Path(sys.argv[1]),
+    SyntheticIndexStore(Path(sys.argv[2])), json.loads(sys.argv[3]),
+    trusted_key=bytes.fromhex(sys.argv[4]), expected_generation=2)
+def paused(*args, **kwargs):
+    print("HOLDING_SHARED_LOCK", flush=True)
+    sys.stdin.buffer.read(1)
+    return blocked()
+try:
+    with patch.object(reader.reader, "search", side_effect=paused):
+        reader.search(query(), authorized=True)
+finally:
+    reader.close()
+"""
+        envelope = issue(self.pin, 2, private_key=self.fixture.old)
+        proc = subprocess.Popen(
+            [sys.executable, "-u", "-c", child, str(self.path),
+             str(self.store.root), json.dumps(envelope),
+             self.fixture.issuer_public.hex()],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, text=True)
+        try:
+            # Even if the child never emits READY, kill it before joining the
+            # parent-side readline thread (avoids indefinite executor shutdown).
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                try:
+                    ready = pool.submit(proc.stdout.readline)
+                    self.assertEqual(ready.result(timeout=10).strip(),
+                                     "HOLDING_SHARED_LOCK")
+                    with closing(sqlite3.connect(self.path, timeout=0)) as db:
+                        with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                            db.execute("BEGIN EXCLUSIVE")
+                    proc.kill()
+                    self.assertIsNotNone(proc.wait(timeout=10))
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertEqual(self.fixture.apply(self.intent), 1)
+                    self.assertEqual(self.reader().search(query(), authorized=True),
+                                     blocked())
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                    proc.wait(timeout=10)
+        finally:
+            proc.stdin.close()
+            proc.stdout.close()
+            proc.stderr.close()
 
     def test_pending_writer_excludes_new_readers(self):
         # SQLite's failed COMMIT with timeout=0 leaves the write transaction
