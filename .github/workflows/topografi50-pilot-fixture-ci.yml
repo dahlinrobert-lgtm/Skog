@@ -1,0 +1,24 @@
+name: Topografi 50 synthetic land-water pilot
+on:
+  pull_request:
+    paths:
+      - 'scripts/topografi50_pilot_fixture.py'
+      - 'tests/test_topografi50_pilot_fixture.py'
+      - '.github/workflows/topografi50-pilot-fixture-ci.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned topology dependencies
+        run: python -m pip install 'numpy==2.2.6' 'shapely==2.1.2'
+      - name: Require actual GEOS dependency
+        run: python -c 'import shapely; assert shapely.__version__ == "2.1.2"'
+      - name: Synthetic-only fixture regressions
+        run: python -m unittest discover -s tests -p 'test_topografi50_pilot_fixture.py' -v
