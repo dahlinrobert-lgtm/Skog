@@ -176,3 +176,32 @@ class AuditTests(unittest.TestCase):
                   topology_qa_confirmed=True, opener=opener, validator=validator)
         self.assertTrue(validator.call_args.kwargs["topology_qa"])
         self.assertTrue(validator.call_args.kwargs["geometry_census"])
+
+    def test_coverage_requires_prior_topology_approval_before_metadata(self):
+        request = Mock()
+        with self.assertRaisesRegex(ValueError, "separately approved topology QA"):
+            audit(request, authorized=True, coverage_qa_confirmed=True)
+        request.assert_not_called()
+
+    @patch("scripts.lantmateriet_rike_ephemeral_audit._build_plan")
+    def test_coverage_mismatch_denied_without_publication(self, plan):
+        plan.return_value = ("https://dl1.lantmateriet.se/test.zip", {"declared_bytes": EXPECTED_BYTES})
+        from contextlib import nullcontext
+        response = Mock(status=200, headers={})
+        response.geturl.return_value = plan.return_value[0]
+        response.read.side_effect = [b"x" * EXPECTED_BYTES, b""]
+        opener = Mock()
+        opener.open.return_value = nullcontext(response)
+        validator = Mock(return_value={
+            "status": "complete_offline_schema_inventory",
+            "source_zip_sha256": EXPECTED_SOURCE_SHA256,
+            "geometry_census": {"status": "complete_header_census"},
+            "topology_qa": {"status": "complete_topology_qa"},
+            "coverage_qa": {"status": "requires_review"},
+        })
+        with self.assertRaisesRegex(ValueError, "Inter-layer coverage review is incomplete"):
+            audit(Mock(), authorized=True, geometry_census_confirmed=True,
+                  topology_qa_confirmed=True, coverage_qa_confirmed=True,
+                  opener=opener, validator=validator)
+        self.assertTrue(validator.call_args.kwargs["coverage_qa"])
+        self.assertTrue(validator.call_args.kwargs["topology_qa"])
