@@ -1,11 +1,14 @@
 """Synthetic only; exact union gaps/overlaps and source-custody controls."""
 import hashlib
+import io
+import zipfile
 import importlib.util
 import sqlite3
 import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 HAS_SHAPELY = importlib.util.find_spec("shapely") is not None
 if HAS_SHAPELY:
@@ -88,6 +91,33 @@ class CoverageTests(unittest.TestCase):
             make_fixture(path, rike=[crossing])
             with self.assertRaisesRegex(ValueError, "Geometry invalid"):
                 audit_coverage(path, expected_counts={"kommun": 2, "lan": 1, "rike": 1})
+
+    def test_incomplete_overlay_is_sanitized_by_zip_validator(self):
+        from scripts.validate_lantmateriet_rike_zip import (
+            CoverageComputationError, inspect_archive,
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.gpkg"
+            make_fixture(path)
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("source.gpkg", path.read_bytes())
+            zip_data = buffer.getvalue()
+            archive = Path(temp) / "candidate.zip"
+            archive.write_bytes(zip_data)
+            with patch("scripts.lantmateriet_rike_geometry_census.audit_headers",
+                       return_value={"status": "complete_header_census"}), \
+                    patch("scripts.lantmateriet_rike_topology_qa.audit_topology",
+                          return_value={"status": "complete_topology_qa"}), \
+                    patch("scripts.lantmateriet_rike_coverage_qa.audit_coverage",
+                          side_effect=ValueError("PRIVATE_GEOMETRY_OR_SOURCE_URL")):
+                with self.assertRaises(CoverageComputationError) as err:
+                    inspect_archive(
+                        archive, expected_bytes=len(zip_data),
+                        expected_sha256=hashlib.sha256(zip_data).hexdigest(),
+                        geometry_census=True, topology_qa=True, coverage_qa=True,
+                    )
+            self.assertNotIn("PRIVATE_GEOMETRY_OR_SOURCE_URL", str(err.exception))
 
 
 if __name__ == "__main__":
