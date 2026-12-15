@@ -289,6 +289,7 @@ class AuditTests(unittest.TestCase):
         self.assertIsNone(report["negative_aggregate_magnitude_band"])
         self.assertIsNone(report["independent_sum_verdict"])
         self.assertIsNone(report["direct_overlap_verdict"])
+        self.assertIsNone(report["cross_layer_difference_verdict"])
         self.assertEqual(report["aggregate_layers"], [])
         self.assertNotIn("PRIVATE_GEOMETRY_DETAIL", stream.getvalue())
 
@@ -389,6 +390,40 @@ class AuditTests(unittest.TestCase):
             "kommun_metrics_nonfinite", direct_overlap_verdict="no_positive_area",
         )
         self.assertIsNone(other.direct_overlap_verdict)
+
+    def test_cross_layer_difference_classification_is_sanitized(self):
+        from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
+        from scripts.lantmateriet_rike_ephemeral_audit import main
+        for candidate, expected in (
+            ("all_within_1_m2", "all_within_1_m2"),
+            ("difference_over_1_m2", "difference_over_1_m2"),
+            ("incomplete", "incomplete"),
+            ("PRIVATE_COORDINATES", None),
+        ):
+            with self.subTest(candidate=candidate), patch(
+                "scripts.lantmateriet_rike_ephemeral_audit.audit",
+                side_effect=CoverageComputationError(
+                    "kommun_metrics_negative_aggregate",
+                    aggregate_magnitude_band="under_1_m2",
+                    independent_sum_verdict="still_negative",
+                    direct_overlap_verdict="no_positive_area",
+                    cross_layer_difference_verdict=candidate,
+                ),
+            ), patch("scripts.lantmateriet_rike_ephemeral_audit.make_requester"), \
+                 patch("sys.argv", ["audit", "--confirm-authorized-download"]):
+                stream = io.StringIO()
+                with redirect_stdout(stream):
+                    rc = main()
+                report = json.loads(stream.getvalue())
+                self.assertEqual(rc, 2)
+                self.assertEqual(report["status"], "failed_closed")
+                self.assertEqual(report["cross_layer_difference_verdict"], expected)
+                self.assertEqual(report["aggregate_layers"], [])
+                self.assertNotIn("PRIVATE_COORDINATES", stream.getvalue())
+        other = CoverageComputationError(
+            "kommun_metrics_nonfinite", cross_layer_difference_verdict="all_within_1_m2",
+        )
+        self.assertIsNone(other.cross_layer_difference_verdict)
 
     def test_incomplete_overlay_reports_allowlisted_operation(self):
         from scripts.validate_lantmateriet_rike_zip import CoverageComputationError
