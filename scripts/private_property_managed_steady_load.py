@@ -51,26 +51,48 @@ def await_gate(event, abort, timeout, phase):
         event.wait(min(remaining, 0.05))
 
 
-def worker(path, root, envelope, key, cases, expected, start, stop, committed, abort, ready, reports, warmup_gate=None):
-    reader = None
-    waits, times, lock_conflicts = [], [], []
-    original = sqlite3.connect
+def observed_sqlite_connect(original_connect, waits, conflicts, holds):
+    """Instrument existing SQLite admission without changing lock policy.
+
+    Lock-hold time covers successful BEGIN IMMEDIATE through connection close,
+    including release overhead. A failed BEGIN never counts as a held lock.
+    """
     class Measured(sqlite3.Connection):
         def execute(self, sql, *args):
             if sql != "BEGIN IMMEDIATE":
                 return super().execute(sql, *args)
-            t = time.monotonic()
+            started = time.monotonic()
             try:
-                return super().execute(sql, *args)
+                result = super().execute(sql, *args)
             except sqlite3.OperationalError as exc:
                 if "locked" in str(exc).lower():
-                    lock_conflicts.append(1)
+                    conflicts.append(1)
                 raise
             finally:
-                waits.append((time.monotonic()-t)*1000)
+                waits.append((time.monotonic()-started)*1000)
+            self._lock_acquired_at = time.monotonic()
+            return result
+
+        def close(self):
+            acquired = getattr(self, "_lock_acquired_at", None)
+            try:
+                return super().close()
+            finally:
+                if acquired is not None:
+                    holds.append((time.monotonic()-acquired)*1000)
+                    self._lock_acquired_at = None
+
     def connect(*args, **kwargs):
         kwargs["factory"] = Measured
-        return original(*args, **kwargs)
+        return original_connect(*args, **kwargs)
+
+    return connect
+
+
+def worker(path, root, envelope, key, cases, expected, start, stop, committed, abort, ready, reports, warmup_gate=None):
+    reader = None
+    waits, times, lock_conflicts, holds = [], [], [], []
+    connect = observed_sqlite_connect(sqlite3.connect, waits, lock_conflicts, holds)
     try:
         reader = GenerationReader(path, SyntheticIndexStore(root), envelope,
                                   trusted_key=key, expected_generation=2)
@@ -82,8 +104,10 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, a
         warmup = classify_lookup(observed, expected[0])
         print("MANAGED_WARMUP " + json.dumps(dict(outcome=warmup,
               elapsed_ms=(time.monotonic()-t)*1000, lock_wait_ms=waits[:],
+              lock_hold_ms=holds[:],
               begin_immediate_lock_errors=len(lock_conflicts))), flush=True)
         waits.clear()
+        holds.clear()
         lock_conflicts.clear()
         if warmup == "denied":
             raise AssertionError("warmup fail-closed denial")
@@ -106,6 +130,7 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, a
                 times.append((time.monotonic()-t)*1000)
                 i += 1
             steady_waits = waits[:]
+            steady_holds = holds[:]
             steady_conflicts = len(lock_conflicts)
             ready.put(True)
             if not await_gate(committed, abort, 90, "revoke"):
@@ -114,7 +139,8 @@ def worker(path, root, envelope, key, cases, expected, start, stop, committed, a
             for _ in range(5):
                 if reader.search(cases[0], authorized=True) != blocked():
                     raise AssertionError("post-commit access")
-        reports.put(dict(times=times, waits=steady_waits, init_ms=init_ms,
+        reports.put(dict(times=times, waits=steady_waits, holds=steady_holds,
+                         init_ms=init_ms,
                          peak_rss_mib=rss_mib(), denied_during_load=denied_during_load,
                          begin_immediate_lock_errors=steady_conflicts,
                          post_commit_blocked=5,
@@ -179,6 +205,7 @@ def trial(store, pin, cases, expected, count, seconds, path, *, serial_warmup=Fa
                 raise AssertionError(item["worker_error"])
         samples = [v for d in data for v in d["times"]]
         waits = [v for d in data for v in d["waits"]]
+        holds = [v for d in data for v in d["holds"]]
         if sum(d["post_commit_blocked"] for d in data) != count*5:
             raise AssertionError("incomplete post-commit denial")
         denied = sum(d["denied_during_load"] for d in data)
@@ -186,6 +213,9 @@ def trial(store, pin, cases, expected, count, seconds, path, *, serial_warmup=Fa
         return dict(readers=count, window_s=window, drained_elapsed_s=elapsed, successful=len(samples),
                     successful_per_drained_s=len(samples)/elapsed,
                     p95_ms=p95(samples), lock_wait_p95_ms=p95(waits),
+                    lock_hold_p95_ms=p95(holds),
+                    lock_hold_total_ms=sum(holds),
+                    per_reader_lock_hold_ms=[round(sum(d["holds"]), 3) for d in data],
                     revoke_ms=revoke_ms, post_commit_blocked=count*5,
                     post_commit_live_reader_proof=live_proofs,
                     denied_during_load=denied,
