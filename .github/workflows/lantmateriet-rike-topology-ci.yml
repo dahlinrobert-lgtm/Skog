@@ -23,6 +23,8 @@ jobs:
           python-version: '3.12'
       - name: Install pinned topology dependencies
         run: python -m pip install 'numpy==2.2.6' 'shapely==2.1.2'
+      - name: Require actual GEOS dependency in dedicated topology CI
+        run: python -c 'import shapely; assert shapely.__version__ == "2.1.2"'
       - name: Offline topology regressions (no network source retrieval)
         run: |
           python -m unittest discover -s tests -p 'test_lantmateriet_rike_topology_qa.py' -v
