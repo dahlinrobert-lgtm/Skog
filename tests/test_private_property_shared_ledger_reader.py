@@ -1,5 +1,8 @@
 """Synthetic shared read transaction tests; no production adoption."""
 import sqlite3
+import multiprocessing
+import tempfile
+from scripts.private_property_versioned_index import SyntheticIndexStore
 import unittest
 from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
@@ -92,3 +95,79 @@ class SharedLedgerTests(unittest.TestCase):
         self.assertEqual(self.fixture.state(), before)
         self.assertEqual(self.fixture.apply(self.intent), 1)
         self.assertEqual(reader.search(query(), authorized=True), blocked())
+
+
+def paused_process(path, root, envelope, key, entered, release, custody):
+    # Keep any crash-created private temporary files within the parent fixture.
+    tempfile.tempdir = str(custody)
+    reader = SharedLedgerReader(path, SyntheticIndexStore(root), envelope,
+                                trusted_key=key, expected_generation=2)
+    def pause(*args, **kwargs):
+        entered.set()
+        if not release.wait(20):
+            raise AssertionError("parent did not release")
+        return blocked()
+    try:
+        with patch.object(reader.reader, "search", side_effect=pause):
+            reader.search(query(), authorized=True)
+    finally:
+        reader.close()
+
+
+class SharedLedgerProcessTests(SharedLedgerTests):
+    def test_killed_reader_releases_shared_lock_for_signed_revoke(self):
+        ctx = multiprocessing.get_context("spawn")
+        entered, release = ctx.Event(), ctx.Event()
+        with tempfile.TemporaryDirectory() as custody:
+            process = ctx.Process(target=paused_process, args=(
+                self.path, self.store.root, issue(self.pin, 2, private_key=self.fixture.old),
+                self.fixture.issuer_public, entered, release, custody))
+            process.start()
+            try:
+                self.assertTrue(entered.wait(10))
+                # An independent connection cannot acquire exclusive access.
+                with closing(sqlite3.connect(self.path, timeout=0)) as db:
+                    with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                        db.execute("BEGIN EXCLUSIVE")
+                process.kill()
+                process.join(10)
+                self.assertFalse(process.is_alive())
+                self.assertNotEqual(process.exitcode, 0)
+                self.assertEqual(self.fixture.apply(self.intent), 1)
+                self.assertEqual(self.reader().search(query(), authorized=True), blocked())
+            finally:
+                release.set()
+                if process.is_alive():
+                    process.kill()
+                process.join(10)
+
+    def test_pending_writer_excludes_new_readers(self):
+        # SQLite's failed COMMIT with timeout=0 leaves the write transaction
+        # active and the pending lock held. No sleep-based scheduling.
+        reader = self.reader()
+        entered, release = Event(), Event()
+        def pause(*args, **kwargs):
+            entered.set()
+            if not release.wait(10):
+                raise AssertionError("release timeout")
+            return self.expected
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            try:
+                with patch.object(reader.reader, "search", side_effect=pause):
+                    future = pool.submit(reader.search, query(), authorized=True)
+                    self.assertTrue(entered.wait(5))
+                    with closing(sqlite3.connect(self.path, timeout=0)) as writer:
+                        writer.execute("BEGIN IMMEDIATE")
+                        writer.execute("UPDATE state SET generation=generation")
+                        with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                            writer.commit()
+                        with closing(sqlite3.connect(self.path, timeout=0)) as newcomer:
+                            with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                                newcomer.execute("SELECT * FROM state").fetchall()
+                        release.set()
+                        self.assertEqual(future.result(timeout=10), self.expected)
+                        writer.rollback()
+                self.assertEqual(self.fixture.apply(self.intent), 1)
+                self.assertEqual(self.reader().search(query(), authorized=True), blocked())
+            finally:
+                release.set()
