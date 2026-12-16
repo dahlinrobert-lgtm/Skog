@@ -8,12 +8,17 @@ on:
         required: true
         default: false
       confirm_ephemeral_budget:
-        description: "Approve 4 GiB minimum free disk, 1 GiB reserve, 10 minute asset limit, no extraction or persistence"
+        description: "Approve 4 GiB minimum free disk, 1 GiB reserve, default 10 minute limit unless separately approved, no extraction or persistence"
         type: boolean
         required: true
         default: false
       confirm_extended_asset_budget:
         description: "Optional separate approval: 30 minute asset limit, 40 minute outer job instead of 10/15"
+        type: boolean
+        required: true
+        default: false
+      confirm_slow_transfer_budget:
+        description: "Separate approval: 180 minute asset limit, 200 minute outer job; leave 30 minute option unchecked"
         type: boolean
         required: true
         default: false
@@ -26,7 +31,7 @@ jobs:
   inventory:
     if: github.ref == 'refs/heads/main' && inputs.confirm_national_mark_download == true && inputs.confirm_ephemeral_budget == true
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.confirm_extended_asset_budget && 40 || 15 }}
+    timeout-minutes: ${{ inputs.confirm_slow_transfer_budget && 200 || inputs.confirm_extended_asset_budget && 40 || 15 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,17 +46,28 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_topografi50_geotorget_metadata_probe.py' -v
           python -m unittest discover -s tests -p 'test_topografi50_national_mark_acquisition.py' -v
+      - name: Reject conflicting time-budget approvals before credentials
+        env:
+          EXTENDED_ASSET_BUDGET: ${{ inputs.confirm_extended_asset_budget }}
+          SLOW_TRANSFER_BUDGET: ${{ inputs.confirm_slow_transfer_budget }}
+        run: |
+          case "$EXTENDED_ASSET_BUDGET:$SLOW_TRANSFER_BUDGET" in
+            false:false|true:false|false:true) ;;
+            *) echo "Invalid or conflicting time-budget approvals"; exit 2 ;;
+          esac
       - name: Single bounded ephemeral mark inventory
         env:
           GEOTORGET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
           GEOTORGET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
           GEOTORGET_ORDER_ID: ${{ secrets.TOPOGRAFI_50_GEODATATORGET_ORDERID }}
           EXTENDED_ASSET_BUDGET: ${{ inputs.confirm_extended_asset_budget }}
+          SLOW_TRANSFER_BUDGET: ${{ inputs.confirm_slow_transfer_budget }}
         run: |
           args=(--confirm-national-mark-download --confirm-ephemeral-budget)
-          case "$EXTENDED_ASSET_BUDGET" in
-            true) args+=(--confirm-extended-asset-budget) ;;
-            false) ;;
+          case "$EXTENDED_ASSET_BUDGET:$SLOW_TRANSFER_BUDGET" in
+            true:false) args+=(--confirm-extended-asset-budget) ;;
+            false:true) args+=(--confirm-slow-transfer-budget) ;;
+            false:false) ;;
             *) exit 2 ;;
           esac
           python -m scripts.topografi50_national_mark_acquisition "${args[@]}"

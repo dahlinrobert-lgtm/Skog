@@ -32,6 +32,7 @@ RESERVE = 1024**3
 CHUNK = 1024**2
 ASSET_SECONDS = 600
 EXTENDED_ASSET_SECONDS = 1800
+SLOW_TRANSFER_ASSET_SECONDS = 10800
 PROGRESS_SECONDS = 60
 PROGRESS_BYTES = 256 * 1024**2
 SOCKET_SECONDS = 20
@@ -94,7 +95,8 @@ class AssetFailure(Error):
 
 
 def _stream_asset(order_id, path, auth, output, *, asset_seconds=ASSET_SECONDS):
-    if type(asset_seconds) is not int or asset_seconds not in (ASSET_SECONDS, EXTENDED_ASSET_SECONDS):
+    if type(asset_seconds) is not int or asset_seconds not in (
+            ASSET_SECONDS, EXTENDED_ASSET_SECONDS, SLOW_TRANSFER_ASSET_SECONDS):
         raise Error("asset_budget_denied")
     if not probe._valid_order_id(order_id):
         raise Error("invalid_order_id")
@@ -277,13 +279,16 @@ def _zip_inventory(path):
 
 
 def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_confirmed=False,
-            extended_budget_confirmed=False):
+            extended_budget_confirmed=False, slow_transfer_budget_confirmed=False):
     if (confirmed is not True or budget_confirmed is not True
-            or type(extended_budget_confirmed) is not bool):
+            or type(extended_budget_confirmed) is not bool
+            or type(slow_transfer_budget_confirmed) is not bool
+            or (extended_budget_confirmed and slow_transfer_budget_confirmed)):
         raise Error("confirmation_required")
     if not probe._valid_order_id(order_id):
         raise Error("invalid_order_id")
-    asset_seconds = EXTENDED_ASSET_SECONDS if extended_budget_confirmed else ASSET_SECONDS
+    asset_seconds = (SLOW_TRANSFER_ASSET_SECONDS if slow_transfer_budget_confirmed else
+                     EXTENDED_ASSET_SECONDS if extended_budget_confirmed else ASSET_SECONDS)
     auth = probe._auth(username, password)
     with tempfile.TemporaryDirectory(prefix="topo50-mark-", dir=temp_root) as tmp:
         folder = Path(tmp)
@@ -326,14 +331,16 @@ def main():
     try:
         required = ["--confirm-national-mark-download", "--confirm-ephemeral-budget"]
         extended = required + ["--confirm-extended-asset-budget"]
-        if sys.argv[1:] not in (required, extended):
+        slow = required + ["--confirm-slow-transfer-budget"]
+        if sys.argv[1:] not in (required, extended, slow):
             raise Error("confirmation_required")
         report = acquire(os.environ.get("GEOTORGET_ORDER_ID", ""),
                          os.environ.get("GEOTORGET_USERNAME", ""),
                          os.environ.get("GEOTORGET_PASSWORD", ""),
                          os.environ.get("RUNNER_TEMP") or None,
                          confirmed=True, budget_confirmed=True,
-                         extended_budget_confirmed=sys.argv[1:] == extended)
+                         extended_budget_confirmed=sys.argv[1:] == extended,
+                         slow_transfer_budget_confirmed=sys.argv[1:] == slow)
         print(json.dumps(report, sort_keys=True))
     except AssetFailure as exc:
         print(json.dumps({"status": "failed_closed", "reason": str(exc), **exc.diagnostics},

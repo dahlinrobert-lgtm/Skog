@@ -60,9 +60,10 @@ class AcquisitionTests(unittest.TestCase):
         self.size.start()
         self.addCleanup(self.size.stop)
 
-    def simulate(self, answers, *, fail_asset=False, free=True, extended=False):
+    def simulate(self, answers, *, fail_asset=False, free=True, extended=False, slow=False):
         def download(oid, path, auth, output, *, asset_seconds):
-            self.assertEqual(asset_seconds, mark.EXTENDED_ASSET_SECONDS if extended else mark.ASSET_SECONDS)
+            self.assertEqual(asset_seconds, mark.SLOW_TRANSFER_ASSET_SECONDS if slow else
+                             mark.EXTENDED_ASSET_SECONDS if extended else mark.ASSET_SECONDS)
             self.assertEqual((oid, path), (ORDER, PATH))
             output.write_bytes(self.body)
             if fail_asset:
@@ -74,7 +75,8 @@ class AcquisitionTests(unittest.TestCase):
                              side_effect=None if free else mark.Error("insufficient_temporary_disk")):
             try:
                 result = mark.acquire(ORDER, USER, PASSWORD, self.root,
-                                      confirmed=True, budget_confirmed=True, extended_budget_confirmed=extended)
+                                      confirmed=True, budget_confirmed=True, extended_budget_confirmed=extended,
+                                      slow_transfer_budget_confirmed=slow)
             finally:
                 self.assertEqual(list(self.root.iterdir()), [])
                 self.get_calls = get.call_args_list
@@ -126,20 +128,52 @@ class AcquisitionTests(unittest.TestCase):
                                  budget_confirmed=True, extended_budget_confirmed=invalid)
             get.assert_not_called()
 
+    def test_slow_budget_is_explicit_and_preserves_scope(self):
+        out = self.simulate(replies(len(self.body)), slow=True)
+        self.assertEqual(out["asset_budget_seconds"], 10800)
+        self.assertEqual(out["archive_bytes"], len(self.body))
+        self.assertEqual(len(self.get_calls), 7)
+        self.assertEqual(self.asset_calls, 1)
+        self.assertTrue(out["temporary_cleanup_complete"])
+        for flag in ("same_delivery_pinned", "zip_crc_verified", "extracted",
+                     "geopackage_contents_verified", "county_pilot_verified"):
+            self.assertFalse(out[flag])
+
+    def test_slow_budget_denies_conflicting_or_missing_approvals_before_network(self):
+        with patch.object(probe, "_get_json") as get, patch.object(mark, "_stream_asset") as asset:
+            for c, b, extended, slow in (
+                    (False, True, False, True), (True, False, False, True),
+                    (True, True, True, True), (True, True, False, 1),
+                    (True, True, False, "true"), (True, True, False, None)):
+                with self.subTest(c=c, b=b, extended=extended, slow=slow):
+                    with self.assertRaisesRegex(mark.Error, "^confirmation_required$"):
+                        mark.acquire(ORDER, USER, PASSWORD, self.root,
+                                     confirmed=c, budget_confirmed=b,
+                                     extended_budget_confirmed=extended,
+                                     slow_transfer_budget_confirmed=slow)
+            get.assert_not_called()
+            asset.assert_not_called()
+
     def test_cli_exact_confirmations_and_safe_failure_output(self):
         standard = ["--confirm-national-mark-download", "--confirm-ephemeral-budget"]
         extra = "--confirm-extended-asset-budget"
-        for args in ([], [extra], standard[:1] + [extra], standard + [extra, extra]):
+        slow = "--confirm-slow-transfer-budget"
+        for args in ([], [extra], standard[:1] + [extra], standard + [extra, extra],
+                     [slow], standard[:1] + [slow], standard + [slow, slow],
+                     standard + [extra, slow], standard + [slow, extra]):
             with patch.object(mark.sys, "argv", ["script"] + args), \
                     patch.object(mark, "acquire") as acquire, redirect_stdout(io.StringIO()):
                 self.assertEqual(mark.main(), 2)
                 acquire.assert_not_called()
-        for args, extended in ((standard, False), (standard + [extra], True)):
+        for args, extended, long in ((standard, False, False),
+                                     (standard + [extra], True, False),
+                                     (standard + [slow], False, True)):
             with patch.object(mark.sys, "argv", ["script"] + args), \
                     patch.object(mark, "acquire", return_value={"status": "synthetic"}) as acquire, \
                     redirect_stdout(io.StringIO()):
                 self.assertEqual(mark.main(), 0)
                 self.assertIs(acquire.call_args.kwargs["extended_budget_confirmed"], extended)
+                self.assertIs(acquire.call_args.kwargs["slow_transfer_budget_confirmed"], long)
         diagnostic = {"asset_phase": "body", "received_bytes": 17,
                       "written_bytes": 16, "asset_elapsed_seconds": 600.1,
                       "expected_bytes": 20, "asset_budget_seconds": 600}
@@ -255,7 +289,7 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(caught.exception.diagnostics["received_bytes"], 0)
 
     def test_partial_body_deadline_counts_returned_not_written_bytes(self):
-        for budget in (mark.ASSET_SECONDS, mark.EXTENDED_ASSET_SECONDS):
+        for budget in (mark.ASSET_SECONDS, mark.EXTENDED_ASSET_SECONDS, mark.SLOW_TRANSFER_ASSET_SECONDS):
             clock = [0]
             chunks = iter((b"12", b"34"))
             def read(n):
@@ -270,6 +304,33 @@ class TransportTests(unittest.TestCase):
             self.assertEqual(caught.exception.diagnostics["asset_budget_seconds"], budget)
             self.assertEqual(self.response.read1.call_count, 2)
             self.connection.close.assert_called_once()
+
+    def test_slow_budget_near_complete_success_and_exact_deadline_denial(self):
+        # 99.99% received before 180 minutes; last byte may finish with
+        # margin, but even this fraction cannot bypass the absolute cap.
+        budget = mark.SLOW_TRANSFER_ASSET_SECONDS
+        body = b"x" * 9999 + b"y"
+        for final_at in (budget - 120, budget):
+            clock = [0]
+            chunks = iter(((budget - 180, body[:-1]), (final_at, body[-1:]), (final_at, b"")))
+            def read(n):
+                clock[0], block = next(chunks)
+                self.assertLessEqual(len(block), n)
+                return block
+            with self.subTest(final_at=final_at), \
+                    patch.object(mark.time, "monotonic", side_effect=lambda: clock[0]):
+                if final_at < budget:
+                    self.assertEqual(self.call(body=body, expected=len(body), read=read,
+                                               asset_seconds=budget),
+                                     hashlib.sha256(body).hexdigest())
+                    self.assertEqual(self.response.read1.call_count, 3)
+                else:
+                    with self.assertRaisesRegex(mark.AssetFailure, "^asset_timeout$") as caught:
+                        self.call(body=body, expected=len(body), read=read, asset_seconds=budget)
+                    self.assertEqual(caught.exception.diagnostics["received_bytes"], 10000)
+                    self.assertEqual(caught.exception.diagnostics["written_bytes"], 9999)
+                    self.assertEqual(self.response.read1.call_count, 2)
+                self.connection.close.assert_called_once()
 
     def test_progress_safe_and_periodic(self):
         clock = [0]
