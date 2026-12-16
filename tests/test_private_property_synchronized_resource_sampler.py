@@ -22,7 +22,7 @@ class SynchronizedSamplerTests(unittest.TestCase):
                         sample(2000, 900, 100, 600),
                         sample(3000, 400, 400, 900)]
         result = validate_samples(observations, expected_identities=((31, 1), (32, 2)))
-        self.assertEqual(result["max_observed_combined_rss_bytes"], 900)
+        self.assertEqual(result["max_observed_combined_rss_bytes"], 1000)
         self.assertEqual(result["max_observed_allocated_file_bytes"], 900)
         self.assertNotEqual(result["max_observed_combined_rss_bytes"], 1700)
         self.assertEqual(result["sample_count"], 3)
