@@ -10,6 +10,7 @@ import http.client
 import json
 import os
 import re
+import socket
 import ssl
 import sys
 import time
@@ -26,6 +27,14 @@ PRODUCT = "Topografi 50 Nedladdning, vektor"
 
 class ProbeError(ValueError):
     """Fixed diagnostic only; never includes untrusted value or URL."""
+
+
+class RetryableTransportError(ProbeError):
+    """Known transient transport failure; the public probe reason stays fixed."""
+
+    def __init__(self, kind):
+        super().__init__("transport_failed")
+        self.kind = kind
 
 
 def _unique(items):
@@ -123,6 +132,15 @@ def _get_json(order_id, suffix, auth):
         return _parse(chunks)
     except ProbeError:
         raise
+    except TimeoutError:
+        raise RetryableTransportError("socket_timeout") from None
+    except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError,
+            ConnectionRefusedError, http.client.RemoteDisconnected):
+        raise RetryableTransportError("connection_failure") from None
+    except socket.gaierror as exc:
+        if exc.errno == socket.EAI_AGAIN:
+            raise RetryableTransportError("temporary_dns") from None
+        raise ProbeError("transport_failed") from None
     except (OSError, ValueError, UnicodeError, http.client.HTTPException):
         raise ProbeError("transport_failed") from None
     finally:

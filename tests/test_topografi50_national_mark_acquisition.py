@@ -60,7 +60,8 @@ class AcquisitionTests(unittest.TestCase):
         self.size.start()
         self.addCleanup(self.size.stop)
 
-    def simulate(self, answers, *, fail_asset=False, free=True, extended=False, slow=False):
+    def simulate(self, answers, *, fail_asset=False, free=True, extended=False, slow=False,
+                 recovery=False):
         def download(oid, path, auth, output, *, asset_seconds):
             self.assertEqual(asset_seconds, mark.SLOW_TRANSFER_ASSET_SECONDS if slow else
                              mark.EXTENDED_ASSET_SECONDS if extended else mark.ASSET_SECONDS)
@@ -69,18 +70,27 @@ class AcquisitionTests(unittest.TestCase):
             if fail_asset:
                 raise mark.Error("asset_truncated")
             return hashlib.sha256(self.body).hexdigest()
+        def sleep_while_owned(seconds):
+            candidates = list(self.root.glob("topo50-mark-*/" + mark.TARGET))
+            self.assertEqual(len(candidates), 1)
+            self.assertEqual(candidates[0].read_bytes(), self.body)
         with patch.object(probe, "_get_json", side_effect=answers) as get, \
+                patch.object(mark.time, "sleep", side_effect=sleep_while_owned) as sleep, \
+                redirect_stdout(io.StringIO()) as output, \
                 patch.object(mark, "_stream_asset", side_effect=download) as stream, \
                 patch.object(mark, "_free", return_value=8*1024**3,
                              side_effect=None if free else mark.Error("insufficient_temporary_disk")):
             try:
                 result = mark.acquire(ORDER, USER, PASSWORD, self.root,
                                       confirmed=True, budget_confirmed=True, extended_budget_confirmed=extended,
-                                      slow_transfer_budget_confirmed=slow)
+                                      slow_transfer_budget_confirmed=slow,
+                                      post_metadata_recovery_confirmed=recovery)
             finally:
                 self.assertEqual(list(self.root.iterdir()), [])
                 self.get_calls = get.call_args_list
                 self.asset_calls = stream.call_count
+                self.sleep_calls = [c.args[0] for c in sleep.call_args_list]
+                self.progress_output = output.getvalue()
             return result
 
     def test_exact_single_asset_and_seven_metadata_calls_cleanup(self):
@@ -89,6 +99,8 @@ class AcquisitionTests(unittest.TestCase):
         self.assertEqual([x.args[1] for x in self.get_calls],
                          [probe.SUFFIXES[i] for i in (0, 1, 2, 1, 1, 2, 1)])
         self.assertEqual(out["metadata_get_count"], 7)
+        self.assertFalse(out["post_metadata_recovery_authorized"])
+        self.assertEqual(out["post_metadata_rounds"], 1)
         self.assertEqual(out["asset_budget_seconds"], 600)
         self.assertEqual(out["sha256"], hashlib.sha256(self.body).hexdigest())
         self.assertEqual(out["gpkg_filename_candidates"], 1)
@@ -154,26 +166,125 @@ class AcquisitionTests(unittest.TestCase):
             get.assert_not_called()
             asset.assert_not_called()
 
+    def test_post_recovery_requires_slow_and_original_exact_booleans(self):
+        with patch.object(probe, "_get_json") as get, patch.object(mark, "_stream_asset") as asset:
+            for c, b, extended, slow, recovery in (
+                    (False, True, False, True, True), (True, False, False, True, True),
+                    (True, True, True, False, True), (True, True, False, False, True),
+                    (True, True, False, True, 1), (True, True, False, True, "true")):
+                with self.assertRaisesRegex(mark.Error, "^confirmation_required$"):
+                    mark.acquire(ORDER, USER, PASSWORD, self.root,
+                                 confirmed=c, budget_confirmed=b,
+                                 extended_budget_confirmed=extended,
+                                 slow_transfer_budget_confirmed=slow,
+                                 post_metadata_recovery_confirmed=recovery)
+            get.assert_not_called()
+            asset.assert_not_called()
+
+    def test_post_recovery_restarts_whole_sandwich_keeps_one_asset(self):
+        initial = replies(len(self.body))
+        for offset in range(3):
+            with self.subTest(offset=offset):
+                failure = probe.RetryableTransportError("socket_timeout")
+                answers = initial[:4+offset] + [failure] + initial[4:]
+                out = self.simulate(answers, slow=True, recovery=True)
+                self.assertEqual(out["metadata_get_count"], 8+offset)
+                self.assertEqual(out["post_metadata_rounds"], 2)
+                self.assertTrue(out["post_metadata_recovery_authorized"])
+                self.assertEqual(self.asset_calls, 1)
+                self.assertEqual(self.sleep_calls, [15])
+                self.assertEqual([x.args[1] for x in self.get_calls[-3:]],
+                                 [probe.SUFFIXES[i] for i in (1, 2, 1)])
+                self.assertEqual(out["sha256"], hashlib.sha256(self.body).hexdigest())
+                self.assertTrue(out["temporary_cleanup_complete"])
+                for private in (ORDER, USER, PASSWORD, STAMP, PATH):
+                    self.assertNotIn(private, self.progress_output)
+                retry = next(row for row in map(json.loads, self.progress_output.splitlines())
+                             if row["status"] == "post_metadata_retry")
+                self.assertEqual(retry["metadata_phase"],
+                                 ("post_delivery_first", "post_listing", "post_delivery_second")[offset])
+
+    def test_recovery_max_thirteen_gets_and_exhaustion(self):
+        original = replies(len(self.body))
+        bad_round = original[4:6] + [probe.RetryableTransportError("connection_failure")]
+        for final in (original[4:], bad_round):
+            answers = original[:4] + bad_round + bad_round + final
+            if final is bad_round:
+                with self.assertRaisesRegex(mark.MetadataFailure, "^transport_failed$") as caught:
+                    self.simulate(answers, slow=True, recovery=True)
+                self.assertEqual(caught.exception.diagnostics["metadata_get_count"], 13)
+                self.assertEqual(caught.exception.diagnostics["metadata_phase"], "post_delivery_second")
+            else:
+                out = self.simulate(answers, slow=True, recovery=True)
+                self.assertEqual(out["metadata_get_count"], 13)
+                self.assertEqual(out["post_metadata_rounds"], 3)
+            self.assertEqual(self.asset_calls, 1)
+            self.assertEqual(len(self.get_calls), 13)
+            self.assertEqual(self.sleep_calls, [15, 45])
+
+    def test_no_retry_pre_asset_asset_or_unclassified_and_policy_errors(self):
+        original = replies(len(self.body))
+        transient = probe.RetryableTransportError("connection_failure")
+        with self.assertRaises(mark.MetadataFailure):
+            self.simulate([transient], slow=True, recovery=True)
+        self.assertEqual(self.asset_calls, 0)
+        self.assertEqual(self.sleep_calls, [])
+        with self.assertRaisesRegex(mark.Error, "^asset_truncated$"):
+            self.simulate(original, slow=True, recovery=True, fail_asset=True)
+        self.assertEqual(self.asset_calls, 1)
+        self.assertEqual(self.sleep_calls, [])
+        for failure, recovery in [(transient, False)] + [
+                (probe.ProbeError(reason), True) for reason in
+                ("transport_failed", "http_403", "http_429", "redirect_denied",
+                 "invalid_json", "metadata_length_mismatch")]:
+            with self.assertRaises(mark.MetadataFailure):
+                self.simulate(original[:4] + [failure], slow=True, recovery=recovery)
+            self.assertEqual(self.asset_calls, 1)
+            self.assertEqual(len(self.get_calls), 5)
+            self.assertEqual(self.sleep_calls, [])
+
+    def test_recovery_does_not_override_delivery_mismatch(self):
+        original = replies(len(self.body))
+        transient = probe.ProbeError("metadata_timeout")
+        for changed in (delivery("changed"),):
+            with self.assertRaisesRegex(mark.Error, "^delivery_changed_after_asset$"):
+                self.simulate(original[:4] + [transient, changed], slow=True, recovery=True)
+            self.assertEqual(self.sleep_calls, [15])
+            self.assertEqual(self.asset_calls, 1)
+            self.assertEqual(len(self.get_calls), 6)
+        with self.assertRaisesRegex(mark.Error, "^delivery_or_listing_changed_after_asset$"):
+            self.simulate(original[:5] + [listing(len(self.body), updated="changed")],
+                          slow=True, recovery=True)
+        self.assertEqual(self.sleep_calls, [])
+        # Cooperative metadata deadline has a bounded recovery path too.
+        out = self.simulate(original[:4] + [transient] + original[4:], slow=True, recovery=True)
+        self.assertEqual(out["metadata_get_count"], 8)
+
     def test_cli_exact_confirmations_and_safe_failure_output(self):
         standard = ["--confirm-national-mark-download", "--confirm-ephemeral-budget"]
         extra = "--confirm-extended-asset-budget"
         slow = "--confirm-slow-transfer-budget"
+        recover = "--confirm-post-download-metadata-recovery"
         for args in ([], [extra], standard[:1] + [extra], standard + [extra, extra],
                      [slow], standard[:1] + [slow], standard + [slow, slow],
-                     standard + [extra, slow], standard + [slow, extra]):
+                     standard + [extra, slow], standard + [slow, extra],
+                     standard + [recover], standard + [extra, recover],
+                     standard + [slow, recover, recover]):
             with patch.object(mark.sys, "argv", ["script"] + args), \
                     patch.object(mark, "acquire") as acquire, redirect_stdout(io.StringIO()):
                 self.assertEqual(mark.main(), 2)
                 acquire.assert_not_called()
-        for args, extended, long in ((standard, False, False),
-                                     (standard + [extra], True, False),
-                                     (standard + [slow], False, True)):
+        for args, extended, long, recovery in ((standard, False, False, False),
+                                     (standard + [extra], True, False, False),
+                                     (standard + [slow], False, True, False),
+                                     (standard + [slow, recover], False, True, True)):
             with patch.object(mark.sys, "argv", ["script"] + args), \
                     patch.object(mark, "acquire", return_value={"status": "synthetic"}) as acquire, \
                     redirect_stdout(io.StringIO()):
                 self.assertEqual(mark.main(), 0)
                 self.assertIs(acquire.call_args.kwargs["extended_budget_confirmed"], extended)
                 self.assertIs(acquire.call_args.kwargs["slow_transfer_budget_confirmed"], long)
+                self.assertIs(acquire.call_args.kwargs["post_metadata_recovery_confirmed"], recovery)
         diagnostic = {"asset_phase": "body", "received_bytes": 17,
                       "written_bytes": 16, "asset_elapsed_seconds": 600.1,
                       "expected_bytes": 20, "asset_budget_seconds": 600}
