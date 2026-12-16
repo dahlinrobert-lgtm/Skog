@@ -97,7 +97,6 @@ def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, stop_sampl
         if store.current()["manifest"]["version_id"] != "v2":
             raise AssertionError("complete generation not activated")
         observe("builder_activated")
-        stop_sampling.set()  # Complete normal sampling before builder exits.
         return {"observations": observations, "environment": environment(root),
                 "builder_process": True}
     finally:
@@ -244,6 +243,7 @@ def run(rows):
                         completed.put("error")
                         stop_sampling.set()
                         raise
+                    stop_sampling.set()
                     sampler.result(timeout=60)
                 if (builder_report["observations"][0]["process_pid"] ==
                         result["observations"][0]["process_pid"]):
