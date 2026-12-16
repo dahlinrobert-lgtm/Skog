@@ -9094,6 +9094,10 @@ Local 19/20 tests passed on each Python environment, one mandatory hosted OpenPG
 
 Control implementation: [PR #265](https://github.com/dahlinrobert-lgtm/skog-infrastructure-control/pull/265) (open, CI pending at staging). Source status and data overview unchanged; no source/data architecture change.
 
+### Property isolated builder 200k main run verified; synchronized sampler next (2026-12-16)
+
+[Run #49890967351](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49890967351), job 153751574395, main-only manual synthetic consent, success. Raw 200k JSON and 6/6 existing regressions inspected. Builder and serving are distinct PIDs 2510/2513; four signed readers are in **one serving process**. Process-local cumulative VmHWM: builder 1359.0 MiB, serving 569.5 MiB; final VmRSS 893.7/271.1 MiB. Staged overlap root census 1,250,306,429 logical and 1,250,361,344 allocated file bytes (includes v1, v2 and four custody copies); originals preserved, old signed pins denied 4/4 after transition, private workspace cleaned, incomplete/faulted activation rejected. Neither cumulative VmHWM peaks nor phase-labeled RSS samples establish simultaneous RAM; host cgroup memory.current explicitly un-attributed; disk checkpoints not continuous peaks. Detailed byte and CPU evidence, caveats and next gates: [isolated resource record](PRIVATE_PROPERTY_ISOLATED_GENERATION_RESOURCE_20261216.md). Next **bounded synthetic synchronized sampler** for both processes, PID exit/failure and disk peaks, 200-row CI first, then separately owner-gated 200k repetition. No Azure instance sizing, architecture migration, external data, rights or production changes. Source status/data overview unaffected.
+
 
 ## Main signed archive evidence #4 and strict synthetic X.509 root context (2026-12-16)
 
