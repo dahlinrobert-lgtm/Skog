@@ -36,6 +36,6 @@ jobs:
           python -m pip install --no-index --find-links wheels --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt
       - run: python -m pip check
       - name: Verify 200-row separate process and existing gates
-        run: python -m unittest -v tests.test_private_property_isolated_generation_resource tests.test_private_property_distinct_snapshot_lifecycle
+        run: python -m unittest -v tests.test_private_property_synchronized_resource_sampler tests.test_private_property_isolated_generation_resource tests.test_private_property_distinct_snapshot_lifecycle
       - name: Owner-confirmed 200k separate generation overlap
         run: python -m scripts.private_property_isolated_generation_resource --rows 200000
