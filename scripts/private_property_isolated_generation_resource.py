@@ -8,6 +8,7 @@ import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from time import perf_counter
+from queue import Empty
 from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -25,6 +26,9 @@ from scripts.private_property_shared_reader_resource import (
     build, checkpoint, disk_tree, environment, fresh,
 )
 from scripts.private_property_sqlite_selective_probe import create_projection
+from scripts.private_property_synchronized_resource_sampler import (
+    proc_identity, monitor, IncompleteSampling,
+)
 from scripts.private_property_streaming_probe import freeze, search
 from scripts.private_property_versioned_index import SyntheticIndexStore
 from tests.test_private_property_reference_catalog import query
@@ -35,7 +39,7 @@ PHASES = ("old_admitted", "builder_staged", "after_activation",
           "new_closed", "temporary_cleaned")
 
 
-def isolated_builder(root, rows, admitted, ready, proceed):
+def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, stop_sampling):
     """Build and stage distinct v2 while v1 is current; activate only on signal."""
     root = Path(root)
     work = root / "builder-work"
@@ -51,6 +55,7 @@ def isolated_builder(root, rows, admitted, ready, proceed):
     try:
         if admitted.get(timeout=900) != "server_admitted":
             raise AssertionError("signed serving was not admitted before building")
+        pid_queue.put(("builder", proc_identity(os.getpid())))
         observe("builder_start")
         packages = new_packages(rows)
         release, inventory = next_release(work, packages)
@@ -100,7 +105,7 @@ def isolated_builder(root, rows, admitted, ready, proceed):
         shutil.rmtree(work)
 
 
-def serving(root, work, built, admitted, ready, proceed, completed):
+def serving(root, work, built, admitted, ready, proceed, completed, pid_queue):
     """Separate process: four signed old readers and measured staged overlap."""
     root, work = Path(root), Path(work)
     store = SyntheticIndexStore(root / "index")
@@ -139,6 +144,7 @@ def serving(root, work, built, admitted, ready, proceed, completed):
         observe("old_admitted")
         if samples[-1]["custody"]["files"] != READERS:
             raise AssertionError("four private old copies required")
+        pid_queue.put(("serving", proc_identity(os.getpid())))
         admitted.put("server_admitted")
         baseline = (store.root / "active.json").read_bytes()
         if ready.get(timeout=900) != "ready":
@@ -223,21 +229,34 @@ def run(rows):
             context = multiprocessing.get_context("spawn")
             with context.Manager() as manager:
                 admitted, ready, proceed, completed = (manager.Queue() for _ in range(4))
-                with ProcessPoolExecutor(max_workers=2, mp_context=context) as pool:
-                    builder = pool.submit(isolated_builder, root, rows, admitted, ready, proceed)
-                    server = pool.submit(serving, root, trial, built, admitted, ready, proceed, completed)
+                pids, monitor_results = manager.Queue(), manager.Queue()
+                stop_sampling = manager.Event()
+                with ProcessPoolExecutor(max_workers=3, mp_context=context) as pool:
+                    sampler = pool.submit(monitor, root, pids, stop_sampling, monitor_results)
+                    builder = pool.submit(isolated_builder, root, rows, admitted, ready, proceed, pids, stop_sampling)
+                    server = pool.submit(serving, root, trial, built, admitted, ready, proceed, completed, pids)
                     try:
                         builder_report = builder.result(timeout=900)
+                        completed.put("complete")
+                        result = server.result(timeout=900)
                     except BaseException:
                         completed.put("error")
+                        stop_sampling.set()
                         raise
-                    else:
-                        completed.put("complete")
-                    result = server.result(timeout=900)
+                    stop_sampling.set()
+                    sampler.result(timeout=60)
                 if (builder_report["observations"][0]["process_pid"] ==
                         result["observations"][0]["process_pid"]):
                     raise AssertionError("builder and serving share process identity")
+                try:
+                    synchronized = monitor_results.get(timeout=10)
+                except Empty as error:
+                    raise IncompleteSampling("sampler result absent") from error
+                if not synchronized.get("ok"):
+                    raise IncompleteSampling(
+                        "synchronized evidence rejected: " + str(synchronized.get("error")))
                 report = {"builder": builder_report, "serving": result,
+                          "synchronized": synchronized["result"],
                           "distinct_process_measurements": True}
             print("ISOLATED_GENERATION " + json.dumps(report, sort_keys=True), flush=True)
         if Path(trial).exists() or (root / "builder-work").exists():
@@ -245,6 +264,9 @@ def run(rows):
     if root.exists():
         raise AssertionError("source fixture not cleaned")
     summary = {"rows": rows, "readers": READERS, "builder_isolated": True,
+               "synchronized_sample_count": report["synchronized"]["sample_count"],
+               "max_sampled_combined_rss_bytes": report["synchronized"]["max_observed_combined_rss_bytes"],
+               "max_sampled_allocated_file_bytes": report["synchronized"]["max_observed_allocated_file_bytes"],
                "old_denials": report["serving"]["post_switch_old_denials"],
                "distinct": report["serving"]["old_sha256"] != report["serving"]["new_sha256"],
                "workspace_cleaned": True,
