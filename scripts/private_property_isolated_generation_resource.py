@@ -35,7 +35,7 @@ PHASES = ("old_admitted", "builder_staged", "after_activation",
           "new_closed", "temporary_cleaned")
 
 
-def isolated_builder(root, rows, ready, proceed):
+def isolated_builder(root, rows, admitted, ready, proceed):
     """Build and stage distinct v2 while v1 is current; activate only on signal."""
     root = Path(root)
     work = root / "builder-work"
@@ -49,7 +49,7 @@ def isolated_builder(root, rows, ready, proceed):
         sample["process_pid"] = os.getpid()
         observations.append(sample)
     try:
-        if ready.get(timeout=900) != "server_admitted":
+        if admitted.get(timeout=900) != "server_admitted":
             raise AssertionError("signed serving was not admitted before building")
         observe("builder_start")
         packages = new_packages(rows)
@@ -100,7 +100,7 @@ def isolated_builder(root, rows, ready, proceed):
         shutil.rmtree(work)
 
 
-def serving(root, work, built, ready, proceed, completed):
+def serving(root, work, built, admitted, ready, proceed, completed):
     """Separate process: four signed old readers and measured staged overlap."""
     root, work = Path(root), Path(work)
     store = SyntheticIndexStore(root / "index")
@@ -139,7 +139,7 @@ def serving(root, work, built, ready, proceed, completed):
         observe("old_admitted")
         if samples[-1]["custody"]["files"] != READERS:
             raise AssertionError("four private old copies required")
-        ready.put("server_admitted")
+        admitted.put("server_admitted")
         baseline = (store.root / "active.json").read_bytes()
         if ready.get(timeout=900) != "ready":
             raise AssertionError("builder did not stage")
@@ -222,10 +222,10 @@ def run(rows):
         with tempfile.TemporaryDirectory(dir=root, prefix="trial-") as trial:
             context = multiprocessing.get_context("spawn")
             with context.Manager() as manager:
-                ready, proceed, completed = manager.Queue(), manager.Queue(), manager.Queue()
+                admitted, ready, proceed, completed = (manager.Queue() for _ in range(4))
                 with ProcessPoolExecutor(max_workers=2, mp_context=context) as pool:
-                    builder = pool.submit(isolated_builder, root, rows, ready, proceed)
-                    server = pool.submit(serving, root, trial, built, ready, proceed, completed)
+                    builder = pool.submit(isolated_builder, root, rows, admitted, ready, proceed)
+                    server = pool.submit(serving, root, trial, built, admitted, ready, proceed, completed)
                     try:
                         builder_report = builder.result(timeout=900)
                     except BaseException:
