@@ -134,9 +134,13 @@ def trial(store, pin, cases, expected, count, path, observe=None):
         for reader in readers:
             if reader.search(cases[0], authorized=True) != blocked():
                 raise AssertionError("old reader after ordinary rotation")
+        if observe is not None:
+            observe("after_old_denied")
         fresh = issue(pin, 3, private_key=new)
         if make_reader(fresh, new_pub, 3).search(cases[0], authorized=True) != blocked():
             raise AssertionError("generation not yet admitted")
+        if observe is not None:
+            observe("before_replacement_admission")
         accept(path, fresh, trusted_key=new_pub, expected_generation=3)
         replacement = make_reader(fresh, new_pub, 3)
         for case, reference in zip(cases, expected):

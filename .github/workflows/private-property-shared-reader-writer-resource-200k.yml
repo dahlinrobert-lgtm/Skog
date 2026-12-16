@@ -1,16 +1,16 @@
-name: Private property 200k finite signed writer resource lifecycle
+name: Private property 200k synthetic shared-reader writer resource lifecycle
 on:
   workflow_dispatch:
     inputs:
       confirm_synthetic:
-        description: Confirm 200,000 generated rows and finite ordinary signed read/write resource observations only
+        description: Confirm 200,000 generated rows and finite ordinary read/write resource lifecycle only
         required: true
         default: false
         type: boolean
 permissions:
   contents: read
 jobs:
-  resource:
+  compare:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -36,5 +36,5 @@ jobs:
           python -m pip install --no-index --find-links wheels --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt
       - run: python -m pip check
       - run: python -m unittest -v tests.test_private_property_shared_reader_writer_resource
-      - name: Finite signed 200k writer and reader resource lifecycle
+      - name: Bounded 200k generated-row ordinary writer resource lifecycle
         run: python -m scripts.private_property_shared_reader_writer_resource --rows 200000

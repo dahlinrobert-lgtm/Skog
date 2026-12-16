@@ -12,7 +12,7 @@ from pathlib import Path
 from time import perf_counter
 
 from scripts.private_property_shared_reader_resource import (
-    checkpoint, environment, disk_tree, file_usage, fresh, build,
+    checkpoint, environment, file_usage, fresh, build,
 )
 from scripts.private_property_shared_reader_writer_scale import (
     plan as writer_plan, trial as writer_trial,
@@ -21,13 +21,29 @@ from scripts.private_property_versioned_index import SyntheticIndexStore
 
 SUPPORTED_ROWS = (200, 200000)
 PHASES = ("start", "before_admission", "after_admission",
-          "after_rotation_wave", "after_next_generation", "after_cleanup")
+          "after_rotation_wave", "after_old_denied", "before_replacement_admission",
+          "after_next_generation", "after_cleanup")
 
 
 def plan(rows):
     if type(rows) is not int or rows not in SUPPORTED_ROWS:
         raise ValueError("supported synthetic writer lifecycle sizes")
     return writer_plan(rows)
+
+
+def validate_custody(observations, count, projection_bytes):
+    if tuple(row["phase"] for row in observations) != PHASES:
+        raise AssertionError("incomplete normal writer lifecycle checkpoints")
+    # Each admitted reader holds one private projection. A normally denied
+    # reader closes its copy; the next generation uses the same source fixture.
+    bounds = (0, 0, count, None, 0, 0, 1, 0)
+    for row, expected in zip(observations, bounds):
+        usage = row["custody"]
+        copies = usage["files"]
+        if (not 0 <= copies <= count or
+                (expected is not None and copies != expected) or
+                usage["logical_bytes"] != copies * projection_bytes):
+            raise AssertionError("unexpected private projection census")
 
 
 def serve(root, work, built, count):
@@ -50,21 +66,10 @@ def serve(root, work, built, count):
         report = writer_trial(SyntheticIndexStore(source), built["pin"],
                               built["cases"], built["expected"], count, ledger,
                               observe=observe)
-        if tuple(row["phase"] for row in observations) != PHASES:
-            raise AssertionError("incomplete normal writer lifecycle checkpoints")
-        admission = observations[2]["custody"]
-        expected_bytes = built["projection_bytes"] * count
-        if admission["files"] != count or admission["logical_bytes"] != expected_bytes:
-            raise AssertionError("signed original reader custody census")
-        # New-generation validation adds private copies, which must be
-        # accounted for separately from the original reader admission.
-        after_rotation = observations[3]["custody"]
-        after_next = observations[4]["custody"]
-        if after_rotation != admission:
-            raise AssertionError("unexpected original reader custody mutation")
-        if after_next["files"] != count + 2 or after_next["logical_bytes"] != expected_bytes + 2 * built["projection_bytes"]:
-            raise AssertionError("signed replacement reader custody census")
-        if observations[-1]["custody"]["files"] or list(private.iterdir()):
+        validate_custody(observations, count, built["projection_bytes"])
+        if observations[3]["custody"]["files"] != count - report["denied"]:
+            raise AssertionError("ordinary denied-reader copy accounting")
+        if list(private.iterdir()):
             raise AssertionError("private custody leaked after ordinary close")
         if any(c["source"] != observations[0]["source"] for c in observations):
             raise AssertionError("source index census mutated")
@@ -72,7 +77,7 @@ def serve(root, work, built, count):
                 report["post_commit_old_denied"] == count and
                 report["next_generation_matched"] == len(built["cases"])):
             raise AssertionError("signed writer outcome incomplete")
-        if ledger.exists() is False or observations[-1]["ledger"]["present"] is False:
+        if not ledger.exists() or not observations[-1]["ledger"]["present"]:
             raise AssertionError("committed ledger missing after cleanup")
         private.rmdir()
         return dict(**report, environment=environment(root), checkpoints=observations)
