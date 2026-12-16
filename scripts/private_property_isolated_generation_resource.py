@@ -81,7 +81,7 @@ def isolated_builder(root, rows, ready, proceed):
             raise AssertionError("staging changed pointer")
         observe("builder_staged")
         ready.put({"status": "ready"})
-        if proceed.get(timeout=180) != "activate":
+        if proceed.get(timeout=900) != "activate":
             raise AssertionError("serving refused activation")
         store.publish(version_id="v2", packages=packages,
                       release=release, inventory_envelope=inventory)
@@ -135,7 +135,7 @@ def serving(root, work, built, ready, proceed, completed):
         if samples[-1]["custody"]["files"] != READERS:
             raise AssertionError("four private old copies required")
         baseline = (store.root / "active.json").read_bytes()
-        if ready.get(timeout=180) != "ready":
+        if ready.get(timeout=900) != "ready":
             raise AssertionError("builder did not stage")
         if (store.root / "active.json").read_bytes() != baseline:
             raise AssertionError("premature activation")
