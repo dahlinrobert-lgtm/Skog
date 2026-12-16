@@ -1,0 +1,39 @@
+name: Private property isolated generation 200-row regression
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_isolated_generation_resource.py'
+      - 'scripts/private_property_distinct_snapshot_lifecycle.py'
+      - 'tests/test_private_property_isolated_generation_resource.py'
+      - 'tests/test_private_property_distinct_snapshot_lifecycle.py'
+      - '.github/workflows/private-property-isolated-generation-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/private_property_isolated_generation_resource.py'
+      - 'scripts/private_property_distinct_snapshot_lifecycle.py'
+      - 'tests/test_private_property_isolated_generation_resource.py'
+      - 'tests/test_private_property_distinct_snapshot_lifecycle.py'
+      - '.github/workflows/private-property-isolated-generation-ci.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-small:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit frozen crypto lock
+        run: python scripts/audit_private_property_crypto_lock.py
+      - name: Download frozen binary wheels
+        run: python -m pip download --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt --dest wheels
+      - name: Install frozen dependencies without network
+        run: python -m pip install --no-index --find-links wheels --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt
+      - run: python -m pip check
+      - name: Run existing and isolated 200-row synthetic regressions
+        run: python -m unittest -v tests.test_private_property_isolated_generation_resource tests.test_private_property_distinct_snapshot_lifecycle
