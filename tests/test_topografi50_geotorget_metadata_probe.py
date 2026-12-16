@@ -205,6 +205,26 @@ class HTTPTests(unittest.TestCase):
             with self.assertRaisesRegex(probe.ProbeError, "^invalid_json$"):
                 self.request(self.response(body=raw))
 
+    def test_retryable_transport_types_are_classified_without_details(self):
+        for exc, kind in ((TimeoutError("secret URL"), "socket_timeout"),
+                          (ConnectionResetError("secret URL"), "connection_failure"),
+                          (probe.http.client.RemoteDisconnected("secret URL"), "connection_failure"),
+                          (probe.socket.gaierror(probe.socket.EAI_AGAIN, "secret URL"), "temporary_dns")):
+            with patch.object(probe.http.client, "HTTPSConnection", side_effect=exc):
+                with self.assertRaisesRegex(probe.RetryableTransportError, "^transport_failed$") as caught:
+                    probe._get_json(ORDER, "", "Basic synthetic")
+                self.assertEqual(caught.exception.kind, kind)
+                self.assertNotIn("secret", str(caught.exception))
+
+    def test_tls_and_other_transport_errors_are_not_retryable(self):
+        for exc in (probe.ssl.SSLCertVerificationError("secret URL"),
+                    probe.socket.gaierror(probe.socket.EAI_NONAME, "secret URL"),
+                    probe.http.client.BadStatusLine("secret URL"), OSError("secret URL")):
+            with patch.object(probe.http.client, "HTTPSConnection", side_effect=exc):
+                with self.assertRaisesRegex(probe.ProbeError, "^transport_failed$") as caught:
+                    probe._get_json(ORDER, "", "Basic synthetic")
+                self.assertNotIsInstance(caught.exception, probe.RetryableTransportError)
+
     def test_transport_failure_sanitized(self):
         with patch.object(probe.http.client, "HTTPSConnection", side_effect=OSError("private URL")):
             with self.assertRaisesRegex(probe.ProbeError, "^transport_failed$"):

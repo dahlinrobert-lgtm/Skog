@@ -22,6 +22,11 @@ on:
         type: boolean
         required: true
         default: false
+      confirm_post_download_metadata_recovery:
+        description: "Optional with 180 minute mode: up to two restarts of post-download metadata checks only; never retry the ZIP"
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -50,9 +55,10 @@ jobs:
         env:
           EXTENDED_ASSET_BUDGET: ${{ inputs.confirm_extended_asset_budget }}
           SLOW_TRANSFER_BUDGET: ${{ inputs.confirm_slow_transfer_budget }}
+          POST_METADATA_RECOVERY: ${{ inputs.confirm_post_download_metadata_recovery }}
         run: |
-          case "$EXTENDED_ASSET_BUDGET:$SLOW_TRANSFER_BUDGET" in
-            false:false|true:false|false:true) ;;
+          case "$EXTENDED_ASSET_BUDGET:$SLOW_TRANSFER_BUDGET:$POST_METADATA_RECOVERY" in
+            false:false:false|true:false:false|false:true:false|false:true:true) ;;
             *) echo "Invalid or conflicting time-budget approvals"; exit 2 ;;
           esac
       - name: Single bounded ephemeral mark inventory
@@ -62,12 +68,14 @@ jobs:
           GEOTORGET_ORDER_ID: ${{ secrets.TOPOGRAFI_50_GEODATATORGET_ORDERID }}
           EXTENDED_ASSET_BUDGET: ${{ inputs.confirm_extended_asset_budget }}
           SLOW_TRANSFER_BUDGET: ${{ inputs.confirm_slow_transfer_budget }}
+          POST_METADATA_RECOVERY: ${{ inputs.confirm_post_download_metadata_recovery }}
         run: |
           args=(--confirm-national-mark-download --confirm-ephemeral-budget)
-          case "$EXTENDED_ASSET_BUDGET:$SLOW_TRANSFER_BUDGET" in
-            true:false) args+=(--confirm-extended-asset-budget) ;;
-            false:true) args+=(--confirm-slow-transfer-budget) ;;
-            false:false) ;;
+          case "$EXTENDED_ASSET_BUDGET:$SLOW_TRANSFER_BUDGET:$POST_METADATA_RECOVERY" in
+            true:false:false) args+=(--confirm-extended-asset-budget) ;;
+            false:true:false) args+=(--confirm-slow-transfer-budget) ;;
+            false:true:true) args+=(--confirm-slow-transfer-budget --confirm-post-download-metadata-recovery) ;;
+            false:false:false) ;;
             *) exit 2 ;;
           esac
           python -m scripts.topografi50_national_mark_acquisition "${args[@]}"

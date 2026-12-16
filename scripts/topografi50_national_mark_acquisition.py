@@ -1,6 +1,7 @@
 """One explicitly authorized national mark archive; temporary custody only.
 
-No POST, redirects, retries, other assets, extraction, geometry, or persistence.
+No POST, redirects, asset retries, other assets, extraction, geometry, or persistence.
+Optional bounded recovery is limited to the post-download metadata sandwich.
 The observed latest-delivery sandwich is not an immutable supplier version pin.
 """
 from __future__ import annotations
@@ -33,6 +34,7 @@ CHUNK = 1024**2
 ASSET_SECONDS = 600
 EXTENDED_ASSET_SECONDS = 1800
 SLOW_TRANSFER_ASSET_SECONDS = 10800
+POST_METADATA_BACKOFF = (15, 45)
 PROGRESS_SECONDS = 60
 PROGRESS_BYTES = 256 * 1024**2
 SOCKET_SECONDS = 20
@@ -278,12 +280,24 @@ def _zip_inventory(path):
             "zip_crc_verified": False, "geopackage_contents_verified": False}
 
 
+class MetadataFailure(Error):
+    """Fixed metadata stage and counts, including whether the asset completed."""
+
+    def __init__(self, reason, diagnostics, retryable=False):
+        super().__init__(reason)
+        self.diagnostics = diagnostics
+        self.retryable = retryable
+
+
 def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_confirmed=False,
-            extended_budget_confirmed=False, slow_transfer_budget_confirmed=False):
+            extended_budget_confirmed=False, slow_transfer_budget_confirmed=False,
+            post_metadata_recovery_confirmed=False):
     if (confirmed is not True or budget_confirmed is not True
             or type(extended_budget_confirmed) is not bool
             or type(slow_transfer_budget_confirmed) is not bool
-            or (extended_budget_confirmed and slow_transfer_budget_confirmed)):
+            or type(post_metadata_recovery_confirmed) is not bool
+            or (extended_budget_confirmed and slow_transfer_budget_confirmed)
+            or (post_metadata_recovery_confirmed and not slow_transfer_budget_confirmed)):
         raise Error("confirmation_required")
     if not probe._valid_order_id(order_id):
         raise Error("invalid_order_id")
@@ -294,25 +308,59 @@ def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_
         folder = Path(tmp)
         preflight_free = _free(folder, max(MIN_FREE, EXPECTED_BYTES + RESERVE))
 
-        def get(suffix):
-            return probe._get_json(order_id, suffix, auth)
-        order = probe._order_summary(get(probe.SUFFIXES[0]), order_id)
+        metadata_get_count = 0
+
+        def get(suffix, phase, post_round=0):
+            nonlocal metadata_get_count
+            metadata_get_count += 1
+            diag = {"metadata_phase": phase, "metadata_get_count": metadata_get_count,
+                    "post_metadata_round": post_round,
+                    "local_asset_stream_complete": post_round > 0}
+            print(json.dumps({"status": "metadata_progress", **diag}, sort_keys=True), flush=True)
+            try:
+                return probe._get_json(order_id, suffix, auth)
+            except Error as exc:
+                retryable = isinstance(exc, probe.RetryableTransportError) or str(exc) == "metadata_timeout"
+                kind = exc.kind if isinstance(exc, probe.RetryableTransportError) else (
+                    "deadline" if str(exc) == "metadata_timeout" else "not_classified")
+                raise MetadataFailure(str(exc), {**diag, "metadata_transport_kind": kind,
+                                      "metadata_retryable": retryable}, retryable) from None
+
+        order = probe._order_summary(get(probe.SUFFIXES[0], "pre_order"), order_id)
         if (order["order_status"] != "AKTIV" or order["subscription"] is not True
                 or not order["declared_epsg3006"]):
             raise Error("order_scope_changed")
-        key = _delivery_key(get(probe.SUFFIXES[1]))
-        asset_path, fingerprint = _candidate(get(probe.SUFFIXES[2]))
-        if _delivery_key(get(probe.SUFFIXES[1])) != key:
+        key = _delivery_key(get(probe.SUFFIXES[1], "pre_delivery_first"))
+        asset_path, fingerprint = _candidate(get(probe.SUFFIXES[2], "pre_listing"))
+        if _delivery_key(get(probe.SUFFIXES[1], "pre_delivery_second")) != key:
             raise Error("delivery_changed_before_asset")
         _free(folder, max(MIN_FREE, EXPECTED_BYTES + RESERVE))
         output = folder / TARGET
         digest = _stream_asset(order_id, asset_path, auth, output, asset_seconds=asset_seconds)
         post_download_free = _free(folder, RESERVE)
-        if _delivery_key(get(probe.SUFFIXES[1])) != key:
-            raise Error("delivery_changed_after_asset")
-        _, after = _candidate(get(probe.SUFFIXES[2]))
-        if after != fingerprint or _delivery_key(get(probe.SUFFIXES[1])) != key:
-            raise Error("delivery_or_listing_changed_after_asset")
+        # No retry of the asset or pre-download requests. If explicitly approved,
+        # repeat the entire post-download sandwich, not just its failing GET.
+        # Any observed identity/size/listing mismatch is terminal, even in a
+        # partially completed round. Do not retry TLS, HTTP or schema errors.
+        backoff = POST_METADATA_BACKOFF if post_metadata_recovery_confirmed else ()
+        for index in range(len(backoff) + 1):
+            post_round = index + 1
+            try:
+                if _delivery_key(get(probe.SUFFIXES[1], "post_delivery_first", post_round)) != key:
+                    raise Error("delivery_changed_after_asset")
+                _, after = _candidate(get(probe.SUFFIXES[2], "post_listing", post_round))
+                if after != fingerprint or _delivery_key(
+                        get(probe.SUFFIXES[1], "post_delivery_second", post_round)) != key:
+                    raise Error("delivery_or_listing_changed_after_asset")
+                break
+            except MetadataFailure as exc:
+                if not exc.retryable or index >= len(backoff):
+                    raise
+                print(json.dumps({"status": "post_metadata_retry",
+                                  "reason": str(exc), **exc.diagnostics,
+                                  "delay_seconds": backoff[index]}, sort_keys=True), flush=True)
+                time.sleep(backoff[index])
+                _free(folder, RESERVE)
         _verify_file(output, digest)
         report = _zip_inventory(output)
         report.update({"status": "temporary_mark_archive_inventory_complete",
@@ -320,7 +368,9 @@ def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_
                        "asset_budget_seconds": asset_seconds,
                        "preflight_free_bytes": preflight_free,
                        "post_download_free_bytes": post_download_free,
-                       "metadata_get_count": 7, "asset_requests": 1,
+                       "metadata_get_count": metadata_get_count, "asset_requests": 1,
+                       "post_metadata_rounds": post_round,
+                       "post_metadata_recovery_authorized": post_metadata_recovery_confirmed,
                        "delivery_observations_equal": True, "same_delivery_pinned": False,
                        "extracted": False, "county_pilot_verified": False})
     report["temporary_cleanup_complete"] = True
@@ -332,7 +382,8 @@ def main():
         required = ["--confirm-national-mark-download", "--confirm-ephemeral-budget"]
         extended = required + ["--confirm-extended-asset-budget"]
         slow = required + ["--confirm-slow-transfer-budget"]
-        if sys.argv[1:] not in (required, extended, slow):
+        recover = slow + ["--confirm-post-download-metadata-recovery"]
+        if sys.argv[1:] not in (required, extended, slow, recover):
             raise Error("confirmation_required")
         report = acquire(os.environ.get("GEOTORGET_ORDER_ID", ""),
                          os.environ.get("GEOTORGET_USERNAME", ""),
@@ -340,9 +391,10 @@ def main():
                          os.environ.get("RUNNER_TEMP") or None,
                          confirmed=True, budget_confirmed=True,
                          extended_budget_confirmed=sys.argv[1:] == extended,
-                         slow_transfer_budget_confirmed=sys.argv[1:] == slow)
+                         slow_transfer_budget_confirmed=sys.argv[1:] in (slow, recover),
+                         post_metadata_recovery_confirmed=sys.argv[1:] == recover)
         print(json.dumps(report, sort_keys=True))
-    except AssetFailure as exc:
+    except (AssetFailure, MetadataFailure) as exc:
         print(json.dumps({"status": "failed_closed", "reason": str(exc), **exc.diagnostics},
                          sort_keys=True), flush=True)
         return 2
