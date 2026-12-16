@@ -48,7 +48,7 @@ def summarize(count, records):
                 per_reader=records)
 
 
-def trial(store, pin, cases, expected, count, path):
+def trial(store, pin, cases, expected, count, path, observe=None):
     old, new, admin = (Ed25519PrivateKey.generate() for _ in range(3))
     old_pub, new_pub, admin_pub = map(public, (old, new, admin))
     identity = "a"*64
@@ -58,6 +58,8 @@ def trial(store, pin, cases, expected, count, path):
     prior = ledger_state(path)
     intent = issue_admin(body(identity, 0, 2, fingerprint(old_pub),
                               fingerprint(new_pub), "rotate"), private_key=admin)
+    if observe is not None:
+        observe("before_admission")
     with ExitStack() as stack:
         def make_reader(envelope, pub, generation):
             reader = SharedLedgerReader(path, store, envelope, trusted_key=pub,
@@ -70,6 +72,8 @@ def trial(store, pin, cases, expected, count, path):
             if (reader.search(cases[0], authorized=False) != blocked() or
                     reader.search(cases[0], authorized=True) != expected[0]):
                 raise AssertionError("initial reader verification")
+        if observe is not None:
+            observe("after_admission")
         ready = Barrier(count, timeout=30)
         start = Barrier(count+1, timeout=90)
         returned = Event()
@@ -121,6 +125,8 @@ def trial(store, pin, cases, expected, count, path):
             record["call_windows_overlap_writer"] = sum(
                 begin < write_end and end > write_begin for begin, end in record.pop("windows"))
         report = summarize(count, records)
+        if observe is not None:
+            observe("after_rotation_wave")
         if ledger_state(path) != [[(identity, 1, fingerprint(admin_pub))],
                                   [(fingerprint(new_pub),)], [(fingerprint(old_pub),)],
                                   [(2,)], prior[4]]:
@@ -128,17 +134,26 @@ def trial(store, pin, cases, expected, count, path):
         for reader in readers:
             if reader.search(cases[0], authorized=True) != blocked():
                 raise AssertionError("old reader after ordinary rotation")
+        if observe is not None:
+            observe("after_old_denied")
         fresh = issue(pin, 3, private_key=new)
         if make_reader(fresh, new_pub, 3).search(cases[0], authorized=True) != blocked():
             raise AssertionError("generation not yet admitted")
+        if observe is not None:
+            observe("before_replacement_admission")
         accept(path, fresh, trusted_key=new_pub, expected_generation=3)
         replacement = make_reader(fresh, new_pub, 3)
         for case, reference in zip(cases, expected):
             if replacement.search(case, authorized=True) != reference:
                 raise AssertionError("replacement reference mismatch")
-        return dict(**report, writer_return_ms=round((write_end-write_begin)*1000, 3),
+        if observe is not None:
+            observe("after_next_generation")
+        result = dict(**report, writer_return_ms=round((write_end-write_begin)*1000, 3),
                     post_commit_old_denied=count, next_generation_matched=len(cases),
                     rotation_completed=True)
+    if observe is not None:
+        observe("after_cleanup")
+    return result
 
 
 def run(rows):

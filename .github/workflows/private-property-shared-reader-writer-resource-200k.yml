@@ -1,0 +1,40 @@
+name: Private property 200k synthetic shared-reader writer resource lifecycle
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_synthetic:
+        description: Confirm 200,000 generated rows and finite ordinary read/write resource lifecycle only
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Require main and explicit synthetic-only confirmation
+        env:
+          SELECTED_REF: ${{ github.ref }}
+          CONFIRMED: ${{ inputs.confirm_synthetic }}
+        run: |
+          test "$SELECTED_REF" = refs/heads/main
+          test "$CONFIRMED" = true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/audit_private_property_crypto_lock.py
+      - name: Download frozen binary wheels
+        run: |
+          python -m pip download --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt --dest wheels
+      - name: Install frozen wheels without network
+        run: |
+          python -m pip install --no-index --find-links wheels --only-binary=:all: --require-hashes -r requirements/private-property-crypto-linux-py312.txt
+      - run: python -m pip check
+      - run: python -m unittest -v tests.test_private_property_shared_reader_writer_resource
+      - name: Bounded 200k generated-row ordinary writer resource lifecycle
+        run: python -m scripts.private_property_shared_reader_writer_resource --rows 200000
