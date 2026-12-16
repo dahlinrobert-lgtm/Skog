@@ -189,5 +189,81 @@ class PartitionTests(unittest.TestCase):
         self.assertEqual(report["status"], "requires_review")
 
 
+@unittest.skipUnless(HAS_GEOS, "Shapely not installed; dedicated CI requires it")
+class FootprintTests(unittest.TestCase):
+    def compare(self, entries, footprint, ref=None):
+        raw = delivery([(code, name, blob(g.wkb)) for code, name, g in entries])
+        return pilot.audit_footprint_fixture(
+            raw, digest(raw), (box(0, 0, 10, 10) if ref is None else ref).wkb,
+            footprint.wkb)
+
+    def test_coastal_footprint_outside_is_not_water(self):
+        report = self.compare([
+            (2631, "Hav", box(-2, 0, 5, 10)),
+            (2645, "Barr- och blandskog", box(5, 0, 10, 10)),
+        ], box(-2, 0, 8, 10))
+        self.assertEqual(report["footprint_m2"], 100)
+        self.assertEqual(report["inside_administrative_m2"], 80)
+        self.assertEqual(report["outside_administrative_m2"], 20)
+        self.assertEqual(report["classified_m2"]["sea"], 50)
+        self.assertEqual(report["classified_m2"]["land"], 30)
+        self.assertEqual(report["uncovered_unknown_m2"], 0)
+        self.assertFalse(report["reference_partition_requires_review"])
+        for flag in ("hypothesis_selected", "real_delivery_verified",
+                     "land_boundary_verified", "pixel_content_verified",
+                     "customer_publication"):
+            self.assertFalse(report[flag])
+
+    def test_disjoint_and_boundary_only_are_not_water(self):
+        entries = [(2631, "Hav", box(0, 0, 10, 10))]
+        for footprint in (box(10, 0, 12, 10), box(20, 0, 22, 10)):
+            with self.subTest(footprint=footprint.bounds):
+                report = self.compare(entries, footprint)
+                self.assertEqual(report["inside_administrative_m2"], 0)
+                self.assertEqual(report["outside_administrative_m2"], 20)
+                self.assertEqual(sum(report["classified_m2"].values()), 0)
+                self.assertEqual(report["uncovered_unknown_m2"], 0)
+
+    def test_unknown_glacier_and_inland_water_are_distinct(self):
+        report = self.compare([
+            (2632, "Sjö", box(0, 0, 2, 10)),
+            (2633, "Vattendragsyta", box(2, 0, 3, 10)),
+            (2634, "Anlagt vatten", box(3, 0, 4, 10)),
+            (2635, "Glaciär", box(4, 0, 5, 10)),
+            (2648, "Ej karterat område", box(5, 0, 7, 10)),
+        ], box(1, 0, 9, 10))
+        self.assertEqual(report["classified_m2"], {
+            "artificial_water": 10, "glacier": 10, "lake": 10,
+            "land": 0, "mapped_unknown": 20, "river": 10, "sea": 0})
+        self.assertEqual(report["uncovered_unknown_m2"], 20)
+        self.assertTrue(report["reference_partition_requires_review"])
+
+    def test_two_hypotheses_remain_unselected(self):
+        entries = [(2640, "Öppen mark", box(0, 0, 5, 10)),
+                   (2631, "Hav", box(5, 0, 10, 10))]
+        land = self.compare(entries, box(0, 0, 5, 10))
+        water = self.compare(entries, box(5, 0, 10, 10))
+        self.assertEqual(land["classified_m2"]["land"], 50)
+        self.assertEqual(water["classified_m2"]["sea"], 50)
+        for report in (land, water):
+            self.assertFalse(report["hypothesis_selected"])
+
+    def test_overlap_even_outside_footprint_fails_closed(self):
+        with self.assertRaisesRegex(pilot.PilotError, "^positive_overlap$"):
+            self.compare([(2640, "Öppen mark", box(0, 0, 5, 10)),
+                          (2631, "Hav", box(4, 0, 7, 10))], box(8, 0, 9, 10))
+
+    def test_invalid_footprint_and_changed_archive_fail_closed(self):
+        raw = delivery()
+        for bad in (None, b"garbage", Polygon([(0, 0), (1, 1),
+                                             (1, 0), (0, 1)]).wkb):
+            with self.subTest(bad_type=type(bad)):
+                with self.assertRaisesRegex(pilot.PilotError, "^(invalid_polygon|overlay_incomplete)$"):
+                    pilot.audit_footprint_fixture(raw, digest(raw), box(0, 0, 10, 10).wkb, bad)
+        with self.assertRaisesRegex(pilot.PilotError, "^archive_digest$"):
+            pilot.audit_footprint_fixture(
+                raw + b"!", digest(raw), box(0, 0, 10, 10).wkb, box(0, 0, 1, 1).wkb)
+
+
 if __name__ == "__main__":
     unittest.main()
