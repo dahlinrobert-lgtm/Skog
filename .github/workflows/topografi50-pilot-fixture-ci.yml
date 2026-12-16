@@ -3,7 +3,9 @@ on:
   pull_request:
     paths:
       - 'scripts/topografi50_pilot_fixture.py'
+      - 'scripts/topografi50_delivery_review_fixture.py'
       - 'tests/test_topografi50_pilot_fixture.py'
+      - 'tests/test_topografi50_delivery_review_fixture.py'
       - '.github/workflows/topografi50-pilot-fixture-ci.yml'
 permissions:
   contents: read
@@ -21,4 +23,4 @@ jobs:
       - name: Require actual GEOS dependency
         run: python -c 'import shapely; assert shapely.__version__ == "2.1.2"'
       - name: Synthetic-only fixture regressions
-        run: python -m unittest discover -s tests -p 'test_topografi50_pilot_fixture.py' -v
+        run: python -m unittest discover -s tests -p 'test_topografi50_*fixture.py' -v
