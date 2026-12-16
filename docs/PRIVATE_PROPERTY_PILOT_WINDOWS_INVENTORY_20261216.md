@@ -77,3 +77,29 @@ Efter mergad #1598 godkände ägaren att återanvända det tidigare behörigt er
 - Efter detta separat syntetisk design och verifiering av Windows-native hård process-/minnesbudget, dedikerad diskbudget/reserv, nätverksfri runtime och stop/recovery; inte bevis genom ledig RAM/disk eller enbart Job Object-design. Ingen faktisk datakörning innan samtliga grindar och uttryckligt pilotmandat.
 
 P0/P1 fortsatt NO-GO. G3 delbevis historisk ZIP-byteidentitet, G2/G4 återstår bland annat custody, G1–G6 ingen ny full PASS.
+
+
+### Lokal custody-metadata: ägarrapporterat preliminärt PASS (2026-12-16)
+
+[#1601](https://github.com/dahlinrobert-lgtm/Skog/pull/1601) mergad. Ägaren körde de avgränsade interaktiva read-only metadatakommandona och rapporterade:
+
+| Kontroll | Ägarrapporterat lokalt resultat |
+|---|---|
+| FixedDrive | True |
+| NTFS | True |
+| FreeGiB | 484.16 |
+| PathWarning (reparse/offline) | False |
+| InsideKnownOneDrive | False |
+| OtherAllowRules (katalog och ZIP) | 0 |
+
+Samtliga förväntade indikatorer matchar. Detta bevisar inte effektiv åtkomst, fullständig ACL/ägare, frånvaro av samtliga synk-/backup-/delningsprogram, kryptering, fullständig säkerhet eller hårt begränsad arbetsvolym. Föregående kommando rapporterade inte faktiskt ACL-ägarskap. Separat ägarbekräftelse om icke-delad/icke-synkad katalog samt att originalet ligger kvar behövs. Ingen ny råfilsimport, unzip, läsning av fastighetsinnehåll eller ändring av lokal säkerhetskonfiguration.
+
+### Nästa beslut: välj verifierbar offline-resursdomän före syntetiskt målmiljötest
+
+- Föredra en redan etablerad betrodd isolerad offline-testmiljö om den kan verifieras och ägaren godkänner den. Inventera i första hand befintlig Windowsutgåva/arkitektur, hypervisor- och virtualiseringsindikatorer, redan tillgängliga virtualiseringsverktyg och om en betrodd befintlig offline VM finns. Ingen installation, start av VM, WSL-aktivering, ny cloud-resurs, policy-/ACL-/brandväggsändring eller adminbehörighet begärs i inventeringen.
+- Microsoft [Job Object extended limits](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information) ger gränser för commit-minne i process/jobb; detta är inte automatiskt full målmiljöminnesattribution inklusive cache/observer, diskbudget eller nätverksgräns. Befintlig [F03 syntetisk Windows-fixture](https://github.com/dahlinrobert-lgtm/skog-infrastructure-control/blob/main/scripts/f03_windows_job_offline.py) använder suspended create/assign/kill-on-close som relevant föregångare, inte aktuell målmiljöattest eller tillstånd att använda F03-runtime.
+- Microsoft [NTFS diskquotas](https://learn.microsoft.com/en-us/windows/win32/fileio/disk-quota-limits) är användar-/volymbaserade, inte isolerad workload-katalogkvot, och inkluderar inte all filsystemmetadata. Ändra inte kvoter för ägarens befintliga C:-volym. Separat fast begränsad arbetsvolym är kandidat efter uttryckligt beslut.
+- Microsoft [Windows Sandbox edition requirements](https://learn.microsoft.com/windows/security/threat-protection/windows-sandbox/windows-sandbox-overview) anger att Windows Home inte stöds; ingen utgåva eller installerad/konfigurerad Sandbox antas från OS-build. Sandbox eller en VM måste fortfarande bevisa offline nätverksgräns, resursbudget inklusive overhead, custody och kontrollerad avveckling. Enbart installerat verktyg eller aktiverad virtualisering ger ingen full PASS.
+- Nästa tekniska implementation efter inventering och miljöval: säker syntetisk verifiering av den valda process-/minnes-/diskdomänen inklusive negativa gränsfall, nätverksfrihet och stop/recovery. Första verifiering av små syntetiska arbetslaster före högre säkerhetsmarginaltest; ingen verklig ZIP/fastighetsdata. Ingen policy-bypass eller olämplig anpassning i stället för verifierbar isolering.
+
+P0/P1 NO-GO. Uppfyllt preliminärt host-/custody-metadata och historisk ZIP-byteidentitet, men inga nya fulla G1–G6-grindar.
