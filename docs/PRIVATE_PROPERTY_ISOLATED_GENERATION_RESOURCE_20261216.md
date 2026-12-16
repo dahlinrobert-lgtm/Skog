@@ -1,6 +1,6 @@
 # Isolated synthetic v2 builder and signed v1 serving resource diagnostic
 
-Date: 2026-12-16. Status: **code staged in PR #1569; first 200-row regression CI verified green on earlier code head; final scoped-workflow head recheck pending**.
+Date: 2026-12-16. Status: **code staged in PR #1569; 200-row regression CI verified green on reconciled head; 200k not run**.
 
 Context: [distinct 200k run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49882725663) demonstrated atomic distinct-snapshot transition, but v2 building occurred inside the serving process (observed VmHWM 1355.840 MiB and checkpoint logical files 1192.385 MiB). These are not Azure capacity limits.
 
@@ -27,3 +27,7 @@ These measurements remain **finite checkpoint observations** rather than continu
 [CI run #49886399203](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49886399203), head `920ff5d29418aa04b797071bc3fbf27b01e3c647`, job `153735405472`, completed successfully. Raw job log: CPython 3.12.16; frozen cryptography 51.0.1, cffi 2.1.1 and pycparser 3.12; pip check green. **6/6 methods passed, zero skips** (two isolated-resource and four existing distinct-snapshot regressions). The new 200-row lifecycle test asserted different builder/serving PIDs, 4 old custody snapshots, staged v2 overlap, four old denials, one new reference match and cleanup. Two earlier new-workflow runs failed YAML validation before any test job because pip's `=:all:` command was an unquoted YAML scalar; the corrected block commands are now verified.
 
 This proves the finite 200-row regression, NOT 200000-row memory/resource behavior. A subsequent PR commit limits CI triggers to relevant property files and main; check that exact last head before merge. Workflow remains manually gated for large main-only run. No Azure resource or safety margin chosen.
+
+## Reconciled PR head CI verification
+
+[Run #49887073386](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49887073386), job `153737778476`, exact merged-main-into-PR head `2f3abf88bccf955a20963158c8f6a4a6d8d5c9c9`: **6/6 methods passed, no skips**; frozen dependency lock, offline wheel install and pip check all passed. PR #1569 is now mergeable after incorporating the separately merged F03 main handover. This remains a 200-row diagnostic, not a 200k or Azure capacity measurement.
