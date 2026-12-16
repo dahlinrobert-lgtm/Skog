@@ -15,7 +15,10 @@ class SharedWriterScaleTests(unittest.TestCase):
         self.assertEqual([count for _, count in larger[4:]],
                          [count for _, count in reversed(tiny)])
         self.assertEqual(sum(count*8 for _, count in larger), 240)
-        for size in (True, 0, 200.0, 200000, 20001):
+        self.assertEqual(plan(200000), larger)
+        self.assertEqual(sum(count*4 for _, count in plan(200000)), 120)
+        self.assertEqual(sum(count*8 for _, count in plan(200000)), 240)
+        for size in (True, 0, 200.0, 200000.0, 20001, 200001, 1000000):
             with self.assertRaises(ValueError):
                 plan(size)
 
