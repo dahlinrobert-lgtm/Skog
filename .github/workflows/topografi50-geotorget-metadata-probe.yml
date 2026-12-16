@@ -28,7 +28,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_topografi50_geotorget_metadata_probe.py' -v
       - name: Read existing order and successful latest root metadata only
         env:
-          GEOTORGET_USERNAME: ${{ secrets.GEOTORGET_USERNAME }}
-          GEOTORGET_PASSWORD: ${{ secrets.GEOTORGET_PASSWORD }}
-          GEOTORGET_ORDER_ID: ${{ secrets.GEOTORGET_ORDER_ID }}
+          GEOTORGET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
+          GEOTORGET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
+          GEOTORGET_ORDER_ID: ${{ secrets.TOPOGRAFI_50_GEODATATORGET_ORDERID }}
         run: python scripts/topografi50_geotorget_metadata_probe.py --confirm-metadata-only
