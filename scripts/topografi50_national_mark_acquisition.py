@@ -31,6 +31,9 @@ MIN_FREE = 4 * 1024**3
 RESERVE = 1024**3
 CHUNK = 1024**2
 ASSET_SECONDS = 600
+EXTENDED_ASSET_SECONDS = 1800
+PROGRESS_SECONDS = 60
+PROGRESS_BYTES = 256 * 1024**2
 SOCKET_SECONDS = 20
 MAX_MEMBERS = 128
 MAX_CENTRAL_BYTES = 1024**2
@@ -82,22 +85,56 @@ def _free(path, required):
     return free
 
 
-def _stream_asset(order_id, path, auth, output):
+class AssetFailure(Error):
+    """Fixed reason and aggregate diagnostics only; never retain transport details."""
+
+    def __init__(self, reason, diagnostics):
+        super().__init__(reason)
+        self.diagnostics = diagnostics
+
+
+def _stream_asset(order_id, path, auth, output, *, asset_seconds=ASSET_SECONDS):
+    if type(asset_seconds) is not int or asset_seconds not in (ASSET_SECONDS, EXTENDED_ASSET_SECONDS):
+        raise Error("asset_budget_denied")
     if not probe._valid_order_id(order_id):
         raise Error("invalid_order_id")
     path = _asset_path(path)
     conn = None
-    size = 0
+    size = received = 0
     digest = hashlib.sha256()
-    deadline = time.monotonic() + ASSET_SECONDS
+    started = time.monotonic()
+    deadline = started + asset_seconds
+    last_time, last_bytes = started, 0
+    phase = "request"
+
+    def diagnostics(now):
+        return {"asset_phase": phase, "received_bytes": received,
+                "written_bytes": size, "expected_bytes": EXPECTED_BYTES,
+                "asset_elapsed_seconds": round(max(0, now - started), 1),
+                "asset_budget_seconds": asset_seconds}
+
+    def progress(force=False):
+        nonlocal last_time, last_bytes
+        now = time.monotonic()
+        if now >= deadline:
+            raise Error("asset_timeout")
+        if force or now - last_time >= PROGRESS_SECONDS or size - last_bytes >= PROGRESS_BYTES:
+            print(json.dumps({"status": "asset_progress", **diagnostics(now)}, sort_keys=True),
+                  flush=True)
+            last_time, last_bytes = now, size
+
     try:
+        progress(force=True)
         conn = http.client.HTTPSConnection(probe.HOST, 443, timeout=SOCKET_SECONDS,
                                            context=ssl.create_default_context())
         conn.request("GET", probe.BASE + order_id + path, headers={
             "Accept": "application/octet-stream, application/zip",
             "Accept-Encoding": "identity", "Authorization": auth,
             "User-Agent": "Skogssikt-Topografi50-mark-ephemeral/1.0"})
+        phase = "headers"
+        progress(force=True)
         response = conn.getresponse()
+        progress()
         if response.status != 200:
             raise Error("asset_http_denied")
         if response.getheader("Content-Type", "").split(";", 1)[0].strip().lower() not in (
@@ -110,30 +147,39 @@ def _stream_asset(order_id, path, auth, output):
         # No missing/ambiguous length, no partial HTTP response.
         if response.getheader("Content-Length") != str(EXPECTED_BYTES):
             raise Error("asset_declared_size_mismatch")
+        phase = "body"
+        progress(force=True)
         with output.open("xb") as file:
             while True:
-                if time.monotonic() >= deadline:
-                    raise Error("asset_timeout")
+                progress()
                 block = response.read1(min(CHUNK, EXPECTED_BYTES + 1 - size))
-                if time.monotonic() >= deadline:
-                    raise Error("asset_timeout")
+                received += len(block)
+                progress()
                 if not block:
                     break
                 if size + len(block) > EXPECTED_BYTES:
                     raise Error("asset_size_exceeded")
-                file.write(block)
-                digest.update(block)
+                if file.write(block) != len(block):
+                    raise Error("asset_short_write")
                 size += len(block)
+                digest.update(block)
                 _free(output.parent, RESERVE)
             if size != EXPECTED_BYTES:
                 raise Error("asset_truncated")
+            phase = "local_flush"
+            progress(force=True)
             file.flush()
             os.fsync(file.fileno())
+            progress()
+        phase = "stream_complete"
+        progress(force=True)
         return digest.hexdigest()
-    except Error:
-        raise
+    except Error as exc:
+        raise AssetFailure(str(exc), diagnostics(time.monotonic())) from None
+    except TimeoutError:
+        raise AssetFailure("asset_socket_timeout", diagnostics(time.monotonic())) from None
     except (OSError, ValueError, http.client.HTTPException):
-        raise Error("asset_transport_or_write_failed") from None
+        raise AssetFailure("asset_transport_or_write_failed", diagnostics(time.monotonic())) from None
     finally:
         if conn is not None:
             conn.close()
@@ -230,11 +276,14 @@ def _zip_inventory(path):
             "zip_crc_verified": False, "geopackage_contents_verified": False}
 
 
-def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_confirmed=False):
-    if confirmed is not True or budget_confirmed is not True:
+def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_confirmed=False,
+            extended_budget_confirmed=False):
+    if (confirmed is not True or budget_confirmed is not True
+            or type(extended_budget_confirmed) is not bool):
         raise Error("confirmation_required")
     if not probe._valid_order_id(order_id):
         raise Error("invalid_order_id")
+    asset_seconds = EXTENDED_ASSET_SECONDS if extended_budget_confirmed else ASSET_SECONDS
     auth = probe._auth(username, password)
     with tempfile.TemporaryDirectory(prefix="topo50-mark-", dir=temp_root) as tmp:
         folder = Path(tmp)
@@ -252,7 +301,7 @@ def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_
             raise Error("delivery_changed_before_asset")
         _free(folder, max(MIN_FREE, EXPECTED_BYTES + RESERVE))
         output = folder / TARGET
-        digest = _stream_asset(order_id, asset_path, auth, output)
+        digest = _stream_asset(order_id, asset_path, auth, output, asset_seconds=asset_seconds)
         post_download_free = _free(folder, RESERVE)
         if _delivery_key(get(probe.SUFFIXES[1])) != key:
             raise Error("delivery_changed_after_asset")
@@ -263,6 +312,7 @@ def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_
         report = _zip_inventory(output)
         report.update({"status": "temporary_mark_archive_inventory_complete",
                        "archive_bytes": EXPECTED_BYTES, "sha256": digest,
+                       "asset_budget_seconds": asset_seconds,
                        "preflight_free_bytes": preflight_free,
                        "post_download_free_bytes": post_download_free,
                        "metadata_get_count": 7, "asset_requests": 1,
@@ -274,14 +324,21 @@ def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_
 
 def main():
     try:
-        if sys.argv[1:] != ["--confirm-national-mark-download", "--confirm-ephemeral-budget"]:
+        required = ["--confirm-national-mark-download", "--confirm-ephemeral-budget"]
+        extended = required + ["--confirm-extended-asset-budget"]
+        if sys.argv[1:] not in (required, extended):
             raise Error("confirmation_required")
         report = acquire(os.environ.get("GEOTORGET_ORDER_ID", ""),
                          os.environ.get("GEOTORGET_USERNAME", ""),
                          os.environ.get("GEOTORGET_PASSWORD", ""),
                          os.environ.get("RUNNER_TEMP") or None,
-                         confirmed=True, budget_confirmed=True)
+                         confirmed=True, budget_confirmed=True,
+                         extended_budget_confirmed=sys.argv[1:] == extended)
         print(json.dumps(report, sort_keys=True))
+    except AssetFailure as exc:
+        print(json.dumps({"status": "failed_closed", "reason": str(exc), **exc.diagnostics},
+                         sort_keys=True), flush=True)
+        return 2
     except Error as exc:
         print(json.dumps({"status": "failed_closed", "reason": str(exc)}))
         return 2
