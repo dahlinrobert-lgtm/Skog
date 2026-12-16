@@ -112,7 +112,7 @@ def public(key):
     return key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
 
 
-def trial(store, pin, cases, expected, count, mode, path, lookups=LOOKUPS):
+def trial(store, pin, cases, expected, count, mode, path, lookups=LOOKUPS, observe=None):
     if lookups not in (LOOKUPS, EXTENDED_LOOKUPS) or (lookups == EXTENDED_LOOKUPS and mode != "shared"):
         raise ValueError("unsupported trial profile")
     key, admin = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
@@ -123,6 +123,8 @@ def trial(store, pin, cases, expected, count, mode, path, lookups=LOOKUPS):
     prior = ledger_state(path)
     readers = []
     try:
+        if observe is not None:
+            observe("before_admission")
         # The same serial setup and independent private copies in both modes.
         for _ in range(count):
             reader = MODES[mode](path, store, envelope, trusted_key=pub, expected_generation=2)
@@ -131,6 +133,8 @@ def trial(store, pin, cases, expected, count, mode, path, lookups=LOOKUPS):
                 raise AssertionError("authorization boundary")
             if classify(reader.search(cases[0], authorized=True), expected[0]) != "matched":
                 raise AssertionError("warmup denied")
+        if observe is not None:
+            observe("after_admission")
         started = [None]
         def mark():
             started[0] = perf_counter()
@@ -145,10 +149,14 @@ def trial(store, pin, cases, expected, count, mode, path, lookups=LOOKUPS):
         for reader in readers:
             if reader.search(cases[0], authorized=False) != blocked():
                 raise AssertionError("authorization boundary")
+        if observe is not None:
+            observe("after_reads")
         return summarize(mode, count, elapsed, records, lookups)
     finally:
         for reader in readers:
             reader.close()
+        if observe is not None:
+            observe("after_cleanup")
 
 
 def trial_plan(rows):
