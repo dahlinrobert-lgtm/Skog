@@ -141,7 +141,11 @@ def monitor(root, pid_queue, stop_event, output, *, interval=INTERVAL_SECONDS):
     """Runs in its own process. Invalid observations produce no resource verdict."""
     samples = []
     try:
-        identities = (tuple(pid_queue.get(timeout=900)), tuple(pid_queue.get(timeout=900)))
+        registrations = (pid_queue.get(timeout=900), pid_queue.get(timeout=900))
+        if {registration[0] for registration in registrations} != {"builder", "serving"}:
+            raise IncompleteSampling("missing or duplicate worker role")
+        identity_by_role = {role: tuple(identity) for role, identity in registrations}
+        identities = (identity_by_role["builder"], identity_by_role["serving"])
         if identities[0] == identities[1]:
             raise IncompleteSampling("shared or reused process identity")
         # Waiting for distinct process announcements is not coverage of their
