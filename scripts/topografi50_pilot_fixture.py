@@ -184,6 +184,23 @@ def audit_partition_fixture(data, expected_sha256, synthetic_reference_wkb):
     Outputs only aggregate areas, never a mask or source geometry. Reference
     boundary is a synthetic argument; there is no real-reference loader.
     """
+    return _audit_fixture(data, expected_sha256, synthetic_reference_wkb)
+
+
+def audit_footprint_fixture(data, expected_sha256, synthetic_reference_wkb,
+                            synthetic_footprint_wkb):
+    """Compare ONE synthetic footprint to both administrative and mark areas.
+
+    No CRS inference, hypothesis selection, actual source loader or pixel QA.
+    Outside the administrative reference is not classified as water.
+    """
+    if type(synthetic_footprint_wkb) is not bytes:
+        raise PilotError("invalid_polygon")
+    return _audit_fixture(data, expected_sha256, synthetic_reference_wkb,
+                          synthetic_footprint_wkb)
+
+
+def _audit_fixture(data, expected_sha256, synthetic_reference_wkb, footprint_wkb=None):
     from shapely import from_wkb, unary_union
     from shapely.errors import GEOSException
 
@@ -218,6 +235,39 @@ def audit_partition_fixture(data, expected_sha256, synthetic_reference_wkb):
         areas = {cat: area(unary_union([g for kind, g in clipped if kind == cat]))
                  for cat in CATEGORIES}
         complete = uncovered == 0 and areas["mapped_unknown"] == 0
+        if footprint_wkb is not None:
+            footprint = polygon(footprint_wkb)
+            inside = footprint.intersection(reference)
+            footprint_area = area(footprint)
+            outside_admin = area(footprint.difference(reference))
+            footprint_classes = {
+                cat: area(inside.intersection(unary_union(
+                    [g for kind, g in clipped if kind == cat])))
+                for cat in CATEGORIES
+            }
+            unknown = area(inside.difference(mapped))
+            inside_area = area(inside)
+            # Tiny synthetic exercise only: check both non-overlapping
+            # partitions conserve area. Not a real-boundary acceptance limit.
+            if (not math.isclose(math.fsum([inside_area, outside_admin]),
+                                 footprint_area, rel_tol=1e-12, abs_tol=1e-8)
+                    or not math.isclose(math.fsum([*footprint_classes.values(), unknown]),
+                                        inside_area, rel_tol=1e-12, abs_tol=1e-8)):
+                raise PilotError("footprint_partition_incomplete")
+            return {
+                "status": "synthetic_footprint_comparison_complete",
+                "footprint_m2": footprint_area,
+                "inside_administrative_m2": inside_area,
+                "outside_administrative_m2": outside_admin,
+                "classified_m2": footprint_classes,
+                "uncovered_unknown_m2": unknown,
+                "reference_partition_requires_review": not complete,
+                "hypothesis_selected": False,
+                "real_delivery_verified": False,
+                "land_boundary_verified": False,
+                "pixel_content_verified": False,
+                "customer_publication": False,
+            }
         return {
             "status": "synthetic_partition_complete" if complete else "requires_review",
             "classified_m2": areas,
