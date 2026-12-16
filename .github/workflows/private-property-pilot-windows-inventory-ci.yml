@@ -1,0 +1,31 @@
+name: Private property pilot Windows inventory
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_pilot_windows_inventory.ps1'
+      - 'tests/test_private_property_pilot_windows_inventory.ps1'
+      - '.github/workflows/private-property-pilot-windows-inventory-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/private_property_pilot_windows_inventory.ps1'
+      - 'tests/test_private_property_pilot_windows_inventory.ps1'
+      - '.github/workflows/private-property-pilot-windows-inventory-ci.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Parse and test metadata-only inventory
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/private_property_pilot_windows_inventory.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw 'PowerShell parse error' }
+          ./tests/test_private_property_pilot_windows_inventory.ps1
