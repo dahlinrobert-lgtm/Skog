@@ -18,7 +18,7 @@ from scripts.private_property_shared_reader_comparison import (
     classify, ledger_state, public, synthetic_fixture, trial_plan,
 )
 
-SUPPORTED_ROWS = (200, 20000)
+SUPPORTED_ROWS = (200, 20000, 200000)
 PRE_LOOKUPS = 4
 LOOKUPS = 8
 
