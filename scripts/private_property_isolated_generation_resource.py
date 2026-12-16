@@ -39,7 +39,7 @@ PHASES = ("old_admitted", "builder_staged", "after_activation",
           "new_closed", "temporary_cleaned")
 
 
-def isolated_builder(root, rows, admitted, ready, proceed, pid_queue):
+def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, stop_sampling):
     """Build and stage distinct v2 while v1 is current; activate only on signal."""
     root = Path(root)
     work = root / "builder-work"
@@ -55,7 +55,7 @@ def isolated_builder(root, rows, admitted, ready, proceed, pid_queue):
     try:
         if admitted.get(timeout=900) != "server_admitted":
             raise AssertionError("signed serving was not admitted before building")
-        pid_queue.put(proc_identity(os.getpid()))
+        pid_queue.put(("builder", proc_identity(os.getpid())))
         observe("builder_start")
         packages = new_packages(rows)
         release, inventory = next_release(work, packages)
@@ -97,6 +97,7 @@ def isolated_builder(root, rows, admitted, ready, proceed, pid_queue):
         if store.current()["manifest"]["version_id"] != "v2":
             raise AssertionError("complete generation not activated")
         observe("builder_activated")
+        stop_sampling.set()  # Complete normal sampling before builder exits.
         return {"observations": observations, "environment": environment(root),
                 "builder_process": True}
     finally:
@@ -144,7 +145,7 @@ def serving(root, work, built, admitted, ready, proceed, completed, pid_queue):
         observe("old_admitted")
         if samples[-1]["custody"]["files"] != READERS:
             raise AssertionError("four private old copies required")
-        pid_queue.put(proc_identity(os.getpid()))
+        pid_queue.put(("serving", proc_identity(os.getpid())))
         admitted.put("server_admitted")
         baseline = (store.root / "active.json").read_bytes()
         if ready.get(timeout=900) != "ready":
@@ -233,7 +234,7 @@ def run(rows):
                 stop_sampling = manager.Event()
                 with ProcessPoolExecutor(max_workers=3, mp_context=context) as pool:
                     sampler = pool.submit(monitor, root, pids, stop_sampling, monitor_results)
-                    builder = pool.submit(isolated_builder, root, rows, admitted, ready, proceed, pids)
+                    builder = pool.submit(isolated_builder, root, rows, admitted, ready, proceed, pids, stop_sampling)
                     server = pool.submit(serving, root, trial, built, admitted, ready, proceed, completed, pids)
                     try:
                         builder_report = builder.result(timeout=900)
@@ -243,8 +244,6 @@ def run(rows):
                         completed.put("error")
                         stop_sampling.set()
                         raise
-                    finally:
-                        stop_sampling.set()
                     sampler.result(timeout=60)
                 if (builder_report["observations"][0]["process_pid"] ==
                         result["observations"][0]["process_pid"]):
