@@ -63,3 +63,17 @@ Efter mergad #1598 godkände ägaren att återanvända det tidigare behörigt er
 5. Även vid byte-/hashmatchning måste G1–G6 bedömas separat innan pilot. Integritetsmatch bekräftar historisk ZIP-byteidentitet, inte rättslig grund, ny aktuell release, operativ isolering, 4 GiB/8 GiB verkställda kvoter, betrodd runtime eller G2/G4/G6. Nästa tekniska implementation/verifiering: syntetisk lokal miljö-/resursisolering och explicit data-/runtimegrind, inte verklig indexkörning.
 
 **Status vid dokumentation:** Ägargodkännande mottaget. Ingen lokal kopia, aktuell hash, lokal ACL-/syncstatus eller Windowsmiljö attesterad. P0/P1 NO-GO. Ingen verklig fil har hämtats till agentmiljö, öppnats, kopierats eller ändrats av GitHub-integrationen.
+
+
+### Ägarrapporterad lokal ZIP-integritetskontroll (2026-12-16)
+
+[#1600](https://github.com/dahlinrobert-lgtm/Skog/pull/1600) mergad. Ägaren rapporterade lokalt `SizeBytes=16967303`, `SizeMatch=True`, `HashMatch=True`, `Verified=True` från `Get-Item` och `Get-FileHash -Algorithm SHA256` mot den historiska förväntade SHA-256 `bbd90f391e31e240c86dfc0ee0ac6717e0dc83daf90d44317e5559c5f2a90693`. Matchande byteantal och digest är stark evidens för historisk ZIP-byteidentitet och lokal kopia vid mättillfället, men rapporten är ägarens, inte en oberoende attest. Inget aktuellt GPKG/schema, CRC, feature-/paritetsprov eller färskhetsprov. Ingen verklig fil mottagen eller öppnad i agent/runner.
+
+**Nästa avgränsade read-only miljökontroll** (inga datahashar igen, ingen unzip eller filskrivning):
+- Inventera den exakta befintliga katalogens volymtyp, filsystem och nuvarande fria utrymme. Kandidat fast lokal NTFS med minst 8 GiB fri fysisk yta; detta är inte kvot.
+- Läs filens och katalogkedjans metadata: reparse/offline-flaggor och om sökvägen ligger under någon av användarens kända OneDrive-miljörötter. Frånvaro av sådana varningsindikatorer är inte bevis att alla synk-/backup-/delningsmekanismer saknas.
+- Inventera ägare och tillåtande ACL-poster för endast katalogen och ZIP-filen; redovisa bool för nuvarande ägare/system/administratör och antal övriga tillåtande poster, inga konton/SID/sökvägar. Konservativ flaggning för granskning, inte effektiv åtkomstanalys, fullständig ACL-, integritets- eller krypteringsattest. Ingen ändring av ACL, ägare, policy, Defender, sync eller F03. Stopp vid osäkert resultat.
+- Ägaren bekräftar att mappen inte synkas/är delad och originalet är kvar. Om osäkerhet kvarstår: kvarhållen custody-grind.
+- Efter detta separat syntetisk design och verifiering av Windows-native hård process-/minnesbudget, dedikerad diskbudget/reserv, nätverksfri runtime och stop/recovery; inte bevis genom ledig RAM/disk eller enbart Job Object-design. Ingen faktisk datakörning innan samtliga grindar och uttryckligt pilotmandat.
+
+P0/P1 fortsatt NO-GO. G3 delbevis historisk ZIP-byteidentitet, G2/G4 återstår bland annat custody, G1–G6 ingen ny full PASS.
