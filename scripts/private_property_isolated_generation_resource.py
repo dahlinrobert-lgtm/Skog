@@ -220,8 +220,11 @@ def run(rows):
                 with ProcessPoolExecutor(max_workers=2, mp_context=context) as pool:
                     builder = pool.submit(isolated_builder, root, rows, ready, proceed)
                     server = pool.submit(serving, root, trial, built, ready, proceed, completed)
+                    try:
+                        builder_report = builder.result(timeout=900)
+                    finally:
+                        completed.put("complete" if builder.done() and builder.exception() is None else "error")
                     result = server.result(timeout=900)
-                    builder_report = builder.result(timeout=900)
                 report = {"builder": builder_report, "serving": result,
                           "distinct_process_measurements": True}
             print("ISOLATED_GENERATION " + json.dumps(report, sort_keys=True), flush=True)
