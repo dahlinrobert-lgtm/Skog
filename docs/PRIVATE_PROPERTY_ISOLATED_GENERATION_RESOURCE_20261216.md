@@ -81,3 +81,38 @@ Five additional test methods cover typed disappearance, a whole-root restart, re
 **Next concrete step:** the existing [Private property isolated 200k synthetic generation resource](https://github.com/dahlinrobert-lgtm/Skog/actions/workflows/private-property-isolated-generation-200k.yml) is active; use Branch `main` and explicitly set `confirm_synthetic=true` only if the owner approves a new 200,000 invented-row trial. Verified workflow is manual-only, default false, main gate before checkout, read-only contents permission, 30 min timeout, frozen dependencies and 200-row preflight before --rows 200000. Do not start automatically or retry failed trials. If failure, preserve log/reason and evaluate stable-census design if churn persists; do not extend time or restart caps without review. The previous #49890967351 was not a synchronized result.
 
 On success inspect exact main SHA/job log for `ISOLATED_GENERATION` and `ISOLATED_GENERATION_COMPLETE`; verify rows=200000, 4 readers in one serving process, distinct builder/serving identity, sample_count >= 2 and <=36000, max_pair_span_ns <=250000000, max_inter_sample_gap_ns <=500000000, whole_tree_restarts <=4 * sample_count, positive max_observed_combined_rss_bytes/max_observed_allocated_file_bytes, old_denials=4, one new reference match, old originals retained and workspace cleaned. Compare per-process HWM/CPU/checkpoints with previous run #49890967351 without adding independent HWM peaks as simultaneous use or treating allocated tree census as physical disk capacity. The report provides aggregate sampled diagnostics, not raw individual samples, atomic simultaneous RSS, full cgroup memory, or a continuous disk high-water mark. No Azure resource or margin recommendation yet; later architecture/sizing remains conditional on workload evidence, overhead, operating margin, and separate approval. No real data, cloud or production changes. No 200k dispatch performed at this verification.
+
+## Synchronized owner-confirmed 200k run #2 – verified evidence (2026-12-16)
+
+[PR #1585](https://github.com/dahlinrobert-lgtm/Skog/pull/1585) merged as `bc0a378d30186a97052cbdbad55cad9e55faafeb`. [200k run #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49902503670), job 153793174449, attempt 1, workflow_dispatch on this exact main SHA, completed/success. Log verifies SELECTED_REF=refs/heads/main, CONFIRMED=true, frozen lock audit/install/pip check, 21/21 preflight tests, and --rows 200000. Both ISOLATED_GENERATION and ISOLATED_GENERATION_COMPLETE JSON markers parsed and cross-checked. Large step from 20:55:24.394Z to completion marker 20:56:32.643Z (~68.25 s; includes initial construction and cleanup; not query latency). Environment Linux CPython 3.12.16; four logical/affinity CPUs; cgroup limits max, current memory explicitly not attributed.
+
+| Observation | Result | Acceptance/interpretation |
+| --- | ---: | --- |
+| Generated rows per generation | 200000 | expected |
+| Serving readers | 4 | distinct objects in one serving process |
+| Builder / serving PID and start ticks | 2580 / 2581, 10629 each | distinct live identities; report matches phase PIDs |
+| Valid paired observations | 726 | >=2 and <=36000 |
+| Maximum pair duration | 9.358261 ms | <=250 ms |
+| Maximum observation gap | 59.964916 ms | <=500 ms |
+| Fresh whole-root walk restarts | 0 | <=4 * sample count |
+| Max observed sum of paired RSS | 1469472768 bytes (1401.40 MiB; 1.369 GiB) | positive, sequential non-atomic |
+| Max observed allocated file census | 1425526784 bytes (1359.49 MiB; 1.328 GiB) | positive, non-atomic whole root; not filesystem capacity |
+| Old signed searches denied / admitted new match | 4/4 / 1/1 | expected |
+| Previous original retained; temporary workspace cleaned | true / true | expected |
+
+Old and new projection SHA-256 are distinct, and each exactly matches its corresponding prior #49890967351 projection hash. Both report markers agree on sampled totals/count, old denials and rows. No raw individual paired measurements were emitted. The wording of the internal verdict is historical; sequential summed RSS cannot be asserted as a mathematically rigorous lower bound on true instantaneous combined RSS. Allocated file counts are not atomic physical storage high-water. First/last observations may include idle time; initial original construction, coordinator/monitor/Manager, page cache, kernel and host overhead are not fully attributed. No customer-level throughput or sustained last-mile latency is measured.
+
+| Like-for-like observed phase/resource measure | Earlier #49890967351 (checkpoint only) | #49902503670 (paired monitor) |
+| --- | ---: | ---: |
+| Builder cumulative VmHWM MiB | 1358.99 | 1360.27 |
+| Serving cumulative VmHWM MiB | 569.50 | 569.15 |
+| Builder end cumulative user+system CPU s | 22.632 | 22.616 |
+| Serving end cumulative user+system CPU s | 21.019 | 22.132 |
+| Builder end elapsed s | 32.219 | 33.369 |
+| Serving end elapsed s | 43.727 | 44.653 |
+| Max observed checkpoint root allocated bytes | 1250361344 | 1250357248 |
+| Max paired-census root allocated bytes | not measured | 1425526784 |
+
+Both comparisons use exact recorded generated fixture projection identities, but different hosted runners/finite runs; do not infer statistically significant overhead or speed change. The new sampled disk observation is 175169536 bytes (167.05 MiB, 14.01%) above the same-run checkpoint maximum. This confirms checkpoint-only disk observations missed temporary overlap in this trial. Do not sum separate cumulative HWM peaks, treat sequential RSS as exact aggregate process-tree peak, double-count the root census or extrapolate linearly to 290 municipalities.
+
+**Gate decision/recommendation:** close the finite 200k two-distinct-generation synchronized diagnostic as passed, not production capacity. Continue with the existing four-signed-reader local Python/SQLite candidate (one serving process with distinct private copies, isolated version builder; unchanged Ed25519/SHA/CAS/ledger/custody and timeout rules, no automatic fallback). No further repetition of this same trial solely to obtain more green checks. A separate bounded resource-envelope and normal read/load-during-build design is the next useful technical gate; review/implement offline 200-row preflight with attributable process-tree scope, RSS and, only where proven dedicated, cgroup memory/page cache, disk/free-space headroom, per-request parity/outcomes/latencies throughout legitimate read load and writer transition; report un-attributed OS metrics as unknown, do not claim customer SLA. If an isolated cgroup/runner scope cannot be demonstrated, do not use host cgroup as trial total; stop and make an explicit environment/measurement decision. Any larger new synthetic run remains separately authorized. Use the resulting design to present a provisional resource envelope+margin for project-owner review, then separate trusted identity/rights/runtime/network/rollback and bounded real-data pilot approvals. No Azure resource/SKU selection, provisioning, real data access, customer publication or automatic dispatch. See [architecture recommendation](PRIVATE_PROPERTY_SHARED_READER_ARCHITECTURE_DECISION.md).
