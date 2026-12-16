@@ -34,6 +34,9 @@ class IsolatedGenerationResourceTests(unittest.TestCase):
         report = reports[0]
         self.assertTrue(report["distinct_process_measurements"])
         self.assertGreaterEqual(report["synchronized"]["sample_count"], 2)
+        self.assertGreaterEqual(report["synchronized"]["whole_tree_restarts"], 0)
+        self.assertLessEqual(report["synchronized"]["whole_tree_restarts"],
+                             report["synchronized"]["sample_count"])
         self.assertGreater(report["synchronized"]["max_observed_combined_rss_bytes"], 0)
         self.assertGreater(report["synchronized"]["max_observed_allocated_file_bytes"], 0)
         self.assertEqual(report["synchronized"]["verdict"], "bounded_sampled_lower_bound_only")
@@ -55,3 +58,4 @@ class IsolatedGenerationResourceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
