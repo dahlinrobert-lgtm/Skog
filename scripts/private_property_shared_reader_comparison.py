@@ -4,7 +4,7 @@ import json
 import random
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from contextlib import closing, contextmanager
 from threading import Barrier
 from time import perf_counter
 
@@ -174,10 +174,10 @@ def extended_plan(rows):
     return [entry for entry in trial_plan(rows) if entry[2] == "shared"]
 
 
-def run(rows, extended=False):
-    plan = extended_plan(rows) if extended else trial_plan(rows)
-    lookups = EXTENDED_LOOKUPS if extended else LOOKUPS
-    prefix = "SHARED_EXTENDED" if extended else "SHARED_COMPARISON"
+@contextmanager
+def synthetic_fixture(rows):
+    if type(rows) is not int or rows not in SUPPORTED_ROWS:
+        raise ValueError("supported synthetic sizes")
     n = rows // 2
     fixture = VersionedIndexTests()
     fixture.setUp()
@@ -206,6 +206,16 @@ def run(rows, extended=False):
         expected = [search(store, q, pin=pin, authorized=True) for q in cases]
         if [v["status"] for v in expected] != ["candidate", "no_match_in_synthetic_scope"]*2:
             raise AssertionError("reference parity")
+        yield root, store, pin, cases, expected
+    finally:
+        fixture.doCleanups()
+
+
+def run(rows, extended=False):
+    plan = extended_plan(rows) if extended else trial_plan(rows)
+    lookups = EXTENDED_LOOKUPS if extended else LOOKUPS
+    prefix = "SHARED_EXTENDED" if extended else "SHARED_COMPARISON"
+    with synthetic_fixture(rows) as (root, store, pin, cases, expected):
         results = []
         for rep, count, mode in plan:
             report = trial(store, pin, cases, expected, count, mode,
@@ -219,8 +229,7 @@ def run(rows, extended=False):
             unattempted=sum(r["unattempted"] for r in results),
             verdict="inconclusive_denial" if any(r["denied"] for r in results) else "diagnostic_only"
         ), sort_keys=True), flush=True)
-    finally:
-        fixture.doCleanups()
+
 
 
 if __name__ == "__main__":
