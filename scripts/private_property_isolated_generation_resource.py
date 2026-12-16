@@ -3,6 +3,7 @@ import argparse
 import json
 import multiprocessing
 import platform
+import os
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -45,8 +46,11 @@ def isolated_builder(root, rows, ready, proceed):
     def observe(phase):
         sample = checkpoint(phase, started, root, store.root, work / "unused-custody", work)
         sample["new_version"] = disk_tree(store.root / "versions" / "v2")
+        sample["process_pid"] = os.getpid()
         observations.append(sample)
     try:
+        if ready.get(timeout=900) != "server_admitted":
+            raise AssertionError("signed serving was not admitted before building")
         observe("builder_start")
         packages = new_packages(rows)
         release, inventory = next_release(work, packages)
@@ -80,7 +84,7 @@ def isolated_builder(root, rows, ready, proceed):
         if (store.root / "active.json").read_bytes() != before:
             raise AssertionError("staging changed pointer")
         observe("builder_staged")
-        ready.put({"status": "ready"})
+        ready.put("ready")
         if proceed.get(timeout=900) != "activate":
             raise AssertionError("serving refused activation")
         store.publish(version_id="v2", packages=packages,
@@ -119,6 +123,7 @@ def serving(root, work, built, ready, proceed, completed):
     started = perf_counter()
     def observe(phase):
         observe_census(samples, store.root, work, custody, started, phase)
+        samples[-1]["process_pid"] = os.getpid()
     try:
         provision(ledger, trusted_key=pub, admin_key=public(admin), ledger_id="a"*64)
         old_envelope = issue(pin, 2, private_key=key)
@@ -134,6 +139,7 @@ def serving(root, work, built, ready, proceed, completed):
         observe("old_admitted")
         if samples[-1]["custody"]["files"] != READERS:
             raise AssertionError("four private old copies required")
+        ready.put("server_admitted")
         baseline = (store.root / "active.json").read_bytes()
         if ready.get(timeout=900) != "ready":
             raise AssertionError("builder did not stage")
@@ -225,6 +231,9 @@ def run(rows):
                     finally:
                         completed.put("complete" if builder.done() and builder.exception() is None else "error")
                     result = server.result(timeout=900)
+                if (builder_report["observations"][0]["process_pid"] ==
+                        result["observations"][0]["process_pid"]):
+                    raise AssertionError("builder and serving share process identity")
                 report = {"builder": builder_report, "serving": result,
                           "distinct_process_measurements": True}
             print("ISOLATED_GENERATION " + json.dumps(report, sort_keys=True), flush=True)
