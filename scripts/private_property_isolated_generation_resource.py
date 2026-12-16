@@ -5,9 +5,9 @@ import multiprocessing
 import platform
 import os
 import tempfile
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, monotonic_ns
 from queue import Empty
 from unittest.mock import patch
 
@@ -39,7 +39,35 @@ PHASES = ("old_admitted", "builder_staged", "after_activation",
           "new_closed", "temporary_cleaned")
 
 
-def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, startup):
+def identified_build(rows, root):
+    identity = proc_identity(os.getpid())
+    return build(rows, root) | {"initial_builder_identity": identity}
+
+
+def identified_monitor(*args):
+    identity = proc_identity(os.getpid())
+    monitor(*args)
+    return identity
+
+
+def read_wave(reader, index, built, start_event):
+    if not start_event.wait(timeout=30):
+        raise AssertionError("overlap build did not start")
+    records = []
+    for step in range(8):
+        case = (index + step) % len(built["cases"])
+        start = monotonic_ns()
+        answer = reader.search(built["cases"][case], authorized=True)
+        end = monotonic_ns()
+        if answer != built["expected"][case] or answer == blocked():
+            raise AssertionError("overlap signed reference mismatch or unexpected denial")
+        records.append(dict(reader=index, step=step, case=case, start_ns=start,
+                            end_ns=end, classification="matched"))
+    return records
+
+
+def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, startup,
+                     overlap_start=None):
     """Build and stage distinct v2 while v1 is current; activate only on signal."""
     root = Path(root)
     work = root / "builder-work"
@@ -63,6 +91,9 @@ def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, startup):
         if initial.get("ok") is not True:
             raise IncompleteSampling("sampler startup rejected: " + initial.get("reason", "unknown"))
         observe("builder_start")
+        build_start = monotonic_ns()
+        if overlap_start is not None:
+            overlap_start.set()
         packages = new_packages(rows)
         release, inventory = next_release(work, packages)
         partial = new_packages(rows)
@@ -95,6 +126,7 @@ def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, startup):
         if (store.root / "active.json").read_bytes() != before:
             raise AssertionError("staging changed pointer")
         observe("builder_staged")
+        build_end = monotonic_ns()
         ready.put("ready")
         if proceed.get(timeout=900) != "activate":
             raise AssertionError("serving refused activation")
@@ -104,14 +136,16 @@ def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, startup):
             raise AssertionError("complete generation not activated")
         observe("builder_activated")
         return {"observations": observations, "environment": environment(root),
-                "builder_process": True}
+                "builder_process": True,
+                **({"build_interval_ns": [build_start, build_end]}
+                   if overlap_start is not None else {})}
     finally:
         # Keep no temporary builder artifacts. Never delete v1 originals or v2.
         import shutil
         shutil.rmtree(work)
 
 
-def serving(root, work, built, admitted, ready, proceed, completed, pid_queue):
+def serving(root, work, built, admitted, ready, proceed, completed, pid_queue, overlap_start=None):
     """Separate process: four signed old readers and measured staged overlap."""
     root, work = Path(root), Path(work)
     store = SyntheticIndexStore(root / "index")
@@ -151,8 +185,19 @@ def serving(root, work, built, admitted, ready, proceed, completed, pid_queue):
         if samples[-1]["custody"]["files"] != READERS:
             raise AssertionError("four private old copies required")
         pid_queue.put(("serving", proc_identity(os.getpid())))
-        admitted.put("server_admitted")
         baseline = (store.root / "active.json").read_bytes()
+        overlap_records = []
+        if overlap_start is not None:
+            # One thread per independent signed reader; no shared reader object
+            # across threads and no retries or substituted results.
+            with ThreadPoolExecutor(max_workers=READERS) as threads:
+                futures = [threads.submit(read_wave, reader, index, built, overlap_start)
+                           for index, reader in enumerate(readers)]
+                admitted.put("server_admitted")
+                overlap_records = [entry for future in futures
+                                   for entry in future.result(timeout=30)]
+        else:
+            admitted.put("server_admitted")
         if ready.get(timeout=900) != "ready":
             raise AssertionError("builder did not stage")
         if (store.root / "active.json").read_bytes() != baseline:
@@ -214,7 +259,8 @@ def serving(root, work, built, admitted, ready, proceed, completed, pid_queue):
                 "post_switch_old_denials": 4, "new_reference_matches": 1,
                 "old_original_retained": True, "observations": samples,
                 "environment": environment(root),
-                "verdict": "finite_synthetic_diagnostic_only"}
+                "verdict": "finite_synthetic_diagnostic_only",
+                **({"overlap_requests": overlap_records} if overlap_start is not None else {})}
     finally:
         if replacement is not None:
             replacement.close()
@@ -223,24 +269,37 @@ def serving(root, work, built, admitted, ready, proceed, completed, pid_queue):
         tempfile.tempdir = original_tmp
 
 
-def run(rows):
+def run(rows, *, overlap=False, envelope_root=None):
+    if overlap and (rows != 200 or envelope_root is None):
+        raise ValueError("overlap preflight requires 200 rows and isolated root")
+    if not overlap and envelope_root is not None:
+        raise ValueError("isolated root only for overlap preflight")
     plan(rows)
     if platform.system() != "Linux":
         raise RuntimeError("Linux resource diagnostic only")
-    with tempfile.TemporaryDirectory(prefix="synthetic-isolated-builder-") as directory:
+    with tempfile.TemporaryDirectory(prefix="synthetic-isolated-builder-", dir=envelope_root) as directory:
         root = Path(directory)
-        built = fresh(build, rows, root)
+        built = fresh(identified_build if overlap else build, rows, root)
         built["rows"] = rows
         with tempfile.TemporaryDirectory(dir=root, prefix="trial-") as trial:
             context = multiprocessing.get_context("spawn")
             with context.Manager() as manager:
+                identities = {}
+                if overlap:
+                    from multiprocessing import resource_tracker
+                    # CPython test-only introspection; fail closed if unavailable.
+                    identities = dict(coordinator=proc_identity(os.getpid()),
+                                      initial_builder=built["initial_builder_identity"],
+                                      manager=proc_identity(manager._process.pid),
+                                      resource_tracker=proc_identity(resource_tracker._resource_tracker._pid))
+                overlap_start = manager.Event() if overlap else None
                 admitted, ready, proceed, completed = (manager.Queue() for _ in range(4))
                 pids, monitor_results, startup = (manager.Queue() for _ in range(3))
                 stop_sampling = manager.Event()
                 with ProcessPoolExecutor(max_workers=3, mp_context=context) as pool:
-                    sampler = pool.submit(monitor, root, pids, stop_sampling, monitor_results, startup)
-                    builder = pool.submit(isolated_builder, root, rows, admitted, ready, proceed, pids, startup)
-                    server = pool.submit(serving, root, trial, built, admitted, ready, proceed, completed, pids)
+                    sampler = pool.submit(identified_monitor if overlap else monitor, root, pids, stop_sampling, monitor_results, startup)
+                    builder = pool.submit(isolated_builder, root, rows, admitted, ready, proceed, pids, startup, overlap_start)
+                    server = pool.submit(serving, root, trial, built, admitted, ready, proceed, completed, pids, overlap_start)
                     try:
                         builder_report = builder.result(timeout=900)
                         completed.put("complete")
@@ -255,7 +314,7 @@ def run(rows):
                         pids.put(("abort", None))
                         raise
                     stop_sampling.set()
-                    sampler.result(timeout=60)
+                    sampler_identity = sampler.result(timeout=60)
                 if (builder_report["observations"][0]["process_pid"] ==
                         result["observations"][0]["process_pid"]):
                     raise AssertionError("builder and serving share process identity")
@@ -269,6 +328,11 @@ def run(rows):
                 report = {"builder": builder_report, "serving": result,
                           "synchronized": synchronized["result"],
                           "distinct_process_measurements": True}
+                if overlap:
+                    builder_id, serving_id = report["synchronized"]["process_identities"]
+                    identities.update(monitor=sampler_identity, builder=builder_id,
+                                      serving=serving_id)
+                    report["owned_roles"] = identities
             print("ISOLATED_GENERATION " + json.dumps(report, sort_keys=True), flush=True)
         if Path(trial).exists() or (root / "builder-work").exists():
             raise AssertionError("temporary workspace not cleaned")
@@ -289,5 +353,8 @@ def run(rows):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rows", type=int, required=True, choices=SIZES)
-    run(parser.parse_args().rows)
+    parser.add_argument("--overlap-preflight", action="store_true")
+    parser.add_argument("--envelope-root", type=Path)
+    args = parser.parse_args()
+    run(args.rows, overlap=args.overlap_preflight, envelope_root=args.envelope_root)
 

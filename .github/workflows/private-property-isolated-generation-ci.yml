@@ -5,6 +5,8 @@ on:
       - 'scripts/private_property_synchronized_resource_sampler.py'
       - 'tests/test_private_property_synchronized_resource_sampler.py'
       - 'scripts/private_property_isolated_generation_resource.py'
+      - 'scripts/private_property_envelope_preflight.py'
+      - 'tests/test_private_property_envelope_preflight.py'
       - 'scripts/private_property_distinct_snapshot_lifecycle.py'
       - 'tests/test_private_property_isolated_generation_resource.py'
       - 'tests/test_private_property_distinct_snapshot_lifecycle.py'
@@ -15,6 +17,8 @@ on:
       - 'scripts/private_property_synchronized_resource_sampler.py'
       - 'tests/test_private_property_synchronized_resource_sampler.py'
       - 'scripts/private_property_isolated_generation_resource.py'
+      - 'scripts/private_property_envelope_preflight.py'
+      - 'tests/test_private_property_envelope_preflight.py'
       - 'scripts/private_property_distinct_snapshot_lifecycle.py'
       - 'tests/test_private_property_isolated_generation_resource.py'
       - 'tests/test_private_property_distinct_snapshot_lifecycle.py'
@@ -49,3 +53,7 @@ jobs:
             echo "Required independent lifecycle pass $attempt"
             python -m unittest -v tests.test_private_property_isolated_generation_resource.IsolatedGenerationResourceTests.test_200_separate_processes_with_signed_custody || exit 1
           done
+      - name: Validate session evidence, role coverage and workload failure boundaries
+        run: python -m unittest -v tests.test_private_property_envelope_preflight
+      - name: Run bounded 200-row whole-session and signed overlap preflight
+        run: python -m scripts.private_property_envelope_preflight
