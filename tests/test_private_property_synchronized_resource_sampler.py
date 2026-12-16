@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.private_property_synchronized_resource_sampler import (
-    IncompleteSampling, MAX_SAMPLE_GAP_NS, allocated_tree, paired_sample,
+    IncompleteSampling, MAX_SAMPLE_GAP_NS, MAX_TREE_RESTARTS, allocated_tree, paired_sample,
     proc_identity, proc_rss, validate_samples, monitor, TransientTreeMutation,
 )
 
@@ -42,7 +42,7 @@ class SynchronizedSamplerTests(unittest.TestCase):
             dict(sample(100), timestamp_ns=True),
             dict(sample(100), pair_span_ns=250_000_001),
             dict(sample(100), file_count="2"),
-            dict(sample(100), tree_restarts=2),
+            dict(sample(100), tree_restarts=MAX_TREE_RESTARTS+1),
         ):
             with self.subTest(invalid=invalid):
                 with self.assertRaises(IncompleteSampling):
@@ -97,29 +97,30 @@ class SynchronizedSamplerTests(unittest.TestCase):
             with self.assertRaises(IncompleteSampling):
                 allocated_tree(root)
 
-    def test_transient_walk_restarts_entire_census_once_within_pair_bound(self):
+    def test_transient_walk_restarts_entire_census_within_pair_bound(self):
         for elapsed in (100, 250_000_001):
             with self.subTest(elapsed=elapsed):
-                times = iter((0, elapsed))
+                times = iter((0, 1, 2, 3, 4, elapsed))
                 with patch(__name__ + ".allocated_tree", side_effect=[
+                    TransientTreeMutation("filesystem entry vanished during walk"),
                     TransientTreeMutation("filesystem entry vanished during walk"), (900, 3)
                 ]) as tree:
                     measure = lambda: paired_sample(".", ((31, 1), (32, 1)),
                         identity_reader=lambda pid: (pid, 1), rss_reader=lambda pid: 40,
-                        tree_reader=tree, clock=lambda: next(times))
+                        tree_reader=tree, clock=lambda: next(times), pause=lambda _: None)
                     if elapsed > 250_000_000:
                         with self.assertRaises(IncompleteSampling):
                             measure()
                     else:
                         result = measure()
                         self.assertEqual(result["allocated_file_bytes"], 900)
-                        self.assertEqual(result["tree_restarts"], 1)
+                        self.assertEqual(result["tree_restarts"], 2)
                         self.assertEqual(validate_samples([result, sample(200)],
-                            expected_identities=((31, 1), (32, 1)))["whole_tree_restarts"], 1)
-                    self.assertEqual(tree.call_count, 2)
+                            expected_identities=((31, 1), (32, 1)))["whole_tree_restarts"], 2)
+                    self.assertEqual(tree.call_count, 3)
 
     def test_repeated_disappearance_or_other_walk_error_fails_closed(self):
-        for exc, calls in ((TransientTreeMutation("filesystem entry vanished during walk"), 2),
+        for exc, calls in ((TransientTreeMutation("filesystem entry vanished during walk"), MAX_TREE_RESTARTS+1),
                            (IncompleteSampling("unsupported synthetic artifact"), 1)):
             with self.subTest(calls=calls):
                 with patch(__name__ + ".allocated_tree", side_effect=exc) as tree:
@@ -128,6 +129,16 @@ class SynchronizedSamplerTests(unittest.TestCase):
                             identity_reader=lambda pid: (pid, 1), rss_reader=lambda pid: 40,
                             tree_reader=tree)
                     self.assertEqual(tree.call_count, calls)
+
+    def test_rewalk_cannot_start_after_pair_deadline(self):
+        times = iter((0, 250_000_001))
+        with patch(__name__ + ".allocated_tree",
+                   side_effect=TransientTreeMutation("filesystem entry vanished during walk")) as tree:
+            with self.assertRaisesRegex(IncompleteSampling, "pair span"):
+                paired_sample(".", ((31, 1), (32, 1)),
+                    identity_reader=lambda pid: (pid, 1), rss_reader=lambda pid: 40,
+                    tree_reader=tree, clock=lambda: next(times), pause=lambda _: None)
+            self.assertEqual(tree.call_count, 1)
 
     def test_monitor_initial_and_final_samples_even_when_stop_is_immediate(self):
         pids, output, startup = Queue(), Queue(), Queue()

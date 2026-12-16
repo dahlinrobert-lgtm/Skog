@@ -13,6 +13,8 @@ INTERVAL_SECONDS = 0.05
 MAX_PAIR_SPAN_NS = 250_000_000
 MAX_SAMPLE_GAP_NS = 500_000_000
 MAX_SAMPLES = 36000
+MAX_TREE_RESTARTS = 4
+TREE_RESTART_PAUSE_SECONDS = 0.002
 
 
 class IncompleteSampling(RuntimeError):
@@ -107,7 +109,7 @@ def allocated_tree(root):
 
 def paired_sample(root, identities, *, clock=time.monotonic_ns,
                   identity_reader=proc_identity, rss_reader=proc_rss,
-                  tree_reader=allocated_tree):
+                  tree_reader=allocated_tree, pause=time.sleep):
     if len(identities) != 2 or identities[0] == identities[1]:
         raise IncompleteSampling("distinct builder and serving identities required")
     start = clock()
@@ -118,14 +120,23 @@ def paired_sample(root, identities, *, clock=time.monotonic_ns,
     serving_rss = rss_reader(identities[1][0])
     if any(type(n) is not int or n <= 0 for n in (builder_rss, serving_rss)):
         raise IncompleteSampling("invalid paired measurement")
-    # Discard the entire incomplete census; permit one fresh whole-root
-    # census inside the SAME pair deadline. No partial data or interpolation.
+    # Discard every incomplete census. A very short bounded pause lets
+    # a concurrent rename/removal finish before a fresh whole-root walk.
+    # Never extend the original pair deadline or accept partial data.
     tree_restarts = 0
-    try:
-        disk, files = tree_reader(root)
-    except TransientTreeMutation:
-        tree_restarts = 1
-        disk, files = tree_reader(root)
+    while True:
+        try:
+            disk, files = tree_reader(root)
+            break
+        except TransientTreeMutation:
+            if tree_restarts >= MAX_TREE_RESTARTS:
+                raise
+            if clock() - start > MAX_PAIR_SPAN_NS:
+                raise IncompleteSampling("non-atomic sample exceeds pair span")
+            tree_restarts += 1
+            pause(TREE_RESTART_PAUSE_SECONDS)
+            if clock() - start > MAX_PAIR_SPAN_NS:
+                raise IncompleteSampling("non-atomic sample exceeds pair span")
     for identity in identities:
         if identity_reader(identity[0]) != identity:
             raise IncompleteSampling("process changed within sample")
@@ -159,7 +170,7 @@ def validate_samples(samples, *, expected_identities, min_samples=2):
                 or sample["combined_rss_bytes"] !=
                 sample["builder_rss_bytes"] + sample["serving_rss_bytes"]
                 or sample["pair_span_ns"] > MAX_PAIR_SPAN_NS
-                or sample["tree_restarts"] > 1):
+                or sample["tree_restarts"] > MAX_TREE_RESTARTS):
             raise IncompleteSampling("invalid paired measurement")
         if previous is not None and not 0 < sample["timestamp_ns"]-previous <= MAX_SAMPLE_GAP_NS:
             raise IncompleteSampling("missing, reordered or delayed measurement")

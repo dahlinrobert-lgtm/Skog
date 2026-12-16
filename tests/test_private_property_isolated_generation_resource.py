@@ -7,6 +7,7 @@ import unittest
 
 from scripts.private_property_isolated_generation_resource import PHASES, run
 from scripts.private_property_distinct_snapshot_lifecycle import plan
+from scripts.private_property_synchronized_resource_sampler import MAX_TREE_RESTARTS
 
 
 class IsolatedGenerationResourceTests(unittest.TestCase):
@@ -36,7 +37,7 @@ class IsolatedGenerationResourceTests(unittest.TestCase):
         self.assertGreaterEqual(report["synchronized"]["sample_count"], 2)
         self.assertGreaterEqual(report["synchronized"]["whole_tree_restarts"], 0)
         self.assertLessEqual(report["synchronized"]["whole_tree_restarts"],
-                             report["synchronized"]["sample_count"])
+                             MAX_TREE_RESTARTS * report["synchronized"]["sample_count"])
         self.assertGreater(report["synchronized"]["max_observed_combined_rss_bytes"], 0)
         self.assertGreater(report["synchronized"]["max_observed_allocated_file_bytes"], 0)
         self.assertEqual(report["synchronized"]["verdict"], "bounded_sampled_lower_bound_only")
