@@ -330,6 +330,7 @@ def run(rows):
         from scripts.private_property_shared_reader_resource import build
         built = fresh(build, rows, root)
         built["rows"] = rows
+        with tempfile.TemporaryDirectory(dir=root, prefix="trial-") as work:
             report = fresh(serve, root, work, built)
         if Path(work).exists():
             raise AssertionError("trial workspace not removed")
