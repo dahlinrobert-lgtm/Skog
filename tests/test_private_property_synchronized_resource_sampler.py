@@ -1,19 +1,21 @@
 """Offline sampler contracts, including fail-closed missing/invalid evidence."""
 import tempfile
+from queue import Queue
+from threading import Event
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from scripts.private_property_synchronized_resource_sampler import (
-    IncompleteSampling, MAX_SAMPLE_GAP_NS, allocated_tree, paired_sample,
-    proc_identity, proc_rss, validate_samples,
+    IncompleteSampling, MAX_SAMPLE_GAP_NS, MAX_TREE_RESTARTS, allocated_tree, paired_sample,
+    proc_identity, proc_rss, validate_samples, monitor, TransientTreeMutation,
 )
 
 
 def sample(timestamp, a=100, b=200, disk=300, span=100):
     return dict(timestamp_ns=timestamp, pair_span_ns=span,
                 builder_rss_bytes=a, serving_rss_bytes=b,
-                combined_rss_bytes=a+b, allocated_file_bytes=disk, file_count=2)
+                combined_rss_bytes=a+b, allocated_file_bytes=disk, file_count=2, tree_restarts=0)
 
 
 class SynchronizedSamplerTests(unittest.TestCase):
@@ -40,6 +42,7 @@ class SynchronizedSamplerTests(unittest.TestCase):
             dict(sample(100), timestamp_ns=True),
             dict(sample(100), pair_span_ns=250_000_001),
             dict(sample(100), file_count="2"),
+            dict(sample(100), tree_restarts=MAX_TREE_RESTARTS+1),
         ):
             with self.subTest(invalid=invalid):
                 with self.assertRaises(IncompleteSampling):
@@ -94,6 +97,87 @@ class SynchronizedSamplerTests(unittest.TestCase):
             with self.assertRaises(IncompleteSampling):
                 allocated_tree(root)
 
+    def test_transient_walk_restarts_entire_census_within_pair_bound(self):
+        for elapsed in (100, 250_000_001):
+            with self.subTest(elapsed=elapsed):
+                times = iter((0, 1, 2, 3, 4, elapsed))
+                with patch(__name__ + ".allocated_tree", side_effect=[
+                    TransientTreeMutation("filesystem entry vanished during walk"),
+                    TransientTreeMutation("filesystem entry vanished during walk"), (900, 3)
+                ]) as tree:
+                    measure = lambda: paired_sample(".", ((31, 1), (32, 1)),
+                        identity_reader=lambda pid: (pid, 1), rss_reader=lambda pid: 40,
+                        tree_reader=tree, clock=lambda: next(times), pause=lambda _: None)
+                    if elapsed > 250_000_000:
+                        with self.assertRaises(IncompleteSampling):
+                            measure()
+                    else:
+                        result = measure()
+                        self.assertEqual(result["allocated_file_bytes"], 900)
+                        self.assertEqual(result["tree_restarts"], 2)
+                        self.assertEqual(validate_samples([result, sample(200)],
+                            expected_identities=((31, 1), (32, 1)))["whole_tree_restarts"], 2)
+                    self.assertEqual(tree.call_count, 3)
+
+    def test_repeated_disappearance_or_other_walk_error_fails_closed(self):
+        for exc, calls in ((TransientTreeMutation("filesystem entry vanished during walk"), MAX_TREE_RESTARTS+1),
+                           (IncompleteSampling("unsupported synthetic artifact"), 1)):
+            with self.subTest(calls=calls):
+                with patch(__name__ + ".allocated_tree", side_effect=exc) as tree:
+                    with self.assertRaises(IncompleteSampling):
+                        paired_sample(".", ((31, 1), (32, 1)),
+                            identity_reader=lambda pid: (pid, 1), rss_reader=lambda pid: 40,
+                            tree_reader=tree)
+                    self.assertEqual(tree.call_count, calls)
+
+    def test_rewalk_cannot_start_after_pair_deadline(self):
+        times = iter((0, 250_000_001))
+        with patch(__name__ + ".allocated_tree",
+                   side_effect=TransientTreeMutation("filesystem entry vanished during walk")) as tree:
+            with self.assertRaisesRegex(IncompleteSampling, "pair span"):
+                paired_sample(".", ((31, 1), (32, 1)),
+                    identity_reader=lambda pid: (pid, 1), rss_reader=lambda pid: 40,
+                    tree_reader=tree, clock=lambda: next(times), pause=lambda _: None)
+            self.assertEqual(tree.call_count, 1)
+
+    def test_monitor_initial_and_final_samples_even_when_stop_is_immediate(self):
+        pids, output, startup = Queue(), Queue(), Queue()
+        pids.put(("builder", (31, 1)))
+        pids.put(("serving", (32, 1)))
+        stop = Event()
+        stop.set()
+        with patch("scripts.private_property_synchronized_resource_sampler.paired_sample",
+                   side_effect=[sample(100), sample(200)]) as observation:
+            monitor(".", pids, stop, output, startup)
+        self.assertEqual(startup.get_nowait(), {"ok": True})
+        result = output.get_nowait()
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["result"]["sample_count"], 2)
+        self.assertEqual(observation.call_count, 2)
+
+    def test_monitor_start_failure_has_only_fixed_reason_and_no_verdict(self):
+        for error, reason in ((IncompleteSampling("missing or invalid RSS"), "missing or invalid RSS"),
+                              (IncompleteSampling("private arbitrary detail"), "unclassified monitor failure")):
+            pids, output, startup = Queue(), Queue(), Queue()
+            pids.put(("builder", (31, 1)))
+            pids.put(("serving", (32, 1)))
+            with patch("scripts.private_property_synchronized_resource_sampler.paired_sample",
+                       side_effect=error):
+                monitor(".", pids, Event(), output, startup)
+            self.assertEqual(startup.get_nowait(), {"ok": False, "reason": reason})
+            self.assertEqual(output.get_nowait(), {"ok": False, "reason": reason})
+
+    def test_walk_disappearance_is_typed_but_other_os_errors_are_not(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with patch("os.walk", return_value=[(folder, [], ["vanished"])]):
+                with self.assertRaises(TransientTreeMutation):
+                    allocated_tree(root)
+            with patch("os.walk", side_effect=PermissionError("private path")):
+                with self.assertRaises(IncompleteSampling) as caught:
+                    allocated_tree(root)
+                self.assertNotIsInstance(caught.exception, TransientTreeMutation)
+
     def test_bad_stat_or_missing_rss(self):
         with patch("pathlib.Path.read_text", return_value="invalid"):
             with self.assertRaises(IncompleteSampling):
@@ -106,3 +190,4 @@ class SynchronizedSamplerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -39,7 +39,7 @@ PHASES = ("old_admitted", "builder_staged", "after_activation",
           "new_closed", "temporary_cleaned")
 
 
-def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, stop_sampling):
+def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, startup):
     """Build and stage distinct v2 while v1 is current; activate only on signal."""
     root = Path(root)
     work = root / "builder-work"
@@ -56,6 +56,12 @@ def isolated_builder(root, rows, admitted, ready, proceed, pid_queue, stop_sampl
         if admitted.get(timeout=900) != "server_admitted":
             raise AssertionError("signed serving was not admitted before building")
         pid_queue.put(("builder", proc_identity(os.getpid())))
+        try:
+            initial = startup.get(timeout=60)
+        except Empty as error:
+            raise IncompleteSampling("sampler startup result absent") from error
+        if initial.get("ok") is not True:
+            raise IncompleteSampling("sampler startup rejected: " + initial.get("reason", "unknown"))
         observe("builder_start")
         packages = new_packages(rows)
         release, inventory = next_release(work, packages)
@@ -229,19 +235,24 @@ def run(rows):
             context = multiprocessing.get_context("spawn")
             with context.Manager() as manager:
                 admitted, ready, proceed, completed = (manager.Queue() for _ in range(4))
-                pids, monitor_results = manager.Queue(), manager.Queue()
+                pids, monitor_results, startup = (manager.Queue() for _ in range(3))
                 stop_sampling = manager.Event()
                 with ProcessPoolExecutor(max_workers=3, mp_context=context) as pool:
-                    sampler = pool.submit(monitor, root, pids, stop_sampling, monitor_results)
-                    builder = pool.submit(isolated_builder, root, rows, admitted, ready, proceed, pids, stop_sampling)
+                    sampler = pool.submit(monitor, root, pids, stop_sampling, monitor_results, startup)
+                    builder = pool.submit(isolated_builder, root, rows, admitted, ready, proceed, pids, startup)
                     server = pool.submit(serving, root, trial, built, admitted, ready, proceed, completed, pids)
                     try:
                         builder_report = builder.result(timeout=900)
                         completed.put("complete")
                         result = server.result(timeout=900)
                     except BaseException:
-                        completed.put("error")
+                        # Release waiting workers on the error path, including
+                        # a rejected initial monitor observation. No activation.
                         stop_sampling.set()
+                        for channel in (admitted, ready, proceed, completed):
+                            channel.put("error")
+                        pids.put(("abort", None))
+                        pids.put(("abort", None))
                         raise
                     stop_sampling.set()
                     sampler.result(timeout=60)
@@ -254,7 +265,7 @@ def run(rows):
                     raise IncompleteSampling("sampler result absent") from error
                 if not synchronized.get("ok"):
                     raise IncompleteSampling(
-                        "synchronized evidence rejected: " + str(synchronized.get("error")))
+                        "synchronized evidence rejected: " + str(synchronized.get("reason")))
                 report = {"builder": builder_report, "serving": result,
                           "synchronized": synchronized["result"],
                           "distinct_process_measurements": True}
@@ -279,3 +290,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rows", type=int, required=True, choices=SIZES)
     run(parser.parse_args().rows)
+
