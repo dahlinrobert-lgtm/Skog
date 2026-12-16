@@ -228,8 +228,11 @@ def run(rows):
                     server = pool.submit(serving, root, trial, built, ready, proceed, completed)
                     try:
                         builder_report = builder.result(timeout=900)
-                    finally:
-                        completed.put("complete" if builder.done() and builder.exception() is None else "error")
+                    except BaseException:
+                        completed.put("error")
+                        raise
+                    else:
+                        completed.put("complete")
                     result = server.result(timeout=900)
                 if (builder_report["observations"][0]["process_pid"] ==
                         result["observations"][0]["process_pid"]):
