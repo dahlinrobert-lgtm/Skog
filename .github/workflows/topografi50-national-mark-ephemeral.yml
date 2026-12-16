@@ -1,0 +1,44 @@
+name: Topografi 50 national mark ephemeral inventory
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_national_mark_download:
+        description: "Authorize exactly one existing national mark ZIP (2533598293 bytes), no other asset"
+        type: boolean
+        required: true
+        default: false
+      confirm_ephemeral_budget:
+        description: "Approve 4 GiB minimum free disk, 1 GiB reserve, 10 minute asset limit, no extraction or persistence"
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: topografi50-geotorget-metadata-probe
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_national_mark_download == true && inputs.confirm_ephemeral_budget == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline metadata and mark acquisition regressions before credentials
+        run: |
+          python -m unittest discover -s tests -p 'test_topografi50_geotorget_metadata_probe.py' -v
+          python -m unittest discover -s tests -p 'test_topografi50_national_mark_acquisition.py' -v
+      - name: Single bounded ephemeral mark inventory
+        env:
+          GEOTORGET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
+          GEOTORGET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
+          GEOTORGET_ORDER_ID: ${{ secrets.TOPOGRAFI_50_GEODATATORGET_ORDERID }}
+        run: python -m scripts.topografi50_national_mark_acquisition --confirm-national-mark-download --confirm-ephemeral-budget

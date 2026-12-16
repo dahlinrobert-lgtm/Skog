@@ -1,0 +1,295 @@
+"""One explicitly authorized national mark archive; temporary custody only.
+
+No POST, redirects, retries, other assets, extraction, geometry, or persistence.
+The observed latest-delivery sandwich is not an immutable supplier version pin.
+"""
+from __future__ import annotations
+
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import ssl
+import stat
+import struct
+import sys
+import tempfile
+import time
+import zipfile
+
+from scripts import topografi50_geotorget_metadata_probe as probe
+
+EXPECTED_BYTES = 2_533_598_293
+EXPECTED_DELIVERY_BYTES = 5_371_411_388
+EXPECTED_ROOT_FILES = 14
+TARGET = "mark_sverige.zip"
+PATH_PREFIX = "/leverans/latest/files/root/" + TARGET + "?q="
+MIN_FREE = 4 * 1024**3
+RESERVE = 1024**3
+CHUNK = 1024**2
+ASSET_SECONDS = 600
+SOCKET_SECONDS = 20
+MAX_MEMBERS = 128
+MAX_CENTRAL_BYTES = 1024**2
+MAX_DECLARED_EXPANSION = 32 * 1024**3
+
+Error = probe.ProbeError
+
+
+def _text(value):
+    if (type(value) is not str or not 1 <= len(value) <= 256
+            or any(ord(c) < 32 or ord(c) == 127 for c in value)):
+        raise Error("metadata_identity_invalid")
+    return value
+
+
+def _delivery_key(doc):
+    size = probe._delivery_summary(doc)["delivery_size_bytes_declared"]
+    if size != EXPECTED_DELIVERY_BYTES or doc.get("typ") != "BAS":
+        raise Error("delivery_scope_changed")
+    return (_text(doc.get("objektidentitet")), _text(doc.get("skapad")),
+            _text(doc.get("uppdaterad")), size)
+
+
+def _asset_path(value):
+    # Only the documented relative root path of the one asset; q is opaque.
+    if type(value) is not str or not value.startswith(PATH_PREFIX):
+        raise Error("asset_path_denied")
+    token = value[len(PATH_PREFIX):]
+    if not 1 <= len(token) <= 8192 or not re.fullmatch(
+            r"(?:[A-Za-z0-9._~+/=\-]|%[0-9A-Fa-f]{2})+", token):
+        raise Error("asset_path_denied")
+    return value
+
+
+def _candidate(entries):
+    report = probe._listing_summary(entries)
+    if (not report["listing_flat"] or report["root_files"] != EXPECTED_ROOT_FILES
+            or report["national_mark_bytes_declared"] != EXPECTED_BYTES
+            or report["other_mark_filename_candidates"] != 0):
+        raise Error("listing_scope_changed")
+    entry = next(item for item in entries if item["title"] == TARGET)
+    return _asset_path(entry.get("path")), (_text(entry.get("updated")), entry["length"])
+
+
+def _free(path, required):
+    free = shutil.disk_usage(path).free
+    if free < required:
+        raise Error("insufficient_temporary_disk")
+    return free
+
+
+def _stream_asset(order_id, path, auth, output):
+    if not probe._valid_order_id(order_id):
+        raise Error("invalid_order_id")
+    path = _asset_path(path)
+    conn = None
+    size = 0
+    digest = hashlib.sha256()
+    deadline = time.monotonic() + ASSET_SECONDS
+    try:
+        conn = http.client.HTTPSConnection(probe.HOST, 443, timeout=SOCKET_SECONDS,
+                                           context=ssl.create_default_context())
+        conn.request("GET", probe.BASE + order_id + path, headers={
+            "Accept": "application/octet-stream, application/zip",
+            "Accept-Encoding": "identity", "Authorization": auth,
+            "User-Agent": "Skogssikt-Topografi50-mark-ephemeral/1.0"})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise Error("asset_http_denied")
+        if response.getheader("Content-Type", "").split(";", 1)[0].strip().lower() not in (
+                "application/octet-stream", "application/zip"):
+            raise Error("asset_content_type_denied")
+        if (response.getheader("Content-Encoding", "identity").lower() != "identity"
+                or response.getheader("Transfer-Encoding") is not None
+                or response.getheader("Content-Range") is not None):
+            raise Error("asset_framing_denied")
+        # No missing/ambiguous length, no partial HTTP response.
+        if response.getheader("Content-Length") != str(EXPECTED_BYTES):
+            raise Error("asset_declared_size_mismatch")
+        with output.open("xb") as file:
+            while True:
+                if time.monotonic() >= deadline:
+                    raise Error("asset_timeout")
+                block = response.read1(min(CHUNK, EXPECTED_BYTES + 1 - size))
+                if time.monotonic() >= deadline:
+                    raise Error("asset_timeout")
+                if not block:
+                    break
+                if size + len(block) > EXPECTED_BYTES:
+                    raise Error("asset_size_exceeded")
+                file.write(block)
+                digest.update(block)
+                size += len(block)
+                _free(output.parent, RESERVE)
+            if size != EXPECTED_BYTES:
+                raise Error("asset_truncated")
+            file.flush()
+            os.fsync(file.fileno())
+        return digest.hexdigest()
+    except Error:
+        raise
+    except (OSError, ValueError, http.client.HTTPException):
+        raise Error("asset_transport_or_write_failed") from None
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def _verify_file(path, digest):
+    if path.stat().st_size != EXPECTED_BYTES:
+        raise Error("local_size_mismatch")
+    with path.open("rb") as file:
+        observed = hashlib.file_digest(file, "sha256").hexdigest()
+    if observed != digest:
+        raise Error("local_digest_mismatch")
+
+
+def _central_directory(path):
+    """Bound ZIP/ZIP64 central-directory read before opening ZipFile.
+
+    Reject multi-disk, split/extra trailers and oversized metadata; no inflate.
+    """
+    length = path.stat().st_size
+    with path.open("rb") as file:
+        file.seek(max(0, length - 65557))
+        tail = file.read()
+        pos = tail.rfind(b"PK\x05\x06")
+        if pos < 0 or len(tail) - pos < 22:
+            raise Error("zip_end_missing")
+        end_offset = length - len(tail) + pos
+        _, disk, central_disk, disk_count, count, size, offset, comment = struct.unpack_from(
+            "<4s4H2IH", tail, pos)
+        if pos + 22 + comment != len(tail) or disk or central_disk or disk_count != count:
+            raise Error("zip_end_invalid")
+        central_end = end_offset
+        locator = b""
+        if end_offset >= 20:
+            file.seek(end_offset - 20)
+            locator = file.read(20)
+        if locator.startswith(b"PK\x06\x07"):
+            _, locator_disk, zip64_offset, disks = struct.unpack("<4sIQI", locator)
+            if locator_disk or disks != 1 or zip64_offset + 56 != end_offset - 20:
+                raise Error("zip64_locator_invalid")
+            file.seek(zip64_offset)
+            values = struct.unpack("<4sQ2H2I4Q", file.read(56))
+            sig, record_size, _, _, d1, d2, n1, n2, s64, o64 = values
+            if (sig != b"PK\x06\x06" or record_size != 44 or d1 or d2 or n1 != n2
+                    or count not in (n2, 0xffff)
+                    or size not in (s64, 0xffffffff) or offset not in (o64, 0xffffffff)):
+                raise Error("zip64_end_invalid")
+            count, size, offset, central_end = n2, s64, o64, zip64_offset
+        elif count == 0xffff or size == 0xffffffff or offset == 0xffffffff:
+            raise Error("zip64_locator_missing")
+        if (not 1 <= count <= MAX_MEMBERS or not 46 <= size <= MAX_CENTRAL_BYTES
+                or offset + size != central_end):
+            raise Error("zip_central_budget_or_bounds")
+        return count, offset
+
+
+def _zip_inventory(path):
+    count, central_offset = _central_directory(path)
+    total = gpkg = files = 0
+    seen = set()
+    with zipfile.ZipFile(path, "r") as archive:
+        members = archive.infolist()
+        if len(members) != count:
+            raise Error("zip_member_count_mismatch")
+        for info in members:
+            name = info.orig_filename
+            trimmed = name[:-1] if info.is_dir() else name
+            parts = trimmed.split("/")
+            if (not 1 <= len(name) <= 512 or any(not part or part in (".", "..") for part in parts)
+                    or ":" in name or "\\" in name or any(ord(c) < 32 or ord(c) == 127 for c in name)
+                    or trimmed.casefold() in seen):
+                raise Error("zip_member_name_denied")
+            seen.add(trimmed.casefold())
+            mode = stat.S_IFMT(info.external_attr >> 16)
+            if (mode not in (0, stat.S_IFREG, stat.S_IFDIR)
+                    or (mode == stat.S_IFDIR and not info.is_dir())
+                    or (mode == stat.S_IFREG and info.is_dir())
+                    or info.flag_bits & 1
+                    or info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    or not 0 <= info.header_offset < central_offset
+                    or info.compress_size > central_offset - info.header_offset
+                    or (info.is_dir() and info.file_size)):
+                raise Error("zip_member_type_or_bounds_denied")
+            total += info.file_size
+            if total > MAX_DECLARED_EXPANSION:
+                raise Error("zip_declared_expansion_exceeded")
+            if not info.is_dir():
+                files += 1
+                gpkg += int(trimmed.lower().endswith(".gpkg"))
+        if not gpkg:
+            raise Error("zip_no_geopackage_candidate")
+    return {"zip_central_members": count, "zip_file_members": files,
+            "gpkg_filename_candidates": gpkg, "declared_uncompressed_bytes": total,
+            "zip_crc_verified": False, "geopackage_contents_verified": False}
+
+
+def acquire(order_id, username, password, temp_root, *, confirmed=False, budget_confirmed=False):
+    if confirmed is not True or budget_confirmed is not True:
+        raise Error("confirmation_required")
+    if not probe._valid_order_id(order_id):
+        raise Error("invalid_order_id")
+    auth = probe._auth(username, password)
+    with tempfile.TemporaryDirectory(prefix="topo50-mark-", dir=temp_root) as tmp:
+        folder = Path(tmp)
+        preflight_free = _free(folder, max(MIN_FREE, EXPECTED_BYTES + RESERVE))
+
+        def get(suffix):
+            return probe._get_json(order_id, suffix, auth)
+        order = probe._order_summary(get(probe.SUFFIXES[0]), order_id)
+        if (order["order_status"] != "AKTIV" or order["subscription"] is not True
+                or not order["declared_epsg3006"]):
+            raise Error("order_scope_changed")
+        key = _delivery_key(get(probe.SUFFIXES[1]))
+        asset_path, fingerprint = _candidate(get(probe.SUFFIXES[2]))
+        if _delivery_key(get(probe.SUFFIXES[1])) != key:
+            raise Error("delivery_changed_before_asset")
+        _free(folder, max(MIN_FREE, EXPECTED_BYTES + RESERVE))
+        output = folder / TARGET
+        digest = _stream_asset(order_id, asset_path, auth, output)
+        post_download_free = _free(folder, RESERVE)
+        if _delivery_key(get(probe.SUFFIXES[1])) != key:
+            raise Error("delivery_changed_after_asset")
+        _, after = _candidate(get(probe.SUFFIXES[2]))
+        if after != fingerprint or _delivery_key(get(probe.SUFFIXES[1])) != key:
+            raise Error("delivery_or_listing_changed_after_asset")
+        _verify_file(output, digest)
+        report = _zip_inventory(output)
+        report.update({"status": "temporary_mark_archive_inventory_complete",
+                       "archive_bytes": EXPECTED_BYTES, "sha256": digest,
+                       "preflight_free_bytes": preflight_free,
+                       "post_download_free_bytes": post_download_free,
+                       "metadata_get_count": 7, "asset_requests": 1,
+                       "delivery_observations_equal": True, "same_delivery_pinned": False,
+                       "extracted": False, "county_pilot_verified": False})
+    report["temporary_cleanup_complete"] = True
+    return report
+
+
+def main():
+    try:
+        if sys.argv[1:] != ["--confirm-national-mark-download", "--confirm-ephemeral-budget"]:
+            raise Error("confirmation_required")
+        report = acquire(os.environ.get("GEOTORGET_ORDER_ID", ""),
+                         os.environ.get("GEOTORGET_USERNAME", ""),
+                         os.environ.get("GEOTORGET_PASSWORD", ""),
+                         os.environ.get("RUNNER_TEMP") or None,
+                         confirmed=True, budget_confirmed=True)
+        print(json.dumps(report, sort_keys=True))
+    except Error as exc:
+        print(json.dumps({"status": "failed_closed", "reason": str(exc)}))
+        return 2
+    except (Exception, KeyboardInterrupt):
+        print('{"status":"failed_closed","reason":"unexpected_failure"}')
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
