@@ -18,9 +18,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from scripts.private_property_shared_reader_resource import (
     checkpoint, disk_tree, environment, file_usage, fresh,
 )
-from scripts.private_property_shared_reader_comparison import (
-    public, synthetic_fixture,
-)
+from scripts.private_property_shared_reader_comparison import public
 from scripts.private_property_ed25519_ledger import accept, provision
 from scripts.private_property_ed25519_pin import issue
 from scripts.private_property_reusable_snapshot_probe import blocked
@@ -28,13 +26,16 @@ from scripts.private_property_shared_ledger_reader import SharedLedgerReader
 from scripts.private_property_sqlite_selective_probe import create_projection
 from scripts.private_property_streaming_probe import freeze, search
 from scripts.private_property_versioned_index import SyntheticIndexStore
+from scripts.lantmateriet_inventory_envelope import build_inventory_envelope
+from scripts.lantmateriet_municipal_publication import MunicipalPublicationStore
+from scripts.lantmateriet_national_release import NationalReleaseStore
 from tests.test_private_property_reference_catalog import package, query, row
 
 SIZES = (200, 200000)
 READERS = 4
 PHASES = (
     "old_admitted", "new_incomplete_rejected", "new_staged",
-    "after_activation", "old_closed", "new_admitted",
+    "after_activation", "old_denied", "old_closed", "new_admitted",
     "new_closed", "temporary_cleaned",
 )
 
@@ -54,15 +55,62 @@ def digest(path):
 
 
 def new_packages(rows):
-    """Same complete scope and row count, but independently different values."""
+    """Complete independent synthetic values and distinct provenance digests."""
     half = rows // 2
-    return {
-        code: package([
-            row(code=code, fid=i + 1,
-                ref=f"SYNTHETIC-NEW-{code}-{i}", unit=i, tract="NEXT")
-            for i in range(half)
-        ], code) for code in ("2580", "2582")
-    }
+    result = {}
+    for code, letter in (("2580", "c"), ("2582", "d")):
+        records = [row(code=code, fid=i + 1,
+                       ref=f"SYNTHETIC-NEW-{code}-{i}",
+                       unit=i, tract="NEXT")
+                   for i in range(half)]
+        for record in records:
+            record["source"]["archive_sha256"] = letter * 64
+        pkg = package(records, code)
+        pkg["archive_sha256"] = letter * 64
+        result[code] = pkg
+    return result
+
+
+def next_release(work, packages):
+    """Build matching fully synthetic municipal and national provenance."""
+    inventory = build_inventory_envelope(
+        source_id="lantmateriet.fastighetsindelning",
+        collection_id="fastighetsindelning-nedladdning-vektor",
+        inventory_run_id="synthetic-distinct-generation-v2",
+        created_at="2026-12-16T00:00:00Z",
+        items=[{"municipality_code": code,
+                "asset_key": "synthetic-new-" + code, "bytes": 200}
+               for code in sorted(packages)],
+    )
+    municipal = MunicipalPublicationStore(work / "next-municipal")
+    for code, pkg in packages.items():
+        municipal.publish(
+            municipality_code=code, version_id="v2",
+            run_id="distinct-" + code, source_sha256=pkg["archive_sha256"],
+            schema_version=1, layer_count=7,
+            total_layer_rows=len(pkg["rows"]), validation_status="complete",
+        )
+    release = NationalReleaseStore(work / "next-national", municipal).publish(
+        release_id="distinct-v2", inventory_envelope=inventory,
+    )
+    return release, inventory
+
+
+def validate_staged(store):
+    """Validate immutable v2 prior to activation without moving active pointer."""
+    folder = store.root / "versions" / "v2"
+    manifest_bytes = (folder / "manifest.json").read_bytes()
+    manifest = json.loads(manifest_bytes)
+    catalog_bytes = (folder / "catalog.json").read_bytes()
+    catalog = json.loads(catalog_bytes)
+    if (manifest.get("version_id") != "v2"
+            or manifest.get("status") != "complete"
+            or hashlib.sha256(catalog_bytes).hexdigest() != manifest.get("catalog_sha256")
+            or catalog.get("source_row_count") != manifest.get("source_row_count")
+            or catalog.get("packages") != manifest.get("packages")):
+        raise AssertionError("invalid unactivated complete generation")
+    store._validate_bound(catalog, manifest["release"], manifest["inventory_envelope"])
+    return {"catalog": catalog, "manifest": manifest}
 
 
 def assert_different(old_pin, new_pin, old_result, new_result):
@@ -137,13 +185,15 @@ def serve(root, work, built):
             raise AssertionError("old private custody integrity")
 
         # An actually incomplete NEW content set must not move active.json.
+        packages = new_packages(built["rows"])
+        release, inventory = next_release(work, packages)
         partial = new_packages(built["rows"])
         partial["2582"]["status"] = "partial"
         old_pointer = (store.root / "active.json").read_bytes()
         try:
             store.publish(version_id="v2", packages=partial,
-                          release=built["release"],
-                          inventory_envelope=built["envelope"])
+                          release=release,
+                          inventory_envelope=inventory)
         except ValueError:
             pass
         else:
@@ -158,14 +208,13 @@ def serve(root, work, built):
 
         # Stage a truly distinct complete synthetic version, but fail the
         # final pointer replace. The previously active version must survive.
-        packages = new_packages(built["rows"])
         new_query = dict(query(), kommunkod="2580", enhet=0, trakt="NEXT")
         with patch("scripts.private_property_versioned_index._activate",
                    side_effect=OSError("test-only pointer hold")):
             try:
                 store.publish(version_id="v2", packages=packages,
-                              release=built["release"],
-                              inventory_envelope=built["envelope"])
+                              release=release,
+                              inventory_envelope=inventory)
             except OSError:
                 pass
             else:
@@ -181,31 +230,40 @@ def serve(root, work, built):
         for r in readers:
             if r.search(cases[0], authorized=True) != expected[0]:
                 raise AssertionError("old reader blocked during staging")
+        # Existing projection builder expects current(). Substitute the
+        # validated staged v2 only inside this offline experiment. The actual
+        # active pointer remains v1 until the complete projection exists.
+        staged = validate_staged(store)
+        with patch.object(store, "current", return_value=staged):
+            create_projection(store)
+        if (store.root / "active.json").read_bytes() != old_pointer:
+            raise AssertionError("projection staging changed active pointer")
+        assert_old_unchanged(store, old_pin, old_census)
         observe("new_staged")
 
-        # The complete v2 is activated via the actual atomic pointer replace.
-        # Its SQLite projection is prepared while the v1 pointer is active:
-        # only this isolated test uses a temporary activation to build the
-        # existing projection, then restores v1 before admitting old readers.
-        # The production builder API is not changed.
+        # Existing publisher performs the single atomic activation after
+        # complete original, manifest and SQLite derivative are all staged.
         store.publish(version_id="v2", packages=packages,
-                      release=built["release"],
-                      inventory_envelope=built["envelope"])
+                      release=release, inventory_envelope=inventory)
         if store.current()["manifest"]["version_id"] != "v2":
             raise AssertionError("complete version did not activate")
-        create_projection(store)
         new_pin = freeze(store)
         new_expected = search(store, new_query, pin=new_pin, authorized=True)
         assert_different(old_pin, new_pin, expected[0], new_expected)
-        # With pinned pointer, old requests MUST fail closed after activation,
-        # although the pre-existing private bytes remain intact until close.
+        # Old private snapshots remain byte-identical immediately following
+        # activation. A subsequent search using an old pin must fail closed;
+        # existing reader policy closes private custody on that denial.
+        if (disk_tree(custody)["files"] != READERS
+                or any(digest(Path(r.reader._custody.name) / "verified.sqlite3") != old_digest
+                       for r in readers)):
+            raise AssertionError("old private custody lost at activation")
+        if digest(old_projection) != old_digest:
+            raise AssertionError("old immutable original removed")
+        observe("after_activation")
         for r in readers:
             if r.search(cases[0], authorized=True) != blocked():
                 raise AssertionError("old reader still admitted after switch")
-        if [digest(Path(p)) for p in (old_projection,)] != [old_digest]:
-            raise AssertionError("old immutable original removed")
-        observe("after_activation")
-        # Closing old handles is the first safe point for old private custody.
+        observe("old_denied")
         for r in readers:
             r.close()
         if disk_tree(custody)["files"]:
@@ -238,8 +296,9 @@ def serve(root, work, built):
         if tuple(r["phase"] for r in observations) != PHASES:
             raise AssertionError("incomplete checkpoint series")
         if (observations[0]["custody"]["files"] != READERS
-                or observations[3]["custody"]["files"] != 0
-                or observations[5]["custody"]["files"] != 1
+                or observations[3]["custody"]["files"] != READERS
+                or observations[4]["custody"]["files"] != 0
+                or observations[6]["custody"]["files"] != 1
                 or observations[-1]["custody"]["files"] != 0):
             raise AssertionError("invalid private lifecycle census")
         return {
@@ -271,13 +330,6 @@ def run(rows):
         from scripts.private_property_shared_reader_resource import build
         built = fresh(build, rows, root)
         built["rows"] = rows
-        # The release and inventory needed for v2 are carried explicitly from
-        # the same validated synthetic v1, not forged at admission.
-        with tempfile.TemporaryDirectory(dir=root, prefix="trial-") as work:
-            source = SyntheticIndexStore(root / "index")
-            active = source.current()
-            built["release"] = active["manifest"]["release"]
-            built["envelope"] = active["manifest"]["inventory_envelope"]
             report = fresh(serve, root, work, built)
         if Path(work).exists():
             raise AssertionError("trial workspace not removed")
