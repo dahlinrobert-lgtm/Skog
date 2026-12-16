@@ -12,6 +12,11 @@ on:
         type: boolean
         required: true
         default: false
+      confirm_extended_asset_budget:
+        description: "Optional separate approval: 30 minute asset limit, 40 minute outer job instead of 10/15"
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -21,7 +26,7 @@ jobs:
   inventory:
     if: github.ref == 'refs/heads/main' && inputs.confirm_national_mark_download == true && inputs.confirm_ephemeral_budget == true
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: ${{ inputs.confirm_extended_asset_budget && 40 || 15 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,4 +46,12 @@ jobs:
           GEOTORGET_USERNAME: ${{ secrets.LANTMATERIET_USERNAME }}
           GEOTORGET_PASSWORD: ${{ secrets.LANTMATERIET_PASSWORD }}
           GEOTORGET_ORDER_ID: ${{ secrets.TOPOGRAFI_50_GEODATATORGET_ORDERID }}
-        run: python -m scripts.topografi50_national_mark_acquisition --confirm-national-mark-download --confirm-ephemeral-budget
+          EXTENDED_ASSET_BUDGET: ${{ inputs.confirm_extended_asset_budget }}
+        run: |
+          args=(--confirm-national-mark-download --confirm-ephemeral-budget)
+          case "$EXTENDED_ASSET_BUDGET" in
+            true) args+=(--confirm-extended-asset-budget) ;;
+            false) ;;
+            *) exit 2 ;;
+          esac
+          python -m scripts.topografi50_national_mark_acquisition "${args[@]}"

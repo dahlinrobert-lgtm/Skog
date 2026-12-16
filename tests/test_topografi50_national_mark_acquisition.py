@@ -1,4 +1,5 @@
 """Small synthetic archives and mocked transport; no service or credentials."""
+from contextlib import redirect_stdout
 import hashlib
 import io
 import json
@@ -59,8 +60,9 @@ class AcquisitionTests(unittest.TestCase):
         self.size.start()
         self.addCleanup(self.size.stop)
 
-    def simulate(self, answers, *, fail_asset=False, free=True):
-        def download(oid, path, auth, output):
+    def simulate(self, answers, *, fail_asset=False, free=True, extended=False):
+        def download(oid, path, auth, output, *, asset_seconds):
+            self.assertEqual(asset_seconds, mark.EXTENDED_ASSET_SECONDS if extended else mark.ASSET_SECONDS)
             self.assertEqual((oid, path), (ORDER, PATH))
             output.write_bytes(self.body)
             if fail_asset:
@@ -72,7 +74,7 @@ class AcquisitionTests(unittest.TestCase):
                              side_effect=None if free else mark.Error("insufficient_temporary_disk")):
             try:
                 result = mark.acquire(ORDER, USER, PASSWORD, self.root,
-                                      confirmed=True, budget_confirmed=True)
+                                      confirmed=True, budget_confirmed=True, extended_budget_confirmed=extended)
             finally:
                 self.assertEqual(list(self.root.iterdir()), [])
                 self.get_calls = get.call_args_list
@@ -85,6 +87,7 @@ class AcquisitionTests(unittest.TestCase):
         self.assertEqual([x.args[1] for x in self.get_calls],
                          [probe.SUFFIXES[i] for i in (0, 1, 2, 1, 1, 2, 1)])
         self.assertEqual(out["metadata_get_count"], 7)
+        self.assertEqual(out["asset_budget_seconds"], 600)
         self.assertEqual(out["sha256"], hashlib.sha256(self.body).hexdigest())
         self.assertEqual(out["gpkg_filename_candidates"], 1)
         self.assertEqual(out["preflight_free_bytes"], 8*1024**3)
@@ -110,6 +113,42 @@ class AcquisitionTests(unittest.TestCase):
         with patch.object(mark.shutil, "disk_usage", return_value=MagicMock(free=0)):
             with self.assertRaisesRegex(mark.Error, "^insufficient_temporary_disk$"):
                 mark._free(self.root, 1)
+
+    def test_extended_budget_is_explicit_and_does_not_expand_scope(self):
+        out = self.simulate(replies(len(self.body)), extended=True)
+        self.assertEqual(out["asset_budget_seconds"], 1800)
+        self.assertEqual(len(self.get_calls), 7)
+        self.assertEqual(self.asset_calls, 1)
+        with patch.object(probe, "_get_json") as get:
+            for invalid in (1, "true", None):
+                with self.assertRaisesRegex(mark.Error, "^confirmation_required$"):
+                    mark.acquire(ORDER, USER, PASSWORD, self.root, confirmed=True,
+                                 budget_confirmed=True, extended_budget_confirmed=invalid)
+            get.assert_not_called()
+
+    def test_cli_exact_confirmations_and_safe_failure_output(self):
+        standard = ["--confirm-national-mark-download", "--confirm-ephemeral-budget"]
+        extra = "--confirm-extended-asset-budget"
+        for args in ([], [extra], standard[:1] + [extra], standard + [extra, extra]):
+            with patch.object(mark.sys, "argv", ["script"] + args), \
+                    patch.object(mark, "acquire") as acquire, redirect_stdout(io.StringIO()):
+                self.assertEqual(mark.main(), 2)
+                acquire.assert_not_called()
+        for args, extended in ((standard, False), (standard + [extra], True)):
+            with patch.object(mark.sys, "argv", ["script"] + args), \
+                    patch.object(mark, "acquire", return_value={"status": "synthetic"}) as acquire, \
+                    redirect_stdout(io.StringIO()):
+                self.assertEqual(mark.main(), 0)
+                self.assertIs(acquire.call_args.kwargs["extended_budget_confirmed"], extended)
+        diagnostic = {"asset_phase": "body", "received_bytes": 17,
+                      "written_bytes": 16, "asset_elapsed_seconds": 600.1,
+                      "expected_bytes": 20, "asset_budget_seconds": 600}
+        with patch.object(mark.sys, "argv", ["script"] + standard), \
+                patch.object(mark, "acquire", side_effect=mark.AssetFailure("asset_timeout", diagnostic)), \
+                redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(mark.main(), 2)
+        self.assertEqual(json.loads(output.getvalue()),
+                         {"status": "failed_closed", "reason": "asset_timeout", **diagnostic})
 
     def test_scope_and_path_changes_stop_before_asset(self):
         cases = []
@@ -156,13 +195,16 @@ class AcquisitionTests(unittest.TestCase):
 
 
 class TransportTests(unittest.TestCase):
-    def call(self, body=b"1234", *, status=200, headers=None, expected=4):
+    def call(self, body=b"1234", *, status=200, headers=None, expected=4,
+             read=None, getresponse=None, asset_seconds=mark.ASSET_SECONDS):
         response = MagicMock(status=status)
         h = {"Content-Type": "application/octet-stream", "Content-Length": str(expected), **(headers or {})}
         response.getheader.side_effect = lambda name, default=None: h.get(name, default)
-        response.read1.side_effect = io.BytesIO(body).read
+        response.read1.side_effect = read if read is not None else io.BytesIO(body).read
         connection = MagicMock()
         connection.getresponse.return_value = response
+        if getresponse is not None:
+            connection.getresponse.side_effect = lambda: (getresponse(), response)[1]
         self.response = response
         self.connection = connection
         with tempfile.TemporaryDirectory() as temp, \
@@ -170,7 +212,10 @@ class TransportTests(unittest.TestCase):
                 patch.object(mark, "_free"), \
                 patch.object(mark.http.client, "HTTPSConnection", return_value=connection) as create:
             path = Path(temp) / "fixture"
-            digest = mark._stream_asset(ORDER, PATH, "Basic synthetic", path)
+            with redirect_stdout(io.StringIO()) as output:
+                self.output = output
+                digest = mark._stream_asset(ORDER, PATH, "Basic synthetic", path,
+                                            asset_seconds=asset_seconds)
             create.assert_called_once()
             self.assertEqual(create.call_args.args, (probe.HOST, 443))
             self.assertEqual(path.read_bytes(), body)
@@ -199,10 +244,62 @@ class TransportTests(unittest.TestCase):
             self.connection.close.assert_called_once()
 
     def test_deadline_before_body(self):
-        with patch.object(mark.time, "monotonic", side_effect=[0, mark.ASSET_SECONDS+1]):
-            with self.assertRaisesRegex(mark.Error, "^asset_timeout$"):
-                self.call()
+        clock = [0]
+        def expire():
+            clock[0] = mark.ASSET_SECONDS + 1
+        with patch.object(mark.time, "monotonic", side_effect=lambda: clock[0]):
+            with self.assertRaisesRegex(mark.AssetFailure, "^asset_timeout$") as caught:
+                self.call(getresponse=expire)
         self.response.read1.assert_not_called()
+        self.assertEqual(caught.exception.diagnostics["asset_phase"], "headers")
+        self.assertEqual(caught.exception.diagnostics["received_bytes"], 0)
+
+    def test_partial_body_deadline_counts_returned_not_written_bytes(self):
+        for budget in (mark.ASSET_SECONDS, mark.EXTENDED_ASSET_SECONDS):
+            clock = [0]
+            chunks = iter((b"12", b"34"))
+            def read(n):
+                block = next(chunks)
+                clock[0] += budget / 2 + 1
+                return block
+            with patch.object(mark.time, "monotonic", side_effect=lambda: clock[0]):
+                with self.assertRaisesRegex(mark.AssetFailure, "^asset_timeout$") as caught:
+                    self.call(read=read, asset_seconds=budget)
+            self.assertEqual(caught.exception.diagnostics["received_bytes"], 4)
+            self.assertEqual(caught.exception.diagnostics["written_bytes"], 2)
+            self.assertEqual(caught.exception.diagnostics["asset_budget_seconds"], budget)
+            self.assertEqual(self.response.read1.call_count, 2)
+            self.connection.close.assert_called_once()
+
+    def test_progress_safe_and_periodic(self):
+        clock = [0]
+        chunks = iter((b"12", b"34", b""))
+        def read(n):
+            clock[0] += 61
+            return next(chunks)
+        with patch.object(mark.time, "monotonic", side_effect=lambda: clock[0]):
+            self.assertEqual(self.call(read=read), hashlib.sha256(b"1234").hexdigest())
+        rows = [json.loads(line) for line in self.output.getvalue().splitlines()]
+        self.assertEqual(rows[0]["asset_phase"], "request")
+        self.assertEqual(rows[-1]["asset_phase"], "stream_complete")
+        self.assertEqual(rows[-1]["received_bytes"], 4)
+        self.assertEqual(rows[-1]["written_bytes"], 4)
+        self.assertTrue(any(row["asset_phase"] == "body" and row["received_bytes"] == 2 for row in rows))
+        for private in (ORDER, USER, PASSWORD, PATH, "Basic synthetic"):
+            self.assertNotIn(private, self.output.getvalue())
+
+    def test_socket_error_sanitized_and_unapproved_budget_denied(self):
+        def read(n):
+            raise TimeoutError("do not log " + PATH)
+        with self.assertRaisesRegex(mark.AssetFailure, "^asset_socket_timeout$") as caught:
+            self.call(read=read)
+        self.assertNotIn(PATH, str(caught.exception))
+        self.assertEqual(caught.exception.diagnostics["asset_phase"], "body")
+        self.connection.close.assert_called_once()
+        with patch.object(mark.http.client, "HTTPSConnection") as create:
+            with self.assertRaisesRegex(mark.Error, "^asset_budget_denied$"):
+                mark._stream_asset(ORDER, PATH, "Basic synthetic", Path("unused"), asset_seconds=3600)
+            create.assert_not_called()
 
 
 class ZipTests(unittest.TestCase):
