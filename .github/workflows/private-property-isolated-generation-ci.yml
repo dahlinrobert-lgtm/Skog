@@ -1,20 +1,5 @@
 name: Private property isolated generation 200-row regression
-on:
-  pull_request:
-    paths:
-      - 'scripts/private_property_isolated_generation_resource.py'
-      - 'scripts/private_property_distinct_snapshot_lifecycle.py'
-      - 'tests/test_private_property_isolated_generation_resource.py'
-      - 'tests/test_private_property_distinct_snapshot_lifecycle.py'
-      - '.github/workflows/private-property-isolated-generation-ci.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/private_property_isolated_generation_resource.py'
-      - 'scripts/private_property_distinct_snapshot_lifecycle.py'
-      - 'tests/test_private_property_isolated_generation_resource.py'
-      - 'tests/test_private_property_distinct_snapshot_lifecycle.py'
-      - '.github/workflows/private-property-isolated-generation-ci.yml'
+on: [push, pull_request]
 permissions:
   contents: read
 jobs:
