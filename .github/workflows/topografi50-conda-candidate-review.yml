@@ -6,6 +6,7 @@ on:
       - 'scripts/topografi50_conda_metadata_plan.py'
       - 'tests/test_topografi50_conda_candidate_review.py'
       - 'docs/evidence/topografi50-conda-win64-metadata-run-50121319331.json'
+      - 'docs/evidence/topografi50-conda-candidate-review-run-50128531977.json'
       - '.github/workflows/topografi50-conda-candidate-review.yml'
   workflow_dispatch:
     inputs:
