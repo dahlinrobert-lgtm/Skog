@@ -22,6 +22,8 @@ on:
       - "tests/test_rewetting_pilot_artifact_review.py"
       - "scripts/rewetting_pilot_egress_observation.py"
       - "tests/test_rewetting_pilot_egress_observation.py"
+      - "scripts/rewetting_pilot_egress_review.py"
+      - "tests/test_rewetting_pilot_egress_review.py"
       - ".github/workflows/rewetting-pilot-egress-observation.yml"
       - ".github/workflows/rewetting-pilot-plan-only.yml"
       - "scripts/collect_skogsstyrelsen_rewetting.py"
@@ -40,5 +42,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate local egress observation, artifact review, pilot gate and local Git CAS
+      - name: Validate paired artifact review, local egress observation and local Git CAS
         run: python -m unittest discover -s tests -p 'test_rewetting_*.py' -v
