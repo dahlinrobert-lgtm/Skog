@@ -42,7 +42,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned topology dependencies
-        run: python -m pip --isolated install --index-url https://pypi.org/simple --no-deps --only-binary=:all: --require-hashes -r requirements/topografi50-topology-py312-x64.txt
+        run: >-
+          python -m pip --isolated install --index-url https://pypi.org/simple --no-deps --only-binary=:all: --require-hashes -r requirements/topografi50-topology-py312-x64.txt
       - name: Require actual GEOS dependency
         run: python -c 'import shapely; assert shapely.__version__ == "2.1.2"'
       - name: Synthetic-only fixture regressions
@@ -60,7 +61,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned topology dependencies
-        run: python -m pip --isolated install --index-url https://pypi.org/simple --no-deps --only-binary=:all: --require-hashes -r requirements/topografi50-topology-py312-x64.txt
+        run: >-
+          python -m pip --isolated install --index-url https://pypi.org/simple --no-deps --only-binary=:all: --require-hashes -r requirements/topografi50-topology-py312-x64.txt
       - name: Synthetic local mark custody and ZIP regressions (no credentials)
         env:
           TOPO50_REQUIRE_GEOS: "1"
