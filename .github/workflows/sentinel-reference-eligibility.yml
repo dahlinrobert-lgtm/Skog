@@ -24,6 +24,8 @@ on:
       - 'tests/test_sentinel_reference_evaluation_intent.py'
       - 'scripts/sentinel_reference_scoped_result.py'
       - 'tests/test_sentinel_reference_scoped_result.py'
+      - 'scripts/sentinel_reference_result_custody.py'
+      - 'tests/test_sentinel_reference_result_custody.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
