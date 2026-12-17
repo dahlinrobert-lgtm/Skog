@@ -23,6 +23,7 @@ QUERY_URL = LAYER_URL + "/query"
 LEGACY_QUERY_URL = LAYER_URL.rsplit("/0", 1)[0] + "/query"
 SNAPSHOT = "current.json.gz"
 HISTORY = "history/events.jsonl"
+REPORT = "latest-report.json"
 MAX_FILE_BYTES = 16 * 1024 * 1024
 MAX_SNAPSHOT_JSON_BYTES = 128 * 1024 * 1024
 
@@ -154,6 +155,22 @@ def build_report(*, previous_dir: Path, candidate_dir: Path, observed_features: 
     old_history = _read(previous_dir / HISTORY, optional=True)
     new_history = _read(candidate_dir / HISTORY, optional=True)
     _require(not (baseline and old_history is not None), "History exists without previous snapshot")
+    previous_report_raw = _read(previous_dir / REPORT, optional=True, limit=1024 * 1024)
+    if previous_report_raw is not None:
+        previous_report = _json(previous_report_raw)
+        _require(old_snap is not None and isinstance(previous_report, dict)
+                 and type(previous_report.get("schema_version")) is int
+                 and previous_report["schema_version"] == 1
+                 and previous_report.get("source_id") == SOURCE_ID
+                 and previous_report.get("source") == LAYER_URL
+                 and previous_report.get("status") == "complete"
+                 and previous_report.get("archive") == _file_metadata(SNAPSHOT, old_raw)
+                 and previous_report.get("history") == _file_metadata(HISTORY, old_history)
+                 and previous_report.get("archive_observed_at_utc") == old_snap["observed_at"],
+                 "Previous report does not bind to previous archive/history")
+        prior_observation = _time(previous_report.get("observed_at_utc"))
+        _require(_time(old_snap["observed_at"]) <= prior_observation < timestamp,
+                 "New report observation must be newer than previous report")
 
     events = []
     if not baseline:
