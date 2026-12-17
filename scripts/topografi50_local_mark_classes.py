@@ -43,6 +43,7 @@ def _class_counts(path, census):
             or fields.get("objekttyp") != {"name": "objekttyp", "declared_type": "TEXT(255)", "primary_key": 0, "hidden": 0}):
         raise Error("mark_schema_pin_mismatch")
     conn = sqlite3.connect(path.as_uri() + "?mode=ro&cache=private", uri=True, timeout=1)
+    cur = None
     try:
         conn.execute("PRAGMA trusted_schema=OFF")
         conn.execute("PRAGMA query_only=ON")
@@ -106,7 +107,13 @@ def _class_counts(path, census):
                 "null_label_rows": sum(c for (n, l), c in pairs.items() if l is None),
                 "geometry_values_read": False, "class_mapping_verified": False}
     finally:
-        conn.close()
+        # Finalize the active statement before closing the connection, even
+        # when a row/pair/deadline guard interrupts iteration on Windows.
+        try:
+            if cur is not None:
+                cur.close()
+        finally:
+            conn.close()
 
 
 def review(path, *, confirmed=False):

@@ -123,3 +123,4 @@ class ClassTests(unittest.TestCase):
         data = self.fixture()
         with self.assertRaisesRegex(classes.Error,"class_deadline_denied"):
             self.execute(data, MAX_SECONDS=-1)
+        self.assertEqual(list(self.root.iterdir()), [self.path])

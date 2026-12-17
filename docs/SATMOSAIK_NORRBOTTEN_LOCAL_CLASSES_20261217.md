@@ -25,7 +25,7 @@ Run only after green CI and merge. Owner-reported schema census completed: mark 
         'topografi50_geotorget_metadata_probe.py' = '3e776f161c0b81e6cf526461d92646a1f3fd97bac03359b31f1aed6b99b3c2bf'
         'topografi50_local_mark_crc.py' = 'c89d769ae143458456bcf7ce7029b4a8fbc84cf866e65985d71c7087bac4e379'
         'topografi50_local_mark_schema.py' = '5e4269e0d0414cd8cd6eb9c28da948a8d3625e7f9f094ae8011ce9f79a239d74'
-        'topografi50_local_mark_classes.py' = '9a16da5e62ec56aa1b9c27eb39dc2f96aa21e365139c72a431c758f88095fb07'
+        'topografi50_local_mark_classes.py' = '484d6f3aa1d6363385453b35b9b1719bcf3d898f39c33ac5f3af23982087d527'
     }
     foreach ($Name in $Pins.Keys) {
         $Uri = $Base + $Name
