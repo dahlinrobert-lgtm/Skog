@@ -6,6 +6,8 @@ on:
       - 'tests/test_sentinel_reference_eligibility.py'
       - 'scripts/sentinel_reference_cohort_guard.py'
       - 'tests/test_sentinel_reference_cohort_guard.py'
+      - 'scripts/sentinel_reference_selection_manifest.py'
+      - 'tests/test_sentinel_reference_selection_manifest.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
