@@ -75,6 +75,12 @@ v1.0 ska vara en komplett bevakningstjänst, inte en fullständig kart- eller an
 
 Ordningen kan ändras efter användarvärde, beroenden, kvalitet, driftkostnad och rättigheter. En modul får skjutas upp utan att källposten raderas.
 
+### Förtydligande av produktfokus – förslag 2026-12-18
+
+Ägarens föreslagna kundordning är renodlad skogsbevakning först, därefter jakt/vilt och älgdata, naturvård och sist trafik inklusive viltolyckor. Det överensstämmer i huvudsak med befintliga 1.0–1.3. Övriga kundmoduler ska inte vara lanseringskrav för skogsmodulen; tekniska stödspår och befintlig datainsamling styrs fortsatt separat av P0–P3. Analys och myndighetsbeslut kvarstår som tidigare planeringshypoteser.
+
+Öppen fråga: NVR:s individuella olyckor ligger idag i wildlife/1.1 och NVDB:s aggregerade data i wildlife + traffic/1.3. Om ägaren bekräftar att även NVR:s kundpresentation ska vänta till trafikmodulen, granska och ändra roadmap och register samordnat. Inga nuvarande target_release-, modul-, rättighets- eller statusfält ändras här. Se [aktuell lanseringsinventering](SKOGSSIKT_V1_WEB_LAUNCH_READINESS_2026-12-18.md).
+
 ## 5. Källornas produktklassificering
 
 | Fält | Tillåtna värden / betydelse |
