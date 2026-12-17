@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/sentinel_reference_eligibility.py'
       - 'tests/test_sentinel_reference_eligibility.py'
+      - 'scripts/sentinel_reference_cohort_guard.py'
+      - 'tests/test_sentinel_reference_cohort_guard.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
@@ -18,4 +20,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_eligibility.py')); sys.exit(not result.wasSuccessful())"
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py')); sys.exit(not result.wasSuccessful())"
