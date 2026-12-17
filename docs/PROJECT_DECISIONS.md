@@ -10,6 +10,7 @@ Detta register innehåller uttryckliga projektledningsbeslut. Tekniska beslut oc
 | 2026-11-18 | Projektledarens första implementation ska vara read-only och byggas stegvis. | AI-automatisering får inte få skrivmandat till produktionsresurser. |
 | 2026-11-18 | Ingen källstatus eller uppgiftsstatus får höjas enbart på grund av teknisk åtkomst, lyckad enstaka körning eller merge. | Kräver verifierad evidens och acceptanskriterier. |
 | 2026-12-17 | Skogssikt ska ha en responsiv webbversion före eventuell separat mobilapp, med `https://skogssikt.se` som avsedd publik kundadress. | [Beslutad lanseringskanal i releaseplanen](PRODUCT_RELEASE_ROADMAP.md#12-beslutad-lanseringskanal--webb-före-separat-app-2026-12-17). Ingen publicering eller DNS-ändring godkänd här. |
+| 2026-12-18 | NVR:s individuella viltolyckor får ett separat framtida releasespår; modul och versionsnummer avvaktas. | [Releaseplan](PRODUCT_RELEASE_ROADMAP.md). Äldre wildlife/1.1 är inte bindande kundplacering. NVDB aggregerad frekvens separat; ingen rättighets-, insamlings- eller publiceringsändring. |
 
 | 2026-11-18 | Agent v1 ska börja med read-only GitHub-inventering och manuell workflow; ingen schedule eller språkmodell/API aktiveras i första steget. | Begränsar behörighet och kostnad tills rapportkvalitet och modellval har beslutats. |
 
