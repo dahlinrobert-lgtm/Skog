@@ -14,6 +14,8 @@ Skogssikt v1.0 ska låta en privat skogsägare skapa och förvalta egna bevaknin
 
 Produktens kärna är ett spårbart dag-för-dag-flöde. Varje kundhändelse ska kunna härledas till källobjekt, snapshot, körning, jämförelse och rättighetsunderlag.
 
+**Lanseringskanal:** Första kundversionen är en responsiv webbversion för dator och mobil, avsedd att lanseras på `https://skogssikt.se` före eventuell separat mobilapp. Se [beslutad lanseringskanal i releaseplanen](PRODUCT_RELEASE_ROADMAP.md#12-beslutad-lanseringskanal--webb-före-separat-app-2026-12-17) (2026-12-17).
+
 **V1.0 omfattar:**
 - konto och säker session,
 - skapa, läsa, ändra, inaktivera och ta bort bevakningsområden,
@@ -161,7 +163,7 @@ Google Workspace Business Starter är valt som framtida e-postleverantör för d
 | 5 | Server-side matchning och feed | Historisk geometri/tid, owner isolation, provenance, baseline, A/B/A, dubbletter och fail-closed testade |
 | 6 | Kundkarta och historik | Samma händelse/område/dag i flöde, karta och historik; källstatus och osäkerhet tydligt |
 | 7 | Aviseringar | Opt-in, outbox, idempotens, retry, leveransstatus och avregistrering verifierade |
-| 8 | Lanseringsdrift | Domän/e-post, integritetstexter, supportflöde, övervakning, backup/restore och releasekontroll klara |
+| 8 | Lanseringsdrift | Kundwebbens avsedda adress `https://skogssikt.se` verifierad med domänkontroll, DNS, HTTPS och Auth-flöden; e-post, integritetstexter, supportflöde, övervakning, backup/restore och releasekontroll klara |
 
 **Lanseringsbeslut:** Skogssikt v1.0 med verkliga avverkningsanmälningar är inte lanseringsklar förrän grind 1–6 är passerade. En begränsad teknisk testpilot utan riktiga källhändelser är en separat produkt-/kommunikationsfråga och får inte beskrivas som full Skogssikt-bevakning.
 
