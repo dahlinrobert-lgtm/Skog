@@ -12,6 +12,8 @@ on:
       - 'tests/test_sentinel_reference_lock_ledger.py'
       - 'scripts/sentinel_reference_lock_store.py'
       - 'tests/test_sentinel_reference_lock_store.py'
+      - 'scripts/sentinel_reference_checkpoint_custody.py'
+      - 'tests/test_sentinel_reference_checkpoint_custody.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
