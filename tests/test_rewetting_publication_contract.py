@@ -183,6 +183,20 @@ class PublicationContractTests(unittest.TestCase):
         with self.assertRaises((ValueError, FileNotFoundError)):
             self.report()
 
+    def test_previous_report_prevents_older_observation_and_binds_prior_bytes(self):
+        self.unchanged()
+        first = self.report(observed_at="2026-12-15T10:00:00+00:00")
+        path = self.old / contract.REPORT
+        path.write_text(json.dumps(first), encoding="utf-8")
+        self.assertEqual(self.report()["observed_at_utc"], NOW)
+        for timestamp in ("2026-12-14T10:00:00+00:00", "2026-12-15T10:00:00+00:00"):
+            with self.subTest(timestamp=timestamp), self.assertRaises(ValueError):
+                self.report(observed_at=timestamp)
+        first["archive"]["sha256"] = "0" * 64
+        path.write_text(json.dumps(first), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.report()
+
     def test_bad_json_and_oversize_rejected(self):
         from unittest.mock import patch
         path = self.new / contract.SNAPSHOT
