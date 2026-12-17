@@ -1,0 +1,21 @@
+name: Sentinel independent reference synthetic contract
+on:
+  pull_request:
+    paths:
+      - 'scripts/sentinel_reference_eligibility.py'
+      - 'tests/test_sentinel_reference_eligibility.py'
+      - '.github/workflows/sentinel-reference-eligibility.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_eligibility.py')); sys.exit(not result.wasSuccessful())"
