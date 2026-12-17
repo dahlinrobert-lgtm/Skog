@@ -10,6 +10,8 @@ on:
       - "tests/test_rewetting_collection_candidate.py"
       - "scripts/rewetting_bounded_transport.py"
       - "tests/test_rewetting_bounded_transport.py"
+      - "scripts/rewetting_https_loopback.py"
+      - "tests/test_rewetting_https_loopback.py"
       - "scripts/collect_skogsstyrelsen_rewetting.py"
       - ".github/workflows/rewetting-publication-contract.yml"
   workflow_dispatch:
@@ -26,5 +28,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate bounded transport policy, injected acquisition and local Git CAS
+      - name: Validate loopback TLS, bounded transport, injected acquisition and local Git CAS
         run: python -m unittest discover -s tests -p 'test_rewetting_*.py' -v
