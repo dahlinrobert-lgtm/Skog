@@ -175,3 +175,8 @@ Google Workspace Business Starter är valt som framtida e-postleverantör för d
 4. Därefter gör en separat arkitekturgenomgång av den befintliga nationella manifestkedjan mot Skogskolls worker-/snapshot-envelope. Besluta om återanvändning/adapter först efter den jämförelsen.
 
 Inga livekonfigurationer, databasändringar, kundvisningar eller aviseringar aktiveras av denna specifikation.
+
+
+## 2026-12-18 – Aktuell webb- och lanseringsinventering
+
+Se [verifierat nuläge och prioriterad arbetsordning](SKOGSSIKT_V1_WEB_LAUNCH_READINESS_2026-12-18.md), som kompletterar de daterade nulägestabellerna ovan. Kod har sedan den äldre granskningen kundkarta och redigering; Auth-runbook dokumenterar tidigare avgränsade liveprov. Full tvåkontosisolering, mobil-/desktopbrowserprov och verklig kundfeed kvarstår. Skog först; inga övriga kundmoduler krävs för v1.0. Hosting är inte beslutad; Pages är inte föreslagen kommersiell kundhosting. Nästa: isolerad offline-browserfixture och därefter separat godkänd testmiljöverifiering. Befintliga lanseringsgrindar kvarstår.
