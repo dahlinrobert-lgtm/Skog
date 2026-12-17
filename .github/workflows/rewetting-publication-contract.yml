@@ -32,6 +32,8 @@ on:
       - "tests/test_rewetting_pilot_identity_rehearsal.py"
       - "scripts/rewetting_pilot_integrated_rehearsal.py"
       - "tests/test_rewetting_pilot_integrated_rehearsal.py"
+      - "scripts/rewetting_pilot_supervisor_rehearsal.py"
+      - "tests/test_rewetting_pilot_supervisor_rehearsal.py"
       - "scripts/rewetting_pilot_head_proof_rehearsal.py"
       - "tests/test_rewetting_pilot_head_proof_rehearsal.py"
       - "scripts/rewetting_pilot_witness_rehearsal.py"
