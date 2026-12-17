@@ -16,6 +16,16 @@
 
 Den föreslagna målarkitekturen för produktkatalog, stabila ID:n, moduler, funktioner, abonnemang, entitlements och separata datarättighetsgrindar beskrivs i [SKOGSSIKT_PRODUCT_ACCESS_MODEL.md](SKOGSSIKT_PRODUCT_ACCESS_MODEL.md). Produktmodulerna nedan är planeringsklassificering och får inte användas som ensam runtime-behörighet eller som godkännande för kundvisning.
 
+## 1.2 Beslutad lanseringskanal – webb före separat app (2026-12-17)
+
+Produktägaren har beslutat att Skogssikt ska lanseras som webbversion före en eventuell separat mobilapp. Den avsedda publika kundadressen är `https://skogssikt.se`.
+
+- Första kundversionen (v1.0) ska vara en responsiv webbapplikation som fungerar i webbläsare på dator och mobil.
+- En separat installerbar PWA eller native-app för iOS/Android är inte ett krav för första lanseringen. Sådana alternativ utvärderas efter att webbversionen är lanserad och stabil och när användarbehov motiverar det, enligt [webbarkitekturen](SKOGSKOLL_WEB_ARCHITECTURE.md).
+- Domänen är ett beslutat lanseringsmål, inte bevis på domänägande, konfigurerad DNS, driftsättning eller aktuell tillgänglighet. Före publik lansering ska domänkontroll, DNS, HTTPS, autentiseringsflöden och befintliga release-, säkerhets- och datarättighetsgrindar verifieras. Hostingval och faktisk aktivering kräver separat beslut.
+
+Se även [v1.0-specifikationen](SKOGSSIKT_V1_SPECIFICATION.md). Beslutet innebär ingen ändring av nuvarande publicering, DNS/MX, rättigheter eller drift.
+
 ## 2. Produktprinciper
 
 1. **Gemensam kärna, stegvis profilbreddning.** v1.0 riktas i första hand till skogsägare. Plattformen ska kunna stödja jakt/vilt, naturintresserade och en möjlig bilåkarprofil utan separata produkter.
