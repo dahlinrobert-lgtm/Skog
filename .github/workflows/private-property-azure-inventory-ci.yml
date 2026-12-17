@@ -5,12 +5,16 @@ on:
     paths:
       - 'scripts/private_property_azure_candidate_inventory.sh'
       - 'tests/test_private_property_azure_candidate_inventory.py'
+      - 'scripts/private_property_azure_candidate_followup.sh'
+      - 'tests/test_private_property_azure_candidate_followup.py'
       - '.github/workflows/private-property-azure-inventory-ci.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/private_property_azure_candidate_inventory.sh'
       - 'tests/test_private_property_azure_candidate_inventory.py'
+      - 'scripts/private_property_azure_candidate_followup.sh'
+      - 'tests/test_private_property_azure_candidate_followup.py'
       - '.github/workflows/private-property-azure-inventory-ci.yml'
 
 permissions:
@@ -28,3 +32,5 @@ jobs:
           command -v timeout
           bash -n scripts/private_property_azure_candidate_inventory.sh
           python3 -m unittest discover -s tests -p test_private_property_azure_candidate_inventory.py -v
+          bash -n scripts/private_property_azure_candidate_followup.sh
+          python3 -m unittest discover -s tests -p test_private_property_azure_candidate_followup.py -v
