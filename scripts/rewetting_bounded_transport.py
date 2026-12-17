@@ -12,7 +12,7 @@ import json
 import math
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from urllib.parse import urlencode
 
 from scripts import rewetting_publication_contract as contract
@@ -69,6 +69,8 @@ class Request:
     headers: tuple
     body: bytes
     kind: str
+    response_limit: int | None = None
+    header_limit: int | None = None
 
 
 def build_request(url, params):
@@ -158,6 +160,11 @@ class BoundedTransport:
                     raise TransportError("Attempt budget exhausted")
                 if self.body_bytes >= self.limits.total_bytes:
                     raise TransportError("Response body budget exhausted")
+                kind_limit = {"metadata": self.limits.metadata_bytes,
+                              "inventory": self.limits.inventory_bytes,
+                              "features": self.limits.feature_bytes}[request.kind]
+                request = replace(request, response_limit=min(kind_limit, self.limits.total_bytes - self.body_bytes),
+                                  header_limit=self.limits.header_bytes)
                 self.attempts += 1
                 started = self.clock()
                 try:
