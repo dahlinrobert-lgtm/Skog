@@ -103,6 +103,15 @@ class IntegratedWitness:
     """
     def __init__(self, journal, checkpoint, *, policy, custody_epoch,
                  requester_test_key, approver_test_key, head_test_key):
+        self._setup(journal,checkpoint,policy=policy,custody_epoch=custody_epoch,
+                    requester_test_key=requester_test_key,approver_test_key=approver_test_key,
+                    head_test_key=head_test_key,expected_head=(0,durable._digest([])))
+
+    def _setup(self, journal, checkpoint, *, policy, custody_epoch,
+               requester_test_key, approver_test_key, head_test_key, expected_head):
+        approval.require(type(expected_head) is tuple and len(expected_head)==2
+                         and type(expected_head[0]) is int and 0<=expected_head[0]<=durable.MAX_ROWS
+                         and approval._hex(expected_head[1],64),"invalid_integrated_fixture_pin")
         approval.require(type(policy) is identity.Policy
                          and type(custody_epoch) is int and 0 < custody_epoch <= approval.MAX_EPOCH,
                          "invalid_integrated_fixture_policy")
@@ -113,10 +122,20 @@ class IntegratedWitness:
         self._policy=policy
         self._epoch=custody_epoch
         self._keys=keys
-        self._head=(0,durable._digest([]))
+        self._head=expected_head
         self._held=False
         self._lock=threading.Lock()
-        approval.require(_observe(*self._paths)==self._head,"integrated_fixture_genesis_mismatch")
+        approval.require(_observe(*self._paths)==self._head,"integrated_fixture_pin_mismatch")
+
+    @classmethod
+    def _from_fixture_pin(cls,journal,checkpoint,*,expected_head,**kwargs):
+        """Private local reattachment; caller must validate the third fixture history.
+
+        Not enrollment, trusted recovery, or rollback-proof authority.
+        """
+        obj=cls.__new__(cls)
+        obj._setup(journal,checkpoint,expected_head=expected_head,**kwargs)
+        return obj
 
     def snapshot(self):
         with self._lock:

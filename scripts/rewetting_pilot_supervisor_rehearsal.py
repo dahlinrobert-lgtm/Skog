@@ -137,6 +137,16 @@ class FixtureSupervisor:
         self._lock=threading.Lock()
         self._attempts=0
 
+    @classmethod
+    def _from_fixture_pin(cls,journal,checkpoint,*,expected_head,**kwargs):
+        """Private local reattachment after separate fixture-history validation."""
+        obj=cls.__new__(cls)
+        obj._witness=integrated.IntegratedWitness._from_fixture_pin(
+            journal,checkpoint,expected_head=expected_head,**kwargs)
+        obj._lock=threading.Lock()
+        obj._attempts=0
+        return obj
+
     def snapshot(self):
         with self._lock:
             head,held=self._witness.snapshot()
@@ -217,8 +227,12 @@ class FixtureSupervisor:
                         _kill_and_reap(pid)
                     except OSError:
                         witness.mark_unknown()
-            return {**expected,"schema":"pm027-synthetic-supervisor-rehearsal-v1",
-                    "worker_ack_fixture_matched":True,"worker_exit_clean_observed":True,
-                    "parent_readback_fixture_matched":True,
-                    "supervisor_held":witness.snapshot()[1],
-                    "independent_process_custody_verified":False}
+            return _reported_receipt(expected,witness.snapshot()[1])
+
+
+def _reported_receipt(expected,held):
+    """Deterministic shape of a locally confirmed worker response."""
+    return {**expected,"schema":"pm027-synthetic-supervisor-rehearsal-v1",
+            "worker_ack_fixture_matched":True,"worker_exit_clean_observed":True,
+            "parent_readback_fixture_matched":True,"supervisor_held":held,
+            "independent_process_custody_verified":False}
