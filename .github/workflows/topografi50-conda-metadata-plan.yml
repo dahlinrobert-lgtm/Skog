@@ -4,11 +4,17 @@ on:
     paths:
       - 'scripts/topografi50_conda_metadata_plan.py'
       - 'tests/test_topografi50_conda_metadata_plan.py'
+      - 'docs/evidence/topografi50-conda-win64-metadata-run-50119504757.json'
       - '.github/workflows/topografi50-conda-metadata-plan.yml'
   workflow_dispatch:
     inputs:
       confirm_metadata_only:
         description: 'Confirm hosted Windows metadata dry-run only (no target install or real data)'
+        type: boolean
+        default: false
+        required: true
+      compare_openblas:
+        description: 'Compare OpenBLAS instead of default BLAS (metadata only)'
         type: boolean
         default: false
         required: true
@@ -40,4 +46,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Pinned portable solver metadata-only dry-run (no target install)
+        if: inputs.compare_openblas == false
         run: python -m scripts.topografi50_conda_metadata_plan --confirm-hosted-metadata-dry-run
+      - name: Pinned portable solver OpenBLAS metadata-only comparison (no target install)
+        if: inputs.compare_openblas == true
+        run: python -m scripts.topografi50_conda_metadata_plan --confirm-hosted-openblas-metadata-dry-run
