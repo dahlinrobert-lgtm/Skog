@@ -57,11 +57,11 @@ class Expected:
                 "invalid_archive_size")
 
 
-def _members(raw):
+def _members(raw, names=NAMES):
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             members = archive.infolist()
-            require(len(members) == 3 and {m.filename for m in members} == NAMES,
+            require(len(members) == len(names) and {m.filename for m in members} == names,
                     "unexpected_archive_members")
             result = {}
             for entry in members:
