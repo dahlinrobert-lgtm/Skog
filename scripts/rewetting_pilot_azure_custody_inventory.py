@@ -202,14 +202,95 @@ def collect(sub):
     return report
 
 
+def collect_policy_followup(sub):
+    """Rediscover only the reported one-account/nine-container shape.
+
+    This is not persistent identity binding. A different shape stops before
+    the policy GET; matching shape is merely a new metadata observation.
+    """
+    report = {
+        "schema": "pm027_azure_custody_policy_followup_v1",
+        "scope": "one_confirmed_subscription_one_container_policy_arm_metadata_only",
+        "status": "stopped",
+        "policy": None,
+        "effective_permissions_verified": False,
+        "independent_custody_verified": False,
+        "provider_selected": False,
+        "provisioning_authorized": False,
+        "source_contact_authorized": False,
+        "execution_allowed": False,
+    }
+    if type(sub) is not str or re.fullmatch(UUID, sub) is None:
+        return report
+    active = _az(["account", "show", "--query", "{id:id,state:state,environment:environmentName}"])
+    if (type(active) is not dict or type(active.get("id")) is not str
+            or active["id"].lower() != sub.lower() or active.get("state") != "Enabled"
+            or active.get("environment") != "AzureCloud"):
+        return report
+    _, rows = _page(_get(sub, "/subscriptions/" + sub + "/providers/Microsoft.Storage/storageAccounts",
+                         STORAGE_API), 1)
+    report["status"] = "account_shape_unconfirmed"
+    if rows is None or len(rows) != 1:
+        return report
+    row = rows[0]
+    rid = row.get("id")
+    match = ACCOUNT_ID.fullmatch(rid) if type(rid) is str else None
+    if (not match or match[1].lower() != sub.lower() or match[2].endswith(".")
+            or match[3] != match[3].lower() or row.get("location") != "swedencentral"
+            or row.get("kind") != "StorageV2"):
+        return report
+    prefix = rid + "/blobServices/default/containers"
+    _, containers = _page(_get(sub, prefix, STORAGE_API), 9)
+    report["status"] = "container_shape_unconfirmed"
+    if containers is None or len(containers) != 9:
+        return report
+    flags = [_bool(_map(c.get("properties")).get("hasImmutabilityPolicy")) for c in containers]
+    if flags.count(True) != 1 or flags.count(False) != 8:
+        return report
+    target = containers[flags.index(True)]
+    name = target.get("name")
+    # Only ordinary Azure container names, no encoded/relative/system paths.
+    if (type(name) is not str or not 3 <= len(name) <= 63
+            or re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) is None):
+        return report
+    target_id = target.get("id")
+    if type(target_id) is not str or target_id.lower() != (prefix + "/" + name).lower():
+        return report
+    # Duplicate target identity would make even this limited observation ambiguous.
+    if sum(type(c.get("id")) is str and c["id"].lower() == target_id.lower()
+           for c in containers) != 1:
+        return report
+    path = prefix + "/" + name + "/immutabilityPolicies/default"
+    policy = _get(sub, path, STORAGE_API)
+    report["status"] = "policy_unavailable_or_invalid"
+    if (type(policy) is not dict or type(policy.get("id")) is not str
+            or policy["id"].lower() != path.lower() or type(policy.get("properties")) is not dict):
+        return report
+    props = policy["properties"]
+    period = _days(props.get("immutabilityPeriodSinceCreationInDays"))
+    report["policy"] = {
+        "state": _enum(props.get("state"), ("Locked", "Unlocked")),
+        "retention_days": period if period and period > 0 else None,
+        "allow_protected_append_writes": _bool(props.get("allowProtectedAppendWrites")),
+        "allow_protected_append_writes_all": _bool(props.get("allowProtectedAppendWritesAll")),
+    }
+    report["status"] = "policy_metadata_observed_not_readiness"
+    if report["policy"]["state"] is None or report["policy"]["retention_days"] is None:
+        report["status"] = "policy_metadata_incomplete"
+    return report
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--subscription",required=True)
     parser.add_argument("--confirm-private-subscription",action="store_true",required=True)
+    parser.add_argument("--policy-followup", action="store_true",
+                        help="read only the reported single container policy; no readiness decision")
     args=parser.parse_args()
-    result=collect(args.subscription)
+    result=collect_policy_followup(args.subscription) if args.policy_followup else collect(args.subscription)
     print(json.dumps(result,sort_keys=True,separators=(",",":")))
-    return 0 if result["status"] in ("metadata_observed_not_readiness","incomplete_metadata") else 1
+    return 0 if result["status"] in ("metadata_observed_not_readiness","incomplete_metadata",
+                                        "policy_metadata_observed_not_readiness","policy_metadata_incomplete") else 1
 
 
 if __name__=="__main__":
