@@ -204,6 +204,88 @@ class CapabilityProbe(unittest.TestCase):
         self.assertNotIn(SECRET, malformed.stdout.decode())
         self.assertEqual(malformed.stderr, b"")
 
+    def test_collection_diagnostic_fixed_reasons_without_values(self):
+        cases = [
+            ([], "top_level_not_object"),
+            ({}, "links_missing"),
+            ({"links": SECRET}, "links_not_list"),
+            ({"links": [{}]*(p.MAX_LIST+1)}, "links_limit"),
+            ({"links": [SECRET]}, "link_not_object"),
+            ({"links": [{}]}, "link_rel_missing"),
+            ({"links": [{"rel": 1}]}, "link_rel_not_string"),
+            ({"links": [{"rel": "self"}]}, "link_href_missing"),
+            ({"links": [{"rel": "self", "href": 1}]}, "link_href_not_string"),
+            ({"links": [{"rel": "next", "href": SECRET}]}, "pagination_unsupported"),
+            ({"links": []}, "collections_missing"),
+            ({"links": [], "collections": SECRET}, "collections_not_list"),
+            ({"links": [], "collections": [{}]*(p.MAX_LIST+1)}, "collections_limit"),
+            ({"links": [], "collections": [SECRET]}, "collection_not_object"),
+            ({"links": [], "collections": [{"id": SECRET}]}, "collection_type_missing"),
+            ({"links": [], "collections": [{"type": SECRET}]}, "collection_type_unexpected"),
+            ({"links": [], "collections": [{"type": "Collection"}]}, "collection_id_missing"),
+            ({"links": [], "collections": [{"type": "Collection", "id": 1}]}, "collection_id_not_string"),
+            ({"links": [], "collections": [{"type": "Collection", "id": SECRET+"/x"}]}, "collection_id_policy"),
+            ({"links": [], "collections": COLLECTIONS["collections"]*2}, "collection_id_duplicate"),
+            (COLLECTIONS, "schema_accepted"),
+        ]
+        for body,reason in cases:
+            with self.subTest(reason=reason):
+                result=p._diagnose_collections(raw(body))
+                self.assertEqual(result, {"schema_reason":reason,"schema_accepted":reason=="schema_accepted"})
+                self.assertNotIn(SECRET,str(result))
+                if reason=="schema_accepted":
+                    self.assertEqual(p.inspect("collections",raw(body))["collection_count"],1)
+                else:
+                    with self.assertRaises(p.ProbeError):
+                        p.inspect("collections",raw(body))
+
+    def test_diagnostic_one_call_and_no_promotion(self):
+        calls=[]
+        def fixture(stage,timeout):
+            calls.append((stage,timeout))
+            return p._diagnose_collections(raw({"links":[],"collections":[{"id":SECRET}]}))
+        result=p.run_collections_diagnostic(fixture)
+        self.assertEqual(calls,[(p.DIAGNOSTIC_STAGE,15)])
+        self.assertEqual(result["schema_reason"],"collection_type_missing")
+        self.assertFalse(result["schema_accepted"])
+        self.assertFalse(result["product_entitlement_verified"])
+        self.assertFalse(result["assets_requested"])
+        self.assertNotIn(SECRET,str(result))
+
+    def test_diagnostic_http_exact_collections_path(self):
+        response=self.response(body=raw({"links":[],"collections":[{"id":SECRET}]}))
+        with patch.object(p.http.client,"HTTPSConnection") as ctor:
+            conn=ctor.return_value
+            conn.getresponse.return_value=response
+            self.assertEqual(p._https(p.DIAGNOSTIC_STAGE,"u","p")["schema_reason"],"collection_type_missing")
+            conn.request.assert_called_once()
+            self.assertEqual(conn.request.call_args.args,("GET",p.PATHS["collections"]))
+
+    def test_diagnostic_no_retry_transport_or_pagination(self):
+        calls=[]
+        def fixture(stage,timeout):
+            calls.append(stage)
+            raise p.ProbeError("http_forbidden")
+        result=p.run_collections_diagnostic(fixture)
+        self.assertEqual(calls,[p.DIAGNOSTIC_STAGE])
+        self.assertEqual(result["reason"],"http_forbidden")
+        self.assertEqual(result["attempted_requests"],1)
+
+    def test_diagnostic_rejects_unsanitized_worker_output(self):
+        for value in ({"schema_reason":SECRET,"schema_accepted":False},
+                      {"schema_reason":"schema_accepted","schema_accepted":False},
+                      {"schema_reason":"collection_type_missing","schema_accepted":False,"raw":SECRET}):
+            result=p.run_collections_diagnostic(lambda s,t:value)
+            self.assertEqual(result["reason"],"worker_failed")
+            self.assertNotIn(SECRET,str(result))
+
+    def test_diagnostic_cli_without_confirmations_inert(self):
+        output=io.StringIO()
+        with patch.object(p,"_worker_fetch") as worker, contextlib.redirect_stdout(output):
+            self.assertEqual(p.main(["--collections-schema-diagnostic"]),2)
+            worker.assert_not_called()
+        self.assertEqual(json.loads(output.getvalue())["attempted_requests"],0)
+
     def test_bad_credentials_or_endpoint_never_connect(self):
         with patch.object(p.http.client,"HTTPSConnection") as ctor:
             self.assert_error("endpoint_denied",p._https,"search","u","p")

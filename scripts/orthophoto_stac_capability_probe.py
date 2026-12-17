@@ -25,6 +25,17 @@ BASE = "/stac-bild/v1/"
 PATHS = {"root": BASE, "conformance": BASE + "conformance",
          "collections": BASE + "collections"}
 STAGES = tuple(PATHS)
+DIAGNOSTIC_STAGE = "collections_diagnostic"
+WORKER_STAGES = (*STAGES, DIAGNOSTIC_STAGE)
+COLLECTION_DIAGNOSTICS = frozenset({
+    "top_level_not_object", "links_missing", "links_not_list", "links_limit",
+    "link_not_object", "link_rel_missing", "link_rel_not_string",
+    "link_href_missing", "link_href_not_string", "pagination_unsupported",
+    "collections_missing", "collections_not_list", "collections_limit",
+    "collection_not_object", "collection_type_missing", "collection_type_unexpected",
+    "collection_id_missing", "collection_id_not_string", "collection_id_policy",
+    "collection_id_duplicate", "schema_accepted",
+})
 MAX_BODY = 1024 * 1024
 MAX_LIST = 256
 MAX_WORKER_INPUT = 8192
@@ -108,6 +119,66 @@ def _root_link(links, rel):
         raise ProbeError("link_denied")
 
 
+def _diagnose_collections(raw):
+    """First failed strict structural check; never emit server values or keys."""
+    try:
+        body = _parse(raw)
+    except ProbeError as exc:
+        if str(exc) != "invalid_schema":
+            raise
+        return {"schema_reason": "top_level_not_object", "schema_accepted": False}
+    def report(reason):
+        return {"schema_reason": reason, "schema_accepted": reason == "schema_accepted"}
+    if "links" not in body:
+        return report("links_missing")
+    links = body["links"]
+    if type(links) is not list:
+        return report("links_not_list")
+    if len(links) > MAX_LIST:
+        return report("links_limit")
+    for link in links:
+        if type(link) is not dict:
+            return report("link_not_object")
+        if "rel" not in link:
+            return report("link_rel_missing")
+        if type(link["rel"]) is not str:
+            return report("link_rel_not_string")
+        if "href" not in link:
+            return report("link_href_missing")
+        if type(link["href"]) is not str:
+            return report("link_href_not_string")
+    if any(x["rel"] == "next" for x in links):
+        return report("pagination_unsupported")
+    if "collections" not in body:
+        return report("collections_missing")
+    collections = body["collections"]
+    if type(collections) is not list:
+        return report("collections_not_list")
+    if len(collections) > MAX_LIST:
+        return report("collections_limit")
+    ids = set()
+    for c in collections:
+        if type(c) is not dict:
+            return report("collection_not_object")
+        if "type" not in c:
+            return report("collection_type_missing")
+        if c["type"] != "Collection":
+            return report("collection_type_unexpected")
+        if "id" not in c:
+            return report("collection_id_missing")
+        cid = c["id"]
+        if type(cid) is not str:
+            return report("collection_id_not_string")
+        if not ID.fullmatch(cid):
+            return report("collection_id_policy")
+        if cid in ids:
+            return report("collection_id_duplicate")
+        ids.add(cid)
+    # A diagnostic positive is checked again by the unchanged strict parser.
+    inspect("collections", raw)
+    return report("schema_accepted")
+
+
 def inspect(stage, raw):
     """Fixed schema/count summary, never returns arbitrary input values."""
     if stage not in STAGES:
@@ -167,14 +238,15 @@ def _one_header(response, name):
 
 
 def _https(stage, username, password):
-    if stage not in STAGES:
+    if stage not in WORKER_STAGES:
         raise ProbeError("endpoint_denied")
+    path = PATHS["collections"] if stage == DIAGNOSTIC_STAGE else PATHS[stage]
     auth = _auth(username, password)
     conn = None
     try:
         conn = http.client.HTTPSConnection(HOST, 443, timeout=REQUEST_SECONDS,
                                            context=ssl.create_default_context())
-        conn.request("GET", PATHS[stage], headers={
+        conn.request("GET", path, headers={
             "Accept": "application/json", "Accept-Encoding": "identity",
             "Authorization": auth, "User-Agent": "Skogssikt-Ortofoto-capabilities/1.0"})
         response = conn.getresponse()
@@ -201,7 +273,7 @@ def _https(stage, username, password):
         raw = response.read(MAX_BODY + 1)
         if not 1 <= len(raw) <= MAX_BODY or (length is not None and len(raw) != int(length)):
             raise ProbeError("response_size_denied")
-        return inspect(stage, raw)
+        return _diagnose_collections(raw) if stage == DIAGNOSTIC_STAGE else inspect(stage, raw)
     except ProbeError:
         raise
     except Exception:
@@ -217,7 +289,13 @@ def _https(stage, username, password):
 def _validate_summary(stage, value):
     if type(value) is not dict:
         raise ProbeError("worker_failed")
-    if stage == "root":
+    if stage == DIAGNOSTIC_STAGE:
+        if (set(value) != {"schema_reason", "schema_accepted"}
+                or type(value["schema_reason"]) is not str
+                or value["schema_reason"] not in COLLECTION_DIAGNOSTICS
+                or value["schema_accepted"] is not (value["schema_reason"] == "schema_accepted")):
+            raise ProbeError("worker_failed")
+    elif stage == "root":
         if value != {"catalog_id": "lantmateriet-stac-bild", "stac_version": "1.0.0",
                      "fixed_links_verified": True} or value["fixed_links_verified"] is not True:
             raise ProbeError("worker_failed")
@@ -260,8 +338,21 @@ def run_probe(fetch, *, clock=time.monotonic):
             "model_evaluation_authorized": False}
 
 
+def run_collections_diagnostic(fetch):
+    """Exactly one collections GET; no root/conformance repeat or promotion."""
+    flags = {"attempted_requests": 1, "product_entitlement_verified": False,
+             "assets_requested": False, "actual_reference_verified": False,
+             "model_evaluation_authorized": False}
+    try:
+        result = _validate_summary(DIAGNOSTIC_STAGE, fetch(DIAGNOSTIC_STAGE, REQUEST_SECONDS))
+    except ProbeError as exc:
+        return {"status": "blocked", "stage": DIAGNOSTIC_STAGE, "reason": str(exc), **flags}
+    return {"status": "collections_schema_diagnostic_complete", "stage": DIAGNOSTIC_STAGE,
+            **result, **flags}
+
+
 def _worker_fetch(stage, username, password, timeout):
-    if stage not in STAGES or not 0 < timeout <= REQUEST_SECONDS:
+    if stage not in WORKER_STAGES or not 0 < timeout <= REQUEST_SECONDS:
         raise ProbeError("endpoint_denied")
     # Credentials on private stdin, not command line or environment. Child
     # output is sanitized summary, not response body. No shell, no retry.
@@ -302,7 +393,8 @@ def main(argv=None):
     parser = _SafeParser(description="Ortofoto STAC capability-only local probe (live gated)")
     parser.add_argument("--confirm-live-local-metadata-only", action="store_true")
     parser.add_argument("--confirm-local-environment-terms", action="store_true")
-    parser.add_argument("--private-worker", choices=STAGES, help=argparse.SUPPRESS)
+    parser.add_argument("--collections-schema-diagnostic", action="store_true")
+    parser.add_argument("--private-worker", choices=WORKER_STAGES, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if not (args.confirm_live_local_metadata_only and args.confirm_local_environment_terms):
         _emit({"status": "blocked", "reason": "confirmation_required", "attempted_requests": 0})
@@ -327,12 +419,14 @@ def main(argv=None):
             username = getpass.getpass("Lantmäteriet username (hidden): ")
             password = getpass.getpass("Lantmäteriet password (hidden): ")
         _auth(username, password)
-        result = run_probe(lambda stage, timeout: _worker_fetch(stage, username, password, timeout))
+        controller = run_collections_diagnostic if args.collections_schema_diagnostic else run_probe
+        result = controller(lambda stage, timeout: _worker_fetch(stage, username, password, timeout))
     except (ProbeError, EOFError, KeyboardInterrupt, getpass.GetPassWarning):
         _emit({"status": "blocked", "reason": "invalid_credentials", "attempted_requests": 0})
         return 2
     _emit(result)
-    return 0 if result["status"] == "capability_sequence_complete" else 2
+    return 0 if result["status"] == "capability_sequence_complete" or (
+        result["status"] == "collections_schema_diagnostic_complete" and result["schema_accepted"] is True) else 2
 
 
 if __name__ == "__main__":
