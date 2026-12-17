@@ -1,0 +1,21 @@
+name: Orthophoto STAC capability offline fixture
+on:
+  pull_request:
+    paths:
+      - 'scripts/orthophoto_stac_capability_probe.py'
+      - 'tests/test_orthophoto_stac_capability_probe.py'
+      - '.github/workflows/orthophoto-stac-capability-fixture.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover('tests', pattern='test_orthophoto_stac_capability_probe.py')); sys.exit(not result.wasSuccessful())"
