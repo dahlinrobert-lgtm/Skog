@@ -6,7 +6,7 @@ Datum: 2026-12-18. Kontrollerad mot `main` `6855e66d50f06a795c96c1eb6e7c04d81796
 
 PR [#1671](https://github.com/dahlinrobert-lgtm/Skog/pull/1671) är mergad: responsiv webb först, avsedd kundadress https://skogssikt.se. Ägarens nya förslag är skog först, därefter jakt/vilt och älg, naturvård och sist trafik inklusive viltolyckor. [Releaseplanen](PRODUCT_RELEASE_ROADMAP.md) har redan den huvudsakliga ordningen. Renodla v1.0 till core + forest; andra kundmoduler ska inte blockera första releasen. Utveckling av insamling, referensdata, säkerhet och analys får fortsätta enligt befintlig teknisk prioritet P0–P3 när den stödjer kärnan.
 
-Befintlig registerplacering för NVR-individuella olyckshändelser är wildlife/1.1, medan NVDB:s aggregerade viltolycksfrekvens är wildlife + traffic/1.3. Förslag: lägg trafikrelaterad olyckspresentation sist i 1.3, även NVR om ägaren bekräftar; behåll separata identiteter och möjlighet till senare återanvändning. Ingen omklassning av källregistret nu. V1.4 analys och v1.5 myndighetsbeslut är tidigare hypoteser och inte avbeställda eller tidsatta.
+Befintlig registerplacering för NVR-individuella olyckshändelser är wildlife/1.1, medan NVDB:s aggregerade viltolycksfrekvens är wildlife + traffic/1.3. Ägarens efterföljande beslut 2026-12-18: NVR-individuell olycksdata får ett eget framtida releasespår, med ännu ej beslutat versionsnummer eller modul. Den äldre NVR-registerplaceringen är en placeholder tills nytt beslut; ingen omklassning av källregistret nu. NVDB:s aggregerade trafikdata kvarstår separat. Behåll separata identiteter och historia. V1.4 analys och v1.5 myndighetsbeslut är tidigare hypoteser och inte avbeställda eller tidsatta.
 
 ## Verifierat nuläge och återstående acceptans
 
@@ -39,3 +39,8 @@ Befintlig registerplacering för NVR-individuella olyckshändelser är wildlife/
 6. Verifiera komplett releasechecklista och genomför separat ägarbeslut om extern pilot och lansering. Inga jakt-/natur-/trafikmoduler som obligatoriska v1.0-gates.
 
 Ingen kod, infrastruktur, källstatus, rättigheter, abonnemang, DNS, produktionspublicering eller användarkonto ändrat av inventeringen. Ingen ny browserkörning eller live-test utförd.
+
+
+## Uppföljning efter #1674 (2026-12-18)
+
+Se [offline-browserfixture](SKOGSSIKT_OFFLINE_BROWSER_FIXTURE_2026-12-18.md). Main-CI 50180444220 success; ny syntetisk testkod finns på separat PR. Browsermotor saknas i lokal miljö; 0/8 skärmkombinationer exekverade. Käll- och Pages-kopia skiljer sig i Auth-validering och körs separat när browserförutsättningen är löst. Ingen drift- eller produktionskod ändrad.

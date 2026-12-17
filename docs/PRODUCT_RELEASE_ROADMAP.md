@@ -67,7 +67,8 @@ v1.0 ska vara en komplett bevakningstjänst, inte en fullständig kart- eller an
 | Version | Modul | Kundvärde och huvudinnehåll |
 |---|---|---|
 | 1.0 | Kärna + Skog | Bevakningsområden, avverkningsanmälningar, Samråd, historik, aktivitetsflöde och aviseringar |
-| 1.1 | Jakt och vilt | NVR, Älgdata, ÄFO-geometrier, Viltdata och relevanta jaktområden |
+| 1.1 | Jakt och vilt | Älgdata, ÄFO-geometrier, Viltdata och relevanta jaktområden |
+| Ej numrerad | Modul ej beslutad | NVR:s individuella viltolyckor – separat framtida releasespår |
 | 1.2 | Natur och miljö | Life2Taiga, skyddade områden, våtmarker, torvkarta och regionala naturvärden |
 | 1.3 | Trafik och säkerhet | NVDB vägnät/viltolycksfrekvens, polisens händelser, platsreferenser och eventuell bilåkarprofil |
 | 1.4 | Fördjupad analys | Sentinel, SIS, skogliga grunddata, NMD, korsmatchning och rapporter |
@@ -79,7 +80,7 @@ Ordningen kan ändras efter användarvärde, beroenden, kvalitet, driftkostnad o
 
 Ägarens föreslagna kundordning är renodlad skogsbevakning först, därefter jakt/vilt och älgdata, naturvård och sist trafik inklusive viltolyckor. Det överensstämmer i huvudsak med befintliga 1.0–1.3. Övriga kundmoduler ska inte vara lanseringskrav för skogsmodulen; tekniska stödspår och befintlig datainsamling styrs fortsatt separat av P0–P3. Analys och myndighetsbeslut kvarstår som tidigare planeringshypoteser.
 
-Öppen fråga: NVR:s individuella olyckor ligger idag i wildlife/1.1 och NVDB:s aggregerade data i wildlife + traffic/1.3. Om ägaren bekräftar att även NVR:s kundpresentation ska vänta till trafikmodulen, granska och ändra roadmap och register samordnat. Inga nuvarande target_release-, modul-, rättighets- eller statusfält ändras här. Se [aktuell lanseringsinventering](SKOGSSIKT_V1_WEB_LAUNCH_READINESS_2026-12-18.md).
+Ägarbeslut 2026-12-18: NVR:s individuella viltolyckor får ett separat framtida releasespår; versionsnummer, tidsordning och modultillhörighet är ännu inte beslutade. NVR ingår inte som krav i 1.0, 1.1 eller 1.3. Den äldre maskinläsbara planeringsklassningen wildlife/1.1 i sources.yml och tabellen nedan är en historisk placeholder, inte gällande kundreleasebeslut. Schema och klassningsfält lämnas oförändrade tills en giltig ny placering har beslutats; använd inte placeholdern för att publicera NVR. NVDB:s aggregerade data kvarstår separat i wildlife + traffic/1.3. Ingen ändring av rättigheter, teknisk status, insamling eller historik. Se [aktuell lanseringsinventering](SKOGSSIKT_V1_WEB_LAUNCH_READINESS_2026-12-18.md).
 
 ## 5. Källornas produktklassificering
 
@@ -149,7 +150,7 @@ Ordningen kan ändras efter användarvärde, beroenden, kvalitet, driftkostnad o
 | `kungjort.municipal_documents` | C | primary | authority | 1.5 | optional | planned |
 | `lantmateriet.fastighetsindelning_direkt` | A | complementary | core | 1.0 | optional | planned |
 | `skogsindustrierna.data` | C | both | partner | – | not_planned | not_planned |
-| `nvr.wildlife_collisions` | A | primary | wildlife | 1.1 | optional | planned |
+| `nvr.wildlife_collisions` | A | primary | wildlife (äldre placeholder) | 1.1 (äldre placeholder) | optional | planned (se separat, onumrerat releasespår ovan) |
 | `lansstyrelsen.elk_harvest_statistics` | A | primary | wildlife | 1.1 | optional | planned |
 | `lansstyrelsen.elk_afo_boundaries` | B | complementary | wildlife | 1.1 | optional | planned |
 | `trafikverket.miljoweb_landskap` | B | complementary | nature, analysis | 1.4 | optional | planned |

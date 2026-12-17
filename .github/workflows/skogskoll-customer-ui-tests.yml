@@ -38,3 +38,5 @@ jobs:
           node-version: "22"
       - name: Run Skogskoll tests
         run: node --test skogskoll/tests/*.test.mjs
+      - name: Check offline browser fixture request boundary (no browser installation)
+        run: python3 -B skogskoll/tests/browser/offline_browser.py --boundary-only
