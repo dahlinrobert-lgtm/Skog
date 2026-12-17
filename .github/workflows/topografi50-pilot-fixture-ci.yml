@@ -8,6 +8,8 @@ on:
       - 'scripts/topografi50_geotorget_metadata_probe.py'
       - 'scripts/topografi50_national_mark_acquisition.py'
       - 'scripts/topografi50_local_mark_inventory.py'
+      - 'scripts/topografi50_local_mark_crc.py'
+      - 'tests/test_topografi50_local_mark_crc.py'
       - 'tests/test_topografi50_local_mark_inventory.py'
       - 'tests/test_topografi50_national_mark_acquisition.py'
       - '.github/workflows/topografi50-national-mark-ephemeral.yml'
@@ -45,4 +47,4 @@ jobs:
         with:
           python-version: '3.12'
       - name: Synthetic local mark custody and ZIP regressions (no credentials)
-        run: python -m unittest discover -s tests -p 'test_topografi50_local_mark_inventory.py' -v
+        run: python -m unittest discover -s tests -p 'test_topografi50_local_mark*.py' -v
