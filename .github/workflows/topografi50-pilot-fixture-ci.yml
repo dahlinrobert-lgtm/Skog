@@ -13,6 +13,9 @@ on:
       - 'scripts/topografi50_local_mark_classes.py'
       - 'scripts/topografi50_local_mark_headers.py'
       - 'scripts/topografi50_local_mark_coordinates.py'
+      - 'scripts/topografi50_local_mark_topology.py'
+      - 'tests/test_topografi50_local_mark_topology.py'
+      - 'requirements/topografi50-topology-py312-x64.txt'
       - 'tests/test_topografi50_local_mark_coordinates.py'
       - 'tests/test_topografi50_local_mark_headers.py'
       - 'tests/test_topografi50_local_mark_classes.py'
@@ -39,10 +42,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned topology dependencies
-        run: python -m pip install 'numpy==2.2.6' 'shapely==2.1.2'
+        run: >-
+          python -m pip --isolated install --index-url https://pypi.org/simple --no-deps --only-binary=:all: --require-hashes -r requirements/topografi50-topology-py312-x64.txt
       - name: Require actual GEOS dependency
         run: python -c 'import shapely; assert shapely.__version__ == "2.1.2"'
       - name: Synthetic-only fixture regressions
+        env:
+          TOPO50_REQUIRE_GEOS: "1"
         run: python -m unittest discover -s tests -p 'test_topografi50_*.py' -v
   local-windows:
     runs-on: windows-latest
@@ -54,5 +60,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install pinned topology dependencies
+        run: >-
+          python -m pip --isolated install --index-url https://pypi.org/simple --no-deps --only-binary=:all: --require-hashes -r requirements/topografi50-topology-py312-x64.txt
       - name: Synthetic local mark custody and ZIP regressions (no credentials)
+        env:
+          TOPO50_REQUIRE_GEOS: "1"
         run: python -m unittest discover -s tests -p 'test_topografi50_local_mark*.py' -v
