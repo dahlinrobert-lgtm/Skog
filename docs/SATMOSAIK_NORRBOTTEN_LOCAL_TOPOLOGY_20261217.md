@@ -1,5 +1,7 @@
 # Norrbotten mark – GEOS topology / per-feature area staging
 
+**2026-12-17 security HOLD:** do not install the pinned PyPI wheels on the owner machine or run real data under GEOS 3.13.1. #1620 synthetic CI succeeded, but the security decision in [GEOS runtime security](SATMOSAIK_NORRBOTTEN_GEOS_RUNTIME_SECURITY_20261217.md) supersedes the earlier candidate setup below. No new runtime approved.
+
 Owner-reported #1618 full WKB coordinate scan clean: 418949 rows, 22890243 coordinate pairs, 713660 rings, maximum BLOB 354370; exact archive/member SHA and CRC retained. No full topology or area yet.
 
 The next script checks structure again and uses Shapely from_wkb(on_invalid="raise"), is_valid, finite strictly positive area for each MultiPolygon. Counts and class-specific sums (math.fsum) are aggregate only. Invalid features are not repaired and are excluded from sums; any issue returns nonzero and topology_verified=false. Sums are valid-feature planar areas in declared EPSG:3006 units, NOT a union or county area, not proof of no overlaps/gaps or confirmed CRS. No source mutation. No raw coordinates, IDs or GEOS exception text output. 8-row reads, 1800s scan deadline (not hard OS timeout or total hashing/extraction deadline), 50M SQLite VM operations, progress every 25000; same pinned custody and cleanup. Geometry limit and class/coordinate/ring counts pinned. Native GEOS calls are not independently preempted by scan deadline.
