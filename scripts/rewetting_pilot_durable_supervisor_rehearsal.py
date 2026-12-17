@@ -89,6 +89,13 @@ def _read(db, fields):
     events=[Event(*r[:-1]) for r in raw]
     approval.require(all(r[-1]==_event_digest(e) for r,e in zip(raw,events,strict=True)),
                      "durable_supervisor_event_digest_mismatch")
+    return _validate_history(events,fields)
+
+
+def _validate_history(events,fields):
+    """Pure bounded event validation shared by the separate anchor fixture."""
+    approval.require(type(events) is list and 1<=len(events)<=MAX_EVENTS
+                     and all(type(e) is Event for e in events),"invalid_fixture_event_history")
     expected_genesis=Event(1,"genesis",*fields,*GENESIS,*GENESIS,"","","","","","0"*64)
     approval.require(events[0]==expected_genesis and type(events[0].seq) is int,
                      "durable_supervisor_genesis_mismatch")
@@ -181,6 +188,19 @@ class DurableSupervisor:
 
     def __init__(self,journal,checkpoint,state,*,policy,custody_epoch,
                  requester_test_key,approver_test_key,head_test_key):
+        self._setup(journal,checkpoint,state,policy=policy,custody_epoch=custody_epoch,
+                    requester_test_key=requester_test_key,approver_test_key=approver_test_key,
+                    head_test_key=head_test_key,fixture_gate=None)
+
+    @classmethod
+    def _open_with_fixture_gate(cls,journal,checkpoint,state,*,fixture_gate,**kwargs):
+        """Private anchored-fixture entry; the standalone negative control stays separate."""
+        obj=cls.__new__(cls)
+        obj._setup(journal,checkpoint,state,fixture_gate=fixture_gate,**kwargs)
+        return obj
+
+    def _setup(self,journal,checkpoint,state,*,policy,custody_epoch,
+               requester_test_key,approver_test_key,head_test_key,fixture_gate):
         self._paths=_paths(journal,checkpoint,state)
         self._fields=_policy_fields(policy,custody_epoch)
         keys=(requester_test_key,approver_test_key,head_test_key)
@@ -192,6 +212,8 @@ class DurableSupervisor:
         with closing(durable._connect(self._paths[2])) as db:
             db.execute("BEGIN IMMEDIATE")
             events,head,pending,terminal,confirmed=_read(db,self._fields)
+            if fixture_gate is not None:
+                fixture_gate.check(events)
             self._events=events
             self._head=head
             self._held=pending is not None or terminal
@@ -207,7 +229,7 @@ class DurableSupervisor:
             return {"head":self._head,"held":self._held,"last_event":self._events[-1].kind,
                     "event_count":len(self._events),"local_dispatch_attempts":self._worker_dispatches}
 
-    def _record_outcome(self,intent,kind):
+    def _record_outcome(self,intent,kind,fixture_gate=None):
         event=intent._replace(seq=intent.seq+1,kind=kind,previous_event_sha256=_event_digest(intent))
         with closing(durable._connect(self._paths[2])) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -217,9 +239,22 @@ class DurableSupervisor:
             _insert(db,event)
             db.execute("COMMIT")
         self._events=events+[event]
+        if fixture_gate is not None:
+            fixture_gate.advance(events,event,"outcome")
+            self._fixture_anchor_readback(fixture_gate)
         return event
 
+    def _fixture_anchor_readback(self,fixture_gate):
+        with closing(durable._connect(self._paths[2])) as db:
+            db.execute("BEGIN IMMEDIATE")
+            events,*_=_read(db,self._fields)
+            approval.require(events==self._events,"fixture_anchored_local_readback_mismatch")
+            fixture_gate.check_retained(events)
+
     def reserve(self,*,timeout_ms=2000,**inputs):
+        return self._reserve(timeout_ms=timeout_ms,fixture_gate=None,**inputs)
+
+    def _reserve(self,*,timeout_ms=2000,fixture_gate,**inputs):
         approval.require(os.name=="posix" and hasattr(os,"fork")
                          and threading.current_thread() is threading.main_thread()
                          and threading.active_count()==1,"fixture_single_thread_posix_required")
@@ -238,6 +273,8 @@ class DurableSupervisor:
                     events,head,pending,terminal,confirmed=_read(db,self._fields)
                     approval.require(events==self._events and head==self._head
                                      and pending is None and not terminal,"durable_supervisor_state_changed")
+                    if fixture_gate is not None:
+                        fixture_gate.check(events)
                     rows=_verify_confirmed(self._paths,head,confirmed)
                     approval.require(len(rows)<durable.MAX_ROWS,"durable_supervisor_capacity")
                     approval.require(not any(any(old[i]==row[i] for i in range(1,7)) for old in rows),
@@ -254,6 +291,9 @@ class DurableSupervisor:
                     db.execute("COMMIT")
                 self._events=events+[intent]
                 _fault("after_intent_commit")
+                if fixture_gate is not None:
+                    fixture_gate.advance(events,intent,"intent")
+                    self._fixture_anchor_readback(fixture_gate)
                 self._worker_dispatches+=1
                 got=self._supervisor.reserve(timeout_ms=timeout_ms,**inputs)
                 _fault("after_worker_return")
@@ -263,7 +303,7 @@ class DurableSupervisor:
                 approval.require(after==rows+[row] and observed==successor,
                                  "durable_supervisor_readback_mismatch")
                 _fault("before_confirmation")
-                self._record_outcome(intent,"confirmed_hold" if late_hold else "confirmed")
+                self._record_outcome(intent,"confirmed_hold" if late_hold else "confirmed",fixture_gate)
                 self._head=successor
                 self._held=late_hold
                 _fault("after_confirmation")
@@ -275,7 +315,7 @@ class DurableSupervisor:
                     self._held=True
                     if self._events[-1]==intent:
                         try:
-                            self._record_outcome(intent,"unknown_hold")
+                            self._record_outcome(intent,"unknown_hold",fixture_gate)
                         except (OSError,sqlite3.Error,approval.ProposalRejected,RuntimeError):
                             pass
                 elif not (isinstance(exc,approval.ProposalRejected)
