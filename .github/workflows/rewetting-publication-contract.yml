@@ -6,6 +6,8 @@ on:
       - "tests/test_rewetting_publication_contract.py"
       - "scripts/rewetting_synthetic_publication.py"
       - "tests/test_rewetting_synthetic_publication.py"
+      - "scripts/rewetting_collection_candidate.py"
+      - "tests/test_rewetting_collection_candidate.py"
       - "scripts/collect_skogsstyrelsen_rewetting.py"
       - ".github/workflows/rewetting-publication-contract.yml"
   workflow_dispatch:
@@ -22,5 +24,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate synthetic archive transition, report and local Git CAS
+      - name: Validate injected acquisition, archive transition, report and local Git CAS
         run: python -m unittest discover -s tests -p 'test_rewetting_*.py' -v
