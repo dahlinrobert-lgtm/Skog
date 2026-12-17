@@ -10,6 +10,8 @@ on:
       - 'tests/test_sentinel_reference_selection_manifest.py'
       - 'scripts/sentinel_reference_lock_ledger.py'
       - 'tests/test_sentinel_reference_lock_ledger.py'
+      - 'scripts/sentinel_reference_lock_store.py'
+      - 'tests/test_sentinel_reference_lock_store.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
