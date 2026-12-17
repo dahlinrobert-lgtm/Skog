@@ -11,6 +11,8 @@ on:
       - 'scripts/topografi50_local_mark_crc.py'
       - 'scripts/topografi50_local_mark_schema.py'
       - 'scripts/topografi50_local_mark_classes.py'
+      - 'scripts/topografi50_local_mark_headers.py'
+      - 'tests/test_topografi50_local_mark_headers.py'
       - 'tests/test_topografi50_local_mark_classes.py'
       - 'tests/test_topografi50_local_mark_schema.py'
       - 'tests/test_topografi50_local_mark_crc.py'
