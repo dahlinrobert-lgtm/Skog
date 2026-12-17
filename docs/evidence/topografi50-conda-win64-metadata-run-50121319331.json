@@ -1,0 +1,393 @@
+{
+  "accepted_reference": false,
+  "installed": false,
+  "package_count": 28,
+  "packages": [
+    {
+      "build": "h0ad9c76_10",
+      "depends": [
+        "ucrt >=10.0.20348.0",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35208"
+      ],
+      "name": "bzip2",
+      "sha256": "04767466ee9227c9c57ab2c6503e0149177d34111c7418d2f420297acb1eb229",
+      "size": 55919,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda",
+      "version": "1.0.8"
+    },
+    {
+      "build": "h4c7d964_0",
+      "depends": [
+        "__win"
+      ],
+      "name": "ca-certificates",
+      "sha256": "9e92b9ee484d3042c22db7d6b731f57e821c96f793c05531b37fd714c6041d48",
+      "size": 123558,
+      "subdir": "noarch",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-h4c7d964_0.conda",
+      "version": "2026.11.20"
+    },
+    {
+      "build": "he7359fe_0",
+      "depends": [
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35208",
+        "ucrt >=10.0.20348.0"
+      ],
+      "name": "geos",
+      "sha256": "fc28a4209882a254a8892dce1b4ac2d51bcfa2a02a21d7cf8c3d4fe00d75122b",
+      "size": 2080003,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/geos-3.15.1-he7359fe_0.conda",
+      "version": "3.15.1"
+    },
+    {
+      "build": "12_h0adab6e_openblas",
+      "depends": [
+        "libopenblas >=0.3.34,<0.3.35.0a0",
+        "libopenblas >=0.3.34,<1.0a0"
+      ],
+      "name": "libblas",
+      "sha256": "e019adbf481a7b84de39b535a9dd4beafcb2afad772a5f34d7bf6b360d90e9ee",
+      "size": 67016,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libblas-3.11.0-12_h0adab6e_openblas.conda",
+      "version": "3.11.0"
+    },
+    {
+      "build": "12_h2a8eebe_openblas",
+      "depends": [
+        "libblas 3.11.0 12_h0adab6e_openblas"
+      ],
+      "name": "libcblas",
+      "sha256": "b9557316891f401956e2fd643c249550683dd3bfabcf7a331f41ce7d7a5d4cb6",
+      "size": 67523,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libcblas-3.11.0-12_h2a8eebe_openblas.conda",
+      "version": "3.11.0"
+    },
+    {
+      "build": "h5461014_0",
+      "depends": [],
+      "name": "libexpat",
+      "sha256": "3821f2020adeeb3f9f43d25a160f97f062b75406cc66e651af62620eaeccd53b",
+      "size": 76121,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libexpat-2.11.0-h5461014_0.conda",
+      "version": "2.11.0"
+    },
+    {
+      "build": "h3d046cb_1",
+      "depends": [
+        "ucrt >=10.0.20348.0",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35208"
+      ],
+      "name": "libffi",
+      "sha256": "613e8077c5cca5df7fe84ade7d5050301bee3c6c4c450ffe61d34a349ab4f11c",
+      "size": 49992,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libffi-3.7.0-h3d046cb_1.conda",
+      "version": "3.7.0"
+    },
+    {
+      "build": "12_hd232482_openblas",
+      "depends": [
+        "libblas 3.11.0 12_h0adab6e_openblas"
+      ],
+      "name": "liblapack",
+      "sha256": "2cd61d177472f91a50087c07a44609086fc3aa5f18b7b4c49f3bb487117fa2b9",
+      "size": 79547,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/liblapack-3.11.0-12_hd232482_openblas.conda",
+      "version": "3.11.0"
+    },
+    {
+      "build": "h6590445_0",
+      "depends": [
+        "ucrt >=10.0.20348.0",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35211"
+      ],
+      "name": "liblzma",
+      "sha256": "c8704a72b5f515d1d952fcc0b9ded8c1b525b67443dd3968c7b382aecede0345",
+      "size": 105727,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/liblzma-5.8.5-h6590445_0.conda",
+      "version": "5.8.5"
+    },
+    {
+      "build": "pthreads_h952cde7_2",
+      "depends": [
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35208",
+        "ucrt >=10.0.20348.0"
+      ],
+      "name": "libopenblas",
+      "sha256": "138056f68cf8f92cb1830fe1ed950d70856cc840f5f4b2569f9e849cb109bf7e",
+      "size": 4772945,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libopenblas-0.3.34-pthreads_h952cde7_2.conda",
+      "version": "0.3.34"
+    },
+    {
+      "build": "hfb4101e_0_cpython",
+      "depends": [
+        "ucrt >=10.0.20348.0",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35208"
+      ],
+      "name": "libpython",
+      "sha256": "dd208ae5026d15eb90763f6f41b26c502a52c66f77687fa7a8682b7ef33ffd5c",
+      "size": 47258,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libpython-3.12.16-hfb4101e_0_cpython.conda",
+      "version": "3.12.16"
+    },
+    {
+      "build": "h6990d8e_100",
+      "depends": [
+        "ucrt >=10.0.20348.0",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35211"
+      ],
+      "name": "libsqlite",
+      "sha256": "d54bb174f8366766280a1383561afb923c0053e9eb350d47ac72d670597fe66b",
+      "size": 1355311,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libsqlite-3.55.0-h6990d8e_100.conda",
+      "version": "3.55.0"
+    },
+    {
+      "build": "h6590445_4",
+      "depends": [
+        "ucrt >=10.0.20348.0",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35211"
+      ],
+      "name": "libzlib",
+      "sha256": "49fabae8c6e54e79121eebd0e627f564c6680ae7b7c8bf8c49a604f3002a8a42",
+      "size": 58893,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda",
+      "version": "1.3.2"
+    },
+    {
+      "build": "py312ha3f287d_1",
+      "depends": [
+        "python",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35208",
+        "ucrt >=10.0.20348.0",
+        "python_abi 3.12.* *_cp312",
+        "libblas >=3.9.0,<4.0a0",
+        "liblapack >=3.9.0,<4.0a0",
+        "libcblas >=3.9.0,<4.0a0"
+      ],
+      "name": "numpy",
+      "sha256": "677c8cfe1d4ffe7e8d2d397175f62dfdeabda8950ae6fa19596173315570b6e2",
+      "size": 7384716,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/numpy-2.5.5-py312ha3f287d_1.conda",
+      "version": "2.5.5"
+    },
+    {
+      "build": "hf411b9b_0",
+      "depends": [
+        "ca-certificates",
+        "ucrt >=10.0.20348.0",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35208"
+      ],
+      "name": "openssl",
+      "sha256": "bc44625e0c6d83f3e02b5f6adc01e0e3ca7001d3d94e24959591a57f5a011b9a",
+      "size": 9402647,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/openssl-3.6.5-hf411b9b_0.conda",
+      "version": "3.6.5"
+    },
+    {
+      "build": "pyhc364b38_0",
+      "depends": [
+        "python >=3.10",
+        "python"
+      ],
+      "name": "packaging",
+      "sha256": "168392f26ecbcf0156efa425ac730d19466ccffad55b15cb90b7f19683b18a31",
+      "size": 123480,
+      "subdir": "noarch",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/packaging-26.4-pyhc364b38_0.conda",
+      "version": "26.4"
+    },
+    {
+      "build": "pyh8b19718_0",
+      "depends": [
+        "ca-certificates >=2026.10.19",
+        "python >=3.11,<3.13.0a0",
+        "setuptools",
+        "wheel"
+      ],
+      "name": "pip",
+      "sha256": "9503096f2f7929539faf0239649aab63942c7b3cc778a54aee47ae4ac5dc4773",
+      "size": 1134226,
+      "subdir": "noarch",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/pip-26.3.1-pyh8b19718_0.conda",
+      "version": "26.3.1"
+    },
+    {
+      "build": "hb12b558_0_cpython",
+      "depends": [
+        "bzip2 >=1.0.8,<2.0a0",
+        "libexpat >=2.8.5,<3.0a0",
+        "libffi >=3.7.0,<3.8.0a0",
+        "liblzma >=5.8.3,<6.0a0",
+        "libpython 3.12.16 hfb4101e_0_cpython",
+        "libsqlite >=3.54.1,<4.0a0",
+        "libzlib >=1.3.2,<2.0a0",
+        "openssl >=3.5.9,<4.0a0",
+        "tk >=8.6.13,<8.7.0a0",
+        "tzdata",
+        "ucrt >=10.0.20348.0",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35208"
+      ],
+      "name": "python",
+      "sha256": "c51326f96259254d1f977d131b3bd9a366021f4c96cd3724e9c74ec56fc4983e",
+      "size": 15868346,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/python-3.12.16-hb12b558_0_cpython.conda",
+      "version": "3.12.16"
+    },
+    {
+      "build": "9_cp312",
+      "depends": [],
+      "name": "python_abi",
+      "sha256": "ee9c2922e07afc85fc82d5fa82c9ac2c79da3be3283a5e17bf2f2ae38dbd02fb",
+      "size": 6751,
+      "subdir": "noarch",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/python_abi-3.12-9_cp312.conda",
+      "version": "3.12"
+    },
+    {
+      "build": "pyhe730653_0",
+      "depends": [
+        "python >=3.11"
+      ],
+      "name": "setuptools",
+      "sha256": "17add609d1a31c874e39a03935072be59bcafb06d42383eceabea746d12e6025",
+      "size": 567436,
+      "subdir": "noarch",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/setuptools-84.2.1-pyhe730653_0.conda",
+      "version": "84.2.1"
+    },
+    {
+      "build": "np2py312h957dffc_5",
+      "depends": [
+        "python",
+        "numpy >=1.26",
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35211",
+        "ucrt >=10.0.20348.0",
+        "numpy >=1.25,<3",
+        "geos >=3.15.1,<3.15.2.0a0",
+        "python_abi 3.12.* *_cp312"
+      ],
+      "name": "shapely",
+      "sha256": "47ee562671600851b6566875a18d437b4c616f44d43c719e141cee0ad6bb5624",
+      "size": 668618,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/shapely-2.2.0-np2py312h957dffc_5.conda",
+      "version": "2.2.0"
+    },
+    {
+      "build": "h967ab96_4",
+      "depends": [
+        "vc >=14.3,<15",
+        "vc14_runtime >=14.44.35208",
+        "ucrt >=10.0.20348.0"
+      ],
+      "name": "tk",
+      "sha256": "f19618a3a82cc483dacf1c70a30367ee7b0c7e71b90f1f80e14feff44fbd3688",
+      "size": 3782376,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/tk-8.6.13-h967ab96_4.conda",
+      "version": "8.6.13"
+    },
+    {
+      "build": "h5d301ff_0",
+      "depends": [],
+      "name": "tzdata",
+      "sha256": "2b7ca858879f183ce2dcc65b300f48a0133d5430550f35b23d80d405a0788dbf",
+      "size": 119208,
+      "subdir": "noarch",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda",
+      "version": "2026e"
+    },
+    {
+      "build": "h57928b3_0",
+      "depends": [],
+      "name": "ucrt",
+      "sha256": "46c94185993682f9173d51757b10e4d1856b5c32bc9e4fc77f6be5bba9a14e77",
+      "size": 682593,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/ucrt-10.0.28000.0-h57928b3_0.conda",
+      "version": "10.0.28000.0"
+    },
+    {
+      "build": "h17caf24_46",
+      "depends": [
+        "vc14_runtime >=14.52.37029"
+      ],
+      "name": "vc",
+      "sha256": "791a1c2304b9bf130e83e9a2bf623271453d4d1ad3add64aeef573cca9664245",
+      "size": 18571,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/vc-14.5-h17caf24_46.conda",
+      "version": "14.5"
+    },
+    {
+      "build": "h0e191be_46",
+      "depends": [
+        "vcomp14 ==14.52.37029 h54d7a3b_46",
+        "ucrt >=10.0.20348.0"
+      ],
+      "name": "vc14_runtime",
+      "sha256": "8291fefd950b3cab8770327ce3db243bb9c6cbe9a4fb9e635dd260bb2bb514d7",
+      "size": 836967,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-h0e191be_46.conda",
+      "version": "14.52.37029"
+    },
+    {
+      "build": "h54d7a3b_46",
+      "depends": [
+        "ucrt >=10.0.20348.0"
+      ],
+      "name": "vcomp14",
+      "sha256": "a4f93f374563607c7411bd1538e49bcfee42f82fb07bfd7891cb692937aafff8",
+      "size": 167036,
+      "subdir": "win-64",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/vcomp14-14.52.37029-h54d7a3b_46.conda",
+      "version": "14.52.37029"
+    },
+    {
+      "build": "pyhd8ed1ab_0",
+      "depends": [
+        "packaging >=24.0",
+        "python >=3.10"
+      ],
+      "name": "wheel",
+      "sha256": "ba64b29b6d418024cb565081a1799262cb2780d2534ff4c14f76aa858c4286cd",
+      "size": 34528,
+      "subdir": "noarch",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/wheel-0.48.0-pyhd8ed1ab_0.conda",
+      "version": "0.48.0"
+    }
+  ],
+  "planned_package_bytes": 49737312,
+  "runtime_verified": false,
+  "security_cleared": false,
+  "status": "metadata_plan_candidate"
+}

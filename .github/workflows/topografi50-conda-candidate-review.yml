@@ -1,0 +1,43 @@
+name: Topografi 50 Conda candidate metadata review
+on:
+  pull_request:
+    paths:
+      - 'scripts/topografi50_conda_candidate_review.py'
+      - 'scripts/topografi50_conda_metadata_plan.py'
+      - 'tests/test_topografi50_conda_candidate_review.py'
+      - 'docs/evidence/topografi50-conda-win64-metadata-run-50121319331.json'
+      - '.github/workflows/topografi50-conda-candidate-review.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_public_metadata_review:
+        description: 'Confirm registry metadata and PyPI OSV lookups only (no install or archive download)'
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_topografi50_conda_candidate_review.py -v
+  public-metadata:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_public_metadata_review == true
+    needs: fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m scripts.topografi50_conda_candidate_review --confirm-public-metadata-review
