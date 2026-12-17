@@ -1,0 +1,27 @@
+name: Rewetting read-only pilot plan only
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan-only:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate checkout and generate plan-only evidence
+        run: python -B -E -s -m scripts.rewetting_pilot_plan_only
+      - name: Upload plan-only evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: rewetting-plan-only-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rewetting-plan-only/
+          if-no-files-found: error
+          retention-days: 7
