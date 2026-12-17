@@ -7,6 +7,8 @@ on:
       - 'scripts/topografi50_national_delivery_metadata.py'
       - 'scripts/topografi50_geotorget_metadata_probe.py'
       - 'scripts/topografi50_national_mark_acquisition.py'
+      - 'scripts/topografi50_local_mark_inventory.py'
+      - 'tests/test_topografi50_local_mark_inventory.py'
       - 'tests/test_topografi50_national_mark_acquisition.py'
       - '.github/workflows/topografi50-national-mark-ephemeral.yml'
       - '.github/workflows/topografi50-geotorget-metadata-probe.yml'
@@ -32,3 +34,15 @@ jobs:
         run: python -c 'import shapely; assert shapely.__version__ == "2.1.2"'
       - name: Synthetic-only fixture regressions
         run: python -m unittest discover -s tests -p 'test_topografi50_*.py' -v
+  local-windows:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Synthetic local mark custody and ZIP regressions (no credentials)
+        run: python -m unittest discover -s tests -p 'test_topografi50_local_mark_inventory.py' -v

@@ -198,53 +198,89 @@ def _verify_file(path, digest):
         raise Error("local_digest_mismatch")
 
 
-def _central_directory(path):
-    """Bound ZIP/ZIP64 central-directory read before opening ZipFile.
+def _central_directory_stream(file, length):
+    """Bound ZIP/ZIP64 central-directory read on the supplied open handle.
 
     Reject multi-disk, split/extra trailers and oversized metadata; no inflate.
     """
-    length = path.stat().st_size
-    with path.open("rb") as file:
-        file.seek(max(0, length - 65557))
-        tail = file.read()
-        pos = tail.rfind(b"PK\x05\x06")
-        if pos < 0 or len(tail) - pos < 22:
-            raise Error("zip_end_missing")
-        end_offset = length - len(tail) + pos
-        _, disk, central_disk, disk_count, count, size, offset, comment = struct.unpack_from(
-            "<4s4H2IH", tail, pos)
-        if pos + 22 + comment != len(tail) or disk or central_disk or disk_count != count:
-            raise Error("zip_end_invalid")
-        central_end = end_offset
-        locator = b""
-        if end_offset >= 20:
-            file.seek(end_offset - 20)
-            locator = file.read(20)
-        if locator.startswith(b"PK\x06\x07"):
-            _, locator_disk, zip64_offset, disks = struct.unpack("<4sIQI", locator)
-            if locator_disk or disks != 1 or zip64_offset + 56 != end_offset - 20:
-                raise Error("zip64_locator_invalid")
-            file.seek(zip64_offset)
-            values = struct.unpack("<4sQ2H2I4Q", file.read(56))
-            sig, record_size, _, _, d1, d2, n1, n2, s64, o64 = values
-            if (sig != b"PK\x06\x06" or record_size != 44 or d1 or d2 or n1 != n2
-                    or count not in (n2, 0xffff)
-                    or size not in (s64, 0xffffffff) or offset not in (o64, 0xffffffff)):
-                raise Error("zip64_end_invalid")
-            count, size, offset, central_end = n2, s64, o64, zip64_offset
-        elif count == 0xffff or size == 0xffffffff or offset == 0xffffffff:
-            raise Error("zip64_locator_missing")
-        if (not 1 <= count <= MAX_MEMBERS or not 46 <= size <= MAX_CENTRAL_BYTES
-                or offset + size != central_end):
-            raise Error("zip_central_budget_or_bounds")
-        return count, offset
+    tail_start = max(0, length - 65557)
+    file.seek(tail_start)
+    tail = file.read(length - tail_start + 1)
+    if len(tail) != length - tail_start:
+        raise Error("zip_size_changed")
+    pos = tail.rfind(b"PK\x05\x06")
+    if pos < 0 or len(tail) - pos < 22:
+        raise Error("zip_end_missing")
+    end_offset = length - len(tail) + pos
+    _, disk, central_disk, disk_count, count, size, offset, comment = struct.unpack_from(
+        "<4s4H2IH", tail, pos)
+    if pos + 22 + comment != len(tail) or disk or central_disk or disk_count != count:
+        raise Error("zip_end_invalid")
+    central_end = end_offset
+    locator = b""
+    if end_offset >= 20:
+        file.seek(end_offset - 20)
+        locator = file.read(20)
+    if locator.startswith(b"PK\x06\x07"):
+        _, locator_disk, zip64_offset, disks = struct.unpack("<4sIQI", locator)
+        if locator_disk or disks != 1 or zip64_offset + 56 != end_offset - 20:
+            raise Error("zip64_locator_invalid")
+        file.seek(zip64_offset)
+        values = struct.unpack("<4sQ2H2I4Q", file.read(56))
+        sig, record_size, _, _, d1, d2, n1, n2, s64, o64 = values
+        if (sig != b"PK\x06\x06" or record_size != 44 or d1 or d2 or n1 != n2
+                or count not in (n2, 0xffff)
+                or size not in (s64, 0xffffffff) or offset not in (o64, 0xffffffff)):
+            raise Error("zip64_end_invalid")
+        count, size, offset, central_end = n2, s64, o64, zip64_offset
+    elif count == 0xffff or size == 0xffffffff or offset == 0xffffffff:
+        raise Error("zip64_locator_missing")
+    if (not 1 <= count <= MAX_MEMBERS or not 46 <= size <= MAX_CENTRAL_BYTES
+            or offset + size != central_end):
+        raise Error("zip_central_budget_or_bounds")
+    return count, offset
 
 
-def _zip_inventory(path):
-    count, central_offset = _central_directory(path)
+class _CentralReader:
+    """Limit every read/reposition by the observed file size and metadata cap."""
+
+    def __init__(self, file, length):
+        self.file = file
+        self.length = length
+
+    def tell(self):
+        return self.file.tell()
+
+    def seek(self, offset, whence=os.SEEK_SET):
+        if whence == os.SEEK_SET:
+            target = offset
+        elif whence == os.SEEK_CUR:
+            target = self.tell() + offset
+        elif whence == os.SEEK_END:
+            target = self.length + offset
+        else:
+            raise Error("zip_seek_denied")
+        if not 0 <= target <= self.length:
+            # ZipFile expects OSError for small archives when a negative
+            # end-relative seek is attempted; do not make a real seek.
+            if target < 0:
+                raise OSError("zip_seek_before_start")
+            raise Error("zip_seek_denied")
+        return self.file.seek(target)
+
+    def read(self, size=-1):
+        remaining = self.length - self.tell()
+        size = remaining if size < 0 else size
+        if not 0 <= size <= MAX_CENTRAL_BYTES:
+            raise Error("zip_read_budget_exceeded")
+        return self.file.read(min(size, remaining))
+
+
+def _zip_inventory_stream(file, length):
+    count, central_offset = _central_directory_stream(file, length)
     total = gpkg = files = 0
     seen = set()
-    with zipfile.ZipFile(path, "r") as archive:
+    with zipfile.ZipFile(_CentralReader(file, length), "r") as archive:
         members = archive.infolist()
         if len(members) != count:
             raise Error("zip_member_count_mismatch")
@@ -278,6 +314,16 @@ def _zip_inventory(path):
     return {"zip_central_members": count, "zip_file_members": files,
             "gpkg_filename_candidates": gpkg, "declared_uncompressed_bytes": total,
             "zip_crc_verified": False, "geopackage_contents_verified": False}
+
+
+def _central_directory(path):
+    with path.open("rb") as file:
+        return _central_directory_stream(file, os.fstat(file.fileno()).st_size)
+
+
+def _zip_inventory(path):
+    with path.open("rb") as file:
+        return _zip_inventory_stream(file, os.fstat(file.fileno()).st_size)
 
 
 class MetadataFailure(Error):
