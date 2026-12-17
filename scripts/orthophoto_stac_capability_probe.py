@@ -26,7 +26,8 @@ PATHS = {"root": BASE, "conformance": BASE + "conformance",
          "collections": BASE + "collections"}
 STAGES = tuple(PATHS)
 DIAGNOSTIC_STAGE = "collections_diagnostic"
-WORKER_STAGES = (*STAGES, DIAGNOSTIC_STAGE)
+CENSUS_STAGE = "collections_census"
+WORKER_STAGES = (*STAGES, DIAGNOSTIC_STAGE, CENSUS_STAGE)
 COLLECTION_DIAGNOSTICS = frozenset({
     "top_level_not_object", "links_missing", "links_not_list", "links_limit",
     "link_not_object", "link_rel_missing", "link_rel_not_string",
@@ -38,6 +39,8 @@ COLLECTION_DIAGNOSTICS = frozenset({
 })
 MAX_BODY = 1024 * 1024
 MAX_LIST = 256
+# Separate, bounded census only; never widen the original capability gate.
+MAX_CENSUS_COLLECTIONS = 4096
 MAX_WORKER_INPUT = 8192
 MAX_SUMMARY = 4096
 REQUEST_SECONDS = 15
@@ -119,16 +122,27 @@ def _root_link(links, rel):
         raise ProbeError("link_denied")
 
 
-def _diagnose_collections(raw):
+def report_top_level(census):
+    result = {"schema_reason": "top_level_not_object", "schema_accepted": False}
+    if census:
+        result["collection_count"] = None
+    return result
+
+
+def _diagnose_collections(raw, *, census=False):
     """First failed strict structural check; never emit server values or keys."""
     try:
         body = _parse(raw)
     except ProbeError as exc:
         if str(exc) != "invalid_schema":
             raise
-        return {"schema_reason": "top_level_not_object", "schema_accepted": False}
+        return report_top_level(census)
+    count = None
     def report(reason):
-        return {"schema_reason": reason, "schema_accepted": reason == "schema_accepted"}
+        result = {"schema_reason": reason, "schema_accepted": reason == "schema_accepted"}
+        if census:
+            result["collection_count"] = count
+        return result
     if "links" not in body:
         return report("links_missing")
     links = body["links"]
@@ -154,8 +168,10 @@ def _diagnose_collections(raw):
     collections = body["collections"]
     if type(collections) is not list:
         return report("collections_not_list")
-    if len(collections) > MAX_LIST:
+    limit = MAX_CENSUS_COLLECTIONS if census else MAX_LIST
+    if len(collections) > limit:
         return report("collections_limit")
+    count = len(collections)
     ids = set()
     for c in collections:
         if type(c) is not dict:
@@ -174,8 +190,10 @@ def _diagnose_collections(raw):
         if cid in ids:
             return report("collection_id_duplicate")
         ids.add(cid)
-    # A diagnostic positive is checked again by the unchanged strict parser.
-    inspect("collections", raw)
+    # Original positives still pass the original strict parser. Census is
+    # only a structural observation, not promotion to capability acceptance.
+    if not census:
+        inspect("collections", raw)
     return report("schema_accepted")
 
 
@@ -240,7 +258,7 @@ def _one_header(response, name):
 def _https(stage, username, password):
     if stage not in WORKER_STAGES:
         raise ProbeError("endpoint_denied")
-    path = PATHS["collections"] if stage == DIAGNOSTIC_STAGE else PATHS[stage]
+    path = PATHS["collections"] if stage in (DIAGNOSTIC_STAGE, CENSUS_STAGE) else PATHS[stage]
     auth = _auth(username, password)
     conn = None
     try:
@@ -273,7 +291,9 @@ def _https(stage, username, password):
         raw = response.read(MAX_BODY + 1)
         if not 1 <= len(raw) <= MAX_BODY or (length is not None and len(raw) != int(length)):
             raise ProbeError("response_size_denied")
-        return _diagnose_collections(raw) if stage == DIAGNOSTIC_STAGE else inspect(stage, raw)
+        if stage in (DIAGNOSTIC_STAGE, CENSUS_STAGE):
+            return _diagnose_collections(raw, census=True) if stage == CENSUS_STAGE else _diagnose_collections(raw)
+        return inspect(stage, raw)
     except ProbeError:
         raise
     except Exception:
@@ -289,12 +309,27 @@ def _https(stage, username, password):
 def _validate_summary(stage, value):
     if type(value) is not dict:
         raise ProbeError("worker_failed")
-    if stage == DIAGNOSTIC_STAGE:
-        if (set(value) != {"schema_reason", "schema_accepted"}
+    if stage in (DIAGNOSTIC_STAGE, CENSUS_STAGE):
+        expected = {"schema_reason", "schema_accepted"}
+        if stage == CENSUS_STAGE:
+            expected.add("collection_count")
+        if (set(value) != expected
                 or type(value["schema_reason"]) is not str
                 or value["schema_reason"] not in COLLECTION_DIAGNOSTICS
                 or value["schema_accepted"] is not (value["schema_reason"] == "schema_accepted")):
             raise ProbeError("worker_failed")
+        if stage == CENSUS_STAGE:
+            count = value["collection_count"]
+            counted_reasons = {"schema_accepted", "collection_not_object",
+                               "collection_type_missing", "collection_type_unexpected",
+                               "collection_id_missing", "collection_id_not_string",
+                               "collection_id_policy", "collection_id_duplicate"}
+            if value["schema_reason"] in counted_reasons:
+                if (type(count) is not int or not 0 <= count <= MAX_CENSUS_COLLECTIONS
+                        or (count == 0 and not value["schema_accepted"])):
+                    raise ProbeError("worker_failed")
+            elif count is not None:
+                raise ProbeError("worker_failed")
     elif stage == "root":
         if value != {"catalog_id": "lantmateriet-stac-bild", "stac_version": "1.0.0",
                      "fixed_links_verified": True} or value["fixed_links_verified"] is not True:
@@ -351,6 +386,19 @@ def run_collections_diagnostic(fetch):
             **result, **flags}
 
 
+def run_collections_census(fetch):
+    """One bounded collections-only census, never capability/entitlement approval."""
+    flags = {"attempted_requests": 1, "product_entitlement_verified": False,
+             "assets_requested": False, "actual_reference_verified": False,
+             "model_evaluation_authorized": False, "strict_capability_verified": False}
+    try:
+        result = _validate_summary(CENSUS_STAGE, fetch(CENSUS_STAGE, REQUEST_SECONDS))
+    except ProbeError as exc:
+        return {"status": "blocked", "stage": CENSUS_STAGE, "reason": str(exc), **flags}
+    return {"status": "collections_bounded_census_complete", "stage": CENSUS_STAGE,
+            **result, **flags}
+
+
 def _worker_fetch(stage, username, password, timeout):
     if stage not in WORKER_STAGES or not 0 < timeout <= REQUEST_SECONDS:
         raise ProbeError("endpoint_denied")
@@ -393,7 +441,9 @@ def main(argv=None):
     parser = _SafeParser(description="Ortofoto STAC capability-only local probe (live gated)")
     parser.add_argument("--confirm-live-local-metadata-only", action="store_true")
     parser.add_argument("--confirm-local-environment-terms", action="store_true")
-    parser.add_argument("--collections-schema-diagnostic", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--collections-schema-diagnostic", action="store_true")
+    modes.add_argument("--collections-bounded-census", action="store_true")
     parser.add_argument("--private-worker", choices=WORKER_STAGES, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if not (args.confirm_live_local_metadata_only and args.confirm_local_environment_terms):
@@ -419,14 +469,16 @@ def main(argv=None):
             username = getpass.getpass("Lantmäteriet username (hidden): ")
             password = getpass.getpass("Lantmäteriet password (hidden): ")
         _auth(username, password)
-        controller = run_collections_diagnostic if args.collections_schema_diagnostic else run_probe
+        controller = (run_collections_census if args.collections_bounded_census else
+                      run_collections_diagnostic if args.collections_schema_diagnostic else run_probe)
         result = controller(lambda stage, timeout: _worker_fetch(stage, username, password, timeout))
     except (ProbeError, EOFError, KeyboardInterrupt, getpass.GetPassWarning):
         _emit({"status": "blocked", "reason": "invalid_credentials", "attempted_requests": 0})
         return 2
     _emit(result)
     return 0 if result["status"] == "capability_sequence_complete" or (
-        result["status"] == "collections_schema_diagnostic_complete" and result["schema_accepted"] is True) else 2
+        result["status"] in ("collections_schema_diagnostic_complete", "collections_bounded_census_complete")
+        and result["schema_accepted"] is True) else 2
 
 
 if __name__ == "__main__":

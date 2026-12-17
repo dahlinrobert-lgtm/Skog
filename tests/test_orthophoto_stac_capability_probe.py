@@ -286,6 +286,75 @@ class CapabilityProbe(unittest.TestCase):
             worker.assert_not_called()
         self.assertEqual(json.loads(output.getvalue())["attempted_requests"],0)
 
+    def test_census_boundaries_preserve_strict_gate(self):
+        for count in (0, 256, 257, 4096, 4097):
+            with self.subTest(count=count):
+                body = raw({"links": [], "collections": [
+                    {"type": "Collection", "id": "test-%s" % n} for n in range(count)]})
+                result = p._diagnose_collections(body, census=True)
+                accepted = count <= p.MAX_CENSUS_COLLECTIONS
+                self.assertEqual(result, {"schema_reason": "schema_accepted" if accepted else "collections_limit",
+                                          "schema_accepted": accepted,
+                                          "collection_count": count if accepted else None})
+                if count > 256:
+                    self.assertEqual(p._diagnose_collections(body)["schema_reason"], "collections_limit")
+                    self.assert_error("invalid_schema", p.inspect, "collections", body)
+                else:
+                    self.assertEqual(p.inspect("collections", body)["collection_count"], count)
+
+    def test_census_rejects_late_bad_record_and_duplicate(self):
+        rows = [{"type": "Collection", "id": "test-%s" % n} for n in range(300)]
+        for bad, reason in (({"type": "Collection", "id": SECRET + "/x"}, "collection_id_policy"),
+                            (rows[0], "collection_id_duplicate"), ({"id": SECRET}, "collection_type_missing")):
+            result = p._diagnose_collections(raw({"links": [], "collections": rows + [bad]}), census=True)
+            self.assertEqual(result, {"schema_reason": reason, "schema_accepted": False, "collection_count": 301})
+            self.assertNotIn(SECRET, str(result))
+
+    def test_census_preserves_link_and_body_limits(self):
+        for body, reason in (({"links": [{}] * 257, "collections": []}, "links_limit"),
+                             ({"links": [{"rel": "next", "href": SECRET}], "collections": []}, "pagination_unsupported"),
+                             ([], "top_level_not_object")):
+            result = p._diagnose_collections(raw(body), census=True)
+            self.assertEqual(result, {"schema_reason": reason, "schema_accepted": False, "collection_count": None})
+        self.assert_error("response_size_denied", lambda: p._diagnose_collections(b"x" * (p.MAX_BODY + 1), census=True))
+
+    def test_census_one_call_and_no_promotion(self):
+        calls = []
+        def fixture(stage, timeout):
+            calls.append((stage, timeout))
+            return {"schema_reason": "schema_accepted", "schema_accepted": True, "collection_count": 300}
+        result = p.run_collections_census(fixture)
+        self.assertEqual(calls, [(p.CENSUS_STAGE, 15)])
+        self.assertEqual(result["collection_count"], 300)
+        self.assertEqual(result["status"], "collections_bounded_census_complete")
+        for key in ("strict_capability_verified", "product_entitlement_verified", "assets_requested",
+                    "actual_reference_verified", "model_evaluation_authorized"):
+            self.assertIs(result[key], False)
+
+    def test_census_exact_endpoint_and_inert_cli(self):
+        response = self.response(body=raw(COLLECTIONS))
+        with patch.object(p.http.client, "HTTPSConnection") as ctor:
+            conn = ctor.return_value
+            conn.getresponse.return_value = response
+            self.assertEqual(p._https(p.CENSUS_STAGE, "u", "p")["collection_count"], 1)
+            conn.request.assert_called_once()
+            self.assertEqual(conn.request.call_args.args, ("GET", p.PATHS["collections"]))
+        output = io.StringIO()
+        with patch.object(p, "_worker_fetch") as worker, contextlib.redirect_stdout(output):
+            self.assertEqual(p.main(["--collections-bounded-census"]), 2)
+            worker.assert_not_called()
+        self.assertEqual(json.loads(output.getvalue())["attempted_requests"], 0)
+
+    def test_census_rejects_untrusted_worker_counts(self):
+        for reason, accepted, count in (("schema_accepted", True, True), ("schema_accepted", True, 4097),
+                                        ("schema_accepted", True, None), ("collections_limit", False, 4097),
+                                        ("collection_id_duplicate", False, 0), ("links_limit", False, 1),
+                                        (SECRET, False, None)):
+            result = p.run_collections_census(lambda s,t: {"schema_reason": reason, "schema_accepted": accepted,
+                                                            "collection_count": count})
+            self.assertEqual(result["reason"], "worker_failed")
+            self.assertNotIn(SECRET, str(result))
+
     def test_bad_credentials_or_endpoint_never_connect(self):
         with patch.object(p.http.client,"HTTPSConnection") as ctor:
             self.assert_error("endpoint_denied",p._https,"search","u","p")
