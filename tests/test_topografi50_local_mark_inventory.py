@@ -35,13 +35,15 @@ class LocalInventoryTests(unittest.TestCase):
         self.addCleanup(size.stop)
         self.output = io.StringIO()
 
-    def run_inventory(self, path=None, confirmed=True):
+    def run_inventory(self, path=None, confirmed=True, county_bytes=None):
         with redirect_stdout(self.output), \
                 patch.object(probe, "_get_json") as metadata, \
                 patch.object(mark, "_stream_asset") as asset, \
                 patch.object(zipfile.ZipFile, "open") as member_open, \
                 patch.object(zipfile.ZipFile, "extractall") as extract:
             try:
+                if county_bytes is not None:
+                    return local.inventory_norrbotten(path, county_bytes, confirmed=confirmed)
                 return local.inventory(self.path if path is None else path, confirmed=confirmed)
             finally:
                 for denied in (metadata, asset, member_open, extract):
@@ -61,7 +63,7 @@ class LocalInventoryTests(unittest.TestCase):
         for flag in ("supplier_delivery_identity_verified", "supplier_checksum_verified",
                      "accepted_reference", "extracted", "zip_crc_verified",
                      "geopackage_contents_verified", "county_pilot_verified",
-                     "adversarial_immutability_verified"):
+                     "adversarial_immutability_verified", "county_scope_verified"):
             self.assertIs(result[flag], False)
         self.assertEqual(self.path.read_bytes(), self.body)
         self.assertEqual(self.path.stat().st_mtime_ns, before.st_mtime_ns)
@@ -120,16 +122,98 @@ class LocalInventoryTests(unittest.TestCase):
 
     def test_source_change_after_hash_denied(self):
         real_digest = local._digest
+        real_identity = local._handle_identity
+        changed_state = [False]
         def changed(file, length):
             digest = real_digest(file, length)
-            # Change an observed property, without modifying original payload.
-            stat = self.path.stat()
-            os.utime(self.path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 2_000_000_000))
+            changed_state[0] = True
+            return digest
+        def observed(file):
+            result = real_identity(file)
+            if changed_state[0]:
+                return result[:3] + (result[3] + 1,) + result[4:]
+            return result
+        with patch.object(local, "_digest", side_effect=changed), \
+                patch.object(local, "_handle_identity", side_effect=observed):
+            with self.assertRaisesRegex(local.Error, "^local_source_changed$"):
+                self.run_inventory()
+        self.assertEqual(self.path.read_bytes(), self.body)
+
+    @unittest.skipIf(os.name == "nt", "Windows uses a read-sharing handle")
+    def test_posix_real_timestamp_mutation_denied(self):
+        real_digest = local._digest
+        def changed(file, length):
+            digest = real_digest(file, length)
+            info = self.path.stat()
+            os.utime(self.path, ns=(info.st_atime_ns, info.st_mtime_ns + 2_000_000_000))
             return digest
         with patch.object(local, "_digest", side_effect=changed):
             with self.assertRaisesRegex(local.Error, "^local_source_changed$"):
                 self.run_inventory()
+
+    @unittest.skipUnless(os.name == "nt", "Windows native handle contract")
+    def test_windows_same_native_id_and_write_delete_denied(self):
+        other = self.root / "other.zip"
+        other.write_bytes(self.body)
+        with open(self.path, "rb", opener=local._open_readonly) as source, \
+                open(self.path, "rb", opener=local._open_readonly) as named, \
+                open(other, "rb", opener=local._open_readonly) as unrelated:
+            original = local._handle_identity(source)
+            self.assertEqual(original, local._handle_identity(named))
+            self.assertNotEqual(original[:2], local._handle_identity(unrelated)[:2])
+            with self.assertRaises(OSError):
+                with open(self.path, "r+b"):
+                    pass
+            with self.assertRaises(OSError):
+                self.path.rename(self.root / "renamed.zip")
+            local._check_stable(source, self.path, original)
         self.assertEqual(self.path.read_bytes(), self.body)
+
+    def test_county_candidate_separate_name_size_and_provenance(self):
+        path = self.root / local.COUNTY_TARGET
+        path.write_bytes(self.body)
+        result = self.run_inventory(path, county_bytes=len(self.body))
+        self.assertEqual(result["status"], "local_norrbotten_mark_candidate_inventory_complete")
+        self.assertEqual(result["county_code_candidate"], "25")
+        self.assertEqual(result["size_evidence"], "operator_declared")
+        self.assertEqual(result["archive_bytes"], len(self.body))
+        self.assertEqual(result["sha256"], hashlib.sha256(self.body).hexdigest())
+        for flag in ("county_scope_verified", "supplier_delivery_identity_verified",
+                     "accepted_reference", "county_pilot_verified", "extracted"):
+            self.assertIs(result[flag], False)
+        self.assertEqual(path.read_bytes(), self.body)
+        self.assertEqual(result["network_requests"], 0)
+
+    def test_county_wrong_scope_size_and_confirmation_denied(self):
+        path = self.root / local.COUNTY_TARGET
+        path.write_bytes(self.body)
+        with patch("builtins.open") as op:
+            for size in (0, True, "123", local.MAX_COUNTY_BYTES+1):
+                with self.assertRaisesRegex(local.Error, "^county_size_budget_denied$"):
+                    local.inventory_norrbotten(path, size, confirmed=True)
+            with self.assertRaisesRegex(local.Error, "^confirmation_required$"):
+                local.inventory_norrbotten(path, len(self.body))
+            with self.assertRaisesRegex(local.Error, "^local_size_mismatch$"):
+                local.inventory_norrbotten(path, len(self.body)+1, confirmed=True)
+            with self.assertRaisesRegex(local.Error, "^local_path_denied$"):
+                local.inventory_norrbotten(self.path, len(self.body), confirmed=True)
+            with self.assertRaisesRegex(local.Error, "^local_path_denied$"):
+                local.inventory(path, confirmed=True)
+            op.assert_not_called()
+
+    def test_county_cli_exact_size_and_confirmation(self):
+        args = ["script", "--confirm-local-norrbotten-mark-inventory", "--expected-bytes"]
+        path = str(self.root / local.COUNTY_TARGET)
+        for value in ("0", "01", "-1", "473MB", "1.2", "99999999999"):
+            with patch.object(local.sys, "argv", args + [value, path]), \
+                    patch.object(local, "inventory_norrbotten") as action, redirect_stdout(io.StringIO()):
+                self.assertEqual(local.main(), 2)
+                action.assert_not_called()
+        with patch.object(local.sys, "argv", args + ["12345", path]), \
+                patch.object(local, "inventory_norrbotten", return_value={"status": "synthetic"}) as action, \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(local.main(), 0)
+            action.assert_called_once_with(path, 12345, confirmed=True)
 
     def test_traversal_and_no_candidate_fail_closed(self):
         for name, reason in (("../mark.gpkg", "zip_member_name_denied"),

@@ -103,3 +103,39 @@ Samtliga förväntade indikatorer matchar. Detta bevisar inte effektiv åtkomst,
 - Nästa tekniska implementation efter inventering och miljöval: säker syntetisk verifiering av den valda process-/minnes-/diskdomänen inklusive negativa gränsfall, nätverksfrihet och stop/recovery. Första verifiering av små syntetiska arbetslaster före högre säkerhetsmarginaltest; ingen verklig ZIP/fastighetsdata. Ingen policy-bypass eller olämplig anpassning i stället för verifierbar isolering.
 
 P0/P1 NO-GO. Uppfyllt preliminärt host-/custody-metadata och historisk ZIP-byteidentitet, men inga nya fulla G1–G6-grindar.
+
+
+### Godkänd read-only Windows capability-inventering (2026-12-17)
+
+Efter mergad #1602 godkände ägaren nästa inventeringssteg, inte nya installationer/VM, verklig pilot eller ändrade krav. [Capability-inventering](../scripts/private_property_pilot_windows_isolation_capability.ps1) är en separat Windows-referens för read-only insamling med normal användare:
+- Allowlistad `EditionID` (ingen full registry dump), arkitekturkategori och explicita CIM-flaggor för hypervisor/virtualiseringsfirmware/SLAT/monitor mode; flera CPU-poster måste vara entydiga.
+- Filtrerat `Win32_OptionalFeature` för Hyper-V, Sandbox, Virtual Machine Platform och WSL. Aktiverad, inaktiverad, frånvarande, okänd och ej rapporterad skiljs. Se [Microsoft OptionalFeature](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-optionalfeature) och [Win32_Processor](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-processor). Negativa flaggor är en observation, inte utslag om firmware/hårdvarans hela kapacitet.
+- Två bool/null standardinstallationsmarkörer för VirtualBox och VMware; saknad markör utesluter inte annan installation. Ingen programstart, WSL-distributionsenumerering, hypervisorstart, datakatalogsökning, filinnehåll, namn/sökvägar/undantagsutskrifter, admin eller nätverk från verktyget. Alla resurs-, isolerings- och pilotflaggor alltid false.
+- [Windows CI](../.github/workflows/private-property-pilot-windows-inventory-ci.yml) testar syntetiskt observerade, motsägande, saknade och nekade metadata, redaction och no-go i PowerShell 7/5.1. Agentmiljön saknar PowerShell; parser/test på Windows och PR/main CI återstår vid staging. Ingen installerad hypervisor eller VM används av testerna.
+
+**Ägarens nästa steg:** använd vanliga read-only kommandon direkt i redan tillgänglig PowerShell (inte policy-bypass eller körning av blockerad .ps1). Rapportera bara edition, arkitektur, CIM-indikatorer, utvalda featuretillstånd, och om etablerad betrodd offline VM/virtualiseringsmiljö redan finns. Ägarbekräftelse om privat osynkad/icke-delad katalog och original kvar efterfrågas fortfarande. Ingen ny installation eller konfigurationsändring.
+
+**Beslutsgrind:** befintlig betrodd isolerad miljö kan bli kandidat för en samlad liten syntetisk körning med faktisk 4 GiB minnesdomän, 8 GiB dedikerad diskbudget, minimala rättigheter/ingen nätverksåtkomst och avbrott/recovery. Om befintlig kandidat saknas, dokumentera blockeraren och be om separat beslut om alternativ; ingen automatisk resolution/aktivering eller ändring av F03/pilotkrav. P0/P1 NO-GO.
+
+
+### Ägarrapporterad capability och miljöbeslut (2026-12-17)
+
+[#1603](https://github.com/dahlinrobert-lgtm/Skog/pull/1603) mergad `82c553e1e072892ff51658786d0ea9e0c7149f23`. [Main Windows CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50099529230), job 154467128982 success, rålogg kontrollerad: exakt checkout samt PASS för metadata/scope/redaction och observerade/mixed/missing/error capability scenarios i både PowerShell 7 och 5.1. CI på GitHub är inte attest av den privata värden.
+
+Ägaren rapporterade följande avgränsade lokala metadata:
+| Indikator | Observerat |
+|---|---|
+| EditionID | Core (Home) |
+| Architecture | 9 (x64) |
+| HypervisorPresent | True |
+| VirtualizationFirmwareEnabled / SLAT / VMMonitorModeExtensions | False / False / False |
+| VirtualMachinePlatform InstallState | 1 (enabled) |
+| Microsoft-Windows-Subsystem-Linux InstallState | 2 (disabled) |
+| Hyper-V-All / Windows Sandbox | Inte rapporterade av filtrerad CIM |
+
+Aktiv hypervisor är observerad; de negativa CPU-flaggorna är inte ensamt tillräckligt bevis att fysisk virtualisering saknas. Microsofts [Hyper-V system requirements](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/system-requirements-for-hyper-v-on-windows) beskriver att hypervisoraktivitet kan påverka rapporterade kravindikatorer. [Windows Sandbox edition requirements](https://learn.microsoft.com/windows/security/threat-protection/windows-sandbox/windows-sandbox-overview) utesluter Home. WSL-komponentstatus är inte fullständig inventering av installerade appar/distributioner, och WSL2:s [host integration and networking](https://learn.microsoft.com/en-us/windows/wsl/faq) måste särskilt bedömas; varken aktivering eller användning är godkänd.
+
+**Beslutsgrind, inte ännu löst:** 
+1. Om ägaren har en befintlig betrodd lokal VM/virtualiseringslösning: inventera exakt installerad version/proveniens och VM-konfiguration read-only. Välj endast en isolerad offline testdomän med separerad resursbudget, verifierbar lagring, inga delade kataloger/clipboard/host integration för fastighetsdata och säker avveckling. Först syntetisk test efter separat godkännande.
+2. Om ingen befintlig VM finns: identifiera blockerare och föreslå ny betrodd lokal miljö eller separat redan tillgänglig fysisk miljö, med konsekvens-, kostnads-, trust- och installationsbeslut innan åtgärd. Windows Home är inte i sig ett krav på Windowsuppgradering; ingen sådan åtgärd beställd. Ingen ny cloud-resurs, WSL-aktivering, BIOS-/säkerhets-/ExecutionPolicy-ändring eller F03-bypass. Inga säkerhetsfunktioner stängs av för att få kompatibilitet.
+3. Ägaren tillfrågad om befintlig VM och bekräftelse av original kvar samt privat icke-delad/icke-synkad katalog; ännu inget sådant svar vid dokumentation. Befintliga 4 GiB/8 GiB-gränser, offline-isolering och G2–G6 bedöms separat. Inga fler identiska syntetiska 200k-prov. P0/P1 NO-GO. Ingen verklig fil öppnad.

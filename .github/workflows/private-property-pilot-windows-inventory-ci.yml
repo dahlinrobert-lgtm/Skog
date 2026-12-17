@@ -3,13 +3,17 @@ on:
   pull_request:
     paths:
       - 'scripts/private_property_pilot_windows_inventory.ps1'
+      - 'scripts/private_property_pilot_windows_isolation_capability.ps1'
       - 'tests/test_private_property_pilot_windows_inventory.ps1'
+      - 'tests/test_private_property_pilot_windows_isolation_capability.ps1'
       - '.github/workflows/private-property-pilot-windows-inventory-ci.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/private_property_pilot_windows_inventory.ps1'
+      - 'scripts/private_property_pilot_windows_isolation_capability.ps1'
       - 'tests/test_private_property_pilot_windows_inventory.ps1'
+      - 'tests/test_private_property_pilot_windows_isolation_capability.ps1'
       - '.github/workflows/private-property-pilot-windows-inventory-ci.yml'
 permissions:
   contents: read
@@ -29,3 +33,19 @@ jobs:
           [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/private_property_pilot_windows_inventory.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
           if ($errors.Count -ne 0) { throw 'PowerShell parse error' }
           ./tests/test_private_property_pilot_windows_inventory.ps1
+      - name: Parse and test capability-only inventory
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/private_property_pilot_windows_isolation_capability.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw 'PowerShell parse error' }
+          ./tests/test_private_property_pilot_windows_isolation_capability.ps1
+      - name: Test capability inventory in Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/private_property_pilot_windows_isolation_capability.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw 'Windows PowerShell parse error' }
+          ./tests/test_private_property_pilot_windows_isolation_capability.ps1
