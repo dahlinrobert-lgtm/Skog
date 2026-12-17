@@ -18,6 +18,8 @@ on:
       - 'tests/test_sentinel_reference_blind_review.py'
       - 'scripts/sentinel_reference_blind_batch.py'
       - 'tests/test_sentinel_reference_blind_batch.py'
+      - 'scripts/sentinel_reference_post_review.py'
+      - 'tests/test_sentinel_reference_post_review.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
