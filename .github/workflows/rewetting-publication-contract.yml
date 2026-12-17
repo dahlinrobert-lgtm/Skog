@@ -14,6 +14,8 @@ on:
       - "tests/test_rewetting_https_loopback.py"
       - "scripts/rewetting_live_exchange_candidate.py"
       - "tests/test_rewetting_live_exchange_candidate.py"
+      - "scripts/rewetting_pilot_gate.py"
+      - "tests/test_rewetting_pilot_gate.py"
       - "scripts/collect_skogsstyrelsen_rewetting.py"
       - ".github/workflows/rewetting-publication-contract.yml"
   workflow_dispatch:
@@ -30,5 +32,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate inactive DNS/trust, loopback TLS, bounded transport and local Git CAS
+      - name: Validate offline pilot gate, inactive DNS/trust, loopback TLS and local Git CAS
         run: python -m unittest discover -s tests -p 'test_rewetting_*.py' -v
