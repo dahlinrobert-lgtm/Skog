@@ -1,0 +1,41 @@
+name: Rewetting pilot local egress observation
+on:
+  workflow_dispatch:
+    inputs:
+      plan_revision:
+        description: Reviewed plan checkout revision (not an activation revision)
+        required: true
+        type: string
+        default: "d9a7c4f73c783a43e56f75c32004bf194a596436"
+      plan_sha256:
+        description: Independently reviewed canonical plan SHA-256
+        required: true
+        type: string
+        default: "0ea28a6a3e1c2e4aec98cc22789ba74fa39ab167b71d8aff4beb1f7cd6737125"
+permissions:
+  contents: read
+jobs:
+  local-census:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Observe local network configuration without source contact
+        env:
+          REVIEW_PLAN_REVISION: ${{ inputs.plan_revision }}
+          REVIEW_PLAN_SHA256: ${{ inputs.plan_sha256 }}
+        run: python -B -E -s -m scripts.rewetting_pilot_egress_observation
+      - name: Upload local census evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: rewetting-egress-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rewetting-egress-observation/
+          if-no-files-found: error
+          retention-days: 7
