@@ -1,0 +1,250 @@
+{
+  "accepted_reference": false,
+  "bootstrap_cleared": false,
+  "conda_native_advisories_cleared": false,
+  "installed": false,
+  "license_review_complete": false,
+  "manifest_sha256": "13bed1f10dc959405535895ae5f7aacb4b0f4e1578640bd2462c46d04b609d8a",
+  "package_bytes_verified": false,
+  "pypi_osv_complete": true,
+  "pypi_osv_results": [
+    {
+      "ecosystem": "PyPI",
+      "ids": [],
+      "name": "numpy",
+      "version": "2.5.5"
+    },
+    {
+      "ecosystem": "PyPI",
+      "ids": [],
+      "name": "packaging",
+      "version": "26.4"
+    },
+    {
+      "ecosystem": "PyPI",
+      "ids": [],
+      "name": "pip",
+      "version": "26.3.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "ids": [],
+      "name": "setuptools",
+      "version": "84.2.1"
+    },
+    {
+      "ecosystem": "PyPI",
+      "ids": [],
+      "name": "shapely",
+      "version": "2.2.0"
+    },
+    {
+      "ecosystem": "PyPI",
+      "ids": [],
+      "name": "wheel",
+      "version": "0.48.0"
+    }
+  ],
+  "registry_identity_complete": true,
+  "registry_identity_matches": 28,
+  "registry_records": [
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "bzip2",
+      "registry_identity_match": true,
+      "registry_license_declared": "bzip2-1.0.6"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "ca-certificates",
+      "registry_identity_match": true,
+      "registry_license_declared": "ISC"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "geos",
+      "registry_identity_match": true,
+      "registry_license_declared": "LGPL-2.1-only"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "libblas",
+      "registry_identity_match": true,
+      "registry_license_declared": "BSD-3-Clause"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "libcblas",
+      "registry_identity_match": true,
+      "registry_license_declared": "BSD-3-Clause"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "libexpat",
+      "registry_identity_match": true,
+      "registry_license_declared": "MIT"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "libffi",
+      "registry_identity_match": true,
+      "registry_license_declared": "MIT"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "liblapack",
+      "registry_identity_match": true,
+      "registry_license_declared": "BSD-3-Clause"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "liblzma",
+      "registry_identity_match": true,
+      "registry_license_declared": "0BSD"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "libopenblas",
+      "registry_identity_match": true,
+      "registry_license_declared": "BSD-3-Clause"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "libpython",
+      "registry_identity_match": true,
+      "registry_license_declared": "Python-2.0"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "libsqlite",
+      "registry_identity_match": true,
+      "registry_license_declared": "blessing"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "libzlib",
+      "registry_identity_match": true,
+      "registry_license_declared": "Zlib"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "numpy",
+      "registry_identity_match": true,
+      "registry_license_declared": "BSD-3-Clause"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "openssl",
+      "registry_identity_match": true,
+      "registry_license_declared": "Apache-2.0"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "packaging",
+      "registry_identity_match": true,
+      "registry_license_declared": "Apache-2.0"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "pip",
+      "registry_identity_match": true,
+      "registry_license_declared": "MIT"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "python",
+      "registry_identity_match": true,
+      "registry_license_declared": "Python-2.0"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "python_abi",
+      "registry_identity_match": true,
+      "registry_license_declared": "BSD-3-Clause"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "setuptools",
+      "registry_identity_match": true,
+      "registry_license_declared": "MIT"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "shapely",
+      "registry_identity_match": true,
+      "registry_license_declared": "BSD-3-Clause"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "tk",
+      "registry_identity_match": true,
+      "registry_license_declared": "TCL"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "tzdata",
+      "registry_identity_match": true,
+      "registry_license_declared": "LicenseRef-Public-Domain"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "ucrt",
+      "registry_identity_match": true,
+      "registry_license_declared": "LicenseRef-MicrosoftWindowsSDK10"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "vc",
+      "registry_identity_match": true,
+      "registry_license_declared": "BSD-3-Clause"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "vc14_runtime",
+      "registry_identity_match": true,
+      "registry_license_declared": "LicenseRef-MicrosoftVisualCpp2015-2022Runtime"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "vcomp14",
+      "registry_identity_match": true,
+      "registry_license_declared": "LicenseRef-MicrosoftVisualCpp2015-2022Runtime"
+    },
+    {
+      "dependency_metadata": "equal",
+      "main_label_observed": true,
+      "name": "wheel",
+      "registry_identity_match": true,
+      "registry_license_declared": "MIT"
+    }
+  ],
+  "security_cleared": false,
+  "status": "metadata_review_observed"
+}

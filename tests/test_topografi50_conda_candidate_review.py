@@ -1,4 +1,7 @@
 import copy
+import hashlib
+import json
+from pathlib import Path
 import unittest
 from scripts import topografi50_conda_candidate_review as m
 
@@ -49,3 +52,28 @@ class ReviewTests(unittest.TestCase):
         self.assertFalse(r["pypi_osv_complete"])
         self.assertFalse(r["security_cleared"])
         self.assertNotIn("private detail",str(r))
+
+    def test_observed_run_2_metadata_is_not_clearance(self):
+        path=Path(__file__).resolve().parents[1]/"docs/evidence/topografi50-conda-candidate-review-run-50128531977.json"
+        raw=path.read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),"0a34edbba78ab807f354e0215d2cb3055b5d7c0a0a8f3e25c645784bcf573735")
+        report=json.loads(raw)
+        self.assertEqual(report["manifest_sha256"],m.MANIFEST_SHA)
+        self.assertEqual(report["registry_identity_matches"],28)
+        self.assertTrue(report["registry_identity_complete"])
+        self.assertTrue(report["pypi_osv_complete"])
+        self.assertEqual([r["name"] for r in report["registry_records"]],
+                         [r["name"] for r in self.rows])
+        for r in report["registry_records"]:
+            self.assertTrue(r["registry_identity_match"])
+            self.assertTrue(r["main_label_observed"])
+            self.assertEqual(r["dependency_metadata"],"equal")
+            self.assertTrue(r["registry_license_declared"])
+        self.assertEqual([(r["name"],r["version"]) for r in report["pypi_osv_results"]],
+                         [(q["package"]["name"],q["version"]) for q in m.osv_queries(self.rows)])
+        self.assertTrue(all(r["ids"]==[] and r["ecosystem"]=="PyPI" for r in report["pypi_osv_results"]))
+        for key in ("accepted_reference","bootstrap_cleared","conda_native_advisories_cleared",
+                    "installed","license_review_complete","package_bytes_verified","security_cleared"):
+            self.assertIs(report[key],False)
+        expat=next(r for r in self.rows if r["name"]=="libexpat")
+        self.assertEqual((expat["version"],expat["build"]),("2.11.0","h5461014_0"))
