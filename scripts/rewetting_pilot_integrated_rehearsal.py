@@ -127,6 +127,75 @@ class IntegratedWitness:
         with self._lock:
             self._held=True
 
+    def _prepare(self, binding, requester_raw, requester_mac, owner_raw, owner_mac, *,
+                request_raw, plan_raw, plan_expected, census_raw, census_expected,
+                network_decision, samples, current_policies, revoked,
+                head_expectation, head_raw, head_mac):
+        """Pure fixture validation; caller serializes access to retained head."""
+        approval.require(not self._held,"integrated_fixture_held")
+        approval.require(type(binding) is identity.Binding
+                         and type(head_expectation) is headproof.HeadExpectation
+                         and type(current_policies) is tuple and len(current_policies)==3
+                         and type(revoked) is tuple and len(revoked)==3,
+                         "invalid_integrated_fixture_inputs")
+        timing=clock.rehearse(request_raw,binding.request_sha256,plan_raw,plan_expected,
+                              census_raw,census_expected,decision=network_decision,
+                              activation=binding.activation,window=binding.window,samples=samples)
+        # Expected head is compared to the independently retained fixture,
+        # never adopted from caller proofs or restored files.
+        prior=self._head
+        approval.require((head_expectation.generation,head_expectation.journal_sha256)==prior
+                         and head_expectation.epoch==self._epoch
+                         and head_expectation.request_sha256==binding.request_sha256
+                         and head_expectation.run_id==binding.activation.run_id,
+                         "integrated_expected_head_mismatch")
+        approval.require(head_expectation.issued_at<=samples[0].earliest_utc_epoch
+                         and samples[0].latest_utc_epoch<head_expectation.expires_at,
+                         "integrated_head_interval_mismatch")
+        head_review=headproof.SyntheticHeadVerifier(head_expectation,fixture_key=self._keys[2]).verify_once(
+            head_raw,head_mac,now_utc_epoch=samples[0].latest_utc_epoch)
+        receipt=identity.SyntheticIdentityVerifier(
+            self._policy,binding,requester_test_key=self._keys[0],
+            approver_test_key=self._keys[1]).verify_once(
+                requester_raw,requester_mac,owner_raw,owner_mac,current_policy=current_policies[0],
+                approval_revoked=revoked[0],now_utc_epoch=samples[0].latest_utc_epoch,
+                request_raw=request_raw,plan_raw=plan_raw,plan_expected=plan_expected,
+                census_raw=census_raw,census_expected=census_expected,network_decision=network_decision)
+        # Receipt built internally by the verifier, not supplied by caller.
+        outcome=receipt["fixture_decision"]
+        row=(prior[0]+1,binding.request_sha256,plan_expected.plan_sha256,
+             binding.activation.run_id,binding.activation.nonce,binding.approval_id,
+             head_expectation.challenge,self._policy.epoch,self._epoch,
+             receipt["policy_sha256"],_digest(asdict(self._policy.requester)),
+             _digest(asdict(self._policy.approver)),_digest(receipt),
+             head_review["head_proof_sha256"],timing["sample_sha256"],outcome)
+        return row
+
+    def _result(self, row, successor, current_policies, revoked):
+        """Deterministic expected receipt (no storage mutation)."""
+        outcome=row[15]
+        later_ok=all(type(p) is identity.Policy and p==self._policy and r is False
+                     for p,r in zip(current_policies[1:],revoked[1:],strict=True))
+        status=("synthetic_consumed_then_held" if not later_ok else
+                "synthetic_terminal_denial" if outcome=="deny" else "synthetic_integrated_consumption_only")
+        return {
+            "schema":"pm027-synthetic-integrated-rehearsal-v1",
+            "status":status,"fixture_decision":outcome,"fixture_consumed":True,
+            "generation":successor[0],"journal_sha256":successor[1],
+            "request_sha256":row[1],"approval_id":row[5],
+            "policy_epoch":self._policy.epoch,"custody_epoch":self._epoch,
+            "identity_receipt_sha256":row[12],"head_proof_sha256":row[13],
+            "timing_sha256":row[14],
+            "requester_authenticated":False,"owner_authenticated":False,
+            "personal_mfa_verified":False,"independent_persons_verified":False,
+            "trusted_policy_verified":False,"trusted_revocation_verified":False,
+            "trusted_clock_verified":False,"trusted_owner_approval_verified":False,
+            "witness_authenticated":False,"fresh_external_head_verified":False,
+            "witness_durable_verified":False,"independent_checkpoint_custody_verified":False,
+            "authoritative_ledger_verified":False,"source_contact_authorized":False,
+            "execution_allowed":False,"live_enabled":False,"publication_allowed":False,
+        }
+
     def reserve(self, binding, requester_raw, requester_mac, owner_raw, owner_mac, *,
                 request_raw, plan_raw, plan_expected, census_raw, census_expected,
                 network_decision, samples, current_policies, revoked,
@@ -138,43 +207,13 @@ class IntegratedWitness:
         Later revocation or unknown policy consumes the decision but holds.
         """
         with self._lock:
-            approval.require(not self._held,"integrated_fixture_held")
-            approval.require(type(binding) is identity.Binding
-                             and type(head_expectation) is headproof.HeadExpectation
-                             and type(current_policies) is tuple and len(current_policies)==3
-                             and type(revoked) is tuple and len(revoked)==3,
-                             "invalid_integrated_fixture_inputs")
-            timing=clock.rehearse(request_raw,binding.request_sha256,plan_raw,plan_expected,
-                                  census_raw,census_expected,decision=network_decision,
-                                  activation=binding.activation,window=binding.window,samples=samples)
-            # Expected head is compared to the independently retained fixture,
-            # never adopted from caller proofs or restored files.
+            row=self._prepare(binding,requester_raw,requester_mac,owner_raw,owner_mac,
+                              request_raw=request_raw,plan_raw=plan_raw,plan_expected=plan_expected,
+                              census_raw=census_raw,census_expected=census_expected,
+                              network_decision=network_decision,samples=samples,
+                              current_policies=current_policies,revoked=revoked,
+                              head_expectation=head_expectation,head_raw=head_raw,head_mac=head_mac)
             prior=self._head
-            approval.require((head_expectation.generation,head_expectation.journal_sha256)==prior
-                             and head_expectation.epoch==self._epoch
-                             and head_expectation.request_sha256==binding.request_sha256
-                             and head_expectation.run_id==binding.activation.run_id,
-                             "integrated_expected_head_mismatch")
-            approval.require(head_expectation.issued_at<=samples[0].earliest_utc_epoch
-                             and samples[0].latest_utc_epoch<head_expectation.expires_at,
-                             "integrated_head_interval_mismatch")
-            head_review=headproof.SyntheticHeadVerifier(head_expectation,fixture_key=self._keys[2]).verify_once(
-                head_raw,head_mac,now_utc_epoch=samples[0].latest_utc_epoch)
-            receipt=identity.SyntheticIdentityVerifier(
-                self._policy,binding,requester_test_key=self._keys[0],
-                approver_test_key=self._keys[1]).verify_once(
-                    requester_raw,requester_mac,owner_raw,owner_mac,current_policy=current_policies[0],
-                    approval_revoked=revoked[0],now_utc_epoch=samples[0].latest_utc_epoch,
-                    request_raw=request_raw,plan_raw=plan_raw,plan_expected=plan_expected,
-                    census_raw=census_raw,census_expected=census_expected,network_decision=network_decision)
-            # Receipt built internally by the verifier, not supplied by caller.
-            outcome=receipt["fixture_decision"]
-            row=(prior[0]+1,binding.request_sha256,plan_expected.plan_sha256,
-                 binding.activation.run_id,binding.activation.nonce,binding.approval_id,
-                 head_expectation.challenge,self._policy.epoch,self._epoch,
-                 receipt["policy_sha256"],_digest(asdict(self._policy.requester)),
-                 _digest(asdict(self._policy.approver)),_digest(receipt),
-                 head_review["head_proof_sha256"],timing["sample_sha256"],outcome)
             duplicate=False
             try:
                 paths=durable._paths(*self._paths)
@@ -206,26 +245,7 @@ class IntegratedWitness:
                 self._held=True
                 raise approval.ProposalRejected("integrated_storage_hold") from None
             approval.require(not duplicate,"integrated_fixture_duplicate_consumption")
-            later_ok=all(type(p) is identity.Policy and p==self._policy and r is False
-                         for p,r in zip(current_policies[1:],revoked[1:],strict=True))
-            if not later_ok:
+            result=self._result(row,successor,current_policies,revoked)
+            if result["status"]=="synthetic_consumed_then_held":
                 self._held=True
-            status=("synthetic_consumed_then_held" if not later_ok else
-                    "synthetic_terminal_denial" if outcome=="deny" else "synthetic_integrated_consumption_only")
-            return {
-                "schema":"pm027-synthetic-integrated-rehearsal-v1",
-                "status":status,"fixture_decision":outcome,"fixture_consumed":True,
-                "generation":self._head[0],"journal_sha256":self._head[1],
-                "request_sha256":binding.request_sha256,"approval_id":binding.approval_id,
-                "policy_epoch":self._policy.epoch,"custody_epoch":self._epoch,
-                "identity_receipt_sha256":row[12],"head_proof_sha256":row[13],
-                "timing_sha256":row[14],
-                "requester_authenticated":False,"owner_authenticated":False,
-                "personal_mfa_verified":False,"independent_persons_verified":False,
-                "trusted_policy_verified":False,"trusted_revocation_verified":False,
-                "trusted_clock_verified":False,"trusted_owner_approval_verified":False,
-                "witness_authenticated":False,"fresh_external_head_verified":False,
-                "witness_durable_verified":False,"independent_checkpoint_custody_verified":False,
-                "authoritative_ledger_verified":False,"source_contact_authorized":False,
-                "execution_allowed":False,"live_enabled":False,"publication_allowed":False,
-            }
+            return result
