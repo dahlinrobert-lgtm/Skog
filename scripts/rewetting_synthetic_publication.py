@@ -108,7 +108,8 @@ class SyntheticRepository:
         return self._git(*args).decode("ascii").strip()
 
     def stage(self, *, features, before_ids, after_ids, observed_at,
-              query_endpoint=contract.QUERY_URL, query_where="1=1", spatial_filter=False):
+              query_endpoint=contract.QUERY_URL, query_where="1=1", spatial_filter=False,
+              layer_name=SYNTHETIC_LAYER):
         """Generate candidate using existing collector helpers, then validate it.
 
         Both ID inventories and all features are injected synthetic inputs.
@@ -139,7 +140,7 @@ class SyntheticRepository:
             if not old_snapshot or changes:
                 collector.write_snapshot(candidate / contract.SNAPSHOT, {
                     "schema_version": 1, "source": contract.LAYER_URL,
-                    "query_endpoint": query_endpoint, "layer_name": SYNTHETIC_LAYER,
+                    "query_endpoint": query_endpoint, "layer_name": layer_name,
                     "spatial_reference": 3006, "observed_at": observed_at,
                     "feature_count": len(features), "features": features,
                 })
@@ -154,7 +155,7 @@ class SyntheticRepository:
                 previous_dir=previous, candidate_dir=candidate,
                 observed_features=features, expected_object_ids=before_ids,
                 final_object_ids=after_ids, observed_at=observed_at,
-                query_endpoint=query_endpoint, layer_name=SYNTHETIC_LAYER,
+                query_endpoint=query_endpoint, layer_name=layer_name,
                 query_where=query_where, spatial_filter=spatial_filter,
             )
             # Write only in the isolated candidate after validation.
