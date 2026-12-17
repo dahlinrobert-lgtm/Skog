@@ -7,6 +7,7 @@ The first page only is examined; pagination/caps/denials become incomplete.
 from __future__ import annotations
 
 import argparse
+from fnmatch import fnmatchcase
 import json
 import os
 import re
@@ -280,17 +281,161 @@ def collect_policy_followup(sub):
     return report
 
 
+# Fixed diagnostic probes, not a complete Azure authorization model.
+_STORAGE = "Microsoft.Storage/storageAccounts"
+_CONTAINER = _STORAGE + "/blobServices/containers"
+ROLE_PROBES = {
+    "account_write": ("actions", _STORAGE + "/write"),
+    "account_delete": ("actions", _STORAGE + "/delete"),
+    "key_list": ("actions", _STORAGE + "/listKeys/action"),
+    "account_sas": ("actions", _STORAGE + "/listAccountSas/action"),
+    "service_sas": ("actions", _STORAGE + "/listServiceSas/action"),
+    "delegation_key": ("actions", _STORAGE + "/blobServices/generateUserDelegationKey/action"),
+    "restore": ("actions", _STORAGE + "/restoreBlobRanges/action"),
+    "policy_write": ("actions", _CONTAINER + "/immutabilityPolicies/write"),
+    "policy_delete": ("actions", _CONTAINER + "/immutabilityPolicies/delete"),
+    "container_delete": ("actions", _CONTAINER + "/delete"),
+    "role_assignment_write": ("actions", "Microsoft.Authorization/roleAssignments/write"),
+    "role_definition_write": ("actions", "Microsoft.Authorization/roleDefinitions/write"),
+    "blob_write": ("dataActions", _CONTAINER + "/blobs/write"),
+    "blob_delete": ("dataActions", _CONTAINER + "/blobs/delete"),
+}
+
+
+def _role_path(value, sub):
+    if type(value) is not str:
+        return None
+    match = re.fullmatch(r"(?:(/subscriptions/(" + UUID + r")))?"
+                         r"/providers/Microsoft\.Authorization/roleDefinitions/(" + UUID + r")",
+                         value, re.IGNORECASE)
+    if not match or (match[2] is not None and match[2].lower() != sub.lower()):
+        return None
+    return ("/subscriptions/" + sub if match[2] is not None else "") + \
+        "/providers/Microsoft.Authorization/roleDefinitions/" + match[3].lower()
+
+
+def _role_probe_result(obj, path):
+    if (type(obj) is not dict or type(obj.get("id")) is not str
+            or obj["id"].lower() != path.lower()):
+        return None
+    entries = _map(obj.get("properties")).get("permissions")
+    if type(entries) is not list or not 1 <= len(entries) <= 32:
+        return None
+    for entry in entries:
+        if type(entry) is not dict:
+            return None
+        for key in ("actions", "notActions", "dataActions", "notDataActions"):
+            values = entry.get(key)
+            if (type(values) is not list or len(values) > 1000
+                    or any(type(v) is not str or not 1 <= len(v) <= 256
+                           or re.fullmatch(r"[a-zA-Z0-9._/*-]+", v) is None for v in values)):
+                return None
+    def matches(values, action):
+        return any(fnmatchcase(action.lower(), v.lower()) for v in values)
+    return {
+        label: any(matches(entry[kind], operation) and
+                   not matches(entry["notActions" if kind == "actions" else "notDataActions"], operation)
+                   for entry in entries)
+        for label, (kind, operation) in ROLE_PROBES.items()
+    }
+
+
+def collect_role_followup(sub):
+    """Two reported account/ancestor assignments; no effective-access claims."""
+    report = {
+        "schema": "pm027_azure_custody_role_followup_v1",
+        "scope": "one_confirmed_subscription_two_observed_assignments_role_definitions_only",
+        "status": "stopped",
+        "observed_assignments": None,
+        "distinct_definitions_requested": None,
+        "potential_operation_counts": None,
+        "effective_permissions_verified": False,
+        "independent_custody_verified": False,
+        "provider_selected": False,
+        "provisioning_authorized": False,
+        "source_contact_authorized": False,
+        "execution_allowed": False,
+    }
+    if type(sub) is not str or re.fullmatch(UUID, sub) is None:
+        return report
+    active = _az(["account", "show", "--query", "{id:id,state:state,environment:environmentName}"])
+    if (type(active) is not dict or type(active.get("id")) is not str
+            or active["id"].lower() != sub.lower() or active.get("state") != "Enabled"
+            or active.get("environment") != "AzureCloud"):
+        return report
+    base = "/subscriptions/" + sub
+    _, rows = _page(_get(sub, base + "/providers/Microsoft.Storage/storageAccounts", STORAGE_API), 1)
+    report["status"] = "account_shape_unconfirmed"
+    if rows is None or len(rows) != 1:
+        return report
+    row = rows[0]
+    rid = row.get("id")
+    match = ACCOUNT_ID.fullmatch(rid) if type(rid) is str else None
+    if (not match or match[1].lower() != sub.lower() or match[2].endswith(".")
+            or match[3] != match[3].lower() or row.get("location") != "swedencentral"
+            or row.get("kind") != "StorageV2"):
+        return report
+    _, assignments = _page(_get(sub, rid + "/providers/Microsoft.Authorization/roleAssignments",
+                                AUTH_API, role_filter=True), 2)
+    report["status"] = "assignment_shape_unconfirmed"
+    if assignments is None or len(assignments) != 2:
+        return report
+    scopes, ids, paths = [], [], []
+    for assignment in assignments:
+        props = _map(assignment.get("properties"))
+        scope = props.get("scope")
+        # Only same account, same resource group or same subscription.
+        # Other ancestors (management group/tenant) stop this limited review.
+        allowed = (rid.lower(), (base + "/resourceGroups/" + match[2]).lower(), base.lower())
+        if type(scope) is not str or scope.lower() not in allowed:
+            return report
+        scopes.append(scope.lower())
+        aid = assignment.get("id")
+        if (type(aid) is not str or re.fullmatch(re.escape(scope) +
+                r"/providers/Microsoft\.Authorization/roleAssignments/" + UUID,
+                aid, re.IGNORECASE) is None):
+            return report
+        ids.append(aid.lower())
+        path = _role_path(props.get("roleDefinitionId"), sub)
+        if path is None:
+            return report
+        paths.append(path)
+    if len(set(ids)) != 2 or scopes.count(rid.lower()) != 1:
+        return report
+    report["observed_assignments"] = 2
+    definitions = {}
+    for path in sorted(set(paths)):
+        definitions[path] = _role_probe_result(_get(sub, path, AUTH_API), path)
+    report["distinct_definitions_requested"] = len(definitions)
+    counts = {}
+    for label in ROLE_PROBES:
+        observed = [definitions[path][label] if definitions[path] is not None else None
+                    for path in paths]
+        counts[label] = {"pattern_allows": observed.count(True),
+                         "pattern_not_granted": observed.count(False),
+                         "unknown": observed.count(None)}
+    report["potential_operation_counts"] = counts
+    report["status"] = ("role_metadata_incomplete" if any(v is None for v in definitions.values())
+                        else "role_patterns_observed_not_effective_access")
+    return report
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--subscription",required=True)
     parser.add_argument("--confirm-private-subscription",action="store_true",required=True)
-    parser.add_argument("--policy-followup", action="store_true",
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument("--policy-followup", action="store_true",
                         help="read only the reported single container policy; no readiness decision")
+    modes.add_argument("--role-followup", action="store_true",
+                       help="classify limited role-definition patterns, not effective access")
     args=parser.parse_args()
-    result=collect_policy_followup(args.subscription) if args.policy_followup else collect(args.subscription)
+    result=(collect_role_followup(args.subscription) if args.role_followup else
+            collect_policy_followup(args.subscription) if args.policy_followup else collect(args.subscription))
     print(json.dumps(result,sort_keys=True,separators=(",",":")))
     return 0 if result["status"] in ("metadata_observed_not_readiness","incomplete_metadata",
-                                        "policy_metadata_observed_not_readiness","policy_metadata_incomplete") else 1
+                                        "policy_metadata_observed_not_readiness","policy_metadata_incomplete",
+                                        "role_patterns_observed_not_effective_access","role_metadata_incomplete") else 1
 
 
 if __name__=="__main__":
