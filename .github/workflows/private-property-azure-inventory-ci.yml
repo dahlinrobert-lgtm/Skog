@@ -1,0 +1,30 @@
+name: Private property Azure inventory offline contract
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/private_property_azure_candidate_inventory.sh'
+      - 'tests/test_private_property_azure_candidate_inventory.py'
+      - '.github/workflows/private-property-azure-inventory-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/private_property_azure_candidate_inventory.sh'
+      - 'tests/test_private_property_azure_candidate_inventory.py'
+      - '.github/workflows/private-property-azure-inventory-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax and offline fixture tests
+        run: |
+          command -v jq
+          command -v timeout
+          bash -n scripts/private_property_azure_candidate_inventory.sh
+          python3 -m unittest discover -s tests -p test_private_property_azure_candidate_inventory.py -v
