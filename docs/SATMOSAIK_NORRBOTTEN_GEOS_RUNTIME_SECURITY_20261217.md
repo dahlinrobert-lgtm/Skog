@@ -29,3 +29,5 @@ Get-Command conda,mamba,micromamba -ErrorAction SilentlyContinue |
 ```
 
 This checks command discovery only; a found command does not establish trusted provenance. No environment changes and no real data touched. No output means no matching command discovered in this session (not proof no installation elsewhere).
+
+Update: owner approved read-only feasibility; see [hosted metadata-only plan](SATMOSAIK_NORRBOTTEN_CONDA_METADATA_FEASIBILITY_20261217.md). Original hold remains.

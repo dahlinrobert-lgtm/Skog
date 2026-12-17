@@ -1,0 +1,43 @@
+name: Topografi 50 Conda metadata dry run
+on:
+  pull_request:
+    paths:
+      - 'scripts/topografi50_conda_metadata_plan.py'
+      - 'tests/test_topografi50_conda_metadata_plan.py'
+      - '.github/workflows/topografi50-conda-metadata-plan.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_metadata_only:
+        description: 'Confirm hosted Windows metadata dry-run only (no target install or real data)'
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline metadata-plan parser fixtures
+        run: python -m unittest discover -s tests -p test_topografi50_conda_metadata_plan.py -v
+  hosted-metadata-only:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_metadata_only == true
+    needs: fixtures
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pinned portable solver metadata-only dry-run (no target install)
+        run: python -m scripts.topografi50_conda_metadata_plan --confirm-hosted-metadata-dry-run
