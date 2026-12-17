@@ -1,0 +1,34 @@
+# PM-027 – Återvätning: granskning av inaktiv körning och beslutspunkt för godkännande
+
+2026-12-17. **NO-GO för källkontakt.** Detta är en dokumenterad rekommendation och ett offline-granskningsbevis, inte en vald eller aktiverad godkännandeauktoritet.
+
+## Verifierad inaktiv körning
+
+- [Skog #1647](https://github.com/dahlinrobert-lgtm/Skog/pull/1647), merge `0faf98b73b387c1c8e8385554ba27c55b755e4ba`; [offline CI #15](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50161858450) rålogg 187/187 OK, snapshot storage #1620 och customer UI #2262 success.
+- [Inert candidate #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50162506794), workflow_dispatch, main, attempt 1; success, job 154688991747; metadata och checkoutlogg matchar ovanstående revision.
+- Artifact 17165443014, rewetting-inert-candidate-50162506794-1, faktiskt ZIP-hämtad: 1105 bytes, SHA-256 `2a1af989eac54ed22e2ba083684b2934488f90157f84a78b37fb39196e524aa9` matchar API och uploadlogg. Expiry 2026-12-24T21:32:41Z; ingen permanent ZIP-arkivering.
+- Exakt två filer: candidate.json (1544 bytes, SHA-256 `308a3bbb09827d55dcca4b7118832931c71af0beba788565211f18b98a526c25`, matchar jobbloggen och manifest), SHA256SUMS (81 bytes, SHA-256 `65b7aea19c2e68959054bdf7d2e7c39a7d41d948fc3e40a042134c14ecb15df3`).
+- Workflow från exakt merge-revision: 946 bytes, Git blob `d2fe34d359eecbfbe63bbba37724f1f314bf11b5`, SHA-256 `9e1ba3af9197297265b1326da00e76a02399eeae47d62cb24b6644eb368d49f8`. Entrypoint: 5368 bytes, Git blob `b667eeaa57db1a3e41c553c886c20f704675cb5e`, SHA-256 `bc13afd8cae43a0cfed3e52021d5b5e256a0bc7589492690e8c1053157bc2ec3`. Båda hämtade separat via GitHub på exakt SHA och jämförda med rapporten.
+- GitHub-hosted Linux X64, Python 3.12.16; rapporterad override presence false för samtliga åtta fält; detta bevisar ej faktisk egress, runnerintegritet eller framtida host. Alla 13 authority/live/source/publication-flaggor false; ingen faktisk aktiveringsrun eller approval-request.
+- Ny `scripts/rewetting_pilot_activation_review.py` verifierar bounded ZIP, schema, canonical exact bytes, separat expected run/artifact/digest och committed file bytes/Git blobs. Review JSON inklusive avslutande newline SHA-256 `bb563148e586bdea3b86c905a4cad928b09f6bb9d89e827dc2cab63634cdbd2a` från den faktiska ZIP-filen; receipt explicit `inert_run_reusable_for_activation=false`. Lokalt 199/199 tester (12 nya), 30 exakta GitHub blobmatchningar, hosted CI återstår. Extern metadata måste granskas separat; verifieraren kan inte autentisera den. En avslutad inert run får aldrig användas för faktisk aktivering.
+
+## Godkännandemekanism – rekommenderad riktning, ej beslutad
+
+Läst Control main [F02–F04](https://github.com/dahlinrobert-lgtm/skog-infrastructure-control/blob/main/docs/APPROVAL_TRUST_BOUNDARY_F02_F04.md) (blob `17f6c34581d8ca35a19f9b70970bf1ad9c52ef83`), [handover](https://github.com/dahlinrobert-lgtm/skog-infrastructure-control/blob/main/docs/CONTROL_PLANE_HANDOVER.md) (blob `9ed44c11f909c7ff0544f8c854df4f21e094a2ec`) och [Control #277](https://github.com/dahlinrobert-lgtm/skog-infrastructure-control/pull/277) (merged, dokumenterar publisher-response wait gate; ingen F03-advancement). Befintlig modell avser provisioning med explicit no-self-approval; den är inte driftsatt PM-027-auktoritet. Ingen automatisk integration eller uppluckring. Förslag: återanvänd gemensam trust-boundary när den är verifierad och när separat PM-027 operation/policy har bedömts och uttryckligen godkänts. Invänta F03 där det är ett faktiskt beroende; bygg inte ytterligare en parallell produktionsauktoritet som genväg.
+
+| Kandidat | Bedömning för detta steg |
+|---|---|
+| Gemensam Model B/F03 med separat PM-scope | Rekommenderad fortsatt designgranskning. Kräver faktiskt oberoende identitet/approval, policy, trust/clock och ledger; ingen sådan funktion antas vara tillgänglig nu. |
+| GitHub Environment eller annan extern godkännandetjänst | Endast alternativ för separat feasibility: aktuell repository-/plan-/reviewer-/bypass-/API-konfiguration och återkallelse/ledger-bevis saknas. Ingen ändring av repo-visibility eller inställningar. |
+| Typad dispatch-input, kommentar, merge, hash, runner-local SQLite eller enbart GitHub actor | Otillräckligt som auktoritet; får inte aktivera transport. |
+
+## Beslut och acceptanskrav före separat aktiverings-PR
+
+1. Ägare beslutar separat PM-027 approver/requester-/separation-of-duties-modell. Om en ensam ägare vill godkänna sin egen read-only begäran krävs en uttryckligt bedömd separat policy (inte ett undantag i Control provisioning no-self-approval); tills dess fail closed. Inget sådant godkännande har inhämtats här.
+2. Oberoende run-proveniens från betrodd verifierare: exakt repo-ID/owner-ID, workflow-ID/path/revision/bytes, main, workflow_dispatch, run-ID och attempt 1, autentiserad aktör, ny faktisk run; API/logg/ZIP från inert run räcker inte. Skyddad policy utanför caller-kontrollerad runner, ingen wildcard-/scopebreddning.
+3. Auktoritativ ägaridentitet och slutlig explicit allow/deny, oberoende hämtad och knuten till request-digest, verifierade plan-/census-bytes/retention, faktisk aktiveringsrevision/run, scope och verifierad policyversion; neka saknad, avvisad, återkallad, överskriden eller återanvänd approval.
+4. Oberoende betrodd tid: föreslagen max 15 min, exklusiv expiry, aldrig längre än artifactretention; verifiera även efter reservation/före nätverksoperation. Tidskälla och tillåten avvikelse ska granskas separat; runnerns klocka är inte ensam auktoritet.
+5. Beständig auktoritativ engångsjournal utanför runner: atomisk reservationsgräns före kontakt, unika plan/request/run/nonce/approval, ambiguous commit/restore/rollback/concurrency fail closed; ingen retry om tillstånd är okänt. Nya plan/run/approval efter kontrollerad recovery, aldrig automatisk replay. Bevisa detta med syntetiska fel- och återställningstester innan aktivering. Lokal SQLite-rehearsal är inte tillräcklig.
+6. Verklig pilot endast i separat granskad aktiveringsrevision och ny uttryckligen godkänd run: max 4 attempts, max 500 ID, 0 retries, 11 MiB sammanlagd body/30s observation; ingen publicering och ingen permanent aktivering. Rewetting plan/census-artifact retention till 2026-12-24T20:45:55Z respektive 21:03:12Z; ny plan om underlag försvinner eller ändras.
+
+Nästa tekniska arbete: granska scope och identity-policy med ägaren; därefter designa offline-gränssnitt mot oberoende approval/clock/ledger utan att välja nya livebehörigheter. I väntan på blockerad approval kan PM-027:s övriga metadata-only adaptermappning fortsätta separat (senast verifierade inventory #103 12/56, 44 utan). Inga ändrade källrättigheter, kundfeeds, aviseringar, produktions-/cloud-ändringar, källanrop eller publicering. Source status/data overview behöver inte ändras för denna verifiering.
