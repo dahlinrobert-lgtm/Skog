@@ -1,4 +1,6 @@
 import copy
+import json
+from pathlib import Path
 import unittest
 from scripts import topografi50_conda_metadata_plan as m
 
@@ -43,3 +45,44 @@ class PlanTests(unittest.TestCase):
         f=fixture()
         f["actions"]["UNLINK"]=[{}]
         with self.assertRaises(ValueError): m.plan(f)
+
+    def test_exact_observed_mkl_candidate(self):
+        path = Path(__file__).resolve().parents[1] / "docs/evidence/topografi50-conda-win64-metadata-run-50119504757.json"
+        observed = json.loads(path.read_text(encoding="utf-8"))
+        rows = observed["packages"]
+        data = {"success": True, "dry_run": True, "actions": {"LINK": rows, "FETCH": copy.deepcopy(rows)}}
+        self.assertEqual(m.plan(data), observed)
+        self.assertEqual(observed["package_count"], 37)
+        self.assertEqual(observed["planned_package_bytes"], 184055507)
+        with self.assertRaises(ValueError):
+            m.plan(data, openblas=True)
+
+    def test_openblas_candidate_requires_all_wrappers(self):
+        f = fixture()
+        def add(name, build):
+            row = dict(name=name, version="1", build=build, subdir="win-64", sha256="a"*64,
+                       size=1, depends=[], url=f"{m.CHANNEL}/win-64/{name}-1-{build}.conda")
+            for key in ("LINK", "FETCH"):
+                f["actions"][key].append(copy.deepcopy(row))
+        with self.assertRaises(ValueError):
+            m.plan(f, openblas=True)
+        for name in ("libblas", "libcblas", "liblapack"):
+            add(name, "0_openblas")
+        with self.assertRaises(ValueError):
+            m.plan(f, openblas=True)
+        add("libopenblas", "0")
+        self.assertEqual(m.plan(f, openblas=True)["package_count"], 8)
+        add("mkl", "0")
+        with self.assertRaises(ValueError):
+            m.plan(f, openblas=True)
+
+    def test_openblas_wrong_wrapper_denied(self):
+        f = fixture()
+        for name in ("libblas", "libcblas", "liblapack", "libopenblas"):
+            build = "0_mkl" if name == "liblapack" else "0_openblas"
+            row = dict(name=name, version="1", build=build, subdir="win-64", sha256="a"*64,
+                       size=1, depends=[], url=f"{m.CHANNEL}/win-64/{name}-1-{build}.conda")
+            for key in ("LINK", "FETCH"):
+                f["actions"][key].append(copy.deepcopy(row))
+        with self.assertRaises(ValueError):
+            m.plan(f, openblas=True)

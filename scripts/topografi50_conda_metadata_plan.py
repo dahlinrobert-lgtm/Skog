@@ -55,7 +55,7 @@ def record(r):
         fail()
     return dict(name=name, version=version, build=build, subdir=subdir, sha256=sha, size=size, url=url, depends=depends)
 
-def plan(data):
+def plan(data, *, openblas=False):
     if not isinstance(data, dict) or data.get("success") is not True or data.get("dry_run", True) is not True:
         fail()
     actions = data.get("actions")
@@ -80,13 +80,19 @@ def plan(data):
         r = links.get(name)
         if not r or r["subdir"] != "win-64" or (r["version"], r["build"], r["sha256"]) != pin:
             fail()
+    if openblas:
+        if "mkl" in links or "libopenblas" not in links or any(
+            name not in links or not links[name]["build"].endswith("_openblas")
+            for name in ("libblas", "libcblas", "liblapack")
+        ):
+            fail()
     return {"status": "metadata_plan_candidate", "package_count": len(links),
             "planned_package_bytes": sum(r["size"] for r in links.values()),
             "packages": [links[k] for k in sorted(links)],
             "installed": False, "runtime_verified": False, "security_cleared": False,
             "accepted_reference": False}
 
-def run():
+def run(*, openblas=False):
     if os.name != "nt" or os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_OS") != "Windows" or os.environ.get("RUNNER_ARCH") != "X64":
         fail()
     with tempfile.TemporaryDirectory(prefix="topo50-solve-", dir=os.environ["RUNNER_TEMP"]) as folder:
@@ -111,6 +117,8 @@ def run():
                "--platform", "win-64", "--override-channels", "--strict-channel-priority", "-c", CHANNEL,
                "--dry-run", "--json", "--yes"]
         cmd.extend(f"{name}={v}={b}" for name, (v, b, _) in PINS.items())
+        if openblas:
+            cmd.append("libblas=*=*_openblas")
         output = root / "solver.json"
         with output.open("wb") as stream:
             result = subprocess.run(cmd, cwd=folder, env=env, stdout=stream, stderr=subprocess.DEVNULL,
@@ -119,13 +127,14 @@ def run():
             fail()
         if any(p.is_file() and p.name.endswith((".conda", ".tar.bz2")) for p in cache.rglob("*")):
             fail()
-        return plan(json.loads(output.read_text(encoding="utf-8")))
+        return plan(json.loads(output.read_text(encoding="utf-8")), openblas=openblas)
 
 def main():
     try:
-        if sys.argv[1:] != ["--confirm-hosted-metadata-dry-run"]:
+        if sys.argv[1:] not in (["--confirm-hosted-metadata-dry-run"], ["--confirm-hosted-openblas-metadata-dry-run"]):
             fail()
-        print(json.dumps(run(), sort_keys=True))
+        openblas = sys.argv[1:] == ["--confirm-hosted-openblas-metadata-dry-run"]
+        print(json.dumps(run(openblas=openblas), sort_keys=True))
     except Exception:
         print('{"status":"failed_closed","reason":"metadata_dry_run_denied","security_cleared":false}')
         return 2
