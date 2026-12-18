@@ -49,6 +49,60 @@
     notice.textContent = message;
     ["work-list", "priority-backlog-list", "runs-list", "scheduled-runs-list", "recovered-runs-list", "failed-runs-list", "projects-list", "source-list"].forEach((id) => empty(id, "Ingen verifierad live-data tillgänglig."));
   };
+  // Keep the snapshot contract unchanged, including old (long) task fields.
+  const backlogExcerpt = (value, limit) => {
+    const text = String(value || "ej angiven");
+    return text.length > limit ? text.slice(0, limit).trimEnd() + " … (fortsättning i detaljer)" : text;
+  };
+  const renderPriorityBacklog = (backlog) => {
+    const backlogSummary = byId("priority-backlog-summary");
+    const backlogEl = byId("priority-backlog-list");
+    backlogEl.replaceChildren();
+    if (!backlog || backlog.status !== "success" || !Array.isArray(backlog.tasks)) {
+      backlogSummary.textContent = "Den prioriterade backloggen kunde inte hämtas komplett. Uppgifter visas inte som om listan vore tom.";
+      empty("priority-backlog-list", "Ingen verifierad prioriterad backlogg tillgänglig.");
+      return;
+    }
+    backlogSummary.textContent = backlog.task_count + " strukturerade uppgifter · källa " +
+      backlog.source_repository + "/" + backlog.source_path +
+      (backlog.source_commit ? " · commit " + backlog.source_commit.slice(0, 7) : "");
+    const groups = new Map([["P0", []], ["P1", []], ["P2", []], ["P3", []], ["Övrig / okänd prioritet", []]]);
+    backlog.tasks.forEach((task) => {
+      const match = String(task.priority || "").match(/^P[0-3](?=\s|$)/i);
+      groups.get(match ? match[0].toUpperCase() : "Övrig / okänd prioritet").push(task);
+    });
+    const labels = {"P0": "P0 · Högsta prioritet", "P1": "P1 · Prioriterad utveckling", "P2": "P2 · Senare utveckling", "P3": "P3 · Långsiktig utveckling"};
+    for (const [group, tasks] of groups) {
+      if (!tasks.length) continue;
+      const section = make("section", "backlog-group");
+      section.appendChild(make("h3", "", (labels[group] || group) + " (" + tasks.length + ")"));
+      for (const task of tasks) {
+        const item = make("article", "item backlog-item");
+        const title = make("strong");
+        addLink(title, task.source_url, task.id + " · " + task.title);
+        item.appendChild(title);
+        item.appendChild(make("span", "pill " + (group === "P0" || group === "P1" ? "next" : ""), task.priority || "Prioritet ej angiven"));
+        if (task.duplicate_id) item.appendChild(make("div", "meta backlog-warning", "VARNING: ID förekommer på flera uppgifter"));
+        item.appendChild(make("div", "meta", "Status: " + backlogExcerpt(task.status, 260)));
+        item.appendChild(make("div", "meta", "Nästa steg: " + backlogExcerpt(task.next_step, 240)));
+        const details = make("details", "backlog-details");
+        details.appendChild(make("summary", "", "Mål, full status och nästa steg"));
+        for (const [label, value] of [["Mål", task.goal], ["Status", task.status], ["Nästa steg", task.next_step], ["Evidens", task.evidence]]) {
+          details.appendChild(make("div", "meta", label + ": " + (value || "ej angiven")));
+        }
+        const source = make("div", "meta");
+        addLink(source, task.source_url, "Öppna hela backloggen i GitHub");
+        details.appendChild(source);
+        item.appendChild(details);
+        section.appendChild(item);
+      }
+      backlogEl.appendChild(section);
+    }
+    if (backlog.duplicate_ids?.length) {
+      backlogEl.appendChild(make("div", "meta backlog-warning", "Dubblett-ID i källbackloggen: " + backlog.duplicate_ids.join(", ") +
+        ". Uppgifterna visas separat och har inte slagits ihop."));
+    }
+  };
   const render = (data, publication) => {
     if (!data || data.schema_version !== 1 || !Array.isArray(data.projects) ||
         !Number.isFinite(data.expected_repositories) || !Number.isFinite(data.successful_repositories)) {
@@ -115,30 +169,7 @@
     });
     if (work.length > 25) workEl.appendChild(make("div", "meta", "Visar 25 av " + work.length + " öppna poster."));
 
-    const backlog = data.priority_backlog;
-    const backlogSummary = byId("priority-backlog-summary");
-    const backlogEl = byId("priority-backlog-list");
-    backlogEl.replaceChildren();
-    if (!backlog || backlog.status !== "success" || !Array.isArray(backlog.tasks)) {
-      backlogSummary.textContent = "Den prioriterade backloggen kunde inte hämtas komplett. Uppgifter visas inte som om listan vore tom.";
-      empty("priority-backlog-list", "Ingen verifierad prioriterad backlogg tillgänglig.");
-    } else {
-      backlogSummary.textContent = backlog.task_count + " strukturerade uppgifter · källa " +
-        backlog.source_repository + "/" + backlog.source_path +
-        (backlog.source_commit ? " · commit " + backlog.source_commit.slice(0, 7) : "");
-      backlog.tasks.forEach((task) => {
-        const duplicateNote = task.duplicate_id ? " · VARNING: ID förekommer på flera uppgifter" : "";
-        const nextStep = task.next_step ? " · Nästa steg: " + task.next_step : "";
-        const meta = "Status: " + (task.status || "ej angiven") + nextStep + duplicateNote;
-        const priority = task.priority || "Prioritet ej angiven";
-        const priorityClass = priority.toUpperCase().startsWith("P0") || priority.toUpperCase().startsWith("P1") ? "next" : "";
-        renderItem(backlogEl, task.id + " · " + task.title, meta, priority, priorityClass, task.source_url);
-      });
-      if (backlog.duplicate_ids?.length) {
-        backlogEl.appendChild(make("div", "meta", "Dubblett-ID i källbackloggen: " + backlog.duplicate_ids.join(", ") +
-          ". Uppgifterna visas separat och har inte slagits ihop."));
-      }
-    }
+    renderPriorityBacklog(data.priority_backlog);
 
     const runsEl = byId("runs-list");
     runsEl.replaceChildren();
