@@ -17,3 +17,7 @@
 ## Nästa tekniska utvecklingssteg
 
 Efter merge och grön CI: offline pre-handoff fail-closed fresh externally retained generation/receipt proof, inkludera explicit genesis/enrolled/consumed och rollback refusal även före launch; separata proof om actual external authority, restore-domain, provider consistent snapshot och wire. Därefter samlad feasibility review av G2/G3 (effective access, locked retention, costs/owner/admin) och separat beslut innan disposable proof, inget automatiskt resursval. G5–G7 NO-GO. F03 publisher-wait/auth/clock oförändrat. PM #103 senaste verifierade här 12/56, 44 utan; återvätning unknown. Inga ändringar av käll-, kund- eller rättighetsdata; source status/data overview bedömda, ej ändrade.
+
+## Uppföljning 2026-12-18
+
+[#1737 mergad](https://github.com/dahlinrobert-lgtm/Skog/pull/1737), `e8682ddf2f052d0907d575ed9a4cc0d54161298e`; [offline CI #39](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50373850134) job 155407496667 rålogg 552/552 OK (24.917 s, +19), snapshot #1722/customer UI #2443 success. [Extern generation rehearsal](PM027_REWETTING_CUSTODY_GENERATION_REHEARSAL_20261218.md) staged; local rollback refusal under explicit surviving in-memory witness assumption, actual external authority not verified.
