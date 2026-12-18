@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -68,6 +69,46 @@ class MetadataTests(unittest.TestCase):
             with self.assertRaises(m.Hold):
                 m.parse_keys(listing.encode(), m.PIN, int(NOW.timestamp()))
 
+    def test_msys_path_mapping(self):
+        gpg = r'C:\Program Files\Git\usr\bin\gpg.exe'
+        self.assertEqual(m.gpg_file_arg(gpg, r'C:\Users\Test User\Temp\home', windows=True),
+                         '/c/Users/Test User/Temp/home')
+        self.assertEqual(m.gpg_file_arg(gpg, r'D:\test\candidate.InRelease', windows=True),
+                         '/d/test/candidate.InRelease')
+        self.assertEqual(m.gpg_file_arg('/usr/bin/gpg', '/tmp/home', windows=False), '/tmp/home')
+        for path in (r'\relative', r'C:relative', r'\\server\share\home', r'\\?\C:\home',
+                     r'C:\home\..\elsewhere', r'C:\home\file:stream', r'C:\home\alias.', 'C:\\'):
+            with self.subTest(path=path), self.assertRaises(m.Hold):
+                m.gpg_file_arg(gpg, path, windows=True)
+        with self.assertRaises(m.Hold):
+            m.gpg_file_arg(r'C:\Other\gpg.exe', r'C:\home', windows=True)
+
+    def test_msys_home_scope_probe(self):
+        gpg = r'C:\Program Files\Git\usr\bin\gpg.exe'
+        conf = r'C:\Program Files\Git\usr\bin\gpgconf.exe'
+        home = r'C:\Users\Test\home'
+        arg = '/c/Users/Test/home'
+        with patch.object(m, 'run', return_value=subprocess.CompletedProcess([], 0, (arg+'\n').encode(), b'')) as call:
+            self.assertEqual(m.checked_home_arg(gpg, conf, home, windows=True), arg)
+            call.assert_called_once_with([conf, '--homedir', arg, '--list-dirs', 'homedir'])
+        for rc, stdout in ((2, b''), (0, b'/home/default\n'), (0, (arg+'\nother\n').encode())):
+            with patch.object(m, 'run', return_value=subprocess.CompletedProcess([], rc, stdout, b'')), self.assertRaises(m.Hold):
+                m.checked_home_arg(gpg, conf, home, windows=True)
+
+    def test_cleanup_uses_only_confirmed_home(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gpg = str(Path(tmp) / 'gpg')
+            conf = Path(tmp) / 'gpgconf'
+            conf.write_bytes(b'fake')
+            with patch.object(m, 'checked_home_arg', return_value='/c/confirmed/home'), patch.object(m, 'run', return_value=subprocess.CompletedProcess([], 0, b'', b'')) as call:
+                with m.isolated_home(gpg) as home:
+                    self.assertTrue(home.is_dir())
+                call.assert_called_once_with([str(conf), '--homedir', '/c/confirmed/home', '--kill', 'gpg-agent'])
+            with patch.object(m, 'checked_home_arg', side_effect=m.Hold('scope mismatch')), patch.object(m, 'run') as call:
+                with self.assertRaises(m.Hold), m.isolated_home(gpg):
+                    self.fail('unconfirmed home must not be used')
+                call.assert_not_called()
+
     def test_decompression_limit(self):
         index = gzip.compress(b'x' * 100)
         with patch.object(m, 'MAX_CLEAR', 25), self.assertRaises(m.Hold):
@@ -80,13 +121,22 @@ class MetadataTests(unittest.TestCase):
         with m.isolated_home(gpg) as home:
             base = m.gpg_base(gpg, home)
             def call(args):
-                return subprocess.run(base + args, check=True, capture_output=True, timeout=30).stdout
+                result = subprocess.run(base + args, stdin=subprocess.DEVNULL, capture_output=True, timeout=30, check=False)
+                if result.returncode:
+                    # Classify stderr without exposing private paths or generated key material.
+                    err = result.stderr.decode('utf-8', 'replace').lower()
+                    classes = [label for label, fragment in (
+                        ('missing_path', 'no such file or directory'), ('agent_unavailable', 'no agent running'),
+                        ('socket', 'socket'), ('pinentry', 'pinentry'), ('permission', 'permission denied'))
+                        if fragment in err]
+                    self.fail(f'synthetic GPG exit {result.returncode}; diagnostic_classes={classes or ["unclassified"]}')
+                return result.stdout
             call(['--pinentry-mode', 'loopback', '--passphrase', '', '--quick-generate-key', 'Synthetic metadata <synthetic@example.invalid>', 'ed25519', 'sign', '1d'])
             listed = call(['--with-colons', '--with-fingerprint', '--list-keys']).decode()
             fp = next(line.split(':')[9] for line in listed.splitlines() if line.startswith('fpr:'))
             key = call(['--armor', '--export', fp])
             clear = home / 'release.txt'; clear.write_bytes(release())
-            signed = home / 'signed'; call(['--pinentry-mode', 'loopback', '--passphrase', '', '--digest-algo', 'SHA256', '--output', str(signed), '--clearsign', str(clear)])
+            signed = home / 'signed'; call(['--pinentry-mode', 'loopback', '--passphrase', '', '--digest-algo', 'SHA256', '--output', m.gpg_file_arg(gpg, signed), '--clearsign', m.gpg_file_arg(gpg, clear)])
             raw = signed.read_bytes()
             verified, signer, signed_at = m.verify_release(gpg, key, raw, fp, dt.datetime.now(m.UTC))
             self.assertEqual(signer, fp)
