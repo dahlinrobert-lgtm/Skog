@@ -27,19 +27,27 @@ Only the single pinned public repository script is downloaded, not a supplier da
     & py -3.12 -I -S -B -c "import sys; assert sys.version_info[:2] == (3,12)"
     if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 required; stop' }
 
-    $Parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
-    $Dir = Get-Item -LiteralPath $Parent -Force
-    if ([System.IO.DriveInfo]::new($Dir.Root.FullName).DriveType -ne [System.IO.DriveType]::Fixed) {
-        throw 'Staging parent not on fixed local drive; stop'
-    }
-    while ($null -ne $Dir) {
-        if (-not $Dir.PSIsContainer -or ($Dir.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-            throw 'Unexpected staging ancestor; stop'
+    function Assert-DirectoryChain([string]$Path) {
+        for ($Depth = 0; $Depth -lt 24; $Depth++) {
+            $Dir = Get-Item -LiteralPath $Path -Force
+            if ($Dir -isnot [System.IO.DirectoryInfo] -or $Dir.PSIsContainer -ne $true -or
+                ($Dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+                throw 'Unexpected staging ancestor; stop'
+            }
+            if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Path)).DriveType -ne [System.IO.DriveType]::Fixed) {
+                throw 'Non-fixed staging ancestor; stop'
+            }
+            $Ancestor = $Dir.Parent
+            if ($null -eq $Ancestor) { return }
+            $Path = $Ancestor.FullName
         }
-        $Dir = $Dir.Parent
+        throw 'Staging directory depth limit; stop'
     }
+    $Parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
+    Assert-DirectoryChain $Parent
     $Code = Join-Path $Parent ('LaserReport-code-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $Code | Out-Null
+    Assert-DirectoryChain $Code
     $Script = Join-Path $Code 'sentinel_reference_laser_inventory_report.py'
     $Uri = 'https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/536fc56db124d9134db30cfb18a27ab870625a78/scripts/sentinel_reference_laser_inventory_report.py'
     $Pin = 'f365977ab8e0f436dba4eb68cf3c8e150acb88d479e5313d7cb2a53da2872d91'
@@ -61,3 +69,12 @@ Only the single pinned public repository script is downloaded, not a supplier da
 ```
 
 Return only the final JSON line (or fixed stop reason without paths). Expected status laser_inventory_report_census_complete; actual_source_presence_verified, actual_historical_coverage_verified, actual_reference_verified and model_evaluation_authorized remain false. lexical_match_rows may overlap and may include false positives. A zero count is not evidence that local geodata do not exist; a complete report describes only its recorded scan scope and past time. If plausible candidates are reported, next privately inspect only bounded matching filenames/metadata and separately authorize any original byte read. If missing or inconclusive, consider separate approval of metadata-only service probe preparation; no actual supplier service request yet. Fixed 5+5, 2022–2025, 60/360 and all native/XML/F03/F04/Norrbotten/Satmosaik holds remain unchanged.
+
+
+## 2026-12-18 – Owner run stopped at staging ancestor guard; narrow provider re-read correction
+
+PR [#1762](https://github.com/dahlinrobert-lgtm/Skog/pull/1762) merged at `47e5e8b8de2c8c7ec1941d965a53d3199069c2ba`; [UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50391375364) success. Owner PowerShell transcript reports `Unexpected staging ancestor; stop` before unique Code directory creation, Invoke-WebRequest, script SHA check, inert script preflight or report content read. Earlier report length/type, offline/recall and fixed-drive gates and basic Python 3.12 version preflight reached without a reported failure. No sanitized report JSON or new source evidence; precise failing level and native attributes not observed in this run.
+
+Relevant cross-track evidence from [F1R A4 staging correction](SKOGSSIKT_F1R_A4_OWNER_SOURCE_STAGING_20261218.md) / [#1758](https://github.com/dahlinrobert-lgtm/Skog/pull/1758): prior owner metadata census of three directory chains, including staging parent, recorded 17/17 provider_container, DirectoryInfo and fixed-drive true, reparse false, with 14/14 non-null raw DirectoryInfo.Parent objects missing PSIsContainer. The old satellite block likewise assigned raw Parent to Dir and tested the provider-specific property at the next iteration. This is strong evidence for the same false stop, not proof of the exact ancestor or current path state; true reparse/type/drive failures must still stop. Correct [owner runbook](SENTINEL_LOCAL_LASER_INVENTORY_REPORT_RUNBOOK_2026-12-18.md) to re-fetch each ancestor with Get-Item -LiteralPath using Parent.FullName only as next path, check DirectoryInfo + PSIsContainer + fixed drive + no reparse each level, cap 24 levels fail closed. Recheck new staging directory chain before downloading. Original merged reader commit, SHA, report filename/size, offline attribute mask, private personal OneDrive path, isolation and no-redirection download restrictions retained. No bypass or weakening. Prior failed block retained in Git history, corrected executable block is current. No PowerShell runtime in assistant environment; narrow syntax/control-flow comparison to prior documented correction only, not Windows execution verification. No change to reader or tests (309/309 prior CI). New documentation PR CI pending.
+
+Next after green CI and owner confirmation: use corrected full runbook once on private Windows; continue only if all actual guards pass. Return final sanitized JSON or fixed stop reason without paths. If true path failure, HOLD and inspect target metadata, not bypass. No new inventory scan, report hydration, data download, original byte read, supplier API, package install, native/XML, Azure, real selection, imagery or evaluation in this turn. Existing scope and all F03/F04/Norrbotten/Satmosaik holds unchanged. 0/0 eligible real independent labels.
