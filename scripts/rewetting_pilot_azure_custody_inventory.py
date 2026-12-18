@@ -420,6 +420,170 @@ def collect_role_followup(sub):
     return report
 
 
+
+# Scope census reports only aggregate metadata from one previously observed
+# container shape, never effective access or proof of ancestor membership.
+SCOPE_MAX_ROWS = 32
+SCOPE_LABELS = ("container", "account", "resource_group", "subscription",
+                "management_group_unverified", "tenant_root_unverified")
+PRINCIPAL_LABELS = ("User", "Group", "ServicePrincipal", "ForeignGroup", "Device",
+                    "AgentUser", "AgentServicePrincipal", "unknown")
+
+
+def _scope_label(scope, known):
+    if type(scope) is not str:
+        return None
+    if scope.lower() in known:
+        return known[scope.lower()]
+    if re.fullmatch(r"/providers/Microsoft\.Management/managementGroups/[A-Za-z0-9_.()-]{1,90}",
+                    scope, re.IGNORECASE):
+        return "management_group_unverified"
+    if scope == "/":
+        return "tenant_root_unverified"
+    return None
+
+
+def _condition_label(props):
+    v = props.get("condition")
+    return ("present" if type(v) is str and bool(v.strip()) else
+            "absent" if "condition" in props and v is None else "unknown")
+
+
+def _counts(values, labels):
+    return {k: values.count(k) for k in labels}
+
+
+def _presence(props, key):
+    rows = props.get(key)
+    if (type(rows) is not list or len(rows) > SCOPE_MAX_ROWS
+            or any(type(row) is not dict or type(row.get("id")) is not str
+                   or re.fullmatch(UUID, row["id"]) is None for row in rows)):
+        return "unknown"
+    return "present" if rows else "absent"
+
+
+def _scope_page(obj, known, kind):
+    status, rows = _page(obj, SCOPE_MAX_ROWS)
+    omitted = {"status": status, "count": None}
+    if rows is None:
+        return omitted
+    props_list, labels, ids = [], [], set()
+    for row in rows:
+        props = row.get("properties")
+        if type(props) is not dict:
+            return {"status": "invalid_assignment_metadata", "count": None}
+        scope = props.get("scope")
+        label = _scope_label(scope, known)
+        aid = row.get("id")
+        if (label is None or type(aid) is not str
+                or re.fullmatch(re.escape(scope.rstrip("/")) +
+                                r"/providers/Microsoft\.Authorization/" + kind + "/" + UUID,
+                                aid, re.IGNORECASE) is None
+                or aid.lower() in ids):
+            return {"status": "invalid_assignment_metadata", "count": None}
+        ids.add(aid.lower())
+        props_list.append(props)
+        labels.append(label)
+    result = {"status": status, "count": len(rows),
+              "scope_counts": _counts(labels, SCOPE_LABELS),
+              "condition_counts": _counts([_condition_label(p) for p in props_list],
+                                          ("present", "absent", "unknown"))}
+    if kind == "roleAssignments":
+        types = []
+        for p in props_list:
+            pid = p.get("principalId")
+            typ = p.get("principalType")
+            valid_id = type(pid) is str and re.fullmatch(UUID, pid) is not None
+            types.append(typ if valid_id and type(typ) is str and typ in PRINCIPAL_LABELS
+                         else "unknown")
+        result["principal_type_counts"] = _counts(types, PRINCIPAL_LABELS)
+    else:
+        for field in ("isSystemProtected", "doNotApplyToChildScopes"):
+            values = [_bool(p.get(field)) for p in props_list]
+            result[field + "_counts"] = {"true": sum(v is True for v in values),
+                                        "false": sum(v is False for v in values),
+                                        "unknown": sum(v is None for v in values)}
+        for field in ("principals", "excludePrincipals"):
+            result[field + "_presence_counts"] = _counts(
+                [_presence(p, field) for p in props_list], ("present", "absent", "unknown"))
+    if (any(label.endswith("_unverified") for label in labels)
+            or any(isinstance(v, dict) and v.get("unknown", 0) > 0 for v in result.values())):
+        result["status"] = "page_observed_with_unknown_metadata"
+    return result
+
+
+def collect_scope_followup(sub):
+    """Five CLI calls max: only selected-shape container at/above metadata.
+
+    No Graph, PIM, role-definition reads, deny evaluation, effective permissions,
+    provider selection, data plane, new resources or automatic escalation.
+    """
+    report = {
+        "schema": "pm027_azure_custody_scope_followup_v1",
+        "scope": "one_confirmed_subscription_one_shape_matched_container_at_or_above_metadata",
+        "status": "stopped",
+        "role_assignment_metadata": None, "deny_assignment_metadata": None,
+        "group_membership_verified": False, "pim_verified": False,
+        "management_group_ancestry_verified": False, "principal_mapping_verified": False,
+        "effective_permissions_verified": False, "independent_custody_verified": False,
+        "provider_selected": False, "provisioning_authorized": False,
+        "source_contact_authorized": False, "execution_allowed": False,
+    }
+    if type(sub) is not str or re.fullmatch(UUID, sub) is None:
+        return report
+    active = _az(["account", "show", "--query", "{id:id,state:state,environment:environmentName}"])
+    if (type(active) is not dict or type(active.get("id")) is not str
+            or active["id"].lower() != sub.lower() or active.get("state") != "Enabled"
+            or active.get("environment") != "AzureCloud"):
+        return report
+    base = "/subscriptions/" + sub
+    _, rows = _page(_get(sub, base + "/providers/Microsoft.Storage/storageAccounts", STORAGE_API), 1)
+    report["status"] = "account_shape_unconfirmed"
+    if rows is None or len(rows) != 1:
+        return report
+    row = rows[0]
+    rid = row.get("id")
+    match = ACCOUNT_ID.fullmatch(rid) if type(rid) is str else None
+    if (not match or match[1].lower() != sub.lower() or match[2].endswith(".")
+            or match[3] != match[3].lower() or row.get("location") != "swedencentral"
+            or row.get("kind") != "StorageV2"):
+        return report
+    prefix = rid + "/blobServices/default/containers"
+    _, containers = _page(_get(sub, prefix, STORAGE_API), 9)
+    report["status"] = "container_shape_unconfirmed"
+    if containers is None or len(containers) != 9:
+        return report
+    flags = [_bool(_map(c.get("properties")).get("hasImmutabilityPolicy")) for c in containers]
+    if flags.count(True) != 1 or flags.count(False) != 8:
+        return report
+    # Validate all identities, not only the target. Never follow a returned URL.
+    validated = []
+    for c in containers:
+        name, cid = c.get("name"), c.get("id")
+        if (type(name) is not str or not 3 <= len(name) <= 63
+                or re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) is None
+                or type(cid) is not str or cid.lower() != (prefix + "/" + name).lower()):
+            return report
+        validated.append(prefix + "/" + name)
+    if len(set(p.lower() for p in validated)) != 9:
+        return report
+    target = validated[flags.index(True)]
+    known = {target.lower(): "container", rid.lower(): "account",
+             (base + "/resourceGroups/" + match[2]).lower(): "resource_group",
+             base.lower(): "subscription"}
+    for kind, field in (("roleAssignments", "role_assignment_metadata"),
+                        ("denyAssignments", "deny_assignment_metadata")):
+        result = _get(sub, target + "/providers/Microsoft.Authorization/" + kind,
+                      AUTH_API, role_filter=True)
+        report[field] = _scope_page(result, known, kind)
+    report["status"] = (
+        "scope_metadata_observed_not_effective_access"
+        if all(report[f]["status"] == "returned_page_observed"
+               for f in ("role_assignment_metadata", "deny_assignment_metadata"))
+        else "scope_metadata_incomplete")
+    return report
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--subscription",required=True)
@@ -429,13 +593,17 @@ def main():
                         help="read only the reported single container policy; no readiness decision")
     modes.add_argument("--role-followup", action="store_true",
                        help="classify limited role-definition patterns, not effective access")
+    modes.add_argument("--scope-followup", action="store_true",
+                       help="classify limited container role/deny metadata, not effective access")
     args=parser.parse_args()
-    result=(collect_role_followup(args.subscription) if args.role_followup else
+    result=(collect_scope_followup(args.subscription) if args.scope_followup else
+            collect_role_followup(args.subscription) if args.role_followup else
             collect_policy_followup(args.subscription) if args.policy_followup else collect(args.subscription))
     print(json.dumps(result,sort_keys=True,separators=(",",":")))
     return 0 if result["status"] in ("metadata_observed_not_readiness","incomplete_metadata",
                                         "policy_metadata_observed_not_readiness","policy_metadata_incomplete",
-                                        "role_patterns_observed_not_effective_access","role_metadata_incomplete") else 1
+                                        "role_patterns_observed_not_effective_access","role_metadata_incomplete",
+                                        "scope_metadata_observed_not_effective_access","scope_metadata_incomplete") else 1
 
 
 if __name__=="__main__":
