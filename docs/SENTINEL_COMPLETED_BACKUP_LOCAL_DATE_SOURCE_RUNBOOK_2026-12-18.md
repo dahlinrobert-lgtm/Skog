@@ -4,6 +4,8 @@ PR #1697 merged at `14d342ce7dea36c305aad3cb7059bc2856991d99`. [Reference CI](ht
 
 Reuse exact hydrated private ZIP on trusted fixed local drive, not synced or online placeholder. Owner must explicitly approve temporary private extraction and read-only attribute/source scan and run personally. At least 10 GiB available on archive volume. No new packages, source data downloads or credentials; only nine small GitHub scripts. Original/archive and temporary member hashes rechecked; one temporary member, read-only SQLite with 600s/50M VM step statement caps (not whole-run deadline). Cleanup on ordinary completion/failure; abrupt interruption can leave temp directory. Exact codes 2580 and 2582 only for date and source projection, no individual dates, unknown labels, geometry or identifiers output. Do not bypass a block.
 
+**Copy only the PowerShell code inside the following code block (use its Copy button). Do not copy the Markdown fences or the explanatory text below into PowerShell.**
+
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
