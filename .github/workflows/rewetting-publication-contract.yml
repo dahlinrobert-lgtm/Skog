@@ -36,6 +36,8 @@ on:
       - "tests/test_rewetting_pilot_integrated_rehearsal.py"
       - "scripts/rewetting_pilot_supervisor_rehearsal.py"
       - "tests/test_rewetting_pilot_supervisor_rehearsal.py"
+      - "scripts/rewetting_pilot_custody_ack_process_rehearsal.py"
+      - "tests/test_rewetting_pilot_custody_ack_process_rehearsal.py"
       - "scripts/rewetting_pilot_custody_ack_rehearsal.py"
       - "tests/test_rewetting_pilot_custody_ack_rehearsal.py"
       - "scripts/rewetting_pilot_custody_pagination_rehearsal.py"

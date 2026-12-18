@@ -15,3 +15,7 @@
 ## Nästa tekniska utvecklingssteg
 
 Efter merge/grön CI: separat bounded ACK pipe framing/deadline och process-exit vid retained intent/ACK/readback, integrerat med befintliga retained-witness kontrakt utan extra lokal DB. Verifiera att producer/worker stopp och restart inte frigör okänd consumption; bevara no retry/no reissue. Därefter separat verklig immutable provider snapshot/wire och skyddad remote state proof krävs, ingen automatisk Azure listning antas vara atomic. G2/G3 endast design/indikativ delkostnad, verkligt pris/effective grants/retention ej verifierade; G5–G7 NO-GO. F03 publisher-wait/auth/clock oförändrat. PM #103 senaste verifierade här 12/56, 44 utan; återvätning unknown. Ingen ändring av käll-/kund-/rättighetsdata; source status/data overview bedömda, ej ändrade.
+
+## Uppföljning 2026-12-18
+
+[#1726 mergad](https://github.com/dahlinrobert-lgtm/Skog/pull/1726), `c6754e64130b46f3b71d831aa7d0a68b49cb0b82`; [offline CI #37](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50341909439) job 155296405764 rålogg 514/514 OK (22.261 s, +26), snapshot #1711/customer UI #2421 success. [Bounded ACK pipe/process-exit](PM027_REWETTING_CUSTODY_ACK_PROCESS_REHEARSAL_20261218.md) staged; faktisk lokal child-exit och separat tidigare retained-witness restart refusal, ej persistent ACK-intent eller remote custody.

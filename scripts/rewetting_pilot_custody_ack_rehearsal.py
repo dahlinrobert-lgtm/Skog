@@ -118,6 +118,7 @@ class RetainedAttempt:
         self._pre = None
         self._deadline = None
         self._start_window = None
+        self._fixture_worker_claimed = False
 
     def _check(self):
         require(time.monotonic() < self._deadline, 'ack_deadline_hold')
