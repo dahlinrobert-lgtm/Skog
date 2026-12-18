@@ -8,6 +8,7 @@ import json
 import sys
 import unittest
 from urllib.parse import urlsplit
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = Path(__file__).resolve().parent
@@ -38,6 +39,16 @@ def response_for(url, method, copy):
     return None
 
 
+def launch_browser(chromium, executable):
+    """Require the reviewed executable and Chromium sandbox; never retry weakened."""
+    if not executable:
+        raise ValueError('An explicitly reviewed Chromium executable is required.')
+    return chromium.launch(executable_path=executable, headless=True,
+        chromium_sandbox=True,
+        args=['--disable-background-networking','--no-proxy-server',
+              '--host-resolver-rules=MAP * ~NOTFOUND'])
+
+
 class BoundaryTests(unittest.TestCase):
     def test_exact_allowlist(self):
         for copy in COPIES:
@@ -54,14 +65,28 @@ class BoundaryTests(unittest.TestCase):
         self.assertIsNone(response_for(CLIENT, 'POST', 'skogskoll'))
         self.assertIsNone(response_for(CLIENT, 'GET', '../'))
 
+    def test_launch_contract(self):
+        chromium = Mock()
+        self.assertIs(launch_browser(chromium, '/reviewed/chromium'), chromium.launch.return_value)
+        chromium.launch.assert_called_once_with(
+            executable_path='/reviewed/chromium', headless=True, chromium_sandbox=True,
+            args=['--disable-background-networking','--no-proxy-server',
+                  '--host-resolver-rules=MAP * ~NOTFOUND'])
+        chromium.reset_mock()
+        with self.assertRaises(ValueError):
+            launch_browser(chromium, None)
+        chromium.launch.assert_not_called()
+        chromium.launch.side_effect = RuntimeError('sandbox unavailable')
+        with self.assertRaises(RuntimeError):
+            launch_browser(chromium, '/reviewed/chromium')
+        chromium.launch.assert_called_once()
+
 
 def run_browser(executable):
     from playwright.sync_api import sync_playwright, expect
     results = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=executable, headless=True,
-            args=['--disable-background-networking','--no-proxy-server',
-                  '--host-resolver-rules=MAP * ~NOTFOUND'])
+        browser = launch_browser(pw.chromium, executable)
         try:
             for copy in COPIES:
                 for width in WIDTHS:
@@ -156,4 +181,6 @@ if __name__ == '__main__':
     if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
         raise SystemExit(1)
     if not args.boundary_only:
+        if not args.chromium_executable:
+            parser.error('--chromium-executable is required for browser execution')
         run_browser(args.chromium_executable)
