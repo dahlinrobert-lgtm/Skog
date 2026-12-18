@@ -19,3 +19,7 @@
 ## Nästa avgränsade G4-arbetssteg
 
 Efter merge/grön CI: offline signerad immutable snapshot-page-disambiguation, continuation binder snapshot ID/head/query/epoch/challenge + strikt cursor/ordning/fullständig coverage och gemensam budget. Reject missing/duplicated/out-of-order/mixed snapshot/changed head/stale/repeated cursor; behåll single-page wire gate oförändrad tills separata proof klar. Ingen Azure List Blobs-pagination antas vara atomic snapshot. Därefter verifiering av writer ACK boundary och retained unknown-outcome/restart-grind; ingen extra lokal databas. Ingen producer cancellation/global hold verifierad här, ingen real external proof. G2/G3 endast design/indikativ delkostnad, faktisk pris/retention/effective grants ej verifierade; G5–G7 NO-GO. F03 publisher-wait/auth/clock oförändrat. PM #103 senaste verifierade här 12/56, 44 utan; återvätning unknown, ingen ändring av käll-/kund-/rättighetsdata. Source status och data overview bedömda, ej ändrade.
+
+## Uppföljning 2026-12-18
+
+[#1718 mergad](https://github.com/dahlinrobert-lgtm/Skog/pull/1718), `7db086f8c5a1e36f2608c4409c23250ddcb91c66`; [offline CI #35](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50338659033) job 155285071924 rålogg 465/465 OK (19.161 s, +23), snapshot #1699/customer UI #2403 success. [Nästa pagination rehearsal](PM027_REWETTING_CUSTODY_PAGINATION_REHEARSAL_20261218.md) staged separat typed fixture; single-page wire gate ändras inte. Se ny dokumentation för testresultat och kvarstående writer ACK/restart-hållpunkt.
