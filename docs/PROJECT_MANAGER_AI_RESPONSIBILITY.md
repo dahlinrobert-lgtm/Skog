@@ -34,3 +34,7 @@ Detta är en **offline referenspolicy**, inte en autentiserad auktorisationsmoto
 Återanvänd befintlig [projektledarstyrning](PROJECT_MANAGER_RULES.md), [inventeringsagent](PROJECT_MANAGER_AGENT.md), GitHub PR-granskning och befintligt project-manager-testworkflow. Den nuvarande inventeringsagenten förblir deterministisk, read-only och utan LLM. Ansvarspolicyn är ett avgränsat tillägg eftersom inventeringsmotorn inte hanterar modellkvalificering. Inga nya scheman, register för operativa datakällor, molnresurser, kundfunktioner eller datakopior. Inga faktiska permissions ändras.
 
 Nästa: verifiera PR-CI för offlinepolicyn; ta därefter fram en syntetisk uppgiftspool och bedömningsmall (inklusive manipulerad evidens och oenighet), innan Robert separat beslutar om aktivering av första kandidat, exakt modellversion, data-/API-villkor, kostnad och scope. Verklig modellkörning kräver separat ägarbeslut. 
+
+## Resursmedveten delegering och övningsprov (2026-12-18)
+
+ChatGPT förblir huvud-AI/projektledare. Ägaren önskar att särskilt token-/kreditkrävande, självständiga uppgifter på sikt kan delas mellan kvalificerade AI-kollegor. Tunga deterministiska beräkningar bör normalt utföras med kontrollerad kod/compute, och AI kan hjälpa med metod och granskning. Se [arbetsfördelning och syntetisk utvärdering](PROJECT_MANAGER_AI_EVALUATION.md). Publika övningar får aldrig räknas som kvalificeringsbevis; inget externt uppdrag får startas genom denna policy.

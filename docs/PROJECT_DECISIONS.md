@@ -24,3 +24,5 @@ Inga ytterligare produktions- eller arkitekturbeslut tas i denna baslinje. Förs
 ## 2026-12-18 – AI-kollegor
 
 Robert har valt ChatGPT som huvud-AI och önskar en stegvis ansvarstrappa för andra AI-kollegor (t.ex. Claude/Mistral), med möjlighet till motsvarande tekniskt ansvar på sikt men utan aktuellt byte av huvudrollen. [Ansvarspolicy](PROJECT_MANAGER_AI_RESPONSIBILITY.md). Modeller förblir inaktiva; inga leverantörs-, API-, kostnads-, data- eller behörighetsbeslut ingår.
+
+Robert förtydligar 2026-12-18 att ChatGPT ska ha fortsatt huvud-AI/projektledarroll, medan uppgifter med stor token-/kreditåtgång eller avgränsad tung analys på sikt kan fördelas till kvalificerade AI-kollegor. [Resursmedveten arbetsfördelning](PROJECT_MANAGER_AI_EVALUATION.md). Inget byte av huvudroll, leverantörs-/kostnadsbeslut, extern datadelning eller aktiv delegation.
