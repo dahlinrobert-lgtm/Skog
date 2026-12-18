@@ -21,7 +21,7 @@ const source = fs.readFileSync(path.join(__dirname, "../docs/project-manager/app
 const marker = "  const render = (data, publication) => {";
 assert.equal(source.split(marker).length, 2);
 const sandbox = {document, URL};
-vm.runInNewContext(source.replace(marker, "  globalThis.testRender = renderPriorityBacklog; return;\n" + marker), sandbox);
+vm.runInNewContext(source.replace(marker, "  globalThis.testRender = renderPriorityBacklog; globalThis.testSourceEvidence = renderSourceEvidence; return;\n" + marker), sandbox);
 const render = sandbox.testRender;
 const list = document.getElementById("priority-backlog-list");
 const flatten = (node) => [node, ...node.children.flatMap(flatten)];
@@ -102,3 +102,62 @@ renderTask({...taskWithMilestones, milestones: [m("PM-027-A", "unknown"), m("PM-
 assert.ok(texts(list).includes("0 av 2 helt verifierade enligt backloggen · 1 okända"));
 assert.ok(flatten(list).some(n => n.tagName === "progress"));
 console.log("Unassessed planning milestones render checks passed.");
+
+const renderEvidence = sandbox.testSourceEvidence;
+const eList = document.getElementById("source-evidence-list");
+const eSummary = document.getElementById("source-evidence-summary");
+const sourceFixture = () => ({
+  source_registry: {status:"success", source_repository:"dahlinrobert-lgtm/Skog", source_ref:"main", expected_sources:2,
+    sources:[{source_id:"x.a", name:"A", cadence:"daily"}, {source_id:"x.b", name:"B", cadence:"on_demand"}]},
+  projects:[{repository:"dahlinrobert-lgtm/Skog", source_snapshot_evidence:{
+    schema_version:1, status:"success", tree_truncated:false, source_repository:"dahlinrobert-lgtm/Skog", source_ref:"main",
+    security:{read_only:true, source_feature_data_downloaded:false, source_repository_writes:false},
+    coverage:{registered_sources:2,sources_with_adapter_evidence:1,sources_without_adapter_evidence:1,status:"adapter_coverage_incomplete"},
+    sources:[
+      {source_id:"x.a", cadence:"daily", adapter_configured:true, freshness:{status:"fresh",cadence:"daily",observed_at_utc:"2026-12-18T10:00:00Z",age_hours:1,stale_after_hours:48},
+       latest_complete_snapshot:{status:"manifest_complete",records:0,captured_at_utc:"2026-12-18T10:00:00Z"}, latest_attempt:{status:"completed",conclusion:"failure",url:"https://github.com/example/repo/actions/runs/123"},
+       snapshot_inventory:{count:1},scope:{type:"local_pilot"},limitations:["<img src=x onerror=alert(1)>"]},
+      {source_id:"x.b", cadence:"on_demand", adapter_configured:false, freshness:{status:"not_scheduled",cadence:"on_demand"},
+       latest_complete_snapshot:{status:"unknown",records:null},latest_attempt:{status:"unknown"},snapshot_inventory:{count:null}}
+    ]}}]
+});
+renderEvidence(sourceFixture(), false, false);
+assert.ok(eSummary.textContent.includes("1/2 med adapterevidens"));
+assert.equal(eList.children.length,2);
+assert.ok(texts(eList).includes("Poster: 0"));
+assert.ok(texts(eList).includes("Poster: okänt"));
+assert.ok(texts(eList).includes("completed / failure"));
+assert.ok(flatten(eList).some(n => n.href === "https://github.com/example/repo/actions/runs/123"));
+assert.ok(!flatten(eList).some(n => n.tagName === "img"));
+renderEvidence(sourceFixture(), false, true);
+assert.ok(eSummary.textContent.includes("historisk observation"));
+for (const mutate of [
+  d => d.projects[0].source_snapshot_evidence.sources.pop(),
+  d => d.projects[0].source_snapshot_evidence.sources[1].source_id = "x.a",
+  d => d.projects[0].source_snapshot_evidence.coverage.sources_with_adapter_evidence = 2,
+  d => d.projects[0].source_snapshot_evidence.sources[1].latest_complete_snapshot.status = "manifest_complete",
+  d => d.projects[0].source_snapshot_evidence.sources[0].freshness.status = "unrecognised",
+  d => d.projects[0].source_snapshot_evidence.sources[0].latest_complete_snapshot.status = "unknown",
+  d => d.projects[0].source_snapshot_evidence.tree_truncated = true,
+  d => delete d.projects[0].source_snapshot_evidence
+]) {
+  const d = sourceFixture(); mutate(d); renderEvidence(d, false, false);
+  assert.ok(eSummary.textContent.includes("ingen verifierad täckningssiffra"));
+  assert.ok(!flatten(eList).some(n => n.tagName === "details"));
+}
+const unsafeRun = sourceFixture();
+unsafeRun.projects[0].source_snapshot_evidence.sources[0].latest_attempt.url = "https://evil.example/123";
+renderEvidence(unsafeRun, false, false);
+assert.ok(!flatten(eList).some(n => n.tagName === "a"));
+renderEvidence(sourceFixture(), true, false);
+assert.ok(eSummary.textContent.includes("ingen verifierad täckningssiffra"));
+console.log("Source snapshot evidence render passed (exact rows, counts, unknown, partial, stale, safe links).");
+
+// Optional local replay of an already verified inventory; not part of CI data.
+if (process.env.PM027_LOCAL_INVENTORY) {
+  const data = JSON.parse(fs.readFileSync(process.env.PM027_LOCAL_INVENTORY, "utf8"));
+  renderEvidence(data, false, false);
+  assert.equal(eList.children.length, data.source_registry.expected_sources);
+  assert.ok(!eSummary.textContent.includes("ingen verifierad täckningssiffra"));
+  console.log("Local actual inventory DOM replay:", eSummary.textContent);
+}
