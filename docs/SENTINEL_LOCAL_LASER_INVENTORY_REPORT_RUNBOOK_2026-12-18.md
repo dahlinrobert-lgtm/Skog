@@ -233,3 +233,10 @@ After merge and green reference CI, use the new private-only block in the [owner
     if ($LASTEXITCODE -ne 0) { throw 'Inventory report review blocked; do not bypass' }
 }
 ```
+
+
+## 2026-12-18 – Private five-record review CI verified; owner classification ready
+
+PR [#1779](https://github.com/dahlinrobert-lgtm/Skog/pull/1779) merged at `15927f69ea6fda4159403460b403ffc3ce196edd`, exact head `91a559cb98e8cc22798117656c9ff34b4c6eda99`. [Reference CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50400687420), job 155502064785, exact PR merge checkout guard passed, log confirms 321/321 OK including all six private-review cases. [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50400687374) and [snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50400687351) successful. Main reader and pinned script commit `a28ae27a12b07fcb8983fdecbb071a538fb03220` re-read: identical text, blob `bf1608fe06c4fbd251cdf213825e50a354f81aba`, prior SHA-256 pin unchanged. No new code or local test rerun this turn.
+
+Next: owner may execute the last **PRIVATE LOCAL ONLY** PowerShell block in [owner runbook](SENTINEL_LOCAL_LASER_INVENTORY_REPORT_RUNBOOK_2026-12-18.md), private Windows only, existing locally available report only. Review recorded hints for C1–C5 privately and return only IDs and classifications (possible tree-height backup / possible scan-date metadata / unrelated / unsure); do not paste raw JSON, paths, sizes or screenshots. Actual private review not yet performed; no source files opened or verified, no new supplier requests or hydration and no authority change. If no plausible candidates remain, seek separate approval to prepare exact two-root service metadata probe, not run it. Fixed 5+5, 2022–2025, 60/360 and all source rights, custody, native/XML, F03/F04/Norrbotten/Satmosaik holds unchanged. 0/0 eligible actual independent labels. Documentation-only update.
