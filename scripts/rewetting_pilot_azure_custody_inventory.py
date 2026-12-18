@@ -512,7 +512,7 @@ def _scope_page(obj, known, kind):
     return result
 
 
-def collect_scope_followup(sub):
+def _collect_scope_observation(sub):
     """Five CLI calls max: only selected-shape container at/above metadata.
 
     No Graph, PIM, role-definition reads, deny evaluation, effective permissions,
@@ -530,32 +530,32 @@ def collect_scope_followup(sub):
         "source_contact_authorized": False, "execution_allowed": False,
     }
     if type(sub) is not str or re.fullmatch(UUID, sub) is None:
-        return report
+        return report, None, None
     active = _az(["account", "show", "--query", "{id:id,state:state,environment:environmentName}"])
     if (type(active) is not dict or type(active.get("id")) is not str
             or active["id"].lower() != sub.lower() or active.get("state") != "Enabled"
             or active.get("environment") != "AzureCloud"):
-        return report
+        return report, None, None
     base = "/subscriptions/" + sub
     _, rows = _page(_get(sub, base + "/providers/Microsoft.Storage/storageAccounts", STORAGE_API), 1)
     report["status"] = "account_shape_unconfirmed"
     if rows is None or len(rows) != 1:
-        return report
+        return report, None, None
     row = rows[0]
     rid = row.get("id")
     match = ACCOUNT_ID.fullmatch(rid) if type(rid) is str else None
     if (not match or match[1].lower() != sub.lower() or match[2].endswith(".")
             or match[3] != match[3].lower() or row.get("location") != "swedencentral"
             or row.get("kind") != "StorageV2"):
-        return report
+        return report, None, None
     prefix = rid + "/blobServices/default/containers"
     _, containers = _page(_get(sub, prefix, STORAGE_API), 9)
     report["status"] = "container_shape_unconfirmed"
     if containers is None or len(containers) != 9:
-        return report
+        return report, None, None
     flags = [_bool(_map(c.get("properties")).get("hasImmutabilityPolicy")) for c in containers]
     if flags.count(True) != 1 or flags.count(False) != 8:
-        return report
+        return report, None, None
     # Validate all identities, not only the target. Never follow a returned URL.
     validated = []
     for c in containers:
@@ -563,24 +563,91 @@ def collect_scope_followup(sub):
         if (type(name) is not str or not 3 <= len(name) <= 63
                 or re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) is None
                 or type(cid) is not str or cid.lower() != (prefix + "/" + name).lower()):
-            return report
+            return report, None, None
         validated.append(prefix + "/" + name)
     if len(set(p.lower() for p in validated)) != 9:
-        return report
+        return report, None, None
     target = validated[flags.index(True)]
     known = {target.lower(): "container", rid.lower(): "account",
              (base + "/resourceGroups/" + match[2]).lower(): "resource_group",
              base.lower(): "subscription"}
+    raw_roles = None
     for kind, field in (("roleAssignments", "role_assignment_metadata"),
                         ("denyAssignments", "deny_assignment_metadata")):
         result = _get(sub, target + "/providers/Microsoft.Authorization/" + kind,
                       AUTH_API, role_filter=True)
         report[field] = _scope_page(result, known, kind)
+        if kind == "roleAssignments":
+            raw_roles = result
     report["status"] = (
         "scope_metadata_observed_not_effective_access"
         if all(report[f]["status"] == "returned_page_observed"
                for f in ("role_assignment_metadata", "deny_assignment_metadata"))
         else "scope_metadata_incomplete")
+    return report, raw_roles, known
+
+
+def collect_scope_followup(sub):
+    # Public original mode: no identifiers or raw assignment rows are returned.
+    report, _, _ = _collect_scope_observation(sub)
+    return report
+
+
+def collect_scope_role_followup(sub):
+    """Repeat the exact owner-observed shape, then read at most five role definitions.
+
+    Aggregates definition-pattern matches by returned assignment scope only.
+    Does not apply resource-scope semantics or identify an effective grant.
+    """
+    observed, raw_roles, known = _collect_scope_observation(sub)
+    report = {**observed,
+              "schema": "pm027_azure_custody_scope_role_followup_v1",
+              "scope": "one_confirmed_subscription_five_shape_matched_assignments_role_definitions_only",
+              "scope_observation_status": observed["status"],
+              "status": "scope_role_shape_unconfirmed",
+              "distinct_definitions_requested": None,
+              "potential_operation_counts_by_assignment_scope": None,
+              "scope_applicability_evaluated": False}
+    roles = observed["role_assignment_metadata"]
+    denies = observed["deny_assignment_metadata"]
+    expected_scopes = {k: {"container":3,"account":1,"subscription":1}.get(k,0) for k in SCOPE_LABELS}
+    expected_types = {k: {"User":1,"ServicePrincipal":4}.get(k,0) for k in PRINCIPAL_LABELS}
+    if (observed["status"] != "scope_metadata_observed_not_effective_access"
+            or roles["count"] != 5 or denies["count"] != 0
+            or roles["scope_counts"] != expected_scopes
+            or roles["principal_type_counts"] != expected_types
+            or roles["condition_counts"] != {"present":0,"absent":5,"unknown":0}):
+        return report
+    _, rows = _page(raw_roles, 5)
+    if rows is None or len(rows) != 5:
+        return report
+    # Validate all referenced definition paths before any definition GET.
+    # No raw role IDs, principal IDs or returned links appear in the report.
+    assignments = []
+    for row in rows:
+        props = row["properties"]
+        role_path = _role_path(props.get("roleDefinitionId"), sub)
+        label = _scope_label(props.get("scope"), known)
+        if role_path is None or label not in ("container","account","subscription"):
+            report["status"] = "scope_role_definition_reference_unconfirmed"
+            return report
+        assignments.append((label, role_path))
+    definitions = {}
+    for path in sorted({path for _,path in assignments}):
+        definitions[path] = _role_probe_result(_get(sub,path,AUTH_API),path)
+    report["distinct_definitions_requested"] = len(definitions)
+    counts = {}
+    for scope in ("container","account","subscription"):
+        selected = [definitions[path] for label,path in assignments if label == scope]
+        counts[scope] = {}
+        for op in ROLE_PROBES:
+            values = [d[op] if d is not None else None for d in selected]
+            counts[scope][op] = {"pattern_allows":values.count(True),
+                                 "pattern_not_granted":values.count(False),
+                                 "unknown":values.count(None)}
+    report["potential_operation_counts_by_assignment_scope"] = counts
+    report["status"] = ("scope_role_patterns_incomplete" if any(v is None for v in definitions.values())
+                        else "scope_role_patterns_observed_not_effective_access")
     return report
 
 
@@ -595,15 +662,20 @@ def main():
                        help="classify limited role-definition patterns, not effective access")
     modes.add_argument("--scope-followup", action="store_true",
                        help="classify limited container role/deny metadata, not effective access")
+    modes.add_argument("--scope-role-followup", action="store_true",
+                       help="classify five shape-matched assignment role definitions by scope; not effective access")
     args=parser.parse_args()
-    result=(collect_scope_followup(args.subscription) if args.scope_followup else
+    result=(collect_scope_role_followup(args.subscription) if args.scope_role_followup else
+            collect_scope_followup(args.subscription) if args.scope_followup else
             collect_role_followup(args.subscription) if args.role_followup else
             collect_policy_followup(args.subscription) if args.policy_followup else collect(args.subscription))
     print(json.dumps(result,sort_keys=True,separators=(",",":")))
     return 0 if result["status"] in ("metadata_observed_not_readiness","incomplete_metadata",
                                         "policy_metadata_observed_not_readiness","policy_metadata_incomplete",
                                         "role_patterns_observed_not_effective_access","role_metadata_incomplete",
-                                        "scope_metadata_observed_not_effective_access","scope_metadata_incomplete") else 1
+                                        "scope_metadata_observed_not_effective_access","scope_metadata_incomplete",
+                                        "scope_role_patterns_observed_not_effective_access",
+                                        "scope_role_patterns_incomplete") else 1
 
 
 if __name__=="__main__":
