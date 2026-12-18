@@ -132,3 +132,67 @@ class CandidateCensusTests(unittest.TestCase):
                         result = json.loads(output.call_args.args[0])
                         self.assertEqual(result["referenced_files_opened"], 0)
                         self.assertEqual(result["network_requests"], 0)
+
+
+class PrivateRecordReviewTests(unittest.TestCase):
+    def fixture(self):
+        names = ["private/laser_scan_date/backup.zip",
+                 "private/laser_scan_date/info.txt",
+                 "private/laser_scan_date.bin",
+                 "private/laser-other.dat",
+                 "private/laser-third.dat"]
+        names += ["private/Volym/file.zip"] * 87
+        names += ["neutral.bin"] * (14548 - len(names))
+        r = report(*names)
+        for row in r["files"][:5]:
+            row["size_bytes"] = 123
+        return r
+
+    def test_exact_five_private_records(self):
+        r = self.fixture()
+        result = mod.private_record_review(r)
+        records = result["private_local_only_do_not_share"]
+        self.assertEqual([row["candidate"] for row in records], ["C1", "C2", "C3", "C4", "C5"])
+        self.assertEqual(records[0]["recorded_relative_path"], "private/laser_scan_date/backup.zip")
+        self.assertEqual(records[0]["recorded_size_bytes"], 123)
+        self.assertEqual(result["referenced_files_opened"], 0)
+        self.assertFalse(result["actual_source_presence_verified"])
+        self.assertFalse(result["original_file_access_authorized"])
+
+    def test_existing_mode_remains_sanitized(self):
+        result = mod.candidate_census(self.fixture())
+        self.assertNotIn("private", json.dumps(result))
+        self.assertNotIn("recorded_relative_path", json.dumps(result))
+
+    def test_reject_different_suffix_with_same_lexical_counts(self):
+        r = self.fixture()
+        r["files"][0].update(name="backup.tif", relative_path="private/laser_scan_date/backup.tif")
+        with self.assertRaises(ValueError):
+            mod.private_record_review(r)
+
+    def test_unsafe_record_paths_rejected(self):
+        for prefix in ("/", "C:/", "../", "bad\\..\\", "bad\n/"):
+            r = self.fixture()
+            r["files"][0]["relative_path"] = prefix + "private/laser_scan_date/backup.zip"
+            with self.assertRaises(ValueError):
+                mod.private_record_review(r)
+
+    def test_invalid_size_rejected(self):
+        for value in (None, True, -1, 2**63, "123"):
+            r = self.fixture()
+            r["files"][0]["size_bytes"] = value
+            with self.assertRaises(ValueError):
+                mod.private_record_review(r)
+
+    def test_explicit_private_cli_only_report(self):
+        data = json.dumps(self.fixture()).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / mod.NAME
+            target.write_bytes(data)
+            with patch.object(mod, "SIZE", len(data)):
+                with patch("sys.argv", ["probe", "--confirm-private-laser-record-review-only", str(target)]):
+                    with patch("builtins.print") as output:
+                        self.assertEqual(mod.main(), 0)
+                        result = json.loads(output.call_args.args[0])
+                        self.assertEqual(len(result["private_local_only_do_not_share"]), 5)
+                        self.assertEqual(result["network_requests"], 0)
