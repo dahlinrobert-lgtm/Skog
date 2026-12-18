@@ -23,3 +23,5 @@ Terminal Settlement kräver exakt uppgifts-ID, approvals hash, planerad oberoend
 Nästa: verifiera ny CI och bygg en syntetisk samordningsrunda med flera uppgifter, beroende/handoff, separat gransknings- och resursredovisning samt global hold vid incident. Innan verklig integration krävs betrodd färsk head/plan/owner-/review-attest, signerad identitet, privat provpool, atomisk durable custody/recovery, verifierad usage/kostnad samt separat ägarbeslut om modellversion, scope, datavillkor, credentials/API och verkliga kostnadstak. Ingen faktisk modellkvalificering, optimeringsvinst eller aktivering är verifierad.
 
 Fortsättning: [syntetisk samordningsrunda](PROJECT_MANAGER_AI_COORDINATION.md) återanvänder exakt en BudgetFixture för en förregistrerad uppgiftsgraf med hashbundna handoffs och global incidentgrind. Ändrar inte routingens mandat.
+
+Tillfälliga manuella rådgivande uppdrag har en separat [syntetisk konsultfixture](PROJECT_MANAGER_AI_CONSULTANT.md) utan jämförelse eller aktiv Grant; ingen fallback eller kringgång av denna routinggrind. Ingen verklig dispatch eller delad operativ budget.
