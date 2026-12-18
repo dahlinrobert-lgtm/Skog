@@ -60,3 +60,6 @@ jobs:
 
       - name: Check owner-local Windows fixture orchestration (portable, no native calls)
         run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_authenticode_windows_fixture.py -v
+
+      - name: Check synthetic F1R trust provider lifecycle (no native calls)
+        run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_authenticode_trust_lifecycle.py -v
