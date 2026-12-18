@@ -54,6 +54,60 @@
     const text = String(value || "ej angiven");
     return text.length > limit ? text.slice(0, limit).trimEnd() + " … (fortsättning i detaljer)" : text;
   };
+  const milestoneLabels = {verified: "Verifierat", partial: "Delvis verifierat", in_progress: "Pågående", planned: "Planerat", blocked: "Blockerat", unknown: "Okänt"};
+  const validMilestoneEvidence = (value) => typeof value === "string" &&
+    /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/(?:actions\/runs\/\d+|pull\/\d+|issues\/\d+|blob\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+)(?:#[A-Za-z0-9_-]+)?$/.test(value);
+  const renderMilestones = (item, task) => {
+    if (task.milestones === undefined) {
+      item.appendChild(make("div", "meta", "Delmål: ej strukturerade i denna snapshot."));
+      return;
+    }
+    const rows = task.milestones;
+    const valid = Array.isArray(rows) && rows.length > 0 && rows.every(m => m &&
+      typeof m.id === "string" && /^PM-\d{3}-[A-Z]$/.test(m.id) && m.id.startsWith(task.id + "-") &&
+      typeof m.title === "string" && m.title.trim() && typeof m.note === "string" && m.note.trim() &&
+      typeof m.acceptance === "string" && m.acceptance.trim() &&
+      Object.hasOwn(milestoneLabels, m.status) &&
+      Array.isArray(m.dependencies) && m.dependencies.every(d => typeof d === "string" && /^(?:PM-\d{3}(?:-[A-Z])?|F\d{2})$/.test(d)) &&
+      new Set(m.dependencies).size === m.dependencies.length &&
+      Array.isArray(m.evidence_urls) && m.evidence_urls.every(validMilestoneEvidence) &&
+      new Set(m.evidence_urls).size === m.evidence_urls.length);
+    const byId = new Map(valid ? rows.map(m => [m.id, m]) : []);
+    const acyclic = (m, seen = new Set()) => {
+      if (seen.has(m.id)) return false;
+      const next = new Set([...seen, m.id]);
+      return m.dependencies.every(dep => byId.has(dep) ? acyclic(byId.get(dep), next) : !dep.startsWith(task.id + "-"));
+    };
+    if (!valid || byId.size !== rows.length || !rows.every(m => acyclic(m)) ||
+        rows.some(m => m.status === "verified" && (!m.evidence_urls.length ||
+          m.dependencies.some(dep => byId.get(dep)?.status !== "verified")))) {
+      item.appendChild(make("div", "meta backlog-warning", "Delmålsdata ogiltig eller ofullständig – ingen framstegsberäkning."));
+      return;
+    }
+    const complete = rows.filter(m => m.status === "verified").length;
+    const wrapper = make("details", "backlog-details milestone-list");
+    wrapper.appendChild(make("summary", "", "Delmål · " + complete + " av " + rows.length + " helt verifierade enligt backloggen"));
+    const progress = make("progress", "milestone-progress");
+    progress.max = rows.length;
+    progress.value = complete;
+    progress.setAttribute("aria-label", complete + " av " + rows.length + " dokumenterat verifierade delmål");
+    wrapper.appendChild(progress);
+    wrapper.appendChild(make("div", "meta", "Räknar endast helt verifierade delmål med evidens och uppfyllda interna beroenden. Inte procent av hela projektet."));
+    for (const m of rows) {
+      const row = make("details", "backlog-details milestone-row");
+      row.appendChild(make("summary", "", m.id + " · " + m.title + " · " + milestoneLabels[m.status]));
+      row.appendChild(make("div", "meta", "Läge: " + m.note));
+      row.appendChild(make("div", "meta", "Klart när: " + m.acceptance));
+      row.appendChild(make("div", "meta", "Beroenden: " + (m.dependencies.join(", ") || "Inga angivna")));
+      const evidence = make("div", "meta");
+      evidence.appendChild(document.createTextNode("Evidens: "));
+      if (!m.evidence_urls.length) evidence.appendChild(document.createTextNode("ej angiven"));
+      m.evidence_urls.forEach((url, i) => { if (i) evidence.appendChild(document.createTextNode(" · ")); addLink(evidence, url, "Referens " + (i + 1)); });
+      row.appendChild(evidence);
+      wrapper.appendChild(row);
+    }
+    item.appendChild(wrapper);
+  };
   const renderPriorityBacklog = (backlog) => {
     const backlogSummary = byId("priority-backlog-summary");
     const backlogEl = byId("priority-backlog-list");
@@ -85,6 +139,7 @@
         if (task.duplicate_id) item.appendChild(make("div", "meta backlog-warning", "VARNING: ID förekommer på flera uppgifter"));
         item.appendChild(make("div", "meta", "Status: " + backlogExcerpt(task.status, 260)));
         item.appendChild(make("div", "meta", "Nästa steg: " + backlogExcerpt(task.next_step, 240)));
+        renderMilestones(item, task);
         const details = make("details", "backlog-details");
         details.appendChild(make("summary", "", "Mål, full status och nästa steg"));
         for (const [label, value] of [["Mål", task.goal], ["Status", task.status], ["Nästa steg", task.next_step], ["Evidens", task.evidence]]) {
@@ -101,6 +156,10 @@
     if (backlog.duplicate_ids?.length) {
       backlogEl.appendChild(make("div", "meta backlog-warning", "Dubblett-ID i källbackloggen: " + backlog.duplicate_ids.join(", ") +
         ". Uppgifterna visas separat och har inte slagits ihop."));
+      if (Array.isArray(backlog.id_collisions)) for (const collision of backlog.id_collisions) {
+        if (typeof collision.id === "string" && Number.isInteger(collision.headings) && Number.isInteger(collision.structured_tasks))
+          backlogEl.appendChild(make("div", "meta", collision.id + ": " + collision.headings + " rubriker, " + collision.structured_tasks + " strukturerade uppgifter."));
+      }
     }
   };
   const render = (data, publication) => {
