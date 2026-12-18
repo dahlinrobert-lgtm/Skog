@@ -80,3 +80,8 @@ Projektledarsidan visar även de strukturerade PM-uppgifterna från den auktorit
 - Om backloggen inte kan hämtas eller tolkas blir inventeringen partiell. UI visar då att uppgiftslistan inte är verifierad i stället för att visa en tom lista.
 - Uppgiftsvisningen är planeringsinformation. Den ger inte i sig godkännande att starta, ändra eller merge:a arbete.
 
+
+
+### Kompakt prioriterad arbetsöversikt (2026-12-18)
+
+Projektledarvyn grupperar befintliga strukturerade PM-poster efter P0–P3 och okänd prioritet; P0 visas först. Status och nästa steg har uttryckligt markerade korta förhandsvisningar; fäll ut detaljer för hela snapshottexten, mål, evidensfält och källänk. Gamla långa snapshotar kan fortfarande visas utan ändrat schema. Inga uppgifter filtreras bort, dubblett-ID:n slås inte ihop och partiell backlogg får fortsatt inte presenteras som tom. Delmål A–F för PM-027, respektive planeringsdelmål för övriga, finns i den auktoritativa backloggen; PM-027:s tidigare långa status/nästa steg finns ordagrant i ett fryst historiskt dokument. Inget separat register eller ändring av collector, publisher, auth, schema eller källstatus. Denna PR är en presentations- och dokumentationsändring; autentiserad Pages-verifiering och nytt inventory krävs för faktisk livevisning.
