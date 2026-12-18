@@ -538,3 +538,65 @@ raise SystemExit(0 if result.testsRun == 12 and not result.skipped and result.wa
 ```
 
 Först vid verifierad 12/12 lokal testsvit och vidare custody/runtime-bedömning kan tidigare godkänd Google metadata-only capture övervägas. Ingen browserstart eller .deb hämtning. 0/3 Google GET, 0/8 browserfall, HOLD.
+
+## Efter ägarens C1/C2 – agent unavailable (2026-12-18)
+
+Ägarrapporterad C1: två SHA-256 OK, två repository-skript verifierade, inga Google GET. C2 med omhashade verktyg/skript: 12 körda, 11 OK, 1 failure, 0 skip, 0.597 s. De tre nya mock-/path-/cleanup-testerna passerade. Verkligt syntetiskt test kom förbi `checked_home_arg` och stoppade vid quick-generate-key med rc2 och endast diagnostikklassen `agent_unavailable`; tidigare `missing_path` rapporterades inte. Det visar att homedir-scopegrinden passerade, inte att samtliga agent-/sockethanteringsproblem är lösta. Ingen verklig signatur eller manipulationstest genomfördes lokalt, ingen metadata-capture. Ingen automatisk retry eller ändring av GPG-konfiguration. D1: endast lokalt metadata-inventory av förväntade binärer (ingen exekvering av agent, pinentry eller connect-agent); redan hashpinnad gpgconf får endast fråga om explicit ny tom homedir, komponentlista och agent-socket-namn. Inga globala agentstopp, launch, keygen, nya paket eller nätanrop. Socketlinjens längd/delvis klassificerade form är diagnostik, inte bevis om socketbegränsning. Inga privata sökvägar skrivs ut. Efter D1 separat granskning av rapport före eventuellt nytt explicit scoped agentprov. HOLD: 0/3 Google GET, 0/8 browserfall.
+
+### Steg D1 – avgränsad agentinventering utan agentstart
+
+Använd privata Windowsdatorn, gärna offline. Endast metadata och tre explicit avgränsade gpgconf list-kommandon; ingen agent körs avsiktligt. [GnuPG gpgconf-dokumentation](https://www.gnupg.org/documentation/manuals/gnupg/Invoking-gpgconf.html). Ny tom katalog bevaras, inga tidigare filer rörs. Återrapportera endast JSON eller STOP-text, inte osanerade paths. Ej Windows-körverifierad. `not_observed_at_expected_sibling_path` betyder inte att binären saknas överallt.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Root = Join-Path $env:LOCALAPPDATA 'Skogssikt\ChromeMetadataPathFix-20261218'
+    $GitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+    $Conf = Join-Path $GitBin 'gpgconf.exe'
+    $ExpectedConf = '5432e0f3363e7f2ba5c6322ab0888c901381f8c8e46cfa12fa7a50d8768d08ad'
+    foreach ($Dir in @($Root, $GitBin)) {
+        $Item = Get-Item -LiteralPath $Dir
+        if (-not $Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected directory type; stop' }
+        if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Dir)).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed drive; stop' }
+    }
+    $Item = Get-Item -LiteralPath $Conf
+    if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected gpgconf file type; stop' }
+    if ((Get-FileHash -LiteralPath $Conf -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedConf) { throw 'Gpgconf identity changed; stop' }
+    $Rows = foreach ($Name in @('gpg-agent.exe','gpg-connect-agent.exe','pinentry.exe')) {
+        $File = Join-Path $GitBin $Name
+        if (-not (Test-Path -LiteralPath $File -PathType Leaf)) {
+            [pscustomobject]@{ name = $Name; state = 'not_observed_at_expected_sibling_path' }
+            continue
+        }
+        $Item = Get-Item -LiteralPath $File
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected candidate type; stop' }
+        [pscustomobject]@{
+            name = $Name; state = 'observed'; bytes = $Item.Length
+            sha256 = (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant()
+            file_version = $Item.VersionInfo.FileVersion
+        }
+    }
+    $Home = Join-Path $Root 'AgentInventory-v1'
+    if (Test-Path -LiteralPath $Home) { throw 'Inventory home already exists; stop' }
+    if ($Home -notmatch '^[A-Za-z]:\\' -or ($Home.Substring(3) -match '[:*?<>|"]')) { throw 'Unexpected home path; stop' }
+    $Arg = '/' + $Home.Substring(0,1).ToLowerInvariant() + '/' + $Home.Substring(3).Replace('\','/')
+    New-Item -ItemType Directory -Path $Home | Out-Null
+    $SavePath = $env:PATH
+    try {
+        $env:PATH = "$GitBin;$env:SystemRoot\System32;$env:SystemRoot"
+        $Scope = @(& $Conf --homedir $Arg --list-dirs homedir 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $Scope.Count -ne 1 -or $Scope[0] -cne $Arg) { throw 'Inventory scope not confirmed; stop' }
+        $Components = @(& $Conf --homedir $Arg --list-components 2>$null)
+        if ($LASTEXITCODE -ne 0) { throw 'Component inventory failed; stop' }
+        $Socket = @(& $Conf --homedir $Arg --list-dirs agent-socket 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $Socket.Count -ne 1 -or -not $Socket[0]) { throw 'Socket inventory failed; stop' }
+        [pscustomobject]@{
+            decision = 'HOLD'; google_requests = 0; agent_launch_requested = $false
+            keygen_attempts = 0; scope_confirmed = $true; candidates = @($Rows)
+            agent_component_listed = [bool](@($Components | Where-Object { $_ -cmatch '^gpg-agent:' }).Count -eq 1)
+            home_path_chars = $Arg.Length; agent_socket_chars = $Socket[0].Length
+            socket_under_inventory_home = $Socket[0].StartsWith($Arg + '/', [StringComparison]::Ordinal)
+        } | ConvertTo-Json -Depth 4
+    } finally { $env:PATH = $SavePath }
+}
+```
