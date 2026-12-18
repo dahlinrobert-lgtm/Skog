@@ -88,12 +88,35 @@ class MetadataTests(unittest.TestCase):
         conf = r'C:\Program Files\Git\usr\bin\gpgconf.exe'
         home = r'C:\Users\Test\home'
         arg = '/c/Users/Test/home'
-        with patch.object(m, 'run', return_value=subprocess.CompletedProcess([], 0, (arg+'\n').encode(), b'')) as call:
+        def done(value, rc=0):
+            return subprocess.CompletedProcess([], rc, value, b'')
+        scope = done((arg+'\n').encode())
+        socket = done((arg+'/S.gpg-agent\n').encode())
+        with patch.object(m, 'run', side_effect=[scope, socket]) as call:
             self.assertEqual(m.checked_home_arg(gpg, conf, home, windows=True), arg)
-            call.assert_called_once_with([conf, '--homedir', arg, '--list-dirs', 'homedir'])
+            self.assertEqual([c.args[0] for c in call.call_args_list], [
+                [conf, '--homedir', arg, '--list-dirs', 'homedir'],
+                [conf, '--homedir', arg, '--list-dirs', 'agent-socket']])
         for rc, stdout in ((2, b''), (0, b'/home/default\n'), (0, (arg+'\nother\n').encode())):
-            with patch.object(m, 'run', return_value=subprocess.CompletedProcess([], rc, stdout, b'')), self.assertRaises(m.Hold):
+            with patch.object(m, 'run', return_value=done(stdout, rc)), self.assertRaises(m.Hold):
                 m.checked_home_arg(gpg, conf, home, windows=True)
+        for wrong in (done(b'/home/default/S.gpg-agent\n'), done(b'', 2), done(b'')):
+            with patch.object(m, 'run', side_effect=[scope, wrong]), self.assertRaises(m.Hold):
+                m.checked_home_arg(gpg, conf, home, windows=True)
+        long_home = 'C:\\' + 'x'*70
+        long_arg = '/c/' + 'x'*70
+        with patch.object(m, 'run', side_effect=[done((long_arg+'\n').encode()),
+                                                done((long_arg+'/S.gpg-agent\n').encode())]), self.assertRaises(m.Hold):
+            m.checked_home_arg(gpg, conf, long_home, windows=True)
+
+    def test_explicit_windows_agent_program(self):
+        gpg = r'C:\Program Files\Git\usr\bin\gpg.exe'
+        base = m.gpg_base(gpg, r'C:\Test\g', windows=True)
+        self.assertEqual(base[-2:], ['--agent-program', '/c/Program Files/Git/usr/bin/gpg-agent.exe'])
+        self.assertIn('--disable-dirmngr', base)
+        self.assertNotIn('--agent-program', m.gpg_base('/usr/bin/gpg', '/tmp/g', windows=False))
+        with self.assertRaises(m.Hold):
+            m.gpg_base(r'C:\Other\gpg.exe', r'C:\g', windows=True)
 
     def test_cleanup_uses_only_confirmed_home(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -107,6 +130,15 @@ class MetadataTests(unittest.TestCase):
             with patch.object(m, 'checked_home_arg', side_effect=m.Hold('scope mismatch')), patch.object(m, 'run') as call:
                 with self.assertRaises(m.Hold), m.isolated_home(gpg):
                     self.fail('unconfirmed home must not be used')
+                call.assert_not_called()
+
+    def test_cleanup_rejects_changed_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gpg = str(Path(tmp) / 'gpg')
+            (Path(tmp) / 'gpgconf').write_bytes(b'fake')
+            with patch.object(m, 'checked_home_arg', side_effect=['/c/confirmed/home', '/c/other/home']), patch.object(m, 'run') as call:
+                with self.assertRaises(m.Hold), m.isolated_home(gpg):
+                    pass
                 call.assert_not_called()
 
     def test_decompression_limit(self):
