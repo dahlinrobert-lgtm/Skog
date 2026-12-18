@@ -69,6 +69,8 @@ on:
       - 'tests/test_sentinel_reference_laser_service_metadata.py'
       - 'scripts/sentinel_reference_laser_https_transport.py'
       - 'tests/test_sentinel_reference_laser_https_transport.py'
+      - 'scripts/sentinel_reference_laser_composed.py'
+      - 'tests/test_sentinel_reference_laser_composed.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
@@ -111,4 +113,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 346, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 359, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+  laser-windows-synthetic:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Require exact PR merge commit
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline composed laser process cleanup tests
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_composed.py'); assert suite.countTestCases() == 13; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
