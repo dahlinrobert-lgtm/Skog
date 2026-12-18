@@ -178,3 +178,7 @@ Designagenten ska i första hand återanvända befintligt designsystem och kompo
 ## 9. Flera AI-kollegor – ansvarstrappa (2026-12-18)
 
 ChatGPT är utsedd huvud-AI/teknisk utvecklingspartner; Robert förblir projektägare och godkänner åtgärder. Claude, Mistral och andra modeller är inaktiva kandidater. Se [ansvarstrappan och provmodellen](PROJECT_MANAGER_AI_RESPONSIBILITY.md). Gradvis kvalificering får inte ersätta befintliga ägargrindar, identitetskontroller, källrättigheter eller rollbeslut. Ingen extern AI-aktivering, datadelning, kostnad eller faktisk behörighetsändring godkänns i denna policy.
+
+## 9. Kontinuitet när huvud-AI är otillgänglig
+
+ChatGPT förblir huvud-AI. Robert kan välja en tillfällig extern rådgivare för ett exakt godkänt uppdrag, även vid ChatGPT:s användnings-/kreditgräns. Följ [leverantörsoberoende startguide](PROJECT_MANAGER_AI_CONTINUITY.md), konsultpolicy och befintliga ägar-/PR-/säkerhetsgränser. En separat granskare kan kontrollera utkast utan ChatGPT; utebliven granskning ger inte verifierad status. Ingen behörighetsökning, automatisk delegation eller ny operativ integration följer av detta.

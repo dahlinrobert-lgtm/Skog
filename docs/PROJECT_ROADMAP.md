@@ -241,3 +241,7 @@ Rollerna ska i första hand återanvända projektets befintliga agent-/projektle
 
 Ingen scraping, extern kontakt, publicering, annonsbudget, CRM-integration, prissättning eller autonom kommunikation aktiveras av att fasen dokumenteras. Se [AI_BUSINESS_GROWTH_PLAN.md](AI_BUSINESS_GROWTH_PLAN.md) och backloggpost PM-032.
 
+
+## 2026-12-18 – AI-konsultkontinuitet
+
+[Manuell startguide/beställningsmall](PROJECT_MANAGER_AI_CONTINUITY.md) införs som dokumenterat förslag för tillfälliga uppdrag även utan tillgänglig ChatGPT-session. Nästa: verifiera dokumentations-PR och, efter separat ägarval av leverantör/villkor/budget, prova ett avgränsat syntetiskt manuellt rådgivningsfall. Därefter separat offline mockadapter för eventuell oberoende API-reserv med budget/usage/authority/replay. Ingen verklig aktivering, ny permissions eller ersättning av befintligt project-manager-flöde.
