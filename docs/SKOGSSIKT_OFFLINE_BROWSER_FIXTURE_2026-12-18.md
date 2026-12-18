@@ -547,6 +547,9 @@ Först vid verifierad 12/12 lokal testsvit och vidare custody/runtime-bedömning
 
 Använd privata Windowsdatorn, gärna offline. Endast metadata och tre explicit avgränsade gpgconf list-kommandon; ingen agent körs avsiktligt. [GnuPG gpgconf-dokumentation](https://www.gnupg.org/documentation/manuals/gnupg/Invoking-gpgconf.html). Ny tom katalog bevaras, inga tidigare filer rörs. Återrapportera endast JSON eller STOP-text, inte osanerade paths. Ej Windows-körverifierad. `not_observed_at_expected_sibling_path` betyder inte att binären saknas överallt.
 
+
+**D1-revision efter #1711:** [#1711](https://github.com/dahlinrobert-lgtm/Skog/pull/1711) mergad `c6986c5fff6d1a2174c4391ffc85659504a1d600`; [PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50336631769) och [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50337000519) workflow success. Ägaren körde D1 och stoppade vid tilldelning `$Home = ...` med PowerShell `VariableNotWritable` (HOME är skrivskyddad och variabelnamn är skiftlägesokänsliga). Inget slutligt JSON; binärmetadata i minnet är inte rapporterad. Stopp före skapande av inventory-home, före samtliga gpgconf list-kommandon; ingen agentstart/keygen/Google GET i den visade körningen. D1-revision: ersätt samtliga 7 `$Home`-referenser med `$InventoryHome`, ny exklusiv katalog `AgentInventory-v2` (inga tidigare kataloger rörs). Statisk reverseringskontroll: exakt ursprungskod efter återställning av endast namn och katalogversion. Hashpin, kommandon, output, scope och övriga grindar oförändrade. PowerShell-runtime saknas i aktuell exekveringsmiljö; Windows-körning fortfarande ej verifierad. Nästa: D1 korrigerad, returnera JSON eller STOP-text, ingen agentstart eller retry av C2. HOLD: 0/3 Google GET, 0/8 browserfall.
+
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
@@ -576,11 +579,11 @@ Använd privata Windowsdatorn, gärna offline. Endast metadata och tre explicit 
             file_version = $Item.VersionInfo.FileVersion
         }
     }
-    $Home = Join-Path $Root 'AgentInventory-v1'
-    if (Test-Path -LiteralPath $Home) { throw 'Inventory home already exists; stop' }
-    if ($Home -notmatch '^[A-Za-z]:\\' -or ($Home.Substring(3) -match '[:*?<>|"]')) { throw 'Unexpected home path; stop' }
-    $Arg = '/' + $Home.Substring(0,1).ToLowerInvariant() + '/' + $Home.Substring(3).Replace('\','/')
-    New-Item -ItemType Directory -Path $Home | Out-Null
+    $InventoryHome = Join-Path $Root 'AgentInventory-v2'
+    if (Test-Path -LiteralPath $InventoryHome) { throw 'Inventory home already exists; stop' }
+    if ($InventoryHome -notmatch '^[A-Za-z]:\\' -or ($InventoryHome.Substring(3) -match '[:*?<>|"]')) { throw 'Unexpected home path; stop' }
+    $Arg = '/' + $InventoryHome.Substring(0,1).ToLowerInvariant() + '/' + $InventoryHome.Substring(3).Replace('\','/')
+    New-Item -ItemType Directory -Path $InventoryHome | Out-Null
     $SavePath = $env:PATH
     try {
         $env:PATH = "$GitBin;$env:SystemRoot\System32;$env:SystemRoot"
