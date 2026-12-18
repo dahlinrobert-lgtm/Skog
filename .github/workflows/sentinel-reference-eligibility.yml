@@ -57,6 +57,8 @@ on:
       - 'tests/test_sentinel_reference_boundary_2025.py'
       - 'scripts/sentinel_reference_boundary_year_plan.py'
       - 'tests/test_sentinel_reference_boundary_year_plan.py'
+      - 'scripts/sentinel_reference_scb_gml_byte_gate.py'
+      - 'tests/test_sentinel_reference_scb_gml_byte_gate.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
