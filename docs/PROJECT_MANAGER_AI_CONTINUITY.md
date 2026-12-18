@@ -4,7 +4,7 @@ Robert är projektägare; ChatGPT är fortsatt huvud-AI/projektledare. När Chat
 
 ## Gemensam ingång direkt i GitHub
 
-Börja med [AGENTS.md](../AGENTS.md) i repots rot. [CLAUDE.md](../CLAUDE.md) och [GEMINI.md](../GEMINI.md) importerar samma korta fil via `@./AGENTS.md` i kompatibla kodverktyg (se [Claude Code-dokumentation](https://code.claude.com/docs/en/memory), [Gemini CLI-dokumentation](https://geminicli.com/docs/cli/gemini-md/)). Codex känner igen AGENTS.md enligt [OpenAI-dokumentation](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex). Ingen automatisk import av stora status-/historikfiler eller externa URL:er. Faktisk inläsning är ännu inte testad i externa AI-klienter. Vanliga webbchattar kan kräva att Robert ber modellen läsa länken eller lämnar klarerat utdrag; inget tekniskt åtkomstskydd eller mandat genom Markdown.
+Börja med [AGENTS.md](../AGENTS.md) i repots rot. [CLAUDE.md](../CLAUDE.md) och [GEMINI.md](../GEMINI.md) importerar samma korta fil via `@./AGENTS.md` i kompatibla kodverktyg (se [Claude Code-dokumentation](https://code.claude.com/docs/en/memory), [Gemini CLI-dokumentation](https://geminicli.com/docs/cli/gemini-md/)). Codex känner igen AGENTS.md enligt [OpenAI-dokumentation](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex). Ingen automatisk import av stora status-/historikfiler eller externa URL:er. Ägarens första rapporterade Mistral-orientering återges i [AI-CONSULT-001](PROJECT_MANAGER_AI_PILOT_001.md); innehållet stämmer med startfilen men faktisk extern läsning/identitet är inte oberoende verifierad. Claude/Gemini-klientinläsning ej provad. Vanliga webbchattar kan kräva att Robert ber modellen läsa länken eller lämnar klarerat utdrag; inget tekniskt åtkomstskydd eller mandat genom Markdown.
 
 Efter merge kan Robert normalt börja med den korta instruktionen: ”Läs https://github.com/dahlinrobert-lgtm/Skog/blob/main/AGENTS.md som startfil. Bekräfta vilka instruktioner du faktiskt kunnat läsa och invänta mitt specifika uppdrag.” Hela tidigare prompten finns kvar nedan som reserv. Åtkomst till AGENTS.md godkänner inte läsning av andra filer; använd specificerad klarering och uppdragsmall.
 
@@ -98,3 +98,7 @@ Föreslagen ordning: manuell reservrutin först, därefter provider-neutral loka
 ## Status och arkitekturpassning
 
 Tillägg till [projektledarregler](PROJECT_MANAGER_RULES.md), [ansvarstrappa](PROJECT_MANAGER_AI_RESPONSIBILITY.md) och [konsultmandat](PROJECT_MANAGER_AI_CONSULTANT.md). GitHub main och befintliga PR-/handover-/backloggflöden är auktoritativa; mallen är ett arbetsunderlag, inte en ny sanningskälla eller auktorisationsmotor. Ingen ny kod, drift, schemaläggning, permissions, datasamling, kund- eller F03-ändring. Ingen extern AI aktiverad. Första verkliga manuella försöket kräver Roberts separata val av tjänst, klarerad uppgift, villkor och budget.
+
+## Första konsultexperimentet
+
+[AI-CONSULT-001](PROJECT_MANAGER_AI_PILOT_001.md) är den första avgränsade syntetiska manuella beställningen med förregistrerade granskningskriterier. Kopiera endast beställningen efter eget godkännande; ingen direkt modellkontakt eller permanent kvalificering.

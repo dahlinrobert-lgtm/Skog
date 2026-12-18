@@ -245,3 +245,7 @@ Ingen scraping, extern kontakt, publicering, annonsbudget, CRM-integration, pris
 ## 2026-12-18 – AI-konsultkontinuitet
 
 [Manuell startguide/beställningsmall](PROJECT_MANAGER_AI_CONTINUITY.md) införs som dokumenterat förslag för tillfälliga uppdrag även utan tillgänglig ChatGPT-session. Nästa: verifiera dokumentations-PR och, efter separat ägarval av leverantör/villkor/budget, prova ett avgränsat syntetiskt manuellt rådgivningsfall. Därefter separat offline mockadapter för eventuell oberoende API-reserv med budget/usage/authority/replay. Ingen verklig aktivering, ny permissions eller ersättning av befintligt project-manager-flöde.
+
+### 2026-12-18 – första manuella AI-konsultpilot
+
+Root AGENTS/CLAUDE/GEMINI mergade (#1767). [AI-CONSULT-001](PROJECT_MANAGER_AI_PILOT_001.md): ägarens rapporterade Mistral Flash-orientering preliminärt positiv; avgränsad syntetisk snapshot-granskning och granskningsnyckel staged. Invänta ägarens godkända manuella beställning och kompletta svar, granska oberoende innan eventuell nästa uppgift. Sedan separat provider-neutral offline mockadapter; ingen verklig modellintegration, behörighet eller kvalificeringskredit.
