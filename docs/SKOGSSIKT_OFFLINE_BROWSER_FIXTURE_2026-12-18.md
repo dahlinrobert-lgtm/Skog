@@ -211,6 +211,8 @@ På privat dator med tillåten direkt HTTPS till GitHub. Använd redan observera
 
 ### Steg B – lokalt syntetiskt GPG-test utan Google-anrop
 
+**Historisk instruktion, ersatt av Steg B2 nedan efter konstaterat native quoting-fel. Kör inte detta block igen.**
+
 Först efter Steg A ger båda SHA OK: koppla från nätverket tillfälligt om det kan göras på din privata dator utan att påverka annat arbete; kör inte detta i företagets miljö. Kontrollera lokala kataloger inga omdirigeringar. Inga nätverksanrop avsedda; manuell frånkoppling är extra skydd, inte verifierad OS-isolering av oss. Återhashar alla tre exekverbara filer och båda scripts; Python 3.12 isolerat läge -I -B, explicit GPG-resolverkontroll, ny tempkatalog, PATH och temporära variabler återställs. Ingen skip tillåts. Testet skapar egna syntetiska GPG-nycklar i temporära hem, städar isolerad agent, läser inte verklig Google-metadata eller F03-custody; utför ingen installation. Om Windows-socket/städning eller annan kontroll fallerar, STOP, ingen ändring av skydd eller rerun. Rapportera testoutput, gärna enbart nödvändig feltext utan privata sökvägar. Återanslut normalt nät först efter avslutad testkörning. Instruktion ej faktisk Windows-körverifierad här.
 
 ```powershell
@@ -265,3 +267,68 @@ raise SystemExit(0 if result.testsRun == 9 and not result.skipped and result.was
 ```
 
 Resultat 9/9 utan skip krävs för nästa bedömning. Om godkänt: granska curl runtimeversion/leveransförutsättningar och ägarens tillåtna direkta HTTPS för tidigare godkänd Google metadata-only capture, högst tre GET, inte .deb. Ingen synk, faktiska signerade Google-nycklar/metadata ännu ej verifierade. 0/3 Google GET, 0/8 browserfall, HOLD.
+
+
+## Efter merge av #1699 – script-custody godkänd, fel i PowerShell-anropsmetod (2026-12-18)
+
+- [#1699](https://github.com/dahlinrobert-lgtm/Skog/pull/1699) mergad `be638f5035dc1db732b5c55d68fde87ddc736f78`. [PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50329821894) job 155254236126 och [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50330062194) job 155255064279: råloggar 122/122 Node, 3/3 boundary, 9/9 metadata utan skip, verkligt syntetiskt GPG-signatur-/manipulationsprov OK.
+- Ägaren rapporterade Steg A `chrome_metadata.py SHA256 OK` och `test_chrome_metadata.py SHA256 OK`, två fixerade GitHub GET och noll Google-anrop. Agenten har inte läst de lokala bytesen. Steg B passerade preconditions fram till Python-anropet, men `File "<string>", line 6`, `raise SystemExit(Unexpected`, `SyntaxError: '(' was never closed` och stop-meddelande. Det är ett parserfel innan scriptet exekveras, inte fel i testsvit/GPG/metadata. 0/9 lokala tester körda. Nätfrånkoppling ej verifierad av agenten. Bevara första katalogen SyntheticTemp och repo-scripten, ingen överskrivning/omnedladdning.
+- Sannolik orsak är legacy native argumentparsing i Windows PowerShell när en fler-radig Python-kod med inbäddade citattecken skickas som `-c`. [Microsoft officiell dokumentation om native parsing](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing) beskriver skillnaden mot PowerShell 7.3; [Python 3.12 kommandoradsdokumentation](https://docs.python.org/3.12/using/cmdline.html) anger att `-` läser kod från stdin. Ändra inte testlogiken, använd inte execution-policy-bypass, installera inte PowerShell/Python/GPG, och ändra inte globalt PATH.
+- Korrigering: samma ASCII-kod skickas via pipe till Python stdin, enbart två vanliga sökvägsargument efter `-`, isolerat -I -B. Ny separat tempkatalog SyntheticTemp-stdin-v2 för det korrigerade provet. Linux-kontroll av exakt Python stdin-harness med mockad gpg-sökväg och testsvit i kataloger med mellanslag: 4/4 kontrollfall (nio pass exit0, nio inklusive skip exit2, åtta pass exit2, avvikande resolver exit1). Inte actual PowerShell/Windows eller lokalt GPG-signaturbevis. Inga nya repo-codeändringar, datahämtningar eller programvaruinstallationer. HOLD.
+
+### Steg B2 – korrigerat lokalt syntetiskt test via stdin
+
+Kör endast en gång på privat dator med samma förutsättningar som tidigare Steg B, nät frånkopplat om möjligt utan att störa annat arbete. Ingen ny Steg A-download. Alla fem filhashar återkontrolleras, inga skip tillåtna, befintlig tidigare scratch lämnas orörd. Testet använder ny scratch och ingen Google-request. Vid fel, stanna och återge resultat; kör inte om automatiskt eller sänk skydd. Instruktionen är inte körverifierad i Windows här.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Root = Join-Path $env:LOCALAPPDATA 'Skogssikt\ChromeMetadataSynthetic-20261218'
+    $GitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+    $Gpg = Join-Path $GitBin 'gpg.exe'
+    $Gpgconf = Join-Path $GitBin 'gpgconf.exe'
+    $Python = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+    $Pins = [ordered]@{}
+    $Pins[$Gpg] = '14953ed8b4549020e185c0f7ab600bb9d0384457ea74da9d574e8d31139aff4f'
+    $Pins[$Gpgconf] = '5432e0f3363e7f2ba5c6322ab0888c901381f8c8e46cfa12fa7a50d8768d08ad'
+    $Pins[$Python] = '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+    $Pins[(Join-Path $Root 'chrome_metadata.py')] = 'cc979be27911a8fb39346152b57da1a2ade44e3a0d998ae67371e42b17d51892'
+    $Pins[(Join-Path $Root 'test_chrome_metadata.py')] = 'bbf1ceb3dbb44cb19f2dc0866ae50692d5e816c105ffb6bebed10c8cb6f1b15f'
+    foreach ($File in $Pins.Keys) {
+        $Item = Get-Item -LiteralPath $File
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected file type; stop' }
+        if ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Pins[$File]) { throw 'Identity changed; stop' }
+    }
+    if ($env:SKOGSSIKT_TEST_SKIP_GPG_AGENT -eq '1') { throw 'Skip flag prohibits test; stop' }
+    $Scratch = Join-Path $Root 'SyntheticTemp-stdin-v2'
+    if (Test-Path -LiteralPath $Scratch) { throw 'Scratch already exists; stop' }
+    New-Item -ItemType Directory -Path $Scratch | Out-Null
+    $SavePath = $env:PATH; $SaveTemp = $env:TEMP; $SaveTmp = $env:TMP; $SaveTmpDir = $env:TMPDIR
+    $Code = @'
+import pathlib, shutil, sys, unittest
+root = pathlib.Path(sys.argv[1]).resolve()
+expected = pathlib.Path(sys.argv[2]).resolve()
+actual = shutil.which("gpg")
+if not actual or not pathlib.Path(actual).samefile(expected):
+    raise SystemExit("Unexpected GPG resolution; stop")
+sys.path.insert(0, str(root))
+suite = unittest.defaultTestLoader.discover(str(root), pattern="test_chrome_metadata.py")
+result = unittest.TextTestRunner(verbosity=2).run(suite)
+print(f"tests={result.testsRun} skipped={len(result.skipped)} success={result.wasSuccessful()}")
+raise SystemExit(0 if result.testsRun == 9 and not result.skipped and result.wasSuccessful() else 2)
+'@
+    Push-Location -LiteralPath $Root
+    try {
+        $env:PATH = "$GitBin;$env:SystemRoot\System32;$env:SystemRoot"
+        $env:TEMP = $Scratch; $env:TMP = $Scratch; $env:TMPDIR = $Scratch
+        $Code | & $Python -I -B - $Root $Gpg
+        if ($LASTEXITCODE -ne 0) { throw 'Synthetic test not approved; stop' }
+    } finally {
+        $env:PATH = $SavePath; $env:TEMP = $SaveTemp; $env:TMP = $SaveTmp; $env:TMPDIR = $SaveTmpDir
+        Pop-Location
+    }
+    Write-Output 'Synthetic test complete; decision HOLD; zero Google requests.'
+}
+```
+
+Skicka slutraden `tests=9 skipped=0 success=True` samt testoutput eller feltext. Återanslut normalt nät först efter avslutad körning. De tidigare 9/9 CI-testerna är fortfarande verifierade; den lokala Windows-verifieringen är ännu inte utförd. Efter 9/9 lokalt behöver vi granska metadata-captureförutsättningar (ingen .deb/browserinstallation). 0/3 Google GET, 0/8 browserfall.
