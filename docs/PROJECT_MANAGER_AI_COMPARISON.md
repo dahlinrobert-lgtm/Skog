@@ -27,3 +27,7 @@ En jämförelse kräver **alla** fall godkända i båda rundorna och status owne
 Återanvänder [kvalificeringsrunda](PROJECT_MANAGER_AI_QUALIFICATION.md), [evidensformat](PROJECT_MANAGER_AI_EVIDENCE.md) och det befintliga projektledartestworkflowet med oförändrade permissions. Ny isolerad jämförelsemodul behövs för att bedöma två separata rundor utan att mutera ansvarspolicyn. Ingen ny operativ sanningskälla.
 
 Nästa: verifiera ny PR-CI; bygg syntetisk uppdragsfördelnings-/kostnadsgrind med per-uppdrag budgetreservation, oberoende granskningskrav och hold vid bristande jämförbarhet. Ingen verklig modellaktivering före separat ägarbeslut om modellversion, scope, data, credential/API, budget, privata fall och autentiserad attest/custody.
+
+## Syntetisk uppdrags- och budgetgrind (2026-12-18)
+
+Se [uppdragsfördelning och reservation](PROJECT_MANAGER_AI_ROUTING.md). Den återanvänder jämförelsen och ansvarspolicyn men kräver separat syntetisk ägarattest, godkänd dataklass, oberoende granskning och budget. Ingen faktisk uppgift startas.
