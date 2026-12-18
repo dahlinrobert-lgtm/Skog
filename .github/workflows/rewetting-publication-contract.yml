@@ -29,6 +29,7 @@ on:
       - "tests/test_rewetting_pilot_azure_policy_followup.py"
       - "tests/test_rewetting_pilot_azure_role_followup.py"
       - "tests/test_rewetting_pilot_azure_scope_followup.py"
+      - "tests/test_rewetting_pilot_azure_scope_role_followup.py"
       - "scripts/rewetting_pilot_identity_rehearsal.py"
       - "tests/test_rewetting_pilot_identity_rehearsal.py"
       - "scripts/rewetting_pilot_integrated_rehearsal.py"
