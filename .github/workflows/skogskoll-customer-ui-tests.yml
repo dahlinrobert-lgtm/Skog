@@ -54,3 +54,6 @@ jobs:
 
       - name: Check synthetic F1R Authenticode evidence policy (no native calls)
         run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_authenticode_policy.py -v
+
+      - name: Check F1R retained file evidence fixture (no Windows native calls)
+        run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_authenticode_file_evidence.py -v
