@@ -35,6 +35,10 @@ Testat lokalt Python 3.12.16: 38/38 Azure-fixturetester; hela offline-sviten 421
 3. Separat kandidat- och effektivitetsbedömning (RBAC/ABAC, grupp/PIM, deny, nyckel/SAS, recovery/restore, admin-domän och retention/kostnad). Först uttryckligt ägarbeslut om kandidat och eventuell provisioning; ingen förändring eller retention lock i detta steg.
 4. Gemensam broker-boundary med F03 för separat PM-027 scope förutsätter verifierad F03-auth/clock samt skyddad auktoritativ engångsstate. F03 publisher-wait kvarstår oförändrat; ingen kontakt från verifier. Inget verkligt source-call, unhold, dispatch eller publicering. Övrig adaptermappning kan fortgå separat.
 
+## Post-merge verifiering – 2026-12-18
+
+[#1700](https://github.com/dahlinrobert-lgtm/Skog/pull/1700) mergad `c8c9964fc938a236d4bd350ba7fa0fe9f08e7aad`. [Offline CI #33](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50330506940) på PR-head `811faafdcec8b1f54b6b81f60addf6a3a9517a72`: rålogg job 155256591818, 421/421 OK, 21.380 s, samtliga sju nya testfall OK. Snapshot #1686 och customer UI #2367 success. Main och pinnad scriptcommit återlästa via GitHub: byteidentiska (blob `65e92ad389fc1809a54a97be14955ee2a4607cc2`, 33406 byte, lokal SHA-256 `46988440e3f09e8b1669b2e979d3f65b444879b86753f6fb7f90d02be74c6708`). Ägaren har bett fortsätta; merge/CI/filgrind passerad, owner-run nedan är nästa steg endast genom ägarens avsiktliga engångskörning i redan autentiserad privat prenumeration. Ingen Azure-körning eller effektiv behörighet verifierad i sessionen. Väntar på sanerad JSON eller stopp; ingen automatisk retry.
+
 ## Villkorad runbook – kör inte före godkänd main/CI och separat godkännande
 
 Befintlig privat AzureCloud-prenumeration, befintlig autentiserad Cloud Shell; ingen ny login/katalog/installation. Avbryt vid mismatch, fel eller ändrad shape; inga upprepningar utan nytt beslut. Exakt script-commit `7e340f1d61d87d1194e13fe3e1e82b75b2792a86`, 33406 byte, SHA-256 `46988440e3f09e8b1669b2e979d3f65b444879b86753f6fb7f90d02be74c6708`. Shellens yttre account show tillkommer utöver skriptets max tio invokationer.
