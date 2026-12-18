@@ -58,7 +58,7 @@ def _copy(archive, member, out):
     return copied, checksum, digest.hexdigest()
 
 
-def review(path, *, confirmed=False):
+def _review(path, *, confirmed=False, inspect=None):
     if confirmed is not True:
         raise Error("confirmation_required")
     path = Path(path)
@@ -108,6 +108,8 @@ def review(path, *, confirmed=False):
                     print('{"status":"local_progress","phase":"readonly_metadata_schema"}', flush=True)
                     census = schema._schema(out, check.read(100))
                     _scope(census)
+                    if inspect is not None:
+                        census.update(inspect(out, census, copied, checksum, expected))
                     local._check_stable(check, out, identity)
                     if local._digest(check, copied) != expected:
                         raise Error("temporary_copy_hash_mismatch")
@@ -129,6 +131,10 @@ def review(path, *, confirmed=False):
                 "actual_selection_verified": False, "actual_reference_verified": False,
                 "model_evaluation_authorized": False, "network_requests": 0,
                 "assets_requested": False, "azure_writes": 0, "customer_publication": False}
+
+
+def review(path, *, confirmed=False):
+    return _review(path, confirmed=confirmed)
 
 
 def main():
