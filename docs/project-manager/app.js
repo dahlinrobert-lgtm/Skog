@@ -47,7 +47,7 @@
     const notice = byId("data-notice");
     notice.className = "notice bad";
     notice.textContent = message;
-    ["work-list", "priority-backlog-list", "runs-list", "scheduled-runs-list", "recovered-runs-list", "failed-runs-list", "projects-list", "source-list"].forEach((id) => empty(id, "Ingen verifierad live-data tillgänglig."));
+    ["work-list", "priority-backlog-list", "runs-list", "scheduled-runs-list", "recovered-runs-list", "failed-runs-list", "projects-list", "source-list", "source-evidence-list"].forEach((id) => empty(id, "Ingen verifierad live-data tillgänglig."));
   };
   // Keep the snapshot contract unchanged, including old (long) task fields.
   const backlogExcerpt = (value, limit) => {
@@ -169,6 +169,94 @@
       }
     }
   };
+  const renderSourceEvidence = (data, partial, stale) => {
+    const summary = byId("source-evidence-summary");
+    const list = byId("source-evidence-list");
+    list.replaceChildren();
+    const hold = () => {
+      summary.textContent = "Okänd eller partiell snapshot-evidens – ingen verifierad täckningssiffra.";
+      empty("source-evidence-list", "Ingen verifierad källrapport tillgänglig.");
+    };
+    const registry = data?.source_registry;
+    const project = Array.isArray(data?.projects) ? data.projects.filter(p => p?.repository === "dahlinrobert-lgtm/Skog") : [];
+    const evidence = project.length === 1 ? project[0].source_snapshot_evidence : null;
+    const labels = {fresh: "Aktuell vid observation", stale: "Föråldrad vid observation", unknown: "Okänd", not_scheduled: "Ej schemalagd"};
+    const object = (o) => o !== null && typeof o === "object" && !Array.isArray(o);
+    const id = (r) => typeof r?.source_id === "string" && r.source_id.length > 0;
+    if (partial || registry?.status !== "success" || !Array.isArray(registry.sources) ||
+        registry.expected_sources !== registry.sources.length || !registry.sources.length ||
+        registry.source_repository !== "dahlinrobert-lgtm/Skog" || registry.source_ref !== "main" ||
+        evidence?.status !== "success" || evidence.schema_version !== 1 || evidence.tree_truncated !== false ||
+        evidence.source_repository !== registry.source_repository || evidence.source_ref !== "main" ||
+        evidence.security?.read_only !== true || evidence.security?.source_feature_data_downloaded !== false ||
+        evidence.security?.source_repository_writes !== false || !Array.isArray(evidence.sources) ||
+        !registry.sources.every(id) || !evidence.sources.every(id)) return hold();
+    const registered = new Map(registry.sources.map(r => [r.source_id, r]));
+    const rows = new Map(evidence.sources.map(r => [r.source_id, r]));
+    if (registered.size !== registry.sources.length || rows.size !== evidence.sources.length ||
+        rows.size !== registered.size || [...registered.keys()].some(k => !rows.has(k))) return hold();
+    const validRow = (r) => {
+      if (typeof r.adapter_configured !== "boolean" || r.cadence !== registered.get(r.source_id)?.cadence ||
+          !object(r.freshness) || r.freshness.cadence !== r.cadence || !Object.hasOwn(labels, r.freshness.status) ||
+          !object(r.latest_complete_snapshot) || !object(r.latest_attempt) || !object(r.snapshot_inventory) ||
+          typeof r.latest_complete_snapshot.status !== "string" || typeof r.latest_attempt.status !== "string") return false;
+      if (!r.adapter_configured && (r.latest_complete_snapshot.status !== "unknown" ||
+          r.latest_attempt.status !== "unknown" || r.snapshot_inventory.count !== null ||
+          !["unknown", "not_scheduled"].includes(r.freshness.status))) return false;
+      if (["fresh", "stale"].includes(r.freshness.status) &&
+          (["unknown", "partial", "failed"].includes(r.latest_complete_snapshot.status) ||
+           typeof r.freshness.observed_at_utc !== "string" ||
+           !Number.isFinite(Date.parse(r.freshness.observed_at_utc)) ||
+           !Number.isFinite(r.freshness.age_hours) || r.freshness.age_hours < 0 ||
+           !Number.isFinite(r.freshness.stale_after_hours) || r.freshness.stale_after_hours <= 0 ||
+           (r.freshness.status === "fresh" && r.freshness.age_hours > r.freshness.stale_after_hours))) return false;
+      return true;
+    };
+    if (![...rows.values()].every(validRow)) return hold();
+    const adapted = [...rows.values()].filter(r => r.adapter_configured).length;
+    const c = evidence.coverage;
+    if (!object(c) || c.registered_sources !== rows.size || c.sources_with_adapter_evidence !== adapted ||
+        c.sources_without_adapter_evidence !== rows.size - adapted ||
+        c.status !== (adapted === rows.size ? "complete" : "adapter_coverage_incomplete")) return hold();
+    const counts = {fresh: 0, stale: 0, unknown: 0, not_scheduled: 0};
+    for (const r of rows.values()) counts[r.freshness.status]++;
+    summary.textContent = (stale ? "VARNING: äldre än 24 timmar – historisk observation. " : "") +
+      adapted + "/" + rows.size + " med adapterevidens · " + (rows.size - adapted) + " utan · " +
+      "Vid observation: " + counts.fresh + " aktuella, " + counts.stale + " föråldrade, " +
+      counts.unknown + " okända, " + counts.not_scheduled + " ej schemalagda. Adapterevidens är inte källfullständighet.";
+    const value = (v) => typeof v === "string" && v ? v : "okänt";
+    const count = (v) => Number.isSafeInteger(v) && v >= 0 ? String(v) : "okänt";
+    for (const [sourceId, source] of registered) {
+      const row = rows.get(sourceId), snap = row.latest_complete_snapshot, attempt = row.latest_attempt;
+      const item = make("details", "item");
+      item.appendChild(make("summary", "", (source.name || sourceId) + " · " + labels[row.freshness.status]));
+      item.appendChild(make("div", "meta", sourceId + " · Kadens: " + value(row.cadence) +
+        " · Adapter: " + (row.adapter_configured ? "ja" : "nej")));
+      item.appendChild(make("div", "meta", "Senaste kompletta snapshot: " + value(snap.status) +
+        " · Observation: " + formatDate(snap.observed_at_utc || snap.captured_at_utc) +
+        " · Poster: " + count(snap.records)));
+      item.appendChild(make("div", "meta", "Senaste försök: " + value(attempt.status) +
+        " / " + value(attempt.conclusion) + " · " + formatDate(attempt.created_at)));
+      const run = safeGitHubUrl(attempt.url);
+      if (run && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/actions\/runs\/\d+$/.test(run)) addLink(item, run, "Körningsevidens");
+      const scope = object(row.scope) ? row.scope.type : row.scope;
+      item.appendChild(make("div", "meta", "Omfattning: " + value(scope) +
+        " · Inventerade arkiv: " + count(row.snapshot_inventory.count)));
+      if (typeof row.freshness.reason === "string") item.appendChild(make("div", "meta", row.freshness.reason));
+      if (typeof snap.reason === "string") item.appendChild(make("div", "meta", snap.reason));
+      if (Array.isArray(row.limitations)) for (const limit of row.limitations) {
+        if (typeof limit === "string") item.appendChild(make("div", "meta", limit));
+      }
+      if (sourceId === "skogsstyrelsen.harvest_notifications") {
+        const archive = row.national_archive?.freshness?.status;
+        const pilot = row.pilot_snapshot_freshness?.status;
+        item.appendChild(make("div", "meta", "Nationellt arkiv: " + (Object.hasOwn(labels, archive) ? labels[archive] : "Okänd") +
+          " · Gräsmyr-pilot: " + (Object.hasOwn(labels, pilot) ? labels[pilot] : "Okänd")));
+      }
+      list.appendChild(item);
+    }
+  };
+
   const render = (data, publication) => {
     if (!data || data.schema_version !== 1 || !Array.isArray(data.projects) ||
         !Number.isFinite(data.expected_repositories) || !Number.isFinite(data.successful_repositories)) {
@@ -331,6 +419,8 @@
         }
       });
     }
+
+    renderSourceEvidence(data, partial, stale);
 
     const projectsEl = byId("projects-list");
     projectsEl.replaceChildren();
