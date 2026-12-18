@@ -292,3 +292,83 @@ Next: if last LaserReport-code staging folder is the failed run on private Windo
     } | ConvertTo-Json -Compress
 }
 ```
+
+
+## 2026-12-18 – Local staged reader digest matches; private no-download retry prepared
+
+PR [#1786](https://github.com/dahlinrobert-lgtm/Skog/pull/1786) merged at `10dd782630d5a8fc7003e6161848b5638ccc379d`. Owner's local diagnostic completed: code_bytes=9493, SHA-256 `4f67525ffe9553108f3bdc6b2946c7d3e758fff028f1a5f9c7e7049fba28bb8b`, matches_expected=true. These match independently verified GitHub blob `bf1608fe06c4fbd251cdf213825e50a354f81aba`, still on main. The selected local staged file is reported matching; original stop's cause remains unknown, and identity of failed download over time is not proven. Do not weaken pins or infer a cause.
+
+Next: reuse the existing latest matching private staging directory only if owner confirms it is the one just diagnosed; recheck fixed-drive/no-reparse staging chain, exact 9493 bytes, SHA-256, local report availability/size, isolated Python 3.12 and inert preflight, then re-hash before explicit private review. No new download. [Updated runbook](SENTINEL_LOCAL_LASER_INVENTORY_REPORT_RUNBOOK_2026-12-18.md) formats five private entries as a local list instead of raw JSON; return only C1–C5 classification (possible tree-height backup / possible scan-date metadata / unrelated / unsure) or fixed stop reason without paths. Do not copy paths, recorded sizes, JSON or screenshots. No actual private review yet; diagnostic read code only, no report or original data access. PowerShell retry has not been run on Windows. Prior 321/321 CI unchanged; no implementation change. No source requests, hydration, package install, native/XML, AOI, Azure, real evaluation or publication authorized; all F03/F04/Norrbotten/Satmosaik, rights and custody holds unchanged.
+
+**Private Windows, no-download retry.** Run only if newest matching staging directory is the one just diagnosed and report already locally available. Read the five entries on your screen only. Return only C1–C5 classifications, or fixed stop reason without paths. No source-file opening.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
+    function Assert-DirectoryChain([string]$Path) {
+        for ($Depth = 0; $Depth -lt 24; $Depth++) {
+            $Dir = Get-Item -LiteralPath $Path -Force
+            if ($Dir -isnot [System.IO.DirectoryInfo] -or $Dir.PSIsContainer -ne $true -or
+                ($Dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+                throw 'Unexpected staging ancestor; stop'
+            }
+            if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Path)).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed staging ancestor; stop' }
+            if ($null -eq $Dir.Parent) { return }
+            $Path = $Dir.Parent.FullName
+        }
+        throw 'Staging directory depth limit; stop'
+    }
+    Assert-DirectoryChain $Parent
+    $Dirs = @(Get-ChildItem -LiteralPath $Parent -Directory -Filter 'LaserReport-code-*' |
+        Where-Object { $_.Name -match '^LaserReport-code-[0-9a-f]{32}$' } |
+        Sort-Object CreationTimeUtc -Descending | Select-Object -First 2)
+    if ($Dirs.Count -eq 0 -or ($Dirs.Count -gt 1 -and $Dirs[0].CreationTimeUtc -eq $Dirs[1].CreationTimeUtc)) {
+        throw 'Staging folder unavailable or ambiguous; stop'
+    }
+    Assert-DirectoryChain $Dirs[0].FullName
+    $Script = Join-Path $Dirs[0].FullName 'sentinel_reference_laser_inventory_report.py'
+    $File = Get-Item -LiteralPath $Script -Force
+    if ($File -isnot [System.IO.FileInfo] -or $File.Length -gt 65536 -or
+        ($File.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or
+        ([long]$File.Attributes -band 0x441000) -ne 0) {
+        throw 'Unexpected script metadata; stop'
+    }
+    $Hash = (Get-FileHash -LiteralPath $Script -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($File.Length -ne 9493 -or $Hash -ne '4f67525ffe9553108f3bdc6b2946c7d3e758fff028f1a5f9c7e7049fba28bb8b') { throw 'Code SHA-256 or length mismatch; stop' }
+
+    $OneDrive = $env:OneDriveConsumer
+    if ([string]::IsNullOrWhiteSpace($OneDrive)) { $OneDrive = Join-Path $env:USERPROFILE 'OneDrive' }
+    $Report = Join-Path $OneDrive 'Skogskoll\_inventory\local-storage-inventory-20261218T200002Z.json'
+    $ReportFile = Get-Item -LiteralPath $Report -Force
+    if ($ReportFile -isnot [System.IO.FileInfo] -or $ReportFile.Length -ne 7759816 -or
+        ([long]$ReportFile.Attributes -band 0x441000) -ne 0) { throw 'Report unavailable locally or length/type mismatch; stop' }
+    if ([System.IO.DriveInfo]::new($ReportFile.Directory.Root.FullName).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Report not on fixed local drive; stop' }
+    & py -3.12 -I -S -B -c "import sys; assert sys.version_info[:2] == (3,12)"
+    if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 required; stop' }
+    $Preflight = & py -3.12 -I -S -B $Script
+    $PreflightExit = $LASTEXITCODE
+    $Check = $Preflight | ConvertFrom-Json
+    if ($PreflightExit -ne 2 -or $Check.status -ne 'blocked' -or
+        $Check.reason -ne 'confirmation_required') { throw 'Unexpected inert preflight; stop' }
+    if ((Get-FileHash -LiteralPath $Script -Algorithm SHA256).Hash -ne '4f67525ffe9553108f3bdc6b2946c7d3e758fff028f1a5f9c7e7049fba28bb8b') { throw 'Code SHA-256 mismatch; stop' }
+
+    $PrivateJson = & py -3.12 -I -S -B $Script --confirm-private-laser-record-review-only $Report
+    if ($LASTEXITCODE -ne 0) { throw 'Private inventory review blocked; do not bypass' }
+    try { $Result = $PrivateJson | ConvertFrom-Json } catch { throw 'Private result invalid; stop' }
+    if ($Result.status -ne 'laser_private_record_review_complete' -or
+        $Result.referenced_files_opened -ne 0 -or $Result.network_requests -ne 0 -or
+        @($Result.private_local_only_do_not_share).Count -ne 5) { throw 'Unexpected private result; stop' }
+    Write-Host 'PRIVATE: read only on your screen. Do not copy paths, sizes, or screenshots.'
+    $Result.private_local_only_do_not_share | Format-List candidate,recorded_relative_path,recorded_size_bytes,lexical_categories
+}
+```
+
+
+## 2026-12-18 – Owner private review completed; existing laser scan metadata baseline identified
+
+PR [#1788](https://github.com/dahlinrobert-lgtm/Skog/pull/1788) encountered an AI_HANDOVER merge conflict when unrelated project-management documentation was appended to main. Replacement branch from current main preserves all existing main text plus the exact four append-only changes from #1788 and this evidence; no force-update, no deletion of previous branch. Owner reported successful no-download retry after hash/preflight/result guards; five private report entries displayed. Classification: C1–C3 unrelated Git reflog records, C4 pointer to possible scan-date metadata, C5 archived scan metadata candidate. No confirmed historical tree-height raster. No private local paths, private recorded sizes or raw local output carried into repository.
+
+Independently read existing public repo [laser metadata pointer](../data/skogsstyrelsen/laser_scan_metadata/latest.json) on main, blob `bd597a19de01c93c1bd5dc2bd2c37f8bbedc3ef7`. Matches the recorded C4/C5 filenames and established metadata baseline in [#673](https://github.com/dahlinrobert-lgtm/Skog/pull/673): 146,637 features, checked 2026-11-26, canonical content SHA-256 `53946c72a00f21ed7e638203e07898c41622478a00dc55e43eea4481146f95b9`, initial_baseline, no earlier snapshot. This is scan-area metadata, not tree-height raster or independent label. Filename match does not prove local file byte identity, physical presence, AOI acquisition dates or time coverage. No gzip contents fetched/opened this turn; no new source requests, local original bytes, imagery, actual selection or evaluation. Prior 321/321 reference CI, fixed 5+5, 2022–2025, 60/360 and all rights/custody/native/XML/F03/F04/Norrbotten/Satmosaik holds unchanged. 0/0 eligible real independent labels.
+
+Next: inventory-report/private review branch complete; avoid redundant downloading of already documented metadata. Identify historic tree-height/scan-date feasibility using separate approval to prepare the previously scoped exact two-root service metadata probe (not live execution), since no suitable tree-height archive was identified. Existing scan-area snapshot may be considered later for separately authorized bounded schema/date review; do not infer historical availability from the baseline. No further local candidate review required at present. Documentation-only; no new code/tests.
