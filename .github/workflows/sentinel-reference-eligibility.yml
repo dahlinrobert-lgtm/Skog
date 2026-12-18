@@ -50,6 +50,8 @@ on:
       - 'tests/test_sentinel_reference_completed_backup_candidate_root_types.py'
       - 'scripts/sentinel_reference_completed_backup_candidate_wkb.py'
       - 'tests/test_sentinel_reference_completed_backup_candidate_wkb.py'
+      - 'scripts/sentinel_reference_candidate_topology_contract.py'
+      - 'tests/test_sentinel_reference_candidate_topology_contract.py'
       - 'scripts/sentinel_window_plan.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
