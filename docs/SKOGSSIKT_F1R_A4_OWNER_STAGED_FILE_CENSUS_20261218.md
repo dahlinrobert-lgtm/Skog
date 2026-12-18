@@ -1,5 +1,7 @@
 # F1R-A4 — Existing staged source file census (R2, 2026-12-18)
 
+**SUPERSEDED (R3): do not run the historical commands below.** The previous four size/SHA-256 pins were calculated on bytes with an extra LF, not the actual Git blobs. See [R3 raw source restaging](SKOGSSIKT_F1R_A4_OWNER_RAW_SOURCE_RESTAGING_20261218.md) for the corrected pins and a separate, new directory. Preserve the old directory unchanged. No fixture execution authorized.
+
 Follow-up to [#1758](https://github.com/dahlinrobert-lgtm/Skog/pull/1758), merged `67ebbff0bf071e3e8632fc1849da364840163f09`. Customer UI workflow PR [50389686935](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50389686935) and main [50390112129](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50390112129) both completed successfully at run level.
 
 The new owner-provided terminal log is a repeat of R1, **not** a source-staging report. Parsed JSON: 17/17 observed chain directories valid/fixed/non-reparse; all 14 non-null raw parent objects omit PSIsContainer. This time `staging_directory_exists=true` (earlier false); zero network requests and external tools executed within the reported census. No staged file names, hashes, sizes or retrieval results were included. The subsequent pasted Markdown/prose produced shell errors; one Invoke-WebRequest binding error does not establish a successful download. The origin and completeness of the existing directory are unknown. Do not retry the download or remove the directory.
