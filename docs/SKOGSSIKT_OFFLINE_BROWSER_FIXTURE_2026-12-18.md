@@ -603,3 +603,114 @@ Använd privata Windowsdatorn, gärna offline. Endast metadata och tre explicit 
     } finally { $env:PATH = $SavePath }
 }
 ```
+
+## Efter D1-revision – agentinventering godkänd (2026-12-18)
+
+[#1714](https://github.com/dahlinrobert-lgtm/Skog/pull/1714) mergad `2a5c82c30309af739bb4b2256712591fe8a27177`; [PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50337406827) och [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50337762806) success. Ägarrapporterad D1 JSON: HOLD, scope_confirmed=true, agent_component_listed=true, home 87 tecken/socket 99 tecken, socket_under_inventory_home=true, agent_launch_requested=false, keygen_attempts=0, Google GET=0. Observerade sibling-binärer: gpg-agent.exe 407954 byte SHA256 8f8a83e31c64eeb174a825d5fe39b4758a8ba61c2a36d6191d85ae0be964cc62; gpg-connect-agent.exe 125566 byte SHA256 1d70c77ef7e339937125e4df0472b2ec548d2679e952ede6f29f7106462dbe1b; pinentry.exe 77952 byte SHA256 1d6fceb369446c339419f2eb9c44e6b86622a6fb5a56e2329856303ecb864338; alla file_version null. Hashar är observerade identiteter, inte oberoende leverantörsattest. Ingen agentfunktion bevisad. D2 föreslår ett enda lokalt syntetiskt keygen med ny kort katalog, exakt scoped socket och konservativ experimentgrind <=80 UTF8-byte (inte fastställd plattformsgräns), explicit hashpinnat agentprogram, oförändrad algoritm/loopback/ingen dirmngr. GnuPG [agent-program](https://gnupg.org/documentation/manuals/gnupg26/gpg.1.html). Två variabler ändras (kortare sökväg och explicit agentval), alltså ingen entydig kausal slutsats även om det lyckas. Timed 30s anrop, scopekontroll igen före endast scoped gpgconf kill; rc0 är inte oberoende bevis att agenten avslutats. Ingen generell kill, nätkontakt, riktig metadata eller installation. Ny katalog bevaras även vid fel och får inte återanvändas: kan innehålla endast disponibel syntetisk testnyckel; ingen nyckelmaterialrapportering. Python AST-parse verifierad; PowerShell/Windows-runtime ej tillgänglig här. Ägarens manuella körning är nästa steg. Efter D2 granska resultat, sedan separat C2-short-bedömning, ingen automatisk retry. HOLD 0/3 Google GET, 0/8 browserfall.
+
+### Steg D2 – kort isolerat syntetiskt agentprov
+
+Kör på privata Windowsdatorn, frånkopplad från nätet under provet om möjligt. Kör en gång, inte C2 samtidigt. Agentstart och en syntetisk nyckelgenerering är avsiktliga endast i ny `AG2`-katalog; inget globalt agentstopp eller konfigurationsändring. Vid STOP, dela endast JSON eller STOP-text utan privata paths, inga retries. Katalogen bevaras; ingen riktig privat nyckel får läggas där. Inga nya hämtningar behövs.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
+    $Root = Join-Path $Parent 'ChromeMetadataPathFix-20261218'
+    $GitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+    $Gpg = Join-Path $GitBin 'gpg.exe'
+    $Conf = Join-Path $GitBin 'gpgconf.exe'
+    $Agent = Join-Path $GitBin 'gpg-agent.exe'
+    $Python = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+    $ProbeDir = Join-Path $Parent 'AG2'
+    foreach ($Dir in @($env:LOCALAPPDATA, $Parent, $Root, $GitBin)) {
+        $Item = Get-Item -LiteralPath $Dir
+        if (-not $Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected directory type; stop' }
+        if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Dir)).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed drive; stop' }
+    }
+    $Pins = [ordered]@{}
+    $Pins[$Gpg] = '14953ed8b4549020e185c0f7ab600bb9d0384457ea74da9d574e8d31139aff4f'
+    $Pins[$Conf] = '5432e0f3363e7f2ba5c6322ab0888c901381f8c8e46cfa12fa7a50d8768d08ad'
+    $Pins[$Agent] = '8f8a83e31c64eeb174a825d5fe39b4758a8ba61c2a36d6191d85ae0be964cc62'
+    $Pins[(Join-Path $GitBin 'gpg-connect-agent.exe')] = '1d70c77ef7e339937125e4df0472b2ec548d2679e952ede6f29f7106462dbe1b'
+    $Pins[(Join-Path $GitBin 'pinentry.exe')] = '1d6fceb369446c339419f2eb9c44e6b86622a6fb5a56e2329856303ecb864338'
+    $Pins[$Python] = '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+    $Pins[(Join-Path $Root 'chrome_metadata.py')] = 'd3776dc1245f7a793310584773c5929395c2abe252662a4a795fdbdd7cb1b376'
+    foreach ($File in $Pins.Keys) {
+        $Item = Get-Item -LiteralPath $File
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected file type; stop' }
+        if ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Pins[$File]) { throw 'Identity changed; stop' }
+    }
+    if (Test-Path -LiteralPath $ProbeDir) { throw 'Probe directory already exists; stop' }
+    New-Item -ItemType Directory -Path $ProbeDir | Out-Null
+    $SavePath = $env:PATH
+    $Code = @'
+import json, pathlib, subprocess, sys
+root, gpg, conf, agent, home = map(pathlib.Path, sys.argv[1:])
+sys.path.insert(0, str(root))
+import chrome_metadata as m
+report = dict(decision="HOLD", google_requests=0, keygen_attempts=0,
+              scope_confirmed=False, cleanup_state="not_attempted",
+              keygen_returncode=None, stage="preflight")
+def scope():
+    arg = m.checked_home_arg(str(gpg), conf, home)
+    r = m.run([str(conf), "--homedir", arg, "--list-dirs", "agent-socket"])
+    socket = r.stdout.decode("utf-8", "strict").rstrip("\r\n")
+    m.require(r.returncode == 0 and socket == arg + "/S.gpg-agent",
+              "unexpected socket scope")
+    m.require(len(socket.encode("utf-8")) <= 80, "short socket budget exceeded")
+    return arg, socket
+def classes(data):
+    msg = (data or b"").decode("utf-8", "replace").lower()
+    return [label for label, fragment in (
+        ("missing_path", "no such file or directory"),
+        ("agent_unavailable", "no agent running"),
+        ("socket", "socket"), ("too_long", "too long"),
+        ("pinentry", "pinentry"), ("permission", "permission denied"),
+        ("agent_start", "failed to start"), ("ipc", "ipc"))
+        if fragment in msg] or ["unclassified"]
+try:
+    arg, socket = scope()
+    report.update(scope_confirmed=True, home_path_chars=len(arg),
+                  socket_path_utf8_bytes=len(socket.encode("utf-8")),
+                  stage="keygen")
+    cmd = m.gpg_base(str(gpg), home) + [
+        "--agent-program", m.gpg_file_arg(str(gpg), agent),
+        "--pinentry-mode", "loopback", "--passphrase", "",
+        "--quick-generate-key", "Synthetic metadata <synthetic@example.invalid>",
+        "ed25519", "sign", "1d"]
+    report["keygen_attempts"] = 1
+    try:
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True,
+                           timeout=30, check=False)
+        report["keygen_returncode"] = r.returncode
+        if r.returncode:
+            report["diagnostic_classes"] = classes(r.stderr)
+    except subprocess.TimeoutExpired as e:
+        report["keygen_timeout"] = True
+        report["diagnostic_classes"] = classes(e.stderr)
+    except OSError:
+        report["keygen_os_error"] = True
+    finally:
+        report["stage"] = "cleanup"
+        report["cleanup_state"] = "not_confirmed"
+        if scope() == (arg, socket):
+            r = m.run([str(conf), "--homedir", arg, "--kill", "gpg-agent"])
+            if r.returncode == 0:
+                report["cleanup_state"] = "scoped_kill_rc0"
+    report["stage"] = "finished"
+except (m.Hold, OSError, UnicodeError, ValueError):
+    report["stopped"] = True
+print(json.dumps(report, indent=2))
+raise SystemExit(0 if report["stage"] == "finished" and
+                 report["keygen_returncode"] == 0 and
+                 report["cleanup_state"] == "scoped_kill_rc0" else 2)
+'@
+    Push-Location -LiteralPath $Root
+    try {
+        $env:PATH = "$GitBin;$env:SystemRoot\System32;$env:SystemRoot"
+        $Code | & $Python -I -B - $Root $Gpg $Conf $Agent $ProbeDir
+        if ($LASTEXITCODE -ne 0) { throw 'D2 probe not approved; stop' }
+    } finally { $env:PATH = $SavePath; Pop-Location }
+}
+```
