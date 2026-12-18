@@ -108,3 +108,7 @@ Inventory #112 (3/3 projekt, 56 källor, 13 adapterrader, 43 utan) och publisher
 ## 2026-12-19 – evidensgranskning efter #1795
 
 [Delmålsevidens och liveacceptans](PM_MILESTONE_EVIDENCE_REVIEW_20261219.md): 43 tidigare unknown individuellt granskade, 6 saknar fortfarande tillräcklig evidens. #114/publisher #104 verifierar #1795:s 12 uppgifter/51 delmål, ägaren bekräftar inloggning och visuell huvudkontroll. Nästa: faktisk inventory/publicering efter denna statusrevision, kompletterande ägarverifiering av rapport/freshness och löpande polling/felgrind. Ingen käll-, schema-, Azure- eller auth-ändring.
+
+## Dashboard QoL 2026-12-19
+
+15 huvud- och sammanfattningsrutor kan minimeras separat via native details/summary; rubrik och diskret plus/minusikon syns även minimerad, alla öppna vid sidladdning. Inloggningsruta och datanotis förblir synliga enligt befintliga auth-grindar. Inga ändringar av snapshot-/auth-logik eller lagring av UI-preferenser. Struktur-/JS/DOM-test passerade; offline grafiskt Chromium-test blockerat av saknad binär. Efter merge: ägarens visuella klick-/tangentbordskontroll; första post-#1799 inventory och full polling/felacceptans återstår separat.
