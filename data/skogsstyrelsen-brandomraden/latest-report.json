@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-02T00:23:09.304821+00:00",
+  "observed_at": "2026-12-18T11:26:59.339495+00:00",
   "source": "https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaBrand/MapServer/0",
   "layer_name": "Ungefarligt_brandomrade",
   "expected_feature_count": 1751,
@@ -25,8 +25,8 @@
     "NULL": 325
   },
   "new_features": 0,
-  "changed_features": 0,
+  "changed_features": 48,
   "removed_features": 0,
   "baseline_created": false,
-  "history_events_written": 0
+  "history_events_written": 48
 }
