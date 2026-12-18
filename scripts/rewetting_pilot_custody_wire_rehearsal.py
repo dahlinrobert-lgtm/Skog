@@ -110,7 +110,7 @@ def _remaining(deadline):
     return left
 
 
-def _read_frame(fd, deadline):
+def _read_frame(fd, deadline, *, max_bytes=MAX_WIRE_BYTES):
     """Nonblocking read; one deadline across header, body and mandatory EOF."""
     os.set_blocking(fd, False)
     with selectors.DefaultSelector() as sel:
@@ -138,7 +138,7 @@ def _read_frame(fd, deadline):
             return bytes(data)
 
         n = int.from_bytes(exact(HEADER_BYTES), 'big')
-        require(0 < n <= MAX_WIRE_BYTES, 'wire_size')
+        require(0 < n <= max_bytes <= MAX_WIRE_BYTES, 'wire_size')
         raw = exact(n)
         require(read_some(1) == b'', 'wire_extra_bytes')
         return raw
