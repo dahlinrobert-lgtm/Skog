@@ -33,3 +33,5 @@ Revocation binder manifest, owner eller reviewer och evidenshash; endast current
 14 nya automatiserade tester (exakt manifest och owner, sju obligatoriska bevis, versions-/scope-/snapshotbindning, sen incident, manipulation/replay, failed evidence, freshness/future/expiry, concurrent CAS, sticky revocation, inert readiness); 126 befintliga + 14 = 140/140 lokalt Python 3.12. CI utökad med oförändrade permissions.
 
 Nästa: verifiera ny CI och bygg en syntetisk beständig readiness-/revocation-custody med exakt append/CAS mot separat retained head, krasch- och restart-hold samt adversariella rollback/tamper-fall. Ingen verklig aktivering innan verifierad separat identitet, driftarkitektur, faktisk usage, data/API-villkor och specifikt ägarbeslut. Eventuell verklig kostnad kräver nytt godkännande.
+
+Fortsättning: [syntetisk beständig readiness-/revocation-custody](PROJECT_MANAGER_AI_READINESS_CUSTODY.md) spelar upp exakt SQLite-historik med separat caller-retained head/pending; en separat beständig monotont skyddad anchor-custody återstår. Ingen faktisk aktivering.
