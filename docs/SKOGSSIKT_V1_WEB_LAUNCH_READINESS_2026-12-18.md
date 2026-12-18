@@ -44,3 +44,18 @@ Ingen kod, infrastruktur, källstatus, rättigheter, abonnemang, DNS, produktion
 ## Uppföljning efter #1674 (2026-12-18)
 
 Se [offline-browserfixture](SKOGSSIKT_OFFLINE_BROWSER_FIXTURE_2026-12-18.md). Main-CI 50180444220 success; ny syntetisk testkod finns på separat PR. Browsermotor saknas i lokal miljö; 0/8 skärmkombinationer exekverade. Käll- och Pages-kopia skiljer sig i Auth-validering och körs separat när browserförutsättningen är löst. Ingen drift- eller produktionskod ändrad.
+
+## Uppdaterad föreslagen acceptansplan efter #1787 (2026-12-18)
+
+Skilj delspåret säker webbläsarverifiering från produktens hela lansering. Detta är en planeringsuppdelning, inte färdigprocent, leveransdatum eller utökat mandat.
+
+| Kvarvarande huvudgrind | Kontrollerad status / nästa bevis |
+|---|---|
+| 1. Verifieringsmiljö och webbläsarleveranskedja | GPG 14/14, R3 4/4, owner Windows 9/10 + separat junction 5/5; syntetiska trust/ABI/C-harness 122/122 lokalt efter A7. SDK, säker aktuell runtime, oberoende proveniens, metadata och exakt browserkandidat återstår; se [F1R-runbook](SKOGSSIKT_WINDOWS_VERIFIER_ACQUISITION_20261218.md). Ingen real trust eller hämtning godkänd. |
+| 2. Responsiv kundwebb | 0/8 verkliga browserfall, syntetisk fixture och boundary tests finns. Validera 4 bredder × 2 HTML-kopior, publiceringsparitet och tillgänglighet. |
+| 3. Auth, RLS och kundkarta | Historiska avgränsade liveprov finns; separat godkänd testorigin, session restore/delete, tvåkontosnekanden, polygon/mobil och återställning återstår att verifiera. |
+| 4. Skogssnapshot till kundfeed | Auktoritativ källa och fullständig käll-/rättighets-/snapshot-/matchningskedja med tyst baslinje, serverfiltrering och kart-/flödesparitet kräver evidens. Ingen ny parallell collector. |
+| 5. Drift, domän och kundskydd | Besluta hosting/kostnad/region, verifiera skogssikt.se DNS/TLS, säker produktionsartefakt, övervakning/backup/restore, integritet/support; avisering och betalning om de ingår i vald pilot. Separata ägarbeslut före resurs-/DNS-/driftändringar. |
+| 6. Extern pilot och lanseringsbeslut | Checklista, avgränsad acceptans och ägarens uttryckliga beslut; inget automatiskt go-live. |
+
+Alla sex slutgrindar har ännu återstående bevis, även om delimplementationer och tidigare begränsade pilotprov finns. Ingen försvarbar total procent eller kalenderuppskattning förrän scope, beroenden, resurser och liveacceptans är verifierade. Grupperingen är inte en sekventiell tidsplan: skogsdata-, rättighets- eller UX-arbete kan fortsätta parallellt där befintligt mandat medger. V1 är core/forest/web-first på skogssikt.se; jakt/vilt, naturvård, trafik och separat NVR-release är inte obligatoriska v1.0-gates. Fastighetssökning önskad men separat enligt tidigare beslut. Inga nya käll- eller driftändringar.

@@ -66,3 +66,6 @@ jobs:
 
       - name: Check inert F1R Windows ABI models (no native trust calls)
         run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_authenticode_trust_abi.py -v
+
+      - name: Check F1R C SDK probe harness (Linux fake headers, syntax only)
+        run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_authenticode_sdk_probe.py -v
