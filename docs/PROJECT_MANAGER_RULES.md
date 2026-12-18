@@ -174,3 +174,7 @@ Skogskoll ska använda en särskild designagent som produktdesigner och oberoend
 - Kvarstående osäkerheter
 
 Designagenten ska i första hand återanvända befintligt designsystem och komponenter. Nytt separat designsystem eller parallell UI-arkitektur kräver arkitekturpassning enligt avsnitt 4A.
+
+## 9. Flera AI-kollegor – ansvarstrappa (2026-12-18)
+
+ChatGPT är utsedd huvud-AI/teknisk utvecklingspartner; Robert förblir projektägare och godkänner åtgärder. Claude, Mistral och andra modeller är inaktiva kandidater. Se [ansvarstrappan och provmodellen](PROJECT_MANAGER_AI_RESPONSIBILITY.md). Gradvis kvalificering får inte ersätta befintliga ägargrindar, identitetskontroller, källrättigheter eller rollbeslut. Ingen extern AI-aktivering, datadelning, kostnad eller faktisk behörighetsändring godkänns i denna policy.
