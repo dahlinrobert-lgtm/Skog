@@ -158,3 +158,110 @@ Kör en gång i privat 64-bitars PowerShell. Kontrollera själv att kandidatkata
 ```
 
 Skicka JSON-resultatet. Vid saknad kandidat, ändrad SHA eller fel: stoppa och återge feltext; ingen installation. FileVersion och rapporterad UTC är observationer och inte verifierad runtimeversion eller klockkälla. Nästa granskning ska avgöra om gpg/gpgconf, curl >=8.4 och privat Python är tillräckligt granskade (inkl. leveransreferenser och nödvändiga beroenden) för att hämta de två hashpinnade repo-skripten och köra det lokala syntetiska provet 9/9 utan skip. Därefter, om godkänt, högst tre tidigare ägargodkända metadata-GET till Google, aldrig .deb. Ingen förnyad browser-/FFmpeg-/Playwright-installation, inga kostnader eller kunddata. 0/3 GET och 0/8 browserfall, beslut HOLD.
+
+
+## Efter merge av #1695 – ägarrapporterad census och lokalt syntetiskt test (2026-12-18)
+
+- [#1695](https://github.com/dahlinrobert-lgtm/Skog/pull/1695) mergad `ebd124b4c2af9b9d14bb20cd8d5501e52c301988`. [PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50328308427) job 155248952617 och [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50328774673) job 155250600538 raw logs: 122/122 Node, 3/3 boundary, 9/9 metadata utan skip inklusive verkligt syntetiskt signatur-/manipulationsprov. Ägaren rapporterade lokalt census 2026-12-18T15:38:55.5193400Z, 64-bit, metadata_requests=0, tools_executed=0, decision=HOLD. Ingen privat sökväg eller råa binärbytes lagrade.
+  
+| Verktyg | Bytes | FileVersion | Ägarrapporterad SHA-256 |
+| --- | ---: | --- | --- |
+| gpg | 1129818 | null | `14953ed8b4549020e185c0f7ab600bb9d0384457ea74da9d574e8d31139aff4f` |
+| gpgconf | 145721 | null | `5432e0f3363e7f2ba5c6322ab0888c901381f8c8e46cfa12fa7a50d8768d08ad` |
+| curl | 844104 | 8.23.0 | `c1d74ce1185a4466c7da3bc0727f29f103e8c27b99df219720f58599bad33376` |
+| Python312 | 104952 | 3.12.10 | `4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a` |
+| Python314 | — | missing | — |
+
+GPG matchar exakt tidigare F03 ägarrapporterade referens (#270). Gpgconf/curl/Python-hash är ny censusreferens för omhash, inte signerad provenance eller oberoende verifiering. Curl FileVersion uppfyller numeriskt minimikravet men runtime ej verifierad. Python 3.12.10 observerad även i tidigare projektkörningar; standardbibliotekstest kräver inte 3.14. Python314 saknas endast på fasta sökvägen, inte generell maskinstatus. Ingen ny installation eller sökning behövs. **Tillräckligt för att förbereda begränsat syntetiskt prov med ägarens befintliga, av ägaren betrodda verktyg**, inte godkännande av Google-capture eller produktion. Förutsätter privat dator utan arbets-VPN/proxy, att verktyg är ägarens normala kända installationer och att fasta kataloger är lokala och inte omdirigerade. Om ägaren är osäker på ursprung, stoppa. Full leverans-/DLL-custody och runtime ej attesterad. Inget krav på att installera ny programvara.
+
+### Steg A – endast två hashpinnade repository-skript
+
+På privat dator med tillåten direkt HTTPS till GitHub. Använd redan observerad, av ägaren betrodd Windows curl; cmd återhashar. Endast två GET till exakt publikt repo och #1693 merge SHA (exakt filinnehåll verifierat igen via GitHub). Ingen Google-request, inte browser/installer/wheel; max 16 KiB per GET, 30 s, ingen retry/redirect/proxy. Ny lokal katalog. Vid fel stoppa och återge feltext; ingen överskrivning eller upprepning. PowerShell-instruktion granskad mot kod men ej exekverad här.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Root = Join-Path $env:LOCALAPPDATA 'Skogssikt\ChromeMetadataSynthetic-20261218'
+    $Curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+    $ExpectedCurl = 'c1d74ce1185a4466c7da3bc0727f29f103e8c27b99df219720f58599bad33376'
+    if ((Get-FileHash -LiteralPath $Curl -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedCurl) { throw 'Curl identity changed; stop' }
+    $CurlVersion = & $Curl --disable --version
+    if ($LASTEXITCODE -ne 0 -or -not ($CurlVersion[0] -match '^curl ([0-9]+\.[0-9]+\.[0-9]+) ')) { throw 'Curl runtime version unavailable; stop' }
+    if ([version]$Matches[1] -lt [version]'8.4.0') { throw 'Curl below transfer-limit minimum; stop' }
+    if (Test-Path -LiteralPath $Root) { throw 'Directory already exists; stop, do not overwrite' }
+    $Parent = Get-Item -LiteralPath (Split-Path -Parent $Root)
+    if (($Parent.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Parent reparse point; stop' }
+    if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Root)).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed drive; stop' }
+    $Files = [ordered]@{
+        'chrome_metadata.py' = 'cc979be27911a8fb39346152b57da1a2ade44e3a0d998ae67371e42b17d51892'
+        'test_chrome_metadata.py' = 'bbf1ceb3dbb44cb19f2dc0866ae50692d5e816c105ffb6bebed10c8cb6f1b15f'
+    }
+    New-Item -ItemType Directory -Path $Root | Out-Null
+    $Base = 'https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/d9dec9d1c26d695209ae4aa50ffe156f924e7800/skogskoll/tests/browser/'
+    foreach ($Name in $Files.Keys) {
+        $Dest = Join-Path $Root $Name
+        $Status = & $Curl --disable --proto '=https' --max-redirs 0 --noproxy '*' --retry 0 --max-time 30 --max-filesize 16384 --fail --silent --show-error --output $Dest --write-out '%{http_code}' ($Base + $Name)
+        if ($LASTEXITCODE -ne 0 -or $Status -ne '200') { throw 'GitHub script retrieval failed; stop' }
+        if ((Get-FileHash -LiteralPath $Dest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Files[$Name]) { throw 'Script hash mismatch; stop' }
+        Write-Output "$Name SHA256 OK"
+    }
+    Write-Output 'Two repository scripts verified; zero Google requests; no test executed.'
+}
+```
+
+### Steg B – lokalt syntetiskt GPG-test utan Google-anrop
+
+Först efter Steg A ger båda SHA OK: koppla från nätverket tillfälligt om det kan göras på din privata dator utan att påverka annat arbete; kör inte detta i företagets miljö. Kontrollera lokala kataloger inga omdirigeringar. Inga nätverksanrop avsedda; manuell frånkoppling är extra skydd, inte verifierad OS-isolering av oss. Återhashar alla tre exekverbara filer och båda scripts; Python 3.12 isolerat läge -I -B, explicit GPG-resolverkontroll, ny tempkatalog, PATH och temporära variabler återställs. Ingen skip tillåts. Testet skapar egna syntetiska GPG-nycklar i temporära hem, städar isolerad agent, läser inte verklig Google-metadata eller F03-custody; utför ingen installation. Om Windows-socket/städning eller annan kontroll fallerar, STOP, ingen ändring av skydd eller rerun. Rapportera testoutput, gärna enbart nödvändig feltext utan privata sökvägar. Återanslut normalt nät först efter avslutad testkörning. Instruktion ej faktisk Windows-körverifierad här.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Root = Join-Path $env:LOCALAPPDATA 'Skogssikt\ChromeMetadataSynthetic-20261218'
+    $GitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+    $Gpg = Join-Path $GitBin 'gpg.exe'
+    $Gpgconf = Join-Path $GitBin 'gpgconf.exe'
+    $Python = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+    $Pins = [ordered]@{}
+    $Pins[$Gpg] = '14953ed8b4549020e185c0f7ab600bb9d0384457ea74da9d574e8d31139aff4f'
+    $Pins[$Gpgconf] = '5432e0f3363e7f2ba5c6322ab0888c901381f8c8e46cfa12fa7a50d8768d08ad'
+    $Pins[$Python] = '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+    $Pins[(Join-Path $Root 'chrome_metadata.py')] = 'cc979be27911a8fb39346152b57da1a2ade44e3a0d998ae67371e42b17d51892'
+    $Pins[(Join-Path $Root 'test_chrome_metadata.py')] = 'bbf1ceb3dbb44cb19f2dc0866ae50692d5e816c105ffb6bebed10c8cb6f1b15f'
+    foreach ($File in $Pins.Keys) {
+        $Item = Get-Item -LiteralPath $File
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected file type; stop' }
+        if ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Pins[$File]) { throw 'Identity changed; stop' }
+    }
+    if ($env:SKOGSSIKT_TEST_SKIP_GPG_AGENT -eq '1') { throw 'Skip flag prohibits test; stop' }
+    $Scratch = Join-Path $Root 'SyntheticTemp'
+    if (Test-Path -LiteralPath $Scratch) { throw 'Scratch already exists; stop' }
+    New-Item -ItemType Directory -Path $Scratch | Out-Null
+    $SavePath = $env:PATH; $SaveTemp = $env:TEMP; $SaveTmp = $env:TMP; $SaveTmpDir = $env:TMPDIR
+    $Code = @'
+import pathlib, shutil, sys, unittest
+root = pathlib.Path(sys.argv[1]).resolve()
+expected = pathlib.Path(sys.argv[2]).resolve()
+actual = shutil.which("gpg")
+if not actual or not pathlib.Path(actual).samefile(expected):
+    raise SystemExit("Unexpected GPG resolution; stop")
+sys.path.insert(0, str(root))
+suite = unittest.defaultTestLoader.discover(str(root), pattern="test_chrome_metadata.py")
+result = unittest.TextTestRunner(verbosity=2).run(suite)
+print(f"tests={result.testsRun} skipped={len(result.skipped)} success={result.wasSuccessful()}")
+raise SystemExit(0 if result.testsRun == 9 and not result.skipped and result.wasSuccessful() else 2)
+'@
+    Push-Location -LiteralPath $Root
+    try {
+        $env:PATH = "$GitBin;$env:SystemRoot\System32;$env:SystemRoot"
+        $env:TEMP = $Scratch; $env:TMP = $Scratch; $env:TMPDIR = $Scratch
+        & $Python -I -B -c $Code $Root $Gpg
+        if ($LASTEXITCODE -ne 0) { throw 'Synthetic test not approved; stop' }
+    } finally {
+        $env:PATH = $SavePath; $env:TEMP = $SaveTemp; $env:TMP = $SaveTmp; $env:TMPDIR = $SaveTmpDir
+        Pop-Location
+    }
+    Write-Output 'Synthetic test complete; decision HOLD; zero Google requests.'
+}
+```
+
+Resultat 9/9 utan skip krävs för nästa bedömning. Om godkänt: granska curl runtimeversion/leveransförutsättningar och ägarens tillåtna direkta HTTPS för tidigare godkänd Google metadata-only capture, högst tre GET, inte .deb. Ingen synk, faktiska signerade Google-nycklar/metadata ännu ej verifierade. 0/3 Google GET, 0/8 browserfall, HOLD.
