@@ -1,0 +1,309 @@
+name: Skogssikt F1R verifier runner inventory (plan only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_read_only_inventory:
+        description: 'I authorize one read-only verifier census; no download or installation'
+        type: boolean
+        required: true
+        default: false
+
+permissions: {}
+
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_read_only_inventory == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Synthetic checks and bounded verifier census
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          workdir="$(mktemp -d)"
+          trap 'rm -rf -- "$workdir"' EXIT
+          cat > "$workdir/inventory.py" <<'PYTHON'
+          """Plan-only F1R verifier runner inventory. No candidate execution or network."""
+          import hashlib
+          import json
+          import os
+          import re
+          import stat
+          import sys
+          import tempfile
+          import unittest
+          from pathlib import Path
+          from unittest.mock import patch
+          
+          MIB = 1024 * 1024
+          TOOLS = {
+              "/usr/bin/gpg": ("gpg", 16 * MIB),
+              "/usr/bin/gpgv": ("gpgv", 16 * MIB),
+              "/usr/bin/curl": ("curl", 16 * MIB),
+              "/usr/bin/cosign": ("cosign", 128 * MIB),
+              "/usr/local/bin/cosign": ("cosign", 128 * MIB),
+              "/usr/bin/sigstore": ("python3-sigstore", 16 * MIB),
+              "/usr/local/bin/sigstore": ("python3-sigstore", 16 * MIB),
+          }
+          PACKAGES = ("gpg", "gpgv", "gnupg", "curl", "libcurl4t64", "cosign",
+                      "python3-sigstore", "python3", "python3.12", "ca-certificates",
+                      "ubuntu-keyring", "libssl3t64", "libgnutls30t64")
+          META = (
+              "/usr/share/keyrings/ubuntu-archive-keyring.gpg",
+              "/etc/ssl/certs/ca-certificates.crt",
+              "/var/lib/apt/lists/archive.ubuntu.com_ubuntu_dists_noble_InRelease",
+              "/var/lib/apt/lists/archive.ubuntu.com_ubuntu_dists_noble-updates_InRelease",
+              "/var/lib/apt/lists/security.ubuntu.com_ubuntu_dists_noble-security_InRelease",
+              "/var/lib/apt/lists/azure.archive.ubuntu.com_ubuntu_dists_noble_InRelease",
+              "/var/lib/apt/lists/azure.archive.ubuntu.com_ubuntu_dists_noble-updates_InRelease",
+              "/var/lib/apt/lists/azure.archive.ubuntu.com_ubuntu_dists_noble-security_InRelease",
+          )
+          TOKEN = re.compile(r"[A-Za-z0-9._+~:-]{1,120}")
+          
+          
+          def token(value):
+              return value if type(value) is str and TOKEN.fullmatch(value) else None
+          
+          
+          def identity(s):
+              return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_mode, s.st_uid)
+          
+          
+          def safe(s):
+              return s.st_uid == 0 and not s.st_mode & 0o022
+          
+          
+          def read_fixed(path, cap, keep=False):
+              """Fixed paths only in report(); no links in any component. Bounded reads."""
+              parts = Path(path).parts
+              if not parts or parts[0] != "/" or len(parts) < 2 or ".." in parts:
+                  return {"state": "path_hold"}, None
+              dfd = None
+              try:
+                  flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+                  dfd = os.open("/", flags)
+                  ancestors_safe = safe(os.fstat(dfd))
+                  for part in parts[1:-1]:
+                      new = os.open(part, flags, dir_fd=dfd)
+                      os.close(dfd)
+                      dfd = new
+                      ancestors_safe = ancestors_safe and safe(os.fstat(dfd))
+                  leaf = parts[-1]
+                  before = os.stat(leaf, dir_fd=dfd, follow_symlinks=False)
+                  if not stat.S_ISREG(before.st_mode):
+                      return {"state": "not_regular"}, None
+                  if not 0 < before.st_size <= cap:
+                      return {"state": "size_hold"}, None
+                  fd = os.open(leaf, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dfd)
+                  with os.fdopen(fd, "rb") as f:
+                      start = os.fstat(f.fileno())
+                      if identity(start) != identity(before) or not stat.S_ISREG(start.st_mode):
+                          return {"state": "changed_hold"}, None
+                      h = hashlib.sha256()
+                      buf = bytearray() if keep else None
+                      n = 0
+                      while True:
+                          data = f.read(min(MIB, cap - n + 1))
+                          if not data:
+                              break
+                          n += len(data)
+                          if n > cap:
+                              return {"state": "size_hold"}, None
+                          h.update(data)
+                          if keep:
+                              buf.extend(data)
+                      end = os.fstat(f.fileno())
+                      final = os.stat(leaf, dir_fd=dfd, follow_symlinks=False)
+                      if identity(start) != identity(end) or identity(end) != identity(final) or n != start.st_size:
+                          return {"state": "changed_hold"}, None
+                      return {"state": "observed", "sha256": h.hexdigest(), "bytes": n,
+                              "root_owned": start.st_uid == 0, "group_or_world_writable": bool(start.st_mode & 0o022),
+                              "ancestors_root_owned_not_group_world_writable": ancestors_safe,
+                              "mode": oct(stat.S_IMODE(start.st_mode))}, bytes(buf) if keep else None
+              except FileNotFoundError:
+                  return {"state": "missing"}, None
+              except OSError:
+                  return {"state": "unreadable_or_link_hold"}, None
+              finally:
+                  if dfd is not None:
+                      os.close(dfd)
+          
+          
+          def package_status(data):
+              result = {p: {"state": "not_observed"} for p in PACKAGES}
+              if data is None:
+                  return {p: {"state": "database_unavailable_hold"} for p in PACKAGES}
+              try:
+                  body = data.decode("utf-8", "strict")
+              except UnicodeError:
+                  return {p: {"state": "database_decode_hold"} for p in PACKAGES}
+              seen = set()
+              for para in body.split("\n\n"):
+                  fields = {}
+                  duplicate = False
+                  for line in para.splitlines():
+                      key, sep, value = line.partition(": ")
+                      if sep and key in ("Package", "Status", "Version", "Architecture"):
+                          if key in fields:
+                              duplicate = True
+                          fields[key] = value
+                  pkg = fields.get("Package")
+                  if pkg not in result:
+                      continue
+                  if duplicate or pkg in seen:
+                      result[pkg] = {"state": "duplicate_hold"}
+                  elif fields.get("Status") != "install ok installed":
+                      result[pkg] = {"state": "not_installed"}
+                  elif not token(fields.get("Version")) or not token(fields.get("Architecture")):
+                      result[pkg] = {"state": "invalid_fields_hold"}
+                  else:
+                      result[pkg] = {"state": "observed", "version": fields["Version"],
+                                     "architecture": fields["Architecture"]}
+                  seen.add(pkg)
+              return result
+          
+          
+          def os_fields(data):
+              answer = {"id": None, "version_id": None}
+              if data is None:
+                  return answer
+              try:
+                  body = data.decode("utf-8", "strict")
+              except UnicodeError:
+                  return answer
+              for field, key in (("ID", "id"), ("VERSION_ID", "version_id")):
+                  values = [line.partition("=")[2] for line in body.splitlines() if line.startswith(field + "=")]
+                  if len(values) == 1:
+                      raw = values[0]
+                      if raw.startswith('"') and raw.endswith('"'):
+                          raw = raw[1:-1]
+                      answer[key] = token(raw)
+              return answer
+          
+          
+          def ownership(path, package):
+              # Local dpkg file-list observation, not cryptographic ownership proof.
+              out = {}
+              for suffix in (".list", ":amd64.list"):
+                  ref = "/var/lib/dpkg/info/" + package + suffix
+                  obs, content = read_fixed(ref, MIB, keep=True)
+                  match = None if content is None else path.encode("ascii") in content.splitlines()
+                  out[ref] = {"file": obs, "exact_path_listed": match}
+              return out
+          
+          
+          def report():
+              status_file, status = read_fixed("/var/lib/dpkg/status", 16 * MIB, keep=True)
+              os_file, os_data = read_fixed("/usr/lib/os-release", 64 * 1024, keep=True)
+              tools = {}
+              for path, (package, cap) in TOOLS.items():
+                  obs, _ = read_fixed(path, cap)
+                  tools[path] = {"file": obs, "package_candidate": package,
+                                 "local_package_lists": ownership(path, package)}
+              return {"schema": 1, "decision": "HOLD", "scope": "read_only_verifier_census",
+                      "candidate_executions": 0, "payload_requests": 0, "google_requests": 0,
+                      "installation_allowed": False, "acquisition_allowed": False,
+                      "provenance_verified": False, "support_verified": False,
+                      "signature_verified": False, "network_isolation_verified": False,
+                      "browser_execution_allowed": False, "image": {"os_label": token(os.getenv("ImageOS")),
+                                                                   "version": token(os.getenv("ImageVersion"))},
+                      "os": {**os_fields(os_data), "arch": token(os.uname().machine),
+                             "kernel": token(os.uname().release), "nonroot": os.geteuid() != 0,
+                             "os_release_file": os_file},
+                      "interpreter_version": ".".join(str(x) for x in sys.version_info[:3]),
+                      "dpkg_status_file": status_file, "packages": package_status(status),
+                      "tools": tools, "metadata_candidates": {p: read_fixed(p, 2 * MIB)[0] for p in META}}
+          
+          
+          class SyntheticTests(unittest.TestCase):
+              def test_hash(self):
+                  with tempfile.TemporaryDirectory() as d:
+                      p = Path(d) / "x"
+                      p.write_bytes(b"synthetic")
+                      o, b = read_fixed(p, 32, True)
+                      self.assertEqual(o["sha256"], hashlib.sha256(b"synthetic").hexdigest())
+                      self.assertEqual(b, b"synthetic")
+                      self.assertEqual(o["bytes"], 9)
+          
+              def test_cap_and_empty(self):
+                  with tempfile.TemporaryDirectory() as d:
+                      p = Path(d) / "x"
+                      p.write_bytes(b"abc")
+                      self.assertEqual(read_fixed(p, 2)[0]["state"], "size_hold")
+                      p.write_bytes(b"")
+                      self.assertEqual(read_fixed(p, 2)[0]["state"], "size_hold")
+          
+              def test_symlink_leaf(self):
+                  with tempfile.TemporaryDirectory() as d:
+                      p = Path(d) / "x"
+                      p.write_bytes(b"abc")
+                      link = Path(d) / "link"
+                      link.symlink_to(p)
+                      self.assertEqual(read_fixed(link, 32)[0]["state"], "not_regular")
+          
+              def test_symlink_parent(self):
+                  with tempfile.TemporaryDirectory() as d:
+                      p = Path(d) / "x"
+                      p.write_bytes(b"abc")
+                      link = Path(d) / "link"
+                      link.symlink_to(d, target_is_directory=True)
+                      self.assertEqual(read_fixed(link / "x", 32)[0]["state"], "unreadable_or_link_hold")
+          
+              def test_fifo_no_open(self):
+                  with tempfile.TemporaryDirectory() as d:
+                      p = Path(d) / "fifo"
+                      os.mkfifo(p)
+                      self.assertEqual(read_fixed(p, 32)[0]["state"], "not_regular")
+          
+              def test_missing(self):
+                  with tempfile.TemporaryDirectory() as d:
+                      self.assertEqual(read_fixed(Path(d) / "missing", 32)[0]["state"], "missing")
+          
+              def test_package(self):
+                  raw = b"Package: gpg\nStatus: install ok installed\nVersion: 2.4.4-2ubuntu17\nArchitecture: amd64\n"
+                  self.assertEqual(package_status(raw)["gpg"]["version"], "2.4.4-2ubuntu17")
+                  self.assertEqual(package_status(raw)["curl"]["state"], "not_observed")
+          
+              def test_ambiguous_status(self):
+                  raw = b"Package: gpg\nStatus: install ok installed\nVersion: 2.4.4\nArchitecture: amd64\n"
+                  self.assertEqual(package_status(raw + b"\n" + raw)["gpg"]["state"], "duplicate_hold")
+                  self.assertEqual(package_status(raw + b"Version: 0\n")["gpg"]["state"], "duplicate_hold")
+          
+              def test_unavailable_and_decode(self):
+                  self.assertEqual(package_status(None)["gpg"]["state"], "database_unavailable_hold")
+                  self.assertEqual(package_status(b"\xff")["gpg"]["state"], "database_decode_hold")
+          
+              def test_sanitized_metadata(self):
+                  self.assertIsNone(token("::warning::\nprivate"))
+                  self.assertEqual(os_fields(b'ID=ubuntu\nVERSION_ID="24.04"\n'), {"id": "ubuntu", "version_id": "24.04"})
+                  self.assertIsNone(os_fields(b"ID=ubuntu\nID=other\n")["id"])
+          
+              def test_exact_ownership(self):
+                  with patch(__name__ + ".read_fixed", return_value=({"state": "observed"}, b"/usr/bin/gpgv\n")):
+                      self.assertFalse(all(x["exact_path_listed"] for x in ownership("/usr/bin/gpg", "gpg").values()))
+                      self.assertTrue(all(x["exact_path_listed"] for x in ownership("/usr/bin/gpgv", "gpgv").values()))
+          
+              def test_report_never_grants(self):
+                  with patch(__name__ + ".read_fixed", return_value=({"state": "observed"}, None)):
+                      r = report()
+                  self.assertEqual(r["decision"], "HOLD")
+                  self.assertEqual(r["candidate_executions"], 0)
+                  self.assertEqual(r["payload_requests"], 0)
+                  self.assertEqual(r["google_requests"], 0)
+                  self.assertFalse(any(v for k, v in r.items() if k.endswith(("_verified", "_allowed"))))
+                  self.assertEqual(set(r["tools"]), set(TOOLS))
+                  self.assertEqual(set(r["packages"]), set(PACKAGES))
+          
+          
+          if __name__ == "__main__":
+              if sys.argv[1:] == ["--self-test"]:
+                  unittest.main(argv=[sys.argv[0]], verbosity=2)
+              elif sys.argv[1:] == ["--inventory"]:
+                  print(json.dumps(report(), sort_keys=True, indent=2))
+              else:
+                  raise SystemExit("Explicit mode required.")
+          PYTHON
+          /usr/bin/python3 -I -B "$workdir/inventory.py" --self-test
+          /usr/bin/python3 -I -B "$workdir/inventory.py" --inventory
