@@ -47,7 +47,7 @@
     const notice = byId("data-notice");
     notice.className = "notice bad";
     notice.textContent = message;
-    ["work-list", "priority-backlog-list", "runs-list", "scheduled-runs-list", "recovered-runs-list", "failed-runs-list", "projects-list", "source-list", "source-evidence-list"].forEach((id) => empty(id, "Ingen verifierad live-data tillgänglig."));
+    ["work-list", "priority-milestone-overview", "priority-backlog-list", "runs-list", "scheduled-runs-list", "recovered-runs-list", "failed-runs-list", "projects-list", "source-list", "source-evidence-list"].forEach((id) => empty(id, "Ingen verifierad live-data tillgänglig."));
   };
   // Keep the snapshot contract unchanged, including old (long) task fields.
   const backlogExcerpt = (value, limit) => {
@@ -57,11 +57,7 @@
   const milestoneLabels = {verified: "Verifierat", partial: "Delvis verifierat", in_progress: "Pågående", planned: "Planerat", blocked: "Blockerat", unknown: "Okänt"};
   const validMilestoneEvidence = (value) => typeof value === "string" &&
     /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/(?:actions\/runs\/\d+|pull\/\d+|issues\/\d+|blob\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+)(?:#[A-Za-z0-9_-]+)?$/.test(value);
-  const renderMilestones = (item, task) => {
-    if (task.milestones === undefined) {
-      item.appendChild(make("div", "meta", "Delmål: ej strukturerade i denna snapshot."));
-      return;
-    }
+  const validatedMilestones = (task) => {
     const rows = task.milestones;
     const valid = Array.isArray(rows) && rows.length > 0 && rows.every(m => m &&
       typeof m.id === "string" && /^PM-\d{3}-[A-Z]$/.test(m.id) && m.id.startsWith(task.id + "-") &&
@@ -81,6 +77,17 @@
     if (!valid || byId.size !== rows.length || !rows.every(m => acyclic(m)) ||
         rows.some(m => m.status === "verified" && (!m.evidence_urls.length ||
           m.dependencies.some(dep => byId.get(dep)?.status !== "verified")))) {
+      return null;
+    }
+    return rows;
+  };
+  const renderMilestones = (item, task) => {
+    if (task.milestones === undefined) {
+      item.appendChild(make("div", "meta", "Delmål: ej strukturerade i denna snapshot."));
+      return;
+    }
+    const rows = validatedMilestones(task);
+    if (!rows) {
       item.appendChild(make("div", "meta backlog-warning", "Delmålsdata ogiltig eller ofullständig – ingen framstegsberäkning."));
       return;
     }
@@ -115,10 +122,46 @@
     }
     item.appendChild(wrapper);
   };
+  const renderMilestoneOverview = (overview, groups) => {
+    const tasks = [...groups.values()].flat();
+    const structured = tasks.filter(t => t.milestones !== undefined);
+    const parsed = structured.map(t => [t, validatedMilestones(t)]);
+    const all = parsed.flatMap(([, rows]) => rows || []);
+    if (!structured.length) {
+      overview.appendChild(make("div", "meta", "Delmålsöversikt ej tillgänglig i denna snapshot."));
+      return;
+    }
+    if (parsed.some(([, rows]) => !rows) ||
+        new Set(all.map(m => m.id)).size !== all.length ||
+        structured.some(t => tasks.filter(other => other.id === t.id).length !== 1)) {
+      overview.appendChild(make("div", "meta backlog-warning", "Delmålsöversikt: ogiltiga eller tvetydiga ID:n – ingen samlad framstegsberäkning."));
+      return;
+    }
+    const byTask = new Map(parsed);
+    const counts = (rows) => {
+      const n = Object.fromEntries(Object.keys(milestoneLabels).map(status => [status, rows.filter(m => m.status === status).length]));
+      return n.unknown === rows.length
+        ? rows.length + " ej individuellt bedömda"
+        : n.verified + " av " + rows.length + " helt verifierade · " + n.in_progress + " pågår · " +
+          n.partial + " delvis · " + n.blocked + " blockerade · " + n.unknown + " okända" +
+          (n.planned === undefined ? "" : " · " + n.planned + " planerade");
+    };
+    overview.appendChild(make("h3", "", "Samlad delmålsöversikt"));
+    overview.appendChild(make("div", "meta", structured.length + " av " + tasks.length + " uppgifter har strukturerade delmål · " + counts(all) + ". Inte procent av hela projektet."));
+    for (const [group, members] of groups) {
+      if (!members.length) continue;
+      const covered = members.filter(t => byTask.has(t));
+      const rows = covered.flatMap(t => byTask.get(t));
+      overview.appendChild(make("div", "meta", group + " · " + covered.length + "/" + members.length + " uppgifter med delmål · " +
+        (rows.length ? counts(rows) : "delmål ej strukturerade")));
+    }
+  };
   const renderPriorityBacklog = (backlog) => {
     const backlogSummary = byId("priority-backlog-summary");
     const backlogEl = byId("priority-backlog-list");
     backlogEl.replaceChildren();
+    const overview = byId("priority-milestone-overview");
+    overview.replaceChildren();
     if (!backlog || backlog.status !== "success" || !Array.isArray(backlog.tasks)) {
       backlogSummary.textContent = "Den prioriterade backloggen kunde inte hämtas komplett. Uppgifter visas inte som om listan vore tom.";
       empty("priority-backlog-list", "Ingen verifierad prioriterad backlogg tillgänglig.");
@@ -132,6 +175,7 @@
       const match = String(task.priority || "").match(/^P[0-3](?=\s|$)/i);
       groups.get(match ? match[0].toUpperCase() : "Övrig / okänd prioritet").push(task);
     });
+    renderMilestoneOverview(overview, groups);
     const labels = {"P0": "P0 · Högsta prioritet", "P1": "P1 · Prioriterad utveckling", "P2": "P2 · Senare utveckling", "P3": "P3 · Långsiktig utveckling"};
     for (const [group, tasks] of groups) {
       if (!tasks.length) continue;
