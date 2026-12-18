@@ -1,0 +1,59 @@
+## F1R-A4 source staging on the private Windows PC (2026-12-18)
+
+Owner step only after merged #1753 and CI success. No vendor artifacts, code execution or local fixture invocation; four exact repository-source HTTPS GETs only, 16 KiB per response, no retries or redirects, 30 s maximum each; no network isolation claim. Run once in ordinary Windows PowerShell, not administrator, on the private PC. New directory only; any failure stops and retains evidence, do not overwrite or delete. Hash check on previously observed Python and curl; Python not run. Parent/reparse checks are not atomic race protection. Native Windows PowerShell unavailable in the authoring environment; reviewed command, not executed or syntax-tested on Windows. Official curl limit semantics: https://curl.se/docs/manpage.html (8.4.0+ required). Source content and exact sizes independently rehashed from immutable merge commit 830557ecb0d29d115767f8b021d4cea7bbd65b5a: 28,273 bytes total, all four prior pins match.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Root = Join-Path $env:LOCALAPPDATA 'Skogssikt\F1R-A4-Sources-20261218'
+    $Curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+    $Python = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+    function Assert-DirectoryChain([string]$Path) {
+        $Dir = Get-Item -LiteralPath $Path -Force
+        if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Path)).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed drive; stop' }
+        while ($null -ne $Dir) {
+            if (-not $Dir.PSIsContainer -or ($Dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected directory type; stop' }
+            $Dir = $Dir.Parent
+        }
+    }
+    function Assert-Pin([string]$Path, [string]$Pin) {
+        Assert-DirectoryChain (Split-Path -Parent $Path)
+        $Item = Get-Item -LiteralPath $Path -Force
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected file type; stop' }
+        if ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Pin) { throw 'Identity changed; stop' }
+    }
+    Assert-Pin $Curl 'c1d74ce1185a4466c7da3bc0727f29f103e8c27b99df219720f58599bad33376'
+    Assert-Pin $Python '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+    $Cv = @(& $Curl --disable --version)
+    if ($LASTEXITCODE -ne 0 -or $Cv.Count -lt 1 -or $Cv[0] -notmatch '^curl ([0-9]+\.[0-9]+\.[0-9]+) ') { throw 'Curl version unavailable; stop' }
+    if ([version]$Matches[1] -lt [version]'8.4.0') { throw 'Curl below transfer-limit minimum; stop' }
+    Assert-DirectoryChain (Split-Path -Parent $Root)
+    if (Test-Path -LiteralPath $Root) { throw 'Directory already exists; stop, do not overwrite' }
+    $Files = [ordered]@{
+        'authenticode_windows_fixture.py' = @{ bytes = 7625; sha256 = 'ae9f0de218442d1a3c52aa0d2ff00179d1f50bdf72a9e5c93b0d55ad22884377' }
+        'authenticode_file_evidence.py' = @{ bytes = 8737; sha256 = '826659391356f37c6d35b9cd0bd1a98b5d7dca0f302f986789a272193240c432' }
+        'authenticode_policy.py' = @{ bytes = 5413; sha256 = '509a14dd8c96f8e6004c84aa7e865a261f5d1bbe6befc04e6d48e9303743967d' }
+        'test_authenticode_file_evidence.py' = @{ bytes = 6498; sha256 = 'eb6e48993b25d7b02fa0312f0c109702fd127af24f6b158699b9be5bb082efaf' }
+    }
+    New-Item -ItemType Directory -Path $Root | Out-Null
+    Assert-DirectoryChain $Root
+    $Base = 'https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/830557ecb0d29d115767f8b021d4cea7bbd65b5a/skogskoll/tests/browser/'
+    $Rows = foreach ($Name in $Files.Keys) {
+        Assert-DirectoryChain $Root
+        $Dest = Join-Path $Root $Name
+        if (Test-Path -LiteralPath $Dest) { throw 'Destination exists; stop' }
+        $Status = & $Curl --disable --proto '=https' --max-redirs 0 --noproxy '*' --retry 0 --max-time 30 --max-filesize 16384 --fail --silent --show-error --output $Dest --write-out '%{http_code}' ($Base + $Name)
+        if ($LASTEXITCODE -ne 0 -or $Status -ne '200') { throw 'GitHub script retrieval failed; stop' }
+        Assert-Pin $Dest ($Files[$Name].sha256)
+        if ((Get-Item -LiteralPath $Dest).Length -ne $Files[$Name].bytes) { throw 'Script size mismatch; stop' }
+        [pscustomobject]@{ name = $Name; bytes = $Files[$Name].bytes; sha256 = $Files[$Name].sha256; state = 'verified' }
+    }
+    [pscustomobject]@{
+        decision = 'HOLD'; scope = 'source_staging_only'
+        github_requests = 4; google_requests = 0; python_executed = $false
+        native_fixture_executed = $false; files = @($Rows)
+    } | ConvertTo-Json -Depth 4
+}
+```
+
+Return only the final JSON (or sanitized stop reason). A successful source staging reports four verified files and HOLD, Python and native fixture false. Do not execute the files yet. A separately reviewed, explicitly authorized local execution with re-pinned Python/source, isolated loader and finite process deadline follows only after reviewing the staging result. No elevation, symlink privilege changes, installations, WinVerifyTrust or Google requests. F2 0/3 GET, 0/8 actual browser cases, HOLD.
