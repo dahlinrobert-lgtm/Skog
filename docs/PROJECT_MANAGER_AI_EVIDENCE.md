@@ -26,3 +26,7 @@ Valfria observerade input-/outputtokens, elapsed_ms och cost_micros (miljondelar
 Återanvänder [ansvarspolicy](PROJECT_MANAGER_AI_RESPONSIBILITY.md), [övningsmodell](PROJECT_MANAGER_AI_EVALUATION.md), projektets GitHub-styrning och befintligt project-manager-testworkflow med oförändrade permissions. Historikmodulen för PM-inventeringar hanterar runs/manifest, inte modellgranskningar och incidenter; därför ett separat rent evidensformat, men ingen ny levande sanningskälla. Inga käll-/kund-/data-/Azure-/F03-gränser ändras.
 
 Nästa: verifiera ny CI och bygg en syntetisk, förhandsregistrerad kvalificeringsrunda med verifierad scope/version, oberoende bedömning, incident-/replaykontroll och skyddad head-kandidat. Före någon verklig attest eller ranking krävs beslut om autentisering, signerad attest, extern custody/atomisk head/recovery och privat uppgiftspool; verklig provning och kostnad kräver separat ägarbeslut. Ingen direkt koppling till promotion_eligible från detta rehearsal.
+
+## Syntetisk kvalificeringsrunda (2026-12-18)
+
+Se [provflöde och plan-/head-bindning](PROJECT_MANAGER_AI_QUALIFICATION.md). Återanvänder detta evidensformat, förhandsregistrerar hela rundan, provar sekventiell oberoende granskning, budget-hold och separat ägarfixture. Ingen faktisk kvalificeringspoäng eller aktiv delegation.
