@@ -57,3 +57,53 @@ Owner step only after merged #1753 and CI success. No vendor artifacts, code exe
 ```
 
 Return only the final JSON (or sanitized stop reason). A successful source staging reports four verified files and HOLD, Python and native fixture false. Do not execute the files yet. A separately reviewed, explicitly authorized local execution with re-pinned Python/source, isolated loader and finite process deadline follows only after reviewing the staging result. No elevation, symlink privilege changes, installations, WinVerifyTrust or Google requests. F2 0/3 GET, 0/8 actual browser cases, HOLD.
+
+## R1 — directory metadata diagnostic after source staging stopped
+
+[#1755](https://github.com/dahlinrobert-lgtm/Skog/pull/1755) merged. Owner-reported first attempt stopped in Assert-DirectoryChain with "Unexpected directory type; stop", before source retrieval; no final JSON. Exact component unknown. A .NET DirectoryInfo.Parent object may not carry provider-added PSIsContainer; real reparse point, missing or non-directory also possible. Do not remove any guard, rerun staging, delete anything, elevate, or modify Windows. The later errors after copying Markdown fences/prose are unrelated to the staging gate. Copy only the contents of the PowerShell code block below, not the fences or explanatory text. R1 only reads metadata for three named chains; no absolute paths or usernames printed, no tool or file execution, no writes. Windows syntax/runtime not tested in authoring environment.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Targets = [ordered]@{
+        curl_parent = Join-Path $env:SystemRoot 'System32'
+        python_parent = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312'
+        staging_parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
+    }
+    $Rows = foreach ($Label in $Targets.Keys) {
+        $Path = $Targets[$Label]
+        $Depth = 0
+        while ($null -ne $Path -and $Depth -lt 24) {
+            try {
+                $Item = Get-Item -LiteralPath $Path -Force
+                $Parent = $Item.Parent
+                [pscustomobject]@{
+                    chain = $Label
+                    depth = $Depth
+                    provider_container = ($Item.PSIsContainer -eq $true)
+                    dotnet_directory = ($Item -is [System.IO.DirectoryInfo])
+                    reparse = (($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0)
+                    fixed_drive = ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Path)).DriveType -eq [System.IO.DriveType]::Fixed)
+                    parent_exists = ($null -ne $Parent)
+                    parent_provider_property = $(if ($null -ne $Parent) { $null -ne $Parent.PSObject.Properties['PSIsContainer'] } else { $null })
+                }
+                if ($null -eq $Parent) { break }
+                $Path = $Parent.FullName
+                $Depth++
+            } catch {
+                [pscustomobject]@{ chain = $Label; depth = $Depth; state = 'metadata_unavailable' }
+                break
+            }
+        }
+    }
+    [pscustomobject]@{
+        decision = 'HOLD'
+        scope = 'directory_metadata_only'
+        network_requests = 0; tools_executed = 0
+        staging_directory_exists = (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Skogssikt\F1R-A4-Sources-20261218'))
+        rows = @($Rows)
+    } | ConvertTo-Json -Depth 4
+}
+```
+
+Return the JSON. If any real reparse point or non-fixed drive appears, HOLD; if the directory metadata is valid but .NET parent lacks provider property, prepare a narrow provider re-read fix, not a bypass. No downloads or local fixture run authorized by R1.
