@@ -34,6 +34,8 @@ on:
       - "tests/test_rewetting_pilot_integrated_rehearsal.py"
       - "scripts/rewetting_pilot_supervisor_rehearsal.py"
       - "tests/test_rewetting_pilot_supervisor_rehearsal.py"
+      - "scripts/rewetting_pilot_epoch_review.py"
+      - "tests/test_rewetting_pilot_epoch_review.py"
       - "scripts/rewetting_pilot_durable_event_anchor_rehearsal.py"
       - "tests/test_rewetting_pilot_durable_event_anchor_rehearsal.py"
       - "scripts/rewetting_pilot_event_anchor_rehearsal.py"
