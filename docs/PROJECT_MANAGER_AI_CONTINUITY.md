@@ -2,6 +2,12 @@
 
 Robert är projektägare; ChatGPT är fortsatt huvud-AI/projektledare. När ChatGPT är otillgängligt, exempelvis på grund av kredit-/användningsgräns, ska Robert kunna fortsätta avgränsade uppgifter med en annan AI (Claude, Gemini, Mistral eller annan tjänst) utan att bygga upp projekthistoriken igen. Ingen automatisk rollförändring, permanent behörighet eller aktiv extern delegation införs här.
 
+## Gemensam ingång direkt i GitHub
+
+Börja med [AGENTS.md](../AGENTS.md) i repots rot. [CLAUDE.md](../CLAUDE.md) och [GEMINI.md](../GEMINI.md) importerar samma korta fil via `@./AGENTS.md` i kompatibla kodverktyg (se [Claude Code-dokumentation](https://code.claude.com/docs/en/memory), [Gemini CLI-dokumentation](https://geminicli.com/docs/cli/gemini-md/)). Codex känner igen AGENTS.md enligt [OpenAI-dokumentation](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex). Ingen automatisk import av stora status-/historikfiler eller externa URL:er. Faktisk inläsning är ännu inte testad i externa AI-klienter. Vanliga webbchattar kan kräva att Robert ber modellen läsa länken eller lämnar klarerat utdrag; inget tekniskt åtkomstskydd eller mandat genom Markdown.
+
+Efter merge kan Robert normalt börja med den korta instruktionen: ”Läs https://github.com/dahlinrobert-lgtm/Skog/blob/main/AGENTS.md som startfil. Bekräfta vilka instruktioner du faktiskt kunnat läsa och invänta mitt specifika uppdrag.” Hela tidigare prompten finns kvar nedan som reserv. Åtkomst till AGENTS.md godkänner inte läsning av andra filer; använd specificerad klarering och uppdragsmall.
+
 ## Starta här – ägarens reservrutin
 
 1. Öppna den valda AI-tjänsten i egen användarsession. Kontrollera tjänstens aktuella villkor, databehandling, modell/version och kostnads-/användningsgräns. Ingen ny betalning eller dataöverföring utan Roberts specifika godkännande.
