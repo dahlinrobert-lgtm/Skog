@@ -59,6 +59,8 @@ on:
       - 'tests/test_sentinel_reference_boundary_year_plan.py'
       - 'scripts/sentinel_reference_scb_gml_byte_gate.py'
       - 'tests/test_sentinel_reference_scb_gml_byte_gate.py'
+      - 'scripts/sentinel_reference_scb_gml_schema_contract.py'
+      - 'tests/test_sentinel_reference_scb_gml_schema_contract.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
@@ -101,4 +103,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 278, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 290, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
