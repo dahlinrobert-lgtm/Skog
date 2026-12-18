@@ -57,3 +57,7 @@ Azure Blob Storage är en **kandidat** för en liten metadata-only immutable eve
 | G7 markerad pilot | Exakt ny granskad plan/revision/run/approval, separat auktorisering, oförändrad budget och no publication; inga äldre inerta receipts. | NO-GO |
 
 Nästa konkreta arbetssteg är en **offline kandidat- och privilege-path-matris** med konkret resurs-/rollgräns, verifierbar kontrollpunktssemantik och kostnads-/retentionsunderlag; ingen ny generell owner-census. Efter särskilt review kan en avgränsad injicerad interface rehearsal följa, utan live-resurser. Eventuell verklig feasibility/provisionering kräver nytt uttryckligt beslut; om gemensamma admin/restore-vägar inte kan avgränsas håll NO-GO och återför till ägaren. Ingen försämring av completion gate. PM #103 12/56 adapterevidens, 44 utan enligt senast verifierad i detta spår; återvätning unknown, annan metadata-only adaptermappning möjlig separat. Ingen ändring av källor/kundfeed/rättigheter/publikation. Source status och data overview bedömda, ej ändrade.
+
+## Uppföljning efter #1706
+
+[Resurs-, privilegie- och kostnadsmatris](PM027_REWETTING_CUSTODY_PRIVILEGE_COST_MATRIX_20261218.md) staged: symbolisk resursgräns, exakt kandidat-DataActions och negativa verifieringsvägar, indikativa kostnadsscenarier med öppna priser/retention. Nästa offline injecterat remote custody-interface; inga Azure writes eller ny lokal databas. G2/G3 designunderlag, ej proof; G4 planned, G5–G7 NO-GO.
