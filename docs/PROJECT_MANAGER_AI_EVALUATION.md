@@ -49,3 +49,7 @@ Vid framtida kvalificering ska nya, icke-publicerade fall med ägarstyrd custody
 Återanvänder [ansvarspolicyn](PROJECT_MANAGER_AI_RESPONSIBILITY.md), befintligt project-manager-testworkflow med oförändrade permissions och [projektledarregler](PROJECT_MANAGER_RULES.md). Ny ren modul behövs för att separera övningsfacit från mandatbeslutet. Ingen ändring av källor, kostnader, datalagring, externa integrationer eller produktion.
 
 Nästa: verifiera ny PR-CI; bygg ett syntetiskt, append-only-format för granskningsbevis (inkl. replay, kritiska incidenter, version/scope, oenighet och dubblettskydd) utan livepersistens. Därefter separat godkännande av kostnad/leverantör/modellversion/data innan verklig användning.
+
+## Syntetiskt granskningsbevis (2026-12-18)
+
+Se [prestationsregister och append-only rehearsal](PROJECT_MANAGER_AI_EVIDENCE.md). Förhandsregistrering, review, incident, hashkedja mot betrodd head och valfri resursmätning provas offline. Ingen autentisering, livepersistens, kvalificeringspoäng eller automatisk delegation.
