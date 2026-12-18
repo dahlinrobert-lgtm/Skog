@@ -26,3 +26,7 @@ Efter merge och grön CI, sammanställ en design-to-evidence matrix från redan 
 | Release gate | Skriftlig avgränsning av disposable proof, inget source contact, separat explicit godkännande före ny resurs/roll/kostnad/retention lock |
 
 G2/G3 design only; G4 offline rehearsal är inte verklig custody-verifiering; G5–G7 NO-GO. F03 publisher-wait/auth/clock oförändrat. PM #103 senaste verifierade här 12/56, 44 utan; återvätning unknown. Inga ändringar av käll-, kund- eller rättighetsdata; source status/data overview bedömda, ej ändrade.
+
+## Uppföljning efter #1741
+
+[#1741](https://github.com/dahlinrobert-lgtm/Skog/pull/1741) mergad; [offline CI #40](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50375323895) 573/573 OK. [Samlad G2/G3 custody feasibility](PM027_REWETTING_CUSTODY_FEASIBILITY_20261218.md) dokumenterar öppna P01–P10, regional kostnad/retention/effective-access och design-to-evidence gate. Avgränsad offline public retail response review 15 nya tester, 588/588 lokala; hosted CI återstår. Ingen aktuell regional prisresponse, provider, budget, provisioning, oberoende custody eller source-contact verifierad/godkänd. Nästa: CI, exact script pin och separat avgränsat offentligt pris-GET-beslut. G5–G7 NO-GO.

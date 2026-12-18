@@ -105,3 +105,7 @@ G2/G3: resursskiss, privilegievägar och kvantifierad kostnad staged som design,
 ## Uppföljning efter #1709
 
 [Injicerat remote custody-interface rehearsal](PM027_REWETTING_REMOTE_CUSTODY_REHEARSAL_20261218.md) staged, 442/442 lokala unittest (+21) OK, hosted CI återstår; single bounded census, explicit retained Pin, fixed slot/conditional create och exact readback, alla authority-flaggor false. Nästa bounded wire-response/interruptible transport-deadline och authenticated complete pagination/snapshot consistency samt unknown-outcome/restart-grind offline. G2/G3 faktiska bevis öppna, G5–G7 NO-GO.
+
+## Uppföljning efter #1741
+
+[#1741](https://github.com/dahlinrobert-lgtm/Skog/pull/1741) mergad; [offline CI #40](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50375323895) 573/573 OK. [Samlad G2/G3 custody feasibility](PM027_REWETTING_CUSTODY_FEASIBILITY_20261218.md) dokumenterar öppna P01–P10, regional kostnad/retention/effective-access och design-to-evidence gate. Avgränsad offline public retail response review 15 nya tester, 588/588 lokala; hosted CI återstår. Ingen aktuell regional prisresponse, provider, budget, provisioning, oberoende custody eller source-contact verifierad/godkänd. Nästa: CI, exact script pin och separat avgränsat offentligt pris-GET-beslut. G5–G7 NO-GO.
