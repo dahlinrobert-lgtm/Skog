@@ -93,3 +93,12 @@ renderTask(task("PM-027", "P0"));
 assert.ok(texts(list).includes("ej strukturerade i denna snapshot"));
 assert.ok(!flatten(list).some(n => n.tagName === "progress"));
 console.log("Milestone render checks passed.");
+
+renderTask({...taskWithMilestones, milestones: [m("PM-027-A", "unknown"), m("PM-027-B", "unknown")]});
+assert.ok(texts(list).includes("2 ej individuellt bedömda"));
+assert.ok(texts(list).includes("ingen framstegsberäkning innan individuell statusbedömning"));
+assert.ok(!flatten(list).some(n => n.tagName === "progress"));
+renderTask({...taskWithMilestones, milestones: [m("PM-027-A", "unknown"), m("PM-027-B", "partial")]});
+assert.ok(texts(list).includes("0 av 2 helt verifierade enligt backloggen · 1 okända"));
+assert.ok(flatten(list).some(n => n.tagName === "progress"));
+console.log("Unassessed planning milestones render checks passed.");
