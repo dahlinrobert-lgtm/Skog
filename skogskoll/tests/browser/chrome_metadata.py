@@ -11,7 +11,7 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import subprocess
 import tempfile
@@ -61,8 +61,46 @@ def run(cmd, timeout=30):
     return r
 
 
+def gpg_file_arg(gpg, path, *, windows=None):
+    """Use MSYS2 absolute drive paths for the reviewed Git for Windows layout only.
+
+    This is not a general Windows GPG adapter. Never translate UNC/device/relative
+    paths, or try a fallback home. Python still accesses its native Path objects.
+    """
+    if windows is None:
+        windows = os.name == 'nt'
+    if not windows:
+        return str(path)
+    exe = PureWindowsPath(gpg)
+    require(exe.is_absolute() and tuple(p.lower() for p in exe.parts[-4:]) ==
+            ('git', 'usr', 'bin', 'gpg.exe'), 'unsupported Windows GPG layout')
+    raw = str(path)
+    p = PureWindowsPath(raw)
+    require(p.is_absolute() and re.fullmatch(r'[A-Za-z]:', p.drive) and p.root == '\\',
+            'GPG path must use a local absolute Windows drive')
+    # Reject aliases and traversal before passing a path to the MSYS2 runtime.
+    require(len(p.parts) > 1 and all(part not in ('.', '..') and not part.endswith((' ', '.')) and
+            not any(c in part for c in ':*?<>|"') and all(ord(c) >= 32 for c in part)
+            for part in p.parts[1:]), 'ambiguous GPG path component')
+    require(not any(part in ('.', '..') for part in re.split(r'[\\/]', raw)),
+            'GPG path traversal rejected')
+    return '/' + p.drive[0].lower() + '/' + '/'.join(p.parts[1:])
+
+
+def checked_home_arg(gpg, gpgconf, home, *, windows=None):
+    if windows is None:
+        windows = os.name == 'nt'
+    arg = gpg_file_arg(gpg, home, windows=windows)
+    if windows:
+        # Read-only exact scope confirmation before any keygen/import or agent kill.
+        r = run([str(gpgconf), '--homedir', arg, '--list-dirs', 'homedir'])
+        require(r.returncode == 0 and r.stdout.decode('utf-8', 'strict').rstrip('\r\n') == arg,
+                'MSYS2 home scope not confirmed')
+    return arg
+
+
 def gpg_base(gpg, home):
-    return [gpg, '--no-options', '--homedir', str(home), '--batch', '--no-tty',
+    return [gpg, '--no-options', '--homedir', gpg_file_arg(gpg, home), '--batch', '--no-tty',
             '--no-auto-key-retrieve', '--auto-key-locate', 'clear', '--disable-dirmngr',
             '--no-auto-check-trustdb']
 
@@ -97,11 +135,12 @@ def isolated_home(gpg):
     with tempfile.TemporaryDirectory(prefix='skog-chrome-gpg-') as tmp:
         home = Path(tmp)
         os.chmod(home, 0o700)
+        home_arg = checked_home_arg(gpg, gpgconf, home)
         try:
             yield home
         finally:
             # Only the agent associated with this newly created home; never the default home.
-            result = run([str(gpgconf), '--homedir', str(home), '--kill', 'gpg-agent'])
+            result = run([str(gpgconf), '--homedir', home_arg, '--kill', 'gpg-agent'])
             require(result.returncode == 0, 'isolated GPG agent cleanup not confirmed')
 
 
@@ -112,12 +151,12 @@ def verify_release(gpg, key, signed, pin, now):
         key_file, sig_file, clear = [home / n for n in ('candidate.pub', 'candidate.InRelease', 'verified.txt')]
         key_file.write_bytes(key)
         sig_file.write_bytes(signed)
-        r = run(base + ['--import', str(key_file)])
+        r = run(base + ['--import', gpg_file_arg(gpg, key_file)])
         require(r.returncode == 0, 'key import failed in isolated home')
         r = run(base + ['--with-colons', '--with-fingerprint', '--with-subkey-fingerprint', '--list-keys'])
         require(r.returncode == 0, 'key listing failed')
         signers = parse_keys(r.stdout, pin, int(now.timestamp()))
-        r = run(base + ['--status-fd', '1', '--output', str(clear), '--verify', str(sig_file)])
+        r = run(base + ['--status-fd', '1', '--output', gpg_file_arg(gpg, clear), '--verify', gpg_file_arg(gpg, sig_file)])
         require(r.returncode == 0, 'InRelease signature failed')
         status = [line.split()[1:] for line in r.stdout.decode('ascii', 'strict').splitlines() if line.startswith('[GNUPG:] ')]
         forbidden = {'BADSIG', 'ERRSIG', 'EXPSIG', 'EXPKEYSIG', 'REVKEYSIG', 'KEYEXPIRED', 'SIGEXPIRED', 'NO_PUBKEY', 'NODATA', 'FAILURE', 'ERROR', 'BADARMOR'}
