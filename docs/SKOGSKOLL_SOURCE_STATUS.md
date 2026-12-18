@@ -3989,3 +3989,23 @@ Added [bounded attribute census](../scripts/sentinel_reference_completed_backup_
 ## 2026-12-18 – Completed backup attribute census CI verified; local runbook prepared
 
 PR [#1690](https://github.com/dahlinrobert-lgtm/Skog/pull/1690) merged at `9ee18de01dcaf78a28d7073ac376a594f5bdb4e3`. [Reference CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50325713030) job 155239927192 log verified 194/194 tests including 11 new census tests; [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50325712893) and [snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50325712646) success. [Pinned Windows runbook](SENTINEL_COMPLETED_BACKUP_LOCAL_CENSUS_RUNBOOK_2026-12-18.md) uses exact eight merged scripts, Git blob identities and SHA-256 pins verified; inert preflight passed in local Linux Python 3.12.16. Owner requested continuation; run explicit confirmation only with owner approval for temporary extraction and read-only aggregate attribute scan on trusted private fixed local drive, at least 10 GiB free. Actual extraction/attribute census/Windows run not performed here. Next receive sanitized genuine aggregate JSON, reconcile 1,385,498 denominator and per-target date kinds/year buckets; then separate date-source semantics and geographic/control frame review. No geometry values, new packages, source requests, imagery, Azure, evaluation or publication. All other holds unchanged.
+
+
+## 2026-12-18 – Owner-local completed attribute census passed; bounded date-source census staged
+
+PR [#1692](https://github.com/dahlinrobert-lgtm/Skog/pull/1692) merged at `0d616668c35219e8098b2e374169a60dd57123fe`; [main UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50327601202) succeeded. Owner supplied local Windows final JSON `completed_backup_attribute_census_complete`. Archive/member hashes and sizes match preceding pinned schema evidence; GPKG member CRC verified, both archive reads equal, original preserved, temporary cleanup complete. National 1,385,498 rows = 6,535 code 2580 + 10,200 code 2582 + 1,368,763 other four-digit codes; missing/malformed 0. No geographic containment claim. Source is owner terminal output, not independently accessed local bytes.
+
+| Stored Avvdatum year | 2580 Luleå | 2582 Boden |
+|---|---:|---:|
+| Before 2022 | 5212 | 8139 |
+| 2022 | 279 | 522 |
+| 2023 | 204 | 398 |
+| 2024 | 274 | 386 |
+| 2025 | 271 | 343 |
+| After 2025 | 289 | 411 |
+| Null | 6 | 1 |
+| Total | 6535 | 10200 |
+
+All 16,728 non-null dates are ISO datetime naive; no other date kinds. All count identities reconcile. 2,677 records in written years 2022–25 (1,028 Luleå, 1,649 Boden); not an eligible cohort, no proof of timezone, true harvest date, maturity, forest or coastal containment. Prior product-description review in handover defines KallaDatum as provenance and Avvdatum as reported harvest date, not change onset. Prior separate Gräsmyr inventory observed five source labels; do not assume same distribution here.
+
+New [bounded date-source census](../scripts/sentinel_reference_completed_backup_date_source.py) and [nine synthetic tests](../tests/test_sentinel_reference_completed_backup_date_source.py) retain existing custody pins, schema pin adds KallaDatum TEXT(50), same 600s/50M VM statement budget and 10 GiB recommendation. Read-only SQL projects Avvdatum and KallaDatum only for exact target codes, national count and previously observed per-municipality/year/date-kind counts must reconcile; fixed source counters by written year, exact previously observed labels plus null/blank/other-text/nontext, no unknown label or row/individual date output. No acquisition fields, geometry, source calls or new packages. Counts do not establish date semantics or independence. All 203/203 local Python 3.12.16 reference tests passed, including nine new fixtures; existing 39 relevant local file Git blob identities match main. Inert preflight exit 2 confirmation_required. New script SHA-256 `440632baf75784e087f8136fe41bfb38fef6702e149a6b12176745abb4727790`. PR CI pending. Actual date-source values not yet read. Next after green CI and separate owner confirmation: pin Windows runbook for bounded local date-source scan, reconcile aggregate, separately review time interpretation/maturity, study mask/control forest frame and dependencies before freezing any real selection. No whole ZIP CRC/whole SQLite integrity performed by this scan; original source authenticity/coverage, reference eligibility, model evaluation and customer publication not established. F03/F04, Expat/native HOLD, Norrbotten topology, national land-water and Satmosaik QA unchanged. No imagery, Azure, production or customer changes.
