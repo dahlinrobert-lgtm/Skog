@@ -100,7 +100,9 @@ def _records(rows, deadline):
             "geometry_header_issue_rows": sum(sum(g["issues"].values()) for g in groups.values())}
 
 
-def _scan(path, *, records=None):
+def _scan(path, *, records=None, full_blob=False):
+    if full_blob and records is None:
+        raise Error("full_geometry_consumer_required")
     conn = sqlite3.connect(path.as_uri() + "?mode=ro&cache=private", uri=True, timeout=1)
     try:
         conn.execute("PRAGMA trusted_schema=OFF")
@@ -139,9 +141,11 @@ def _scan(path, *, records=None):
         candidate = target + " AND typeof(Avvdatum)='text' AND substr(Avvdatum,1,10) COLLATE BINARY BETWEEN '2022-01-01' AND '2025-12-22'"
         columns = ['"Kommunnr"', f'CASE WHEN {target} THEN Avvdatum END',
                    f'CASE WHEN {target} THEN KallaDatum END']
+        geometry = ("CASE WHEN typeof(geom)='blob' AND length(geom)<=216226 THEN geom END"
+                    if full_blob else "CASE WHEN typeof(geom)='blob' THEN substr(geom,1,49) END")
         columns += [f'CASE WHEN {candidate} THEN {value} END' for value in
                     ("1", "typeof(geom)", "length(geom)",
-                     "CASE WHEN typeof(geom)='blob' THEN substr(geom,1,49) END")]
+                     geometry)]
         rows = conn.execute('SELECT ' + ','.join(columns) + ' FROM main."UtfordAvverkningYta"',
                             TARGETS * 6)
         return (records or _records)(rows, deadline)
