@@ -15,3 +15,7 @@
 ## Nästa tekniska utvecklingssteg
 
 Efter merge och grön CI: bind exact ACK-intent digest/slot/record/consumed request+approval till befintlig retained-lineage-authority före handoff, separat process-exit av ACK-parent mellan ACK och readback; test retained mismatch och all-domain rollback negative control, ingen ny DB. Verkligt remote snapshot/wire, provider effective access/retention/independent custody och F03 identity/clock kvarstår; G2/G3 design/indikativ delkostnad, G5–G7 NO-GO. PM #103 senaste verifierade här 12/56, 44 utan; återvätning unknown. Ingen Azure/source/customer/cost/licence change. Source status/data overview bedömda, ej ändrade.
+
+## Uppföljning 2026-12-18
+
+[#1732 mergad](https://github.com/dahlinrobert-lgtm/Skog/pull/1732), `4993770aff9d5a9d5c6f96571a394d66f7b3a49e`; [offline CI #38](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50349474704) job 155322658354 rålogg 533/533 OK (20.484 s, +19), snapshot #1717/customer UI #2431 success. [Exact ACK-intent lineage](PM027_REWETTING_CUSTODY_ACK_LINEAGE_REHEARSAL_20261218.md) staged; existing fifth file, same schema, real parent exit and separate receipt-pin rollback review; no real authority.
