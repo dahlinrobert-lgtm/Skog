@@ -100,7 +100,7 @@ def _records(rows, deadline):
             "geometry_header_issue_rows": sum(sum(g["issues"].values()) for g in groups.values())}
 
 
-def _scan(path):
+def _scan(path, *, records=None):
     conn = sqlite3.connect(path.as_uri() + "?mode=ro&cache=private", uri=True, timeout=1)
     try:
         conn.execute("PRAGMA trusted_schema=OFF")
@@ -144,12 +144,12 @@ def _scan(path):
                      "CASE WHEN typeof(geom)='blob' THEN substr(geom,1,49) END")]
         rows = conn.execute('SELECT ' + ','.join(columns) + ' FROM main."UtfordAvverkningYta"',
                             TARGETS * 6)
-        return _records(rows, deadline)
+        return (records or _records)(rows, deadline)
     finally:
         conn.close()
 
 
-def _inspect(path, census, copied, checksum, digest):
+def _inspect(path, census, copied, checksum, digest, *, scan=None):
     if (copied, checksum, digest) != (MEMBER_BYTES, MEMBER_CRC, MEMBER_SHA):
         raise Error("observed_member_pin_mismatch")
     feature, = census["feature_tables"]
@@ -162,7 +162,7 @@ def _inspect(path, census, copied, checksum, digest):
             or fields.get("KallaDatum") != "TEXT(50)"):
         raise Error("observed_schema_pin_mismatch")
     print('{"status":"local_progress","phase":"bounded_candidate_geometry_prefix"}', flush=True)
-    return _scan(path)
+    return (scan or _scan)(path)
 
 
 def review(path, *, confirmed=False):
