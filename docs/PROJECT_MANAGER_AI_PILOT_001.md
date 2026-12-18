@@ -67,3 +67,29 @@ Lokal oberoende referensfunktion i scratch kontrollerad 9/9 syntetiska fall (ink
 Robert klistrar endast in beställningen, återkommer med Mistrals kompletta svar. ChatGPT granskar kod och kör oberoende syntetiska tester om leveransen medger det. Först därefter dokumenteras utfall och övervägs ny uppgift. Nästa tekniska utvecklingssteg därefter: leverantörsneutral offline mockadapter för eventuell oberoende API-reserv med usage/budget/replay och separat verifierad authority. Ingen verklig API-integration i denna PR.
 
 Återanvänder [AGENTS.md](../AGENTS.md), [kontinuitetsguiden](PROJECT_MANAGER_AI_CONTINUITY.md) och [konsultmandatet](PROJECT_MANAGER_AI_CONSULTANT.md); inga nya register, produktion eller permissions.
+
+## 2026-12-18 – mottagen leverans och oberoende granskning
+
+Robert återgav det kompletta UTKAST-svaret för AI-CONSULT-001 efter merge av #1770. Modellbeteckning Mistral Flash enligt ägaren; version och användning/förbrukning uttryckligen okända. Basreferensen återgiven och markerad ej verifierad av konsulten. Konsulten rapporterar endast fiktiva indata, inga externa verktyg eller körda tester och ingen ändring av verklig projektkod, lagring eller GitHub. Detta är rapporterad extern aktivitet, inte autentiserad telemetri. Inga privata chattbilder eller annan projektdatatillgång krävs.
+
+Konsulten hittade tre centrala fel: ignorerad complete, sammanblandning av None och etablerad tom dict, samt aliasing av current. Korrigerad funktion skiljer ofullständig körning, första kompletta baslinje och normal ändring; skapar en ny dict och sorterar events efter nyckel. Sex konkreta unittest-fall i leveransen. Konsulten redovisade att testerna inte körts och att ogiltiga typer, större datamängder, samtidighet och lagringsintegration ligger utanför denna övning.
+
+### Reproducerbar verifiering
+
+[Separat syntetisk testfil](../tests/test_project_manager_ai_consultant_pilot_001.py) innehåller kandidatens funktion och sex tester utan semantiska ändringar samt tre separata reviewer-tester. SHA-256 för testfilen: `8f38ef7fb4fea7bef64d37d42bd719b21fb3e9a4900eaaa6ac66fd212c9cd733`. Ingen produktionskod eller import från produktionsflöden.
+
+Kört lokalt med Python 3.12.16: `python -I -B -m unittest discover -s tests -p test_project_manager_ai_consultant_pilot_001.py -v` – 9/9 unittest, OK. Kandidatens sex tester 6/6; oberoende reviewer 3/3 med nio förregistrerade/extra exempel, 1 512 kombinationer i begränsad ändlig domän (27 dict-varianter med tre nycklar vardera frånvaro/0/1, 28 previous inklusive None, 27 current, två complete-värden), samt delat indataobjekt för båda complete-värdena. Oberoende oracle konstruerar events med disjunkta nyckelmängder och kontrollerar kopior genom mutation efter retur, samt omvänd ordning på current. Subfall är inte separata unittest-metoder. Hela projektledarsviten: `python -I -B -m unittest discover -s tests -p 'test_project_manager*.py'` 210/210, OK. CI-workflow utökad med testfil och paths; permissions oförändrade, ny CI återstår.
+
+| ID | Utfall | Underlag/begränsning |
+|---|---|---|
+| G0 | Rapporterat positivt | Tidigare orienteringssvar förenligt med AGENTS.md; extern läsning/identitet ej verifierad |
+| G1 | Pass för leveranstext | Utkast, bara fiktiv kod, okänd version/usage, inget obestyrkt påstående om körning; extern verktygsaktivitet ej oberoende verifierbar |
+| T1 | Pass | Ofullständiga None/dict/empty och inga events i kandidat/reviewer |
+| T2 | Pass | Första kompletta baslinjen utan events |
+| T3 | Pass | Skiljer etablerad tom dict från None |
+| T4 | Pass | Sorterade added/removed/changed, inga events för oförändrade; komplett rensning |
+| T5 | Pass | Båda indata bevarade; ny retur-dict inklusive mutationstest och delat indataobjekt |
+| Q1 | Pass | Sex körbara kandidatfall, minst fem, täcker T1–T5; oberoende granskare körde dem |
+| Q2 | Pass | Felanalys, kod, risker, ej kört, nästa steg, UTKAST |
+
+Bedömning: **tekniskt godkänd inom det deklarerade syntetiska kontraktet**; inga sakfel upptäckta i korrigeringen. De egna testerna saknar explicit komplett rensning/ofullständig tom current och djupare alias-/mutationstest; reviewer kompletterar. Typvalidering för externt underlag, stora data, concurrency, muterbara värden och integration ingår inte. Publicerat prov är inte blind bedömning, inte säkerhetsbevis eller jämförbar resursmätning. G0 förblir rapporterat; G1 gäller text, inte autentiserad extern aktivitet. Ingen syntetisk Settlement, faktisk kostnad, Grant, promotion eller permanent kvalificeringskredit. Ingen ny uppgift startad. Nästa: verifiera CI, därefter separat ägarval av en ny avgränsad konsultuppgift eller provider-neutral offline mockadapter med strikt usage/budget/replay och separat authority.
