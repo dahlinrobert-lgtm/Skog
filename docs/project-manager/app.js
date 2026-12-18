@@ -485,6 +485,92 @@
     });
   };
 
+  // PM-029: browser read cadence, not a source collection schedule.
+  const stockholmClock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Stockholm", weekday: "short", hour: "2-digit",
+    minute: "2-digit", second: "2-digit", hourCycle: "h23"
+  });
+  const pollDelay = (now) => {
+    const parts = Object.fromEntries(stockholmClock.formatToParts(now).map(p => [p.type, p.value]));
+    const hour = Number(parts.hour);
+    const weekend = parts.weekday === "Sat" || parts.weekday === "Sun";
+    const active = hour < 1 || hour >= (weekend ? 10 : 16);
+    const elapsed = (Number(parts.minute) * 60 + Number(parts.second)) * 1000 + now.getMilliseconds();
+    // In inactive hours wake at the next local hour, including the active-window boundary.
+    // Avoid an immediate retry if a response completed just before the boundary.
+    return active ? 60_000 : Math.max(1000, 3_600_000 - elapsed);
+  };
+  const publicationTime = (value) => {
+    if (typeof value !== "string" || !/(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return NaN;
+    return Date.parse(value);
+  };
+  const validatePublication = (publication) => {
+    const runId = String(publication?.source_workflow_run_id ?? "");
+    const expectedPayload = "snapshots/" + runId + "/dashboard-data.json";
+    const expectedManifest = "snapshots/" + runId + "/manifest.json";
+    if (publication?.latest_schema_version !== 1 ||
+        publication.snapshot_type !== "read_only_github_inventory" ||
+        !/^[1-9]\d{0,19}$/.test(runId) ||
+        (typeof publication.source_workflow_run_id === "number" &&
+          !Number.isSafeInteger(publication.source_workflow_run_id)) ||
+        publication.payload_blob !== expectedPayload ||
+        publication.manifest_blob !== expectedManifest ||
+        !Number.isSafeInteger(publication.payload_bytes) || publication.payload_bytes <= 0 ||
+        !/^[a-f0-9]{64}$/.test(publication.payload_sha256 || "") ||
+        !Number.isFinite(publicationTime(publication.inventory_observed_at_utc)) ||
+        !Number.isFinite(publicationTime(publication.published_at_utc)) ||
+        publicationTime(publication.inventory_observed_at_utc) > Date.now() + 300_000) {
+      throw new Error("latest.json har fel schema eller en ogiltig snapshotreferens.");
+    }
+    return runId;
+  };
+  const comparePublication = (previous, next) => {
+    const nextId = validatePublication(next);
+    if (!previous) return "new";
+    const previousId = validatePublication(previous);
+    if (nextId === previousId) {
+      const fields = ["payload_blob", "manifest_blob", "payload_bytes", "payload_sha256",
+        "inventory_observed_at_utc", "published_at_utc"];
+      if (fields.some(k => previous[k] !== next[k])) {
+        throw new Error("En tidigare verifierad run har fått annan metadata.");
+      }
+      return "same";
+    }
+    if (BigInt(nextId) <= BigInt(previousId) ||
+        publicationTime(next.inventory_observed_at_utc) <= publicationTime(previous.inventory_observed_at_utc)) {
+      throw new Error("latest.json pekar på en äldre eller icke jämförbar observation.");
+    }
+    return "new";
+  };
+  const validateCompleteSnapshot = (data, publication) => {
+    const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
+    const distinct = (rows, key) => rows.every(r => object(r) && typeof r[key] === "string" && r[key].trim()) &&
+      new Set(rows.map(r => r[key])).size === rows.length;
+    const registry = data?.source_registry;
+    const backlog = data?.priority_backlog;
+    if (data?.schema_version !== 1 || data.snapshot_type !== "read_only_github_inventory" ||
+        data.status !== "success" || data.observed_at_utc !== publication.inventory_observed_at_utc ||
+        !Number.isSafeInteger(data.expected_repositories) || data.expected_repositories <= 0 ||
+        data.successful_repositories !== data.expected_repositories || data.failed_repositories !== 0 ||
+        !Array.isArray(data.errors) || data.errors.length !== 0 ||
+        data.security?.read_only !== true || data.security?.no_repository_writes !== true ||
+        data.security?.no_secrets_in_output !== true ||
+        !Array.isArray(data.projects) || data.projects.length !== data.expected_repositories ||
+        !distinct(data.projects, "project_id") || !distinct(data.projects, "repository") ||
+        !data.projects.every(p => p.status === "success" && Array.isArray(p.open_work_items) &&
+          p.open_work_items.every(object) && Array.isArray(p.latest_workflow_runs) && p.latest_workflow_runs.every(object)) ||
+        registry?.schema_version !== 1 || registry.status !== "success" ||
+        registry.source_repository !== "dahlinrobert-lgtm/Skog" || registry.source_ref !== "main" ||
+        registry.source_path !== "data-platform/config/sources.yml" ||
+        !Array.isArray(registry.sources) || !registry.sources.length ||
+        registry.expected_sources !== registry.sources.length || !distinct(registry.sources, "source_id") ||
+        !registry.sources.every(r => r.operations == null || object(r.operations)) ||
+        backlog?.status !== "success" || !Array.isArray(backlog.tasks) ||
+        backlog.task_count !== backlog.tasks.length || !backlog.tasks.every(object)) {
+      throw new Error("Den publicerade inventeringen är ofullständig eller har fel schema.");
+    }
+  };
+
   const authConfig = window.PROJECT_MANAGER_AUTH;
   const authPanel = byId("auth-panel");
   const dashboard = byId("dashboard-content");
@@ -492,11 +578,35 @@
   const logoutButton = byId("logout-button");
   const authMessage = byId("auth-message");
   const accessState = byId("access-state");
+  const refreshNotice = byId("refresh-notice");
+  const refreshButton = byId("refresh-button");
+  let session = null;
 
+  const discardView = () => {
+    dashboard.hidden = true;
+    showError("Ingen verifierad live-data tillgänglig.");
+    for (const id of ["metric-projects", "metric-work", "metric-failed", "metric-success"])
+      setText(id, "—");
+    for (const id of ["priority-backlog-summary", "source-registry-summary", "source-evidence-summary"])
+      setText(id, "Inväntar verifierad data.");
+    refreshNotice.textContent = "";
+  };
+  const stopSession = () => {
+    const previous = session;
+    session = null;
+    if (previous) {
+      clearTimeout(previous.timer);
+      previous.controller?.abort();
+      previous.last = null;
+    }
+    refreshButton.disabled = true;
+    discardView();
+  };
   const showAuthError = (message) => {
+    stopSession();
+    accessState.textContent = "Åtkomst behöver verifieras";
     authMessage.textContent = message;
     authPanel.hidden = false;
-    dashboard.hidden = true;
     loginButton.hidden = false;
     loginButton.textContent = "Försök igen";
   };
@@ -507,11 +617,11 @@
     logoutButton.hidden = false;
   };
   const setSignedOut = () => {
+    stopSession();
     accessState.textContent = "Inte inloggad";
     loginButton.hidden = false;
     loginButton.textContent = "Logga in";
     logoutButton.hidden = true;
-    dashboard.hidden = true;
     authPanel.hidden = false;
     authMessage.textContent = "Logga in med ett konto som har läsbehörighet till projekt-manager-containern.";
   };
@@ -530,114 +640,187 @@
     },
     cache: { cacheLocation: "sessionStorage", storeAuthStateInCookie: false }
   });
-
-  const getStorageToken = async (account) => {
-    const request = { scopes: [authConfig.storageScope], account };
+  const isCurrent = current => session === current;
+  const requireCurrent = current => {
+    if (!isCurrent(current)) throw new Error("Avslutad session.");
+  };
+  const getStorageToken = async (current, interactive) => {
+    const request = { scopes: [authConfig.storageScope], account: current.account };
     try {
       return await msalApp.acquireTokenSilent(request);
     } catch (error) {
-      if (error instanceof window.msal.InteractionRequiredAuthError) {
+      // Only a user-initiated login can open an authentication popup.
+      requireCurrent(current);
+      if (interactive && error instanceof window.msal.InteractionRequiredAuthError) {
         return await msalApp.acquireTokenPopup(request);
       }
       throw error;
     }
   };
-
-  const loadPrivateSnapshot = async (account) => {
-    setSignedIn(account);
-    authMessage.textContent = "Hämtar behörighet för Azure Storage …";
+  class AccessFailure extends Error {}
+  const readResponse = async (url, headers, signal) => {
+    const response = await fetch(url, {method: "GET", cache: "no-store", redirect: "error", headers, signal});
+    if (response.status === 401 || response.status === 403) throw new AccessFailure("Azure nekade åtkomst.");
+    if (!response.ok) throw new Error("Azure svarade med HTTP " + response.status + ".");
+    return response;
+  };
+  const renderVerified = (current, entry) => {
+    // Restore the last verified view if a candidate render fails after a partial DOM update.
     try {
-      const tokenResult = await getStorageToken(account);
+      render(entry.data, entry.publication);
+      current.last = entry;
+      current.stale = Date.now() - publicationTime(entry.data.observed_at_utc) > 86_400_000;
+    } catch (error) {
+      if (!current.last) throw error;
+      try {
+        render(current.last.data, current.last.publication);
+      } catch (_) {
+        throw new AccessFailure("Den verifierade vyn kunde inte återställas.");
+      }
+      throw error;
+    }
+  };
+  const updateAge = current => {
+    const stale = Date.now() - publicationTime(current.last.data.observed_at_utc) > 86_400_000;
+    if (stale !== current.stale) renderVerified(current, current.last);
+  };
+  const schedule = current => {
+    if (!isCurrent(current)) return;
+    clearTimeout(current.timer);
+    current.timer = setTimeout(() => refresh(current, false), pollDelay(new Date()));
+  };
+  const refresh = async (current, interactive) => {
+    if (!isCurrent(current) || current.busy) return;
+    clearTimeout(current.timer);
+    current.busy = true;
+    refreshButton.disabled = true;
+    let tokenVerified = false;
+    let timeout;
+    try {
+      const tokenResult = await getStorageToken(current, interactive);
+      requireCurrent(current);
+      if (typeof tokenResult?.accessToken !== "string" || !tokenResult.accessToken ||
+          tokenResult.account?.homeAccountId !== current.account.homeAccountId ||
+          tokenResult.account?.tenantId !== current.account.tenantId) throw new AccessFailure("Kontot kunde inte verifieras.");
+      tokenVerified = true;
       const headers = {
         "Authorization": "Bearer " + tokenResult.accessToken,
         "x-ms-date": new Date().toUTCString(),
         "x-ms-version": authConfig.storageApiVersion
       };
-      const pointerResponse = await fetch(authConfig.latestUrl, {
-        method: "GET",
-        cache: "no-store",
-        headers
-      });
-      if (!pointerResponse.ok) {
-        throw new Error("Azure latest.json svarade HTTP " + pointerResponse.status +
-          ". Kontrollera Storage Blob Data Reader och CORS.");
-      }
+      current.controller = new AbortController();
+      const controller = current.controller;
+      timeout = setTimeout(() => controller.abort(), 30_000);
+      const pointerResponse = await readResponse(authConfig.latestUrl, headers, controller.signal);
       const publication = await pointerResponse.json();
-      const runId = String(publication.source_workflow_run_id ?? "");
-      const expectedPayload = "snapshots/" + runId + "/dashboard-data.json";
-      const expectedManifest = "snapshots/" + runId + "/manifest.json";
-      if (publication.latest_schema_version !== 1 ||
-          publication.snapshot_type !== "read_only_github_inventory" ||
-          !/^\d+$/.test(runId) ||
-          publication.payload_blob !== expectedPayload ||
-          publication.manifest_blob !== expectedManifest ||
-          !Number.isSafeInteger(publication.payload_bytes) || publication.payload_bytes <= 0 ||
-          !/^[a-f0-9]{64}$/.test(publication.payload_sha256 || "")) {
-        throw new Error("latest.json har fel schema eller en ogiltig snapshotreferens.");
+      requireCurrent(current);
+      if (controller.signal.aborted) throw new Error("Tidsgränsen för snapshotläsning överskreds.");
+      const comparison = comparePublication(current.last?.publication, publication);
+      if (comparison === "new") {
+        const containerUrl = authConfig.containerUrl.replace(/\/+$/, "");
+        const payloadUrl = new URL(publication.payload_blob, containerUrl + "/");
+        if (payloadUrl.origin !== new URL(containerUrl).origin ||
+            !payloadUrl.href.startsWith(containerUrl + "/snapshots/")) {
+          throw new Error("Snapshotreferensen ligger utanför den konfigurerade Azure-containern.");
+        }
+        const response = await readResponse(payloadUrl.href, headers, controller.signal);
+        const bytes = await response.arrayBuffer();
+        requireCurrent(current);
+        if (bytes.byteLength !== publication.payload_bytes) throw new Error("Snapshotens byteantal stämmer inte.");
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        const actualSha256 = Array.from(new Uint8Array(digest))
+          .map(value => value.toString(16).padStart(2, "0")).join("");
+        requireCurrent(current);
+        if (controller.signal.aborted || actualSha256 !== publication.payload_sha256)
+          throw new Error("Snapshotens SHA-256 eller tidsgräns stämmer inte.");
+        const data = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes));
+        validateCompleteSnapshot(data, publication);
+        renderVerified(current, {data, publication});
+      } else {
+        updateAge(current);
       }
-
-      const containerUrl = authConfig.containerUrl.replace(/\/+$/, "");
-      const payloadUrl = new URL(expectedPayload, containerUrl + "/");
-      if (payloadUrl.origin !== new URL(containerUrl).origin ||
-          !payloadUrl.href.startsWith(containerUrl + "/snapshots/")) {
-        throw new Error("Snapshotreferensen ligger utanför den konfigurerade Azure-containern.");
-      }
-      const response = await fetch(payloadUrl.href, {
-        method: "GET",
-        cache: "no-store",
-        headers
-      });
-      if (!response.ok) {
-        throw new Error("Azure snapshot svarade HTTP " + response.status +
-          ". Kontrollera behörighet, CORS och att den publicerade snapshoten finns.");
-      }
-      const bytes = await response.arrayBuffer();
-      if (bytes.byteLength !== publication.payload_bytes) {
-        throw new Error("Snapshotens byteantal stämmer inte med latest.json.");
-      }
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      const actualSha256 = Array.from(new Uint8Array(digest))
-        .map((value) => value.toString(16).padStart(2, "0")).join("");
-      if (actualSha256 !== publication.payload_sha256) {
-        throw new Error("Snapshotens SHA-256 stämmer inte med latest.json.");
-      }
-      const data = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes));
-      if (data.observed_at_utc !== publication.inventory_observed_at_utc) {
-        throw new Error("Snapshotens observationstid stämmer inte med latest.json.");
-      }
-      render(data, publication);
       authPanel.hidden = true;
       dashboard.hidden = false;
+      refreshNotice.className = "meta";
+      refreshNotice.textContent = "Senast kontrollerad: " + formatDate(new Date()) +
+        " · Automatisk kontroll varje minut under aktiva tider, annars varje timme.";
     } catch (error) {
-      showAuthError("Kunde inte läsa den senaste verifierade projektögonblicksbilden: " + error.message +
-        " Ingen projektdata visas. Kontrollera Microsoft-kontots läsbehörighet till project-manager-containern.");
+      if (!isCurrent(current)) return;
+      if (!tokenVerified || error instanceof AccessFailure || !current.last) {
+        showAuthError("Åtkomst eller en första komplett verifierad snapshot kunde inte bekräftas. Ingen projektdata visas. Logga in igen.");
+        return;
+      }
+      // A transient read/validation failure is not a new snapshot or evidence of deletion.
+      try {
+        updateAge(current);
+      } catch (_) {
+        showAuthError("Den tidigare verifierade vyn kunde inte återställas. Ingen projektdata visas.");
+        return;
+      }
+      refreshNotice.className = "notice bad";
+      refreshNotice.textContent = "Uppdateringen misslyckades " + formatDate(new Date()) +
+        ". Visar den senast verifierade snapshoten (observerad " +
+        formatDate(current.last.data.observed_at_utc) + "). Ny kontroll enligt schemat.";
+    } finally {
+      clearTimeout(timeout);
+      if (isCurrent(current)) {
+        current.controller = null;
+        current.busy = false;
+        refreshButton.disabled = false;
+        schedule(current);
+      }
     }
   };
+  const startSession = (account, interactive) => {
+    stopSession();
+    if (!account?.homeAccountId || !account?.tenantId) {
+      showAuthError("Kontots identitet kunde inte verifieras. Logga in igen.");
+      return;
+    }
+    const current = {account, timer: null, controller: null, busy: false, last: null, stale: false};
+    session = current;
+    setSignedIn(account);
+    authMessage.textContent = "Hämtar behörighet för Azure Storage …";
+    return refresh(current, interactive);
+  };
 
+  refreshButton.addEventListener("click", () => { if (session) refresh(session, false); });
   loginButton.addEventListener("click", async () => {
     loginButton.disabled = true;
+    logoutButton.disabled = true;
+    stopSession();
     authMessage.textContent = "Öppnar Microsoft-inloggning …";
     try {
       const result = await msalApp.loginPopup({ scopes: [authConfig.storageScope] });
       msalApp.setActiveAccount(result.account);
-      await loadPrivateSnapshot(result.account);
-    } catch (error) {
-      showAuthError("Inloggningen avbröts eller misslyckades: " + error.message);
+      await startSession(result.account, true);
+    } catch (_) {
+      showAuthError("Inloggningen avbröts eller misslyckades.");
     } finally {
       loginButton.disabled = false;
+      logoutButton.disabled = false;
     }
   });
-
   logoutButton.addEventListener("click", async () => {
     const account = msalApp.getActiveAccount() || msalApp.getAllAccounts()[0];
-    await msalApp.logoutPopup({ account, postLogoutRedirectUri: authConfig.redirectUri });
+    // Invalidate immediately, even if the logout popup is delayed or fails.
     setSignedOut();
+    loginButton.disabled = true;
+    logoutButton.disabled = true;
+    try {
+      await msalApp.logoutPopup({ account, postLogoutRedirectUri: authConfig.redirectUri });
+    } catch (_) {
+      authMessage.textContent = "Utloggningen kunde inte bekräftas. Projektdata är dolda. Logga in igen vid behov.";
+    } finally {
+      loginButton.disabled = false;
+      logoutButton.disabled = false;
+    }
   });
 
   const existingAccount = msalApp.getActiveAccount() || msalApp.getAllAccounts()[0];
   if (existingAccount) {
     msalApp.setActiveAccount(existingAccount);
-    loadPrivateSnapshot(existingAccount);
+    startSession(existingAccount, false);
   } else {
     setSignedOut();
   }
