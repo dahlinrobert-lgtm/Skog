@@ -816,3 +816,91 @@ raise SystemExit(0 if result.testsRun == 14 and not result.skipped and result.wa
     Write-Output 'Synthetic test complete; decision HOLD; zero Google requests.'
 }
 ```
+
+## Efter E1/E2 – Windows 14/14 godkänd (2026-12-18)
+
+[#1721](https://github.com/dahlinrobert-lgtm/Skog/pull/1721) mergad `f5dc402b94fd131a3b5298c1574327be991c9557`. [PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50339321231) job 155287335139 och [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50339727701) job 155288738137 råloggar 122/122 Node 0 fail/skip, 3/3 boundary, 14/14 metadata utan skip (explicit env -u SKOGSSIKT_TEST_SKIP_GPG_AGENT), verklig signatur + manipulation OK. Ägarrapporterad E1 båda SHA OK, E2 14/14 alla OK, 0 skip, 11.597 s, success=True, HOLD, zero Google requests. Andra E2 stoppade före test/exekvering på `Scratch already exists; stop` (AG3 redan skapad); ingen ny testkörning eller fel i första resultatet. Bevara AG3, ingen retry. Syntetisk verifieringskedja nu godkänd på Windows och CI; inte full DLL-/leverantörsattest, inte bevis om verklig signerad Google-metadata eller aktuell browser. Officiell [Google Linux signing-key reference](https://www.google.com/linuxrepositories/) återkontrollerad, aktiv publicerad primärfingerprint matchar pin EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796; [curl dokumentation](https://curl.se/docs/manpage.html) bekräftar transfer-limit pågående transfer från 8.4.0 (publicerad text, inga anrop till metadataendpoints). Tidigare ägargodkännande högst tre metadata-GET finns, men runtime-/custody-granskning och tillåten direkt HTTPS på privata host krävs före F2. F1: omhash av åtta E2-pinnar + curl; read-only namngiven begränsad DLL-inventory (observation, inte loaded-module/dynamisk dependency closure); versionskommandon för befintligt gpg med no-options, explicit kort isolerad home/no-autostart/disable-dirmngr, curl disable version, Python isolated version. Ny AG4, inga agentstarter avsiktligt, inga keygen eller nätanrop. Socket scope och <=80-byte experimentbudget som tidigare; UTC endast lokal klockobservation. F1 PowerShell ej Windows-körverifierad. Ägaren bekräftar efter F1 privat tillåten direkt HTTPS utan arbetsproxy/VPN, kända betrodda normala installationer samt rimlig synkroniserad klocka; därefter separat bedömning om tidigare tillstånd kan användas för F2. Ingen install, .deb, browserstart, Google GET eller kunddata. 0/3 Google GET, 0/8 browserfall, HOLD.
+
+### Steg F1 – lokal custody- och runtime-preflight
+
+Kör en gång på privata Windowsdatorn, gärna offline. Inga nya hämtningar behövs. Nya AG4 endast för explicit avgränsade versions-/listkommandon; ingen agentstart efterfrågas. Rapportera endast JSON eller STOP-text utan privata paths, inga retries. Namngivna DLL-hashar är observationer och inte en oberoende leverantörsattest eller komplett beroendeinventering. F2 (verklig metadata-only) får inte köras som del av detta steg.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
+    $Root = Join-Path $Parent 'ChromeMetadataShort-20261218'
+    $GitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+    $Gpg = Join-Path $GitBin 'gpg.exe'
+    $Gpgconf = Join-Path $GitBin 'gpgconf.exe'
+    $Python = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+    $Curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+    $ProbeDir = Join-Path $Parent 'AG4'
+    foreach ($Dir in @($env:LOCALAPPDATA, $Parent, $Root, $GitBin, (Split-Path -Parent $Python), (Split-Path -Parent $Curl))) {
+        $Item = Get-Item -LiteralPath $Dir
+        if (-not $Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected directory type; stop' }
+        if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Dir)).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed drive; stop' }
+    }
+    $Pins = [ordered]@{}
+    $Pins[$Gpg] = '14953ed8b4549020e185c0f7ab600bb9d0384457ea74da9d574e8d31139aff4f'
+    $Pins[$Gpgconf] = '5432e0f3363e7f2ba5c6322ab0888c901381f8c8e46cfa12fa7a50d8768d08ad'
+    $Pins[(Join-Path $GitBin 'gpg-agent.exe')] = '8f8a83e31c64eeb174a825d5fe39b4758a8ba61c2a36d6191d85ae0be964cc62'
+    $Pins[(Join-Path $GitBin 'gpg-connect-agent.exe')] = '1d70c77ef7e339937125e4df0472b2ec548d2679e952ede6f29f7106462dbe1b'
+    $Pins[(Join-Path $GitBin 'pinentry.exe')] = '1d6fceb369446c339419f2eb9c44e6b86622a6fb5a56e2329856303ecb864338'
+    $Pins[$Python] = '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+    $Pins[(Join-Path $Root 'chrome_metadata.py')] = 'de6e9723087b8b87058848a1e7e07e20f6b937d9606c01baf926dae1d62a9b88'
+    $Pins[(Join-Path $Root 'test_chrome_metadata.py')] = '3a9be238837a39f381c6d1e934af5d4c7f63a66b0837c4d049c26171b261b005'
+    $Pins[$Curl] = 'c1d74ce1185a4466c7da3bc0727f29f103e8c27b99df219720f58599bad33376'
+    foreach ($File in $Pins.Keys) {
+        $Item = Get-Item -LiteralPath $File
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected file type; stop' }
+        if ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Pins[$File]) { throw 'Identity changed; stop' }
+    }
+    $NamedDlls = [ordered]@{}
+    foreach ($Name in @('msys-2.0.dll','msys-gcrypt-20.dll','msys-assuan-0.dll','msys-gpg-error-0.dll')) {
+        $NamedDlls[$Name] = Join-Path $GitBin $Name
+    }
+    $NamedDlls['python312.dll'] = Join-Path (Split-Path -Parent $Python) 'python312.dll'
+    $DllRows = foreach ($Name in $NamedDlls.Keys) {
+        $File = $NamedDlls[$Name]
+        if (-not (Test-Path -LiteralPath $File -PathType Leaf)) {
+            [pscustomobject]@{ name = $Name; state = 'not_observed_at_expected_sibling_path' }
+            continue
+        }
+        $Item = Get-Item -LiteralPath $File
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected DLL type; stop' }
+        [pscustomobject]@{ name = $Name; state = 'observed'; bytes = $Item.Length
+            sha256 = (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() }
+    }
+    if (Test-Path -LiteralPath $ProbeDir) { throw 'Preflight directory already exists; stop' }
+    if ($ProbeDir -notmatch '^[A-Za-z]:\\' -or ($ProbeDir.Substring(3) -match '[:*?<>|"]')) { throw 'Unexpected probe path; stop' }
+    $Arg = '/' + $ProbeDir.Substring(0,1).ToLowerInvariant() + '/' + $ProbeDir.Substring(3).Replace('\','/')
+    New-Item -ItemType Directory -Path $ProbeDir | Out-Null
+    $SavePath = $env:PATH
+    try {
+        $env:PATH = "$GitBin;$env:SystemRoot\System32;$env:SystemRoot"
+        $Scope = @(& $Gpgconf --homedir $Arg --list-dirs homedir 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $Scope.Count -ne 1 -or $Scope[0] -cne $Arg) { throw 'Preflight scope not confirmed; stop' }
+        $Socket = @(& $Gpgconf --homedir $Arg --list-dirs agent-socket 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $Socket.Count -ne 1 -or $Socket[0] -cne ($Arg + '/S.gpg-agent') -or [Text.Encoding]::UTF8.GetByteCount($Socket[0]) -gt 80) { throw 'Preflight socket scope not confirmed; stop' }
+        $Gv = @(& $Gpg --no-options --homedir $Arg --no-autostart --disable-dirmngr --version 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $Gv.Count -lt 1 -or $Gv[0] -notmatch '^gpg \(GnuPG\) ([0-9]+\.[0-9]+\.[0-9]+)$') { throw 'GPG version unavailable; stop' }
+        $GpgVersion = $Matches[1]
+        $Cv = @(& $Curl --disable --version 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $Cv.Count -lt 1 -or $Cv[0] -notmatch '^curl ([0-9]+\.[0-9]+\.[0-9]+) ') { throw 'Curl version unavailable; stop' }
+        $CurlVersion = $Matches[1]
+        if ([version]$CurlVersion -lt [version]'8.4.0') { throw 'Curl below transfer-limit minimum; stop' }
+        $Pv = @(& $Python -I -B --version 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $Pv.Count -ne 1 -or $Pv[0] -notmatch '^Python ([0-9]+\.[0-9]+\.[0-9]+)$') { throw 'Python version unavailable; stop' }
+        $PythonVersion = $Matches[1]
+        [pscustomobject]@{
+            decision = 'HOLD'; google_requests = 0; keygen_attempts = 0
+            utc_observed = [DateTime]::UtcNow.ToString('o')
+            pins_checked = $Pins.Count; scope_confirmed = $true
+            gpg_version = $GpgVersion; curl_version = $CurlVersion; python_version = $PythonVersion
+            socket_utf8_bytes = [Text.Encoding]::UTF8.GetByteCount($Socket[0])
+            named_dll_observations = @($DllRows)
+        } | ConvertTo-Json -Depth 4
+    } finally { $env:PATH = $SavePath }
+}
+```
