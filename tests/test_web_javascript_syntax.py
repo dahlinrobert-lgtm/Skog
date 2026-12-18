@@ -91,10 +91,15 @@ def test_project_manager_external_javascript_syntax():
     for relative in ("docs/project-manager/app.js", "docs/project-manager/auth-config.js"):
         subprocess.run(["node", "--check", str(ROOT / relative)], check=True, capture_output=True, text=True)
 
+def test_project_manager_compact_backlog_render():
+    subprocess.run(["node", str(ROOT / "tests/test_project_manager_backlog.js")], check=True, capture_output=True, text=True)
+
+
 if __name__ == "__main__":
     test_map_layer_selection_and_legend_colors()
     test_inline_javascript_syntax()
     test_project_manager_msal_dependency_is_pinned_and_integrity_checked()
     test_project_manager_source_registry_section_is_present()
     test_project_manager_external_javascript_syntax()
+    test_project_manager_compact_backlog_render()
     print("Website and project manager JavaScript syntax checks passed.")
