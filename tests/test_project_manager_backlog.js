@@ -102,3 +102,24 @@ renderTask({...taskWithMilestones, milestones: [m("PM-027-A", "unknown"), m("PM-
 assert.ok(texts(list).includes("0 av 2 helt verifierade enligt backloggen · 1 okända"));
 assert.ok(flatten(list).some(n => n.tagName === "progress"));
 console.log("Unassessed planning milestones render checks passed.");
+
+const overview = document.getElementById("priority-milestone-overview");
+const t2 = task("PM-033", "P1", {milestones:[m("PM-033-A","unknown"),m("PM-033-B","unknown")]});
+const renderMany = (tasks) => render({status:"success", task_count:tasks.length, tasks});
+renderMany([taskWithMilestones,t2,task("PM-032","P3")]);
+assert.ok(texts(overview).includes("2 av 3 uppgifter har strukturerade delmål"));
+assert.ok(texts(overview).includes("1 av 5 helt verifierade"));
+assert.ok(texts(overview).includes("P1 · 1/1 uppgifter med delmål · 2 ej individuellt bedömda"));
+assert.ok(texts(overview).includes("P3 · 0/1 uppgifter med delmål"));
+renderMany([t2]);
+assert.ok(texts(overview).includes("2 ej individuellt bedömda"));
+assert.ok(!texts(overview).includes("0 av 2 helt verifierade"));
+renderMany([t2,t2]);
+assert.ok(texts(overview).includes("ingen samlad framstegsberäkning"));
+renderMany([taskWithMilestones,task("PM-027","P1")]);
+assert.ok(texts(overview).includes("ingen samlad framstegsberäkning"));
+renderMany([task("PM-032","P3")]);
+assert.ok(texts(overview).includes("ej tillgänglig"));
+render({status:"partial",tasks:[t2]});
+assert.equal(overview.children.length,0);
+console.log("Aggregate milestone overview checks passed.");
