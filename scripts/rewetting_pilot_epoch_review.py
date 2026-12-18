@@ -4,7 +4,7 @@ All keys, clocks, pins and approvals are synthetic. A retained Pin must come
 from outside the reviewed snapshot; recreating it from restored files defeats
 rollback detection. The receipt is inert, not a reservation or activation.
 """
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
 import hashlib
 import hmac
@@ -59,6 +59,14 @@ def _row_matches(row,event,rows):
 
 def observe_fixture(journal,checkpoint,state,anchor_path,*,policy,custody_epoch,witness_test_key):
     """Consistent fixture census, not an authority or permission to enroll a pin."""
+    with _observe_locked(journal,checkpoint,state,anchor_path,policy=policy,
+                         custody_epoch=custody_epoch,witness_test_key=witness_test_key) as census:
+        return census
+
+
+@contextmanager
+def _observe_locked(journal,checkpoint,state,anchor_path,*,policy,custody_epoch,witness_test_key):
+    """Private fixture seam: retain all four locks through a review-only commit."""
     paths=witness._paths(journal,checkpoint,state,anchor_path)
     fields=persist._policy_fields(policy,custody_epoch)
     witness._key(witness_test_key)
@@ -104,7 +112,7 @@ def observe_fixture(journal,checkpoint,state,anchor_path,*,policy,custody_epoch,
                    "journal_head":list(observed)}
             pin=Pin(custody_epoch,policy.epoch,fields[2],events[-1].seq,
                     facts["event_sha256"],state_sha,consumption_sha,_digest(facts))
-            return Census(pin,consumption,held,complete,events[-1].kind)
+            yield Census(pin,consumption,held,complete,events[-1].kind)
 
 
 def _key(key):
@@ -169,6 +177,13 @@ class EpochReview:
 
     def _review(self,journal,checkpoint,state,anchor_path,*,old_policy,old_custody_epoch,
                 new_policy,new_custody_epoch,ticket,raw,requester_mac,owner_mac):
+        with _observe_locked(journal,checkpoint,state,anchor_path,policy=old_policy,
+                             custody_epoch=old_custody_epoch,witness_test_key=self._keys[2]) as census:
+            return self._review_observed(census,new_policy=new_policy,new_custody_epoch=new_custody_epoch,
+                                         ticket=ticket,raw=raw,requester_mac=requester_mac,owner_mac=owner_mac)
+
+    def _review_observed(self,census,*,new_policy,new_custody_epoch,ticket,raw,requester_mac,owner_mac):
+        """Private entry only for internally observed, locked fixture census."""
         approval.require(not self._used,"epoch_review_already_used")
         expected=intent_bytes(self._pin,new_policy,new_custody_epoch,ticket)
         approval.require(type(raw) is bytes and raw==expected
@@ -177,8 +192,6 @@ class EpochReview:
                          and hmac.compare_digest(fixture_mac(self._keys[0],"requester",raw),requester_mac)
                          and hmac.compare_digest(fixture_mac(self._keys[1],"owner",raw),owner_mac),
                          "epoch_review_intent_mismatch")
-        census=observe_fixture(journal,checkpoint,state,anchor_path,policy=old_policy,
-                               custody_epoch=old_custody_epoch,witness_test_key=self._keys[2])
         approval.require(census.pin==self._pin,"epoch_review_retained_pin_mismatch")
         blocked=dict(census.consumption)
         approval.require(ticket.challenge not in blocked["witness_challenge"]
