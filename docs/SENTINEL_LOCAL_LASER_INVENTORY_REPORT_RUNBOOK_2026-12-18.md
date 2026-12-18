@@ -78,3 +78,76 @@ PR [#1762](https://github.com/dahlinrobert-lgtm/Skog/pull/1762) merged at `47e5e
 Relevant cross-track evidence from [F1R A4 staging correction](SKOGSSIKT_F1R_A4_OWNER_SOURCE_STAGING_20261218.md) / [#1758](https://github.com/dahlinrobert-lgtm/Skog/pull/1758): prior owner metadata census of three directory chains, including staging parent, recorded 17/17 provider_container, DirectoryInfo and fixed-drive true, reparse false, with 14/14 non-null raw DirectoryInfo.Parent objects missing PSIsContainer. The old satellite block likewise assigned raw Parent to Dir and tested the provider-specific property at the next iteration. This is strong evidence for the same false stop, not proof of the exact ancestor or current path state; true reparse/type/drive failures must still stop. Correct [owner runbook](SENTINEL_LOCAL_LASER_INVENTORY_REPORT_RUNBOOK_2026-12-18.md) to re-fetch each ancestor with Get-Item -LiteralPath using Parent.FullName only as next path, check DirectoryInfo + PSIsContainer + fixed drive + no reparse each level, cap 24 levels fail closed. Recheck new staging directory chain before downloading. Original merged reader commit, SHA, report filename/size, offline attribute mask, private personal OneDrive path, isolation and no-redirection download restrictions retained. No bypass or weakening. Prior failed block retained in Git history, corrected executable block is current. No PowerShell runtime in assistant environment; narrow syntax/control-flow comparison to prior documented correction only, not Windows execution verification. No change to reader or tests (309/309 prior CI). New documentation PR CI pending.
 
 Next after green CI and owner confirmation: use corrected full runbook once on private Windows; continue only if all actual guards pass. Return final sanitized JSON or fixed stop reason without paths. If true path failure, HOLD and inspect target metadata, not bypass. No new inventory scan, report hydration, data download, original byte read, supplier API, package install, native/XML, Azure, real selection, imagery or evaluation in this turn. Existing scope and all F03/F04/Norrbotten/Satmosaik holds unchanged. 0/0 eligible real independent labels.
+
+
+## 2026-12-18 – Owner-reported successful census and candidate-only follow-up
+
+Owner transcript: SHA-256 and inert preflight verified, status laser_inventory_report_census_complete, complete/discovery_complete=true, 14,548 rows; laser_general=5, scan_date=3, tree_height=0, volume=87; referenced_files_opened=0, network_requests=0 and all actual-source/historical/reference/evaluation flags false. This is owner-reported execution evidence, not independently captured report bytes or current source presence.
+
+New optional candidate-metadata mode (script commit `c4803044c9e5f9e9bb339c6cdea6256b9396a43f`, Git blob `87a8ed57ea4e22d5c04898bdbd75b0163eb22099`, SHA-256 `6a8e91e61d92a44edd00e107676c468ddff8d830c3ab51fe1003169973be8990`) uses the same fixed report length/name and bounded reader. Requires previous complete counts to reconcile exactly; counts unique matching report rows (not distinct physical files), filename vs path-only matches, and fixed suffix groups; per-category suffix totals may overlap. No names, paths, source bytes or timestamps printed; suffix is only a lexical hint, not content, provenance or coverage. This does not establish exact report byte continuity (no prior report digest). 13/13 targeted Python 3.12.16 tests passed locally, 6 new; full hosted suite pending, minimum 315. Existing confirmation flag behavior retained.
+
+**Do not run before PR merge and successful reference CI (315+ tests).** Once verified, owner may separately execute the following exact pinned block on the private Windows PC, only if the same report is already locally available. Same personal OneDrive/staging checks, no new inventory, no source path access or provider requests; one code download. Stop on any failure.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $OneDrive = $env:OneDriveConsumer
+    if ([string]::IsNullOrWhiteSpace($OneDrive)) {
+        $OneDrive = Join-Path $env:USERPROFILE 'OneDrive'
+    }
+    $Report = Join-Path $OneDrive 'Skogskoll\_inventory\local-storage-inventory-20261218T200002Z.json'
+    $File = Get-Item -LiteralPath $Report -Force
+    if ($File.PSIsContainer -or $File.Length -ne 7759816) {
+        throw 'Report size/type mismatch; stop'
+    }
+    if (([long]$File.Attributes -band 0x441000) -ne 0) {
+        throw 'Report offline or recall-required; stop, do not hydrate'
+    }
+    if ([System.IO.DriveInfo]::new($File.Directory.Root.FullName).DriveType -ne [System.IO.DriveType]::Fixed) {
+        throw 'Report not on fixed local drive; stop'
+    }
+    & py -3.12 -I -S -B -c "import sys; assert sys.version_info[:2] == (3,12)"
+    if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 required; stop' }
+
+    function Assert-DirectoryChain([string]$Path) {
+        for ($Depth = 0; $Depth -lt 24; $Depth++) {
+            $Dir = Get-Item -LiteralPath $Path -Force
+            if ($Dir -isnot [System.IO.DirectoryInfo] -or $Dir.PSIsContainer -ne $true -or
+                ($Dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+                throw 'Unexpected staging ancestor; stop'
+            }
+            if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Path)).DriveType -ne [System.IO.DriveType]::Fixed) {
+                throw 'Non-fixed staging ancestor; stop'
+            }
+            $Ancestor = $Dir.Parent
+            if ($null -eq $Ancestor) { return }
+            $Path = $Ancestor.FullName
+        }
+        throw 'Staging directory depth limit; stop'
+    }
+    $Parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
+    Assert-DirectoryChain $Parent
+    $Code = Join-Path $Parent ('LaserReport-code-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $Code | Out-Null
+    Assert-DirectoryChain $Code
+    $Script = Join-Path $Code 'sentinel_reference_laser_inventory_report.py'
+    $Uri = 'https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/c4803044c9e5f9e9bb339c6cdea6256b9396a43f/scripts/sentinel_reference_laser_inventory_report.py'
+    $Pin = '6a8e91e61d92a44edd00e107676c468ddff8d830c3ab51fe1003169973be8990'
+    Invoke-WebRequest -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -Uri $Uri -OutFile $Script
+    if ((Get-FileHash -LiteralPath $Script -Algorithm SHA256).Hash -ne $Pin) {
+        throw 'Code SHA-256 mismatch; stop'
+    }
+    $Preflight = & py -3.12 -I -S -B $Script
+    $PreflightExit = $LASTEXITCODE
+    $Check = $Preflight | ConvertFrom-Json
+    if ($PreflightExit -ne 2 -or $Check.status -ne 'blocked' -or
+        $Check.reason -ne 'confirmation_required') {
+        throw 'Unexpected inert preflight; stop'
+    }
+    Write-Host 'SHA-256 and inert preflight verified.'
+    & py -3.12 -I -S -B $Script --confirm-local-laser-candidate-metadata-only $Report
+    if ($LASTEXITCODE -ne 0) { throw 'Inventory report review blocked; do not bypass' }
+}
+```
+
+Return only the final aggregate JSON or fixed stop reason without paths. Expected status laser_inventory_candidate_metadata_census_complete. Review fixed suffix and category counts to decide whether a private, bounded filename/record metadata check is useful. If only report/document/path-only hints or otherwise inconclusive, seek separate approval for preparing the two-root supplier metadata probe, not running it. No actual original byte read, hydration, imagery, AOI, packages, Azure, real selection or evaluation authorized. All prior holds and fixed dates/5+5 unchanged.
