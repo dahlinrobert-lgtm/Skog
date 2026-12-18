@@ -47,14 +47,14 @@ Detta är en daglig informationsprodukt och driftkontroll – inte ett krav att 
 
 **Delmål (2026-12-18)** – A–F är under-ID:n inom PM-027, inte nya PM-uppgifter eller godkännanden. Ingen procentsats räknas ut från delmålen.
 
-| Delmål | Läge | Klart när |
-|---|---|---|
-| PM-027-A – Inventering och källregister | Delvis verifierat; #111 senaste verifierade referens | Senaste tillgängliga inventory, run/revision/artifact, katalogidentiteter och adaptertäckning granskade utan att anta aktualitet. |
-| PM-027-B – Källadaptrar | Pågående; #111 12/56, 44 utan; #138 mergad, ny inventory ej verifierad | Källvisa metadata-only adapters med verifierade identiteter och positiva, missing/ambiguous/stale och false-completeness-fall; saknad evidens visas explicit, aldrig konstruerad. |
-| PM-027-C – Daglig rapport | Återstår för full leverans | Alla registrerade rader, cadence/freshness, latest attempt skilt från komplett snapshot, scope/antal/jämförbarhet/förändringar/blockerare/evidens; unknown/partial bevaras. |
-| PM-027-D – Autentiserad dashboard | Tidigare delvis verifierad; slutlig verifiering återstår | Avsedd autentiserad miljö visar aktuell verifierad rapport, rätt stale/partial/unknown och evidenslänkar. Ingen kundfeed eller avisering. |
-| PM-027-E – Schemalagd aktualitet | Beroende PM-029; liveverifiering återstår | Verkliga schemakörningar, komplett artifact/publicering och alert-grind verifierade; browserpolling skiljs från collection. Ingen SLA härleds. |
-| PM-027-F – Återvätning och skyddad custody | Pausat/blockerat; prisdelspår avslutat cost unknown | P01–P10 fortsatt OPEN, G5–G7 NO-GO. Endast separat godkänt nytt steg och konkreta bevis kan återuppta custody; F03-grindar oförändrade. Ingen ytterligare pris-GET eller provisionering. |
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-027-A | Inventering och källregister | partial | Inventory #111 verifierad historisk referens; inventory efter #138/#1785 ännu inte verifierad | — | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50372945681 | Senaste tillgängliga inventory, run/revision/artifact, katalogidentiteter och adaptertäckning granskade utan att anta aktualitet. |
+| PM-027-B | Källadaptrar | in_progress | Inventory #111 12/56, 44 utan; #138 mergad, ny inventory ej verifierad | PM-027-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/138 | Källvisa metadata-only adapters med verifierade identiteter och positiva, missing/ambiguous/stale och false-completeness-fall; saknad evidens visas explicit, aldrig konstruerad. |
+| PM-027-C | Daglig rapport | in_progress | Offline rapportkandidat PM #139 öppen vid kontroll; full daglig drift ej verifierad | PM-027-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/139 | Alla registrerade rader, cadence/freshness, latest attempt skilt från komplett snapshot, scope/antal/jämförbarhet/förändringar/blockerare/evidens; unknown/partial bevaras. |
+| PM-027-D | Autentiserad dashboard | partial | Tidigare delvis verifierad; #1785 mergad och webb-CI success, ej ny autentiserad liveverifiering | PM-027-C | https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50404148767 | Avsedd autentiserad miljö visar aktuell verifierad rapport, rätt stale/partial/unknown och evidenslänkar. Ingen kundfeed eller avisering. |
+| PM-027-E | Schemalagd aktualitet | partial | Beroende PM-029; publisher #101 verifierad, full schemaåterhämtning ej verifierad | PM-029 | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50373132476 | Verkliga schemakörningar, komplett artifact/publicering och alert-grind verifierade; browserpolling skiljs från collection. Ingen SLA härleds. |
+| PM-027-F | Återvätning och skyddad custody | blocked | Prisdelspår avslutat cost unknown; P01–P10 OPEN, G5–G7 NO-GO | F03 | https://github.com/dahlinrobert-lgtm/Skog/pull/1780 | Endast separat godkänt nytt steg och konkreta bevis kan återuppta custody; F03-grindar oförändrade. Ingen ytterligare pris-GET eller provisionering. |
 
 Fortsatt arbetsordning: A → B (en källrad i taget) → C → D. E följs som beroende; F får inte blockera tillåtet metadata-only arbete men dess säkerhetsgrindar kvarstår. [Full tidigare status och nästa steg, ordagrant arkiverade](PM027_BACKLOG_HISTORY_20261218.md). Äldre evidensposter nedan är historiska.
 

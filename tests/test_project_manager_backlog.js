@@ -7,6 +7,7 @@ const vm = require("node:vm");
 // Minimal DOM for actual render helper; no auth, browser network or Azure.
 class Node {
   constructor(tag) { this.tagName = tag; this.children = []; this.textContent = ""; }
+  setAttribute(name, value) { this[name] = value; }
   appendChild(child) { this.children.push(child); return child; }
   replaceChildren(...children) { this.children = children; }
 }
@@ -58,3 +59,37 @@ assert.ok(!flatten(list).some(n => n.tagName === "article"));
 render(null);
 assert.ok(texts(list).includes("Ingen verifierad prioriterad backlogg tillgänglig."));
 console.log("Compact backlog render checks passed (old snapshot, priority order, full details, duplicate IDs, unsafe links, partial/missing).");
+
+const m = (id, status, extra = {}) => ({id, title: "Test", status, note: "Granskning", acceptance: "Exakt artefakt", dependencies: [], evidence_urls: [], ...extra});
+const taskWithMilestones = task("PM-027", "P0", {milestones: [
+  m("PM-027-A", "verified", {evidence_urls: ["https://github.com/example/repo/actions/runs/123"]}),
+  m("PM-027-B", "partial", {dependencies: ["PM-027-A"]}),
+  m("PM-027-C", "blocked", {dependencies: ["PM-029"]})
+]});
+const renderTask = (t) => render({status:"success", task_count:1, tasks:[t], duplicate_ids:["PM-027"], id_collisions:[{id:"PM-027", headings:9, structured_tasks:1}]});
+renderTask(taskWithMilestones);
+assert.ok(texts(list).includes("1 av 3 helt verifierade"));
+assert.ok(texts(list).includes("PM-027-C · Test · Blockerat"));
+assert.ok(texts(list).includes("PM-027: 9 rubriker, 1 strukturerade uppgifter"));
+const bar = flatten(list).find(n => n.tagName === "progress");
+assert.equal(bar.value, 1);
+assert.equal(bar.max, 3);
+assert.ok(flatten(list).some(n => n.href === "https://github.com/example/repo/actions/runs/123"));
+for (const milestones of [
+  [m("PM-027-A", "verified")],
+  [m("PM-027-A", "verified", {evidence_urls:["https://evil.example/123"]})],
+  [m("PM-027-A", "partial"), m("PM-027-A", "blocked")],
+  [m("PM-027-A", "partial", {dependencies:["PM-027-A"]})],
+  [m("PM-027-A", "verified", {dependencies:["PM-029"], evidence_urls:["https://github.com/example/repo/pull/42"]})],
+  [m("PM-027-B", "partial", {dependencies:["PM-027-Z"]})],
+  [m("PM-027-A", "unrecognised")],
+  []
+]) {
+  renderTask({...taskWithMilestones, milestones});
+  assert.ok(texts(list).includes("ingen framstegsberäkning"));
+  assert.ok(!flatten(list).some(n => n.tagName === "progress"));
+}
+renderTask(task("PM-027", "P0"));
+assert.ok(texts(list).includes("ej strukturerade i denna snapshot"));
+assert.ok(!flatten(list).some(n => n.tagName === "progress"));
+console.log("Milestone render checks passed.");
