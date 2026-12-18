@@ -70,7 +70,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            tests
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py')); sys.exit(not result.wasSuccessful())"
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 278, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
