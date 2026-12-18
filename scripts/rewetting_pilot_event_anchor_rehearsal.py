@@ -148,9 +148,17 @@ class AnchoredSupervisor:
     def __init__(self,journal,checkpoint,state,*,policy,custody_epoch,
                  requester_test_key,approver_test_key,head_test_key,
                  witness,witness_test_key,open_ticket):
+        approval.require(type(witness) is RetainedEventWitness,"event_anchor_witness_type")
+        self._setup(journal,checkpoint,state,policy=policy,custody_epoch=custody_epoch,
+                    requester_test_key=requester_test_key,approver_test_key=approver_test_key,
+                    head_test_key=head_test_key,witness=witness,witness_test_key=witness_test_key,
+                    open_ticket=open_ticket)
+
+    def _setup(self,journal,checkpoint,state,*,policy,custody_epoch,
+               requester_test_key,approver_test_key,head_test_key,witness,witness_test_key,open_ticket):
+        # Private common setup for explicitly typed synthetic fixture wrappers.
         keys=(requester_test_key,approver_test_key,head_test_key,witness_test_key)
-        approval.require(type(witness) is RetainedEventWitness
-                         and all(type(k) is bytes and len(k)==32 for k in keys)
+        approval.require(all(type(k) is bytes and len(k)==32 for k in keys)
                          and len(set(keys))==4,"event_anchor_distinct_fixture_keys")
         self._witness=witness
         self._key=witness_test_key
