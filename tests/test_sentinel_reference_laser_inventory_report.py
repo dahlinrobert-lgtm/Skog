@@ -64,3 +64,71 @@ class LaserReportTests(unittest.TestCase):
         with patch("sys.argv", ["probe"]), patch("builtins.print"), patch.object(mod, "review") as review:
             self.assertEqual(mod.main(), 2)
             review.assert_not_called()
+
+
+class CandidateCensusTests(unittest.TestCase):
+    def fixture(self):
+        names = ["private/laser.zip", "private/laser.tif", "private/laser.png",
+                 "private/laser/notes.txt", "private/laser/other.bin",
+                 "private/scan_date.json", "private/scan_date.csv", "private/scan_date.gpkg"]
+        names += ["private/Volym/file.zip"] * 87
+        names += ["neutral.bin"] * (14548 - len(names))
+        return report(*names)
+
+    def test_candidate_groups_and_privacy(self):
+        result = mod.candidate_census(self.fixture())
+        counts = result["suffix_name_match_counts"]
+        self.assertEqual(result["distinct_matching_report_rows"], 8)
+        self.assertEqual(counts["archive"]["filename_match"], 1)
+        self.assertEqual(counts["raster_or_point_cloud"]["filename_match"], 1)
+        self.assertEqual(counts["image_or_document"]["filename_match"], 1)
+        self.assertEqual(counts["structured_or_text"], {"filename_match": 2, "path_only_match": 1})
+        self.assertEqual(counts["other"]["path_only_match"], 1)
+        self.assertEqual(result["category_suffix_counts"]["scan_date"]["structured_or_text"], 2)
+        self.assertEqual(result["category_suffix_counts"]["scan_date"]["vector_or_database"], 1)
+        self.assertEqual(sum(result["category_suffix_counts"]["laser_general"].values()), 5)
+        self.assertEqual(sum(sum(group.values()) for group in counts.values()), 8)
+        self.assertNotIn("private", json.dumps(result))
+        self.assertFalse(result["suffix_is_content_evidence"])
+        self.assertFalse(result["original_file_access_authorized"])
+
+    def test_overlap_counted_once(self):
+        r = self.fixture()
+        r["files"][0] = {"name": "laser_scan_date.zip", "relative_path": "private/laser_scan_date.zip"}
+        r["files"][5] = {"name": "plain.json", "relative_path": "private/plain.json"}
+        self.assertEqual(mod.candidate_census(r)["distinct_matching_report_rows"], 7)
+
+    def test_windows_path_only(self):
+        r = self.fixture()
+        r["files"][3]["relative_path"] = r"private\laser\notes.txt"
+        self.assertEqual(mod.candidate_census(r)["suffix_name_match_counts"]["structured_or_text"]["path_only_match"], 1)
+
+    def test_prior_census_mismatch(self):
+        for key, value in (("inventory_status", "partial"), ("discovery_complete", False)):
+            r = self.fixture()
+            r[key] = value
+            with self.assertRaises(ValueError):
+                mod.candidate_census(r)
+        r = self.fixture()
+        r["files"][0] = {"name": "file.zip", "relative_path": "file.zip"}
+        with self.assertRaises(ValueError):
+            mod.candidate_census(r)
+
+    def test_candidate_inconsistent_leaf(self):
+        r = self.fixture()
+        r["files"][0]["relative_path"] = "private/laser-other.zip"
+        with self.assertRaises(ValueError):
+            mod.candidate_census(r)
+
+    def test_explicit_mode_opens_report_only(self):
+        data = json.dumps(self.fixture()).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / mod.NAME
+            target.write_bytes(data)
+            with patch.object(mod, "SIZE", len(data)):
+                with patch("sys.argv", ["probe", "--confirm-local-laser-candidate-metadata-only", str(target)]):
+                    with patch("builtins.print") as output:
+                        self.assertEqual(mod.main(), 0)
+                        result = json.loads(output.call_args.args[0])
+                        self.assertEqual(result["referenced_files_opened"], 0)
+                        self.assertEqual(result["network_requests"], 0)
