@@ -22,38 +22,53 @@ footer{max-width:1120px;margin:32px auto;padding:16px 18px;border-top:1px solid 
 .backlog-group .backlog-item{padding:10px 0}.backlog-item .meta{font-size:13px}.backlog-warning{color:#eacb82}
 .backlog-details{margin-top:8px}.backlog-details summary{cursor:pointer;color:var(--blue);font-size:13px}.backlog-details summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.backlog-details[open]{border-left:2px solid var(--line);padding-left:12px}
 .milestone-list{margin-top:10px}.milestone-progress{width:100%;height:12px;accent-color:#58a6ff;margin-top:8px}.milestone-row{margin-left:8px}.milestone-row summary{color:var(--text);font-weight:600}
+
+/* Native disclosure: only the card body collapses. The private dashboard gate and
+   operational notice remain outside disclosures; inventory rendering changes only children. */
+.dashboard-panel:not([open]){align-self:start}
+.dashboard-panel>summary{list-style:none;cursor:pointer;min-height:28px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dashboard-panel>summary::-webkit-details-marker{display:none}
+.dashboard-panel>summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:4px}
+.dashboard-panel>summary h2{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex:1;min-width:0;margin:0;font-size:19px;overflow-wrap:anywhere}
+.dashboard-panel[open]>summary{margin-bottom:12px}
+.metric-panel[open]>summary{margin-bottom:4px}
+.metric-panel>summary .label{align-self:center;overflow-wrap:anywhere}
+.panel-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px;border-radius:5px;color:var(--muted);font:20px/1 system-ui,-apple-system,Segoe UI,sans-serif}
+.panel-toggle::before{content:"+"}
+.dashboard-panel[open]>summary .panel-toggle::before{content:"−"}
+.dashboard-panel>summary:hover .panel-toggle,.dashboard-panel>summary:focus-visible .panel-toggle{background:#202b3a;color:var(--text)}
 </style></head><body>
 <header><div class="brand">▦ <span>SKOGSKOLL</span> / PROJECT MANAGER</div><div class="account-actions"><span class="tag" id="access-state">Inte inloggad</span><button id="login-button" type="button">Logga in</button><button id="logout-button" class="secondary" type="button" hidden>Logga ut</button></div></header>
 <main><section id="auth-panel" class="card"><h1>Privat projektledaröversikt</h1><p class="sub">Logga in med ditt Microsoft-konto för att läsa den privata projektögonblicksbilden. Ingen projektdata hämtas före autentisering.</p><p id="auth-message" role="status">Du behöver logga in för att fortsätta.</p></section><div id="dashboard-content" hidden><div class="eyebrow">Projektledning · samlad vy</div><h1>Arbetsöversikt</h1>
 <p class="sub">Planerat, öppet arbete, genomförda körningar och avvikelser – med spårbara GitHub-källor.</p>
 <div id="data-notice" class="notice" role="status">Läser projektdata …</div>
 <div class="grid" aria-label="Sammanfattning">
-<div class="card"><div class="metric" id="metric-projects">—</div><div class="label">Projekt hämtade</div></div>
-<div class="card"><div class="metric" id="metric-work">—</div><div class="label">Öppna PR:er och ärenden</div></div>
-<div class="card"><div class="metric" id="metric-failed">—</div><div class="label">Olösta avvikelser</div></div>
-<div class="card"><div class="metric" id="metric-success">—</div><div class="label">Lyckade senaste körningar</div></div></div>
-<section class="section card"><h2>Prioriterade utvecklingsuppgifter</h2><p id="priority-backlog-summary" class="meta">Inväntar verifierad backlogg.</p><div id="priority-milestone-overview" aria-live="polite"></div><div id="priority-backlog-list" class="empty">Inväntar verifierad data.</div></section>
+<details class="card dashboard-panel metric-panel" open><summary><span class="label">Projekt hämtade</span><span class="panel-toggle" aria-hidden="true"></span></summary><div class="metric" id="metric-projects">—</div></details>
+<details class="card dashboard-panel metric-panel" open><summary><span class="label">Öppna PR:er och ärenden</span><span class="panel-toggle" aria-hidden="true"></span></summary><div class="metric" id="metric-work">—</div></details>
+<details class="card dashboard-panel metric-panel" open><summary><span class="label">Olösta avvikelser</span><span class="panel-toggle" aria-hidden="true"></span></summary><div class="metric" id="metric-failed">—</div></details>
+<details class="card dashboard-panel metric-panel" open><summary><span class="label">Lyckade senaste körningar</span><span class="panel-toggle" aria-hidden="true"></span></summary><div class="metric" id="metric-success">—</div></details></div>
+<details class="section card dashboard-panel" open><summary><h2>Prioriterade utvecklingsuppgifter<span class="panel-toggle" aria-hidden="true"></span></h2></summary><p id="priority-backlog-summary" class="meta">Inväntar verifierad backlogg.</p><div id="priority-milestone-overview" aria-live="polite"></div><div id="priority-backlog-list" class="empty">Inväntar verifierad data.</div></details>
 <div class="cols">
-<section class="section card"><h2>Öppet arbete</h2><div id="work-list" class="empty">Inväntar verifierad data.</div></section>
-<section class="section card"><h2>Senaste workflow-körningar</h2><div id="runs-list" class="empty">Inväntar verifierad data.</div></section></div>
-<section class="section card"><h2>Schemalagda körningar – högsta prioritet</h2><p class="meta">Pågående schemalagda körningar och schemalagda fel utan senare lyckad körning. Geografisk nivå och utvecklingsfas visas från den granskade workflow-katalogen. Okända flöden markeras som ej registrerade; geografi gissas aldrig från namn.</p><div id="scheduled-runs-list" class="empty">Inväntar verifierad data.</div></section>
-<section class="section card"><h2>Återhämtade körningar</h2><p class="meta">Tidigare fel där en senare lyckad körning av samma workflow finns i snapshoten. Behålls synliga men prioriteras lägre.</p><div id="recovered-runs-list" class="empty">Inväntar verifierad data.</div></section>
-<section class="section card"><h2>Övriga workflow-körningar att följa upp</h2><p class="meta">Misslyckade eller på annat sätt avvikande avslut bland de 20 senaste körningarna per aktivt repo. Öppna länken för detaljer och fellogg i GitHub.</p><div id="failed-runs-list" class="empty">Inväntar verifierad data.</div></section>
-<section class="section card"><h2>Datakällor – källregister och operativ status</h2><p class="meta">Read-only utdrag från Skogs källregister. Registerstatus är inte bevis för att en snapshot har hämtats eller är komplett. Saknad operativ status betyder ej bedömd.</p><div id="source-registry-summary" class="meta">Inväntar verifierat källregister.</div><div id="source-list" class="empty">Inväntar verifierad data.</div></section>
-<section class="section card"><h2>Daglig källrapport – snapshot-evidens</h2><p id="source-evidence-summary" class="meta">Inväntar verifierad snapshot-evidens.</p><div id="source-evidence-list" class="empty">Inväntar verifierad data.</div></section>
-<section class="section card"><h2>Projektöversikt</h2><div id="projects-list" class="empty">Inväntar verifierad data.</div></section>
-<section class="section card"><h2>Slutmål: Skogskoll som kundprodukt</h2>
+<details class="section card dashboard-panel" open><summary><h2>Öppet arbete<span class="panel-toggle" aria-hidden="true"></span></h2></summary><div id="work-list" class="empty">Inväntar verifierad data.</div></details>
+<details class="section card dashboard-panel" open><summary><h2>Senaste workflow-körningar<span class="panel-toggle" aria-hidden="true"></span></h2></summary><div id="runs-list" class="empty">Inväntar verifierad data.</div></details></div>
+<details class="section card dashboard-panel" open><summary><h2>Schemalagda körningar – högsta prioritet<span class="panel-toggle" aria-hidden="true"></span></h2></summary><p class="meta">Pågående schemalagda körningar och schemalagda fel utan senare lyckad körning. Geografisk nivå och utvecklingsfas visas från den granskade workflow-katalogen. Okända flöden markeras som ej registrerade; geografi gissas aldrig från namn.</p><div id="scheduled-runs-list" class="empty">Inväntar verifierad data.</div></details>
+<details class="section card dashboard-panel" open><summary><h2>Återhämtade körningar<span class="panel-toggle" aria-hidden="true"></span></h2></summary><p class="meta">Tidigare fel där en senare lyckad körning av samma workflow finns i snapshoten. Behålls synliga men prioriteras lägre.</p><div id="recovered-runs-list" class="empty">Inväntar verifierad data.</div></details>
+<details class="section card dashboard-panel" open><summary><h2>Övriga workflow-körningar att följa upp<span class="panel-toggle" aria-hidden="true"></span></h2></summary><p class="meta">Misslyckade eller på annat sätt avvikande avslut bland de 20 senaste körningarna per aktivt repo. Öppna länken för detaljer och fellogg i GitHub.</p><div id="failed-runs-list" class="empty">Inväntar verifierad data.</div></details>
+<details class="section card dashboard-panel" open><summary><h2>Datakällor – källregister och operativ status<span class="panel-toggle" aria-hidden="true"></span></h2></summary><p class="meta">Read-only utdrag från Skogs källregister. Registerstatus är inte bevis för att en snapshot har hämtats eller är komplett. Saknad operativ status betyder ej bedömd.</p><div id="source-registry-summary" class="meta">Inväntar verifierat källregister.</div><div id="source-list" class="empty">Inväntar verifierad data.</div></details>
+<details class="section card dashboard-panel" open><summary><h2>Daglig källrapport – snapshot-evidens<span class="panel-toggle" aria-hidden="true"></span></h2></summary><p id="source-evidence-summary" class="meta">Inväntar verifierad snapshot-evidens.</p><div id="source-evidence-list" class="empty">Inväntar verifierad data.</div></details>
+<details class="section card dashboard-panel" open><summary><h2>Projektöversikt<span class="panel-toggle" aria-hidden="true"></span></h2></summary><div id="projects-list" class="empty">Inväntar verifierad data.</div></details>
+<details class="section card dashboard-panel" open><summary><h2>Slutmål: Skogskoll som kundprodukt<span class="panel-toggle" aria-hidden="true"></span></h2></summary>
 <p class="meta">Skog är dataplattformen. Skogskoll är tjänsten för privata skogsägare: registrera fastighet/bevakningsområde, upptäck kvalitetssäkrade händelser, matcha geografiskt, visa spårbar historik och erbjud valbara aviseringar först efter verifierade rättigheter och baslinjer.</p>
 <div class="item"><strong>M1 · Tillförlitlig kärnbevakning</strong><div class="meta">Fullständig avverkningsinsamling, Samråd per lager, utförda avverkningar, jämförbara snapshots och stabil schemalagd drift.</div><span class="pill next">Aktivt huvudspår</span></div>
 <div class="item"><strong>M2 · Gemensam historikplattform</strong><div class="meta">Standardiserade snapshots, manifest, checksummor, proveniens, transaktionell ingestion och återställning.</div><span class="pill next">Aktivt huvudspår</span></div>
 <div class="item"><strong>M3 · Skogskoll runtime</strong><div class="meta">Liveverifiera Postgres/PostGIS, autentisering, RLS och serverbaserad ingestion i separat testmiljö.</div><span class="pill next">Aktivt huvudspår</span></div>
 <div class="item"><strong>M4 · Kundupplevelse och aviseringar</strong><div class="meta">Karta, historik, opt-in och deduplicerade e-post/push-larm. Kräver verifierad baslinje och rättigheter.</div><span class="pill">Efter grindar</span></div>
 <div class="item"><strong>M5 · Kommersiell drift</strong><div class="meta">Källvillkor, abonnemang, support, backup, mätetal och geografisk uppskalning efter pilot.</div><span class="pill">Senare fas</span></div>
-<div class="meta">Detaljer och acceptanskriterier: <a href="../PROJECT_ROADMAP.md">samlad roadmap</a> · <a href="../PROJECT_BACKLOG.md">prioriterad backlogg</a> · <a href="../PROJECT_STATUS.md">projektstatus</a></div></section>
+<div class="meta">Detaljer och acceptanskriterier: <a href="../PROJECT_ROADMAP.md">samlad roadmap</a> · <a href="../PROJECT_BACKLOG.md">prioriterad backlogg</a> · <a href="../PROJECT_STATUS.md">projektstatus</a></div></details>
 <div class="cols">
-<section class="section card"><h2>Arbetsprinciper</h2>
+<details class="section card dashboard-panel" open><summary><h2>Arbetsprinciper<span class="panel-toggle" aria-hidden="true"></span></h2></summary>
 <div class="item"><strong>Utfört kräver evidens</strong><div class="meta">PR, commit, workflow-körning eller verifierat dataunderlag.</div></div>
 <div class="item"><strong>Planerat är inte pågående</strong><div class="meta">Planerade aktiviteter visas separat och markeras inte som utförda.</div></div>
-<div class="item"><strong>Fel och osäkerhet synliggörs</strong><div class="meta">Partiella insamlingar, gammal data och misslyckade körningar döljs aldrig.</div></div></section></div></div></main>
+<div class="item"><strong>Fel och osäkerhet synliggörs</strong><div class="meta">Partiella insamlingar, gammal data och misslyckade körningar döljs aldrig.</div></div></details></div></div></main>
 <footer>Project Manager · Read-only GitHub read model · Data timestamp and source links are shown when available. This page does not perform GitHub writes.</footer>
 <script src="https://alcdn.msftauth.net/browser/2.35.0/js/msal-browser.min.js" integrity="sha384-PARf28kmic36Ve+O3DnUerRXFtOQ7ZDqRDGpLcbljly5/N39T2OV3kt3QsWOKeAX" crossorigin="anonymous" defer></script><script src="./auth-config.js?v=20261125-latest-pointer" defer></script><script src="./app.js?v=20261218-milestone-planning-v2" defer></script></body></html>
