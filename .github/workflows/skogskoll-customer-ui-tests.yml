@@ -63,3 +63,6 @@ jobs:
 
       - name: Check synthetic F1R trust provider lifecycle (no native calls)
         run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_authenticode_trust_lifecycle.py -v
+
+      - name: Check inert F1R Windows ABI models (no native trust calls)
+        run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_authenticode_trust_abi.py -v
