@@ -188,12 +188,14 @@ class AnchorCustody:
         self._checkpoint("after_anchor_commit")
         return successor.witness
 
-    def stage(self, witness, event, *, now=None):
+    def stage(self, witness, event, *, now=None, expected_pending=None):
         """Retain exact intent before readiness commit; never overwrite pending."""
         with self._connection(write=True) as db:
             s = self._load(db, witness)
             _check(s.pending is None, "pending intent hold")
             p = self._readiness.prepare(s.stable_head, event, now=now)
+            _check(expected_pending is None or (type(expected_pending) is ledger.Pending
+                   and expected_pending == p), "reserved intent mismatch")
             return self._append(db, s, "pending", _pending_payload(p))
 
     def commit(self, witness):
