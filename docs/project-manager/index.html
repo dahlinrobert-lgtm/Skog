@@ -18,6 +18,9 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:8px 0}.sub{color:var(--
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.empty{color:var(--muted);padding:14px 0}
 footer{max-width:1120px;margin:32px auto;padding:16px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}}
+.backlog-group h3{margin:18px 0 4px;font-size:15px;color:var(--text);border-bottom:1px solid var(--line);padding-bottom:6px}
+.backlog-group .backlog-item{padding:10px 0}.backlog-item .meta{font-size:13px}.backlog-warning{color:#eacb82}
+.backlog-details{margin-top:8px}.backlog-details summary{cursor:pointer;color:var(--blue);font-size:13px}.backlog-details summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.backlog-details[open]{border-left:2px solid var(--line);padding-left:12px}
 </style></head><body>
 <header><div class="brand">▦ <span>SKOGSKOLL</span> / PROJECT MANAGER</div><div class="account-actions"><span class="tag" id="access-state">Inte inloggad</span><button id="login-button" type="button">Logga in</button><button id="logout-button" class="secondary" type="button" hidden>Logga ut</button></div></header>
 <main><section id="auth-panel" class="card"><h1>Privat projektledaröversikt</h1><p class="sub">Logga in med ditt Microsoft-konto för att läsa den privata projektögonblicksbilden. Ingen projektdata hämtas före autentisering.</p><p id="auth-message" role="status">Du behöver logga in för att fortsätta.</p></section><div id="dashboard-content" hidden><div class="eyebrow">Projektledning · samlad vy</div><h1>Arbetsöversikt</h1>
@@ -28,9 +31,9 @@ footer{max-width:1120px;margin:32px auto;padding:16px 18px;border-top:1px solid 
 <div class="card"><div class="metric" id="metric-work">—</div><div class="label">Öppna PR:er och ärenden</div></div>
 <div class="card"><div class="metric" id="metric-failed">—</div><div class="label">Olösta avvikelser</div></div>
 <div class="card"><div class="metric" id="metric-success">—</div><div class="label">Lyckade senaste körningar</div></div></div>
+<section class="section card"><h2>Prioriterade utvecklingsuppgifter</h2><p id="priority-backlog-summary" class="meta">Inväntar verifierad backlogg.</p><div id="priority-backlog-list" class="empty">Inväntar verifierad data.</div></section>
 <div class="cols">
 <section class="section card"><h2>Öppet arbete</h2><div id="work-list" class="empty">Inväntar verifierad data.</div></section>
-<section class="section card"><h2>Prioriterade utvecklingsuppgifter</h2><p id="priority-backlog-summary" class="meta">Inväntar verifierad backlogg.</p><div id="priority-backlog-list" class="empty">Inväntar verifierad data.</div></section>
 <section class="section card"><h2>Senaste workflow-körningar</h2><div id="runs-list" class="empty">Inväntar verifierad data.</div></section></div>
 <section class="section card"><h2>Schemalagda körningar – högsta prioritet</h2><p class="meta">Pågående schemalagda körningar och schemalagda fel utan senare lyckad körning. Geografisk nivå och utvecklingsfas visas från den granskade workflow-katalogen. Okända flöden markeras som ej registrerade; geografi gissas aldrig från namn.</p><div id="scheduled-runs-list" class="empty">Inväntar verifierad data.</div></section>
 <section class="section card"><h2>Återhämtade körningar</h2><p class="meta">Tidigare fel där en senare lyckad körning av samma workflow finns i snapshoten. Behålls synliga men prioriteras lägre.</p><div id="recovered-runs-list" class="empty">Inväntar verifierad data.</div></section>
@@ -51,4 +54,4 @@ footer{max-width:1120px;margin:32px auto;padding:16px 18px;border-top:1px solid 
 <div class="item"><strong>Planerat är inte pågående</strong><div class="meta">Planerade aktiviteter visas separat och markeras inte som utförda.</div></div>
 <div class="item"><strong>Fel och osäkerhet synliggörs</strong><div class="meta">Partiella insamlingar, gammal data och misslyckade körningar döljs aldrig.</div></div></section></div></div></main>
 <footer>Project Manager · Read-only GitHub read model · Data timestamp and source links are shown when available. This page does not perform GitHub writes.</footer>
-<script src="https://alcdn.msftauth.net/browser/2.35.0/js/msal-browser.min.js" integrity="sha384-PARf28kmic36Ve+O3DnUerRXFtOQ7ZDqRDGpLcbljly5/N39T2OV3kt3QsWOKeAX" crossorigin="anonymous" defer></script><script src="./auth-config.js?v=20261125-latest-pointer" defer></script><script src="./app.js?v=20261125-priority-backlog" defer></script></body></html>
+<script src="https://alcdn.msftauth.net/browser/2.35.0/js/msal-browser.min.js" integrity="sha384-PARf28kmic36Ve+O3DnUerRXFtOQ7ZDqRDGpLcbljly5/N39T2OV3kt3QsWOKeAX" crossorigin="anonymous" defer></script><script src="./auth-config.js?v=20261125-latest-pointer" defer></script><script src="./app.js?v=20261218-compact-backlog" defer></script></body></html>
