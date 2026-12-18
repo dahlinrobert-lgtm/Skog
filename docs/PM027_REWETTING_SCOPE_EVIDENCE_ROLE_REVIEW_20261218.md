@@ -39,7 +39,33 @@ Testat lokalt Python 3.12.16: 38/38 Azure-fixturetester; hela offline-sviten 421
 
 [#1700](https://github.com/dahlinrobert-lgtm/Skog/pull/1700) mergad `c8c9964fc938a236d4bd350ba7fa0fe9f08e7aad`. [Offline CI #33](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50330506940) på PR-head `811faafdcec8b1f54b6b81f60addf6a3a9517a72`: rålogg job 155256591818, 421/421 OK, 21.380 s, samtliga sju nya testfall OK. Snapshot #1686 och customer UI #2367 success. Main och pinnad scriptcommit återlästa via GitHub: byteidentiska (blob `65e92ad389fc1809a54a97be14955ee2a4607cc2`, 33406 byte, lokal SHA-256 `46988440e3f09e8b1669b2e979d3f65b444879b86753f6fb7f90d02be74c6708`). Ägaren har bett fortsätta; merge/CI/filgrind passerad, owner-run nedan är nästa steg endast genom ägarens avsiktliga engångskörning i redan autentiserad privat prenumeration. Ingen Azure-körning eller effektiv behörighet verifierad i sessionen. Väntar på sanerad JSON eller stopp; ingen automatisk retry.
 
-## Villkorad runbook – kör inte före godkänd main/CI och separat godkännande
+## Slutlig ägarrapporterad scope-role observation – 2026-12-18
+
+[#1704](https://github.com/dahlinrobert-lgtm/Skog/pull/1704) mergad `f96453988cae53c9c765ddb1945f05bdd68c4961`. Ägaren rapporterade två OK på den pinnade SHA-256 `46988440e3f09e8b1669b2e979d3f65b444879b86753f6fb7f90d02be74c6708`, help med --scope-role-followup och sanerad JSON: schema pm027_azure_custody_scope_role_followup_v1, status scope_role_patterns_observed_not_effective_access, scope_observation_status scope_metadata_observed_not_effective_access. Fem distinkta efterfrågade definitioner; 5 rollrader med exakt tidigare shape (3 container/1 account/1 subscription; 4 ServicePrincipal/1 User, 5 condition absent), deny returned_page_observed count 0. Alla 70 row-operation classifications har unknown=0; 18 pattern_allows och 52 pattern_not_granted. Antal per scope (pattern_allows/pattern_not_granted/unknown härlett från rapporten):
+
+| Operation | Container (3 rader) | Konto (1 rad) | Prenumeration (1 rad) |
+| --- | --- | --- | --- |
+| account_delete | 0/3/0 | 0/1/0 | 1/0/0 |
+| account_sas | 0/3/0 | 0/1/0 | 1/0/0 |
+| account_write | 0/3/0 | 0/1/0 | 1/0/0 |
+| blob_delete | 0/3/0 | 1/0/0 | 0/1/0 |
+| blob_write | 1/2/0 | 1/0/0 | 0/1/0 |
+| container_delete | 0/3/0 | 1/0/0 | 1/0/0 |
+| delegation_key | 1/2/0 | 1/0/0 | 1/0/0 |
+| key_list | 0/3/0 | 0/1/0 | 1/0/0 |
+| policy_delete | 0/3/0 | 0/1/0 | 1/0/0 |
+| policy_write | 0/3/0 | 0/1/0 | 1/0/0 |
+| restore | 0/3/0 | 0/1/0 | 1/0/0 |
+| role_assignment_write | 0/3/0 | 0/1/0 | 1/0/0 |
+| role_definition_write | 0/3/0 | 0/1/0 | 1/0/0 |
+| service_sas | 0/3/0 | 0/1/0 | 1/0/0 |
+| Summa | 2/40/0 | 4/10/0 | 12/2/0 |
+
+Scope-applicability false, principal/group/PIM/management group ancestry/effective permissions/independent custody false. Execution/provider/provisioning/source contact false. Detta är owner-reported observation, inte oberoende Azure-attestation. Rollmönstren är inte effektiva grants eller 18 unika rättigheter; inte identity-join med äldre observation, inte bevis på frånvaro av deny. Befintligt konto med tidigare Shared Key enabled och Unlocked 1-dagars policy ej godkänt witness. Definition-pattern census avslutad; ingen repeat utan ny konkret fråga och beslut. Ingen faktisk Azure-kontakt i utvecklingssessionen.
+
+Ägarbeslut 2026-12-18: **Tekniskt separerad administration med mig som ensam ägare; personoberoendet förblir ej verifierat**. Detta är utredningsval, inte lägre säkerhetskrav eller nya resurser. Fortsatt design i [separat custody-arkitektur](PM027_REWETTING_SEPARATE_CUSTODY_ARCHITECTURE_20261218.md).
+
+## Historisk runbook – redan genomförd, kör inte igen utan nytt beslut
 
 Befintlig privat AzureCloud-prenumeration, befintlig autentiserad Cloud Shell; ingen ny login/katalog/installation. Avbryt vid mismatch, fel eller ändrad shape; inga upprepningar utan nytt beslut. Exakt script-commit `7e340f1d61d87d1194e13fe3e1e82b75b2792a86`, 33406 byte, SHA-256 `46988440e3f09e8b1669b2e979d3f65b444879b86753f6fb7f90d02be74c6708`. Shellens yttre account show tillkommer utöver skriptets max tio invokationer.
 

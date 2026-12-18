@@ -434,3 +434,103 @@ raise SystemExit(0 if report["cleanup_state"] == "context_exited" else 2)
 ```
 
 Skicka JSON-rapporten med `keygen_returncode`, `stderr` och `cleanup_state`, utan privata sökvägar/credentials. Om det inte kommer JSON, återge endast den relevanta feltexten. Beslut alltid HOLD. Återanslut normalt nät först efter avslut. Ingen metadata-capture eller browserinstallation innan den riktade korrigeringen har granskats. 0/3 Google GET, 0/8 browserfall.
+
+
+## Efter merge av #1703 – B3 påvisar felaktig MSYS2-sökväg (2026-12-18)
+
+- [#1703](https://github.com/dahlinrobert-lgtm/Skog/pull/1703) mergad `b91be4d0b435236eaf3843be5ef84e6607b2a3ef`. [PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50332103962) job 155262183989 och [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50332713046) job 155264338124: råloggar 122/122 Node, 3/3 boundary, 9/9 metadata inklusive verklig syntetisk GPG-verifiering utan skip.
+- Ägarrapporterad B3 JSON: HOLD, google_requests=0, keygen_attempts=1, keygen_returncode=2, cleanup_state=context_exited, home_path_chars=119. Stderr visar prefix + en andra Windows drive-absolute sökväg för pubring.kbx och lockfil, No such file or directory, därefter gpg-agent unavailable. Inga privata fullständiga sökvägar eller värdnamn återges. Detta är konkret path-handling-evidens; trolig förklaring native Windows-backslash-path skickad direkt till MSYS2 GPG. Inte bevis att socketlängd eller agentpolicy är grundorsak. Cleanup context exited är den observerade funktionsstatusen, inte oberoende attestering av agentidentitet eller borttagning.
+- [MSYS2 filesystem paths](https://www.msys2.org/docs/filesystem-paths/) beskriver inkompatibilitet mellan Windows-native och Unix paths; [Git for Windows MSYS2 runtime](https://gitforwindows.org/the-difference-between-mingw-and-msys2) beskriver usr/bin-miljön. [gpgconf documentation](https://gnupg.org/documentation/manuals/gnupg26/gpgconf.1.html) beskriver explicit --homedir och --list-dirs med namngiven output utan escape. Korrigering i [kodcommit](https://github.com/dahlinrobert-lgtm/Skog/commit/b717fcb8a0ae718b839a47e76040b1fd19abb97e): endast Windows Git/usr/bin/gpg.exe-layout, drive-absolute native path till MSYS2 /c/...; stoppa UNC/device/relative/traversal/alias/annan GPG-layout. Python-native Path behålls för egna filoperationer. All GPG home/import/output/verify/signing och scopebunden gpgconf cleanup översätts konsekvent; curl/native Python oförändrade. Read-only gpgconf --homedir <converted> --list-dirs homedir måste ge exakt samma MSYS-path före någon keygen/import eller cleanup. Vid avvikelse stoppa före agentoperation, ingen gissad fallback. Inga nya exekveringsflaggsundantag, algoritmbyten, globala konfigändringar eller global agentkill. Integrationstestet klassificerar fel-stderr utan privata sökvägar i stället för att utelämna orsaken.
+- Lokalt 11/12 (8 tidigare icke-GPG plus tre nya path/scope/cleanup-kontroller), verkligt signaturtest explicit skip pga tidigare kända lokala socketbegränsning; befintlig UI-CI ska köra samtliga 12 utan skip. Path-mapping och negativa probe-/cleanupfall syntetiskt verifierade; faktisk Git for Windows-körning ännu ej verifierad. SHA-256 för exakt ny verifierare `d3776dc1245f7a793310584773c5929395c2abe252662a4a795fdbdd7cb1b376`, testskript `8fc5f4e3ffa03be0a637ab557f4cff05cdbbb4cf0756ac498824b42a79de60ec`. Inga nya programvaruinstallationer eller verkliga Google-metadata-GET. Endast ny kod i offline testspåret och dokumentation.
+
+### Steg C1 – hämta korrigerade repository-skript efter grön CI
+
+Kör först efter PR merge och verifierad 12/12 CI utan skip. Befintliga äldre script och scratch bevaras; två nya repo-GET till exakt kodcommit, ny katalog, ny hashpin, samma 16 KiB/30s per GET, ingen Google-request, no retry/redirect. Privat dator med tidigare granskad befintlig curl. Windows-runbook granskad men ej exekverad här.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Root = Join-Path $env:LOCALAPPDATA 'Skogssikt\ChromeMetadataPathFix-20261218'
+    $Curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+    $ExpectedCurl = 'c1d74ce1185a4466c7da3bc0727f29f103e8c27b99df219720f58599bad33376'
+    if ((Get-FileHash -LiteralPath $Curl -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedCurl) { throw 'Curl identity changed; stop' }
+    $CurlVersion = & $Curl --disable --version
+    if ($LASTEXITCODE -ne 0 -or -not ($CurlVersion[0] -match '^curl ([0-9]+\.[0-9]+\.[0-9]+) ')) { throw 'Curl runtime version unavailable; stop' }
+    if ([version]$Matches[1] -lt [version]'8.4.0') { throw 'Curl below transfer-limit minimum; stop' }
+    if (Test-Path -LiteralPath $Root) { throw 'Directory already exists; stop, do not overwrite' }
+    $Parent = Get-Item -LiteralPath (Split-Path -Parent $Root)
+    if (($Parent.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Parent reparse point; stop' }
+    if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Root)).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed drive; stop' }
+    $Files = [ordered]@{
+        'chrome_metadata.py' = 'd3776dc1245f7a793310584773c5929395c2abe252662a4a795fdbdd7cb1b376'
+        'test_chrome_metadata.py' = '8fc5f4e3ffa03be0a637ab557f4cff05cdbbb4cf0756ac498824b42a79de60ec'
+    }
+    New-Item -ItemType Directory -Path $Root | Out-Null
+    $Base = 'https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/b717fcb8a0ae718b839a47e76040b1fd19abb97e/skogskoll/tests/browser/'
+    foreach ($Name in $Files.Keys) {
+        $Dest = Join-Path $Root $Name
+        $Status = & $Curl --disable --proto '=https' --max-redirs 0 --noproxy '*' --retry 0 --max-time 30 --max-filesize 16384 --fail --silent --show-error --output $Dest --write-out '%{http_code}' ($Base + $Name)
+        if ($LASTEXITCODE -ne 0 -or $Status -ne '200') { throw 'GitHub script retrieval failed; stop' }
+        if ((Get-FileHash -LiteralPath $Dest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Files[$Name]) { throw 'Script hash mismatch; stop' }
+        Write-Output "$Name SHA256 OK"
+    }
+    Write-Output 'Two repository scripts verified; zero Google requests; no test executed.'
+}
+```
+
+### Steg C2 – lokalt syntetiskt pathfix-test
+
+Efter båda nya SHA OK, privat Windowsdator, nät frånkopplat om möjligt utan störning, inga externa requests. Samma omhash och scope som tidigare, ny katalog/scratch, stdin startmetod. Förväntad slutrad tests=12 skipped=0 success=True. Om MSYS2 home scope inte bekräftas eller GPG-testet fallerar, STOP och rapportera diagnostikklasser/eventuell feltext, inga automatiska försök eller säkerhetsundantag. Stegen är ej körverifierade i Windows här.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Root = Join-Path $env:LOCALAPPDATA 'Skogssikt\ChromeMetadataPathFix-20261218'
+    $GitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+    $Gpg = Join-Path $GitBin 'gpg.exe'
+    $Gpgconf = Join-Path $GitBin 'gpgconf.exe'
+    $Python = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+    $Pins = [ordered]@{}
+    $Pins[$Gpg] = '14953ed8b4549020e185c0f7ab600bb9d0384457ea74da9d574e8d31139aff4f'
+    $Pins[$Gpgconf] = '5432e0f3363e7f2ba5c6322ab0888c901381f8c8e46cfa12fa7a50d8768d08ad'
+    $Pins[$Python] = '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+    $Pins[(Join-Path $Root 'chrome_metadata.py')] = 'd3776dc1245f7a793310584773c5929395c2abe252662a4a795fdbdd7cb1b376'
+    $Pins[(Join-Path $Root 'test_chrome_metadata.py')] = '8fc5f4e3ffa03be0a637ab557f4cff05cdbbb4cf0756ac498824b42a79de60ec'
+    foreach ($File in $Pins.Keys) {
+        $Item = Get-Item -LiteralPath $File
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected file type; stop' }
+        if ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Pins[$File]) { throw 'Identity changed; stop' }
+    }
+    if ($env:SKOGSSIKT_TEST_SKIP_GPG_AGENT -eq '1') { throw 'Skip flag prohibits test; stop' }
+    $Scratch = Join-Path $Root 'SyntheticTemp-msys-v1'
+    if (Test-Path -LiteralPath $Scratch) { throw 'Scratch already exists; stop' }
+    New-Item -ItemType Directory -Path $Scratch | Out-Null
+    $SavePath = $env:PATH; $SaveTemp = $env:TEMP; $SaveTmp = $env:TMP; $SaveTmpDir = $env:TMPDIR
+    $Code = @'
+import pathlib, shutil, sys, unittest
+root = pathlib.Path(sys.argv[1]).resolve()
+expected = pathlib.Path(sys.argv[2]).resolve()
+actual = shutil.which("gpg")
+if not actual or not pathlib.Path(actual).samefile(expected):
+    raise SystemExit("Unexpected GPG resolution; stop")
+sys.path.insert(0, str(root))
+suite = unittest.defaultTestLoader.discover(str(root), pattern="test_chrome_metadata.py")
+result = unittest.TextTestRunner(verbosity=2).run(suite)
+print(f"tests={result.testsRun} skipped={len(result.skipped)} success={result.wasSuccessful()}")
+raise SystemExit(0 if result.testsRun == 12 and not result.skipped and result.wasSuccessful() else 2)
+'@
+    Push-Location -LiteralPath $Root
+    try {
+        $env:PATH = "$GitBin;$env:SystemRoot\System32;$env:SystemRoot"
+        $env:TEMP = $Scratch; $env:TMP = $Scratch; $env:TMPDIR = $Scratch
+        $Code | & $Python -I -B - $Root $Gpg
+        if ($LASTEXITCODE -ne 0) { throw 'Synthetic test not approved; stop' }
+    } finally {
+        $env:PATH = $SavePath; $env:TEMP = $SaveTemp; $env:TMP = $SaveTmp; $env:TMPDIR = $SaveTmpDir
+        Pop-Location
+    }
+    Write-Output 'Synthetic test complete; decision HOLD; zero Google requests.'
+}
+```
+
+Först vid verifierad 12/12 lokal testsvit och vidare custody/runtime-bedömning kan tidigare godkänd Google metadata-only capture övervägas. Ingen browserstart eller .deb hämtning. 0/3 Google GET, 0/8 browserfall, HOLD.
