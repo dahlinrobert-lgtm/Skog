@@ -108,3 +108,53 @@ Avgränsa **metadata-only** i en separat ägargodkänd förberedelse/körning, f
 ### Nästa arbetssteg: full CI först, därefter ägarens tillåtna lokala metadata-only miljö
 
 Efter merge och verifierad 9/9 CI utan skip: utred privat Windows-PC (tidigare GPG/Git for Windows och Python observerade av ägaren i F03, ej inventerade för denna körning). Ingen arbetsdator/VPN, inga nya installationer. Ägaren behöver kunna verifiera exe-sökvägar och SHA mot granskad tidigare referens, gpg/gpgconf i samma katalog, curl >=8.4, Python och korrekt UTC-klocka. Hämta endast de två hashpinnade repository-skripten, inte programvaruarkiv. Kör hela syntetiska testsviten lokalt utan skip; vid fel STOP. Först därefter kan ägaren i en ny privat katalog genomföra den redan godkända metadataavgränsningen med `python -B chrome_metadata.py --capture --directory <new-private-directory> --gpg <reviewed-absolute-gpg-path> --curl <reviewed-absolute-curl-path>` (ingen körning här). Rapportera endast JSON-resultat, inte råa kataloger eller credentials. Om tillåten egress eller verktyg saknas: HOLD, inget byte av endpoint/verktyg utan ny granskning. Vid senare godkänd metadatareferens återstår verifiering mot aktuell Linux Stable/advisories, eventuell paket- och Playwright-leveranskedja, faktisk miljö/sandbox och separat godkännande av programvaruhämtning/browserstart. 0/8 webbläsarfall.
+
+
+## Efter merge av #1693 – full syntetisk CI och Windows verktygscensus (2026-12-18)
+
+- [#1693](https://github.com/dahlinrobert-lgtm/Skog/pull/1693) mergad i `d9dec9d1c26d695209ae4aa50ffe156f924e7800`. [PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50327112438) job 155244860043 och [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50327697639) job 155246838256: råloggar 122/122 Node utan fail/skip, 3/3 boundary, 9/9 metadata inklusive test_real_synthetic_signature_and_tamper och test_reject_extra_or_expired_key, OK utan skip. Source probe PR 50327112768/main 50327697651 completed/success, ej rålogggranskade. Det styrker det syntetiska GPG-provet, inte verklig Google-nyckel, index, browser eller Windows-miljö. Ingen browserstart.
+- [Control #270](https://github.com/dahlinrobert-lgtm/skog-infrastructure-control/pull/270) och F03_UBUNTU_ROOT_SOURCE_AUDIT_20261216.md dokumenterar ägarens tidigare GPG 2.4.9 observation under Git for Windows, SHA-256 `14953ed8b4549020e185c0f7ab600bb9d0384457ea74da9d574e8d31139aff4f`. Referensen är tidigare ägarrapporterad identitet, inte attestering av EXE eller DLL/proveniens. Gpgconf och curl för denna capture ej verifierade. Inga nya program eller förändringar av F03.
+- Nästa körning är endast lokal verktygscensus på privat Windows-PC utan arbets-VPN/proxy. Observera filidentiteter och file-version metadata, inga exe-anrop, ingen nätverksåtkomst, ingen installation, ingen nyckelimport. Inga personliga fullständiga sökvägar i rapporten. Sökvägskandidater är standardplaceringar, ej säkert att de finns. Saknad eller ändrad fil: HOLD, inte generell PATH-sökning, installation eller automatiskt godkännande. Lokalt script ej exekverat eller verifierat i PowerShell här; instruktion kontrollerad mot tidigare Windows-census och verifierarens CLI-krav.
+
+### Lokal read-only preflight (PowerShell)
+
+Kör en gång i privat 64-bitars PowerShell. Kontrollera själv att kandidatkatalogerna är lokala och inte omdirigerade till nät-/synkplatser. Kommandot använder endast fasta kandidatvägar, läser filmetadata/SHA-256 (ingen exekvering), stoppar på fil-reparse point eller annan än fixed drive; det är inte fullständig custody-/reparse-parentkontroll eller säkerhetsattestering.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $ExpectedGpg = '14953ed8b4549020e185c0f7ab600bb9d0384457ea74da9d574e8d31139aff4f'
+    $Candidates = [ordered]@{
+        'gpg'       = Join-Path $env:ProgramFiles 'Git\usr\bin\gpg.exe'
+        'gpgconf'   = Join-Path $env:ProgramFiles 'Git\usr\bin\gpgconf.exe'
+        'curl'      = Join-Path $env:SystemRoot 'System32\curl.exe'
+        'Python312' = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+        'Python314' = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python314\python.exe'
+    }
+    $Rows = foreach ($Name in $Candidates.Keys) {
+        $Path = $Candidates[$Name]
+        $Drive = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Path))
+        if ($Drive.DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed drive; stop' }
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+            [pscustomobject]@{ tool = $Name; state = 'missing' }
+            continue
+        }
+        $Item = Get-Item -LiteralPath $Path
+        if (($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Reparse point; stop' }
+        $Hash = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+        [pscustomobject]@{
+            tool = $Name; state = 'observed'; bytes = $Item.Length
+            file_version = $Item.VersionInfo.FileVersion; sha256 = $Hash
+            matches_F03_gpg = $(if ($Name -eq 'gpg') { $Hash -eq $ExpectedGpg } else { $null })
+        }
+    }
+    [pscustomobject]@{
+        utc_observed = [DateTime]::UtcNow.ToString('o')
+        is_64bit_process = [Environment]::Is64BitProcess
+        metadata_requests = 0; tools_executed = 0; decision = 'HOLD'
+        tools = @($Rows)
+    } | ConvertTo-Json -Depth 4
+}
+```
+
+Skicka JSON-resultatet. Vid saknad kandidat, ändrad SHA eller fel: stoppa och återge feltext; ingen installation. FileVersion och rapporterad UTC är observationer och inte verifierad runtimeversion eller klockkälla. Nästa granskning ska avgöra om gpg/gpgconf, curl >=8.4 och privat Python är tillräckligt granskade (inkl. leveransreferenser och nödvändiga beroenden) för att hämta de två hashpinnade repo-skripten och köra det lokala syntetiska provet 9/9 utan skip. Därefter, om godkänt, högst tre tidigare ägargodkända metadata-GET till Google, aldrig .deb. Ingen förnyad browser-/FFmpeg-/Playwright-installation, inga kostnader eller kunddata. 0/3 GET och 0/8 browserfall, beslut HOLD.
