@@ -1,0 +1,64 @@
+# PM-027 – Versionslåst offentlig prisobservation (2026-12-18)
+
+**Status: plan only / separat ägargodkännande krävs.** Ingen pris-API-kontakt utförd. Ingen Azure-inloggning, prenumerationsändring, resurs, kostnadsbudget, källa eller pilot godkänd.
+
+## 1. Verifierad förutsättning
+
+[#1747 mergad](https://github.com/dahlinrobert-lgtm/Skog/pull/1747) `bb6a4c57d84d93df888e0c9df386d0eb704ee6db` (PR head `8bb8431c22da7cb76aa995ca8642a586f317c216`). Första försöken avbröts i checkout med GitHub-anslutningsfel, inte testfel. Samtliga tre omkörningar success: [offline CI #41](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50377763522), job 155449440654 rålogg **588/588 OK, 21.483 s**; [snapshot #1735](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50377763600) job 155449459417, 2942 tests, success; [UI #2461](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50377763533) job 155449454550, 122+3+14+26 = 165 godkända. Exakt script från merge-commit matchar läst main och PR-verifierad blob `516d25c92cce2e271def30fbfa83034129998a72`. SHA-256 beräknad på lokala exakta UTF-8 bytes: `15eedb6bf78353bb1213e678ef9c15aeb3352d52b429e4a67df59d4d67817764` (6666 byte). Offline `--plan` och `--help` kontrollerade.
+
+## 2. Scope som får godkännas separat
+
+En manuell logisk HTTPS GET, inga redirects/retries/pagination, endpoint `prices.azure.com/api/retail/prices`, endast USD Consumption, Sweden Central, Storage, General Block Blob v2, Hot ZRS. Produkt- och SKU-etiketterna är discovery candidates; inte verifierad regional SKU. Max 20 s och 256 KiB; direkt HTTPS med plattformens trust, inget proxy-anrop, ingen Azure CLI/auth/subscription/keys/SAS, ingen sourcekontakt. Ingen data från projektet skickas. Ägaren får välja befintlig privat POSIX shell (t.ex. Cloud Shell som redan används). GitHub-kodhämtningen är en separat publik, SHA-pinnad förberedande GET, inte ett pris-API-anrop.
+
+Efter merge av denna dokumentation och uttryckligt separat ägargodkännande av ovanstående scope får ägaren köra blocket en gång. Lokal prompt är en extra manuell spärr, **inte** durable one-shot authority eller F03. Avbryt vid fel, ingen omkörning utan separat review. Bash file-size limit för curl under blocket (256 KiB eller striktare beroende på POSIX-läge), curl `--max-filesize`, exact byte count, HTTP 200 gate, hash före plan och före review. Ingen direkt exekvering av hämtad kod utan hash. Om nätet kräver proxy eller kommandon saknas: HOLD; ändra inte transporten på eget initiativ.
+
+## 3. Runbook (ej körd mot verklig endpoint)
+
+```bash
+(
+set -euo pipefail
+umask 077
+DIR="$(mktemp -d)"
+FILE="$DIR/rewetting_pilot_custody_retail_review.py"
+EXPECTED="15eedb6bf78353bb1213e678ef9c15aeb3352d52b429e4a67df59d4d67817764"
+PINNED_URL='https://prices.azure.com/api/retail/prices?currencyCode=%27USD%27&%24filter=armRegionName+eq+%27swedencentral%27+and+serviceName+eq+%27Storage%27+and+productName+eq+%27General+Block+Blob+v2%27+and+skuName+eq+%27Hot+ZRS%27+and+priceType+eq+%27Consumption%27'
+printf 'Private local evidence directory: %s\n' "$DIR"
+
+# Preparatory GitHub code retrieval (not a price API call).
+STATUS="$(ulimit -f 256 && curl --disable --proto '=https' --noproxy '*' \
+  --silent --show-error --fail --connect-timeout 10 --max-time 20 \
+  --max-filesize 262144 --retry 0 --output "$FILE" --write-out '%{http_code}' \
+  --url 'https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/bb6a4c57d84d93df888e0c9df386d0eb704ee6db/scripts/rewetting_pilot_custody_retail_review.py')"
+test "$STATUS" = 200
+test "$(wc -c < "$FILE")" -eq 6666
+printf '%s  %s\n' "$EXPECTED" "$FILE" | sha256sum -c
+URL="$(python3 -I -B "$FILE" --plan)"
+test "$URL" = "$PINNED_URL"
+printf 'Planned (public, unauthenticated): %s\n' "$URL"
+
+# Stop unless separately authorized by the owner after review.
+read -r -p 'Separate owner approval for one public GET? Type PM027_PUBLIC_RETAIL_GET_ONCE: ' CONFIRM
+test "$CONFIRM" = PM027_PUBLIC_RETAIL_GET_ONCE
+
+AS_OF="$(date -u +%F)"
+RAW="$DIR/retail.json"
+STATUS="$(ulimit -f 256 && curl --disable --proto '=https' --noproxy '*' \
+  --silent --show-error --fail --connect-timeout 10 --max-time 20 \
+  --max-filesize 262144 --retry 0 --output "$RAW" --write-out '%{http_code}' \
+  --url "$URL")"
+test "$STATUS" = 200
+test "$(wc -c < "$RAW")" -gt 0
+test "$(wc -c < "$RAW")" -le 262144
+printf '%s  %s\n' "$EXPECTED" "$FILE" | sha256sum -c
+python3 -I -B "$FILE" --input "$RAW" --as-of "$AS_OF"
+)
+```
+
+Skriptgranskaren är oförändrad från #1747. `bash -n` OK, 6 lokala syntetiska runbook-scenarier med mockad curl (ingen nätverkstrafik): approval denied, GitHub redirect, price redirect, mismatch script hash, invalid JSON, valid candidate report; samtliga gav förväntat stopp/resultat och 1 eller 2 mock calls. Ingen bekräftelse av live TLS/HTTP, faktiskt svar eller miljö. Retained raw i privat temporär katalog, dela endast normaliserad rapport eller fast felstatus; inga kontouppgifter. Om HTTP status ej 200, pagination, tomt svar eller oväntad label/date/tier: HOLD, inget prisurval, ingen automatisk uppföljning. Rapportens as-of är observationsdatum, inte betrodd oberoende klocka.
+
+## 4. Fortsatt plan
+
+- Efter ägarbeslut och rapport, jämför originalets deklarerade hash/bytes och public meter fields med scope. Candidate rows är inte en offert eller verifierad full kalkyl. Vid ofullständigt svar: separat smalare query, inget implicit tillstånd.
+- Kartlägg varje faktisk meter och tier, enhet, datum, retention, volym och övriga tjänster innan samlad kostnad; tidigare 23.30–78.71 USD/mån är delscenarier, inte budget. Ingen kostnadsgodkänd infrastruktur.
+- P01–P10 fortfarande OPEN; separat G5 disposable plan och ägarbeslut för eventuella resurser/roller/operationer/kostnad. G6 kräver faktisk retained authority, F03 identity/clock, CAS/immutable census/restore evidence. G7 separat aktivering.
+- F03 publisher-wait/auth/clock oförändrat. PM #103 senaste verifierade här 12/56, 44 utan; återvätning unknown. Ingen källkontakt/kundfeed/rättighetsändring; G2/G3 design, G4 offline, G5–G7 NO-GO.
