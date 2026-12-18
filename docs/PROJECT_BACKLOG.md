@@ -8,13 +8,24 @@
 |---|---|
 | Prioritet | P1 – nationell täckning, fullständighet och arkivdrift |
 | Status | In progress – planned-harvest finns nationellt; publicering blockerad av GitHub 100 MB-filgräns. Completed-harvest och Samråd är fortfarande Gräsmyr-piloter. |
+| Mål | Verifierbar nationell insamling för planerade och utförda avverkningar samt Samråd point/line/area. |
 | Issue | [#888 – PM-033](https://github.com/dahlinrobert-lgtm/Skog/issues/888) |
 | Befintlig planned-harvest | `scripts/monitor_national.py` + `.github/workflows/national-monitor.yml`. Senast publicerat komplett manifest 2026-11-29: 133 392 poster, 534 batchar, två identiska ObjectID-inventeringar, 0 saknade/dubbletter/oväntade ID:n och `complete_scan=true`. |
 | Senaste blockerare | Schemalagd run [#23](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/46778745369) 2026-12-02: insamlingen passerade, PR-publicering misslyckades eftersom `latest.json.gz` var 100.02 MB och överskred GitHubs 100.00 MB-gräns. |
 | Viktig begränsning | `CHECKPOINT_DAYS=30` betyder periodisk full arkivkontrollpunkt, inte återupptagbar per-batch checkpoint. |
 | Nästa steg | 1) Lös säker payloadlagring/publicering och verifiera audit/restore. 2) Bedöm återupptagbara batch-checkpoints. 3) Utöka utförda avverkningar nationellt. 4) Utöka Samråd point/line/area nationellt. 5) Två kompletta jämförbara körningar före schemaläggning. |
-| Acceptanskriterier | Befintligt nationalarkiv och Git-historik bevaras; latest/manifest/payload är konsekventa; fullständighet verifieras; alternativ lagring har rättighets- och RBAC-evidens; restore är verifierad; varje nytt lager har eget nationellt scope, manifest och kompletthetsbevis. |
-| Stoppregler | Ingen ofullständig körning ersätter senaste kompletta snapshot. Frånvaro är inte bevis på borttagning, avbokning eller utförd avverkning. Ingen kundvisning eller kundavisering. |
+| Acceptanskriterier | Befintligt nationalarkiv och Git-historik bevaras; latest/manifest/payload är konsekventa; fullständighet verifieras; alternativ lagring har rättighets- och RBAC-evidens; restore är verifierad; varje nytt lager har eget nationellt scope, manifest med schema-hash, status, antal och SHA-256, samt kompletthetsbevis; säkra återupptagbara checkpoints och tester av dubbletter, saknade/oväntade ID, transfer limits, avbrott och scopeändring. |
+| Stoppregler | Ingen ofullständig körning ersätter senaste kompletta snapshot. Frånvaro är inte bevis på borttagning, avbokning eller utförd avverkning. Ingen kundvisning eller kundavisering. 300-radersproben kallas aldrig komplett. Rättigheter bedöms separat per lager och ändamål. |
+
+**Delmål (2026-12-19)** – en aktiv PM-033 efter ägarbeslut. Historisk designpost [bevarad ordagrant](PM033_BACKLOG_HISTORY_20261219.md). Individuell dagsaktuell status ej bedömd; inga nya tillstånd.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-033-A | Säker payloadlagring, audit och restore | unknown | Individuell aktuell status ej bedömd | — | — | Behörighet, separat container/RBAC, retention, readback, audit och restore verifierade; historik bevarad. |
+| PM-033-B | Återupptagbara batch-checkpoints | unknown | Individuell aktuell status ej bedömd | PM-033-A | — | Avbrott, återstart, scope och ID-avstämning verifierade; full arkivkontrollpunkt är separat. |
+| PM-033-C | Nationellt completed-harvest | unknown | Individuell aktuell status ej bedömd | PM-033-B | — | Nationellt scope, komplett manifest och ID-avstämning verifierade efter separat rättighetsbedömning. |
+| PM-033-D | Nationellt Samråd per lager | unknown | Individuell aktuell status ej bedömd | PM-033-B | — | Point/line/area har separata scope, manifest, kompletthetsbevis och rättighetsbedömningar. |
+| PM-033-E | Jämförbara körningar och schemabeslut | unknown | Individuell aktuell status ej bedömd | PM-033-A, PM-033-B, PM-033-C, PM-033-D | — | Två kompletta jämförbara körningar, kapacitetsmätning och separat schemabeslut; inga ofullständiga publiceringar. |
 
 # Skog/Skogskoll – prioriterad projektbacklogg
 
@@ -49,18 +60,18 @@ Detta är en daglig informationsprodukt och driftkontroll – inte ett krav att 
 
 | Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
 |---|---|---|---|---|---|---|
-| PM-027-A | Inventering och källregister | partial | Inventory #111 verifierad historisk referens; inventory efter #138/#1785 ännu inte verifierad | — | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50372945681 | Senaste tillgängliga inventory, run/revision/artifact, katalogidentiteter och adaptertäckning granskade utan att anta aktualitet. |
-| PM-027-B | Källadaptrar | in_progress | Inventory #111 12/56, 44 utan; #138 mergad, ny inventory ej verifierad | PM-027-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/138 | Källvisa metadata-only adapters med verifierade identiteter och positiva, missing/ambiguous/stale och false-completeness-fall; saknad evidens visas explicit, aldrig konstruerad. |
-| PM-027-C | Daglig rapport | in_progress | Offline rapportkandidat PM #139 öppen, CI grön; historisk #111 replay rapporterad, full daglig drift ej verifierad | PM-027-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/139 | Alla registrerade rader, cadence/freshness, latest attempt skilt från komplett snapshot, scope/antal/jämförbarhet/förändringar/blockerare/evidens; unknown/partial bevaras. |
-| PM-027-D | Autentiserad dashboard | partial | Tidigare delvis verifierad; #1785 mergad och webb-CI success, ej ny autentiserad liveverifiering | PM-027-C | https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50404148767 | Avsedd autentiserad miljö visar aktuell verifierad rapport, rätt stale/partial/unknown och evidenslänkar. Ingen kundfeed eller avisering. |
-| PM-027-E | Schemalagd aktualitet | partial | Beroende PM-029; publisher #101 verifierad, full schemaåterhämtning ej verifierad | PM-029 | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50373132476 | Verkliga schemakörningar, komplett artifact/publicering och alert-grind verifierade; browserpolling skiljs från collection. Ingen SLA härleds. |
+| PM-027-A | Inventering och källregister | verified | Inventory #112: 3/3 projekt, 56 käll-ID, 13/56 adapterevidens, ZIP och payload verifierade; observation 2026-12-18 23:03 UTC | — | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50406911099 | Senaste tillgängliga inventory, run/revision/artifact, katalogidentiteter och adaptertäckning granskade utan att anta aktualitet. |
+| PM-027-B | Källadaptrar | in_progress | Inventory #112 13/56, 43 utan; Omdrev 3 metadata-adapter verifierad, komplett snapshot okänd | PM-027-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/138 | Källvisa metadata-only adapters med verifierade identiteter och positiva, missing/ambiguous/stale och false-completeness-fall; saknad evidens visas explicit, aldrig konstruerad. |
+| PM-027-C | Daglig rapport | partial | #139 mergad; offline rapport mot #112 exakt 56 rader, 2 fresh/6 stale/38 unknown/10 not_scheduled; full daglig drift ej verifierad | PM-027-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/139 | Alla registrerade rader, cadence/freshness, latest attempt skilt från komplett snapshot, scope/antal/jämförbarhet/förändringar/blockerare/evidens; unknown/partial bevaras. |
+| PM-027-D | Autentiserad dashboard | partial | Webb-CI #2565 grön; publisher #102 återläste #112 snapshot/manifest/latest exakt; autentiserad liveverifiering återstår | PM-027-C | https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50404148767 | Avsedd autentiserad miljö visar aktuell verifierad rapport, rätt stale/partial/unknown och evidenslänkar. Ingen kundfeed eller avisering. |
+| PM-027-E | Schemalagd aktualitet | partial | Beroende PM-029; schemalagd #112 och publisher #102 verifierade, full schemaåterhämtning ej verifierad | PM-029 | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50407104073 | Verkliga schemakörningar, komplett artifact/publicering och alert-grind verifierade; browserpolling skiljs från collection. Ingen SLA härleds. |
 | PM-027-F | Återvätning och skyddad custody | blocked | Prisdelspår avslutat cost unknown; P01–P10 OPEN, G5–G7 NO-GO | F03 | https://github.com/dahlinrobert-lgtm/Skog/pull/1780 | Endast separat godkänt nytt steg och konkreta bevis kan återuppta custody; F03-grindar oförändrade. Ingen ytterligare pris-GET eller provisionering. |
 
 Fortsatt arbetsordning: A → B (en källrad i taget) → C → D. Slutgranskning av produkt-/lagergap, cadence och blockers är övergripande acceptansgrind, inte ett nytt delmåls-ID. E följs som beroende; F får inte blockera tillåtet metadata-only arbete men dess säkerhetsgrindar kvarstår. [Full tidigare status och nästa steg, ordagrant arkiverade](PM027_BACKLOG_HISTORY_20261218.md). Äldre evidensposter nedan är historiska.
 
 #### Delmålsstruktur för övriga prioriterade uppgifter
 
-Bevarat planeringsindex för befintliga uppgifter, härlett från deras mål/acceptanskriterier längre ned. Tio entydiga strukturerade uppgifter har nu egna maskinlästa delmål under respektive huvudrubrik; de har status unknown tills individuell evidens bedömts. PM-033:s två strukturerade poster saknar avsiktligt individuella delmåls-ID:n i väntan på separat identitetsbeslut. Detta är inte en ny statusbedömning, ändrad prioritet eller arbetsorder. Varje delmål får verifieringsstatus först mot aktuell kod/evidens; föregående historiska PM-ID:n och eventuella kollisioner behålls.
+Bevarat planeringsindex för befintliga uppgifter, härlett från deras mål/acceptanskriterier längre ned. Tio entydiga strukturerade uppgifter har nu egna maskinlästa delmål under respektive huvudrubrik; de har status unknown tills individuell evidens bedömts. PM-033 har efter ägarbeslut en aktiv uppgift med fem delmål; äldre designpost är ordagrant arkiverad. Detta är inte en ny statusbedömning, ändrad prioritet eller arbetsorder. Varje delmål får verifieringsstatus först mot aktuell kod/evidens; föregående historiska PM-ID:n och eventuella kollisioner behålls.
 
 | Uppgift | Föreslagna delmål i arbetsordning |
 |---|---|
@@ -72,7 +83,7 @@ Bevarat planeringsindex för befintliga uppgifter, härlett från deras mål/acc
 | PM-029 (P1) | A: schema-slot och collection; B: artifact/publicering; C: alert/avvikelse; D: autentiserad polling och freshness. |
 | PM-030 (P1) | A: lokal backup/uppdatering; B: manuell schema 2.1-granskning; C: senare schemakörning; D: jämförbarhet och fail-closed. |
 | PM-031 (P1) | A: arkivinventering; B: klassificera fullständighet; C: reproducera bundle och jämför ID; D: historik- och partialtester. |
-| PM-033 (P1, två befintliga poster) | A: säker payloadlagring/audit/restore; B: batch-checkpoints; C: nationellt completed-harvest; D: Samråd per lager; E: två kompletta jämförbara körningar och separat schemabeslut. Se båda PM-033-posterna; ingen sammanslagning eller ändrad rättighetsgrind. |
+| PM-033 (P1) | A: säker payloadlagring/audit/restore; B: batch-checkpoints; C: nationellt completed-harvest; D: Samråd per lager; E: två kompletta jämförbara körningar och separat schemabeslut. Se aktiv PM-033 och separat historisk designpost; rättighetsgrindar oförändrade. |
 | PM-024 (P2, mobilapp) | A: frontendinventering; B: teknik-/butikskrav; C: utgivare och kostnadsbeslut; D: integritets-, test- och releasegrind efter webb. |
 | PM-032 (P3) | A: produkt-/marknadspositionering; B: kundintervjuguide; C: mätetal/stoppkriterier; D: separat beslut före extern aktivitet. |
 
@@ -543,8 +554,8 @@ PR #540 är mergad och migration 006 är installerad i `skogskoll-test`. PR #541
 
 | Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
 |---|---|---|---|---|---|---|
-| PM-029-A | Schema-slot och collection | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Tim- och aktivfönster, vardag/helg och midnatt granskade mot verkliga collection-runs. |
-| PM-029-B | Artifact/publicering | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-029-A | — | Komplett inventory, run-scoped artifact/manifest och latest-pointer efter verifierad publicering bekräftade. |
+| PM-029-A | Schema-slot och collection | partial | Schemalagd #112 verifierad; alla vardags-/helg-/midnattgränser ej bedömda | — | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50406911099 | Tim- och aktivfönster, vardag/helg och midnatt granskade mot verkliga collection-runs. |
+| PM-029-B | Artifact/publicering | partial | Publisher #102 exakt byte-readback för #112; beroende A ännu ej helt verifierat | PM-029-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50407104073 | Komplett inventory, run-scoped artifact/manifest och latest-pointer efter verifierad publicering bekräftade. |
 | PM-029-C | Alert/avvikelse | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Alert-jobbets separata avgränsning, försenade triggers och avvikelser verifierade utan SLA-anspråk. |
 | PM-029-D | Autentiserad polling och freshness | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-029-B | — | Entra-autentiserad läsning av verifierad latest och snapshot; stale/fel visas och tidigare komplett snapshot bevaras. |
 
@@ -710,19 +721,7 @@ Projektledarrepots `main` innehåller nu 10 källspecifika adapterimplementation
 **Nästa steg:** granska nästa schemalagda inventory efter merge #126. Behåll status okänd vid saknad/inkonsistent evidens. Separera även fortsättningsvis registerstatus, implementation, snapshotfullständighet, aktualitet och kommersiella rättigheter/kundvisning.
 
 
-### PM-033 – Nationell insamlingsmotor för Skogsstyrelsens avverkningsdata
-
-| Fält | Värde |
-|---|---|
-| Prioritet | P1 – källfullständighet och tillförlitlig historik |
-| Status | In progress – designfas; ingen nationell import aktiverad |
-| Mål | Bygga verifierbar nationell insamling för planerade avverkningsanmälningar, utförda avverkningar och Samråd point/line/area |
-| Issue | [#888 – PM-033](https://github.com/dahlinrobert-lgtm/Skog/issues/888) |
-| Utgångsläge | Samråd och utförda avverkningar är Gräsmyr 10 km. Planned-harvest är en bounded probe om 3 × 100 poster och inte en komplett scan. Nationella brandområdesarkivet är en verifierad teknisk referens för ID-inventering, batchar, avstämning och PR-publicering. |
-| Faser | 0: read-only källkontrakt/design. 1: fullständig planned-harvest scanner. 2: nationellt completed-harvest. 3: nationellt Samråd. 4: två kompletta jämförbara körningar, kapacitetsmätning och separat schemaläggningsbeslut. |
-| Acceptanskriterier | Full nationell täckning verifierad per lager/partition; manifest med scope/schema-hash, status, antal och SHA-256; säkra återupptagbara checkpoints; ofullständiga körningar lämnar senaste kompletta snapshot orörd; tester för dubbletter, saknade/oväntade ID:n, transfer limits, avbrott och scopeändring. |
-| Stoppregler | Frånvaro är aldrig bevis på borttagning, avbokning eller utförd avverkning. 300-radersproben kallas aldrig komplett. Ingen kundvisning eller kundavisering. Rättigheter bedöms separat per lager och ändamål. |
-| Nästa steg | Read-only inventera planned-harvest ArcGIS metadata och querybeteende innan implementation av fullständig scanner. |
+Historisk designpost för PM-033: [ordagrant arkiverad](PM033_BACKLOG_HISTORY_20261219.md). Aktiv PM-033 finns överst i backloggen; inga säkerhets- eller rättighetsgrindar har tagits bort.
 
 ### PM-032 – AI Business & Growth: förbered framtida försäljning och marknadsföring
 
