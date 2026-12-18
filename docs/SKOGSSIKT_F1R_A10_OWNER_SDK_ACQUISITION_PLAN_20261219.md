@@ -20,3 +20,5 @@ See [owner host-fit and independent provenance preparation](SKOGSSIKT_F1R_A10_OW
 ## A10b owner result / package closure (2026-12-19)
 
 See [A10b provenance and closure review](SKOGSSIKT_F1R_A10B_PROVENANCE_CLOSURE_20261219.md). Owner host-fit report complete, 26H2 26300.10251 AMD64/16 logical processors/484 GiB same root group, no activity authorized. Preliminary OS/build and capacity fit against public Microsoft docs; independent trust basis choice pending, exact supported component/catalog/terms/actual memory and budgets unresolved. Synthetic closure 18/18 and combined 183/183 local tests, no real provenance or signature verification. No acquisition/installation/network or cost approval.
+
+Owner selected existing Windows built-in verifier investigation (planning only); [A10b1 file census](SKOGSSIKT_F1R_A10B_EXISTING_OS_VERIFIER_CENSUS_20261219.md) ready, no real trust or signature call. No installation or acquisition approval.

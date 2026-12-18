@@ -19,3 +19,7 @@ First review chosen trust basis and propose separately scoped read-only inventor
 ## Synthetic package closure
 
 `sdk_package_closure_policy.py` / `test_sdk_package_closure_policy.py` rehearse *mock-only* package dependency closure (fixed mock roots, exact unique package IDs/digests, no cycles, missing or extraneous dependencies, conservative synthetic count/bytes caps), exact catalog/plan/review pin binding, review recency, deny candidate/self trust and reuse of review evidence digests. The values and clocks are injected; this neither parses a real Microsoft catalog nor proves trust or signatures. Mock limits not proposed acquisition budgets. 18 new tests, combined 183/183 local Linux Authenticode, host-fit and closure tests using raw repository sources; added offline CI step. Existing F1R native final-file symlink, actual SDK, provider ABI, chain/egress gates intact; F2 Google 0/3 GET and actual browser 0/8, HOLD. No Azure/F03/customer data or production changes.
+
+## Owner verifier route decision (2026-12-19)
+
+Owner selected investigation of pre-existing Windows built-in signature verification as separate trusted starting point. [A10b1 file census](SKOGSSIKT_F1R_A10B_EXISTING_OS_VERIFIER_CENSUS_20261219.md) staged, static PowerShell review only. No actual trust assumption accepted, no real signature call or acquisition. Await owner read-only observations, then review independent trust basis and egress/chain policy.
