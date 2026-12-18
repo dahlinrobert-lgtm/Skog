@@ -47,3 +47,7 @@ Ny `scripts/rewetting_pilot_custody_retail_review.py` är endast offline. `--pla
 4. G6 kräver verkligt skyddad extern monotonic authority/generation och fresh immutable census/CAS/readback efter crash/restore, samt F03 identity/clock och slutliga bevis. G7 endast separat aktiveringsbeslut. Tills dess ingen ny DB, ingen sourcekontakt, no retry/unknown hold, no customer publication.
 
 PM #103 senaste verifierade här 12/56, 44 utan; återvätning unknown. F03 publisher-wait/auth/clock oförändrat. Ändrar inte källa, rättigheter, kundfeed eller PM-collectorns kadens. Source status/data overview bedömda, ej ändrade.
+
+## Uppföljning efter #1747
+
+[#1747](https://github.com/dahlinrobert-lgtm/Skog/pull/1747) mergad `bb6a4c57d84d93df888e0c9df386d0eb704ee6db`. [CI #41](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50377763522) 588/588 OK (21.483 s), snapshot #1735/UI #2461 success efter omkörning av checkout-fel. [Versionslåst owner runbook](PM027_REWETTING_CUSTODY_RETAIL_OWNER_RUNBOOK_20261218.md) staged med exakt SHA-256, bytes, en offentlig query, 20 s/256 KiB/no redirects/retry/pagination; offline bash syntax + sex mocked scenarios OK. Nästa: merge och separat uttryckligt ägarbeslut före en enda public price GET. Ingen faktisk prisresponse, budget, provisioning, sourcekontakt eller execution authority. G5–G7 NO-GO.
