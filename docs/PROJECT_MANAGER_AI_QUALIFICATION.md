@@ -22,3 +22,7 @@ Syntetiska case-ID och hashvärden samt granskar-/ägarattester är **fixture-da
 Återanvänder [ansvarspolicy](PROJECT_MANAGER_AI_RESPONSIBILITY.md), [övningsmodell](PROJECT_MANAGER_AI_EVALUATION.md), [evidensformat](PROJECT_MANAGER_AI_EVIDENCE.md) och det befintliga project-manager-testworkflowet med oförändrade permissions. Ny orkestreringsmodul separerar provrundans beslut från lagrings- och mandatgränser. Ingen duplicerad operativ sanningskälla.
 
 Nästa: verifiera ny PR-CI och gör syntetisk två-kandidatjämförelse med åtskild plan/ledger, komplett resurs-/kvalitetstäckning (ingen ranking vid okända eller ojämförbara data), samt test av konkurrerande head-kandidater. Före verklig provning behöver ägaren separat godkänna leverantör, modellversion, scope, kostnad och data; signatur/autentisering, pre-registered privat uppgiftspool, verifierad oberoende attest och skyddad atomisk custody/recovery återstår.
+
+## Syntetisk två-kandidatjämförelse (2026-12-18)
+
+Se [jämförelse och lokal head-CAS rehearsal](PROJECT_MANAGER_AI_COMPARISON.md). Separata planer och evidenskedjor med samma uppgifter, villkor och komplett resurs-/kvalitetstäckning krävs. Ingen viktad ranking, automatisk uppdragstilldelning eller verklig kvalificering.
