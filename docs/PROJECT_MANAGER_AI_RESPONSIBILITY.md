@@ -38,3 +38,7 @@ Nästa: verifiera PR-CI för offlinepolicyn; ta därefter fram en syntetisk uppg
 ## Resursmedveten delegering och övningsprov (2026-12-18)
 
 ChatGPT förblir huvud-AI/projektledare. Ägaren önskar att särskilt token-/kreditkrävande, självständiga uppgifter på sikt kan delas mellan kvalificerade AI-kollegor. Tunga deterministiska beräkningar bör normalt utföras med kontrollerad kod/compute, och AI kan hjälpa med metod och granskning. Se [arbetsfördelning och syntetisk utvärdering](PROJECT_MANAGER_AI_EVALUATION.md). Publika övningar får aldrig räknas som kvalificeringsbevis; inget externt uppdrag får startas genom denna policy.
+
+## Separat tillfälligt konsultspår
+
+[Avgränsat AI-konsultmandat](PROJECT_MANAGER_AI_CONSULTANT.md) föreslår en lättare manuell väg för engångsuppdrag: direkt ägarval av modell, exakt uppgift, klarerat underlag, budget och oberoende granskning utan stegens förkvalificering. Gäller enbart rådgivning/utkast utan projektåtkomst, inte Grant eller promotion. Ansvarstrappan för stadigvarande kollegor och huvudrollen är oförändrade.
