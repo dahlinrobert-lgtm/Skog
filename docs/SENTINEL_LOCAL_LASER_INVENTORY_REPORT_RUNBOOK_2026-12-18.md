@@ -240,3 +240,55 @@ After merge and green reference CI, use the new private-only block in the [owner
 PR [#1779](https://github.com/dahlinrobert-lgtm/Skog/pull/1779) merged at `15927f69ea6fda4159403460b403ffc3ce196edd`, exact head `91a559cb98e8cc22798117656c9ff34b4c6eda99`. [Reference CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50400687420), job 155502064785, exact PR merge checkout guard passed, log confirms 321/321 OK including all six private-review cases. [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50400687374) and [snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50400687351) successful. Main reader and pinned script commit `a28ae27a12b07fcb8983fdecbb071a538fb03220` re-read: identical text, blob `bf1608fe06c4fbd251cdf213825e50a354f81aba`, prior SHA-256 pin unchanged. No new code or local test rerun this turn.
 
 Next: owner may execute the last **PRIVATE LOCAL ONLY** PowerShell block in [owner runbook](SENTINEL_LOCAL_LASER_INVENTORY_REPORT_RUNBOOK_2026-12-18.md), private Windows only, existing locally available report only. Review recorded hints for C1–C5 privately and return only IDs and classifications (possible tree-height backup / possible scan-date metadata / unrelated / unsure); do not paste raw JSON, paths, sizes or screenshots. Actual private review not yet performed; no source files opened or verified, no new supplier requests or hydration and no authority change. If no plausible candidates remain, seek separate approval to prepare exact two-root service metadata probe, not run it. Fixed 5+5, 2022–2025, 60/360 and all source rights, custody, native/XML, F03/F04/Norrbotten/Satmosaik holds unchanged. 0/0 eligible actual independent labels. Documentation-only update.
+
+
+## 2026-12-18 – Private review halted at code SHA-256 guard
+
+PR [#1782](https://github.com/dahlinrobert-lgtm/Skog/pull/1782) merged at `2201178a3fcd60a7608dd1d7383849c145750b02`. Owner transcript reports `Code SHA-256 mismatch; stop` after code fetch, before inert preflight or private report review. No C1–C5 output or classification received; no reported original-source read. Owner needs clearer instructions: review only the five recorded path/size hints on private screen, classify possible tree-height / possible scan-date metadata / unrelated / unsure; no source opens or private raw JSON sharing.
+
+Independently fetched exact immutable script bytes using GitHub contents base64, decoded locally and recalculated SHA-256 and Git blob (not text-normalized): 9,493 bytes, 193 LF and zero CRLF, SHA-256 `4f67525ffe9553108f3bdc6b2946c7d3e758fff028f1a5f9c7e7049fba28bb8b`, blob `bf1608fe06c4fbd251cdf213825e50a354f81aba`, same main blob. Pin is correct for GitHub blob. Actual downloaded bytes/digest/transport discrepancy unknown; do not change the pin or execute the failed file.
+
+Next: if last LaserReport-code staging folder is the failed run on private Windows, run bounded local code-only diagnostic in [owner runbook](SENTINEL_LOCAL_LASER_INVENTORY_REPORT_RUNBOOK_2026-12-18.md) to return only byte length, SHA-256 and expected-match boolean. No report access, code execution, download, source access, hydration or new provider requests. If uncertain about newest folder, stop. Diagnose before any retry; private review remains pending. Documentation only, no code or test changes; prior 321/321 CI unchanged. All rights, custody, F03/F04, native/XML, Norrbotten/Satmosaik and real selection/evaluation holds unchanged.
+
+**Code-only diagnostic.** Only if newest matching staging directory belongs to the failed download; otherwise stop. Does not read the inventory or execute the script. Return only final JSON containing code hash and size or fixed stop reason.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
+    function Assert-DirectoryChain([string]$Path) {
+        for ($Depth = 0; $Depth -lt 24; $Depth++) {
+            $Dir = Get-Item -LiteralPath $Path -Force
+            if ($Dir -isnot [System.IO.DirectoryInfo] -or $Dir.PSIsContainer -ne $true -or
+                ($Dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+                throw 'Unexpected staging ancestor; stop'
+            }
+            if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Path)).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed staging ancestor; stop' }
+            if ($null -eq $Dir.Parent) { return }
+            $Path = $Dir.Parent.FullName
+        }
+        throw 'Staging directory depth limit; stop'
+    }
+    Assert-DirectoryChain $Parent
+    $Dirs = @(Get-ChildItem -LiteralPath $Parent -Directory -Filter 'LaserReport-code-*' |
+        Where-Object { $_.Name -match '^LaserReport-code-[0-9a-f]{32}$' } |
+        Sort-Object CreationTimeUtc -Descending | Select-Object -First 2)
+    if ($Dirs.Count -eq 0 -or ($Dirs.Count -gt 1 -and $Dirs[0].CreationTimeUtc -eq $Dirs[1].CreationTimeUtc)) {
+        throw 'Staging folder unavailable or ambiguous; stop'
+    }
+    Assert-DirectoryChain $Dirs[0].FullName
+    $Script = Join-Path $Dirs[0].FullName 'sentinel_reference_laser_inventory_report.py'
+    $File = Get-Item -LiteralPath $Script -Force
+    if ($File -isnot [System.IO.FileInfo] -or $File.Length -gt 65536 -or
+        ($File.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or
+        ([long]$File.Attributes -band 0x441000) -ne 0) {
+        throw 'Unexpected script metadata; stop'
+    }
+    $Hash = (Get-FileHash -LiteralPath $Script -Algorithm SHA256).Hash.ToLowerInvariant()
+    [ordered]@{
+        code_bytes = $File.Length
+        code_sha256 = $Hash
+        matches_expected = ($Hash -eq '4f67525ffe9553108f3bdc6b2946c7d3e758fff028f1a5f9c7e7049fba28bb8b')
+    } | ConvertTo-Json -Compress
+}
+```
