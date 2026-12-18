@@ -278,6 +278,8 @@ Resultat 9/9 utan skip krävs för nästa bedömning. Om godkänt: granska curl 
 
 ### Steg B2 – korrigerat lokalt syntetiskt test via stdin
 
+**Utförd av ägaren: 8/9 OK, GPG-keygen exit 2. Kör inte detta block igen; Steg B3 nedan är endast avgränsad diagnostik.**
+
 Kör endast en gång på privat dator med samma förutsättningar som tidigare Steg B, nät frånkopplat om möjligt utan att störa annat arbete. Ingen ny Steg A-download. Alla fem filhashar återkontrolleras, inga skip tillåtna, befintlig tidigare scratch lämnas orörd. Testet använder ny scratch och ingen Google-request. Vid fel, stanna och återge resultat; kör inte om automatiskt eller sänk skydd. Instruktionen är inte körverifierad i Windows här.
 
 ```powershell
@@ -332,3 +334,103 @@ raise SystemExit(0 if result.testsRun == 9 and not result.skipped and result.was
 ```
 
 Skicka slutraden `tests=9 skipped=0 success=True` samt testoutput eller feltext. Återanslut normalt nät först efter avslutad körning. De tidigare 9/9 CI-testerna är fortfarande verifierade; den lokala Windows-verifieringen är ännu inte utförd. Efter 9/9 lokalt behöver vi granska metadata-captureförutsättningar (ingen .deb/browserinstallation). 0/3 Google GET, 0/8 browserfall.
+
+
+## Efter merge av #1701 – Windows start fungerar, faktisk syntetisk keygen fallerar (2026-12-18)
+
+- [#1701](https://github.com/dahlinrobert-lgtm/Skog/pull/1701) mergad `7709f56abad99186fa4843d9df089e1b39315f01`. [PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50330926157) job 155258053379 och [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50331215568) job 155259051566: raw logs 122/122 Node utan fail/skip, 3/3 boundary, 9/9 metadata utan skip inklusive verkligt syntetiskt GPG-test.
+- B2 ägarrapport: hashgrindar och GPG-resolverkontroll passerade, stdin-invocation lyckades. Windows `Ran 9 tests in 0.835s`, FAILED(errors=1), `tests=9 skipped=0 success=False`. Åtta tester OK (ambiguous/scope, capture stop, decompression, freshness, reference, extra/expired key, HOLD invariant, tampered index); ett error i verklig syntetisk signaturtest. Vid rad 84 misslyckades `--quick-generate-key` med loopback, tom synthetic passphrase, Ed25519 sign 1d, exit 2. Den faktiska signatur-/tamper-delen kördes inte på Windows. Felmeddelandet innehåller inte stderr (subprocess capture_output=True, check=True). Därför är grundorsaken ännu okänd. Ingen ändring av GPG-agent-, pinentry- eller socketpolicy; [officiell GPG-agent](https://gnupg.org/documentation/manuals/gnupg-devel/Invoking-GPG_002dAGENT.html) beskriver agentens privatnyckelroll, inte en diagnos för denna exitkod. Den separata verifieraren/CI är oförändrad. Tidigare scratch SyntheticTemp och SyntheticTemp-stdin-v2 behålls, nätfrånkoppling ej verifierad, Google-request ej utförd.
+- Korrigering ska inte väljas på gissning. Först avgränsad diagnostik av det första misslyckade anropet, inga algoritm-/sökvägs-/policybyten. Om det visar nyckelgen-specifik begränsning kan en separat signerad syntetisk public-only fixture (utan hemlig nyckel) övervägas för faktisk lokal verifieringsväg, men det ersätter inte obemärkt det tidigare 9/9-målet. Om det visar agent/cleanup/sandboxproblem: fortsatt HOLD. Ingen global agentkill, inga konfigändringar, nyckelimport till systemhome, installation eller omkörning av ofullständig miljö.
+- Diagnostikens Python-del lokalt mocktestad 3/3 (keygen exit2 med rapport/cleanup, exit0 fortfarande HOLD, cleanup-fel report/exit2), kända sökvägsmasker kontrollerade, inget riktigt GPG-anrop här. PowerShell och faktisk Windows-diagnostik ej körverifierade. Accepterar inte positiv diagnostik som godkänt fullständigt test.
+
+### Steg B3 – avgränsad GPG keygen-diagnostik
+
+Kör endast en gång på privat dator, frånkopplat nät om möjligt utan att störa annat arbete, samma fasta tidigare kända lokala kataloger. Ingen ny download, ingen full testsvit. Samma fem SHA-pins och resolvergrind, ny scratch SyntheticTemp-gpgdiag1, `m.isolated_home` från den redan hashverifierade verifieraren. Ett syntetiskt keygen-anrop med exakt samma argument och 30 s timeout, stdin DEVNULL; ingen riktig privat nyckel, inga egna credentials, ingen Google-metadata. Agentcleanup med gpgconf endast för ny temporär home. Rapporterar exitkod, stderr (max 4096 tecken, kända lokala sökvägar maskeras men granska och redigera privata detaljer innan du skickar), home path längd, cleanup-state. Ingen automatisk retry eller full test vid exit0. Vid cleanup-fel, stoppa. Scriptet har inte körverifierats på Windows här.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Root = Join-Path $env:LOCALAPPDATA 'Skogssikt\ChromeMetadataSynthetic-20261218'
+    $GitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+    $Gpg = Join-Path $GitBin 'gpg.exe'
+    $Gpgconf = Join-Path $GitBin 'gpgconf.exe'
+    $Python = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+    $Pins = [ordered]@{}
+    $Pins[$Gpg] = '14953ed8b4549020e185c0f7ab600bb9d0384457ea74da9d574e8d31139aff4f'
+    $Pins[$Gpgconf] = '5432e0f3363e7f2ba5c6322ab0888c901381f8c8e46cfa12fa7a50d8768d08ad'
+    $Pins[$Python] = '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+    $Pins[(Join-Path $Root 'chrome_metadata.py')] = 'cc979be27911a8fb39346152b57da1a2ade44e3a0d998ae67371e42b17d51892'
+    $Pins[(Join-Path $Root 'test_chrome_metadata.py')] = 'bbf1ceb3dbb44cb19f2dc0866ae50692d5e816c105ffb6bebed10c8cb6f1b15f'
+    foreach ($File in $Pins.Keys) {
+        $Item = Get-Item -LiteralPath $File
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected file type; stop' }
+        if ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Pins[$File]) { throw 'Identity changed; stop' }
+    }
+    if ($env:SKOGSSIKT_TEST_SKIP_GPG_AGENT -eq '1') { throw 'Skip flag prohibits test; stop' }
+    $Scratch = Join-Path $Root 'SyntheticTemp-gpgdiag1'
+    if (Test-Path -LiteralPath $Scratch) { throw 'Scratch already exists; stop' }
+    New-Item -ItemType Directory -Path $Scratch | Out-Null
+    $SavePath = $env:PATH; $SaveTemp = $env:TEMP; $SaveTmp = $env:TMP; $SaveTmpDir = $env:TMPDIR
+    $Code = @'
+import json, os, pathlib, re, shutil, subprocess, sys
+root = pathlib.Path(sys.argv[1]).resolve()
+expected = pathlib.Path(sys.argv[2]).resolve()
+actual = shutil.which("gpg")
+if not actual or not pathlib.Path(actual).samefile(expected):
+    raise SystemExit("Unexpected GPG resolution; stop")
+sys.path.insert(0, str(root))
+import chrome_metadata as m
+
+report = {"decision": "HOLD", "google_requests": 0, "keygen_attempts": 0,
+          "keygen_returncode": None, "cleanup_state": "not_confirmed"}
+def clean(data, home):
+    text = (data or b"").decode("utf-8", "replace")
+    paths = [str(home), str(root), str(expected.parent), os.environ.get("USERPROFILE", "")]
+    for path in sorted(filter(None, paths), key=len, reverse=True):
+        forms = {path, path.replace(chr(92), "/")}
+        if len(path) > 2 and path[1] == ":":
+            forms.add("/" + path[0].lower() + path[2:].replace(chr(92), "/"))
+        for form in forms:
+            text = re.sub(re.escape(form), "<local-path>", text, flags=re.IGNORECASE)
+    return text[:4096]
+
+try:
+    with m.isolated_home(str(expected)) as home:
+        report["home_path_chars"] = len(str(home))
+        report["keygen_attempts"] = 1
+        args = m.gpg_base(str(expected), home) + [
+            "--pinentry-mode", "loopback", "--passphrase", "",
+            "--quick-generate-key", "Synthetic metadata <synthetic@example.invalid>",
+            "ed25519", "sign", "1d"
+        ]
+        try:
+            r = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True,
+                               timeout=30, check=False)
+            report["keygen_returncode"] = r.returncode
+            report["stderr"] = clean(r.stderr, home)
+        except subprocess.TimeoutExpired as e:
+            report["keygen_timeout"] = True
+            report["stderr"] = clean(e.stderr, home)
+        except OSError:
+            report["keygen_os_error"] = True
+    report["cleanup_state"] = "context_exited"
+except (m.Hold, OSError):
+    report["cleanup_state"] = "context_failed"
+print(json.dumps(report, indent=2, ensure_ascii=True))
+raise SystemExit(0 if report["cleanup_state"] == "context_exited" else 2)
+'@
+    Push-Location -LiteralPath $Root
+    try {
+        $env:PATH = "$GitBin;$env:SystemRoot\System32;$env:SystemRoot"
+        $env:TEMP = $Scratch; $env:TMP = $Scratch; $env:TMPDIR = $Scratch
+        $Code | & $Python -I -B - $Root $Gpg
+        if ($LASTEXITCODE -ne 0) { throw 'Diagnostic cleanup not confirmed; stop' }
+    } finally {
+        $env:PATH = $SavePath; $env:TEMP = $SaveTemp; $env:TMP = $SaveTmp; $env:TMPDIR = $SaveTmpDir
+        Pop-Location
+    }
+    Write-Output 'Diagnostic complete; decision HOLD; zero Google requests; no full test executed.'
+}
+```
+
+Skicka JSON-rapporten med `keygen_returncode`, `stderr` och `cleanup_state`, utan privata sökvägar/credentials. Om det inte kommer JSON, återge endast den relevanta feltexten. Beslut alltid HOLD. Återanslut normalt nät först efter avslut. Ingen metadata-capture eller browserinstallation innan den riktade korrigeringen har granskats. 0/3 Google GET, 0/8 browserfall.
