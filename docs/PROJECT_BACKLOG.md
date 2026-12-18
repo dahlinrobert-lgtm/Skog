@@ -37,13 +37,13 @@ Detta är en daglig informationsprodukt och driftkontroll – inte ett krav att 
 | Fält | Värde |
 |---|---|
 | Prioritet | P0 – högsta operativa prioritet |
-| Status | Öppen. Inventory #111 verifierad: 12/56 adapterevidens (44 utan). PM #138 Omdrev 3 mergad; live 13/56 ej verifierat. Offline CI #44: 628/628. Prisdelspår stängt cost unknown; custody blockerad. |
+| Status | Öppen. Inventory #111 verifierad: 12/56 adapterevidens (44 utan). PM #138 mergad; ny 13/56 ej verifierad. Offline rapport #139 CI grön, ej mergad. Prisdelspår stängt cost unknown; custody blockerad. |
 | Mål | Daglig read-only status för alla registrerade källor/lager. Delmål A: inventory; B: källadaptrar; C: daglig rapport; D: dashboard; E: schemaverifiering; F: återvätningsspårets blockerare. |
 | Ska visa | Senaste kompletta snapshot; senaste körningsförsök; running/success/partial/failed; stale-status; källans kadens; scope/täckning; antal; jämförbarhet; förändringar; blockerare; granskningsbehov; evidenslänkar |
 | Acceptanskriterier | Daglig rapport; alla källor/lager med; senaste kompletta snapshot skild från senaste försök; okända statusar förblir okända; fel/partial synliggörs; read-only; inga kundwrites eller kundaviseringar |
 | Beroenden | Källregister, workflow-run inventory, snapshotinventering, manifest/artifactlänkar, normaliserad statusmodell |
-| Nästa steg | A–B: verifiera ny inventory efter PM #138 (13/56 endast om register oförändrat; Omdrev 3 får ej visa complete/fresh), fortsätt källspecifika metadata-only adaptrar. C–D: full daglig rapport och autentiserad dashboard. |
-| Evidens | [Inventory #111](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50372945681); [PM #138](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/138); [CI #44](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50398604995); [fryst historik](PM027_BACKLOG_HISTORY_20261218.md); [prisbeslut](PM027_REWETTING_CUSTODY_RETAIL_OWNER_RUNBOOK_20261218.md#12-slutstatus-2026-12-18--prisdelspår-avslutat-med-cost-unknown) |
+| Nästa steg | Merga PM #139 efter CI. A–B: verifiera ny inventory (13/56 endast om register oförändrat; Omdrev 3 ej complete/fresh). C–D: kör rapport på exakt artifact och verifiera autentiserad dashboard. |
+| Evidens | [Leveransstatus och historiskt underlag](PM027_DELIVERY_STATUS_20261218.md); [Inventory #111](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50372945681); [PM #138](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/138); [CI #44](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50398604995); [fryst historik](PM027_BACKLOG_HISTORY_20261218.md); [prisbeslut](PM027_REWETTING_CUSTODY_RETAIL_OWNER_RUNBOOK_20261218.md#12-slutstatus-2026-12-18--prisdelspår-avslutat-med-cost-unknown) |
 
 **Delmål (2026-12-18)** – A–F är under-ID:n inom PM-027, inte nya PM-uppgifter eller godkännanden. Ingen procentsats räknas ut från delmålen.
 
@@ -51,16 +51,16 @@ Detta är en daglig informationsprodukt och driftkontroll – inte ett krav att 
 |---|---|---|---|---|---|---|
 | PM-027-A | Inventering och källregister | partial | Inventory #111 verifierad historisk referens; inventory efter #138/#1785 ännu inte verifierad | — | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50372945681 | Senaste tillgängliga inventory, run/revision/artifact, katalogidentiteter och adaptertäckning granskade utan att anta aktualitet. |
 | PM-027-B | Källadaptrar | in_progress | Inventory #111 12/56, 44 utan; #138 mergad, ny inventory ej verifierad | PM-027-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/138 | Källvisa metadata-only adapters med verifierade identiteter och positiva, missing/ambiguous/stale och false-completeness-fall; saknad evidens visas explicit, aldrig konstruerad. |
-| PM-027-C | Daglig rapport | in_progress | Offline rapportkandidat PM #139 öppen vid kontroll; full daglig drift ej verifierad | PM-027-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/139 | Alla registrerade rader, cadence/freshness, latest attempt skilt från komplett snapshot, scope/antal/jämförbarhet/förändringar/blockerare/evidens; unknown/partial bevaras. |
+| PM-027-C | Daglig rapport | in_progress | Offline rapportkandidat PM #139 öppen, CI grön; historisk #111 replay rapporterad, full daglig drift ej verifierad | PM-027-A | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/pull/139 | Alla registrerade rader, cadence/freshness, latest attempt skilt från komplett snapshot, scope/antal/jämförbarhet/förändringar/blockerare/evidens; unknown/partial bevaras. |
 | PM-027-D | Autentiserad dashboard | partial | Tidigare delvis verifierad; #1785 mergad och webb-CI success, ej ny autentiserad liveverifiering | PM-027-C | https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50404148767 | Avsedd autentiserad miljö visar aktuell verifierad rapport, rätt stale/partial/unknown och evidenslänkar. Ingen kundfeed eller avisering. |
 | PM-027-E | Schemalagd aktualitet | partial | Beroende PM-029; publisher #101 verifierad, full schemaåterhämtning ej verifierad | PM-029 | https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50373132476 | Verkliga schemakörningar, komplett artifact/publicering och alert-grind verifierade; browserpolling skiljs från collection. Ingen SLA härleds. |
 | PM-027-F | Återvätning och skyddad custody | blocked | Prisdelspår avslutat cost unknown; P01–P10 OPEN, G5–G7 NO-GO | F03 | https://github.com/dahlinrobert-lgtm/Skog/pull/1780 | Endast separat godkänt nytt steg och konkreta bevis kan återuppta custody; F03-grindar oförändrade. Ingen ytterligare pris-GET eller provisionering. |
 
-Fortsatt arbetsordning: A → B (en källrad i taget) → C → D. E följs som beroende; F får inte blockera tillåtet metadata-only arbete men dess säkerhetsgrindar kvarstår. [Full tidigare status och nästa steg, ordagrant arkiverade](PM027_BACKLOG_HISTORY_20261218.md). Äldre evidensposter nedan är historiska.
+Fortsatt arbetsordning: A → B (en källrad i taget) → C → D. Slutgranskning av produkt-/lagergap, cadence och blockers är övergripande acceptansgrind, inte ett nytt delmåls-ID. E följs som beroende; F får inte blockera tillåtet metadata-only arbete men dess säkerhetsgrindar kvarstår. [Full tidigare status och nästa steg, ordagrant arkiverade](PM027_BACKLOG_HISTORY_20261218.md). Äldre evidensposter nedan är historiska.
 
 #### Delmålsstruktur för övriga prioriterade uppgifter
 
-Planeringsindex för befintliga uppgifter, härlett från deras mål/acceptanskriterier längre ned. Detta är inte en ny statusbedömning, ändrad prioritet eller arbetsorder. Varje delmål får verifieringsstatus först mot aktuell kod/evidens; föregående historiska PM-ID:n och eventuella kollisioner behålls.
+Bevarat planeringsindex för befintliga uppgifter, härlett från deras mål/acceptanskriterier längre ned. Tio entydiga strukturerade uppgifter har nu egna maskinlästa delmål under respektive huvudrubrik; de har status unknown tills individuell evidens bedömts. PM-033:s två strukturerade poster saknar avsiktligt individuella delmåls-ID:n i väntan på separat identitetsbeslut. Detta är inte en ny statusbedömning, ändrad prioritet eller arbetsorder. Varje delmål får verifieringsstatus först mot aktuell kod/evidens; föregående historiska PM-ID:n och eventuella kollisioner behålls.
 
 | Uppgift | Föreslagna delmål i arbetsordning |
 |---|---|
@@ -287,6 +287,16 @@ Avsluta inte en uppgift enbart för att en PR mergats. Kontrollera acceptanskrit
 | Nästa steg | Bygg UI i små, reversibla vertikala iterationer: app-shell/navigation först, därefter flöde/kort, karta och historik. Testa varje steg med syntetiska data, länk-/sökvägstester, responsivitet och manuell UX-granskning. UI ska vara frikopplat från worker/DB via kontrakt och klientgräns. |
 | Rättighets-/driftgrind | Ingen källa eller datatyp blir kundsynlig utan verifierat godkännande; ingen auth, ingestion eller avisering aktiveras i UI-steget |
 
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-021-A | App-shell/navigation | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Kundnavigation separerad från interna Skog-sidor; relativa länkar och app-shell verifierade. |
+| PM-021-B | Flöde/kort | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-021-A | — | Flöde och kort verifierade med syntetisk data via befintligt klientkontrakt. |
+| PM-021-C | Karta/historik | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-021-A | — | Karta och historik verifierade med syntetiska data, utan direkt worker/DB-koppling. |
+| PM-021-D | Responsivitet, sökvägar och UI-grindar | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-021-A, PM-021-B, PM-021-C | — | Responsivitet, länkar, testläge och befintliga interna sidor verifierade; manuell UX-granskning genomförd. |
+
+
 
 ## PM-023 – Skogsstyrelsens ärendebaserade förändringskontroll
 
@@ -301,6 +311,16 @@ Avsluta inte en uppgift enbart för att en PR mergats. Kontrollera acceptanskrit
 | Beroenden | ArcGIS metadata/edit tracking-verifiering; full paginerad planned-harvest snapshot; jämförbara månadssnapshots |
 | Nästa steg | Utforma en kontrollerad fullständig nationell feature-hämtning via befintlig `returnIdsOnly` + POST `objectIds`-batchmetod. Lägg till full ID-/feature-avstämning, batch- och retryspårning, count/ID-inventering före/efter och fail-closed vid transfer-limit eller källdrift. Kör därefter två kompletta jämförbara snapshots. Live stickprovet från 2026-11-28 är evidens för bounded sample, inte fullscan. |
 | Rättigheter/drift | Endast teknisk pilotkontroll; ingen kundvisning eller kundavisering aktiveras |
+
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-023-A | Uttagskontrakt och ID-/feature-avstämning | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | ID-inventering, scope, count/ID- och feature-avstämning dokumenterad och verifierad. |
+| PM-023-B | Batch/partial-grind | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-023-A | — | Batch/retryspårning och fail-closed vid transfer-limit eller källdrift verifierade. |
+| PM-023-C | Två jämförbara kompletta snapshots | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-023-B | — | Två kompletta, jämförbara snapshots verifierade med avstämning; bounded sample räknas inte. |
+| PM-023-D | Månadskontroll/historik | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-023-C | — | Månadskontroll och arkiverade scope-hashar verifierade; partial ger ingen giltig kontrollpunkt eller borttagningsslutsats. |
+
 
 ## PM-023 uppföljning – publiceringsflöde behöver korrigeras
 
@@ -358,6 +378,16 @@ PR #498 är mergad (merge commit `21cfa30af358588eb6889d27f78b4e8bffc1fa9a`) och
 | Acceptanskriterier | End-to-end-flöde verifierat från källinsamling till kundens historik; fullständighets- och rättighetsgrindar passerar; ingen historisk baslinje aviseringas; partial kan inte skapa borttagning; aviseringar kräver opt-in; drift och återställning är testade |
 | Säkerhetsgrind | Ingen kundvisning, fastighetskoppling eller avisering aktiveras innan rättigheter och tekniska kontroller är uttryckligen verifierade |
 
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-025-A | Kärnbevakning | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Prioriterade kärnbevakningsflöden verifierade från källa till avsett kundkontrakt. |
+| PM-025-B | Snapshot/historik | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Gemensamt snapshot-/historikflöde verifierat med fullständighetsgrind; partial och första baslinjen ger inga falska larm. |
+| PM-025-C | Auth/RLS/PostGIS/ingestion i testmiljö | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Behörighets- och ingestionflöde verifierat i avgränsad testmiljö; ingen produktionsaktivering. |
+| PM-025-D | Rättigheter och end-to-end-verifiering | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-025-A, PM-025-B, PM-025-C | — | Källspecifika rättigheter, opt-in, end-to-end-historik, drift och återställning verifierade före kundvisning. |
+
+
 PM-025 är en styrningspost, inte ett påstående om att produkten är färdig. Datakällor som inte bidrar till prioriterade kundflöden ska inte automatiskt tränga undan blockerande kärnarbete.
 
 ## PM-026 – Nationell insamling per relevant datakälla
@@ -372,6 +402,16 @@ PM-025 är en styrningspost, inte ett påstående om att produkten är färdig. 
 | Acceptanskriterier | Dokumenterad nationell omfattning per källa/lager; verifierad fullständig uttagsmetod; stabila ID:n och count reconciliation; snapshots/manifest/checksummor; fail-closed hantering; minst två kompletta jämförbara observationer; återkommande drift och restore; separat rättighetsbedömning. |
 | Nästa steg | Slutför observation 2 för Skogsstyrelsens avverkningsanmälningar i Gräsmyr; utforma därefter nationell uttagsarkitektur. Fortsätt Samråd med separat täckningsbevis för punkt, linje och polygon. |
 | Stoppregler | Regional pilot är inte nationell täckning. Katalogpost, karta, probe eller delmängd räknas inte som fullständig insamling. Partial/failed får aldrig skapa borttagning eller ersätta komplett snapshot. Ingen kundvisning/kommersiell användning utan källspecifikt stöd. |
+
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-026-A | Scope per källa/lager | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Nationellt scope och källspecifika täckningsgränser dokumenterade per lager. |
+| PM-026-B | Komplett uttagsmetod | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-026-A | — | Fullständigt uttag, stabila ID:n, count reconciliation, manifest och fail-closed verifierade. |
+| PM-026-C | Två jämförbara snapshots | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-026-B | — | Minst två kompletta jämförbara observationer med checksumma och scope verifierade. |
+| PM-026-D | Drift/restore och rättigheter | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-026-C | — | Återkommande drift och restore testade; källspecifik rättighetsbedömning separat, utan automatisk kundvisning. |
+
 
 ### PM-022 uppdatering 2026-11-23
 
@@ -392,6 +432,16 @@ PR #531 och #532 är mergade och adaptern mappar befintliga `poll_runs` + `scan_
 | Acceptanskriterier | Agentinstruktion med tydligt uppdrag, granskningsformat, mandatgränser, evidenskrav och tillgänglighets-/responsivitetsgrind; designförslag ska vara små, reversibla och kopplade till testbara användaruppgifter |
 | Nästa steg | Använd designagentens instruktion vid nästa PM-021 UI-iteration; välj första konkreta vy/flöde och granska nuläget innan kodändring |
 | Stoppregler | Agenten får inte själv merge:a, publicera eller ändra datakontrakt; heuristisk granskning får inte beskrivas som användartest; prototypdata ska vara tydligt märkt |
+
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-028-A | Uppdrag/mandat | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Agentens uppdrag, granskningsformat, mandatgränser och evidenskrav dokumenterade. |
+| PM-028-B | Heuristisk UX-granskning | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-028-A | — | Avgränsad vy granskad och observationer tydligt skilda från verkliga användartest. |
+| PM-028-C | Liten testbar iteration | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-028-B | — | Litet reversibelt designförslag kopplat till testbar användaruppgift granskat. |
+| PM-028-D | Tillgänglighets- och responsivitetsgrind | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-028-C | — | Tillgänglighet och responsivitet verifierade enligt agentkontrakt; prototypdata tydligt märkt. |
+
 
 
 ### PM-022 implementation update 2026-11-22 – ArcGIS metadata provider
@@ -443,6 +493,16 @@ PR #540 är mergad och migration 006 är installerad i `skogskoll-test`. PR #541
 | Säkerhets-/rättighetsgrind | Ingen kontoregistrering/betalning före ägarbeslut. Ingen kundvisning, datakälleaktivering eller avisering som bieffekt. Källrättigheter bedöms fortsatt separat |
 | Nästa steg | Read-only inventera befintlig frontend, mobilanpassning, autentisering, kartor och notifieringsflöden; jämför därefter tekniska alternativ och skapa butiksspecifik kravmatris |
 
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-024-A | Frontendinventering | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Befintlig frontend, mobilanpassning, auth, kartor och notifieringsflöden inventerade read-only. |
+| PM-024-B | Teknik-/butikskrav | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-024-A | — | Teknikval motiverat; aktuella butikskrav, avgifter och kravmatris verifierade. |
+| PM-024-C | Utgivare och kostnadsbeslut | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-024-B | — | Kontoägare/utgivare, tids- och kostnadsestimat samt separat ägarbeslut dokumenterade. |
+| PM-024-D | Integritets-, test- och releasegrind efter webb | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-024-C, PM-021 | — | Checklista för integritet, behörigheter, kontoradering, granskaråtkomst, metadata, testning och drift verifierad; webb före separat app. |
+
+
 
 
 #### PM-027 – beslut om arbetsordning efter källformatinventeringen (2026-11-24)
@@ -479,6 +539,16 @@ PR #540 är mergad och migration 006 är installerad i `skogskoll-test`. PR #541
 | Nästa steg | Följ minst tim- och aktivfönsterkörningar med verklig collection/artifact/publicering och alert-jobbets separata avgränsning, inklusive försenade triggers när de inträffar. Följ observationer över dygn; GitHub kan försena/tappa events, ingen SLA eller exakt en gång per klocktimme. Därefter verifiera autentiserad Pages-polling och freshness/stale-visning. |
 | Övrigt | GitHub Actions schematriggers kan försenas eller tappas. Övervaka faktisk körning och freshness; schemat är önskad kadens, inte en SLA |
 
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-029-A | Schema-slot och collection | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Tim- och aktivfönster, vardag/helg och midnatt granskade mot verkliga collection-runs. |
+| PM-029-B | Artifact/publicering | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-029-A | — | Komplett inventory, run-scoped artifact/manifest och latest-pointer efter verifierad publicering bekräftade. |
+| PM-029-C | Alert/avvikelse | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Alert-jobbets separata avgränsning, försenade triggers och avvikelser verifierade utan SLA-anspråk. |
+| PM-029-D | Autentiserad polling och freshness | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-029-B | — | Entra-autentiserad läsning av verifierad latest och snapshot; stale/fel visas och tidigare komplett snapshot bevaras. |
+
+
 
 
 
@@ -498,6 +568,16 @@ PR #540 är mergad och migration 006 är installerad i `skogskoll-test`. PR #541
 | Arkitektur | Återanvänd befintligt PowerShell-skript och befintlig Task Scheduler-aktivitet. Ingen parallell inventerare eller ny schemaläggning. |
 | Nästa steg | Säkerhetskopiera lokalt skript och den faktiska rapportmappen; uppdatera lokal arbetskopia från main; kör manuellt en gång och granska schema 2.1, rotstatus, felantal och baselineutfall. Verifiera därefter en senare schemalagd körning utan att ändra Task Scheduler. |
 | Säkerhetsgrind | Ingen radering/flytt av lokala filer, ingen publicering av rå inventeringsrapport, ingen aktivering av SHA-256 eller ändring av Task Scheduler utan separat godkännande. `root_id` är pseudonymisering och relativa sökvägar/filnamn finns kvar; rapporter hålls lokalt. |
+
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-030-A | Lokal backup/uppdatering | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Lokalt skript och rapportmapp säkrade; arbetskopia uppdaterad från verifierad main. |
+| PM-030-B | Manuell schema 2.1-granskning | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-030-A | — | Manuell rapport verifierad för status per rot, felantal, baseline och minimerade sökvägar. |
+| PM-030-C | Senare schemakörning | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-030-B | — | Senare schemalagd körning verifierad utan ändring av Task Scheduler. |
+| PM-030-D | Jämförbarhet och fail-closed | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-030-B, PM-030-C | — | Kompletta jämförbara root-set, partial/failed/scope-avvikelser och avsaknad av falsk missing slutsats verifierade. |
+
 
 **Projektledarwebb:** Skog är aktivt i projektledarens repo-register. Issue #597 stängdes vid merge. Dashboardens livevisning av denna stängda issue/implementation är inte verifierad.
 
@@ -519,6 +599,16 @@ PR #540 är mergad och migration 006 är installerad i `skogskoll-test`. PR #541
 | Arkitektur | Utöka befintlig `scripts/build_harvest_event_bundle.py` och event-bundle-kontrakt. Ingen parallell historikmodell eller nytt insamlingsflöde. |
 | Nästa steg | Read-only inventera samtliga 27 arkiverade snapshots mot nuvarande fullständighetsfunktion och jämför stabila objekt-/ärendeidentiteter med event bundle. Dokumentera vilka filer som exkluderas och varför innan kodändring. |
 | Säkerhets-/rättighetsgrind | Bevara råsnapshotar och provenance. Ingen kommersiell rätt, kundvisning eller avisering följer av teknisk historik. |
+
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-031-A | Arkivinventering | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Daterade Samråd-snapshots inventerade read-only med spårbara filidentiteter. |
+| PM-031-B | Klassificera fullständighet | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-031-A | — | Alla arkivfiler klassificerade med eligibility och orsak; partial/unknown ger ingen frånvaroevidens. |
+| PM-031-C | Reproducera bundle och jämför ID | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-031-B | — | Bundle reproducerad från råarkiv; stabila objekt-/ärendeidentiteter och historiska observationer avstämda. |
+| PM-031-D | Historik- och partialtester | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-031-C | — | Äldre format, partial, dubbletter och senare frånvaro testade utan att förlora godkänd historik. |
+
 
 
 
@@ -646,6 +736,16 @@ Projektledarrepots `main` innehåller nu 10 källspecifika adapterimplementation
 | Acceptanskriterier | Segment och erbjudande validerade; mänskligt godkännande av extern kontakt/publicering/annonser/budget/pris; laglig och dataminimerad prospektering; mätetal och stoppkriterier beslutade; inga obestyrkta produktpåståenden |
 | Nästa steg | Behåll som framtida plan. När M1–M5 och rättighetsgrindarna medger: genomför en avgränsad produkt-/marknadspositionering och kundintervjuguide innan CRM eller automatiserade kontaktflöden väljs. |
 | Dokumentation | [AI Business & Growth Plan](AI_BUSINESS_GROWTH_PLAN.md) |
+
+**Strukturerade planeringsdelmål** – individuell aktuell status ej bedömd; arbetsordning och acceptanskriterier härledda från befintlig uppgift, inga nya godkännanden.
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-032-A | Produkt-/marknadspositionering | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Segment och erbjudande validerade när M1–M5 och rättighetsgrindar medger; inga obestyrkta produktpåståenden. |
+| PM-032-B | Kundintervjuguide | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-032-A | — | Avgränsad, laglig och dataminimerad intervjuguide granskad; ingen extern kontakt utan mänskligt godkännande. |
+| PM-032-C | Mätetal/stoppkriterier | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | — | — | Mätetal och stoppkriterier dokumenterade och beslutade. |
+| PM-032-D | Separat beslut före extern aktivitet | unknown | Planeringsdelmål; verifieringsstatus ej individuellt bedömd | PM-032-A, PM-032-B, PM-032-C | — | Mänskligt beslut för extern kontakt/publicering/annonser/budget/pris samt rättighets- och integritetsgrindar verifierade. |
+
 
 **Stoppregler:** Ingen prospektering, scraping, extern kontakt, publicering, annonsköp, CRM-integration, prissättning eller autonom kundkommunikation genomförs inom denna planeringsuppgift. Varje sådan aktivering kräver separat beslut, rättslig/teknisk granskning och mänskligt godkännande. Tillväxtspåret är sekundärt till projektets drift-, fullständighets-, säkerhets- och rättighetsprioriteringar.
 
