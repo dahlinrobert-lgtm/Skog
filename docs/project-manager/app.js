@@ -86,13 +86,20 @@
     }
     const complete = rows.filter(m => m.status === "verified").length;
     const wrapper = make("details", "backlog-details milestone-list");
-    wrapper.appendChild(make("summary", "", "Delmål · " + complete + " av " + rows.length + " helt verifierade enligt backloggen"));
-    const progress = make("progress", "milestone-progress");
-    progress.max = rows.length;
-    progress.value = complete;
-    progress.setAttribute("aria-label", complete + " av " + rows.length + " dokumenterat verifierade delmål");
-    wrapper.appendChild(progress);
-    wrapper.appendChild(make("div", "meta", "Räknar endast helt verifierade delmål med evidens och uppfyllda interna beroenden. Inte procent av hela projektet."));
+    const unassessed = rows.filter(m => m.status === "unknown").length;
+    if (unassessed === rows.length) {
+      wrapper.appendChild(make("summary", "", "Delmål · " + rows.length + " ej individuellt bedömda"));
+      wrapper.appendChild(make("div", "meta", "Planeringsdelmål; ingen framstegsberäkning innan individuell statusbedömning."));
+    } else {
+      wrapper.appendChild(make("summary", "", "Delmål · " + complete + " av " + rows.length + " helt verifierade enligt backloggen" +
+        (unassessed ? " · " + unassessed + " okända" : "")));
+      const progress = make("progress", "milestone-progress");
+      progress.max = rows.length;
+      progress.value = complete;
+      progress.setAttribute("aria-label", complete + " av " + rows.length + " dokumenterat verifierade delmål");
+      wrapper.appendChild(progress);
+      wrapper.appendChild(make("div", "meta", "Räknar endast helt verifierade delmål med evidens och uppfyllda interna beroenden. Inte procent av hela projektet."));
+    }
     for (const m of rows) {
       const row = make("details", "backlog-details milestone-row");
       row.appendChild(make("summary", "", m.id + " · " + m.title + " · " + milestoneLabels[m.status]));
