@@ -16,3 +16,7 @@
 ## Nästa tekniska utvecklingssteg
 
 Efter merge och grön CI: offline bounded writer ACK boundary (success/negative/ambiguous/malformed/timeout), exakt successor readback, retained unknown-outcome och restart-hållpunkt utan retry/auto-unhold eller extra lokal DB. Separat wire-pagination och provider proof krävs före verklig remote integration: immutable manifest och isolerad konsistent listing kan inte härledas ur vanlig pagination. G2/G3 design/indikativ delkostnad, faktisk pris/retention/effective grants ej verifierade; G5–G7 NO-GO. F03 publisher-wait/auth/clock oförändrat. PM #103 senaste verifierade här 12/56, 44 utan; återvätning unknown; inga ändringar i käll-/kund-/rättighetsdata. Source status/data overview bedömda, ej ändrade.
+
+## Uppföljning 2026-12-18
+
+[#1722 mergad](https://github.com/dahlinrobert-lgtm/Skog/pull/1722), `3d5c7fdf6a1432d99665c2101f43b0ee7db0fbeb`; [offline CI #36](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50340347719) job 155290942934 rålogg 488/488 OK (23.176 s, +23), snapshot #1704/customer UI #2412 success. [Writer ACK och retained restart hold](PM027_REWETTING_CUSTODY_ACK_REHEARSAL_20261218.md) staged separat offline typed fixture; pagination och single-page wire gate är oförändrade.
