@@ -168,19 +168,29 @@ class ReadinessFixture:
                     or r.task.capability != m.capability or r.task.currency != m.currency
                     for r in selected)):
                 return Result("coordination_scope_hold")
-            missing = tuple(k for k in REQUIRED if all(a.kind != k for a in s.attestations))
-            if missing:
-                return Result("missing_evidence_hold", missing)
-            if any(not a.passed for a in s.attestations):
-                return Result("failed_evidence_hold")
-            if any(not 0 <= now-a.observed_at <= MAX_EVIDENCE_AGE for a in s.attestations):
-                return Result("freshness_hold")
-            if (type(owner) is not OwnerDecision or owner.manifest_sha256 != self._pin
-                    or owner.readiness_head_sha256 != expected_head or owner.owner_id != m.owner_id
-                    or owner.approved is not True or not _time(owner.issued_at)
-                    or not _time(owner.expires_at) or not
-                    owner.issued_at <= now < owner.expires_at
-                    or not 0 < owner.expires_at-owner.issued_at <= MAX_APPROVAL_AGE
-                    or any(owner.issued_at < a.observed_at for a in s.attestations)):
-                return Result("owner_hold")
-            return Result("synthetic_ready", simulated_ready=True)
+            return assess_evidence(m, s, expected_head, now, owner)
+
+
+def assess_evidence(m, s, expected_head, now, owner):
+    """Historical fixture checks only; caller must also enforce live coordination."""
+    _check(_time(now), "fixture clock")
+    if s.revocation is not None:
+        return Result("revoked_hold")
+    if expected_head != _hash(s):
+        return Result("head_hold")
+    missing = tuple(k for k in REQUIRED if all(a.kind != k for a in s.attestations))
+    if missing:
+        return Result("missing_evidence_hold", missing)
+    if any(not a.passed for a in s.attestations):
+        return Result("failed_evidence_hold")
+    if any(not 0 <= now-a.observed_at <= MAX_EVIDENCE_AGE for a in s.attestations):
+        return Result("freshness_hold")
+    if (type(owner) is not OwnerDecision or owner.manifest_sha256 != s.manifest_sha256
+            or owner.readiness_head_sha256 != expected_head or owner.owner_id != m.owner_id
+            or owner.approved is not True or not _time(owner.issued_at)
+            or not _time(owner.expires_at) or not
+            owner.issued_at <= now < owner.expires_at
+            or not 0 < owner.expires_at-owner.issued_at <= MAX_APPROVAL_AGE
+            or any(owner.issued_at < a.observed_at for a in s.attestations)):
+        return Result("owner_hold")
+    return Result("synthetic_ready", simulated_ready=True)
