@@ -1,0 +1,237 @@
+name: Skogssikt browser runner inventory (plan only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_read_only_inventory:
+        description: 'I authorize metadata-only inventory; no browser launch or installation'
+        type: boolean
+        required: true
+        default: false
+
+permissions: {}
+
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_read_only_inventory == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Synthetic checks and bounded read-only inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          workdir="$(mktemp -d)"
+          trap 'rm -rf -- "$workdir"' EXIT
+          cat > "$workdir/inventory.py" <<'PYTHON'
+          import hashlib
+          import importlib.metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import re
+          import stat
+          import subprocess
+          import sys
+          import tempfile
+          import unittest
+          from unittest.mock import patch
+
+          SAFE_ENV = {'PATH': '/usr/bin:/bin', 'LANG': 'C', 'LC_ALL': 'C'}
+          MAX_BINARY = 512 * 1024 * 1024
+          MAX_METADATA = 2 * 1024 * 1024
+          CHROME = '/opt/google/chrome/chrome'
+          BROWSER_PATHS = (CHROME, '/opt/google/chrome/google-chrome', '/opt/google/chrome/chrome-sandbox')
+          METADATA_PATHS = (
+              '/var/lib/apt/lists/dl.google.com_linux_chrome_deb_dists_stable_InRelease',
+              '/var/lib/apt/lists/dl.google.com_linux_chrome_deb_dists_stable_Release',
+              '/var/lib/apt/lists/dl.google.com_linux_chrome_deb_dists_stable_Release.gpg',
+              '/usr/share/keyrings/google-chrome.gpg', '/etc/apt/keyrings/google-chrome.gpg',
+              '/etc/apt/trusted.gpg.d/google-chrome.gpg', '/etc/apt/trusted.gpg.d/google-chrome.asc',
+          )
+          NS_CODE = """import json, os, sys
+          with open('/proc/net/route', encoding='ascii') as f:
+              routes = len(f.read().splitlines()) - 1
+          with open('/proc/net/ipv6_route', encoding='ascii') as f:
+              ipv6_nonloopback = any(line.split()[-1] != 'lo' for line in f if line.strip())
+          with open('/proc/net/dev', encoding='ascii') as f:
+              interfaces = {line.split(':', 1)[0].strip() for line in f if ':' in line}
+          print(json.dumps({'only_loopback': interfaces == {'lo'},
+                            'distinct_netns': os.stat('/proc/self/ns/net').st_ino != int(sys.argv[1]),
+                            'no_ipv4_routes': routes == 0, 'no_nonloopback_ipv6_routes': not ipv6_nonloopback,
+                            'nonroot': os.geteuid() != 0}))
+          """
+
+
+          def token(value):
+              return value if isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9._+~:-]{1,120}', value) else None
+
+
+          def fingerprint(path, cap):
+              # Fixed paths only; never follow final-component links or read nonregular files.
+              try:
+                  initial = os.lstat(path)
+                  if not stat.S_ISREG(initial.st_mode):
+                      return {'state': 'not_regular'}
+                  fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                  with os.fdopen(fd, 'rb') as f:
+                      before = os.fstat(f.fileno())
+                      if not stat.S_ISREG(before.st_mode) or before.st_size > cap:
+                          return {'state': 'type_or_size_hold'}
+                      h = hashlib.sha256()
+                      size = 0
+                      while True:
+                          data = f.read(min(1024 * 1024, cap - size + 1))
+                          if not data:
+                              break
+                          size += len(data)
+                          if size > cap:
+                              return {'state': 'size_hold'}
+                          h.update(data)
+                      after = os.fstat(f.fileno())
+                      identity = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_mode, s.st_uid)
+                      if identity(initial) != identity(before) or identity(before) != identity(after) or size != before.st_size:
+                          return {'state': 'changed_hold'}
+                      if identity(os.lstat(path)) != identity(after):
+                          return {'state': 'changed_hold'}
+                      return {'state': 'observed', 'bytes': size, 'sha256': h.hexdigest(),
+                              'root_owned': before.st_uid == 0, 'group_or_world_writable': bool(before.st_mode & 0o022),
+                              'mode': oct(stat.S_IMODE(before.st_mode))}
+              except FileNotFoundError:
+                  return {'state': 'missing'}
+              except OSError:
+                  return {'state': 'unreadable_hold'}
+
+
+          def command(args, seconds=10):
+              try:
+                  r = subprocess.run(args, env=SAFE_ENV, stdin=subprocess.DEVNULL, capture_output=True,
+                                     text=True, encoding='utf-8', errors='strict', timeout=seconds, check=False)
+                  return r.stdout.strip() if r.returncode == 0 and len(r.stdout) <= 4096 else None
+              except (OSError, UnicodeError, subprocess.TimeoutExpired):
+                  return None
+
+
+          def package():
+              out = command(['/usr/bin/dpkg-query', '-W', '-f=${Status}\t${Version}\t${Architecture}', 'google-chrome-stable'])
+              parts = out.split('\t') if out else []
+              if len(parts) != 3 or parts[0] != 'install ok installed' or not token(parts[1]) or not token(parts[2]):
+                  return {'state': 'unavailable_hold'}
+              # Package ownership is a local database observation, not an authenticated chain.
+              owner = command(['/usr/bin/dpkg-query', '-S', CHROME])
+              return {'state': 'observed', 'version': parts[1], 'architecture': parts[2],
+                      'binary_owned_by_package': owner == 'google-chrome-stable: ' + CHROME}
+
+
+          def google_origin_candidate():
+              # Local read-only cache, never an update or a network request. No raw policy output.
+              out = command(['/usr/bin/apt-cache', '-o', 'Dir::Cache::pkgcache=', '-o',
+                             'Dir::Cache::srcpkgcache=', 'policy', 'google-chrome-stable'])
+              if out is None:
+                  return None
+              return any(re.fullmatch(r'\s*\d+ https?://dl\.google\.com/linux/chrome/deb/? stable/main amd64 Packages\s*', line)
+                         for line in out.splitlines())
+
+
+          def namespace():
+              if os.geteuid() == 0:
+                  return {'state': 'root_hold'}
+              try:
+                  parent_ns = os.stat('/proc/self/ns/net').st_ino
+              except OSError:
+                  return {'state': 'unavailable_hold'}
+              out = command(['/usr/bin/unshare', '--user', '--map-current-user', '--net',
+                             '/usr/bin/python3', '-I', '-B', '-c', NS_CODE, str(parent_ns)], 15)
+              try:
+                  facts = json.loads(out) if out else None
+                  keys = {'distinct_netns', 'only_loopback', 'no_ipv4_routes', 'no_nonloopback_ipv6_routes', 'nonroot'}
+                  if not isinstance(facts, dict) or set(facts) != keys or any(type(v) is not bool for v in facts.values()):
+                      return {'state': 'unavailable_hold'}
+                  return {'state': 'preflight_only' if all(facts.values()) else 'isolation_hold', **facts}
+              except ValueError:
+                  return {'state': 'unavailable_hold'}
+
+
+          def distribution_version():
+              # Read distribution metadata; do not import Playwright or execute its driver.
+              try:
+                  return token(importlib.metadata.version('playwright'))
+              except importlib.metadata.PackageNotFoundError:
+                  return None
+
+
+          def report():
+              os_info = platform.freedesktop_os_release()
+              return {
+                  'schema': 1, 'decision': 'HOLD', 'browser_execution_allowed': False,
+                  'installation_allowed': False, 'provenance_verified': False,
+                  'security_currency_verified': False, 'compatibility_verified': False,
+                  'browser_sandbox_verified': False, 'live_browser_cases': 0,
+                  'image': {'os_label': token(os.getenv('ImageOS')), 'version': token(os.getenv('ImageVersion'))},
+                  'os': {'id': token(os_info.get('ID')), 'version': token(os_info.get('VERSION_ID')),
+                         'kernel': token(platform.release()), 'arch': token(platform.machine()), 'nonroot': os.geteuid() != 0},
+                  'python': {'version': token(platform.python_version()), 'playwright_metadata_version': distribution_version()},
+                  'package': package(), 'google_apt_origin_candidate': google_origin_candidate(),
+                  'browser_files': {p: fingerprint(p, MAX_BINARY) for p in BROWSER_PATHS},
+                  'local_metadata_candidates': {p: fingerprint(p, MAX_METADATA) for p in METADATA_PATHS},
+                  'network_namespace': namespace(),
+              }
+
+
+          class SyntheticTests(unittest.TestCase):
+              def test_hash_and_limits(self):
+                  with tempfile.TemporaryDirectory() as tmp:
+                      p = Path(tmp) / 'fake'
+                      p.write_bytes(b'not a browser')
+                      self.assertEqual(fingerprint(p, 40)['sha256'], hashlib.sha256(b'not a browser').hexdigest())
+                      self.assertEqual(fingerprint(p, 3)['state'], 'type_or_size_hold')
+                      link = Path(tmp) / 'link'
+                      link.symlink_to(p)
+                      self.assertEqual(fingerprint(link, 40)['state'], 'not_regular')
+                      self.assertEqual(fingerprint(Path(tmp) / 'missing', 40)['state'], 'missing')
+
+              def test_package_and_injection_rejection(self):
+                  with patch(__name__ + '.command', side_effect=['install ok installed\t159.0.8154.112-1\tamd64', 'google-chrome-stable: ' + CHROME]):
+                      self.assertTrue(package()['binary_owned_by_package'])
+                  with patch(__name__ + '.command', return_value='install ok installed\tbad\nvalue\tamd64'):
+                      self.assertEqual(package()['state'], 'unavailable_hold')
+                  self.assertIsNone(token('::warning::\nsecret'))
+
+              def test_origin_candidate_is_exact(self):
+                  with patch(__name__ + '.command', return_value='  500 https://dl.google.com/linux/chrome/deb/ stable/main amd64 Packages'):
+                      self.assertTrue(google_origin_candidate())
+                  with patch(__name__ + '.command', return_value='  500 https://dl.google.com.example.invalid/linux/chrome/deb/ stable/main amd64 Packages'):
+                      self.assertFalse(google_origin_candidate())
+                  with patch(__name__ + '.command', return_value=None):
+                      self.assertIsNone(google_origin_candidate())
+
+              def test_namespace_never_promotes_bad_evidence(self):
+                  facts = {'distinct_netns': True, 'only_loopback': True, 'no_ipv4_routes': True, 'no_nonloopback_ipv6_routes': True, 'nonroot': True}
+                  with patch('os.geteuid', return_value=1000), patch(__name__ + '.command', return_value=json.dumps(facts)):
+                      self.assertEqual(namespace()['state'], 'preflight_only')
+                  facts['nonroot'] = False
+                  with patch('os.geteuid', return_value=1000), patch(__name__ + '.command', return_value=json.dumps(facts)):
+                      self.assertEqual(namespace()['state'], 'isolation_hold')
+                  with patch('os.geteuid', return_value=1000), patch(__name__ + '.command', return_value='{}'):
+                      self.assertEqual(namespace()['state'], 'unavailable_hold')
+
+              def test_report_is_always_hold(self):
+                  with patch(__name__ + '.fingerprint', return_value={'state': 'observed'}), patch(__name__ + '.package', return_value={'state': 'observed'}), patch(__name__ + '.namespace', return_value={'state': 'preflight_only'}), patch(__name__ + '.distribution_version', return_value='1.62.0'), patch(__name__ + '.google_origin_candidate', return_value=True):
+                      r = report()
+                  self.assertEqual(r['decision'], 'HOLD')
+                  self.assertFalse(any(r[k] for k in ('browser_execution_allowed', 'installation_allowed', 'provenance_verified', 'security_currency_verified', 'compatibility_verified', 'browser_sandbox_verified')))
+                  self.assertEqual(r['live_browser_cases'], 0)
+
+
+          if __name__ == '__main__':
+              if sys.argv[1:] == ['--self-test']:
+                  unittest.main(argv=[sys.argv[0]], verbosity=2)
+              elif sys.argv[1:] == ['--inventory']:
+                  print(json.dumps(report(), sort_keys=True, indent=2))
+              else:
+                  raise SystemExit('Explicit inventory or synthetic test mode required.')
+          PYTHON
+          python3 -I -B "$workdir/inventory.py" --self-test
+          python3 -I -B "$workdir/inventory.py" --inventory
