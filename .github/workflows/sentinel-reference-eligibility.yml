@@ -53,6 +53,8 @@ on:
       - 'scripts/sentinel_reference_candidate_topology_contract.py'
       - 'tests/test_sentinel_reference_candidate_topology_contract.py'
       - 'scripts/sentinel_window_plan.py'
+      - 'scripts/sentinel_reference_boundary_2025.py'
+      - 'tests/test_sentinel_reference_boundary_2025.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
