@@ -104,3 +104,7 @@ PM #140 och Skog #1790 mergade; huvudmodellen behålls. PM-027 A–F bevaras; ä
 
 Inventory #112 (3/3 projekt, 56 källor, 13 adapterrader, 43 utan) och publisher #102 är verifierade; offline rapport mot exakt artifact gav 2 fresh, 6 stale, 38 unknown, 10 not_scheduled. Autentiserad livevyn återstår. Full proveniens, SHA-256 och nästa steg finns i [AI_HANDOVER.md](AI_HANDOVER.md) under Projektstyrning – verifiering 2026-12-19.
 Ägarbeslut: en aktiv PM-033 med fem delmål, historisk design arkiverad. Samlad delmålsöversikt per prioritet visar täckning och status, inte procent av hela projektet; all-unknown och ogiltig/tvetydig data ger ingen samlad beräkning. Nästa steg: verifiera ny inventory med 12 uppgifter och 51 delmål, samt autentiserad dashboard.
+
+## 2026-12-19 – evidensgranskning efter #1795
+
+[Delmålsevidens och liveacceptans](PM_MILESTONE_EVIDENCE_REVIEW_20261219.md): 43 tidigare unknown individuellt granskade, 6 saknar fortfarande tillräcklig evidens. #114/publisher #104 verifierar #1795:s 12 uppgifter/51 delmål, ägaren bekräftar inloggning och visuell huvudkontroll. Nästa: faktisk inventory/publicering efter denna statusrevision, kompletterande ägarverifiering av rapport/freshness och löpande polling/felgrind. Ingen käll-, schema-, Azure- eller auth-ändring.
