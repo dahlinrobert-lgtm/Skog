@@ -1,0 +1,60 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+// Minimal DOM for actual render helper; no auth, browser network or Azure.
+class Node {
+  constructor(tag) { this.tagName = tag; this.children = []; this.textContent = ""; }
+  appendChild(child) { this.children.push(child); return child; }
+  replaceChildren(...children) { this.children = children; }
+}
+const elements = new Map();
+const document = {
+  getElementById(id) { if (!elements.has(id)) elements.set(id, new Node("div")); return elements.get(id); },
+  createElement(tag) { return new Node(tag); },
+  createTextNode(value) { const node = new Node("#text"); node.textContent = value; return node; }
+};
+const source = fs.readFileSync(path.join(__dirname, "../docs/project-manager/app.js"), "utf8");
+const marker = "  const render = (data, publication) => {";
+assert.equal(source.split(marker).length, 2);
+const sandbox = {document, URL};
+vm.runInNewContext(source.replace(marker, "  globalThis.testRender = renderPriorityBacklog; return;\n" + marker), sandbox);
+const render = sandbox.testRender;
+const list = document.getElementById("priority-backlog-list");
+const flatten = (node) => [node, ...node.children.flatMap(flatten)];
+const texts = (node) => flatten(node).map(n => n.textContent).join("\n");
+const longStatus = "Historisk status " + "x".repeat(19000) + " SLUTSTATUS";
+const longNext = "Historiskt nästa steg " + "y".repeat(7400) + " SLUTSTEG";
+const task = (id, priority, extra = {}) => ({id, title: "Test", priority, status: "Öppen", goal: "Delmål A", next_step: "Granska", source_url: "https://github.com/example/repo/blob/main/docs/PROJECT_BACKLOG.md", ...extra});
+const rows = [
+  task("PM-032", "P3"), task("PM-024", "P2", {duplicate_id: true}),
+  task("PM-027", "P0 – högsta", {status: longStatus, next_step: longNext, evidence: "Bevis"}),
+  task("PM-024", "P1", {duplicate_id: true, source_url: "javascript:alert(1)"}),
+  task("PM-999", "P10", {status: "<img src=x onerror=alert(1)>", next_step: null})
+];
+render({status: "success", task_count: rows.length, source_repository: "example/repo", source_path: "docs/PROJECT_BACKLOG.md", source_commit: "abc123456", duplicate_ids: ["PM-024"], tasks: rows});
+assert.deepEqual(list.children.filter(n => n.tagName === "section").map(n => n.children[0].textContent), ["P0 · Högsta prioritet (1)", "P1 · Prioriterad utveckling (1)", "P2 · Senare utveckling (1)", "P3 · Långsiktig utveckling (1)", "Övrig / okänd prioritet (1)"]);
+const all = flatten(list);
+assert.equal(all.filter(n => n.tagName === "article").length, rows.length);
+assert.equal(all.filter(n => n.tagName === "details").length, rows.length);
+const p0 = list.children[0].children[1];
+const detail = p0.children.find(n => n.tagName === "details");
+assert.ok(!detail.open);
+assert.ok(p0.children.filter(n => n.tagName !== "details").every(n => !texts(n).includes("SLUTSTATUS") && !texts(n).includes("SLUTSTEG")));
+assert.ok(texts(p0).includes("fortsättning i detaljer"));
+assert.ok(texts(detail).includes(longStatus) && texts(detail).includes(longNext));
+assert.ok(texts(detail).includes("Delmål A") && texts(detail).includes("Bevis"));
+assert.ok(texts(list).includes("Dubblett-ID i källbackloggen: PM-024"));
+assert.equal(all.filter(n => n.textContent === "VARNING: ID förekommer på flera uppgifter").length, 2);
+assert.ok(all.filter(n => n.tagName === "a").every(n => n.href.startsWith("https://github.com/")));
+assert.ok(texts(list).includes("<img src=x onerror=alert(1)>"));
+assert.ok(!all.some(n => n.tagName === "img"));
+assert.ok(texts(list).includes("Nästa steg: ej angiven"));
+render({status: "partial", tasks: rows});
+assert.ok(texts(list).includes("Ingen verifierad prioriterad backlogg tillgänglig."));
+assert.ok(!flatten(list).some(n => n.tagName === "article"));
+render(null);
+assert.ok(texts(list).includes("Ingen verifierad prioriterad backlogg tillgänglig."));
+console.log("Compact backlog render checks passed (old snapshot, priority order, full details, duplicate IDs, unsafe links, partial/missing).");
