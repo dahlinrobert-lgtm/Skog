@@ -95,6 +95,69 @@ def test_project_manager_compact_backlog_render():
     subprocess.run(["node", str(ROOT / "tests/test_project_manager_backlog.js")], check=True, capture_output=True, text=True)
 
 
+def test_project_manager_disclosure_cards():
+    # The native summary is a keyboard-accessible control; no new script,
+    # storage or auth dependency. Only dashboard cards may be collapsed.
+    class CardLayout(HTMLParser):
+        void = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+                "link", "meta", "param", "source", "track", "wbr"}
+
+        def __init__(self):
+            super().__init__()
+            self.stack = []
+            self.panels = []
+            self.ids = {}
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            parent = self.stack[-1] if self.stack else None
+            panel = parent[2] if parent else None
+            if tag == "details" and "dashboard-panel" in attrs.get("class", "").split():
+                assert panel is None
+                panel = {"attrs": attrs, "summaries": 0, "icons": 0, "body_ids": set()}
+                self.panels.append(panel)
+            if tag == "summary" and panel is not None:
+                assert parent[0] == "details"
+                panel["summaries"] += 1
+            if "panel-toggle" in attrs.get("class", "").split():
+                assert panel is not None and attrs.get("aria-hidden") == "true"
+                assert any(frame[0] == "summary" for frame in self.stack)
+                panel["icons"] += 1
+            if "id" in attrs:
+                assert attrs["id"] not in self.ids
+                self.ids[attrs["id"]] = panel
+                if panel is not None:
+                    assert not any(frame[0] == "summary" for frame in self.stack)
+                    panel["body_ids"].add(attrs["id"])
+            if tag not in self.void:
+                self.stack.append((tag, attrs, panel))
+
+        def handle_endtag(self, tag):
+            assert self.stack and self.stack[-1][0] == tag, tag
+            self.stack.pop()
+
+    html = (ROOT / "docs/project-manager/index.html").read_text(encoding="utf-8")
+    page = CardLayout()
+    page.feed(html)
+    assert not page.stack
+    assert len(page.panels) == 15
+    assert sum("metric-panel" in p["attrs"]["class"].split() for p in page.panels) == 4
+    for panel in page.panels:
+        assert "open" in panel["attrs"]
+        assert panel["summaries"] == 1 and panel["icons"] == 1
+    for name in ("auth-panel", "auth-message", "dashboard-content", "access-state",
+                 "login-button", "logout-button", "data-notice"):
+        assert page.ids[name] is None
+    for name in ("metric-projects", "metric-work", "metric-failed", "metric-success",
+                 "priority-backlog-summary", "priority-milestone-overview", "priority-backlog-list",
+                 "work-list", "runs-list", "scheduled-runs-list", "recovered-runs-list",
+                 "failed-runs-list", "source-registry-summary", "source-list",
+                 "source-evidence-summary", "source-evidence-list", "projects-list"):
+        assert page.ids[name] is not None
+    assert ".dashboard-panel>summary:focus-visible" in html
+    assert '.panel-toggle::before{content:"+"}' in html
+    assert '.dashboard-panel[open]>summary .panel-toggle::before{content:"−"}' in html
+
 if __name__ == "__main__":
     test_map_layer_selection_and_legend_colors()
     test_inline_javascript_syntax()
@@ -102,4 +165,5 @@ if __name__ == "__main__":
     test_project_manager_source_registry_section_is_present()
     test_project_manager_external_javascript_syntax()
     test_project_manager_compact_backlog_render()
+    test_project_manager_disclosure_cards()
     print("Website and project manager JavaScript syntax checks passed.")
