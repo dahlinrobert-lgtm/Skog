@@ -42,6 +42,8 @@ on:
       - 'tests/test_sentinel_reference_completed_backup_census.py'
       - 'scripts/sentinel_reference_completed_backup_date_source.py'
       - 'tests/test_sentinel_reference_completed_backup_date_source.py'
+      - 'scripts/sentinel_reference_completed_backup_written_anchor.py'
+      - 'tests/test_sentinel_reference_completed_backup_written_anchor.py'
       - 'scripts/sentinel_window_plan.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
