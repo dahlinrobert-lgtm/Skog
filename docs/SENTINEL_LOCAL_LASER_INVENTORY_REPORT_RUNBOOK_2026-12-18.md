@@ -158,3 +158,78 @@ Return only the final aggregate JSON or fixed stop reason without paths. Expecte
 PR [#1775](https://github.com/dahlinrobert-lgtm/Skog/pull/1775) merged at `9a96db8fc9a1c3f1f86e324d52d3d8929565d14a`, exact PR head `39d48a871817989baf215579b8e6c005734dc061`. [Reference CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50398418331), job 155494263474: successful exact PR merge checkout guard; log reports 315/315 OK, including all six new candidate tests. [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50398418334) and [snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50398418335) successful. Main reader and the immutable script commit specified in the [runbook](SENTINEL_LOCAL_LASER_INVENTORY_REPORT_RUNBOOK_2026-12-18.md) re-read via GitHub: identical text and Git blob `87a8ed57ea4e22d5c04898bdbd75b0163eb22099`; previously verified SHA-256 pin unchanged. No new code change or full local rerun this turn.
 
 Next: owner may execute the **candidate-only follow-up PowerShell block** in the runbook on private Windows, with explicit confirmation flag and guards, only if the existing personal OneDrive report remains locally available. Return aggregate JSON only or fixed stop reason without paths. Do not use the older census-only block. No need for a new scan or supplier request. Actual candidate run not yet performed; original data presence, fitness, historical coverage and real independent labels remain unverified (0/0). If plausible suffix hints, privately review selected recorded metadata; if inconclusive separately seek approval for preparing the two-root metadata probe (not live execution). No actual source read, hydration, imagery, package install, native/XML, Azure, real selection or evaluation authorized. Existing fixed 5+5, 2022–2025, 60/360 and all F03/F04/Norrbotten/Satmosaik holds unchanged. Documentation-only update.
+
+
+## 2026-12-18 – Owner candidate classification completed; private five-record review staged
+
+PR [#1777](https://github.com/dahlinrobert-lgtm/Skog/pull/1777) merged at `11f114bc8c3ef0a6ab0eae0c80100877a4e2a896`. Owner transcript confirms SHA-256/inert preflight and `laser_inventory_candidate_metadata_census_complete`: complete discovery, 14,548 rows, prior lexical counts 5 laser/3 scan-date/0 tree-height/87 volume reconciled. Exactly five distinct matching report rows (not physical files): one archive path-only, one structured/text path-only, three other suffix filename matches. Scan-date overlaps archive, text and one other row; laser_general matches all five. No raster/point-cloud, vector/database or image/document suffix hits. Zero reader network calls and referenced file opens; actual source presence, coverage, reference eligibility and evaluation authorization false. This is owner-reported aggregate evidence, not independent report byte identity or source fitness evidence.
+
+Next narrow step: private owner-only review of the five existing recorded relative paths and sizes, not their source files. New explicit `--confirm-private-laser-record-review-only` mode revalidates exact prior complete census and both suffix matrices before displaying C1–C5 in report order; rejects rooted/traversal/control-character relative paths and invalid recorded sizes. No filesystem resolution of those paths, original opens, source hashes, extraction or network. Output contains private relative paths and recorded sizes; **never paste or upload that JSON**, only return C1–C5 classifications (possible tree-height backup / possible scan-date metadata / unrelated / unsure). IDs are report-order labels, not durable source identities. Name/size hints only, no byte continuity proof or actual availability. Existing aggregate modes unchanged. 19/19 targeted Python 3.12.16 tests pass (6 new); full hosted CI pending, minimum 321. New script commit `a28ae27a12b07fcb8983fdecbb071a538fb03220`, blob `bf1608fe06c4fbd251cdf213825e50a354f81aba`, SHA-256 `4f67525ffe9553108f3bdc6b2946c7d3e758fff028f1a5f9c7e7049fba28bb8b`.
+
+After merge and green reference CI, use the new private-only block in the [owner runbook](SENTINEL_LOCAL_LASER_INVENTORY_REPORT_RUNBOOK_2026-12-18.md) on personal Windows with the same locally available report. If no plausible candidates remain, seek separate approval for preparing two-root supplier metadata probe, not running it. No original data byte access, hydration, new scan, provider requests, AOI, packages, native/XML, imagery, Azure, real selection or evaluation authorized. Fixed 5+5, 2022–2025, 60/360 and all F03/F04/Norrbotten/Satmosaik holds unchanged. 0/0 eligible real independent labels.
+
+
+**PRIVATE LOCAL ONLY — run only after merge and green reference CI. Do not copy the resulting JSON, paths, screen capture or recorded sizes into any chat or GitHub.** Review the five entries on your own screen without opening any source file. Return only C1–C5 classifications using the four choices above, or a fixed stop reason without paths. Do not retry with a different report or bypass a guard. No new approval for source-file access.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $OneDrive = $env:OneDriveConsumer
+    if ([string]::IsNullOrWhiteSpace($OneDrive)) {
+        $OneDrive = Join-Path $env:USERPROFILE 'OneDrive'
+    }
+    $Report = Join-Path $OneDrive 'Skogskoll\_inventory\local-storage-inventory-20261218T200002Z.json'
+    $File = Get-Item -LiteralPath $Report -Force
+    if ($File.PSIsContainer -or $File.Length -ne 7759816) {
+        throw 'Report size/type mismatch; stop'
+    }
+    if (([long]$File.Attributes -band 0x441000) -ne 0) {
+        throw 'Report offline or recall-required; stop, do not hydrate'
+    }
+    if ([System.IO.DriveInfo]::new($File.Directory.Root.FullName).DriveType -ne [System.IO.DriveType]::Fixed) {
+        throw 'Report not on fixed local drive; stop'
+    }
+    & py -3.12 -I -S -B -c "import sys; assert sys.version_info[:2] == (3,12)"
+    if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 required; stop' }
+
+    function Assert-DirectoryChain([string]$Path) {
+        for ($Depth = 0; $Depth -lt 24; $Depth++) {
+            $Dir = Get-Item -LiteralPath $Path -Force
+            if ($Dir -isnot [System.IO.DirectoryInfo] -or $Dir.PSIsContainer -ne $true -or
+                ($Dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+                throw 'Unexpected staging ancestor; stop'
+            }
+            if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Path)).DriveType -ne [System.IO.DriveType]::Fixed) {
+                throw 'Non-fixed staging ancestor; stop'
+            }
+            $Ancestor = $Dir.Parent
+            if ($null -eq $Ancestor) { return }
+            $Path = $Ancestor.FullName
+        }
+        throw 'Staging directory depth limit; stop'
+    }
+    $Parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
+    Assert-DirectoryChain $Parent
+    $Code = Join-Path $Parent ('LaserReport-code-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $Code | Out-Null
+    Assert-DirectoryChain $Code
+    $Script = Join-Path $Code 'sentinel_reference_laser_inventory_report.py'
+    $Uri = 'https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/a28ae27a12b07fcb8983fdecbb071a538fb03220/scripts/sentinel_reference_laser_inventory_report.py'
+    $Pin = '4f67525ffe9553108f3bdc6b2946c7e7049fba28bb8b'
+    Invoke-WebRequest -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -Uri $Uri -OutFile $Script
+    if ((Get-FileHash -LiteralPath $Script -Algorithm SHA256).Hash -ne $Pin) {
+        throw 'Code SHA-256 mismatch; stop'
+    }
+    $Preflight = & py -3.12 -I -S -B $Script
+    $PreflightExit = $LASTEXITCODE
+    $Check = $Preflight | ConvertFrom-Json
+    if ($PreflightExit -ne 2 -or $Check.status -ne 'blocked' -or
+        $Check.reason -ne 'confirmation_required') {
+        throw 'Unexpected inert preflight; stop'
+    }
+    Write-Host 'SHA-256 and inert preflight verified.'
+    Write-Host 'PRIVATE OUTPUT: do not copy, paste, screenshot or upload the JSON.'
+    & py -3.12 -I -S -B $Script --confirm-private-laser-record-review-only $Report
+    if ($LASTEXITCODE -ne 0) { throw 'Inventory report review blocked; do not bypass' }
+}
+```

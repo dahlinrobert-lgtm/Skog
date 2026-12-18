@@ -100,7 +100,55 @@ def candidate_census(report):
     return result
 
 
-def review(path, candidate_mode=False):
+# Owner-reported five-row aggregate, not a byte identity or source attestation.
+PRIVATE_EXPECTED_GROUPS = {
+    "archive": (0, 1), "raster_or_point_cloud": (0, 0),
+    "vector_or_database": (0, 0), "structured_or_text": (0, 1),
+    "image_or_document": (0, 0), "other": (3, 0),
+}
+PRIVATE_EXPECTED_CATEGORY_GROUPS = {
+    "tree_height": (0, 0, 0, 0, 0, 0),
+    "scan_date": (1, 0, 0, 1, 0, 1),
+    "laser_general": (1, 0, 0, 1, 0, 3),
+}
+
+
+def private_record_review(report):
+    """Display five recorded hints privately; never resolve or open a referenced path."""
+    summary = candidate_census(report)
+    require(summary["distinct_matching_report_rows"] == 5 and
+            summary["suffix_name_match_counts"] == {
+                key: {"filename_match": a, "path_only_match": b}
+                for key, (a, b) in PRIVATE_EXPECTED_GROUPS.items()} and
+            summary["category_suffix_counts"] == {
+                key: dict(zip(PRIVATE_EXPECTED_GROUPS, counts))
+                for key, counts in PRIVATE_EXPECTED_CATEGORY_GROUPS.items()},
+            "prior_candidate_census_mismatch")
+    records = []
+    for row in report["files"]:
+        name, relative = row["name"], row["relative_path"]
+        categories = [key for key in LASER_KEYS
+                      if PATTERNS[key].search(name) or PATTERNS[key].search(relative)]
+        if not categories:
+            continue
+        parts = re.split(r"[/\\\\]", relative)
+        require(not any(part in ("", ".", "..") or ":" in part for part in parts),
+                "unsafe_record_path")
+        require(not any(ord(char) < 32 or ord(char) == 127 for char in relative),
+                "unsafe_record_path")
+        size = row.get("size_bytes")
+        require(type(size) is int and 0 <= size <= 2**63 - 1, "invalid_record_size")
+        records.append({"candidate": "C" + str(len(records) + 1),
+                        "recorded_relative_path": relative, "recorded_size_bytes": size,
+                        "lexical_categories": categories})
+    require(len(records) == 5, "private_record_count_mismatch")
+    summary.update(status="laser_private_record_review_complete",
+                   private_local_only_do_not_share=records,
+                   return_only_candidate_ids_and_owner_classification=True)
+    return summary
+
+
+def review(path, candidate_mode=False, private_mode=False):
     path = Path(path)
     require(path.name == NAME, "wrong_report_name")
     before = path.lstat()
@@ -113,6 +161,8 @@ def review(path, candidate_mode=False):
     require(len(raw) == SIZE and (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) ==
             (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns), "report_changed")
     report = json.loads(raw.decode("utf-8-sig"))
+    if private_mode:
+        return private_record_review(report)
     return candidate_census(report) if candidate_mode else census(report)
 
 
@@ -121,14 +171,17 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--confirm-local-inventory-report-only", action="store_true")
     mode.add_argument("--confirm-local-laser-candidate-metadata-only", action="store_true")
+    mode.add_argument("--confirm-private-laser-record-review-only", action="store_true")
     parser.add_argument("report", nargs="?")
     args = parser.parse_args()
-    if not (args.confirm_local_inventory_report_only or args.confirm_local_laser_candidate_metadata_only):
+    if not (args.confirm_local_inventory_report_only or args.confirm_local_laser_candidate_metadata_only
+            or args.confirm_private_laser_record_review_only):
         print(json.dumps({"status": "blocked", "reason": "confirmation_required"}))
         return 2
     try:
         require(args.report, "report_required")
-        result = review(args.report, candidate_mode=args.confirm_local_laser_candidate_metadata_only)
+        result = review(args.report, candidate_mode=args.confirm_local_laser_candidate_metadata_only,
+                        private_mode=args.confirm_private_laser_record_review_only)
     except (OSError, ValueError, RecursionError):
         print(json.dumps({"status": "blocked", "reason": "report_unavailable_or_invalid"}))
         return 2
