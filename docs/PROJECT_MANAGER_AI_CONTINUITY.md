@@ -102,3 +102,7 @@ Tillägg till [projektledarregler](PROJECT_MANAGER_RULES.md), [ansvarstrappa](PR
 ## Första konsultexperimentet
 
 [AI-CONSULT-001](PROJECT_MANAGER_AI_PILOT_001.md) är den första avgränsade syntetiska manuella beställningen med förregistrerade granskningskriterier. Kopiera endast beställningen efter eget godkännande; ingen direkt modellkontakt eller permanent kvalificering.
+
+## Återuppta ett avbrutet arbete i en annan AI-tjänst
+
+[Arbetsöverlämning och återupptagning](PROJECT_MANAGER_AI_WORK_RESUME.md) innehåller kort startinstruktion, work-ID/PR-ankare och checkpointmall. Det är arbetet som flyttas, inte privat ChatGPT-kontext. Ingen automatisk åtkomst eller fortsatt mandat. Vid aktiv/okänd körning eller oklar main: statusanalys/avstämning före fortsatt uppgift.
