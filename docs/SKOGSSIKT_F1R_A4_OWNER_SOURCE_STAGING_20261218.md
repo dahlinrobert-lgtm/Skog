@@ -1,5 +1,7 @@
 ## F1R-A4 source staging on the private Windows PC (2026-12-18)
 
+**R2 update:** A later owner R1 report shows the staging directory now exists; its contents are unverified. Do not rerun this download while it exists. First use the [read-only staged file census](SKOGSSIKT_F1R_A4_OWNER_STAGED_FILE_CENSUS_20261218.md). The historical steps below are retained.
+
 R1 correction: the source staging block below supersedes the original; use this corrected block only. Owner step only after merged #1753 and CI success. No vendor artifacts, code execution or local fixture invocation; four exact repository-source HTTPS GETs only, 16 KiB per response, no retries or redirects, 30 s maximum each; no network isolation claim. Run once in ordinary Windows PowerShell, not administrator, on the private PC. New directory only; any failure stops and retains evidence, do not overwrite or delete. Hash check on previously observed Python and curl; Python not run. Parent/reparse checks are not atomic race protection. Native Windows PowerShell unavailable in the authoring environment; reviewed command, not executed or syntax-tested on Windows. Official curl limit semantics: https://curl.se/docs/manpage.html (8.4.0+ required). Source content and exact sizes independently rehashed from immutable merge commit 830557ecb0d29d115767f8b021d4cea7bbd65b5a: 28,273 bytes total, all four prior pins match.
 
 ```powershell
