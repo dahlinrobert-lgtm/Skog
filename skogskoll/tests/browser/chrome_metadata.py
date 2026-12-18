@@ -96,13 +96,25 @@ def checked_home_arg(gpg, gpgconf, home, *, windows=None):
         r = run([str(gpgconf), '--homedir', arg, '--list-dirs', 'homedir'])
         require(r.returncode == 0 and r.stdout.decode('utf-8', 'strict').rstrip('\r\n') == arg,
                 'MSYS2 home scope not confirmed')
+        r = run([str(gpgconf), '--homedir', arg, '--list-dirs', 'agent-socket'])
+        socket = r.stdout.decode('utf-8', 'strict').rstrip('\r\n')
+        require(r.returncode == 0 and socket == arg + '/S.gpg-agent',
+                'MSYS2 agent socket scope not confirmed')
+        require(len(socket.encode('utf-8')) <= 80, 'short socket budget exceeded')
     return arg
 
 
-def gpg_base(gpg, home):
-    return [gpg, '--no-options', '--homedir', gpg_file_arg(gpg, home), '--batch', '--no-tty',
-            '--no-auto-key-retrieve', '--auto-key-locate', 'clear', '--disable-dirmngr',
-            '--no-auto-check-trustdb']
+def gpg_base(gpg, home, *, windows=None):
+    if windows is None:
+        windows = os.name == 'nt'
+    base = [gpg, '--no-options', '--homedir', gpg_file_arg(gpg, home, windows=windows),
+            '--batch', '--no-tty', '--no-auto-key-retrieve', '--auto-key-locate', 'clear',
+            '--disable-dirmngr', '--no-auto-check-trustdb']
+    if windows:
+        # Owner runbook must hash-pin this sibling before executing on Windows.
+        agent = PureWindowsPath(gpg).with_name('gpg-agent.exe')
+        base += ['--agent-program', gpg_file_arg(gpg, agent, windows=True)]
+    return base
 
 
 def parse_keys(raw, pin, now):
@@ -132,7 +144,7 @@ def parse_keys(raw, pin, now):
 def isolated_home(gpg):
     gpgconf = Path(gpg).with_name('gpgconf' + Path(gpg).suffix)
     require(gpgconf.is_file(), 'reviewed sibling gpgconf required for isolated cleanup')
-    with tempfile.TemporaryDirectory(prefix='skog-chrome-gpg-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='g-' if os.name == 'nt' else 'skog-chrome-gpg-') as tmp:
         home = Path(tmp)
         os.chmod(home, 0o700)
         home_arg = checked_home_arg(gpg, gpgconf, home)
@@ -140,6 +152,7 @@ def isolated_home(gpg):
             yield home
         finally:
             # Only the agent associated with this newly created home; never the default home.
+            require(checked_home_arg(gpg, gpgconf, home) == home_arg, 'cleanup scope changed')
             result = run([str(gpgconf), '--homedir', home_arg, '--kill', 'gpg-agent'])
             require(result.returncode == 0, 'isolated GPG agent cleanup not confirmed')
 
