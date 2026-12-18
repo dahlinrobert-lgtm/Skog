@@ -443,6 +443,10 @@ Skicka JSON-rapporten med `keygen_returncode`, `stderr` och `cleanup_state`, uta
 - [MSYS2 filesystem paths](https://www.msys2.org/docs/filesystem-paths/) beskriver inkompatibilitet mellan Windows-native och Unix paths; [Git for Windows MSYS2 runtime](https://gitforwindows.org/the-difference-between-mingw-and-msys2) beskriver usr/bin-miljön. [gpgconf documentation](https://gnupg.org/documentation/manuals/gnupg26/gpgconf.1.html) beskriver explicit --homedir och --list-dirs med namngiven output utan escape. Korrigering i [kodcommit](https://github.com/dahlinrobert-lgtm/Skog/commit/b717fcb8a0ae718b839a47e76040b1fd19abb97e): endast Windows Git/usr/bin/gpg.exe-layout, drive-absolute native path till MSYS2 /c/...; stoppa UNC/device/relative/traversal/alias/annan GPG-layout. Python-native Path behålls för egna filoperationer. All GPG home/import/output/verify/signing och scopebunden gpgconf cleanup översätts konsekvent; curl/native Python oförändrade. Read-only gpgconf --homedir <converted> --list-dirs homedir måste ge exakt samma MSYS-path före någon keygen/import eller cleanup. Vid avvikelse stoppa före agentoperation, ingen gissad fallback. Inga nya exekveringsflaggsundantag, algoritmbyten, globala konfigändringar eller global agentkill. Integrationstestet klassificerar fel-stderr utan privata sökvägar i stället för att utelämna orsaken.
 - Lokalt 11/12 (8 tidigare icke-GPG plus tre nya path/scope/cleanup-kontroller), verkligt signaturtest explicit skip pga tidigare kända lokala socketbegränsning; befintlig UI-CI ska köra samtliga 12 utan skip. Path-mapping och negativa probe-/cleanupfall syntetiskt verifierade; faktisk Git for Windows-körning ännu ej verifierad. SHA-256 för exakt ny verifierare `d3776dc1245f7a793310584773c5929395c2abe252662a4a795fdbdd7cb1b376`, testskript `8fc5f4e3ffa03be0a637ab557f4cff05cdbbb4cf0756ac498824b42a79de60ec`. Inga nya programvaruinstallationer eller verkliga Google-metadata-GET. Endast ny kod i offline testspåret och dokumentation.
 
+### Verifierad CI efter #1707 (2026-12-18)
+
+PR [#1707](https://github.com/dahlinrobert-lgtm/Skog/pull/1707) mergad `7199d3cd8f922b933f4655d1cf6b4e1452405db2`. [PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50334136575) job 155269315321 och [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50335529336) job 155274212969: råloggar 122/122 Node 0 fail/skip, 3/3 boundary, 12/12 metadata utan skip (explicit env -u SKOGSSIKT_TEST_SKIP_GPG_AGENT), inklusive verkligt syntetiskt GPG-signatur- och manipulationstest. Main source probe success 50335529219. Båda kodfiler lästa från merge och pinnad kodcommit b717fcb8a0ae718b839a47e76040b1fd19abb97e, byteidentiska; SHA-256 omräknade d3776dc1245f7a793310584773c5929395c2abe252662a4a795fdbdd7cb1b376 (14 457 byte) och 8fc5f4e3ffa03be0a637ab557f4cff05cdbbb4cf0756ac498824b42a79de60ec (8 970 byte). Båda under 16 KiB. CI är Linux; Windows MSYS2 körning är inte bevisad. C1 och C2 är nästa ägarsteg på privata Windowsdatorn, oförändrade hashpinnar och kommandon från #1707. C1 endast två hashpinnade GitHub GET; C2 offline syntetiskt (12/12, 0 skip). Vid avvikelse stopp, rapportera sanerad felklass; inga ytterligare försök. 0/3 Google GET, 0/8 browserfall, HOLD; ingen installation, ingen .deb, kunddata eller produktion. Separat metadata-capturebedömning efter lokal verifiering.
+
 ### Steg C1 – hämta korrigerade repository-skript efter grön CI
 
 Kör först efter PR merge och verifierad 12/12 CI utan skip. Befintliga äldre script och scratch bevaras; två nya repo-GET till exakt kodcommit, ny katalog, ny hashpin, samma 16 KiB/30s per GET, ingen Google-request, no retry/redirect. Privat dator med tidigare granskad befintlig curl. Windows-runbook granskad men ej exekverad här.
@@ -534,3 +538,65 @@ raise SystemExit(0 if result.testsRun == 12 and not result.skipped and result.wa
 ```
 
 Först vid verifierad 12/12 lokal testsvit och vidare custody/runtime-bedömning kan tidigare godkänd Google metadata-only capture övervägas. Ingen browserstart eller .deb hämtning. 0/3 Google GET, 0/8 browserfall, HOLD.
+
+## Efter ägarens C1/C2 – agent unavailable (2026-12-18)
+
+Ägarrapporterad C1: två SHA-256 OK, två repository-skript verifierade, inga Google GET. C2 med omhashade verktyg/skript: 12 körda, 11 OK, 1 failure, 0 skip, 0.597 s. De tre nya mock-/path-/cleanup-testerna passerade. Verkligt syntetiskt test kom förbi `checked_home_arg` och stoppade vid quick-generate-key med rc2 och endast diagnostikklassen `agent_unavailable`; tidigare `missing_path` rapporterades inte. Det visar att homedir-scopegrinden passerade, inte att samtliga agent-/sockethanteringsproblem är lösta. Ingen verklig signatur eller manipulationstest genomfördes lokalt, ingen metadata-capture. Ingen automatisk retry eller ändring av GPG-konfiguration. D1: endast lokalt metadata-inventory av förväntade binärer (ingen exekvering av agent, pinentry eller connect-agent); redan hashpinnad gpgconf får endast fråga om explicit ny tom homedir, komponentlista och agent-socket-namn. Inga globala agentstopp, launch, keygen, nya paket eller nätanrop. Socketlinjens längd/delvis klassificerade form är diagnostik, inte bevis om socketbegränsning. Inga privata sökvägar skrivs ut. Efter D1 separat granskning av rapport före eventuellt nytt explicit scoped agentprov. HOLD: 0/3 Google GET, 0/8 browserfall.
+
+### Steg D1 – avgränsad agentinventering utan agentstart
+
+Använd privata Windowsdatorn, gärna offline. Endast metadata och tre explicit avgränsade gpgconf list-kommandon; ingen agent körs avsiktligt. [GnuPG gpgconf-dokumentation](https://www.gnupg.org/documentation/manuals/gnupg/Invoking-gpgconf.html). Ny tom katalog bevaras, inga tidigare filer rörs. Återrapportera endast JSON eller STOP-text, inte osanerade paths. Ej Windows-körverifierad. `not_observed_at_expected_sibling_path` betyder inte att binären saknas överallt.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $Root = Join-Path $env:LOCALAPPDATA 'Skogssikt\ChromeMetadataPathFix-20261218'
+    $GitBin = Join-Path $env:ProgramFiles 'Git\usr\bin'
+    $Conf = Join-Path $GitBin 'gpgconf.exe'
+    $ExpectedConf = '5432e0f3363e7f2ba5c6322ab0888c901381f8c8e46cfa12fa7a50d8768d08ad'
+    foreach ($Dir in @($Root, $GitBin)) {
+        $Item = Get-Item -LiteralPath $Dir
+        if (-not $Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected directory type; stop' }
+        if ([System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($Dir)).DriveType -ne [System.IO.DriveType]::Fixed) { throw 'Non-fixed drive; stop' }
+    }
+    $Item = Get-Item -LiteralPath $Conf
+    if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected gpgconf file type; stop' }
+    if ((Get-FileHash -LiteralPath $Conf -Algorithm SHA256).Hash.ToLowerInvariant() -ne $ExpectedConf) { throw 'Gpgconf identity changed; stop' }
+    $Rows = foreach ($Name in @('gpg-agent.exe','gpg-connect-agent.exe','pinentry.exe')) {
+        $File = Join-Path $GitBin $Name
+        if (-not (Test-Path -LiteralPath $File -PathType Leaf)) {
+            [pscustomobject]@{ name = $Name; state = 'not_observed_at_expected_sibling_path' }
+            continue
+        }
+        $Item = Get-Item -LiteralPath $File
+        if ($Item.PSIsContainer -or ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Unexpected candidate type; stop' }
+        [pscustomobject]@{
+            name = $Name; state = 'observed'; bytes = $Item.Length
+            sha256 = (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant()
+            file_version = $Item.VersionInfo.FileVersion
+        }
+    }
+    $Home = Join-Path $Root 'AgentInventory-v1'
+    if (Test-Path -LiteralPath $Home) { throw 'Inventory home already exists; stop' }
+    if ($Home -notmatch '^[A-Za-z]:\\' -or ($Home.Substring(3) -match '[:*?<>|"]')) { throw 'Unexpected home path; stop' }
+    $Arg = '/' + $Home.Substring(0,1).ToLowerInvariant() + '/' + $Home.Substring(3).Replace('\','/')
+    New-Item -ItemType Directory -Path $Home | Out-Null
+    $SavePath = $env:PATH
+    try {
+        $env:PATH = "$GitBin;$env:SystemRoot\System32;$env:SystemRoot"
+        $Scope = @(& $Conf --homedir $Arg --list-dirs homedir 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $Scope.Count -ne 1 -or $Scope[0] -cne $Arg) { throw 'Inventory scope not confirmed; stop' }
+        $Components = @(& $Conf --homedir $Arg --list-components 2>$null)
+        if ($LASTEXITCODE -ne 0) { throw 'Component inventory failed; stop' }
+        $Socket = @(& $Conf --homedir $Arg --list-dirs agent-socket 2>$null)
+        if ($LASTEXITCODE -ne 0 -or $Socket.Count -ne 1 -or -not $Socket[0]) { throw 'Socket inventory failed; stop' }
+        [pscustomobject]@{
+            decision = 'HOLD'; google_requests = 0; agent_launch_requested = $false
+            keygen_attempts = 0; scope_confirmed = $true; candidates = @($Rows)
+            agent_component_listed = [bool](@($Components | Where-Object { $_ -cmatch '^gpg-agent:' }).Count -eq 1)
+            home_path_chars = $Arg.Length; agent_socket_chars = $Socket[0].Length
+            socket_under_inventory_home = $Socket[0].StartsWith($Arg + '/', [StringComparison]::Ordinal)
+        } | ConvertTo-Json -Depth 4
+    } finally { $env:PATH = $SavePath }
+}
+```
