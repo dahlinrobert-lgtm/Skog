@@ -67,13 +67,37 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out reference test sources
+        id: checkout_first
+        uses: actions/checkout@v4
+        continue-on-error: true
         with:
           persist-credentials: false
           fetch-depth: 1
           sparse-checkout: |
             scripts
             tests
+      - name: Retry complete checkout once
+        id: checkout_retry
+        if: steps.checkout_first.outcome == 'failure'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Require successful checkout of the exact PR merge commit
+        env:
+          FIRST_CHECKOUT: ${{ steps.checkout_first.outcome }}
+          RETRY_CHECKOUT: ${{ steps.checkout_retry.outcome }}
+        run: |
+          set -eu
+          if [ "$FIRST_CHECKOUT" != success ] && [ "$RETRY_CHECKOUT" != success ]; then
+            echo "Both checkout attempts failed"
+            exit 1
+          fi
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
