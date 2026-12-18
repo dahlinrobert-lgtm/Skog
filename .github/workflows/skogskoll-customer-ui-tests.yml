@@ -72,3 +72,6 @@ jobs:
 
       - name: Check synthetic F1R provider-owned evidence copy (no native calls)
         run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_authenticode_provider_borrow.py -v
+
+      - name: Check synthetic F1R SDK host-fit report contract (no host queries)
+        run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_sdk_host_fit_policy.py -v
