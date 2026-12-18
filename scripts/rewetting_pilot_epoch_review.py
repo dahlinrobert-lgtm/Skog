@@ -42,6 +42,7 @@ class Census:
     held: bool
     nonce_census_complete: bool
     last_kind: str
+    confirmed_rows: tuple = ()  # fixture-only matched rows, not independent authority
 
 
 def _digest(obj):
@@ -112,7 +113,7 @@ def _observe_locked(journal,checkpoint,state,anchor_path,*,policy,custody_epoch,
                    "journal_head":list(observed)}
             pin=Pin(custody_epoch,policy.epoch,fields[2],events[-1].seq,
                     facts["event_sha256"],state_sha,consumption_sha,_digest(facts))
-            yield Census(pin,consumption,held,complete,events[-1].kind)
+            yield Census(pin,consumption,held,complete,events[-1].kind,tuple(rows[:n]))
 
 
 def _key(key):
