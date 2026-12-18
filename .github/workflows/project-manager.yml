@@ -6,6 +6,8 @@ on:
     paths:
       - "scripts/project_manager_ai_consultant.py"
       - "tests/test_project_manager_ai_consultant.py"
+      - "scripts/project_manager_ai_resume.py"
+      - "tests/test_project_manager_ai_resume.py"
       - "tests/test_project_manager_ai_consultant_pilot_001.py"
       - "scripts/project_manager_ai_witness_authority.py"
       - "tests/test_project_manager_ai_witness_authority.py"
@@ -40,6 +42,8 @@ on:
     paths:
       - "scripts/project_manager_ai_consultant.py"
       - "tests/test_project_manager_ai_consultant.py"
+      - "scripts/project_manager_ai_resume.py"
+      - "tests/test_project_manager_ai_resume.py"
       - "tests/test_project_manager_ai_consultant_pilot_001.py"
       - "scripts/project_manager_ai_witness_authority.py"
       - "tests/test_project_manager_ai_witness_authority.py"
@@ -91,6 +95,7 @@ jobs:
       - name: Run project manager tests
         run: |
           python -m unittest discover -s tests -p "test_project_manager_ai_consultant.py" -v
+          python -m unittest discover -s tests -p "test_project_manager_ai_resume.py" -v
           python -m unittest discover -s tests -p "test_project_manager_ai_consultant_pilot_001.py" -v
           python -m unittest discover -s tests -p "test_project_manager_ai_witness_authority.py" -v
           python -m unittest discover -s tests -p "test_project_manager_ai_anchor_custody.py" -v

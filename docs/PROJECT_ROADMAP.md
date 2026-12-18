@@ -253,3 +253,7 @@ Root AGENTS/CLAUDE/GEMINI mergade (#1767). [AI-CONSULT-001](PROJECT_MANAGER_AI_P
 ### 2026-12-18 – AI-CONSULT-001 tekniskt granskat
 
 Mistral-märkt ägarleverans tekniskt godkänd för fiktivt snapshot-kontrakt, 6/6 egna + 3/3 oberoende unittest (1 512 ändliga subkombinationer), 210/210 lokal projektledarsvit. [Granskningsresultat](PROJECT_MANAGER_AI_PILOT_001.md). Okänd exakt version/förbrukning, ingen autentiserad extern aktivitet, kvalificering eller operativ behörighet. Nästa: CI, därefter ägarens val av nästa konsultuppgift eller leverantörsneutral offline mockadapter, inget verkligt API.
+
+### 2026-12-18 – avbrott och återupptagning mellan AI-tjänster
+
+[Arbetsöverlämningsrutin](PROJECT_MANAGER_AI_WORK_RESUME.md) och provider-neutral syntetisk checkpointbedömning införs före mockadapter. Work-ID/PR/issue, verifierad main, status, klarerat nästa steg; ingen privat chattmigration, automatiskt övertagande, dubbelkörning eller ärvt mandat. Ny 10/10 riktad och 220/220 lokal suite, CI återstår. Nästa: CI, offline mockadapter med strikt usage/budget/replay och separat authority; eventuellt nytt manuellt konsultfall efter ägarval.
