@@ -21,3 +21,7 @@ Negativ kontroll: om både memory-store och retained pin kan återställas till 
 ## Nästa avgränsade G4-arbetssteg
 
 Efter merge och grön CI: offline kontrakt för strikt begränsad wire-response/transport-deadline och authenticated completeness över flera sidor. Nuvarande single-page fail-closed får inte utökas till pagination innan snapshot consistency, bounded continuation, complete coverage, stale replay och race under listning är bevisade; ingen automatisk ny page eller livekontakt. Separat modell för unknown outcome vid omstart så att retained consumed/held state inte ersätts av en ny instans; inga extra lokala witness-databaser. G2/G3 fortsatt design (ej effektiva rättigheter, prisoffert, budget eller retentionbeslut); G5 disposable proof, G6 authority, G7 pilot NO-GO. F03 publisher-wait/auth/clock oförändrat. PM #103 senaste verifierade här 12/56, 44 utan; återvätning unknown, ingen ändring av käll-/kund-/rättighetsdata. Source status/data overview bedömda, ej ändrade.
+
+## Uppföljning efter #1713
+
+#1713 mergad och offline CI #34 rålogg 442/442 OK. [Bounded custody wire/pipe deadline rehearsal](PM027_REWETTING_CUSTODY_WIRE_REHEARSAL_20261218.md) staged, 465/465 lokala tests (+23) OK, hosted CI återstår. Single complete page, local POSIX nonblocking read deadline gäller header/body/EOF; ingen producer cancellation eller faktisk remote transport. Nästa snapshot-bound pagination offline, följt av writer ACK/unknown-outcome restart. Sourcekontakt/authority fortsatt NO-GO.
