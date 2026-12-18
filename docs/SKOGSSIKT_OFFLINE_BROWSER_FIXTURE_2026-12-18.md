@@ -904,3 +904,38 @@ Kör en gång på privata Windowsdatorn, gärna offline. Inga nya hämtningar be
     } finally { $env:PATH = $SavePath }
 }
 ```
+
+
+## 2026-12-18 – F1 owner evidence; F2 blocked by runtime support review
+
+[#1724](https://github.com/dahlinrobert-lgtm/Skog/pull/1724) merged as `cf4e5b77e27e606f4eb2265c038fe5fe118268b8`. PR [UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50340576881) and [main UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50340856497) report success (run-level status; raw logs not re-read here). Owner supplied the F1 JSON at 2026-12-18T16:41:51.9247593Z: nine pins checked, scope confirmed, 54 UTF-8 bytes socket, GnuPG 2.4.9, curl 8.23.0, Python 3.12.10; HOLD, 0 Google requests, 0 keygen attempts. F1 passes its offline preflight checks; the earlier 14/14 Windows synthetic test remains valid for the original pinned environment, not for a replacement.
+
+Named sibling DLL observations (not publisher attestations or a complete dependency graph):
+
+| DLL | Bytes | SHA256 / state |
+|---|---:|---|
+| msys-2.0.dll | 3373151 | `2a89b7c31b323c42e2fb37900af087aeb27417694e630a210bc75b0369410bc7` |
+| msys-gcrypt-20.dll | 1066499 | `0d21151b0cd93a64187177a0913c5a7b5d88941baea504bb96a35dfbde9fc070` |
+| msys-assuan-0.dll | — | not observed at expected sibling path; absence from the actual dependency graph is not established |
+| msys-gpg-error-0.dll | 156385 | `a53ec385fd2133d39dd6074ee8262a6904d0c5f63ec30720e0d8acb1a75fd38c` |
+| python312.dll | 6945272 | `9a0e3435aaa680d868150f87ab3e388ad2eebc22f87e036155c7b4eda8cd2120` |
+
+### New hold before F2 (supersedes the previous F2 transition)
+
+Reviewed official upstream publications on 2026-12-18:
+- [GnuPG 2.5.22 announcement, 2026-08-31](https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000509.html): upstream 2.4 branch has reached end of life. No vendor-maintained security backport evidence for the observed Git for Windows build has been established.
+- [Python 3.12.10 release](https://www.python.org/downloads/release/python-31210/) explicitly identifies 3.12.16 as superseding it; 3.12.10 predates subsequent security releases. [Python 3.14.11](https://www.python.org/downloads/release/python-31411/) is a current candidate, not an observed/pinned executable in this product environment.
+- [curl CVE-2026-124335](https://curl.se/docs/CVE-2026-124335.html) identifies upstream 8.23.0 among versions affected by a Schannel session-cache-related defect; 8.24.0 fixes it. F1 does not identify the TLS backend, vendor backports or applicability of the advisory to this exact CLI invocation. Neither this nor the other version observations establishes compromise or exploitability of this workflow. Nevertheless, untrusted real data is disallowed pending positive support/provenance review.
+
+Decision: HOLD (0/3 Google GET, 0/8 actual browser cases). No installation, downloads, real metadata requests, browser execution, customer data or F03 change authorized by this record. The previous bounded capture permission is not a permission to change runtimes or bypass this hold. Do not retry F1 or overwrite AG directories.
+
+### F1R – selected separate Windows verifier environment (planning only)
+
+Owner selected an up-to-date separate verifier environment on the private Windows PC, not an installation or cost authorization. Preserve Git for Windows, Python 3.12, F03 tools/venv/keys and existing evidence. No global PATH/GNUPGHOME or system curl replacement. Target a distinct local workspace and exact executable paths; stop if scope cannot be positively proven.
+
+1. Prepare an acquisition/provenance manifest before any tool download: official distribution, exact currently supported build, Windows architecture, official URL, byte/time ceilings, authenticator (publisher certificate or independently anchored signing key), expected exact hash, dependency/runtime support review including TLS backend and trust store, and installation/extraction effects. Prefer existing separately verified supported tools where available. Hash observations alone are not proof of authenticity. Recheck support/advisories at approval time. Candidates: [GnuPG 2.5.25](https://lists.gnupg.org/pipermail/gnupg-announce/2026q4/000518.html) official Windows distribution or Gpg4win with verified supported engine; [Python 3.14.11](https://www.python.org/downloads/release/python-31411/) or current supported vendor build; curl 8.24.0 or a positively attested equivalent patched build. Exact distribution artifacts, signer and hashes are not yet selected. Review install scope/side effects and ask separately before downloading or installing anything. No F03 venv reuse or presumed availability of earlier F03 Python; no cost or Azure.
+2. Stage a distinct native Windows GPG adapter if that runtime is selected; existing Git/MSYS adapter is not a drop-in for native GPG. Require explicit runtime mode and exact paired executables, no PATH fallback, exact isolated homedir/socket resolution and scoped cleanup (never shared/default agent), no key retrieval/dirmngr, fail closed on changed scope. Test unknown/mixed adapter, malformed/foreign socket, wrong paths, cleanup refusal, tampering and valid signature. Preserve existing Linux/Git MSYS tests. Native adapter implementation and verification are pending.
+3. After separately approved acquisition and provenance verification, pin executable and relevant dependency identities in the new scope, record exact runtime versions/TLS backend and vendor security support, run the full synthetic suite (at least existing 14 tests, zero skips, plus all new adapter tests) offline. Reconfirm ownership, clock and permitted direct HTTPS; no Google requests at this stage.
+4. Only after independent review of F1R evidence and separate owner-approved exact F2 command: original bounded metadata-only sequence (key candidate then signed Release then authenticated Packages index; stop on failed trust/scope/freshness/hash/limits); no browser package, browser execution or launch authorization. Existing reference and verification policy remain in force. F2 result itself remains HOLD.
+
+Web-first forest v1 at skogssikt.se remains the product priority; wildlife/moose then nature conservation then traffic/wildlife collisions. Individual NVR collision release separate, module unassigned. The runtime track is a test-readiness gate, not a reason to block unrelated offline forest product work.
