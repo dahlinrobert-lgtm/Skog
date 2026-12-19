@@ -13,10 +13,11 @@ import re
 from dataclasses import dataclass
 from typing import Protocol
 
-from scripts.lantmateriet_pinned_activation import MAX_PACKAGE
+from scripts.lantmateriet_pinned_activation import MAX_MANIFEST, MAX_PACKAGE
 
 MAX_CHUNK = 1024 * 1024
 _NAME = re.compile(r"deliveries/[A-Za-z0-9][A-Za-z0-9._-]{0,99}/packages/[0-9]{4}\.zip")
+_MANIFEST = re.compile(r"deliveries/[A-Za-z0-9][A-Za-z0-9._-]{0,99}/manifest\.json")
 _ETAG = re.compile(r'"[!#-+\--~]{1,253}"')
 _SHA = re.compile(r"[0-9a-f]{64}")
 
@@ -64,15 +65,17 @@ class ReadBudget:
     latch the session closed, including HEAD repeats and unexpected writes.
     """
 
-    def __init__(self, *, name: str, expected_bytes: int, expected_etag: str, policy: Policy):
-        if (type(name) is not str or not _NAME.fullmatch(name)
-                or type(expected_bytes) is not int or not 0 < expected_bytes <= MAX_PACKAGE
+    def __init__(self, *, name: str, expected_bytes: int, expected_etag: str, policy: Policy, manifest_only: bool = False):
+        pattern = _MANIFEST if manifest_only else _NAME
+        cap = MAX_MANIFEST if manifest_only else MAX_PACKAGE
+        if (type(manifest_only) is not bool or type(name) is not str or not pattern.fullmatch(name)
+                or type(expected_bytes) is not int or not 0 < expected_bytes <= cap
                 or type(expected_etag) is not str or not _ETAG.fullmatch(expected_etag)
                 or type(policy) is not Policy
                 or any(type(value) is not int for value in (policy.max_requests, policy.max_reserved_bytes,
                       policy.chunk_bytes, policy.max_attempts_per_range))
                 or not 2 <= policy.max_requests <= 1024
-                or not expected_bytes <= policy.max_reserved_bytes <= 3 * MAX_PACKAGE
+                or not expected_bytes <= policy.max_reserved_bytes <= 3 * cap
                 or not 0 < policy.chunk_bytes <= MAX_CHUNK
                 or not 1 <= policy.max_attempts_per_range <= 3):
             raise ReadBudgetExceeded("invalid approved read scope or budget")

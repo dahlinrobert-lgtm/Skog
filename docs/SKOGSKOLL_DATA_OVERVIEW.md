@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: version-specifik SDK-wire-grind
+
+#1858 mergad, [361/361 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50514831399), UI/Snapshot success. Ny offline-only exact versionid URL/response-version/ETag/range-grind och version-bound SHA receipt för paket/manifest; 73/73 lokalt, 6 actual SDK-wire-metoder väntar CI. Ingen mutable latest-fallback, full-byte downstream reader/retention/auth/unknown reconciliation återstår. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: version-custody mellan QA och CAS
 
 #1855 mergad, [347/347 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50513483990), UI/Snapshot success. CI-observerad parent+worker RSS 136 105 984/162 496 512/213 221 376 bytes för 1/2/4 arbetare. Ny offline-only custody-grind för scope/name/version-ID/ETag/SHA/bytes och exakt QA/manifest-pin i CAS-pointer; 67/67 lokalt, 2 nya verkliga syntetiska geometry QA-metoder väntar CI. Ingen latest-fallback. Retention/immutability, version-aware SDK/läsare och auth/reconciliation återstår. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
