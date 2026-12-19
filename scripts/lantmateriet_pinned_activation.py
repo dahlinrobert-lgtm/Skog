@@ -188,6 +188,20 @@ def _verify_candidate(manifest: dict, pins: ApprovalPins, entry: dict) -> None:
         raise ActivationRejected("QA delivery binding mismatch")
 
 
+def _pointer_payload(pins, pointer_fields):
+    code, delivery = pins.municipality_code, pins.delivery_id
+    manifest_name = f"deliveries/{delivery}/manifest.json"
+    package_name = f"deliveries/{delivery}/packages/{code}.zip"
+    pointer = {"municipality_code": code, "delivery_id": delivery,
+               "delivery_manifest_blob": manifest_name, "delivery_manifest_sha256": pins.manifest_sha256,
+               "package_blob": package_name, "package_sha256": pins.package_sha256,
+               "package_bytes": pins.package_bytes, "status": "active"}
+    if set(pointer_fields) & set(pointer):
+        raise ActivationRejected("pointer extension overlaps core identity")
+    pointer.update(pointer_fields)
+    return pointer
+
+
 def activate_pinned(transport: ActivationTransport, pins: ApprovalPins) -> dict:
     """Verify approved bytes and predecessor; make at most one pointer attempt.
 
@@ -230,13 +244,7 @@ def _activate_pinned(transport: ActivationTransport, pins: ApprovalPins, *, poin
             raise ActivationRejected("approved predecessor identity mismatch")
         expected_etag = predecessor.etag
 
-    pointer = {"municipality_code": code, "delivery_id": delivery,
-               "delivery_manifest_blob": manifest_name, "delivery_manifest_sha256": pins.manifest_sha256,
-               "package_blob": package_name, "package_sha256": pins.package_sha256,
-               "package_bytes": pins.package_bytes, "status": "active"}
-    if set(pointer_fields) & set(pointer):
-        raise ActivationRejected("pointer extension overlaps core identity")
-    pointer.update(pointer_fields)
+    pointer = _pointer_payload(pins, pointer_fields)
     raw = _canonical(pointer)
     if len(raw) > MAX_POINTER:
         raise ActivationRejected("pointer exceeds limit")

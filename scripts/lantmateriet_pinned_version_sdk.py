@@ -10,8 +10,8 @@ import re
 from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlsplit
 
-from scripts.lantmateriet_pinned_activation import MAX_MANIFEST, MAX_PACKAGE
-from scripts.lantmateriet_pinned_version_custody import VersionPin, _pin
+from scripts.lantmateriet_pinned_activation import MAX_MANIFEST, MAX_PACKAGE, _hash
+from scripts.lantmateriet_pinned_version_custody import VersionPin, VersionSnapshot, _pin
 from scripts.lantmateriet_pinned_read_budget import (
     Chunk, Head, MAX_CHUNK, Policy, ReadBudget, ReadBudgetExceeded,
     VerificationReceipt, verify_package,
@@ -125,13 +125,51 @@ class _SdkVersionSource:
         return Chunk(raw, stream.properties.etag)
 
 
-def verify_version_sdk(container, gate):
-    """Digest receipt only; no complete bytes, no CAS, no active-reader routing."""
+def _verify_source(source, gate):
     if type(gate) is not VersionReadGate:
         raise ReadBudgetExceeded("invalid versioned session")
-    receipt = verify_package(_SdkVersionSource(container, gate), gate.budget,
+    receipt = verify_package(source, gate.budget,
                              expected_sha256=gate.pin.sha256)
     if (gate.guard.observed_body_bytes != gate.pin.size
             or gate.guard.response_count != receipt.forwarded_requests):
         gate.guard.stop("incomplete response evidence")
     return VersionDigestReceipt(gate.pin, receipt)
+
+
+def verify_version_sdk(container, gate):
+    """Digest receipt only; no complete bytes, no CAS, no active-reader routing."""
+    return _verify_source(_SdkVersionSource(container, gate), gate)
+
+
+class _CaptureSource(_SdkVersionSource):
+    def __init__(self, container, gate):
+        super().__init__(container, gate)
+        self.parts = bytearray()
+
+    def read_at(self, name, etag, offset, length):
+        chunk = super().read_at(name, etag, offset, length)
+        if (type(chunk.raw) is not bytes or len(chunk.raw) != length
+                or len(self.parts) != offset or offset + length > self.gate.pin.size):
+            self.gate.guard.stop("invalid full-byte capture")
+        self.parts.extend(chunk.raw)
+        return chunk
+
+
+def read_full_version_sdk(container, gate, *, max_bytes):
+    """Explicit bounded buffer, released only after the shared wire/byte gate.
+
+    Full-byte mode has additional memory cost (capture + immutable copy).
+    Trusted local SDK fixture only, not a production transport or deadline.
+    """
+    if (type(gate) is not VersionReadGate or type(max_bytes) is not int
+            or not gate.pin.size <= max_bytes <= MAX_PACKAGE):
+        raise ReadBudgetExceeded("invalid full-byte capture cap")
+    source = _CaptureSource(container, gate)
+    try:
+        _verify_source(source, gate)
+        raw = bytes(source.parts)
+        if len(raw) != gate.pin.size or _hash(raw) != gate.pin.sha256:
+            gate.guard.stop("full-byte capture differs from verified pin")
+        return VersionSnapshot(gate.pin, raw)
+    finally:
+        source.parts.clear()

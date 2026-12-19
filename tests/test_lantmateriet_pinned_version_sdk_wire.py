@@ -8,7 +8,7 @@ from unittest.mock import patch
 from azure.storage.blob import ContainerClient
 
 from scripts.lantmateriet_pinned_read_budget import MAX_CHUNK, ReadBudgetExceeded
-from scripts.lantmateriet_pinned_version_sdk import VersionReadGate, verify_version_sdk
+from scripts.lantmateriet_pinned_version_sdk import VersionReadGate, verify_version_sdk, read_full_version_sdk
 from tests.test_lantmateriet_pinned_version_sdk import (
     SCOPE, VERSION, OTHER, PACKAGE, MANIFEST, pin, headers,
 )
@@ -20,7 +20,8 @@ class VersionWire(Wire):
     def __init__(self, gate, data):
         super().__init__()
         self.gate = gate
-        self.versions = {VERSION:data, OTHER:b"x"*len(data)}
+        alternate = OTHER if gate.pin.version_id != OTHER else VERSION
+        self.versions = {gate.pin.version_id:data, alternate:b"x"*len(data)}
         self.attempted = []
         self.forwarded = []
         self.fault = None
@@ -143,6 +144,55 @@ class ActualVersionWireTests(unittest.TestCase):
         self.assertEqual(len(w.forwarded),2)
         self.assertEqual(len(w.attempted),3)
         self.assertEqual(g.budget.reserved_range_bytes,g.pin.size)
+
+    def test_full_byte_capture_exact_and_rejects_bad_digest_or_cap(self):
+        data = b"a"*MAX_CHUNK+b"tail"
+        g,w,c = self.create(data)
+        with self.assertRaises(ReadBudgetExceeded):
+            read_full_version_sdk(c,g,max_bytes=len(data)-1)
+        self.assertEqual(w.forwarded,[])
+        result = read_full_version_sdk(c,g,max_bytes=len(data))
+        self.assertEqual(result.actual,g.pin)
+        self.assertEqual(result.raw,data)
+        g,w,c = self.create(data)
+        w.versions[VERSION] = b"x"*len(data)
+        with self.assertRaises(ReadBudgetExceeded):
+            read_full_version_sdk(c,g,max_bytes=len(data))
+
+    def test_active_reader_composes_exact_version_sdk_full_bytes(self):
+        from scripts.lantmateriet_active_version_reader import read_active_version
+        from tests.test_lantmateriet_active_version_reader import active
+        from tests.test_lantmateriet_pinned_version_custody import VersionStore, prepare
+
+        store = VersionStore()
+        a = prepare(store)
+        approved = active(store,a)
+        store.writes.clear()
+        expected = {p.name:store.versions[(p.scope,p.name,p.version_id)]
+                    for p in (a.package,a.manifest)}
+        calls = []
+        class SDKReadTransport:
+            scope = a.package.scope
+            def read_snapshot(self,name,cap):
+                return store.read_snapshot(name,cap)
+            def read_version(self,scope,name,version_id,max_bytes):
+                snapshot = expected[name]
+                self_outer.assertEqual((scope,version_id,max_bytes),
+                                       (snapshot.actual.scope,snapshot.actual.version_id,snapshot.actual.size))
+                gate = VersionReadGate(snapshot.actual)
+                wire = VersionWire(gate,snapshot.raw)
+                with ContainerClient(f"https://{scope.account}.blob.core.windows.net",
+                                     scope.container,credential=None,transport=wire) as client:
+                    result = read_full_version_sdk(client,gate,max_bytes=max_bytes)
+                calls.append((name,wire.forwarded))
+                return result
+        self_outer = self
+        result = read_active_version(SDKReadTransport(),approved)
+        self.assertEqual(result.package,expected[a.package.name].raw)
+        self.assertEqual(result.manifest,expected[a.manifest.name].raw)
+        self.assertEqual([x[0] for x in calls],[a.manifest.name,a.package.name])
+        self.assertTrue(all(len(x[1])==2 for x in calls))
+        self.assertEqual(store.writes,[])
 
 
 if __name__=="__main__":
