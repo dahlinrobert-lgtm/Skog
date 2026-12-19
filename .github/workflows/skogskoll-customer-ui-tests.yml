@@ -67,6 +67,8 @@ jobs:
         run: node --test skogskoll/tests/*.test.mjs
       - name: Run synthetic durable baseline SQLite tests (Node 22)
         run: node --test skogskoll/tests/sqlite/durable-baseline-fixture.test.mjs
+      - name: Run synthetic customer feed owner and rights tests (Node 22)
+        run: node --test skogskoll/tests/sqlite/customer-feed-serving-fixture.test.mjs
       - name: Check synthetic offline national archive normalization, census and resource limits
         run: python3 -B -m unittest discover -s tests -p 'test_national_archive_record_*.py' -v
       - name: Check offline browser fixture request boundary (no browser installation)
