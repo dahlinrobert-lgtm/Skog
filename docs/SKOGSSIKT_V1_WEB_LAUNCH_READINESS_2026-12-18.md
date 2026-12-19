@@ -59,3 +59,20 @@ Skilj delspåret säker webbläsarverifiering från produktens hela lansering. D
 | 6. Extern pilot och lanseringsbeslut | Checklista, avgränsad acceptans och ägarens uttryckliga beslut; inget automatiskt go-live. |
 
 Alla sex slutgrindar har ännu återstående bevis, även om delimplementationer och tidigare begränsade pilotprov finns. Ingen försvarbar total procent eller kalenderuppskattning förrän scope, beroenden, resurser och liveacceptans är verifierade. Grupperingen är inte en sekventiell tidsplan: skogsdata-, rättighets- eller UX-arbete kan fortsätta parallellt där befintligt mandat medger. V1 är core/forest/web-first på skogssikt.se; jakt/vilt, naturvård, trafik och separat NVR-release är inte obligatoriska v1.0-gates. Fastighetssökning önskad men separat enligt tidigare beslut. Inga nya käll- eller driftändringar.
+
+
+## 2026-12-19 – sammanfogad syntetisk kundresa (Node, ej browser)
+
+Efter mergad [#1859](https://github.com/dahlinrobert-lgtm/Skog/pull/1859) och ägarens val av nästa arbetsområde: verifiera en avgränsad kundresa med befintliga kontrakt utan ny klient, collector eller databas. [Syntetisk integrationstest](../skogskoll/tests/synthetic-customer-journey.test.mjs) använder befintlig in-memory Auth/CRUD-fixture, verkligt klient-repository, snapshot-envelope-adapter, change-feed-kontrakt och lokal geometrisk matchpreview. Syntetisk källa `synthetic:harvest-notifications`, .invalid-endpoint och fixture-only rättighetsreferens – inga verkliga käll-/kunddata och ingen verklig rättighetsklarering. Ingen browser kördes; 0/8 browserfall ändras inte.
+
+| Led i kundresan | Offlinebevis | Återstående verkligt bevis |
+|---|---|---|
+| Inloggning och bevakningsområde | Stub-login, två områden, skapa/lista/ändra/ta bort och nekad listning efter logout via verkligt repository | Browser, session restore, tvåkontos-RLS, paus/återaktivering och återhämtning i separat godkänd testmiljö |
+| Första insamling och nästa dag | Adapter med avstämda syntetiska counts, tyst första baslinje, två nära händelser och en avlägsen; partiell mellanleverans ger inget och ersätter inte avsiktligt bibehållen baslinje i fixturen | Auktoritativ planned-harvest-manifestkedja, faktisk fullständighet och beständig baslinje |
+| Rättigheter och jämförbarhet | Båda snapshoträttigheter krävs; tom/saknad/ändrad jämförelsemetadata blockerar; inga frånvarohändelser | Verkligt produkt-/lagerbeslut, serverkontroll, persisted canonical identity och oberoende datavalidering |
+| Kundflöde, karta och historik | Test-only join från event till syntetisk punkt, lokal matchpreview, stabil source-id/content-hash och tids-/snapshotproveniens; långt utanför och oförändrat objekt visas inte som matchande nya händelser | Ingen verklig feed-läsmodell, kart-/historikrendering, owner isolation eller persistent event-id är bevisad |
+| Aviseringar | Ingen avisering eller extern tjänst används | Opt-in, outbox, idempotens, retry, avregistrering och leverans före aktivering |
+
+**Observerad regression:** före ändring passerade tre av fyra nya testmetoder, men adapterproducerade envelopes med olika endpoint/query klassades som jämförbara. Befintligt `change-feed-contract` skärpt: om `comparability_key`, `endpoint` eller `query_definition` finns på någon sida krävs giltiga och identiska värden på båda. Gamla envelopes utan alla dessa fält bibehåller tidigare kontrakt; okänd historisk jämförbarhet blir inte bevisad. Lokalt 35/35 riktade Node-tester passerade efter korrigering, varav 4 nya. Hosted full UI-CI återstår. Ingen ny testdependency eller workflowändring; befintlig Node-glob fångar testet.
+
+Nästa: efter CI/merge granska vilken del av befintligt auktoritativt planned-harvest-manifest som kan mappas till envelope i helt syntetiskt/offline adapterprov, med exakta produkt-/scope-/identity-pins och rättighet HOLD. Browser/F1R och verklig tvåkontos-RLS kvarstår enligt separata godkännandegrindar. Ingen livekörning, ny åtkomst, Azure, kostnad, kundfeed eller notifiering.
