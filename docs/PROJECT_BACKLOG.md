@@ -760,3 +760,58 @@ Historisk designpost för PM-033: [ordagrant arkiverad](PM033_BACKLOG_HISTORY_20
 - **Blockerare före merge av PR #885:** månadskontrollens `add-paths` saknar `data/samrad_latest_manifest.json`. Main-manifestet pekar fortfarande på 2026-11-27-snapshoten. Korrigering och regressionstest finns i [PR #886](https://github.com/dahlinrobert-lgtm/Skog/pull/886). Efter att kodfixen granskats/mergats behöver månadskontrollen köras igen så att en PR med färskt manifest och matchande checksumma kan granskas. Mergning av #885 avvaktar detta.
 - `baseline=false` för completed-lagret betyder att föregående latest fanns och jämförelse kunde göras; det är inte ett saknat baseline. Frånvaro tolkas aldrig som borttagning, avbokning eller utförd avverkning.
 - Ingen kundvisning eller kundavisering aktiveras.
+
+
+## PM-034 – Utred migrerbarhet för data och arkitektur
+
+| Fält | Värde |
+|---|---|
+| Prioritet | P2 – portabilitet och långsiktig driftberedskap (föreslagen) |
+| Status | Planerad utredning, begärd av projektägaren 2026-12-19. Ingen migration beslutad. |
+| Mål | Bedöma hur säkert och enkelt data, historik, metadata, konfiguration och tjänstearkitektur kan flyttas mellan OneDrive, Azure, lokal dator och alternativa miljöer. |
+| Nästa steg | Läs aktuell STORAGE_INVENTORY, arkitektur, backup/restore och befintliga export-/importflöden; kartlägg beroenden, låsning till leverantörer och befintliga verifieringsbevis. |
+| Evidens | [Lagringsinventering](STORAGE_INVENTORY.md); [PM-030 och PM-033](PROJECT_BACKLOG.md); [AI_HANDOVER](AI_HANDOVER.md) |
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-034-A | Inventera migrationsförutsättningar | planned | Dokument- och kodgranskning av befintliga lösningar först; inte ny liveinventering | — | — | Dataägare, format, storlekar, historik, lagringsplatser, tjänster, identiteter och beroenden kartlagda med verifierade och okända uppgifter åtskilda. |
+| PM-034-B | Bedöm portabilitet och risker | planned | Jämför riktningar mellan OneDrive, Azure, lokal lagring och realistiska alternativ | PM-034-A | — | Matris över export/import, metadata och versionsbevaring, rättigheter, säkerhet, leverantörslåsning, kostnad, avbrottstid och rollback/restore; rekommendation med luckor. |
+| PM-034-C | Utforma migrations- och återställningsprov | planned | Återanvänd befintliga manifest, checksummor och restore-bevis; faktisk körning kräver separat beslut | PM-034-B | — | Avgränsad syntetisk testplan med byte-/ID-avstämning, ofullständighetsgrind, rollback, återstart och verifierbart beslutsunderlag. |
+
+**Avgränsning:** Utredning före lösningsval. Ingen dataflytt, radering, ny åtkomst, kostnad, produktionsändring eller ändrad retention/schemaläggning utan separat ägarbeslut. Återanvänd PM-030:s inventering och PM-033:s lagrings-/restorearbete, inte parallella driftsflöden.
+
+## PM-035 – Utred grafisk identitet med fotografiska collage och ikoner
+
+| Fält | Värde |
+|---|---|
+| Prioritet | P2 – visuell identitet för webb och framtida app (föreslagen) |
+| Status | Planerad designutredning, begärd av projektägaren 2026-12-19. Inget bild- eller designval gjort. |
+| Mål | Undersöka autentiska människotagna fotografier med kostnadsfria användningsvillkor som bas för collage, grafisk profil och inspiration till egna ikoner för Skogssikt. |
+| Nästa steg | Inventera nuvarande webb-/appdesign, designagentens PM-028-mandat och möjliga bildkällor; definiera krav på kommersiell licens och bearbetning. |
+| Evidens | [PM-021, PM-024 och PM-028](PROJECT_BACKLOG.md) |
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-035-A | Bildkällor och licenskrav | planned | Människotagna foton är önskad riktning; inga bildrättigheter är verifierade | — | — | Kandidater med källänk, fotograf, licensversion, kommersiell användning, bearbetning, kreditering, motiv-/modell- eller egendomsrättigheter och eventuella begränsningar dokumenterade. |
+| PM-035-B | Collage och ikonriktningar | planned | Återanvänd designagentens arbetssätt och webb-först-beslut | PM-035-A | — | Flera visuellt distinkta moodboards/collagekoncept och egna ikonidéer med spårbara bildkällor, färg, typografi och användning i webb/app. |
+| PM-035-C | Designrekommendation och godkännande | planned | Ingen implementation eller publicering ännu | PM-035-B | — | Alternativ jämförda för läsbarhet, tillgänglighet, skalbarhet och rättigheter; ägaren får ett beslutsunderlag och väljer separat före implementation. |
+
+**Avgränsning:** Kostnadsfri nedladdning är inte i sig kommersiell användningsrätt. Kontrollera licens per foto, särskilt collage/bearbetning och logotyp-/varumärkesbruk. Ingen kopiering av andras logotyper, inköp, publicering eller obehörig bildanvändning. Webb först, app senare enligt PM-024.
+
+## PM-036 – Spårbar disposition av externa AI-förslag
+
+| Fält | Värde |
+|---|---|
+| Prioritet | P2 – samordning och beslutshistorik (föreslagen) |
+| Status | Planerad komplettering, begärd av projektägaren 2026-12-19. Befintlig AI-granskningsinkorg och dispositionsrutin återanvänds. |
+| Mål | Dokumentera hur varje inkommet AI-förslag tas om hand och följs från mottagning till utredning, beslut, eventuell implementation och verifierat avslut. |
+| Nästa steg | Granska inkorgens befintliga statusmodell, mall, issue-disposition och dashboard; föreslå tydliga observationstillstånd och hur de länkas till åtgärdsärenden. |
+| Evidens | [AI-granskningsinkorg](ai-reviews/README.md); [Granskningsmall](ai-reviews/REVIEW_TEMPLATE.md); [Direktinlämning](ai-reviews/DIRECT_SUBMISSION.md) |
+
+| Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
+|---|---|---|---|---|---|---|
+| PM-036-A | Kartlägg befintlig dispositionsrutin | planned | Inkorgens auktoritativa Skog-issues och bevarade original finns redan; granska vad som saknas | — | — | Befintlig process, status, roller, evidenskrav och dashboardens begränsningar avstämda mot main och tidigare avslutat exempel. |
+| PM-036-B | Dokumentera förslagens livscykel | planned | Föreslagna statusar: Inkommen, Under utredning, Idé förkastad, Godkänd/planerad, Implementeras, Verifierat genomförd, Redan löst/utanför scope | PM-036-A | — | Tillåtna övergångar, motivering, reviewer, tidpunkt, revision, observation-ID, evidens, ägarbeslut och länkad PM/issue/PR dokumenterade; flera observationer kan ha olika status. |
+| PM-036-C | Bedöm dashboarduppföljning och acceptans | planned | Ingen ny datakälla eller automatisk disposition förutsätts | PM-036-B | — | Beskriv hur aktuell status och historiska utfall kan visas spårbart med befintliga auktoritativa issues och inventory; verifiera dokumentations-/testbehov och föreslå separat ändring om nödvändigt. |
+
+**Avgränsning:** Ingen ny konkurrerande granskningskö. Bevara original och beslut; rapporten är UTKAST tills oberoende granskning och ägarbeslut. Ingen automatisk godkänning, implementation, merge, stängning eller utökad behörighet. En förkastad idé ska förbli spårbar med konkret motivering; godkänd idé är inte liktydig med verifierat genomförd.
