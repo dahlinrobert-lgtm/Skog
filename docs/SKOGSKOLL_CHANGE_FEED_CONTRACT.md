@@ -116,3 +116,8 @@ Dagval ska baseras på `detected_at` (Skogskolls upptäcktsdag). Källans hände
 - Saknad/ej godkänd rättighet eller evidens stoppar kundhändelser.
 - Händelser har full proveniens och separata tidsfält.
 - Persistens, API, auth/RLS och PostGIS verifieras i separat testprojekt innan aktivering.
+
+
+## 9. Offline-kandidat för nationellt avverkningsarkiv (2026-12-19)
+
+[Adapter](../skogskoll/src/national-archive-envelope-adapter.mjs) återanvänder buildComparabilityKey utan att imitera worker-rader. Endast manifest schema 2 med exakt nationell produkt/scope, avstämda positiva counts, stabilt dubbelt ID-inventory, noll unresolved/duplicate/unexpected, transfer-limitkontroll och daterad arkivhead med SHA-256 accepteras. Den kräver matchande read-only restore_state-rapport (exakt snapshot, tidsstämpel, path, count och canonical hash) och separat granskad snapshot-specifik proveniens med exakt archive-/state-hash, run/attempt, produkt, endpoint/lager, scope samt query/schema/identity-version. Ingen default från dagens kod för historiska körningar; archive-schema är namespaced och run-ID skiljer inte omförsök från samma insamlingsrun. Rapport och proveniens är trusted inputs, fältmatchning verifierar varken signatur, payload-hash eller rättighetsunderlag; ingen ny restore-/collector-implementation. Ogiltig/saknad evidens ger envelope=null, inte noll poster. En tekniskt godkänd envelope har alltid customer_visibility=not_assessed och rights_evidence_ref=null; inte ens indata med approved kan ändra detta. Ingen record mapping, runtime, baslinjepersistens eller kundpublicering. Faktiska payloads och historisk endpoint/query/identity-proveniens återstår att avstämma via befintlig offline audit innan verklig jämförelse.
