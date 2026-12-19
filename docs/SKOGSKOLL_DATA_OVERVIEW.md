@@ -1,3 +1,7 @@
+## 2026-12-19 – Korrigerad Azure kommunpekar-evidens
+
+Historisk syntetisk [ETag probe #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48642434768) återfunnen och loggverifierad: create/retry, CAS, stale ETag-avvisning, konkurrerande write bevarad och syntetisk pekare återställd. Tre syntetiska objekt, ingen aktiv verklig kommunversion. #1836 CI 244/244 GeoPackage, Snapshot/UI success. Grupp-1 live-evidens saknas fortsatt i avgränsad census. Ny offline QA-kandidat complete=false, sju lokala mocktester, ingen Azure/rotation/kundändring. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Avverknings- och fastighetsflöden i gemensam MVP-plan
 
 [Repo-only avstämning](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md): 27-gruppers kommunrotation planerad, Boden grupp 1, Azure immutable version/CAS/komplett nationell release ej verifierad i ordinarie drift. Planerad nationell archive schedule dag 1/16; inventory #118 och faktiska [16-dec loggar](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49844495706) visar fail-closed 135117/135120 och tre olösta ID, ingen ny snapshot-PR, senaste kompletta 2-dec 133809 (privat Azure-analyskopia, servinggrind kvar). Utförd månadsserie Gräsmyr 10 km; nationell tidigare verifierad 12-dec ZIP-reserv är inte återkommande komplett nationell snapshot/aktiv Azure-kopia. PM-033-C partial. Inga nya källanrop, rättighets-/kund-/retention-/driftändringar.
