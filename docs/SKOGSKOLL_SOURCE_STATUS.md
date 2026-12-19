@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: versionsbevaring (offline)
+
+#1876 mergad, [421/421 GeoPackage CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50532600069), UI/Snapshot success. Ny skrivskyddad exact-version kandidatplan för en kommun: active/predecessor/reader/staging/release/rollback/audit/backup/recovery skyddade; ofullständig census eller unresolved activation ger HOLD. Enbart gammal explicit retired orefererad paketversion kan föreslås; alla manifest behålls. Färsk recheck av census/revision/grace/kandidatset, aldrig delete-autorisation. 130/130 riktade lokala tester (12 nya); hosted CI väntar. Trusted synthetic input, ej verklig inventory, retention, distribuerad fence eller godkänd gallringsregel. Ingen förändring av Azure, data, rättigheter, produktion eller scheman. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: signerad lokal disposition
 
 #1871 mergad, [409/409 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50530868950), UI/Snapshot success. Ny offline-only opt-in SQLite-fenced fixture med separat resolution-key, färsk full-byte target-observation, append-only signerat ACK_VERIFIED_TARGET och spärr mot försenad fake-dispatch. 118/118 lokalt, hosted CI väntar. Legacy, predecessor/absence/oklar evidens förblir HOLD. Ingen verklig remote-fencing/quiescence, ownerauth, rollback-proof ledger eller liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
