@@ -1,3 +1,7 @@
+## 2026-12-20 – Fastighetsrotationsfixture: separat retained supervisor high-water-vittne
+
+Återanvänder `HeadAnchor` i separat SQLite-fil utanför teststyrd supervisor-root; max två exakta journalprefix, anchor commit före supervisor commit, restore av en sida ger HOLD. Testbackup av båda sidor visar gränsen vid coordinated rollback (ingen dispatch). Ingen permanent lagring, Azure-resurs, credentials, retention eller delete; ingen fysiskt oberoende rollback-domän.
+
 ## 2026-12-20 – Fastighetsrotationsfixture: beständig supervisor admission/outcome
 
 Ny `supervisor.sqlite` i exklusivt ny teststyrd TemporaryDirectory, max två signerade 8192 B records, befintlig worker-subdirectory med tre SQLite stores. DELETE/FULL, lokala crash/restart-test; inga permanenta resurser, Azure, credentials, retention eller delete. Ingen fysiskt oberoende rollback-domän.
