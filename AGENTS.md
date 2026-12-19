@@ -20,6 +20,8 @@ För extern konsult: Robert godkänner specifika underlag/URL:er eller utdrag oc
 
 ## 2. Välj rätt arbetsroll och mandat
 
+- [Arbetsfördelning med/utan GitHub-integration](docs/PROJECT_MANAGER_AI_TASK_ALLOCATION.md): välj rätt uppgift utifrån faktisk åtkomst, mandat och verifierbarhet; uppgiftsmatris och exempel.
+
 - [Manuell AI-startguide och kontinuitet](docs/PROJECT_MANAGER_AI_CONTINUITY.md): beställnings-/leveransmall, reservrutin när ChatGPT är otillgängligt, separat granskning.
 - [Tillfälligt konsultmandat](docs/PROJECT_MANAGER_AI_CONSULTANT.md): ingen full ansvarstrappa för rådgivande engångsuppdrag.
 - [Ansvarstrappa](docs/PROJECT_MANAGER_AI_RESPONSIBILITY.md): stegvis kvalificering för större/återkommande mandat; ingen automatisk uppgradering.
