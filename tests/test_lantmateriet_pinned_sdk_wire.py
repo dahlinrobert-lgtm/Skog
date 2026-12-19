@@ -38,6 +38,19 @@ class BrokenBody(io.BytesIO):
         raise requests.exceptions.ChunkedEncodingError("IncompleteRead synthetic body")
 
 
+class FixtureResponse(RequestsTransportResponse):
+    """Supply the generated SDK's REST read() on the legacy response fake.
+
+    Only used to consume synthetic error bodies; successful streamed GETs
+    still exercise RequestsTransportResponse.stream_download.
+    """
+
+    def read(self):
+        raw = self.body()
+        self.internal_response.close()
+        return raw
+
+
 class Wire(HttpTransport):
     """Terminate the real SDK's HTTP pipeline; record all requests, not kwargs."""
 
@@ -80,7 +93,7 @@ class Wire(HttpTransport):
                                "Content-Length": str(len(raw))})
         result.headers.update(headers or {})
         result.raw = BrokenBody(raw) if broken else io.BytesIO(raw)
-        return RequestsTransportResponse(request, result, block_size=4096)
+        return FixtureResponse(request, result, block_size=4096)
 
     def error(self, request, status, code):
         raw = (f'<?xml version="1.0" encoding="utf-8"?><Error><Code>{code}</Code>'
@@ -260,9 +273,15 @@ class RealSdkWireTests(unittest.TestCase):
         self.assertEqual({call[3] for call in self.wire.calls}, {HOST})
 
     def test_revision_changed_before_get_prevents_activation(self):
+        old_etag = self.wire.items[MANIFEST][1]
         self.wire.before_get = lambda name: self.wire.put(name, self.wire.items[name][0])
-        with self.assertRaises(HttpResponseError):
+        with self.assertRaises(HttpResponseError) as raised:
             self.activate()
+        self.assertEqual(raised.exception.status_code, 412)
+        gets = [c for c in self.wire.calls if c[:2] == ("GET", MANIFEST)]
+        self.assertEqual(len(gets), 1)
+        self.assertEqual(gets[0][2]["if-match"], old_etag)
+        self.assertNotEqual(self.wire.items[MANIFEST][1], old_etag)
         self.assertEqual(self.wire.writes, [])
 
     def test_cap_oversize_stops_before_get(self):
