@@ -99,3 +99,24 @@ def normalize_restored_records(state: dict, report: dict) -> list[dict]:
             "source_published_at": None,
         })
     return sorted(result, key=lambda row: row["source_id"])
+
+
+def normalize_restored_receipt(state: dict, report: dict) -> dict:
+    """Bind the normalized rows to the same audited state, with no rights grant.
+
+    This is a consistency receipt from a trusted local caller, not a signature.
+    Because rows contain only ASCII IDs/hashes and null times, the producer's
+    sorted compact JSON encoding can be reproduced exactly by the Node consumer.
+    """
+    records = normalize_restored_records(state, report)
+    return {
+        "receipt_version": "national-normalization-receipt-v1",
+        "source_snapshot_id": report["source_snapshot_id"],
+        "source_captured_at_utc": report["source_captured_at_utc"],
+        "state_sha256": report["canonical_sha256"],
+        "record_count": len(records),
+        "identity_version": IDENTITY_VERSION,
+        "content_version": CONTENT_VERSION,
+        "records_sha256": canonical_hash(records),
+        "records": records,
+    }
