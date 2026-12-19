@@ -55,3 +55,23 @@ Uppdatera [AI_HANDOVER](../AI_HANDOVER.md) och relevant backlogg/MD först vid f
 ## Nästa steg
 
 Första verkliga inlämning #1823 och dokumentations-PR #1824 verifierade; Robert granskar disposition/merge och beslutar om avslut. Kontrollera efter dashboard-merge att den autentiserade rutan visar nästa faktiskt publicerade inventory med #1823 om ärendet då är öppet; verifiera även minimering och logout. Följ första körningen av den dagliga bevakningen. Direkt klientinlämning kräver separat pilotgodkännande enligt guiden.
+
+
+## Uppdaterad återstående utvecklingsplan – 2026-12-19 efter #1824/#1825
+
+Verifierat i GitHub: [#1825](https://github.com/dahlinrobert-lgtm/Skog/pull/1825) mergad `ece1e90711d9da50d849c6fff761e44ebb71ad0b`; [#1824](https://github.com/dahlinrobert-lgtm/Skog/pull/1824) mergad `46dc3265ab6b55d33cab3186839f947ed39f5007` (observerad main). Originalet och den separata dispositionen finns på main; inga rapporttexter behöver återhämtas för inkorgskontrollen. [#1823](https://github.com/dahlinrobert-lgtm/Skog/issues/1823) är fortfarande öppet och exakt titelprefix kontrollerat. Incoming innehåller en rapport utöver README; ingen öppen PR hittades med AI-REVIEW i titel (det senare är en avgränsad titelsökning, inte en fullständig filbaserad PR-inventering).
+
+| Arbetsområde | Observerad status | Återstående acceptans |
+|---|---|---|
+| Första verkliga manuella inlämningen | Verifierad registrering, original och separat disposition mergade; #1823 öppet | Robert beslutar separat om dispositionsacceptans och eventuellt avslut. Ingen automatisk stängning eller utvecklingsorder. |
+| Dashboard | Implementation mergad; [webb-JS](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50483204492), [projektledar-CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50483204392) och [kund-UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50483204436) success; [Pages på #1824-main](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50483226254) success. [Snapshot CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50483204395) pågick vid kontroll. | Nästa faktiskt insamlade och publicerade inventory som omfattar #1823 om öppet; kontrollera inventory-ID, revisions-/observationstid, komplett open_work_items och publisherns matchande readback. Ägarens autentiserade vy enligt nedan. |
+| Daglig villkorsbevakning | Första körningen 12:40 svensk tid verifierade redan känt #1823, endast README i incoming, inga åtkomstfel. Ingen ändringsnotis var motiverad då. Nu finns efter #1824 också en rapportfil på main. | Nästa ordinarie körning ska jämföra mot första observationen och bara meddela relevant ny/väsentligt ändrad post eller förändrat blockerande fel. Ingen extra automation, ingen manuell omkörning eller skrivning. |
+| Direktinlämning | Förberett kontrakt; extern klients skrivförmåga, minsta tekniska rättigheter och faktisk extern direktleverans ej verifierade | Fortsatt manuell väg. Separat ägarbeslut före eventuell syntetisk engångspilot enligt [direktvägen](DIRECT_SUBMISSION.md); ingen ny behörighet, betalning eller faktisk Mistral-aktivering nu. |
+
+### Nästa konkreta acceptans för dashboarden
+
+Senaste observerade privata [inventory #118](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50481577202) och [publisher #108](https://github.com/dahlinrobert-lgtm/skogskoll-project-manager-history/actions/runs/50481693608) föregår #1823 och mergarna. Det är inte bevis för den nya rutan. Invänta befintlig scheduled run, utan ny dispatch; om nästa snapshot inte omfattar review-issuet kontrollera insamlingens observationstid och fullständighet, inte ett antaget nollresultat.
+
+Efter verifierad publicering: Robert öppnar befintlig [projektledarsida](https://dahlinrobert-lgtm.github.io/Skog/project-manager/), loggar in normalt och jämför visad run/observation med den verifierade snapshoten. Kontrollera granskningsrutan, #1823 om öppet i snapshoten, säker issue-länk, oberoende minimera/expandera, Kontrollera nu, samt att rutan och privata data inte syns efter logout. Rapportera endast ja/nej, run-ID och eventuell sanerad feltext; inga tokens, headers eller privata rådata. Stale/partial och auth-fel testas syntetiskt, inte genom livefelprovokation.
+
+Efter acceptans övergår inkorgen till löpande förvaltning, inte en ny konkurrerande backlogg. Direktskrivning är ett valfritt senare steg, inte en blockerare för den fungerande manuella vägen. P0 PM-027:s första scheduled hourly report-artifact, jämförbar nästa lokal dag och 43 historiskt observerade adaptergap kvarstår, liksom PM-029:s faktiska cadence/polling. Befintliga säkerhets-, rättighets- och kundpubliceringsgrindar oförändrade.
