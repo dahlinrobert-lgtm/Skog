@@ -1,7 +1,8 @@
 """Offline first-root WWW-Authenticate scheme census candidate.
 
-No credentials, live factory, approval, owner custody or live CLI. Private
-factory seam must be used only with trusted synthetic I/O. Conservative
+No credentials, default live factory, approval, owner custody or live CLI.
+The synthetic wrapper accepts only trusted synthetic I/O; the shared observer
+is also used by the separately gated owner candidate. Conservative
 single-challenge subset of RFC 9110; unsupported/ambiguous inputs stay blocked.
 """
 import http.client
@@ -112,17 +113,17 @@ def _remaining(deadline):
     return deadline-now
 
 
-def _capture_synthetic(index, deadline, *, fake_factory):
-    """No Authorization or Proxy-Authorization, no direct live factory.
+def _observe(index, deadline, *, connection_factory, report):
+    """No Authorization or Proxy-Authorization, no default connection factory.
 
     http.client may parse/read ahead protocol bytes; only WWW-Authenticate
     on HTTP 401 is accessed by the application, never body/other headers.
     """
     from scripts import sentinel_reference_laser_http_status_contract as status
     if type(index) is not int or index != 0:
-        return _report("request_outside_plan")
+        return report("request_outside_plan")
     if type(deadline) not in (int,float):
-        return _report("deadline")
+        return report("deadline")
     connection = response = None
     attempts = 0
     diagnostic = None
@@ -135,7 +136,7 @@ def _capture_synthetic(index, deadline, *, fake_factory):
         context.load_default_certs(ssl.Purpose.SERVER_AUTH)
         if not context.check_hostname or context.verify_mode != ssl.CERT_REQUIRED:
             raise Stop("tls_context")
-        connection = fake_factory(HOST,443,timeout=_remaining(deadline),context=context)
+        connection = connection_factory(HOST,443,timeout=_remaining(deadline),context=context)
         connection.connect()
         connection.auto_open = 0
         connection.sock.settimeout(_remaining(deadline))
@@ -179,7 +180,12 @@ def _capture_synthetic(index, deadline, *, fake_factory):
             _remaining(deadline)
         except Stop:
             reason,diagnostic,scheme="deadline",None,"not_applicable"
-    return _report(reason,attempts,diagnostic,scheme)
+    return report(reason,attempts,diagnostic,scheme)
+
+
+def _capture_synthetic(index, deadline, *, fake_factory):
+    """Private synthetic seam; do not supply a real factory to this wrapper."""
+    return _observe(index, deadline, connection_factory=fake_factory, report=_report)
 
 
 def validate_receipt(value):
