@@ -108,6 +108,12 @@ class SyntheticAnchorService:
         self.last=0
         self.lock=Lock()
 
+    def _before_action(self,raw,now):
+        pass  # volatile fixture; durable specialization records intent
+
+    def _after_action(self,receipt,now):
+        pass
+
     def dispatch(self,raw):
         body=_open(raw,self.client,REQUEST)
         with self.lock:
@@ -117,6 +123,7 @@ class SyntheticAnchorService:
                 raise ActivationRejected("service clock, replay or capacity")
             self.last=now
             self.nonces.add(body["nonce"])
+            self._before_action(raw,now)
             with self.backend.transaction() as db:
                 current=self.backend.scan(db)
             result="CONFLICT"
@@ -131,10 +138,12 @@ class SyntheticAnchorService:
             if not _epoch(now) or not self.last<=now<body["expires"]:
                 raise ActivationRejected("service receipt expired or clock regressed")
             self.last=now
-            return _frame({"scope":self.scope,"issuer":self.audience,"audience":self.issuer,
+            receipt=_frame({"scope":self.scope,"issuer":self.audience,"audience":self.issuer,
                            "request_sha256":_hash(raw),"nonce":body["nonce"],
                            "op":body["op"],"result":result,"state":list(current),"issued":now},
                           self.key,RESPONSE)
+            self._after_action(receipt,now)
+            return receipt
 
 
 class AnchorClient:
@@ -163,6 +172,12 @@ class AnchorClient:
     def advance(self,before,after):
         self._call("CAS",before,after)
 
+    def _before_dispatch(self,raw,now):
+        pass  # volatile fixture; durable specialization records intent
+
+    def _after_receipt(self,response,observed):
+        pass
+
     def _call(self,op,before,after):
         with self.lock:
             if self.held:
@@ -185,6 +200,7 @@ class AnchorClient:
                 start=self.monotonic()
                 if type(start) is not int or start<0:
                     raise ActivationRejected("invalid monotonic time")
+                self._before_dispatch(raw,now)
                 response=self.transport(raw)
                 end=self.monotonic()
                 observed=self.clock()
@@ -201,6 +217,7 @@ class AnchorClient:
                         or receipt["result"]!=("MATCH" if after is None else "APPLIED")
                         or _state(receipt["state"])!=(before if after is None else after)):
                     raise ActivationRejected("anchor receipt not exact success")
+                self._after_receipt(response,observed)
                 self.last=observed
             except Exception as exc:
                 raise ActivationRejected("anchor HOLD: unverified outcome") from exc
