@@ -841,6 +841,35 @@ Historisk designpost för PM-033: [ordagrant arkiverad](PM033_BACKLOG_HISTORY_20
 **Avgränsning:** P0/P1, rättigheter, säkerhetsgrindar och webb-först oförändrade. Planering är inte mandat för utgifter. Inga nya API-anrop, datakällor, resursprovisionering, externa AI-uppdrag, automatiska beslut, kundpublicering eller ändring av befintlig budgetgrind utan separat ägarbeslut. Återanvänd auktoritativa befintliga mät- och godkännandeflöden; privata kostnads-/usageuppgifter får inte publiceras i publikt repo. Planeringsbedömningen i sig aktiverar inget.
 
 
+```pm-planning-v1
+{
+  "rows": [
+    {
+      "id": "PM-037",
+      "phase": "unassessed",
+      "recommended_priority": null,
+      "assessed_on": null,
+      "reason": "Resursåtgång och aktuell omprioritering ännu inte bedömda.",
+      "evidence": [],
+      "confidence": "unknown",
+      "estimates": {}
+    },
+    {
+      "id": "PM-037-A",
+      "phase": "core",
+      "recommended_priority": "P2",
+      "assessed_on": "2026-12-20",
+      "reason": "Första arbetssteget enligt ägarbegäran och backlogg; rekommendation, inte ändrat mandat.",
+      "evidence": [
+        "https://github.com/dahlinrobert-lgtm/Skog/pull/1913"
+      ],
+      "confidence": "unknown",
+      "estimates": {}
+    }
+  ]
+}
+```
+
 ## PM-038 – Dynamisk prioritering och veckovis utvecklingsplanering
 
 | Fält | Värde |
@@ -864,3 +893,32 @@ Historisk designpost för PM-033: [ordagrant arkiverad](PM033_BACKLOG_HISTORY_20
 **Fasspecifik prioritering – ägarens tillägg:** En huvuduppgift kan ha hög grundprioritet och hög aktuell prioritet för exempelvis de första 75 procenten som levererar den huvudsakliga nyttan; återstående cirka 25 procent kan vara lägre prioriterade om de är självständigt uppskjutbara och ger lägre marginalnytta i förhållande till arbetsinsats. Procenten är ett illustrativt exempel på en uppskattad arbetsfördelning, inte en automatisk 75-procentsgrind, inte en verifierad färdigställandegrad eller ett tvång att dela alla uppgifter så. En liten restfas kan kräva oproportionerligt mycket tid, varför insats och nytta bedöms separat. Definiera en säker, faktiskt verifierbar kärnleverans och avgränsa den från hela uppgiftens Definition of Done. Visa till exempel "kärnleverans verifierad – restarbete uppskjutet"; huvuduppgiften förblir delvis klar/öppen med spårbara rest-ID:n, uppskattad insats, egen prioritet, orsak, beroenden och nästa omprövning. Inget restarbete försvinner ur backloggen. Vid ändrad nytta/risk, deadline, beroende eller ny evidens kan restarbete återfå hög prioritet. En obligatorisk säkerhets-, rättighets-, integritets-, datafullständighets-, drift-, dokumentations- eller releasegrind får aldrig omklassificeras till frivilligt restarbete; om en sådan grind återstår är kärnleveransen inte verifierat frigivbar.
 
 **Avgränsning:** Dynamisk prioritering är beslutsstöd, inte arbetsorder. Överordnad P0 och befintlig ordning för drift/fullständighet/nationell täckning samt säkerhets- och rättighetsgrindar kvarstår. Grundprioriteten i backloggen ändras inte med automatik; rekommenderad aktuell prioritet och ägarens beslut hålls isär. Prioritetslås kan inte ge rättighets- eller säkerhetsundantag. Planeringsmodell kan utvecklas med syntetiska scenarier innan PM-037 är färdig, men verklig resursbaserad bedömning kräver verifierat kontrakt/evidens därifrån. Ingen ny schedule, automatisk omprioritering, start/stopp av uppgifter, arbetsfördelning, utgift, liveåtkomst, datainsamling eller kundpublicering godkänns i detta steg.
+
+```pm-planning-v1
+{
+  "rows": [
+    {
+      "id": "PM-038",
+      "phase": "unassessed",
+      "recommended_priority": null,
+      "assessed_on": null,
+      "reason": "Resursåtgång och aktuell omprioritering ännu inte bedömda.",
+      "evidence": [],
+      "confidence": "unknown",
+      "estimates": {}
+    },
+    {
+      "id": "PM-038-A",
+      "phase": "core",
+      "recommended_priority": "P1",
+      "assessed_on": "2026-12-20",
+      "reason": "Första arbetssteget enligt ägarbegäran och backlogg; rekommendation, inte ändrat mandat.",
+      "evidence": [
+        "https://github.com/dahlinrobert-lgtm/Skog/pull/1917"
+      ],
+      "confidence": "unknown",
+      "estimates": {}
+    }
+  ]
+}
+```
