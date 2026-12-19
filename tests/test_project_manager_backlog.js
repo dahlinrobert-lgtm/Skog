@@ -21,7 +21,7 @@ const source = fs.readFileSync(path.join(__dirname, "../docs/project-manager/app
 const marker = "  const render = (data, publication) => {";
 assert.equal(source.split(marker).length, 2);
 const sandbox = {document, URL};
-vm.runInNewContext(source.replace(marker, "  globalThis.testRender = renderPriorityBacklog; globalThis.testSourceEvidence = renderSourceEvidence; return;\n" + marker), sandbox);
+vm.runInNewContext(source.replace(marker, "  globalThis.testRender = renderPriorityBacklog; globalThis.testSourceEvidence = renderSourceEvidence; globalThis.testAIReviews = renderAIReviews; return;\n" + marker), sandbox);
 const render = sandbox.testRender;
 const list = document.getElementById("priority-backlog-list");
 const flatten = (node) => [node, ...node.children.flatMap(flatten)];
@@ -182,3 +182,32 @@ if (process.env.PM027_LOCAL_INVENTORY) {
   assert.ok(!eSummary.textContent.includes("ingen verifierad täckningssiffra"));
   console.log("Local actual inventory DOM replay:", eSummary.textContent);
 }
+
+const reviewList = document.getElementById("ai-review-list");
+const reviewSummary = document.getElementById("ai-review-summary");
+const reviewItem = (number, title, kind = "issue") => ({number,title,kind,state:"open",updated_at:"2026-12-19T10:00:00Z",html_url:"https://evil.example/ignored"});
+const reviewFixture = (items) => ({observed_at_utc:"2026-12-19T10:00:00Z",projects:[
+  {repository:"dahlinrobert-lgtm/Skog", status:"success", open_work_items:items},
+  {repository:"example/other", status:"success", open_work_items:[reviewItem(93,"[AI-REVIEW] wrong repo")]}
+]});
+const renderReviews = sandbox.testAIReviews;
+renderReviews(reviewFixture([reviewItem(1,"[AI-REVIEW] <img src=x onerror=alert(1)>"),reviewItem(2,"[AI-REVIEW] draft PR","pull_request"),reviewItem(3,"other [AI-REVIEW]"),reviewItem(4,"[AI-REVIEW] new")]),false,false);
+assert.ok(reviewSummary.textContent.startsWith("2 öppna"));
+assert.equal(reviewList.children.length,2);
+assert.ok(texts(reviewList.children[0]).includes("#4"));
+assert.ok(texts(reviewList).includes("<img src=x onerror=alert(1)>"));
+assert.ok(!flatten(reviewList).some(n => n.tagName === "img" || n.href === "https://evil.example/ignored"));
+assert.ok(flatten(reviewList).some(n => n.href === "https://github.com/dahlinrobert-lgtm/Skog/issues/1"));
+renderReviews(reviewFixture([]),false,true);
+assert.ok(reviewSummary.textContent.includes("0 öppna") && reviewSummary.textContent.includes("historisk snapshot"));
+for (const fixture of [reviewFixture([reviewItem(1,"[AI-REVIEW] a"),reviewItem(1,"[AI-REVIEW] b")]),reviewFixture([{title:null}]),{projects:[]},{projects:[{repository:"dahlinrobert-lgtm/Skog", status:"failed",open_work_items:[]}]}]) {
+  renderReviews(fixture,false,false);
+  assert.ok(reviewSummary.textContent.startsWith("Okänt antal"));
+  assert.ok(!flatten(reviewList).some(n => n.tagName === "a"));
+}
+renderReviews(reviewFixture([]),true,false);
+assert.ok(reviewSummary.textContent.startsWith("Okänt antal"));
+renderReviews(reviewFixture(Array.from({length:27},(_,i)=>reviewItem(i+1,"[AI-REVIEW] test"))),false,false);
+assert.ok(reviewSummary.textContent.startsWith("27 öppna"));
+assert.ok(texts(reviewList).includes("Visar 25 av 27"));
+console.log("AI review inbox render passed (scope, prefix, type, duplicate, stale/partial, safe text and link, bounded list).");

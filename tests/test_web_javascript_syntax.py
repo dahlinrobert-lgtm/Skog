@@ -144,7 +144,7 @@ def test_project_manager_disclosure_cards():
     page = CardLayout()
     page.feed(html)
     assert not page.stack
-    assert len(page.panels) == 15
+    assert len(page.panels) == 16
     assert sum("metric-panel" in p["attrs"]["class"].split() for p in page.panels) == 4
     for panel in page.panels:
         assert "open" in panel["attrs"]
@@ -154,7 +154,7 @@ def test_project_manager_disclosure_cards():
         assert page.ids[name] is None
     for name in ("metric-projects", "metric-work", "metric-failed", "metric-success",
                  "priority-backlog-summary", "priority-milestone-overview", "priority-backlog-list",
-                 "work-list", "runs-list", "scheduled-runs-list", "recovered-runs-list",
+                 "work-list", "ai-review-summary", "ai-review-list", "runs-list", "scheduled-runs-list", "recovered-runs-list",
                  "failed-runs-list", "source-registry-summary", "source-list",
                  "source-evidence-summary", "source-evidence-list", "projects-list"):
         assert page.ids[name] is not None

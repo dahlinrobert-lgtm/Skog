@@ -47,7 +47,7 @@
     const notice = byId("data-notice");
     notice.className = "notice bad";
     notice.textContent = message;
-    ["work-list", "priority-milestone-overview", "priority-backlog-list", "runs-list", "scheduled-runs-list", "recovered-runs-list", "failed-runs-list", "projects-list", "source-list", "source-evidence-list"].forEach((id) => empty(id, "Ingen verifierad live-data tillgänglig."));
+    ["work-list", "ai-review-list", "priority-milestone-overview", "priority-backlog-list", "runs-list", "scheduled-runs-list", "recovered-runs-list", "failed-runs-list", "projects-list", "source-list", "source-evidence-list"].forEach((id) => empty(id, "Ingen verifierad live-data tillgänglig."));
   };
   // Keep the snapshot contract unchanged, including old (long) task fields.
   const backlogExcerpt = (value, limit) => {
@@ -301,6 +301,35 @@
     }
   };
 
+  // Derive review intake from already-collected open issue metadata only.
+  // Never infer disposition, read report text, or query GitHub from the browser.
+  const renderAIReviews = (data, partial, stale) => {
+    const list = byId("ai-review-list");
+    const unavailable = () => {
+      setText("ai-review-summary", "Okänt antal – ingen tillräcklig verifierad ärendeobservation.");
+      empty("ai-review-list", "Kontrollera GitHub-inkorgen manuellt.");
+    };
+    const matches = data.projects.filter(p => p.repository === "dahlinrobert-lgtm/Skog");
+    if (partial || matches.length !== 1 || matches[0].status !== "success" ||
+        !Array.isArray(matches[0].open_work_items)) return unavailable();
+    const items = matches[0].open_work_items;
+    if (items.some(item => !item || !["issue", "pull_request"].includes(item.kind) ||
+        typeof item.title !== "string" || item.state !== "open" ||
+        !Number.isSafeInteger(item.number) || item.number <= 0) ||
+        new Set(items.map(item => item.number)).size !== items.length) return unavailable();
+    const reviews = items.filter(item => item.kind === "issue" && item.title.startsWith("[AI-REVIEW]"))
+      .sort((a,b) => b.number - a.number);
+    list.replaceChildren();
+    setText("ai-review-summary", reviews.length + " öppna granskningsärenden i " +
+      (stale ? "historisk snapshot" : "snapshot") + " · " + formatDate(data.observed_at_utc) +
+      ". Ärendestatus är inte attesterat granskningsresultat.");
+    if (!reviews.length) empty("ai-review-list", "Inga öppna [AI-REVIEW]-ärenden i denna snapshot.");
+    else reviews.slice(0, 25).forEach(item => renderItem(list,
+      "#" + item.number + " · " + item.title, "Uppdaterad " + formatDate(item.updated_at),
+      "Öppet ärende", "", "https://github.com/dahlinrobert-lgtm/Skog/issues/" + item.number));
+    if (reviews.length > 25) list.appendChild(make("div", "meta", "Visar 25 av " + reviews.length + " öppna ärenden."));
+  };
+
   const render = (data, publication) => {
     if (!data || data.schema_version !== 1 || !Array.isArray(data.projects) ||
         !Number.isFinite(data.expected_repositories) || !Number.isFinite(data.successful_repositories)) {
@@ -367,6 +396,7 @@
     });
     if (work.length > 25) workEl.appendChild(make("div", "meta", "Visar 25 av " + work.length + " öppna poster."));
 
+    renderAIReviews(data, partial, stale);
     renderPriorityBacklog(data.priority_backlog);
 
     const runsEl = byId("runs-list");
@@ -587,7 +617,7 @@
     showError("Ingen verifierad live-data tillgänglig.");
     for (const id of ["metric-projects", "metric-work", "metric-failed", "metric-success"])
       setText(id, "—");
-    for (const id of ["priority-backlog-summary", "source-registry-summary", "source-evidence-summary"])
+    for (const id of ["priority-backlog-summary", "source-registry-summary", "source-evidence-summary", "ai-review-summary"])
       setText(id, "Inväntar verifierad data.");
     refreshNotice.textContent = "";
   };
