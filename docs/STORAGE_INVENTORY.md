@@ -1,3 +1,7 @@
+## 2026-12-20 – Fastighetsrotationsfixture: beständig supervisor admission/outcome
+
+Ny `supervisor.sqlite` i exklusivt ny teststyrd TemporaryDirectory, max två signerade 8192 B records, befintlig worker-subdirectory med tre SQLite stores. DELETE/FULL, lokala crash/restart-test; inga permanenta resurser, Azure, credentials, retention eller delete. Ingen fysiskt oberoende rollback-domän.
+
 ## 2026-12-19 – Fastighetsrotationsfixture: direktprocessdeadline och diagnostisk cleanup
 
 Ny exklusiv teststyrd TemporaryDirectory med tre befintliga SQLite-fixture stores; MAX_FRAME shared buffer och signerad cleanup-evidens endast i minne. Actual processblock/reap, ingen ny permanent lagring, Azure-resurs, credentials, retention eller delete. Ingen persistent supervisor-journal ännu.
