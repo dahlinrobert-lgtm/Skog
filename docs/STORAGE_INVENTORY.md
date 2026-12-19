@@ -1,3 +1,7 @@
+## 2026-12-20 – Fastighetsrotation: atomisk writer key retirement (syntetisk fixture)
+
+Separat lokal explicit provisionerad SQLite-historik med signerad generation/head/key och retirement, max 256 events/2048 B per frame; ingen migration av äldre fixture eller permanent lagringsändring. 379/379 lokalt inklusive verkliga crash/race/restart. Hela provider-store rollback kan förlora retirement, därför fortsatt HOLD och ingen release/delete, live Azure, credentials eller scheman. Oberoende witness/providerdomän återstår. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-20 – Fastighetsrotationsfixture: atomisk tjänstesidig generation fencing
 
 Ny separat teststyrd SQLite provider-fixture, max 256 signerade request/receipt events (2048 B per frame), samma transaction för generation/head/replay, DELETE/FULL. Actual multiprocess/crash/restart och rollback-negativkontroll utan dispatch. Ingen permanent lagring, Azure-resurs, credentials, retention eller delete; ingen fysisk oberoende rollback-domän.
