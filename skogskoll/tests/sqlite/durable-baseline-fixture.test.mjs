@@ -6,9 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
-import { mapWorkerScanToSnapshotEnvelope } from "../src/snapshot-envelope-adapter.mjs";
+import { mapWorkerScanToSnapshotEnvelope } from "../../src/snapshot-envelope-adapter.mjs";
 import { createBaselineFixture, readBaselineFixture, commitBaselineFixture, fixtureRecordDigest }
-  from "./fixtures/durable-baseline-fixture.mjs";
+  from "../fixtures/durable-baseline-fixture.mjs";
 
 const source="synthetic:harvest-notifications";
 const metadata={product:"synthetic-harvest",endpoint:"https://fixture.invalid/never-called",
@@ -115,7 +115,7 @@ test("absence is not deletion; reappearance after gap not emitted as first_seen"
 
 test("real child process death after insert but before COMMIT recovers previous head",t=>{
   const path=fixture(t),a=commit(path,null,1),before=readBaselineFixture(path);
-  const moduleUrl=new URL("./fixtures/durable-baseline-fixture.mjs",import.meta.url).href;
+  const moduleUrl=new URL("../fixtures/durable-baseline-fixture.mjs",import.meta.url).href;
   const script="import {commitBaselineFixture} from "+JSON.stringify(moduleUrl)+
     ";const [path,raw]=process.argv.slice(1);commitBaselineFixture(path,{...JSON.parse(raw),beforeCommit:()=>process.exit(77)});";
   const p=spawnSync(process.execPath,["--input-type=module","-e",script,path,JSON.stringify({expectedHead:a.head,...input(2,after)})],
@@ -148,7 +148,7 @@ test("missing DB is not silently reinitialized; explicit creation does not repla
 
 test("two actual writer processes using same head admit only one",async t=>{
   const path=fixture(t),a=commit(path,null,1);
-  const moduleUrl=new URL("./fixtures/durable-baseline-fixture.mjs",import.meta.url).href;
+  const moduleUrl=new URL("../fixtures/durable-baseline-fixture.mjs",import.meta.url).href;
   const script="import {commitBaselineFixture} from "+JSON.stringify(moduleUrl)+
     ";const [path,raw]=process.argv.slice(1);try{const r=commitBaselineFixture(path,JSON.parse(raw));console.log(r.status)}catch(e){console.log(e.message);process.exitCode=2}";
   function run(day) {
