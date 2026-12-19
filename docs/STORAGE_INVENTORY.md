@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotationsfixture: direktprocessdeadline och diagnostisk cleanup
+
+Ny exklusiv teststyrd TemporaryDirectory med tre befintliga SQLite-fixture stores; MAX_FRAME shared buffer och signerad cleanup-evidens endast i minne. Actual processblock/reap, ingen ny permanent lagring, Azure-resurs, credentials, retention eller delete. Ingen persistent supervisor-journal ännu.
+
 ## 2026-12-19 – Fastighetsrotationsfixture: separat signerad assessment ledger
 
 GitHub Skog: `scripts/lantmateriet_remote_anchor_reconciliation.py`, `tests/test_lantmateriet_remote_anchor_reconciliation.py`. Ny teststyrd TemporaryDirectory `assessment.sqlite`, append-only bounded signed intent/original+fresh diagnostic, nonce/request replay guard; redan befintliga client/service/anchor fixture DBs öppnas read-only under avstämning. Faktiska processdödstester, inga mutationer av de tre befintliga stores och ingen release/deletion. Ingen ny permanent lagring, Azure-resurs, credentials, retention eller delete. Ingen fysiskt oberoende rollback-domän.
