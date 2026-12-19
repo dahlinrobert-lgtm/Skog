@@ -1,5 +1,7 @@
 # Direkt inlämning av AI-granskningsrapporter – förberedd väg
 
+**Uppdatering 2026-12-19:** Extern direktinlämning gäller nu endast [det isolerade granskningsrepot](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews), inte Skog. [Syntetisk PR #2](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/pull/2) är verifierad som öppen med exakt ett incoming-filnamn, ingen merge; rapportinnehåll och filhash ej oberoende verifierade. För varje separat publiceringsklarerad rapport: exakt `incoming/<review-ID>.UTKAST.md`, branch `docs/<review-id i gemener>`, en PR mot main utan merge. Robert har godkänt exakt tidigare framtagna rapport 002 för denna väg. Main-regler och Actions-avstängning observerade via ägarbilder; separat negativtest och revokeringskontroll återstår. Stegen nedan beskriver tidigare kontrakt; ersätt dess repo och filpath enligt denna uppdatering. Inget ytterligare skrivmandat eller attesterad disposition följer automatiskt.
+
 Ägarens val 2026-12-19: förbered en avgränsad GitHub-inlämning via separat PR/issue för Mistral och andra AI, men **ge ingen ny behörighet ännu**. Den första verkliga rapporten AI-REVIEW-20261219-001 levererades som Markdown i extern chatt; Robert lämnade den till huvud-AI och godkände exakt publicering. [Issue #1823](https://github.com/dahlinrobert-lgtm/Skog/issues/1823), [PR #1824](https://github.com/dahlinrobert-lgtm/Skog/pull/1824). Ingen direkt Mistral-skrivning utfördes.
 
 ## Vägar beroende på faktisk klientförmåga
