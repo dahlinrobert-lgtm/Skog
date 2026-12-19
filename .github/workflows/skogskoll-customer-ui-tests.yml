@@ -78,3 +78,6 @@ jobs:
 
       - name: Check synthetic F1R SDK package closure and review binding
         run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_sdk_package_closure_policy.py -v
+
+      - name: Check synthetic F1R OS verifier census reports (no host queries)
+        run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_os_verifier_census_policy.py -v
