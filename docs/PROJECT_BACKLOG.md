@@ -859,12 +859,31 @@ Historisk designpost för PM-033: [ordagrant arkiverad](PM033_BACKLOG_HISTORY_20
       "phase": "core",
       "recommended_priority": "P2",
       "assessed_on": "2026-12-20",
-      "reason": "Första arbetssteget enligt ägarbegäran och backlogg; rekommendation, inte ändrat mandat.",
+      "reason": "Preliminärt återstående repo-only underlag: mätkällor 5–10 min, gap 5–15, dokumentera/bedöm 10–20. P3 projektstyrning, B3 flera beroende delmål, U2 ingen nära deadline, E4 ägarbeslut + mergad kod, I2 avgränsad insats. Uppskattning, inte utfall eller kostnad.",
       "evidence": [
-        "https://github.com/dahlinrobert-lgtm/Skog/pull/1913"
+        "https://github.com/dahlinrobert-lgtm/Skog/pull/1913",
+        "https://github.com/dahlinrobert-lgtm/Skog/pull/1919"
       ],
-      "confidence": "unknown",
-      "estimates": {}
+      "confidence": "low",
+      "estimates": {
+        "ai_minutes": [
+          20,
+          45
+        ]
+      }
+    }
+  ],
+  "scorecards": [
+    {
+      "id": "PM-037-A",
+      "readiness": "reviewable",
+      "factors": {
+        "P": 3,
+        "B": 3,
+        "U": 2,
+        "E": 4,
+        "I": 2
+      }
     }
   ]
 }
@@ -912,12 +931,31 @@ Historisk designpost för PM-033: [ordagrant arkiverad](PM033_BACKLOG_HISTORY_20
       "phase": "core",
       "recommended_priority": "P1",
       "assessed_on": "2026-12-20",
-      "reason": "Första arbetssteget enligt ägarbegäran och backlogg; rekommendation, inte ändrat mandat.",
+      "reason": "Preliminärt återstående repo-only underlag: regelinventering 5–10 min, beroende/överlapparbete 10–20, dokumentera 10–25. P4 projektövergripande nytta, B3 flera beroende delmål, U2 ingen nära deadline, E4 ägarbeslut + mergad kod, I2 avgränsad insats. Uppskattning, inte utfall eller kostnad.",
       "evidence": [
-        "https://github.com/dahlinrobert-lgtm/Skog/pull/1917"
+        "https://github.com/dahlinrobert-lgtm/Skog/pull/1917",
+        "https://github.com/dahlinrobert-lgtm/Skog/pull/1919"
       ],
-      "confidence": "unknown",
-      "estimates": {}
+      "confidence": "low",
+      "estimates": {
+        "ai_minutes": [
+          25,
+          55
+        ]
+      }
+    }
+  ],
+  "scorecards": [
+    {
+      "id": "PM-038-A",
+      "readiness": "reviewable",
+      "factors": {
+        "P": 4,
+        "B": 3,
+        "U": 2,
+        "E": 4,
+        "I": 2
+      }
     }
   ]
 }
