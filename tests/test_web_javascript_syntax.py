@@ -165,7 +165,8 @@ def test_project_manager_disclosure_cards():
     assert 'aria-describedby="refresh-notice"' in html
     assert '#refresh-button[aria-busy="true"]::before' in html
     assert '@keyframes refresh-spin' in html and 'prefers-reduced-motion:reduce' in html
-    assert './app.js?v=20261219-refresh-feedback' in html
+    assert './app.js?v=20261219-isolated-review-inbox' in html
+    assert 'href="https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/pulls"' in html
 
 if __name__ == "__main__":
     test_map_layer_selection_and_legend_colors()

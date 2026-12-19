@@ -211,3 +211,27 @@ renderReviews(reviewFixture(Array.from({length:27},(_,i)=>reviewItem(i+1,"[AI-RE
 assert.ok(reviewSummary.textContent.startsWith("27 öppna"));
 assert.ok(texts(reviewList).includes("Visar 25 av 27"));
 console.log("AI review inbox render passed (scope, prefix, type, duplicate, stale/partial, safe text and link, bounded list).");
+
+const ext = (items, status="success") => ({schema_version:1,repository:"dahlinrobert-lgtm/skogssikt-ai-reviews",
+  observed_at_utc:"2026-12-19T10:00:00Z",status,items});
+const pr = {number:2,review_id:"AI-REVIEW-20261219-003-SYNTHETIC",head_sha:"a".repeat(40),
+  updated_at:"2026-12-19T10:00:00Z"};
+const combined = {...reviewFixture([reviewItem(2,"[AI-REVIEW] Skog")]),ai_review_intake:ext([pr])};
+renderReviews(combined,false,false);
+assert.ok(reviewSummary.textContent.includes("1 öppna Skog-ärenden"));
+assert.ok(reviewSummary.textContent.includes("1 öppna gransknings-PR"));
+assert.equal(reviewList.children.length,2);
+assert.ok(flatten(reviewList).some(n=>n.href==="https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/pull/2"));
+assert.ok(flatten(reviewList).some(n=>n.href==="https://github.com/dahlinrobert-lgtm/Skog/issues/2"));
+renderReviews({...reviewFixture([]),ai_review_intake:ext([pr],"partial")},false,true);
+assert.ok(reviewSummary.textContent.includes("partiell, 1 observerade PR"));
+assert.ok(reviewSummary.textContent.includes("historisk snapshot"));
+for (const intake of [undefined,ext([],"partial"),ext([pr,pr]),ext([{...pr,head_sha:"bad"}]),
+    ext([{...pr,review_id:"<img>"}]),{...ext([pr]),repository:"example/other"},{...ext([pr]),observed_at_utc:"old"}]) {
+  renderReviews({...reviewFixture([]),ai_review_intake:intake},false,false);
+  assert.ok(reviewSummary.textContent.includes("okänt antal"));
+  assert.ok(!flatten(reviewList).some(n=>n.tagName==="a"));
+}
+renderReviews({...reviewFixture([]),ai_review_intake:ext([])},false,false);
+assert.ok(reviewSummary.textContent.includes("0 öppna gransknings-PR"));
+console.log("Isolated review PRs: known, partial, malformed/stale, cross-repo link and ID isolation passed.");
