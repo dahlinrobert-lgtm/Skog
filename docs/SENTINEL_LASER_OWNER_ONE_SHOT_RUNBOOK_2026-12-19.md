@@ -688,3 +688,222 @@ Totalt 46869 kodbytes. Alla sex filer exakt lika observerad main. Tidigare ägar
 6. Sanerad JSON och exitkod endast. Exit 2 är avsiktligt även vid observerad HTTP-status; varken exit 2 eller 200 betyder att datakällan kan användas. Vid stopp: ingen upprepning eller borttagning av filer; invänta granskning. Vid utebliven status går gammal orsak inte att fastställa. Ingen rå response, lokal sökväg eller skärmdump behövs.
 
 **Godkännande som fortfarande saknas:** ägaren behöver uttryckligen godkänna en ny engångskörning av just denna kandidat på privat Windows utan arbetsgivar-VPN/proxy, högst ett statusdiagnostiskt trädhöjds-GET, sex fastpinnade GitHub-kodhämtningar, ingen rasterhämtning eller upprepning. Godkännande av implementation/merge räcker inte. Ingen körning och ingen aktiveringsinstruktion före detta beslut.
+
+
+### 2026-12-19 – First-root 401 observed; account requirement documented
+
+**Owner-reported real status-only result, 2026-12-19:** authorized first-root PowerShell transcript supplied after #1845 merge. It reports private-scope confirmation and verified inert preflight, one authorized attempt; sanitized receipt contract laser-http-status-diagnostic-v1, service tree_height/index 0, HTTP 401/client_error, reason http_status, status blocked, approval_consumed=true, request_attempts_upper_bound=1, exit 2. All evidence/authority flags false. This establishes owner-reported numeric response, not measured wire count, raw header/body, current schema, historical coverage, entitlement or authentication scheme. No second root was executed in the reported chain. No local custody/marker independently inspected. #1847 was still open at time of review; retain command as historical only. New intent laser-first-root-status-owner-20261219-v1 consumed; historical two-root intent still consumed. Do not retry, reset, delete or reuse either approval.
+
+**Important documentary resolution:** Skogsstyrelsen [Geodata att använda i eget GIS](https://www.skogsstyrelsen.se/e-tjanster-och-kartor/karttjanster/geodatatjanster/) explicitly says an account is needed for raster data in own systems and the same account is used for raster REST and WMS. [Account information and order form](https://www.skogsstyrelsen.se/e-tjanster-och-kartor/karttjanster/geodatatjanster/anvandarkonto/) (page marked updated 2026-01-19) states account use for each download or service connection, tree-height from 2018 onward accessible for all subject to account, earlier first scan restricted to authorities participating in geodatasamverkan. [REST overview](https://www.skogsstyrelsen.se/rest) describes newer tree-height product as open data and earlier first scan as restricted; [technical description dated 2026-05-13 p.2](https://skogsstyrelsen.se/globalassets/sjalvservice/karttjanster/geodatatjanster/teknisk-beskrivning/raster-tradhojd-laserdata-skog---teknisk-beskrivning.pdf#page=2) names the tested public REST root. Thus account requirement is an evidenced explanation consistent with 401, not proof of precise server authentication challenge or validity of any particular credentials. Open data is not anonymous endpoint access. No direct service request, login, account order, credentials use, supplier communication, raster download, source bytes, query/AOI, Azure, installation, evaluation or publication in this review. Do not guess credentials or scheme; owner checks whether an existing raster account is available, without sharing secrets; otherwise use official order form after owner decision, then design separately approved authenticated status/metadata-only candidate with safe secret handling, no credential logging or persistence in repo, and fixed target. Historical version availability and independent reference coverage still unverified; 0/0 labels. Existing rights, scope, F03/F04/Norrbotten/Satmosaik holds remain.
+
+
+### 2026-12-19 – First-root owner consent recorded, one-shot command
+
+PR [#1845](https://github.com/dahlinrobert-lgtm/Skog/pull/1845) verified merged at `0c83c2ab904ca6c5a91256f2cd857058b037871c`. Owner explicitly approved in conversation 2026-12-19 the distinct one-shot from private Windows without employer VPN/proxy, verified Python 3.12, six pinned GitHub code downloads, maximum one tree-height status diagnostic GET, no raster, redirect or repeat. This is approval to perform precisely that owner-run scope, not evidence of execution or automatic activation. Historical consumed two-root intent unchanged. Six exact source files independently re-read from immutable `66abcbc780759839da0d377122b8eeda390aa175` and observed main, size/hash pins 6/6 again; inert default exit 2/zero attempts; synthetic 15-minute record accepted by actual parser in temporary test custody, no dispatch/marker. Reviewed PowerShell block [in runbook](SENTINEL_LASER_OWNER_ONE_SHOT_RUNBOOK_2026-12-19.md) only: fixed registry candidates and direct interpreter pin, fixed-drive/ancestor checks, fresh separate empty custody, exact new staging, six immutable code downloads without redirect, exact byte/hash checks, inert preflight and rechecks, create-only 15-minute approval, one invocation. No actual local owner approval or marker generated by assistant, no API/FTP or source/raster request. Static review on Linux only; PowerShell not installed here, actual private Windows execution unverified, no claim of end-to-end live success. Owner must merge this docs PR, copy only newest block, execute once, return sanitized JSON/exit or STOP stage only; no retry or deletion even if preflight stops. HTTP 200 remains unvalidated; attempt upper bound not measured wire count. All authority flags false. Independent labels 0/0 and all existing scope, source-rights, F03/F04/Norrbotten/Satmosaik holds unchanged. Next: review owner-reported output, record evidence, choose subsequent offline investigation or separately approved action, never reset intent.
+
+#### Historisk engångskörning – FÖRBRUKAD, KÖR INTE
+
+**HISTORIK ENDAST. Ägaren har redan rapporterat 401 och approval_consumed=true. Kopiera eller kör inte blocket.** Det sparas oförändrat som historisk körinstruktion; aktuell status och nästa steg finns ovan. Ingen radering, återställning eller upprepning.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $PSNativeCommandUseErrorActionPreference = $false
+    $Stage = 'scope'
+    try {
+        if ((Read-Host 'Privat Windows, ingen arbetsgivar-VPN/proxy, exakt en engangskorning? Skriv JA') -cne 'JA') { throw 'stop' }
+        foreach ($Name in @('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','SSL_CERT_FILE','SSL_CERT_DIR','SSLKEYLOGFILE')) {
+            if (-not [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($Name))) { throw 'stop' }
+        }
+        function Safe-Directory([string]$Path) {
+            if ($Path -notmatch '^[A-Za-z]:\\' -or
+                [IO.Path]::GetFullPath($Path) -ine $Path -or
+                [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Path)).DriveType -ne [IO.DriveType]::Fixed) { throw 'stop' }
+            for ($i=0; $i -lt 24; $i++) {
+                $D = Get-Item -LiteralPath $Path -Force
+                if ($D -isnot [IO.DirectoryInfo] -or ([long]$D.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+                if ($null -eq $D.Parent) { return }
+                $Path = $D.Parent.FullName
+            }
+            throw 'stop'
+        }
+        function Safe-File([string]$Path, [long]$Max) {
+            $F = Get-Item -LiteralPath $Path -Force
+            if ($F -isnot [IO.FileInfo] -or $F.Length -lt 1 -or $F.Length -gt $Max -or
+                ([long]$F.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+            Safe-Directory $F.Directory.FullName
+        }
+        function Assert-Pin([string]$Path,[long]$Size,[string]$Pin) {
+            Safe-File $Path $Size
+            if ((Get-Item -LiteralPath $Path -Force).Length -ne $Size -or
+                (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ine $Pin) { throw 'stop' }
+        }
+
+        $Stage = 'python_registry'
+        $Candidates = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($Hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)) {
+            foreach ($View in @([Microsoft.Win32.RegistryView]::Registry64,[Microsoft.Win32.RegistryView]::Registry32)) {
+                $Base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($Hive,$View)
+                try {
+                    foreach ($Tag in @('3.12','3.12-32')) {
+                        $K = $Base.OpenSubKey(('SOFTWARE\Python\PythonCore\' + $Tag + '\InstallPath'),$false)
+                        if ($null -eq $K) { continue }
+                        try {
+                            $Opt = [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames
+                            $Install = $K.GetValue('', $null, $Opt)
+                            $Exe = $K.GetValue('ExecutablePath', $null, $Opt)
+                            if ($Install -isnot [string] -or $Install -notmatch '^[A-Za-z]:\\') { throw 'stop' }
+                            $Expected = [IO.Path]::Combine($Install,'python.exe')
+                            if ($null -eq $Exe) { $Exe = $Expected }
+                            if ($Exe -isnot [string] -or $Exe -ine $Expected -or
+                                [IO.Path]::GetFullPath($Exe) -ine $Exe) { throw 'stop' }
+                            [void]$Candidates.Add($Exe)
+                        } finally { $K.Dispose() }
+                    }
+                } finally { $Base.Dispose() }
+            }
+        }
+        if ($Candidates.Count -ne 1) { throw 'stop' }
+        $Py = @($Candidates)[0]
+        $PythonPin = '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+        function Assert-Python {
+            Safe-File $Py 67108864
+            if ([IO.Path]::GetFileName($Py) -ine 'python.exe' -or
+                (Get-FileHash -LiteralPath $Py -Algorithm SHA256).Hash -ine $PythonPin) { throw 'stop' }
+        }
+        Assert-Python
+        & $Py -I -S -B -c "import sys,os; assert os.name=='nt' and sys.version_info[:2]==(3,12) and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode" 2>$null
+        if ($LASTEXITCODE -ne 0) { throw 'stop' }
+
+        $Stage = 'custody'
+        $Local = $env:LOCALAPPDATA
+        Safe-Directory $Local
+        $Parent = Join-Path $Local 'Skogssikt'
+        Safe-Directory $Parent
+        $Custody = Join-Path $Parent 'LaserMetadataFirstRootStatus'
+        if (-not (Test-Path -LiteralPath $Custody)) {
+            New-Item -ItemType Directory -Path $Custody | Out-Null
+        }
+        Safe-Directory $Custody
+        function Assert-EmptyCustody {
+            Safe-Directory $Custody
+            if (@(Get-ChildItem -LiteralPath $Custody -Force).Count -ne 0) { throw 'stop' }
+        }
+        Assert-EmptyCustody
+        $Intent = 'laser-first-root-status-owner-20261219-v1'
+        $Approval = Join-Path $Custody ($Intent + '.approval.json')
+
+        $Stage = 'code_staging'
+        $Root = Join-Path $Parent ('LaserFirstRoot-code-' + [guid]::NewGuid().ToString('N'))
+        $Launcher = Join-Path $Root 'launcher'
+        $Bundle = Join-Path $Root 'bundle'
+        $Scripts = Join-Path $Bundle 'scripts'
+        foreach ($D in @($Root,$Launcher,$Bundle,$Scripts)) {
+            New-Item -ItemType Directory -Path $D | Out-Null
+            Safe-Directory $D
+        }
+        $Commit = '66abcbc780759839da0d377122b8eeda390aa175'
+        $Entry = 'sentinel_reference_laser_first_root_owner_activation.py'
+        $Candidate = 'sentinel_reference_laser_first_root_owner_candidate.py'
+        $Pins = [ordered]@{
+            'sentinel_reference_laser_first_root_owner_activation.py' = 'a4704269bebbc6c8228fe72ce1e84871bd41d626c65246ff3a122b975046520e'
+            'sentinel_reference_laser_first_root_owner_candidate.py' = 'f42b9493c7b02a471c95cc2bcb8c5a5c9691646829fde8257139f126187f57cf'
+            'sentinel_reference_laser_http_status_contract.py' = 'a69a478871499dca3dfae343887b765b9df0ec578bd15779cdf7ce32cc251d4b'
+            'sentinel_reference_laser_http_status_probe_candidate.py' = 'fa8fcb47106472d655c51f6db44e0c5322e75f4ad8d17e00c63b7a1cd0ca85c8'
+            'sentinel_reference_laser_https_transport.py' = 'fe5e7854fc6660cd06dd6948c009187558eec761c99c6770b493f01f0bc054e9'
+            'sentinel_reference_laser_service_metadata.py' = 'c40a74e5941b2dc39ff97909e9a9fca56720d6787249c0286355efba640d4080'
+        }
+        $Sizes = @(14964,10611,2868,4521,7513,6392)
+        $Paths = [ordered]@{}
+        $i = 0
+        foreach ($Name in $Pins.Keys) {
+            $Dir = $Scripts
+            if ($Name -ceq $Entry) { $Dir = $Launcher }
+            $Dest = Join-Path $Dir $Name
+            $Paths[$Name] = $Dest
+            Invoke-WebRequest -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -Uri ('https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/' + $Commit + '/scripts/' + $Name) -OutFile $Dest
+            Assert-Pin $Dest $Sizes[$i] $Pins[$Name]
+            $i++
+        }
+        function Assert-Bundle {
+            foreach ($D in @($Root,$Launcher,$Bundle,$Scripts)) { Safe-Directory $D }
+            if (@(Get-ChildItem -LiteralPath $Root -Force).Count -ne 2 -or
+                @(Get-ChildItem -LiteralPath $Launcher -Force).Count -ne 1 -or
+                @(Get-ChildItem -LiteralPath $Bundle -Force).Count -ne 1 -or
+                @(Get-ChildItem -LiteralPath $Scripts -Force).Count -ne 5) { throw 'stop' }
+            $j = 0
+            foreach ($Name in $Pins.Keys) {
+                Assert-Pin $Paths[$Name] $Sizes[$j] $Pins[$Name]
+                $j++
+            }
+        }
+
+        $Stage = 'inert_preflight'
+        Assert-Python
+        Assert-Bundle
+        $Script = $Paths[$Entry]
+        $Preflight = & $Py -I -S -B $Script 2>$null
+        $Exit = $LASTEXITCODE
+        $Check = $Preflight | ConvertFrom-Json
+        $Flags = @('actual_historical_coverage_verified','actual_reference_verified','model_evaluation_authorized','live_execution_authorized','root_schema_observed')
+        if ($Exit -ne 2 -or $Check.status -cne 'blocked' -or $Check.reason -cne 'confirmation_required' -or
+            $Check.request_attempts_upper_bound -ne 0 -or $Check.approval_consumed -isnot [bool] -or
+            $Check.approval_consumed -ne $false -or $null -ne $Check.diagnostic) { throw 'stop' }
+        foreach ($Flag in $Flags) { if ($Check.$Flag -isnot [bool] -or $Check.$Flag -ne $false) { throw 'stop' } }
+
+        $Stage = 'approval_create_once'
+        Assert-Python
+        Assert-Bundle
+        Assert-EmptyCustody
+        $Deps = [ordered]@{}
+        foreach ($Name in $Pins.Keys) {
+            if ($Name -cne $Entry -and $Name -cne $Candidate) { $Deps[$Name] = $Pins[$Name] }
+        }
+        $Now = [DateTime]::UtcNow
+        $Format = "yyyy-MM-dd'T'HH:mm:ss'Z'"
+        $Culture = [Globalization.CultureInfo]::InvariantCulture
+        $Record = [ordered]@{
+            intent = $Intent
+            owner_confirmed = $true
+            private_windows_no_employer_vpn_proxy = $true
+            no_retry_no_raster = $true
+            launcher_sha256 = $Pins[$Entry]
+            candidate_record = [ordered]@{
+                intent = $Intent
+                owner_confirmed = $true
+                scope = [ordered]@{
+                    role = 'tree_height'; index = 0; method = 'GET'
+                    url = 'https://geodata.skogsstyrelsen.se/arcgis/rest/services/Publikt/Tradh%C3%B6jd_3_2/ImageServer?f=json'
+                    max_attempts = 1; status_only = $true
+                }
+                candidate_sha256 = $Pins[$Candidate]
+                interpreter_sha256 = $PythonPin
+                dependency_sha256 = $Deps
+                issued_utc = $Now.ToString($Format,$Culture)
+                expires_utc = $Now.AddMinutes(15).ToString($Format,$Culture)
+            }
+        }
+        $Bytes = [Text.UTF8Encoding]::new($false).GetBytes(($Record | ConvertTo-Json -Depth 6 -Compress))
+        if ($Bytes.Length -lt 1 -or $Bytes.Length -gt 4096) { throw 'stop' }
+        $Stream = [IO.File]::Open($Approval,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try { $Stream.Write($Bytes,0,$Bytes.Length); $Stream.Flush($true) } finally { $Stream.Dispose() }
+        Safe-File $Approval 4096
+        $ApprovalHash = (Get-FileHash -LiteralPath $Approval -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        $Stage = 'one_shot'
+        Write-Host 'Code and inert preflight verified. Starting one authorized status-only attempt; no retry.'
+        $Result = & $Py -I -S -B $Script '--confirm-owner-one-shot-first-root-status-only' $Pins[$Entry] $ApprovalHash 2>$null
+        $Exit = $LASTEXITCODE
+        # The pinned launcher returns bounded, sanitized JSON; exit 2 is expected.
+        if ($Exit -ne 2) { throw 'stop' }
+        $Parsed = $Result | ConvertFrom-Json
+        if ($Parsed.status -cne 'blocked' -or $Parsed.request_attempts_upper_bound -notin @(0,1) -or
+            $Parsed.approval_consumed -isnot [bool]) { throw 'stop' }
+        foreach ($Flag in $Flags) { if ($Parsed.$Flag -isnot [bool] -or $Parsed.$Flag -ne $false) { throw 'stop' } }
+        $Result
+        Write-Host ('Probe exit code: ' + $Exit)
+    } catch {
+        Write-Host ('STOP at stage: ' + $Stage + '; do not retry or remove files.')
+    }
+}
+```
