@@ -124,6 +124,8 @@ on:
       - 'tests/test_sentinel_reference_laser_archive_capacity_owner_candidate.py'
       - 'scripts/sentinel_reference_laser_archive_owner_capacity_receipt.py'
       - 'tests/test_sentinel_reference_laser_archive_owner_capacity_receipt.py'
+      - 'scripts/sentinel_reference_laser_ftps_directory_discovery.py'
+      - 'tests/test_sentinel_reference_laser_ftps_directory_discovery.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
@@ -166,7 +168,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 816, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 833, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
   laser-windows-synthetic:
     runs-on: windows-latest
     timeout-minutes: 5
@@ -239,3 +241,5 @@ jobs:
         run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_archive_capacity_owner_candidate.py'); assert suite.countTestCases() == 30; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
       - name: Offline owner-reported capacity receipt screening
         run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_archive_owner_capacity_receipt.py'); assert suite.countTestCases() == 23; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - name: Offline initial-directory discovery and separate documentary review
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_ftps_directory_discovery.py'); assert suite.countTestCases() == 17; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
