@@ -14,3 +14,6 @@ sentinel_reference_laser_first_root_challenge_rehearsal.py text eol=lf
 sentinel_reference_laser_first_root_challenge_activation.py text eol=lf
 sentinel_reference_laser_windows_console_rehearsal.py text eol=lf
 sentinel_reference_laser_windows_console_owner_candidate.py text eol=lf
+sentinel_reference_laser_console_metadata_owner_candidate.py text eol=lf
+sentinel_reference_laser_console_metadata_rehearsal.py text eol=lf
+sentinel_reference_laser_console_preflight_contract.py text eol=lf

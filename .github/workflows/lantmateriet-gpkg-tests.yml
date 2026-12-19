@@ -3,6 +3,12 @@ name: Lantmäteriet GeoPackage validation tests
 on:
   pull_request:
     paths:
+      - "scripts/national_archive_record_topology.py"
+      - "scripts/national_archive_record_census.py"
+      - "scripts/national_archive_record_normalizer.py"
+      - "scripts/monitor_national.py"
+      - "tests/test_national_archive_topology.py"
+      - "tests/test_national_archive_record_normalizer.py"
       - "scripts/validate_lantmateriet_fastighetsindelning_gpkg.py"
       - "scripts/audit_lantmateriet_fastighetsindelning_geometry.py"
       - "scripts/audit_lantmateriet_cross_package.py"
@@ -103,6 +109,13 @@ on:
     branches: [main]
     paths:
       - "tests/test_lantmateriet_stac_item_inventory.py"
+      - "scripts/national_archive_record_topology.py"
+      - "scripts/national_archive_record_census.py"
+      - "scripts/national_archive_record_normalizer.py"
+      - "scripts/monitor_national.py"
+      - "tests/test_national_archive_topology.py"
+      - "tests/test_national_archive_record_normalizer.py"
+      - "requirements-lantmateriet-qa.txt"
 
 jobs:
   test:
@@ -114,6 +127,8 @@ jobs:
           python-version: "3.12"
       - name: Install pinned geometry QA dependencies
         run: python -m pip install -r requirements-lantmateriet-qa.txt
+      - name: Run synthetic national archive planar topology contract and pinned GEOS tests
+        run: python -B -m unittest discover -s tests -p test_national_archive_topology.py -v
       - name: Install Azure Blob SDK for adapter contract tests
         run: python -m pip install -r requirements-lantmateriet-azure.txt
       - name: Run synthetic GeoPackage validator and geometry QA tests
