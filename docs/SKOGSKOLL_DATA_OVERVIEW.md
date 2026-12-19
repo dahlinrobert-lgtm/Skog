@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: streaming/läsbudget
+
+#1846 mergad, [300/300 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50508193244), UI/Snapshot success. Ny offline-only läsbudget med 1 MiB range SHA-streaming, request/reserved-byte/range-retry-grind; 25/25 lokala core+budget, syntetiska 74 293 248 bytes via 72 anrop och Python peak 1 049 825 bytes. Fyra nya faktisk SDK-budgettester väntar CI. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: faktisk SDK-wire-rehearsal
 
 #1844 mergad, [290/290 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50507261360), UI/Snapshot success. Ny nätverksfri faktisk SDK-wire-suite (10 tester väntar CI); källkod på 12.31.1 visar intern GET-body retry-loop utöver pipeline options. Lokalt 16/16 core, compile/YAML OK. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
