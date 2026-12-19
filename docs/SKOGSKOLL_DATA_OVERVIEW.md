@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: skrivskyddad reconciliation
+
+#1868 mergad, [397/397 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50530104377), UI/Snapshot success. Ny offline-only skrivskyddad observation av PENDING/UNKNOWN med reautentiserad originalrequest, exakt ledger-reservation, två pointer-observationer samt full-byte verifiering av pinnad målversion. 106/106 lokalt, hosted CI väntar. Observation bevisar varken kausal commit/noncommit eller ger release; HOLD kvar. Nästa separat signerad disposition och quiescence/fencing. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: signerad engångsaktivering
 
 #1866 mergad, [385/385 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50529217436), UI/Snapshot success. Ny offline-only Ed25519-signerad exakt custody-intent och lokal beständig engångsreservation före första storage-read; pending/UNKNOWN spärrar nästa leverans för samma kommun/scope. 94/94 lokalt inklusive verkliga lokala processavbrott; hosted CI väntar. Ingen verklig ägarauth, rollback-proof ledger, liveaktivering eller retention. Nästa read-only reconciliation. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).

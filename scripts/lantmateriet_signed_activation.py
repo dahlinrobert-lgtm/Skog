@@ -104,6 +104,14 @@ def provision(path, *, ledger_id, trusted_key):
             db.execute("INSERT INTO authority VALUES (?,?)",(ledger_id,fingerprint))
 
 
+def _validate_ledger(db, ledger_id, fingerprint):
+    rows = db.execute("SELECT name,type,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'").fetchall()
+    if {r[0]:(r[1],r[2]) for r in rows} != {k:("table",v) for k,v in _SCHEMA.items()}:
+        raise ApprovalDenied("unexpected ledger schema")
+    if db.execute("SELECT id,fingerprint FROM authority").fetchall() != [(ledger_id,fingerprint)]:
+        raise ApprovalDenied("ledger authority mismatch")
+
+
 @contextmanager
 def _transaction(path, ledger_id, trusted_key):
     fingerprint = _authority(ledger_id,trusted_key)
@@ -115,11 +123,7 @@ def _transaction(path, ledger_id, trusted_key):
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("BEGIN IMMEDIATE")
         try:
-            rows = db.execute("SELECT name,type,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'").fetchall()
-            if {r[0]:(r[1],r[2]) for r in rows} != {k:("table",v) for k,v in _SCHEMA.items()}:
-                raise ApprovalDenied("unexpected ledger schema")
-            if db.execute("SELECT id,fingerprint FROM authority").fetchall() != [(ledger_id,fingerprint)]:
-                raise ApprovalDenied("ledger authority mismatch")
+            _validate_ledger(db,ledger_id,fingerprint)
             yield db
             db.execute("COMMIT")
         except BaseException:
@@ -128,13 +132,19 @@ def _transaction(path, ledger_id, trusted_key):
             raise
 
 
-def _reserve(path, request, trusted_key, clock, message, signature):
+def _reservation_identity(request, message, signature):
     a = request.custody
     p = a.activation
     municipality = _hash(_canonical({"scope":asdict(a.package.scope),"code":p.municipality_code}))
     target = _hash(_canonical({"municipality":municipality,"delivery":p.delivery_id}))
     intent = _hash(_canonical(asdict(a)))
     pointer = _hash(_canonical(_pointer_payload(p,_version_pointer_fields(a))))
+    return (request.nonce,intent,target,municipality,pointer,_hash(message),_hash(signature))
+
+
+def _reserve(path, request, trusted_key, clock, message, signature):
+    identity = _reservation_identity(request,message,signature)
+    municipality = identity[3]
     try:
         with _transaction(path,request.ledger_id,trusted_key) as db:
             now = _now(request,clock)
@@ -143,7 +153,7 @@ def _reserve(path, request, trusted_key, clock, message, signature):
                           (municipality,)).fetchone():
                 raise ApprovalDenied("municipality has unresolved activation")
             db.execute("INSERT INTO reservation VALUES (?,?,?,?,?,?,?,?)",
-                       (request.nonce,intent,target,municipality,pointer,_hash(message),_hash(signature),now))
+                       (*identity,now))
     except sqlite3.IntegrityError as exc:
         raise ApprovalDenied("approval already consumed or ledger rejected") from exc
     except sqlite3.Error as exc:
@@ -180,13 +190,8 @@ class _TimeCheckedTransport:
         return self._transport.write_pointer_once(name,raw,expected_etag=expected_etag)
 
 
-def activate_signed_once(transport, request, signature, *, path, ledger_id, trusted_key, clock):
-    """Authenticate exact intent, durably consume, then invoke existing CAS.
-
-    Reservation commits before *any* storage read. A crash or uncertain write
-    remains unresolved and blocks other deliveries for that municipality.
-    No retry/rebase; a new approval cannot override a pending/unknown outcome.
-    """
+def _authenticate_request(transport, request, signature, ledger_id, trusted_key):
+    """Authenticate exact historical intent; caller determines time semantics."""
     _authority(ledger_id,trusted_key)
     message = request_bytes(transport,request)
     if request.ledger_id != ledger_id or type(signature) is not bytes or len(signature) != 64:
@@ -195,6 +200,17 @@ def activate_signed_once(transport, request, signature, *, path, ledger_id, trus
         Ed25519PublicKey.from_public_bytes(trusted_key).verify(signature,message)
     except InvalidSignature as exc:
         raise ApprovalDenied("approval authentication failed") from exc
+    return message
+
+
+def activate_signed_once(transport, request, signature, *, path, ledger_id, trusted_key, clock):
+    """Authenticate exact intent, durably consume, then invoke existing CAS.
+
+    Reservation commits before *any* storage read. A crash or uncertain write
+    remains unresolved and blocks other deliveries for that municipality.
+    No retry/rebase; a new approval cannot override a pending/unknown outcome.
+    """
+    message = _authenticate_request(transport,request,signature,ledger_id,trusted_key)
     _now(request,clock)
     _reserve(path,request,trusted_key,clock,message,signature)
     try:
