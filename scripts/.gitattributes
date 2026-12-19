@@ -17,3 +17,7 @@ sentinel_reference_laser_windows_console_owner_candidate.py text eol=lf
 sentinel_reference_laser_console_metadata_owner_candidate.py text eol=lf
 sentinel_reference_laser_console_metadata_rehearsal.py text eol=lf
 sentinel_reference_laser_console_preflight_contract.py text eol=lf
+sentinel_reference_laser_archive_capacity_owner_candidate.py text eol=lf
+sentinel_reference_laser_archive_capacity_readonly_rehearsal.py text eol=lf
+sentinel_reference_laser_private_archive_contract.py text eol=lf
+sentinel_reference_laser_ftps_inventory_contract.py text eol=lf
