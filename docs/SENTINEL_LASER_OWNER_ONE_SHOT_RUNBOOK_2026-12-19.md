@@ -146,3 +146,85 @@ Kopiera hela följande PowerShell-block **en gång** efter att dokumentations-PR
 Klistra in enbart slutlig sanerad JSON och Probe exit code, eller den fasta STOP-raden. Ingen rå servicebody, privat sökväg, godkännandefil, rå traceback, credential eller screenshot. Exit 0 betyder två observerade root-scheman, inte faktisk historisk täckning. Exit 2, STOP eller oväntad output: avbryt och återrapportera; kör inte igen, ta inte bort godkännandefil eller förbrukad markör. Request_attempts_upper_bound är ett konservativt övre tak för arbetardispatch, inte verifierat antal wire-requests.
 
 Nästa: bedöm det sanerade utfallet, dokumentera observationerna och utred historiska datum/versionsmöjligheter separat. Inga raster/tile/AOI/query, faktisk urvals- eller modellutvärdering, Azure, native/XML, installation eller kundpublicering godkända. Befintliga 5+5, 2022–2025, 60/360, source-rights/custody/F03/F04/Norrbotten/Satmosaik-grindar oförändrade.
+
+
+## STOP history — Python preflight, owner report 2026-12-19
+
+[#1812](https://github.com/dahlinrobert-lgtm/Skog/pull/1812) merged at 1ca327914ab20e46f858deb2c08e34153ff88252; [UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50479534236) success. Owner reports JA followed by `STOP at stage: python; do not retry or remove files.` The stage is before custody/code staging, approval creation and live dispatch; transcript indicates no attempted supplier GET or GitHub code download by this block, not independent machine-state proof. Exact launcher resolution/exit/assertion failure unknown because errors are suppressed. Do not retry activation, remove files or infer source availability. Separate local read-only Python diagnosis only. It queries launcher installed-version listing, never requests installation or a missing version, and invokes a unique existing local executable directly only if it passes local path checks. No Python packages, network, code download, approval or consumed marker use. Output only counts/booleans/exit code, no paths. The PowerShell block was reviewed but not executed or parsed here. If ambiguous, stop and return result; no fallback.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $PSNativeCommandUseErrorActionPreference = $false
+    $R = [ordered]@{
+        status = 'blocked'
+        stage = 'launcher'
+        launcher_count = 0
+        default_source_string = $false
+        launcher_local_safe = $false
+        list_exit = $null
+        python312_candidates = 0
+        interpreter_local_safe = $false
+        probe_exit = $null
+        flags = $null
+    }
+    function Safe-Exe([string]$Path) {
+        if ($Path -notmatch '^[A-Za-z]:\\' -or
+            [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Path)).DriveType -ne [IO.DriveType]::Fixed) { throw 'stop' }
+        $F = Get-Item -LiteralPath $Path -Force
+        if ($F -isnot [IO.FileInfo] -or $F.Length -lt 1 -or
+            ([long]$F.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+        $Path = $F.Directory.FullName
+        for ($i = 0; $i -lt 24; $i++) {
+            $D = Get-Item -LiteralPath $Path -Force
+            if ($D -isnot [IO.DirectoryInfo] -or
+                ([long]$D.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+            if ($null -eq $D.Parent) { return }
+            $Path = $D.Parent.FullName
+        }
+        throw 'stop'
+    }
+    try {
+        $Apps = @(Get-Command py.exe -CommandType Application -All -ErrorAction SilentlyContinue)
+        $R.launcher_count = $Apps.Count
+        $Default = Get-Command py.exe -CommandType Application -ErrorAction SilentlyContinue
+        $R.default_source_string = ($null -ne $Default -and $Default.Source -is [string])
+        if ($Apps.Count -ne 1 -or -not $R.default_source_string) { throw 'stop' }
+        $Launcher = $Apps[0].Source
+        Safe-Exe $Launcher
+        $R.launcher_local_safe = $true
+        $R.stage = 'installed_versions'
+        $Listing = @(& $Launcher -0p 2>$null)
+        $R.list_exit = $LASTEXITCODE
+        if ($R.list_exit -ne 0) { throw 'stop' }
+        $Found = @()
+        foreach ($Line in $Listing) {
+            if ($Line -match '^\s*-(?:V:(?:PythonCore/)?)?3\.12(?:-64|-32)?\s+(?:\*\s+)?(?<exe>[A-Za-z]:\\.+?\.exe)\s*$') {
+                $Found += $Matches['exe']
+            }
+        }
+        $R.python312_candidates = $Found.Count
+        if ($Found.Count -ne 1) { throw 'stop' }
+        $R.stage = 'interpreter'
+        $Interpreter = $Found[0]
+        Safe-Exe $Interpreter
+        $R.interpreter_local_safe = $true
+        $R.stage = 'flags'
+        $Probe = & $Interpreter -I -S -B -c "import json,sys,os; print(json.dumps(dict(os_windows=os.name=='nt',version_312=sys.version_info[:2]==(3,12),isolated=bool(sys.flags.isolated),no_site=bool(sys.flags.no_site),dont_write_bytecode=bool(sys.dont_write_bytecode))))" 2>$null
+        $R.probe_exit = $LASTEXITCODE
+        if ($R.probe_exit -ne 0) { throw 'stop' }
+        $Check = $Probe | ConvertFrom-Json
+        $R.flags = [ordered]@{
+            os_windows = ($Check.os_windows -eq $true)
+            version_312 = ($Check.version_312 -eq $true)
+            isolated = ($Check.isolated -eq $true)
+            no_site = ($Check.no_site -eq $true)
+            dont_write_bytecode = ($Check.dont_write_bytecode -eq $true)
+        }
+        $R.status = 'python_diagnostic_complete'
+    } catch { }
+    $R | ConvertTo-Json -Depth 4 -Compress
+}
+```
+
+Return only the JSON line. After diagnosis, review correction and ask separately before any further attempt at live metadata. Prior run remains stopped, not replayed. No source coverage/reference or evaluation inferred.
