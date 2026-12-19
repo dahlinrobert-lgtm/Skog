@@ -4,7 +4,7 @@ Detta är den gemensamma ingången för AI-utvecklare och AI-konsulter i **dahli
 
 ## 1. Börja varje nytt uppdrag med aktuell projektstatus
 
-GitHub `main` är auktoritativt. Kontrollera aktuell commit-SHA, relevanta öppna PR och eventuell parallell utveckling. Läs senaste relevanta innehåll i huvudkällorna:
+GitHub `main` är auktoritativt. [Projektöversikten](docs/PROJECT_STATUS.md) visar var ansvar, arbetsfokus och evidens hittas; den ersätter inte obligatorisk läsning. Kontrollera aktuell commit-SHA, relevanta öppna PR och eventuell parallell utveckling. Läs senaste relevanta innehåll i huvudkällorna:
 
 - [AI_HANDOVER.md – senaste överlämning och nästa steg](docs/AI_HANDOVER.md)
 - [SKOGSKOLL_SOURCE_STATUS.md – källstatus](docs/SKOGSKOLL_SOURCE_STATUS.md)
