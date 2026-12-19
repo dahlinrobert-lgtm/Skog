@@ -47,6 +47,13 @@ def read_active_version(transport: ReadTransport, pin: ActiveReadPin) -> Verifie
     approved retained bytes; a subsequent read with stale pins fails instead
     of silently rebasing. This does not guarantee future retention.
     """
+    adapter = _observe_active_pointer(transport, pin)
+    package, manifest = _read_approved_delivery(adapter, pin.approval)
+    return VerifiedActiveSnapshot(pin, package, manifest)
+
+
+def _observe_active_pointer(transport, pin):
+    """Shared exact observation, before any delivery-body reads."""
     if (type(pin) is not ActiveReadPin or not _match(_SHA, pin.pointer_sha256)
             or not _match(_ETAG, pin.pointer_etag)):
         raise ActivationRejected("invalid independent pointer pin")
@@ -60,10 +67,7 @@ def read_active_version(transport: ReadTransport, pin: ActiveReadPin) -> Verifie
     observed = _require(adapter, adapter.pointer, MAX_POINTER)
     if observed.etag != pin.pointer_etag or observed.raw != expected:
         raise ActivationRejected("active pointer differs from independent pin")
-    package, manifest = _read_approved_delivery(adapter, a)
-    # Reuse the version adapter's complete byte + identity checks; no partial
-    # result is released, even if the package disappears before its read.
-    return VerifiedActiveSnapshot(pin, package, manifest)
+    return adapter
 
 
 def _read_approved_delivery(adapter, a):
