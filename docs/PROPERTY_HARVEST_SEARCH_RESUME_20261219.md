@@ -60,3 +60,8 @@ Första privata P0-kandidat: **Boden, en uttryckligt vald fastighet**, egna geom
 ## 2026-12-19 – #1829 verifierad och exakt Boden-inputplan
 
 [Inputplan](PROPERTY_BODEN_P0_INPUT_PLAN_20261219.md) binder tre tidigare dokumenterade ZIP-kandidater, kontroll av ägarens nuvarande fysiskt lokala tillgång och separat ändamåls-/readinessbeslut före bytevalidering. #1829 PR-CI: geometri 230/230 inklusive alla åtta harvest-overview-tester, snapshot och UI success. Main UI success, main snapshot pågick vid kontroll; ingen ny main-geometrikörning på merge-SHA. Utförd GPKG-medlem 7546355712 B (>6 GiB arbetsbudget) + 2 GiB reserv överstiger 8 GiB kvot; ingen full utpackning i planerad domän. Rekommenderar etappvis egen/planerad först efter grindar, utförd avvaktar verifierad separat resurs/custodylösning; ingen omdefinition av P0, inga nya kvoter. F03 #277 merged, OPEN/3/8, P0/P1 NO-GO. Nästa: ägarstatus (endast lokal/moln/okänt, original kvar och privat ändamål), sedan resurs-/målmiljöbeslut, ingen ny hämtning eller faktisk datakörning.
+
+
+## 2026-12-19 – #1831 verifierad och ägarvalt stagingalternativ
+
+Ägaren valde separat privat temporär staging och oförändrad 8 GiB work; lokal tillgång osäker. [Inputplan §5](PROPERTY_BODEN_P0_INPUT_PLAN_20261219.md) föreslår 16 GiB staging inkl 2 GiB reserv (inte quota-/kostnadsgodkännande), endast exakt GPKG-medlem på staging. 7/7 lokala arithmetic-only regressioner, CI återstår, inga realdata eller runtime-auktorisationer. Nästa fastställ faktiskt tillgängliga privata kandidater och verifierbar målmiljö/ändamål/custody; fortsatt P0/P1 NO-GO.
