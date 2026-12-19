@@ -14,7 +14,7 @@ MAX_LINE_BYTES = 512
 FACTS = {"type", "size", "modify"}
 
 
-def _parse_wire(raw):
+def _wire_entries(raw):
     if type(raw) is not bytes or not 0 < len(raw) <= inventory.MAX_FIXTURE_BYTES:
         raise inventory.Stop("wire_byte_budget")
     if not raw.endswith(b"\r\n"):
@@ -44,7 +44,11 @@ def _parse_wire(raw):
                 raise inventory.Stop("wire_duplicate_fact")
             facts[key] = value.lower() if key == "type" else value
         entries.append({"name": name, "facts": facts})
-    return inventory._census({"fixture_complete": True, "entries": entries})
+    return entries
+
+
+def _parse_wire(raw):
+    return inventory._census({"fixture_complete": True, "entries": _wire_entries(raw)})
 
 
 def rehearse_wire_transcript(transcript):

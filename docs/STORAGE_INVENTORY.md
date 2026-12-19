@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotationsfixture: separat lokal head-witness
+
+GitHub Skog: `scripts/lantmateriet_reader_head_witness.py`, `tests/test_lantmateriet_reader_head_witness.py`, explicit opt-in reader-journal high-water. Lokal teststyrd TemporaryDirectory: separat `head.sqlite` (DELETE rollback-journal vid transaktion) med canonical registry identity och PREPARE/CONFIRM head SHA/revision; `reader.sqlite` och `activation.sqlite` oförändrade separata fixture-roller. Testkopior används endast för backup/restore-negativtest och rensas av TemporaryDirectory. Ingen ny permanent lagring, credentials eller Azure-lifecycle; inte en produktionsmässigt oberoende rollback-proof storage domain.
+
 ## 2026-12-19 – Fastighetsrotationsfixture: signerad orphan-disposition
 
 GitHub Skog: `scripts/lantmateriet_reader_orphan_resolution.py`, `tests/test_lantmateriet_reader_orphan_resolution.py`, opt-in utökning av befintlig temporär reader-journal. ORPHAN_ACK sparar endast syntetiska canonical intent/signatur/observationstid och exact reader-pins i samma temporära SQLite-testkatalog som #1889; ingen ny permanent lagringsplats, ny credential eller Azure-lifecycle. Fixture child-marker är 32 bytes temporärt delat processminne; ingen faktisk paketbyte-IPC eller fysisk gallring.
@@ -334,6 +338,7 @@ Detta dokument är den centrala manuella katalogen. Följande automatisering kan
 
 | Datum | Ändring | Underlag |
 |---|---|---|
+| 2026-12-19 | Dokumenterat separat temporär SQLite head-witness och syntetiska backup/restore-kopior; ingen ny permanent lagring. | Separat property high-water witness PR; lokala tester 187/187 |
 | 2026-12-19 | Dokumenterat opt-in syntetisk signerad orphan-disposition i befintlig temporär reader-journal; ingen ny permanent lagring. | Separat property orphan-resolution PR; lokala tester 173/173 |
 | 2026-12-19 | Dokumenterat temporär syntetisk SQLite reader-journal, exact pins och crash/reopen-fixture; ingen ny produktionslagringsplats. | Separat property reader-journal PR; lokala tester 162/162 |
 | 2026-11-17 | GH-11 uppdaterad från en till två verifierade Norrbottenpiloter (12 snapshots/manifestposter). Dokumenterat separat nationell discovery-workflow som endast lagrar tillfälliga diagnostikartefakter och inte skriver till snapshotarkivet. | GitHub Actions #16 och #17; PR #406 |

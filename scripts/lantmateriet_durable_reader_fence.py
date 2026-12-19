@@ -26,6 +26,7 @@ from scripts.lantmateriet_local_retention_fence import LocalRetentionFence, MAX_
 from scripts.lantmateriet_pinned_activation import ActivationRejected, _canonical, _hash, _json
 from scripts.lantmateriet_signed_activation import _authority, _hex, _transaction
 from scripts.lantmateriet_pinned_version_custody import _ETAG, _match
+from scripts.lantmateriet_reader_head_witness import HeadWitness, genesis, extend, provision_head
 from scripts.lantmateriet_reader_orphan_resolution import (
     OrphanReceipt, encode_resolution, verify_record, resolution_bytes,
 )
@@ -41,7 +42,7 @@ _EVENTS = ("CREATE TABLE event (seq INTEGER PRIMARY KEY, session INTEGER NOT NUL
 _SCHEMA = {"identity": _META, "event": _EVENTS}
 
 
-def _identity(census, registry_id, ledger_id, trusted_key, orphan_resolution_key=None):
+def _identity(census, registry_id, ledger_id, trusted_key, orphan_resolution_key=None, head_witness_id=None):
     if not _hex(registry_id,64) or registry_id == ledger_id:
         raise ActivationRejected("invalid independent journal identity")
     identity = {"registry_id":registry_id, "ledger_id":ledger_id,
@@ -52,12 +53,17 @@ def _identity(census, registry_id, ledger_id, trusted_key, orphan_resolution_key
         if orphan_resolution_key == trusted_key:
             raise ActivationRejected("independent orphan key required")
         identity["orphan_resolution_key"] = orphan_resolution_key.hex()
+    if head_witness_id is not None:
+        if not _hex(head_witness_id,64) or head_witness_id in (registry_id,ledger_id):
+            raise ActivationRejected("invalid independent head witness identity")
+        identity["head_witness_id"] = head_witness_id
     return _canonical(identity)
 
 
-def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_key, orphan_resolution_key=None):
+def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_key, orphan_resolution_key=None,
+                             head_witness_id=None):
     """Explicit test-only provisioning; opening an existing journal never creates it."""
-    binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key)
+    binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,head_witness_id)
     with Path(path).open("xb"):
         pass
     with closing(sqlite3.connect(path)) as db:
@@ -69,11 +75,22 @@ def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_ke
             db.execute("INSERT INTO identity VALUES (?)",(binding,))
 
 
+def provision_reader_head_witness(path,census,*,registry_id,ledger_id,trusted_key,
+                                  head_witness_id,orphan_resolution_key=None):
+    """Explicit independent empty witness; not a migration or catch-up path."""
+    if head_witness_id is None:
+        raise ActivationRejected("explicit head witness identity required")
+    provision_head(path,_identity(census,registry_id,ledger_id,trusted_key,
+                                  orphan_resolution_key,head_witness_id))
+
+
 class _Journal:
-    def __init__(self,path,binding):
+    def __init__(self,path,binding,witness=None):
         if sys.platform != "linux" or fcntl is None:
             raise ActivationRejected("Linux flock required")
-        self.path, self.binding = Path(path), binding
+        self.path, self.binding, self.witness = Path(path), binding, witness
+        if ("head_witness_id" in _json(binding)) != (witness is not None):
+            raise ActivationRejected("required head witness unavailable")
         self.file = self.path.open("r+b")
         try:
             fcntl.flock(self.file.fileno(),fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -156,9 +173,18 @@ class _Journal:
                 raise ActivationRejected("invalid journal event transition")
         return len(rows),session,held,active
 
+    def _head(self,db):
+        head,rev = genesis(self.binding),0
+        for seq,owner,kind,token,raw in db.execute(
+                "SELECT seq,session,kind,token,payload FROM event ORDER BY seq"):
+            head,rev = extend(head,seq,owner,kind,token,raw),seq
+        return rev,head
+
     def inspect(self):
         with self.transaction() as db:
             state = self.scan(db)
+            if self.witness is not None:
+                self.witness.verify(self._head(db))
             if state[1] != self.session:
                 raise ActivationRejected("journal session changed")
             return state
@@ -166,6 +192,9 @@ class _Journal:
     def append(self,kind,token=0,raw=b""):
         with self.transaction() as db:
             rev,session,held,active = self.scan(db)
+            if self.witness is not None:
+                before = self._head(db)
+                self.witness.verify(before)
             if rev >= MAX_EVENTS or (held and kind not in ("START","HOLD")):
                 raise ActivationRejected("journal HOLD or capacity")
             seq = rev+1
@@ -181,6 +210,14 @@ class _Journal:
                 raise ActivationRejected("not this session's open reservation")
             db.execute("INSERT INTO event VALUES (?,?,?,?,?)",(seq,owner,kind,token,raw))
             self.scan(db)  # validate all transitions before durable commit
+            if self.witness is not None:
+                after = self._head(db)
+                # Journal insert is still uncommitted. PREPARE is independently
+                # durable before journal commit. Any uncertainty remains pending.
+                self.witness.prepare(before,after)
+        if self.witness is not None:
+            self.witness.confirm(before,after)
+            self.witness.verify(after)
         return seq
 
 
@@ -188,12 +225,25 @@ class DurableReaderFence(LocalRetentionFence):
     """Same local coordinator, explicitly opted into a persistent journal."""
 
     def __init__(self,transport,census,*,reader_path,registry_id,path,ledger_id,trusted_key,clock,grace_seconds,
-                 orphan_resolution_key=None):
+                 orphan_resolution_key=None,head_witness_path=None,head_witness_id=None):
         super().__init__(transport,census,path=path,ledger_id=ledger_id,trusted_key=trusted_key,
                          clock=clock,grace_seconds=grace_seconds)
         if Path(reader_path).resolve() == Path(path).resolve():
             raise ActivationRejected("reader and activation journals must be distinct")
-        self._journal = _Journal(reader_path,_identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key))
+        if (head_witness_path is None)!=(head_witness_id is None):
+            raise ActivationRejected("head witness identity/path must be paired")
+        binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,head_witness_id)
+        self._witness = None
+        if head_witness_path is not None:
+            if Path(head_witness_path).resolve() in (Path(reader_path).resolve(),Path(path).resolve()):
+                raise ActivationRejected("head witness must be distinct")
+            self._witness = HeadWitness(head_witness_path,binding)
+        try:
+            self._journal = _Journal(reader_path,binding,self._witness)
+        except BaseException:
+            if self._witness is not None:
+                self._witness.close()
+            raise
         try:
             self._census = replace(self._census,revision=self._journal.session)
             self._held = self._journal.inspect()[2]
@@ -201,6 +251,8 @@ class DurableReaderFence(LocalRetentionFence):
             self._journal_protections()
         except BaseException:
             self._journal.close()
+            if self._witness is not None:
+                self._witness.close()
             raise
 
     def close(self):
@@ -208,6 +260,8 @@ class DurableReaderFence(LocalRetentionFence):
             if self._readers:
                 raise ActivationRejected("live reader contexts remain")
             self._journal.close()
+            if self._witness is not None:
+                self._witness.close()
 
     def _record(self,kind,token=0,raw=b""):
         rev = self._journal.append(kind,token,raw)
