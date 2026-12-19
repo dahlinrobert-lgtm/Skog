@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: samtidiga syntetiska paket och RSS
+
+#1853 mergad, [338/338 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50512595172), UI/Snapshot success. Ny offline-only Linux cohort rehearsal, 1/2/4 distinkta 74 293 248-byte paket; observerad kombinerad parent+worker RSS 46 379 008/65 679 360/101 736 448 bytes. Blockerad worker avbruten, frisk receipt verifierat; 55/55 lokalt, full CI väntar. RSS-summa kan dubbelräkna delade sidor, endast sampled overlap, ej full lifecycle/cgroup/PSS eller Azure-driftkapacitet. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: separat worker-supervisor
 
 #1849 mergad, [327/327 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50510785544), UI/Snapshot success. Ny offline-only spawn-supervisor över samma syntetiska läsbudget/response guard: deadline, terminate/kill och bekräftad exit innan godkänt receipt. 46/46 lokalt, blockerad read/close avbruten cirka 2 s, SIGTERM-ignore cirka 2,5 s; ingen process-träd-/OS-isolering eller faktisk SDK-blockering verifierad. Full CI väntar. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
