@@ -1,6 +1,6 @@
 # Sentinel V2 – godkänd engångskörning av två metadata-rötter
 
-**STOPPAD – HISTORISKT KÖRPROTOKOLL. Kör inte engångsblocket igen. Endast separat lokal Python-diagnostik längst ned är aktuell.**
+**STOPPAD – HISTORISKT KÖRPROTOKOLL. Kör inte engångsblocket igen. Endast den sista direkta registerdiagnostiken längst ned är aktuell.**
 
 **Ägaren har uttryckligen godkänt en engångskörning på sin privata Windowsdator, högst två metadataanrop till de fastställda tjänsterna, utan rasterhämtning eller upprepning.** Inte utförd vid denna dokumentation. Godkännandet gäller bara detta fasta intent; det utvidgar inte rättigheterna eller andra projektgrindar.
 
@@ -230,3 +230,99 @@ Nästa: bedöm det sanerade utfallet, dokumentera observationerna och utred hist
 ```
 
 Return only the JSON line. After diagnosis, review correction and ask separately before any further attempt at live metadata. Prior run remains stopped, not replayed. No source coverage/reference or evaluation inferred.
+
+
+## STOP history — ambiguous launcher; direct registry-only diagnosis (current)
+
+[#1814](https://github.com/dahlinrobert-lgtm/Skog/pull/1814) merged at f1b46f5e9c044d637dd04ff87f89a6da79b44eba; [UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50480189600) success. Owner diagnostic reported blocked/launcher, launcher_count=2, default_source_string=false; no launcher executed, list_exit/probe_exit null, no interpreter findings. This establishes ambiguous command discovery; it is consistent with the earlier preflight's use of Get-Command.Source, not proof of the exact swallowed exception. Do not select either launcher arbitrarily or retry the live block.
+
+Follow-up uses only fixed PythonCore 3.12/3.12-32 InstallPath keys in HKCU/HKLM in both registry views (read-only, maximum eight keys), based on [PEP 514](https://peps.python.org/pep-0514/). Require literal local path, consistent explicit/default path, exactly one distinct registered executable after case-insensitive deduplication. No arbitrary registry enumeration; missing or ambiguous registrations stop. Check executable/ancestors on fixed disk, no reparse/offline/recall, then direct existing python.exe isolated flag probe, SHA-256 checked before/after. Hash is local byte continuity evidence, not publisher proof. No launcher, installation, download, source, approval, or supplier access; no file changes intended. Output only sanitized counts/flags/hash. Not executed or parsed in assistant PowerShell environment.
+
+Copy only the following diagnostic (prior executable blocks historical):
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $PSNativeCommandUseErrorActionPreference = $false
+    $R = [ordered]@{
+        status = 'blocked'
+        stage = 'registry'
+        registration_hits = 0
+        distinct_interpreters = 0
+        interpreter_local_safe = $false
+        interpreter_sha256 = $null
+        probe_exit = $null
+        flags = $null
+    }
+    function Safe-Exe([string]$Path) {
+        if ($Path -notmatch '^[A-Za-z]:\\' -or
+            [IO.Path]::GetFullPath($Path) -ine $Path -or
+            [IO.Path]::GetFileName($Path) -ine 'python.exe' -or
+            [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Path)).DriveType -ne [IO.DriveType]::Fixed) { throw 'stop' }
+        $F = Get-Item -LiteralPath $Path -Force
+        if ($F -isnot [IO.FileInfo] -or $F.Length -lt 1 -or $F.Length -gt 67108864 -or
+            ([long]$F.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+        $Path = $F.Directory.FullName
+        for ($i = 0; $i -lt 24; $i++) {
+            $D = Get-Item -LiteralPath $Path -Force
+            if ($D -isnot [IO.DirectoryInfo] -or
+                ([long]$D.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+            if ($null -eq $D.Parent) { return }
+            $Path = $D.Parent.FullName
+        }
+        throw 'stop'
+    }
+    try {
+        $Candidates = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($Hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)) {
+            foreach ($View in @([Microsoft.Win32.RegistryView]::Registry64,[Microsoft.Win32.RegistryView]::Registry32)) {
+                $Base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($Hive,$View)
+                try {
+                    foreach ($Tag in @('3.12','3.12-32')) {
+                        $K = $Base.OpenSubKey(('SOFTWARE\Python\PythonCore\' + $Tag + '\InstallPath'),$false)
+                        if ($null -eq $K) { continue }
+                        try {
+                            $R.registration_hits++
+                            $Option = [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames
+                            $Install = $K.GetValue('', $null, $Option)
+                            $Exe = $K.GetValue('ExecutablePath', $null, $Option)
+                            if ($Install -isnot [string] -or $Install -notmatch '^[A-Za-z]:\\') { throw 'stop' }
+                            $Expected = [IO.Path]::Combine($Install,'python.exe')
+                            if ($null -eq $Exe) { $Exe = $Expected }
+                            if ($Exe -isnot [string] -or $Exe -ine $Expected) { throw 'stop' }
+                            if ($Exe -notmatch '^[A-Za-z]:\\' -or [IO.Path]::GetFullPath($Exe) -ine $Exe) { throw 'stop' }
+                            [void]$Candidates.Add($Exe)
+                        } finally { $K.Dispose() }
+                    }
+                } finally { $Base.Dispose() }
+            }
+        }
+        $R.distinct_interpreters = $Candidates.Count
+        if ($Candidates.Count -ne 1) { throw 'stop' }
+        $R.stage = 'interpreter'
+        $Interpreter = @($Candidates)[0]
+        Safe-Exe $Interpreter
+        $R.interpreter_local_safe = $true
+        $Hash = (Get-FileHash -LiteralPath $Interpreter -Algorithm SHA256).Hash.ToLowerInvariant()
+        $R.stage = 'flags'
+        $Probe = & $Interpreter -I -S -B -c "import json,sys,os; print(json.dumps(dict(os_windows=os.name=='nt',version_312=sys.version_info[:2]==(3,12),isolated=bool(sys.flags.isolated),no_site=bool(sys.flags.no_site),dont_write_bytecode=bool(sys.dont_write_bytecode))))" 2>$null
+        $R.probe_exit = $LASTEXITCODE
+        if ($R.probe_exit -ne 0) { throw 'stop' }
+        Safe-Exe $Interpreter
+        if ((Get-FileHash -LiteralPath $Interpreter -Algorithm SHA256).Hash -ine $Hash) { throw 'stop' }
+        $Check = $Probe | ConvertFrom-Json
+        $R.flags = [ordered]@{
+            os_windows = ($Check.os_windows -eq $true)
+            version_312 = ($Check.version_312 -eq $true)
+            isolated = ($Check.isolated -eq $true)
+            no_site = ($Check.no_site -eq $true)
+            dont_write_bytecode = ($Check.dont_write_bytecode -eq $true)
+        }
+        $R.interpreter_sha256 = $Hash
+        $R.status = 'python_direct_diagnostic_complete'
+    } catch { }
+    $R | ConvertTo-Json -Depth 4 -Compress
+}
+```
+
+Return the JSON only. If blocked, stop; if completed and all flags true, review a separately authorized corrected runbook using the verified direct interpreter. No live retry, no marker deletion, no coverage/evaluation inference.
