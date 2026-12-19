@@ -76,6 +76,8 @@ on:
       - 'tests/test_sentinel_reference_laser_activation_candidate.py'
       - 'scripts/sentinel_reference_laser_http_status_contract.py'
       - 'tests/test_sentinel_reference_laser_http_status_contract.py'
+      - 'scripts/sentinel_reference_laser_http_status_rehearsal.py'
+      - 'tests/test_sentinel_reference_laser_http_status_rehearsal.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
@@ -118,7 +120,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 382, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 392, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
   laser-windows-synthetic:
     runs-on: windows-latest
     timeout-minutes: 5
@@ -143,3 +145,5 @@ jobs:
         run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_activation_candidate.py'); assert suite.countTestCases() == 13; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
       - name: Offline bounded HTTP status receipt tests
         run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_http_status_contract.py'); assert suite.countTestCases() == 10; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - name: Offline numeric status worker binding rehearsal
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_http_status_rehearsal.py'); assert suite.countTestCases() == 10; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
