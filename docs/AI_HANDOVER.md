@@ -8,6 +8,10 @@ Ny separat offline-only `scripts/lantmateriet_pinned_version_custody.py`: typed 
 
 Arkitekturpassning: återanvänder strikt CAS och befintlig QA i ny opt-in adapter eftersom befintliga name/ETag reads saknar version-ID och latest-pointer inte bär revisioner; ingen ny driftväg/registry. Nästa: full CI; version-ID specific SDK call/wire-contract offline inklusive exakt query-param, returnerad version/ETag, absence/failure utan fallback och version-aware downstream read. Separat verifierad retention/immutability och autentiserad beständig one-use approval/unknown reconciliation utan omskrivning före godkänd livepilot. Grupp-1 dry-run, Bodenpilot, nationell release, retention och schedule fortsatt separata grindar. PM-033-C och avverkningsarkiv oförändrade.
 
+## 2026-12-19 – Förenklad projektstyrning efter Mistral O-01
+
+Robert godkänner ordningen förenklad projektstyrning först, komplett kundresa därefter. [Mistral rapport 002](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/pull/3) O-01 bedömd delvis redan löst (AGENTS/backlogg/dashboard), kompletterad genom kort startöversikt högst upp i befintliga PROJECT_STATUS, länkar från README/AGENTS och ägarens autentiserade dashboard. Ursprunglig historik kvar, ingen ny parallell backlogg eller förändrad P0/P1-status. O-01 ägaracceptans/tidsmätning efter merge återstår; rapport-PR stängs inte. Nästa arbetsområde: [v1-spec och aktuell readiness](SKOGSSIKT_V1_WEB_LAUNCH_READINESS_2026-12-18.md), granska befintlig offline-browserfixture och avgränsa syntetisk kundresa före separat godkänd testmiljöverifiering. Ingen ny kundfeed, rättighet, live-/Azure-åtgärd, ny automation eller kostnad. SOURCE_STATUS/DATA_OVERVIEW bedömda, ej ändrade.
+
 ## 2026-12-19 – Samtidiga syntetiska kommunpaket och process-RSS
 
 [#1853](https://github.com/dahlinrobert-lgtm/Skog/pull/1853) mergad `0a5311620e45124d57de4c4bc5a48e68d3e67ba1` efter dokumentkonfliktlösning. [GeoPackage CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50512595172) job 155859971530: 338/338 OK inklusive elva supervisor-testmetoder, UI 50512595170 och Snapshot 50512595181 success.

@@ -2,6 +2,11 @@
 
 Follow changes in forest-related data around monitored properties and areas. Skog discovers, connects and explains events from multiple sources, then delivers relevant alerts. The map is supporting context; the monitoring feed is the product.
 
+## Projektledning – börja här
+
+- [Start här – projektöversikt, ansvar och nästa steg](docs/PROJECT_STATUS.md) – en ingång till befintlig styrning, inte en ny backlogg.
+- [Autentiserad projektledarvy](https://dahlinrobert-lgtm.github.io/Skog/project-manager/) – aktuell publicerad inventory, kontrollera observationstid.
+
 ## AI agents – start here / börja här
 
 **[AGENTS.md – obligatoriska AI-projektinstruktioner](AGENTS.md)** är den gemensamma startfilen för AI-kollegor, oavsett leverantör. [CLAUDE.md](CLAUDE.md) och [GEMINI.md](GEMINI.md) leder kompatibla kodverktyg till samma regler. För vanlig webbchatt, hänvisa till AGENTS.md och lämna ett specifikt godkänt uppdrag enligt [AI-startguiden](docs/PROJECT_MANAGER_AI_CONTINUITY.md). Filerna innebär ingen automatisk åtkomst eller behörighet.

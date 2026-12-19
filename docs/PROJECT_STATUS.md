@@ -1,4 +1,44 @@
-# Skog/Skogskoll – projektstatus
+# Skogssikt – projektöversikt och historisk projektstatus
+
+## Start här – styrning och nästa steg
+
+**Ägare:** Robert. **Samordning:** ChatGPT (huvud-AI). **Arbetsordning beslutad 2026-12-19:** förenkla projektstyrningen, därefter prioritera en komplett kundresa i v1.0. Detta är en navigations- och beslutsöversikt, inte en separat backlogg eller en liveinventering. Historiken nedan bevaras; äldre siffror och statusrader får inte användas som aktuellt nuläge.
+
+### Hitta rätt underlag på under 15 minuter
+
+| Fråga | Auktoritativ källa | Vad den används till |
+|---|---|---|
+| Vad ska vi arbeta med nu? | [Prioriterad backlogg](PROJECT_BACKLOG.md) | PM-ID, prioritet, nästa steg, delmål och beroenden. |
+| Vad har senast ändrats? | [AI_HANDOVER](AI_HANDOVER.md) | Revisionsnära evidens, blockerare och konkret nästa steg. |
+| Hur går det i drift? | [Autentiserad projektledarvy](https://dahlinrobert-lgtm.github.io/Skog/project-manager/) | Senast verifierad inventory; kontrollera observationstid och fullständighet. |
+| Hur ser kundproduktens mål ut? | [V1-specifikation](SKOGSSIKT_V1_SPECIFICATION.md) och [releaseplan](PRODUCT_RELEASE_ROADMAP.md) | Kundresan, funktioner, lanseringsgrindar och releaseordning. |
+| Vilka data får användas och visas? | [Källstatus](SKOGSKOLL_SOURCE_STATUS.md), [dataöversikt](SKOGSKOLL_DATA_OVERVIEW.md), relevanta rättighetsbeslut | Exakt produkt/lager, tekniskt läge, fullständighet, historik och separata rättighetsgrindar. |
+| Vad har ägaren beslutat? | [Beslutslogg](PROJECT_DECISIONS.md), [projektledarregler](PROJECT_MANAGER_RULES.md) | Mandat och dokumenterade beslut; vid konflikt verifiera mot aktuell main och ägarbeslut. |
+| Vad behöver oberoende granskning? | [AI-granskningsinkorg](ai-reviews/README.md) | Utkast, disposition och spårbara utvecklingsförslag, inte automatiska beslut. |
+
+**AI-kollegor börjar alltid med [AGENTS.md](../AGENTS.md).** Denna översikt ersätter inte obligatoriska läsningar eller klarering av underlag.
+
+### Arbetsfokus och blockerare – kontrollpunkt 2026-12-19
+
+- **Operativ P0:** PM-027, se [aktuell backlogg](PROJECT_BACKLOG.md). Grundplattformens avslutsgrind och verifiering av återkommande rapporter/kadens kvarstår enligt senaste dokumenterade läge. Adaptergap följs i samma delmål; inte alla källor är ett kundreleasekrav.
+- **Kärnkällan:** PM-033 och befintligt avverkningsarkiv. Payload/restore, fullständighet, jämförbarhet och rättigheter hanteras inom befintliga delmål. Använd inte ett partiellt utfall som komplett baslinje.
+- **Kundresan:** [aktuell v1-readiness](SKOGSSIKT_V1_WEB_LAUNCH_READINESS_2026-12-18.md) är ingång till nästa arbetsområde. Webb före app, Skog först; börja med isolerad offline-browserfixture. Reell kundvisning, auth/RLS, rättigheter och produktionsändringar har separata grindar. Ingen breddning till andra moduler eller omprioritering av befintlig P0/P1 genom denna översikt.
+- **Fastighets- och infrastrukturarbeten:** följ aktuellt AI_HANDOVER och berörda PM-ID/runbooks. Syntetisk verifiering är inte liveaktivering; F-03, Azure, kostnad och källrättigheter är separata ägargrindar.
+
+Dessa är läsanvisningar och en daterad kontrollpunkt, inte duplicerade PM-statusvärden. För senaste status kontrollera alltid källdokumenten, aktuell main och vid behov faktiskt workflowunderlag. Vid saknad/partiell data: markera okänt, aldrig noll eller klart.
+
+### Enkel återkommande arbetsrutin
+
+1. **Orientera:** läs AGENTS, obligatorisk projektstatus och relevanta öppna PR/AI-utkast. Stäm av parallellt arbete.
+2. **Välj:** ett avgränsat PM-ID/delmål eller klarerat förbättringsuppdrag; ange ansvarig utförare, nästa konkreta åtgärd, blockerare och redan godkänd omfattning. Skapa inte en andra uppgift för samma mål.
+3. **Genomför:** separat branch/PR, bevara original, verifiera relevanta tester/evidens; ingen ändrad prioritet, merge eller liveåtgärd utan erforderligt mandat.
+4. **Följ upp:** uppdatera enbart den auktoritativa källan för status och AI_HANDOVER när faktisk status ändras. Dashboard följer ordinarie inventory. Granskningsförslag förblir utkast tills oberoende bedömning och ägarbeslut.
+
+**Acceptans för förenklingen:** följ länkarna och hitta ägare, aktuellt PM-ID/nästa P0-åtgärd, blockerande grind och evidens utan att behöva läsa historiken nedan. En oberoende tidsmätning/ägaracceptans återstår. Ändringen behandlar [Mistrals O-01 i rapport 002](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/pull/3): befintlig AGENTS, dashboard och backlogg återanvänds; rapporten stängs inte och övriga observationer dispositioneras separat.
+
+---
+
+## Historisk projektstatus – ursprunglig baslinje och daterade uppföljningar
 
 **Baslinjedatum:** 2026-11-18  
 **Källa:** GitHub `main` och projektets tre obligatoriska nulägesdokument.  
