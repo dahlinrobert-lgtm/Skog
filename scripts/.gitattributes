@@ -1,0 +1,5 @@
+# Preserve exact SHA-256-pinned laser activation source bytes on all platforms.
+sentinel_reference_laser_activation_candidate.py text eol=lf
+sentinel_reference_laser_composed.py text eol=lf
+sentinel_reference_laser_https_transport.py text eol=lf
+sentinel_reference_laser_service_metadata.py text eol=lf
