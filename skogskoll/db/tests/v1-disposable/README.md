@@ -1,0 +1,61 @@
+# V1 disposable PostgreSQL/PostGIS rehearsal (candidate, HOLD)
+
+Next gate after Skog #1910. Test-only SQL, not a production migration or an API.
+The existing schema and migrations 002–006 remain unchanged. No real source data,
+remote database, Supabase project, Azure resource or customer publication.
+
+## Execution boundary
+
+Linux, non-root, Python 3, locally available compatible PostgreSQL (14+ recommended)
+and PostGIS server extension. The server binaries must resolve to one installation;
+put its bin directory on PATH. No installation or download by this runner.
+Use a trusted private execution environment and a reviewed checkout; never an
+existing cluster or a customer database.
+
+From repository root, non-mutating inventory:
+
+```sh
+python3 -B skogskoll/db/tests/v1-disposable/run_local.py --preflight
+python3 -B -m unittest discover -s skogskoll/db/tests/v1-disposable -p test_run_local.py -v
+```
+
+**Only after separate owner approval of this local execution environment**, run:
+
+```sh
+python3 -B skogskoll/db/tests/v1-disposable/run_local.py --execute-local-disposable
+```
+
+The runner creates a private random /tmp directory, new cluster and fixed fixture DB,
+with Unix socket permissions 0700, no TCP listener, no inherited PG/cloud settings,
+and no external host/database/login options. It applies the exact repository SQL in
+order, runs the existing atomic-ingestion smoke and the new transactional scenario,
+then stops the server. Individual subprocess and SQL timeouts apply. On uncertain
+shutdown the private directory is retained and the run fails; do not remove a
+potentially running cluster. Local socket trust is solely for this private fixture.
+See [PostgreSQL connection settings](https://www.postgresql.org/docs/current/runtime-config-connection.html)
+and [pg_ctl](https://www.postgresql.org/docs/current/app-pg-ctl.html).
+
+## Intended SQL assertions (not passed yet)
+
+| Gate | Scenario |
+|---|---|
+| Worker and history | Actual existing start/page/finish/fail/register RPCs; expected page rollback on membership failure, first baseline silent, partial scan cannot seal, later unchanged row binds earlier exact history |
+| Membership | Snapshot/scan/seen-ID coverage, content hash and historical geometry, missing member blocks seal, changed-existing candidate only |
+| Customer scope | Two test users, radius and polygon; existing owner RLS and denied foreign update; fixture-only narrow release function, same pinned historical geometry after current row changes |
+| Denial | Direct raw read and worker execution grants denied, anonymous and missing principal denied, disabled area or revoked current rights unavailable without deleting event history |
+
+The fixture creates a minimal auth.uid() stub from a local trusted harness GUC;
+this is **not JWT verification**. Actual PostgreSQL role and RLS assertions are
+not yet executed. The changed-only event is explicitly inserted by the fixture:
+no full classifier, production CAS, replay/concurrency, paging or migration proof.
+One transaction means transaction-stable now() throughout; no chronological
+ordering or across-release comparability proof. Further work must cover multi-session
+transactions, durable atomic release, actual auth gateway and customer browser
+parity before any production design or publication decision.
+
+## Evidence at preparation
+
+10/10 Python orchestration/safety unit tests pass with subprocess calls mocked.
+Local preflight exit 2: initdb, postgres, pg_ctl, psql and pg_config unavailable.
+No PostgreSQL cluster or SQL execution; actual PostGIS, RLS and cleanup on a real
+server remain unknown. CI runs only the mocked Python checks, not the SQL scenario.

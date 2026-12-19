@@ -7,6 +7,7 @@ on:
       - "skogskoll/assets/**"
       - "skogskoll/src/**"
       - "skogskoll/tests/**"
+      - "skogskoll/db/tests/v1-disposable/**"
       - "scripts/national_archive_record_*.py"
       - "scripts/national_archive_census_one_shot.py"
       - "scripts/restore_national_archive.py"
@@ -30,6 +31,7 @@ on:
       - "skogskoll/assets/**"
       - "skogskoll/src/**"
       - "skogskoll/tests/**"
+      - "skogskoll/db/tests/v1-disposable/**"
       - "scripts/national_archive_record_*.py"
       - "scripts/national_archive_census_one_shot.py"
       - "scripts/restore_national_archive.py"
@@ -73,6 +75,8 @@ jobs:
         run: node --test skogskoll/tests/sqlite/customer-view-parity-fixture.test.mjs
       - name: Run synthetic worker membership and release page tests (Node 22)
         run: node --test skogskoll/tests/sqlite/worker-membership-and-page-fixture.test.mjs
+      - name: Check disposable DB runner safety (mocked only, no database)
+        run: python3 -B -m unittest discover -s skogskoll/db/tests/v1-disposable -p test_run_local.py -v
       - name: Check synthetic offline national archive normalization, census and resource limits
         run: python3 -B -m unittest discover -s tests -p 'test_national_archive_record_*.py' -v
       - name: Check offline browser fixture request boundary (no browser installation)
