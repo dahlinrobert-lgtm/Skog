@@ -1,6 +1,6 @@
 # Sentinel V2 – godkänd engångskörning av två metadata-rötter
 
-**STOPPAD – HISTORISKT KÖRPROTOKOLL. Kör inte engångsblocket igen. Endast den sista direkta registerdiagnostiken längst ned är aktuell.**
+**STOPPAD – HISTORISKT KÖRPROTOKOLL. Kör inte tidigare block igen. Registerdiagnostiken har lyckats; nästa steg är separat uttryckligt ägargodkännande av korrigerad engångskörning. Se sista avsnittet.**
 
 **Ägaren har uttryckligen godkänt en engångskörning på sin privata Windowsdator, högst två metadataanrop till de fastställda tjänsterna, utan rasterhämtning eller upprepning.** Inte utförd vid denna dokumentation. Godkännandet gäller bara detta fasta intent; det utvidgar inte rättigheterna eller andra projektgrindar.
 
@@ -232,7 +232,7 @@ Nästa: bedöm det sanerade utfallet, dokumentera observationerna och utred hist
 Return only the JSON line. After diagnosis, review correction and ask separately before any further attempt at live metadata. Prior run remains stopped, not replayed. No source coverage/reference or evaluation inferred.
 
 
-## STOP history — ambiguous launcher; direct registry-only diagnosis (current)
+## STOP history — ambiguous launcher; direct registry-only diagnosis (completed)
 
 [#1814](https://github.com/dahlinrobert-lgtm/Skog/pull/1814) merged at f1b46f5e9c044d637dd04ff87f89a6da79b44eba; [UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50480189600) success. Owner diagnostic reported blocked/launcher, launcher_count=2, default_source_string=false; no launcher executed, list_exit/probe_exit null, no interpreter findings. This establishes ambiguous command discovery; it is consistent with the earlier preflight's use of Get-Command.Source, not proof of the exact swallowed exception. Do not select either launcher arbitrarily or retry the live block.
 
@@ -326,3 +326,65 @@ Copy only the following diagnostic (prior executable blocks historical):
 ```
 
 Return the JSON only. If blocked, stop; if completed and all flags true, review a separately authorized corrected runbook using the verified direct interpreter. No live retry, no marker deletion, no coverage/evaluation inference.
+
+
+## Direct Python 3.12 diagnostic completed — corrected activation not authorized
+
+PR [#1816](https://github.com/dahlinrobert-lgtm/Skog/pull/1816) verified merged at `858ea5a00aad9629fe998754f128090091e14601`; [UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50480955476) success. Owner reports `python_direct_diagnostic_complete`, stage flags, registration_hits=2, distinct_interpreters=1, interpreter_local_safe=true, probe_exit=0 and all five flags true (Windows, 3.12, isolated, no_site, dont_write_bytecode). Local executable hash `4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a` stable before/after probe. Two registrations resolved to one executable, not two Python 3.12 installations. This is owner-reported local continuity, not independent publisher/trust attestation or proof of the exact swallowed #1812 exception. No supplier requests, source reads or approval creation by the reported diagnostic; prior run stopped before custody/staging. All four pinned code blobs on current main equal the reviewed commit c25be7c74f1bbfc2fd9d1b65224cd62c74bf407b (Git blob SHA equality). No activation or code change. The review-only correction below prepares direct fixed-registry resolution with observed executable digest, no launcher, fail closed on ambiguity/hash/flag/continuity or existing approval/marker; retain original intent, pins, scope and all other guards. No runnable corrected activation delivered; no new authorization assumed. Next: explicitly ask owner for a corrected single bounded attempt before assembling/delivering the live block; no repeats or deletion. Actual reference, historical coverage and evaluation still unverified; 0/0 labels. Fixed 5+5, 2022–2025, 60/360 and all source-rights/custody/F03/F04/Norrbotten/Satmosaik holds unchanged.
+
+### Review-only correction fragment (do not execute as an activation)
+
+Reuse the actual owner-tested fixed registry traversal and Safe-Exe checks, requiring one distinct path and the observed executable digest. The fragment below only defines functions; no invocation or supplier access. This is preparation for a subsequently authorized complete block, not a new run instruction. The executable digest is local evidence only, not a publisher signature or DLL/stdlib attestation. No arbitrary fallback or fresh digest substitution.
+
+```powershell
+    function Safe-Exe([string]$Path) {
+        if ($Path -notmatch '^[A-Za-z]:\\' -or
+            [IO.Path]::GetFullPath($Path) -ine $Path -or
+            [IO.Path]::GetFileName($Path) -ine 'python.exe' -or
+            [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Path)).DriveType -ne [IO.DriveType]::Fixed) { throw 'stop' }
+        $F = Get-Item -LiteralPath $Path -Force
+        if ($F -isnot [IO.FileInfo] -or $F.Length -lt 1 -or $F.Length -gt 67108864 -or
+            ([long]$F.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+        $Path = $F.Directory.FullName
+        for ($i = 0; $i -lt 24; $i++) {
+            $D = Get-Item -LiteralPath $Path -Force
+            if ($D -isnot [IO.DirectoryInfo] -or
+                ([long]$D.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+            if ($null -eq $D.Parent) { return }
+            $Path = $D.Parent.FullName
+        }
+        throw 'stop'
+    }
+    function Resolve-VerifiedPython312 {
+        $Candidates = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($Hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)) {
+            foreach ($View in @([Microsoft.Win32.RegistryView]::Registry64,[Microsoft.Win32.RegistryView]::Registry32)) {
+                $Base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($Hive,$View)
+                try {
+                    foreach ($Tag in @('3.12','3.12-32')) {
+                        $K = $Base.OpenSubKey(('SOFTWARE\Python\PythonCore\' + $Tag + '\InstallPath'),$false)
+                        if ($null -eq $K) { continue }
+                        try {
+                            $Option = [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames
+                            $Install = $K.GetValue('', $null, $Option)
+                            $Exe = $K.GetValue('ExecutablePath', $null, $Option)
+                            if ($Install -isnot [string] -or $Install -notmatch '^[A-Za-z]:\\') { throw 'stop' }
+                            $Expected = [IO.Path]::Combine($Install,'python.exe')
+                            if ($null -eq $Exe) { $Exe = $Expected }
+                            if ($Exe -isnot [string] -or $Exe -ine $Expected) { throw 'stop' }
+                            if ($Exe -notmatch '^[A-Za-z]:\\' -or [IO.Path]::GetFullPath($Exe) -ine $Exe) { throw 'stop' }
+                            [void]$Candidates.Add($Exe)
+                        } finally { $K.Dispose() }
+                    }
+                } finally { $Base.Dispose() }
+            }
+        }
+        if ($Candidates.Count -ne 1) { throw 'stop' }
+        $Interpreter = @($Candidates)[0]
+        Safe-Exe $Interpreter
+        if ((Get-FileHash -LiteralPath $Interpreter -Algorithm SHA256).Hash -ine '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a') { throw 'stop' }
+        return $Interpreter
+    }
+```
+
+When separately authorized, replace only the launcher selection in the historical block with direct resolution via the function above; run the unchanged isolated Python assertion with direct `-I -S -B` (omit launcher-only `-3.12` on all three invocations). Re-resolve and check same path/hash immediately after the flag probe and before inert preflight and final approval creation; repeat the direct path/hash check before dispatch, stop if any mismatch. Require checks again after the inert preflight. Existing scope, exact four GitHub pins, code checks, private host confirmation, fixed approval intent, create-only and consumed marker protections remain; do not generate or remove a marker here. No alternate intent, retry, installation or download at this review stage. Prior no-retry instruction remains in force until a separate explicit owner authorization of the corrected attempt. No completed Windows validation of the assembled corrected block yet; the fragment is derived from the successful owner diagnostic, not separately executed. The next live attempt, if approved, has at most one GET per fixed service in the existing order and stops on first failure. No raster, query, AOI, credentials, historical coverage inference, evaluation or publication.
