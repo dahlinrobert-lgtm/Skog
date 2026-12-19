@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "mode": "read_only_metadata_and_object_ids_only",
+  "checked_at": "2026-11-28T22:38:04.056Z",
+  "service_url": "https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer",
+  "layer_url": "https://geodpags.skogsstyrelsen.se/arcgis/rest/services/Geodataportal/GeodataportalVisaAvverkningsanmalan/MapServer/0",
+  "service_metadata": {
+    "currentVersion": 11.1,
+    "serviceDescription": "<blockquote><p>Skogsstyrelsen - Avverkningsanmälan. Kategorier \"NyAvverkningsamalan\" = Inkomdatum yngre än 42 dagar (6 veckor), \"Avverkningsanmalan\" = Inkomdatum äldre än 42 dagar (6 veckor). Version_4_0:Konvertering till ArcgisPro</p><p><b>Syfte:</b> Karttjänst för visning av Avverkningsanmälan</p><p><b>Beställare:</b> Uppgift saknas. Beställd enligt äldre rutiner före Q4 2023.</p><p><b>Skalområde:</b> 1:1 - 1:2 000 000</p><p><b>Första publiceringsdatum:</b> Skogsstyrelsen 2023-10-26</p><p><b>Senaste publiceringsdatum:</b> 2025-09-03 11:19:07</p><p><b>Commit ID:</b> 956ec4d5e3a266905be89c945f4f1c1ec7605d4d</p></blockquote>",
+    "layer_count": 1
+  },
+  "layer_metadata": {
+    "name": "Avverkningsanmalan_Skogsstyrelsen",
+    "objectIdField": "OBJECTID",
+    "globalIdField": null,
+    "geometryType": "esriGeometryPolygon",
+    "maxRecordCount": 2000,
+    "standardMaxRecordCount": null,
+    "capabilities": "Map,Query,Data",
+    "advancedQueryCapabilities": {
+      "useStandardizedQueries": true,
+      "supportsStatistics": true,
+      "supportsPercentileStatistics": true,
+      "supportsHavingClause": true,
+      "supportsOrderBy": true,
+      "supportsDistinct": true,
+      "supportsCountDistinct": true,
+      "supportsPagination": true,
+      "supportsLod": false,
+      "supportsQueryWithLodSR": false,
+      "supportsTrueCurve": true,
+      "supportsQueryWithDatumTransformation": true,
+      "supportsReturningQueryExtent": true,
+      "supportsQueryWithDistance": true,
+      "supportsSqlExpression": true,
+      "supportsTimeRelation": true,
+      "supportsSqlFormat": false,
+      "supportsQueryAnalytic": true
+    },
+    "editFieldsInfo": null,
+    "editingInfo": null,
+    "timeInfo": null,
+    "dateFieldsTimeReference": null,
+    "datesInUnknownTimezone": false,
+    "supportsStatistics": true,
+    "supportsAdvancedQueries": true,
+    "hasAttachments": false,
+    "fields": [
+      {
+        "name": "OBJECTID",
+        "type": "esriFieldTypeOID",
+        "alias": "OBJECTID"
+      },
+      {
+        "name": "shape",
+        "type": "esriFieldTypeGeometry",
+        "alias": "shape"
+      },
+      {
+        "name": "Lannr",
+        "type": "esriFieldTypeString",
+        "alias": "Lannr"
+      },
+      {
+        "name": "Lan",
+        "type": "esriFieldTypeString",
+        "alias": "Lan"
+      },
+      {
+        "name": "Kommunnr",
+        "type": "esriFieldTypeString",
+        "alias": "Kommunnr"
+      },
+      {
+        "name": "Kommun",
+        "type": "esriFieldTypeString",
+        "alias": "Kommun"
+      },
+      {
+        "name": "ArendeAr",
+        "type": "esriFieldTypeInteger",
+        "alias": "ArendeAr"
+      },
+      {
+        "name": "Beteckn",
+        "type": "esriFieldTypeString",
+        "alias": "Beteckn"
+      },
+      {
+        "name": "Avverktyp",
+        "type": "esriFieldTypeString",
+        "alias": "Avverktyp"
+      },
+      {
+        "name": "Andamal",
+        "type": "esriFieldTypeString",
+        "alias": "Andamal"
+      },
+      {
+        "name": "Skogstyp",
+        "type": "esriFieldTypeString",
+        "alias": "Skogstyp"
+      },
+      {
+        "name": "Inkomdatum",
+        "type": "esriFieldTypeDate",
+        "alias": "Inkomdatum"
+      },
+      {
+        "name": "AnmaldHa",
+        "type": "esriFieldTypeDouble",
+        "alias": "AnmaldHa"
+      },
+      {
+        "name": "SkogsodlHa",
+        "type": "esriFieldTypeDouble",
+        "alias": "SkogsodlHa"
+      },
+      {
+        "name": "NatforHa",
+        "type": "esriFieldTypeDouble",
+        "alias": "NatforHa"
+      },
+      {
+        "name": "ArendeStatus",
+        "type": "esriFieldTypeString",
+        "alias": "ArendeStatus"
+      },
+      {
+        "name": "AvvSasong",
+        "type": "esriFieldTypeString",
+        "alias": "AvvSasong"
+      },
+      {
+        "name": "AvvHa",
+        "type": "esriFieldTypeDouble",
+        "alias": "AvvHa"
+      },
+      {
+        "name": "AvverkningsanmalanKlass",
+        "type": "esriFieldTypeString",
+        "alias": "AvverkningsanmalanKlass"
+      }
+    ]
+  },
+  "id_inventory": {
+    "valid": true,
+    "count_before": 133471,
+    "count_after": 133471,
+    "object_id_count": 133471,
+    "unique_object_id_count": 133471,
+    "duplicate_object_id_count": 0,
+    "missing_or_empty_object_id_count": 0,
+    "ids_sha256_sorted": "61651379cb3449d6c2414c34c434c7998cf389d87766293e27c99b6b9a114442"
+  },
+  "interpretation": [
+    "No feature attributes or geometries were downloaded.",
+    "An ID-only inventory is not a complete feature snapshot and cannot be used for customer alerts.",
+    "A matching count and ID list is a point-in-time consistency check; it does not prove stable IDs across runs.",
+    "Inkomdatum remains a received-date field unless source documentation proves another meaning."
+  ],
+  "status": "complete"
+}
