@@ -31,13 +31,8 @@ def _hash(value: Any) -> str:
     return canonical_hash(value)
 
 
-def normalize_restored_records(state: dict, report: dict) -> list[dict]:
-    """Return all internal ID/hash records, or raise without partial results.
-
-    The report must come from the trusted existing offline restore. Matching
-    the canonical hash proves consistency with that report, not authenticity.
-    Does not certify geometry topology or cross-snapshot ID stability.
-    """
+def validate_restored_state(state: dict, report: dict) -> list:
+    """Validate trusted restore metadata and hash; return the input feature list."""
     if not isinstance(state, dict) or not isinstance(report, dict):
         raise ValueError("restore_input_missing")
     count = report.get("record_count")
@@ -67,9 +62,19 @@ def normalize_restored_records(state: dict, report: dict) -> list[dict]:
     if _hash(state) != report.get("canonical_sha256"):
         raise ValueError("restored_state_hash_mismatch")
 
+    return cuts["features"]
+
+
+def normalize_restored_records(state: dict, report: dict) -> list[dict]:
+    """Return all internal ID/hash records, or raise without partial results.
+
+    Matching a trusted restore report proves consistency, not authenticity.
+    Does not certify geometry topology or cross-snapshot ID stability.
+    """
+    features = validate_restored_state(state, report)
     result = []
     seen = set()
-    for feature in cuts["features"]:
+    for feature in features:
         if not isinstance(feature, dict) or feature.get("type") != "Feature":
             raise ValueError("unsupported_feature_shape")
         props = feature.get("properties")
