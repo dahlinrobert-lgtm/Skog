@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: signerad lokal disposition
+
+#1871 mergad, [409/409 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50530868950), UI/Snapshot success. Ny offline-only opt-in SQLite-fenced fixture med separat resolution-key, färsk full-byte target-observation, append-only signerat ACK_VERIFIED_TARGET och spärr mot försenad fake-dispatch. 118/118 lokalt, hosted CI väntar. Legacy, predecessor/absence/oklar evidens förblir HOLD. Ingen verklig remote-fencing/quiescence, ownerauth, rollback-proof ledger eller liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: skrivskyddad reconciliation
 
 #1868 mergad, [397/397 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50530104377), UI/Snapshot success. Ny offline-only skrivskyddad observation av PENDING/UNKNOWN med reautentiserad originalrequest, exakt ledger-reservation, två pointer-observationer samt full-byte verifiering av pinnad målversion. 106/106 lokalt, hosted CI väntar. Observation bevisar varken kausal commit/noncommit eller ger release; HOLD kvar. Nästa separat signerad disposition och quiescence/fencing. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
