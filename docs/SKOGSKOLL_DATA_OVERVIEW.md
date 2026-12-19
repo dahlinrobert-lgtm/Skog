@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: strikt versionsgrind
+
+#1839 mergad, GeoPackage CI [261/261](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50504857192) inklusive hela syntetiska QA/CAS-kedjan, Snapshot/UI och main push success. Ny separat strict opt-in med exact approved manifest/QA/package och predecessor SHA/ETag, en transport-write, unknown HOLD, 16/16 lokala fake-tester. Ingen Azure-adapter/liveaktivering kopplad; transport/approval/custody/reconciliation kvar. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: syntetisk QA/publiceringskedja
 
 #1837 mergad, GeoPackage CI [251/251](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50504018593), Snapshot/UI och main push success. Ny test-only kedja med schemaenlig syntetisk GPKG/WKB, befintlig QA/import/CAS och shared fake; 1/1 lokalt strukturtest, nio fulla kedjetester väntar CI. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md) för kvarvarande exact-approved-manifest/predecessor-gate.
