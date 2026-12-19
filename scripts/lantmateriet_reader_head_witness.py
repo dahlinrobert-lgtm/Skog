@@ -15,8 +15,9 @@ from pathlib import Path
 import sqlite3
 import sys
 
-from scripts.lantmateriet_pinned_activation import ActivationRejected, _hash, _canonical
+from scripts.lantmateriet_pinned_activation import ActivationRejected, _hash, _canonical, _json
 from scripts.lantmateriet_signed_activation import _hex
+from scripts.lantmateriet_head_recovery_intent import verify_recovery
 
 MAX_STEPS = 4096
 _META = "CREATE TABLE identity (binding BLOB NOT NULL)"
@@ -24,6 +25,11 @@ _EVENTS = ("CREATE TABLE checkpoint (seq INTEGER PRIMARY KEY, phase TEXT NOT NUL
            "before_rev INTEGER NOT NULL, before_head TEXT NOT NULL, "
            "after_rev INTEGER NOT NULL, after_head TEXT NOT NULL)")
 _SCHEMA = {"identity":_META,"checkpoint":_EVENTS}
+_RECOVERY = "CREATE TABLE recovery (seq INTEGER PRIMARY KEY, payload BLOB NOT NULL)"
+_MAX_RECORD = 16384
+
+def _schema(binding):
+    return dict(_SCHEMA,recovery=_RECOVERY) if "head_recovery_key" in _json(binding) else _SCHEMA
 
 
 def genesis(binding):
@@ -42,7 +48,7 @@ def provision_head(path,binding):
         db.execute("PRAGMA journal_mode=DELETE")
         db.execute("PRAGMA synchronous=FULL")
         with db:
-            for sql in _SCHEMA.values():
+            for sql in _schema(binding).values():
                 db.execute(sql)
             db.execute("INSERT INTO identity VALUES (?)",(binding,))
 
@@ -81,7 +87,7 @@ class HeadWitness:
             try:
                 actual = {name:(kind,sql) for name,kind,sql in db.execute(
                     "SELECT name,type,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'")}
-                if (actual!={k:("table",v) for k,v in _SCHEMA.items()}
+                if (actual!={k:("table",v) for k,v in _schema(self.binding).items()}
                         or db.execute("SELECT binding FROM identity LIMIT 2").fetchall()!=[(self.binding,)]
                         or db.execute("PRAGMA quick_check(1)").fetchone()!=("ok",)):
                     raise ActivationRejected("head witness identity/schema")
@@ -97,6 +103,13 @@ class HeadWitness:
                           "FROM checkpoint ORDER BY seq LIMIT ?",(2*MAX_STEPS+1,)).fetchall()
         if len(rows)>2*MAX_STEPS:
             raise ActivationRejected("head witness capacity")
+        records={}
+        if "head_recovery_key" in _json(self.binding):
+            records=dict(db.execute("SELECT seq,CASE WHEN length(payload)<=? THEN payload ELSE NULL END "
+                                    "FROM recovery ORDER BY seq LIMIT ?",(_MAX_RECORD,MAX_STEPS+1)).fetchall())
+            if len(records)>MAX_STEPS:
+                raise ActivationRejected("recovery record cap")
+        nonces=set()
         current,pending = (0,genesis(self.binding)),None
         for expected,(seq,phase,b_rev,b_head,a_rev,a_head) in enumerate(rows,1):
             if (seq!=expected or type(b_rev) is not int or type(a_rev) is not int
@@ -108,8 +121,19 @@ class HeadWitness:
                 pending=transition
             elif phase=="CONFIRM" and pending==transition:
                 current,pending=transition[1],None
+            elif phase=="RECOVER" and pending==transition and seq in records:
+                raw=records.pop(seq)
+                if type(raw) is not bytes:
+                    raise ActivationRejected("invalid recovery payload")
+                intent=verify_recovery(raw,binding=self.binding,before=transition[0],after=transition[1])
+                if intent.nonce in nonces:
+                    raise ActivationRejected("recovery nonce replay")
+                nonces.add(intent.nonce)
+                current,pending=transition[1],None
             else:
                 raise ActivationRejected("invalid witness phase")
+        if records:
+            raise ActivationRejected("unbound recovery records")
         return len(rows),current,pending
 
     def verify(self,head):
@@ -134,4 +158,16 @@ class HeadWitness:
                 raise ActivationRejected("reader head not eligible for confirm")
             db.execute("INSERT INTO checkpoint VALUES (?,?,?,?,?,?)",
                        (count+1,"CONFIRM",*before,*after))
+            self.scan(db)
+
+    def _recover(self,before,after,raw):
+        """Private signed append; caller must hold the actual journal fence."""
+        with self.transaction() as db:
+            count,current,pending=self.scan(db)
+            if current!=before or pending!=(before,after):
+                raise ActivationRejected("pending witness changed")
+            verify_recovery(raw,binding=self.binding,before=before,after=after)
+            db.execute("INSERT INTO recovery VALUES (?,?)",(count+1,raw))
+            db.execute("INSERT INTO checkpoint VALUES (?,?,?,?,?,?)",
+                       (count+1,"RECOVER",*before,*after))
             self.scan(db)
