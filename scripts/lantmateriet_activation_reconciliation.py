@@ -48,7 +48,9 @@ def _reserved_state(path, request, signature, message, trusted_key):
         with closing(sqlite3.connect(uri,uri=True,timeout=5,isolation_level=None)) as db:
             db.execute("PRAGMA query_only=ON")
             db.execute("BEGIN")
-            _validate_ledger(db,request.ledger_id,fingerprint)
+            extended = _validate_ledger(db,request.ledger_id,fingerprint)
+            if extended and db.execute("SELECT 1 FROM resolution WHERE nonce=?",(request.nonce,)).fetchone():
+                raise ApprovalDenied("reservation already resolved")
             row = db.execute("""SELECT nonce,intent,target,municipality,pointer_sha256,
                                request_sha256,signature_sha256,reserved_at
                                FROM reservation WHERE nonce=?""",(request.nonce,)).fetchone()

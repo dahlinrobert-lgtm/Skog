@@ -3,7 +3,8 @@
 Same Ed25519 primitive as private_property_ed25519_pin, distinct purpose/domain.
 The trusted caller supplies the public key, ledger identity and clock. A local
 SQLite ledger is NOT a rollback-proof or distributed authority. No Azure
-client, production credentials, signer, reconciliation writer or live route.
+client, production credentials, signer or live route. Extended fixture ledgers
+serialize fake dispatch and resolution with a SQLite transaction fence.
 """
 from __future__ import annotations
 
@@ -37,6 +38,12 @@ _OUTCOMES = ("CREATE TABLE outcome (nonce TEXT PRIMARY KEY NOT NULL REFERENCES r
              "state TEXT NOT NULL CHECK(state IN ('VERIFIED','REJECTED','CONFLICT','UNKNOWN')) , "
              "etag TEXT)")
 _SCHEMA = {"authority": _META, "reservation": _RESERVATIONS, "outcome": _OUTCOMES}
+_RESOLUTION_AUTHORITY = "CREATE TABLE resolution_authority (fingerprint TEXT PRIMARY KEY NOT NULL)"
+_RESOLUTION = ("CREATE TABLE resolution (nonce TEXT PRIMARY KEY NOT NULL REFERENCES reservation(nonce), "
+               "decision_nonce TEXT UNIQUE NOT NULL, decision_sha256 TEXT UNIQUE NOT NULL, "
+               "signature_sha256 TEXT NOT NULL, observation_sha256 TEXT NOT NULL, "
+               "resolved_at INTEGER NOT NULL)")
+_EXTENDED_SCHEMA = dict(_SCHEMA, resolution_authority=_RESOLUTION_AUTHORITY, resolution=_RESOLUTION)
 
 
 class ApprovalDenied(ValueError):
@@ -88,9 +95,15 @@ def _now(request, clock):
     return now
 
 
-def provision(path, *, ledger_id, trusted_key):
+def provision(path, *, ledger_id, trusted_key, resolution_key=None):
     """Explicit local fixture provisioning. Admission never creates a ledger."""
     fingerprint = _authority(ledger_id,trusted_key)
+    schema = _SCHEMA
+    if resolution_key is not None:
+        resolution_fingerprint = _authority(ledger_id,resolution_key)
+        if resolution_key == trusted_key:
+            raise ApprovalDenied("resolution requires independent authority")
+        schema = _EXTENDED_SCHEMA
     path = Path(path)
     with path.open("xb"):
         pass
@@ -99,17 +112,26 @@ def provision(path, *, ledger_id, trusted_key):
         db.execute("PRAGMA synchronous=FULL")
         db.execute("PRAGMA foreign_keys=ON")
         with db:
-            for sql in _SCHEMA.values():
+            for sql in schema.values():
                 db.execute(sql)
             db.execute("INSERT INTO authority VALUES (?,?)",(ledger_id,fingerprint))
+            if resolution_key is not None:
+                db.execute("INSERT INTO resolution_authority VALUES (?)",(resolution_fingerprint,))
 
 
 def _validate_ledger(db, ledger_id, fingerprint):
     rows = db.execute("SELECT name,type,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'").fetchall()
-    if {r[0]:(r[1],r[2]) for r in rows} != {k:("table",v) for k,v in _SCHEMA.items()}:
+    actual = {r[0]:(r[1],r[2]) for r in rows}
+    extended = actual == {k:("table",v) for k,v in _EXTENDED_SCHEMA.items()}
+    if not extended and actual != {k:("table",v) for k,v in _SCHEMA.items()}:
         raise ApprovalDenied("unexpected ledger schema")
     if db.execute("SELECT id,fingerprint FROM authority").fetchall() != [(ledger_id,fingerprint)]:
         raise ApprovalDenied("ledger authority mismatch")
+    if extended:
+        keys = db.execute("SELECT fingerprint FROM resolution_authority").fetchall()
+        if len(keys) != 1 or not _hex(keys[0][0],64) or keys[0][0] == fingerprint:
+            raise ApprovalDenied("invalid independent resolution authority")
+    return extended
 
 
 @contextmanager
@@ -123,8 +145,8 @@ def _transaction(path, ledger_id, trusted_key):
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("BEGIN IMMEDIATE")
         try:
-            _validate_ledger(db,ledger_id,fingerprint)
-            yield db
+            extended = _validate_ledger(db,ledger_id,fingerprint)
+            yield db, extended
             db.execute("COMMIT")
         except BaseException:
             if db.in_transaction:
@@ -146,14 +168,16 @@ def _reserve(path, request, trusted_key, clock, message, signature):
     identity = _reservation_identity(request,message,signature)
     municipality = identity[3]
     try:
-        with _transaction(path,request.ledger_id,trusted_key) as db:
+        with _transaction(path,request.ledger_id,trusted_key) as (db,extended):
             now = _now(request,clock)
+            exclusion = (" AND NOT EXISTS (SELECT 1 FROM resolution x WHERE x.nonce=r.nonce)"
+                         if extended else "")
             if db.execute("""SELECT 1 FROM reservation r LEFT JOIN outcome o ON r.nonce=o.nonce
-                             WHERE r.municipality=? AND (o.state IS NULL OR o.state='UNKNOWN') LIMIT 1""",
-                          (municipality,)).fetchone():
+                             WHERE r.municipality=? AND (o.state IS NULL OR o.state='UNKNOWN')"""
+                          +exclusion+" LIMIT 1",(municipality,)).fetchone():
                 raise ApprovalDenied("municipality has unresolved activation")
-            db.execute("INSERT INTO reservation VALUES (?,?,?,?,?,?,?,?)",
-                       (*identity,now))
+            db.execute("INSERT INTO reservation VALUES (?,?,?,?,?,?,?,?)",(*identity,now))
+        return extended
     except sqlite3.IntegrityError as exc:
         raise ApprovalDenied("approval already consumed or ledger rejected") from exc
     except sqlite3.Error as exc:
@@ -162,7 +186,7 @@ def _reserve(path, request, trusted_key, clock, message, signature):
 
 def _finish(path, request, trusted_key, state, etag=None):
     try:
-        with _transaction(path,request.ledger_id,trusted_key) as db:
+        with _transaction(path,request.ledger_id,trusted_key) as (db,extended):
             # Append a terminal observation, never modify/remove reservation.
             db.execute("INSERT INTO outcome VALUES (?,?,?)",(request.nonce,state,etag))
     except Exception as exc:
@@ -203,6 +227,44 @@ def _authenticate_request(transport, request, signature, ledger_id, trusted_key)
     return message
 
 
+def _activate_fenced(transport, request, trusted_key, path, clock, message, signature):
+    """Local synchronous fixture: same DB write lock fences dispatch and release.
+
+    Reservation was committed separately. No genuine remote dispatch is safe
+    under this fence: a remote service can outlive the local process/lock.
+    """
+    failure = None
+    try:
+        with _transaction(path,request.ledger_id,trusted_key) as (db,extended):
+            if not extended:
+                raise ApprovalDenied("fenced ledger required")
+            identity = _reservation_identity(request,message,signature)
+            row = db.execute("""SELECT nonce,intent,target,municipality,pointer_sha256,
+                               request_sha256,signature_sha256,reserved_at
+                               FROM reservation WHERE nonce=?""",(request.nonce,)).fetchone()
+            if (row is None or row[:7] != identity or not _epoch(row[7])
+                    or not request.issued_at <= row[7] < request.expires_at
+                    or db.execute("SELECT 1 FROM outcome WHERE nonce=?",(request.nonce,)).fetchone()
+                    or db.execute("SELECT 1 FROM resolution WHERE nonce=?",(request.nonce,)).fetchone()):
+                raise ApprovalDenied("reserved attempt no longer eligible")
+            try:
+                _now(request,clock)
+                result = activate_version_pinned(_TimeCheckedTransport(transport,request,clock),request.custody)
+            except Exception as exc:
+                failure = exc
+                state = ("CONFLICT" if isinstance(exc,ActivationConflict) else
+                         "REJECTED" if isinstance(exc,(ActivationRejected,ApprovalDenied)) else "UNKNOWN")
+                db.execute("INSERT INTO outcome VALUES (?,?,NULL)",(request.nonce,state))
+            else:
+                db.execute("INSERT INTO outcome VALUES (?,?,?)",
+                           (request.nonce,"VERIFIED",result["committed_etag"]))
+    except sqlite3.Error as exc:
+        raise LedgerOutcomeUnknown("fenced outcome durability uncertain; hold") from exc
+    if failure is not None:
+        raise failure
+    return result
+
+
 def activate_signed_once(transport, request, signature, *, path, ledger_id, trusted_key, clock):
     """Authenticate exact intent, durably consume, then invoke existing CAS.
 
@@ -212,7 +274,9 @@ def activate_signed_once(transport, request, signature, *, path, ledger_id, trus
     """
     message = _authenticate_request(transport,request,signature,ledger_id,trusted_key)
     _now(request,clock)
-    _reserve(path,request,trusted_key,clock,message,signature)
+    extended = _reserve(path,request,trusted_key,clock,message,signature)
+    if extended:
+        return _activate_fenced(transport,request,trusted_key,path,clock,message,signature)
     try:
         result = activate_version_pinned(_TimeCheckedTransport(transport,request,clock),request.custody)
     except ActivationConflict:
