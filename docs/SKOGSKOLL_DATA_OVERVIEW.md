@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: isolerat SDK-kontrakt
+
+#1841 mergad, [277/277 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50505613254), UI/Snapshot success. Ny offline-only SDK-kandidat med conditional GET, create/update CAS och explicita no-retry-parametrar; 13 nya fake/QA-kedjetestmetoder väntar CI. Lokalt 16/16 befintliga core-tests, compile/YAML OK. Ingen liveaktivering; faktisk SDK-wire/retry, custody och approval/reconciliation återstår. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: strikt versionsgrind
 
 #1839 mergad, GeoPackage CI [261/261](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50504857192) inklusive hela syntetiska QA/CAS-kedjan, Snapshot/UI och main push success. Ny separat strict opt-in med exact approved manifest/QA/package och predecessor SHA/ETag, en transport-write, unknown HOLD, 16/16 lokala fake-tester. Ingen Azure-adapter/liveaktivering kopplad; transport/approval/custody/reconciliation kvar. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
