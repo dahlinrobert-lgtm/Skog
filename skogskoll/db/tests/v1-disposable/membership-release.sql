@@ -1,5 +1,5 @@
 -- Review-only candidate scenario; NOT a migration. Applies only to a freshly
--- provisioned local fixture DB after existing schema + migrations 002–006.
+-- provisioned local fixture DB after existing schema + migrations 002–007.
 BEGIN;
 DO $guard$
 BEGIN
