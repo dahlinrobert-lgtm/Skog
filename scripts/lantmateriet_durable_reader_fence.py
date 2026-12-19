@@ -27,6 +27,7 @@ from scripts.lantmateriet_pinned_activation import ActivationRejected, _canonica
 from scripts.lantmateriet_signed_activation import _authority, _hex, _transaction
 from scripts.lantmateriet_pinned_version_custody import _ETAG, _match
 from scripts.lantmateriet_reader_head_witness import HeadWitness, genesis, extend, provision_head
+from scripts.lantmateriet_reader_head_anchor import provision_anchor, require_distinct
 from scripts.lantmateriet_reader_orphan_resolution import (
     OrphanReceipt, encode_resolution, verify_record, resolution_bytes,
 )
@@ -43,7 +44,7 @@ _SCHEMA = {"identity": _META, "event": _EVENTS}
 
 
 def _identity(census, registry_id, ledger_id, trusted_key, orphan_resolution_key=None, head_witness_id=None,
-              head_recovery_key=None):
+              head_recovery_key=None,head_anchor_id=None):
     if not _hex(registry_id,64) or registry_id == ledger_id:
         raise ActivationRejected("invalid independent journal identity")
     identity = {"registry_id":registry_id, "ledger_id":ledger_id,
@@ -63,13 +64,18 @@ def _identity(census, registry_id, ledger_id, trusted_key, orphan_resolution_key
         if head_witness_id is None or head_recovery_key in (trusted_key,orphan_resolution_key):
             raise ActivationRejected("independent head recovery authority required")
         identity["head_recovery_key"]=head_recovery_key.hex()
+    if head_anchor_id is not None:
+        if (head_witness_id is None or not _hex(head_anchor_id,64)
+                or head_anchor_id in (registry_id,ledger_id,head_witness_id)):
+            raise ActivationRejected("independent anchor identity required")
+        identity["head_anchor_id"]=head_anchor_id
     return _canonical(identity)
 
 
 def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_key, orphan_resolution_key=None,
-                             head_witness_id=None,head_recovery_key=None):
+                             head_witness_id=None,head_recovery_key=None,head_anchor_id=None):
     """Explicit test-only provisioning; opening an existing journal never creates it."""
-    binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,head_witness_id,head_recovery_key)
+    binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,head_witness_id,head_recovery_key,head_anchor_id)
     with Path(path).open("xb"):
         pass
     with closing(sqlite3.connect(path)) as db:
@@ -82,12 +88,20 @@ def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_ke
 
 
 def provision_reader_head_witness(path,census,*,registry_id,ledger_id,trusted_key,
-                                  head_witness_id,orphan_resolution_key=None,head_recovery_key=None):
+                                  head_witness_id,orphan_resolution_key=None,head_recovery_key=None,head_anchor_id=None):
     """Explicit independent empty witness; not a migration or catch-up path."""
     if head_witness_id is None:
         raise ActivationRejected("explicit head witness identity required")
     provision_head(path,_identity(census,registry_id,ledger_id,trusted_key,
-                                  orphan_resolution_key,head_witness_id,head_recovery_key))
+                                  orphan_resolution_key,head_witness_id,head_recovery_key,head_anchor_id))
+
+
+def provision_reader_head_anchor(path,census,*,registry_id,ledger_id,trusted_key,
+                                 head_witness_id,head_anchor_id,orphan_resolution_key=None,head_recovery_key=None):
+    """Provision empty trusted synthetic anchor, never materialize from witness."""
+    binding=_identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,
+                      head_witness_id,head_recovery_key,head_anchor_id)
+    provision_anchor(path,binding)
 
 
 class _Journal:
@@ -238,19 +252,27 @@ class DurableReaderFence(LocalRetentionFence):
     """Same local coordinator, explicitly opted into a persistent journal."""
 
     def __init__(self,transport,census,*,reader_path,registry_id,path,ledger_id,trusted_key,clock,grace_seconds,
-                 orphan_resolution_key=None,head_witness_path=None,head_witness_id=None,head_recovery_key=None):
+                 orphan_resolution_key=None,head_witness_path=None,head_witness_id=None,head_recovery_key=None,
+                 head_anchor_path=None,head_anchor_id=None):
         super().__init__(transport,census,path=path,ledger_id=ledger_id,trusted_key=trusted_key,
                          clock=clock,grace_seconds=grace_seconds)
         if Path(reader_path).resolve() == Path(path).resolve():
             raise ActivationRejected("reader and activation journals must be distinct")
         if (head_witness_path is None)!=(head_witness_id is None):
             raise ActivationRejected("head witness identity/path must be paired")
-        binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,head_witness_id,head_recovery_key)
+        if (head_anchor_path is None)!=(head_anchor_id is None):
+            raise ActivationRejected("anchor identity/path must be paired")
+        if head_anchor_path is not None:
+            if head_witness_path is None:
+                raise ActivationRejected("anchor requires witness")
+            require_distinct(reader_path,path,head_witness_path,head_anchor_path)
+        binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,
+                            head_witness_id,head_recovery_key,head_anchor_id)
         self._witness = None
         if head_witness_path is not None:
             if Path(head_witness_path).resolve() in (Path(reader_path).resolve(),Path(path).resolve()):
                 raise ActivationRejected("head witness must be distinct")
-            self._witness = HeadWitness(head_witness_path,binding)
+            self._witness = HeadWitness(head_witness_path,binding,anchor_path=head_anchor_path)
         try:
             self._journal = _Journal(reader_path,binding,self._witness)
         except BaseException:

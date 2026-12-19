@@ -8,6 +8,7 @@ from contextlib import contextmanager
 
 from scripts.lantmateriet_durable_reader_fence import _Journal, _identity
 from scripts.lantmateriet_reader_head_witness import HeadWitness
+from scripts.lantmateriet_reader_head_anchor import require_distinct
 from scripts.lantmateriet_head_recovery_intent import (
     ALLOWED, HeadObservation, HeadRecoveryReceipt, recovery_bytes,
     encode_recovery, verify_recovery,
@@ -18,14 +19,19 @@ from scripts.lantmateriet_signed_activation import _transaction
 
 @contextmanager
 def _fenced(census,*,reader_path,head_witness_path,registry_id,path,ledger_id,trusted_key,
-            head_witness_id,head_recovery_key,orphan_resolution_key=None):
+            head_witness_id,head_recovery_key,orphan_resolution_key=None,
+            head_anchor_id=None,head_anchor_path=None):
     from pathlib import Path
     if (head_recovery_key is None or len({Path(p).resolve() for p in
                     (reader_path,head_witness_path,path)})!=3):
         raise ActivationRejected("explicit independent recovery stores/authority required")
+    if (head_anchor_path is None)!=(head_anchor_id is None):
+        raise ActivationRejected("anchor path/identity mismatch")
+    if head_anchor_path is not None:
+        require_distinct(reader_path,head_witness_path,path,head_anchor_path)
     binding=_identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,
-                      head_witness_id,head_recovery_key)
-    w=HeadWitness(head_witness_path,binding)
+                      head_witness_id,head_recovery_key,head_anchor_id)
+    w=HeadWitness(head_witness_path,binding,anchor_path=head_anchor_path)
     try:
         j=_Journal(reader_path,binding,w,recovery_only=True)
         try:
