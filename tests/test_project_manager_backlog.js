@@ -235,3 +235,33 @@ for (const intake of [undefined,ext([],"partial"),ext([pr,pr]),ext([{...pr,head_
 renderReviews({...reviewFixture([]),ai_review_intake:ext([])},false,false);
 assert.ok(reviewSummary.textContent.includes("0 öppna gransknings-PR"));
 console.log("Isolated review PRs: known, partial, malformed/stale, cross-repo link and ID isolation passed.");
+
+const planningRow = {id:"PM-027-A",phase:"core",recommended_priority:"P1",assessed_on:"2026-12-20",
+  reason:"Fiktivt test",evidence:["https://github.com/example/repo/pull/42"],confidence:"low",
+  estimates:{ai_minutes:[30,60],extra_cost_ore:[0,0],input_tokens:null}};
+const planTask = {...taskWithMilestones,planning:{schema_version:1,status:"recorded",rows:[planningRow]}};
+const planningSnapshot = task => ({status:"success", task_count:1,source_repository:"example/repo",source_path:"docs/PROJECT_BACKLOG.md",tasks:[task]});
+render(planningSnapshot(planTask),"2026-12-20T10:00:00Z",false);
+assert.ok(texts(list).includes("Prioriteringsförslag: P1 · Bedömd denna översynsvecka"));
+assert.ok(texts(list).includes("AI-arbetstid: 30–60 min"));
+assert.ok(texts(list).includes("Tillkommande kostnad: 0 SEK"));
+assert.ok(texts(list).includes("Input-tokens: Okänt"));
+assert.ok(texts(list).includes("P0 · Högsta prioritet"));
+render(planningSnapshot(planTask),"2026-12-21T06:00:00Z",false);
+assert.ok(texts(list).includes("Historisk/ej aktuell bedömning"));
+render(planningSnapshot(planTask),"2026-12-21T05:59:00Z",false);
+assert.ok(texts(list).includes("Bedömd denna översynsvecka"));
+render(planningSnapshot(planTask),"2026-12-20T10:00:00Z",true);
+assert.ok(texts(list).includes("Historisk/ej aktuell bedömning"));
+render(planningSnapshot(planTask),"2026-12-19T10:00:00Z",false);
+assert.ok(texts(list).includes("Prioriteringsförslag: Okänt – framtida bedömning"));
+assert.ok(!texts(list).includes("Tillkommande kostnad: 0 SEK"));
+for (const patch of [{id:"PM-999-A"},{phase:"approved"},{assessed_on:"2026-02-30"},
+ {estimates:{ai_minutes:[20,10]}},{evidence:["javascript:alert(1)"]},{confidence:"unknown"}]) {
+  render(planningSnapshot({...planTask,planning:{schema_version:1,status:"recorded",rows:[{...planningRow,...patch}]}}),"2026-12-20T10:00:00Z",false);
+  assert.ok(texts(list).includes("Planeringsunderlag ogiltigt eller tvetydigt"));
+  assert.ok(!texts(list).includes("AI-arbetstid: 30–60 min"));
+}
+render(planningSnapshot({...planTask,duplicate_id:true}),"2026-12-20T10:00:00Z",false);
+assert.ok(texts(list).includes("Planeringsunderlag ogiltigt eller tvetydigt"));
+console.log("Planning render checks passed (weekly boundary, ranges, zero vs unknown, future/stale, invalid, original priority).");

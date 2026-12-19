@@ -156,7 +156,90 @@
         (rows.length ? counts(rows) : "delmål ej strukturerade")));
     }
   };
-  const renderPriorityBacklog = (backlog) => {
+
+  const planningMetrics = {
+    ai_minutes: ["AI-arbetstid", "min"], owner_minutes: ["Ägartid", "min"], calendar_minutes: ["Kalendertid", "min"],
+    input_tokens: ["Input-tokens", ""], output_tokens: ["Output-tokens", ""],
+    extra_cost_ore: ["Tillkommande kostnad", "SEK"], monthly_cost_ore: ["Löpande kostnad", "SEK/mån"],
+    runner_minutes: ["GitHub Actions", "min"], azure_compute_minutes: ["Azure compute", "min"],
+    azure_storage_mib: ["Azure lagring", "MiB"], azure_transfer_mib: ["Azure datatrafik", "MiB"],
+    local_cpu_minutes: ["Lokal CPU-tid", "min"], local_ram_mib: ["Lokal RAM", "MiB"], local_disk_mib: ["Lokal disk", "MiB"]
+  };
+  const planningPhases = {unassessed: "Ej bedömd fas", core: "Kärnfas (förslag)", mandatory: "Obligatorisk fas (förslag)", deferred_candidate: "Uppskjutbar kandidat – ej beslutad"};
+  const planningConfidence = {unknown: "Okänd", low: "Låg", medium: "Medel", high: "Hög"};
+  const planningDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  const planningWeek = observedAt => {
+    if (typeof observedAt !== "string" || !Number.isFinite(Date.parse(observedAt))) return null;
+    const parts = new Intl.DateTimeFormat("sv-SE", {timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23"}).formatToParts(new Date(observedAt));
+    const get = key => parts.find(p => p.type === key)?.value;
+    const day = get("year") + "-" + get("month") + "-" + get("day");
+    if (!planningDate(day)) return null;
+    const monday = new Date(day);
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay()+6)%7) - (monday.getUTCDay() === 1 && Number(get("hour")) < 7 ? 7 : 0));
+    return {day, monday: monday.toISOString().slice(0, 10)};
+  };
+  const validatedPlanning = task => {
+    const p = task.planning;
+    if (task.duplicate_id || p?.schema_version !== 1 || p.status !== "recorded" || !Array.isArray(p.rows) || !p.rows.length || p.rows.length > 27) return null;
+    const milestones = task.milestones === undefined ? [] : validatedMilestones(task);
+    if (!milestones) return null;
+    const ids = new Set([task.id, ...milestones.map(m => m.id)]);
+    const seen = new Set();
+    const isObject = x => x !== null && typeof x === "object" && !Array.isArray(x);
+    const valid = p.rows.every(r => {
+      if (!isObject(r) || Object.keys(r).length !== 8 || !ids.has(r.id) || seen.has(r.id) ||
+          !Object.hasOwn(planningPhases, r.phase) || !Object.hasOwn(planningConfidence, r.confidence) ||
+          (r.recommended_priority !== null && !["P0","P1","P2","P3"].includes(r.recommended_priority)) ||
+          (r.assessed_on !== null && !planningDate(r.assessed_on)) ||
+          typeof r.reason !== "string" || !r.reason.trim() || r.reason.length > 500 || /[\u0000-\u001f]/.test(r.reason) ||
+          !Array.isArray(r.evidence) || r.evidence.length > 5 || new Set(r.evidence).size !== r.evidence.length ||
+          !r.evidence.every(v => validMilestoneEvidence(v) && v.length <= 500) || !isObject(r.estimates) ||
+          (r.id === task.id && r.phase === "deferred_candidate")) return false;
+      seen.add(r.id);
+      if (!Object.entries(r.estimates).every(([k,v]) => Object.hasOwn(planningMetrics,k) &&
+          (v === null || (Array.isArray(v) && v.length === 2 && v.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 1e12) && v[0] <= v[1])))) return false;
+      const hasEstimate = Object.values(r.estimates).some(v => v !== null);
+      return !((hasEstimate && r.confidence === "unknown") ||
+        ((r.phase !== "unassessed" || r.recommended_priority !== null || hasEstimate) && (!r.assessed_on || !r.evidence.length)));
+    });
+    return valid ? p.rows : null;
+  };
+  const renderPlanning = (item, task, week, historical) => {
+    if (task.planning === undefined) {
+      item.appendChild(make("div", "meta", "Planeringsunderlag ej angivet – resursåtgång och prioriteringsförslag okända."));
+      return;
+    }
+    const rows = validatedPlanning(task);
+    if (!rows) {
+      item.appendChild(make("div", "meta backlog-warning", "Planeringsunderlag ogiltigt eller tvetydigt – inga förslag eller estimat visas."));
+      return;
+    }
+    const details = make("details", "backlog-details");
+    details.appendChild(make("summary", "", "Resursplanering och aktuella prioriteringsförslag (" + rows.length + " registrerade rader)"));
+    details.appendChild(make("div", "meta", "Grundprioritet och uppgiftsstatus är oförändrade. Förslag är inte ägarbeslut; ingen totalsummering av huvuduppgift och delmål."));
+    for (const r of rows) {
+      const current = !historical && week && r.assessed_on && r.assessed_on <= week.day && r.assessed_on >= week.monday;
+      const future = week && r.assessed_on && r.assessed_on > week.day;
+      const row = make("div", "item");
+      row.appendChild(make("strong", "", r.id + " · " + planningPhases[r.phase]));
+      row.appendChild(make("div", "meta", "Prioriteringsförslag: " + (future ? "Okänt – framtida bedömning" : r.recommended_priority || "Okänt") +
+        " · " + (current ? "Bedömd denna översynsvecka" : r.assessed_on ? "Historisk/ej aktuell bedömning – ompröva" : "Ej bedömd") +
+        (r.assessed_on ? " · " + r.assessed_on : "")));
+      row.appendChild(make("div", "meta", "Motivering: " + r.reason + " · Tillförlitlighet: " + planningConfidence[r.confidence]));
+      const formatter = new Intl.NumberFormat("sv-SE", {maximumFractionDigits: 2});
+      for (const [k,[label,unit]] of Object.entries(planningMetrics)) {
+        const v = future ? null : r.estimates[k];
+        const converted = n => formatter.format(k.endsWith("_ore") ? n / 100 : n);
+        row.appendChild(make("div", "meta", label + ": " + (v == null ? "Okänt" : converted(v[0]) + (v[0] === v[1] ? "" : "–" + converted(v[1])) + (unit ? " " + unit : ""))));
+      }
+      for (const href of r.evidence) {const link = make("div", "meta"); addLink(link, href, "Planeringsevidens"); row.appendChild(link);}
+      details.appendChild(row);
+    }
+    item.appendChild(details);
+  };
+
+  const renderPriorityBacklog = (backlog, observedAt = null, historical = true) => {
     const backlogSummary = byId("priority-backlog-summary");
     const backlogEl = byId("priority-backlog-list");
     backlogEl.replaceChildren();
@@ -170,6 +253,9 @@
     backlogSummary.textContent = backlog.task_count + " strukturerade uppgifter · källa " +
       backlog.source_repository + "/" + backlog.source_path +
       (backlog.source_commit ? " · commit " + backlog.source_commit.slice(0, 7) : "");
+    const week = planningWeek(observedAt);
+    backlogSummary.textContent += week ? " · Översynsvecka fr.o.m. " + week.monday + " (måndag 07:00 svensk tid)" : " · Översynsvecka okänd";
+    if (historical) backlogSummary.textContent += " · Planeringsförslag ej aktuell verifiering";
     const groups = new Map([["P0", []], ["P1", []], ["P2", []], ["P3", []], ["Övrig / okänd prioritet", []]]);
     backlog.tasks.forEach((task) => {
       const match = String(task.priority || "").match(/^P[0-3](?=\s|$)/i);
@@ -191,6 +277,7 @@
         item.appendChild(make("div", "meta", "Status: " + backlogExcerpt(task.status, 260)));
         item.appendChild(make("div", "meta", "Nästa steg: " + backlogExcerpt(task.next_step, 240)));
         renderMilestones(item, task);
+        renderPlanning(item, task, week, historical);
         const details = make("details", "backlog-details");
         details.appendChild(make("summary", "", "Mål, full status och nästa steg"));
         for (const [label, value] of [["Mål", task.goal], ["Status", task.status], ["Nästa steg", task.next_step], ["Evidens", task.evidence]]) {
@@ -419,7 +506,7 @@
     if (work.length > 25) workEl.appendChild(make("div", "meta", "Visar 25 av " + work.length + " öppna poster."));
 
     renderAIReviews(data, partial, stale);
-    renderPriorityBacklog(data.priority_backlog);
+    renderPriorityBacklog(data.priority_backlog, data.observed_at_utc, partial || stale);
 
     const runsEl = byId("runs-list");
     runsEl.replaceChildren();
