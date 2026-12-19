@@ -1,0 +1,48 @@
+# Skogssikt v1 – målbild för feedpersistens och läs-API
+
+Datum: 2026-12-19. **Status: offline designkandidat med syntetiska testbevis, inte migration, inte driftsatt API.** Bas: main `68b6ece5cf1be8039bde8b2da8f46d2b9c711996`. Produktionsbeslut, rättigheter, verklig CRS och separat testmiljö kvarstår.
+
+## Verifierat i repo – vad kan återanvändas?
+
+| Befintlig byggsten | Roll | Begränsning |
+|---|---|---|
+| [schema.sql](../skogskoll/db/schema.sql) `source_observations` | Aktuell observation, unik source/source_id, hash + geom | Senare scan kan skriva över den; inte en historisk snapshotversion. |
+| [002](../skogskoll/db/migrations/002_observation_history.sql) `source_observation_history` | History-ID, source/source_id, observed_at, hash, attribut, geom, poll_run_id, worker-eventtyp | Unchanged skapar normalt ingen rad; poll_run kan vara failed/partial, FK kan sättas null. Append-only är workerbeteende, inte en i 002 verifierad generell immutability-trigger. |
+| [002](../skogskoll/db/migrations/002_observation_history.sql) `scan_sessions`, `scan_seen_ids` | Scan-ID, offset, counts, unika sedda ID:n | Seen-ID saknar content_hash och history-ID, FK cascade. Full count är inte innehållsversion. |
+| [003](../skogskoll/db/migrations/003_atomic_page_commit.sql) | Atomiska sidcommits, current state + ändringshistorik + seen-ID, terminal completion | Ofullständig körning kan ha committat flera sidor. Ingen falsk inaktivering av frånvaro. |
+| [005](../skogskoll/db/migrations/005_snapshot_envelope_registry.sql) `snapshot_envelopes` | Immutable snapshot-ID/run/scan, käll- och scope-metadata, komplett/partial/failed, historisk rights metadata | Bevisar inte exakt recordversion per ID. Snapshot rights är inte aktuell kundrättighet. |
+| [004](../skogskoll/db/migrations/004_watch_area_matching.sql) | Service-role-only aktuell PostGIS-matchning med ST_DWithin / ST_Intersects | Läser aktiv current observation, saknar historisk snapshotnyckel och eget ownerfilter. Får inte användas som kund-API eller historisk matchning. |
+| [006](../skogskoll/db/migrations/006_explicit_api_grants.sql) | Explicit least privilege, auth äger watch_areas/alert_events via RLS | Interna observations-/history-/registrytabeller ej direkt läsbara via API-roller. Befintliga grants ska inte vidgas som genväg. |
+
+`alert_events` är kanal-/leveransstatus (email/push), inte en neutral ändringshändelse. `observed_at`, `Inkomdatum` och snapshot captured_at har olika semantik. Historiktyp baseline/inserted/changed/unchanged får inte översättas direkt till kundfeed.
+
+## Föreslagen minimala tilläggsmodell (ej SQL)
+
+1. **Per-scan medlemskap:** intern append-only relation eller likvärdigt atomiskt, beständigt versionsbevis, nyckel (scan_id, source_id), explicit source/content_hash/history_id, versionerad hashsemantik. Samma sidtransaktion som 003 måste binda exakt inkommande normaliserad post till exakt lagrad oföränderlig innehållsversion, även vid unchanged. Referensens source/source_id/hash ska stämma, history-ID får aldrig lösas via latest-at-query-time. Om oföränderlig full canonical payload inte går att återberäkna från history SQL-geometry/JSONB måste exakt canonical bytes eller en separat pinned content reference bevaras; PostGIS round-trip likhet med worker-JSON-hash är inte verifierad. Om referens saknas eller är tvetydig: stoppa, inte gissa. Referensretention/immutability och constraints måste verifieras före migration.
+2. **Finalize:** koppla membership till just den oföränderliga 005 snapshoten, run/scan/source/scope, komplett terminalstatus, exact seen-ID/offset/count och versionerad digest av sorterat medlemskap. Atomic publish: antingen komplett medlemsbevis eller inget; retry måste vara exakt idempotent. Inga nya legacy-bevis från current state eller tidsbaserade history-joins. Partial-run history kan återanvändas *som innehållsreferens* endast när en senare komplett scan faktiskt observerar samma hash och fångar den exakta referensen. Den partiella runnen blir inte en godkänd snapshot. Saknat historiskt medlemsbevis = HOLD.
+3. **Intern feedkandidat:** återanvänd jämförbarhets- och baselinekontraktet; unikt deterministiskt event-ID, referens till snapshot och exakt source_id/content_hash/history-version, detected_at från godkänd snapshot (inte worker observed_at). Baslinje + events i atomisk CAS; första baslinjen tyst, inga borttagningar, känd återkomst efter lucka är konservativt inte nyanmälan. Inget separat kopierat originalarkiv eller event från alert_events. En ny feed-snapshot publiceras först efter full validering.
+4. **Historisk match/release:** separat serverbegränsad operation mot pinned history/version och nuvarande exakt watch-area revision, auth principal från verifierad session, enabled, current product/source/layer rights + evidence/validity. Använd samma PostGIS-metoder som 004 först efter verifierad CRS och exakt historisk geometri; inte dess current-state query. Ingen browser-access till history/registry/internal match, inget service_role i klient. Välj minsta DB/API-roll med explicit grants/revokes, verifierad RLS, säkert search_path, ingen godtycklig owner-input. Nuvarande rättighets- och källunderlag kräver separata ägarbeslut. Återkallad rättighet eller område blockerar läsning utan att historiken raderas. Match receipts får inte överföras mellan ägare eller arearevisioner.
+5. **Versionerad release-view:** föreslagen intern version över baseline head + policy/area/right/geometry revision; auth + read av exakt release i en verifierad DB-snapshot, kontroll av aktuell rights/area revision före publicering. En page produceras från samma behöriga listprojektionsresultat för karta/historik/feed. Rättighetsrevocation, ändrad policy eller ny datarevision invaliderar befintlig cursor; inget cachat fallback. Faktisk MVCC, concurrent revocation/commit, replay, key rotation, TTL/clock, transportsäkerhet och timing/cache testas separat.
+
+## Föreslaget läs-API (ej publicerat)
+
+| Operation | Förfrågan | Svar |
+|---|---|---|
+| GET /v1/feed | watch_area_id, day, limit, cursor | En gemensam release-page: feed/history och motsvarande GeoJSON features med samma event-ID, next_cursor eller null. |
+| GET /v1/feed/events/{event_id} | watch_area_id och samma day-scope i denna kandidat | Samma behörighetsgrind på nytt; exakt event + historisk feature om tillåtet. |
+
+Fast UTC detected-day i fixture, inte slutligt kundtidszonsbeslut. Keyset sort detected_at DESC, event_id ASC; avgränsad limit 1–100. Cursor binder authenticated actor + area/day/limit, releaseversion, sist godkända event-ID, issued/expiry; HMAC med separat servernyckel, inga råa owner/policy/versionfält. 60 s icke-glidande fixture-lease, inget produktions-SLA. Ingen cursor är en åtkomstbiljett: kontrollera principal/owner/current rights vid varje anrop. Replays inom samma giltiga scope/version är idempotenta. Färsk förfrågan vid stale cursor; inga dolda partiella svar eller falsk tom feed.
+
+Statuskandidat: ok (inkl. ärlig tom lista), invalid_request, unauthenticated, not_found (främmande/inaktivt/saknat område eller ej synligt event), invalid_cursor (manipulerad/fel scope), stale_cursor (ändrad release/expiry), unavailable (okänd/stale/delvis evidens eller dependencyfel). HTTP-statusmappning och cache headers kräver separat test/design. Ingen generell timing-side-channel-garanti. 
+
+## Offline-bevis och kvarvarande integrationsskillnad
+
+- [Membership fixture](../skogskoll/tests/fixtures/worker-snapshot-membership-fixture.mjs) använder befintlig worker-adapter och verklig JS contentHash över syntetiska point/primitive attributes, avstämmer föreslagen trusted medlemsreceipt och referenser mot registry/scan/seen/history. Normaliserade records accepteras av #1901:s SQLite-baslinje, och test binder faktisk committad eventhash till rätt history-ID trots senare eller tidigare misslyckad run.
+- [Page fixture](../skogskoll/tests/fixtures/customer-view-page-fixture.mjs) bygger ovanpå #1907:s **separata** geometry-fixture (dess versionerade synthetic-record hash, inte worker contentHash). Återkontrollerar befintlig owner/rights samt trusted revision före/efter läsning; HMAC-marker med exact release digest och keyset. Map/history/feed-sidor har identiska event-ID.
+- Dessa är två kompatibilitetsprov, inte en sammanhängande produktions worker-to-map-kedja: förena canonical worker-record/hash/geometry med release-view-mappningen genom en separat DB-testdesign. SQLite-fixture är inte mål-Databas. Medlemsreceipt måste skapas atomiskt vid faktisk ingest; nuvarande repo genererar den inte. History-hash-/receiptmatchning autentiserar inte innehållets ursprung eller provider. Inga data- eller rättighetsbevis uppstår ur syntetiska rader.
+- [Riktade tester](../skogskoll/tests/sqlite/worker-membership-and-page-fixture.test.mjs) kör 15 nya metoder, 84/84 totalt i vald lokal testmirror; explicit Node 22 CI-steg.
+
+## Nästa grind – testmiljö före produktionsbeslut
+
+Förbered separat, disponibel PostgreSQL/PostGIS/Supabase testmodell med syntetiska fixture rows och föreslagen membership/finalize design för granskning. Ägaren beslutar separat om testprojekt/åtkomst/kostnad och körscope. Ingen migration eller liveändring här. Acceptera först efter verifierad atomic membership/page commit inklusive crash/retry/partial, hash/geometry roundtrip, baseline/event CAS, actual two-account auth + RLS/grants deny-anon/foreign/raw, PostGIS-exakt historisk match och concurrerande revoke/area revision/page read. Sedan verklig browseracceptans (karta/historik/feed, fel/empty/stale, logout), separat kommersiella rättigheter, och verklig nationell CRS/topologi/snapshot-jämförbarhet; samtliga fortfarande HOLD där underlag saknas.
+
