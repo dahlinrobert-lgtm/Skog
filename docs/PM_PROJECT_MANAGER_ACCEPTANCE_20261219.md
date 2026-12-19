@@ -50,4 +50,9 @@ Tidigare ägarkontroll av #1795 (Entra, 12/51, PM-033 A–E) och #1803 (oberoend
 | PM-027 källrapport, full daglig drift, 43 adaptergap och custody | Fortsatt operativt arbete; rättighets-/säkerhetsgrindar kvar |
 | PM-029 A–D | Fortsatt partial; nya bevis uppgraderar inte automatiskt beroenden eller alla acceptanskriterier |
 
-Nästa: ägarens normala pollingkontroll och jämförelse av status/källrapport, observera kommande publicerad inventory (inte manuellt dispatch här). Efter normal liveacceptans kan verktygets implementationsspår avslutas som egen avgränsad leverans, och resterande drifts-/källarbete styras med befintliga PM-uppgifter. Full produkt- eller PM-027/029-slutstatus får inte härledas ur detta. 
+Nästa: ägarens normala pollingkontroll och jämförelse av status/källrapport, observera kommande publicerad inventory (inte manuellt dispatch här). Efter normal liveacceptans kan verktygets implementationsspår avslutas som egen avgränsad leverans, och resterande drifts-/källarbete styras med befintliga PM-uppgifter. Full produkt- eller PM-027/029-slutstatus får inte härledas ur detta.
+
+
+## Ägarbeslut 2026-12-19 – löpande projektstyrning
+
+Efter merge av [#1808](https://github.com/dahlinrobert-lgtm/Skog/pull/1808) har ägaren beslutat att avsluta verktygets avgränsade organisations-/implementationsspår och övergå till löpande projektstyrning. Normal livepollingkontroll efter #1806 är inte uttryckligen rapporterad; post-#1806 inventory, PM-027/029 operativa grindar och övriga produktdelmål kvarstår i ordinarie backlogg. Befintliga mandat, prioriteringsregler, godkännandegrindar och scheman oförändrade. Se [AI_HANDOVER.md](AI_HANDOVER.md) för arbetssätt och nästa steg. Inga nya automatiseringar eller driftåtgärder godkänns.

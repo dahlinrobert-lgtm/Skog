@@ -122,3 +122,8 @@ Kandidat: samma privata Entra-scope, 1-minutspolling Stockholm aktiv tid (vardag
 ## Projektstyrning efter #1806 (2026-12-19)
 
 [Verifiering och acceptanslogg](PM_PROJECT_MANAGER_ACCEPTANCE_20261219.md): #115–#117 och publisher #105–#107 verifierar #1799:s nya statusstruktur. Main-CI efter #1806 success; faktisk #1806-render och kompletthetsgrind verifierade offline mot tre verkliga artifacts. Normal ägarverifiering av livepolling och första post-#1806 inventory återstår. PM-027/029 operativa grindar kvar; ingen förändring av auth, källa, Azure, rättighet eller schema.
+
+
+## Ägarbeslut 2026-12-19 – löpande projektstyrning
+
+Efter merge av [#1808](https://github.com/dahlinrobert-lgtm/Skog/pull/1808) har ägaren beslutat att avsluta verktygets avgränsade organisations-/implementationsspår och övergå till löpande projektstyrning. Normal livepollingkontroll efter #1806 är inte uttryckligen rapporterad; post-#1806 inventory, PM-027/029 operativa grindar och övriga produktdelmål kvarstår i ordinarie backlogg. Befintliga mandat, prioriteringsregler, godkännandegrindar och scheman oförändrade. Se [AI_HANDOVER.md](AI_HANDOVER.md) för arbetssätt och nästa steg. Inga nya automatiseringar eller driftåtgärder godkänns.
