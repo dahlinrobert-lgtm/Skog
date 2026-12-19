@@ -1430,3 +1430,232 @@ Twenty new tests pass locally on Python 3.12 including exact dependency pins, ol
 Independent new `scripts/sentinel_reference_laser_ftps_transport_rehearsal.py` exercises a finite artificial explicit FTPS transcript against the existing inventory contract. Fixed 11 phases (greeting, TLS acceptance, synthetic control peer verdict, fixture authentication, PBSZ zero, protected data, one inventory start, synthetic data peer verdict, bounded artificial JSON chunks, positive completion, clean close); exact typed phase/status and monotonic synthetic 10-second budget, max 16 chunks/64 KiB, existing 256-entry and declared-size bounds. No live host, path, callable, FTP client, socket, certificate or login; no RETR/crawl/retry; simulated TLS verdict not real peer verification, JSON is not MLSD wire format, timestamps not actual elapsed time. Invalid/incomplete/reordered transcript, TLS/protection failure, malformed data or close failure suppresses all aggregates. Inert CLI exit 2, all real source/download/storage/authority flags false. Twenty-one Python 3.12 local tests passed; Linux CI floor 614 and Windows additional exact 21 tests (expected 268) staged, not yet observed.
 
 Next after CI: if separate metadata-only consent given, publish pinned runbook for local owner one-shot; independently design fake stream/MLSD parser and private archive manifest/capacity plan, establish official fixed directory, scope and rights before any separately approved live listing. No actual API/FTPS requests, credentials, raster, source bytes, storage or model evaluation. All previous provider/rights/custody/F03/F04/Norrbotten/Satmosaik/model/publication holds and labels 0/0 unchanged.
+
+
+## 2026-12-19 – Authorized local console metadata-only owner command
+
+[#1881](https://github.com/dahlinrobert-lgtm/Skog/pull/1881) merged at `040dbcace7386ae062153cbe5be5c22a46566507`; [reference CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50534127906) success, Linux 614/614 (155927039619), Windows 268/268 (155927039251), UI and snapshot workflows success. Owner explicitly approved in conversation exactly one local read-only console metadata test on private Windows, verified direct Python 3.12 and three pin-bound GitHub code fetches, no keyboard input during diagnostic, console changes, credentials, provider calls, raster or repeat. Supersedes only consent hold for `laser-local-console-metadata-owner-20261219-v1`; prior provider and dummy intents remain consumed/unchanged.
+
+Three source files re-read from immutable #1879 merge `56ee9a37722f4282f93f094a5d8dd11bfe21090d`, hashes and byte lengths verified again 3/3 as recorded above. Isolated inert CLI exit 2 confirmation_required, zero workers/network/queue read or removal/mode changes; all flags false. The actual pinned parser accepted a fresh equivalent 15-minute synthetic approval derived from command scope (828 bytes) in temporary custody without marker or dispatch. Static PowerShell review verified three exact pins/sizes, fixed source commit, no Read-Host or old intent, fixed registry Python pin, separate new-only custody, fixed safe paths, three no-redirect code fetches, inert preflight, exact bounded JSON schema and zero/false flags, create-only durable 15-minute approval, one bounded invocation, sanitized receipt only or STOP. PowerShell unavailable in this environment; not parsed or executed by PowerShell, not actual Windows metadata evidence.
+
+Next: merge this documentation PR then owner copies only [the new metadata-only command](SENTINEL_LASER_OWNER_ONE_SHOT_RUNBOOK_2026-12-19.md#authorized-local-console-metadata-only-command) into ordinary interactive PowerShell on private Windows once. After starting the block **do not type anything**; no test phrase, no login, no retry/remove/reset even if preflight stops. Return only sanitized JSON/exit code or STOP stage. Exit 2 and status blocked deliberate even for queue_empty_observed; no proof of masked input or real credential handling. Source requests, FTPS listing/download, raster, OneDrive/Azure writes, model/publication remain unauthorized; labels 0/0. Next engineering: classify owner receipt, then separately review any future dummy/credential feasibility steps; independently continue synthetic stream/MLSD parser and private archive planning. No actual local diagnostic or external provider traffic performed by this PR.
+
+
+### Authorized local console metadata-only command
+
+After this documentation PR is merged, copy the complete single block below into ordinary interactive PowerShell on your private Windows computer exactly once. Do not copy previous commands. After starting the block, do not type anything; there is no confirmation prompt, no test phrase, and no login. Wait for the bounded JSON/exit code or STOP stage; return only that output, no local paths or screenshots needed. Do not repeat the block or delete/alter staging or custody files, even if it stops before the diagnostic. Exit 2 is expected and status remains blocked even for an empty queue. The three code downloads are the only intended network operations; no provider call or credential input. The PowerShell block was statically checked, not executed on Windows.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $PSNativeCommandUseErrorActionPreference = $false
+    $Stage = 'scope'
+    try {
+        function Safe-Directory([string]$Path) {
+            if ($Path -notmatch '^[A-Za-z]:\\' -or
+                [IO.Path]::GetFullPath($Path) -ine $Path -or
+                [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Path)).DriveType -ne [IO.DriveType]::Fixed) { throw 'stop' }
+            for ($i=0; $i -lt 24; $i++) {
+                $D = Get-Item -LiteralPath $Path -Force
+                if ($D -isnot [IO.DirectoryInfo] -or ([long]$D.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+                if ($null -eq $D.Parent) { return }
+                $Path = $D.Parent.FullName
+            }
+            throw 'stop'
+        }
+        function Safe-File([string]$Path, [long]$Max) {
+            $F = Get-Item -LiteralPath $Path -Force
+            if ($F -isnot [IO.FileInfo] -or $F.Length -lt 1 -or $F.Length -gt $Max -or
+                ([long]$F.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+            Safe-Directory $F.Directory.FullName
+        }
+        function Assert-Pin([string]$Path,[long]$Size,[string]$Pin) {
+            Safe-File $Path $Size
+            if ((Get-Item -LiteralPath $Path -Force).Length -ne $Size -or
+                (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ine $Pin) { throw 'stop' }
+        }
+
+        $Stage = 'python_registry'
+        $Candidates = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($Hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)) {
+            foreach ($View in @([Microsoft.Win32.RegistryView]::Registry64,[Microsoft.Win32.RegistryView]::Registry32)) {
+                $Base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($Hive,$View)
+                try {
+                    foreach ($Tag in @('3.12','3.12-32')) {
+                        $K = $Base.OpenSubKey(('SOFTWARE\Python\PythonCore\' + $Tag + '\InstallPath'),$false)
+                        if ($null -eq $K) { continue }
+                        try {
+                            $Opt = [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames
+                            $Install = $K.GetValue('', $null, $Opt)
+                            $Exe = $K.GetValue('ExecutablePath', $null, $Opt)
+                            if ($Install -isnot [string] -or $Install -notmatch '^[A-Za-z]:\\') { throw 'stop' }
+                            $Expected = [IO.Path]::Combine($Install,'python.exe')
+                            if ($null -eq $Exe) { $Exe = $Expected }
+                            if ($Exe -isnot [string] -or $Exe -ine $Expected -or
+                                [IO.Path]::GetFullPath($Exe) -ine $Exe) { throw 'stop' }
+                            [void]$Candidates.Add($Exe)
+                        } finally { $K.Dispose() }
+                    }
+                } finally { $Base.Dispose() }
+            }
+        }
+        if ($Candidates.Count -ne 1) { throw 'stop' }
+        $Py = @($Candidates)[0]
+        $PythonPin = '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+        function Assert-Python {
+            Safe-File $Py 67108864
+            if ([IO.Path]::GetFileName($Py) -ine 'python.exe' -or
+                (Get-FileHash -LiteralPath $Py -Algorithm SHA256).Hash -ine $PythonPin) { throw 'stop' }
+        }
+        Assert-Python
+        & $Py -I -S -B -c "import sys,os; assert os.name=='nt' and sys.version_info[:2]==(3,12) and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode" 2>$null
+        if ($LASTEXITCODE -ne 0) { throw 'stop' }
+
+        $Stage = 'custody'
+        $Local = $env:LOCALAPPDATA
+        Safe-Directory $Local
+        $Parent = Join-Path $Local 'Skogssikt'
+        Safe-Directory $Parent
+        $Custody = Join-Path $Parent 'LaserConsoleMetadataOwner'
+        if (Test-Path -LiteralPath $Custody) { throw 'stop' }
+        New-Item -ItemType Directory -Path $Custody | Out-Null
+        Safe-Directory $Custody
+        function Assert-EmptyCustody {
+            Safe-Directory $Custody
+            if (@(Get-ChildItem -LiteralPath $Custody -Force).Count -ne 0) { throw 'stop' }
+        }
+        Assert-EmptyCustody
+        $Intent = 'laser-local-console-metadata-owner-20261219-v1'
+        $Approval = Join-Path $Custody ($Intent + '.approval.json')
+
+        $Stage = 'code_staging'
+        $Root = Join-Path $Parent ('LaserConsoleMetadata-code-' + [guid]::NewGuid().ToString('N'))
+        $Launcher = Join-Path $Root 'launcher'
+        $Bundle = Join-Path $Root 'bundle'
+        $Scripts = Join-Path $Bundle 'scripts'
+        foreach ($D in @($Root,$Launcher,$Bundle,$Scripts)) {
+            New-Item -ItemType Directory -Path $D | Out-Null
+            Safe-Directory $D
+        }
+        $Commit = '56ee9a37722f4282f93f094a5d8dd11bfe21090d'
+        $Entry = 'sentinel_reference_laser_console_metadata_owner_candidate.py'
+        $Pins = [ordered]@{
+            'sentinel_reference_laser_console_metadata_owner_candidate.py' = '79f9a1af347323e18b9c09f1aec085c5af502ab444c99cc039e4dcdfc20e4f76'
+            'sentinel_reference_laser_console_metadata_rehearsal.py' = '22bf4cc415439aed4d95cb5ce98d8c85dda416735c36b1c8815e032d82059bb6'
+            'sentinel_reference_laser_console_preflight_contract.py' = 'dfee4ea65ee08dbefb033afb7b7347d1334522d3a14127692bc55b8c300db94e'
+        }
+        $Sizes = @(18540,4087,3514)
+        $Paths = [ordered]@{}
+        $i = 0
+        foreach ($Name in $Pins.Keys) {
+            $Dir = $Scripts
+            if ($Name -ceq $Entry) { $Dir = $Launcher }
+            $Dest = Join-Path $Dir $Name
+            $Paths[$Name] = $Dest
+            Invoke-WebRequest -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -Uri ('https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/' + $Commit + '/scripts/' + $Name) -OutFile $Dest
+            Assert-Pin $Dest $Sizes[$i] $Pins[$Name]
+            $i++
+        }
+        function Assert-Bundle {
+            foreach ($D in @($Root,$Launcher,$Bundle,$Scripts)) { Safe-Directory $D }
+            if (@(Get-ChildItem -LiteralPath $Root -Force).Count -ne 2 -or
+                @(Get-ChildItem -LiteralPath $Launcher -Force).Count -ne 1 -or
+                @(Get-ChildItem -LiteralPath $Bundle -Force).Count -ne 1 -or
+                @(Get-ChildItem -LiteralPath $Scripts -Force).Count -ne 2) { throw 'stop' }
+            $j = 0
+            foreach ($Name in $Pins.Keys) {
+                Assert-Pin $Paths[$Name] $Sizes[$j] $Pins[$Name]
+                $j++
+            }
+        }
+
+        $Stage = 'inert_preflight'
+        Assert-Python
+        Assert-Bundle
+        $Script = $Paths[$Entry]
+        $Preflight = & $Py -I -S -B $Script 2>$null
+        $Exit = $LASTEXITCODE
+        if (@($Preflight).Count -ne 1 -or $Preflight -isnot [string] -or $Preflight.Length -gt 2048) { throw 'stop' }
+        $Check = $Preflight | ConvertFrom-Json
+        $Flags = @('actual_console_verified','actual_credential_input_verified','actual_reference_verified','actual_historical_coverage_verified','model_evaluation_authorized','live_execution_authorized','visual_no_echo_verified','prompt_authorized','retry_authorized')
+        $Zero = @('network_requests','queue_records_read','queue_records_removed','console_mode_changes')
+        function Is-Integer($Value) { return ($Value -is [int] -or $Value -is [long]) }
+        function Assert-Report($R) {
+            $Expected = @('status','reason','approval_consumed','console_worker_attempts_upper_bound','same_console_observed') + $Flags + $Zero
+            $Names = @($R.PSObject.Properties.Name)
+            if ($Names.Count -ne $Expected.Count -or @($Names | Where-Object { $_ -cnotin $Expected }).Count -ne 0) { throw 'stop' }
+            if ($R.status -cne 'blocked' -or $R.reason -isnot [string] -or
+                $R.approval_consumed -isnot [bool] -or $R.same_console_observed -isnot [bool] -or
+                -not (Is-Integer $R.console_worker_attempts_upper_bound) -or
+                $R.console_worker_attempts_upper_bound -notin @(0,1)) { throw 'stop' }
+            foreach ($Flag in $Flags) { if ($R.$Flag -isnot [bool] -or $R.$Flag -ne $false) { throw 'stop' } }
+            foreach ($Field in $Zero) { if (-not (Is-Integer $R.$Field) -or $R.$Field -ne 0) { throw 'stop' } }
+            if ($R.console_worker_attempts_upper_bound -eq 1 -and -not $R.approval_consumed) { throw 'stop' }
+            if ($R.same_console_observed -and (-not $R.approval_consumed -or $R.console_worker_attempts_upper_bound -ne 1)) { throw 'stop' }
+        }
+        Assert-Report $Check
+        if ($Exit -ne 2 -or $Check.reason -cne 'confirmation_required' -or
+            $Check.console_worker_attempts_upper_bound -ne 0 -or $Check.approval_consumed -ne $false -or
+            $Check.same_console_observed -ne $false) { throw 'stop' }
+
+        $Stage = 'approval_create_once'
+        Assert-Python
+        Assert-Bundle
+        Assert-EmptyCustody
+        $Deps = [ordered]@{}
+        foreach ($Name in $Pins.Keys) {
+            if ($Name -cne $Entry) { $Deps[$Name] = $Pins[$Name] }
+        }
+        $Now = [DateTime]::UtcNow
+        $Format = "yyyy-MM-dd'T'HH:mm:ss'Z'"
+        $Culture = [Globalization.CultureInfo]::InvariantCulture
+        $Record = [ordered]@{
+            intent = $Intent
+            owner_confirmed = $true
+            private_windows = $true
+            no_retry_no_credentials = $true
+            launcher_sha256 = $Pins[$Entry]
+            scope = [ordered]@{
+                purpose = 'console_metadata_only'
+                max_workers = 1; deadline_seconds = 20; network = $false; credentials = $false
+                prompt = $false; queue_records = $false; mode_changes = $false
+            }
+            interpreter_sha256 = $PythonPin
+            dependency_sha256 = $Deps
+            issued_utc = $Now.ToString($Format,$Culture)
+            expires_utc = $Now.AddMinutes(15).ToString($Format,$Culture)
+        }
+        $Bytes = [Text.UTF8Encoding]::new($false).GetBytes(($Record | ConvertTo-Json -Depth 6 -Compress))
+        if ($Bytes.Length -lt 1 -or $Bytes.Length -gt 4096) { throw 'stop' }
+        $Stream = [IO.File]::Open($Approval,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try { $Stream.Write($Bytes,0,$Bytes.Length); $Stream.Flush($true) } finally { $Stream.Dispose() }
+        Safe-File $Approval 4096
+        $ApprovalHash = (Get-FileHash -LiteralPath $Approval -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        $Stage = 'one_shot'
+        Assert-Python
+        Assert-Bundle
+        Safe-Directory $Custody
+        if (@(Get-ChildItem -LiteralPath $Custody -Force).Count -ne 1) { throw 'stop' }
+        Safe-File $Approval 4096
+        if ((Get-FileHash -LiteralPath $Approval -Algorithm SHA256).Hash -ine $ApprovalHash) { throw 'stop' }
+        Write-Host 'Code and inert preflight verified. Starting one local read-only metadata attempt. Do not type anything; no retry.'
+        $Result = & $Py -I -S -B $Script '--confirm-owner-one-shot-console-metadata-only' $Pins[$Entry] $ApprovalHash 2>$null
+        $Exit = $LASTEXITCODE
+        # The pinned launcher returns bounded, sanitized JSON; exit 2 is expected.
+        if ($Exit -ne 2) { throw 'stop' }
+        if (@($Result).Count -ne 1 -or $Result -isnot [string] -or $Result.Length -gt 2048) { throw 'stop' }
+        $Parsed = $Result | ConvertFrom-Json
+        Assert-Report $Parsed
+        $Reasons = @('console_handle_unavailable','console_modes_unavailable','vt_input_enabled','queue_count_unavailable','queue_has_pending_events','queue_empty_observed','console_metadata_failure','console_metadata_cleanup_unverified','console_metadata_binding_unavailable','console_not_shared','deadline','input_cancelled','deadline_or_receipt','worker_failure','request_outside_plan','worker_cleanup_unverified','untrusted_receipt','unsafe_path','owner_windows_required','owner_runtime_required','interpreter_digest','owner_staging_required','bundle_shape','bundle_digest','byte_budget','file_changed','import_already_loaded','import_origin','approval_digest','approval_record','approval_expiry','custody_shape','already_consumed','marker_write_failed','outside_scope','local_failure')
+        if ($Parsed.reason -cnotin $Reasons) { throw 'stop' }
+        $SharedReasons = @('console_handle_unavailable','console_modes_unavailable','vt_input_enabled','queue_count_unavailable','queue_has_pending_events','queue_empty_observed','console_metadata_cleanup_unverified','console_metadata_binding_unavailable')
+        if ($Parsed.reason -cin $SharedReasons -and -not $Parsed.same_console_observed) { throw 'stop' }
+        if ($Parsed.reason -ceq 'console_not_shared' -and $Parsed.same_console_observed) { throw 'stop' }
+        $Parsed | ConvertTo-Json -Compress
+        Write-Host ('Probe exit code: ' + $Exit)
+    } catch {
+        Write-Host ('STOP at stage: ' + $Stage + '; do not retry or remove files.')
+    }
+}
+```
