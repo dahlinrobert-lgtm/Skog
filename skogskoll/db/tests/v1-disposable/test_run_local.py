@@ -1,9 +1,11 @@
-"""Runner safety checks only; every process launch is mocked."""
+"""Runner safety checks: DB processes mocked; owner admission uses inert Bash."""
 import contextlib
 import io
 import os
 from pathlib import Path
 import tempfile
+import subprocess
+import textwrap
 import unittest
 from unittest.mock import patch, Mock
 
@@ -107,6 +109,74 @@ class RunnerSafetyTests(unittest.TestCase):
 
     def test_unknown_stop_retains_private_directory(self):
         self.mocked_execution(4)
+
+
+
+class OwnerGateTests(unittest.TestCase):
+    def setUp(self):
+        workflow = (r.DB.parents[1] / ".github/workflows/skogskoll-v1-disposable-db-one-shot.yml").read_text()
+        self.gate = textwrap.dedent(workflow.split("      - name: Verify explicit owner scope", 1)[1]
+            .split("        run: |\n", 1)[1].split("      - name:", 1)[0])
+        self.ancestry = textwrap.dedent(workflow.split("      - name: Confirm reviewed commit is in main history", 1)[1]
+            .split("        run: |\n", 1)[1].split("      - uses:", 1)[0])
+        self.sha = "a" * 40
+        self.env = {
+            "PATH": os.defpath, "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_REF": "refs/heads/rehearsal/v1-postgis-owner-20261220",
+            "ACTOR": "dahlinrobert-lgtm", "TRIGGERING_ACTOR": "dahlinrobert-lgtm",
+            "OWNER": "dahlinrobert-lgtm", "GITHUB_RUN_ATTEMPT": "1",
+            "EXPECTED_SHA": self.sha, "GITHUB_SHA": self.sha,
+            "CONFIRMATION": "RUN_SYNTHETIC_V1_DB_ONCE",
+        }
+
+    def invoke(self, overrides=None):
+        return subprocess.run(["bash", "-c", self.gate], env=self.env | (overrides or {}),
+                              capture_output=True, text=True, timeout=5)
+
+    def test_owner_fixed_branch_accepts_exact_sha(self):
+        self.assertEqual(self.invoke().returncode, 0)
+
+    def test_main_and_other_branch_denied(self):
+        for ref in ("refs/heads/main", "refs/heads/other", "refs/tags/other"):
+            with self.subTest(ref=ref):
+                result = self.invoke({"GITHUB_REF": ref})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("dedicated rehearsal branch", result.stderr)
+
+    def test_wrong_owner_and_trigger_denied(self):
+        for key in ("ACTOR", "TRIGGERING_ACTOR", "OWNER"):
+            with self.subTest(key=key):
+                result = self.invoke({key: "another"})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("owner identity mismatch", result.stderr)
+
+    def test_wrong_sha_attempt_confirmation_event_denied(self):
+        for key, value, message in (
+            ("EXPECTED_SHA", "b"*40, "reviewed SHA mismatch"),
+            ("EXPECTED_SHA", "invalid", "invalid SHA format"),
+            ("GITHUB_RUN_ATTEMPT", "2", "re-run prohibited"),
+            ("CONFIRMATION", "no", "confirmation mismatch"),
+            ("GITHUB_EVENT_NAME", "push", "manual dispatch required"),
+        ):
+            with self.subTest(key=key):
+                result = self.invoke({key: value})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+
+    def test_main_ancestry_checked_fail_closed(self):
+        # No network: fake gh prints the chosen merge-base SHA or fails.
+        with tempfile.TemporaryDirectory() as root:
+            gh = Path(root) / "gh"
+            gh.write_text('#!/bin/sh\n[ "$MOCK_FAIL" = 0 ] || exit 1\nprintf "%s\\n" "$MOCK_BASE"\n')
+            gh.chmod(0o700)
+            for value, fail, expected in ((self.sha, "0", 0), ("b"*40, "0", 1), ("", "1", 1)):
+                with self.subTest(value=value, fail=fail):
+                    env = self.env | {"PATH": root + os.pathsep + os.defpath,
+                        "GITHUB_REPOSITORY": "dahlinrobert-lgtm/Skog",
+                        "MOCK_BASE": value, "MOCK_FAIL": fail}
+                    result = subprocess.run(["bash", "-c", self.ancestry], env=env,
+                                            capture_output=True, text=True, timeout=5)
+                    self.assertEqual(result.returncode, expected)
 
 
 if __name__ == "__main__":

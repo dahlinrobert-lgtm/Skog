@@ -67,9 +67,9 @@ The ordinary database CI already uses `postgis/postgis:16-3.4`, including
 migration 007. Both fixture runners now apply schema and 002–007 in the same order.
 
 Use only the separate [owner one-shot workflow](../../../../.github/workflows/skogskoll-v1-disposable-db-one-shot.yml)
-after review and merge. Select `main`, provide the exact reviewed main SHA and
+after review and merge. Create the dedicated branch `rehearsal/v1-postgis-owner-20261220` from the exact reviewed merged main commit (do not advance it). Select that branch, provide its exact reviewed SHA and
 type `RUN_SYNTHETIC_V1_DB_ONCE`. The workflow verifies owner/branch/SHA/attempt
-before checkout, disables credential persistence, uses the existing image tag
+before checkout, verifies the commit is an ancestor of main through a read-only GitHub compare using the built-in contents-read token, disables credential persistence, uses the existing image tag
 (resolved to and logs its image ID; tag is not immutable), and launches a new
 non-root container with network none, no ports, read-only DB source mount,
 bounded memory/CPU/pids/tmpfs, private socket and fresh cluster. The host pulls
@@ -85,3 +85,16 @@ A green result is only evidence for the synthetic scenario, not JWT, concurrent
 CAS, actual source rights, full customer journey or a production readiness decision.
 At preparation the actual new SQL is still unexecuted; workflow review and owner
 dispatch remain. Retain the run ID, exact commit and job result before advancement.
+
+## Dispatch race and recovery (2026-12-20)
+
+[Attempt 1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50554525923) and
+[attempt 2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50555622736) both
+failed before checkout: the entered main SHA differed from the dispatch SHA due to
+parallel merges. Neither started the SQL container. Do not retry those runs.
+After merging the branch-scope fix, create the dedicated branch once at a reviewed
+main commit, verify its exact SHA, and request a new owner authorization for one
+dispatch under the unchanged resource/isolation scope. Main may then advance without
+moving the reviewed branch. Do not update the branch between review and dispatch;
+SHA mismatch, non-main ancestry, other branch, actor, confirmation or repeat attempt
+fails closed. There is no durable cross-dispatch ledger. The new SQL remains unexecuted.
