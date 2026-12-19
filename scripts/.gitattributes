@@ -9,3 +9,4 @@ sentinel_reference_laser_http_status_gate_rehearsal.py text eol=lf
 sentinel_reference_laser_first_root_owner_candidate.py text eol=lf
 sentinel_reference_laser_first_root_owner_rehearsal.py text eol=lf
 sentinel_reference_laser_first_root_owner_activation.py text eol=lf
+sentinel_reference_laser_first_root_auth_rehearsal.py text eol=lf
