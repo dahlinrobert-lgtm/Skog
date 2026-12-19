@@ -59,3 +59,8 @@ Detta är en balans efter komprimerad ZIP-storlek, inte efter verklig importbela
 ## Rättighets- och aktiveringsgrind
 
 Manifestet aktiverar inte schema, import, Azure-lagring, PostGIS, kundvisning eller gallring. Tillåten lagring av aktiv bearbetad data, staging/överlappning, backup/PITR/WAL/repliker och bevarandetider måste klarläggas separat med Lantmäteriet/juridisk bedömning. Beslut LM2026/171968 ger inte uttryckligt stöd för obegränsad rådatahistorik.
+
+
+## 2026-12-19 – Inaktiv kalenderkontroll för den befintliga rotationen
+
+[Integrationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md) återkopplar ägarens fastighets-MVP till detta manifest. `scripts/lantmateriet_rotation_plan.py` kontrollerar hela planens exakta 290-mängd, 27 grupper och grupp-/kalenderrelation innan en explicit dagsplan returneras; SHA-256 av manifest/reference, 28–31 endast reservfönster utan retry. Boden 2582 dag 1. 7/7 lokala testmetoder, CI återstår. Ingen schedule, live source, Azure-write, aktivering, retention/gallring eller release.

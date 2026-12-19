@@ -65,3 +65,8 @@ Första privata P0-kandidat: **Boden, en uttryckligt vald fastighet**, egna geom
 ## 2026-12-19 – #1831 verifierad och ägarvalt stagingalternativ
 
 Ägaren valde separat privat temporär staging och oförändrad 8 GiB work; lokal tillgång osäker. [Inputplan §5](PROPERTY_BODEN_P0_INPUT_PLAN_20261219.md) föreslår 16 GiB staging inkl 2 GiB reserv (inte quota-/kostnadsgodkännande), endast exakt GPKG-medlem på staging. 7/7 lokala arithmetic-only regressioner, CI återstår, inga realdata eller runtime-auktorisationer. Nästa fastställ faktiskt tillgängliga privata kandidater och verifierbar målmiljö/ändamål/custody; fortsatt P0/P1 NO-GO.
+
+
+## 2026-12-19 – Azure-rotation är produktionsmålet
+
+Se [gemensam integrationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md). Ägarens förtydligande: återanvänd befintligt 27-gruppsmanifest och Azure versionsväxling samt separata planerad/utförd snapshot-/arkivflöden. Boden grupp 1. Lokala ZIP/P0 staging är endast eventuell daterad QA/fallback; ingen ny permanent lokal databas eller separat insamlingsmotor. Aktuell rättighets-, readback-, fullständighets-, F03-/readiness- och retentiongrind kvar; ingen aktiv nationell Azure-release eller completed nationwide snapshotserie påstås. Prioritera verifierbar rotationskedja och PM-033, inte upprepade lokala filinventeringar. Inaktiv kalenderkontroll 7/7 lokalt; CI återstår.

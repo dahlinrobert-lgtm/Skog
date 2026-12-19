@@ -1,3 +1,7 @@
+## 2026-12-19 – Avverknings- och fastighetsflöden i gemensam MVP-plan
+
+[Repo-only avstämning](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md): 27-gruppers kommunrotation planerad, Boden grupp 1, Azure immutable version/CAS/komplett nationell release ej verifierad i ordinarie drift. Planerad nationell archive schedule dag 1/16; inventory #118 och faktiska [16-dec loggar](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49844495706) visar fail-closed 135117/135120 och tre olösta ID, ingen ny snapshot-PR, senaste kompletta 2-dec 133809 (privat Azure-analyskopia, servinggrind kvar). Utförd månadsserie Gräsmyr 10 km; nationell tidigare verifierad 12-dec ZIP-reserv är inte återkommande komplett nationell snapshot/aktiv Azure-kopia. PM-033-C partial. Inga nya källanrop, rättighets-/kund-/retention-/driftändringar.
+
 ## 2026-12-14 – Satellitdata 2.0: metadata mottagen, offlinevalidator staged
 
 Projektägaren har levererat Satmosaik_2_0.zip (450980 byte, SHA-256 `6e6928cf1d920e0c057f1f5383dd818d234fd280bce35a617a9fce940723755d`). Lokal inventering av originalet visar 22 årsvisa CSV-textfiler 2004–2025, 3747 rader, 16 kolumner, samt ett inre mosaik2025.zip med årsvisa filer. WKID saknas för 434 rader 2005–2006; 2004 anger EPSG:2400, senare år EPSG:3006. Ingen CRS- eller tidszonsgissning. Indexluckor rapporteras från 1 till max, inte som bevis för saknade pixlar.
