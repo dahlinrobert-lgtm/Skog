@@ -118,3 +118,7 @@ Inventory #112 (3/3 projekt, 56 källor, 13 adapterrader, 43 utan) och publisher
 Kandidat: samma privata Entra-scope, 1-minutspolling Stockholm aktiv tid (vardag 16–01, helg 10–01), övrig tid timgräns. Oförändrad latest läses utan ny payload; monotont nyare snapshot kontrolleras mot bytes/hash/observation/fullständighet före render. Tillfälligt läs-/valideringsfel behåller senast verifierad vy med tydlig notis; 401/403/token-/kontofel och logout döljer/rensar vyn och stoppar polling. Syntetiska polling-, DOM- och syntaxprov godkända lokalt. Livepolling och första post-#1799 inventory återstår; se AI_HANDOVER för acceptans. Ingen schema- eller rättighetsändring.
 
 Ägarverifiering 2026-12-19 efter #1803: användaren bekräftar i denna konversation att en huvudruta och en sammanfattningsruta på den mergade autentiserade projektledarsidan kan minimeras och återställas oberoende. Grundläggande QoL-interaktion därmed ägarverifierad; inte ett separat mobil-/tangentbordstest eller pollingbevis.
+
+## Projektstyrning efter #1806 (2026-12-19)
+
+[Verifiering och acceptanslogg](PM_PROJECT_MANAGER_ACCEPTANCE_20261219.md): #115–#117 och publisher #105–#107 verifierar #1799:s nya statusstruktur. Main-CI efter #1806 success; faktisk #1806-render och kompletthetsgrind verifierade offline mot tre verkliga artifacts. Normal ägarverifiering av livepolling och första post-#1806 inventory återstår. PM-027/029 operativa grindar kvar; ingen förändring av auth, källa, Azure, rättighet eller schema.
