@@ -18,7 +18,7 @@ except ImportError:
 
 from scripts.lantmateriet_pinned_activation import ActivationRejected,_canonical,_hash
 from scripts.lantmateriet_signed_activation import _epoch,_hex
-from scripts.lantmateriet_reader_head_anchor import require_distinct
+from scripts.lantmateriet_reader_head_anchor import require_distinct,reject_sqlite_sidecars
 from scripts.lantmateriet_remote_head_anchor import (
     AnchorClient,SyntheticAnchorService,MAX_FRAME,REQUEST,RESPONSE,_pub,_own,_open,_request,_state,
 )
@@ -56,14 +56,15 @@ def provision_remote_journal(path,*,role,journal_id,scope,client_key,server_key)
 
 
 class RemoteJournal:
-    def __init__(self,path,*,role,journal_id,scope,client_key,server_key):
+    def __init__(self,path,*,role,journal_id,scope,client_key,server_key,observation_only=False):
         if sys.platform!="linux" or fcntl is None:
             raise ActivationRejected("Linux flock required for remote fixture journal")
         self.path,self.role,self.scope=Path(path),role,scope
         self.binding=_binding(role,journal_id,scope,client_key,server_key)
         self.client,self.server=_pub(client_key),_pub(server_key)
         self.issuer,self.audience=_hash(client_key),_hash(server_key)
-        self.file=self.path.open("r+b")
+        self.observation_only=observation_only
+        self.file=self.path.open("rb" if observation_only else "r+b")
         try:
             fcntl.flock(self.file.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
             self.status()
@@ -81,12 +82,19 @@ class RemoteJournal:
         st,opened=self.path.stat(),os.fstat(self.file.fileno())
         if (st.st_dev,st.st_ino)!=(opened.st_dev,opened.st_ino):
             raise ActivationRejected("remote journal inode changed")
-        with closing(sqlite3.connect(self.path.resolve().as_uri()+"?mode=rw",
+        if self.observation_only:
+            reject_sqlite_sidecars(self.path)
+        mode="?mode=ro" if self.observation_only else "?mode=rw"
+        with closing(sqlite3.connect(self.path.resolve().as_uri()+mode,
                                      uri=True,timeout=5,isolation_level=None)) as db:
             if db.execute("PRAGMA journal_mode").fetchone()!=("delete",):
                 raise ActivationRejected("remote journal mode")
-            db.execute("PRAGMA synchronous=FULL")
-            db.execute("BEGIN IMMEDIATE")
+            if self.observation_only:
+                db.execute("PRAGMA query_only=ON")
+                db.execute("BEGIN")
+            else:
+                db.execute("PRAGMA synchronous=FULL")
+                db.execute("BEGIN IMMEDIATE")
             try:
                 actual={name:(kind,sql) for name,kind,sql in db.execute(
                     "SELECT name,type,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'")}
@@ -149,6 +157,8 @@ class RemoteJournal:
             return self.scan(db)
 
     def reserve(self,raw,at):
+        if self.observation_only:
+            raise ActivationRejected("read-only remote journal observation")
         with self.transaction() as db:
             count,nonces,last,pending,_=self.scan(db)
             if pending is not None or len(nonces)>=MAX_JOURNAL_CALLS or not _epoch(at) or at<last:
@@ -157,6 +167,8 @@ class RemoteJournal:
             self.scan(db)
 
     def finish(self,raw,at):
+        if self.observation_only:
+            raise ActivationRejected("read-only remote journal observation")
         with self.transaction() as db:
             count,_,last,pending,_=self.scan(db)
             if pending is None or not _epoch(at) or at<last:
