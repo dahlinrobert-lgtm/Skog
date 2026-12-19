@@ -1,6 +1,6 @@
 # Sentinel V2 – godkänd engångskörning av två metadata-rötter
 
-**STOPPAD – HISTORISKT KÖRPROTOKOLL. Kör inte tidigare block igen. Registerdiagnostiken har lyckats; nästa steg är separat uttryckligt ägargodkännande av korrigerad engångskörning. Se sista avsnittet.**
+**AKTUELLT: Ägaren har separat godkänt den korrigerade engångskörningen. Kör endast det sista fullständiga PowerShell-blocket under [Aktuell korrigerad engångskörning](#aktuell-korrigerad-engångskörning) efter merge och gröna kontroller. Tidigare block är historiska och ska inte köras.**
 
 **Ägaren har uttryckligen godkänt en engångskörning på sin privata Windowsdator, högst två metadataanrop till de fastställda tjänsterna, utan rasterhämtning eller upprepning.** Inte utförd vid denna dokumentation. Godkännandet gäller bara detta fasta intent; det utvidgar inte rättigheterna eller andra projektgrindar.
 
@@ -328,7 +328,7 @@ Copy only the following diagnostic (prior executable blocks historical):
 Return the JSON only. If blocked, stop; if completed and all flags true, review a separately authorized corrected runbook using the verified direct interpreter. No live retry, no marker deletion, no coverage/evaluation inference.
 
 
-## Direct Python 3.12 diagnostic completed — corrected activation not authorized
+## STOP history — direct Python 3.12 diagnosis completed; activation held at that time
 
 PR [#1816](https://github.com/dahlinrobert-lgtm/Skog/pull/1816) verified merged at `858ea5a00aad9629fe998754f128090091e14601`; [UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50480955476) success. Owner reports `python_direct_diagnostic_complete`, stage flags, registration_hits=2, distinct_interpreters=1, interpreter_local_safe=true, probe_exit=0 and all five flags true (Windows, 3.12, isolated, no_site, dont_write_bytecode). Local executable hash `4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a` stable before/after probe. Two registrations resolved to one executable, not two Python 3.12 installations. This is owner-reported local continuity, not independent publisher/trust attestation or proof of the exact swallowed #1812 exception. No supplier requests, source reads or approval creation by the reported diagnostic; prior run stopped before custody/staging. All four pinned code blobs on current main equal the reviewed commit c25be7c74f1bbfc2fd9d1b65224cd62c74bf407b (Git blob SHA equality). No activation or code change. The review-only correction below prepares direct fixed-registry resolution with observed executable digest, no launcher, fail closed on ambiguity/hash/flag/continuity or existing approval/marker; retain original intent, pins, scope and all other guards. No runnable corrected activation delivered; no new authorization assumed. Next: explicitly ask owner for a corrected single bounded attempt before assembling/delivering the live block; no repeats or deletion. Actual reference, historical coverage and evaluation still unverified; 0/0 labels. Fixed 5+5, 2022–2025, 60/360 and all source-rights/custody/F03/F04/Norrbotten/Satmosaik holds unchanged.
 
@@ -388,3 +388,195 @@ Reuse the actual owner-tested fixed registry traversal and Safe-Exe checks, requ
 ```
 
 When separately authorized, replace only the launcher selection in the historical block with direct resolution via the function above; run the unchanged isolated Python assertion with direct `-I -S -B` (omit launcher-only `-3.12` on all three invocations). Re-resolve and check same path/hash immediately after the flag probe and before inert preflight and final approval creation; repeat the direct path/hash check before dispatch, stop if any mismatch. Require checks again after the inert preflight. Existing scope, exact four GitHub pins, code checks, private host confirmation, fixed approval intent, create-only and consumed marker protections remain; do not generate or remove a marker here. No alternate intent, retry, installation or download at this review stage. Prior no-retry instruction remains in force until a separate explicit owner authorization of the corrected attempt. No completed Windows validation of the assembled corrected block yet; the fragment is derived from the successful owner diagnostic, not separately executed. The next live attempt, if approved, has at most one GET per fixed service in the existing order and stops on first failure. No raster, query, AOI, credentials, historical coverage inference, evaluation or publication.
+
+
+## Aktuell korrigerad engångskörning
+
+PR [#1818](https://github.com/dahlinrobert-lgtm/Skog/pull/1818) verified merged at `6e17bd06daa65c5f07dc84ff5b1653bc864beba1`; [UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50481440168) success. Owner explicitly renewed approval after the stopped attempt for one corrected run from their private Windows host with the previously diagnosed direct Python 3.12 interpreter, maximum two metadata requests to the same fixed roots, no raster retrieval or repetition. The current block below assembled from the historical authorized block and the #1818 review-only resolver. Unique fixed registry resolution with the observed executable SHA-256 pin, direct -I -S -B on all three launches, five path/digest continuity checks (after flags, before/after inert preflight, before approval creation and before dispatch). Old blocks historical; no alternative selector, intent, or retry. Existing scope/proxy, fixed-drive, four GitHub source pins, inert zero-attempt check, approval expiry/create-only/consumed-marker guards unchanged. All four main blobs match pinned commit c25be7c74f1bbfc2fd9d1b65224cd62c74bf407b; exact SHA-256 and Python AST parse verified locally, inert candidate executed locally without arguments: status blocked, confirmation_required, exit 2, request_attempts_upper_bound=0, approval_consumed=false. Static text comparison confirms original custody-to-dispatch block unchanged except direct invocation and five continuity checks (only four of these inside custody onward), one activation call, no deletion. These checks are not a PowerShell runtime parse or Windows activation test; no PowerShell available in assistant environment. No live requests, no code changes, no approval/marker created by assistant. Owner only after merge/green checks: copy the last complete PowerShell block once, confirm private host JA, return only final sanitized JSON plus exit code or STOP line. Four GitHub pinned source downloads separate from the maximum two supplier root requests; stop on first failure, never repeat/remove files. No actual historical coverage/reference/evaluation, 0/0 labels; no original data, raster, query, AOI, Azure, native/XML, installation or customer publication. Fixed 5+5, 2022–2025, 60/360 and all rights/custody/F03/F04/Norrbotten/Satmosaik holds unchanged. Next: review observed root schemas or blocked outcome without retry; any expansion needs separate explicit approval.
+
+**Kör endast en gång efter merge och gröna kontroller, på din privata Windowsdator utan arbetsgivar-VPN/proxy.** Kopiera hela det sista blocket nedan. Skriv JA endast när villkoren gäller. Inga installationer; fyra kodhämtningar från GitHub, separat från högst två metadataanrop. Vid STOP eller oväntat utfall: kör inte igen och ta inte bort några filer. Delge bara sista sanerade JSON-raden och exitkod, eller STOP-raden. Ingen rå sökväg, traceback, rå servicebody, approvalfil eller credential. SHA-256 är observerad lokal kontinuitet, inte publisher-/DLL-/stdlib-attestation. Faktisk lokal PowerShell-körning och live-TLS är ej tidigare verifierade.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $PSNativeCommandUseErrorActionPreference = $false
+    $Stage = 'scope'
+    try {
+        $Answer = Read-Host 'Privat Windowsdator, utan arbetsgivar-VPN/proxy, korrigerad engangskorning? Skriv JA'
+        if ($Answer -cne 'JA') { throw 'stop' }
+        foreach ($Name in @('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','SSL_CERT_FILE','SSL_CERT_DIR','SSLKEYLOGFILE')) {
+            if (-not [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($Name))) { throw 'stop' }
+        }
+
+        function Safe-Directory([string]$Path) {
+            if ($Path -notmatch '^[A-Za-z]:\\' -or
+                ([IO.Path]::GetFullPath($Path) -ine $Path) -or
+                [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Path)).DriveType -ne [IO.DriveType]::Fixed) { throw 'stop' }
+            for ($Depth = 0; $Depth -lt 24; $Depth++) {
+                $Dir = Get-Item -LiteralPath $Path -Force
+                if ($Dir -isnot [IO.DirectoryInfo] -or $Dir.PSIsContainer -ne $true -or
+                    ([long]$Dir.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+                if ($null -eq $Dir.Parent) { return }
+                $Path = $Dir.Parent.FullName
+            }
+            throw 'stop'
+        }
+        function Safe-File([string]$Path, [long]$Cap) {
+            $F = Get-Item -LiteralPath $Path -Force
+            if ($F -isnot [IO.FileInfo] -or $F.Length -lt 1 -or $F.Length -gt $Cap -or
+                ([long]$F.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+        }
+
+        function Safe-Exe([string]$Path) {
+            if ($Path -notmatch '^[A-Za-z]:\\' -or
+                [IO.Path]::GetFullPath($Path) -ine $Path -or
+                [IO.Path]::GetFileName($Path) -ine 'python.exe' -or
+                [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Path)).DriveType -ne [IO.DriveType]::Fixed) { throw 'stop' }
+            $F = Get-Item -LiteralPath $Path -Force
+            if ($F -isnot [IO.FileInfo] -or $F.Length -lt 1 -or $F.Length -gt 67108864 -or
+                ([long]$F.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+            $Path = $F.Directory.FullName
+            for ($i = 0; $i -lt 24; $i++) {
+                $D = Get-Item -LiteralPath $Path -Force
+                if ($D -isnot [IO.DirectoryInfo] -or
+                    ([long]$D.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+                if ($null -eq $D.Parent) { return }
+                $Path = $D.Parent.FullName
+            }
+            throw 'stop'
+        }
+        function Resolve-VerifiedPython312 {
+            $Candidates = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            foreach ($Hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)) {
+                foreach ($View in @([Microsoft.Win32.RegistryView]::Registry64,[Microsoft.Win32.RegistryView]::Registry32)) {
+                    $Base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($Hive,$View)
+                    try {
+                        foreach ($Tag in @('3.12','3.12-32')) {
+                            $K = $Base.OpenSubKey(('SOFTWARE\Python\PythonCore\' + $Tag + '\InstallPath'),$false)
+                            if ($null -eq $K) { continue }
+                            try {
+                                $Option = [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames
+                                $Install = $K.GetValue('', $null, $Option)
+                                $Exe = $K.GetValue('ExecutablePath', $null, $Option)
+                                if ($Install -isnot [string] -or $Install -notmatch '^[A-Za-z]:\\') { throw 'stop' }
+                                $Expected = [IO.Path]::Combine($Install,'python.exe')
+                                if ($null -eq $Exe) { $Exe = $Expected }
+                                if ($Exe -isnot [string] -or $Exe -ine $Expected) { throw 'stop' }
+                                if ($Exe -notmatch '^[A-Za-z]:\\' -or [IO.Path]::GetFullPath($Exe) -ine $Exe) { throw 'stop' }
+                                [void]$Candidates.Add($Exe)
+                            } finally { $K.Dispose() }
+                        }
+                    } finally { $Base.Dispose() }
+                }
+            }
+            if ($Candidates.Count -ne 1) { throw 'stop' }
+            $Interpreter = @($Candidates)[0]
+            Safe-Exe $Interpreter
+            if ((Get-FileHash -LiteralPath $Interpreter -Algorithm SHA256).Hash -ine '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a') { throw 'stop' }
+            return $Interpreter
+        }
+
+        $Stage = 'python'
+        $Py = Resolve-VerifiedPython312
+        & $Py -I -S -B -c "import sys,os; assert os.name=='nt' and sys.version_info[:2]==(3,12) and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode"
+        if ($LASTEXITCODE -ne 0) { throw 'stop' }
+
+        if ((Resolve-VerifiedPython312) -ine $Py) { throw 'stop' }
+
+        $Stage = 'custody'
+        $Parent = Join-Path $env:LOCALAPPDATA 'Skogssikt'
+        Safe-Directory $Parent
+        $Custody = Join-Path $Parent 'LaserMetadataOneShot'
+        if (-not (Test-Path -LiteralPath $Custody)) {
+            New-Item -ItemType Directory -Path $Custody | Out-Null
+        }
+        Safe-Directory $Custody
+        $Intent = 'laser-two-root-metadata-20261219-v1'
+        $Approval = Join-Path $Custody ($Intent + '.approval.json')
+        $Consumed = Join-Path $Custody ($Intent + '.consumed')
+        if ((Test-Path -LiteralPath $Approval) -or (Test-Path -LiteralPath $Consumed)) { throw 'stop' }
+
+        $Stage = 'code_staging'
+        $Root = Join-Path $Parent ('LaserRoot-code-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $Root | Out-Null
+        Safe-Directory $Root
+        $Scripts = Join-Path $Root 'scripts'
+        New-Item -ItemType Directory -Path $Scripts | Out-Null
+        Safe-Directory $Scripts
+        $Commit = 'c25be7c74f1bbfc2fd9d1b65224cd62c74bf407b'
+        $Entry = 'sentinel_reference_laser_activation_candidate.py'
+        $Pins = [ordered]@{
+            'sentinel_reference_laser_activation_candidate.py' = '00c492e217089c7463c55ec1a83048b491d63a73ff74e1450706956c2204e700'
+            'sentinel_reference_laser_composed.py' = 'fd4d268e164ef7751643130a3d40707b4509adf95fe237921c9cc2106da3c390'
+            'sentinel_reference_laser_https_transport.py' = 'fe5e7854fc6660cd06dd6948c009187558eec761c99c6770b493f01f0bc054e9'
+            'sentinel_reference_laser_service_metadata.py' = 'c40a74e5941b2dc39ff97909e9a9fca56720d6787249c0286355efba640d4080'
+        }
+        foreach ($Name in $Pins.Keys) {
+            $Dest = Join-Path $Scripts $Name
+            $Uri = 'https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/' + $Commit + '/scripts/' + $Name
+            Invoke-WebRequest -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -Uri $Uri -OutFile $Dest
+            Safe-File $Dest 65536
+            if ((Get-FileHash -LiteralPath $Dest -Algorithm SHA256).Hash -ine $Pins[$Name]) { throw 'stop' }
+        }
+
+        $Stage = 'inert_preflight'
+        $Script = Join-Path $Scripts $Entry
+        if ((Resolve-VerifiedPython312) -ine $Py) { throw 'stop' }
+        $Preflight = & $Py -I -S -B $Script
+        $PreflightExit = $LASTEXITCODE
+        $Check = $Preflight | ConvertFrom-Json
+        if ($PreflightExit -ne 2 -or $Check.status -ne 'blocked' -or
+            $Check.reason -ne 'confirmation_required' -or
+            $Check.request_attempts_upper_bound -ne 0 -or
+            $Check.approval_consumed -ne $false) { throw 'stop' }
+
+        if ((Resolve-VerifiedPython312) -ine $Py) { throw 'stop' }
+
+        $Stage = 'final_code_check'
+        Safe-Directory $Scripts
+        if (@(Get-ChildItem -LiteralPath $Scripts -Force).Count -ne 4) { throw 'stop' }
+        foreach ($Name in $Pins.Keys) {
+            $Dest = Join-Path $Scripts $Name
+            Safe-File $Dest 65536
+            if ((Get-FileHash -LiteralPath $Dest -Algorithm SHA256).Hash -ine $Pins[$Name]) { throw 'stop' }
+        }
+        Safe-Directory $Custody
+        if ((Test-Path -LiteralPath $Approval) -or (Test-Path -LiteralPath $Consumed)) { throw 'stop' }
+
+        $Stage = 'approval_create_once'
+        if ((Resolve-VerifiedPython312) -ine $Py) { throw 'stop' }
+        $Deps = [ordered]@{}
+        foreach ($Name in $Pins.Keys) {
+            if ($Name -cne $Entry) { $Deps[$Name] = $Pins[$Name] }
+        }
+        $Record = [ordered]@{
+            intent = $Intent
+            owner_confirmed = $true
+            activation_sha256 = $Pins[$Entry]
+            dependency_sha256 = $Deps
+            expires_utc = [DateTime]::UtcNow.AddMinutes(30).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", [Globalization.CultureInfo]::InvariantCulture)
+        }
+        $Bytes = [Text.UTF8Encoding]::new($false).GetBytes(($Record | ConvertTo-Json -Depth 4 -Compress))
+        if ($Bytes.Length -lt 1 -or $Bytes.Length -gt 4096) { throw 'stop' }
+        $Stream = [IO.File]::Open($Approval, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+        try {
+            $Stream.Write($Bytes, 0, $Bytes.Length)
+            $Stream.Flush($true)
+        } finally { $Stream.Dispose() }
+        Safe-File $Approval 4096
+        $ApprovalHash = (Get-FileHash -LiteralPath $Approval -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        $Stage = 'one_shot'
+        if ((Resolve-VerifiedPython312) -ine $Py) { throw 'stop' }
+        Write-Host 'SHA-256 and inert preflight verified. Starting one authorized attempt; no retry.'
+        $Result = & $Py -I -S -B $Script --confirm-owner-one-shot-root-metadata-only $ApprovalHash
+        $ExitCode = $LASTEXITCODE
+        $Result
+        Write-Host ('Probe exit code: ' + $ExitCode)
+    } catch {
+        Write-Host ('STOP at stage: ' + $Stage + '; do not retry or remove files.')
+    }
+}
+```
+
+Vid exit 0: två observerade root-scheman, inte faktisk historisk täckning. Vid exit 2/STOP: stoppa; ingen upprepning, ändring av intent eller borttagning av markör. Rapportera endast sanerat utfall. Ingen nästa liveaktivitet utan separat beslut.
