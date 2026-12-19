@@ -1,0 +1,78 @@
+name: National historical archive census (owner one-shot)
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_commit:
+        description: "Exact reviewed main commit SHA (40 hex characters)"
+        required: true
+        type: string
+      confirmation:
+        description: "Owner-only confirmation phrase from runbook"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: national-historical-census-20261202
+  cancel-in-progress: false
+
+jobs:
+  census:
+    if: >-
+      github.repository == 'dahlinrobert-lgtm/Skog' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'dahlinrobert-lgtm' &&
+      github.triggering_actor == 'dahlinrobert-lgtm' &&
+      github.run_attempt == '1' &&
+      inputs.approved_commit == github.sha &&
+      inputs.confirmation == 'APPROVE-20261202-CENSUS-ONLY-ONCE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout approved analysis revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: scripts
+      - name: Checkout only approved historical archive files
+        uses: actions/checkout@v4
+        with:
+          ref: 87989c3b653ec59db8e9b67b6a8baf30b381b4cf
+          path: archive-pinned
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/national/latest-manifest.json
+            /data/national/snapshots/20261024T225743Z.json.gz
+            /data/national/snapshots/20261101T120245Z.json.gz
+            /data/national/snapshots/20261128T124344Z.json.gz
+            /data/national/snapshots/20261129T001104Z.json.gz
+            /data/national/snapshots/20261202T180727Z.json.gz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check revisions, restore temporarily and perform bounded census
+        env:
+          APPROVED_COMMIT: ${{ inputs.approved_commit }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C archive-pinned rev-parse HEAD)" = "87989c3b653ec59db8e9b67b6a8baf30b381b4cf"
+          git -C archive-pinned diff --quiet HEAD --
+          python -B -m scripts.national_archive_census_one_shot > "$RUNNER_TEMP/national-census-receipt.json"
+          git -C archive-pinned diff --quiet HEAD --
+      - name: Retain successful aggregate HOLD receipt only
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-historical-census-hold-receipt
+          path: ${{ runner.temp }}/national-census-receipt.json
+          retention-days: 7
+          if-no-files-found: error
