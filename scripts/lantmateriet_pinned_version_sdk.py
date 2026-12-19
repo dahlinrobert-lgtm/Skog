@@ -141,13 +141,16 @@ def verify_version_sdk(container, gate):
     return _verify_source(_SdkVersionSource(container, gate), gate)
 
 
-class _CaptureSource(_SdkVersionSource):
-    def __init__(self, container, gate):
-        super().__init__(container, gate)
+class _CaptureSource:
+    def __init__(self, source, gate):
+        self.source, self.gate = source, gate
         self.parts = bytearray()
 
+    def head(self, name):
+        return self.source.head(name)
+
     def read_at(self, name, etag, offset, length):
-        chunk = super().read_at(name, etag, offset, length)
+        chunk = self.source.read_at(name, etag, offset, length)
         if (type(chunk.raw) is not bytes or len(chunk.raw) != length
                 or len(self.parts) != offset or offset + length > self.gate.pin.size):
             self.gate.guard.stop("invalid full-byte capture")
@@ -161,10 +164,15 @@ def read_full_version_sdk(container, gate, *, max_bytes):
     Full-byte mode has additional memory cost (capture + immutable copy).
     Trusted local SDK fixture only, not a production transport or deadline.
     """
+    return _capture_full_version(_SdkVersionSource(container, gate), gate, max_bytes=max_bytes)
+
+
+def _capture_full_version(source, gate, *, max_bytes):
+    """Shared bounded capture for the SDK and trusted offline range fixture."""
     if (type(gate) is not VersionReadGate or type(max_bytes) is not int
             or not gate.pin.size <= max_bytes <= MAX_PACKAGE):
         raise ReadBudgetExceeded("invalid full-byte capture cap")
-    source = _CaptureSource(container, gate)
+    source = _CaptureSource(source, gate)
     try:
         _verify_source(source, gate)
         raw = bytes(source.parts)
