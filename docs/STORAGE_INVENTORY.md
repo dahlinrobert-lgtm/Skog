@@ -1,3 +1,7 @@
+## 2026-12-20 – Fastighetsrotationsfixture: atomisk tjänstesidig generation fencing
+
+Ny separat teststyrd SQLite provider-fixture, max 256 signerade request/receipt events (2048 B per frame), samma transaction för generation/head/replay, DELETE/FULL. Actual multiprocess/crash/restart och rollback-negativkontroll utan dispatch. Ingen permanent lagring, Azure-resurs, credentials, retention eller delete; ingen fysisk oberoende rollback-domän.
+
 ## 2026-12-20 – Fastighetsrotationsfixture: separat retained supervisor high-water-vittne
 
 Återanvänder `HeadAnchor` i separat SQLite-fil utanför teststyrd supervisor-root; max två exakta journalprefix, anchor commit före supervisor commit, restore av en sida ger HOLD. Testbackup av båda sidor visar gränsen vid coordinated rollback (ingen dispatch). Ingen permanent lagring, Azure-resurs, credentials, retention eller delete; ingen fysiskt oberoende rollback-domän.
