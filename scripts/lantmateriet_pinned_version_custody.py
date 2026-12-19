@@ -179,13 +179,7 @@ class _VersionAdapter:
         return self.transport.write_pointer_once(name, raw, expected_etag=expected_etag)
 
 
-def activate_version_pinned(transport: VersionTransport, approval: CustodyApproval):
-    """Revalidate version-addressed QA custody then perform exactly one CAS.
-
-    The pointer contains version IDs for future version-aware readers. Legacy
-    consumers must not use this candidate: they might follow mutable names.
-    No cross-object atomicity or retention is guaranteed by the pointer CAS.
-    """
+def _validate_approval(transport, approval):
     if type(approval) is not CustodyApproval:
         raise ActivationRejected("invalid custody approval")
     p, pkg, man = approval.activation, approval.package, approval.manifest
@@ -196,9 +190,24 @@ def activate_version_pinned(transport: VersionTransport, approval: CustodyApprov
             or man.sha256 != p.manifest_sha256 or not _match(_SHA, approval.custody_sha256)):
         raise ActivationRejected("approval pins disagree")
     _require_scope(transport, pkg.scope)
-    fields = {"storage_scope": asdict(pkg.scope),
+
+
+def _version_pointer_fields(approval):
+    p, pkg, man = approval.activation, approval.package, approval.manifest
+    return {"storage_scope": asdict(pkg.scope),
               "package_version_id": pkg.version_id, "package_etag": pkg.etag,
               "delivery_manifest_version_id": man.version_id,
               "delivery_manifest_etag": man.etag, "qa_candidate_sha256": p.qa_candidate_sha256,
               "custody_sha256": approval.custody_sha256, "custody_schema_version": 1}
-    return _activate_pinned(_VersionAdapter(transport, approval), p, pointer_fields=fields)
+
+
+def activate_version_pinned(transport: VersionTransport, approval: CustodyApproval):
+    """Revalidate version-addressed QA custody then perform exactly one CAS.
+
+    The pointer contains version IDs for future version-aware readers. Legacy
+    consumers must not use this candidate: they might follow mutable names.
+    No cross-object atomicity or retention is guaranteed by the pointer CAS.
+    """
+    _validate_approval(transport, approval)
+    return _activate_pinned(_VersionAdapter(transport, approval), approval.activation,
+                            pointer_fields=_version_pointer_fields(approval))

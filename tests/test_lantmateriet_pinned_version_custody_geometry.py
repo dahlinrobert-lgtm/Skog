@@ -27,6 +27,19 @@ class ActualGeometryCustodyTests(unittest.TestCase):
         self.assertIn((one.package.scope,one.package.name,one.package.version_id),store.versions)
         self.assertEqual(len(store.writes),2)
 
+    def test_actual_geometry_qa_active_reader_returns_exact_zip(self):
+        from scripts.lantmateriet_active_version_reader import read_active_version
+        from tests.test_lantmateriet_active_version_reader import active
+        store = VersionStore()
+        with tempfile.TemporaryDirectory() as directory:
+            raw = _fixture(Path(directory))
+            a = prepare(store,raw=raw,auditor=audit_archive)
+            pin = active(store,a)
+            store.put_version(a.package.name,b"not the approved ZIP")
+            verified = read_active_version(store,pin)
+        self.assertEqual(verified.package,raw)
+        self.assertEqual(len(store.writes),1)
+
     def test_actual_invalid_geometry_never_produces_activation_candidate(self):
         store = VersionStore()
         with tempfile.TemporaryDirectory() as directory:
