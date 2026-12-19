@@ -2,7 +2,8 @@
 
 Append-only SQLite reader reservations precede delivery reads. A crashed
 reader remains protected indefinitely; only its own live session may append
-release. flock excludes cooperating instances on the same trusted local inode.
+release unless the separately opted-in signed orphan disposition is verified.
+flock excludes cooperating instances on the same trusted local inode.
 No automatic expiry/recovery, cloud fence, delete API, authenticated ownership,
 rollback/replacement resistance or durable activation inventory. Reopen needs
 an independently supplied fresh coherent census, not reconstructed pointers.
@@ -23,8 +24,11 @@ from scripts.lantmateriet_active_version_reader import (
 )
 from scripts.lantmateriet_local_retention_fence import LocalRetentionFence, MAX_READERS
 from scripts.lantmateriet_pinned_activation import ActivationRejected, _canonical, _hash, _json
-from scripts.lantmateriet_signed_activation import _authority, _hex
+from scripts.lantmateriet_signed_activation import _authority, _hex, _transaction
 from scripts.lantmateriet_pinned_version_custody import _ETAG, _match
+from scripts.lantmateriet_reader_orphan_resolution import (
+    OrphanReceipt, encode_resolution, verify_record, resolution_bytes,
+)
 from scripts.lantmateriet_version_retention_plan import (
     Plan, Protection, _pointer_hash, plan_retention, recheck_retention,
 )
@@ -37,17 +41,23 @@ _EVENTS = ("CREATE TABLE event (seq INTEGER PRIMARY KEY, session INTEGER NOT NUL
 _SCHEMA = {"identity": _META, "event": _EVENTS}
 
 
-def _identity(census, registry_id, ledger_id, trusted_key):
+def _identity(census, registry_id, ledger_id, trusted_key, orphan_resolution_key=None):
     if not _hex(registry_id,64) or registry_id == ledger_id:
         raise ActivationRejected("invalid independent journal identity")
-    return _canonical({"registry_id":registry_id, "ledger_id":ledger_id,
+    identity = {"registry_id":registry_id, "ledger_id":ledger_id,
         "activation_authority":_authority(ledger_id,trusted_key),
-        "scope":asdict(census.scope), "municipality":census.municipality_code})
+        "scope":asdict(census.scope), "municipality":census.municipality_code}
+    if orphan_resolution_key is not None:
+        _authority(ledger_id,orphan_resolution_key)
+        if orphan_resolution_key == trusted_key:
+            raise ActivationRejected("independent orphan key required")
+        identity["orphan_resolution_key"] = orphan_resolution_key.hex()
+    return _canonical(identity)
 
 
-def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_key):
+def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_key, orphan_resolution_key=None):
     """Explicit test-only provisioning; opening an existing journal never creates it."""
-    binding = _identity(census,registry_id,ledger_id,trusted_key)
+    binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key)
     with Path(path).open("xb"):
         pass
     with closing(sqlite3.connect(path)) as db:
@@ -112,6 +122,7 @@ class _Journal:
         if len(rows)>MAX_EVENTS:
             raise ActivationRejected("journal event cap")
         active, session, held = {}, 0, False
+        nonces = set()
         for expected,(seq,owner,kind,token,raw) in enumerate(rows,1):
             if (seq != expected or type(owner) is not int or type(token) is not int
                     or type(raw) is not bytes):
@@ -129,6 +140,13 @@ class _Journal:
                 active[token] = (owner,raw)
             elif (kind == "RELEASE" and not raw and not held and token in active
                     and active[token][0] == owner):
+                del active[token]
+            elif kind == "ORPHAN_ACK" and not held:
+                intent = verify_record(raw,binding=self.binding,session=session,revision=seq-1,
+                                       token=token,open_rows=active)
+                if intent.decision_nonce in nonces:
+                    raise ActivationRejected("duplicate orphan decision nonce")
+                nonces.add(intent.decision_nonce)
                 del active[token]
             elif kind == "CHANGE" and token == 0 and not raw and not held:
                 pass
@@ -169,12 +187,13 @@ class _Journal:
 class DurableReaderFence(LocalRetentionFence):
     """Same local coordinator, explicitly opted into a persistent journal."""
 
-    def __init__(self,transport,census,*,reader_path,registry_id,path,ledger_id,trusted_key,clock,grace_seconds):
+    def __init__(self,transport,census,*,reader_path,registry_id,path,ledger_id,trusted_key,clock,grace_seconds,
+                 orphan_resolution_key=None):
         super().__init__(transport,census,path=path,ledger_id=ledger_id,trusted_key=trusted_key,
                          clock=clock,grace_seconds=grace_seconds)
         if Path(reader_path).resolve() == Path(path).resolve():
             raise ActivationRejected("reader and activation journals must be distinct")
-        self._journal = _Journal(reader_path,_identity(census,registry_id,ledger_id,trusted_key))
+        self._journal = _Journal(reader_path,_identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key))
         try:
             self._census = replace(self._census,revision=self._journal.session)
             self._held = self._journal.inspect()[2]
@@ -263,6 +282,39 @@ class DurableReaderFence(LocalRetentionFence):
             except Exception:
                 self._hold()
                 return Plan("HOLD","durable fence observation unavailable")
+
+    def resolve_local_orphan(self,intent,signature):
+        """One signed, supervised previous-session ACK, never a delete grant.
+
+        Only the exact START/ADMIT/START sequence is eligible in this initial
+        fixture; no legacy migration, other session, TTL, or generic PID proof.
+        The independent signer attests the trusted supervisor's exit witness.
+        """
+        with self._lock:
+            message = resolution_bytes(intent)
+            self._guard()
+            authority = _json(self._journal.binding).get("orphan_resolution_key")
+            if not _hex(authority,64):
+                raise ActivationRejected("orphan resolution not provisioned")
+            with _transaction(self._path,self._ledger_id,self._key) as (db,extended):
+                if (not extended or db.execute("SELECT fingerprint FROM resolution_authority").fetchone()
+                        == (_hash(bytes.fromhex(authority)),)):
+                    raise ActivationRejected("independent orphan signer required")
+            now = self._tick()
+            raw = encode_resolution(intent,signature,now)
+            rev,session,held,active = self._journal.inspect()
+            # Prevalidate before dispatch; append scan rechecks atomically.
+            checked = verify_record(raw,binding=self._journal.binding,session=session,
+                     revision=rev,token=intent.witness.token,open_rows=active)
+            if checked != intent or held or self._readers:
+                raise ActivationRejected("not a quiescent local fixture")
+            try:
+                new_rev = self._record("ORPHAN_ACK",token=intent.witness.token,raw=raw)
+            except Exception:
+                self._hold()
+                raise
+            return OrphanReceipt(_hash(message),intent.witness.reservation_sha256,
+                                 intent.witness.token,new_rev)
 
     @contextmanager
     def read(self,pin):
