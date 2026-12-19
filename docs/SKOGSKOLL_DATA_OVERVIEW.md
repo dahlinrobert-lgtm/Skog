@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: syntetisk QA/publiceringskedja
+
+#1837 mergad, GeoPackage CI [251/251](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50504018593), Snapshot/UI och main push success. Ny test-only kedja med schemaenlig syntetisk GPKG/WKB, befintlig QA/import/CAS och shared fake; 1/1 lokalt strukturtest, nio fulla kedjetester väntar CI. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md) för kvarvarande exact-approved-manifest/predecessor-gate.
+
 ## 2026-12-19 – Korrigerad Azure kommunpekar-evidens
 
 Historisk syntetisk [ETag probe #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/48642434768) återfunnen och loggverifierad: create/retry, CAS, stale ETag-avvisning, konkurrerande write bevarad och syntetisk pekare återställd. Tre syntetiska objekt, ingen aktiv verklig kommunversion. #1836 CI 244/244 GeoPackage, Snapshot/UI success. Grupp-1 live-evidens saknas fortsatt i avgränsad census. Ny offline QA-kandidat complete=false, sju lokala mocktester, ingen Azure/rotation/kundändring. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
