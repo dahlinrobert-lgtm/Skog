@@ -45,6 +45,13 @@ def require_distinct(*paths):
         raise ActivationRejected("anchor stores must not alias an inode")
 
 
+def reject_sqlite_sidecars(path):
+    """Observation must not trigger recovery or create SQLite sidecars."""
+    for suffix in ("-journal","-wal","-shm"):
+        if os.path.lexists(str(Path(path).resolve())+suffix):
+            raise ActivationRejected("observation requires clean SQLite files")
+
+
 def provision_anchor(path, binding):
     if not _hex(_json(binding).get("head_anchor_id"), 64):
         raise ActivationRejected("explicit anchor identity required")
@@ -60,13 +67,14 @@ def provision_anchor(path, binding):
 
 
 class HeadAnchor:
-    def __init__(self, path, binding):
+    def __init__(self, path, binding, *, observation_only=False):
         if sys.platform != "linux" or fcntl is None:
             raise ActivationRejected("Linux flock required for anchor")
         if not _hex(_json(binding).get("head_anchor_id"), 64):
             raise ActivationRejected("anchor identity required")
         self.path, self.binding = Path(path), binding
-        self.file = self.path.open("r+b")
+        self.observation_only=observation_only
+        self.file = self.path.open("rb" if observation_only else "r+b")
         try:
             fcntl.flock(self.file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             with self.transaction() as db:
@@ -85,12 +93,19 @@ class HeadAnchor:
         st, opened = self.path.stat(), os.fstat(self.file.fileno())
         if (st.st_dev, st.st_ino) != (opened.st_dev, opened.st_ino):
             raise ActivationRejected("anchor inode changed")
-        with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=rw",
+        if self.observation_only:
+            reject_sqlite_sidecars(self.path)
+        mode="?mode=ro" if self.observation_only else "?mode=rw"
+        with closing(sqlite3.connect(self.path.resolve().as_uri() + mode,
                                      uri=True, timeout=5, isolation_level=None)) as db:
             if db.execute("PRAGMA journal_mode").fetchone() != ("delete",):
                 raise ActivationRejected("anchor journal mode")
-            db.execute("PRAGMA synchronous=FULL")
-            db.execute("BEGIN IMMEDIATE")
+            if self.observation_only:
+                db.execute("PRAGMA query_only=ON")
+                db.execute("BEGIN")
+            else:
+                db.execute("PRAGMA synchronous=FULL")
+                db.execute("BEGIN IMMEDIATE")
             try:
                 actual = {name: (kind, sql) for name, kind, sql in db.execute(
                     "SELECT name,type,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'")}
@@ -124,6 +139,8 @@ class HeadAnchor:
                 raise ActivationRejected("witness and independent anchor mismatch")
 
     def advance(self, before, after):
+        if self.observation_only:
+            raise ActivationRejected("read-only anchor observation")
         # Trusted cooperating provider; compare-and-append, never overwrite.
         with self.transaction() as db:
             if (self.scan(db) != before or after[0] != before[0]+1
