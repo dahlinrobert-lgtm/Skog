@@ -79,6 +79,10 @@ eller produktionsändring. Invänta ägarens godkännande av uppdraget.
 
 Denna korta instruktion ersätter inte beställningsmallen eller ägarens mandat. Vid uppgifter som inte kan avgränsas från aktuell implementation: välj behörig GitHub-utförare eller håll uppgiften tills klarerat aktuellt underlag finns.
 
+### Lämna in oberoende kvalitetsgranskning
+
+Använd [AI-granskningsinkorgen](ai-reviews/README.md) och [granskningsmallen](ai-reviews/REVIEW_TEMPLATE.md). Även en AI utan GitHub-integration kan leverera Markdown till Robert för separat publiceringsklarering och inlämning. Behörig utförare använder ett `[AI-REVIEW]`-issue och vid behov en dokumentations-PR. Ingen ny repoåtkomst eller självattest; endast oberoende bedömning och ägarbeslut får föra resultaten vidare till utvecklingsstyrningen.
+
 ## 4. Säkerhet, verifiering och besparingar
 
 - Dela aldrig secrets/token, privata fastighetsuppgifter, personuppgifter, rådata, osanerade loggar eller säkerhetskänsliga detaljer till externa modeller. Rätt att hämta en fil är inte rätt att dela den. Använd syntetiska exempel och minsta klarerade utdrag.
