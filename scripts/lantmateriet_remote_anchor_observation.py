@@ -5,7 +5,7 @@ release HOLD or authorize deletion. Exclusive cooperating local flock across
 all three clean stores; read-only SQLite modes. No distributed quiescence,
 trusted time, coordinated rollback defense or restart-durable challenge cache.
 """
-from contextlib import ExitStack
+from contextlib import ExitStack,contextmanager
 from dataclasses import asdict,dataclass
 from threading import Lock
 
@@ -114,7 +114,8 @@ def _classify(body,raw,service_rows,service_pending,service_state,current,genesi
     return ("NO_SERVICE_RECORD_HOLD" if current==before else "DIVERGENT_HOLD"),None
 
 
-def observe_pending(q,*,binding,client_path,service_path,anchor_path,client_key,server_key,
+@contextmanager
+def locked_pending_observation(q,*,binding,client_path,service_path,anchor_path,client_key,server_key,
                     observer_key,clock):
     """One local read-only snapshot and signed diagnostic; no mutation/release."""
     _pub(client_key)
@@ -147,7 +148,7 @@ def observe_pending(q,*,binding,client_path,service_path,anchor_path,client_key,
             _challenge(q,now)
             if now<max(start,cs[2],ss[2]):
                 raise ActivationRejected("observation clock regressed")
-            return _frame({"challenge_sha256":challenge_sha,"scope":q.scope,
+            yield _frame({"challenge_sha256":challenge_sha,"scope":q.scope,
                            "observer":_hash(_own(observer_key)),"client":_hash(client_key),
                            "service":_hash(server_key),"nonce":q.nonce,"issued":now,
                            "request_sha256":q.request_sha256,"client_history_sha256":ch,
@@ -156,6 +157,12 @@ def observe_pending(q,*,binding,client_path,service_path,anchor_path,client_key,
                            "anchor":list(current),"classification":classification,
                            "hold":True,"release_authorized":False,"deletion_authorized":False},
                           observer_key,DOMAIN)
+
+
+def observe_pending(q,**kwargs):
+    """One local read-only snapshot; release local locks after signing."""
+    with locked_pending_observation(q,**kwargs) as frame:
+        return frame
 
 
 class ObservationVerifier:
