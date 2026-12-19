@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: version-custody mellan QA och CAS
+
+#1855 mergad, [347/347 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50513483990), UI/Snapshot success. CI-observerad parent+worker RSS 136 105 984/162 496 512/213 221 376 bytes för 1/2/4 arbetare. Ny offline-only custody-grind för scope/name/version-ID/ETag/SHA/bytes och exakt QA/manifest-pin i CAS-pointer; 67/67 lokalt, 2 nya verkliga syntetiska geometry QA-metoder väntar CI. Ingen latest-fallback. Retention/immutability, version-aware SDK/läsare och auth/reconciliation återstår. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: samtidiga syntetiska paket och RSS
 
 #1853 mergad, [338/338 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50512595172), UI/Snapshot success. Ny offline-only Linux cohort rehearsal, 1/2/4 distinkta 74 293 248-byte paket; observerad kombinerad parent+worker RSS 46 379 008/65 679 360/101 736 448 bytes. Blockerad worker avbruten, frisk receipt verifierat; 55/55 lokalt, full CI väntar. RSS-summa kan dubbelräkna delade sidor, endast sampled overlap, ej full lifecycle/cgroup/PSS eller Azure-driftkapacitet. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).

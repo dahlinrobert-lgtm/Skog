@@ -194,6 +194,11 @@ def activate_pinned(transport: ActivationTransport, pins: ApprovalPins) -> dict:
     A readback mismatch or any non-definitive error after entering write is HOLD.
     Returned receipt only attests the observed transport result, not live readiness.
     """
+    return _activate_pinned(transport, pins, pointer_fields={})
+
+
+def _activate_pinned(transport: ActivationTransport, pins: ApprovalPins, *, pointer_fields: dict) -> dict:
+    """Shared CAS core; only trusted offline candidate adapters add fields."""
     _validate_pins(pins)
     code, delivery = pins.municipality_code, pins.delivery_id
     manifest_name = f"deliveries/{delivery}/manifest.json"
@@ -229,7 +234,12 @@ def activate_pinned(transport: ActivationTransport, pins: ApprovalPins) -> dict:
                "delivery_manifest_blob": manifest_name, "delivery_manifest_sha256": pins.manifest_sha256,
                "package_blob": package_name, "package_sha256": pins.package_sha256,
                "package_bytes": pins.package_bytes, "status": "active"}
+    if set(pointer_fields) & set(pointer):
+        raise ActivationRejected("pointer extension overlaps core identity")
+    pointer.update(pointer_fields)
     raw = _canonical(pointer)
+    if len(raw) > MAX_POINTER:
+        raise ActivationRejected("pointer exceeds limit")
     try:
         committed_etag = transport.write_pointer_once(pointer_name, raw, expected_etag=expected_etag)
     except DefinitiveConflict as error:
