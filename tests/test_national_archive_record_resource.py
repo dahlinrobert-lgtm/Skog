@@ -57,6 +57,20 @@ class ResourceTests(unittest.TestCase):
         for token in ("PRIVATE-SYNTHETIC","987654321",str(self.path),"coordinates"):
             self.assertNotIn(token,serialized)
 
+    def test_parent_rss_not_attributed_to_spawned_worker(self):
+        # Reproduce a large unittest-discovery parent without increasing the
+        # child's original RSS ceiling. Keep pages resident across spawn.
+        from scripts.private_property_synchronized_resource_sampler import proc_rss
+        resident=bytearray(160*1024*1024)
+        for offset in range(0,len(resident),4096):
+            resident[offset]=1
+        self.assertGreater(proc_rss(os.getpid()),self.policy.max_rss_bytes)
+        r=self.run_case()
+        self.assertEqual(r["status"],"COMPLETE")
+        self.assertEqual(r["receipt"]["child_peak_rss_basis"],"linux_proc_self_VmHWM_since_exec")
+        self.assertLessEqual(r["receipt"]["child_peak_rss_bytes"],self.policy.max_rss_bytes)
+        self.assertEqual(resident[-4096],1)
+
     def test_file_digest_and_size_mismatch(self):
         for args in ({"expected_sha256":"0"*64},{"expected_bytes":self.size-1}):
             with self.subTest(args=args):

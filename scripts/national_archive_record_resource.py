@@ -144,6 +144,21 @@ def _vector(census, topology):
     return values
 
 
+def _child_peak_rss():
+    # Linux getrusage(RUSAGE_SELF).ru_maxrss may retain the parent's fork
+    # high-water before exec. The spawned Python worker's /proc VmHWM is
+    # scoped to its current executable address space instead.
+    with open("/proc/self/status",encoding="ascii") as stream:
+        fields = [line.split() for line in stream if line.startswith("VmHWM:")]
+    if (len(fields) != 1 or len(fields[0]) != 3 or fields[0][2] != "kB"
+            or not re.fullmatch(r"[0-9]+",fields[0][1])):
+        raise ValueError("child_peak_rss_unavailable")
+    kib = int(fields[0][1])
+    if kib <= 0:
+        raise ValueError("child_peak_rss_unavailable")
+    return kib * 1024
+
+
 def _silence():
     # Keep any native engine diagnostics out of the parent logs.
     fd = os.open(os.devnull, os.O_WRONLY)
@@ -193,7 +208,7 @@ def _worker(path, size, digest, report, pin, policy, case, packet, ready):
         census = census_restored_records(state, report, **limits)
         topology = assess_restored_topology(state, report, pin, **limits) if pin is not None else None
         values = _vector(census, topology)
-        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024  # Linux KiB
+        peak = _child_peak_rss()
         if case == "oversize_rss":
             peak = policy.max_rss_bytes + 1
         result = _PACKET.pack(_MAGIC,bytes.fromhex(digest),bytes.fromhex(report["canonical_sha256"]),
@@ -261,6 +276,7 @@ def _decode(raw, size, digest, report, pin, policy):
             "source_captured_at_utc":report["source_captured_at_utc"],
             "state_sha256":state_hash.hex(),"input_sha256":file_hash.hex(),"input_bytes":bytes_read,
             "record_count":records,"census_positions":cpos,"child_peak_rss_bytes":peak,
+            "child_peak_rss_basis":"linux_proc_self_VmHWM_since_exec",
             **groups,**counters,"date_representations":dates,
             "crs_declarations":{"collection":bool(collection),"records":declared},
             "topology":topology,"actual_axis_order":"not_assessed","geodetic_topology":"not_assessed",
@@ -309,12 +325,15 @@ def _supervise(path, *, expected_bytes, expected_sha256, report, crs_pin, policy
         if time.monotonic_ns() < deadline:
             process.start()
             while process.exitcode is None and time.monotonic_ns() < deadline:
-                try:
-                    observed_peak = max(observed_peak,proc_rss(process.pid))
-                except IncompleteSampling:
-                    # Exiting child can vanish between poll and proc read;
-                    # acceptance requires the kernel child peak in the packet.
-                    pass
+                # Do not attribute a pre-exec fork's inherited RSS to the
+                # worker. Sample after its own address-space limit is set.
+                if ready.value >= 1:
+                    try:
+                        observed_peak = max(observed_peak,proc_rss(process.pid))
+                    except IncompleteSampling:
+                        # Exiting child can vanish between poll and proc read;
+                        # acceptance requires its own kernel VmHWM in the packet.
+                        pass
                 if observed_peak > policy.max_rss_bytes:
                     status = "RSS_LIMIT"
                     break

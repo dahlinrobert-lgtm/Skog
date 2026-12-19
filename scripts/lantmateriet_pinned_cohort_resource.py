@@ -181,11 +181,17 @@ def rehearse_cohort(workers, *, blocked=False, deadline_ms=8000):
         raise ValueError("invalid cohort fixture")
     # Independent parent pins, precomputed outside the measurement window.
     expected = tuple(_expected(i) for i in range(workers))
+    return _run_cohort(expected, blocked, deadline_ms, _worker)
+
+
+def _run_cohort(expected, blocked, deadline_ms, worker, *, rss_limit=None):
+    """Internal runner for fixed trusted fixture entry points only."""
+    workers = len(expected)
     ctx = mp.get_context("spawn")
     start, release = ctx.RawValue("B", 0), ctx.RawValue("B", 0)
     phases = [ctx.RawValue("B", Phase.STARTING) for _ in expected]
     packets = [ctx.RawArray("B", _PACKET.size) for _ in expected]
-    processes = [ctx.Process(target=_worker, args=(i, blocked and i == 0,
+    processes = [ctx.Process(target=worker, args=(i, blocked and i == 0,
                  expected[i], phases[i], packets[i], start, release), daemon=True)
                  for i in range(workers)]
     deadline = time.monotonic_ns() + deadline_ms * 1_000_000
@@ -204,6 +210,8 @@ def rehearse_cohort(workers, *, blocked=False, deadline_ms=8000):
             time.sleep(0.005)
         ids = tuple(proc_identity(pid) for pid in (os.getpid(), *(p.pid for p in processes)))
         samples.append(sample_cohort(ids, active=False))
+        if rss_limit is not None and sum(samples[-1].rss) > rss_limit:
+            raise IncompleteSampling("sampled RSS budget exceeded")
         start.value = 1
         wanted = tuple(Phase.BLOCKED_READ if blocked and i == 0 else Phase.RESULT
                        for i in range(workers))
@@ -218,9 +226,20 @@ def rehearse_cohort(workers, *, blocked=False, deadline_ms=8000):
             active = any(a == b and a in (Phase.VERIFYING, Phase.BLOCKED_READ)
                          for a,b in zip(before,after))
             samples.append(Sample(point.identities, point.begin_ns, point.end_ns, point.rss, active))
+            if rss_limit is not None and sum(point.rss) > rss_limit:
+                raise IncompleteSampling("sampled RSS budget exceeded")
             if after == wanted and len(samples) >= 3:
                 break
             time.sleep(INTERVAL)
+        if rss_limit is not None:
+            # In full-byte mode, require a distinct sample with the successful
+            # immutable results still retained in the waiting children.
+            if time.monotonic_ns() >= deadline or len(samples) >= MAX_SAMPLES:
+                raise IncompleteSampling("full-byte retention sample deadline")
+            point = sample_cohort(ids, active=False)
+            if tuple(p.value for p in phases) != wanted or sum(point.rss) > rss_limit:
+                raise IncompleteSampling("retained result sample invalid or over budget")
+            samples.append(point)
         measurement = summarize(samples, ids)
         release.value = 1
         pending = set(range(workers))
