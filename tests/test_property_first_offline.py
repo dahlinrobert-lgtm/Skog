@@ -268,10 +268,11 @@ class PropertyFirstOfflineTests(unittest.TestCase):
 
 
     def harvest_overview(self, **kw):
+        args = dict(package_code="2580", archive_sha256="A" * 64,
+                    parcel_scope_complete=True, crs="EPSG:3006")
+        args.update(kw)
         return search_harvest_overview_v1(
-            self.db, self.designation, self.parcels, self.layers,
-            package_code="2580", archive_sha256="A" * 64,
-            parcel_scope_complete=True, crs="EPSG:3006", **kw)
+            self.db, self.designation, self.parcels, self.layers, **args)
 
     def test_harvest_overview_selected_and_shared_boundary(self):
         self.parcels.extend([
@@ -281,7 +282,7 @@ class PropertyFirstOfflineTests(unittest.TestCase):
         ])
         self.layers["completed"]["events"].append(
             event(polygon(110, 10, 120, 20), "edge-completed"))
-        r = self.harvest_overview()
+        r = self.harvest_overview(adjacent_scope_complete=True)
         self.assertEqual(r["status"], "complete")
         self.assertTrue(r["synthetic_only"])
         self.assertFalse(r["customer_publication"])
@@ -298,7 +299,11 @@ class PropertyFirstOfflineTests(unittest.TestCase):
         self.assertIn("partial", [h["event_id"] for h in edge["layers"]["planned_notification"]["hits"]])
         self.assertEqual(edge["layers"]["completed_harvest_indication"]["hits"][0]["event_id"],
                          "edge-completed")
-        self.assertEqual(len(self.harvest_overview(include_adjacent=False)["properties"]), 1)
+        self.assertEqual(r["adjacent_scope_status"], "complete")
+        self.assertEqual(r["requested_selection"], r["selection"])
+        own_only = self.harvest_overview(include_adjacent=False)
+        self.assertEqual(len(own_only["properties"]), 1)
+        self.assertEqual(own_only["adjacent_scope_status"], "not_requested")
 
     def test_harvest_overview_boundary_and_empty_scope_are_distinct(self):
         self.layers["planned"]["events"] = [event(polygon(100, 0, 110, 10), "touch")]
@@ -313,7 +318,7 @@ class PropertyFirstOfflineTests(unittest.TestCase):
         self.parcels.append(parcel(3, polygon(100, 0, 150, 100), "edge"))
         self.layers["planned"]["status"] = "partial"
         self.layers["completed"]["customer_visibility"] = "not_assessed"
-        r = self.harvest_overview()
+        r = self.harvest_overview(adjacent_scope_complete=True)
         self.assertEqual(r["status"], "partial")
         for prop in r["properties"]:
             self.assertEqual(prop["layers"]["planned_notification"]["source_status"], "incomplete")
@@ -335,12 +340,55 @@ class PropertyFirstOfflineTests(unittest.TestCase):
     def test_harvest_overview_overlapping_neighbor_review_and_tiny_area(self):
         self.parcels.append(parcel(3, polygon(10, 10, 20, 20), "overlap"))
         self.layers["planned"]["events"] = [event(polygon(1, 1, 1.01, 1.01), "tiny")]
-        r = self.harvest_overview()
+        r = self.harvest_overview(adjacent_scope_complete=True)
         self.assertEqual(r["status"], "partial")
         self.assertEqual(r["review"][0]["reference"], "overlap")
+        self.assertEqual(r["adjacent_scope_status"], "review_required")
         layer = r["properties"][0]["layers"]["planned_notification"]
         self.assertEqual(layer["presence"], "positive_area")
         self.assertTrue(layer["hits"][0]["area_below_reporting_precision"])
+
+
+    def test_harvest_overview_unknown_neighbor_scope_preserves_own(self):
+        self.parcels.append(parcel(3, polygon(100, 0, 150, 100), "edge"))
+        for kwargs in ({}, {"adjacent_scope_complete": None},
+                       {"adjacent_scope_complete": False}):
+            with self.subTest(kwargs=kwargs):
+                r = self.harvest_overview(**kwargs)
+                self.assertEqual(r["status"], "partial")
+                self.assertEqual(r["adjacent_scope_status"], "unknown")
+                self.assertEqual(r["requested_selection"], selection_v1("adjacent"))
+                self.assertEqual(r["selection"], selection_v1("property"))
+                self.assertEqual([p["reference"] for p in r["properties"]], ["ref-1"])
+                self.assertEqual(r["properties"][0]["layers"]["planned_notification"]["presence"],
+                                 "positive_area")
+                self.assertFalse(r["customer_publication"])
+
+    def test_harvest_overview_empty_neighbors_requires_explicit_scope(self):
+        self.layers["planned"]["events"] = []
+        complete = self.harvest_overview(adjacent_scope_complete=True)
+        unknown = self.harvest_overview()
+        self.assertEqual(len(complete["properties"]), 1)
+        self.assertEqual(len(unknown["properties"]), 1)
+        self.assertEqual(complete["adjacent_scope_status"], "complete")
+        self.assertEqual(unknown["adjacent_scope_status"], "unknown")
+        self.assertEqual(unknown["status"], "partial")
+        self.assertEqual(unknown["properties"][0]["layers"]["planned_notification"]["presence"],
+                         "no_positive_area_in_complete_fixture_scope")
+
+    def test_harvest_overview_incomplete_own_or_mixed_package_blocks(self):
+        blocked = self.harvest_overview(parcel_scope_complete=False)
+        self.assertEqual(blocked["status"], "blocked")
+        self.assertEqual(blocked["properties"], [])
+        edge = parcel(3, polygon(100, 0, 150, 100), "edge")
+        edge["source"]["package_municipality_code"] = "2582"
+        self.parcels.append(edge)
+        blocked = self.harvest_overview(adjacent_scope_complete=True)
+        self.assertEqual(blocked["reason"], "package_provenance_mismatch")
+        self.assertEqual(blocked["properties"], [])
+        for bad in (1, "true", [], {}):
+            self.assertEqual(self.harvest_overview(adjacent_scope_complete=bad)["reason"],
+                             "invalid_selection")
 
 
 class PropertyNeighborTests(unittest.TestCase):

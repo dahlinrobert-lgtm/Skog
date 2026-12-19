@@ -248,16 +248,19 @@ def search_selection_v1(connection, designation, parcels, layers, *,
 
 def search_harvest_overview_v1(connection, designation, parcels, layers, *,
                                package_code, archive_sha256, parcel_scope_complete,
-                               crs, include_adjacent=True):
+                               crs, include_adjacent=True, adjacent_scope_complete=None):
     """Fixture-only product-result contract. No production authorization or source calls.
 
     An avverkningsanmälan is a planned notification, not ongoing work.
     Keep each property's hits separate, including the same event across a boundary.
+    A complete selected-property scope is not proof of complete neighbor scope.
+    The separate flag is synthetic evidence only, not a real coverage verifier.
     """
     base = {"schema_version": 1, "synthetic_only": True,
             "customer_publication": False, "status": "blocked",
             "properties": [], "review": []}
-    if type(include_adjacent) is not bool:
+    if (type(include_adjacent) is not bool or
+            (adjacent_scope_complete is not None and type(adjacent_scope_complete) is not bool)):
         return {**base, "reason": "invalid_selection"}
     if (not isinstance(layers, dict) or set(layers) != {"planned", "completed"}
             or any(not isinstance(layer, dict) for layer in layers.values())):
@@ -268,14 +271,16 @@ def search_harvest_overview_v1(connection, designation, parcels, layers, *,
            and layer.get("rights_evidence_ref") != "synthetic-only"
            for layer in layers.values()):
         return {**base, "reason": "non_fixture_rights_evidence"}
-    mode = "adjacent" if include_adjacent else "property"
+    requested = selection_v1("adjacent" if include_adjacent else "property")
+    evaluate_adjacent = include_adjacent and adjacent_scope_complete is True
+    mode = "adjacent" if evaluate_adjacent else "property"
     result = search_selection_v1(
         connection, designation, parcels, layers, package_code=package_code,
         archive_sha256=archive_sha256, parcel_scope_complete=parcel_scope_complete,
         crs=crs, selection=selection_v1(mode))
     if result["status"] == "blocked":
         return {**base, "reason": result["reason"]}
-    properties = result["properties"] if include_adjacent else [
+    properties = result["properties"] if evaluate_adjacent else [
         {"relation": "selected_property", **result}
     ]
     rows = []
@@ -304,9 +309,16 @@ def search_harvest_overview_v1(connection, designation, parcels, layers, *,
             "source_status": "not_supported", "presence": "unknown",
             "hits": [], "reason": "no_verified_ongoing_observation"}
         rows.append(output)
-    return {**base, "status": result["status"], "selection": dict(result["selection"]),
-            "reference": result["reference"], "properties": rows,
-            "review": [dict(item) for item in result.get("review", [])]}
+    review = [dict(item) for item in result.get("review", [])]
+    adjacent_status = ("not_requested" if not include_adjacent else
+                       "unknown" if not evaluate_adjacent else
+                       "review_required" if review else "complete")
+    # Own results can be useful, but a requested, unevaluated neighbor search
+    # must never be reported as complete or as an empty neighbor result.
+    status = "partial" if adjacent_status == "unknown" else result["status"]
+    return {**base, "status": status, "requested_selection": requested,
+            "selection": dict(result["selection"]), "adjacent_scope_status": adjacent_status,
+            "reference": result["reference"], "properties": rows, "review": review}
 
 
 def build_watch_v1(search_result, *, owner_id, watch_id, geometry_version,
