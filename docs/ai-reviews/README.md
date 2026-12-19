@@ -1,5 +1,11 @@
 # Skogssikt – gemensam granskningsinkorg
 
+## Isolerat inlämningsrepo – nytt ägarbeslut 2026-12-19
+
+[skogssikt-ai-reviews](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews) är publik fristående inlämningsplats; [grundstruktur #1](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/pull/1) mergad. Ägaren visade Actions disabled och aktivt main-skydd (restrict updates/deletions, block force pushes, tom bypass) samt uppgav tomma webhooks/environments/secrets och lyckad Mistral-installation enbart för detta repo. Teknisk behörighetsinventering och negativtest av skydden återstår. [Syntetisk PR #2](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/pull/2) verifierad öppen, en commit `652ef44919b6589e6e51cef029f29b657b5e52b2`, exakt ett incoming-filnamn. Innehåll/filhash ej oberoende läst. Robert godkänner nu publicering av exakt tidigare framtagna `AI-REVIEW-20261219-002.UTKAST.md` i isolerade repot, inte huvudrepo-skrivning, merge eller ytterligare åtkomst. Den rapporteras fortsatt som UTKAST.
+
+Den isolerade PR-vägen ersätter tidigare plan för extern skrivning i Skog; övriga tidigare regler och historik kvarstår. Endast klarerad rapport via `docs/<review-id i gemener>` och `incoming/<review-ID>.UTKAST.md`, en separat PR mot main. Öppna Skog-issues förblir den auktoritativa dispositionsytan. Projektledarens vy förbereds för separat `ai_review_intake`-metadata (max 50 öppna PR, över gräns/otillgänglig/malformed = partiell, aldrig falsk noll). Ingen rapporttext, titel, body eller patch hämtas från isolerade repot av den nya collectorn. Öppna PR kan visas utan merge, markerade som utkast; poster är inte unika verifierade granskningar. Den befintliga dagliga read-only-bevakningen är ännu inte utökad. Hosted CI, merge, ordinarie inventory/publisher och ägarens autentiserade liveacceptans återstår.
+
 Ägarbeslut 2026-12-19: externa AI-granskningar ska kunna lämnas in och följas upp även om de gjorts i annan chatt. Robert är projektägare; ChatGPT är fortsatt huvud-AI. Detta är en manuell, GitHub-baserad arbetsrutin, inte en autonom agent, en ny auktorisationsmotor eller ett automatiskt godkännande av externa konsultuppdrag.
 
 ## Lämna in en granskning
