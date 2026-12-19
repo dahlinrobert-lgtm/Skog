@@ -25,7 +25,7 @@ _PACKAGE = re.compile(r"deliveries/[A-Za-z0-9][A-Za-z0-9._-]{0,99}/packages/[0-9
 # Strong, single opaque Azure ETag, not an HTTP list or wildcard.
 _ETAG = re.compile(r'"[!#-+\--~]{1,253}"')
 _NO_RETRY = dict(retry_total=0, retry_connect=0, retry_read=0, retry_status=0,
-                 retry_to_secondary=False)
+                 retry_to_secondary=False, permit_redirects=False, redirect_max=0)
 
 
 def _etag(value):

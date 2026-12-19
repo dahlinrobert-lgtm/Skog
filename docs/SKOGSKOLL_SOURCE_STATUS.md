@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: faktisk SDK-wire-rehearsal
+
+#1844 mergad, [290/290 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50507261360), UI/Snapshot success. Ny nätverksfri faktisk SDK-wire-suite (10 tester väntar CI); källkod på 12.31.1 visar intern GET-body retry-loop utöver pipeline options. Lokalt 16/16 core, compile/YAML OK. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: isolerat SDK-kontrakt
 
 #1841 mergad, [277/277 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50505613254), UI/Snapshot success. Ny offline-only SDK-kandidat med conditional GET, create/update CAS och explicita no-retry-parametrar; 13 nya fake/QA-kedjetestmetoder väntar CI. Lokalt 16/16 befintliga core-tests, compile/YAML OK. Ingen liveaktivering; faktisk SDK-wire/retry, custody och approval/reconciliation återstår. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
