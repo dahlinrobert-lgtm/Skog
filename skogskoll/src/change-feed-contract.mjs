@@ -21,6 +21,9 @@ function validateSnapshot(snapshot, label) {
   }
   if (snapshot.status !== "complete") reasons.push(label + "_snapshot_not_complete");
   if (!validTime(snapshot.captured_at)) reasons.push(label + "_invalid_captured_at");
+  for (const field of ["comparability_key", "endpoint", "query_definition"]) {
+    if (Object.hasOwn(snapshot, field) && !nonEmpty(snapshot[field])) reasons.push(label + "_invalid_" + field);
+  }
   return reasons;
 }
 
@@ -55,6 +58,15 @@ export function evaluateSnapshotPair(previous, current) {
 
   for (const field of ["source", "product", "layer", "coverage_key", "schema_version", "identity_version"]) {
     if (previous[field] !== current[field]) reasons.push("incompatible_" + field);
+  }
+  // Worker envelopes bind endpoint and query definition beyond the legacy fields.
+  // Legacy envelopes lacking this key on both sides retain their existing contract.
+  for (const field of ["comparability_key", "endpoint", "query_definition"]) {
+    if (Object.hasOwn(previous, field) || Object.hasOwn(current, field)) {
+      if (!nonEmpty(previous[field]) || !nonEmpty(current[field]) || previous[field] !== current[field]) {
+        reasons.push("incompatible_" + field);
+      }
+    }
   }
   if (previous.snapshot_id === current.snapshot_id) reasons.push("snapshot_id_not_distinct");
   if (previous.run_id === current.run_id) reasons.push("run_id_not_distinct");
