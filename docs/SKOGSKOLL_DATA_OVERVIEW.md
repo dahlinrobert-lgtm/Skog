@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: versionsmedveten full-byte läsgrind
+
+#1863 mergad, [373/373 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50515879978), UI/Snapshot success. Ny offline-only active reader: oberoende pointer SHA/ETag + exact version custody, full bytes efter QA/manifest/digest, ingen latest-fallback; påbörjad pinnad läsning kan slutföras vid rotation om historiska versioner finns kvar. 82/82 lokalt, 3 actual SDK/geometry-metoder väntar CI. Ingen liveaktivering. Auth/reconciliation, retention och sammanfogad resurs/deadline återstår. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: version-specifik SDK-wire-grind
 
 #1858 mergad, [361/361 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50514831399), UI/Snapshot success. Ny offline-only exact versionid URL/response-version/ETag/range-grind och version-bound SHA receipt för paket/manifest; 73/73 lokalt, 6 actual SDK-wire-metoder väntar CI. Ingen mutable latest-fallback, full-byte downstream reader/retention/auth/unknown reconciliation återstår. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
