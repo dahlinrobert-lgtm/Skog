@@ -1,0 +1,304 @@
+"""Opt-in Linux local journal for the cooperating municipal retention fixture.
+
+Append-only SQLite reader reservations precede delivery reads. A crashed
+reader remains protected indefinitely; only its own live session may append
+release. flock excludes cooperating instances on the same trusted local inode.
+No automatic expiry/recovery, cloud fence, delete API, authenticated ownership,
+rollback/replacement resistance or durable activation inventory. Reopen needs
+an independently supplied fresh coherent census, not reconstructed pointers.
+"""
+from contextlib import closing, contextmanager
+from dataclasses import asdict, replace
+try:
+    import fcntl
+except ImportError:  # no alternate lock semantics
+    fcntl = None
+import os
+from pathlib import Path
+import sqlite3
+import sys
+
+from scripts.lantmateriet_active_version_reader import (
+    ActiveReadPin, VerifiedActiveSnapshot, _read_approved_delivery,
+)
+from scripts.lantmateriet_local_retention_fence import LocalRetentionFence, MAX_READERS
+from scripts.lantmateriet_pinned_activation import ActivationRejected, _canonical, _hash, _json
+from scripts.lantmateriet_signed_activation import _authority, _hex
+from scripts.lantmateriet_pinned_version_custody import _ETAG, _match
+from scripts.lantmateriet_version_retention_plan import (
+    Plan, Protection, _pointer_hash, plan_retention, recheck_retention,
+)
+
+MAX_EVENTS = 4096
+MAX_PAYLOAD = 16384
+_META = "CREATE TABLE identity (binding BLOB NOT NULL)"
+_EVENTS = ("CREATE TABLE event (seq INTEGER PRIMARY KEY, session INTEGER NOT NULL, "
+           "kind TEXT NOT NULL, token INTEGER NOT NULL, payload BLOB NOT NULL)")
+_SCHEMA = {"identity": _META, "event": _EVENTS}
+
+
+def _identity(census, registry_id, ledger_id, trusted_key):
+    if not _hex(registry_id,64) or registry_id == ledger_id:
+        raise ActivationRejected("invalid independent journal identity")
+    return _canonical({"registry_id":registry_id, "ledger_id":ledger_id,
+        "activation_authority":_authority(ledger_id,trusted_key),
+        "scope":asdict(census.scope), "municipality":census.municipality_code})
+
+
+def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_key):
+    """Explicit test-only provisioning; opening an existing journal never creates it."""
+    binding = _identity(census,registry_id,ledger_id,trusted_key)
+    with Path(path).open("xb"):
+        pass
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("PRAGMA journal_mode=DELETE")
+        db.execute("PRAGMA synchronous=FULL")
+        with db:
+            for sql in _SCHEMA.values():
+                db.execute(sql)
+            db.execute("INSERT INTO identity VALUES (?)",(binding,))
+
+
+class _Journal:
+    def __init__(self,path,binding):
+        if sys.platform != "linux" or fcntl is None:
+            raise ActivationRejected("Linux flock required")
+        self.path, self.binding = Path(path), binding
+        self.file = self.path.open("r+b")
+        try:
+            fcntl.flock(self.file.fileno(),fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.session = None
+            self.session = self.append("START")
+        except BaseException:
+            self.file.close()
+            raise
+
+    def close(self):
+        self.file.close()
+
+    @contextmanager
+    def transaction(self):
+        if self.file.closed:
+            raise ActivationRejected("journal closed")
+        st = self.path.stat()
+        opened = os.fstat(self.file.fileno())
+        if (st.st_dev,st.st_ino) != (opened.st_dev,opened.st_ino):
+            raise ActivationRejected("journal inode changed")
+        uri = self.path.resolve().as_uri() + "?mode=rw"
+        with closing(sqlite3.connect(uri,uri=True,timeout=5,isolation_level=None)) as db:
+            if db.execute("PRAGMA journal_mode").fetchone() != ("delete",):
+                raise ActivationRejected("unexpected journal mode")
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                actual = {name:(kind,sql) for name,kind,sql in db.execute(
+                    "SELECT name,type,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'")}
+                if (actual != {k:("table",v) for k,v in _SCHEMA.items()}
+                        or db.execute("SELECT binding FROM identity LIMIT 2").fetchall() != [(self.binding,)]
+                        or db.execute("PRAGMA quick_check(1)").fetchone() != ("ok",)):
+                    raise ActivationRejected("invalid journal identity or schema")
+                yield db
+                db.execute("COMMIT")
+            except BaseException:
+                if db.in_transaction:
+                    db.execute("ROLLBACK")
+                raise
+
+    def scan(self,db):
+        # Bound row count and read only bounded payloads (including corrupt rows).
+        rows = db.execute("""SELECT seq,session,kind,token,
+                        CASE WHEN length(payload)<=? THEN payload ELSE NULL END
+                        FROM event ORDER BY seq LIMIT ?""",(MAX_PAYLOAD,MAX_EVENTS+1)).fetchall()
+        if len(rows)>MAX_EVENTS:
+            raise ActivationRejected("journal event cap")
+        active, session, held = {}, 0, False
+        for expected,(seq,owner,kind,token,raw) in enumerate(rows,1):
+            if (seq != expected or type(owner) is not int or type(token) is not int
+                    or type(raw) is not bytes):
+                raise ActivationRejected("invalid journal event")
+            if kind == "START" and owner == seq and token == 0 and not raw:
+                session = seq
+            elif owner != session or session == 0:
+                raise ActivationRejected("invalid journal session")
+            elif kind == "ADMIT" and token == seq and raw and not held:
+                obj = _json(raw)
+                if (set(obj) != {"approval","pointer_sha256","pointer_etag"}
+                        or raw != _canonical(obj)):
+                    raise ActivationRejected("malformed reader event")
+                # Exact inventory matching is required for every open row.
+                active[token] = (owner,raw)
+            elif (kind == "RELEASE" and not raw and not held and token in active
+                    and active[token][0] == owner):
+                del active[token]
+            elif kind == "CHANGE" and token == 0 and not raw and not held:
+                pass
+            elif kind == "HOLD" and token == 0 and not raw:
+                held = True
+            else:
+                raise ActivationRejected("invalid journal event transition")
+        return len(rows),session,held,active
+
+    def inspect(self):
+        with self.transaction() as db:
+            state = self.scan(db)
+            if state[1] != self.session:
+                raise ActivationRejected("journal session changed")
+            return state
+
+    def append(self,kind,token=0,raw=b""):
+        with self.transaction() as db:
+            rev,session,held,active = self.scan(db)
+            if rev >= MAX_EVENTS or (held and kind not in ("START","HOLD")):
+                raise ActivationRejected("journal HOLD or capacity")
+            seq = rev+1
+            if kind == "START":
+                owner = seq
+            else:
+                if self.session != session:
+                    raise ActivationRejected("stale journal session")
+                owner = session
+            if kind == "ADMIT":
+                token = seq
+            if kind == "RELEASE" and (token not in active or active[token][0] != owner):
+                raise ActivationRejected("not this session's open reservation")
+            db.execute("INSERT INTO event VALUES (?,?,?,?,?)",(seq,owner,kind,token,raw))
+            self.scan(db)  # validate all transitions before durable commit
+        return seq
+
+
+class DurableReaderFence(LocalRetentionFence):
+    """Same local coordinator, explicitly opted into a persistent journal."""
+
+    def __init__(self,transport,census,*,reader_path,registry_id,path,ledger_id,trusted_key,clock,grace_seconds):
+        super().__init__(transport,census,path=path,ledger_id=ledger_id,trusted_key=trusted_key,
+                         clock=clock,grace_seconds=grace_seconds)
+        if Path(reader_path).resolve() == Path(path).resolve():
+            raise ActivationRejected("reader and activation journals must be distinct")
+        self._journal = _Journal(reader_path,_identity(census,registry_id,ledger_id,trusted_key))
+        try:
+            self._census = replace(self._census,revision=self._journal.session)
+            self._held = self._journal.inspect()[2]
+            # Unknown references in the supplied inventory do not disappear.
+            self._journal_protections()
+        except BaseException:
+            self._journal.close()
+            raise
+
+    def close(self):
+        with self._lock:
+            if self._readers:
+                raise ActivationRejected("live reader contexts remain")
+            self._journal.close()
+
+    def _record(self,kind,token=0,raw=b""):
+        rev = self._journal.append(kind,token,raw)
+        self._census = replace(self._census,revision=rev)
+        return rev
+
+    def _advance(self):
+        self._record("CHANGE")
+
+    def _hold(self):
+        self._held = True
+        try:
+            self._record("HOLD")
+        except Exception:
+            # Local HOLD remains even if persist failed. No release on this
+            # instance; loss/rollback of durable evidence is not protected.
+            pass
+
+    def _journal_protections(self):
+        rev,_,held,active = self._journal.inspect()
+        if rev != self._census.revision or held != self._held:
+            raise ActivationRejected("journal state changed")
+        approvals = {_canonical(asdict(d.approval)):d.approval for d in self._census.deliveries}
+        found = {}
+        for _,raw in active.values():
+            obj = _json(raw)
+            if set(obj) != {"approval","pointer_sha256","pointer_etag"}:
+                raise ActivationRejected("invalid reader pin envelope")
+            a = approvals.get(_canonical(obj["approval"]))
+            if (a is None or obj["pointer_sha256"] != _pointer_hash(a)
+                    or not _match(_ETAG,obj["pointer_etag"])
+                    or raw != _canonical(asdict(ActiveReadPin(a,obj["pointer_sha256"],obj["pointer_etag"])))):
+                raise ActivationRejected("open reader not in exact inventory")
+            found[a] = Protection("reader",a)
+        return tuple(found.values()),len(active)
+
+    def _guard(self):
+        self._journal_protections()
+        return super()._guard()
+
+    def _fresh(self):
+        self._guard()
+        refs,_ = self._journal_protections()
+        return replace(self._census,protections=self._census.protections+refs)
+
+    def _bind_plan(self,plan):
+        if plan.status != "CANDIDATE_ONLY":
+            return plan
+        return replace(plan,evidence_sha256=_hash(_canonical({
+            "journal":_hash(self._journal.binding),"session":self._journal.session,
+            "census":plan.evidence_sha256})))
+
+    def plan(self):
+        with self._lock:
+            try:
+                return self._bind_plan(plan_retention(self._fresh(),grace_seconds=self._grace))
+            except Exception:
+                self._hold()
+                return Plan("HOLD","durable fence observation unavailable")
+
+    def recheck(self,original):
+        with self._lock:
+            try:
+                fresh = self._fresh()
+                base = plan_retention(fresh,grace_seconds=self._grace)
+                bound = self._bind_plan(base)
+                if (type(original) is not Plan or bound.status != "CANDIDATE_ONLY"
+                        or original.evidence_sha256 != bound.evidence_sha256):
+                    return Plan("HOLD","journal session or census changed")
+                return self._bind_plan(recheck_retention(
+                    replace(original,evidence_sha256=base.evidence_sha256),fresh,grace_seconds=self._grace))
+            except Exception:
+                self._hold()
+                return Plan("HOLD","durable fence observation unavailable")
+
+    @contextmanager
+    def read(self,pin):
+        with self._lock:
+            if type(pin) is not ActiveReadPin or pin != self._census.active:
+                raise ActivationRejected("stale reader pin")
+            try:
+                adapter = self._guard()
+                _,count = self._journal_protections()
+                if count >= MAX_READERS:
+                    raise ActivationRejected("durable reader capacity")
+                raw = _canonical(asdict(pin))
+                if len(raw)>MAX_PAYLOAD:
+                    raise ActivationRejected("reader pin cap")
+                token = self._record("ADMIT",raw=raw)
+                # ADMIT committed before releasing the lock or reading any
+                # package/manifest body. No TTL/clock-based release.
+                self._readers[token] = pin.approval
+            except Exception:
+                self._hold()
+                raise
+        try:
+            try:
+                package,manifest = _read_approved_delivery(adapter,pin.approval)
+            except Exception:
+                with self._lock:
+                    self._hold()
+                raise
+            yield VerifiedActiveSnapshot(pin,package,manifest)
+        finally:
+            with self._lock:
+                try:
+                    if not self._held:
+                        self._record("RELEASE",token=token)
+                except Exception:
+                    self._hold()
+                    raise
+                finally:
+                    del self._readers[token]
