@@ -55,11 +55,17 @@ class RunnerSafetyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.server_options(Path("/var/run/postgresql"))
 
+    def test_ci_container_manifest_matches_local(self):
+        source = (r.HERE / "run_ci_container.sh").read_text()
+        lines = source.split("files=(\n", 1)[1].split("\n)", 1)[0].splitlines()
+        self.assertEqual([line.strip() for line in lines], [str(p.relative_to(r.DB)) for p in r.FILES])
+
     def test_exact_order(self):
         self.assertEqual([p.name for p in r.FILES], [
             "bootstrap.sql", "schema.sql", "002_observation_history.sql",
             "003_atomic_page_commit.sql", "004_watch_area_matching.sql",
             "005_snapshot_envelope_registry.sql", "006_explicit_api_grants.sql",
+            "007_spatial_ref_sys_read_only.sql",
             "smoke-atomic-ingestion.sql", "membership-release.sql"])
         self.assertIn("inet_server_addr() IS NOT NULL", r.GUARD)
         self.assertIn("skogssikt.local_fixture", r.GUARD)
