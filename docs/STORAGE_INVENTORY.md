@@ -1,3 +1,12 @@
+## 2026-12-19 – Fastighetsrotationsfixture: lokal reader-journal
+
+| Plats | Innehåll | Status |
+|---|---|---|
+| GitHub Skog, `scripts/lantmateriet_durable_reader_fence.py`, `tests/test_lantmateriet_durable_reader_fence.py` | Explicit opt-in Linux synthetic reader reservation journal och processkraschtest | Ny PR; inga verkliga fastighetsuppgifter eller produktionscredentials |
+| Lokal temporär testkatalog (teststyrd, ej permanent driftplats) | `readers.sqlite`, SQLite DELETE rollback-journal vid transaktion, separat befintlig `activation.sqlite`; exact syntetiska pins och append-only events | Testfixture, bortstädas av testets TemporaryDirectory; ingen kopia i Azure/OneDrive, ingen faktisk gallring eller ny produktionslagring |
+
+Ingen faktisk Azure-container, lifecycle eller permanent läsarjournal provisionerad.
+
 ## 2026-12-13 – Sentinel V2 storage security inventory
 
 PR #1360 merged at `3f8e60bdec8a20d9ec43d41adb72fc159804ce99`; CI [49039232381](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/49039232381) log confirms 38 tests OK. User-supplied read-only Azure CLI output confirms existing `stskogkolldata` in Sweden Central, anonymous blob access disabled, nine private containers, Shared Key enabled, HTTPS only, TLS 1.2, public network enabled/default Allow, AzureServices bypass, no IP/VNet rules, versioning enabled and blob/container soft delete 14 days. Account-scope unconditional Storage Blob Data Contributor belongs to active `skogskoll-github-actions`; subscription Owner also observed. A new container in this account would inherit the broad service principal access. This is a bounded inventory, not a complete effective-access audit. No Azure changes made.
@@ -321,6 +330,7 @@ Detta dokument är den centrala manuella katalogen. Följande automatisering kan
 
 | Datum | Ändring | Underlag |
 |---|---|---|
+| 2026-12-19 | Dokumenterat temporär syntetisk SQLite reader-journal, exact pins och crash/reopen-fixture; ingen ny produktionslagringsplats. | Separat property reader-journal PR; lokala tester 162/162 |
 | 2026-11-17 | GH-11 uppdaterad från en till två verifierade Norrbottenpiloter (12 snapshots/manifestposter). Dokumenterat separat nationell discovery-workflow som endast lagrar tillfälliga diagnostikartefakter och inte skriver till snapshotarkivet. | GitHub Actions #16 och #17; PR #406 |
 | 2026-11-17 | PR #406 mergad: nationell discovery-workflow finns nu i `main`. Den är manuell och diagnostik-only med 30 dagars artifact-retention; ingen snapshot-/manifestpublicering eller schemaläggning. Livebeteende och länsvalidering återstår. | PR #406; `.github/workflows/lansstyrelsen-national-diary-discovery.yml` |
 | 2026-11-17 | NVDB/Lastkajen: read-only metadata-/schemainventering och geometristickprov verifierade för samtliga 21 länsarkiv. 456 444 metadatafeatures; 10 500 stickprovsgeometrier (500/län), EPSG:3006, LineString, samtliga giltiga och utan null/tomma/ogiltiga geometrier eller stickprovsfel. Inspektionsskript och JSON-rapport registrerade under OD-07. Fullständig geometri-/täckningsvalidering återstår. | Lokal read-only-körning; `inspect_nvdb_geometry_national.py`; `nvdb-geometry-national-sample-20261116.json` |
