@@ -1,5 +1,7 @@
 # Sentinel V2 – godkänd engångskörning av två metadata-rötter
 
+**STOPPAD – HISTORISKT KÖRPROTOKOLL. Kör inte engångsblocket igen. Endast separat lokal Python-diagnostik längst ned är aktuell.**
+
 **Ägaren har uttryckligen godkänt en engångskörning på sin privata Windowsdator, högst två metadataanrop till de fastställda tjänsterna, utan rasterhämtning eller upprepning.** Inte utförd vid denna dokumentation. Godkännandet gäller bara detta fasta intent; det utvidgar inte rättigheterna eller andra projektgrindar.
 
 ## Verifieringsgrund
