@@ -52,6 +52,24 @@ class CensusTests(unittest.TestCase):
         self.assertTrue(r["shape_valid"])
         self.assertEqual(r["observed_count"], 1)
 
+    def test_owner_a10b2_report_replay(self):
+        # Reconstructed from the owner's reported values; not authenticated host evidence.
+        v = common(GAC_SCOPE)
+        v.update(prior_pins_checked=7, prior_pins_unchanged=True, candidates=[
+            dict(name=ASSEMBLIES[0], bucket="GAC_MSIL",
+                 version_dir="v4.0_3.0.0.0__31bf3856ad364e35", bytes=6721024,
+                 sha256="da1e7260dbe790cf5ff0106821ce1ff75fb760e03542199d60c66a57b7cd4912"),
+            dict(name=ASSEMBLIES[1], bucket="GAC_MSIL",
+                 version_dir="v4.0_3.0.0.0__31bf3856ad364e35", bytes=93696,
+                 sha256="9d24d2a9d3b5326a9bd8fcae8863fa5af32d37d7d0eee175600d7d4e89af8010"),
+        ], loaded_observations=[
+            dict(name=n, state="matches_named_gac_path") for n in ASSEMBLIES])
+        r = self.run_case(v)
+        self.assertTrue(r["shape_valid"])
+        self.assertTrue(r["observation_complete"])
+        self.assertEqual(r["observed_count"], 2)
+        self.assertEqual(r["reason"], "shape_only_no_authority")
+
     def test_named_order(self):
         v = named()
         v["files"].reverse()
