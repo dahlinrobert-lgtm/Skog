@@ -40,6 +40,7 @@ Två snapshots får jämföras endast när samtliga villkor är uppfyllda:
 4. `schema_version` och `identity_version` är identiska.
 5. Snapshot-ID och körnings-ID finns och är olika mellan körningarna.
 6. `captured_at` är giltig och den nya snapshoten är senare än den föregående.
+7. När worker-envelopes tillhandahåller `comparability_key`, `endpoint` eller `query_definition`, måste respektive fält vara giltigt och identiskt på båda sidor. Saknad/ändrad eller tom metadata på ena sidan ger HOLD. Två äldre envelopes utan dessa tilläggsfält följer sitt befintliga kontrakt; detta är inte ett bevis för okänd historisk endpoint/query. Nyckeln är beskrivande, inte en signerad eller kryptografisk integritetsattest.
 
 En likadan posträkning bevisar inte att en extern källa varit transaktionellt oförändrad. Källspecifika krav på paginering, ID-integritet, transfer limits och manifestkontroll måste därför vara uppfyllda innan en leverans får märkas `complete`.
 
