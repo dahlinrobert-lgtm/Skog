@@ -61,6 +61,8 @@ Om konsumenttjänsten inte redovisar exakt modellversion eller tokenanvändning:
 
 ## Lämpliga reservuppgifter
 
+Se även [arbetsfördelning med och utan GitHub-integration](PROJECT_MANAGER_AI_TASK_ALLOCATION.md) för tillgångsnivåer, praktiska Skogssikt-uppgifter och gränsen mellan rådgivning, repoanalys och behörig implementation. Guiden ändrar inte konsultmandatet.
+
 Välj efter aktuell handover och risk; listan är förslag, inget stående mandat eller verifierade pågående tasks.
 
 * Second opinion på avgränsad algoritm eller plan; ge alternativa metoder och falsifierbara testfall.
