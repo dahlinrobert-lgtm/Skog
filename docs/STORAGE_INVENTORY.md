@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotationsfixture: separat signerad assessment ledger
+
+GitHub Skog: `scripts/lantmateriet_remote_anchor_reconciliation.py`, `tests/test_lantmateriet_remote_anchor_reconciliation.py`. Ny teststyrd TemporaryDirectory `assessment.sqlite`, append-only bounded signed intent/original+fresh diagnostic, nonce/request replay guard; redan befintliga client/service/anchor fixture DBs öppnas read-only under avstämning. Faktiska processdödstester, inga mutationer av de tre befintliga stores och ingen release/deletion. Ingen ny permanent lagring, Azure-resurs, credentials, retention eller delete. Ingen fysiskt oberoende rollback-domän.
+
 ## 2026-12-19 – Fastighetsrotationsfixture: read-only signerad UNKNOWN-observation
 
 GitHub Skog: `scripts/lantmateriet_remote_anchor_observation.py`, `tests/test_lantmateriet_remote_anchor_observation.py`. Befintliga teststyrda TemporaryDirectory `client.sqlite`, `service.sqlite`, `anchor.sqlite` öppnas rb och SQLite ro/query_only med exklusiva cooperating flock, sidecars nekas; signed observation bytes endast i processminne. Ingen ny permanent lagring, Azure-resurs, credentials, retention eller delete. Inga journalmutationer/automatiska release.
@@ -358,6 +362,7 @@ Detta dokument är den centrala manuella katalogen. Följande automatisering kan
 
 | Datum | Ändring | Underlag |
 |---|---|---|
+| 2026-12-19 | Syntetisk tillfällig signerad assessment SQLite-ledger; ingen ny permanent lagring | `tests/test_lantmateriet_remote_anchor_reconciliation.py` |
 | 2026-12-19 | Syntetisk read-only UNKNOWN-observation; inga nya permanenta filer eller mutationer | `tests/test_lantmateriet_remote_anchor_observation.py` |
 | 2026-12-19 | Syntetiska tillfälliga remote-anchor klient/service SQLite-journaler; ingen ny permanent lagring | `tests/test_lantmateriet_durable_remote_anchor.py` |
 | 2026-12-19 | Autentiserat syntetiskt remote-anchor CAS; replay-cache i processminne, ingen ny permanent lagring | `tests/test_lantmateriet_remote_head_anchor.py` |
