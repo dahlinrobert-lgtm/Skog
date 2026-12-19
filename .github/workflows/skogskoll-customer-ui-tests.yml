@@ -84,3 +84,6 @@ jobs:
 
       - name: Check synthetic F1R OS signature diagnostic reports (no host calls)
         run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_os_signature_diagnostic_policy.py -v
+
+      - name: Check synthetic F1R diagnostic isolation lifecycle (no host calls)
+        run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_os_diagnostic_lifecycle.py -v
