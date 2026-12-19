@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: response envelope och tidsbudget
+
+#1848 mergad, [313/313 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50509439741), UI/Snapshot success. Faktisk SDK-simulering 74 293 248 bytes via 72 anrop, Python peak 10 774 354 bytes. Ny offline-only response guard med begränsade headers/body, 64 KiB read, EOF och kooperativ monotonic deadline. 35/35 lokalt, fyra faktiska SDK-testmetoder väntar CI. Ingen hard-block cancellation/real parser/liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: streaming/läsbudget
 
 #1846 mergad, [300/300 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50508193244), UI/Snapshot success. Ny offline-only läsbudget med 1 MiB range SHA-streaming, request/reserved-byte/range-retry-grind; 25/25 lokala core+budget, syntetiska 74 293 248 bytes via 72 anrop och Python peak 1 049 825 bytes. Fyra nya faktisk SDK-budgettester väntar CI. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
