@@ -301,8 +301,8 @@
     }
   };
 
-  // Derive review intake from already-collected open issue metadata only.
-  // Never infer disposition, read report text, or query GitHub from the browser.
+  // Separate source coverage; neither source represents a disposition.
+  // Never query GitHub from the browser or read report bodies.
   const renderAIReviews = (data, partial, stale) => {
     const list = byId("ai-review-list");
     const unavailable = () => {
@@ -319,15 +319,37 @@
         new Set(items.map(item => item.number)).size !== items.length) return unavailable();
     const reviews = items.filter(item => item.kind === "issue" && item.title.startsWith("[AI-REVIEW]"))
       .sort((a,b) => b.number - a.number);
+    const intake = data.ai_review_intake;
+    const externalRepo = "dahlinrobert-lgtm/skogssikt-ai-reviews";
+    const valid = intake && intake.schema_version === 1 && intake.repository === externalRepo &&
+      intake.observed_at_utc === data.observed_at_utc && ["success", "partial"].includes(intake.status) &&
+      Array.isArray(intake.items) && intake.items.length <= 50 &&
+      intake.items.every(item => item && Number.isSafeInteger(item.number) && item.number > 0 &&
+        typeof item.review_id === "string" && /^AI-REVIEW-[0-9]{8}-[0-9]{3}(?:-[A-Z0-9]{1,24}){0,3}$/.test(item.review_id) &&
+        typeof item.head_sha === "string" && /^[a-f0-9]{40}$/.test(item.head_sha) &&
+        typeof item.updated_at === "string" && item.updated_at) &&
+      new Set(intake.items.map(item => item.number)).size === intake.items.length &&
+      new Set(intake.items.map(item => item.review_id)).size === intake.items.length;
+    const external = valid ? [...intake.items].sort((a,b) => b.number - a.number) : [];
+    const extComplete = valid && intake.status === "success";
     list.replaceChildren();
-    setText("ai-review-summary", reviews.length + " öppna granskningsärenden i " +
-      (stale ? "historisk snapshot" : "snapshot") + " · " + formatDate(data.observed_at_utc) +
-      ". Ärendestatus är inte attesterat granskningsresultat.");
-    if (!reviews.length) empty("ai-review-list", "Inga öppna [AI-REVIEW]-ärenden i denna snapshot.");
-    else reviews.slice(0, 25).forEach(item => renderItem(list,
+    setText("ai-review-summary", reviews.length + " öppna Skog-ärenden · Granskningsrepo: " +
+      (extComplete ? external.length + " öppna gransknings-PR" :
+        external.length ? "partiell, " + external.length + " observerade PR" : "okänt antal (saknad/partiell observation)") +
+      " · " + (stale ? "historisk snapshot" : "snapshot") + " · " + formatDate(data.observed_at_utc) +
+      ". Poster är inte attesterade granskningsresultat.");
+    external.slice(0, 25).forEach(item => renderItem(list,
+      "Granskningsrepo PR #" + item.number + " · " + item.review_id,
+      "Uppdaterad " + formatDate(item.updated_at) + " · Head " + item.head_sha.slice(0, 12),
+      "UTKAST · Öppen PR", "", "https://github.com/" + externalRepo + "/pull/" + item.number));
+    reviews.slice(0, Math.max(0, 25 - external.length)).forEach(item => renderItem(list,
       "#" + item.number + " · " + item.title, "Uppdaterad " + formatDate(item.updated_at),
       "Öppet ärende", "", "https://github.com/dahlinrobert-lgtm/Skog/issues/" + item.number));
-    if (reviews.length > 25) list.appendChild(make("div", "meta", "Visar 25 av " + reviews.length + " öppna ärenden."));
+    if (!reviews.length && !external.length) empty("ai-review-list",
+      extComplete ? "Inga öppna granskningsposter i de två observerade kanalerna." :
+      "Inga öppna Skog-ärenden; granskningsrepots status är inte verifierad.");
+    const observedCount = reviews.length + external.length;
+    if (observedCount > 25) list.appendChild(make("div", "meta", "Visar 25 av " + observedCount + " observerade öppna poster."));
   };
 
   const render = (data, publication) => {
