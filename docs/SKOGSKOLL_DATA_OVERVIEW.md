@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: signerad engångsaktivering
+
+#1866 mergad, [385/385 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50529217436), UI/Snapshot success. Ny offline-only Ed25519-signerad exakt custody-intent och lokal beständig engångsreservation före första storage-read; pending/UNKNOWN spärrar nästa leverans för samma kommun/scope. 94/94 lokalt inklusive verkliga lokala processavbrott; hosted CI väntar. Ingen verklig ägarauth, rollback-proof ledger, liveaktivering eller retention. Nästa read-only reconciliation. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: versionsmedveten full-byte läsgrind
 
 #1863 mergad, [373/373 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50515879978), UI/Snapshot success. Ny offline-only active reader: oberoende pointer SHA/ETag + exact version custody, full bytes efter QA/manifest/digest, ingen latest-fallback; påbörjad pinnad läsning kan slutföras vid rotation om historiska versioner finns kvar. 82/82 lokalt, 3 actual SDK/geometry-metoder väntar CI. Ingen liveaktivering. Auth/reconciliation, retention och sammanfogad resurs/deadline återstår. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
