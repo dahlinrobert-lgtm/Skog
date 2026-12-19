@@ -116,6 +116,80 @@ class ActivationTests(unittest.TestCase):
         self.assertEqual(calls,[0])
         self.assert_no_authority(result)
 
+    def test_owner_http_status_receipt_is_ambiguous_and_stops_first_root(self):
+        # Reproduce the sanitized owner outcome entirely with injected I/O.
+        # Neither a specific HTTP code nor a response body can be recovered
+        # from this historical receipt; even redirects are not followed.
+        import time
+
+        for status in (201, 206, 301, 302, 307, 308, 400, 401, 403, 404,
+                       405, 410, 429, 500, 502, 503, 504):
+            with self.subTest(status=status):
+                dispatches = []
+                exchanges = []
+                requests = []
+                closed = []
+
+                class Response:
+                    def getheaders(self):
+                        raise AssertionError("non-200 headers must not be inspected")
+
+                    def read(self, size):
+                        raise AssertionError("non-200 body must not be read")
+
+                    def close(self):
+                        closed.append("response")
+
+                class Connection:
+                    def __init__(self):
+                        self.sock = self
+
+                    def connect(self):
+                        pass
+
+                    def settimeout(self, timeout):
+                        pass
+
+                    def request(self, method, path, headers):
+                        requests.append((method, path))
+
+                    def getresponse(self):
+                        response = Response()
+                        response.status = status
+                        return response
+
+                    def close(self):
+                        closed.append("connection")
+
+                def factory(host, port, **kwargs):
+                    exchanges.append((host, port))
+                    return Connection()
+
+                def worker(index, deadline, *, nonce):
+                    return {"contract": a.CONTRACT, "index": index, "nonce": nonce,
+                            "receipt": transport._exchange(index, deadline, factory)}
+
+                def supervisor(call, index, seconds):
+                    dispatches.append(index)
+                    return call(index, time.monotonic() + 5)
+
+                result = a._run_plan(supervisor, worker, composed)
+                self.assertEqual(result, {
+                    "actual_historical_coverage_verified": False,
+                    "actual_reference_verified": False,
+                    "approval_consumed": True,
+                    "model_evaluation_authorized": False,
+                    "reason": "http_status",
+                    "request_attempts_upper_bound": 1,
+                    "services": [],
+                    "status": "blocked",
+                })
+                self.assertEqual(dispatches, [0])
+                self.assertEqual(exchanges, [("geodata.skogsstyrelsen.se", 443)])
+                self.assertEqual(requests, [
+                    ("GET", "/arcgis/rest/services/Publikt/Tradh%C3%B6jd_3_2/ImageServer?f=json")])
+                self.assertEqual(closed, ["response", "connection"])
+
     def test_second_error_partial_not_complete(self):
         def supervisor(worker,index,seconds):
             return worker(index,0) if index==0 else transport._result("blocked","http_status")
