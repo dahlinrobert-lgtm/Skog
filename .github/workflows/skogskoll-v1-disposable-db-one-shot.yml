@@ -1,0 +1,71 @@
+name: V1 disposable PostGIS rehearsal (owner one-shot)
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact reviewed main commit SHA (40 hex characters)
+        required: true
+        type: string
+      confirmation:
+        description: Type RUN_SYNTHETIC_V1_DB_ONCE to authorize this attempt
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: v1-disposable-postgis-owner-rehearsal
+  cancel-in-progress: false
+jobs:
+  disposable-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify explicit owner scope
+        env:
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$ACTOR" == "$OWNER" && "$TRIGGERING_ACTOR" == "$OWNER" && "$OWNER" == dahlinrobert-lgtm ]]
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ && "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
+          [[ "$CONFIRMATION" == RUN_SYNTHETIC_V1_DB_ONCE ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Run isolated synthetic PostgreSQL and PostGIS scenario
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          # Reuse the image version from the existing database CI. No mounted secrets or ports.
+          image=postgis/postgis:16-3.4
+          docker pull "$image"
+          image_id=$(docker image inspect --format '{{.Id}}' "$image")
+          [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "Fixture image: $image_id"
+          container="skogssikt-v1-fixture-${GITHUB_RUN_ID}"
+          cleanup() {
+            local rc=$?
+            trap - EXIT
+            if docker container inspect "$container" >/dev/null 2>&1; then
+              docker rm -f "$container" >/dev/null || exit 1
+            fi
+            remaining=$(docker ps -a --filter "name=^/${container}$" --format "{{.Names}}") || exit 1
+            [[ -z "$remaining" ]] || exit 1
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          timeout --kill-after=10s 7m docker run --rm --name "$container" \
+            --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --cpus 2 --memory 2g --pids-limit 128 --shm-size 128m \
+            --tmpfs /tmp:rw,size=768m,mode=1777 \
+            --tmpfs /var/lib/postgresql/data:rw,size=64m,mode=0700 \
+            --user postgres \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/skogskoll/db,target=/fixture-db,readonly" \
+            --entrypoint /usr/bin/env "$image_id" -i \
+            PATH=/usr/lib/postgresql/16/bin:/usr/local/bin:/usr/bin:/bin LANG=C LC_ALL=C \
+            /bin/bash /fixture-db/tests/v1-disposable/run_ci_container.sh
