@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotationsfixture: signerad pending-head recovery
+
+GitHub Skog: `scripts/lantmateriet_head_recovery_intent.py`, `scripts/lantmateriet_reader_head_recovery.py`, `tests/test_lantmateriet_reader_head_recovery.py`. Opt-in separat nyckel i fixture identity samt recovery-tabell i separat lokal `head.sqlite` (canonical signerad RECOVER record i samma transaktion som checkpoint); reader/activation SQLite kvar i teststyrd TemporaryDirectory. Ingen ny permanent lagring, Azure, credentials eller deletion. Ingen garanti mot koordinerad rollback av båda domäner.
+
 ## 2026-12-19 – Fastighetsrotationsfixture: separat lokal head-witness
 
 GitHub Skog: `scripts/lantmateriet_reader_head_witness.py`, `tests/test_lantmateriet_reader_head_witness.py`, explicit opt-in reader-journal high-water. Lokal teststyrd TemporaryDirectory: separat `head.sqlite` (DELETE rollback-journal vid transaktion) med canonical registry identity och PREPARE/CONFIRM head SHA/revision; `reader.sqlite` och `activation.sqlite` oförändrade separata fixture-roller. Testkopior används endast för backup/restore-negativtest och rensas av TemporaryDirectory. Ingen ny permanent lagring, credentials eller Azure-lifecycle; inte en produktionsmässigt oberoende rollback-proof storage domain.
@@ -338,6 +342,7 @@ Detta dokument är den centrala manuella katalogen. Följande automatisering kan
 
 | Datum | Ändring | Underlag |
 |---|---|---|
+| 2026-12-19 | Syntetisk signerad pending-head recovery, ingen ny permanent lagring | `tests/test_lantmateriet_reader_head_recovery.py` |
 | 2026-12-19 | Dokumenterat separat temporär SQLite head-witness och syntetiska backup/restore-kopior; ingen ny permanent lagring. | Separat property high-water witness PR; lokala tester 187/187 |
 | 2026-12-19 | Dokumenterat opt-in syntetisk signerad orphan-disposition i befintlig temporär reader-journal; ingen ny permanent lagring. | Separat property orphan-resolution PR; lokala tester 173/173 |
 | 2026-12-19 | Dokumenterat temporär syntetisk SQLite reader-journal, exact pins och crash/reopen-fixture; ingen ny produktionslagringsplats. | Separat property reader-journal PR; lokala tester 162/162 |

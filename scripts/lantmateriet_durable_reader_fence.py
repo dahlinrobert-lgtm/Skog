@@ -42,7 +42,8 @@ _EVENTS = ("CREATE TABLE event (seq INTEGER PRIMARY KEY, session INTEGER NOT NUL
 _SCHEMA = {"identity": _META, "event": _EVENTS}
 
 
-def _identity(census, registry_id, ledger_id, trusted_key, orphan_resolution_key=None, head_witness_id=None):
+def _identity(census, registry_id, ledger_id, trusted_key, orphan_resolution_key=None, head_witness_id=None,
+              head_recovery_key=None):
     if not _hex(registry_id,64) or registry_id == ledger_id:
         raise ActivationRejected("invalid independent journal identity")
     identity = {"registry_id":registry_id, "ledger_id":ledger_id,
@@ -57,13 +58,18 @@ def _identity(census, registry_id, ledger_id, trusted_key, orphan_resolution_key
         if not _hex(head_witness_id,64) or head_witness_id in (registry_id,ledger_id):
             raise ActivationRejected("invalid independent head witness identity")
         identity["head_witness_id"] = head_witness_id
+    if head_recovery_key is not None:
+        _authority(ledger_id,head_recovery_key)
+        if head_witness_id is None or head_recovery_key in (trusted_key,orphan_resolution_key):
+            raise ActivationRejected("independent head recovery authority required")
+        identity["head_recovery_key"]=head_recovery_key.hex()
     return _canonical(identity)
 
 
 def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_key, orphan_resolution_key=None,
-                             head_witness_id=None):
+                             head_witness_id=None,head_recovery_key=None):
     """Explicit test-only provisioning; opening an existing journal never creates it."""
-    binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,head_witness_id)
+    binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,head_witness_id,head_recovery_key)
     with Path(path).open("xb"):
         pass
     with closing(sqlite3.connect(path)) as db:
@@ -76,26 +82,30 @@ def provision_reader_journal(path, census, *, registry_id, ledger_id, trusted_ke
 
 
 def provision_reader_head_witness(path,census,*,registry_id,ledger_id,trusted_key,
-                                  head_witness_id,orphan_resolution_key=None):
+                                  head_witness_id,orphan_resolution_key=None,head_recovery_key=None):
     """Explicit independent empty witness; not a migration or catch-up path."""
     if head_witness_id is None:
         raise ActivationRejected("explicit head witness identity required")
     provision_head(path,_identity(census,registry_id,ledger_id,trusted_key,
-                                  orphan_resolution_key,head_witness_id))
+                                  orphan_resolution_key,head_witness_id,head_recovery_key))
 
 
 class _Journal:
-    def __init__(self,path,binding,witness=None):
+    def __init__(self,path,binding,witness=None,*,recovery_only=False):
         if sys.platform != "linux" or fcntl is None:
             raise ActivationRejected("Linux flock required")
         self.path, self.binding, self.witness = Path(path), binding, witness
+        self.recovery_only = recovery_only
+        if recovery_only and witness is None:
+            raise ActivationRejected("recovery requires witness")
         if ("head_witness_id" in _json(binding)) != (witness is not None):
             raise ActivationRejected("required head witness unavailable")
         self.file = self.path.open("r+b")
         try:
             fcntl.flock(self.file.fileno(),fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.session = None
-            self.session = self.append("START")
+            if not recovery_only:
+                self.session = self.append("START")
         except BaseException:
             self.file.close()
             raise
@@ -173,10 +183,11 @@ class _Journal:
                 raise ActivationRejected("invalid journal event transition")
         return len(rows),session,held,active
 
-    def _head(self,db):
+    def _head(self,db,limit=None):
         head,rev = genesis(self.binding),0
         for seq,owner,kind,token,raw in db.execute(
-                "SELECT seq,session,kind,token,payload FROM event ORDER BY seq"):
+                "SELECT seq,session,kind,token,payload FROM event ORDER BY seq LIMIT ?",
+                (MAX_EVENTS if limit is None else limit,)):
             head,rev = extend(head,seq,owner,kind,token,raw),seq
         return rev,head
 
@@ -190,6 +201,8 @@ class _Journal:
             return state
 
     def append(self,kind,token=0,raw=b""):
+        if self.recovery_only:
+            raise ActivationRejected("recovery-only journal cannot append")
         with self.transaction() as db:
             rev,session,held,active = self.scan(db)
             if self.witness is not None:
@@ -225,14 +238,14 @@ class DurableReaderFence(LocalRetentionFence):
     """Same local coordinator, explicitly opted into a persistent journal."""
 
     def __init__(self,transport,census,*,reader_path,registry_id,path,ledger_id,trusted_key,clock,grace_seconds,
-                 orphan_resolution_key=None,head_witness_path=None,head_witness_id=None):
+                 orphan_resolution_key=None,head_witness_path=None,head_witness_id=None,head_recovery_key=None):
         super().__init__(transport,census,path=path,ledger_id=ledger_id,trusted_key=trusted_key,
                          clock=clock,grace_seconds=grace_seconds)
         if Path(reader_path).resolve() == Path(path).resolve():
             raise ActivationRejected("reader and activation journals must be distinct")
         if (head_witness_path is None)!=(head_witness_id is None):
             raise ActivationRejected("head witness identity/path must be paired")
-        binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,head_witness_id)
+        binding = _identity(census,registry_id,ledger_id,trusted_key,orphan_resolution_key,head_witness_id,head_recovery_key)
         self._witness = None
         if head_witness_path is not None:
             if Path(head_witness_path).resolve() in (Path(reader_path).resolve(),Path(path).resolve()):
