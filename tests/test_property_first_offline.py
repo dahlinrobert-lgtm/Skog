@@ -3,7 +3,7 @@ import unittest
 
 from shapely.geometry import Polygon
 
-from scripts.property_first_offline import search_property, find_property_neighbors, search_property_surroundings, selection_v1, search_selection_v1, build_watch_v1, evaluate_watch_search_v1
+from scripts.property_first_offline import search_property, find_property_neighbors, search_property_surroundings, selection_v1, search_selection_v1, build_watch_v1, evaluate_watch_search_v1, search_harvest_overview_v1
 from scripts.resolve_lantmateriet_property import LAYERS, REPRESENTATION_FIELDS
 from tests.test_match_forest_events_to_cadastral_areas import parcel, polygon, event
 
@@ -265,6 +265,82 @@ class PropertyFirstOfflineTests(unittest.TestCase):
         w["definition_sha256"] = "0" * 64
         self.assertFalse(evaluate_watch_search_v1(
             w, r, owner_id="owner-a", geometry_version="a" * 64)["eligible"])
+
+
+    def harvest_overview(self, **kw):
+        return search_harvest_overview_v1(
+            self.db, self.designation, self.parcels, self.layers,
+            package_code="2580", archive_sha256="A" * 64,
+            parcel_scope_complete=True, crs="EPSG:3006", **kw)
+
+    def test_harvest_overview_selected_and_shared_boundary(self):
+        self.parcels.extend([
+            parcel(3, polygon(100, 0, 150, 100), "edge"),
+            parcel(4, polygon(300, 100, 350, 150), "corner"),
+            parcel(5, polygon(310, 0, 320, 10), "near"),
+        ])
+        self.layers["completed"]["events"].append(
+            event(polygon(110, 10, 120, 20), "edge-completed"))
+        r = self.harvest_overview()
+        self.assertEqual(r["status"], "complete")
+        self.assertTrue(r["synthetic_only"])
+        self.assertFalse(r["customer_publication"])
+        own, edge = r["properties"]
+        self.assertEqual((own["reference"], edge["reference"]), ("ref-1", "edge"))
+        self.assertEqual((own["relation"], edge["relation"]),
+                         ("selected_property", "shared_boundary"))
+        for prop in (own, edge):
+            self.assertEqual(prop["layers"]["planned_notification"]["presence"], "positive_area")
+            self.assertEqual(prop["layers"]["completed_harvest_indication"]["presence"], "positive_area")
+            self.assertEqual(prop["layers"]["ongoing_harvest"]["presence"], "unknown")
+            self.assertEqual(prop["layers"]["ongoing_harvest"]["hits"], [])
+        self.assertIn("partial", [h["event_id"] for h in own["layers"]["planned_notification"]["hits"]])
+        self.assertIn("partial", [h["event_id"] for h in edge["layers"]["planned_notification"]["hits"]])
+        self.assertEqual(edge["layers"]["completed_harvest_indication"]["hits"][0]["event_id"],
+                         "edge-completed")
+        self.assertEqual(len(self.harvest_overview(include_adjacent=False)["properties"]), 1)
+
+    def test_harvest_overview_boundary_and_empty_scope_are_distinct(self):
+        self.layers["planned"]["events"] = [event(polygon(100, 0, 110, 10), "touch")]
+        self.layers["completed"]["events"] = []
+        layers = self.harvest_overview(include_adjacent=False)["properties"][0]["layers"]
+        self.assertEqual(layers["planned_notification"]["presence"], "boundary_contact_only")
+        self.assertEqual(layers["completed_harvest_indication"]["presence"],
+                         "no_positive_area_in_complete_fixture_scope")
+        self.assertEqual(layers["ongoing_harvest"]["presence"], "unknown")
+
+    def test_harvest_overview_partial_and_rights_never_false_absence(self):
+        self.parcels.append(parcel(3, polygon(100, 0, 150, 100), "edge"))
+        self.layers["planned"]["status"] = "partial"
+        self.layers["completed"]["customer_visibility"] = "not_assessed"
+        r = self.harvest_overview()
+        self.assertEqual(r["status"], "partial")
+        for prop in r["properties"]:
+            self.assertEqual(prop["layers"]["planned_notification"]["source_status"], "incomplete")
+            self.assertEqual(prop["layers"]["completed_harvest_indication"]["source_status"], "rights_blocked")
+            for layer in prop["layers"].values():
+                self.assertEqual(layer["presence"], "unknown")
+                self.assertEqual(layer["hits"], [])
+
+    def test_harvest_overview_ambiguous_and_non_fixture_blocked(self):
+        self.layers["planned"]["rights_evidence_ref"] = "real-not-approved-here"
+        self.assertEqual(self.harvest_overview()["reason"], "non_fixture_rights_evidence")
+        self.layers["planned"]["rights_evidence_ref"] = "synthetic-only"
+        self.insert(3, "ref-2")
+        r = self.harvest_overview()
+        self.assertEqual(r["reason"], "ambiguous")
+        self.assertEqual(r["properties"], [])
+        self.assertEqual(self.harvest_overview(include_adjacent=1)["reason"], "invalid_selection")
+
+    def test_harvest_overview_overlapping_neighbor_review_and_tiny_area(self):
+        self.parcels.append(parcel(3, polygon(10, 10, 20, 20), "overlap"))
+        self.layers["planned"]["events"] = [event(polygon(1, 1, 1.01, 1.01), "tiny")]
+        r = self.harvest_overview()
+        self.assertEqual(r["status"], "partial")
+        self.assertEqual(r["review"][0]["reference"], "overlap")
+        layer = r["properties"][0]["layers"]["planned_notification"]
+        self.assertEqual(layer["presence"], "positive_area")
+        self.assertTrue(layer["hits"][0]["area_below_reporting_precision"])
 
 
 class PropertyNeighborTests(unittest.TestCase):

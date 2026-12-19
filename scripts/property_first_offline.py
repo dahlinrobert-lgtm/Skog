@@ -245,6 +245,70 @@ def search_selection_v1(connection, designation, parcels, layers, *,
     return {**result, "selection": dict(selection)}
 
 
+
+def search_harvest_overview_v1(connection, designation, parcels, layers, *,
+                               package_code, archive_sha256, parcel_scope_complete,
+                               crs, include_adjacent=True):
+    """Fixture-only product-result contract. No production authorization or source calls.
+
+    An avverkningsanmälan is a planned notification, not ongoing work.
+    Keep each property's hits separate, including the same event across a boundary.
+    """
+    base = {"schema_version": 1, "synthetic_only": True,
+            "customer_publication": False, "status": "blocked",
+            "properties": [], "review": []}
+    if type(include_adjacent) is not bool:
+        return {**base, "reason": "invalid_selection"}
+    if (not isinstance(layers, dict) or set(layers) != {"planned", "completed"}
+            or any(not isinstance(layer, dict) for layer in layers.values())):
+        return {**base, "reason": "missing_layer"}
+    # This is explicitly a fixture adapter, not a way to authorize real sources.
+    # An unapproved layer remains separately blocked by the spatial core.
+    if any(layer.get("customer_visibility") == "approved"
+           and layer.get("rights_evidence_ref") != "synthetic-only"
+           for layer in layers.values()):
+        return {**base, "reason": "non_fixture_rights_evidence"}
+    mode = "adjacent" if include_adjacent else "property"
+    result = search_selection_v1(
+        connection, designation, parcels, layers, package_code=package_code,
+        archive_sha256=archive_sha256, parcel_scope_complete=parcel_scope_complete,
+        crs=crs, selection=selection_v1(mode))
+    if result["status"] == "blocked":
+        return {**base, "reason": result["reason"]}
+    properties = result["properties"] if include_adjacent else [
+        {"relation": "selected_property", **result}
+    ]
+    rows = []
+    for prop in properties:
+        output = {"reference": prop["reference"], "relation": prop["relation"],
+                  "status": prop["status"], "layers": {}}
+        for source_layer, label in (("planned", "planned_notification"),
+                                    ("completed", "completed_harvest_indication")):
+            layer = prop["layers"][source_layer]
+            status = layer["status"]
+            if status != "complete":
+                output["layers"][label] = {
+                    "source_status": status, "presence": "unknown", "hits": []}
+                continue
+            hits = [dict(hit) for hit in layer["hits"]]
+            positive = any(h["relation"] == "positive_area" for h in hits)
+            boundary = any(h["relation"] == "boundary_touch" for h in hits)
+            presence = ("positive_area" if positive else
+                        "boundary_contact_only" if boundary else
+                        "no_positive_area_in_complete_fixture_scope")
+            output["layers"][label] = {
+                "source_status": status, "presence": presence, "hits": hits}
+        # Neither a planned notification nor a completed indication proves
+        # active harvesting now. No ongoing observation input exists here.
+        output["layers"]["ongoing_harvest"] = {
+            "source_status": "not_supported", "presence": "unknown",
+            "hits": [], "reason": "no_verified_ongoing_observation"}
+        rows.append(output)
+    return {**base, "status": result["status"], "selection": dict(result["selection"]),
+            "reference": result["reference"], "properties": rows,
+            "review": [dict(item) for item in result.get("review", [])]}
+
+
 def build_watch_v1(search_result, *, owner_id, watch_id, geometry_version,
                    layer_names=("planned", "completed")):
     """Build a synthetic immutable watch definition, not an authorization check."""
