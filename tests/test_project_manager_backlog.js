@@ -286,3 +286,24 @@ assert.ok(texts(overview).includes("0 fokuskandidater"));
 render(planningSnapshot({...reviewTask,priority:"P0"}),"2026-12-20T10:00:00Z",false);
 assert.ok(texts(overview).includes("0 fokuskandidater"));
 console.log("Weekly score proposal tests passed (group, deferred, stale, invalid, P0 protected).");
+
+const bound = {...planningSnapshot(reviewTask),source_commit:"a".repeat(40)};
+const when = "2026-12-20T10:00:00Z";
+const weekly = {schema_version:1,status:"partial_coverage",reason:"explicit_inputs_only",
+  week_start_local:"2026-12-14",observed_at_utc:when,backlog_blob_sha:bound.source_commit,
+  entries:[{id:"PM-027-A",state:"stale"}]};
+render(bound,when,false,weekly);
+assert.ok(texts(overview).includes("1 delmål klassificerade · 1 behöver ny veckobedömning"));
+for (const patch of [{backlog_blob_sha:"b".repeat(40)},{week_start_local:"2026-12-07"},
+  {observed_at_utc:"2026-12-19T10:00:00Z"},{status:"held"},
+  {entries:[]},{entries:[{id:"PM-027-Z",state:"stale"}]},
+  {entries:[{id:"PM-027-A",state:"approved"}]}]) {
+  render(bound,when,false,{...weekly,...patch});
+  assert.ok(texts(overview).includes("Ordinarie veckokontroll: inte aktuellt verifierad"));
+  assert.ok(!texts(overview).includes("delmål klassificerade"));
+}
+render(bound,when,true,weekly);
+assert.ok(texts(overview).includes("Ordinarie veckokontroll: inte aktuellt verifierad"));
+render(bound,when,false);
+assert.ok(!texts(overview).includes("Ordinarie veckokontroll:"));
+console.log("Inventory week review tests passed (bound revision, date, scope, partial and legacy).");
