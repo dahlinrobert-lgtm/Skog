@@ -18,6 +18,7 @@ FILES = (
     DB / "migrations/004_watch_area_matching.sql",
     DB / "migrations/005_snapshot_envelope_registry.sql",
     DB / "migrations/006_explicit_api_grants.sql",
+    DB / "migrations/007_spatial_ref_sys_read_only.sql",
     DB / "tests/smoke-atomic-ingestion.sql",
     HERE / "membership-release.sql",
 )
