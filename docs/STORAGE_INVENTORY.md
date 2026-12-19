@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotationsfixture: autentiserat syntetiskt remote-anchor CAS
+
+GitHub Skog: `scripts/lantmateriet_remote_head_anchor.py`, `tests/test_lantmateriet_remote_head_anchor.py`. Teststyrd TemporaryDirectory med befintliga HeadAnchor SQLite fixture-roller och separat witness-prefix test. Replay-cache, klient-HOLD och clock watermark enbart processminne; ingen ny permanent lagring, socket, logg, Azure-resurs, credentials, retention eller delete. Durable service/klient nonce och UNKNOWN ledger återstår.
+
 ## 2026-12-19 – Fastighetsrotationsfixture: separat high-water anchor
 
 GitHub Skog: `scripts/lantmateriet_reader_head_anchor.py`, `tests/test_lantmateriet_reader_head_anchor.py`. Separat lokal `anchor.sqlite` i teststyrd TemporaryDirectory med append-only bounded high-water digest-logg över witness PREPARE/CONFIRM/RECOVER, testkopior för actual backup/restore. Reader/head/activation kvar i separata lokala fixture-filer. Ingen ny permanent lagring, Azure-resurs, credentials, retention eller delete. Den tredje filen simulerar en oberoende rollback-domän, är inte fysisk eller distribuerad separation.
@@ -346,6 +350,7 @@ Detta dokument är den centrala manuella katalogen. Följande automatisering kan
 
 | Datum | Ändring | Underlag |
 |---|---|---|
+| 2026-12-19 | Autentiserat syntetiskt remote-anchor CAS; replay-cache i processminne, ingen ny permanent lagring | `tests/test_lantmateriet_remote_head_anchor.py` |
 | 2026-12-19 | Syntetisk lokal tredje anchor för parvis rollback, ingen ny permanent lagring | `tests/test_lantmateriet_reader_head_anchor.py` |
 | 2026-12-19 | Syntetisk signerad pending-head recovery, ingen ny permanent lagring | `tests/test_lantmateriet_reader_head_recovery.py` |
 | 2026-12-19 | Dokumenterat separat temporär SQLite head-witness och syntetiska backup/restore-kopior; ingen ny permanent lagring. | Separat property high-water witness PR; lokala tester 187/187 |
