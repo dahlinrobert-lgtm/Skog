@@ -50,6 +50,10 @@ class Snapshot:
 def provision(path,*,service_id,writer_key,fence_key,service_key):
     """Explicit fresh fixture store, never inferred from old histories."""
     binding = _binding(service_id,writer_key,fence_key,service_key)
+    _provision(path,binding)
+
+
+def _provision(path,binding):
     with Path(path).open("xb"):
         pass
     with closing(sqlite3.connect(path)) as db:
@@ -75,10 +79,12 @@ class FencedAnchorService:
     Rejected requests do not create a success receipt or mutate the store.
     A receipt is returned only after commit; loss of that receipt is uncertain.
     """
+    _identity_binding = staticmethod(_binding)
+
     def __init__(self,path,*,service_id,writer_key,fence_key,service_key,clock):
         self.writer,self.fencer = _pub(writer_key),_pub(fence_key)
         own = _own(service_key)
-        self.binding = _binding(service_id,writer_key,fence_key,own)
+        self.binding = self._identity_binding(service_id,writer_key,fence_key,own)
         self.scope = _hash(self.binding)
         self.issuers = {"CAS":_hash(writer_key),"FENCE":_hash(fence_key)}
         self.audience = _hash(own)
