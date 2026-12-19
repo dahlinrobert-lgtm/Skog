@@ -53,32 +53,35 @@ def _chunks(value):
     return bytes(data)
 
 
-def rehearse_transcript(transcript):
-    """Review one fabricated fixed-order transcript; suppress partial census.
-
-    elapsed_ms values model a shared budget only, not a live deadline. The
-    inventory payload is artificial JSON, not actual MLSD wire framing.
-    No callable, client, transport, or external data source can be supplied.
-    """
+def _validated_payload(transcript):
+    """Return bounded synthetic bytes only after completion and close."""
     if type(transcript) is not list or len(transcript) != len(PHASES):
-        return _report("synthetic_transcript_shape")
+        return "synthetic_transcript_shape", None
     prior_ms = 0
     data = None
     for i, (row, (phase, expected)) in enumerate(zip(transcript, PHASES)):
         if (type(row) is not dict or set(row) != {"phase", "value", "elapsed_ms"}
                 or type(row["phase"]) is not str or row["phase"] != phase):
-            return _report("synthetic_transcript_order")
+            return "synthetic_transcript_order", None
         elapsed = row["elapsed_ms"]
         if type(elapsed) is not int or not prior_ms <= elapsed <= MAX_ELAPSED_MS:
-            return _report("synthetic_deadline")
+            return "synthetic_deadline", None
         prior_ms = elapsed
         value = row["value"]
         if expected is None:
             data = _chunks(value)
             if data is None:
-                return _report(REASONS[i])
+                return REASONS[i], None
         elif not any(type(value) is type(v) and value == v for v in expected):
-            return _report(REASONS[i])
+            return REASONS[i], None
+    return None, data
+
+
+def rehearse_transcript(transcript):
+    """Review one fabricated fixed-order JSON transcript; never live data."""
+    reason, data = _validated_payload(transcript)
+    if reason is not None:
+        return _report(reason)
     # Only after the terminal completion AND clean close can a complete
     # aggregate fixture be reviewed. Never expose transcript data or names.
     checked = inventory.review_synthetic(data)
