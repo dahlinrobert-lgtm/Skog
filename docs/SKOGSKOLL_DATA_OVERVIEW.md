@@ -1,3 +1,7 @@
+## 2026-12-19 – Fastighetsrotation: separat worker-supervisor
+
+#1849 mergad, [327/327 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50510785544), UI/Snapshot success. Ny offline-only spawn-supervisor över samma syntetiska läsbudget/response guard: deadline, terminate/kill och bekräftad exit innan godkänt receipt. 46/46 lokalt, blockerad read/close avbruten cirka 2 s, SIGTERM-ignore cirka 2,5 s; ingen process-träd-/OS-isolering eller faktisk SDK-blockering verifierad. Full CI väntar. Ingen liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-19 – Fastighetsrotation: response envelope och tidsbudget
 
 #1848 mergad, [313/313 CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50509439741), UI/Snapshot success. Faktisk SDK-simulering 74 293 248 bytes via 72 anrop, Python peak 10 774 354 bytes. Ny offline-only response guard med begränsade headers/body, 64 KiB read, EOF och kooperativ monotonic deadline. 35/35 lokalt, fyra faktiska SDK-testmetoder väntar CI. Ingen hard-block cancellation/real parser/liveaktivering. Se [gemensam plan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
