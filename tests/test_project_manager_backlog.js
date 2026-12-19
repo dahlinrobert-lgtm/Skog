@@ -265,3 +265,24 @@ for (const patch of [{id:"PM-999-A"},{phase:"approved"},{assessed_on:"2026-02-30
 render(planningSnapshot({...planTask,duplicate_id:true}),"2026-12-20T10:00:00Z",false);
 assert.ok(texts(list).includes("Planeringsunderlag ogiltigt eller tvetydigt"));
 console.log("Planning render checks passed (weekly boundary, ranges, zero vs unknown, future/stale, invalid, original priority).");
+
+const reviewTask = {...planTask,priority:"P1",milestones:[m("PM-027-A","partial")],
+  planning:{...planTask.planning,scoring:{status:"recorded",entries:[
+    {id:"PM-027-A",readiness:"reviewable",factors:{P:4,B:3,U:2,E:4,I:2},score:{numerator:20,denominator:2}}
+  ]}}};
+render(planningSnapshot(reviewTask),"2026-12-20T10:00:00Z",false);
+assert.ok(texts(list).includes("Vägledande poäng (2P+2B+U+E)/I: 10"));
+assert.ok(texts(overview).includes("1 fokuskandidater i 1 av 1 huvuduppgifter"));
+assert.ok(texts(overview).includes("P1 · Kärnfas"));
+render(planningSnapshot(reviewTask),"2026-12-21T06:00:00Z",false);
+assert.ok(texts(overview).includes("0 fokuskandidater"));
+render(planningSnapshot({...reviewTask,planning:{...reviewTask.planning,rows:[{...planningRow,phase:"deferred_candidate"}]}}),"2026-12-20T10:00:00Z",false);
+assert.ok(texts(overview).includes("P1 · Uppskjutbar kandidat"));
+render(planningSnapshot({...reviewTask,planning:{...reviewTask.planning,scoring:{status:"recorded",entries:[
+  {...reviewTask.planning.scoring.entries[0],score:{numerator:30,denominator:2}}
+]}}}),"2026-12-20T10:00:00Z",false);
+assert.ok(texts(list).includes("Poängunderlag ogiltigt"));
+assert.ok(texts(overview).includes("0 fokuskandidater"));
+render(planningSnapshot({...reviewTask,priority:"P0"}),"2026-12-20T10:00:00Z",false);
+assert.ok(texts(overview).includes("0 fokuskandidater"));
+console.log("Weekly score proposal tests passed (group, deferred, stale, invalid, P0 protected).");

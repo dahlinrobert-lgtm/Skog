@@ -205,6 +205,82 @@
     });
     return valid ? p.rows : null;
   };
+
+  const validatedScoring = (task, rows) => {
+    const scoring = task.planning?.scoring;
+    if (scoring === undefined) return [];
+    if (scoring?.status !== "recorded" || !Array.isArray(scoring.entries) || !scoring.entries.length ||
+        scoring.entries.length > rows.length) return null;
+    const byRow = new Map(rows.map(r => [r.id, r]));
+    const milestones = task.milestones === undefined ? [] : validatedMilestones(task);
+    if (!milestones) return null;
+    const byMilestone = new Map(milestones.map(m => [m.id, m]));
+    const seen = new Set();
+    for (const e of scoring.entries) {
+      if (!e || Object.keys(e).length !== 4 || !byRow.has(e.id) || seen.has(e.id) ||
+          !["reviewable","blocked","unknown"].includes(e.readiness) || !e.factors ||
+          Object.keys(e.factors).length !== 5 ||
+          !["P","B","U","E","I"].every(k => Object.hasOwn(e.factors,k) &&
+            (e.factors[k] === null || (Number.isInteger(e.factors[k]) && e.factors[k] >= 1 && e.factors[k] <= 5)))) return null;
+      seen.add(e.id);
+      const row = byRow.get(e.id), m = byMilestone.get(e.id), f = e.factors;
+      const eligible = e.readiness === "reviewable" && row.assessed_on !== null && row.evidence.length > 0 &&
+        row.confidence !== "unknown" && ["core","mandatory","deferred_candidate"].includes(row.phase) &&
+        m && ["planned","partial","in_progress"].includes(m.status) &&
+        m.dependencies.every(dep => byMilestone.get(dep)?.status === "verified") &&
+        Object.values(f).every(v => v !== null);
+      if (eligible ? (!e.score || Object.keys(e.score).length !== 2 ||
+          e.score.numerator !== 2*f.P+2*f.B+f.U+f.E || e.score.denominator !== f.I) : e.score !== null) return null;
+    }
+    return scoring.entries;
+  };
+  const currentPlanning = (row, week, historical) => !historical && week && row.assessed_on &&
+    row.assessed_on >= week.monday && row.assessed_on <= week.day;
+  const displayScore = score => new Intl.NumberFormat("sv-SE", {maximumFractionDigits:2}).format(score.numerator/score.denominator);
+  const renderWeekFocus = (overview, groups, week, historical) => {
+    const allTasks = [...groups.values()].flat();
+    if (!allTasks.some(t => t.planning?.scoring !== undefined)) return;
+    const details = make("details","backlog-details");
+    details.appendChild(make("summary","","Veckans poängbaserade beslutsunderlag"));
+    details.appendChild(make("div","meta","Endast uttryckligen bedömda delmål; inte en fullständig ranking eller arbetsorder. P0 och grundprioriteter förblir styrande. Obligatoriska och uppskjutbara faser listas separat."));
+    if (historical || !week) {
+      details.appendChild(make("div","meta backlog-warning","Ingen aktuell översynsvecka verifierad – inga fokuskandidater visas."));
+      overview.appendChild(details);
+      return;
+    }
+    let scoredTasks = new Set(), candidateCount = 0;
+    for (const [group,tasks] of groups) {
+      if (!["P1","P2","P3"].includes(group)) continue;
+      for (const phase of ["mandatory","core","deferred_candidate"]) {
+        const candidates = [];
+        for (const task of tasks) {
+          const rows = validatedPlanning(task);
+          const scores = rows && validatedScoring(task, rows);
+          if (!scores) continue;
+          for (const e of scores) {
+            const row = rows.find(r => r.id === e.id);
+            if (e.score && row.phase === phase && currentPlanning(row,week,historical)) {
+              candidates.push({task,row,score:e.score});
+              scoredTasks.add(task.id);
+            }
+          }
+        }
+        candidates.sort((a,b) => b.score.numerator*a.score.denominator-a.score.numerator*b.score.denominator || a.row.id.localeCompare(b.row.id));
+        if (!candidates.length) continue;
+        candidateCount += candidates.length;
+        details.appendChild(make("strong","meta",group + " · " + planningPhases[phase]));
+        for (const c of candidates) {
+          const line = make("div","meta");
+          addLink(line,c.task.source_url,c.row.id);
+          line.appendChild(document.createTextNode(" · " + displayScore(c.score) + " poäng · " + c.row.reason));
+          details.appendChild(line);
+        }
+      }
+    }
+    details.appendChild(make("div","meta",candidateCount + " fokuskandidater i " + scoredTasks.size + " av " + allTasks.length + " huvuduppgifter. Övriga är inte rankade; okänt eller utanför denna avgränsning är inte låg prioritet."));
+    overview.appendChild(details);
+  };
+
   const renderPlanning = (item, task, week, historical) => {
     if (task.planning === undefined) {
       item.appendChild(make("div", "meta", "Planeringsunderlag ej angivet – resursåtgång och prioriteringsförslag okända."));
@@ -218,6 +294,8 @@
     const details = make("details", "backlog-details");
     details.appendChild(make("summary", "", "Resursplanering och aktuella prioriteringsförslag (" + rows.length + " registrerade rader)"));
     details.appendChild(make("div", "meta", "Grundprioritet och uppgiftsstatus är oförändrade. Förslag är inte ägarbeslut; ingen totalsummering av huvuduppgift och delmål."));
+    const scoring = validatedScoring(task, rows);
+    if (scoring === null) details.appendChild(make("div", "meta backlog-warning", "Poängunderlag ogiltigt – inga poäng används."));
     for (const r of rows) {
       const current = !historical && week && r.assessed_on && r.assessed_on <= week.day && r.assessed_on >= week.monday;
       const future = week && r.assessed_on && r.assessed_on > week.day;
@@ -227,6 +305,8 @@
         " · " + (current ? "Bedömd denna översynsvecka" : r.assessed_on ? "Historisk/ej aktuell bedömning – ompröva" : "Ej bedömd") +
         (r.assessed_on ? " · " + r.assessed_on : "")));
       row.appendChild(make("div", "meta", "Motivering: " + r.reason + " · Tillförlitlighet: " + planningConfidence[r.confidence]));
+      const scored = scoring?.find(e => e.id === r.id);
+      if (scored) row.appendChild(make("div", "meta", "Vägledande poäng (2P+2B+U+E)/I: " + (current && scored.score ? displayScore(scored.score) : "Okänd/ej aktuell") + " · Ingen prioritet ändrad."));
       const formatter = new Intl.NumberFormat("sv-SE", {maximumFractionDigits: 2});
       for (const [k,[label,unit]] of Object.entries(planningMetrics)) {
         const v = future ? null : r.estimates[k];
@@ -262,6 +342,7 @@
       groups.get(match ? match[0].toUpperCase() : "Övrig / okänd prioritet").push(task);
     });
     renderMilestoneOverview(overview, groups);
+    renderWeekFocus(overview, groups, week, historical);
     const labels = {"P0": "P0 · Högsta prioritet", "P1": "P1 · Prioriterad utveckling", "P2": "P2 · Senare utveckling", "P3": "P3 · Långsiktig utveckling"};
     for (const [group, tasks] of groups) {
       if (!tasks.length) continue;
