@@ -92,6 +92,8 @@ on:
       - 'tests/test_sentinel_reference_laser_first_root_auth_rehearsal.py'
       - 'scripts/sentinel_reference_laser_first_root_challenge_rehearsal.py'
       - 'tests/test_sentinel_reference_laser_first_root_challenge_rehearsal.py'
+      - 'scripts/sentinel_reference_laser_first_root_challenge_activation.py'
+      - 'tests/test_sentinel_reference_laser_first_root_challenge_activation.py'
       - '.github/workflows/sentinel-reference-eligibility.yml'
 permissions:
   contents: read
@@ -134,7 +136,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 479, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 491, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
   laser-windows-synthetic:
     runs-on: windows-latest
     timeout-minutes: 5
@@ -175,3 +177,5 @@ jobs:
         run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_first_root_auth_rehearsal.py'); assert suite.countTestCases() == 12; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
       - name: Offline first-root authentication challenge tests
         run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_first_root_challenge_rehearsal.py'); assert suite.countTestCases() == 12; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - name: First-root challenge owner gate synthetic tests
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_first_root_challenge_activation.py'); assert suite.countTestCases() == 12; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
