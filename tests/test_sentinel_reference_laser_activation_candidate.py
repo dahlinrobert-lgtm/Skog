@@ -85,7 +85,17 @@ class ActivationTests(unittest.TestCase):
             with self.assertRaisesRegex(a.Stop,"code_directory_contract"):
                 a._verify_code(directory,Path(a.__file__).name)
             (directory/"extra.py").unlink()
-            (directory/next(iter(a.PINS))).write_text("tamper")
+            pinned = directory/next(iter(a.PINS))
+            original_bytes = pinned.read_bytes()
+            self.assertNotIn(b"\r\n", original_bytes)
+            # Never normalize CRLF to make a modified file pass the raw-byte pin.
+            pinned.write_bytes(original_bytes.replace(b"\n", b"\r\n"))
+            with self.assertRaisesRegex(a.Stop,"code_digest"):
+                a._verify_code(directory,Path(a.__file__).name)
+            pinned.write_bytes(original_bytes)
+            self.assertEqual(a._verify_code(directory,Path(a.__file__).name),
+                             a._digest(Path(a.__file__).read_bytes()))
+            pinned.write_bytes(b"tamper")
             with self.assertRaisesRegex(a.Stop,"code_digest"):
                 a._verify_code(directory,Path(a.__file__).name)
 
