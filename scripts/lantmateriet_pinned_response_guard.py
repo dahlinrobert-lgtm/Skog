@@ -30,8 +30,11 @@ class EnvelopePolicy:
 class ResponseGuard:
     """One-use read session; fail closed and close the associated read budget."""
 
-    def __init__(self, budget: ReadBudget, policy: EnvelopePolicy, clock_ns=time.monotonic_ns):
+    def __init__(self, budget: ReadBudget, policy: EnvelopePolicy, clock_ns=time.monotonic_ns, *, expected_version_id=None):
         if (type(budget) is not ReadBudget or type(policy) is not EnvelopePolicy
+                or (expected_version_id is not None and (type(expected_version_id) is not str
+                    or not 1 <= len(expected_version_id) <= 128
+                    or any(not 33 <= ord(c) <= 126 for c in expected_version_id)))
                 or any(type(v) is not int for v in (policy.duration_ns, policy.max_header_fields,
                         policy.max_header_bytes, policy.max_observed_body_bytes))
                 or not 0 < policy.duration_ns <= 300_000_000_000
@@ -40,6 +43,7 @@ class ResponseGuard:
                 or not budget.expected_bytes <= policy.max_observed_body_bytes <= budget.policy.max_reserved_bytes):
             raise ReadBudgetExceeded("invalid response envelope policy")
         self.budget = budget
+        self.expected_version_id = expected_version_id
         self.policy = policy
         self._clock = clock_ns
         self._started = self._last = clock_ns()
@@ -137,7 +141,9 @@ class ResponseGuard:
             self.response_count += 1
             h = self._headers(header_pairs)
             if ("transfer-encoding" in h or h.get("content-encoding", "identity") != "identity"
-                    or h.get("etag") != self.budget.expected_etag):
+                    or h.get("etag") != self.budget.expected_etag
+                    or (self.expected_version_id is not None
+                        and h.get("x-ms-version-id") != self.expected_version_id)):
                 self.stop("unsupported framing or revision")
             declared = h.get("content-length", "")
             if not _DECIMAL.fullmatch(declared):
