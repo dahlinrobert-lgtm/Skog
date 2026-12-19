@@ -18,6 +18,7 @@ class Node {
   appendChild(child) { this.children.push(child); return child; }
   replaceChildren(...children) { this.children = children; }
   addEventListener(name, fn) { this.handlers[name] = fn; }
+  setAttribute(name, value) { this[name] = value; }
 }
 const account = {homeAccountId:"owner", tenantId:"tenant", username:"test"};
 const config = {containerUrl:"https://example.test/private", latestUrl:"https://example.test/private/latest.json",
@@ -90,6 +91,8 @@ function harness(initial = first, signedIn=true) {
   const h=harness();await h.ready();
   assert.deepEqual(h.commits,[100]);assert.equal(h.requests.length,2);assert.equal(h.timers.size,1);
   assert.equal(h.el("dashboard-content").hidden,false);
+  assert.equal(h.el("refresh-button")["aria-busy"],"false");
+  assert.match(h.el("refresh-notice").textContent,/Ny snapshot inläst/);
   const pd=h.context.testPollDelay;
   const cases=[
     ["2026-12-18T14:59:30Z",30_000], // Friday 15:59:30 Stockholm
@@ -103,8 +106,23 @@ function harness(initial = first, signedIn=true) {
     ["2026-07-06T14:00:00Z",60_000] // summer Monday 16:00
   ];
   for (const [stamp,ms] of cases) assert.equal(pd(new Date(stamp)),ms,stamp);
-  await h.next();assert.equal(h.requests.length,3);assert.deepEqual(h.commits,[100]); // identical pointer
+  // A real click starts a held pointer-only request; verify feedback before and after it settles.
+  let releaseSame;h.holdPointer=new Promise(r=>releaseSame=r);
+  h.now+=1000;h.refresh();
+  assert.equal(h.el("refresh-button").disabled,true);
+  assert.equal(h.el("refresh-button")["aria-busy"],"true");
+  assert.equal(h.el("refresh-button").textContent,"Kontrollerar …");
+  assert.match(h.el("refresh-notice").textContent,/Kontrollerar senaste/);
+  await settle(()=>h.requests.length===3);h.refresh();assert.equal(h.requests.length,3);
+  releaseSame();h.holdPointer=null;await h.ready();
+  assert.equal(h.requests.length,3);assert.deepEqual(h.commits,[100]);
+  assert.equal(h.el("refresh-button").disabled,false);
+  assert.equal(h.el("refresh-button")["aria-busy"],"false");
+  assert.equal(h.el("refresh-button").textContent,"Kontrollera nu");
+  assert.match(h.el("refresh-notice").textContent,/11:15:01/);
+  assert.match(h.el("refresh-notice").textContent,/Ingen ny snapshot publicerad/);
   h.fixture=second;await h.next();assert.deepEqual(h.commits,[100,101]);assert.equal(h.requests.length,5);
+  assert.match(h.el("refresh-notice").textContent,/Ny snapshot inläst/);
   h.fixture=first;await h.next();assert.deepEqual(h.commits,[100,101]);assert.match(h.el("refresh-notice").textContent,/misslyckades/);
   h.fixture={...second,pointer:{...second.pointer,payload_sha256:"a".repeat(64)}};await h.next();assert.deepEqual(h.commits,[100,101]);
   h.fixture={...third,bytes:Buffer.from("invalid")};await h.next();assert.deepEqual(h.commits,[100,101]);
@@ -115,6 +133,7 @@ function harness(initial = first, signedIn=true) {
   h.fixture=fixture(102,second.data.observed_at_utc);await h.next();assert.deepEqual(h.commits,[100,101]);
   h.fixture=third;h.failRender=true;await h.next();assert.deepEqual(h.commits,[100,101,102,101]);h.failRender=false;
   h.pointerError=500;await h.next();assert.equal(h.el("dashboard-content").hidden,false);assert.match(h.el("refresh-notice").textContent,/misslyckades/);
+  assert.equal(h.el("refresh-button")["aria-busy"],"false");assert.equal(h.el("refresh-button").disabled,false);
   h.pointerError=0;await h.next();assert.equal(h.commits.at(-1),102);assert.match(h.el("refresh-notice").textContent,/Senast kontrollerad/);
   h.now+=86_400_000;await h.next();assert.equal(h.commits.at(-1),102);assert.equal(h.commits.filter(x=>x===102).length,3); // stale refresh from cache
   h.pointerError=403;await h.next();assert.equal(h.el("dashboard-content").hidden,true);assert.equal(h.timers.size,0);
@@ -126,12 +145,14 @@ function harness(initial = first, signedIn=true) {
   pending.fixture=second;pending.refresh();await settle(()=>pending.requests.length===3);
   pending.refresh();assert.equal(pending.requests.length,3);
   await pending.logout();release();await delay();await delay();assert.deepEqual(pending.commits,[100]);assert.equal(pending.timers.size,0);assert.equal(pending.el("dashboard-content").hidden,true);
+  assert.equal(pending.el("refresh-button")["aria-busy"],"false");assert.equal(pending.el("refresh-button").disabled,true);assert.equal(pending.el("refresh-notice").textContent,"");
   const timed=harness();await timed.ready();let unhold;timed.holdPointer=new Promise(r=>unhold=r);
   timed.fixture=second;timed.refresh();await settle(()=>timed.requests.length===3);
   assert.equal(timed.timers.size,1);const [timeoutId,timeout]=[...timed.timers][0];
   assert.equal(timeout.ms,30_000);timed.timers.delete(timeoutId);timeout.fn();unhold();
   await timed.ready();assert.deepEqual(timed.commits,[100]);assert.equal(timed.el("dashboard-content").hidden,false);
   assert.match(timed.el("refresh-notice").textContent,/misslyckades/);assert.equal(timed.timers.size,1);
+  assert.equal(timed.el("refresh-button")["aria-busy"],"false");assert.equal(timed.el("refresh-button").disabled,false);
   const initialBad=harness(fixture(100,first.data.observed_at_utc,{failed_repositories:1}));await initialBad.ready();assert.equal(initialBad.commits.length,0);assert.equal(initialBad.timers.size,0);
   const anonymous=harness(first,false);assert.equal(anonymous.requests.length,0);assert.equal(anonymous.timers.size,0);
   assert.equal(h.timers.size,0);

@@ -23,11 +23,11 @@
     a.rel = "noopener noreferrer";
     parent.appendChild(a);
   };
-  const formatDate = (value) => {
+  const formatDate = (value, includeSeconds = false) => {
     if (!value) return "Okänd tid";
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "Okänd tid" : new Intl.DateTimeFormat("sv-SE", {
-      dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Stockholm"
+      dateStyle: "medium", timeStyle: includeSeconds ? "medium" : "short", timeZone: "Europe/Stockholm"
     }).format(date);
   };
   const renderItem = (container, title, meta, badge, badgeClass, href) => {
@@ -612,6 +612,12 @@
   const refreshButton = byId("refresh-button");
   let session = null;
 
+  const setRefreshBusy = busy => {
+    refreshButton.disabled = busy || !session;
+    refreshButton.setAttribute("aria-busy", String(busy));
+    refreshButton.textContent = busy ? "Kontrollerar …" : "Kontrollera nu";
+  };
+
   const discardView = () => {
     dashboard.hidden = true;
     showError("Ingen verifierad live-data tillgänglig.");
@@ -629,7 +635,7 @@
       previous.controller?.abort();
       previous.last = null;
     }
-    refreshButton.disabled = true;
+    setRefreshBusy(false);
     discardView();
   };
   const showAuthError = (message) => {
@@ -723,7 +729,9 @@
     if (!isCurrent(current) || current.busy) return;
     clearTimeout(current.timer);
     current.busy = true;
-    refreshButton.disabled = true;
+    setRefreshBusy(true);
+    refreshNotice.className = "meta";
+    refreshNotice.textContent = "Kontrollerar senaste publicerade snapshot …";
     let tokenVerified = false;
     let timeout;
     try {
@@ -772,8 +780,9 @@
       authPanel.hidden = true;
       dashboard.hidden = false;
       refreshNotice.className = "meta";
-      refreshNotice.textContent = "Senast kontrollerad: " + formatDate(new Date()) +
-        " · Automatisk kontroll varje minut under aktiva tider, annars varje timme.";
+      refreshNotice.textContent = "Senast kontrollerad: " + formatDate(new Date(), true) +
+        (comparison === "new" ? " · Ny snapshot inläst." : " · Ingen ny snapshot publicerad.") +
+        " Automatisk kontroll varje minut under aktiva tider, annars varje timme.";
     } catch (error) {
       if (!isCurrent(current)) return;
       if (!tokenVerified || error instanceof AccessFailure || !current.last) {
@@ -788,7 +797,7 @@
         return;
       }
       refreshNotice.className = "notice bad";
-      refreshNotice.textContent = "Uppdateringen misslyckades " + formatDate(new Date()) +
+      refreshNotice.textContent = "Uppdateringen misslyckades " + formatDate(new Date(), true) +
         ". Visar den senast verifierade snapshoten (observerad " +
         formatDate(current.last.data.observed_at_utc) + "). Ny kontroll enligt schemat.";
     } finally {
@@ -796,7 +805,7 @@
       if (isCurrent(current)) {
         current.controller = null;
         current.busy = false;
-        refreshButton.disabled = false;
+        setRefreshBusy(false);
         schedule(current);
       }
     }

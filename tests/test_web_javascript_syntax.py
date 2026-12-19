@@ -161,6 +161,11 @@ def test_project_manager_disclosure_cards():
     assert ".dashboard-panel>summary:focus-visible" in html
     assert '.panel-toggle::before{content:"+"}' in html
     assert '.dashboard-panel[open]>summary .panel-toggle::before{content:"−"}' in html
+    assert 'id="refresh-button" class="secondary" type="button" aria-busy="false"' in html
+    assert 'aria-describedby="refresh-notice"' in html
+    assert '#refresh-button[aria-busy="true"]::before' in html
+    assert '@keyframes refresh-spin' in html and 'prefers-reduced-motion:reduce' in html
+    assert './app.js?v=20261219-refresh-feedback' in html
 
 if __name__ == "__main__":
     test_map_layer_selection_and_legend_colors()
