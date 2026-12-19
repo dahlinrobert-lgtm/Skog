@@ -112,3 +112,9 @@ Inventory #112 (3/3 projekt, 56 källor, 13 adapterrader, 43 utan) och publisher
 ## Dashboard QoL 2026-12-19
 
 15 huvud- och sammanfattningsrutor kan minimeras separat via native details/summary; rubrik och diskret plus/minusikon syns även minimerad, alla öppna vid sidladdning. Inloggningsruta och datanotis förblir synliga enligt befintliga auth-grindar. Inga ändringar av snapshot-/auth-logik eller lagring av UI-preferenser. Struktur-/JS/DOM-test passerade; offline grafiskt Chromium-test blockerat av saknad binär. Efter merge: ägarens visuella klick-/tangentbordskontroll; första post-#1799 inventory och full polling/felacceptans återstår separat.
+
+## PM-029 – verifierad browserpolling 2026-12-19
+
+Kandidat: samma privata Entra-scope, 1-minutspolling Stockholm aktiv tid (vardag 16–01, helg 10–01), övrig tid timgräns. Oförändrad latest läses utan ny payload; monotont nyare snapshot kontrolleras mot bytes/hash/observation/fullständighet före render. Tillfälligt läs-/valideringsfel behåller senast verifierad vy med tydlig notis; 401/403/token-/kontofel och logout döljer/rensar vyn och stoppar polling. Syntetiska polling-, DOM- och syntaxprov godkända lokalt. Livepolling och första post-#1799 inventory återstår; se AI_HANDOVER för acceptans. Ingen schema- eller rättighetsändring.
+
+Ägarverifiering 2026-12-19 efter #1803: användaren bekräftar i denna konversation att en huvudruta och en sammanfattningsruta på den mergade autentiserade projektledarsidan kan minimeras och återställas oberoende. Grundläggande QoL-interaktion därmed ägarverifierad; inte ett separat mobil-/tangentbordstest eller pollingbevis.

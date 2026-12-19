@@ -95,6 +95,10 @@ def test_project_manager_compact_backlog_render():
     subprocess.run(["node", str(ROOT / "tests/test_project_manager_backlog.js")], check=True, capture_output=True, text=True)
 
 
+def test_project_manager_verified_polling():
+    subprocess.run(["node", str(ROOT / "tests/test_project_manager_polling.js")], check=True, capture_output=True, text=True)
+
+
 def test_project_manager_disclosure_cards():
     # The native summary is a keyboard-accessible control; no new script,
     # storage or auth dependency. Only dashboard cards may be collapsed.
@@ -146,7 +150,7 @@ def test_project_manager_disclosure_cards():
         assert "open" in panel["attrs"]
         assert panel["summaries"] == 1 and panel["icons"] == 1
     for name in ("auth-panel", "auth-message", "dashboard-content", "access-state",
-                 "login-button", "logout-button", "data-notice"):
+                 "login-button", "logout-button", "data-notice", "refresh-button", "refresh-notice"):
         assert page.ids[name] is None
     for name in ("metric-projects", "metric-work", "metric-failed", "metric-success",
                  "priority-backlog-summary", "priority-milestone-overview", "priority-backlog-list",
@@ -166,4 +170,5 @@ if __name__ == "__main__":
     test_project_manager_external_javascript_syntax()
     test_project_manager_compact_backlog_render()
     test_project_manager_disclosure_cards()
+    test_project_manager_verified_polling()
     print("Website and project manager JavaScript syntax checks passed.")
