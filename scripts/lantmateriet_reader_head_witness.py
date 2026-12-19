@@ -18,6 +18,9 @@ import sys
 from scripts.lantmateriet_pinned_activation import ActivationRejected, _hash, _canonical, _json
 from scripts.lantmateriet_signed_activation import _hex
 from scripts.lantmateriet_head_recovery_intent import verify_recovery
+from scripts.lantmateriet_reader_head_anchor import (
+    HeadAnchor, witness_genesis, witness_extend, require_distinct,
+)
 
 MAX_STEPS = 4096
 _META = "CREATE TABLE identity (binding BLOB NOT NULL)"
@@ -55,21 +58,34 @@ def provision_head(path,binding):
 
 class HeadWitness:
     """Trusted, independently maintained, exclusive cooperating local witness."""
-    def __init__(self,path,binding):
+    def __init__(self,path,binding,*,anchor_path=None):
         if sys.platform!="linux" or fcntl is None:
             raise ActivationRejected("Linux flock required for head witness")
         self.path,self.binding = Path(path),binding
-        self.file = self.path.open("r+b")
+        if ("head_anchor_id" in _json(binding)) != (anchor_path is not None):
+            raise ActivationRejected("required independent anchor unavailable")
+        self.anchor = None
+        if anchor_path is not None:
+            require_distinct(path,anchor_path)
+            self.anchor = HeadAnchor(anchor_path,binding)
+        try:
+            self.file = self.path.open("r+b")
+        except BaseException:
+            if self.anchor is not None:
+                self.anchor.close()
+            raise
         try:
             fcntl.flock(self.file.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
             with self.transaction() as db:
                 self.scan(db)
         except BaseException:
-            self.file.close()
+            self.close()
             raise
 
     def close(self):
         self.file.close()
+        if self.anchor is not None:
+            self.anchor.close()
 
     @contextmanager
     def transaction(self):
@@ -91,7 +107,20 @@ class HeadWitness:
                         or db.execute("SELECT binding FROM identity LIMIT 2").fetchall()!=[(self.binding,)]
                         or db.execute("PRAGMA quick_check(1)").fetchone()!=("ok",)):
                     raise ActivationRejected("head witness identity/schema")
+                if self.anchor is not None:
+                    before=self._snapshot(db)
+                    self.anchor.verify(before)
                 yield db
+                if self.anchor is not None:
+                    after=self._snapshot(db)
+                    if before!=after:
+                        if after[0]!=before[0]+1 or self._snapshot(db,limit=before[0])!=before:
+                            raise ActivationRejected("witness history not append-only")
+                        # Advance independently before committing the witness.
+                        # If either result is uncertain, mismatch stays blocked.
+                        self.anchor.advance(before,after)
+                    else:
+                        self.anchor.verify(before)
                 db.execute("COMMIT")
             except BaseException:
                 if db.in_transaction:
@@ -135,6 +164,21 @@ class HeadWitness:
         if records:
             raise ActivationRejected("unbound recovery records")
         return len(rows),current,pending
+
+    def _snapshot(self,db,limit=None):
+        """Hash complete validated checkpoint history, including signed records."""
+        count,_,_=self.scan(db)
+        if limit is not None and not 0<=limit<=count:
+            raise ActivationRejected("invalid witness prefix")
+        count=count if limit is None else limit
+        records={}
+        if "head_recovery_key" in _json(self.binding):
+            records=dict(db.execute("SELECT seq,payload FROM recovery WHERE seq<=?",(count,)))
+        head=witness_genesis(self.binding)
+        for row in db.execute("SELECT seq,phase,before_rev,before_head,after_rev,after_head "
+                              "FROM checkpoint ORDER BY seq LIMIT ?",(count,)):
+            head=witness_extend(head,row,records.get(row[0]))
+        return count,head
 
     def verify(self,head):
         with self.transaction() as db:
