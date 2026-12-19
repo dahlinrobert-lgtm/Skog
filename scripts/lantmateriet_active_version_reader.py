@@ -60,12 +60,19 @@ def read_active_version(transport: ReadTransport, pin: ActiveReadPin) -> Verifie
     observed = _require(adapter, adapter.pointer, MAX_POINTER)
     if observed.etag != pin.pointer_etag or observed.raw != expected:
         raise ActivationRejected("active pointer differs from independent pin")
+    package, manifest = _read_approved_delivery(adapter, a)
+    # Reuse the version adapter's complete byte + identity checks; no partial
+    # result is released, even if the package disappears before its read.
+    return VerifiedActiveSnapshot(pin, package, manifest)
+
+
+def _read_approved_delivery(adapter, a):
+    """Shared full-byte verifier; caller separately establishes pointer evidence."""
+    p = a.activation
     # Shared custody bridge checks manifest exact version, bytes and custody.
     manifest = _require(adapter, a.manifest.name, MAX_MANIFEST).raw
     entry = {"file": f"packages/{p.municipality_code}.zip",
              "bytes": p.package_bytes, "sha256": p.package_sha256}
     _verify_candidate(_json(manifest), p, entry)
     package = _require(adapter, a.package.name, p.package_bytes).raw
-    # Reuse the version adapter's complete byte + identity checks; no partial
-    # result is released, even if the package disappears before its read.
-    return VerifiedActiveSnapshot(pin, package, manifest)
+    return package, manifest

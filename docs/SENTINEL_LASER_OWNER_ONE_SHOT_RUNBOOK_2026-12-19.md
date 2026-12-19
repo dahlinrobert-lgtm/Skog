@@ -1182,3 +1182,213 @@ Next: validate hosted CI and immutable final code pins; request fresh explicit o
 [#1869](https://github.com/dahlinrobert-lgtm/Skog/pull/1869) verified merged at `c199584b60e38a6dc4d450fb74a141449598fe1f` (PR head `a289b4bcc7e843887bd5917230ba67f7238dc51a`). [Hosted CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50530203237) logs: Linux 539/539 (155914763517), Windows 193/193 across 16 targeted suites (155914764031), UI 50530203254 and snapshot 50530203204 success. Exact two files re-read from immutable merge commit: `sentinel_reference_laser_windows_console_owner_candidate.py` 17572 bytes SHA-256 `23007b1b34f82784c030dd6398c78432cef42b0e45094ee4ca6b7b24c68936d1`; `sentinel_reference_laser_windows_console_rehearsal.py` 12830 bytes SHA-256 `9a9301ddf7221c5b9c9c6c1e233280285b883281f31120f6dad97b0c32c6a26b`. Both match previous evidence, dependency pin exact; isolated Python -I -S -B inert CLI returns exit 2, confirmation_required, approval_consumed=false, console_worker_attempts_upper_bound=0, network_requests=0, all observation/authority flags false. No actual Windows console operation executed here; no approval created or run command issued.
 
 **Consent held:** proposed single local console-only attempt on owner's private Windows computer with verified direct Python 3.12, two immutable GitHub code fetches (separate from zero provider/network requests during diagnostic), known public phrase SKOG-TEST-42 only, no account/password/token, no Skogsstyrelsen REST/FTP or other source connection, no raster, no mode changes, no retry. Distinct intent `laser-local-console-dummy-owner-20261219-v1`, fixed local staging and new separate custody, strict fresh expiring owner approval bound to exact pins, create-only durable marker, one supervised child max 60 seconds. Pending exact owner consent; previous provider approvals remain consumed and unchanged. After consent is recorded, publish reviewed owner PowerShell command, separately validate synthetic record and static review, run once, return fixed JSON/exit or STOP (no private paths, typed input, real credential or screenshot necessary), and owner reports whether characters visibly echoed; no retry on mismatch/cancel/timeout/preflight stop. Actual console/no-echo behavior and account validity remain unverified; dummy match cannot imply secure real credential handling or source access. No real request, original file, storage/OneDrive/Azure/model/publication action. All existing scope/rights/F03/F04/Norrbotten/Satmosaik holds and independent labels 0/0 unchanged. FTPS bounded offline transport adapter remains parallel work, no actual listing/download.
+
+
+## 2026-12-19 – Local console dummy-only owner consent recorded
+
+Owner explicitly approved exactly one local attempt on the private Windows PC, verified Python 3.12, two pin-bound GitHub code fetches, public fixture SKOG-TEST-42 only, no real credentials, Skogsstyrelsen calls, raster, or repeat. Supersedes only the consent hold in #1872 for intent `laser-local-console-dummy-owner-20261219-v1`; prior provider gates remain consumed/unchanged. Candidate from #1869 immutable commit `c199584b60e38a6dc4d450fb74a141449598fe1f`, exact same bytes read from main; entry 17,572 bytes SHA-256 `23007b1b34f82784c030dd6398c78432cef42b0e45094ee4ca6b7b24c68936d1`, dependency 12,830 bytes SHA-256 `9a9301ddf7221c5b9c9c6c1e233280285b883281f31120f6dad97b0c32c6a26b`. Prior CI #1869/#1872 evidence: 539 Linux and 193 Windows synthetic cases, green; no actual owner console observation. Fresh inert execution locally returned exit 2, confirmation_required, zero workers, zero network, approval unconsumed, verification flags false. Synthetic equivalent approval record accepted by exact pinned Python parser; four altered scope fields individually rejected, no consumption marker created. PowerShell reviewed statically against exact launcher contract, not executed or parsed by PowerShell in this environment.
+
+Next: merge this documentation PR, owner runs [the new local dummy command](SENTINEL_LASER_OWNER_ONE_SHOT_RUNBOOK_2026-12-19.md#authorized-local-console-only-dummy-command) exactly once in ordinary interactive PowerShell on private Windows (no IDE/CI or redirected input). Owner waits for the synthetic prompt, types only public fixture once and presses Enter; report bounded JSON/exit or STOP and separately visible echo yes/no/unclear (distinguish the printed prompt from typed characters). Never retry, remove custody or enter real credentials. Exit 2 and status blocked deliberately remain even for matched dummy; actual no-echo and console feasibility pending owner evidence. No source calls, provider auth, FTPS operation, raster, OneDrive/Azure changes or model evaluation authorized; independent labels remain 0/0. Next engineering after returned observation: classify result and reconcile console constraints; separate synthetic FTPS transport work can continue without live calls.
+
+
+### Authorized local console-only dummy command
+
+After this documentation PR is merged, copy the entire single block below into ordinary interactive PowerShell on the private Windows computer. Do not copy previous commands. Confirm JA only if the stated scope still holds. Wait for the Python synthetic console prompt before typing the public phrase SKOG-TEST-42 once, followed by Enter. No account or password. If no prompt appears, do not type the phrase; wait for the bounded result. Esc cancels; no retry in any outcome. Do not remove staging or custody files. Return only the sanitized JSON and probe exit code, or STOP stage, plus whether typed characters (not the prompt text) were visible: yes/no/unclear. No screenshots or local paths needed. The expected safe exit is 2 even on a dummy match. Two GitHub code downloads only, no provider calls; the actual local run is not yet verified.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $PSNativeCommandUseErrorActionPreference = $false
+    $Stage = 'scope'
+    try {
+        if ((Read-Host 'Privat Windows, en engangskorning med testfras SKOG-TEST-42, ingen riktig inloggning? Skriv JA') -cne 'JA') { throw 'stop' }
+        function Safe-Directory([string]$Path) {
+            if ($Path -notmatch '^[A-Za-z]:\\' -or
+                [IO.Path]::GetFullPath($Path) -ine $Path -or
+                [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Path)).DriveType -ne [IO.DriveType]::Fixed) { throw 'stop' }
+            for ($i=0; $i -lt 24; $i++) {
+                $D = Get-Item -LiteralPath $Path -Force
+                if ($D -isnot [IO.DirectoryInfo] -or ([long]$D.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+                if ($null -eq $D.Parent) { return }
+                $Path = $D.Parent.FullName
+            }
+            throw 'stop'
+        }
+        function Safe-File([string]$Path, [long]$Max) {
+            $F = Get-Item -LiteralPath $Path -Force
+            if ($F -isnot [IO.FileInfo] -or $F.Length -lt 1 -or $F.Length -gt $Max -or
+                ([long]$F.Attributes -band 0x441400) -ne 0) { throw 'stop' }
+            Safe-Directory $F.Directory.FullName
+        }
+        function Assert-Pin([string]$Path,[long]$Size,[string]$Pin) {
+            Safe-File $Path $Size
+            if ((Get-Item -LiteralPath $Path -Force).Length -ne $Size -or
+                (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ine $Pin) { throw 'stop' }
+        }
+
+        $Stage = 'python_registry'
+        $Candidates = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($Hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)) {
+            foreach ($View in @([Microsoft.Win32.RegistryView]::Registry64,[Microsoft.Win32.RegistryView]::Registry32)) {
+                $Base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($Hive,$View)
+                try {
+                    foreach ($Tag in @('3.12','3.12-32')) {
+                        $K = $Base.OpenSubKey(('SOFTWARE\Python\PythonCore\' + $Tag + '\InstallPath'),$false)
+                        if ($null -eq $K) { continue }
+                        try {
+                            $Opt = [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames
+                            $Install = $K.GetValue('', $null, $Opt)
+                            $Exe = $K.GetValue('ExecutablePath', $null, $Opt)
+                            if ($Install -isnot [string] -or $Install -notmatch '^[A-Za-z]:\\') { throw 'stop' }
+                            $Expected = [IO.Path]::Combine($Install,'python.exe')
+                            if ($null -eq $Exe) { $Exe = $Expected }
+                            if ($Exe -isnot [string] -or $Exe -ine $Expected -or
+                                [IO.Path]::GetFullPath($Exe) -ine $Exe) { throw 'stop' }
+                            [void]$Candidates.Add($Exe)
+                        } finally { $K.Dispose() }
+                    }
+                } finally { $Base.Dispose() }
+            }
+        }
+        if ($Candidates.Count -ne 1) { throw 'stop' }
+        $Py = @($Candidates)[0]
+        $PythonPin = '4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a'
+        function Assert-Python {
+            Safe-File $Py 67108864
+            if ([IO.Path]::GetFileName($Py) -ine 'python.exe' -or
+                (Get-FileHash -LiteralPath $Py -Algorithm SHA256).Hash -ine $PythonPin) { throw 'stop' }
+        }
+        Assert-Python
+        & $Py -I -S -B -c "import sys,os; assert os.name=='nt' and sys.version_info[:2]==(3,12) and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode" 2>$null
+        if ($LASTEXITCODE -ne 0) { throw 'stop' }
+
+        $Stage = 'custody'
+        $Local = $env:LOCALAPPDATA
+        Safe-Directory $Local
+        $Parent = Join-Path $Local 'Skogssikt'
+        Safe-Directory $Parent
+        $Custody = Join-Path $Parent 'LaserConsoleDummyOwner'
+        if (-not (Test-Path -LiteralPath $Custody)) {
+            New-Item -ItemType Directory -Path $Custody | Out-Null
+        }
+        Safe-Directory $Custody
+        function Assert-EmptyCustody {
+            Safe-Directory $Custody
+            if (@(Get-ChildItem -LiteralPath $Custody -Force).Count -ne 0) { throw 'stop' }
+        }
+        Assert-EmptyCustody
+        $Intent = 'laser-local-console-dummy-owner-20261219-v1'
+        $Approval = Join-Path $Custody ($Intent + '.approval.json')
+
+        $Stage = 'code_staging'
+        $Root = Join-Path $Parent ('LaserConsole-code-' + [guid]::NewGuid().ToString('N'))
+        $Launcher = Join-Path $Root 'launcher'
+        $Bundle = Join-Path $Root 'bundle'
+        $Scripts = Join-Path $Bundle 'scripts'
+        foreach ($D in @($Root,$Launcher,$Bundle,$Scripts)) {
+            New-Item -ItemType Directory -Path $D | Out-Null
+            Safe-Directory $D
+        }
+        $Commit = 'c199584b60e38a6dc4d450fb74a141449598fe1f'
+        $Entry = 'sentinel_reference_laser_windows_console_owner_candidate.py'
+        $Pins = [ordered]@{
+            'sentinel_reference_laser_windows_console_owner_candidate.py' = '23007b1b34f82784c030dd6398c78432cef42b0e45094ee4ca6b7b24c68936d1'
+            'sentinel_reference_laser_windows_console_rehearsal.py' = '9a9301ddf7221c5b9c9c6c1e233280285b883281f31120f6dad97b0c32c6a26b'
+        }
+        $Sizes = @(17572,12830)
+        $Paths = [ordered]@{}
+        $i = 0
+        foreach ($Name in $Pins.Keys) {
+            $Dir = $Scripts
+            if ($Name -ceq $Entry) { $Dir = $Launcher }
+            $Dest = Join-Path $Dir $Name
+            $Paths[$Name] = $Dest
+            Invoke-WebRequest -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -Uri ('https://raw.githubusercontent.com/dahlinrobert-lgtm/Skog/' + $Commit + '/scripts/' + $Name) -OutFile $Dest
+            Assert-Pin $Dest $Sizes[$i] $Pins[$Name]
+            $i++
+        }
+        function Assert-Bundle {
+            foreach ($D in @($Root,$Launcher,$Bundle,$Scripts)) { Safe-Directory $D }
+            if (@(Get-ChildItem -LiteralPath $Root -Force).Count -ne 2 -or
+                @(Get-ChildItem -LiteralPath $Launcher -Force).Count -ne 1 -or
+                @(Get-ChildItem -LiteralPath $Bundle -Force).Count -ne 1 -or
+                @(Get-ChildItem -LiteralPath $Scripts -Force).Count -ne 1) { throw 'stop' }
+            $j = 0
+            foreach ($Name in $Pins.Keys) {
+                Assert-Pin $Paths[$Name] $Sizes[$j] $Pins[$Name]
+                $j++
+            }
+        }
+
+        $Stage = 'inert_preflight'
+        Assert-Python
+        Assert-Bundle
+        $Script = $Paths[$Entry]
+        $Preflight = & $Py -I -S -B $Script 2>$null
+        $Exit = $LASTEXITCODE
+        $Check = $Preflight | ConvertFrom-Json
+        $Flags = @('actual_console_verified','actual_credential_input_verified','actual_reference_verified','actual_historical_coverage_verified','model_evaluation_authorized','live_execution_authorized','visual_no_echo_verified')
+        if ($Exit -ne 2 -or $Check.status -cne 'blocked' -or $Check.reason -cne 'confirmation_required' -or
+            $Check.console_worker_attempts_upper_bound -ne 0 -or $Check.approval_consumed -isnot [bool] -or
+            $Check.approval_consumed -ne $false -or $Check.network_requests -ne 0 -or $Check.same_console_observed -isnot [bool] -or $Check.same_console_observed -ne $false -or $Check.dummy_phrase_matched -isnot [bool] -or $Check.dummy_phrase_matched -ne $false) { throw 'stop' }
+        foreach ($Flag in $Flags) { if ($Check.$Flag -isnot [bool] -or $Check.$Flag -ne $false) { throw 'stop' } }
+
+        $Stage = 'approval_create_once'
+        Assert-Python
+        Assert-Bundle
+        Assert-EmptyCustody
+        $Deps = [ordered]@{}
+        foreach ($Name in $Pins.Keys) {
+            if ($Name -cne $Entry) { $Deps[$Name] = $Pins[$Name] }
+        }
+        $Now = [DateTime]::UtcNow
+        $Format = "yyyy-MM-dd'T'HH:mm:ss'Z'"
+        $Culture = [Globalization.CultureInfo]::InvariantCulture
+        $Record = [ordered]@{
+            intent = $Intent
+            owner_confirmed = $true
+            private_windows = $true
+            no_retry_no_credentials = $true
+            launcher_sha256 = $Pins[$Entry]
+            scope = [ordered]@{
+                purpose = 'console_feasibility'; phrase = 'SKOG-TEST-42'
+                max_workers = 1; deadline_seconds = 60; network = $false; credentials = $false
+            }
+            interpreter_sha256 = $PythonPin
+            dependency_sha256 = $Deps
+            issued_utc = $Now.ToString($Format,$Culture)
+            expires_utc = $Now.AddMinutes(15).ToString($Format,$Culture)
+        }
+        $Bytes = [Text.UTF8Encoding]::new($false).GetBytes(($Record | ConvertTo-Json -Depth 6 -Compress))
+        if ($Bytes.Length -lt 1 -or $Bytes.Length -gt 4096) { throw 'stop' }
+        $Stream = [IO.File]::Open($Approval,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try { $Stream.Write($Bytes,0,$Bytes.Length); $Stream.Flush($true) } finally { $Stream.Dispose() }
+        Safe-File $Approval 4096
+        $ApprovalHash = (Get-FileHash -LiteralPath $Approval -Algorithm SHA256).Hash.ToLowerInvariant()
+
+        $Stage = 'one_shot'
+        Assert-Python
+        Assert-Bundle
+        Safe-Directory $Custody
+        if (@(Get-ChildItem -LiteralPath $Custody -Force).Count -ne 1) { throw 'stop' }
+        Safe-File $Approval 4096
+        if ((Get-FileHash -LiteralPath $Approval -Algorithm SHA256).Hash -ine $ApprovalHash) { throw 'stop' }
+        Write-Host 'Code and inert preflight verified. Starting one local dummy console attempt; no retry. Wait for the synthetic console prompt. Type only SKOG-TEST-42, then Enter.'
+        $Result = & $Py -I -S -B $Script '--confirm-owner-one-shot-console-dummy-only' $Pins[$Entry] $ApprovalHash 2>$null
+        $Exit = $LASTEXITCODE
+        # The pinned launcher returns bounded, sanitized JSON; exit 2 is expected.
+        if ($Exit -ne 2) { throw 'stop' }
+        $Parsed = $Result | ConvertFrom-Json
+        if ($Parsed.status -cne 'blocked' -or $Parsed.console_worker_attempts_upper_bound -notin @(0,1) -or
+            $Parsed.approval_consumed -isnot [bool] -or $Parsed.network_requests -ne 0 -or
+            $Parsed.same_console_observed -isnot [bool] -or $Parsed.dummy_phrase_matched -isnot [bool]) { throw 'stop' }
+        foreach ($Flag in $Flags) { if ($Parsed.$Flag -isnot [bool] -or $Parsed.$Flag -ne $false) { throw 'stop' } }
+        if ($Parsed.reason -cnotin @('dummy_phrase_matched','dummy_phrase_mismatch','console_unavailable','console_input_not_clean','console_output_blocked','console_read_blocked','console_cleanup_unverified','input_timeout','input_cancelled','input_event_blocked','input_budget','console_not_shared','console_failure','deadline','deadline_or_receipt','worker_failure','request_outside_plan','worker_cleanup_unverified','untrusted_receipt','unsafe_path','owner_windows_required','owner_runtime_required','interpreter_digest','owner_staging_required','bundle_shape','bundle_digest','byte_budget','file_changed','import_already_loaded','import_origin','approval_digest','approval_record','approval_expiry','custody_shape','already_consumed','marker_write_failed','outside_scope','local_failure')) { throw 'stop' }
+        if ($Parsed.dummy_phrase_matched -and (-not $Parsed.same_console_observed -or -not $Parsed.approval_consumed -or $Parsed.console_worker_attempts_upper_bound -ne 1 -or $Parsed.reason -cne 'dummy_phrase_matched')) { throw 'stop' }
+        $Result
+        Write-Host ('Probe exit code: ' + $Exit)
+    } catch {
+        Write-Host ('STOP at stage: ' + $Stage + '; do not retry or remove files.')
+    }
+}
+```
