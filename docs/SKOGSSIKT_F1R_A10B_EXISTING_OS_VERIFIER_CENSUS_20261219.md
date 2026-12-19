@@ -86,3 +86,7 @@ Existing 64-bit Windows PowerShell 5.1 Desktop at expected system location only;
 ```
 
 Next independently review returned file observations, expected provider/module origin, actual OS trust/provenance and full dependency/egress/chain policy. Microsoft documents [Get-AuthenticodeSignature catalog selection](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature?view=powershell-5.1); it cannot alone prove embedded-only or no-network/revocation freshness. No actual signature verification or acquisition until separate approved bounded plan, exact sample, expected signer, anchor policy, freshness, egress proof, and custody. Existing F1R trust/native SDK gates not waived. No Google 0/3 GET and actual browser 0/8, HOLD. No Azure/F03/customer data or production changes.
+
+## A10b1 result and A10b2 follow-up (2026-12-19)
+
+[#1804](https://github.com/dahlinrobert-lgtm/Skog/pull/1804) merged; PR/main customer UI and source runs success. Owner report complete, 7/10 named file paths observed, 3 not observed (two assembly names). No network, external programs, signature/store access or provenance. [A10b2 bounded GAC census](SKOGSSIKT_F1R_A10B2_OS_VERIFIER_GAC_CENSUS_20261219.md) records exact seven pins and prepares read-only follow-up, not a trust determination. 17 synthetic report tests, 200 combined local tests pass. PowerShell not Windows-executed by assistant. F2 Google 0/3 GET and actual browser 0/8 HOLD; no installation, acquisition, Azure/F03/customer data or production changes.

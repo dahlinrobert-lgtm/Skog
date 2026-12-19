@@ -23,3 +23,7 @@ First review chosen trust basis and propose separately scoped read-only inventor
 ## Owner verifier route decision (2026-12-19)
 
 Owner selected investigation of pre-existing Windows built-in signature verification as separate trusted starting point. [A10b1 file census](SKOGSSIKT_F1R_A10B_EXISTING_OS_VERIFIER_CENSUS_20261219.md) staged, static PowerShell review only. No actual trust assumption accepted, no real signature call or acquisition. Await owner read-only observations, then review independent trust basis and egress/chain policy.
+
+## A10b1 result and A10b2 follow-up (2026-12-19)
+
+[#1804](https://github.com/dahlinrobert-lgtm/Skog/pull/1804) merged; PR/main customer UI and source runs success. Owner report complete, 7/10 named file paths observed, 3 not observed (two assembly names). No network, external programs, signature/store access or provenance. [A10b2 bounded GAC census](SKOGSSIKT_F1R_A10B2_OS_VERIFIER_GAC_CENSUS_20261219.md) records exact seven pins and prepares read-only follow-up, not a trust determination. 17 synthetic report tests, 200 combined local tests pass. PowerShell not Windows-executed by assistant. F2 Google 0/3 GET and actual browser 0/8 HOLD; no installation, acquisition, Azure/F03/customer data or production changes.
