@@ -18,6 +18,10 @@ För huvud-AI eller behörig utförare: använd GitHub-integrationen när tillg�
 
 För extern konsult: Robert godkänner specifika underlag/URL:er eller utdrag och ett exakt uppdrag i förväg. Länkarna ovan är en karta, inte en blanketttillåtelse att hämta eller överföra hela repot eller hela de omfattande dokumenten. Begränsa läsning till klarerat, aktuellt innehåll; be om saknade utdrag. Om main, åtkomst, klarering eller nödvändig evidens saknas: rapportera det och stoppa berört arbete utan att gissa. Inga automatiska hämtningar av länkade projektfiler enbart för att de nämns här.
 
+För huvud-AI och särskilt behörig projektutförare: kontrollera vid varje nytt uppdrag även [AI-granskningsinkorgen](docs/ai-reviews/README.md): öppna `[AI-REVIEW]`-issues, incoming-filer och relevanta gransknings-PR, samt eventuell konflikt. Redovisa partiell/omöjlig kontroll; vid blockerande oklarhet, avstäm med Robert. Ingen automatisk åtgärd eller bakgrundsbevakning.
+
+För externa AI-konsulter: leverera godkänd granskning med [granskningsmallen](docs/ai-reviews/REVIEW_TEMPLATE.md) märkt UTKAST. Returnera till Robert om skrivbehörighet saknas. Ingen publicering utan särskild klarering; inga privata/känsliga uppgifter. Länken till inkorgen ger ingen ny åtkomst eller rätt att skapa ärenden.
+
 ## 2. Välj rätt arbetsroll och mandat
 
 - [Arbetsfördelning med/utan GitHub-integration](docs/PROJECT_MANAGER_AI_TASK_ALLOCATION.md): välj rätt uppgift utifrån faktisk åtkomst, mandat och verifierbarhet; uppgiftsmatris och exempel.

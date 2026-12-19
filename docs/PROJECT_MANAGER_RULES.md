@@ -182,3 +182,7 @@ ChatGPT är utsedd huvud-AI/teknisk utvecklingspartner; Robert förblir projekt�
 ## 9. Kontinuitet när huvud-AI är otillgänglig
 
 ChatGPT förblir huvud-AI. Robert kan välja en tillfällig extern rådgivare för ett exakt godkänt uppdrag, även vid ChatGPT:s användnings-/kreditgräns. Följ [leverantörsoberoende startguide](PROJECT_MANAGER_AI_CONTINUITY.md), konsultpolicy och befintliga ägar-/PR-/säkerhetsgränser. En separat granskare kan kontrollera utkast utan ChatGPT; utebliven granskning ger inte verifierad status. Ingen behörighetsökning, automatisk delegation eller ny operativ integration följer av detta.
+
+## AI-granskningsinkorg (2026-12-19)
+
+[Gemensam granskningsinkorg](ai-reviews/README.md) använder `[AI-REVIEW]`-issues för mottagning och uppföljning av externa AI-utkast, valfria versionsstyrda bevisfiler, separat oberoende granskning och ägarbeslut. Vid varje nytt uppdrag kontrollerar huvud-AI och behörig utförare öppna intake-issues, incoming-filer och relevanta gransknings-PR; klassificera partiell/okänd läsning och stäm av blockerande konflikter. Ingen automatisk åtgärd, ny statusmotor, bakgrundsbevakning, extern delning eller behörighet. Endast publiceringsklarerat underlag, skydda känsliga uppgifter. Befintliga mandat, backlogg, konsultpolicy och PR-/evidensregler oförändrade.

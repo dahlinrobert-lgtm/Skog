@@ -91,6 +91,10 @@ Oberoende granskning (fylls i av granskaren, aldrig av upphovsmodellen):
 
 Exempel på syntetiskt pilotuppdrag: granska ett av Robert skapat fiktivt kodexempel om ofullständig snapshot. Föreslå två tester som visar att ofullständig körning inte får orsaka borttagning och att första baslinjen inte ger historiska larm. Ingen faktisk datakälla eller repoåtkomst behövs. Ingen verklig konsultation har genomförts.
 
+## Gemensam granskningsinkorg
+
+För oberoende kvalitetsgranskningar används [AI-granskningsinkorgen](ai-reviews/README.md) och [rapportmallen](ai-reviews/REVIEW_TEMPLATE.md) som tillägg till beställningsmallen. Extern AI returnerar UTKAST till Robert; publiceringsklarerad rapport registreras i ett `[AI-REVIEW]`-issue av Robert eller uttryckligt behörig utförare. Skrivning och publicering kräver separat beslut, även i publikt repo. Issue styr uppföljning och oberoende disposition; filmappar är valfria bevis. Ingen automatisk uppgift eller grant. Huvud-AI kontrollerar inkorgen vid nya uppdrag.
+
 ## Senare automatisk modellkontakt – separat utvecklingsspår
 
 Leverantörerna har dokumenterade API:er för text-/modellkontakt: [Claude API](https://platform.claude.com/docs/en/api/overview), [Gemini API](https://ai.google.dev/gemini-api/docs/get-started), [Mistral Chat Completions](https://docs.mistral.ai/inference/conversations/chat-completion). Direkt modellkontakt kräver separat vald integration/identitet/villkor/budget. ChatGPT-sessionens användningsgräns försvinner inte genom ett API; en oberoende reservklient måste kunna köras av Robert även utan ChatGPT. Ingen faktisk API-åtkomst, kostnad, kontostatus eller extern connector är verifierad.
