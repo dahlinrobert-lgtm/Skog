@@ -6,3 +6,4 @@ sentinel_reference_laser_service_metadata.py text eol=lf
 sentinel_reference_laser_http_status_probe_candidate.py text eol=lf
 sentinel_reference_laser_http_status_contract.py text eol=lf
 sentinel_reference_laser_http_status_gate_rehearsal.py text eol=lf
+sentinel_reference_laser_first_root_owner_candidate.py text eol=lf
