@@ -87,7 +87,10 @@ def provision(root, ledger_id):
     """Explicit fresh fixture directory only; never inferred from worker stores."""
     if sys.platform!="linux" or fcntl is None:
         raise ActivationRejected("Linux fixture required")
-    binding = _binding(ledger_id)
+    _provision(root,_binding(ledger_id))
+
+
+def _provision(root,binding):
     root = Path(root)
     root.mkdir(mode=0o700)
     path = root/"supervisor.sqlite"
@@ -113,10 +116,12 @@ class Snapshot:
 
 
 class SupervisorJournal:
+    _binding_for = staticmethod(_binding)
+
     def __init__(self, root, ledger_id):
         if sys.platform!="linux" or fcntl is None:
             raise ActivationRejected("Linux fixture required")
-        self.binding = _binding(ledger_id)
+        self.binding = self._binding_for(ledger_id)
         self.root = Path(root).absolute()
         if self.root.is_symlink() or not self.root.is_dir():
             raise ActivationRejected("existing fixture root required")
