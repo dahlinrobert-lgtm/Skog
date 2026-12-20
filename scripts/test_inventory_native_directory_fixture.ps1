@@ -142,11 +142,77 @@ Write-Host "PASS: 13 synthetic opt-in adapter cases, native observation parity, 
 # Cross-runtime replay of the actual synthetic adapter outputs only.
 function Read-SyntheticHandoff($projection, [string]$referenceUtc) {
     $payload = $projection | ConvertTo-Json -Depth 10 -Compress
-    # Windows PowerShell native stdin encoding is otherwise session-dependent.
-    $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-    $received = $payload | python (Join-Path $PSScriptRoot "inventory_status_handoff.py") $referenceUtc
-    if ($received -isnot [string]) { throw "Synthetic consumer expected one JSON line." }
-    if ($LASTEXITCODE -ne 0) { throw "Synthetic consumer failed." }
+    # Verify the serialized fixture has the intended exact top-level shape.
+    $decoded = $payload | ConvertFrom-Json
+    $keys = @($decoded.PSObject.Properties.Name | Sort-Object) -join ","
+    if ($keys -cne "datasets,file_read_authorized,max_age_hours,observed_at_utc,physical_residency_verified,reason,report_state,schema_version") {
+        throw "Synthetic producer JSON top-level fields mismatch."
+    }
+    if ($decoded.schema_version -cne "status-candidate-1" -or $decoded.report_state -cne "metadata_ready" -or
+        $decoded.reason -cne "fresh_complete_declared_scope" -or $decoded.max_age_hours -ne 36 -or @($decoded.datasets).Count -ne 3) {
+        throw "Synthetic producer JSON ready structure mismatch."
+    }
+    foreach ($row in $decoded.datasets) {
+        $rowKeys = @($row.PSObject.Properties.Name | Sort-Object) -join ","
+        if ($rowKeys -cne "candidate_count,dataset_alias,file_read_authorized,physical_residency_verified,reason,scope_covered,status") {
+            throw "Synthetic producer JSON row fields mismatch."
+        }
+        if ($row.candidate_count -ne 1 -or $row.scope_covered -isnot [bool] -or -not $row.scope_covered -or
+            $row.file_read_authorized -isnot [bool] -or $row.file_read_authorized -or
+            $row.physical_residency_verified -isnot [bool] -or $row.physical_residency_verified) {
+            throw "Synthetic producer JSON row semantics mismatch."
+        }
+    }
+    # Avoid Windows PowerShell's native text pipeline completely. Feed the
+    # actual serialized projection as exact UTF-8 bytes over the child pipe.
+    # This is CI fixture transport only, not a production runner.
+    if ($referenceUtc -cnotmatch '\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?Z\z') {
+        throw "Synthetic reference time format mismatch."
+    }
+    $encoding = [System.Text.UTF8Encoding]::new($false, $true)
+    $bytes = $encoding.GetBytes($payload)
+    if ($bytes.Length -lt 1 -or $bytes.Length -gt 8192) { throw "Synthetic producer byte budget mismatch." }
+    $script = Join-Path $PSScriptRoot "inventory_status_handoff.py"
+    if ($script.Contains('"')) { throw "Unexpected fixture script path." }
+    $start = [System.Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    $start.Arguments = '"' + $script + '" ' + $referenceUtc
+    $start.UseShellExecute = $false
+    $start.RedirectStandardInput = $true
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    $start.StandardOutputEncoding = $encoding
+    $start.StandardErrorEncoding = $encoding
+    $process = [System.Diagnostics.Process]::new()
+    $process.StartInfo = $start
+    $started = $false
+    try {
+        $started = $process.Start()
+        if (-not $started) { throw "Synthetic consumer failed to start." }
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        $pipe = $process.StandardInput.BaseStream
+        try {
+            $pipe.Write($bytes, 0, $bytes.Length)
+            $pipe.Flush()
+        } finally {
+            # Close the raw stream, not the text writer (no encoding/preamble).
+            $pipe.Close()
+        }
+        if (-not $process.WaitForExit(10000)) {
+            $process.Kill()
+            throw "Synthetic consumer exceeded fixture wait budget."
+        }
+        if ($process.ExitCode -ne 0 -or -not $stdout.Wait(1000) -or -not $stderr.Wait(1000) -or
+            $stderr.Result.Length -ne 0) { throw "Synthetic consumer failed." }
+        $received = $stdout.Result.TrimEnd([char[]]@([char]13,[char]10))
+        if ($received.Length -lt 1 -or $received.Length -gt 8192 -or $received -match '[\r\n]') {
+            throw "Synthetic consumer expected one bounded JSON line."
+        }
+    } finally {
+        if ($started -and -not $process.HasExited) { $process.Kill() }
+        $process.Dispose()
+    }
     $view = $received | ConvertFrom-Json
     if ($view.schema_version -cne "inventory-handoff-candidate-1" -or $view.pilot_authorized -isnot [bool] -or $view.pilot_authorized) {
         throw "Unexpected consumer schema or authorization."
