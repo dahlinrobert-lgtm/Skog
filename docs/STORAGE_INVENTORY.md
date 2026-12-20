@@ -684,3 +684,8 @@ Denna komplettering är en read-only inventering av dokumenterade skydd och åte
 **Första prioriterade test:** återanvänd det befintliga read-only workflowet `.github/workflows/police-events-azure-restore.yml`. Det kontrollerar manifest, blobmetadata, komprimerad och rå SHA-256, byteantal och poster innan återställd JSONL-artifact publiceras. Workflowet kan startas manuellt eller körs kvartalsvis. Ingen dispatch har gjorts i denna inventering.
 
 **Skyddsregel:** inga befintliga original, snapshots, Git-historik, blobbar eller backupkopior får gallras eller skrivas över som del av PM-031. Partiella/failed inventeringar får inte tolkas som saknade data.
+
+
+## 2026-12-20 – PROPERTY-HARVEST-HISTORY-REBASELINE (ändringslogg)
+
+GitHub: befintliga `scripts/property_snapshot_match.py`, `tests/test_property_snapshot_match.py`, `.github/workflows/lantmateriet-gpkg-tests.yml`, `scripts/ci_gpkg_checkout.py` och `tests/test_ci_gpkg_checkout.py` uppdaterade endast för offline-fixture-proposal, pair-verifiering och testprofil. Se [handoff-plan](PROPERTY_HARVEST_SEARCH_RESUME_20261219.md). Testet skapar en tillfällig SQLite-fil i unik TemporaryDirectory och återläser två gamla syntetiska checkpoints samt eventuellt atomärt committat transition/genesis-par; testfilen städas av testets kontext, inga beständiga fixturefiler eller nya lagringsplatser registreras. Ingen verklig fastighetsdata, Azure, kostnad, retention-/behörighetsändring, schema eller produktionslagring. HOLD kvar.

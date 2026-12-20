@@ -744,3 +744,88 @@ def rehearse_fixture_snapshot_history(*, bundle, history, expected_head_sha256,
     return {**base, "status": "silent_baseline" if previous is None else "fixture_refresh",
             "checkpoint": raw, "checkpoint_sha256": _checkpoint_digest(raw),
             "source_counts": counts}
+
+
+def rehearse_fixture_history_rebaseline(*, predecessor, candidate, history,
+                                         expected_head_sha256, expected_active_pins,
+                                         observed_before_pins, observed_after_pins,
+                                         candidate_predecessor_pins, expected_reference,
+                                         own_scope, adjacent_scope, as_of,
+                                         max_age_by_source, max_layer_skew):
+    """Propose a silent, explicitly linked generation boundary; no writes.
+
+    Existing history must replay to the exact qualified predecessor (not an
+    uncommitted refresh). Reuses the existing rotation model and new genesis
+    gate. The digest receipt binds bytes, not real approval or activation.
+    """
+    base = {"synthetic_only": True, "decision": "HOLD", "live_authorized": False,
+            "customer_publication": False, "absence_verified": False,
+            "coverage_verified": False, "events_emitted": 0,
+            "comparison_eligible": False, "source_counts": {},
+            "transition": None, "transition_sha256": None,
+            "checkpoint": None, "checkpoint_sha256": None}
+    def blocked(reason):
+        return {**base, "status": "blocked", "reason": reason}
+    old, new = _capture_generation(predecessor), _capture_generation(candidate)
+    if (old is None or new is None or type(history) is not tuple or not history
+            or not _checkpoint_hex(expected_head_sha256, 64)
+            or type(max_age_by_source) is not dict):
+        return blocked("missing_committed_predecessor_history")
+    policy = dict(expected_reference=expected_reference, own_scope=own_scope,
+                  adjacent_scope=adjacent_scope, as_of=as_of,
+                  max_age_by_source=max_age_by_source.copy(), max_layer_skew=max_layer_skew)
+    previous = rehearse_fixture_snapshot_history(
+        bundle=old, history=history, expected_head_sha256=expected_head_sha256, **policy)
+    if previous["status"] != "unchanged":
+        return blocked("predecessor_history_not_exact")
+    switch = rehearse_fixture_generation_switch(
+        predecessor=old, candidate=new, expected_active_pins=expected_active_pins,
+        observed_before_pins=observed_before_pins, observed_after_pins=observed_after_pins,
+        candidate_predecessor_pins=candidate_predecessor_pins, **policy)
+    if not switch["fixture_switch_eligible"] or not switch["rebaseline_required"]:
+        return blocked("generation_switch_unqualified")
+    genesis = rehearse_fixture_snapshot_history(
+        bundle=new, history=(), expected_head_sha256=None, **policy)
+    if genesis["status"] != "silent_baseline":
+        return blocked("candidate_genesis_unqualified")
+    transition = _checkpoint_bytes(dict(
+        schema=1, kind="synthetic_generation_rebaseline", reference=expected_reference,
+        own_scope=own_scope, adjacent_scope=adjacent_scope,
+        predecessor_generation=old.generation, predecessor_head_sha256=expected_head_sha256,
+        predecessor_entries=len(history), candidate_generation=new.generation,
+        candidate_genesis_sha256=genesis["checkpoint_sha256"]))
+    return {**base, "status": "silent_rebaseline_proposed",
+            "transition": transition, "transition_sha256": _checkpoint_digest(transition),
+            "checkpoint": genesis["checkpoint"], "checkpoint_sha256": genesis["checkpoint_sha256"]}
+
+
+def verify_fixture_history_rebaseline(*, observed_transition, observed_checkpoint,
+                                       expected_transition_sha256, **proposal_inputs):
+    """Verify a locally observed pair against independently expected intent.
+
+    Recompute the exact proposal, including prior-chain replay. Empty pair
+    means not observed (HOLD), never permission to reset or retry. A partial,
+    corrupt or wrong pair is unknown. A verified pair is not a storage
+    transaction receipt, trusted current pointer, or durable retention proof.
+    No baseline is installed and no checkpoint or event is emitted here.
+    """
+    base = {"synthetic_only": True, "decision": "HOLD", "live_authorized": False,
+            "customer_publication": False, "absence_verified": False,
+            "coverage_verified": False, "events_emitted": 0,
+            "comparison_eligible": False, "source_counts": {},
+            "checkpoint": None, "transition": None, "pair_verified": False}
+    if not _checkpoint_hex(expected_transition_sha256, 64):
+        return {**base, "status": "blocked", "reason": "missing_independent_transition_pin"}
+    proposal = rehearse_fixture_history_rebaseline(**proposal_inputs)
+    if (proposal["status"] != "silent_rebaseline_proposed"
+            or proposal["transition_sha256"] != expected_transition_sha256):
+        return {**base, "status": "blocked", "reason": "transition_intent_unqualified"}
+    if observed_transition is None and observed_checkpoint is None:
+        return {**base, "status": "pair_not_observed", "reason": "no_automatic_retry"}
+    if (type(observed_transition) is not bytes or type(observed_checkpoint) is not bytes
+            or observed_transition != proposal["transition"]
+            or observed_checkpoint != proposal["checkpoint"]):
+        return {**base, "status": "blocked", "reason": "transition_or_genesis_mismatch"}
+    return {**base, "status": "fixture_rebaseline_pair_verified", "pair_verified": True,
+            "verified_transition_sha256": expected_transition_sha256,
+            "verified_checkpoint_sha256": proposal["checkpoint_sha256"]}
