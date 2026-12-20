@@ -176,3 +176,7 @@ Kvar att testa:
 Kundklienten håller reda på ID:t för det bevakningsområde som visas i Leaflet-lagret. När borttagningen i Supabase lyckas tas just det områdets lager bort om det är det som visas på kartan. Om ett annat område visas lämnas kartlagret orört. Kartans statusrad bekräftar att kartan har uppdaterats. Om databasborttagningen misslyckas behålls kartan; om listuppdateringen därefter misslyckas anges separat att posten redan har tagits bort.
 
 Detta är en klientbaserad UX-uppdatering och ändrar inte RLS, databasmodell eller käll-/kundvisningsrättigheter. Regressionstest kontrollerar att både källsidan och publicerad Pages-sida innehåller borttagningskopplingen. Liveverifiering efter Pages-publicering återstår.
+
+## 2026-12-20 – Nästa avgränsade Auth-grind (HOLD)
+
+Se [separat testmiljöplan](SKOGSSIKT_V1_AUTH_TEST_ENVIRONMENT_PLAN_2026-12-20.md). Tidigare testprojekt och liveprov är historiska; ingen ny kontakt eller projektändring. Exakt katalog-only kontroll kräver separat ägargodkännande, verkliga Auth/feed-prov i första hand i ny disponibel lokal stack. Ingen återanvändning av befintliga testkundidentiteter eller rådata utan eget beslut.
