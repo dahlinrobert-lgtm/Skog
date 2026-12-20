@@ -1,10 +1,5 @@
 name: Sentinel Windows command benchmark (experimental)
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/sentinel-windows-benchmark.yml'
-      - 'scripts/ci_sentinel_windows_benchmark.py'
-      - 'tests/test_ci_sentinel_windows_benchmark.py'
   workflow_dispatch:
 permissions:
   contents: read
