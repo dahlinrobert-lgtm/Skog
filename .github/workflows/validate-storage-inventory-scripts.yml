@@ -7,6 +7,7 @@ on:
       - "scripts/inventory-local-storage-residency-candidate.ps1"
       - "scripts/test_inventory_local_storage_residency.ps1"
       - "scripts/inventory-local-storage-status-candidate.ps1"
+      - "scripts/inventory-local-storage-adapter-candidate.ps1"
       - "scripts/test_inventory_local_storage_status.ps1"
       - "scripts/inventory-native-directory-fixture.cs"
       - "scripts/test_inventory_native_directory_fixture.ps1"
@@ -19,6 +20,7 @@ on:
       - "scripts/inventory-local-storage-residency-candidate.ps1"
       - "scripts/test_inventory_local_storage_residency.ps1"
       - "scripts/inventory-local-storage-status-candidate.ps1"
+      - "scripts/inventory-local-storage-adapter-candidate.ps1"
       - "scripts/test_inventory_local_storage_status.ps1"
       - "scripts/inventory-native-directory-fixture.cs"
       - "scripts/test_inventory_native_directory_fixture.ps1"
@@ -43,6 +45,7 @@ jobs:
             "scripts/inventory-local-storage-residency-candidate.ps1",
             "scripts/test_inventory_local_storage_residency.ps1",
             "scripts/inventory-local-storage-status-candidate.ps1",
+            "scripts/inventory-local-storage-adapter-candidate.ps1",
             "scripts/test_inventory_local_storage_status.ps1",
             "scripts/test_inventory_native_directory_fixture.ps1",
             "scripts/test_inventory_local_storage.ps1",
@@ -78,6 +81,7 @@ jobs:
             "scripts/inventory-local-storage-residency-candidate.ps1",
             "scripts/test_inventory_local_storage_residency.ps1",
             "scripts/inventory-local-storage-status-candidate.ps1",
+            "scripts/inventory-local-storage-adapter-candidate.ps1",
             "scripts/test_inventory_local_storage_status.ps1",
             "scripts/test_inventory_native_directory_fixture.ps1",
             "scripts/install-local-storage-inventory-task.ps1"
