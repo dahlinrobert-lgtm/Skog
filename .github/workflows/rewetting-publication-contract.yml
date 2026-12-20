@@ -87,19 +87,46 @@ on:
       - ".github/workflows/rewetting-pilot-plan-only.yml"
       - "scripts/collect_skogsstyrelsen_rewetting.py"
       - ".github/workflows/rewetting-publication-contract.yml"
+      - "scripts/ci_customer_ui_checkout.py"
   workflow_dispatch:
+    inputs:
+      checkout_mode:
+        description: Offline checkout route (full is the rollback route)
+        type: choice
+        options:
+          - full
+          - sparse
+        default: full
+        required: true
 permissions:
   contents: read
 jobs:
   synthetic-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      REWETTING_CHECKOUT_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.checkout_mode || 'sparse' }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Full checkout (offline rollback)
+        if: env.REWETTING_CHECKOUT_MODE == 'full'
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Sparse checkout (offline only)
+        if: env.REWETTING_CHECKOUT_MODE == 'sparse'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Verify exact revision and checkout coverage
+        run: |
+          git diff --quiet HEAD --
+          python -m scripts.ci_customer_ui_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/rewetting-checkout-guard.json" verify-checkout --mode "$REWETTING_CHECKOUT_MODE"
       - name: Validate approval request, single-use rehearsal, paired artifact review and local Git CAS
         run: python -m unittest discover -s tests -p 'test_rewetting_*.py' -v
