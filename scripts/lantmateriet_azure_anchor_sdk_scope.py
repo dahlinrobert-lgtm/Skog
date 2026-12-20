@@ -51,14 +51,17 @@ def provision_scope(parent,*,service_id,witness_id,writer_key,fence_key,service_
     cfg=dict(service_id=service_id,witness_id=witness_id,writer_key=writer_key,
              fence_key=fence_key,service_key=service_key,clock=clock)
     scope,ledger,anchor=_identity(service_id,witness_id,writer_key,fence_key,service_key)
-    paths=_layout(parent,scope)
+    _provision_layout(_layout(parent,scope),ledger,anchor,cfg)
+
+
+def _provision_layout(paths,ledger,anchor,cfg):
     try:
         # Atomic exclusive reservation. Partial provisioning is never repaired.
         paths[0].mkdir(mode=0o700)
     except FileExistsError as exc:
         raise ActivationRejected("scope already provisioned or incomplete; HOLD") from exc
-    provision_provider(paths[1],paths[2],service_id=service_id,witness_id=witness_id,
-                       writer_key=writer_key,fence_key=fence_key,service_key=_own(service_key))
+    provision_provider(paths[1],paths[2],service_id=cfg["service_id"],witness_id=cfg["witness_id"],
+                       writer_key=cfg["writer_key"],fence_key=cfg["fence_key"],service_key=_own(cfg["service_key"]))
     provider=_provider(paths,**cfg)
     provision_journal(paths[3],ledger,paths[4],anchor,provider)
 
