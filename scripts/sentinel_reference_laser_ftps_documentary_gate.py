@@ -332,3 +332,112 @@ def rehearse_windows_bootstrap(review, evidence, candidate, policy, observation)
                    for stage, expected in zip(stages, FIXTURE_WINDOWS_STAGES))):
         return _windows_bootstrap_report("synthetic_windows_stage_order_rejected", True)
     return _windows_bootstrap_report("synthetic_windows_bootstrap_complete", True, True)
+
+
+# A logical-store observation plan is not a chain-policy result. Windows can
+# aggregate physical siblings into each logical view, with overlap. This
+# deliberately excludes Trust/CTL, CRL, MY, keys and physical-store discovery.
+# No Windows binding, subprocess, environment read or certificate input.
+FIXTURE_WINDOWS_CENSUS_STORES = tuple(
+    (location, store)
+    for location in ("CURRENT_USER", "LOCAL_MACHINE")
+    for store in ("ROOT", "CA", "Disallowed")
+)
+FIXTURE_WINDOWS_CENSUS_MAX_CERTS = 4096
+FIXTURE_WINDOWS_CENSUS_ROW_MAX_MS = 1000
+FIXTURE_WINDOWS_CENSUS_MAX_MS = 6000
+FIXTURE_WINDOWS_CENSUS_PLAN = MappingProxyType({
+    "synthetic_only": True,
+    "provider": "CERT_STORE_PROV_SYSTEM_W",
+    "open_existing": True,
+    "read_only": True,
+    "enumeration": "CertEnumCertificatesInStore",
+    "terminal": "CRYPT_E_NOT_FOUND",
+    "close": "CERT_CLOSE_STORE_CHECK_FLAG",
+    "max_certificates_per_store": FIXTURE_WINDOWS_CENSUS_MAX_CERTS,
+    "max_row_ms": FIXTURE_WINDOWS_CENSUS_ROW_MAX_MS,
+    "max_total_ms": FIXTURE_WINDOWS_CENSUS_MAX_MS,
+    "attempts_per_store": 1,
+    "network_isolation_required": True,
+    "external_deadline_required": True,
+    "chain_build": False,
+    "automatic_root_acquisition": False,
+    "private_key_access": False,
+    "certificate_export": False,
+    "store_modification": False,
+})
+
+
+def _windows_census_report(reason, consistent=False):
+    return {
+        **_windows_bootstrap_report(reason),
+        "synthetic_windows_census_consistent": consistent,
+        "actual_census_executed": False,
+        "actual_physical_store_provenance_verified": False,
+        "actual_chain_distrust_verified": False,
+        "actual_revocation_verified": False,
+        "actual_network_isolation_verified": False,
+        "actual_store_handles_verified": False,
+        "census_authorized": False,
+    }
+
+
+def windows_census_status():
+    """Always HOLD: logical-store inventory is not authorized by this model."""
+    return _windows_census_report("provider_windows_census_held")
+
+
+def rehearse_windows_census(plan, observation):
+    """Validate bounded fictional store traversal/cleanup; never run it.
+
+    These synthetic counters cannot establish API execution, absence of
+    network activity, store contents, provenance, or native chain trust.
+    Unknown or missing observations fail closed, including an empty store
+    distinguished from an enumeration failure. No counts leave this model.
+    """
+    if not _exact(plan, FIXTURE_WINDOWS_CENSUS_PLAN):
+        return _windows_census_report("synthetic_census_plan_rejected")
+    if (type(observation) is not dict or set(observation) != {
+            "synthetic_only", "rows", "supervisor"}
+            or observation["synthetic_only"] is not True):
+        return _windows_census_report("synthetic_census_shape_rejected")
+    rows = observation["rows"]
+    if type(rows) is not list or len(rows) != len(FIXTURE_WINDOWS_CENSUS_STORES):
+        return _windows_census_report("synthetic_census_scope_rejected")
+    previous_end = 0
+    for row, (location, store) in zip(rows, FIXTURE_WINDOWS_CENSUS_STORES):
+        if type(row) is not dict or set(row) != {
+                "location", "store", "opened_existing_read_only", "open_calls",
+                "certificates_seen", "enumeration_calls", "contexts_consumed",
+                "terminal", "close_calls", "close_check_passed",
+                "start_ms", "end_ms"}:
+            return _windows_census_report("synthetic_census_row_shape_rejected")
+        count, start, end = row["certificates_seen"], row["start_ms"], row["end_ms"]
+        if not (type(count) is int and 0 <= count <= FIXTURE_WINDOWS_CENSUS_MAX_CERTS
+                and _time_ms(start, FIXTURE_WINDOWS_CENSUS_MAX_MS)
+                and _time_ms(end, FIXTURE_WINDOWS_CENSUS_MAX_MS)
+                and previous_end <= start <= end
+                and end - start <= FIXTURE_WINDOWS_CENSUS_ROW_MAX_MS):
+            return _windows_census_report("synthetic_census_budget_rejected")
+        if not _exact(row, {
+                "location": location, "store": store,
+                "opened_existing_read_only": True, "open_calls": 1,
+                "certificates_seen": count, "enumeration_calls": count + 1,
+                "contexts_consumed": count, "terminal": "CRYPT_E_NOT_FOUND",
+                "close_calls": 1, "close_check_passed": True,
+                "start_ms": start, "end_ms": end}):
+            return _windows_census_report("synthetic_census_row_rejected")
+        previous_end = end
+    supervisor = observation["supervisor"]
+    if type(supervisor) is not dict or "elapsed_ms" not in supervisor:
+        return _windows_census_report("synthetic_census_supervisor_rejected")
+    elapsed = supervisor["elapsed_ms"]
+    if not _time_ms(elapsed, FIXTURE_WINDOWS_CENSUS_MAX_MS) or elapsed < previous_end:
+        return _windows_census_report("synthetic_census_budget_rejected")
+    if not _exact(supervisor, {
+            "external_deadline_armed": True, "worker_exit_confirmed": True,
+            "worker_handle_released": True, "network_isolation_confirmed": True,
+            "elapsed_ms": elapsed, "network_requests": 0, "store_writes": 0,
+            "certificate_exports": 0, "chain_calls": 0}):
+        return _windows_census_report("synthetic_census_supervisor_rejected")
+    return _windows_census_report("synthetic_windows_census_complete", True)
