@@ -1,5 +1,18 @@
 {
   "as_of": "2026-12-20T17:00:00Z",
-  "records": [],
-  "version": 0
+  "records": [
+    {
+      "actor": "synthetic-b",
+      "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expires_at": "2026-12-20T17:30:00Z",
+      "id": "lease-b",
+      "issued_at": "2026-12-20T17:00:00Z",
+      "paths": [
+        "synthetic/file.txt"
+      ],
+      "status": "held",
+      "task": "ci-rehearsal"
+    }
+  ],
+  "version": 1
 }
