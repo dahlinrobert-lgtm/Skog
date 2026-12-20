@@ -234,6 +234,9 @@ class SdkJournal(WitnessedSupervisorJournal):
                 "observation_sha256":_hash(evidence),"state":"READBACK_VERIFIED_KEEP_HOLD",
                 "hold":True,"release":False}
 
+    def _request_bytes(self,a):
+        return _decode(a["request"],2048)
+
     def _scan(self,db):
         rows=db.execute("SELECT seq,CASE WHEN length(payload)<=? THEN payload END "
                         "FROM event ORDER BY seq LIMIT 3",(MAX_RECORD,)).fetchall()
@@ -244,7 +247,7 @@ class SdkJournal(WitnessedSupervisorJournal):
         raw=rows[0][1]
         a=_unseal(raw)
         try:
-            request=_decode(a["request"],2048)
+            request=self._request_bytes(a)
             if _canonical(a)!=_canonical(self._admission(request)):
                 raise ActivationRejected("admission mismatch")
             if len(rows)==1:
@@ -258,11 +261,24 @@ class SdkJournal(WitnessedSupervisorJournal):
         except (KeyError,TypeError,ValueError) as exc:
             raise ActivationRejected("invalid SDK journal") from exc
 
+    def _perform(self,request,session,admission_raw,*,before_control=None):
+        prev,intent,control=self._plan(request)
+        session.verify(prev)
+        ri=session.put(intent)
+        session.verify(_pin(ri,intent))
+        if before_control is not None:
+            before_control()
+        rc=session.put(control)
+        session.verify(_pin(rc,control))
+        evidence=WriteSpec(OUTCOME,self._evidence(request,ri,rc))
+        ro=session.put(evidence)
+        session.verify(_pin(ro,evidence))
+        return self._outcome(admission_raw,request,ri,rc,ro)
+
     def run(self,request,session):
         if type(session) is not SdkFixtureSession:
             raise ActivationRejected("exact SDK fixture session required")
         admission=self._admission(request)
-        prev,intent,control=self._plan(request)
         with self.lock:
             with self._transaction() as db:
                 self._verify(db)
@@ -271,15 +287,7 @@ class SdkJournal(WitnessedSupervisorJournal):
                 self._append(db,1,admission)
             # No SDK action, even read, before paired admission is committed.
             admission_raw=_seal(admission)
-            session.verify(prev)
-            ri=session.put(intent)
-            session.verify(_pin(ri,intent))
-            rc=session.put(control)
-            session.verify(_pin(rc,control))
-            evidence=WriteSpec(OUTCOME,self._evidence(request,ri,rc))
-            ro=session.put(evidence)
-            session.verify(_pin(ro,evidence))
-            outcome=self._outcome(admission_raw,request,ri,rc,ro)
+            outcome=self._perform(request,session,admission_raw)
             with self._transaction() as db:
                 self._verify(db)
                 snapshot,stored=self._scan(db)

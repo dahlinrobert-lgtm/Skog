@@ -15,11 +15,13 @@ import ssl
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from scripts import sentinel_reference_laser_ftps_supervisor_rehearsal as supervisor
 import test_sentinel_reference_laser_ftps_loopback_rehearsal as loop
 from test_sentinel_reference_laser_ftps_native_tls_rehearsal import PKI
+
+REFUSAL_PROBE_SECONDS = 3.0
 
 SCENARIOS = frozenset({"complete", "transfer_failed", "epsv_wrong_port",
                        "no_reuse", "hang_control", "hang_data",
@@ -117,7 +119,7 @@ def _worker(path, scenario, version, buffer, length, marker, ports):
             os._exit(7)
 
 
-def _listeners_refuse(ports):
+def _listeners_refuse(ports, observations=None):
     """One bounded TCP-only probe per recorded ephemeral local listener.
     No DNS or bytes sent. Refusal is observation, not proof of every handle.
     A port unexpectedly reused by another process also fails conservatively.
@@ -126,14 +128,24 @@ def _listeners_refuse(ports):
         return False
     if any(type(p) is not int or not 1024 <= p <= 65535 for p in ports):
         return False
-    refused = {errno.ECONNREFUSED, getattr(errno, "WSAECONNREFUSED", 10061)}
+    refused = {errno.ECONNREFUSED, 10061}
     for port in ports:
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-                sock.settimeout(0.3)
-                if sock.connect_ex((loop.HOST, port)) not in refused:
-                    return False
-        except OSError:
+                # A short polling timeout can precede Winsock's explicit
+                # refusal. Allow one bounded wait, never retry or reinterpret
+                # timeout / would-block as proof of a closed listener.
+                sock.settimeout(REFUSAL_PROBE_SECONDS)
+                code = sock.connect_ex((loop.HOST, port))
+            status = "refused" if code in refused else "not_refused"
+        except OSError as exc:
+            code = getattr(exc, "winerror", None)
+            if code is None:
+                code = exc.errno
+            status = "socket_error"
+        if observations is not None:
+            observations.append({"status": status, "code": code})
+        if status != "refused":
             return False
     return True
 
@@ -144,7 +156,8 @@ def _supervised_fixture(pki, scenario, version, seconds):
               "receipt_accepted": False, "worker_started": False,
               "worker_exited": False, "handle_released": False,
               "timed_out": False, "tls_marker": 0, "listener_count": 0,
-              "listeners_refused": False, "actual_provider_requests": 0,
+              "listeners_refused": False, "listener_probe_outcomes": [],
+              "actual_provider_requests": 0,
               "live_execution_authorized": False}
     if (type(scenario) is not str or scenario not in SCENARIOS
             or version not in (ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_3)
@@ -199,7 +212,8 @@ def _supervised_fixture(pki, scenario, version, seconds):
                     process.close()
                     report["handle_released"] = True
                 if report["worker_exited"] and report["handle_released"]:
-                    report["listeners_refused"] = _listeners_refuse(seen)
+                    report["listeners_refused"] = _listeners_refuse(
+                        seen, report["listener_probe_outcomes"])
             except Exception:
                 candidate = False
                 report["reason"] = "fixture_cleanup_unverified"
@@ -237,6 +251,8 @@ class SupervisedLoopbackTests(unittest.TestCase):
         self.assertTrue(result["worker_exited"], result)
         self.assertTrue(result["handle_released"], result)
         self.assertTrue(result["listeners_refused"], result)
+        self.assertEqual(len(result["listener_probe_outcomes"]), result["listener_count"])
+        self.assertTrue(all(x["status"] == "refused" for x in result["listener_probe_outcomes"]), result)
         self.assertEqual({p.pid for p in mp.active_children()}, before)
         self.assertFalse(result["live_execution_authorized"])
         self.assertEqual(result["actual_provider_requests"], 0)
@@ -327,3 +343,39 @@ class SupervisedLoopbackTests(unittest.TestCase):
         self.assertTrue(result["worker_exited"])
         self.assertFalse(result["receipt_accepted"])
         self.assertIsNone(result["synthetic_census"])
+
+
+    def test_explicit_refusal_codes(self):
+        for code in (errno.ECONNREFUSED, 10061):
+            with self.subTest(code=code):
+                sock = MagicMock()
+                sock.__enter__.return_value = sock
+                sock.connect_ex.return_value = code
+                observed = []
+                with patch.object(socket, "socket", return_value=sock):
+                    self.assertTrue(_listeners_refuse([2345], observed))
+                sock.settimeout.assert_called_once_with(3.0)
+                sock.connect_ex.assert_called_once_with((loop.HOST, 2345))
+                self.assertEqual(observed, [{"status": "refused", "code": code}])
+
+    def test_timeout_and_other_codes_are_not_refusal(self):
+        for code in (0, errno.ETIMEDOUT, errno.EWOULDBLOCK, 10060, 10035, 10013):
+            with self.subTest(code=code):
+                sock = MagicMock()
+                sock.__enter__.return_value = sock
+                sock.connect_ex.return_value = code
+                observed = []
+                with patch.object(socket, "socket", return_value=sock):
+                    self.assertFalse(_listeners_refuse([2345, 2346], observed))
+                sock.connect_ex.assert_called_once_with((loop.HOST, 2345))
+                self.assertEqual(observed, [{"status": "not_refused", "code": code}])
+
+    def test_probe_exception_is_not_refusal(self):
+        sock = MagicMock()
+        sock.__enter__.return_value = sock
+        sock.connect_ex.side_effect = TimeoutError("private text")
+        observed = []
+        with patch.object(socket, "socket", return_value=sock):
+            self.assertFalse(_listeners_refuse([2345], observed))
+        self.assertEqual(observed, [{"status": "socket_error", "code": None}])
+        sock.connect_ex.assert_called_once()
