@@ -148,14 +148,16 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             self.assertEqual(previous[2][:4], baseline[2][:4])
             self.assertEqual(previous[2][4].split()[3:-1] + ["tests.test_lantmateriet_azure_anchor_census_tls"],
                              baseline[2][4].split()[3:-1])
-            candidate = (ROOT / c.WORKFLOW).read_bytes()
+            candidate = (ROOT / "tests/fixtures/gpkg_checkout_custody_workflow.yml").read_bytes()
             challenge_commands = baseline[2][:4] + [baseline[2][4].removesuffix(" -v") +
                 " tests.test_lantmateriet_azure_anchor_census_owner -v"]
             retained_commands = challenge_commands[:4] + [challenge_commands[4].removesuffix(" -v") +
                 " tests.test_lantmateriet_azure_anchor_census_retained -v"]
             current_commands = retained_commands[:4] + [retained_commands[4].removesuffix(" -v") +
                 " tests.test_lantmateriet_azure_anchor_census_custody -v"]
-            self.assertEqual(c.profile(ROOT), (c.WORKFLOW_SHA256, (10, 1, 1007), current_commands))
+            self.assertEqual(c.profile(ROOT), (c.ROUTE_WORKFLOW_SHA256, (10, 1, 1007), current_commands))
+            dest.write_bytes(candidate)
+            self.assertEqual(c.profile(root), (c.WORKFLOW_SHA256, (10, 1, 1007), current_commands))
             dest.write_bytes(candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
             self.assertEqual(c.profile(root), (c.FALLBACK_SHA256, (10, 1, 1007), current_commands))
             prior_retained_candidate = candidate.replace(
