@@ -6,6 +6,7 @@ The two phases require separate future owner decisions, never one combined run.
 """
 from dataclasses import dataclass
 from hashlib import sha256
+import re
 
 from scripts.lantmateriet_azure_anchor_census_plan import (
     Scope, Rejected, _canonical, plan_digest, reduce_observations, MAX_REQUESTS,
@@ -91,3 +92,87 @@ def review_pair(pair, expected_pair_digest, workload_observations, custody_obser
             "fresh_head_custody_verified":False,"independent_restore_domain_verified":False,
             "person_independence_verified":False,"owner_authorized":False,"live_dispatch":False,
             "release":False,"decision":"HOLD"}
+
+
+@dataclass(frozen=True)
+class WorkloadDraft:
+    """One existing workload scope when no independent custody candidate exists.
+
+    The revision is a private review pin, not measured code or an attestation.
+    This contract never supplies a scope for the absent second domain.
+    """
+    workload: Scope
+    reviewed_revision: str
+
+    def __post_init__(self):
+        if (type(self.workload) is not Scope
+                or type(self.reviewed_revision) is not str
+                or re.fullmatch(r"[0-9a-f]{40}", self.reviewed_revision) is None):
+            raise Rejected("exact workload scope and review revision required")
+
+
+def workload_digest(draft):
+    """Separate, private draft binding; never an approval or pair digest."""
+    if type(draft) is not WorkloadDraft:
+        raise Rejected("exact workload-only draft required")
+    return sha256(_canonical({
+        "schema":"property-workload-only-draft-v1",
+        "workload":plan_digest(draft.workload),
+        "reviewed_revision":draft.reviewed_revision,
+        "max_requests":MAX_REQUESTS,
+        "custody_candidate_available":False,
+        "live_authorized":False,
+    })).hexdigest()
+
+
+def review_workload_only(draft, expected_workload_digest, observations=()):
+    """Offline phase-A review using the same ordered reducer, never dispatch.
+
+    Observations are synthetic/unverified; the caller must keep the expected
+    draft pin outside the reviewed artifact. No input can close F03, promote
+    a fixture to authorized evidence, or represent a second storage domain.
+    """
+    if (type(expected_workload_digest) is not str
+            or workload_digest(draft) != expected_workload_digest):
+        raise Rejected("private workload review binding mismatch")
+    report=reduce_observations(draft.workload,observations)
+    flags=_review_flags(report)
+    rows={r["operation"]:r["metadata"] for r in report["rows"]
+          if r["status"]=="observed_unverified"}
+    service=rows.get("blob_service",{})
+    lifecycle=rows.get("lifecycle",{})
+    # Presence of a delete action is an observation, not an assessment of
+    # applicability, effective retention or current version safety.
+    deletes=lifecycle.get("delete_action_rules")
+    delete_observed=(True if type(deletes) is int and deletes>0 else
+        False if deletes==0 and lifecycle.get("unknown_action_rules")==0 else None)
+    flags["versioning_enabled"]=service.get("versioning_enabled")
+    status=("adverse_workload_metadata" if False in flags.values()
+            else "incomplete_or_unknown" if report["coverage"]!="all_responses_observed_unverified"
+            or None in flags.values() or delete_observed is None
+            else "metadata_review_required")
+    return {
+        "schema":"property_workload_only_review_v1",
+        "workload":report,
+        "workload_metadata":flags,
+        "lifecycle_delete_action_observed":delete_observed,
+        "metadata_status":status,
+        "custody_candidate_available":False,
+        "custody_phase":"unavailable_hold",
+        "separate_owner_decision_required":True,
+        "f03_receipt_verified":False,
+        "reviewed_code_attested":False,
+        "runner_trust_verified":False,
+        "trusted_clock_verified":False,
+        "authoritative_reservation_verified":False,
+        "effective_permissions_verified":False,
+        "exact_version_worm_verified":False,
+        "independent_restore_domain_verified":False,
+        "fresh_head_custody_verified":False,
+        "independent_retention_verified":False,
+        "owner_authorized":False,
+        "actual_azure_attempts":0,
+        "live_dispatch":False,
+        "release":False,
+        "decision":"HOLD",
+    }
