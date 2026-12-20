@@ -1,0 +1,96 @@
+{
+  "schema": "skogssikt-v1-browser-asset-manifest-1",
+  "source_revision": "b9d83be56bb6ad199ee07577bf295f110637061d",
+  "entries": [
+    {
+      "path": "skogskoll/tests/browser/customer-journey/index.html",
+      "git_blob": "50cc6d34ead5a8ec05c17150fc634e537e8cedfd",
+      "bytes": 3479,
+      "sha256": "4080adefbf7a4c5c682945790259934c3f390aad61a85f460ac56e19f36539ee"
+    },
+    {
+      "path": "skogskoll/tests/browser/customer-journey/journey.css",
+      "git_blob": "2a7994edc39df1f18f332347cf95bf1e2ee83321",
+      "bytes": 2511,
+      "sha256": "3a8f2303f3352f98bb999a9e1057399f6d8e21a98b3a59f402d4329564b0ff8d"
+    },
+    {
+      "path": "skogskoll/tests/browser/customer-journey/ui.mjs",
+      "git_blob": "3ea9a86cca079805822377269283ad93b38a3691",
+      "bytes": 7975,
+      "sha256": "ee3fef9c23bd32f4262d09b87efe6be7175eb53ce75b9d2ae2690957cd876204"
+    },
+    {
+      "path": "skogskoll/tests/browser/customer-journey/model.mjs",
+      "git_blob": "256b55049eddee7560ae2588b8d068a2cf16087c",
+      "bytes": 10649,
+      "sha256": "436e66b284cf8b4f4140c325c4a3cd4c69659d057f73eafcddb3c99e5d5e249b"
+    },
+    {
+      "path": "skogskoll/tests/browser/customer-journey/workspace.mjs",
+      "git_blob": "4ebf0fc5d1d4a38d0f4d899450c17259c4165462",
+      "bytes": 6871,
+      "sha256": "8b670ddc101b783d267a6d23c85d52ac8ac7b965bc1ee9eecc45f013d537b173"
+    },
+    {
+      "path": "skogskoll/tests/browser/customer-journey/property-fixture.mjs",
+      "git_blob": "ea6a115e167d9c50a3f2e42bdf4407910a32ee95",
+      "bytes": 2828,
+      "sha256": "f5703c45c5b0ad8183f8c42c9b60910ded1cf68b2930ef4f9e6e6cef3676e0fb"
+    },
+    {
+      "path": "skogskoll/tests/browser/customer-journey/inbox-fixture.mjs",
+      "git_blob": "d0a0d47853f330dd316fc5c3902b08588f73fdd7",
+      "bytes": 1775,
+      "sha256": "79a1bd4b22435f992b0822021962ba7d7f2ef3c3e61bd54a4042f0d215f9ce27"
+    },
+    {
+      "path": "skogskoll/tests/browser/customer-journey/release-client.mjs",
+      "git_blob": "96c088960782b4e571a1b6b89ba845badf2d16be",
+      "bytes": 6859,
+      "sha256": "9ca1fb7cedb593a0220bca8a9d982143d88cedce784c8aacc40f2d40ee200dbb"
+    },
+    {
+      "path": "skogskoll/tests/browser/supabase-fixture.mjs",
+      "git_blob": "924e90dcb56ada0e1248b2d902aabdf26564fa5b",
+      "bytes": 2003,
+      "sha256": "76d4da7c3bdbad9dc3e7b6140faabfb0d560e04807a2858cbf66d98159a477f3"
+    },
+    {
+      "path": "skogskoll/src/watch-area-repository.mjs",
+      "git_blob": "dba7127fb59fabaa3d4996f0f3a6ab219be4a7df",
+      "bytes": 2551,
+      "sha256": "a3891010c95242d27e89cc04106e995b704a38197b83bbe3a728ad5fc08bc21f"
+    },
+    {
+      "path": "skogskoll/src/watch-area-preview.mjs",
+      "git_blob": "ac32800e27fd378f4c21fab5465f7949b537cfe5",
+      "bytes": 3705,
+      "sha256": "48b03c9818ef5c0f0371897be2c4180f2a87980355377dcbd972afa933f7977c"
+    },
+    {
+      "path": "skogskoll/src/geometry-match.mjs",
+      "git_blob": "6b1cd84973e3d744f88555a47a9fca7508f0d541",
+      "bytes": 5913,
+      "sha256": "ff3c87e8b0d95ff8d90b752efd98f22f359250212e4c5c720b0203a26416ed7e"
+    },
+    {
+      "path": "skogskoll/src/snapshot-envelope-adapter.mjs",
+      "git_blob": "9a3dee2253efc3e5b273f77ece68b72d3ff971b2",
+      "bytes": 5215,
+      "sha256": "81130554c6eb6d925b55aea838962660f49bf9298504940d48e41e4c8e972e8f"
+    },
+    {
+      "path": "skogskoll/src/change-feed-contract.mjs",
+      "git_blob": "14e0184f451e9a2638eb874e1b5115974d047ab4",
+      "bytes": 5099,
+      "sha256": "8c94b9e17b7e3157e234c4ab04b61310d3242f2f91267f1f39d0149b3ca32be7"
+    },
+    {
+      "path": "skogskoll/tests/browser/customer-journey/offline_journey.py",
+      "git_blob": "ecc276dce9384df7cf851ff5c162863e3f31eaef",
+      "bytes": 21368,
+      "sha256": "a8155431f2cd927b913b4c4b10de077e11a73c5aeb372d5f6ca7839bc6803738"
+    }
+  ]
+}
