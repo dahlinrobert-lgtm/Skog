@@ -341,3 +341,117 @@ verifiering av rapporten. Ingen ny workflow eller dispatch i denna PR.
 
 Verklig Auth/PostgREST, kartintegration/CRS, källrättigheter, persistent
 avisering och release fortsatt HOLD, betalning parkerad.
+
+
+## V1-JOURNEY-BROWSER-03 – låst syntetisk testbundle och inert runtimeplan (2026-12-21)
+
+[#2046](https://github.com/dahlinrobert-lgtm/Skog/pull/2046) verifierad mergad
+`b9d83be56bb6ad199ee07577bf295f110637061d`. PR-head
+[UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50693555253)
+och [source probe](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50693555197)
+success; main [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50693737507)
+och [source probe](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50693737417)
+success. Run-level evidence, fortfarande 0/8 actual browser (äldre 0/8 också).
+
+### Exakt avgränsad bundle
+
+[Asset-manifest](../skogskoll/tests/browser/customer-journey/reviewed_asset_manifest.json)
+binder 14 befintliga ASSETS + offline_journey.py (15 filer, 88 801 byte) till
+exakt #2046 merge-revision, bytes, Git blob och SHA-256 per fil. Alla
+15 hämtades read-only från pinnad revision och lokalt Git-blob/hash-
+verifierades. Statiska relativa HTML/ES-module imports granskade inom
+allowlist, ingen ny CDN/SDK eller datakälla; inte en generell parser/proof
+av dynamiska dependencies. Inga verkliga data/credentials/repo-root
+monteras i framtida test. Frys source revision separat från senare
+workflow-/planrevision; eventuella ändringar av assetbytes kräver ny review.
+
+[Offline verifierare](../skogskoll/tests/browser/customer-journey/review_bundle.py)
+kontrollerar en uttryckligt vald disposable katalog med exakt 15 filer
+och endast förväntade kataloger; avvisar saknade/extra, symlink,
+hardlink, oväntad typ/storlek, fel Git-blob/SHA-256, schema-/path-
+mutationer. Max 64 KiB/fil, 256 KiB totalt, bounded reads.
+Verifieraren är lokal, med betrodd pinnad manifestfil, ingen staging-
+automatik, ingen Playwright-import, nätverkskontakt eller execution.
+Kontroll av stabil isolerad testkopia, inte atomisk förvaring mot
+samtidig filmutation eller autentiserad attest. Ingen åtkomst till
+okända katalogers innehåll. Vid byte-match exit 0 och asset_status
+verified men **alltid status hold och execution_authorized=false**;
+exit 0 får aldrig användas som browserstartbeslut. Handoff till
+runtime först efter separat review och reproducerad hashreadback.
+
+Lokal Python 3.12.16: `python -B skogskoll/tests/browser/customer-journey/test_review_bundle.py -v`
+8/8 (bl.a. alla 15 bytes, exakt allowlist, extra/saknat, mutation,
+länkar och inert plan). Första hardlink-testet kunde inte länka mellan
+två filsystem; korrigerat till två filer på samma disposable filsystem.
+Oförändrad tidigare boundary/mock 8/8, Node 24.24.0 riktade 25/25, compile
+PASS. En faktisk lokal kopia av exakt 15 syntetiska filer verifierad
+15/15 med CLI (HOLD), temporärkatalog rensad. Inget browserstartförsök.
+Inga workflow- eller testselektionsändringar; dessa Python-sviter är
+lokalt opt-in, ordinarie hosted CI återstår.
+
+### Vald kandidat (inte verifierad runtime)
+
+Dokumentärt granskade 2026-12-21: [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners),
+[Playwright Python browsers](https://playwright.dev/python/docs/browsers),
+[Playwright Python Docker](https://playwright.dev/python/docs/docker) och
+[Docker none network](https://docs.docker.com/engine/network/drivers/none/).
+Runner-label är inte immutable image identity; Playwright-version måste
+matcha browserdistribution. Leverantörsexemplet för Python-image
+`mcr.microsoft.com/playwright/python:v1.66.0-noble` är kandidat
+(**inte** verifierad tag/digest/support/security-status), paketet ingår
+inte automatiskt. Root kör utan Chromium-sandbox och är därför inte
+acceptabelt här. Docker none ger separat nätstack; faktiska
+isolerings-/sandboxförutsättningar måste verifieras på vald runner.
+Ingen artifact/registry/PyPI GET eller download genom detta inkrement.
+
+[Inert runtimeplan](../skogskoll/tests/browser/customer-journey/runtime_review_plan.json)
+binder assetmanifest-SHA256, linux/amd64, ubuntu-24.04, Python Playwright
+1.66.0 som kandidat, max en körning, åtta fall, 600 s efter verifierad
+runtime inklusive cleanup, max 16 KiB sanerad rapport, none-nätkandidat,
+obligatorisk sandbox, no retry/fallback. Ej verifierat/NULL: runner-image,
+image-manifest-digest, Python distribution och transitive wheel-lock,
+browser-binära digest, systemdependency-manifest, seccomp-digest,
+provenance/support/security/licens, isolering, kostnad och owner execution.
+Acquisition och execution uttryckligen false.
+
+### Föreslagen separat förberedelse och därefter körning
+
+1. Metadata-only efter nytt separat ägarval: exakt review av officiell
+   MCR tag/index/amd64-manifest och Python package release metadata
+   (inkl dependency wheel hashes och marker/platform). Föreslå
+   högst 4 GET för initial tag/index, child och release-metadata, max 2 MiB
+   sammanlagt, 30 s/anrop och 120 s total, ingen retry, credentials,
+   redirect, layers, wheel eller imagehämtning. Vid saknad/oklar metadata,
+   auth challenge eller överskriden gräns HOLD; vidare metadata kräver
+   exakt ny scope. Inga faktiska anrop godkänns i denna PR.
+2. Efter metadata- och oberoende provenancereview: separat scope för
+   acquisition, bytes/lagrings-/kostnadstak, fasta distributionshashar
+   inklusive driver/browser/systembibliotek, seccomp och alla wheels,
+   oberoende signer/publisher/support/security/licens och immutability.
+   Förbered paket endast i isolerad godkänd staging. Okända storlekar
+   eller ej verifierbar signer-/releasebindning är blockerare.
+3. Efter separat godkännande av exakt runtime: temporär read-only
+   bundle (endast testfiler, inga .git, tokens, secrets, host-sockets,
+   credentials eller miljöärvning), verifierade runtimefiler och
+   disponibel skrivbar temp/profilyta. Verifierad icke-root,
+   separat OS-nätstack utan extern egress (none-kandidat), inga
+   host network/privileged/SYS_ADMIN eller sänkt sandbox, inga
+   otillåtna mounts/caps. Verifiera faktiskt nät/route/process och
+   sandbox-policy utan externa probe-adresser innan browserstart.
+   Sida/CSP/route-deny, offline och websocket-defence kvar.
+4. Vid fullständig godkänd exakt plan och uttryckligt engångsbeslut:
+   kör endast befintlig offline_journey.py med granskad absolut
+   Chromium-binär i verifierad isolerad miljö. Timeout/max 600 s
+   inklusive cleanup, ingen retry eller alternativ browser. Sanerad
+   åttaraders rapport (max 16 KiB), faktisk exitkod, runtime/commit
+   och isolerings-/cleanup-evidens; saknad rapport, avbruten process
+   eller bruten grind = HOLD. Ingen OS-isolering härleds från
+   lyckade app-tests. Cleanup av disponibel miljö, ingen ny tjänst eller
+   beständig produktion. Max 10 min är föreslaget tak, inte uppmätt
+   tids-/kostnadsestimat.
+
+Fortsatt HOLD för runtime, actual browser 0/8, faktisk Auth/PostgREST,
+CRS/kartmotor, källrättigheter/persistent inkorg och kundrelease.
+F03/F1R oförändrade, betalning parkerad. Ingen workflow/dispatch,
+installation, artifact/server/cloud, credential eller kostnadsändring.
+SOURCE_STATUS och DATA_OVERVIEW oförändrade.
