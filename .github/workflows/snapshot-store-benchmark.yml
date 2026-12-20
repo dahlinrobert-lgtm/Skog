@@ -1,0 +1,104 @@
+name: Snapshot storage benchmark (experimental)
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/snapshot-store-benchmark.yml"
+      - "scripts/ci_snapshot_benchmark.py"
+      - "tests/test_ci_snapshot_benchmark.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install same dependencies as Snapshot storage tests
+        run: python -m pip install playwright numpy rasterio shapely pyproj geopandas pyogrio requests tifffile jsonschema mapbox-vector-tile 'azure-identity>=1.17,<2' 'azure-storage-blob>=12.20,<13'
+      - name: Profile complete serial discovery
+        run: python -m scripts.ci_snapshot_benchmark run --count 1 --index 0 --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/baseline.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-benchmark-baseline
+          path: ${{ runner.temp }}/baseline.json
+          if-no-files-found: error
+          retention-days: 7
+
+  shards:
+    needs: baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {count: 2, index: 0}
+          - {count: 2, index: 1}
+          - {count: 4, index: 0}
+          - {count: 4, index: 1}
+          - {count: 4, index: 2}
+          - {count: 4, index: 3}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install same dependencies as Snapshot storage tests
+        run: python -m pip install playwright numpy rasterio shapely pyproj geopandas pyogrio requests tifffile jsonschema mapbox-vector-tile 'azure-identity>=1.17,<2' 'azure-storage-blob>=12.20,<13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: snapshot-benchmark-baseline
+          path: ${{ runner.temp }}/benchmark-input
+      - name: Run assigned whole-module shard
+        env:
+          SHARD_COUNT: ${{ matrix.count }}
+          SHARD_INDEX: ${{ matrix.index }}
+        run: python -m scripts.ci_snapshot_benchmark run --count "$SHARD_COUNT" --index "$SHARD_INDEX" --revision "$GITHUB_SHA" --baseline "$RUNNER_TEMP/benchmark-input/baseline.json" --output "$RUNNER_TEMP/shard.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-benchmark-shard-${{ matrix.count }}-${{ matrix.index }}
+          path: ${{ runner.temp }}/shard.json
+          if-no-files-found: error
+          retention-days: 7
+
+  compare:
+    needs: [baseline, shards]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail closed if any prerequisite is not successful
+        env:
+          BASELINE_RESULT: ${{ needs.baseline.result }}
+          SHARDS_RESULT: ${{ needs.shards.result }}
+        run: test "$BASELINE_RESULT" = success && test "$SHARDS_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: snapshot-benchmark-*
+          path: ${{ runner.temp }}/benchmark-reports
+      - name: Verify identical discovery, assignments and outcomes
+        run: |
+          python -m scripts.ci_snapshot_benchmark compare \
+            --baseline "$RUNNER_TEMP/benchmark-reports/snapshot-benchmark-baseline/baseline.json" \
+            --reports "$RUNNER_TEMP"/benchmark-reports/snapshot-benchmark-shard-*/shard.json \
+            --output "$RUNNER_TEMP/summary.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-benchmark-summary
+          path: ${{ runner.temp }}/summary.json
+          if-no-files-found: error
+          retention-days: 7

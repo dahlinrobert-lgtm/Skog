@@ -55,9 +55,10 @@ class EnvelopeTests(unittest.TestCase):
             self.candidate(tree=Mock(side_effect=TransientTreeMutation("vanished")))
 
     def test_invalid_rss_and_span_rejected(self):
-        for args in (dict(rss=Mock(return_value=0)),
-                     dict(clock=Mock(side_effect=[0, 250_000_001]))):
-            with self.subTest(args=args), self.assertRaises(IncompleteSampling):
+        for case, args in zip(('zero_rss', 'excess_sampling_span'),
+                    (dict(rss=Mock(return_value=0)),
+                     dict(clock=Mock(side_effect=[0, 250_000_001]))), strict=True):
+            with self.subTest(case=case), self.assertRaises(IncompleteSampling):
                 self.candidate(**args)
 
     def test_roles_and_gap(self):

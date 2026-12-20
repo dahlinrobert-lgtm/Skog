@@ -127,10 +127,11 @@ class IdentityTests(unittest.TestCase):
                 self.check(**kw)
 
     def test_expired_or_modified_request_artifacts(self):
-        for kw in ({"now_utc_epoch":NOW-1},{"now_utc_epoch":NOW+100},{"now_utc_epoch":None},
+        for case, kw in zip(('before_validity', 'expired', 'missing_time', 'boolean_time', 'modified_request_bytes', 'modified_network_revision'),
+                    ({"now_utc_epoch":NOW-1},{"now_utc_epoch":NOW+100},{"now_utc_epoch":None},
                    {"now_utc_epoch":True},{"request_raw":self.request+b"\n"},
-                   {"network_decision":replace(self.network,recorded_revision="a"*40)}):
-            with self.subTest(kw=kw),self.assertRaises(approval.ProposalRejected):
+                   {"network_decision":replace(self.network,recorded_revision="a"*40)}), strict=True):
+            with self.subTest(case=case),self.assertRaises(approval.ProposalRejected):
                 self.check(**kw)
 
     def test_correct_mac_noncanonical_and_extra_fields(self):
