@@ -61,6 +61,34 @@ def partition(modules, weights, count):
     return bins
 
 
+def profile_weights(modules, profile):
+    """Estimate timing only; current discovery remains the complete inventory."""
+    if (type(profile) is not dict or set(profile) != {
+            "schema", "source_revision", "modules"}
+            or type(profile["schema"]) is not int or profile["schema"] != 1
+            or not isinstance(profile["source_revision"], str)
+            or len(profile["source_revision"]) != 40
+            or any(c not in "0123456789abcdef" for c in profile["source_revision"])):
+        raise ValueError("invalid historical timing profile")
+    history = profile["modules"]
+    if not isinstance(history, dict) or not history:
+        raise ValueError("empty historical timing profile")
+    for module, entry in history.items():
+        if (not isinstance(module, str) or not module
+                or type(entry) is not list or len(entry) != 2
+                or any(type(v) is not int or not 1 <= v <= 10**9 for v in entry)):
+            raise ValueError("invalid historical timing entry")
+    total_count = sum(entry[0] for entry in history.values())
+    total_ms = sum(entry[1] for entry in history.values())
+    weights = {}
+    for module, ids in modules.items():
+        count, milliseconds = history.get(module, (total_count, total_ms))
+        weights[module] = max(1, (milliseconds * len(ids) + count - 1) // count)
+    fingerprint = hashlib.sha256(json.dumps(
+        profile, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    return weights, fingerprint
+
+
 def select(suite, modules):
     result = unittest.TestSuite()
     for item in suite:
@@ -187,21 +215,30 @@ def run(args):
         raise ValueError("unittest discovery failed")
     modules = inventory(suite)
     env = environment()
+    weights, fingerprint = (profile_weights(modules, load(args.profile))
+                            if args.profile else (None, None))
+    if args.baseline and args.profile:
+        raise ValueError("baseline and historical profile are mutually exclusive")
     if args.count == 1:
         if args.index != 0 or args.baseline:
             raise ValueError("invalid baseline arguments")
         selected = suite
         chosen = set(modules)
     else:
-        baseline = load(args.baseline)
-        if (not baseline["successful"] or baseline["count"] != 1
-                or baseline["revision"] != args.revision
-                or baseline["environment"] != env
-                or baseline["inventory"] != modules):
-            raise ValueError("baseline identity, environment or discovery mismatch")
+        if weights is None:
+            if not args.baseline:
+                raise ValueError("missing baseline or historical profile")
+            baseline = load(args.baseline)
+            if (not baseline["successful"] or baseline["count"] != 1
+                    or baseline["revision"] != args.revision
+                    or baseline["environment"] != env
+                    or baseline["inventory"] != modules
+                    or "profile_sha256" in baseline):
+                raise ValueError("baseline identity, environment or discovery mismatch")
+            weights = baseline["module_seconds"]
         if not 0 <= args.index < args.count:
             raise ValueError("invalid shard index")
-        chosen = partition(modules, baseline["module_seconds"], args.count)[args.index]
+        chosen = partition(modules, weights, args.count)[args.index]
         selected = select(suite, chosen)
     expected_ids = [ident for m in sorted(chosen) for ident in modules[m]]
     selected_cases = [(test, test.id()) for test in leaves(selected)]
@@ -225,16 +262,27 @@ def run(args):
         "runner_seconds": runner_seconds,
         "elapsed_seconds": time.monotonic() - started,
     }
+    if fingerprint is not None:
+        report["profile_sha256"] = fingerprint
     write(args.output, report)
     return 0 if report["successful"] else 1
 
 
-def compare(baseline, reports):
+def compare(baseline, reports, profile=None):
     if (baseline["count"] != 1 or baseline["index"] != 0
             or not baseline["successful"]):
         raise ValueError("missing successful baseline")
     modules = baseline["inventory"]
     expected = validate_inventory(modules)
+    if profile is not None:
+        weights, fingerprint = profile_weights(modules, profile)
+        if any(report.get("profile_sha256") != fingerprint
+               for report in [baseline, *reports]):
+            raise ValueError("historical timing profile fingerprint mismatch")
+    else:
+        if any("profile_sha256" in report for report in [baseline, *reports]):
+            raise ValueError("historical timing profile required")
+        weights = baseline["module_seconds"]
     if Counter(baseline["selected"]) != expected:
         raise ValueError("baseline selection mismatch")
     expected_events = Counter(tuple(event) for event in baseline["events"])
@@ -252,7 +300,7 @@ def compare(baseline, reports):
         cohort = [r for r in reports if r["count"] == count]
         if sorted(r["index"] for r in cohort) != list(range(count)):
             raise ValueError("missing or duplicate shard")
-        plan = partition(modules, baseline["module_seconds"], count)
+        plan = partition(modules, weights, count)
         selected = Counter()
         events = Counter()
         tests_run = 0
@@ -278,13 +326,141 @@ def compare(baseline, reports):
         })
     if len(reports) != 6:
         raise ValueError("unexpected report count")
-    return {"revision": baseline["revision"], "discovered": sum(expected.values()),
+    summary = {"revision": baseline["revision"], "discovered": sum(expected.values()),
             "unique_test_ids": len(expected),
             "repeated_occurrences": sum(expected.values()) - len(expected),
             "tests_run": baseline["tests_run"], "outcomes_equal": True,
             "baseline_runner_seconds": baseline["runner_seconds"],
             "baseline_elapsed_seconds": baseline["elapsed_seconds"],
             "comparisons": summaries}
+    if profile is not None:
+        summary["profile_sha256"] = fingerprint
+        summary["profile_source_revision"] = profile["source_revision"]
+    return summary
+
+
+def sha256_text(value):
+    return (isinstance(value, str) and len(value) == 64
+            and all(c in "0123456789abcdef" for c in value))
+
+
+def verify_worker_events(report, assigned):
+    """Account for each selected occurrence, including explicit fixture skips."""
+    started = Counter()
+    fixture_skips = {}
+    active = None
+    terminal = False
+    subtest_skipped = False
+
+    def finish():
+        if active is not None and not (terminal or subtest_skipped):
+            raise ValueError("started test without terminal outcome")
+
+    for event in report["events"]:
+        if (type(event) is not list or len(event) != 4
+                or type(event[3]) is not int or event[3] < 0
+                or any(not isinstance(v, str) for v in event[:3])):
+            raise ValueError("invalid event record")
+        kind, ident, detail, ordinal = event
+        if kind == "start":
+            finish()
+            if (detail or ordinal != started[ident] + 1
+                    or ordinal > assigned[ident]):
+                raise ValueError("unexpected or repeated start")
+            started[ident] += 1
+            active = (ident, ordinal)
+            terminal = subtest_skipped = False
+            continue
+        if ordinal == 0:
+            finish()
+            active = None
+            if kind != "skip" or not sha256_text(detail):
+                raise ValueError("unexpected fixture outcome")
+            # unittest reports setup fixture skips without startTest callbacks.
+            # Only exact, nonoverlapping selected scopes with no starts qualify.
+            if ident.startswith("setUpClass (") and ident.endswith(")"):
+                scope = ident[len("setUpClass ("):-1]
+                skipped = {i for i in assigned if i.rpartition(".")[0] == scope}
+            elif ident.startswith("setUpModule (") and ident.endswith(")"):
+                scope = ident[len("setUpModule ("):-1]
+                skipped = {i for m, ids in report["inventory"].items()
+                           if m == scope for i in ids if i in assigned}
+            else:
+                raise ValueError("unsupported fixture skip")
+            if not skipped or any(i in fixture_skips for i in skipped):
+                raise ValueError("unmatched or overlapping fixture skip")
+            fixture_skips.update({i: ident for i in skipped})
+            continue
+        if active is None or ordinal != active[1] or terminal:
+            raise ValueError("outcome outside active test")
+        subtest = ident.startswith("subtest-sha256:")
+        if subtest:
+            if not sha256_text(ident[len("subtest-sha256:"):]):
+                raise ValueError("invalid subtest identity")
+            if kind == "subtest_pass" and not detail:
+                continue
+            if kind == "skip" and sha256_text(detail):
+                subtest_skipped = True
+                continue
+            raise ValueError("unsuccessful or invalid subtest outcome")
+        if ident != active[0]:
+            raise ValueError("outcome identity mismatch")
+        if kind in ("success", "expected_failure") and not detail and not subtest_skipped:
+            terminal = True
+        elif kind == "skip" and sha256_text(detail):
+            terminal = True
+        else:
+            raise ValueError("unsuccessful or invalid test outcome")
+    finish()
+    if any(started[i] for i in fixture_skips):
+        raise ValueError("fixture skip also contains started test")
+    missing = assigned - started
+    if missing != Counter({i: assigned[i] for i in fixture_skips}):
+        raise ValueError("unaccounted selected test occurrences")
+    if type(report["tests_run"]) is not int or report["tests_run"] != sum(started.values()):
+        raise ValueError("reported test start count mismatch")
+    return sum(started.values()), sum(missing.values())
+
+
+def qualify(reports, profile, revision, count):
+    """Independent completeness gate; does not assert serial outcome parity."""
+    if count not in (2, 4) or len(reports) != count:
+        raise ValueError("missing or extra worker reports")
+    if any(type(r["count"]) is not int or r["count"] != count
+           or type(r["index"]) is not int for r in reports):
+        raise ValueError("invalid cohort")
+    if sorted(r["index"] for r in reports) != list(range(count)):
+        raise ValueError("missing or duplicate worker index")
+    modules = reports[0]["inventory"]
+    expected = validate_inventory(modules)
+    weights, fingerprint = profile_weights(modules, profile)
+    plan = partition(modules, weights, count)
+    environment = reports[0]["environment"]
+    if (not isinstance(environment, dict) or set(environment) != {"python", "packages_sha256"}
+            or not isinstance(environment["python"], str) or not environment["python"]
+            or not sha256_text(environment["packages_sha256"])):
+        raise ValueError("invalid worker environment")
+    selected = Counter()
+    started = fixture_skipped = 0
+    for report in reports:
+        if (report["successful"] is not True or report["revision"] != revision
+                or report["environment"] != environment or report["inventory"] != modules
+                or report.get("profile_sha256") != fingerprint):
+            raise ValueError("failed worker or provenance mismatch")
+        assigned = Counter(ident for module in plan[report["index"]]
+                           for ident in modules[module])
+        if Counter(report["selected"]) != assigned:
+            raise ValueError("incorrect worker assignment")
+        selected.update(assigned)
+        runs, skipped = verify_worker_events(report, assigned)
+        started += runs
+        fixture_skipped += skipped
+    if selected != expected or started + fixture_skipped != sum(expected.values()):
+        raise ValueError("incomplete cohort")
+    return {"revision": revision, "shards": count, "profile_sha256": fingerprint,
+            "discovered": sum(expected.values()), "unique_test_ids": len(expected),
+            "tests_run": started, "fixture_skipped_occurrences": fixture_skipped,
+            "complete": True, "serial_parity_asserted": False}
 
 
 def main():
@@ -296,15 +472,28 @@ def main():
     execute.add_argument("--count", type=int, choices=(1, 2, 4), required=True)
     execute.add_argument("--index", type=int, required=True)
     execute.add_argument("--baseline")
+    execute.add_argument("--profile")
     execute.add_argument("--output", required=True)
     check = sub.add_parser("compare")
     check.add_argument("--baseline", required=True)
+    check.add_argument("--profile")
     check.add_argument("--reports", nargs=6, required=True)
     check.add_argument("--output", required=True)
+    gate = sub.add_parser("qualify")
+    gate.add_argument("--profile", required=True)
+    gate.add_argument("--revision", required=True)
+    gate.add_argument("--count", type=int, choices=(2, 4), required=True)
+    gate.add_argument("--reports", nargs="+", required=True)
+    gate.add_argument("--output", required=True)
     args = parser.parse_args()
     if args.command == "run":
         return run(args)
-    summary = compare(load(args.baseline), [load(p) for p in args.reports])
+    if args.command == "qualify":
+        summary = qualify([load(p) for p in args.reports], load(args.profile),
+                          args.revision, args.count)
+    else:
+        summary = compare(load(args.baseline), [load(p) for p in args.reports],
+                          load(args.profile) if args.profile else None)
     write(args.output, summary)
     print(json.dumps(summary, indent=2))
     return 0

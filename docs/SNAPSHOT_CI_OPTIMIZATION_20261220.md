@@ -221,6 +221,338 @@ manifest triggers experimental PR; ordinary check still triggered by changed
 regression test. If later migrating legacy to the manifest, adapt the parity
 regression to the new shared contract.
 
+## Hosted cache trial – merged PR #1946
+
+[Benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50620245340)
+and [ordinary test job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50620245434/job/156196033626)
+succeeded on PR merge revision `cce9d19c991567c87e16f46a93398fb8730c351b`.
+#1946 merged at `8a82c3bc470d08e08a3e5f651c7e0cc5c837f317`.
+All eight artifact ZIPs, including summary 17363524870, downloaded; GitHub
+SHA-256 digests and ZIP CRC validated. Unchanged comparator independently
+replayed on seven reports: exact equality with hosted summary. 4412 discovered,
+4316 unique, 96 repeated occurrences, 4409 started, 4408 success, 4161
+subtest_pass, 2 skip, 12980 events. Ordinary unittest: 4409 in 159.876s,
+OK (skipped=2). Benchmark test runner serial 215.468s; two shards max
+101.760s/sum 195.439s; four max 52.889s/sum 196.288s. Four-process test
+latency reduction 75.5% vs instrumented serial, not end-to-end speedup.
+
+Cache log: baseline restored a non-primary 96 MiB cache, saved the current
+key; all six shards restored the primary ~206 MiB cache. Setup+install
+measured as timestamp difference from setup-python step start to next
+download-artifact (shards) or profiling step (baseline), including restore
+and installation. No-cache shard observations (s): 15.383, 17.181, 17.576,
+18.359, 18.838, 19.446, median 17.968; cache shard observations 16.833,
+17.429, 18.418, 18.746, 20.336, 20.431, median 18.582. Baseline 17.290s
+without cache vs 18.279s with cache, excluding post-job cache save. Different
+revision, runners and one additional test limit causal inference, but observed
+combined elapsed did not improve. Do not promote pip cache; deactivate it in
+next experiment while retaining shared requirements and mandatory installation.
+This is a performance choice, not a correctness failure. No cache deletion.
+
+Checkout timestamps for cached trial: shard checkout 25.9–67.6s; compare
+25.788s (previous no-cache compare 27.509s). Compare itself took roughly
+0.33s from compare CLI start to artifact upload start; full compare log
+span ~29.1s. Full approx job log spans baseline 269s; two shards max 157.5s
+and four max 141.5s (one checkout outlier); compare 29.1s. They exclude queue
+and may differ slightly from GitHub job duration. Ordinary log span 216s.
+
+## Checkout trial – isolated comparator only
+
+Complete recursive Git tree census from main 8a82c3b (3058 entries, not
+truncated): data 1105 blobs / 892154806 bytes, docs 423 / 70463416,
+scripts 551 / 4596249, tests 443 / 2931669. These are logical tracked
+blob sizes, not compressed transfer sizes. Full repo test fixture dependency
+census remains incomplete: no data/docs/assets excluded from baseline,
+all six shards or ordinary workflow. No coverage reduction by assuming
+large files are unneeded.
+
+Reuse the existing experimental compare job, which only reads seven
+downloaded JSON reports, uses the stdlib comparator script and writes a
+summary. The compare job alone uses non-cone sparse checkout for
+`/scripts/ci_snapshot_benchmark.py` and runs it directly with Python
+isolated mode (`-I`); no import from repository packages or data is needed.
+Keep checkout action version, same revision, permissions, prerequisite
+guard, artifact validation, report comparator and upload settings.
+Deactivate pip cache in baseline/shards, retaining full checkout, same
+requirements and all tests. Legacy workflow and benchmark script unchanged.
+No production/data changes or new workflow.
+
+Local checks: 15/15 focused regression tests, including standalone CLI
+with only script and fixture JSON, positive and negative outcomes. Static
+YAML contract PASS. Created a synthetic Git repo, set the exact non-cone
+sparse path and verified only the script was present, then replayed actual
+#1946 JSON archives via `python -I` from that checkout: summary exactly
+matched hosted result. This validates local independence and sparse
+pattern, not hosted checkout timing or GitHub partial-clone behavior.
+Hosted checkout + exact full-suite comparison pending. Measure actual
+compare checkout and job elapsed; no permanent change until verified.
+For full worker checkout, continue fixture dependency census before any
+exclusion. If not safe, retain full checkout and focus on independent
+parallel scheduling and fail-closed aggregation. 
+
+## Hosted sparse comparator – merged PR #1948
+
+[Benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50621437188)
+and [ordinary test job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50621437136/job/156199774085)
+succeeded on PR merge revision `2c22eb733c9dfd8ae92964455a81afe9fc9ce18c`.
+#1948 merged at `9602dd509d28e0e1fa24c20981c406f9ed5b0eaf`.
+All eight artifact ZIP hashes and CRCs verified, including summary 17364661214;
+original comparator local replay exactly equals hosted summary.
+4434 discovered/4338 unique/96 repeats/4431 starts/4430 success/4167
+subtest_pass/2 skip, exact 1/2/4 parity. Ordinary 4431 in 186.717s,
+OK (skipped=2). Inventory changed from prior trial; no assumption about
+why the full difference occurred. Instrumented serial 200.493s, two-shard
+max 101.137s/sum 195.051s and four max 51.157s/sum 185.273s.
+
+Compare sparse checkout observed in hosted git log (`--filter=blob:none`),
+checkout to setup-python 1.100s versus 25.788s in #1946 (95.7% shorter);
+compare job log span 4.523s versus 29.082s (approx. 84% shorter).
+Baseline/shard full checkout preserved. Log spans exclude queue:
+serial 283.809s, two max 151.287/sum 301.090s, four max 106.898/
+sum 390.590s, ordinary 235.723s. Indicative hypothetical steady-state
+critical path 111.421s for four workers plus compare (excluding queue and
+any eventual aggregation overhead), not actual permanent gate timing.
+Four worker runner work is higher than ordinary serial. Full fixture
+dependency census remains incomplete; retain full checkout for all workers.
+
+## Independent scheduling candidate – historical timing hints only
+
+Reuse benchmark script, whole-module partition and exact comparator.
+Freeze an advisory timing profile `.github/ci/snapshot-timing-profile.json`
+from SHA/CRC-verified #1948 baseline artifact 17364227021, source revision
+2c22eb7, containing only 422 module names, discovered occurrence counts and
+ceil of measured per-module milliseconds (min 1). Canonical JSON fingerprint
+6abedd682fe170cc85cd95a82af68ff0e4a8d846b6034599d4a86db1325119a8.
+This is not a test-selection list or a cached result. Every worker discovers the
+current complete suite independently. Existing weights scale with current
+occurrence counts; unknown modules get an estimate from the historical
+weighted mean per occurrence; removed modules are not included. Integer
+weights and deterministic whole-module greedy assignment; exact discovered
+IDs, repeated occurrences and fixtures retained. Malformed profile fails
+closed. Weight distribution using previous inventory: 2 × 99874ms or
+4 × 49937ms estimated, not measured current durations.
+
+Remove only shard dependency on baseline and baseline artifact download.
+Baseline and all six workers can be scheduled independently; baseline still
+fully runs on this experiment, legacy ordinary gate unchanged. Every report
+and summary binds the canonical profile hash. Comparator independently
+recomputes assignments using current reference inventory and same profile,
+checks same revision/environment/discovery and exact event/occurrence
+multisets, rejects missing/duplicate/extra shards and mismatched profile.
+Old baseline-driven mode retained for archived replay and fallback experiments.
+Compare stays fail-closed on prerequisite status and sparse checkout now
+includes exactly script and profile. No cache, no production or data changes.
+
+Local verification: 18/18 focused unittest regressions (new/grown/removed
+modules, invalid profile, wrong profile hash/revision/environment/assignment/
+outcomes, missing reports). Synthetic CLI: six 2/4 shards completed before
+the serial reference existed, 5 current modules incl 3 absent from historical
+profile, exact parity PASS. Static YAML contract PASS, original #1948 archive
+comparison still exact. Full hosted independent trial and measurement pending.
+Measure worker ready/start overlap, max/sum elapsed and runner work; experiment
+still waits for serial reference, so do not equate experiment wall time with
+future permanent gate. Next, qualify a standalone aggregator (complete
+inventory/assignments/worker outcomes, mandatory gate and serial fallback)
+and protected branch rules before replacing existing serial check. Full worker
+fixture census can remain deferred if retaining full checkout; no exclusions
+until separately verified.
+
+## Hosted independent workers – merged PR #1949
+
+[Benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50622613925)
+and [ordinary test job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50622613987/job/156203429776)
+succeeded on PR merge revision `8bf078cdf42a82c4e59b83f8d08f63b0433f2589`.
+#1949 merged at `f743792887776a4b01e90a22eb12683c406f19b8`.
+All eight original artifact ZIPs verified GitHub SHA-256 and CRC; original
+comparator with committed profile independently reproduced hosted summary
+17364961191 exactly. 4437 discovered / 4341 unique / 96 repeats / 4434
+starts / 4433 success / 4180 subtest_pass / 2 skip. Ordinary 4434 tests
+200.127s, OK (skipped=2). Missing-start difference is exactly three tests
+in a skipped setUpClass fixture; no unexplained omission in observed run.
+Instrumented serial 196.752s, two-shard max 103.980/sum 183.696s, four
+max 53.148/sum 183.618s. All six worker log starts 12:03:47.263–
+12:03:59.172 UTC, baseline 12:03:48.775; all six workers finished before
+baseline, demonstrating independent scheduling. Job log spans (not billed
+minutes or queue-inclusive durations): baseline 250.763s, ordinary
+247.393s, two max 155.067s/sum 282.499s, four max 106.500s/
+sum 381.172s, compare 5.153s. Compare checkout 1.248s. Four-worker wall
+span earliest to last worker finish 108.086s. A future four-worker
+gate of similar duration may approach 113s without queue/extra
+aggregation overhead; no permanent gate time verified.
+
+## Standalone completeness candidate (experimental)
+
+Extend existing stdlib benchmark script and workflow, no new production
+workflow. A separate `qualify` job depends on the shard matrix only and
+can execute before baseline; it downloads only worker reports, checks
+2 and 4 cohorts independently against explicit workflow revision and the
+committed profile, and publishes two qualification summaries separately
+from exact baseline comparison. Existing compare (which still proves
+observed serial parity) and ordinary workflow remain unchanged.
+
+Each worker must be successful; exact index set, cohort size, canonical
+profile hash, environment, revision, full discovered inventory and expected
+whole-module assignment must match. All selected occurrences accounted for
+independently: per-test start ordinals, terminal success/expected failure/
+skip or actual subtest skip; invalid/failing outcomes, missing starts or
+terminal outcomes and unexpected fixture events fail closed. Explicit setup
+fixture skips can account for unstarted occurrences only for exact selected
+class/module scopes with no starts, no overlap or duplicate scopes and a
+valid reason hash. Partial or ambiguous fixture skips (including teardown
+skips) conservatively fail rather than assume coverage. Repeated occurrences
+never deduplicated. Both current known skip events supported, including
+three not-started methods under one class fixture skip. This is a
+completeness check within trusted CI reports, not a proof of future serial
+parity or authentication against malicious code altering both tests and
+reporter. Exact parity experiment and ordinary gate still required for this
+trial. Explicit serial fallback must be preserved in any future promotion
+and not automatically turn failed worker checks green.
+
+Local validation: 23/23 focused regression tests; reject failed/missing/
+duplicate/extra worker, revision/environment/profile/assignment mismatch,
+bad/duplicate/missing events, unknown or overlapping fixture scope,
+repeated occurrence loss. Valid class/module/subtest skip fixtures pass.
+Static YAML contract and shell prerequisite negative checks success/failure/
+cancelled/skipped/empty passed. Actual six #1949 original reports replayed
+without any serial file in isolated CLI directory: 4437 accounted, 4434
+started, 3 fixture-skipped for both 2/4, `complete=true`,
+`serial_parity_asserted=false`. Missing-event mutation denied no output;
+original exact comparator still reproduces original summary. Hosted
+qualification and exact parity pending.
+
+Branch protection GET returned 403 (integration), rules/branches endpoint
+not allowed. Exact required-check contexts/ruleset constraints unknown;
+no permission or protection changes. Before permanent workflow change,
+obtain owner evidence (branch protection/rulesets) or readable API and
+verify unchanged named required check path and branch triggers. Plan
+explicit serial switch/fallback and no auto-pass on failed/skipped/cancelled
+worker. Keep full worker checkout; broader fixture dependencies still
+not fully inventoried. 
+
+## Hosted standalone completeness – merged PR #1950
+
+[Benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50623577273)
+and [ordinary test job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50623577244/job/156206440377)
+succeeded on PR merge revision `48ab677092d2f35b2fed56db4de71829d9543db3`.
+#1950 merged at `d293aa9a7c303ee3de25c8707dc98c8e0e7f746b`. All nine
+original ZIPs verified GitHub SHA-256 and CRC; original exact comparator
+and both standalone qualifications independently reproduced hosted artifacts
+17364359463 and 17365605674 exactly. 4442 discovered / 4346 unique / 96
+repeats / 4439 starts / 4438 success / 4197 subtest_pass / 2 skip.
+Both cohorts independently account for all occurrences: 4439 started,
+3 explicit fixture-skip occurrences, complete=true, serial_parity_asserted=false.
+Ordinary 4439 tests, 185.968s, OK (skipped=2). Instrumented serial
+218.637s, two-shard max 115.145s/sum 218.785s, four max 49.481s/sum
+185.910s. Approximate job log spans (not billed minutes, exclude queue):
+ordinary 236.057s, baseline 290.208s, two max 188.219s/sum 342.626s,
+four max 98.764s/sum 369.254s, qualify 4.996s, compare 6.149s.
+Qualify finished 12:16:40.211 UTC, baseline 12:18:07.864 UTC (87.653s
+later). Four-worker wall interval from earliest runner log to latest cleanup
+109.757s; with similarly short gate ~115s excluding future queue overhead.
+Full experiment still includes baseline and both cohorts, so do not equate
+workflow completion with four-worker-only gate latency.
+
+## Promotion rehearsal and explicit serial route (candidate)
+
+Before changing the authoritative ordinary workflow, stage a temporary,
+narrow-trigger shadow workflow `.github/workflows/snapshot-store-promotion-rehearsal.yml`
+with a distinct workflow and job name (no collision with existing
+`Snapshot storage tests / test`). Reuse existing runner, profile, requirements
+manifest, qualification script and proven sparse gate. This separate rehearsal
+is necessary to measure the four-worker-only critical path and demonstrate
+intentional serial switching without altering ordinary PR acceptance; remove
+or archive after promotion. No push or schedule. PR trigger only the rehearsal
+files; workflow_dispatch supports explicit serial (default) or parallel.
+On PR, four workers independently discover all tests, gate needs workers and
+serial (serial intentionally skipped). Manual serial runs full unmodified
+`python -m unittest discover -s tests -v` with identical requirements, all
+workers intentionally skipped. Test-worker checkouts stay complete.
+Gate always runs when Actions permits; validates two exclusive allowed status
+tuples using small stdlib script:
+parallel = (serial skipped, workers success), serial = (serial success,
+workers skipped). Every other combination, missing mode/status, unexpected
+value, failed/cancelled worker or both routed jobs running denies. No
+continue-on-error, auto-fallback, rerouting of failure or parallel artifact
+dependency for serial. Parallel route subsequently runs actual complete
+cohort qualification with current GITHUB_SHA and same profile. A manual
+serial run is evidence, cannot override a failed PR check. The eventual
+permanent fallback needs explicit reviewable mode choice or workflow
+revert, not a bypass; design pending branch-rule evidence.
+
+Local 25/25 focused tests, including all 144 mode/status combinations (two
+allowed) and five CLI exit cases, static workflow and exact legacy serial/
+dependency equivalence checks PASS. Isolated three-file gate with original
+#1950 four worker reports qualifies all 4442 occurrences; both exclusive
+mode CLI paths pass and serial success + parallel failure denied.
+Existing legacy and benchmark YAML byte-identical; no production/data/
+credential change. New PR parallel route hosted test pending; after merge,
+manual serial dispatch needed (no dispatch capability in integration).
+Branch detail reports protected=true but legacy protection summary disabled
+and contexts empty; detailed protection endpoint 403 and rules endpoint
+unavailable. Not evidence of absence of required rulesets. Robert agreed
+to provide read-only screenshots of Settings → Rules → Rulesets and
+Settings → Branches. No protection change or permanent promotion until
+exact active rules/checks verified. 
+
+## Hosted parallel promotion rehearsal – merged PR #1951
+
+[Parallel rehearsal](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50624690102)
+and [ordinary serial workflow](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50624690045)
+succeeded on PR merge revision `72e746753491f60ee261a371fc88c5a8f679455f`.
+#1951 merged at `b3aba86ef7be9fb26359d5c1f396b0e27273d5da`.
+Four workers and candidate gate succeeded, serial intentionally skipped.
+All five original ZIPs passed listed SHA-256 and CRC; independent local
+qualification matched hosted report exactly: 4444 discovered occurrences,
+4348 unique, 96 repeats, 4441 started, 3 explicit fixture skips, zero
+unexplained. Legacy 4441 tests in 194.795s, OK (skipped=2). Approximate
+log spans: legacy 250.825s; workers 90.486/111.871/98.085/98.214s,
+gate 3.720s. Earliest worker log to gate end 127.131s (49.3% shorter
+than legacy log span); sum worker plus gate 402.376s (60.4% more runner
+log time). Not billed minutes; excludes initial queue. Candidate is not
+yet the authoritative check, and permanent route selection adds overhead.
+
+Owner supplied screenshots: active Protect main ruleset targeting default
+main, empty bypass list, restrict deletion, block force pushes and require
+PR enabled. Lower screenshot confirms Require status checks to pass is unchecked in
+Protect main, as are deployment, code scanning, quality and coverage rules.
+Settings > Branches screenshot still pending; API classic protection summary
+is disabled with no contexts, but do not infer other rulesets are absent.
+[Manual serial rehearsal #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50625258360)
+succeeded on main b3aba86ef7be9fb26359d5c1f396b0e27273d5da: serial success,
+workers skipped, candidate gate success. Serial log 4441 tests in 201.529s,
+OK (skipped=2); gate log explicitly verifies exclusive route.
+No branch rules or production infrastructure changed.
+
+## Permanent workflow candidate (draft, HOLD before merge)
+
+Preserve workflow name and `test` job ID and existing PR/push path filters;
+extend filters to the five actual shared CI inputs. Add a strict, versioned
+`.github/ci/snapshot-route.json` with `parallel` as proposed default.
+A sparse stdlib-only route selection validates the config and exposes only
+one of two literal modes; missing/invalid/duplicate/extra fields fail.
+Four whole-module workers use full checkout, existing profile, dependency
+manifest and exact qualification; alternatively the sole serial job runs
+the exact original full unittest command with the same 13 installation
+constraints. The always-running named `test` gate requires successful
+route selection and exclusively successful selected route, then complete
+same-revision reports for parallel. No automatic fallback, no permissive
+failure handling. An intentional rollback is a reviewed PR changing the
+versioned route to serial (or reverting this workflow), never an alternate
+manual run used to clear a failing PR. Original benchmark and rehearsal
+remain unchanged until permanent hosted verification.
+
+Local 27/27 focused regression tests, including all 144 route/status
+combinations, strict config and CLI, frozen legacy dependency constraints
+for both install routes, exact gate adversarial fixtures; compile and
+static original path/name/command/exclusive-route checks PASS. No full
+repository test run locally; exact hosted benchmark and permanent
+candidate PR checks required on current revision. Do not mark ready or
+merge until owner status-check/branch settings evidence, the completed
+serial rehearsal and candidate hosted results are verified, and latency
+vs runner use is accepted. Verify again after merge on main; measure the
+added routing job overhead. Only then retire the temporary PR rehearsal
+and move to the other PR-workflow inventory.
+
 ## Remaining stages
 
 1. Initial hosted legacy and exact 1/2/4 parity verified above. Retain the
@@ -229,10 +561,10 @@ regression to the new shared contract.
 2. Measure repeated representative trials; choose a measured balance between
    latency, runner work and stable test outcomes. Estimate steady-state critical
    path and total runner minutes from actual per-job timings, not only test times.
-3. Separately test dependency cache (same dependency semantics, cache only
-   installation inputs, always run tests) and checkout savings only after
-   repo fixture/data dependency census. Keep full checkout until evidence
-   establishes safe alternatives.
+3. Cache experiment completed, no combined time gain; disable experimental
+   cache. Compare-only sparse checkout verified; retain full worker checkout
+   pending full fixture dependency census. Independently scheduled trial verified;
+   standalone completeness verified; promotion rehearsal with serial route staged.
 4. Only after parity and performance are verified, propose a separate PR for
    permanent workflow change preserving the current `Snapshot storage tests / test`
    check as a fail-closed aggregation gate. Validate missing/skipped/cancelled

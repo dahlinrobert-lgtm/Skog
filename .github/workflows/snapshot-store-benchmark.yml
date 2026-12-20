@@ -6,6 +6,7 @@ on:
       - "scripts/ci_snapshot_benchmark.py"
       - "tests/test_ci_snapshot_benchmark.py"
       - ".github/ci/snapshot-requirements.txt"
+      - ".github/ci/snapshot-timing-profile.json"
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,12 +21,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: .github/ci/snapshot-requirements.txt
       - name: Install same dependencies as Snapshot storage tests
         run: python -m pip install -r .github/ci/snapshot-requirements.txt
       - name: Profile complete serial discovery
-        run: python -m scripts.ci_snapshot_benchmark run --count 1 --index 0 --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/baseline.json"
+        run: python -m scripts.ci_snapshot_benchmark run --count 1 --index 0 --revision "$GITHUB_SHA" --profile .github/ci/snapshot-timing-profile.json --output "$RUNNER_TEMP/baseline.json"
       - uses: actions/upload-artifact@v4
         with:
           name: snapshot-benchmark-baseline
@@ -34,7 +33,6 @@ jobs:
           retention-days: 7
 
   shards:
-    needs: baseline
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -54,19 +52,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: .github/ci/snapshot-requirements.txt
       - name: Install same dependencies as Snapshot storage tests
         run: python -m pip install -r .github/ci/snapshot-requirements.txt
-      - uses: actions/download-artifact@v4
-        with:
-          name: snapshot-benchmark-baseline
-          path: ${{ runner.temp }}/benchmark-input
       - name: Run assigned whole-module shard
         env:
           SHARD_COUNT: ${{ matrix.count }}
           SHARD_INDEX: ${{ matrix.index }}
-        run: python -m scripts.ci_snapshot_benchmark run --count "$SHARD_COUNT" --index "$SHARD_INDEX" --revision "$GITHUB_SHA" --baseline "$RUNNER_TEMP/benchmark-input/baseline.json" --output "$RUNNER_TEMP/shard.json"
+        run: python -m scripts.ci_snapshot_benchmark run --count "$SHARD_COUNT" --index "$SHARD_INDEX" --revision "$GITHUB_SHA" --profile .github/ci/snapshot-timing-profile.json --output "$RUNNER_TEMP/shard.json"
       - uses: actions/upload-artifact@v4
         with:
           name: snapshot-benchmark-shard-${{ matrix.count }}-${{ matrix.index }}
@@ -88,6 +80,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: |
+            /scripts/ci_snapshot_benchmark.py
+            /.github/ci/snapshot-timing-profile.json
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -97,7 +93,8 @@ jobs:
           path: ${{ runner.temp }}/benchmark-reports
       - name: Verify identical discovery, assignments and outcomes
         run: |
-          python -m scripts.ci_snapshot_benchmark compare \
+          python -I scripts/ci_snapshot_benchmark.py compare \
+            --profile .github/ci/snapshot-timing-profile.json \
             --baseline "$RUNNER_TEMP/benchmark-reports/snapshot-benchmark-baseline/baseline.json" \
             --reports "$RUNNER_TEMP"/benchmark-reports/snapshot-benchmark-shard-*/shard.json \
             --output "$RUNNER_TEMP/summary.json"
@@ -105,5 +102,48 @@ jobs:
         with:
           name: snapshot-benchmark-summary
           path: ${{ runner.temp }}/summary.json
+          if-no-files-found: error
+          retention-days: 7
+
+  qualify:
+    needs: shards
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail closed if any shard is not successful
+        env:
+          SHARDS_RESULT: ${{ needs.shards.result }}
+        run: test "$SHARDS_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/ci_snapshot_benchmark.py
+            /.github/ci/snapshot-timing-profile.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: snapshot-benchmark-shard-*
+          path: ${{ runner.temp }}/qualification-reports
+      - name: Qualify both complete cohorts without serial reference
+        run: |
+          python -I scripts/ci_snapshot_benchmark.py qualify \
+            --profile .github/ci/snapshot-timing-profile.json --revision "$GITHUB_SHA" --count 2 \
+            --reports "$RUNNER_TEMP"/qualification-reports/snapshot-benchmark-shard-2-*/shard.json \
+            --output "$RUNNER_TEMP/qualification-2.json"
+          python -I scripts/ci_snapshot_benchmark.py qualify \
+            --profile .github/ci/snapshot-timing-profile.json --revision "$GITHUB_SHA" --count 4 \
+            --reports "$RUNNER_TEMP"/qualification-reports/snapshot-benchmark-shard-4-*/shard.json \
+            --output "$RUNNER_TEMP/qualification-4.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-qualification-summary
+          path: |
+            ${{ runner.temp }}/qualification-2.json
+            ${{ runner.temp }}/qualification-4.json
           if-no-files-found: error
           retention-days: 7
