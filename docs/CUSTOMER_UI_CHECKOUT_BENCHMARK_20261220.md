@@ -203,3 +203,68 @@ sequence/outcomes; do not merge on a failure. After owner merge verify
 main push UI and Snapshot, then retire automatic experimental PR trigger
 in separate review, preserve manual evidence/replay. Inventory next ranked
 PR workflows, no blanket test/path exclusions.
+
+## Permanent sparse checkout verified on #1959 and main
+
+[#1959](https://github.com/dahlinrobert-lgtm/Skog/pull/1959) merged at
+`cc0a96117d7b8561a92653b78886490193f57fa9`.
+[PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50630142899)
+and [PR Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50630142902)
+success; [paired benchmark #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50630142971)
+all four cohorts and comparator success on PR merge revision
+`328c6edd46f6c994d69325c8680ef78a6199ab75`. All five original archive ZIPs
+matched GitHub artifact SHA-256 and CRC; independently replayed exact
+summary with the promoted comparator and YAML, local Git blob hashes
+matched main. Equal runtime Node 22.24.0, Python 3.14.4, ubuntu26 image
+20261214.36.1. Both pairs 24 original commands, 573 reported passing
+occurrences, exact ordered reported identities/outcomes and negative
+control. Full 2975 tracked/materialized files, 972145066 bytes; sparse
+1870 materialized files, 79990260 bytes, zero of 1105 tracked data files.
+Pair 1 checkout 28.004660518s → 4.017536755s; pair 2 25.941902518s →
+3.694314450s. Five paired trials total: mean checkout 29.233278s →
+3.792269s (-87.0%). This is checkout interval, not guaranteed PR elapsed
+time, network transfer or billing.
+
+[Main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50632501915)
+and [main Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50632501910)
+both success, Snapshot route/4 workers/final test successful, serial
+intentionally skipped. Ordinary UI guard logs on PR and main confirm
+exact revision, sparse route, 1870 of 2975 tracked files materialized,
+zero materialized data files. Independently parsed all ordered reported
+Node/Python identities from both ordinary jobs: 573 each, exactly equal
+to benchmark report, no missing occurrence. Ordinary job log spans
+24.368s PR and 19.619s main (excludes initial queue).
+Reported test identities/outcomes are not unseen subtest/individual
+assertion evidence or proof for future dependencies. Full ordinary fallback
+route remains explicit reviewed literal change, locally verified; full
+benchmark route hosted verified, ordinary full configuration not separately
+run on GitHub.
+
+## Retire automatic experiment (candidate)
+
+Only the narrow pull_request trigger of the temporary benchmark is
+removed, leaving workflow_dispatch and all four workers, compare,
+permissions, timeout, report artifacts, fail-closed checks unchanged.
+Ordinary UI and Snapshot workflows, scripts, tests and original data
+unchanged. Parsed old/new YAML confirms exact semantic equality except
+removed PR trigger; 12/12 existing local regressions PASS on exact
+main source blobs. Keep manual experiment available, including reviewed
+workflow SHA binding. Existing branch rules unchanged; active main
+ruleset contains deletion, non-fast-forward and pull request rules,
+branch summary classic protection disabled and no required status
+contexts. Detailed classic protection endpoint denied (403); no rule
+changes. Await review and verify PR and main ordinary checks after merge,
+and ensure temporary benchmark is not triggered automatically.
+
+Next candidate per inventory: Private property synthetic transport.
+[Recent successful sample](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50618970169/job/156192032867):
+job log span 29.446s, checkout start to setup-python 27.303s, two
+original unittest commands 18 + 35 reported tests (0.011s + 0.255s).
+Current workflow uses full checkout and Python 3.12; direct tests and
+initial transitive imports reviewed (synthetic transport, versioned
+index, reference catalog, offline API/search, municipal/national
+publication and inventory envelope). This is an initial sample, not
+complete dependency closure. Review full transitive test/fixture
+dependencies and compare exact full/sparse workflows on identical
+revision before any permanent optimization. Preserve both commands and
+all current triggers and security/failure semantics.
