@@ -1,5 +1,6 @@
 """Regression for experimental UI checkout comparison, no external data."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -87,14 +88,23 @@ class ReportTests(unittest.TestCase):
             git("add", ".")
             git("-c", "user.name=CI", "-c", "user.email=ci@example.invalid",
                 "commit", "-qm", "fixture")
-            self.assertEqual(c.census(root, "full")["data_materialized"], 1)
+            revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+            self.assertEqual(c.verify_checkout(root, "full", revision)["data_materialized"], 1)
+            for mode, rev in (("bad", revision), ("full", "wrong"), ("sparse", revision)):
+                with self.subTest(mode=mode, rev=rev), self.assertRaises(ValueError):
+                    c.verify_checkout(root, mode, rev)
             git("sparse-checkout", "set", "--no-cone", "/*", "!/data/")
-            report = c.census(root, "sparse")
+            report = c.verify_checkout(root, "sparse", revision)
             self.assertEqual(report["materialized"], 4)
             self.assertEqual(report["data_materialized"], 0)
+            with self.assertRaises(ValueError):
+                c.verify_checkout(root, "full", revision)
+            git("sparse-checkout", "disable")
+            self.assertEqual(c.verify_checkout(root, "full", revision)["materialized"], 5)
+            git("sparse-checkout", "set", "--no-cone", "/*", "!/data/")
             (root / "docs/evidence.json").unlink()
             with self.assertRaises(ValueError):
-                c.census(root, "sparse")
+                c.verify_checkout(root, "sparse", revision)
 
     def paired_reports(self):
         return {(trial, mode): dict(self.report(mode), trial=trial,
@@ -155,6 +165,35 @@ class ReportTests(unittest.TestCase):
             (root / "customer-ui-checkout-full-1" / "extra.json").write_text("{}")
             with self.assertRaises(ValueError):
                 c.read_trial_reports(root)
+
+    def test_current_workflow_preserves_frozen_test_sequence(self):
+        root = Path(__file__).resolve().parents[1]
+        commands = c.commands(root)
+        self.assertEqual(len(commands), 24)
+        self.assertEqual(hashlib.sha256(json.dumps(commands, separators=(",", ":")).encode()).hexdigest(),
+                         "37b309d8cb575b6da607ddc39aaac07c1a47cdde311e959c2438a1ecef247333")
+
+    def test_explicit_full_fallback_preserves_frozen_test_sequence(self):
+        root = Path(__file__).resolve().parents[1]
+        raw = (root / c.WORKFLOW).read_bytes()
+        fallback = raw.replace(b"UI_CHECKOUT_MODE: sparse", b"UI_CHECKOUT_MODE: full")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            p.write_bytes(fallback)
+            self.assertEqual(c.workflow_digest(Path(tmp)), c.FALLBACK_WORKFLOW_SHA256)
+            self.assertEqual(c.commands(Path(tmp)), c.commands(root))
+
+    def test_promotion_binding_does_not_accept_historical_reports(self):
+        reports = self.paired_reports()
+        with self.assertRaises(ValueError):
+            c.compare_trials(reports, ["node example"], "rev", c.PROMOTED_WORKFLOW_SHA256)
+        for report in reports.values():
+            report["workflow_sha256"] = c.PROMOTED_WORKFLOW_SHA256
+        self.assertTrue(c.compare_trials(reports, ["node example"], "rev",
+                                         c.PROMOTED_WORKFLOW_SHA256)["reported_parity_all_four"])
+        with self.assertRaises(ValueError):
+            c.compare_trials(reports, ["node example"], "rev")
 
     def test_workflow_drift_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
