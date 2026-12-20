@@ -29,7 +29,8 @@ def reports():
 
 class PropertyCheckoutTests(unittest.TestCase):
     def test_comparison_and_failure_mutations(self):
-        with patch.object(c, "commands", return_value=list(c.COMMANDS)):
+        with patch.object(c, "commands", return_value=list(c.COMMANDS)), \
+                patch.object(c, "workflow_digest", return_value=c.WORKFLOW_SHA256):
             good = reports()
             result = c.compare(good, Path("."), "rev")
             self.assertTrue(result["reported_parity_all_four"])
@@ -55,6 +56,28 @@ class PropertyCheckoutTests(unittest.TestCase):
                     report["workflow_sha256"] = "wrong"
                 with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                     c.compare(bad, Path("."), "rev")
+
+    def test_promoted_and_explicit_full_workflows_preserve_commands(self):
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(c.commands(root), list(c.COMMANDS))
+        raw = (root / c.WORKFLOW).read_bytes()
+        fallback = raw.replace(b"PROPERTY_CHECKOUT_MODE: sparse", b"PROPERTY_CHECKOUT_MODE: full")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            p.write_bytes(fallback)
+            self.assertEqual(c.workflow_digest(Path(tmp)), c.FALLBACK_WORKFLOW_SHA256)
+            self.assertEqual(c.commands(Path(tmp)), list(c.COMMANDS))
+
+    def test_report_workflow_binding(self):
+        with patch.object(c, "commands", return_value=list(c.COMMANDS)), \
+                patch.object(c, "workflow_digest", return_value=c.PROMOTED_WORKFLOW_SHA256):
+            old = reports()
+            with self.assertRaises(ValueError):
+                c.compare(old, Path("."), "rev")
+            for report in old.values():
+                report["workflow_sha256"] = c.PROMOTED_WORKFLOW_SHA256
+            self.assertTrue(c.compare(old, Path("."), "rev")["reported_parity_all_four"])
 
     def test_artifacts_exact_set(self):
         with tempfile.TemporaryDirectory() as tmp:

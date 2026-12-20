@@ -161,3 +161,7 @@ No property code, workflow or path trigger changed in UI retirement.
 ## CI-PROPERTY-001: qualification candidate after #1960
 
 UI retirement PR and main ordinary UI success; no automatic experimental runs, manual dispatch retained. Private property synthetic transport dependency review and local 53 reported outcome parity complete; two full/sparse paired hosted trials staged separately, ordinary workflow unchanged. See [property checkout evidence](PRIVATE_PROPERTY_CHECKOUT_BENCHMARK_20261220.md). Await hosted parity and timing before permanent decision.
+
+## CI-PROPERTY-001: hosted benchmark success after #1961
+
+Two pairs with exact 53 reported pass identities and negative controls; 5 artifact ZIPs verified and summary replayed. Mean checkout 33.324→3.765s (-88.7%), mean job log span 38.164→9.242s (-75.8%, no queue). Stage separate permanent sparse candidate with explicit full rollback, unchanged original two test steps, check name, original paths/manual dispatch, guard dependencies only. Await hosted candidate verification; next ranked Sentinel reference and GeoPackage remain unchanged.
