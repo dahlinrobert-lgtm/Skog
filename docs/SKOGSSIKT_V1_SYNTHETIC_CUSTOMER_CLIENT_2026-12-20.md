@@ -263,3 +263,81 @@ beständig inkorg, faktisk autentisering eller kundrelease. Betalning
 fortsatt parkerad. Ingen produktions-/moln-/källändring, manuell dispatch,
 avisering till verkliga mottagare eller ny resurs. SOURCE_STATUS och
 DATA_OVERVIEW oförändrade.
+
+
+## V1-JOURNEY-BROWSER-02 – isolerad körmatris och resultatredovisning (2026-12-20)
+
+[#2044](https://github.com/dahlinrobert-lgtm/Skog/pull/2044) verifierad mergad
+`9dbd6d2158feb7058644a064b23b8a58a2bae387`. PR-head
+[UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50688547356)
+och [source probe](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50688547353)
+success; main [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50688682245)
+och [source probe](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50688682157)
+success. Run-level evidence, inga browserresultat här.
+
+Nästa inkrement [offline_journey.py](../skogskoll/tests/browser/customer-journey/offline_journey.py)
+bevarar de två tidigare scenariernas assertions; gemensam request-/errorgrind
+flyttas till varje separat browserkontext. 4 bredder × 2 scenarier = exakt
+åtta ordnade fall. Ny kontext för varje fall inklusive separat cookie/storage
+scope; property-first återlogin A/B sker i samma kontext inom sitt scenario.
+Sandbox, offline, blockerade service workers, request/websocket-deny,
+inga downloads, samma 14 assets. Inga nya nätverksmöjligheter eller fallback.
+Inga produktionsfiler ändrade.
+
+Rapport `v1-journey-browser-acceptance-2` har en fast rad för varje
+(width, scenario), pass/fail/not_run, passed/total och sanerad anledning.
+Start är HOLD, noll körda. Vid första fel: fail, resten not_run, ingen
+fortsättning eller retry. Case-pass kräver kontextstängning och inga
+blockerade routes eller page errors även under stängning. Totalpass
+kräver åtta pass samt lyckad browser- och Playwright-cleanup; runtime-
+eller cleanup-fel ger HOLD och CLI exit 1 även vid åtta enskilda pass.
+Exceptiontext, URLs, paths, DOM och screenshots exporteras inte.
+Processkill/extern timeout kan ge utebliven rapport; utebliven rapport
+är inte godkänd. Rapporten är lokal testresultatredovisning, inte
+autentiserad körattest, proveniens, bevis för systemomfattande egress-
+isolering eller rättighets-/releasebeslut. Exakt revision, runtimeidentitet
+och isoleringsbevis behöver kontrolleras separat vid faktiskt test.
+
+Lokal Python 3.12.16: `python -B skogskoll/tests/browser/customer-journey/offline_journey.py --boundary-only`
+**8/8** (2 tidigare boundary + 6 nya mockmetoder): hel matris, varje
+felposition, ny kontext, context/browser/Playwright cleanup, launch failure,
+request/websocket/page-error inkl. cleanup. Ingen verklig browserstart
+eller Playwright-import i mockfallen; compile PASS. Riktade Node 24.24.0
+25/25 igen och UI syntax PASS. Hosted ordinarie CI kvar; ingen workflow-
+eller testselektionsändring (journey boundary-only är lokalt opt-in).
+Actual browser fortfarande 0/8 för customer-journey och äldre 0/8 kvar.
+Förväntad Chromium-binär saknas i aktuell miljö, ingen installation,
+download, browserstart eller sänkt sandbox.
+
+### Ägarval och förberedelse av disponibel GitHub-testmiljö
+
+Robert valde isolerad tillfällig GitHub-testmiljö som nästa spår, med
+separat beslut om exakt runtime och körning. Det är ett planeringsbeslut,
+inte tillstånd att hämta, installera eller starta browser, ändra workflow,
+dispatche:a jobb eller skapa en resurs. Privat Windows/F03/F1R förblir
+separata tidigare HOLD; ingen automatisk fallback eller ersättning.
+
+Föreslagen avgränsad one-shot (inte godkänd för execution):
+
+| Del | Föreslagen gräns / krav |
+| --- | --- |
+| Körplats | En disponibel GitHub-hosted Linux runner; Ubuntu 24.04 som kandidat, exakt image/revision ännu ej verifierad |
+| Kod | Exakt mergad/reviewad commit, endast fixture och 14 tillåtna assets; dependency/asset-manifest och hashreadback |
+| Runtime | Fast version och SHA-256 för distributionsartefakter, installerad browser och relevanta dependencies; oberoende proveniens, licens/support/security review; inga flytande tags eller blind installer |
+| Identitet | Read-only repoåtkomst under staging; inga secrets, kund-/Azure-/Supabase-credentials, OIDC, skrivbehörighet eller tokens i browserns processmiljö |
+| Nätgrind | Separera approved acquisition från körfas; verifierad OS-/processgräns utan extern nätverksåtkomst under browserkörning, befintlig sandbox/CSP/route-deny kvar, inga externa probe-adresser eller egress-inferenser från enbart mock |
+| Omfattning | Exakt åtta customer-journey-fall, 1 körning, ingen automatisk retry/fallback eller annan suite, inga riktiga data |
+| Resursgräns | Förslag max 10 minuter totalt efter tillgänglig verifierad runtime, avbryt vid timeout; inga nya avgifter/abonnemang, separat kontroll av aktuell kostnadskvot och acquisition-budget innan beslut |
+| Rapport | Endast sanerad case-matris, exakt commit, verifierad runtime-/isoleringsevidens, exitkod och cleanupstatus. Ingen screenshot, nätlogg, secrets eller kunduppgift |
+
+Nästa tekniska förberedelse: granska exakt runner-image, installerad eller
+separat pinnad Playwright/Chromium-distribution och transitive dependency-
+closure; bedöm verifierbar isolering och sandbox i vald miljö. Bind manifest
+och körplan till exakt revision, resurs-/tid-/lagringsgräns och ägarbeslut.
+Om provenance, stödd sandbox eller network-isolation inte kan styrkas: HOLD,
+ingen browserstart, fallback eller ersättning av tidigare kontroll. Först
+efter separat godkännande av exakt plan: isolerad browserkörning och
+verifiering av rapporten. Ingen ny workflow eller dispatch i denna PR.
+
+Verklig Auth/PostgREST, kartintegration/CRS, källrättigheter, persistent
+avisering och release fortsatt HOLD, betalning parkerad.
