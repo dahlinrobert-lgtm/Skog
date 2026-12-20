@@ -12,8 +12,18 @@ import subprocess
 import time
 
 WORKFLOW = ".github/workflows/lantmateriet-gpkg-tests.yml"
-WORKFLOW_SHA256 = "bb675b7df50af6eaf5f26dbc9b88a097cc66a48b072f81c5d5d8849b8be7eff8"
-COUNTS = (10, 1, 959)
+HISTORICAL_SHA256 = "bb675b7df50af6eaf5f26dbc9b88a097cc66a48b072f81c5d5d8849b8be7eff8"
+EXPANDED_SHA256 = "009185fb5b51cb3fcd6d46c8c1e722b52c6761bd613cf5b564aac0c28d96e1e8"
+PROMOTED_SHA256 = "cd6f26d8b534ceb06a350e9d745d0409f7013a311fd6312b0091b37ffd4b7073"
+PROMOTED_FALLBACK_SHA256 = "f9306e6a53221430a0a8c1db67532dc36ce3a1df79cbc9f4472df0abab15b2a4"
+WORKFLOW_SHA256 = "dadf03e7b68d8c9a57836932f0cc0b92d95e2e7d5cbf30b137f39198b4f803eb"
+FALLBACK_SHA256 = "bc792295f875aa83c4ef809b17e35c7de0508fe94b035b2d83e2d22ba7e5f3b0"
+COUNTS = (10, 1, 984)
+PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
+            EXPANDED_SHA256: (77, (10, 1, 972)),
+            PROMOTED_SHA256: (77, (10, 1, 972)),
+            PROMOTED_FALLBACK_SHA256: (77, (10, 1, 972)),
+            WORKFLOW_SHA256: (78, COUNTS), FALLBACK_SHA256: (78, COUNTS)}
 FIXTURES = ("data/lantmateriet/fastighetsindelning_schema_v1.json",
             "data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv",
             "data-platform/reference/municipality_codes_scb_2026.csv")
@@ -31,16 +41,27 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def commands(root):
+def profile(root):
     raw = (root / WORKFLOW).read_bytes()
-    require(hashlib.sha256(raw).hexdigest() == WORKFLOW_SHA256,
-            "ordinary workflow changed; review and rebind experiment")
+    digest = hashlib.sha256(raw).hexdigest()
+    require(digest in PROFILES, "ordinary workflow changed; review and rebind experiment")
+    modules, counts = PROFILES[digest]
     found = re.findall(r"^        run: (.+)$", raw.decode(), re.M)
+    if digest in (PROMOTED_SHA256, PROMOTED_FALLBACK_SHA256, WORKFLOW_SHA256, FALLBACK_SHA256):
+        require(found[:2] == [
+            'test "$GPKG_CHECKOUT_MODE" = sparse || test "$GPKG_CHECKOUT_MODE" = full',
+            'python -m scripts.ci_gpkg_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-checkout-guard.json" verify-checkout --mode "$GPKG_CHECKOUT_MODE"'],
+            "unexpected candidate guard")
+        found = found[2:]
     require(len(found) == 5 and tuple(found[:4]) == PREFIX and
-            re.fullmatch(r"python -m unittest(?: tests\.test_\w+){76} -v", found[4]),
+            re.fullmatch(r"python -m unittest(?: tests\.test_\w+){" + str(modules) + r"} -v", found[4]),
             "unexpected ordinary command sequence")
-    require(len(set(found[4].split()[3:-1])) == 76, "duplicate module")
-    return found
+    require(len(set(found[4].split()[3:-1])) == modules, "duplicate module")
+    return digest, counts, found
+
+
+def commands(root):
+    return profile(root)[2]
 
 
 def git(root, *args):
@@ -189,13 +210,13 @@ def positive(x):
 
 def run(root, revision, mode, trial, checkout_seconds):
     require(positive(checkout_seconds), "invalid checkout duration")
-    original = commands(root)
+    digest, expected_counts, original = profile(root)
     tracked = census(root, mode, revision)
     runtime = dict(python=platform.python_version(), system=platform.system(),
                    machine=platform.machine(), image_os=os.environ.get("ImageOS", ""),
                    image_version=os.environ.get("ImageVersion", ""), sqlite=sqlite3.sqlite_version)
     steps = []
-    counts = iter(COUNTS)
+    counts = iter(expected_counts)
     for i, command in enumerate(original):
         out, seconds = execute(root, command)
         step = dict(command=command, seconds=seconds)
@@ -208,13 +229,13 @@ def run(root, revision, mode, trial, checkout_seconds):
         steps.append(step)
     proof = negative(root)
     require(census(root, mode, revision) == tracked, "checkout changed")
-    return dict(revision=revision, workflow_sha256=WORKFLOW_SHA256, mode=mode, trial=trial,
+    return dict(revision=revision, workflow_sha256=digest, mode=mode, trial=trial,
                 checkout_seconds=checkout_seconds, checkout=tracked, runtime=runtime,
                 steps=steps, negative_control=proof)
 
 
 def compare(reports, root, revision):
-    expected = commands(root)
+    digest, expected_counts, expected = profile(root)
     require(set(reports) == {(t, m) for t in (1, 2) for m in ("full", "sparse")},
             "wrong cohort set")
     ref = reports[1, "full"]
@@ -222,7 +243,7 @@ def compare(reports, root, revision):
     summaries = []
     for (trial, mode), r in sorted(reports.items()):
         require((r["revision"], r["workflow_sha256"], r["trial"], r["mode"]) ==
-                (revision, WORKFLOW_SHA256, trial, mode) and r["negative_control"] is True,
+                (revision, digest, trial, mode) and r["negative_control"] is True,
                 "provenance/negative control mismatch")
         require(positive(r["checkout_seconds"]) and r["runtime"] == ref["runtime"]
                 and all(r["runtime"].values()), "invalid checkout time or runtime")
@@ -234,7 +255,7 @@ def compare(reports, root, revision):
                     and isinstance(s[key], list) and s[key] and s[key] == other[key]
                     and len(s[key]) == len(set(s[key])), "dependency or identity mismatch")
             if key == "identities":
-                require(len(s[key]) == COUNTS[(1, 2, 4).index(i)]
+                require(len(s[key]) == expected_counts[(1, 2, 4).index(i)]
                         and all(re.fullmatch(IDENTITY, name) for name in s[key]),
                         "unreviewed or incomplete test identities")
     a, b = ref["checkout"], reports[1, "sparse"]["checkout"]
@@ -251,8 +272,8 @@ def compare(reports, root, revision):
                               sparse_checkout_seconds=sparse["checkout_seconds"],
                               full_original_seconds=sum(s["seconds"] for s in full["steps"]),
                               sparse_original_seconds=sum(s["seconds"] for s in sparse["steps"])))
-    return dict(revision=revision, workflow_sha256=WORKFLOW_SHA256, full=a, sparse=b,
-                reported_parity_all_four=True, counts=list(COUNTS), trials=summaries)
+    return dict(revision=revision, workflow_sha256=digest, full=a, sparse=b,
+                reported_parity_all_four=True, counts=list(expected_counts), trials=summaries)
 
 
 def read_reports(root):
@@ -278,12 +299,18 @@ def main():
     worker.add_argument("--mode", choices=("full", "sparse"), required=True)
     worker.add_argument("--trial", type=int, choices=(1, 2), required=True)
     worker.add_argument("--checkout-seconds", type=float, required=True)
+    guard = sub.add_parser("verify-checkout")
+    guard.add_argument("--mode", choices=("full", "sparse"), required=True)
     comp = sub.add_parser("compare")
     comp.add_argument("--reports-dir", type=Path, required=True)
     a = parser.parse_args()
     root = a.root.resolve()
-    result = (run(root, a.revision, a.mode, a.trial, a.checkout_seconds)
-              if a.action == "run" else compare(read_reports(a.reports_dir), root, a.revision))
+    if a.action == "verify-checkout":
+        result = dict(revision=a.revision, mode=a.mode, checkout=census(root, a.mode, a.revision))
+    elif a.action == "run":
+        result = run(root, a.revision, a.mode, a.trial, a.checkout_seconds)
+    else:
+        result = compare(read_reports(a.reports_dir), root, a.revision)
     a.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     if a.action == "compare":
         print(json.dumps(result, indent=2))
