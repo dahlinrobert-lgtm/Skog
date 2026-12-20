@@ -64,6 +64,187 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertNotIn("address", result)
         self.assertNotIn("port", result)
 
+    def windows_fixture(self):
+        return {
+            "synthetic_only": True, "platform": "fixture_win32",
+            "environment_keys": list(gate.FIXTURE_WINDOWS_ENV_KEYS),
+            "context": dict(gate.FIXTURE_WINDOWS_CONTEXT),
+            "process": dict(gate.FIXTURE_WINDOWS_PROCESS),
+            "system_chain_policy": dict(gate.FIXTURE_WINDOWS_TRUST),
+            "stages": list(gate.FIXTURE_WINDOWS_STAGES),
+        }
+
+    def windows_check(self, reason, observation=None, *, consistent=False,
+                      review=None, policy=None, documentary=True):
+        result = gate.rehearse_windows_bootstrap(
+            self.review if review is None else review, self.evidence, self.candidate,
+            dict(gate.FIXTURE_TRUST_POLICY) if policy is None else policy,
+            self.windows_fixture() if observation is None else observation)
+        self.assertEqual(result["reason"], reason)
+        self.assertIs(result["synthetic_windows_bootstrap_consistent"], consistent)
+        self.assertIs(result["synthetic_documentary_binding_consistent"], documentary)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(result["network_requests"], 0)
+        for key in ("actual_windows_environment_verified", "actual_windows_chain_policy_verified",
+                    "actual_windows_trust_loaded", "actual_tls_context_created",
+                    "trust_store_modified", "bootstrap_authorized", "actual_trust_store_verified",
+                    "actual_connection_authorized", "actual_tls_verified", "actual_peer_verified",
+                    "actual_resolution_verified", "synthetic_connection_policy_consistent",
+                    "actual_provider_mode_verified", "actual_provider_port_verified",
+                    "actual_account_scope_verified", "actual_package_rights_verified",
+                    "credentials_accessed", "listing_authorized", "download_authorized"):
+            self.assertIs(result[key], False)
+        for key in ("environment_keys", "context", "process", "system_chain_policy", "stages",
+                    "address", "port", "host"):
+            self.assertNotIn(key, result)
+
+    def exercise_windows_bootstrap(self):
+        from unittest.mock import patch
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context")]
+            self.windows_check("synthetic_windows_bootstrap_complete", consistent=True)
+            o = self.windows_fixture()
+            o["environment_keys"] = ["SystemRoot", "windir", "Temp", "tmp"]
+            self.windows_check("synthetic_windows_bootstrap_complete", o, consistent=True)
+            for name in ("SSL_CERT_FILE", "ssl_cert_dir", "SSLKEYLOGFILE", "OPENSSL_CONF",
+                         "OPENSSL_MODULES", "HTTPS_PROXY", "PYTHONPATH", "REQUESTS_CA_BUNDLE",
+                         "SystemRoot", "TMP=fixture", "", "ＴＭＰ"):
+                with self.subTest(environment=name):
+                    o = self.windows_fixture()
+                    o["environment_keys"][-1] = name
+                    self.windows_check("synthetic_windows_environment_rejected", o)
+            for malformed in (None, {}, ["SYSTEMROOT"], ["SYSTEMROOT"] * 5,
+                              ["SYSTEMROOT", "WINDIR", "TEMP", True]):
+                o = self.windows_fixture()
+                o["environment_keys"] = malformed
+                self.windows_check("synthetic_windows_environment_rejected", o)
+            for section, expected, reason in (
+                ("process", gate.FIXTURE_WINDOWS_PROCESS, "synthetic_windows_process_rejected"),
+                ("context", gate.FIXTURE_WINDOWS_CONTEXT, "synthetic_windows_context_rejected"),
+                ("system_chain_policy", gate.FIXTURE_WINDOWS_TRUST, "synthetic_windows_chain_policy_rejected")):
+                for key, value in expected.items():
+                    with self.subTest(section=section, field=key):
+                        o = self.windows_fixture()
+                        o[section][key] = not value if type(value) is bool else (True if type(value) is int else "wrong")
+                        self.windows_check(reason, o)
+                        o = self.windows_fixture()
+                        del o[section][key]
+                        self.windows_check(reason, o)
+                o = self.windows_fixture()
+                o[section]["owner_approved"] = True
+                self.windows_check(reason, o)
+            # A native constructor can be pre-seeded even without an explicit
+            # load call. Nonzero counts must not pass the empty-context gate.
+            for field in ("initial_x509_count", "initial_ca_count", "initial_crl_count"):
+                o = self.windows_fixture()
+                o["context"][field] = 1
+                self.windows_check("synthetic_windows_context_rejected", o)
+            for stages in (list(reversed(gate.FIXTURE_WINDOWS_STAGES)),
+                           list(gate.FIXTURE_WINDOWS_STAGES[:-1]), None,
+                           ["environment_checked"] * 4):
+                o = self.windows_fixture()
+                o["stages"] = stages
+                self.windows_check("synthetic_windows_stage_order_rejected", o)
+            for key, value in (("platform", "win32"), ("synthetic_only", False),
+                               ("credentials", "fixture"), ("trust_path", "fixture")):
+                o = self.windows_fixture()
+                o[key] = value
+                self.windows_check("synthetic_windows_shape_rejected", o)
+            r = dict(self.review, terms_reviewed=False)
+            self.windows_check("scope_or_terms_mismatch", review=r, documentary=False)
+            self.windows_check("synthetic_trust_policy_mismatch",
+                               policy=dict(gate.FIXTURE_TRUST_POLICY, custom_ca=True))
+            for guard in guards:
+                guard.assert_not_called()
+        for policy in (gate.FIXTURE_WINDOWS_PROCESS, gate.FIXTURE_WINDOWS_CONTEXT, gate.FIXTURE_WINDOWS_TRUST):
+            with self.assertRaises(TypeError):
+                policy["new"] = True
+
+    def census_fixture(self):
+        rows = []
+        for i, (location, store) in enumerate(gate.FIXTURE_WINDOWS_CENSUS_STORES):
+            rows.append({"location": location, "store": store, "opened_existing_read_only": True,
+                         "open_calls": 1, "certificates_seen": i, "enumeration_calls": i + 1,
+                         "contexts_consumed": i, "terminal": "CRYPT_E_NOT_FOUND",
+                         "close_calls": 1, "close_check_passed": True,
+                         "start_ms": i * 100, "end_ms": (i + 1) * 100})
+        return {"synthetic_only": True, "rows": rows,
+                "supervisor": {"external_deadline_armed": True, "worker_exit_confirmed": True,
+                               "worker_handle_released": True, "network_isolation_confirmed": True,
+                               "elapsed_ms": 600, "network_requests": 0, "store_writes": 0,
+                               "certificate_exports": 0, "chain_calls": 0}}
+
+    def census_check(self, reason, observation=None, plan=None, consistent=False):
+        result = gate.rehearse_windows_census(
+            dict(gate.FIXTURE_WINDOWS_CENSUS_PLAN) if plan is None else plan,
+            self.census_fixture() if observation is None else observation)
+        self.assertEqual(result["reason"], reason)
+        self.assertIs(result["synthetic_windows_census_consistent"], consistent)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(result["network_requests"], 0)
+        for key in ("actual_census_executed", "actual_physical_store_provenance_verified",
+                    "actual_chain_distrust_verified", "actual_revocation_verified",
+                    "actual_network_isolation_verified", "actual_store_handles_verified",
+                    "census_authorized", "bootstrap_authorized", "actual_windows_trust_loaded",
+                    "actual_trust_store_verified", "actual_connection_authorized",
+                    "actual_tls_context_created", "listing_authorized", "download_authorized",
+                    "credentials_accessed", "trust_store_modified"):
+            self.assertIs(result[key], False)
+        for key in ("rows", "certificates_seen", "supervisor", "store", "location"):
+            self.assertNotIn(key, result)
+
+    def exercise_windows_census(self):
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "subprocess.Popen")]
+            self.census_check("synthetic_windows_census_complete", consistent=True)
+            o = self.census_fixture()
+            n = gate.FIXTURE_WINDOWS_CENSUS_MAX_CERTS
+            o["rows"][0].update(certificates_seen=n, contexts_consumed=n, enumeration_calls=n + 1)
+            self.census_check("synthetic_windows_census_complete", o, consistent=True)
+            for field, value in gate.FIXTURE_WINDOWS_CENSUS_PLAN.items():
+                with self.subTest(plan_field=field):
+                    plan = dict(gate.FIXTURE_WINDOWS_CENSUS_PLAN)
+                    plan[field] = not value if type(value) is bool else (True if type(value) is int else "wrong")
+                    self.census_check("synthetic_census_plan_rejected", plan=plan)
+            for rows in ([], self.census_fixture()["rows"][:-1], [self.census_fixture()["rows"][0]] * 7):
+                o = self.census_fixture(); o["rows"] = rows
+                self.census_check("synthetic_census_scope_rejected", o)
+            for field, value in (("location", "LOCAL_MACHINE"), ("store", "MY"),
+                                 ("open_calls", 2), ("opened_existing_read_only", False),
+                                 ("enumeration_calls", 0), ("contexts_consumed", 1),
+                                 ("terminal", "ERROR_ACCESS_DENIED"), ("close_calls", 0),
+                                 ("close_check_passed", False), ("open_calls", True)):
+                o = self.census_fixture(); o["rows"][0][field] = value
+                self.census_check("synthetic_census_row_rejected", o)
+            for field, value in (("certificates_seen", -1), ("certificates_seen", True),
+                                 ("certificates_seen", n + 1), ("start_ms", -1),
+                                 ("end_ms", 1001), ("end_ms", True)):
+                o = self.census_fixture(); o["rows"][0][field] = value
+                self.census_check("synthetic_census_budget_rejected", o)
+            o = self.census_fixture(); o["rows"][1]["start_ms"] = 99
+            self.census_check("synthetic_census_budget_rejected", o)
+            for key, value in (("external_deadline_armed", False), ("worker_exit_confirmed", False),
+                               ("worker_handle_released", False), ("network_isolation_confirmed", False),
+                               ("network_requests", 1), ("store_writes", 1), ("certificate_exports", 1),
+                               ("chain_calls", 1), ("network_requests", False)):
+                o = self.census_fixture(); o["supervisor"][key] = value
+                self.census_check("synthetic_census_supervisor_rejected", o)
+            for elapsed in (599, 6001, True, None):
+                o = self.census_fixture(); o["supervisor"]["elapsed_ms"] = elapsed
+                self.census_check("synthetic_census_budget_rejected", o)
+            o = self.census_fixture(); o["rows"][0]["certificate_der"] = b"fixture"
+            self.census_check("synthetic_census_row_shape_rejected", o)
+            o = self.census_fixture(); o["owner_approved"] = True
+            self.census_check("synthetic_census_shape_rejected", o)
+            for guard in guards:
+                guard.assert_not_called()
+        with self.assertRaises(TypeError):
+            gate.FIXTURE_WINDOWS_CENSUS_PLAN["read_only"] = False
+
     def check(self, reason, review=None, evidence=None, candidate=None, consistent=False):
         result = gate.rehearse_documentary_binding(
             self.review if review is None else review,
@@ -90,9 +271,18 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertEqual(held["reason"], "provider_connection_policy_held")
         self.assertFalse(held["actual_connection_authorized"])
         self.assertFalse(held["actual_trust_store_verified"])
+        census = gate.windows_census_status()
+        self.assertEqual(census["reason"], "provider_windows_census_held")
+        self.assertIs(census["census_authorized"], False)
+        bootstrap = gate.windows_bootstrap_status()
+        self.assertEqual(bootstrap["reason"], "provider_windows_bootstrap_held")
+        self.assertIs(bootstrap["bootstrap_authorized"], False)
+        self.assertIs(bootstrap["synthetic_windows_bootstrap_consistent"], False)
 
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
+        self.exercise_windows_bootstrap()
+        self.exercise_windows_census()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):
                 o = self.connection_fixture()

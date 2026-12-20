@@ -178,6 +178,8 @@ def _one(ctx, scope, ordinal, request_sha, reply, deadline, *, worker=_worker):
             return ("response_budget_exceeded", None, None, started, True)
         if phase == 4:
             return ("invalid_wire", None, None, started, True)
+        if phase == 5:
+            return ("tls_rejected", None, None, started, True)
         if phase != 2 or not 100 <= status <= 599 or not 0 <= length <= MAX_BODY:
             return ("invalid_result", None, None, started, True)
         return ("observed", status, bytes(packet[:length]), started, True)
