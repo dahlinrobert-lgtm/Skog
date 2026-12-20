@@ -326,3 +326,200 @@ class ActualNeighborTests(unittest.TestCase):
         self.assertEqual(result["neighbor_membership"]["status"], "unknown")
         self.assertEqual(layer(result)["status"], "fixture_matched")
         self.assertEqual(layer(result, "adjacent")["status"], "unknown")
+
+
+def independent_inventories(f):
+    from scripts.property_snapshot_match import FixtureInventory
+    # In this synthetic fixture the intended census exists before observation;
+    # caller assertions would not suffice for a real source.
+    return {key: FixtureInventory(pin, tuple(r["id"] for r in f.docs[key]["records"]), True)
+            for key, pin in f.expected.items()}
+
+
+def covered_run(f, inventories, **kwargs):
+    from scripts.property_snapshot_match import match_covered_fixture_handoff
+    args = dict(expected_reference="fixture-ref-own", generation=f.generation,
+                own_scope=f.scopes["own"], adjacent_scope=f.scopes["adjacent"],
+                as_of=110, max_age_by_source={"property":20,"planned":20,"completed":20},
+                max_layer_skew=5, expected=f.expected, observed=f.observed,
+                inventories=inventories)
+    return match_covered_fixture_handoff(**(args | kwargs))
+
+
+def set_observation(f, source, timestamp):
+    for zone in f.scopes:
+        key = zone, source
+        f.expected[key] = replace(f.expected[key], observed_at=timestamp)
+        f.observed[key] = replace(f.observed[key], pin=f.expected[key])
+
+
+def mock_no_intersection(parcels, events, pin):
+    count = len(events)
+    return {"event_count":count,"parcel_feature_count":len(parcels),
+            "status_counts":{"unmatched":count} if count else {}}
+
+
+class CoveragePolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.f = Fixture()
+
+    def run_mock(self, inventories=None, **kw):
+        if inventories is None:
+            inventories = independent_inventories(self.f)
+        hits = [{"reference":"fixture-ref-adjacent","relation":"shared_boundary"}]
+        with patch("scripts.property_snapshot_match._classify_neighbors",
+                   return_value={"status":"complete","hits":hits}), patch(
+                "scripts.property_snapshot_match._match", side_effect=mock_no_intersection):
+            return covered_run(self.f, inventories, **kw)
+
+    def test_complete_fixture_no_intersection_never_actual_absence(self):
+        r = self.run_mock()
+        self.assertEqual(layer(r)["fixture_outcome"], "no_intersection_in_complete_fixture_scope")
+        self.assertEqual(layer(r)["properties"][0]["fixture_outcome"],
+                         "no_intersection_in_complete_fixture_scope")
+        self.assertEqual(layer(r)["presence"], "unknown")
+        self.assertFalse(r["absence_verified"])
+        self.assertFalse(r["coverage_verified"])
+        self.assertEqual(r["decision"], "HOLD")
+        self.assertEqual(r["zones"]["own"]["comparison_status"], "fixture_time_window_compatible")
+
+    def test_missing_inventory_preserves_other_scope_and_layer(self):
+        inv = independent_inventories(self.f)
+        del inv["own","planned"]
+        r = self.run_mock(inv)
+        self.assertEqual(r["slot_status"]["own"]["planned"], "missing_inventory")
+        self.assertEqual(layer(r)["fixture_outcome"], "unknown")
+        self.assertEqual(layer(r, source="completed")["fixture_outcome"],
+                         "no_intersection_in_complete_fixture_scope")
+        self.assertEqual(layer(r, "adjacent")["status"], "fixture_matched")
+
+    def test_inventory_identity_count_and_duplicate_mismatch(self):
+        key = ("own","planned")
+        inv = independent_inventories(self.f)
+        original = inv[key]
+        for change in (dict(record_ids=()),dict(record_ids=("fixture-hit","fixture-hit","fixture-miss")),
+                       dict(record_ids=("fixture-hit","fixture-touch","fixture-other")),
+                       dict(complete=False),dict(pin=self.f.expected["adjacent","planned"]),
+                       dict(pin=replace(original.pin, observed_at=100.0)),
+                       dict(pin=replace(original.pin, complete=1))):
+            with self.subTest(change=change):
+                inv[key] = replace(original, **change)
+                r = self.run_mock(inv)
+                self.assertEqual(r["slot_status"]["own"]["planned"], "inventory_unverified")
+                self.assertEqual(layer(r)["fixture_outcome"], "unknown")
+
+    def test_stale_future_and_exact_age_boundary(self):
+        for timestamp, status in ((89,"stale_snapshot"),(111,"future_snapshot"),
+                                  (90,"complete_fresh_fixture_slot")):
+            with self.subTest(timestamp=timestamp):
+                set_observation(self.f,"planned",timestamp)
+                r = self.run_mock()
+                self.assertEqual(r["slot_status"]["own"]["planned"],status)
+                if timestamp != 90:
+                    self.assertEqual(layer(r)["fixture_outcome"], "unknown")
+                self.assertEqual(layer(r,source="completed")["status"], "fixture_matched")
+
+    def test_independent_fresh_layers_skew_blocks_comparison_only(self):
+        set_observation(self.f,"planned",94)
+        r = self.run_mock()
+        self.assertEqual(layer(r)["fixture_outcome"], "no_intersection_in_complete_fixture_scope")
+        self.assertEqual(r["zones"]["own"]["comparison_status"], "snapshot_time_skew")
+        self.assertEqual(r["status"], "partial")
+        self.assertEqual(r["zones"]["own"]["ongoing_harvest"], "unknown")
+
+    def test_unqualified_property_blocks_neighbor_without_false_absence(self):
+        inv = independent_inventories(self.f)
+        del inv["adjacent","property"]
+        r = self.run_mock(inv)
+        self.assertEqual(layer(r,"adjacent")["fixture_outcome"],"unknown")
+        self.assertEqual(layer(r)["status"],"fixture_matched")
+        del inv["own","property"]
+        r = self.run_mock(inv)
+        self.assertEqual(r["status"],"blocked")
+        self.assertFalse(r["absence_verified"])
+
+    def test_incomplete_slot_and_mutated_bytes_not_matched(self):
+        key = ("own","planned")
+        self.f.expected[key] = replace(self.f.expected[key], complete=False)
+        self.f.observed[key] = replace(self.f.observed[key],pin=self.f.expected[key])
+        r = self.run_mock()
+        self.assertEqual(r["slot_status"]["own"]["planned"],"incomplete_or_unreviewed")
+        key = ("own","completed")
+        self.f.observed[key] = replace(self.f.observed[key],payload=b"changed")
+        r = self.run_mock()
+        self.assertEqual(r["slot_status"]["own"]["completed"],"payload_mismatch")
+        self.assertEqual(layer(r,source="completed")["fixture_outcome"],"unknown")
+
+    def test_invalid_policy_and_foreign_inventory(self):
+        for kw in (dict(as_of=True),dict(max_layer_skew=-1),dict(max_age_by_source={"planned":20})):
+            self.assertEqual(self.run_mock(**kw)["reason"],"invalid_fixture_policy")
+        inv=independent_inventories(self.f)
+        inv["foreign","property"]=inv["own","property"]
+        self.assertEqual(self.run_mock(inv)["reason"],"foreign_inventory_slot")
+
+    def test_invalid_match_count_never_no_intersection(self):
+        with patch("scripts.property_snapshot_match._match",return_value={
+                "event_count":3,"parcel_feature_count":1,"status_counts":{"unmatched":2}}):
+            r=covered_run(self.f,independent_inventories(self.f),adjacent_scope=None,
+                expected={k:v for k,v in self.f.expected.items() if k[0]=="own"},
+                observed={k:v for k,v in self.f.observed.items() if k[0]=="own"})
+        # Foreign inventory must be rejected; then test the exact own-only request.
+        self.assertEqual(r["reason"],"foreign_inventory_slot")
+        with patch("scripts.property_snapshot_match._match",return_value={
+                "event_count":3,"parcel_feature_count":1,"status_counts":{"unmatched":2}}):
+            inv={k:v for k,v in independent_inventories(self.f).items() if k[0]=="own"}
+            r=covered_run(self.f,inv,adjacent_scope=None,
+                expected={k:v for k,v in self.f.expected.items() if k[0]=="own"},
+                observed={k:v for k,v in self.f.observed.items() if k[0]=="own"})
+        self.assertEqual(layer(r)["fixture_outcome"],"unknown")
+
+    def test_neighbor_overlap_review_withholds_even_fixture_no_hit(self):
+        add_neighbor(self.f,"overlap",polygon(5,5))
+        hits=[{"reference":"fixture-ref-adjacent","relation":"shared_boundary"},
+              {"reference":"fixture-ref-overlap","relation":"overlap_review"}]
+        with patch("scripts.property_snapshot_match._classify_neighbors",
+                   return_value={"status":"complete","hits":hits}), patch(
+                "scripts.property_snapshot_match._match",side_effect=mock_no_intersection):
+            r=covered_run(self.f,independent_inventories(self.f))
+        self.assertEqual(layer(r,"adjacent")["fixture_outcome"],"review_required")
+        self.assertEqual(layer(r,"adjacent")["properties"][0]["fixture_outcome"],"review_required")
+        self.assertEqual(r["status"],"partial")
+
+
+class ActualCoverageTests(unittest.TestCase):
+    def test_positive_boundary_and_empty_inventory(self):
+        f=Fixture()
+        f.docs["own","completed"]["records"]=[]
+        f.pin(("own","completed"))
+        f.docs["adjacent","completed"]["records"]=[{"id":"fixture-touch","geometry":polygon(20)}]
+        f.pin(("adjacent","completed"))
+        r=covered_run(f,independent_inventories(f))
+        self.assertEqual(layer(r)["fixture_outcome"],"fixture_positive_intersection")
+        self.assertEqual(layer(r,source="completed")["fixture_outcome"],
+                         "no_intersection_in_complete_fixture_scope")
+        self.assertEqual(layer(r,"adjacent","completed")["fixture_outcome"],
+                         "fixture_boundary_contact_only")
+        self.assertFalse(r["absence_verified"])
+
+    def test_empty_observation_without_independent_census_is_unknown(self):
+        f=Fixture()
+        expected_inventory=independent_inventories(f)
+        f.docs["own","planned"]["records"]=[]
+        f.pin(("own","planned"))
+        r=covered_run(f,expected_inventory)
+        self.assertEqual(layer(r)["fixture_outcome"],"unknown")
+        self.assertEqual(layer(r,source="completed")["fixture_outcome"],"fixture_positive_intersection")
+
+    def test_multiple_neighbor_review_not_individual_no_hit(self):
+        f=Fixture()
+        key=("adjacent","property")
+        f.docs[key]["records"][0]["geometry"]=polygon(10,0,5)
+        f.pin(key)
+        add_neighbor(f,"upper",polygon(10,5,5))
+        key=("adjacent","planned")
+        f.docs[key]["records"]=[{"id":"fixture-cross","geometry":polygon(9,4,2)}]
+        f.pin(key)
+        r=covered_run(f,independent_inventories(f))
+        self.assertEqual(layer(r,"adjacent")["fixture_outcome"],"review_required")
+        self.assertTrue(all(p["fixture_outcome"]=="review_required"
+                            for p in layer(r,"adjacent")["properties"]))

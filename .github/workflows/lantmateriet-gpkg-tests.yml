@@ -227,6 +227,7 @@ permissions:
 # Snapshot handoff: 81 modules, 1026 main tests (+12).
 # Snapshot match: 82 modules, 1037 main tests (+11).
 # Snapshot neighbor membership: 82 modules, 1047 main tests (+10).
+# Snapshot coverage policy: 82 modules, 1060 main tests (+13).
 # Canonical original command sequence. The profile parser validates these exact
 # commands and the entire workflow hash before any test executes.
 env:
