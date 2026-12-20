@@ -139,3 +139,67 @@ separate reviewed permanent rollout with conservative full fallback and
 unmodified named check/triggers/test commands; then verify main and retire
 automatic benchmark trigger. No permanent change until evidence.
 
+
+## Repeat hosted trials verified – #1957
+
+[#1957](https://github.com/dahlinrobert-lgtm/Skog/pull/1957) merged.
+[Benchmark #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50629242444)
+succeeded on PR merge revision `fac0f63aba560ab79fe99b111c10ed1dbed2c4a0`.
+All five artifact ZIP SHA-256/CRC validated, exact independent replay of
+hosted summary using original comparator. All four cohorts executed the same
+24 commands with 573 reported passing occurrences, exact reported identities,
+multiplicity, outcomes and negative controls; no skipped command, not hidden
+subtest/individual assertion evidence. Equal runtime across all four:
+Node 22.24.0, Python 3.14.4, ubuntu26 image 20261214.36.1. Full checkout
+2973 tracked/materialized files, 972091607 bytes; sparse 1868 materialized,
+79936801 bytes, zero of 1105 tracked data files.
+[PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50629242488),
+[PR Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50629242482),
+[main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50629533173)
+and [main Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50629533165)
+all succeeded. Main inspected at `53c5d9c4755441a1b6cce7da11e432488fb0375d`.
+
+| Paired trial | Full checkout s | Sparse checkout s | Full job log span s | Sparse job log span s |
+|---|---:|---:|---:|---:|
+| #1956 first | 50.853813340 | 3.706115486 | 71.420 | 21.746 |
+| #1957 trial 1 | 13.522260449 | 4.036551945 | 34.706 | 21.776 |
+| #1957 trial 2 | 27.843753661 | 3.506827247 | 44.848 | 22.454 |
+
+Mean checkout 30.740s to 3.750s (-87.8%); mean job log span 50.325s to
+21.992s (-56.3%). Log span excludes initial queue. Test command times
+13.922 vs 14.559s, 13.943 vs 15.988s for repeated pairs; savings attributable
+to checkout, not skipped tests. Three pairs are not a guaranteed speedup
+for all PRs, network transfer or billing evidence.
+
+## Permanent candidate (stage for review, not yet hosted verified)
+
+Ordinary workflow preserves existing name, job ID, PR/push branch/path
+filters (add guard and its test as dependencies), Ubuntu, Node 22, same
+24 original test steps including GPG environment, read-only permissions
+and HTTP/1.1. Exactly one checkout route selected by job-level literal
+`UI_CHECKOUT_MODE: sparse`; full rollback is a reviewed change of that
+literal to `full`, no automatic fallback/skip/second job. Both routes use
+persist-credentials false as in the successful benchmarks. Sparse retains
+all tracked paths except root data/ using tested non-cone patterns.
+Before any test validate mode, exact GITHUB_SHA and actual presence/absence
+of every tracked file according to route. Bad revision, unknown route or
+missing required file fails the job. No fixture/data change, no branch-rule
+change; existing tests still fail if a future data dependency is required.
+No production storage, secrets or network sources touched.
+
+Experimental comparator now recognizes exact old, proposed sparse and
+explicit full YAML digests (review/rebind on other workflow drift) and
+preserves the original 24 command sequence. The two guard blocks are not
+test commands; they are separately executed by the ordinary check.
+Historical default comparison binding retained. 12 local regressions PASS
+including actual Git sparse/full switch, invalid mode/revision and missing
+file failure, immutable command digest, explicit full fallback and report
+binding. Parsed YAML verifies original steps unchanged, preserved paths,
+exclusive modes and HTTP configuration. Full hosted ordinary route as
+configured is not yet verified (benchmark full route previously passed).
+Next: await ordinary sparse UI check, Snapshot and all four benchmark
+cohorts + comparator on promotion PR; inspect guard log and exact test
+sequence/outcomes; do not merge on a failure. After owner merge verify
+main push UI and Snapshot, then retire automatic experimental PR trigger
+in separate review, preserve manual evidence/replay. Inventory next ranked
+PR workflows, no blanket test/path exclusions.
