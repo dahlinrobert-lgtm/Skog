@@ -16,13 +16,16 @@ HISTORICAL_SHA256 = "bb675b7df50af6eaf5f26dbc9b88a097cc66a48b072f81c5d5d8849b8be
 EXPANDED_SHA256 = "009185fb5b51cb3fcd6d46c8c1e722b52c6761bd613cf5b564aac0c28d96e1e8"
 PROMOTED_SHA256 = "cd6f26d8b534ceb06a350e9d745d0409f7013a311fd6312b0091b37ffd4b7073"
 PROMOTED_FALLBACK_SHA256 = "f9306e6a53221430a0a8c1db67532dc36ce3a1df79cbc9f4472df0abab15b2a4"
-WORKFLOW_SHA256 = "dadf03e7b68d8c9a57836932f0cc0b92d95e2e7d5cbf30b137f39198b4f803eb"
-FALLBACK_SHA256 = "bc792295f875aa83c4ef809b17e35c7de0508fe94b035b2d83e2d22ba7e5f3b0"
-COUNTS = (10, 1, 984)
+OWNER_SHA256 = "dadf03e7b68d8c9a57836932f0cc0b92d95e2e7d5cbf30b137f39198b4f803eb"
+OWNER_FALLBACK_SHA256 = "bc792295f875aa83c4ef809b17e35c7de0508fe94b035b2d83e2d22ba7e5f3b0"
+WORKFLOW_SHA256 = "07e9f518b88a2df7ca2faa8adbc7d60e3b9dd062a6b4174e932bfe2c1dac3b01"
+FALLBACK_SHA256 = "063f1bc4d312d51844d7c4513dd57f692afeacbb628f8f5400701595a9a745e0"
+COUNTS = (10, 1, 989)
 PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             EXPANDED_SHA256: (77, (10, 1, 972)),
             PROMOTED_SHA256: (77, (10, 1, 972)),
             PROMOTED_FALLBACK_SHA256: (77, (10, 1, 972)),
+            OWNER_SHA256: (78, (10, 1, 984)), OWNER_FALLBACK_SHA256: (78, (10, 1, 984)),
             WORKFLOW_SHA256: (78, COUNTS), FALLBACK_SHA256: (78, COUNTS)}
 FIXTURES = ("data/lantmateriet/fastighetsindelning_schema_v1.json",
             "data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv",
@@ -47,7 +50,8 @@ def profile(root):
     require(digest in PROFILES, "ordinary workflow changed; review and rebind experiment")
     modules, counts = PROFILES[digest]
     found = re.findall(r"^        run: (.+)$", raw.decode(), re.M)
-    if digest in (PROMOTED_SHA256, PROMOTED_FALLBACK_SHA256, WORKFLOW_SHA256, FALLBACK_SHA256):
+    if digest in (PROMOTED_SHA256, PROMOTED_FALLBACK_SHA256, OWNER_SHA256, OWNER_FALLBACK_SHA256,
+                  WORKFLOW_SHA256, FALLBACK_SHA256):
         require(found[:2] == [
             'test "$GPKG_CHECKOUT_MODE" = sparse || test "$GPKG_CHECKOUT_MODE" = full',
             'python -m scripts.ci_gpkg_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-checkout-guard.json" verify-checkout --mode "$GPKG_CHECKOUT_MODE"'],

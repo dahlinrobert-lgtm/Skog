@@ -1,4 +1,5 @@
 """Synthetic role-separated receipt/decision, no live identity provider."""
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -52,6 +53,9 @@ class OwnerTests(unittest.TestCase):
         self.assertTrue(r["synthetic_identity_receipt_verified"])
         self.assertTrue(r["synthetic_owner_disposition_verified"])
         self.assertTrue(r["reviewed_fixture_source_bytes_matched"])
+        self.assertTrue(r["local_fixture_challenge_consumed"])
+        self.assertEqual({p.name for p in self.root.iterdir()},
+                         {self.s.nonce+".hold", self.e.challenge+".challenge-hold"})
         self.assertEqual(r["actual_azure_attempts"],0)
         self.assertEqual(r["decision"],"HOLD")
         for k in ("actual_owner_identity_verified","owner_authorized","code_attested",
@@ -113,13 +117,38 @@ class OwnerTests(unittest.TestCase):
         self.assertFalse(list(self.root.iterdir()))
 
     def test_expired_future_and_oversized_window(self):
-        now=int(time.time())
-        for s in (replace(self.s,not_before=now-40,expires=now-1),
-                  replace(self.s,not_before=now+1,expires=now+40)):
+        # Pin the validation clock: int(time.time()) + 1 can become valid
+        # while signing, particularly when CI crosses a second boundary.
+        # Only the clock is simulated; the real signature/window checks run.
+        now=1_800_000_000
+        for label,s in (
+                ("expired",replace(self.s,not_before=now-40,expires=now-1)),
+                ("at_expiry",replace(self.s,not_before=now-40,expires=now)),
+                ("not_yet_valid",replace(self.s,not_before=now+1,expires=now+40))):
             d=tls_sign(s)
-            with self.assertRaises(Rejected):
-                self.run_fixture(s=s,d=d,p=proof(s,d,self.e))
-        s=replace(self.s,expires=self.s.not_before+61)
+            p=proof(s,d,self.e)
+            with self.subTest(case=label), patch.object(owner.time,"time",return_value=now), \
+                    patch.object(owner,"execute_tls_fixture") as dispatch:
+                with self.assertRaises(Rejected):
+                    self.run_fixture(s=s,d=d,p=p)
+                dispatch.assert_not_called()
+            self.assertFalse(list(self.root.iterdir()))
+        # The lower bound is inclusive, but expiry during the verification
+        # sequence must still stop before either reservation or TLS dispatch.
+        s=replace(self.s,not_before=now,expires=now+40)
+        d=tls_sign(s)
+        p=proof(s,d,self.e)
+        with patch.object(owner.time,"time",return_value=now):
+            owner.verify_fixture_owner(s,d,self.e,p)
+        s=replace(self.s,not_before=now-39,expires=now+1)
+        d=tls_sign(s)
+        p=proof(s,d,self.e)
+        with patch.object(owner.time,"time",side_effect=[now,now+1]), \
+                patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaisesRegex(Rejected,"synthetic owner window expired"):
+                self.run_fixture(s=s,d=d,p=p)
+            dispatch.assert_not_called()
+        s=replace(self.s,not_before=now,expires=now+61)
         with self.assertRaises(Rejected):
             owner.request_bytes(s,tls_sign(s),self.e)
         self.assertFalse(list(self.root.iterdir()))
@@ -154,6 +183,75 @@ class OwnerTests(unittest.TestCase):
         self.assertEqual(r["observed_requests"],0)
         with self.assertRaises(Rejected):
             self.run_fixture()
+
+
+    def test_consumed_challenge_rejects_fresh_signed_scope_nonce(self):
+        replies=self.replies.copy()
+        replies[0]=TLSReply(replace(replies[0].wire,response=b"HTTP/1.1 403 Forbidden\r\n\r\n"))
+        self.run_fixture(replies=replies)
+        s=replace(self.s,nonce="d"*32)
+        d=tls_sign(s)
+        with patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaises(Rejected):
+                self.run_fixture(s=s,d=d,p=proof(s,d,self.e))
+            dispatch.assert_not_called()
+        self.assertFalse((self.root/(s.nonce+".hold")).exists())
+
+    def test_partial_or_symlink_challenge_marker_blocks_without_dispatch(self):
+        marker=self.root/(self.e.challenge+".challenge-hold")
+        marker.write_bytes(b"")
+        with patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaises(Rejected):
+                self.run_fixture()
+            self.assertEqual(marker.read_bytes(),b"")
+            marker.unlink()  # Fixture setup only; never repaired by application.
+            target=self.root/"untouched"
+            target.write_bytes(b"sentinel")
+            marker.symlink_to(target)
+            with self.assertRaises(Rejected):
+                self.run_fixture()
+            self.assertEqual(target.read_bytes(),b"sentinel")
+            dispatch.assert_not_called()
+
+    def test_fsync_failure_leaves_challenge_consumed_without_dispatch(self):
+        with patch("scripts.lantmateriet_azure_anchor_census_execution.os.fsync",
+                   side_effect=OSError("simulated failure")), patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaises(Rejected):
+                self.run_fixture()
+            dispatch.assert_not_called()
+        self.assertTrue((self.root/(self.e.challenge+".challenge-hold")).exists())
+        with self.assertRaises(Rejected):
+            self.run_fixture()
+
+    def test_failure_after_challenge_reservation_is_not_retried(self):
+        with patch.object(owner,"execute_tls_fixture",side_effect=RuntimeError("simulated crash")):
+            with self.assertRaises(RuntimeError):
+                self.run_fixture()
+        self.assertTrue((self.root/(self.e.challenge+".challenge-hold")).exists())
+        self.assertFalse((self.root/(self.s.nonce+".hold")).exists())
+        with patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaises(Rejected):
+                self.run_fixture()
+            dispatch.assert_not_called()
+
+    def test_concurrent_distinct_nonce_challenge_has_one_dispatch_candidate(self):
+        # Actual create-only contention; mocked terminal avoids two TLS runs.
+        s=replace(self.s,nonce="d"*32)
+        d=tls_sign(s)
+        p=proof(s,d,self.e)
+        def attempt(args):
+            ss,dd,pp=args
+            try:
+                self.run_fixture(s=ss,d=dd,p=pp)
+                return True
+            except Rejected:
+                return False
+        with patch.object(owner,"execute_tls_fixture",return_value={"decision":"HOLD"}) as dispatch:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results=list(pool.map(attempt,[(self.s,self.d,self.p),(s,d,p)]))
+            self.assertEqual(sorted(results),[False,True])
+            dispatch.assert_called_once()
+        self.assertEqual(len(list(self.root.iterdir())),1)
 
 
 if __name__=="__main__":

@@ -15,7 +15,7 @@ import time
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from scripts.lantmateriet_azure_anchor_census_execution import Disposition
+from scripts.lantmateriet_azure_anchor_census_execution import Disposition, _reserve_marker
 from scripts.lantmateriet_azure_anchor_census_plan import Scope, Rejected, _canonical, plan_digest
 from scripts.lantmateriet_azure_anchor_census_tls import tls_disposition_bytes, execute_tls_fixture, _verify_tls
 
@@ -170,10 +170,17 @@ def verify_fixture_owner(scope, disposition, expected, proof):
 def execute_owner_fixture(scope, disposition, expected, proof, reservation_root, replies):
     """Only a successful synthetic composition can enter the existing TLS fixture."""
     verify_fixture_owner(scope,disposition,expected,proof)
+    # Reserve the authenticated fixture challenge before any TLS preparation
+    # or scope dispatch. A different scope/nonce cannot reuse this challenge.
+    # A partial marker, failed second reservation or failed dispatch stays HOLD.
+    decision = owner_decision_bytes(scope, disposition, expected, proof.identity_signature, proof.decision)
+    _reserve_marker(reservation_root, expected.challenge + ".challenge-hold",
+                    sha256(decision + proof.owner_signature).hexdigest().encode("ascii"))
     report = execute_tls_fixture(scope,disposition,expected.revision,reservation_root,replies)
     return {**report,"synthetic_identity_receipt_verified":True,
             "synthetic_owner_disposition_verified":True,
             "reviewed_fixture_source_bytes_matched":True,
+            "local_fixture_challenge_consumed":True,
             "actual_owner_identity_verified":False,"owner_authorized":False,
             "code_attested":False,"trusted_clock_verified":False,
             "authoritative_reservation_verified":False,"decision":"HOLD"}
