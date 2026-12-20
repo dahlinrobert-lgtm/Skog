@@ -162,6 +162,89 @@ class DocumentaryGateTests(unittest.TestCase):
             with self.assertRaises(TypeError):
                 policy["new"] = True
 
+    def census_fixture(self):
+        rows = []
+        for i, (location, store) in enumerate(gate.FIXTURE_WINDOWS_CENSUS_STORES):
+            rows.append({"location": location, "store": store, "opened_existing_read_only": True,
+                         "open_calls": 1, "certificates_seen": i, "enumeration_calls": i + 1,
+                         "contexts_consumed": i, "terminal": "CRYPT_E_NOT_FOUND",
+                         "close_calls": 1, "close_check_passed": True,
+                         "start_ms": i * 100, "end_ms": (i + 1) * 100})
+        return {"synthetic_only": True, "rows": rows,
+                "supervisor": {"external_deadline_armed": True, "worker_exit_confirmed": True,
+                               "worker_handle_released": True, "network_isolation_confirmed": True,
+                               "elapsed_ms": 600, "network_requests": 0, "store_writes": 0,
+                               "certificate_exports": 0, "chain_calls": 0}}
+
+    def census_check(self, reason, observation=None, plan=None, consistent=False):
+        result = gate.rehearse_windows_census(
+            dict(gate.FIXTURE_WINDOWS_CENSUS_PLAN) if plan is None else plan,
+            self.census_fixture() if observation is None else observation)
+        self.assertEqual(result["reason"], reason)
+        self.assertIs(result["synthetic_windows_census_consistent"], consistent)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(result["network_requests"], 0)
+        for key in ("actual_census_executed", "actual_physical_store_provenance_verified",
+                    "actual_chain_distrust_verified", "actual_revocation_verified",
+                    "actual_network_isolation_verified", "actual_store_handles_verified",
+                    "census_authorized", "bootstrap_authorized", "actual_windows_trust_loaded",
+                    "actual_trust_store_verified", "actual_connection_authorized",
+                    "actual_tls_context_created", "listing_authorized", "download_authorized",
+                    "credentials_accessed", "trust_store_modified"):
+            self.assertIs(result[key], False)
+        for key in ("rows", "certificates_seen", "supervisor", "store", "location"):
+            self.assertNotIn(key, result)
+
+    def exercise_windows_census(self):
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "subprocess.Popen")]
+            self.census_check("synthetic_windows_census_complete", consistent=True)
+            o = self.census_fixture()
+            n = gate.FIXTURE_WINDOWS_CENSUS_MAX_CERTS
+            o["rows"][0].update(certificates_seen=n, contexts_consumed=n, enumeration_calls=n + 1)
+            self.census_check("synthetic_windows_census_complete", o, consistent=True)
+            for field, value in gate.FIXTURE_WINDOWS_CENSUS_PLAN.items():
+                with self.subTest(plan_field=field):
+                    plan = dict(gate.FIXTURE_WINDOWS_CENSUS_PLAN)
+                    plan[field] = not value if type(value) is bool else (True if type(value) is int else "wrong")
+                    self.census_check("synthetic_census_plan_rejected", plan=plan)
+            for rows in ([], self.census_fixture()["rows"][:-1], [self.census_fixture()["rows"][0]] * 7):
+                o = self.census_fixture(); o["rows"] = rows
+                self.census_check("synthetic_census_scope_rejected", o)
+            for field, value in (("location", "LOCAL_MACHINE"), ("store", "MY"),
+                                 ("open_calls", 2), ("opened_existing_read_only", False),
+                                 ("enumeration_calls", 0), ("contexts_consumed", 1),
+                                 ("terminal", "ERROR_ACCESS_DENIED"), ("close_calls", 0),
+                                 ("close_check_passed", False), ("open_calls", True)):
+                o = self.census_fixture(); o["rows"][0][field] = value
+                self.census_check("synthetic_census_row_rejected", o)
+            for field, value in (("certificates_seen", -1), ("certificates_seen", True),
+                                 ("certificates_seen", n + 1), ("start_ms", -1),
+                                 ("end_ms", 1001), ("end_ms", True)):
+                o = self.census_fixture(); o["rows"][0][field] = value
+                self.census_check("synthetic_census_budget_rejected", o)
+            o = self.census_fixture(); o["rows"][1]["start_ms"] = 99
+            self.census_check("synthetic_census_budget_rejected", o)
+            for key, value in (("external_deadline_armed", False), ("worker_exit_confirmed", False),
+                               ("worker_handle_released", False), ("network_isolation_confirmed", False),
+                               ("network_requests", 1), ("store_writes", 1), ("certificate_exports", 1),
+                               ("chain_calls", 1), ("network_requests", False)):
+                o = self.census_fixture(); o["supervisor"][key] = value
+                self.census_check("synthetic_census_supervisor_rejected", o)
+            for elapsed in (599, 6001, True, None):
+                o = self.census_fixture(); o["supervisor"]["elapsed_ms"] = elapsed
+                self.census_check("synthetic_census_budget_rejected", o)
+            o = self.census_fixture(); o["rows"][0]["certificate_der"] = b"fixture"
+            self.census_check("synthetic_census_row_shape_rejected", o)
+            o = self.census_fixture(); o["owner_approved"] = True
+            self.census_check("synthetic_census_shape_rejected", o)
+            for guard in guards:
+                guard.assert_not_called()
+        with self.assertRaises(TypeError):
+            gate.FIXTURE_WINDOWS_CENSUS_PLAN["read_only"] = False
+
     def check(self, reason, review=None, evidence=None, candidate=None, consistent=False):
         result = gate.rehearse_documentary_binding(
             self.review if review is None else review,
@@ -188,6 +271,9 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertEqual(held["reason"], "provider_connection_policy_held")
         self.assertFalse(held["actual_connection_authorized"])
         self.assertFalse(held["actual_trust_store_verified"])
+        census = gate.windows_census_status()
+        self.assertEqual(census["reason"], "provider_windows_census_held")
+        self.assertIs(census["census_authorized"], False)
         bootstrap = gate.windows_bootstrap_status()
         self.assertEqual(bootstrap["reason"], "provider_windows_bootstrap_held")
         self.assertIs(bootstrap["bootstrap_authorized"], False)
@@ -196,6 +282,7 @@ class DocumentaryGateTests(unittest.TestCase):
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_windows_bootstrap()
+        self.exercise_windows_census()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):
                 o = self.connection_fixture()
