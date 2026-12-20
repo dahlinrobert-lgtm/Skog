@@ -155,8 +155,17 @@ class GeoPackageCheckoutTests(unittest.TestCase):
                 " tests.test_lantmateriet_azure_anchor_census_retained -v"]
             current_commands = retained_commands[:4] + [retained_commands[4].removesuffix(" -v") +
                 " tests.test_lantmateriet_azure_anchor_census_custody -v"]
-            self.assertEqual(c.profile(ROOT), (c.ROUTE_WORKFLOW_SHA256, (10, 1, 1014), current_commands))
-            route_raw = (ROOT / c.WORKFLOW).read_bytes()
+            handoff_commands = current_commands[:4] + [current_commands[4].replace(
+                " tests.test_property_first_offline ",
+                " tests.test_property_first_offline tests.test_property_snapshot_handoff ")]
+            self.assertEqual(c.profile(ROOT), (c.ROUTE_HANDOFF_SHA256, (10, 1, 1026), handoff_commands))
+            route_raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+                b'# Snapshot handoff: 81 modules, 1026 main tests (+12).\n', b'').replace(
+                b'      - "scripts/property_snapshot_handoff.py"\n', b'').replace(
+                b'      - "tests/test_property_snapshot_handoff.py"\n', b'').replace(
+                b" tests.test_property_snapshot_handoff", b"")
+            dest.write_bytes(route_raw)
+            self.assertEqual(c.profile(root), (c.ROUTE_WORKFLOW_SHA256, (10, 1, 1014), current_commands))
             previous_route = route_raw.replace(
                 b"# Workload-only custody review: 80 modules, 1014 main tests (+7).\n", b"")
             dest.write_bytes(previous_route)
