@@ -290,6 +290,73 @@ For full worker checkout, continue fixture dependency census before any
 exclusion. If not safe, retain full checkout and focus on independent
 parallel scheduling and fail-closed aggregation. 
 
+## Hosted sparse comparator – merged PR #1948
+
+[Benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50621437188)
+and [ordinary test job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50621437136/job/156199774085)
+succeeded on PR merge revision `2c22eb733c9dfd8ae92964455a81afe9fc9ce18c`.
+#1948 merged at `9602dd509d28e0e1fa24c20981c406f9ed5b0eaf`.
+All eight artifact ZIP hashes and CRCs verified, including summary 17364661214;
+original comparator local replay exactly equals hosted summary.
+4434 discovered/4338 unique/96 repeats/4431 starts/4430 success/4167
+subtest_pass/2 skip, exact 1/2/4 parity. Ordinary 4431 in 186.717s,
+OK (skipped=2). Inventory changed from prior trial; no assumption about
+why the full difference occurred. Instrumented serial 200.493s, two-shard
+max 101.137s/sum 195.051s and four max 51.157s/sum 185.273s.
+
+Compare sparse checkout observed in hosted git log (`--filter=blob:none`),
+checkout to setup-python 1.100s versus 25.788s in #1946 (95.7% shorter);
+compare job log span 4.523s versus 29.082s (approx. 84% shorter).
+Baseline/shard full checkout preserved. Log spans exclude queue:
+serial 283.809s, two max 151.287/sum 301.090s, four max 106.898/
+sum 390.590s, ordinary 235.723s. Indicative hypothetical steady-state
+critical path 111.421s for four workers plus compare (excluding queue and
+any eventual aggregation overhead), not actual permanent gate timing.
+Four worker runner work is higher than ordinary serial. Full fixture
+dependency census remains incomplete; retain full checkout for all workers.
+
+## Independent scheduling candidate – historical timing hints only
+
+Reuse benchmark script, whole-module partition and exact comparator.
+Freeze an advisory timing profile `.github/ci/snapshot-timing-profile.json`
+from SHA/CRC-verified #1948 baseline artifact 17364227021, source revision
+2c22eb7, containing only 422 module names, discovered occurrence counts and
+ceil of measured per-module milliseconds (min 1). Canonical JSON fingerprint
+6abedd682fe170cc85cd95a82af68ff0e4a8d846b6034599d4a86db1325119a8.
+This is not a test-selection list or a cached result. Every worker discovers the
+current complete suite independently. Existing weights scale with current
+occurrence counts; unknown modules get an estimate from the historical
+weighted mean per occurrence; removed modules are not included. Integer
+weights and deterministic whole-module greedy assignment; exact discovered
+IDs, repeated occurrences and fixtures retained. Malformed profile fails
+closed. Weight distribution using previous inventory: 2 × 99874ms or
+4 × 49937ms estimated, not measured current durations.
+
+Remove only shard dependency on baseline and baseline artifact download.
+Baseline and all six workers can be scheduled independently; baseline still
+fully runs on this experiment, legacy ordinary gate unchanged. Every report
+and summary binds the canonical profile hash. Comparator independently
+recomputes assignments using current reference inventory and same profile,
+checks same revision/environment/discovery and exact event/occurrence
+multisets, rejects missing/duplicate/extra shards and mismatched profile.
+Old baseline-driven mode retained for archived replay and fallback experiments.
+Compare stays fail-closed on prerequisite status and sparse checkout now
+includes exactly script and profile. No cache, no production or data changes.
+
+Local verification: 18/18 focused unittest regressions (new/grown/removed
+modules, invalid profile, wrong profile hash/revision/environment/assignment/
+outcomes, missing reports). Synthetic CLI: six 2/4 shards completed before
+the serial reference existed, 5 current modules incl 3 absent from historical
+profile, exact parity PASS. Static YAML contract PASS, original #1948 archive
+comparison still exact. Full hosted independent trial and measurement pending.
+Measure worker ready/start overlap, max/sum elapsed and runner work; experiment
+still waits for serial reference, so do not equate experiment wall time with
+future permanent gate. Next, qualify a standalone aggregator (complete
+inventory/assignments/worker outcomes, mandatory gate and serial fallback)
+and protected branch rules before replacing existing serial check. Full worker
+fixture census can remain deferred if retaining full checkout; no exclusions
+until separately verified.
+
 ## Remaining stages
 
 1. Initial hosted legacy and exact 1/2/4 parity verified above. Retain the
@@ -299,9 +366,8 @@ parallel scheduling and fail-closed aggregation.
    latency, runner work and stable test outcomes. Estimate steady-state critical
    path and total runner minutes from actual per-job timings, not only test times.
 3. Cache experiment completed, no combined time gain; disable experimental
-   cache. Verify compare-only sparse checkout and continue full worker fixture
-   census before any exclusions; keep all test-worker checkouts complete until
-   safe alternatives are established.
+   cache. Compare-only sparse checkout verified; retain full worker checkout
+   pending full fixture dependency census. Independently scheduled trial staged.
 4. Only after parity and performance are verified, propose a separate PR for
    permanent workflow change preserving the current `Snapshot storage tests / test`
    check as a fail-closed aggregation gate. Validate missing/skipped/cancelled

@@ -63,6 +63,65 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             benchmark.partition(self.modules, {}, 2)
 
+    def historical_profile(self):
+        return {"schema": 1, "source_revision": "a" * 40,
+                "modules": {m: [1, w * 1000] for m, w in self.weights.items()}}
+
+    def test_historical_profile_is_advisory_for_new_removed_and_grown_modules(self):
+        profile = self.historical_profile()
+        modules = copy.deepcopy(self.modules)
+        removed = next(iter(modules))
+        del modules[removed]
+        grown = next(iter(modules))
+        modules[grown].append(modules[grown][0])
+        modules["new"] = ["new.C.test_a", "new.C.test_b"]
+        weights, fingerprint = benchmark.profile_weights(modules, profile)
+        self.assertEqual(set(weights), set(modules))
+        self.assertEqual(weights[grown], profile["modules"][grown][1] * 2)
+        self.assertEqual(weights["new"], 6000)
+        self.assertEqual((weights, fingerprint), benchmark.profile_weights(
+            dict(reversed(list(modules.items()))), profile))
+        for count in (2, 4):
+            groups = benchmark.partition(modules, weights, count)
+            self.assertEqual(Counter(m for group in groups for m in group),
+                             Counter(modules.keys()))
+
+    def test_historical_profile_rejects_malformed_timing_entries(self):
+        for entry in ([0, 1], [1, 0], [1, -3], [1, float("nan")],
+                      [True, 1], [1, 1.5], [1], "bad"):
+            with self.subTest(case=repr(entry)), self.assertRaises(ValueError):
+                profile = self.historical_profile()
+                profile["modules"]["bad"] = entry
+                benchmark.profile_weights(self.modules, profile)
+
+    def test_historical_compare_requires_same_profile_and_exact_outcomes(self):
+        profile = self.historical_profile()
+        _, fingerprint = benchmark.profile_weights(self.modules, profile)
+        baseline = copy.deepcopy(self.baseline)
+        reports = copy.deepcopy(self.reports)
+        for report in [baseline, *reports]:
+            report["profile_sha256"] = fingerprint
+        # The current serial timing need not equal the prior profile.
+        baseline["module_seconds"] = dict.fromkeys(self.modules, 999)
+        summary = benchmark.compare(baseline, reports, profile)
+        self.assertTrue(summary["outcomes_equal"])
+        self.assertEqual(summary["profile_sha256"], fingerprint)
+        self.assertEqual(summary["profile_source_revision"], profile["source_revision"])
+        with self.assertRaises(ValueError):
+            benchmark.compare(baseline, reports)
+        changed = copy.deepcopy(profile)
+        changed["source_revision"] = "b" * 40
+        with self.assertRaises(ValueError):
+            benchmark.compare(baseline, reports, changed)
+        for field, value in (("profile_sha256", "bad"), ("revision", "other"),
+                             ("environment", {}), ("selected", []), ("events", [])):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                broken = copy.deepcopy(reports)
+                broken[0][field] = value
+                benchmark.compare(baseline, broken, profile)
+        with self.assertRaises(ValueError):
+            benchmark.compare(baseline, reports[:-1], profile)
+
     def test_compare_success(self):
         report = benchmark.compare(self.baseline, self.reports)
         self.assertTrue(report["outcomes_equal"])
