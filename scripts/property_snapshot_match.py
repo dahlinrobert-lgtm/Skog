@@ -571,3 +571,176 @@ def rehearse_fixture_generation_switch(*, predecessor, candidate, expected_activ
     return {**base, "status": "fixture_switch_eligible",
             "fixture_switch_eligible": True, "modeled_selection": "candidate",
             "predecessor_fixture_qualified": True, "rebaseline_required": True}
+
+
+# Bounded offline checkpoint rehearsal; never a production archive or watch.
+MAX_HISTORY_ENTRIES = 16
+MAX_CHECKPOINT_BYTES = 65536
+
+
+def _checkpoint_bytes(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=True, allow_nan=False).encode("ascii")
+
+
+def _checkpoint_digest(raw):
+    import hashlib
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _checkpoint_slots(decoded, pins):
+    from dataclasses import asdict
+    return {f"{z}/{s}": {"pin": asdict(pins[z, s]),
+                         "records": ({} if s == "property" else {
+                             _checkpoint_digest(row["id"].encode("ascii")):
+                             _checkpoint_digest(_checkpoint_bytes(row))
+                             for row in decoded[z, s]})}
+            for z, s in sorted(pins)}
+
+
+def _checkpoint_hex(value, size):
+    return type(value) is str and re.fullmatch(r"[a-f0-9]{%d}" % size, value) is not None
+
+
+def _valid_checkpoint_slots(slots, context):
+    from scripts.property_snapshot_handoff import _pin_valid
+    scopes = {"own": context["own_scope"]}
+    if context["adjacent_scope"] is not None:
+        scopes["adjacent"] = context["adjacent_scope"]
+    if type(slots) is not dict or set(slots) != {
+            f"{z}/{s}" for z in scopes for s in ("property", "planned", "completed")}:
+        return False
+    for key, slot in slots.items():
+        z, s = key.split("/")
+        if type(slot) is not dict or set(slot) != {"pin", "records"}:
+            return False
+        try:
+            if type(slot["pin"]) is not dict:
+                return False
+            pin = FixturePin(**slot["pin"])
+        except TypeError:
+            return False
+        if (not _pin_valid(pin, s, scopes[z], context["generation"])
+                or not pin.complete or not pin.qa_passed):
+            return False
+        records = slot["records"]
+        if (type(records) is not dict or len(records) > MAX_RECORDS
+                or (s == "property" and records)
+                or any(not _checkpoint_hex(k, 64) or not _checkpoint_hex(v, 64)
+                       for k, v in records.items())):
+            return False
+    if "adjacent" in scopes:
+        for s in ("property", "planned", "completed"):
+            a, b = slots["own/"+s]["pin"], slots["adjacent/"+s]["pin"]
+            if (a["revision"], a["observed_at"]) != (b["revision"], b["observed_at"]):
+                return False
+    return True
+
+
+def _checkpoint_transition(previous, current, seen):
+    """Same property bytes/pins only; source revisions cannot recur."""
+    changed = False
+    for key, slot in current.items():
+        old = previous[key]
+        if slot == old:
+            continue
+        if key.endswith("/property"):
+            return "property_pin_changed_rebaseline_required"
+        a, b = old["pin"], slot["pin"]
+        if (b["observed_at"] <= a["observed_at"] or b["revision"] in seen[key]):
+            return "source_revision_or_time_not_advanced"
+        changed = True
+    return "advanced" if changed else "unchanged"
+
+
+def rehearse_fixture_snapshot_history(*, bundle, history, expected_head_sha256,
+                                       expected_reference, own_scope, adjacent_scope,
+                                       as_of, max_age_by_source, max_layer_skew):
+    """Return one bounded canonical checkpoint proposal, never write history.
+
+    Caller supplies immutable prior entries and an independently remembered
+    synthetic head digest (None means explicit genesis). Full chain replay is
+    required; correlated rollback of the history AND head remains undetectable.
+    Same generation only. Counts are scoped source-record diagnostics, NOT
+    matched-event transitions, deletions, presence, or alert eligibility.
+    """
+    base = {"synthetic_only": True, "decision": "HOLD", "live_authorized": False,
+            "customer_publication": False, "absence_verified": False,
+            "coverage_verified": False, "events_emitted": 0,
+            "checkpoint": None, "checkpoint_sha256": None, "source_counts": {}}
+    def blocked(reason):
+        return {**base, "status": "blocked", "reason": reason}
+    captured = _capture_generation(bundle)
+    if (captured is None or type(history) is not tuple
+            or len(history) > MAX_HISTORY_ENTRIES
+            or (not history and expected_head_sha256 is not None)
+            or (history and not _checkpoint_hex(expected_head_sha256, 64))):
+        return blocked("invalid_history_input")
+    # Use existing qualification on captured immutable payloads, then replay
+    # actual verified records rather than trusting caller summary labels.
+    qualified = match_covered_fixture_handoff(
+        expected_reference=expected_reference, generation=captured.generation,
+        own_scope=own_scope, adjacent_scope=adjacent_scope, as_of=as_of,
+        max_age_by_source=max_age_by_source, max_layer_skew=max_layer_skew,
+        expected=captured.expected, observed=captured.observed,
+        inventories=captured.inventories)
+    if qualified["status"] != "fixture_matched":
+        return blocked("fixture_snapshot_unqualified")
+    gate, decoded, pins = _capture_handoff(
+        generation=captured.generation, own_scope=own_scope, adjacent_scope=adjacent_scope,
+        earliest=0, latest=as_of, expected=captured.expected, observed=captured.observed)
+    if gate["status"] != "verified_fixture_inputs" or set(decoded) != set(pins):
+        return blocked("fixture_snapshot_unqualified")
+    context = dict(generation=captured.generation, reference=expected_reference,
+                   own_scope=own_scope, adjacent_scope=adjacent_scope)
+    current = _checkpoint_slots(decoded, pins)
+    seen = {key:set() for key in current}
+    previous = None
+    head = None
+    for index, raw in enumerate(history):
+        if type(raw) is not bytes or not 0 < len(raw) <= MAX_CHECKPOINT_BYTES:
+            return blocked("invalid_history_entry")
+        try:
+            entry = json.loads(raw.decode("ascii"), object_pairs_hook=_unique_pairs,
+                               parse_constant=_reject_constant)
+            if (type(entry) is not dict or set(entry) != {
+                    "schema", "sequence", "previous_sha256", "context", "slots"}
+                    or type(entry["schema"]) is not int or entry["schema"] != 1
+                    or type(entry["sequence"]) is not int or entry["sequence"] != index+1
+                    or entry["previous_sha256"] != head
+                    or entry["context"] != context or _checkpoint_bytes(entry) != raw
+                    or not _valid_checkpoint_slots(entry["slots"], context)):
+                return blocked("invalid_history_chain_or_context")
+        except (ValueError, TypeError, RecursionError, OverflowError):
+            return blocked("invalid_history_entry")
+        slots = entry["slots"]
+        if previous is not None and _checkpoint_transition(previous, slots, seen) != "advanced":
+            return blocked("invalid_history_transition")
+        for key, slot in slots.items():
+            seen[key].add(slot["pin"]["revision"])
+        previous, head = slots, _checkpoint_digest(raw)
+    if head != expected_head_sha256:
+        return blocked("history_head_mismatch")
+    counts = {}
+    if previous is not None:
+        transition = _checkpoint_transition(previous, current, seen)
+        if transition == "unchanged":
+            return {**base, "status": "unchanged"}
+        if transition != "advanced":
+            return blocked(transition)
+        for key, slot in current.items():
+            if key.endswith("/property"):
+                continue
+            old, new = previous[key]["records"], slot["records"]
+            counts[key] = {"added_source_records": len(set(new)-set(old)),
+                           "changed_source_records": sum(old[k] != new[k] for k in old.keys() & new.keys()),
+                           "missing_source_records": len(set(old)-set(new))}
+    if len(history) >= MAX_HISTORY_ENTRIES:
+        return blocked("history_capacity_reached")
+    raw = _checkpoint_bytes(dict(schema=1, sequence=len(history)+1, previous_sha256=head,
+                                 context=context, slots=current))
+    if len(raw) > MAX_CHECKPOINT_BYTES:
+        return blocked("checkpoint_capacity_reached")
+    return {**base, "status": "silent_baseline" if previous is None else "fixture_refresh",
+            "checkpoint": raw, "checkpoint_sha256": _checkpoint_digest(raw),
+            "source_counts": counts}
