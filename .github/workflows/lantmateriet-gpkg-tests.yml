@@ -180,6 +180,12 @@ on:
       - ".github/workflows/lantmateriet-gpkg-tests.yml"
       - "scripts/ci_gpkg_checkout.py"
       - "tests/test_ci_gpkg_checkout.py"
+      - ".github/gpkg-test-route.txt"
+      - "scripts/ci_gpkg_sharding.py"
+      - "scripts/ci_gpkg_route.py"
+      - "tests/test_ci_gpkg_sharding.py"
+      - "tests/test_ci_gpkg_route.py"
+      - "tests/fixtures/gpkg_checkout_custody_workflow.yml"
   push:
     branches: [main]
     paths:
@@ -203,14 +209,71 @@ on:
         options: [sparse, full]
         default: sparse
         required: true
+      test_route:
+        description: Explicit manual test route (PR/push use versioned default)
+        type: choice
+        options: [configured, parallel, serial]
+        default: configured
+        required: true
+
+permissions:
+  contents: read
+
+# Workload-only custody review: 80 modules, 1014 main tests (+7).
+# Canonical original command sequence. The profile parser validates these exact
+# commands and the entire workflow hash before any test executes.
+env:
+  GPKG_CHECKOUT_MODE: ${{ inputs.checkout_mode || 'sparse' }}
+  GPKG_ORIGINAL_COMMANDS: |
+    python -m pip install -r requirements-lantmateriet-qa.txt
+    python -B -m unittest discover -s tests -p test_national_archive_topology.py -v
+    python -B -m unittest discover -s tests -p test_national_archive_resource_topology.py -v
+    python -m pip install -r requirements-lantmateriet-azure.txt
+    python -m unittest tests.test_lantmateriet_fastighetsindelning_gpkg tests.test_lantmateriet_fastighetsindelning_geometry tests.test_lantmateriet_municipal_publication tests.test_lantmateriet_national_release tests.test_lantmateriet_bounded_readonly_download tests.test_lantmateriet_confirmed_pilot_download tests.test_lantmateriet_group1_dry_run tests.test_cadastre_spatial_matching_pilot tests.test_cadastre_private_review_export tests.test_diagnose_lantmateriet_local_archive tests.test_lantmateriet_azure_blob_import tests.test_lantmateriet_azure_municipal_pointer tests.test_lantmateriet_stac_discovery tests.test_lantmateriet_stac_auth_smoke tests.test_lantmateriet_stac_item_inventory tests.test_lantmateriet_stac_coverage_audit tests.test_lantmateriet_cross_package tests.test_lantmateriet_non_simple_lines tests.test_lantmateriet_attribute_semantics tests.test_lantmateriet_attribute_semantics_batch tests.test_resolve_lantmateriet_property tests.test_resolve_lantmateriet_properties tests.test_match_forest_events_to_cadastral_areas tests.test_property_first_offline tests.test_property_boden_capacity_fixture tests.test_lantmateriet_rotation_plan tests.test_lantmateriet_municipal_qa_candidate tests.test_lantmateriet_qa_publication_chain tests.test_lantmateriet_pinned_activation tests.test_lantmateriet_pinned_sdk_candidate tests.test_lantmateriet_pinned_sdk_wire tests.test_lantmateriet_pinned_read_budget tests.test_lantmateriet_pinned_read_budget_wire tests.test_lantmateriet_pinned_response_guard tests.test_lantmateriet_pinned_response_guard_wire tests.test_lantmateriet_pinned_worker_supervisor tests.test_lantmateriet_pinned_cohort_resource tests.test_lantmateriet_pinned_version_custody tests.test_lantmateriet_pinned_version_custody_geometry tests.test_lantmateriet_pinned_version_sdk tests.test_lantmateriet_pinned_version_sdk_wire tests.test_lantmateriet_active_version_reader tests.test_lantmateriet_signed_activation tests.test_lantmateriet_activation_reconciliation tests.test_lantmateriet_activation_resolution tests.test_lantmateriet_version_retention_plan tests.test_lantmateriet_full_byte_cohort_resource tests.test_lantmateriet_local_retention_fence tests.test_lantmateriet_durable_reader_fence tests.test_lantmateriet_reader_orphan_resolution tests.test_lantmateriet_reader_head_witness tests.test_lantmateriet_reader_head_recovery tests.test_lantmateriet_reader_head_anchor tests.test_lantmateriet_remote_head_anchor tests.test_lantmateriet_durable_remote_anchor tests.test_lantmateriet_remote_anchor_observation tests.test_lantmateriet_remote_anchor_reconciliation tests.test_lantmateriet_remote_anchor_worker tests.test_lantmateriet_remote_anchor_supervisor_journal tests.test_lantmateriet_remote_anchor_supervisor_witness tests.test_lantmateriet_remote_anchor_generation_fence tests.test_lantmateriet_remote_anchor_writer_rotation tests.test_lantmateriet_remote_anchor_generation_supervisor tests.test_lantmateriet_remote_anchor_generation_deadline tests.test_lantmateriet_remote_anchor_provider_witness tests.test_lantmateriet_remote_anchor_integrated_witness tests.test_lantmateriet_azure_anchor_capability_fixture tests.test_lantmateriet_azure_anchor_sdk_wire tests.test_lantmateriet_azure_anchor_sdk_journal tests.test_lantmateriet_azure_anchor_sdk_generation tests.test_lantmateriet_azure_anchor_sdk_scope tests.test_lantmateriet_azure_anchor_sdk_deadline tests.test_lantmateriet_azure_anchor_sdk_retained tests.test_lantmateriet_azure_anchor_census_plan tests.test_lantmateriet_azure_anchor_census_execution tests.test_lantmateriet_azure_anchor_census_wire tests.test_lantmateriet_azure_anchor_census_tls tests.test_lantmateriet_azure_anchor_census_owner tests.test_lantmateriet_azure_anchor_census_retained tests.test_lantmateriet_azure_anchor_census_custody -v
 
 jobs:
-  test:
+  route:
     runs-on: ubuntu-latest
-    env:
-      GPKG_CHECKOUT_MODE: ${{ inputs.checkout_mode || 'sparse' }}
+    timeout-minutes: 3
+    outputs:
+      selected: ${{ steps.select.outputs.selected }}
     steps:
-      - name: Require an explicit valid checkout route
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/gpkg-test-route.txt
+      - name: Require exact versioned route
+        id: select
+        env:
+          REQUESTED: ${{ inputs.test_route || 'configured' }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show HEAD:.github/gpkg-test-route.txt | cmp - .github/gpkg-test-route.txt
+          configured="$(cat .github/gpkg-test-route.txt)"
+          printf '%s\n' "$configured" | cmp - .github/gpkg-test-route.txt
+          case "$configured" in parallel|serial) ;; *) exit 1 ;; esac
+          case "$GPKG_CHECKOUT_MODE" in sparse|full) ;; *) exit 1 ;; esac
+          case "$EVENT:$REQUESTED" in
+            pull_request:configured|push:configured|workflow_dispatch:configured) selected="$configured" ;;
+            workflow_dispatch:parallel|workflow_dispatch:serial) selected="$REQUESTED" ;;
+            *) exit 1 ;;
+          esac
+          printf 'selected=%s\n' "$selected" >> "$GITHUB_OUTPUT"
+  parallel:
+    needs: route
+    if: ${{ needs.route.outputs.selected == 'parallel' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3]
+    steps:
+      - name: Require valid checkout
         run: test "$GPKG_CHECKOUT_MODE" = sparse || test "$GPKG_CHECKOUT_MODE" = full
       - uses: actions/checkout@v4
         if: env.GPKG_CHECKOUT_MODE == 'full'
@@ -227,16 +290,107 @@ jobs:
             /data/lantmateriet/
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Verify exact revision and checkout fixture materialization
-        run: python -m scripts.ci_gpkg_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-checkout-guard.json" verify-checkout --mode "$GPKG_CHECKOUT_MODE"
-      - name: Install pinned geometry QA dependencies
-        run: python -m pip install -r requirements-lantmateriet-qa.txt
-      - name: Run synthetic national archive planar topology contract and pinned GEOS tests
-        run: python -B -m unittest discover -s tests -p test_national_archive_topology.py -v
-      - name: Run bounded synthetic national archive census and pinned topology integration
-        run: python -B -m unittest discover -s tests -p test_national_archive_resource_topology.py -v
-      - name: Install Azure Blob SDK for adapter contract tests
-        run: python -m pip install -r requirements-lantmateriet-azure.txt
-      - name: Run synthetic GeoPackage validator, geometry QA and workload-only custody review tests
-        run: python -m unittest tests.test_lantmateriet_fastighetsindelning_gpkg tests.test_lantmateriet_fastighetsindelning_geometry tests.test_lantmateriet_municipal_publication tests.test_lantmateriet_national_release tests.test_lantmateriet_bounded_readonly_download tests.test_lantmateriet_confirmed_pilot_download tests.test_lantmateriet_group1_dry_run tests.test_cadastre_spatial_matching_pilot tests.test_cadastre_private_review_export tests.test_diagnose_lantmateriet_local_archive tests.test_lantmateriet_azure_blob_import tests.test_lantmateriet_azure_municipal_pointer tests.test_lantmateriet_stac_discovery tests.test_lantmateriet_stac_auth_smoke tests.test_lantmateriet_stac_item_inventory tests.test_lantmateriet_stac_coverage_audit tests.test_lantmateriet_cross_package tests.test_lantmateriet_non_simple_lines tests.test_lantmateriet_attribute_semantics tests.test_lantmateriet_attribute_semantics_batch tests.test_resolve_lantmateriet_property tests.test_resolve_lantmateriet_properties tests.test_match_forest_events_to_cadastral_areas tests.test_property_first_offline tests.test_property_boden_capacity_fixture tests.test_lantmateriet_rotation_plan tests.test_lantmateriet_municipal_qa_candidate tests.test_lantmateriet_qa_publication_chain tests.test_lantmateriet_pinned_activation tests.test_lantmateriet_pinned_sdk_candidate tests.test_lantmateriet_pinned_sdk_wire tests.test_lantmateriet_pinned_read_budget tests.test_lantmateriet_pinned_read_budget_wire tests.test_lantmateriet_pinned_response_guard tests.test_lantmateriet_pinned_response_guard_wire tests.test_lantmateriet_pinned_worker_supervisor tests.test_lantmateriet_pinned_cohort_resource tests.test_lantmateriet_pinned_version_custody tests.test_lantmateriet_pinned_version_custody_geometry tests.test_lantmateriet_pinned_version_sdk tests.test_lantmateriet_pinned_version_sdk_wire tests.test_lantmateriet_active_version_reader tests.test_lantmateriet_signed_activation tests.test_lantmateriet_activation_reconciliation tests.test_lantmateriet_activation_resolution tests.test_lantmateriet_version_retention_plan tests.test_lantmateriet_full_byte_cohort_resource tests.test_lantmateriet_local_retention_fence tests.test_lantmateriet_durable_reader_fence tests.test_lantmateriet_reader_orphan_resolution tests.test_lantmateriet_reader_head_witness tests.test_lantmateriet_reader_head_recovery tests.test_lantmateriet_reader_head_anchor tests.test_lantmateriet_remote_head_anchor tests.test_lantmateriet_durable_remote_anchor tests.test_lantmateriet_remote_anchor_observation tests.test_lantmateriet_remote_anchor_reconciliation tests.test_lantmateriet_remote_anchor_worker tests.test_lantmateriet_remote_anchor_supervisor_journal tests.test_lantmateriet_remote_anchor_supervisor_witness tests.test_lantmateriet_remote_anchor_generation_fence tests.test_lantmateriet_remote_anchor_writer_rotation tests.test_lantmateriet_remote_anchor_generation_supervisor tests.test_lantmateriet_remote_anchor_generation_deadline tests.test_lantmateriet_remote_anchor_provider_witness tests.test_lantmateriet_remote_anchor_integrated_witness tests.test_lantmateriet_azure_anchor_capability_fixture tests.test_lantmateriet_azure_anchor_sdk_wire tests.test_lantmateriet_azure_anchor_sdk_journal tests.test_lantmateriet_azure_anchor_sdk_generation tests.test_lantmateriet_azure_anchor_sdk_scope tests.test_lantmateriet_azure_anchor_sdk_deadline tests.test_lantmateriet_azure_anchor_sdk_retained tests.test_lantmateriet_azure_anchor_census_plan tests.test_lantmateriet_azure_anchor_census_execution tests.test_lantmateriet_azure_anchor_census_wire tests.test_lantmateriet_azure_anchor_census_tls tests.test_lantmateriet_azure_anchor_census_owner tests.test_lantmateriet_azure_anchor_census_retained tests.test_lantmateriet_azure_anchor_census_custody -v
+          python-version: '3.12'
+      - name: Run guarded parallel route
+        env:
+          I: ${{ matrix.i }}
+        run: python -m scripts.ci_gpkg_route --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-route/report.json" run --n 4 --i "$I" --mode "$GPKG_CHECKOUT_MODE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpkg-route-4-${{ matrix.i }}
+          path: ${{ runner.temp }}/gpkg-route/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  serial:
+    needs: route
+    if: ${{ needs.route.outputs.selected == 'serial' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Require valid checkout
+        run: test "$GPKG_CHECKOUT_MODE" = sparse || test "$GPKG_CHECKOUT_MODE" = full
+      - uses: actions/checkout@v4
+        if: env.GPKG_CHECKOUT_MODE == 'full'
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: env.GPKG_CHECKOUT_MODE == 'sparse'
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/*
+            /data/lantmateriet/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run guarded serial route
+        env:
+          I: '0'
+        run: python -m scripts.ci_gpkg_route --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-route/report.json" run --n 1 --i "$I" --mode "$GPKG_CHECKOUT_MODE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpkg-route-1-0
+          path: ${{ runner.temp }}/gpkg-route/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    if: always()
+    needs: [route, serial, parallel]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require exclusively successful route
+        env:
+          GPKG_ROUTE: ${{ needs.route.outputs.selected }}
+          ROUTE_RESULT: ${{ needs.route.result }}
+          SERIAL: ${{ needs.serial.result }}
+          PARALLEL: ${{ needs.parallel.result }}
+        run: |
+          set -eu
+          test "$ROUTE_RESULT" = success
+          case "$GPKG_ROUTE" in
+            serial) test "$SERIAL" = success && test "$PARALLEL" = skipped ;;
+            parallel) test "$SERIAL" = skipped && test "$PARALLEL" = success ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci_gpkg_route.py
+            /scripts/ci_gpkg_sharding.py
+            /scripts/ci_gpkg_checkout.py
+            /tests/test_ci_gpkg_route.py
+            /tests/test_ci_gpkg_checkout.py
+            /tests/test_ci_gpkg_sharding.py
+            /tests/fixtures/gpkg_checkout_qualified_workflow.yml
+            /tests/fixtures/gpkg_checkout_expanded_workflow.yml
+            /tests/fixtures/gpkg_checkout_custody_workflow.yml
+            /.github/workflows/lantmateriet-gpkg-tests.yml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify route regressions
+        run: python -m unittest discover -s tests -p "test_ci_gpkg_*.py" -v
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gpkg-route-*
+          path: ${{ runner.temp }}/gpkg-route-reports
+      - name: Qualify exact selected route
+        env:
+          GPKG_ROUTE: ${{ needs.route.outputs.selected }}
+          ROUTE_RESULT: ${{ needs.route.result }}
+          SERIAL: ${{ needs.serial.result }}
+          PARALLEL: ${{ needs.parallel.result }}
+        run: python -m scripts.ci_gpkg_route --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-route-summary/summary.json" gate --route "$GPKG_ROUTE" --serial-result "$SERIAL" --parallel-result "$PARALLEL" --mode "$GPKG_CHECKOUT_MODE" --reports "$RUNNER_TEMP/gpkg-route-reports"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpkg-route-summary
+          path: ${{ runner.temp }}/gpkg-route-summary/summary.json
+          if-no-files-found: error
+          retention-days: 7

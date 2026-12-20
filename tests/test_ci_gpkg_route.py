@@ -1,5 +1,8 @@
 import copy
 import itertools
+import os
+import subprocess
+import textwrap
 from pathlib import Path
 import tempfile
 import unittest
@@ -108,6 +111,45 @@ class RouteTests(unittest.TestCase):
         with patch.object(route.gate,"profile",return_value=("digest",(10,1,3),["","","","","python -m unittest tests.fixture -v"])), \
              patch.object(unittest.TestLoader,"loadTestsFromNames",return_value=suite), self.assertRaises(ValueError):
             route.discover(ROOT,4)
+
+    def test_versioned_route_selection(self):
+        # Exercise the actual shell from the permanent workflow, not a second implementation.
+        raw = (ROOT / route.gate.WORKFLOW).read_text()
+        if "id: select" not in raw:
+            self.skipTest("historical rehearsal workflow")
+        block = raw.split("id: select", 1)[1].split("        run: |\n", 1)[1].split("  parallel:", 1)[0]
+        shell = textwrap.dedent(block).strip()
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            p = root / ".github/gpkg-test-route.txt"
+            p.parent.mkdir()
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+            git("init", "-q")
+            git("config", "user.email", "fixture@example.test")
+            git("config", "user.name", "fixture")
+            for configured in ("parallel", "serial", "invalid"):
+                p.write_text(configured + "\n")
+                git("add", ".")
+                git("commit", "-qm", "fixture")
+                revision = git("rev-parse", "HEAD")
+                for event, requested in itertools.product(("pull_request", "push", "workflow_dispatch", "other"),
+                                                           ("configured", "parallel", "serial", "invalid")):
+                    output = root / "output"
+                    output.unlink(missing_ok=True)
+                    env = dict(os.environ, GITHUB_SHA=revision, EVENT=event, REQUESTED=requested,
+                               GPKG_CHECKOUT_MODE="sparse", GITHUB_OUTPUT=str(output))
+                    proc = subprocess.run(["bash", "-c", shell], cwd=root, env=env, capture_output=True)
+                    valid = configured != "invalid" and (
+                        event in ("pull_request", "push") and requested == "configured" or
+                        event == "workflow_dispatch" and requested in ("configured", "parallel", "serial"))
+                    with self.subTest(configured=configured, event=event, requested=requested):
+                        self.assertEqual(proc.returncode == 0, valid)
+                        if valid:
+                            selected = configured if requested == "configured" else requested
+                            self.assertEqual(output.read_text(), "selected=" + selected + "\n")
+                        else:
+                            self.assertFalse(output.exists())
 
     def test_report_set(self):
         with tempfile.TemporaryDirectory() as d:

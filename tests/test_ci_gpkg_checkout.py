@@ -148,24 +148,24 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             self.assertEqual(previous[2][:4], baseline[2][:4])
             self.assertEqual(previous[2][4].split()[3:-1] + ["tests.test_lantmateriet_azure_anchor_census_tls"],
                              baseline[2][4].split()[3:-1])
-            candidate = (ROOT / c.WORKFLOW).read_bytes()
+            candidate = (ROOT / "tests/fixtures/gpkg_checkout_custody_workflow.yml").read_bytes()
             challenge_commands = baseline[2][:4] + [baseline[2][4].removesuffix(" -v") +
                 " tests.test_lantmateriet_azure_anchor_census_owner -v"]
             retained_commands = challenge_commands[:4] + [challenge_commands[4].removesuffix(" -v") +
                 " tests.test_lantmateriet_azure_anchor_census_retained -v"]
             current_commands = retained_commands[:4] + [retained_commands[4].removesuffix(" -v") +
                 " tests.test_lantmateriet_azure_anchor_census_custody -v"]
-            self.assertEqual(c.profile(ROOT), (c.WORKFLOW_SHA256, (10, 1, 1014), current_commands))
+            self.assertEqual(c.profile(ROOT), (c.ROUTE_WORKFLOW_SHA256, (10, 1, 1014), current_commands))
+            route_raw = (ROOT / c.WORKFLOW).read_bytes()
+            previous_route = route_raw.replace(
+                b"# Workload-only custody review: 80 modules, 1014 main tests (+7).\n", b"")
+            dest.write_bytes(previous_route)
+            self.assertEqual(c.profile(root), (c.ROUTE_1007_SHA256, (10, 1, 1007), current_commands))
+            dest.write_bytes(candidate)
+            self.assertEqual(c.profile(root), (c.WORKFLOW_SHA256, (10, 1, 1007), current_commands))
             dest.write_bytes(candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
-            self.assertEqual(c.profile(root), (c.FALLBACK_SHA256, (10, 1, 1014), current_commands))
-            prior_custody_candidate = candidate.replace(
-                b"Run synthetic GeoPackage validator, geometry QA and workload-only custody review tests",
-                b"Run synthetic GeoPackage validator, geometry QA and owner challenge replay tests")
-            dest.write_bytes(prior_custody_candidate)
-            self.assertEqual(c.profile(root), (c.CUSTODY_SHA256, (10, 1, 1007), current_commands))
-            dest.write_bytes(prior_custody_candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
-            self.assertEqual(c.profile(root), (c.CUSTODY_FALLBACK_SHA256, (10, 1, 1007), current_commands))
-            prior_retained_candidate = prior_custody_candidate.replace(
+            self.assertEqual(c.profile(root), (c.FALLBACK_SHA256, (10, 1, 1007), current_commands))
+            prior_retained_candidate = candidate.replace(
                 b'      - "scripts/lantmateriet_azure_anchor_census_custody.py"\n', b'').replace(
                 b'      - "tests/test_lantmateriet_azure_anchor_census_custody.py"\n', b'').replace(
                 b" tests.test_lantmateriet_azure_anchor_census_custody", b"")
