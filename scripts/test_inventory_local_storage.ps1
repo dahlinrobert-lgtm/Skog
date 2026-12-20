@@ -1,5 +1,6 @@
 $ErrorActionPreference = "Stop"
 & (Join-Path $PSScriptRoot "test_inventory_local_storage_residency.ps1")
+& (Join-Path $PSScriptRoot "test_inventory_local_storage_status.ps1")
 $scriptPath = Join-Path $PSScriptRoot "inventory-local-storage.ps1"
 $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("skog-inventory-test-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $temp | Out-Null

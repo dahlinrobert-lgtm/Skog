@@ -6,6 +6,8 @@ on:
       - "scripts/inventory-local-storage.ps1"
       - "scripts/inventory-local-storage-residency-candidate.ps1"
       - "scripts/test_inventory_local_storage_residency.ps1"
+      - "scripts/inventory-local-storage-status-candidate.ps1"
+      - "scripts/test_inventory_local_storage_status.ps1"
       - "scripts/test_inventory_local_storage.ps1"
       - "scripts/install-local-storage-inventory-task.ps1"
       - ".github/workflows/validate-storage-inventory-scripts.yml"
@@ -14,6 +16,8 @@ on:
       - "scripts/inventory-local-storage.ps1"
       - "scripts/inventory-local-storage-residency-candidate.ps1"
       - "scripts/test_inventory_local_storage_residency.ps1"
+      - "scripts/inventory-local-storage-status-candidate.ps1"
+      - "scripts/test_inventory_local_storage_status.ps1"
       - "scripts/test_inventory_local_storage.ps1"
       - "scripts/install-local-storage-inventory-task.ps1"
       - ".github/workflows/validate-storage-inventory-scripts.yml"
@@ -34,6 +38,8 @@ jobs:
             "scripts/inventory-local-storage.ps1",
             "scripts/inventory-local-storage-residency-candidate.ps1",
             "scripts/test_inventory_local_storage_residency.ps1",
+            "scripts/inventory-local-storage-status-candidate.ps1",
+            "scripts/test_inventory_local_storage_status.ps1",
             "scripts/test_inventory_local_storage.ps1",
             "scripts/install-local-storage-inventory-task.ps1"
           )
@@ -62,6 +68,8 @@ jobs:
             "scripts/inventory-local-storage.ps1",
             "scripts/inventory-local-storage-residency-candidate.ps1",
             "scripts/test_inventory_local_storage_residency.ps1",
+            "scripts/inventory-local-storage-status-candidate.ps1",
+            "scripts/test_inventory_local_storage_status.ps1",
             "scripts/install-local-storage-inventory-task.ps1"
           )
           foreach ($file in $files) {
