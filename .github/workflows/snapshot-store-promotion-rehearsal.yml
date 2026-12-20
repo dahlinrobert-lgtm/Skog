@@ -1,10 +1,7 @@
 name: Snapshot storage promotion rehearsal (experimental)
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/snapshot-store-promotion-rehearsal.yml"
-      - "scripts/ci_snapshot_candidate_mode.py"
-      - "tests/test_ci_snapshot_candidate_mode.py"
+  # Retired as an automatic PR rehearsal after permanent gate verification.
+  # Retain explicit manual diagnostic runs only.
   workflow_dispatch:
     inputs:
       mode:
