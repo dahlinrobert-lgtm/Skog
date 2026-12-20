@@ -14,6 +14,7 @@ ASSETS = {
     PREFIX+"ui.mjs": "text/javascript",
     PREFIX+"model.mjs": "text/javascript",
     PREFIX+"workspace.mjs": "text/javascript",
+    PREFIX+"property-fixture.mjs": "text/javascript",
     PREFIX+"release-client.mjs": "text/javascript",
     "skogskoll/tests/browser/supabase-fixture.mjs": "text/javascript",
     **{f"skogskoll/src/{name}.mjs": "text/javascript" for name in (
@@ -107,6 +108,16 @@ def run_browser(executable):
                     page.locator("#add").click()
                     page.locator('[data-view="feed"]').click()
                     expect(page.locator("#events li")).to_have_count(2)
+                    page.locator('[data-view="watch"]').click()
+                    page.locator("#property-search").click()
+                    expect(page.locator("#property-candidates li")).to_have_count(2)
+                    page.locator("#property-buffer").fill("500")
+                    page.locator('[data-property-id="fixture-property-north"]').click()
+                    expect(page.locator("#property-preview")).to_contain_text("2 ursprungliga delområden")
+                    page.locator("#property-confirm").click()
+                    expect(page.locator("#areas li")).to_have_count(2)
+                    page.locator('[data-view="overview"]').click()
+                    expect(page.locator("#events li")).to_have_count(3)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
                     assert not blocked and not errors
                     results.append({"width":width,"status":"pass"})

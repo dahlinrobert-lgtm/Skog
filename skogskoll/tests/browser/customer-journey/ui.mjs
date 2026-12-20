@@ -12,13 +12,21 @@ function eventList(target,items){
     li.dataset.eventId=event.eventId;b.dataset.eventId=event.eventId;li.append(b);return li;
   }));
 }
+function propertyRender(s){
+  const search=s.propertySearch,preview=s.propertyPreview;
+  el("property-status").textContent=search?.status==="ok"?(search.candidates.length?search.candidates.length+" syntetiska kandidater":"Inga träffar i den kompletta testkatalogen"):search?.status==="invalid"?"Ange en testbeteckning eller testkommun":search?.status==="denied"?"Åtkomst nekad":search?.status==="invalid_confirmation"?"Bekräftelsen stämmer inte – sök igen":"";
+  el("property-candidates").replaceChildren(...(search?.candidates??[]).map(c=>{const li=document.createElement("li");const b=action(c.municipality+" · "+c.designation+" · "+c.partCount+" delområden",()=>model.previewProperty(c.id,el("property-buffer").value===""?NaN:Number(el("property-buffer").value)));b.dataset.propertyId=c.id;li.append(b);return li;}));
+  el("property-preview").hidden=!preview;
+  el("property-preview").replaceChildren(...(preview?[text("strong",preview.municipality+" · "+preview.designation),text("p",preview.partCount+" ursprungliga delområden · "+preview.bufferM+" m testbuffert"),text("p","Originalgeometrin bevaras. Närhet är separat från inom/gränspunkt.")]:[]));
+  el("property-confirm").disabled=busy||!preview||el("property-query").value.trim().toUpperCase().replace(/ +/g," ")!==search?.query||el("property-buffer").value===""||Number(el("property-buffer").value)!==preview.bufferM;
+}
 function render(s){
-  current=s;el("login").hidden=Boolean(s.account);el("workspace").hidden=!s.account;
+  current=s;propertyRender(s);el("login").hidden=Boolean(s.account);el("workspace").hidden=!s.account;
   el("account").textContent=s.account?"Testkonto "+s.account:"";
   el("watch").hidden=s.view!=="watch";el("results").hidden=s.view==="watch";
   for(const b of document.querySelectorAll("[data-view]")){if(b.dataset.view===s.view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
   el("areas").replaceChildren(...s.areas.map(a=>{
-    const item=document.createElement("li"),b=action(a.name+(a.enabled===false?" (inaktiv)":""),()=>model.select(a.id));
+    const item=document.createElement("li"),b=action(a.name+(a.property?" · "+a.property.bufferM+" m testbuffert":"")+(a.enabled===false?" (inaktiv)":""),()=>model.select(a.id));
     b.setAttribute("aria-pressed",String(s.selected===a.id));item.append(b);return item;
   }));
   const options=[new Option("Välj bevakning","")];options[0].disabled=true;
@@ -54,5 +62,9 @@ el("add").onclick=()=>run(()=>model.addArea(el("name").value,el("kind").value));
 el("rename").onclick=()=>run(()=>model.rename(current.selected,el("name").value));
 el("disable").onclick=()=>run(()=>model.disable(current.selected));
 el("remove").onclick=()=>run(()=>model.remove(current.selected));
+el("property-search").onclick=()=>{const q=el("property-query").value;run(()=>model.searchProperty(q));};
+el("property-buffer").oninput=()=>{if(current)propertyRender(current);};
+el("property-query").oninput=()=>{if(current)propertyRender(current);};
+el("property-confirm").onclick=()=>{const id=current.propertyPreview?.id,b=Number(el("property-buffer").value);run(()=>model.confirmProperty(id,b));};
 el("revoke").onclick=()=>run(()=>model.revoke());
 await run(()=>model.state());

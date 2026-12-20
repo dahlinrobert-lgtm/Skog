@@ -129,3 +129,41 @@ under befintligt fastighetskontrakt (ingen verklig beteckning eller
 Lantmäteriet/Azure-kontakt). Därefter browseracceptans i separat verifierad
 miljö och senare faktisk Auth/PostgREST samt datarättighets- och
 CRS-grindar. Faktisk lansering HOLD.
+
+## Inkrement: syntetisk fastighetssökning och bevakning
+
+[Testkatalog](../skogskoll/tests/browser/customer-journey/property-fixture.mjs)
+och kundens arbetsyta: enbart påhittade TEST-beteckningar/kommuner (tre
+registeridentiteter), kandidatlista när samma beteckning förekommer i
+flera testkommuner, explicit val, preview med antal delområden och
+0–500 heltalsmeter testbuffert, uttrycklig engångsbekräftelse. Originalets
+Polygon/MultiPolygon sparas via befintlig in-memory watch-area repository,
+inte en buffrad/förenklad ersättningsgeometri. Separata lokala fixture-
+metadata per konto/område (version, ID, delområden, buffert); inte ny
+databasschema/persistent entitlement eller verklig källproveniens.
+Sökresultat, pending preview och gamla event rensas vid kontobyte/
+revocation. Inget automatiskt val, ingen juridisk ägande-/gränstolkning.
+
+Syntetiska rektanglar i fiktiv plan metrik (koordinater är artificiella
+meter/100000, **inte** verifierad CRS-transform eller svensk geometri).
+Punkter: inuti, gränspunkt, närhet med exakt euklidiskt avstånd till
+rektangel, eller utanför. 500 inkluderat, 501 nekas som buffert;
+originalgeometri oförändrad oavsett närhetsval. Ingen yta/andel för
+punktobjekt, inga polygonöverlappsberäkningar eller juridiska besked.
+Relationen etiketteras i lokal fixturevy; signerad serverwire har ännu
+inte separat relation/proveniens/avståndsfält. Geografisk kartvy och
+verklig EPSG:3006-/4326-verifiering kvar. Förberedelsen följer
+[geometriregler](CADASTRE_PROPERTY_GEOMETRY_SEARCH_RULES.md) och
+[fastighetsintegration](../skogskoll/docs/PROPERTY_SEARCH_INTEGRATION.md)
+utan att anta OAPIF-behörighet eller ändra Azure-vägen. Ingen faktisk
+fastighetsdata, OAPIF/LM/Azure, ny behörighet, migration eller betalning.
+
+Fem nya [property-workspace-testmetoder](../skogskoll/tests/customer-property-workspace.test.mjs)
++ 13 tidigare = 18/18 Node 24.24.0, UI syntax OK. 2/2 boundary PASS,
+13 exakt allowlistade assets. Opt-in browserharness utökad med
+kandidatlista, preview, confirm och overview-paritet; faktiskt 0/4
+(browserbinär ej tillgänglig tidigare) samt tidigare 0/8, hosted CI
+återstår. Test-only seed, ingen runtime deploy. Nästa: förbered
+syntetisk kundavisering/in-app inbox med dag-för-dag-deduplicering,
+rättighets-/session-/bevakningsgrind och tyst första baslinje;
+ingen e-post/push, verklig auth eller betalningsimplementation.

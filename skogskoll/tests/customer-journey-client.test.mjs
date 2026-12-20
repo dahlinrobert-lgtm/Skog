@@ -58,8 +58,8 @@ test("standalone page requires only local relative modules, strict CSP and no re
   const html=readFileSync(new URL("index.html",dir),"utf8");
   assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);
   assert.match(html,/script-src 'self'/);assert.doesNotMatch(html,/https?:\/\/|<form|type="password"/i);
-  const allowed=new Set(["./model.mjs","./workspace.mjs","./release-client.mjs","../supabase-fixture.mjs","../../../src/watch-area-repository.mjs","../../../src/geometry-match.mjs","../../../src/snapshot-envelope-adapter.mjs","../../../src/change-feed-contract.mjs"]);
-  for(const file of ["ui.mjs","model.mjs","workspace.mjs","release-client.mjs"]){
+  const allowed=new Set(["./model.mjs","./workspace.mjs","./release-client.mjs","./property-fixture.mjs","../supabase-fixture.mjs","../../../src/watch-area-repository.mjs","../../../src/geometry-match.mjs","../../../src/snapshot-envelope-adapter.mjs","../../../src/change-feed-contract.mjs"]);
+  for(const file of ["ui.mjs","model.mjs","workspace.mjs","release-client.mjs","property-fixture.mjs"]){
     const src=readFileSync(new URL(file,dir),"utf8");
     for(const match of src.matchAll(/from "([^"]+)"/g))assert.ok(allowed.has(match[1]));
     assert.doesNotMatch(src,/\b(?:fetch|WebSocket|XMLHttpRequest|localStorage|sessionStorage)\s*\(/);

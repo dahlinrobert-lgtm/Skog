@@ -3,6 +3,7 @@ import { createClient } from "../supabase-fixture.mjs";
 import { createWatchAreaRepository } from "../../../src/watch-area-repository.mjs";
 import { geometryMatchesWatchArea } from "../../../src/geometry-match.mjs";
 import { mapWorkerScanToSnapshotEnvelope } from "../../../src/snapshot-envelope-adapter.mjs";
+import {searchSyntheticProperties,previewSyntheticProperty,matchSyntheticPropertyPoint} from "./property-fixture.mjs";
 import { buildFeedEvents } from "../../../src/change-feed-contract.mjs";
 
 export const days=Object.freeze(["2026-01-01","2026-01-02","2026-01-03"]);
@@ -28,18 +29,18 @@ function envelope(day,rows,partial=false){
 }
 const snapshots=[envelope(days[0],before),envelope(days[1],after,true),envelope(days[2],after)];
 const credentials={email:"fixture@example.invalid",password:"fixture-only-not-a-password"};
-const blank=(status,view="watch",day=days[2])=>({status,view,day,account:null,areas:[],selected:null,feed:[],history:[],map:[],detail:null});
+const blank=(status,view="watch",day=days[2])=>({status,view,day,account:null,areas:[],selected:null,feed:[],history:[],map:[],detail:null,propertySearch:null,propertyPreview:null});
 
 // Two separate in-memory fixture clients, not two actual Auth identities.
 export function createJourney(){
-  const accounts=new Map(["A","B"].map(key=>{const client=createClient();return [key,{client,repo:createWatchAreaRepository(client),rights:true}]}));
-  let account=null,view="watch",day=days[2],selected=null,detail=null,tail=Promise.resolve();
+  const accounts=new Map(["A","B"].map(key=>{const client=createClient();return [key,{client,repo:createWatchAreaRepository(client),rights:true,properties:new Map()}]}));
+  let account=null,view="watch",day=days[2],selected=null,detail=null,propertySearch=null,propertyPreview=null,tail=Promise.resolve();
   const active=()=>accounts.get(account);
   function serial(fn){const run=tail.then(fn);tail=run.catch(()=>{});return run;}
   async function snapshot(){
     if(!active() || !(await active().client.auth.getSession()).data.session) return blank("signed-out");
-    const a=active(),areas=(await a.repo.list()).map(x=>({...x,id:account+":"+x.id})),area=areas.find(x=>x.id===selected);
-    const result={...blank("choose-area",view,day),account,areas,selected:area?.id??null};
+    const a=active(),areas=(await a.repo.list()).map(x=>({...x,id:account+":"+x.id, ...(a.properties.has(x.id)?{property:structuredClone(a.properties.get(x.id))}:{})})),area=areas.find(x=>x.id===selected);
+    const result={...blank("choose-area",view,day),account,areas,selected:area?.id??null,propertySearch:structuredClone(propertySearch),propertyPreview:structuredClone(propertyPreview)};
     if(!area)return result;
     if(area.enabled===false||!a.rights)return {...result,status:"denied"};
     const ix=days.indexOf(day);
@@ -50,9 +51,16 @@ export function createJourney(){
     const feed=compared.events.flatMap(e=>{
       const record=after.find(r=>r.source_id===e.source_id&&r.content_hash===e.content_hash);
       if(!record)throw Error("fixture-unavailable");
-      if(!geometryMatchesWatchArea(record.geometry,area))return [];
+      let relation=null;
+      if(area.property){
+        if(JSON.stringify(area.geometry)!==JSON.stringify(area.property.geometry))throw Error("fixture-geometry-mismatch");
+        const match=matchSyntheticPropertyPoint(record.geometry.coordinates,area.property);
+        if(match.status!=="ok")throw Error("fixture-unavailable");
+        if(match.relation==="outside")return [];
+        relation=match.relation;
+      }else if(!geometryMatchesWatchArea(record.geometry,area))return [];
       return [{eventId:"fixture:"+e.snapshot_id+":"+e.source_id,type:e.event_type,
-        label:record.label,day,coordinates:[...record.geometry.coordinates]}];
+        label:record.label+(relation? " · "+({inside:"inom",boundary:"gränspunkt",nearby:"nära"})[relation]:""),day,coordinates:[...record.geometry.coordinates]}];
     });
     return {...result,status:feed.length?"ready":"empty",feed,
       history:feed.map(e=>({...e})),map:feed.map(e=>({...e})),
@@ -67,10 +75,10 @@ export function createJourney(){
     login:key=>change(async()=>{
       if(!accounts.has(key))throw Error("unknown-account");
       if(active())await active().client.auth.signOut();
-      account=null;selected=null;detail=null;view="watch";day=days[2];
+      account=null;selected=null;detail=null;propertySearch=null;propertyPreview=null;view="watch";day=days[2];
       await accounts.get(key).client.auth.signInWithPassword(credentials);account=key;
     }),
-    logout:()=>change(async()=>{if(active())await active().client.auth.signOut();account=null;selected=null;detail=null;view="watch";day=days[2];}),
+    logout:()=>change(async()=>{if(active())await active().client.auth.signOut();account=null;selected=null;detail=null;propertySearch=null;propertyPreview=null;view="watch";day=days[2];}),
     navigate:next=>change(()=>{requireAccount();if(!views.includes(next))throw Error("unknown-view");view=next;}),
     chooseDay:next=>change(()=>{requireAccount();if(!days.includes(next))throw Error("unknown-day");day=next;detail=null;}),
     addArea:(name,kind)=>change(async()=>{
@@ -83,13 +91,23 @@ export function createJourney(){
       if(!Object.hasOwn(shapes,kind))throw Error("unknown-shape");
       selected=account+":"+(await a.repo.create({name,...shapes[kind]})).id;detail=null;
     }),
+    searchProperty:query=>change(()=>{const a=requireAccount();propertyPreview=null;propertySearch=a.rights?searchSyntheticProperties(query):{status:"denied",candidates:[]};}),
+    previewProperty:(id,bufferM)=>change(()=>{const a=requireAccount();propertyPreview=null;
+      if(a.rights&&propertySearch?.status==="ok"&&propertySearch.candidates.some(x=>x.id===id))propertyPreview=previewSyntheticProperty(id,bufferM);
+    }),
+    confirmProperty:(id,bufferM)=>change(async()=>{const a=requireAccount();const preview=propertyPreview;
+      propertyPreview=null;propertySearch=null;
+      if(!a.rights||!preview||preview.id!==id||preview.bufferM!==bufferM){propertySearch={status:"invalid_confirmation",candidates:[]};return;}
+      const area=await a.repo.create({name:preview.municipality+" "+preview.designation,type:"polygon",geometry:structuredClone(preview.geometry)});
+      a.properties.set(area.id,structuredClone(preview));selected=account+":"+area.id;detail=null;
+    }),
     select:id=>change(async()=>{await owned(id);selected=id;detail=null;}),
     rename:(id,name)=>change(async()=>{const [a,area]=await owned(id);
       if(typeof name!=="string"||!name.trim()||name.length>60)throw Error("invalid-name");
       await a.repo.update(area.id,{...area,name});}),
     disable:id=>change(async()=>{const [a,area]=await owned(id);await a.repo.update(area.id,{...area,enabled:false});detail=null;}),
-    remove:id=>change(async()=>{const [a,area]=await owned(id);await a.repo.remove(area.id);if(selected===id)selected=null;detail=null;}),
+    remove:id=>change(async()=>{const [a,area]=await owned(id);await a.repo.remove(area.id);a.properties.delete(area.id);if(selected===id)selected=null;detail=null;}),
     openDetail:id=>change(async()=>{const s=await snapshot();detail=s.feed.some(e=>e.eventId===id)?id:null;}),
-    revoke:()=>change(()=>{requireAccount().rights=false;detail=null;})
+    revoke:()=>change(()=>{requireAccount().rights=false;detail=null;propertySearch=null;propertyPreview=null;})
   });
 }

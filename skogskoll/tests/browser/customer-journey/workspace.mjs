@@ -93,7 +93,7 @@ export function createWorkspace({model=createJourney(),wrapTransport=fn=>fn}={})
     display=project(s,r);return copy();
   }
   const scope={state:()=>refresh(()=>model.state()),snapshot:copy,openDetail:detail};
-  for(const name of ["login","logout","navigate","chooseDay","addArea","select","rename","disable","remove","revoke"])
+  for(const name of ["login","logout","navigate","chooseDay","addArea","select","rename","disable","remove","revoke","searchProperty","previewProperty","confirmProperty"])
     scope[name]=(...args)=>refresh(()=>model[name](...args));
   return Object.freeze(scope);
 }
