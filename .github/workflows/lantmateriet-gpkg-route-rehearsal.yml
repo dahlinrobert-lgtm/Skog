@@ -1,0 +1,146 @@
+name: GeoPackage route rehearsal (experimental)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lantmateriet-gpkg-route-rehearsal.yml'
+      - 'scripts/ci_gpkg_route.py'
+      - 'tests/test_ci_gpkg_route.py'
+  workflow_dispatch:
+    inputs:
+      route:
+        type: choice
+        options: [parallel, serial]
+        default: parallel
+      checkout_mode:
+        type: choice
+        options: [sparse, full]
+        default: sparse
+
+permissions:
+  contents: read
+
+env:
+  GPKG_ROUTE: ${{ inputs.route || 'parallel' }}
+  GPKG_CHECKOUT_MODE: ${{ inputs.checkout_mode || 'sparse' }}
+
+jobs:
+  parallel:
+    if: ${{ (inputs.route || 'parallel') == 'parallel' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3]
+    steps:
+      - name: Require valid checkout
+        run: test "$GPKG_CHECKOUT_MODE" = sparse || test "$GPKG_CHECKOUT_MODE" = full
+      - uses: actions/checkout@v4
+        if: env.GPKG_CHECKOUT_MODE == 'full'
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: env.GPKG_CHECKOUT_MODE == 'sparse'
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/*
+            /data/lantmateriet/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run guarded parallel route
+        env:
+          I: ${{ matrix.i }}
+        run: python -m scripts.ci_gpkg_route --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-route/report.json" run --n 4 --i "$I" --mode "$GPKG_CHECKOUT_MODE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpkg-route-4-${{ matrix.i }}
+          path: ${{ runner.temp }}/gpkg-route/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  serial:
+    if: ${{ (inputs.route || 'parallel') == 'serial' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Require valid checkout
+        run: test "$GPKG_CHECKOUT_MODE" = sparse || test "$GPKG_CHECKOUT_MODE" = full
+      - uses: actions/checkout@v4
+        if: env.GPKG_CHECKOUT_MODE == 'full'
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: env.GPKG_CHECKOUT_MODE == 'sparse'
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/*
+            /data/lantmateriet/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run guarded serial route
+        env:
+          I: '0'
+        run: python -m scripts.ci_gpkg_route --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-route/report.json" run --n 1 --i "$I" --mode "$GPKG_CHECKOUT_MODE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpkg-route-1-0
+          path: ${{ runner.temp }}/gpkg-route/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  gate:
+    if: always()
+    needs: [serial, parallel]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require exclusively successful route
+        env:
+          SERIAL: ${{ needs.serial.result }}
+          PARALLEL: ${{ needs.parallel.result }}
+        run: |
+          set -eu
+          case "$GPKG_ROUTE" in
+            serial) test "$SERIAL" = success && test "$PARALLEL" = skipped ;;
+            parallel) test "$SERIAL" = skipped && test "$PARALLEL" = success ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci_gpkg_route.py
+            /scripts/ci_gpkg_sharding.py
+            /scripts/ci_gpkg_checkout.py
+            /tests/test_ci_gpkg_route.py
+            /.github/workflows/lantmateriet-gpkg-tests.yml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify route regressions
+        run: python -m unittest discover -s tests -p test_ci_gpkg_route.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gpkg-route-*
+          path: ${{ runner.temp }}/gpkg-route-reports
+      - name: Qualify exact selected route
+        env:
+          SERIAL: ${{ needs.serial.result }}
+          PARALLEL: ${{ needs.parallel.result }}
+        run: python -m scripts.ci_gpkg_route --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-route-summary/summary.json" gate --route "$GPKG_ROUTE" --serial-result "$SERIAL" --parallel-result "$PARALLEL" --mode "$GPKG_CHECKOUT_MODE" --reports "$RUNNER_TEMP/gpkg-route-reports"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpkg-route-summary
+          path: ${{ runner.temp }}/gpkg-route-summary/summary.json
+          if-no-files-found: error
+          retention-days: 7
