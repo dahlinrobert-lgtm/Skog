@@ -155,7 +155,12 @@ class GeoPackageCheckoutTests(unittest.TestCase):
                 " tests.test_lantmateriet_azure_anchor_census_retained -v"]
             current_commands = retained_commands[:4] + [retained_commands[4].removesuffix(" -v") +
                 " tests.test_lantmateriet_azure_anchor_census_custody -v"]
-            self.assertEqual(c.profile(ROOT), (c.ROUTE_WORKFLOW_SHA256, (10, 1, 1007), current_commands))
+            self.assertEqual(c.profile(ROOT), (c.ROUTE_WORKFLOW_SHA256, (10, 1, 1014), current_commands))
+            route_raw = (ROOT / c.WORKFLOW).read_bytes()
+            previous_route = route_raw.replace(
+                b"# Workload-only custody review: 80 modules, 1014 main tests (+7).\n", b"")
+            dest.write_bytes(previous_route)
+            self.assertEqual(c.profile(root), (c.ROUTE_1007_SHA256, (10, 1, 1007), current_commands))
             dest.write_bytes(candidate)
             self.assertEqual(c.profile(root), (c.WORKFLOW_SHA256, (10, 1, 1007), current_commands))
             dest.write_bytes(candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
