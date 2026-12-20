@@ -49,15 +49,18 @@ def provision(root,ledger,anchor_path,anchor_id,*,scope,observer):
 
 
 class GenerationSupervisor(WitnessedSupervisorJournal):
+    _identity_for = staticmethod(_identity)
+    _witness_for = staticmethod(_witness)
+
     def __init__(self,root,ledger,anchor_path,anchor_id,*,provider,observer):
         if type(provider) is not RotatingWriterService:
             raise ActivationRejected("exact rotating fixture required")
         self.provider,self.observer = provider,observer
-        binding = _identity(ledger,provider.scope,observer)
+        binding = self._identity_for(ledger,provider.scope,observer)
         if anchor_id in (ledger,provider.scope):
             raise ActivationRejected("distinct witness identity")
         self._binding_for = lambda _:binding
-        self._anchor_binding_for = lambda _,a:_witness(binding,a)
+        self._anchor_binding_for = lambda _,a:self._witness_for(binding,a)
         super().__init__(root,ledger,anchor_path,anchor_id)
         try:
             require_distinct(self.path,self.anchor.path,provider.path)
@@ -169,6 +172,16 @@ class GenerationSupervisor(WitnessedSupervisorJournal):
                     self._append(db,2,self._outcome_record(a_raw,a,receipt))
                 return self._scan(db)[0]
 
+    def _check_retained_outcome(self,db,receipt):
+        outcome = _unseal(db.execute("SELECT payload FROM event WHERE seq=2").fetchone()[0])
+        if receipt!=_decode(outcome["receipt"],MAX_FRAME):
+            raise ActivationRejected("retained supervisor outcome differs from provider")
+
+    def _observation_frame(self,challenge,body,observer_key,now,db):
+        frame = _frame(body,observer_key,OBSERVATION)
+        verify_observation(challenge,frame,binding=self.binding,scope=self.provider.scope,observer=self.observer,now=now)
+        return frame
+
     def observe(self,challenge,*,observer_key,clock):
         """Read-only diagnostic under supervisor, witness and provider locks.
 
@@ -193,9 +206,7 @@ class GenerationSupervisor(WitnessedSupervisorJournal):
                 if receipt is not None:
                     self._outcome_record(a_raw,a,receipt)
                 if snapshot.outcome_sha256 is not None:
-                    outcome = _unseal(db.execute("SELECT payload FROM event WHERE seq=2").fetchone()[0])
-                    if receipt!=_decode(outcome["receipt"],MAX_FRAME):
-                        raise ActivationRejected("retained supervisor outcome differs from provider")
+                    self._check_retained_outcome(db,receipt)
                 now = clock()
                 _challenge(challenge,self.binding,self.provider.scope,now)
                 if now<last:
@@ -211,9 +222,7 @@ class GenerationSupervisor(WitnessedSupervisorJournal):
                         "admitted_generation":b["generation"],"admitted_writer":b["writer"],
                         "classification":"EXACT_RECEIPT_KEEP_HOLD" if receipt else "NO_EXACT_RECEIPT_KEEP_HOLD",
                         "hold":True,"release":False}
-                frame = _frame(body,observer_key,OBSERVATION)
-                verify_observation(challenge,frame,binding=self.binding,scope=self.provider.scope,observer=self.observer,now=now)
-                return frame
+                return self._observation_frame(challenge,body,observer_key,now,db)
 
 
 def _challenge(q,binding,scope,now):
@@ -228,6 +237,11 @@ def _challenge(q,binding,scope,now):
 def verify_observation(q,raw,*,binding,scope,observer,now):
     _challenge(q,binding,scope,now)
     b = _open(raw,_pub(observer),OBSERVATION)
+    return _verify_observation_body(q,b,scope,now)
+
+
+def _verify_observation_body(q,b,scope,now,*,cleanup_state=False):
+    states = ("PENDING_KEEP_HOLD","RECEIPT_KEEP_HOLD") + (("CLEANUP_KEEP_HOLD",) if cleanup_state else ())
     if (set(b)!={"challenge_sha256","scope","journal","request_sha256","issued","witness",
                 "journal_state","receipt_sha256","generation","head","writer","admitted_generation",
                 "admitted_writer","classification","hold","release"}
@@ -236,7 +250,7 @@ def verify_observation(q,raw,*,binding,scope,observer,now):
             or not _epoch(b["issued"]) or not q["issued"]<=b["issued"]<=now
             or b["hold"] is not True or b["release"] is not False
             or not all(_hex(b[k],64) for k in ("writer","admitted_writer"))
-            or b["journal_state"] not in ("PENDING_KEEP_HOLD","RECEIPT_KEEP_HOLD")
+            or b["journal_state"] not in states
             or b["classification"]!=("NO_EXACT_RECEIPT_KEEP_HOLD" if b["receipt_sha256"] is None
                                     else "EXACT_RECEIPT_KEEP_HOLD")
             or (b["receipt_sha256"] is not None and not _hex(b["receipt_sha256"],64))
