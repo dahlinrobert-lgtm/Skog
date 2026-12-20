@@ -132,6 +132,30 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.execute(root, "python -m unittest fixture -v")
 
+    def test_promoted_and_fallback_preserve_all_expanded_commands(self):
+        old = ROOT / "tests/fixtures/gpkg_checkout_qualified_workflow.yml"
+        expanded = ROOT / "tests/fixtures/gpkg_checkout_expanded_workflow.yml"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / c.WORKFLOW
+            dest.parent.mkdir(parents=True)
+            dest.write_bytes(old.read_bytes())
+            previous = c.profile(root)
+            self.assertEqual(previous[:2], (c.HISTORICAL_SHA256, (10, 1, 959)))
+            dest.write_bytes(expanded.read_bytes())
+            baseline = c.profile(root)
+            self.assertEqual(baseline[:2], (c.EXPANDED_SHA256, (10, 1, 972)))
+            self.assertEqual(previous[2][:4], baseline[2][:4])
+            self.assertEqual(previous[2][4].split()[3:-1] + ["tests.test_lantmateriet_azure_anchor_census_tls"],
+                             baseline[2][4].split()[3:-1])
+            candidate = (ROOT / c.WORKFLOW).read_bytes()
+            self.assertEqual(c.profile(ROOT), (c.WORKFLOW_SHA256, baseline[1], baseline[2]))
+            dest.write_bytes(candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
+            self.assertEqual(c.profile(root), (c.FALLBACK_SHA256, baseline[1], baseline[2]))
+            dest.write_bytes(candidate.replace(b"tests.test_lantmateriet_azure_anchor_census_tls ", b""))
+            with self.assertRaises(ValueError):
+                c.profile(root)
+
     def test_exact_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -173,6 +197,12 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             sparse = c.census(root, "sparse", rev)
             self.assertEqual(full["excluded_tracked"], 2)
             self.assertEqual(sparse["materialized"], full["tracked"] - 2)
+            output = root / "guard.json"
+            subprocess.run(["python", "-m", "scripts.ci_gpkg_checkout", "--root", str(root),
+                            "--revision", rev, "--output", str(output),
+                            "verify-checkout", "--mode", "sparse"], cwd=ROOT, check=True)
+            self.assertEqual(json.loads(output.read_text()),
+                             {"revision": rev, "mode": "sparse", "checkout": sparse})
             (root / c.FIXTURES[0]).write_text("wrong")
             with self.assertRaises(ValueError):
                 c.census(root, "sparse", rev)
