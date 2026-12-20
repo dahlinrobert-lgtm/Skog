@@ -934,3 +934,156 @@ class ActualIntegratedRotationTests(unittest.TestCase):
         self.assertFalse(r["absence_verified"])
         self.assertEqual(case.baseline[0],case.new.generation)
         self.assertEqual(len(case.store.writes),1)
+
+
+def history_run(f, history=(), head=None, **kw):
+    from scripts.property_snapshot_match import rehearse_fixture_snapshot_history
+    return rehearse_fixture_snapshot_history(**(
+        dict(bundle=bundle(f), history=history, expected_head_sha256=head,
+             expected_reference="fixture-ref-own", own_scope=f.scopes["own"],
+             adjacent_scope=f.scopes["adjacent"], as_of=110,
+             max_age_by_source={"property":20,"planned":20,"completed":20},
+             max_layer_skew=5) | kw))
+
+
+def refresh_source(f, source="planned", revision="8"*40, timestamp=101):
+    for zone in f.scopes:
+        key = zone, source
+        f.docs[key]["revision"] = revision
+        f.expected[key] = replace(f.expected[key], revision=revision, observed_at=timestamp)
+        f.pin(key)
+
+
+class SnapshotHistoryTests(unittest.TestCase):
+    def setUp(self):
+        self.f = Fixture()
+
+    def simulate(self, *args, **kw):
+        hits = [{"reference":"fixture-ref-adjacent","relation":"shared_boundary"}]
+        with patch("scripts.property_snapshot_match._classify_neighbors",
+                   return_value={"status":"complete","hits":hits}), patch(
+                "scripts.property_snapshot_match._match",side_effect=mock_no_intersection):
+            return history_run(self.f,*args,**kw)
+
+    def baseline(self):
+        r = self.simulate()
+        self.assertEqual(r["status"],"silent_baseline")
+        return (r["checkpoint"],), r["checkpoint_sha256"]
+
+    def test_silent_initial_baseline_and_exact_replay(self):
+        h, head = self.baseline()
+        self.assertNotIn(b"fixture-hit", h[0])
+        self.assertNotIn(b"coordinates", h[0])
+        r = self.simulate(h,head)
+        self.assertEqual(r["status"],"unchanged")
+        self.assertIsNone(r["checkpoint"])
+        self.assertEqual(r["events_emitted"],0)
+
+    def test_complete_refresh_counts_and_restart_from_exact_bytes(self):
+        import tempfile
+        from pathlib import Path
+        h, head = self.baseline()
+        key = "own","planned"
+        records = self.f.docs[key]["records"]
+        records[0]["geometry"] = polygon(500)
+        records.pop()
+        records.append({"id":"fixture-new","geometry":polygon(3,3,2)})
+        refresh_source(self.f)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)/"checkpoint.json"
+            p.write_bytes(h[0])
+            r = self.simulate((p.read_bytes(),),head)
+        self.assertEqual(r["status"],"fixture_refresh")
+        self.assertEqual(r["source_counts"]["own/planned"],
+                         {"added_source_records":1,"changed_source_records":1,"missing_source_records":1})
+        self.assertEqual(r["source_counts"]["own/completed"],
+                         {"added_source_records":0,"changed_source_records":0,"missing_source_records":0})
+        self.assertEqual(r["events_emitted"],0)
+        self.assertFalse(r["absence_verified"])
+        self.assertEqual(self.simulate(h+(r["checkpoint"],),r["checkpoint_sha256"])["status"],"unchanged")
+
+    def test_partial_or_stale_never_proposes_checkpoint(self):
+        h, head = self.baseline()
+        refresh_source(self.f)
+        inv = independent_inventories(self.f)
+        del inv["own","planned"]
+        r = self.simulate(h,head,bundle=replace(bundle(self.f),inventories=inv))
+        self.assertEqual(r["reason"],"fixture_snapshot_unqualified")
+        self.assertIsNone(r["checkpoint"])
+        r = self.simulate(h,head,as_of=200)
+        self.assertIsNone(r["checkpoint"])
+        self.assertEqual(r["source_counts"],{})
+
+    def test_corruption_rollback_and_missing_head_rejected(self):
+        h, head = self.baseline()
+        refresh_source(self.f)
+        r = self.simulate(h,head)
+        chain = h+(r["checkpoint"],)
+        new_head = r["checkpoint_sha256"]
+        for history, expected in (((),new_head),(h,new_head),(chain,head),
+                                  ((h[0]+b" ",chain[1]),new_head),
+                                  ((chain[1],),new_head),(h,None)):
+            with self.subTest(history_len=len(history),expected=expected):
+                out = self.simulate(history,expected)
+                self.assertEqual(out["status"],"blocked")
+                self.assertIsNone(out["checkpoint"])
+
+    def test_same_revision_rebinding_time_or_geometry_rejected(self):
+        h, head = self.baseline()
+        self.f.docs["own","planned"]["records"][0]["geometry"] = polygon(500)
+        refresh_source(self.f,revision="2"*40,timestamp=101)
+        r = self.simulate(h,head)
+        self.assertEqual(r["reason"],"source_revision_or_time_not_advanced")
+        self.assertIsNone(r["checkpoint"])
+
+    def test_older_revision_replay_with_new_timestamp_rejected(self):
+        h, head = self.baseline()
+        refresh_source(self.f)
+        r = self.simulate(h,head)
+        refresh_source(self.f,revision="2"*40,timestamp=102)
+        r = self.simulate(h+(r["checkpoint"],),r["checkpoint_sha256"])
+        self.assertEqual(r["reason"],"source_revision_or_time_not_advanced")
+
+    def test_generation_or_same_generation_property_change_requires_rebaseline(self):
+        h, head = self.baseline()
+        self.f.docs["own","property"]["records"][0]["geometry"] = polygon(1)
+        self.f.pin(("own","property"))
+        r = self.simulate(h,head)
+        self.assertEqual(r["reason"],"property_pin_changed_rebaseline_required")
+        self.f = rotated_fixture(self.f)
+        r = self.simulate(h,head)
+        self.assertEqual(r["reason"],"invalid_history_chain_or_context")
+        self.assertIsNone(r["checkpoint"])
+
+    def test_new_revision_with_nonadvancing_time_rejected(self):
+        h, head = self.baseline()
+        refresh_source(self.f,timestamp=100)
+        r = self.simulate(h,head)
+        self.assertEqual(r["reason"],"source_revision_or_time_not_advanced")
+
+    def test_checkpoint_history_cap_no_truncation(self):
+        from scripts.property_snapshot_match import MAX_HISTORY_ENTRIES
+        h, head = self.baseline()
+        for i in range(1, MAX_HISTORY_ENTRIES):
+            refresh_source(self.f,revision=f"{100+i:040x}",timestamp=100+i)
+            r = self.simulate(h,head,as_of=116,max_layer_skew=20)
+            self.assertEqual(r["status"],"fixture_refresh")
+            h, head = h+(r["checkpoint"],), r["checkpoint_sha256"]
+        refresh_source(self.f,revision="f"*40,timestamp=116)
+        r = self.simulate(h,head,as_of=116,max_layer_skew=20)
+        self.assertEqual(r["reason"],"history_capacity_reached")
+        self.assertIsNone(r["checkpoint"])
+
+
+class ActualSnapshotHistoryTests(unittest.TestCase):
+    def test_actual_matcher_same_generation_refresh_no_alert(self):
+        f = Fixture()
+        first = history_run(f)
+        self.assertEqual(first["status"],"silent_baseline")
+        f.docs["own","planned"]["records"][0]["geometry"] = polygon(500)
+        refresh_source(f)
+        result = history_run(f,(first["checkpoint"],),first["checkpoint_sha256"])
+        self.assertEqual(result["status"],"fixture_refresh")
+        self.assertEqual(result["source_counts"]["own/planned"]["changed_source_records"],1)
+        self.assertEqual(result["events_emitted"],0)
+        self.assertFalse(result["customer_publication"])

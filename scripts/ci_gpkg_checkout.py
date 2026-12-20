@@ -32,7 +32,8 @@ ROUTE_NEIGHBOR_SHA256 = "775cf6ed8b46c3a4a63d1e44c08138194e0f9468fa55acdf638faac
 ROUTE_COVERAGE_SHA256 = "75227d8150c99ab4baf6ee8095439b0f97cc40ad001a9b9140b23fda6be720ca"
 ROUTE_ROTATION_SHA256 = "5d5a89f80d460610c6f393517945f8908c73e234f6de0c18c6ec81cf8926f187"
 ROUTE_INTEGRATED_SHA256 = "4d6cd22dbaabd8efc8a7b691ea13227d7b504589c7d80a960cdf2cf44c4f1a1b"
-COUNTS = (10, 1, 1081)
+ROUTE_HISTORY_SHA256 = "a5aefe540dab46e1318535c967ccd5b381f363c2b373fd87134fc5be4a3c117e"
+COUNTS = (10, 1, 1091)
 PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             EXPANDED_SHA256: (77, (10, 1, 972)),
             PROMOTED_SHA256: (77, (10, 1, 972)),
@@ -48,7 +49,8 @@ PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             ROUTE_NEIGHBOR_SHA256: (82, (10, 1, 1047)),
             ROUTE_COVERAGE_SHA256: (82, (10, 1, 1060)),
             ROUTE_ROTATION_SHA256: (82, (10, 1, 1071)),
-            ROUTE_INTEGRATED_SHA256: (82, COUNTS)}
+            ROUTE_INTEGRATED_SHA256: (82, (10, 1, 1081)),
+            ROUTE_HISTORY_SHA256: (82, COUNTS)}
 FIXTURES = ("data/lantmateriet/fastighetsindelning_schema_v1.json",
             "data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv",
             "data-platform/reference/municipality_codes_scb_2026.csv")
@@ -72,7 +74,7 @@ def profile(root):
     require(digest in PROFILES, "ordinary workflow changed; review and rebind experiment")
     modules, counts = PROFILES[digest]
     found = re.findall(r"^        run: (.+)$", raw.decode(), re.M)
-    if digest in (ROUTE_1007_SHA256, ROUTE_WORKFLOW_SHA256, ROUTE_HANDOFF_SHA256, ROUTE_MATCH_SHA256, ROUTE_NEIGHBOR_SHA256, ROUTE_COVERAGE_SHA256, ROUTE_ROTATION_SHA256, ROUTE_INTEGRATED_SHA256):
+    if digest in (ROUTE_1007_SHA256, ROUTE_WORKFLOW_SHA256, ROUTE_HANDOFF_SHA256, ROUTE_MATCH_SHA256, ROUTE_NEIGHBOR_SHA256, ROUTE_COVERAGE_SHA256, ROUTE_ROTATION_SHA256, ROUTE_INTEGRATED_SHA256, ROUTE_HISTORY_SHA256):
         block = re.findall(r"^  GPKG_ORIGINAL_COMMANDS: \|\n((?:    [^\n]+\n){5})", raw.decode(), re.M)
         require(len(block) == 1, "missing or duplicated canonical route commands")
         found = [line[4:] for line in block[0].splitlines()]
