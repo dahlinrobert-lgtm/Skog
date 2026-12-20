@@ -149,18 +149,38 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             self.assertEqual(previous[2][4].split()[3:-1] + ["tests.test_lantmateriet_azure_anchor_census_tls"],
                              baseline[2][4].split()[3:-1])
             candidate = (ROOT / c.WORKFLOW).read_bytes()
-            current_commands = baseline[2][:4] + [baseline[2][4].removesuffix(" -v") +
+            challenge_commands = baseline[2][:4] + [baseline[2][4].removesuffix(" -v") +
                 " tests.test_lantmateriet_azure_anchor_census_owner -v"]
-            self.assertEqual(c.profile(ROOT), (c.WORKFLOW_SHA256, (10, 1, 989), current_commands))
+            retained_commands = challenge_commands[:4] + [challenge_commands[4].removesuffix(" -v") +
+                " tests.test_lantmateriet_azure_anchor_census_retained -v"]
+            current_commands = retained_commands[:4] + [retained_commands[4].removesuffix(" -v") +
+                " tests.test_lantmateriet_azure_anchor_census_custody -v"]
+            self.assertEqual(c.profile(ROOT), (c.WORKFLOW_SHA256, (10, 1, 1007), current_commands))
             dest.write_bytes(candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
-            self.assertEqual(c.profile(root), (c.FALLBACK_SHA256, (10, 1, 989), current_commands))
-            prior_owner_candidate = candidate.replace(
+            self.assertEqual(c.profile(root), (c.FALLBACK_SHA256, (10, 1, 1007), current_commands))
+            prior_retained_candidate = candidate.replace(
+                b'      - "scripts/lantmateriet_azure_anchor_census_custody.py"\n', b'').replace(
+                b'      - "tests/test_lantmateriet_azure_anchor_census_custody.py"\n', b'').replace(
+                b" tests.test_lantmateriet_azure_anchor_census_custody", b"")
+            dest.write_bytes(prior_retained_candidate)
+            self.assertEqual(c.profile(root), (c.RETAINED_SHA256, (10, 1, 999), retained_commands))
+            dest.write_bytes(prior_retained_candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
+            self.assertEqual(c.profile(root), (c.RETAINED_FALLBACK_SHA256, (10, 1, 999), retained_commands))
+            prior_challenge_candidate = prior_retained_candidate.replace(
+                b'      - "scripts/lantmateriet_azure_anchor_census_retained.py"\n', b'').replace(
+                b'      - "tests/test_lantmateriet_azure_anchor_census_retained.py"\n', b'').replace(
+                b" tests.test_lantmateriet_azure_anchor_census_retained", b"")
+            dest.write_bytes(prior_challenge_candidate)
+            self.assertEqual(c.profile(root), (c.CHALLENGE_SHA256, (10, 1, 989), challenge_commands))
+            dest.write_bytes(prior_challenge_candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
+            self.assertEqual(c.profile(root), (c.CHALLENGE_FALLBACK_SHA256, (10, 1, 989), challenge_commands))
+            prior_owner_candidate = prior_challenge_candidate.replace(
                 b"Run synthetic GeoPackage validator, geometry QA and owner challenge replay tests",
                 b"Run synthetic GeoPackage validator and geometry QA tests")
             dest.write_bytes(prior_owner_candidate)
-            self.assertEqual(c.profile(root), (c.OWNER_SHA256, (10, 1, 984), current_commands))
+            self.assertEqual(c.profile(root), (c.OWNER_SHA256, (10, 1, 984), challenge_commands))
             dest.write_bytes(prior_owner_candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
-            self.assertEqual(c.profile(root), (c.OWNER_FALLBACK_SHA256, (10, 1, 984), current_commands))
+            self.assertEqual(c.profile(root), (c.OWNER_FALLBACK_SHA256, (10, 1, 984), challenge_commands))
             previous_candidate = prior_owner_candidate.replace(
                 b'      - "scripts/lantmateriet_azure_anchor_census_owner.py"\n', b'').replace(
                 b'      - "tests/test_lantmateriet_azure_anchor_census_owner.py"\n', b'').replace(

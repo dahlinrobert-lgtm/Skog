@@ -188,3 +188,129 @@ test("invalid page requests reject injection and missing auth; disabled area is 
   ctx.policy.areas[0].enabled=false;assert.deepEqual(api.page(q()),{status:"not_found"});
   ctx.principal=null;assert.deepEqual(api.page(q()),{status:"unauthenticated"});
 });
+
+// HTTP-shaped synthetic path: genuine Ed25519 signatures, never real Supabase JWTs.
+import { generateKeyPairSync,sign } from "node:crypto";
+import { createCustomerFeedHttpFixture } from "../fixtures/customer-feed-http-fixture.mjs";
+const fixtureOrigin="https://customer.fixture.invalid";
+const startSeconds=Date.parse(date(3))/1000;
+const b64Json=v=>Buffer.from(JSON.stringify(v)).toString("base64url");
+function httpSetup(t) {
+  const {ctx,deps}=pageSetup(t),{publicKey,privateKey}=generateKeyPairSync("ed25519");
+  const sessions=new Set(["alice:session-a","bob:session-b"]);
+  const token=(sub="alice",sid="session-a",overrides={},meta={alg:"EdDSA",typ:"JWT"},key=privateKey)=>{
+    const payload={iss:"https://auth.fixture.invalid",aud:"skogssikt-fixture",sub,sid,
+      iat:startSeconds,exp:startSeconds+120,...overrides};
+    const msg=b64Json(meta)+"."+b64Json(payload);
+    return msg+"."+sign(null,Buffer.from(msg),key).toString("base64url");
+  };
+  const httpDeps={...deps,publicKey,sessionActive:(sub,sid)=>sessions.has(sub+":"+sid)};
+  const http=createCustomerFeedHttpFixture(httpDeps);
+  const url=(area="area-a",cursor=null,day="2026-01-02",limit=1)=>fixtureOrigin+"/v1/feed?"+
+    new URLSearchParams({watch_area_id:area,day,limit:String(limit),...(cursor===null?{}:{cursor})});
+  const get=(urlValue=url(),jwt=token(),options={})=>new Request(urlValue,{headers:jwt===null?{}:{authorization:"Bearer "+jwt},...options});
+  const read=async(req,expected,handler=http)=>{
+    const out=handler.handle(req);
+    assert.equal(out.status,expected);
+    assert.equal(out.headers.get("cache-control"),"private, no-store");
+    assert.equal(out.headers.get("vary"),"Authorization");
+    assert.equal(out.headers.get("x-content-type-options"),"nosniff");
+    assert.equal(out.headers.get("content-type"),"application/json; charset=utf-8");
+    if(expected===401) assert.equal(out.headers.get("www-authenticate"),"Bearer");
+    const result=await out.json();
+    if(expected!==200) assert.deepEqual(Object.keys(result),["status"]);
+    return result;
+  };
+  return {ctx,deps,httpDeps,http,token,sessions,url,get,read};
+}
+test("HTTP fixture authenticates two signed sessions and reuses actual owner/page gates",async t=>{
+  const {token,url,get,read}=httpSetup(t);
+  const a=await read(get(url()),200);parity(a);
+  const b=await read(get(url("area-b"),token("bob","session-b")),200);
+  assert.equal(b.feed[0].watch_area_id,"area-b");
+  assert.deepEqual(await read(get(url("area-a"),token("bob","session-b")),404),{status:"not_found"});
+  assert.deepEqual(await read(get(url("missing")),404),{status:"not_found"});
+  assert.deepEqual(await read(get(url("area-b")),404),{status:"not_found"});
+  const next=await read(get(url("area-a",a.next_cursor)),200);parity(next);
+  assert.notEqual(a.feed[0].event_id,next.feed[0].event_id);
+  assert.deepEqual(await read(get(url("area-b",a.next_cursor),token("bob","session-b")),400),{status:"invalid_cursor"});
+});
+test("HTTP fixture rejects anonymous, forged, wrong-key, malformed and non-fixture claims",async t=>{
+  const {token,url,get,read}=httpSetup(t);
+  const orig=token(),parts=orig.split(".");
+  const forged=parts[0]+"."+b64Json({...JSON.parse(Buffer.from(parts[1],"base64url")),sub:"bob"})+"."+parts[2];
+  const wrongKey=generateKeyPairSync("ed25519").privateKey;
+  for(const jwt of [null,"",forged,token("alice","session-a",{},undefined,wrongKey),
+    token("alice","session-a",{iss:"https://real.invalid"}),token("alice","session-a",{aud:"other"}),
+    token("alice","session-a",{role:"service_role"}),token("alice","session-a",{exp:startSeconds+301}),
+    token("alice","session-a",{iat:startSeconds+1}),token("alice","session-a",{iat:startSeconds-121,exp:startSeconds}),
+    token("alice","session-b"),token("alice","session-a",{}, {alg:"none",typ:"JWT"}),
+    token("alice","session-a",{}, {alg:"EdDSA",typ:"JWT",kid:"untrusted"}),orig+".extra","x".repeat(2200)])
+    assert.deepEqual(await read(get(url(),jwt),401),{status:"unauthenticated"});
+});
+test("HTTP fixture denies caller identity, duplicate parameters, foreign origins, writes and internal routes",async t=>{
+  const {url,get,read,token}=httpSetup(t);
+  for(const u of [url()+"&user_id=bob",url()+"&watch_area_id=area-b",url()+"&limit=2",
+    url()+"&cursor=",url("area-a",null,"2026-01-02","01"),url("area-a",null,"2026-01-02",0),
+    url().replace("customer.fixture.invalid","other.invalid"),fixtureOrigin+"/rest/v1/source_observations",
+    url()+"#hidden",url("area-a",null,"2026-02-31")])
+    assert.deepEqual(await read(get(u),400),{status:"invalid_request"});
+  for(const options of [{method:"POST"},{headers:{authorization:"Bearer "+token(),cookie:"session=forged"}},
+    {headers:{authorization:"Bearer "+token(),"x-user-id":"bob"}},
+    {headers:{authorization:"Bearer "+token(),apikey:"fake"}}])
+    assert.deepEqual(await read(get(url(),token(),options),400),{status:"invalid_request"});
+});
+test("HTTP detail independently rechecks authenticated owner, day and rights",async t=>{
+  const {ctx,token,url,get,read}=httpSetup(t);
+  const a=await read(get(url()),200),event=a.feed[0];
+  const detail=(area,day="2026-01-02",id=event.event_id)=>fixtureOrigin+"/v1/feed/events/"+id+"?"+
+    new URLSearchParams({watch_area_id:area,day});
+  const one=await read(get(detail("area-a")),200);
+  assert.deepEqual(one.event,event);assert.deepEqual(one.feature,a.map.features[0]);
+  assert.deepEqual(await read(get(detail("area-a"),token("bob","session-b")),404),{status:"not_found"});
+  assert.deepEqual(await read(get(detail("area-a","2026-01-03")),404),{status:"not_found"});
+  assert.deepEqual(await read(get(detail("area-a","2026-01-02","0".repeat(64))),404),{status:"not_found"});
+  ctx.policy.rights[0].customer_visibility="revoked";
+  assert.deepEqual(await read(get(detail("area-a")),404),{status:"not_found"});
+  assert.deepEqual(parity(await read(get(url()),200)),[]);
+  assert.deepEqual(await read(get(url("area-a",a.next_cursor)),409),{status:"stale_cursor"});
+});
+test("HTTP session logout, expiry and read-time revocation discard data with no cached fallback",async t=>{
+  const {ctx,deps,httpDeps,token,sessions,url,get,read}=httpSetup(t);
+  const a=await read(get(url()),200);
+  sessions.delete("alice:session-a");
+  assert.deepEqual(await read(get(url("area-a",a.next_cursor)),401),{status:"unauthenticated"});
+  assert.equal((await read(get(url("area-b"),token("bob","session-b")),200)).status,"ok");
+  sessions.add("alice:session-a");
+  ctx.now="2026-01-03T10:02:00Z";
+  assert.deepEqual(await read(get(url()),401),{status:"unauthenticated"});
+  ctx.now=date(3);
+  const during=createCustomerFeedHttpFixture({...httpDeps,readGeometry:()=>{sessions.delete("alice:session-a");return deps.readGeometry();}});
+  assert.deepEqual(await read(get(url()),401,during),{status:"unauthenticated"});
+  sessions.add("alice:session-a");
+  const expires=createCustomerFeedHttpFixture({...httpDeps,readGeometry:()=>{ctx.now="2026-01-03T10:02:00Z";return deps.readGeometry();}});
+  assert.deepEqual(await read(get(url()),401,expires),{status:"unauthenticated"});
+});
+test("HTTP dependency failure and revision change during list and detail are unavailable, never empty success",async t=>{
+  const {ctx,deps,httpDeps,url,get,read}=httpSetup(t);
+  const first=await read(get(url()),200);
+  const detail=fixtureOrigin+"/v1/feed/events/"+first.feed[0].event_id+"?watch_area_id=area-a&day=2026-01-02";
+  for(const u of [url(),detail]) {
+    const broken=createCustomerFeedHttpFixture({...httpDeps,readGeometry:()=>{throw Error("internal-secret");}});
+    assert.deepEqual(await read(get(u),503,broken),{status:"unavailable"});
+    ctx.revision=hash("rev1");
+    const raced=createCustomerFeedHttpFixture({...httpDeps,readGeometry:()=>{ctx.revision=hash("race");return deps.readGeometry();}});
+    assert.deepEqual(await read(get(u),503,raced),{status:"unavailable"});
+  }
+  const unknown=createCustomerFeedHttpFixture({...httpDeps,sessionActive:()=>null});
+  assert.deepEqual(await read(get(url()),503,unknown),{status:"unavailable"});
+});
+test("HTTP rejects invalid session before calling policy or geometry and does not expose internals",async t=>{
+  const {httpDeps,url,get,read}=httpSetup(t);let calls=0;
+  const h=createCustomerFeedHttpFixture({...httpDeps,readPolicy:()=>{calls++;throw Error("unexpected lookup");}});
+  assert.deepEqual(await read(get(url(),null),401,h),{status:"unauthenticated"});
+  assert.equal(calls,0);
+  const result=await read(get(url()),200);
+  const serialized=JSON.stringify(result);
+  for(const s of ["session-a","rights_evidence_ref","content_hash","baseline_head","history_id","alice"]) assert.ok(!serialized.includes(s),s);
+});
