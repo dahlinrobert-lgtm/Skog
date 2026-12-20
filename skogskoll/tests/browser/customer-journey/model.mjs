@@ -1,0 +1,95 @@
+// Explicitly synthetic UI composition; never import a hosted SDK or use network/storage.
+import { createClient } from "../supabase-fixture.mjs";
+import { createWatchAreaRepository } from "../../../src/watch-area-repository.mjs";
+import { geometryMatchesWatchArea } from "../../../src/geometry-match.mjs";
+import { mapWorkerScanToSnapshotEnvelope } from "../../../src/snapshot-envelope-adapter.mjs";
+import { buildFeedEvents } from "../../../src/change-feed-contract.mjs";
+
+export const days=Object.freeze(["2026-01-01","2026-01-02","2026-01-03"]);
+export const views=Object.freeze(["watch","map","history","feed"]);
+const metadata={product:"synthetic",endpoint:"https://fixture.invalid/never-called",
+  layer:"synthetic",query_definition:"fixture only",coverage_key:"fixture-v1",
+  schema_version:"1",identity_version:"1",customer_visibility:"approved",
+  rights_evidence_ref:"fixture-only-not-real-rights"};
+const source="synthetic:customer-journey";
+const row=(source_id,x,y,label,hash)=>({source_id,geometry:{type:"Point",coordinates:[x,y]},label,content_hash:hash});
+const before=[row("near-change",0.01,0.01,"Ändrad yta","fixture-old"),
+  row("unchanged",0.02,0.02,"Oförändrad yta","fixture-same"),row("absent",0,0,"Tidigare yta","fixture-absent")];
+const after=[row("near-change",0.01,0.01,"Ändrad yta","fixture-new"),
+  before[1],row("near-new",0.03,0.03,"Ny yta","fixture-first"),row("remote",2,2,"Avlägsen yta","fixture-remote")];
+function envelope(day,rows,partial=false){
+  const time=day+"T10:00:00Z",n=rows.length,fetched=partial?n-1:n;
+  const r=mapWorkerScanToSnapshotEnvelope({
+    pollRun:{id:"run-"+day,source,status:partial?"warning":"success",fetched_count:fetched,finished_at:time},
+    scanSession:{id:"scan-"+day,source,status:partial?"running":"complete",source_count:n,fetched_count:fetched,next_offset:fetched,completed_at:time},
+    metadata});
+  if(!r.valid) throw Error("fixture-invalid");
+  return r.envelope;
+}
+const snapshots=[envelope(days[0],before),envelope(days[1],after,true),envelope(days[2],after)];
+const credentials={email:"fixture@example.invalid",password:"fixture-only-not-a-password"};
+const blank=(status,view="watch",day=days[2])=>({status,view,day,account:null,areas:[],selected:null,feed:[],history:[],map:[],detail:null});
+
+// Two separate in-memory fixture clients, not two actual Auth identities.
+export function createJourney(){
+  const accounts=new Map(["A","B"].map(key=>{const client=createClient();return [key,{client,repo:createWatchAreaRepository(client),rights:true}]}));
+  let account=null,view="watch",day=days[2],selected=null,detail=null,tail=Promise.resolve();
+  const active=()=>accounts.get(account);
+  function serial(fn){const run=tail.then(fn);tail=run.catch(()=>{});return run;}
+  async function snapshot(){
+    if(!active() || !(await active().client.auth.getSession()).data.session) return blank("signed-out");
+    const a=active(),areas=(await a.repo.list()).map(x=>({...x,id:account+":"+x.id})),area=areas.find(x=>x.id===selected);
+    const result={...blank("choose-area",view,day),account,areas,selected:area?.id??null};
+    if(!area)return result;
+    if(area.enabled===false||!a.rights)return {...result,status:"denied"};
+    const ix=days.indexOf(day);
+    const compared=buildFeedEvents({previousSnapshot:ix===0?null:snapshots[0],
+      currentSnapshot:snapshots[ix],previousRecords:before,currentRecords:ix===0?before:after});
+    if(!compared.eligible)return {...result,status:"unavailable"};
+    if(compared.baseline)return {...result,status:"baseline"};
+    const feed=compared.events.flatMap(e=>{
+      const record=after.find(r=>r.source_id===e.source_id&&r.content_hash===e.content_hash);
+      if(!record)throw Error("fixture-unavailable");
+      if(!geometryMatchesWatchArea(record.geometry,area))return [];
+      return [{eventId:"fixture:"+e.snapshot_id+":"+e.source_id,type:e.event_type,
+        label:record.label,day,coordinates:[...record.geometry.coordinates]}];
+    });
+    return {...result,status:feed.length?"ready":"empty",feed,
+      history:feed.map(e=>({...e})),map:feed.map(e=>({...e})),
+      detail:feed.find(e=>e.eventId===detail)??null};
+  }
+  async function state(){try{return await snapshot();}catch{return blank("unavailable",view,day);}}
+  const change=fn=>serial(async()=>{await fn();return state();});
+  const requireAccount=()=>{if(!active())throw Error("signed-out");return active();};
+  const owned=async id=>{const a=requireAccount();const area=(await a.repo.list()).find(x=>account+":"+x.id===id);if(!area)throw Error("unknown-area");return [a,area];};
+  return Object.freeze({
+    state:()=>serial(state),
+    login:key=>change(async()=>{
+      if(!accounts.has(key))throw Error("unknown-account");
+      if(active())await active().client.auth.signOut();
+      account=null;selected=null;detail=null;view="watch";day=days[2];
+      await accounts.get(key).client.auth.signInWithPassword(credentials);account=key;
+    }),
+    logout:()=>change(async()=>{if(active())await active().client.auth.signOut();account=null;selected=null;detail=null;view="watch";day=days[2];}),
+    navigate:next=>change(()=>{requireAccount();if(!views.includes(next))throw Error("unknown-view");view=next;}),
+    chooseDay:next=>change(()=>{requireAccount();if(!days.includes(next))throw Error("unknown-day");day=next;detail=null;}),
+    addArea:(name,kind)=>change(async()=>{
+      const a=requireAccount();
+      if(typeof name!=="string"||!name.trim()||name.length>60)throw Error("invalid-name");
+      const shapes={
+        radius:{type:"radius",center:[0,0],radiusM:10000},
+        polygon:{type:"polygon",geometry:{type:"Polygon",coordinates:[[[-0.05,-0.05],[0.05,-0.05],[0.05,0.05],[-0.05,0.05],[-0.05,-0.05]]]}},
+        distant:{type:"radius",center:[5,5],radiusM:10000}};
+      if(!Object.hasOwn(shapes,kind))throw Error("unknown-shape");
+      selected=account+":"+(await a.repo.create({name,...shapes[kind]})).id;detail=null;
+    }),
+    select:id=>change(async()=>{await owned(id);selected=id;detail=null;}),
+    rename:(id,name)=>change(async()=>{const [a,area]=await owned(id);
+      if(typeof name!=="string"||!name.trim()||name.length>60)throw Error("invalid-name");
+      await a.repo.update(area.id,{...area,name});}),
+    disable:id=>change(async()=>{const [a,area]=await owned(id);await a.repo.update(area.id,{...area,enabled:false});detail=null;}),
+    remove:id=>change(async()=>{const [a,area]=await owned(id);await a.repo.remove(area.id);if(selected===id)selected=null;detail=null;}),
+    openDetail:id=>change(async()=>{const s=await snapshot();detail=s.feed.some(e=>e.eventId===id)?id:null;}),
+    revoke:()=>change(()=>{requireAccount().rights=false;detail=null;})
+  });
+}
