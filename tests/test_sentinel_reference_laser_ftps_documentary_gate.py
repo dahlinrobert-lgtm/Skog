@@ -11,6 +11,22 @@ from unittest.mock import patch
 from scripts import sentinel_reference_laser_ftps_documentary_gate as gate
 
 
+def _stall_fixed_windows_wire_fixture(marker):
+    """Fixed child target: stall after a fake context has been allocated."""
+    import time
+    original = gate._FixtureWindowsCensusAPI.enumerate
+
+    def stalled(api, handle, previous):
+        result = original(api, handle, previous)
+        if result[0] is not None:
+            marker.value = 1
+            time.sleep(60)
+        return result
+
+    with patch.object(gate._FixtureWindowsCensusAPI, "enumerate", stalled):
+        gate.rehearse_windows_census_wire(dict(gate.FIXTURE_WINDOWS_CENSUS_PLAN))
+
+
 class DocumentaryGateTests(unittest.TestCase):
     def setUp(self):
         self.evidence = (
@@ -245,6 +261,88 @@ class DocumentaryGateTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             gate.FIXTURE_WINDOWS_CENSUS_PLAN["read_only"] = False
 
+    def exercise_windows_wire(self):
+        plan = dict(gate.FIXTURE_WINDOWS_CENSUS_PLAN)
+        # Expected counters are independently specified, not a second run.
+        # They prove previous contexts consumed on a null/error return and
+        # explicit release only when an allocated context is still owned.
+        cases = {
+            "complete": ("synthetic_windows_wire_complete", True, True, (6, 27, 21, 0, 6)),
+            "empty": ("synthetic_windows_wire_complete", True, True, (6, 6, 0, 0, 6)),
+            "stale_success_error": ("synthetic_windows_wire_complete", True, True, (6, 27, 21, 0, 6)),
+            "exact_cap": ("synthetic_windows_wire_complete", True, True, (6, 4120, 4114, 0, 6)),
+            "open_denied": ("synthetic_census_open_failed", False, True, (3, 5, 3, 0, 2)),
+            "enum_denied": ("synthetic_census_enum_failed", False, True, (3, 7, 4, 0, 3)),
+            "unexpected_end": ("synthetic_census_enum_failed", False, True, (3, 7, 4, 0, 3)),
+            "over_cap": ("synthetic_census_cap_exceeded", False, True, (3, 4102, 4099, 1, 3)),
+            "deadline": ("synthetic_census_deadline", False, True, (3, 6, 3, 1, 3)),
+            "free_failed": ("synthetic_census_cleanup_unverified", False, False, (3, 4102, 4099, 1, 3)),
+            "close_failed": ("synthetic_census_cleanup_unverified", False, False, (3, 9, 6, 0, 3)),
+        }
+        self.assertEqual(set(cases), gate.FIXTURE_WINDOWS_WIRE_SCENARIOS)
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "subprocess.Popen")]
+            for scenario, (reason, complete, cleanup, counters) in cases.items():
+                with self.subTest(wire=scenario):
+                    result = gate.rehearse_windows_census_wire(plan, scenario)
+                    self.assertEqual(result["reason"], reason)
+                    self.assertIs(result["synthetic_windows_wire_complete"], complete)
+                    self.assertIs(result["synthetic_windows_census_consistent"], complete)
+                    self.assertIs(result["synthetic_context_cleanup_verified"], cleanup)
+                    self.assertEqual(tuple(result["synthetic_" + k] for k in (
+                        "open_calls", "enum_calls", "consumed_contexts", "explicit_free_calls",
+                        "close_calls")), counters)
+                    self.assertEqual(result["status"], "blocked")
+                    self.assertEqual(result["network_requests"], 0)
+                    for key in ("actual_windows_api_called", "actual_external_deadline_verified",
+                                "actual_census_executed", "actual_network_isolation_verified",
+                                "actual_store_handles_verified", "actual_trust_store_verified",
+                                "actual_physical_store_provenance_verified", "census_authorized",
+                                "bootstrap_authorized", "actual_connection_authorized",
+                                "listing_authorized", "download_authorized", "credentials_accessed",
+                                "trust_store_modified"):
+                        self.assertIs(result[key], False)
+                    for key in ("rows", "store", "location", "context", "handle"):
+                        self.assertNotIn(key, result)
+            for scenario in ("real", None, True, [], "stall"):
+                result = gate.rehearse_windows_census_wire(plan, scenario)
+                self.assertEqual(result["reason"], "synthetic_census_wire_scenario_rejected")
+                self.assertEqual(result["synthetic_open_calls"], 0)
+            result = gate.rehearse_windows_census_wire(dict(plan, read_only=False))
+            self.assertEqual(result["reason"], "synthetic_census_plan_rejected")
+            self.assertEqual(result["synthetic_open_calls"], 0)
+            for guard in guards:
+                guard.assert_not_called()
+
+    def exercise_windows_wire_external_deadline(self):
+        import multiprocessing as mp
+        import time
+        from scripts import sentinel_reference_laser_ftps_supervisor_rehearsal as supervisor
+        ctx = mp.get_context("spawn")
+        marker = ctx.RawValue("I", 0)
+        child = ctx.Process(target=_stall_fixed_windows_wire_fixture, args=(marker,), daemon=True)
+        started = False
+        startup_deadline = time.monotonic() + 8.0
+        try:
+            child.start()
+            started = True
+            while marker.value != 1 and child.exitcode is None and time.monotonic() < startup_deadline:
+                child.join(min(0.01, max(0, startup_deadline - time.monotonic())))
+            self.assertEqual(marker.value, 1, "must stall after synthetic context allocation")
+            # Independently bounded phase deadline, not tied to child clock.
+            child.join(0.1)
+            self.assertIsNone(child.exitcode, "worker should still be stalled at deadline")
+        finally:
+            if started or child.pid is not None:
+                self.assertTrue(supervisor._stop(child), "bounded terminate/kill must confirm exit")
+                self.assertIsNotNone(child.exitcode)
+            child.close()
+        # A terminated process is not proof of graceful native context release.
+        with self.assertRaises(ValueError):
+            child.is_alive()
+
     def check(self, reason, review=None, evidence=None, candidate=None, consistent=False):
         result = gate.rehearse_documentary_binding(
             self.review if review is None else review,
@@ -283,6 +381,8 @@ class DocumentaryGateTests(unittest.TestCase):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
+        self.exercise_windows_wire()
+        self.exercise_windows_wire_external_deadline()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):
                 o = self.connection_fixture()
