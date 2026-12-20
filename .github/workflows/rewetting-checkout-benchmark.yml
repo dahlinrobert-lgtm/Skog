@@ -5,6 +5,8 @@ on:
       - ".github/workflows/rewetting-checkout-benchmark.yml"
       - "scripts/ci_rewetting_checkout.py"
       - "tests/test_ci_rewetting_checkout.py"
+      - ".github/workflows/rewetting-publication-contract.yml"
+      - "scripts/ci_customer_ui_checkout.py"
   workflow_dispatch:
 permissions:
   contents: read
