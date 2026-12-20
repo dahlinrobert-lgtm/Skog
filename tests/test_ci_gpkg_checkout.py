@@ -14,7 +14,7 @@ REV = "a" * 40
 
 
 def reports():
-    commands = c.commands(ROOT)
+    digest, counts, commands = c.profile(ROOT)
     result = {}
     for trial in (1, 2):
         for mode in ("full", "sparse"):
@@ -25,10 +25,10 @@ def reports():
                 if i in (0, 3):
                     step["packages"] = ["fixture==1"]
                 else:
-                    n = c.COUNTS[(1, 2, 4).index(i)]
+                    n = counts[(1, 2, 4).index(i)]
                     step["identities"] = [f"test_{x} (fixture.Case.test_{x})" for x in range(n)]
                 steps.append(step)
-            result[trial, mode] = dict(revision=REV, workflow_sha256=c.WORKFLOW_SHA256,
+            result[trial, mode] = dict(revision=REV, workflow_sha256=digest,
                 mode=mode, trial=trial, checkout_seconds=10 if full else 1,
                 checkout=dict(tracked=5, excluded_tracked=1, materialized=5 if full else 4,
                               excluded_materialized=int(full), bytes=100 if full else 10),
@@ -149,9 +149,22 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             self.assertEqual(previous[2][4].split()[3:-1] + ["tests.test_lantmateriet_azure_anchor_census_tls"],
                              baseline[2][4].split()[3:-1])
             candidate = (ROOT / c.WORKFLOW).read_bytes()
-            self.assertEqual(c.profile(ROOT), (c.WORKFLOW_SHA256, baseline[1], baseline[2]))
+            current_commands = baseline[2][:4] + [baseline[2][4].removesuffix(" -v") +
+                " tests.test_lantmateriet_azure_anchor_census_owner -v"]
+            self.assertEqual(c.profile(ROOT), (c.WORKFLOW_SHA256, (10, 1, 984), current_commands))
             dest.write_bytes(candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
-            self.assertEqual(c.profile(root), (c.FALLBACK_SHA256, baseline[1], baseline[2]))
+            self.assertEqual(c.profile(root), (c.FALLBACK_SHA256, (10, 1, 984), current_commands))
+            previous_candidate = candidate.replace(
+                b'      - "scripts/lantmateriet_azure_anchor_census_owner.py"\n', b'').replace(
+                b'      - "tests/test_lantmateriet_azure_anchor_census_owner.py"\n', b'').replace(
+                b" tests.test_lantmateriet_azure_anchor_census_owner", b"")
+            dest.write_bytes(previous_candidate)
+            self.assertEqual(c.profile(root), (c.PROMOTED_SHA256, baseline[1], baseline[2]))
+            dest.write_bytes(previous_candidate.replace(b"inputs.checkout_mode || 'sparse'", b"inputs.checkout_mode || 'full'"))
+            self.assertEqual(c.profile(root), (c.PROMOTED_FALLBACK_SHA256, baseline[1], baseline[2]))
+            dest.write_bytes(candidate.replace(b" tests.test_lantmateriet_azure_anchor_census_owner", b""))
+            with self.assertRaises(ValueError):
+                c.profile(root)
             dest.write_bytes(candidate.replace(b"tests.test_lantmateriet_azure_anchor_census_tls ", b""))
             with self.assertRaises(ValueError):
                 c.profile(root)

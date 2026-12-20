@@ -14,12 +14,16 @@ import time
 WORKFLOW = ".github/workflows/lantmateriet-gpkg-tests.yml"
 HISTORICAL_SHA256 = "bb675b7df50af6eaf5f26dbc9b88a097cc66a48b072f81c5d5d8849b8be7eff8"
 EXPANDED_SHA256 = "009185fb5b51cb3fcd6d46c8c1e722b52c6761bd613cf5b564aac0c28d96e1e8"
-WORKFLOW_SHA256 = "cd6f26d8b534ceb06a350e9d745d0409f7013a311fd6312b0091b37ffd4b7073"
-FALLBACK_SHA256 = "f9306e6a53221430a0a8c1db67532dc36ce3a1df79cbc9f4472df0abab15b2a4"
-COUNTS = (10, 1, 972)
+PROMOTED_SHA256 = "cd6f26d8b534ceb06a350e9d745d0409f7013a311fd6312b0091b37ffd4b7073"
+PROMOTED_FALLBACK_SHA256 = "f9306e6a53221430a0a8c1db67532dc36ce3a1df79cbc9f4472df0abab15b2a4"
+WORKFLOW_SHA256 = "dadf03e7b68d8c9a57836932f0cc0b92d95e2e7d5cbf30b137f39198b4f803eb"
+FALLBACK_SHA256 = "bc792295f875aa83c4ef809b17e35c7de0508fe94b035b2d83e2d22ba7e5f3b0"
+COUNTS = (10, 1, 984)
 PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
-            EXPANDED_SHA256: (77, COUNTS), WORKFLOW_SHA256: (77, COUNTS),
-            FALLBACK_SHA256: (77, COUNTS)}
+            EXPANDED_SHA256: (77, (10, 1, 972)),
+            PROMOTED_SHA256: (77, (10, 1, 972)),
+            PROMOTED_FALLBACK_SHA256: (77, (10, 1, 972)),
+            WORKFLOW_SHA256: (78, COUNTS), FALLBACK_SHA256: (78, COUNTS)}
 FIXTURES = ("data/lantmateriet/fastighetsindelning_schema_v1.json",
             "data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv",
             "data-platform/reference/municipality_codes_scb_2026.csv")
@@ -43,7 +47,7 @@ def profile(root):
     require(digest in PROFILES, "ordinary workflow changed; review and rebind experiment")
     modules, counts = PROFILES[digest]
     found = re.findall(r"^        run: (.+)$", raw.decode(), re.M)
-    if digest in (WORKFLOW_SHA256, FALLBACK_SHA256):
+    if digest in (PROMOTED_SHA256, PROMOTED_FALLBACK_SHA256, WORKFLOW_SHA256, FALLBACK_SHA256):
         require(found[:2] == [
             'test "$GPKG_CHECKOUT_MODE" = sparse || test "$GPKG_CHECKOUT_MODE" = full',
             'python -m scripts.ci_gpkg_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-checkout-guard.json" verify-checkout --mode "$GPKG_CHECKOUT_MODE"'],
