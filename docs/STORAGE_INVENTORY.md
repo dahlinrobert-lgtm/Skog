@@ -1,3 +1,7 @@
+## 2026-12-20 – Fastighetsrotation: bevittnad generation/key supervisor (syntetisk fixture)
+
+Återanvänder separat lokal SQLite provider, supervisorjournal max två signerade records (8192 B) och separat retained HeadAnchor, signed diagnostic max 2048 B. 395/395 lokalt; ren observation byte-identical, inga verkliga resurser/nycklar/data/schedule/delete. Ingen fysisk oberoende rollback-domän; synkron dispatch, direktbarnsdeadline ännu inte integrerad. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-20 – Fastighetsrotation: atomisk writer key retirement (syntetisk fixture)
 
 Separat lokal explicit provisionerad SQLite-historik med signerad generation/head/key och retirement, max 256 events/2048 B per frame; ingen migration av äldre fixture eller permanent lagringsändring. 379/379 lokalt inklusive verkliga crash/race/restart. Hela provider-store rollback kan förlora retirement, därför fortsatt HOLD och ingen release/delete, live Azure, credentials eller scheman. Oberoende witness/providerdomän återstår. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
