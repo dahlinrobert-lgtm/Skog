@@ -307,3 +307,26 @@ assert.ok(texts(overview).includes("Ordinarie veckokontroll: inte aktuellt verif
 render(bound,when,false);
 assert.ok(!texts(overview).includes("Ordinarie veckokontroll:"));
 console.log("Inventory week review tests passed (bound revision, date, scope, partial and legacy).");
+
+const proposal = {schema_version:1, id:"PM-027-A", week_start_local:"2026-12-14",
+  backlog_blob_sha:bound.source_commit, proposal_id:"b".repeat(64), base_priority:"P1",
+  recommended_priority:"P1", phase:"core", assessed_on:"2026-12-20",
+  disposition_scope:"accept_planning_only", expires_at_utc:"2026-12-21T06:00:00Z"};
+const catalog = {schema_version:1,status:"partial_coverage",week_start_local:"2026-12-14",
+  backlog_blob_sha:bound.source_commit, observed_at_utc:when, proposals:[proposal]};
+render(bound,when,false,undefined,catalog);
+assert.ok(texts(overview).includes("Revisionsbundna beslutsförslag (1)"));
+assert.ok(texts(overview).includes("Ägarbeslut och lås är inte anslutna"));
+assert.ok(texts(overview).includes(proposal.proposal_id));
+for (const patch of [{proposal_id:"bad"},{base_priority:"P0"},{recommended_priority:"P3"},
+  {disposition_scope:"approved"},{week_start_local:"2026-12-07"},{expires_at_utc:when},{id:"PM-999-A"}]) {
+  render(bound,when,false,undefined,{...catalog,proposals:[{...proposal,...patch}]});
+  assert.ok(texts(overview).includes("Beslutsförslag: inte aktuellt verifierade"));
+}
+render(bound,when,false,undefined,{...catalog,proposals:[]});
+assert.ok(texts(overview).includes("Beslutsförslag: inte aktuellt verifierade"));
+render(bound,when,true,undefined,catalog);
+assert.ok(texts(overview).includes("Beslutsförslag: inte aktuellt verifierade"));
+render(bound,when,false);
+assert.ok(!texts(overview).includes("Revisionsbundna beslutsförslag"));
+console.log("Proposal catalog display checks passed (scope, time, identity format, old and stale snapshots).");
