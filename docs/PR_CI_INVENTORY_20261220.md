@@ -238,3 +238,8 @@ Five hosted ZIP SHA/CRC + independent replay; 970 exact reported passes across t
 ## CI-GPKG-001: #1988 expanded hosted proof and ordinary sparse PR
 
 Four cohorts + compare green, 5 ZIP SHA/CRC and independent exact replay; ordinary PR sparse and guard green, actual 983 identities equal to all experiment reports. Mean checkout 28.315→3.650s (-87.1%), mean job log span 185.549→146.075s (-21.3%); timing variable. Main manual full/sparse same-SHA ordinary proof remains before retirement. Read-only profile of 77-module main command 137.401s, advisory balancing 2/4 groups ~68.7/34.35s (not measured). [Evidence](GPKG_CHECKOUT_BENCHMARK_20261220.md). After checkout closure stage separate sharding parity experiment, then PR conflict root-cause analysis.
+
+
+## CI-GPKG-001: ordinary main #269/#270 same-revision closure
+
+Both ordinary routes success on `df45936463cf6f6d501d90143168cd300bc69836`; exclusive checkout step selection, guard green, exact 983 reported identities equal each other and #1988 artifacts. Sparse/full log span 137.331/180.726s (-24.0%); sparse queue wait ~853s excluded, cause unknown. #1989 expanded 995 tests, distinct four-cohort run 5 ZIP SHA/CRC and independent replay, ordinary actual 995 identities equal. Retirement candidate removes only automatic checkout benchmark PR trigger; manual benchmark and ordinary reserve kept. [Evidence](GPKG_CHECKOUT_BENCHMARK_20261220.md). After merge stage separate sharding qualification on latest scope, then owner-requested conflict analysis.
