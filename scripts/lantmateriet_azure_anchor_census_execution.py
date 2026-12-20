@@ -144,10 +144,10 @@ def _worker(scope, ordinal, request_sha, reply, packet, state):
         time.sleep(3600)
 
 
-def _one(ctx, scope, ordinal, request_sha, reply, deadline):
+def _one(ctx, scope, ordinal, request_sha, reply, deadline, *, worker=_worker):
     packet = ctx.RawArray("B", MAX_BODY)
     state = ctx.RawArray("i", 3)
-    process = ctx.Process(target=_worker, args=(scope, ordinal, request_sha, reply, packet, state))
+    process = ctx.Process(target=worker, args=(scope, ordinal, request_sha, reply, packet, state))
     started = False
     timely = False
     try:
@@ -176,6 +176,8 @@ def _one(ctx, scope, ordinal, request_sha, reply, deadline):
         phase, status, length = state[:]
         if phase == 3 and length == MAX_BODY + 1:
             return ("response_budget_exceeded", None, None, started, True)
+        if phase == 4:
+            return ("invalid_wire", None, None, started, True)
         if phase != 2 or not 100 <= status <= 599 or not 0 <= length <= MAX_BODY:
             return ("invalid_result", None, None, started, True)
         return ("observed", status, bytes(packet[:length]), started, True)
@@ -190,11 +192,19 @@ def execute_fixture(scope, disposition, expected_revision, reservation_root, rep
     plus fixed execution diagnostics are returned. Never releases HOLD.
     """
     _verify(scope, disposition, expected_revision)
-    if (type(replies) not in (tuple, list) or len(replies) != len(requests(scope))
+    if type(replies) not in (tuple, list):
+        raise Rejected("invalid fixture sequence")
+    replies = tuple(replies)
+    if (len(replies) != len(requests(scope))
             or any(type(r) is not Reply or type(r.status) is not int
                    or not 100 <= r.status <= 599 or type(r.body) is not bytes
                    or len(r.body) > MAX_BODY + 1 or type(r.case) is not str or r.case not in _CASES for r in replies)):
         raise Rejected("invalid terminal fixture")
+    return _execute_verified(scope, disposition, reservation_root, replies, _worker)
+
+
+def _execute_verified(scope, disposition, reservation_root, replies, worker):
+    """Private shared supervisor; public fixture entry points verify first."""
     deadline = time.monotonic() + disposition.total_ms / 1000
     _reserve(reservation_root, scope)
     ctx = mp.get_context("spawn")
@@ -209,7 +219,7 @@ def execute_fixture(scope, disposition, expected_revision, reservation_root, rep
             break
         now = time.monotonic()
         result, status, raw, started, cleanup = _one(
-            ctx, scope, ordinal, req.digest, reply, min(deadline, now + disposition.per_request_ms / 1000, now + remaining))
+            ctx, scope, ordinal, req.digest, reply, min(deadline, now + disposition.per_request_ms / 1000, now + remaining), worker=worker)
         attempts += int(started)
         if result != "observed":
             halt = result
