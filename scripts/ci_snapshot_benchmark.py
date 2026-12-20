@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import hashlib
+from functools import partial
 import json
 from pathlib import Path
 import subprocess
@@ -73,35 +74,64 @@ def select(suite, modules):
 
 
 class RecordingResult(unittest.TextTestResult):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, discovered_ids=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.events = []
         self.module_seconds = defaultdict(float)
-        self.started_at = {}
         self.occurrences = Counter()
+        self.discovered_ids = discovered_ids
         self.active = None
+        self.active_ident = None
+        self.active_started_at = None
 
     def record(self, kind, test, extra=""):
-        ident = test.id()
-        if isinstance(test, unittest.case._SubTest):
-            ident = "subtest-sha256:" + hashlib.sha256(ident.encode()).hexdigest()
-        parent = test.test_case if isinstance(test, unittest.case._SubTest) else test
-        # A fixture-level result has no started test; retain a separate zero ordinal.
-        ordinal = self.occurrences[parent.id()] if parent is self.active else 0
+        is_subtest = isinstance(test, unittest.case._SubTest)
+        parent = test.test_case if is_subtest else test
+        if parent is self.active:
+            ident = self.active_ident
+            ordinal = self.occurrences[ident]
+        elif not is_subtest and isinstance(test, unittest.suite._ErrorHolder):
+            # A class/module fixture-level result has no started test.
+            ident = test.id()
+            ordinal = 0
+        else:
+            raise ValueError("outcome does not belong to active test or fixture")
+        if is_subtest:
+            # _SubTest.id() calls parent.id() again. A test may replace that
+            # method during setUp or execution; use the frozen parent identity.
+            description = f"{ident} {test._subDescription()}"
+            ident = "subtest-sha256:" + hashlib.sha256(description.encode()).hexdigest()
         self.events.append([kind, ident, extra, ordinal])
 
     def startTest(self, test):
+        if self.active is not None:
+            raise ValueError("overlapping serial test starts")
+        if self.discovered_ids is None:
+            ident = test.id()
+        else:
+            # Key by object identity, not TestCase equality/hash: repeated
+            # imported test cases can have equal logical identities.
+            original, ident = self.discovered_ids[id(test)]
+            if original is not test:
+                raise ValueError("test object identity changed")
+        if not isinstance(ident, str) or not ident:
+            raise ValueError("invalid test identity")
         super().startTest(test)
         self.active = test
-        self.occurrences[test.id()] += 1
+        self.active_ident = ident
+        self.occurrences[ident] += 1
+        self.active_started_at = time.monotonic()
         self.record("start", test)
-        self.started_at[test.id()] = time.monotonic()
 
     def stopTest(self, test):
+        if test is not self.active:
+            raise ValueError("stop does not belong to active test")
         self.module_seconds[type(test).__module__] += (
-            time.monotonic() - self.started_at.pop(test.id()))
+            time.monotonic() - self.active_started_at)
         super().stopTest(test)
         self.active = None
+        self.active_ident = None
+        self.active_started_at = None
 
     def addSuccess(self, test):
         super().addSuccess(test)
@@ -174,11 +204,16 @@ def run(args):
         chosen = partition(modules, baseline["module_seconds"], args.count)[args.index]
         selected = select(suite, chosen)
     expected_ids = [ident for m in sorted(chosen) for ident in modules[m]]
-    if sorted(test.id() for test in leaves(selected)) != sorted(expected_ids):
+    selected_cases = [(test, test.id()) for test in leaves(selected)]
+    if sorted(ident for _, ident in selected_cases) != sorted(expected_ids):
         raise ValueError("selected suite does not match exact assignment")
+    # Retain exact identities captured before any test/fixture executes. Do not
+    # query a mutable TestCase's id() in result callbacks or on repeat starts.
+    discovered_ids = {id(test): (test, ident) for test, ident in selected_cases}
     runner_started = time.monotonic()
     result = unittest.TextTestRunner(
-        verbosity=2, resultclass=RecordingResult).run(selected)
+        verbosity=2, resultclass=partial(
+            RecordingResult, discovered_ids=discovered_ids)).run(selected)
     runner_seconds = time.monotonic() - runner_started
     report = {
         "revision": args.revision, "environment": env,

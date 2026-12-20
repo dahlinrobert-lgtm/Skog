@@ -90,6 +90,41 @@ occurrences, 13 unique IDs, 15 repeats, 23 starts (class fixture skips);
 exact serial/2/4 outcome parity PASS. Python compile PASS. New hosted
 comparison pending. Main's concurrent handover additions preserved by merge.
 
+## Hosted failure and correction – experiment attempt #2
+
+[Experiment #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50616668883):
+baseline job 156184894743 executed successfully through
+`test_private_property_admin_cas.AdminCASTests.test_admin_lock_timeout_does_not_consume_intent`,
+then the profiling result callback and stop callback raised
+`TypeError: 'str' object is not callable`. The real test fixture assigns
+`self.id = "a"*64` during setUp for its synthetic ledger. Calling
+`test.id()` again after execution begins is therefore unsafe.
+Shards skipped and comparison job 156185767040 failed closed at its prerequisite.
+[Ordinary Snapshot job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50616668914/job/156184894616)
+succeeded: 4406 tests in 163.942s, OK (skipped=2).
+
+Correction: capture each selected TestCase object and its immutable logical
+identity before any test/fixture executes, bind it to the active test and
+occurrence ordinal; timing and all result callbacks use the bound identity.
+For subtests, hash the frozen parent identity with the subtest description
+rather than calling the mutable parent's id(). Unstarted fixture-level events
+are accepted only from unittest's fixture error holder; unexpected outcomes
+or mismatched stop object fail closed. No ordinary test or workflow modified.
+
+Local validation: 13/13 benchmark regression tests including mutation during
+setUp, repeated same object, subtest skip and success/failure/error/skip/
+expected-failure outcomes; Python compile PASS. Fetched exact failing AdminCAS
+test and 22 transitive Python dependencies from PR head b923020 (blob SHA
+verified), ran actual 13/13 AdminCAS tests with corrected result recorder,
+including multiprocessing, matching all starts and successes to discovered
+IDs. Initial stdin-based local harness failed only because multiprocessing
+spawn could not reopen stdin; re-ran from a guarded Python file, PASS.
+Separate CLI experiment using that exact subset plus synthetic imported and
+mutating-ID fixtures: 65 discovered and executed, 52 unique IDs, 13 repeated
+occurrences, exact serial/2/4 outcome parity PASS. Local runtime differs from
+hosted CI and the full repository suite is not tested locally. New hosted
+comparison and any performance claims remain pending.
+
 ## Remaining stages
 
 1. Review hosted legacy CI and experimental 1/2/4 comparison on the exact same PR

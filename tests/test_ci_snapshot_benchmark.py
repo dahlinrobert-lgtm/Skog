@@ -84,6 +84,64 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual([e[3] for e in result.events if e[0] == "start"], [1, 2])
         self.assertEqual([e[3] for e in result.events if e[0] == "success"], [1, 2])
 
+    def test_mutated_id_during_setup_and_subtest_uses_frozen_identity(self):
+        class MutatesId(unittest.TestCase):
+            def setUp(self):
+                self.id = "synthetic ledger ID"
+            def test_run(self):
+                with self.subTest(case="stable"):
+                    self.assertTrue(True)
+                with self.subTest(case="skip"):
+                    self.skipTest("known subtest skip")
+
+        test = MutatesId("test_run")
+        identity = test.id()
+        suite = unittest.TestSuite([test, test])
+        result = unittest.TextTestRunner(
+            stream=io.StringIO(),
+            resultclass=lambda *args: benchmark.RecordingResult(
+                *args, discovered_ids={id(test): (test, identity)})).run(suite)
+        self.assertTrue(result.wasSuccessful())
+        self.assertEqual(result.testsRun, 2)
+        self.assertEqual([e[1:] for e in result.events if e[0] == "start"],
+                         [[identity, "", 1], [identity, "", 2]])
+        subtests = [e for e in result.events if e[0] in ("subtest_pass", "skip")]
+        self.assertEqual(len(subtests), 4)
+        self.assertEqual([e[3] for e in subtests], [1, 1, 2, 2])
+        self.assertEqual(subtests[0][1], subtests[2][1])
+        self.assertEqual(subtests[1][1], subtests[3][1])
+        self.assertNotEqual(subtests[0][1], subtests[1][1])
+        self.assertTrue(all(e[1].startswith("subtest-sha256:") for e in subtests))
+        self.assertNotIn("synthetic ledger ID", str(result.events))
+
+    def test_mutated_id_counts_success_failure_error_and_expected_failure(self):
+        class MutatesId(unittest.TestCase):
+            def setUp(self):
+                self.id = "ledger-id"
+            def test_pass(self):
+                pass
+            def test_failure(self):
+                self.fail("expected regression fixture")
+            def test_error(self):
+                raise RuntimeError("expected regression fixture")
+            @unittest.expectedFailure
+            def test_expected(self):
+                self.fail("expected failure")
+            def test_skip(self):
+                self.skipTest("known skip")
+
+        suite = unittest.defaultTestLoader.loadTestsFromTestCase(MutatesId)
+        original = {t.id(): t._testMethodName for t in benchmark.leaves(suite)}
+        result = unittest.TextTestRunner(
+            stream=io.StringIO(), resultclass=benchmark.RecordingResult).run(suite)
+        self.assertFalse(result.wasSuccessful())
+        self.assertEqual(result.testsRun, 5)
+        outcomes = {original[e[1]]: e[0] for e in result.events if e[0] != "start"}
+        self.assertEqual(outcomes, {"test_pass": "success", "test_failure": "failure",
+                                    "test_error": "error", "test_expected": "expected_failure",
+                                    "test_skip": "skip"})
+        self.assertNotIn("ledger-id", str(result.events))
+
     def test_cross_module_identity_rejected(self):
         with self.assertRaises(ValueError):
             benchmark.validate_inventory({"one": ["same"], "two": ["same"]})
