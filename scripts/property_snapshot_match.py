@@ -455,3 +455,119 @@ def match_covered_fixture_handoff(*, expected_reference, generation, own_scope,
     return {**base, "status": "partial" if partial else "fixture_matched",
             "slot_status": readiness, "neighbor_membership": result["neighbor_membership"],
             "zones": zones}
+
+
+@dataclass(frozen=True)
+class FixtureGenerationBundle:
+    """Synthetic captured inputs; not a storage manifest or activation receipt."""
+    generation: str
+    expected: dict
+    observed: dict
+    inventories: dict
+
+
+def _capture_generation(bundle):
+    if (type(bundle) is not FixtureGenerationBundle
+            or any(type(v) is not dict for v in
+                   (bundle.expected, bundle.observed, bundle.inventories))):
+        return None
+    return FixtureGenerationBundle(bundle.generation, bundle.expected.copy(),
+                                   bundle.observed.copy(), bundle.inventories.copy())
+
+
+def _same_property_pins(left, right):
+    """Compare exact existing fixture property pins, with strict field types."""
+    return (type(left) is tuple and type(right) is tuple
+            and 1 <= len(left) == len(right) <= 2
+            and all(type(a) is FixturePin and type(b) is FixturePin
+                    and all(type(getattr(a, f.name)) is type(getattr(b, f.name))
+                            for f in fields(FixturePin)) and a == b
+                    for a, b in zip(left, right)))
+
+
+def _property_pins(bundle, adjacent_scope):
+    zones = ("own",) if adjacent_scope is None else ("own", "adjacent")
+    return tuple(bundle.expected.get((zone, "property")) for zone in zones)
+
+
+def _canonical_events(records):
+    # Event IDs are unique from the existing decoder. Allow only row order
+    # changes, not coordinate, geometry or other record value changes.
+    return tuple(sorted(json.dumps(row, sort_keys=True, separators=(",", ":"),
+                                   ensure_ascii=True, allow_nan=False)
+                        for row in records))
+
+
+def rehearse_fixture_generation_switch(*, predecessor, candidate, expected_active_pins,
+                                        observed_before_pins, observed_after_pins,
+                                        candidate_predecessor_pins, expected_reference,
+                                        own_scope, adjacent_scope, as_of,
+                                        max_age_by_source, max_layer_skew):
+    """Model a two-generation read/qualify/switch without modifying any pointer.
+
+    The caller provides all observations and pins independently; this is neither
+    a coherent remote read nor CAS, replay protection, authenticated approval,
+    retained-version proof or immutable journal. Same snapshots must be rebound
+    to the new generation without changing event contents. No event diff,
+    alerts, deletion, activation or production release is ever performed.
+    """
+    base = {"synthetic_only": True, "decision": "HOLD", "customer_publication": False,
+            "live_authorized": False, "absence_verified": False, "coverage_verified": False,
+            "activation_performed": False, "pointer_write_performed": False,
+            "events_emitted": 0, "comparison_eligible": False,
+            "fixture_switch_eligible": False, "modeled_selection": "unknown",
+            "rebaseline_required": False, "predecessor_fixture_qualified": False}
+    blocked = {**base, "status": "blocked"}
+    old, new = _capture_generation(predecessor), _capture_generation(candidate)
+    if old is None or type(max_age_by_source) is not dict:
+        return {**blocked, "reason": "invalid_predecessor_bundle_or_policy"}
+    max_age_by_source = max_age_by_source.copy()
+    if not (_same_property_pins(expected_active_pins, _property_pins(old, adjacent_scope))
+            and _same_property_pins(expected_active_pins, observed_before_pins)
+            and _same_property_pins(expected_active_pins, observed_after_pins)):
+        return {**blocked, "reason": "active_fixture_pin_mismatch_or_drift"}
+
+    def assess(bundle):
+        result = match_covered_fixture_handoff(
+            expected_reference=expected_reference, generation=bundle.generation,
+            own_scope=own_scope, adjacent_scope=adjacent_scope, as_of=as_of,
+            max_age_by_source=max_age_by_source, max_layer_skew=max_layer_skew,
+            expected=bundle.expected, observed=bundle.observed, inventories=bundle.inventories)
+        if result["status"] != "fixture_matched":
+            return None
+        # Compare actual independently verified decoded event records, not
+        # aggregate match counts or caller-provided outcome labels.
+        gate, decoded, pins = _capture_handoff(
+            generation=bundle.generation, own_scope=own_scope, adjacent_scope=adjacent_scope,
+            earliest=0, latest=as_of, expected=bundle.expected, observed=bundle.observed)
+        if gate["status"] != "verified_fixture_inputs" or set(decoded) != set(pins):
+            return None
+        return decoded, pins
+
+    previous = assess(old)
+    if previous is None:
+        return {**blocked, "reason": "predecessor_fixture_unqualified"}
+    preserved = {**base, "status": "candidate_withheld",
+                 "modeled_selection": "predecessor", "predecessor_fixture_qualified": True}
+    if new is None or new.generation == old.generation:
+        return {**preserved, "reason": "invalid_or_reused_candidate_generation"}
+    if not _same_property_pins(expected_active_pins, candidate_predecessor_pins):
+        return {**preserved, "reason": "candidate_predecessor_mismatch"}
+
+    target = assess(new)
+    if target is None:
+        return {**preserved, "reason": "candidate_fixture_unqualified"}
+    old_decoded, old_pins = previous
+    new_decoded, new_pins = target
+    for key in old_pins:
+        if key[1] == "property":
+            continue
+        a, b = old_pins[key], new_pins[key]
+        if (a.revision != b.revision or a.observed_at != b.observed_at
+                or _canonical_events(old_decoded[key]) != _canonical_events(new_decoded[key])):
+            return {**preserved, "reason": "source_snapshot_changed_during_fixture_rotation"}
+    # A new cadastral generation can change spatial matches without any new
+    # forestry event. Rebaseline silently; never compare counts across it.
+    return {**base, "status": "fixture_switch_eligible",
+            "fixture_switch_eligible": True, "modeled_selection": "candidate",
+            "predecessor_fixture_qualified": True, "rebaseline_required": True}
