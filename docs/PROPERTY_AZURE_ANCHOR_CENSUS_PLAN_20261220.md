@@ -177,3 +177,61 @@ Ren ny `scripts/lantmateriet_azure_anchor_census_custody.py` komponerar exakt tv
 6. **Beslut:** faktiskt oberoende retention kan först verifieras efter samtliga grindar för riktad kontrollplan och lagringsdomän, inte från två konto-ID eller två kataloger. Ingen prod/pilot/rotation, fysisk gallring, nya resurser, schedule, F03 bypass eller Azure dispatch i denna PR.
 
 **Ägarfråga inför nästa steg:** Finns redan en separat privat Azure-prenumeration med dedikerad befintlig lagringskandidat för metadata/checkpoint, eller saknas en sådan? Ja/nej/osäker räcker. Om ännu inte finns: fortsätt enbart med cost/retention- och privilege-design utifrån PM-027; inget provisioningbeslut. Om finns: förbered den lokala scope-bindningen utan att göra några Azure-anrop; separat godkännande och F03-grind innan exekvering.
+
+
+## 14. Beslutsunderlag när separat custody-prenumeration saknas (PROPERTY-ANCHOR-CENSUS-CUSTODY-DESIGN)
+
+**Status 2026-12-20:** [#2001](https://github.com/dahlinrobert-lgtm/Skog/pull/2001) mergad `75e9d5e8c4eedade00d47d99dfcae2f8b8c8fe0c` (head `d377a2a13062bb358c70e3d107dc2e573c7d939e`); [GeoPackage](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50651795437), [Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50651795456) och [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50651795448) workflow conclusion success. Ägaren rapporterar en befintlig Azure-prenumeration, **ingen separat privat custody-prenumeration med dedikerat konto**; vanliga konsumentmoln finns som möjliga reservkopieytor men är inte inventerade/valda. Inget konto-ID, namn, credential eller faktisk roll-/policyobservation. Detta är inte medgivande till skapande av en ny prenumeration/tenant/resurs, kostnad, kopiering eller retention lock. Pair-scope B saknas, ej ett planerings-/signeringsfel att kringgå. HOLD.
+
+### 14.1 Bevara befintlig design, välj ingen ny authority
+
+Återanvänd [PM-027:s gemensamma custody-arkitektur](PM027_REWETTING_SEPARATE_CUSTODY_ARCHITECTURE_20261218.md) och [resurs-/privilegie-/kostnadsmatris](PM027_REWETTING_CUSTODY_PRIVILEGE_COST_MATRIX_20261218.md), inklusive G2/G3/P01–P10, och [prisdelspårets avslut](PM027_REWETTING_CUSTODY_RETAIL_OWNER_RUNBOOK_20261218.md#12-slutstatus-2026-12-18--prisdelspår-avslutat-med-cost-unknown). Ingen bredare census, ny pris-GET, ny providerintegration, sjätte lokal databas, parallell approval authority eller ny PM-027-uppgift. Ägarens tidigare beslut om tekniskt separerade roller med ensam mänsklig ägare gäller som designgrund; personoberoendet förblir false. Inte scope-/mandatöverföring mellan fastighetsrotation, PM-027 och PM-037/038. Eventuell gemensam teknisk custody-tjänst kräver separata policy/audience/namespace-gränser, verifierad isolering, rättigheter och kostnadsattribution innan reuse; ingen delad consumed-state över uppgifter eller dubbel auktoritativ journal.
+
+| Alternativ | Avgränsning och disposition |
+|---|---|
+| A. Nuvarande Azure | Oförändrad workload-lagring. Befintligt konto/container eller nytt konto i samma prenumeration får inte uppfylla §13:s oberoende witness-kontrakt. |
+| B. OneDrive / Google Drive (om tillgängligt) | Endast tänkbar kompletterande, minimerad och separat godkänd reservkopia av syntetiska/icke-känsliga kontrollpunktsbevis. Ingen automatisk synk, ingen skrivning eller läsning nu. Inte auktoritativ fresh head, ej oberoende WORM; owner deletion, sync, account recovery och gemensam identitets-/enhetsrisk återstår. Inga fastighetsfiler, personuppgifter, tokens, privata scope-ID eller journal-head i dessa tjänster utan särskild rättighets-/säkerhetsgranskning. |
+| C. Framtida separat Azure custody-prenumeration och dedikerad metadata-domän | Rekommenderad **första feasibility-design**, ej vald eller tillgänglig kandidat nu. Sweden Central, StorageV2 Hot ZRS, separat privat container med container-level WORM för fixed record slots är historiska kandidatparametrar, inte verifierad regional tillgänglighet/konfiguration. PM-027-matrisen omfattar även läs-/skrivruntime, nät, loggar och host storage; inte en claim att ett konto räcker. |
+| D. Separat tenant/admin/custodian eller annan verifierbar WORM-domän | Endast nytt designbeslut om C inte klarar P01–P10; även separat tenant/provider kan ha gemensam recovery/billing/owner. Ingen provider/andra människa/ny licens utpekad. |
+| E. Avvakta utan ny molnkostnad | Giltig nuvarande disposition. Fortsatt offlineutveckling och separat förberedelse av workload-scope A när F03-grindarna möts; B, faktisk independent retention, skrivpilot/rotation och produktionsrelease förblir HOLD. |
+
+OneDrive/Google: [OneDrive restore](https://support.microsoft.com/en-us/onedrive/restore-your-onedrive), [OneDrive recycle bin](https://support.microsoft.com/en-gb/onedrive/restore-your-onedrive-files) och [Google Drive deletion](https://support.google.com/drive/answer/2375102) beskriver återställnings-/raderingsmöjligheter, inte verifierad immutable retention för ägarens konto. Konsumentkontons licens, faktisk kapacitet, recovery och konfiguration är okända. Två molnkopior, signatur och kontrollsumma kan öka möjlighet att upptäcka avvikelse men inte bevisa komplett, färsk och oberoende head om båda kan försvinna eller rullas tillbaka. Ingen ändring av §13-grind.
+
+### 14.2 Kostnads- och retentiondesign (ingen offert eller budget)
+
+Metadata only: fastighetsblobbarna och GeoPackage-filerna förblir i workload-domänen. Försiktigt återanvänd PM-027:s hypotetiska volymer, inte observerad fastighetsrotation, och skilj antal journalrecords (reservation, consumption, HOLD/recovery, lineage) från antal fastigheter eller körningar. En ofullständig/gammal kontrollpunkt får inte ersätta en ny. Beräkningen använder den befintliga marginalen 128 KiB per record (PM-027 kontraktsförslag max 64 KiB, ingen ny rekordstorlek eller runtimegräns).
+
+| Illustrativ input | Låg | Hög |
+|---|---:|---:|
+| Records per dag | 10 | 100 |
+| Retention i dagar, ej låstid | 90 | 365 |
+| Records vid fylld horisont | 900 | 36 500 |
+| Bytes (records × 131072) | 117 964 800 | 4 784 128 000 |
+| Decimal GB | 0.1179648 | 4.784128 |
+| Writes per 30 dagar (1 per record, ej retry) | 300 | 3000 |
+
+Historisk PM-027-delsumma från 2026-12-18: 23.30–78.71 USD/mån exkl. moms i två hypotetiska scenarios (inkl. journal/host storage, operations, compute, logs, 3/9 private endpoints, DNS/data/egress). **Inte aktuellt pris, full kostnad, kostnadstak, tilldelad fastighetsandel eller offert.** Dominerande tidigare antagande var private endpoints 21.90/65.70 USD/mån; ingen förenkling av nätverksgrind för att få lägre pris. Återanvänd den historiska beräkningen som referens, inte som budget. Det uttryckliga tidigare beslutet att avsluta prisdelspåret med cost unknown består. Ingen ny prisinhämtning, FX-konvertering, resurs-/budgetåtgärd eller antagen gratis förmån. Aktuell totalprisnivå och faktisk volym okända.
+
+Framtida kostnadskalkyl först efter separat beslut: exakta aktuella priser/valuta/region/SKU för valda resurser; lagring inklusive versioner/retention, writes/reads/list pagination/full census, host/compute, nät/DNS/egress, signer/identitetslicenser, monitor/immutable audit/export, backup/recovery, incidenter/failed requests, test och avveckling. Återanvänd gemensam tjänst endast där verklig kostnads- och scope-isolering kan visas; undvik dubblering och dubbelräkning. Ingen garanti att budgetlarm stoppar kostnad. Förhandsgränser för volym/ops och stopp ny dispatch vid budget-/outage-/retention-osäkerhet; aldrig auto-delete/unlock/re-enroll för att spara pengar.
+
+Retention väljs utifrån **hela** approval/nonce/lineage/recovery- och incidenthorisonten, länkar till exact version/ETag, signer/key lifecycle och regulatoriska/rättighetskrav. 90/365 är räkneexempel, inte valda minimikrav. Utgå från att lås kan medföra kvarvarande kostnad fram till utgång; separat exit- och recovery-plan. Ingen fysisk gallring av fastighetsdata eller custody-records. Separat disposition för testpolicy, verifiering och eventuell permanent lock först efter kostnads-/riskacceptans. Vid expiry eller saknad full historik: sticky HOLD; ingen bootstrap från gammal kopia eller ny genesis.
+
+### 14.3 Bevisgrind för eventuell ny kandidat
+
+| Krav | Underlag innan någon livepilot (allt öppet) |
+|---|---|
+| Identity/admin/recovery | PM-027 P01/P02/P05/P08/P09: separata workload och custody subscriptions/accounts, exakta principal/role/conditions, hela arvskedjan inklusive Entra root/elevation, app ownership, PIM/group/deny, break-glass, gemensam enhet/recovery/billing/cancel. En ensam ägare kan innebära gemensam överordnad makt; ingen personoberoendeclaim. |
+| Runtime | P03/P04/P06: separat create-only custody-writer och readback-verifier, ingen workload-admin/writer/requester/approval-session med journal-write/delete/restore/key/SAS eller policy/role-write; deny negativa varianter och foreign scope i separat disposable miljö. Conditional create/ETag, DataActions och Shared Key false räcker ej ensamma. Exakt nät-/TLS-/auth-grind. |
+| Exact retention | P07: locked container-level immutability för journalens fixed slots och separately exact pinned version-WORM i workload, dokumenterad horizon/expiry, no overwrite/delete/restore bypass, live readback av authoritative head utan stale latest fallback. |
+| Monotoni/återställning | P08/P10: retained lineage/nonce census, authoritative fresh head from independent reader, stale/fork/lost ACK/gap och workload restore test, actual runtime F03, trusted clock, budget/unknown outcomes och no auto-retry. |
+| Privilege proof & approval | G2/G3/G5–G7 held. Endast ny exakt separat scope/revision, godkänt kostnadstak och separat engångsbeslut för varje åtgärd, inklusive syntetiska write/delete-negativprov och irreversibel lock. Ingen testning i nuvarande drift. |
+
+### 14.4 Reviderad ordning
+
+1. Merge detta designunderlag efter review/gröna kontroller. Ingen resurs skapas.
+2. Avvakta ägarens senare vägval: fortsätta endast offline/utreda workload A, eller ge separat mandat att **förbereda beslutsunderlag** för ny dedikerad custody-domän och aktuell full kostnadsverifiering. Detta är inte provisioning. Om inte valt, B förblir otillgänglig. Om C inte kan möta P09 håll, pröva D endast efter nytt beslut.
+3. Separat F03/time/runner/transport och bindning av exact workload scope A. Inga nya kostnader, credentials, Azure/Graph/Drive-anrop ännu. Första read-only A kräver komplett gate och ny specifik owner approval; inget B förrän verklig kandidat och separat godkänd scope finns. Tidigare engångsmandat får inte återanvändas.
+4. Därefter verifiera role paths, exact retained version/head och oberoende admin/restore med isolerad disposable syntetisk pilot om separat godkänd.
+5. Först efter verkliga bevis och uttryckligt driftbeslut: kontrollerad Azure-pilot, automatiserad generationsrotation och integration mot snapshots av planerade/utförda avverkningar. Inga förändringar i scheman, källdata, historik, rättigheter, kundvisning eller produktionslagring nu.
+
+Dokumentationssteg; ingen ändrad runtime, workflow eller testpin. PM-027-F fortsatt blocked/cost unknown, andra PM-delspår opåverkade. Source status och data overview bedömda: endast dokumentär fastighetsstatus ändras, inga observerade data eller nya lagringsplatser.
