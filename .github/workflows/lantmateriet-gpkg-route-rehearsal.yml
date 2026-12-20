@@ -1,11 +1,6 @@
 name: GeoPackage route rehearsal (experimental)
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/lantmateriet-gpkg-route-rehearsal.yml'
-      - 'scripts/ci_gpkg_route.py'
-      - 'tests/test_ci_gpkg_route.py'
   workflow_dispatch:
     inputs:
       route:

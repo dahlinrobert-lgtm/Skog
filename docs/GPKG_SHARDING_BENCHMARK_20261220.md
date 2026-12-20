@@ -78,3 +78,18 @@ Local 19/19 checkout/sharding/route regressions including 48 actual route shell 
 | serial | full |
 
 Both pending; connector lacks dispatch. Verify actual revision, route selection and exclusivity, gate and artifact exact parity, package/runtime and checkout census; compare timing separately. No automatic experiment retirement until both qualify; then remove auto-PR triggers from the temporary GeoPackage rehearsal/sharding experiments as appropriate while preserving manual diagnostics. #2007 open and reported not mergeable, shares workflow/helper/test/handover files. Exact conflicting lines not established; no changes to that branch in this task. Investigate this concrete case and historical conflicts after GeoPackage qualification.
+
+## #2009 merged — permanent main/serial-full proof verified
+
+[Ordinary #278 configured/sparse](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50654737544) route/four workers/test green, serial skipped; [#279 serial/full](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50654757968) route/serial/test green, parallel skipped. Both actual fixed main-merge SHA `941eae3e6123e527c6322b31286375fe07926a24`, digest `1171d64e4474e60c08d1a5577789c029b10ce29f64c01e9496f5f95b55f6eab9`. Seven ZIP SHA-256/CRC validated, independent validate replay exactly equal to both summary artifacts; complete ordered identities, counts, runtime and package freezes identical across routes and prior PR. 10+1+1007=1018, 80 modules, 19 gate regressions in both. Sparse 1938/3039 tracked, 0/1101 excluded; full 3039/3039. Same Python3.12.16/ubuntu26 image/SQLite as prior evidence.
+
+| Route | First route log to gate last (s) | Summed runner logs (s) |
+| --- | ---: | ---: |
+| configured/sparse | 90.002 | 212.071 |
+| serial/full | 241.879 | 223.969 |
+
+62.8% lower measured waiting vs full serial combines checkout and sharding, not isolated effect. Earlier same-revision sparse-only comparison remains 41.9% lower waiting at higher summed runner logs. Initial queue excluded, no billing/SLA claim.
+
+#2007 subsequently merged, current main `693a45bf1e76633098e050360f461d7a769892e1`. [Ordinary PR](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50654836037) route+4+test green, actual PR SHA `ddcec2daa3cc045e8b260d005df172b1227d798a`, digest `c1273cb9751768e19faa2305477c5ba78f98a03428ecbf360405d9625d2d1c75`; five ZIP SHA/CRC + independent comparator replay exact. Expanded 1025 tests/80 modules, all previous 1018 identities retained in order; no fresh serial proof for seven additional tests. Current ordinary route intact.
+
+Retirement candidate: remove automatic pull_request triggers only from `lantmateriet-gpkg-sharding-benchmark.yml` and `lantmateriet-gpkg-route-rehearsal.yml`; parsed YAML equality after removing exactly those triggers, manual dispatch and all jobs preserved. Checkout benchmark already manual-only. No ordinary workflow, helper, tests, branch protection, production or data changes. After merge verify manual-only triggers; subsequent conflict audit in [PR_CONFLICT_ANALYSIS_20261220.md](PR_CONFLICT_ANALYSIS_20261220.md).
