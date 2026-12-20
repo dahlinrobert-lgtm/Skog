@@ -319,7 +319,37 @@
     item.appendChild(details);
   };
 
-  const renderPriorityBacklog = (backlog, observedAt = null, historical = true) => {
+  const renderInventoryWeekReview = (overview, backlog, review, observedAt, week, historical) => {
+    if (review === undefined) return; // Old immutable snapshots remain readable.
+    const unavailable = () => overview.appendChild(make("div","meta backlog-warning",
+      "Ordinarie veckokontroll: inte aktuellt verifierad – inget nytt prioriteringsbeslut."));
+    if (historical || !week || !review || review.schema_version !== 1 ||
+        review.status !== "partial_coverage" || review.reason !== "explicit_inputs_only" ||
+        review.week_start_local !== week.monday || typeof review.observed_at_utc !== "string" ||
+        Date.parse(review.observed_at_utc) !== Date.parse(observedAt) ||
+        typeof backlog.source_commit !== "string" || !/^[a-f0-9]{40}$/.test(backlog.source_commit) ||
+        review.backlog_blob_sha !== backlog.source_commit || !Array.isArray(review.entries)) {
+      unavailable(); return;
+    }
+    if (backlog.tasks.some(t => t.milestones !== undefined && !Array.isArray(t.milestones))) { unavailable(); return; }
+    const ids = backlog.tasks.flatMap(t => (t.milestones || []).map(m => m?.id));
+    const permitted = new Set(["ambiguous","outside_focus","verified","blocked","invalid",
+      "unassessed","future","stale","candidate","insufficient_inputs"]);
+    const byId = new Set(ids);
+    const seen = new Set();
+    if (ids.some(id => typeof id !== "string") || ids.length !== byId.size || review.entries.length !== ids.length ||
+        !review.entries.every(e => {
+          if (!e || !byId.has(e.id) || seen.has(e.id) || !permitted.has(e.state)) return false;
+          seen.add(e.id); return true;
+        })) { unavailable(); return; }
+    const count = state => review.entries.filter(e => e.state === state).length;
+    overview.appendChild(make("div","meta",
+      "Ordinarie veckokontroll: " + ids.length + " delmål klassificerade · " + count("stale") +
+      " behöver ny veckobedömning · " + (count("unassessed") + count("insufficient_inputs")) +
+      " saknar tillräckligt underlag. Inga nya faktorer eller prioriteter har beslutats."));
+  };
+
+  const renderPriorityBacklog = (backlog, observedAt = null, historical = true, review = undefined) => {
     const backlogSummary = byId("priority-backlog-summary");
     const backlogEl = byId("priority-backlog-list");
     backlogEl.replaceChildren();
@@ -342,6 +372,7 @@
       groups.get(match ? match[0].toUpperCase() : "Övrig / okänd prioritet").push(task);
     });
     renderMilestoneOverview(overview, groups);
+    renderInventoryWeekReview(overview, backlog, review, observedAt, week, historical);
     renderWeekFocus(overview, groups, week, historical);
     const labels = {"P0": "P0 · Högsta prioritet", "P1": "P1 · Prioriterad utveckling", "P2": "P2 · Senare utveckling", "P3": "P3 · Långsiktig utveckling"};
     for (const [group, tasks] of groups) {
@@ -587,7 +618,7 @@
     if (work.length > 25) workEl.appendChild(make("div", "meta", "Visar 25 av " + work.length + " öppna poster."));
 
     renderAIReviews(data, partial, stale);
-    renderPriorityBacklog(data.priority_backlog, data.observed_at_utc, partial || stale);
+    renderPriorityBacklog(data.priority_backlog, data.observed_at_utc, partial || stale, data.weekly_planning_review);
 
     const runsEl = byId("runs-list");
     runsEl.replaceChildren();
