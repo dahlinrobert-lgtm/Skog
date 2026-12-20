@@ -1,10 +1,6 @@
 name: Customer UI checkout benchmark (experimental)
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/customer-ui-checkout-benchmark.yml"
-      - "scripts/ci_customer_ui_checkout.py"
-      - "tests/test_ci_customer_ui_checkout.py"
+  # Qualification complete; keep expensive paired trials manual only.
   workflow_dispatch:
 permissions:
   contents: read
