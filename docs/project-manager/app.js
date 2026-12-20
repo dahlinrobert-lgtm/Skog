@@ -47,7 +47,8 @@
     const notice = byId("data-notice");
     notice.className = "notice bad";
     notice.textContent = message;
-    ["work-list", "ai-review-list", "priority-milestone-overview", "priority-backlog-list", "runs-list", "scheduled-runs-list", "recovered-runs-list", "failed-runs-list", "projects-list", "source-list", "source-evidence-list"].forEach((id) => empty(id, "Ingen verifierad live-data tillgänglig."));
+    setText("mail-task-summary", "Okänt antal – verifierad privat ärendeobservation saknas.");
+    ["work-list", "mail-task-list", "ai-review-list", "priority-milestone-overview", "priority-backlog-list", "runs-list", "scheduled-runs-list", "recovered-runs-list", "failed-runs-list", "projects-list", "source-list", "source-evidence-list"].forEach((id) => empty(id, "Ingen verifierad live-data tillgänglig."));
   };
   // Keep the snapshot contract unchanged, including old (long) task fields.
   const backlogExcerpt = (value, limit) => {
@@ -600,6 +601,52 @@
     if (observedCount > 25) list.appendChild(make("div", "meta", "Visar 25 av " + observedCount + " observerade öppna poster."));
   };
 
+  // Mail-derived tasks are owner-reviewed private issues, not raw Gmail messages.
+  const MAIL_REPO = "dahlinrobert-lgtm/skogskoll-project-manager-history";
+  const MAIL_TITLE = /^\[PM-MAIL\]\[(P[012])\]\[(NO-DATE|\d{4}-\d{2}-\d{2})\] ([^\r\n]{1,160})$/;
+  const mailTasks = data => {
+    const matches = data.projects.filter(p => p?.repository === MAIL_REPO);
+    if (matches.length !== 1 || matches[0].private !== true ||
+        matches[0].status !== "success" || !Array.isArray(matches[0].open_work_items)) return null;
+    const items = matches[0].open_work_items;
+    if (items.some(i => !i || !["issue", "pull_request"].includes(i.kind) ||
+        i.state !== "open" || !Number.isSafeInteger(i.number) || i.number <= 0 ||
+        typeof i.title !== "string") ||
+        new Set(items.map(i => i.number)).size !== items.length) return null;
+    const rows = [];
+    for (const i of items) {
+      if (i.kind !== "issue" || !i.title.startsWith("[PM-MAIL]")) continue;
+      const match = MAIL_TITLE.exec(i.title);
+      const expected = "https://github.com/" + MAIL_REPO + "/issues/" + i.number;
+      if (!match || i.html_url !== expected ||
+          (match[2] !== "NO-DATE" && !planningDate(match[2]))) return null;
+      rows.push({number:i.number, priority:match[1], due:match[2], title:match[3], url:expected});
+    }
+    return rows.sort((a,b) => a.priority.localeCompare(b.priority) ||
+      (a.due === "NO-DATE" ? "9999-12-31" : a.due).localeCompare(b.due === "NO-DATE" ? "9999-12-31" : b.due) ||
+      b.number-a.number);
+  };
+  const renderMailTasks = (data, partial, stale) => {
+    const list = byId("mail-task-list");
+    const rows = mailTasks(data);
+    if (!rows) {
+      setText("mail-task-summary", "Okänt antal – verifierad privat ärendeobservation saknas.");
+      empty("mail-task-list", "Kontrollera privata GitHub-ärenden manuellt.");
+      return;
+    }
+    list.replaceChildren();
+    setText("mail-task-summary", rows.length + " öppna anmälda uppgifter i snapshoten" +
+      (partial || stale ? " · Historisk eller partiell observation; aktuell status ej verifierad." : ".") +
+      " · " + formatDate(data.observed_at_utc));
+    if (!rows.length) empty("mail-task-list", "Inga matchande öppna ärenden i denna snapshot; detta är inte en komplett Gmail-inventering.");
+    for (const r of rows) {
+      renderItem(list, r.title, "Privat ärende #" + r.number +
+        (r.due === "NO-DATE" ? " · Inget satt förfallodatum" : " · Förfallodatum enligt ärendet: " + r.due),
+        r.priority === "P0" ? "P0 · Brådskande" : r.priority === "P1" ? "P1 · Hög" : "P2 · Normal",
+        r.priority === "P0" ? "blocked" : r.priority === "P1" ? "next" : "", r.url);
+    }
+  };
+
   const render = (data, publication) => {
     if (!data || data.schema_version !== 1 || !Array.isArray(data.projects) ||
         !Number.isFinite(data.expected_repositories) || !Number.isFinite(data.successful_repositories)) {
@@ -656,16 +703,19 @@
 
     const workEl = byId("work-list");
     workEl.replaceChildren();
-    work.sort((a,b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
-    if (!work.length) empty("work-list", "Inga öppna PR:er eller ärenden i snapshoten.");
-    else work.slice(0, 25).forEach((item) => {
+    const imported = new Set((mailTasks(data) || []).map(r => r.number));
+    const generalWork = work.filter(i => !(i.project.repository === MAIL_REPO && i.kind === "issue" && imported.has(i.number)));
+    generalWork.sort((a,b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
+    if (!generalWork.length) empty("work-list", "Inga övriga öppna PR:er eller ärenden i snapshoten.");
+    else generalWork.slice(0, 25).forEach((item) => {
       const kind = item.kind === "pull_request" ? "PR" : "Ärende";
       renderItem(workEl, item.project.project_name + " · " + kind + " #" + item.number + " · " + (item.title || "Utan rubrik"),
         "Uppdaterad " + formatDate(item.updated_at) + (item.assignees?.length ? " · Tilldelad: " + item.assignees.join(", ") : ""),
         item.draft ? "Utkast" : "Öppen", "", item.html_url);
     });
-    if (work.length > 25) workEl.appendChild(make("div", "meta", "Visar 25 av " + work.length + " öppna poster."));
+    if (generalWork.length > 25) workEl.appendChild(make("div", "meta", "Visar 25 av " + generalWork.length + " övriga öppna poster."));
 
+    renderMailTasks(data, partial, stale);
     renderAIReviews(data, partial, stale);
     renderPriorityBacklog(data.priority_backlog, data.observed_at_utc, partial || stale, data.weekly_planning_review, data.priority_proposals);
 
@@ -893,7 +943,7 @@
     showError("Ingen verifierad live-data tillgänglig.");
     for (const id of ["metric-projects", "metric-work", "metric-failed", "metric-success"])
       setText(id, "—");
-    for (const id of ["priority-backlog-summary", "source-registry-summary", "source-evidence-summary", "ai-review-summary"])
+    for (const id of ["priority-backlog-summary", "source-registry-summary", "source-evidence-summary", "ai-review-summary", "mail-task-summary"])
       setText(id, "Inväntar verifierad data.");
     refreshNotice.textContent = "";
   };
