@@ -85,10 +85,9 @@ def _decode(item, zone):
     return records
 
 
-def _match(parcels, events, pin):
-    # Existing dependency and matcher; imports remain lazy for stdlib verification.
+def _map_parcels(parcels, pin):
+    # Existing dependency remains lazy for stdlib verification.
     from shapely.geometry import shape
-    from scripts.match_forest_events_to_cadastral_areas import match_event_features
 
     mapped = []
     for index, row in enumerate(parcels, 1):
@@ -100,6 +99,13 @@ def _match(parcels, events, pin):
                        "source": {"package_municipality_code": "0000",
                                   "archive_sha256": pin.sha256.upper(),
                                   "layer": "registerenhetsomradesyta", "fid": index}})
+    return mapped
+
+
+def _match(parcels, events, pin):
+    from scripts.match_forest_events_to_cadastral_areas import match_event_features
+
+    mapped = _map_parcels(parcels, pin)
     features = [{"type": "Feature", "id": row["id"], "properties": {},
                  "geometry": row["geometry"]} for row in events]
     report = match_event_features(features, mapped, event_crs="EPSG:3006",
@@ -110,23 +116,17 @@ def _match(parcels, events, pin):
             "status_counts": dict(report["status_counts"])}
 
 
-def match_fixture_handoff(*, generation, own_scope, adjacent_scope, earliest, latest,
-                          expected, observed):
-    """Verify captured slots, decode those same bytes, then run only fixture matching.
-
-    Scope labels remain externally supplied; no geographic neighbor membership or
-    coverage is established. Empty fixture event sets are not absence evidence.
-    """
-    base = {"synthetic_only": True, "decision": "HOLD", "customer_publication": False,
-            "live_authorized": False, "absence_verified": False}
+def _capture_handoff(*, generation, own_scope, adjacent_scope, earliest, latest,
+                     expected, observed):
+    """Only decoded objects from the exact pins checked in this invocation."""
     if type(expected) is not dict or type(observed) is not dict:
-        return {**base, "status": "blocked", "zones": {}}
+        return {"status": "blocked", "reason": "invalid_request"}, {}, {}
     expected, observed = expected.copy(), observed.copy()
     gate = verify_fixture_handoff(generation=generation, own_scope=own_scope,
                                  adjacent_scope=adjacent_scope, earliest=earliest,
                                  latest=latest, expected=expected, observed=observed)
     if gate["status"] == "blocked":
-        return {**base, "status": "blocked", "reason": gate["reason"], "zones": {}}
+        return gate, {}, expected
     decoded = {}
     for zone, state in gate["zones"].items():
         if state["status"] == "not_requested":
@@ -148,6 +148,19 @@ def match_fixture_handoff(*, generation, own_scope, adjacent_scope, earliest, la
     if own and adjacent and (set(r["reference"] for r in own) & set(r["reference"] for r in adjacent)
                             or set(r["id"] for r in own) & set(r["id"] for r in adjacent)):
         del decoded["adjacent", "property"]
+    return gate, decoded, expected
+
+
+def match_fixture_handoff(*, generation, own_scope, adjacent_scope, earliest, latest,
+                          expected, observed):
+    """Verify captured slots and match caller-labeled synthetic scopes only."""
+    base = {"synthetic_only": True, "decision": "HOLD", "customer_publication": False,
+            "live_authorized": False, "absence_verified": False}
+    gate, decoded, expected = _capture_handoff(
+        generation=generation, own_scope=own_scope, adjacent_scope=adjacent_scope,
+        earliest=earliest, latest=latest, expected=expected, observed=observed)
+    if gate["status"] == "blocked":
+        return {**base, "status": "blocked", "reason": gate["reason"], "zones": {}}
     zones = {}
     for zone, state in gate["zones"].items():
         if state["status"] == "not_requested":
@@ -178,3 +191,105 @@ def match_fixture_handoff(*, generation, own_scope, adjacent_scope, earliest, la
             "layers": layers, "ongoing_harvest": "unknown"}
     complete = all(z["status"] in ("fixture_matched", "not_requested") for z in zones.values())
     return {**base, "status": "fixture_matched" if complete else "partial", "zones": zones}
+
+
+def _classify_neighbors(reference, own, adjacent, own_pin, adjacent_pin):
+    """Reuse the existing property-neighbor classifier, not separate geometry logic."""
+    from scripts.property_first_offline import find_property_neighbors
+
+    parcels = _map_parcels(own, own_pin) + _map_parcels(adjacent, adjacent_pin)
+    return find_property_neighbors(reference, parcels, scope_complete=True,
+                                   crs="EPSG:3006", distance_m=0)
+
+
+def match_neighbor_fixture_handoff(*, expected_reference, generation, own_scope,
+                                   adjacent_scope, earliest, latest, expected, observed):
+    """Match independently pinned synthetic property scope and shared-boundary neighbors.
+
+    No designation resolver or authentication here: expected_reference is an
+    independent synthetic selection pin. Neighbor membership is conditional on
+    supplied geometries only; the true complete candidate universe is unknown.
+    Point-only, distant and overlapping candidates are not selected. No caller
+    geometry, match report or label substitutes for verified bytes.
+    """
+    base = {"synthetic_only": True, "decision": "HOLD", "customer_publication": False,
+            "live_authorized": False, "absence_verified": False,
+            "coverage_verified": False}
+    gate, decoded, pins = _capture_handoff(
+        generation=generation, own_scope=own_scope, adjacent_scope=adjacent_scope,
+        earliest=earliest, latest=latest, expected=expected, observed=observed)
+    if gate["status"] == "blocked":
+        return {**base, "status": "blocked", "reason": gate["reason"], "zones": {}}
+    own = decoded.get(("own", "property"))
+    if not _identifier(expected_reference) or not own or any(
+            row["reference"] != expected_reference for row in own):
+        return {**base, "status": "blocked", "reason": "own_reference_unverified",
+                "zones": {}}
+    adjacent = decoded.get(("adjacent", "property"))
+    selected = {"own": own}
+    membership = {"status": "not_requested" if adjacent_scope is None else "unknown"}
+    if adjacent_scope is not None and adjacent:
+        try:
+            result = _classify_neighbors(expected_reference, own, adjacent,
+                                         pins["own", "property"], pins["adjacent", "property"])
+            if result["status"] != "complete":
+                raise ValueError("classification incomplete")
+            references = {row["reference"] for row in adjacent}
+            hits = {}
+            for row in result["hits"]:
+                ref, relation = row["reference"], row["relation"]
+                if (ref not in references or ref in hits or relation not in
+                        {"shared_boundary", "point_contact", "overlap_review", "nearby"}):
+                    raise ValueError("invalid classification")
+                hits[ref] = relation
+            counts = {relation: sum(v == relation for v in hits.values()) for relation in
+                      ("shared_boundary", "point_contact", "overlap_review", "nearby")}
+            counts["outside"] = len(references) - len(hits)
+            allowed = {ref for ref, r in hits.items() if r == "shared_boundary"}
+            selected["adjacent"] = [row for row in adjacent if row["reference"] in allowed]
+            membership = {"status": "review_required" if counts["overlap_review"] else
+                          "fixture_membership_checked", "relation_counts": counts}
+        except Exception:
+            # No partial classification or private exception details.
+            membership = {"status": "unknown", "reason": "fixture_classification_failed"}
+    zones = {}
+    for zone, state in gate["zones"].items():
+        if state["status"] == "not_requested":
+            zones[zone] = {"status": "not_requested", "layers": {}}
+            continue
+        layers = {}
+        parcels = selected.get(zone)
+        for source, layer in state["layers"].items():
+            out = {"status": "unknown", "presence": "unknown",
+                   "input_status": layer["input_status"]}
+            if not layer["eligible_for_fixture_matching"] or (zone, source) not in decoded:
+                out["reason"] = "fixture_input_unverified"
+            elif not parcels:
+                out["reason"] = "no_verified_selected_fixture_properties"
+            else:
+                try:
+                    events = decoded[zone, source]
+                    pin = pins[zone, "property"]
+                    grouped = _match(parcels, events, pin)
+                    # Preserve cross-reference review in group evidence. Also
+                    # report per-property counts by deterministic synthetic ordinal.
+                    refs = sorted({row["reference"] for row in parcels})
+                    properties = [
+                        {"fixture_ordinal": index,
+                         "evidence": grouped if len(refs) == 1 else _match(
+                             [row for row in parcels if row["reference"] == ref], events, pin)}
+                        for index, ref in enumerate(refs, 1)
+                    ]
+                except Exception:
+                    out["reason"] = "fixture_match_failed"
+                else:
+                    out.update(status="fixture_matched", evidence=grouped,
+                               properties=properties)
+            layers[source] = out
+        zones[zone] = {"status": ("fixture_matched" if all(
+            item["status"] == "fixture_matched" for item in layers.values()) else "unknown"),
+            "layers": layers, "ongoing_harvest": "unknown"}
+    complete = (membership["status"] in ("not_requested", "fixture_membership_checked")
+                and all(z["status"] in ("fixture_matched", "not_requested") for z in zones.values()))
+    return {**base, "status": "fixture_matched" if complete else "partial",
+            "neighbor_membership": membership, "zones": zones}
