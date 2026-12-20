@@ -1,10 +1,24 @@
 """Offline regression for experimental module partition and parity."""
 import copy
 import io
+import shlex
 import unittest
 from collections import Counter
+from pathlib import Path
 
 from scripts import ci_snapshot_benchmark as benchmark
+
+
+class DependencyManifestTests(unittest.TestCase):
+    def test_manifest_matches_legacy_install_constraints(self):
+        root = Path(__file__).resolve().parents[1]
+        legacy = (root / ".github/workflows/snapshot-store-tests.yml").read_text(encoding="utf-8")
+        prefix = "run: python -m pip install "
+        commands = [line.strip()[len(prefix):] for line in legacy.splitlines()
+                    if line.strip().startswith(prefix)]
+        self.assertEqual(len(commands), 1)
+        manifest = (root / ".github/ci/snapshot-requirements.txt").read_text(encoding="utf-8")
+        self.assertEqual(manifest.splitlines(), shlex.split(commands[0]))
 
 
 class BenchmarkTests(unittest.TestCase):

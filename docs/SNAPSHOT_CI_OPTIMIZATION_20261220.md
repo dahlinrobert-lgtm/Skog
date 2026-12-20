@@ -166,13 +166,66 @@ sum 348); 4-shard jobs 103/104/108/103s (max 108, sum 418). Comparison 31s.
 These values show promising latency but not yet a qualified production
 speedup; the experiment includes baseline sequencing and extra runner work.
 
+## Hosted success – experiment attempt #4 (merged PR #1943)
+
+[Experiment #4](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50618969888)
+and [ordinary test job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50618969830/job/156192032169)
+both succeeded on PR merge revision `298b4ce8cb06c2209017b23ce2f3c7cb64e66d58`.
+PR #1943 is merged (main merge commit `eca36cc6d4951b992444d8a1fc53be65bcf504b8`).
+Downloaded all eight ZIPs including summary 17363622229; their SHA-256 digests
+match GitHub metadata and ZIP CRC checks passed. Independently replayed the
+unchanged comparator on the seven original JSON reports; output equals hosted
+summary exactly. Each cohort: 4411 discovered, 4315 unique IDs, 96 repeated
+occurrences, 4408 started, 4407 success, 4161 subtest_pass, 2 skip, 12978
+total events, exact outcome parity PASS. Ordinary unittest log: 4408 tests,
+170.524s, OK (skipped=2), same revision.
+
+| Configuration | Max test runner (s) | Max full job (s) | Sum full jobs (s) |
+| --- | ---: | ---: | ---: |
+| Serial benchmark | 222.83 | 287 | 287 |
+| 2 shards | 101.14 | 157 | 310 |
+| 4 shards | 50.61 | 105 | 402 |
+
+Compare job 32s. Full experimental wall time 488s; current benchmark is
+sequenced baseline → shards → compare, not a production critical path.
+Hypothetical parallel-stage critical paths (excluding baseline, queue and
+future overhead) 189s for 2, 137s for 4. Four shards reduce runner test
+latency 77.3% versus instrumented serial, but full job work rises.
+This single successful parity cohort does not establish a stable speedup.
+The ordinary unittest runner is faster than instrumented serial; do not
+substitute benchmark speedup for legacy workflow speedup.
+
+## Dependency-download cache trial (candidate)
+
+Reuse existing experimental workflow, baseline/shard comparator and the
+same dependency constraints; no new parallel source of truth for production.
+Introduce `.github/ci/snapshot-requirements.txt` as a trial manifest
+with identical ordered package specifications to the ordinary inline pip
+command, and add an offline stdlib regression comparing them. The experimental
+baseline and shards use setup-python pip cache keyed by this manifest and
+always install all requirements into the fresh environment. No installed
+environment, test output, artifacts or skipped test execution is cached.
+Compare job and its fail-closed checks unchanged. Full checkout retained;
+legacy workflow unchanged (blob `58cf80a95f103a17cd0d5590d6bec03a5ac0aa47`).
+No production/data changes.
+
+Validation: 14/14 local benchmark and manifest tests, static YAML/manifest
+contract PASS. Full hosted suite and cache performance pending. Record actual
+cache restore/save and hit/miss, setup + install durations together (not
+installation alone), package fingerprint, full test parity, job and runner
+minutes. Baseline precedes shards so it can populate the cache; a previously
+existing matching cache or runner differences limit cold/warm causal claims.
+Compare against no-cache attempt #4, repeat if necessary; do not promote if
+cache total setup/installation adds latency or parity fails. Trial cache
+manifest triggers experimental PR; ordinary check still triggered by changed
+regression test. If later migrating legacy to the manifest, adapt the parity
+regression to the new shared contract.
+
 ## Remaining stages
 
-1. Review hosted legacy CI and experimental 1/2/4 comparison on the exact same PR
-   merge revision; compare legacy unittest log count and skip results with
-   experimental serial. Inspect failures, runtime environment and the complete
-   report. Never weaken comparison to achieve speed. If order dependencies or
-   divergent runtime versions are observed, investigate them before promotion.
+1. Initial hosted legacy and exact 1/2/4 parity verified above. Retain the
+   exact comparison on each subsequent trial; investigate any failure or
+   divergent runtime environment before promotion.
 2. Measure repeated representative trials; choose a measured balance between
    latency, runner work and stable test outcomes. Estimate steady-state critical
    path and total runner minutes from actual per-job timings, not only test times.

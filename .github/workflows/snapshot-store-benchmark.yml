@@ -5,6 +5,7 @@ on:
       - ".github/workflows/snapshot-store-benchmark.yml"
       - "scripts/ci_snapshot_benchmark.py"
       - "tests/test_ci_snapshot_benchmark.py"
+      - ".github/ci/snapshot-requirements.txt"
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,8 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/ci/snapshot-requirements.txt
       - name: Install same dependencies as Snapshot storage tests
-        run: python -m pip install playwright numpy rasterio shapely pyproj geopandas pyogrio requests tifffile jsonschema mapbox-vector-tile 'azure-identity>=1.17,<2' 'azure-storage-blob>=12.20,<13'
+        run: python -m pip install -r .github/ci/snapshot-requirements.txt
       - name: Profile complete serial discovery
         run: python -m scripts.ci_snapshot_benchmark run --count 1 --index 0 --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/baseline.json"
       - uses: actions/upload-artifact@v4
@@ -51,8 +54,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/ci/snapshot-requirements.txt
       - name: Install same dependencies as Snapshot storage tests
-        run: python -m pip install playwright numpy rasterio shapely pyproj geopandas pyogrio requests tifffile jsonschema mapbox-vector-tile 'azure-identity>=1.17,<2' 'azure-storage-blob>=12.20,<13'
+        run: python -m pip install -r .github/ci/snapshot-requirements.txt
       - uses: actions/download-artifact@v4
         with:
           name: snapshot-benchmark-baseline
