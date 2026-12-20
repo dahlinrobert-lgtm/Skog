@@ -88,20 +88,8 @@ def bundle(ledger,scope,raw,actor,prefix,before,after,etag,version,observed):
     return _canonical({"authorization":frame.decode("ascii"),"provider_request":raw.decode("ascii")})
 
 
-class GenerationSdkJournal(SdkJournal):
-    def __init__(self,root,ledger,anchor_path,anchor,provider):
-        _identities(provider,ledger,anchor)
-        self.provider=provider
-        self._binding_for=lambda lid:_binding(lid,provider.scope)
-        self._anchor_binding_for=lambda lid,aid:_anchor_binding(lid,provider.scope,aid)
-        super().__init__(root,ledger,anchor_path,anchor)
-        try:
-            require_distinct(self.path,self.anchor.path,provider.path,provider.witness_path)
-            self.status()
-        except BaseException:
-            self.close()
-            raise
-
+class _GenerationSdkPlan:
+    """Shared generation policy and SDK execution, without journal ownership."""
     def _parts(self,request):
         if type(request) is not bytes or not 0<len(request)<=MAX_BUNDLE:
             raise ActivationRejected("bounded generation bundle required")
@@ -164,6 +152,35 @@ class GenerationSdkJournal(SdkJournal):
                     or receipt["writer"]!=b["after"]["writer"]):
                 raise ActivationRejected("completed provider event mismatch; HOLD")
 
+    def _dispatch_admitted(self,request,session,admission_raw):
+        # Both provider locks span the SDK work and witness-first provider commit.
+        with self.provider._paired_transaction(advance=True) as (pd,scanned):
+            updated,raw,receipt,now=self._authorize(pd,scanned,request)
+            self.provider._append(pd,updated.event_count,raw,receipt,now)
+            if self.provider._scan(pd)[0]!=updated:
+                raise ActivationRejected("provider transition mismatch")
+            def recheck_observation():
+                if self.provider.clock()!=now:
+                    raise ActivationRejected("fixture observation changed during SDK operation; HOLD")
+            outcome=self._perform(request,session,admission_raw,before_control=recheck_observation)
+            recheck_observation()
+        return outcome
+
+
+class GenerationSdkJournal(_GenerationSdkPlan,SdkJournal):
+    def __init__(self,root,ledger,anchor_path,anchor,provider):
+        _identities(provider,ledger,anchor)
+        self.provider=provider
+        self._binding_for=lambda lid:_binding(lid,provider.scope)
+        self._anchor_binding_for=lambda lid,aid:_anchor_binding(lid,provider.scope,aid)
+        super().__init__(root,ledger,anchor_path,anchor)
+        try:
+            require_distinct(self.path,self.anchor.path,provider.path,provider.witness_path)
+            self.status()
+        except BaseException:
+            self.close()
+            raise
+
     def status(self):
         with self.lock,self._transaction() as db:
             self._verify(db)
@@ -186,18 +203,7 @@ class GenerationSdkJournal(SdkJournal):
                     self._authorize(pd,scanned,request)
                 self._append(db,1,admission)
             admission_raw=_seal(admission)
-            # Recheck after durable admission and hold both provider locks
-            # through SDK work. Cross-store crash ambiguity is not repaired.
-            with self.provider._paired_transaction(advance=True) as (pd,scanned):
-                updated,raw,receipt,now=self._authorize(pd,scanned,request)
-                self.provider._append(pd,updated.event_count,raw,receipt,now)
-                if self.provider._scan(pd)[0]!=updated:
-                    raise ActivationRejected("provider transition mismatch")
-                def recheck_observation():
-                    if self.provider.clock()!=now:
-                        raise ActivationRejected("fixture observation changed during SDK operation; HOLD")
-                outcome=self._perform(request,session,admission_raw,before_control=recheck_observation)
-                recheck_observation()
+            outcome=self._dispatch_admitted(request,session,admission_raw)
             # Only this invocation after confirmed provider commit can record outcome.
             with self._transaction() as db:
                 self._verify(db)
