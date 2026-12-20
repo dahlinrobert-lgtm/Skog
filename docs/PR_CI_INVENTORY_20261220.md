@@ -233,3 +233,8 @@ Identical revision, 38 commands/708 exact reported ordered passes, Linux 1054 ea
 ## CI-GPKG-001: #1984 verified, expanded-scope guarded candidate
 
 Five hosted ZIP SHA/CRC + independent replay; 970 exact reported passes across two full/sparse pairs and same runtime/dependencies. Mean checkout 32.328→3.867s (-88.0%), mean job log span 183.307→128.728s (-29.8%), 972799367→80661820 materialized bytes. #1985 expanded scope to 983 reported passes; prior proof not same scope. Guarded ordinary candidate preserves all original five command steps, explicit full/sparse manual route and versioned sparse default, revision/materialization/fixture gate; same PR triggers all four expanded benchmark cohorts to requalify before merge. 9/9 local regressions and historical replay/YAML invariants PASS. [Evidence](GPKG_CHECKOUT_BENCHMARK_20261220.md). After ordinary main verification/retirement assess sharding, then requested merge-conflict analysis.
+
+
+## CI-GPKG-001: #1988 expanded hosted proof and ordinary sparse PR
+
+Four cohorts + compare green, 5 ZIP SHA/CRC and independent exact replay; ordinary PR sparse and guard green, actual 983 identities equal to all experiment reports. Mean checkout 28.315→3.650s (-87.1%), mean job log span 185.549→146.075s (-21.3%); timing variable. Main manual full/sparse same-SHA ordinary proof remains before retirement. Read-only profile of 77-module main command 137.401s, advisory balancing 2/4 groups ~68.7/34.35s (not measured). [Evidence](GPKG_CHECKOUT_BENCHMARK_20261220.md). After checkout closure stage separate sharding parity experiment, then PR conflict root-cause analysis.
