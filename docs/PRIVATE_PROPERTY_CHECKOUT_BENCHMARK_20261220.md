@@ -84,3 +84,68 @@ workflow promotion with explicit full fallback and unchanged tests,
 then confirm hosted PR and main/ordinary dispatch as applicable before
 retiring automatic experiment. If parity or timing fails, investigate
 without weakening tests. Remaining ranked candidates in PR_CI_INVENTORY.
+
+## Hosted qualification verified – #1961
+
+[#1961](https://github.com/dahlinrobert-lgtm/Skog/pull/1961) merged
+`27834ac800d1be3f46ad943674cb704c7c94ff7c`; [benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50633552077)
+all four cohorts and compare success on PR merge revision
+`3f18bdf5cc3fe5a6be87113969ca9bfbf2c2e2cc`.
+[PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50633551998)
+and [PR Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50633552003)
+success; [post-merge UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50633875766)
+success; [post-merge Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50633875809)
+was in progress at review. All five ZIP SHA-256 matched artifact metadata,
+CRC passed, original comparator exact summary replay with verified Git
+blobs. Same runtime Python3.12.16, ubuntu26 image 20261214.36.1. Full
+2979 tracked/materialized files, 972173669 bytes; sparse 1874 materialized,
+80018863 bytes and zero of 1105 tracked data files. Both commands,
+18+35 reported pass occurrences in every cohort, exact ordered identities
+and outcomes, real missing-module negative controls. Reported parity
+does not establish unseen subtest/individual assertion identities.
+
+| Trial | Full checkout s | Sparse checkout s | Full job log span s | Sparse job log span s |
+|---|---:|---:|---:|---:|
+| 1 | 29.486850745 | 3.681947506 | 33.021 | 11.186 |
+| 2 | 37.161304422 | 3.847195011 | 43.306 | 7.297 |
+
+Mean checkout 33.324078s → 3.764571s (-88.7%); mean job log span
+38.1635s → 9.2415s (-75.8%). Log span excludes initial queue; no network
+transfer, billing or future PR-time guarantee. Test command totals
+0.791→1.990s, 1.221→0.753s. Savings from checkout rather than test removal.
+Main advanced to `0c72e1ee0d43d44438af43a8c701573be55edc78` during preparation (unrelated Sentinel
+workflow/test/docs changes). Required main docs reread and candidate
+source/workflow/test blobs unchanged; 15 earlier reconstructed dependency
+blobs unchanged at #1961 merge.
+
+## Permanent candidate (not yet hosted verified)
+
+Preserve name, job ID, Ubuntu, timeout, Python3.12 setup, both original
+test steps, original paths and manual dispatch. Add only exact guard
+script and its regression test path dependencies. Explicit job-level
+`PROPERTY_CHECKOUT_MODE: sparse`; full rollback is reviewed change of
+literal to `full`, no automatic fallback or duplicate test job. Validation
+rejects invalid mode, selected exact checkout with persist-credentials
+false as qualified, same non-cone /* !/data/ patterns; after setup run
+existing shared checkout guard against exact GITHUB_SHA and actual
+tracked materialization before original commands. No HTTP option added.
+No data, authorization, security tests, branch protection changes.
+Original property workflow has no push trigger: after owner merge, verify
+main configuration and ordinary workflow via next eligible PR or manual
+dispatch (not automatic main push). Full ordinary fallback not hosted yet.
+
+Benchmark comparator recognizes exact original, promoted sparse and
+explicit full YAML digests; checks original command list and counts,
+binds reports to actual digest, rejects mixed/historical reports for
+current candidate. Historical original comparator replay remains exact
+with new code when old YAML supplied. Six local property regressions
+PASS; YAML invariants PASS. Disposable Git fixture with actual full and
+sparse checkout (20 tracked, 19 sparse) executed exact production guard
+and both original commands, all 53 ordered reported outcomes each equal
+hosted benchmark; fixture is not actual full repository or measured
+checkout performance. Existing shared guard tests previously established
+unknown mode/wrong SHA/missing non-data file rejection. Next: ordinary
+property PR check (triggered by modified workflow), UI/Snapshot and
+four experimental cohorts + compare green. Inspect guard and test
+identities; verify five original artifacts/replay and main before
+retiring automatic experiment. Do not merge on a failure.

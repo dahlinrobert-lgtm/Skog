@@ -13,6 +13,8 @@ from scripts import ci_customer_ui_checkout as shared
 
 WORKFLOW = ".github/workflows/private-property-synthetic-transport.yml"
 WORKFLOW_SHA256 = "c0c51b6df59842f616a5417f1d98e0f150784d4a7840d74f79c1cf8c092292fa"
+PROMOTED_WORKFLOW_SHA256 = "854fc44367e48884529dbeb37a5f2e93df9e7fb5ec947dd15299953fcfffa87d"
+FALLBACK_WORKFLOW_SHA256 = "562ceff5f148e90b1b34dd84b481f9b3bef33919f4bff866dcc87c6f817de5cd"
 COMMANDS = (
     "python -m unittest discover -s tests -p 'test_private_property_synthetic_transport.py' -v",
     "python -m unittest discover -s tests -p 'test_private_property_transport_store_integration.py' -v",
@@ -20,10 +22,16 @@ COMMANDS = (
 EXPECTED_COUNTS = (18, 35)
 
 
-def commands(root):
-    raw = (root / WORKFLOW).read_bytes()
-    if hashlib.sha256(raw).hexdigest() != WORKFLOW_SHA256:
+def workflow_digest(root):
+    digest = hashlib.sha256((root / WORKFLOW).read_bytes()).hexdigest()
+    if digest not in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
         raise ValueError("ordinary workflow changed; review and rebind experiment")
+    return digest
+
+
+def commands(root):
+    workflow_digest(root)
+    raw = (root / WORKFLOW).read_bytes()
     if tuple(re.findall(r"^      - run: (.+)$", raw.decode("utf-8"), re.M)) != COMMANDS:
         raise ValueError("unexpected ordinary test sequence")
     return list(COMMANDS)
@@ -66,7 +74,7 @@ def run(root, mode, revision, trial, checkout_seconds):
     if shared.verify_checkout(root, mode, revision) != tracked:
         raise ValueError("checkout changed during tests")
     return {
-        "mode": mode, "revision": revision, "workflow_sha256": WORKFLOW_SHA256,
+        "mode": mode, "revision": revision, "workflow_sha256": workflow_digest(root),
         "trial": trial, "checkout_seconds": checkout_seconds,
         "runtime": {"python": platform.python_version(), "system": platform.system(),
                     "machine": platform.machine(), "image_os": os.environ.get("ImageOS", ""),
@@ -80,7 +88,7 @@ def compare(reports, root, revision):
     for report in reports.values():
         if tuple(len(step["results"]) for step in report["steps"]) != EXPECTED_COUNTS:
             raise ValueError("unexpected reported test count")
-    return shared.compare_trials(reports, expected, revision, WORKFLOW_SHA256)
+    return shared.compare_trials(reports, expected, revision, workflow_digest(root))
 
 
 def read_reports(root):
