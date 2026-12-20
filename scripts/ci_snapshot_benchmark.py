@@ -28,10 +28,22 @@ def inventory(suite):
     modules = defaultdict(list)
     for test in leaves(suite):
         modules[type(test).__module__].append(test.id())
-    ids = [ident for group in modules.values() for ident in group]
-    if not ids or len(ids) != len(set(ids)):
-        raise ValueError("empty or duplicate discovered test identities")
+    validate_inventory(modules)
     return dict(modules)
+
+
+def validate_inventory(modules):
+    """Preserve every occurrence, but never split one identity across modules."""
+    owners = {}
+    counts = Counter()
+    for module, ids in modules.items():
+        for ident in ids:
+            if owners.setdefault(ident, module) != module:
+                raise ValueError("test identity belongs to multiple modules")
+            counts[ident] += 1
+    if not counts:
+        raise ValueError("empty discovered test inventory")
+    return counts
 
 
 def partition(modules, weights, count):
@@ -66,15 +78,22 @@ class RecordingResult(unittest.TextTestResult):
         self.events = []
         self.module_seconds = defaultdict(float)
         self.started_at = {}
+        self.occurrences = Counter()
+        self.active = None
 
     def record(self, kind, test, extra=""):
         ident = test.id()
         if isinstance(test, unittest.case._SubTest):
             ident = "subtest-sha256:" + hashlib.sha256(ident.encode()).hexdigest()
-        self.events.append([kind, ident, extra])
+        parent = test.test_case if isinstance(test, unittest.case._SubTest) else test
+        # A fixture-level result has no started test; retain a separate zero ordinal.
+        ordinal = self.occurrences[parent.id()] if parent is self.active else 0
+        self.events.append([kind, ident, extra, ordinal])
 
     def startTest(self, test):
         super().startTest(test)
+        self.active = test
+        self.occurrences[test.id()] += 1
         self.record("start", test)
         self.started_at[test.id()] = time.monotonic()
 
@@ -82,6 +101,7 @@ class RecordingResult(unittest.TextTestResult):
         self.module_seconds[type(test).__module__] += (
             time.monotonic() - self.started_at.pop(test.id()))
         super().stopTest(test)
+        self.active = None
 
     def addSuccess(self, test):
         super().addSuccess(test)
@@ -179,14 +199,19 @@ def compare(baseline, reports):
             or not baseline["successful"]):
         raise ValueError("missing successful baseline")
     modules = baseline["inventory"]
-    expected = Counter(ident for ids in modules.values() for ident in ids)
-    if not expected or any(n != 1 for n in expected.values()):
-        raise ValueError("invalid baseline inventory")
+    expected = validate_inventory(modules)
     if Counter(baseline["selected"]) != expected:
         raise ValueError("baseline selection mismatch")
     expected_events = Counter(tuple(event) for event in baseline["events"])
-    if sum(n for event, n in expected_events.items() if event[0] == "start") != baseline["tests_run"]:
-        raise ValueError("baseline start count mismatch")
+    starts = Counter((event[1], event[3]) for event in baseline["events"]
+                     if event[0] == "start")
+    allowed_starts = Counter((ident, ordinal) for ident, count in expected.items()
+                             for ordinal in range(1, count + 1))
+    if (sum(starts.values()) != baseline["tests_run"]
+            or starts - allowed_starts
+            or any((ident, ordinal - 1) not in starts
+                   for ident, ordinal in starts if ordinal > 1)):
+        raise ValueError("baseline start count or occurrence mismatch")
     summaries = []
     for count in (2, 4):
         cohort = [r for r in reports if r["count"] == count]
@@ -218,7 +243,9 @@ def compare(baseline, reports):
         })
     if len(reports) != 6:
         raise ValueError("unexpected report count")
-    return {"revision": baseline["revision"], "discovered": len(expected),
+    return {"revision": baseline["revision"], "discovered": sum(expected.values()),
+            "unique_test_ids": len(expected),
+            "repeated_occurrences": sum(expected.values()) - len(expected),
             "tests_run": baseline["tests_run"], "outcomes_equal": True,
             "baseline_runner_seconds": baseline["runner_seconds"],
             "baseline_elapsed_seconds": baseline["elapsed_seconds"],

@@ -11,8 +11,8 @@ class BenchmarkTests(unittest.TestCase):
     def setUp(self):
         self.modules = {f"test_m{i}": [f"test_m{i}.C.test_a"] for i in range(5)}
         self.weights = dict(zip(self.modules, (5, 4, 3, 2, 1)))
-        self.events = [["start", ids[0], ""] for ids in self.modules.values()]
-        self.events += [["success", ids[0], ""] for ids in self.modules.values()]
+        self.events = [["start", ids[0], "", 1] for ids in self.modules.values()]
+        self.events += [["success", ids[0], "", 1] for ids in self.modules.values()]
         self.baseline = {
             "count": 1, "index": 0, "inventory": self.modules,
             "module_seconds": self.weights, "successful": True,
@@ -70,10 +70,53 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             benchmark.compare(self.baseline, reports)
 
-    def test_duplicate_identity_rejected(self):
-        test = BenchmarkTests("test_compare_success")
+    def test_repeated_discovery_preserves_occurrences(self):
+        first = BenchmarkTests("test_compare_success")
+        second = BenchmarkTests("test_compare_success")
+        suite = unittest.TestSuite([unittest.TestSuite([first]),
+                                    unittest.TestSuite([second])])
+        modules = benchmark.inventory(suite)
+        self.assertEqual(list(modules.values()), [[first.id(), first.id()]])
+        result = unittest.TextTestRunner(
+            stream=io.StringIO(), resultclass=benchmark.RecordingResult).run(suite)
+        self.assertTrue(result.wasSuccessful())
+        self.assertEqual(result.testsRun, 2)
+        self.assertEqual([e[3] for e in result.events if e[0] == "start"], [1, 2])
+        self.assertEqual([e[3] for e in result.events if e[0] == "success"], [1, 2])
+
+    def test_cross_module_identity_rejected(self):
         with self.assertRaises(ValueError):
-            benchmark.inventory(unittest.TestSuite([test, test]))
+            benchmark.validate_inventory({"one": ["same"], "two": ["same"]})
+
+    def test_repeated_outcomes_counted_and_occurrence_mismatch_blocks(self):
+        baseline = copy.deepcopy(self.baseline)
+        ident = baseline["selected"][0]
+        module = next(m for m, ids in baseline["inventory"].items() if ident in ids)
+        baseline["inventory"][module].append(ident)
+        baseline["selected"].append(ident)
+        baseline["events"].extend([["start", ident, "", 2], ["success", ident, "", 2]])
+        baseline["tests_run"] += 1
+        reports = copy.deepcopy(self.reports)
+        for report in reports:
+            report["inventory"] = baseline["inventory"]
+            if ident in report["selected"]:
+                report["selected"].append(ident)
+                report["events"].extend([["start", ident, "", 2], ["success", ident, "", 2]])
+                report["tests_run"] += 1
+        summary = benchmark.compare(baseline, reports)
+        self.assertEqual(summary["discovered"], 6)
+        self.assertEqual(summary["unique_test_ids"], 5)
+        self.assertEqual(summary["repeated_occurrences"], 1)
+        broken = copy.deepcopy(reports)
+        shard = next(r for r in broken if ident in r["selected"])
+        shard["events"][-1][3] = 1
+        with self.assertRaises(ValueError):
+            benchmark.compare(baseline, broken)
+        broken = copy.deepcopy(reports)
+        shard = next(r for r in broken if ident in r["selected"])
+        shard["selected"].remove(ident)
+        with self.assertRaises(ValueError):
+            benchmark.compare(baseline, broken)
 
     def test_custom_suite_rejected(self):
         class Custom(unittest.TestSuite):

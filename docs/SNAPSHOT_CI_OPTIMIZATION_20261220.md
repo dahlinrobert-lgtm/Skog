@@ -31,13 +31,14 @@ baseline for a changed test inventory.
   optimized job arrangement.
 - Same Python version, dependency command and unittest discovery as current gate.
   Whole modules remain together (module/class fixtures and discovery ordering
-  within each shard). Exact discovered test identity census; duplicate or
-  unsupported suite/discovery errors fail closed. Deterministic greedy balancing
+  within each shard). Exact discovered test occurrence census; repetitions of the same identity within
+  its defining module are retained (see correction below). Cross-module
+  identity collisions or unsupported suite/discovery errors fail closed. Deterministic greedy balancing
   based on per-test measured duration summed by module; import/module/class setup
   overhead is not fully included in weights. Every shard independently discovers
   the full inventory before selecting assigned modules. No timeout shortening.
 - Comparison requires the exact same revision, Python version and pip-freeze
-  fingerprint, complete expected shard sets, exact assignments, total start count
+  fingerprint, complete expected shard sets, exact assignments, total start count, per-identity occurrence ordinals
   and multiset of outcomes (including existing skip, expected failure, subtest
   events, class/module fixture skips, and skips' reason hashes). Failed/cancelled/
   missing shards cannot approve parity. Short-lived artifacts contain test
@@ -62,6 +63,32 @@ comparison PASS; expected failures, skips and subtests included. Python compile
 and YAML parse PASS. Full repo suite not run locally; Git HTTPS certificate
 validation blocked the local clone, no TLS bypass attempted. GitHub connector
 was used for source and evidence. Hosted experimental and legacy CI pending.
+
+## Hosted failure and correction – PR #1943
+
+[Original benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50615829141):
+baseline job 156182289422 failed before executing tests with
+`ValueError: empty or duplicate discovered test identities`. Shards skipped;
+comparison job 156182578010 failed closed at its prerequisite gate as designed.
+[Ordinary Snapshot job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50615829035/job/156182289305)
+succeeded: 4380 tests in 164.510s, OK (skipped=2). Verbose output shows twelve
+`tests.test_private_property_versioned_index.VersionedIndexTests` methods
+nine times each (96 additional appearances versus one occurrence each);
+existing imports of that TestCase expose it to unittest discovery.
+No repeated test may be deduplicated.
+
+Correction: preserve ordered occurrence lists, exact assignment multisets and
+per-identity occurrence ordinals for start and outcome events; class-fixture
+events without a started test retain ordinal zero. Keep all occurrences of an
+identity within one defining module/shard; reject ambiguous cross-module
+identities, missing/excess occurrences and changed outcomes. Report discovered
+occurrence count, unique IDs and repeated occurrences separately. No production
+or legacy workflow change. Regression: 11/11 local tests, including repeated
+identity, cross-module collision, lost occurrence and changed ordinal.
+Separate synthetic CLI with repeated imported TestCase: 28 discovered
+occurrences, 13 unique IDs, 15 repeats, 23 starts (class fixture skips);
+exact serial/2/4 outcome parity PASS. Python compile PASS. New hosted
+comparison pending. Main's concurrent handover additions preserved by merge.
 
 ## Remaining stages
 
