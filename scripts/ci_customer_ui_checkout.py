@@ -1,0 +1,195 @@
+"""Experimental, fail-closed comparison of reported UI test outcomes."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import subprocess
+import time
+
+WORKFLOW = ".github/workflows/skogskoll-customer-ui-tests.yml"
+WORKFLOW_SHA256 = "ea52e2d1d09e251e117a339c147a21c350ca670a5c195c7b345fa7b283189b2e"
+
+
+def commands(root):
+    raw = (root / WORKFLOW).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != WORKFLOW_SHA256:
+        raise ValueError("ordinary workflow changed; review and rebind experiment")
+    result = re.findall(r"^        run: (.+)$", raw.decode("utf-8"), re.M)
+    if len(result) != 24 or not all(
+        c.startswith(("node --test ", "python3 -B ", "env -u SKOGSSIKT_TEST_SKIP_GPG_AGENT python3 -B "))
+        for c in result
+    ):
+        raise ValueError("unexpected ordinary test command contract")
+    return result
+
+
+def parse_node(output):
+    lines = output.splitlines()
+    results = []
+    summaries = {}
+    for line in lines:
+        if re.match(r"^\s*(?:not )?ok \d+\b", line):
+            m = re.fullmatch(r"ok (\d+) - (.+)", line)
+            if not m or int(m[1]) != len(results) + 1 or re.search(r" # (?:SKIP|TODO)\b", m[2], re.I):
+                raise ValueError("unexpected TAP event")
+            results.append([m[2], "pass"])
+        m = re.fullmatch(r"# (tests|pass|fail|cancelled|skipped|todo) (\d+)", line)
+        if m:
+            if m[1] in summaries:
+                raise ValueError("repeated TAP summary")
+            summaries[m[1]] = int(m[2])
+    if not results or summaries != dict(tests=len(results), **{"pass":len(results), "fail":0,
+            "cancelled":0, "skipped":0, "todo":0}):
+        raise ValueError("incomplete or unsuccessful TAP report")
+    return results
+
+
+def parse_python(output):
+    lines = output.splitlines()
+    results = []
+    for line in lines:
+        if re.match(r"^(?:test\w*|setUpClass|tearDownClass|setUpModule|tearDownModule)\b.* \.\.\. ", line):
+            m = re.fullmatch(r"(test\w* \([^\r\n]+\)) \.\.\. ok", line)
+            if not m:
+                raise ValueError("unexpected unittest event")
+            results.append([m[1], "pass"])
+    counts = [int(m[1]) for line in lines if (m := re.fullmatch(r"Ran (\d+) tests? in [0-9.]+s", line))]
+    terminal = [line for line in lines if re.match(r"^(?:OK|FAILED)(?:\b|$)", line)]
+    if not results or counts != [len(results)] or terminal != ["OK"]:
+        raise ValueError("incomplete or unsuccessful unittest report")
+    return results
+
+
+def execute(command, root):
+    proc = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", command],
+                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, timeout=180, check=False)
+    print(proc.stdout, flush=True)
+    if proc.returncode:
+        raise ValueError(f"test command returned {proc.returncode}: {command}")
+    return (parse_node if command.startswith("node ") else parse_python)(proc.stdout)
+
+
+def census(root, mode):
+    paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split("\0")
+    paths = [p for p in paths if p]
+    counts = {"tracked": len(paths), "materialized": 0, "bytes": 0, "data_tracked": 0, "data_materialized": 0}
+    for path in paths:
+        in_data = path.startswith("data/")
+        if in_data:
+            counts["data_tracked"] += 1
+        exists = (root / path).is_file()
+        if exists != (mode == "full" or not in_data):
+            raise ValueError(f"unexpected checkout materialization: {path}")
+        if exists:
+            counts["materialized"] += 1
+            counts["bytes"] += (root / path).stat().st_size
+            counts["data_materialized"] += int(in_data)
+    if not counts["data_tracked"]:
+        raise ValueError("missing data inventory")
+    return counts
+
+
+def negative_control(root):
+    fixture = root / "docs/skogskoll/index.html"
+    raw = fixture.read_bytes()
+    if not raw:
+        raise ValueError("empty fixture")
+    # Temporarily omit one real fixture on the ephemeral runner. Never change git.
+    displaced = fixture.with_name("index.html.ci-negative")
+    if displaced.exists():
+        raise ValueError("negative-control destination already exists")
+    fixture.rename(displaced)
+    try:
+        proc = subprocess.run(["node", "--test", "skogskoll/tests/customer-ui.test.mjs"],
+                              cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, timeout=60, check=False)
+        if proc.returncode == 0 or "ENOENT" not in proc.stdout or "docs/skogskoll/index.html" not in proc.stdout:
+            raise ValueError("missing actual fixture did not fail as expected")
+    finally:
+        displaced.rename(fixture)
+    if fixture.read_bytes() != raw:
+        raise ValueError("fixture restoration mismatch")
+    return True
+
+
+def run(root, mode, revision):
+    actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    if actual != revision:
+        raise ValueError("wrong checkout revision")
+    tracked = census(root, mode)
+    steps = []
+    for command in commands(root):
+        start = time.monotonic()
+        results = execute(command, root)
+        steps.append({"command": command, "results": results, "seconds": time.monotonic() - start})
+    proof = negative_control(root)
+    if census(root, mode) != tracked:
+        raise ValueError("tracked checkout changed during tests")
+    return {"mode": mode, "revision": revision, "workflow_sha256": WORKFLOW_SHA256,
+            "runtime": {"node": subprocess.check_output(["node", "--version"], text=True).strip(),
+                        "python": platform.python_version(), "system": platform.system(),
+                        "machine": platform.machine(), "image_os": os.environ.get("ImageOS", ""),
+                        "image_version": os.environ.get("ImageVersion", "")},
+            "checkout": tracked, "steps": steps, "negative_control": proof}
+
+
+def compare(full, sparse, expected, revision):
+    for report, mode in ((full, "full"), (sparse, "sparse")):
+        if (report.get("mode") != mode or report.get("revision") != revision or
+                report.get("workflow_sha256") != WORKFLOW_SHA256 or report.get("negative_control") is not True):
+            raise ValueError("invalid experiment provenance")
+        steps = report["steps"]
+        if [step["command"] for step in steps] != expected:
+            raise ValueError("incorrect test command sequence")
+        for step in steps:
+            if not step["results"] or any(
+                type(event) is not list or len(event) != 2 or not isinstance(event[0], str)
+                or not event[0] or event[1] != "pass" for event in step["results"]
+            ):
+                raise ValueError("invalid outcome evidence")
+    if full["runtime"] != sparse["runtime"]:
+        raise ValueError("runtime mismatch")
+    a, b = full["checkout"], sparse["checkout"]
+    if (a["tracked"] != b["tracked"] or a["data_tracked"] != b["data_tracked"] or
+            a["data_tracked"] <= 0 or a["materialized"] != a["tracked"] or
+            a["data_materialized"] != a["data_tracked"] or b["data_materialized"] != 0 or
+            b["materialized"] != b["tracked"] - b["data_tracked"] or not 0 < b["bytes"] < a["bytes"]):
+        raise ValueError("checkout census mismatch")
+    if [x["results"] for x in full["steps"]] != [x["results"] for x in sparse["steps"]]:
+        raise ValueError("reported test identity/outcome parity failed")
+    return {"revision": revision, "commands": len(expected),
+            "reported_passes": sum(len(x["results"]) for x in full["steps"]),
+            "full": a, "sparse": b, "negative_control": True, "reported_parity": True,
+            "full_test_seconds": sum(x["seconds"] for x in full["steps"]),
+            "sparse_test_seconds": sum(x["seconds"] for x in sparse["steps"])}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--revision", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    sub = parser.add_subparsers(dest="action", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--mode", choices=("full", "sparse"), required=True)
+    c = sub.add_parser("compare")
+    c.add_argument("--full", type=Path, required=True)
+    c.add_argument("--sparse", type=Path, required=True)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    if args.action == "run":
+        result = run(root, args.mode, args.revision)
+    else:
+        result = compare(json.loads(args.full.read_text()), json.loads(args.sparse.read_text()),
+                         commands(root), args.revision)
+    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    if args.action == "compare":
+        print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
