@@ -417,6 +417,58 @@ class DocumentaryGateTests(unittest.TestCase):
                     self.assertEqual(receipt["synthetic_negative_cases"], 7)
                     self.assertEqual(receipt["synthetic_path_rejections"], 7)
 
+    def exercise_windows_owner_preflight_supervisor(self):
+        import json
+        import os
+        root = pathlib.Path(__file__).resolve().parents[1]
+        script = root / "scripts/sentinel_reference_laser_windows_owner_preflight_supervisor.ps1"
+        source = script.read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(),
+                         "43605b12b5e49beb629ec487dd32845ec3ac5455b62064ac7c2931d2d8c78647")
+        for forbidden in (b"Get-AuthenticodeSignature", b"CertOpenStore", b"Invoke-WebRequest",
+                          b"Test-NetConnection", b"Set-NetAdapter", b"Disable-NetAdapter",
+                          b"-ExecutionPolicy"):
+            self.assertNotIn(forbidden, source)
+        # Hosted CI must not perform an actual owner or network census.
+        if sys.platform != "win32":
+            return
+        powershell = (pathlib.Path(os.environ["SystemRoot"]) /
+                      "System32/WindowsPowerShell/v1.0/powershell.exe")
+        cases = [
+            (["-Mode", "Plan"], 0, "supervisor_plan_only"),
+            (["-Mode", "Fixture"], 0, "synthetic_supervisor_complete"),
+            (["-Mode", "Owner", "-PythonRoot", r"C:\fixture"], 2,
+             "owner_preflight_not_authorized"),
+            (["-Mode", "Owner", "-ConfirmApprovedOneShot"], 2,
+             "owner_preflight_not_authorized"),
+        ]
+        for args, code, reason in cases:
+            with self.subTest(supervisor=reason, args=args):
+                result = subprocess.run(
+                    [str(powershell), "-NoLogo", "-NoProfile", "-NonInteractive",
+                     "-File", str(script), *args],
+                    capture_output=True, timeout=40, encoding="utf-8")
+                self.assertEqual(result.returncode, code, result.stderr)
+                receipt = json.loads(result.stdout)
+                self.assertEqual(receipt["reason"], reason)
+                self.assertEqual(receipt["decision"], "HOLD")
+                self.assertNotIn("private_file_report", receipt)
+                for key in ("preflight_dispatched", "pre_network_census_passed",
+                            "post_network_census_passed", "owner_report_accepted",
+                            "actual_network_isolation_verified", "actual_runtime_provenance_verified",
+                            "certificate_store_accessed", "native_binding_authorized",
+                            "census_authorized", "listing_authorized", "download_authorized",
+                            "network_configuration_changed"):
+                    self.assertIs(receipt[key], False)
+                self.assertEqual(receipt["explicit_network_probes"], 0)
+                if reason == "supervisor_plan_only":
+                    self.assertEqual(receipt["child_deadline_ms"], 20000)
+                    self.assertEqual(receipt["network_census_deadline_ms"], 10000)
+                if reason == "synthetic_supervisor_complete":
+                    self.assertIs(receipt["child_pin_verified"], True)
+                    self.assertIs(receipt["synthetic_timeout_cleanup"], True)
+                    self.assertEqual(receipt["synthetic_receipt_rejections"], 4)
+
     def exercise_windows_wire_external_deadline(self):
         import multiprocessing as mp
         import time
@@ -485,6 +537,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_windows_wire()
         self.exercise_windows_native_abi()
         self.exercise_windows_owner_preflight()
+        self.exercise_windows_owner_preflight_supervisor()
         self.exercise_windows_wire_external_deadline()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):
