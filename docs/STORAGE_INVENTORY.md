@@ -1,3 +1,11 @@
+## 2026-12-20 – Integrerad generation/key CAS med dubbla retained vittnen och direktbarnsdeadline
+
+[#1935](https://github.com/dahlinrobert-lgtm/Skog/pull/1935) mergad; [GeoPackage PR CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50613194934) job 156174000054: 741/741 + 10/10 arkivtopologi, [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50613194938) och [Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50613194937) success. Ny regression 456/456 lokalt (18 nya, 438 tidigare); Python compile och YAML-parse OK; ny hosted CI återstår.
+
+Fyra separata lokala SQLite-fixturefiler: provider/eventvittne och supervisorjournal/vittne. Exakta historieprefix binds vid admission och outcome; återställning av providerparet med kvarvarande supervisorutfall nekas. Ej fysiskt oberoende eller skydd mot samordnad återställning av samtliga stores. Ingen förändring av Azure-lagring eller retention. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
+Nästa steg efter grön CI: offline konkret mappning av CAS, append/retention, separat rollback-domän och rollseparation till faktiska Azure-kapabiliteter; registrera öppna garantier och blockerande skillnader innan avgränsad ägargodkänd molnpilot. Ingen Azure/credentials/nätverkskörning/fastighetsdata/produktion/schemaändring eller delete authority här; ingen automatisk frigivning eller retry.
+
 ## 2026-12-20 – Fastighetsrotation: separat retained provider high-water (syntetisk fixture)
 
 Ny explicit lokal SQLite provider/witness-pair (max 256 signerade provider events/2048 B frame, exakt digestprefix i separat HeadAnchor), DELETE/FULL och witness-ahead commit. 438/438 lokalt (26 nya); inget permanent lagringsingrepp, Azure, credentials, data, schedule eller delete. Enskild restore/fork nekas; coordinated rollback båda lokala stores utanför modellen, test utan dispatch. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
