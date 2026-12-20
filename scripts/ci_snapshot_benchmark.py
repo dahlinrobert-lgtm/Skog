@@ -61,6 +61,34 @@ def partition(modules, weights, count):
     return bins
 
 
+def profile_weights(modules, profile):
+    """Estimate timing only; current discovery remains the complete inventory."""
+    if (type(profile) is not dict or set(profile) != {
+            "schema", "source_revision", "modules"}
+            or type(profile["schema"]) is not int or profile["schema"] != 1
+            or not isinstance(profile["source_revision"], str)
+            or len(profile["source_revision"]) != 40
+            or any(c not in "0123456789abcdef" for c in profile["source_revision"])):
+        raise ValueError("invalid historical timing profile")
+    history = profile["modules"]
+    if not isinstance(history, dict) or not history:
+        raise ValueError("empty historical timing profile")
+    for module, entry in history.items():
+        if (not isinstance(module, str) or not module
+                or type(entry) is not list or len(entry) != 2
+                or any(type(v) is not int or not 1 <= v <= 10**9 for v in entry)):
+            raise ValueError("invalid historical timing entry")
+    total_count = sum(entry[0] for entry in history.values())
+    total_ms = sum(entry[1] for entry in history.values())
+    weights = {}
+    for module, ids in modules.items():
+        count, milliseconds = history.get(module, (total_count, total_ms))
+        weights[module] = max(1, (milliseconds * len(ids) + count - 1) // count)
+    fingerprint = hashlib.sha256(json.dumps(
+        profile, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    return weights, fingerprint
+
+
 def select(suite, modules):
     result = unittest.TestSuite()
     for item in suite:
@@ -187,21 +215,30 @@ def run(args):
         raise ValueError("unittest discovery failed")
     modules = inventory(suite)
     env = environment()
+    weights, fingerprint = (profile_weights(modules, load(args.profile))
+                            if args.profile else (None, None))
+    if args.baseline and args.profile:
+        raise ValueError("baseline and historical profile are mutually exclusive")
     if args.count == 1:
         if args.index != 0 or args.baseline:
             raise ValueError("invalid baseline arguments")
         selected = suite
         chosen = set(modules)
     else:
-        baseline = load(args.baseline)
-        if (not baseline["successful"] or baseline["count"] != 1
-                or baseline["revision"] != args.revision
-                or baseline["environment"] != env
-                or baseline["inventory"] != modules):
-            raise ValueError("baseline identity, environment or discovery mismatch")
+        if weights is None:
+            if not args.baseline:
+                raise ValueError("missing baseline or historical profile")
+            baseline = load(args.baseline)
+            if (not baseline["successful"] or baseline["count"] != 1
+                    or baseline["revision"] != args.revision
+                    or baseline["environment"] != env
+                    or baseline["inventory"] != modules
+                    or "profile_sha256" in baseline):
+                raise ValueError("baseline identity, environment or discovery mismatch")
+            weights = baseline["module_seconds"]
         if not 0 <= args.index < args.count:
             raise ValueError("invalid shard index")
-        chosen = partition(modules, baseline["module_seconds"], args.count)[args.index]
+        chosen = partition(modules, weights, args.count)[args.index]
         selected = select(suite, chosen)
     expected_ids = [ident for m in sorted(chosen) for ident in modules[m]]
     selected_cases = [(test, test.id()) for test in leaves(selected)]
@@ -225,16 +262,27 @@ def run(args):
         "runner_seconds": runner_seconds,
         "elapsed_seconds": time.monotonic() - started,
     }
+    if fingerprint is not None:
+        report["profile_sha256"] = fingerprint
     write(args.output, report)
     return 0 if report["successful"] else 1
 
 
-def compare(baseline, reports):
+def compare(baseline, reports, profile=None):
     if (baseline["count"] != 1 or baseline["index"] != 0
             or not baseline["successful"]):
         raise ValueError("missing successful baseline")
     modules = baseline["inventory"]
     expected = validate_inventory(modules)
+    if profile is not None:
+        weights, fingerprint = profile_weights(modules, profile)
+        if any(report.get("profile_sha256") != fingerprint
+               for report in [baseline, *reports]):
+            raise ValueError("historical timing profile fingerprint mismatch")
+    else:
+        if any("profile_sha256" in report for report in [baseline, *reports]):
+            raise ValueError("historical timing profile required")
+        weights = baseline["module_seconds"]
     if Counter(baseline["selected"]) != expected:
         raise ValueError("baseline selection mismatch")
     expected_events = Counter(tuple(event) for event in baseline["events"])
@@ -252,7 +300,7 @@ def compare(baseline, reports):
         cohort = [r for r in reports if r["count"] == count]
         if sorted(r["index"] for r in cohort) != list(range(count)):
             raise ValueError("missing or duplicate shard")
-        plan = partition(modules, baseline["module_seconds"], count)
+        plan = partition(modules, weights, count)
         selected = Counter()
         events = Counter()
         tests_run = 0
@@ -278,13 +326,17 @@ def compare(baseline, reports):
         })
     if len(reports) != 6:
         raise ValueError("unexpected report count")
-    return {"revision": baseline["revision"], "discovered": sum(expected.values()),
+    summary = {"revision": baseline["revision"], "discovered": sum(expected.values()),
             "unique_test_ids": len(expected),
             "repeated_occurrences": sum(expected.values()) - len(expected),
             "tests_run": baseline["tests_run"], "outcomes_equal": True,
             "baseline_runner_seconds": baseline["runner_seconds"],
             "baseline_elapsed_seconds": baseline["elapsed_seconds"],
             "comparisons": summaries}
+    if profile is not None:
+        summary["profile_sha256"] = fingerprint
+        summary["profile_source_revision"] = profile["source_revision"]
+    return summary
 
 
 def main():
@@ -296,15 +348,18 @@ def main():
     execute.add_argument("--count", type=int, choices=(1, 2, 4), required=True)
     execute.add_argument("--index", type=int, required=True)
     execute.add_argument("--baseline")
+    execute.add_argument("--profile")
     execute.add_argument("--output", required=True)
     check = sub.add_parser("compare")
     check.add_argument("--baseline", required=True)
+    check.add_argument("--profile")
     check.add_argument("--reports", nargs=6, required=True)
     check.add_argument("--output", required=True)
     args = parser.parse_args()
     if args.command == "run":
         return run(args)
-    summary = compare(load(args.baseline), [load(p) for p in args.reports])
+    summary = compare(load(args.baseline), [load(p) for p in args.reports],
+                      load(args.profile) if args.profile else None)
     write(args.output, summary)
     print(json.dumps(summary, indent=2))
     return 0
