@@ -83,3 +83,59 @@ Repeat representative measurements; consider separately reviewed permanent
 change preserving required check name/triggers and conservative fallback.
 Longer-term: potential tighter closure, only with new evidence. Other
 PR candidates remain as ranked in [PR CI inventory](PR_CI_INVENTORY_20261220.md).
+
+## First hosted experiment verified – #1956
+
+#1956 merged at `6be225a2f22f4e69db6d5c9947d4f657c3c74d36`.
+[Benchmark #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50628264462)
+completed successfully on PR merge revision `2567455a90b190719bda6757a5732c6c81eb805b`.
+Both full and sparse cohorts and exact reported comparison passed.
+[Ordinary UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50628264406)
+and [Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50628264414)
+also succeeded on the PR; [main UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50628834394)
+and [main Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50628834402)
+succeeded after merge. All three original ZIPs passed listed SHA-256 and
+ZIP CRC, independent original comparator reproduced exact hosted JSON.
+Both cohorts executed all 24 original commands and reported 573 passing
+test occurrences (including previously locally blocked GPG signature test),
+same reported identities/outcomes, real missing-file negative control.
+Runtime equal: ubuntu26 image 20261214.36.1, x86_64 Linux, Node v22.24.0,
+Python 3.14.4. Full 2973 tracked/materialized files, 972079341 bytes;
+sparse 1868 materialized, 79924535 bytes, zero of 1105 data files.
+Not unreported subtest/individual assertion evidence or proof for future
+revisions.
+
+Measured checkout interval full 50.853813340s (job 156221032079), sparse
+3.706115486s (job 156221031798): -47.147697854s, -92.7%. Job log span
+71.420s vs 21.746s (-69.6%, excludes initial queue), comparison 3.483s.
+Test commands themselves 13.472082213s vs 15.047528438s; improvement is
+checkout, not test omission. Materialized byte reduction 91.78%, not
+network/billed volume. One paired trial; variance, normal PR wait time
+and ordinary workflow promotion still unverified.
+
+## Repeat trial candidate
+
+Temporary experimental matrix extended to two independently scheduled
+full/sparse pairs (four jobs total) on identical PR merge revision.
+Checkout interval recorded in each report with exact trial number in
+addition to existing logs; two pairs and exact cross-trial reported test
+identity/outcome comparison. Require exactly four named artifacts (one
+report.json each), exact runtime across all reports, exact within-mode
+tracked/materialized census, same revision, full command sequence, no
+missing/duplicate/extra trial, positive finite checkout measurements.
+Metric `sparse_faster_in_both` records performance separately, not a way
+to override quality gates. Preserve original comparison for historical
+replay, all 24 commands, original negative control, HTTP/1.1 and checkout
+patterns. No permanent workflow/trigger/data/permission change; experiment
+still narrowly PR triggered and manual only otherwise. Two repeat pairs
+selected to assess variability without adding steady-state runner cost.
+9/9 local regressions PASS, parsed workflow matrix/fail-closed/static
+contract and compile PASS; new code still reproduces first hosted summary
+exactly. Synthetic clone of original reports labelled two trials exercised
+new comparison successfully, not a new independent measurement.
+Await hosted four jobs, comparison plus ordinary UI and Snapshot; verify
+five ZIPs and replay, inspect timings. If benefit reproducible, stage
+separate reviewed permanent rollout with conservative full fallback and
+unmodified named check/triggers/test commands; then verify main and retire
+automatic benchmark trigger. No permanent change until evidence.
+
