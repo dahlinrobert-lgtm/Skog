@@ -161,8 +161,12 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             match_commands = handoff_commands[:4] + [handoff_commands[4].replace(
                 " tests.test_property_snapshot_handoff ",
                 " tests.test_property_snapshot_handoff tests.test_property_snapshot_match ")]
-            self.assertEqual(c.profile(ROOT), (c.ROUTE_MATCH_SHA256, (10, 1, 1037), match_commands))
-            handoff_raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+            self.assertEqual(c.profile(ROOT), (c.ROUTE_NEIGHBOR_SHA256, (10, 1, 1047), match_commands))
+            match_raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+                b'# Snapshot neighbor membership: 82 modules, 1047 main tests (+10).\n', b'')
+            dest.write_bytes(match_raw)
+            self.assertEqual(c.profile(root), (c.ROUTE_MATCH_SHA256, (10, 1, 1037), match_commands))
+            handoff_raw = match_raw.replace(
                 b'# Snapshot match: 82 modules, 1037 main tests (+11).\n', b'').replace(
                 b'      - "scripts/property_snapshot_match.py"\n', b'').replace(
                 b'      - "tests/test_property_snapshot_match.py"\n', b'').replace(

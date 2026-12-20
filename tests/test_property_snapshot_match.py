@@ -177,3 +177,152 @@ class ActualMatcherTests(unittest.TestCase):
         r = f.run()
         self.assertEqual(layer(r, "adjacent")["evidence"]["status_counts"]["multiple_matches_review"], 1)
         self.assertFalse(r["absence_verified"])
+
+
+def neighbor_run(f, reference="fixture-ref-own"):
+    from scripts.property_snapshot_match import match_neighbor_fixture_handoff
+    return match_neighbor_fixture_handoff(
+        expected_reference=reference, generation=f.generation,
+        own_scope=f.scopes["own"], adjacent_scope=f.scopes["adjacent"],
+        earliest=90, latest=110, expected=f.expected, observed=f.observed)
+
+
+def add_neighbor(f, label, geometry):
+    key = ("adjacent", "property")
+    f.docs[key]["records"].append({"id": "fixture-" + label,
+                                   "reference": "fixture-ref-" + label,
+                                   "geometry": geometry})
+    f.pin(key)
+
+
+class NeighborBindingTests(unittest.TestCase):
+    def setUp(self):
+        self.f = Fixture()
+
+    def test_expected_own_reference_is_independent(self):
+        with patch("scripts.property_snapshot_match._match") as matcher, patch(
+                "scripts.property_snapshot_match._classify_neighbors") as classify:
+            result = neighbor_run(self.f, "fixture-wrong")
+        self.assertEqual(result["reason"], "own_reference_unverified")
+        matcher.assert_not_called()
+        classify.assert_not_called()
+
+    def test_own_payload_mutation_blocks_membership_and_matching(self):
+        key = ("own", "property")
+        self.f.observed[key] = replace(self.f.observed[key], payload=b"changed")
+        with patch("scripts.property_snapshot_match._match") as matcher, patch(
+                "scripts.property_snapshot_match._classify_neighbors") as classify:
+            self.assertEqual(neighbor_run(self.f)["status"], "blocked")
+        matcher.assert_not_called()
+        classify.assert_not_called()
+
+    def test_only_shared_boundary_selected_and_review_remains_partial(self):
+        add_neighbor(self.f, "point", polygon(10, 10))
+        add_neighbor(self.f, "overlap", polygon(5, 5))
+        add_neighbor(self.f, "outside", polygon(100))
+        hits = [{"reference": "fixture-ref-adjacent", "relation": "shared_boundary"},
+                {"reference": "fixture-ref-point", "relation": "point_contact"},
+                {"reference": "fixture-ref-overlap", "relation": "overlap_review"}]
+        with patch("scripts.property_snapshot_match._classify_neighbors",
+                   return_value={"status": "complete", "hits": hits}) as classify, patch(
+                "scripts.property_snapshot_match._match", return_value={}) as matcher:
+            result = neighbor_run(self.f)
+        self.assertEqual(classify.call_args.args[1], self.f.docs["own", "property"]["records"])
+        self.assertEqual(classify.call_args.args[2], self.f.docs["adjacent", "property"]["records"])
+        self.assertEqual(result["neighbor_membership"]["relation_counts"]["outside"], 1)
+        self.assertEqual(result["neighbor_membership"]["status"], "review_required")
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(matcher.call_count, 4)
+        for call in matcher.call_args_list[2:]:
+            self.assertEqual([r["reference"] for r in call.args[0]], ["fixture-ref-adjacent"])
+        self.assertFalse(result["coverage_verified"])
+        self.assertFalse(result["absence_verified"])
+
+    def test_missing_adjacent_does_not_suppress_own(self):
+        del self.f.observed["adjacent", "property"]
+        with patch("scripts.property_snapshot_match._classify_neighbors") as classify, patch(
+                "scripts.property_snapshot_match._match", return_value={}) as matcher:
+            result = neighbor_run(self.f)
+        classify.assert_not_called()
+        self.assertEqual(matcher.call_count, 2)
+        self.assertEqual(layer(result)["status"], "fixture_matched")
+        self.assertEqual(layer(result, "adjacent")["presence"], "unknown")
+
+    def test_malformed_classification_not_dispatched(self):
+        for hits in ([{"reference":"fixture-foreign","relation":"shared_boundary"}],
+                     [{"reference":"fixture-ref-adjacent","relation":"foreign"}]):
+            with self.subTest(hits=hits), patch(
+                    "scripts.property_snapshot_match._classify_neighbors",
+                    return_value={"status":"complete","hits":hits}), patch(
+                    "scripts.property_snapshot_match._match", return_value={}) as matcher:
+                result = neighbor_run(self.f)
+                self.assertEqual(result["neighbor_membership"]["status"], "unknown")
+                self.assertEqual(matcher.call_count, 2)
+
+    def test_no_selected_neighbors_never_absence(self):
+        with patch("scripts.property_snapshot_match._classify_neighbors",
+                   return_value={"status":"complete","hits":[]}), patch(
+                "scripts.property_snapshot_match._match", return_value={}) as matcher:
+            result = neighbor_run(self.f)
+        self.assertEqual(matcher.call_count, 2)
+        self.assertEqual(layer(result, "adjacent")["presence"], "unknown")
+        self.assertEqual(result["status"], "partial")
+
+
+class ActualNeighborTests(unittest.TestCase):
+    def test_shared_edge_point_overlap_and_distant(self):
+        f = Fixture()
+        add_neighbor(f, "point", polygon(10, 10))
+        add_neighbor(f, "overlap", polygon(5, 5))
+        add_neighbor(f, "outside", polygon(100))
+        result = neighbor_run(f)
+        self.assertEqual(result["neighbor_membership"]["relation_counts"],
+                         {"shared_boundary":1,"point_contact":1,"overlap_review":1,
+                          "nearby":0,"outside":1})
+        self.assertEqual(layer(result, "adjacent")["evidence"]["parcel_feature_count"], 1)
+        self.assertEqual(result["status"], "partial")
+        self.assertNotIn("fixture-ref-", str(result))
+
+    def test_multicomponent_own_shared_boundary_on_second_area(self):
+        f = Fixture()
+        key = ("own", "property")
+        f.docs[key]["records"].append({"id":"fixture-own-second",
+                                      "reference":"fixture-ref-own",
+                                      "geometry":polygon(30)})
+        f.pin(key)
+        key = ("adjacent","property")
+        f.docs[key]["records"][0]["geometry"] = polygon(40)
+        f.pin(key)
+        result = neighbor_run(f)
+        self.assertEqual(result["neighbor_membership"]["relation_counts"]["shared_boundary"], 1)
+        self.assertEqual(layer(result)["evidence"]["parcel_feature_count"], 2)
+
+    def test_cross_boundary_and_multiple_neighbor_references(self):
+        f = Fixture()
+        key = ("adjacent", "property")
+        f.docs[key]["records"][0]["geometry"] = polygon(10, 0, 5)
+        f.pin(key)
+        add_neighbor(f, "upper", polygon(10, 5, 5))
+        for zone in ("own", "adjacent"):
+            key = (zone, "planned")
+            f.docs[key]["records"] = [{"id":"fixture-cross","geometry":polygon(9,4,2)}]
+            f.pin(key)
+        result = neighbor_run(f)
+        own = layer(result)
+        near = layer(result, "adjacent")
+        self.assertEqual(own["evidence"]["status_counts"], {"matched":1})
+        self.assertEqual(near["evidence"]["status_counts"], {"multiple_matches_review":1})
+        self.assertEqual([p["evidence"]["status_counts"] for p in near["properties"]],
+                         [{"matched":1},{"matched":1}])
+        self.assertEqual(near["presence"], "unknown")
+
+    def test_invalid_neighbor_topology_preserves_own(self):
+        f = Fixture()
+        key = ("adjacent","property")
+        f.docs[key]["records"][0]["geometry"] = {"type":"Polygon",
+             "coordinates":[[[0,0],[10,10],[0,10],[10,0],[0,0]]]}
+        f.pin(key)
+        result = neighbor_run(f)
+        self.assertEqual(result["neighbor_membership"]["status"], "unknown")
+        self.assertEqual(layer(result)["status"], "fixture_matched")
+        self.assertEqual(layer(result, "adjacent")["status"], "unknown")
