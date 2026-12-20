@@ -316,6 +316,54 @@ class DocumentaryGateTests(unittest.TestCase):
             for guard in guards:
                 guard.assert_not_called()
 
+    def exercise_windows_native_abi(self):
+        import ctypes as c
+        plan = dict(gate.WINDOWS_CENSUS_ABI_PLAN)
+        census = dict(gate.FIXTURE_WINDOWS_CENSUS_PLAN)
+        # Exact Windows SDK values, independent of fake callback constants.
+        self.assertEqual((plan["provider"], plan["current_user_flags"],
+                          plan["local_machine_flags"], plan["checked_close_flag"],
+                          plan["normal_terminal"]), (10, 0x1C000, 0x2C000, 2, 0x80092004))
+        self.assertEqual(c.sizeof(c.c_void_p), 8)
+        self.assertEqual(tuple(c.sizeof(t) for t in (c.c_uint32, c.c_int32, c.c_uint16)), (4, 4, 2))
+        with ExitStack() as stack:
+            targets = ("ctypes.CDLL", "ctypes.PyDLL", "socket.socket", "socket.create_connection",
+                       "socket.getaddrinfo", "ssl.SSLContext", "subprocess.Popen")
+            if hasattr(c, "WinDLL"):
+                targets += ("ctypes.WinDLL",)
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("no native loads")))
+                      for target in targets]
+            for scenario in sorted(gate.FIXTURE_WINDOWS_WIRE_SCENARIOS):
+                with self.subTest(abi=scenario):
+                    expected = gate.rehearse_windows_census_wire(census, scenario)
+                    actual = gate.rehearse_windows_native_abi(plan, census, scenario)
+                    # Compare all existing results against the separately
+                    # verified fixed fake counts and fail-closed verdicts.
+                    for key, value in expected.items():
+                        self.assertEqual(actual[key], value, key)
+                    self.assertIs(actual["synthetic_abi_marshalling_verified"],
+                                  expected["synthetic_windows_wire_complete"])
+                    for key in ("actual_dll_loaded", "actual_abi_verified",
+                                "actual_runtime_pin_verified", "actual_last_error_verified",
+                                "native_execution_authorized", "actual_windows_api_called",
+                                "actual_census_executed", "actual_trust_store_verified",
+                                "census_authorized", "listing_authorized", "download_authorized"):
+                        self.assertIs(actual[key], False)
+            for key, value in plan.items():
+                with self.subTest(abi_field=key):
+                    changed = dict(plan)
+                    changed[key] = not value if type(value) is bool else (True if type(value) is int else "wrong")
+                    result = gate.rehearse_windows_native_abi(changed, census)
+                    self.assertEqual(result["reason"], "synthetic_abi_plan_rejected")
+                    self.assertEqual(result["synthetic_open_calls"], 0)
+            for guard in guards:
+                guard.assert_not_called()
+        result = gate.windows_native_candidate_status()
+        self.assertFalse(result["native_execution_authorized"])
+        self.assertFalse(result["actual_dll_loaded"])
+        with self.assertRaises(TypeError):
+            gate.WINDOWS_CENSUS_ABI_PLAN["pointer_bits"] = 32
+
     def exercise_windows_wire_external_deadline(self):
         import multiprocessing as mp
         import time
@@ -382,6 +430,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
+        self.exercise_windows_native_abi()
         self.exercise_windows_wire_external_deadline()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):

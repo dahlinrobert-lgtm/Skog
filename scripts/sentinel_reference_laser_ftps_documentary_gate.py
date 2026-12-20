@@ -542,11 +542,15 @@ def _windows_wire_report(reason, api=None, complete=False, cleanup=False):
 
 def rehearse_windows_census_wire(plan, scenario="complete"):
     """Drive the fixed fake API; return only synthetic aggregate call counts."""
+    return _run_windows_census_wire(plan, scenario, False)
+
+
+def _run_windows_census_wire(plan, scenario, abi):
     if not _exact(plan, FIXTURE_WINDOWS_CENSUS_PLAN):
         return _windows_wire_report("synthetic_census_plan_rejected")
     if type(scenario) is not str or scenario not in FIXTURE_WINDOWS_WIRE_SCENARIOS:
         return _windows_wire_report("synthetic_census_wire_scenario_rejected")
-    api = _FixtureWindowsCensusAPI(scenario)
+    api = _FixtureWindowsABIAPI(scenario) if abi else _FixtureWindowsCensusAPI(scenario)
     rows = []
     for location, store in FIXTURE_WINDOWS_CENSUS_STORES:
         start = api.elapsed
@@ -602,7 +606,157 @@ def rehearse_windows_census_wire(plan, scenario="complete"):
                                   "worker_handle_released": True, "network_isolation_confirmed": True,
                                   "elapsed_ms": api.elapsed, "network_requests": 0, "store_writes": 0,
                                   "certificate_exports": 0, "chain_calls": 0}}
+    if abi and api.fault:
+        return _windows_wire_report("synthetic_abi_callback_fault", api)
     result = rehearse_windows_census(plan, observation)
     if not result["synthetic_windows_census_consistent"]:
         return _windows_wire_report(result["reason"], api, cleanup=True)
     return _windows_wire_report("synthetic_windows_wire_complete", api, complete=True, cleanup=True)
+
+
+# Reviewed candidate values from Windows SDK wincrypt.h; no actual SDK or
+# executable provenance on the owner's host has been established.
+WINDOWS_CENSUS_ABI_PLAN = MappingProxyType({
+    "candidate_only": True, "platform": "win32", "architecture": "x64",
+    "python_implementation": "CPython", "python_version": "3.12.10",
+    "pointer_bits": 64, "dword_bits": 32, "bool_bits": 32, "wchar_bits": 16,
+    "dll": "Crypt32.dll", "calling_convention": "WINAPI",
+    "system32_only_required": True, "use_last_error_required": True,
+    "provider": 10, "current_user_flags": 0x0001C000,
+    "local_machine_flags": 0x0002C000, "checked_close_flag": 2,
+    "normal_terminal": 0x80092004,
+})
+_ABI_LOCATION_FLAGS = MappingProxyType({"CURRENT_USER": 0x0001C000,
+                                        "LOCAL_MACHINE": 0x0002C000})
+_ABI_ERRORS = MappingProxyType({"ERROR_SUCCESS": 0, "ERROR_ACCESS_DENIED": 5,
+                               "ERROR_NO_MORE_FILES": 18, "CRYPT_E_NOT_FOUND": 0x80092004})
+
+
+def windows_native_candidate_status():
+    """No DLL binding or executable/host approval exists in this module."""
+    return {
+        **_windows_wire_report("windows_native_candidate_held"),
+        "synthetic_abi_marshalling_verified": False,
+        "actual_dll_loaded": False, "actual_abi_verified": False,
+        "actual_runtime_pin_verified": False, "actual_last_error_verified": False,
+        "native_execution_authorized": False,
+    }
+
+
+class _FixtureWindowsABIAPI(_FixtureWindowsCensusAPI):
+    """Call real ctypes callback trampolines, never an OS DLL.
+
+    Callback addresses are owned by this object; opaque high-bit tokens are
+    never dereferenced. Only the locally allocated UTF-16 store-name buffer is
+    read. Error slot is an artificial DWORD, not Windows GetLastError.
+    """
+
+    def __init__(self, scenario):
+        super().__init__(scenario)
+        import ctypes as c
+        self.c = c
+        self.fault = False
+        self.last = c.c_uint32(0)
+        self.handle_token = self.context_token = None
+        # Win32 WINAPI on Windows, C ABI synthetic check elsewhere. Explicit
+        # Windows widths avoid Linux wchar_t and C long width assumptions.
+        fn = getattr(c, "WINFUNCTYPE", c.CFUNCTYPE)
+        pointer, dword, boolean = c.c_void_p, c.c_uint32, c.c_int32
+
+        def guarded(action, failure):
+            def callback(*args):
+                try:
+                    return action(*args)
+                except Exception:
+                    self.fault = True
+                    self.last.value = 5
+                    return failure
+            return callback
+
+        self.open_call = fn(pointer, pointer, dword, c.c_size_t, dword, pointer)(
+            guarded(self._open_callback, None))
+        self.enum_call = fn(pointer, pointer, pointer)(guarded(self._enum_callback, None))
+        self.free_call = fn(boolean, pointer)(guarded(self._free_callback, 0))
+        self.close_call = fn(boolean, pointer, dword)(guarded(self._close_callback, 0))
+
+    def _open_callback(self, provider, encoding, crypto_provider, flags, name_pointer):
+        location, store = FIXTURE_WINDOWS_CENSUS_STORES[self.index + 1]
+        if (provider, encoding, crypto_provider, flags) != (10, 0, 0, _ABI_LOCATION_FLAGS[location]):
+            raise ValueError("fixture open arguments")
+        # Pointer references only our own exact fixed-size UTF-16 buffer.
+        if name_pointer != self.c.addressof(self.name_buffer):
+            raise ValueError("fixture name pointer")
+        expected = store.encode("utf-16-le") + b"\x00\x00"
+        units = tuple(int.from_bytes(expected[i:i + 2], "little") for i in range(0, len(expected), 2))
+        if tuple(self.name_buffer) != units:
+            raise ValueError("fixture name")
+        handle, error = super().open(location, store, "CERT_STORE_PROV_SYSTEM_W", _FIXTURE_OPEN_FLAGS)
+        self.last.value = _ABI_ERRORS[error]
+        self.handle_token = None if handle is None else 0x100000000 + self.index + 1
+        return self.handle_token
+
+    def _enum_callback(self, handle, previous):
+        if handle != self.handle_token or previous != self.context_token:
+            raise ValueError("fixture context ownership")
+        context, error = super().enumerate(self.handle, self.context)
+        self.last.value = _ABI_ERRORS[error]
+        self.context_token = None if context is None else 0x200000000 + self.row_enums
+        return self.context_token
+
+    def _free_callback(self, previous):
+        if previous != self.context_token or previous is None:
+            raise ValueError("fixture free ownership")
+        ok = super().free(self.context)
+        if ok:
+            self.context_token = None
+        return -1 if ok else 0  # BOOL nonzero, not only 1
+
+    def _close_callback(self, handle, flag):
+        if handle != self.handle_token or flag != 2:
+            raise ValueError("fixture close arguments")
+        ok = super().close(self.handle, _FIXTURE_CLOSE_FLAG)
+        self.handle_token = None
+        return -1 if ok else 0
+
+    def _symbolic_error(self):
+        return next((name for name, value in _ABI_ERRORS.items() if value == self.last.value),
+                    "fixture_unknown_error")
+
+    def open(self, location, store, provider, flags):
+        if provider != "CERT_STORE_PROV_SYSTEM_W" or flags != _FIXTURE_OPEN_FLAGS:
+            raise ValueError("fixture open policy")
+        raw = store.encode("utf-16-le") + b"\x00\x00"
+        units = tuple(int.from_bytes(raw[i:i + 2], "little") for i in range(0, len(raw), 2))
+        self.name_buffer = (self.c.c_uint16 * len(units))(*units)
+        token = self.open_call(10, 0, 0, _ABI_LOCATION_FLAGS[location],
+                               self.c.addressof(self.name_buffer))
+        return token, self._symbolic_error()
+
+    def enumerate(self, handle, previous):
+        token = self.enum_call(handle, previous)
+        return token, self._symbolic_error()
+
+    def free(self, previous):
+        return bool(self.free_call(previous))
+
+    def close(self, handle, flag):
+        if flag != _FIXTURE_CLOSE_FLAG:
+            raise ValueError("fixture close policy")
+        return bool(self.close_call(handle, 2))
+
+
+def rehearse_windows_native_abi(abi_plan, census_plan, scenario="complete"):
+    """64-bit fixture marshalling only; all native execution stays disabled."""
+    report = windows_native_candidate_status()
+    if not _exact(abi_plan, WINDOWS_CENSUS_ABI_PLAN):
+        return dict(report, reason="synthetic_abi_plan_rejected")
+    import ctypes as c
+    if tuple(c.sizeof(t) for t in (c.c_void_p, c.c_size_t, c.c_uint32,
+                                  c.c_int32, c.c_uint16)) != (8, 8, 4, 4, 2):
+        return dict(report, reason="synthetic_abi_width_rejected")
+    result = _run_windows_census_wire(census_plan, scenario, True)
+    # Completion means every callback used by that particular path met the
+    # fixture checks; explicit free is seen only on abort paths. Negative paths
+    # remain blocked, even where synthetic cleanup is verified.
+    return {**report, **result,
+            "synthetic_abi_marshalling_verified": result["synthetic_windows_wire_complete"]}
