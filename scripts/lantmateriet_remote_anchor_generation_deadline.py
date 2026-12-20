@@ -59,21 +59,35 @@ def provision(root,ledger,anchor_path,anchor_id,*,scope,observer):
     provision_anchor(anchor_path,_witness_deadline(binding,anchor_id))
 
 
-def _settings(case,deadline_ms):
-    if (sys.platform!="linux" or type(case) is not str or case not in _CASES
+def _settings(case,deadline_ms,*,witnessed=False):
+    if (sys.platform!="linux" or type(case) is not str or (case not in _CASES and not (witnessed and case=="after-witness"))
             or type(deadline_ms) is not int or not 100<=deadline_ms<=10000):
         raise ActivationRejected("invalid direct child fixture settings")
 
 
-def _child(path,inode,sid,initial,fencer,raw,case,phase,packet):
+def _child(path,inode,sid,initial,fencer,raw,case,phase,packet,witness=None):
     try:
         if case=="ignore-term":
             signal.signal(signal.SIGTERM,signal.SIG_IGN)
         phase.value = 1
         if case in ("before","ignore-term"):
             _block()
-        s = RotatingWriterService(path,service_id=sid,writer_key=initial,
-                                  fence_key=fencer,service_key=_SERVICE,clock=lambda:_NOW)
+        common = dict(service_id=sid,writer_key=initial,fence_key=fencer,
+                      service_key=_SERVICE,clock=lambda:_NOW)
+        if witness is None:
+            s = RotatingWriterService(path,**common)
+        else:
+            from scripts.lantmateriet_remote_anchor_provider_witness import WitnessedRotatingWriterService
+            wpath,winode,wid,scope,prefix = witness
+            s = WitnessedRotatingWriterService(path,wpath,witness_id=wid,**common)
+            if s.witness_inode!=winode or s.scope!=scope:
+                raise ActivationRejected("provider witness identity changed")
+            advance = s._advance_witness
+            def after_witness(*args):
+                advance(*args)
+                if case=="after-witness":
+                    _block()
+            s._advance_witness = after_witness
         if s.inode!=inode:
             raise ActivationRejected("provider inode changed")
         append = s._append
@@ -83,7 +97,7 @@ def _child(path,inode,sid,initial,fencer,raw,case,phase,packet):
             if case=="in-transaction":
                 _block()
         s._append = inside
-        receipt = s.dispatch(raw)
+        receipt = s.dispatch(raw) if witness is None else s.dispatch_at_prefix(raw,prefix)
         phase.value = 3
         if case=="after-commit":
             _block()
@@ -107,8 +121,12 @@ def _child(path,inode,sid,initial,fencer,raw,case,phase,packet):
 
 def _launch(provider,admission,expected):
     """Return bounded signed diagnostic only when direct-child exit confirmed."""
+    return _launch_bound(provider,admission,expected)
+
+
+def _launch_bound(provider,admission,expected,*,witness=None):
     case,deadline_ms = admission["case"],admission["deadline_ms"]
-    _settings(case,deadline_ms)
+    _settings(case,deadline_ms,witnessed=witness is not None)
     start = time.monotonic_ns()
     deadline = start+deadline_ms*1_000_000
     ctx = mp.get_context("spawn")
@@ -116,7 +134,7 @@ def _launch(provider,admission,expected):
     process = ctx.Process(target=_child,args=(provider.path,provider.inode,
         _json(provider.binding)["service_id"],provider.writer.public_bytes_raw(),
         provider.fencer.public_bytes_raw(),_decode(admission["request"],MAX_FRAME),
-        case,phase,packet),daemon=True)
+        case,phase,packet,witness),daemon=True)
     status,receipt,reaped,timely = "SUPERVISOR_ERROR",None,False,False
     pid,code = None,None
     try:
@@ -188,7 +206,7 @@ class DeadlineGenerationSupervisor(GenerationSupervisor):
     _witness_for = staticmethod(_witness_deadline)
 
     def __init__(self,*args,provider,observer,**kwargs):
-        if type(provider) is not RotatingWriterService or _own(provider.key)!=_own(_SERVICE):
+        if type(provider) is not self._provider_type or _own(provider.key)!=_own(_SERVICE):
             raise ActivationRejected("known synthetic service fixture required")
         super().__init__(*args,provider=provider,observer=observer,**kwargs)
 
@@ -211,6 +229,13 @@ class DeadlineGenerationSupervisor(GenerationSupervisor):
                 "receipt":None if receipt is None else receipt.hex(),"cleanup":evidence.hex(),
                 "hold":True,"release":False}
 
+    def _canonical_admission(self,a):
+        return self._deadline_admission(_decode(a["request"],MAX_FRAME),
+                                       _decode(a["writer"],32),a["case"],a["deadline_ms"])
+
+    def _canonical_outcome(self,a_raw,a,receipt,evidence,o):
+        return self._deadline_outcome(a_raw,a,receipt,evidence)
+
     def _scan(self,db):
         rows = db.execute("SELECT seq,CASE WHEN length(payload)<=? THEN payload END "
                           "FROM event ORDER BY seq LIMIT 3",(MAX_RECORD,)).fetchall()
@@ -221,8 +246,7 @@ class DeadlineGenerationSupervisor(GenerationSupervisor):
         a_raw = rows[0][1]
         a = _unseal(a_raw)
         try:
-            expected = self._deadline_admission(_decode(a["request"],MAX_FRAME),
-                                   _decode(a["writer"],32),a["case"],a["deadline_ms"])
+            expected = self._canonical_admission(a)
             if _canonical(a)!=_canonical(expected):
                 raise ActivationRejected("deadline admission mismatch")
             if len(rows)==1:
@@ -231,7 +255,7 @@ class DeadlineGenerationSupervisor(GenerationSupervisor):
             o = _unseal(o_raw)
             receipt = None if o["receipt"] is None else _decode(o["receipt"],MAX_FRAME)
             evidence = _decode(o["cleanup"],MAX_FRAME)
-            if _canonical(o)!=_canonical(self._deadline_outcome(a_raw,a,receipt,evidence)):
+            if _canonical(o)!=_canonical(self._canonical_outcome(a_raw,a,receipt,evidence,o)):
                 raise ActivationRejected("deadline outcome mismatch")
             return Snapshot("RECEIPT_KEEP_HOLD" if receipt else "CLEANUP_KEEP_HOLD",
                             a["request_sha256"],_hash(o_raw),True),a_raw

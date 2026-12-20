@@ -134,7 +134,31 @@ on:
       - 'tests/test_sentinel_reference_laser_ftps_tls_peer.py'
       - 'scripts/sentinel_reference_laser_ftps_connected_rehearsal.py'
       - 'tests/test_sentinel_reference_laser_ftps_connected_rehearsal.py'
+      - 'scripts/sentinel_reference_laser_ftps_supervisor_rehearsal.py'
+      - 'tests/test_sentinel_reference_laser_ftps_supervisor_rehearsal.py'
+      - 'tests/test_sentinel_reference_laser_ftps_native_tls_rehearsal.py'
+      - 'tests/test_sentinel_reference_laser_ftps_loopback_rehearsal.py'
+      - 'tests/test_sentinel_reference_laser_ftps_supervised_loopback.py'
+      - 'scripts/sentinel_reference_laser_ftps_documentary_gate.py'
+      - 'tests/test_sentinel_reference_laser_ftps_documentary_gate.py'
+      - 'scripts/sentinel_reference_laser_ftps_native_candidate.py'
+      - 'tests/test_sentinel_reference_laser_ftps_native_candidate.py'
+      - 'scripts/ci_sentinel_windows_route.py'
+      - 'tests/test_ci_sentinel_windows_route.py'
+      - 'scripts/ci_sentinel_windows_benchmark.py'
+      - 'tests/test_ci_sentinel_windows_benchmark.py'
+      - 'tests/fixtures/sentinel_windows_promoted_workflow.yml'
       - '.github/workflows/sentinel-reference-eligibility.yml'
+  workflow_dispatch:
+    inputs:
+      route:
+        description: Explicit mutually exclusive Windows test route
+        type: choice
+        options:
+          - parallel
+          - serial
+        default: parallel
+        required: true
 permissions:
   contents: read
 jobs:
@@ -176,8 +200,113 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 941, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_*.py'); assert suite.countTestCases() >= 1054, 'reference suite unexpectedly incomplete'; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+  windows-route-plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      route: ${{ steps.select.outputs.route }}
+    steps:
+      - name: Select versioned Windows route
+        id: select
+        env:
+          DEFAULT_ROUTE: parallel
+          REQUESTED_ROUTE: ${{ inputs.route }}
+        run: |
+          route="$DEFAULT_ROUTE"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            route="$REQUESTED_ROUTE"
+          fi
+          case "$route" in
+            serial|parallel) printf 'route=%s\n' "$route" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Invalid Windows route" >&2; exit 1 ;;
+          esac
+
+  laser-windows-parallel:
+    needs: windows-route-plan
+    if: needs.windows-route-plan.outputs.route == 'parallel'
+    runs-on: windows-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Require exact PR merge commit
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Execute assigned original whole commands
+        env:
+          INDEX: ${{ matrix.index }}
+        run: python -m scripts.ci_sentinel_windows_route --revision "$env:GITHUB_SHA" --output "$env:RUNNER_TEMP/report.json" run --shards 2 --index "$env:INDEX"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-route-2-${{ matrix.index }}
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: error
+          retention-days: 7
+
   laser-windows-synthetic:
+    needs: [windows-route-plan, laser-windows-serial, laser-windows-parallel]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ROUTE: ${{ needs.windows-route-plan.outputs.route }}
+      PLAN_RESULT: ${{ needs.windows-route-plan.result }}
+      SERIAL_RESULT: ${{ needs.laser-windows-serial.result }}
+      PARALLEL_RESULT: ${{ needs.laser-windows-parallel.result }}
+    steps:
+      - name: Require successful plan and exactly one successful route
+        run: |
+          case "$PLAN_RESULT:$ROUTE:$SERIAL_RESULT:$PARALLEL_RESULT" in
+            success:serial:success:skipped|success:parallel:skipped:success) ;;
+            *) echo "Unexpected Windows route outcome" >&2; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify route and comparator regressions
+        run: python -m unittest discover -s tests -p test_ci_sentinel_windows_route.py -v
+      - uses: actions/download-artifact@v4
+        if: env.ROUTE == 'parallel'
+        with:
+          pattern: sentinel-route-*
+          path: ${{ runner.temp }}/reports
+      - name: Require complete parallel route
+        if: env.ROUTE == 'parallel'
+        run: python -m scripts.ci_sentinel_windows_route --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/summary.json" gate --route "$ROUTE" --serial-result "$SERIAL_RESULT" --parallel-result "$PARALLEL_RESULT" --reports-dir "$RUNNER_TEMP/reports"
+      - name: Verify original direct serial route
+        if: env.ROUTE == 'serial'
+        run: python -m scripts.ci_sentinel_windows_route --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/summary.json" verify-direct-serial --route "$ROUTE" --serial-result "$SERIAL_RESULT" --parallel-result "$PARALLEL_RESULT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-ordinary-summary
+          path: ${{ runner.temp }}/summary.json
+          if-no-files-found: error
+          retention-days: 7
+
+  laser-windows-serial:
+    needs: windows-route-plan
+    if: needs.windows-route-plan.outputs.route == 'serial'
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
@@ -259,3 +388,15 @@ jobs:
         run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_ftps_tls_peer.py'); assert suite.countTestCases() == 24; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
       - name: Offline fixed-command FTPS connected-stream composition
         run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_ftps_connected_rehearsal.py'); assert suite.countTestCases() == 32; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - name: Offline spawned FTPS supervisor and bounded receipt
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_ftps_supervisor_rehearsal.py'); assert suite.countTestCases() == 18; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - name: Native memory-BIO TLS and ephemeral test certificates
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_ftps_native_tls_rehearsal.py'); assert suite.countTestCases() == 18; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - name: Native TLS loopback FTPS fixture with ephemeral listeners
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_ftps_loopback_rehearsal.py'); assert suite.countTestCases() == 16; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - name: Spawned native loopback FTPS supervisor and listener cleanup
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_ftps_supervised_loopback.py'); assert suite.countTestCases() == 20; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - name: Offline documentary FTPS profile boundary
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_ftps_documentary_gate.py'); assert suite.countTestCases() == 17; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"
+      - name: Native connected-stream FTPS candidate fixture
+        run: python -I -S -B -c "import sys, unittest; sys.path.insert(0, '.'); suite = unittest.defaultTestLoader.discover('tests', pattern='test_sentinel_reference_laser_ftps_native_candidate.py'); assert suite.countTestCases() == 24; result = unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(not result.wasSuccessful())"

@@ -1,0 +1,117 @@
+name: Sentinel Windows route rehearsal (experimental)
+on:
+  workflow_dispatch:
+    inputs:
+      route:
+        description: Explicit mutually exclusive Windows test route
+        type: choice
+        options:
+          - parallel
+          - serial
+        default: parallel
+        required: true
+permissions:
+  contents: read
+jobs:
+  serial:
+    if: github.event_name == 'workflow_dispatch' && inputs.route == 'serial'
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Require exact PR merge commit
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Execute original whole commands serially
+        run: python -m scripts.ci_sentinel_windows_route --revision "$env:GITHUB_SHA" --output "$env:RUNNER_TEMP/report.json" run --shards 1 --index 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-route-1-0
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  parallel:
+    if: github.event_name == 'pull_request' || inputs.route == 'parallel'
+    runs-on: windows-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            tests
+      - name: Require exact PR merge commit
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Unexpected checkout' }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Execute assigned original whole commands
+        env:
+          INDEX: ${{ matrix.index }}
+        run: python -m scripts.ci_sentinel_windows_route --revision "$env:GITHUB_SHA" --output "$env:RUNNER_TEMP/report.json" run --shards 2 --index "$env:INDEX"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-route-2-${{ matrix.index }}
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  gate:
+    needs: [serial, parallel]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ROUTE: ${{ github.event_name == 'pull_request' && 'parallel' || inputs.route }}
+      SERIAL_RESULT: ${{ needs.serial.result }}
+      PARALLEL_RESULT: ${{ needs.parallel.result }}
+    steps:
+      - name: Require exactly one successful route
+        run: |
+          case "$ROUTE:$SERIAL_RESULT:$PARALLEL_RESULT" in
+            serial:success:skipped|parallel:skipped:success) ;;
+            *) echo "Unexpected route outcome" >&2; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify route and comparator regressions
+        run: python -m unittest discover -s tests -p test_ci_sentinel_windows_route.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sentinel-route-*
+          path: ${{ runner.temp }}/reports
+      - name: Require complete selected route
+        run: python -m scripts.ci_sentinel_windows_route --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/summary.json" gate --route "$ROUTE" --serial-result "$SERIAL_RESULT" --parallel-result "$PARALLEL_RESULT" --reports-dir "$RUNNER_TEMP/reports"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-route-summary
+          path: ${{ runner.temp }}/summary.json
+          if-no-files-found: error
+          retention-days: 7

@@ -5,6 +5,8 @@ on:
       - 'scripts/private_property*.py'
       - 'tests/test_private_property*.py'
       - '.github/workflows/private-property-synthetic-transport.yml'
+      - 'scripts/ci_customer_ui_checkout.py'
+      - 'tests/test_ci_customer_ui_checkout.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,10 +14,35 @@ jobs:
   synthetic:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      # Explicit reviewed rollback: change sparse to full. Never retry implicitly.
+      PROPERTY_CHECKOUT_MODE: sparse
     steps:
-      - uses: actions/checkout@v4
+      - name: Validate checkout route
+        run: |
+          case "$PROPERTY_CHECKOUT_MODE" in
+            full|sparse) ;;
+            *) echo "Invalid checkout route" >&2; exit 1 ;;
+          esac
+      - name: Checkout full repository (explicit fallback)
+        if: env.PROPERTY_CHECKOUT_MODE == 'full'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout repository excluding only root data directory
+        if: env.PROPERTY_CHECKOUT_MODE == 'sparse'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify exact revision and checkout coverage
+        run: |
+          python -B scripts/ci_customer_ui_checkout.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/property-checkout-census.json" verify-checkout --mode "$PROPERTY_CHECKOUT_MODE"
       - run: python -m unittest discover -s tests -p 'test_private_property_synthetic_transport.py' -v
       - run: python -m unittest discover -s tests -p 'test_private_property_transport_store_integration.py' -v

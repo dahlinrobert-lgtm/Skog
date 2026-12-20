@@ -24,6 +24,8 @@ on:
       - "docs/AI_HANDOVER.md"
       - "docs/PROJECT_BACKLOG.md"
       - ".github/workflows/skogskoll-customer-ui-tests.yml"
+      - "scripts/ci_customer_ui_checkout.py"
+      - "tests/test_ci_customer_ui_checkout.py"
   push:
     branches: [main]
     paths:
@@ -48,6 +50,8 @@ on:
       - "docs/AI_HANDOVER.md"
       - "docs/PROJECT_BACKLOG.md"
       - ".github/workflows/skogskoll-customer-ui-tests.yml"
+      - "scripts/ci_customer_ui_checkout.py"
+      - "tests/test_ci_customer_ui_checkout.py"
 
 permissions:
   contents: read
@@ -55,13 +59,41 @@ permissions:
 jobs:
   customer-ui-tests:
     runs-on: ubuntu-latest
+    env:
+      # Explicit reviewed rollback: change sparse to full. Never retry implicitly.
+      UI_CHECKOUT_MODE: sparse
     steps:
-      - uses: actions/checkout@v4
-        # Keep HTTPS/TLS and the exact PR merge ref; change transport only.
+      - name: Validate checkout route
+        run: |
+          case "$UI_CHECKOUT_MODE" in
+            full|sparse) ;;
+            *) echo "Invalid checkout route" >&2; exit 1 ;;
+          esac
+      - name: Checkout full repository (explicit fallback)
+        if: env.UI_CHECKOUT_MODE == 'full'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
         env:
           GIT_CONFIG_COUNT: '1'
           GIT_CONFIG_KEY_0: http.version
           GIT_CONFIG_VALUE_0: HTTP/1.1
+      - name: Checkout repository excluding only root data directory
+        if: env.UI_CHECKOUT_MODE == 'sparse'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: http.version
+          GIT_CONFIG_VALUE_0: HTTP/1.1
+      - name: Verify exact revision and checkout coverage
+        run: |
+          python3 -B scripts/ci_customer_ui_checkout.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/ui-checkout-census.json" verify-checkout --mode "$UI_CHECKOUT_MODE"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -126,3 +158,6 @@ jobs:
 
       - name: Check synthetic F1R owner-local network census reports (no host calls)
         run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_os_network_census_policy.py -v
+
+      - name: Check synthetic F1R owner-local network rehearsal reports (no host calls)
+        run: python3 -B -m unittest discover -s skogskoll/tests/browser -p test_os_network_rehearsal_policy.py -v

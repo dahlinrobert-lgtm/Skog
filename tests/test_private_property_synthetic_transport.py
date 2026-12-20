@@ -22,14 +22,15 @@ class TransportTests(unittest.TestCase):
         return handle(**args)
     def test_denials_before_read(self):
         with patch("scripts.private_property_synthetic_transport.private_search") as search:
-            for kw, status in [({"token":None},401),({"method":"GET"},405),
+            for case, (kw, status) in zip(('missing_token', 'wrong_method', 'wrong_content_type', 'failed_verification', 'not_entitled', 'not_admitted', 'oversize_body', 'duplicate_json_key'),
+                        [({"token":None},401),({"method":"GET"},405),
                                ({"content_type":"text/plain"},415),
                                ({"verify":lambda _:None},401),
                                ({"entitled":lambda _:False},403),
                                ({"admit":lambda _:False},429),
                                ({"chunks":[b"x"*4097]},413),
-                               ({"chunks":[b'{"a":1,"a":2}']},400)]:
-                with self.subTest(kw=kw):
+                               ({"chunks":[b'{"a":1,"a":2}']},400)], strict=True):
+                with self.subTest(case=case):
                     self.assertEqual(self.call(**kw)[0],status)
             search.assert_not_called()
     def test_verifier_error(self):

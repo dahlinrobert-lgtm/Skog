@@ -1,0 +1,208 @@
+"""Regression for experimental UI checkout comparison, no external data."""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import subprocess
+import unittest
+
+from scripts import ci_customer_ui_checkout as c
+
+
+def tap(names):
+    n = len(names)
+    return "\n".join([*(f"ok {i} - {name}" for i, name in enumerate(names, 1)),
+                       f"# tests {n}", f"# pass {n}", "# fail 0", "# cancelled 0",
+                       "# skipped 0", "# todo 0"])
+
+
+class ReportTests(unittest.TestCase):
+    def test_node_preserves_identity_and_multiplicity(self):
+        self.assertEqual(c.parse_node(tap(["repeat", "repeat", "other"])),
+                         [["repeat", "pass"], ["repeat", "pass"], ["other", "pass"]])
+
+    def test_node_rejects_bad_evidence(self):
+        good = tap(["a", "b"])
+        for bad in (good.replace("ok 2", "not ok 2"), good.replace("ok 2", "ok 3"),
+                    good.replace("ok 2 - b\n", ""), good.replace("# skipped 0", "# skipped 1"),
+                    good.replace(" - b", " - b # SKIP"), good + "\n# pass 2",
+                    "", "ok 1 - a", good.replace("# tests 2", "# tests 3")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                c.parse_node(bad)
+
+    def test_python_preserves_reported_identity(self):
+        good = "test_a (pkg.C.test_a) ... ok\ntest_b (pkg.C.test_b) ... ok\nRan 2 tests in 0.01s\nOK\n"
+        self.assertEqual(c.parse_python(good), [["test_a (pkg.C.test_a)", "pass"],
+                                                ["test_b (pkg.C.test_b)", "pass"]])
+        for bad in (good.replace("... ok", "... FAIL"), good.replace("Ran 2", "Ran 3"),
+                    good.replace("OK\n", "OK (skipped=1)\n"),
+                    good.replace("test_b (pkg.C.test_b) ... ok\n", ""),
+                    good + "OK\n", ""):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                c.parse_python(bad)
+
+    def report(self, mode):
+        return {"mode": mode, "revision": "rev", "workflow_sha256": c.WORKFLOW_SHA256,
+                "negative_control": True, "runtime": {"node": "22"},
+                "checkout": {"tracked": 3, "materialized": 3 if mode=="full" else 2,
+                             "data_tracked": 1, "data_materialized": int(mode=="full"),
+                             "bytes": 100 if mode=="full" else 10},
+                "steps": [{"command": "node example", "results": [["test", "pass"]], "seconds": 1}]}
+
+    def test_comparison_success_and_mutations(self):
+        full, sparse = self.report("full"), self.report("sparse")
+        self.assertEqual(c.compare(full, sparse, ["node example"], "rev")["reported_passes"], 1)
+        for key, value in (("revision", "other"), ("negative_control", False), ("mode", "full"),
+                           ("runtime", {"node": "24"}), ("workflow_sha256", "wrong"),
+                           ("steps", [])):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                c.compare(full, dict(sparse, **{key: value}), ["node example"], "rev")
+        for mutation in ("identity", "missing", "extra", "failed", "materialization"):
+            bad = copy.deepcopy(sparse)
+            if mutation == "identity":
+                bad["steps"][0]["results"][0][0] = "different"
+            elif mutation == "missing":
+                bad["steps"][0]["results"] = []
+            elif mutation == "extra":
+                bad["steps"][0]["results"].append(["test", "pass"])
+            elif mutation == "failed":
+                bad["steps"][0]["results"][0][1] = "failure"
+            else:
+                bad["checkout"]["data_materialized"] = 1
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                c.compare(full, bad, ["node example"], "rev")
+
+    def test_real_git_sparse_checkout_only_excludes_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def git(*args):
+                subprocess.run(["git", *args], cwd=root, check=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            git("init", "-q")
+            for name in ("data/bulk.txt", "docs/evidence.json", ".github/workflows/test.yml",
+                         "supabase/functions/test.mjs", "root.txt"):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(name)
+            git("add", ".")
+            git("-c", "user.name=CI", "-c", "user.email=ci@example.invalid",
+                "commit", "-qm", "fixture")
+            revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+            self.assertEqual(c.verify_checkout(root, "full", revision)["data_materialized"], 1)
+            for mode, rev in (("bad", revision), ("full", "wrong"), ("sparse", revision)):
+                with self.subTest(mode=mode, rev=rev), self.assertRaises(ValueError):
+                    c.verify_checkout(root, mode, rev)
+            git("sparse-checkout", "set", "--no-cone", "/*", "!/data/")
+            report = c.verify_checkout(root, "sparse", revision)
+            self.assertEqual(report["materialized"], 4)
+            self.assertEqual(report["data_materialized"], 0)
+            with self.assertRaises(ValueError):
+                c.verify_checkout(root, "full", revision)
+            git("sparse-checkout", "disable")
+            self.assertEqual(c.verify_checkout(root, "full", revision)["materialized"], 5)
+            git("sparse-checkout", "set", "--no-cone", "/*", "!/data/")
+            (root / "docs/evidence.json").unlink()
+            with self.assertRaises(ValueError):
+                c.verify_checkout(root, "sparse", revision)
+
+    def paired_reports(self):
+        return {(trial, mode): dict(self.report(mode), trial=trial,
+                                   checkout_seconds=50 if mode == "full" else 4)
+                for trial in (1, 2) for mode in ("full", "sparse")}
+
+    def test_two_trials_require_exact_all_four_outcomes(self):
+        reports = self.paired_reports()
+        result = c.compare_trials(reports, ["node example"], "rev")
+        self.assertTrue(result["reported_parity_all_four"])
+        self.assertTrue(result["sparse_faster_in_both"])
+        self.assertEqual([x["checkout_saved_seconds"] for x in result["trials"]], [46, 46])
+        reports[(2, "sparse")]["checkout_seconds"] = 60
+        self.assertFalse(c.compare_trials(reports, ["node example"], "rev")["sparse_faster_in_both"])
+        # Timing regression remains visible; it is not falsely marked a parity failure.
+        for change in ("missing", "extra", "trial", "timing", "runtime", "outcome", "census", "mode"):
+            bad = self.paired_reports()
+            if change == "missing":
+                del bad[(2, "sparse")]
+            elif change == "extra":
+                bad[(3, "full")] = self.report("full")
+            elif change == "trial":
+                bad[(2, "sparse")]["trial"] = 1
+            elif change == "timing":
+                bad[(2, "sparse")]["checkout_seconds"] = float("nan")
+            elif change == "runtime":
+                bad[(2, "full")]["runtime"] = {"node": "24"}
+                bad[(2, "sparse")]["runtime"] = {"node": "24"}
+            elif change == "outcome":
+                for mode in ("full", "sparse"):
+                    bad[(2, mode)]["steps"][0]["results"][0][0] = "changed"
+            elif change == "census":
+                bad[(2, "sparse")]["checkout"]["bytes"] = 11
+            else:
+                bad[(2, "sparse")]["mode"] = "full"
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                c.compare_trials(bad, ["node example"], "rev")
+
+    def test_invalid_checkout_measurements(self):
+        for value in (None, True, 0, -1, "1", float("inf"), float("nan")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                c.checkout_measurement(value)
+
+    def test_trial_artifacts_require_exact_set_and_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = self.paired_reports()
+            for (trial, mode), report in reports.items():
+                target = root / f"customer-ui-checkout-{mode}-{trial}"
+                target.mkdir()
+                (target / "report.json").write_text(json.dumps(report))
+            self.assertEqual(c.read_trial_reports(root), reports)
+            extra = root / "unexpected"
+            extra.mkdir()
+            with self.assertRaises(ValueError):
+                c.read_trial_reports(root)
+            extra.rmdir()
+            (root / "customer-ui-checkout-full-1" / "extra.json").write_text("{}")
+            with self.assertRaises(ValueError):
+                c.read_trial_reports(root)
+
+    def test_current_workflow_preserves_frozen_test_sequence(self):
+        root = Path(__file__).resolve().parents[1]
+        commands = c.commands(root)
+        self.assertEqual(len(commands), 24)
+        self.assertEqual(hashlib.sha256(json.dumps(commands, separators=(",", ":")).encode()).hexdigest(),
+                         "37b309d8cb575b6da607ddc39aaac07c1a47cdde311e959c2438a1ecef247333")
+
+    def test_explicit_full_fallback_preserves_frozen_test_sequence(self):
+        root = Path(__file__).resolve().parents[1]
+        raw = (root / c.WORKFLOW).read_bytes()
+        fallback = raw.replace(b"UI_CHECKOUT_MODE: sparse", b"UI_CHECKOUT_MODE: full")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            p.write_bytes(fallback)
+            self.assertEqual(c.workflow_digest(Path(tmp)), c.FALLBACK_WORKFLOW_SHA256)
+            self.assertEqual(c.commands(Path(tmp)), c.commands(root))
+
+    def test_promotion_binding_does_not_accept_historical_reports(self):
+        reports = self.paired_reports()
+        with self.assertRaises(ValueError):
+            c.compare_trials(reports, ["node example"], "rev", c.PROMOTED_WORKFLOW_SHA256)
+        for report in reports.values():
+            report["workflow_sha256"] = c.PROMOTED_WORKFLOW_SHA256
+        self.assertTrue(c.compare_trials(reports, ["node example"], "rev",
+                                         c.PROMOTED_WORKFLOW_SHA256)["reported_parity_all_four"])
+        with self.assertRaises(ValueError):
+            c.compare_trials(reports, ["node example"], "rev")
+
+    def test_workflow_drift_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            p.write_text("changed")
+            with self.assertRaises(ValueError):
+                c.commands(Path(tmp))
+
+
+if __name__ == "__main__":
+    unittest.main()
