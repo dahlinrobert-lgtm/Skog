@@ -18,15 +18,18 @@ PROMOTED_SHA256 = "cd6f26d8b534ceb06a350e9d745d0409f7013a311fd6312b0091b37ffd4b7
 PROMOTED_FALLBACK_SHA256 = "f9306e6a53221430a0a8c1db67532dc36ce3a1df79cbc9f4472df0abab15b2a4"
 OWNER_SHA256 = "dadf03e7b68d8c9a57836932f0cc0b92d95e2e7d5cbf30b137f39198b4f803eb"
 OWNER_FALLBACK_SHA256 = "bc792295f875aa83c4ef809b17e35c7de0508fe94b035b2d83e2d22ba7e5f3b0"
-WORKFLOW_SHA256 = "07e9f518b88a2df7ca2faa8adbc7d60e3b9dd062a6b4174e932bfe2c1dac3b01"
-FALLBACK_SHA256 = "063f1bc4d312d51844d7c4513dd57f692afeacbb628f8f5400701595a9a745e0"
-COUNTS = (10, 1, 989)
+CHALLENGE_SHA256 = "07e9f518b88a2df7ca2faa8adbc7d60e3b9dd062a6b4174e932bfe2c1dac3b01"
+CHALLENGE_FALLBACK_SHA256 = "063f1bc4d312d51844d7c4513dd57f692afeacbb628f8f5400701595a9a745e0"
+WORKFLOW_SHA256 = "4a6068c85386ad0b910b98a8217bd76cd681579c00ef78becb765647d601da82"
+FALLBACK_SHA256 = "c5d35a2ff49015368c3e01b61c0747b436669d899cf243369b8ae4cabb52342f"
+COUNTS = (10, 1, 999)
 PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             EXPANDED_SHA256: (77, (10, 1, 972)),
             PROMOTED_SHA256: (77, (10, 1, 972)),
             PROMOTED_FALLBACK_SHA256: (77, (10, 1, 972)),
             OWNER_SHA256: (78, (10, 1, 984)), OWNER_FALLBACK_SHA256: (78, (10, 1, 984)),
-            WORKFLOW_SHA256: (78, COUNTS), FALLBACK_SHA256: (78, COUNTS)}
+            CHALLENGE_SHA256: (78, (10, 1, 989)), CHALLENGE_FALLBACK_SHA256: (78, (10, 1, 989)),
+            WORKFLOW_SHA256: (79, COUNTS), FALLBACK_SHA256: (79, COUNTS)}
 FIXTURES = ("data/lantmateriet/fastighetsindelning_schema_v1.json",
             "data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv",
             "data-platform/reference/municipality_codes_scb_2026.csv")
@@ -51,7 +54,7 @@ def profile(root):
     modules, counts = PROFILES[digest]
     found = re.findall(r"^        run: (.+)$", raw.decode(), re.M)
     if digest in (PROMOTED_SHA256, PROMOTED_FALLBACK_SHA256, OWNER_SHA256, OWNER_FALLBACK_SHA256,
-                  WORKFLOW_SHA256, FALLBACK_SHA256):
+                  CHALLENGE_SHA256, CHALLENGE_FALLBACK_SHA256, WORKFLOW_SHA256, FALLBACK_SHA256):
         require(found[:2] == [
             'test "$GPKG_CHECKOUT_MODE" = sparse || test "$GPKG_CHECKOUT_MODE" = full',
             'python -m scripts.ci_gpkg_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-checkout-guard.json" verify-checkout --mode "$GPKG_CHECKOUT_MODE"'],
