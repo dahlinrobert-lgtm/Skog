@@ -111,20 +111,50 @@ def parse_tests(output):
 
 
 def diagnostic(line):
-    return (line in ("Incomplete download.",
-                     "Unexpected return type <class 'str'> from ContentDecodePolicy.deserialize_from_http_generics.")
-            or bool(re.fullmatch(r".*/scripts/match_forest_events_to_cadastral_areas\.py:\d+: DeprecationWarning: .*", line))
-            or line.strip() == "projected = transform(transformer.transform, geometry)")
+    """Recognize only reviewed diagnostic shapes, never an outcome."""
+    if line in ("Incomplete download.",
+                "Unexpected return type <class 'str'> from ContentDecodePolicy.deserialize_from_http_generics."):
+        return True
+    if line.strip() == "projected = transform(transformer.transform, geometry)":
+        return True
+    if line.startswith("{"):
+        try:
+            value = json.loads(line)
+        except (ValueError, TypeError):
+            return False
+        return isinstance(value, dict) and set(value) == {
+            "status", "reason", "network_requests", "asset_downloads", "azure_writes"
+        } and value["status"] == "not_started" and value["reason"] in (
+            "explicit --confirm-authorized-download is required",
+            "both explicit spatial-match and one-time-download confirmations are required",
+        ) and all(type(value[k]) is int and value[k] == 0
+                  for k in ("network_requests", "asset_downloads", "azure_writes"))
+    # These are observed synthetic fixture diagnostics, not test verdicts.
+    patterns = (
+        r".*/scripts/match_forest_events_to_cadastral_areas\.py:\d+: DeprecationWarning: .*",
+        r"Verified azure-storage-blob SDK version: \d+\.\d+\.\d+",
+        r"offline wire SDK versions: azure-core=\d+\.\d+\.\d+ azure-storage-blob=\d+\.\d+\.\d+",
+        r"(?:stdlib|actual SDK) synthetic read: bytes=\d+ requests=\d+ python_peak=\d+",
+        r"supervisor fixture (?:block-close|block-read|block-after-result|ok|ignore-terminate|partial-result|missing-result|wrong-result|short-body|crash-after-result): (?:DEADLINE|VERIFIED|REJECTED), phase=(?:BLOCKED_CLOSE|BLOCKED_READ|BLOCKED_EXIT|VERIFYING|RESULT), exit=-?\d+, elapsed_ms=\d+",
+        r"cohort n=[124] blocked=(?:True|False) samples=\d+ combined_rss=\d+ parent_rss=\d+ worker_peaks=\(\d+(?:, \d+)*,?\) span_ns=\d+ gap_ns=\d+ outcomes=\('(?:DEADLINE|VERIFIED)'(?:, '(?:DEADLINE|VERIFIED)')*,?\) exit=\(-?\d+(?:, -?\d+)*,?\)",
+        r"versioned offline SDK: azure-core=\d+\.\d+\.\d+ azure-storage-blob=\d+\.\d+\.\d+ bytes=\d+ calls=\d+",
+        r"full-byte (?:blocked|n=[124]): ResourceResult\(workers=[124], samples=\d+, observed_combined_rss_bytes=\d+, observed_parent_rss_bytes=\d+, observed_worker_rss_bytes=\(\d+(?:, \d+)*,?\), max_span_ns=\d+, max_gap_ns=\d+\)(?: exit=\(-?\d+(?:, -?\d+)*,?\))?",
+    )
+    return any(re.fullmatch(pattern, line) for pattern in patterns)
 
 
 def execute(root, command, timeout=300):
     start = time.monotonic()
+    # unittest's verbose runner writes identities/verdicts to stderr.
+    # Keep independently buffered stdout out of that protocol; retain both
+    # streams in the job log and always require the actual process exit code.
     proc = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", command],
-                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           text=True, timeout=timeout)
     print(proc.stdout, flush=True)
+    print(proc.stderr, flush=True)
     require(proc.returncode == 0, "original command failed: " + command)
-    return proc.stdout, time.monotonic() - start
+    return proc.stderr, time.monotonic() - start
 
 
 def freeze(root):

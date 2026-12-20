@@ -87,6 +87,51 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 c.parse_tests(output)
 
+    def test_reviewed_buffered_diagnostics_are_not_verdicts(self):
+        prefix = "test_one (fixture.Case.test_one) ... "
+        suffix = "\nRan 1 test in 0.001s\nOK\n"
+        diagnostics = (
+            '{"status": "not_started", "reason": "explicit --confirm-authorized-download is required", "network_requests": 0, "asset_downloads": 0, "azure_writes": 0}',
+            "Verified azure-storage-blob SDK version: 12.31.1",
+            "offline wire SDK versions: azure-core=1.41.0 azure-storage-blob=12.31.1",
+            "stdlib synthetic read: bytes=74293248 requests=72 python_peak=1049825",
+            "supervisor fixture block-close: DEADLINE, phase=BLOCKED_CLOSE, exit=-15, elapsed_ms=2016",
+            "cohort n=2 blocked=True samples=21 combined_rss=165834752 parent_rss=115240960 worker_peaks=(24084480, 26509312) span_ns=654535 gap_ns=20752299 outcomes=('DEADLINE', 'VERIFIED') exit=(-15, 0)",
+            "versioned offline SDK: azure-core=1.41.0 azure-storage-blob=12.31.1 bytes=2097156 calls=4",
+            "full-byte blocked: ResourceResult(workers=2, samples=32, observed_combined_rss_bytes=318644224, observed_parent_rss_bytes=120586240, observed_worker_rss_bytes=(25157632, 172900352), max_span_ns=525783, max_gap_ns=20635696) exit=(-15, 0)",
+        )
+        self.assertEqual(c.parse_tests(prefix + "\n".join(diagnostics) + "\nok" + suffix),
+                         ["test_one (fixture.Case.test_one)"])
+        for bad in (diagnostics[0].replace('"network_requests": 0', '"network_requests": 1'),
+                    diagnostics[4] + " FAIL", diagnostics[5].replace("VERIFIED", "ERROR"),
+                    diagnostics[7] + " skipped", "unknown diagnostic"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                c.parse_tests(prefix + bad + "\nok" + suffix)
+        for tail in ("FAIL", "ERROR", "skipped 'fixture'", ""):
+            with self.subTest(tail=tail), self.assertRaises(ValueError):
+                c.parse_tests(prefix + diagnostics[4] + "\n" + tail + suffix)
+
+    def test_real_subprocess_stdout_cannot_supply_unittest_verdict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "fixture.py").write_text(
+                "import unittest\n"
+                "class Case(unittest.TestCase):\n"
+                "    def test_one(self):\n"
+                "        print('test_fake (fake.Case.test_fake) ... ok')\n"
+                "        print('Ran 999 tests in 0.01s')\n"
+                "        print('OK')\n"
+                "        self.assertTrue(True)\n"
+            )
+            output, _ = c.execute(root, "python -m unittest fixture -v")
+            self.assertEqual(c.parse_tests(output), ["test_one (fixture.Case.test_one)"])
+            p = root / "fixture.py"
+            p.write_text(p.read_text().replace("self.assertTrue(True)", "self.assertTrue(False)"))
+            # Change file size to avoid stale pyc; actual command must fail.
+            p.write_text(p.read_text() + "# failure\n")
+            with self.assertRaises(ValueError):
+                c.execute(root, "python -m unittest fixture -v")
+
     def test_exact_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
