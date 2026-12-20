@@ -1,0 +1,83 @@
+name: Source probe checkout benchmark (experimental)
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/source-probe-checkout-benchmark.yml"
+      - "scripts/ci_source_probe_checkout.py"
+      - "tests/test_ci_source_probe_checkout.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checkout-cohort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [full, sparse]
+        trial: [1, 2]
+    steps:
+      - name: Record checkout start
+        run: date +%s%N >> "$RUNNER_TEMP/checkout-start"
+      - uses: actions/checkout@v4
+        if: matrix.mode == 'full'
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.mode == 'sparse'
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
+      - name: Measure checkout interval
+        run: |
+          python3 -c 'import pathlib,sys,time; start=int(pathlib.Path(sys.argv[1]).read_text()); seconds=(time.time_ns()-start)/1e9; print("checkout_seconds", seconds); print(f"SOURCE_PROBE_CHECKOUT_SECONDS={seconds}", file=open(sys.argv[2],"a"))' "$RUNNER_TEMP/checkout-start" "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run exact ordinary commands and a reversible negative control
+        env:
+          MODE: ${{ matrix.mode }}
+          TRIAL: ${{ matrix.trial }}
+        run: python3 -B scripts/ci_source_probe_checkout.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/report.json" run --mode "$MODE" --trial "$TRIAL" --checkout-seconds "$SOURCE_PROBE_CHECKOUT_SECONDS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-probe-checkout-${{ matrix.mode }}-${{ matrix.trial }}
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  compare:
+    needs: checkout-cohort
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all four checkout cohorts to succeed
+        env:
+          COHORT_RESULT: ${{ needs.checkout-cohort.result }}
+        run: test "$COHORT_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci_source_probe_checkout.py
+            /.github/workflows/skogskoll-source-probe.yml
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: source-probe-checkout-*
+          path: ${{ runner.temp }}/reports
+      - name: Compare both pairs and exact cross-trial reported outcomes
+        run: |
+          python3 -B scripts/ci_source_probe_checkout.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/summary.json" compare-trials \
+            --reports-dir "$RUNNER_TEMP/reports"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-probe-checkout-summary
+          path: ${{ runner.temp }}/summary.json
+          if-no-files-found: error
+          retention-days: 7

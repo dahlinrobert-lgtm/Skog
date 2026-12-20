@@ -55,3 +55,38 @@ faktisk Auth/PostgREST endast efter uttryckligt val av exakt körplats,
 versionsdigests/provenance, beroenden, budget/isolering och engångsbeslut.
 Lokal Windows-installation pausad; inga ändringar i gammalt INACTIVE
 skogskoll-test. Kundrelease, rättigheter och nationell CRS/topologi HOLD.
+
+## Inkrement: klient för signerad syntetisk release
+
+[Release-client](../skogskoll/tests/browser/customer-journey/release-client.mjs)
+är en fristående browser-kompatibel testmodul med injicerad in-process
+transport, ingen fetch eller faktisk Auth. Återanvänder HTTP-fixturens
+Ed25519-session, owner gate, rättighetsgrind, servervaliderade
+versions-/scope-/expiry-cursors och SQLite-baseline i testerna.
+Samlar högst 20 sidor (max 100 per sida) privat före atomisk synlig
+projektion av feed/historik/karta. Exakta svarsfält, område/dag, event-ID,
+feature-paritet, no-store, upprepade cursor/event-ID och felstatus
+kontrolleras. Avbruten eller felande sekvens visas aldrig som komplett
+eller tom success. Ingen gammal synlig fallback vid fel; byte av
+session/dag och logout får inte återställa sent äldre svar. Detail
+hämtas på nytt och måste matcha redan visat event och feature exakt.
+Serverns cursor binder version mellan sidor, men kontraktet saknar
+explicit version på sista sidan/detail; klienten kan inte attestera
+oförändrad global revision mellan separata detail/list-anrop eller
+fortlöpande revocation utan ny serverkontakt. Ingen driftsäkerhetsclaim.
+
+Fem nya integrerade tester i
+[worker-membership-and-page-fixture.test.mjs](../skogskoll/tests/sqlite/worker-membership-and-page-fixture.test.mjs)
+med signerad syntetisk server, 27/27 totalt i den filen på Node 24.24.0:
+tre sidor, samstämmiga projektioner och detail, ärligt tom dag, två ägare,
+logout, stale cursor, revocation, trasig paritet/cache/cursor/detail,
+fördröjt svar och nyare val. Browsern och HTML-vyn är ännu inte kopplade
+till denna servertransport; browseracceptans fortsatt 0/4 + 0/8.
+
+Nästa kärninkrement: browserförhandsvisning som använder detta
+kontrakt med explicit läges- och felstatus, sedan fastighetssökning/
+kartfixture och historik/change-feed end-to-end. Därefter verifiera
+faktisk isolerad Auth/PostgREST, reella datarättigheter och geografisk
+precision som separata grindar. Betalning förberedd men parkerad till
+efter v1:s kärnfunktioner enligt ägarbeslut. Ingen livekontakt,
+ny resurs, installation, manuell dispatch eller produktändring.

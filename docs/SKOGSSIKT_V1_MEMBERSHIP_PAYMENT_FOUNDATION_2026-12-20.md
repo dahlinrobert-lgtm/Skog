@@ -126,3 +126,15 @@ DB-tabell-/RLS-kandidat och först sedan separat val av betalningsleverantör,
 provkonto, avtal och kostnad samt testmiljö/engångskörning. Ingen debit,
 registrering av leverantör, betal-/molnresurs, installation, verklig SMTP,
 kunddata eller lansering utan beslut.
+
+## Ägarbeslut 2026-12-20 – produktprioritering
+
+Betalande kund/medlemskap och extern checkout bevaras som framtida
+produktförutsättning; den beskrivna implementeringssekvensen ovan är
+parkerad tills alla avsedda v1-kärnfunktioner finns på plats. Ingen
+aktiv betalningsgrind i v1-kärnflödet, inget val av betalleverantör,
+pris, plan, webhook, migration eller providerkonto nu. Den separata
+syntetiska medlemsfixturen behålls för framtida arbete, utan att
+kopplas till feed-adaptern. Identitet, ägarskap, session och
+datapubliceringsrättighetsgrind behövs för v1 oberoende av betalning.
+Fortsätt med [kundklientens kärnflöde](SKOGSSIKT_V1_SYNTHETIC_CUSTOMER_CLIENT_2026-12-20.md).

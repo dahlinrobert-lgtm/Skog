@@ -1288,3 +1288,278 @@ class ActualHistoryRebaselineTests(unittest.TestCase):
         self.assertTrue(v["pair_verified"])
         self.assertEqual(v["events_emitted"],0)
         self.assertFalse(v["live_authorized"])
+
+
+# Test-only composition. The pointer CAS and SQLite transaction are separate,
+# NOT distributed atomic commit. No production recovery/activation API.
+class LinkedHistoryRotationFixture:
+    def __init__(self, path):
+        import sqlite3
+        self.path = path
+        self.case = IntegratedRotationTests()
+        self.case.setUp()
+        c = self.case
+        before = c.active_bundle(c.old_pin,c.old)
+        r = history_run(c.old,bundle=before)
+        if r["status"] != "silent_baseline":
+            raise AssertionError("initial fixture history not qualified")
+        self.head = r["checkpoint_sha256"]
+        self.old_history = (r["checkpoint"],)
+        db = sqlite3.connect(path)
+        try:
+            with db:
+                db.execute("CREATE TABLE old_history (seq INTEGER PRIMARY KEY, raw BLOB NOT NULL)")
+                db.execute("CREATE TABLE pair (slot TEXT PRIMARY KEY, raw BLOB NOT NULL)")
+                db.execute("INSERT INTO old_history VALUES (?,?)",(1,r["checkpoint"]))
+        finally:
+            db.close()
+        self.attempted = False
+        self.inputs = None
+        self.proposal = None
+        self.target_pin = None
+        self.binding = None
+        self.expected_binding_sha256 = None
+        c.store.writes.clear()
+
+    def readback(self):
+        import sqlite3
+        # Explicit close, no process-global database/cache.
+        db = sqlite3.connect(self.path)
+        try:
+            old = tuple(x[0] for x in db.execute("SELECT raw FROM old_history ORDER BY seq"))
+            pair = dict(db.execute("SELECT slot,raw FROM pair"))
+            return old,pair
+        finally:
+            db.close()
+
+    def run(self, stop=None):
+        import sqlite3
+        from dataclasses import asdict
+        from scripts.lantmateriet_active_version_reader import ActiveReadPin, _read_approved_delivery
+        from scripts.lantmateriet_pinned_activation import (
+            ActivationRejected, _canonical, _hash, _pointer_payload,
+        )
+        from scripts.lantmateriet_pinned_version_custody import (
+            _VersionAdapter, _validate_approval, _version_pointer_fields, activate_version_pinned,
+        )
+        from scripts.property_snapshot_match import rehearse_fixture_history_rebaseline
+        if self.attempted:
+            raise ActivationRejected("test one-shot already consumed")
+        self.attempted = True
+        c = self.case
+        previous = c.active_bundle(c.old_pin,c.old)
+        a = c.new_approval
+        if a.activation.predecessor != c.predecessor:
+            raise ActivationRejected("test predecessor link mismatch")
+        _validate_approval(c.store,a)
+        raw,_ = _read_approved_delivery(_VersionAdapter(c.store,a),a)
+        target = c.bind(raw,a,c.new)
+        after = c.active_bundle(c.old_pin,c.old)
+        old,pair = self.readback()
+        if pair:
+            raise ActivationRejected("test prior transition observed")
+        # Expected pins come from independent fixture expectations and exact
+        # historical SHA, never reconstructed from the stored pair.
+        self.inputs = rebaseline_args(c.old,c.new,old,self.head) | dict(
+            predecessor=previous,candidate=target,
+            observed_before_pins=c.property_pins(previous),
+            observed_after_pins=c.property_pins(after))
+        p = rehearse_fixture_history_rebaseline(**self.inputs)
+        if p["status"] != "silent_rebaseline_proposed":
+            return p
+        self.proposal = p
+        expected_pointer_hash = _hash(_canonical(_pointer_payload(a.activation,_version_pointer_fields(a))))
+        # Single fake CAS only; unknown commit has no usable receipt/pin.
+        receipt = activate_version_pinned(c.store,a)
+        if receipt["pointer_sha256"] != expected_pointer_hash:
+            raise ActivationRejected("test target pointer hash mismatch")
+        pin = ActiveReadPin(a,expected_pointer_hash,receipt["committed_etag"])
+        confirmed = c.active_bundle(pin,c.new)
+        # Recompute using confirmed, exact active reader bytes, not staged
+        # content or a caller-provided matcher report.
+        confirmed_inputs = self.inputs | {"candidate":confirmed}
+        verified = rehearse_fixture_history_rebaseline(**confirmed_inputs)
+        if verified != p:
+            raise ActivationRejected("test target history proposal mismatch")
+        self.inputs = confirmed_inputs
+        self.target_pin = pin
+        self.binding = _canonical(dict(schema=1,kind="synthetic_active_history_binding",
+            predecessor=asdict(c.old_pin),target=asdict(pin),
+            predecessor_history_sha256=self.head,transition_sha256=p["transition_sha256"],
+            checkpoint_sha256=p["checkpoint_sha256"]))
+        # Test fixture expects the binding independently of the SQLite
+        # observation; actual ETag is receipt-derived, not external authority.
+        self.expected_binding_sha256 = _hash(self.binding)
+        if stop == "after_cas":
+            return {"status":"fixture_pending","events_emitted":0}
+        db = sqlite3.connect(self.path)
+        try:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute("INSERT INTO pair VALUES (?,?)",("transition",p["transition"]))
+                if stop == "before_history_commit":
+                    raise RuntimeError("test interrupted transaction")
+                db.execute("INSERT INTO pair VALUES (?,?)",("checkpoint",p["checkpoint"]))
+                db.execute("INSERT INTO pair VALUES (?,?)",("binding",self.binding))
+        finally:
+            db.close()
+        return self.recover()
+
+    def recover(self):
+        from scripts.lantmateriet_pinned_activation import ActivationRejected,_hash
+        from scripts.property_snapshot_match import verify_fixture_history_rebaseline
+        blocked = dict(status="fixture_hold",pair_verified=False,events_emitted=0,
+                       comparison_eligible=False,customer_publication=False,live_authorized=False)
+        if self.target_pin is None or self.expected_binding_sha256 is None:
+            return blocked | {"reason":"missing_exact_target_receipt"}
+        old,pair = self.readback()
+        if not pair:
+            return blocked | {"reason":"history_pair_not_observed"}
+        if (set(pair) != {"transition","checkpoint","binding"}
+                or _hash(pair["binding"]) != self.expected_binding_sha256
+                or pair["binding"] != self.binding):
+            return blocked | {"reason":"history_binding_mismatch"}
+        try:
+            confirmed = self.case.active_bundle(self.target_pin,self.case.new)
+        except ActivationRejected:
+            return blocked | {"reason":"active_target_unverified"}
+        # No retry, rebase or write here; receipt-era old observation is
+        # historical. Replay candidate and persisted old chain separately.
+        return verify_fixture_history_rebaseline(
+            observed_transition=pair["transition"],observed_checkpoint=pair["checkpoint"],
+            expected_transition_sha256=self.proposal["transition_sha256"],
+            **(self.inputs | dict(candidate=confirmed,history=old)))
+
+
+class LinkedHistoryRotationTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        hits = [{"reference":"fixture-ref-adjacent","relation":"shared_boundary"}]
+        for target, options in (
+            ("_classify_neighbors",dict(return_value={"status":"complete","hits":hits})),
+            ("_match",dict(side_effect=mock_no_intersection))):
+            patcher = patch("scripts.property_snapshot_match."+target,**options)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.f = LinkedHistoryRotationFixture(Path(t.name)/"rehearsal.db")
+
+    def change_db(self,sql,args=()):
+        import sqlite3
+        db = sqlite3.connect(self.f.path)
+        try:
+            with db:
+                db.execute(sql,args)
+        finally:
+            db.close()
+
+    def test_exact_cas_and_history_pair_reopen_no_alerts(self):
+        from tests.test_lantmateriet_pinned_version_custody import POINTER
+        f = self.f
+        before = f.case.store.versions.copy()
+        r = f.run()
+        self.assertTrue(r["pair_verified"])
+        self.assertEqual(f.case.store.writes,[(POINTER,f.case.old_pin.pointer_etag)])
+        old,pair = f.readback()
+        self.assertEqual(old,f.old_history)
+        self.assertEqual(f.case.store.versions,before)
+        self.assertEqual(set(pair),{"transition","checkpoint","binding"})
+        self.assertEqual(r["events_emitted"],0)
+        self.assertFalse(r["comparison_eligible"])
+        self.assertEqual(f.recover(),r)
+        self.assertEqual(len(f.case.store.writes),1)
+
+    def test_corrupt_old_history_blocks_before_cas(self):
+        self.change_db("UPDATE old_history SET raw=?",(b"damaged",))
+        r = self.f.run()
+        self.assertEqual(r["reason"],"predecessor_history_not_exact")
+        self.assertEqual(self.f.case.store.writes,[])
+        self.assertEqual(self.f.readback()[1],{})
+
+    def test_changed_source_snapshot_blocks_before_cas(self):
+        c = self.f.case
+        c.new.docs["own","planned"]["records"][0]["geometry"]=polygon(500)
+        c.new.pin(("own","planned"))
+        r = self.f.run()
+        self.assertEqual(r["reason"],"generation_switch_unqualified")
+        self.assertEqual(c.store.writes,[])
+        self.assertEqual(self.f.readback()[1],{})
+
+    def test_conflict_no_history_or_retry(self):
+        from scripts.lantmateriet_pinned_activation import ActivationConflict, ActivationRejected
+        from tests.test_lantmateriet_pinned_version_custody import POINTER
+        c = self.f.case
+        c.store.before_write = lambda:c.store.put(POINTER,b"fixture-winner")
+        with self.assertRaises(ActivationConflict):
+            self.f.run()
+        self.assertEqual(self.f.readback(),(self.f.old_history,{}))
+        self.assertFalse(self.f.recover()["pair_verified"])
+        with self.assertRaises(ActivationRejected):
+            self.f.run()
+        self.assertEqual(len(c.store.writes),1)
+
+    def test_unknown_commit_no_history_even_if_target_was_written(self):
+        from scripts.lantmateriet_pinned_activation import ActivationOutcomeUnknown
+        c = self.f.case
+        c.store.unknown = True
+        with self.assertRaises(ActivationOutcomeUnknown):
+            self.f.run()
+        self.assertEqual(self.f.readback(),(self.f.old_history,{}))
+        self.assertEqual(self.f.recover()["reason"],"missing_exact_target_receipt")
+        self.assertEqual(len(c.store.writes),1)
+
+    def test_target_version_loss_after_cas_no_history(self):
+        from scripts.lantmateriet_pinned_activation import ActivationRejected
+        c = self.f.case
+        p = c.new_approval.package
+        c.store.after_write = lambda:c.store.versions.pop((p.scope,p.name,p.version_id))
+        with self.assertRaises(ActivationRejected):
+            self.f.run()
+        self.assertEqual(self.f.readback(),(self.f.old_history,{}))
+        self.assertFalse(self.f.recover()["pair_verified"])
+        self.assertEqual(len(c.store.writes),1)
+
+    def test_after_cas_before_local_commit_stays_hold(self):
+        r = self.f.run(stop="after_cas")
+        self.assertEqual(r["status"],"fixture_pending")
+        self.assertEqual(self.f.readback(),(self.f.old_history,{}))
+        self.assertEqual(self.f.recover()["reason"],"history_pair_not_observed")
+        self.assertEqual(len(self.f.case.store.writes),1)
+
+    def test_local_transaction_interruption_no_partial_pair(self):
+        with self.assertRaisesRegex(RuntimeError,"interrupted transaction"):
+            self.f.run(stop="before_history_commit")
+        self.assertEqual(self.f.readback(),(self.f.old_history,{}))
+        self.assertFalse(self.f.recover()["pair_verified"])
+        self.assertEqual(len(self.f.case.store.writes),1)
+
+    def test_recovery_rejects_pair_tamper_and_active_pointer_epoch(self):
+        from tests.test_lantmateriet_pinned_version_custody import POINTER
+        self.assertTrue(self.f.run()["pair_verified"])
+        old,pair = self.f.readback()
+        self.change_db("UPDATE pair SET raw=? WHERE slot='binding'",(b"wrong",))
+        self.assertEqual(self.f.recover()["reason"],"history_binding_mismatch")
+        self.change_db("UPDATE pair SET raw=? WHERE slot='binding'",(pair["binding"],))
+        self.change_db("UPDATE pair SET raw=? WHERE slot='checkpoint'",(old[0],))
+        self.assertEqual(self.f.recover()["reason"],"transition_or_genesis_mismatch")
+        self.change_db("UPDATE pair SET raw=? WHERE slot='checkpoint'",(pair["checkpoint"],))
+        c = self.f.case
+        c.store.put(POINTER,c.store.store[POINTER].raw)
+        self.assertEqual(self.f.recover()["reason"],"active_target_unverified")
+        self.assertEqual(len(c.store.writes),1)
+
+
+class ActualLinkedHistoryRotationTests(unittest.TestCase):
+    def test_actual_matcher_full_chain_new_baseline_no_false_alert(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            f = LinkedHistoryRotationFixture(Path(tmp)/"rehearsal.db")
+            r = f.run()
+            self.assertTrue(r["pair_verified"])
+            self.assertEqual(r["events_emitted"],0)
+            self.assertFalse(r["live_authorized"])
+            self.assertTrue(f.recover()["pair_verified"])
+            self.assertEqual(len(f.case.store.writes),1)

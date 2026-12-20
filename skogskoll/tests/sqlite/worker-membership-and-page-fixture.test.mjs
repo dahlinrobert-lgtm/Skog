@@ -314,3 +314,72 @@ test("HTTP rejects invalid session before calling policy or geometry and does no
   const serialized=JSON.stringify(result);
   for(const s of ["session-a","rights_evidence_ref","content_hash","baseline_head","history_id","alice"]) assert.ok(!serialized.includes(s),s);
 });
+
+import { createReleaseClient } from "../browser/customer-journey/release-client.mjs";
+const clientQuery={watch_area_id:"area-a",day:"2026-01-02",limit:1};
+test("release client collects signed pages atomically and detail matches all projections",async t=>{
+  const {http,token}=httpSetup(t);
+  let calls=0;
+  const c=createReleaseClient({transport:r=>{calls++;return http.handle(r);}});
+  c.session(token());
+  const state=await c.open(clientQuery);
+  assert.equal(state.status,"ok");assert.equal(calls,3);
+  assert.equal(new Set(parity(state)).size,3);
+  const selected=await c.detail(state.feed[1].event_id);
+  assert.deepEqual(selected.detail,{event:state.feed[1],feature:state.map.features[1]});
+  selected.feed.length=0;assert.equal(c.snapshot().feed.length,3);
+  const empty=await c.open({...clientQuery,day:"2026-01-03"});
+  assert.equal(empty.status,"ok");assert.deepEqual(empty.feed,[]);
+});
+test("release client refuses foreign scope and never restores old state after logout",async t=>{
+  const {http,token}=httpSetup(t);let resume;
+  const c=createReleaseClient({transport:r=>new Promise(resolve=>{resume=()=>resolve(http.handle(r));})});
+  c.session(token());const old=c.open(clientQuery);
+  assert.deepEqual(c.snapshot(),{status:"loading"});
+  c.logout();resume();assert.deepEqual(await old,{status:"superseded"});
+  assert.deepEqual(c.snapshot(),{status:"signed_out"});
+  const b=createReleaseClient({transport:r=>http.handle(r)});
+  b.session(token("bob","session-b"));
+  assert.deepEqual(await b.open(clientQuery),{status:"not_found"});
+  assert.equal((await b.open({...clientQuery,watch_area_id:"area-b"})).status,"ok");
+  b.session(token());assert.deepEqual(b.snapshot(),{status:"idle"});
+});
+test("release client discards whole sequence on stale revision and session revocation",async t=>{
+  const {http,token,ctx,sessions}=httpSetup(t);
+  let calls=0;
+  const c=createReleaseClient({transport:r=>{if(++calls===2)ctx.revision=hash("new");return http.handle(r);}});
+  c.session(token());assert.deepEqual(await c.open(clientQuery),{status:"stale_cursor"});
+  const other=createReleaseClient({transport:r=>http.handle(r)});
+  other.session(token());const a=await other.open(clientQuery);assert.equal(a.status,"ok");
+  sessions.delete("alice:session-a");
+  assert.deepEqual(await other.detail(a.feed[0].event_id),{status:"unauthenticated"});
+});
+test("release client rejects corrupt parity, repeat cursor, wrong detail and cacheable output",async t=>{
+  const {http,token}=httpSetup(t);
+  const mutate=(r,b,headers=r.headers)=>new Response(JSON.stringify(b),{status:r.status,headers});
+  for(const kind of ["parity","cursor","cache","detail"]){
+    let cursor=null;
+    const c=createReleaseClient({transport:async req=>{
+      const r=http.handle(req),b=await r.json();
+      if(kind==="parity")b.history=[];
+      if(kind==="cursor"){if(cursor===null)cursor=b.next_cursor;else b.next_cursor=cursor;}
+      if(kind==="detail" && req.url.includes("/events/"))b.feature.geometry.coordinates=[21,65];
+      return mutate(r,b,kind==="cache"?{"content-type":"application/json; charset=utf-8"}:r.headers);
+    }});
+    c.session(token());const a=await c.open(clientQuery);
+    if(kind==="detail"){assert.equal(a.status,"ok");assert.deepEqual(await c.detail(a.feed[0].event_id),{status:"unavailable"});}
+    else assert.deepEqual(a,{status:"unavailable"});
+  }
+});
+test("release client new selection wins over delayed older response and no implicit network",async t=>{
+  const {http,token}=httpSetup(t);let release,first=true;
+  const c=createReleaseClient({transport:r=>{
+    if(first){first=false;return new Promise(resolve=>{release=()=>resolve(http.handle(r));});}
+    return http.handle(r);
+  }});
+  c.session(token());const pending=c.open(clientQuery);
+  const newer=await c.open({...clientQuery,day:"2026-01-03"});
+  assert.equal(newer.status,"ok");assert.equal(newer.day,"2026-01-03");
+  release();assert.deepEqual(await pending,{status:"superseded"});assert.deepEqual(c.snapshot(),newer);
+  assert.deepEqual(await c.detail("0".repeat(64)),{status:"not_found"});
+});
