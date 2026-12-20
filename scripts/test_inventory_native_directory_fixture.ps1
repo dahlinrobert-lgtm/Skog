@@ -138,3 +138,47 @@ if (@($result.datasets | Where-Object { $_.reason -cne "residency_evidence_missi
 Assert-AdapterHeld (Invoke-InventoryStatusAdapterCandidate -Enabled $true -Report $report -Bindings $bindings -ObservationBatch $batch -NowUtc "2026-12-22T08:00:01Z") "stale_report"
 if (($report | ConvertTo-Json -Depth 10 -Compress) -cne $before) { throw "Adapter altered original report." }
 Write-Host "PASS: 13 synthetic opt-in adapter cases, native observation parity, legacy schema and no authority."
+
+# Cross-runtime replay of the actual synthetic adapter outputs only.
+function Read-SyntheticHandoff($projection, [string]$referenceUtc) {
+    $payload = $projection | ConvertTo-Json -Depth 10 -Compress
+    $received = $payload | python (Join-Path $PSScriptRoot "inventory_status_handoff.py") $referenceUtc
+    if ($LASTEXITCODE -ne 0) { throw "Synthetic consumer failed." }
+    $view = $received | ConvertFrom-Json
+    if ($view.schema_version -cne "inventory-handoff-candidate-1" -or $view.pilot_authorized -isnot [bool] -or $view.pilot_authorized) {
+        throw "Unexpected consumer schema or authorization."
+    }
+    foreach ($entry in @($view) + @($view.datasets)) {
+        if ($entry.file_read_authorized -isnot [bool] -or $entry.file_read_authorized -or
+            $entry.physical_residency_verified -isnot [bool] -or $entry.physical_residency_verified) {
+            throw "Consumer promoted metadata."
+        }
+    }
+    if ($received -match 'fixture-[abc]|\.bin|relative_path|root_id|[a]{64}|private-canary') {
+        throw "Consumer disclosed fixture identity."
+    }
+    return $view
+}
+$view = Read-SyntheticHandoff $expected $at
+if ($view.report_state -cne "metadata_ready" -or $view.observed_at_utc -cne $expected.observed_at_utc -or
+    @($view.datasets).Count -ne 3) { throw "Positive native consumer replay mismatch." }
+for ($i=0; $i -lt 3; $i++) {
+    if ($view.datasets[$i].dataset_alias -cne $expected.datasets[$i].dataset_alias -or
+        $view.datasets[$i].status -cne $expected.datasets[$i].status -or
+        $view.datasets[$i].reason -cne $expected.datasets[$i].reason -or
+        $view.datasets[$i].candidate_count -ne $expected.datasets[$i].candidate_count -or
+        $view.datasets[$i].scope_covered -ne $expected.datasets[$i].scope_covered) {
+        throw "Native consumer parity mismatch."
+    }
+}
+$view = Read-SyntheticHandoff $expected "2026-12-22T08:00:00.0000001Z"
+if ($view.report_state -cne "unknown" -or $view.reason -cne "handoff_stale_report" -or
+    @($view.datasets | Where-Object { $_.status -cne "unknown" }).Count -ne 0) {
+    throw "Consumer accepted stale handoff."
+}
+$view = Read-SyntheticHandoff $result $at
+if ($view.report_state -cne "metadata_ready" -or
+    @($view.datasets | Where-Object { $_.reason -cne "residency_evidence_missing" -or $_.status -cne "unknown" }).Count -ne 0) {
+    throw "Consumer promoted legacy metadata."
+}
+Write-Host "PASS: 3 synthetic cross-runtime handoff replays; native parity, stale denial, legacy unknown."
