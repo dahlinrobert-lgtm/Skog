@@ -174,11 +174,12 @@ class CustodyTests(unittest.TestCase):
 
     def test_custody_missing_or_tampered_even_with_updated_manifest_pin(self):
         a = prepare(self.s)
-        for mutate in (lambda m:m.pop("custody"),
+        for case, mutate in zip(('missing_custody', 'activation_authorized', 'latest_package_version', 'custody_digest_mismatch'),
+                    (lambda m:m.pop("custody"),
                        lambda m:m["custody"].update(activation_authorized=True),
                        lambda m:m["custody"]["package"].update(version_id="latest"),
-                       lambda m:m.update(custody_sha256="0"*64)):
-            with self.subTest(mutate=mutate):
+                       lambda m:m.update(custody_sha256="0"*64)), strict=True):
+            with self.subTest(case=case):
                 self.deny(replace_manifest(self.s,a,mutate))
 
     def test_recomputed_custody_digest_does_not_replace_exact_version_binding(self):

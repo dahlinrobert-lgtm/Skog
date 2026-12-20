@@ -170,8 +170,9 @@ class SyntheticScopeContractTests(unittest.TestCase):
 
     def test_strict_scope_rejects_noncallable_and_nonboolean_flag(self):
         with patch("scripts.private_property_synthetic_transport.private_search") as search:
-            for requirement, scoped in ((True, True), (1, lambda *_: True), ("true", lambda *_: True)):
-                with self.subTest(requirement=requirement, scoped=scoped):
+            for case, (requirement, scoped) in zip(('noncallable_scope', 'integer_requirement', 'string_requirement'),
+                        ((True, True), (1, lambda *_: True), ("true", lambda *_: True)), strict=True):
+                with self.subTest(case=case):
                     status, _, raw = handle(
                         self.store, "POST", "application/json", "fixture:opaque",
                         self.request, verify=self.resolve, entitled=lambda _: True,
