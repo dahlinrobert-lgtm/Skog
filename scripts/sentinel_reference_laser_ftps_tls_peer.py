@@ -84,11 +84,14 @@ class TLSBoundary:
         self.close()
         raise Stop(reason) from None
 
+    def _make_context(self):
+        return _context()
+
     def _wrap(self, raw, expected):
         if _peer(raw) != expected:
             raise Stop("tls_peer_mismatch")
         self._reader._remaining()
-        ctx = _context()
+        ctx = self._make_context()
         raw.settimeout(self._reader._remaining())
         secured = ctx.wrap_socket(
             raw, server_hostname=HOST, do_handshake_on_connect=False,
