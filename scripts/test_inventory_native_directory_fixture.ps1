@@ -152,6 +152,13 @@ function Read-SyntheticHandoff($projection, [string]$referenceUtc) {
         $decoded.reason -cne "fresh_complete_declared_scope" -or $decoded.max_age_hours -ne 36 -or @($decoded.datasets).Count -ne 3) {
         throw "Synthetic producer JSON ready structure mismatch."
     }
+    if ($projection.observed_at_utc -cne "2026-12-20T20:00:00.0000000Z" -or
+        -not $payload.Contains('"observed_at_utc":"2026-12-20T20:00:00.0000000Z"') -or
+        $decoded.file_read_authorized -isnot [bool] -or $decoded.file_read_authorized -or
+        $decoded.physical_residency_verified -isnot [bool] -or $decoded.physical_residency_verified) {
+        throw "Synthetic producer JSON timestamp or authority mismatch."
+    }
+    $i = 0
     foreach ($row in $decoded.datasets) {
         $rowKeys = @($row.PSObject.Properties.Name | Sort-Object) -join ","
         if ($rowKeys -cne "candidate_count,dataset_alias,file_read_authorized,physical_residency_verified,reason,scope_covered,status") {
@@ -162,6 +169,15 @@ function Read-SyntheticHandoff($projection, [string]$referenceUtc) {
             $row.physical_residency_verified -isnot [bool] -or $row.physical_residency_verified) {
             throw "Synthetic producer JSON row semantics mismatch."
         }
+        if ($row.dataset_alias -cne $aliases[$i] -or -not (
+            ($row.status -ceq "local_candidate_hint" -and $row.reason -ceq "ordinary_fixed_volume_metadata") -or
+            ($row.status -ceq "unknown" -and $row.reason -ceq "residency_evidence_missing"))) {
+            throw "Synthetic producer JSON native status or reason mismatch."
+        }
+        $i++
+    }
+    if ($payload -match 'fixture-[abc]|\.bin|relative_path|root_id|[a]{64}|private-canary') {
+        throw "Synthetic producer disclosed fixture identity."
     }
     # Avoid Windows PowerShell's native text pipeline completely. Feed the
     # actual serialized projection as exact UTF-8 bytes over the child pipe.
@@ -187,7 +203,15 @@ function Read-SyntheticHandoff($projection, [string]$referenceUtc) {
     $process.StartInfo = $start
     $started = $false
     try {
-        $started = $process.Start()
+        # On .NET Framework the process stdin writer can use Console.InputEncoding
+        # at construction. Prevent a preamble before writing the raw bytes.
+        $previousEncoding = [Console]::InputEncoding
+        try {
+            [Console]::InputEncoding = $encoding
+            $started = $process.Start()
+        } finally {
+            [Console]::InputEncoding = $previousEncoding
+        }
         if (-not $started) { throw "Synthetic consumer failed to start." }
         $stdout = $process.StandardOutput.ReadToEndAsync()
         $stderr = $process.StandardError.ReadToEndAsync()
@@ -228,6 +252,11 @@ function Read-SyntheticHandoff($projection, [string]$referenceUtc) {
     }
     # Keep wire bytes (ASCII JSON emitted by Python) separately from the decoded
     # object: PowerShell JSON date decoding can change the timestamp type/format.
+    if ($view.reason -ceq "handoff_invalid_payload") {
+        # All input fields above are validated against the fixed, public CI
+        # fixture schema/value allowlist. No real report or identity is here.
+        Write-Host ("Synthetic producer JSON only: " + $payload)
+    }
     return [pscustomobject]@{ view=$view; wire=$received }
 }
 function Assert-ReadyHandoff($replay, $projection) {
