@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -168,6 +169,59 @@ def compare(full, sparse, expected, revision):
             "sparse_test_seconds": sum(x["seconds"] for x in sparse["steps"])}
 
 
+
+def checkout_measurement(value):
+    if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+        raise ValueError("invalid checkout duration")
+    return value
+
+
+def compare_trials(reports, expected, revision):
+    """Two independent paired trials; compare every command and event across all four."""
+    if set(reports) != {(trial, mode) for trial in (1, 2) for mode in ("full", "sparse")}:
+        raise ValueError("missing or unexpected paired cohort")
+    trial_summaries = []
+    reference = reports[(1, "full")]
+    for trial in (1, 2):
+        full, sparse = reports[(trial, "full")], reports[(trial, "sparse")]
+        for mode, report in (("full", full), ("sparse", sparse)):
+            if report.get("mode") != mode:
+                raise ValueError("trial mode mismatch")
+            if type(report.get("trial")) is not int or report["trial"] != trial:
+                raise ValueError("trial provenance mismatch")
+            checkout_measurement(report.get("checkout_seconds"))
+            if report["checkout"] != reports[(1, mode)]["checkout"]:
+                raise ValueError("cross-trial checkout census mismatch")
+            if report["runtime"] != reference["runtime"]:
+                raise ValueError("cross-trial runtime mismatch")
+            if [x["results"] for x in report["steps"]] != [x["results"] for x in reference["steps"]]:
+                raise ValueError("cross-trial reported test identity/outcome mismatch")
+        summary = compare(full, sparse, expected, revision)
+        full_seconds, sparse_seconds = full["checkout_seconds"], sparse["checkout_seconds"]
+        summary.update(trial=trial, full_checkout_seconds=full_seconds,
+                       sparse_checkout_seconds=sparse_seconds,
+                       checkout_saved_seconds=full_seconds-sparse_seconds)
+        trial_summaries.append(summary)
+    return {"revision": revision, "trials": trial_summaries,
+            "reported_parity_all_four": True,
+            "sparse_faster_in_both": all(x["checkout_saved_seconds"] > 0 for x in trial_summaries)}
+
+
+def read_trial_reports(root):
+    expected = {f"customer-ui-checkout-{mode}-{trial}": (trial, mode)
+                for trial in (1, 2) for mode in ("full", "sparse")}
+    entries = {p.name: p for p in root.iterdir()}
+    if set(entries) != set(expected):
+        raise ValueError("incorrect report artifact set")
+    reports = {}
+    for name, key in expected.items():
+        path = entries[name]
+        if not path.is_dir() or {p.name for p in path.iterdir()} != {"report.json"}:
+            raise ValueError("incorrect report artifact contents")
+        reports[key] = json.loads((path / "report.json").read_text())
+    return reports
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
@@ -176,18 +230,30 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     r = sub.add_parser("run")
     r.add_argument("--mode", choices=("full", "sparse"), required=True)
+    r.add_argument("--trial", type=int, choices=(1, 2))
+    r.add_argument("--checkout-seconds", type=float)
     c = sub.add_parser("compare")
     c.add_argument("--full", type=Path, required=True)
     c.add_argument("--sparse", type=Path, required=True)
+    repeat = sub.add_parser("compare-trials")
+    repeat.add_argument("--reports-dir", type=Path, required=True)
     args = parser.parse_args()
     root = args.root.resolve()
     if args.action == "run":
+        if (args.trial is None) != (args.checkout_seconds is None):
+            parser.error("trial and checkout-seconds must be supplied together")
+        if args.trial is not None:
+            checkout_measurement(args.checkout_seconds)
         result = run(root, args.mode, args.revision)
+        if args.trial is not None:
+            result.update(trial=args.trial, checkout_seconds=args.checkout_seconds)
+    elif args.action == "compare-trials":
+        result = compare_trials(read_trial_reports(args.reports_dir), commands(root), args.revision)
     else:
         result = compare(json.loads(args.full.read_text()), json.loads(args.sparse.read_text()),
                          commands(root), args.revision)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-    if args.action == "compare":
+    if args.action != "run":
         print(json.dumps(result, indent=2))
 
 

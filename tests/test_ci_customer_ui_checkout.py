@@ -1,5 +1,6 @@
 """Regression for experimental UI checkout comparison, no external data."""
 import copy
+import json
 from pathlib import Path
 import tempfile
 import subprocess
@@ -94,6 +95,66 @@ class ReportTests(unittest.TestCase):
             (root / "docs/evidence.json").unlink()
             with self.assertRaises(ValueError):
                 c.census(root, "sparse")
+
+    def paired_reports(self):
+        return {(trial, mode): dict(self.report(mode), trial=trial,
+                                   checkout_seconds=50 if mode == "full" else 4)
+                for trial in (1, 2) for mode in ("full", "sparse")}
+
+    def test_two_trials_require_exact_all_four_outcomes(self):
+        reports = self.paired_reports()
+        result = c.compare_trials(reports, ["node example"], "rev")
+        self.assertTrue(result["reported_parity_all_four"])
+        self.assertTrue(result["sparse_faster_in_both"])
+        self.assertEqual([x["checkout_saved_seconds"] for x in result["trials"]], [46, 46])
+        reports[(2, "sparse")]["checkout_seconds"] = 60
+        self.assertFalse(c.compare_trials(reports, ["node example"], "rev")["sparse_faster_in_both"])
+        # Timing regression remains visible; it is not falsely marked a parity failure.
+        for change in ("missing", "extra", "trial", "timing", "runtime", "outcome", "census", "mode"):
+            bad = self.paired_reports()
+            if change == "missing":
+                del bad[(2, "sparse")]
+            elif change == "extra":
+                bad[(3, "full")] = self.report("full")
+            elif change == "trial":
+                bad[(2, "sparse")]["trial"] = 1
+            elif change == "timing":
+                bad[(2, "sparse")]["checkout_seconds"] = float("nan")
+            elif change == "runtime":
+                bad[(2, "full")]["runtime"] = {"node": "24"}
+                bad[(2, "sparse")]["runtime"] = {"node": "24"}
+            elif change == "outcome":
+                for mode in ("full", "sparse"):
+                    bad[(2, mode)]["steps"][0]["results"][0][0] = "changed"
+            elif change == "census":
+                bad[(2, "sparse")]["checkout"]["bytes"] = 11
+            else:
+                bad[(2, "sparse")]["mode"] = "full"
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                c.compare_trials(bad, ["node example"], "rev")
+
+    def test_invalid_checkout_measurements(self):
+        for value in (None, True, 0, -1, "1", float("inf"), float("nan")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                c.checkout_measurement(value)
+
+    def test_trial_artifacts_require_exact_set_and_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = self.paired_reports()
+            for (trial, mode), report in reports.items():
+                target = root / f"customer-ui-checkout-{mode}-{trial}"
+                target.mkdir()
+                (target / "report.json").write_text(json.dumps(report))
+            self.assertEqual(c.read_trial_reports(root), reports)
+            extra = root / "unexpected"
+            extra.mkdir()
+            with self.assertRaises(ValueError):
+                c.read_trial_reports(root)
+            extra.rmdir()
+            (root / "customer-ui-checkout-full-1" / "extra.json").write_text("{}")
+            with self.assertRaises(ValueError):
+                c.read_trial_reports(root)
 
     def test_workflow_drift_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -16,6 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         mode: [full, sparse]
+        trial: [1, 2]
     steps:
       - name: Record checkout start
         run: date +%s%N >> "$RUNNER_TEMP/checkout-start"
@@ -41,17 +42,18 @@ jobs:
             !/data/
       - name: Measure checkout interval
         run: |
-          python3 -c 'import pathlib,sys,time; start=int(pathlib.Path(sys.argv[1]).read_text()); print("checkout_seconds", (time.time_ns()-start)/1e9)' "$RUNNER_TEMP/checkout-start"
+          python3 -c 'import pathlib,sys,time; start=int(pathlib.Path(sys.argv[1]).read_text()); seconds=(time.time_ns()-start)/1e9; print("checkout_seconds", seconds); print(f"UI_CHECKOUT_SECONDS={seconds}", file=open(sys.argv[2],"a"))' "$RUNNER_TEMP/checkout-start" "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Run exact ordinary commands and a reversible negative control
         env:
           MODE: ${{ matrix.mode }}
-        run: python3 -B scripts/ci_customer_ui_checkout.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/report.json" run --mode "$MODE"
+          TRIAL: ${{ matrix.trial }}
+        run: python3 -B scripts/ci_customer_ui_checkout.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/report.json" run --mode "$MODE" --trial "$TRIAL" --checkout-seconds "$UI_CHECKOUT_SECONDS"
       - uses: actions/upload-artifact@v4
         with:
-          name: customer-ui-checkout-${{ matrix.mode }}
+          name: customer-ui-checkout-${{ matrix.mode }}-${{ matrix.trial }}
           path: ${{ runner.temp }}/report.json
           if-no-files-found: error
           retention-days: 7
@@ -62,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require both checkout cohorts to succeed
+      - name: Require all four checkout cohorts to succeed
         env:
           COHORT_RESULT: ${{ needs.checkout-cohort.result }}
         run: test "$COHORT_RESULT" = success
@@ -77,11 +79,10 @@ jobs:
         with:
           pattern: customer-ui-checkout-*
           path: ${{ runner.temp }}/reports
-      - name: Compare exact reported identities and outcomes
+      - name: Compare both pairs and exact cross-trial reported outcomes
         run: |
-          python3 -B scripts/ci_customer_ui_checkout.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/summary.json" compare \
-            --full "$RUNNER_TEMP/reports/customer-ui-checkout-full/report.json" \
-            --sparse "$RUNNER_TEMP/reports/customer-ui-checkout-sparse/report.json"
+          python3 -B scripts/ci_customer_ui_checkout.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/summary.json" compare-trials \
+            --reports-dir "$RUNNER_TEMP/reports"
       - uses: actions/upload-artifact@v4
         with:
           name: customer-ui-checkout-summary
