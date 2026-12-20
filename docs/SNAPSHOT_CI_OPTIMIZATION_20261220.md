@@ -1,0 +1,88 @@
+# Snapshot storage CI – evidence-first optimization (2026-12-20)
+
+Owner approved continuing the optimization plan and inventorying other frequently
+run PR workflows **after** Snapshot storage is complete. No production, cloud,
+data, credentials, permissions or source status changes are in scope.
+
+## Verified baseline
+
+[Snapshot storage #1987](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50614343409/job/156177604776)
+(PR #1927): success; job 253 seconds, checkout 45, install 19, unittest step 184.
+Raw log: Ran 4335 tests in 180.010s, OK (skipped=2). The job runs all
+`python -m unittest discover -s tests -v`, not only snapshot storage.
+Four other successful jobs:
+[50557710158](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50557710158) 229s,
+[50556766452](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50556766452) 217s,
+[50555303460](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50555303460) 226s,
+[50553890609](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50553890609) 225s.
+Test steps 163–182s in those four jobs. These are historical observations, not the
+baseline for a changed test inventory.
+
+## Staged experiment (not a replacement PR check)
+
+- Existing `.github/workflows/snapshot-store-tests.yml` is unchanged. No
+  required-check name, trigger, test, assertion, skip, timeout or dependency
+  constraint is removed or changed.
+- Separate `snapshot-store-benchmark.yml`: PR trigger only for the experiment's
+  three code/config files, plus manual dispatch. No recurring schedule. Read-only
+  GitHub permissions, no persisted checkout credential, no live data or secrets.
+  One full serial profiling job, 2+4 independent runner shards, one comparison
+  job. This is intentionally more runner work than ordinary CI; not the final
+  optimized job arrangement.
+- Same Python version, dependency command and unittest discovery as current gate.
+  Whole modules remain together (module/class fixtures and discovery ordering
+  within each shard). Exact discovered test identity census; duplicate or
+  unsupported suite/discovery errors fail closed. Deterministic greedy balancing
+  based on per-test measured duration summed by module; import/module/class setup
+  overhead is not fully included in weights. Every shard independently discovers
+  the full inventory before selecting assigned modules. No timeout shortening.
+- Comparison requires the exact same revision, Python version and pip-freeze
+  fingerprint, complete expected shard sets, exact assignments, total start count
+  and multiset of outcomes (including existing skip, expected failure, subtest
+  events, class/module fixture skips, and skips' reason hashes). Failed/cancelled/
+  missing shards cannot approve parity. Short-lived artifacts contain test
+  identities/outcome codes, timings, fingerprints and hashed subtest IDs/reasons;
+  no exception payloads, data or credentials. Baseline parity is evidence for the
+  observed run, not proof of every order-dependent behavior or coverage metric.
+- Timings: report max/sum shard test and command elapsed, serial equivalents.
+  Actual job times, queue/setup/checkout/install/artifact overhead and runner
+  concurrency must be observed separately from Actions job metadata. Total
+  experiment workflow elapsed is NOT expected steady-state PR latency because
+  it intentionally waits for baseline profiling before all shards. Actual
+  speedup and cost remain unknown pending hosted comparison.
+
+## Local verification
+
+Python 3.12: `python -m unittest discover -s tests -p test_ci_snapshot_benchmark.py -v`
+9/9 successful (assignment, exact coverage, duplicate/custom suites, missing or
+duplicate shards, mismatched provenance/outcomes, skip and subtest records).
+Independent CLI with five synthetic test modules: 20 discovered identities,
+15 started tests (class fixture skips), serial and 2-/4-shard exact outcome
+comparison PASS; expected failures, skips and subtests included. Python compile
+and YAML parse PASS. Full repo suite not run locally; Git HTTPS certificate
+validation blocked the local clone, no TLS bypass attempted. GitHub connector
+was used for source and evidence. Hosted experimental and legacy CI pending.
+
+## Remaining stages
+
+1. Review hosted legacy CI and experimental 1/2/4 comparison on the exact same PR
+   merge revision; compare legacy unittest log count and skip results with
+   experimental serial. Inspect failures, runtime environment and the complete
+   report. Never weaken comparison to achieve speed. If order dependencies or
+   divergent runtime versions are observed, investigate them before promotion.
+2. Measure repeated representative trials; choose a measured balance between
+   latency, runner work and stable test outcomes. Estimate steady-state critical
+   path and total runner minutes from actual per-job timings, not only test times.
+3. Separately test dependency cache (same dependency semantics, cache only
+   installation inputs, always run tests) and checkout savings only after
+   repo fixture/data dependency census. Keep full checkout until evidence
+   establishes safe alternatives.
+4. Only after parity and performance are verified, propose a separate PR for
+   permanent workflow change preserving the current `Snapshot storage tests / test`
+   check as a fail-closed aggregation gate. Validate missing/skipped/cancelled
+   prerequisite behavior and protected branch rules. Maintain a serial fallback.
+5. After Snapshot workflow is completed and verified, inventory other workflows
+   by PR frequency, duration, runner-minute totals, triggers and overlap. Prioritize
+   frequent PR checks, without changing their safety requirements.
+
+Preliminary goal 2–3 minutes was an estimate, not a measured result.
