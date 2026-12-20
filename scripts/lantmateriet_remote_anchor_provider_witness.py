@@ -130,7 +130,7 @@ class WitnessedRotatingWriterService(RotatingWriterService):
                     if after[0]!=before[0]+1 or updated[:-1]!=history:
                         raise ActivationRejected("exact one-event provider successor required")
                     # Witness commits FIRST; no success until provider commit.
-                    anchor.advance(before,after)
+                    self._advance_witness(anchor,before,after)
                     self._verify_history(anchor,after,updated)
                 elif before!=after or history!=updated:
                     raise ActivationRejected("read-only provider transaction changed history")
@@ -142,8 +142,23 @@ class WitnessedRotatingWriterService(RotatingWriterService):
         with self._paired_transaction() as (db,_):
             yield db
 
+    def _advance_witness(self,anchor,before,after):
+        anchor.advance(before,after)
+
     def dispatch(self,raw):
+        return self._dispatch(raw,None)
+
+    def dispatch_at_prefix(self,raw,prefix):
+        """One exact compare-and-append under both provider locks."""
+        if (type(prefix) is not list or len(prefix)!=2 or type(prefix[0]) is not int
+                or not 0<=prefix[0]<=MAX_EVENTS or not _hex(prefix[1],64)):
+            raise ActivationRejected("exact admitted provider prefix required")
+        return self._dispatch(raw,prefix)
+
+    def _dispatch(self,raw,prefix):
         with self._paired_transaction(advance=True) as (db,scanned):
+            if prefix is not None and list(self._history(db)[0])!=prefix:
+                raise ActivationRejected("admitted provider prefix changed")
             state,nonces,last,used = scanned
             if state.event_count>=MAX_EVENTS:
                 raise ActivationRejected("witnessed provider exhausted")
