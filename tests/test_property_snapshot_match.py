@@ -1087,3 +1087,204 @@ class ActualSnapshotHistoryTests(unittest.TestCase):
         self.assertEqual(result["source_counts"]["own/planned"]["changed_source_records"],1)
         self.assertEqual(result["events_emitted"],0)
         self.assertFalse(result["customer_publication"])
+
+
+def rebaseline_args(old, new, history, head):
+    pins = tuple(old.expected[z,"property"] for z in ("own","adjacent"))
+    return dict(predecessor=bundle(old), candidate=bundle(new), history=history,
+                expected_head_sha256=head, expected_active_pins=pins,
+                observed_before_pins=pins, observed_after_pins=pins,
+                candidate_predecessor_pins=pins, expected_reference="fixture-ref-own",
+                own_scope=old.scopes["own"], adjacent_scope=old.scopes["adjacent"],
+                as_of=110, max_age_by_source={"property":20,"planned":20,"completed":20},
+                max_layer_skew=5)
+
+
+class HistoryRebaselineTests(unittest.TestCase):
+    def setUp(self):
+        self.old = Fixture()
+        hits = [{"reference":"fixture-ref-adjacent","relation":"shared_boundary"}]
+        for target, options in (
+            ("_classify_neighbors", dict(return_value={"status":"complete","hits":hits})),
+            ("_match", dict(side_effect=mock_no_intersection))):
+            patcher = patch("scripts.property_snapshot_match."+target, **options)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        first = history_run(self.old)
+        refresh_source(self.old)
+        second = history_run(self.old,(first["checkpoint"],),first["checkpoint_sha256"])
+        self.history = (first["checkpoint"],second["checkpoint"])
+        self.head = second["checkpoint_sha256"]
+        self.new = rotated_fixture(self.old)
+        for z,x in (("own",1000),("adjacent",1010)):
+            self.new.docs[z,"property"]["records"][0]["geometry"] = polygon(x)
+            self.new.pin((z,"property"))
+
+    def inputs(self, **kw):
+        return rebaseline_args(self.old,self.new,self.history,self.head) | kw
+
+    def propose(self, **kw):
+        from scripts.property_snapshot_match import rehearse_fixture_history_rebaseline
+        return rehearse_fixture_history_rebaseline(**self.inputs(**kw))
+
+    def verify(self, transition, checkpoint, expected, **kw):
+        from scripts.property_snapshot_match import verify_fixture_history_rebaseline
+        return verify_fixture_history_rebaseline(
+            observed_transition=transition, observed_checkpoint=checkpoint,
+            expected_transition_sha256=expected, **self.inputs(**kw))
+
+    def test_silent_proposal_links_exact_old_head_and_new_genesis(self):
+        before = self.history
+        r = self.propose()
+        self.assertEqual(r["status"],"silent_rebaseline_proposed")
+        link = json.loads(r["transition"])
+        self.assertEqual(link["predecessor_head_sha256"],self.head)
+        self.assertEqual(link["predecessor_entries"],2)
+        self.assertEqual(link["candidate_genesis_sha256"],r["checkpoint_sha256"])
+        self.assertEqual(link["predecessor_generation"],self.old.generation)
+        self.assertEqual(link["candidate_generation"],self.new.generation)
+        self.assertEqual(json.loads(r["checkpoint"])["sequence"],1)
+        self.assertEqual(history_run(self.new,(r["checkpoint"],),r["checkpoint_sha256"])["status"],
+                         "unchanged")
+        self.assertEqual(self.history,before)
+        self.assertEqual(r["events_emitted"],0)
+        self.assertFalse(r["comparison_eligible"])
+        self.assertEqual(r["source_counts"],{})
+
+    def test_uncommitted_refresh_cannot_be_used_as_predecessor(self):
+        refresh_source(self.old,revision="9"*40,timestamp=102)
+        self.new = rotated_fixture(self.old)
+        r = self.propose()
+        self.assertEqual(r["reason"],"predecessor_history_not_exact")
+        self.assertIsNone(r["checkpoint"])
+
+    def test_truncated_history_wrong_anchor_or_no_history_blocks(self):
+        for history, head in (((),None),(self.history[:1],self.head),
+                              (self.history,"0"*64),
+                              ((self.history[0]+b" ",self.history[1]),self.head)):
+            with self.subTest(history_len=len(history),head=head):
+                r = self.propose(history=history,expected_head_sha256=head)
+                self.assertEqual(r["status"],"blocked")
+                self.assertIsNone(r["transition"])
+
+    def test_changed_source_snapshot_or_pointer_cannot_rebaseline(self):
+        r = self.propose(observed_after_pins=tuple(
+            self.new.expected[z,"property"] for z in ("own","adjacent")))
+        self.assertEqual(r["reason"],"generation_switch_unqualified")
+        self.new.docs["own","planned"]["records"][0]["geometry"]=polygon(500)
+        self.new.pin(("own","planned"))
+        r = self.propose()
+        self.assertEqual(r["reason"],"generation_switch_unqualified")
+        self.assertIsNone(r["checkpoint"])
+
+    def test_incomplete_candidate_blocks_and_old_chain_remains(self):
+        del self.new.observed["own","completed"]
+        r = self.propose()
+        self.assertEqual(r["reason"],"generation_switch_unqualified")
+        self.assertEqual(history_run(self.old,self.history,self.head)["status"],"unchanged")
+
+    def test_pair_readback_and_repeated_verification_never_emit_checkpoint(self):
+        r = self.propose()
+        for _ in range(2):
+            v = self.verify(r["transition"],r["checkpoint"],r["transition_sha256"])
+            self.assertTrue(v["pair_verified"])
+            self.assertIsNone(v["checkpoint"])
+            self.assertEqual(v["events_emitted"],0)
+            self.assertFalse(v["comparison_eligible"])
+        self.assertEqual(self.verify(None,None,r["transition_sha256"])["status"],"pair_not_observed")
+
+    def test_partial_tampered_pair_or_wrong_pin_never_verified(self):
+        r = self.propose()
+        t,c,d = r["transition"],r["checkpoint"],r["transition_sha256"]
+        for pair in ((t,None,d),(None,c,d),(t+b" ",c,d),(t,c+b" ",d),
+                     (t,c,"0"*64),(t,c,None),(t,self.history[-1],d)):
+            with self.subTest(pair_types=tuple(type(x).__name__ for x in pair)):
+                v = self.verify(*pair)
+                self.assertFalse(v["pair_verified"])
+                self.assertEqual(v["status"],"blocked")
+                self.assertIsNone(v["checkpoint"])
+
+    def test_new_generation_refresh_does_not_compare_old_geometry(self):
+        r = self.propose()
+        refresh_source(self.new,revision="9"*40,timestamp=102)
+        out = history_run(self.new,(r["checkpoint"],),r["checkpoint_sha256"])
+        self.assertEqual(out["status"],"fixture_refresh")
+        self.assertTrue(all(not any(c.values()) for c in out["source_counts"].values()))
+        self.assertEqual(out["events_emitted"],0)
+
+    def test_process_exit_before_and_after_sqlite_commit_reopens_exact_pair(self):
+        # Test-only temporary SQLite transaction; NOT a production storage
+        # adapter. Child exits without Python cleanup at three boundaries.
+        import sqlite3
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        r = self.propose()
+        child = """
+import json, os, sqlite3, sys
+p=json.load(sys.stdin)
+db=sqlite3.connect(sys.argv[1])
+db.execute("BEGIN IMMEDIATE")
+db.execute("INSERT INTO pair VALUES (?,?)",("transition",bytes.fromhex(p["transition"])))
+if sys.argv[2]=="after_transition":
+    os._exit(17)
+db.execute("INSERT INTO pair VALUES (?,?)",("checkpoint",bytes.fromhex(p["checkpoint"])))
+if sys.argv[2]=="before_commit":
+    os._exit(17)
+db.commit()
+os._exit(18)
+"""
+        for boundary, code in (("after_transition",17),("before_commit",17),("after_commit",18)):
+            with self.subTest(boundary=boundary), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp)/"fixture.db"
+                db = sqlite3.connect(path)
+                db.execute("CREATE TABLE old_history (seq INTEGER PRIMARY KEY, raw BLOB NOT NULL)")
+                db.execute("CREATE TABLE pair (slot TEXT PRIMARY KEY, raw BLOB NOT NULL)")
+                db.executemany("INSERT INTO old_history VALUES (?,?)", enumerate(self.history,1))
+                db.commit()
+                db.close()
+                run = subprocess.run([sys.executable,"-I","-c",child,str(path),boundary],
+                                     input=json.dumps({"transition":r["transition"].hex(),
+                                                       "checkpoint":r["checkpoint"].hex()}),
+                                     text=True,capture_output=True,timeout=10)
+                self.assertEqual(run.returncode,code,run.stderr)
+                db = sqlite3.connect(path)
+                try:
+                    old = tuple(x[0] for x in db.execute("SELECT raw FROM old_history ORDER BY seq"))
+                    pair = dict(db.execute("SELECT slot,raw FROM pair"))
+                    self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0],"ok")
+                finally:
+                    db.close()
+                self.assertEqual(old,self.history)
+                if boundary=="after_commit":
+                    self.assertEqual(set(pair),{"transition","checkpoint"})
+                else:
+                    self.assertEqual(pair,{})
+                result = self.verify(pair.get("transition"),pair.get("checkpoint"),
+                                     r["transition_sha256"],history=old)
+                self.assertEqual(result["pair_verified"],boundary=="after_commit")
+                self.assertIsNone(result["checkpoint"])
+                self.assertEqual(result["events_emitted"],0)
+
+
+class ActualHistoryRebaselineTests(unittest.TestCase):
+    def test_actual_matcher_changed_property_geometry_rebaseline_pair(self):
+        from scripts.property_snapshot_match import (
+            rehearse_fixture_history_rebaseline, verify_fixture_history_rebaseline,
+        )
+        old = Fixture()
+        initial = history_run(old)
+        new = rotated_fixture(old)
+        for z,x in (("own",1000),("adjacent",1010)):
+            new.docs[z,"property"]["records"][0]["geometry"] = polygon(x)
+            new.pin((z,"property"))
+        args = rebaseline_args(old,new,(initial["checkpoint"],),initial["checkpoint_sha256"])
+        r = rehearse_fixture_history_rebaseline(**args)
+        self.assertEqual(r["status"],"silent_rebaseline_proposed")
+        v = verify_fixture_history_rebaseline(observed_transition=r["transition"],
+                observed_checkpoint=r["checkpoint"],expected_transition_sha256=r["transition_sha256"],
+                **args)
+        self.assertTrue(v["pair_verified"])
+        self.assertEqual(v["events_emitted"],0)
+        self.assertFalse(v["live_authorized"])
