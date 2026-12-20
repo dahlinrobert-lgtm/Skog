@@ -12,7 +12,7 @@ import sys
 import time
 
 WORKFLOW = ".github/workflows/sentinel-reference-eligibility.yml"
-WORKFLOW_SHA256 = "2eb1bef7236875315462e6ad51a149390fc4fd73ede0c4d94fbe86757913d991"
+WORKFLOW_SHA256 = "6447e88d7ec248fc854d3c1fa7916de4c35310ce6b2f6eb1fbfc1353729f3a94"
 # Advisory weights in ms: successful Windows job 156248219653, not acceptance thresholds.
 PROFILE = (
     ('test_sentinel_reference_laser_composed.py', 13, 13947),
@@ -71,7 +71,7 @@ def verify_workflow(raw):
     require(hashlib.sha256(raw).hexdigest() == WORKFLOW_SHA256,
             "Ordinary workflow changed; review and requalify exact commands")
     # Pin all steps and validate the actual Windows run strings against PROFILE.
-    part = raw.decode("utf-8").split("  laser-windows-synthetic:\n", 1)[1]
+    part = raw.decode("utf-8").split("  laser-windows-serial:\n", 1)[1]
     expected = [f'python -I -S -B -c "{TEMPLATE.format(pattern=p, count=n)}"'
                 for p, n, _ in PROFILE]
     actual = re.findall(r"^        run: (python .+)$", part, re.M)
