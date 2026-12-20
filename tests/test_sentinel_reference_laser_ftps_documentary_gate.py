@@ -364,6 +364,59 @@ class DocumentaryGateTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             gate.WINDOWS_CENSUS_ABI_PLAN["pointer_bits"] = 32
 
+    def exercise_windows_owner_preflight(self):
+        import json
+        import os
+        root = pathlib.Path(__file__).resolve().parents[1]
+        script = root / "scripts/sentinel_reference_laser_windows_owner_preflight.ps1"
+        source = script.read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(),
+                         "69878cee90a4a90035a325a206e70e5e64177981b53ed0041b8e6f83589c2bc1")
+        self.assertNotIn(b"Get-AuthenticodeSignature", source)
+        self.assertNotIn(b"CertOpenStore", source)
+        self.assertNotIn(b"Invoke-WebRequest", source)
+        # Linux validates the source pin only. Windows hosted CI executes
+        # Plan, synthetic in-memory Fixture, and denied owner entry.
+        if sys.platform != "win32":
+            return
+        powershell = (pathlib.Path(os.environ["SystemRoot"]) /
+                      "System32/WindowsPowerShell/v1.0/powershell.exe")
+        cases = [
+            (["-Mode", "Plan"], 0, "preflight_plan_only"),
+            (["-Mode", "Fixture"], 0, "synthetic_pe_fixture_complete"),
+            (["-Mode", "OwnerPreflight", "-PythonRoot", r"C:\fixture"], 2,
+             "owner_preflight_not_authorized"),
+            (["-Mode", "OwnerPreflight", "-ConfirmOwnerPreflight"], 2,
+             "owner_preflight_not_authorized"),
+        ]
+        for args, code, reason in cases:
+            with self.subTest(owner_preflight=reason, args=args):
+                result = subprocess.run(
+                    [str(powershell), "-NoLogo", "-NoProfile", "-NonInteractive",
+                     "-File", str(script), *args],
+                    capture_output=True, timeout=15, encoding="utf-8")
+                self.assertEqual(result.returncode, code, result.stderr)
+                receipt = json.loads(result.stdout)
+                self.assertEqual(receipt["reason"], reason)
+                self.assertEqual(receipt["decision"], "HOLD")
+                self.assertEqual(receipt["files_observed"], 0)
+                for key in ("file_observation_complete", "python_executed", "runtime_version_verified",
+                            "file_provenance_verified", "native_binding_authorized",
+                            "certificate_store_accessed", "census_authorized", "isolation_verified",
+                            "external_deadline_verified", "listing_authorized", "download_authorized"):
+                    self.assertIs(receipt[key], False)
+                for key in ("explicit_dll_loads", "explicit_network_requests"):
+                    self.assertEqual(receipt[key], 0)
+                self.assertNotIn("observations", receipt)
+                if reason == "preflight_plan_only":
+                    self.assertEqual(receipt["max_files"], 7)
+                    self.assertEqual(receipt["max_file_bytes"], 32 * 1024 * 1024)
+                    self.assertEqual(receipt["max_total_bytes"], 96 * 1024 * 1024)
+                if reason == "synthetic_pe_fixture_complete":
+                    self.assertEqual(receipt["synthetic_positive_cases"], 2)
+                    self.assertEqual(receipt["synthetic_negative_cases"], 7)
+                    self.assertEqual(receipt["synthetic_path_rejections"], 7)
+
     def exercise_windows_wire_external_deadline(self):
         import multiprocessing as mp
         import time
@@ -431,6 +484,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_windows_census()
         self.exercise_windows_wire()
         self.exercise_windows_native_abi()
+        self.exercise_windows_owner_preflight()
         self.exercise_windows_wire_external_deadline()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):
