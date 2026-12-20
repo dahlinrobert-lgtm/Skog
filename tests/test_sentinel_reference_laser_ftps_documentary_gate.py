@@ -5,6 +5,8 @@ import pathlib
 import subprocess
 import sys
 import unittest
+from contextlib import ExitStack
+from unittest.mock import patch
 
 from scripts import sentinel_reference_laser_ftps_documentary_gate as gate
 
@@ -28,6 +30,40 @@ class DocumentaryGateTests(unittest.TestCase):
         self.candidate = {"synthetic_only": True, "host": gate.FIXTURE_HOST,
                           "mode": "explicit_tls", "port": 23456}
 
+    def connection_fixture(self):
+        def peer(port, elapsed, resumed):
+            return {"address": "192.0.2.41", "port": port, "elapsed_ms": elapsed,
+                    "hostname": gate.FIXTURE_HOST, "certificate_verified": True,
+                    "hostname_verified": True, "context_id": gate.FIXTURE_CONTEXT_ID,
+                    "tls_version": "TLSv1.3", "session_reused": resumed}
+        return {"resolution": {"host": gate.FIXTURE_HOST, "record_type": "A",
+                               "answers": ["192.0.2.41"], "attempts": 1, "elapsed_ms": 50},
+                "control": peer(23456, 100, False), "epsv_port": 23457,
+                "data": peer(23457, 150, True)}
+
+    def connection_check(self, reason, *, policy=None, observation=None, consistent=False,
+                         documentary=True, review=None, evidence=None, candidate=None):
+        result = gate.rehearse_connection_policy(
+            self.review if review is None else review,
+            self.evidence if evidence is None else evidence,
+            self.candidate if candidate is None else candidate,
+            dict(gate.FIXTURE_TRUST_POLICY) if policy is None else policy,
+            self.connection_fixture() if observation is None else observation)
+        self.assertEqual(result["reason"], reason)
+        self.assertIs(result["synthetic_connection_policy_consistent"], consistent)
+        self.assertIs(result["synthetic_documentary_binding_consistent"], documentary)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(result["network_requests"], 0)
+        for key in ("actual_resolution_verified", "actual_peer_verified",
+                    "actual_trust_store_verified", "actual_tls_verified",
+                    "actual_connection_authorized", "actual_provider_mode_verified",
+                    "actual_provider_port_verified", "actual_account_scope_verified",
+                    "actual_package_rights_verified", "credentials_accessed",
+                    "listing_authorized", "download_authorized"):
+            self.assertIs(result[key], False)
+        self.assertNotIn("address", result)
+        self.assertNotIn("port", result)
+
     def check(self, reason, review=None, evidence=None, candidate=None, consistent=False):
         result = gate.rehearse_documentary_binding(
             self.review if review is None else review,
@@ -50,9 +86,24 @@ class DocumentaryGateTests(unittest.TestCase):
         for key in ("documented_mode", "documented_port", "exact_initial_directory_scope", "exact_package_terms"):
             self.assertIsNone(result[key])
         self.assertFalse(result["listing_authorized"])
+        held = gate.connection_policy_status()
+        self.assertEqual(held["reason"], "provider_connection_policy_held")
+        self.assertFalse(held["actual_connection_authorized"])
+        self.assertFalse(held["actual_trust_store_verified"])
 
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
+        for version in ("TLSv1.2", "TLSv1.3"):
+            with self.subTest(version=version):
+                o = self.connection_fixture()
+                o["control"]["tls_version"] = o["data"]["tls_version"] = version
+                with ExitStack() as stack:
+                    for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                   "ssl.SSLContext", "ssl.create_default_context"):
+                        guard = stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                        self.addCleanup(guard.assert_not_called)
+                    self.connection_check("synthetic_connection_policy_complete", observation=o,
+                                          consistent=True)
 
     def test_no_default_or_inferred_provenance(self):
         for key in gate.EVIDENCE_FIELDS:
@@ -61,6 +112,7 @@ class DocumentaryGateTests(unittest.TestCase):
                     r = copy.deepcopy(self.review)
                     r["provenance"][key] = label
                     self.check("direct_documentary_evidence_required", review=r)
+                    self.connection_check("direct_documentary_evidence_required", review=r, documentary=False)
 
     def test_missing_provenance(self):
         del self.review["provenance"]["port"]
@@ -68,6 +120,7 @@ class DocumentaryGateTests(unittest.TestCase):
 
     def test_changed_evidence(self):
         self.check("evidence_binding_mismatch", evidence=self.evidence + b"changed")
+        self.connection_check("evidence_binding_mismatch", evidence=self.evidence + b"changed", documentary=False)
 
     def test_invalid_evidence(self):
         for value in (b"", b"x" * (gate.MAX_EVIDENCE_BYTES + 1), "text", bytearray(b"x")):
@@ -76,16 +129,19 @@ class DocumentaryGateTests(unittest.TestCase):
     def test_provider_host_rejected(self):
         self.review["host"] = gate.DOCUMENTED_HOST
         self.check("scope_or_terms_mismatch")
+        self.connection_check("scope_or_terms_mismatch", documentary=False)
 
     def test_legacy_or_broad_account_rejected(self):
         for scope in ("legacy_nh", "all_products", None):
             self.review["account_scope"] = scope
             self.check("scope_or_terms_mismatch")
+            self.connection_check("scope_or_terms_mismatch", documentary=False)
 
     def test_terms_are_separate(self):
         for value in (False, None, 1, "true"):
             self.review["terms_reviewed"] = value
             self.check("scope_or_terms_mismatch")
+            self.connection_check("scope_or_terms_mismatch", documentary=False)
 
     def test_scope_is_exact_and_strictly_typed(self):
         for key, value in (("directory", "product_directory"), ("mlsd_limit", 2),
@@ -100,21 +156,25 @@ class DocumentaryGateTests(unittest.TestCase):
         for mode in (None, "ftps", "auto", "plain_ftp"):
             self.review["mode"] = mode
             self.check("mode_unresolved")
+            self.connection_check("mode_unresolved", documentary=False)
 
     def test_implicit_documented_but_not_rehearsed(self):
         self.review["mode"] = "implicit_tls"
         self.candidate["mode"] = "implicit_tls"
         self.check("transport_mode_not_rehearsed")
+        self.connection_check("transport_mode_not_rehearsed", documentary=False)
 
     def test_port_missing_or_invalid(self):
         for port in (None, "21", True, 0, 65536, 21.0):
             self.review["port"] = port
             self.check("port_unresolved")
+            self.connection_check("port_unresolved", documentary=False)
 
     def test_no_default_port_substitution(self):
         for p in (21, 990):
             self.candidate["port"] = p
             self.check("candidate_profile_mismatch")
+            self.connection_check("candidate_profile_mismatch", documentary=False)
 
     def test_candidate_exact_binding(self):
         for key, value in (("host", gate.DOCUMENTED_HOST), ("mode", "implicit_tls"),
@@ -122,10 +182,84 @@ class DocumentaryGateTests(unittest.TestCase):
             c = dict(self.candidate, **{key: value})
             self.check("candidate_profile_mismatch", candidate=c)
         self.check("candidate_profile_mismatch", candidate=dict(self.candidate, retry=True))
+        self.connection_check("candidate_profile_mismatch", candidate=dict(self.candidate, retry=True),
+                              documentary=False)
+        # One exact artificial resolution, no second address or peer fallback.
+        for key, value in (("host", gate.DOCUMENTED_HOST), ("record_type", "AAAA"),
+                           ("attempts", 2), ("attempts", True), ("elapsed_ms", 2001),
+                           ("elapsed_ms", -1), ("elapsed_ms", True)):
+            with self.subTest(resolution=key, value=value):
+                o = self.connection_fixture()
+                o["resolution"][key] = value
+                self.connection_check("synthetic_resolution_mismatch", observation=o)
+        for answers in ([], ["192.0.2.41", "192.0.2.42"], ["192.0.2.41", "192.0.2.41"],
+                        ["127.0.0.1"], ["10.0.0.1"], ["169.254.1.1"], ["8.8.8.8"],
+                        ["2001:db8::1"], ["::ffff:192.0.2.41"], ["192.0.2.041"],
+                        ["192.0.2.0"], ["203.0.113.255"], [True], "192.0.2.41"):
+            with self.subTest(answers=answers):
+                o = self.connection_fixture()
+                o["resolution"]["answers"] = answers
+                self.connection_check("synthetic_resolution_answer_rejected", observation=o)
+        for key, value in (("address", "192.0.2.42"), ("port", 990), ("port", True),
+                           ("hostname", gate.DOCUMENTED_HOST), ("certificate_verified", False),
+                           ("hostname_verified", 1), ("context_id", "different"),
+                           ("tls_version", "TLSv1.1"), ("session_reused", True),
+                           ("elapsed_ms", 10001)):
+            with self.subTest(control=key, value=value):
+                o = self.connection_fixture()
+                o["control"][key] = value
+                self.connection_check("synthetic_control_peer_or_tls_mismatch", observation=o)
+        for value in (None, True, 21, 65536, 23456, "23457"):
+            with self.subTest(epsv=value):
+                o = self.connection_fixture()
+                o["epsv_port"] = value
+                self.connection_check("synthetic_epsv_port_rejected", observation=o)
+        for key, value in (("address", "192.0.2.42"), ("port", 23458),
+                           ("hostname", "different.invalid"), ("certificate_verified", False),
+                           ("hostname_verified", False), ("context_id", "different"),
+                           ("tls_version", "TLSv1.2"), ("session_reused", False),
+                           ("elapsed_ms", -1)):
+            with self.subTest(data=key, value=value):
+                o = self.connection_fixture()
+                o["data"][key] = value
+                self.connection_check("synthetic_data_peer_or_tls_mismatch", observation=o)
+        for phase, value in (("control", 40), ("data", 99)):
+            with self.subTest(phase=phase):
+                o = self.connection_fixture()
+                o[phase]["elapsed_ms"] = value
+                self.connection_check("synthetic_connection_order_rejected", observation=o)
+        o = self.connection_fixture()
+        o["control"]["elapsed_ms"] = 2051
+        o["data"]["elapsed_ms"] = 2052
+        self.connection_check("synthetic_resolution_stale", observation=o)
+        for key in ("resolution", "control", "data", "epsv_port"):
+            with self.subTest(missing=key):
+                o = self.connection_fixture()
+                del o[key]
+                self.connection_check("synthetic_observation_shape", observation=o)
 
     def test_extra_authorization_or_credentials_rejected(self):
         for key in ("owner_approved", "password"):
             self.check("synthetic_review_required", review=dict(self.review, **{key: "fixture"}))
+            self.connection_check("synthetic_review_required",
+                                  review=dict(self.review, **{key: "fixture"}), documentary=False)
+        # Each forbidden trust relaxation and type alias must fail independently.
+        for key, value in (("trust_source", "custom"), ("verify_certificate", False),
+                           ("verify_hostname", 1), ("common_name_fallback", True),
+                           ("custom_ca", True), ("fixture_ca", True),
+                           ("certificate_override", True), ("keylog", True), ("proxy", True),
+                           ("environment_override", True), ("minimum_tls", "TLSv1.1"),
+                           ("maximum_tls", "auto"), ("resolution_attempts", 2),
+                           ("control_connect_attempts", True), ("data_connect_attempts", 2),
+                           ("fallback", True), ("synthetic_only", False)):
+            with self.subTest(policy=key, value=value):
+                policy = dict(gate.FIXTURE_TRUST_POLICY, **{key: value})
+                self.connection_check("synthetic_trust_policy_mismatch", policy=policy)
+        with self.assertRaises(TypeError):
+            gate.FIXTURE_TRUST_POLICY["verify_certificate"] = False
+        for extra in ("password", "trust_path", "owner_approved"):
+            self.connection_check("synthetic_trust_policy_mismatch",
+                                  policy=dict(gate.FIXTURE_TRUST_POLICY, **{extra: "fixture"}))
 
     def test_cli_inert_even_with_arguments(self):
         script = pathlib.Path(gate.__file__)
