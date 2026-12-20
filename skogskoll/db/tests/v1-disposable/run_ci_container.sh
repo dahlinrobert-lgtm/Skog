@@ -3,7 +3,9 @@
 # No host/database/credential arguments. No production migration.
 set -euo pipefail
 umask 077
-[[ $# == 0 && "$(id -u)" != 0 ]] || { echo "non-root, no arguments required" >&2; exit 2; }
+[[ "$(id -u)" != 0 ]] || { echo "non-root required" >&2; exit 2; }
+multi=0
+if [[ $# == 1 && "$1" == --multi-session ]]; then multi=1; elif [[ $# != 0 ]]; then exit 2; fi
 # The read-only mount is fixed by the reviewed workflow.
 db=/fixture-db
 name=skogssikt_v1_fixture
@@ -63,3 +65,6 @@ for file in "${files[@]}"; do
 done
 "${psql_base[@]}" -d "$name" -c "$guard" -c "SELECT current_setting('server_version') AS postgres_version, postgis_full_version() AS postgis_version;" \
   -c "DO \$\$ BEGIN IF to_regnamespace('fixture_v1') IS NOT NULL THEN RAISE EXCEPTION 'scenario rollback missing'; END IF; END \$\$;"
+if [[ "$multi" == 1 ]]; then
+  /bin/bash "$db/tests/v1-disposable/multi-session.sh" "$socket"
+fi

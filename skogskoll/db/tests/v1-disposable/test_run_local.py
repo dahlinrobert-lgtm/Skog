@@ -113,8 +113,12 @@ class RunnerSafetyTests(unittest.TestCase):
 
 
 class OwnerGateTests(unittest.TestCase):
+    workflow_name = "skogskoll-v1-disposable-db-one-shot.yml"
+    branch = "refs/heads/rehearsal/v1-postgis-owner-20261220"
+    confirmation = "RUN_SYNTHETIC_V1_DB_ONCE"
+
     def setUp(self):
-        workflow = (r.DB.parents[1] / ".github/workflows/skogskoll-v1-disposable-db-one-shot.yml").read_text()
+        workflow = (r.DB.parents[1] / ".github/workflows" / self.workflow_name).read_text()
         self.gate = textwrap.dedent(workflow.split("      - name: Verify explicit owner scope", 1)[1]
             .split("        run: |\n", 1)[1].split("      - name:", 1)[0])
         self.ancestry = textwrap.dedent(workflow.split("      - name: Confirm reviewed commit is in main history", 1)[1]
@@ -122,11 +126,11 @@ class OwnerGateTests(unittest.TestCase):
         self.sha = "a" * 40
         self.env = {
             "PATH": os.defpath, "GITHUB_EVENT_NAME": "workflow_dispatch",
-            "GITHUB_REF": "refs/heads/rehearsal/v1-postgis-owner-20261220",
+            "GITHUB_REF": self.branch,
             "ACTOR": "dahlinrobert-lgtm", "TRIGGERING_ACTOR": "dahlinrobert-lgtm",
             "OWNER": "dahlinrobert-lgtm", "GITHUB_RUN_ATTEMPT": "1",
             "EXPECTED_SHA": self.sha, "GITHUB_SHA": self.sha,
-            "CONFIRMATION": "RUN_SYNTHETIC_V1_DB_ONCE",
+            "CONFIRMATION": self.confirmation,
         }
 
     def invoke(self, overrides=None):
@@ -177,6 +181,25 @@ class OwnerGateTests(unittest.TestCase):
                     result = subprocess.run(["bash", "-c", self.ancestry], env=env,
                                             capture_output=True, text=True, timeout=5)
                     self.assertEqual(result.returncode, expected)
+
+
+class MultiOwnerGateTests(OwnerGateTests):
+    workflow_name = "skogskoll-v1-postgis-multi-one-shot.yml"
+    branch = "refs/heads/rehearsal/v1-postgis-multi-20261220"
+    confirmation = "RUN_SYNTHETIC_V1_DB_MULTI_ONCE"
+
+    def test_old_confirmation_and_branch_denied(self):
+        self.assertNotEqual(self.invoke({"CONFIRMATION": OwnerGateTests.confirmation}).returncode, 0)
+        self.assertNotEqual(self.invoke({"GITHUB_REF": OwnerGateTests.branch}).returncode, 0)
+
+    def test_test_only_runner_explicit_mode_and_lock_barriers(self):
+        source = (r.HERE / "run_ci_container.sh").read_text()
+        worker = (r.HERE / "multi-session.sh").read_text()
+        self.assertIn('if [[ "$multi" == 1 ]]', source)
+        self.assertIn('multi-session.sh" "$socket"', source)
+        self.assertIn("pg_blocking_pids(b.pid)", worker)
+        self.assertIn("state='idle in transaction'", worker)
+        self.assertIn("to_regnamespace('fixture_multi') IS NULL", worker)
 
 
 if __name__ == "__main__":

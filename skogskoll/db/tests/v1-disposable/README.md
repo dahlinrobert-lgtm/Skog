@@ -107,3 +107,44 @@ Verifierat i exakt fixture: faktisk worker-RPC page rollback vid membership-fel;
 
 Avgränsning: en övergripande transaktion med samma now(), test-only membership/seal/read_events, ändringskandidat explicit fixture, syntetisk GUC auth inte JWT. Ingen verklig multi-session concurrency, full durable CAS/classification/replay/chronology, atomic visibility under revocation race, faktisk PostgREST/backend auth eller browser, verklig nationell CRS/topologi/rättighet/lansering verifierad. Nästa arbetsområde: designa separat syntetiskt multi-session PostgreSQL-test för CAS, atomisk commit/rollback, concurrent revoke/read och retry/idempotens med konfliktutfall fail-closed; separat ägarbeslut före eventuell ny disponibel körning. Customer release HOLD kvarstår.
 
+## Separate multi-session candidate (2026-12-20, not yet executed)
+
+Run #5 remains evidence for the original single-transaction scenario. The new
+candidate uses the same guarded fresh local cluster, after that scenario rolls
+back. Only the separate owner-dispatched
+[workflow](../../../../.github/workflows/skogskoll-v1-postgis-multi-one-shot.yml)
+passes `--multi-session`. After merge and **new explicit owner authorization**,
+create the fixed branch `rehearsal/v1-postgis-multi-20261220` at a reviewed merged
+main SHA, select that branch in Run workflow, use its exact SHA and confirmation
+`RUN_SYNTHETIC_V1_DB_MULTI_ONCE`. Do not re-run a previous run. Same isolated
+non-root network-none container, no ports, same limits (max 10 minutes), no new
+credentials, no production actions. The original owner workflow remains unchanged.
+
+`multi-session.sql` creates a committed, disposable schema `fixture_multi` with
+actual worker-created complete synthetic snapshots and changed-existing history,
+plus a **candidate** head/event CAS and read-time policy lock; not a migration or
+the full production membership/classifier. All fixture functions restrict the
+scenario to READ COMMITTED; the harness observes actual lock wait via
+`pg_stat_activity` / `pg_blocking_pids` before releasing the competing session.
+No timing-only assertion. See [PostgreSQL 16 isolation](https://www.postgresql.org/docs/16/transaction-iso.html)
+and [lock monitoring](https://www.postgresql.org/docs/16/monitoring-stats.html).
+
+Intended assertions, pending actual execution:
+
+- Competing CAS: one winner, stale loser, no uncommitted head/event visible,
+  exact replay vs altered request conflict; no baseline event.
+- Explicit rollback and actual client disconnect with open transaction; blocked
+  exact retry must apply only once, retained head/event counts match.
+- Two synthetic GUC users match historical event radius/polygon; foreign read
+  denied, raw/worker grants denied. Rights revoke first and reader first both
+  observe actual row locks; later reads fail closed without event deletion.
+  Concurrent area disable hides Alice's result without affecting Bob.
+- Drop test-only schema; existing outer runner confirms server stop and host
+  cleanup. All synthetic rows are discarded with the fresh cluster. No shared or
+  production DB, actual JWT, distributed response/revocation barrier, full
+  classifier/membership CAS, source chronology, real rights, or customer launch.
+
+23/23 local Python mock/owner-gate tests; YAML and Bash syntax OK. SQL and actual
+parallel sessions cannot run here because local PostgreSQL/Docker are absent.
+Hosted ordinary CI is not evidence that the new multi-session SQL has run.
+
