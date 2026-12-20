@@ -553,24 +553,60 @@ vs runner use is accepted. Verify again after merge on main; measure the
 added routing job overhead. Only then retire the temporary PR rehearsal
 and move to the other PR-workflow inventory.
 
-## Remaining stages
+## Permanent gate merged and verified – #1952
 
-1. Initial hosted legacy and exact 1/2/4 parity verified above. Retain the
-   exact comparison on each subsequent trial; investigate any failure or
-   divergent runtime environment before promotion.
-2. Measure repeated representative trials; choose a measured balance between
-   latency, runner work and stable test outcomes. Estimate steady-state critical
-   path and total runner minutes from actual per-job timings, not only test times.
-3. Cache experiment completed, no combined time gain; disable experimental
-   cache. Compare-only sparse checkout verified; retain full worker checkout
-   pending full fixture dependency census. Independently scheduled trial verified;
-   standalone completeness verified; promotion rehearsal with serial route staged.
-4. Only after parity and performance are verified, propose a separate PR for
-   permanent workflow change preserving the current `Snapshot storage tests / test`
-   check as a fail-closed aggregation gate. Validate missing/skipped/cancelled
-   prerequisite behavior and protected branch rules. Maintain a serial fallback.
-5. After Snapshot workflow is completed and verified, inventory other workflows
-   by PR frequency, duration, runner-minute totals, triggers and overlap. Prioritize
-   frequent PR checks, without changing their safety requirements.
+#1952 merged at `5a96dbc21a2d94b76cb110fdbbbd8ec4b2750e99`.
+[PR permanent check](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50625955754)
+and [exact benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50625955777)
+success on PR merge revision `0b65bd468fb45a528ca4a4d06cb62bcbfcacf145`.
+All 14 ZIP artifacts SHA-256 and CRC checked. Replayed exact comparator
+and both benchmark qualifications plus permanent gate qualification,
+each identical to hosted JSON. Additionally replayed original exact
+comparator with benchmark serial + two-worker reports + actual permanent
+four-worker reports: exact test identities/occurrences and outcomes PASS.
+4446 discovered / 4350 unique / 96 repeats / 4443 starts / 3 explicit
+fixture skips, zero unexplained. Serial benchmark 4443 in 175.244s,
+OK (skipped=2). Permanent PR route and gate success, serial skipped,
+four runner logs 82.618/101.358/112.233/81.270s, route 4.787s, gate 4.017s.
+Wall from route log start to gate cleanup 139.660s, total log spans
+386.283s. Earlier ordinary serial log span 250.825s: -44.3% waiting,
++54.0% summed runner log seconds; same-revision instrumented benchmark
+serial 226.956s: -38.5% wall. Not billed usage, initial queue excluded.
+Owner explicitly prioritizes latency over aggregate runner log time
+provided quality remains unchanged.
 
-Preliminary goal 2–3 minutes was an estimate, not a measured result.
+[First main push](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50626395911)
+confirmed success, exact final gate `test`, four workers success, serial
+intentionally skipped, all five ZIPs digest/CRC verified and local
+qualify reproduced hosted report exactly: 4446/4350/4443/3, complete=true.
+Main run route 2.487s, workers 111.651/117.707/106.687/95.178s, gate 4.178s,
+wall 142.952s (43.0% below previous ordinary serial span), total 437.888s
+(74.6% above previous ordinary serial). Variability is real; no fixed SLA.
+Main new check proves standalone completeness, not a simultaneous serial
+reference on that push. Exact serial parity was demonstrated on PR above.
+
+Snapshot rollout verified. Retire only automatic PR trigger of the
+temporary promotion rehearsal; preserve manual dispatch and all jobs for
+diagnostics and Git history. Keep exact benchmark PR trigger on CI engine
+changes and manual dispatch, and existing permanent serial route.
+No production workflow, trigger, data or branch-protection change in
+cleanup beyond removing the redundant rehearsal PR trigger.
+Local 27/27 focused regression and parsed YAML equality after removing
+only pull_request PASS. Owner Protect main screenshot shows no required
+status checks; classical branch summary disabled/empty contexts. Settings
+> Branches screenshot still not supplied; no claim that other rules
+cannot apply, no rule changes. Cleanup PR review still required.
+
+Proceed with [PR CI inventory](PR_CI_INVENTORY_20261220.md).
+
+## Updated remaining stages
+
+1. Permanent Snapshot rollout and exact PR parity verified; keep monitoring
+   runtime variation and correctness. Retain the serial rollback and exact
+   benchmark on engine changes. No change to branch settings.
+2. Merge reviewed cleanup of automatic promotion rehearsal; preserve manual
+   diagnostic workflow. Full worker checkouts remain until separately proven safe.
+3. Seven-day PR workflow inventory completed; next candidate: UI dependency
+   and checkout proof with same tests, revision and runtime. See linked inventory.
+4. Review remaining frequent PR workflows in measured priority order;
+   never weaken their safety contracts.
