@@ -1,6 +1,9 @@
 import copy
 import json
 import unittest
+import subprocess
+import sys
+from pathlib import Path
 
 from scripts.inventory_status_handoff import ALIASES, consume_status
 
@@ -109,6 +112,33 @@ class HandoffTest(unittest.TestCase):
     def test_duplicate_keys_in_nested_row(self):
         data = json.dumps(sample()).replace('"candidate_count": 1', '"candidate_count": 1, "candidate_count": 1', 1)
         self.hold(consume_status(data.encode(), NOW), "handoff_invalid_payload")
+
+    def test_cli_native_style_wire(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "inventory_status_handoff.py"
+        doc = sample()
+        for row in doc["datasets"]:
+            row.update(status="local_candidate_hint", reason="ordinary_fixed_volume_metadata")
+        # Windows PowerShell native pipeline appends CRLF to its compact JSON.
+        def invoke(now):
+            data = json.dumps(doc, separators=(",", ":")).encode("utf-8") + b"\r\n"
+            completed = subprocess.run([sys.executable, str(script), now], input=data,
+                                       capture_output=True, check=True, timeout=5)
+            self.assertEqual(completed.stderr, b"")
+            self.assertEqual(len(completed.stdout.splitlines()), 1)
+            return completed.stdout, json.loads(completed.stdout)
+        wire, result = invoke("2026-12-20T20:00:00Z")
+        self.assertIn(b'"observed_at_utc":"2026-12-20T20:00:00.0000000Z"', wire)
+        self.assertEqual(result["datasets"], doc["datasets"])
+        self.assertEqual(result["report_state"], "metadata_ready")
+        self.assertFalse(result["pilot_authorized"])
+        _, stale = invoke("2026-12-22T08:00:00.0000001Z")
+        self.hold(stale, "handoff_stale_report")
+        for row in doc["datasets"]:
+            row.update(status="unknown", reason="residency_evidence_missing")
+        wire, legacy = invoke("2026-12-20T20:00:00Z")
+        self.assertIn(b'"observed_at_utc":"2026-12-20T20:00:00.0000000Z"', wire)
+        self.assertEqual(legacy["datasets"], doc["datasets"])
+        self.assertEqual(legacy["report_state"], "metadata_ready")
 
     def test_order_is_canonical(self):
         doc = sample()
