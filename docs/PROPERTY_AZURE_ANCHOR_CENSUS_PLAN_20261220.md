@@ -1,0 +1,59 @@
+# Fastighetsrotation – avgränsad ARM-census, fas A (förslag)
+
+**Status:** offline-kandidat, ingen verklig körning godkänd. HOLD kvar. Task-ID PROPERTY-ANCHOR-CENSUS-A. Detta är ett privat körplanskontrakt, inte ett live-runbook/CLI-kommando, autentiserat ägarbeslut, resursbeslut eller produktionsauktorisation. Inga verkliga resurs-ID, principal-ID, tokens eller råsvar i detta publika repo.
+
+## 1. Varför denna etapp
+
+#1966:s fem lokala SQLite-stores visar att ett separat kvarvarande checkpoint stoppar lokal samordnad rollback; all-five rollback är en negativkontroll. Detta säger inget om faktisk oberoende restore-, admin- eller retentiondomän i Azure. Den tidigare [rotationsplanen](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md) och #1945:s censusutkast är underlag. Återanvänd tidigare PM-027:s ARM-only scope/role-inventerings normaliserare i `scripts/rewetting_pilot_azure_custody_inventory.py`; tidigare konto-/role-rapporter är historiska och kan inte användas som aktuell evidens. Ingen ny datakälla skapas.
+
+## 2. Föreslagen exakt avgränsning att godkänna separat
+
+| Fält | Förslag, ej godkänt |
+|---|---|
+| Mål | Ett befintligt privat storagekonto i avsedd privat subscription, och exakt en befintlig privat fastighetscontainer. Inga nya resurser. |
+| Identitet | Separat Entra-identitet i godkänd tenant, med minsta erforderliga ARM-readbehörighet; inte importer/writer, Shared Key, SAS, Owner/Contributor som köridentitet. Om sådan identitet saknas: STOP, inga spontana RBAC-ändringar. |
+| Körplats | Ägarens privat kontrollerade befintliga miljö; exakt körplats, verktyg och autentisering specificeras innan exekveringskandidat tas i bruk. Ingen automatisk login/token-export eller installation. |
+| Bindning | Tenant, subscription, principal, account ARM-ID, container, unikt nonce, explicit UTC-fönster och exakta 8 GET-begäranden binds i privat plan-SHA. Inget rått ID skickas i chatt/PR. |
+| Budget | Max 8 ARM wire-försök i ordning, en samtidig; max 25 s per försök och 300 s totalt föreslagna gränser. Ingen retry, redirect, pagination eller extra discovery. Autentiserings-/preflight-trafik separat scope/budget före eventuell körning; inte dold i de 8 ARM-anropen. |
+| Bytes | Max 256 KiB per svar, 2 MiB totalt; offline-reduceraren validerar post-capture storlek, **inte** nätverksgräns. En framtida exekverare måste ha faktisk streaming-/deadline-/cleanup-grind före godkännande. |
+| Kostnad | Ingen ny resurs, licens, VM, datatransfer eller kostnad avsiktligt; ägaren godkänner kostnadsgräns separat. Ingen garanti om noll fakturerade kostnader. |
+| Resultat | Kort sanerad JSON med fasta fält, counts, flags, okänt/partiellt. Ingen rå Azure JSON, feltext, scope-ID, role-/principal-ID, IP, policytext, token, blobnamn eller datainnehåll publiceras. |
+
+Målens exakta ID och identitet väljs privat av Robert. Inget konto antas utifrån äldre rapporter. Runtime-dispatch är **inte implementerad**; planen är inte en instruktion att köra befintliga CLI-skript hela. Ingen implicit ärvning av tidigare one-shot-godkännanden.
+
+## 3. Fast requestlista
+
+Bas `A=/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Storage/storageAccounts/{account}`, `C=A/blobServices/default/containers/{container}`. Endast HTTPS `management.azure.com`. Alla requests GET utan body, med Entra ARM-audience (framtida exekverare). Kontrollera API-versionerna mot aktuell Azure-miljö innan godkännande; avsaknad av endpoint/behörighet = STOP, inte fallback.
+
+| Nr | Logical operation | Path | API | Utdata |
+|---:|---|---|---|---|
+| 1 | account | A | 2025-06-01 | Shared Key, public blob/network, default network action, SKU, HNS, HTTPS only, version-WORM flag |
+| 2 | blob_service | A/blobServices/default | 2025-06-01 | Versioning, blob/container soft-delete, change feed, point-in-time restore metadata |
+| 3 | container | C | 2025-06-01 | Public access, immutability/legal hold + version-WORM flags |
+| 4 | lifecycle | A/managementPolicies/default | 2025-06-01 | Antal rules, enabled/disabled/unknown, rules med delete actions |
+| 5 | account_roles | A/providers/Microsoft.Authorization/roleAssignments | 2022-04-01 | Scope/condition/principal-type counts, definition reference count |
+| 6 | account_denies | A/providers/Microsoft.Authorization/denyAssignments | 2022-04-01 | Scope/condition och deny-metadata counts |
+| 7 | container_roles | C/providers/Microsoft.Authorization/roleAssignments | 2022-04-01 | Som nr 5 |
+| 8 | container_denies | C/providers/Microsoft.Authorization/denyAssignments | 2022-04-01 | Som nr 6 |
+
+Nr 5–8 använder exakt `$filter=atScope()` (URL-escaped). Ingen roll-definition, Graph, PIM, management group discovery eller data-plane-anrop i fas A. En 404, även för lifecycle, blir unavailable, inte bevis för att policy saknas. Över 32 assignment rows eller nextLink stoppar; ingen automatisk uppföljning. En tom page betyder endast observerad tom page, inte fullständig effektiv åtkomst. Över 100 lifecycle rules stoppar. Första icke-200, ogiltiga/för stora svar, fel identity, fel ordning, omdirigering, timeout, okänd/partiell täckning stoppar faktisk körning när den senare implementeras. Offline-reduceraren behåller okända enskilda fält i korrekt returnerade svar; alla resultat är HOLD, även åtta observerade 200-svar.
+
+## 4. Offline-kontrakt och gränser
+
+`scripts/lantmateriet_azure_anchor_census_plan.py` bygger fasta requests och privat bindning, utan dispatch/CLI/credentials. Reducerar en strikt ordnad prefix av syntetiska/privata trusted observation envelopes, exakt plan- och request-SHA, ordinal/tidsfönster, status och begränsat JSON-svar; upptäcker swappade/replayade, främmande resurs-ID, omfång, överstorlek, dubbla JSON-nycklar, pagination/duplicerade assignment ID, främmande scope och svar efter STOP. Reporten är inte en autentiserad receipt; envelope kan fabriceras i en obetrodd miljö. Ingen verifiering av verklig transport, access token, trusted clock, MFA, roll/restore/completeness eller cross-account isolation. SHA är bindning, inte signatur. Ingen dold godkännande-/releaseväg.
+
+Tidsramen bindes i planen; offline reduceraren kan inte bevisa real verklig förbrukning. Framtida exekverare måste observera varje wire-försök, strikt endpoint och status, inte förlita sig på CLI:s eventuella interna retry, samt stoppa och bekräfta cleanup. Separat autentiserad ägardisposition mot exakt kodrevision, plan-SHA, kort giltighet, unik engångsreservation och godkänd identitet/verktyg krävs före dispatch. Ingen bredare discovery om den godkända resursen inte hittas.
+
+## 5. Kvarstående faser
+
+- **B:** efter A:s sanerade partiella/kompletta resultat, separat bounded explicit role-definition-/condition-/group-/PIM-/inherited-/deny- och management-scope analys. Policy-/role-change-, key-/delegation-/SAS-auktoritet måste kartläggas. Inga roll-/policyändringar.
+- **C:** separat godkänd HEAD på förhand pinad *syntetisk* exakt blobversion (version-ID + ETag), inga blobbody-anrop, ingen latest-fallback. Verifiera faktiskt locked WORM och retentionhorisont per version; container-/accountflagga eller soft delete räcker inte. Ingen syntetisk blob provisioneras i fas A.
+- **D:** verifiera separata kontroll-/evidens-/restore-/admin-domäner och oberoende behörigheter, besluta retentionhorisont, kostnad, recovery/HOLD. WORM löper ut och blockar inte nödvändigtvis nya versioner; full referens- och versionscensus krävs. En framtida skrivpilot måste vara separat godkänd, disposable, syntetisk och explicit scoped. Ingen release, dataimport, schemaläggning eller gallring.
+
+## 6. Officiella servicekontrakt kontrollerade 2026-12-20
+
+- [Account Get Properties](https://learn.microsoft.com/en-us/rest/api/storagerp/storage-accounts/get-properties?view=rest-storagerp-2025-06-01), [Blob Services Get Service Properties](https://learn.microsoft.com/en-us/rest/api/storagerp/blob-services/get-service-properties?view=rest-storagerp-2025-06-01), [Container Get](https://learn.microsoft.com/en-us/rest/api/storagerp/blob-containers/get?view=rest-storagerp-2025-06-01), [Management Policies Get](https://learn.microsoft.com/en-us/rest/api/storagerp/management-policies/get?view=rest-storagerp-2025-06-01).
+- [Role Assignments List For Scope](https://learn.microsoft.com/en-us/rest/api/authorization/roleassignments/listforscope?view=rest-authorization-2022-04-01), [Deny Assignments List For Scope](https://learn.microsoft.com/en-us/rest/api/authorization/deny-assignments/list-for-scope?view=rest-authorization-2022-04-01).
+- [Prevent Shared Key authorization](https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent), [Version-level WORM](https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-version-level-worm-policies), [Get Blob Properties](https://learn.microsoft.com/en-us/rest/api/storageservices/get-blob-properties).
+
+Dessa dokument visar API/form och principer, inte nuvarande kontoinställning, verifierad effektiv RBAC eller oberoende retention. HOLD kvar.

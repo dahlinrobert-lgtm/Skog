@@ -7,17 +7,20 @@ for refusal after confirmed worker exit; this is not general OS containment.
 """
 from contextlib import ExitStack
 import errno
+import hashlib
 import multiprocessing as mp
 import os
 from pathlib import Path
 import socket
 import ssl
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import MagicMock, patch
 
 from scripts import sentinel_reference_laser_ftps_supervisor_rehearsal as supervisor
+from scripts import sentinel_reference_laser_ftps_native_candidate as native
 import test_sentinel_reference_laser_ftps_loopback_rehearsal as loop
 from test_sentinel_reference_laser_ftps_native_tls_rehearsal import PKI
 
@@ -39,7 +42,85 @@ def expected():
             "actual_provider_requests": 0, "live_execution_authorized": False}
 
 
-def _worker(path, scenario, version, buffer, length, marker, ports):
+def native_expected():
+    # Independently specified native receipt plus the fixture server's
+    # terminal observations. Never normalize away native authority fields.
+    return {
+        "native_receipt": {
+            "status": "blocked", "reason": "synthetic_native_connected_complete",
+            "synthetic_census": supervisor._expected()["synthetic_census"],
+            "synthetic_listing_sha256": hashlib.sha256(loop.PAYLOAD).hexdigest(),
+            "synthetic_command_attempts": 9,
+            "synthetic_data_session_reused": True,
+            "synthetic_client_handles_closed": True,
+            "actual_provider_requests": 0, "actual_credentials_accessed": False,
+            "listing_authorized": False, "download_authorized": False,
+        },
+        "server_complete": True, "server_exited": True,
+        "server_session_reused": True, "server_data_accepted": True,
+        "server_commands": list(range(9)),
+        "raw_handles_closed": True,
+    }
+
+
+def _expected_for(client):
+    if client == "legacy":
+        return expected()
+    if client == "native":
+        return native_expected()
+    raise ValueError("fixture client")
+
+
+def _native_rehearsal(pki, version, scenario):
+    """Call the actual #1967 class, never the older client implementation.
+
+    Only the test fixture owns listener creation and connection; both raw
+    sockets must close and the fixture server must finish before publication.
+    The parent still independently proves worker exit and listener refusal.
+    """
+    deadline = time.monotonic() + loop.BUDGET
+    receipt = server = worker = session = raw = data = None
+    raw_handles_closed = False
+    with ExitStack() as stack:
+        listener = loop.listener(stack, deadline)
+        port = listener.getsockname()[1]
+        server = loop.FixtureServer(pki, version, scenario, listener, deadline)
+        worker = threading.Thread(target=server.serve, daemon=True)
+        worker.start()
+        try:
+            raw = loop.connect(stack, port, port, deadline)
+            session = native.NativeFixtureSession(
+                raw, port, pki.client(), loop.remaining(deadline))
+            advertised = session.prepare()
+            # Independent server-selected port, never the untrusted reply
+            # alone. A mismatch stops before any data connection.
+            if advertised != server.port:
+                raise native.Stop("fixture_port_binding")
+            data = loop.connect(stack, advertised, server.port, deadline)
+            receipt = session.complete(data, server.port)
+        except Exception:
+            receipt = None
+        finally:
+            try:
+                if session is not None:
+                    session.close()
+                raw_handles_closed = (raw is not None and raw.fileno() == -1
+                                      and data is not None and data.fileno() == -1)
+            except Exception:
+                receipt = None
+            worker.join(max(0, deadline - time.monotonic()) + 0.5)
+            if worker.is_alive() or not server.complete or time.monotonic() >= deadline:
+                receipt = None
+    return {"native_receipt": receipt,
+            "server_complete": server.complete,
+            "server_exited": not worker.is_alive(),
+            "server_session_reused": server.resumed,
+            "server_data_accepted": server.data_accepted,
+            "server_commands": server.commands,
+            "raw_handles_closed": raw_handles_closed}
+
+
+def _worker(path, scenario, version, buffer, length, marker, ports, client="legacy"):
     # Only the parent-created fixture files are read; do not generate keys in
     # the killable worker or inherit the full PKI helper's environment mapping.
     pki = PKI.__new__(PKI)
@@ -48,6 +129,7 @@ def _worker(path, scenario, version, buffer, length, marker, ports):
     original_bind = socket.socket.bind
     original_listener = loop.listener
     original_protect = loop.protect
+    original_wrap = native.NativeFixtureSession._wrap
 
     def checked_connect(sock, address):
         if type(address) is not tuple or len(address) != 2 or address[0] != loop.HOST:
@@ -87,6 +169,23 @@ def _worker(path, scenario, version, buffer, length, marker, ports):
                     time.sleep(60)
         return secured
 
+    def observe_native_wrap(session_self, raw, port, session=None):
+        secured = original_wrap(session_self, raw, port, session)
+        # Observe only after the actual native candidate returns a verified
+        # handshake. Deliberate artificial hangs bypass its inner clock.
+        if (marker.value == 0 and session is None
+                and secured.getpeername() == (loop.HOST, ports[0])):
+            marker.value = 1
+            if scenario == "hang_control":
+                time.sleep(60)
+        elif (marker.value == 1 and session is not None
+              and secured.getpeername() == (loop.HOST, ports[1])
+              and secured.session_reused):
+            marker.value = 2
+            if scenario == "hang_data":
+                time.sleep(60)
+        return secured
+
     with ExitStack() as stack:
         stack.enter_context(patch.dict(os.environ, {k: "" for k in
                              ("SSL_CERT_FILE", "SSL_CERT_DIR", "SSLKEYLOGFILE")}))
@@ -97,20 +196,38 @@ def _worker(path, scenario, version, buffer, length, marker, ports):
         stack.enter_context(patch.object(loop, "listener", record_listener))
         stack.enter_context(patch.object(loop, "protect", observe_tls))
         fixture = scenario if scenario in ("transfer_failed", "epsv_wrong_port", "no_reuse") else "complete"
-        result = loop.rehearsal(pki, version, fixture)
+        if client == "legacy":
+            result = loop.rehearsal(pki, version, fixture)
+        elif client == "native":
+            stack.enter_context(patch.object(native.NativeFixtureSession, "_wrap",
+                                             observe_native_wrap))
+            result = _native_rehearsal(pki, version, fixture)
+        else:
+            raise ValueError("fixture client")
 
+    if scenario in ("missing", "oversize", "tampered"):
+        # Mutation controls must follow an actually successful fixture, not
+        # accidentally pass because the underlying client failed.
+        if supervisor._encode(result) != supervisor._encode(_expected_for(client)):
+            supervisor._publish(buffer, length, supervisor._encode(result))
+            return
+        marker.value = 4
     if scenario == "missing":
         return
     if scenario == "oversize":
         length.value = supervisor.MAX_RECEIPT_BYTES + 1
         return
     if scenario == "tampered":
-        result["live_execution_authorized"] = True
+        if client == "native":
+            if result["native_receipt"] is not None:
+                result["native_receipt"]["listing_authorized"] = True
+        else:
+            result["live_execution_authorized"] = True
     supervisor._publish(buffer, length, supervisor._encode(result))
     if scenario in ("hang_after_receipt", "crash_after_receipt"):
         # Prove the fault point follows an actually complete receipt, not
         # merely a failed fixture or an arbitrary publication.
-        if supervisor._encode(result) != supervisor._encode(expected()):
+        if supervisor._encode(result) != supervisor._encode(_expected_for(client)):
             return
         marker.value = 3
         if scenario == "hang_after_receipt":
@@ -150,7 +267,7 @@ def _listeners_refuse(ports, observations=None):
     return True
 
 
-def _supervised_fixture(pki, scenario, version, seconds):
+def _supervised_fixture(pki, scenario, version, seconds, client="legacy"):
     """Private test entry, one spawn, parent independently bounds the worker."""
     report = {"reason": "fixture_supervisor_failed", "synthetic_census": None,
               "receipt_accepted": False, "worker_started": False,
@@ -159,7 +276,8 @@ def _supervised_fixture(pki, scenario, version, seconds):
               "listeners_refused": False, "listener_probe_outcomes": [],
               "actual_provider_requests": 0,
               "live_execution_authorized": False}
-    if (type(scenario) is not str or scenario not in SCENARIOS
+    if (type(client) is not str or client not in ("legacy", "native")
+            or type(scenario) is not str or scenario not in SCENARIOS
             or version not in (ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_3)
             or type(seconds) not in (int, float) or not 0.1 <= seconds <= 10):
         report["reason"] = "fixture_scope_rejected"
@@ -175,7 +293,7 @@ def _supervised_fixture(pki, scenario, version, seconds):
         marker = ctx.RawValue("I", 0)
         ports = ctx.RawArray("I", 2)
         process = ctx.Process(target=_worker, args=(str(pki.path), scenario, version,
-                              buffer, length, marker, ports), daemon=True)
+                              buffer, length, marker, ports, client), daemon=True)
         if time.monotonic() >= deadline:
             report["timed_out"] = True
             report["reason"] = "fixture_worker_timeout"
@@ -190,7 +308,7 @@ def _supervised_fixture(pki, scenario, version, seconds):
                 report["reason"] = "fixture_worker_exit_failed"
             elif not 0 < length.value <= supervisor.MAX_RECEIPT_BYTES:
                 report["reason"] = "fixture_receipt_size_rejected"
-            elif bytes(buffer[:length.value]) != supervisor._encode(expected()):
+            elif bytes(buffer[:length.value]) != supervisor._encode(_expected_for(client)):
                 report["reason"] = "fixture_receipt_rejected"
             else:
                 candidate = True
@@ -231,7 +349,8 @@ def _supervised_fixture(pki, scenario, version, seconds):
               and report["tls_marker"] == 2):
             report["reason"] = "fixture_supervised_complete"
             report["receipt_accepted"] = True
-            report["synthetic_census"] = expected()["synthetic_census"]
+            report["synthetic_census"] = (native_expected()["native_receipt"]["synthetic_census"]
+                                           if client == "native" else expected()["synthetic_census"])
         else:
             report["reason"] = "fixture_cleanup_unverified"
     return report
@@ -245,18 +364,29 @@ class SupervisedLoopbackTests(unittest.TestCase):
         cls.pki = PKI(temp.name)
 
     def run_case(self, scenario, version=ssl.TLSVersion.TLSv1_2, timeout=10):
-        before = {p.pid for p in mp.active_children()}
-        result = _supervised_fixture(self.pki, scenario, version, timeout)
-        self.assertTrue(result["worker_started"], result)
-        self.assertTrue(result["worker_exited"], result)
-        self.assertTrue(result["handle_released"], result)
-        self.assertTrue(result["listeners_refused"], result)
-        self.assertEqual(len(result["listener_probe_outcomes"]), result["listener_count"])
-        self.assertTrue(all(x["status"] == "refused" for x in result["listener_probe_outcomes"]), result)
-        self.assertEqual({p.pid for p in mp.active_children()}, before)
-        self.assertFalse(result["live_execution_authorized"])
-        self.assertEqual(result["actual_provider_requests"], 0)
-        return result
+        results = {}
+        for client in ("legacy", "native"):
+            with self.subTest(client=client, scenario=scenario):
+                before = {p.pid for p in mp.active_children()}
+                result = _supervised_fixture(self.pki, scenario, version, timeout, client)
+                self.assertTrue(result["worker_started"], result)
+                self.assertTrue(result["worker_exited"], result)
+                self.assertTrue(result["handle_released"], result)
+                self.assertTrue(result["listeners_refused"], result)
+                self.assertEqual(len(result["listener_probe_outcomes"]), result["listener_count"])
+                self.assertTrue(all(x["status"] == "refused" for x in result["listener_probe_outcomes"]), result)
+                self.assertEqual({p.pid for p in mp.active_children()}, before)
+                self.assertFalse(result["live_execution_authorized"])
+                self.assertEqual(result["actual_provider_requests"], 0)
+                results[client] = result
+        self.assertEqual(set(results), {"legacy", "native"})
+        # The older path's existing assertions remain applicable to both.
+        # Probe errno may be platform-specific; compare the verdict and
+        # independent observed milestones instead of incidental diagnostics.
+        for key in ("reason", "synthetic_census", "receipt_accepted", "timed_out",
+                    "tls_marker", "listener_count", "listeners_refused"):
+            self.assertEqual(results["legacy"][key], results["native"][key], (key, results))
+        return results["native"]
 
     def blocked(self, scenario, reason, timeout=10, version=ssl.TLSVersion.TLSv1_2):
         result = self.run_case(scenario, version, timeout)
@@ -308,9 +438,14 @@ class SupervisedLoopbackTests(unittest.TestCase):
     def test_no_reuse(self):
         self.blocked("no_reuse", "fixture_receipt_rejected")
 
-    def test_tampered(self): self.blocked("tampered", "fixture_receipt_rejected")
-    def test_oversize(self): self.blocked("oversize", "fixture_receipt_size_rejected")
-    def test_missing(self): self.blocked("missing", "fixture_receipt_size_rejected")
+    def test_tampered(self):
+        self.assertEqual(self.blocked("tampered", "fixture_receipt_rejected")["tls_marker"], 4)
+
+    def test_oversize(self):
+        self.assertEqual(self.blocked("oversize", "fixture_receipt_size_rejected")["tls_marker"], 4)
+
+    def test_missing(self):
+        self.assertEqual(self.blocked("missing", "fixture_receipt_size_rejected")["tls_marker"], 4)
 
     def test_listener_probe_refuses_live_listener(self):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
@@ -327,6 +462,9 @@ class SupervisedLoopbackTests(unittest.TestCase):
             result = _supervised_fixture(self.pki, "live", ssl.TLSVersion.TLSv1_2, 10)
             self.assertEqual(result["reason"], "fixture_scope_rejected")
             self.assertFalse(result["worker_started"])
+            result = _supervised_fixture(self.pki, "complete", ssl.TLSVersion.TLSv1_2, 10, "provider")
+            self.assertEqual(result["reason"], "fixture_scope_rejected")
+            self.assertFalse(result["worker_started"])
             context.assert_not_called()
 
     def test_reject_bad_timeout(self):
@@ -337,12 +475,14 @@ class SupervisedLoopbackTests(unittest.TestCase):
             context.assert_not_called()
 
     def test_probe_failure_blocks_valid_receipt(self):
-        with patch(__name__ + "._listeners_refuse", return_value=False):
-            result = _supervised_fixture(self.pki, "complete", ssl.TLSVersion.TLSv1_2, 10)
-        self.assertEqual(result["reason"], "fixture_cleanup_unverified")
-        self.assertTrue(result["worker_exited"])
-        self.assertFalse(result["receipt_accepted"])
-        self.assertIsNone(result["synthetic_census"])
+        for client in ("legacy", "native"):
+            with self.subTest(client=client):
+                with patch(__name__ + "._listeners_refuse", return_value=False):
+                    result = _supervised_fixture(self.pki, "complete", ssl.TLSVersion.TLSv1_2, 10, client)
+                self.assertEqual(result["reason"], "fixture_cleanup_unverified")
+                self.assertTrue(result["worker_exited"])
+                self.assertFalse(result["receipt_accepted"])
+                self.assertIsNone(result["synthetic_census"])
 
 
     def test_explicit_refusal_codes(self):
