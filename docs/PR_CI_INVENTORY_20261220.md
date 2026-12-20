@@ -243,3 +243,10 @@ Four cohorts + compare green, 5 ZIP SHA/CRC and independent exact replay; ordina
 ## CI-GPKG-001: ordinary main #269/#270 same-revision closure
 
 Both ordinary routes success on `df45936463cf6f6d501d90143168cd300bc69836`; exclusive checkout step selection, guard green, exact 983 reported identities equal each other and #1988 artifacts. Sparse/full log span 137.331/180.726s (-24.0%); sparse queue wait ~853s excluded, cause unknown. #1989 expanded 995 tests, distinct four-cohort run 5 ZIP SHA/CRC and independent replay, ordinary actual 995 identities equal. Retirement candidate removes only automatic checkout benchmark PR trigger; manual benchmark and ordinary reserve kept. [Evidence](GPKG_CHECKOUT_BENCHMARK_20261220.md). After merge stage separate sharding qualification on latest scope, then owner-requested conflict analysis.
+
+
+## CI-SOURCE-PROBE-001: local paired qualification candidate
+
+After #2025 and #2026 merged, ordinary Source probe workflow unchanged. Three recent PR jobs 33–43s, checkout 24–28s. Local 58 actual dependency blobs verified, 169 ordered test passes identical to historical Node 20 log (local Node 24 explicit TAP). Local Git full/sparse pair with tiny synthetic root data: 169 test + 18 other outcomes exactly equal; negative actual HTML control and restoration both pass, no changed tracked files. Candidate four hosted cohorts, same seven offline command steps, Node 20, no live probe invocation. Nine regression methods, compile and YAML command equality PASS. [Evidence](SOURCE_PROBE_CHECKOUT_BENCHMARK_20261220.md). Hosted exact Node 20 parity and timing remain required; ordinary workflow, scheduled/manual live probes and triggers unchanged. After verification, separately consider guarded promotion, then authenticated pin and rewetting.
+
+Owner-approved scope: five CI-specific files only; central AI_HANDOVER update deferred to a coordinated follow-up. Pilot stopped with an empty registry, no new reservation. Historical and local proof not equivalent to hosted Node 20 evidence.
