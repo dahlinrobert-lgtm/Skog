@@ -5,6 +5,7 @@ if ($env:GITHUB_ACTIONS -cne "true" -or -not $env:RUNNER_TEMP) {
 }
 . (Join-Path $PSScriptRoot "inventory-local-storage-residency-candidate.ps1")
 . (Join-Path $PSScriptRoot "inventory-local-storage-status-candidate.ps1")
+. (Join-Path $PSScriptRoot "inventory-local-storage-adapter-candidate.ps1")
 Add-Type -Path (Join-Path $PSScriptRoot "inventory-native-directory-fixture.cs")
 $count = [InventoryNativeDirectoryFixture]::RunParserTests()
 if ($count -ne 11) { throw "Native parser fixture count mismatch." }
@@ -77,3 +78,63 @@ if ($r.datasets[0].status -cne "unknown" -or $r.datasets[0].reason -cne "attribu
     throw "Unverified observation source was accepted."
 }
 Write-Host "PASS: 11 bounded native-buffer parser cases; 3 synthetic directory observations, 3 projection cases; no child-file query or read authorization."
+
+# Reuse actual owned native observations; only their test clock/report is synthetic.
+$evidence[0].attribute_source = "directory_enumeration"
+$batch = [pscustomobject]@{
+    schema_version="inventory-observation-candidate-1"
+    report_generated_at_utc=$at
+    observed_at_utc="2026-12-20T19:55:00Z"
+    rows=$evidence
+}
+$before = $report | ConvertTo-Json -Depth 10 -Compress
+$expected = New-InventoryStatusProjectionCandidate -Report $report -Bindings $bindings -EvidenceRows $evidence -NowUtc $at
+$result = Invoke-InventoryStatusAdapterCandidate -Enabled $true -Report $report -Bindings $bindings -ObservationBatch $batch -NowUtc $at
+Assert-NoAuthority $result
+if (($result | ConvertTo-Json -Depth 10 -Compress) -cne ($expected | ConvertTo-Json -Depth 10 -Compress)) {
+    throw "Adapter changed native projection."
+}
+function Assert-AdapterHeld($result, [string]$reason) {
+    if ($result.report_state -cne "unknown" -or $result.reason -cne $reason -or
+        @($result.datasets).Count -ne 3 -or $result.file_read_authorized -or $result.physical_residency_verified) {
+        throw "Adapter expected HOLD."
+    }
+    foreach ($entry in $result.datasets) {
+        if ($entry.status -cne "unknown" -or $entry.reason -cne $reason -or
+            $entry.file_read_authorized -or $entry.physical_residency_verified -or $entry.scope_covered -or
+            $null -ne $entry.candidate_count) { throw "Adapter promoted a denied batch." }
+    }
+    if (($result | ConvertTo-Json -Depth 6 -Compress) -match 'fixture-[abc]|\.bin|relative_path|root_id|[a]{64}|private-canary') {
+        throw "Adapter leaked bytes or identifiers."
+    }
+}
+Assert-AdapterHeld (Invoke-InventoryStatusAdapterCandidate -Report $report -Bindings $bindings -ObservationBatch $batch -NowUtc $at) "adapter_disabled"
+Assert-AdapterHeld (Invoke-InventoryStatusAdapterCandidate -Enabled "true" -Report $report -Bindings $bindings -ObservationBatch $batch -NowUtc $at) "adapter_disabled"
+$cases = @(
+    @{ reason="invalid_observation_batch"; mutate={ param($b) $b.schema_version="private-canary" } },
+    @{ reason="invalid_observation_batch"; mutate={ param($b) $b.rows=@($b.rows)+@($b.rows[0]) } },
+    @{ reason="observation_batch_time_mismatch"; mutate={ param($b) $b.report_generated_at_utc="2026-12-19T20:00:00Z" } },
+    @{ reason="observation_batch_time_mismatch"; mutate={ param($b) $b.observed_at_utc="2026-12-20T19:54:59.9999999Z" } },
+    @{ reason="observation_batch_time_mismatch"; mutate={ param($b) $b.observed_at_utc="2026-12-20T20:00:01Z" } },
+    @{ reason="observation_batch_time_mismatch"; mutate={ param($b) $b.observed_at_utc=$null } },
+    @{ reason="invalid_evidence_set"; mutate={ param($b) $b.rows[1]=$b.rows[0] } }
+)
+foreach ($case in $cases) {
+    $copy = $batch | ConvertTo-Json -Depth 10 | ConvertFrom-Json
+    & $case.mutate $copy
+    Assert-AdapterHeld (Invoke-InventoryStatusAdapterCandidate -Enabled $true -Report $report -Bindings $bindings -ObservationBatch $copy -NowUtc $at) $case.reason
+}
+$copy = $batch | ConvertTo-Json -Depth 10 | ConvertFrom-Json
+$copy.rows[0].size_bytes = 999
+$result = Invoke-InventoryStatusAdapterCandidate -Enabled $true -Report $report -Bindings $bindings -ObservationBatch $copy -NowUtc $at
+Assert-NoAuthority $result
+if ($result.datasets[0].reason -cne "residency_evidence_mismatch" -or $result.datasets[0].status -cne "unknown" -or
+    $result.datasets[1].status -cne "local_candidate_hint") { throw "Row mismatch not suppressed." }
+$result = Invoke-InventoryStatusAdapterCandidate -Enabled $true -Report $report -Bindings $bindings -NowUtc $at
+Assert-NoAuthority $result
+if (@($result.datasets | Where-Object { $_.reason -cne "residency_evidence_missing" -or $_.status -cne "unknown" }).Count -ne 0) {
+    throw "Legacy report was promoted."
+}
+Assert-AdapterHeld (Invoke-InventoryStatusAdapterCandidate -Enabled $true -Report $report -Bindings $bindings -ObservationBatch $batch -NowUtc "2026-12-22T08:00:01Z") "stale_report"
+if (($report | ConvertTo-Json -Depth 10 -Compress) -cne $before) { throw "Adapter altered original report." }
+Write-Host "PASS: 13 synthetic opt-in adapter cases, native observation parity, legacy schema and no authority."
