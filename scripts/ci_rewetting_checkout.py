@@ -12,6 +12,8 @@ from scripts import ci_customer_ui_checkout as shared
 
 WORKFLOW = ".github/workflows/rewetting-publication-contract.yml"
 WORKFLOW_SHA256 = "77ea92661d75047dab33c11778df4c6c25988aa57652b1d7f71ba840ec5e708c"
+PROMOTED_WORKFLOW_SHA256 = "183ef64abe32b0d289fa06938bb82b28cae9669e844c2af8589c5245272c9cab"
+FALLBACK_WORKFLOW_SHA256 = "a3c8cc3e1e9537755e10d9442afa53f4337bbccbba8c3206d89c7750b0b02e54"
 COMMAND = "python -m unittest discover -s tests -p 'test_rewetting_*.py' -v"
 IDENTITY_SHA256 = "59ff94a9832c90d505969a007c9bfe19acaeec34e7ec2d2b3e03472af14e769c"
 COUNT = 628
@@ -68,11 +70,21 @@ def parse(log, expected=COUNT, expected_digest=IDENTITY_SHA256):
     return ids
 
 
-def verify_workflow(root):
-    require(digest((root / WORKFLOW).read_bytes()) == WORKFLOW_SHA256,
+def workflow_digest(root):
+    value = digest((root / WORKFLOW).read_bytes())
+    require(value in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256),
             "ordinary workflow changed; review and rebind")
-    require([x.strip()[5:] for x in (root / WORKFLOW).read_text().splitlines()
-             if x.strip().startswith("run: ")] == [COMMAND], "command mismatch")
+    return value
+
+
+def verify_workflow(root):
+    bound = workflow_digest(root)
+    commands = [x.strip()[5:] for x in (root / WORKFLOW).read_text().splitlines()
+                if x.strip().startswith("run: ")]
+    if bound in (PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
+        require(commands[:1] == ["|"], "missing checkout guard")
+        commands = commands[1:]
+    require(commands == [COMMAND], "command mismatch")
 
 
 def clean(root):
@@ -124,7 +136,7 @@ def worker(root, mode, trial, revision, seconds):
     negative = negative_control(root)
     clean(root)
     require(shared.verify_checkout(root, mode, revision) == census, "checkout changed")
-    return {"mode": mode, "trial": trial, "revision": revision, "workflow_sha256": WORKFLOW_SHA256,
+    return {"mode": mode, "trial": trial, "revision": revision, "workflow_sha256": workflow_digest(root),
             "command": COMMAND, "checkout_seconds": seconds, "checkout": census,
             "runtime": rt, "negative_control": negative, "log": p.stdout}
 
@@ -135,7 +147,7 @@ def compare(reports, root, revision):
     ref = reports[(1,"full")]
     for (t,m), r in reports.items():
         require(r["mode"] == m and type(r["trial"]) is int and r["trial"] == t and
-                r["revision"] == revision and r["workflow_sha256"] == WORKFLOW_SHA256 and
+                r["revision"] == revision and r["workflow_sha256"] == workflow_digest(root) and
                 r["command"] == COMMAND and r["negative_control"] is True, "provenance")
         rt = r["runtime"]
         require(rt == ref["runtime"] and re.fullmatch(r"3\.12\.\d+",rt["python"]) and

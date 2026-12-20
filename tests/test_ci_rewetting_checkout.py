@@ -16,7 +16,7 @@ LOG = (IDS[0]+" ... ok\n"+IDS[1]+" ... "+ "\n".join(c.ARGPARSE) +
 def reports():
     runtime = dict(python="3.12.16",system="Linux",machine="x86_64",image_os="fixture",
                    image_version="fixture",git="git version fixture",openssl="OpenSSL fixture")
-    return {(t,m):dict(trial=t,mode=m,revision="fixture",workflow_sha256=c.WORKFLOW_SHA256,
+    return {(t,m):dict(trial=t,mode=m,revision="fixture",workflow_sha256=c.workflow_digest(ROOT),
                         command=c.COMMAND,negative_control=True,log=LOG,runtime=runtime.copy(),
                         checkout_seconds=10 if m=="full" else 2,
                         checkout=dict(tracked=3,data_tracked=1,materialized=3 if m=="full" else 2,
@@ -50,6 +50,22 @@ class EvidenceTests(unittest.TestCase):
             p.parent.mkdir(parents=True)
             p.write_bytes((ROOT/c.WORKFLOW).read_bytes()+b"\n")
             with self.assertRaises(ValueError):
+                c.verify_workflow(Path(d))
+
+    def test_versioned_full_rollback(self):
+        import re
+        raw = (ROOT/c.WORKFLOW).read_text()
+        self.assertIn(c.workflow_digest(ROOT), (c.PROMOTED_WORKFLOW_SHA256, c.FALLBACK_WORKFLOW_SHA256))
+        self.assertIn("default: full", raw)
+        self.assertIn("!/data/", raw)
+        self.assertIn("verify-checkout --mode", raw)
+        self.assertEqual(raw.count("persist-credentials: false"), 2)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)/c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            for route, expected in (("full", c.FALLBACK_WORKFLOW_SHA256), ("sparse", c.PROMOTED_WORKFLOW_SHA256)):
+                p.write_text(re.sub(r"inputs.checkout_mode \|\| '(?:full|sparse)'", f"inputs.checkout_mode || '{route}'", raw))
+                self.assertEqual(c.workflow_digest(Path(d)), expected)
                 c.verify_workflow(Path(d))
 
     def test_comparator_and_provenance(self):
