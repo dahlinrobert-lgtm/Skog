@@ -137,3 +137,23 @@ fixture closure and measured latency before any permanent modification.
 If branch protection is to be strengthened, separately design check
 routing for path-filtered workflows and obtain owner approval. Do not
 change settings as part of this inventory.
+
+## Progress update after #1959 (2026-12-20)
+
+Snapshot parallel gate and Customer UI sparse checkout now hosted verified
+on main. UI five paired trials mean checkout 29.233 → 3.792s (-87.0%);
+ordinary PR/main reported test identities and outcomes match benchmark
+exactly (24 commands, 573 reported occurrences each). See
+[Customer UI evidence](CUSTOMER_UI_CHECKOUT_BENCHMARK_20261220.md).
+Temporary UI benchmark retirement candidate removes only its automatic PR
+trigger; manual dispatch and all comparison jobs retained. Original seven-day
+census above is historical, not recalculated.
+
+Next priority remains Private property synthetic transport. Current
+workflow full checkout, Python 3.12, same two explicit unittest discovery
+patterns and original triggers. [Sample successful job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50618970169/job/156192032867)
+log span 29.446s, checkout-to-setup 27.303s (~92.7%), 18+35 reported
+unittest passes (0.266s combined unittest elapsed). Initial direct test
+and transitive import review started; complete dependency/fixture closure
+and controlled same-revision full/sparse parity proof required first.
+No property code, workflow or path trigger changed in UI retirement.
