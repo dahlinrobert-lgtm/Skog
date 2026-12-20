@@ -1,0 +1,88 @@
+name: GeoPackage sharding benchmark (experimental)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/lantmateriet-gpkg-sharding-benchmark.yml'
+      - 'scripts/ci_gpkg_sharding.py'
+      - 'tests/test_ci_gpkg_sharding.py'
+
+permissions:
+  contents: read
+
+jobs:
+  cohort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 1, i: 0}
+          - {n: 2, i: 0}
+          - {n: 2, i: 1}
+          - {n: 4, i: 0}
+          - {n: 4, i: 1}
+          - {n: 4, i: 2}
+          - {n: 4, i: 3}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/*
+            /data/lantmateriet/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run exact assigned commands
+        env:
+          N: ${{ matrix.n }}
+          I: ${{ matrix.i }}
+        run: python -m scripts.ci_gpkg_sharding --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-shard/report.json" run --n "$N" --i "$I"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpkg-shard-${{ matrix.n }}-${{ matrix.i }}
+          path: ${{ runner.temp }}/gpkg-shard/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  compare:
+    if: always()
+    needs: cohort
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require successful cohorts
+        env:
+          COHORT_RESULT: ${{ needs.cohort.result }}
+        run: test "$COHORT_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci_gpkg_sharding.py
+            /scripts/ci_gpkg_checkout.py
+            /tests/test_ci_gpkg_sharding.py
+            /.github/workflows/lantmateriet-gpkg-tests.yml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify comparator regressions
+        run: python -m unittest discover -s tests -p test_ci_gpkg_sharding.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gpkg-shard-*
+          path: ${{ runner.temp }}/gpkg-shard-reports
+      - name: Require exact whole-suite parity
+        run: python -m scripts.ci_gpkg_sharding --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/gpkg-shard-summary/summary.json" compare --reports "$RUNNER_TEMP/gpkg-shard-reports"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpkg-shard-summary
+          path: ${{ runner.temp }}/gpkg-shard-summary/summary.json
+          if-no-files-found: error
+          retention-days: 7
