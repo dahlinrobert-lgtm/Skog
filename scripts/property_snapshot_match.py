@@ -1,10 +1,11 @@
 """Synthetic byte-to-matcher adapter. Not a resolver, coverage or release authority."""
+from dataclasses import dataclass, fields
 import json
 import math
 import re
 
 from scripts.property_snapshot_handoff import (
-    FixtureInput, MAX_FIXTURE_BYTES, verify_fixture_handoff,
+    FixtureInput, FixturePin, MAX_FIXTURE_BYTES, verify_fixture_handoff,
 )
 
 MAX_RECORDS = 64
@@ -293,3 +294,164 @@ def match_neighbor_fixture_handoff(*, expected_reference, generation, own_scope,
                 and all(z["status"] in ("fixture_matched", "not_requested") for z in zones.values()))
     return {**base, "status": "fixture_matched" if complete else "partial",
             "neighbor_membership": membership, "zones": zones}
+
+
+@dataclass(frozen=True)
+class FixtureInventory:
+    """Independent synthetic inventory assertion tied to an exact expected slot."""
+    pin: FixturePin
+    record_ids: tuple
+    complete: bool
+
+
+def _inventory_matches(inventory, pin, records):
+    return (type(inventory) is FixtureInventory and type(inventory.pin) is FixturePin
+            and all(type(getattr(inventory.pin, f.name)) is type(getattr(pin, f.name))
+                    for f in fields(FixturePin))
+            and inventory.pin == pin and inventory.complete is True
+            and type(inventory.record_ids) is tuple
+            and len(inventory.record_ids) <= MAX_RECORDS
+            and all(_identifier(i) for i in inventory.record_ids)
+            and len(set(inventory.record_ids)) == len(inventory.record_ids)
+            and set(inventory.record_ids) == {row["id"] for row in records})
+
+
+def _policy_time(value):
+    return type(value) is int and 0 <= value <= 2**63 - 1
+
+
+def _fixture_counts(evidence, count):
+    """Check all event outcomes reconcile before any fixture-only interpretation."""
+    allowed = {"matched", "multiple_matches_review", "subthreshold_overlap_only",
+               "boundary_touch_only", "unmatched"}
+    if (type(evidence) is not dict or set(evidence) != {
+            "event_count", "parcel_feature_count", "status_counts"}
+            or type(evidence["event_count"]) is not int or evidence["event_count"] != count
+            or type(evidence["parcel_feature_count"]) is not int
+            or not 1 <= evidence["parcel_feature_count"] <= MAX_RECORDS
+            or type(evidence["status_counts"]) is not dict):
+        return None
+    counts = evidence["status_counts"]
+    if (not set(counts) <= allowed or any(type(n) is not int or n <= 0
+            for n in counts.values()) or sum(counts.values()) != count):
+        return None
+    return counts
+
+
+def _fixture_outcome(counts):
+    if counts is None:
+        return "unknown"
+    if counts.get("multiple_matches_review") or counts.get("subthreshold_overlap_only"):
+        return "review_required"
+    if counts.get("matched"):
+        return "fixture_positive_intersection"
+    if counts.get("boundary_touch_only"):
+        return "fixture_boundary_contact_only"
+    return "no_intersection_in_complete_fixture_scope"
+
+
+def match_covered_fixture_handoff(*, expected_reference, generation, own_scope,
+                                  adjacent_scope, as_of, max_age_by_source,
+                                  max_layer_skew, expected, observed, inventories):
+    """Fixture-only completeness/freshness policy on the same captured bytes.
+
+    Inventory assertions and time limits are independently supplied synthetic
+    inputs, not authenticated production census, clock or coverage evidence.
+    Planned/completed remain independent, even when time-compatible. Never infer
+    actual harvest presence, absence, completion, deletion or ongoing work.
+    """
+    base = {"synthetic_only": True, "decision": "HOLD", "customer_publication": False,
+            "live_authorized": False, "absence_verified": False,
+            "coverage_verified": False}
+    blocked = {**base, "status": "blocked", "zones": {}}
+    if (not _policy_time(as_of) or not _policy_time(max_layer_skew)
+            or type(max_age_by_source) is not dict
+            or set(max_age_by_source) != {"property", "planned", "completed"}
+            or not all(_policy_time(v) for v in max_age_by_source.values())
+            or type(expected) is not dict or type(observed) is not dict
+            or type(inventories) is not dict):
+        return {**blocked, "reason": "invalid_fixture_policy"}
+    expected, observed, inventories = expected.copy(), observed.copy(), inventories.copy()
+    max_age_by_source = max_age_by_source.copy()
+    gate, decoded, pins = _capture_handoff(
+        generation=generation, own_scope=own_scope, adjacent_scope=adjacent_scope,
+        earliest=0, latest=as_of, expected=expected, observed=observed)
+    if gate["status"] == "blocked":
+        return {**blocked, "reason": gate["reason"]}
+    if not set(inventories) <= set(pins):
+        return {**blocked, "reason": "foreign_inventory_slot"}
+
+    readiness = {}
+    ready = {}
+    for zone, state in gate["zones"].items():
+        if state["status"] == "not_requested":
+            continue
+        readiness[zone] = {}
+        for source in ("property", "planned", "completed"):
+            key = zone, source
+            pin = pins[key]
+            status = (state["property_input_status"] if source == "property"
+                      else state["layers"][source]["input_status"])
+            if status == "outside_window":
+                status = "future_snapshot"
+            if status == "verified_fixture_bytes":
+                if as_of - pin.observed_at > max_age_by_source[source]:
+                    status = "stale_snapshot"
+                elif key not in decoded:
+                    status = "invalid_fixture_payload_or_scope"
+                elif key not in inventories:
+                    status = "missing_inventory"
+                elif not _inventory_matches(inventories[key], pin, decoded[key]):
+                    status = "inventory_unverified"
+                else:
+                    status = "complete_fresh_fixture_slot"
+                    ready[key] = observed[key]
+            readiness[zone][source] = status
+
+    # Drop every nonqualified slot; re-run existing byte gate and matcher, not
+    # a caller-provided report or separately reconstructed geometry.
+    result = match_neighbor_fixture_handoff(
+        expected_reference=expected_reference, generation=generation, own_scope=own_scope,
+        adjacent_scope=adjacent_scope, earliest=0, latest=as_of, expected=pins, observed=ready)
+    if result["status"] == "blocked":
+        return {**blocked, "reason": result["reason"], "slot_status": readiness}
+
+    zones = result["zones"]
+    partial = result["status"] != "fixture_matched"
+    for zone, state in zones.items():
+        if state["status"] == "not_requested":
+            continue
+        outcomes = {}
+        for source, layer in state["layers"].items():
+            layer["fixture_outcome"] = "unknown"
+            if layer["status"] == "fixture_matched":
+                count = len(decoded[zone, source])
+                counts = _fixture_counts(layer["evidence"], count)
+                outcome = _fixture_outcome(counts)
+                if (zone == "adjacent" and result["neighbor_membership"]["status"]
+                        != "fixture_membership_checked"):
+                    outcome = "review_required"
+                # Group ambiguity or unreconciled counts withhold per-property claims.
+                for prop in layer["properties"]:
+                    prop["fixture_outcome"] = (
+                        outcome if outcome in ("unknown", "review_required") else
+                        _fixture_outcome(_fixture_counts(prop["evidence"], count)))
+                if any(p["fixture_outcome"] in ("unknown", "review_required")
+                       for p in layer["properties"]):
+                    if outcome != "unknown":
+                        outcome = "review_required"
+                    for prop in layer["properties"]:
+                        prop["fixture_outcome"] = outcome
+                layer["fixture_outcome"] = outcome
+            outcomes[source] = layer["fixture_outcome"]
+        if any(outcome in ("unknown", "review_required") for outcome in outcomes.values()):
+            state["comparison_status"] = "unknown"
+            partial = True
+        elif abs(pins[zone, "planned"].observed_at - pins[zone, "completed"].observed_at) > max_layer_skew:
+            state["comparison_status"] = "snapshot_time_skew"
+            partial = True
+        else:
+            state["comparison_status"] = "fixture_time_window_compatible"
+    return {**base, "status": "partial" if partial else "fixture_matched",
+            "slot_status": readiness, "neighbor_membership": result["neighbor_membership"],
+            "zones": zones}
