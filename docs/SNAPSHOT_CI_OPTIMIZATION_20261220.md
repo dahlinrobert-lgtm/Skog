@@ -429,6 +429,71 @@ explicit serial switch/fallback and no auto-pass on failed/skipped/cancelled
 worker. Keep full worker checkout; broader fixture dependencies still
 not fully inventoried. 
 
+## Hosted standalone completeness – merged PR #1950
+
+[Benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50623577273)
+and [ordinary test job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50623577244/job/156206440377)
+succeeded on PR merge revision `48ab677092d2f35b2fed56db4de71829d9543db3`.
+#1950 merged at `d293aa9a7c303ee3de25c8707dc98c8e0e7f746b`. All nine
+original ZIPs verified GitHub SHA-256 and CRC; original exact comparator
+and both standalone qualifications independently reproduced hosted artifacts
+17364359463 and 17365605674 exactly. 4442 discovered / 4346 unique / 96
+repeats / 4439 starts / 4438 success / 4197 subtest_pass / 2 skip.
+Both cohorts independently account for all occurrences: 4439 started,
+3 explicit fixture-skip occurrences, complete=true, serial_parity_asserted=false.
+Ordinary 4439 tests, 185.968s, OK (skipped=2). Instrumented serial
+218.637s, two-shard max 115.145s/sum 218.785s, four max 49.481s/sum
+185.910s. Approximate job log spans (not billed minutes, exclude queue):
+ordinary 236.057s, baseline 290.208s, two max 188.219s/sum 342.626s,
+four max 98.764s/sum 369.254s, qualify 4.996s, compare 6.149s.
+Qualify finished 12:16:40.211 UTC, baseline 12:18:07.864 UTC (87.653s
+later). Four-worker wall interval from earliest runner log to latest cleanup
+109.757s; with similarly short gate ~115s excluding future queue overhead.
+Full experiment still includes baseline and both cohorts, so do not equate
+workflow completion with four-worker-only gate latency.
+
+## Promotion rehearsal and explicit serial route (candidate)
+
+Before changing the authoritative ordinary workflow, stage a temporary,
+narrow-trigger shadow workflow `.github/workflows/snapshot-store-promotion-rehearsal.yml`
+with a distinct workflow and job name (no collision with existing
+`Snapshot storage tests / test`). Reuse existing runner, profile, requirements
+manifest, qualification script and proven sparse gate. This separate rehearsal
+is necessary to measure the four-worker-only critical path and demonstrate
+intentional serial switching without altering ordinary PR acceptance; remove
+or archive after promotion. No push or schedule. PR trigger only the rehearsal
+files; workflow_dispatch supports explicit serial (default) or parallel.
+On PR, four workers independently discover all tests, gate needs workers and
+serial (serial intentionally skipped). Manual serial runs full unmodified
+`python -m unittest discover -s tests -v` with identical requirements, all
+workers intentionally skipped. Test-worker checkouts stay complete.
+Gate always runs when Actions permits; validates two exclusive allowed status
+tuples using small stdlib script:
+parallel = (serial skipped, workers success), serial = (serial success,
+workers skipped). Every other combination, missing mode/status, unexpected
+value, failed/cancelled worker or both routed jobs running denies. No
+continue-on-error, auto-fallback, rerouting of failure or parallel artifact
+dependency for serial. Parallel route subsequently runs actual complete
+cohort qualification with current GITHUB_SHA and same profile. A manual
+serial run is evidence, cannot override a failed PR check. The eventual
+permanent fallback needs explicit reviewable mode choice or workflow
+revert, not a bypass; design pending branch-rule evidence.
+
+Local 25/25 focused tests, including all 144 mode/status combinations (two
+allowed) and five CLI exit cases, static workflow and exact legacy serial/
+dependency equivalence checks PASS. Isolated three-file gate with original
+#1950 four worker reports qualifies all 4442 occurrences; both exclusive
+mode CLI paths pass and serial success + parallel failure denied.
+Existing legacy and benchmark YAML byte-identical; no production/data/
+credential change. New PR parallel route hosted test pending; after merge,
+manual serial dispatch needed (no dispatch capability in integration).
+Branch detail reports protected=true but legacy protection summary disabled
+and contexts empty; detailed protection endpoint 403 and rules endpoint
+unavailable. Not evidence of absence of required rulesets. Robert agreed
+to provide read-only screenshots of Settings → Rules → Rulesets and
+Settings → Branches. No protection change or permanent promotion until
+exact active rules/checks verified. 
+
 ## Remaining stages
 
 1. Initial hosted legacy and exact 1/2/4 parity verified above. Retain the
@@ -440,7 +505,7 @@ not fully inventoried.
 3. Cache experiment completed, no combined time gain; disable experimental
    cache. Compare-only sparse checkout verified; retain full worker checkout
    pending full fixture dependency census. Independently scheduled trial verified;
-   standalone completeness candidate staged.
+   standalone completeness verified; promotion rehearsal with serial route staged.
 4. Only after parity and performance are verified, propose a separate PR for
    permanent workflow change preserving the current `Snapshot storage tests / test`
    check as a fail-closed aggregation gate. Validate missing/skipped/cancelled
