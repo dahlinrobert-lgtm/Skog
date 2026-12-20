@@ -204,3 +204,62 @@ med alla kärnfunktioner och förbered en isolerad browseracceptans
 på verifierad befintlig runtime. Därefter separat faktisk Auth/
 PostgREST-testmiljöbeslut och geografiska/rättighetsgrindar. Ingen
 installation, livekontakt, driftsättning eller betalningsimplementation.
+
+
+## V1-JOURNEY-ACCEPT-01 – sammanhängande kundreseacceptans (2026-12-20)
+
+[#2039](https://github.com/dahlinrobert-lgtm/Skog/pull/2039) mergad
+`379beb09acdc19b2cb20728458c1a5a3892ccb83`. PR-head
+[UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50687197558)
+och [source probe](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50687197547)
+success; även merge-revisionens [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50687718268)
+och [source probe](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50687718503)
+success. Test-only [acceptanstest](../skogskoll/tests/customer-journey-acceptance.test.mjs)
+använder samma workspace, repository, release-client och aviseringsmodell; ingen ny
+parallell modell. Kandidatbas `46781789e71a712d3917cd64ab16bc9e968f4c74` efter #2040;
+comparison från #2039 först fem CI-specifika filer (#2042), sedan endast PM-dokument och handover (#2040). Ingen ändring av berörda kundfiler.
+
+| Acceptanskriterium (i samma körning) | Node-modell | Browser |
+| --- | --- | --- |
+| 1. Logga in A | PASS | planerad |
+| 2. Sök tvetydig TEST-beteckning, välj explicit | PASS | planerad |
+| 3. Preview 500 m, två ursprungliga delområden, bekräfta | PASS | planerad |
+| 4. Kartskiss, flöde, historik: tre identiska event-ID/projektioner | PASS | planerad |
+| 5. Tyst komplett baslinje, partiell unavailable, återställ samma dag | PASS | planerad |
+| 6. Manuell lokal uppspelning: inga första/partiella larm, tre receipts; replay dedup | PASS | planerad (terminal dag, ej separat UI-replay) |
+| 7. Öppna närhetsreceipt till rätt område/dag/exakt detail, markera läst | PASS | planerad |
+| 8. Logout rensar projektioner, kundobjekt, sökresultat och inkorg; gammal receipt nekas | PASS | planerad (DOM-rensning) |
+| 9. B tomt, samma testfastighet med andra scope-ID; främmande area/detail/receipt nekas, A egen återlogin | PASS | planerad (UI-isolering) |
+
+Separat negativt test blockerar artificiellt detailtransport medan A öppnar
+receipt, byter till B och släpper responsen: superseded, ingen A-projektion
+återställs. Injicerad transport, inga riktiga sessioner eller nätverksanrop.
+Initialt modelltest använde snapshot före workspace-init; det korrigerades
+till await state() motsvarande UI-init, inte ändrad produktkod.
+
+Lokal Node 24.24.0: 25/25 riktade metoder, inklusive två nya; kommando
+`node --test skogskoll/tests/customer-{journey-client,workspace,property-workspace,inbox-workspace,journey-acceptance}.test.mjs`.
+`python skogskoll/tests/browser/customer-journey/offline_journey.py --boundary-only`
+2/2 PASS; Python compile och UI syntax PASS. Ordinarie CI:s Node 22 glob
+inkluderar ny testfil; ingen workflowändring. Hosted CI för ny kandidat återstår.
+
+Befintlig opt-in [browserharness](../skogskoll/tests/browser/customer-journey/offline_journey.py)
+behåller tidigare scenario och förbereder separat property-first scenario i
+ny sida för var och en av 320/375/768/1440 px, samma offline CSP/route allowlist,
+sandbox, service worker block och inga externa requests. Kontrollerar
+synlig DOM, UX-status, event-ID-paritet, receipt/detail, logout-rensning,
+B:s egna ID och A:s återlogin. Browseracceptans faktiskt 0/4 tidigare och
+0/4 nytt scenario, äldre 0/8 kvar. Playwright 1.62.0 observerades; dess
+förväntade binär saknas och /usr/bin/chromium är launcher till saknad
+binär. Ingen installation, browserstart, download eller sänkt sandbox.
+Fortsatt HOLD tills verifierad befintlig runtime kan köras isolerat.
+
+Nästa: efter grön kandidat-CI/merge verifiera browser-runtime och kör
+båda scenarierna (fyra bredder), därefter separat disponibel Auth/PostgREST
+med verklig sessions-/RLS-isolering, sedan verklig kartintegration och
+CRS/geometri, godkända källor/datarättigheter, end-to-end-verifiering.
+Den syntetiska arbetsytan är inte en säkerhetsgräns, riktig karta,
+beständig inkorg, faktisk autentisering eller kundrelease. Betalning
+fortsatt parkerad. Ingen produktions-/moln-/källändring, manuell dispatch,
+avisering till verkliga mottagare eller ny resurs. SOURCE_STATUS och
+DATA_OVERVIEW oförändrade.
