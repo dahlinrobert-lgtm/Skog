@@ -197,3 +197,7 @@ critical path and summed runner elapsed separately; no test skipping,
 process combining, timeout relaxation or quality change. Treat timing as
 advisory; cross-command interaction and negative controls must be tested.
 No Sentinel implementation or optimization claimed here.
+
+## CI-SENTINEL-001: qualification candidate after #1965
+
+Property retirement confirmed (PR/main UI success; no automatic property benchmark). Main advanced during Sentinel preparation; exact updated 37 Windows commands/684 reported results bound to current ordinary workflow. See [Sentinel Windows benchmark](SENTINEL_WINDOWS_CI_BENCHMARK_20261220.md). Separate serial/2/4 whole-command benchmark staged; ordinary workflow untouched. No hosted candidate performance yet. Next Sentinel hosted verification and possible guarded promotion, then GeoPackage CI. Owner explicitly added **PR merge conflict investigation immediately after GeoPackage**; establish evidence, incidence/limitations, root causes and prevention separately before moving on to other frequent workflows. Do not equate check failures with merge conflicts or weaken reviews/branch rules.
