@@ -30,6 +30,7 @@ MAX_WINDOW = 60
 MAX_FILE_BYTES = 64 * 1024
 _FILES = (
     "lantmateriet_azure_anchor_census_owner.py",
+    "lantmateriet_azure_anchor_census_retained.py",
     "lantmateriet_azure_anchor_census_plan.py",
     "lantmateriet_azure_anchor_census_execution.py",
     "lantmateriet_azure_anchor_census_wire.py",
@@ -167,15 +168,19 @@ def verify_fixture_owner(scope, disposition, expected, proof):
         raise Rejected("synthetic owner window expired")
 
 
+def _challenge_marker_bytes(scope, disposition, expected, proof):
+    decision = owner_decision_bytes(scope, disposition, expected, proof.identity_signature, proof.decision)
+    return sha256(decision + proof.owner_signature).hexdigest().encode("ascii")
+
+
 def execute_owner_fixture(scope, disposition, expected, proof, reservation_root, replies):
     """Only a successful synthetic composition can enter the existing TLS fixture."""
     verify_fixture_owner(scope,disposition,expected,proof)
     # Reserve the authenticated fixture challenge before any TLS preparation
     # or scope dispatch. A different scope/nonce cannot reuse this challenge.
     # A partial marker, failed second reservation or failed dispatch stays HOLD.
-    decision = owner_decision_bytes(scope, disposition, expected, proof.identity_signature, proof.decision)
     _reserve_marker(reservation_root, expected.challenge + ".challenge-hold",
-                    sha256(decision + proof.owner_signature).hexdigest().encode("ascii"))
+                    _challenge_marker_bytes(scope, disposition, expected, proof))
     report = execute_tls_fixture(scope,disposition,expected.revision,reservation_root,replies)
     return {**report,"synthetic_identity_receipt_verified":True,
             "synthetic_owner_disposition_verified":True,
