@@ -20,10 +20,23 @@ function propertyRender(s){
   el("property-preview").replaceChildren(...(preview?[text("strong",preview.municipality+" · "+preview.designation),text("p",preview.partCount+" ursprungliga delområden · "+preview.bufferM+" m testbuffert"),text("p","Originalgeometrin bevaras. Närhet är separat från inom/gränspunkt.")]:[]));
   el("property-confirm").disabled=busy||!preview||el("property-query").value.trim().toUpperCase().replace(/ +/g," ")!==search?.query||el("property-buffer").value===""||Number(el("property-buffer").value)!==preview.bufferM;
 }
+function inboxRender(s){
+  el("inbox-panel").hidden=s.view!=="inbox";
+  const state=s.inboxState,items=s.inbox??[];
+  el("inbox-next").disabled=busy||s.status==="unavailable"||!state?.nextDay;
+  el("inbox-next").textContent=state?.nextDay?"Bearbeta "+state.nextDay:"Inga fler testdagar";
+  const messages={idle:"Inga testdagar bearbetade",partial:"Partiell testdag – inga nya aviseringar",complete:"Komplett testdag – inga nya aviseringar",new:"Nya testaviseringar",already_processed:"Testdagen redan bearbetad",invalid:"Testdag måste bearbetas i ordning",denied:"Åtkomst nekad"};
+  el("inbox-status").textContent=s.status==="loading"?"Kontrollerar testaviseringar…":s.status==="unavailable"?"Kunde inte verifiera testaviseringar":(messages[state?.status]??"")+(state?.status==="denied"?"":" · "+items.filter(x=>!x.read).length+" olästa");
+  el("inbox-list").replaceChildren(...items.map(r=>{const li=document.createElement("li"),name=s.areas.find(x=>x.id===r.areaId)?.name??"Testbevakning";
+    const open=action(r.label+" · "+name+" · "+r.day,()=>model.openNotification(r.id));open.dataset.inboxOpen="true";
+    const read=action(r.read?"Läst":"Markera läst",()=>model.markNotificationRead(r.id));read.disabled=r.read||busy;read.dataset.inboxRead="true";
+    li.append(open,read);return li;
+  }));
+}
 function render(s){
-  current=s;propertyRender(s);el("login").hidden=Boolean(s.account);el("workspace").hidden=!s.account;
+  current=s;propertyRender(s);inboxRender(s);el("login").hidden=Boolean(s.account);el("workspace").hidden=!s.account;
   el("account").textContent=s.account?"Testkonto "+s.account:"";
-  el("watch").hidden=s.view!=="watch";el("results").hidden=s.view==="watch";
+  el("watch").hidden=s.view!=="watch";el("results").hidden=s.view==="watch"||s.view==="inbox";
   for(const b of document.querySelectorAll("[data-view]")){if(b.dataset.view===s.view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
   el("areas").replaceChildren(...s.areas.map(a=>{
     const item=document.createElement("li"),b=action(a.name+(a.property?" · "+a.property.bufferM+" m testbuffert":"")+(a.enabled===false?" (inaktiv)":""),()=>model.select(a.id));
@@ -48,9 +61,9 @@ function render(s){
 async function run(fn,interrupt=false){
   if(busy&&!interrupt)return;
   const g=++epoch;busy=true;el("error").textContent="";
-  if(current)render({...current,status:"loading",feed:[],history:[],map:[],detail:null});
+  if(current)render({...current,status:"loading",feed:[],history:[],map:[],detail:null,inbox:[]});
   try{const result=await fn();if(g===epoch&&result.status!=="superseded")render(result);}
-  catch{if(g===epoch){render({...current,status:"unavailable",feed:[],history:[],map:[],detail:null});el("error").textContent="Teståtgärden kunde inte genomföras.";}}
+  catch{if(g===epoch){render({...current,status:"unavailable",feed:[],history:[],map:[],detail:null,inbox:[]});el("error").textContent="Teståtgärden kunde inte genomföras.";}}
   finally{if(g===epoch){busy=false;if(current)render(current);}}
 }
 for(const day of days){const option=text("option",day);option.value=day;el("day").append(option);}
@@ -66,5 +79,6 @@ el("property-search").onclick=()=>{const q=el("property-query").value;run(()=>mo
 el("property-buffer").oninput=()=>{if(current)propertyRender(current);};
 el("property-query").oninput=()=>{if(current)propertyRender(current);};
 el("property-confirm").onclick=()=>{const id=current.propertyPreview?.id,b=Number(el("property-buffer").value);run(()=>model.confirmProperty(id,b));};
+el("inbox-next").onclick=()=>{const next=current.inboxState?.nextDay;if(next)run(()=>model.processInboxDay(next));};
 el("revoke").onclick=()=>run(()=>model.revoke());
 await run(()=>model.state());

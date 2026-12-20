@@ -15,6 +15,7 @@ ASSETS = {
     PREFIX+"model.mjs": "text/javascript",
     PREFIX+"workspace.mjs": "text/javascript",
     PREFIX+"property-fixture.mjs": "text/javascript",
+    PREFIX+"inbox-fixture.mjs": "text/javascript",
     PREFIX+"release-client.mjs": "text/javascript",
     "skogskoll/tests/browser/supabase-fixture.mjs": "text/javascript",
     **{f"skogskoll/src/{name}.mjs": "text/javascript" for name in (
@@ -118,6 +119,17 @@ def run_browser(executable):
                     expect(page.locator("#areas li")).to_have_count(2)
                     page.locator('[data-view="overview"]').click()
                     expect(page.locator("#events li")).to_have_count(3)
+                    page.locator('[data-view="inbox"]').click()
+                    page.locator("#inbox-next").click()
+                    expect(page.locator("#inbox-status")).to_contain_text("inga nya aviseringar")
+                    page.locator("#inbox-next").click()
+                    expect(page.locator("#inbox-status")).to_contain_text("Partiell")
+                    page.locator("#inbox-next").click()
+                    expect(page.locator("#inbox-list li")).to_have_count(5)
+                    page.locator("[data-inbox-read]").first.click()
+                    expect(page.locator("#inbox-status")).to_contain_text("4 olästa")
+                    page.locator("[data-inbox-open]").first.click()
+                    expect(page.locator("#detail")).to_be_visible()
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
                     assert not blocked and not errors
                     results.append({"width":width,"status":"pass"})

@@ -8,7 +8,7 @@ const marker=a=>"fixture."+a+".local";
 const headers={"cache-control":"private, no-store","content-type":"application/json; charset=utf-8","vary":"Authorization"};
 const response=(status,body)=>new Response(JSON.stringify(body),{status,headers});
 const error=(status,code)=>response(status,{status:code});
-const empty=s=>({...s,feed:[],history:[],map:[],detail:null});
+const empty=s=>({...s,feed:[],history:[],map:[],detail:null,inbox:[]});
 const digest=async v=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
   new TextEncoder().encode(JSON.stringify(v))))).map(b=>b.toString(16).padStart(2,"0")).join("");
 const row=async(e,s)=>{
@@ -67,7 +67,7 @@ export function createWorkspace({model=createJourney(),wrapTransport=fn=>fn}={})
     if(r.status!=="ok")return {...empty(s),status:r.status==="not_found"||r.status==="unauthenticated"?"denied":"unavailable"};
     if(r.feed.some(e=>!labels.has(e.event_id)))return {...empty(s),status:"unavailable"};
     const items=r.feed.map((e,i)=>local(e,r.map.features[i]));
-    return {...empty(s),status:s.status==="baseline"?"baseline":items.length?"ready":"empty",feed:items,
+    return {...empty(s),inbox:s.inbox??[],status:s.status==="baseline"?"baseline":items.length?"ready":"empty",feed:items,
       history:items.map(x=>({...x})),map:items.map(x=>({...x})),
       detail:r.detail?local(r.detail.event,r.detail.feature):null};
   }
@@ -76,6 +76,7 @@ export function createWorkspace({model=createJourney(),wrapTransport=fn=>fn}={})
     try{
       const s=await fn();if(epoch!==mark)return {status:"superseded"};
       display=empty(s);
+      if(s.view==="inbox"){display={...display,inbox:s.inbox??[]};return copy();}
       if(!s.account||!s.selected||!["ready","empty","baseline","denied","unavailable"].includes(s.status))return copy();
       const names=await Promise.all(s.feed.map(e=>row(e,s)));
       if(epoch!==mark)return {status:"superseded"};
@@ -92,8 +93,16 @@ export function createWorkspace({model=createJourney(),wrapTransport=fn=>fn}={})
     if(epoch!==mark)return {status:"superseded"};
     display=project(s,r);return copy();
   }
-  const scope={state:()=>refresh(()=>model.state()),snapshot:copy,openDetail:detail};
-  for(const name of ["login","logout","navigate","chooseDay","addArea","select","rename","disable","remove","revoke","searchProperty","previewProperty","confirmProperty"])
+  async function openNotification(id){
+    const pending=refresh(()=>model.selectNotification(id)),epoch=mark;
+    const s=await pending;if(epoch!==mark||s.status==="superseded")return {status:"superseded"};
+    if(s.status!=="ready"||!s.notificationTarget)return s;
+    const event=await digest(["browser-fixture-v1",s.notificationTarget,s.selected]);
+    if(epoch!==mark)return {status:"superseded"};
+    return detail(event);
+  }
+  const scope={state:()=>refresh(()=>model.state()),snapshot:copy,openDetail:detail,openNotification};
+  for(const name of ["login","logout","navigate","chooseDay","addArea","select","rename","disable","remove","revoke","searchProperty","previewProperty","confirmProperty","processInboxDay","markNotificationRead"])
     scope[name]=(...args)=>refresh(()=>model[name](...args));
   return Object.freeze(scope);
 }

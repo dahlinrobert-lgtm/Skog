@@ -167,3 +167,40 @@ kandidatlista, preview, confirm och overview-paritet; faktiskt 0/4
 syntetisk kundavisering/in-app inbox med dag-för-dag-deduplicering,
 rättighets-/session-/bevakningsgrind och tyst första baslinje;
 ingen e-post/push, verklig auth eller betalningsimplementation.
+
+## Inkrement: kundens syntetiska aviseringsinkorg
+
+[Inbox-fixture](../skogskoll/tests/browser/customer-journey/inbox-fixture.mjs)
+och kundarbetsytans Aviseringar-vy. En explicit manuell, lokal uppspelning
+av de tre fasta testdagarna per artificiellt konto (inte schemaläggning).
+Visning/byte av historisk dag producerar aldrig en avisering.
+Varje aktivt bevakningsområde får en tyst första komplett baslinje;
+partiell dag flyttar inte baslinjen och aviserar inte; nästa kompletta
+dag använder befintligt snapshot-/change-feed-kontrakt och matchning.
+Ny bevakning efter tidigare baslinje får egen tyst första komplett
+baslinje. Upprepad/gammal dag ger ingen dubblett; hoppas inte över dag.
+In-memory receipt per area/event, atomisk lokal Map-commit efter
+beräkning, läst/oläst separat. Flera bevakningar kan med avsikt få varsin
+receipt för samma källhändelse (ingen global dedup mellan områden).
+Detta är inte en persistent outbox eller distribuerad exactly-once-garanti.
+
+Inkorgen visar bara poster från eget konto och fortfarande aktiva
+bevakningar med syntetisk rättighet. Inaktivering/radering/logout/revoke
+rensar synlig åtkomst, inte rå historik; sen respons efter logout kan
+inte återställa den. Öppning kontrollerar på nytt modellens scope,
+väljer rätt UTC-dag och område, hämtar via browser release-client och
+kontrollerar eventdetail mot karta/feed/historik. Manuell markera läst
+är separat, ingen automatisk läsmarkering, inget externt meddelande.
+Test-only browsertransport, ingen verklig Auth/revocation-barriär,
+databas, timer, scheduler, e-post, push, betalning eller produktion.
+
+Fem nya [inbox-workspace-testmetoder](../skogskoll/tests/customer-inbox-workspace.test.mjs)
++ 18 tidigare = 23/23 Node 24.24.0, UI syntax OK. 2/2 Python boundary
+PASS, 14 exakt allowlistade assets. Opt-in browserharness uppdaterad
+med dag1/partial/dag3, fem receipts för två områden, läsa och öppna.
+Faktiska browserkörningar 0/4 + tidigare 0/8, hosted CI återstår.
+Nästa: efter PR/CI/merge revidera komplett kundreseacceptansmatris
+med alla kärnfunktioner och förbered en isolerad browseracceptans
+på verifierad befintlig runtime. Därefter separat faktisk Auth/
+PostgREST-testmiljöbeslut och geografiska/rättighetsgrindar. Ingen
+installation, livekontakt, driftsättning eller betalningsimplementation.

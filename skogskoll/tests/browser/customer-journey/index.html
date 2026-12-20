@@ -14,7 +14,7 @@
 <section id="login"><h2>Välj testkonto</h2><button id="login-a">Logga in som A</button> <button id="login-b">Logga in som B</button></section>
 <section id="workspace" hidden>
 <div class="account"><strong id="account"></strong><button id="logout">Logga ut</button></div>
-<nav aria-label="Kundresa"><button data-view="watch">Bevakningar</button><button data-view="overview">Översikt</button><button data-view="map">Karta</button><button data-view="history">Historik</button><button data-view="feed">Flöde</button></nav>
+<nav aria-label="Kundresa"><button data-view="watch">Bevakningar</button><button data-view="overview">Översikt</button><button data-view="map">Karta</button><button data-view="history">Historik</button><button data-view="feed">Flöde</button><button data-view="inbox">Aviseringar</button></nav>
 <section id="watch">
 <h2>Bevakningar</h2>
 <div class="property-search"><h3>Sök testfastighet</h3><p>Endast påhittad katalog. Testa TEST 1:1 eller TEST NORR. Ingen verklig fastighetsgräns.</p><label for="property-query">Testbeteckning eller testkommun</label><input id="property-query" maxlength="60" value="TEST 1:1"><button id="property-search">Sök testfastighet</button><p id="property-status" role="status"></p><ul id="property-candidates"></ul><label for="property-buffer">Närhetsbuffert, syntetiska meter (0–500)</label><input id="property-buffer" type="number" min="0" max="500" step="1" value="0"><div id="property-preview" hidden></div><button id="property-confirm" disabled>Bekräfta och skapa bevakning</button></div><h3>Manuellt testområde</h3><label for="name">Namn</label><input id="name" maxlength="60" value="Min testbevakning">
@@ -25,6 +25,7 @@
 <section id="results" hidden><label for="active-area">Aktiv bevakning</label><select id="active-area"></select><label for="day">Snapshotdag (UTC)</label><select id="day"></select>
 <h2 id="view-title"></h2><p id="status" role="status"></p><div class="result-grid"><div id="map-panel" hidden><h3>Kartskiss</h3><p>Skiss av syntetiska punkter, inte en geografisk karta.</p><div id="map-grid"></div></div>
 <div id="event-panel"><h3 id="event-heading">Förändringsflöde</h3><ul id="events"></ul></div><div id="history-panel" hidden><h3>Historik</h3><ul id="history-list"></ul></div></div><div id="detail" hidden></div></section>
+<section id="inbox-panel" hidden><h2>Mina testaviseringar</h2><p>Spela upp fasta testdagar i ordning. Inga e-post- eller pushutskick.</p><button id="inbox-next">Bearbeta nästa testdag</button><p id="inbox-status" role="status"></p><ul id="inbox-list"></ul></section>
 <button id="revoke">Simulera återkallad rättighet</button>
 </section>
 <p id="error" role="alert"></p>

@@ -4,10 +4,11 @@ import { createWatchAreaRepository } from "../../../src/watch-area-repository.mj
 import { geometryMatchesWatchArea } from "../../../src/geometry-match.mjs";
 import { mapWorkerScanToSnapshotEnvelope } from "../../../src/snapshot-envelope-adapter.mjs";
 import {searchSyntheticProperties,previewSyntheticProperty,matchSyntheticPropertyPoint} from "./property-fixture.mjs";
+import {createInboxFixture} from "./inbox-fixture.mjs";
 import { buildFeedEvents } from "../../../src/change-feed-contract.mjs";
 
 export const days=Object.freeze(["2026-01-01","2026-01-02","2026-01-03"]);
-export const views=Object.freeze(["watch","overview","map","history","feed"]);
+export const views=Object.freeze(["watch","overview","map","history","feed","inbox"]);
 const metadata={product:"synthetic",endpoint:"https://fixture.invalid/never-called",
   layer:"synthetic",query_definition:"fixture only",coverage_key:"fixture-v1",
   schema_version:"1",identity_version:"1",customer_visibility:"approved",
@@ -29,25 +30,31 @@ function envelope(day,rows,partial=false){
 }
 const snapshots=[envelope(days[0],before),envelope(days[1],after,true),envelope(days[2],after)];
 const credentials={email:"fixture@example.invalid",password:"fixture-only-not-a-password"};
-const blank=(status,view="watch",day=days[2])=>({status,view,day,account:null,areas:[],selected:null,feed:[],history:[],map:[],detail:null,propertySearch:null,propertyPreview:null});
+const blank=(status,view="watch",day=days[2])=>({status,view,day,account:null,areas:[],selected:null,feed:[],history:[],map:[],detail:null,propertySearch:null,propertyPreview:null,inbox:[],inboxState:null,notificationTarget:null});
 
 // Two separate in-memory fixture clients, not two actual Auth identities.
 export function createJourney(){
-  const accounts=new Map(["A","B"].map(key=>{const client=createClient();return [key,{client,repo:createWatchAreaRepository(client),rights:true,properties:new Map()}]}));
-  let account=null,view="watch",day=days[2],selected=null,detail=null,propertySearch=null,propertyPreview=null,tail=Promise.resolve();
+  const accounts=new Map(["A","B"].map(key=>{const client=createClient();return [key,{client,repo:createWatchAreaRepository(client),rights:true,properties:new Map(),inbox:createInboxFixture(days)}]}));
+  let account=null,view="watch",day=days[2],selected=null,detail=null,propertySearch=null,propertyPreview=null,notificationTarget=null,tail=Promise.resolve();
   const active=()=>accounts.get(account);
   function serial(fn){const run=tail.then(fn);tail=run.catch(()=>{});return run;}
+  const allowedAreas=(a,areas)=>new Set(a.rights?areas.filter(x=>x.enabled!==false).map(x=>x.id):[]);
+  async function accountAreas(a){return (await a.repo.list()).map(x=>({...x,id:account+":"+x.id,...(a.properties.has(x.id)?{property:structuredClone(a.properties.get(x.id))}:{})}));}
   async function snapshot(){
     if(!active() || !(await active().client.auth.getSession()).data.session) return blank("signed-out");
-    const a=active(),areas=(await a.repo.list()).map(x=>({...x,id:account+":"+x.id, ...(a.properties.has(x.id)?{property:structuredClone(a.properties.get(x.id))}:{})})),area=areas.find(x=>x.id===selected);
-    const result={...blank("choose-area",view,day),account,areas,selected:area?.id??null,propertySearch:structuredClone(propertySearch),propertyPreview:structuredClone(propertyPreview)};
+    const a=active(),areas=await accountAreas(a),area=areas.find(x=>x.id===selected);
+    const result={...blank("choose-area",view,day),account,areas,selected:area?.id??null,propertySearch:structuredClone(propertySearch),propertyPreview:structuredClone(propertyPreview),inbox:a.inbox.list(allowedAreas(a,areas)),inboxState:a.rights?a.inbox.state():{status:"denied",nextDay:null},notificationTarget};
+    if(view==="inbox")return {...result,status:a.rights?"inbox":"denied"};
     if(!area)return result;
     if(area.enabled===false||!a.rights)return {...result,status:"denied"};
+    const f=feedFor(area,day);return {...result,status:f.status,feed:f.feed,history:f.feed.map(e=>({...e})),map:f.feed.map(e=>({...e})),detail:f.feed.find(e=>e.eventId===detail)??null};
+  }
+  function feedFor(area,day){
     const ix=days.indexOf(day);
     const compared=buildFeedEvents({previousSnapshot:ix===0?null:snapshots[0],
       currentSnapshot:snapshots[ix],previousRecords:before,currentRecords:ix===0?before:after});
-    if(!compared.eligible)return {...result,status:"unavailable"};
-    if(compared.baseline)return {...result,status:"baseline"};
+    if(!compared.eligible)return {status:"unavailable",feed:[]};
+    if(compared.baseline)return {status:"baseline",feed:[]};
     const feed=compared.events.flatMap(e=>{
       const record=after.find(r=>r.source_id===e.source_id&&r.content_hash===e.content_hash);
       if(!record)throw Error("fixture-unavailable");
@@ -62,12 +69,10 @@ export function createJourney(){
       return [{eventId:"fixture:"+e.snapshot_id+":"+e.source_id,type:e.event_type,
         label:record.label+(relation? " · "+({inside:"inom",boundary:"gränspunkt",nearby:"nära"})[relation]:""),day,coordinates:[...record.geometry.coordinates]}];
     });
-    return {...result,status:feed.length?"ready":"empty",feed,
-      history:feed.map(e=>({...e})),map:feed.map(e=>({...e})),
-      detail:feed.find(e=>e.eventId===detail)??null};
+    return {status:feed.length?"ready":"empty",feed};
   }
   async function state(){try{return await snapshot();}catch{return blank("unavailable",view,day);}}
-  const change=fn=>serial(async()=>{await fn();return state();});
+  const change=fn=>serial(async()=>{notificationTarget=null;await fn();return state();});
   const requireAccount=()=>{if(!active())throw Error("signed-out");return active();};
   const owned=async id=>{const a=requireAccount();const area=(await a.repo.list()).find(x=>account+":"+x.id===id);if(!area)throw Error("unknown-area");return [a,area];};
   return Object.freeze({
@@ -75,10 +80,10 @@ export function createJourney(){
     login:key=>change(async()=>{
       if(!accounts.has(key))throw Error("unknown-account");
       if(active())await active().client.auth.signOut();
-      account=null;selected=null;detail=null;propertySearch=null;propertyPreview=null;view="watch";day=days[2];
+      account=null;selected=null;detail=null;propertySearch=null;propertyPreview=null;notificationTarget=null;view="watch";day=days[2];
       await accounts.get(key).client.auth.signInWithPassword(credentials);account=key;
     }),
-    logout:()=>change(async()=>{if(active())await active().client.auth.signOut();account=null;selected=null;detail=null;propertySearch=null;propertyPreview=null;view="watch";day=days[2];}),
+    logout:()=>change(async()=>{if(active())await active().client.auth.signOut();account=null;selected=null;detail=null;propertySearch=null;propertyPreview=null;notificationTarget=null;view="watch";day=days[2];}),
     navigate:next=>change(()=>{requireAccount();if(!views.includes(next))throw Error("unknown-view");view=next;}),
     chooseDay:next=>change(()=>{requireAccount();if(!days.includes(next))throw Error("unknown-day");day=next;detail=null;}),
     addArea:(name,kind)=>change(async()=>{
@@ -107,6 +112,21 @@ export function createJourney(){
       await a.repo.update(area.id,{...area,name});}),
     disable:id=>change(async()=>{const [a,area]=await owned(id);await a.repo.update(area.id,{...area,enabled:false});detail=null;}),
     remove:id=>change(async()=>{const [a,area]=await owned(id);await a.repo.remove(area.id);a.properties.delete(area.id);if(selected===id)selected=null;detail=null;}),
+    processInboxDay:next=>change(async()=>{
+      const a=requireAccount();if(!a.rights)return;
+      const areas=await accountAreas(a),allowed=allowedAreas(a,areas);
+      if(!days.includes(next)||next!==a.inbox.state().nextDay){a.inbox.advance(next,false,[]);return;}
+      if(next===days[1]){a.inbox.advance(next,false,[]);return;}
+      const inputs=areas.filter(x=>allowed.has(x.id)).map(x=>{const f=feedFor(x,next);if(f.status==="unavailable")throw Error("unverified snapshot");return {areaId:x.id,events:f.feed};});
+      a.inbox.advance(next,true,inputs);
+    }),
+    markNotificationRead:id=>change(async()=>{const a=requireAccount();const areas=await accountAreas(a);a.inbox.markRead(id,allowedAreas(a,areas));}),
+    selectNotification:id=>change(async()=>{const a=requireAccount(),areas=await accountAreas(a);const r=a.inbox.list(allowedAreas(a,areas)).find(x=>x.id===id);
+      if(!r)throw Error("unknown notification");
+      const f=feedFor(areas.find(x=>x.id===r.areaId),r.day);
+      if(!f.feed.some(e=>e.eventId===r.eventId))throw Error("notification no longer visible");
+      selected=r.areaId;day=r.day;view="overview";detail=null;notificationTarget=r.eventId;
+    }),
     openDetail:id=>change(async()=>{const s=await snapshot();detail=s.feed.some(e=>e.eventId===id)?id:null;}),
     revoke:()=>change(()=>{requireAccount().rights=false;detail=null;propertySearch=null;propertyPreview=null;})
   });
