@@ -27,7 +27,8 @@ FALLBACK_SHA256 = "82e5bb7a6448f151dcd1c787dd1404c58d0e0d5daae970efe4b91185bbff0
 ROUTE_1007_SHA256 = "1171d64e4474e60c08d1a5577789c029b10ce29f64c01e9496f5f95b55f6eab9"
 ROUTE_WORKFLOW_SHA256 = "c1273cb9751768e19faa2305477c5ba78f98a03428ecbf360405d9625d2d1c75"
 ROUTE_HANDOFF_SHA256 = "e45152d783d3cd2c51695963a55d5d56aacda6acdb353cd0546cb257657b298f"
-COUNTS = (10, 1, 1026)
+ROUTE_MATCH_SHA256 = "670239ff4748bc21a6a1e70af741d33fc0eaffa7da79e24a0af4708bd9ee3b90"
+COUNTS = (10, 1, 1037)
 PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             EXPANDED_SHA256: (77, (10, 1, 972)),
             PROMOTED_SHA256: (77, (10, 1, 972)),
@@ -38,7 +39,8 @@ PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             WORKFLOW_SHA256: (80, (10, 1, 1007)), FALLBACK_SHA256: (80, (10, 1, 1007)),
             ROUTE_1007_SHA256: (80, (10, 1, 1007)),
             ROUTE_WORKFLOW_SHA256: (80, (10, 1, 1014)),
-            ROUTE_HANDOFF_SHA256: (81, COUNTS)}
+            ROUTE_HANDOFF_SHA256: (81, (10, 1, 1026)),
+            ROUTE_MATCH_SHA256: (82, COUNTS)}
 FIXTURES = ("data/lantmateriet/fastighetsindelning_schema_v1.json",
             "data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv",
             "data-platform/reference/municipality_codes_scb_2026.csv")
@@ -62,7 +64,7 @@ def profile(root):
     require(digest in PROFILES, "ordinary workflow changed; review and rebind experiment")
     modules, counts = PROFILES[digest]
     found = re.findall(r"^        run: (.+)$", raw.decode(), re.M)
-    if digest in (ROUTE_1007_SHA256, ROUTE_WORKFLOW_SHA256, ROUTE_HANDOFF_SHA256):
+    if digest in (ROUTE_1007_SHA256, ROUTE_WORKFLOW_SHA256, ROUTE_HANDOFF_SHA256, ROUTE_MATCH_SHA256):
         block = re.findall(r"^  GPKG_ORIGINAL_COMMANDS: \|\n((?:    [^\n]+\n){5})", raw.decode(), re.M)
         require(len(block) == 1, "missing or duplicated canonical route commands")
         found = [line[4:] for line in block[0].splitlines()]

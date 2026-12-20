@@ -158,8 +158,18 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             handoff_commands = current_commands[:4] + [current_commands[4].replace(
                 " tests.test_property_first_offline ",
                 " tests.test_property_first_offline tests.test_property_snapshot_handoff ")]
-            self.assertEqual(c.profile(ROOT), (c.ROUTE_HANDOFF_SHA256, (10, 1, 1026), handoff_commands))
-            route_raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+            match_commands = handoff_commands[:4] + [handoff_commands[4].replace(
+                " tests.test_property_snapshot_handoff ",
+                " tests.test_property_snapshot_handoff tests.test_property_snapshot_match ")]
+            self.assertEqual(c.profile(ROOT), (c.ROUTE_MATCH_SHA256, (10, 1, 1037), match_commands))
+            handoff_raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+                b'# Snapshot match: 82 modules, 1037 main tests (+11).\n', b'').replace(
+                b'      - "scripts/property_snapshot_match.py"\n', b'').replace(
+                b'      - "tests/test_property_snapshot_match.py"\n', b'').replace(
+                b" tests.test_property_snapshot_match", b"")
+            dest.write_bytes(handoff_raw)
+            self.assertEqual(c.profile(root), (c.ROUTE_HANDOFF_SHA256, (10, 1, 1026), handoff_commands))
+            route_raw = handoff_raw.replace(
                 b'# Snapshot handoff: 81 modules, 1026 main tests (+12).\n', b'').replace(
                 b'      - "scripts/property_snapshot_handoff.py"\n', b'').replace(
                 b'      - "tests/test_property_snapshot_handoff.py"\n', b'').replace(
