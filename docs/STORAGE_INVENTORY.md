@@ -1,3 +1,19 @@
+## 2026-12-20 – Fastighetsrotation: separat retained provider high-water (syntetisk fixture)
+
+Ny explicit lokal SQLite provider/witness-pair (max 256 signerade provider events/2048 B frame, exakt digestprefix i separat HeadAnchor), DELETE/FULL och witness-ahead commit. 438/438 lokalt (26 nya); inget permanent lagringsingrepp, Azure, credentials, data, schedule eller delete. Enskild restore/fork nekas; coordinated rollback båda lokala stores utanför modellen, test utan dispatch. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
+## 2026-12-20 – Fastighetsrotation: bevittnad generation/key direct-child deadline (syntetisk fixture)
+
+Återanvänder separat lokal SQLite provider, supervisorjournal max två signerade records (8192 B) och separat retained HeadAnchor, bounded shared result/cleanup/observation max 2048 B vardera. 412/412 lokalt (17 nya). Ingen permanent lagring, Azure, data, credentials, schedule eller delete. Direktbarn bekräftat i lokala testfall, ej remote quiescence eller fysisk rollback-proof lagring. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
+## 2026-12-20 – Fastighetsrotation: bevittnad generation/key supervisor (syntetisk fixture)
+
+Återanvänder separat lokal SQLite provider, supervisorjournal max två signerade records (8192 B) och separat retained HeadAnchor, signed diagnostic max 2048 B. 395/395 lokalt; ren observation byte-identical, inga verkliga resurser/nycklar/data/schedule/delete. Ingen fysisk oberoende rollback-domän; synkron dispatch, direktbarnsdeadline ännu inte integrerad. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
+## 2026-12-20 – Fastighetsrotation: atomisk writer key retirement (syntetisk fixture)
+
+Separat lokal explicit provisionerad SQLite-historik med signerad generation/head/key och retirement, max 256 events/2048 B per frame; ingen migration av äldre fixture eller permanent lagringsändring. 379/379 lokalt inklusive verkliga crash/race/restart. Hela provider-store rollback kan förlora retirement, därför fortsatt HOLD och ingen release/delete, live Azure, credentials eller scheman. Oberoende witness/providerdomän återstår. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-20 – Fastighetsrotationsfixture: atomisk tjänstesidig generation fencing
 
 Ny separat teststyrd SQLite provider-fixture, max 256 signerade request/receipt events (2048 B per frame), samma transaction för generation/head/replay, DELETE/FULL. Actual multiprocess/crash/restart och rollback-negativkontroll utan dispatch. Ingen permanent lagring, Azure-resurs, credentials, retention eller delete; ingen fysisk oberoende rollback-domän.

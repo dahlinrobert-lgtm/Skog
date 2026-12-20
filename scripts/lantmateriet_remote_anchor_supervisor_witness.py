@@ -56,8 +56,10 @@ class WitnessedSupervisorJournal(SupervisorJournal):
     catch-up or late outcome acceptance after restart. A crash between anchor
     and journal commit intentionally sacrifices availability, preserving HOLD.
     """
+    _anchor_binding_for = staticmethod(_anchor_binding)
+
     def __init__(self, root, ledger_id, anchor_path, anchor_id):
-        binding = _anchor_binding(ledger_id,anchor_id)
+        binding = self._anchor_binding_for(ledger_id,anchor_id)
         root,anchor_path = _locations(root,anchor_path)
         self.anchor = None
         super().__init__(root,ledger_id)

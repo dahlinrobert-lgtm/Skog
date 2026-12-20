@@ -67,9 +67,9 @@ The ordinary database CI already uses `postgis/postgis:16-3.4`, including
 migration 007. Both fixture runners now apply schema and 002–007 in the same order.
 
 Use only the separate [owner one-shot workflow](../../../../.github/workflows/skogskoll-v1-disposable-db-one-shot.yml)
-after review and merge. Select `main`, provide the exact reviewed main SHA and
+after review and merge. Create the dedicated branch `rehearsal/v1-postgis-owner-20261220` from the exact reviewed merged main commit (do not advance it). Select that branch, provide its exact reviewed SHA and
 type `RUN_SYNTHETIC_V1_DB_ONCE`. The workflow verifies owner/branch/SHA/attempt
-before checkout, disables credential persistence, uses the existing image tag
+before checkout, verifies the commit is an ancestor of main through a read-only GitHub compare using the built-in contents-read token, disables credential persistence, uses the existing image tag
 (resolved to and logs its image ID; tag is not immutable), and launches a new
 non-root container with network none, no ports, read-only DB source mount,
 bounded memory/CPU/pids/tmpfs, private socket and fresh cluster. The host pulls
@@ -85,3 +85,25 @@ A green result is only evidence for the synthetic scenario, not JWT, concurrent
 CAS, actual source rights, full customer journey or a production readiness decision.
 At preparation the actual new SQL is still unexecuted; workflow review and owner
 dispatch remain. Retain the run ID, exact commit and job result before advancement.
+
+## Dispatch race and recovery (2026-12-20)
+
+[Attempt 1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50554525923) and
+[attempt 2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50555622736) both
+failed before checkout: the entered main SHA differed from the dispatch SHA due to
+parallel merges. Neither started the SQL container. Do not retry those runs.
+After merging the branch-scope fix, create the dedicated branch once at a reviewed
+main commit, verify its exact SHA, and request a new owner authorization for one
+dispatch under the unchanged resource/isolation scope. Main may then advance without
+moving the reviewed branch. Do not update the branch between review and dispatch;
+SHA mismatch, non-main ancestry, other branch, actor, confirmation or repeat attempt
+fails closed. There is no durable cross-dispatch ledger. The new SQL remains unexecuted.
+
+## Verified hosted evidence: run #5 (2026-12-20)
+
+Ägarstyrd [workflow #5](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50557517679), [job 156000208181](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50557517679/job/156000208181), attempt 1, actor dahlinrobert-lgtm, exakt granskad merge av #1928 `e5689b7f5ef8504f1677d37329f5fa6da4581b09`, branch `rehearsal/v1-postgis-owner-20261220`. Job/owner scope/main ancestry/checkout/SQL/cleanup success. Tidigare #1–4 stoppade före checkout, #3–4 valde main istället för körgrenen, #4 fel confirmation dessutom. Ingen ny dispatch. Postgres 16.4, PostGIS 3.4.3, PROJ 7.2.1 NETWORK_ENABLED=OFF. Faktisk image ID/digest `sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5`. Tio granskade SQL-filer (bootstrap/schema/002–007/atomic smoke/membership-release) kördes med ON_ERROR_STOP; smoke explicit PASS, två ROLLBACK, post-rollback fixture_v1-schema saknas (kontroll DO success), exakt loggmarker `PASS: disposable SQL scenario and confirmed server stop`. Hostens container cleanup och exitkontroll success. Inga kunddata, ingen live-/Azure-/Supabase-produktionsåtgärd.
+
+Verifierat i exakt fixture: faktisk worker-RPC page rollback vid membership-fel; tyst baseline; partial scan får ej seal; komplett unchanged refererar exakt historikversion från partial-run, missing membership stoppar seal; changed-existing kandidat exakt en; två syntetiska auth.uid GUC-principaler, befintlig owner RLS och nekat cross-owner update, radius/polygon match på pinnad historisk geometri trots ändrad current row, raw/worker/anon/missing principal/disabled/revoked nekas; eventhistorik finns kvar efter revoke. Källkod jämförd mot main `121b079bed7fb44cec4967fd47634e7dbb94c610`: inga ändringar i DB-scenario, migrationsfiler eller one-shot-workflow sedan bevisets commit.
+
+Avgränsning: en övergripande transaktion med samma now(), test-only membership/seal/read_events, ändringskandidat explicit fixture, syntetisk GUC auth inte JWT. Ingen verklig multi-session concurrency, full durable CAS/classification/replay/chronology, atomic visibility under revocation race, faktisk PostgREST/backend auth eller browser, verklig nationell CRS/topologi/rättighet/lansering verifierad. Nästa arbetsområde: designa separat syntetiskt multi-session PostgreSQL-test för CAS, atomisk commit/rollback, concurrent revoke/read och retry/idempotens med konfliktutfall fail-closed; separat ägarbeslut före eventuell ny disponibel körning. Customer release HOLD kvarstår.
+

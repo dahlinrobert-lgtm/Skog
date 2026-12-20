@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: Exact reviewed main commit SHA (40 hex characters)
+        description: Exact reviewed SHA on dedicated rehearsal branch (40 hex characters)
         required: true
         type: string
       confirmation:
@@ -29,10 +29,26 @@ jobs:
           CONFIRMATION: ${{ inputs.confirmation }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main ]]
-          [[ "$ACTOR" == "$OWNER" && "$TRIGGERING_ACTOR" == "$OWNER" && "$OWNER" == dahlinrobert-lgtm ]]
-          [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ && "$EXPECTED_SHA" == "$GITHUB_SHA" ]]
-          [[ "$CONFIRMATION" == RUN_SYNTHETIC_V1_DB_ONCE ]]
+          deny() { printf 'Owner gate refused: %s\n' "$1" >&2; exit 1; }
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || deny "manual dispatch required"
+          [[ "$GITHUB_REF" == refs/heads/rehearsal/v1-postgis-owner-20261220 ]] || deny "select the dedicated rehearsal branch"
+          [[ "$ACTOR" == "$OWNER" && "$TRIGGERING_ACTOR" == "$OWNER" && "$OWNER" == dahlinrobert-lgtm ]] || deny "owner identity mismatch"
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] || deny "re-run prohibited"
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || deny "invalid SHA format"
+          if [[ "$EXPECTED_SHA" != "$GITHUB_SHA" ]]; then
+            printf 'Expected SHA: %s\nDispatch SHA: %s\n' "$EXPECTED_SHA" "$GITHUB_SHA" >&2
+            deny "reviewed SHA mismatch"
+          fi
+          [[ "$CONFIRMATION" == RUN_SYNTHETIC_V1_DB_ONCE ]] || deny "confirmation mismatch"
+      - name: Confirm reviewed commit is in main history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # A fixed rehearsal branch cannot follow main. Verify its exact SHA
+          # remains reachable from main; subsequent parallel merges are harmless.
+          merge_base=$(gh api --method GET "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main?per_page=1" --jq '.merge_base_commit.sha')
+          [[ "$merge_base" == "$GITHUB_SHA" ]] || { echo "Reviewed commit is not in main history" >&2; exit 1; }
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
