@@ -8,6 +8,8 @@ on:
       - "scripts/test_inventory_local_storage_residency.ps1"
       - "scripts/inventory-local-storage-status-candidate.ps1"
       - "scripts/inventory-local-storage-adapter-candidate.ps1"
+      - "scripts/inventory_status_handoff.py"
+      - "tests/test_inventory_status_handoff.py"
       - "scripts/test_inventory_local_storage_status.ps1"
       - "scripts/inventory-native-directory-fixture.cs"
       - "scripts/test_inventory_native_directory_fixture.ps1"
@@ -21,6 +23,8 @@ on:
       - "scripts/test_inventory_local_storage_residency.ps1"
       - "scripts/inventory-local-storage-status-candidate.ps1"
       - "scripts/inventory-local-storage-adapter-candidate.ps1"
+      - "scripts/inventory_status_handoff.py"
+      - "tests/test_inventory_status_handoff.py"
       - "scripts/test_inventory_local_storage_status.ps1"
       - "scripts/inventory-native-directory-fixture.cs"
       - "scripts/test_inventory_native_directory_fixture.ps1"
@@ -69,6 +73,11 @@ jobs:
         shell: powershell
         run: |
           ./scripts/test_inventory_local_storage.ps1
+      - name: Test private inventory handoff consumer offline
+        shell: powershell
+        run: |
+          python -m unittest discover -s tests -p test_inventory_status_handoff.py -v
+          if ($LASTEXITCODE -ne 0) { throw "Offline handoff tests failed." }
       - name: Rehearse native directory metadata on owned CI fixtures
         shell: powershell
         run: |
