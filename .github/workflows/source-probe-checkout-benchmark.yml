@@ -1,10 +1,5 @@
 name: Source probe checkout benchmark (experimental)
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/source-probe-checkout-benchmark.yml"
-      - "scripts/ci_source_probe_checkout.py"
-      - "tests/test_ci_source_probe_checkout.py"
   workflow_dispatch:
 permissions:
   contents: read
