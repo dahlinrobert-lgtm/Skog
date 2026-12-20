@@ -221,6 +221,75 @@ manifest triggers experimental PR; ordinary check still triggered by changed
 regression test. If later migrating legacy to the manifest, adapt the parity
 regression to the new shared contract.
 
+## Hosted cache trial – merged PR #1946
+
+[Benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50620245340)
+and [ordinary test job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50620245434/job/156196033626)
+succeeded on PR merge revision `cce9d19c991567c87e16f46a93398fb8730c351b`.
+#1946 merged at `8a82c3bc470d08e08a3e5f651c7e0cc5c837f317`.
+All eight artifact ZIPs, including summary 17363524870, downloaded; GitHub
+SHA-256 digests and ZIP CRC validated. Unchanged comparator independently
+replayed on seven reports: exact equality with hosted summary. 4412 discovered,
+4316 unique, 96 repeated occurrences, 4409 started, 4408 success, 4161
+subtest_pass, 2 skip, 12980 events. Ordinary unittest: 4409 in 159.876s,
+OK (skipped=2). Benchmark test runner serial 215.468s; two shards max
+101.760s/sum 195.439s; four max 52.889s/sum 196.288s. Four-process test
+latency reduction 75.5% vs instrumented serial, not end-to-end speedup.
+
+Cache log: baseline restored a non-primary 96 MiB cache, saved the current
+key; all six shards restored the primary ~206 MiB cache. Setup+install
+measured as timestamp difference from setup-python step start to next
+download-artifact (shards) or profiling step (baseline), including restore
+and installation. No-cache shard observations (s): 15.383, 17.181, 17.576,
+18.359, 18.838, 19.446, median 17.968; cache shard observations 16.833,
+17.429, 18.418, 18.746, 20.336, 20.431, median 18.582. Baseline 17.290s
+without cache vs 18.279s with cache, excluding post-job cache save. Different
+revision, runners and one additional test limit causal inference, but observed
+combined elapsed did not improve. Do not promote pip cache; deactivate it in
+next experiment while retaining shared requirements and mandatory installation.
+This is a performance choice, not a correctness failure. No cache deletion.
+
+Checkout timestamps for cached trial: shard checkout 25.9–67.6s; compare
+25.788s (previous no-cache compare 27.509s). Compare itself took roughly
+0.33s from compare CLI start to artifact upload start; full compare log
+span ~29.1s. Full approx job log spans baseline 269s; two shards max 157.5s
+and four max 141.5s (one checkout outlier); compare 29.1s. They exclude queue
+and may differ slightly from GitHub job duration. Ordinary log span 216s.
+
+## Checkout trial – isolated comparator only
+
+Complete recursive Git tree census from main 8a82c3b (3058 entries, not
+truncated): data 1105 blobs / 892154806 bytes, docs 423 / 70463416,
+scripts 551 / 4596249, tests 443 / 2931669. These are logical tracked
+blob sizes, not compressed transfer sizes. Full repo test fixture dependency
+census remains incomplete: no data/docs/assets excluded from baseline,
+all six shards or ordinary workflow. No coverage reduction by assuming
+large files are unneeded.
+
+Reuse the existing experimental compare job, which only reads seven
+downloaded JSON reports, uses the stdlib comparator script and writes a
+summary. The compare job alone uses non-cone sparse checkout for
+`/scripts/ci_snapshot_benchmark.py` and runs it directly with Python
+isolated mode (`-I`); no import from repository packages or data is needed.
+Keep checkout action version, same revision, permissions, prerequisite
+guard, artifact validation, report comparator and upload settings.
+Deactivate pip cache in baseline/shards, retaining full checkout, same
+requirements and all tests. Legacy workflow and benchmark script unchanged.
+No production/data changes or new workflow.
+
+Local checks: 15/15 focused regression tests, including standalone CLI
+with only script and fixture JSON, positive and negative outcomes. Static
+YAML contract PASS. Created a synthetic Git repo, set the exact non-cone
+sparse path and verified only the script was present, then replayed actual
+#1946 JSON archives via `python -I` from that checkout: summary exactly
+matched hosted result. This validates local independence and sparse
+pattern, not hosted checkout timing or GitHub partial-clone behavior.
+Hosted checkout + exact full-suite comparison pending. Measure actual
+compare checkout and job elapsed; no permanent change until verified.
+For full worker checkout, continue fixture dependency census before any
+exclusion. If not safe, retain full checkout and focus on independent
+parallel scheduling and fail-closed aggregation. 
+
 ## Remaining stages
 
 1. Initial hosted legacy and exact 1/2/4 parity verified above. Retain the
@@ -229,10 +298,10 @@ regression to the new shared contract.
 2. Measure repeated representative trials; choose a measured balance between
    latency, runner work and stable test outcomes. Estimate steady-state critical
    path and total runner minutes from actual per-job timings, not only test times.
-3. Separately test dependency cache (same dependency semantics, cache only
-   installation inputs, always run tests) and checkout savings only after
-   repo fixture/data dependency census. Keep full checkout until evidence
-   establishes safe alternatives.
+3. Cache experiment completed, no combined time gain; disable experimental
+   cache. Verify compare-only sparse checkout and continue full worker fixture
+   census before any exclusions; keep all test-worker checkouts complete until
+   safe alternatives are established.
 4. Only after parity and performance are verified, propose a separate PR for
    permanent workflow change preserving the current `Snapshot storage tests / test`
    check as a fail-closed aggregation gate. Validate missing/skipped/cancelled

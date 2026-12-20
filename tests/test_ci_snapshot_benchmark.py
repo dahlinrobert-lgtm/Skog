@@ -1,6 +1,11 @@
 """Offline regression for experimental module partition and parity."""
 import copy
 import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
 import shlex
 import unittest
 from collections import Counter
@@ -62,6 +67,40 @@ class BenchmarkTests(unittest.TestCase):
         report = benchmark.compare(self.baseline, self.reports)
         self.assertTrue(report["outcomes_equal"])
         self.assertEqual(report["tests_run"], 5)
+
+    def test_standalone_compare_without_repository_fixtures(self):
+        # The compare job checks out only this script; no package imports,
+        # test fixtures, repo data, or network access should be needed.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "scripts" / "ci_snapshot_benchmark.py"
+            script.parent.mkdir()
+            shutil.copyfile(benchmark.__file__, script)
+            baseline = root / "baseline.json"
+            baseline.write_text(json.dumps(self.baseline), encoding="utf-8")
+            reports = []
+            for index, report in enumerate(self.reports):
+                path = root / f"report-{index}.json"
+                path.write_text(json.dumps(report), encoding="utf-8")
+                reports.append(str(path))
+            output = root / "summary.json"
+            command = [sys.executable, "-I", str(script), "compare",
+                       "--baseline", str(baseline), "--reports", *reports,
+                       "--output", str(output)]
+            result = subprocess.run(command, cwd=root, capture_output=True,
+                                    text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")),
+                             benchmark.compare(self.baseline, self.reports))
+            output.unlink()
+            reports_path = Path(reports[-1])
+            broken = json.loads(reports_path.read_text(encoding="utf-8"))
+            broken["events"] = []
+            reports_path.write_text(json.dumps(broken), encoding="utf-8")
+            result = subprocess.run(command, cwd=root, capture_output=True,
+                                    text=True, timeout=30)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(output.exists())
 
     def test_missing_duplicate_or_extra_shards_block(self):
         for reports in (self.reports[:-1], self.reports + self.reports[:1],
