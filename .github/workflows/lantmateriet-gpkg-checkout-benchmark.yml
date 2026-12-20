@@ -5,6 +5,8 @@ on:
       - ".github/workflows/lantmateriet-gpkg-checkout-benchmark.yml"
       - "scripts/ci_gpkg_checkout.py"
       - "tests/test_ci_gpkg_checkout.py"
+      - "tests/fixtures/gpkg_checkout_qualified_workflow.yml"
+      - "tests/fixtures/gpkg_checkout_expanded_workflow.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -68,6 +70,8 @@ jobs:
           sparse-checkout: |
             /scripts/ci_gpkg_checkout.py
             /tests/test_ci_gpkg_checkout.py
+            /tests/fixtures/gpkg_checkout_qualified_workflow.yml
+            /tests/fixtures/gpkg_checkout_expanded_workflow.yml
             /.github/workflows/lantmateriet-gpkg-tests.yml
       - uses: actions/setup-python@v5
         with:
