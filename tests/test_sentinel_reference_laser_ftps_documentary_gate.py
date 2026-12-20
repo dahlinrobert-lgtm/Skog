@@ -64,6 +64,104 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertNotIn("address", result)
         self.assertNotIn("port", result)
 
+    def windows_fixture(self):
+        return {
+            "synthetic_only": True, "platform": "fixture_win32",
+            "environment_keys": list(gate.FIXTURE_WINDOWS_ENV_KEYS),
+            "context": dict(gate.FIXTURE_WINDOWS_CONTEXT),
+            "process": dict(gate.FIXTURE_WINDOWS_PROCESS),
+            "system_chain_policy": dict(gate.FIXTURE_WINDOWS_TRUST),
+            "stages": list(gate.FIXTURE_WINDOWS_STAGES),
+        }
+
+    def windows_check(self, reason, observation=None, *, consistent=False,
+                      review=None, policy=None, documentary=True):
+        result = gate.rehearse_windows_bootstrap(
+            self.review if review is None else review, self.evidence, self.candidate,
+            dict(gate.FIXTURE_TRUST_POLICY) if policy is None else policy,
+            self.windows_fixture() if observation is None else observation)
+        self.assertEqual(result["reason"], reason)
+        self.assertIs(result["synthetic_windows_bootstrap_consistent"], consistent)
+        self.assertIs(result["synthetic_documentary_binding_consistent"], documentary)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(result["network_requests"], 0)
+        for key in ("actual_windows_environment_verified", "actual_windows_chain_policy_verified",
+                    "actual_windows_trust_loaded", "actual_tls_context_created",
+                    "trust_store_modified", "bootstrap_authorized", "actual_trust_store_verified",
+                    "actual_connection_authorized", "actual_tls_verified", "actual_peer_verified",
+                    "actual_resolution_verified", "synthetic_connection_policy_consistent",
+                    "actual_provider_mode_verified", "actual_provider_port_verified",
+                    "actual_account_scope_verified", "actual_package_rights_verified",
+                    "credentials_accessed", "listing_authorized", "download_authorized"):
+            self.assertIs(result[key], False)
+        for key in ("environment_keys", "context", "process", "system_chain_policy", "stages",
+                    "address", "port", "host"):
+            self.assertNotIn(key, result)
+
+    def exercise_windows_bootstrap(self):
+        from unittest.mock import patch
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context")]
+            self.windows_check("synthetic_windows_bootstrap_complete", consistent=True)
+            o = self.windows_fixture()
+            o["environment_keys"] = ["SystemRoot", "windir", "Temp", "tmp"]
+            self.windows_check("synthetic_windows_bootstrap_complete", o, consistent=True)
+            for name in ("SSL_CERT_FILE", "ssl_cert_dir", "SSLKEYLOGFILE", "OPENSSL_CONF",
+                         "OPENSSL_MODULES", "HTTPS_PROXY", "PYTHONPATH", "REQUESTS_CA_BUNDLE",
+                         "SystemRoot", "TMP=fixture", "", "ＴＭＰ"):
+                with self.subTest(environment=name):
+                    o = self.windows_fixture()
+                    o["environment_keys"][-1] = name
+                    self.windows_check("synthetic_windows_environment_rejected", o)
+            for malformed in (None, {}, ["SYSTEMROOT"], ["SYSTEMROOT"] * 5,
+                              ["SYSTEMROOT", "WINDIR", "TEMP", True]):
+                o = self.windows_fixture()
+                o["environment_keys"] = malformed
+                self.windows_check("synthetic_windows_environment_rejected", o)
+            for section, expected, reason in (
+                ("process", gate.FIXTURE_WINDOWS_PROCESS, "synthetic_windows_process_rejected"),
+                ("context", gate.FIXTURE_WINDOWS_CONTEXT, "synthetic_windows_context_rejected"),
+                ("system_chain_policy", gate.FIXTURE_WINDOWS_TRUST, "synthetic_windows_chain_policy_rejected")):
+                for key, value in expected.items():
+                    with self.subTest(section=section, field=key):
+                        o = self.windows_fixture()
+                        o[section][key] = not value if type(value) is bool else (True if type(value) is int else "wrong")
+                        self.windows_check(reason, o)
+                        o = self.windows_fixture()
+                        del o[section][key]
+                        self.windows_check(reason, o)
+                o = self.windows_fixture()
+                o[section]["owner_approved"] = True
+                self.windows_check(reason, o)
+            # A native constructor can be pre-seeded even without an explicit
+            # load call. Nonzero counts must not pass the empty-context gate.
+            for field in ("initial_x509_count", "initial_ca_count", "initial_crl_count"):
+                o = self.windows_fixture()
+                o["context"][field] = 1
+                self.windows_check("synthetic_windows_context_rejected", o)
+            for stages in (list(reversed(gate.FIXTURE_WINDOWS_STAGES)),
+                           list(gate.FIXTURE_WINDOWS_STAGES[:-1]), None,
+                           ["environment_checked"] * 4):
+                o = self.windows_fixture()
+                o["stages"] = stages
+                self.windows_check("synthetic_windows_stage_order_rejected", o)
+            for key, value in (("platform", "win32"), ("synthetic_only", False),
+                               ("credentials", "fixture"), ("trust_path", "fixture")):
+                o = self.windows_fixture()
+                o[key] = value
+                self.windows_check("synthetic_windows_shape_rejected", o)
+            r = dict(self.review, terms_reviewed=False)
+            self.windows_check("scope_or_terms_mismatch", review=r, documentary=False)
+            self.windows_check("synthetic_trust_policy_mismatch",
+                               policy=dict(gate.FIXTURE_TRUST_POLICY, custom_ca=True))
+            for guard in guards:
+                guard.assert_not_called()
+        for policy in (gate.FIXTURE_WINDOWS_PROCESS, gate.FIXTURE_WINDOWS_CONTEXT, gate.FIXTURE_WINDOWS_TRUST):
+            with self.assertRaises(TypeError):
+                policy["new"] = True
+
     def check(self, reason, review=None, evidence=None, candidate=None, consistent=False):
         result = gate.rehearse_documentary_binding(
             self.review if review is None else review,
@@ -90,9 +188,14 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertEqual(held["reason"], "provider_connection_policy_held")
         self.assertFalse(held["actual_connection_authorized"])
         self.assertFalse(held["actual_trust_store_verified"])
+        bootstrap = gate.windows_bootstrap_status()
+        self.assertEqual(bootstrap["reason"], "provider_windows_bootstrap_held")
+        self.assertIs(bootstrap["bootstrap_authorized"], False)
+        self.assertIs(bootstrap["synthetic_windows_bootstrap_consistent"], False)
 
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
+        self.exercise_windows_bootstrap()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):
                 o = self.connection_fixture()
