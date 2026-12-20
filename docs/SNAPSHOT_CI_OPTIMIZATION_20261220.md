@@ -125,6 +125,47 @@ occurrences, exact serial/2/4 outcome parity PASS. Local runtime differs from
 hosted CI and the full repository suite is not tested locally. New hosted
 comparison and any performance claims remain pending.
 
+## Hosted failure and correction – experiment attempt #3
+
+[Experiment #3](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50617600728):
+serial job 156187788670 and all six 2/4-shard jobs succeeded. Compare job
+156190068319 failed its exact event comparison. Downloaded all seven original
+JSON artifacts (ZIP IDs 17362618149, 17362409809, 17362907165, 17363240284,
+17363025892, 17362871301, 17363475112; ZIP integrity and listed sizes matched).
+Each cohort: 4411 selected occurrences, 4408 started, 4407 success events,
+4161 successful subtest events and 2 skip events; total 12978 events. Exact
+selection, starts, main outcomes and skip events match. In each parallel cohort
+26 subtest hashes are absent versus serial and 26 replacements present, all
+successful subtests, isolated to the same nine parent test methods in eight
+test modules. Exact check correctly blocked; no silent normalization.
+
+Source review identifies volatile descriptions: generated pointer bytes and
+signed custody values, function/lambda repr addresses, Mock repr, temporary
+certificate paths, and synthetic identity request/network objects. Correct
+the nine tests' subTest diagnostic labels to explicit stable semantic case
+names (36 total subtest cases, including unchanged stable cases in the same
+loops). Use strict zip to guard label cardinality; original scenario values,
+iteration order, fixtures and assertions are preserved. AST differential
+comparison (after removing only label plumbing) proves all eight files
+otherwise unchanged. No benchmark comparator, ordinary workflow or production
+code change.
+
+Validation: exact nine methods and their source dependencies downloaded from
+PR head 11d68c9; two separate local processes each 9/9 methods and 36/36
+subtest successes, byte-identical event lists; benchmark regressions 13/13.
+Original full artifact comparison reproduced failure. Counterfactual replay
+on in-memory copies replaced only 36 hash fields per cohort by freshly
+measured case-label identities, bound by parent/occurrence/subtest ordinal
+with outcome and other fields unchanged; unchanged exact comparator PASS
+for 4411 discovered/4408 started across 1/2/4. This is diagnostic simulation,
+not an actual rerun of the full suite. Real new hosted comparison still
+required. Original artifacts were not modified.
+
+Observed job durations: baseline 237s; 2-shard jobs 191/157s (max 191,
+sum 348); 4-shard jobs 103/104/108/103s (max 108, sum 418). Comparison 31s.
+These values show promising latency but not yet a qualified production
+speedup; the experiment includes baseline sequencing and extra runner work.
+
 ## Remaining stages
 
 1. Review hosted legacy CI and experimental 1/2/4 comparison on the exact same PR

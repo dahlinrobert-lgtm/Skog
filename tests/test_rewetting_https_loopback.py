@@ -131,8 +131,9 @@ class LoopbackTests(unittest.TestCase):
         self.assertIn(b"objectIds=1%2C2", raw)
 
     def test_untrusted_certificate_and_wrong_hostname(self):
-        for cert, trust in ((self.good, self.wrong[0]), (self.wrong, self.wrong[0])):
-            with self.subTest(cert=cert):
+        for case, (cert, trust) in zip(('untrusted_certificate', 'wrong_hostname'),
+                    ((self.good, self.wrong[0]), (self.wrong, self.wrong[0])), strict=True):
+            with self.subTest(case=case):
                 with self.assertRaises(policy.TransportError):
                     self.run_wire(wire(), cert=cert, trust=trust)
 
