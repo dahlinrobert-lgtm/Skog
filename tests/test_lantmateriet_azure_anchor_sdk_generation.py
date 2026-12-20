@@ -21,7 +21,7 @@ LEDGER="3"*64
 ANCHOR="4"*64
 
 
-def plan(p,op="CAS",*,actor=None,signer=None,nonce="a"*32,change=None,**extra):
+def plan(p,op="CAS",*,ledger=LEDGER,actor=None,signer=None,nonce="a"*32,change=None,**extra):
     actor=actor or (OLD if op=="CAS" else FENCER)
     raw=make(p,op,nonce,signer=signer or actor,**extra)
     with p._transaction() as db:
@@ -39,7 +39,7 @@ def plan(p,op="CAS",*,actor=None,signer=None,nonce="a"*32,change=None,**extra):
             "version":OLD_VERSION,"observed":NOW}
     if change:
         change(fields)
-    return bundle(LEDGER,p.scope,raw,actor,**fields)
+    return bundle(ledger,p.scope,raw,actor,**fields)
 
 
 def wire_for(p,**kwargs):
