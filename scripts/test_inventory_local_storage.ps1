@@ -26,6 +26,25 @@ try {
     if ($baseline.schema_version -ne "2.1" -or $baseline.inventory_status -ne "complete" -or $baseline.comparison_status -ne "baseline") {
         throw "Baseline assertion failed."
     }
+    # Actual legacy scanner output, no new scan and no metadata batch.
+    . (Join-Path $PSScriptRoot "inventory-local-storage-residency-candidate.ps1")
+    . (Join-Path $PSScriptRoot "inventory-local-storage-status-candidate.ps1")
+    . (Join-Path $PSScriptRoot "inventory-local-storage-adapter-candidate.ps1")
+    $legacyBindings = @(
+        [pscustomobject]@{ dataset_alias="boden_property"; root_id=$baseline.files[0].root_id; relative_path=$baseline.files[0].relative_path }
+        [pscustomobject]@{ dataset_alias="planned_harvest"; root_id=$baseline.files[0].root_id; relative_path="synthetic-missing-a.bin" }
+        [pscustomobject]@{ dataset_alias="completed_harvest"; root_id=$baseline.files[0].root_id; relative_path="synthetic-missing-b.bin" }
+    )
+    $beforeAdapter = $baseline | ConvertTo-Json -Depth 10 -Compress
+    $legacyStatus = Invoke-InventoryStatusAdapterCandidate -Enabled $true -Report $baseline -Bindings $legacyBindings -NowUtc $baseline.generated_at_utc
+    if ($legacyStatus.report_state -cne "metadata_ready" -or $legacyStatus.datasets[0].reason -cne "residency_evidence_missing" -or
+        $legacyStatus.datasets[0].candidate_count -ne 1 -or $legacyStatus.datasets[1].reason -cne "candidate_not_observed" -or
+        $legacyStatus.datasets[2].reason -cne "candidate_not_observed" -or
+        @($legacyStatus.datasets | Where-Object { $_.status -cne "unknown" -or $_.file_read_authorized -or $_.physical_residency_verified }).Count -ne 0 -or
+        ($baseline | ConvertTo-Json -Depth 10 -Compress) -cne $beforeAdapter) {
+        throw "Legacy scanner adapter compatibility failed."
+    }
+    Write-Host "PASS: existing schema 2.1 scanner report is unchanged; residency stays unknown."
     $baselineFile = Get-ChildItem -LiteralPath $outScope -Filter "local-storage-inventory-*.json" -File |
         Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
     $baselineJson = Get-Content -LiteralPath $baselineFile.FullName -Raw -Encoding UTF8
