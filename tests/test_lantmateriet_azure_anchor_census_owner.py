@@ -117,13 +117,38 @@ class OwnerTests(unittest.TestCase):
         self.assertFalse(list(self.root.iterdir()))
 
     def test_expired_future_and_oversized_window(self):
-        now=int(time.time())
-        for s in (replace(self.s,not_before=now-40,expires=now-1),
-                  replace(self.s,not_before=now+1,expires=now+40)):
+        # Pin the validation clock: int(time.time()) + 1 can become valid
+        # while signing, particularly when CI crosses a second boundary.
+        # Only the clock is simulated; the real signature/window checks run.
+        now=1_800_000_000
+        for label,s in (
+                ("expired",replace(self.s,not_before=now-40,expires=now-1)),
+                ("at_expiry",replace(self.s,not_before=now-40,expires=now)),
+                ("not_yet_valid",replace(self.s,not_before=now+1,expires=now+40))):
             d=tls_sign(s)
-            with self.assertRaises(Rejected):
-                self.run_fixture(s=s,d=d,p=proof(s,d,self.e))
-        s=replace(self.s,expires=self.s.not_before+61)
+            p=proof(s,d,self.e)
+            with self.subTest(case=label), patch.object(owner.time,"time",return_value=now), \
+                    patch.object(owner,"execute_tls_fixture") as dispatch:
+                with self.assertRaises(Rejected):
+                    self.run_fixture(s=s,d=d,p=p)
+                dispatch.assert_not_called()
+            self.assertFalse(list(self.root.iterdir()))
+        # The lower bound is inclusive, but expiry during the verification
+        # sequence must still stop before either reservation or TLS dispatch.
+        s=replace(self.s,not_before=now,expires=now+40)
+        d=tls_sign(s)
+        p=proof(s,d,self.e)
+        with patch.object(owner.time,"time",return_value=now):
+            owner.verify_fixture_owner(s,d,self.e,p)
+        s=replace(self.s,not_before=now-39,expires=now+1)
+        d=tls_sign(s)
+        p=proof(s,d,self.e)
+        with patch.object(owner.time,"time",side_effect=[now,now+1]), \
+                patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaisesRegex(Rejected,"synthetic owner window expired"):
+                self.run_fixture(s=s,d=d,p=p)
+            dispatch.assert_not_called()
+        s=replace(self.s,not_before=now,expires=now+61)
         with self.assertRaises(Rejected):
             owner.request_bytes(s,tls_sign(s),self.e)
         self.assertFalse(list(self.root.iterdir()))
