@@ -513,10 +513,14 @@ yet the authoritative check, and permanent route selection adds overhead.
 
 Owner supplied screenshots: active Protect main ruleset targeting default
 main, empty bypass list, restrict deletion, block force pushes and require
-PR enabled. Lower status-check section and Settings > Branches still need
-verification; no inference that required checks are absent. Manual
-[serial rehearsal #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50625258360)
-is in progress at preparation time (serial running, workers skipped).
+PR enabled. Lower screenshot confirms Require status checks to pass is unchecked in
+Protect main, as are deployment, code scanning, quality and coverage rules.
+Settings > Branches screenshot still pending; API classic protection summary
+is disabled with no contexts, but do not infer other rulesets are absent.
+[Manual serial rehearsal #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50625258360)
+succeeded on main b3aba86ef7be9fb26359d5c1f396b0e27273d5da: serial success,
+workers skipped, candidate gate success. Serial log 4441 tests in 201.529s,
+OK (skipped=2); gate log explicitly verifies exclusive route.
 No branch rules or production infrastructure changed.
 
 ## Permanent workflow candidate (draft, HOLD before merge)
@@ -543,7 +547,7 @@ for both install routes, exact gate adversarial fixtures; compile and
 static original path/name/command/exclusive-route checks PASS. No full
 repository test run locally; exact hosted benchmark and permanent
 candidate PR checks required on current revision. Do not mark ready or
-merge until owner status-check/branch settings evidence, successful
+merge until owner status-check/branch settings evidence, the completed
 serial rehearsal and candidate hosted results are verified, and latency
 vs runner use is accepted. Verify again after merge on main; measure the
 added routing job overhead. Only then retire the temporary PR rehearsal
