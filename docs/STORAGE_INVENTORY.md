@@ -689,3 +689,8 @@ Denna komplettering är en read-only inventering av dokumenterade skydd och åte
 ## 2026-12-20 – PROPERTY-HARVEST-HISTORY-REBASELINE (ändringslogg)
 
 GitHub: befintliga `scripts/property_snapshot_match.py`, `tests/test_property_snapshot_match.py`, `.github/workflows/lantmateriet-gpkg-tests.yml`, `scripts/ci_gpkg_checkout.py` och `tests/test_ci_gpkg_checkout.py` uppdaterade endast för offline-fixture-proposal, pair-verifiering och testprofil. Se [handoff-plan](PROPERTY_HARVEST_SEARCH_RESUME_20261219.md). Testet skapar en tillfällig SQLite-fil i unik TemporaryDirectory och återläser två gamla syntetiska checkpoints samt eventuellt atomärt committat transition/genesis-par; testfilen städas av testets kontext, inga beständiga fixturefiler eller nya lagringsplatser registreras. Ingen verklig fastighetsdata, Azure, kostnad, retention-/behörighetsändring, schema eller produktionslagring. HOLD kvar.
+
+
+## 2026-12-20 – PROPERTY-HARVEST-LINKED-HISTORY-ROTATION (ändringslogg)
+
+GitHub: befintliga `tests/test_property_snapshot_match.py`, `.github/workflows/lantmateriet-gpkg-tests.yml`, `scripts/ci_gpkg_checkout.py` och `tests/test_ci_gpkg_checkout.py` uppdaterade endast för offline-testkomposition/CI-profil. Se [handoff-plan](PROPERTY_HARVEST_SEARCH_RESUME_20261219.md). Temporär SQLite i unik TemporaryDirectory innehåller syntetisk old history och eventuellt verifierat transition/genesis/binding-triplet; testkontext städar filen, inga nya beständiga lagringsplatser eller realdata. Minnesbaserad fake CAS separat från SQLite, ingen distribuerad transaktionsgaranti, ingen verklig Azure/retention/behörighetsändring. HOLD kvar.
