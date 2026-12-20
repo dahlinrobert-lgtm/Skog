@@ -142,7 +142,10 @@ Write-Host "PASS: 13 synthetic opt-in adapter cases, native observation parity, 
 # Cross-runtime replay of the actual synthetic adapter outputs only.
 function Read-SyntheticHandoff($projection, [string]$referenceUtc) {
     $payload = $projection | ConvertTo-Json -Depth 10 -Compress
+    # Windows PowerShell native stdin encoding is otherwise session-dependent.
+    $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
     $received = $payload | python (Join-Path $PSScriptRoot "inventory_status_handoff.py") $referenceUtc
+    if ($received -isnot [string]) { throw "Synthetic consumer expected one JSON line." }
     if ($LASTEXITCODE -ne 0) { throw "Synthetic consumer failed." }
     $view = $received | ConvertFrom-Json
     if ($view.schema_version -cne "inventory-handoff-candidate-1" -or $view.pilot_authorized -isnot [bool] -or $view.pilot_authorized) {
@@ -157,11 +160,34 @@ function Read-SyntheticHandoff($projection, [string]$referenceUtc) {
     if ($received -match 'fixture-[abc]|\.bin|relative_path|root_id|[a]{64}|private-canary') {
         throw "Consumer disclosed fixture identity."
     }
-    return $view
+    # Keep wire bytes (ASCII JSON emitted by Python) separately from the decoded
+    # object: PowerShell JSON date decoding can change the timestamp type/format.
+    return [pscustomobject]@{ view=$view; wire=$received }
 }
-$view = Read-SyntheticHandoff $expected $at
-if ($view.report_state -cne "metadata_ready" -or $view.observed_at_utc -cne $expected.observed_at_utc -or
-    @($view.datasets).Count -ne 3) { throw "Positive native consumer replay mismatch." }
+function Assert-ReadyHandoff($replay, $projection) {
+    $view = $replay.view
+    if ($view.report_state -cne "metadata_ready") {
+        # Only known constant consumer denial reasons may appear in CI logs.
+        $reason = $view.reason
+        if ($reason -is [string] -and @("handoff_invalid_payload","handoff_invalid_reference_time","handoff_stale_report","handoff_future_report","handoff_unavailable") -ccontains $reason) {
+            throw ("Synthetic consumer denied expected ready state: " + $reason)
+        }
+        throw "Synthetic consumer denied expected ready state."
+    }
+    if ($view.reason -cne "fresh_complete_declared_scope" -or @($view.datasets).Count -ne 3 -or $view.max_age_hours -ne 36) {
+        throw "Synthetic consumer ready schema mismatch."
+    }
+    # Python emits compact JSON. Check the original timestamp token exactly,
+    # without coercion/truncation of the seventh fractional digit or timezone.
+    if ($projection.observed_at_utc -isnot [string] -or $projection.observed_at_utc -cnotmatch '\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{7}Z\z') {
+        throw "Synthetic producer timestamp format mismatch."
+    }
+    $token = '"observed_at_utc":"' + $projection.observed_at_utc + '"'
+    if (-not $replay.wire.Contains($token)) { throw "Synthetic consumer wire timestamp mismatch." }
+}
+$replay = Read-SyntheticHandoff $expected $at
+Assert-ReadyHandoff $replay $expected
+$view = $replay.view
 for ($i=0; $i -lt 3; $i++) {
     if ($view.datasets[$i].dataset_alias -cne $expected.datasets[$i].dataset_alias -or
         $view.datasets[$i].status -cne $expected.datasets[$i].status -or
@@ -171,14 +197,16 @@ for ($i=0; $i -lt 3; $i++) {
         throw "Native consumer parity mismatch."
     }
 }
-$view = Read-SyntheticHandoff $expected "2026-12-22T08:00:00.0000001Z"
+$replay = Read-SyntheticHandoff $expected "2026-12-22T08:00:00.0000001Z"
+$view = $replay.view
 if ($view.report_state -cne "unknown" -or $view.reason -cne "handoff_stale_report" -or
     @($view.datasets | Where-Object { $_.status -cne "unknown" }).Count -ne 0) {
     throw "Consumer accepted stale handoff."
 }
-$view = Read-SyntheticHandoff $result $at
-if ($view.report_state -cne "metadata_ready" -or
-    @($view.datasets | Where-Object { $_.reason -cne "residency_evidence_missing" -or $_.status -cne "unknown" }).Count -ne 0) {
+$replay = Read-SyntheticHandoff $result $at
+Assert-ReadyHandoff $replay $result
+$view = $replay.view
+if (@($view.datasets | Where-Object { $_.reason -cne "residency_evidence_missing" -or $_.status -cne "unknown" }).Count -ne 0) {
     throw "Consumer promoted legacy metadata."
 }
 Write-Host "PASS: 3 synthetic cross-runtime handoff replays; native parity, stale denial, legacy unknown."
