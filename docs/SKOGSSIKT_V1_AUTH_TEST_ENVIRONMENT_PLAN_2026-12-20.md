@@ -157,3 +157,7 @@ Fail-closed stopp före SQL: 1 metadata-GET, 0 SQL-anrop, ingen rapport från da
 
 Nästa ägarbeslut: rekommenderat lämna befintligt testprojekt orört och förbered offline pin-/host-fit-design för ny lokal disponibel Auth/PostgREST-stack enligt [testmiljöplan](SKOGSSIKT_V1_AUTH_TEST_ENVIRONMENT_PLAN_2026-12-20.md) (inga installations-/provisionerings-/köråtgärder utan separat godkännande). Alternativt ägarstyrd granskning av reaktiveringens villkor/kostnad och separat beslut före eventuell reaktivering och ny read-only-kontroll. Customer release HOLD; SOURCE_STATUS/DATA_OVERVIEW oförändrade.
 
+
+## 2026-12-20 – B1 lokal förberedelse vald (HOLD)
+
+Robert har valt B, endast offline förberedelse utan installation/resursändring. Se [lokal stackkandidat och host-fit](SKOGSSIKT_V1_LOCAL_AUTH_STACK_PREPARATION_2026-12-20.md) för exakta upstream-källpinnar, kvarstående image-digests/closure, resursförslag och blockerande befintliga hostade endpoint/CDN-beroenden. Åtta syntetiska offline-tester PASS lokalt; ingen faktisk host-, Auth-, PostgREST- eller browserverifiering. Nästa: B2 separat read-only hostrapport och offentlig provenance/kompatibilitetsgranskning före B3; ingen installation/acquisition/körning eller hosted reaktivering utan separat beslut. Alla releasegrindar HOLD.
