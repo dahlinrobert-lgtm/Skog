@@ -43,6 +43,97 @@ class BoundaryTests(unittest.TestCase):
             self.assertIsNone(response_for(url, "GET"))
         self.assertIsNone(response_for(f"{ORIGIN}/{PREFIX}index.html", "POST"))
 
+def accept_complete_journey(page, expect):
+    """Property-first flow in a fresh page; never use live data or services."""
+    def ids(selector):
+        return page.locator(selector).evaluate_all("(nodes)=>nodes.map(n=>n.dataset.eventId)")
+    def projections(count):
+        for selector in ("#events li", "#history-list li", "#map-grid button"):
+            expect(page.locator(selector)).to_have_count(count)
+        events = ids("#events li")
+        assert len(set(events)) == count
+        assert events == ids("#history-list li") == ids("#map-grid button")
+        return events
+    def add_property():
+        page.locator("#property-search").click()
+        expect(page.locator("#property-candidates li")).to_have_count(2)
+        expect(page.locator("#areas li")).to_have_count(0)
+        page.locator("#property-buffer").fill("500")
+        page.locator('[data-property-id="fixture-property-north"]').click()
+        expect(page.locator("#property-preview")).to_contain_text("2 ursprungliga delområden · 500 m testbuffert")
+        page.locator("#property-confirm").click()
+        expect(page.locator("#areas li")).to_have_count(1)
+        expect(page.locator("#areas li")).to_contain_text("500 m testbuffert")
+        page.locator('[data-view="overview"]').click()
+        expect(page.locator("#status")).to_have_attribute("data-status", "ready")
+        return projections(3)
+    def logout():
+        page.locator("#logout").click()
+        expect(page.locator("#workspace")).to_be_hidden()
+        expect(page.locator("#account")).to_have_text("")
+        for selector in ("#areas li", "#property-candidates li", "#events li",
+                         "#history-list li", "#map-grid button", "#inbox-list li",
+                         "#detail > *", "#property-preview > *"):
+            expect(page.locator(selector)).to_have_count(0)
+    page.goto(f"{ORIGIN}/{PREFIX}index.html", wait_until="load")
+    page.locator("#login-a").click()
+    expect(page.locator("#account")).to_have_text("Testkonto A")
+    a_ids = add_property()
+    page.locator("#day").select_option("2026-01-01")
+    expect(page.locator("#status")).to_have_attribute("data-status", "baseline")
+    projections(0)
+    page.locator("#day").select_option("2026-01-02")
+    expect(page.locator("#status")).to_have_attribute("data-status", "unavailable")
+    projections(0)
+    page.locator("#day").select_option("2026-01-03")
+    expect(page.locator("#status")).to_have_attribute("data-status", "ready")
+    assert projections(3) == a_ids
+    page.locator('[data-view="inbox"]').click()
+    expect(page.locator("#inbox-status")).to_contain_text("Inga testdagar bearbetade")
+    expect(page.locator("#inbox-list li")).to_have_count(0)
+    page.locator("#inbox-next").click()
+    expect(page.locator("#inbox-status")).to_contain_text("inga nya aviseringar")
+    expect(page.locator("#inbox-list li")).to_have_count(0)
+    page.locator("#inbox-next").click()
+    expect(page.locator("#inbox-status")).to_contain_text("Partiell")
+    expect(page.locator("#inbox-list li")).to_have_count(0)
+    page.locator("#inbox-next").click()
+    expect(page.locator("#inbox-list li")).to_have_count(3)
+    expect(page.locator("#inbox-next")).to_be_disabled()
+    expect(page.locator("#inbox-status")).to_contain_text("3 olästa")
+    receipt = page.locator("[data-inbox-open]").filter(has_text="nära")
+    expect(receipt).to_have_count(1)
+    receipt.click()
+    expect(page.locator("#detail")).to_be_visible()
+    expect(page.locator("#detail strong")).to_contain_text("nära")
+    expect(page.locator("#day")).to_have_value("2026-01-03")
+    assert projections(3) == a_ids
+    near_id = page.locator("#detail p").first.inner_text().split(" · ")[0]
+    assert near_id in a_ids
+    page.locator('[data-view="inbox"]').click()
+    expect(page.locator("#inbox-list li")).to_have_count(3)
+    page.locator("[data-inbox-read]").first.click()
+    expect(page.locator("#inbox-status")).to_contain_text("2 olästa")
+    logout()
+    page.locator("#login-b").click()
+    expect(page.locator("#account")).to_have_text("Testkonto B")
+    expect(page.locator("#areas li")).to_have_count(0)
+    b_ids = add_property()
+    assert set(a_ids).isdisjoint(b_ids)
+    page.locator('[data-view="inbox"]').click()
+    expect(page.locator("#inbox-status")).to_contain_text("Inga testdagar bearbetade")
+    expect(page.locator("#inbox-list li")).to_have_count(0)
+    logout()
+    page.locator("#login-a").click()
+    expect(page.locator("#account")).to_have_text("Testkonto A")
+    expect(page.locator("#areas li")).to_have_count(1)
+    page.locator('[data-view="inbox"]').click()
+    expect(page.locator("#inbox-list li")).to_have_count(3)
+    expect(page.locator("#inbox-status")).to_contain_text("2 olästa")
+    logout()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+
+
 def run_browser(executable):
     from playwright.sync_api import sync_playwright, expect
     results = []
@@ -132,7 +223,13 @@ def run_browser(executable):
                     expect(page.locator("#detail")).to_be_visible()
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
                     assert not blocked and not errors
-                    results.append({"width":width,"status":"pass"})
+                    page.close()
+                    page = context.new_page()
+                    page.set_default_timeout(5000)
+                    page.on("pageerror", lambda _: errors.append("page-error"))
+                    accept_complete_journey(page, expect)
+                    assert not blocked and not errors
+                    results.append({"width":width,"status":"pass","scenarios":["existing","property-first"]})
                 finally:
                     context.close()
         finally:
