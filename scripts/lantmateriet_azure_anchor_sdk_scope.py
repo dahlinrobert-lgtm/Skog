@@ -70,6 +70,8 @@ class ScopeSdkJournal:
     not untrusted request fields. Do not mix with legacy direct journal/provider
     APIs. A second trusted root or coordinated rollback is outside this proof.
     """
+    _journal_type=GenerationSdkJournal
+
     def __init__(self,parent,*,service_id,witness_id,writer_key,fence_key,service_key,clock):
         self.scope,self.ledger,self.anchor_id=_identity(
             service_id,witness_id,writer_key,fence_key,service_key)
@@ -79,7 +81,7 @@ class ScopeSdkJournal:
         # No implicit provision; missing or inconsistent stores deny construction.
         self.provider=_provider(self.paths,service_id=service_id,witness_id=witness_id,
                 writer_key=writer_key,fence_key=fence_key,service_key=service_key,clock=clock)
-        self._journal=GenerationSdkJournal(self.paths[3],self.ledger,self.paths[4],
+        self._journal=self._journal_type(self.paths[3],self.ledger,self.paths[4],
                                           self.anchor_id,self.provider)
 
     def status(self):
