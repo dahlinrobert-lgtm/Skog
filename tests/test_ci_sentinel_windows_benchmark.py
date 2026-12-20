@@ -1,8 +1,10 @@
 import copy
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from scripts import ci_sentinel_windows_benchmark as b
 
@@ -30,13 +32,32 @@ class BenchmarkTests(unittest.TestCase):
         for n in (1, 2, 4):
             groups = b.assignments(n)
             self.assertTrue(all(groups))
-            self.assertEqual(sorted(j for g in groups for j in g), list(range(37)))
+            self.assertEqual(sorted(j for g in groups for j in g), list(range(38)))
             self.assertTrue(all(g == sorted(g) for g in groups))
-        self.assertEqual(sum(p[1] for p in b.PROFILE), 684)
+        self.assertEqual(sum(p[1] for p in b.PROFILE), 708)
+        self.assertEqual(b.PROFILE[-1][:2], ("test_sentinel_reference_laser_ftps_native_candidate.py", 24))
+
+    def test_repin_alone_cannot_drop_new_command(self):
+        import subprocess
+        raw = subprocess.check_output(["git", "show", f"HEAD:{b.WORKFLOW}"])
+        command = f'        run: python -I -S -B -c "{b.TEMPLATE.format(pattern=b.PROFILE[-1][0], count=24)}"\n'.encode()
+        self.assertEqual(raw.count(command), 1)
+        changed = raw.replace(command, b"")
+        with patch.object(b, "WORKFLOW_SHA256", hashlib.sha256(changed).hexdigest()):
+            with self.assertRaisesRegex(ValueError, "Windows command mismatch"):
+                b.verify_workflow(changed)
+
+    def test_old_profile_report_missing_new_command_rejected(self):
+        original = reports()
+        last = str(len(b.PROFILE) - 1)
+        for (n, i), report in original.items():
+            report["results"].pop(last, None)
+        with self.assertRaisesRegex(ValueError, "Wrong shard assignment"):
+            b.compare(REV, original)
 
     def test_comparison_mutations(self):
         original = reports()
-        self.assertEqual(b.compare(REV, original)["reported_passes"], 684)
+        self.assertEqual(b.compare(REV, original)["reported_passes"], 708)
         for key in ("revision", "workflow_sha256", "runtime", "elapsed", "n"):
             with self.subTest(key=key):
                 r = copy.deepcopy(original)
