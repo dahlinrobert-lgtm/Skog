@@ -213,3 +213,8 @@ PR parallel + owner main serial/parallel success; 3 PR + 5 manual artifact ZIP S
 ## CI-SENTINEL-001: #1967 expanded scope and permanent candidate
 
 #1972 and #1967 merged, new benchmark 38/708 exact reported parity, 8 ZIP SHA/CRC and independent replay verified. Serial/2/4 max Windows log span 138.371/82.317/72.994s (sum 138.371/157.461/199.802s). Two remains rehearsed candidate. Permanent PR candidate: original Linux/job name/paths and serial steps intact, default parallel 2 via explicit route plan, stable fail-closed Windows gate, manual serial/parallel choice, benchmark pinned candidate plus immutable fixture. Local 12 regressions and exact #1967 report replay, not hosted candidate yet. [Evidence](SENTINEL_WINDOWS_ROUTE_VERIFIED_20261220.md). After ordinary PR/main qualification retire temporary automatic triggers, then GeoPackage and PR conflict analysis.
+
+
+## CI-SENTINEL-001: #1973 main ordinary routes — same-revision hold
+
+#88 parallel and #89 direct serial both success; all four ZIP SHA/CRC verified, route replay and 708 ordered actual log identities equal. **Different revisions** including modified FTPS supervised loopback test body; no valid same-revision timing/parity promotion claim. Hold automatic experiment retirement until owner dispatches both on one SHA. [Evidence and GeoPackage static audit](SENTINEL_WINDOWS_ROUTE_VERIFIED_20261220.md). GeoPackage scope increased to 75 explicit + 2 topology modules; three confirmed data/schema fixtures outside scripts/tests. Benchmark conservatively without changing ordinary workflow after Sentinel; follow with PR conflict root-cause analysis as requested.
