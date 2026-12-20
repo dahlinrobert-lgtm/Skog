@@ -73,6 +73,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f skogskoll/db/tests/api-grants-rls.sql
       - name: Run spatial_ref_sys least-privilege integration test
         run: psql -v ON_ERROR_STOP=1 -f skogskoll/db/tests/spatial-ref-sys-security.sql
+      - name: Verify catalog-only Auth preflight on disposable fixture
+        run: |
+          psql -X -qAt -v ON_ERROR_STOP=1 -f skogskoll/db/diagnostics/auth-test-catalog-preflight.sql > "$RUNNER_TEMP/auth-test-catalog.json"
+          python3 -B skogskoll/db/tests/check-auth-test-catalog-fixture.py "$RUNNER_TEMP/auth-test-catalog.json"
   static-sql-check:
     runs-on: ubuntu-latest
     steps:
