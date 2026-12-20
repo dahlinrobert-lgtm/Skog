@@ -357,6 +357,78 @@ and protected branch rules before replacing existing serial check. Full worker
 fixture census can remain deferred if retaining full checkout; no exclusions
 until separately verified.
 
+## Hosted independent workers – merged PR #1949
+
+[Benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50622613925)
+and [ordinary test job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50622613987/job/156203429776)
+succeeded on PR merge revision `8bf078cdf42a82c4e59b83f8d08f63b0433f2589`.
+#1949 merged at `f743792887776a4b01e90a22eb12683c406f19b8`.
+All eight original artifact ZIPs verified GitHub SHA-256 and CRC; original
+comparator with committed profile independently reproduced hosted summary
+17364961191 exactly. 4437 discovered / 4341 unique / 96 repeats / 4434
+starts / 4433 success / 4180 subtest_pass / 2 skip. Ordinary 4434 tests
+200.127s, OK (skipped=2). Missing-start difference is exactly three tests
+in a skipped setUpClass fixture; no unexplained omission in observed run.
+Instrumented serial 196.752s, two-shard max 103.980/sum 183.696s, four
+max 53.148/sum 183.618s. All six worker log starts 12:03:47.263–
+12:03:59.172 UTC, baseline 12:03:48.775; all six workers finished before
+baseline, demonstrating independent scheduling. Job log spans (not billed
+minutes or queue-inclusive durations): baseline 250.763s, ordinary
+247.393s, two max 155.067s/sum 282.499s, four max 106.500s/
+sum 381.172s, compare 5.153s. Compare checkout 1.248s. Four-worker wall
+span earliest to last worker finish 108.086s. A future four-worker
+gate of similar duration may approach 113s without queue/extra
+aggregation overhead; no permanent gate time verified.
+
+## Standalone completeness candidate (experimental)
+
+Extend existing stdlib benchmark script and workflow, no new production
+workflow. A separate `qualify` job depends on the shard matrix only and
+can execute before baseline; it downloads only worker reports, checks
+2 and 4 cohorts independently against explicit workflow revision and the
+committed profile, and publishes two qualification summaries separately
+from exact baseline comparison. Existing compare (which still proves
+observed serial parity) and ordinary workflow remain unchanged.
+
+Each worker must be successful; exact index set, cohort size, canonical
+profile hash, environment, revision, full discovered inventory and expected
+whole-module assignment must match. All selected occurrences accounted for
+independently: per-test start ordinals, terminal success/expected failure/
+skip or actual subtest skip; invalid/failing outcomes, missing starts or
+terminal outcomes and unexpected fixture events fail closed. Explicit setup
+fixture skips can account for unstarted occurrences only for exact selected
+class/module scopes with no starts, no overlap or duplicate scopes and a
+valid reason hash. Partial or ambiguous fixture skips (including teardown
+skips) conservatively fail rather than assume coverage. Repeated occurrences
+never deduplicated. Both current known skip events supported, including
+three not-started methods under one class fixture skip. This is a
+completeness check within trusted CI reports, not a proof of future serial
+parity or authentication against malicious code altering both tests and
+reporter. Exact parity experiment and ordinary gate still required for this
+trial. Explicit serial fallback must be preserved in any future promotion
+and not automatically turn failed worker checks green.
+
+Local validation: 23/23 focused regression tests; reject failed/missing/
+duplicate/extra worker, revision/environment/profile/assignment mismatch,
+bad/duplicate/missing events, unknown or overlapping fixture scope,
+repeated occurrence loss. Valid class/module/subtest skip fixtures pass.
+Static YAML contract and shell prerequisite negative checks success/failure/
+cancelled/skipped/empty passed. Actual six #1949 original reports replayed
+without any serial file in isolated CLI directory: 4437 accounted, 4434
+started, 3 fixture-skipped for both 2/4, `complete=true`,
+`serial_parity_asserted=false`. Missing-event mutation denied no output;
+original exact comparator still reproduces original summary. Hosted
+qualification and exact parity pending.
+
+Branch protection GET returned 403 (integration), rules/branches endpoint
+not allowed. Exact required-check contexts/ruleset constraints unknown;
+no permission or protection changes. Before permanent workflow change,
+obtain owner evidence (branch protection/rulesets) or readable API and
+verify unchanged named required check path and branch triggers. Plan
+explicit serial switch/fallback and no auto-pass on failed/skipped/cancelled
+worker. Keep full worker checkout; broader fixture dependencies still
+not fully inventoried. 
+
 ## Remaining stages
 
 1. Initial hosted legacy and exact 1/2/4 parity verified above. Retain the
@@ -367,7 +439,8 @@ until separately verified.
    path and total runner minutes from actual per-job timings, not only test times.
 3. Cache experiment completed, no combined time gain; disable experimental
    cache. Compare-only sparse checkout verified; retain full worker checkout
-   pending full fixture dependency census. Independently scheduled trial staged.
+   pending full fixture dependency census. Independently scheduled trial verified;
+   standalone completeness candidate staged.
 4. Only after parity and performance are verified, propose a separate PR for
    permanent workflow change preserving the current `Snapshot storage tests / test`
    check as a fail-closed aggregation gate. Validate missing/skipped/cancelled
