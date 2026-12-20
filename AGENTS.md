@@ -41,6 +41,7 @@ Huvud-AI och särskilt godkänd utförare arbetar enligt befintliga projektregle
 - Återanvänd befintlig arkitektur, granska beroenden och påverkan före ändringar. Inga nya parallella sanningskällor utan dokumenterad bedömning och godkännande.
 - Undvik krockar med pågående PR; arbeta på avgränsad uppgift och kontrollera aktuell main igen före leverans.
 - Vid parallella utvecklingschattar: följ [PR-publiceringspreflight](docs/PR_PUBLICATION_PREFLIGHT.md) före publicering och igen före merge. Inventera aktuell main, avsedda filvägar och öppna PR:er. Vid aktivt filöverlapp eller ändrad/stale bas: pausa **den berörda PR-publiceringen**, inte andra chattar eller CI-körningar; samordna ordningen och gör ny kontroll. Äldre överlapp och ofullständigt underlag kräver explicit bedömning, inte automatiskt godkännande. Rutinen ger aldrig mandat att merga, avbryta körningar, stänga PR:er, force-pusha eller ändra skyddsregler.
+- För endast uttryckligen ägarvalda deltagare i [rådgivande tvåchatts-pilot](docs/PR_ADVISORY_PILOT_RUNBOOK.md): följ avgränsat scope och giltigt tidsfönster efter separat startbeslut. Reservation är samordning, aldrig säkerhetsspärr, merge-/skrivmandat eller ersättning för PR-preflight. Inga andra chattar stoppas.
 - Verifiera med relevanta tester, faktiska körresultat och evidens. Märk verifierat, rapporterat, planerat och okänt separat. Påstå inte lyckade tester eller lästa filer utan faktiskt underlag.
 - Ingen livehämtning, produktionsåtgärd, behörighetsändring, kostnad, datadelning eller extern kommunikation genom ett rådgivande uppdrag.
 
