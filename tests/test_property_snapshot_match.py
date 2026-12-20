@@ -523,3 +523,168 @@ class ActualCoverageTests(unittest.TestCase):
         self.assertEqual(layer(r,"adjacent")["fixture_outcome"],"review_required")
         self.assertTrue(all(p["fixture_outcome"]=="review_required"
                             for p in layer(r,"adjacent")["properties"]))
+
+
+def rotated_fixture(old, generation="4"*40):
+    from copy import deepcopy
+    f = deepcopy(old)
+    f.generation = generation
+    for key, doc in f.docs.items():
+        doc["generation"] = generation
+        rev = generation if key[1] == "property" else doc["revision"]
+        doc["revision"] = rev
+        f.expected[key] = replace(f.expected[key], generation=generation, revision=rev)
+        f.pin(key)
+    return f
+
+
+def bundle(f):
+    from scripts.property_snapshot_match import FixtureGenerationBundle
+    return FixtureGenerationBundle(f.generation, f.expected, f.observed,
+                                   independent_inventories(f))
+
+
+def rehearse(old, new, **kw):
+    from scripts.property_snapshot_match import rehearse_fixture_generation_switch
+    pins = tuple(old.expected[z,"property"] for z in ("own","adjacent"))
+    args = dict(predecessor=bundle(old),candidate=bundle(new),
+                expected_active_pins=pins,observed_before_pins=pins,
+                observed_after_pins=pins,candidate_predecessor_pins=pins,
+                expected_reference="fixture-ref-own",own_scope=old.scopes["own"],
+                adjacent_scope=old.scopes["adjacent"],as_of=110,
+                max_age_by_source={"property":20,"planned":20,"completed":20},
+                max_layer_skew=5)
+    return rehearse_fixture_generation_switch(**(args | kw))
+
+
+class RotationPolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.old = Fixture()
+        self.new = rotated_fixture(self.old)
+
+    def simulate(self, **kw):
+        hits = [{"reference":"fixture-ref-adjacent","relation":"shared_boundary"}]
+        with patch("scripts.property_snapshot_match._classify_neighbors",
+                   return_value={"status":"complete","hits":hits}), patch(
+                "scripts.property_snapshot_match._match",side_effect=mock_no_intersection) as matcher:
+            result = rehearse(self.old,self.new,**kw)
+        return result, matcher.call_count
+
+    def test_complete_rebinding_only_models_switch_and_silent_baseline(self):
+        before = (self.old.observed.copy(),self.new.observed.copy())
+        r, count = self.simulate()
+        self.assertEqual(count,8)
+        self.assertEqual(r["status"],"fixture_switch_eligible")
+        self.assertEqual(r["modeled_selection"],"candidate")
+        self.assertTrue(r["predecessor_fixture_qualified"])
+        self.assertTrue(r["rebaseline_required"])
+        self.assertFalse(r["comparison_eligible"])
+        self.assertFalse(r["activation_performed"])
+        self.assertFalse(r["pointer_write_performed"])
+        self.assertFalse(r["live_authorized"])
+        self.assertEqual(r["events_emitted"],0)
+        self.assertEqual(before,(self.old.observed,self.new.observed))
+
+    def test_incomplete_candidate_preserves_qualified_predecessor(self):
+        del self.new.observed["own","planned"]
+        r,_ = self.simulate()
+        self.assertEqual(r["reason"],"candidate_fixture_unqualified")
+        self.assertEqual(r["modeled_selection"],"predecessor")
+        self.assertFalse(r["fixture_switch_eligible"])
+        self.assertFalse(r["rebaseline_required"])
+
+    def test_invalid_predecessor_never_switches_or_guesses(self):
+        del self.old.observed["own","property"]
+        r,count = self.simulate()
+        self.assertEqual(count,0)
+        self.assertEqual(r["reason"],"predecessor_fixture_unqualified")
+        self.assertEqual(r["modeled_selection"],"unknown")
+
+    def test_pointer_pin_mismatch_or_drift_no_match_dispatch(self):
+        old_pins = tuple(self.old.expected[z,"property"] for z in ("own","adjacent"))
+        new_pins = tuple(self.new.expected[z,"property"] for z in ("own","adjacent"))
+        wrong_type = (replace(old_pins[0],observed_at=100.0), old_pins[1])
+        for kw in (dict(observed_before_pins=new_pins),dict(observed_after_pins=new_pins),
+                   dict(observed_after_pins=wrong_type),dict(expected_active_pins=old_pins[:1])):
+            with self.subTest(kw=kw):
+                r,count=self.simulate(**kw)
+                self.assertEqual(count,0)
+                self.assertEqual(r["reason"],"active_fixture_pin_mismatch_or_drift")
+
+    def test_wrong_predecessor_link_blocks_candidate(self):
+        r,count=self.simulate(candidate_predecessor_pins=tuple(
+            self.new.expected[z,"property"] for z in ("own","adjacent")))
+        self.assertEqual(count,4)
+        self.assertEqual(r["reason"],"candidate_predecessor_mismatch")
+        self.assertEqual(r["modeled_selection"],"predecessor")
+
+    def test_reused_generation_and_unbound_old_snapshot(self):
+        r,count=self.simulate(candidate=bundle(self.old))
+        self.assertEqual(count,4)
+        self.assertEqual(r["reason"],"invalid_or_reused_candidate_generation")
+        self.new.observed["own","planned"]=self.old.observed["own","planned"]
+        r,_=self.simulate()
+        self.assertEqual(r["reason"],"candidate_fixture_unqualified")
+
+    def test_same_revision_different_event_geometry_is_not_rebinding(self):
+        key=("own","planned")
+        self.new.docs[key]["records"][0]["geometry"]=polygon(500)
+        self.new.pin(key)
+        r,_=self.simulate()
+        self.assertEqual(r["reason"],"source_snapshot_changed_during_fixture_rotation")
+        self.assertFalse(r["fixture_switch_eligible"])
+        self.assertEqual(r["events_emitted"],0)
+
+    def test_snapshot_revision_and_time_must_not_change(self):
+        for field in ("revision","observed_at"):
+            with self.subTest(field=field):
+                self.new=rotated_fixture(self.old)
+                for zone in self.new.scopes:
+                    key=zone,"planned"
+                    if field=="revision":
+                        self.new.docs[key]["revision"]="9"*40
+                        self.new.expected[key]=replace(self.new.expected[key],revision="9"*40)
+                    else:
+                        self.new.expected[key]=replace(self.new.expected[key],observed_at=101)
+                    self.new.pin(key)
+                r,_=self.simulate()
+                self.assertEqual(r["reason"],"source_snapshot_changed_during_fixture_rotation")
+
+    def test_reordered_event_rows_same_snapshot_allowed(self):
+        key=("own","planned")
+        self.new.docs[key]["records"].reverse()
+        self.new.pin(key)
+        r,_=self.simulate()
+        self.assertTrue(r["fixture_switch_eligible"])
+        self.assertEqual(r["events_emitted"],0)
+
+
+class ActualRotationTests(unittest.TestCase):
+    def test_geometry_change_with_identical_events_is_silent_rebaseline(self):
+        old=Fixture()
+        new=rotated_fixture(old)
+        new.docs["own","property"]["records"][0]["geometry"]=polygon(1000)
+        new.docs["adjacent","property"]["records"][0]["geometry"]=polygon(1010)
+        new.pin(("own","property"))
+        new.pin(("adjacent","property"))
+        # Same fixture event bytes (apart from generation envelope), changed parcel geometry.
+        before=covered_run(old,independent_inventories(old))
+        after=covered_run(new,independent_inventories(new))
+        self.assertEqual(layer(before)["fixture_outcome"],"fixture_positive_intersection")
+        self.assertEqual(layer(after)["fixture_outcome"],"no_intersection_in_complete_fixture_scope")
+        r=rehearse(old,new)
+        self.assertTrue(r["fixture_switch_eligible"])
+        self.assertTrue(r["rebaseline_required"])
+        self.assertEqual(r["events_emitted"],0)
+        self.assertFalse(r["absence_verified"])
+
+    def test_bad_candidate_topology_preserves_old(self):
+        old=Fixture()
+        new=rotated_fixture(old)
+        new.docs["own","property"]["records"][0]["geometry"]={
+            "type":"Polygon","coordinates":[[[0,0],[10,10],[0,10],[10,0],[0,0]]]}
+        new.pin(("own","property"))
+        r=rehearse(old,new)
+        self.assertEqual(r["reason"],"candidate_fixture_unqualified")
+        self.assertEqual(r["modeled_selection"],"predecessor")
+        self.assertTrue(r["predecessor_fixture_qualified"])
