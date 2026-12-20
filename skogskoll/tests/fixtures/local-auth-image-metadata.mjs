@@ -1,0 +1,88 @@
+// Offline-only descriptor consistency and conservative compressed-size accounting.
+// No registry requests, layer bytes, runtime calls, signature/provenance or authorization.
+import { createHash } from "node:crypto";
+const MiB=1024*1024;
+export const metadataBudget=Object.freeze({documentBytes:MiB, layers:128, compressedBytes:8*1024*MiB});
+const digestPattern=/^sha256:[a-f0-9]{64}$/;
+const media={
+  index:["application/vnd.oci.image.index.v1+json","application/vnd.docker.distribution.manifest.list.v2+json"],
+  manifest:["application/vnd.oci.image.manifest.v1+json","application/vnd.docker.distribution.manifest.v2+json"],
+  config:["application/vnd.oci.image.config.v1+json","application/vnd.docker.container.image.v1+json"],
+  layer:["application/vnd.oci.image.layer.v1.tar+gzip","application/vnd.oci.image.layer.v1.tar+zstd","application/vnd.oci.image.layer.v1.tar","application/vnd.docker.image.rootfs.diff.tar.gzip"],
+};
+function fail(code){throw new Error(code);}
+function descriptor(d,types,max=Number.MAX_SAFE_INTEGER){
+  if(!d || !types.includes(d.mediaType) || !digestPattern.test(d.digest) ||
+      !Number.isSafeInteger(d.size)||d.size<=0||d.size>max||
+      Object.hasOwn(d,"urls")||Object.hasOwn(d,"data")) fail("descriptor");
+}
+function read(raw,d,types){
+  descriptor(d,types,metadataBudget.documentBytes);
+  if(!Buffer.isBuffer(raw)||raw.length!==d.size) fail("size");
+  if("sha256:"+createHash("sha256").update(raw).digest("hex")!==d.digest) fail("digest");
+  let value;
+  try { value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(raw)); }
+  catch { fail("json"); }
+  if(!value||typeof value!=="object"||Array.isArray(value)) fail("json");
+  if(Object.hasOwn(value,"mediaType")&&value.mediaType!==d.mediaType) fail("media-type");
+  return value;
+}
+export function checkImageMetadata(input){
+  try{
+    if(!input||typeof input!=="object"||Array.isArray(input)) fail("invalid-input");
+    const {rootDescriptor,rootBytes,platformBytes,configBytes}=input;
+    const root=read(rootBytes,rootDescriptor,[...media.index,...media.manifest]);
+    if(root.schemaVersion!==2) fail("schema");
+    let manifest=root, selected=rootDescriptor;
+    if(media.index.includes(rootDescriptor.mediaType)){
+      if(!Array.isArray(root.manifests)||root.manifests.length>128) fail("index");
+      const matches=root.manifests.filter(d=>d?.platform?.os==="linux"&&d?.platform?.architecture==="amd64");
+      if(matches.length!==1||matches[0].platform.variant) fail("platform");
+      selected=matches[0];
+      manifest=read(platformBytes,selected,media.manifest);
+    }else if(platformBytes!==undefined) fail("unexpected-platform");
+    if(manifest.schemaVersion!==2||Object.hasOwn(manifest,"artifactType")||Object.hasOwn(manifest,"subject")) fail("schema");
+    const config=read(configBytes,manifest.config,media.config);
+    if(config.os!=="linux"||config.architecture!=="amd64"||config.variant) fail("platform");
+    if(!Array.isArray(manifest.layers)||manifest.layers.length===0||manifest.layers.length>metadataBudget.layers) fail("layers");
+    if(config.rootfs?.type!=="layers"||!Array.isArray(config.rootfs.diff_ids)||
+       config.rootfs.diff_ids.length!==manifest.layers.length||
+       !config.rootfs.diff_ids.every(d=>digestPattern.test(d))) fail("rootfs");
+    let compressedBytes=0;
+    for(const layer of manifest.layers){
+      descriptor(layer,media.layer,metadataBudget.compressedBytes);
+      compressedBytes+=layer.size;
+      if(compressedBytes>metadataBudget.compressedBytes) fail("budget");
+    }
+    return {metadata:"CONSISTENT",platformDigest:selected.digest,compressedBytes,
+      layerCount:manifest.layers.length,provenanceVerified:false,layerBytesVerified:false,release:"HOLD",executionAuthorized:false};
+  }catch(e){
+    const fixed=["descriptor","size","digest","json","media-type","schema","index","platform","unexpected-platform","layers","rootfs","budget"];
+    return {metadata:"HOLD",reason:fixed.includes(e?.message)?e.message:"invalid-input",provenanceVerified:false,layerBytesVerified:false,release:"HOLD",executionAuthorized:false};
+  }
+}
+
+const expectedReferences=Object.freeze({
+  "api-gw":"envoyproxy/envoy:v1.39.6",
+  auth:"supabase/gotrue:v2.199.0",
+  rest:"postgrest/postgrest:v14.18",
+  db:"supabase/postgres:17.6.1.136",
+});
+export function checkCandidateMetadata(entries){
+  const hold=reason=>({metadata:"HOLD",reason,release:"HOLD",executionAuthorized:false});
+  if(!Array.isArray(entries)||entries.length!==4) return hold("candidate-set");
+  const seen=new Set(), reports=[];
+  let compressedBytes=0;
+  for(const entry of entries){
+    if(!entry||!Object.hasOwn(expectedReferences,entry.service)||seen.has(entry.service)||
+       entry.reference!==expectedReferences[entry.service]) return hold("candidate-set");
+    seen.add(entry.service);
+    const report=checkImageMetadata(entry.evidence);
+    if(report.metadata!=="CONSISTENT") return hold("image-metadata");
+    compressedBytes+=report.compressedBytes;
+    if(compressedBytes>metadataBudget.compressedBytes) return hold("aggregate-budget");
+    reports.push({service:entry.service,platformDigest:report.platformDigest});
+  }
+  return {metadata:"CONSISTENT",reports,compressedBytes,provenanceVerified:false,
+    layerBytesVerified:false,release:"HOLD",executionAuthorized:false};
+}

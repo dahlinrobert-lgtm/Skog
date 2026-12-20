@@ -140,3 +140,7 @@ exakt granskningsbar bundle, inte dagens kandidatmanifest. Installation,
 acquisition, provisionering, SQL, start, rehearsal och expansion kräver
 separata beslut. Alla releasegrindar kvarstår, inklusive verkliga
 datarättigheter, nationell CRS/topologi och lanseringsbeslut.
+
+## B2-förberedelse 2026-12-20 (HOLD)
+
+Se [B2 host- och metadata-runbook](SKOGSSIKT_V1_LOCAL_AUTH_HOST_AND_METADATA_B2_2026-12-20.md) för manuell read-only kapacitetsrapport, aktuell support/licensgrind och syntetisk OCI metadata-checker. Ingen faktisk host eller registry verifierad. Nästa separata ägarbeslut: privat hostrapport, därefter avgränsad metadata-/provenancegranskning. Alla kör-/installationsgrindar kvarstår.
