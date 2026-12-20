@@ -90,3 +90,42 @@ faktisk isolerad Auth/PostgREST, reella datarättigheter och geografisk
 precision som separata grindar. Betalning förberedd men parkerad till
 efter v1:s kärnfunktioner enligt ägarbeslut. Ingen livekontakt,
 ny resurs, installation, manuell dispatch eller produktändring.
+
+## Inkrement: kundens första sammanhängande arbetsyta
+
+Test-only [översikt](../skogskoll/tests/browser/customer-journey/index.html)
+med gemensamt val av bevakning och UTC-dag, samtidigt kartskiss, flöde
+och historik samt gemensam händelsedetail. Befintliga separata vyer och
+CRUD kvar. Synliga resultat och detail rensas under väntan; tyst baseline,
+ärligt tomt, unavailable och denied hålls isär. Utloggning kan avbryta
+pågående presentation; sena svar får inte återställa gammal state.
+
+[Workspace](../skogskoll/tests/browser/customer-journey/workspace.mjs)
+kopplar browser-kompatibla release-client till lokal Request/Response-
+transport grundad på befintligt syntetiskt kundresemodell/repository.
+Två separata in-memory konton, scope-bundna artificiella SHA256 event-ID
+och lokal cursor över exakt fixtureprojektion; hämtar en rad per sida för
+att öva atomisk sidinsamling. Detail går via klientens separata kontroll.
+WebCrypto används för deterministisk identifierare/digest, **inte** verklig
+JWT-signatur, identitetsverifiering eller serverauktorisering. Lokal
+tokenmarkör, cursor och data kan manipuleras i browsern; ingen faktisk
+säkerhetsgräns. Ingen fetch, storage, nätverk, riktig kartprojektion,
+fastighetsdata, Auth/PostgREST, Ed25519-verifiering i browsern eller
+deploy. Den separata signerade Node/SQLite-fixturen består oförändrad.
+
+Fem nya [workspace-testmetoder](../skogskoll/tests/customer-workspace.test.mjs)
++ åtta tidigare riktade Node-metoder, 13/13 PASS Node 24.24.0, UI syntax
+OK. Exakt browserasset-allowlist utökad till tolv, 2/2 Python boundary
+PASS; CSP connect-src none. Opt-in browserharness uppdaterad till fyra
+bredder och samtidig översikt/paritet, själva browsern inte körd: lokal
+Playwright och launcher finns men deras Chromium-binärer saknas. Ingen
+installation, ingen sänkning av sandbox. Browser 0/4 + tidigare 0/8,
+hosted CI återstår. Inga produktions-, moln-, käll- eller datarättighets-
+ändringar. Betalning fortsatt parkerad.
+
+Nästa kärninkrement: syntetisk fastighetssökning i arbetsytan, urval via
+fastighetsbeteckning, neutral geometri/buffert och koppling till bevakning
+under befintligt fastighetskontrakt (ingen verklig beteckning eller
+Lantmäteriet/Azure-kontakt). Därefter browseracceptans i separat verifierad
+miljö och senare faktisk Auth/PostgREST samt datarättighets- och
+CRS-grindar. Faktisk lansering HOLD.

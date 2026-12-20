@@ -1,4 +1,4 @@
-"""Experimental, fail-closed comparison of offline Source probe outcomes."""
+"""Fail-closed checkout guard and comparison of offline Source probe outcomes."""
 import argparse
 import hashlib
 import json
@@ -14,13 +14,30 @@ WORKFLOW = ".github/workflows/skogskoll-source-probe.yml"
 WORKFLOW_SHA256 = "55a63d695ba05c9124a1dbbc5175445ddc2d69674a64befbdaf6251a851ee64d"
 
 
-def commands(root):
-    raw = (root / WORKFLOW).read_bytes()
-    if hashlib.sha256(raw).hexdigest() != WORKFLOW_SHA256:
+PROMOTED_WORKFLOW_SHA256 = "890a8bb0326c4b1cf952b2a582f60c19308509be6b56d8bc0f57c1dc4646ab7c"
+FALLBACK_WORKFLOW_SHA256 = "b5e7a0f08c576ab01ce6e967fb0c930b298266442b2a92681d9a34df29010dee"
+
+
+def workflow_digest(root):
+    digest = hashlib.sha256((root / WORKFLOW).read_bytes()).hexdigest()
+    if digest not in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
         raise ValueError("ordinary workflow changed; review and rebind experiment")
+    return digest
+
+
+def commands(root):
+    digest = workflow_digest(root)
+    raw = (root / WORKFLOW).read_bytes()
     # This pinned workflow has precisely seven named unconditional commands
     # before the two event-gated live probes. Never execute either live probe.
     blocks = re.split(r"^      - name: ", raw.decode("utf-8"), flags=re.M)[1:]
+    if digest in (PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
+        if [b.splitlines()[0] for b in blocks[:4]] != [
+                "Select validated checkout route", "Checkout full repository (live or explicit fallback)",
+                "Checkout repository excluding only root data directory",
+                "Verify exact revision and checkout coverage"]:
+            raise ValueError("unexpected checkout guard structure")
+        blocks = blocks[4:]
     result = []
     for block in blocks[:7]:
         name, _, body = block.partition("\n")
@@ -150,15 +167,22 @@ def negative_control(root):
     return True
 
 
-def run(root, mode, revision):
+def verify_checkout(root, mode, revision):
+    if mode not in ("full", "sparse"):
+        raise ValueError("invalid checkout mode")
+    workflow_digest(root)
     actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     if actual != revision:
         raise ValueError("wrong checkout revision")
+    subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root, check=True)
+    return census(root, mode)
+
+
+def run(root, mode, revision):
+    tracked = verify_checkout(root, mode, revision)
     node = subprocess.check_output(["node", "--version"], text=True).strip()
     if not re.fullmatch(r"v20\.\d+\.\d+", node):
         raise ValueError("expected ordinary Node 20 runtime")
-    subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root, check=True)
-    tracked = census(root, mode)
     steps = []
     for command in commands(root):
         start = time.monotonic()
@@ -168,7 +192,7 @@ def run(root, mode, revision):
     subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root, check=True)
     if census(root, mode) != tracked:
         raise ValueError("tracked checkout changed during tests")
-    return {"mode": mode, "revision": revision, "workflow_sha256": WORKFLOW_SHA256,
+    return {"mode": mode, "revision": revision, "workflow_sha256": workflow_digest(root),
             "runtime": {"node": subprocess.check_output(["node", "--version"], text=True).strip(),
                         "python": platform.python_version(), "system": platform.system(),
                         "machine": platform.machine(), "image_os": os.environ.get("ImageOS", ""),
@@ -202,10 +226,10 @@ def validate_step(step):
         raise ValueError("unexpected test command")
 
 
-def compare(full, sparse, expected, revision):
+def compare(full, sparse, expected, revision, workflow_sha256=WORKFLOW_SHA256):
     for report, mode in ((full, "full"), (sparse, "sparse")):
         if (report.get("mode") != mode or report.get("revision") != revision or
-                report.get("workflow_sha256") != WORKFLOW_SHA256 or report.get("negative_control") is not True):
+                report.get("workflow_sha256") != workflow_sha256 or report.get("negative_control") is not True):
             raise ValueError("invalid experiment provenance")
         steps = report["steps"]
         if [step["command"] for step in steps] != expected:
@@ -237,7 +261,7 @@ def checkout_measurement(value):
     return value
 
 
-def compare_trials(reports, expected, revision):
+def compare_trials(reports, expected, revision, workflow_sha256=WORKFLOW_SHA256):
     """Two independent paired trials; compare every command and event across all four."""
     if set(reports) != {(trial, mode) for trial in (1, 2) for mode in ("full", "sparse")}:
         raise ValueError("missing or unexpected paired cohort")
@@ -257,7 +281,7 @@ def compare_trials(reports, expected, revision):
                 raise ValueError("cross-trial runtime mismatch")
             if [x["results"] for x in report["steps"]] != [x["results"] for x in reference["steps"]]:
                 raise ValueError("cross-trial reported test identity/outcome mismatch")
-        summary = compare(full, sparse, expected, revision)
+        summary = compare(full, sparse, expected, revision, workflow_sha256)
         full_seconds, sparse_seconds = full["checkout_seconds"], sparse["checkout_seconds"]
         summary.update(trial=trial, full_checkout_seconds=full_seconds,
                        sparse_checkout_seconds=sparse_seconds,
@@ -289,6 +313,8 @@ def main():
     parser.add_argument("--revision", required=True)
     parser.add_argument("--output", type=Path, required=True)
     sub = parser.add_subparsers(dest="action", required=True)
+    guard = sub.add_parser("verify-checkout")
+    guard.add_argument("--mode", choices=("full", "sparse"), required=True)
     r = sub.add_parser("run")
     r.add_argument("--mode", choices=("full", "sparse"), required=True)
     r.add_argument("--trial", type=int, choices=(1, 2))
@@ -308,11 +334,13 @@ def main():
         result = run(root, args.mode, args.revision)
         if args.trial is not None:
             result.update(trial=args.trial, checkout_seconds=args.checkout_seconds)
+    elif args.action == "verify-checkout":
+        result = {"mode": args.mode, "revision": args.revision, "checkout": verify_checkout(root, args.mode, args.revision)}
     elif args.action == "compare-trials":
-        result = compare_trials(read_trial_reports(args.reports_dir), commands(root), args.revision)
+        result = compare_trials(read_trial_reports(args.reports_dir), commands(root), args.revision, workflow_digest(root))
     else:
         result = compare(json.loads(args.full.read_text()), json.loads(args.sparse.read_text()),
-                         commands(root), args.revision)
+                         commands(root), args.revision, workflow_digest(root))
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     if args.action != "run":
         print(json.dumps(result, indent=2))

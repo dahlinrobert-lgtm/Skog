@@ -13,6 +13,8 @@ ASSETS = {
     PREFIX+"journey.css": "text/css",
     PREFIX+"ui.mjs": "text/javascript",
     PREFIX+"model.mjs": "text/javascript",
+    PREFIX+"workspace.mjs": "text/javascript",
+    PREFIX+"release-client.mjs": "text/javascript",
     "skogskoll/tests/browser/supabase-fixture.mjs": "text/javascript",
     **{f"skogskoll/src/{name}.mjs": "text/javascript" for name in (
         "watch-area-repository", "watch-area-preview", "geometry-match",
@@ -72,6 +74,11 @@ def run_browser(executable):
                     expect(page.locator("#account")).to_have_text("Testkonto A")
                     page.locator("#add").click()
                     expect(page.locator("#areas li")).to_have_count(1)
+                    page.locator('[data-view="overview"]').click()
+                    expect(page.locator("#history-list li")).to_have_count(2)
+                    expect(page.locator("#map-grid button")).to_have_count(2)
+                    expect(page.locator("#events li")).to_have_count(2)
+                    assert page.locator("#history-list li").evaluate_all("(nodes)=>nodes.map(n=>n.dataset.eventId)") == page.locator("#events li").evaluate_all("(nodes)=>nodes.map(n=>n.dataset.eventId)")
                     page.locator('[data-view="feed"]').click()
                     expect(page.locator("#events li")).to_have_count(2)
                     ids = page.locator("#events li").evaluate_all("(nodes)=>nodes.map(n=>n.dataset.eventId)")

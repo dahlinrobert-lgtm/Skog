@@ -1,6 +1,7 @@
 """Offline regression for Source probe benchmark."""
 import copy
 import json
+import os
 from pathlib import Path
 import tempfile
 import subprocess
@@ -120,6 +121,54 @@ class Tests(unittest.TestCase):
             self.assertEqual(c.census(root,"sparse")["materialized"],3)
             (root/"docs/fixture.txt").unlink()
             with self.assertRaises(ValueError): c.census(root,"sparse")
+
+    def test_checkout_route_event_matrix(self):
+        raw=(ROOT/c.WORKFLOW).read_text()
+        block=raw.split("        id: checkout-route\n        run: |\n",1)[1].split("      - name:",1)[0]
+        script="\n".join(line[10:] for line in block.splitlines())
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"output"
+            for event in ("pull_request","push","schedule","workflow_dispatch","unexpected"):
+                for configured in ("full","sparse","invalid"):
+                    out.write_text("")
+                    p=subprocess.run(["bash","-e","-c",script],env={**os.environ,"GITHUB_EVENT_NAME":event,
+                        "SOURCE_PROBE_OFFLINE_CHECKOUT":configured,"GITHUB_OUTPUT":str(out)},
+                        capture_output=True,text=True)
+                    if configured=="invalid" or event=="unexpected":
+                        self.assertNotEqual(p.returncode,0)
+                        self.assertEqual(out.read_text(),"")
+                    else:
+                        expected="full" if event in ("schedule","workflow_dispatch") else configured
+                        self.assertEqual(p.returncode,0)
+                        self.assertEqual(out.read_text(),f"mode={expected}\n")
+
+    def test_fallback_is_pinned_and_same_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/c.WORKFLOW; p.parent.mkdir(parents=True)
+            p.write_text((ROOT/c.WORKFLOW).read_text().replace(
+                "SOURCE_PROBE_OFFLINE_CHECKOUT: sparse","SOURCE_PROBE_OFFLINE_CHECKOUT: full"))
+            self.assertEqual(c.workflow_digest(Path(tmp)),c.FALLBACK_WORKFLOW_SHA256)
+            self.assertEqual(c.commands(Path(tmp)),c.commands(ROOT))
+
+    def test_verify_checkout_requires_exact_revision_and_clean_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            def git(*args):
+                return subprocess.check_output(["git",*args],cwd=root,text=True,stderr=subprocess.STDOUT).strip()
+            git("init","-q")
+            wf=root/c.WORKFLOW; wf.parent.mkdir(parents=True); wf.write_bytes((ROOT/c.WORKFLOW).read_bytes())
+            (root/"data").mkdir(); (root/"data/blob").write_text("data")
+            (root/"fixture").write_text("original")
+            git("add","."); git("-c","user.name=CI","-c","user.email=ci@example.invalid","commit","-qm","fixture")
+            rev=git("rev-parse","HEAD")
+            self.assertEqual(c.verify_checkout(root,"full",rev)["materialized"],3)
+            with self.assertRaises(ValueError): c.verify_checkout(root,"full","0"*40)
+            with self.assertRaises(ValueError): c.verify_checkout(root,"invalid",rev)
+            git("sparse-checkout","set","--no-cone","/*","!/data/")
+            self.assertEqual(c.verify_checkout(root,"sparse",rev)["data_materialized"],0)
+            with self.assertRaises(ValueError): c.verify_checkout(root,"full",rev)
+            (root/"fixture").write_text("modified")
+            with self.assertRaises(subprocess.CalledProcessError): c.verify_checkout(root,"sparse",rev)
 
     def test_artifact_exact_set(self):
         with tempfile.TemporaryDirectory() as tmp:

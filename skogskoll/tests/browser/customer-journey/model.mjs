@@ -6,7 +6,7 @@ import { mapWorkerScanToSnapshotEnvelope } from "../../../src/snapshot-envelope-
 import { buildFeedEvents } from "../../../src/change-feed-contract.mjs";
 
 export const days=Object.freeze(["2026-01-01","2026-01-02","2026-01-03"]);
-export const views=Object.freeze(["watch","map","history","feed"]);
+export const views=Object.freeze(["watch","overview","map","history","feed"]);
 const metadata={product:"synthetic",endpoint:"https://fixture.invalid/never-called",
   layer:"synthetic",query_definition:"fixture only",coverage_key:"fixture-v1",
   schema_version:"1",identity_version:"1",customer_visibility:"approved",
