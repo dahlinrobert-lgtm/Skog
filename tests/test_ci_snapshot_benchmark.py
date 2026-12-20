@@ -15,15 +15,20 @@ from scripts import ci_snapshot_benchmark as benchmark
 
 
 class DependencyManifestTests(unittest.TestCase):
-    def test_manifest_matches_legacy_install_constraints(self):
+    def test_manifest_preserves_legacy_constraints_for_both_routes(self):
         root = Path(__file__).resolve().parents[1]
-        legacy = (root / ".github/workflows/snapshot-store-tests.yml").read_text(encoding="utf-8")
+        workflow = (root / ".github/workflows/snapshot-store-tests.yml").read_text(encoding="utf-8")
         prefix = "run: python -m pip install "
-        commands = [line.strip()[len(prefix):] for line in legacy.splitlines()
+        commands = [line.strip()[len(prefix):] for line in workflow.splitlines()
                     if line.strip().startswith(prefix)]
-        self.assertEqual(len(commands), 1)
+        self.assertEqual(commands, ["-r .github/ci/snapshot-requirements.txt"] * 2)
         manifest = (root / ".github/ci/snapshot-requirements.txt").read_text(encoding="utf-8")
-        self.assertEqual(manifest.splitlines(), shlex.split(commands[0]))
+        # Freeze the exact pre-promotion installation constraints as a regression.
+        legacy = ("playwright numpy rasterio shapely pyproj geopandas pyogrio requests "
+                  "tifffile jsonschema mapbox-vector-tile "
+                  "'azure-identity>=1.17,<2' 'azure-storage-blob>=12.20,<13'")
+        self.assertEqual(manifest.splitlines(), shlex.split(legacy))
+
 
 
 class BenchmarkTests(unittest.TestCase):

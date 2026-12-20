@@ -494,6 +494,65 @@ to provide read-only screenshots of Settings → Rules → Rulesets and
 Settings → Branches. No protection change or permanent promotion until
 exact active rules/checks verified. 
 
+## Hosted parallel promotion rehearsal – merged PR #1951
+
+[Parallel rehearsal](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50624690102)
+and [ordinary serial workflow](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50624690045)
+succeeded on PR merge revision `72e746753491f60ee261a371fc88c5a8f679455f`.
+#1951 merged at `b3aba86ef7be9fb26359d5c1f396b0e27273d5da`.
+Four workers and candidate gate succeeded, serial intentionally skipped.
+All five original ZIPs passed listed SHA-256 and CRC; independent local
+qualification matched hosted report exactly: 4444 discovered occurrences,
+4348 unique, 96 repeats, 4441 started, 3 explicit fixture skips, zero
+unexplained. Legacy 4441 tests in 194.795s, OK (skipped=2). Approximate
+log spans: legacy 250.825s; workers 90.486/111.871/98.085/98.214s,
+gate 3.720s. Earliest worker log to gate end 127.131s (49.3% shorter
+than legacy log span); sum worker plus gate 402.376s (60.4% more runner
+log time). Not billed minutes; excludes initial queue. Candidate is not
+yet the authoritative check, and permanent route selection adds overhead.
+
+Owner supplied screenshots: active Protect main ruleset targeting default
+main, empty bypass list, restrict deletion, block force pushes and require
+PR enabled. Lower screenshot confirms Require status checks to pass is unchecked in
+Protect main, as are deployment, code scanning, quality and coverage rules.
+Settings > Branches screenshot still pending; API classic protection summary
+is disabled with no contexts, but do not infer other rulesets are absent.
+[Manual serial rehearsal #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50625258360)
+succeeded on main b3aba86ef7be9fb26359d5c1f396b0e27273d5da: serial success,
+workers skipped, candidate gate success. Serial log 4441 tests in 201.529s,
+OK (skipped=2); gate log explicitly verifies exclusive route.
+No branch rules or production infrastructure changed.
+
+## Permanent workflow candidate (draft, HOLD before merge)
+
+Preserve workflow name and `test` job ID and existing PR/push path filters;
+extend filters to the five actual shared CI inputs. Add a strict, versioned
+`.github/ci/snapshot-route.json` with `parallel` as proposed default.
+A sparse stdlib-only route selection validates the config and exposes only
+one of two literal modes; missing/invalid/duplicate/extra fields fail.
+Four whole-module workers use full checkout, existing profile, dependency
+manifest and exact qualification; alternatively the sole serial job runs
+the exact original full unittest command with the same 13 installation
+constraints. The always-running named `test` gate requires successful
+route selection and exclusively successful selected route, then complete
+same-revision reports for parallel. No automatic fallback, no permissive
+failure handling. An intentional rollback is a reviewed PR changing the
+versioned route to serial (or reverting this workflow), never an alternate
+manual run used to clear a failing PR. Original benchmark and rehearsal
+remain unchanged until permanent hosted verification.
+
+Local 27/27 focused regression tests, including all 144 route/status
+combinations, strict config and CLI, frozen legacy dependency constraints
+for both install routes, exact gate adversarial fixtures; compile and
+static original path/name/command/exclusive-route checks PASS. No full
+repository test run locally; exact hosted benchmark and permanent
+candidate PR checks required on current revision. Do not mark ready or
+merge until owner status-check/branch settings evidence, the completed
+serial rehearsal and candidate hosted results are verified, and latency
+vs runner use is accepted. Verify again after merge on main; measure the
+added routing job overhead. Only then retire the temporary PR rehearsal
+and move to the other PR-workflow inventory.
+
 ## Remaining stages
 
 1. Initial hosted legacy and exact 1/2/4 parity verified above. Retain the
