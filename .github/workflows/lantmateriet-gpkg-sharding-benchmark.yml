@@ -2,11 +2,6 @@ name: GeoPackage sharding benchmark (experimental)
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/lantmateriet-gpkg-sharding-benchmark.yml'
-      - 'scripts/ci_gpkg_sharding.py'
-      - 'tests/test_ci_gpkg_sharding.py'
 
 permissions:
   contents: read
