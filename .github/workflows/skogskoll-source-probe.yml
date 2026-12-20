@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/skogskoll-source-probe.yml"
+      - "scripts/ci_source_probe_checkout.py"
+      - "tests/test_ci_source_probe_checkout.py"
       - "docs/karta.html"
       - "docs/map-radius-filter.mjs"
       - "tests/map-radius-filter.test.mjs"
@@ -17,6 +19,8 @@ on:
   pull_request:
     paths:
       - ".github/workflows/skogskoll-source-probe.yml"
+      - "scripts/ci_source_probe_checkout.py"
+      - "tests/test_ci_source_probe_checkout.py"
       - "docs/karta.html"
       - "docs/map-radius-filter.mjs"
       - "tests/map-radius-filter.test.mjs"
@@ -37,8 +41,40 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      # Explicit rollback for offline events: change sparse to full.
+      SOURCE_PROBE_OFFLINE_CHECKOUT: sparse
     steps:
-      - uses: actions/checkout@v4
+      - name: Select validated checkout route
+        id: checkout-route
+        run: |
+          case "$SOURCE_PROBE_OFFLINE_CHECKOUT" in
+            full|sparse) ;;
+            *) echo "Invalid checkout route" >&2; exit 1 ;;
+          esac
+          case "$GITHUB_EVENT_NAME" in
+            pull_request|push) route="$SOURCE_PROBE_OFFLINE_CHECKOUT" ;;
+            schedule|workflow_dispatch) route=full ;;
+            *) echo "Unexpected source probe event" >&2; exit 1 ;;
+          esac
+          echo "mode=$route" >> "$GITHUB_OUTPUT"
+      - name: Checkout full repository (live or explicit fallback)
+        if: steps.checkout-route.outputs.mode == 'full'
+        uses: actions/checkout@v4
+      - name: Checkout repository excluding only root data directory
+        if: steps.checkout-route.outputs.mode == 'sparse'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
+      - name: Verify exact revision and checkout coverage
+        env:
+          CHECKOUT_MODE: ${{ steps.checkout-route.outputs.mode }}
+        run: |
+          python3 -B scripts/ci_source_probe_checkout.py --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/source-probe-checkout.json" verify-checkout --mode "$CHECKOUT_MODE"
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
