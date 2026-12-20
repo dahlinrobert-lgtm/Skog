@@ -122,6 +122,105 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             benchmark.compare(baseline, reports[:-1], profile)
 
+    def qualification_fixture(self, count):
+        profile = self.historical_profile()
+        weights, fingerprint = benchmark.profile_weights(self.modules, profile)
+        reports = []
+        for index, group in enumerate(benchmark.partition(self.modules, weights, count)):
+            ids = [ident for m in group for ident in self.modules[m]]
+            events = []
+            for ident in ids:
+                events.extend([["start", ident, "", 1], ["success", ident, "", 1]])
+            reports.append({**self.baseline, "count": count, "index": index,
+                            "profile_sha256": fingerprint,
+                            "environment": {"python": "fixture", "packages_sha256": "a" * 64},
+                            "selected": ids, "events": events, "tests_run": len(ids)})
+        return profile, reports
+
+    def test_standalone_gate_accounts_for_all_workers(self):
+        for count in (2, 4):
+            profile, reports = self.qualification_fixture(count)
+            summary = benchmark.qualify(reports, profile, "fixture", count)
+            self.assertTrue(summary["complete"])
+            self.assertFalse(summary["serial_parity_asserted"])
+            self.assertEqual(summary["tests_run"], 5)
+            self.assertEqual(summary["fixture_skipped_occurrences"], 0)
+
+    def test_standalone_gate_rejects_bad_cohort_and_provenance(self):
+        profile, reports = self.qualification_fixture(4)
+        for broken in (reports[:-1], reports + reports[:1],
+                       reports[:-1] + reports[:1]):
+            with self.assertRaises(ValueError):
+                benchmark.qualify(broken, profile, "fixture", 4)
+        for field, value in (("successful", False), ("revision", "other"),
+                             ("profile_sha256", "bad"), ("environment", {}),
+                             ("inventory", {}), ("selected", []),
+                             ("tests_run", 0), ("count", 2), ("index", True)):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                broken = copy.deepcopy(reports)
+                broken[0][field] = value
+                benchmark.qualify(broken, profile, "fixture", 4)
+
+    def test_standalone_gate_rejects_missing_or_unsuccessful_events(self):
+        profile, reports = self.qualification_fixture(4)
+        for mode in ("missing_start", "missing_terminal", "duplicate_start",
+                     "failure", "skip_without_reason", "wrong_outcome",
+                     "unmatched_fixture", "duplicate_terminal"):
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                broken = copy.deepcopy(reports)
+                events = broken[0]["events"]
+                if mode == "missing_start":
+                    del events[0]
+                elif mode == "missing_terminal":
+                    del events[1]
+                elif mode == "duplicate_start":
+                    events.insert(1, events[0].copy())
+                elif mode == "failure":
+                    events[1][0] = "failure"
+                elif mode == "skip_without_reason":
+                    events[1][0] = "skip"
+                elif mode == "wrong_outcome":
+                    events[1][1] = "elsewhere"
+                elif mode == "unmatched_fixture":
+                    events[:2] = [["skip", "setUpClass (unknown)", "a"*64, 0]]
+                    broken[0]["tests_run"] -= 1
+                else:
+                    events.insert(2, events[1].copy())
+                benchmark.qualify(broken, profile, "fixture", 4)
+
+    def test_standalone_gate_explicit_fixture_skip_and_subtest_skip(self):
+        profile, reports = self.qualification_fixture(4)
+        for fixture in ("setUpClass", "setUpModule"):
+            broken = copy.deepcopy(reports)
+            worker = broken[0]
+            ident = worker["events"][0][1]
+            scope = ident.rpartition(".")[0] if fixture == "setUpClass" else ident.split(".")[0]
+            worker["events"][:2] = [["skip", f"{fixture} ({scope})", "b"*64, 0]]
+            worker["tests_run"] -= 1
+            result = benchmark.qualify(broken, profile, "fixture", 4)
+            self.assertEqual(result["fixture_skipped_occurrences"], 1)
+            self.assertEqual(result["tests_run"], 4)
+            worker["events"].insert(1, ["start", ident, "", 1])
+            worker["events"].insert(2, ["success", ident, "", 1])
+            worker["tests_run"] += 1
+            with self.assertRaises(ValueError):
+                benchmark.qualify(broken, profile, "fixture", 4)
+        reports[0]["events"][1] = ["skip", "subtest-sha256:" + "c"*64, "d"*64, 1]
+        self.assertTrue(benchmark.qualify(reports, profile, "fixture", 4)["complete"])
+
+    def test_standalone_gate_repeated_occurrences_never_deduplicated(self):
+        module = "test_repeat"
+        ident = module + ".C.test_a"
+        assigned = Counter({ident: 2})
+        report = {"inventory": {module: [ident, ident]}, "tests_run": 2,
+                  "events": [["start", ident, "", 1], ["success", ident, "", 1],
+                             ["start", ident, "", 2], ["success", ident, "", 2]]}
+        self.assertEqual(benchmark.verify_worker_events(report, assigned), (2, 0))
+        report["events"] = report["events"][:2]
+        report["tests_run"] = 1
+        with self.assertRaises(ValueError):
+            benchmark.verify_worker_events(report, assigned)
+
     def test_compare_success(self):
         report = benchmark.compare(self.baseline, self.reports)
         self.assertTrue(report["outcomes_equal"])

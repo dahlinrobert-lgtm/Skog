@@ -104,3 +104,46 @@ jobs:
           path: ${{ runner.temp }}/summary.json
           if-no-files-found: error
           retention-days: 7
+
+  qualify:
+    needs: shards
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail closed if any shard is not successful
+        env:
+          SHARDS_RESULT: ${{ needs.shards.result }}
+        run: test "$SHARDS_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/ci_snapshot_benchmark.py
+            /.github/ci/snapshot-timing-profile.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: snapshot-benchmark-shard-*
+          path: ${{ runner.temp }}/qualification-reports
+      - name: Qualify both complete cohorts without serial reference
+        run: |
+          python -I scripts/ci_snapshot_benchmark.py qualify \
+            --profile .github/ci/snapshot-timing-profile.json --revision "$GITHUB_SHA" --count 2 \
+            --reports "$RUNNER_TEMP"/qualification-reports/snapshot-benchmark-shard-2-*/shard.json \
+            --output "$RUNNER_TEMP/qualification-2.json"
+          python -I scripts/ci_snapshot_benchmark.py qualify \
+            --profile .github/ci/snapshot-timing-profile.json --revision "$GITHUB_SHA" --count 4 \
+            --reports "$RUNNER_TEMP"/qualification-reports/snapshot-benchmark-shard-4-*/shard.json \
+            --output "$RUNNER_TEMP/qualification-4.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-qualification-summary
+          path: |
+            ${{ runner.temp }}/qualification-2.json
+            ${{ runner.temp }}/qualification-4.json
+          if-no-files-found: error
+          retention-days: 7
