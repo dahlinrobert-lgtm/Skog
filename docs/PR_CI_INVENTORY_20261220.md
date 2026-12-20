@@ -165,3 +165,35 @@ UI retirement PR and main ordinary UI success; no automatic experimental runs, m
 ## CI-PROPERTY-001: hosted benchmark success after #1961
 
 Two pairs with exact 53 reported pass identities and negative controls; 5 artifact ZIPs verified and summary replayed. Mean checkout 33.324→3.765s (-88.7%), mean job log span 38.164→9.242s (-75.8%, no queue). Stage separate permanent sparse candidate with explicit full rollback, unchanged original two test steps, check name, original paths/manual dispatch, guard dependencies only. Await hosted candidate verification; next ranked Sentinel reference and GeoPackage remain unchanged.
+
+## CI-PROPERTY-001: permanent verification after #1962
+
+Ordinary PR and owner-triggered main #120 green, exact 53 reported outcomes
+match hosted qualification. Four paired checkout measurements across two
+revisions: 30.076→3.711s mean (-87.7%); ordinary main run 20s overall,
+6.170s log span. Retirement candidate removes only automatic experimental
+PR trigger; manual benchmark and ordinary full rollback remain. See
+[property evidence](PRIVATE_PROPERTY_CHECKOUT_BENCHMARK_20261220.md).
+
+## Next candidate: Sentinel reference eligibility (read-only profiling)
+
+Current main workflow already checks out scripts and tests sparsely on both
+Ubuntu and Windows; do not broaden or reduce checkout without separate proof.
+[Sample run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50630098613)
+Linux job 156226709095 log span 62.822s, 1013 tests in 58.704s; Windows job
+156226709315 log span 161.021s, 36 separate Python -I -S -B discovery
+commands, 667 reported tests, aggregate unittest elapsed 124.442s, checkout
+8.638s. Largest supervised FTPS loopback command 59.059s, next composed
+command 16.924s. A newer active-PR revision [run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50634486897)
+Linux 1030 tests, log span 65.567s; Windows 37 commands/684 reported tests,
+157.040s log span, supervised loopback 58.823s. Different scope/revision,
+not a paired performance comparison. Concurrent satellite work changes this
+suite; avoid touching ordinary workflow until coordinated and current
+revision reread. Next qualify isolated Windows serial versus 2/4 balanced
+whole-command shards at identical revision/runtime, each original command
+retaining its own Python process and flags, exact discovered reported
+identities/counts/outcomes and fail-closed completeness gate. Compare
+critical path and summed runner elapsed separately; no test skipping,
+process combining, timeout relaxation or quality change. Treat timing as
+advisory; cross-command interaction and negative controls must be tested.
+No Sentinel implementation or optimization claimed here.

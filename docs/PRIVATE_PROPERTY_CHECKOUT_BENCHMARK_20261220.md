@@ -149,3 +149,41 @@ property PR check (triggered by modified workflow), UI/Snapshot and
 four experimental cohorts + compare green. Inspect guard and test
 identities; verify five original artifacts/replay and main before
 retiring automatic experiment. Do not merge on a failure.
+
+## Permanent sparse checkout verified on PR and main – #1962
+
+[#1962](https://github.com/dahlinrobert-lgtm/Skog/pull/1962) merged
+`243fe608c6db18df4bdfd359f7a8b92890b1d6b8`. [Ordinary PR transport](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50634239964/job/156239767659),
+[PR benchmark](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50634239950),
+[PR UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50634239992)
+and [PR Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50634239943)
+all success. Main [UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50634550406)
+and [Snapshot](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50634550370)
+success. Four benchmark cohorts and compare success on PR merge revision
+`c08cc6f118c4678813339139ee16d5651c385bf0`; all five ZIP SHA-256/CRC
+verified and independent promoted comparator replay exactly equal to
+hosted summary. Python 3.12.16 and Ubuntu image 20261214.36.1. Same exact
+18+35 reported pass identities and real negative controls; 2982 tracked,
+full 972254503 bytes, sparse 1877 files/80099697 bytes, 0/1105 root data.
+Checkout pairs 27.081268785→3.678845655s and 26.576567852→3.634425761s.
+Across both qualification revisions (four paired measurements, not one
+same-revision four-pair trial), mean checkout 30.076498→3.710603s (-87.7%).
+
+Ordinary PR job log span 6.963s. Owner [main dispatch #120](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50634808979/job/156241526757)
+success on exact merged main revision; sparse selected, full skipped,
+coverage guard success: 1877/2982 files materialized, all 1105 root data
+files excluded. Original two commands 18/18 and 35/35 pass, exact ordered
+53 reported identities independently compared to previous hosted report.
+Log span 6.170s, overall run record 20s; log span excludes queue. No
+claim of invisible subtest/assertion parity, billing savings or future
+latency guarantee. Ordinary full fallback locally tested; benchmark full
+hosted, ordinary full configuration not separately hosted.
+
+Retirement candidate: remove only automatic pull_request trigger from
+experimental benchmark; preserve manual dispatch, exact jobs, artifacts,
+negative controls and permissions. Parsed YAML equality after removing
+only that trigger, six local comparator regressions PASS. Ordinary workflow
+and its triggers and fallback untouched. No branch protection, production
+data, rights or test code changes. After merge confirm automatic benchmark
+absent from PR/main run lists, manual dispatch still configured, ordinarily
+selected checks green. No need to re-run transport for docs-only changes.
