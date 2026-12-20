@@ -688,3 +688,249 @@ class ActualRotationTests(unittest.TestCase):
         self.assertEqual(r["reason"],"candidate_fixture_unqualified")
         self.assertEqual(r["modeled_selection"],"predecessor")
         self.assertTrue(r["predecessor_fixture_qualified"])
+
+
+# Test-only composition of the existing custody reader, CAS and match gates.
+# The archive member below is JSON, NOT a real GPKG. The existing fake QA
+# auditor is deliberately used; neither this bridge nor its baseline is an API.
+class IntegratedRotationTests(unittest.TestCase):
+    def setUp(self):
+        from scripts.lantmateriet_pinned_activation import Predecessor
+        from tests.test_lantmateriet_pinned_version_custody import VersionStore, prepare
+        from tests.test_lantmateriet_active_version_reader import active
+        self.store = VersionStore()
+        self.old = Fixture()
+        self.new = rotated_fixture(self.old)
+        for zone, x in (("own", 1000), ("adjacent", 1010)):
+            self.new.docs[zone, "property"]["records"][0]["geometry"] = polygon(x)
+            self.new.pin((zone, "property"))
+        self.old_approval = prepare(self.store, self.old.generation, raw=self.archive(self.old))
+        self.old_pin = active(self.store, self.old_approval)
+        self.predecessor = Predecessor(self.old.generation, self.old_pin.pointer_sha256,
+                                       self.old_pin.pointer_etag)
+        self.new_approval = prepare(self.store, self.new.generation, self.predecessor,
+                                    raw=self.archive(self.new))
+        self.store.writes.clear()
+        self.store.reads.clear()
+        self.baseline = None
+        self.target_pin = None
+
+    @staticmethod
+    def archive(f):
+        from tests.test_lantmateriet_pinned_version_custody import archive
+        # Hex encoding preserves the exact bytes that the existing match gate
+        # expects; payload is not regenerated from a parsed geometry.
+        return archive(json.dumps({z: f.observed[z, "property"].payload.hex()
+                                   for z in ("own", "adjacent")}, sort_keys=True).encode())
+
+    def bind(self, package, approval, fixture):
+        import io
+        import zipfile
+        from scripts.lantmateriet_pinned_activation import ActivationRejected, _json
+        from scripts.property_snapshot_match import FixtureGenerationBundle
+        if (approval.activation.delivery_id != fixture.generation
+                or hashlib.sha256(package).hexdigest() != approval.package.sha256
+                or len(package) != approval.package.size):
+            raise ActivationRejected("test delivery binding mismatch")
+        with zipfile.ZipFile(io.BytesIO(package)) as z:
+            if z.namelist() != ["fixture.gpkg"] or z.infolist()[0].file_size > 4 * 1024 * 1024:
+                raise ActivationRejected("test archive shape")
+            decoded = _json(z.read("fixture.gpkg"))
+        if set(decoded) != {"own", "adjacent"}:
+            raise ActivationRejected("test scope binding mismatch")
+        # Expected pins and event inputs are fixed independently in fixture;
+        # never take property bytes from fixture.observed after the read.
+        observed = {k:v for k,v in fixture.observed.items() if k[1] != "property"}
+        for zone in ("own", "adjacent"):
+            key = zone, "property"
+            pin = fixture.expected[key]
+            raw = bytes.fromhex(decoded[zone])
+            if hashlib.sha256(raw).hexdigest() != pin.sha256:
+                raise ActivationRejected("test property bytes mismatch")
+            observed[key] = FixtureInput(pin, raw)
+        return FixtureGenerationBundle(fixture.generation, fixture.expected.copy(),
+                                       observed, independent_inventories(fixture))
+
+    def active_bundle(self, pin, fixture):
+        from scripts.lantmateriet_active_version_reader import read_active_version
+        result = read_active_version(self.store, pin)
+        return self.bind(result.package, result.pin.approval, fixture)
+
+    @staticmethod
+    def property_pins(b):
+        return tuple(b.observed[z, "property"].pin for z in ("own", "adjacent"))
+
+    def run_chain(self):
+        from scripts.lantmateriet_active_version_reader import (
+            ActiveReadPin, _read_approved_delivery,
+        )
+        from scripts.lantmateriet_pinned_activation import ActivationRejected
+        from scripts.lantmateriet_pinned_version_custody import (
+            _VersionAdapter, _validate_approval, activate_version_pinned,
+        )
+        from scripts.property_snapshot_match import (
+            rehearse_fixture_generation_switch, match_covered_fixture_handoff,
+        )
+        # First old observation, then separately verify exact staged target
+        # versions via the same manifest/package reader, without a pointer read.
+        previous = self.active_bundle(self.old_pin, self.old)
+        a = self.new_approval
+        if a.activation.predecessor != self.predecessor:
+            raise ActivationRejected("test predecessor link mismatch")
+        _validate_approval(self.store, a)
+        raw, _ = _read_approved_delivery(_VersionAdapter(self.store, a), a)
+        target = self.bind(raw, a, self.new)
+        after = self.active_bundle(self.old_pin, self.old)
+        pins = tuple(self.old.expected[z, "property"] for z in ("own", "adjacent"))
+        kwargs = dict(expected_reference="fixture-ref-own", own_scope=self.old.scopes["own"],
+                      adjacent_scope=self.old.scopes["adjacent"], as_of=110,
+                      max_age_by_source={"property":20,"planned":20,"completed":20},
+                      max_layer_skew=5)
+        model = rehearse_fixture_generation_switch(
+            predecessor=previous, candidate=target, expected_active_pins=pins,
+            observed_before_pins=self.property_pins(previous),
+            observed_after_pins=self.property_pins(after),
+            candidate_predecessor_pins=pins, **kwargs)
+        if not model["fixture_switch_eligible"]:
+            return model
+        # Exactly one existing in-memory CAS; any exception escapes, no
+        # fallback/retry or baseline installation on ambiguous outcome.
+        receipt = activate_version_pinned(self.store, a)
+        target_pin = ActiveReadPin(a, receipt["pointer_sha256"], receipt["committed_etag"])
+        confirmed = self.active_bundle(target_pin, self.new)
+        result = match_covered_fixture_handoff(
+            generation=confirmed.generation, expected=confirmed.expected,
+            observed=confirmed.observed, inventories=confirmed.inventories, **kwargs)
+        if result["status"] != "fixture_matched":
+            raise ActivationRejected("test post-commit fixture unqualified")
+        # In-memory, test-only baseline receipt recording the exact generation,
+        # package, pointer and snapshot pins. No change detector/publication.
+        self.baseline = (confirmed.generation, a.package, target_pin,
+                         tuple(sorted(confirmed.expected.items())))
+        self.target_pin = target_pin
+        return model
+
+    def simulate(self):
+        hits = [{"reference":"fixture-ref-adjacent","relation":"shared_boundary"}]
+        with patch("scripts.property_snapshot_match._classify_neighbors",
+                   return_value={"status":"complete","hits":hits}), patch(
+                "scripts.property_snapshot_match._match",side_effect=mock_no_intersection):
+            return self.run_chain()
+
+    def test_exact_custody_gate_cas_readback_and_silent_baseline(self):
+        from tests.test_lantmateriet_pinned_version_custody import POINTER
+        history = self.store.versions.copy()
+        r = self.simulate()
+        self.assertTrue(r["rebaseline_required"])
+        self.assertEqual(r["events_emitted"], 0)
+        self.assertFalse(r["comparison_eligible"])
+        self.assertEqual(self.store.writes, [(POINTER, self.old_pin.pointer_etag)])
+        self.assertEqual(self.store.versions, history)
+        self.assertEqual(self.baseline[0], self.new.generation)
+        self.assertEqual(self.baseline[1], self.new_approval.package)
+        self.assertEqual(dict(self.baseline[3]), self.new.expected)
+        self.assertFalse(r["live_authorized"])
+
+    def test_old_inflight_reader_finishes_across_fake_cas(self):
+        from scripts.lantmateriet_pinned_activation import ActivationRejected
+        def interleave(name, value):
+            self.store.override = None
+            self.assertTrue(self.simulate()["fixture_switch_eligible"])
+            return value
+        self.store.override = interleave
+        old_result = self.active_bundle(self.old_pin, self.old)
+        self.assertEqual(old_result.observed["own","property"], self.old.observed["own","property"])
+        self.assertEqual(self.active_bundle(self.target_pin,self.new).observed["own","property"],
+                         self.new.observed["own","property"])
+        with self.assertRaises(ActivationRejected):
+            self.active_bundle(self.old_pin,self.old)
+        self.assertEqual(len(self.store.writes),1)
+
+    def test_source_change_withholds_before_cas(self):
+        self.new.docs["own","planned"]["records"][0]["geometry"] = polygon(500)
+        self.new.pin(("own","planned"))
+        r = self.simulate()
+        self.assertEqual(r["reason"],"source_snapshot_changed_during_fixture_rotation")
+        self.assertEqual(self.store.writes,[])
+        self.assertIsNone(self.baseline)
+
+    def test_self_consistent_wrong_package_cannot_replace_expected_fixture(self):
+        from scripts.lantmateriet_pinned_activation import ActivationRejected
+        from tests.test_lantmateriet_pinned_version_custody import prepare
+        self.new_approval = prepare(self.store, self.new.generation, self.predecessor,
+                                    raw=self.archive(self.old))
+        with self.assertRaisesRegex(ActivationRejected,"test property bytes mismatch"):
+            self.simulate()
+        self.assertEqual(self.store.writes,[])
+        self.assertIsNone(self.baseline)
+
+    def test_deleted_candidate_version_never_follows_latest(self):
+        from scripts.lantmateriet_pinned_activation import ActivationRejected
+        p = self.new_approval.package
+        self.store.put_version(p.name, self.archive(self.new))
+        del self.store.versions[p.scope,p.name,p.version_id]
+        with self.assertRaises(ActivationRejected):
+            self.simulate()
+        self.assertEqual(self.store.writes,[])
+        self.assertIsNone(self.baseline)
+
+    def test_pointer_epoch_changes_before_model_no_cas(self):
+        from scripts.lantmateriet_pinned_activation import ActivationRejected
+        from tests.test_lantmateriet_pinned_version_custody import POINTER
+        def drift(name, value):
+            if name == self.new_approval.package.name:
+                self.store.put(POINTER,self.store.store[POINTER].raw)
+            return value
+        self.store.override = drift
+        with self.assertRaises(ActivationRejected):
+            self.simulate()
+        self.assertEqual(self.store.writes,[])
+        self.assertIsNone(self.baseline)
+
+    def test_competing_cas_never_retries_or_rebaselines(self):
+        from scripts.lantmateriet_pinned_activation import ActivationConflict
+        from tests.test_lantmateriet_pinned_version_custody import POINTER
+        self.store.before_write = lambda: self.store.put(POINTER,b"fixture-winner")
+        with self.assertRaises(ActivationConflict):
+            self.simulate()
+        self.assertEqual(len(self.store.writes),1)
+        self.assertEqual(self.store.store[POINTER].raw,b"fixture-winner")
+        self.assertIsNone(self.baseline)
+
+    def test_unknown_commit_no_retry_or_baseline(self):
+        from scripts.lantmateriet_pinned_activation import ActivationOutcomeUnknown
+        self.store.unknown = True
+        with self.assertRaises(ActivationOutcomeUnknown):
+            self.simulate()
+        self.assertEqual(len(self.store.writes),1)
+        self.assertIsNone(self.baseline)
+        self.assertIsNone(self.target_pin)
+
+    def test_postcommit_version_loss_no_baseline_even_after_successful_cas(self):
+        from scripts.lantmateriet_pinned_activation import ActivationRejected
+        p = self.new_approval.package
+        self.store.after_write = lambda: self.store.versions.pop((p.scope,p.name,p.version_id))
+        with self.assertRaises(ActivationRejected):
+            self.simulate()
+        self.assertEqual(len(self.store.writes),1)
+        self.assertIsNone(self.baseline)
+
+
+class ActualIntegratedRotationTests(unittest.TestCase):
+    def test_actual_matcher_changed_geometry_silent_after_fake_cas(self):
+        case = IntegratedRotationTests()
+        case.setUp()
+        before = case.active_bundle(case.old_pin,case.old)
+        # Match only bytes passed through the reader, not original fixture dict.
+        r = covered_run(case.old, before.inventories, observed=before.observed)
+        self.assertEqual(layer(r)["fixture_outcome"],"fixture_positive_intersection")
+        model = case.run_chain()
+        self.assertTrue(model["fixture_switch_eligible"])
+        self.assertTrue(model["rebaseline_required"])
+        self.assertEqual(model["events_emitted"],0)
+        after = case.active_bundle(case.target_pin,case.new)
+        r = covered_run(case.new, after.inventories, observed=after.observed)
+        self.assertEqual(layer(r)["fixture_outcome"],"no_intersection_in_complete_fixture_scope")
+        self.assertFalse(r["absence_verified"])
+        self.assertEqual(case.baseline[0],case.new.generation)
+        self.assertEqual(len(case.store.writes),1)
