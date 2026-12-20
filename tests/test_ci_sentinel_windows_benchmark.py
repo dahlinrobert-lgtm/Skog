@@ -24,8 +24,7 @@ def reports():
 
 class BenchmarkTests(unittest.TestCase):
     def test_exact_commands_and_assignments(self):
-        import subprocess
-        raw = subprocess.check_output(["git", "show", f"HEAD:{b.WORKFLOW}"])
+        raw = (Path(__file__).parent / "fixtures/sentinel_windows_promoted_workflow.yml").read_bytes()
         b.verify_workflow(raw)
         with self.assertRaises(ValueError):
             b.verify_workflow(raw + b"\n")
@@ -38,8 +37,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(b.PROFILE[-1][:2], ("test_sentinel_reference_laser_ftps_native_candidate.py", 24))
 
     def test_repin_alone_cannot_drop_new_command(self):
-        import subprocess
-        raw = subprocess.check_output(["git", "show", f"HEAD:{b.WORKFLOW}"])
+        raw = (Path(__file__).parent / "fixtures/sentinel_windows_promoted_workflow.yml").read_bytes()
         command = f'        run: python -I -S -B -c "{b.TEMPLATE.format(pattern=b.PROFILE[-1][0], count=24)}"\n'.encode()
         self.assertEqual(raw.count(command), 1)
         changed = raw.replace(command, b"")

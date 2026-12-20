@@ -35,9 +35,17 @@ def plan(raw):
     text = raw.decode("utf-8")
     b.require(re.findall(r"^([a-z][a-z-]*):", text, re.M) ==
               ["name", "on", "permissions", "jobs"], "Unreviewed workflow globals")
-    header = "  laser-windows-synthetic:\n"
+    promoted = "  laser-windows-serial:\n"
+    legacy = "  laser-windows-synthetic:\n"
+    header = promoted if promoted in text else legacy
     b.require(text.count(header) == 1, "Missing/duplicate Windows job")
     body = text.split(header, 1)[1]
+    if header == promoted:
+        route_prefix = ("    needs: windows-route-plan\n"
+                        "    if: needs.windows-route-plan.outputs.route == 'serial'\n")
+        b.require(text.count(legacy) == 1 and body.startswith(route_prefix),
+                  "Unreviewed promoted serial route")
+        body = body[len(route_prefix):]
     b.require(body.startswith(PREFIX), "Unreviewed Windows setup")
     lines = body[len(PREFIX):].splitlines()
     b.require(lines and len(lines) % 2 == 0, "Unexpected Windows step format")
@@ -145,6 +153,15 @@ def validate(revision, commands, digest, n, reports):
                 summed_command_phase_seconds=sum(elapsed))
 
 
+def verify_direct_serial(revision, commands, digest, route, serial, parallel):
+    # The canonical original steps run directly in the Windows job. Its success
+    # proves all commands exited successfully; this gate does not claim parsed identities.
+    b.require(route_size(route, serial, parallel) == 1, "Expected direct serial")
+    return dict(revision=revision, workflow_sha256=digest, n=1,
+                commands=len(commands), expected_test_count=sum(c for _, c in commands),
+                result="original-direct-serial-job-success")
+
+
 def load_reports(directory, n):
     expected = {f"sentinel-route-{n}-{i}/report.json": i for i in range(n)}
     files = {p.relative_to(directory).as_posix(): p for p in directory.rglob("*")
@@ -167,10 +184,17 @@ def main():
     gate.add_argument("--serial-result", required=True)
     gate.add_argument("--parallel-result", required=True)
     gate.add_argument("--reports-dir", type=Path, required=True)
+    direct = sub.add_parser("verify-direct-serial")
+    direct.add_argument("--route", required=True)
+    direct.add_argument("--serial-result", required=True)
+    direct.add_argument("--parallel-result", required=True)
     args = parser.parse_args()
     commands, digest = source(args.revision)
     if args.action == "run":
         result = run(args.revision, commands, digest, args.shards, args.index)
+    elif args.action == "verify-direct-serial":
+        result = verify_direct_serial(args.revision, commands, digest, args.route,
+                                      args.serial_result, args.parallel_result)
     else:
         n = route_size(args.route, args.serial_result, args.parallel_result)
         result = validate(args.revision, commands, digest, n, load_reports(args.reports_dir, n))

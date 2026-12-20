@@ -90,6 +90,26 @@ class RouteTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     r.validate(REV, commands, DIGEST, 2, rr)
 
+    def test_direct_serial_gate_and_current_canonical_commands(self):
+        raw = raw_workflow()
+        commands = r.plan(raw)
+        self.assertGreaterEqual(len(commands), 38)
+        self.assertGreaterEqual(sum(c for _, c in commands), 708)
+        summary = r.verify_direct_serial(REV, commands, DIGEST, "serial", "success", "skipped")
+        self.assertEqual(summary["expected_test_count"], sum(c for _, c in commands))
+        self.assertNotIn("reported_passes", summary)
+        self.assertNotIn("identities", summary)
+        for args in (("parallel", "skipped", "success"), ("serial", "success", "success"),
+                     ("serial", "failure", "skipped"), ("serial", "success", "cancelled")):
+            with self.assertRaises(ValueError):
+                r.verify_direct_serial(REV, commands, DIGEST, *args)
+        if b"  laser-windows-serial:\n" in raw:
+            for bad in (raw.replace(b"    if: needs.windows-route-plan.outputs.route == 'serial'",
+                                    b"    if: always()"),
+                        raw.replace(b"  laser-windows-synthetic:\n", b"  renamed-gate:\n")):
+                with self.assertRaises(ValueError):
+                    r.plan(bad)
+
     def test_artifacts_exclusive(self):
         commands = r.plan(raw_workflow())
         with tempfile.TemporaryDirectory() as tmp:
