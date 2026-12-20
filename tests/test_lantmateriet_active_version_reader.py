@@ -75,12 +75,13 @@ class ReaderTests(unittest.TestCase):
 
     def test_pointer_mutation_legacy_duplicate_and_extra_fields_denied_even_with_rehash(self):
         original = self.s.store[POINTER].raw
-        for raw in (original[:-1]+b',"custody_schema_version":1}',
+        for case, raw in zip(('duplicate_custody_schema_version', 'latest_package_version', 'extra_field', 'missing_package_version', 'trailing_whitespace'),
+                    (original[:-1]+b',"custody_schema_version":1}',
                     _canonical(dict(_json(original), package_version_id="latest")),
                     _canonical(dict(_json(original), extra=True)),
                     _canonical({k:v for k,v in _json(original).items() if k != "package_version_id"}),
-                    original+b" "):
-            with self.subTest(raw=raw):
+                    original+b" "), strict=True):
+            with self.subTest(case=case):
                 snap = self.s.put(POINTER,raw)
                 self.deny(dataclasses.replace(self.pin,pointer_sha256=_hash(raw),pointer_etag=snap.etag))
         self.assertEqual(self.s.reads,[])

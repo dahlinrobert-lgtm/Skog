@@ -118,12 +118,13 @@ class SignedActivationTests(unittest.TestCase):
     def test_signature_covers_every_pin_nonce_and_expiry(self):
         sig = key().sign(request_bytes(self.store,self.r))
         other = prepare(self.store,"v2")
-        for changed in (dataclasses.replace(self.r,nonce="2"*32),
+        for case, changed in zip(('changed_nonce', 'changed_expiry', 'changed_custody', 'changed_manifest_version'),
+                    (dataclasses.replace(self.r,nonce="2"*32),
                         dataclasses.replace(self.r,expires_at=NOW+61),
                         dataclasses.replace(self.r,custody=other),
                         dataclasses.replace(self.r,custody=dataclasses.replace(self.a,
-                            manifest=dataclasses.replace(self.a.manifest,version_id="2026-12-19T12:00:00.9999999Z")))):
-            with self.subTest(changed=changed):
+                            manifest=dataclasses.replace(self.a.manifest,version_id="2026-12-19T12:00:00.9999999Z")))), strict=True):
+            with self.subTest(case=case):
                 with self.assertRaises(ApprovalDenied):
                     invoke(self.store,changed,self.path,signature=sig)
         self.assertEqual(self.rows(),[])
@@ -171,8 +172,9 @@ class SignedActivationTests(unittest.TestCase):
 
     def test_actual_process_death_before_and_after_cas_persists_hold(self):
         ctx = multiprocessing.get_context("spawn")
-        for fn,exitcode in ((crash_before_cas,78),(crash_after_cas,79)):
-            with self.subTest(fn=fn):
+        for case, (fn,exitcode) in zip(('before_cas', 'after_cas'),
+                    ((crash_before_cas,78),(crash_after_cas,79)), strict=True):
+            with self.subTest(case=case):
                 path = Path(self.temp.name)/f"crash-{exitcode}.sqlite"
                 marker = Path(self.temp.name)/f"marker-{exitcode}"
                 provision(path,ledger_id=ID,trusted_key=pub())

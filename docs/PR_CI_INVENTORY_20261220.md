@@ -1,0 +1,199 @@
+# PR CI inventory — 2026-12-20
+
+## Scope and method
+
+GitHub Actions read-only census, event=pull_request, seven **complete UTC
+calendar days 2026-12-13 through 2026-12-19**. Query each day separately,
+page size 100, all pages (22 total); daily counts 169/209/203/158/221/303/407.
+All 1670 unique run IDs matched returned totals. 695 distinct head SHAs,
+61 distinct workflow paths observed; main 5a96dbc21a2d94b76cb110fdbbbd8ec4b2750e99
+has 284 YAML workflow files (not all run on PR). This is a census of
+run records, not unique PRs, jobs, attempts, or all scheduled flows.
+Conclusions: 1582 success, 44 failure, 42 action_required, 2 cancelled.
+A repeated attempt is one run record; earlier attempts are not included.
+For successful/failed completed records, elapsed proxy = updated_at minus
+run_started_at; median and nearest-rank p90 seconds; summed elapsed proxy
+minutes across records, not actual runner/billed minutes or PR critical
+path. Exclude action_required/cancelled from duration summaries. Workflow
+versions and scope changed over the week; do not compare this historical
+mix directly with the new permanent Snapshot latency. Date interval is UTC.
+No CI config changes outside temporary Snapshot rehearsal in this PR.
+
+## Prioritized opportunities
+
+1. **Customer UI** (614 runs, 36.8% of records, median 46s, p90 63s).
+   Current [main UI job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50626395846/job/156215182638)
+   log span 45.694s; checkout command to next step 28.242s (~62%),
+   national archive test step 11.510s (55 tests, 11.389s unittest).
+   All Node tests 197 passes, Python 376 tests reported by commands.
+   Current YAML uses full checkout with HTTP/1.1 fix, Node 22, many security
+   and offline test commands. Both PR and push include docs/AI_HANDOVER.md
+   and docs/PROJECT_BACKLOG.md among other paths. First candidate: read-only
+   dependency census including dynamic fixtures, SQLite, archive tests,
+   browser policies, repo-root accesses, git and symlinks. Then separate
+   isolated full/sparse checkout comparison on identical merge revision,
+   same commands and runtime, exact test identities/outcomes, missing-file
+   negative controls. Preserve TLS/HTTP transport remedy, all tests and
+   triggers until verified. Do not remove handover/backlog triggers on
+   assumption; establish why they exist and whether necessary.
+2. **Private property synthetic transport** (112, median 45s). Current
+   broad scripts/private_property*.py and tests/test_private_property*.py
+   path filters, two precise unittest commands; examine checkout and complete
+   transitive dependencies before any trigger adjustment. Security boundary
+   tests must remain.
+3. **Sentinel reference** (72, median 51s) and **GeoPackage** (50, median
+   72.5s, p90 107s). Inspect per-step runtime, full discovery and dependency
+   requirements. GeoPackage may have a larger per-run latency opportunity.
+4. **Authenticated pin** (49, median 64s) and **rewetting publication**
+   (44, median 61.5s): signed/locked wheel and crash preflights, offline
+   contracts; never loosen security/approval or pinned hash checks.
+5. **Source probe** (47, median 47s): current YAML shares exact
+   `node --test skogskoll/tests/*.test.mjs` command with UI but Node 20
+   (UI Node 22), plus SQL/syntax/radius tests. Live network checks scheduled
+   or manual only. All 47 source-probe head SHAs also had UI in this period;
+   336 head SHAs had UI+Snapshot. Overlap is not proof of redundant coverage;
+   no consolidation before runtime, PR trigger and production/schedule
+   contracts independently verified.
+6. **Project manager** (34, median 47s) and the remaining observed workflows:
+   review after the higher-frequency/longer-duration candidates. Dedicated
+   one-shot/manual/production jobs explicitly out of scope for PR speedups.
+
+## Complete observed workflow ranking
+
+Sort by run count, ties by retrieval order. Elapsed proxy columns are
+seconds (median/p90) and summed minutes (not runner charges).
+ 
+| Workflow file | Runs | Timed | Median s | P90 s | Sum min | Conclusions |
+|---|---:|---:|---:|---:|---:|---|
+| `skogskoll-customer-ui-tests.yml` | 614 | 614 | 46 | 63 | 509.4 | success:612, failure:2 |
+| `snapshot-store-tests.yml` | 388 | 387 | 102 | 175 | 722.3 | success:372, failure:15, cancelled:1 |
+| `private-property-synthetic-transport.yml` | 112 | 112 | 45 | 55 | 85.6 | success:112 |
+| `sentinel-reference-eligibility.yml` | 72 | 72 | 51 | 76 | 61.8 | success:69, failure:3 |
+| `lantmateriet-gpkg-tests.yml` | 50 | 50 | 72.5 | 107 | 63.0 | success:49, failure:1 |
+| `private-property-authenticated-pin.yml` | 49 | 48 | 64 | 74 | 49.9 | success:44, failure:4, cancelled:1 |
+| `skogskoll-source-probe.yml` | 47 | 47 | 47 | 61 | 38.9 | success:45, failure:2 |
+| `rewetting-publication-contract.yml` | 44 | 44 | 61.5 | 82 | 47.0 | success:44 |
+| `project-manager.yml` | 34 | 34 | 47 | 60 | 28.4 | success:34 |
+| `lantmateriet-rike-offline-zip-qa.yml` | 19 | 19 | 44 | 53 | 14.1 | success:19 |
+| `website-javascript-syntax.yml` | 19 | 19 | 40 | 57 | 13.7 | success:18, failure:1 |
+| `topografi50-pilot-fixture-ci.yml` | 18 | 18 | 52.5 | 77 | 17.5 | success:16, failure:2 |
+| `lantmateriet-rike-census-ci.yml` | 18 | 18 | 41 | 59 | 13.7 | success:16, failure:2 |
+| `harvest-frozen-manifest-replay.yml` | 16 | 16 | 39 | 45 | 10.7 | success:16 |
+| `lantmateriet-rike-topology-ci.yml` | 14 | 14 | 46.5 | 56 | 11.2 | success:11, failure:3 |
+| `lansstyrelsen-burn-event-timeline.yml` | 13 | 0 | — | — | 0.0 | action_required:13 |
+| `private-property-identity-contract.yml` | 13 | 13 | 38 | 42 | 8.3 | success:12, failure:1 |
+| `diary-history-audit.yml` | 12 | 0 | — | — | 0.0 | action_required:12 |
+| `lantmateriet-rike-coverage-ci.yml` | 11 | 11 | 50 | 58 | 9.0 | success:9, failure:2 |
+| `private-property-isolated-generation-ci.yml` | 9 | 9 | 57 | 66 | 8.5 | success:6, failure:3 |
+| `private-property-streaming-benchmark.yml` | 9 | 9 | 64 | 106 | 10.4 | success:9 |
+| `private-property-serving-perf.yml` | 6 | 6 | 50 | 97 | 6.0 | success:6 |
+| `lansstyrelsen-diary-geocoding-integration.yml` | 6 | 0 | — | — | 0.0 | action_required:6 |
+| `lansstyrelsen-diary-geocoding-pilot.yml` | 6 | 0 | — | — | 0.0 | action_required:6 |
+| `skogskoll-db-test.yml` | 6 | 6 | 68 | 73 | 6.4 | success:6 |
+| `private-property-streaming.yml` | 6 | 6 | 42.5 | 84 | 4.8 | success:6 |
+| `satmosaik-offline-qa.yml` | 5 | 5 | 44 | 51 | 3.8 | success:5 |
+| `inventory-samrad-archives.yml` | 5 | 0 | — | — | 0.0 | action_required:5 |
+| `private-property-perf-probe.yml` | 3 | 3 | 39 | 44 | 1.9 | success:3 |
+| `orthophoto-stac-capability-fixture.yml` | 3 | 3 | 62 | 76 | 3.1 | success:3 |
+| `harvest-derived-geometry-proof.yml` | 3 | 3 | 38 | 40 | 1.9 | success:3 |
+| `private-property-reusable-snapshot.yml` | 3 | 3 | 51 | 55 | 2.4 | success:3 |
+| `private-property-sqlite-selective.yml` | 3 | 3 | 42 | 43 | 2.0 | success:1, failure:2 |
+| `private-property-pilot-windows-inventory-ci.yml` | 2 | 2 | 57 | 63 | 1.9 | success:2 |
+| `private-property-versioned-index.yml` | 2 | 2 | 35.5 | 36 | 1.2 | success:1, failure:1 |
+| `private-property-independent-load.yml` | 2 | 2 | 122.5 | 126 | 4.1 | success:2 |
+| `topografi50-conda-candidate-review.yml` | 2 | 2 | 38.5 | 42 | 1.3 | success:2 |
+| `topografi50-conda-metadata-plan.yml` | 2 | 2 | 45 | 50 | 1.5 | success:2 |
+| `private-property-azure-inventory-ci.yml` | 2 | 2 | 42.5 | 43 | 1.4 | success:2 |
+| `private-property-scaled-perf.yml` | 1 | 1 | 46 | 46 | 0.8 | success:1 |
+| `private-property-crypto-wheel-inventory.yml` | 1 | 1 | 13 | 13 | 0.2 | success:1 |
+| `private-property-offline-api.yml` | 1 | 1 | 36 | 36 | 0.6 | success:1 |
+| `private-property-reference-catalog.yml` | 1 | 1 | 33 | 33 | 0.6 | success:1 |
+| `private-property-release-scope.yml` | 1 | 1 | 35 | 35 | 0.6 | success:1 |
+| `private-property-index-parity.yml` | 1 | 1 | 39 | 39 | 0.7 | success:1 |
+| `private-property-search-index.yml` | 1 | 1 | 41 | 41 | 0.7 | success:1 |
+| `harvest-crs-sqlite-rollback.yml` | 1 | 1 | 36 | 36 | 0.6 | success:1 |
+| `harvest-crs-sqlite-replay.yml` | 1 | 1 | 36 | 36 | 0.6 | success:1 |
+| `harvest-crs-offline-decision-ledger.yml` | 1 | 1 | 32 | 32 | 0.5 | success:1 |
+| `harvest-crs-offline-budget.yml` | 1 | 1 | 35 | 35 | 0.6 | success:1 |
+| `harvest-crs-paired-observation.yml` | 1 | 1 | 34 | 34 | 0.6 | success:1 |
+| `harvest-crs-polygon-holes.yml` | 1 | 1 | 34 | 34 | 0.6 | success:1 |
+| `harvest-crs-ring-equivalence.yml` | 1 | 1 | 34 | 34 | 0.6 | success:1 |
+| `harvest-crs-paired-geometry.yml` | 1 | 1 | 33 | 33 | 0.6 | success:1 |
+| `harvest-crs-response-evidence.yml` | 1 | 1 | 33 | 33 | 0.6 | success:1 |
+| `harvest-baseline-schema.yml` | 1 | 1 | 38 | 38 | 0.6 | success:1 |
+| `harvest-baseline-metadata.yml` | 1 | 1 | 34 | 34 | 0.6 | success:1 |
+| `harvest-archive-origin.yml` | 1 | 1 | 32 | 32 | 0.5 | success:1 |
+| `harvest-derived-test-envelope.yml` | 1 | 1 | 37 | 37 | 0.6 | success:1 |
+| `private-property-reusable-load.yml` | 1 | 1 | 178 | 178 | 3.0 | success:1 |
+| `private-property-reusable-benchmark.yml` | 1 | 1 | 114 | 114 | 1.9 | success:1 |
+
+## Next gate
+
+Scope one candidate at a time: UI dependency census and controlled
+checkout experiment first. No skip/path-filter removal on speculation.
+Preserve existing named status checks and branch rules; demonstrate
+exact same test selection/identity/outcome, failure sensitivity,
+fixture closure and measured latency before any permanent modification.
+If branch protection is to be strengthened, separately design check
+routing for path-filtered workflows and obtain owner approval. Do not
+change settings as part of this inventory.
+
+## Progress update after #1959 (2026-12-20)
+
+Snapshot parallel gate and Customer UI sparse checkout now hosted verified
+on main. UI five paired trials mean checkout 29.233 → 3.792s (-87.0%);
+ordinary PR/main reported test identities and outcomes match benchmark
+exactly (24 commands, 573 reported occurrences each). See
+[Customer UI evidence](CUSTOMER_UI_CHECKOUT_BENCHMARK_20261220.md).
+Temporary UI benchmark retirement candidate removes only its automatic PR
+trigger; manual dispatch and all comparison jobs retained. Original seven-day
+census above is historical, not recalculated.
+
+Next priority remains Private property synthetic transport. Current
+workflow full checkout, Python 3.12, same two explicit unittest discovery
+patterns and original triggers. [Sample successful job](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50618970169/job/156192032867)
+log span 29.446s, checkout-to-setup 27.303s (~92.7%), 18+35 reported
+unittest passes (0.266s combined unittest elapsed). Initial direct test
+and transitive import review started; complete dependency/fixture closure
+and controlled same-revision full/sparse parity proof required first.
+No property code, workflow or path trigger changed in UI retirement.
+
+## CI-PROPERTY-001: qualification candidate after #1960
+
+UI retirement PR and main ordinary UI success; no automatic experimental runs, manual dispatch retained. Private property synthetic transport dependency review and local 53 reported outcome parity complete; two full/sparse paired hosted trials staged separately, ordinary workflow unchanged. See [property checkout evidence](PRIVATE_PROPERTY_CHECKOUT_BENCHMARK_20261220.md). Await hosted parity and timing before permanent decision.
+
+## CI-PROPERTY-001: hosted benchmark success after #1961
+
+Two pairs with exact 53 reported pass identities and negative controls; 5 artifact ZIPs verified and summary replayed. Mean checkout 33.324→3.765s (-88.7%), mean job log span 38.164→9.242s (-75.8%, no queue). Stage separate permanent sparse candidate with explicit full rollback, unchanged original two test steps, check name, original paths/manual dispatch, guard dependencies only. Await hosted candidate verification; next ranked Sentinel reference and GeoPackage remain unchanged.
+
+## CI-PROPERTY-001: permanent verification after #1962
+
+Ordinary PR and owner-triggered main #120 green, exact 53 reported outcomes
+match hosted qualification. Four paired checkout measurements across two
+revisions: 30.076→3.711s mean (-87.7%); ordinary main run 20s overall,
+6.170s log span. Retirement candidate removes only automatic experimental
+PR trigger; manual benchmark and ordinary full rollback remain. See
+[property evidence](PRIVATE_PROPERTY_CHECKOUT_BENCHMARK_20261220.md).
+
+## Next candidate: Sentinel reference eligibility (read-only profiling)
+
+Current main workflow already checks out scripts and tests sparsely on both
+Ubuntu and Windows; do not broaden or reduce checkout without separate proof.
+[Sample run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50630098613)
+Linux job 156226709095 log span 62.822s, 1013 tests in 58.704s; Windows job
+156226709315 log span 161.021s, 36 separate Python -I -S -B discovery
+commands, 667 reported tests, aggregate unittest elapsed 124.442s, checkout
+8.638s. Largest supervised FTPS loopback command 59.059s, next composed
+command 16.924s. A newer active-PR revision [run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50634486897)
+Linux 1030 tests, log span 65.567s; Windows 37 commands/684 reported tests,
+157.040s log span, supervised loopback 58.823s. Different scope/revision,
+not a paired performance comparison. Concurrent satellite work changes this
+suite; avoid touching ordinary workflow until coordinated and current
+revision reread. Next qualify isolated Windows serial versus 2/4 balanced
+whole-command shards at identical revision/runtime, each original command
+retaining its own Python process and flags, exact discovered reported
+identities/counts/outcomes and fail-closed completeness gate. Compare
+critical path and summed runner elapsed separately; no test skipping,
+process combining, timeout relaxation or quality change. Treat timing as
+advisory; cross-command interaction and negative controls must be tested.
+No Sentinel implementation or optimization claimed here.

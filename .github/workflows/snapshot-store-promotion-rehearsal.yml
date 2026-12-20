@@ -1,0 +1,102 @@
+name: Snapshot storage promotion rehearsal (experimental)
+on:
+  # Retired as an automatic PR rehearsal after permanent gate verification.
+  # Retain explicit manual diagnostic runs only.
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Explicit rehearsal route; serial never clears a failed parallel run"
+        required: true
+        default: serial
+        type: choice
+        options:
+          - serial
+          - parallel
+permissions:
+  contents: read
+jobs:
+  serial:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'serial'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install same dependencies as Snapshot storage tests
+        run: python -m pip install -r .github/ci/snapshot-requirements.txt
+      - name: Run unmodified full serial unittest discovery
+        run: python -m unittest discover -s tests -v
+
+  workers:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'parallel')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install same dependencies as Snapshot storage tests
+        run: python -m pip install -r .github/ci/snapshot-requirements.txt
+      - name: Run assigned whole-module shard
+        env:
+          SHARD_INDEX: ${{ matrix.index }}
+        run: python -m scripts.ci_snapshot_benchmark run --count 4 --index "$SHARD_INDEX" --revision "$GITHUB_SHA" --profile .github/ci/snapshot-timing-profile.json --output "$RUNNER_TEMP/shard.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-promotion-worker-${{ matrix.index }}
+          path: ${{ runner.temp }}/shard.json
+          if-no-files-found: error
+          retention-days: 7
+
+  promotion-rehearsal-gate:
+    needs: [serial, workers]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CANDIDATE_MODE: ${{ github.event_name == 'pull_request' && 'parallel' || inputs.mode }}
+      SERIAL_RESULT: ${{ needs.serial.result }}
+      WORKERS_RESULT: ${{ needs.workers.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/ci_snapshot_candidate_mode.py
+            /scripts/ci_snapshot_benchmark.py
+            /.github/ci/snapshot-timing-profile.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Require only the chosen route to succeed
+        run: python -I scripts/ci_snapshot_candidate_mode.py --mode "$CANDIDATE_MODE" --serial-result "$SERIAL_RESULT" --workers-result "$WORKERS_RESULT"
+      - uses: actions/download-artifact@v4
+        if: success() && env.CANDIDATE_MODE == 'parallel'
+        with:
+          pattern: snapshot-promotion-worker-*
+          path: ${{ runner.temp }}/promotion-reports
+      - name: Verify the complete four-worker cohort
+        if: success() && env.CANDIDATE_MODE == 'parallel'
+        run: |
+          python -I scripts/ci_snapshot_benchmark.py qualify \
+            --profile .github/ci/snapshot-timing-profile.json --revision "$GITHUB_SHA" --count 4 \
+            --reports "$RUNNER_TEMP"/promotion-reports/snapshot-promotion-worker-*/shard.json \
+            --output "$RUNNER_TEMP/promotion-qualification.json"
+      - uses: actions/upload-artifact@v4
+        if: success() && env.CANDIDATE_MODE == 'parallel'
+        with:
+          name: snapshot-promotion-qualification
+          path: ${{ runner.temp }}/promotion-qualification.json
+          if-no-files-found: error
+          retention-days: 7

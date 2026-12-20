@@ -30,19 +30,32 @@ def _peer(stream):
     return address, value[1]
 
 
-def _context():
-    # Reject environment trust/log overrides before accessing the trust store.
+def _validate_context(ctx):
+    if (ctx.verify_mode != ssl.CERT_REQUIRED or ctx.check_hostname is not True
+            or ctx.hostname_checks_common_name is not False
+            or ctx.keylog_filename is not None
+            or ctx.minimum_version != ssl.TLSVersion.TLSv1_2
+            or ctx.maximum_version != ssl.TLSVersion.TLSv1_3):
+        raise Stop("tls_context")
+
+
+def _client_context():
+    """Unpopulated native client policy; no trust roots loaded here."""
     if any(os.environ.get(key) for key in ("SSL_CERT_FILE", "SSL_CERT_DIR", "SSLKEYLOGFILE")):
         raise Stop("tls_environment")
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.maximum_version = ssl.TLSVersion.TLSv1_3
     ctx.hostname_checks_common_name = False
+    _validate_context(ctx)
+    return ctx
+
+
+def _context():
+    # Production candidate still loads system trust only when explicitly used.
+    ctx = _client_context()
     ctx.load_default_certs(ssl.Purpose.SERVER_AUTH)
-    if (ctx.verify_mode != ssl.CERT_REQUIRED or ctx.check_hostname is not True
-            or ctx.hostname_checks_common_name is not False
-            or ctx.keylog_filename is not None):
-        raise Stop("tls_context")
+    _validate_context(ctx)
     return ctx
 
 
