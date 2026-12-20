@@ -1,3 +1,7 @@
+## 2026-12-20 – Fastighetsrotation: separat retained provider high-water (syntetisk fixture)
+
+Ny explicit lokal SQLite provider/witness-pair (max 256 signerade provider events/2048 B frame, exakt digestprefix i separat HeadAnchor), DELETE/FULL och witness-ahead commit. 438/438 lokalt (26 nya); inget permanent lagringsingrepp, Azure, credentials, data, schedule eller delete. Enskild restore/fork nekas; coordinated rollback båda lokala stores utanför modellen, test utan dispatch. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
+
 ## 2026-12-20 – Fastighetsrotation: bevittnad generation/key direct-child deadline (syntetisk fixture)
 
 Återanvänder separat lokal SQLite provider, supervisorjournal max två signerade records (8192 B) och separat retained HeadAnchor, bounded shared result/cleanup/observation max 2048 B vardera. 412/412 lokalt (17 nya). Ingen permanent lagring, Azure, data, credentials, schedule eller delete. Direktbarn bekräftat i lokala testfall, ej remote quiescence eller fysisk rollback-proof lagring. Se [rotationsplan](PROPERTY_AZURE_ROTATION_HARVEST_INTEGRATION_20261219.md).
