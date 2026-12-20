@@ -18,3 +18,7 @@ Output `inventory-handoff-candidate-1` är en härledd läsvy, inte en ny invent
 2. Ägaren väljer privat, redan godkänd transport/åtkomst och explicit retention/scope. Ingen publicering i GitHub, ingen generell ny åtkomst.
 3. Verifiera genom ny behörig utvecklingschatt att en faktisk, färsk sanerad statusrapport kan läsas och korrekt tolkas, efter separat beslut om lokal opt-in/integration. Oklart = unknown.
 4. Separat beslut om faktisk Boden P0a (planerade) respektive P0b (utförda), med alla existerande custody-, rättighets-, F03- och resursgrindar. Azure rotation HOLD.
+
+## CI-korrigering #2053
+
+Första Windows-körningen 50694976773: ordinarie regression, nio Python-testmetoder, 11 parserfall, 3 native observationer och 13 adapterfall godkända; positiv cross-runtime replay stannade i sammanslagen schema-/timestamp-/count-assertion. Exakt delorsak ej visad i loggen. Kandidatkorrigering: explicit UTF-8 native stdin, separat kontroll av ready-reason/count/färskhetsgräns, exakt timestamp-token i Python-utdata före eventuell PowerShell date-coercion; fasta diagnostiska stopporsaker utan rå payload. Ny CLI-subprocessregression för CRLF, native-lika metadata, exakt sjunde decimal, stale och legacy. Konsumentens allowlist, tidsgräns, schema och behörighetsflaggor oförändrade. Hosted Windows omtest krävs.
