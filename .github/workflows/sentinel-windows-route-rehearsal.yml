@@ -1,10 +1,5 @@
 name: Sentinel Windows route rehearsal (experimental)
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/sentinel-windows-route-rehearsal.yml'
-      - 'scripts/ci_sentinel_windows_route.py'
-      - 'tests/test_ci_sentinel_windows_route.py'
   workflow_dispatch:
     inputs:
       route:

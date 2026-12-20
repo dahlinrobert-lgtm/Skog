@@ -218,3 +218,8 @@ PR parallel + owner main serial/parallel success; 3 PR + 5 manual artifact ZIP S
 ## CI-SENTINEL-001: #1973 main ordinary routes — same-revision hold
 
 #88 parallel and #89 direct serial both success; all four ZIP SHA/CRC verified, route replay and 708 ordered actual log identities equal. **Different revisions** including modified FTPS supervised loopback test body; no valid same-revision timing/parity promotion claim. Hold automatic experiment retirement until owner dispatches both on one SHA. [Evidence and GeoPackage static audit](SENTINEL_WINDOWS_ROUTE_VERIFIED_20261220.md). GeoPackage scope increased to 75 explicit + 2 topology modules; three confirmed data/schema fixtures outside scripts/tests. Benchmark conservatively without changing ordinary workflow after Sentinel; follow with PR conflict root-cause analysis as requested.
+
+
+## CI-SENTINEL-001: #91/#92 same-revision ordinary qualification
+
+Identical revision, 38 commands/708 exact reported ordered passes, Linux 1054 each, mutually exclusive routes, four ZIP SHA/CRC and independent replay verified. Same-revision Windows route plan-to-gate log span 245.779→152.106s (-38.1%), max Windows job span 227.128→132.037s (-41.9%), summed Windows spans 227.128→230.511s (+1.5%). Retirement candidate removes only automatic PR triggers of two experiments; manual dispatch and ordinary serial fallback retained. [Evidence](SENTINEL_WINDOWS_ROUTE_VERIFIED_20261220.md). After retirement merge verification, GeoPackage full/sparse benchmark on updated scope, then owner-requested PR conflict analysis.
