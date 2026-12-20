@@ -157,3 +157,7 @@ unittest passes (0.266s combined unittest elapsed). Initial direct test
 and transitive import review started; complete dependency/fixture closure
 and controlled same-revision full/sparse parity proof required first.
 No property code, workflow or path trigger changed in UI retirement.
+
+## CI-PROPERTY-001: qualification candidate after #1960
+
+UI retirement PR and main ordinary UI success; no automatic experimental runs, manual dispatch retained. Private property synthetic transport dependency review and local 53 reported outcome parity complete; two full/sparse paired hosted trials staged separately, ordinary workflow unchanged. See [property checkout evidence](PRIVATE_PROPERTY_CHECKOUT_BENCHMARK_20261220.md). Await hosted parity and timing before permanent decision.

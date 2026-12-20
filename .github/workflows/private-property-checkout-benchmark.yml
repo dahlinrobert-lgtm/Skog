@@ -1,0 +1,88 @@
+name: Private property checkout benchmark (experimental)
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/private-property-checkout-benchmark.yml"
+      - "scripts/ci_property_checkout.py"
+      - "tests/test_ci_property_checkout.py"
+      - "scripts/ci_customer_ui_checkout.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checkout-cohort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [full, sparse]
+        trial: [1, 2]
+    steps:
+      - name: Record checkout start
+        run: date +%s%N >> "$RUNNER_TEMP/checkout-start"
+      - uses: actions/checkout@v4
+        if: matrix.mode == 'full'
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.mode == 'sparse'
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
+      - name: Measure checkout interval
+        run: |
+          python3 -c 'import pathlib,sys,time; start=int(pathlib.Path(sys.argv[1]).read_text()); seconds=(time.time_ns()-start)/1e9; print("checkout_seconds", seconds); print(f"PROPERTY_CHECKOUT_SECONDS={seconds}", file=open(sys.argv[2],"a"))' "$RUNNER_TEMP/checkout-start" "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run both original commands and reversible negative control
+        env:
+          MODE: ${{ matrix.mode }}
+          TRIAL: ${{ matrix.trial }}
+        run: python -m scripts.ci_property_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/report.json" run --mode "$MODE" --trial "$TRIAL" --checkout-seconds "$PROPERTY_CHECKOUT_SECONDS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: property-checkout-${{ matrix.mode }}-${{ matrix.trial }}
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  compare:
+    needs: checkout-cohort
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all four checkout cohorts to succeed
+        env:
+          COHORT_RESULT: ${{ needs.checkout-cohort.result }}
+        run: test "$COHORT_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci_property_checkout.py
+            /scripts/ci_customer_ui_checkout.py
+            /.github/workflows/private-property-synthetic-transport.yml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: property-checkout-*
+          path: ${{ runner.temp }}/reports
+      - name: Compare both pairs and exact cross-trial reported outcomes
+        run: |
+          python -m scripts.ci_property_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/summary.json" compare \
+            --reports-dir "$RUNNER_TEMP/reports"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: property-checkout-summary
+          path: ${{ runner.temp }}/summary.json
+          if-no-files-found: error
+          retention-days: 7
