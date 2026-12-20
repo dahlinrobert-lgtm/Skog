@@ -1,4 +1,5 @@
 """Synthetic role-separated receipt/decision, no live identity provider."""
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -52,6 +53,9 @@ class OwnerTests(unittest.TestCase):
         self.assertTrue(r["synthetic_identity_receipt_verified"])
         self.assertTrue(r["synthetic_owner_disposition_verified"])
         self.assertTrue(r["reviewed_fixture_source_bytes_matched"])
+        self.assertTrue(r["local_fixture_challenge_consumed"])
+        self.assertEqual({p.name for p in self.root.iterdir()},
+                         {self.s.nonce+".hold", self.e.challenge+".challenge-hold"})
         self.assertEqual(r["actual_azure_attempts"],0)
         self.assertEqual(r["decision"],"HOLD")
         for k in ("actual_owner_identity_verified","owner_authorized","code_attested",
@@ -154,6 +158,75 @@ class OwnerTests(unittest.TestCase):
         self.assertEqual(r["observed_requests"],0)
         with self.assertRaises(Rejected):
             self.run_fixture()
+
+
+    def test_consumed_challenge_rejects_fresh_signed_scope_nonce(self):
+        replies=self.replies.copy()
+        replies[0]=TLSReply(replace(replies[0].wire,response=b"HTTP/1.1 403 Forbidden\r\n\r\n"))
+        self.run_fixture(replies=replies)
+        s=replace(self.s,nonce="d"*32)
+        d=tls_sign(s)
+        with patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaises(Rejected):
+                self.run_fixture(s=s,d=d,p=proof(s,d,self.e))
+            dispatch.assert_not_called()
+        self.assertFalse((self.root/(s.nonce+".hold")).exists())
+
+    def test_partial_or_symlink_challenge_marker_blocks_without_dispatch(self):
+        marker=self.root/(self.e.challenge+".challenge-hold")
+        marker.write_bytes(b"")
+        with patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaises(Rejected):
+                self.run_fixture()
+            self.assertEqual(marker.read_bytes(),b"")
+            marker.unlink()  # Fixture setup only; never repaired by application.
+            target=self.root/"untouched"
+            target.write_bytes(b"sentinel")
+            marker.symlink_to(target)
+            with self.assertRaises(Rejected):
+                self.run_fixture()
+            self.assertEqual(target.read_bytes(),b"sentinel")
+            dispatch.assert_not_called()
+
+    def test_fsync_failure_leaves_challenge_consumed_without_dispatch(self):
+        with patch("scripts.lantmateriet_azure_anchor_census_execution.os.fsync",
+                   side_effect=OSError("simulated failure")), patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaises(Rejected):
+                self.run_fixture()
+            dispatch.assert_not_called()
+        self.assertTrue((self.root/(self.e.challenge+".challenge-hold")).exists())
+        with self.assertRaises(Rejected):
+            self.run_fixture()
+
+    def test_failure_after_challenge_reservation_is_not_retried(self):
+        with patch.object(owner,"execute_tls_fixture",side_effect=RuntimeError("simulated crash")):
+            with self.assertRaises(RuntimeError):
+                self.run_fixture()
+        self.assertTrue((self.root/(self.e.challenge+".challenge-hold")).exists())
+        self.assertFalse((self.root/(self.s.nonce+".hold")).exists())
+        with patch.object(owner,"execute_tls_fixture") as dispatch:
+            with self.assertRaises(Rejected):
+                self.run_fixture()
+            dispatch.assert_not_called()
+
+    def test_concurrent_distinct_nonce_challenge_has_one_dispatch_candidate(self):
+        # Actual create-only contention; mocked terminal avoids two TLS runs.
+        s=replace(self.s,nonce="d"*32)
+        d=tls_sign(s)
+        p=proof(s,d,self.e)
+        def attempt(args):
+            ss,dd,pp=args
+            try:
+                self.run_fixture(s=ss,d=dd,p=pp)
+                return True
+            except Rejected:
+                return False
+        with patch.object(owner,"execute_tls_fixture",return_value={"decision":"HOLD"}) as dispatch:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results=list(pool.map(attempt,[(self.s,self.d,self.p),(s,d,p)]))
+            self.assertEqual(sorted(results),[False,True])
+            dispatch.assert_called_once()
+        self.assertEqual(len(list(self.root.iterdir())),1)
 
 
 if __name__=="__main__":

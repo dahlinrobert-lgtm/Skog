@@ -76,9 +76,14 @@ def _verify(scope, disposition, expected_revision):
         raise Rejected("fixture disposition outside window")
 
 
-def _reserve(root, scope):
-    # Trusted, pre-existing local directory; no auto-provision/repair. Scope
-    # nonce is reserved across plan/revision changes within this directory.
+def _reserve_marker(root, name, raw):
+    # Shared create-only primitive; only fixed hex names in two disjoint
+    # fixture namespaces. No recovery, deletion or alternative path.
+    if (type(name) is not str
+            or re.fullmatch(r"[a-f0-9]{32}\.(?:hold|challenge-hold)", name) is None
+            or type(raw) is not bytes
+            or re.fullmatch(rb"[a-f0-9]{64}", raw) is None):
+        raise Rejected("invalid reservation marker")
     try:
         path = Path(root)
         if not path.is_absolute() or path.resolve(strict=True) != path:
@@ -87,11 +92,10 @@ def _reserve(root, scope):
         try:
             if not os.path.samestat(os.fstat(fd), path.stat()):
                 raise OSError()
-            marker = os.open(scope.nonce + ".hold",
+            marker = os.open(name,
                              os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW,
                              0o600, dir_fd=fd)
             try:
-                raw = plan_digest(scope).encode("ascii")
                 if os.write(marker, raw) != len(raw):
                     raise OSError()
                 os.fsync(marker)
@@ -102,6 +106,11 @@ def _reserve(root, scope):
             os.close(fd)
     except (OSError, ValueError, TypeError, RuntimeError):
         raise Rejected("reservation unavailable or consumed") from None
+
+
+def _reserve(root, scope):
+    # Scope nonce is reserved across plan/revision changes in this directory.
+    _reserve_marker(root, scope.nonce + ".hold", plan_digest(scope).encode("ascii"))
 
 
 def _worker(scope, ordinal, request_sha, reply, packet, state):
