@@ -441,3 +441,168 @@ def rehearse_windows_census(plan, observation):
             "certificate_exports": 0, "chain_calls": 0}):
         return _windows_census_report("synthetic_census_supervisor_rejected")
     return _windows_census_report("synthetic_windows_census_complete", True)
+
+
+# Fixed, in-memory simulation of the intended native call/ownership protocol.
+# No ctypes, DLL, actual certificate, arbitrary backend or callable accepted.
+FIXTURE_WINDOWS_WIRE_SCENARIOS = frozenset({
+    "complete", "empty", "exact_cap", "stale_success_error",
+    "open_denied", "enum_denied", "unexpected_end",
+    "over_cap", "deadline", "free_failed", "close_failed",
+})
+_FIXTURE_OPEN_FLAGS = ("CERT_STORE_OPEN_EXISTING_FLAG", "CERT_STORE_READONLY_FLAG")
+_FIXTURE_CLOSE_FLAG = "CERT_CLOSE_STORE_CHECK_FLAG"
+
+
+class _FixtureWindowsCensusAPI:
+    """Fake API with independently maintained handle/context ownership."""
+
+    def __init__(self, scenario):
+        self.scenario = scenario
+        self.handle = self.context = None
+        self.opens = self.enums = self.frees = self.closes = self.consumed = 0
+        self.row_enums = self.row_consumed = 0
+        self.elapsed = 0
+        self.index = -1
+
+    def open(self, location, store, provider, flags):
+        self.opens += 1
+        self.index += 1
+        self.row_enums = self.row_consumed = 0
+        assert self.handle is None and self.context is None
+        assert (location, store) == FIXTURE_WINDOWS_CENSUS_STORES[self.index]
+        assert provider == "CERT_STORE_PROV_SYSTEM_W" and flags == _FIXTURE_OPEN_FLAGS
+        if self.scenario == "open_denied" and self.index == 2:
+            return None, "ERROR_ACCESS_DENIED"
+        self.handle = object()
+        return self.handle, "ERROR_SUCCESS"
+
+    def enumerate(self, handle, previous):
+        assert handle is self.handle and handle is not None
+        assert previous is self.context
+        self.enums += 1
+        self.row_enums += 1
+        # The prior context is consumed by the call even on a null/error return.
+        if previous is not None:
+            self.consumed += 1
+            self.row_consumed += 1
+        self.context = None
+        if self.index == 2 and self.row_enums == 2:
+            if self.scenario == "enum_denied":
+                return None, "ERROR_ACCESS_DENIED"
+            if self.scenario == "unexpected_end":
+                return None, "ERROR_NO_MORE_FILES"
+        count = self.index + 1
+        if self.scenario == "empty":
+            count = 0
+        elif self.index == 2 and self.scenario == "exact_cap":
+            count = FIXTURE_WINDOWS_CENSUS_MAX_CERTS
+        elif self.index == 2 and self.scenario in ("over_cap", "free_failed"):
+            count = FIXTURE_WINDOWS_CENSUS_MAX_CERTS + 1
+        if self.row_enums > count:
+            return None, "CRYPT_E_NOT_FOUND"
+        self.context = object()
+        if self.scenario == "deadline" and self.index == 2:
+            self.elapsed += FIXTURE_WINDOWS_CENSUS_ROW_MAX_MS + 1
+        # Non-null success may have an irrelevant stale last-error value.
+        error = "ERROR_ACCESS_DENIED" if self.scenario == "stale_success_error" else "ERROR_SUCCESS"
+        return self.context, error
+
+    def free(self, context):
+        assert context is not None and context is self.context
+        self.frees += 1
+        if self.scenario == "free_failed":
+            return False
+        self.context = None
+        return True
+
+    def close(self, handle, flag):
+        assert handle is self.handle and handle is not None
+        assert flag == _FIXTURE_CLOSE_FLAG
+        self.closes += 1
+        self.handle = None
+        # Checked-close failure must never be treated as verified cleanup.
+        return self.context is None and not (self.scenario == "close_failed" and self.index == 2)
+
+
+def _windows_wire_report(reason, api=None, complete=False, cleanup=False):
+    return {
+        **_windows_census_report(reason, complete),
+        "synthetic_windows_wire_complete": complete,
+        "synthetic_context_cleanup_verified": cleanup,
+        "synthetic_open_calls": api.opens if api is not None else 0,
+        "synthetic_enum_calls": api.enums if api is not None else 0,
+        "synthetic_consumed_contexts": api.consumed if api is not None else 0,
+        "synthetic_explicit_free_calls": api.frees if api is not None else 0,
+        "synthetic_close_calls": api.closes if api is not None else 0,
+        "actual_windows_api_called": False,
+        "actual_external_deadline_verified": False,
+    }
+
+
+def rehearse_windows_census_wire(plan, scenario="complete"):
+    """Drive the fixed fake API; return only synthetic aggregate call counts."""
+    if not _exact(plan, FIXTURE_WINDOWS_CENSUS_PLAN):
+        return _windows_wire_report("synthetic_census_plan_rejected")
+    if type(scenario) is not str or scenario not in FIXTURE_WINDOWS_WIRE_SCENARIOS:
+        return _windows_wire_report("synthetic_census_wire_scenario_rejected")
+    api = _FixtureWindowsCensusAPI(scenario)
+    rows = []
+    for location, store in FIXTURE_WINDOWS_CENSUS_STORES:
+        start = api.elapsed
+        handle, _ = api.open(location, store, "CERT_STORE_PROV_SYSTEM_W", _FIXTURE_OPEN_FLAGS)
+        if handle is None:
+            return _windows_wire_report("synthetic_census_open_failed", api, cleanup=True)
+        previous = None
+        count = 0
+        reason = None
+        cleanup = False
+        try:
+            # One extra call is needed to distinguish exact cap from overflow.
+            # No retry even on a null/error return.
+            for _ in range(FIXTURE_WINDOWS_CENSUS_MAX_CERTS + 1):
+                previous, error = api.enumerate(handle, previous)
+                if (api.elapsed - start > FIXTURE_WINDOWS_CENSUS_ROW_MAX_MS
+                        or api.elapsed > FIXTURE_WINDOWS_CENSUS_MAX_MS):
+                    reason = "synthetic_census_deadline"
+                    break
+                if previous is None:
+                    if error != "CRYPT_E_NOT_FOUND":
+                        reason = "synthetic_census_enum_failed"
+                    break
+                count += 1
+                if count > FIXTURE_WINDOWS_CENSUS_MAX_CERTS:
+                    reason = "synthetic_census_cap_exceeded"
+                    break
+            else:
+                reason = "synthetic_census_terminal_missing"
+        finally:
+            # A context returned on cap or deadline is still owned by us.
+            # A null/error result already consumed its predecessor.
+            try:
+                freed = previous is None or api.free(previous)
+            finally:
+                # Close is attempted once even when freeing fails.
+                closed = api.close(handle, _FIXTURE_CLOSE_FLAG)
+            cleanup = freed and closed and api.context is None and api.handle is None
+        if not cleanup:
+            return _windows_wire_report("synthetic_census_cleanup_unverified", api)
+        if reason is not None:
+            return _windows_wire_report(reason, api, cleanup=True)
+        rows.append({
+            "location": location, "store": store, "opened_existing_read_only": True,
+            "open_calls": 1, "certificates_seen": count, "enumeration_calls": api.row_enums,
+            "contexts_consumed": api.row_consumed, "terminal": "CRYPT_E_NOT_FOUND",
+            "close_calls": 1, "close_check_passed": True, "start_ms": start, "end_ms": api.elapsed,
+        })
+    # These are explicitly fictional supervisor assertions for the #1987
+    # shape validator, NOT actual process or network isolation observations.
+    observation = {"synthetic_only": True, "rows": rows,
+                   "supervisor": {"external_deadline_armed": True, "worker_exit_confirmed": True,
+                                  "worker_handle_released": True, "network_isolation_confirmed": True,
+                                  "elapsed_ms": api.elapsed, "network_requests": 0, "store_writes": 0,
+                                  "certificate_exports": 0, "chain_calls": 0}}
+    result = rehearse_windows_census(plan, observation)
+    if not result["synthetic_windows_census_consistent"]:
+        return _windows_wire_report(result["reason"], api, cleanup=True)
+    return _windows_wire_report("synthetic_windows_wire_complete", api, complete=True, cleanup=True)
