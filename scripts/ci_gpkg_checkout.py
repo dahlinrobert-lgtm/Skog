@@ -24,6 +24,7 @@ RETAINED_SHA256 = "4a6068c85386ad0b910b98a8217bd76cd681579c00ef78becb765647d601d
 RETAINED_FALLBACK_SHA256 = "c5d35a2ff49015368c3e01b61c0747b436669d899cf243369b8ae4cabb52342f"
 WORKFLOW_SHA256 = "a78b01e8ff0e694b9646b842182d4532d2cd31cb0045745e87d9225847166b60"
 FALLBACK_SHA256 = "82e5bb7a6448f151dcd1c787dd1404c58d0e0d5daae970efe4b91185bbff0b4e"
+ROUTE_WORKFLOW_SHA256 = "1171d64e4474e60c08d1a5577789c029b10ce29f64c01e9496f5f95b55f6eab9"
 COUNTS = (10, 1, 1007)
 PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             EXPANDED_SHA256: (77, (10, 1, 972)),
@@ -32,7 +33,8 @@ PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             OWNER_SHA256: (78, (10, 1, 984)), OWNER_FALLBACK_SHA256: (78, (10, 1, 984)),
             CHALLENGE_SHA256: (78, (10, 1, 989)), CHALLENGE_FALLBACK_SHA256: (78, (10, 1, 989)),
             RETAINED_SHA256: (79, (10, 1, 999)), RETAINED_FALLBACK_SHA256: (79, (10, 1, 999)),
-            WORKFLOW_SHA256: (80, COUNTS), FALLBACK_SHA256: (80, COUNTS)}
+            WORKFLOW_SHA256: (80, COUNTS), FALLBACK_SHA256: (80, COUNTS),
+            ROUTE_WORKFLOW_SHA256: (80, COUNTS)}
 FIXTURES = ("data/lantmateriet/fastighetsindelning_schema_v1.json",
             "data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv",
             "data-platform/reference/municipality_codes_scb_2026.csv")
@@ -56,7 +58,11 @@ def profile(root):
     require(digest in PROFILES, "ordinary workflow changed; review and rebind experiment")
     modules, counts = PROFILES[digest]
     found = re.findall(r"^        run: (.+)$", raw.decode(), re.M)
-    if digest in (PROMOTED_SHA256, PROMOTED_FALLBACK_SHA256, OWNER_SHA256, OWNER_FALLBACK_SHA256,
+    if digest == ROUTE_WORKFLOW_SHA256:
+        block = re.findall(r"^  GPKG_ORIGINAL_COMMANDS: \|\n((?:    [^\n]+\n){5})", raw.decode(), re.M)
+        require(len(block) == 1, "missing or duplicated canonical route commands")
+        found = [line[4:] for line in block[0].splitlines()]
+    elif digest in (PROMOTED_SHA256, PROMOTED_FALLBACK_SHA256, OWNER_SHA256, OWNER_FALLBACK_SHA256,
                   CHALLENGE_SHA256, CHALLENGE_FALLBACK_SHA256, RETAINED_SHA256, RETAINED_FALLBACK_SHA256,
                   WORKFLOW_SHA256, FALLBACK_SHA256):
         require(found[:2] == [
