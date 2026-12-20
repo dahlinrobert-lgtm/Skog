@@ -1,11 +1,5 @@
 name: Private property checkout benchmark (experimental)
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/private-property-checkout-benchmark.yml"
-      - "scripts/ci_property_checkout.py"
-      - "tests/test_ci_property_checkout.py"
-      - "scripts/ci_customer_ui_checkout.py"
   workflow_dispatch:
 permissions:
   contents: read
