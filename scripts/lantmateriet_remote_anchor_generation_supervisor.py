@@ -49,11 +49,12 @@ def provision(root,ledger,anchor_path,anchor_id,*,scope,observer):
 
 
 class GenerationSupervisor(WitnessedSupervisorJournal):
+    _provider_type = RotatingWriterService
     _identity_for = staticmethod(_identity)
     _witness_for = staticmethod(_witness)
 
     def __init__(self,root,ledger,anchor_path,anchor_id,*,provider,observer):
-        if type(provider) is not RotatingWriterService:
+        if type(provider) is not self._provider_type:
             raise ActivationRejected("exact rotating fixture required")
         self.provider,self.observer = provider,observer
         binding = self._identity_for(ledger,provider.scope,observer)
@@ -182,6 +183,9 @@ class GenerationSupervisor(WitnessedSupervisorJournal):
         verify_observation(challenge,frame,binding=self.binding,scope=self.provider.scope,observer=self.observer,now=now)
         return frame
 
+    def _observation_context(self,pd,admission,db):
+        return {}
+
     def observe(self,challenge,*,observer_key,clock):
         """Read-only diagnostic under supervisor, witness and provider locks.
 
@@ -222,6 +226,7 @@ class GenerationSupervisor(WitnessedSupervisorJournal):
                         "admitted_generation":b["generation"],"admitted_writer":b["writer"],
                         "classification":"EXACT_RECEIPT_KEEP_HOLD" if receipt else "NO_EXACT_RECEIPT_KEEP_HOLD",
                         "hold":True,"release":False}
+                body.update(self._observation_context(pd,a,db))
                 return self._observation_frame(challenge,body,observer_key,now,db)
 
 
