@@ -100,6 +100,24 @@ class Watchdog(unittest.TestCase):
         obj["native_fixture_evidence"] = native
         self.denied(self.send(json.dumps(obj).encode("ascii")), "invalid_receipt")
 
+    def test_shared_path_evidence_is_not_inventory_authority(self):
+        # Exact public successful path fixture receipt from #2092.
+        # Zero payload bytes and successful metadata checks cannot stand in
+        # for the file-derived inventory projection.
+        native = dict(decision="HOLD", reason="path_windows_complete",
+                      metadata_fixture_passed=True, windows_path_fixture_passed=True,
+                      owner_entrypoint=False, private_files_read=0, fixture_bytes_read=0,
+                      network_requests=0, physical_residency_verified=False,
+                      actual_network_isolation_verified=False,
+                      actual_runtime_provenance_verified=False,
+                      native_binding_authorized=False, census_authorized=False,
+                      listing_authorized=False, download_authorized=False)
+        self.denied(self.send(json.dumps(native).encode("ascii")), "invalid_receipt")
+        self.denied(self.send(json.dumps(seal(native)).encode("ascii")), "invalid_receipt")
+        obj = receipt()
+        obj["native_path_evidence"] = native
+        self.denied(self.send(json.dumps(obj).encode("ascii")), "invalid_receipt")
+
     def test_complete_frame_followed_by_late_output(self):
         raw = json.dumps(receipt(), separators=(",", ":")).encode("ascii") + b"\n"
         for stream in ("stdout", "stderr"):
@@ -167,34 +185,43 @@ class Watchdog(unittest.TestCase):
                          and os.environ.get("RUNNER_TEMP"), "Disposable Windows CI only")
     def test_supervised_owned_report_read(self):
         # Three independent owned-report producers, no caller-supplied path.
-        # Each child checks both encodings and exits after exact cleanup.
-        # Unlike the echo matrix, only the real file-derived receipt is sent.
-        shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
         for case, states in (("uncovered", (0, 0, 0)), ("mixed", (0, 1, 2)),
                              ("observed", (2, 2, 2))):
             with self.subTest(case=case):
-                command = [str(shell), "-NoLogo", "-NoProfile", "-NonInteractive",
-                           "-File", str(SCRIPTS / "test_inventory_owner_status_fixture.ps1"),
-                           "-EmitSupervisedReadCase", case]
-                result = supervise_fixture(command, NOW, 30)
-                self.assertEqual(result["decision"], "candidate", result["reason"])
-                self.assertEqual(result["reason"], "synthetic_receipt_verified")
-                expected = json.loads(base64.b64decode(receipt()["base64"]))
-                expected["observed_at_utc"] = "2026-12-21T07:00:00.1234567Z"
-                for row, state in zip(expected["datasets"], states):
-                    row.update(candidate_count=(None, 0, 1)[state],
-                               scope_covered=state != 0,
-                               reason=("scope_not_covered", "candidate_not_observed",
-                                       "residency_evidence_missing")[state])
-                obj = result["receipt"]
-                raw = base64.b64decode(obj["base64"], validate=True)
-                self.assertEqual(len(raw), obj["byte_count"])
-                self.assertEqual(hashlib.sha256(raw).hexdigest(), obj["sha256"])
-                self.assertEqual(json.loads(raw), expected)
-                # Same file-derived receipt must fail under an expired clock.
-                self.denied(self.send(json.dumps(obj).encode("ascii"),
-                                      now="2026-12-23T08:00:00Z"),
-                            "invalid_receipt")
+                self.assert_supervised_read_case(case, states)
+
+    @unittest.skipUnless(os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true"
+                         and os.environ.get("RUNNER_TEMP"), "Disposable Windows CI only")
+    def test_supervised_owned_report_hardlink_boundary(self):
+        # Valid reports must be refused through BOTH names while linked,
+        # then accepted after removing the alias, for plain and BOM.
+        # Child emits no receipt unless all four denials and cleanup pass.
+        self.assert_supervised_read_case("hardlink", (0, 1, 2))
+
+    def assert_supervised_read_case(self, case, states):
+        shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+        command = [str(shell), "-NoLogo", "-NoProfile", "-NonInteractive",
+                   "-File", str(SCRIPTS / "test_inventory_owner_status_fixture.ps1"),
+                   "-EmitSupervisedReadCase", case]
+        result = supervise_fixture(command, NOW, 30)
+        self.assertEqual(result["decision"], "candidate", result["reason"])
+        self.assertEqual(result["reason"], "synthetic_receipt_verified")
+        expected = json.loads(base64.b64decode(receipt()["base64"]))
+        expected["observed_at_utc"] = "2026-12-21T07:00:00.1234567Z"
+        for row, state in zip(expected["datasets"], states):
+            row.update(candidate_count=(None, 0, 1)[state],
+                       scope_covered=state != 0,
+                       reason=("scope_not_covered", "candidate_not_observed",
+                               "residency_evidence_missing")[state])
+        obj = result["receipt"]
+        raw = base64.b64decode(obj["base64"], validate=True)
+        self.assertEqual(len(raw), obj["byte_count"])
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), obj["sha256"])
+        self.assertEqual(json.loads(raw), expected)
+        # Same file-derived receipt must fail under an expired clock.
+        self.denied(self.send(json.dumps(obj).encode("ascii"),
+                              now="2026-12-23T08:00:00Z"),
+                    "invalid_receipt")
 
     @unittest.skipUnless(os.name == "nt", "Windows native fixture only")
     def test_native_fixture_receipt(self):
