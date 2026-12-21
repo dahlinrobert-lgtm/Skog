@@ -713,3 +713,65 @@ HOLD; no browser until all runtime and owner gates pass.
 Actual browser 0/8, older 0/8. No live GETs, installs, payloads, dispatch,
 cloud/cost/production action. F03/F1R, Auth/PostgREST, map/CRS, source
 rights, persistent inbox and release held; payment parked.
+
+
+## 2026-12-21 – Source and local runtime byte seal (V1-JOURNEY-BROWSER-08)
+
+[#2064](https://github.com/dahlinrobert-lgtm/Skog/pull/2064) merged at
+`13b4f143c56b964b403762a8f6b8ffb0ae95a6d3`; PR UI/source probe success.
+Main observations: [["Skogskoll source probe","completed","success"],["Skogskoll customer UI tests","completed","success"]].
+Previous approved metadata-only scope unchanged and not invoked here.
+
+New `metadata_runtime_seal.py` / `test_metadata_runtime_seal.py`: exact
+four-file flat disposable stage of existing synthetic metadata IPC,
+supervisor, transport and validator from #2064 main. Fixed commit,
+filename, byte count, Git blob SHA-1 and independent SHA256 pins.
+Descriptor-relative Linux no-follow and nonblocking file opens, regular
+single-link types, bounded bytes and before/after fd/path identity;
+exact allowlist, no directory traversal, final restat of all witnessed
+files and stage. Fail closed on missing/extra/link/FIFO/mutation,
+including an earlier file changed while reading a later file. This
+is byte observation, not an atomic snapshot, trusted ancestors,
+read-only mounting, TOCTOU-free launch or future immutability.
+No worker launched by the reviewer.
+
+Current Linux interpreter observation only: absolute resolved executable
+must match `/proc/self/exe` identity before/after; bounded 64 MiB
+regular-file SHA256, size, Python version, platform and architecture.
+No executable path or raw bytes in output. External expected pin is
+optional; missing = observed_unpinned, malformed = HOLD before source
+read, mismatch = HOLD, exact match = byte_match yet still HOLD. Caller
+pin comparison is not independent publisher proof; local self-observed
+pin in tests only tests equality, not trust. No selected GitHub runner
+identity, dynamic libraries, standard library/module provenance or
+system trust verified. No process/network activation, no code handoff
+to the existing worker; no actual production seal. All immutability,
+runtime trust, dependency closure, hard deadline, network bytes,
+transport and acquisition/execution flags remain false.
+
+Local Python 3.12.16 Linux x86_64: independent exact disposable source
+copy 4/4, 33,134 bytes, observed local Python executable 13,363,368 bytes
+SHA256 ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796,
+runtime observed_unpinned/HOLD. Local observation is not the GitHub
+runner pin and must not be copied as such.
+`python -B skogskoll/tests/browser/customer-journey/test_metadata_runtime_seal.py -v`
+11/11 new (exact source/local process identity, pin equality/mismatch/
+invalid, same-size mutation, scope, symlink/hardlink/FIFO, descriptor
+and inter-file changes, sanitized errors). 8/8 IPC, 9/9 watchdog,
+11/11 transport, 10/10 metadata, 8/8 bundle, Node 24.24.0
+`node --test skogskoll/tests/customer*.test.mjs` 25/25, syntax PASS.
+No workflow changes; Python opt-in.
+
+Next: define a concrete metadata-only execution environment contract
+and no-provider preflight for the previously selected disposable
+GitHub Ubuntu 24.04 candidate. Obtain independently reviewed interpreter,
+stdlib/linked-library/trust and worker pins; bind reviewed files to
+actual launch (avoid TOCTOU), verify direct-child/process containment,
+hard launch/session/cleanup and receive budget including framing/
+buffering, sterile env, peer/egress policy. Current reviewer is a
+building block, not activation. If these conditions cannot be verified,
+HOLD; propose exact bounded metadata-only run separately to owner and
+do not expand previously approved scope. No live GETs, installs, payload,
+workflow/dispatch, Chromium, cloud/cost or production changes. Actual
+browser 0/8, older 0/8. F03/F1R, actual Auth/PostgREST, map/CRS, source
+rights, persistent inbox and release held; payment parked.
