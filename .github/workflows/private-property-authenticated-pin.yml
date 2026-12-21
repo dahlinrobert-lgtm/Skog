@@ -51,18 +51,47 @@ on:
       - 'scripts/private_property_authenticated_pin.py'
       - 'tests/test_private_property_authenticated_pin.py'
       - '.github/workflows/private-property-authenticated-pin.yml'
+      - 'scripts/ci_customer_ui_checkout.py'
   workflow_dispatch:
+    inputs:
+      checkout_mode:
+        description: Offline checkout route (full is the rollback route)
+        type: choice
+        options:
+          - full
+          - sparse
+        default: full
+        required: true
 permissions:
   contents: read
 jobs:
   proof:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      PIN_CHECKOUT_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.checkout_mode || 'sparse' }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Full checkout (offline rollback)
+        if: env.PIN_CHECKOUT_MODE == 'full'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Sparse checkout (offline only)
+        if: env.PIN_CHECKOUT_MODE == 'sparse'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify exact revision and checkout coverage
+        run: |
+          git diff --quiet HEAD --
+          python -m scripts.ci_customer_ui_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/pin-checkout-guard.json" verify-checkout --mode "$PIN_CHECKOUT_MODE"
       - run: python scripts/audit_private_property_crypto_lock.py
       - name: Download frozen binary wheels
         run: |
