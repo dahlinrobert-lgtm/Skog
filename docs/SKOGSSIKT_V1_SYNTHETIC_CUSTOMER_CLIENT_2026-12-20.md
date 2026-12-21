@@ -650,3 +650,66 @@ network receipt budget or isolation cannot be guaranteed, HOLD.
 No live GETs, installs, payloads, browser, cloud, cost or production
 action. Actual browser 0/8, older 0/8, F03/F1R, Auth/PostgREST,
 map/CRS, source rights, persistent inbox and release held; payment parked.
+
+
+## 2026-12-21 – Integrated artificial metadata IPC chain (V1-JOURNEY-BROWSER-07)
+
+[#2061](https://github.com/dahlinrobert-lgtm/Skog/pull/2061) merged at
+`1cd8a7aa494b715a3d15dc90c7da85cb66008efa`; PR/main UI/source probe
+successful. #2062/#2063 subsequently merged; new base, no overlapping
+customer code, preserve central handover. Prior metadata-only scope
+unchanged and not invoked here.
+
+Extend the existing fixed Linux direct-child watchdog with a second
+SHA256-bound **artificial** IPC fixture profile, never arbitrary program,
+URL, executable, environment or shell. Only three fixed stages and
+allowlisted fault modes; a 64-hex request binding is the only per-request
+data supplied to the child. Static synthetic OCI index, manifest and
+PyPI release bytes are embedded in the sealed source; no provider
+contact. Existing watchdog API/tests unchanged. Fixture child lifecycle
+success means exact exit/reap and bounded output, not proof of metadata.
+IPC stdout cap 4096 bytes plus one overflow sentinel, stderr one byte;
+raw successful frame returned internally only for parent validation, not
+included in reports. Previous 128-byte watchdog profile unchanged.
+
+`metadata_ipc_rehearsal.py` couples the existing sequential collector to
+the fixed supervised child. Per-session random synthetic nonce plus
+stage/method/exact URL/media/expected length/remaining raw-body budget/
+timeout SHA256 binding. Four-byte big-endian payload length and canonical
+ASCII JSON with exact fields, canonical base64 body and independent
+SHA256; require stage and binding match, exact framing (no trailing or
+truncated), strict decoded body bounds, valid reaped zero-exit child with
+no stderr before frame acceptance. Child echoes the request binding:
+not cryptographic authentication, trusted publisher or independent
+proof of what it fetched. Full validator still checks metadata before
+next request; first error stops, no retry. Observed synthetic per-child
+1s and session 3s proposed limits, not the previously approved actual
+network 30s/120s budget. Linux selector/kill/reap applies to direct child
+after launch; Popen, OS scheduling, cleanup and wire bounds not hard
+attested. HTTP response-framing candidate from #2060 remains separately
+tested and is not exercised against actual HTTP or TLS here. Report
+always HOLD; no actual transport, provenance, network, hard deadline
+or acquisition/execution verification.
+
+Local Python 3.12.16: `python -B skogskoll/tests/browser/customer-journey/test_metadata_ipc_rehearsal.py -v`
+8/8 new tests (complete 3 real artificial children; binding faults at
+each stage; wrong body, truncated/trailing frames; HTTP status fault
+after frame; hang/flood/nonzero; session/request/stage mutation and
+invalid scope). 9/9 old watchdog, 11/11 transport, 10/10 metadata,
+8/8 bundle, Node 24.24.0 customer tests 25/25, syntax PASS. Additional
+complete local replay: three valid reaped children, 759/910/735 IPC
+bytes; reviewed responses 3, authorization all false. No actual
+socket/DNS/browser request; positive fixture parent guarded in tests.
+No CI route/selection changes; Python opt-in.
+
+Next: independently seal real-worker interpreter/script, binding and
+transport trust; review launch/whole-session/cleanup hard boundary and
+actual receipt accounting (headers/body/transport buffering under
+approved limit), process containment, system trust, peer/egress, sterile
+environment. Stage no-provider negative checks before proposing exact
+previously chosen disposable GitHub Ubuntu 24.04 metadata-only run.
+Actual registry/metadata, provenance and dependency closure remain
+HOLD; no browser until all runtime and owner gates pass.
+Actual browser 0/8, older 0/8. No live GETs, installs, payloads, dispatch,
+cloud/cost/production action. F03/F1R, Auth/PostgREST, map/CRS, source
+rights, persistent inbox and release held; payment parked.
