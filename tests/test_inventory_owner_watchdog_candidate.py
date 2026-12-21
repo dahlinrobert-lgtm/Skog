@@ -163,6 +163,39 @@ class Watchdog(unittest.TestCase):
         missing = str(Path(sys.executable).with_name("nonexistent-inventory-fixture-executable"))
         self.denied(supervise_fixture([missing], NOW, 2), "child_failed")
 
+    @unittest.skipUnless(os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true"
+                         and os.environ.get("RUNNER_TEMP"), "Disposable Windows CI only")
+    def test_supervised_owned_report_read(self):
+        # Three independent owned-report producers, no caller-supplied path.
+        # Each child checks both encodings and exits after exact cleanup.
+        # Unlike the echo matrix, only the real file-derived receipt is sent.
+        shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+        for case, states in (("uncovered", (0, 0, 0)), ("mixed", (0, 1, 2)),
+                             ("observed", (2, 2, 2))):
+            with self.subTest(case=case):
+                command = [str(shell), "-NoLogo", "-NoProfile", "-NonInteractive",
+                           "-File", str(SCRIPTS / "test_inventory_owner_status_fixture.ps1"),
+                           "-EmitSupervisedReadCase", case]
+                result = supervise_fixture(command, NOW, 30)
+                self.assertEqual(result["decision"], "candidate", result["reason"])
+                self.assertEqual(result["reason"], "synthetic_receipt_verified")
+                expected = json.loads(base64.b64decode(receipt()["base64"]))
+                expected["observed_at_utc"] = "2026-12-21T07:00:00.1234567Z"
+                for row, state in zip(expected["datasets"], states):
+                    row.update(candidate_count=(None, 0, 1)[state],
+                               scope_covered=state != 0,
+                               reason=("scope_not_covered", "candidate_not_observed",
+                                       "residency_evidence_missing")[state])
+                obj = result["receipt"]
+                raw = base64.b64decode(obj["base64"], validate=True)
+                self.assertEqual(len(raw), obj["byte_count"])
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), obj["sha256"])
+                self.assertEqual(json.loads(raw), expected)
+                # Same file-derived receipt must fail under an expired clock.
+                self.denied(self.send(json.dumps(obj).encode("ascii"),
+                                      now="2026-12-23T08:00:00Z"),
+                            "invalid_receipt")
+
     @unittest.skipUnless(os.name == "nt", "Windows native fixture only")
     def test_native_fixture_receipt(self):
         shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
