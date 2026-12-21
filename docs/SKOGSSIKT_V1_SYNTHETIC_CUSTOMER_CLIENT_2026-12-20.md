@@ -520,3 +520,72 @@ until all runtime, isolation, cost and owner execution gates pass.
 F03/F1R, actual Auth/PostgREST, map/CRS, source rights, persistent inbox
 and release unchanged; payment parked. No cloud, dispatch, install,
 external artifact, credentials, cost or production changes.
+
+
+## 2026-12-21 – Inert sequential metadata transport (V1-JOURNEY-BROWSER-05)
+
+[#2058](https://github.com/dahlinrobert-lgtm/Skog/pull/2058) merged at
+`64c43dfeaecb05ac0151654317c72574d493db37`; PR UI/source probe success.
+Main observations at preparation: [["Skogskoll customer UI tests","completed","success"],["Skogskoll source probe","completed","success"]].
+The previously approved exact metadata scope remains unchanged. This
+increment does not invoke it.
+
+Extend the existing pure validator with `review_prefix`: no next request
+unless all available prior observations pass their respective checks.
+Full `review` still requires exactly three responses. Index descriptor
+size must fit the remaining budget before the child is planned; no PyPI
+request until the exact child digest, size, schema, config and layers
+have passed. An empty prefix derives only the tag candidate. Prefix
+information is planning data, never authority.
+
+New `metadata_transport_candidate.py` contains an injected-only sequential
+collector and a single-exchange response-framing rehearsal. No executable
+entry point, default exchange, DNS, HTTP connection factory, TLS context,
+process, workflow or real clock is supplied. Request objects are immutable;
+fixed GET only for exact MCR tag, validated SHA256 child path and exact
+PyPI release. Connection factory receives only host, port 443 and proposed
+socket timeout; exact Accept, identity encoding and close headers. No
+redirect, retry, authentication, cookies or proxy implemented. Factory
+must independently be reviewed/bound; its behavior cannot be inferred
+from this protocol. At most three exchanges, first failure stops.
+Response requires HTTP 200, unambiguous bounded headers, exact expected
+media type, a single canonical positive Content-Length within remaining
+2 MiB raw-body budget and exact child bytes, no transfer encoding,
+nonidentity content encoding, redirects or authentication challenge.
+Registry digest header required; short/long body rejected; connection
+closed in finally. Strict framing may reject valid provider responses
+(e.g. chunked or compressed) and remains HOLD rather than relax scope.
+
+Injected nanosecond clock measures each completed exchange (max 30 s,
+aggregate 120 s) and rejects reversal/overrun. This is NOT a hard
+deadline: a blocking DNS/TLS/read or injected exchange cannot be
+interrupted by this module. Header checks occur after header parsing;
+HTTP stack may prebuffer bytes. Body count is NOT a total wire-byte
+limit or proof of isolation. No actual TLS, system trust, peer, proxy,
+process, socket cleanup, network accounting, publisher or runtime
+provenance verified. Sanitized report always hold, no next endpoint in
+output, no actual transport/acquisition/execution/hard-deadline/network
+bytes authority.
+
+Local Python 3.12.16: `python -B skogskoll/tests/browser/customer-journey/test_metadata_transport_candidate.py -v`
+11/11 artificial tests (strict prefix stop, fail at each status,
+nanosecond time, exact URL/GET, header pre-body rejects, framing,
+close/error, sanitized no retry); 10/10 prior review, 8/8 bundle,
+Node 24.24.0 `node --test skogskoll/tests/customer*.test.mjs` 25/25.
+No socket/DNS in positive rehearsal. Tests opt-in; no CI route change.
+
+Next: proposed previously selected disposable GitHub-hosted Ubuntu
+24.04 path for a **metadata-only** worker, not a browser run. Stage
+independent per-request child supervisor with hard monotonic deadline,
+bounded IPC/output, fixed executable and script hashes, sterile env,
+no secrets/token/proxy inheritance, system trust and peer/host validation,
+kill/reap and no fallback. Independently validate true aggregate receipt
+budget (headers/body/transport buffering as relevant to the approved
+limit; if unverifiable HOLD) and actual host egress constraints; do not
+infer from Content-Length or a socket timeout. Rehearse supervisor only
+with artificial children before proposing exact runner/transport and
+separate execution-location decision. No live GETs, registry payload,
+package install, Chromium, dispatch, cost, cloud or production action
+here. Previous approved scope is not expanded. Actual browser 0/8,
+older 0/8; F03/F1R, Auth/PostgREST, map/CRS, source rights, persistent
+inbox and release remain held; payment parked.

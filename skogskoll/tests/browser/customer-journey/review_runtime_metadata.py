@@ -69,7 +69,7 @@ def descriptor(row, allowed):
     return row
 
 
-def review(observations):
+def _review(observations, prefix=False):
     report = dict(schema="skogssikt-v1-runtime-metadata-review-1", status="hold",
                   metadata_status="unverified", reviewed_responses=0,
                   body_bytes=0, reason="observation_missing",
@@ -77,7 +77,9 @@ def review(observations):
                   dependency_closure_verified=False,
                   acquisition_authorized=False, execution_authorized=False)
     try:
-        need(type(observations) is list and len(observations) == 3, "observation_count")
+        need(type(observations) is list and (0 <= len(observations) <= 3 if prefix else len(observations) == 3), "observation_count")
+        if prefix and not observations:
+            return dict(report, next_url=TAG, next_media_types=INDEX_TYPES, next_expected_bytes=None)
         previous_end = 0
 
         def response(i, url, media_types, registry):
@@ -122,6 +124,10 @@ def review(observations):
                 matches.append(descriptor(row, (MANIFEST_FOR[media],)))
         need(len(matches) == 1, "platform_count")
         child = matches[0]
+        if prefix and len(observations) == 1:
+            need(child["size"] <= MAX_BYTES - report["body_bytes"], "byte_bounds")
+            return dict(report, next_url=REGISTRY + child["digest"],
+                        next_media_types=(child["mediaType"],), next_expected_bytes=child["size"])
         manifest, raw_child, child_media = response(1, REGISTRY + child["digest"],
                                                     (child["mediaType"],), True)
         need(digest(raw_child) == child["digest"] and len(raw_child) == child["size"],
@@ -139,6 +145,11 @@ def review(observations):
                         "application/vnd.oci.image.layer.v1.tar") if oci else
                        ("application/vnd.docker.image.rootfs.diff.tar.gzip",))
         layers = [descriptor(row, layer_types) for row in manifest["layers"]]
+
+        if prefix and len(observations) == 2:
+            need(report["body_bytes"] < MAX_BYTES, "byte_bounds")
+            return dict(report, next_url=RELEASE, next_media_types=("application/json",),
+                        next_expected_bytes=None)
 
         release, raw_release, _ = response(2, RELEASE, ("application/json",), False)
         info = release.get("info")
@@ -173,3 +184,13 @@ def review(observations):
     except (TypeError, ValueError, OverflowError, RecursionError):
         report["reason"] = "invalid_observation"
     return report
+
+
+def review(observations):
+    """Preserve the complete three-response review contract."""
+    return _review(observations)
+
+
+def review_prefix(observations):
+    """Derive only the next metadata request from a valid prefix, never authority."""
+    return _review(observations, prefix=True)
