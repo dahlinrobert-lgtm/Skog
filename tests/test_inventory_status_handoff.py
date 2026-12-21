@@ -167,11 +167,19 @@ class HandoffTest(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true",
                          "hosted Windows synthetic matrix only")
     def test_inventory_coverage_matrix_actual_producer(self):
+        self._assert_actual_matrix("-EmitParityMatrix", file_parity=False)
+
+    @unittest.skipUnless(os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true",
+                         "hosted Windows synthetic read matrix only")
+    def test_inventory_coverage_matrix_exact_owned_reads(self):
+        self._assert_actual_matrix("-EmitReadParityMatrix", file_parity=True)
+
+    def _assert_actual_matrix(self, mode, *, file_parity):
         shell = (Path(os.environ["SystemRoot"]) /
                  "System32/WindowsPowerShell/v1.0/powershell.exe")
         script = Path(__file__).resolve().parents[1] / "scripts" / "test_inventory_owner_status_fixture.ps1"
         process = subprocess.run([str(shell), "-NoLogo", "-NoProfile", "-NonInteractive",
-                                  "-File", str(script), "-EmitParityMatrix"],
+                                  "-File", str(script), mode],
                                  capture_output=True, timeout=60, check=True)
         self.assertEqual(process.stderr, b"")
         self.assertLessEqual(len(process.stdout), 131072)
@@ -180,7 +188,10 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(len(matrix), len(states_list))
         for states, case in zip(states_list, matrix):
             with self.subTest(states=states):
-                self.assertEqual(set(case), {"states", "receipt"})
+                keys = {"states", "receipt", "file_parity"} if file_parity else {"states", "receipt"}
+                self.assertEqual(set(case), keys)
+                if file_parity:
+                    self.assertIs(case["file_parity"], True)
                 self.assertEqual(tuple(case["states"]), states)
                 receipt = case["receipt"]
                 self.assertEqual(set(receipt), {"decision", "byte_count", "sha256", "base64"})
