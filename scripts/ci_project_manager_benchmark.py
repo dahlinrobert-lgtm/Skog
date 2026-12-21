@@ -13,6 +13,8 @@ from scripts import ci_project_manager_checkout as baseline
 
 WORKFLOW = ".github/workflows/project-manager.yml"
 WORKFLOW_SHA256 = "84cbe75a0f2f278e1a37c5975b0a8eff473632332360368740a9f343d35b7e66"
+PROMOTED_WORKFLOW_SHA256 = "0256bbc35f15c42680942996edd788177c41fc9c3b501d17b14dc77fc7280802"
+FALLBACK_WORKFLOW_SHA256 = "27e7386e30fadf5652f7fcd4020d281703126010ea0aaf8510f93020a8bc9d11"
 JS = ("node --check docs/project-manager/auth-config.js",
       "node --check docs/project-manager/app.js")
 COMMANDS = JS + baseline.COMMANDS
@@ -28,13 +30,14 @@ def require(condition, message):
 
 def verify_workflow(root):
     raw = (root / WORKFLOW).read_bytes()
-    require(hashlib.sha256(raw).hexdigest() == WORKFLOW_SHA256,
+    bound = hashlib.sha256(raw).hexdigest()
+    require(bound in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256),
             "ordinary workflow changed; review and rebind")
     tests = raw.decode().split("  inventory:", 1)[0]
     actual = tuple(line.strip() for line in tests.splitlines()
                    if line.strip().startswith(("node --check ", "python -m unittest ")))
     require(actual == COMMANDS, "original command mismatch")
-    return WORKFLOW_SHA256
+    return bound
 
 
 def clean(root):
@@ -100,7 +103,7 @@ def negative_control(root):
 
 def worker(root, mode, trial, revision, seconds):
     shared.checkout_measurement(seconds)
-    verify_workflow(root)
+    bound = verify_workflow(root)
     clean(root)
     census = shared.verify_checkout(root, mode, revision)
     rt = runtime()
@@ -109,20 +112,20 @@ def worker(root, mode, trial, revision, seconds):
     negative = negative_control(root)
     clean(root)
     require(shared.verify_checkout(root, mode, revision) == census, "checkout changed")
-    return dict(mode=mode, trial=trial, revision=revision, workflow_sha256=WORKFLOW_SHA256,
+    return dict(mode=mode, trial=trial, revision=revision, workflow_sha256=bound,
                 checkout_seconds=seconds, checkout=census, runtime=rt,
                 negative_control=negative, steps=steps)
 
 
 def compare(reports, root, revision):
-    verify_workflow(root)
+    bound = verify_workflow(root)
     require(set(reports) == KEYS, "cohort set")
     ref = reports[(1, "full")]
     for (t, m), r in reports.items():
         require(set(r) == {"mode", "trial", "revision", "workflow_sha256", "checkout_seconds",
                            "checkout", "runtime", "negative_control", "steps"}
                 and r["mode"] == m and type(r["trial"]) is int and r["trial"] == t
-                and r["revision"] == revision and r["workflow_sha256"] == WORKFLOW_SHA256
+                and r["revision"] == revision and r["workflow_sha256"] == bound
                 and r["negative_control"] is True, "provenance")
         rt = r["runtime"]
         require(set(rt) == {"python", "system", "machine", "image_os", "image_version",
