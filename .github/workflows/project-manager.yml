@@ -36,6 +36,7 @@ on:
       - "tests/test_project_manager_agent.py"
       - "tests/test_project_manager_history.py"
       - ".github/workflows/project-manager.yml"
+      - "scripts/ci_customer_ui_checkout.py"
       - "docs/project-manager/**"
   push:
     branches: [main]
@@ -72,6 +73,7 @@ on:
       - "tests/test_project_manager_agent.py"
       - "tests/test_project_manager_history.py"
       - ".github/workflows/project-manager.yml"
+      - "scripts/ci_customer_ui_checkout.py"
       - "docs/project-manager/**"
 
 permissions:
@@ -83,11 +85,30 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    env:
+      PM_CHECKOUT_MODE: ${{ github.event_name == 'workflow_dispatch' && 'full' || 'sparse' }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Full checkout (manual or rollback)
+        if: env.PM_CHECKOUT_MODE == 'full'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Sparse checkout (offline tests only)
+        if: env.PM_CHECKOUT_MODE == 'sparse'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Verify exact revision and checkout coverage
+        run: |
+          git diff --quiet HEAD --
+          python -m scripts.ci_customer_ui_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/pm-checkout-guard.json" verify-checkout --mode "$PM_CHECKOUT_MODE"
       - name: Check private dashboard JavaScript syntax
         run: |
           node --check docs/project-manager/auth-config.js
