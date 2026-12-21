@@ -589,3 +589,64 @@ package install, Chromium, dispatch, cost, cloud or production action
 here. Previous approved scope is not expanded. Actual browser 0/8,
 older 0/8; F03/F1R, Auth/PostgREST, map/CRS, source rights, persistent
 inbox and release remain held; payment parked.
+
+
+## 2026-12-21 – Direct-child watchdog rehearsal (V1-JOURNEY-BROWSER-06)
+
+[#2060](https://github.com/dahlinrobert-lgtm/Skog/pull/2060) merged at
+`f8000456d9e2d0c63a3577900b673f72dd541af4`; PR and main UI/source probe
+successful. #2059 subsequently merged with only project-manager CI
+changes; customer files unchanged. Previous approved metadata-only
+scope remains unchanged and is not invoked here.
+
+New `metadata_supervisor_rehearsal.py` / `test_metadata_supervisor_rehearsal.py`
+run only a fixed SHA256-bound artificial Python program with an
+allowlisted symbolic mode, no URL or executable/argv/env supplied by
+the caller. Linux/POSIX only; current absolute Python interpreter
+resolved, `-I -S -B`, no shell, stdin DEVNULL, closed inherited file
+descriptors, cwd /, new session; environment exactly LANG/LC_ALL=C
+(positive child independently checks names). Interpreter itself not
+independently pinned/attested; no real runtime or TLS context supplied.
+No network worker, CLI, automatic retry or fallback. The prior transport
+candidate is not wired to this supervisor.
+
+Parent monotonic deadline starts before launch, nonblocking separate
+stdout/stderr pipes with selector, bounded read: 128-byte stdout budget
+plus at most one overflow sentinel byte, any stderr stops with at most
+one byte read. Exact positive fixture output and zero exit required;
+closing both streams does not imply process exit. On deadline, overflow,
+unexpected stderr or process error: kill live direct child if needed,
+wait/reap up to one second and close pipes; cleanup failure separately
+held. Raw output and exceptions never reported. Deadline is enforced
+by parent for post-launch fixture, not a blocking Popen or OS scheduling
+bound; cleanup may extend elapsed time. Only fixed direct child supported,
+no descendant/process-tree or external resource isolation proof. The
+read cap is in parent IPC, not OS pipe occupancy or network receive
+budget. Fixture report always HOLD and hard-deadline/network/transport/
+acquisition/execution flags false. This is not a real metadata
+transport supervisor or execution authorization.
+
+Local Linux Python 3.12.16: `python -B skogskoll/tests/browser/customer-journey/test_metadata_supervisor_rehearsal.py -v`
+9/9 test methods, including actual success, sterile env, hang and
+closed-pipe hang, flood, exact boundary, stderr, wrong/nonzero, invalid
+scope/pin, synthetic spawn/cleanup failures. Repeat: 9/9 new, 11/11
+transport, 10/10 metadata, 8/8 bundle, Node 24.24.0 `node --test skogskoll/tests/customer*.test.mjs`
+25/25, syntax PASS. Additional local fixture observations: ok 22 ms,
+200-ms deadline hang 202 ms/closed-pipe hang 201 ms, both killed/reaped;
+flood 26 ms, 129 bytes read including sentinel, killed/reaped. Measurements
+are local observations, not contractual runtime bounds. No workflow
+or test selection change; Python opt-in.
+
+Next: define a separately reviewed real worker/supervisor protocol and
+immutable interpreter/script seal, strict IPC streaming envelope and
+independent hard launch/whole-request/whole-session deadline including
+cleanup. Rehearse accounting of all received bytes required by approved
+scope (including framing and buffering as relevant), fixed TLS/trust,
+peer/egress and no proxy/token, verified direct-child containment and
+bounded kill/reap; no positive provider request until these and exact
+execution location are reviewed. Previously selected disposable
+GitHub Ubuntu 24.04 candidate only, no workflow or dispatch yet. If
+network receipt budget or isolation cannot be guaranteed, HOLD.
+No live GETs, installs, payloads, browser, cloud, cost or production
+action. Actual browser 0/8, older 0/8, F03/F1R, Auth/PostgREST,
+map/CRS, source rights, persistent inbox and release held; payment parked.
