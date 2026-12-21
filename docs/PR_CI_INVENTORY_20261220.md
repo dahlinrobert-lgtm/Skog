@@ -302,3 +302,15 @@ Four cohorts + compare green, five ZIP SHA/CRC and independent byte-identical re
 ## CI-PROJECT-MANAGER-001: #2059 verified, benchmark retirement candidate
 
 #2059 merged; ordinary PR and main push tests green, guard verified zero root-data files, 220 exact ordered test identities and two JS syntax checks each; inventory skipped. Updated paired benchmark all five jobs green, five ZIP SHA/CRC and independent byte-identical replay; mean checkout 32.0690→4.7296s (-85.25%), materialized 974360326→82205520 bytes. Candidate removes only automatic PR trigger of experimental benchmark; manual benchmark, ordinary tests, full manual inventory route and versioned rollback retained. No actual manual inventory invoked. YAML/byte parity PASS; after owner merge read back manual-only definition and no automatic experiment. Authenticated pin HOLD unchanged. [Evidence](PROJECT_MANAGER_CHECKOUT_BASELINE_20261221.md).
+
+
+## CI-AUTH-PIN-001: #2042 verified; promotion candidate held
+
+Five hosted jobs green, all five ZIP SHA/CRC and independent byte-identical replay; 222 ordered reported passes and six eligible diagnostic profiles each. Mean checkout 32.342→6.827s (-78.89%), materialized 974098538→81943732 bytes. Candidate guarded ordinary sparse PR / default full manual + explicit sparse, versioned full rollback; 13 original steps unchanged, 15/15 regressions, YAML parity and tiny real Git negative tests. Requalify hosted experiment before acceptance; same-main ordinary routes before retiring auto triggers. Four older workflow overlaps #1483/#1491/#1508/#1509, actual patch additions already on main and preserved. Owner declined publication pending coordination; candidate branch only, no PR/execution/merge. [Evidence](PRIVATE_PROPERTY_AUTHENTICATED_PIN_CI_20261220.md).
+
+
+## CI-AUTH-PIN-001: previous HOLD resolved; guarded candidate refreshed
+
+Robert approved closing superseded #1483/#1491/#1508/#1509 without merge; exact 16/16 non-handover blob comparisons at replacements #1485/#1494/#1511, replacement CI green, all four verified closed/unmerged with references. Main 8987c872bed9eedfa599a655b97693a37094a570: 95 intervening commits, four candidate code/config blobs preserved; CI index append-only. 27/27 local regression tests, compile and YAML parity PASS; historical #2042 timing/evidence unchanged, hosted requalification pending. Fresh 44-PR preflight zero overlaps, READY_FOR_REVIEW. No deduplication, real data/source/Azure or permissions change; all 13 original commands retained. [Evidence](PRIVATE_PROPERTY_AUTHENTICATED_PIN_CI_20261220.md).
+
+Reconciled onto 13b4f143c56b964b403762a8f6b8ffb0ae95a6d3 after #2064, 43 observed open PRs and zero overlaps; four implementation blobs unchanged.
