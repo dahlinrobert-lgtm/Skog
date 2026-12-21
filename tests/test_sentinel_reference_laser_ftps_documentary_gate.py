@@ -480,6 +480,9 @@ class DocumentaryGateTests(unittest.TestCase):
         source = root / "scripts/sentinel_reference_laser_windows_file_contract.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
                          "85b3babed7e28fb2caa53a50cc24618c7f3477e315967ef5736183d833af586d")
+        reader_source = root / "scripts/sentinel_reference_laser_windows_reader_fixture.c"
+        self.assertEqual(hashlib.sha256(reader_source.read_bytes()).hexdigest(),
+                         "ffd19bbc87701bd41fec25e2e50b1ec35128f9bd0415de7b9fba4c2d726e2c45")
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -590,9 +593,59 @@ class DocumentaryGateTests(unittest.TestCase):
                     self.assertNotIn(b"private-path-fixture", result.stdout)
             if windows:
                 self.assertEqual(hashlib.sha256(binary.read_bytes()).hexdigest(), binary_digest)
+            reader_binary = pathlib.Path(directory) / ("native-reader.exe" if windows else "native-reader")
+            compiled = subprocess.run(
+                [str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
+                 "-pedantic", "-O2", *flags, str(reader_source), "-o", str(reader_binary)],
+                cwd=directory, env=env, capture_output=True, timeout=30)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            if windows:
+                self.assertEqual(compiled.stderr, b"")
+                self.assertLessEqual(reader_binary.stat().st_size, 4 * 1024 * 1024)
+                with reader_binary.open("rb") as stream:
+                    self.assertTrue(pe_x64_executable(stream.read(4096)))
+                reader_digest = hashlib.sha256(reader_binary.read_bytes()).hexdigest()
+            fixture_file = pathlib.Path(directory) / "native-reader-fixture.bin"
+            expected = bytes((i ^ 0x5A) & 0xFF for i in range(4096))
+            def check_reader(args, code, reason, metadata=False, handle=False):
+                result = subprocess.run([str(reader_binary), *args], cwd=directory,
+                                        env=env if windows else {"LC_ALL": "C"},
+                                        capture_output=True, timeout=5)
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertEqual(result.stderr, b"")
+                self.assertLessEqual(len(result.stdout), 1024)
+                self.assertEqual(json.loads(result.stdout), {
+                    "decision": "HOLD", "reason": reason,
+                    "metadata_fixture_passed": metadata, "windows_handle_fixture_passed": handle,
+                    "owner_entrypoint": False, "private_files_read": 0, "network_requests": 0,
+                    "native_binding_authorized": False, "actual_runtime_provenance_verified": False,
+                    "actual_network_isolation_verified": False, "certificate_store_accessed": False,
+                    "census_authorized": False, "listing_authorized": False, "download_authorized": False,
+                })
+                self.assertNotIn(b"private-path-fixture", result.stdout)
+
+            check_reader(["--plan"], 0, "reader_plan_only")
+            for args in ([], ["--owner"], ["--fixture", "private-path-fixture"]):
+                check_reader(args, 2, "reader_owner_held")
+                self.assertFalse(fixture_file.exists())
+            check_reader(["--fixture"], 0, "reader_windows_fixture_complete" if windows
+                         else "reader_metadata_fixture_complete", True, windows)
+            if windows:
+                self.assertEqual(fixture_file.stat().st_size, 4096)
+                self.assertEqual(fixture_file.read_bytes(), expected)
+                # CREATE_NEW collision rejects without overwriting the first fixture.
+                check_reader(["--fixture"], 2, "reader_handle_failed", True)
+                self.assertEqual(fixture_file.stat().st_size, 4096)
+                self.assertEqual(fixture_file.read_bytes(), expected)
+                self.assertEqual(hashlib.sha256(reader_binary.read_bytes()).hexdigest(), reader_digest)
+            else:
+                self.assertFalse(fixture_file.exists())
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
+            atexit.register(print, "Native Windows reader fixture: identity_reject_before_read=true "
+                            "bounded_read=4096 create_new_collision_rejected=true cleanup=true "
+                            "fixture_sha256=" + reader_digest + " provenance=held")
 
     def exercise_windows_wire_external_deadline(self):
         import multiprocessing as mp
