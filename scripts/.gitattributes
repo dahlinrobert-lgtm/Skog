@@ -27,3 +27,4 @@ sentinel_reference_laser_windows_file_contract.c text eol=lf
 sentinel_reference_laser_windows_reader_fixture.c text eol=lf
 sentinel_reference_laser_windows_job_fixture.c text eol=lf
 sentinel_reference_laser_windows_reader_job_composition.c text eol=lf
+sentinel_reference_laser_windows_path_fixture.c text eol=lf
