@@ -1,0 +1,150 @@
+import copy
+import json
+import unittest
+import subprocess
+import sys
+from pathlib import Path
+
+from scripts.inventory_status_handoff import ALIASES, consume_status
+
+NOW = "2026-12-21T08:00:00Z"
+
+
+def sample():
+    return dict(schema_version="status-candidate-1", report_state="metadata_ready",
+                reason="fresh_complete_declared_scope", observed_at_utc="2026-12-20T20:00:00.0000000Z",
+                max_age_hours=36, physical_residency_verified=False, file_read_authorized=False,
+                datasets=[dict(dataset_alias=a, candidate_count=1, scope_covered=True,
+                               status=s, reason=r, physical_residency_verified=False,
+                               file_read_authorized=False)
+                          for a, s, r in zip(ALIASES,
+                              ("local_candidate_hint", "remote_or_virtual_hint", "not_fully_local_hint"),
+                              ("ordinary_fixed_volume_metadata", "recall_on_open", "offline"))])
+
+
+class HandoffTest(unittest.TestCase):
+    def consume(self, doc, now=NOW):
+        return consume_status(json.dumps(doc).encode(), now)
+
+    def hold(self, result, why):
+        self.assertEqual(result["report_state"], "unknown")
+        self.assertEqual(result["reason"], why)
+        self.assertFalse(result["pilot_authorized"])
+        self.assertEqual(len(result["datasets"]), 3)
+        for row in result["datasets"]:
+            self.assertEqual(row["status"], "unknown")
+            self.assertFalse(row["physical_residency_verified"])
+            self.assertFalse(row["file_read_authorized"])
+            self.assertIsNone(row["candidate_count"])
+
+    def test_roundtrip(self):
+        doc = sample()
+        before = copy.deepcopy(doc)
+        result = self.consume(doc)
+        self.assertEqual(result["datasets"], doc["datasets"])
+        self.assertEqual(result["observed_at_utc"], doc["observed_at_utc"])
+        self.assertFalse(result["pilot_authorized"])
+        self.assertEqual(doc, before)
+
+    def test_scope_and_missing_are_not_absence(self):
+        doc = sample()
+        doc["datasets"][0].update(candidate_count=None, scope_covered=False, status="unknown", reason="scope_not_covered")
+        doc["datasets"][1].update(candidate_count=0, status="unknown", reason="candidate_not_observed")
+        self.assertEqual(self.consume(doc)["datasets"], doc["datasets"])
+
+    def test_time_exact_tick(self):
+        doc = sample()
+        self.assertEqual(self.consume(doc, "2026-12-22T08:00:00Z")["report_state"], "metadata_ready")
+        self.hold(self.consume(doc, "2026-12-22T08:00:00.0000001Z"), "handoff_stale_report")
+        self.hold(self.consume(doc, "2026-12-20T19:59:59.9999999Z"), "handoff_future_report")
+        self.hold(self.consume(doc, "2026-02-30T00:00:00Z"), "handoff_invalid_reference_time")
+
+    def test_source_unknown(self):
+        doc = sample()
+        doc.update(report_state="unknown", reason="adapter_disabled", observed_at_utc=None)
+        for row in doc["datasets"]:
+            row.update(status="unknown", reason="adapter_disabled", candidate_count=None, scope_covered=False)
+        self.hold(self.consume(doc), "adapter_disabled")
+
+    def test_no_batch_or_mismatch(self):
+        for why in ("residency_evidence_missing", "residency_evidence_mismatch"):
+            doc = sample()
+            doc["datasets"][0].update(status="unknown", reason=why)
+            result = self.consume(doc)
+            self.assertEqual(result["datasets"][0]["reason"], why)
+            self.assertFalse(result["pilot_authorized"])
+
+    def test_payload_bounds_and_invalid(self):
+        self.hold(consume_status(None, NOW), "handoff_unavailable")
+        for payload in (b"", b" " * 8193, b"\xff", b"[", b"[]" , b"null",
+                        b'{"a":1,"a":2}', b'{"a":NaN}', b"[" * 1500 + b"]" * 1500):
+            with self.subTest(payload=payload[:20]):
+                self.hold(consume_status(payload, NOW), "handoff_invalid_payload")
+
+    def test_semantic_mutations(self):
+        mutations = [
+            lambda d: d.update(schema_version="2.1"),
+            lambda d: d.update(max_age_hours=37),
+            lambda d: d.update(file_read_authorized=True),
+            lambda d: d.update(physical_residency_verified=0),
+            lambda d: d.update(observed_at_utc=None),
+            lambda d: d.update(reason="private-canary"),
+            lambda d: d.update(private_path="private-canary"),
+            lambda d: d.update(datasets=d["datasets"][:2]),
+            lambda d: d["datasets"][1].update(dataset_alias=ALIASES[0]),
+            lambda d: d["datasets"][0].update(dataset_alias="private-canary"),
+            lambda d: d["datasets"][0].update(candidate_count=True),
+            lambda d: d["datasets"][0].update(candidate_count=2),
+            lambda d: d["datasets"][0].update(scope_covered=False),
+            lambda d: d["datasets"][0].update(reason="offline"),
+            lambda d: d["datasets"][0].update(status="verified"),
+            lambda d: d["datasets"][0].update(file_read_authorized=True),
+            lambda d: d["datasets"][0].update(private_name="private-canary"),
+        ]
+        for n, mutate in enumerate(mutations):
+            with self.subTest(n=n):
+                doc = sample()
+                mutate(doc)
+                result = self.consume(doc)
+                self.hold(result, "handoff_invalid_payload")
+                self.assertNotIn("private-canary", json.dumps(result))
+
+    def test_duplicate_keys_in_nested_row(self):
+        data = json.dumps(sample()).replace('"candidate_count": 1', '"candidate_count": 1, "candidate_count": 1', 1)
+        self.hold(consume_status(data.encode(), NOW), "handoff_invalid_payload")
+
+    def test_cli_native_style_wire(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "inventory_status_handoff.py"
+        doc = sample()
+        for row in doc["datasets"]:
+            row.update(status="local_candidate_hint", reason="ordinary_fixed_volume_metadata")
+        # Windows PowerShell native pipeline appends CRLF to its compact JSON.
+        def invoke(now):
+            data = json.dumps(doc, separators=(",", ":")).encode("utf-8") + b"\r\n"
+            completed = subprocess.run([sys.executable, str(script), now], input=data,
+                                       capture_output=True, check=True, timeout=5)
+            self.assertEqual(completed.stderr, b"")
+            self.assertEqual(len(completed.stdout.splitlines()), 1)
+            return completed.stdout, json.loads(completed.stdout)
+        wire, result = invoke("2026-12-20T20:00:00Z")
+        self.assertIn(b'"observed_at_utc":"2026-12-20T20:00:00.0000000Z"', wire)
+        self.assertEqual(result["datasets"], doc["datasets"])
+        self.assertEqual(result["report_state"], "metadata_ready")
+        self.assertFalse(result["pilot_authorized"])
+        _, stale = invoke("2026-12-22T08:00:00.0000001Z")
+        self.hold(stale, "handoff_stale_report")
+        for row in doc["datasets"]:
+            row.update(status="unknown", reason="residency_evidence_missing")
+        wire, legacy = invoke("2026-12-20T20:00:00Z")
+        self.assertIn(b'"observed_at_utc":"2026-12-20T20:00:00.0000000Z"', wire)
+        self.assertEqual(legacy["datasets"], doc["datasets"])
+        self.assertEqual(legacy["report_state"], "metadata_ready")
+
+    def test_order_is_canonical(self):
+        doc = sample()
+        doc["datasets"].reverse()
+        self.assertEqual([d["dataset_alias"] for d in self.consume(doc)["datasets"]], list(ALIASES))
+
+
+if __name__ == "__main__":
+    unittest.main()
