@@ -489,6 +489,9 @@ class DocumentaryGateTests(unittest.TestCase):
         composition_source = root / "scripts/sentinel_reference_laser_windows_reader_job_composition.c"
         self.assertEqual(hashlib.sha256(composition_source.read_bytes()).hexdigest(),
                          "775fbf8b9a5192d97456ea8d0f59dcdbe4919cf0848f4a3c8ea5295a4d6669b5")
+        path_source = root / "scripts/sentinel_reference_laser_windows_path_fixture.c"
+        self.assertEqual(hashlib.sha256(path_source.read_bytes()).hexdigest(),
+                         "58e8dfd466389dbf4ccbee02c6aea2f2fbdab59c97dbb1e71e6742e186bb0488")
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -718,9 +721,70 @@ class DocumentaryGateTests(unittest.TestCase):
             else:
                 self.assertFalse(composed_file.exists())
                 self.assertEqual(list(composition_cwd.iterdir()), [])
+            path_binary = pathlib.Path(directory) / ("native-path.exe" if windows else "native-path")
+            compiled = subprocess.run(
+                [str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
+                 "-pedantic", "-O2", *flags, str(path_source), "-o", str(path_binary)],
+                cwd=directory, env=env, capture_output=True, timeout=30)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            self.assertEqual(compiled.stderr, b"")
+            if windows:
+                self.assertLessEqual(path_binary.stat().st_size, 4 * 1024 * 1024)
+                with path_binary.open("rb") as stream:
+                    self.assertTrue(pe_x64_executable(stream.read(4096)))
+                path_digest = hashlib.sha256(path_binary.read_bytes()).hexdigest()
+            path_cwd = pathlib.Path(directory) / "path-fixture"
+            path_cwd.mkdir()
+
+            def check_path(args, code, reason, metadata=False, handles=False):
+                result = subprocess.run([str(path_binary), *args], cwd=path_cwd,
+                                        env=env if windows else {"LC_ALL": "C"},
+                                        capture_output=True, timeout=15)
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertEqual(result.stderr, b"")
+                self.assertLessEqual(len(result.stdout), 1024)
+                self.assertEqual(json.loads(result.stdout), {
+                    "decision": "HOLD", "reason": reason,
+                    "metadata_fixture_passed": metadata, "windows_path_fixture_passed": handles,
+                    "owner_entrypoint": False, "private_files_read": 0, "fixture_bytes_read": 0,
+                    "network_requests": 0, "physical_residency_verified": False,
+                    "actual_network_isolation_verified": False, "actual_runtime_provenance_verified": False,
+                    "native_binding_authorized": False, "census_authorized": False,
+                    "listing_authorized": False, "download_authorized": False,
+                })
+                self.assertNotIn(b"private-path-fixture", result.stdout)
+
+            for args, code, reason in ((["--plan"], 0, "path_plan_only"), ([], 2, "path_owner_held"),
+                                       (["--owner"], 2, "path_owner_held"),
+                                       (["--fixture", "private-path-fixture"], 2, "path_owner_held")):
+                check_path(args, code, reason)
+                self.assertEqual(list(path_cwd.iterdir()), [])
+            check_path(["--fixture"], 0, "path_windows_complete" if windows
+                       else "path_metadata_complete", True, windows)
+            if windows:
+                names = {"path-fixture-a.bin", "path-fixture-b.bin", "path-fixture-alias.bin"}
+                self.assertEqual({p.name for p in path_cwd.iterdir()}, names)
+                a = (path_cwd / "path-fixture-a.bin").stat()
+                b = (path_cwd / "path-fixture-b.bin").stat()
+                alias = (path_cwd / "path-fixture-alias.bin").stat()
+                self.assertEqual((a.st_size, b.st_size, alias.st_size), (0, 0, 0))
+                self.assertEqual((a.st_nlink, b.st_nlink, alias.st_nlink), (2, 1, 2))
+                self.assertTrue(os.path.samefile(path_cwd / "path-fixture-a.bin",
+                                                path_cwd / "path-fixture-alias.bin"))
+                self.assertFalse(os.path.samefile(path_cwd / "path-fixture-a.bin",
+                                                 path_cwd / "path-fixture-b.bin"))
+                check_path(["--fixture"], 2, "path_windows_failed", True)
+                self.assertEqual({p.name for p in path_cwd.iterdir()}, names)
+                self.assertEqual(hashlib.sha256(path_binary.read_bytes()).hexdigest(), path_digest)
+            else:
+                self.assertEqual(list(path_cwd.iterdir()), [])
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
+            atexit.register(print, "Native Windows path fixture: ancestor_metadata=true "
+                            "identity_reopen=true hardlink_rejected=true fixed_empty_files=true "
+                            "fixture_bytes_read=0 cleanup=true fixture_sha256=" + path_digest +
+                            " physical_residency=held provenance=held")
             atexit.register(print, "Native Windows reader fixture: identity_reject_before_read=true "
                             "bounded_read=4096 create_new_collision_rejected=true cleanup=true "
                             "fixture_sha256=" + reader_digest + " provenance=held")
