@@ -1,7 +1,7 @@
 """Inert direct-child fixture supervisor; no real report entrypoint.
 
 Only caller-owned synthetic commands are supported at this stage. No shell,
-stdin, retries, file discovery, connector or persistent output. This is a
+real report stdin, retries, file discovery, connector or persistent output. This is a
 bounded acceptance window, not a hard OS process-tree containment guarantee:
 Popen, kernel termination and cleanup can block outside Python's control.
 """
@@ -95,7 +95,29 @@ class _Pipe:
             self.done.set()
 
 
-def supervise_fixture(command, now_utc, timeout=MAX_SECONDS):
+class _Input:
+    """Bounded private fixture input; never log data or exceptions."""
+    def __init__(self, stream, payload):
+        self.bad = threading.Event()
+        self.done = threading.Event()
+        self.thread = threading.Thread(target=self._write, args=(stream, payload), daemon=True)
+
+    def _write(self, stream, payload):
+        try:
+            with stream:
+                remaining = memoryview(payload)
+                while remaining:
+                    count = os.write(stream.fileno(), remaining[:4096])
+                    if count <= 0:
+                        raise OSError()
+                    remaining = remaining[count:]
+        except (OSError, ValueError):
+            self.bad.set()
+        finally:
+            self.done.set()
+
+
+def supervise_fixture(command, now_utc, timeout=MAX_SECONDS, *, fixture_input=None):
     """One direct child in synthetic tests only; no automatic retry.
 
     Deadline starts before Popen. Reserve a cleanup interval. Only release a
@@ -103,6 +125,8 @@ def supervise_fixture(command, now_utc, timeout=MAX_SECONDS):
     consumer validation inside the deadline. Caller must supply a trusted
     fixture command, never an owner report path, path binding or secret.
     """
+    if fixture_input is not None and (type(fixture_input) is not bytes or not 1 <= len(fixture_input) <= 131072):
+        return _hold("invalid_fixture_scope")
     if (type(timeout) not in (int, float) or not math.isfinite(timeout)
             or not 0.1 <= timeout <= MAX_SECONDS
             or type(command) not in (list, tuple) or not command
@@ -113,20 +137,25 @@ def supervise_fixture(command, now_utc, timeout=MAX_SECONDS):
     work_end = end - min(3.0, timeout / 3)
     proc = None
     pipes = []
+    writer = None
     reason = "child_failed"
     result = None
     try:
-        proc = subprocess.Popen(command, shell=False, stdin=subprocess.DEVNULL,
+        proc = subprocess.Popen(command, shell=False, stdin=subprocess.PIPE if fixture_input is not None else subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 close_fds=True)
         pipes = [_Pipe(proc.stdout, MAX_WIRE), _Pipe(proc.stderr, 0)]
         for pipe in pipes:
             pipe.thread.start()
+        if fixture_input is not None:
+            writer = _Input(proc.stdin, fixture_input)
+            writer.thread.start()
+        endpoints = pipes + ([writer] if writer is not None else [])
         while time.monotonic() < work_end:
-            if any(pipe.bad.is_set() for pipe in pipes):
+            if any(pipe.bad.is_set() for pipe in endpoints):
                 reason = "output_rejected"
                 break
-            if proc.poll() is not None and all(pipe.done.is_set() for pipe in pipes):
+            if proc.poll() is not None and all(pipe.done.is_set() for pipe in endpoints):
                 if proc.returncode == 0:
                     result = _validate(bytes(pipes[0].data), now_utc)
                 else:
@@ -146,15 +175,15 @@ def supervise_fixture(command, now_utc, timeout=MAX_SECONDS):
             except (OSError, subprocess.TimeoutExpired):
                 reason = "cleanup_unverified"
                 result = None
-            for pipe in pipes:
+            for pipe in pipes + ([writer] if writer is not None else []):
                 if pipe.thread.ident is not None:
                     pipe.thread.join(max(0, end - time.monotonic()))
-            if any(not pipe.done.is_set() for pipe in pipes) or proc.poll() is None:
+            if any(not pipe.done.is_set() for pipe in pipes + ([writer] if writer is not None else [])) or proc.poll() is None:
                 reason = "cleanup_unverified"
                 result = None
     if time.monotonic() >= end:
         return _hold("deadline_exceeded" if reason != "cleanup_unverified" else reason)
-    if any(pipe.bad.is_set() for pipe in pipes):
+    if any(pipe.bad.is_set() for pipe in pipes + ([writer] if writer is not None else [])):
         return _hold("output_rejected")
     if result is not None:
         return result
