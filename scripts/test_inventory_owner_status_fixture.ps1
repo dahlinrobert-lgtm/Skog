@@ -1,16 +1,55 @@
 # Only owned disposable CI files; never accepts an external report or path.
-param([switch]$EmitReceipt, [switch]$EmitParityMatrix)
+param([switch]$EmitReceipt, [switch]$EmitParityMatrix, [switch]$EmitReadParityMatrix)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'inventory-local-storage-residency-candidate.ps1')
 . (Join-Path $PSScriptRoot 'inventory-local-storage-status-candidate.ps1')
 . (Join-Path $PSScriptRoot 'inventory-local-storage-adapter-candidate.ps1')
 . (Join-Path $PSScriptRoot 'inventory-owner-status-receipt-candidate.ps1')
 Add-Type -Path (Join-Path $PSScriptRoot 'inventory-owner-report-reader-candidate.cs')
-# Fixed synthetic matrix at the byte-to-receipt seam. This deliberately does
-# not call any file reader or simulate qualified native handle evidence.
-if ($EmitParityMatrix) {
-    if ($EmitReceipt -or $env:GITHUB_ACTIONS -cne 'true' -or -not $env:RUNNER_TEMP) {
+# Fixed synthetic matrix at the byte-to-receipt seam. The separate read
+# mode additionally exercises the EXISTING exact-reader on owned CI files;
+# neither mode claims the shared FTPS-native reader or Job is qualified.
+if ($EmitParityMatrix -or $EmitReadParityMatrix) {
+    if ($EmitReceipt -or ($EmitParityMatrix -and $EmitReadParityMatrix) -or
+        $env:GITHUB_ACTIONS -cne 'true' -or -not $env:RUNNER_TEMP) {
         throw 'Parity matrix requires disposable hosted CI and exclusive mode.'
+    }
+    function Test-OwnedReadParity([byte[]]$Raw, $Bindings, $ReferenceReceipt) {
+        # Create a unique owned fixture directory; never overwrite existing
+        # files. Only two fixed name synthetic .json files per case.
+        $dir=Join-Path ([System.IO.Path]::GetTempPath()) ('inventory-read-matrix-'+[guid]::NewGuid().ToString('N'))
+        $dir=$dir.Substring(0,1).ToUpperInvariant()+$dir.Substring(1)
+        if (Test-Path -LiteralPath $dir) { throw 'Read parity directory exists.' }
+        $null=New-Item -ItemType Directory -Path $dir -ErrorAction Stop
+        $owned=@()
+        try {
+            foreach ($variant in @('plain','bom')) {
+                [byte[]]$expected=$Raw
+                if ($variant -ceq 'bom') { $expected=[byte[]](@(239,187,191)+$Raw) }
+                $path=Join-Path $dir ('report-'+$variant+'.json')
+                $stream=[IO.File]::Open($path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+                $owned+=@($path)
+                try { $stream.Write($expected,0,$expected.Length) } finally { $stream.Dispose() }
+                [byte[]]$observed=[InventoryOwnerReportReaderCandidate]::ReadExactCandidate($path)
+                if ($observed.Length -ne $expected.Length -or
+                    [Convert]::ToBase64String($observed) -cne [Convert]::ToBase64String($expected)) {
+                    throw 'Owned read parity byte mismatch.'
+                }
+                $fromRead=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $observed -Bindings $Bindings -NowUtc '2026-12-21T08:00:00Z'
+                if ($fromRead.decision -cne 'candidate' -or
+                    $fromRead.byte_count -ne $ReferenceReceipt.byte_count -or
+                    $fromRead.sha256 -cne $ReferenceReceipt.sha256 -or
+                    $fromRead.base64 -cne $ReferenceReceipt.base64) {
+                    throw 'Owned read parity receipt mismatch.'
+                }
+            }
+        } finally {
+            # No recursive deletion and no deletion of a pre-existing file.
+            foreach ($path in $owned) { Remove-Item -LiteralPath $path -ErrorAction Stop }
+            Remove-Item -LiteralPath $dir -ErrorAction Stop
+        }
+        # The success flag is produced only after both exact reads and cleanup.
+        return $true
     }
     $matrixAliases=@('boden_property','planned_harvest','completed_harvest')
     $rootIds=@(('a'*64),('b'*64),('c'*64))
@@ -45,7 +84,12 @@ if ($EmitParityMatrix) {
                 $raw=$matrixEncoding.GetBytes(($matrixReport | ConvertTo-Json -Depth 8 -Compress))
                 $candidate=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $raw -Bindings $matrixBindings -NowUtc '2026-12-21T08:00:00Z'
                 if ($candidate.decision -cne 'candidate') { throw 'Synthetic matrix receipt denied.' }
-                [pscustomobject]@{states=$states;receipt=$candidate}
+                if ($EmitReadParityMatrix) {
+                    $matched=Test-OwnedReadParity $raw $matrixBindings $candidate
+                    [pscustomobject]@{states=$states;receipt=$candidate;file_parity=$matched}
+                } else {
+                    [pscustomobject]@{states=$states;receipt=$candidate}
+                }
             }
         }
     })
