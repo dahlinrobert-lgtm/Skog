@@ -5,6 +5,10 @@ on:
       - ".github/workflows/authenticated-pin-checkout-benchmark.yml"
       - "scripts/ci_authenticated_pin_checkout.py"
       - "tests/test_ci_authenticated_pin_checkout.py"
+      - ".github/workflows/private-property-authenticated-pin.yml"
+      - "scripts/ci_customer_ui_checkout.py"
+      - "scripts/ci_authenticated_pin_evidence.py"
+      - "tests/test_ci_authenticated_pin_evidence.py"
   workflow_dispatch:
 permissions:
   contents: read

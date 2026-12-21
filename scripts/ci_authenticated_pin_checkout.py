@@ -16,6 +16,8 @@ from scripts import ci_customer_ui_checkout as shared
 
 WORKFLOW = ".github/workflows/private-property-authenticated-pin.yml"
 WORKFLOW_SHA256 = "73f237e43286d2c16c3bb3fb8e5ab99c5ce344f3ef2126b5e48762a244b274ca"
+PROMOTED_WORKFLOW_SHA256 = "db7799f5cf79a314e083e61d4b707c1bc50ffe29baaff35cb18d6c320bb69e05"
+FALLBACK_WORKFLOW_SHA256 = "8556516ace8f49c619f415fa873907101a8dd573bcd00bcb804ef75511d9c9cb"
 LOCK = "requirements/private-property-crypto-linux-py312.txt"
 VERSIONS = {"cryptography": "51.0.1", "cffi": "2.1.1", "pycparser": "3.12"}
 LEVELS = (1, 2, 4, 8)
@@ -26,10 +28,16 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def workflow_digest(root):
+    value = digest(root / WORKFLOW)
+    if value not in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
+        raise ValueError("ordinary workflow changed; review and rebind")
+    return value
+
+
 def commands(root):
     path = root / WORKFLOW
-    if digest(path) != WORKFLOW_SHA256:
-        raise ValueError("ordinary workflow changed; review and rebind")
+    bound = workflow_digest(root)
     lines = path.read_text().splitlines()
     result = []
     for i, line in enumerate(lines):
@@ -45,6 +53,9 @@ def commands(root):
                 block.append(item[10:])
             command = "\n".join(block)
         result.append(command)
+    if bound in (PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
+        require(result and result[0] == 'git diff --quiet HEAD --\npython -m scripts.ci_customer_ui_checkout --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/pin-checkout-guard.json" verify-checkout --mode "$PIN_CHECKOUT_MODE"', "unexpected guard")
+        result = result[1:]
     if len(result) != 13:
         raise ValueError("unexpected ordinary command sequence")
     return result
@@ -267,7 +278,7 @@ def worker(root, mode, trial, revision, seconds):
     negative = negative_control(root)
     clean(root)
     require(shared.verify_checkout(root,mode,revision)==census, "checkout changed")
-    return {"mode":mode,"trial":trial,"revision":revision,"workflow_sha256":WORKFLOW_SHA256,
+    return {"mode":mode,"trial":trial,"revision":revision,"workflow_sha256":workflow_digest(root),
             "checkout_seconds":seconds,"checkout":census,"runtime":rt,"lock":locks,
             "commands":expected,"negative_control":negative,"logs":logs}
 
@@ -283,7 +294,7 @@ def compare(reports, root, revision):
         t,m = key
         r = reports[key]
         require(r["mode"]==m and type(r["trial"]) is int and r["trial"]==t
-                and r["revision"]==revision and r["workflow_sha256"]==WORKFLOW_SHA256
+                and r["revision"]==revision and r["workflow_sha256"]==workflow_digest(root)
                 and r["commands"]==expected and r["lock"]==locks and r["negative_control"] is True,
                 "cohort provenance mismatch")
         rt = r["runtime"]
