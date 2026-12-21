@@ -8,6 +8,9 @@ on:
       - "scripts/test_inventory_local_storage_residency.ps1"
       - "scripts/inventory-local-storage-status-candidate.ps1"
       - "scripts/inventory-local-storage-adapter-candidate.ps1"
+      - "scripts/inventory-owner-report-reader-candidate.cs"
+      - "scripts/inventory-owner-status-receipt-candidate.ps1"
+      - "scripts/test_inventory_owner_status_fixture.ps1"
       - "scripts/inventory_status_handoff.py"
       - "tests/test_inventory_status_handoff.py"
       - "scripts/inventory_transport_evidence.py"
@@ -25,6 +28,9 @@ on:
       - "scripts/test_inventory_local_storage_residency.ps1"
       - "scripts/inventory-local-storage-status-candidate.ps1"
       - "scripts/inventory-local-storage-adapter-candidate.ps1"
+      - "scripts/inventory-owner-report-reader-candidate.cs"
+      - "scripts/inventory-owner-status-receipt-candidate.ps1"
+      - "scripts/test_inventory_owner_status_fixture.ps1"
       - "scripts/inventory_status_handoff.py"
       - "tests/test_inventory_status_handoff.py"
       - "scripts/inventory_transport_evidence.py"
@@ -54,6 +60,8 @@ jobs:
             "scripts/test_inventory_local_storage_residency.ps1",
             "scripts/inventory-local-storage-status-candidate.ps1",
             "scripts/inventory-local-storage-adapter-candidate.ps1",
+            "scripts/inventory-owner-status-receipt-candidate.ps1",
+            "scripts/test_inventory_owner_status_fixture.ps1",
             "scripts/test_inventory_local_storage_status.ps1",
             "scripts/test_inventory_native_directory_fixture.ps1",
             "scripts/test_inventory_local_storage.ps1",
@@ -91,6 +99,11 @@ jobs:
         shell: powershell
         run: |
           ./scripts/test_inventory_native_directory_fixture.ps1
+      - name: Rehearse owner report reader and receipt on owned CI fixtures
+        shell: powershell
+        timeout-minutes: 2
+        run: |
+          ./scripts/test_inventory_owner_status_fixture.ps1
       - name: Parse PowerShell scripts
         shell: pwsh
         run: |
@@ -100,6 +113,8 @@ jobs:
             "scripts/test_inventory_local_storage_residency.ps1",
             "scripts/inventory-local-storage-status-candidate.ps1",
             "scripts/inventory-local-storage-adapter-candidate.ps1",
+            "scripts/inventory-owner-status-receipt-candidate.ps1",
+            "scripts/test_inventory_owner_status_fixture.ps1",
             "scripts/test_inventory_local_storage_status.ps1",
             "scripts/test_inventory_native_directory_fixture.ps1",
             "scripts/install-local-storage-inventory-task.ps1"
