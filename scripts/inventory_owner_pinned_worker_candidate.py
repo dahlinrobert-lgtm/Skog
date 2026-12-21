@@ -145,6 +145,8 @@ try {
     foreach ($name in @('inventory-local-storage-residency-candidate.ps1','inventory-local-storage-status-candidate.ps1','inventory-local-storage-adapter-candidate.ps1','inventory-owner-status-receipt-candidate.ps1')) {
         . ([scriptblock]::Create($code[$name]))
     }
+    $failure=50
+    if (-not [InventoryOwnerReportReaderCandidate]::IsExactReportPath([string]$frame.job.report_path)) { throw 'hold' }
     $failure=47
     [byte[]]$bytes=[InventoryOwnerReportReaderCandidate]::ReadExactCandidate([string]$frame.job.report_path)
     $failure=48
