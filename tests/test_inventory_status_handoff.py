@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from scripts.inventory_status_handoff import ALIASES, consume_status
+from scripts.property_boden_inventory_triage import project_boden_inventory_triage
 
 NOW = "2026-12-21T08:00:00Z"
 
@@ -164,6 +165,83 @@ class HandoffTest(unittest.TestCase):
                 self.assertEqual(result["datasets"], doc["datasets"])
                 self.assertFalse(result["pilot_authorized"])
 
+    def assert_boden_triage_matrix(self, raw, states):
+        result = project_boden_inventory_triage(raw, NOW)
+        self.assertEqual(result["decision"], "HOLD")
+        self.assertEqual(result["source_report_state"], "metadata_ready")
+        self.assertEqual(result["source_observed_at_utc"], "2026-12-21T07:00:00.1234567Z")
+        self.assertEqual(result["source_reason"], "fresh_complete_declared_scope")
+        for flag in ("physical_residency_verified", "file_read_authorized", "pilot_authorized"):
+            self.assertIs(result[flag], False)
+        self.assertEqual([p["phase"] for p in result["phases"]], ["P0a", "P0b"])
+        for phase, indices in zip(result["phases"], ((0, 1), (0, 2))):
+            self.assertEqual(phase["decision"], "HOLD")
+            self.assertEqual(phase["required_datasets"], [ALIASES[i] for i in indices])
+            self.assertEqual(phase["unassessed"], [])
+            self.assertEqual(phase["scope_not_covered"], [ALIASES[i] for i in indices if states[i] == 0])
+            self.assertEqual(phase["candidate_not_observed"], [ALIASES[i] for i in indices if states[i] == 1])
+            self.assertEqual(phase["observed_candidates"], [
+                dict(dataset_alias=ALIASES[i], status="unknown", reason="residency_evidence_missing")
+                for i in indices if states[i] == 2])
+            self.assertEqual(phase["next_evidence"],
+                             "physical_residency_and_custody_unverified" if all(states[i] == 2 for i in indices)
+                             else "scope_or_candidate_metadata_required")
+
+    def test_boden_triage_27_coverage_states(self):
+        for states in itertools.product(range(3), repeat=3):
+            with self.subTest(states=states):
+                doc = self.matrix_document(states)
+                self.assert_boden_triage_matrix(json.dumps(doc).encode(), states)
+
+    def test_boden_triage_hints_never_authorize(self):
+        doc = sample()
+        result = project_boden_inventory_triage(json.dumps(doc).encode(), NOW)
+        for phase, indices in zip(result["phases"], ((0, 1), (0, 2))):
+            self.assertEqual(phase["decision"], "HOLD")
+            self.assertEqual(phase["next_evidence"], "physical_residency_and_custody_unverified")
+            self.assertEqual(phase["observed_candidates"], [
+                {field: doc["datasets"][i][field] for field in ("dataset_alias", "status", "reason")}
+                for i in indices])
+        for flag in ("physical_residency_verified", "file_read_authorized", "pilot_authorized"):
+            self.assertIs(result[flag], False)
+        # Reordering input cannot change phase requirements or interpretation.
+        doc["datasets"].reverse()
+        self.assertEqual(project_boden_inventory_triage(json.dumps(doc).encode(), NOW), result)
+
+    def test_boden_triage_unknown_is_not_uncovered_or_absent(self):
+        doc = sample()
+        raw = json.dumps(doc).encode()
+        forged = copy.deepcopy(doc)
+        forged["datasets"][0]["private_path"] = "private-canary"
+        unknown = copy.deepcopy(doc)
+        unknown.update(report_state="unknown", reason="adapter_disabled", observed_at_utc=None)
+        for row in unknown["datasets"]:
+            row.update(status="unknown", reason="adapter_disabled", candidate_count=None, scope_covered=False)
+        cases = ((None, NOW, "handoff_unavailable"),
+                 (raw, "2026-12-22T08:00:00.0000001Z", "handoff_stale_report"),
+                 (raw, "2026-12-20T19:59:59.9999999Z", "handoff_future_report"),
+                 (raw, "bad-clock", "handoff_invalid_reference_time"),
+                 (json.dumps(forged).encode(), NOW, "handoff_invalid_payload"),
+                 (json.dumps(unknown).encode(), NOW, "adapter_disabled"),
+                 (b" " * 8193, NOW, "handoff_invalid_payload"))
+        for payload, clock, reason in cases:
+            with self.subTest(reason=reason):
+                result = project_boden_inventory_triage(payload, clock)
+                self.assertEqual(result["source_reason"], reason)
+                self.assertIsNone(result["source_observed_at_utc"])
+                self.assertEqual(result["source_report_state"], "unknown")
+                self.assertEqual(result["decision"], "HOLD")
+                self.assertNotIn("private-canary", json.dumps(result))
+                for phase in result["phases"]:
+                    self.assertEqual(phase["decision"], "HOLD")
+                    self.assertEqual(phase["unassessed"], phase["required_datasets"])
+                    self.assertEqual(phase["scope_not_covered"], [])
+                    self.assertEqual(phase["candidate_not_observed"], [])
+                    self.assertEqual(phase["observed_candidates"], [])
+                    self.assertEqual(phase["next_evidence"], "valid_fresh_inventory_status_required")
+                for flag in ("physical_residency_verified", "file_read_authorized", "pilot_authorized"):
+                    self.assertIs(result[flag], False)
+
     @unittest.skipUnless(os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true",
                          "hosted Windows synthetic matrix only")
     def test_inventory_coverage_matrix_actual_producer(self):
@@ -209,6 +287,7 @@ class HandoffTest(unittest.TestCase):
                 self.assertEqual(result["datasets"], expected["datasets"])
                 self.assertEqual(result["observed_at_utc"], expected["observed_at_utc"])
                 self.assertFalse(result["pilot_authorized"])
+                self.assert_boden_triage_matrix(raw, states)
                 self.hold(consume_status(raw, "2026-12-22T19:00:00.1234568Z"),
                           "handoff_stale_report")
 
