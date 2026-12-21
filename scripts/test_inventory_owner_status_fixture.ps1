@@ -1,6 +1,6 @@
 # Only owned disposable CI files; never accepts an external report or path.
 param([switch]$EmitReceipt, [switch]$EmitParityMatrix, [switch]$EmitReadParityMatrix,
-      [ValidateSet('uncovered','mixed','observed')][string]$EmitSupervisedReadCase)
+      [ValidateSet('uncovered','mixed','observed','hardlink')][string]$EmitSupervisedReadCase)
 $singleCase=$PSBoundParameters.ContainsKey('EmitSupervisedReadCase')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'inventory-local-storage-residency-candidate.ps1')
@@ -17,9 +17,10 @@ if ($EmitParityMatrix -or $EmitReadParityMatrix -or $singleCase) {
         $env:GITHUB_ACTIONS -cne 'true' -or -not $env:RUNNER_TEMP) {
         throw 'Parity matrix requires disposable hosted CI and exclusive mode.'
     }
-    function Test-OwnedReadParity([byte[]]$Raw, $Bindings, $ReferenceReceipt) {
+    function Test-OwnedReadParity([byte[]]$Raw, $Bindings, $ReferenceReceipt, [bool]$TestHardlink) {
         # Create a unique owned fixture directory; never overwrite existing
-        # files. Only two fixed name synthetic .json files per case.
+        # files. Two fixed synthetic .json files and, in hardlink
+        # mode only, one temporary alias per encoding.
         $dir=Join-Path ([System.IO.Path]::GetTempPath()) ('inventory-read-matrix-'+[guid]::NewGuid().ToString('N'))
         $dir=$dir.Substring(0,1).ToUpperInvariant()+$dir.Substring(1)
         if (Test-Path -LiteralPath $dir) { throw 'Read parity directory exists.' }
@@ -33,6 +34,35 @@ if ($EmitParityMatrix -or $EmitReadParityMatrix -or $singleCase) {
                 $stream=[IO.File]::Open($path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
                 $owned+=@($path)
                 try { $stream.Write($expected,0,$expected.Length) } finally { $stream.Dispose() }
+                if ($TestHardlink) {
+                    # Positive control before linking the exact same valid report.
+                    [byte[]]$beforeLink=[InventoryOwnerReportReaderCandidate]::ReadExactCandidate($path)
+                    if ([Convert]::ToBase64String($beforeLink) -cne [Convert]::ToBase64String($expected)) {
+                        throw 'Identity fixture positive control mismatch.'
+                    }
+                    $aliasPath=Join-Path $dir ('alias-'+$variant+'.json')
+                    if (Test-Path -LiteralPath $aliasPath) { throw 'Identity fixture alias exists.' }
+                    # Both names are created in the fresh owned CI directory.
+                    # Never use Force or accept a caller-provided path.
+                    $null=New-Item -ItemType HardLink -Path $aliasPath -Target $path -ErrorAction Stop
+                    $owned+=@($aliasPath)
+                    if ((Get-Item -LiteralPath $aliasPath -ErrorAction Stop).Length -ne $expected.Length) {
+                        throw 'Identity fixture alias size mismatch.'
+                    }
+                    foreach ($linkedPath in @($path,$aliasPath)) {
+                        $denied=$false
+                        try { $null=[InventoryOwnerReportReaderCandidate]::ReadExactCandidate($linkedPath) }
+                        catch {
+                            if ($_.Exception.GetBaseException().Message -cne 'report_reader_hold') { throw }
+                            $denied=$true
+                        }
+                        if (-not $denied) { throw 'Identity fixture accepted a linked report.' }
+                    }
+                    Remove-Item -LiteralPath $aliasPath -ErrorAction Stop
+                    $owned=@($owned | Where-Object { $_ -cne $aliasPath })
+                    if (Test-Path -LiteralPath $aliasPath) { throw 'Identity fixture alias cleanup failed.' }
+                    # Same report must be accepted after the second name is gone.
+                }
                 [byte[]]$observed=[InventoryOwnerReportReaderCandidate]::ReadExactCandidate($path)
                 if ($observed.Length -ne $expected.Length -or
                     [Convert]::ToBase64String($observed) -cne [Convert]::ToBase64String($expected)) {
@@ -64,7 +94,7 @@ if ($EmitParityMatrix -or $EmitReadParityMatrix -or $singleCase) {
                 $states=@($a,$b,$c)
                 if ($singleCase) {
                     $key=$states -join ','
-                    $selected=@{uncovered='0,0,0';mixed='0,1,2';observed='2,2,2'}
+                    $selected=@{uncovered='0,0,0';mixed='0,1,2';observed='2,2,2';hardlink='0,1,2'}
                     if ($key -cne $selected[$EmitSupervisedReadCase]) { continue }
                 }
                 # Retain an unrelated complete empty root even when none of
@@ -94,7 +124,7 @@ if ($EmitParityMatrix -or $EmitReadParityMatrix -or $singleCase) {
                 $candidate=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $raw -Bindings $matrixBindings -NowUtc '2026-12-21T08:00:00Z'
                 if ($candidate.decision -cne 'candidate') { throw 'Synthetic matrix receipt denied.' }
                 if ($EmitReadParityMatrix -or $singleCase) {
-                    $fromRead=Test-OwnedReadParity $raw $matrixBindings $candidate
+                    $fromRead=Test-OwnedReadParity $raw $matrixBindings $candidate ($singleCase -and $EmitSupervisedReadCase -ceq "hardlink")
                     [pscustomobject]@{states=$states;receipt=$fromRead;file_parity=$true}
                 } else {
                     [pscustomobject]@{states=$states;receipt=$candidate}
