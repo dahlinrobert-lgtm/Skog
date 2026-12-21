@@ -1,11 +1,58 @@
 # Only owned disposable CI files; never accepts an external report or path.
-param([switch]$EmitReceipt)
+param([switch]$EmitReceipt, [switch]$EmitParityMatrix)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'inventory-local-storage-residency-candidate.ps1')
 . (Join-Path $PSScriptRoot 'inventory-local-storage-status-candidate.ps1')
 . (Join-Path $PSScriptRoot 'inventory-local-storage-adapter-candidate.ps1')
 . (Join-Path $PSScriptRoot 'inventory-owner-status-receipt-candidate.ps1')
 Add-Type -Path (Join-Path $PSScriptRoot 'inventory-owner-report-reader-candidate.cs')
+# Fixed synthetic matrix at the byte-to-receipt seam. This deliberately does
+# not call any file reader or simulate qualified native handle evidence.
+if ($EmitParityMatrix) {
+    if ($EmitReceipt -or $env:GITHUB_ACTIONS -cne 'true' -or -not $env:RUNNER_TEMP) {
+        throw 'Parity matrix requires disposable hosted CI and exclusive mode.'
+    }
+    $matrixAliases=@('boden_property','planned_harvest','completed_harvest')
+    $rootIds=@(('a'*64),('b'*64),('c'*64))
+    $matrixEncoding=[System.Text.UTF8Encoding]::new($false,$true)
+    $cases=@(foreach ($a in 0..2) {
+        foreach ($b in 0..2) {
+            foreach ($c in 0..2) {
+                $states=@($a,$b,$c)
+                # Retain an unrelated complete empty root even when none of
+                # the three target scopes is covered.
+                $matrixRoots=@([pscustomobject]@{root_id=('d'*64);status='complete';error_count=0;file_count=0})
+                $matrixRows=@()
+                $matrixBindings=@()
+                for ($i=0; $i -lt 3; $i++) {
+                    $name='synthetic-fixture\item-'+$i+'.zip'
+                    $id=$rootIds[$i]
+                    $matrixBindings += [pscustomobject]@{dataset_alias=$matrixAliases[$i];root_id=$id;relative_path=$name}
+                    if ($states[$i] -gt 0) {
+                        $count=0
+                        if ($states[$i] -eq 2) { $count=1 }
+                        $matrixRoots += [pscustomobject]@{root_id=$id;status='complete';error_count=0;file_count=$count}
+                        if ($count -eq 1) {
+                            $matrixRows += [pscustomobject]@{root_id=$id;relative_path=$name;size_bytes=10}
+                        }
+                    }
+                }
+                $matrixReport=[pscustomobject]@{
+                    schema_version='2.1';scan_mode='read-only';generated_at_utc='2026-12-21T07:00:00.1234567Z'
+                    inventory_status='complete';discovery_complete=$true;hash_enabled=$false;error_count=0
+                    root_count=$matrixRoots.Count;file_count=$matrixRows.Count;roots=$matrixRoots;files=$matrixRows
+                }
+                $raw=$matrixEncoding.GetBytes(($matrixReport | ConvertTo-Json -Depth 8 -Compress))
+                $candidate=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $raw -Bindings $matrixBindings -NowUtc '2026-12-21T08:00:00Z'
+                if ($candidate.decision -cne 'candidate') { throw 'Synthetic matrix receipt denied.' }
+                [pscustomobject]@{states=$states;receipt=$candidate}
+            }
+        }
+    })
+    if ($cases.Count -ne 27) { throw 'Synthetic matrix case count mismatch.' }
+    ConvertTo-Json -InputObject $cases -Depth 6 -Compress
+    return
+}
 function Assert-Hold($result) {
     if ($result.decision -cne 'HOLD' -or $result.byte_count -ne 0 -or
         $null -ne $result.sha256 -or $null -ne $result.base64) { throw 'Fixture did not fail closed.' }

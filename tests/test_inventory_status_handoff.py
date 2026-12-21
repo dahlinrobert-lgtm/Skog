@@ -1,4 +1,8 @@
+import base64
 import copy
+import hashlib
+import itertools
+import os
 import json
 import unittest
 import subprocess
@@ -139,6 +143,63 @@ class HandoffTest(unittest.TestCase):
         self.assertIn(b'"observed_at_utc":"2026-12-20T20:00:00.0000000Z"', wire)
         self.assertEqual(legacy["datasets"], doc["datasets"])
         self.assertEqual(legacy["report_state"], "metadata_ready")
+
+    @staticmethod
+    def matrix_document(states):
+        doc = sample()
+        doc["observed_at_utc"] = "2026-12-21T07:00:00.1234567Z"
+        for row, state in zip(doc["datasets"], states):
+            row.update(candidate_count=(None, 0, 1)[state],
+                       scope_covered=state != 0, status="unknown",
+                       reason=("scope_not_covered", "candidate_not_observed",
+                               "residency_evidence_missing")[state])
+        return doc
+
+    def test_inventory_coverage_matrix_oracle(self):
+        for states in itertools.product(range(3), repeat=3):
+            with self.subTest(states=states):
+                doc = self.matrix_document(states)
+                result = self.consume(doc)
+                self.assertEqual(result["report_state"], "metadata_ready")
+                self.assertEqual(result["datasets"], doc["datasets"])
+                self.assertFalse(result["pilot_authorized"])
+
+    @unittest.skipUnless(os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true",
+                         "hosted Windows synthetic matrix only")
+    def test_inventory_coverage_matrix_actual_producer(self):
+        shell = (Path(os.environ["SystemRoot"]) /
+                 "System32/WindowsPowerShell/v1.0/powershell.exe")
+        script = Path(__file__).resolve().parents[1] / "scripts" / "test_inventory_owner_status_fixture.ps1"
+        process = subprocess.run([str(shell), "-NoLogo", "-NoProfile", "-NonInteractive",
+                                  "-File", str(script), "-EmitParityMatrix"],
+                                 capture_output=True, timeout=60, check=True)
+        self.assertEqual(process.stderr, b"")
+        self.assertLessEqual(len(process.stdout), 131072)
+        matrix = json.loads(process.stdout)
+        states_list = list(itertools.product(range(3), repeat=3))
+        self.assertEqual(len(matrix), len(states_list))
+        for states, case in zip(states_list, matrix):
+            with self.subTest(states=states):
+                self.assertEqual(set(case), {"states", "receipt"})
+                self.assertEqual(tuple(case["states"]), states)
+                receipt = case["receipt"]
+                self.assertEqual(set(receipt), {"decision", "byte_count", "sha256", "base64"})
+                self.assertEqual(receipt["decision"], "candidate")
+                raw = base64.b64decode(receipt["base64"], validate=True)
+                self.assertTrue(0 < len(raw) <= 8192)
+                self.assertEqual(len(raw), receipt["byte_count"])
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), receipt["sha256"])
+                expected = self.matrix_document(states)
+                self.assertEqual(json.loads(raw), expected)
+                for sentinel in (b"synthetic-fixture", b".zip", b"root_id", b"relative_path"):
+                    self.assertNotIn(sentinel, raw)
+                result = consume_status(raw, NOW)
+                self.assertEqual(result["report_state"], "metadata_ready")
+                self.assertEqual(result["datasets"], expected["datasets"])
+                self.assertEqual(result["observed_at_utc"], expected["observed_at_utc"])
+                self.assertFalse(result["pilot_authorized"])
+                self.hold(consume_status(raw, "2026-12-22T19:00:00.1234568Z"),
+                          "handoff_stale_report")
 
     def test_order_is_canonical(self):
         doc = sample()
