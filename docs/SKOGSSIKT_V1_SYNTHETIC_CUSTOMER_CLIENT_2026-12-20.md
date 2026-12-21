@@ -914,3 +914,85 @@ Owner requested continuation after #2071 merge; append-only handover.
 No automatic merge or dispatch.
 
 Reconciled after verified #2073 merge on `3052e38c9f9e7b72bff47c17bdec9d9d6cd5c41f`; prior candidate preserved. Fresh preflight REVIEW: 43 observed open PRs, 29 older overlaps only central handover, no recent overlap/missing known file list, authoritative census partial. No auto-merge or dispatch.
+
+
+## 2026-12-21 – Hosted no-provider observation result (V1-JOURNEY-BROWSER-11)
+
+#2074 merged `2abdc57c1e96ec4c50d4932d800c8e3ba7da35f3`; PR UI/source
+probe runs 50863599653/50863599733 and main push 50863735081/50863735144
+all successful. Owner manually dispatched the reviewed workflow.
+Both observed dispatch records are associated with main revision
+`3949c936c799f531a9a7f11e97378597f84ed89e` (#2075 merged).
+Exact workflow blob `9a5ee7af9c4402f90ca2ec9d66f7ab1642163958` and
+source blob `c9ede25bd190e3bb975cb7a11cbea074003377e8` match #2074.
+[Run #1](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50869188066)
+conclusion skipped, observation job 157011252906 skipped; no actual
+observation. Input choice not independently retrieved. 
+[Run #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50869213545)
+conclusion success; observation job 157011341344: setup, fixed local
+indicators and completion all successful; zero artifacts observed.
+Platform log labels runner 2.338.2, Ubuntu 24.04.5 LTS, image
+20261129.29.1; these are reported labels, not trust attestations.
+Log timestamps 18:27:00.5828014Z–18:27:01.6332891Z (about 1.05 s
+visible log span, not full queue/cleanup/hard deadline). GitHub minimum
+platform token metadata read appears in setup log despite permissions: {};
+probe child sterile named-env checks do not prove all credentials absent.
+No raw OS/proc data disclosed by observation; platform normal log metadata
+exists. No explicit external data provider calls in the reviewed probe;
+not an independent network-byte or egress attestation.
+
+Single sanitized report extracted from successful job log, ASCII JSON
+with reconstructed final LF: 834 bytes (within 4 KiB),
+SHA256 `2f8916132dce0200ebf3b6807d5004447ee11a3dc11e9fbbfa91cef58af2b95e` of that reconstruction (not raw log archive).
+Schema and HOLD status checked, all verification/authorization flags
+false. Exact observations:
+
+| Indicator | Result |
+|---|---|
+| Observation complete | true |
+| Ubuntu 24.04, x86_64, Python major/minor 3.12 | true / true / true |
+| Isolated flags, nonroot, effective capabilities zero | true / true / true |
+| Fixed forbidden environment names absent | true |
+| NoNewPrivs | false |
+| Seccomp filter | false |
+| Nonloopback route counts IPv4 / IPv6 | 5 / 3 |
+| Candidate indicators match | false |
+| Decision | HOLD: candidate_indicators_not_met |
+
+The successful workflow is successful *measurement*, not a passed
+isolation/activation gate. Actual standard hosted runner does not meet
+the candidate controls as launched; listed route counts are indicators,
+not proof of actual egress or of a network breach. No new dispatcher
+attempt, retry or fallback; the approved one actual observation is
+consumed. No provider acquisition, browser start, installation or cloud
+change is authorized. Do not retry standard runner unchanged.
+
+Next: offline design/review of an explicit disposable process/network
+containment candidate (unprivileged, NoNewPrivs, seccomp, deny-by-default
+egress, loopback-only browser test path; deny by default on unsupported
+or indeterminate capability), separate from the provider metadata GET
+path which would need an individually reviewed exact destination policy.
+Assess fixed interpreter/dependency/image provenance, hard limits,
+launch/cleanup and sanitized evidence. No weakening the required checks
+or assuming route count proves isolation. No install or activation
+through this design; any exact live test requires fresh owner decision
+with actual runtime, cost and scope. Actual browser 0/8, older 0/8.
+F03/F1R, Auth/PostgREST, map/CRS, source rights, persistent inbox and
+release held; payment parked.
+
+Publication preflight on `a28c6e2e96308243d5b8f268c1d95f721e5712e5`: REVIEW, 35 observed open PRs,
+21 older overlaps only in central handover, no recent overlap or missing
+known filename lists; authoritative completeness unavailable. Unique
+append to current main; owner continuation, no auto-merge. Documentation
+only, no new code tests (report parsed locally, fixed schema/status and
+false gates checked), no workflow changes or further run.
+
+Reconciled after verified #2077 merge on `261e857ab3c24148fe165f427b0abe18a360f750`;
+fresh preflight REVIEW: 25 observed open PRs, 11 older overlaps only
+central handover, no recent overlap or missing known list; completeness
+unknown. Prior evidence preserved; no new run or auto-merge.
+
+Reconciled after verified #2086 merge on `f823c4a4bb074495782c6563dac27f5e1552f3ff`;
+fresh preflight REVIEW: 24 observed open PRs, 9 older overlaps only
+central handover, no recent overlap or missing known list; completeness
+unknown. Prior evidence preserved; no new run or auto-merge.
