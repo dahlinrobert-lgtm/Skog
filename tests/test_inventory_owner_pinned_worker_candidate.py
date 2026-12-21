@@ -163,6 +163,14 @@ class PinnedWorker(unittest.TestCase):
             self.assertEqual(result["decision"], "candidate", result["reason"])
             decoded = json.loads(base64.b64decode(result["receipt"]["base64"]))
             self.assertEqual([d["candidate_count"] for d in decoded["datasets"]], [1,0,None])
+            # Rewrite only the owned synthetic fixture with an ambiguous
+            # otherwise-valid report. Strict report guard must suppress receipt.
+            ambiguous = b'{"SCHEMA_VERSION":"2.1",' + wire(report)[1:]
+            p.write_bytes(ambiguous)
+            denied = supervise_fixture(cmd, NOW, fixture_input=frame, fixture_diagnostics=True)
+            self.assertEqual(denied["decision"], "HOLD")
+            self.assertEqual(denied["reason"], "worker_projection_rejected")
+            self.assertIsNone(denied["receipt"])
             # Tamper the framed pinned source; parent deliberately bypassed only
             # in this fixture to prove worker-side pin rejection before read.
             tampered = json.loads(frame)
