@@ -12,6 +12,8 @@ on:
       - "scripts/inventory-owner-status-receipt-candidate.ps1"
       - "scripts/inventory_owner_watchdog_candidate.py"
       - "scripts/inventory_owner_pinned_worker_candidate.py"
+      - "scripts/inventory-owner-reviewed-bundle-candidate.ps1"
+      - "tests/test_inventory_owner_reviewed_bundle_candidate.py"
       - "tests/test_inventory_owner_pinned_worker_candidate.py"
       - "tests/test_inventory_owner_watchdog_candidate.py"
       - "scripts/test_inventory_owner_status_fixture.ps1"
@@ -36,6 +38,8 @@ on:
       - "scripts/inventory-owner-status-receipt-candidate.ps1"
       - "scripts/inventory_owner_watchdog_candidate.py"
       - "scripts/inventory_owner_pinned_worker_candidate.py"
+      - "scripts/inventory-owner-reviewed-bundle-candidate.ps1"
+      - "tests/test_inventory_owner_reviewed_bundle_candidate.py"
       - "tests/test_inventory_owner_pinned_worker_candidate.py"
       - "tests/test_inventory_owner_watchdog_candidate.py"
       - "scripts/test_inventory_owner_status_fixture.ps1"
@@ -69,6 +73,7 @@ jobs:
             "scripts/inventory-local-storage-status-candidate.ps1",
             "scripts/inventory-local-storage-adapter-candidate.ps1",
             "scripts/inventory-owner-status-receipt-candidate.ps1",
+            "scripts/inventory-owner-reviewed-bundle-candidate.ps1",
             "scripts/test_inventory_owner_status_fixture.ps1",
             "scripts/test_inventory_local_storage_status.ps1",
             "scripts/test_inventory_native_directory_fixture.ps1",
@@ -124,6 +129,12 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_inventory_owner_pinned_worker_candidate.py -v
           if ($LASTEXITCODE -ne 0) { throw "Synthetic pinned worker tests failed." }
+      - name: Rehearse owner public code bundle offline
+        shell: powershell
+        timeout-minutes: 2
+        run: |
+          python -m unittest discover -s tests -p test_inventory_owner_reviewed_bundle_candidate.py -v
+          if ($LASTEXITCODE -ne 0) { throw "Synthetic reviewed bundle tests failed." }
       - name: Parse PowerShell scripts
         shell: pwsh
         run: |
@@ -134,6 +145,7 @@ jobs:
             "scripts/inventory-local-storage-status-candidate.ps1",
             "scripts/inventory-local-storage-adapter-candidate.ps1",
             "scripts/inventory-owner-status-receipt-candidate.ps1",
+            "scripts/inventory-owner-reviewed-bundle-candidate.ps1",
             "scripts/test_inventory_owner_status_fixture.ps1",
             "scripts/test_inventory_local_storage_status.ps1",
             "scripts/test_inventory_native_directory_fixture.ps1",
