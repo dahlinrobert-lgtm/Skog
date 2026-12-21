@@ -12571,3 +12571,37 @@ Next after verified hosted Windows job marker: synthetic composition with fixed 
 Linux Python 3.12.16 documentary 17/17 (0.711s), broad FTPS 293/293 (48.980s), local GCC C17 warnings-as-errors and UBSan metadata fixture PASS. Actual Windows Job Object branch not compiled or run locally. Publication held for current #2084 overlap; recheck fresh main before publication.
 
 Verified #2084 merge and refreshed main `d6410373696b286ea5a57f2dd628914a88f48177`: 23 observed open PRs, 9 historical handover-only overlaps, no current target-file overlap or missing observed lists (authoritative census may be partial). Previous code unchanged; focused 17/17 and UBSan rerun. Append to fresh main, preserve all concurrent changes; no auto-merge.
+
+
+## 2026-12-21 – V1-JOURNEY-BROWSER-11: Hosted metadata runner observation HOLD
+
+#2074 merged `2abdc57c1e96ec4c50d4932d800c8e3ba7da35f3`; PR/main UI/source
+probe success. Owner-mediated [run #2](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/50869213545)
+success at `3949c936c799f531a9a7f11e97378597f84ed89e`; job 157011341344,
+one successful observation; #1 skipped (no observation job execution).
+Verified exact workflow/blob at run revision, sanitized JSON complete,
+834 bytes incl LF (reconstructed from log), HOLD candidate_indicators_not_met.
+Ubuntu 24.04, x86_64, Python3.12, isolated flags, nonroot, zero effective
+caps and fixed forbidden env names absent match; NoNewPrivs=false,
+seccomp filter=false, IPv4/IPv6 nonloopback routes 5/3. All independent
+trust/isolation/transport/authorization gates false. GitHub platform
+logs indicate Metadata: read (despite permissions: {}), not proof of
+credential absence; no artifact, no explicit provider traffic by probe,
+no independent egress or hard deadline proof. Owner-approved observation
+consumed, no retry. Full evidence and next offline-only containment
+design in [customer journey](SKOGSSIKT_V1_SYNTHETIC_CUSTOMER_CLIENT_2026-12-20.md).
+Actual browser 0/8, metadata GET, acquisition, runtime activation,
+Auth/map/rights/release HOLD; payment parked.
+Preflight REVIEW 35 observed open PRs, 21 older overlaps only central
+handover, no recent overlap or missing known list; completeness unknown.
+Append-only two docs, no workflow or operational change, no auto-merge.
+
+Reconciled after verified #2077 merge on `261e857ab3c24148fe165f427b0abe18a360f750`;
+fresh preflight REVIEW: 25 observed open PRs, 11 older overlaps only
+central handover, no recent overlap or missing known list; completeness
+unknown. Prior evidence preserved; no new run or auto-merge.
+
+Reconciled after verified #2086 merge on `f823c4a4bb074495782c6563dac27f5e1552f3ff`;
+fresh preflight REVIEW: 24 observed open PRs, 9 older overlaps only
+central handover, no recent overlap or missing known list; completeness
+unknown. Prior evidence preserved; no new run or auto-merge.
