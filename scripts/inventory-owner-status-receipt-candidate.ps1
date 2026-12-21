@@ -22,6 +22,9 @@ function New-InventoryOwnerStatusReceiptCandidate {
         if ($ReportBytes.Length -ge 3 -and $ReportBytes[0] -eq 239 -and
             $ReportBytes[1] -eq 187 -and $ReportBytes[2] -eq 191) { $offset=3 }
         $json = $encoding.GetString($ReportBytes,$offset,$ReportBytes.Length-$offset)
+        # Reject ambiguous JSON before the legacy PowerShell decoder. The native
+        # candidate assembly must already be loaded; missing guard fails closed.
+        if (-not [InventoryStrictReportJsonCandidate]::IsValid($json)) { return (New-ReceiptHold) }
         $report = ConvertFrom-Json -InputObject $json -ErrorAction Stop
         if ($report -isnot [pscustomobject] -or $report.files -isnot [array] -or
             $report.files.Count -gt 100000 -or $report.roots -isnot [array] -or
