@@ -1,4 +1,5 @@
 # Only owned disposable CI files; never accepts an external report or path.
+param([switch]$EmitReceipt)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'inventory-local-storage-residency-candidate.ps1')
 . (Join-Path $PSScriptRoot 'inventory-local-storage-status-candidate.ps1')
@@ -69,13 +70,15 @@ try {
         if ($entry.file_read_authorized -isnot [bool] -or $entry.file_read_authorized -or
             $entry.physical_residency_verified -isnot [bool] -or $entry.physical_residency_verified) { throw 'Fixture promoted authority.' }
     }
-    # The same bytes must survive the existing strict Python consumer.
-    $consumer=Join-Path $PSScriptRoot 'inventory_status_handoff.py'
-    $code='import sys,base64,importlib.util; s=importlib.util.spec_from_file_location("handoff",sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); r=m.consume_status(base64.b64decode(sys.argv[2],validate=True),sys.argv[3]); assert r["report_state"]=="metadata_ready" and not r["pilot_authorized"] and [d["candidate_count"] for d in r["datasets"]]==[1,0,None] and all(d["status"]=="unknown" for d in r["datasets"])'
-    # Python -c quoting on Windows PowerShell 5.1 is fragile. Pipe this public
-    # fixture-only Python program via stdin; arguments are synthetic only.
-    $code | python - $consumer $receipt.base64 $now
-    if ($LASTEXITCODE -ne 0) { throw 'Fixture consumer rejected receipt.' }
+    if (-not $EmitReceipt) {
+        # The same bytes must survive the existing strict Python consumer.
+        $consumer=Join-Path $PSScriptRoot 'inventory_status_handoff.py'
+        $code='import sys,base64,importlib.util; s=importlib.util.spec_from_file_location("handoff",sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); r=m.consume_status(base64.b64decode(sys.argv[2],validate=True),sys.argv[3]); assert r["report_state"]=="metadata_ready" and not r["pilot_authorized"] and [d["candidate_count"] for d in r["datasets"]]==[1,0,None] and all(d["status"]=="unknown" for d in r["datasets"])'
+        # Python -c quoting on Windows PowerShell 5.1 is fragile. Pipe this public
+        # fixture-only Python program via stdin; arguments are synthetic only.
+        $code | python - $consumer $receipt.base64 $now
+        if ($LASTEXITCODE -ne 0) { throw 'Fixture consumer rejected receipt.' }
+    }
     $plain=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $encoded -Bindings $bindings -NowUtc $now
     if ($plain.base64 -cne $receipt.base64) { throw 'Fixture BOM parity mismatch.' }
     Assert-Hold (New-InventoryOwnerStatusReceiptCandidate -ReportBytes $read -Bindings $bindings -NowUtc '2026-12-23T08:00:00Z')
@@ -93,7 +96,7 @@ try {
     try { $stream.SetLength(16777217) } finally { $stream.Dispose() }
     Assert-ReadDenied $large
     Assert-Hold (New-InventoryOwnerStatusReceiptCandidate -ReportBytes ([byte[]]::new(16777217)) -Bindings $bindings -NowUtc $now)
-    Write-Host 'PASS: owner report path/attribute denials, exact read, byte seal, Python replay, BOM parity, stale/invalid/binding/size/lock denials.'
+    if (-not $EmitReceipt) { Write-Host 'PASS: owner report path/attribute denials, exact read, byte seal, Python replay, BOM parity, stale/invalid/binding/size/lock denials.' }
 }
 finally {
     # Only exact files in the newly owned folder; no recursive delete.
@@ -103,3 +106,7 @@ finally {
     }
     Remove-Item -LiteralPath $dir
 }
+
+# Export only after the owned fixture cleanup succeeded. In this mode the parent
+# performs Python consumer replay; no nested Python process is launched.
+if ($EmitReceipt) { $receipt | ConvertTo-Json -Depth 3 -Compress }
