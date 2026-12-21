@@ -1,0 +1,20 @@
+# PM-036-A/B – reviewed synthetic disposition candidate (R4)
+
+Work ID: PM-036-A/B / PM-036-R4; parent AI-CONTEXT-FUNNEL-PILOT-001.
+
+Owner approved publication of the exact submitted synthetic candidate, independent tests and this sanitized summary. No private chat transcript, live integration or new authority. Provider reported as Mistral; exact backend/model version, actual usage and cost unknown. Prior manual iterations and this result are advisory development evidence, not formal responsibility-ladder qualification.
+
+## Provenance and local reproducibility
+
+- [Candidate fixture](../tests/fixtures/project_manager_pm036_r4_prototype.py): exact received 106403 bytes, SHA-256 `bbfc82d1a85807e67b84f5f722b095fb19446e74f8ff9368d9e7613aa40f8b37`. Vendor-reported hash `15464db6e7807e2baca06d783bfef31d28b42006912ccd757d86d0c0796f99cf` matches only when one final LF is appended; preserve the received bytes unmodified.
+- [Independent tests](../tests/test_project_manager_pm036_r4.py): SHA-256 `13d2b3946c001bc0d971a83285ad28a7a51f5f2a7e62beda4288dfdd70bf10f8`. Wrapper pins exact candidate before execution.
+- Python 3.12.16: `python -I -B -m unittest discover -s tests -p test_project_manager_pm036_r4.py -q`: 87/87 PASS (67 candidate + 20 independent). Independent cases adapted to revised API, not identical source across versions. All 58 previous test names and assertion calls retained (46 whole test method ASTs unchanged, 12 adapted).
+- R1 20/20 own and 2/10 reviewer, R2 38/38 and 12/15, R3 58/58 and 19/20, R4 67/67 and 20/20. Different case sets, not statistically comparable quality measurements.
+
+## Boundary and status
+
+Synthetic state machine only: report/observation IDs, separate fixture actor configuration, disallowed transitions/self-attestation, evidence binding, conflict handling, append-only history, read-only projection, explicit stale/current/historical/contested verification. RevisionPin binds expected report, observation, revision, main/revision/status generations and transition before registration. Delayed B package after main moves C rejected without state/index/clock mutation; fresh C package can use the unused IDs. A-B-A stale behavior tested. Fixture-only trusted caller, not authenticated identity or actual authorization, no concurrency, durable persistence, real GitHub input, automated classification, production adapter, issue mutation or policy change. No new authoritative registry; existing GitHub issues and disposition comments remain authoritative. PM-036-A/B/C completion unchanged; actual mapping of existing disposition and dashboard, live evidence, authenticated identity and lifecycle/retention assessment remain open. No workflow or existing CI identity/hash pin changes; new tests explicitly locally runnable, hosted qualification separate.
+
+## Proposed next bounded reserve pilot (not activated)
+
+AI-CONTEXT-FUNNEL-PILOT-001 / AI-REVIEW-RESERVE-PILOT-001: use the existing [direct submission contract](ai-reviews/DIRECT_SUBMISSION.md) and isolated `dahlinrobert-lgtm/skogssikt-ai-reviews` repository only. First prepare a single synthetic sanitized review of R4's known contract/limitations as Markdown labeled UTKAST; no actual code execution or access needed by consultant. Exact proposed destination `incoming/AI-REVIEW-RESERVE-PILOT-001.UTKAST.md`, branch `docs/ai-review-reserve-pilot-001`, one PR against main only after separate clearance of exact report bytes and revision, verified identity/permissions/branch protection, destination availability, model/version (or unknown for manual advisory), reviewer, cost/scope/time window and specific owner execution decision. No other write, merge, issue, workflow, secret or permissions change. If access, protections or revocation controls cannot be independently established, use manual return to Robert; no probing or escalation. Independent reviewer checks exact file hash, changed filenames, base/head and no other mutations. Pilot is transport/coordination evidence only, not formal qualification or automatic promotion. Current preparation grants nothing.
