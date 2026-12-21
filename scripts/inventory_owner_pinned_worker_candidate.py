@@ -12,11 +12,11 @@ import re
 from datetime import datetime
 
 SOURCE_PINS = {
-    "inventory-owner-report-reader-candidate.cs": "3d52db6c0d2159e1173867b73e79762f826b09af2f1604d3373c1588b409cbf1",
+    "inventory-owner-report-reader-candidate.cs": "fdf2cf7583dc09a4aa094593e7b4ef058c92b7fd719f85fff5c746a0436e253d",
     "inventory-local-storage-residency-candidate.ps1": "aa4ad76a23b41c405f1086e80f8345876f07b5613ff6fa7d578671d5bc6d12f7",
     "inventory-local-storage-status-candidate.ps1": "729b5c0c187e995821e898aa60a1894346b9344d75ff4450a8e470ae853ee185",
     "inventory-local-storage-adapter-candidate.ps1": "44f0e1f7b24a34218801703fb6503b1d8a02dc766ab165f1e573eb3c165d9828",
-    "inventory-owner-status-receipt-candidate.ps1": "7f89e9e82214b2c2c760b66dc6f235ae119d24239f1900ef16b75a318973e644",
+    "inventory-owner-status-receipt-candidate.ps1": "1351b89faa5d84b6b9bca713349b3f407c7e0790b5332349b1d169476a4132b0",
 }
 ALIASES = ("boden_property", "planned_harvest", "completed_harvest")
 MAX_REQUEST = 16384
