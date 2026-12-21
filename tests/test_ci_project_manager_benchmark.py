@@ -24,7 +24,7 @@ def steps():
 def reports():
     runtime = dict(python="3.12.16", system="Linux", machine="x86_64", image_os="fixture",
                    image_version="fixture", git="git version fixture", node="v24.0.0", sqlite="3.0")
-    return {(t, m): dict(trial=t, mode=m, revision="fixture", workflow_sha256=c.WORKFLOW_SHA256,
+    return {(t, m): dict(trial=t, mode=m, revision="fixture", workflow_sha256=c.verify_workflow(ROOT),
                         negative_control=True, steps=steps(), runtime=runtime.copy(),
                         checkout_seconds=10 if m == "full" else 2,
                         checkout=dict(tracked=3, data_tracked=1, materialized=3 if m=="full" else 2,
@@ -40,13 +40,25 @@ def fixture_digest():
 
 class EvidenceTests(unittest.TestCase):
     def test_pinned_workflow(self):
-        self.assertEqual(c.verify_workflow(ROOT), c.WORKFLOW_SHA256)
+        self.assertEqual(c.verify_workflow(ROOT), c.PROMOTED_WORKFLOW_SHA256)
         with tempfile.TemporaryDirectory() as d:
             p = Path(d)/c.WORKFLOW
             p.parent.mkdir(parents=True)
             p.write_bytes((ROOT/c.WORKFLOW).read_bytes()+b"\n")
             with self.assertRaises(ValueError):
                 c.verify_workflow(Path(d))
+
+    def test_manual_full_and_versioned_rollback(self):
+        raw = (ROOT/c.WORKFLOW).read_text()
+        self.assertIn("github.event_name == 'workflow_dispatch' && 'full' || 'sparse'", raw)
+        self.assertIn("!/data/", raw)
+        self.assertIn("verify-checkout --mode", raw)
+        self.assertEqual(raw.count("persist-credentials: false"), 2)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)/c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            p.write_text(raw.replace("&& 'full' || 'sparse'", "&& 'full' || 'full'"))
+            self.assertEqual(c.verify_workflow(Path(d)), c.FALLBACK_WORKFLOW_SHA256)
 
     def test_real_baseline_rejects_replaced_identities(self):
         with self.assertRaisesRegex(ValueError, "exact ordered identities"):
