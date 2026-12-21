@@ -15,7 +15,11 @@
 #include <wchar.h>
 #endif
 
-enum mode { SUCCESS, FAILURE, STALL };
+enum mode { SUCCESS, FAILURE, STALL
+#ifdef SKOGSSIKT_READER_COMPOSITION
+    , READER, READER_REFUSAL
+#endif
+};
 #define FIXTURE_KILL_CODE 73u
 
 struct observation {
@@ -30,6 +34,10 @@ static bool accepted(const struct observation *o, enum mode mode)
         !o->exited || !o->empty || !o->closed) return false;
     if (mode == STALL)
         return o->timed && o->terminated && o->exit_code == FIXTURE_KILL_CODE;
+#ifdef SKOGSSIKT_READER_COMPOSITION
+    if (mode == READER || mode == READER_REFUSAL)
+        return !o->timed && !o->terminated && o->exit_code == (mode == READER ? 0u : 7u);
+#endif
     return !o->timed && !o->terminated && o->exit_code == (mode == SUCCESS ? 0u : 7u);
 }
 
@@ -62,6 +70,15 @@ static bool metadata_fixture(void)
     if (accepted(&bad, SUCCESS)) return false;
     bad = stall; bad.exit_code = 0u;
     if (accepted(&bad, STALL)) return false;
+#ifdef SKOGSSIKT_READER_COMPOSITION
+    if (!accepted(&normal, READER) || !accepted(&fail, READER_REFUSAL) ||
+        accepted(&fail, READER) || accepted(&normal, READER_REFUSAL) ||
+        accepted(&stall, READER) || accepted(&stall, READER_REFUSAL)) return false;
+    bad = normal; bad.ready = false;
+    if (accepted(&bad, READER)) return false;
+    bad = fail; bad.empty = false;
+    if (accepted(&bad, READER_REFUSAL)) return false;
+#endif
     return true;
 }
 
@@ -95,6 +112,9 @@ static int fixed_child(enum mode mode, const char *event_text)
     HANDLE event;
     if (!event_value(event_text, &event) || !SetEvent(event) || !CloseHandle(event))
         return 2;
+#ifdef SKOGSSIKT_READER_COMPOSITION
+    if (mode == READER) return reader_windows_fixture() ? 0 : 7;
+#endif
     if (mode == STALL) {
         Sleep(30000u);
         return 8;
@@ -117,6 +137,9 @@ static struct observation run_child(enum mode mode)
     wchar_t exe[1024], command[1200];
     const wchar_t *child_mode = mode == SUCCESS ? L"--child-success" :
                                 mode == FAILURE ? L"--child-failure" : L"--child-stall";
+#ifdef SKOGSSIKT_READER_COMPOSITION
+    if (mode == READER || mode == READER_REFUSAL) child_mode = L"--child-reader";
+#endif
     DWORD count, result, code;
     HANDLE waits[2];
     int written;
@@ -218,6 +241,19 @@ static bool windows_fixture(void)
     stall = run_child(STALL);
     return accepted(&stall, STALL);
 }
+#ifdef SKOGSSIKT_READER_COMPOSITION
+static bool windows_composition(void)
+{
+    struct observation read = run_child(READER);
+    struct observation refusal;
+    if (!accepted(&read, READER)) return false;
+    /* Same fixed CREATE_NEW fixture in the same disposable cwd.
+     * Second invocation must refuse; the external parent checks bytes.
+     * Receipt does not claim independent diagnosis of refusal cause. */
+    refusal = run_child(READER_REFUSAL);
+    return accepted(&refusal, READER_REFUSAL);
+}
+#endif
 #endif
 
 static int receipt(const char *reason, bool metadata, bool job, int code)
@@ -242,6 +278,23 @@ int main(int argc, char **argv)
         return fixed_child(FAILURE, argv[2]);
     if (argc == 3 && strcmp(argv[1], "--child-stall") == 0)
         return fixed_child(STALL, argv[2]);
+#ifdef SKOGSSIKT_READER_COMPOSITION
+    if (argc == 3 && strcmp(argv[1], "--child-reader") == 0)
+        return fixed_child(READER, argv[2]);
+#endif
+#endif
+#ifdef SKOGSSIKT_READER_COMPOSITION
+    if (argc == 2 && strcmp(argv[1], "--composition-fixture") == 0) {
+        if (!metadata_fixture() || !reader_metadata_fixture())
+            return receipt("composition_metadata_failed", false, false, 2);
+#ifdef _WIN32
+        if (!windows_composition())
+            return receipt("composition_windows_failed", true, false, 2);
+        return receipt("composition_windows_complete", true, true, 0);
+#else
+        return receipt("composition_metadata_complete", true, false, 0);
+#endif
+    }
 #endif
     if (argc == 2 && strcmp(argv[1], "--plan") == 0)
         return receipt("job_plan_only", false, false, 0);
