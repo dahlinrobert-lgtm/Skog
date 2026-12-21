@@ -1,0 +1,105 @@
+# Only owned disposable CI files; never accepts an external report or path.
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'inventory-local-storage-residency-candidate.ps1')
+. (Join-Path $PSScriptRoot 'inventory-local-storage-status-candidate.ps1')
+. (Join-Path $PSScriptRoot 'inventory-local-storage-adapter-candidate.ps1')
+. (Join-Path $PSScriptRoot 'inventory-owner-status-receipt-candidate.ps1')
+Add-Type -Path (Join-Path $PSScriptRoot 'inventory-owner-report-reader-candidate.cs')
+function Assert-Hold($result) {
+    if ($result.decision -cne 'HOLD' -or $result.byte_count -ne 0 -or
+        $null -ne $result.sha256 -or $null -ne $result.base64) { throw 'Fixture did not fail closed.' }
+}
+function Assert-ReadDenied([string]$path) {
+    $denied=$false
+    try { $null=[InventoryOwnerReportReaderCandidate]::ReadExactCandidate($path) } catch { $denied=$true }
+    if (-not $denied) { throw 'Fixture reader accepted denied path.' }
+}
+foreach ($attrs in @(0x400,0x1000,0x400000,0x40000,0x800,0x200,0x4000,0x80000,0x100000,0x10000000,0xA0)) {
+    if ([InventoryOwnerReportReaderCandidate]::IsOrdinary([uint32]$attrs,$false) -or
+        [InventoryOwnerReportReaderCandidate]::IsOrdinary([uint32]($attrs -bor 0x10),$true)) {
+        throw 'Fixture accepted unsafe attribute.'
+    }
+}
+foreach ($attrs in @(0x20,0x80,0x2020,0x21)) {
+    if (-not [InventoryOwnerReportReaderCandidate]::IsOrdinary([uint32]$attrs,$false)) { throw 'Fixture rejected ordinary attribute.' }
+}
+foreach ($path in @('relative.json','C:relative.json','\\server\share\a.json','\\?\C:\a.json','C:\dir\..\a.json','C:\a.json:stream','C:\AUX.json','C:\x.\a.json','C:\x \a.json','C:/a.json','C:\SHORT~1\a.json','C:\a.zip')) {
+    if ([InventoryOwnerReportReaderCandidate]::IsExactReportPath($path)) { throw 'Fixture accepted ambiguous path.' }
+}
+$rootId='a'*64
+$now='2026-12-21T08:00:00Z'
+$aliases=@('boden_property','planned_harvest','completed_harvest')
+$rows=@([pscustomobject]@{ root_id=$rootId; relative_path='private-fixture\one.zip'; size_bytes=10 })
+$bindings=@(
+    [pscustomobject]@{ dataset_alias=$aliases[0]; root_id=$rootId; relative_path='private-fixture\one.zip' },
+    [pscustomobject]@{ dataset_alias=$aliases[1]; root_id=$rootId; relative_path='private-fixture\missing.zip' },
+    [pscustomobject]@{ dataset_alias=$aliases[2]; root_id=('b'*64); relative_path='private-fixture\other.zip' }
+)
+$report=[pscustomobject]@{
+    schema_version='2.1'; scan_mode='read-only'; generated_at_utc='2026-12-21T07:00:00.1234567Z'
+    inventory_status='complete'; discovery_complete=$true; hash_enabled=$false; error_count=0
+    root_count=1; file_count=1; roots=@([pscustomobject]@{root_id=$rootId;status='complete';error_count=0;file_count=1})
+    files=$rows
+}
+$utf8=[System.Text.UTF8Encoding]::new($false,$true)
+$encoded=$utf8.GetBytes(($report | ConvertTo-Json -Depth 8 -Compress))
+$bom=[byte[]](@(239,187,191)+$encoded)
+# Explicit owned directory; never reuse an existing name.
+$dir=Join-Path ([System.IO.Path]::GetTempPath()) ('inventory-owner-fixture-'+[guid]::NewGuid().ToString('N'))
+$dir=$dir.Substring(0,1).ToUpperInvariant()+$dir.Substring(1)
+if (Test-Path -LiteralPath $dir) { throw 'Fixture directory exists.' }
+$null=New-Item -ItemType Directory -Path $dir
+try {
+    $path=Join-Path $dir 'report.json'
+    [System.IO.File]::WriteAllBytes($path,$bom)
+    $read=[InventoryOwnerReportReaderCandidate]::ReadExactCandidate($path)
+    if ([Convert]::ToBase64String($read) -cne [Convert]::ToBase64String($bom)) { throw 'Fixture read mismatch.' }
+    $receipt=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $read -Bindings $bindings -NowUtc $now
+    if ($receipt.decision -cne 'candidate' -or $receipt.byte_count -gt 8192 -or $receipt.byte_count -lt 1) { throw 'Fixture receipt denied.' }
+    $wireBytes=[Convert]::FromBase64String($receipt.base64)
+    $sha=[System.Security.Cryptography.SHA256]::Create()
+    try { $digest=[BitConverter]::ToString($sha.ComputeHash($wireBytes)).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
+    if ($digest -cne $receipt.sha256 -or $wireBytes.Length -ne $receipt.byte_count) { throw 'Fixture byte identity mismatch.' }
+    $wire=$utf8.GetString($wireBytes)
+    if ($wire -match 'private-fixture|\.zip|root_id|relative_path|[ab]{64}') { throw 'Fixture leaked private identity.' }
+    $view=ConvertFrom-Json -InputObject $wire
+    if ($view.datasets.Count -ne 3 -or ($view.datasets.reason -join ',') -cne 'residency_evidence_missing,candidate_not_observed,scope_not_covered' -or
+        ($view.datasets.status -join ',') -cne 'unknown,unknown,unknown') { throw 'Fixture metadata mismatch.' }
+    foreach ($entry in @($view)+@($view.datasets)) {
+        if ($entry.file_read_authorized -isnot [bool] -or $entry.file_read_authorized -or
+            $entry.physical_residency_verified -isnot [bool] -or $entry.physical_residency_verified) { throw 'Fixture promoted authority.' }
+    }
+    # The same bytes must survive the existing strict Python consumer.
+    $consumer=Join-Path $PSScriptRoot 'inventory_status_handoff.py'
+    $code='import sys,base64,importlib.util; s=importlib.util.spec_from_file_location("handoff",sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); r=m.consume_status(base64.b64decode(sys.argv[2],validate=True),sys.argv[3]); assert r["report_state"]=="metadata_ready" and not r["pilot_authorized"] and [d["candidate_count"] for d in r["datasets"]]==[1,0,None] and all(d["status"]=="unknown" for d in r["datasets"])'
+    # Python -c quoting on Windows PowerShell 5.1 is fragile. Pipe this public
+    # fixture-only Python program via stdin; arguments are synthetic only.
+    $code | python - $consumer $receipt.base64 $now
+    if ($LASTEXITCODE -ne 0) { throw 'Fixture consumer rejected receipt.' }
+    $plain=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $encoded -Bindings $bindings -NowUtc $now
+    if ($plain.base64 -cne $receipt.base64) { throw 'Fixture BOM parity mismatch.' }
+    Assert-Hold (New-InventoryOwnerStatusReceiptCandidate -ReportBytes $read -Bindings $bindings -NowUtc '2026-12-23T08:00:00Z')
+    Assert-Hold (New-InventoryOwnerStatusReceiptCandidate -ReportBytes ([byte[]]@(255,254,1)) -Bindings $bindings -NowUtc $now)
+    Assert-Hold (New-InventoryOwnerStatusReceiptCandidate -ReportBytes ([byte[]]@()) -Bindings $bindings -NowUtc $now)
+    Assert-Hold (New-InventoryOwnerStatusReceiptCandidate -ReportBytes $read -Bindings @($bindings[0],$bindings[0],$bindings[2]) -NowUtc $now)
+    $bindings[0].relative_path='PRIVATE-FIXTURE\ONE.ZIP'
+    Assert-Hold (New-InventoryOwnerStatusReceiptCandidate -ReportBytes $read -Bindings $bindings -NowUtc $now)
+    $bindings[0].relative_path='private-fixture\one.zip'
+    Assert-ReadDenied (Join-Path $dir 'absent.json')
+    $locked=[System.IO.File]::Open($path,[System.IO.FileMode]::Open,[System.IO.FileAccess]::Write,[System.IO.FileShare]::None)
+    try { Assert-ReadDenied $path } finally { $locked.Dispose() }
+    $large=Join-Path $dir 'large.json'
+    $stream=[System.IO.File]::Create($large)
+    try { $stream.SetLength(16777217) } finally { $stream.Dispose() }
+    Assert-ReadDenied $large
+    Assert-Hold (New-InventoryOwnerStatusReceiptCandidate -ReportBytes ([byte[]]::new(16777217)) -Bindings $bindings -NowUtc $now)
+    Write-Host 'PASS: owner report path/attribute denials, exact read, byte seal, Python replay, BOM parity, stale/invalid/binding/size/lock denials.'
+}
+finally {
+    # Only exact files in the newly owned folder; no recursive delete.
+    foreach ($name in @('report.json','large.json')) {
+        $p=Join-Path $dir $name
+        if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force }
+    }
+    Remove-Item -LiteralPath $dir
+}
