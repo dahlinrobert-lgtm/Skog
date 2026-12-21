@@ -455,3 +455,68 @@ CRS/kartmotor, källrättigheter/persistent inkorg och kundrelease.
 F03/F1R oförändrade, betalning parkerad. Ingen workflow/dispatch,
 installation, artifact/server/cloud, credential eller kostnadsändring.
 SOURCE_STATUS och DATA_OVERVIEW oförändrade.
+
+
+## 2026-12-21 – Runtime metadata review contract (V1-JOURNEY-BROWSER-04)
+
+[#2052](https://github.com/dahlinrobert-lgtm/Skog/pull/2052) merged at
+`0385e330aa594add23a2d2ea3ff8bc4fbd195cc5`; PR and main UI/source probe
+successful. Owner explicitly approved the proposed metadata-only scope
+(max 4 GET, 2 MiB aggregate, 30 s/request, 120 s total; no credentials,
+redirects, retries, program artifacts, installation or browser launch).
+The execution environment's allowed-domain policy does not include MCR
+or PyPI. **Zero live requests attempted**, no alternate proxy or web
+search substituted for the bounded transport. No actual provider facts
+or digests observed. Owner approval is scope-specific, not permission
+to bypass the environment policy or use a different execution environment.
+
+Pure offline `review_runtime_metadata.py` / `test_review_runtime_metadata.py`
+stage a conservative initial observation contract for three sequential
+GET responses:
+
+1. `https://mcr.microsoft.com/v2/playwright/python/manifests/v1.66.0-noble`
+   Accept exactly OCI index or Docker manifest list. Require a matching
+   content digest of the raw JSON and a unique unqualified linux/amd64
+   descriptor; other shapes HOLD.
+2. Same registry/repository manifests path with the observed and validated
+   sha256 digest (not another mutable tag). Require content digest, exact
+   descriptor size/bytes, matching schema and config/layer descriptor types;
+   reject external URLs or embedded descriptor payloads.
+3. `https://pypi.org/pypi/playwright/1.66.0/json` release JSON.
+   Require exact package/version, not yanked, declared Python/dependencies,
+   candidate Linux x86_64 manylinux wheel filenames, sizes and SHA256
+   (not selected or compatibility-verified). No distribution URL followed.
+
+Exactly three supplied artificial observations required; fourth approved
+request remains unused. Strict ordering/status/claimed bounds, aggregate
+raw body bytes, duplicate JSON key rejection, SHA256 checks and first-error
+stop in validation. No HTTP, DNS, subprocess or installation code. No
+transport metadata is authenticated: the time/byte checks do not enforce
+actual network limits. Output is a bounded sanitized review candidate,
+not registry authenticity, independently verified signatures, compatibility,
+full dependency closure, actual sandbox or egress proof. Even positive
+results always HOLD with acquisition/execution/transport/provenance/closure
+flags false. Do not copy fixture hashes into the runtime plan.
+
+Local Python 3.12.16: `python -B skogskoll/tests/browser/customer-journey/test_review_runtime_metadata.py -v`
+10/10 test methods, including OCI and Docker fixtures, count/order, all
+response positions, scope/time/bytes, HTTP/media/digest/child failures,
+ambiguous platform, release/wheel mutations, duplicate JSON and no raw data
+in output; positive fixture guards socket/DNS. Existing review_bundle 8/8,
+Node 24.24.0 `node --test skogskoll/tests/customer*.test.mjs` 25/25.
+No new workflow or selection change, Python tests opt-in. Actual browser
+0/8, older 0/8; runtime plan and asset manifest unchanged.
+
+Next: choose an explicitly permitted execution location for the already
+approved scope, and separately review its exact transport implementation
+and independent hard deadline/byte limits. No credentials, environment
+proxy inheritance, redirect/retry, layer/wheel/config payload or fourth
+request by default. Stop on first unexpected HTTP, authentication
+challenge, schema, transport, or budget error. The validator alone cannot
+guarantee these properties. Only after actual registry/release metadata
+and independent provenance review consider bounded dependency metadata
+follow-up and a separate acquisition decision; no browser execution
+until all runtime, isolation, cost and owner execution gates pass.
+F03/F1R, actual Auth/PostgREST, map/CRS, source rights, persistent inbox
+and release unchanged; payment parked. No cloud, dispatch, install,
+external artifact, credentials, cost or production changes.
