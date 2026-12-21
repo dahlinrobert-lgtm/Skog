@@ -469,6 +469,53 @@ class DocumentaryGateTests(unittest.TestCase):
                     self.assertIs(receipt["synthetic_timeout_cleanup"], True)
                     self.assertEqual(receipt["synthetic_receipt_rejections"], 4)
 
+    def exercise_native_file_contract(self):
+        import json
+        import tempfile
+        root = pathlib.Path(__file__).resolve().parents[1]
+        source = root / "scripts/sentinel_reference_laser_windows_file_contract.c"
+        self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
+                         "85b3babed7e28fb2caa53a50cc24618c7f3477e315967ef5736183d833af586d")
+        # No Windows toolchain or owner entrypoint is enabled by this test.
+        # Linux hosted CI builds in a temporary directory, no install/network.
+        if sys.platform != "linux":
+            return
+        compiler = pathlib.Path("/usr/bin/gcc")
+        self.assertTrue(compiler.is_file(), "reviewed hosted GCC path required")
+        with tempfile.TemporaryDirectory() as directory:
+            binary = pathlib.Path(directory) / "native-file-contract"
+            build = subprocess.run(
+                [str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
+                 "-pedantic", "-O2", str(source), "-o", str(binary)],
+                cwd=directory, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"},
+                capture_output=True, timeout=30)
+            self.assertEqual(build.returncode, 0, build.stderr)
+            for args, code, reason, fixture in (
+                    (["--plan"], 0, "native_file_contract_plan_only", False),
+                    (["--fixture"], 0, "native_file_contract_fixture_complete", True),
+                    ([], 2, "native_file_contract_owner_held", False),
+                    (["--owner"], 2, "native_file_contract_owner_held", False),
+                    (["--fixture", "unexpected"], 2, "native_file_contract_owner_held", False),
+                    (["--plan", "private-path-fixture"], 2, "native_file_contract_owner_held", False)):
+                with self.subTest(native_file_contract=args):
+                    result = subprocess.run(
+                        [str(binary), *args], cwd=directory, env={"LC_ALL": "C"},
+                        capture_output=True, timeout=5)
+                    self.assertEqual(result.returncode, code)
+                    self.assertEqual(result.stderr, b"")
+                    self.assertLessEqual(len(result.stdout), 1024)
+                    self.assertEqual(json.loads(result.stdout), {
+                        "decision": "HOLD", "reason": reason,
+                        "synthetic_fixture_passed": fixture, "owner_entrypoint": False,
+                        "private_files_read": 0, "network_requests": 0,
+                        "certificate_store_accessed": False, "python_executed": False,
+                        "actual_runtime_provenance_verified": False,
+                        "actual_network_isolation_verified": False,
+                        "native_binding_authorized": False, "census_authorized": False,
+                        "listing_authorized": False, "download_authorized": False,
+                    })
+                    self.assertNotIn(b"private-path-fixture", result.stdout)
+
     def exercise_windows_wire_external_deadline(self):
         import multiprocessing as mp
         import time
@@ -538,6 +585,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_windows_native_abi()
         self.exercise_windows_owner_preflight()
         self.exercise_windows_owner_preflight_supervisor()
+        self.exercise_native_file_contract()
         self.exercise_windows_wire_external_deadline()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):

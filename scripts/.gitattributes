@@ -23,3 +23,4 @@ sentinel_reference_laser_private_archive_contract.py text eol=lf
 sentinel_reference_laser_ftps_inventory_contract.py text eol=lf
 sentinel_reference_laser_windows_owner_preflight.ps1 text eol=lf
 sentinel_reference_laser_windows_owner_preflight_supervisor.ps1 text eol=lf
+sentinel_reference_laser_windows_file_contract.c text eol=lf
