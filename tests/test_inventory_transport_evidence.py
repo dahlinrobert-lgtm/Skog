@@ -1,10 +1,11 @@
+import base64
 import copy
 import hashlib
 import json
 import unittest
 
 from scripts.inventory_status_handoff import ALIASES
-from scripts.inventory_transport_evidence import assess_transport
+from scripts.inventory_transport_evidence import assess_transport, assess_inline_connector_receipt
 
 
 NOW = "2026-12-21T08:00:00Z"
@@ -168,6 +169,108 @@ class EvidenceTest(unittest.TestCase):
         self.bind(canary())
         self.reason("freshness_unverified", now=None)
         self.reason("freshness_unverified", now="x"*10000)
+
+
+class InlineReceiptTest(unittest.TestCase):
+    def setUp(self):
+        self.payload = json.dumps(canary(), separators=(",", ":")).encode()
+        self.expected = dict(drive_id="synthetic-drive", item_id="synthetic-item",
+                             filename="synthetic.json", version_id="1.0",
+                             entity_tag='"synthetic,1"', content_tag='"c:synthetic,1"',
+                             size=len(self.payload))
+        self.digest = hashlib.sha256(self.payload).hexdigest()
+        self.receipt = dict(document_id="synthetic-doc", display_title="synthetic.json",
+                            revision={k:self.expected[k] for k in
+                                      ("version_id", "entity_tag", "content_tag")},
+                            b64_string=base64.b64encode(self.payload).decode("ascii"),
+                            file_uri=None, content="unused extracted text")
+
+    def evaluate(self, *, doc="synthetic-doc", drive="synthetic-drive",
+                 item="synthetic-item", private=True, now=NOW):
+        result = assess_inline_connector_receipt(self.expected, self.digest, doc,
+                    drive, item, self.receipt, now, private_scope_confirmed=private)
+        self.assertEqual(result["decision"], "HOLD")
+        for flag in ("transport_verified", "metadata_change_proven",
+                     "physical_residency_verified", "file_read_authorized",
+                     "pilot_authorized", "publication_authorized"):
+            self.assertIs(result[flag], False)
+        for private_value in ("synthetic-doc", "synthetic-item", "unused extracted",
+                              "private.example", self.digest):
+            self.assertNotIn(private_value, json.dumps(result))
+        return result
+
+    def reason(self, reason, **kw):
+        self.assertEqual(self.evaluate(**kw)["reason"], reason)
+
+    def test_inline_only_candidate(self):
+        result = self.evaluate()
+        self.assertEqual(result["classification"], "same_transport_candidate")
+        self.assertIs(result["byte_identity_verified"], True)
+
+    def test_reference_only_never_fetched(self):
+        self.receipt["b64_string"] = None
+        self.receipt["file_uri"] = {"download_url": "https://private.example/ref", "file_id":"private"}
+        self.reason("artifact_reference_only")
+
+    def test_ambiguous_raw_sources(self):
+        self.receipt["file_uri"] = {"download_url": "https://private.example/ref"}
+        self.reason("ambiguous_raw_sources")
+
+    def test_extracted_text_never_bytes(self):
+        self.receipt["b64_string"] = None
+        self.receipt["content"] = self.payload.decode()
+        self.reason("inline_bytes_unavailable")
+
+    def test_request_and_document_binding(self):
+        self.reason("request_identity_mismatch", drive="different")
+        self.reason("request_identity_mismatch", item="different")
+        self.reason("independent_document_identity_missing", doc=None)
+        self.reason("independent_document_identity_missing", doc="x"*513)
+        self.reason("connector_document_identity_mismatch", doc="different")
+        self.receipt["document_id"] = None
+        self.reason("connector_document_identity_mismatch")
+
+    def test_display_name_and_revision(self):
+        self.receipt["title"] = "different.json"
+        self.reason("connector_filename_mismatch")
+        del self.receipt["title"]
+        self.receipt["revision"]["content_tag"] = None
+        self.reason("connector_revision_missing")
+
+    def test_version_and_ctag_change(self):
+        self.receipt["revision"]["version_id"] = "2.0"
+        self.reason("version_mismatch")
+        self.receipt["revision"]["version_id"] = "1.0"
+        self.receipt["revision"]["content_tag"] = "other"
+        self.reason("content_tag_mismatch")
+
+    def test_etag_drift_in_candidate(self):
+        self.receipt["revision"]["entity_tag"] = '"synthetic,2"'
+        self.reason("etag_drift_with_matching_bytes")
+        self.receipt["b64_string"] = None
+        self.reason("inline_bytes_unavailable")
+
+    def test_base64_strict_limits(self):
+        for value in (True, "", "a===", "Zh==", "Zg==\\n", "!!!!", "A"*10928, "ÅAAA"):
+            with self.subTest(value=str(value)[:20]):
+                self.receipt["b64_string"] = value
+                self.reason("invalid_inline_base64")
+        self.receipt["b64_string"] = base64.b64encode(b"x"*8193).decode()
+        self.reason("invalid_raw_bytes")
+
+    def test_size_digest_freshness_and_scope(self):
+        self.reason("private_scope_unconfirmed", private=False)
+        self.reason("freshness_unverified", now=None)
+        self.receipt["b64_string"] = base64.b64encode(self.payload+b" ").decode()
+        self.reason("metadata_size_mismatch")
+        self.receipt["b64_string"] = base64.b64encode(b"x"+self.payload[1:]).decode()
+        self.reason("digest_mismatch")
+
+    def test_receipt_type_bound(self):
+        self.receipt = []
+        self.reason("invalid_connector_receipt")
+        self.receipt = {str(i): None for i in range(33)}
+        self.reason("invalid_connector_receipt")
 
 
 if __name__ == "__main__":
