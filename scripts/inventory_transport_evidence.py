@@ -3,6 +3,8 @@
 Caller-supplied metadata and bytes only. No path, URL, connector, clock, or I/O.
 Never authorizes transport, file reads, publication, or pilot execution.
 """
+import base64
+import binascii
 import hashlib
 import re
 
@@ -92,3 +94,76 @@ def assess_transport(expected, observed, expected_sha256, payload, now_utc,
                        True, False)
     return _result("exact_revision_and_bytes_match", "same_transport_candidate",
                    True, True)
+
+
+MAX_INLINE_BASE64 = 4 * ((MAX_BYTES + 2) // 3)
+
+
+def assess_inline_connector_receipt(expected, expected_sha256, expected_document_id,
+                                    requested_drive_id, requested_item_id, receipt,
+                                    now_utc, *, private_scope_confirmed):
+    """Offline candidate for the existing connector's inline raw-byte variant.
+
+    This is not a connector invocation. The caller must supply independently
+    retained document identity, the exact request target and its own receipt.
+    Document identity and caller association are not authenticated here.
+    Never fetch or expose an artifact reference or reconstruct bytes from text.
+    The size in observed metadata is derived from decoded bytes, not a new
+    provider metadata query. Always retains the existing operational HOLD.
+    """
+    if private_scope_confirmed is not True:
+        return _result("private_scope_unconfirmed")
+    if not _metadata(expected):
+        return _result("invalid_or_missing_metadata")
+    if (type(requested_drive_id) is not str or type(requested_item_id) is not str
+            or requested_drive_id != expected["drive_id"]
+            or requested_item_id != expected["item_id"]):
+        return _result("request_identity_mismatch")
+    if (type(expected_document_id) is not str or not 1 <= len(expected_document_id) <= 512
+            or any(not 0x20 <= ord(c) <= 0x7e for c in expected_document_id)
+            or expected_document_id.strip() != expected_document_id):
+        return _result("independent_document_identity_missing")
+    if type(receipt) is not dict or len(receipt) > 32:
+        return _result("invalid_connector_receipt")
+    doc_id = receipt.get("document_id")
+    if type(doc_id) is not str or doc_id != expected_document_id:
+        return _result("connector_document_identity_mismatch")
+    titles = (receipt.get("display_title"), receipt.get("title"))
+    if all(t is None for t in titles) or any(t is not None and
+            (type(t) is not str or t != expected["filename"]) for t in titles):
+        return _result("connector_filename_mismatch")
+    revision = receipt.get("revision")
+    if type(revision) is not dict or len(revision) > 8:
+        return _result("connector_revision_missing")
+    observed = dict(drive_id=requested_drive_id, item_id=requested_item_id,
+                    filename=expected["filename"], version_id=revision.get("version_id"),
+                    entity_tag=revision.get("entity_tag"), content_tag=revision.get("content_tag"),
+                    size=expected["size"])
+    if not _metadata(observed):
+        return _result("connector_revision_missing")
+    if observed["version_id"] != expected["version_id"]:
+        return _result("version_mismatch")
+    if observed["content_tag"] != expected["content_tag"]:
+        return _result("content_tag_mismatch")
+    tag_match = observed["entity_tag"] == expected["entity_tag"]
+    inline = receipt.get("b64_string")
+    reference = receipt.get("file_uri")
+    if reference is not None:
+        return _result("artifact_reference_only" if inline is None else "ambiguous_raw_sources",
+                       entity_tag_match=tag_match)
+    if inline is None:
+        return _result("inline_bytes_unavailable", entity_tag_match=tag_match)
+    if type(inline) is not str or not 4 <= len(inline) <= MAX_INLINE_BASE64:
+        return _result("invalid_inline_base64", entity_tag_match=tag_match)
+    try:
+        raw = base64.b64decode(inline, validate=True)
+        if base64.b64encode(raw).decode("ascii") != inline:
+            raise ValueError()
+    except (ValueError, binascii.Error):
+        return _result("invalid_inline_base64", entity_tag_match=tag_match)
+    if not 1 <= len(raw) <= MAX_BYTES:
+        return _result("invalid_raw_bytes", entity_tag_match=tag_match)
+    observed["size"] = len(raw)
+    return assess_transport(expected, observed, expected_sha256, raw, now_utc,
+                            source_kind="same_transport",
+                            private_scope_confirmed=private_scope_confirmed)
