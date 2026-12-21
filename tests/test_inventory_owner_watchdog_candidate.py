@@ -1,6 +1,7 @@
 """Synthetic children only, including a Windows-only native fixture replay."""
 import base64
 import hashlib
+import itertools
 import json
 import os
 from pathlib import Path
@@ -56,6 +57,57 @@ class Watchdog(unittest.TestCase):
         result = self.send(json.dumps(obj).encode() + b"\r\n")
         self.assertEqual(result["receipt"], obj)
         self.assertEqual(result["decision"], "candidate")
+
+    def test_coverage_matrix_through_bounded_pipes(self):
+        # Synthetic public receipts only: fixed child echoes the input wire in
+        # short chunks. This exercises the existing supervisor, not a native
+        # process-tree or file-reader qualification.
+        code = ("import sys\n"
+                "data = sys.stdin.buffer.read(12289)\n"
+                "out = sys.stdout.buffer\n"
+                "for i in range(0, len(data), 17):\n"
+                "    out.write(data[i:i+17])\n"
+                "    out.flush()\n")
+        for states in itertools.product(range(3), repeat=3):
+            with self.subTest(states=states):
+                payload = json.loads(base64.b64decode(receipt()["base64"]))
+                payload["observed_at_utc"] = "2026-12-21T07:00:00.1234567Z"
+                for row, state in zip(payload["datasets"], states):
+                    row.update(candidate_count=(None, 0, 1)[state],
+                               scope_covered=state != 0, status="unknown",
+                               reason=("scope_not_covered", "candidate_not_observed",
+                                       "residency_evidence_missing")[state])
+                obj = seal(payload)
+                wire = json.dumps(obj, separators=(",", ":")).encode("ascii") + b"\r\n"
+                result = supervise_fixture([sys.executable, "-I", "-c", code], NOW, 5,
+                                           fixture_input=wire)
+                self.assertEqual(result["decision"], "candidate", result["reason"])
+                self.assertEqual(result["receipt"], obj)
+                self.assertEqual(result["reason"], "synthetic_receipt_verified")
+
+    def test_shared_reader_evidence_is_not_inventory_authority(self):
+        # Exact public schema of #2083's successful hosted C fixture receipt.
+        # Neither its success exit nor a valid seal grants inventory authority.
+        native = dict(decision="HOLD", reason="reader_windows_fixture_complete",
+                      metadata_fixture_passed=True, windows_handle_fixture_passed=True,
+                      owner_entrypoint=False, private_files_read=0, network_requests=0,
+                      native_binding_authorized=False, actual_runtime_provenance_verified=False,
+                      actual_network_isolation_verified=False, certificate_store_accessed=False,
+                      census_authorized=False, listing_authorized=False, download_authorized=False)
+        self.denied(self.send(json.dumps(native).encode("ascii")), "invalid_receipt")
+        self.denied(self.send(json.dumps(seal(native)).encode("ascii")), "invalid_receipt")
+        obj = receipt()
+        obj["native_fixture_evidence"] = native
+        self.denied(self.send(json.dumps(obj).encode("ascii")), "invalid_receipt")
+
+    def test_complete_frame_followed_by_late_output(self):
+        raw = json.dumps(receipt(), separators=(",", ":")).encode("ascii") + b"\n"
+        for stream in ("stdout", "stderr"):
+            with self.subTest(stream=stream):
+                code = ("import sys,time; sys.stdout.buffer.write(" + repr(raw) +
+                        "); sys.stdout.flush(); time.sleep(0.05); "
+                        "sys." + stream + ".write('synthetic-extra'); sys." + stream + ".flush()")
+                self.denied(self.run_child(code))
 
     def test_nonzero_even_after_receipt(self):
         raw = json.dumps(receipt())
