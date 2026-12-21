@@ -117,7 +117,15 @@ class _Input:
             self.done.set()
 
 
-def supervise_fixture(command, now_utc, timeout=MAX_SECONDS, *, fixture_input=None):
+_WORKER_FAILURES = {41: 'worker_runtime_rejected', 42: 'worker_stdin_rejected',
+                    43: 'worker_frame_rejected', 44: 'worker_pin_rejected',
+                    45: 'worker_compile_failed', 46: 'worker_source_load_failed',
+                    47: 'worker_report_read_rejected', 48: 'worker_projection_rejected',
+                    49: 'worker_receipt_write_failed'}
+
+
+def supervise_fixture(command, now_utc, timeout=MAX_SECONDS, *, fixture_input=None,
+                      fixture_diagnostics=False):
     """One direct child in synthetic tests only; no automatic retry.
 
     Deadline starts before Popen. Reserve a cleanup interval. Only release a
@@ -159,7 +167,8 @@ def supervise_fixture(command, now_utc, timeout=MAX_SECONDS, *, fixture_input=No
                 if proc.returncode == 0:
                     result = _validate(bytes(pipes[0].data), now_utc)
                 else:
-                    reason = "child_failed"
+                    reason = (_WORKER_FAILURES.get(proc.returncode, "child_failed")
+                              if fixture_diagnostics is True else "child_failed")
                 break
             time.sleep(min(0.01, max(0, work_end - time.monotonic())))
         else:
