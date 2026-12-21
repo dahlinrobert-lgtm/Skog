@@ -1,14 +1,5 @@
 name: Project manager checkout benchmark (experimental)
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/project-manager-checkout-benchmark.yml"
-      - "scripts/ci_project_manager_benchmark.py"
-      - "tests/test_ci_project_manager_benchmark.py"
-      - "scripts/ci_project_manager_checkout.py"
-      - "tests/test_ci_project_manager_checkout.py"
-      - ".github/workflows/project-manager.yml"
-      - "scripts/ci_customer_ui_checkout.py"
   workflow_dispatch:
 permissions:
   contents: read
