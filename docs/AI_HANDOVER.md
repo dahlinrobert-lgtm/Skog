@@ -12476,3 +12476,30 @@ Preflight REVIEW 43 observerade öppna PR, 29 äldre överlapp endast central ha
 
 
 **Uppföljning 2026-12-21 – PROPERTY-INVENTORY-OWNER-REPORT-READER-RECEIPT.** #2071 verifierad mergad i `cfafb340660ae651dfc928adcb32ee0786643210`. Inert Windows reader/receipt-kandidat: exakt lokal `.json`, fast volym, attribute-only kontroll av root/ancestors och rapport före content-access, öppna utan reparse-follow/med no-recall, ett bounded ReadFile <=16 MiB, handle-identitets-/metadataomkontroll; därefter befintlig adapter med null observation batch, strikt UTF-8/BOM, högst 100k rader/64 roots, endast fast metadata-ready schema med tre unknown och max 8192 UTF-8 no-BOM bytes + SHA-256/Base64 i minnet. Avslag ger HOLD utan bytes. Syntetisk Windows CI-fixture staged, befintliga 33 Python-handoff/transporttest PASS lokalt, YAML parse PASS; Windows runtime/kompilering ej lokalt tillgänglig. Inte leverantörsoberoende no-hydration-bevis, inte hård deadline, inte strikt trust/JSON-provenance; verklig körning kräver separat kontrollerad direct-child supervisor, kodpinning, privat custody, explicit ägarbeslut. Ingen riktig rapport läst, ingen OneDrive/schedule/Azure/produktionsändring. Transport, P0/P1 och rotation HOLD. [Detaljer](PROPERTY_INVENTORY_ONEDRIVE_TRANSPORT_PLAN_20261221.md).
+
+
+## 2026-12-21 – V1-JOURNEY-BROWSER-10: Manual no-provider hosted candidate
+
+#2069 merged at `2e1a1e1ab70d73e4ba5f0d33650ae114d587dcb9`, PR/main UI/source
+probe success. Owner approved one bounded GitHub Ubuntu 24.04 no-provider
+observation after reviewed merge only. Manual-only workflow candidate
+with explicit default-deny input, main/repo/first-attempt guards, 3 min
+job timeout; exact #2069 source embedded (no checkout/external action),
+size/SHA256 verified; sterile fixed /usr/bin/python3.12, bounded output
+and strict HOLD JSON validation. No retries, secret references or
+granted token permissions, installs, uploads, providers or browser.
+100/100 targeted local tests (75 Python, 25 Node), YAML/bash syntax
+pass; hosted job not executed. Exact source duplication intentional;
+platform job timeout and separate manual dispatches are not hard
+attestations. See
+[customer journey](SKOGSSIKT_V1_SYNTHETIC_CUSTOMER_CLIENT_2026-12-20.md)
+for limits and next exact review. Keep all activation gates HOLD.
+After merge review exact bytes, scope, cost and unused approval before
+one manual run, then review sanitized evidence. Browser 0/8, no actual
+metadata GET, F03/F1R/Auth/map/source rights held; payment parked.
+#2071/#2072 merged; reconciled on c57bb0f9a46fb4faa505e976f0837d80914a4ce0.
+Preflight REVIEW 43 observed open PRs, 29 older overlaps only handover,
+no recent overlap or missing known file list, authoritative census
+partial. Owner requested continuation; unique append, no auto-merge.
+
+Reconciled after verified #2073 merge on `3052e38c9f9e7b72bff47c17bdec9d9d6cd5c41f`; prior candidate preserved. Fresh preflight REVIEW: 43 observed open PRs, 29 older overlaps only central handover, no recent overlap/missing known file list, authoritative census partial. No auto-merge or dispatch.

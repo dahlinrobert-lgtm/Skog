@@ -840,3 +840,77 @@ receive budget, peer/egress and separate exact metadata-only run approval
 before any provider contact. Actual browser 0/8, older 0/8.
 F03/F1R, actual Auth/PostgREST, map/CRS, source rights, persistent inbox
 and release held; payment parked.
+
+
+## 2026-12-21 – Manual hosted no-provider observation candidate (V1-JOURNEY-BROWSER-10)
+
+[#2069](https://github.com/dahlinrobert-lgtm/Skog/pull/2069) merged at
+`2e1a1e1ab70d73e4ba5f0d33650ae114d587dcb9`; PR/main UI/source probe success.
+Owner approved exactly one bounded no-provider Ubuntu 24.04 observation
+**after reviewed merge** (3-minute job including setup/cleanup, 4 KiB
+sanitized report; no providers, installations, secrets, browser or retry).
+This is not approval for the previous separate metadata GET scope or
+for browser activation. No dispatch performed in this development step.
+
+New manual-only `.github/workflows/v1-metadata-runner-no-provider.yml`:
+single standard Ubuntu 24.04 job, timeout 3 min, job guard on exact
+repository, main, workflow_dispatch, first run attempt and explicit
+RUN-NO-PROVIDER-ONCE choice (default DO-NOT-RUN). No push/schedule/
+pull_request trigger, actions/checkout, other external actions,
+package installation, services, uploaded artifact, secret reference
+or granted GITHUB_TOKEN permissions. Instead of checkout, exact
+readable #2069 preflight bytes are embedded and checked for size and
+SHA256 at runtime before the only observation; regression test compares
+embedded bytes to standalone source. This intentional duplication avoids
+checkout/retry and must be kept synchronized by explicit review.
+No network call by observation; GitHub platform provisioning/logging
+still occurs. Fixed preinstalled /usr/bin/python3.12 or stop, no fallback;
+sterile child environment, -I -S -B, 20 s observation and 10 s report
+validation timeouts, strict shell status and fixed-file cleanup trap.
+No external interpreter/stdlib/image provenance is attested by these
+checks. The 3 min GitHub job timeout is a platform control, not a hard
+proof of wall-clock queue/cancellation/cleanup. Workflow guard disallows
+rerun attempts; it does not prevent a separate new manual dispatch.
+The operator must initiate no more than one dispatch after exact review.
+
+Report read capped at 4097 bytes with overflow rejection; separate
+strict ASCII JSON validator checks exact schema, unique keys, fixed
+labels, types, allowed reasons/counts, consistency and all false gates.
+Only compact validated HOLD JSON (max 4096 bytes including newline)
+is emitted by the probe wrapper; malformed output/nonzero exits stop.
+GitHub ordinary workflow logs may retain the source/command and the
+sanitized report; no raw OS/proc data or route addresses published.
+The hosted observation is not the metadata transport, runtime trust
+verification, process containment or egress attestation.
+
+Local Python 3.12.16: `python -B skogskoll/tests/browser/customer-journey/test_metadata_hosted_workflow.py -v`
+6/6 new checks (manual-only gate, exact source pin, shell syntax/bounds,
+HOLD report, mutations, malformed/duplicate/oversize rejection).
+Existing Python suites 69/69; Node 24.24.0
+`node --test skogskoll/tests/customer*.test.mjs` 25/25, total 100/100.
+Local existing PyYAML 6.0.3 parsed exact YAML and rendered shell;
+no packages installed. Fixed hosted interpreter path unavailable locally;
+the full job has not been executed. Actual runner image/version/cost
+and execution status remain unobserved, review before dispatch. Public
+repository and standard runner selected, no paid runner requested.
+No deployment, billing change, providers, browser or cloud action.
+
+Next: after owner merge, verify exact workflow/source bytes on current
+main, no unexpected trigger/inputs/permissions, actual repo visibility
+and runner cost/scope, and single unused authorization. Stop at any
+uncertainty; no retry/fallback. One authorized manual dispatch only,
+review sanitized HOLD result and exact run/job/commit evidence; a green
+job is not resource isolation/trust approval. No actual provider GET
+until separate exact review of runtime, immutable launch, dependency
+closure, containment, egress, receive and deadline controls. Actual
+browser 0/8, older 0/8. F03/F1R, Auth/PostgREST, map/CRS, source rights,
+persistent inbox and release held; payment parked.
+
+Reconciled after #2071/#2072 at `c57bb0f9a46fb4faa505e976f0837d80914a4ce0`.
+100/100 targeted local tests rerun; exact YAML render PASS. Review: 43
+observed open PRs, 29 older overlaps only in central handover, no recent
+observed overlap or missing known file list, authoritative census partial.
+Owner requested continuation after #2071 merge; append-only handover.
+No automatic merge or dispatch.
+
+Reconciled after verified #2073 merge on `3052e38c9f9e7b72bff47c17bdec9d9d6cd5c41f`; prior candidate preserved. Fresh preflight REVIEW: 43 observed open PRs, 29 older overlaps only central handover, no recent overlap/missing known file list, authoritative census partial. No auto-merge or dispatch.
