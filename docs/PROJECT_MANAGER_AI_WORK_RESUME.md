@@ -55,3 +55,56 @@ Ingen åtkomst till privat chatt, ingen skrivning eller dubbelkörning.
 Hold vid förändrad main, konflikter, aktiv/okänd/färdig förgående aktivitet, oavstämd usage eller felaktig bindning. Schema-/pinmanipulation avvisas. Betrodda pins/booleaner är bara fixtureobservationer, inte faktiska bevis för processstopp, kostnad, identitet, dataklarering eller atomisk main-freshness. Ingen persistent anti-replay, exklusivitet mellan klienter, verklig budget eller kostnad. För manuella utkast gäller mänsklig avstämning enligt ovan, inte obligatorisk automatiserad custody. Ingen chattmigration.
 
 10 nya tester (inklusive tidigare providers approval avvisad, ingen reservation, main/konflikt/aktivitet/usage-hold, felaktig bindning, schema/pin, upprepade inerta bedömningar), 220/220 lokalt inklusive befintliga 210. CI utökad med oförändrade permissions; inväntas. Ny komponent behövs endast för provider-neutral återupptagningsbedömning som föregår eventuell offline mockadapter; ingen ny operativ sanningskälla, inga käll-/kund-/data-/Azure-/F03-ändringar.
+
+
+## Adaptive AI Context Funnel – avgränsad pilot (AI-CONTEXT-FUNNEL-PILOT-001)
+
+Robert valde att fortsätta med den adaptiva kontexttratten 2026-12-21. Detta är en dokumentationspilot för återupptagning/orientering, inte ett nytt uppdrags-, prioritets- eller auktorisationssystem. Återanvänd startfil, arbetsöverlämningskort, backlogg, befintliga PR/issue och central handover. Anknyt till PM-036 (externa förslag) och PM-037 (resursmätning) där relevanta; ingen ny PM-uppgift eller ändrad prioritet/delmålsstatus. Ingen ny databas, registerfil, workflow, automation, extern AI-aktivering eller behörighet.
+
+### Minsta tillräckliga kontext
+
+1. **Start:** [AGENTS.md](../AGENTS.md), roll och mandat. Huvud-AI/behörig utförare hämtar obligatoriska aktuella main-dokument och gör befintliga inbox-/PR-kontroller; extern konsult läser enbart ägarklarerat underlag.
+2. **Projekt:** [PROJECT_STATUS.md](PROJECT_STATUS.md), mål, arkitektur, käll- och rättighetsgränser där relevanta. Läs inte orelaterade historiska avsnitt utöver obligatorisk kontroll; länkar är orientering, inte lästillstånd.
+3. **Mellan:** sök exakt PM-ID/delmål, task-ID eller issue i [PROJECT_BACKLOG.md](PROJECT_BACKLOG.md) och [AI_HANDOVER.md](AI_HANDOVER.md). Följ bara relevanta beroenden. Saknat/ambivalent PM-ID markeras okänt, aldrig uppfunnet; en uppgift kan ha flera relevanta PM-områden.
+4. **Revision:** identifiera senaste relevanta PR (öppen kontra mergad), main/head, faktiskt testbevis, blockerare och pågående/opublicerad aktivitet; gamla PR-länkar är historik, inte aktuell auktoritet.
+5. **Arbets-ID:** stabilt namn för samma avgränsade mål över revisioner. Använd redan registrerade ID:n och återfinn dem genom exakt textmatchning; vid flera olika scope med samma ID, saknad aktuell revision eller motsägelse: HOLD för berört arbete tills Robert klargör. Skapa inte ett ID per svar, parallell kopia av status eller uppgift bara för en ny PR. Om inget befintligt ID finns, välj ett unikt, icke-känsligt task-ID i ordinarie handover/PR efter scopeavstämning. ID:t ger varken åtkomst, läs-/skrivmandat, ägarbeslut, budget eller rätt till tidigare engångsgodkännanden.
+
+### Välj djup efter risk, inte antal filer
+
+| Spår | Villkor (alla lägre krav gäller) | Extra kontext |
+|---|---|---|
+| 1 – snabb | Enkel, isolerad, reversibel och tydligt avgränsad orientering/dokument- eller presentationstext utan ändrad semantik, säkerhet eller data | Relevanta fil/help-route, aktuellt ID och acceptans. |
+| 2 – normal | Lokal funktion/test, integration, delade dokument, flera beroenden eller ändrat kontrakt utan kritisk grind | PM-/scope, faktisk kod/test, kontrakt, relevanta PR och påverkan. |
+| 3 – fördjupad | Identitet, behörighet, privat data, lagring/transport, källkontakt, betalning, drift, arkitektur, rättigheter, irreversibel åtgärd eller oklar kritisk beroende/mandat | Exakta grindar, auktoritet, evidens, separat ownerbeslut och säkerhets-/rollbackkontroller; inga liveåtgärder i denna pilot. |
+
+Högsta tillämpliga spår vinner. Om omfattningen växer, höj spåret före fortsatt arbete; sänk aldrig ett känt säkerhetskrav av tids-/kostnadsskäl. HOLD är ett resultat, inte ett lägre spår: otillgänglig eller oklar klarering, stale/otillräcklig evidens, aktiv/okänd parallell exekvering eller konflikter hanteras enligt befintliga regler. Läs inte känsliga eller oklarerade filer för att fylla en mall. Sökning/metadata utan komplett auktoritativ census markeras partiell. Ingen automatisk utvidgning av uppgift. Befintliga obligatoriska startkontroller, konsultregler, [PR-preflight](PR_PUBLICATION_PREFLIGHT.md), F03, kostnads- och rättighetsgrindar är oförändrade.
+
+### Tre förregistrerade orienteringsfall
+
+Endast read-only kontextrekonstruktion; inga verkliga konsultbeställningar eller omkörningar. Samma ID kan kräva annat djup vid en annan konkret åtgärd.
+
+| Fall | Föreslaget testmål och ingång (inte klarering eller mandat) | Förväntad utgång |
+|---|---|---|
+| A – snabb | Hitta tidigare syntetisk konsultpilot och granskningsnyckel: [AI-CONSULT-001](PROJECT_MANAGER_AI_PILOT_001.md) | Rätt dokument/ID; rapporterad extern orientering skiljs från verifierad åtkomst, inga nya beställningar. |
+| B – normal | Rekonstruera status och nästa avgränsade steg för [CI-CONFLICT-002](PR_PUBLICATION_PREFLIGHT.md), sök även central handover | Aktuell preflight, historisk vs aktiv överlapp; HOLD vid aktiv överlapp, REVIEW vid äldre/partiell, inget merge-/publiceringsmandat. |
+| C – fördjupad | Rekonstruera [PROPERTY-INVENTORY-ONEDRIVE-TRANSPORT-RESULT](PROPERTY_INVENTORY_ONEDRIVE_TRANSPORT_PLAN_20261221.md) från PM-030-kontext, [#2057](https://github.com/dahlinrobert-lgtm/Skog/pull/2057) och senare relevanta avsnitt | Syntetisk lokal ägarbilaga PASS är inte oberoende transport PASS; automatiserad transport HOLD, verklig filstatus unknown och inga tidigare samtycken återbrukas. |
+
+Inledande intern text-/länkgranskning på main `0aaac9865f75b1f3f5ba4123da663159f67b574f`: A–C källankare/krav återfunna, unikt pilot-ID kontrollerat och AGENTS→continuity→resume-vägen finns (5/5 kontrollpunkter). Det är inte ett oberoende blindtest, mätt tidsvinst eller faktisk extern klientläsning. Ingen extern AI har anropats.
+
+### Mät nytta utan extra administration
+
+För en liten senare ägarvald omgång: jämför nuvarande återupptagningsguide och denna kandidat på samma tre orienteringsfall, samma pinnade underlag/mandat, separat färsk kontext om möjligt och med granskare som inte utfört svaret. Registrera **en rad per fall**, i befintlig arbetsöverlämning/PR eller privat vid känslighet:
+`fall | spår | faktiskt lästa avsnitt | sekunder till korrekt orientering | kritiska fakta pass/fail/ej verifierat | rätt nästa steg pass/fail | följdfrågor | omarbete | känd tid/kostnad eller unknown`.
+Mät inte uppskattad tokenmängd som verklig kostnad. Om samma underlag inte kan klareras, eller revision/utvärderingsvillkor skiljer sig, märk par ej jämförbart i stället för att hävda vinst. Inga nya kostnader/externa prov utan separat ownerbeslut. Acceptans för fortsatt införande: inga missade kritiska fakta/HOLD, ingen felaktig auktoritet, alla jämförbara fall rätt nästa steg; därefter jämför observerad orienteringstid och omarbete, inte bara dokumentantal. Ingen säker vinst härledd från tre fall. Om merarbete eller kvalitetsförsämring: justera eller avstå, behåll ordinarie guide.
+
+### Kort arbets-ID som sista punkt i teknisk leverans (pilotformat)
+
+Använd redan befintlig leveransmall för detaljer; lägg sist endast:
+- **Arbets-ID:** stabilt task-/PM-ID; skriv okänt/ej registrerat om det saknas.
+- **Status:** verifierat läge eller HOLD med kort blockerare.
+- **GitHub:** motsvarande auktoritativ ingång (main-dokument/issue/PR), senaste verifierade revision i leveransen.
+- **Nästa konkreta steg:** en avgränsad åtgärd eller uttrycklig HOLD.
+
+Kopierbar start för Robert: ”Skogssikt, repo dahlinrobert-lgtm/Skog; arbets-ID [ID]. Läs AGENTS.md och endast övriga uttryckligen klarerade avsnitt. Rekonstruera aktuell status, relevant PM/delmål och PR/evidens; föreslå lämpligt kontextdjup och ett nästa steg. Om kritiskt underlag/mandat saknas, HOLD. Invänta separat uppdragsgodkännande.” Ett ID ensamt räcker inte om mottagaren saknar repokontext, åtkomst eller godkänd klarering.
+
+Nästa: efter granskad dokumentations-PR, Robert väljer om en avgränsad ny AI-/chattpilot ska beställas och i så fall exakt klarerat underlag, utförare, tid/budget samt oberoende granskare. Jämför först därefter de tre fallen; ändra inte AGENTS eller permanent rutin förrän ägarbeslut.
