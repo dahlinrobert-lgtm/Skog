@@ -775,3 +775,68 @@ do not expand previously approved scope. No live GETs, installs, payload,
 workflow/dispatch, Chromium, cloud/cost or production changes. Actual
 browser 0/8, older 0/8. F03/F1R, actual Auth/PostgREST, map/CRS, source
 rights, persistent inbox and release held; payment parked.
+
+
+## 2026-12-21 – No-provider runner preflight (V1-JOURNEY-BROWSER-09)
+
+[#2067](https://github.com/dahlinrobert-lgtm/Skog/pull/2067) merged at
+`447a3c4c2a07b54f325ef7608fa4c612dab0af50`; PR/main UI/source probe
+successful. Prior approved metadata-only scope unchanged and not invoked.
+
+New standalone `metadata_runner_preflight.py` / tests: Linux candidate
+Ubuntu 24.04 x86_64, Python 3.12 major/minor, isolated/no-site/no-bytecode/
+ignore-env flags, unprivileged effective UID, NoNewPrivs, seccomp filter,
+zero effective capabilities; presence only of fixed credential/proxy/
+CA/Python/loader environment names (no values, no complete env census).
+Read only four fixed local OS/proc files, strict bounded ASCII,
+no-follow/nonblocking regular-file opens and bounded reads (16 KiB
+os-release, 128 KiB per proc file, one overflow sentinel). Parse release,
+process-status and IPv4/IPv6 route rows, publish only booleans and counts
+of nonloopback rows; no address/interface/raw content in report. No
+network access, DNS, subprocess, trust store, credentials or provider
+client in preflight module. CLI no args, report always HOLD; exit 0 only
+means emitted. Explicit no-provider observations not proof of actual
+runner identity, egress denial, isolation or runtime integrity. Missing,
+malformed or unsupported observation cannot enable execution. Even
+synthetic all-indicators-match always requires independent evidence.
+
+Local isolated invocation (`env -i LANG=C LC_ALL=C <local absolute Python> -I -S -B metadata_runner_preflight.py`):
+complete observation, x86_64 and Python 3.12 match, flags/nonroot/
+NoNewPrivs/seccomp/zero effective caps match, named env absent,
+nonloopback route counts 0/0. Ubuntu 24.04 release match **false**:
+local candidate indicators not met; no replacement candidate inferred.
+Zero listed nonloopback routes does not prove network denial. Local
+Python 3.12.16: `python -B skogskoll/tests/browser/customer-journey/test_metadata_runner_preflight.py -v`
+12/12 new (including actual isolated CLI, forbidden argument, bounded
+file read/nonregular, malformed/missing, environment presence and
+address sanitization); 11/11 source/runtime, 8/8 IPC, 9/9 watchdog,
+11/11 transport, 10/10 metadata, 8/8 bundle, Node 24.24.0
+`node --test skogskoll/tests/customer*.test.mjs` 25/25, syntax PASS.
+94/94 across targeted local suites. No workflow changes; Python opt-in.
+
+### Proposed separate hosted no-provider observation — not yet executable
+
+After merge and independently reviewed exact run configuration, owner
+decision for **one** disposable GitHub-hosted Ubuntu 24.04 job, proposed
+max 3 min overall incl checkout and cleanup, no retry/fallback/schedule;
+read-only exact merged revision via GitHub checkout only, no unrelated
+repository data or credentials exposed to probe, no provider endpoints,
+package acquisition/install, services, browser or cloud permissions.
+Only fixed reviewed preflight file (7,834 bytes, SHA256
+5db70be49a6baf70531b1dd3621a29d7045be40348cee6659118bcacc530b90d)
+and existing runtime-seal review if separately pinned/approved. Verify
+source before invocation; choose and independently verify absolute
+preinstalled interpreter and actual runner image; no PATH fallback.
+Run sterile env with isolated flags; capture max 4 KiB sanitized report,
+exact exit status, job/commit identity; no raw routes/environment/
+credentials, uploads or durable storage. Whole job budget and platform
+availability/cost not yet verified; no workflow/dispatch in this PR.
+Default runner egress and privileges cannot be assumed safe: if
+independent isolation evidence missing, retain HOLD; no policy bypass.
+A successful hosted observation would provide actual environment facts,
+not authorize provider contact. Review actual source/runtime/stdlib/
+libs/trust pins and immutable launch, hard process/session/cleanup/
+receive budget, peer/egress and separate exact metadata-only run approval
+before any provider contact. Actual browser 0/8, older 0/8.
+F03/F1R, actual Auth/PostgREST, map/CRS, source rights, persistent inbox
+and release held; payment parked.
