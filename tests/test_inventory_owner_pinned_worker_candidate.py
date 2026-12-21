@@ -124,6 +124,14 @@ class PinnedWorker(unittest.TestCase):
         self.assertEqual(result["decision"], "HOLD")
         self.assertIsNone(result["receipt"])
 
+    def test_sanitized_stage_codes(self):
+        cmd = [sys.executable, '-I', '-c', 'raise SystemExit(44)']
+        self.assertEqual(supervise_fixture(cmd, NOW)['reason'], 'child_failed')
+        result = supervise_fixture(cmd, NOW, fixture_diagnostics=True)
+        self.assertEqual(result['reason'], 'worker_pin_rejected')
+        self.assertIsNone(result['receipt'])
+        self.assertEqual(supervise_fixture([sys.executable, '-I', '-c', 'raise SystemExit(89)'], NOW, fixture_diagnostics=True)['reason'], 'child_failed')
+
     @unittest.skipUnless(os.name == "nt", "Windows native fixture only")
     def test_native_pinned_worker(self):
         shell = str(Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe")
@@ -142,7 +150,7 @@ class PinnedWorker(unittest.TestCase):
             self.assertIsNotNone(frame)
             cmd = fixture_command(shell)
             self.assertIsNotNone(cmd)
-            result = supervise_fixture(cmd, NOW, fixture_input=frame)
+            result = supervise_fixture(cmd, NOW, fixture_input=frame, fixture_diagnostics=True)
             self.assertEqual(result["decision"], "candidate", result["reason"])
             decoded = json.loads(base64.b64decode(result["receipt"]["base64"]))
             self.assertEqual([d["candidate_count"] for d in decoded["datasets"]], [1,0,None])
@@ -151,8 +159,9 @@ class PinnedWorker(unittest.TestCase):
             tampered = json.loads(frame)
             name = next(iter(SOURCE_PINS))
             tampered["sources"][name] = base64.b64encode(b"tampered").decode()
-            result = supervise_fixture(cmd, NOW, fixture_input=wire(tampered))
+            result = supervise_fixture(cmd, NOW, fixture_input=wire(tampered), fixture_diagnostics=True)
             self.assertEqual(result["decision"], "HOLD")
+            self.assertEqual(result["reason"], "worker_pin_rejected")
             self.assertIsNone(result["receipt"])
 
 
