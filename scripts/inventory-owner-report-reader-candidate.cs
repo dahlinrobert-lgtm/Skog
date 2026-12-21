@@ -154,3 +154,183 @@ public static class InventoryOwnerReportReaderCandidate
         }
     }
 }
+
+ 
+// Strict lexical guard for the scanner's JSON subset. No report fields are
+// returned, no filesystem/clock access. The existing projector still owns
+// schema/coverage semantics; this guard does not attest report provenance.
+public sealed class InventoryStrictReportJsonCandidate
+{
+    private const int MaxDepth = 16;
+    private const int MaxMembers = 128;
+    private const int MaxArray = 100000;
+    private const int MaxString = 32768;
+    private const int MaxNodes = 2000000;
+    private readonly string text;
+    private int pos, nodes;
+
+    private InventoryStrictReportJsonCandidate(string input) { text = input; }
+
+    public static bool IsValid(string input)
+    {
+        if (input == null || input.Length == 0 || input.Length > InventoryOwnerReportReaderCandidate.MaxBytes)
+            return false;
+        try
+        {
+            var p = new InventoryStrictReportJsonCandidate(input);
+            p.White();
+            p.Require(p.Peek() == '{');
+            p.Value(0);
+            p.White();
+            return p.pos == input.Length;
+        }
+        catch (FormatException) { return false; }
+    }
+
+    private void Require(bool good) { if (!good) throw new FormatException("strict_report_json_hold"); }
+    private char Peek() { return pos < text.Length ? text[pos] : '\0'; }
+    private char Next() { Require(pos < text.Length); return text[pos++]; }
+    private bool Take(char c)
+    {
+        if (pos < text.Length && text[pos] == c) { pos++; return true; }
+        return false;
+    }
+    private void White()
+    {
+        while (pos < text.Length && (Peek() == ' ' || Peek() == '\t' || Peek() == '\r' || Peek() == '\n'))
+            pos++;
+    }
+
+    private void Value(int depth)
+    {
+        Require(depth <= MaxDepth && ++nodes <= MaxNodes);
+        White();
+        switch (Peek())
+        {
+            case '{': ObjectValue(depth); return;
+            case '[': ArrayValue(depth); return;
+            case '"': ReadString(); return;
+            case 't': Literal("true"); return;
+            case 'f': Literal("false"); return;
+            case 'n': Literal("null"); return;
+            default: IntegerValue(); return;
+        }
+    }
+
+    private void ObjectValue(int depth)
+    {
+        Require(Take('{')); White();
+        if (Take('}')) return;
+        // The scanner emits ASCII identifier keys. Reject decoded aliases,
+        // case collisions, empty/unsupported keys before ConvertFrom-Json.
+        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        while (true)
+        {
+            White();
+            string name = ReadString();
+            Require(name.Length > 0 && name.Length <= 128);
+            foreach (char c in name)
+                Require((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                        (c >= '0' && c <= '9') || c == '_');
+            Require(keys.Count < MaxMembers && keys.Add(name));
+            White(); Require(Take(':'));
+            Value(depth + 1);
+            White();
+            if (Take('}')) return;
+            Require(Take(','));
+        }
+    }
+
+    private void ArrayValue(int depth)
+    {
+        Require(Take('[')); White();
+        if (Take(']')) return;
+        int count = 0;
+        while (true)
+        {
+            Require(++count <= MaxArray);
+            Value(depth + 1);
+            White();
+            if (Take(']')) return;
+            Require(Take(','));
+        }
+    }
+
+    private void Literal(string word)
+    {
+        foreach (char c in word) Require(Next() == c);
+    }
+
+    private static bool Digit(char c) { return c >= '0' && c <= '9'; }
+    private void IntegerValue()
+    {
+        int start = pos;
+        Take('-');
+        if (Take('0')) Require(!Digit(Peek()));
+        else
+        {
+            Require(Peek() >= '1' && Peek() <= '9');
+            while (Digit(Peek())) { pos++; Require(pos - start <= 20); }
+        }
+        // Scanner schema 2.1 produces integral counts/sizes only. Reject
+        // float/exponent coercion, NaN and numbers outside signed Int64.
+        Require(Peek() != '.' && Peek() != 'e' && Peek() != 'E');
+        long number;
+        Require(long.TryParse(text.Substring(start, pos - start),
+            System.Globalization.NumberStyles.AllowLeadingSign,
+            System.Globalization.CultureInfo.InvariantCulture, out number));
+    }
+
+    private char HexChar()
+    {
+        int value = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            char c = Next();
+            int d = c >= '0' && c <= '9' ? c - '0' :
+                c >= 'A' && c <= 'F' ? c - 'A' + 10 :
+                c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
+            Require(d >= 0);
+            value = (value << 4) + d;
+        }
+        return (char)value;
+    }
+
+    private string ReadString()
+    {
+        Require(Take('"'));
+        var value = new StringBuilder();
+        while (true)
+        {
+            char c = Next();
+            if (c == '"') break;
+            Require(c >= '\x20');
+            if (c == '\\')
+            {
+                switch (Next())
+                {
+                    case '"': c = '"'; break;
+                    case '\\': c = '\\'; break;
+                    case '/': c = '/'; break;
+                    case 'b': c = '\b'; break;
+                    case 'f': c = '\f'; break;
+                    case 'n': c = '\n'; break;
+                    case 'r': c = '\r'; break;
+                    case 't': c = '\t'; break;
+                    case 'u': c = HexChar(); break;
+                    default: throw new FormatException("strict_report_json_hold");
+                }
+            }
+            Require(value.Length < MaxString);
+            value.Append(c);
+        }
+        string decoded = value.ToString();
+        for (int i = 0; i < decoded.Length; i++)
+        {
+            if (char.IsHighSurrogate(decoded[i]))
+                Require(++i < decoded.Length && char.IsLowSurrogate(decoded[i]));
+            else Require(!char.IsLowSurrogate(decoded[i]));
+        }
+        return decoded;
+    }
+}

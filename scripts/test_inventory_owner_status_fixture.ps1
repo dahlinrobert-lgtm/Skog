@@ -27,6 +27,40 @@ foreach ($attrs in @(0x20,0x80,0x2020,0x21)) {
 foreach ($path in @('relative.json','C:relative.json','\\server\share\a.json','\\?\C:\a.json','C:\dir\..\a.json','C:\a.json:stream','C:\AUX.json','C:\x.\a.json','C:\x \a.json','C:/a.json','C:\SHORT~1\a.json','C:\a.zip')) {
     if ([InventoryOwnerReportReaderCandidate]::IsExactReportPath($path)) { throw 'Fixture accepted ambiguous path.' }
 }
+
+# Strict JSON scanner-subset tests: parser only, no report paths or I/O.
+$validJson=@(
+    '{}',
+    '{"a":1,"b":-9223372036854775808,"c":9223372036854775807}',
+    '{"a":[true,false,null,{},[]],"b":"escaped \\ \" \/ \b \f \n \r \t","c":"\uD83D\uDE00"}',
+    '{"a":{"same":1},"b":{"same":2}}',
+    '{"\u0061":1,"b":"\u00e5"}'
+)
+foreach ($jsonCase in $validJson) {
+    if (-not [InventoryStrictReportJsonCandidate]::IsValid($jsonCase)) { throw 'Strict JSON rejected valid fixture.' }
+}
+$invalidJson=@(
+    '', 'null', '[]', '{}{}', '{"a":1,}', '{"a":[1,]}',
+    '{"a":1,"a":2}', '{"a":1,"A":2}', '{"a":1,"\u0061":2}',
+    '{"a":{"x":1,"X":2}}', '{"a":[{"x":1,"x":2}]}',
+    '{"":1}', '{"a-b":1}', '{"a":01}', '{"a":+1}', '{"a":1.0}', '{"a":1e2}',
+    '{"a":9223372036854775808}', '{"a":-9223372036854775809}', '{"a":NaN}',
+    '{"a":"\uD800"}', '{"a":"\uDC00"}', '{"a":"\uD800\u0041"}',
+    '{"a":"\x00"}', '{"a":"\u00XZ"}', '{"a":"unterminated}', '{"a":/*x*/1}',
+    ('{"a":"'+[char]10+'"}'), ('{"a":'+('['*17)+'0'+(']'*17)+'}'),
+    ('{"a":"'+('x'*32769)+'"}'), ('{"a":['+('0,'*100000)+'0]}')
+)
+foreach ($jsonCase in $invalidJson) {
+    if ([InventoryStrictReportJsonCandidate]::IsValid($jsonCase)) { throw 'Strict JSON accepted denied fixture.' }
+}
+$maxArray='{"a":['+('0,'*99999)+'0]}'
+if (-not [InventoryStrictReportJsonCandidate]::IsValid($maxArray)) { throw 'Strict JSON array boundary rejected.' }
+$maxObject='{'+((0..127 | ForEach-Object { '"k'+$_+'":0' }) -join ',')+'}'
+if (-not [InventoryStrictReportJsonCandidate]::IsValid($maxObject)) { throw 'Strict JSON object boundary rejected.' }
+$oversizeObject='{'+((0..128 | ForEach-Object { '"k'+$_+'":0' }) -join ',')+'}'
+if ([InventoryStrictReportJsonCandidate]::IsValid($oversizeObject)) { throw 'Strict JSON object overflow accepted.' }
+if (-not $EmitReceipt) { Write-Host ('PASS: strict JSON guard '+($validJson.Count+$invalidJson.Count+3)+' synthetic parser cases.') }
+
 $rootId='a'*64
 $now='2026-12-21T08:00:00Z'
 $aliases=@('boden_property','planned_harvest','completed_harvest')
@@ -78,6 +112,17 @@ try {
         # fixture-only Python program via stdin; arguments are synthetic only.
         $code | python - $consumer $receipt.base64 $now
         if ($LASTEXITCODE -ne 0) { throw 'Fixture consumer rejected receipt.' }
+    }
+    # Same complete report as the positive test, but with ambiguous keys;
+    # neither exact duplicate nor case collision may reach legacy projection.
+    $reportJson=$utf8.GetString($encoded)
+    foreach ($mutation in @(
+        ('{"schema_version":"2.1",'+$reportJson.Substring(1)),
+        ('{"SCHEMA_VERSION":"2.1",'+$reportJson.Substring(1)),
+        $reportJson.Replace('"size_bytes":10','"size_bytes":10,"\u0073ize_bytes":10'),
+        ($reportJson+'{}')
+    )) {
+        Assert-Hold (New-InventoryOwnerStatusReceiptCandidate -ReportBytes ($utf8.GetBytes($mutation)) -Bindings $bindings -NowUtc $now)
     }
     $plain=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $encoded -Bindings $bindings -NowUtc $now
     if ($plain.base64 -cne $receipt.base64) { throw 'Fixture BOM parity mismatch.' }
