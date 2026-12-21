@@ -135,8 +135,15 @@ class PinnedWorker(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows native fixture only")
     def test_native_pinned_worker(self):
         shell = str(Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe")
-        with tempfile.TemporaryDirectory(prefix="inventory-pin-fixture-") as directory:
-            p = Path(directory) / "report.json"
+        # Use the same Windows temp-root API as the already passing .NET fixture.
+        # Resolve only the owned synthetic fixture directory, never owner paths.
+        import ctypes
+        buffer = ctypes.create_unicode_buffer(32768)
+        n = ctypes.windll.kernel32.GetTempPathW(len(buffer), buffer)
+        self.assertTrue(0 < n < len(buffer), 'fixture_temp_root_unavailable')
+        temp_root = Path(buffer.value).resolve(strict=True)
+        with tempfile.TemporaryDirectory(prefix="inventory-pin-fixture-", dir=temp_root) as directory:
+            p = Path(directory).resolve(strict=True) / "report.json"
             path = str(p)
             path = path[0].upper() + path[1:]
             job = request(path)
@@ -146,6 +153,8 @@ class PinnedWorker(unittest.TestCase):
                       "roots":[{"root_id":"a"*64,"status":"complete","error_count":0,"file_count":1}],
                       "files":[{"root_id":"a"*64,"relative_path":job["bindings"][0]["relative_path"],"size_bytes":10}]}
             p.write_bytes(b"\xef\xbb\xbf"+wire(report))
+            exact_path = str(p.resolve(strict=True))
+            job['report_path'] = exact_path[0].upper() + exact_path[1:]
             frame = prepare_fixture_input(self.sources, wire(job), NOW)
             self.assertIsNotNone(frame)
             cmd = fixture_command(shell)
