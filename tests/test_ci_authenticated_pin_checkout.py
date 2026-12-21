@@ -59,7 +59,7 @@ def logs(**kw):
 def reports():
     rt=dict(python="3.12.16",system="Linux",machine="x86_64",image_os="ubuntu24",
             image_version="fixture",versions=c.VERSIONS)
-    return {(t,m):dict(trial=t,mode=m,revision="fixture",workflow_sha256=c.WORKFLOW_SHA256,
+    return {(t,m):dict(trial=t,mode=m,revision="fixture",workflow_sha256=c.workflow_digest(ROOT),
                         commands=c.commands(ROOT),lock=c.lock_hashes(ROOT),runtime=rt,
                         negative_control=True,checkout_seconds=10 if m=="full" else 2,
                         checkout=dict(tracked=3,data_tracked=1,materialized=3 if m=="full" else 2,
@@ -81,6 +81,23 @@ class ComparatorTests(unittest.TestCase):
             p.write_text((ROOT/c.WORKFLOW).read_text()+"\n")
             with self.assertRaises(ValueError):
                 c.commands(Path(d))
+
+    def test_versioned_full_rollback_preserves_commands(self):
+        raw = (ROOT/c.WORKFLOW).read_text()
+        self.assertIn(c.workflow_digest(ROOT), (c.PROMOTED_WORKFLOW_SHA256, c.FALLBACK_WORKFLOW_SHA256))
+        self.assertRegex(raw, r"inputs.checkout_mode \|\| '(?:full|sparse)'")
+        self.assertIn("default: full", raw)
+        self.assertIn("!/data/", raw)
+        self.assertIn("verify-checkout --mode", raw)
+        self.assertEqual(raw.count("persist-credentials: false"), 2)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)/c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            for route, expected in (("full", c.FALLBACK_WORKFLOW_SHA256), ("sparse", c.PROMOTED_WORKFLOW_SHA256)):
+                import re
+                p.write_text(re.sub(r"inputs.checkout_mode \|\| '(?:full|sparse)'", f"inputs.checkout_mode || '{route}'", raw))
+                self.assertEqual(c.workflow_digest(Path(d)), expected)
+                self.assertEqual(c.commands(Path(d)), c.commands(ROOT))
 
     def test_finite_exact_and_denial_hold(self):
         self.assertTrue(c.finite(finite_log(),False)["eligible"])
