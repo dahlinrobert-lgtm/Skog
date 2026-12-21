@@ -121,7 +121,7 @@ _WORKER_FAILURES = {41: 'worker_runtime_rejected', 42: 'worker_stdin_rejected',
                     43: 'worker_frame_rejected', 44: 'worker_pin_rejected',
                     45: 'worker_compile_failed', 46: 'worker_source_load_failed',
                     47: 'worker_report_read_rejected', 48: 'worker_projection_rejected',
-                    49: 'worker_receipt_write_failed'}
+                    49: 'worker_receipt_write_failed', 50: 'worker_report_path_rejected'}
 
 
 def supervise_fixture(command, now_utc, timeout=MAX_SECONDS, *, fixture_input=None,
