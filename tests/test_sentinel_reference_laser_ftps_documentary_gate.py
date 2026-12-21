@@ -483,6 +483,9 @@ class DocumentaryGateTests(unittest.TestCase):
         reader_source = root / "scripts/sentinel_reference_laser_windows_reader_fixture.c"
         self.assertEqual(hashlib.sha256(reader_source.read_bytes()).hexdigest(),
                          "ffd19bbc87701bd41fec25e2e50b1ec35128f9bd0415de7b9fba4c2d726e2c45")
+        job_source = root / "scripts/sentinel_reference_laser_windows_job_fixture.c"
+        self.assertEqual(hashlib.sha256(job_source.read_bytes()).hexdigest(),
+                         "4099ef57ce1e1a817e580565c43365763e758fcd00197131a7ce93b889167875")
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -640,12 +643,53 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(reader_binary.read_bytes()).hexdigest(), reader_digest)
             else:
                 self.assertFalse(fixture_file.exists())
+            job_binary = pathlib.Path(directory) / ("native-job.exe" if windows else "native-job")
+            compiled = subprocess.run(
+                [str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
+                 "-pedantic", "-O2", *flags, str(job_source), "-o", str(job_binary)],
+                cwd=directory, env=env, capture_output=True, timeout=30)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            if windows:
+                self.assertEqual(compiled.stderr, b"")
+                self.assertLessEqual(job_binary.stat().st_size, 4 * 1024 * 1024)
+                with job_binary.open("rb") as stream:
+                    self.assertTrue(pe_x64_executable(stream.read(4096)))
+                job_digest = hashlib.sha256(job_binary.read_bytes()).hexdigest()
+
+            def check_job(args, code, reason, metadata=False, job=False):
+                result = subprocess.run([str(job_binary), *args], cwd=directory,
+                                        env=env if windows else {"LC_ALL": "C"},
+                                        capture_output=True, timeout=30)
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertEqual(result.stderr, b"")
+                self.assertLessEqual(len(result.stdout), 1024)
+                self.assertEqual(json.loads(result.stdout), {
+                    "decision": "HOLD", "reason": reason,
+                    "metadata_fixture_passed": metadata, "windows_job_fixture_passed": job,
+                    "owner_entrypoint": False, "private_files_read": 0, "network_requests": 0,
+                    "actual_runtime_provenance_verified": False, "actual_network_isolation_verified": False,
+                    "hard_os_deadline_verified": False, "certificate_store_accessed": False,
+                    "native_binding_authorized": False, "census_authorized": False,
+                    "listing_authorized": False, "download_authorized": False,
+                })
+                self.assertNotIn(b"private-path-fixture", result.stdout)
+
+            check_job(["--plan"], 0, "job_plan_only")
+            for args in ([], ["--owner"], ["--fixture", "private-path-fixture"], ["--child-stall"]):
+                check_job(args, 2, "job_owner_held")
+            check_job(["--fixture"], 0, "job_windows_fixture_complete" if windows
+                      else "job_metadata_fixture_complete", True, windows)
+            if windows:
+                self.assertEqual(hashlib.sha256(job_binary.read_bytes()).hexdigest(), job_digest)
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
             atexit.register(print, "Native Windows reader fixture: identity_reject_before_read=true "
                             "bounded_read=4096 create_new_collision_rejected=true cleanup=true "
                             "fixture_sha256=" + reader_digest + " provenance=held")
+            atexit.register(print, "Native Windows job fixture: ready_success=true ready_nonzero=true "
+                            "ready_stall_killed=true confirmed_empty_jobs=true handles_closed=true "
+                            "fixture_sha256=" + job_digest + " hard_os_deadline=held provenance=held")
 
     def exercise_windows_wire_external_deadline(self):
         import multiprocessing as mp
