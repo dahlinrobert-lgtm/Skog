@@ -485,7 +485,10 @@ class DocumentaryGateTests(unittest.TestCase):
                          "ffd19bbc87701bd41fec25e2e50b1ec35128f9bd0415de7b9fba4c2d726e2c45")
         job_source = root / "scripts/sentinel_reference_laser_windows_job_fixture.c"
         self.assertEqual(hashlib.sha256(job_source.read_bytes()).hexdigest(),
-                         "4099ef57ce1e1a817e580565c43365763e758fcd00197131a7ce93b889167875")
+                         "278b32ff5e855020e30fef7846294268e01dcb03b9d27d8c0e7eecee801a0f83")
+        composition_source = root / "scripts/sentinel_reference_laser_windows_reader_job_composition.c"
+        self.assertEqual(hashlib.sha256(composition_source.read_bytes()).hexdigest(),
+                         "775fbf8b9a5192d97456ea8d0f59dcdbe4919cf0848f4a3c8ea5295a4d6669b5")
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -656,8 +659,9 @@ class DocumentaryGateTests(unittest.TestCase):
                     self.assertTrue(pe_x64_executable(stream.read(4096)))
                 job_digest = hashlib.sha256(job_binary.read_bytes()).hexdigest()
 
-            def check_job(args, code, reason, metadata=False, job=False):
-                result = subprocess.run([str(job_binary), *args], cwd=directory,
+            def check_job(args, code, reason, metadata=False, job=False,
+                          executable=job_binary, cwd=directory):
+                result = subprocess.run([str(executable), *args], cwd=cwd,
                                         env=env if windows else {"LC_ALL": "C"},
                                         capture_output=True, timeout=30)
                 self.assertEqual(result.returncode, code, result.stderr)
@@ -675,12 +679,45 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertNotIn(b"private-path-fixture", result.stdout)
 
             check_job(["--plan"], 0, "job_plan_only")
-            for args in ([], ["--owner"], ["--fixture", "private-path-fixture"], ["--child-stall"]):
+            for args in ([], ["--owner"], ["--fixture", "private-path-fixture"], ["--child-stall"],
+                         ["--composition-fixture"]):
                 check_job(args, 2, "job_owner_held")
             check_job(["--fixture"], 0, "job_windows_fixture_complete" if windows
                       else "job_metadata_fixture_complete", True, windows)
             if windows:
                 self.assertEqual(hashlib.sha256(job_binary.read_bytes()).hexdigest(), job_digest)
+            composition_binary = pathlib.Path(directory) / ("native-composition.exe" if windows
+                                                               else "native-composition")
+            compiled = subprocess.run(
+                [str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
+                 "-pedantic", "-O2", *flags, str(composition_source), "-o", str(composition_binary)],
+                cwd=directory, env=env, capture_output=True, timeout=30)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            if windows:
+                self.assertEqual(compiled.stderr, b"")
+                self.assertLessEqual(composition_binary.stat().st_size, 4 * 1024 * 1024)
+                with composition_binary.open("rb") as stream:
+                    self.assertTrue(pe_x64_executable(stream.read(4096)))
+                composition_digest = hashlib.sha256(composition_binary.read_bytes()).hexdigest()
+            composition_cwd = pathlib.Path(directory) / "composition-fixture"
+            composition_cwd.mkdir()
+            composed_file = composition_cwd / "native-reader-fixture.bin"
+            for args, code, reason in ((["--plan"], 0, "job_plan_only"),
+                                       (["--owner"], 2, "job_owner_held"),
+                                       (["--composition-fixture", "private-path-fixture"], 2, "job_owner_held")):
+                check_job(args, code, reason, executable=composition_binary, cwd=composition_cwd)
+                self.assertFalse(composed_file.exists())
+            check_job(["--composition-fixture"], 0,
+                      "composition_windows_complete" if windows else "composition_metadata_complete",
+                      True, windows, executable=composition_binary, cwd=composition_cwd)
+            if windows:
+                self.assertEqual(composed_file.stat().st_size, 4096)
+                self.assertEqual(composed_file.read_bytes(), expected)
+                self.assertEqual(hashlib.sha256(composition_binary.read_bytes()).hexdigest(), composition_digest)
+                self.assertEqual(list(composition_cwd.iterdir()), [composed_file])
+            else:
+                self.assertFalse(composed_file.exists())
+                self.assertEqual(list(composition_cwd.iterdir()), [])
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
@@ -690,6 +727,10 @@ class DocumentaryGateTests(unittest.TestCase):
             atexit.register(print, "Native Windows job fixture: ready_success=true ready_nonzero=true "
                             "ready_stall_killed=true confirmed_empty_jobs=true handles_closed=true "
                             "fixture_sha256=" + job_digest + " hard_os_deadline=held provenance=held")
+            atexit.register(print, "Native Windows reader/job composition: read_job_exit_zero=true "
+                            "second_job_refused=true fixed_fixture_bytes=4096 jobs_empty=true "
+                            "handles_closed=true cleanup=true fixture_sha256=" + composition_digest +
+                            " hard_os_deadline=held provenance=held")
 
     def exercise_windows_wire_external_deadline(self):
         import multiprocessing as mp
