@@ -11,6 +11,8 @@ on:
       - "scripts/inventory-owner-report-reader-candidate.cs"
       - "scripts/inventory-owner-status-receipt-candidate.ps1"
       - "scripts/inventory_owner_watchdog_candidate.py"
+      - "scripts/inventory_owner_pinned_worker_candidate.py"
+      - "tests/test_inventory_owner_pinned_worker_candidate.py"
       - "tests/test_inventory_owner_watchdog_candidate.py"
       - "scripts/test_inventory_owner_status_fixture.ps1"
       - "scripts/inventory_status_handoff.py"
@@ -33,6 +35,8 @@ on:
       - "scripts/inventory-owner-report-reader-candidate.cs"
       - "scripts/inventory-owner-status-receipt-candidate.ps1"
       - "scripts/inventory_owner_watchdog_candidate.py"
+      - "scripts/inventory_owner_pinned_worker_candidate.py"
+      - "tests/test_inventory_owner_pinned_worker_candidate.py"
       - "tests/test_inventory_owner_watchdog_candidate.py"
       - "scripts/test_inventory_owner_status_fixture.ps1"
       - "scripts/inventory_status_handoff.py"
@@ -114,6 +118,12 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_inventory_owner_watchdog_candidate.py -v
           if ($LASTEXITCODE -ne 0) { throw "Synthetic watchdog tests failed." }
+      - name: Rehearse pinned private worker on owned fixture
+        shell: powershell
+        timeout-minutes: 5
+        run: |
+          python -m unittest discover -s tests -p test_inventory_owner_pinned_worker_candidate.py -v
+          if ($LASTEXITCODE -ne 0) { throw "Synthetic pinned worker tests failed." }
       - name: Parse PowerShell scripts
         shell: pwsh
         run: |
