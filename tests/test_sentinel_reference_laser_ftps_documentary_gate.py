@@ -470,26 +470,99 @@ class DocumentaryGateTests(unittest.TestCase):
                     self.assertEqual(receipt["synthetic_receipt_rejections"], 4)
 
     def exercise_native_file_contract(self):
+        import atexit
         import json
+        import os
+        import re
+        import struct
         import tempfile
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_file_contract.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
                          "85b3babed7e28fb2caa53a50cc24618c7f3477e315967ef5736183d833af586d")
-        # No Windows toolchain or owner entrypoint is enabled by this test.
-        # Linux hosted CI builds in a temporary directory, no install/network.
-        if sys.platform != "linux":
+        # Independent conservative prefix check on the transient compiler output,
+        # not a loader, signature verifier, or imported dependency census.
+        def pe_x64_executable(prefix):
+            if not 256 <= len(prefix) <= 4096 or prefix[:2] != b"MZ":
+                return False
+            offset = struct.unpack_from("<I", prefix, 60)[0]
+            if not 64 <= offset <= len(prefix) - 26:
+                return False
+            machine = struct.unpack_from("<H", prefix, offset + 4)[0]
+            size, flags, magic = struct.unpack_from("<HHH", prefix, offset + 20)
+            return (prefix[offset:offset + 4] == b"PE\0\0" and machine == 0x8664
+                    and 112 <= size <= len(prefix) - offset - 24
+                    and bool(flags & 2) and not flags & 0x2000 and magic == 0x20B)
+
+        header = bytearray(4096)
+        header[:2] = b"MZ"
+        struct.pack_into("<I", header, 60, 64)
+        header[64:68] = b"PE\0\0"
+        struct.pack_into("<H", header, 68, 0x8664)
+        struct.pack_into("<HHH", header, 84, 240, 2, 0x20B)
+        self.assertTrue(pe_x64_executable(header))
+        for offset, value in ((0, 0), (60, 255), (64, 0), (68, 0),
+                              (84, 0), (86, 0), (87, 0x20), (88, 0)):
+            mutated = bytearray(header)
+            mutated[offset] = value
+            self.assertFalse(pe_x64_executable(mutated), offset)
+        self.assertFalse(pe_x64_executable(header[:255]))
+
+        windows = sys.platform == "win32"
+        if not windows and sys.platform != "linux":
             return
-        compiler = pathlib.Path("/usr/bin/gcc")
+        if windows:
+            # Only the existing hosted CI fixture, never an owner launch path.
+            if os.environ.get("GITHUB_ACTIONS") != "true":
+                self.assertFalse(os.environ.get("ImageVersion"), "ambiguous hosted runner")
+                return
+            self.assertEqual(os.environ.get("RUNNER_OS"), "Windows")
+            compiler = pathlib.Path(r"C:\mingw64\bin\gcc.exe")
+            system = pathlib.Path(os.environ["SystemRoot"])
+            self.assertTrue(system.is_absolute())
+        else:
+            compiler = pathlib.Path("/usr/bin/gcc")
         self.assertTrue(compiler.is_file(), "reviewed hosted GCC path required")
         with tempfile.TemporaryDirectory() as directory:
-            binary = pathlib.Path(directory) / "native-file-contract"
+            binary = pathlib.Path(directory) / ("native-file-contract.exe" if windows
+                                                  else "native-file-contract")
+            env = {"PATH": "/usr/bin:/bin", "LC_ALL": "C"}
+            flags = []
+            if windows:
+                env = {"PATH": str(compiler.parent) + ";" + str(system / "System32"),
+                       "SystemRoot": str(system), "WINDIR": str(system),
+                       "TEMP": directory, "TMP": directory, "LC_ALL": "C"}
+                flags = ["-static"]
+                target = subprocess.run([str(compiler), "-dumpmachine"], cwd=directory,
+                                        env=env, capture_output=True, timeout=5)
+                self.assertEqual(target.returncode, 0)
+                self.assertEqual(target.stdout.strip(), b"x86_64-w64-mingw32")
+                self.assertEqual(target.stderr, b"")
+                version = subprocess.run([str(compiler), "-dumpfullversion"], cwd=directory,
+                                         env=env, capture_output=True, timeout=5)
+                self.assertEqual(version.returncode, 0)
+                self.assertEqual(version.stderr, b"")
+                self.assertIsNotNone(re.fullmatch(rb"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}",
+                                                  version.stdout.strip()))
+                # These are observed image-tool facts, not independent pins.
+                self.assertLessEqual(compiler.stat().st_size, 32 * 1024 * 1024)
+                compiler_digest = hashlib.sha256(compiler.read_bytes()).hexdigest()
             build = subprocess.run(
                 [str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
-                 "-pedantic", "-O2", str(source), "-o", str(binary)],
-                cwd=directory, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"},
-                capture_output=True, timeout=30)
+                 "-pedantic", "-O2", *flags, str(source), "-o", str(binary)],
+                cwd=directory, env=env, capture_output=True, timeout=30)
             self.assertEqual(build.returncode, 0, build.stderr)
+            if windows:
+                self.assertEqual(build.stderr, b"")
+                self.assertLessEqual(binary.stat().st_size, 4 * 1024 * 1024)
+                with binary.open("rb") as stream:
+                    self.assertTrue(pe_x64_executable(stream.read(4096)))
+                binary_digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+                build_receipt = ("Native Windows fixture: target=x86_64-w64-mingw32 "
+                                 "gcc=" + version.stdout.strip().decode("ascii") +
+                                 " compiler_sha256=" + compiler_digest +
+                                 " fixture_sha256=" + binary_digest +
+                                 " provenance=held")
             for args, code, reason, fixture in (
                     (["--plan"], 0, "native_file_contract_plan_only", False),
                     (["--fixture"], 0, "native_file_contract_fixture_complete", True),
@@ -499,7 +572,7 @@ class DocumentaryGateTests(unittest.TestCase):
                     (["--plan", "private-path-fixture"], 2, "native_file_contract_owner_held", False)):
                 with self.subTest(native_file_contract=args):
                     result = subprocess.run(
-                        [str(binary), *args], cwd=directory, env={"LC_ALL": "C"},
+                        [str(binary), *args], cwd=directory, env=env if windows else {"LC_ALL": "C"},
                         capture_output=True, timeout=5)
                     self.assertEqual(result.returncode, code)
                     self.assertEqual(result.stderr, b"")
@@ -515,6 +588,11 @@ class DocumentaryGateTests(unittest.TestCase):
                         "listing_authorized": False, "download_authorized": False,
                     })
                     self.assertNotIn(b"private-path-fixture", result.stdout)
+            if windows:
+                self.assertEqual(hashlib.sha256(binary.read_bytes()).hexdigest(), binary_digest)
+        # Emit after unittest's identity lines and only after temporary cleanup.
+        if windows:
+            atexit.register(print, build_receipt)
 
     def exercise_windows_wire_external_deadline(self):
         import multiprocessing as mp
