@@ -103,10 +103,13 @@ def prepare_fixture_input(sources, request, now):
 _BOOTSTRAP = r"""
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
+# Fixed synthetic stage exit codes only; never emit exception text or inputs.
+$failure=41
 try {
     if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'hold' }
+    $failure=42
     $stream=[Console]::OpenStandardInput()
-    $buf=New-Object byte[] 4096
+    $buf=[byte[]]::new(4096)
     $mem=[System.IO.MemoryStream]::new()
     try {
         while (($n=$stream.Read($buf,0,$buf.Length)) -gt 0) {
@@ -115,9 +118,11 @@ try {
         }
         $inputBytes=$mem.ToArray()
     } finally { $mem.Dispose(); $stream.Dispose() }
+    $failure=43
     $utf8=[System.Text.UTF8Encoding]::new($false,$true)
     $frame=ConvertFrom-Json -InputObject ($utf8.GetString($inputBytes))
     if ($frame.job.schema -cne 'owner-fixture-1') { throw 'hold' }
+    $failure=44
     $pins=PIN_TABLE
     $code=@{}
     $sha=[System.Security.Cryptography.SHA256]::Create()
@@ -133,16 +138,22 @@ try {
             $code[$name]=$utf8.GetString($bytes)
         }
     } finally { $sha.Dispose() }
-    Add-Type -TypeDefinition $code['inventory-owner-report-reader-candidate.cs']
+    $failure=45
+    [string]$nativeSource=$code['inventory-owner-report-reader-candidate.cs']
+    Add-Type -TypeDefinition $nativeSource -Language CSharp -ErrorAction Stop
+    $failure=46
     foreach ($name in @('inventory-local-storage-residency-candidate.ps1','inventory-local-storage-status-candidate.ps1','inventory-local-storage-adapter-candidate.ps1','inventory-owner-status-receipt-candidate.ps1')) {
         . ([scriptblock]::Create($code[$name]))
     }
-    $bytes=[InventoryOwnerReportReaderCandidate]::ReadExactCandidate($frame.job.report_path)
+    $failure=47
+    [byte[]]$bytes=[InventoryOwnerReportReaderCandidate]::ReadExactCandidate([string]$frame.job.report_path)
+    $failure=48
     $receipt=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $bytes -Bindings $frame.job.bindings -NowUtc $frame.now_utc
     if ($receipt.decision -cne 'candidate') { throw 'hold' }
+    $failure=49
     [Console]::Out.WriteLine(($receipt | ConvertTo-Json -Compress -Depth 3))
     exit 0
-} catch { exit 1 }
+} catch { exit $failure }
 """
 
 
