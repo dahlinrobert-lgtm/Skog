@@ -1506,7 +1506,7 @@ class DocumentaryGateTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
-                         "fa6c83fbf52069739c75dd6b812e8fd596da19b935fa03632b563d05379cf179")
+                         "7fec2655563a3411e1d9ab01b56a3138746cbec2a21feba87c439e5da5a0f821")
         # Pure environment-contract tests on Linux and Windows, with no profile
         # reads and no real runner environment access in the artificial cases.
         fake_base = {"PATH": r"C:\fixture", "SystemRoot": r"C:\Windows",
@@ -1552,7 +1552,7 @@ class DocumentaryGateTests(unittest.TestCase):
                 env = {"PATH": str(compiler.parent) + ";" + str(system / "System32"),
                        "SystemRoot": str(system), "WINDIR": str(system),
                        "TEMP": directory, "TMP": directory, "LC_ALL": "C"}
-                libs = ["-static", "-luserenv", "-ladvapi32", "-lole32"]
+                libs = ["-static", "-luserenv", "-ladvapi32", "-lole32", "-lws2_32"]
             built = subprocess.run([str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
                                     "-pedantic", "-O2", str(source), "-o", str(binary), *libs],
                                    cwd=directory, env=env, capture_output=True, timeout=30)
@@ -1568,6 +1568,7 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertTrue(0 <= data["status"] <= 0xFFFFFFFF)
                 stages = {"plan_only": ("none",), "owner_held": ("none",),
                           "environment_fixture_verified": ("environment_layout",),
+                          "port_fixture_verified": ("port_layout",),
                           "profile_unconfirmed": ("profile_create",),
                           "profile_environment_unconfirmed": ("profile_sid_text", "profile_folder"),
                           "profile_environment_rejected": ("profile_environment_layout",),
@@ -1582,7 +1583,10 @@ class DocumentaryGateTests(unittest.TestCase):
                           "execution_resume_unconfirmed": ("execution_resume",),
                           "execution_deadline_unconfirmed": ("execution_wait",),
                           "execution_contract_rejected": ("execution_exit_code",),
-                          "bounded_zero_capability_child_exit_observed": ("execution_observed",)}
+                          "bounded_zero_capability_child_exit_observed": ("execution_observed",),
+                          "loopback_permission_denied_observed": ("loopback_result",),
+                          "loopback_connection_observed": ("loopback_result",),
+                          "loopback_probe_unconfirmed": ("loopback_result",)}
                 self.assertIn(data["reason"], stages)
                 self.assertIn(data["stage"], stages[data["reason"]])
                 self.assertEqual(data["status"] != 0, data["reason"].endswith("_unconfirmed"))
@@ -1590,11 +1594,17 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertIs(data["synthetic_suspended_zero_capability_token_observed"],
                               executed or data["reason"] == "suspended_zero_capability_token_observed")
                 self.assertIs(data["synthetic_bounded_child_exit_observed"], executed)
-                resumed = executed or data["reason"] in ("execution_deadline_unconfirmed",
-                                                         "execution_contract_rejected")
+                denied = data["reason"] == "loopback_permission_denied_observed"
+                self.assertIs(data["synthetic_loopback_permission_denied_observed"], denied)
+                loopback_result = data["reason"] in ("loopback_permission_denied_observed",
+                                                     "loopback_connection_observed", "loopback_probe_unconfirmed")
+                resumed = executed or loopback_result or data["reason"] in (
+                    "execution_deadline_unconfirmed", "execution_contract_rejected")
                 self.assertIs(data["child_resumed"], resumed)
                 if resumed:
-                    self.assertEqual(args, ["--execute-fixture"])
+                    self.assertIn(args[0], ("--execute-fixture", "--loopback-fixture"))
+                if loopback_result:
+                    self.assertEqual(args[0], "--loopback-fixture")
                 for key in ("actual_network_isolation_verified", "hard_os_deadline_verified",
                             "native_binding_authorized", "census_authorized", "listing_authorized",
                             "download_authorized"):
@@ -1603,11 +1613,15 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual(receipt(["--plan"], env, 0)["reason"], "plan_only")
             self.assertEqual(receipt(["--environment-fixture"], env, 0)["reason"],
                              "environment_fixture_verified")
+            self.assertEqual(receipt(["--port-fixture"], env, 0)["reason"], "port_fixture_verified")
             inert = self.capture_native_fixture([str(binary), "--contained-child"], directory, env, timeout=5)
             self.assertEqual(inert[:4], ("complete", b"", b"", 61))
             for args in ([], ["--owner"], ["--fixture"], ["--fixture", "unexpected"],
                          ["--environment-fixture", "unexpected"], ["--execute-fixture"],
-                         ["--execute-fixture", "unexpected"], ["--contained-child", "unexpected"]):
+                         ["--execute-fixture", "unexpected"], ["--contained-child", "unexpected"],
+                         ["--loopback-fixture", "12345"], ["--loopback-fixture", "65536"],
+                         ["--loopback-fixture", "127.0.0.1"], ["--loopback-fixture"],
+                         ["--loopback-child", "0"], ["--loopback-child", "not-a-port"]):
                 self.assertEqual(receipt(args, env, 2)["reason"], "owner_held")
             if windows:
                 hosted_env = _hosted_appcontainer_parent_env(env, os.environ)
@@ -1644,6 +1658,55 @@ class DocumentaryGateTests(unittest.TestCase):
                                     " status=" + str(executed["status"]) +
                                     " child_resumed=" + str(executed["child_resumed"]).lower() +
                                     " actual_isolation=held hard_os_deadline=held")
+                    if executed["reason"] == "bounded_zero_capability_child_exit_observed":
+                        # Independent Python listener, literal IPv4 loopback, no
+                        # application bytes. Verify reachability before AND after.
+                        import socket
+                        with socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP) as listener:
+                            listener.settimeout(1.0)
+                            listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                            listener.bind(("127.0.0.1", 0))
+                            listener.listen(2)
+                            address, port = listener.getsockname()
+                            self.assertEqual(address, "127.0.0.1")
+                            self.assertTrue(1 <= port <= 65535)
+                            def control():
+                                with socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP) as peer:
+                                    peer.settimeout(1.0)
+                                    peer.connect(("127.0.0.1", port))
+                                    incoming, origin = listener.accept()
+                                    with incoming:
+                                        self.assertEqual(origin, peer.getsockname())
+                            control()
+                            probe = receipt(["--loopback-fixture", str(port)], hosted_env, 0)
+                            self.assertIn(probe["reason"], ("loopback_permission_denied_observed",
+                                "loopback_connection_observed", "loopback_probe_unconfirmed",
+                                "profile_unconfirmed", "profile_environment_unconfirmed", "profile_environment_rejected",
+                                "attribute_unconfirmed", "launch_unconfirmed", "job_unconfirmed",
+                                "token_query_unconfirmed", "token_contract_rejected", "execution_resume_unconfirmed",
+                                "execution_deadline_unconfirmed"))
+                            try:
+                                incoming, origin = listener.accept()
+                            except TimeoutError:
+                                accepted = False
+                            else:
+                                with incoming:
+                                    self.assertEqual(origin[0], "127.0.0.1")
+                                    accepted = True
+                            if probe["reason"] == "loopback_permission_denied_observed":
+                                self.assertFalse(accepted, "contradictory independent listener observation")
+                            if probe["reason"] == "loopback_connection_observed":
+                                self.assertTrue(accepted, "child connection not independently confirmed")
+                            control()
+                        self.assertEqual(hashlib.sha256(binary.read_bytes()).digest(), digest)
+                        atexit.register(print, "Native Windows AppContainer IPv4 loopback witness: " +
+                                        probe["reason"] + " stage=" + probe["stage"] +
+                                        " status=" + str(probe["status"]) +
+                                        " listener_prepost_verified=true accepted=" + str(accepted).lower() +
+                                        " actual_isolation=held hard_os_deadline=held")
+                    else:
+                        atexit.register(print, "Native Windows AppContainer IPv4 loopback witness: "
+                                        "prerequisite_unconfirmed actual_isolation=held")
                 else:
                     atexit.register(print, "Native Windows AppContainer bounded exit witness: "
                                     "prerequisite_unconfirmed child_resumed=false actual_isolation=held")
