@@ -1736,8 +1736,74 @@ class DocumentaryGateTests(unittest.TestCase):
                     atexit.register(print, "Native Windows AppContainer bounded exit witness: "
                                     "prerequisite_unconfirmed child_resumed=false actual_isolation=held")
 
+    def exercise_disposable_review_contract(self):
+        from scripts import sentinel_reference_laser_disposable_review_contract as review
+        script = pathlib.Path(__file__).resolve().parents[1] / "scripts/sentinel_reference_laser_disposable_review_contract.py"
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "c30c2acc8a1efc3fcc7f0a43fd311021c7de333597cf66745268416d1cb3b94c")
+        good = [dict(review.PLAN), review.FIXTURE_MANIFEST, review.FIXTURE_PACKAGE,
+                review.FIXTURE_ARTIFACT, dict(review.REFERENCE), dict(review.EXECUTION),
+                {**review.OBSERVER, "ready_ms": 100, "deadline_action_ms": 200,
+                 "tree_empty_ms": 300, "disposed_ms": 400}]
+        def check(args, reason, consistent=False):
+            result = review.rehearse_review(*args)
+            self.assertEqual(result["reason"], reason)
+            self.assertEqual(result["decision"], "HOLD")
+            self.assertIs(result["synthetic_review_packet_consistent"], consistent)
+            self.assertEqual(set(result), {"decision", "reason", "synthetic_review_packet_consistent",
+                "actual_independent_reference_verified", "actual_runtime_provenance_verified",
+                "actual_network_isolation_verified", "hard_os_deadline_verified",
+                "disposable_execution_authorized", "private_windows_check_authorized",
+                "native_binding_authorized", "certificate_check_authorized",
+                "listing_authorized", "download_authorized"})
+            for key in set(result) - {"decision", "reason", "synthetic_review_packet_consistent"}:
+                self.assertIs(result[key], False)
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "subprocess.Popen", "builtins.open")]
+            check(good, "synthetic_review_packet_complete", True)
+            for index, reason in ((0, "fixture_plan_rejected"), (4, "fixture_reference_rejected"),
+                                  (5, "fixture_execution_rejected"), (6, "fixture_observer_rejected")):
+                for key in good[index]:
+                    changed = copy.deepcopy(good)
+                    del changed[index][key]
+                    check(changed, reason)
+                    if key.endswith("_ms"):
+                        continue
+                    changed = copy.deepcopy(good)
+                    v = good[index][key]
+                    changed[index][key] = not v if type(v) is bool else (True if type(v) is int else "unknown")
+                    check(changed, reason)
+                changed = copy.deepcopy(good)
+                changed[index]["extra_authority"] = True
+                check(changed, reason)
+            for index in (1, 2, 3):
+                for invalid in (b"", b"x" * 4097, b"wrong", bytearray(good[index])):
+                    changed = copy.deepcopy(good)
+                    changed[index] = invalid
+                    check(changed, "fixture_bytes_rejected")
+            for key, value in (("ready_ms", True), ("ready_ms", -1), ("deadline_action_ms", 100),
+                               ("deadline_action_ms", 1101), ("tree_empty_ms", 200),
+                               ("disposed_ms", 299), ("disposed_ms", 10001)):
+                changed = copy.deepcopy(good)
+                changed[6][key] = value
+                check(changed, "fixture_observer_time_rejected")
+            # Executor self-attestation cannot substitute for the observer role,
+            # and a complete but mismatched run cannot be composed.
+            for key, value in (("role", good[5]["role"]), ("run_id", "fixture_other_run")):
+                changed = copy.deepcopy(good)
+                changed[6][key] = value
+                check(changed, "fixture_observer_rejected")
+            for guard in guards:
+                guard.assert_not_called()
+        run = subprocess.run([sys.executable, "-I", "-S", str(script), "--owner"], capture_output=True, timeout=5)
+        self.assertEqual((run.returncode, run.stdout.strip(), run.stderr),
+                         (2, b'{"decision":"HOLD","reason":"inert_disposable_review_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
+        self.exercise_disposable_review_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
