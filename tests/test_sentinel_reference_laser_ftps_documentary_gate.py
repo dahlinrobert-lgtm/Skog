@@ -2357,6 +2357,139 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_scan_date_contract"}', b""))
 
+    def exercise_laser_sentinel_overlap_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_sentinel_overlap_contract as overlap
+        script = pathlib.Path(overlap.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "9e2b8306fc0ab83ce127bc33f23c351e65b6f766359a6b141a777e475f3a1946")
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        header = {"synthetic_only": True, "product": "fixture_laser_skog",
+                  "format": "fixture_normalized_g3_cog_header", "epsg": 3006,
+                  "pixel_type": "signed_int16_le", "unit": "dm", "band_count": 1,
+                  "mask_semantics": "fixture_0_invalid_1_valid", "width": 25, "height": 20,
+                  "transform": [100, 1, 0, 200, 0, -1], "bounds": [100, 180, 125, 200]}
+        # A 25x20 fine grid covers four full, two half and two empty 10m cells.
+        data = bytes.fromhex("0500")*500
+        mask = bytes([0 if i == 250 else 1 for i in range(500)])
+        rows = [{"cell": "fixture_index_a", "scan_days": ["2025-06-05", "2025-06-10"]}]
+        links = [None if i == 250 else {"cell": "fixture_index_a",
+                 "acquisition_day": "2025-06-10" if i == 251 else "2025-06-05"} for i in range(500)]
+        def prior_r(h, d, m):
+            return {"synthetic_only": True, "header_sha256": digest(h),
+                    "samples_sha256": hashlib.sha256(d).hexdigest(),
+                    "mask_sha256": hashlib.sha256(m).hexdigest()}
+        r = prior_r(header, data, mask)
+        def prior_s(rr, index, assignments):
+            return {"synthetic_only": True, "raster_receipt_sha256": digest(rr),
+                    "index_rows_sha256": digest(index), "associations_sha256": digest(assignments)}
+        scan = prior_s(r, rows, links)
+        coarse = {"synthetic_only": True, "product": "fixture_sentinel_common_grid",
+                  "epsg": 3006, "mask_semantics": "fixture_0_invalid_1_valid",
+                  "width": 4, "height": 2, "transform": [100, 10, 0, 200, 0, -10],
+                  "bounds": [100, 180, 140, 200], "before_day": "2025-06-01", "after_day": "2025-06-10"}
+        before, after = bytes([1, 0, 1, 1, 1, 1, 1, 1]), bytes([1, 1, 1, 1, 1, 0, 1, 1])
+        def receipt(sr, c, bm, am):
+            return {"synthetic_only": True, "scan_receipt_sha256": digest(sr),
+                    "coarse_header_sha256": digest(c),
+                    "before_mask_sha256": hashlib.sha256(bm).hexdigest(),
+                    "after_mask_sha256": hashlib.sha256(am).hexdigest()}
+        proof = receipt(scan, coarse, before, after)
+        expected = {"decision": "HOLD", "network_requests": 0}
+        expected.update(dict.fromkeys(("actual_common_grid_verified", "actual_coverage_verified",
+            "actual_temporal_alignment_verified", "actual_pixel_values_verified", "actual_change_verified",
+            "actual_independent_validation_verified", "actual_provider_rights_verified", "owner_approval_verified",
+            "listing_authorized", "download_authorized", "storage_write_authorized"), False))
+        census = {"coarse_cells": 8, "full_footprint_cells": 4, "partial_footprint_cells": 2,
+                  "no_overlap_cells": 2, "full_support_cells": 1, "overlap_fine_pixels": 500,
+                  "uncovered_coarse_area_m2": 300, "laser_pixels_outside_common_grid": 0,
+                  "pair_masked_overlap_pixels": 200, "laser_excluded_overlap_pixels": 1,
+                  "temporal_excluded_overlap_pixels": 1, "supported_overlap_pixels": 298}
+        def check(reason, *, h=header, d=data, m=mask, rr=r, index=rows, a=links,
+                  sr=scan, c=coarse, bm=before, am=after, rec=proof, result=None):
+            self.assertEqual(overlap.rehearse_overlap(h, d, m, rr, index, a, sr, c, bm, am, rec),
+                             dict(expected, reason=reason, synthetic_overlap_census=result,
+                                  synthetic_overlap_consistent=result is not None))
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            check("synthetic_overlap_complete", result=census)
+            check("fixture_scan_date_required", d=data[:-1])
+            broken = copy.deepcopy(links)
+            broken[1] = None
+            check("fixture_scan_date_required", a=broken)
+            for key, wrong in (("synthetic_only", 1), ("product", "sentinel"),
+                               ("epsg", 32633), ("epsg", "3006"), ("mask_semantics", "provider")):
+                check("fixture_coarse_header_rejected", c=dict(coarse, **{key: wrong}))
+            for key in coarse:
+                missing = dict(coarse)
+                del missing[key]
+                check("fixture_coarse_header_rejected", c=missing)
+            check("fixture_coarse_header_rejected", c=dict(coarse, path="fixture"))
+            for key in ("width", "height"):
+                for wrong in (0, -1, 9, True, 2.0):
+                    check("fixture_coarse_dimensions_rejected", c=dict(coarse, **{key: wrong}))
+            for t in ([100, 20, 0, 200, 0, -10], [100, 10, 1, 200, 0, -10],
+                      [100, 10, 0, 200, 0, 10], [100.5, 10, 0, 200, 0, -10],
+                      [100, 10, False, 200, 0, -10], [101, 10, 0, 200, 0, -10]):
+                check("fixture_coarse_grid_rejected", c=dict(coarse, transform=t))
+            for b in ([100, 180, 141, 200], [100, 180, 140, 201], [], [100, 180, 140.0, 200]):
+                check("fixture_coarse_grid_rejected", c=dict(coarse, bounds=b))
+            for a, b in (("2025-06-10", "2025-06-01"), ("2025-06-10", "2025-06-10"),
+                         ("2025-02-29", "2025-06-10"), ("2025-06-01", "2026-12-23"),
+                         ("2025-06-01T00:00:00", "2025-06-10")):
+                check("fixture_observation_bracket_rejected", c=dict(coarse, before_day=a, after_day=b))
+            for invalid in (before[:-1], before+b"0", bytes([2])*8, bytearray(before), None):
+                check("fixture_coarse_masks_rejected", bm=invalid)
+                check("fixture_coarse_masks_rejected", am=invalid)
+            # A different valid geometry or pair mask cannot reuse the prior receipt.
+            far = dict(coarse, transform=[125, 10, 0, 200, 0, -10], bounds=[125, 180, 165, 200])
+            check("fixture_overlap_receipt_rejected", c=far)
+            check("synthetic_overlap_complete", c=far, rec=receipt(scan, far, before, after),
+                  result=dict(census, full_footprint_cells=0, partial_footprint_cells=0,
+                              no_overlap_cells=8, full_support_cells=0, overlap_fine_pixels=0,
+                              uncovered_coarse_area_m2=800, laser_pixels_outside_common_grid=500,
+                              pair_masked_overlap_pixels=0, laser_excluded_overlap_pixels=0,
+                              temporal_excluded_overlap_pixels=0, supported_overlap_pixels=0))
+            # Shift 5m: left 5 columns outside, two full cells per row, remaining empty.
+            shifted = dict(coarse, transform=[105, 10, 0, 200, 0, -10], bounds=[105, 180, 145, 200])
+            check("synthetic_overlap_complete", c=shifted, rec=receipt(scan, shifted, before, after),
+                  result=dict(census, partial_footprint_cells=0, no_overlap_cells=4,
+                              full_support_cells=2, overlap_fine_pixels=400,
+                              uncovered_coarse_area_m2=400, laser_pixels_outside_common_grid=100,
+                              laser_excluded_overlap_pixels=0, temporal_excluded_overlap_pixels=0,
+                              supported_overlap_pixels=200))
+            # Shift 5m south: northern five fine rows are outside; south row partial.
+            south = dict(coarse, transform=[100, 10, 0, 195, 0, -10], bounds=[100, 175, 140, 195])
+            check("synthetic_overlap_complete", c=south, rec=receipt(scan, south, before, after),
+                  result=dict(census, full_footprint_cells=2, partial_footprint_cells=4,
+                              full_support_cells=0, overlap_fine_pixels=375,
+                              uncovered_coarse_area_m2=425, laser_pixels_outside_common_grid=125,
+                              pair_masked_overlap_pixels=150, supported_overlap_pixels=223))
+            # Date equality on either edge is not strict temporal support.
+            late = dict(coarse, before_day="2025-06-05")
+            check("synthetic_overlap_complete", c=late, rec=receipt(scan, late, before, after),
+                  result=dict(census, full_support_cells=0, temporal_excluded_overlap_pixels=299,
+                              supported_overlap_pixels=0))
+            check("fixture_overlap_receipt_rejected", bm=bytes([1])*8)
+            check("fixture_overlap_receipt_rejected", am=bytes([1])*8)
+            for key in proof:
+                check("fixture_overlap_receipt_rejected", rec=dict(proof, **{key: "wrong"}))
+                missing = dict(proof)
+                del missing[key]
+                check("fixture_overlap_receipt_rejected", rec=missing)
+            check("fixture_overlap_receipt_rejected", rec=dict(proof, owner_approved=True))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=10)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_laser_sentinel_overlap_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -2366,6 +2499,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_source_scope_contract()
         self.exercise_raster_qa_contract()
         self.exercise_laser_scan_date_contract()
+        self.exercise_laser_sentinel_overlap_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
