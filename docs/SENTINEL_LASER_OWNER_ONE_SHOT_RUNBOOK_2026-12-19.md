@@ -2059,3 +2059,8 @@ Preflight from `361ec97bda688f61d748ba4a2c3a4665029fb297`, 24 observed open PRs,
 Local verification: C17 GCC warnings-as-errors and UBSan portable metadata fixture passed; documentary 17/17 (0.933 s), broad FTPS 293/293 (47.514 s). Test SHA-256 2df80b8bd4cc410f9ea5ef5a4af2aaf91a74559dc97b44f343ddcb39d8be0f63. No local Windows compile/runtime; hosted pending.
 
 Verified #2091 merge and refreshed main `7abfb1bec4d82b077b2b313876579634be91e069`: 23 observed open PRs, 9 older handover-only overlaps, no current target-file overlap or missing observed lists (authoritative census may be partial). Existing candidate inputs and runbook unchanged; exact prior local work retained. Preserve latest central handover. No auto-merge.
+
+
+### Shared native path / reader / Job composition candidate (2026-12-22)
+
+Work-ID `WINDOWS-NATIVE-PATH-READER-JOB-COMPOSITION`. See [shared readiness candidate](WINDOWS_OWNER_EXECUTION_READINESS.md#shared-native-path--reader--job-composition-candidate-2026-12-22). Following #2098 and #2101 merge: single fixed hosted synthetic path/reader/Job composition, metadata before content, actual hardlink and short-size refusal, exact 4096-byte positive fixture and kept HOLD receipts. Portable focused contract PASS; inventory 30 PASS / five Windows-only SKIP; Windows CI pending. No new owner route, policy change, private report, OneDrive, Azure, provider, workflow or scheduler change. Native JSON byte seam next only after hosted review. All owner, transport, P0a/P0b and rotation gates remain HOLD.
