@@ -2134,6 +2134,115 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_source_scope_contract"}', b""))
 
+    def exercise_raster_qa_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_raster_qa_contract as raster
+        script = pathlib.Path(raster.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "1186516683212604da256559235b681c6b6ecc957b9e27f7c3f11fe48b374d60")
+        # Independent literal geometry, bytes and classification oracle.
+        header = {"synthetic_only": True, "product": "fixture_laser_skog",
+                  "format": "fixture_normalized_g3_cog_header", "epsg": 3006,
+                  "pixel_type": "signed_int16_le", "unit": "dm", "band_count": 1,
+                  "mask_semantics": "fixture_0_invalid_1_valid", "width": 4, "height": 2,
+                  "transform": [100, 1, 0, 200, 0, -1], "bounds": [100, 198, 104, 200]}
+        # 0, 1, 4, 5, 256, -32768(masked), 32767, 123(masked).
+        data = bytes.fromhex("000001000400050000010080ff7f7b00")
+        mask = bytes([1, 1, 1, 1, 1, 0, 1, 0])
+        def receipt(h, d, m):
+            return {"synthetic_only": True,
+                    "header_sha256": hashlib.sha256(json.dumps(h, ensure_ascii=True,
+                        sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest(),
+                    "samples_sha256": hashlib.sha256(d).hexdigest(),
+                    "mask_sha256": hashlib.sha256(m).hexdigest()}
+        r = receipt(header, data, mask)
+        expected = {"decision": "HOLD", "reason": "synthetic_raster_qa_complete",
+                    "synthetic_raster_qa_consistent": True, "network_requests": 0,
+                    "synthetic_pixel_census": None}
+        expected.update(dict.fromkeys((
+            "actual_format_verified", "actual_geometry_verified", "actual_pixel_semantics_verified",
+            "actual_scan_dates_verified", "actual_coverage_verified", "actual_independent_validation_verified",
+            "actual_provider_rights_verified", "owner_approval_verified", "listing_authorized",
+            "download_authorized", "storage_write_authorized"), False))
+        def check(reason, *, h=header, d=data, m=mask, rec=r, census=None):
+            self.assertEqual(raster.rehearse_raster_qa(h, d, m, rec),
+                             dict(expected, reason=reason, synthetic_pixel_census=census,
+                                  synthetic_raster_qa_consistent=census is not None))
+        census = {"total_pixels": 8, "masked_pixels": 2, "ambiguous_zero_pixels": 1,
+                  "low_height_uncertain_pixels": 2, "usable_height_pixels": 3}
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            check("synthetic_raster_qa_complete", census=census)
+            # Zero and masked remain distinct; no usable pixels is not an acquisition pass.
+            zero = bytes(16)
+            all_valid = bytes([1] * 8)
+            check("synthetic_raster_qa_complete", d=zero, m=all_valid,
+                  rec=receipt(header, zero, all_valid),
+                  census=dict(census, masked_pixels=0, ambiguous_zero_pixels=8,
+                              low_height_uncertain_pixels=0, usable_height_pixels=0))
+            all_masked = bytes(8)
+            check("synthetic_raster_qa_complete", m=all_masked, rec=receipt(header, data, all_masked),
+                  census=dict(census, masked_pixels=8, ambiguous_zero_pixels=0,
+                              low_height_uncertain_pixels=0, usable_height_pixels=0))
+            for key, wrong in (("synthetic_only", 1), ("product", "fixture_laser_nh"),
+                               ("format", "mrf"), ("epsg", "3006"), ("epsg", 4326),
+                               ("pixel_type", "unsigned_int16"), ("unit", "m"),
+                               ("band_count", True), ("band_count", 2),
+                               ("mask_semantics", "provider_assumed")):
+                check("fixture_header_rejected", h=dict(header, **{key: wrong}))
+            for key in header:
+                missing = dict(header)
+                del missing[key]
+                check("fixture_header_rejected", h=missing)
+            for key in ("path", "host", "password", "scan_date", "owner_approved"):
+                check("fixture_header_rejected", h=dict(header, **{key: "synthetic-marker"}))
+            for key in ("width", "height"):
+                for wrong in (0, -1, True, 65, 4.0, "4"):
+                    check("fixture_dimensions_rejected", h=dict(header, **{key: wrong}))
+            for transform in ([100, 2, 0, 200, 0, -1], [100, 1, 1, 200, 0, -1],
+                              [100, 1, 0, 200, 0, 1], [100, 1, 0, 200, 0, -1.0],
+                              [100, 1, 0, 200, False, -1], [101, 1, 0, 200, 0, -1],
+                              [10001, 1, 0, 200, 0, -1], tuple(header["transform"])):
+                check("fixture_grid_rejected", h=dict(header, transform=transform))
+            for bounds in ([100, 198, 104, 201], [100, 197, 104, 200],
+                           [100, 198, 103, 200], [100, 198, 104, 200.0], []):
+                check("fixture_grid_rejected", h=dict(header, bounds=bounds))
+            for wrong in (data[:-1], data + b"0", bytearray(data), None):
+                check("fixture_sample_bytes_rejected", d=wrong)
+            for wrong in (mask[:-1], mask + b"0", bytes([2]) + mask[1:], bytearray(mask), None):
+                check("fixture_mask_rejected", m=wrong)
+            # Each witness digest is separately required; altered valid input cannot reuse it.
+            shifted = dict(header, transform=[101, 1, 0, 200, 0, -1],
+                           bounds=[101, 198, 105, 200])
+            check("fixture_raster_receipt_rejected", h=shifted)
+            changed = b"\x05\x00" + data[2:]
+            check("fixture_raster_receipt_rejected", d=changed)
+            check("fixture_raster_receipt_rejected", m=all_valid)
+            for key in r:
+                check("fixture_raster_receipt_rejected", rec=dict(r, **{key: "wrong"}))
+                missing = dict(r)
+                del missing[key]
+                check("fixture_raster_receipt_rejected", rec=missing)
+            check("fixture_raster_receipt_rejected", rec=dict(r, owner_approved=True))
+            check("fixture_negative_unmasked_height_rejected", m=all_valid,
+                  rec=receipt(header, data, all_valid))
+            # Independently constructed maximum finite grid, all at the 0.5 m boundary.
+            large = dict(header, width=64, height=64, bounds=[100, 136, 164, 200])
+            large_data, large_mask = b"\x05\x00" * 4096, bytes([1]) * 4096
+            check("synthetic_raster_qa_complete", h=large, d=large_data, m=large_mask,
+                  rec=receipt(large, large_data, large_mask),
+                  census={"total_pixels": 4096, "masked_pixels": 0, "ambiguous_zero_pixels": 0,
+                          "low_height_uncertain_pixels": 0, "usable_height_pixels": 4096})
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=10)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_raster_qa_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -2141,6 +2250,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_archive_target_contract()
         self.exercise_catalog_review_contract()
         self.exercise_source_scope_contract()
+        self.exercise_raster_qa_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
