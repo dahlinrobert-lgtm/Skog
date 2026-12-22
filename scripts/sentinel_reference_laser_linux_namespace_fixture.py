@@ -102,11 +102,17 @@ def rehearse():
     probe = subprocess.run([UNSHARE, *ARGS, "/bin/true"], stdin=subprocess.DEVNULL,
                            capture_output=True, env=ENV, timeout=5)
     if probe.returncode:
-        if probe.returncode == 1 and not probe.stdout and probe.stderr in (
-                b"unshare: unshare failed: Operation not permitted\n",
-                b"unshare: unshare failed: Invalid argument\n",
-                b"unshare: unshare failed: Function not implemented\n"):
-            return _receipt("namespace_facility_denied")
+        # A failed optional capability probe is not a successful namespace
+        # witness. Do not infer the cause from a version-specific diagnostic.
+        # The fixed /bin/true command has no output; only a bounded, ordinary
+        # launcher failure may be recorded as unconfirmed without retry.
+        if probe.returncode == 1 and not probe.stdout and len(probe.stderr) <= 4096:
+            if probe.stderr in (
+                    b"unshare: unshare failed: Operation not permitted\n",
+                    b"unshare: unshare failed: Invalid argument\n",
+                    b"unshare: unshare failed: Function not implemented\n"):
+                return _receipt("namespace_facility_denied")
+            return _receipt("namespace_facility_probe_unconfirmed")
         raise AssertionError("unexpected namespace capability probe result")
     if probe.stdout or probe.stderr:
         raise AssertionError("unexpected namespace capability probe output")
