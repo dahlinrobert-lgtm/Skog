@@ -42,3 +42,4 @@ sentinel_reference_laser_source_scope_contract.py text eol=lf
 sentinel_reference_laser_raster_qa_contract.py text eol=lf
 sentinel_reference_laser_scan_date_contract.py text eol=lf
 sentinel_reference_laser_sentinel_overlap_contract.py text eol=lf
+sentinel_reference_laser_reference_support_contract.py text eol=lf

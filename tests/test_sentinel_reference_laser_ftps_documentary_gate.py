@@ -2490,6 +2490,135 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_laser_sentinel_overlap_contract"}', b""))
 
+    def exercise_laser_reference_support_contract(self):
+        import json
+        from dataclasses import replace
+        from datetime import date
+        from scripts import sentinel_reference_laser_reference_support_contract as bridge
+        from scripts import sentinel_reference_blind_review as blind
+        script = pathlib.Path(bridge.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "ca9ee8ccb5b4cbe9d9ed6704d2edf7e9dad39a86792a34606b07a44fc5d1fd76")
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        def sha(value):
+            return hashlib.sha256(value).hexdigest()
+        def day(value):
+            return date.fromisoformat(value)
+        header = {"synthetic_only": True, "product": "fixture_laser_skog",
+                  "format": "fixture_normalized_g3_cog_header", "epsg": 3006,
+                  "pixel_type": "signed_int16_le", "unit": "dm", "band_count": 1,
+                  "mask_semantics": "fixture_0_invalid_1_valid", "width": 10, "height": 10,
+                  "transform": [100, 1, 0, 200, 0, -1], "bounds": [100, 190, 110, 200]}
+        data, mask = bytes.fromhex("0500")*100, bytes([1])*100
+        rows = [{"cell": "fixture_index_a", "scan_days": ["2025-06-05"]}]
+        links = [{"cell": "fixture_index_a", "acquisition_day": "2025-06-05"} for _ in range(100)]
+        r = {"synthetic_only": True, "header_sha256": digest(header),
+             "samples_sha256": sha(data), "mask_sha256": sha(mask)}
+        scan = {"synthetic_only": True, "raster_receipt_sha256": digest(r),
+                "index_rows_sha256": digest(rows), "associations_sha256": digest(links)}
+        coarse = {"synthetic_only": True, "product": "fixture_sentinel_common_grid",
+                  "epsg": 3006, "mask_semantics": "fixture_0_invalid_1_valid",
+                  "width": 1, "height": 1, "transform": [100, 10, 0, 200, 0, -10],
+                  "bounds": [100, 190, 110, 200], "before_day": "2025-06-01", "after_day": "2025-06-10"}
+        before, after = bytes([1]), bytes([1])
+        def support_receipt(c, bm, am):
+            return {"synthetic_only": True, "scan_receipt_sha256": digest(scan),
+                    "coarse_header_sha256": digest(c),
+                    "before_mask_sha256": sha(bm), "after_mask_sha256": sha(am)}
+        support = {"header": header, "payload": data, "mask": mask, "raster_receipt": r,
+                   "index_rows": rows, "associations": links, "scan_receipt": scan, "coarse": coarse,
+                   "before_mask": before, "after_mask": after, "receipt": support_receipt(coarse, before, after)}
+        area = digest(["fixture_common_grid_area_v1", 3006, [100, 190, 110, 200]])
+        packet = blind.SyntheticReviewPacket(sha(b"fixture-packet"), "independent_aerial", area,
+                 sha(b"invented independent before"), sha(b"invented independent after"),
+                 day("2025-06-02"), day("2025-06-08"), day("2025-06-01"), day("2025-06-10"))
+        gates = blind.SyntheticCustodianGates(True, True, True, True, True, True, True)
+        def review(p=packet, state="harvest", stable=False, g=gates):
+            # Existing source-neutral packet API; no class in packet and no predictor.
+            body = blind.build_synthetic_review_packet(p, confirm_synthetic=True)
+            pin = sha(body)
+            votes = tuple(blind.SyntheticReviewVote(i, pin, "unchanged_forest", state, stable, True)
+                          for i in ("fixture-reviewer-a", "fixture-reviewer-b"))
+            return {"packet": p, "packet_bytes": body, "expected_packet_sha256": pin,
+                    "expected_reviewers": ("fixture-reviewer-a", "fixture-reviewer-b"),
+                    "votes": votes, "gates": g}
+        def receipt(s, rv):
+            checked = blind.reconcile_synthetic_reviews(**rv, confirm_synthetic=True)
+            return {"synthetic_only": True, "overlap_receipt_sha256": digest(s["receipt"]),
+                    "review_receipt_sha256": checked["receipt_sha256"], "area_sha256": area}
+        positive = review()
+        proof = receipt(support, positive)
+        expected = {"decision": "HOLD", "network_requests": 0}
+        expected.update(dict.fromkeys(("actual_common_grid_verified", "actual_reference_evidence_verified",
+            "actual_independence_verified", "actual_blinding_verified", "actual_reviewer_identity_verified",
+            "actual_leakage_control_verified", "actual_model_execution_verified", "actual_accuracy_verified",
+            "model_evaluation_authorized", "owner_approval_verified", "listing_authorized",
+            "download_authorized", "storage_write_authorized"), False))
+        def check(reason, *, s=support, rv=positive, rec=proof, cls=None):
+            self.assertEqual(bridge.rehearse_reference_support(s, rv, rec),
+                             dict(expected, reason=reason, synthetic_reference_class=cls,
+                                  synthetic_reference_support_consistent=cls is not None,
+                                  synthetic_binary_fixture_eligible=cls in ("positive_harvest", "negative_stable")))
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            check("synthetic_reference_support_complete", cls="positive_harvest")
+            negative = review(replace(packet, source="independent_field", before=day("2025-05-30"),
+                                      after=day("2025-06-12")), "unchanged_forest", True)
+            check("synthetic_reference_support_complete", rv=negative, rec=receipt(support, negative),
+                  cls="negative_stable")
+            other = review(state="other_change")
+            check("synthetic_reference_support_complete", rv=other, rec=receipt(support, other),
+                  cls="other_change")
+            for source in ("sentinel", "completed_harvest", "notification", "absence_only", "modelled", "unknown"):
+                rv = review(replace(packet, source=source))
+                check("fixture_independent_review_ineligible", rv=rv, rec=receipt(support, rv))
+            for key in gates.__dataclass_fields__:
+                rv = review(g=replace(gates, **{key: False}))
+                check("fixture_independent_review_ineligible", rv=rv, rec=receipt(support, rv))
+            check("fixture_independent_review_ineligible", rv=dict(positive, votes=positive["votes"][:1]))
+            disagree = (positive["votes"][0], replace(positive["votes"][1], after_state="other_change"))
+            check("fixture_independent_review_ineligible", rv=dict(positive, votes=disagree))
+            check("fixture_blind_review_rejected", rv=dict(positive, votes=(positive["votes"][0],)*2))
+            check("fixture_blind_review_rejected", rv=dict(positive, packet_bytes=b"modified"))
+            for p in (replace(packet, area_sha256=sha(b"wrong area")),
+                      replace(packet, window_start=day("2025-05-31")),
+                      replace(packet, window_end=day("2025-06-11"))):
+                rv = review(p)
+                check("fixture_review_area_or_window_mismatch", rv=rv, rec=receipt(support, rv))
+            for prior in (r, scan, support["receipt"]):
+                for value in [digest(prior)] + [v for v in prior.values() if type(v) is str]:
+                    rv = review(replace(packet, before_evidence_sha256=value))
+                    check("fixture_support_evidence_reuse_rejected", rv=rv, rec=receipt(support, rv))
+            # Same full geometry, pair mask denies every pixel: no promotion by valid review.
+            denied = dict(support, after_mask=bytes([0]),
+                          receipt=support_receipt(coarse, before, bytes([0])))
+            check("fixture_full_area_support_required", s=denied)
+            partial = dict(coarse, transform=[101, 10, 0, 200, 0, -10], bounds=[101, 190, 111, 200])
+            shifted = dict(support, coarse=partial, receipt=support_receipt(partial, before, after))
+            check("fixture_full_area_support_required", s=shifted)
+            check("fixture_overlap_required", s=dict(support, payload=data[:-1]))
+            check("fixture_support_shape_rejected", s=dict(support, owner_approved=True))
+            check("fixture_review_shape_rejected", rv=dict(positive, expected_class="positive_harvest"))
+            # A different valid label/review cannot use the older support/reference receipt.
+            check("fixture_reference_support_receipt_rejected", rv=negative)
+            for key in proof:
+                check("fixture_reference_support_receipt_rejected", rec=dict(proof, **{key: "wrong"}))
+                missing = dict(proof)
+                del missing[key]
+                check("fixture_reference_support_receipt_rejected", rec=missing)
+            check("fixture_reference_support_receipt_rejected", rec=dict(proof, owner_approved=True))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=10)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_laser_reference_support_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -2500,6 +2629,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_raster_qa_contract()
         self.exercise_laser_scan_date_contract()
         self.exercise_laser_sentinel_overlap_contract()
+        self.exercise_laser_reference_support_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
