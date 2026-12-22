@@ -1506,7 +1506,7 @@ class DocumentaryGateTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
-                         "7657ebe6753612c415728827685a72e1324dd1bf5113f27507f4bde46edc84d0")
+                         "fa6c83fbf52069739c75dd6b812e8fd596da19b935fa03632b563d05379cf179")
         # Pure environment-contract tests on Linux and Windows, with no profile
         # reads and no real runner environment access in the artificial cases.
         fake_base = {"PATH": r"C:\fixture", "SystemRoot": r"C:\Windows",
@@ -1578,13 +1578,24 @@ class DocumentaryGateTests(unittest.TestCase):
                                                       "token_identity", "token_capabilities"),
                           "token_contract_rejected": ("token_container", "token_identity",
                                                       "token_capabilities"),
-                          "suspended_zero_capability_token_observed": ("observed",)}
+                          "suspended_zero_capability_token_observed": ("observed",),
+                          "execution_resume_unconfirmed": ("execution_resume",),
+                          "execution_deadline_unconfirmed": ("execution_wait",),
+                          "execution_contract_rejected": ("execution_exit_code",),
+                          "bounded_zero_capability_child_exit_observed": ("execution_observed",)}
                 self.assertIn(data["reason"], stages)
                 self.assertIn(data["stage"], stages[data["reason"]])
                 self.assertEqual(data["status"] != 0, data["reason"].endswith("_unconfirmed"))
+                executed = data["reason"] == "bounded_zero_capability_child_exit_observed"
                 self.assertIs(data["synthetic_suspended_zero_capability_token_observed"],
-                              data["reason"] == "suspended_zero_capability_token_observed")
-                for key in ("child_resumed", "actual_network_isolation_verified", "hard_os_deadline_verified",
+                              executed or data["reason"] == "suspended_zero_capability_token_observed")
+                self.assertIs(data["synthetic_bounded_child_exit_observed"], executed)
+                resumed = executed or data["reason"] in ("execution_deadline_unconfirmed",
+                                                         "execution_contract_rejected")
+                self.assertIs(data["child_resumed"], resumed)
+                if resumed:
+                    self.assertEqual(args, ["--execute-fixture"])
+                for key in ("actual_network_isolation_verified", "hard_os_deadline_verified",
                             "native_binding_authorized", "census_authorized", "listing_authorized",
                             "download_authorized"):
                     self.assertIs(data[key], False)
@@ -1592,8 +1603,11 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual(receipt(["--plan"], env, 0)["reason"], "plan_only")
             self.assertEqual(receipt(["--environment-fixture"], env, 0)["reason"],
                              "environment_fixture_verified")
+            inert = self.capture_native_fixture([str(binary), "--contained-child"], directory, env, timeout=5)
+            self.assertEqual(inert[:4], ("complete", b"", b"", 61))
             for args in ([], ["--owner"], ["--fixture"], ["--fixture", "unexpected"],
-                         ["--environment-fixture", "unexpected"]):
+                         ["--environment-fixture", "unexpected"], ["--execute-fixture"],
+                         ["--execute-fixture", "unexpected"], ["--contained-child", "unexpected"]):
                 self.assertEqual(receipt(args, env, 2)["reason"], "owner_held")
             if windows:
                 hosted_env = _hosted_appcontainer_parent_env(env, os.environ)
@@ -1614,6 +1628,25 @@ class DocumentaryGateTests(unittest.TestCase):
                 atexit.register(print, "Native Windows AppContainer suspended witness: " + result["reason"] +
                                 " stage=" + result["stage"] + " status=" + str(result["status"]) +
                                 " child_resumed=false actual_isolation=held hard_os_deadline=held")
+                if result["reason"] == "suspended_zero_capability_token_observed":
+                    # Separate invocation and new profile; the executable's
+                    # own fixed exit child gets a fresh token check before resume.
+                    digest = hashlib.sha256(binary.read_bytes()).digest()
+                    executed = receipt(["--execute-fixture"], hosted_env, 0)
+                    self.assertIn(executed["reason"], ("bounded_zero_capability_child_exit_observed",
+                        "profile_unconfirmed", "profile_environment_unconfirmed", "profile_environment_rejected",
+                        "attribute_unconfirmed", "launch_unconfirmed", "job_unconfirmed",
+                        "token_query_unconfirmed", "token_contract_rejected", "execution_resume_unconfirmed",
+                        "execution_deadline_unconfirmed", "execution_contract_rejected"))
+                    self.assertEqual(hashlib.sha256(binary.read_bytes()).digest(), digest)
+                    atexit.register(print, "Native Windows AppContainer bounded exit witness: " +
+                                    executed["reason"] + " stage=" + executed["stage"] +
+                                    " status=" + str(executed["status"]) +
+                                    " child_resumed=" + str(executed["child_resumed"]).lower() +
+                                    " actual_isolation=held hard_os_deadline=held")
+                else:
+                    atexit.register(print, "Native Windows AppContainer bounded exit witness: "
+                                    "prerequisite_unconfirmed child_resumed=false actual_isolation=held")
 
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)

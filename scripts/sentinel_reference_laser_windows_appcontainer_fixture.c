@@ -1,6 +1,7 @@
 /*
- * Hosted synthetic AppContainer capability rehearsal. The only possible child
- * is the fixed system whoami.exe, created suspended and NEVER resumed.
+ * Hosted synthetic AppContainer capability rehearsal. The system whoami.exe
+ * witness stays suspended; a separate opt-in fixture may resume only this
+ * executable's fixed no-operation exit child after full token/job checks.
  * No ACL/firewall/loopback changes, socket, owner paths, or provider operations.
  * A uniquely named disposable profile is deleted only if this invocation
  * created it. This is not a network-isolation or production authorization.
@@ -184,17 +185,17 @@ done:
     return result;
 }
 
-static struct details run(void)
+static struct details run(bool execute, bool *resumed)
 {
     GUID guid;
     wchar_t name[64], exe[1024], command[1100];
     PSID sid = NULL;
     LPWSTR sid_text = NULL, profile_path = NULL;
     bool owned = false, initialized = false, clean = true, assigned = false;
-    bool observed = false;
+    bool observed = false, natural_exit = false;
     struct details result = detail("fixture_error", "guid", 0);
     HRESULT hr;
-    DWORD count, code = 0;
+    DWORD count, code = 0, natural_code = 0, wait_result, previous_suspend;
     int n;
     SIZE_T size = 0;
     LPPROC_THREAD_ATTRIBUTE_LIST attrs = NULL;
@@ -226,11 +227,20 @@ static struct details run(void)
                  (unsigned)guid.Data4[4], (unsigned)guid.Data4[5],
                  (unsigned)guid.Data4[6], (unsigned)guid.Data4[7]);
     if (n <= 0 || (size_t)n >= sizeof name / sizeof name[0]) goto done;
-    result.stage = "system_path";
-    count = GetSystemDirectoryW(exe, (UINT)(sizeof exe / sizeof exe[0]));
-    if (!count || count >= sizeof exe / sizeof exe[0] - 16u) goto done;
-    if (wcscat(exe, L"\\whoami.exe") == NULL) goto done;
-    n = swprintf(command, sizeof command / sizeof command[0], L"\"%ls\"", exe);
+    if (execute) {
+        result.stage = "fixture_path";
+        count = GetModuleFileNameW(NULL, exe, (DWORD)(sizeof exe / sizeof exe[0]));
+        if (!count || count >= sizeof exe / sizeof exe[0]) goto done;
+        /* No supplied path or arguments: launch only the current fixture. */
+        n = swprintf(command, sizeof command / sizeof command[0],
+                     L"\"%ls\" --contained-child", exe);
+    } else {
+        result.stage = "system_path";
+        count = GetSystemDirectoryW(exe, (UINT)(sizeof exe / sizeof exe[0]));
+        if (!count || count >= sizeof exe / sizeof exe[0] - 16u) goto done;
+        if (wcscat(exe, L"\\whoami.exe") == NULL) goto done;
+        n = swprintf(command, sizeof command / sizeof command[0], L"\"%ls\"", exe);
+    }
     if (n <= 0 || (size_t)n >= sizeof command / sizeof command[0]) goto done;
 
     result.stage = "profile_create";
@@ -310,14 +320,46 @@ static struct details run(void)
     if (!member || WaitForSingleObject(pi.hProcess, 0) != WAIT_TIMEOUT) goto done;
     result = verify_token(pi.hProcess, sid);
     observed = !strcmp(result.reason, "token_verified");
+    if (execute && observed) {
+        /* Only the fixed self-child, only after the actual token and job
+         * witness. Never resume the system suspended witness or a rejected
+         * token. The bounded wait is not a kernel-guaranteed deadline. */
+        result = detail("fixture_error", "execution_resume", 0);
+        previous_suspend = ResumeThread(pi.hThread);
+        if (previous_suspend == (DWORD)-1) {
+            result = unavailable("execution_resume_unconfirmed", "execution_resume", GetLastError());
+            goto done;
+        }
+        *resumed = true;
+        if (previous_suspend != 1u) goto done;
+        result.stage = "execution_wait";
+        wait_result = WaitForSingleObject(pi.hProcess, 2000u);
+        if (wait_result == WAIT_TIMEOUT) {
+            result = detail("execution_deadline_unconfirmed", "execution_wait", WAIT_TIMEOUT);
+            goto done;
+        }
+        if (wait_result != WAIT_OBJECT_0) {
+            if (wait_result == WAIT_FAILED) result.status = GetLastError();
+            goto done;
+        }
+        result.stage = "execution_exit_code";
+        if (!GetExitCodeProcess(pi.hProcess, &natural_code) || natural_code == STILL_ACTIVE)
+            goto done;
+        natural_exit = true;
+        result = natural_code == 61u ?
+            detail("bounded_zero_capability_child_exit_observed", "execution_observed", 0) :
+            detail("execution_contract_rejected", "execution_exit_code", 0);
+    }
 done:
-    /* The main thread is never resumed, including on all refusal paths. */
+    /* No pre-resume refusal path resumes a child. A timed-out owned child is terminated. */
     if (pi.hProcess) {
-        if (assigned) {
-            if (!TerminateJobObject(job, 73u)) clean = false;
-        } else if (!TerminateProcess(pi.hProcess, 73u)) clean = false;
+        if (!natural_exit) {
+            if (assigned) {
+                if (!TerminateJobObject(job, 73u)) clean = false;
+            } else if (!TerminateProcess(pi.hProcess, 73u)) clean = false;
+        }
         if (WaitForSingleObject(pi.hProcess, 3000u) != WAIT_OBJECT_0 ||
-            !GetExitCodeProcess(pi.hProcess, &code) || code != 73u)
+            !GetExitCodeProcess(pi.hProcess, &code) || code != (natural_exit ? natural_code : 73u))
             clean = false;
         if (assigned) {
             ULONGLONG deadline = GetTickCount64() + 2000u;
@@ -343,7 +385,7 @@ done:
     if (sid && FreeSid(sid) != NULL) clean = false;
     if (owned && DeleteAppContainerProfile(name) != S_OK) clean = false;
     if (!clean) return detail("cleanup_error", "cleanup", 0);
-    if (observed) return detail("suspended_zero_capability_token_observed", "observed", 0);
+    if (observed && !execute) return detail("suspended_zero_capability_token_observed", "observed", 0);
     return result;
 }
 #endif
@@ -351,21 +393,29 @@ done:
 int main(int argc, char **argv)
 {
     struct details result = detail("owner_held", "none", 0);
+    bool resumed = false;
+    /* Inert fixed target, no reads, writes, probes, handles or output. */
+    if (argc == 2 && !strcmp(argv[1], "--contained-child")) return 61;
     if (argc == 2 && !strcmp(argv[1], "--plan")) result = detail("plan_only", "none", 0);
     else if (argc == 2 && !strcmp(argv[1], "--environment-fixture"))
         result = detail(environment_fixture() ? "environment_fixture_verified" : "fixture_error",
                         "environment_layout", 0);
 #ifdef _WIN32
-    else if (argc == 2 && !strcmp(argv[1], "--fixture") && hosted()) result = run();
+    else if (argc == 2 && !strcmp(argv[1], "--fixture") && hosted()) result = run(false, &resumed);
+    else if (argc == 2 && !strcmp(argv[1], "--execute-fixture") && hosted()) result = run(true, &resumed);
 #endif
     printf("{\"decision\":\"HOLD\",\"reason\":\"%s\","
            "\"stage\":\"%s\",\"status\":%lu,"
            "\"synthetic_suspended_zero_capability_token_observed\":%s,"
-           "\"child_resumed\":false,\"actual_network_isolation_verified\":false,"
+           "\"synthetic_bounded_child_exit_observed\":%s,\"child_resumed\":%s,"
+           "\"actual_network_isolation_verified\":false,"
            "\"hard_os_deadline_verified\":false,\"native_binding_authorized\":false,"
            "\"census_authorized\":false,\"listing_authorized\":false,"
            "\"download_authorized\":false}\n", result.reason, result.stage, result.status,
-           !strcmp(result.reason, "suspended_zero_capability_token_observed") ? "true" : "false");
+           (!strcmp(result.reason, "suspended_zero_capability_token_observed") ||
+            !strcmp(result.reason, "bounded_zero_capability_child_exit_observed")) ? "true" : "false",
+           !strcmp(result.reason, "bounded_zero_capability_child_exit_observed") ? "true" : "false",
+           resumed ? "true" : "false");
     if (!strcmp(result.reason, "fixture_error")) return 1;
 #ifdef _WIN32
     if (!strcmp(result.reason, "cleanup_error")) return 1;
