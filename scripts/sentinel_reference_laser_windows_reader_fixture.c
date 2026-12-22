@@ -86,8 +86,11 @@ static bool observe(HANDLE h, struct metadata *m)
 {
     BY_HANDLE_FILE_INFORMATION info;
     FILE_ID_INFO id;
+    FILE_ATTRIBUTE_TAG_INFO tag;
     if (GetFileType(h) != FILE_TYPE_DISK || !GetFileInformationByHandle(h, &info) ||
-        !GetFileInformationByHandleEx(h, FileIdInfo, &id, (DWORD)sizeof id)) {
+        !GetFileInformationByHandleEx(h, FileIdInfo, &id, (DWORD)sizeof id) ||
+        !GetFileInformationByHandleEx(h, FileAttributeTagInfo, &tag, (DWORD)sizeof tag) ||
+        tag.ReparseTag != 0u || tag.FileAttributes != info.dwFileAttributes) {
         return false;
     }
     m->size = join_words(info.nFileSizeHigh, info.nFileSizeLow);
@@ -102,6 +105,7 @@ static bool observe(HANDLE h, struct metadata *m)
 
 /* Cwd is a fresh disposable parent-owned fixture directory. This shallow
  * drive check is not ancestor/path provenance or physical residency proof. */
+#ifndef SKOGSSIKT_PATH_READER_COMPOSITION
 static bool fixed_drive_cwd(void)
 {
     wchar_t cwd[261], root[4];
@@ -113,48 +117,72 @@ static bool fixed_drive_cwd(void)
     root[0] = cwd[0]; root[1] = L':'; root[2] = L'\\'; root[3] = L'\0';
     return GetDriveTypeW(root) == DRIVE_FIXED;
 }
+#endif
 
-static bool read_fixture(const struct metadata *created, const unsigned char *expected,
-                         bool *read_attempted, bool *identity_rejected)
+enum rejection { REJECT_NONE, REJECT_IDENTITY, REJECT_LINK, REJECT_SIZE };
+
+/* No content-access request until attribute-only identity and size checks pass.
+ * The name is selected internally from fixed owned fixture names. */
+static bool read_fixture(const wchar_t *name, const struct metadata *created,
+                         const unsigned char *expected, bool *content_opened,
+                         bool *read_attempted, enum rejection *rejected)
 {
     unsigned char received[FIXTURE_BYTES];
-    struct metadata before, after;
+    struct metadata selected, before, after, final_meta;
     DWORD got = 0;
     bool ok = false;
-    HANDLE h = CreateFileW(fixture_name, GENERIC_READ, FILE_SHARE_READ, NULL,
-                           OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT |
-                           FILE_FLAG_OPEN_NO_RECALL, NULL);
+    HANDLE h = INVALID_HANDLE_VALUE;
+    HANDLE metadata = CreateFileW(name, FILE_READ_ATTRIBUTES, FILE_SHARE_READ, NULL,
+                                 OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT |
+                                 FILE_FLAG_OPEN_NO_RECALL, NULL);
+    *content_opened = false;
     *read_attempted = false;
-    *identity_rejected = false;
-    if (h == INVALID_HANDLE_VALUE) return false;
-    if (observe(h, &before) && eligible(&before)) {
-        if (!same_identity(created, &before)) {
-            *identity_rejected = CloseHandle(h) != 0;
-            return false;
-        }
-        /* Single bounded read; no retry or alternative file. */
-        *read_attempted = true;
-        if (ReadFile(h, received, FIXTURE_BYTES, &got, NULL) &&
-            got == FIXTURE_BYTES && memcmp(received, expected, FIXTURE_BYTES) == 0 &&
-            observe(h, &after) && stable(&before, &after)) {
-            ok = true;
-        }
+    *rejected = REJECT_NONE;
+    if (metadata == INVALID_HANDLE_VALUE) return false;
+    if (!observe(metadata, &selected)) goto cleanup;
+    if (!same_identity(created, &selected)) {
+        *rejected = REJECT_IDENTITY;
+        goto cleanup;
     }
-    if (!CloseHandle(h)) ok = false;
+    if (selected.links != 1u) { *rejected = REJECT_LINK; goto cleanup; }
+    if (selected.size != FIXTURE_BYTES) { *rejected = REJECT_SIZE; goto cleanup; }
+    if (!stable(created, &selected)) goto cleanup;
+    *content_opened = true;
+    h = CreateFileW(name, GENERIC_READ, FILE_SHARE_READ, NULL,
+                    OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT |
+                    FILE_FLAG_OPEN_NO_RECALL, NULL);
+    if (h == INVALID_HANDLE_VALUE || !observe(h, &before) || !stable(&selected, &before))
+        goto cleanup;
+    *read_attempted = true;
+    if (ReadFile(h, received, FIXTURE_BYTES, &got, NULL) &&
+        got == FIXTURE_BYTES && memcmp(received, expected, FIXTURE_BYTES) == 0 &&
+        observe(h, &after) && stable(&before, &after) &&
+        observe(metadata, &final_meta) && stable(&selected, &final_meta)) ok = true;
+cleanup:
+    if (h != INVALID_HANDLE_VALUE && !CloseHandle(h)) ok = false;
+    if (!CloseHandle(metadata)) {
+        *rejected = REJECT_NONE;
+        ok = false;
+    }
     return ok;
 }
 
-static bool windows_fixture(void)
+static bool reader_body(
+#ifdef SKOGSSIKT_PATH_READER_COMPOSITION
+    const struct path_scope *scope
+#else
+    void
+#endif
+)
 {
     unsigned char expected[FIXTURE_BYTES];
     struct metadata created, wrong_identity;
     HANDLE h;
     DWORD written = 0;
-    bool ok, read_attempted, identity_rejected;
+    bool ok, content_opened, read_attempted;
+    enum rejection rejected;
     size_t i;
-    if (!fixed_drive_cwd()) return false;
     for (i = 0u; i < sizeof expected; ++i) expected[i] = (unsigned char)(i ^ 0x5au);
-    /* Fixture producer only; never overwrite or truncate existing content. */
     h = CreateFileW(fixture_name, GENERIC_WRITE | FILE_READ_ATTRIBUTES, 0, NULL, CREATE_NEW,
                     FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT |
                     FILE_FLAG_OPEN_NO_RECALL, NULL);
@@ -164,12 +192,90 @@ static bool windows_fixture(void)
          observe(h, &created) && eligible(&created);
     if (!CloseHandle(h)) ok = false;
     if (!ok) return false;
+    /* Windows last-write time can settle when the producer closes. Reopen
+     * attributes only and bind the post-close baseline to the creation ID. */
+    h = CreateFileW(fixture_name, FILE_READ_ATTRIBUTES, FILE_SHARE_READ, NULL,
+                    OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT |
+                    FILE_FLAG_OPEN_NO_RECALL, NULL);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    ok = observe(h, &wrong_identity) && eligible(&wrong_identity) &&
+         same_identity(&created, &wrong_identity);
+    if (!CloseHandle(h) || !ok) return false;
+    created = wrong_identity;
+#ifdef SKOGSSIKT_PATH_READER_COMPOSITION
+    if (created.volume != scope->ids[0].volume || !path_scope_recheck(scope)) return false;
+#endif
     wrong_identity = created;
     wrong_identity.index[15] ^= 1u;
-    if (read_fixture(&wrong_identity, expected, &read_attempted, &identity_rejected) ||
-        read_attempted || !identity_rejected) return false;
-    return read_fixture(&created, expected, &read_attempted, &identity_rejected) &&
-           read_attempted && !identity_rejected;
+    if (read_fixture(fixture_name, &wrong_identity, expected, &content_opened,
+                     &read_attempted, &rejected) ||
+        content_opened || read_attempted || rejected != REJECT_IDENTITY) return false;
+#ifdef SKOGSSIKT_PATH_READER_COMPOSITION
+    {
+        const wchar_t alias[] = L"native-reader-fixture-alias.bin";
+        struct identity original_link, alias_link;
+        bool linked_ok;
+        if (!CreateHardLinkW(alias, fixture_name, NULL)) return false;
+        /* Independent metadata confirmation that both names really are linked. */
+        linked_ok = file_observation(fixture_name, OPEN_EXISTING, &original_link) &&
+                    file_observation(alias, OPEN_EXISTING, &alias_link) &&
+                    original_link.links == 2u && alias_link.links == 2u &&
+                    same(&original_link, &alias_link) &&
+                    original_link.volume == created.volume &&
+                    memcmp(original_link.id, created.index, 16u) == 0;
+        if (linked_ok)
+            linked_ok = !read_fixture(fixture_name, &created, expected, &content_opened,
+                                      &read_attempted, &rejected) &&
+                        !content_opened && !read_attempted && rejected == REJECT_LINK &&
+                        !read_fixture(alias, &created, expected, &content_opened,
+                                      &read_attempted, &rejected) &&
+                        !content_opened && !read_attempted && rejected == REJECT_LINK;
+        if (!DeleteFileW(alias) || !linked_ok || !path_scope_recheck(scope)) return false;
+        /* Link deletion can change metadata; independently re-observe the
+         * exact initial identity and eligible size before the positive read. */
+        h = CreateFileW(fixture_name, FILE_READ_ATTRIBUTES, FILE_SHARE_READ, NULL,
+                        OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT |
+                        FILE_FLAG_OPEN_NO_RECALL, NULL);
+        if (h == INVALID_HANDLE_VALUE) return false;
+        ok = observe(h, &wrong_identity) && eligible(&wrong_identity) &&
+             same_identity(&created, &wrong_identity);
+        if (!CloseHandle(h) || !ok) return false;
+        created = wrong_identity;
+    }
+    {
+        const wchar_t short_name[] = L"native-reader-fixture-short.bin";
+        struct metadata short_meta;
+        bool short_ok;
+        h = CreateFileW(short_name, GENERIC_WRITE | FILE_READ_ATTRIBUTES, 0, NULL,
+                        CREATE_NEW, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT |
+                        FILE_FLAG_OPEN_NO_RECALL, NULL);
+        if (h == INVALID_HANDLE_VALUE) return false;
+        short_ok = WriteFile(h, expected, 1u, &written, NULL) && written == 1u &&
+                   FlushFileBuffers(h) && observe(h, &short_meta) && short_meta.size == 1u &&
+                   short_meta.volume == scope->ids[0].volume && short_meta.links == 1u;
+        if (!CloseHandle(h)) short_ok = false;
+        if (short_ok)
+            short_ok = !read_fixture(short_name, &short_meta, expected, &content_opened,
+                                     &read_attempted, &rejected) &&
+                       !content_opened && !read_attempted && rejected == REJECT_SIZE;
+        if (!DeleteFileW(short_name) || !short_ok || !path_scope_recheck(scope)) return false;
+    }
+#endif
+    return read_fixture(fixture_name, &created, expected, &content_opened,
+                        &read_attempted, &rejected) &&
+           content_opened && read_attempted && rejected == REJECT_NONE;
+}
+
+static bool windows_fixture(void)
+{
+#ifdef SKOGSSIKT_PATH_READER_COMPOSITION
+    struct path_scope scope = {0};
+    bool ok = path_scope_open(&scope) && path_scope_recheck(&scope) &&
+              reader_body(&scope) && path_scope_recheck(&scope);
+    return path_scope_close(&scope) && ok;
+#else
+    return fixed_drive_cwd() && reader_body();
+#endif
 }
 #endif
 
