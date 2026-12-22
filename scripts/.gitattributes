@@ -33,3 +33,4 @@ sentinel_reference_laser_windows_evidence_contract.py text eol=lf
 sentinel_reference_laser_windows_pe_dependency_contract.py text eol=lf
 sentinel_reference_laser_windows_build_origin_contract.py text eol=lf
 sentinel_reference_laser_linux_namespace_fixture.py text eol=lf
+sentinel_reference_laser_windows_appcontainer_fixture.c text eol=lf
