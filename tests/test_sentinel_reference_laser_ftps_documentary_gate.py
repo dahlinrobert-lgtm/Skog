@@ -1480,7 +1480,7 @@ class DocumentaryGateTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
-                         "3c3ea8951f7a431707e76fb627012ba1bd3e83cd98b0d187713fa7b99b02d199")
+                         "ee19c1d858317fb8ba13e0764e73ae5af8eaaa093cf9c0407531f6a8201e623d")
         windows = sys.platform == "win32"
         if not windows and sys.platform != "linux":
             return
@@ -1510,6 +1510,21 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertEqual((status, err, code), ("complete", b"", expected_code), out)
                 data = json.loads(out)
                 self.assertEqual(data["decision"], "HOLD")
+                self.assertIs(type(data["status"]), int)
+                self.assertTrue(0 <= data["status"] <= 0xFFFFFFFF)
+                stages = {"plan_only": ("none",), "owner_held": ("none",),
+                          "profile_unconfirmed": ("profile_create",),
+                          "attribute_unconfirmed": ("attribute_update",),
+                          "launch_unconfirmed": ("process_create",),
+                          "job_unconfirmed": ("job_assign", "job_membership"),
+                          "token_query_unconfirmed": ("token_open", "token_container",
+                                                      "token_identity", "token_capabilities"),
+                          "token_contract_rejected": ("token_container", "token_identity",
+                                                      "token_capabilities"),
+                          "suspended_zero_capability_token_observed": ("observed",)}
+                self.assertIn(data["reason"], stages)
+                self.assertIn(data["stage"], stages[data["reason"]])
+                self.assertEqual(data["status"] != 0, data["reason"].endswith("_unconfirmed"))
                 self.assertIs(data["synthetic_suspended_zero_capability_token_observed"],
                               data["reason"] == "suspended_zero_capability_token_observed")
                 for key in ("child_resumed", "actual_network_isolation_verified", "hard_os_deadline_verified",
@@ -1525,8 +1540,10 @@ class DocumentaryGateTests(unittest.TestCase):
                               ("GITHUB_ACTIONS", "RUNNER_OS", "RUNNER_ENVIRONMENT")}}
                 result = receipt(["--fixture"], hosted_env, 0)
                 self.assertIn(result["reason"], ("suspended_zero_capability_token_observed",
-                    "profile_unconfirmed", "attribute_unconfirmed", "launch_unconfirmed", "job_unconfirmed"))
+                    "profile_unconfirmed", "attribute_unconfirmed", "launch_unconfirmed", "job_unconfirmed",
+                    "token_query_unconfirmed", "token_contract_rejected"))
                 atexit.register(print, "Native Windows AppContainer suspended witness: " + result["reason"] +
+                                " stage=" + result["stage"] + " status=" + str(result["status"]) +
                                 " child_resumed=false actual_isolation=held hard_os_deadline=held")
 
     def test_success_is_still_blocked(self):

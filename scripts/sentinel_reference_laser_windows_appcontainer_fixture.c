@@ -10,6 +10,18 @@
 #include <stdlib.h>
 #include <string.h>
 
+struct details {
+    const char *reason;
+    const char *stage;
+    unsigned long status;
+};
+
+static struct details detail(const char *reason, const char *stage, unsigned long status)
+{
+    struct details d = {reason, stage, status};
+    return d;
+}
+
 #ifdef _WIN32
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0602
@@ -28,62 +40,99 @@ static bool hosted(void)
            !strcmp(os, "Windows") && !strcmp(environment, "github-hosted");
 }
 
-static bool capability_refusal(DWORD code)
+/* A refusal is an observed inability to continue, not a passed witness.
+ * No raw messages or identifying token contents are retained. */
+static struct details unavailable(const char *reason, const char *stage, DWORD code)
 {
-    return code == ERROR_ACCESS_DENIED || code == ERROR_NOT_SUPPORTED ||
-           code == ERROR_INVALID_PARAMETER || code == ERROR_PRIVILEGE_NOT_HELD;
+    return detail(code ? reason : "fixture_error", stage, code);
 }
 
-static void *token_buffer(HANDLE token, TOKEN_INFORMATION_CLASS cls)
+static void *token_buffer(HANDLE token, TOKEN_INFORMATION_CLASS cls, DWORD minimum,
+                          struct details *result, const char *stage)
 {
-    DWORD size = 0, actual = 0;
+    DWORD size = 0, actual = 0, code;
     void *buffer;
-    if (GetTokenInformation(token, cls, NULL, 0, &size) ||
-        GetLastError() != ERROR_INSUFFICIENT_BUFFER || !size || size > 65536u)
+    *result = detail("fixture_error", stage, 0);
+    if (GetTokenInformation(token, cls, NULL, 0, &size)) return NULL;
+    code = GetLastError();
+    if (code != ERROR_INSUFFICIENT_BUFFER) {
+        *result = unavailable("token_query_unconfirmed", stage, code);
         return NULL;
+    }
+    if (size < minimum || size > 65536u) return NULL;
     buffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, size);
     if (!buffer) return NULL;
-    if (!GetTokenInformation(token, cls, buffer, size, &actual) ||
-        !actual || actual > size) {
-        HeapFree(GetProcessHeap(), 0, buffer);
+    if (!GetTokenInformation(token, cls, buffer, size, &actual)) {
+        code = GetLastError();
+        *result = unavailable("token_query_unconfirmed", stage, code);
+        if (!HeapFree(GetProcessHeap(), 0, buffer))
+            *result = detail("cleanup_error", stage, 0);
+        return NULL;
+    }
+    if (actual < minimum || actual > size) {
+        if (!HeapFree(GetProcessHeap(), 0, buffer))
+            *result = detail("cleanup_error", stage, 0);
         return NULL;
     }
     return buffer;
 }
 
-static bool verify_token(HANDLE process, PSID expected)
+static struct details verify_token(HANDLE process, PSID expected)
 {
     HANDLE token = NULL;
     DWORD is_container = 0, actual = 0;
     TOKEN_APPCONTAINER_INFORMATION *identity = NULL;
     TOKEN_GROUPS *caps = NULL;
-    bool ok = false;
-    if (!OpenProcessToken(process, TOKEN_QUERY, &token)) goto done;
-    if (!GetTokenInformation(token, TokenIsAppContainer, &is_container,
-                             sizeof is_container, &actual) ||
-        actual != sizeof is_container || is_container != 1u) goto done;
-    identity = token_buffer(token, TokenAppContainerSid);
-    caps = token_buffer(token, TokenCapabilities);
-    if (!identity || !caps || !identity->TokenAppContainer ||
-        !IsValidSid(identity->TokenAppContainer) ||
-        !EqualSid(identity->TokenAppContainer, expected) || caps->GroupCount != 0u)
+    struct details result = detail("fixture_error", "token_open", 0);
+    if (!OpenProcessToken(process, TOKEN_QUERY, &token)) {
+        result = unavailable("token_query_unconfirmed", "token_open", GetLastError());
         goto done;
-    ok = true;
+    }
+    result = detail("fixture_error", "token_container", 0);
+    if (!GetTokenInformation(token, TokenIsAppContainer, &is_container,
+                             sizeof is_container, &actual)) {
+        result = unavailable("token_query_unconfirmed", "token_container", GetLastError());
+        goto done;
+    }
+    if (actual != sizeof is_container || is_container > 1u) goto done;
+    if (!is_container) {
+        result = detail("token_contract_rejected", "token_container", 0);
+        goto done;
+    }
+    identity = token_buffer(token, TokenAppContainerSid, sizeof *identity,
+                            &result, "token_identity");
+    if (!identity) goto done;
+    if (!identity->TokenAppContainer || !IsValidSid(identity->TokenAppContainer)) goto done;
+    if (!EqualSid(identity->TokenAppContainer, expected)) {
+        result = detail("token_contract_rejected", "token_identity", 0);
+        goto done;
+    }
+    caps = token_buffer(token, TokenCapabilities, sizeof caps->GroupCount,
+                        &result, "token_capabilities");
+    if (!caps) goto done;
+    if (caps->GroupCount != 0u) {
+        result = detail("token_contract_rejected", "token_capabilities", 0);
+        goto done;
+    }
+    result = detail("token_verified", "token_capabilities", 0);
 done:
-    if (caps && !HeapFree(GetProcessHeap(), 0, caps)) ok = false;
-    if (identity && !HeapFree(GetProcessHeap(), 0, identity)) ok = false;
-    if (token && !CloseHandle(token)) ok = false;
-    return ok;
+    if (caps && !HeapFree(GetProcessHeap(), 0, caps))
+        result = detail("cleanup_error", "token_capabilities", 0);
+    if (identity && !HeapFree(GetProcessHeap(), 0, identity))
+        result = detail("cleanup_error", "token_identity", 0);
+    if (token && !CloseHandle(token))
+        result = detail("cleanup_error", "token_close", 0);
+    return result;
 }
 
-static const char *run(void)
+static struct details run(void)
 {
     GUID guid;
     wchar_t name[64], exe[1024], command[1100];
     PSID sid = NULL;
     bool owned = false, initialized = false, clean = true, assigned = false;
     bool observed = false;
-    const char *reason = "fixture_error";
+    struct details result = detail("fixture_error", "guid", 0);
     HRESULT hr;
     DWORD count, code = 0;
     int n;
@@ -103,7 +152,12 @@ static const char *run(void)
     memset(&pi, 0, sizeof pi);
     memset(&limit, 0, sizeof limit);
     memset(&accounting, 0, sizeof accounting);
-    if (CoCreateGuid(&guid) != S_OK) goto done;
+    hr = CoCreateGuid(&guid);
+    if (hr != S_OK) {
+        result.status = (unsigned long)(DWORD)hr;
+        goto done;
+    }
+    result.stage = "profile_name";
     n = swprintf(name, sizeof name / sizeof name[0],
                  L"Skogssikt.Fixture.%08lx%04x%04x%02x%02x%02x%02x%02x%02x%02x%02x",
                  (unsigned long)guid.Data1, (unsigned)guid.Data2, (unsigned)guid.Data3,
@@ -112,58 +166,71 @@ static const char *run(void)
                  (unsigned)guid.Data4[4], (unsigned)guid.Data4[5],
                  (unsigned)guid.Data4[6], (unsigned)guid.Data4[7]);
     if (n <= 0 || (size_t)n >= sizeof name / sizeof name[0]) goto done;
+    result.stage = "system_path";
     count = GetSystemDirectoryW(exe, (UINT)(sizeof exe / sizeof exe[0]));
     if (!count || count >= sizeof exe / sizeof exe[0] - 16u) goto done;
     if (wcscat(exe, L"\\whoami.exe") == NULL) goto done;
     n = swprintf(command, sizeof command / sizeof command[0], L"\"%ls\"", exe);
     if (n <= 0 || (size_t)n >= sizeof command / sizeof command[0]) goto done;
 
+    result.stage = "profile_create";
     hr = CreateAppContainerProfile(name, name, L"Disposable Skogssikt test", NULL, 0, &sid);
     if (hr != S_OK) {
         /* No deletion of a pre-existing, inaccessible or unconfirmed profile. */
-        if (hr == HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS) ||
-            hr == HRESULT_FROM_WIN32(ERROR_ACCESS_DENIED) ||
-            hr == HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED))
-            reason = "profile_unconfirmed";
+        result.status = (unsigned long)(DWORD)hr;
+        if (FAILED(hr) && !sid)
+            result.reason = "profile_unconfirmed";
         goto done;
     }
     owned = true;
+    result.stage = "profile_sid";
     if (!sid || !IsValidSid(sid)) goto done;
     capabilities.AppContainerSid = sid;
+    result.stage = "attribute_size";
     if (InitializeProcThreadAttributeList(NULL, 1, 0, &size) ||
         GetLastError() != ERROR_INSUFFICIENT_BUFFER || !size || size > 65536u) goto done;
+    result.stage = "attribute_allocate";
     attrs = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, size);
     if (!attrs || !InitializeProcThreadAttributeList(attrs, 1, 0, &size)) goto done;
     initialized = true;
+    result.stage = "attribute_update";
     if (!UpdateProcThreadAttribute(attrs, 0, PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES,
                                    &capabilities, sizeof capabilities, NULL, NULL)) {
-        if (capability_refusal(GetLastError())) reason = "attribute_unconfirmed";
+        result = unavailable("attribute_unconfirmed", "attribute_update", GetLastError());
         goto done;
     }
+    result.stage = "job_create";
     job = CreateJobObjectW(NULL, NULL);
     if (!job) goto done;
     limit.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE |
                                              JOB_OBJECT_LIMIT_ACTIVE_PROCESS;
     limit.BasicLimitInformation.ActiveProcessLimit = 1u;
+    result.stage = "job_limit";
     if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limit, sizeof limit))
         goto done;
     si.StartupInfo.cb = sizeof si;
     si.lpAttributeList = attrs;
+    result.stage = "process_create";
     if (!CreateProcessW(exe, command, NULL, NULL, FALSE,
                         CREATE_SUSPENDED | CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT |
                         CREATE_UNICODE_ENVIRONMENT, empty_env, NULL, &si.StartupInfo, &pi)) {
-        if (capability_refusal(GetLastError())) reason = "launch_unconfirmed";
+        result = unavailable("launch_unconfirmed", "process_create", GetLastError());
+        if (pi.hProcess || pi.hThread) result.reason = "fixture_error";
         goto done;
     }
     if (!AssignProcessToJobObject(job, pi.hProcess)) {
-        if (capability_refusal(GetLastError())) reason = "job_unconfirmed";
+        result = unavailable("job_unconfirmed", "job_assign", GetLastError());
         goto done;
     }
     assigned = true;
-    if (!IsProcessInJob(pi.hProcess, job, &member) || !member ||
-        WaitForSingleObject(pi.hProcess, 0) != WAIT_TIMEOUT || !verify_token(pi.hProcess, sid))
+    result.stage = "job_membership";
+    if (!IsProcessInJob(pi.hProcess, job, &member)) {
+        result = unavailable("job_unconfirmed", "job_membership", GetLastError());
         goto done;
-    observed = true;
+    }
+    if (!member || WaitForSingleObject(pi.hProcess, 0) != WAIT_TIMEOUT) goto done;
+    result = verify_token(pi.hProcess, sid);
+    observed = !strcmp(result.reason, "token_verified");
 done:
     /* The main thread is never resumed, including on all refusal paths. */
     if (pi.hProcess) {
@@ -194,28 +261,29 @@ done:
     if (attrs && !HeapFree(GetProcessHeap(), 0, attrs)) clean = false;
     if (sid && FreeSid(sid) != NULL) clean = false;
     if (owned && DeleteAppContainerProfile(name) != S_OK) clean = false;
-    if (!clean) return "cleanup_error";
-    if (observed) return "suspended_zero_capability_token_observed";
-    return reason;
+    if (!clean) return detail("cleanup_error", "cleanup", 0);
+    if (observed) return detail("suspended_zero_capability_token_observed", "observed", 0);
+    return result;
 }
 #endif
 
 int main(int argc, char **argv)
 {
-    const char *reason = "owner_held";
-    if (argc == 2 && !strcmp(argv[1], "--plan")) reason = "plan_only";
+    struct details result = detail("owner_held", "none", 0);
+    if (argc == 2 && !strcmp(argv[1], "--plan")) result = detail("plan_only", "none", 0);
 #ifdef _WIN32
-    else if (argc == 2 && !strcmp(argv[1], "--fixture") && hosted()) reason = run();
+    else if (argc == 2 && !strcmp(argv[1], "--fixture") && hosted()) result = run();
 #endif
     printf("{\"decision\":\"HOLD\",\"reason\":\"%s\","
+           "\"stage\":\"%s\",\"status\":%lu,"
            "\"synthetic_suspended_zero_capability_token_observed\":%s,"
            "\"child_resumed\":false,\"actual_network_isolation_verified\":false,"
            "\"hard_os_deadline_verified\":false,\"native_binding_authorized\":false,"
            "\"census_authorized\":false,\"listing_authorized\":false,"
-           "\"download_authorized\":false}\n", reason,
-           !strcmp(reason, "suspended_zero_capability_token_observed") ? "true" : "false");
+           "\"download_authorized\":false}\n", result.reason, result.stage, result.status,
+           !strcmp(result.reason, "suspended_zero_capability_token_observed") ? "true" : "false");
 #ifdef _WIN32
-    if (!strcmp(reason, "fixture_error") || !strcmp(reason, "cleanup_error")) return 1;
+    if (!strcmp(result.reason, "fixture_error") || !strcmp(result.reason, "cleanup_error")) return 1;
 #endif
-    return !strcmp(reason, "owner_held") ? 2 : 0;
+    return !strcmp(result.reason, "owner_held") ? 2 : 0;
 }
