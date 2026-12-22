@@ -234,6 +234,7 @@ permissions:
 # History rebaseline rehearsal: 82 modules, 1101 main tests (+10).
 # Linked history rotation: 82 modules, 1111 main tests (+10).
 # Boden P0a capacity envelope: 82 modules, 1118 main tests (+7).
+# Boden P0a ZIP metadata fixture: 82 modules, 1123 main tests (+5).
 # Canonical original command sequence. The profile parser validates these exact
 # commands and the entire workflow hash before any test executes.
 env:

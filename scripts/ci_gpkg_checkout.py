@@ -36,7 +36,8 @@ ROUTE_HISTORY_SHA256 = "a5aefe540dab46e1318535c967ccd5b381f363c2b373fd87134fc5be
 ROUTE_REBASELINE_SHA256 = "df16f30719a76387a054b59e685da02d1cb006e5531fbda5bd01c62829c0e518"
 ROUTE_LINKED_HISTORY_SHA256 = "36ebd1375390be37e79fe81d5b93690695400726f75f6bc5e583ad23d166c3a9"
 ROUTE_BODEN_P0A_SHA256 = "4e729cc420fcb7e619babc114a8b2a0f31e522719702b46e42205fc868a68537"
-COUNTS = (10, 1, 1118)
+ROUTE_BODEN_P0A_ZIP_SHA256 = "7e26963bf389af095c4190106213d24975cbd3806dbc78a279d05090235aee66"
+COUNTS = (10, 1, 1123)
 PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             EXPANDED_SHA256: (77, (10, 1, 972)),
             PROMOTED_SHA256: (77, (10, 1, 972)),
@@ -56,7 +57,8 @@ PROFILES = {HISTORICAL_SHA256: (76, (10, 1, 959)),
             ROUTE_HISTORY_SHA256: (82, (10, 1, 1091)),
             ROUTE_REBASELINE_SHA256: (82, (10, 1, 1101)),
             ROUTE_LINKED_HISTORY_SHA256: (82, (10, 1, 1111)),
-            ROUTE_BODEN_P0A_SHA256: (82, COUNTS)}
+            ROUTE_BODEN_P0A_SHA256: (82, (10, 1, 1118)),
+            ROUTE_BODEN_P0A_ZIP_SHA256: (82, COUNTS)}
 FIXTURES = ("data/lantmateriet/fastighetsindelning_schema_v1.json",
             "data/lantmateriet/lantmateriet_municipal_rotation_groups_v1.csv",
             "data-platform/reference/municipality_codes_scb_2026.csv")
@@ -80,7 +82,7 @@ def profile(root):
     require(digest in PROFILES, "ordinary workflow changed; review and rebind experiment")
     modules, counts = PROFILES[digest]
     found = re.findall(r"^        run: (.+)$", raw.decode(), re.M)
-    if digest in (ROUTE_1007_SHA256, ROUTE_WORKFLOW_SHA256, ROUTE_HANDOFF_SHA256, ROUTE_MATCH_SHA256, ROUTE_NEIGHBOR_SHA256, ROUTE_COVERAGE_SHA256, ROUTE_ROTATION_SHA256, ROUTE_INTEGRATED_SHA256, ROUTE_HISTORY_SHA256, ROUTE_REBASELINE_SHA256, ROUTE_LINKED_HISTORY_SHA256, ROUTE_BODEN_P0A_SHA256):
+    if digest in (ROUTE_1007_SHA256, ROUTE_WORKFLOW_SHA256, ROUTE_HANDOFF_SHA256, ROUTE_MATCH_SHA256, ROUTE_NEIGHBOR_SHA256, ROUTE_COVERAGE_SHA256, ROUTE_ROTATION_SHA256, ROUTE_INTEGRATED_SHA256, ROUTE_HISTORY_SHA256, ROUTE_REBASELINE_SHA256, ROUTE_LINKED_HISTORY_SHA256, ROUTE_BODEN_P0A_SHA256, ROUTE_BODEN_P0A_ZIP_SHA256):
         block = re.findall(r"^  GPKG_ORIGINAL_COMMANDS: \|\n((?:    [^\n]+\n){5})", raw.decode(), re.M)
         require(len(block) == 1, "missing or duplicated canonical route commands")
         found = [line[4:] for line in block[0].splitlines()]
