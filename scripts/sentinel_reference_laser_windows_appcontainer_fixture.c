@@ -1,8 +1,9 @@
 /*
  * Hosted synthetic AppContainer capability rehearsal. The system whoami.exe
  * witness stays suspended; a separate opt-in fixture may resume only this
- * executable's fixed no-operation exit child after full token/job checks.
- * No ACL/firewall/loopback changes, socket, owner paths, or provider operations.
+ * executable's fixed exit or IPv4-loopback child after full token/job checks.
+ * No ACL/firewall/loopback policy changes, external addresses, DNS, payload,
+ * owner paths, or provider operations.
  * A uniquely named disposable profile is deleted only if this invocation
  * created it. This is not a network-isolation or production authorization.
  */
@@ -82,10 +83,34 @@ static bool environment_fixture(void)
     return true;
 }
 
+/* Only a decimal TCP port; no address or host input is accepted. */
+static unsigned parse_port(const char *text)
+{
+    size_t i;
+    unsigned value = 0u;
+    if (!text || text[0] < '1' || text[0] > '9') return 0u;
+    for (i = 0; text[i]; ++i) {
+        if (i == 5u || text[i] < '0' || text[i] > '9') return 0u;
+        value = value * 10u + (unsigned)(text[i] - '0');
+    }
+    return value <= 65535u ? value : 0u;
+}
+
+static bool port_fixture(void)
+{
+    return parse_port("1") == 1u && parse_port("65535") == 65535u &&
+           parse_port(NULL) == 0u && parse_port("") == 0u &&
+           parse_port("0") == 0u && parse_port("01") == 0u &&
+           parse_port("65536") == 0u && parse_port("123456") == 0u &&
+           parse_port("-1") == 0u && parse_port("1 ") == 0u &&
+           parse_port("127.0.0.1") == 0u;
+}
+
 #ifdef _WIN32
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0602
 #endif
+#include <winsock2.h>
 #include <windows.h>
 #include <userenv.h>
 #include <objbase.h>
@@ -163,7 +188,9 @@ static struct details verify_token(HANDLE process, PSID expected)
                             &result, "token_identity");
     if (!identity) goto done;
     if (!identity->TokenAppContainer || !IsValidSid(identity->TokenAppContainer)) goto done;
-    if (!EqualSid(identity->TokenAppContainer, expected)) {
+    /* NULL is used only for the already-contained child's self-check;
+     * the parent always supplies the owned profile SID. */
+    if (expected && !EqualSid(identity->TokenAppContainer, expected)) {
         result = detail("token_contract_rejected", "token_identity", 0);
         goto done;
     }
@@ -185,7 +212,49 @@ done:
     return result;
 }
 
-static struct details run(bool execute, bool *resumed)
+/* Only literal 127.0.0.1, one attempt, no DNS or application data.
+ * Independent parent-side listener observation is required outside this receipt. */
+static int loopback_child(unsigned port)
+{
+    WSADATA data;
+    SOCKET sock = INVALID_SOCKET;
+    struct sockaddr_in endpoint;
+    u_long nonblocking = 1u;
+    int result = 66, error = 0, len = sizeof error, selected;
+    fd_set writable, exceptional;
+    struct timeval interval = {0, 500000};
+    struct details token = verify_token(GetCurrentProcess(), NULL);
+    if (!port || strcmp(token.reason, "token_verified")) return 67;
+    if (WSAStartup(MAKEWORD(2, 2), &data) != 0) return 66;
+    if (data.wVersion != MAKEWORD(2, 2)) goto done;
+    sock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (sock == INVALID_SOCKET || ioctlsocket(sock, FIONBIO, &nonblocking) != 0) goto done;
+    memset(&endpoint, 0, sizeof endpoint);
+    endpoint.sin_family = AF_INET;
+    endpoint.sin_port = htons((u_short)port);
+    endpoint.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (connect(sock, (const struct sockaddr *)&endpoint, sizeof endpoint) == 0) {
+        result = 65;
+        goto done;
+    }
+    error = WSAGetLastError();
+    if (error == WSAEWOULDBLOCK) {
+        FD_ZERO(&writable); FD_ZERO(&exceptional);
+        FD_SET(sock, &writable); FD_SET(sock, &exceptional);
+        selected = select(0, NULL, &writable, &exceptional, &interval);
+        if (selected <= 0 ||
+            getsockopt(sock, SOL_SOCKET, SO_ERROR, (char *)&error, &len) != 0 ||
+            len != (int)sizeof error) goto done;
+        if (!error && FD_ISSET(sock, &writable)) result = 65;
+    }
+    if (error == WSAEACCES) result = 64;
+done:
+    if (sock != INVALID_SOCKET && closesocket(sock) != 0) result = 67;
+    if (WSACleanup() != 0) result = 67;
+    return result;
+}
+
+static struct details run(bool execute, unsigned loopback_port, bool *resumed)
 {
     GUID guid;
     wchar_t name[64], exe[1024], command[1100];
@@ -232,8 +301,12 @@ static struct details run(bool execute, bool *resumed)
         count = GetModuleFileNameW(NULL, exe, (DWORD)(sizeof exe / sizeof exe[0]));
         if (!count || count >= sizeof exe / sizeof exe[0]) goto done;
         /* No supplied path or arguments: launch only the current fixture. */
-        n = swprintf(command, sizeof command / sizeof command[0],
-                     L"\"%ls\" --contained-child", exe);
+        if (loopback_port)
+            n = swprintf(command, sizeof command / sizeof command[0],
+                         L"\"%ls\" --loopback-child %u", exe, loopback_port);
+        else
+            n = swprintf(command, sizeof command / sizeof command[0],
+                         L"\"%ls\" --contained-child", exe);
     } else {
         result.stage = "system_path";
         count = GetSystemDirectoryW(exe, (UINT)(sizeof exe / sizeof exe[0]));
@@ -346,9 +419,20 @@ static struct details run(bool execute, bool *resumed)
         if (!GetExitCodeProcess(pi.hProcess, &natural_code) || natural_code == STILL_ACTIVE)
             goto done;
         natural_exit = true;
-        result = natural_code == 61u ?
-            detail("bounded_zero_capability_child_exit_observed", "execution_observed", 0) :
-            detail("execution_contract_rejected", "execution_exit_code", 0);
+        if (loopback_port) {
+            if (natural_code == 64u)
+                result = detail("loopback_permission_denied_observed", "loopback_result", 0);
+            else if (natural_code == 65u)
+                result = detail("loopback_connection_observed", "loopback_result", 0);
+            else if (natural_code == 66u)
+                result = detail("loopback_probe_unconfirmed", "loopback_result", 66);
+            else
+                result = detail("fixture_error", "loopback_child_exit", natural_code);
+        } else {
+            result = natural_code == 61u ?
+                detail("bounded_zero_capability_child_exit_observed", "execution_observed", 0) :
+                detail("execution_contract_rejected", "execution_exit_code", 0);
+        }
     }
 done:
     /* No pre-resume refusal path resumes a child. A timed-out owned child is terminated. */
@@ -394,20 +478,30 @@ int main(int argc, char **argv)
 {
     struct details result = detail("owner_held", "none", 0);
     bool resumed = false;
+#ifdef _WIN32
+    unsigned port = argc == 3 ? parse_port(argv[2]) : 0u;
+    if (argc == 3 && !strcmp(argv[1], "--loopback-child") && port)
+        return loopback_child(port);
+#endif
     /* Inert fixed target, no reads, writes, probes, handles or output. */
     if (argc == 2 && !strcmp(argv[1], "--contained-child")) return 61;
     if (argc == 2 && !strcmp(argv[1], "--plan")) result = detail("plan_only", "none", 0);
     else if (argc == 2 && !strcmp(argv[1], "--environment-fixture"))
         result = detail(environment_fixture() ? "environment_fixture_verified" : "fixture_error",
                         "environment_layout", 0);
+    else if (argc == 2 && !strcmp(argv[1], "--port-fixture"))
+        result = detail(port_fixture() ? "port_fixture_verified" : "fixture_error", "port_layout", 0);
 #ifdef _WIN32
-    else if (argc == 2 && !strcmp(argv[1], "--fixture") && hosted()) result = run(false, &resumed);
-    else if (argc == 2 && !strcmp(argv[1], "--execute-fixture") && hosted()) result = run(true, &resumed);
+    else if (argc == 2 && !strcmp(argv[1], "--fixture") && hosted()) result = run(false, 0u, &resumed);
+    else if (argc == 2 && !strcmp(argv[1], "--execute-fixture") && hosted()) result = run(true, 0u, &resumed);
+    else if (argc == 3 && !strcmp(argv[1], "--loopback-fixture") && hosted() && port)
+        result = run(true, port, &resumed);
 #endif
     printf("{\"decision\":\"HOLD\",\"reason\":\"%s\","
            "\"stage\":\"%s\",\"status\":%lu,"
            "\"synthetic_suspended_zero_capability_token_observed\":%s,"
-           "\"synthetic_bounded_child_exit_observed\":%s,\"child_resumed\":%s,"
+           "\"synthetic_bounded_child_exit_observed\":%s,"
+           "\"synthetic_loopback_permission_denied_observed\":%s,\"child_resumed\":%s,"
            "\"actual_network_isolation_verified\":false,"
            "\"hard_os_deadline_verified\":false,\"native_binding_authorized\":false,"
            "\"census_authorized\":false,\"listing_authorized\":false,"
@@ -415,6 +509,7 @@ int main(int argc, char **argv)
            (!strcmp(result.reason, "suspended_zero_capability_token_observed") ||
             !strcmp(result.reason, "bounded_zero_capability_child_exit_observed")) ? "true" : "false",
            !strcmp(result.reason, "bounded_zero_capability_child_exit_observed") ? "true" : "false",
+           !strcmp(result.reason, "loopback_permission_denied_observed") ? "true" : "false",
            resumed ? "true" : "false");
     if (!strcmp(result.reason, "fixture_error")) return 1;
 #ifdef _WIN32
