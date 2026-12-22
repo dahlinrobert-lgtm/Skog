@@ -30,8 +30,8 @@ def _stall_fixed_windows_wire_fixture(marker):
 def _hosted_appcontainer_parent_env(base, runner):
     """Fixed one-variable extension of the existing hosted-only parent allowlist.
 
-    The native child still receives its explicit empty Unicode block. Do not
-    inspect profile files or forward arbitrary runner environment variables.
+    The native fixture constructs its separate profile-only child block.
+    Do not inspect profile files or forward arbitrary runner environment variables.
     """
     gate_values = {"GITHUB_ACTIONS": "true", "RUNNER_OS": "Windows",
                    "RUNNER_ENVIRONMENT": "github-hosted"}
@@ -1506,7 +1506,7 @@ class DocumentaryGateTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
-                         "ee19c1d858317fb8ba13e0764e73ae5af8eaaa093cf9c0407531f6a8201e623d")
+                         "7657ebe6753612c415728827685a72e1324dd1bf5113f27507f4bde46edc84d0")
         # Pure environment-contract tests on Linux and Windows, with no profile
         # reads and no real runner environment access in the artificial cases.
         fake_base = {"PATH": r"C:\fixture", "SystemRoot": r"C:\Windows",
@@ -1567,7 +1567,10 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertIs(type(data["status"]), int)
                 self.assertTrue(0 <= data["status"] <= 0xFFFFFFFF)
                 stages = {"plan_only": ("none",), "owner_held": ("none",),
+                          "environment_fixture_verified": ("environment_layout",),
                           "profile_unconfirmed": ("profile_create",),
+                          "profile_environment_unconfirmed": ("profile_sid_text", "profile_folder"),
+                          "profile_environment_rejected": ("profile_environment_layout",),
                           "attribute_unconfirmed": ("attribute_update",),
                           "launch_unconfirmed": ("process_create",),
                           "job_unconfirmed": ("job_assign", "job_membership"),
@@ -1587,7 +1590,10 @@ class DocumentaryGateTests(unittest.TestCase):
                     self.assertIs(data[key], False)
                 return data
             self.assertEqual(receipt(["--plan"], env, 0)["reason"], "plan_only")
-            for args in ([], ["--owner"], ["--fixture"], ["--fixture", "unexpected"]):
+            self.assertEqual(receipt(["--environment-fixture"], env, 0)["reason"],
+                             "environment_fixture_verified")
+            for args in ([], ["--owner"], ["--fixture"], ["--fixture", "unexpected"],
+                         ["--environment-fixture", "unexpected"]):
                 self.assertEqual(receipt(args, env, 2)["reason"], "owner_held")
             if windows:
                 hosted_env = _hosted_appcontainer_parent_env(env, os.environ)
@@ -1599,10 +1605,11 @@ class DocumentaryGateTests(unittest.TestCase):
                                  {"GITHUB_ACTIONS", "RUNNER_OS", "RUNNER_ENVIRONMENT", "LOCALAPPDATA"})
                 self.assertTrue(all(hosted_env[k] == v for k, v in env.items()))
                 atexit.register(print, "Native Windows AppContainer parent environment: "
-                                "localappdata_only_extension=true child_environment=empty")
+                                "localappdata_only_extension=true child_environment=owned_profile_localappdata_only")
                 result = receipt(["--fixture"], hosted_env, 0)
                 self.assertIn(result["reason"], ("suspended_zero_capability_token_observed",
-                    "profile_unconfirmed", "attribute_unconfirmed", "launch_unconfirmed", "job_unconfirmed",
+                    "profile_unconfirmed", "profile_environment_unconfirmed", "profile_environment_rejected",
+                    "attribute_unconfirmed", "launch_unconfirmed", "job_unconfirmed",
                     "token_query_unconfirmed", "token_contract_rejected"))
                 atexit.register(print, "Native Windows AppContainer suspended witness: " + result["reason"] +
                                 " stage=" + result["stage"] + " status=" + str(result["status"]) +

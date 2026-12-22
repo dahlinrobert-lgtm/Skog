@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
 
 struct details {
     const char *reason;
@@ -22,6 +23,64 @@ static struct details detail(const char *reason, const char *stage, unsigned lon
     return d;
 }
 
+
+#define PROFILE_PATH_MAX 512u
+#define CHILD_ENV_CAP 528u
+
+/* A single explicit LOCALAPPDATA entry for the owned profile only.
+ * Syntax is checked before use; this is not physical-path provenance. */
+static bool build_child_environment(const wchar_t *path, wchar_t env[CHILD_ENV_CAP])
+{
+    static const wchar_t key[] = L"LOCALAPPDATA=";
+    size_t i, n = 0, start = 3u, key_len = sizeof key / sizeof key[0] - 1u;
+    memset(env, 0, CHILD_ENV_CAP * sizeof *env);
+    if (!path) return false;
+    while (n <= PROFILE_PATH_MAX && path[n]) ++n;
+    if (n < 4u || n > PROFILE_PATH_MAX ||
+        !((path[0] >= L'A' && path[0] <= L'Z') || (path[0] >= L'a' && path[0] <= L'z')) ||
+        path[1] != L':' || path[2] != L'\\') return false;
+    for (i = 3u; i <= n; ++i) {
+        const wchar_t ch = path[i];
+        if (!ch || ch == L'\\') {
+            if (i == start || path[i - 1u] == L'.' || path[i - 1u] == L' ') return false;
+            start = i + 1u;
+        } else if (ch < 32 || ch == 127 || wcschr(L"/<>:\"|?*%=", ch)) {
+            return false;
+        }
+    }
+    if (key_len + n + 2u > CHILD_ENV_CAP) return false;
+    wmemcpy(env, key, key_len);
+    wmemcpy(env + key_len, path, n);
+    return true;
+}
+
+static bool environment_fixture(void)
+{
+    static const wchar_t expected[] = L"LOCALAPPDATA=C:\\Fixture\\Packages\\Test\\AC\0";
+    static const wchar_t *const bad[] = {
+        NULL, L"", L"C:relative", L"\\\\host\\share", L"\\\\?\\C:\\Fixture",
+        L"C:\\Fixture\\..\\AC", L"C:/Fixture", L"C:\\Fixture\\",
+        L"C:\\Fixture\\%VAR%", L"C:\\Fixture\\bad\nname", L"C:\\Fixture.\\AC",
+        L"C:\\Fixture\\\\AC", L"C:\\Fixture=extra"
+    };
+    wchar_t env[CHILD_ENV_CAP], large[PROFILE_PATH_MAX + 2u];
+    size_t i;
+    if (!build_child_environment(L"C:\\Fixture\\Packages\\Test\\AC", env) ||
+        wmemcmp(env, expected, sizeof expected / sizeof expected[0])) return false;
+    for (i = sizeof expected / sizeof expected[0]; i < CHILD_ENV_CAP; ++i)
+        if (env[i]) return false;
+    for (i = 0; i < sizeof bad / sizeof bad[0]; ++i) {
+        if (build_child_environment(bad[i], env) || env[0] != L'\0') return false;
+    }
+    wmemset(large, L'x', PROFILE_PATH_MAX + 1u);
+    large[0] = L'C'; large[1] = L':'; large[2] = L'\\';
+    large[PROFILE_PATH_MAX + 1u] = L'\0';
+    if (build_child_environment(large, env) || env[0] != L'\0') return false;
+    large[PROFILE_PATH_MAX] = L'\0';
+    if (!build_child_environment(large, env) || env[CHILD_ENV_CAP - 1u] != L'\0') return false;
+    return true;
+}
+
 #ifdef _WIN32
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0602
@@ -29,7 +88,7 @@ static struct details detail(const char *reason, const char *stage, unsigned lon
 #include <windows.h>
 #include <userenv.h>
 #include <objbase.h>
-#include <wchar.h>
+#include <sddl.h>
 
 static bool hosted(void)
 {
@@ -130,6 +189,7 @@ static struct details run(void)
     GUID guid;
     wchar_t name[64], exe[1024], command[1100];
     PSID sid = NULL;
+    LPWSTR sid_text = NULL, profile_path = NULL;
     bool owned = false, initialized = false, clean = true, assigned = false;
     bool observed = false;
     struct details result = detail("fixture_error", "guid", 0);
@@ -145,7 +205,7 @@ static struct details run(void)
     JOBOBJECT_BASIC_ACCOUNTING_INFORMATION accounting;
     HANDLE job = NULL;
     BOOL member = FALSE;
-    wchar_t empty_env[2] = {L'\0', L'\0'};
+    wchar_t child_env[CHILD_ENV_CAP];
 
     memset(&capabilities, 0, sizeof capabilities);
     memset(&si, 0, sizeof si);
@@ -185,6 +245,25 @@ static struct details run(void)
     owned = true;
     result.stage = "profile_sid";
     if (!sid || !IsValidSid(sid)) goto done;
+    /* Resolve only the SID of the profile just created by this invocation. */
+    result.stage = "profile_sid_text";
+    if (!ConvertSidToStringSidW(sid, &sid_text)) {
+        result = unavailable("profile_environment_unconfirmed", "profile_sid_text", GetLastError());
+        goto done;
+    }
+    if (!sid_text) goto done;
+    result.stage = "profile_folder";
+    hr = GetAppContainerFolderPath(sid_text, &profile_path);
+    if (hr != S_OK) {
+        result.status = (unsigned long)(DWORD)hr;
+        if (FAILED(hr) && !profile_path) result.reason = "profile_environment_unconfirmed";
+        goto done;
+    }
+    result.stage = "profile_environment_layout";
+    if (!build_child_environment(profile_path, child_env)) {
+        result.reason = "profile_environment_rejected";
+        goto done;
+    }
     capabilities.AppContainerSid = sid;
     result.stage = "attribute_size";
     if (InitializeProcThreadAttributeList(NULL, 1, 0, &size) ||
@@ -213,7 +292,7 @@ static struct details run(void)
     result.stage = "process_create";
     if (!CreateProcessW(exe, command, NULL, NULL, FALSE,
                         CREATE_SUSPENDED | CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT |
-                        CREATE_UNICODE_ENVIRONMENT, empty_env, NULL, &si.StartupInfo, &pi)) {
+                        CREATE_UNICODE_ENVIRONMENT, child_env, NULL, &si.StartupInfo, &pi)) {
         result = unavailable("launch_unconfirmed", "process_create", GetLastError());
         if (pi.hProcess || pi.hThread) result.reason = "fixture_error";
         goto done;
@@ -259,6 +338,8 @@ done:
     if (job && !CloseHandle(job)) clean = false;
     if (initialized) DeleteProcThreadAttributeList(attrs);
     if (attrs && !HeapFree(GetProcessHeap(), 0, attrs)) clean = false;
+    if (profile_path) CoTaskMemFree(profile_path);
+    if (sid_text && LocalFree(sid_text) != NULL) clean = false;
     if (sid && FreeSid(sid) != NULL) clean = false;
     if (owned && DeleteAppContainerProfile(name) != S_OK) clean = false;
     if (!clean) return detail("cleanup_error", "cleanup", 0);
@@ -271,6 +352,9 @@ int main(int argc, char **argv)
 {
     struct details result = detail("owner_held", "none", 0);
     if (argc == 2 && !strcmp(argv[1], "--plan")) result = detail("plan_only", "none", 0);
+    else if (argc == 2 && !strcmp(argv[1], "--environment-fixture"))
+        result = detail(environment_fixture() ? "environment_fixture_verified" : "fixture_error",
+                        "environment_layout", 0);
 #ifdef _WIN32
     else if (argc == 2 && !strcmp(argv[1], "--fixture") && hosted()) result = run();
 #endif
@@ -282,8 +366,9 @@ int main(int argc, char **argv)
            "\"census_authorized\":false,\"listing_authorized\":false,"
            "\"download_authorized\":false}\n", result.reason, result.stage, result.status,
            !strcmp(result.reason, "suspended_zero_capability_token_observed") ? "true" : "false");
+    if (!strcmp(result.reason, "fixture_error")) return 1;
 #ifdef _WIN32
-    if (!strcmp(result.reason, "fixture_error") || !strcmp(result.reason, "cleanup_error")) return 1;
+    if (!strcmp(result.reason, "cleanup_error")) return 1;
 #endif
     return !strcmp(result.reason, "owner_held") ? 2 : 0;
 }
