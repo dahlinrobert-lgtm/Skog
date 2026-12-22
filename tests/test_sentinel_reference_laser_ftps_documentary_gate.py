@@ -494,7 +494,7 @@ class DocumentaryGateTests(unittest.TestCase):
                          "514887165775766035a3ab5410688aeae6196ba92194bc0e583ae93df3c1098c")
         guarded_source = root / "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c"
         self.assertEqual(hashlib.sha256(guarded_source.read_bytes()).hexdigest(),
-                         "568d984b424a227e39e31fb196e10d61a228e64f51465ecd56bd6c299c185625")
+                         "a21c91fc3da4635516281b0d4481c32b7a82646cacc45836a8f3f5698f6bfd91")
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -810,13 +810,19 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertEqual(guarded_file.stat().st_size, 4096)
                 self.assertEqual(guarded_file.read_bytes(), expected)
                 self.assertEqual(hashlib.sha256(guarded_binary.read_bytes()).hexdigest(), guarded_digest)
+                check_job(["--composition-fixture"], 2, "composition_windows_failed",
+                          True, executable=guarded_binary, cwd=guarded_cwd)
+                self.assertEqual(list(guarded_cwd.iterdir()), [guarded_file])
+                self.assertEqual(guarded_file.stat().st_nlink, 1)
+                self.assertEqual(guarded_file.read_bytes(), expected)
             else:
                 self.assertEqual(list(guarded_cwd.iterdir()), [])
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
             atexit.register(print, "Native Windows guarded reader/job composition: ancestor_handles_held=true "
-                            "same_handle_metadata=true wrong_id_refused=true hardlink_refused=true "
+                            "same_handle_metadata=true metadata_before_content=true wrong_id_refused=true "
+                            "hardlink_both_names_refused=true short_size_refused=true collision_refused=true "
                             "bounded_read=4096 second_job_refused=true jobs_empty=true handles_closed=true "
                             "cleanup=true fixture_sha256=" + guarded_digest +
                             " hard_os_deadline=held physical_residency=held provenance=held")
