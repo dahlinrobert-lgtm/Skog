@@ -110,47 +110,72 @@ static bool file_observation(const wchar_t *name, DWORD creation, struct identit
     ok = observe(h, i);
     return CloseHandle(h) && ok;
 }
-static bool windows_fixture(void)
+/* Shared custody of the fixed CI cwd; callers must close even on failure. */
+struct path_scope {
+    HANDLE dirs[DEPTH + 1u];
+    struct identity ids[DEPTH + 1u];
+    size_t count;
+};
+
+static bool path_scope_open(struct path_scope *scope)
 {
     wchar_t cwd[LIMIT], prefix[LIMIT], root[4];
-    HANDLE dirs[DEPTH + 1u];
-    struct identity ids[DEPTH + 1u], a, b, reopened, alias, check;
     DWORD n = GetCurrentDirectoryW(LIMIT, cwd);
-    size_t depth = 0u, count = 0u, j;
-    bool ok = false;
+    size_t depth = 0u, j;
     if (n < 4u || n >= LIMIT || !path_shape(cwd, &depth) || !depth) return false;
     memcpy(root, cwd, 3u * sizeof(wchar_t)); root[3] = L'\0';
     if (GetDriveTypeW(root) != DRIVE_FIXED) return false;
-    /* Open root then each complete prefix, never opening a descendant after a
-     * rejected parent. Keep all handles until all observations have completed. */
     for (j = 3u; j <= (size_t)n; ++j) {
+        size_t k = scope->count;
         if (j != 3u && cwd[j] != L'\\' && cwd[j] != L'\0') continue;
-        if (count >= DEPTH + 1u) goto cleanup;
+        if (k >= DEPTH + 1u) return false;
         memcpy(prefix, cwd, j * sizeof(wchar_t)); prefix[j] = L'\0';
-        dirs[count] = open_metadata(prefix, true, OPEN_EXISTING);
-        if (dirs[count] == INVALID_HANDLE_VALUE) goto cleanup;
-        ++count;
-        if (!observe(dirs[count-1u], &ids[count-1u]) || !acceptable(&ids[count-1u], true) ||
-            (count > 1u && ids[count-1u].volume != ids[0].volume)) goto cleanup;
+        scope->dirs[k] = open_metadata(prefix, true, OPEN_EXISTING);
+        if (scope->dirs[k] == INVALID_HANDLE_VALUE) return false;
+        ++scope->count;
+        if (!observe(scope->dirs[k], &scope->ids[k]) || !acceptable(&scope->ids[k], true) ||
+            (k > 0u && scope->ids[k].volume != scope->ids[0].volume)) return false;
     }
-    if (count != depth + 1u) goto cleanup;
+    return scope->count == depth + 1u;
+}
+
+static bool path_scope_recheck(const struct path_scope *scope)
+{
+    struct identity check;
+    size_t j;
+    if (!scope->count) return false;
+    for (j = 0u; j < scope->count; ++j)
+        if (!observe(scope->dirs[j], &check) || !acceptable(&check, true) ||
+            !same(&scope->ids[j], &check)) return false;
+    return true;
+}
+
+static bool path_scope_close(struct path_scope *scope)
+{
+    bool ok = true;
+    while (scope->count) if (!CloseHandle(scope->dirs[--scope->count])) ok = false;
+    return ok;
+}
+
+static bool windows_fixture(void)
+{
+    struct path_scope scope = {0};
+    struct identity a, b, reopened, alias, check;
+    bool ok = false;
+    if (!path_scope_open(&scope)) goto cleanup;
     if (!file_observation(L"path-fixture-a.bin", CREATE_NEW, &a) || !acceptable(&a, false) ||
         !file_observation(L"path-fixture-b.bin", CREATE_NEW, &b) || !acceptable(&b, false) ||
-        same(&a, &b) || a.volume != ids[0].volume || b.volume != ids[0].volume ||
+        same(&a, &b) || a.volume != scope.ids[0].volume || b.volume != scope.ids[0].volume ||
         !file_observation(L"path-fixture-a.bin", OPEN_EXISTING, &reopened) ||
         !acceptable(&reopened, false) || !same(&a, &reopened)) goto cleanup;
-    /* Actual same-volume hard-link refusal, metadata only, before any read. */
     if (!CreateHardLinkW(L"path-fixture-alias.bin", L"path-fixture-a.bin", NULL) ||
         !file_observation(L"path-fixture-alias.bin", OPEN_EXISTING, &alias) ||
         !same(&a, &alias) || alias.links != 2u || acceptable(&alias, false) ||
         !file_observation(L"path-fixture-a.bin", OPEN_EXISTING, &check) ||
         !same(&a, &check) || check.links != 2u || acceptable(&check, false)) goto cleanup;
-    for (j = 0u; j < count; ++j)
-        if (!observe(dirs[j], &check) || !acceptable(&check, true) || !same(&ids[j], &check)) goto cleanup;
-    ok = true;
+    ok = path_scope_recheck(&scope);
 cleanup:
-    while (count) if (!CloseHandle(dirs[--count])) ok = false;
-    return ok;
+    return path_scope_close(&scope) && ok;
 }
 #endif
 
