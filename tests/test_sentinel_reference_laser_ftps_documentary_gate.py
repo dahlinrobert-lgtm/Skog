@@ -2046,12 +2046,101 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertEqual((run.returncode, run.stdout.strip(), run.stderr),
                          (2, b'{"decision":"HOLD","reason":"inert_catalog_review_contract"}', b""))
 
+    def exercise_source_scope_contract(self):
+        from scripts import sentinel_reference_laser_source_scope_contract as source
+        script = pathlib.Path(source.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "abec2631aac4e85094bed0760c380b56edd2d917d4fe16bebd3c3e94458d56f8")
+        # Independent literal oracle, not the implementation's constants.
+        rows = [
+            {"product": "fixture_laser_skog", "role": "fixture_initial_catalog",
+             "format_family": "fixture_g2_mrf_g3_cog"},
+            {"product": "fixture_laser_nh", "role": "fixture_documentary_context",
+             "format_family": "fixture_legacy_unspecified"},
+            {"product": "fixture_damage_risk", "role": "fixture_documentary_context",
+             "format_family": "fixture_risk_unspecified"},
+            {"product": "fixture_slu_forest_map", "role": "fixture_documentary_context",
+             "format_family": "fixture_modeled_geotiff"},
+        ]
+        plan = {"synthetic_only": True, "catalog_product": "fixture_laser_skog",
+                "sources": rows, "fallback": False,
+                "validation": "fixture_independent_validation_pending"}
+        expected = {"decision": "HOLD", "reason": "synthetic_source_scope_complete",
+                    "synthetic_source_scope_consistent": True, "network_requests": 0}
+        expected.update(dict.fromkeys((
+            "actual_product_verified", "actual_account_scope_verified",
+            "actual_provider_profile_verified", "actual_dataset_rights_verified",
+            "actual_independent_validation_verified", "owner_approval_verified",
+            "credentials_accessed", "listing_authorized", "download_authorized",
+            "storage_write_authorized", "fallback_authorized"), False))
+
+        def check(value, reason="synthetic_source_scope_complete"):
+            self.assertEqual(source.rehearse_source_scope(value),
+                             dict(expected, reason=reason,
+                                  synthetic_source_scope_consistent=(
+                                      reason == "synthetic_source_scope_complete")))
+
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            # Every optional subset, reversed order, and target-only case.
+            for mask in range(8):
+                selected = [rows[0]] + [r for i, r in enumerate(rows[1:]) if mask & (1 << i)]
+                check(dict(plan, sources=selected))
+                check(dict(plan, sources=list(reversed(selected))))
+            for key, wrong in (("synthetic_only", 1), ("fallback", True), ("fallback", 0),
+                               ("catalog_product", "fixture_laser_nh"),
+                               ("catalog_product", "fixture_damage_risk"),
+                               ("catalog_product", "fixture_slu_forest_map"),
+                               ("validation", "fixture_independent_validation_complete")):
+                check(dict(plan, **{key: wrong}), "fixture_source_plan_rejected")
+            for key in ("password", "username", "host", "account_alias", "owner_approval"):
+                check(dict(plan, **{key: "synthetic-marker"}), "fixture_source_plan_rejected")
+            for key in plan:
+                broken = dict(plan)
+                del broken[key]
+                check(broken, "fixture_source_plan_rejected")
+            for wrong in (None, {}, (), [], rows * 2):
+                check(dict(plan, sources=wrong), "fixture_source_rows_rejected")
+            check(dict(plan, sources=rows[1:]), "fixture_catalog_product_missing")
+            check(dict(plan, sources=[rows[0], rows[0]]), "fixture_source_identity_rejected")
+            for i, row in enumerate(rows):
+                for key, wrong in (("product", "unknown_fixture"), ("role", "unknown_fixture"),
+                                   ("format_family", "unknown_fixture")):
+                    replaced = copy.deepcopy(rows)
+                    replaced[i][key] = wrong
+                    reason = ("fixture_source_identity_rejected" if key == "product"
+                              else "fixture_source_role_or_format_rejected")
+                    check(dict(plan, sources=replaced), reason)
+                for key in ("password", "host", "path", "account_alias"):
+                    replaced = copy.deepcopy(rows)
+                    replaced[i][key] = "synthetic-marker"
+                    check(dict(plan, sources=replaced), "fixture_source_row_shape_rejected")
+                for key in row:
+                    replaced = copy.deepcopy(rows)
+                    replaced[i][key] = True
+                    check(dict(plan, sources=replaced), "fixture_source_row_shape_rejected")
+            for row in rows[1:]:
+                check(dict(plan, sources=[rows[0], dict(row, role="fixture_initial_catalog")]),
+                      "fixture_source_role_or_format_rejected")
+                check(dict(plan, sources=[rows[0], dict(row, role="fixture_independent_reference")]),
+                      "fixture_source_role_or_format_rejected")
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=10)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_source_scope_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
         self.exercise_windows_chain_policy_contract()
         self.exercise_archive_target_contract()
         self.exercise_catalog_review_contract()
+        self.exercise_source_scope_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
