@@ -1506,7 +1506,7 @@ class DocumentaryGateTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
-                         "7fec2655563a3411e1d9ab01b56a3138746cbec2a21feba87c439e5da5a0f821")
+                         "b0cbe2b472972f64ad705cefb44119522a73afe6705c589c20a371c2ea108817")
         # Pure environment-contract tests on Linux and Windows, with no profile
         # reads and no real runner environment access in the artificial cases.
         fake_base = {"PATH": r"C:\fixture", "SystemRoot": r"C:\Windows",
@@ -1569,6 +1569,7 @@ class DocumentaryGateTests(unittest.TestCase):
                 stages = {"plan_only": ("none",), "owner_held": ("none",),
                           "environment_fixture_verified": ("environment_layout",),
                           "port_fixture_verified": ("port_layout",),
+                          "loopback_result_fixture_verified": ("loopback_result_layout",),
                           "profile_unconfirmed": ("profile_create",),
                           "profile_environment_unconfirmed": ("profile_sid_text", "profile_folder"),
                           "profile_environment_rejected": ("profile_environment_layout",),
@@ -1586,10 +1587,20 @@ class DocumentaryGateTests(unittest.TestCase):
                           "bounded_zero_capability_child_exit_observed": ("execution_observed",),
                           "loopback_permission_denied_observed": ("loopback_result",),
                           "loopback_connection_observed": ("loopback_result",),
-                          "loopback_probe_unconfirmed": ("loopback_result",)}
+                          "loopback_probe_unconfirmed": ("connect_immediate", "winsock_startup",
+                              "winsock_version", "socket_create", "socket_nonblocking",
+                              "connect_wait_timeout", "connect_wait_error", "connect_error_query",
+                              "connect_readiness", "connect_refused", "connect_timed_out", "connect_deferred")}
                 self.assertIn(data["reason"], stages)
                 self.assertIn(data["stage"], stages[data["reason"]])
                 self.assertEqual(data["status"] != 0, data["reason"].endswith("_unconfirmed"))
+                if data["reason"] == "loopback_probe_unconfirmed":
+                    expected_codes = {"connect_immediate": 66, "winsock_startup": 68,
+                        "winsock_version": 69, "socket_create": 70, "socket_nonblocking": 71,
+                        "connect_wait_timeout": 72, "connect_wait_error": 73,
+                        "connect_error_query": 74, "connect_readiness": 75, "connect_refused": 76,
+                        "connect_timed_out": 77, "connect_deferred": 78}
+                    self.assertEqual(data["status"], expected_codes[data["stage"]])
                 executed = data["reason"] == "bounded_zero_capability_child_exit_observed"
                 self.assertIs(data["synthetic_suspended_zero_capability_token_observed"],
                               executed or data["reason"] == "suspended_zero_capability_token_observed")
@@ -1614,10 +1625,12 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual(receipt(["--environment-fixture"], env, 0)["reason"],
                              "environment_fixture_verified")
             self.assertEqual(receipt(["--port-fixture"], env, 0)["reason"], "port_fixture_verified")
+            self.assertEqual(receipt(["--loopback-result-fixture"], env, 0)["reason"],
+                             "loopback_result_fixture_verified")
             inert = self.capture_native_fixture([str(binary), "--contained-child"], directory, env, timeout=5)
             self.assertEqual(inert[:4], ("complete", b"", b"", 61))
             for args in ([], ["--owner"], ["--fixture"], ["--fixture", "unexpected"],
-                         ["--environment-fixture", "unexpected"], ["--execute-fixture"],
+                         ["--environment-fixture", "unexpected"], ["--loopback-result-fixture", "unexpected"], ["--execute-fixture"],
                          ["--execute-fixture", "unexpected"], ["--contained-child", "unexpected"],
                          ["--loopback-fixture", "12345"], ["--loopback-fixture", "65536"],
                          ["--loopback-fixture", "127.0.0.1"], ["--loopback-fixture"],
