@@ -15,8 +15,14 @@ MAX_STDOUT = 1024
 MAX_ELAPSED_NS = 30_000_000_000
 MAX_BINARY_BYTES = 4 * 1024 * 1024
 FIXTURE_SHA256 = "8f04c27407f8082faf5e54b853caf7889a5fccca357e8f653799ab5a10d0d114"
+# Fixed, reviewed compile-time variants only; the original default is unchanged.
+FIXTURE_PINS = MappingProxyType({
+    "pattern": FIXTURE_SHA256,
+    "inventory_utf8": "e02a8396e4053adfc8e8b7651f673f411696e65113f808bb24cce07a66d85fdc",
+    "inventory_bom": "1f417cea554762ecda4917c1381fb6dc94bc853b87e64f3f6e8ee34fb4c085c6",
+})
 SOURCE_PINS = MappingProxyType({
-    "guarded_reader_job_composition": "a21c91fc3da4635516281b0d4481c32b7a82646cacc45836a8f3f5698f6bfd91",
+    "guarded_reader_job_composition": "86c69314afc934a3734ba538124bc6df741d6284821afb43c00ba4659aad4e0b",
     "path_fixture": "514887165775766035a3ab5410688aeae6196ba92194bc0e583ae93df3c1098c",
     "reader_fixture": "ffd19bbc87701bd41fec25e2e50b1ec35128f9bd0415de7b9fba4c2d726e2c45",
     "job_fixture": "278b32ff5e855020e30fef7846294268e01dcb03b9d27d8c0e7eecee801a0f83",
@@ -52,8 +58,14 @@ def _unique(pairs):
     return result
 
 
-def verify_guarded_fixture(stdout, stderr, parent):
-    """Strictly compare one bounded child success against outer test observations."""
+def verify_guarded_fixture(stdout, stderr, parent, *, fixture_kind="pattern"):
+    """Strictly compare one bounded child success against outer test observations.
+
+    The test selects only a fixed known fixture kind; no arbitrary expected
+    digest, owner report, path or authority can be supplied.
+    """
+    if type(fixture_kind) is not str or fixture_kind not in FIXTURE_PINS:
+        return _report("fixture_binding_rejected")
     if type(stdout) is not bytes or not 1 <= len(stdout) <= MAX_STDOUT or type(stderr) is not bytes or stderr:
         return _report("capture_rejected")
     if not stdout.endswith(b"\n") or stdout.count(b"\n") != 1 or b"\r" in stdout.rstrip(b"\r\n"):
@@ -74,7 +86,7 @@ def verify_guarded_fixture(stdout, stderr, parent):
             or type(parent["binary_bytes"]) is not int or not 1 <= parent["binary_bytes"] <= MAX_BINARY_BYTES):
         return _report("artifact_binding_rejected")
     fixture_expected = {"fixture_count": 1 if windows else 0, "fixture_bytes": 4096 if windows else 0,
-                        "fixture_links": 1 if windows else 0, "fixture_sha256": FIXTURE_SHA256 if windows else None}
+                        "fixture_links": 1 if windows else 0, "fixture_sha256": FIXTURE_PINS[fixture_kind] if windows else None}
     if not _strict({k: parent[k] for k in fixture_expected}, fixture_expected):
         return _report("fixture_binding_rejected")
     try:
