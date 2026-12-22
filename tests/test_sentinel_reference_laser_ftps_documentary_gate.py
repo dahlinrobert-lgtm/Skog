@@ -1946,11 +1946,112 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertEqual((run.returncode, run.stdout.strip(), run.stderr),
                          (2, b'{"decision":"HOLD","reason":"inert_archive_target_contract"}', b""))
 
+    def exercise_catalog_review_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_catalog_review_contract as catalog
+        from scripts import sentinel_reference_laser_ftps_directory_discovery as discovery
+        from scripts import sentinel_reference_laser_ftps_transport_rehearsal as transport
+        script = pathlib.Path(__file__).resolve().parents[1] / "scripts/sentinel_reference_laser_catalog_review_contract.py"
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "b1eb86bd08e35800ca5436942ed6f846164f5d310d593f6fd38c725f27863bef")
+        policy = dict(gate.FIXTURE_TRUST_POLICY)
+        observation = self.connection_fixture()
+        observation["control"]["elapsed_ms"] = 100
+        observation["data"]["elapsed_ms"] = 550
+        scope = dict(discovery.SCOPE)
+        raw = b"type=dir; artificial folder\r\ntype=file;size=9; artificial.tif\r\n"
+        values = (220, 234, True, 230, 200, 200, 150, True, [raw], 226, 221)
+        times = (60, 90, 100, 200, 300, 400, 500, 600, 700, 800, 900)
+        transcript = [{"phase": phase, "value": v, "elapsed_ms": elapsed}
+                      for (phase, _), v, elapsed in zip(transport.PHASES, values, times)]
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":"), allow_nan=False).encode("ascii")).hexdigest()
+        normalized = copy.deepcopy(transcript)
+        normalized[8]["value"] = [raw.hex()]
+        receipt = {"synthetic_only": True, "intent": catalog.INTENT,
+            "review_sha256": digest(self.review), "candidate_sha256": digest(self.candidate),
+            "policy_sha256": digest(policy), "peer_observation_sha256": digest(observation),
+            "scope_sha256": digest(scope), "transcript_sha256": digest(normalized),
+            "listing_sha256": hashlib.sha256(raw).hexdigest()}
+        good = [self.review, self.evidence, self.candidate, policy, observation, scope, transcript, receipt]
+        def check(args, reason, consistent=False):
+            result = catalog.rehearse_catalog(*args)
+            self.assertEqual(result["reason"], reason)
+            self.assertEqual(result["decision"], "HOLD")
+            self.assertIs(result["synthetic_catalog_binding_consistent"], consistent)
+            self.assertEqual(set(result), {"decision", "reason", "synthetic_initial_census",
+                "synthetic_catalog_binding_consistent", "actual_provider_profile_verified",
+                "actual_tls_verified", "actual_listing_verified", "actual_directory_verified",
+                "actual_rights_verified", "owner_approval_verified", "listing_authorized",
+                "second_listing_authorized", "download_authorized", "storage_write_authorized",
+                "network_requests"})
+            if consistent:
+                self.assertEqual(result["synthetic_initial_census"]["directories"], 1)
+            else:
+                self.assertIsNone(result["synthetic_initial_census"])
+            for key in set(result) - {"decision", "reason", "synthetic_initial_census",
+                                     "synthetic_catalog_binding_consistent", "network_requests"}:
+                self.assertIs(result[key], False)
+            self.assertEqual(result["network_requests"], 0)
+            for private in ("artificial folder", "artificial.tif", gate.FIXTURE_HOST, "192.0.2.41"):
+                self.assertNotIn(private, str(result))
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(t, side_effect=AssertionError("offline only")))
+                      for t in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                "ssl.SSLContext", "subprocess.Popen", "builtins.open")]
+            check(good, "synthetic_catalog_binding_complete", True)
+            for key in receipt:
+                changed = copy.deepcopy(good)
+                del changed[7][key]
+                check(changed, "fixture_catalog_receipt_rejected")
+                changed = copy.deepcopy(good)
+                changed[7][key] = not receipt[key] if type(receipt[key]) is bool else "wrong"
+                check(changed, "fixture_catalog_receipt_rejected")
+            changed = copy.deepcopy(good)
+            changed[7]["owner_approval"] = True
+            check(changed, "fixture_catalog_receipt_rejected")
+            for key, value in (("listing_limit", 2), ("retr_limit", 1),
+                               ("change_directory_limit", 1), ("retry_limit", 1)):
+                changed = copy.deepcopy(good)
+                changed[5][key] = value
+                check(changed, "fixture_initial_listing_rejected")
+            for role, value in (("control", 89), ("control", 101), ("data", 499), ("data", 601)):
+                changed = copy.deepcopy(good)
+                changed[4][role]["elapsed_ms"] = value
+                check(changed, "fixture_peer_timeline_rejected")
+            changed = copy.deepcopy(good)
+            changed[4]["resolution"]["elapsed_ms"] = 61
+            check(changed, "fixture_peer_timeline_rejected")
+            changed = copy.deepcopy(good)
+            changed[4]["data"]["certificate_verified"] = False
+            check(changed, "fixture_connection_policy_rejected")
+            changed = copy.deepcopy(good)
+            changed[6][8]["value"] = [raw.replace(b"size=9", b"size=8")]
+            check(changed, "fixture_catalog_receipt_rejected")
+            changed = copy.deepcopy(good)
+            changed[6][8]["value"] = [raw[:10], raw[10:]]
+            check(changed, "fixture_catalog_receipt_rejected")
+            changed = copy.deepcopy(good)
+            changed[6][-1]["value"] = 421
+            check(changed, "fixture_initial_listing_rejected")
+            changed = copy.deepcopy(good)
+            changed[6] += transcript
+            check(changed, "fixture_initial_listing_rejected")
+            changed = copy.deepcopy(good)
+            changed[6][7]["elapsed_ms"] = 700
+            check(changed, "fixture_peer_timeline_rejected")
+            for guard in guards:
+                guard.assert_not_called()
+        run = subprocess.run([sys.executable, "-I", "-S", str(script), "--owner"], capture_output=True, timeout=5)
+        self.assertEqual((run.returncode, run.stdout.strip(), run.stderr),
+                         (2, b'{"decision":"HOLD","reason":"inert_catalog_review_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
         self.exercise_windows_chain_policy_contract()
         self.exercise_archive_target_contract()
+        self.exercise_catalog_review_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()

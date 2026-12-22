@@ -37,3 +37,4 @@ sentinel_reference_laser_windows_appcontainer_fixture.c text eol=lf
 sentinel_reference_laser_disposable_review_contract.py text eol=lf
 sentinel_reference_laser_windows_chain_policy_contract.py text eol=lf
 sentinel_reference_laser_archive_target_contract.py text eol=lf
+sentinel_reference_laser_catalog_review_contract.py text eol=lf
