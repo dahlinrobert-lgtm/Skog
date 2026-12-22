@@ -106,6 +106,24 @@ static bool port_fixture(void)
            parse_port("127.0.0.1") == 0u;
 }
 
+/* Classify only the immediate socket() error. Numeric values are public
+ * Winsock constants checked against Windows headers below. Never expose the
+ * raw error, infer a policy source, or treat socket denial as connect denial. */
+static unsigned socket_failure_exit(int error)
+{
+    switch (error) {
+    case 10013: return 79; /* WSAEACCES */
+    case 10050: return 80; /* WSAENETDOWN */
+    case 10047: case 10043: case 10044: case 10041: return 81;
+    case 10024: case 10055: return 82;
+    case 10093: return 83; /* WSANOTINITIALISED */
+    case 10036: return 84; /* WSAEINPROGRESS */
+    case 10022: return 85; /* WSAEINVAL */
+    case 10104: case 10105: case 10106: return 86;
+    default: return 70; /* unknown remains unconfirmed */
+    }
+}
+
 /* Fixed child exit vocabulary; no raw Winsock error or endpoint is retained.
  * Only explicit connect permission denial is a positive denial witness. */
 static struct details loopback_exit_details(unsigned long code)
@@ -125,6 +143,14 @@ static struct details loopback_exit_details(unsigned long code)
     case 76: return detail("loopback_probe_unconfirmed", "connect_refused", code);
     case 77: return detail("loopback_probe_unconfirmed", "connect_timed_out", code);
     case 78: return detail("loopback_probe_unconfirmed", "connect_deferred", code);
+    case 79: return detail("loopback_probe_unconfirmed", "socket_access_denied", code);
+    case 80: return detail("loopback_probe_unconfirmed", "socket_network_down", code);
+    case 81: return detail("loopback_probe_unconfirmed", "socket_protocol_unsupported", code);
+    case 82: return detail("loopback_probe_unconfirmed", "socket_resource_unavailable", code);
+    case 83: return detail("loopback_probe_unconfirmed", "socket_not_initialized", code);
+    case 84: return detail("loopback_probe_unconfirmed", "socket_operation_in_progress", code);
+    case 85: return detail("loopback_probe_unconfirmed", "socket_invalid_argument", code);
+    case 86: return detail("loopback_probe_unconfirmed", "socket_provider_unavailable", code);
     default: return detail("fixture_error", "loopback_child_exit", code);
     }
 }
@@ -134,16 +160,28 @@ static bool loopback_result_fixture(void)
     static const char *const stages[] = {
         "connect_immediate", NULL, "winsock_startup", "winsock_version", "socket_create",
         "socket_nonblocking", "connect_wait_timeout", "connect_wait_error", "connect_error_query",
-        "connect_readiness", "connect_refused", "connect_timed_out", "connect_deferred"
+        "connect_readiness", "connect_refused", "connect_timed_out", "connect_deferred",
+        "socket_access_denied", "socket_network_down", "socket_protocol_unsupported",
+        "socket_resource_unavailable", "socket_not_initialized", "socket_operation_in_progress",
+        "socket_invalid_argument", "socket_provider_unavailable"
     };
+    static const struct { int error; unsigned code; } cases[] = {
+        {10013,79},{10050,80},{10047,81},{10043,81},{10044,81},{10041,81},
+        {10024,82},{10055,82},{10093,83},{10036,84},{10022,85},
+        {10104,86},{10105,86},{10106,86},{0,70},{-1,70},{10061,70},{10060,70},{10107,70}
+    };
+    size_t i;
+    for (i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        if (socket_failure_exit(cases[i].error) != cases[i].code) return false;
+    }
     unsigned long code;
-    for (code = 0; code <= 80; ++code) {
+    for (code = 0; code <= 88; ++code) {
         struct details d = loopback_exit_details(code);
         if (code == 64 || code == 65) {
             if (d.status || strcmp(d.stage, "loopback_result") ||
                 strcmp(d.reason, code == 64 ? "loopback_permission_denied_observed" :
                                               "loopback_connection_observed")) return false;
-        } else if (code >= 66 && code <= 78 && stages[code - 66]) {
+        } else if (code >= 66 && code <= 86 && stages[code - 66]) {
             if (d.status != code || strcmp(d.reason, "loopback_probe_unconfirmed") ||
                 strcmp(d.stage, stages[code - 66])) return false;
         } else if (d.status != code || strcmp(d.reason, "fixture_error") ||
@@ -161,6 +199,14 @@ static bool loopback_result_fixture(void)
 #include <userenv.h>
 #include <objbase.h>
 #include <sddl.h>
+
+_Static_assert(WSAEACCES == 10013 && WSAENETDOWN == 10050 &&
+    WSAEAFNOSUPPORT == 10047 && WSAEPROTONOSUPPORT == 10043 &&
+    WSAESOCKTNOSUPPORT == 10044 && WSAEPROTOTYPE == 10041 &&
+    WSAEMFILE == 10024 && WSAENOBUFS == 10055 && WSANOTINITIALISED == 10093 &&
+    WSAEINPROGRESS == 10036 && WSAEINVAL == 10022 && WSAEINVALIDPROCTABLE == 10104 &&
+    WSAEINVALIDPROVIDER == 10105 && WSAEPROVIDERFAILEDINIT == 10106,
+    "Winsock error vocabulary mismatch");
 
 static bool hosted(void)
 {
@@ -274,7 +320,7 @@ static int loopback_child(unsigned port)
     if (WSAStartup(MAKEWORD(2, 2), &data) != 0) return 68;
     if (data.wVersion != MAKEWORD(2, 2)) { result = 69; goto done; }
     sock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-    if (sock == INVALID_SOCKET) { result = 70; goto done; }
+    if (sock == INVALID_SOCKET) { result = (int)socket_failure_exit(WSAGetLastError()); goto done; }
     if (ioctlsocket(sock, FIONBIO, &nonblocking) != 0) { result = 71; goto done; }
     memset(&endpoint, 0, sizeof endpoint);
     endpoint.sin_family = AF_INET;

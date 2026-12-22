@@ -1506,7 +1506,7 @@ class DocumentaryGateTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
-                         "b0cbe2b472972f64ad705cefb44119522a73afe6705c589c20a371c2ea108817")
+                         "6ec057f8794fde1f6972da14f0bfa74c1e745f1b11a4ffc987a2cd0527275f84")
         # Pure environment-contract tests on Linux and Windows, with no profile
         # reads and no real runner environment access in the artificial cases.
         fake_base = {"PATH": r"C:\fixture", "SystemRoot": r"C:\Windows",
@@ -1590,7 +1590,11 @@ class DocumentaryGateTests(unittest.TestCase):
                           "loopback_probe_unconfirmed": ("connect_immediate", "winsock_startup",
                               "winsock_version", "socket_create", "socket_nonblocking",
                               "connect_wait_timeout", "connect_wait_error", "connect_error_query",
-                              "connect_readiness", "connect_refused", "connect_timed_out", "connect_deferred")}
+                              "connect_readiness", "connect_refused", "connect_timed_out", "connect_deferred",
+                              "socket_access_denied", "socket_network_down", "socket_protocol_unsupported",
+                              "socket_resource_unavailable", "socket_not_initialized",
+                              "socket_operation_in_progress", "socket_invalid_argument",
+                              "socket_provider_unavailable")}
                 self.assertIn(data["reason"], stages)
                 self.assertIn(data["stage"], stages[data["reason"]])
                 self.assertEqual(data["status"] != 0, data["reason"].endswith("_unconfirmed"))
@@ -1599,7 +1603,11 @@ class DocumentaryGateTests(unittest.TestCase):
                         "winsock_version": 69, "socket_create": 70, "socket_nonblocking": 71,
                         "connect_wait_timeout": 72, "connect_wait_error": 73,
                         "connect_error_query": 74, "connect_readiness": 75, "connect_refused": 76,
-                        "connect_timed_out": 77, "connect_deferred": 78}
+                        "connect_timed_out": 77, "connect_deferred": 78, "socket_access_denied": 79,
+                        "socket_network_down": 80, "socket_protocol_unsupported": 81,
+                        "socket_resource_unavailable": 82, "socket_not_initialized": 83,
+                        "socket_operation_in_progress": 84, "socket_invalid_argument": 85,
+                        "socket_provider_unavailable": 86}
                     self.assertEqual(data["status"], expected_codes[data["stage"]])
                 executed = data["reason"] == "bounded_zero_capability_child_exit_observed"
                 self.assertIs(data["synthetic_suspended_zero_capability_token_observed"],
@@ -1710,6 +1718,10 @@ class DocumentaryGateTests(unittest.TestCase):
                                 self.assertFalse(accepted, "contradictory independent listener observation")
                             if probe["reason"] == "loopback_connection_observed":
                                 self.assertTrue(accepted, "child connection not independently confirmed")
+                            if probe["reason"] == "loopback_probe_unconfirmed" and (
+                                    probe["stage"].startswith("socket_") or
+                                    probe["stage"] in ("winsock_startup", "winsock_version")):
+                                self.assertFalse(accepted, "connection observed before connect stage")
                             control()
                         self.assertEqual(hashlib.sha256(binary.read_bytes()).digest(), digest)
                         atexit.register(print, "Native Windows AppContainer IPv4 loopback witness: " +
