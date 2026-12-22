@@ -525,6 +525,72 @@ class DocumentaryGateTests(unittest.TestCase):
                 stream.close()
         return reason, bytes(buffers[0]), bytes(buffers[1]), child.returncode, time.monotonic_ns() - start
 
+    def exercise_pe_dependency_contract(self):
+        import struct
+        from scripts import sentinel_reference_laser_windows_pe_dependency_contract as dep
+        root = pathlib.Path(__file__).resolve().parents[1]
+        source = root / "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py"
+        self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
+                         "1971db0396c8be89c55e5ed3fa110dde4c2023894aa091c38f90be23c3f89666")
+        # Artificial PE layout with two normal imports, named and ordinal.
+        image = bytearray(1024)
+        pe, opt, section = 64, 88, 328
+        image[:2] = b"MZ"
+        struct.pack_into("<I", image, 60, pe)
+        image[pe:pe + 4] = b"PE\0\0"
+        struct.pack_into("<HH", image, pe + 4, 0x8664, 1)
+        struct.pack_into("<HH", image, pe + 20, 240, 2)
+        struct.pack_into("<H", image, opt, 0x20B)
+        struct.pack_into("<II", image, opt + 56, 0x2000, 0x200)
+        struct.pack_into("<I", image, opt + 108, 16)
+        struct.pack_into("<II", image, opt + 120, 0x1000, 60)
+        image[section:section + 8] = b".idata\0\0"
+        struct.pack_into("<IIII", image, section + 8, 0x200, 0x1000, 0x200, 0x200)
+        struct.pack_into("<IIIII", image, 0x200, 0x1060, 0, 0, 0x1040, 0x1080)
+        struct.pack_into("<IIIII", image, 0x214, 0x10C0, 0, 0, 0x1050, 0x10E0)
+        image[0x240:0x24D] = b"KERNEL32.dll\0"
+        image[0x250:0x25C] = b"fixture.dll\0"
+        for p in (0x260, 0x280):
+            struct.pack_into("<QQ", image, p, 0x10A0, 0)
+        image[0x2A2:0x2AE] = b"FixtureName\0"
+        for p in (0x2C0, 0x2E0):
+            struct.pack_into("<QQ", image, p, (1 << 63) | 7, 0)
+        self.assertEqual(len(image), 1024)
+
+        def check(data, reason, imports=()):
+            result = dep.inspect_fixture(data)
+            self.assertEqual(result["decision"], "HOLD")
+            self.assertEqual(result["reason"], reason)
+            self.assertEqual(result["ordinary_imports"], imports)
+            self.assertEqual(result["ordinary_import_count"], sum(n for _, n in imports))
+            for k in ("actual_dependency_provenance_verified", "actual_runtime_provenance_verified",
+                      "actual_network_isolation_verified", "hard_os_deadline_verified", "native_binding_authorized",
+                      "census_authorized", "listing_authorized", "download_authorized"):
+                self.assertIs(result[k], False)
+            return result
+        result = check(bytes(image), "ordinary_imports_observed", (("fixture.dll", 1), ("kernel32.dll", 1)))
+        self.assertEqual(result["binary_sha256"], hashlib.sha256(image).hexdigest())
+        for offset, fmt, value in (
+                (60, "I", 0xFFFFFFFF), (pe + 4, "H", 0x14C), (pe + 6, "H", 97),
+                (opt, "H", 0x10B), (opt + 108, "I", 15), (opt + 120, "I", 0xFFFFFFF0),
+                (opt + 124, "I", 40), (opt + 112 + 11 * 8, "I", 0x1000),
+                (opt + 112 + 13 * 8, "I", 0x1000), (opt + 112 + 14 * 8, "I", 0x1000),
+                (section + 20, "I", 0x100), (section + 16, "I", 0x1000),
+                (0x204, "I", 1), (0x220, "I", 0x1040), (0x228, "I", 1),
+                (0x260, "Q", 0xFFFFFFFF), (0x280, "Q", 0x10B0),
+                (0x2C0, "Q", (1 << 63) | (1 << 16)), (0x2E0, "Q", (1 << 63) | (1 << 16))):
+            with self.subTest(pe_offset=offset):
+                mutated = bytearray(image)
+                struct.pack_into("<" + fmt, mutated, offset, value)
+                check(bytes(mutated), "unsupported_pe_layout")
+        mutated = bytearray(image)
+        mutated[0x240:0x24D] = b"a/invalid.dll"
+        check(bytes(mutated), "unsupported_pe_layout")
+        check(bytes(image[:700]), "unsupported_pe_layout")
+        check(bytes(image[:255]), "image_size_rejected")
+        check(b"x" * (dep.MAX_BYTES + 1), "image_size_rejected")
+        check(bytearray(image), "image_size_rejected")
+
     def exercise_native_file_contract(self):
         import atexit
         import json
@@ -532,6 +598,8 @@ class DocumentaryGateTests(unittest.TestCase):
         import re
         import struct
         import tempfile
+        self.exercise_pe_dependency_contract()
+        from scripts import sentinel_reference_laser_windows_pe_dependency_contract as dependency
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_file_contract.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
@@ -852,7 +920,19 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertLessEqual(guarded_binary.stat().st_size, 4 * 1024 * 1024)
                 with guarded_binary.open("rb") as stream:
                     self.assertTrue(pe_x64_executable(stream.read(4096)))
-                guarded_digest = hashlib.sha256(guarded_binary.read_bytes()).hexdigest()
+                # Census the fixed transient executable before invoking it.
+                with guarded_binary.open("rb") as stream:
+                    guarded_image = stream.read(dependency.MAX_BYTES + 1)
+                imports = dependency.inspect_fixture(guarded_image)
+                self.assertEqual(imports["decision"], "HOLD")
+                self.assertEqual(imports["reason"], "ordinary_imports_observed")
+                self.assertFalse(imports["actual_dependency_provenance_verified"])
+                self.assertFalse(imports["actual_runtime_provenance_verified"])
+                self.assertFalse(imports["native_binding_authorized"])
+                self.assertIn("kernel32.dll", dict(imports["ordinary_imports"]))
+                guarded_digest = hashlib.sha256(guarded_image).hexdigest()
+                self.assertEqual(imports["binary_sha256"], guarded_digest)
+                import_summary = ",".join(f"{name}:{count}" for name, count in imports["ordinary_imports"])
             guarded_cwd = pathlib.Path(directory) / "guarded-fixture"
             guarded_cwd.mkdir()
             guarded_file = guarded_cwd / "native-reader-fixture.bin"
@@ -961,6 +1041,7 @@ class DocumentaryGateTests(unittest.TestCase):
             report_bytes = json.dumps(report, separators=(",", ":"), ensure_ascii=True).encode("ascii")
             oracle = HandoffTest()
             receipts = []
+            variant_imports = []
             for variant, prefix, digest in (
                 (1, b"", "e02a8396e4053adfc8e8b7651f673f411696e65113f808bb24cce07a66d85fdc"),
                 (2, bytes((239, 187, 191)), "1f417cea554762ecda4917c1381fb6dc94bc853b87e64f3f6e8ee34fb4c085c6"),
@@ -978,6 +1059,18 @@ class DocumentaryGateTests(unittest.TestCase):
                      str(guarded_source), "-o", str(fixture_binary)],
                     cwd=directory, env=env, capture_output=True, timeout=30)
                 self.assertEqual(built.returncode, 0, built.stderr)
+                if windows:
+                    with fixture_binary.open("rb") as stream:
+                        variant_image = stream.read(dependency.MAX_BYTES + 1)
+                    variant_census = dependency.inspect_fixture(variant_image)
+                    self.assertEqual(variant_census["decision"], "HOLD")
+                    self.assertEqual(variant_census["reason"], "ordinary_imports_observed")
+                    self.assertFalse(variant_census["actual_dependency_provenance_verified"])
+                    self.assertFalse(variant_census["actual_runtime_provenance_verified"])
+                    self.assertFalse(variant_census["native_binding_authorized"])
+                    self.assertIn("kernel32.dll", dict(variant_census["ordinary_imports"]))
+                    summary = ",".join(f"{name}:{count}" for name, count in variant_census["ordinary_imports"])
+                    variant_imports.append((variant, variant_census["binary_sha256"], summary))
                 variant_cwd = pathlib.Path(directory) / f"inventory-fixture-{variant}"
                 variant_cwd.mkdir()
                 owned_report = variant_cwd / "native-reader-fixture.bin"
@@ -992,6 +1085,8 @@ class DocumentaryGateTests(unittest.TestCase):
                     with fixture_binary.open("rb") as stream:
                         self.assertTrue(pe_x64_executable(stream.read(4096)))
                 binary_pin = hashlib.sha256(fixture_binary.read_bytes()).hexdigest()
+                if windows:
+                    self.assertEqual(variant_census["binary_sha256"], binary_pin)
                 binary_size = fixture_binary.stat().st_size
                 capture, native_out, native_err, native_exit, native_elapsed = self.capture_native_fixture(
                     [str(fixture_binary), "--composition-fixture"], variant_cwd,
@@ -1075,11 +1170,19 @@ class DocumentaryGateTests(unittest.TestCase):
             if windows:
                 self.assertEqual(len(receipts), 2)
                 self.assertEqual(receipts[0], receipts[1])
+                self.assertEqual([row[0] for row in variant_imports], [1, 2])
             else:
                 self.assertEqual(receipts, [])
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
+            atexit.register(print, "Native Windows static dependency census: ordinary_imports=" + import_summary +
+                            " fixture_sha256=" + guarded_digest +
+                            " dependency_provenance=held runtime_provenance=held isolation=held")
+            for variant, digest, summary in variant_imports:
+                atexit.register(print, f"Native Windows static dependency census: inventory_variant={variant} "
+                                "ordinary_imports=" + summary + " fixture_sha256=" + digest +
+                                " dependency_provenance=held runtime_provenance=held isolation=held")
             atexit.register(print, "Native inventory JSON seam: two_4096_byte_reports=true "
                             "plain_bom_receipt_parity=true strict_scanner_refusal=true "
                             "independent_digest_and_boden_oracle=true bounded_native_evidence=true "

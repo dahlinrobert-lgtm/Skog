@@ -30,3 +30,4 @@ sentinel_reference_laser_windows_reader_job_composition.c text eol=lf
 sentinel_reference_laser_windows_path_fixture.c text eol=lf
 sentinel_reference_laser_windows_guarded_reader_job_composition.c text eol=lf
 sentinel_reference_laser_windows_evidence_contract.py text eol=lf
+sentinel_reference_laser_windows_pe_dependency_contract.py text eol=lf
