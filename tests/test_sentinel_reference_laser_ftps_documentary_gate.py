@@ -2243,6 +2243,120 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_raster_qa_contract"}', b""))
 
+    def exercise_laser_scan_date_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_scan_date_contract as scan
+        script = pathlib.Path(scan.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "a27763823caddfad25caa0d80b92ab829f02d79f40867ffa6e119e26b14a92ab")
+        header = {"synthetic_only": True, "product": "fixture_laser_skog",
+                  "format": "fixture_normalized_g3_cog_header", "epsg": 3006,
+                  "pixel_type": "signed_int16_le", "unit": "dm", "band_count": 1,
+                  "mask_semantics": "fixture_0_invalid_1_valid", "width": 4, "height": 2,
+                  "transform": [100, 1, 0, 200, 0, -1], "bounds": [100, 198, 104, 200]}
+        data = bytes.fromhex("000001000400050000010080ff7f7b00")
+        mask = bytes([1, 1, 1, 1, 1, 0, 1, 0])
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        def raster_receipt(h, d, m):
+            return {"synthetic_only": True, "header_sha256": digest(h),
+                    "samples_sha256": hashlib.sha256(d).hexdigest(),
+                    "mask_sha256": hashlib.sha256(m).hexdigest()}
+        r = raster_receipt(header, data, mask)
+        rows = [{"cell": "fixture_index_a", "scan_days": ["2025-06-03", "2025-06-07"]},
+                {"cell": "fixture_index_b", "scan_days": ["2026-06-01"]}]
+        associations = [None, None, None,
+                        {"cell": "fixture_index_a", "acquisition_day": "2025-06-03"},
+                        {"cell": "fixture_index_a", "acquisition_day": "2025-06-07"},
+                        None, {"cell": "fixture_index_b", "acquisition_day": "2026-06-01"}, None]
+        def receipt(raster_r, index, links):
+            return {"synthetic_only": True, "raster_receipt_sha256": digest(raster_r),
+                    "index_rows_sha256": digest(index), "associations_sha256": digest(links)}
+        proof = receipt(r, rows, associations)
+        expected = {"decision": "HOLD", "network_requests": 0}
+        expected.update(dict.fromkeys((
+            "actual_scan_dates_verified", "actual_pixel_date_link_verified",
+            "actual_index_geometry_verified", "actual_delivery_extent_verified",
+            "actual_temporal_alignment_verified", "actual_independent_validation_verified",
+            "actual_provider_rights_verified", "owner_approval_verified", "listing_authorized",
+            "download_authorized", "storage_write_authorized"), False))
+        census = {"total_pixels": 8, "linked_pixels": 3, "excluded_pixels": 5,
+                  "linked_index_cells": 2, "distinct_linked_days": 3,
+                  "linked_pixels_in_multi_date_cells": 2}
+        def check(reason, *, h=header, d=data, m=mask, rr=r, index=rows,
+                  links=associations, rec=proof, result=None):
+            self.assertEqual(scan.rehearse_scan_dates(h, d, m, rr, index, links, rec),
+                             dict(expected, reason=reason, synthetic_date_census=result,
+                                  synthetic_scan_date_consistent=result is not None))
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            check("synthetic_scan_date_complete", result=census)
+            check("fixture_raster_qa_required", d=data[:-1])
+            zero = bytes(16)
+            check("fixture_no_usable_height", d=zero, rr=raster_receipt(header, zero, mask))
+            for invalid in (None, {}, [], rows * 3):
+                check("fixture_index_rows_rejected", index=invalid)
+            for invalid in (dict(rows[0], cell="real"), dict(rows[0], cell=True),
+                            dict(rows[0], path="fixture"), None):
+                check("fixture_index_identity_rejected", index=[invalid, rows[1]])
+            check("fixture_index_identity_rejected", index=[rows[0], rows[0]])
+            for invalid in ([], None, ["2025-06-03"] * 9, ["2025-06-03"] * 2,
+                            ["2025-06-07", "2025-06-03"], ["2025-02-29"],
+                            ["2026-12-23"], ["2024-12-31"], ["2025-6-03"],
+                            ["20250603"], ["2025-06-03T00:00:00"], [True], ["２０２５-06-03"]):
+                check("fixture_index_days_rejected", index=[dict(rows[0], scan_days=invalid), rows[1]])
+            for invalid in (None, tuple(associations), associations[:-1], associations + [None]):
+                check("fixture_association_count_rejected", links=invalid)
+            for position in (0, 1, 2, 5, 7):
+                links = copy.deepcopy(associations)
+                links[position] = associations[3]
+                check("fixture_excluded_pixel_association_rejected", links=links)
+            for position in (3, 4, 6):
+                links = copy.deepcopy(associations)
+                links[position] = None
+                check("fixture_pixel_date_link_missing", links=links)
+                links[position] = dict(associations[position], acquisition_day=None)
+                check("fixture_pixel_date_link_missing" if position == 6 else
+                      "fixture_ambiguous_pixel_date", links=links)
+            for invalid in ("2025-06-04", "2026-06-01", "2025-02-29", True, "2025-06-03T00:00:00"):
+                links = copy.deepcopy(associations)
+                links[3]["acquisition_day"] = invalid
+                check("fixture_pixel_day_conflict", links=links)
+            for invalid in (dict(associations[3], cell="fixture_index_d"),
+                            dict(associations[3], cell=True),
+                            dict(associations[3], publication_date="2025-06-03")):
+                links = copy.deepcopy(associations)
+                links[3] = invalid
+                check("fixture_pixel_cell_rejected", links=links)
+            extra = rows + [{"cell": "fixture_index_c", "scan_days": ["2025-01-01"]}]
+            check("fixture_index_or_denominator_mismatch", index=extra, rec=receipt(r, extra, associations))
+            # Each independent witness must match exactly, even if changed inputs are internally valid.
+            shifted = dict(header, transform=[101, 1, 0, 200, 0, -1], bounds=[101, 198, 105, 200])
+            check("fixture_scan_date_receipt_rejected", h=shifted, rr=raster_receipt(shifted, data, mask))
+            updated = [dict(rows[0], scan_days=["2025-06-03", "2025-06-07", "2025-06-09"]), rows[1]]
+            check("fixture_scan_date_receipt_rejected", index=updated)
+            links = copy.deepcopy(associations)
+            links[3]["acquisition_day"] = "2025-06-07"
+            check("fixture_scan_date_receipt_rejected", links=links)
+            check("synthetic_scan_date_complete", links=links, rec=receipt(r, rows, links),
+                  result=dict(census, distinct_linked_days=2))
+            for key in proof:
+                check("fixture_scan_date_receipt_rejected", rec=dict(proof, **{key: "wrong"}))
+                missing = dict(proof)
+                del missing[key]
+                check("fixture_scan_date_receipt_rejected", rec=missing)
+            check("fixture_scan_date_receipt_rejected", rec=dict(proof, owner_approved=True))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=10)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_scan_date_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -2251,6 +2365,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_catalog_review_contract()
         self.exercise_source_scope_contract()
         self.exercise_raster_qa_contract()
+        self.exercise_laser_scan_date_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
