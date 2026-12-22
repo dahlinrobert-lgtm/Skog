@@ -1801,9 +1801,72 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertEqual((run.returncode, run.stdout.strip(), run.stderr),
                          (2, b'{"decision":"HOLD","reason":"inert_disposable_review_contract"}', b""))
 
+    def exercise_windows_chain_policy_contract(self):
+        from scripts import sentinel_reference_laser_windows_chain_policy_contract as chain
+        script = pathlib.Path(__file__).resolve().parents[1] / "scripts/sentinel_reference_laser_windows_chain_policy_contract.py"
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "afe64f574705b49ffbbd367f78867a62de66c5cb9b2c161ff5a6173c1b8a726b")
+        plan, leaf, observation = dict(chain.PLAN), chain.LEAF, dict(chain.OBSERVATION)
+        def check(p, data, o, reason, consistent=False):
+            result = chain.rehearse_chain_policy(p, data, o)
+            self.assertEqual(result["reason"], reason)
+            self.assertEqual(result["decision"], "HOLD")
+            self.assertIs(result["synthetic_chain_policy_consistent"], consistent)
+            self.assertEqual(set(result), {"decision", "reason", "synthetic_chain_policy_consistent",
+                "actual_chain_verified", "actual_revocation_verified", "actual_hostname_verified",
+                "actual_trust_store_verified", "actual_network_isolation_verified",
+                "certificate_check_authorized", "connection_authorized", "listing_authorized",
+                "download_authorized"})
+            for key in set(result) - {"decision", "reason", "synthetic_chain_policy_consistent"}:
+                self.assertIs(result[key], False)
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "subprocess.Popen", "builtins.open", "ctypes.WinDLL")
+                      if target != "ctypes.WinDLL" or sys.platform == "win32"]
+            check(plan, leaf, observation, "synthetic_chain_policy_complete", True)
+            self.assertEqual(chain.CHAIN_FLAGS, 0xC0000104)
+            for flag in (chain.CACHE_ONLY_URL, chain.DISABLE_AUTH_ROOT_AUTO_UPDATE,
+                         chain.REVOCATION_CHAIN_EXCLUDE_ROOT, chain.REVOCATION_CACHE_ONLY):
+                check({**plan, "chain_flags": chain.CHAIN_FLAGS ^ flag}, leaf, observation,
+                      "fixture_chain_plan_rejected")
+            for key, value in (("hostname", "wrong.example.invalid"), ("policy_flags", 1),
+                               ("ssl_ignore_flags", 1), ("common_name_fallback", True),
+                               ("custom_trust", True), ("expected_usage", "client_auth")):
+                check({**plan, key: value}, leaf, observation, "fixture_chain_plan_rejected")
+            for data in (b"", bytearray(leaf), b"other"):
+                check(plan, data, observation, "fixture_leaf_rejected")
+            for key in observation:
+                changed = dict(observation)
+                del changed[key]
+                check(plan, leaf, changed, "fixture_observation_shape_rejected")
+            check(plan, leaf, {**observation, "extra_authority": True}, "fixture_observation_shape_rejected")
+            for key in ("chain_error_status", "leaf_error_status", "intermediate_error_status",
+                        "root_error_status"):
+                for value in (False, -1, 1, 4, 0x40, 0x01000000, 0x04000000, 0x80000000):
+                    check(plan, leaf, {**observation, key: value}, "fixture_chain_status_rejected")
+            for key in ("leaf_cached_revocation", "intermediate_cached_revocation"):
+                for value in ("unknown", "stale", "revoked", "offline", None, True):
+                    check(plan, leaf, {**observation, key: value}, "fixture_cached_revocation_unconfirmed")
+            check(plan, leaf, {**observation, "chain_returned": False}, "fixture_chain_call_rejected")
+            check(plan, leaf, {**observation, "ssl_policy_checked": False}, "fixture_ssl_policy_call_rejected")
+            for value in (False, 1, 0x800B010F):
+                check(plan, leaf, {**observation, "ssl_policy_error": value}, "fixture_ssl_policy_status_rejected")
+            for key, value in (("san_dns_name_matched", ""), ("common_name_used", True),
+                               ("explicit_distrust_checked", False), ("server_auth_usage_checked", False),
+                               ("peer_leaf_binding_equal", False), ("cleanup_observed", False),
+                               ("network_requests", 1), ("store_modified", True),
+                               ("leaf_sha256", "0" * 64)):
+                check(plan, leaf, {**observation, key: value}, "fixture_chain_binding_rejected")
+            for guard in guards:
+                guard.assert_not_called()
+        run = subprocess.run([sys.executable, "-I", "-S", str(script), "--owner"], capture_output=True, timeout=5)
+        self.assertEqual((run.returncode, run.stdout.strip(), run.stderr),
+                         (2, b'{"decision":"HOLD","reason":"inert_windows_chain_policy_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
+        self.exercise_windows_chain_policy_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
