@@ -590,6 +590,7 @@ class DocumentaryGateTests(unittest.TestCase):
         check(bytes(image[:255]), "image_size_rejected")
         check(b"x" * (dep.MAX_BYTES + 1), "image_size_rejected")
         check(bytearray(image), "image_size_rejected")
+        return bytes(image)
 
     def exercise_native_file_contract(self):
         import atexit
@@ -598,8 +599,9 @@ class DocumentaryGateTests(unittest.TestCase):
         import re
         import struct
         import tempfile
-        self.exercise_pe_dependency_contract()
+        artificial_pe = self.exercise_pe_dependency_contract()
         from scripts import sentinel_reference_laser_windows_pe_dependency_contract as dependency
+        from scripts import sentinel_reference_laser_windows_build_origin_contract as origin
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_file_contract.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
@@ -623,6 +625,45 @@ class DocumentaryGateTests(unittest.TestCase):
         evidence_source = root / "scripts/sentinel_reference_laser_windows_evidence_contract.py"
         self.assertEqual(hashlib.sha256(evidence_source.read_bytes()).hexdigest(),
                          "aeef55b842211779284f50ca1a2267b5a9e246658595112111055b92d7b5bdb8")
+        origin_source = root / "scripts/sentinel_reference_laser_windows_build_origin_contract.py"
+        self.assertEqual(hashlib.sha256(origin_source.read_bytes()).hexdigest(),
+                         "7f01dbe294bf24a3f896e314545bc69813fc5b250acf6381841a3617d1372680")
+        artificial_witness = {"platform": "win32", "recipe": origin.WINDOWS_FLAGS,
+                              "source_before": dict(origin.SOURCE_PINS), "source_after": dict(origin.SOURCE_PINS),
+                              "compiler_before": origin.REFERENCE_COMPILER, "compiler_after": origin.REFERENCE_COMPILER,
+                              "target": origin.REFERENCE_TARGET, "version": origin.REFERENCE_VERSION,
+                              "distinct_output_slots": True}
+
+        def check_origin(first, second, witness, reason):
+            result = origin.compare_build_pair(first, second, witness)
+            self.assertEqual(result["decision"], "HOLD")
+            self.assertEqual(result["reason"], reason)
+            self.assertIs(result["same_toolchain_repeat_match"], reason == "same_toolchain_repeat_observed")
+            for key in ("actual_build_provenance_verified", "actual_dependency_provenance_verified",
+                        "actual_runtime_provenance_verified", "actual_network_isolation_verified",
+                        "hard_os_deadline_verified", "native_binding_authorized", "census_authorized",
+                        "listing_authorized", "download_authorized"):
+                self.assertIs(result[key], False)
+            return result
+        artificial_result = check_origin(artificial_pe, artificial_pe, artificial_witness, "same_toolchain_repeat_observed")
+        self.assertIs(artificial_result["historical_compiler_match"], True)
+        self.assertIs(artificial_result["historical_import_match"], False)
+        drift = {**artificial_witness, "compiler_before": "0" * 64, "compiler_after": "0" * 64}
+        self.assertIs(check_origin(artificial_pe, artificial_pe, drift, "same_toolchain_repeat_observed")
+                      ["historical_compiler_match"], False)
+        stamped = bytearray(artificial_pe)
+        struct.pack_into("<I", stamped, 72, 1)
+        check_origin(bytes(stamped), bytes(stamped), artificial_witness, "timestamp_not_zero")
+        check_origin(b"not-pe", b"not-pe", artificial_witness, "pe_binding_rejected")
+        check_origin(artificial_pe, artificial_pe + b"x", artificial_witness, "repeat_bytes_differ")
+        check_origin(artificial_pe, b"", artificial_witness, "binary_size_rejected")
+        for key, value, reason in (
+                ("source_after", {**origin.SOURCE_PINS, "job_fixture": "0" * 64}, "source_recipe_rejected"),
+                ("recipe", origin.WINDOWS_FLAGS[:-1], "source_recipe_rejected"),
+                ("distinct_output_slots", False, "source_recipe_rejected"),
+                ("compiler_after", "0" * 64, "compiler_observation_rejected"),
+                ("platform", "owner", "witness_rejected")):
+            check_origin(artificial_pe, artificial_pe, {**artificial_witness, key: value}, reason)
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -909,6 +950,54 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(path_binary.read_bytes()).hexdigest(), path_digest)
             else:
                 self.assertEqual(list(path_cwd.iterdir()), [])
+            # Separate, never-executed repeat-build outputs. Same reviewed local
+            # compiler, two fresh directories; not independent builders.
+            origin_paths = {"guarded_reader_job_composition": guarded_source, "path_fixture": path_source,
+                            "reader_fixture": reader_source, "job_fixture": job_source}
+            def source_observation():
+                return {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in origin_paths.items()}
+            def compiler_observation():
+                with compiler.open("rb") as stream:
+                    data = stream.read(32 * 1024 * 1024 + 1)
+                self.assertTrue(0 < len(data) <= 32 * 1024 * 1024)
+                return hashlib.sha256(data).hexdigest()
+            source_before = source_observation()
+            compiler_before = compiler_observation()
+            if windows:
+                self.assertEqual(compiler_before, compiler_digest)
+                repeat_target = target.stdout.strip().decode("ascii")
+                repeat_version = version.stdout.strip().decode("ascii")
+            else:
+                repeat_target = subprocess.run([str(compiler), "-dumpmachine"], env=env, capture_output=True,
+                                                check=True, timeout=5).stdout.strip().decode("ascii")
+                repeat_version = subprocess.run([str(compiler), "-dumpfullversion"], env=env, capture_output=True,
+                                                 check=True, timeout=5).stdout.strip().decode("ascii")
+            recipe = origin.WINDOWS_FLAGS if windows else origin.COMMON_FLAGS
+            repeat_outputs = []
+            for slot in ("repeat-a", "repeat-b"):
+                build_dir = pathlib.Path(directory) / slot
+                build_dir.mkdir()
+                output_name = "repeat.exe" if windows else "repeat"
+                rebuilt = subprocess.run([str(compiler), *recipe, str(guarded_source), "-o", output_name],
+                                         cwd=build_dir, env=env, capture_output=True, timeout=30)
+                self.assertEqual(rebuilt.returncode, 0, rebuilt.stderr)
+                self.assertEqual(rebuilt.stderr, b"")
+                self.assertEqual([x.name for x in build_dir.iterdir()], [output_name])
+                with (build_dir / output_name).open("rb") as stream:
+                    repeat_outputs.append(stream.read(origin.MAX_BYTES + 1))
+            repeat_witness = {"platform": sys.platform, "recipe": recipe, "source_before": source_before,
+                              "source_after": source_observation(), "compiler_before": compiler_before,
+                              "compiler_after": compiler_observation(), "target": repeat_target, "version": repeat_version,
+                              "distinct_output_slots": True}
+            repeat_result = check_origin(*repeat_outputs, repeat_witness, "same_toolchain_repeat_observed")
+            self.assertEqual(repeat_result["binary_sha256"], hashlib.sha256(repeat_outputs[0]).hexdigest())
+            if windows:
+                self.assertIs(type(repeat_result["historical_compiler_match"]), bool)
+                self.assertIs(type(repeat_result["historical_import_match"]), bool)
+            else:
+                self.assertIsNone(repeat_result["historical_compiler_match"])
+                self.assertIsNone(repeat_result["historical_import_match"])
+            check_origin(repeat_outputs[0], repeat_outputs[1] + b"x", repeat_witness, "repeat_bytes_differ")
             guarded_binary = pathlib.Path(directory) / ("native-guarded.exe" if windows else "native-guarded")
             compiled = subprocess.run(
                 [str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
@@ -1176,6 +1265,11 @@ class DocumentaryGateTests(unittest.TestCase):
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
+            atexit.register(print, "Native Windows repeat-build witness: same_toolchain_bytes_equal=true "
+                            "timestamp_zero=true compiler_reference_match=" + str(repeat_result["historical_compiler_match"]).lower() +
+                            " import_reference_match=" + str(repeat_result["historical_import_match"]).lower() +
+                            " repeat_sha256=" + repeat_result["binary_sha256"] +
+                            " actual_provenance=held isolation=held")
             atexit.register(print, "Native Windows static dependency census: ordinary_imports=" + import_summary +
                             " fixture_sha256=" + guarded_digest +
                             " dependency_provenance=held runtime_provenance=held isolation=held")
