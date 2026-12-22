@@ -482,16 +482,16 @@ class DocumentaryGateTests(unittest.TestCase):
                          "85b3babed7e28fb2caa53a50cc24618c7f3477e315967ef5736183d833af586d")
         reader_source = root / "scripts/sentinel_reference_laser_windows_reader_fixture.c"
         self.assertEqual(hashlib.sha256(reader_source.read_bytes()).hexdigest(),
-                         "ffd19bbc87701bd41fec25e2e50b1ec35128f9bd0415de7b9fba4c2d726e2c45")
+                         "5e76e563728a22aef250d1b402e7c240467edd9415d4b34b95edfa477cb7eb7a")
         job_source = root / "scripts/sentinel_reference_laser_windows_job_fixture.c"
         self.assertEqual(hashlib.sha256(job_source.read_bytes()).hexdigest(),
-                         "278b32ff5e855020e30fef7846294268e01dcb03b9d27d8c0e7eecee801a0f83")
+                         "b7c729eccbdf627c73d1a7c6295202e35906fbad14bfc44cbd95964a10daa7e8")
         composition_source = root / "scripts/sentinel_reference_laser_windows_reader_job_composition.c"
         self.assertEqual(hashlib.sha256(composition_source.read_bytes()).hexdigest(),
-                         "775fbf8b9a5192d97456ea8d0f59dcdbe4919cf0848f4a3c8ea5295a4d6669b5")
+                         "016e8e725187bbdbf627521c3f01a01ece7ee7a6e11f73e1e20268f993c96894")
         path_source = root / "scripts/sentinel_reference_laser_windows_path_fixture.c"
         self.assertEqual(hashlib.sha256(path_source.read_bytes()).hexdigest(),
-                         "58e8dfd466389dbf4ccbee02c6aea2f2fbdab59c97dbb1e71e6742e186bb0488")
+                         "ed0c6a82e6687cd06830ad33e28d424528b7cb96e76e7a8133d71ff8abeaeda2")
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -718,6 +718,13 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertEqual(composed_file.read_bytes(), expected)
                 self.assertEqual(hashlib.sha256(composition_binary.read_bytes()).hexdigest(), composition_digest)
                 self.assertEqual(list(composition_cwd.iterdir()), [composed_file])
+                self.assertEqual(composed_file.stat().st_nlink, 1)
+                # The fixed owned alias and short fixture were removed inside the
+                # Job before success; the external parent checks exact bytes.
+                check_job(["--composition-fixture"], 2, "composition_windows_failed",
+                          True, executable=composition_binary, cwd=composition_cwd)
+                self.assertEqual(list(composition_cwd.iterdir()), [composed_file])
+                self.assertEqual(composed_file.read_bytes(), expected)
             else:
                 self.assertFalse(composed_file.exists())
                 self.assertEqual(list(composition_cwd.iterdir()), [])
@@ -791,7 +798,7 @@ class DocumentaryGateTests(unittest.TestCase):
             atexit.register(print, "Native Windows job fixture: ready_success=true ready_nonzero=true "
                             "ready_stall_killed=true confirmed_empty_jobs=true handles_closed=true "
                             "fixture_sha256=" + job_digest + " hard_os_deadline=held provenance=held")
-            atexit.register(print, "Native Windows reader/job composition: read_job_exit_zero=true "
+            atexit.register(print, "Native Windows path/reader/job composition: ancestor_handles_held=true metadata_before_content=true hardlink_rejected=true short_size_rejected=true read_job_exit_zero=true "
                             "second_job_refused=true fixed_fixture_bytes=4096 jobs_empty=true "
                             "handles_closed=true cleanup=true fixture_sha256=" + composition_digest +
                             " hard_os_deadline=held provenance=held")
