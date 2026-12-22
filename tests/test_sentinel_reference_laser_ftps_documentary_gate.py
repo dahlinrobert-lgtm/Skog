@@ -1417,6 +1417,61 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertIs(bootstrap["bootstrap_authorized"], False)
         self.assertIs(bootstrap["synthetic_windows_bootstrap_consistent"], False)
 
+    def exercise_linux_namespace_fixture(self):
+        import atexit
+        from scripts import sentinel_reference_laser_linux_namespace_fixture as ns
+        path = pathlib.Path(ns.__file__)
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                         "c609e1f3e77dff03912d2ed39e0aeff48ad5aa23354df4e3408067647ccceb19")
+        def check(receipt, reason, observed):
+            self.assertEqual(receipt["decision"], "HOLD")
+            self.assertEqual(receipt["reason"], reason)
+            self.assertIs(receipt["synthetic_linux_namespace_observed"], observed)
+            self.assertIs(receipt["synthetic_two_process_deadline_cleanup_observed"], observed)
+            for key in ("actual_network_isolation_verified", "hard_os_deadline_verified",
+                        "actual_runtime_provenance_verified", "native_binding_authorized",
+                        "census_authorized", "listing_authorized", "download_authorized"):
+                self.assertIs(receipt[key], False)
+        # Exact denial, unknown ordinary launcher refusal and actual errors
+        # are distinct. A refusal must never dispatch the real fixture.
+        with patch.object(ns.sys, "platform", "win32"), patch.object(ns.subprocess, "Popen") as launch:
+            check(ns.rehearse(), "namespace_facility_unavailable", False)
+            launch.assert_not_called()
+        if sys.platform == "linux" and hasattr(ns.os, "pidfd_open"):
+            for code, stdout, stderr, reason in (
+                    (1, b"", b"unshare: unshare failed: Operation not permitted\n", "namespace_facility_denied"),
+                    (1, b"", b"unshare: write failed /proc/self/uid_map: Operation not permitted\n",
+                     "namespace_facility_probe_unconfirmed"),
+                    (1, b"", b"unknown launcher diagnostic\n", "namespace_facility_probe_unconfirmed"),
+                    (1, b"", b"", "namespace_facility_probe_unconfirmed"),
+                    (1, b"unexpected", b"failure", None),
+                    (1, b"", b"x" * 4097, None),
+                    (2, b"", b"failure", None),
+                    (-9, b"", b"", None),
+                    (0, b"", b"unexpected output", None)):
+                with self.subTest(namespace_probe_code=code, reason=reason), \
+                        patch.object(ns.pathlib.Path, "is_file", return_value=True), \
+                        patch.object(ns.subprocess, "run", return_value=subprocess.CompletedProcess(
+                            [], code, stdout, stderr)) as probe, \
+                        patch.object(ns.subprocess, "Popen") as launch:
+                    if reason is None:
+                        with self.assertRaises(AssertionError):
+                            ns.rehearse()
+                    else:
+                        check(ns.rehearse(), reason, False)
+                    probe.assert_called_once()
+                    launch.assert_not_called()
+        if sys.platform == "linux":
+            # Real fixed fixture with no socket, provider, or owner operations.
+            receipt = ns.rehearse()
+            observed = receipt["reason"] == "namespace_deadline_cleanup_observed"
+            self.assertIn(receipt["reason"], ("namespace_deadline_cleanup_observed",
+                                               "namespace_facility_denied", "namespace_facility_unavailable",
+                                               "namespace_facility_probe_unconfirmed"))
+            check(receipt, receipt["reason"], observed)
+            atexit.register(print, "Linux synthetic namespace witness: " + receipt["reason"] +
+                            " actual_windows_isolation=held hard_os_deadline=held")
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_windows_bootstrap()
@@ -1426,6 +1481,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_windows_owner_preflight()
         self.exercise_windows_owner_preflight_supervisor()
         self.exercise_native_file_contract()
+        self.exercise_linux_namespace_fixture()
         self.exercise_windows_wire_external_deadline()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):
