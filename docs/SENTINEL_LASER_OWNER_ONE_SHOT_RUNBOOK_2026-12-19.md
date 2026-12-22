@@ -2074,3 +2074,8 @@ Preflight from `d515cc4b737d71bf176edb9bb3984107ff5cfc91`: 24 observed open PRs,
 Local verification: C17 warnings-as-errors and UBSan portable path/guarded composition passed; documentary 17/17 (1.222 s), broad FTPS 293/293 (48.376 s), test SHA-256 ee66117e45012a05cbd770f5e2280a4efbff69d6a2c6d0e570f6616f5c150c66. No local Windows compilation/runtime; hosted pending.
 
 Verified #2093 merge; refreshed main `3f59619c9222d1d3e523ec73fb0380b6c629d2a8` on 2026-12-22: 23 observed open PRs, 9 historical handover-only overlaps, no current target-file overlap or missing observed lists (authoritative census may be partial). Existing candidate inputs and runbook unchanged; exact prior local work retained. Preserve current central handover. No auto-merge.
+
+
+### Shared guarded inventory metadata-before-content candidate (2026-12-22)
+
+Work-ID `PROPERTY-INVENTORY-GUARDED-READ-PREFLIGHT`. Following merged #2102 ([successful PR synthetic contract run](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51099168477)), extend that single guarded fixture rather than merging the older parallel candidate. [Readiness and verification details](WINDOWS_OWNER_EXECUTION_READINESS.md#shared-guarded-inventory-metadata-before-content-candidate-2026-12-22). Metadata-only preflight before content request, both hardlink names and actual one-byte refusal, retained handle/identity rechecks, positive 4096-byte synthetic read and collision refusal; portable contract/UBSan PASS, inventory 30 PASS / five Windows-only SKIP, hosted Windows CI pending. No owner entry point, private report, provider, OneDrive, Azure, policy, workflow or schedule change. JSON seam next after hosted review; all owner, transport, P0a/P0b and rotation gates remain HOLD.
