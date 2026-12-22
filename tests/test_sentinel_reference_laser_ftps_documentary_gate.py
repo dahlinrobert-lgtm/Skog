@@ -1472,6 +1472,63 @@ class DocumentaryGateTests(unittest.TestCase):
             atexit.register(print, "Linux synthetic namespace witness: " + receipt["reason"] +
                             " actual_windows_isolation=held hard_os_deadline=held")
 
+    def exercise_windows_appcontainer_fixture(self):
+        import atexit
+        import json
+        import os
+        import tempfile
+        root = pathlib.Path(__file__).resolve().parents[1]
+        source = root / "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c"
+        self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
+                         "3c3ea8951f7a431707e76fb627012ba1bd3e83cd98b0d187713fa7b99b02d199")
+        windows = sys.platform == "win32"
+        if not windows and sys.platform != "linux":
+            return
+        if windows and (os.environ.get("GITHUB_ACTIONS"), os.environ.get("RUNNER_OS"),
+                        os.environ.get("RUNNER_ENVIRONMENT")) != ("true", "Windows", "github-hosted"):
+            return  # never dispatch on an owner or unconfirmed runner
+        compiler = pathlib.Path(r"C:\mingw64\bin\gcc.exe" if windows else "/usr/bin/gcc")
+        self.assertTrue(compiler.is_file())
+        with tempfile.TemporaryDirectory() as directory:
+            binary = pathlib.Path(directory) / ("appcontainer-fixture.exe" if windows else "appcontainer-fixture")
+            env = {"PATH": "/usr/bin:/bin", "LC_ALL": "C"}
+            libs = []
+            if windows:
+                system = pathlib.Path(os.environ["SystemRoot"])
+                env = {"PATH": str(compiler.parent) + ";" + str(system / "System32"),
+                       "SystemRoot": str(system), "WINDIR": str(system),
+                       "TEMP": directory, "TMP": directory, "LC_ALL": "C"}
+                libs = ["-static", "-luserenv", "-ladvapi32", "-lole32"]
+            built = subprocess.run([str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
+                                    "-pedantic", "-O2", str(source), "-o", str(binary), *libs],
+                                   cwd=directory, env=env, capture_output=True, timeout=30)
+            self.assertEqual(built.returncode, 0, built.stderr)
+            self.assertLessEqual(binary.stat().st_size, 4 * 1024 * 1024)
+            def receipt(args, child_env, expected_code):
+                status, out, err, code, _ = self.capture_native_fixture(
+                    [str(binary), *args], directory, child_env, timeout=30)
+                self.assertEqual((status, err, code), ("complete", b"", expected_code), out)
+                data = json.loads(out)
+                self.assertEqual(data["decision"], "HOLD")
+                self.assertIs(data["synthetic_suspended_zero_capability_token_observed"],
+                              data["reason"] == "suspended_zero_capability_token_observed")
+                for key in ("child_resumed", "actual_network_isolation_verified", "hard_os_deadline_verified",
+                            "native_binding_authorized", "census_authorized", "listing_authorized",
+                            "download_authorized"):
+                    self.assertIs(data[key], False)
+                return data
+            self.assertEqual(receipt(["--plan"], env, 0)["reason"], "plan_only")
+            for args in ([], ["--owner"], ["--fixture"], ["--fixture", "unexpected"]):
+                self.assertEqual(receipt(args, env, 2)["reason"], "owner_held")
+            if windows:
+                hosted_env = {**env, **{k: os.environ[k] for k in
+                              ("GITHUB_ACTIONS", "RUNNER_OS", "RUNNER_ENVIRONMENT")}}
+                result = receipt(["--fixture"], hosted_env, 0)
+                self.assertIn(result["reason"], ("suspended_zero_capability_token_observed",
+                    "profile_unconfirmed", "attribute_unconfirmed", "launch_unconfirmed", "job_unconfirmed"))
+                atexit.register(print, "Native Windows AppContainer suspended witness: " + result["reason"] +
+                                " child_resumed=false actual_isolation=held hard_os_deadline=held")
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_windows_bootstrap()
@@ -1482,6 +1539,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_windows_owner_preflight_supervisor()
         self.exercise_native_file_contract()
         self.exercise_linux_namespace_fixture()
+        self.exercise_windows_appcontainer_fixture()
         self.exercise_windows_wire_external_deadline()
         for version in ("TLSv1.2", "TLSv1.3"):
             with self.subTest(version=version):
