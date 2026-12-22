@@ -1863,10 +1863,94 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertEqual((run.returncode, run.stdout.strip(), run.stderr),
                          (2, b'{"decision":"HOLD","reason":"inert_windows_chain_policy_contract"}', b""))
 
+    def exercise_archive_target_contract(self):
+        from scripts import sentinel_reference_laser_archive_target_contract as archive
+        script = pathlib.Path(__file__).resolve().parents[1] / "scripts/sentinel_reference_laser_archive_target_contract.py"
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "f8d1fbb25746c6a80a5eb1df64a84528fc02bf423853bbdb991eff6b998fc34f")
+        plan, manifest, sizes = dict(archive.PLAN), archive.MANIFEST, [9, 11]
+        local = {"free_bytes": 61, "reserve_bytes": 1, "transfer_budget_bytes": 20}
+        def target(kind):
+            base = {"kind": kind, "fixture_target": archive.TARGETS[kind], "private": True,
+                    "separate_scope": True, "synthetic_only": True}
+            if kind == "onedrive":
+                base.update(exact_quota_free_bytes=21, cloud_reserve_bytes=1)
+            elif kind == "azure_blob":
+                base.update(allocation_ceiling_bytes=21, cloud_reserve_bytes=1,
+                            estimated_all_in_minor=10, spend_ceiling_minor=10,
+                            currency="SEK", cost_scope_complete=True)
+            return base
+        def check(p, m, f, l, t, reason, cloud=None):
+            result = archive.rehearse_target(p, m, f, l, t)
+            self.assertEqual(result["reason"], reason)
+            self.assertEqual(result["decision"], "HOLD")
+            self.assertEqual(set(result), {"decision", "reason", "synthetic_envelope",
+                "actual_target_capacity_verified", "actual_quota_verified", "actual_cost_verified",
+                "actual_permissions_verified", "actual_archive_verified", "provider_access_authorized",
+                "cloud_write_authorized", "download_authorized", "upload_authorized",
+                "overwrite_authorized", "hydration_authorized"})
+            for key in set(result) - {"decision", "reason", "synthetic_envelope"}:
+                self.assertIs(result[key], False)
+            if cloud is None:
+                self.assertIsNone(result["synthetic_envelope"])
+            else:
+                self.assertEqual(result["synthetic_envelope"], {"target_kind": t["kind"],
+                    "sample_files": len(f), "source_bytes": sum(f),
+                    "local_copy_bytes": 3 * sum(f), "cloud_bytes": cloud})
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(t, side_effect=AssertionError("offline only")))
+                      for t in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                "subprocess.Popen", "builtins.open")]
+            for kind in ("onedrive", "azure_blob", "local_only"):
+                t = target(kind)
+                check(plan, manifest, sizes, local, t,
+                      "synthetic_local_hold_envelope" if kind == "local_only" else "synthetic_private_archive_envelope",
+                      0 if kind == "local_only" else 20)
+                for key in t:
+                    changed = dict(t)
+                    del changed[key]
+                    if key == "kind" or key in ("fixture_target", "private", "separate_scope", "synthetic_only") or kind != "local_only":
+                        check(plan, manifest, sizes, local, changed, "fixture_target_rejected")
+                check(plan, manifest, sizes, local, {**t, "private": False}, "fixture_target_rejected")
+                check(plan, manifest, sizes, local, {**t, "extra_authority": True}, "fixture_target_rejected")
+                check(plan, manifest, sizes, {**local, "free_bytes": 60}, t, "fixture_local_capacity_rejected")
+                check(plan, manifest, sizes, {**local, "transfer_budget_bytes": 19}, t, "fixture_local_capacity_rejected")
+            for key in ("fallback", "create_only", "independent_readback_required", "preserve_prior_generations"):
+                check({**plan, key: not plan[key]}, manifest, sizes, local, target("onedrive"),
+                      "fixture_manifest_or_plan_rejected")
+            check(plan, b"wrong", sizes, local, target("onedrive"), "fixture_manifest_or_plan_rejected")
+            check(plan, manifest, [8, 12], local, target("onedrive"), "fixture_manifest_or_plan_rejected")
+            for invalid in ([], [True], [0], [1 << 41], [1] * 33):
+                check(plan, manifest, invalid, local, target("onedrive"), "fixture_file_sizes_rejected")
+            check(plan, manifest, sizes, local, {**target("onedrive"), "exact_quota_free_bytes": 20},
+                  "fixture_cloud_capacity_rejected")
+            check(plan, manifest, sizes, local, {**target("azure_blob"), "allocation_ceiling_bytes": 20},
+                  "fixture_cloud_capacity_rejected")
+            for key, value in (("cost_scope_complete", False), ("spend_ceiling_minor", 9),
+                               ("estimated_all_in_minor", True), ("currency", "USD")):
+                check(plan, manifest, sizes, local, {**target("azure_blob"), key: value},
+                      "fixture_azure_cost_rejected")
+            cap = archive.ONEDRIVE_FILE_CEILING
+            for file_bytes in (cap, cap + 1):
+                large = {"free_bytes": 3 * file_bytes + 1, "reserve_bytes": 1,
+                         "transfer_budget_bytes": file_bytes}
+                import json
+                raw = json.dumps({"scope": "fixture-small-sample", "generation": "fixture-private-generation",
+                                  "declared_sizes": [file_bytes]}, sort_keys=True, separators=(",", ":")).encode("ascii")
+                check({**plan, "manifest_sha256": hashlib.sha256(raw).hexdigest()}, raw, [file_bytes], large,
+                      {**target("onedrive"), "exact_quota_free_bytes": file_bytes + 1},
+                      "synthetic_private_archive_envelope" if file_bytes == cap else "fixture_onedrive_file_ceiling",
+                      file_bytes if file_bytes == cap else None)
+            for guard in guards:
+                guard.assert_not_called()
+        run = subprocess.run([sys.executable, "-I", "-S", str(script), "--owner"], capture_output=True, timeout=5)
+        self.assertEqual((run.returncode, run.stdout.strip(), run.stderr),
+                         (2, b'{"decision":"HOLD","reason":"inert_archive_target_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
         self.exercise_windows_chain_policy_contract()
+        self.exercise_archive_target_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
