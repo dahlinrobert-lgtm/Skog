@@ -161,8 +161,12 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             match_commands = handoff_commands[:4] + [handoff_commands[4].replace(
                 " tests.test_property_snapshot_handoff ",
                 " tests.test_property_snapshot_handoff tests.test_property_snapshot_match ")]
-            self.assertEqual(c.profile(ROOT), (c.ROUTE_BODEN_P0A_SHA256, (10, 1, 1118), match_commands))
-            linked_raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+            self.assertEqual(c.profile(ROOT), (c.ROUTE_BODEN_P0A_ZIP_SHA256, (10, 1, 1123), match_commands))
+            p0a_raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+                b'# Boden P0a ZIP metadata fixture: 82 modules, 1123 main tests (+5).\n', b'')
+            dest.write_bytes(p0a_raw)
+            self.assertEqual(c.profile(root), (c.ROUTE_BODEN_P0A_SHA256, (10, 1, 1118), match_commands))
+            linked_raw = p0a_raw.replace(
                 b'# Boden P0a capacity envelope: 82 modules, 1118 main tests (+7).\n', b'')
             dest.write_bytes(linked_raw)
             self.assertEqual(c.profile(root), (c.ROUTE_LINKED_HISTORY_SHA256, (10, 1, 1111), match_commands))
