@@ -23,13 +23,52 @@
 #undef windows_fixture
 #undef metadata_fixture
 
+enum selection { DENY_INVALID, DENY_ID, DENY_LINK, DENY_SIZE, ALLOW_READ };
+
+/* Pure decision from two agreeing metadata selectors. No byte authority is
+ * derived from an exit code, the selected name or the expected test case. */
+static enum selection select_metadata(const struct metadata *created,
+                                      const struct metadata *m,
+                                      const struct identity *p)
+{
+    struct metadata single = *m;
+    struct identity single_path = *p;
+    if (m->volume != p->volume || memcmp(m->index, p->id, 16u) != 0 ||
+        m->attributes != p->attrs || m->links != p->links) return DENY_INVALID;
+    single.links = 1u; single.size = FIXTURE_BYTES;
+    single_path.links = 1u;
+    if (!eligible(&single) || !acceptable(&single_path, false)) return DENY_INVALID;
+    if (!same_identity(created, m)) return DENY_ID;
+    if (m->links != 1u) return DENY_LINK;
+    if (m->size != FIXTURE_BYTES) return DENY_SIZE;
+    return stable(created, m) ? ALLOW_READ : DENY_INVALID;
+}
+
 static bool reader_metadata_fixture(void)
 {
-    return path_metadata_fixture() && base_reader_metadata_fixture();
+    const struct metadata good = {FIXTURE_BYTES, 0x80u, 1u, 7u, {9u}, 11u};
+    const struct identity path = {7u, {9u}, 0x80u, 1u, 0u};
+    struct metadata m = good;
+    struct identity p = path;
+    if (!path_metadata_fixture() || !base_reader_metadata_fixture() ||
+        select_metadata(&good, &m, &p) != ALLOW_READ) return false;
+    m.index[15] ^= 1u; p.id[15] ^= 1u;
+    if (select_metadata(&good, &m, &p) != DENY_ID) return false;
+    m = good; p = path; m.links = 2u; p.links = 2u;
+    if (select_metadata(&good, &m, &p) != DENY_LINK) return false;
+    m = good; p = path; m.size = 1u;
+    if (select_metadata(&good, &m, &p) != DENY_SIZE) return false;
+    m.size = FIXTURE_BYTES + 1u;
+    if (select_metadata(&good, &m, &p) != DENY_SIZE) return false;
+    m = good; p = path; p.tag = 1u;
+    if (select_metadata(&good, &m, &p) != DENY_INVALID) return false;
+    p = path; p.id[15] ^= 1u;
+    if (select_metadata(&good, &m, &p) != DENY_INVALID) return false;
+    p = path; m.write_time++;
+    return select_metadata(&good, &m, &p) == DENY_INVALID;
 }
 
 #ifdef _WIN32
-enum read_case { GOOD_READ, WRONG_ID, HARDLINK };
 /* Both independently rehearsed selectors observe the very same open handle. */
 static bool both_metadata(HANDLE h, const struct ancestor_guard *g,
                           struct metadata *m, struct identity *p)
@@ -39,48 +78,86 @@ static bool both_metadata(HANDLE h, const struct ancestor_guard *g,
            memcmp(m->index, p->id, 16u) == 0 && m->attributes == p->attrs && m->links == p->links;
 }
 
-/* Only a good, single-link, matching handle may reach ReadFile. Both negative
- * cases require observed reasons, not merely a generic nonzero return. */
-static bool guarded_read(const struct ancestor_guard *g, const struct metadata *created,
-                         const unsigned char *expected, enum read_case scenario)
+static HANDLE metadata_only(const wchar_t *name)
 {
-    struct metadata before, after, single;
-    struct identity p, q, single_path;
+    return CreateFileW(name, FILE_READ_ATTRIBUTES, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                       FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_OPEN_NO_RECALL, NULL);
+}
+
+/* Retain the attribute-only handle while requesting content access, and
+ * independently validate both handles again before and after the read.
+ * Only internally selected owned fixture names are passed here. */
+static bool guarded_read(const struct ancestor_guard *g, const wchar_t *name,
+                         const struct metadata *created, const unsigned char *expected,
+                         enum selection expected_decision)
+{
+    struct metadata selected, before, after, final_meta;
+    struct identity p, q, after_path, final_path;
     unsigned char received[FIXTURE_BYTES];
     DWORD got = 0;
-    bool ok = false;
-    HANDLE h;
+    bool ok = false, content_requested = false, read_attempted = false;
+    enum selection decision = DENY_INVALID;
+    HANDLE h = INVALID_HANDLE_VALUE, attributes;
     if (!guard_valid(g)) return false;
-    h = CreateFileW(fixture_name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+    attributes = metadata_only(name);
+    if (attributes == INVALID_HANDLE_VALUE) return false;
+    if (!both_metadata(attributes, g, &selected, &p)) goto cleanup;
+    decision = select_metadata(created, &selected, &p);
+    if (decision != ALLOW_READ) {
+        ok = decision == expected_decision &&
+             ((decision == DENY_ID && eligible(&selected) && acceptable(&p, false)) ||
+              (decision == DENY_LINK && selected.links == 2u &&
+               selected.size == FIXTURE_BYTES && created->size == FIXTURE_BYTES) ||
+              (decision == DENY_SIZE && selected.links == 1u &&
+               selected.size == 1u && created->size == 1u));
+        goto cleanup;
+    }
+    /* No negative test may request content merely because its expected result
+     * is wrong. The decision, not the scenario, controls the gate. */
+    if (expected_decision != ALLOW_READ || !guard_valid(g)) goto cleanup;
+    content_requested = true;
+    h = CreateFileW(name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                     FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_OPEN_NO_RECALL, NULL);
-    if (h == INVALID_HANDLE_VALUE) return false;
-    if (!both_metadata(h, g, &before, &p)) goto cleanup;
-    if (scenario == HARDLINK) {
-        single = before; single.links = 1u;
-        single_path = p; single_path.links = 1u;
-        ok = before.links == 2u && p.links == 2u && same_identity(created, &before) &&
-             !eligible(&before) && !acceptable(&p, false) && eligible(&single) &&
-             acceptable(&single_path, false);
-        goto cleanup;
-    }
-    if (!eligible(&before) || !acceptable(&p, false)) goto cleanup;
-    if (scenario == WRONG_ID) {
-        ok = !same_identity(created, &before);
-        goto cleanup;
-    }
-    if (scenario != GOOD_READ || !same_identity(created, &before) || !guard_valid(g)) goto cleanup;
+    if (h == INVALID_HANDLE_VALUE || !both_metadata(h, g, &before, &q) ||
+        select_metadata(&selected, &before, &q) != ALLOW_READ ||
+        !same(&p, &q)) goto cleanup;
+    read_attempted = true;
     ok = ReadFile(h, received, FIXTURE_BYTES, &got, NULL) && got == FIXTURE_BYTES &&
-         memcmp(received, expected, FIXTURE_BYTES) == 0 && both_metadata(h, g, &after, &q) &&
-         stable(&before, &after) && acceptable(&q, false) && same(&p, &q);
+         memcmp(received, expected, FIXTURE_BYTES) == 0 &&
+         both_metadata(h, g, &after, &after_path) &&
+         select_metadata(&before, &after, &after_path) == ALLOW_READ &&
+         same(&q, &after_path) && both_metadata(attributes, g, &final_meta, &final_path) &&
+         select_metadata(&selected, &final_meta, &final_path) == ALLOW_READ &&
+         same(&p, &final_path);
 cleanup:
+    if (h != INVALID_HANDLE_VALUE && !CloseHandle(h)) ok = false;
+    if (!CloseHandle(attributes)) ok = false;
+    return ok && guard_valid(g) &&
+           (expected_decision == ALLOW_READ ? content_requested && read_attempted :
+                                              !content_requested && !read_attempted);
+}
+
+/* Refresh post-close timestamps without replacing the original creation ID. */
+static bool refresh_created(const struct ancestor_guard *g, const wchar_t *name,
+                            struct metadata *created)
+{
+    struct metadata current;
+    struct identity p;
+    HANDLE h = metadata_only(name);
+    bool ok;
+    if (h == INVALID_HANDLE_VALUE) return false;
+    ok = both_metadata(h, g, &current, &p) && same_identity(created, &current) &&
+         eligible(&current) && acceptable(&p, false);
     if (!CloseHandle(h)) ok = false;
-    return ok && guard_valid(g);
+    if (ok) *created = current;
+    return ok;
 }
 
 static bool guarded_content(const struct ancestor_guard *g)
 {
     static const wchar_t alias[] = L"native-reader-alias.bin";
-    struct metadata created, wrong;
+    static const wchar_t short_name[] = L"native-reader-short.bin";
+    struct metadata created, wrong, short_meta;
     struct identity p;
     unsigned char expected[FIXTURE_BYTES];
     DWORD written = 0;
@@ -88,7 +165,7 @@ static bool guarded_content(const struct ancestor_guard *g)
     bool ok;
     HANDLE h;
     if (!guard_valid(g)) return false;
-    for (i = 0; i < sizeof expected; ++i) expected[i] = (unsigned char)(i ^ 0x5au);
+    for (i = 0u; i < sizeof expected; ++i) expected[i] = (unsigned char)(i ^ 0x5au);
     h = CreateFileW(fixture_name, GENERIC_WRITE | FILE_READ_ATTRIBUTES, 0, NULL, CREATE_NEW,
                     FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_OPEN_NO_RECALL, NULL);
     if (h == INVALID_HANDLE_VALUE) return false;
@@ -97,14 +174,24 @@ static bool guarded_content(const struct ancestor_guard *g)
          FlushFileBuffers(h) && both_metadata(h, g, &created, &p) && eligible(&created) &&
          acceptable(&p, false);
     if (!CloseHandle(h)) ok = false;
-    if (!ok) return false;
+    if (!ok || !refresh_created(g, fixture_name, &created)) return false;
     wrong = created; wrong.index[15] ^= 1u;
-    if (!guarded_read(g, &wrong, expected, WRONG_ID) || !guard_valid(g)) return false;
+    if (!guarded_read(g, fixture_name, &wrong, expected, DENY_ID)) return false;
     if (!CreateHardLinkW(alias, fixture_name, NULL)) return false;
-    ok = guarded_read(g, &created, expected, HARDLINK);
-    /* Remove only our successfully created synthetic alias. */
+    ok = guarded_read(g, fixture_name, &created, expected, DENY_LINK) &&
+         guarded_read(g, alias, &created, expected, DENY_LINK);
     if (!DeleteFileW(alias)) ok = false;
-    return ok && guarded_read(g, &created, expected, GOOD_READ);
+    if (!ok || !refresh_created(g, fixture_name, &created)) return false;
+    h = CreateFileW(short_name, GENERIC_WRITE | FILE_READ_ATTRIBUTES, 0, NULL, CREATE_NEW,
+                    FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_OPEN_NO_RECALL, NULL);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    ok = WriteFile(h, expected, 1u, &written, NULL) && written == 1u &&
+         FlushFileBuffers(h) && both_metadata(h, g, &short_meta, &p) &&
+         short_meta.size == 1u && acceptable(&p, false);
+    if (!CloseHandle(h)) ok = false;
+    if (ok) ok = guarded_read(g, short_name, &short_meta, expected, DENY_SIZE);
+    if (!DeleteFileW(short_name)) ok = false;
+    return ok && guarded_read(g, fixture_name, &created, expected, ALLOW_READ);
 }
 
 static bool reader_windows_fixture(void)
