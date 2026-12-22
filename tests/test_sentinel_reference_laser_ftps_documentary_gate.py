@@ -27,6 +27,32 @@ def _stall_fixed_windows_wire_fixture(marker):
         gate.rehearse_windows_census_wire(dict(gate.FIXTURE_WINDOWS_CENSUS_PLAN))
 
 
+def _hosted_appcontainer_parent_env(base, runner):
+    """Fixed one-variable extension of the existing hosted-only parent allowlist.
+
+    The native child still receives its explicit empty Unicode block. Do not
+    inspect profile files or forward arbitrary runner environment variables.
+    """
+    gate_values = {"GITHUB_ACTIONS": "true", "RUNNER_OS": "Windows",
+                   "RUNNER_ENVIRONMENT": "github-hosted"}
+    if any(runner.get(key) != value for key, value in gate_values.items()):
+        return None
+    if set(base) != {"PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "LC_ALL"}:
+        return None
+    value = runner.get("LOCALAPPDATA")
+    if type(value) is not str or not 4 <= len(value) <= 512:
+        return None
+    # Reject UNC/device, relative, expanded, malformed or ambiguous path forms.
+    if (value[0] not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" or
+            value[1:3] != ":\\" or
+            any(ord(c) < 32 or ord(c) == 127 or c in '/<>:"|?*%=' for c in value[3:])):
+        return None
+    parts = value[3:].split("\\")
+    if any(not part or part in (".", "..") or part[-1] in ". " for part in parts):
+        return None
+    return {**base, **gate_values, "LOCALAPPDATA": value}
+
+
 class DocumentaryGateTests(unittest.TestCase):
     def setUp(self):
         self.evidence = (
@@ -1481,6 +1507,34 @@ class DocumentaryGateTests(unittest.TestCase):
         source = root / "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
                          "ee19c1d858317fb8ba13e0764e73ae5af8eaaa093cf9c0407531f6a8201e623d")
+        # Pure environment-contract tests on Linux and Windows, with no profile
+        # reads and no real runner environment access in the artificial cases.
+        fake_base = {"PATH": r"C:\fixture", "SystemRoot": r"C:\Windows",
+                     "WINDIR": r"C:\Windows", "TEMP": r"C:\fixture",
+                     "TMP": r"C:\fixture", "LC_ALL": "C"}
+        fake_runner = {"GITHUB_ACTIONS": "true", "RUNNER_OS": "Windows",
+                       "RUNNER_ENVIRONMENT": "github-hosted",
+                       "LOCALAPPDATA": r"C:\Users\Fixture\AppData\Local",
+                       "GITHUB_TOKEN": "synthetic_do_not_forward",
+                       "USERPROFILE": r"C:\Users\Fixture", "APPDATA": r"C:\fixture",
+                       "PATH": r"C:\untrusted", "TEMP": r"C:\untrusted"}
+        before = dict(fake_base)
+        self.assertEqual(_hosted_appcontainer_parent_env(fake_base, fake_runner),
+                         {**fake_base, "GITHUB_ACTIONS": "true", "RUNNER_OS": "Windows",
+                          "RUNNER_ENVIRONMENT": "github-hosted",
+                          "LOCALAPPDATA": fake_runner["LOCALAPPDATA"]})
+        self.assertEqual(fake_base, before)
+        for value in (None, "", "relative", r"C:relative", r"\\host\share",
+                      r"\\?\C:\fixture", r"C:\fixture\..\Local",
+                      r"C:\fixture\.\Local", "C:/fixture", r"C:\fixture" + chr(92),
+                      r"C:\%USERPROFILE%", "C:\\bad\x00name", "C:\\bad\nname",
+                      "C:\\" + "x" * 510, r"C:\fixture.\Local"):
+            with self.subTest(localappdata_rejection=repr(value)[:48]):
+                self.assertIsNone(_hosted_appcontainer_parent_env(
+                    fake_base, {**fake_runner, "LOCALAPPDATA": value}))
+        for key in ("GITHUB_ACTIONS", "RUNNER_OS", "RUNNER_ENVIRONMENT"):
+            self.assertIsNone(_hosted_appcontainer_parent_env(fake_base, {**fake_runner, key: "unknown"}))
+        self.assertIsNone(_hosted_appcontainer_parent_env({**fake_base, "SECRET": "synthetic"}, fake_runner))
         windows = sys.platform == "win32"
         if not windows and sys.platform != "linux":
             return
@@ -1536,8 +1590,16 @@ class DocumentaryGateTests(unittest.TestCase):
             for args in ([], ["--owner"], ["--fixture"], ["--fixture", "unexpected"]):
                 self.assertEqual(receipt(args, env, 2)["reason"], "owner_held")
             if windows:
-                hosted_env = {**env, **{k: os.environ[k] for k in
-                              ("GITHUB_ACTIONS", "RUNNER_OS", "RUNNER_ENVIRONMENT")}}
+                hosted_env = _hosted_appcontainer_parent_env(env, os.environ)
+                if hosted_env is None:
+                    atexit.register(print, "Native Windows AppContainer parent environment: "
+                                    "localappdata_unconfirmed fixture_dispatched=false actual_isolation=held")
+                    return
+                self.assertEqual(set(hosted_env) - set(env),
+                                 {"GITHUB_ACTIONS", "RUNNER_OS", "RUNNER_ENVIRONMENT", "LOCALAPPDATA"})
+                self.assertTrue(all(hosted_env[k] == v for k, v in env.items()))
+                atexit.register(print, "Native Windows AppContainer parent environment: "
+                                "localappdata_only_extension=true child_environment=empty")
                 result = receipt(["--fixture"], hosted_env, 0)
                 self.assertIn(result["reason"], ("suspended_zero_capability_token_observed",
                     "profile_unconfirmed", "attribute_unconfirmed", "launch_unconfirmed", "job_unconfirmed",
