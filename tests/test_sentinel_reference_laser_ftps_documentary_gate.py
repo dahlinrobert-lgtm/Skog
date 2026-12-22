@@ -550,11 +550,11 @@ class DocumentaryGateTests(unittest.TestCase):
                          "514887165775766035a3ab5410688aeae6196ba92194bc0e583ae93df3c1098c")
         guarded_source = root / "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c"
         self.assertEqual(hashlib.sha256(guarded_source.read_bytes()).hexdigest(),
-                         "a21c91fc3da4635516281b0d4481c32b7a82646cacc45836a8f3f5698f6bfd91")
+                         "86c69314afc934a3734ba538124bc6df741d6284821afb43c00ba4659aad4e0b")
         from scripts import sentinel_reference_laser_windows_evidence_contract as evidence
         evidence_source = root / "scripts/sentinel_reference_laser_windows_evidence_contract.py"
         self.assertEqual(hashlib.sha256(evidence_source.read_bytes()).hexdigest(),
-                         "13a4b410c69a0aaa151b1bac4632fdac75dbbc7728769b51fc5084db01f38e09")
+                         "aeef55b842211779284f50ca1a2267b5a9e246658595112111055b92d7b5bdb8")
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -945,9 +945,145 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertEqual((len(out), len(err)), (limit_out, limit_err))
                 self.assertIsNotNone(code)
             self.assertEqual(len(list(guarded_cwd.iterdir())), observed["fixture_count"])
+            # Independently construct a mixed (observed, missing, uncovered)
+            # raw scanner report, not a pre-projected status or native receipt.
+            import base64
+            from test_inventory_status_handoff import HandoffTest, NOW
+            from scripts.inventory_status_handoff import consume_status
+            report = dict(schema_version="2.1", scan_mode="read-only",
+                          generated_at_utc="2026-12-21T07:00:00.1234567Z",
+                          inventory_status="complete", discovery_complete=True,
+                          hash_enabled=False, error_count=0, root_count=3, file_count=1,
+                          roots=[dict(root_id=letter * 64, status="complete", error_count=0,
+                                      file_count=count) for letter, count in (("d", 0), ("a", 1), ("b", 0))],
+                          files=[dict(root_id="a" * 64, relative_path=r"synthetic-fixture\item-0.zip",
+                                      size_bytes=10)])
+            report_bytes = json.dumps(report, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+            oracle = HandoffTest()
+            receipts = []
+            for variant, prefix, digest in (
+                (1, b"", "e02a8396e4053adfc8e8b7651f673f411696e65113f808bb24cce07a66d85fdc"),
+                (2, bytes((239, 187, 191)), "1f417cea554762ecda4917c1381fb6dc94bc853b87e64f3f6e8ee34fb4c085c6"),
+            ):
+                expected_report = (prefix + report_bytes).ljust(4096, b" ")
+                self.assertEqual(len(expected_report), 4096)
+                self.assertEqual(hashlib.sha256(expected_report).hexdigest(), digest)
+                # Same source, same guarded reader and Job, fixed build-time
+                # fixture selection. No report path or argument is added.
+                fixture_binary = pathlib.Path(directory) / (
+                    f"native-inventory-{variant}.exe" if windows else f"native-inventory-{variant}")
+                built = subprocess.run(
+                    [str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror", "-pedantic", "-O2",
+                     *flags, f"-DSKOGSSIKT_INVENTORY_JSON_FIXTURE={variant}",
+                     str(guarded_source), "-o", str(fixture_binary)],
+                    cwd=directory, env=env, capture_output=True, timeout=30)
+                self.assertEqual(built.returncode, 0, built.stderr)
+                variant_cwd = pathlib.Path(directory) / f"inventory-fixture-{variant}"
+                variant_cwd.mkdir()
+                owned_report = variant_cwd / "native-reader-fixture.bin"
+                for arguments, code, reason in ((["--plan"], 0, "job_plan_only"),
+                    (["--owner"], 2, "job_owner_held"),
+                    (["--composition-fixture", "external-report"], 2, "job_owner_held")):
+                    check_job(arguments, code, reason, executable=fixture_binary, cwd=variant_cwd)
+                    self.assertEqual(list(variant_cwd.iterdir()), [])
+                self.assertEqual(built.stderr, b"")
+                self.assertLessEqual(fixture_binary.stat().st_size, evidence.MAX_BINARY_BYTES)
+                if windows:
+                    with fixture_binary.open("rb") as stream:
+                        self.assertTrue(pe_x64_executable(stream.read(4096)))
+                binary_pin = hashlib.sha256(fixture_binary.read_bytes()).hexdigest()
+                binary_size = fixture_binary.stat().st_size
+                capture, native_out, native_err, native_exit, native_elapsed = self.capture_native_fixture(
+                    [str(fixture_binary), "--composition-fixture"], variant_cwd,
+                    env if windows else {"LC_ALL": "C"})
+                self.assertEqual(capture, "complete")
+                witness = {"platform": sys.platform, "capture_complete": True,
+                           "direct_exit_code": native_exit, "elapsed_ns": native_elapsed,
+                           "stdout_bytes": len(native_out), "stderr_bytes": len(native_err),
+                           "source_sha256": observed_sources, "binary_before_sha256": binary_pin,
+                           "binary_after_sha256": hashlib.sha256(fixture_binary.read_bytes()).hexdigest(),
+                           "binary_bytes": binary_size, "fixture_count": len(list(variant_cwd.iterdir())),
+                           "fixture_bytes": 0, "fixture_links": 0, "fixture_sha256": None}
+                kind = "inventory_utf8" if variant == 1 else "inventory_bom"
+                if windows:
+                    self.assertEqual(list(variant_cwd.iterdir()), [owned_report])
+                    self.assertEqual(owned_report.stat().st_nlink, 1)
+                    self.assertEqual(owned_report.stat().st_size, 4096)
+                    # Native ReadFile has checked the exact fixed bytes. The
+                    # independent parent witnesses the same owned fixture after
+                    # Job cleanup; no raw buffer or arbitrary input is exported.
+                    with owned_report.open("rb") as stream:
+                        actual = stream.read(4097)
+                    self.assertEqual(actual, expected_report)
+                    self.assertEqual(hashlib.sha256(actual).hexdigest(), digest)
+                    witness.update(fixture_bytes=len(actual), fixture_links=owned_report.stat().st_nlink,
+                                   fixture_sha256=hashlib.sha256(actual).hexdigest())
+                else:
+                    self.assertEqual(list(variant_cwd.iterdir()), [])
+                bound = evidence.verify_guarded_fixture(native_out, native_err, witness, fixture_kind=kind)
+                self.assertEqual(bound["decision"], "HOLD")
+                self.assertEqual(bound["reason"], "synthetic_observation_consistent")
+                self.assertIs(bound["synthetic_receipt_consistent"], True)
+                for key in ("actual_runtime_provenance_verified", "actual_network_isolation_verified",
+                            "physical_residency_verified", "hard_os_deadline_verified", "native_binding_authorized",
+                            "census_authorized", "listing_authorized", "download_authorized"):
+                    self.assertIs(bound[key], False)
+                for bad_kind in ("external-report", None):
+                    denied = evidence.verify_guarded_fixture(native_out, native_err, witness, fixture_kind=bad_kind)
+                    self.assertEqual(denied["reason"], "fixture_binding_rejected")
+                    self.assertIs(denied["synthetic_receipt_consistent"], False)
+                if not windows:
+                    continue
+                for other in ("pattern", "inventory_bom" if variant == 1 else "inventory_utf8"):
+                    denied = evidence.verify_guarded_fixture(native_out, native_err, witness, fixture_kind=other)
+                    self.assertEqual(denied["reason"], "fixture_binding_rejected")
+                    self.assertIs(denied["synthetic_receipt_consistent"], False)
+                check_job(["--composition-fixture"], 2, "composition_windows_failed",
+                          True, executable=fixture_binary, cwd=variant_cwd)
+                self.assertEqual(list(variant_cwd.iterdir()), [owned_report])
+                self.assertEqual(owned_report.stat().st_nlink, 1)
+                with owned_report.open("rb") as stream:
+                    self.assertEqual(stream.read(4097), actual)
+                self.assertEqual(hashlib.sha256(fixture_binary.read_bytes()).hexdigest(), binary_pin)
+                shell = system / "System32/WindowsPowerShell/v1.0/powershell.exe"
+                script = root / "scripts/test_inventory_owner_status_fixture.ps1"
+                replay = subprocess.run([str(shell), "-NoLogo", "-NoProfile", "-NonInteractive",
+                                         "-File", str(script), "-EmitNativeSyntheticReceipt"],
+                                        input=base64.b64encode(actual), capture_output=True,
+                                        timeout=45, check=True)
+                self.assertEqual(replay.stderr, b"")
+                self.assertLessEqual(len(replay.stdout), 12288)
+                receipt = json.loads(replay.stdout)
+                self.assertEqual(set(receipt), {"decision", "byte_count", "sha256", "base64"})
+                self.assertEqual(receipt["decision"], "candidate")
+                raw = base64.b64decode(receipt["base64"], validate=True)
+                self.assertTrue(0 < len(raw) <= 8192)
+                self.assertEqual(receipt["byte_count"], len(raw))
+                self.assertEqual(receipt["sha256"], hashlib.sha256(raw).hexdigest())
+                self.assertEqual(receipt["base64"], base64.b64encode(raw).decode("ascii"))
+                for marker in (b"synthetic-fixture", b".zip", b"root_id", b"relative_path"):
+                    self.assertNotIn(marker, raw)
+                expected_status = oracle.matrix_document((2, 1, 0))
+                self.assertEqual(json.loads(raw), expected_status)
+                self.assertEqual(consume_status(raw, NOW)["datasets"], expected_status["datasets"])
+                oracle.assert_boden_triage_matrix(raw, (2, 1, 0))
+                oracle.hold(consume_status(raw, "2026-12-22T19:00:00.1234568Z"),
+                            "handoff_stale_report")
+                receipts.append(receipt)
+                owned_report.unlink()
+                self.assertEqual(list(variant_cwd.iterdir()), [])
+            if windows:
+                self.assertEqual(len(receipts), 2)
+                self.assertEqual(receipts[0], receipts[1])
+            else:
+                self.assertEqual(receipts, [])
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
+            atexit.register(print, "Native inventory JSON seam: two_4096_byte_reports=true "
+                            "plain_bom_receipt_parity=true strict_scanner_refusal=true "
+                            "independent_digest_and_boden_oracle=true bounded_native_evidence=true "
+                            "cleanup=true owner_binding=held")
             atexit.register(print, "Native Windows independent parent receipt: strict_binding=true "
                             "bounded_retained_stdout=1025 bounded_retained_stderr=1 overflow_refused=true "
                             "direct_deadline_refused=true fixture_binding=true cleanup=true "

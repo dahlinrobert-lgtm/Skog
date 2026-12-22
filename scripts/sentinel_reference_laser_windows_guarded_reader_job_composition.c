@@ -23,6 +23,43 @@
 #undef windows_fixture
 #undef metadata_fixture
 
+/* Compile-time synthetic-only variant of the existing fixture. No new
+ * executable entrypoint, input argument, file name, or report selector. */
+#ifndef SKOGSSIKT_INVENTORY_JSON_FIXTURE
+#define SKOGSSIKT_INVENTORY_JSON_FIXTURE 0
+#endif
+#if SKOGSSIKT_INVENTORY_JSON_FIXTURE < 0 || SKOGSSIKT_INVENTORY_JSON_FIXTURE > 2
+#error Unsupported synthetic fixture variant
+#endif
+
+static bool fixed_fixture_bytes(unsigned char *out)
+{
+#if SKOGSSIKT_INVENTORY_JSON_FIXTURE
+    static const char report[] =
+        "{\"schema_version\":\"2.1\",\"scan_mode\":\"read-only\",\"generated_at_utc\":\"2026"
+        "-12-21T07:00:00.1234567Z\",\"inventory_status\":\"complete\",\"discovery_compl"
+        "ete\":true,\"hash_enabled\":false,\"error_count\":0,\"root_count\":3,\"file_coun"
+        "t\":1,\"roots\":[{\"root_id\":\"dddddddddddddddddddddddddddddddddddddddddddddd"
+        "dddddddddddddddddd\",\"status\":\"complete\",\"error_count\":0,\"file_count\":0},"
+        "{\"root_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "aaaa\",\"status\":\"complete\",\"error_count\":0,\"file_count\":1},{\"root_id\":\"bb"
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"status\""
+        ":\"complete\",\"error_count\":0,\"file_count\":0}],\"files\":[{\"root_id\":\"aaaaaa"
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"relative_pa"
+        "th\":\"synthetic-fixture\\\\item-0.zip\",\"size_bytes\":10}]}";
+    const size_t offset = SKOGSSIKT_INVENTORY_JSON_FIXTURE == 2 ? 3u : 0u;
+    if (sizeof report - 1u + offset >= FIXTURE_BYTES) return false;
+    memset(out, ' ', FIXTURE_BYTES);
+    if (offset) { out[0] = 0xefu; out[1] = 0xbbu; out[2] = 0xbfu; }
+    memcpy(out + offset, report, sizeof report - 1u);
+    return out[offset] == '{' && out[FIXTURE_BYTES - 1u] == ' ';
+#else
+    size_t i;
+    for (i = 0u; i < FIXTURE_BYTES; ++i) out[i] = (unsigned char)(i ^ 0x5au);
+    return true;
+#endif
+}
+
 enum selection { DENY_INVALID, DENY_ID, DENY_LINK, DENY_SIZE, ALLOW_READ };
 
 /* Pure decision from two agreeing metadata selectors. No byte authority is
@@ -50,7 +87,8 @@ static bool reader_metadata_fixture(void)
     const struct identity path = {7u, {9u}, 0x80u, 1u, 0u};
     struct metadata m = good;
     struct identity p = path;
-    if (!path_metadata_fixture() || !base_reader_metadata_fixture() ||
+    unsigned char fixture[FIXTURE_BYTES];
+    if (!fixed_fixture_bytes(fixture) || !path_metadata_fixture() || !base_reader_metadata_fixture() ||
         select_metadata(&good, &m, &p) != ALLOW_READ) return false;
     m.index[15] ^= 1u; p.id[15] ^= 1u;
     if (select_metadata(&good, &m, &p) != DENY_ID) return false;
@@ -161,11 +199,9 @@ static bool guarded_content(const struct ancestor_guard *g)
     struct identity p;
     unsigned char expected[FIXTURE_BYTES];
     DWORD written = 0;
-    size_t i;
     bool ok;
     HANDLE h;
-    if (!guard_valid(g)) return false;
-    for (i = 0u; i < sizeof expected; ++i) expected[i] = (unsigned char)(i ^ 0x5au);
+    if (!guard_valid(g) || !fixed_fixture_bytes(expected)) return false;
     h = CreateFileW(fixture_name, GENERIC_WRITE | FILE_READ_ATTRIBUTES, 0, NULL, CREATE_NEW,
                     FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_OPEN_NO_RECALL, NULL);
     if (h == INVALID_HANDLE_VALUE) return false;
