@@ -106,6 +106,52 @@ static bool port_fixture(void)
            parse_port("127.0.0.1") == 0u;
 }
 
+/* Fixed child exit vocabulary; no raw Winsock error or endpoint is retained.
+ * Only explicit connect permission denial is a positive denial witness. */
+static struct details loopback_exit_details(unsigned long code)
+{
+    switch (code) {
+    case 64: return detail("loopback_permission_denied_observed", "loopback_result", 0);
+    case 65: return detail("loopback_connection_observed", "loopback_result", 0);
+    case 66: return detail("loopback_probe_unconfirmed", "connect_immediate", code);
+    case 68: return detail("loopback_probe_unconfirmed", "winsock_startup", code);
+    case 69: return detail("loopback_probe_unconfirmed", "winsock_version", code);
+    case 70: return detail("loopback_probe_unconfirmed", "socket_create", code);
+    case 71: return detail("loopback_probe_unconfirmed", "socket_nonblocking", code);
+    case 72: return detail("loopback_probe_unconfirmed", "connect_wait_timeout", code);
+    case 73: return detail("loopback_probe_unconfirmed", "connect_wait_error", code);
+    case 74: return detail("loopback_probe_unconfirmed", "connect_error_query", code);
+    case 75: return detail("loopback_probe_unconfirmed", "connect_readiness", code);
+    case 76: return detail("loopback_probe_unconfirmed", "connect_refused", code);
+    case 77: return detail("loopback_probe_unconfirmed", "connect_timed_out", code);
+    case 78: return detail("loopback_probe_unconfirmed", "connect_deferred", code);
+    default: return detail("fixture_error", "loopback_child_exit", code);
+    }
+}
+
+static bool loopback_result_fixture(void)
+{
+    static const char *const stages[] = {
+        "connect_immediate", NULL, "winsock_startup", "winsock_version", "socket_create",
+        "socket_nonblocking", "connect_wait_timeout", "connect_wait_error", "connect_error_query",
+        "connect_readiness", "connect_refused", "connect_timed_out", "connect_deferred"
+    };
+    unsigned long code;
+    for (code = 0; code <= 80; ++code) {
+        struct details d = loopback_exit_details(code);
+        if (code == 64 || code == 65) {
+            if (d.status || strcmp(d.stage, "loopback_result") ||
+                strcmp(d.reason, code == 64 ? "loopback_permission_denied_observed" :
+                                              "loopback_connection_observed")) return false;
+        } else if (code >= 66 && code <= 78 && stages[code - 66]) {
+            if (d.status != code || strcmp(d.reason, "loopback_probe_unconfirmed") ||
+                strcmp(d.stage, stages[code - 66])) return false;
+        } else if (d.status != code || strcmp(d.reason, "fixture_error") ||
+                   strcmp(d.stage, "loopback_child_exit")) return false;
+    }
+    return !strcmp(loopback_exit_details(0xFFFFFFFFul).reason, "fixture_error");
+}
+
 #ifdef _WIN32
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0602
@@ -225,10 +271,11 @@ static int loopback_child(unsigned port)
     struct timeval interval = {0, 500000};
     struct details token = verify_token(GetCurrentProcess(), NULL);
     if (!port || strcmp(token.reason, "token_verified")) return 67;
-    if (WSAStartup(MAKEWORD(2, 2), &data) != 0) return 66;
-    if (data.wVersion != MAKEWORD(2, 2)) goto done;
+    if (WSAStartup(MAKEWORD(2, 2), &data) != 0) return 68;
+    if (data.wVersion != MAKEWORD(2, 2)) { result = 69; goto done; }
     sock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-    if (sock == INVALID_SOCKET || ioctlsocket(sock, FIONBIO, &nonblocking) != 0) goto done;
+    if (sock == INVALID_SOCKET) { result = 70; goto done; }
+    if (ioctlsocket(sock, FIONBIO, &nonblocking) != 0) { result = 71; goto done; }
     memset(&endpoint, 0, sizeof endpoint);
     endpoint.sin_family = AF_INET;
     endpoint.sin_port = htons((u_short)port);
@@ -242,12 +289,19 @@ static int loopback_child(unsigned port)
         FD_ZERO(&writable); FD_ZERO(&exceptional);
         FD_SET(sock, &writable); FD_SET(sock, &exceptional);
         selected = select(0, NULL, &writable, &exceptional, &interval);
-        if (selected <= 0 ||
-            getsockopt(sock, SOL_SOCKET, SO_ERROR, (char *)&error, &len) != 0 ||
-            len != (int)sizeof error) goto done;
-        if (!error && FD_ISSET(sock, &writable)) result = 65;
+        if (selected == 0) { result = 72; goto done; }
+        if (selected < 0) { result = 73; goto done; }
+        if (getsockopt(sock, SOL_SOCKET, SO_ERROR, (char *)&error, &len) != 0 ||
+            len != (int)sizeof error) { result = 74; goto done; }
+        if (!error) {
+            result = FD_ISSET(sock, &writable) && !FD_ISSET(sock, &exceptional) ? 65 : 75;
+            goto done;
+        }
+        result = 78;
     }
     if (error == WSAEACCES) result = 64;
+    else if (error == WSAECONNREFUSED) result = 76;
+    else if (error == WSAETIMEDOUT) result = 77;
 done:
     if (sock != INVALID_SOCKET && closesocket(sock) != 0) result = 67;
     if (WSACleanup() != 0) result = 67;
@@ -420,14 +474,7 @@ static struct details run(bool execute, unsigned loopback_port, bool *resumed)
             goto done;
         natural_exit = true;
         if (loopback_port) {
-            if (natural_code == 64u)
-                result = detail("loopback_permission_denied_observed", "loopback_result", 0);
-            else if (natural_code == 65u)
-                result = detail("loopback_connection_observed", "loopback_result", 0);
-            else if (natural_code == 66u)
-                result = detail("loopback_probe_unconfirmed", "loopback_result", 66);
-            else
-                result = detail("fixture_error", "loopback_child_exit", natural_code);
+            result = loopback_exit_details(natural_code);
         } else {
             result = natural_code == 61u ?
                 detail("bounded_zero_capability_child_exit_observed", "execution_observed", 0) :
@@ -491,6 +538,9 @@ int main(int argc, char **argv)
                         "environment_layout", 0);
     else if (argc == 2 && !strcmp(argv[1], "--port-fixture"))
         result = detail(port_fixture() ? "port_fixture_verified" : "fixture_error", "port_layout", 0);
+    else if (argc == 2 && !strcmp(argv[1], "--loopback-result-fixture"))
+        result = detail(loopback_result_fixture() ? "loopback_result_fixture_verified" : "fixture_error",
+                        "loopback_result_layout", 0);
 #ifdef _WIN32
     else if (argc == 2 && !strcmp(argv[1], "--fixture") && hosted()) result = run(false, 0u, &resumed);
     else if (argc == 2 && !strcmp(argv[1], "--execute-fixture") && hosted()) result = run(true, 0u, &resumed);
