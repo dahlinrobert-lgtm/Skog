@@ -469,6 +469,62 @@ class DocumentaryGateTests(unittest.TestCase):
                     self.assertIs(receipt["synthetic_timeout_cleanup"], True)
                     self.assertEqual(receipt["synthetic_receipt_rejections"], 4)
 
+    @staticmethod
+    def capture_native_fixture(argv, cwd, env, timeout=30):
+        """Test-only fixed callers; bounded retained bytes per pipe, no communicate.
+
+        Not a hard OS deadline: creation, individual OS calls and inherited pipe
+        handles can outlive the observation. Failure never yields a receipt.
+        """
+        import threading
+        import time
+        from scripts import sentinel_reference_laser_windows_evidence_contract as evidence
+        start = time.monotonic_ns()
+        stop = start + int(timeout * 1_000_000_000)
+        child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        streams = (child.stdout, child.stderr)
+        buffers = [bytearray(), bytearray()]
+        bad = threading.Event()
+        limits = (evidence.MAX_STDOUT, 0)
+
+        def drain(index):
+            try:
+                while len(buffers[index]) <= limits[index]:
+                    chunk = streams[index].read(limits[index] + 1 - len(buffers[index]))
+                    if not chunk:
+                        return
+                    buffers[index].extend(chunk)
+                bad.set()
+            except (OSError, ValueError):
+                bad.set()
+
+        workers = [threading.Thread(target=drain, args=(i,), daemon=True) for i in range(2)]
+        for worker in workers:
+            worker.start()
+        reason = "deadline"
+        try:
+            while time.monotonic_ns() < stop:
+                if bad.is_set():
+                    reason = "capture_rejected"
+                    break
+                if child.poll() is not None and not any(w.is_alive() for w in workers):
+                    reason = "capture_rejected" if bad.is_set() else "complete"
+                    break
+                bad.wait(0.005)
+        finally:
+            if child.poll() is None:
+                child.kill()
+            child.wait(timeout=2)
+            for worker in workers:
+                worker.join(timeout=1)
+            # Never close a pipe from another thread while its read is blocked.
+            if any(w.is_alive() for w in workers):
+                raise AssertionError("fixture pipe cleanup not confirmed")
+            for stream in streams:
+                stream.close()
+        return reason, bytes(buffers[0]), bytes(buffers[1]), child.returncode, time.monotonic_ns() - start
+
     def exercise_native_file_contract(self):
         import atexit
         import json
@@ -495,6 +551,10 @@ class DocumentaryGateTests(unittest.TestCase):
         guarded_source = root / "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c"
         self.assertEqual(hashlib.sha256(guarded_source.read_bytes()).hexdigest(),
                          "a21c91fc3da4635516281b0d4481c32b7a82646cacc45836a8f3f5698f6bfd91")
+        from scripts import sentinel_reference_laser_windows_evidence_contract as evidence
+        evidence_source = root / "scripts/sentinel_reference_laser_windows_evidence_contract.py"
+        self.assertEqual(hashlib.sha256(evidence_source.read_bytes()).hexdigest(),
+                         "13a4b410c69a0aaa151b1bac4632fdac75dbbc7728769b51fc5084db01f38e09")
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -801,25 +861,97 @@ class DocumentaryGateTests(unittest.TestCase):
                                        (["--composition-fixture", "private-path-fixture"], 2, "job_owner_held")):
                 check_job(args, code, reason, executable=guarded_binary, cwd=guarded_cwd)
                 self.assertEqual(list(guarded_cwd.iterdir()), [])
-            check_job(["--composition-fixture"], 0,
-                      "composition_windows_complete" if windows else "composition_metadata_complete",
-                      True, windows, executable=guarded_binary, cwd=guarded_cwd)
+            # Separate bounded parent capture, independent fixed receipt parser
+            # and parent-observed artifact/fixture facts. No owner execution.
+            observed_sources = {name: hashlib.sha256(path.read_bytes()).hexdigest()
+                                for name, path in (("guarded_reader_job_composition", guarded_source),
+                                                   ("path_fixture", path_source), ("reader_fixture", reader_source),
+                                                   ("job_fixture", job_source))}
+            binary_bytes = guarded_binary.stat().st_size
+            self.assertLessEqual(binary_bytes, evidence.MAX_BINARY_BYTES)
+            pre_digest = hashlib.sha256(guarded_binary.read_bytes()).hexdigest()
+            reason, stdout, stderr, exit_code, elapsed = self.capture_native_fixture(
+                [str(guarded_binary), "--composition-fixture"], guarded_cwd,
+                env if windows else {"LC_ALL": "C"})
+            self.assertEqual(reason, "complete")
+            observed = {"platform": sys.platform, "capture_complete": True, "direct_exit_code": exit_code,
+                        "elapsed_ns": elapsed, "stdout_bytes": len(stdout), "stderr_bytes": len(stderr),
+                        "source_sha256": observed_sources, "binary_before_sha256": pre_digest,
+                        "binary_after_sha256": hashlib.sha256(guarded_binary.read_bytes()).hexdigest(),
+                        "binary_bytes": binary_bytes, "fixture_count": len(list(guarded_cwd.iterdir())),
+                        "fixture_bytes": 0, "fixture_links": 0, "fixture_sha256": None}
             if windows:
                 self.assertEqual(list(guarded_cwd.iterdir()), [guarded_file])
                 self.assertEqual(guarded_file.stat().st_nlink, 1)
                 self.assertEqual(guarded_file.stat().st_size, 4096)
-                self.assertEqual(guarded_file.read_bytes(), expected)
-                self.assertEqual(hashlib.sha256(guarded_binary.read_bytes()).hexdigest(), guarded_digest)
+                with guarded_file.open("rb") as stream:
+                    payload = stream.read(4097)
+                self.assertEqual(payload, expected)
+                self.assertEqual(observed["binary_after_sha256"], guarded_digest)
+                observed.update(fixture_bytes=len(payload), fixture_links=guarded_file.stat().st_nlink,
+                                fixture_sha256=hashlib.sha256(payload).hexdigest())
+                # Preserve #2103's independent collision refusal and exact retained file.
                 check_job(["--composition-fixture"], 2, "composition_windows_failed",
                           True, executable=guarded_binary, cwd=guarded_cwd)
                 self.assertEqual(list(guarded_cwd.iterdir()), [guarded_file])
                 self.assertEqual(guarded_file.stat().st_nlink, 1)
-                self.assertEqual(guarded_file.read_bytes(), expected)
+                with guarded_file.open("rb") as stream:
+                    self.assertEqual(stream.read(4097), expected)
             else:
                 self.assertEqual(list(guarded_cwd.iterdir()), [])
+
+            def verdict(out=stdout, err=stderr, witness=observed, expected_reason="synthetic_observation_consistent"):
+                result = evidence.verify_guarded_fixture(out, err, witness)
+                self.assertEqual(result["decision"], "HOLD")
+                self.assertEqual(result["reason"], expected_reason)
+                self.assertIs(result["synthetic_receipt_consistent"], expected_reason == "synthetic_observation_consistent")
+                for key in ("actual_runtime_provenance_verified", "actual_network_isolation_verified",
+                            "physical_residency_verified", "hard_os_deadline_verified", "native_binding_authorized",
+                            "census_authorized", "listing_authorized", "download_authorized"):
+                    self.assertIs(result[key], False)
+            verdict()
+            for key, value, failure in (
+                ("elapsed_ns", evidence.MAX_ELAPSED_NS + 1, "parent_capture_rejected"),
+                ("capture_complete", False, "parent_capture_rejected"),
+                ("direct_exit_code", False, "parent_capture_rejected"),
+                ("stdout_bytes", len(stdout) + 1, "parent_capture_rejected"),
+                ("source_sha256", {**observed_sources, "job_fixture": "0" * 64}, "artifact_binding_rejected"),
+                ("binary_after_sha256", "0" * 64, "artifact_binding_rejected"),
+                ("binary_bytes", evidence.MAX_BINARY_BYTES + 1, "artifact_binding_rejected"),
+                ("fixture_count", observed["fixture_count"] + 1, "fixture_binding_rejected"),
+                ("fixture_links", 2, "fixture_binding_rejected"),
+                ("fixture_sha256", "0" * 64, "fixture_binding_rejected")):
+                with self.subTest(witness=key):
+                    verdict(witness={**observed, key: value}, expected_reason=failure)
+            for mutated in (b"", b"x" * (evidence.MAX_STDOUT + 1), stdout + b"\n"):
+                verdict(out=mutated, expected_reason="capture_rejected")
+            verdict(err=b"x", expected_reason="capture_rejected")
+            for mutated in (stdout.replace(b'"decision":"HOLD"', b'"decision":"HOLD","decision":"HOLD"'),
+                            stdout.replace(b'"private_files_read":0', b'"private_files_read":false'),
+                            stdout.replace(b'"listing_authorized":false', b'"listing_authorized":true'),
+                            b'{"decision":"HOLD"}\n', b'{"decision":NaN}\n'):
+                self.assertNotEqual(mutated, stdout)
+                verdict(out=mutated, witness={**observed, "stdout_bytes": len(mutated)}, expected_reason="receipt_rejected")
+            # Fixed artificial direct children demonstrate actual bounded pipe
+            # retention and deadline rejection, not merely mutated metadata.
+            for snippet, expected_reason, limit_out, limit_err, timeout in (
+                ("import sys; sys.stdout.buffer.write(b'x'*2048); sys.stdout.flush()", "capture_rejected", 1025, 0, 5),
+                ("import sys; sys.stderr.buffer.write(b'x'*2048); sys.stderr.flush()", "capture_rejected", 0, 1, 5),
+                ("import time; time.sleep(30)", "deadline", 0, 0, 0.3)):
+                seen, out, err, code, _ = self.capture_native_fixture(
+                    [sys.executable, "-I", "-S", "-c", snippet], guarded_cwd,
+                    env if windows else {"LC_ALL": "C"}, timeout=timeout)
+                self.assertEqual(seen, expected_reason)
+                self.assertEqual((len(out), len(err)), (limit_out, limit_err))
+                self.assertIsNotNone(code)
+            self.assertEqual(len(list(guarded_cwd.iterdir())), observed["fixture_count"])
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
+            atexit.register(print, "Native Windows independent parent receipt: strict_binding=true "
+                            "bounded_retained_stdout=1025 bounded_retained_stderr=1 overflow_refused=true "
+                            "direct_deadline_refused=true fixture_binding=true cleanup=true "
+                            "hard_os_deadline=held provenance=held isolation=held")
             atexit.register(print, "Native Windows guarded reader/job composition: ancestor_handles_held=true "
                             "same_handle_metadata=true metadata_before_content=true wrong_id_refused=true "
                             "hardlink_both_names_refused=true short_size_refused=true collision_refused=true "
