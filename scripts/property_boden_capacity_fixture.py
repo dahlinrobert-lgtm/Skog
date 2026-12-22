@@ -1,8 +1,13 @@
-"""Arithmetic-only capacity model for the proposed Boden P0b two-domain fixture.
+"""Inert capacity and synthetic ZIP metadata fixtures for Boden P0a/P0b.
 
 No filesystem, network, extraction, resource enforcement or approval. All inputs
 are artificial scenario values; a fit must never be treated as runtime evidence.
 """
+
+import hashlib
+import io
+import stat
+import zipfile
 
 GIB = 1024**3
 WORK_QUOTA = 8 * GIB
@@ -87,3 +92,64 @@ def p0a_capacity_fixture(*, originals_outside_work_domain,
             or work_free_bytes < increment + RESERVE):
         return {**base, "reason": "work_budget_exceeded"}
     return {**base, "status": "fits_candidate_arithmetic_only", "reason": None}
+
+
+# Deliberately tiny and fixed synthetic scope, NOT limits for real archives.
+SYNTHETIC_PLANNED_MEMBER = "synthetic-planned.gpkg"
+SYNTHETIC_ZIP_LIMIT = 64 * 1024
+SYNTHETIC_EXPANDED_LIMIT = 1024 * 1024
+
+
+def p0a_planned_zip_fixture(*, archive_bytes, expected_zip_bytes,
+                           expected_zip_sha256, originals_outside_work_domain,
+                           work_used_bytes=None, work_free_bytes=None,
+                           work_other_increment_bytes=None):
+    """Replay pinned synthetic ZIP metadata into the P0a arithmetic fixture.
+
+    Inputs are in-memory synthetic bytes and an independently retained fixture
+    pin. The central directory advertises an expanded size; it does not prove
+    local headers, CRC, payload bytes, SQLite, geography or actual custody.
+    Never opens a member, extracts data, accepts a path or authorizes a trial.
+    """
+    base = dict(originals_outside_work_domain=originals_outside_work_domain,
+                work_used_bytes=work_used_bytes, work_free_bytes=work_free_bytes,
+                work_other_increment_bytes=work_other_increment_bytes)
+
+    def hold(reason):
+        return {**p0a_capacity_fixture(**base), "status": "hold",
+                "reason": reason, "synthetic_metadata_accepted": False,
+                "advertised_planned_member_bytes": None,
+                "member_payload_verified": False}
+
+    if (type(archive_bytes) is not bytes
+            or type(expected_zip_bytes) is not int
+            or not 0 < expected_zip_bytes <= SYNTHETIC_ZIP_LIMIT
+            or len(archive_bytes) != expected_zip_bytes
+            or type(expected_zip_sha256) is not str
+            or hashlib.sha256(archive_bytes).hexdigest() != expected_zip_sha256):
+        return hold("synthetic_zip_pin_mismatch")
+    try:
+        with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+            members = archive.infolist()
+            if len(members) != 1 or archive.comment:
+                return hold("synthetic_zip_shape_rejected")
+            m = members[0]
+            mode = stat.S_IFMT(m.external_attr >> 16)
+            if (m.orig_filename != SYNTHETIC_PLANNED_MEMBER
+                    or m.filename != SYNTHETIC_PLANNED_MEMBER
+                    or m.is_dir() or mode not in (0, stat.S_IFREG)
+                    or m.external_attr & 0x10 or m.flag_bits != 0
+                    or m.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    or m.extra or m.comment or m.header_offset != 0
+                    or not 0 < m.compress_size <= expected_zip_bytes
+                    or not 0 < m.file_size <= SYNTHETIC_EXPANDED_LIMIT
+                    or (m.compress_type == zipfile.ZIP_STORED
+                        and m.compress_size != m.file_size)):
+                return hold("synthetic_zip_member_rejected")
+            expanded = m.file_size
+    except (zipfile.BadZipFile, UnicodeError, ValueError, NotImplementedError):
+        return hold("synthetic_zip_invalid")
+    return {**p0a_capacity_fixture(planned_member_bytes=expanded, **base),
+            "synthetic_metadata_accepted": True,
+            "advertised_planned_member_bytes": expanded,
+            "member_payload_verified": False}
