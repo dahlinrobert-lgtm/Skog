@@ -2733,6 +2733,104 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_change_metric_contract"}', b""))
 
+    def exercise_laser_change_features_contract(self):
+        import json
+        import struct
+        from scripts import sentinel_reference_laser_change_features_contract as features
+        script = pathlib.Path(features.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "48b20681f4a4a0bcc35f17cd80aa6ed8ebbbae3a988051700dbede182c05ce60")
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        def sha(value):
+            return hashlib.sha256(value).hexdigest()
+        header = {"synthetic_only": True, "product": "fixture_laser_skog",
+                  "format": "fixture_normalized_g3_cog_header", "epsg": 3006,
+                  "pixel_type": "signed_int16_le", "unit": "dm", "band_count": 1,
+                  "mask_semantics": "fixture_0_invalid_1_valid", "width": 4, "height": 4,
+                  "transform": [100, 1, 0, 200, 0, -1], "bounds": [100, 196, 104, 200]}
+        def observation(values, days, mask=bytes([1])*16, h=header):
+            payload = struct.pack("<" + "h"*len(values), *values)
+            r = {"synthetic_only": True, "header_sha256": digest(h),
+                 "samples_sha256": sha(payload), "mask_sha256": sha(mask)}
+            links = [{"cell": "fixture_index_a", "acquisition_day": d}
+                     if m and v >= 5 else None for v, d, m in zip(values, days, mask)]
+            index = [{"cell": "fixture_index_a",
+                      "scan_days": sorted({a["acquisition_day"] for a in links if a is not None})}]
+            receipt = {"synthetic_only": True, "raster_receipt_sha256": digest(r),
+                       "index_rows_sha256": digest(index), "associations_sha256": digest(links)}
+            return {"header": h, "payload": payload, "mask": mask, "raster_receipt": r,
+                    "index_rows": index, "associations": links, "receipt": receipt}
+        def pair(a, b):
+            return {"synthetic_only": True, "before_scan_receipt_sha256": digest(a["receipt"]),
+                    "after_scan_receipt_sha256": digest(b["receipt"])}
+        dates1, dates2 = ["2025-06-01"]*16, ["2026-06-01"]*16
+        before = observation([100]*16, dates1)
+        contiguous = observation([20 if i in (0,1,4,5) else 100 for i in range(16)], dates2)
+        dispersed = observation([20 if i in (0,3,12,15) else 100 for i in range(16)], dates2)
+        proof = pair(before, contiguous)
+        expected = {"decision": "HOLD", "network_requests": 0}
+        expected.update(dict.fromkeys(("actual_geometry_verified", "actual_scan_dates_verified",
+            "actual_physical_change_verified", "actual_cause_verified", "actual_clearcut_verified",
+            "actual_thinning_verified", "actual_accuracy_verified", "customer_release_authorized",
+            "model_evaluation_authorized"), False))
+        census = {"total_pixels":16, "excluded_pixels":0, "non_increasing_date_pixels":0,
+                  "loss_pixels":4, "equal_pixels":12, "gain_pixels":0, "loss_dm_sum":320,
+                  "gain_dm_sum":0, "large_loss_pixels":4, "large_loss_components":1,
+                  "largest_large_loss_component":4}
+        def check(reason, *, a=before, b=contiguous, rec=proof, result=None):
+            self.assertEqual(features.rehearse_change_features(a, b, rec),
+                             dict(expected, reason=reason, synthetic_change_features=result,
+                                  synthetic_change_features_consistent=result is not None))
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            check("synthetic_change_features_complete", result=census)
+            check("synthetic_change_features_complete", b=dispersed, rec=pair(before, dispersed),
+                  result=dict(census, large_loss_components=4, largest_large_loss_component=1))
+            # Diagonal loss and row-edge wrap are not four-neighbor connections.
+            diagonal = observation([20 if i in (0,5,10,15) else 100 for i in range(16)], dates2)
+            check("synthetic_change_features_complete", b=diagonal, rec=pair(before, diagonal),
+                  result=dict(census, large_loss_components=4, largest_large_loss_component=1))
+            wrap = observation([20 if i in (3,4) else 100 for i in range(16)], dates2)
+            check("synthetic_change_features_complete", b=wrap, rec=pair(before, wrap),
+                  result=dict(census, loss_pixels=2, equal_pixels=14, loss_dm_sum=160,
+                              large_loss_pixels=2, large_loss_components=2, largest_large_loss_component=1))
+            # Low/zero/masked values do not become loss, dates must strictly advance.
+            values = [0,4,20,20,120,51,50,100]+[100]*8
+            masks = bytes([1,1,0]+[1]*13)
+            days = dates2.copy()
+            days[3] = dates1[3]
+            mixed = observation(values, days, masks)
+            check("synthetic_change_features_complete", b=mixed, rec=pair(before,mixed),
+                  result=dict(census, excluded_pixels=3, non_increasing_date_pixels=1,
+                              loss_pixels=2, equal_pixels=9, gain_pixels=1, loss_dm_sum=99,
+                              gain_dm_sum=20, large_loss_pixels=1, large_loss_components=1,
+                              largest_large_loss_component=1))
+            check("fixture_no_eligible_pair", b=before, rec=pair(before,before))
+            check("fixture_no_eligible_pair", a=contiguous, b=before, rec=pair(contiguous,before))
+            shifted_h = dict(header, transform=[101,1,0,200,0,-1], bounds=[101,196,105,200])
+            shifted = observation([100]*16, dates2, h=shifted_h)
+            check("fixture_same_grid_required", b=shifted, rec=pair(before,shifted))
+            check("fixture_scan_date_required", b=dict(contiguous,payload=contiguous["payload"][:-1]))
+            check("fixture_observation_shape_rejected", b=dict(contiguous, owner_approved=True))
+            check("fixture_feature_receipt_rejected", b=dispersed)
+            for key in proof:
+                check("fixture_feature_receipt_rejected", rec=dict(proof, **{key:"wrong"}))
+                missing = dict(proof)
+                del missing[key]
+                check("fixture_feature_receipt_rejected", rec=missing)
+            check("fixture_feature_receipt_rejected", rec=dict(proof, owner_approved=True))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=10)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_change_features_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -2745,6 +2843,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_laser_sentinel_overlap_contract()
         self.exercise_laser_reference_support_contract()
         self.exercise_laser_change_metric_contract()
+        self.exercise_laser_change_features_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
