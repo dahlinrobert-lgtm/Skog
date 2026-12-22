@@ -285,7 +285,7 @@ int main(int argc, char **argv)
 #endif
 #ifdef SKOGSSIKT_READER_COMPOSITION
     if (argc == 2 && strcmp(argv[1], "--composition-fixture") == 0) {
-        if (!metadata_fixture() || !reader_metadata_fixture())
+        if (!metadata_fixture() || !reader_metadata_fixture() || !path_metadata_fixture())
             return receipt("composition_metadata_failed", false, false, 2);
 #ifdef _WIN32
         if (!windows_composition())
