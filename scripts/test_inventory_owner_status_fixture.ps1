@@ -1,5 +1,5 @@
 # Only owned disposable CI files; never accepts an external report or path.
-param([switch]$EmitReceipt, [switch]$EmitParityMatrix, [switch]$EmitReadParityMatrix,
+param([switch]$EmitReceipt, [switch]$EmitParityMatrix, [switch]$EmitReadParityMatrix, [switch]$EmitNativeSyntheticReceipt,
       [ValidateSet('uncovered','mixed','observed','hardlink')][string]$EmitSupervisedReadCase)
 $singleCase=$PSBoundParameters.ContainsKey('EmitSupervisedReadCase')
 $ErrorActionPreference = 'Stop'
@@ -8,6 +8,53 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'inventory-local-storage-adapter-candidate.ps1')
 . (Join-Path $PSScriptRoot 'inventory-owner-status-receipt-candidate.ps1')
 Add-Type -Path (Join-Path $PSScriptRoot 'inventory-owner-report-reader-candidate.cs')
+# Fixed public synthetic data only. No path, external report, raw payload
+# output or owner entrypoint; bounded ASCII stdin from existing hosted test.
+if ($EmitNativeSyntheticReceipt) {
+    if ($EmitReceipt -or $EmitParityMatrix -or $EmitReadParityMatrix -or $singleCase -or
+        $env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_OS -cne 'Windows' -or -not $env:RUNNER_TEMP) {
+        throw 'Native synthetic receipt requires disposable hosted Windows CI and exclusive mode.'
+    }
+    $chars=New-Object 'char[]' 5465
+    $count=[Console]::In.ReadBlock($chars,0,$chars.Length)
+    if ($count -ne 5464) { throw 'Native synthetic frame length mismatch.' }
+    $text=[string]::new($chars,0,$count)
+    [byte[]]$raw=[Convert]::FromBase64String($text)
+    if ($raw.Length -ne 4096 -or [Convert]::ToBase64String($raw) -cne $text) {
+        throw 'Native synthetic frame mismatch.'
+    }
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try { $digest=[BitConverter]::ToString($sha.ComputeHash($raw)).Replace('-','').ToLowerInvariant() }
+    finally { $sha.Dispose() }
+    if ($digest -cnotin @('e02a8396e4053adfc8e8b7651f673f411696e65113f808bb24cce07a66d85fdc','1f417cea554762ecda4917c1381fb6dc94bc853b87e64f3f6e8ee34fb4c085c6')) {
+        throw 'Native synthetic digest mismatch.'
+    }
+    $bindings=@(for ($i=0; $i -lt 3; $i++) {
+        [pscustomobject]@{
+            dataset_alias=@('boden_property','planned_harvest','completed_harvest')[$i]
+            root_id=@(('a'*64),('b'*64),('c'*64))[$i]
+            relative_path='synthetic-fixture\item-'+$i+'.zip'
+        }
+    })
+    $now='2026-12-21T08:00:00Z'
+    $receipt=New-InventoryOwnerStatusReceiptCandidate -ReportBytes $raw -Bindings $bindings -NowUtc $now
+    if ($receipt.decision -cne 'candidate') { throw 'Native synthetic projection denied.' }
+    # The existing strict scanner must still refuse ambiguity at this seam.
+    $encoding=[System.Text.UTF8Encoding]::new($false,$true)
+    $offset=0
+    if ($raw[0] -eq 239) { $offset=3 }
+    $json=$encoding.GetString($raw,$offset,$raw.Length-$offset)
+    foreach ($mutation in @(('{"schema_version":"2.1",'+$json.Substring(1)),
+                           ('{"SCHEMA_VERSION":"2.1",'+$json.Substring(1)),
+                           ($json+'{}'))) {
+        $denied=New-InventoryOwnerStatusReceiptCandidate -ReportBytes ($encoding.GetBytes($mutation)) -Bindings $bindings -NowUtc $now
+        if ($denied.decision -cne 'HOLD' -or $denied.byte_count -ne 0 -or
+            $null -ne $denied.sha256 -or $null -ne $denied.base64) { throw 'Native synthetic ambiguity accepted.' }
+    }
+    ConvertTo-Json -InputObject $receipt -Depth 3 -Compress
+    return
+}
+
 # Fixed synthetic matrix at the byte-to-receipt seam. The separate read
 # mode additionally exercises the EXISTING exact-reader on owned CI files;
 # neither mode claims the shared FTPS-native reader or Job is qualified.
