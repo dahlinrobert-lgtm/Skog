@@ -491,7 +491,10 @@ class DocumentaryGateTests(unittest.TestCase):
                          "775fbf8b9a5192d97456ea8d0f59dcdbe4919cf0848f4a3c8ea5295a4d6669b5")
         path_source = root / "scripts/sentinel_reference_laser_windows_path_fixture.c"
         self.assertEqual(hashlib.sha256(path_source.read_bytes()).hexdigest(),
-                         "58e8dfd466389dbf4ccbee02c6aea2f2fbdab59c97dbb1e71e6742e186bb0488")
+                         "514887165775766035a3ab5410688aeae6196ba92194bc0e583ae93df3c1098c")
+        guarded_source = root / "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c"
+        self.assertEqual(hashlib.sha256(guarded_source.read_bytes()).hexdigest(),
+                         "568d984b424a227e39e31fb196e10d61a228e64f51465ecd56bd6c299c185625")
         # Independent conservative prefix check on the transient compiler output,
         # not a loader, signature verifier, or imported dependency census.
         def pe_x64_executable(prefix):
@@ -778,9 +781,45 @@ class DocumentaryGateTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(path_binary.read_bytes()).hexdigest(), path_digest)
             else:
                 self.assertEqual(list(path_cwd.iterdir()), [])
+            guarded_binary = pathlib.Path(directory) / ("native-guarded.exe" if windows else "native-guarded")
+            compiled = subprocess.run(
+                [str(compiler), "-std=c17", "-Wall", "-Wextra", "-Werror",
+                 "-pedantic", "-O2", *flags, str(guarded_source), "-o", str(guarded_binary)],
+                cwd=directory, env=env, capture_output=True, timeout=30)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            self.assertEqual(compiled.stderr, b"")
+            if windows:
+                self.assertLessEqual(guarded_binary.stat().st_size, 4 * 1024 * 1024)
+                with guarded_binary.open("rb") as stream:
+                    self.assertTrue(pe_x64_executable(stream.read(4096)))
+                guarded_digest = hashlib.sha256(guarded_binary.read_bytes()).hexdigest()
+            guarded_cwd = pathlib.Path(directory) / "guarded-fixture"
+            guarded_cwd.mkdir()
+            guarded_file = guarded_cwd / "native-reader-fixture.bin"
+            for args, code, reason in ((["--plan"], 0, "job_plan_only"), ([], 2, "job_owner_held"),
+                                       (["--owner"], 2, "job_owner_held"),
+                                       (["--composition-fixture", "private-path-fixture"], 2, "job_owner_held")):
+                check_job(args, code, reason, executable=guarded_binary, cwd=guarded_cwd)
+                self.assertEqual(list(guarded_cwd.iterdir()), [])
+            check_job(["--composition-fixture"], 0,
+                      "composition_windows_complete" if windows else "composition_metadata_complete",
+                      True, windows, executable=guarded_binary, cwd=guarded_cwd)
+            if windows:
+                self.assertEqual(list(guarded_cwd.iterdir()), [guarded_file])
+                self.assertEqual(guarded_file.stat().st_nlink, 1)
+                self.assertEqual(guarded_file.stat().st_size, 4096)
+                self.assertEqual(guarded_file.read_bytes(), expected)
+                self.assertEqual(hashlib.sha256(guarded_binary.read_bytes()).hexdigest(), guarded_digest)
+            else:
+                self.assertEqual(list(guarded_cwd.iterdir()), [])
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
+            atexit.register(print, "Native Windows guarded reader/job composition: ancestor_handles_held=true "
+                            "same_handle_metadata=true wrong_id_refused=true hardlink_refused=true "
+                            "bounded_read=4096 second_job_refused=true jobs_empty=true handles_closed=true "
+                            "cleanup=true fixture_sha256=" + guarded_digest +
+                            " hard_os_deadline=held physical_residency=held provenance=held")
             atexit.register(print, "Native Windows path fixture: ancestor_metadata=true "
                             "identity_reopen=true hardlink_rejected=true fixed_empty_files=true "
                             "fixture_bytes_read=0 cleanup=true fixture_sha256=" + path_digest +

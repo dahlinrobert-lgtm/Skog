@@ -110,33 +110,60 @@ static bool file_observation(const wchar_t *name, DWORD creation, struct identit
     ok = observe(h, i);
     return CloseHandle(h) && ok;
 }
-static bool windows_fixture(void)
+struct ancestor_guard {
+    HANDLE dirs[DEPTH + 1u];
+    struct identity ids[DEPTH + 1u];
+    size_t count;
+};
+
+/* Caller must close even a partially acquired chain. */
+static bool guard_open(struct ancestor_guard *g)
 {
     wchar_t cwd[LIMIT], prefix[LIMIT], root[4];
-    HANDLE dirs[DEPTH + 1u];
-    struct identity ids[DEPTH + 1u], a, b, reopened, alias, check;
     DWORD n = GetCurrentDirectoryW(LIMIT, cwd);
-    size_t depth = 0u, count = 0u, j;
-    bool ok = false;
-    if (n < 4u || n >= LIMIT || !path_shape(cwd, &depth) || !depth) return false;
+    size_t depth = 0u, j;
+    if (g->count != 0u || n < 4u || n >= LIMIT || !path_shape(cwd, &depth) || !depth) return false;
     memcpy(root, cwd, 3u * sizeof(wchar_t)); root[3] = L'\0';
     if (GetDriveTypeW(root) != DRIVE_FIXED) return false;
-    /* Open root then each complete prefix, never opening a descendant after a
-     * rejected parent. Keep all handles until all observations have completed. */
+    /* Open root then each complete prefix. No descendant after refusal. */
     for (j = 3u; j <= (size_t)n; ++j) {
         if (j != 3u && cwd[j] != L'\\' && cwd[j] != L'\0') continue;
-        if (count >= DEPTH + 1u) goto cleanup;
+        if (g->count >= DEPTH + 1u) return false;
         memcpy(prefix, cwd, j * sizeof(wchar_t)); prefix[j] = L'\0';
-        dirs[count] = open_metadata(prefix, true, OPEN_EXISTING);
-        if (dirs[count] == INVALID_HANDLE_VALUE) goto cleanup;
-        ++count;
-        if (!observe(dirs[count-1u], &ids[count-1u]) || !acceptable(&ids[count-1u], true) ||
-            (count > 1u && ids[count-1u].volume != ids[0].volume)) goto cleanup;
+        g->dirs[g->count] = open_metadata(prefix, true, OPEN_EXISTING);
+        if (g->dirs[g->count] == INVALID_HANDLE_VALUE) return false;
+        ++g->count;
+        if (!observe(g->dirs[g->count-1u], &g->ids[g->count-1u]) ||
+            !acceptable(&g->ids[g->count-1u], true) ||
+            (g->count > 1u && g->ids[g->count-1u].volume != g->ids[0].volume)) return false;
     }
-    if (count != depth + 1u) goto cleanup;
+    return g->count == depth + 1u;
+}
+static bool guard_valid(const struct ancestor_guard *g)
+{
+    struct identity check;
+    size_t j;
+    if (g->count < 2u || g->count > DEPTH + 1u) return false;
+    for (j = 0u; j < g->count; ++j)
+        if (!observe(g->dirs[j], &check) || !acceptable(&check, true) ||
+            !same(&g->ids[j], &check) || check.attrs != g->ids[j].attrs) return false;
+    return true;
+}
+static bool guard_close(struct ancestor_guard *g)
+{
+    bool ok = true;
+    while (g->count) if (!CloseHandle(g->dirs[--g->count])) ok = false;
+    return ok;
+}
+static bool windows_fixture(void)
+{
+    struct ancestor_guard guard = {0};
+    struct identity a, b, reopened, alias, check;
+    bool ok = false;
+    if (!guard_open(&guard) || !guard_valid(&guard)) goto cleanup;
     if (!file_observation(L"path-fixture-a.bin", CREATE_NEW, &a) || !acceptable(&a, false) ||
         !file_observation(L"path-fixture-b.bin", CREATE_NEW, &b) || !acceptable(&b, false) ||
-        same(&a, &b) || a.volume != ids[0].volume || b.volume != ids[0].volume ||
+        same(&a, &b) || a.volume != guard.ids[0].volume || b.volume != guard.ids[0].volume ||
         !file_observation(L"path-fixture-a.bin", OPEN_EXISTING, &reopened) ||
         !acceptable(&reopened, false) || !same(&a, &reopened)) goto cleanup;
     /* Actual same-volume hard-link refusal, metadata only, before any read. */
@@ -145,11 +172,9 @@ static bool windows_fixture(void)
         !same(&a, &alias) || alias.links != 2u || acceptable(&alias, false) ||
         !file_observation(L"path-fixture-a.bin", OPEN_EXISTING, &check) ||
         !same(&a, &check) || check.links != 2u || acceptable(&check, false)) goto cleanup;
-    for (j = 0u; j < count; ++j)
-        if (!observe(dirs[j], &check) || !acceptable(&check, true) || !same(&ids[j], &check)) goto cleanup;
-    ok = true;
+    ok = guard_valid(&guard);
 cleanup:
-    while (count) if (!CloseHandle(dirs[--count])) ok = false;
+    if (!guard_close(&guard)) ok = false;
     return ok;
 }
 #endif
