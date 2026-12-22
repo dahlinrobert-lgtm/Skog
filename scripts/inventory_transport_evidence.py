@@ -167,3 +167,55 @@ def assess_inline_connector_receipt(expected, expected_sha256, expected_document
     return assess_transport(expected, observed, expected_sha256, raw, now_utc,
                             source_kind="same_transport",
                             private_scope_confirmed=private_scope_confirmed)
+
+def assess_owner_attachment_status(expected_size, expected_sha256, payload, now_utc,
+                                   *, private_scope_confirmed):
+    """Inert receiver of the separately owner-mediated compact status bytes.
+
+    The expected size/digest must be retained independently before transfer.
+    Neither that retention, owner identity, private transport nor the clock
+    is authenticated by this function. Do not derive the pin from payload.
+    Only the current metadata-only owner projection is eligible, never the
+    canary, raw scanner report, native witness, or promoted residency hint.
+    No connector metadata, path, command, persistence or I/O is required.
+    """
+    from scripts.property_boden_inventory_triage import project_boden_inventory_triage
+
+    # Failure views deliberately contain no candidate observations. The
+    # caller-provided UTC is bounded before any parser receives it.
+    clock = now_utc if type(now_utc) is str and 20 <= len(now_utc) <= 28 else None
+
+    def result(reason, *, matched=False, triage=None):
+        output = _result(reason, "owner_attachment_only" if triage is not None
+                         else "unverified", byte_match=matched)
+        output["phase_triage"] = (triage if triage is not None else
+                                  project_boden_inventory_triage(None, clock))
+        return output
+
+    if private_scope_confirmed is not True:
+        return result("private_scope_unconfirmed")
+    if type(expected_size) is not int or not 1 <= expected_size <= MAX_BYTES:
+        return result("invalid_expected_size")
+    if type(expected_sha256) is not str or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+        return result("invalid_expected_digest")
+    if payload is None:
+        return result("raw_bytes_unavailable")
+    if type(payload) is not bytes or not 1 <= len(payload) <= MAX_BYTES:
+        return result("invalid_raw_bytes")
+    if len(payload) != expected_size:
+        return result("byte_size_mismatch")
+    if hashlib.sha256(payload).hexdigest() != expected_sha256:
+        return result("digest_mismatch")
+
+    triage = project_boden_inventory_triage(payload, clock)
+    if triage["source_reason"] in ("handoff_invalid_reference_time",
+                                  "handoff_future_report", "handoff_stale_report"):
+        return result("freshness_unverified", matched=True)
+    if triage["source_report_state"] != "metadata_ready":
+        return result("status_unusable", matched=True)
+    # The owner receipt is intentionally metadata-only: all observed
+    # candidates lack residency evidence. The two phases cover all aliases.
+    if any(row["status"] != "unknown" or row["reason"] != "residency_evidence_missing"
+           for phase in triage["phases"] for row in phase["observed_candidates"]):
+        return result("status_unusable", matched=True)
+    return result("independent_owner_pin_matches", matched=True, triage=triage)

@@ -5,7 +5,8 @@ import json
 import unittest
 
 from scripts.inventory_status_handoff import ALIASES
-from scripts.inventory_transport_evidence import assess_transport, assess_inline_connector_receipt
+from scripts.inventory_transport_evidence import (assess_transport, assess_inline_connector_receipt,
+                                                  assess_owner_attachment_status)
 
 
 NOW = "2026-12-21T08:00:00Z"
@@ -272,6 +273,110 @@ class InlineReceiptTest(unittest.TestCase):
         self.receipt = {str(i): None for i in range(33)}
         self.reason("invalid_connector_receipt")
 
+
+
+class OwnerAttachmentStatusTest(unittest.TestCase):
+    def setUp(self):
+        doc = ready()
+        doc["datasets"][0].update(status="unknown", reason="residency_evidence_missing")
+        doc["datasets"][1].update(candidate_count=0, status="unknown", reason="candidate_not_observed")
+        doc["datasets"][2].update(candidate_count=None, scope_covered=False,
+                                  status="unknown", reason="scope_not_covered")
+        self.raw = json.dumps(doc, separators=(",", ":")).encode()
+        self.pin = (len(self.raw), hashlib.sha256(self.raw).hexdigest())
+
+    def check(self, raw="default", *, pin=None, private=True, now=NOW):
+        if type(raw) is str and raw == "default":
+            raw = self.raw
+        size, digest = self.pin if pin is None else pin
+        result = assess_owner_attachment_status(size, digest, raw, now,
+                                                private_scope_confirmed=private)
+        self.assertEqual(result["decision"], "HOLD")
+        for flag in ("transport_verified", "metadata_change_proven",
+                     "physical_residency_verified", "file_read_authorized",
+                     "pilot_authorized", "publication_authorized"):
+            self.assertIs(result[flag], False)
+        triage = result["phase_triage"]
+        for flag in ("physical_residency_verified", "file_read_authorized", "pilot_authorized"):
+            self.assertIs(triage[flag], False)
+        self.assertNotIn(digest if type(digest) is str and len(digest) == 64 else "private-marker",
+                         json.dumps(result))
+        for phase in triage["phases"]:
+            self.assertEqual(phase["decision"], "HOLD")
+        return result
+
+    def denied(self, reason, *args, matched=False, **kwargs):
+        result = self.check(*args, **kwargs)
+        self.assertEqual(result["reason"], reason)
+        self.assertIs(result["byte_identity_verified"], matched)
+        self.assertEqual(result["classification"], "unverified")
+        triage = result["phase_triage"]
+        self.assertEqual(triage["source_report_state"], "unknown")
+        self.assertIsNone(triage["source_observed_at_utc"])
+        for phase in triage["phases"]:
+            self.assertEqual(phase["unassessed"], phase["required_datasets"])
+            for key in ("scope_not_covered", "candidate_not_observed", "observed_candidates"):
+                self.assertEqual(phase[key], [])
+
+    def test_exact_owner_pin_advisory_phase_replay(self):
+        result = self.check()
+        self.assertEqual(result["reason"], "independent_owner_pin_matches")
+        self.assertEqual(result["classification"], "owner_attachment_only")
+        self.assertIs(result["byte_identity_verified"], True)
+        triage = result["phase_triage"]
+        self.assertEqual(triage["source_observed_at_utc"], "2026-12-20T08:00:00.0000000Z")
+        p0a, p0b = triage["phases"]
+        self.assertEqual(p0a["candidate_not_observed"], ["planned_harvest"])
+        self.assertEqual(p0b["scope_not_covered"], ["completed_harvest"])
+        for phase in (p0a, p0b):
+            self.assertEqual(phase["observed_candidates"],
+                             [dict(dataset_alias="boden_property", status="unknown",
+                                   reason="residency_evidence_missing")])
+
+    def test_missing_private_scope_pin_or_bytes_is_unknown(self):
+        for value in (False, None, 1, "true"):
+            self.denied("private_scope_unconfirmed", private=value)
+        for size in (None, True, 0, 8193, "100"):
+            self.denied("invalid_expected_size", pin=(size, self.pin[1]))
+        for digest in (None, "", "A"*64, "0"*63):
+            self.denied("invalid_expected_digest", pin=(self.pin[0], digest))
+        self.denied("raw_bytes_unavailable", None)
+        for payload in (b"", bytearray(self.raw), b"x"*8193, self.raw.decode()):
+            self.denied("invalid_raw_bytes", payload)
+
+    def test_changed_bytes_and_wrong_independent_pin(self):
+        self.denied("byte_size_mismatch", self.raw+b" ")
+        # Valid status grammar, same length, only a different observation date.
+        other = self.raw.replace(b"2026-12-20T08", b"2026-12-20T09")
+        self.assertNotEqual(other, self.raw)
+        self.assertEqual(len(other), len(self.raw))
+        self.denied("digest_mismatch", other)
+        self.denied("digest_mismatch", pin=(self.pin[0], "0"*64))
+
+    def test_exact_time_boundary_no_renewal(self):
+        self.assertEqual(self.check(now="2026-12-21T20:00:00Z")["reason"],
+                         "independent_owner_pin_matches")
+        for now in ("2026-12-21T20:00:00.0000001Z", "2026-12-20T07:59:59.9999999Z",
+                    None, "bad", "x"*10000):
+            self.denied("freshness_unverified", now=now, matched=True)
+
+    def test_matching_pin_does_not_make_nonowner_payload_usable(self):
+        def bound(doc):
+            raw = json.dumps(doc, separators=(",", ":")).encode()
+            self.denied("status_unusable", raw, pin=(len(raw), hashlib.sha256(raw).hexdigest()),
+                        matched=True)
+        bound(canary())
+        bound(ready())  # promoted residency hint outside current owner contract
+        bound({"decision": "HOLD", "reason": "reader_windows_fixture_complete"})
+        d = json.loads(self.raw)
+        d["pilot_authorized"] = True
+        bound(d)
+        d = json.loads(self.raw)
+        d["private_path"] = "private-marker"
+        bound(d)
+        bad = b'{"schema_version":"status-candidate-1",' + self.raw[1:]
+        self.denied("status_unusable", bad, pin=(len(bad), hashlib.sha256(bad).hexdigest()),
+                    matched=True)
 
 if __name__ == "__main__":
     unittest.main()
