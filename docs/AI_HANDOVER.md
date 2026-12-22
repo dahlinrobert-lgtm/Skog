@@ -12897,3 +12897,11 @@ A successful denial would evidence only this specific IPv4 loopback path on this
 Local Linux verification: documentary 17/17 (2.922 s), broad FTPS 293/293 (49.530 s), strict GCC C17 portable port fixture and Python compilation PASS. Actual Windows compile/API/loopback pending. Preflight from `3f29425b82c74c0c9203fb2fd2aaea32aea6b147`: 23 observed open PRs, 9 historical handover-only overlaps, no other target overlap or missing observed lists. Preserve latest handover; no auto-merge.
 
 Renewed preflight after #2118 merged: main `6b4d6a7a8a026e1b774870792406104a6ca6a9de`; original C, test and runbook inputs unchanged; latest parallel handover retained in full. No new or changed open PR heads since prior census. No auto-merge.
+
+## AI-REVIEW-RESERVE-PILOT-001 – AI-kommunikationsprov Q1 (2026-12-22)
+
+After verified #2119 merge, add [communication pilot](ai-reviews/COMMUNICATION_PILOT.md) for a bounded, owner-mediated synthetic exchange. Message ID `AI-COMM-PILOT-001-Q1`, source commit (historical #2118) `6b4d6a7a8a026e1b774870792406104a6ca6a9de`; exact UTF-8 LF question block 449 bytes, SHA-256 `4773e5e9c73c7ce92ecbbd0479df60f38fe8695dec554f5106b16f2f0cf72769`. Local extraction/readback, digest and three mutation guards PASS. Actual publication revision must be pinned separately after merge. No model call, external response, permissions, workflow or runtime changes.
+
+Next: after owner review/merge, separately clear model, exact Q1 read, time/budget and reviewer; Robert relays private reply, which remains UTKAST/HOLD until independently reviewed. Test transport/correlation before any further exchange. External direct write remains HOLD pending current identity, effective scope/main protection/bypass, absence of Actions/secrets/repo webhooks, revocation and explicit owner clearance. PM-038 publication and promotion remain separate.
+
+Publication preflight after #2119: base `6a4913eaede9eecb694c98df955bbd809672b7cf`, 23 observed open PRs, 9 older overlaps solely in this handover, no recent or missing known-file overlap. REVIEW because authoritative census completeness is unverified. Only a unique append on fresh main plus dedicated pilot guide; existing handover content preserved. Owner review and renewed merge check required, no automatic merge.
