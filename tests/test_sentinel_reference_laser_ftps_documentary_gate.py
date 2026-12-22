@@ -2619,6 +2619,120 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_laser_reference_support_contract"}', b""))
 
+    def exercise_laser_change_metric_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_change_metric_contract as metric
+        script = pathlib.Path(metric.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "89ff9840cbe45c48e32fbcc331435faf2ed0d57cb5b72d1550b896dccb8e99a6")
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        classes = ["fixture_clearcut", "fixture_clearcut", "fixture_stable", "fixture_stable",
+                   "fixture_partial_harvest", "fixture_storm_damage", "fixture_other_change",
+                   "fixture_harvest_unspecified", "fixture_indeterminate", "fixture_clearcut",
+                   "fixture_clearcut", "fixture_stable"]
+        roster = [{"group": "fixture_g%02d" % i, "family": "fixture_f%02d" % i,
+                   "split": "train" if i == 10 else "validation" if i == 11 else "test",
+                   "reference_class": cls, "support": i != 9} for i, cls in enumerate(classes)]
+        predictions = [{"group": "fixture_g%02d" % i, "decision": decision}
+                       for i, decision in enumerate(("fixture_clearcut_alert", "fixture_no_alert",
+                           "fixture_clearcut_alert", "fixture_no_alert", "fixture_clearcut_alert",
+                           "fixture_clearcut_alert", "fixture_no_alert"))]
+        def pin(rows):
+            return {"synthetic_only": True, "target": "fixture_explicit_clearcut", "roster_sha256": digest(rows)}
+        r = pin(roster)
+        def result_pin(receipt, preds):
+            return {"synthetic_only": True, "roster_receipt_sha256": digest(receipt),
+                    "predictions_sha256": digest(preds)}
+        proof = result_pin(r, predictions)
+        expected = {"decision": "HOLD", "network_requests": 0}
+        expected.update(dict.fromkeys(("actual_reference_verified", "actual_subtype_verified",
+            "actual_split_isolation_verified", "actual_model_execution_verified", "actual_accuracy_verified",
+            "actual_scope_or_timing_verified", "model_evaluation_authorized", "customer_release_authorized"), False))
+        def fraction(n, d):
+            return {"numerator": n, "denominator": d}
+        rates = {"precision": fraction(1,2), "recall": fraction(1,2),
+                 "specificity": fraction(1,2), "f1": fraction(2,4)}
+        counts = {"tp":1, "fp":1, "tn":1, "fn":1, "positive_abstain":0, "negative_abstain":0}
+        challenges = {"fixture_partial_harvest": {"alert":1,"no_alert":0,"abstain":0},
+                      "fixture_storm_damage": {"alert":1,"no_alert":0,"abstain":0},
+                      "fixture_other_change": {"alert":0,"no_alert":1,"abstain":0}}
+        census = {"roster_groups":12, "binary_groups":4, "binary_decided":4,
+                  "excluded_non_test":2, "excluded_unsupported":1, "excluded_uncertain_or_unspecified":2,
+                  "challenge_groups":3, "binary_counts":counts, "challenge_counts":challenges,
+                  "binary_decision_coverage":fraction(4,4),
+                  "decided_binary_metrics":rates, "complete_binary_metrics":rates}
+        def check(reason, *, rows=roster, rr=r, preds=predictions, rec=proof, result=None):
+            self.assertEqual(metric.rehearse_change_metrics(rows, rr, preds, rec),
+                             dict(expected, reason=reason, synthetic_metric_census=result,
+                                  synthetic_metric_consistent=result is not None))
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            check("synthetic_change_metric_complete", result=census)
+            abstain = copy.deepcopy(predictions)
+            abstain[0]["decision"] = "fixture_abstain"
+            check("fixture_metric_receipt_rejected", preds=abstain)
+            check("synthetic_change_metric_complete", preds=abstain, rec=result_pin(r, abstain),
+                  result=dict(census, binary_decided=3, binary_decision_coverage=fraction(3,4),
+                              binary_counts=dict(counts,tp=0,positive_abstain=1),
+                              decided_binary_metrics={"precision":fraction(0,1), "recall":fraction(0,1),
+                                                       "specificity":fraction(1,2), "f1":fraction(0,2)},
+                              complete_binary_metrics=None))
+            all_abstain = [dict(p, decision="fixture_abstain") for p in predictions]
+            check("synthetic_change_metric_complete", preds=all_abstain, rec=result_pin(r, all_abstain),
+                  result=dict(census, binary_decided=0, binary_decision_coverage=fraction(0,4),
+                              binary_counts=dict(tp=0,fp=0,tn=0,fn=0,positive_abstain=2,negative_abstain=2),
+                              challenge_counts={c:dict(alert=0,no_alert=0,abstain=1) for c in challenges},
+                              decided_binary_metrics=dict.fromkeys(rates), complete_binary_metrics=None))
+            for invalid in (None, {}, [], roster*3):
+                check("fixture_roster_rejected", rows=invalid)
+            for key, wrong in (("group","real"), ("family","real"), ("support",1), ("split","all"),
+                               ("reference_class","positive_harvest"), ("reference_class","unknown")):
+                bad = copy.deepcopy(roster)
+                bad[0][key] = wrong
+                check("fixture_roster_row_rejected", rows=bad)
+            bad = copy.deepcopy(roster)
+            bad[0]["owner_approved"] = True
+            check("fixture_roster_row_rejected", rows=bad)
+            bad = copy.deepcopy(roster)
+            bad[1]["group"] = bad[0]["group"]
+            check("fixture_duplicate_group", rows=bad)
+            bad = copy.deepcopy(roster)
+            bad[10]["family"] = bad[0]["family"]
+            check("fixture_cross_split_family", rows=bad)
+            bad[10]["split"] = "test"
+            check("fixture_duplicate_family", rows=bad)
+            changed = copy.deepcopy(roster)
+            changed[0]["reference_class"] = "fixture_harvest_unspecified"
+            check("fixture_roster_receipt_rejected", rows=changed)
+            only_other = [roster[4]]
+            check("fixture_no_binary_test_reference", rows=only_other, rr=pin(only_other))
+            for invalid in (None, predictions[:-1], predictions+[predictions[0]]):
+                check("fixture_prediction_count_rejected", preds=invalid)
+            for group in ("fixture_g07","fixture_g08","fixture_g09","fixture_g10","fixture_g11","fixture_g31",
+                          predictions[1]["group"]):
+                bad = copy.deepcopy(predictions)
+                bad[0]["group"] = group
+                check("fixture_prediction_scope_rejected", preds=bad)
+            bad = copy.deepcopy(predictions)
+            bad[0]["decision"] = True
+            check("fixture_prediction_scope_rejected", preds=bad)
+            for key in r:
+                check("fixture_roster_receipt_rejected", rr=dict(r, **{key:"wrong"}))
+            for key in proof:
+                check("fixture_metric_receipt_rejected", rec=dict(proof, **{key:"wrong"}))
+            check("fixture_metric_receipt_rejected", rec=dict(proof, owner_approved=True))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=10)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_change_metric_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -2630,6 +2744,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_laser_scan_date_contract()
         self.exercise_laser_sentinel_overlap_contract()
         self.exercise_laser_reference_support_contract()
+        self.exercise_laser_change_metric_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
