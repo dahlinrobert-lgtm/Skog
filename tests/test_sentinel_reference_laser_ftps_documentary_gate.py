@@ -531,7 +531,7 @@ class DocumentaryGateTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[1]
         source = root / "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py"
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
-                         "1971db0396c8be89c55e5ed3fa110dde4c2023894aa091c38f90be23c3f89666")
+                         "84220d3200f346a3e085a3f3f7213eaf661529a7d1b8d8f50cac7db21e8eeafc")
         # Artificial PE layout with two normal imports, named and ordinal.
         image = bytearray(1024)
         pe, opt, section = 64, 88, 328
@@ -563,6 +563,10 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual(result["reason"], reason)
             self.assertEqual(result["ordinary_imports"], imports)
             self.assertEqual(result["ordinary_import_count"], sum(n for _, n in imports))
+            self.assertIs(result["static_indicators_prove_no_egress"], False)
+            self.assertIs(result["static_indicators_complete_for_layout"], bool(imports))
+            if not imports:
+                self.assertIsNone(result["static_indicators"])
             for k in ("actual_dependency_provenance_verified", "actual_runtime_provenance_verified",
                       "actual_network_isolation_verified", "hard_os_deadline_verified", "native_binding_authorized",
                       "census_authorized", "listing_authorized", "download_authorized"):
@@ -570,6 +574,36 @@ class DocumentaryGateTests(unittest.TestCase):
             return result
         result = check(bytes(image), "ordinary_imports_observed", (("fixture.dll", 1), ("kernel32.dll", 1)))
         self.assertEqual(result["binary_sha256"], hashlib.sha256(image).hexdigest())
+        expected = dict(network_module_count=0, network_named_thunk_count=0,
+                        dynamic_loader_thunk_count=0, ordinal_thunk_count=1,
+                        api_set_module_count=0)
+        self.assertEqual(result["static_indicators"], expected)
+        for module, symbol, changes in (
+                (b"WS2_32.dll", b"connect", {"network_module_count": 1, "network_named_thunk_count": 1}),
+                (b"KERNEL32.dll", b"GetProcAddress", {"dynamic_loader_thunk_count": 1}),
+                (b"api-ms-test.dll", b"FixtureName", {"api_set_module_count": 1}),
+                (b"fixture2.dll", b"connect", {"network_named_thunk_count": 1}),
+                (b"KERNEL32.dll", b"getprocaddress", {})):
+            variant = bytearray(image)
+            variant[0x240:0x250] = (module + b"\0").ljust(16, b"\0")
+            variant[0x2A2:0x2C0] = (symbol + b"\0").ljust(30, b"\0")
+            with self.subTest(static_module=module, static_symbol=symbol):
+                observed = check(bytes(variant), "ordinary_imports_observed",
+                                 tuple(sorted((("fixture.dll", 1), (module.decode().lower(), 1)))))
+                self.assertEqual(observed["static_indicators"], {**expected, **changes})
+                self.assertNotIn(symbol.decode(), repr(observed["static_indicators"]))
+        # An apparent zero in all categories still cannot prove no egress.
+        no_hits = bytearray(image)
+        for p in (0x2C0, 0x2E0):
+            struct.pack_into("<QQ", no_hits, p, 0x10A0, 0)
+        observed = check(bytes(no_hits), "ordinary_imports_observed",
+                         (("fixture.dll", 1), ("kernel32.dll", 1)))
+        self.assertEqual(observed["static_indicators"], dict.fromkeys(expected, 0))
+        # Late parse failure must discard partial positive observations.
+        late_failure = bytearray(image)
+        late_failure[0x240:0x250] = b"WS2_32.dll\0".ljust(16, b"\0")
+        struct.pack_into("<Q", late_failure, 0x2E0, 0)
+        check(bytes(late_failure), "unsupported_pe_layout")
         for offset, fmt, value in (
                 (60, "I", 0xFFFFFFFF), (pe + 4, "H", 0x14C), (pe + 6, "H", 97),
                 (opt, "H", 0x10B), (opt + 108, "I", 15), (opt + 120, "I", 0xFFFFFFF0),
@@ -1013,6 +1047,9 @@ class DocumentaryGateTests(unittest.TestCase):
                 with guarded_binary.open("rb") as stream:
                     guarded_image = stream.read(dependency.MAX_BYTES + 1)
                 imports = dependency.inspect_fixture(guarded_image)
+                self.assertIs(imports["static_indicators_complete_for_layout"], True)
+                self.assertIs(imports["static_indicators_prove_no_egress"], False)
+                indicator_receipts = [(0, imports["static_indicators"])]
                 self.assertEqual(imports["decision"], "HOLD")
                 self.assertEqual(imports["reason"], "ordinary_imports_observed")
                 self.assertFalse(imports["actual_dependency_provenance_verified"])
@@ -1152,6 +1189,9 @@ class DocumentaryGateTests(unittest.TestCase):
                     with fixture_binary.open("rb") as stream:
                         variant_image = stream.read(dependency.MAX_BYTES + 1)
                     variant_census = dependency.inspect_fixture(variant_image)
+                    self.assertIs(variant_census["static_indicators_complete_for_layout"], True)
+                    self.assertIs(variant_census["static_indicators_prove_no_egress"], False)
+                    indicator_receipts.append((variant, variant_census["static_indicators"]))
                     self.assertEqual(variant_census["decision"], "HOLD")
                     self.assertEqual(variant_census["reason"], "ordinary_imports_observed")
                     self.assertFalse(variant_census["actual_dependency_provenance_verified"])
@@ -1265,6 +1305,16 @@ class DocumentaryGateTests(unittest.TestCase):
         # Emit after unittest's identity lines and only after temporary cleanup.
         if windows:
             atexit.register(print, build_receipt)
+            self.assertEqual([variant for variant, _ in indicator_receipts], [0, 1, 2])
+            for variant, counts in indicator_receipts:
+                self.assertEqual(set(counts), {"network_module_count", "network_named_thunk_count",
+                                              "dynamic_loader_thunk_count", "ordinal_thunk_count",
+                                              "api_set_module_count"})
+                self.assertTrue(all(type(n) is int and 0 <= n <= dependency.MAX_THUNKS
+                                    for n in counts.values()))
+                atexit.register(print, "Native Windows static egress indicators: variant=" + str(variant) +
+                                " " + " ".join(f"{key}={value}" for key, value in sorted(counts.items())) +
+                                " no_egress_proof=false isolation=held")
             atexit.register(print, "Native Windows repeat-build witness: same_toolchain_bytes_equal=true "
                             "timestamp_zero=true compiler_reference_match=" + str(repeat_result["historical_compiler_match"]).lower() +
                             " import_reference_match=" + str(repeat_result["historical_import_match"]).lower() +

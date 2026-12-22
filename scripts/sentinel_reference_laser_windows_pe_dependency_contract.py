@@ -19,9 +19,18 @@ MAX_THUNKS = 4096
 MAX_NAME = 256
 
 
-def _report(reason, digest=None, imports=()):
+# Deliberately finite indicators, not a complete catalogue of network routes.
+NETWORK_MODULES = frozenset(b"ws2_32.dll wsock32.dll winhttp.dll wininet.dll urlmon.dll dnsapi.dll iphlpapi.dll netapi32.dll rasapi32.dll".split())
+DYNAMIC_SYMBOLS = frozenset(b"GetProcAddress LoadLibraryA LoadLibraryW LoadLibraryExA LoadLibraryExW LdrLoadDll LdrGetProcedureAddress".split())
+NETWORK_SYMBOLS = frozenset(b"socket WSASocketA WSASocketW connect WSAConnect send sendto recv recvfrom getaddrinfo GetAddrInfoW WSAStartup WinHttpOpen WinHttpConnect WinHttpSendRequest InternetOpenA InternetOpenW InternetConnectA InternetConnectW HttpSendRequestA HttpSendRequestW DnsQuery_A DnsQuery_W".split())
+
+
+def _report(reason, digest=None, imports=(), indicators=None):
     return {"decision": "HOLD", "reason": reason, "binary_sha256": digest,
             "ordinary_imports": imports, "ordinary_import_count": sum(n for _, n in imports),
+            "static_indicators": indicators,
+            "static_indicators_complete_for_layout": indicators is not None,
+            "static_indicators_prove_no_egress": False,
             "actual_dependency_provenance_verified": False, "actual_runtime_provenance_verified": False,
             "actual_network_isolation_verified": False, "hard_os_deadline_verified": False,
             "native_binding_authorized": False, "census_authorized": False,
@@ -29,7 +38,7 @@ def _report(reason, digest=None, imports=()):
 
 
 def inspect_fixture(image):
-    """Return only normalized module names, counts and digest, always HOLD.
+    """Return normalized module names, counts, finite indicators and digest, always HOLD.
 
     This is a conservative layout subset, not a complete PE validity decision.
     Ordinary imports do not capture dynamic loading, forwarders, transitive
@@ -93,6 +102,9 @@ def inspect_fixture(image):
         p, _ = location(import_rva, import_size)
         modules = {}
         total = 0
+        indicators = dict(network_module_count=0, network_named_thunk_count=0,
+                          dynamic_loader_thunk_count=0, ordinal_thunk_count=0,
+                          api_set_module_count=0)
         terminated = False
         for i in range(min(import_size // 20, MAX_DLLS + 1)):
             lookup, stamp, forward, name, iat = struct.unpack_from("<IIIII", image, p + i * 20)
@@ -103,6 +115,8 @@ def inspect_fixture(image):
             dll = string(name, 80).lower()
             require(re.fullmatch(rb"[a-z0-9][a-z0-9_.-]*\.dll", dll) and b".." not in dll)
             require(dll not in modules)
+            indicators["network_module_count"] += int(dll in NETWORK_MODULES)
+            indicators["api_set_module_count"] += int(dll.startswith((b"api-ms-", b"ext-ms-")))
             lookup = lookup or iat
             n = 0
             while True:
@@ -117,16 +131,19 @@ def inspect_fixture(image):
                 require(total < MAX_THUNKS)
                 if value & (1 << 63):
                     require(value & 0x7FFFFFFFFFFF0000 == 0 and value & 0xFFFF != 0)
+                    indicators["ordinal_thunk_count"] += 1
                 else:
                     require(value <= 0xFFFFFFFD)
                     location(value, 3)  # hint plus first name byte
                     symbol = string(value + 2, MAX_NAME)
                     require(all(32 < c < 127 for c in symbol))
+                    indicators["network_named_thunk_count"] += int(symbol in NETWORK_SYMBOLS)
+                    indicators["dynamic_loader_thunk_count"] += int(symbol in DYNAMIC_SYMBOLS)
                 n += 1
                 total += 1
             require(n > 0)
             modules[dll] = n
         require(terminated and modules)
-        return _report("ordinary_imports_observed", digest, tuple((name.decode("ascii"), n) for name, n in sorted(modules.items())))
+        return _report("ordinary_imports_observed", digest, tuple((name.decode("ascii"), n) for name, n in sorted(modules.items())), indicators)
     except (ValueError, struct.error):
         return _report("unsupported_pe_layout", digest)
