@@ -161,8 +161,12 @@ class GeoPackageCheckoutTests(unittest.TestCase):
             match_commands = handoff_commands[:4] + [handoff_commands[4].replace(
                 " tests.test_property_snapshot_handoff ",
                 " tests.test_property_snapshot_handoff tests.test_property_snapshot_match ")]
-            self.assertEqual(c.profile(ROOT), (c.ROUTE_LINKED_HISTORY_SHA256, (10, 1, 1111), match_commands))
-            rebaseline_raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+            self.assertEqual(c.profile(ROOT), (c.ROUTE_BODEN_P0A_SHA256, (10, 1, 1118), match_commands))
+            linked_raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+                b'# Boden P0a capacity envelope: 82 modules, 1118 main tests (+7).\n', b'')
+            dest.write_bytes(linked_raw)
+            self.assertEqual(c.profile(root), (c.ROUTE_LINKED_HISTORY_SHA256, (10, 1, 1111), match_commands))
+            rebaseline_raw = linked_raw.replace(
                 b'# Linked history rotation: 82 modules, 1111 main tests (+10).\n', b'')
             dest.write_bytes(rebaseline_raw)
             self.assertEqual(c.profile(root), (c.ROUTE_REBASELINE_SHA256, (10, 1, 1101), match_commands))
