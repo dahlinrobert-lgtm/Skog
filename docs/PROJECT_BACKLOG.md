@@ -787,7 +787,7 @@ Historisk designpost för PM-033: [ordagrant arkiverad](PM033_BACKLOG_HISTORY_20
 | Prioritet | P2 – visuell identitet för webb och framtida app (föreslagen) |
 | Status | Designutredning pågår: ägaren har valt pixelträd, modern nordisk typografi och fyrfliksnavigation; slutlig design, fotografier och licenser ej verifierade. |
 | Mål | Undersöka autentiska människotagna fotografier med kostnadsfria användningsvillkor som bas för collage, grafisk profil och inspiration till egna ikoner för Skogssikt. |
-| Nästa steg | Ägarfastställd pixelträdsproportion: verifiera småskalig ikon och plattformsmasker; jämför licenskontrollerade A-typsnitt, invänta bekräftelse av föreslagen huvudslogan och inventera licensierade fotokandidater. Browser/tillgänglighet återstår. |
+| Nästa steg | Ägarfastställd kvadratisk ikon, 28 lokala rasterprov verifierade; jämför nu licenskontrollerade A-typsnitt, invänta bekräftelse av föreslagen huvudslogan och inventera licensierade fotokandidater. Plattformsmasker/browser/tillgänglighet återstår. |
 | Evidens | [PM-021, PM-024 och PM-028](PROJECT_BACKLOG.md); [PM-035 designriktning och prototyp](PM_035_VISUAL_DIRECTION_20261223.md) |
 
 | Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
