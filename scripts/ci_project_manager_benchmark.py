@@ -17,6 +17,8 @@ PROMOTED_WORKFLOW_SHA256 = "0256bbc35f15c42680942996edd788177c41fc9c3b501d17b14d
 FALLBACK_WORKFLOW_SHA256 = "27e7386e30fadf5652f7fcd4020d281703126010ea0aaf8510f93020a8bc9d11"
 PINNED_WORKFLOW_SHA256 = "7957f2cedce4221bf636e0ff1058e85ff579405e84affa17ee5c294084301678"
 PINNED_FALLBACK_WORKFLOW_SHA256 = "61718e89d2d7a12c8f454841499e302091408f310e36dbb1b5ab258dc7507301"
+INVENTORY_PINNED_WORKFLOW_SHA256 = "cf26054913aa3e464535bc598a049600aff0df79f09963ae26b1549a29300a67"
+INVENTORY_PINNED_FALLBACK_WORKFLOW_SHA256 = "09bedf88a1aed9dbfce892545b5cda052d1a06500c556a278e081ee659738993"
 JS = ("node --check docs/project-manager/auth-config.js",
       "node --check docs/project-manager/app.js")
 COMMANDS = JS + baseline.COMMANDS
@@ -34,7 +36,8 @@ def verify_workflow(root):
     raw = (root / WORKFLOW).read_bytes()
     bound = hashlib.sha256(raw).hexdigest()
     require(bound in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256,
-                      PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256),
+                      PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256,
+                      INVENTORY_PINNED_WORKFLOW_SHA256, INVENTORY_PINNED_FALLBACK_WORKFLOW_SHA256),
             "ordinary workflow changed; review and rebind")
     tests = raw.decode().split("  inventory:", 1)[0]
     actual = tuple(line.strip() for line in tests.splitlines()
