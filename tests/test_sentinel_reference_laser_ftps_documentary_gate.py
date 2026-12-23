@@ -3506,6 +3506,177 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
                              (2,b'{"decision":"HOLD","reason":"inert_calibration_holdout_contract"}',b""))
 
+    def exercise_laser_map_projection_contract(self):
+        import json
+        import struct
+        from scripts import sentinel_reference_laser_map_projection_contract as project
+        script = pathlib.Path(project.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "f9bde8082d18a7888d58b5e1b06ec590758ef1b40e6ecd2238063239dc43265e")
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        def sha(value):
+            return hashlib.sha256(value).hexdigest()
+        header = {"synthetic_only": True, "product": "fixture_laser_skog",
+                  "format": "fixture_normalized_g3_cog_header", "epsg": 3006,
+                  "pixel_type": "signed_int16_le", "unit": "dm", "band_count": 1,
+                  "mask_semantics": "fixture_0_invalid_1_valid", "width": 6, "height": 6,
+                  "transform": [100, 1, 0, 200, 0, -1], "bounds": [100, 194, 106, 200]}
+        def observation(values, days, mask=bytes([1])*36):
+            payload = struct.pack("<" + "h"*len(values), *values)
+            r = {"synthetic_only": True, "header_sha256": digest(header),
+                 "samples_sha256": sha(payload), "mask_sha256": sha(mask)}
+            links = [{"cell": "fixture_index_a", "acquisition_day": d}
+                     if m and v >= 5 else None for v,d,m in zip(values,days,mask)]
+            index = [{"cell": "fixture_index_a",
+                      "scan_days": sorted({a["acquisition_day"] for a in links if a is not None})}]
+            r2 = {"synthetic_only": True, "raster_receipt_sha256": digest(r),
+                  "index_rows_sha256": digest(index), "associations_sha256": digest(links)}
+            return {"header": header, "payload": payload, "mask": mask, "raster_receipt": r,
+                    "index_rows": index, "associations": links, "receipt": r2}
+        dates1, dates2 = ["2025-06-01"]*36, ["2026-06-01"]*36
+        before = observation([100]*36, dates1)
+        # 8 losses in columns 1 and 4, rows 1..4; 28 retained.
+        tracks = {7,10,13,16,19,22,25,28}
+        def values(indices, gap=20, retained=100):
+            return [gap if i in indices else retained for i in range(36)]
+        after = observation(values(tracks), dates2)
+        def pair(a,b):
+            return {"synthetic_only": True, "before_scan_receipt_sha256": digest(a["receipt"]),
+                    "after_scan_receipt_sha256": digest(b["receipt"])}
+        f = pair(before,after)
+        context = {"synthetic_only": True, "epsg": 3006, "bounds": [100,194,106,200],
+                   "before_day": "2025-06-01", "after_day": "2026-06-01",
+                   "optical_signal": "fixture_partial_canopy_loss", "treatment_context": "fixture_thinning_indication",
+                   "competing_context": "fixture_no_conflict_observed",
+                   "track_source": "fixture_height_track_indication", "track_observation_day": "2026-05-01"}
+        def pin(fr,ctx):
+            return {"synthetic_only": True, "feature_receipt_sha256": digest(fr),
+                    "context_sha256": digest(ctx)}
+        proof = pin(f,context)
+        expected = {"decision": "HOLD", "network_requests": 0}
+        expected.update(dict.fromkeys(("actual_physical_change_verified", "actual_clearcut_verified",
+            "actual_thinning_verified", "actual_cause_verified", "actual_context_verified",
+            "actual_track_evidence_verified", "actual_independence_verified", "actual_accuracy_verified",
+            "model_evaluation_authorized", "customer_release_authorized"), False))
+        clear_after = observation(values(set(range(28))), dates2)
+        clear_f = pair(before, clear_after)
+        clear_ctx = dict(context, optical_signal="fixture_extensive_loss",
+                         treatment_context="fixture_clearcut_indication",
+                         track_source="fixture_no_track_indication")
+        request = {"synthetic_only":True,"view":"fixture_internal_map_review","cell":"fixture_cell00"}
+        flags = {"decision":"HOLD","network_requests":0,"customer_map_payload":None,"customer_feed_payload":None}
+        flags.update(dict.fromkeys(("actual_geometry_verified","actual_change_verified","actual_class_verified",
+                                   "actual_event_date_verified","actual_quality_verified","actual_rights_verified",
+                                   "customer_release_authorized"),False))
+        def candidate_result(label,reason):
+            return dict(expected,synthetic_candidate=label,reason=reason)
+        def project_pin(fr,rec,req,label,reason):
+            return {"synthetic_only":True,"request_sha256":digest(req),"feature_receipt_sha256":digest(fr),
+                    "common_receipt_sha256":digest(rec),"candidate_result_sha256":digest(candidate_result(label,reason))}
+        thin = "fixture_thinning_candidate"
+        clear = "fixture_clearcut_candidate"
+        uncertain = "fixture_indeterminate"
+        positive = "fixture_single_candidate_only"
+        no_coherent = "fixture_no_coherent_candidate"
+        unresolved = "fixture_context_unresolved"
+        default_pin = project_pin(f,proof,request,thin,positive)
+        def preview(label,reason,n,rec,req):
+            category = {thin:"fixture_review_thinning_candidate",clear:"fixture_review_clearcut_candidate",
+                        uncertain:"fixture_review_indeterminate"}[label]
+            return {"synthetic_only":True,"view":"fixture_internal_map_review",
+                    "preview_ref":"fixture_preview_"+digest(rec),"cell":req["cell"],"category":category,
+                    "candidate_state":label,"candidate_reason":reason,
+                    "local_extent":{"frame":"fixture_pixel_grid","bounds":[0,0,6,6],
+                                    "role":"fixture_observation_support_not_change_footprint"},
+                    "observation_period":{"before_day":"2025-06-01","after_day":"2026-06-01","treatment_date":None},
+                    "quality":{"total_pixels":36,"usable_ordered_pixels":36,"loss_pixels":n,
+                               "equal_pixels":36-n,"gain_pixels":0,"large_loss_pixels":n,"calibrated_confidence":None},
+                    "projection_receipt_sha256":digest(rec),"customer_visibility":"not_assessed","rights_evidence_ref":None}
+        def check(reason, *, b=after,fr=f,ctx=context,common=None,req=request,rec=None,
+                  label=thin,candidate_reason=positive,n=None):
+            if common is None:
+                common = pin(fr,ctx)
+            if rec is None:
+                rec = project_pin(fr,common,req,label,candidate_reason)
+            wanted = None if n is None else preview(label,candidate_reason,n,rec,req)
+            self.assertEqual(project.rehearse_map_projection(before,b,fr,ctx,common,req,rec),
+                             dict(flags,reason=reason,synthetic_preview_consistent=wanted is not None,
+                                  synthetic_internal_preview=wanted))
+        success = "synthetic_internal_map_preview_complete"
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket","socket.create_connection","socket.getaddrinfo",
+                                     "ssl.SSLContext","ssl.create_default_context","builtins.open",
+                                     "pathlib.Path.open","subprocess.Popen")]
+            # Independent result and coverage oracle; exact objects go to actual arbitration.
+            with patch.object(project.candidate,"rehearse_two_class_candidate",
+                              wraps=project.candidate.rehearse_two_class_candidate) as spy:
+                check(success,n=8)
+                spy.assert_called_once()
+                for actual,wanted in zip(spy.call_args.args,(before,after,f,context,proof)):
+                    self.assertEqual(actual,wanted)
+            check(success,b=clear_after,fr=clear_f,ctx=clear_ctx,label=clear,n=28)
+            for ctx in (dict(context,competing_context="fixture_storm_conflict"),
+                        dict(context,treatment_context="fixture_selective_harvest_indication"),
+                        dict(context,optical_signal="fixture_mixed"),
+                        dict(context,track_source="fixture_unknown")):
+                check(success,ctx=ctx,label=uncertain,candidate_reason=unresolved,n=8)
+            unchanged = observation([100]*36,dates2)
+            check(success,b=unchanged,fr=pair(before,unchanged),label=uncertain,
+                  candidate_reason=no_coherent,n=0)
+            check(success,ctx=clear_ctx,label=uncertain,candidate_reason=no_coherent,n=8)
+            req = dict(request,cell="fixture_cell01")
+            check(success,req=req,n=8)
+            check("fixture_projection_receipt_rejected",req=req,rec=default_pin)
+            # Changing context or paired bytes with coherent pins requires a new projection receipt.
+            ctx = dict(context,track_source="fixture_orthophoto_track_indication")
+            check("fixture_projection_receipt_rejected",ctx=ctx,rec=default_pin)
+            check("fixture_projection_receipt_rejected",b=clear_after,fr=clear_f,ctx=clear_ctx,rec=default_pin)
+            for req in (dict(request,view="customer_map"),dict(request,cell="real_parcel"),
+                        dict(request,synthetic_only=1),dict(request,customer_release_authorized=True),
+                        dict(request,geometry={"type":"Polygon"}),{}):
+                with patch.object(project.candidate,"rehearse_two_class_candidate",
+                                  side_effect=AssertionError("wrong view must not evaluate")) as spy:
+                    check("fixture_review_request_rejected",req=req)
+                    spy.assert_not_called()
+            for k in default_pin:
+                check("fixture_projection_receipt_rejected",rec=dict(default_pin,**{k:"wrong"}))
+                check("fixture_projection_receipt_rejected",rec={p:v for p,v in default_pin.items() if p!=k})
+            check("fixture_projection_receipt_rejected",rec=dict(default_pin,customer_visibility="approved"))
+            check("fixture_review_evidence_required",ctx=dict(context,bounds=[0,0,6,6]))
+            check("fixture_review_evidence_required",ctx=dict(context,after_day="2026-06-02"))
+            check("fixture_review_evidence_required",ctx=dict(context,track_source="fixture_orthophoto_track_indication"),
+                  common=proof)
+            check("fixture_review_evidence_required",b=clear_after)
+            masked = observation(values(tracks),dates2,mask=bytes([0]+[1]*35))
+            check("fixture_review_evidence_required",b=masked,fr=pair(before,masked))
+            good = candidate_result(thin,positive)
+            for bad in (dict(good,customer_release_authorized=True),dict(good,actual_accuracy_verified=True),
+                        dict(good,network_requests=False),dict(good,synthetic_candidate="fixture_stable"),
+                        dict(good,reason=no_coherent),dict(good,unexpected=True),{}):
+                with patch.object(project.candidate,"rehearse_two_class_candidate",return_value=bad):
+                    check("fixture_candidate_report_rejected")
+            with patch.object(project.candidate,"rehearse_two_class_candidate",
+                              return_value=candidate_result(uncertain,"fixture_dual_candidate_conflict")):
+                check("fixture_review_evidence_required")
+            # Isolate output-schema guards from arbitration for impossible injected reports.
+            quality = project.features.rehearse_change_features(before,after,f)
+            for bad in (dict(quality,customer_release_authorized=True),
+                        dict(quality,synthetic_change_features=dict(quality["synthetic_change_features"],loss_pixels=9)),
+                        dict(quality,synthetic_change_features=dict(quality["synthetic_change_features"],excluded_pixels=1)),
+                        dict(quality,synthetic_change_features=dict(quality["synthetic_change_features"],large_loss_pixels=9)),{}):
+                with patch.object(project.candidate,"rehearse_two_class_candidate",return_value=good), \
+                     patch.object(project.features,"rehearse_change_features",return_value=bad):
+                    check("fixture_quality_report_rejected")
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([],["--customer-map"],["--owner-approved"]):
+            result = subprocess.run([sys.executable,"-I","-S","-B",str(script),*args],
+                                    capture_output=True,timeout=10)
+            self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                             (2,b'{"decision":"HOLD","reason":"inert_map_projection_contract"}',b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -3524,6 +3695,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_laser_two_class_candidate_contract()
         self.exercise_laser_two_class_metric_contract()
         self.exercise_laser_calibration_holdout_contract()
+        self.exercise_laser_map_projection_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
