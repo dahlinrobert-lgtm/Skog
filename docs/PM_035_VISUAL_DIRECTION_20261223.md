@@ -368,9 +368,16 @@ Samordning: SAT-LASER-14D i parallell #2170 (exakt granskat head, inte godkänt 
 
 | Etapp | Nuläge | Nästa konkreta acceptans |
 |---|---|---|
-| Grafisk identitet | Kvadratpixelträd och mjuk nordisk riktning A valda | Exakt fontfamilj (Source Sans 3 rekommenderad), huvudslogan (Se skogen med nya ögon föreslagen); därefter separat fontdistribution/licens- och varumärkesgranskning. |
+| Grafisk identitet | Kvadratpixelträd, mjuk nordisk riktning A och Source Sans 3 ägarvalda | Ägaren väljer att behålla ”Se skogen med nya ögon” som förslag. Nästa: separat fontdistribution, licens-/varumärkesgranskning och visuell kontroll av vald font. |
 | Fotoredaktion | 5 deklarerade öppna källor, 4 säsonger, 0 originalbytes verifierade och 0 publiceringsgodkända | Välj en kandidat för separat, avgränsad originalhämtning och privat visuell/rättighetsgranskning; reservyta kvar. Kontakt på separat Dot-spår, inget nytt utskick här. |
 | Fyrvy/karta | Sammanhängande syntetisk resa och semantik verifierade offline | En gemensam framtida provenance-/isolation-/deadlineplan med SAT-LASER-14D, men separata mandat och resultat. 0/25 verkliga designbrowserfall; F1R 0/8 separat. |
 | Kundintegration | Ej påbörjad i detta designspår | Browser + mänsklig visuell och tillgänglighetsgranskning, godkänd profil/bild, återanvänd befintligt webbskal och behörighets-/datagrindar. |
 
-Ägarval av exakt font/slogan efterfrågat, inte tillskrivet ägaren utan uttryckligt svar. Första rekommenderade offentliga fotobas är fortsatt oberoende av fotografpartnerskap; inga nya licensanspråk. Ingen produktionskod, foto-/fontanskaffning, konto-/kontakt-, CI- eller deployändring. P2/delmål oförändrade. Nästa: slutför ägarval och gemensamt runtimeförutsättningsunderlag; välj en enda fotokandidat för separat godkännande. Bevara HOLD fram till faktisk evidens.
+Robert bekräftar 2026-12-23 Source Sans 3 som exakt fontfamilj och väljer uttryckligen att behålla huvudsloganen som förslag tills vidare. Fontfamiljens val är inte distributions-, produktions- eller varumärkesgodkännande. Första rekommenderade offentliga fotobas är fortsatt oberoende av fotografpartnerskap; inga nya licensanspråk. Ingen produktionskod, foto-/fontanskaffning, konto-/kontakt-, CI- eller deployändring. P2/delmål oförändrade. Nästa: förbered verifierat fontunderlag och gemensamt runtimeförutsättningsunderlag; välj en enda fotokandidat för separat godkännande. Bevara HOLD fram till faktisk evidens.
+
+### Nästa typografisteg (förslag, ej implementerat)
+
+- Utgå från Source Sans 3 och samma referenssymbol; återanvänd de redan granskade font-/licensblobbarna och SHA-256 i typografiavsnittet ovan. Inget nytt fontbyte, utskick eller produktionsasset i denna PR.
+- Föreslagen gemensam rollmatris för webb/mobil: ordmärke och rubriker 500, löptext och kompletterande information 400 samt tydlig fallback i systemfont. Testa verklig rendering, svenska ÅÄÖåäö, gränssnittets etiketter, textförstoring, små skärmar och layoutskifte innan vikter, storlekar eller spacing låses. Slogan endast i tillfälliga jämförelseprov, aldrig som krav i banner/ordmärke.
+- Förbered separat förslag till lokal fontdistribution med oförändrad källfil eller dokumenterat derivat, fullständig tillhörande licens/copyright, inga tredjepartsfontanrop. Kontrollera filstorlek och laddningsbeteende. Anskaffning/distribution och verklig browserkörning kräver respektive granskning och mandat.
+- Befintlig semantisk palett och kartlegend är redan offlineverifierade (23 kontrastpar); återanvänd dem i ett gemensamt tokens-/komponentprov utan att ändra kvadratpixelträdet, fyrvyerna eller produktionsskal. Slutliga färger, vikter och spacing bedöms visuellt innan de fastställs.
