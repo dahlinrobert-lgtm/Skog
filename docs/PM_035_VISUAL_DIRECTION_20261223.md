@@ -59,3 +59,21 @@ Efter att #2147 mergats väljer Robert A – mjuk nordisk typografisk riktning (
 Ägaren uttrycker positiv återkoppling på "Se skogen med nya ögon" och frågar om en eller flera slogans. Rekommendation (inte slutligt godkänd): en stabil huvudslogan "Se skogen med nya ögon." samt flexibla kompletterande budskap utifrån sammanhang: "Förstå skogen i förändring" (Flöde), "Närmare din skog" (Min bevakning), "Upptäck mer av skogen" (Sök / Utforska), "Från förändring till insikt" (analyskommunikation). Dessa är exempel på extern kommunikation, inte krav på text i varje appvy. Fotobanner ska även fortsättningsvis låta fotografiet och krediteringen stå i centrum. Inget nytt innehåll eller produktionsändring; separat ägarbekräftelse och varumärkesgranskning före låsning/publicering av slogan.
 
 Nästa: jämför exakta licenskontrollerade typsnitt inom A, kontrollera småskalig läsbarhet på mobil/dator; föreslå konkret typografisk profil och invänta bekräftelse av huvudslogan. Foto- och webbläsaracceptans kvarstår. PM-035-A–C, P2 och tidigare grindar oförändrade.
+
+## Ägarfastställd ikonproportion – 2026-12-23
+
+Robert anger att logotypens dimension ska följa den uppladdade referensbilden. Den valda geometrin ersätter tidigare ungefärlig provgeometri. Referensfil: `1798049715269.png`, PNG RGBA 216 × 216, SHA-256 `90ae3132cfcb78ab5a900ebfe83ef16ab8541f90f7662a306e60428377e344d2` (originalet bevaras i ägarens bilaga; inte kopierat till repot).
+
+Mätt på källbildens pixelmask: trädets grönfärgade utsträckning x=41–174, y=30–183 inklusive (134 × 154 px, cirka 62 % bredd, 71 % höjd); 22 celler i åtta rader med 1,1,3,3,5,7,1,1 celler. Transparenta hörn, bakgrund RGB 16,44,32 = #102C20. Centrumfärger #C5E87C, #91C64E, #60953D.
+
+Normaliserad, skalbar [SVG-referens](../skogskoll/tests/fixtures/pm035-pixel-tree-reference.svg) (vektortolkning av raster, inte byteidentisk):
+- viewBox 0 0 216 216; bakgrundskvadrat 216 × 216, hörnradie 54; ingen text.
+- 7 kolumner × 8 rader, 17,5 × 17,5 celler, 19,5 steg, 2 mellanrum, cellradie 1. X = 40,75 + 19,5 × kolumn; Y = 30,25 + 19,5 × rad. Vektorns yttre cellgränser x 40,75–175,25, y 30,25–184,25. Trädets mittaxel x 108; bibehåll marginalerna och formen vid proportionell skalning. Normaliseringen approximerar antialiasade rasterkanter.
+- Rader som sju kolumner, punkt = ingen cell, L = ljus, M = mellan, D = mörk:
+  `...M...`, `...D...`, `..DML..`, `..DML..`, `.MLDML.`, `DMLDMLD`, `...L...`, `...M...`.
+- Alla säsongsvarianter byter endast dessa tre tonvärden, bakgrund, placering och cellordning oförändrade. Referenspaletten motsvarar prototypens vårpalett; sommar kvar som tidigare prototypstandard, inte nytt säsongsbeslut.
+- Detta är proportionell formreferens; respektive plattforms ikonmask, säkerhetszon, småskalig läsbarhet, export och varumärkesgranskning behöver verifieras före release. Ingen ny sloganstatus.
+
+Prototypens inline-pixelträd är uppdaterat till samma koordinater som SVG. Lokal Python/Pillow: 22/22 vektorcellcentrum matchar referens-PNG:s exakta RGB och position, 22 unika centrum, SVG-bg/viewBox verifierade. Node syntax PASS; syntetisk DOM-shim: referenspalettens alla rektangelattribut matchar SVG, fyra distinkta paletter med exakt oförändrad geometri PASS. Ingen pixelperfekt kantjämförelse, verklig browserrendering eller användartest; Chromium-binär saknas fortfarande. Ingen extern bild/font, kundvisning eller produktionsändring.
+
+Nästa: kontrollera ikon vid 16/24/32/44/48/192/512 px och plattformsanpassning, välj licenskontrollerat typsnitt inom A, därefter fotokandidater. Tidigare sloganbeslut kvar som förslag, P2/delmål och övriga grindar oförändrade.
