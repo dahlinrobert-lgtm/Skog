@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Skogssikt – syntetiskt förändringsprov</title>
+<style>
+:root{color-scheme:light;--forest:#102f22;--ink:#20352a;--muted:#52675a;--line:#d8e1d7;--control:#748779;--selected:#e1ebdf;--uncertain:#f5e8cc;--uncertain-ink:#644517;--reserve:#e2e8de;--paper:#f6f7f2;--white:#fff;font:16px/1.5 system-ui,sans-serif;background:var(--paper);color:var(--ink)}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid var(--line);padding:16px max(16px,calc((100% - 1040px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:21px;letter-spacing:.01em;color:var(--forest)}header small{font-size:.8rem;color:var(--muted);text-align:right}main{max-width:1072px;margin:0 auto;padding:24px 16px 48px}h1{font-size:clamp(1.75rem,4vw,2.4rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 8px}h2{font-size:1.2rem;margin:0 0 8px}p{margin:0 0 12px}.muted{color:var(--muted);font-size:.88rem}.notice{border-left:4px solid #91601b;background:var(--uncertain);color:var(--uncertain-ink);padding:12px 16px;border-radius:4px;margin:18px 0}.notice p{margin:0}fieldset{border:1px solid var(--line);border-radius:12px;background:white;margin:20px 0 12px;padding:12px 16px}legend{font-weight:650;padding:0 8px}.filters{display:flex;gap:12px 24px;flex-wrap:wrap}label{min-height:44px;display:flex;gap:8px;align-items:center;cursor:pointer}input{width:20px;height:20px;accent-color:#204b36}button,input{font:inherit}button:focus-visible,input:focus-visible{outline:3px solid #91601b;outline-offset:3px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.panel{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}.items{display:grid;gap:10px}.item{width:100%;text-align:left;border:1px solid var(--control);background:white;color:var(--ink);border-radius:8px;padding:12px;display:grid;gap:3px;cursor:pointer;min-height:44px}.item[aria-pressed="true"]{border:2px solid #204b36;padding:11px;background:var(--selected)}.map-card{grid-template-columns:76px minmax(0,1fr);align-items:center}.map-grid{width:68px;height:68px;border:2px solid #52675a;display:block;background-color:var(--reserve);background-image:linear-gradient(to right,#c0c9bd 1px,transparent 1px),linear-gradient(to bottom,#c0c9bd 1px,transparent 1px);background-size:calc(100% / 6) calc(100% / 6);border-radius:4px}.map-grid[data-kind="fixture_review_clearcut_candidate"]{border-style:solid;border-color:#102f22}.map-grid[data-kind="fixture_review_thinning_candidate"]{border-style:double;border-width:4px;border-color:#204b36}.map-grid[data-kind="fixture_review_indeterminate"]{border-style:dashed;border-color:var(--uncertain-ink)}.item-title{display:block;font-weight:650;font-size:1rem}.item-meta{display:block;color:var(--muted);font-size:.85rem}.item-copy{min-width:0}.detail{margin-top:16px;background:white;border:1px solid var(--line);border-radius:12px;padding:16px}.empty{padding:10px 0;color:var(--muted)}[hidden]{display:none!important}@media(max-width:720px){.layout{grid-template-columns:1fr}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><strong>Skogssikt</strong><small>Tekniskt designprov · offline</small></header>
+<main>
+<h1>Skogens förändringar</h1>
+<p class="muted">Jämför möjliga förändringar i kartvyn och observationsflödet.</p>
+<div class="notice" role="note"><p><strong>Syntetiskt testunderlag</strong> – inga verkliga platser, händelser eller verifierade avverkningar. Testytorna visar observationsstödet, inte förändringens utbredning.</p></div>
+<fieldset id="filters"><legend>Visa observationer</legend><div class="filters">
+<label><input id="clear" type="checkbox" checked>Kalavverkningskandidater</label>
+<label><input id="thin" type="checkbox" checked>Gallringskandidater</label>
+<label><input id="unknown" type="checkbox" checked>Obestämda observationer</label>
+</div></fieldset>
+<p id="status" role="status" aria-live="polite"></p>
+<div class="layout">
+<section class="panel" aria-labelledby="map-title"><h2 id="map-title">Karta – lokala testytor</h2><p class="muted">Ingen geografisk karta. En ruta per observation.</p><div id="map-items" class="items"></div><p id="map-empty" class="empty" hidden>Inga valda observationer i testunderlaget.</p></section>
+<section class="panel" aria-labelledby="timeline-title"><h2 id="timeline-title">Observationsflöde</h2><p class="muted">Sorterat efter observationens slutdatum, inte åtgärdsdatum.</p><div id="timeline-items" class="items"></div><p id="timeline-empty" class="empty" hidden>Inga valda observationer i testunderlaget.</p></section>
+</div>
+<section class="detail" aria-labelledby="detail-title"><h2 id="detail-title">Observationsunderlag</h2><p id="detail-text">Välj en observation i någon av vyerna.</p><p class="muted">Ingen kalibrerad träffsäkerhet. Ingen kundpublicering.</p></section>
+</main>
+<script type="application/json" id="fixture-data">
+{"actual_change_verified":false,"actual_class_verified":false,"actual_event_date_verified":false,"actual_feed_event_created":false,"actual_geometry_verified":false,"actual_quality_verified":false,"actual_rights_verified":false,"customer_feed_payload":null,"customer_map_payload":null,"customer_release_authorized":false,"decision":"HOLD","network_requests":0,"reason":"synthetic_shared_review_complete","synthetic_shared_review":{"map_review_items":[{"candidate_reason":"fixture_single_candidate_only","candidate_state":"fixture_clearcut_candidate","category":"fixture_review_clearcut_candidate","cell":"fixture_cell01","customer_visibility":"not_assessed","local_extent":{"bounds":[0,0,6,6],"frame":"fixture_pixel_grid","role":"fixture_observation_support_not_change_footprint"},"observation_period":{"after_day":"2026-07-01","before_day":"2025-06-01","treatment_date":null},"preview_ref":"fixture_preview_0fb854916e466ce27d766430a27ded846ae8560effb9a31664795b26821fccb6","projection_receipt_sha256":"0fb854916e466ce27d766430a27ded846ae8560effb9a31664795b26821fccb6","quality":{"calibrated_confidence":null,"equal_pixels":8,"gain_pixels":0,"large_loss_pixels":28,"loss_pixels":28,"total_pixels":36,"usable_ordered_pixels":36},"rights_evidence_ref":null,"synthetic_only":true},{"candidate_reason":"fixture_single_candidate_only","candidate_state":"fixture_thinning_candidate","category":"fixture_review_thinning_candidate","cell":"fixture_cell00","customer_visibility":"not_assessed","local_extent":{"bounds":[0,0,6,6],"frame":"fixture_pixel_grid","role":"fixture_observation_support_not_change_footprint"},"observation_period":{"after_day":"2026-06-01","before_day":"2025-06-01","treatment_date":null},"preview_ref":"fixture_preview_1fa3814adcf528d8617ffc0b6bee091f4e070730341078f132e5768cae18eb44","projection_receipt_sha256":"1fa3814adcf528d8617ffc0b6bee091f4e070730341078f132e5768cae18eb44","quality":{"calibrated_confidence":null,"equal_pixels":28,"gain_pixels":0,"large_loss_pixels":8,"loss_pixels":8,"total_pixels":36,"usable_ordered_pixels":36},"rights_evidence_ref":null,"synthetic_only":true},{"candidate_reason":"fixture_context_unresolved","candidate_state":"fixture_indeterminate","category":"fixture_review_indeterminate","cell":"fixture_cell02","customer_visibility":"not_assessed","local_extent":{"bounds":[0,0,6,6],"frame":"fixture_pixel_grid","role":"fixture_observation_support_not_change_footprint"},"observation_period":{"after_day":"2026-06-01","before_day":"2025-06-01","treatment_date":null},"preview_ref":"fixture_preview_cbe22925b3d21db9f6ecf37763075dce7929cde4d61f3bd3877a55f79beb91d8","projection_receipt_sha256":"cbe22925b3d21db9f6ecf37763075dce7929cde4d61f3bd3877a55f79beb91d8","quality":{"calibrated_confidence":null,"equal_pixels":28,"gain_pixels":0,"large_loss_pixels":8,"loss_pixels":8,"total_pixels":36,"usable_ordered_pixels":36},"rights_evidence_ref":null,"synthetic_only":true}],"observation_count":3,"review_receipt_sha256":"5e6a312921e742051fb897b97bf9c447bc00582fbfd77f2dd68fa2a0ada8b3d6","synthetic_only":true,"timeline_day_semantics":"fixture_observation_end_not_event_or_detection","timeline_review_items":[{"candidate_reason":"fixture_single_candidate_only","candidate_state":"fixture_clearcut_candidate","category":"fixture_review_clearcut_candidate","cell":"fixture_cell01","customer_visibility":"not_assessed","detected_at":null,"event_id":null,"observation_end_day":"2026-07-01","observation_period":{"after_day":"2026-07-01","before_day":"2025-06-01","treatment_date":null},"preview_ref":"fixture_preview_0fb854916e466ce27d766430a27ded846ae8560effb9a31664795b26821fccb6","projection_receipt_sha256":"0fb854916e466ce27d766430a27ded846ae8560effb9a31664795b26821fccb6","quality":{"calibrated_confidence":null,"equal_pixels":8,"gain_pixels":0,"large_loss_pixels":28,"loss_pixels":28,"total_pixels":36,"usable_ordered_pixels":36},"rights_evidence_ref":null,"source_event_at":null,"source_published_at":null,"synthetic_only":true},{"candidate_reason":"fixture_single_candidate_only","candidate_state":"fixture_thinning_candidate","category":"fixture_review_thinning_candidate","cell":"fixture_cell00","customer_visibility":"not_assessed","detected_at":null,"event_id":null,"observation_end_day":"2026-06-01","observation_period":{"after_day":"2026-06-01","before_day":"2025-06-01","treatment_date":null},"preview_ref":"fixture_preview_1fa3814adcf528d8617ffc0b6bee091f4e070730341078f132e5768cae18eb44","projection_receipt_sha256":"1fa3814adcf528d8617ffc0b6bee091f4e070730341078f132e5768cae18eb44","quality":{"calibrated_confidence":null,"equal_pixels":28,"gain_pixels":0,"large_loss_pixels":8,"loss_pixels":8,"total_pixels":36,"usable_ordered_pixels":36},"rights_evidence_ref":null,"source_event_at":null,"source_published_at":null,"synthetic_only":true},{"candidate_reason":"fixture_context_unresolved","candidate_state":"fixture_indeterminate","category":"fixture_review_indeterminate","cell":"fixture_cell02","customer_visibility":"not_assessed","detected_at":null,"event_id":null,"observation_end_day":"2026-06-01","observation_period":{"after_day":"2026-06-01","before_day":"2025-06-01","treatment_date":null},"preview_ref":"fixture_preview_cbe22925b3d21db9f6ecf37763075dce7929cde4d61f3bd3877a55f79beb91d8","projection_receipt_sha256":"cbe22925b3d21db9f6ecf37763075dce7929cde4d61f3bd3877a55f79beb91d8","quality":{"calibrated_confidence":null,"equal_pixels":28,"gain_pixels":0,"large_loss_pixels":8,"loss_pixels":8,"total_pixels":36,"usable_ordered_pixels":36},"rights_evidence_ref":null,"source_event_at":null,"source_published_at":null,"synthetic_only":true}],"view":"fixture_internal_shared_review"},"synthetic_shared_review_consistent":true}
+</script>
+<script>
+'use strict';
+(() => {
+  const byId=id=>document.getElementById(id);
+  const kinds={
+    fixture_review_clearcut_candidate:{label:'Kalavverkningskandidat',state:'fixture_clearcut_candidate',control:'clear'},
+    fixture_review_thinning_candidate:{label:'Gallringskandidat',state:'fixture_thinning_candidate',control:'thin'},
+    fixture_review_indeterminate:{label:'Obestämd observation',state:'fixture_indeterminate',control:'unknown'}
+  };
+  const sharedKeys=['synthetic_only','preview_ref','cell','category','candidate_state','candidate_reason','observation_period','quality','projection_receipt_sha256','customer_visibility','rights_evidence_ref'];
+  const actualFlags=['actual_geometry_verified','actual_change_verified','actual_class_verified','actual_event_date_verified','actual_quality_verified','actual_rights_verified','actual_feed_event_created','customer_release_authorized'];
+  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const keys=(x,ks)=>object(x)&&Object.keys(x).sort().join('|')===[...ks].sort().join('|');
+  const canon=x=>Array.isArray(x)?x.map(canon):object(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x;
+  const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
+  const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+  const day=x=>typeof x==='string'&&/^20\d\d-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+  const int=x=>Number.isSafeInteger(x)&&x>=0;
+  function verify(report){
+    if(!keys(report,['decision','reason','synthetic_shared_review_consistent','synthetic_shared_review','customer_map_payload','customer_feed_payload','network_requests',...actualFlags])||
+       report.decision!=='HOLD'||report.reason!=='synthetic_shared_review_complete'||report.synthetic_shared_review_consistent!==true||
+       report.customer_map_payload!==null||report.customer_feed_payload!==null||report.network_requests!==0||
+       actualFlags.some(k=>report[k]!==false))throw Error('fixture report rejected');
+    const page=report.synthetic_shared_review;
+    if(!keys(page,['synthetic_only','view','review_receipt_sha256','observation_count','timeline_day_semantics','map_review_items','timeline_review_items'])||
+       page.synthetic_only!==true||page.view!=='fixture_internal_shared_review'||!hex(page.review_receipt_sha256)||
+       page.timeline_day_semantics!=='fixture_observation_end_not_event_or_detection'||
+       !int(page.observation_count)||page.observation_count<1||page.observation_count>8||
+       !Array.isArray(page.map_review_items)||!Array.isArray(page.timeline_review_items)||
+       page.map_review_items.length!==page.observation_count||page.timeline_review_items.length!==page.observation_count)throw Error('fixture page rejected');
+    const refs=new Set(),cells=new Set();
+    return page.map_review_items.map((m,i)=>{
+      const t=page.timeline_review_items[i];
+      if(!keys(m,[...sharedKeys,'local_extent'])||
+         !keys(t,[...sharedKeys,'observation_end_day','detected_at','event_id','source_event_at','source_published_at'])||
+         sharedKeys.some(k=>!same(m[k],t[k]))||m.synthetic_only!==true||
+         typeof m.cell!=='string'||!/^fixture_cell(?:0[0-9]|1[0-5])$/.test(m.cell)||
+         !hex(m.projection_receipt_sha256)||m.preview_ref!=='fixture_preview_'+m.projection_receipt_sha256||
+         refs.has(m.preview_ref)||cells.has(m.cell)||!Object.hasOwn(kinds,m.category)||
+         m.candidate_state!==kinds[m.category].state||m.customer_visibility!=='not_assessed'||m.rights_evidence_ref!==null||
+         ['detected_at','event_id','source_event_at','source_published_at'].some(k=>t[k]!==null))throw Error('fixture parity rejected');
+      const period=m.observation_period,q=m.quality,e=m.local_extent;
+      if(!keys(period,['before_day','after_day','treatment_date'])||!day(period.before_day)||!day(period.after_day)||
+         period.before_day>=period.after_day||period.treatment_date!==null||t.observation_end_day!==period.after_day||
+         !keys(q,['total_pixels','usable_ordered_pixels','loss_pixels','equal_pixels','gain_pixels','large_loss_pixels','calibrated_confidence'])||
+         Object.keys(q).filter(k=>k!=='calibrated_confidence').some(k=>!int(q[k]))||
+         q.calibrated_confidence!==null||q.total_pixels<1||q.total_pixels!==q.usable_ordered_pixels||
+         q.loss_pixels+q.equal_pixels+q.gain_pixels!==q.total_pixels||q.large_loss_pixels>q.loss_pixels||
+         !keys(e,['frame','bounds','role'])||e.frame!=='fixture_pixel_grid'||e.role!=='fixture_observation_support_not_change_footprint'||
+         !Array.isArray(e.bounds)||e.bounds.length!==4||!e.bounds.every(int)||e.bounds[0]!==0||e.bounds[1]!==0||
+         e.bounds[2]<1||e.bounds[3]<1||e.bounds[2]>64||e.bounds[3]>64||e.bounds[2]*e.bounds[3]!==q.total_pixels||
+         (m.candidate_state==='fixture_indeterminate'?!['fixture_context_unresolved','fixture_no_coherent_candidate'].includes(m.candidate_reason):m.candidate_reason!=='fixture_single_candidate_only'))throw Error('fixture evidence rejected');
+      if(i>0){const prev=page.map_review_items[i-1];if(prev.observation_period.after_day<period.after_day||
+         (prev.observation_period.after_day===period.after_day&&prev.cell>=m.cell))throw Error('fixture order rejected');}
+      refs.add(m.preview_ref);cells.add(m.cell);return m;
+    });
+  }
+  let rows=[];
+  let selected=null;
+  const count=()=>rows.filter(r=>byId(kinds[r.category].control).checked);
+  const range=r=>r.observation_period.before_day+' – '+r.observation_period.after_day;
+  const support=r=>r.quality.usable_ordered_pixels+'/'+r.quality.total_pixels+' användbara testpixlar';
+  const displayCell=r=>'Testyta '+(Number(r.cell.slice(-2))+1);
+  function node(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;}
+  function card(row,map){
+    const button=node('button','item '+(map?'map-card':''));
+    button.type='button';button.dataset.ref=row.preview_ref;button.setAttribute('aria-pressed',String(selected===row.preview_ref));
+    if(map){const grid=node('span','map-grid');grid.dataset.kind=row.category;grid.setAttribute('aria-hidden','true');button.append(grid);}
+    const copy=node('span','item-copy');copy.append(node('span','item-title',kinds[row.category].label),
+      node('span','item-meta',displayCell(row)+' · '+range(row)),node('span','item-meta',support(row)));
+    button.append(copy);
+    button.addEventListener('click',()=>{selected=row.preview_ref;render();const pane=byId(map?'map-items':'timeline-items');const current=[...pane.children].find(x=>x.dataset.ref===selected);if(current)current.focus();});
+    return button;
+  }
+  function render(){
+    const visible=count();
+    if(!visible.some(r=>r.preview_ref===selected))selected=null;
+    byId('map-items').replaceChildren(...visible.map(r=>card(r,true)));
+    byId('timeline-items').replaceChildren(...visible.map(r=>card(r,false)));
+    byId('map-empty').hidden=visible.length!==0;
+    byId('timeline-empty').hidden=visible.length!==0;
+    byId('status').textContent=visible.length+' av '+rows.length+' syntetiska observationer visas i båda vyer.';
+    const current=visible.find(r=>r.preview_ref===selected);
+    byId('detail-text').textContent=current?kinds[current.category].label+' · '+displayCell(current)+' · Observationsperiod '+range(current)+'. '+support(current)+'. '+(current.candidate_state==='fixture_indeterminate'?'Orsak obestämd; inget åtgärdsdatum.':'Kandidat endast; inget åtgärdsdatum.'):'Välj en observation i någon av vyerna.';
+  }
+  try{
+    rows=verify(JSON.parse(byId('fixture-data').textContent));
+    for(const k of Object.values(kinds))byId(k.control).addEventListener('change',render);
+    render();
+  }catch{
+    rows=[];selected=null;byId('map-items').replaceChildren();byId('timeline-items').replaceChildren();
+    byId('filters').disabled=true;byId('map-empty').hidden=true;byId('timeline-empty').hidden=true;
+    byId('detail-text').textContent='Inget granskningsunderlag tillgängligt.';
+    byId('status').textContent='Testunderlaget kunde inte verifieras. Inga observationer visas.';
+  }
+})();
+</script>
+</body>
+</html>
