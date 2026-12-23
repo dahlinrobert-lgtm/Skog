@@ -3365,6 +3365,147 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
                              (2,b'{"decision":"HOLD","reason":"inert_two_class_metric_contract"}',b""))
 
+    def exercise_laser_calibration_holdout_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_calibration_holdout_contract as held
+        from scripts import sentinel_reference_laser_two_class_candidate_contract as candidate
+        from scripts import sentinel_reference_laser_two_class_metric_contract as metric
+        script = pathlib.Path(held.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "c1c9cee0d5b6ad675b2424da9caa5137c10c8b89462f7bf4db1ff2ccfadc03de")
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        policy = {"synthetic_only":True,"policy_id":"fixture_unfitted_two_class",
+                  "candidate_contract_sha256":hashlib.sha256(pathlib.Path(candidate.__file__).read_bytes()).hexdigest(),
+                  "metric_contract_sha256":hashlib.sha256(pathlib.Path(metric.__file__).read_bytes()).hexdigest()}
+        classes = ("clearcut","thinning","stable","clearcut","thinning","stable",
+                   "storm_damage","selective_harvest","mixed_change","indeterminate")
+        rows,labels = [],[]
+        for i,cls in enumerate(classes):
+            year = "2025" if i<3 else "2026"
+            rows.append({"group":"fixture_g%02d"%i,"family":"fixture_f%02d"%i,
+                         "split":"calibration" if i<3 else "holdout","bounds":[i*10,0,i*10+4,4],
+                         "before_day":year+"-01-01","after_day":year+"-06-01",
+                         "input_lineages":["fixture_l%02d"%i]})
+            labels.append({"group":"fixture_g%02d"%i,"reference_class":"fixture_"+cls,"support":i!=9,
+                           "source_kind":"fixture_field_reference" if i!=9 else "fixture_missing",
+                           "label_id":"fixture_label%02d"%i if i!=9 else None,
+                           "reference_lineage":"fixture_l%02d"%(20+i) if i!=9 else None,
+                           "observation_day":year+"-05-01" if i!=9 else None})
+        def bind(roster,refs,p=policy):
+            rr = {"synthetic_only":True,"roster_sha256":digest(roster)}
+            lr = {"synthetic_only":True,"roster_receipt_sha256":digest(rr),"labels_sha256":digest(refs)}
+            by_group = {x["group"]:x for x in refs}
+            cal = [x for x in roster if x["split"]=="calibration"]
+            test = [x for x in roster if x["split"]=="holdout"]
+            cr = {"synthetic_only":True,"policy_sha256":digest(p),"calibration_roster_sha256":digest(cal),
+                  "calibration_labels_sha256":digest([by_group[x["group"]] for x in cal if x["group"] in by_group])}
+            hr = {"synthetic_only":True,"calibration_receipt_sha256":digest(cr),
+                  "roster_receipt_sha256":digest(rr),"label_receipt_sha256":digest(lr),
+                  "holdout_roster_sha256":digest(test),
+                  "holdout_labels_sha256":digest([by_group[x["group"]] for x in test if x["group"] in by_group])}
+            return rr,lr,cr,hr
+        rr,lr,cr,hr = bind(rows,labels)
+        base = {"decision":"HOLD","network_requests":0}
+        base.update(dict.fromkeys(("actual_reference_verified","actual_independence_verified",
+                     "actual_spatial_split_verified","actual_temporal_split_verified","actual_policy_frozen_verified",
+                     "actual_calibration_verified","actual_accuracy_verified","model_evaluation_authorized",
+                     "customer_release_authorized"),False))
+        all_classes = ("clearcut","thinning","stable","storm_damage","selective_harvest","partial_harvest",
+                       "other_change","mixed_change","harvest_unspecified","indeterminate")
+        expected = {"roster_groups":10,"split_groups":{"calibration":3,"holdout":7},
+                    "supported_reference_counts":{
+                        "calibration":{"fixture_"+k:int(k in classes[:3]) for k in all_classes},
+                        "holdout":{"fixture_"+k:int(k in classes[3:9]) for k in all_classes}},
+                    "unsupported_reference_groups":{"calibration":0,"holdout":1},
+                    "distinct_label_artifacts":9,"distinct_input_lineages":10,"distinct_reference_lineages":9}
+        def check(reason, *, roster=rows, refs=labels, p=policy, pins=None, census=None):
+            # Reject malformed inputs before pin validation; use original pins
+            # when the test intentionally makes projection construction impossible.
+            rp,lp,cp,hp = bind(roster,refs,p) if pins is None else pins
+            out = held.rehearse_calibration_holdout(roster,rp,refs,lp,p,cp,hp)
+            self.assertEqual(out,dict(base,reason=reason,synthetic_holdout_consistent=census is not None,
+                                      synthetic_holdout_census=census))
+        def edit(items,index,**kw):
+            other = copy.deepcopy(items)
+            other[index].update(kw)
+            return other
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket","socket.create_connection","socket.getaddrinfo",
+                                     "ssl.SSLContext","ssl.create_default_context","builtins.open",
+                                     "pathlib.Path.open","subprocess.Popen")]
+            check("synthetic_holdout_custody_complete",census=expected)
+            check("synthetic_holdout_custody_complete",roster=list(reversed(rows)),
+                  refs=list(reversed(labels)),census=expected)
+            check("synthetic_holdout_custody_complete",refs=edit(labels,4,source_kind="fixture_separate_orthophoto_reference"),
+                  census=expected)
+            for bounds in ([0,0,4,4],[4,0,8,4],[2,2,6,6]):
+                check("fixture_spatial_split_overlap",roster=edit(rows,3,bounds=bounds))
+            for bounds in ([0,0,4,4],[4,0,8,4],[2,2,6,6]):
+                check("fixture_within_split_area_overlap",roster=edit(rows,1,bounds=bounds))
+            for day in ("2025-06-01","2025-05-31"):
+                check("fixture_temporal_split_overlap",roster=edit(rows,3,before_day=day))
+            check("fixture_cross_split_family",roster=edit(rows,3,family=rows[0]["family"]))
+            check("fixture_duplicate_family",roster=edit(rows,1,family=rows[0]["family"]))
+            check("fixture_duplicate_group",roster=edit(rows,3,group=rows[0]["group"]))
+            check("fixture_cross_split_input_lineage",roster=edit(rows,3,input_lineages=rows[0]["input_lineages"]))
+            for changes in ({"bounds":[0,0,0,4]},{"bounds":[False,0,4,4]},{"bounds":[0,0,5000,4]},
+                            {"before_day":"2025-02-29"},{"before_day":"2025-06-01"},
+                            {"input_lineages":["fixture_l01","fixture_l01"]},{"input_lineages":["actual_data"]},
+                            {"owner_approved":True}):
+                check("fixture_roster_row_rejected",roster=edit(rows,0,**changes))
+            check("fixture_missing_split",roster=rows[:3],refs=labels[:3])
+            check("fixture_label_count_rejected",refs=labels[:-1])
+            check("fixture_label_scope_rejected",refs=edit(labels,3,group=labels[0]["group"]))
+            check("fixture_label_scope_rejected",refs=edit(labels,0,support=1))
+            check("fixture_label_scope_rejected",refs=edit(labels,0,owner_approved=True))
+            check("fixture_duplicate_label_artifact",refs=edit(labels,3,label_id=labels[0]["label_id"]))
+            check("fixture_reference_input_lineage_overlap",refs=edit(labels,0,reference_lineage="fixture_l03"))
+            check("fixture_reference_input_lineage_overlap",refs=edit(labels,3,reference_lineage="fixture_l03"))
+            check("fixture_cross_split_reference_lineage",refs=edit(labels,3,reference_lineage=labels[0]["reference_lineage"]))
+            for changes in ({"source_kind":"fixture_height_input"},{"observation_day":"2025-01-01"},
+                            {"observation_day":"2025-06-02"},{"label_id":None}):
+                check("fixture_reference_context_rejected",refs=edit(labels,0,**changes))
+            check("fixture_unsupported_label_rejected",refs=edit(labels,9,reference_class="fixture_clearcut"))
+            check("fixture_unsupported_label_rejected",refs=edit(labels,9,label_id="fixture_label09"))
+            for index in (0,1,2,3,4,5,6,7,8):
+                check("fixture_reference_strata_missing",refs=edit(labels,index,reference_class="fixture_indeterminate"))
+            check("fixture_policy_rejected",p=dict(policy,threshold=0.9))
+            check("fixture_policy_rejected",p=dict(policy,policy_id="actual_fitted"))
+            for i,(pin,reason) in enumerate(zip((rr,lr,cr,hr),("fixture_roster_receipt_rejected",
+                    "fixture_label_receipt_rejected","fixture_calibration_receipt_rejected","fixture_holdout_receipt_rejected"))):
+                for key in pin:
+                    for wrong in (dict(pin,**{key:"wrong"}),{k:v for k,v in pin.items() if k!=key}):
+                        altered = [rr,lr,cr,hr]
+                        altered[i] = wrong
+                        check(reason,pins=altered)
+                altered = [rr,lr,cr,hr]
+                altered[i] = dict(pin,owner_approved=True)
+                check(reason,pins=altered)
+            # Changing holdout metadata cannot change the calibration-only pin,
+            # but its stale holdout pin must fail even with updated full pins.
+            changed = edit(labels,7,source_kind="fixture_separate_orthophoto_reference")
+            nr,nl,nc,nh = bind(rows,changed)
+            self.assertEqual(nc,cr)
+            self.assertNotEqual(nh,hr)
+            check("fixture_holdout_receipt_rejected",refs=changed,pins=(nr,nl,nc,hr))
+            check("synthetic_holdout_custody_complete",refs=changed,census=expected)
+            changed = edit(labels,0,source_kind="fixture_separate_orthophoto_reference")
+            nr,nl,nc,nh = bind(rows,changed)
+            self.assertNotEqual(nc,cr)
+            check("fixture_calibration_receipt_rejected",refs=changed,pins=(nr,nl,cr,nh))
+            # Whole-roster or holdout-selected data cannot masquerade as calibration.
+            check("fixture_calibration_receipt_rejected",pins=(rr,lr,dict(cr,calibration_roster_sha256=digest(rows)),hr))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([],["--owner-approved"]):
+            result = subprocess.run([sys.executable,"-I","-S","-B",str(script),*args],
+                                    capture_output=True,timeout=10)
+            self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                             (2,b'{"decision":"HOLD","reason":"inert_calibration_holdout_contract"}',b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -3382,6 +3523,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_laser_thinning_candidate_contract()
         self.exercise_laser_two_class_candidate_contract()
         self.exercise_laser_two_class_metric_contract()
+        self.exercise_laser_calibration_holdout_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
