@@ -785,10 +785,10 @@ Historisk designpost för PM-033: [ordagrant arkiverad](PM033_BACKLOG_HISTORY_20
 | Fält | Värde |
 |---|---|
 | Prioritet | P2 – visuell identitet för webb och framtida app (föreslagen) |
-| Status | Planerad designutredning, begärd av projektägaren 2026-12-19. Inget bild- eller designval gjort. |
+| Status | Designutredning pågår: ägaren har valt pixelträd, modern nordisk typografi och fyrfliksnavigation; slutlig design, fotografier och licenser ej verifierade. |
 | Mål | Undersöka autentiska människotagna fotografier med kostnadsfria användningsvillkor som bas för collage, grafisk profil och inspiration till egna ikoner för Skogssikt. |
-| Nästa steg | Inventera nuvarande webb-/appdesign, designagentens PM-028-mandat och möjliga bildkällor; definiera krav på kommersiell licens och bearbetning. |
-| Evidens | [PM-021, PM-024 och PM-028](PROJECT_BACKLOG.md) |
+| Nästa steg | Granska separat fyrfliksprototyp, säsongspaletter och fotografpresentation; verifiera browser/tillgänglighet och inventera licensierade fotokandidater. |
+| Evidens | [PM-021, PM-024 och PM-028](PROJECT_BACKLOG.md); [PM-035 designriktning och prototyp](PM_035_VISUAL_DIRECTION_20261223.md) |
 
 | Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
 |---|---|---|---|---|---|---|
