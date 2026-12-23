@@ -3811,6 +3811,11 @@ class DocumentaryGateTests(unittest.TestCase):
         browser_runner = fixture_path.with_name("sentinel-laser-shared-review-browser.cjs")
         self.assertEqual(hashlib.sha256(browser_runner.read_text(encoding="utf-8").encode("utf-8")).hexdigest(),
                          "96869567c426606c103383515b087b189d9a056bf12472000fee19bdddb232c4")
+        # Joint PM-035 review plan is source-only; no browser or cross-workflow
+        # execution is implied by this byte binding.
+        joint_plan = fixture_path.with_name("sentinel-laser-pm035-joint-review.cjs")
+        self.assertEqual(hashlib.sha256(joint_plan.read_text(encoding="utf-8").encode("utf-8")).hexdigest(),
+                         "92c269ce60a2f1acae9ee39e80a53de93286f757804e7ad3acb2862cdb481c13")
         matches = re.findall(r'<script type="application/json" id="fixture-data">([\s\S]*?)</script>', fixture_text)
         self.assertEqual(len(matches), 1)
         embedded = json.loads(matches[0])
