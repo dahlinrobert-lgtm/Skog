@@ -328,3 +328,35 @@ Fem inbyggt märkta kryssrutor fungerar också som teckenförklaring. Händelsel
 [Manuellt regressionsprov](../skogskoll/tests/fixtures/pm035-map-layers-rehearsal.cjs) körs från repo-roten: `node skogskoll/tests/fixtures/pm035-map-layers-rehearsal.cjs`. HTMLParser-struktur, Node --check och syntetisk DOM PASS, inklusive tidigare pixelträds-/säsongs-/navigation-/foto-/filter-/provbevakningsprov, nytt C, fem lager individuellt, alla av, rensning av dolt val, återvisning via sök/öppning, oberoende gräns/bevakning/händelse, omstart, utökad kontrastberäkning (23 deklarerade par: 16 tidigare plus sju nya). Ny textpar lägst 4,88:1, nya konturpar lägst 6,20:1; inga påståenden om fullständig WCAG- eller renderingsacceptans. Kontrollernas inbyggda checkbox/44 px etikett och mönster kontrollerade statiskt. Chromium-wrapper finns, men körbar binär saknas; visuell browser-/mobil-/desktop-/skärmläsaracceptans kvar. Ingen CI-/produktionsändring.
 
 Nästa: ägargranska teckenförklaring och kartans informationshierarki, verklig browseracceptans (mobile/desktop, zoom, fokus, text/mönster), samt separat slutligt font-/slogan-/bildval och rättighetsgranskning. Senare integration måste återanvända befintliga kart-, sök-, flödes-, auth- och bevakningsfunktioner med datarättighets- och säkra releasegrindar; ingen produktionskoppling eller dubblettarkitektur i denna PR. P2/delmål och foto-/kontakt-/avtalsgrindar oförändrade.
+
+
+## Förberedelse för visuell acceptans – fast browser-testmatris (2026-12-23)
+
+#2168 verifierad mergad på `8f3905fca0b7c77e7c561eb0427adf8c478d2910`. Ny [browseradapter](../skogskoll/tests/fixtures/pm035-browser-acceptance.cjs) och [förtest](../skogskoll/tests/fixtures/pm035-browser-acceptance.test.cjs) för exakt mergad kartlagerfixture `pm035-map-layers-rehearsal.html` (36 703 UTF-8 bytes, SHA-256 `e2279910538b2200ad18938e989c9fe51b8aa9fd7830ba651975d5b0013d25ea`). Ingen ändring av HTML, grafiska beslut, font/bild, kundvyn, workflow eller browserpaket. Tidigare lokala Node/DOM-regression återkörd PASS (23 kontrastpar), men ingen riktig browser har körts. Chromium-wrapper finns; binären och Playwrights Chromium-/Firefox-cachebinärer saknas i aktuell miljö. F1R:s tidigare provenance-/isolation-/browsergrindar kvar; detta separata syntetiska designprov ersätter inte F1R:s 0/8 faktiska kundfall och ändrar ingen säkerhets-/releasegrind.
+
+### Fast matris och acceptanskriterier
+
+| Profil | CSS-viewport | Text |
+|---|---|---|
+| Smal mobil | 320 × 640 | 100 % |
+| Mobil | 390 × 844 | 100 % |
+| Surfplatta | 768 × 1024 | 100 % |
+| Dator | 1440 × 900 | 100 % |
+| Textstress | 390 × 844 | 200 % root-font-size |
+
+200 % root-font-size är ett separat stressprov, inte verifierad browserzoom eller WCAG-textzoom. Fem fall per profil (25 totalt): startsidans layout/neutral fotoreserv/22 kvadrater; fyrvy med tangentbordsaktivering, rubrikfokus, aktiv flik och horisontell överströmning; verklig klickresa Flöde→C→kartlager/provbevakning→borttagning och tom sökträff; konto/säsongs-/fotoläge och lokal förklaringsdialog; tangentbordsfokus, synlig outline, Escape och återfokus. Layoutpredikat mäter horisontellt viewportspill, nåbara fyra navknappar och minsta dimension ca 44 px (0,1 px tolerans) på valda synliga kontroller och checkboxetiketter. Inte fullständigt test av alla element, överlapp, kontrast, skärmläsare, touch, tangentbord eller faktisk zoom. Adapter samlar upp till 40 namngivna PNG-buffertar i minnet (max 2 MiB styck) för senare privat manuell granskning av fyrvyer, valt område, fylld bevakning och dialoger; skriver inte bildfiler eller laddar upp. Mänsklig granskning av typografi, läsbarhet, mönster, positioner och användarupplevelse krävs även om browserassertioner går igenom.
+
+### Körgrindar – ingen browserstart i denna iteration
+
+- Kör från reporoten `node skogskoll/tests/fixtures/pm035-browser-acceptance.cjs --preflight`: enbart bytes/hash och deklarerad matris, rapport 0 verkliga browserfall, HOLD. CLI vägrar `--run` eller andra argument. Förtestet körs med `node skogskoll/tests/fixtures/pm035-browser-acceptance.test.cjs` (Node --check och förtest PASS lokalt; mockmatris prövar 25/25, 24/25 och 0/25 syntetiska utfall, aldrig browserbevis, feltolerans eller releasegodkännande).
+- Exporterad adapter `runWithApprovedBlankPage` har ingen browserstart, installation, dynamisk packageanskaffning eller verkställande CLI. Kräver separat tillåten disponibel isolerad miljö, exakt proveniensgranskat browser-/runtime-underlag, oberoende granskad OS-egressgräns, processdeadline/städning och explicit ägarmandat. Krav på färsk blank sida i ensam kontext, extern körmiljös service workers blockerade, inga befintliga sessions-/kunduppgifter. Inmatade godkännandeflaggor/referens är påstådda externa förutsättningar, inte autentiserad attest; inget bevis om isolering, provenance eller verklig exekvering skapas av att sätta flaggorna.
+- Kontextens route-abort för alla resursförsök och sidfel ger extra kontroll, inte bevis om total OS-egressdenial. Adapter navigerar endast till about:blank mellan fallen och laddar verifierad fixture via setContent, inga externa sidor eller data. Tidsgränser på enskilda Playwright-anrop men ingen inbyggd hård OS-totaldeadline; ytterprocessens kontrollerade terminering, oberoende egress/custody och explicit ägarmandat behövs. Adapterkoden har inte körts med riktig sida; syntetiskt förtest verifierar endast plan, pin, avvisning, resultatmodell och CLI. Redovisat browserförsök från adapter förblir kandidatrapporterat, aldrig ett godkänt bevis. Release och visuell acceptans förblir HOLD även vid mock-PASS eller framtida automatiskt PASS.
+
+### Fortsatt utvecklingsordning
+
+1. Ägare granskar innehåll, färger, kartlegend och väljer font/slogan (Source Sans 3 och ”Se skogen med nya ögon” rekommenderade men ännu ej slutligt valda).
+2. Separat verifierad disponibel browser-/runtime-/isolationsplan och exakt körgodkännande (föreslagen begränsad engångskörning av 25 fall med privat mänsklig visuell review). Rapporter med faktiska fel styr åtgärder; inget nytt anskaffnings- eller körgodkännande utifrån denna PR.
+3. Separat rättighetsgranskad naturbild, därefter verklig browseracceptans av bild/profil och tillgänglighet. Kontaktspår hos Dot och tidigare fotograf-/licensgrindar oförändrade.
+4. Integration i befintligt webbskal med befintliga data-, auth-, rättighets- och säkra releasegrindar; inga nya parallella kundflöden. P2/delmål oförändrade; designer och testadapter är kandidat, inte produktionsrelease.
+
+Samordning: SAT-LASER-14D i parallell #2170 (exakt granskat head, inte godkänt browserutfall) förbereder separat intern review-fixture. En framtida disponibel runtime med samma verifierade provenance-/isolation-/deadlineprotokoll kan prövas för båda spåren, med separata fixturepinnar, testutfall och ägarmandat. Ingen dubblerad browseranskaffning, ingen automatisk körning; intern satellit-HOLD får inte tolkas som kundacceptans.
