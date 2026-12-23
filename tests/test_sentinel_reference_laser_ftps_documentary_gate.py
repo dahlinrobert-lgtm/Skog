@@ -3214,6 +3214,157 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
                              (2,b'{"decision":"HOLD","reason":"inert_two_class_candidate_contract"}',b""))
 
+    def exercise_laser_two_class_metric_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_two_class_metric_contract as metric
+        script = pathlib.Path(metric.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "36c26ec27735a9d5e1a86e2ae3a89925f9c5d161860654fbdd39bbac3c493734")
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        def bind(roster, results):
+            r = {"synthetic_only": True, "target": "fixture_explicit_two_class", "roster_sha256": digest(roster)}
+            return r, {"synthetic_only": True, "roster_receipt_sha256": digest(r), "results_sha256": digest(results)}
+        # Explicit independent invented oracle, not derived from metric constants.
+        c,t,a,m,u = ("fixture_clearcut_candidate","fixture_thinning_candidate","fixture_indeterminate",
+                     "fixture_missing_prediction","fixture_unsupported_reference")
+        cases = [
+            ("clearcut",c),("clearcut",t),("clearcut",a),("clearcut",m),
+            ("thinning",t),("thinning",c),("thinning",a),("thinning",m),
+            ("stable",c),("stable",t),("stable",a),("stable",m),
+            ("storm_damage",c),("selective_harvest",t),("partial_harvest",a),
+            ("other_change",m),("mixed_change",a),("harvest_unspecified",c),("indeterminate",m),
+            ("clearcut",u),("storm_damage",u),("indeterminate",u)]
+        roster = [{"group":"fixture_g%02d"%i,"family":"fixture_f%02d"%i,"split":"test",
+                   "reference_class":"fixture_"+cls,"support":outcome!=u}
+                  for i,(cls,outcome) in enumerate(cases)]
+        results = [{"group":"fixture_g%02d"%i,"decision":outcome} for i,(_,outcome) in enumerate(cases)]
+        roster += [dict(roster[0],group="fixture_g22",family="fixture_f22",split="train"),
+                   dict(roster[4],group="fixture_g23",family="fixture_f23",split="validation")]
+        rp,sp = bind(roster,results)
+        flags = {"decision":"HOLD","network_requests":0}
+        flags.update(dict.fromkeys(("actual_reference_verified","actual_subtype_verified",
+            "actual_split_isolation_verified","actual_independence_verified","actual_model_execution_verified",
+            "actual_accuracy_verified","actual_scope_or_timing_verified","model_evaluation_authorized",
+            "customer_release_authorized"),False))
+        def fraction(n,d):
+            return {"numerator":n,"denominator":d}
+        matrix = {
+            "fixture_clearcut":{c:1,t:1,a:1,m:1}, "fixture_thinning":{c:1,t:1,a:1,m:1},
+            "fixture_stable":{c:1,t:1,a:1,m:1}, "fixture_storm_damage":{c:1,t:0,a:0,m:0},
+            "fixture_selective_harvest":{c:0,t:1,a:0,m:0}, "fixture_partial_harvest":{c:0,t:0,a:1,m:0},
+            "fixture_other_change":{c:0,t:0,a:0,m:1}, "fixture_mixed_change":{c:0,t:0,a:1,m:0},
+            "fixture_harvest_unspecified":{c:1,t:0,a:0,m:0}, "fixture_indeterminate":{c:0,t:0,a:0,m:1}}
+        cm = {"counts":{"tp":1,"fp":2,"tn":2,"fn":1,"positive_abstain":1,
+                        "negative_abstain":2,"positive_missing":1,"negative_missing":2},
+              "supported_positive_groups":4,"supported_negative_groups":8,
+              "decided_known_metrics":{"precision":fraction(1,3),"recall":fraction(1,2),
+                                       "specificity":fraction(2,4)},
+              "all_supported_positive_recall":fraction(1,4),
+              "all_supported_negative_specificity":fraction(2,8),
+              "known_candidate_coverage":fraction(6,12)}
+        expected = {"roster_groups":24,"non_test_groups":2,"test_groups":22,"supported_test_groups":19,
+                    "unsupported_reference_by_class":{k:int(k in ("fixture_clearcut","fixture_storm_damage",
+                        "fixture_indeterminate")) for k in matrix},
+                    "supported_stratum_groups":{"known":12,"challenge":5,"uncertain":2},
+                    "supported_outcome_totals":{c:5,t:4,a:5,m:5},"supported_matrix":matrix,
+                    "supported_candidate_coverage":fraction(9,19),"all_test_candidate_coverage":fraction(9,22),
+                    "reference_support_coverage":fraction(19,22),
+                    "class_metrics":{"fixture_clearcut":cm,"fixture_thinning":cm}}
+        def check(reason, *, rows=roster, outcomes=results, r=None, s=None, census=None):
+            rr,ss = bind(rows,outcomes)
+            out = metric.rehearse_two_class_metrics(rows,rr if r is None else r,outcomes,ss if s is None else s)
+            if census is not None:
+                self.assertEqual(out,dict(flags,reason=reason,synthetic_metric_consistent=True,
+                                          synthetic_metric_census=census))
+            else:
+                self.assertEqual(out,dict(flags,reason=reason,synthetic_metric_consistent=False,
+                                          synthetic_metric_census=None))
+        def accepted(rows,outcomes):
+            rr,ss = bind(rows,outcomes)
+            out = metric.rehearse_two_class_metrics(rows,rr,outcomes,ss)
+            self.assertEqual({k:v for k,v in out.items() if k not in ("reason","synthetic_metric_consistent",
+                             "synthetic_metric_census")}, flags)
+            self.assertIs(out["synthetic_metric_consistent"],True)
+            return out["synthetic_metric_census"]
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket","socket.create_connection","socket.getaddrinfo",
+                                     "ssl.SSLContext","ssl.create_default_context","builtins.open",
+                                     "pathlib.Path.open","subprocess.Popen")]
+            check("synthetic_two_class_metric_complete",census=expected)
+            check("synthetic_two_class_metric_complete",rows=list(reversed(roster)),
+                  outcomes=list(reversed(results)),census=expected)
+            # Omission, duplicate or wrong split cannot change a denominator.
+            check("fixture_result_count_rejected",outcomes=results[:-1])
+            check("fixture_result_scope_rejected",outcomes=results[:-1]+[results[0]])
+            check("fixture_result_scope_rejected",outcomes=results[:-1]+[dict(results[-1],group="fixture_g22")])
+            for i,outcome in ((0,u),(19,c),(0,"fixture_stable"),(0,"fixture_no_alert"),(0,True)):
+                altered = copy.deepcopy(results)
+                altered[i]["decision"] = outcome
+                check("fixture_result_scope_rejected" if type(outcome) is not str else
+                      "fixture_result_disposition_rejected",outcomes=altered)
+            check("fixture_result_scope_rejected",outcomes=[dict(results[0],actual=True)]+results[1:])
+            check("fixture_duplicate_group",rows=roster+[roster[0]])
+            check("fixture_duplicate_family",rows=roster+[dict(roster[0],group="fixture_g24")])
+            check("fixture_cross_split_family",rows=roster+[dict(roster[0],group="fixture_g24",split="train")])
+            check("fixture_roster_row_rejected",rows=[dict(roster[0],support=1)]+roster[1:])
+            check("fixture_roster_row_rejected",rows=[dict(roster[0],reference_class="actual_clearcut")]+roster[1:])
+            check("fixture_roster_row_rejected",rows=[dict(roster[0],owner_approved=True)]+roster[1:])
+            check("fixture_no_test_groups",rows=roster[-2:],outcomes=[])
+            check("fixture_roster_rejected",rows=[],outcomes=[])
+            check("fixture_roster_rejected",rows=roster*2)
+            altered = [dict(roster[0],reference_class="fixture_thinning")]+roster[1:]
+            check("fixture_roster_receipt_rejected",rows=altered,r=rp)
+            altered_results = [dict(results[0],decision=t)]+results[1:]
+            check("fixture_result_receipt_rejected",outcomes=altered_results,s=sp)
+            for rec, key, reason in ((rp,"r","fixture_roster_receipt_rejected"),
+                                     (sp,"s","fixture_result_receipt_rejected")):
+                for k in rec:
+                    check(reason,**{key:dict(rec,**{k:"wrong"})})
+                    missing = dict(rec)
+                    del missing[k]
+                    check(reason,**{key:missing})
+                check(reason,**{key:dict(rec,owner_approved=True)})
+            # No supported references: denominator retained, no invented rates.
+            lone = accepted([roster[19]],[results[19]])
+            self.assertEqual((lone["test_groups"],lone["supported_test_groups"],
+                              lone["supported_candidate_coverage"],lone["all_test_candidate_coverage"]),
+                             (1,0,None,fraction(0,1)))
+            for value in lone["class_metrics"].values():
+                self.assertEqual(value["decided_known_metrics"],{"precision":None,"recall":None,"specificity":None})
+                self.assertIsNone(value["all_supported_positive_recall"])
+            for index in (2,3):  # abstention and missing remain distinct, both count in full recall
+                one = accepted([roster[index]],[results[index]])["class_metrics"]["fixture_clearcut"]
+                self.assertEqual(one["all_supported_positive_recall"],fraction(0,1))
+                self.assertIsNone(one["decided_known_metrics"]["recall"])
+                self.assertEqual((one["counts"]["positive_abstain"],one["counts"]["positive_missing"]),
+                                 (int(index==2),int(index==3)))
+            # Asymmetric known-truth subset distinguishes class denominators.
+            ids = (0,1,4,8)
+            asym = accepted([roster[i] for i in ids],[results[i] for i in ids])["class_metrics"]
+            self.assertEqual(asym["fixture_clearcut"]["counts"],
+                             dict(tp=1,fp=1,tn=1,fn=1,positive_abstain=0,negative_abstain=0,
+                                  positive_missing=0,negative_missing=0))
+            self.assertEqual(asym["fixture_thinning"]["counts"],
+                             dict(tp=1,fp=1,tn=2,fn=0,positive_abstain=0,negative_abstain=0,
+                                  positive_missing=0,negative_missing=0))
+            self.assertEqual(asym["fixture_clearcut"]["all_supported_positive_recall"],fraction(1,2))
+            self.assertEqual(asym["fixture_thinning"]["all_supported_positive_recall"],fraction(1,1))
+            # Challenge-only candidate is not a known-reference false positive.
+            challenge = accepted([roster[12]],[results[12]])
+            self.assertEqual(challenge["supported_matrix"]["fixture_storm_damage"][c],1)
+            self.assertEqual(challenge["class_metrics"]["fixture_clearcut"]["counts"]["fp"],0)
+            self.assertIsNone(challenge["class_metrics"]["fixture_clearcut"]["decided_known_metrics"]["precision"])
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([],["--owner-approved"]):
+            result = subprocess.run([sys.executable,"-I","-S","-B",str(script),*args],
+                                    capture_output=True,timeout=10)
+            self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                             (2,b'{"decision":"HOLD","reason":"inert_two_class_metric_contract"}',b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -3230,6 +3381,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_laser_clearcut_candidate_contract()
         self.exercise_laser_thinning_candidate_contract()
         self.exercise_laser_two_class_candidate_contract()
+        self.exercise_laser_two_class_metric_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
