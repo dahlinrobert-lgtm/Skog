@@ -181,7 +181,7 @@ class ReportTests(unittest.TestCase):
             p = Path(tmp) / c.WORKFLOW
             p.parent.mkdir(parents=True)
             p.write_bytes(fallback)
-            self.assertEqual(c.workflow_digest(Path(tmp)), c.FALLBACK_WORKFLOW_SHA256)
+            self.assertEqual(c.workflow_digest(Path(tmp)), c.PINNED_FALLBACK_WORKFLOW_SHA256)
             self.assertEqual(c.commands(Path(tmp)), c.commands(root))
 
     def test_promotion_binding_does_not_accept_historical_reports(self):
@@ -194,6 +194,72 @@ class ReportTests(unittest.TestCase):
                                          c.PROMOTED_WORKFLOW_SHA256)["reported_parity_all_four"])
         with self.assertRaises(ValueError):
             c.compare_trials(reports, ["node example"], "rev")
+
+    def test_pinned_and_historical_full_sparse_pairs_preserve_commands(self):
+        root = Path(__file__).resolve().parents[1]
+        raw = (root / c.WORKFLOW).read_bytes()
+        sparse = raw.replace(b"UI_CHECKOUT_MODE: full", b"UI_CHECKOUT_MODE: sparse")
+        full = sparse.replace(b"UI_CHECKOUT_MODE: sparse", b"UI_CHECKOUT_MODE: full")
+        self.assertEqual(sparse.count(b"uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262"), 2)
+        self.assertEqual(sparse.count(b"uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"), 1)
+        legacy_sparse = sparse.replace(
+            b"uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262", b"uses: actions/checkout@v4"
+        ).replace(
+            b"uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020", b"uses: actions/setup-node@v4"
+        )
+        legacy_full = legacy_sparse.replace(b"UI_CHECKOUT_MODE: sparse", b"UI_CHECKOUT_MODE: full")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            for variant, digest in (
+                (sparse, c.PINNED_WORKFLOW_SHA256),
+                (full, c.PINNED_FALLBACK_WORKFLOW_SHA256),
+                (legacy_sparse, c.PROMOTED_WORKFLOW_SHA256),
+                (legacy_full, c.FALLBACK_WORKFLOW_SHA256),
+            ):
+                with self.subTest(digest=digest):
+                    p.write_bytes(variant)
+                    self.assertEqual(c.workflow_digest(Path(tmp)), digest)
+                    self.assertEqual(c.commands(Path(tmp)), c.commands(root))
+
+    def test_pinned_workflow_rejects_out_of_contract_drift(self):
+        root = Path(__file__).resolve().parents[1]
+        raw = (root / c.WORKFLOW).read_bytes().replace(
+            b"UI_CHECKOUT_MODE: full", b"UI_CHECKOUT_MODE: sparse"
+        )
+        mutants = (
+            raw + b"\n# unrelated drift\n",
+            raw.replace(b"uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                        b"uses: actions/checkout@v4", 1),
+            raw.replace(b"persist-credentials: false", b"persist-credentials: true", 1),
+            raw.replace(b'node-version: "22"', b'node-version: "20"', 1),
+            raw.replace(b"contents: read", b"contents: write", 1),
+            raw.replace(b"UI_CHECKOUT_MODE: sparse", b"UI_CHECKOUT_MODE: unknown", 1),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            for i, mutant in enumerate(mutants):
+                with self.subTest(mutation=i):
+                    self.assertNotEqual(mutant, raw)
+                    p.write_bytes(mutant)
+                    with self.assertRaises(ValueError):
+                        c.commands(Path(tmp))
+
+    def test_pinned_benchmark_binding_rejects_other_digest_reports(self):
+        reports = self.paired_reports()
+        for digest in (c.PROMOTED_WORKFLOW_SHA256, c.PINNED_WORKFLOW_SHA256):
+            for report in reports.values():
+                report["workflow_sha256"] = digest
+            if digest == c.PINNED_WORKFLOW_SHA256:
+                self.assertTrue(c.compare_trials(
+                    reports, ["node example"], "rev", digest
+                )["reported_parity_all_four"])
+                with self.assertRaises(ValueError):
+                    c.compare_trials(reports, ["node example"], "rev", c.PROMOTED_WORKFLOW_SHA256)
+            else:
+                with self.assertRaises(ValueError):
+                    c.compare_trials(reports, ["node example"], "rev", c.PINNED_WORKFLOW_SHA256)
 
     def test_workflow_drift_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
