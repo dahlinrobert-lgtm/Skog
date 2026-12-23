@@ -3677,6 +3677,195 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
                              (2,b'{"decision":"HOLD","reason":"inert_map_projection_contract"}',b""))
 
+    def exercise_laser_shared_review_contract(self):
+        import json
+        import struct
+        from scripts import sentinel_reference_laser_shared_review_contract as shared
+        script = pathlib.Path(shared.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "51e0abb902f4bdb71e13a236ce1dc583991907403fe249fd27e53f797c3a7a06")
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        def sha(value):
+            return hashlib.sha256(value).hexdigest()
+        header = {"synthetic_only": True, "product": "fixture_laser_skog",
+                  "format": "fixture_normalized_g3_cog_header", "epsg": 3006,
+                  "pixel_type": "signed_int16_le", "unit": "dm", "band_count": 1,
+                  "mask_semantics": "fixture_0_invalid_1_valid", "width": 6, "height": 6,
+                  "transform": [100, 1, 0, 200, 0, -1], "bounds": [100, 194, 106, 200]}
+        def observation(values, days, mask=bytes([1])*36):
+            payload = struct.pack("<" + "h"*len(values), *values)
+            r = {"synthetic_only": True, "header_sha256": digest(header),
+                 "samples_sha256": sha(payload), "mask_sha256": sha(mask)}
+            links = [{"cell": "fixture_index_a", "acquisition_day": d}
+                     if m and v >= 5 else None for v,d,m in zip(values,days,mask)]
+            index = [{"cell": "fixture_index_a",
+                      "scan_days": sorted({a["acquisition_day"] for a in links if a is not None})}]
+            r2 = {"synthetic_only": True, "raster_receipt_sha256": digest(r),
+                  "index_rows_sha256": digest(index), "associations_sha256": digest(links)}
+            return {"header": header, "payload": payload, "mask": mask, "raster_receipt": r,
+                    "index_rows": index, "associations": links, "receipt": r2}
+        dates1, dates2 = ["2025-06-01"]*36, ["2026-06-01"]*36
+        before = observation([100]*36, dates1)
+        # 8 losses in columns 1 and 4, rows 1..4; 28 retained.
+        tracks = {7,10,13,16,19,22,25,28}
+        def values(indices, gap=20, retained=100):
+            return [gap if i in indices else retained for i in range(36)]
+        after = observation(values(tracks), dates2)
+        def pair(a,b):
+            return {"synthetic_only": True, "before_scan_receipt_sha256": digest(a["receipt"]),
+                    "after_scan_receipt_sha256": digest(b["receipt"])}
+        f = pair(before,after)
+        context = {"synthetic_only": True, "epsg": 3006, "bounds": [100,194,106,200],
+                   "before_day": "2025-06-01", "after_day": "2026-06-01",
+                   "optical_signal": "fixture_partial_canopy_loss", "treatment_context": "fixture_thinning_indication",
+                   "competing_context": "fixture_no_conflict_observed",
+                   "track_source": "fixture_height_track_indication", "track_observation_day": "2026-05-01"}
+        def pin(fr,ctx):
+            return {"synthetic_only": True, "feature_receipt_sha256": digest(fr),
+                    "context_sha256": digest(ctx)}
+        proof = pin(f,context)
+        expected = {"decision": "HOLD", "network_requests": 0}
+        expected.update(dict.fromkeys(("actual_physical_change_verified", "actual_clearcut_verified",
+            "actual_thinning_verified", "actual_cause_verified", "actual_context_verified",
+            "actual_track_evidence_verified", "actual_independence_verified", "actual_accuracy_verified",
+            "model_evaluation_authorized", "customer_release_authorized"), False))
+        clear_after = observation(values(set(range(28))), dates2)
+        clear_f = pair(before, clear_after)
+        clear_ctx = dict(context, optical_signal="fixture_extensive_loss",
+                         treatment_context="fixture_clearcut_indication",
+                         track_source="fixture_no_track_indication")
+        request = {"synthetic_only":True,"view":"fixture_internal_map_review","cell":"fixture_cell00"}
+        flags = {"decision":"HOLD","network_requests":0,"customer_map_payload":None,"customer_feed_payload":None}
+        flags.update(dict.fromkeys(("actual_geometry_verified","actual_change_verified","actual_class_verified",
+                                   "actual_event_date_verified","actual_quality_verified","actual_rights_verified",
+                                   "customer_release_authorized"),False))
+        def candidate_result(label,reason):
+            return dict(expected,synthetic_candidate=label,reason=reason)
+        def project_pin(fr,rec,req,label,reason):
+            return {"synthetic_only":True,"request_sha256":digest(req),"feature_receipt_sha256":digest(fr),
+                    "common_receipt_sha256":digest(rec),"candidate_result_sha256":digest(candidate_result(label,reason))}
+        thin = "fixture_thinning_candidate"
+        clear = "fixture_clearcut_candidate"
+        uncertain = "fixture_indeterminate"
+        positive = "fixture_single_candidate_only"
+        no_coherent = "fixture_no_coherent_candidate"
+        unresolved = "fixture_context_unresolved"
+        def item(cell,b,ctx,label,reason):
+            fr = pair(before,b)
+            common = pin(fr,ctx)
+            req = dict(request,cell=cell)
+            rec = project_pin(fr,common,req,label,reason)
+            return {"before":before,"after":b,"feature_receipt":fr,"context":ctx,
+                    "common_receipt":common,"request":req,"receipt":rec}
+        later = observation(values(set(range(28))),["2026-07-01"]*36)
+        rows = [item("fixture_cell02",after,dict(context,competing_context="fixture_storm_conflict"),uncertain,unresolved),
+                item("fixture_cell00",after,context,thin,positive),
+                item("fixture_cell01",later,dict(clear_ctx,after_day="2026-07-01"),clear,positive)]
+        def batch_pin(items):
+            roster = [{"cell":x["request"]["cell"],"projection_receipt_sha256":digest(x["receipt"])}
+                      for x in items]
+            return {"synthetic_only":True,"scope":"fixture_internal_shared_review",
+                    "member_roster_sha256":digest(sorted(roster,key=lambda x:x["cell"]))}
+        bp = batch_pin(rows)
+        base = dict(flags,actual_feed_event_created=False)
+        def common_oracle(entry,label,reason,n,after_day):
+            h = digest(entry["receipt"])
+            return {"synthetic_only":True,"preview_ref":"fixture_preview_"+h,
+                    "cell":entry["request"]["cell"],"category":{
+                        thin:"fixture_review_thinning_candidate",clear:"fixture_review_clearcut_candidate",
+                        uncertain:"fixture_review_indeterminate"}[label],
+                    "candidate_state":label,"candidate_reason":reason,
+                    "observation_period":{"before_day":"2025-06-01","after_day":after_day,"treatment_date":None},
+                    "quality":{"total_pixels":36,"usable_ordered_pixels":36,"loss_pixels":n,
+                               "equal_pixels":36-n,"gain_pixels":0,"large_loss_pixels":n,"calibrated_confidence":None},
+                    "projection_receipt_sha256":h,"customer_visibility":"not_assessed","rights_evidence_ref":None}
+        ordered = [common_oracle(rows[2],clear,positive,28,"2026-07-01"),
+                   common_oracle(rows[1],thin,positive,8,"2026-06-01"),
+                   common_oracle(rows[0],uncertain,unresolved,8,"2026-06-01")]
+        maps = [dict(x,local_extent={"frame":"fixture_pixel_grid","bounds":[0,0,6,6],
+                                    "role":"fixture_observation_support_not_change_footprint"}) for x in ordered]
+        timeline = [dict(x,observation_end_day=x["observation_period"]["after_day"],detected_at=None,
+                         event_id=None,source_event_at=None,source_published_at=None) for x in ordered]
+        expected_page = {"synthetic_only":True,"view":"fixture_internal_shared_review",
+                         "review_receipt_sha256":digest(bp),"observation_count":3,
+                         "timeline_day_semantics":"fixture_observation_end_not_event_or_detection",
+                         "map_review_items":maps,"timeline_review_items":timeline}
+        def check(reason, *, items=rows,rec=None,page=None):
+            if rec is None:
+                rec = batch_pin(items)
+            out = shared.rehearse_shared_review(items,rec)
+            self.assertEqual(out,dict(base,reason=reason,synthetic_shared_review_consistent=page is not None,
+                                      synthetic_shared_review=page))
+            return out
+        success = "synthetic_shared_review_complete"
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket","socket.create_connection","socket.getaddrinfo",
+                                     "ssl.SSLContext","ssl.create_default_context","builtins.open",
+                                     "pathlib.Path.open","subprocess.Popen")]
+            with patch.object(shared.map_review,"rehearse_map_projection",
+                              wraps=shared.map_review.rehearse_map_projection) as spy:
+                out = check(success,page=expected_page)
+                self.assertEqual(spy.call_count,3)
+                for call,entry in zip(spy.call_args_list,rows):
+                    self.assertEqual(set(call.kwargs),set(entry))
+                    for key in entry:
+                        self.assertIs(call.kwargs[key],entry[key])
+            check(success,items=list(reversed(rows)),page=expected_page)
+            # Output view parity is explicit, and the two nested value copies
+            # do not mutate each other when a caller changes a local preview.
+            pg = out["synthetic_shared_review"]
+            for mp,tl in zip(pg["map_review_items"],pg["timeline_review_items"]):
+                self.assertEqual({k:v for k,v in mp.items() if k!="local_extent"},
+                                 {k:v for k,v in tl.items() if k not in (
+                                   "observation_end_day","detected_at","event_id","source_event_at","source_published_at")})
+                self.assertIsNot(mp["quality"],tl["quality"])
+                self.assertIsNot(mp["observation_period"],tl["observation_period"])
+            pg["map_review_items"][0]["quality"]["loss_pixels"] = 0
+            self.assertEqual(pg["timeline_review_items"][0]["quality"]["loss_pixels"],28)
+            for items in ([],rows*3,tuple(rows)):
+                check("fixture_review_batch_rejected",items=items,rec=bp)
+            check("fixture_duplicate_review_cell",items=rows+[rows[0]])
+            check("fixture_review_item_rejected",items=[dict(rows[0],event_id="real")]+rows[1:],rec=bp)
+            check("fixture_review_item_rejected",items=[dict(rows[0],request=dict(rows[0]["request"],view="customer"))]+rows[1:],rec=bp)
+            check("fixture_review_item_rejected",items=[dict(rows[0],receipt=dict(rows[0]["receipt"],candidate_result_sha256="bad"))]+rows[1:],rec=bp)
+            for key in bp:
+                check("fixture_shared_receipt_rejected",rec=dict(bp,**{key:"wrong"}))
+                check("fixture_shared_receipt_rejected",rec={k:v for k,v in bp.items() if k!=key})
+            check("fixture_shared_receipt_rejected",rec=dict(bp,customer_release_authorized=True))
+            check("fixture_shared_receipt_rejected",items=rows[:2],rec=bp)
+            # Even a late failure yields no partial page, no empty map or event.
+            bad = [*rows[:2],dict(rows[2],after=after)]
+            with patch.object(shared.map_review,"rehearse_map_projection",
+                              wraps=shared.map_review.rehearse_map_projection) as spy:
+                check("fixture_member_projection_rejected",items=bad)
+                self.assertEqual(spy.call_count,3)
+            replaced = copy.deepcopy(rows)
+            replaced[2]["receipt"]["candidate_result_sha256"] = "0"*64
+            check("fixture_shared_receipt_rejected",items=replaced,rec=bp)
+            check("fixture_member_projection_rejected",items=replaced)
+            good = shared.map_review.rehearse_map_projection(**rows[0])
+            p = good["synthetic_internal_preview"]
+            for bad_report in (dict(good,customer_release_authorized=True),dict(good,customer_feed_payload=[]),
+                               dict(good,network_requests=False),dict(good,unexpected=True),{},
+                               dict(good,synthetic_internal_preview=dict(p,category="actual_clearcut")),
+                               dict(good,synthetic_internal_preview=dict(p,event_id="fake")),
+                               dict(good,synthetic_internal_preview=dict(p,preview_ref="fixture_preview_wrong")),
+                               dict(good,synthetic_internal_preview=dict(p,rights_evidence_ref="fake")),
+                               dict(good,synthetic_internal_preview=dict(p,local_extent=dict(p["local_extent"],bounds=[False,0,6,6]))),
+                               dict(good,synthetic_internal_preview=dict(p,quality=dict(p["quality"],loss_pixels=99))),
+                               dict(good,synthetic_internal_preview=dict(p,observation_period=dict(p["observation_period"],treatment_date="2026-06-01")))):
+                with patch.object(shared.map_review,"rehearse_map_projection",return_value=bad_report):
+                    check("fixture_member_projection_rejected")
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([],["--customer-feed"],["--owner-approved"]):
+            result = subprocess.run([sys.executable,"-I","-S","-B",str(script),*args],
+                                    capture_output=True,timeout=10)
+            self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                             (2,b'{"decision":"HOLD","reason":"inert_shared_review_contract"}',b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -3696,6 +3885,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_laser_two_class_metric_contract()
         self.exercise_laser_calibration_holdout_contract()
         self.exercise_laser_map_projection_contract()
+        self.exercise_laser_shared_review_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
