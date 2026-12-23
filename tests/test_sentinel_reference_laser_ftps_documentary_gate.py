@@ -3888,6 +3888,130 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
                              (2,b'{"decision":"HOLD","reason":"inert_shared_review_contract"}',b""))
 
+    def exercise_laser_local_pilot_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_local_pilot_contract as pilot
+        script = pathlib.Path(pilot.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "ab6bb9bdd777c0d660e73d58ffe2243f195f56d22d69d5ff1608a964bbd0f1f0")
+        # Independent literal geometry, size, transcript and digest oracle.
+        source = {"synthetic_only": True, "catalog_product": "fixture_laser_skog",
+                  "sources": [{"product": "fixture_laser_skog", "role": "fixture_initial_catalog",
+                               "format_family": "fixture_g2_mrf_g3_cog"}],
+                  "fallback": False, "validation": "fixture_independent_validation_pending"}
+        intent = {"synthetic_only": True, "scope": "fixture-local-first-single-cell",
+                  "generation": "fixture-g3-cog-v1", "cell": "fixture_index_a",
+                  "format": "fixture_g3_cog", "target": "fixture_local_staging_only",
+                  "cell_bounds": [0, 0, 6, 6], "max_transfer_bytes": 1000,
+                  "max_object_pixels": 64, "max_transfer_seconds": 10}
+        row = {"synthetic_only": True, "cell": "fixture_index_a",
+               "generation": "fixture-g3-cog-v1", "format": "fixture_g3_cog",
+               "whole_object": True, "self_contained": True, "mapping_census_complete": True,
+               "name": "fixture-object-a.tif", "object_bounds": [-1, -1, 7, 7],
+               "declared_bytes": 1000, "scan_days": ["2025-06-01", "2026-07-01"]}
+        raw = (b"type=file;size=1000;modify=20261201000000; fixture-object-a.tif\r\n"
+               b"type=file;size=2000; fixture-object-b.tif\r\n")
+        def transcript(data):
+            return [{"phase": p, "value": v, "elapsed_ms": i}
+                    for i, (p, v) in enumerate([
+                        ("greeting", 220), ("explicit_tls", 234), ("peer_verified", True),
+                        ("fixture_authenticated", 230), ("pbsz_zero", 200), ("protected_data", 200),
+                        ("single_inventory_start", 150), ("data_peer_verified", True),
+                        ("inventory_data", [data]), ("inventory_complete", 226),
+                        ("session_closed", 221)])]
+        def digest(x):
+            return hashlib.sha256(json.dumps(x, sort_keys=True, separators=(",", ":"),
+                                             ensure_ascii=True).encode("ascii")).hexdigest()
+        def receipt(s, i, rows, data):
+            selected = digest({"version": "fixture-selection-v1", "generation": "fixture-g3-cog-v1",
+                               "scope": "fixture-small-sample", "wire_sha256": hashlib.sha256(data).hexdigest(),
+                               "names": [rows[0]["name"]]})
+            return {"synthetic_only": True, "source_scope_sha256": digest(s), "intent_sha256": digest(i),
+                    "mapping_sha256": digest(rows), "selection_sha256": selected}
+        pin = receipt(source, intent, [row], raw)
+        census = {"metadata_cells": 1, "whole_objects": 1,
+                  "cell_fixture_pixels": 36, "object_fixture_pixels": 64,
+                  "declared_transfer_bytes": 1000, "scan_candidate_days": 2,
+                  "pixel_dates_resolved": 0, "fixture_transfer_seconds_ceiling": 10}
+        expected = {"decision": "HOLD", "reason": "synthetic_local_pilot_complete",
+                    "synthetic_local_pilot_consistent": True, "synthetic_local_pilot_census": census,
+                    "network_requests": 0}
+        expected.update(dict.fromkeys((
+            "actual_cell_verified", "actual_delivery_extent_verified", "actual_object_format_verified",
+            "actual_listing_verified", "actual_scan_dates_verified", "actual_pixel_dates_verified",
+            "actual_capacity_verified", "actual_rights_verified", "actual_independent_validation_verified",
+            "owner_approval_verified", "listing_authorized", "download_authorized",
+            "storage_write_authorized", "customer_release_authorized"), False))
+        def check(reason="synthetic_local_pilot_complete", *, s=source, i=intent,
+                  rows=None, data=raw, wire=None, proof=pin, observed=census):
+            if rows is None:
+                rows = [row]
+            out = pilot.rehearse_local_pilot(s, i, rows, transcript(data) if wire is None else wire, proof)
+            ok = reason == "synthetic_local_pilot_complete"
+            self.assertEqual(out, dict(expected, reason=reason,
+                                       synthetic_local_pilot_consistent=ok,
+                                       synthetic_local_pilot_census=observed if ok else None))
+        def repin(rows, i=intent, data=raw):
+            return receipt(source, i, rows, data)
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            check()
+            with patch.object(pilot.selection, "_selection", wraps=pilot.selection._selection) as selected:
+                check()
+                selected.assert_called_once_with(transcript(raw), "fixture-g3-cog-v1", ["fixture-object-a.tif"])
+            # One candidate date still supplies zero pixel dates. Same cell,
+            # different explicitly bound larger object and actual listed size.
+            one = [dict(row, scan_days=["2025-06-01"])]
+            check(rows=one, proof=repin(one), observed=dict(census, scan_candidate_days=1))
+            same = [dict(row, object_bounds=[0, 0, 6, 6])]
+            check(rows=same, proof=repin(same), observed=dict(census, object_fixture_pixels=36))
+            check("fixture_source_scope_required", s=dict(source, fallback=True))
+            for key, wrong in (("cell", "Lulea"), ("max_transfer_bytes", True),
+                               ("max_object_pixels", 4097), ("max_transfer_seconds", 31),
+                               ("target", "OneDrive"), ("cell_bounds", [0, 0, 0, 6])):
+                check("fixture_pilot_intent_rejected", i=dict(intent, **{key: wrong}))
+            check("fixture_pilot_intent_rejected", i=dict(intent, owner_approved=True))
+            for rows in ([], [row, row], [row, dict(row, name="fixture-object-b.tif")]):
+                check("fixture_unambiguous_single_mapping_required", rows=rows)
+            for key, wrong in (("whole_object", False), ("self_contained", False),
+                               ("mapping_census_complete", 1), ("format", "fixture_g2_mrf"),
+                               ("generation", "fixture-g2"), ("declared_bytes", True),
+                               ("object_bounds", [False, 0, 6, 6])):
+                check("fixture_object_mapping_rejected", rows=[dict(row, **{key: wrong})])
+            for days in ([], ["2026-07-01", "2025-06-01"], ["2026-07-01"] * 2,
+                         ["2026-12-01", "2026-13-01"], ["2024-01-01"]):
+                check("fixture_scan_candidates_rejected", rows=[dict(row, scan_days=days)])
+            check("fixture_object_identity_rejected", rows=[dict(row, name="real-source.tif")])
+            check("fixture_object_does_not_cover_cell", rows=[dict(row, object_bounds=[1, 0, 7, 7])])
+            check("fixture_whole_object_area_budget", rows=[dict(row, object_bounds=[-2, -2, 8, 8])])
+            check("fixture_listed_size_mismatch", rows=[dict(row, declared_bytes=999)])
+            check("fixture_full_transfer_budget", i=dict(intent, max_transfer_bytes=999))
+            for broken in (raw[:-1], raw.replace(b"size=2000", b"size=broken"),
+                           raw.replace(b"fixture-object-b.tif", b"FIXTURE-OBJECT-A.TIF"),
+                           raw.replace(b"type=file;size=1000", b"type=file;size=0")):
+                check("fixture_listing_or_selection_rejected", data=broken)
+            check("fixture_listing_or_selection_rejected", wire=transcript(raw)[:-1])
+            check("fixture_pilot_receipt_rejected", data=raw.replace(b"size=2000", b"size=2001"))
+            # Rebinding explicitly changes the synthetic identity; stale pins
+            # never authorize silent budget, mapping or unrelated listing drift.
+            changed = raw.replace(b"size=2000", b"size=2001")
+            check(data=changed, proof=repin([row], data=changed))
+            for key in pin:
+                check("fixture_pilot_receipt_rejected", proof=dict(pin, **{key: "wrong"}))
+            check("fixture_pilot_receipt_rejected", proof=dict(pin, download_authorized=True))
+            check("fixture_pilot_receipt_rejected", rows=one)
+            check("fixture_pilot_receipt_rejected", i=dict(intent, max_transfer_seconds=9))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"], ["--download"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=5)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_local_pilot_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -3895,6 +4019,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_archive_target_contract()
         self.exercise_catalog_review_contract()
         self.exercise_source_scope_contract()
+        self.exercise_laser_local_pilot_contract()
         self.exercise_raster_qa_contract()
         self.exercise_laser_scan_date_contract()
         self.exercise_laser_sentinel_overlap_contract()
