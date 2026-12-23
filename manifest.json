@@ -1,0 +1,10 @@
+{
+  "repository": "dahlinrobert-lgtm/Skog",
+  "ref": "ci-advisory-reservation-pilot-003",
+  "pilot": "ci-advisory-pilot-003",
+  "scope": [
+    "docs/AI_HANDOVER.md"
+  ],
+  "window_start": "2026-12-24T09:00:00Z",
+  "window_end": "2026-12-24T10:30:00Z"
+}
