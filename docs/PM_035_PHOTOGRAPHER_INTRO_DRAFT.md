@@ -47,3 +47,35 @@ Hej [förnamn]! Jag heter Robert och arbetar med Skogssikt, en svensk tjänst un
 - Föreslagna privata registerfält (tom struktur, ingen persondata lagras här): kandidat-ID, självpublicerad yrkeskälla/URL och granskningsdatum, portfolio/motiv och region, verifierad kontaktkanal, eventuell offentligt observerad följaruppgift med datum/okänd, ansvarig granskare, godkänd text/version, kontaktstatus och datum, avböjande/spärr, separat licensstatus och separat profilmedgivande. Förvaringsplats, rättslig grund, åtkomst/gallring måste beslutas innan ett verkligt register byggs.
 - Oförbindande intresse → individuell villkorsdialog → båda parters skriftliga överenskommelse och separat bild-/publiceringsgrind. Ingen bild får publiceras enbart på grund av intresse, profilmedgivande, fotoinsändning eller uteblivet svar.
 - Tidig pilot om 3–5 individuella förfrågningar omkring 2027-01-11 är förslag enligt [designriktningen](PM_035_VISUAL_DIRECTION_20261223.md), inte sändningsbeslut. Ingen lista med verkliga adressater, kontoanslutning, publicering eller kontakt i detta utkast.
+
+
+## Ägarönskat datum 2027-01-03 – förfinat personligt e-postutkast
+
+Ägarens önskan 2026-12-23: utkast som kan skickas 3 januari 2027. Detta ersätter tidigare föreslaget 11 januari för första omgången, som villkorat måldatum, inte sändningsbeslut eller schemaläggning. Första omgången fortsatt 3–5 individuellt granskade förfrågningar. Använd denna version som föreslaget förstaval; tidigare version bevaras.
+
+**Ämne:** Skogen genom dina ögon – en idé om samarbete
+
+Hej [förnamn]!
+
+God fortsättning!
+
+Jag heter Robert och utvecklar Skogssikt, en ny svensk digital tjänst för alla som vill upptäcka skogen och förstå hur den förändras.
+
+Jag fastnade särskilt för [personlig, verifierad detalj ur fotografens portfolio]. Jag vill att Skogssikt inte bara ska förmedla kunskap om skogen, utan också visa dess skönhet och variation genom människor som själva är ute och fotograferar naturen.
+
+Därför vill jag bygga ett nätverk av naturfotografer under konceptet **Skogen genom dina ögon**. Tanken är att lyfta utvalda naturbilder på vår framtida startsida, med tydlig fotografkreditering och, om du vill, en länk till din Instagram eller hemsida.
+
+Våra principer är enkla:
+
+- Du behåller dina upphovsrättigheter och står fri att samarbeta med andra.
+- Vi kommer gemensamt överens om hur bilderna får användas, under vilken tid och på vilka villkor, inklusive ersättning.
+- Inga bilder publiceras inom samarbetet innan vi har kommit överens.
+
+Skulle du vara intresserad av att höra mer och ge din syn på hur ett sådant samarbete skulle kunna fungera? Jag berättar gärna mer om vårt koncept. Du behöver inte skicka några bilder eller ta ställning till något avtal i det här skedet.
+
+Vänliga hälsningar  
+Robert Dahlin  
+Skogssikt  
+[verifierad kontaktadress]
+
+**Före utsändning:** ersätt platshållare utifrån verifierad portfolio och faktiskt avsändarkonto; kontrollera lämplig offentlig yrkeskontakt, laglig kontaktprocess och privat hantering, exakt mottagare/kanal/text godkänns separat av ägaren. Inga bilagor i första utskicket om inte separat granskade och godkända. Om förutsättningarna inte uppfylls senast 3 januari, skjut upp kontakt; ingen automatisk sändning eller påminnelse. Inget bildavtal i första kontakten. Ingen e-post eller DM har skickats, sparats i e-postkonto eller schemalagts.
