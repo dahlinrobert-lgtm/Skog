@@ -45,3 +45,4 @@ sentinel_reference_laser_sentinel_overlap_contract.py text eol=lf
 sentinel_reference_laser_reference_support_contract.py text eol=lf
 sentinel_reference_laser_change_metric_contract.py text eol=lf
 sentinel_reference_laser_change_features_contract.py text eol=lf
+sentinel_reference_laser_clearcut_candidate_contract.py text eol=lf

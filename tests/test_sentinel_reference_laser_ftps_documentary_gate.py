@@ -2831,6 +2831,114 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_change_features_contract"}', b""))
 
+    def exercise_laser_clearcut_candidate_contract(self):
+        import json
+        import struct
+        from scripts import sentinel_reference_laser_clearcut_candidate_contract as candidate
+        script = pathlib.Path(candidate.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), "4761bec0aaf570799b316bcad42348c10d1f903338b41475597b031f0bc1bdd3")
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                separators=(",", ":")).encode("ascii")).hexdigest()
+        def sha(value):
+            return hashlib.sha256(value).hexdigest()
+        header = {"synthetic_only": True, "product": "fixture_laser_skog",
+                  "format": "fixture_normalized_g3_cog_header", "epsg": 3006,
+                  "pixel_type": "signed_int16_le", "unit": "dm", "band_count": 1,
+                  "mask_semantics": "fixture_0_invalid_1_valid", "width": 4, "height": 4,
+                  "transform": [100, 1, 0, 200, 0, -1], "bounds": [100, 196, 104, 200]}
+        def observation(values, days, mask=bytes([1])*16):
+            payload = struct.pack("<" + "h"*len(values), *values)
+            r = {"synthetic_only": True, "header_sha256": digest(header),
+                 "samples_sha256": sha(payload), "mask_sha256": sha(mask)}
+            links = [{"cell": "fixture_index_a", "acquisition_day": d}
+                     if m and v >= 5 else None for v,d,m in zip(values,days,mask)]
+            index = [{"cell": "fixture_index_a",
+                      "scan_days": sorted({a["acquisition_day"] for a in links if a is not None})}]
+            r2 = {"synthetic_only": True, "raster_receipt_sha256": digest(r),
+                  "index_rows_sha256": digest(index), "associations_sha256": digest(links)}
+            return {"header": header, "payload": payload, "mask": mask, "raster_receipt": r,
+                    "index_rows": index, "associations": links, "receipt": r2}
+        dates1, dates2 = ["2025-06-01"]*16, ["2026-06-01"]*16
+        before = observation([100]*16, dates1)
+        after = observation([20]*12+[100]*4, dates2)
+        def pair(a,b):
+            return {"synthetic_only": True, "before_scan_receipt_sha256": digest(a["receipt"]),
+                    "after_scan_receipt_sha256": digest(b["receipt"])}
+        f = pair(before,after)
+        context = {"synthetic_only": True, "epsg": 3006, "bounds": [100,196,104,200],
+                   "before_day": "2025-06-01", "after_day": "2026-06-01",
+                   "optical_signal": "fixture_canopy_loss", "treatment_context": "fixture_clearcut_indication",
+                   "competing_context": "fixture_no_conflict_observed"}
+        def pin(fr,ctx):
+            return {"synthetic_only": True, "feature_receipt_sha256": digest(fr),
+                    "context_sha256": digest(ctx)}
+        proof = pin(f,context)
+        expected = {"decision": "HOLD", "network_requests": 0}
+        expected.update(dict.fromkeys(("actual_physical_change_verified", "actual_clearcut_verified",
+            "actual_cause_verified", "actual_context_verified", "actual_accuracy_verified",
+            "model_evaluation_authorized", "customer_release_authorized"), False))
+        def check(reason, *, a=before, b=after, fr=f, ctx=context, rec=proof, yes=False):
+            self.assertEqual(candidate.rehearse_clearcut_candidate(a,b,fr,ctx,rec),
+                             dict(expected, reason=reason, synthetic_clearcut_candidate=yes))
+        def changed(values, *, days=dates2, mask=bytes([1])*16, reason="fixture_morphology_not_candidate"):
+            b = observation(values,days,mask)
+            fr = pair(before,b)
+            check(reason,b=b,fr=fr,rec=pin(fr,context))
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            check("synthetic_clearcut_candidate_only", yes=True)
+            # Same morphology, distinct evidence: storm/unknown must not be clearcut.
+            for val in ("fixture_storm_conflict", "fixture_other_conflict", "fixture_unknown"):
+                ctx = dict(context,competing_context=val)
+                check("fixture_competing_cause_unresolved",ctx=ctx,rec=pin(f,ctx))
+            for key, vals in (("optical_signal", ("fixture_no_corroboration","fixture_unknown")),
+                              ("treatment_context", ("fixture_partial_harvest_indication","fixture_unknown"))):
+                for val in vals:
+                    ctx = dict(context,**{key:val})
+                    check("fixture_context_insufficient",ctx=ctx,rec=pin(f,ctx))
+            # Equal pixel counts and losses but disconnected patches.
+            # 12 losses split into two blocks by a missing row: 8+4 cells.
+            fragmented = [20]*8+[100]*4+[20]*4
+            changed(fragmented)
+            changed([20]*11+[100]*5)  # less than 3/4
+            changed([30]*12+[100]*4)  # large loss, residual not low
+            changed([51]*12+[100]*4)  # below large-loss bin
+            changed([100]*16)
+            changed([0]+[20]*11+[100]*4,reason="fixture_complete_pair_required")
+            changed([20]*12+[100]*4,mask=bytes([0]+[1]*15),reason="fixture_complete_pair_required")
+            mixed = dates2.copy()
+            mixed[0] = "2026-06-02"
+            changed([20]*12+[100]*4,days=mixed,reason="fixture_context_dates_mismatch")
+            for key, val in (("epsg",4326),("bounds",[101,196,105,200]),("synthetic_only",1),
+                             ("optical_signal","real"),("treatment_context",True),("competing_context","storm")):
+                check("fixture_context_rejected",ctx=dict(context,**{key:val}))
+            check("fixture_context_rejected",ctx=dict(context,owner_approved=True))
+            for key in context:
+                missing = dict(context)
+                del missing[key]
+                check("fixture_context_rejected",ctx=missing)
+            ctx = dict(context,after_day="2026-06-02")
+            check("fixture_candidate_receipt_rejected",ctx=ctx)
+            check("fixture_context_dates_mismatch",ctx=ctx,rec=pin(f,ctx))
+            check("fixture_change_features_required",b=dict(after,payload=after["payload"][:-1]))
+            for key in proof:
+                check("fixture_candidate_receipt_rejected",rec=dict(proof,**{key:"wrong"}))
+                missing = dict(proof)
+                del missing[key]
+                check("fixture_candidate_receipt_rejected",rec=missing)
+            check("fixture_candidate_receipt_rejected",rec=dict(proof,owner_approved=True))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=10)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_clearcut_candidate_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -2844,6 +2952,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_laser_reference_support_contract()
         self.exercise_laser_change_metric_contract()
         self.exercise_laser_change_features_contract()
+        self.exercise_laser_clearcut_candidate_contract()
         self.exercise_windows_bootstrap()
         self.exercise_windows_census()
         self.exercise_windows_wire()
