@@ -9,6 +9,9 @@ from scripts import pr_scope_reservation as r
 
 REF = "ci-advisory-reservation-pilot-20261220"
 PILOT = "ci-advisory-pilot-001"
+NEXT_REF = "ci-advisory-reservation-pilot-002"
+NEXT_PILOT = "ci-advisory-pilot-002"
+LEGACY_END = "2026-12-20T21:52:01Z"
 PARTICIPANTS = ("pilot-a", "pilot-b")
 SCOPES = (["docs/AI_HANDOVER.md"],)
 FRESHNESS = timedelta(minutes=2)
@@ -26,7 +29,25 @@ def config_digest(envelope):
                                           "window_start", "window_end")})
 
 
+def validate_target(envelope):
+    """Fixed ref/ID pairs; v1 cannot be reactivated after its recorded window."""
+    target = envelope["ref"], envelope["pilot"]
+    p.require(envelope["repository"] == p.REPOSITORY and
+              target in ((REF, PILOT), (NEXT_REF, NEXT_PILOT)), "wrong pilot target")
+    start, end = (p.timestamp(envelope[k]) for k in ("window_start", "window_end"))
+    cutoff = p.timestamp(LEGACY_END)
+    p.require((target == (REF, PILOT) and end <= cutoff) or
+              (target == (NEXT_REF, NEXT_PILOT) and start >= cutoff),
+              "pilot generation outside allowed time")
+    return target
+
+
 def evaluate(envelope, now, approved_config_digest):
+    """Public planner: v2 releases must go through the terminal review gate."""
+    return _evaluate(envelope, now, approved_config_digest, terminal_release=False)
+
+
+def _evaluate(envelope, now, approved_config_digest, *, terminal_release):
     """Plan a single non-force successor or return HOLD/REVIEW, never execute it.
 
     All inputs are observations supplied by the caller, including time and review
@@ -36,8 +57,7 @@ def evaluate(envelope, now, approved_config_digest):
         "repository", "ref", "pilot", "scope", "window_start", "window_end",
         "captured_at", "head_before", "head_after", "ledger", "operation",
         "actor", "preflight", "review_digest"}, "invalid envelope")
-    p.require(envelope["repository"] == p.REPOSITORY and envelope["ref"] == REF
-              and envelope["pilot"] == PILOT, "wrong pilot target")
+    ref, pilot_id = validate_target(envelope)
     p.require(config_digest(envelope) == approved_config_digest, "pilot configuration mismatch")
     p.require(envelope["scope"] in SCOPES, "out of pilot scope")
     scope = envelope["scope"]
@@ -63,7 +83,7 @@ def evaluate(envelope, now, approved_config_digest):
     for q in records:
         a = q["actor"]
         p.require(a in PARTICIPANTS and a not in seen and q["id"] == a+"-lease"
-                  and q["task"] == PILOT and q["paths"] == scope
+                  and q["task"] == pilot_id and q["paths"] == scope
                   and q["status"] in ("held", "released")
                   and start <= p.timestamp(q["issued_at"]) < p.timestamp(q["expires_at"]) <= end,
                   "record outside pilot")
@@ -72,6 +92,8 @@ def evaluate(envelope, now, approved_config_digest):
               "mutation_authorized": False, "advisory_only": True, "plan": None}
     key = actor+"-lease"
     if operation == "release":
+        p.require(pilot_id != NEXT_PILOT or terminal_release,
+                  "v2 release requires terminal PR review")
         p.require(envelope["preflight"] is None and envelope["review_digest"] is None,
                   "release takes no PR evidence")
         successor = r.transition(state, dict(op="release", id=key, actor=actor),
@@ -96,9 +118,9 @@ def evaluate(envelope, now, approved_config_digest):
             return report
         p.require(current+r.TTL <= end, "lease exceeds pilot window")
         successor = r.transition(state, dict(op="acquire", id=key, actor=actor,
-            task=PILOT, base_sha=pf["base_sha"], paths=scope), now, state["version"])
+            task=pilot_id, base_sha=pf["base_sha"], paths=scope), now, state["version"])
     report["decision"] = "PROPOSED_UPDATE"
-    report["plan"] = {"repository": p.REPOSITORY, "ref": REF, "expected_sha": after,
+    report["plan"] = {"repository": p.REPOSITORY, "ref": ref, "expected_sha": after,
                       "force": False, "config_digest": approved_config_digest, "ledger": successor,
                       "ledger_digest": digest(successor)}
     return report
