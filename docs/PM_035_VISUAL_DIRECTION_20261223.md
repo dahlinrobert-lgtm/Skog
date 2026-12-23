@@ -79,3 +79,24 @@ Prototypens inline-pixelträd är uppdaterat till samma koordinater som SVG. Lok
 Nästa: kontrollera ikon vid 16/24/32/44/48/192/512 px och plattformsanpassning, välj licenskontrollerat typsnitt inom A, därefter fotokandidater. Tidigare sloganbeslut kvar som förslag, P2/delmål och övriga grindar oförändrade.
 
 **Korrigering före merge av #2149:** Robert betonar kvadratiska pixlar. Tidigare vektor hade redan lika sidlängder men en liten hörnradie 1, vilket tas bort. Alla 22 celler har nu 17,5 × 17,5 utan hörnradie; den tidigare proportionen, mittaxeln, avstånden, färgordningen och bakgrundens rundning förblir identiska. Master SVG 216×216 och prototypens header 44×44 med explicit proportionell skalning. Lokal XML-kontroll av 22/22 kvadrater, ingen rx/ry på cellerna, yttre hörnradie 54 och kvadratisk viewport PASS. Node syntax samt syntetisk DOM-shim: referens-SVG och prototypattribut exakt lika, fyra säsonger med 22 skarphörniga kvadrater och oförändrad geometri PASS. Försök till rasterrendering blockerades (rsvg-convert saknas, även fallback nekad av miljön); ingen visuell browser-/rasteracceptans hävdas. Ägarens visuella bekräftelse återstår. Ingen produktion eller rättighetsändring.
+
+## Ägargodkänd kvadratisk ikon och rasterprov (2026-12-23)
+
+#2149 verifierad mergad på `5ab84fa8bacb06bf4d6aa3463de57c86689f54cd`. Robert bekräftar att korrigerad version med 22 skarphörniga kvadrater nu är bra. Behåll 216×216 master, ikonens form, marginaler, färgordning och endast rundade bakgrundshörn; varken färgpalett eller geometri ändras i detta steg.
+
+[Manuell offline-rasterrepetition](../skogskoll/tests/fixtures/pm035-icon-raster-rehearsal.cjs) pinnar käll-SVG SHA-256 `39c53e88a3b77692a96483292a8f9ccb8eb42e7867771025aebefb5c2b6fdda8`, jämför definierade säsongspaletter mot befintlig prototyp och renderar självständigt 28 PNG-buffertar i minnet. Ingen bild publiceras, ingen ny dependency/install eller CI-trigger. För redan provisionerad Sharp: `node skogskoll/tests/fixtures/pm035-icon-raster-rehearsal.cjs`. Lokal Node 24.24.0, Sharp 0.35.6, librsvg 2.63.4, Cairo 1.18.6. Självständig grannräkning: 14 horisontella + 15 vertikala = 29; första provets felaktiga 31 korrigerades före omkörning.
+
+Resultat identiska i alla fyra paletter (antal provpunkter, inte full visuell läsbarhetsmätning):
+| Storlek px | Cellbredd px | Mellanrum px | Icke-bakgrundsfärgade centrum /22 | Exakt centrumfärg /22 | Exakt bakgrund i grannmellanrum /29 |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 1,296 | 0,148 | 22 | 0 | 0 |
+| 24 | 1,944 | 0,222 | 22 | 10 | 0 |
+| 32 | 2,593 | 0,296 | 22 | 22 | 0 |
+| 44 | 3,565 | 0,407 | 22 | 22 | 0 |
+| 48 | 3,889 | 0,444 | 22 | 22 | 0 |
+| 192 | 15,556 | 1,778 | 22 | 22 | 21 |
+| 512 | 41,481 | 4,741 | 22 | 22 | 29 |
+
+28/28 dimensioner och samtliga hårda provvillkor PASS: 22 synliga centrum i alla renderingar, exakt centrumfärg vid 192/512 och alla 29 exakta mellanrumsprover vid 512. Vårpalettens 16, 44 och 192 px granskades även visuellt i lokal rendering: silhuett igenkännbar för granskaren, mindre mellanrum blir visuellt komprimerade. Ingen claim om att alla pixlar kan särskiljas vid små storlekar. Rekommendation: behåll mastergeometri, använd små ikoner som silhuett; 32+ för exakta centrumtoner i denna renderer, 192/512 för mer tydlig separation, utan att låsa verklig plattformsstorlek. Inga förenklade varianter utan separat beslut.
+
+Detta löser det tidigare blockerade lokala rasterprovet, inte browser-/plattformsmask-/tillgänglighets- eller användaracceptans. Ingen förändring av master-SVG/prototyp, ingen appinstallation, produktionsrelease eller aktiv ikonrotation. A-typografins exakta fonter/licenser är nästa konkreta designuppgift; därefter autentiska fotokandidater. Slogan fortsatt förslag, P2/delmål och övriga grindar oförändrade.
