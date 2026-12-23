@@ -12,6 +12,9 @@ PILOT = "ci-advisory-pilot-001"
 NEXT_REF = "ci-advisory-reservation-pilot-002"
 NEXT_PILOT = "ci-advisory-pilot-002"
 LEGACY_END = "2026-12-20T21:52:01Z"
+SECOND_END = "2026-12-23T23:30:00Z"
+REVIEW_REF = "ci-advisory-reservation-pilot-003"
+REVIEW_PILOT = "ci-advisory-pilot-003"
 PARTICIPANTS = ("pilot-a", "pilot-b")
 SCOPES = (["docs/AI_HANDOVER.md"],)
 FRESHNESS = timedelta(minutes=2)
@@ -30,20 +33,23 @@ def config_digest(envelope):
 
 
 def validate_target(envelope):
-    """Fixed ref/ID pairs; v1 cannot be reactivated after its recorded window."""
+    """Fixed ref/ID pairs; old generations cannot extend their recorded windows."""
     target = envelope["ref"], envelope["pilot"]
     p.require(envelope["repository"] == p.REPOSITORY and
-              target in ((REF, PILOT), (NEXT_REF, NEXT_PILOT)), "wrong pilot target")
+              target in ((REF, PILOT), (NEXT_REF, NEXT_PILOT),
+                         (REVIEW_REF, REVIEW_PILOT)), "wrong pilot target")
     start, end = (p.timestamp(envelope[k]) for k in ("window_start", "window_end"))
     cutoff = p.timestamp(LEGACY_END)
+    second_end = p.timestamp(SECOND_END)
     p.require((target == (REF, PILOT) and end <= cutoff) or
-              (target == (NEXT_REF, NEXT_PILOT) and start >= cutoff),
+              (target == (NEXT_REF, NEXT_PILOT) and cutoff <= start < end <= second_end) or
+              (target == (REVIEW_REF, REVIEW_PILOT) and start >= second_end),
               "pilot generation outside allowed time")
     return target
 
 
 def evaluate(envelope, now, approved_config_digest):
-    """Public planner: v2 releases must go through the terminal review gate."""
+    """Public planner: v2/v3 releases must go through the terminal review gate."""
     return _evaluate(envelope, now, approved_config_digest, terminal_release=False)
 
 
@@ -92,8 +98,8 @@ def _evaluate(envelope, now, approved_config_digest, *, terminal_release):
               "mutation_authorized": False, "advisory_only": True, "plan": None}
     key = actor+"-lease"
     if operation == "release":
-        p.require(pilot_id != NEXT_PILOT or terminal_release,
-                  "v2 release requires terminal PR review")
+        p.require(pilot_id == PILOT or terminal_release,
+                  "v2/v3 release requires terminal PR review")
         p.require(envelope["preflight"] is None and envelope["review_digest"] is None,
                   "release takes no PR evidence")
         successor = r.transition(state, dict(op="release", id=key, actor=actor),
