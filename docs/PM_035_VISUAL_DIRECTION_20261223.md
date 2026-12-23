@@ -360,3 +360,24 @@ Nästa: ägargranska teckenförklaring och kartans informationshierarki, verklig
 4. Integration i befintligt webbskal med befintliga data-, auth-, rättighets- och säkra releasegrindar; inga nya parallella kundflöden. P2/delmål oförändrade; designer och testadapter är kandidat, inte produktionsrelease.
 
 Samordning: SAT-LASER-14D i parallell #2170 (exakt granskat head, inte godkänt browserutfall) förbereder separat intern review-fixture. En framtida disponibel runtime med samma verifierade provenance-/isolation-/deadlineprotokoll kan prövas för båda spåren, med separata fixturepinnar, testutfall och ägarmandat. Ingen dubblerad browseranskaffning, ingen automatisk körning; intern satellit-HOLD får inte tolkas som kundacceptans.
+
+
+## Samlad designkontrollpunkt efter #2171 (2026-12-23)
+
+#2171 verifierad mergad på `e624e3366582fe7b1cfb8989af4b79724a051531`; #2170 separat satellitbrowserkandidat verifierad mergad på `4888a3950e4afbe0be43b3143ad7331c43dd90b5`. Ny [offlineinventering](../skogskoll/tests/fixtures/pm035-design-inventory.cjs) och [förtest](../skogskoll/tests/fixtures/pm035-design-inventory.test.cjs) binder åtta exakta SHA-256-pinnar för ikonreferens, typprov, fotoregister/kontroll, kartfixture/regression och browseradapter/förtest. Kör från reporoten `node skogskoll/tests/fixtures/pm035-design-inventory.cjs` och `node skogskoll/tests/fixtures/pm035-design-inventory.test.cjs`. Rapporten är en fast, punktvis dokumentationssnapshot – inte livebeslut, inte autentiserad attest, inte en ny produktgrind. Ändrat eller saknat underlag avvisas; inga inmatade godkännandeflaggor, inga nätverksanrop eller browserstarter. Ingen automatisk uppgradering av HOLD. Lokal Node 24: syntax PASS, åtta pinnar och 16/16 manipulations-/saknad-fil-fall PASS. Fotoregistrets 12/12 rejection, browserförtest samt kartans syntetiska 23 kontrastpar/DOM-regression återkörda PASS. Inte verklig browseracceptans.
+
+| Etapp | Nuläge | Nästa konkreta acceptans |
+|---|---|---|
+| Grafisk identitet | Kvadratpixelträd, mjuk nordisk riktning A och Source Sans 3 ägarvalda | Ägaren väljer att behålla ”Se skogen med nya ögon” som förslag. Nästa: separat fontdistribution, licens-/varumärkesgranskning och visuell kontroll av vald font. |
+| Fotoredaktion | 5 deklarerade öppna källor, 4 säsonger, 0 originalbytes verifierade och 0 publiceringsgodkända | Välj en kandidat för separat, avgränsad originalhämtning och privat visuell/rättighetsgranskning; reservyta kvar. Kontakt på separat Dot-spår, inget nytt utskick här. |
+| Fyrvy/karta | Sammanhängande syntetisk resa och semantik verifierade offline | En gemensam framtida provenance-/isolation-/deadlineplan med SAT-LASER-14D, men separata mandat och resultat. 0/25 verkliga designbrowserfall; F1R 0/8 separat. |
+| Kundintegration | Ej påbörjad i detta designspår | Browser + mänsklig visuell och tillgänglighetsgranskning, godkänd profil/bild, återanvänd befintligt webbskal och behörighets-/datagrindar. |
+
+Robert bekräftar 2026-12-23 Source Sans 3 som exakt fontfamilj och väljer uttryckligen att behålla huvudsloganen som förslag tills vidare. Fontfamiljens val är inte distributions-, produktions- eller varumärkesgodkännande. Första rekommenderade offentliga fotobas är fortsatt oberoende av fotografpartnerskap; inga nya licensanspråk. Ingen produktionskod, foto-/fontanskaffning, konto-/kontakt-, CI- eller deployändring. P2/delmål oförändrade. Nästa: förbered verifierat fontunderlag och gemensamt runtimeförutsättningsunderlag; välj en enda fotokandidat för separat godkännande. Bevara HOLD fram till faktisk evidens.
+
+### Nästa typografisteg (förslag, ej implementerat)
+
+- Utgå från Source Sans 3 och samma referenssymbol; återanvänd de redan granskade font-/licensblobbarna och SHA-256 i typografiavsnittet ovan. Inget nytt fontbyte, utskick eller produktionsasset i denna PR.
+- Föreslagen gemensam rollmatris för webb/mobil: ordmärke och rubriker 500, löptext och kompletterande information 400 samt tydlig fallback i systemfont. Testa verklig rendering, svenska ÅÄÖåäö, gränssnittets etiketter, textförstoring, små skärmar och layoutskifte innan vikter, storlekar eller spacing låses. Slogan endast i tillfälliga jämförelseprov, aldrig som krav i banner/ordmärke.
+- Förbered separat förslag till lokal fontdistribution med oförändrad källfil eller dokumenterat derivat, fullständig tillhörande licens/copyright, inga tredjepartsfontanrop. Kontrollera filstorlek och laddningsbeteende. Anskaffning/distribution och verklig browserkörning kräver respektive granskning och mandat.
+- Befintlig semantisk palett och kartlegend är redan offlineverifierade (23 kontrastpar); återanvänd dem i ett gemensamt tokens-/komponentprov utan att ändra kvadratpixelträdet, fyrvyerna eller produktionsskal. Slutliga färger, vikter och spacing bedöms visuellt innan de fastställs.
