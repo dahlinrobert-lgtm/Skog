@@ -16,11 +16,15 @@ WORKFLOW_SHA256 = "ea52e2d1d09e251e117a339c147a21c350ca670a5c195c7b345fa7b283189
 PROMOTED_WORKFLOW_SHA256 = "4e9d084fec7456db3deaca631f5ba3d899eb71389a8edc1fed46daf04c9dd806"
 FALLBACK_WORKFLOW_SHA256 = "2c1511b7a3724b143f0c81c6b65940bf3e0bae792d44b5988c64c7136c74ccd0"
 
+PINNED_WORKFLOW_SHA256 = "d7cb897dd1f84761862d353209f028408e7024d7aec54ca7a136a1083e19247d"
+PINNED_FALLBACK_WORKFLOW_SHA256 = "c71e1722b8a01eb8ba14e0f7a79430b8408148d3e8d1e66d0ea6684bf5b409fc"
+
 
 def workflow_digest(root):
     raw = (root / WORKFLOW).read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
-    if digest not in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
+    if digest not in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256,
+                      PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256):
         raise ValueError("ordinary workflow changed; review and rebind experiment")
     return digest
 
@@ -29,7 +33,8 @@ def commands(root):
     digest = workflow_digest(root)
     raw = (root / WORKFLOW).read_bytes()
     result = re.findall(r"^        run: (.+)$", raw.decode("utf-8"), re.M)
-    if digest in (PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
+    if digest in (PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256,
+                  PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256):
         if result[:2] != ["|", "|"]:
             raise ValueError("unexpected checkout guard structure")
         result = result[2:]
