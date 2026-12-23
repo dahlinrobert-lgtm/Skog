@@ -9,7 +9,9 @@ assert.equal(result.browser.plannedCases, 25);
 assert.equal(result.browser.actualBrowserCases, 0);
 assert.equal(result.browser.humanVisualAcceptance, false);
 assert.equal(result.photo.publicationAllowed, 0);
-assert.equal(result.pendingOwnerDecision.length, 2);
+assert.equal(result.pendingOwnerDecision.length, 1);
+assert.ok(result.ownerSelected.includes('Source Sans 3 font family'));
+assert.equal(result.fontDistribution, 'not approved');
 for (const name of Object.keys(pins)) {
   assert.throws(() => inventory(n => n === name ? Buffer.concat([read(n), Buffer.from('x')]) : read(n)), /pin mismatch/);
   assert.throws(() => inventory(n => n === name ? undefined : read(n)), /bytes required/);
