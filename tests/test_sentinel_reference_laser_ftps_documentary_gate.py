@@ -3798,6 +3798,17 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual(out,dict(base,reason=reason,synthetic_shared_review_consistent=page is not None,
                                       synthetic_shared_review=page))
             return out
+        # The offline presentation embeds exactly the actual guarded batch,
+        # not a separately hand-authored event/geometry source. Normalize only
+        # line endings for the Windows checkout.
+        import re
+        fixture_path = pathlib.Path(__file__).parent / "fixtures" / "sentinel-laser-shared-review-presentation.html"
+        fixture_text = fixture_path.read_text(encoding="utf-8")
+        self.assertEqual(hashlib.sha256(fixture_text.encode("utf-8")).hexdigest(),
+                         "a54aba9b2ee2a45a82d255cbc1e81ee739fc5c1b08b8833e7055d832016ef2be")
+        matches = re.findall(r'<script type="application/json" id="fixture-data">([\s\S]*?)</script>', fixture_text)
+        self.assertEqual(len(matches), 1)
+        embedded = json.loads(matches[0])
         success = "synthetic_shared_review_complete"
         with ExitStack() as stack:
             guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
@@ -3807,6 +3818,7 @@ class DocumentaryGateTests(unittest.TestCase):
             with patch.object(shared.map_review,"rehearse_map_projection",
                               wraps=shared.map_review.rehearse_map_projection) as spy:
                 out = check(success,page=expected_page)
+                self.assertEqual(embedded,out)
                 self.assertEqual(spy.call_count,3)
                 for call,entry in zip(spy.call_args_list,rows):
                     self.assertEqual(set(call.kwargs),set(entry))
