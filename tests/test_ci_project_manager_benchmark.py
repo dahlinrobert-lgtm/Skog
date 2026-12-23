@@ -40,7 +40,7 @@ def fixture_digest():
 
 class EvidenceTests(unittest.TestCase):
     def test_pinned_workflow(self):
-        self.assertEqual(c.verify_workflow(ROOT), c.PROMOTED_WORKFLOW_SHA256)
+        self.assertIn(c.verify_workflow(ROOT), (c.PINNED_WORKFLOW_SHA256, c.PINNED_FALLBACK_WORKFLOW_SHA256))
         with tempfile.TemporaryDirectory() as d:
             p = Path(d)/c.WORKFLOW
             p.parent.mkdir(parents=True)
@@ -50,7 +50,8 @@ class EvidenceTests(unittest.TestCase):
 
     def test_manual_full_and_versioned_rollback(self):
         raw = (ROOT/c.WORKFLOW).read_text()
-        self.assertIn("github.event_name == 'workflow_dispatch' && 'full' || 'sparse'", raw)
+        self.assertTrue(any(f"github.event_name == 'workflow_dispatch' && 'full' || '{mode}'" in raw
+                            for mode in ('sparse', 'full')))
         self.assertIn("!/data/", raw)
         self.assertIn("verify-checkout --mode", raw)
         self.assertEqual(raw.count("persist-credentials: false"), 2)
@@ -58,7 +59,7 @@ class EvidenceTests(unittest.TestCase):
             p = Path(d)/c.WORKFLOW
             p.parent.mkdir(parents=True)
             p.write_text(raw.replace("&& 'full' || 'sparse'", "&& 'full' || 'full'"))
-            self.assertEqual(c.verify_workflow(Path(d)), c.FALLBACK_WORKFLOW_SHA256)
+            self.assertEqual(c.verify_workflow(Path(d)), c.PINNED_FALLBACK_WORKFLOW_SHA256)
 
     def test_real_baseline_rejects_replaced_identities(self):
         with self.assertRaisesRegex(ValueError, "exact ordered identities"):
@@ -111,6 +112,76 @@ class EvidenceTests(unittest.TestCase):
             out = c.compare(r, ROOT, "fixture")
             self.assertTrue(out["ordered_parity"])
             self.assertFalse(out["sparse_faster_in_both"])
+
+    def test_pinned_and_historical_digest_pairs_keep_inventory_unchanged(self):
+        raw = (ROOT / c.WORKFLOW).read_bytes()
+        sparse = raw.replace(b"&& 'full' || 'full'", b"&& 'full' || 'sparse'")
+        full = sparse.replace(b"&& 'full' || 'sparse'", b"&& 'full' || 'full'")
+        tests, separator, inventory = sparse.partition(b"  inventory:")
+        self.assertTrue(separator)
+        pairs = (
+            (b"actions/checkout@11d5960a326750d5838078e36cf38b85af677262", b"actions/checkout@v4", 2),
+            (b"actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065", b"actions/setup-python@v5", 1),
+        )
+        for pinned, original, count in pairs:
+            self.assertEqual(tests.count(b"uses: " + pinned), count)
+            self.assertNotIn(pinned, inventory)
+            tests = tests.replace(b"uses: " + pinned, b"uses: " + original)
+        legacy_sparse = tests + separator + inventory
+        legacy_full = legacy_sparse.replace(b"&& 'full' || 'sparse'", b"&& 'full' || 'full'")
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            for variant, digest in (
+                (sparse, c.PINNED_WORKFLOW_SHA256),
+                (full, c.PINNED_FALLBACK_WORKFLOW_SHA256),
+                (legacy_sparse, c.PROMOTED_WORKFLOW_SHA256),
+                (legacy_full, c.FALLBACK_WORKFLOW_SHA256),
+            ):
+                with self.subTest(digest=digest):
+                    self.assertEqual(variant.partition(separator)[2], inventory)
+                    p.write_bytes(variant)
+                    self.assertEqual(c.verify_workflow(Path(d)), digest)
+
+    def test_pinned_workflow_rejects_out_of_contract_drift(self):
+        raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+            b"&& 'full' || 'full'", b"&& 'full' || 'sparse'"
+        )
+        mutants = (
+            raw + b"\n# unrelated drift\n",
+            raw.replace(b"uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                        b"uses: actions/checkout@v4", 1),
+            raw.replace(b"persist-credentials: false", b"persist-credentials: true", 1),
+            raw.replace(b'python-version: "3.12"', b'python-version: "3.13"', 1),
+            raw.replace(b"contents: read", b"contents: write", 1),
+            raw.replace(b"&& 'full' || 'sparse'", b"&& 'full' || 'unexpected'", 1),
+            raw.replace(b"if: github.event_name == 'workflow_dispatch'",
+                        b"if: github.event_name == 'push'", 1),
+            raw.replace(b"retention-days: 14", b"retention-days: 15", 1),
+        )
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            for i, mutant in enumerate(mutants):
+                with self.subTest(mutation=i):
+                    self.assertNotEqual(mutant, raw)
+                    p.write_bytes(mutant)
+                    with self.assertRaises(ValueError):
+                        c.verify_workflow(Path(d))
+
+    def test_reports_require_exact_pinned_workflow_digest(self):
+        current = c.verify_workflow(ROOT)
+        other = (c.PINNED_FALLBACK_WORKFLOW_SHA256 if current == c.PINNED_WORKFLOW_SHA256
+                 else c.PINNED_WORKFLOW_SHA256)
+        with patch.object(c.baseline, "BASELINE_SHA256", fixture_digest()):
+            self.assertTrue(c.compare(reports(), ROOT, "fixture")["ordered_parity"])
+            for digest in (c.PROMOTED_WORKFLOW_SHA256, c.FALLBACK_WORKFLOW_SHA256, other):
+                with self.subTest(digest=digest):
+                    r = reports()
+                    for report in r.values():
+                        report["workflow_sha256"] = digest
+                    with self.assertRaises(ValueError):
+                        c.compare(r, ROOT, "fixture")
 
     def test_artifact_exact_set(self):
         with tempfile.TemporaryDirectory() as d:
