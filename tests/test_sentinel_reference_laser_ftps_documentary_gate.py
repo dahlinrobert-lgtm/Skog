@@ -3806,6 +3806,11 @@ class DocumentaryGateTests(unittest.TestCase):
         fixture_text = fixture_path.read_text(encoding="utf-8")
         self.assertEqual(hashlib.sha256(fixture_text.encode("utf-8")).hexdigest(),
                          "a54aba9b2ee2a45a82d255cbc1e81ee739fc5c1b08b8833e7055d832016ef2be")
+        # Browser acceptance runner is retained and pinned for a future
+        # separately approved disposable offline runtime; CI does not launch it.
+        browser_runner = fixture_path.with_name("sentinel-laser-shared-review-browser.cjs")
+        self.assertEqual(hashlib.sha256(browser_runner.read_text(encoding="utf-8").encode("utf-8")).hexdigest(),
+                         "96869567c426606c103383515b087b189d9a056bf12472000fee19bdddb232c4")
         matches = re.findall(r'<script type="application/json" id="fixture-data">([\s\S]*?)</script>', fixture_text)
         self.assertEqual(len(matches), 1)
         embedded = json.loads(matches[0])
