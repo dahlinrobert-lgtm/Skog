@@ -787,12 +787,12 @@ Historisk designpost för PM-033: [ordagrant arkiverad](PM033_BACKLOG_HISTORY_20
 | Prioritet | P2 – visuell identitet för webb och framtida app (föreslagen) |
 | Status | Designutredning pågår: ägaren har valt pixelträd, modern nordisk typografi och fyrfliksnavigation; slutlig design, fotografier och licenser ej verifierade. |
 | Mål | Undersöka autentiska människotagna fotografier med kostnadsfria användningsvillkor som bas för collage, grafisk profil och inspiration till egna ikoner för Skogssikt. |
-| Nästa steg | Ägarfastställd kvadratisk ikon, 28 lokala rasterprov verifierade; tre exakta OFL-licenskontrollerade A-fontkandidater lokalt renderade och svensk teckentäckning kontrollerad. Ägaren väljer 1–3 och bekräftar föreslagen huvudslogan; därefter inventeras licensierade fotokandidater. Plattformsmasker/browser/tillgänglighet återstår. |
+| Nästa steg | Ägarfastställd kvadratisk ikon, 28 lokala rasterprov verifierade; tre exakta OFL-licenskontrollerade A-fontkandidater lokalt renderade och svensk teckentäckning kontrollerad. Fem fotokällor i fyra säsonger med deklarerade CC-licenser inventerade och offline-fixture verifierad; 0 godkända för publicering. Ägaren väljer font 1–3, bekräftar föreslagen huvudslogan och bildkoncept; därefter avgränsad bildhämtning/visuell och övrig rättighetsgranskning. Plattformsmasker/browser/tillgänglighet återstår. |
 | Evidens | [PM-021, PM-024 och PM-028](PROJECT_BACKLOG.md); [PM-035 designriktning och prototyp](PM_035_VISUAL_DIRECTION_20261223.md) |
 
 | Delmåls-ID | Namn | Status | Lägeskommentar | Beroenden | Evidens | Klart när |
 |---|---|---|---|---|---|---|
-| PM-035-A | Bildkällor och licenskrav | planned | Människotagna foton är önskad riktning; inga bildrättigheter är verifierade | — | — | Kandidater med källänk, fotograf, licensversion, kommersiell användning, bearbetning, kreditering, motiv-/modell- eller egendomsrättigheter och eventuella begränsningar dokumenterade. |
+| PM-035-A | Bildkällor och licenskrav | planned | Fem källor med granskad deklarerad CC-licens; originalbytes, visuell kontroll, övriga rättigheter och publiceringsgodkännande återstår | — | — | Kandidater med källänk, fotograf, licensversion, kommersiell användning, bearbetning, kreditering, motiv-/modell- eller egendomsrättigheter och eventuella begränsningar dokumenterade. |
 | PM-035-B | Collage och ikonriktningar | planned | Återanvänd designagentens arbetssätt och webb-först-beslut | PM-035-A | — | Flera visuellt distinkta moodboards/collagekoncept och egna ikonidéer med spårbara bildkällor, färg, typografi och användning i webb/app. |
 | PM-035-C | Designrekommendation och godkännande | planned | Ingen implementation eller publicering ännu | PM-035-B | — | Alternativ jämförda för läsbarhet, tillgänglighet, skalbarhet och rättigheter; ägaren får ett beslutsunderlag och väljer separat före implementation. |
 
