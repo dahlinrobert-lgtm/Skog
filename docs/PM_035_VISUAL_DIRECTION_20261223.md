@@ -100,3 +100,29 @@ Resultat identiska i alla fyra paletter (antal provpunkter, inte full visuell l�
 28/28 dimensioner och samtliga hårda provvillkor PASS: 22 synliga centrum i alla renderingar, exakt centrumfärg vid 192/512 och alla 29 exakta mellanrumsprover vid 512. Vårpalettens 16, 44 och 192 px granskades även visuellt i lokal rendering: silhuett igenkännbar för granskaren, mindre mellanrum blir visuellt komprimerade. Ingen claim om att alla pixlar kan särskiljas vid små storlekar. Rekommendation: behåll mastergeometri, använd små ikoner som silhuett; 32+ för exakta centrumtoner i denna renderer, 192/512 för mer tydlig separation, utan att låsa verklig plattformsstorlek. Inga förenklade varianter utan separat beslut.
 
 Detta löser det tidigare blockerade lokala rasterprovet, inte browser-/plattformsmask-/tillgänglighets- eller användaracceptans. Ingen förändring av master-SVG/prototyp, ingen appinstallation, produktionsrelease eller aktiv ikonrotation. A-typografins exakta fonter/licenser är nästa konkreta designuppgift; därefter autentiska fotokandidater. Slogan fortsatt förslag, P2/delmål och övriga grindar oförändrade.
+
+## Exakt typografiprov inom ägarvald riktning A (2026-12-23)
+
+#2150 verifierad mergad på `320c3c12aab8e80664cbcf785234f7e2d6dc88bb`. [Visuell SVG-jämförelse](../skogskoll/tests/fixtures/pm035-font-comparison.svg) med tre faktiska fontfamiljer; numren 1–3 är nya kandidater **inom** tidigare vald riktning A, inte de tidigare A/B/C-riktningarna. Samma godkända referensikon (ingen geometriändring), Skogssikt i blandat skiftläge, ordmärke 48/22 px vikt 500, föreslagen slogan 27 px vikt 400, svenska tecken vid 18 px vikt 400.
+
+| Kandidat | Uttryck (designbedömning) | Verifierad viktaxel | Skogssikt 22 px, formad bredd i lokalt prov |
+|---|---|---|---:|
+| 1. Source Sans 3 | Humanistisk och balanserad; rekommenderad för skog och insikt | 200–900 | 88,47 px |
+| 2. Nunito Sans | Mjukare och vänligare | 200–1000 | 95,03 px |
+| 3. Manrope | Geometrisk, mer strukturerad/teknisk | 200–800 | 100,36 px |
+
+### Fontkällor och rättigheter
+
+Tre originalfiler hämtade från Google Fonts-repot via GitHub för lokal verifiering, inte som en del av app, inget nytt paket. Respektive originalfont och OFL.txt kontrollerade 2026-12-23. Alla tre licenser anger SIL OFL 1.1. Kommersiell användning och inbäddning medges enligt licensvillkoren; distribuera fontprogrammet med fullständigt tillhörande copyright och licens, sälj inte fonten separat och respektera eventuell reserverad fontbenämning vid modifiering (Source Sans 3: Source). SVG-provet är ett grafiskt dokument med ordkonturer, inte fontprogram eller modifierad fontdistribution. [OFL FAQ](https://openfontlicense.org/ofl-faq/). Ingen varumärkesgranskning av Skogssikt eller slogan. Originalfontfiler kvar endast i temporär arbetsmiljö, inte i repot.
+
+| Familj | Källans fontblob (Git SHA-1) | Licensblob (Git SHA-1) | Lokalt font-SHA-256 |
+|---|---|---|---|
+| Source Sans 3 | [`d259aa494fe7117141a2752a998a52c172bbd42b`](https://github.com/google/fonts/blob/main/ofl/sourcesans3/SourceSans3%5Bwght%5D.ttf) | [`50ee76cf00fbfe42fb7c74a9b95c9508dec5bb8f`](https://github.com/google/fonts/blob/main/ofl/sourcesans3/OFL.txt) | `042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9` |
+| Nunito Sans | [`ccc8565733e7d037ede2c9cc971ceb6375e28733`](https://github.com/google/fonts/blob/main/ofl/nunitosans/NunitoSans%5BYTLC%2Copsz%2Cwdth%2Cwght%5D.ttf) | [`2ae17359801c71b7b568854b98f73969ad822474`](https://github.com/google/fonts/blob/main/ofl/nunitosans/OFL.txt) | `f934d7142fb4784bf828da485b7dcbd90c0c80d514e9d49a5da0ed3a1ae2491d` |
+| Manrope | [`75274da58537d6123b14f2cd0c355ad4681fc2b3`](https://github.com/google/fonts/blob/main/ofl/manrope/Manrope%5Bwght%5D.ttf) | [`e271172a9ed0cddc895aabb6509f1c7d880b492d`](https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt) | `3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6` |
+
+### Verifiering och begränsningar
+
+- Fontbytes återberäknat med git hash-object: alla tre matchar förväntade blobbar. fontTools 4.61.1: 40 distinkta kodpunkter för ordmärke, slogan, ÅÄÖåäö, fyra fliknamn och siffror finns i alla tre cmap; både 400/500 stöds. Nunito Sans övriga axlar på filens default (wdth 100, opsz 12, YTLC 500). Separat Pillow 13.0.0 med RAQM/FreeType provade formad ordmärkesbredd vid 22 px, wght 500; inte liktydigt med användarläsbarhet.
+- SVG genererades med fontTools glyfkonturer, enkla glyfadvances utan browser-kerning, deklarerade vikter och skalning; ikonens 23 ursprungliga rektangelattribut (22 celler + bakgrund) kopierade, endast proportionell placering i provet. XML parse och 22 strikta kvadrater PASS; 600 × 780 lokal PNG-render via Sharp 0.35.6 granskad visuellt, inga observerade klipp/överlapp. SVG SHA-256 `ba852a555e7bd8a8c28438e2d3a47d7b57a8a356510a8f4c608a1944053e5f26`. Inga browser-, OS-, tillgänglighets- eller användartester. Konturer är jämförelseunderlag, inte exakt browser-/UI-typografi.
+- Rekommendation 1, Source Sans 3 vikt 500 ordmärke; ägaren väljer 1/2/3. Slogan fortsatt förslag; UI-typografi och eventuell fontinbäddning separat efter beslut, med licens/källpin, svensk teckentäckning och webbläsarkontroll. Därefter autentiska fotokandidater med rättigheter och kreditering. Ingen ny fontfil, foto, produktionsintegration, dependency, CI-körning eller release. Master/prototyp oförändrade. P2/delmål och tidigare grindar oförändrade.
