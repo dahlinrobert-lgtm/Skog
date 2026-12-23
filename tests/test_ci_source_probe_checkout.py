@@ -147,7 +147,7 @@ class Tests(unittest.TestCase):
             p=Path(tmp)/c.WORKFLOW; p.parent.mkdir(parents=True)
             p.write_text((ROOT/c.WORKFLOW).read_text().replace(
                 "SOURCE_PROBE_OFFLINE_CHECKOUT: sparse","SOURCE_PROBE_OFFLINE_CHECKOUT: full"))
-            self.assertEqual(c.workflow_digest(Path(tmp)),c.FALLBACK_WORKFLOW_SHA256)
+            self.assertEqual(c.workflow_digest(Path(tmp)),c.PINNED_FALLBACK_WORKFLOW_SHA256)
             self.assertEqual(c.commands(Path(tmp)),c.commands(ROOT))
 
     def test_verify_checkout_requires_exact_revision_and_clean_tree(self):
@@ -169,6 +169,81 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError): c.verify_checkout(root,"full",rev)
             (root/"fixture").write_text("modified")
             with self.assertRaises(subprocess.CalledProcessError): c.verify_checkout(root,"sparse",rev)
+
+    def test_pinned_and_historical_full_sparse_pairs_preserve_offline_commands(self):
+        raw = (ROOT / c.WORKFLOW).read_bytes()
+        sparse = raw.replace(b"SOURCE_PROBE_OFFLINE_CHECKOUT: full", b"SOURCE_PROBE_OFFLINE_CHECKOUT: sparse")
+        full = sparse.replace(b"SOURCE_PROBE_OFFLINE_CHECKOUT: sparse", b"SOURCE_PROBE_OFFLINE_CHECKOUT: full")
+        pins = (
+            (b"actions/checkout@11d5960a326750d5838078e36cf38b85af677262", b"actions/checkout@v4", 2),
+            (b"actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020", b"actions/setup-node@v4", 1),
+            (b"actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02", b"actions/upload-artifact@v4", 1),
+        )
+        legacy_sparse = sparse
+        for pinned, original, count in pins:
+            self.assertEqual(sparse.count(b"uses: " + pinned), count)
+            legacy_sparse = legacy_sparse.replace(b"uses: " + pinned, b"uses: " + original)
+        legacy_full = legacy_sparse.replace(
+            b"SOURCE_PROBE_OFFLINE_CHECKOUT: sparse", b"SOURCE_PROBE_OFFLINE_CHECKOUT: full"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            for variant, digest in (
+                (sparse, c.PINNED_WORKFLOW_SHA256),
+                (full, c.PINNED_FALLBACK_WORKFLOW_SHA256),
+                (legacy_sparse, c.PROMOTED_WORKFLOW_SHA256),
+                (legacy_full, c.FALLBACK_WORKFLOW_SHA256),
+            ):
+                with self.subTest(digest=digest):
+                    p.write_bytes(variant)
+                    self.assertEqual(c.workflow_digest(Path(tmp)), digest)
+                    commands = c.commands(Path(tmp))
+                    self.assertEqual(commands, c.commands(ROOT))
+                    self.assertEqual(len(commands), 7)
+                    self.assertTrue(all("node skogskoll/scripts/probe-" not in cmd for cmd in commands))
+
+    def test_pinned_workflow_rejects_out_of_contract_drift(self):
+        raw = (ROOT / c.WORKFLOW).read_bytes().replace(
+            b"SOURCE_PROBE_OFFLINE_CHECKOUT: full", b"SOURCE_PROBE_OFFLINE_CHECKOUT: sparse"
+        )
+        mutants = (
+            raw + b"\n# unrelated drift\n",
+            raw.replace(b"uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                        b"uses: actions/checkout@v4", 1),
+            raw.replace(b"persist-credentials: false", b"persist-credentials: true", 1),
+            raw.replace(b'node-version: "20"', b'node-version: "22"', 1),
+            raw.replace(b"contents: read", b"contents: write", 1),
+            raw.replace(b"SOURCE_PROBE_OFFLINE_CHECKOUT: sparse", b"SOURCE_PROBE_OFFLINE_CHECKOUT: invalid", 1),
+            raw.replace(b"17 */6 * * *", b"18 */6 * * *", 1),
+            raw.replace(b"github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
+                        b"github.event_name == 'push'", 1),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / c.WORKFLOW
+            p.parent.mkdir(parents=True)
+            for i, mutant in enumerate(mutants):
+                with self.subTest(mutation=i):
+                    self.assertNotEqual(mutant, raw)
+                    p.write_bytes(mutant)
+                    with self.assertRaises(ValueError):
+                        c.commands(Path(tmp))
+
+    def test_pinned_report_binding_rejects_other_workflow_digests(self):
+        reports = self.reports()
+        commands = c.commands(ROOT)
+        for digest in (c.PROMOTED_WORKFLOW_SHA256, c.PINNED_WORKFLOW_SHA256):
+            for report in reports.values():
+                report["workflow_sha256"] = digest
+            if digest == c.PINNED_WORKFLOW_SHA256:
+                self.assertTrue(c.compare_trials(
+                    reports, commands, "rev", digest
+                )["reported_parity_all_four"])
+                with self.assertRaises(ValueError):
+                    c.compare_trials(reports, commands, "rev", c.PROMOTED_WORKFLOW_SHA256)
+            else:
+                with self.assertRaises(ValueError):
+                    c.compare_trials(reports, commands, "rev", c.PINNED_WORKFLOW_SHA256)
 
     def test_artifact_exact_set(self):
         with tempfile.TemporaryDirectory() as tmp:
