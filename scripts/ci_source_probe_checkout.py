@@ -17,10 +17,14 @@ WORKFLOW_SHA256 = "55a63d695ba05c9124a1dbbc5175445ddc2d69674a64befbdaf6251a851ee
 PROMOTED_WORKFLOW_SHA256 = "890a8bb0326c4b1cf952b2a582f60c19308509be6b56d8bc0f57c1dc4646ab7c"
 FALLBACK_WORKFLOW_SHA256 = "b5e7a0f08c576ab01ce6e967fb0c930b298266442b2a92681d9a34df29010dee"
 
+PINNED_WORKFLOW_SHA256 = "798346f3fde4f274965fb2b48f8d1d017ecae45cc1552d516bb14acf15af18ea"
+PINNED_FALLBACK_WORKFLOW_SHA256 = "2544ac27b5660a2dd26d847e81b2203dce8ac7e40bdc03c860fed4b4541dda3b"
+
 
 def workflow_digest(root):
     digest = hashlib.sha256((root / WORKFLOW).read_bytes()).hexdigest()
-    if digest not in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
+    if digest not in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256,
+                      PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256):
         raise ValueError("ordinary workflow changed; review and rebind experiment")
     return digest
 
@@ -31,7 +35,8 @@ def commands(root):
     # This pinned workflow has precisely seven named unconditional commands
     # before the two event-gated live probes. Never execute either live probe.
     blocks = re.split(r"^      - name: ", raw.decode("utf-8"), flags=re.M)[1:]
-    if digest in (PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256):
+    if digest in (PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256,
+                  PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256):
         if [b.splitlines()[0] for b in blocks[:4]] != [
                 "Select validated checkout route", "Checkout full repository (live or explicit fallback)",
                 "Checkout repository excluding only root data directory",
