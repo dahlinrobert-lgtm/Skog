@@ -4012,6 +4012,146 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_local_pilot_contract"}', b""))
 
+    def exercise_laser_delivery_pair_contract(self):
+        import json
+        import struct
+        from scripts import sentinel_reference_laser_delivery_pair_contract as pair
+        script = pathlib.Path(pair.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "6263722190742f33994e3401aca1d2ce8dac767f4a2c2aca6a418386bc8a9658")
+
+        def digest(x):
+            return hashlib.sha256(json.dumps(x, sort_keys=True, separators=(",", ":"),
+                                             ensure_ascii=True).encode("ascii")).hexdigest()
+
+        def binary(x):
+            return hashlib.sha256(x).hexdigest()
+
+        def delivery(side, days, values, extent=(0, 0, 2, 2), name=None, raw=None):
+            name = name or ("fixture-object-a.tif" if side == "before" else "fixture-object-b.tif")
+            raw = raw if raw is not None else (b"A" if side == "before" else b"B") * 12
+            source = {"synthetic_only": True, "catalog_product": "fixture_laser_skog",
+                      "sources": [{"product": "fixture_laser_skog", "role": "fixture_initial_catalog",
+                                   "format_family": "fixture_g2_mrf_g3_cog"}],
+                      "fallback": False, "validation": "fixture_independent_validation_pending"}
+            intent = {"synthetic_only": True, "scope": "fixture-local-first-single-cell",
+                      "generation": "fixture-g3-cog-v1", "cell": "fixture_index_a",
+                      "format": "fixture_g3_cog", "target": "fixture_local_staging_only",
+                      "cell_bounds": list(extent), "max_transfer_bytes": 24,
+                      "max_object_pixels": 64, "max_transfer_seconds": 10}
+            rows = [{"synthetic_only": True, "cell": "fixture_index_a",
+                     "generation": "fixture-g3-cog-v1", "format": "fixture_g3_cog",
+                     "whole_object": True, "self_contained": True, "mapping_census_complete": True,
+                     "name": name, "object_bounds": [-1, -1, 4, 4],
+                     "declared_bytes": len(raw), "scan_days": days}]
+            wire = f"type=file;size={len(raw)};modify=20261201000000; {name}\r\n".encode("ascii")
+            transcript = [{"phase": p, "value": v, "elapsed_ms": i}
+                          for i, (p, v) in enumerate([
+                              ("greeting", 220), ("explicit_tls", 234), ("peer_verified", True),
+                              ("fixture_authenticated", 230), ("pbsz_zero", 200), ("protected_data", 200),
+                              ("single_inventory_start", 150), ("data_peer_verified", True),
+                              ("inventory_data", [wire]), ("inventory_complete", 226),
+                              ("session_closed", 221)])]
+            sel = digest({"version": "fixture-selection-v1", "generation": "fixture-g3-cog-v1",
+                          "scope": "fixture-small-sample", "wire_sha256": binary(wire), "names": [name]})
+            proof = {"synthetic_only": True, "source_scope_sha256": digest(source),
+                     "intent_sha256": digest(intent), "mapping_sha256": digest(rows),
+                     "selection_sha256": sel}
+            header = {"synthetic_only": True, "product": "fixture_laser_skog",
+                      "format": "fixture_normalized_g3_cog_header", "epsg": 3006,
+                      "pixel_type": "signed_int16_le", "unit": "dm", "band_count": 1,
+                      "mask_semantics": "fixture_0_invalid_1_valid", "width": 2, "height": 2,
+                      "transform": [extent[0], 1, 0, extent[3], 0, -1], "bounds": list(extent)}
+            payload = struct.pack("<4h", *values)
+            mask = b"\x01" * 4
+            raster = {"synthetic_only": True, "header_sha256": digest(header),
+                      "samples_sha256": binary(payload), "mask_sha256": binary(mask)}
+            index = [{"cell": "fixture_index_a", "scan_days": days}]
+            dates = [{"cell": "fixture_index_a", "acquisition_day": days[0]} if x >= 5 else None
+                     for x in values]
+            scan = {"synthetic_only": True, "raster_receipt_sha256": digest(raster),
+                    "index_rows_sha256": digest(index), "associations_sha256": digest(dates)}
+            custody = {"synthetic_only": True, "delivery_id": "fixture-delivery-" + side,
+                       "availability": "fixture_documented_available",
+                       "normalization": "fixture_cell_extract_not_decoded",
+                       "original_sha256": binary(raw), "pilot_receipt_sha256": digest(proof),
+                       "scan_receipt_sha256": digest(scan)}
+            return {"delivery_id": "fixture-delivery-" + side, "availability": "fixture_documented_available",
+                    "pilot": {"source_plan": source, "intent": intent, "mappings": rows,
+                              "transcript": transcript, "receipt": proof}, "object_bytes": raw,
+                    "observation": {"header": header, "payload": payload, "mask": mask,
+                                    "raster_receipt": raster, "index_rows": index,
+                                    "associations": dates, "receipt": scan}, "custody": custody}
+
+        before = delivery("before", ["2025-06-01", "2025-06-02"], [100, 100, 0, 100])
+        after = delivery("after", ["2026-07-01"], [50, 100, 100, 120])
+        def pin(b, a):
+            return {"synthetic_only": True, "before_custody_sha256": digest(b["custody"]),
+                    "after_custody_sha256": digest(a["custody"])}
+        expected = {"decision": "HOLD", "reason": "synthetic_delivery_pair_complete",
+                    "synthetic_delivery_pair_consistent": True, "network_requests": 0,
+                    "synthetic_pair_census": {"deliveries": 2, "metadata_cells": 1,
+                                              "declared_total_object_bytes": 24,
+                                              "before_candidate_days": 2, "after_candidate_days": 1,
+                                              "total_cell_pixels": 4, "excluded_pixels": 1,
+                                              "eligible_pair_pixels": 3, "loss_pixels": 1,
+                                              "equal_pixels": 1, "gain_pixels": 1}}
+        expected.update(dict.fromkeys(("actual_historical_availability_verified",
+                                       "actual_original_bytes_verified", "actual_normalization_verified",
+                                       "actual_scan_dates_verified", "actual_comparable_coverage_verified",
+                                       "actual_change_or_cause_verified", "actual_rights_verified",
+                                       "owner_approval_verified", "listing_authorized", "download_authorized",
+                                       "storage_write_authorized", "model_evaluation_authorized",
+                                       "customer_release_authorized"), False))
+        def check(reason, b=before, a=after, proof=None):
+            out = pair.rehearse_delivery_pair(b, a, pin(b, a) if proof is None else proof)
+            self.assertEqual(out, dict(expected, reason=reason,
+                                       synthetic_delivery_pair_consistent=False,
+                                       synthetic_pair_census=None))
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            self.assertEqual(pair.rehearse_delivery_pair(before, after, pin(before, after)), expected)
+            with patch.object(pair.change, "rehearse_change_features",
+                              wraps=pair.change.rehearse_change_features) as child:
+                self.assertEqual(pair.rehearse_delivery_pair(before, after, pin(before, after)), expected)
+                child.assert_called_once_with(before["observation"], after["observation"],
+                    {"synthetic_only": True, "before_scan_receipt_sha256": digest(before["observation"]["receipt"]),
+                     "after_scan_receipt_sha256": digest(after["observation"]["receipt"])})
+            check("fixture_delivery_identity_or_availability_rejected", a=dict(after, availability="unknown"))
+            check("fixture_delivery_identity_or_availability_rejected", a=before)
+            check("fixture_delivery_identity_or_availability_rejected", a=dict(after, owner_approved=True))
+            check("fixture_pilot_shape_rejected", a=dict(after, pilot={}))
+            check("fixture_whole_object_plan_required", a=dict(after, pilot=dict(after["pilot"], mappings=[])))
+            check("fixture_original_byte_count_rejected", a=dict(after, object_bytes=b"B"))
+            check("fixture_delivery_custody_rejected", a=dict(after, object_bytes=b"C"*12))
+            check("fixture_delivery_custody_rejected", a=dict(after, custody=dict(after["custody"], normalization="decoded")))
+            check("fixture_scan_date_required", a=dict(after, observation=dict(after["observation"], associations=[None]*4)))
+            check("fixture_cell_or_index_custody_mismatch", a=dict(after, observation=before["observation"]))
+            check("fixture_same_cell_grid_required", a=delivery("after", ["2026-07-01"], [50, 100, 100, 120], (1, 0, 3, 2)))
+            check("fixture_distinct_delivery_bytes_and_selection_required",
+                  a=delivery("after", ["2026-07-01"], [50, 100, 100, 120], raw=b"A"*12))
+            check("fixture_distinct_delivery_bytes_and_selection_required",
+                  a=delivery("after", ["2026-07-01"], [50, 100, 100, 120], name="fixture-object-a.tif"))
+            check("fixture_candidate_periods_not_disjoint_ordered",
+                  a=delivery("after", ["2025-06-02", "2026-07-01"], [50, 100, 100, 120]))
+            check("fixture_candidate_periods_not_disjoint_ordered",
+                  a=delivery("after", ["2025-05-01"], [50, 100, 100, 120]))
+            check("fixture_pair_receipt_rejected", proof=dict(pin(before, after), after_custody_sha256="wrong"))
+            check("fixture_pair_receipt_rejected", proof=dict(pin(before, after), customer_release_authorized=True))
+            check("fixture_comparable_observations_required",
+                  b=delivery("before", ["2025-06-01"], [100, 0, 0, 0]),
+                  a=delivery("after", ["2026-07-01"], [0, 100, 0, 0]))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"], ["--download"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=5)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_delivery_pair_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
@@ -4020,6 +4160,7 @@ class DocumentaryGateTests(unittest.TestCase):
         self.exercise_catalog_review_contract()
         self.exercise_source_scope_contract()
         self.exercise_laser_local_pilot_contract()
+        self.exercise_laser_delivery_pair_contract()
         self.exercise_raster_qa_contract()
         self.exercise_laser_scan_date_contract()
         self.exercise_laser_sentinel_overlap_contract()
