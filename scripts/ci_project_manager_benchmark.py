@@ -15,6 +15,8 @@ WORKFLOW = ".github/workflows/project-manager.yml"
 WORKFLOW_SHA256 = "84cbe75a0f2f278e1a37c5975b0a8eff473632332360368740a9f343d35b7e66"
 PROMOTED_WORKFLOW_SHA256 = "0256bbc35f15c42680942996edd788177c41fc9c3b501d17b14dc77fc7280802"
 FALLBACK_WORKFLOW_SHA256 = "27e7386e30fadf5652f7fcd4020d281703126010ea0aaf8510f93020a8bc9d11"
+PINNED_WORKFLOW_SHA256 = "7957f2cedce4221bf636e0ff1058e85ff579405e84affa17ee5c294084301678"
+PINNED_FALLBACK_WORKFLOW_SHA256 = "61718e89d2d7a12c8f454841499e302091408f310e36dbb1b5ab258dc7507301"
 JS = ("node --check docs/project-manager/auth-config.js",
       "node --check docs/project-manager/app.js")
 COMMANDS = JS + baseline.COMMANDS
@@ -31,7 +33,8 @@ def require(condition, message):
 def verify_workflow(root):
     raw = (root / WORKFLOW).read_bytes()
     bound = hashlib.sha256(raw).hexdigest()
-    require(bound in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256),
+    require(bound in (WORKFLOW_SHA256, PROMOTED_WORKFLOW_SHA256, FALLBACK_WORKFLOW_SHA256,
+                      PINNED_WORKFLOW_SHA256, PINNED_FALLBACK_WORKFLOW_SHA256),
             "ordinary workflow changed; review and rebind")
     tests = raw.decode().split("  inventory:", 1)[0]
     actual = tuple(line.strip() for line in tests.splitlines()
