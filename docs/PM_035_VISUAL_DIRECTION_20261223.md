@@ -36,3 +36,18 @@ Per foto: originalkälla, fotograf, licens och version, verifieringsdatum, komme
 Lokal Python HTMLParser: fyra navigeringsknappar, motsvarande fyra paneler, exakt en initial synlig panel och en aktiv länk, unika ID:n, inga externa src/href/action eller nätverks-/lagrings-API:er enligt statisk kontroll. Inline-scriptet passerade Node 24 `--check`. Chromium saknade körbar binär i arbetsmiljön: webbläsarkontroll blockerad, inte PASS. Klickflöden, mobil/datorrendering och tillgänglighet återstår; inga riktiga användartester.
 
 Heuristisk designbedömning, inte genomförda användartester. Inga ändrade datakontrakt, källor, behörigheter, produktionssidor, aviseringar eller driftskostnader.
+
+## Typografiiteration – skog och insikt (2026-12-23)
+
+Ägarens återkoppling efter #2146: förflytta associationen från data mot insikt och balansera skogens mjuka värden med den analytiska precisionen. Tidigare B-val (modern nordisk) kvarstår som riktning, men versaler och stort bokstavsavstånd omprövas. Pixelträdet behålls; det bär teknikassociationen utan att även ordmärket behöver vara tekniskt.
+
+Prototypens designprov i Konto erbjuder tre lokala typografiska uttryck med samma ordmärke i blandad skiftläge (Skogssikt):
+- A – Mjuk nordisk: system-ui, vikt 500, litet bokstavsavstånd. Rekommenderad kandidat, inte slutligt ägarval.
+- B – Naturnära, redaktionell: Georgia, vikt 400, normalt bokstavsavstånd. Varmare kunskapsprofil.
+- C – Luftig, modern: system-ui, vikt 350, något större bokstavsavstånd. Närmast tidigare luftiga nordiska uttryck.
+
+Lokala fontstackar och vikter är endast jämförelseunderlag; rendering och viktstöd varierar mellan enheter. Ingen fontfil har hämtats, distribuerats eller licensgranskats. Ordmärket, inte UI:s brödtext eller navigation, påverkas av valet. Mobilens header behåller symbolen; provrutan visar varje ordmärke även på mobil. Symbolens geometri och paletter, fyra vägar, fotobanner utan ordmärke, säkerhets- och datagränser oförändrade.
+
+Budskap att överväga: "Se skogen med nya ögon", "Förstå skogen i förändring" eller "Närmare din skog". Dessa är förslag, inte beslutade slogans eller ändringar av appinnehållet. Ingen varumärkesgranskning. Nästa: ägaren väljer typografisk riktning efter visuell jämförelse på mobil och dator; först därefter undersöks lämpliga exakta typsnitt, licenser, svenska tecken, vikter och småskalig läsbarhet. Fotokandidater och licensinventering återstår.
+
+Lokal kontroll: HTMLParser fyra flikar/paneler, en initial panel, unika ID:n, tre typval och inga externa URL:er/API:er enligt statisk kontroll PASS; Node 24 syntax PASS; syntetisk DOM-shim tre giltiga val, ogiltigt värde och 22 pixelrektanglar PASS. Ingen verklig browserrendering eller användartest; Chromium-binär saknas fortfarande.
