@@ -1,6 +1,6 @@
 """Offline advisory terminal-PR release gate; not a lock or live adapter.
 
-The original pilot planner stays unchanged. A future guarded caller must use
+The historical pilot route remains available for replay. A v2 caller must use
 this path for terminal release, retain the receipt independently and perform
 fresh PR/ref checks before any separately authorized expected-head mutation.
 """
@@ -30,7 +30,8 @@ def evaluate(packet, now, config_pin, binding_pin, review_pin=None):
         "number", "head_sha", "created_at", "candidate_paths"}, "invalid binding")
     p.require(binding_digest(bind) == binding_pin, "retained binding mismatch")
     p.require(pilot.config_digest(env) == config_pin, "pilot configuration mismatch")
-    p.require(bind["repository"] == p.REPOSITORY and bind["pilot"] == pilot.PILOT
+    _, pilot_id = pilot.validate_target(env)
+    p.require(bind["repository"] == p.REPOSITORY and bind["pilot"] == pilot_id
               and bind["actor"] == env["actor"] and bind["lease_id"] == env["actor"]+"-lease",
               "binding actor or pilot mismatch")
     p.require(type(bind["number"]) is int and bind["number"] > 0, "invalid PR number")
@@ -81,7 +82,7 @@ def evaluate(packet, now, config_pin, binding_pin, review_pin=None):
                   "inconsistent unmerged closure")
     # The existing pilot verifies direct ledger head, freshness, time window
     # and plans the same non-force release transition without performing it.
-    proposed = pilot.evaluate(env, now, config_pin)
+    proposed = pilot._evaluate(env, now, config_pin, terminal_release=True)
     p.require(proposed["decision"] == "PROPOSED_UPDATE", "no release proposal")
     review_digest = pilot.digest(packet)
     report.update(decision="REVIEW", reason="terminal_pr_owner_review_required",
