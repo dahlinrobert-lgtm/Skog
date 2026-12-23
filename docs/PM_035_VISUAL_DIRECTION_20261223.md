@@ -249,3 +249,39 @@ Fotokort har tre manuella presentationslägen via Konto: (1) neutral reservyta s
 Verifierat lokalt: strikt HTMLParser-balans, Node --check för inline-JS och [fristående regressionsprov](../skogskoll/tests/fixtures/pm035-start-home-rehearsal.cjs) PASS. Testet kör faktisk inline-JS i syntetisk DOM och jämför koordinater/paletter/paint med befintlig masterprototyp, kontrollerar 22 kvadrater i fyra säsonger, fyra destinationers synlighet/aria-current/fokus, konto, fotolägen/ogiltigt reservläge/lokal dialog, filter och sökpreventDefault samt statisk avsaknad av externa resurs- och länk-attribut. Kör manuellt från repo-roten: `node skogskoll/tests/fixtures/pm035-start-home-rehearsal.cjs`. Ingen fungerande Chromium-binär i lokal miljö; renderings-, responsivitets-, verklig tangentbords-/skärmläsaracceptans är inte verifierad. Ingen produktionsändring, CI-konfiguration, extern bild-/fonthämtning eller rättighetsgodkännande.
 
 Nästa: ägargranska startsidans visuella hierarki, bekräfta fontval (Source Sans 3 rekommenderad, ej låst) och slogan; därefter separat godkännande av avgränsad hämtning/visuell och rättighetsgranskning av ett faktiskt naturfoto, kontrollera riktig browser/tillgänglighet och återanvänd befintligt webbskal vid senare produktionsimplementation. Öppen bildbas oberoende av kontaktutfall; samarbeten hanteras separat. P2 och delmål oförändrade.
+
+
+## Grafisk profilkandidat – färgroller, typografi och komponenter (2026-12-23)
+
+#2162 verifierad mergad på `d0677966262a92698a55bd903392aa23cccc19bf`. Ny separat [offlineprofil](../skogskoll/tests/fixtures/pm035-profile-rehearsal.html), härledd från startsidesprovet; tidigare prototyp, pixelträdsreferens, befintlig produktionsarkitektur och faktiskt inline-JS oförändrade. Förslaget är provbart, inte en slutlig fastställd profil.
+
+### Färgroller (samma i alla fyra årstider)
+
+| Roll | Kandidat | Användning |
+|---|---|---|
+| Djup skog | #102f22 | Identitet, vald navigation och kontrastankare |
+| Grön | #204b36 | Primära åtgärder och textlänkliknande kontroller |
+| Varm ljus yta | #f6f7f2 | Bakgrund |
+| Vit | #ffffff | Kort, kontroller, dialog, navigationsyta |
+| Text / sekundär text | #20352a / #52675a | Brödtext och metadata |
+| Vald yta | #e1ebdf | Aktiv destination, även fet text/markering och aria-current |
+| Varm accent | #d7ad67 | Begränsad dekorativ eller redaktionell accent; ej en händelseklass |
+| Linje / kontrollgräns | #d8e1d7 / #748779 | Dekorativ avdelare respektive tydlig interaktiv kontur |
+| Fokus | #91601b | 3 px synlig outline |
+| Reservyta / text | #e2e8de / #304e3d | Neutral bild- eller kartplats utan externt underlag |
+| Anmälan | #e1ebdf / #204b36 | Text ”Anmälan – ej utförd avverkning” avser anmälan, inte bevis om utförd åtgärd |
+| Osäker observation | #f5e8cc / #644517 | Text ”Osäker observation”, inte samma sak som bekräftad avverkning |
+
+Pixelträdets exakta geometri, färgpaletter och alla fyra säsongslägen är fristående från dessa UI-färger. Säsong ska inte påverka betydelsen av status i flöde/karta. Ingen färg ensam får förmedla en händelses innebörd; källstatus, osäkerhet och textetikett måste vara synliga. Inga verkliga kartobjekt eller data representeras.
+
+### Typografi och komponenter
+
+- A är fortsatt vald riktning. Source Sans 3 rekommenderas (ägaren väljer exakt font och slogan separat); lokal systemfont används i denna kandidat, ingen font hämtas/inbäddas/installeras. Huvudrubrik 1,75–2,4 rem (responsiv), underrubrik 1,2 rem, normal brödtext 16 px, kortmetadata mindre; läsbara svenska texter, vänsterställd läsning och naturlig radbrytning.
+- 4 px grundsteg för ny profil, 8 px komponentradie, 16 px kortradie, deklarerad minsta kontrollhöjd 44 px, synligt fokus, markerad aktiv flik. Fyra vyer och konto/dialog motsvarar #2162; samma ikoner bevarade. Inga nya vyer eller produktionsgränssnitt.
+- Profilöversikt med färgprover och typografirad nås under Konto. Start har kompakt flöde och neutral fotoyta; Flöde visar anmälan och osäker observation i text, Min bevakning visar tomläge, Sök/Utforska har märkt sökning och neutral kartplats. Fotokortets säkra lägen och all tidigare fotopolicy kvar. Ingen bild eller faktisk fotograf, inga externa länkar, inga rättigheter beviljade eller avtal/kontakter ändrade.
+
+### Lokal evidens och fortsättning
+
+[Manuellt offlineprov](../skogskoll/tests/fixtures/pm035-profile-rehearsal.cjs) körs med `node skogskoll/tests/fixtures/pm035-profile-rehearsal.cjs`. HTMLParser-struktur, Node --check och syntetisk DOM PASS; exakt inline-JS-paritet med #2162 och masterpixelgeometrin (22 kvadrater, fyra säsonger), fyra destinationer, fokus, filter, säker fotoreserv och lokal dialog. Testet läser definierade hexroller ur CSS och beräknar 16 specificerade kontrastpar: 11 textpar minst 4,5:1 (lägsta 5,66:1), 5 kontroll-/fokuspar minst 3:1 (lägsta 3,56:1), samt statiska kontroll-/fokusdeklarationer, textstatus, inga url-/font-face-/externa resursattribut. Detta är inte fullständig kontrast-, WCAG-, responsivitets- eller browseracceptans. Chromium-wrapper finns, men den körbara binären saknas. CSS parsersyntax ej separat verifierad med extern parser. Ingen CI-/produktionsändring eller extern resursanskaffning.
+
+Nästa: ägargranska färgrollernas och komponenternas visuella uttryck, välj exakt font och slogan; därefter separat rättighetsgranskad bildkandidat och riktig browser-/tillgänglighetsrepetition (mobil/dator, zoom/textförstoring, tangentbord, fokus och skärmläsare). Vid senare integration återanvänd befintligt webbskal och behåll befintliga data-/auth-/releasegrindar. P2/delmål, kontaktspår och licensgrindar oförändrade.
