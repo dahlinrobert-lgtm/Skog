@@ -383,3 +383,140 @@ test("release client new selection wins over delayed older response and no impli
   release();assert.deepEqual(await pending,{status:"superseded"});assert.deepEqual(c.snapshot(),newer);
   assert.deepEqual(await c.detail("0".repeat(64)),{status:"not_found"});
 });
+
+test("SEC-C2 list and detail deny missing, expired or unverified sessions before data callbacks",async t=>{
+  const {httpDeps,token,url,get,read}=httpSetup(t);
+  const a=await read(get(url()),200);
+  const detail=fixtureOrigin+"/v1/feed/events/"+a.feed[0].event_id+"?watch_area_id=area-a&day=2026-01-02";
+  for(const u of [url(),detail]){
+    for(const mode of ["missing","expired","inactive","unknown","throws","nonboolean"]){
+      const calls={session:0,revision:0,policy:0,geometry:0};
+      const jwt=mode==="missing"?null:mode==="expired"?
+        token("alice","session-a",{iat:startSeconds-121,exp:startSeconds}):token();
+      const h=createCustomerFeedHttpFixture({...httpDeps,
+        sessionActive:()=>{calls.session++;if(mode==="throws")throw Error("synthetic backend failure");
+          return mode==="inactive"?false:mode==="nonboolean"?1:null;},
+        readRevision:()=>{calls.revision++;return httpDeps.readRevision();},
+        readPolicy:(...args)=>{calls.policy++;return httpDeps.readPolicy(...args);},
+        readGeometry:(...args)=>{calls.geometry++;return httpDeps.readGeometry(...args);}
+      });
+      const denied=["missing","expired","inactive"].includes(mode);
+      assert.deepEqual(await read(get(u,jwt),denied?401:503,h),
+        {status:denied?"unauthenticated":"unavailable"},mode);
+      assert.deepEqual(calls,{session:["missing","expired"].includes(mode)?0:1,revision:0,policy:0,geometry:0},mode);
+    }
+  }
+  assert.equal((await read(get(url("area-b"),token("bob","session-b")),200)).feed[0].watch_area_id,"area-b");
+});
+
+test("SEC-C2 list and detail discard results when session becomes unverified during geometry read",async t=>{
+  const {ctx,httpDeps,token,url,get,read}=httpSetup(t);
+  const a=await read(get(url()),200);
+  const detail=fixtureOrigin+"/v1/feed/events/"+a.feed[0].event_id+"?watch_area_id=area-a&day=2026-01-02";
+  for(const u of [url(),detail]){
+    for(const mode of ["expires","revoked","unknown","throws"]){
+      ctx.now=date(3);
+      let reads=0;
+      const h=createCustomerFeedHttpFixture({...httpDeps,
+        readGeometry:(...args)=>{
+          const geometry=httpDeps.readGeometry(...args);
+          reads++;
+          if(mode==="expires" && reads===1)ctx.now="2026-01-03T10:02:00Z";
+          return geometry;
+        },
+        sessionActive:(sub,sid)=>{
+          if(reads>0 && sub==="alice"){
+            if(mode==="revoked")return false;
+            if(mode==="unknown")return null;
+            if(mode==="throws")throw Error("synthetic backend failure");
+          }
+          return httpDeps.sessionActive(sub,sid);
+        }
+      });
+      const denied=["expires","revoked"].includes(mode);
+      assert.deepEqual(await read(get(u),denied?401:503,h),
+        {status:denied?"unauthenticated":"unavailable"},mode);
+      assert.ok(reads>0,mode+" must reach geometry");
+      ctx.now=date(3);
+      assert.equal((await read(get(url("area-b"),token("bob","session-b")),200,h)).feed[0].watch_area_id,"area-b");
+    }
+  }
+  assert.deepEqual(await read(get(url()),200),a);
+});
+
+test("SEC-C2 already-authorized list and detail responses cannot restore prior account state",async t=>{
+  const {http,token}=httpSetup(t);
+  for(const kind of ["list","detail"]){
+    for(const transition of ["switch","logout"]){
+      let capture=false,release,calls=0;
+      const c=createReleaseClient({transport:req=>{
+        calls++;
+        const response=http.handle(req);
+        if(capture){
+          capture=false;
+          assert.equal(response.status,200);
+          return new Promise(resolve=>{release=()=>resolve(response);});
+        }
+        return response;
+      }});
+      c.session(token());
+      let event;
+      if(kind==="detail"){
+        const a=await c.open(clientQuery);
+        assert.equal(a.status,"ok");
+        event=a.feed[0].event_id;
+      }
+      capture=true;
+      const pending=kind==="detail"?c.detail(event):c.open(clientQuery);
+      assert.equal(typeof release,"function");
+      assert.deepEqual(c.snapshot(),{status:"loading"});
+      if(transition==="switch"){
+        c.session(token("bob","session-b"));
+        const b=await c.open({...clientQuery,watch_area_id:"area-b"});
+        assert.equal(b.status,"ok");
+        assert.ok(b.feed.length>0);
+        assert.ok(b.feed.every(e=>e.watch_area_id==="area-b"));
+      }else{
+        c.logout();
+        assert.deepEqual(c.snapshot(),{status:"signed_out"});
+      }
+      const expected=c.snapshot(),before=calls;
+      release();
+      assert.deepEqual(await pending,{status:"superseded"},kind+"/"+transition);
+      assert.deepEqual(c.snapshot(),expected,kind+"/"+transition);
+      assert.equal(calls,before,"no continuation with old credentials");
+    }
+  }
+});
+
+test("SEC-C2 pagination accepts exactly twenty complete pages and discards an over-bound sequence",async t=>{
+  const {token,url,get,read}=httpSetup(t);
+  const template=await read(get(url()),200);
+  for(const complete of [true,false]){
+    let calls=0;
+    const c=createReleaseClient({transport:req=>{
+      calls++;
+      assert.equal(new URL(req.url).searchParams.get("cursor"),calls===1?null:"cursor-"+(calls-1));
+      const b=structuredClone(template),event=hash("synthetic-page-"+calls);
+      b.feed[0].event_id=event;
+      b.history=structuredClone(b.feed);
+      b.map.features[0].id=event;
+      b.map.features[0].properties.event_id=event;
+      b.next_cursor=complete && calls===20?null:"cursor-"+calls;
+      return new Response(JSON.stringify(b),{status:200,headers:{
+        "cache-control":"private, no-store","vary":"Authorization","content-type":"application/json; charset=utf-8"
+      }});
+    }});
+    c.session(token());
+    const state=await c.open(clientQuery);
+    assert.equal(calls,20);
+    if(complete){
+      assert.equal(state.status,"ok");
+      assert.equal(state.feed.length,20);
+      assert.equal(new Set(parity(state)).size,20);
+    }else{
+      assert.deepEqual(state,{status:"unavailable"});
+      assert.deepEqual(c.snapshot(),{status:"unavailable"});
+    }
+  }
+});
