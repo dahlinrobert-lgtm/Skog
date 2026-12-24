@@ -4444,6 +4444,109 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_boundary_header_contract"}', b""))
 
+        self.exercise_laser_boundary_private_review()
+
+    def exercise_laser_boundary_private_review(self):
+        import sqlite3
+        import struct
+        import tempfile
+        import time
+        import zipfile
+        from scripts import sentinel_reference_laser_boundary_private_review as reader
+        from scripts import sentinel_reference_boundary_2025 as boundary
+        script = pathlib.Path(reader.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "b53c56b7a3aa269c25e61ae638c62bff9a6bcb3b4e6bdf715c092bb750b1e56f")
+        def blob(envelope):
+            return (b"GP" + bytes((0, 3 if envelope else 1)) + struct.pack("<i", 3006)
+                    + (struct.pack("<4d", 100000, 100010, 6100000, 6100010) if envelope else b"")
+                    + b"\x01" + struct.pack("<II", 6, 1) + b"not a valid WKB body")
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE kommun(kommunkod TEXT,lanskod TEXT,beslutatnamn TEXT,geometri MULTIPOLYGON)")
+            for envelope in (False, True):
+                db.execute("DELETE FROM kommun")
+                db.execute("INSERT INTO kommun VALUES (?,?,?,?)", (*reader.TARGET, blob(envelope)))
+                db.execute("INSERT INTO kommun VALUES ('2582','25','Bodens kommun',?)", (b"ignored",))
+                statements = []
+                db.set_trace_callback(statements.append)
+                result = reader._project(db)
+                db.set_trace_callback(None)
+                self.assertEqual(len(statements), 2)
+                self.assertIn("substr(geometri,1,8)", statements[0])
+                self.assertIn(f"substr(geometri,1,{49 if envelope else 17})", statements[1])
+                self.assertEqual(result["header_summary"]["prefix_bytes"], 49 if envelope else 17)
+                self.assertFalse(result["actual_geometry_validated"])
+                self.assertFalse(result["actual_source_verified"])
+            for wrong in (None, "text", b"GP", b"GP\x00\xff" + b"x"*40):
+                db.execute("UPDATE kommun SET geometri=? WHERE kommunkod='2580'", (wrong,))
+                with self.assertRaises(boundary.Blocked):
+                    reader._project(db)
+            db.execute("INSERT INTO kommun VALUES (?,?,?,?)", (*reader.TARGET, blob(True)))
+            with self.assertRaisesRegex(boundary.Blocked, "boundary_target_count"):
+                reader._project(db)
+            db.execute("DELETE FROM kommun WHERE kommunkod='2580'")
+            with self.assertRaisesRegex(boundary.Blocked, "boundary_target_count"):
+                reader._project(db)
+        with patch.object(boundary, "read_pinned") as forbidden:
+            with self.assertRaisesRegex(boundary.Blocked, "deadline"):
+                reader.review_local_pair("no", "no", deadline=time.monotonic()-1)
+            with patch.object(reader, "EXPECTED_RUNTIME", ((0, 0, 0), "0")):
+                with self.assertRaisesRegex(boundary.Blocked, "runtime"):
+                    reader.review_local_pair("no", "no", deadline=time.monotonic()+10)
+            forbidden.assert_not_called()
+        # Real SQLite, ZIP and cleanup using entirely invented census fixture.
+        with tempfile.TemporaryDirectory() as d:
+            gpkg = pathlib.Path(d) / boundary.MEMBER
+            archive = pathlib.Path(d) / boundary.ZIP_NAME
+            with sqlite3.connect(gpkg) as db:
+                db.execute("PRAGMA application_id=1196444487")
+                db.execute("PRAGMA user_version=10400")
+                db.execute("CREATE TABLE gpkg_contents(table_name,data_type,srs_id)")
+                db.execute("CREATE TABLE gpkg_geometry_columns(table_name,column_name,geometry_type_name,srs_id,z,m)")
+                db.execute("CREATE TABLE gpkg_spatial_ref_sys(organization,organization_coordsys_id,srs_id)")
+                db.execute("INSERT INTO gpkg_spatial_ref_sys VALUES ('EPSG',3006,3006)")
+                for name in boundary.COUNTS:
+                    db.execute(f"CREATE TABLE {name}(kommunkod TEXT,lanskod TEXT,beslutatnamn TEXT,referensdatumfran TEXT,referensdatumtill TEXT,geometri MULTIPOLYGON)")
+                    db.execute("INSERT INTO gpkg_contents VALUES (?,'features',3006)", (name,))
+                    db.execute("INSERT INTO gpkg_geometry_columns VALUES (?,'geometri','MULTIPOLYGON',3006,0,0)", (name,))
+                counties = [f"{i:02}" for i in range(1,21)] + ["25"]
+                db.executemany("INSERT INTO lan VALUES (NULL,?,?,?,?,NULL)",
+                               [(c, "Norrbottens län" if c=="25" else "fixture", boundary.START, boundary.END) for c in counties])
+                db.execute("INSERT INTO rike VALUES (NULL,NULL,NULL,?,?,NULL)", (boundary.START,boundary.END))
+                rows = [(f"{c}{i:02}",c,"fixture",boundary.START,boundary.END,None)
+                        for c in counties[:20] for i in range(14)]
+                rows += [(f"25{i:02}","25","fixture",boundary.START,boundary.END,None) for i in range(8)]
+                rows += [(*reader.TARGET,boundary.START,boundary.END,blob(True)),
+                         ("2582","25","Bodens kommun",boundary.START,boundary.END,None)]
+                db.executemany("INSERT INTO kommun VALUES (?,?,?,?,?,?)", rows)
+            db.close()
+            with zipfile.ZipFile(archive,"w") as z:
+                z.write(gpkg,boundary.MEMBER)
+            gp, zp = gpkg.read_bytes(), archive.read_bytes()
+            exact_runtime = (tuple(sys.version_info[:3]), sqlite3.sqlite_version)
+            with patch.object(reader,"EXPECTED_RUNTIME",exact_runtime):
+                with self.assertRaisesRegex(boundary.Blocked,"byte_pin_mismatch"):
+                    reader.review_local_pair(archive,gpkg,deadline=time.monotonic()+10)
+                with patch.multiple(boundary, ZIP_BYTES=len(zp), ZIP_SHA=boundary.digest(zp),
+                                    GPKG_BYTES=len(gp), GPKG_SHA=boundary.digest(gp)):
+                    result = reader.review_local_pair(archive,gpkg,deadline=time.monotonic()+10)
+                    self.assertTrue(result["source_byte_pin_verified"])
+                    self.assertEqual(result["source_census"]["layer_counts"], boundary.COUNTS)
+                    self.assertEqual(result["header_summary"]["prefix_bytes"],49)
+                    self.assertTrue(result["temporary_database_cleanup_complete"])
+                    for key in ("hard_deadline_verified","input_copy_cleanup_verified",
+                                "physical_page_reads_bounded_to_prefix","actual_cell_selected",
+                                "actual_geometry_validated","geometry_read_authorized",
+                                "download_authorized"):
+                        self.assertFalse(result[key],key)
+                    gpkg.write_bytes(gp+b"x")
+                    with self.assertRaisesRegex(boundary.Blocked,"byte_pin_mismatch"):
+                        reader.review_local_pair(archive,gpkg,deadline=time.monotonic()+10)
+        result = subprocess.run([sys.executable,"-I","-S","-B",str(script),"--owner-approved"],
+                                capture_output=True,timeout=5)
+        self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                         (2,b'{"decision":"HOLD","reason":"supervised_reader_required"}',b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
