@@ -247,3 +247,120 @@ inga käll/data-, workflow-, produktions-, backlogg- eller permission-
 ändringar. Preflight: 23 observerade öppna PR, nio äldre handover-only
 overlap, inga aktuella; REVIEW exit 2, unik append på färsk main.
 Ny kontroll före/efter PR-creation; ingen auto-merge.
+
+
+## 2026-12-24 – PM-036-PCP-DIRECT-RETURN-003: verktygsbegränsning före egen returgrind
+
+[#2203](https://github.com/dahlinrobert-lgtm/Skog/pull/2203) verifierad
+mergad på `33726589576c8d9cfebafe656781c5b89c3c3a8a`; kund-UI PR CI success.
+Robert fortsatte. Återanvänd samma isolerade granskningsrepo och
+auktoritativa Skog-intake; ingen ny queue, broker, backend eller
+publikationskanal. Isolerad main `fe499094a8db9712bcd2f1b45bb2a136eb9b407a`,
+ruleset 29991134 active med default-branch update/deletion/
+non_fast_forward och tom bypass, #2–#6 öppna med samma head,
+inga nya issues eller runs observerade (inte fullständig audit).
+
+### Ny konkret möjlighet enligt officiell dokumentation, inte kontoverifiering
+
+Kontrollerade 2026-12-24:
+
+- [Mistral Admin / Connectors](https://docs.mistral.ai/admin/identity-access/connectors):
+  organisation/workspace-admin kan enligt dokumentationen välja
+  tillgängliga verktyg genom Permissions. Restricted betyder att en
+  vald delmängd exponeras, Blocked stänger connectorn i workspace;
+  Allowed lämnar verktygen tillgängliga.
+- [Vibe Work / Safety and approvals](https://docs.mistral.ai/vibe/work/web/safety-and-approvals):
+  Functions och Always allow styr användarens godkännandeflöde;
+  Continue är engångsvalet, inte Always allow. Detta är inte samma
+  sak som admin-verktygsblockering. Ett godkännandeflöde får inte
+  utan verklig kontroll antas låsa destinationsargument eller
+  fånga alla mutationer.
+- [Vibe Work / MCP connectors](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors):
+  beskriver även egna HTTPS MCP-anslutningar, administratörskrav
+  och autentiseringsalternativ. Inget sådant endpoint, konto eller
+  planbehov verifierat/provisionerat för Skogssikt.
+- [GitHub App installation authentication](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation):
+  ägarkontrollerad app kan ha kortlivad installationstoken och
+  repo-/permission-scope; teknisk fil-/branch-/operation-spärr
+  måste ändå verkställas av separat serverpolicy. Ingen token,
+  ny app eller installation här.
+
+**Välj befintliga admin-kontroller först.** Tidigare mobilvisning
+visade inte dessa detaljer; detta motsäger inte att de kan finnas
+i webbadmin. Ingen verifiering av Roberts faktiska adminbehörighet,
+workspace, plan, kontospecifika verktygslista, godkännandeskärm eller
+argumentlåsning. Direktlänken är dokumenterad; själva adminpanelen
+kräver kontots åtkomst och lästes inte av huvud-AI.
+
+### Ny ägarledd read-only kontroll
+
+Öppna [Mistral Admin Connectors](https://admin.mistral.ai/organization/connectors).
+Om mobilen saknar vy, använd datorns webbläsare eller avvakta.
+Inspektera endast existerande konfiguration, inte Connect/Authorize,
+Save, ny workspace eller ny plan.
+
+1. All Connectors → GitHub → Overview: befintlig anslutning och
+   faktisk workspace/visibility; inga credentials eller privata
+   användaruppgifter i rapport.
+2. Permissions: observera om Allowed/Restricted/Blocked visas,
+   nuvarande val och exakt verktygsnamn/grupper. Visa listan och
+   om möjligt deras argument/operationer. Lägg inte till eller ändra
+   något. Saknas behörighet/vy, rapportera unknown.
+3. I Vibe Work webb: Connectors → My Connectors → GitHub →
+   Functions, observera om skrivfunktioner är Always allow eller
+   kräver enskilt godkännande. Ändra inget och kör inget verktyg.
+4. Isolerade GitHub-repots settings: verifiera separat att Actions
+   verkligen är disabled och webhooks, environments, credentials
+   och övriga exekveringskopplingar saknas; endast metadata,
+   inte värden. Aktivt main-ruleset finns men räcker inte ensamt.
+5. Huvud-AI bedömer verktygsspecifik allowlist och om argument kan
+   tekniskt begränsas till exakt godkänd operation, repo, path,
+   branch och antal. Vid avvikelse eller oklart underlag HOLD.
+
+Föreslagen minsta funktionella allowlist för framtida utredning,
+inte verifierade verktygsnamn eller ändringsorder: read-only
+kontroll av exakt uppgiftsfil och en PR-inlämning som skapar
+en separat branch med exakt en ny UTKAST-fil och öppnar en PR.
+Blockera all annan skrivning inklusive generic push/update/delete,
+issue-/comment-/check-/hook-/workflow-/settings-mutationer,
+merge, branchändringar utanför pilot och generisk HTTP/terminal.
+Om ett nödvändigt verktyg är generiskt och inte kan få argument-
+begränsning, kan en verktygsallowlist ensam inte uppfylla
+fil-/branch-/one-shot-kravet. Manuell Continue för exakt granskade
+argument är ytterligare försvar, inte bevis för hård teknisk
+spärr; separat ägarbeslut före eventuellt övervakat riskavsteg.
+Aldrig Always allow för skrivverktyg i pilot.
+
+### Alternativ om verifierbar operation-/argumentgräns saknas
+
+* Fortsatt ägarmedierad retur, som fungerar redan nu (0 ny tjänst).
+* Endast efter separat arkitekturbeslut: utred en ägarkontrollerad
+  submit-only MCP-grind med ett verktyg, strikt avgränsad syntetisk
+  rapport och förhandsgodkänt engångsmandat; härled server-side
+  fasta destination/branch/path, validera scope/ID/revision/
+  godkänd exakt bytehash, anti-replay, revoke, time/budget,
+  atomisk lokal reservation och oberoende readback. Återanvänd
+  befintlig broker/SQLite/witness/consultant-principer och PR-intake,
+  ingen ny auktoritativ granskningskö. GitHub app credential stannar
+  på servern, minimirättigheter till isolerat repo, aldrig
+  till modellen. Den breda gamla vägen måste tekniskt uteslutas
+  från det valda arbetsflödet, inte bara förbjudas i prompt.
+  Utred faktisk auth, driftsplats, kostnad, säkerhetsgränser,
+  negativtest och revocation; inga nya resurser eller kostnader
+  accepterade här. Custom MCP/TLS- och ta emot/skrivskydd måste
+  visas i verklig miljö före pilot.
+
+Skogssikt-workspace-ändringen 2027-01-06 (tidigare UI-observation)
+är recheckpunkt, inte skäl att aktivera ny anslutning nu.
+Ingen ny providerkontakt, modellkörning, extern tjänst, API,
+permissions, workflows, backlogg, källdata eller produktion.
+Skrivpilot och PCP production HOLD. Denna förstudie ersätter
+inte tidigare exakta pilotgrindar. Ingen ny syntetisk kod behövs
+innan vi vet om den befintliga kontrollfunktionen räcker.
+
+27/27 befintliga lokala kod-/test-/preflight-/fixtureblobbar
+matchade aktuell Skog main. Python 3.12.16 Linux 211/211
+oförändrad offline-regression (7.473 s), compile PASS.
+23 observerade öppna PR, nio äldre handover-only overlap,
+inga aktuella; REVIEW exit 2, unik append och no auto-merge.
+Ny kontroll före och efter PR-creation.
