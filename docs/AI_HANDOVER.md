@@ -13427,3 +13427,28 @@ Robert godkände PCP-utökning av befintlig daglig read-only AI-inkorgsbevakning
 ## 2026-12-24 – PM-036-PCP-BROKER-001: första isolerade broker-state-rehearsal
 
 #2195 direkt verifierad mergad `50b179178ffd700cef2c368b8ed56fb2300140b9`; kund-UI CI success. Robert bad fortsätta. [Brokerförstudie och offlinefixture](ai-reviews/PCP_BROKER_FIXTURE_20261224.md): jämför etablerad manuell GitHub-väg, intern broker och PCP HOLD. Återanvänder befintlig exakt syntetisk source/view + text-review (ej ny auktoritativ källa), max två fiktiva grants med exact owner consent, explicit caller-context/slot/operation, 300 syntetiska sek max TTL. Read helt state-oförändrad, separat bounded submit en terminal receipt per grant, exact replay utan ny post, konflikt HOLD utan overwrite, explicit owner revoke spärrar nya reads/receipts även replay; lokal lås/CAS/head-kedja, max fyra events. Bevarar digest/klassificering i minnet, inte råa receipts eller konfliktaudit/durable custody; clock kontrolleras relativt senaste write, inget read-counter eller faktiskt auth. Ny instans startar tom. Alla faktiska authority/identity/provenance/model-bytes/production-flaggor false/HOLD. 19/19 tidigare blobbar matchade main, 129+19=148/148 lokalt Python 3.12.16, compile PASS. Next: separat offline durable receipt/audit custody med existing anchor/witness/history-bedömning, krasch/rollback/recovery, oberoende pin och explicit kill switch; verklig klient-/POST-kapabilitet och live-scope kräver separat ägarval. Ingen nätverksapp, nya behörigheter, modell/API/PCP, workflow, backlogg, källdata eller produktion. 23 observerade öppna PR, nio äldre handover-only overlap, inget aktuellt; REVIEW exit 2, unik append, no auto-merge.
+
+## 2026-12-24 — PM-036-PCP-BROKER-CUSTODY-001 (offline synthetic candidate)
+
+#2196 verified merged at `c1a989896c737881715ec57f472520e9044ce1ad`;
+Snapshot and customer UI CI successful. Owner continued. Candidate adds
+`scripts/project_manager_ai_message_broker_custody.py`,
+`tests/test_project_manager_ai_message_broker_custody.py` and
+`docs/ai-reviews/PCP_BROKER_CUSTODY_20261224.md` only, plus this append.
+Exact prior 21/21 local code/test/preflight/source/view blobs matched
+main. Python 3.12.16: 148 prior + 21 new = 169/169 offline tests passed.
+Disposable exclusive SQLite fixture, finite closed five-receipt corpus,
+separate exact externally retained journal count/digest, deterministic
+replay of unchanged broker, transactional CAS, pure read/preview, audited
+replay/conflict/denials, persisted synthetic revocation/terminal stop,
+rollback and ambiguous acknowledgement HOLD. Injected precommit failure
+and discarded postcommit acknowledgement, not actual power-loss or
+independent durable witness. No arbitrary/real receipts, actual model or
+PCP calls, identity/provenance/byte authority, production, workflow,
+permission, source status or backlog changes. All operational flags false.
+Next: separately retained synthetic witness/intent and process-termination
+recovery rehearsal, still disposable and offline; no operational service.
+Actual provider/actor/production access requires separate owner approval.
+Publication preflight: 23 observed open PRs, nine older handover-only
+overlaps, no current observed overlap; REVIEW exit 2, unique append on fresh
+main, no automatic merge. Recheck before/after opening PR.
