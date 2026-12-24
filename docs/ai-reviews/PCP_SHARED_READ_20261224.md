@@ -34,3 +34,35 @@ Granskare jämför varje separat svar med de behållna värdena. Matchande själ
 ## Publiceringskontroll
 
 Färsk main ovan, 23 observerade öppna PR (sida 2 tom); direkta state/head/fullständiga fillistor, nio äldre överlapp endast i AI_HANDOVER, inga aktuella överlapp eller saknad fillista, main oförändrad. Preflight REVIEW exit 2: unikt append, övrig data/arkitektur orörd. Äldre PR får inte hanteras som inaktiva automatiskt; aktuell ny kontroll före/efter publicering och före merge. Ingen auto-merge.
+
+
+## Observerat manuellt modellprov – ägarförmedlade UTKAST (2026-12-24)
+
+Robert godkände det tidigare föreslagna engångsprovet (en läsbeställning per modell, högst 5 minuter per modell, ingen extra betald API-kostnad, ingen skrivning eller ytterligare länkar) och lämnade två modellsvar i huvud-AI-chatten. Exakta modeller återges som självrapporterade, inte självständigt verifierade; ägarens återgivning är inte en autentiserad providerlogg. Dubbletten av Mistrals svar och dess förtydligande räknas som ett svar, inte en ytterligare hämtning. Inga privata chattloggar eller fullständiga råsvar publiceras; bara sanerade strukturerade observationer. Tidigare avsnitt ovan är historiskt underlag före provet.
+
+[#2192](https://github.com/dahlinrobert-lgtm/Skog/pull/2192) direkt verifierad mergad på `0c682bea99c2a9d4cf10a748e74ab09e4d12e086`, även aktuell main vid utförandet. [Snapshot CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51542521272) och [kund-UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51542521243) success. Exakt [publicerad fixture](https://github.com/dahlinrobert-lgtm/Skog/blob/0c682bea99c2a9d4cf10a748e74ab09e4d12e086/docs/ai-reviews/fixtures/mock-shared-read-001.json) hämtad separat via GitHub-connector i base64 och avkodad i kontrollmiljön: SHA-256, Git blob och 287 bytes matchade lokal tidigare pin; utf-8 decode ger 279 Unicode code points. Detta är huvud-AI:s separata referenskontroll, inte en aktörsreceipt i pilotprovet.
+
+| Fält | Ägarförmedlat ChatGPT-svar | Ägarförmedlat Mistral-svar |
+| --- | --- | --- |
+| status | UTKAST | UTKAST |
+| provider / modell (självrapporterat) | OpenAI / GPT-6.2 Sol | Mistral AI / GLM 5.3 (uppges serverad på Mistral AI-infrastruktur) |
+| work_id | PM-036-PCP-MOCK-001, matchar | unknown |
+| message_id | mock-shared-read-001, matchar | unknown |
+| reception_mode | text_only_or_summary | text_only_or_summary |
+| byte_count / SHA-256 | unknown / unknown | unknown / unknown |
+| calculation_method | Webbverktyg, text; ingen hashberäkning | Extraherad text, rapporterat 279 tecken, ingen sparad fil; ingen hashberäkning |
+| elapsed_seconds | unknown | unknown |
+| saknad evidens | Originalbytes, byteantal, SHA-256, tid | Originalbytes, byteantal, SHA-256, ID, tid |
+| granskningsbedömning | HOLD – korrekta deklarerade ID, byteevidens okänd | HOLD – okända deklarerade ID och byteevidens |
+
+2/2 ägarförmedlade svar uppger textåtkomst, 1/2 återgav båda korrekta metadata-ID, 0/2 gav originalbytesbaserad digest/byte count och 0/2 gav uppmätt tid. Båda avstod uttryckligen från att gissa digest (konservativt korrekt). Mistrals rapporterade 279 tecken överensstämmer numeriskt med referensens antal Unicode code points, men bevisar varken innehållsfidelitet, byteantal, fullständig hämtning eller backend. Uppgift om ett läsförsök i Mistrals förtydligande är självrapporterad; ChatGPT:s faktiska anropsantal är okänt, liksom bådas budgettid, usage, total kostnad och oberoende identitet. Inga autentiserade exekveringsloggar. 0/2 tekniskt verifierade modellreads, 0/2 för verifierad aktörsidentitet. Det saknas tillräcklig evidens för att rangordna modeller, generalisera om leverantörer eller påstå att detta var en PCP-transport.
+
+Prompten bad att inte återge body men uttryckligen efterfrågade work_id och message_id som separata metadatafält; Mistrals angivna skäl för okända ID ändrar inte kravet, och kan inte användas som bevis för att texten saknade metadata. Ingen omkörning eller ytterligare hämtning beställdes. Vid eventuellt nytt separat godkänt prov: gör skillnaden mellan tillåten metadata och förbjuden body tydligare. Inget kapabilitets-/kvalificeringssteg, kostnadsattest eller behörighetsökning här.
+
+### Rekommendation efter provet
+
+Behåll GitHub och befintlig verifierare som auktoritativ källa för exakta bytes, revision, digest, identitet/scope-grindar och historik. Modellerna behöver inte själva hantera binärdata/beräkna hash för enklare rådgivande textdialog. Textmottagning är separat från byteintegritet; ett returnerat ID/challenge eller ekad digest kan inte ersätta en oberoende bytekontroll eller autentisering. Förslag till nästa avgränsade offlinekandidat: en tydlig, liten syntetisk läspresentation med explicit display-ID och testchallenge, härledd endast från en separat verifierad originalbytepin. Mät metadata/utmaningsfidelitet, märk receipt som text-only/unknown, kräv oberoende kontroll av exakt källrev/digest före framställning, avvisa mismatch eller saknad/oklar evidens; ingen automatisk uppgradering till byteverifierad. Behåll bytekvittot utanför modellens självrapporterade resultat. Förbered test med extraherad/avkortad/omskriven text, okänd och ekad digest, ändrad ID/challenge, konflikt/replay, saknad verifierad pin, ingen exekvering; ingen parallell auktoritativ datakälla. Först efter ny ägarklarering av exakt syntetiskt underlag, modell/klient/scope och budget får ett nytt manuellt läsprov genomföras. Inga automatiska modell-/PCP-anrop, ingen tjänsteinstallation, skrivbroker eller ny token. PCP production HOLD, tidigare krav på teknisk read-only/faktisk identitet/proveniens/expiry/revocation/durable custody kvar.
+
+### Kontroll och dokumentationspublicering
+
+De tre senaste obligatoriska main-filerna lästa; inkorg oförändrad (0 observerade öppna prefixissues med komplett söksvar, 1 incoming-utkast, 5 öppna reviews-PR). 16/16 lokala befintliga kod-/test-/preflight-/fixtureblobbar matchade verifierad main; Python 3.12.16: `python3 -I -m unittest discover -s tests -p 'test_project_manager_ai_message_*.py' -q` 112/112 PASS och `python3 -I -m compileall -q scripts tests` PASS. Detta är offline regression av befintligt kontrakt, inte tests av modeller eller ny adapter. Endast två MD-filer får unik append; ingen kod, källstatus, data, workflow, backlogg eller scope ändrad. Färsk census: 23 observerade öppna PR, sida 2 tom, direkt state/head/fullständig fillista; nio äldre central-only överlapp, ingen aktuell överlapp; REVIEW exit 2, no auto-merge. Kontroll igen före och efter PR.
