@@ -128,3 +128,91 @@ produktion eller PCP följer av denna manuella pilot.
 äldre överlapp endast AI_HANDOVER.md. Ingen ny observerad överlapp eller
 saknad känd fillista. REVIEW exit 2, ingen HOLD, unik append på färsk
 main; ingen auto-merge. Kontrollera direkt igen före/efter PR-publicering.
+
+
+## 6. Sanerad disposition efter verklig ägarmedierad retur och godkänd förbättring — 2026-12-24
+
+#2200 verifierad mergad på `93317920b91584cc6e810ea4dd76055c17087bc7`;
+kund-UI PR/main och Pages main success. Robert godkände uttryckligen det
+avgränsade Mistraluppdraget, förmedlade en privat R1-rapport och godkände
+därefter de tre föreslagna lokala förbättringarna samt denna sanerade
+sammanfattning. Ägaren bekräftade ingen extra kostnad för provet;
+inte oberoende leverantörsfaktura eller usage-/tidsmätning. Ingen privat
+rapporttext, exakt modelluppgift, privat logg eller resursredovisning
+återges. Uppdragets ID och föräldrakoppling/source-commit matchade.
+Rapporterad enskild textläsning, ingen verifierad modellidentitet,
+originalbyte-evidens eller direkt AI-till-AI-transport. 1/1 ägarmedierad
+rådgivande retur, inte självattesterat mandat eller produktionsbevis.
+
+Huvud-AI verifierade verklig källfil mot samma exakta blob på den pinnade
+revisionen och main. 17/17 tidigare lokala transporttester återkörda,
+inklusive det föreslagna kraschtestet, som redan täcktes. Separata lokala
+mockprover visade att oklart processavslut stoppar fortsättningen, och
+att fel i den andra pipe-allokeringen tidigare lämnade den första
+mockade endpoint-parets uttryckliga close otestad/outebliven.
+Ingen faktisk OS-resursläcka påstods eller reproducerades.
+
+| Sanerad granskningspunkt | Oberoende disposition |
+|---|---|
+| Avbrott före giltig kvittens respektive efter commit före observation | Huvudresonemang styrkt av kod och tidigare test; en frist före append är inte en redan gjord commit, tidigare observationsprefix kan finnas. |
+| Oklart processavslut | Relevant avgränsad risk; inte bevisad zombie-/resursläcka. Existing HOLD utan fler dispatch verifierat med mock. |
+| För grov feldiagnos vid journal-/observationsfel | Relevant förbättring av observerbarhet; ej bevisad datakorruption. |
+| Sändningsräknare före deadlinekontroll | Ej styrkt: sent sätts efter kontroll och representerar försök, inte bekräftad leverans. |
+| Föreslaget kraschscenario | Täcks redan av befintligt namngivet test; ingen dubblett skapad. |
+
+### Ägarvald implementation
+
+Work-ID `PM-036-PCP-REAL-REVIEW-FIX-001`. Utökar befintlig
+`project_manager_ai_message_local_exchange.py` och dess testmodul, inte
+en ny broker, registry, API, reviewer eller driftkomponent. Broker/core
+SQLite/witness/receipt/source-fixtures oförändrade. Fakultativ
+transport-/journaldiagnostik är fortfarande test-only.
+
+1. Alla fullständigt erhållna pipe-par/spawn-handtag anskaffas inom
+   skyddad sektion; delvis uppstart städar redan erhållna endpoints.
+   Individuell close-failure hindrar inte kontroller av andra handtag
+   eller separat bounded kill/join-observation. En signalattempt, ingen
+   dispatch-retry; även vid signalfel görs bounded join-observation.
+   PID som inte exponerats vid misslyckad start ger ej verifierat
+   processavslut. Stäng inte processobjekt med observerat levande worker.
+   Transport-/cleanup-hold tar bort eventuell kvittens.
+2. Oförändrad övergripande reason storage_or_contract_hold för
+   record-fel, men två nya fasta diagnostikfält i RunReport:
+   record_failure_stage (intent_prepare/intent_retain/before_append/
+   append/observation_readback/observation_retain/observation_verify)
+   och record_commit_observation (append_not_attempted/
+   append_outcome_unknown/append_returned). De beskriver enbart senast
+   nådda lokala steg, inte independent commit proof, rollback-säkerhet,
+   ny head eller exekveringsbeslut. Last confirmed head förblir tidigare
+   verifierat värde; ingen retry, reparation eller fortsatt klient.
+3. Nya mockade regressioner för fel i andra pipe/worker-konstruktion,
+   enskild close, uteblivet processavslut och signalfel, oklar start,
+   close-fel före/efter giltigt svar samt stage-specifika journalfel och
+   deadline före append. Unresolved returns HOLD/false, ingen receipt,
+   ingen ny klient eller receipt-intent. Fasta mockade PID/kill-metoder
+   betyder inga verkliga signaler till andra processer; tidigare faktiska
+   spawn/timeout/kill-test kvar. Inga påståenden om generell OS-säkerhet.
+
+27/27 tidigare lokala kod/test/preflight/source/view blobs matchade main,
+201/201 baseline återkörda. Python 3.12.16 Linux: 201 prior + 10 nya =
+211/211 riktade unittest-metoder (7.699 s), compile PASS.
+Testkommando: `python3 -I -m unittest discover -s tests -p 'test_project_manager_ai_message_*.py' -q`.
+Befintliga testnamn och assertioner bevarade, kompletterade med diagnostik.
+Inga nya dependencies, providers, workflows, GitHub-skrivbehörigheter,
+datakällor, kostnader, backlogg eller prod. Ingen faktisk Mistral-/PCP-API,
+autentiserad modellidentitet, skyddad witness, härdad Windows-/OS-drift
+eller exakt-once-verkligt uppdrag. Alla authority flags false/HOLD.
+
+Nästa: efter merge, använd etablerad ägarmedierad rådgivande retur för
+praktiska låg-riskuppgifter. Utvärdera separat konkret faktisk
+klientförmåga för direkt avgränsad retur i redan isolerade repot, med
+teknisk least privilege, aktörsidentitet, fil-/branchgräns, återkallelse
+och kostnads-/dataavstämning före ny aktivering. Ingen automatisk
+mandatökning, ny livekontakt eller skrivning utifrån R1. Vid otillräcklig
+teknisk avgränsning behåll manuell väg.
+
+Publiceringspreflight: 23 observerade öppna PR med direkt state/head/
+filvägar, nio äldre handover-only overlap, inga aktuella observerade
+överlapp; REVIEW exit 2, no HOLD. Ändringar i bara berörd test-only kod,
+tester, denna unika append och AI_HANDOVER-append. Recheck före/efter PR;
+ingen auto-merge.

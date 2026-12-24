@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from test_project_manager_ai_message_broker_fixture import FIXTURES
 from project_manager_ai_message_broker_custody import (
@@ -15,7 +15,7 @@ from project_manager_ai_message_broker_custody import (
 )
 from project_manager_ai_message_broker_witness import ATTEMPT, INTENT, OBSERVATION, WitnessFixture
 from project_manager_ai_message_local_exchange import (
-    ACTORS, CONSENTS, GRANTS, MAX_FRAME, _decode, _exchange, _offer, _reply,
+    ACTORS, CONSENTS, GRANTS, MAX_FRAME, _RecordHold, _decode, _exchange, _offer, _record, _reply,
     _text_receipt, _verify_reply, rehearse,
 )
 
@@ -64,6 +64,8 @@ class LocalExchangeTests(unittest.TestCase):
     def test_two_spawned_clients_exact_distinct_receipts(self):
         directory, r = self.run_case()
         self.assertEqual(r.reason, "two_advisory_receipts")
+        self.assertIsNone(r.record_failure_stage)
+        self.assertIsNone(r.record_commit_observation)
         self.assertEqual((r.launched, r.send_attempts, r.accepted_replies), (2, 2, 2))
         self.assertEqual([(o.slot, o.classification) for o in r.observations],
                          [(a.slot, "TEXT_MATCH_ONLY") for a in ACTORS])
@@ -198,6 +200,8 @@ class LocalExchangeTests(unittest.TestCase):
         with patch.object(WitnessFixture, "retain_observation", autospec=True, side_effect=fail):
             directory, r = self.run_case()
         self.assertEqual(r.reason, "storage_or_contract_hold")
+        self.assertEqual(r.record_failure_stage, "observation_retain")
+        self.assertEqual(r.record_commit_observation, "append_returned")
         self.assertEqual((r.launched, r.accepted_replies, r.observations), (1, 1, ()))
         self.assertEqual(len(retained), 1)
         intent, observed = retained[0]
@@ -209,6 +213,158 @@ class LocalExchangeTests(unittest.TestCase):
         self.assertEqual(broker.inspect(intent.candidate).head.count, 1)
         self.assertTrue((directory / "mock-local-intent-1" / ATTEMPT).is_file())
         self.assertFalse((directory / "mock-local-intent-1" / OBSERVATION).exists())
+
+    def _mock_context(self):
+        # No real worker or PID is accessed by these failure tests.
+        endpoints = tuple(Mock() for _ in range(4))
+        ctx = Mock()
+        ctx.Pipe.side_effect = [endpoints[:2], endpoints[2:]]
+        proc = ctx.Process.return_value
+        proc.pid = 12345  # mock only; kill/join methods are mocks
+        proc.is_alive.return_value = True
+        return ctx, endpoints, proc
+
+    def _fake_exchange(self, ctx):
+        with patch("project_manager_ai_message_local_exchange.multiprocessing.get_context",
+                   return_value=ctx):
+            return _exchange(0, None, b"fixture", "match", time.monotonic()+10)
+
+    def test_second_pipe_acquisition_failure_closes_first_pair(self):
+        ctx, endpoints, proc = self._mock_context()
+        ctx.Pipe.side_effect = [endpoints[:2], OSError("synthetic setup fault")]
+        r = self._fake_exchange(ctx)
+        self.assertEqual((r.reason, r.launched, r.sent, r.exited, r.receipt),
+                         ("transport_setup_hold", 0, 0, True, None))
+        ctx.Process.assert_not_called()
+        for endpoint in endpoints[:2]:
+            endpoint.close.assert_called_once_with()
+
+    def test_process_construction_failure_closes_both_pairs(self):
+        ctx, endpoints, proc = self._mock_context()
+        ctx.Process.side_effect = OSError("synthetic construction fault")
+        r = self._fake_exchange(ctx)
+        self.assertEqual(r.reason, "transport_setup_hold")
+        self.assertEqual((r.launched, r.sent, r.receipt), (0, 0, None))
+        for endpoint in endpoints:
+            endpoint.close.assert_called_once_with()
+
+    def test_one_failed_close_does_not_skip_other_handles(self):
+        ctx, endpoints, proc = self._mock_context()
+        ctx.Process.side_effect = OSError("synthetic construction fault")
+        endpoints[3].close.side_effect = OSError("synthetic close fault")
+        r = self._fake_exchange(ctx)
+        self.assertEqual(r.reason, "transport_cleanup_hold")
+        self.assertIsNone(r.receipt)
+        for endpoint in endpoints:
+            endpoint.close.assert_called_once_with()
+
+    def test_unresolved_worker_stops_with_no_receipt_or_next_slot(self):
+        ctx, endpoints, proc = self._mock_context()
+        r = self._fake_exchange(ctx)
+        self.assertEqual((r.reason, r.launched, r.sent, r.exited, r.receipt),
+                         ("worker_exit_unresolved", 1, 1, False, None))
+        proc.kill.assert_called_once_with()
+        self.assertEqual(proc.join.call_count, 2)
+        proc.close.assert_not_called()
+        for endpoint in endpoints:
+            endpoint.close.assert_called_once_with()
+        directory = self.fresh()
+        with patch("project_manager_ai_message_local_exchange._exchange",
+                   return_value=r) as exchange:
+            report = rehearse(directory, self.raw, self.view)
+        self.assertEqual(report.reason, "worker_exit_unresolved")
+        self.assertFalse(report.workers_exited)
+        self.assertEqual((report.launched, report.accepted_replies, report.observations), (1, 0, ()))
+        self.assertEqual(exchange.call_count, 1)
+        self.assertEqual(self.markers(directory), [])
+        self.assertEqual(self.broker_at(directory).inspect(report.last_confirmed_head).head.count, 0)
+
+    def test_failed_signal_still_has_bounded_exit_observation(self):
+        ctx, endpoints, proc = self._mock_context()
+        proc.kill.side_effect = OSError("synthetic signal fault")
+        r = self._fake_exchange(ctx)
+        self.assertEqual(r.reason, "worker_exit_unresolved")
+        self.assertFalse(r.exited)
+        proc.kill.assert_called_once_with()
+        self.assertEqual(proc.join.call_count, 2)
+        proc.close.assert_not_called()
+
+    def test_start_failure_without_pid_reports_uncertain_exit(self):
+        ctx, endpoints, proc = self._mock_context()
+        proc.pid = None
+        proc.start.side_effect = OSError("synthetic start fault")
+        r = self._fake_exchange(ctx)
+        self.assertEqual((r.reason, r.launched, r.sent, r.exited, r.receipt),
+                         ("worker_exit_unresolved", 0, 0, False, None))
+        proc.kill.assert_not_called()
+        proc.close.assert_called_once_with()
+        for endpoint in endpoints:
+            endpoint.close.assert_called_once_with()
+
+    def test_failed_pipe_close_does_not_skip_worker_cleanup(self):
+        ctx, endpoints, proc = self._mock_context()
+        endpoints[0].close.side_effect = OSError("synthetic early close fault")
+        # No reply can be admitted; liveness is observed after kill/join.
+        proc.is_alive.side_effect = [True, False]
+        r = self._fake_exchange(ctx)
+        self.assertEqual(r.reason, "transport_cleanup_hold")
+        self.assertTrue(r.exited)
+        self.assertIsNone(r.receipt)
+        proc.kill.assert_called_once_with()
+        proc.close.assert_called_once_with()
+        for endpoint in endpoints[1:]:
+            endpoint.close.assert_called_once_with()
+
+    def test_valid_reply_discarded_on_final_cleanup_failure(self):
+        for fault in ("pipe", "process"):
+            with self.subTest(fault=fault):
+                ctx, endpoints, proc = self._mock_context()
+                proc.is_alive.return_value = False
+                proc.exitcode = 0
+                endpoints[2].recv_bytes.side_effect = [
+                    canonical(_reply(0, b"fixture", RECEIPTS[0])), EOFError()]
+                if fault == "pipe":
+                    endpoints[2].close.side_effect = OSError("synthetic close fault")
+                else:
+                    proc.close.side_effect = OSError("synthetic process close fault")
+                r = self._fake_exchange(ctx)
+                self.assertEqual(r.reason, "transport_cleanup_hold")
+                self.assertTrue(r.exited)
+                self.assertIsNone(r.receipt)
+                proc.close.assert_called_once_with()
+
+    def test_deadline_before_append_is_not_a_commit_attempt(self):
+        with patch("project_manager_ai_message_local_exchange.WitnessFixture") as witness, \
+                patch("project_manager_ai_message_local_exchange.time.monotonic",
+                      side_effect=[0, 2]):
+            with self.assertRaises(_RecordHold) as caught:
+                _record(self.fresh(), Mock(), Mock(), "mock-deadline", Mock(), 1)
+        self.assertEqual(caught.exception.stage, "before_append")
+        self.assertEqual(caught.exception.commit_observation, "append_not_attempted")
+        witness.return_value.retain.assert_called_once()
+        witness.return_value.commit_once.assert_not_called()
+
+    def test_record_failure_stages_preserve_prior_and_stop_next_slot(self):
+        for method, stage, commit_observation, committed in (
+                ("plan", "intent_prepare", "append_not_attempted", False),
+                ("retain", "intent_retain", "append_not_attempted", False),
+                ("commit_once", "append", "append_outcome_unknown", False),
+                ("observe", "observation_readback", "append_returned", True),
+                ("verify_observation", "observation_verify", "append_returned", True)):
+            with self.subTest(method=method):
+                with patch.object(WitnessFixture, method, autospec=True,
+                                  side_effect=CustodyError("synthetic stage fault")):
+                    directory, r = self.run_case()
+                self.assertEqual(r.reason, "storage_or_contract_hold")
+                self.assertEqual(r.record_failure_stage, stage)
+                self.assertEqual(r.record_commit_observation, commit_observation)
+                self.assertEqual((r.launched, r.accepted_replies, r.observations), (1, 1, ()))
+                self.assertEqual(r.last_confirmed_head, self.broker_at(directory).genesis)
+                if committed:
+                    with self.assertRaises(CustodyError):
+                        self.broker_at(directory).inspect(r.last_confirmed_head)
+                else:
+                    self.assertEqual(self.broker_at(directory).inspect(r.last_confirmed_head).head.count, 0)
 
     def test_canonical_bytes_duplicate_keys_and_frame_limits(self):
         for raw in (b'{"x":1,"x":1}', b'{"a":1} ', b"x"*(MAX_FRAME+1), b"[]"):

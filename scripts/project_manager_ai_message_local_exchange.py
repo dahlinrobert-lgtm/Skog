@@ -62,6 +62,16 @@ class RunReport:
     provenance_verified: bool = False
     model_bytes_verified: bool = False
     mutation_authorized: bool = False
+    # Fixed diagnostic labels only, not a new disposition or a recovered head.
+    record_failure_stage: str | None = None
+    record_commit_observation: str | None = None
+
+
+class _RecordHold(CustodyError):
+    def __init__(self, stage, commit_observation):
+        super().__init__("record_hold")
+        self.stage = stage
+        self.commit_observation = commit_observation
 
 
 @dataclass(frozen=True)
@@ -177,23 +187,40 @@ def _exchange(index, head, offer, case, deadline):
     if time.monotonic() >= deadline:
         return _Exchange("deadline_before_start", 0, 0, True)
     child_deadline = min(deadline, time.monotonic() + CHILD_SECONDS)
-    ctx = multiprocessing.get_context("spawn")
-    request_rx, request_tx = ctx.Pipe(duplex=False)
-    reply_rx, reply_tx = ctx.Pipe(duplex=False)
-    process = ctx.Process(target=_worker, args=(index, head, case, request_rx, reply_tx))
+    pipes = []
+    process = None
+    start_attempted = False
+    cleanup_failed = False
     launched = sent = 0
     exited = True
-    reason, receipt = "transport_hold", None
+    reason, receipt = "transport_setup_hold", None
+
+    def close_pipe(pipe):
+        # Remove successfully closed endpoints from the remaining ownership
+        # list; on failure the final cleanup still visits every other endpoint.
+        pipe.close()
+        pipes.remove(pipe)
+
     try:
+        # Acquire inside the guarded region, recording each complete pair
+        # before creating the next resource.
+        ctx = multiprocessing.get_context("spawn")
+        request_rx, request_tx = ctx.Pipe(duplex=False)
+        pipes.extend((request_rx, request_tx))
+        reply_rx, reply_tx = ctx.Pipe(duplex=False)
+        pipes.extend((reply_rx, reply_tx))
+        process = ctx.Process(target=_worker, args=(index, head, case, request_rx, reply_tx))
+        reason = "transport_hold"
+        start_attempted = True
         process.start()
         launched = 1
         exited = False
-        request_rx.close()
-        reply_tx.close()
+        close_pipe(request_rx)
+        close_pipe(reply_tx)
         require(time.monotonic() < child_deadline, "deadline_before_send")
         sent = 1
         request_tx.send_bytes(offer)
-        request_tx.close()
+        close_pipe(request_tx)
         process.join(max(0.0, child_deadline-time.monotonic()))
         if process.is_alive():
             reason = "worker_timeout"
@@ -217,44 +244,84 @@ def _exchange(index, head, offer, case, deadline):
             except (EOFError, OSError, CustodyError):
                 reason = "reply_invalid_or_missing"
     except (OSError, ValueError, RuntimeError):
-        reason = "transport_hold"
+        reason = "transport_setup_hold" if process is None else "transport_hold"
     finally:
-        for pipe in (request_rx, request_tx, reply_rx, reply_tx):
-            pipe.close()
-        if process.pid is not None:
-            if process.is_alive():
+        # A failed endpoint close must not skip the remaining handles or
+        # independently bounded worker observation.
+        for pipe in reversed(pipes):
+            try:
+                pipe.close()
+            except (OSError, ValueError, RuntimeError):
+                cleanup_failed = True
+        if process is not None:
+            pid_observed = False
+            pid = None
+            try:
+                pid = process.pid
+                pid_observed = True
+                if pid is not None:
+                    if process.is_alive():
+                        # Exactly one kill attempt; wait for observation even
+                        # if the signal failed. No retry or invented exit.
+                        try:
+                            process.kill()
+                        except (OSError, ValueError, RuntimeError):
+                            cleanup_failed = True
+                        try:
+                            process.join(CLEANUP_SECONDS)
+                        except (OSError, ValueError, RuntimeError):
+                            cleanup_failed = True
+                    exited = not process.is_alive()
+                else:
+                    # If start raised without exposing a PID, the attempt
+                    # has ambiguous custody: do not claim worker exit.
+                    exited = not start_attempted
+            except (OSError, ValueError, RuntimeError):
+                cleanup_failed = True
+                exited = False
+            # Close the process object only after observed exit or when it
+            # exposes no PID. This does not resolve an ambiguous start.
+            if exited or (pid_observed and pid is None):
                 try:
-                    process.kill()
-                    process.join(CLEANUP_SECONDS)
-                except OSError:
-                    pass
-            exited = not process.is_alive()
-            if exited:
-                process.close()
-        else:
-            process.close()
+                    process.close()
+                except (OSError, ValueError, RuntimeError):
+                    cleanup_failed = True
         if not exited:
             reason, receipt = "worker_exit_unresolved", None
+        elif cleanup_failed:
+            reason, receipt = "transport_cleanup_hold", None
         if time.monotonic() >= child_deadline and receipt is not None:
             reason, receipt = "deadline_after_worker", None
     return _Exchange(reason, launched, sent, exited, receipt)
 
 
 def _record(root, broker, head, name, command, deadline):
-    require(time.monotonic() < deadline, "deadline_before_intent")
-    directory = root / name
-    directory.mkdir()
-    witness = WitnessFixture(directory, broker)
-    intent = witness.plan(name, head, command)
-    witness.retain(intent, command)
-    require(time.monotonic() < deadline, "deadline_before_append")
-    result = witness.commit_once(intent, command)
-    observed = witness.observe(intent)
-    require(result.head == intent.candidate and observed.reason == "candidate_visible",
-            "append_observation_hold")
-    witness.retain_observation(intent, observed)
-    witness.verify_observation(intent, observed)
-    return result
+    # Distinguish the last stage reached without adopting a new head after
+    # an uncertain commit or observation. The labels are diagnostic only.
+    stage, commit_observation = "intent_prepare", "append_not_attempted"
+    try:
+        require(time.monotonic() < deadline, "deadline_before_intent")
+        directory = root / name
+        directory.mkdir()
+        witness = WitnessFixture(directory, broker)
+        intent = witness.plan(name, head, command)
+        stage = "intent_retain"
+        witness.retain(intent, command)
+        stage = "before_append"
+        require(time.monotonic() < deadline, "deadline_before_append")
+        stage, commit_observation = "append", "append_outcome_unknown"
+        result = witness.commit_once(intent, command)
+        stage, commit_observation = "observation_readback", "append_returned"
+        observed = witness.observe(intent)
+        require(result.head == intent.candidate and observed.reason == "candidate_visible",
+                "append_observation_hold")
+        stage = "observation_retain"
+        witness.retain_observation(intent, observed)
+        stage = "observation_verify"
+        witness.verify_observation(intent, observed)
+        return result
+    except (CustodyError, OSError, ValueError) as error:
+        raise _RecordHold(stage, commit_observation) from error
 
 
 def rehearse(directory, raw, view, cases=("match", "match"), stop_before=None):
@@ -277,9 +344,11 @@ def rehearse(directory, raw, view, cases=("match", "match"), stop_before=None):
     observations = []
     head = None
 
-    def report(reason, stopped=False):
+    def report(reason, stopped=False, record_failure=None):
         return RunReport(reason, launched, sent, accepted, exited,
-                         tuple(observations), head, stopped)
+                         tuple(observations), head, stopped,
+                         record_failure_stage=record_failure.stage if record_failure else None,
+                         record_commit_observation=record_failure.commit_observation if record_failure else None)
 
     try:
         (root / "broker").mkdir()
@@ -320,6 +389,8 @@ def rehearse(directory, raw, view, cases=("match", "match"), stop_before=None):
             observations.append(ReceiptObservation(ACTORS[index].slot, classification, head))
             if classification != "TEXT_MATCH_ONLY":
                 return report("advisory_receipt_hold")
+    except _RecordHold as error:
+        return report("storage_or_contract_hold", record_failure=error)
     except (CustodyError, OSError, ValueError):
         return report("storage_or_contract_hold")
     return report("unexpected_hold")
