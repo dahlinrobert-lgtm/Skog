@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+<title>Skogssikt – webbprototyp</title>
+<link rel="stylesheet" href="./journey.css">
+<link rel="stylesheet" href="./pm035-shell-candidate.css">
+<link rel="stylesheet" href="./pm035-web-entry.css">
+<script type="module" src="./ui.mjs"></script>
+</head>
+<body class="pm035-web">
+<header><div class="pm035-brand"><svg xmlns="http://www.w3.org/2000/svg" width="216" height="216" viewBox="0 0 216 216" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <rect width="216" height="216" rx="54" fill="#102c20"/>
+  <g>
+    <rect x="99.25" y="30.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="99.25" y="49.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="79.75" y="69.25" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="69.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="118.75" y="69.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="79.75" y="88.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="88.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="118.75" y="88.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="60.25" y="108.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="79.75" y="108.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="108.25" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="118.75" y="108.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="138.25" y="108.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="40.75" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="60.25" y="127.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="79.75" y="127.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="118.75" y="127.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="138.25" y="127.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="157.75" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="147.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="166.75" width="17.5" height="17.5" fill="#91c64e"/>
+  </g>
+</svg><h1>Skogssikt</h1></div><p>Webbprototyp · Syntetisk testmiljö · inga riktiga konton, foton eller kartdata</p><a class="pm035-return" href="./pm035-entry.html">Till ingångssidan</a></header>
+<main>
+<section id="login"><h2>Välj testkonto</h2><button id="login-a">Logga in som A</button> <button id="login-b">Logga in som B</button></section>
+<section id="workspace" hidden>
+<div class="account"><strong id="account"></strong><button id="logout">Logga ut</button></div>
+<nav class="pm035-secondary" aria-label="Historik och aviseringar"><button data-view="history">Historik</button><button data-view="inbox">Aviseringar</button></nav>
+<section id="watch">
+<h2>Bevakningar</h2>
+<div class="property-search"><h3>Sök testfastighet</h3><p>Endast påhittad katalog. Testa TEST 1:1 eller TEST NORR. Ingen verklig fastighetsgräns.</p><label for="property-query">Testbeteckning eller testkommun</label><input id="property-query" maxlength="60" value="TEST 1:1"><button id="property-search">Sök testfastighet</button><p id="property-status" role="status"></p><ul id="property-candidates"></ul><label for="property-buffer">Närhetsbuffert, syntetiska meter (0–500)</label><input id="property-buffer" type="number" min="0" max="500" step="1" value="0"><div id="property-preview" hidden></div><button id="property-confirm" disabled>Bekräfta och skapa bevakning</button></div><h3>Manuellt testområde</h3><label for="name">Namn</label><input id="name" maxlength="60" value="Min testbevakning">
+<label for="kind">Syntetisk geometri</label><select id="kind"><option value="radius">Cirkel</option><option value="polygon">Polygon</option><option value="distant">Avlägsen cirkel</option></select>
+<button id="add">Skapa bevakning</button><ul id="areas"></ul>
+<button id="rename">Byt namn på vald</button> <button id="disable">Inaktivera vald</button> <button id="remove">Ta bort vald</button>
+</section>
+<section id="results" hidden><div class="pm035-photo-reserve">Naturfoto reserverat för separat privat bildprov</div><label for="active-area">Aktiv bevakning</label><select id="active-area"></select><label for="day">Snapshotdag (UTC)</label><select id="day"></select>
+<h2 id="view-title"></h2><p id="status" role="status"></p><div class="result-grid"><div id="map-panel" hidden><h3>Kartskiss</h3><p>Skiss av syntetiska punkter, inte en geografisk karta. Sök testfastighet under Min bevakning.</p><div id="map-grid"></div></div>
+<div id="event-panel"><h3 id="event-heading">Förändringsflöde</h3><ul id="events"></ul></div><div id="history-panel" hidden><h3>Historik</h3><ul id="history-list"></ul></div></div><div id="detail" hidden></div></section>
+<section id="inbox-panel" hidden><h2>Mina testaviseringar</h2><p>Spela upp fasta testdagar i ordning. Inga e-post- eller pushutskick.</p><button id="inbox-next">Bearbeta nästa testdag</button><p id="inbox-status" role="status"></p><ul id="inbox-list"></ul></section>
+<button id="revoke">Simulera återkallad rättighet</button>
+<nav class="pm035-primary" aria-label="Huvudvyer"><button data-view="overview">Start</button><button data-view="feed">Flöde</button><button data-view="watch">Min bevakning</button><button data-view="map">Utforska</button></nav>
+</section>
+<p id="error" role="alert"></p>
+</main>
+</body></html>
