@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="sv">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wqiSBPp+LYF46EXi65rhntMSZaF0HHkWquHcLcwzcdU='; style-src 'sha256-p2X+FO9XT/HlTJMYwCRKHP71JojmLRogtVoTl24dPY8='; img-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Skogssikt – privat visuell granskning</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 "Source Sans 3",system-ui,sans-serif;color:#20352a;background:#f6f7f2}*{box-sizing:border-box}body{max-width:1280px;margin:auto;padding:20px}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d8e1d7;padding-bottom:16px}header h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.2;margin:0;font-weight:600}h2{font-size:1.25rem;font-weight:600;margin:0 0 8px}p{margin:8px 0}.muted{color:#52675a}.intro{max-width:65ch}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0 8px}button,input,select{font:inherit;color:inherit;min-height:44px;border:1px solid #748779;border-radius:8px;padding:8px;background:white}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #91601b;outline-offset:3px}.primary{background:#204b36;color:white;border-color:#204b36}.filter{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}.filter button[aria-pressed=true]{background:#e1ebdf;border:2px solid #204b36;font-weight:600}.panel{background:white;border:1px solid #d8e1d7;border-radius:16px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}.card{background:white;border:1px solid #d8e1d7;border-radius:14px;padding:12px;min-width:0}.card h3{margin:0;font-size:1rem;font-weight:600}.card small{display:block;color:#52675a;margin-bottom:8px;overflow-wrap:anywhere}.capture{background:#e2e8de;border:1px solid #d8e1d7;border-radius:8px;min-height:140px;padding:10px;display:grid;place-items:center;overflow:auto}.capture img{max-width:100%;height:auto;display:block}.capture img.full{max-width:none}.capture p{color:#304e3d;text-align:center}.card button{display:block;margin:8px 0 0;width:100%}.card button[hidden],[hidden]{display:none!important}.status{font-weight:600}.criteria{padding-left:22px;margin-top:8px}.criteria li{margin:4px 0}#files{max-width:100%}#message{min-height:24px;color:#52675a;overflow-wrap:anywhere}footer{margin-top:24px;border-top:1px solid #d8e1d7;padding-top:12px;color:#52675a;font-size:.85rem}
+</style></head>
+<body>
+<header><div><h1>Skogssikt · Visuell granskning</h1><p class="muted">Integrerad fyrvy – privat granskningsvy</p></div></header>
+<p class="intro">Jämför de faktiska skärmbilderna från en separat godkänd browserkörning. Detta är inte själva appen. Inga bilder är inlästa från början.</p>
+<div class="controls"><label for="files">Välj lokala granskningsbilder</label><input id="files" type="file" accept="image/png,.png" multiple><button id="reset">Rensa bilder</button></div>
+<p id="message" role="status" aria-live="polite">0 av 39 bildplatser inlästa. Ingen visuell acceptans.</p>
+<p class="muted">Endast syntetiska skärmbilder från exakt integrerad matris, lokalt och i minnet. Inget skickas, sparas eller godkänns av granskaren här. Öppna endast i separat godkänd miljö.</p>
+<nav class="filter" id="filters" aria-label="Granskningsgrupper"></nav>
+<section class="panel" aria-labelledby="review-title"><h2 id="review-title"></h2><ul class="criteria" id="criteria"></ul></section>
+<main><div class="grid" id="cards"></div></main>
+<footer>Bildplatser är planerade – inte faktiska körresultat. Även komplett bildsamling lämnar visuell acceptans och release på HOLD. Ingen riktig foto- eller fontdistribution.</footer>
+<script>
+'use strict';
+const PROFILES=[{"id":"mobile-320","width":320,"height":640,"textScale":1},{"id":"mobile-390","width":390,"height":844,"textScale":1},{"id":"tablet-768","width":768,"height":1024,"textScale":1},{"id":"desktop-1440","width":1440,"height":900,"textScale":1},{"id":"text-stress-390","width":390,"height":844,"textScale":2},{"id":"edge-1023","width":1023,"height":900,"textScale":1},{"id":"edge-1024","width":1024,"height":900,"textScale":1},{"id":"edge-1151","width":1151,"height":900,"textScale":1},{"id":"edge-1152","width":1152,"height":900,"textScale":1}];
+const SLOTS=[{"filename":"mobile-320--start-shell--start.png","profile":"mobile-320","caseId":"start-shell","capture":"start","width":320,"height":640,"title":"Start"},{"filename":"mobile-320--four-view-keyboard--flow.png","profile":"mobile-320","caseId":"four-view-keyboard","capture":"flow","width":320,"height":640,"title":"Flöde"},{"filename":"mobile-320--four-view-keyboard--watch.png","profile":"mobile-320","caseId":"four-view-keyboard","capture":"watch","width":320,"height":640,"title":"Min bevakning"},{"filename":"mobile-320--four-view-keyboard--explore.png","profile":"mobile-320","caseId":"four-view-keyboard","capture":"explore","width":320,"height":640,"title":"Sök / Utforska"},{"filename":"mobile-320--map-watch-layer--map-selected.png","profile":"mobile-320","caseId":"map-watch-layer","capture":"map-selected","width":320,"height":640,"title":"Valt område C"},{"filename":"mobile-320--map-watch-layer--watch-populated.png","profile":"mobile-320","caseId":"map-watch-layer","capture":"watch-populated","width":320,"height":640,"title":"Bevakning med område C"},{"filename":"mobile-320--scroll-focus-dialog--settings.png","profile":"mobile-320","caseId":"scroll-focus-dialog","capture":"settings","width":320,"height":640,"title":"Kontodialog"},{"filename":"mobile-390--start-shell--start.png","profile":"mobile-390","caseId":"start-shell","capture":"start","width":390,"height":844,"title":"Start"},{"filename":"mobile-390--four-view-keyboard--flow.png","profile":"mobile-390","caseId":"four-view-keyboard","capture":"flow","width":390,"height":844,"title":"Flöde"},{"filename":"mobile-390--four-view-keyboard--watch.png","profile":"mobile-390","caseId":"four-view-keyboard","capture":"watch","width":390,"height":844,"title":"Min bevakning"},{"filename":"mobile-390--four-view-keyboard--explore.png","profile":"mobile-390","caseId":"four-view-keyboard","capture":"explore","width":390,"height":844,"title":"Sök / Utforska"},{"filename":"mobile-390--map-watch-layer--map-selected.png","profile":"mobile-390","caseId":"map-watch-layer","capture":"map-selected","width":390,"height":844,"title":"Valt område C"},{"filename":"mobile-390--map-watch-layer--watch-populated.png","profile":"mobile-390","caseId":"map-watch-layer","capture":"watch-populated","width":390,"height":844,"title":"Bevakning med område C"},{"filename":"mobile-390--scroll-focus-dialog--settings.png","profile":"mobile-390","caseId":"scroll-focus-dialog","capture":"settings","width":390,"height":844,"title":"Kontodialog"},{"filename":"tablet-768--start-shell--start.png","profile":"tablet-768","caseId":"start-shell","capture":"start","width":768,"height":1024,"title":"Start"},{"filename":"tablet-768--four-view-keyboard--flow.png","profile":"tablet-768","caseId":"four-view-keyboard","capture":"flow","width":768,"height":1024,"title":"Flöde"},{"filename":"tablet-768--four-view-keyboard--watch.png","profile":"tablet-768","caseId":"four-view-keyboard","capture":"watch","width":768,"height":1024,"title":"Min bevakning"},{"filename":"tablet-768--four-view-keyboard--explore.png","profile":"tablet-768","caseId":"four-view-keyboard","capture":"explore","width":768,"height":1024,"title":"Sök / Utforska"},{"filename":"tablet-768--map-watch-layer--map-selected.png","profile":"tablet-768","caseId":"map-watch-layer","capture":"map-selected","width":768,"height":1024,"title":"Valt område C"},{"filename":"tablet-768--map-watch-layer--watch-populated.png","profile":"tablet-768","caseId":"map-watch-layer","capture":"watch-populated","width":768,"height":1024,"title":"Bevakning med område C"},{"filename":"tablet-768--scroll-focus-dialog--settings.png","profile":"tablet-768","caseId":"scroll-focus-dialog","capture":"settings","width":768,"height":1024,"title":"Kontodialog"},{"filename":"desktop-1440--start-shell--start.png","profile":"desktop-1440","caseId":"start-shell","capture":"start","width":1440,"height":900,"title":"Start"},{"filename":"desktop-1440--four-view-keyboard--flow.png","profile":"desktop-1440","caseId":"four-view-keyboard","capture":"flow","width":1440,"height":900,"title":"Flöde"},{"filename":"desktop-1440--four-view-keyboard--watch.png","profile":"desktop-1440","caseId":"four-view-keyboard","capture":"watch","width":1440,"height":900,"title":"Min bevakning"},{"filename":"desktop-1440--four-view-keyboard--explore.png","profile":"desktop-1440","caseId":"four-view-keyboard","capture":"explore","width":1440,"height":900,"title":"Sök / Utforska"},{"filename":"desktop-1440--map-watch-layer--map-selected.png","profile":"desktop-1440","caseId":"map-watch-layer","capture":"map-selected","width":1440,"height":900,"title":"Valt område C"},{"filename":"desktop-1440--map-watch-layer--watch-populated.png","profile":"desktop-1440","caseId":"map-watch-layer","capture":"watch-populated","width":1440,"height":900,"title":"Bevakning med område C"},{"filename":"desktop-1440--scroll-focus-dialog--settings.png","profile":"desktop-1440","caseId":"scroll-focus-dialog","capture":"settings","width":1440,"height":900,"title":"Kontodialog"},{"filename":"text-stress-390--start-shell--start.png","profile":"text-stress-390","caseId":"start-shell","capture":"start","width":390,"height":844,"title":"Start"},{"filename":"text-stress-390--four-view-keyboard--flow.png","profile":"text-stress-390","caseId":"four-view-keyboard","capture":"flow","width":390,"height":844,"title":"Flöde"},{"filename":"text-stress-390--four-view-keyboard--watch.png","profile":"text-stress-390","caseId":"four-view-keyboard","capture":"watch","width":390,"height":844,"title":"Min bevakning"},{"filename":"text-stress-390--four-view-keyboard--explore.png","profile":"text-stress-390","caseId":"four-view-keyboard","capture":"explore","width":390,"height":844,"title":"Sök / Utforska"},{"filename":"text-stress-390--map-watch-layer--map-selected.png","profile":"text-stress-390","caseId":"map-watch-layer","capture":"map-selected","width":390,"height":844,"title":"Valt område C"},{"filename":"text-stress-390--map-watch-layer--watch-populated.png","profile":"text-stress-390","caseId":"map-watch-layer","capture":"watch-populated","width":390,"height":844,"title":"Bevakning med område C"},{"filename":"text-stress-390--scroll-focus-dialog--settings.png","profile":"text-stress-390","caseId":"scroll-focus-dialog","capture":"settings","width":390,"height":844,"title":"Kontodialog"},{"filename":"edge-1023--start-shell--start.png","profile":"edge-1023","caseId":"start-shell","capture":"start","width":1023,"height":900,"title":"Start"},{"filename":"edge-1024--start-shell--start.png","profile":"edge-1024","caseId":"start-shell","capture":"start","width":1024,"height":900,"title":"Start"},{"filename":"edge-1151--start-shell--start.png","profile":"edge-1151","caseId":"start-shell","capture":"start","width":1151,"height":900,"title":"Start"},{"filename":"edge-1152--start-shell--start.png","profile":"edge-1152","caseId":"start-shell","capture":"start","width":1152,"height":900,"title":"Start"}];
+const LIMIT_EACH=2097152,LIMIT_TOTAL=33554432;
+const byName=new Map(SLOTS.map(s=>[s.filename,s]));
+const groups=[
+ {id:'journey',label:'Fyra vyer · mobil',criteria:['Är det tydligt att Skogssikt handlar om skog och insikt?','Är pixelträdet, rubrikerna och den aktiva navigationen konsekventa mellan vyerna?','Är nästa handling lätt att hitta?'],match:s=>s.profile==='mobile-390'&&['start-shell','four-view-keyboard'].includes(s.caseId)},
+ {id:'start',label:'Startsidan · olika skärmar',criteria:['Balans mellan fotoreserv, rubrik, krediteringsyta och flöde.','Syns det viktigaste utan att gränssnittet blir tungt?','Är logotyp, text och mellanrum naturliga?'],match:s=>s.caseId==='start-shell'&&!s.profile.startsWith('edge-')},
+ {id:'breakpoints',label:'Brytpunkter',criteria:['1023→1024: bottennavigation blir sidonavigation utan att innehåll döljs.','1151→1152: startsidans foto och flöde bildar två spalter utan överlapp.'],match:s=>s.profile.startsWith('edge-')},
+ {id:'views',label:'Övriga vyer · alla storlekar',criteria:['En aktiv vy i taget; läsbara rubriker och kontroller.','Kontrollera även smal mobil och 2× rottext; inte ett zoom- eller WCAG-bevis.'],match:s=>s.caseId==='four-view-keyboard'},
+ {id:'map',label:'Karta och bevakning',criteria:['Skilj fiktiva anmälningar, observationer, utförda händelser och bevakning visuellt.','Vald kartmarkör och bevakningsstatus får inte förväxlas.'],match:s=>s.caseId==='map-watch-layer'},
+ {id:'focus',label:'Dialog och fokus',criteria:['Dialogen ryms och har tydlig stängning.','Tangentbordsfokus och scroll måste dessutom granskas i den faktiska körningen; en bild räcker inte.'],match:s=>s.caseId==='scroll-focus-dialog'}
+];
+const reject=message=>{throw Error(message);};
+function validateSelection(files){
+ if(!Array.isArray(files)||files.length===0||files.length>SLOTS.length)reject('Antal bilder utanför plan.');
+ const seen=new Set();let total=0;
+ return files.map(f=>{
+  const slot=byName.get(f.name);
+  if(!slot||seen.has(f.name))reject('Okänt eller dubblerat bildnamn.');
+  seen.add(f.name);
+  if(!Number.isSafeInteger(f.size)||f.size<33||f.size>LIMIT_EACH||!['','image/png'].includes(f.type))reject('Otillåten bildstorlek eller filtyp.');
+  total+=f.size;if(total>LIMIT_TOTAL)reject('Samlad bildstorlek överskrider gränsen.');
+  return slot;
+ });
+}
+function validateHeader(raw,slot,expectedSize){
+ if(!(raw instanceof Uint8Array)||raw.length!==expectedSize||raw.length<33||raw.length>LIMIT_EACH)reject('Fel byteantal.');
+ const sig=[137,80,78,71,13,10,26,10];
+ if(!sig.every((x,i)=>raw[i]===x))reject('PNG-signatur saknas.');
+ const v=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);
+ if(v.getUint32(8)!==13||String.fromCharCode(...raw.subarray(12,16))!=='IHDR')reject('PNG:s första huvud saknas.');
+ if(v.getUint32(16)!==slot.width||v.getUint32(20)!==slot.height)reject('Bildmått matchar inte DPR 1-granskningsprofil.');
+ return true;
+}
+if(typeof document!=='undefined'){
+ const $=id=>document.getElementById(id);
+ const fileInput=$('files'),message=$('message'),cards=$('cards'),filters=$('filters');
+ let images=new Map(),generation=0,group=groups[0];
+ function dispose(map){for(const url of map.values())URL.revokeObjectURL(url);map.clear();}
+ function clear(){generation++;dispose(images);fileInput.value='';render();message.textContent='0 av 39 bildplatser inlästa. Ingen visuell acceptans.';}
+ function add(tag,container,text,cls){const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;container.append(node);return node;}
+ function render(){
+  $('review-title').textContent=group.label;$('criteria').replaceChildren();for(const criterion of group.criteria)add('li',$('criteria'),criterion);
+  for(const button of filters.children)button.setAttribute('aria-pressed',String(button.dataset.group===group.id));
+  cards.replaceChildren();
+  for(const s of SLOTS.filter(group.match)){
+   const card=add('article',cards,null,'card');add('h3',card,s.title);add('small',card,s.profile+' · '+s.width+' × '+s.height+' px');
+   const capture=add('div',card,null,'capture');const url=images.get(s.filename);
+   if(url){const img=add('img',capture);img.src=url;img.alt=s.title+' – '+s.profile;
+    const toggle=add('button',card,'Visa i originalstorlek');toggle.addEventListener('click',()=>{const full=img.classList.toggle('full');toggle.textContent=full?'Anpassa till kort':'Visa i originalstorlek';});
+   }else add('p',capture,'Bildplats – ej inläst');
+   add('small',card,s.filename);
+  }
+ }
+ for(const g of groups){const b=add('button',filters,g.label);b.dataset.group=g.id;b.addEventListener('click',()=>{group=g;render();});}
+ $('reset').addEventListener('click',clear);
+ fileInput.addEventListener('change',async()=>{
+  const files=Array.from(fileInput.files);const turn=++generation;const pending=new Map();dispose(images);render();
+  try{
+   const slots=validateSelection(files);
+   if(typeof createImageBitmap!=='function')reject('Lokal bildavkodare saknas.');
+   message.textContent='Kontrollerar valda lokala bilder …';
+   for(let i=0;i<files.length;i++){
+    const f=files[i],slot=slots[i],raw=new Uint8Array(await f.arrayBuffer());
+    if(turn!==generation)return;
+    validateHeader(raw,slot,f.size);
+    const blob=new Blob([raw],{type:'image/png'});const bitmap=await createImageBitmap(blob);
+    try{if(bitmap.width!==slot.width||bitmap.height!==slot.height)reject('Avkodade bildmått matchar inte.');}finally{bitmap.close();}
+    if(turn!==generation)return;
+    pending.set(slot.filename,URL.createObjectURL(blob));
+   }
+   if(turn!==generation)return;
+   images=pending;render();message.textContent=images.size+' av 39 bildplatser inlästa. Ingen visuell acceptans.';
+  }catch{if(turn===generation){dispose(images);render();message.textContent='HOLD: bildvalet kunde inte verifieras. Inga bilder inlästa.';}}
+  finally{if(images!==pending)dispose(pending);if(turn===generation)fileInput.value='';}
+ });
+ window.addEventListener('pagehide',clear);
+ render();
+}
+</script>
+</body></html>
