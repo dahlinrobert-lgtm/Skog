@@ -216,3 +216,8 @@ Ofullständiga körningar får aldrig orsaka falska borttagningar. Första basli
 3. Slutför källornas rättighets- och kundvisningsgrindar för v1.0.
 4. Kör hela händelsekedjan med test-/pilotdata innan verkliga kundaviseringar aktiveras.
 5. Behandla v1.1–v1.5 som planeringshypoteser tills respektive modul passerat lanseringsgrinden.
+
+
+### Versionskanaler (ägarriktning 2026-12-24; separat från produktversionsordning)
+
+Ägaren förtydligar att endast icke-skarpa prototyper finns idag; framtida beta och skarp ska kunna existera samtidigt, med möjlighet till en tredje privat releasekandidat (RC) för tester, kontroller och kvalitetsgranskning. Se [PM-035 versionskontrakt och uppdaterad plan](PM_035_VISUAL_DIRECTION_20261223.md#versionskanaler--beta-möjlig-releasekandidat-och-skarp-2026-12-24). RC som logiskt fryst revisionsbundet granskningssteg rekommenderas; en permanent separat RC-driftmiljö är ännu inte beslutad. Produktversioner 1.0–1.5 och tidigare webb-först-beslut ändras inte. Samma godkända artefakt föreslås befordras från RC till skarp efter separat kvalitet-, rättighet-, säkerhet-, drift- och ägargrind; ny revision kräver ny granskning. Beta ändrar inte skarp drift. Inga domäner, miljöer, kunddataåtkomster, publiceringar eller nya release-/driftmandat här.
