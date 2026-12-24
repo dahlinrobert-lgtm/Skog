@@ -27,3 +27,35 @@ Efter merge: kontrollera publicerad vy på faktiskt mergecommit, upprepa den tid
 ## Publiceringskontroll
 
 Färsk main ovan, 23 observerade öppna PR (sida 2 tom), direkta state/head/fullständiga fillistor; nio äldre endast AI_HANDOVER-överlapp, inga aktuella överlapp eller saknad fillista, oförändrad main. Preflight REVIEW exit 2, unik append och fyra nya test-/dokfiler; bevara övriga PR och kontrollera igen före/efter publicering. Ingen auto-merge.
+
+
+## Manuell textpilot – två matchande ägarförmedlade kvittenser (2026-12-24)
+
+Robert fick den avgränsade beställningen för ny revisionspinnad textvy (föreslaget samma två aktörer i nya separata chattar, ett läsförsök per aktör, högst 5 minuter, ingen extra kostnad, inga andra fil-/URL-hämtningar eller skrivning) och återlämnade två svar märkta Mistral respektive ChatGPT. Inga ytterligare modell-/provideranrop från huvud-AI. Detta är ägarförmedlad observationsdata, inte autentiserad aktörs-/nätverkslogg; faktiska modellversioner, mottagningsverktyg, antal anrop, separata chattar, tidsåtgång, antal kopieringar och usage/kostnad ej styrkta i denna leverans. Tidigare avsnitt ovan avser läget före modellprovet.
+
+[#2194](https://github.com/dahlinrobert-lgtm/Skog/pull/2194) direkt verifierad mergad på `151623df61a16c6b5a0215dc8dc1941a69c3a1ec`, även aktuell main vid utförandet. [Snapshot CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51547823725) och [kund-UI CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51547823675) success. Exakt [publicerad textvy](https://github.com/dahlinrobert-lgtm/Skog/blob/151623df61a16c6b5a0215dc8dc1941a69c3a1ec/docs/ai-reviews/fixtures/mock-shared-view-001.txt) hämtad separat via GitHub-connector i base64 och avkodad, 281 bytes, SHA-256 och Git blob matchar tidigare pin, samma innehåll som lokalt härledd presentation. Originalet ligger fortsatt på den tidigare separata source-pinnen, inte view-revisionen.
+
+### Observerade metadata
+
+| Fält | Mistral-märkt svar | ChatGPT-märkt svar |
+| --- | --- | --- |
+| status | UTKAST | UTKAST |
+| work_id | PM-036-PCP-MOCK-001 | PM-036-PCP-MOCK-001 |
+| message_id | mock-shared-read-001 | mock-shared-read-001 |
+| display_id | mock-shared-view-001 | mock-shared-view-001 |
+| challenge | A1E2E7946975 | A1E2E7946975 |
+| reception_mode | text_only_or_summary | text_only_or_summary |
+
+Råa privata chattar publiceras inte. Samtliga sex självrapporterade strängfält matchar den förväntade rådgivande kvittensen för båda svaren. Ägarförmedlade JSON-värden serialiserades separat till lokal UTF-8 JSON-input (inte påstådda originalbytes från provider) med caller-slot reserve_ai respektive main_ai. Befintlig `project_manager_ai_message_text_view.review` kördes mot separat pinnat original, faktisk kontrollerad vy och båda kvittenserna: source_bytes_checked=true, display_matches=true, 2/2 `TEXT_MATCH_ONLY` / `self_reported_metadata_match`, matched_slots=(reserve_ai, main_ai), status HOLD; model_bytes_verified=false, identity_verified=false, provenance_verified=false, execution_allowed=false. 2/2 matchande textkvittenser, 0/2 verifierade modellbytes/aktörer/proveniens och 0/2 uppmätta tider. Identiska korrekta svar i olika etiketter är inte bevis på två oberoende läsningar. Challenge är offentlig och eko möjligt; inget body-bevis, autentisering, ny nonce, faktisk transport eller produktionskvalificering. Ingen promotion/behörighetsändring. Inget påstående om modellrangordning eller kostnads-/tidsbesparing.
+
+19/19 befintliga kod-/test-/preflight-/fixtureblobbar matchade main. Python 3.12.16: `python3 -I -m unittest discover -s tests -p 'test_project_manager_ai_message_*.py' -q`: 129/129 PASS, compile PASS. Separat körning av de två faktiskt rapporterade metadatauppsättningarna ovan (inte enbart testgeneratorns svar). Inga ändrade kodfiler; bara sanerad append.
+
+### Rekommenderat nästa steg – separat brokerförstudie
+
+Textformatet är tillräckligt för nästa offline designsteg; undvik att kräva att språkmodeller beräknar hash. Behåll GitHub och befintlig verifierare som auktoritativa för source/revision, bytes, originalhistorik. Separera (1) read-only derived text presentation, (2) ägar-/modellförmedlad rådgivande receipt, (3) betrodd server-/broker-verifiering och oberoende dispositionsbeslut. GitHub-baserad manuell referens är möjlig nu; faktisk automatisk retur/POST från de testade klienterna har inte demonstrerats. Ingen genväg via muterande GET, publika bearer-länkar, scraping privata chattar eller att ge modeller direkt skrivbehörighet till main. Behåll manuell återkoppling tills tydligt användargodkänd autentiserad väg finns.
+
+Förslag efter separat ägarval: jämför fortsatt GitHub-baserad transport med en isolerad, provider-neutral intern tjänst som använder befintliga AI-inkorgs-/mandat-/readback-/custody-kontrakt; PCP kvar som extern bevakning, ingen installation. Första konkreta tekniska steg är inert offline broker-specifikation och bounded state/replay/expiry/revocation rehearsal, med read-only sourcepin, explicit mottagarslot, separat owner consent, serververifierad identitetsgräns (syntetiska antaganden i offlineprovet), append-only receipts och oberoende granskning. För senare faktisk drift krävs minst verifierbar klientkapabilitet, scoped autentisering, separat skrivoperation, atomär receipt/durable custody, idempotency/replay, timeout, kill switch, logg-/secret-skydd, dataskydd, kostnadsgräns och verifierade tester. Ingen ny auktoritativ datakälla eller ändrat projektmandat genom denna rekommendation. Mät verklig tidsåtgång och manuella överföringar i en framtida ägarklarerad pilot; 0 uppmätta här. PCP production HOLD.
+
+### Publiceringskontroll
+
+De tre senaste obligatoriska main-filerna lästa; inkorg oförändrad (0 observerade öppna prefixissues med komplett söksvar, 1 incoming-utkast, 5 öppna reviews-PR). Färsk 23 observerade öppna PR, sida 2 tom, direkt state/head/fullständig fillista, nio äldre enbart central handover-överlapp, ingen aktuell överlapp; REVIEW exit 2, endast två MD append utan rader borttagna. Inga workflow, backlogg, källdata, nya scopes, tjänster, API, credentials eller produktion ändrade. Ingen auto-merge.
