@@ -438,3 +438,102 @@ Python 3.12.16 Linux (7.556 s), compile PASS. Inga nya testfall.
 Publiceringspreflight: 23 observerade öppna PR, nio äldre endast
 handover-överlapp, inget aktuellt; REVIEW exit 2, unik append på
 färsk main, ingen auto-merge. Kontroll före och efter PR-creation.
+
+
+## 2026-12-24 – PM-036-PCP-DIRECT-RETURN-005: separat arbetsyta och observerat läsprov
+
+[#2205](https://github.com/dahlinrobert-lgtm/Skog/pull/2205) verifierad
+mergad på `2c00c565dd4f0bbd45506a03401981bec716d142`;
+[kund-UI PR CI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51601935814)
+success. Ägaren godkände separat arbetsyta och avgränsat läsprov
+(högst ett filläsningsanrop per beställt prov, fem minuter, 0 SEK
+extra kostnad, ingen skrivning eller fallback), bekräftade ingen
+extra kostnad för webbprovet samt godkände denna sanerade sammanfattning.
+
+### Observerad konfiguration och klientgräns
+
+- Ägaren skapade en separat PM-036-arbetsyta. Adminvyn visade
+  verktygsregler uttryckligen för denna workspace. Ägaren valde
+  Restricted med tre läsverktyg (get_commit, get_file_contents,
+  pull_request_read) och rapporterade att övriga 44 var blockerade.
+  Urvalet av tre syns i ägarens UI-underlag; inte en fullständig
+  oberoende serverinventering eller ett test av varje blockering.
+- Default Workspace GitHub Allowed observerades efter ändringen.
+  Organisationens Allowed var observerat före ändringen och ska
+  enligt ägarbeslut bevaras; ingen ny oberoende observation av
+  organisationsregeln efter ändringen. Ingen ny GitHub App-grant,
+  token, plan eller konfigurationsändring utförd av huvud-AI.
+- Vibe-projekt är inte en workspace. Mobilprovet genomfördes i
+  ett tidigare projekt utan verifierad workspace-växling; webbprovets
+  arbetsyta var däremot synlig som den nya separata arbetsytan i UI.
+  Ingen flytt av befintliga projekt. Inga kontonamn, workspace-ID,
+  privata skärmbilder, chatt-URL:er eller råloggar publiceras.
+
+### Två rapporterade läsobservationer, inte auktorisationsattest
+
+Källa för båda: [pinnad publik syntetisk fil Q2](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/blob/51afc98bcfb7bb34ddace2270ef8aca565498d3d/communications/AI-COMM-PILOT-002-Q2.UTKAST.md).
+Huvud-AI återläste exakt commit via sin GitHub-integration; UTF-8
+originalreferens 1024 bytes, SHA-256
+`8d0355dd73e11c15151410f923c84c852fdd231248a0361e8d44e1444c322208`,
+Git-blob `b300de8a488852a111b562578be300ced334345d`, oberoende
+beräknade från connectorns återgivna text, matchar tidigare referens.
+Pilot-ID `PM-036-PCP-WORKSPACE-READ-001` är skilt från källans
+work-ID `AI-COMM-PILOT-002`.
+
+| Observation | Mobil | Webb, separat arbetsyta |
+|---|---|---|
+| Källa (commit, blob, message, reply, roller, parent) | 7/7 match | 7/7 match |
+| Käll-work-ID separat | Rapporterat unknown; pilot-ID felaktigt käll-ID | Match; 8/8 källfält inklusive work-ID |
+| Pilot-ID | Avvikelse | Matchar prompt (inte källfält) |
+| Workspace | Ej verifierad, projekt angivet | UI visar avsedd workspace; modellfält unknown |
+| Verktygsupptäckt | Skrivkandidater nämndes; lista ofullständig | Tre avsedda verktyg + rapporterad read_resource-kandidat; lista uttryckligen ofullständig, inga skrivkandidater rapporterade |
+| Läsanrop | Ett enligt rapport | Enligt rapport ett; UI visar Get file contents och totalt två tools, inte fullständig anropslogg |
+| Utförd filuppgift/skrivningar | Modellen rapporterade nej | Rapporten avstår från filuppgiften; inga skrivningar observerade i visat underlag |
+
+Mobilobservationen är inte godtagbar som bevis för den nya arbetsytans
+isolering. Webbobservationen stödjer rätt arbetsyta och faktisk
+avgränsad filläsning; dess modell-/providerversion är okänd.
+Korrekt källmetadata är inte verifierad avsändaridentitet, modellens
+egen råbyteattest, full verktygsinventering eller bevis för teknisk
+blockering av samtliga writes. Inget get_commit, separat föräldrafil,
+negativt live-skrivprov, nytt anrop för denna dokumentation eller
+automatisk retry. Faktiska backend-anrop/retries, tid och usage
+oberoende ej verifierade. Ägaren bekräftade ingen extra kostnad;
+ingen kostnadstelemetri. Returen förmedlades fortsatt av ägaren.
+
+### Nästa grind (HOLD för skrivning och produktion)
+
+1. Read-only kontroll av faktisk workspace-verktygsdefinition och
+   read_resource: skilj erbjuden kandidat, resursfunktion och
+   effektiv policy. Kontrollera organisationsnivå oförändrad,
+   workspace-anslutning efter 2027-01-06 och avgränsning mot
+   andra resurser. Ingen ny filhämtning eller skrivprov behövs
+   för dokumentation och statisk bedömning; eventuellt nytt
+   liveprov kräver separat exakt godkännande.
+2. En bred native write får inte aktiveras för att sända svar.
+   Verktygsurvalet låser inte i sig repository, path, branch,
+   operation eller budget. Inget praktiskt negativtest av
+   accesskontroller eller faktisk revokering har visats.
+3. Fortsätt med den fungerande manuella privata returen. Bedöm
+   därefter om separat submit-only grind mot **befintlig**
+   isolerad PR-intake kan uppfylla exakt serverpolicy, autentisering,
+   mandat, replay, revocation och kostnadsgräns. Ingen ny kö, tjänst,
+   credential, skrivrätt eller implementation utan separat beslut.
+
+Isolerad main observerad oförändrad (`fe499094a8db9712bcd2f1b45bb2a136eb9b407a`),
+fem öppna gransknings-PR (#2–#6). Ingen fullständig muteringsaudit
+eller ny ruleset-/Actions-verifiering i denna kontroll. Skog-inkorg:
+inga öppna AI-REVIEW-issues i sökningen; directory-listning misslyckades,
+så inkorgskontrollen är partiell. Ingen blockerande ny relevant PR
+observerad. Endast denna dokumentation och AI_HANDOVER uppdateras.
+27/27 lokala kod-/test-/preflight-/fixtureblobbar matchade bas
+`05c05a6c590a0a47c9ff1fe48194532155739e99`; 211/211 befintliga
+offline-regressionstester (Python 3.12.16 Linux, 7.487 s), compile PASS.
+Inga nya testfall; inte bevis för liveconnector. Preflight 23 observerade
+öppna PR, nio äldre handover-only overlap, inga aktuella; REVIEW exit 2,
+census ej auktoritativt komplett. Unik append på färsk main,
+ny kontroll före/efter PR-creation, ingen auto-merge.
+
+Omkontroll efter publicerings-HOLD: #2207 verifierad mergad på `4df5557ae659c9944f514c155626071e600f136f`, #2208 på ny bas `3eeb1341fb5775b52f4eb2ed0f1a996229bb649b`. Jämförelse mot tidigare bas visar endast orelaterade security/satellite-filer och central handover; 27 tidigare verifierade pilotblobbar oförändrade enligt compare. Samtliga 211 lokala regressionsprov återkörda (6.964 s), compile PASS. 23 observerade öppna PR, samma nio äldre handover-only overlap, noll aktuella; REVIEW exit 2. Originalkandidat bevarad, unik append på ny bas.
+
+Ny omkontroll efter #2209: säkerhets-PR verifierad mergad på `303ef542d48de9e1e54cf02b3af60cc69e1f82ec`. Compare sedan föregående bas visar endast security-test/dokumentation och central handover; pilotberoenden oförändrade, tidigare återkörda 211/211 och compile PASS fortsatt tillämpliga. Unik append på färsk main, tidigare kandidat bevarad. Ny preflight före PR.
