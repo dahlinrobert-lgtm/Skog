@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="sv">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0t9spt0hdR16v5qQ7l/9YdyvEsDB0Flh1ctBNgeUFfg=' 'sha256-7OgcLDGD83JOnQ/bE4yfi9uwXjgbhpXcCAyfICyA94E='; style-src 'sha256-jPlNQ9GXY0d+t78L9FYyPGRuFi+v+/LWo6Mejx/u0FI='; img-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Skogssikt – privat foto i integrerat fyrvyprov</title>
+<style>
+:root{--forest:#102f22;--green:#204b36;--ink:#1e2b23;--muted:#607066;--line:#dce5dd;--paper:#f4f7f3;--accent:#d7ad67;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--paper)}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #91601b;outline-offset:3px}header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px max(16px,calc((100% - 960px)/2));gap:16px}button{border:0;background:transparent;color:inherit;min-height:44px;padding:8px 12px;border-radius:8px}#home{padding:0;display:flex;align-items:center;gap:12px}#home svg{width:44px;height:44px;display:block}.wordmark{font-family:var(--brand-font);font-weight:var(--brand-weight);letter-spacing:var(--brand-letter);font-size:19px}body{--brand-font:system-ui,sans-serif;--brand-weight:500;--brand-letter:.025em}body[data-type="editorial"]{--brand-font:Georgia,serif;--brand-weight:400;--brand-letter:0}body[data-type="airy"]{--brand-font:system-ui,sans-serif;--brand-weight:350;--brand-letter:.08em}.type-samples{display:grid;gap:8px;margin:12px 0}.type-sample{padding:10px;border:1px solid var(--line);border-radius:8px}.type-sample strong{display:block;font-size:26px;line-height:1.2}.sample-nordic strong{font-family:system-ui,sans-serif;font-weight:500;letter-spacing:.025em}.sample-editorial strong{font-family:Georgia,serif;font-weight:400}.sample-airy strong{font-family:system-ui,sans-serif;font-weight:350;letter-spacing:.08em}.type-sample small{color:var(--muted)}#account{border:1px solid var(--line)}main{max-width:960px;margin:auto;padding:20px 16px 110px}.notice{font-size:.85rem;color:var(--muted);margin:0 0 16px}.photo{height:clamp(170px,35vw,320px);background:#dce6da;display:grid;place-items:center;border-radius:14px;color:#3b5848;text-align:center;padding:20px}.credit{display:flex;justify-content:space-between;align-items:center;padding:12px 0;color:var(--muted);font-size:.85rem;gap:8px}.credit button{border:1px solid var(--line);background:#fff}h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0 0 16px}h2{font-size:1.15rem;margin:20px 0 12px}.event,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}.event b{display:block}.event small{color:var(--muted)}.action{background:var(--green);color:white;margin-top:8px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px max(8px,calc((100% - 960px)/2)) max(8px,env(safe-area-inset-bottom));z-index:3;gap:2px}.tabs button{font-size:.84rem;line-height:1.2;padding:10px 4px;display:grid;justify-items:center;gap:6px;min-width:0}.tabs button[aria-current="page"]{background:#e7efe8;color:#102f22;font-weight:650}.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.search{display:flex;flex-direction:column;gap:8px}input,select{min-height:44px;border:1px solid #aebeb0;border-radius:8px;padding:8px 10px;background:white;color:var(--ink);width:100%}.map{height:240px;background:#dfe9df;border:1px dashed #829786;display:grid;place-items:center;border-radius:12px;text-align:center;color:#445b4a;margin-top:15px}.season{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.season select{width:auto}dialog{border:1px solid var(--line);border-radius:14px;padding:24px;width:min(90%,420px);color:var(--ink)}dialog::backdrop{background:#102f2280}[hidden]{display:none!important}@media(max-width:480px){.wordmark{display:none}.tabs button{font-size:.75rem}.credit{align-items:flex-start}}
+
+/* Derived home layout; no production CSS or external resources. */
+:root{--paper:#f6f7f2;--ink:#20352a;--muted:#52675a;--line:#d8e1d7}
+header{background:#fff;gap:8px}#home{gap:9px;min-width:0}.wordmark{display:block;font-size:clamp(17px,4.2vw,21px);letter-spacing:.01em}
+main{max-width:760px;padding-top:16px}.notice{font-size:.78rem;margin-bottom:12px}
+.hero-heading{font-size:clamp(1.7rem,5vw,2.4rem);max-width:24ch;font-weight:550;letter-spacing:-.025em;margin:0 0 8px}
+.intro{color:var(--muted);margin:0 0 16px;max-width:54ch}
+.photo-card{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.photo{height:clamp(126px,32vw,250px);background:#e2e8de;border-radius:0;color:#304e3d;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:18px}
+.photo-caption{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.photo-caption button{border:1px solid var(--line);min-height:44px;background:white}
+.feed-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 4px}.feed-head h2{margin:0;font-weight:600}.feed-head button{color:var(--green);font-weight:600;text-align:right}
+.start-event-list{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden}
+.start-event-list .event{border:0;border-radius:0;margin:0;padding:13px 15px}.start-event-list .event+.event{border-top:1px solid var(--line)}.start-event-list b{font-weight:600}
+.tabs button{overflow-wrap:anywhere}.tabs button[aria-current="page"]{background:#e1ebdf}.tabs button:focus-visible{outline-offset:-3px}
+#settings{max-height:85dvh;overflow:auto}#settings label{display:block;margin-top:12px}#settings .season label{margin:0}
+@media(max-width:360px){header{padding-inline:10px}#account{padding-inline:8px}.wordmark{font-size:17px}.feed-head{align-items:flex-start}}
+
+/* Profile candidate: semantic roles; never recolor the approved logo. */
+:root{--profile-forest:#102f22;--profile-green:#204b36;--profile-ink:#20352a;--profile-muted:#52675a;--profile-paper:#f6f7f2;--profile-surface:#ffffff;--profile-line:#d8e1d7;--profile-control:#748779;--profile-selected:#e1ebdf;--profile-focus:#91601b;--profile-reserve:#e2e8de;--profile-reserve-ink:#304e3d;--profile-notice-bg:#e1ebdf;--profile-notice-ink:#204b36;--profile-uncertain-bg:#f5e8cc;--profile-uncertain-ink:#644517;--profile-accent:#d7ad67;--profile-radius-control:8px;--profile-radius-card:16px;--profile-space:4px;--profile-target:44px;--profile-font:system-ui,sans-serif}
+body{background:var(--profile-paper);color:var(--profile-ink);font-family:var(--profile-font)}
+header,.tabs,dialog,.event,.panel,.photo-card,.start-event-list{background:var(--profile-surface);border-color:var(--profile-line)}
+header,.tabs{border-color:var(--profile-line)}h1,h2{color:var(--profile-ink)}
+.hero-heading{font-size:clamp(1.75rem,5vw,2.4rem);font-weight:550;line-height:1.15;letter-spacing:-.02em}
+h2{font-size:1.2rem;line-height:1.3;font-weight:600}b,strong{font-weight:600}
+.notice,.intro,.photo-caption,.event small,.type-sample small{color:var(--profile-muted)}
+button,input,select,summary{min-height:var(--profile-target);border-radius:var(--profile-radius-control)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--profile-focus);outline-offset:3px}
+.tabs button:focus-visible{outline-offset:-3px}
+.action{background:var(--profile-green);color:var(--profile-surface);font-weight:600}
+#account,.photo-caption button,input,select{border:1px solid var(--profile-control);background:var(--profile-surface);color:var(--profile-ink)}
+.feed-head button{color:var(--profile-green);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.tabs button[aria-current="page"]{background:var(--profile-selected);color:var(--profile-forest);font-weight:700;box-shadow:inset 0 -3px var(--profile-forest)}
+.photo-card,.event,.panel,.start-event-list{border-radius:var(--profile-radius-card)}
+.start-event-list .event{border-radius:0}
+.start-event-list .event+.event{border-color:var(--profile-line)}
+.photo{background:var(--profile-reserve);color:var(--profile-reserve-ink)}
+.event small{display:block}
+.event-kind{display:inline-block;font-size:.78rem;line-height:1.4;padding:3px 8px;margin-top:8px;border-radius:6px;font-weight:600}
+.event-kind.notice-kind{background:var(--profile-notice-bg);color:var(--profile-notice-ink)}
+.event-kind.uncertain-kind{background:var(--profile-uncertain-bg);color:var(--profile-uncertain-ink)}
+.map{background:var(--profile-reserve);color:var(--profile-reserve-ink);border:1px dashed var(--profile-control);border-radius:var(--profile-radius-card)}
+.profile-board{margin:16px 0;border-top:1px solid var(--profile-line);padding-top:8px}
+.profile-board summary{display:list-item;padding:10px 0;cursor:pointer;font-weight:600;color:var(--profile-green)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:calc(var(--profile-space) * 2);margin:12px 0}
+.swatch{border:1px solid var(--profile-line);border-radius:8px;overflow:hidden;font-size:.8rem;margin:0}
+.swatch span{display:block;height:36px;border-bottom:1px solid var(--profile-line)}
+.swatch figcaption{padding:6px;color:var(--profile-ink)}.swatch code{display:block;color:var(--profile-muted)}
+.swatch-forest{background:var(--profile-forest)}.swatch-green{background:var(--profile-green)}.swatch-paper{background:var(--profile-paper)}.swatch-accent{background:var(--profile-accent)}.swatch-uncertain{background:var(--profile-uncertain-bg)}.swatch-selected{background:var(--profile-selected)}
+.profile-typography{border-left:3px solid var(--profile-green);padding-left:12px;margin:16px 0}.profile-typography p{margin:4px 0}.profile-typography small{color:var(--profile-muted)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Customer journey rehearsal: schema only, no real geography. */
+.journey-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.secondary{border:1px solid var(--profile-control);background:var(--profile-surface);color:var(--profile-green);font-weight:600;min-height:var(--profile-target);text-align:left}
+.action:disabled{background:var(--profile-selected);color:var(--profile-forest);cursor:default;border:1px solid var(--profile-control)}
+.map-card{border:1px solid var(--profile-line);border-radius:var(--profile-radius-card);overflow:hidden;background:var(--profile-surface);margin:16px 0}
+.map-heading{padding:12px 16px}.map-heading h2{margin:0 0 4px}.map-heading p,.map-legend,.detail-source{font-size:.875rem;color:var(--profile-muted);margin:0}
+.schematic-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:12px;min-height:210px;padding:18px;background:var(--profile-reserve)}
+.map-area{min-height:92px;border:2px solid var(--profile-control);border-radius:12px;background:var(--profile-surface);color:var(--profile-ink);text-align:left;overflow-wrap:anywhere}
+.map-area span,.map-area small{display:block}.map-area span{font-weight:600}.map-area-a{align-self:start}.map-area-b{align-self:end}
+.map-area[aria-pressed="true"]{border:3px solid var(--profile-forest);background:var(--profile-selected);color:var(--profile-forest)}
+.map-selected{font-size:.78rem;margin-top:6px;text-decoration:underline;text-underline-offset:3px}
+.map-legend{padding:10px 16px}.detail-source{margin-top:8px}.panel h2,.event h2{margin-top:0}
+#area-status,#watch-status,#result{color:var(--profile-muted)}
+
+/* Semantic map rehearsal; all areas and boundaries are synthetic. */
+:root{--profile-map-done-ink:#743343;--profile-map-done-bg:#f5e3e7;--profile-map-watch:#24596b;--profile-map-watch-bg:#e1edf0;--profile-map-boundary:#52675a}
+.done-kind{background:var(--profile-map-done-bg);color:var(--profile-map-done-ink)}
+.map-layers{border:0;border-top:1px solid var(--profile-line);margin:0;padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 12px}
+.map-layers legend{font-weight:600;padding:0 4px;color:var(--profile-ink)}
+.layer-control{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.88rem;cursor:pointer;color:var(--profile-ink)}
+.layer-control input{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--profile-green);flex:none}
+.legend-symbol{width:22px;height:16px;border:2px solid currentColor;border-radius:4px;flex:none}
+.legend-notice,.map-symbol-notice{border-style:dashed;border-color:var(--profile-notice-ink);color:var(--profile-notice-ink);background:var(--profile-notice-bg)}
+.legend-done,.map-symbol-done{border-style:solid;border-color:var(--profile-map-done-ink);color:var(--profile-map-done-ink);background:var(--profile-map-done-bg)}
+.legend-sat,.map-symbol-sat{border-style:dotted;border-color:var(--profile-uncertain-ink);color:var(--profile-uncertain-ink);background:var(--profile-uncertain-bg)}
+.legend-boundary{border:1px dashed var(--profile-map-boundary);border-radius:0;background:transparent}
+.legend-watch{border:3px double var(--profile-map-watch);background:var(--profile-map-watch-bg)}
+.layer-map{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));align-items:stretch;gap:10px;padding:12px;min-height:230px}
+.map-cell{border:1px solid transparent;padding:8px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+.map-cell.boundary-on{border:1px dashed var(--profile-map-boundary)}
+.boundary-caption{font-size:.77rem;color:var(--profile-map-boundary)}
+.map-cell .map-area{width:100%;min-height:80px;text-align:left;overflow-wrap:anywhere;border-width:2px}
+.map-cell .map-area[aria-pressed="true"]{outline:2px solid var(--profile-forest);outline-offset:3px;box-shadow:none;border-width:2px}
+.map-cell .map-area[aria-pressed="true"].map-symbol-notice{border-style:dashed;border-color:var(--profile-notice-ink);color:var(--profile-notice-ink);background:var(--profile-notice-bg)}
+.map-cell .map-area[aria-pressed="true"].map-symbol-done{border-style:solid;border-color:var(--profile-map-done-ink);color:var(--profile-map-done-ink);background:var(--profile-map-done-bg)}
+.map-cell .map-area[aria-pressed="true"].map-symbol-sat{border-style:dotted;border-color:var(--profile-uncertain-ink);color:var(--profile-uncertain-ink);background:var(--profile-uncertain-bg)}
+.map-cell .map-area:focus-visible{outline:3px solid var(--profile-focus);outline-offset:4px}
+.watch-overlay{border:3px double var(--profile-map-watch);border-radius:6px;padding:4px 6px;background:var(--profile-map-watch-bg);color:var(--profile-map-watch);font-size:.8rem;font-weight:600}
+
+/* PM035-INTEGRATED-TOKENS */
+:root {
+  --skog-forest: #102f22;
+  --skog-green: #204b36;
+  --skog-ink: #20352a;
+  --skog-muted: #52675a;
+  --skog-paper: #f6f7f2;
+  --skog-surface: #ffffff;
+  --skog-line: #d8e1d7;
+  --skog-control: #748779;
+  --skog-selected: #e1ebdf;
+  --skog-focus: #91601b;
+  --skog-reserve: #e2e8de;
+  --skog-reserve-ink: #304e3d;
+  --skog-notice-bg: #e1ebdf;
+  --skog-notice-ink: #204b36;
+  --skog-uncertain-bg: #f5e8cc;
+  --skog-uncertain-ink: #644517;
+  --skog-accent: #d7ad67;
+  --skog-map-done-ink: #743343;
+  --skog-map-done-bg: #f5e3e7;
+  --skog-map-watch: #24596b;
+  --skog-map-watch-bg: #e1edf0;
+  --skog-map-boundary: #52675a;
+  --skog-space: 4px;
+  --skog-radius-control: 8px;
+  --skog-radius-card: 16px;
+  --skog-target: 44px;
+  --skog-font: "Source Sans 3", system-ui, sans-serif;
+  --skog-weight-body: 400;
+  --skog-weight-heading: 500;
+  --skog-size-body: 1rem;
+  --skog-size-small: .875rem;
+  --skog-size-heading: clamp(1.65rem, 4vw, 2.25rem);
+  --skog-size-subheading: 1.25rem;
+  --skog-leading-body: 1.5;
+  --skog-leading-heading: 1.2;
+  --skog-content-width: 64rem;
+}
+/* PM035-INTEGRATED-OVERLAY */
+/* PM-035 integrated layout candidate; never production CSS.
+   Canonical design-system tokens are inserted ahead of this exact overlay. */
+:root {
+  --forest:var(--skog-forest); --green:var(--skog-green); --ink:var(--skog-ink);
+  --muted:var(--skog-muted); --line:var(--skog-line); --paper:var(--skog-paper);
+  --accent:var(--skog-accent);
+  --profile-forest:var(--skog-forest); --profile-green:var(--skog-green);
+  --profile-ink:var(--skog-ink); --profile-muted:var(--skog-muted);
+  --profile-paper:var(--skog-paper); --profile-surface:var(--skog-surface);
+  --profile-line:var(--skog-line); --profile-control:var(--skog-control);
+  --profile-selected:var(--skog-selected); --profile-focus:var(--skog-focus);
+  --profile-reserve:var(--skog-reserve); --profile-reserve-ink:var(--skog-reserve-ink);
+  --profile-notice-bg:var(--skog-notice-bg); --profile-notice-ink:var(--skog-notice-ink);
+  --profile-uncertain-bg:var(--skog-uncertain-bg); --profile-uncertain-ink:var(--skog-uncertain-ink);
+  --profile-accent:var(--skog-accent);
+  --profile-map-done-ink:var(--skog-map-done-ink); --profile-map-done-bg:var(--skog-map-done-bg);
+  --profile-map-watch:var(--skog-map-watch); --profile-map-watch-bg:var(--skog-map-watch-bg);
+  --profile-map-boundary:var(--skog-map-boundary);
+  --profile-radius-control:var(--skog-radius-control); --profile-radius-card:var(--skog-radius-card);
+  --profile-space:var(--skog-space); --profile-target:var(--skog-target);
+  --profile-font:var(--skog-font);
+  font-size:100%;
+  scroll-padding-block:6rem 9rem;
+}
+body {
+  --brand-font:var(--skog-font);
+  --brand-weight:var(--skog-weight-heading);
+  font-family:var(--skog-font);
+  font-size:var(--skog-size-body);
+  font-weight:var(--skog-weight-body);
+  line-height:var(--skog-leading-body);
+  min-height:100vh;
+  min-height:100dvh;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto 1fr auto;
+}
+header {
+  grid-column:1;
+  padding:12px 16px;
+  min-width:0;
+  gap:8px;
+}
+#home { min-width:0; text-align:left; }
+#home svg { flex:none; }
+.wordmark { overflow-wrap:anywhere; font-size:1.25rem; line-height:1.2; }
+#account { flex:none; }
+main {
+  width:100%;
+  min-width:0;
+  max-width:var(--skog-content-width);
+  padding:16px 16px 24px;
+}
+main > section { min-width:0; }
+.hero-heading,h1 {
+  font-size:var(--skog-size-heading);
+  font-weight:var(--skog-weight-heading);
+  line-height:var(--skog-leading-heading);
+  letter-spacing:0;
+}
+h2 {
+  font-size:var(--skog-size-subheading);
+  font-weight:var(--skog-weight-heading);
+  line-height:var(--skog-leading-heading);
+}
+b,strong,.feed-head h2,.feed-head button,.secondary,.action,
+.start-event-list b,.map-area span { font-weight:var(--skog-weight-heading); }
+.sample-nordic strong { font-family:var(--skog-font); font-weight:var(--skog-weight-heading); }
+.notice,.photo-caption,.event small,.map-legend,.map-heading p,.detail-source {
+  font-size:var(--skog-size-small);
+}
+.event,.panel,.photo-card,.start-event-list,.map-card { border-radius:var(--skog-radius-card); }
+.event,.panel,.photo-caption,.map-heading,.map-legend { overflow-wrap:anywhere; }
+.photo {
+  height:auto;
+  min-height:8rem;
+  aspect-ratio:2 / 1;
+  overflow-wrap:anywhere;
+}
+.photo-card { min-width:0; }
+.feed-head { flex-wrap:wrap; align-items:baseline; }
+.feed-head button { text-align:left; }
+.event-kind { max-width:100%; overflow-wrap:anywhere; }
+.journey-actions > button { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.layer-control { min-width:0; overflow-wrap:anywhere; }
+.map-layers { min-width:0; }
+.map-area:focus-visible { outline:3px solid var(--skog-focus); outline-offset:4px; }
+.map-cell .map-area[aria-pressed="true"]:focus-visible {
+  outline:3px solid var(--skog-focus); outline-offset:4px;
+}
+.tabs {
+  position:sticky;
+  inset:auto 0 0;
+  grid-column:1;
+  grid-row:3;
+  padding:6px 8px max(8px,env(safe-area-inset-bottom));
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-self:end;
+}
+.tabs button {
+  min-height:var(--skog-target);
+  font-size:var(--skog-size-small);
+  overflow-wrap:anywhere;
+}
+.tabs button[aria-current="page"] { font-weight:var(--skog-weight-heading); }
+@media(max-width:360px) {
+  header { padding-inline:10px; }
+  .wordmark { font-size:1rem; }
+  .tabs button { font-size:.8rem; }
+}
+@media(min-width:64rem) {
+  body {
+    max-width:80rem;
+    margin-inline:auto;
+    grid-template-columns:minmax(12rem,15rem) minmax(0,1fr);
+    grid-template-rows:auto 1fr;
+    column-gap:1rem;
+  }
+  header { grid-column:1 / -1; padding-inline:20px; }
+  main { grid-column:2; grid-row:2; padding:24px 24px 32px 0; }
+  .tabs {
+    grid-column:1;
+    grid-row:2;
+    position:sticky;
+    inset:6rem auto auto;
+    align-self:start;
+    grid-template-columns:minmax(0,1fr);
+    background:var(--skog-surface);
+    border:1px solid var(--skog-line);
+    border-radius:var(--skog-radius-card);
+    margin:24px 0 24px 16px;
+    padding:8px;
+    gap:4px;
+  }
+  .tabs button {
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px;
+    padding:10px 12px;
+    text-align:left;
+  }
+  .tabs svg { flex:none; }
+  .tabs button[aria-current="page"] { box-shadow:inset 3px 0 var(--skog-forest); }
+}
+@media(min-width:72rem) {
+  #start {
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    gap:0 24px;
+  }
+  #start > .hero-heading,#start > .intro { grid-column:1 / -1; }
+  #start > .photo-card { grid-column:1; grid-row:3 / 5; align-self:start; }
+  #start > .feed-head { grid-column:2; grid-row:3; margin-top:0; }
+  #start > .start-event-list { grid-column:2; grid-row:4; align-self:start; }
+}
+[hidden] { display:none!important; }
+/* PM035-INTEGRATED-END */
+
+/* Private review only. The original, unchanged integrated fixture remains the synthetic matrix target. */
+#photo-stage[data-private-ready="true"] { position:relative; min-height:0; overflow:hidden; }
+#photo-stage[data-private-ready="true"][data-private-ratio="wide"] { aspect-ratio:2 / 1; }
+#photo-stage[data-private-ready="true"][data-private-ratio="banner"] { aspect-ratio:712 / 252; }
+#photo-stage[data-private-ready="true"][data-private-ratio="full"] { aspect-ratio:3 / 2; }
+#photo-stage[data-private-ready="true"] #photo-title,
+#photo-stage[data-private-ready="true"] #photo-note { display:none; }
+#private-photo-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+#photo-stage[data-private-focus="top"] #private-photo-image { object-position:center top; }
+#photo-stage[data-private-focus="bottom"] #private-photo-image { object-position:center bottom; }
+#photo-info,#photo-profile { display:none!important; }
+#private-photo-credit { color:var(--skog-ink); overflow-wrap:anywhere; }
+#private-photo-settings { max-height:85dvh; overflow:auto; }
+#private-photo-settings label { display:block; margin-top:12px; }
+#private-photo-settings input,#private-photo-settings select { max-width:100%; }
+#private-photo-settings .private-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+#private-photo-settings .private-actions button { border:1px solid var(--skog-control); }
+#private-photo-settings .private-source { overflow-wrap:anywhere; font-size:.875rem; }
+</style></head>
+<body>
+<header><button id="home" aria-label="Skogssikt, gå till Start"><svg width="44" height="44" viewBox="0 0 216 216" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="216" height="216" rx="54" fill="#102c20"/><g id="tree"></g></svg><span class="wordmark">Skogssikt</span></button><button id="account">Konto</button></header>
+<main><p class="notice">Privat fyrvy- och bildprov · fiktiva områden · ingen publicering eller inloggning</p>
+<section id="start" data-view>
+<h1 class="hero-heading">Skogen i förändring</h1>
+<p class="intro">Följ förändringar i skogen och upptäck vad som händer nära dina områden.</p>
+<figure class="photo-card" aria-label="Naturfotografiets plats">
+<div class="photo" id="photo-stage"><strong id="photo-title">Naturfoto kommer här</strong><span id="photo-note">Ingen godkänd bild i detta prov.</span><img id="private-photo-image" alt="Mossig urskog med barrträd och liggande stam" hidden></div>
+<figcaption class="photo-caption"><span id="photo-credit">Bilden väntar på rättighetsgranskning.</span><span id="private-photo-credit" hidden>Bottnaryds urskog, oktober 2024 · Foto: Nasko · CC BY 4.0 (källuppgift) · Privat beskärningsprov</span><button type="button" id="private-photo-open">Privat bildprov</button><button id="photo-info">Om bilden</button><button id="photo-profile" hidden>Instagram (prov)</button></figcaption>
+</figure>
+<div class="feed-head"><h2>Aktuellt i skogen</h2><button data-go="flow">Visa hela flödet →</button></div>
+<div class="start-event-list"><article class="event"><b>Ny avverkningsanmälan</b><small>Fiktiv händelse · exempelområde A</small><span class="event-kind notice-kind">Anmälan – utförande ej verifierat</span><div class="journey-actions"><button class="secondary" data-open-area="a">Visa område A på kartprovet</button></div></article><article class="event"><b>Möjlig förändring i bestånd</b><small>Fiktiv satellitobservation · exempelområde B</small><span class="event-kind uncertain-kind">Osäker observation</span><div class="journey-actions"><button class="secondary" data-open-area="b">Visa område B på kartprovet</button></div></article></div>
+</section>
+<section id="flow" data-view hidden><h1>Flöde</h1><label for="filter">Händelsetyp</label><select id="filter"><option value="all">Alla exempel</option><option value="notice">Avverkningsanmälan</option><option value="sat">Satellitobservation</option><option value="done">Utförd avverkning (prov)</option></select><h2>Senaste förändringar</h2><article class="event" data-event="notice"><b>Ny avverkningsanmälan</b><small>Fiktiv händelse · exempelområde A</small><span class="event-kind notice-kind">Anmälan – utförande ej verifierat</span><div class="journey-actions"><button class="secondary" data-open-area="a">Visa område A på kartprovet</button></div></article><article class="event" data-event="sat"><b>Möjlig förändring i bestånd</b><small>Fiktiv satellitobservation · exempelområde B</small><span class="event-kind uncertain-kind">Osäker observation</span><div class="journey-actions"><button class="secondary" data-open-area="b">Visa område B på kartprovet</button></div></article><article class="event" data-event="done"><b>Utförd avverkning – fiktivt exempel</b><small>Fiktiv uppgift · exempelområde C</small><span class="event-kind done-kind">Utförd enligt fiktiv uppgift</span><div class="journey-actions"><button class="secondary" data-open-area="c">Visa område C på kartprovet</button></div></article><h2>Historik</h2><p class="panel">Historiska händelser visas här när godkänt underlag finns.</p></section>
+<section id="watch" data-view hidden><h1>Min bevakning</h1>
+<p class="intro">Dina provområden finns bara i denna öppna prototyp. Ingen faktisk bevakning eller avisering skapas.</p>
+<div class="panel" id="watch-empty"><h2>Inga provbevakningar</h2><p>Välj ett exempelområde för att prova hur bevakningen fungerar.</p><button class="action" data-go="explore">Utforska områden</button></div>
+<p id="watch-status" role="status" aria-live="polite"></p>
+<div id="watch-list" hidden>
+<article class="event" id="watch-a" hidden><h2>Exempelområde A</h2><p>Fiktiv avverkningsanmälan. Utförande ej verifierat.</p><div class="journey-actions"><button class="secondary" data-open-area="a">Visa på kartprovet</button><button class="secondary" data-remove-area="a">Ta bort område A</button></div></article>
+<article class="event" id="watch-b" hidden><h2>Exempelområde B</h2><p>Fiktiv osäker satellitobservation. Ingen bekräftad avverkning.</p><div class="journey-actions"><button class="secondary" data-open-area="b">Visa på kartprovet</button><button class="secondary" data-remove-area="b">Ta bort område B</button></div></article>
+<article class="event" id="watch-c" hidden><h2>Exempelområde C</h2><p>Utförd avverkning enligt fiktiv uppgift.</p><div class="journey-actions"><button class="secondary" data-open-area="c">Visa på kartprovet</button><button class="secondary" data-remove-area="c">Ta bort område C</button></div></article>
+</div></section>
+<section id="explore" data-view hidden><h1>Sök / Utforska</h1>
+<form class="search" id="search"><label for="query">Sök bland fiktiva exempelområden</label><input id="query" type="search" placeholder="Exempelområde A, B eller C" autocomplete="off"><button class="action">Sök i prototyp</button></form>
+<p id="result" role="status" aria-live="polite"></p>
+<section class="map-card" aria-labelledby="map-title"><div class="map-heading"><h2 id="map-title">Kartprov</h2><p>Schematisk karta utan verklig position, skala, fastigheter eller geometri. Tre fiktiva exempel.</p></div>
+<fieldset class="map-layers"><legend>Kartlager och teckenförklaring</legend><label class="layer-control" for="layer-notice"><input type="checkbox" id="layer-notice" data-layer="notice" checked><span class="legend-symbol legend-notice" aria-hidden="true"></span><span>Anmälan (utförande ej verifierat)</span></label><label class="layer-control" for="layer-done"><input type="checkbox" id="layer-done" data-layer="done" checked><span class="legend-symbol legend-done" aria-hidden="true"></span><span>Utförd enligt fiktiv uppgift</span></label><label class="layer-control" for="layer-sat"><input type="checkbox" id="layer-sat" data-layer="sat" checked><span class="legend-symbol legend-sat" aria-hidden="true"></span><span>Osäker observation</span></label><label class="layer-control" for="layer-boundary"><input type="checkbox" id="layer-boundary" data-layer="boundary" checked><span class="legend-symbol legend-boundary" aria-hidden="true"></span><span>Fastighetsgräns (fiktiv)</span></label><label class="layer-control" for="layer-watch"><input type="checkbox" id="layer-watch" data-layer="watch" checked><span class="legend-symbol legend-watch" aria-hidden="true"></span><span>Min provbevakning</span></label></fieldset>
+<p id="layer-status" class="map-legend" role="status" aria-live="polite"></p>
+<div class="schematic-map layer-map" role="group" aria-label="Välj ett av tre fiktiva områden"><div id="map-cell-a" class="map-cell boundary-on"><span id="boundary-a" class="boundary-caption">Fiktiv gräns A</span><button id="map-a" class="map-area map-symbol-notice" data-map-area="a" aria-pressed="false"><span>Område A</span><small>Anmälan</small><span class="map-selected" id="map-selected-a" hidden>Valt område</span></button><span id="watch-overlay-a" class="watch-overlay" hidden>Provbevakat område A</span></div><div id="map-cell-b" class="map-cell boundary-on"><span id="boundary-b" class="boundary-caption">Fiktiv gräns B</span><button id="map-b" class="map-area map-symbol-sat" data-map-area="b" aria-pressed="false"><span>Område B</span><small>Osäker observation</small><span class="map-selected" id="map-selected-b" hidden>Valt område</span></button><span id="watch-overlay-b" class="watch-overlay" hidden>Provbevakat område B</span></div><div id="map-cell-c" class="map-cell boundary-on"><span id="boundary-c" class="boundary-caption">Fiktiv gräns C</span><button id="map-c" class="map-area map-symbol-done" data-map-area="c" aria-pressed="false"><span>Område C</span><small>Utförd enligt fiktiv uppgift</small><span class="map-selected" id="map-selected-c" hidden>Valt område</span></button><span id="watch-overlay-c" class="watch-overlay" hidden>Provbevakat område C</span></div></div>
+<p class="map-legend">Kartlagren är oberoende. En anmälan visar inte att åtgärden har utförts. Gräns och provbevakning är inte händelsetyper.</p></section>
+<div class="panel" id="area-empty"><h2>Välj ett exempelområde</h2><p>Tryck i kartprovet eller sök på A, B eller C.</p></div>
+<article class="panel" id="area-detail" hidden aria-labelledby="area-title"><h2 id="area-title" tabindex="-1"></h2><span id="area-kind" class="event-kind"></span><p id="area-description"></p><p id="area-source" class="detail-source"></p><p class="detail-source">Fiktiv plats; ingen verklig fastighets- eller händelseuppgift.</p><div class="journey-actions"><button id="add-watch" class="action" disabled>Lägg till provbevakning</button><button class="secondary" data-go="watch">Visa min bevakning</button><button class="secondary" data-go="flow">Till flödet</button></div><p id="area-status" role="status" aria-live="polite"></p></article>
+</section>
+</main>
+<nav class="tabs" aria-label="Huvudnavigation"><button data-go="start" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3z M9 21v-7h6v7"/></svg>Start</button><button data-go="flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h14M7 12h14M7 19h14M3 5h.1M3 12h.1M3 19h.1"/></svg>Flöde</button><button data-go="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 6 2 6H3s2-1 2-6 M10 20h4"/></svg>Min bevakning</button><button data-go="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>Sök / Utforska</button></nav>
+<dialog id="settings"><h2>Konto och designprov</h2><p>Ingen inloggning. Välj ett lokalt designprov. A och Source Sans 3 är ägarvalda; fonten kan ersättas lokalt av systemfont. Slogan är ännu ett förslag.</p><details class="profile-board"><summary>Grafisk profil – färger och typografi</summary><div class="swatches"><figure class="swatch"><span class="swatch-forest" aria-hidden="true"></span><figcaption>Djup skog<code>#102f22</code></figcaption></figure><figure class="swatch"><span class="swatch-green" aria-hidden="true"></span><figcaption>Primär handling<code>#204b36</code></figcaption></figure><figure class="swatch"><span class="swatch-paper" aria-hidden="true"></span><figcaption>Varm ljus yta<code>#f6f7f2</code></figcaption></figure><figure class="swatch"><span class="swatch-accent" aria-hidden="true"></span><figcaption>Varm accent<code>#d7ad67</code></figcaption></figure><figure class="swatch"><span class="swatch-selected" aria-hidden="true"></span><figcaption>Vald vy<code>#e1ebdf</code></figcaption></figure><figure class="swatch"><span class="swatch-uncertain" aria-hidden="true"></span><figcaption>Osäker observation<code>#f5e8cc</code></figcaption></figure></div><div class="profile-typography"><p><strong>Se skogen med nya ögon.</strong></p><p>Följ förändringar i skogen.</p><small>Vald font: Source Sans 3; systemfont används om den inte finns lokalt.</small></div><p>Färg stöder läsningen; status ska alltid också beskrivas med ord. Pixelträdet behåller sin egen säsongspalett.</p></details><label for="type-style">Ordmärke</label><select id="type-style"><option value="nordic" selected>A – Mjuk nordisk</option><option value="editorial">B – Naturnära, redaktionell</option><option value="airy">C – Luftig, modern</option></select><div class="type-samples"><div class="type-sample sample-nordic"><strong>Skogssikt</strong><small>A – Mjuk nordisk</small></div><div class="type-sample sample-editorial"><strong>Skogssikt</strong><small>B – Naturnära, redaktionell</small></div><div class="type-sample sample-airy"><strong>Skogssikt</strong><small>C – Luftig, modern</small></div></div><div class="season"><label for="season">Säsong</label><select id="season"><option value="spring">Vår</option><option value="summer" selected>Sommar</option><option value="autumn">Höst</option><option value="winter">Vinter</option></select></div><label for="photo-mode">Fotokort (endast fiktiva prov)</label><select id="photo-mode"><option value="reserve" selected>Reservyta utan godkänd bild</option><option value="credit">Kreditering – syntetiskt</option><option value="profile">Kreditering och Instagram – syntetiskt</option></select><form method="dialog"><button class="action">Stäng</button></form></dialog>
+<dialog id="photo-dialog"><h2 id="photo-dialog-title">Om naturfotografiet</h2><p id="photo-dialog-text">Fotograf, bildkälla och licens visas här först när de är verifierade. Ingen bild publiceras genom skissen.</p><form method="dialog"><button class="action">Stäng</button></form></dialog>
+
+<dialog id="private-photo-settings" aria-labelledby="private-photo-heading"><h2 id="private-photo-heading">Privat naturfotoprov</h2>
+<p>Endast det byteverifierade originalet från Bottnaryds urskog, i en separat godkänd privat miljö. Ingen publicering eller fotografmedverkan är godkänd.</p>
+<label for="private-photo-file">Välj det privata originalet</label><input id="private-photo-file" type="file" accept="image/jpeg,.jpg,.jpeg">
+<label for="private-photo-ratio">Bildproportion</label><select id="private-photo-ratio"><option value="wide" selected>2:1 – föreslagen</option><option value="banner">712:252 – kompakt banner</option><option value="full">3:2 – originalets proportion</option></select>
+<label for="private-photo-focus">Beskärningsfokus</label><select id="private-photo-focus"><option value="center" selected>Centrum</option><option value="top">Överkant</option><option value="bottom">Nederkant</option></select>
+<p id="private-photo-status" role="status" aria-live="polite">Ingen originalbild laddad. Publicering spärrad.</p>
+<p class="private-source">Källuppgift: Nasko, Bottnaryds urskog, oktober 2024, CC BY 4.0. Fil: Bottnaryds urskog 08.jpg, Wikimedia Commons, filrevision 2024-10-14 18:39. Licens- och källidentitet är tidigare granskade källuppgifter, inte ett slutligt rättighetsgodkännande. Beskärningen visas endast som CSS-förhandsvisning, inga derivat skrivs. Ingen Instagramlänk.</p>
+<div class="private-actions"><button type="button" id="private-photo-clear">Rensa bild</button><button type="button" id="private-photo-close" class="action">Visa startsidan</button></div>
+</dialog>
+<script>
+'use strict';
+const coords=[[3,0,1],[3,1,2],[2,2,2],[3,2,1],[4,2,0],[2,3,2],[3,3,1],[4,3,0],[1,4,1],[2,4,0],[3,4,2],[4,4,1],[5,4,0],[0,5,2],[1,5,1],[2,5,0],[3,5,2],[4,5,1],[5,5,0],[6,5,2],[3,6,0],[3,7,1]];
+const palettes={spring:['#c5e87c','#91c64e','#60953d'],summer:['#a5cf55','#659c38','#39713c'],autumn:['#f3c65a','#db9139','#b66532'],winter:['#ffffff','#b8dce9','#79a9bd']};
+const season=document.querySelector('#season'),tree=document.querySelector('#tree');
+function paint(){tree.replaceChildren(...coords.map(([x,y,tone])=>{const r=document.createElementNS('http://www.w3.org/2000/svg','rect');for(const [k,v] of Object.entries({x:40.75+x*19.5,y:30.25+y*19.5,width:17.5,height:17.5,fill:palettes[season.value][tone]}))r.setAttribute(k,v);return r;}));}
+function go(id){for(const section of document.querySelectorAll('[data-view]'))section.hidden=section.id!==id;for(const b of document.querySelectorAll('nav [data-go]')){if(b.dataset.go===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}const heading=document.querySelector('#'+id+' h1');heading.tabIndex=-1;heading.focus();window.scrollTo(0,0);}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+document.querySelector('#home').addEventListener('click',()=>go('start'));
+document.querySelector('#account').addEventListener('click',()=>document.querySelector('#settings').showModal());
+const photoMode=document.querySelector('#photo-mode'), photoProfile=document.querySelector('#photo-profile');
+const photoModes={
+ reserve:{title:'Naturfoto kommer här',note:'Ingen godkänd bild i detta prov.',credit:'Bilden väntar på rättighetsgranskning.',profile:false},
+ credit:{title:'Fiktivt designprov',note:'Ingen faktisk bild eller fotografmedverkan.',credit:'Fotograf: exempel (fiktiv kredit)',profile:false},
+ profile:{title:'Fiktivt designprov',note:'Ingen faktisk bild eller fotografmedverkan.',credit:'Fotograf: exempel (fiktiv kredit)',profile:true}
+};
+function currentPhotoMode(){return Object.hasOwn(photoModes,photoMode.value)?photoMode.value:'reserve';}
+function renderPhoto(){const m=photoModes[currentPhotoMode()];document.querySelector('#photo-title').textContent=m.title;document.querySelector('#photo-note').textContent=m.note;document.querySelector('#photo-credit').textContent=m.credit;photoProfile.hidden=!m.profile;}
+function showPhotoInfo(profile){document.querySelector('#photo-dialog-title').textContent=profile?'Instagram – designprov':'Om naturfotografiet';document.querySelector('#photo-dialog-text').textContent=profile?'Ingen extern profil öppnas. Verklig länk kräver separat verifiering, frivilligt godkännande och publiceringsgrind.':currentPhotoMode()==='reserve'?'Fotograf, bildkälla och licens visas först efter verifiering. Ingen bild publiceras genom skissen.':'Fiktiv kredit: namn, bildkälla, licens och eventuella ändringar ska visas för verkliga godkända bilder. Ingen verklig fotograf, bild eller licens anges.';document.querySelector('#photo-dialog').showModal();}
+photoMode.addEventListener('change',renderPhoto);
+document.querySelector('#photo-info').addEventListener('click',()=>showPhotoInfo(false));
+photoProfile.addEventListener('click',()=>{if(!photoProfile.hidden)showPhotoInfo(true);});
+renderPhoto();
+season.addEventListener('change',paint);paint();
+const typeStyle=document.querySelector('#type-style');typeStyle.addEventListener('change',()=>{if(['nordic','editorial','airy'].includes(typeStyle.value))document.body.dataset.type=typeStyle.value;});
+document.querySelector('#filter').addEventListener('change',e=>document.querySelectorAll('[data-event]').forEach(row=>row.hidden=e.target.value!=='all'&&row.dataset.event!==e.target.value));
+// Only three fixed synthetic IDs; no real map, authentication, persistence or network.
+const areas=Object.freeze({
+ a:Object.freeze({name:'Exempelområde A',kind:'Anmälan – utförande ej verifierat',style:'notice-kind',layer:'notice',description:'En fiktiv anmälan om planerad åtgärd. Den visar inte om en avverkning faktiskt har utförts.',source:'Källtyp i provet: avverkningsanmälan (fiktiv).'}),
+ b:Object.freeze({name:'Exempelområde B',kind:'Osäker observation',style:'uncertain-kind',layer:'sat',description:'En fiktiv satellitobservation av möjlig förändring. Ingen bekräftad avverkning eller händelseklass.',source:'Källtyp i provet: satellitobservation (fiktiv).'}),
+ c:Object.freeze({name:'Exempelområde C',kind:'Utförd enligt fiktiv uppgift',style:'done-kind',layer:'done',description:'En fiktiv uppgift om en utförd avverkning, endast för att prova kartans teckenförklaring. Ingen faktisk avverkning visas.',source:'Källtyp i provet: uppgift om utförd avverkning (fiktiv).'})
+});
+const watched=new Set();
+const layerKeys=['notice','done','sat','boundary','watch'];
+const visibleLayers=new Set(layerKeys);
+let selectedArea=null;
+const byId=id=>document.querySelector('#'+id);
+const valid=id=>Object.hasOwn(areas,id);
+function renderLayers(){for(const key of layerKeys)byId('layer-'+key).checked=visibleLayers.has(key);for(const id of Object.keys(areas)){byId('map-'+id).hidden=!visibleLayers.has(areas[id].layer);byId('boundary-'+id).hidden=!visibleLayers.has('boundary');byId('map-cell-'+id).className='map-cell'+(visibleLayers.has('boundary')?' boundary-on':'');byId('watch-overlay-'+id).hidden=!visibleLayers.has('watch')||!watched.has(id);}}
+function renderWatch(){byId('watch-empty').hidden=watched.size!==0;byId('watch-list').hidden=watched.size===0;for(const id of Object.keys(areas))byId('watch-'+id).hidden=!watched.has(id);}
+function renderArea(){
+ renderLayers();
+ const item=valid(selectedArea)?areas[selectedArea]:null;
+ byId('area-empty').hidden=!!item;byId('area-detail').hidden=!item;
+ for(const id of Object.keys(areas)){const marker=byId('map-'+id);marker.setAttribute('aria-pressed',String(selectedArea===id));marker.setAttribute('aria-label',areas[id].name+', '+areas[id].kind+(selectedArea===id?', valt område':''));byId('map-selected-'+id).hidden=selectedArea!==id;}
+ byId('area-title').textContent=item?item.name:'';
+ byId('area-kind').textContent=item?item.kind:'';
+ byId('area-kind').className='event-kind'+(item?' '+item.style:'');
+ byId('area-description').textContent=item?item.description:'';
+ byId('area-source').textContent=item?item.source:'';
+ const added=!!item&&watched.has(selectedArea);
+ byId('add-watch').disabled=!item||added;byId('add-watch').textContent=added?'Tillagd i provbevakning':'Lägg till provbevakning';
+}
+function selectArea(id,{navigate=false,focus=false,reveal=false}={}){
+ const known=valid(id);const wasHidden=known&&!visibleLayers.has(areas[id].layer);
+ if(reveal&&wasHidden){visibleLayers.add(areas[id].layer);byId('layer-status').textContent='Händelselagret har visats för valt exempel.';}
+ else byId('layer-status').textContent='';
+ selectedArea=known&&visibleLayers.has(areas[id].layer)?id:null;
+ byId('area-status').textContent='';byId('result').textContent=selectedArea?areas[selectedArea].name+' valt.':'Inget exempelområde valt.';
+ renderArea();if(navigate)go('explore');if(focus&&selectedArea)byId('area-title').focus();
+}
+document.querySelectorAll('[data-open-area]').forEach(b=>b.addEventListener('click',()=>selectArea(b.dataset.openArea,{navigate:true,focus:true,reveal:true})));
+document.querySelectorAll('[data-map-area]').forEach(b=>b.addEventListener('click',()=>selectArea(b.dataset.mapArea,{focus:true})));
+byId('search').addEventListener('submit',e=>{e.preventDefault();const q=byId('query').value.trim().toLowerCase();const id=q==='a'||q==='exempelområde a'?'a':q==='b'||q==='exempelområde b'?'b':q==='c'||q==='exempelområde c'?'c':null;selectArea(id,{focus:true,reveal:true});if(!id)byId('result').textContent='Inget exempel hittades. Prova A, B eller C.';});
+byId('add-watch').addEventListener('click',()=>{if(!valid(selectedArea)||watched.has(selectedArea))return;watched.add(selectedArea);renderWatch();renderArea();byId('area-status').textContent=areas[selectedArea].name+' har lagts till i provbevakningen. Ingen faktisk avisering skapas.';byId('watch-status').textContent=areas[selectedArea].name+' tillagt.';byId('area-title').focus();});
+document.querySelectorAll('[data-remove-area]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.removeArea;if(!valid(id)||!watched.delete(id))return;renderWatch();renderArea();byId('watch-status').textContent=areas[id].name+' borttaget.';byId('area-status').textContent='';const heading=document.querySelector('#watch h1');heading.tabIndex=-1;heading.focus();}));
+document.querySelectorAll('[data-layer]').forEach(control=>control.addEventListener('change',()=>{const key=control.dataset.layer;if(!layerKeys.includes(key))return;if(control.checked)visibleLayers.add(key);else visibleLayers.delete(key);if(valid(selectedArea)&&!visibleLayers.has(areas[selectedArea].layer)){selectedArea=null;byId('result').textContent='Valt område doldes med händelselagret.';byId('area-status').textContent='';}renderArea();byId('layer-status').textContent=visibleLayers.size+' av '+layerKeys.length+' lager visas.';}));
+renderWatch();renderArea();
+</script>
+<script>
+'use strict';
+(() => {
+ const EXPECTED=Object.freeze({name:'Bottnaryds urskog 08.jpg',size:5990130,sha1:'c545bf813077b7b6e704293be93ecc1007a08533',sha256:'eb70d38e8a0a1c780cda3261ce00cb7fa5774d2f24073efa8f4837bd40dab4b4',width:6192,height:4128});
+ const reject=()=>{throw Error('private-photo-hold');};
+ function validateFile(files){
+  if(!files||files.length!==1)reject();
+  const f=files[0];
+  if(f.name!==EXPECTED.name||f.size!==EXPECTED.size||!['','image/jpeg'].includes(f.type)||typeof f.arrayBuffer!=='function')reject();
+  return f;
+ }
+ const hex=buffer=>Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('');
+ async function validateBytes(buffer,subtle){
+  if(!(buffer instanceof ArrayBuffer)||buffer.byteLength!==EXPECTED.size||typeof subtle?.digest!=='function')reject();
+  const u8=new Uint8Array(buffer);
+  if(u8[0]!==255||u8[1]!==216||u8[2]!==255)reject();
+  if(hex(await subtle.digest('SHA-256',buffer))!==EXPECTED.sha256)reject();
+  if(hex(await subtle.digest('SHA-1',buffer))!==EXPECTED.sha1)reject();
+  return true;
+ }
+ function validateDimensions(w,h){if(w!==EXPECTED.width||h!==EXPECTED.height)reject();return true;}
+ function validRatio(v){return ['wide','banner','full'].includes(v);}
+ function validFocus(v){return ['center','top','bottom'].includes(v);}
+ // Dependency-injected only for isolated Node tests. DOM path binds actual Web Crypto and image decode.
+ function controller(deps,paint){
+  let generation=0,active=null,pending=null;
+  const revoke=url=>{if(url)deps.revoke(url);};
+  function clear(message='Ingen originalbild laddad. Publicering spärrad.'){
+   generation++;paint(null,message);revoke(active);revoke(pending);active=null;pending=null;
+  }
+  async function selected(files){
+   clear();const token=generation;let url=null;
+   try{
+    const f=validateFile(files);
+    if(typeof deps.subtle?.digest!=='function')reject();
+    paint(null,'Kontrollerar lokala originalbytes …');
+    const buffer=await f.arrayBuffer();if(token!==generation)return;
+    await validateBytes(buffer,deps.subtle);if(token!==generation)return;
+    // Use the exact validated buffer and one object URL, never read File a second time.
+    url=deps.create(buffer);pending=url;
+    const size=await deps.decode(url);if(token!==generation)return;
+    validateDimensions(size.width,size.height);
+    active=url;pending=null;
+    paint(active,'Exakta lokala bytepinnar och bildmått matchar. Privat prov; visuell acceptans och publicering återstår.');
+   }catch{
+    if(token===generation)clear('HOLD: originalet kunde inte verifieras. Ingen bild visas.');
+   }finally{
+    // Stale generations are revoked by clear(), never revoke a newer selection.
+    if(token===generation&&url&&url===pending){revoke(url);pending=null;}
+   }
+  }
+  return {clear,selected};
+ }
+ if(typeof document==='undefined'){globalThis.privatePhotoTest={EXPECTED,validateFile,validateBytes,validateDimensions,validRatio,validFocus,controller};return;}
+ const $=id=>document.getElementById(id);
+ const stage=$('photo-stage'),img=$('private-photo-image'),credit=$('private-photo-credit'),reserveCredit=$('photo-credit');
+ const file=$('private-photo-file'),status=$('private-photo-status'),dialog=$('private-photo-settings');
+ const ratio=$('private-photo-ratio'),focus=$('private-photo-focus');
+ // Disable previous fictional credit/profile toggle inside this separate private variant.
+ const fakeMode=$('photo-mode');fakeMode.value='reserve';fakeMode.disabled=true;
+ function paint(url,message){
+  if(url){img.src=url;img.hidden=false;credit.hidden=false;reserveCredit.hidden=true;stage.dataset.privateReady='true';}
+  else{img.hidden=true;img.removeAttribute('src');credit.hidden=true;reserveCredit.hidden=false;delete stage.dataset.privateReady;}
+  status.textContent=message;
+ }
+ const c=controller({subtle:globalThis.crypto?.subtle,create:buffer=>URL.createObjectURL(new Blob([buffer],{type:'image/jpeg'})),revoke:url=>URL.revokeObjectURL(url),decode:async url=>{const probe=new Image();probe.src=url;await probe.decode();return {width:probe.naturalWidth,height:probe.naturalHeight};}},paint);
+ stage.dataset.privateRatio=ratio.value;stage.dataset.privateFocus=focus.value;
+ ratio.addEventListener('change',()=>{if(validRatio(ratio.value))stage.dataset.privateRatio=ratio.value;});
+ focus.addEventListener('change',()=>{if(validFocus(focus.value))stage.dataset.privateFocus=focus.value;});
+ $('private-photo-open').addEventListener('click',()=>dialog.showModal());
+ $('private-photo-close').addEventListener('click',()=>dialog.close());
+ $('private-photo-clear').addEventListener('click',()=>{file.value='';c.clear();});
+ file.addEventListener('change',()=>{const files=Array.from(file.files||[]);file.value='';void c.selected(files);});
+ window.addEventListener('pagehide',()=>{file.value='';c.clear();});
+})();
+</script></body></html>
