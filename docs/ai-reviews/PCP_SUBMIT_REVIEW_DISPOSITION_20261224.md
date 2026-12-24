@@ -124,3 +124,48 @@ Publiceringskontroll 2026-12-25: #2243 verifierad mergad `d1211d8f1bce7df83c1480
 3. Därefter separat beslut om auth/trust/host/rights/budget och externt enforced attempt-cap/witness; staged transport utan GitHub skrivcredential. Verklig syntetisk submit-only-pilot kräver separat ägarbeslut och alla operativa grindar. Håll inne nya credentials, adapterdeployment, negative testing och policyändringar tills uttryckligen klargjort.
 
 Preflight efter #2246: 23 öppna PR i observerad paginerad listning med direkt PR state/head/filer, samma nio äldre överlapp endast central handover (#1255/#1229/#1223/#1186/#1168/#1157/#1072/#839/#595), inga aktuella överlapp eller kända saknade fillistor, REVIEW exit 2. Teknisk bedömning: endast tre unika dokumentappend på färsk main, befintliga rader bevaras; ingen faktisk mergekonflikt mätt, ingen automatiserad merge. Ny kontroll efter publicering.
+
+
+## 10. PM-036-PCP-DIRECT-RETURN-016 – avgränsat mottagningskontrakt för census (2026-12-25)
+
+#2247 verifierad mergad `af8103e6712c4978fd68e127792d48e3d60723cf`, customer UI CI 51685244418 success. 35/35 tidigare kod/test/fixture/preflightblobbar matchade exakt denna main. Ägarens nya administrativa observationer saknas; RG02/RG04–06 kompletteras inte med antaganden eller ny extern modellkörning. [AI-REVIEW]-issues-sökningen gav noll öppna; incoming-directory visade befintligt 001-utkast och README i Skog, fem äldre öppna review-PR #2–6 observerades. Ingen intake-mutation.
+
+### Lokal kandidat
+
+Två nya isolerade filer `scripts/project_manager_ai_message_scope_census.py` och `tests/test_project_manager_ai_message_scope_census.py` utformar ett snävt, rent lokalt mottagningskontrakt för checklistan i #015. Ingen liveintegration, nytt produktionsregister, journal, nätverk, GitHub-credential, extern modell eller automatisk acceptans. Den bearbetar bara kodade statusfält, aldrig skärmbilder, fria transkript, kontouppgifter, tokens, privata loggar, hook-URL:er eller råa providersvar. Inget input skrivs till disk/logg av modulen, och avvisade data ekas inte i resultatet. Insamlaren ansvarar för privat sanering före anrop; formatkontrollen är inte generell PII/DLP-detektor.
+
+- Schema `pm036-scope-census-v1`, exakt workspace-etikett Skogssikt AI och offentligt review-repo-ID 1503434851, både huvudrepots main-pin och review-repots main-pin mot separat caller-supplied context. Endast 23 fasta statusfält med explicit enum eller `unknown`; fält per kanal begränsade. Max 16 KiB UTF-8 bytes per paket, dubbla nycklar/fält, BOM, NUL, okända fält, fria värden, fel typer, fel repo/workspace/pin och fel datum avvisas. Ofullständig lista får ha saknade fält; ett ogiltigt paket avvisar hela jämförelsen, ingen partiell positiv disposition.
+- Separera `owner_report` från `connector_observation`. Huvud-AI måste på annan väg säkerställa att connector-input faktiskt kommer från direkt läsning; paketets egen etikett, angiven klocka och pins bevisar inte avsändare, session eller integritet. Connector-kanalen får endast fem fält från observerbara GitHub ruleset/branch/tree-svar, aldrig påstå Mistral-/Actions-/app-scope. Huvudskyddets och trädets fält är specifika dokumentära observationer, inte samlad denial/effects.
+- För varje fält: separate owner och connector-kod, fresh/absent/reported_unknown/stale/future; endast aktuell icke-unknown kod inom föreslaget lokalt 24h jämförelsefönster bedöms. Fönstret är ett konservativt förslag i repetition, inte verifierad providerfärskhet, session TTL eller ägargräns. `owner_only`, `connector_only`, `consistent`, `conflict`, `unknown`. Konflikt överlagras inte; avvikande värde `needs_review`, match `expected_documentary`. Även en full matchad profil lämnar alla RG01–12 och execution/identity/provenance/effective-denial/mutation False/HOLD. Framtida isolerad route är annan fråga än den delade native appens nuvarande behörighet; `includes_other` eller write/admin medför granskning, inte order om global ändring.
+- För `workspace_allowlist=three_expected_only` måste ägaren faktiskt ha sett hela Permissions-listan i Skogssikt AI och endast `get_file_contents`, `get_commit`, `pull_request_read` Allowed, övriga blockerade inom synlig katalog. En avklippt lista är `partial` eller `unknown`. Historiskt 19 Interactive/28 Read-only är katalogreferens, inte aktuell auktoritet. `read_resource_policy=not_listed` är inte explicit block och markeras `needs_review`. `none_reported` är alltid begränsad rapportobservation, inte verifierad frånvaro. Model-selection visible bevisar inte faktiskt exekverad modell/version. `main_tree_workflows=none_in_tree` avser endast exakt review-main-träd, inte Actions avstängt.
+- Inget nytt owner-underlag publicerat. Exempel för lokalt formkontrakt, med symboliska pins och syntetisk tid:
+
+```json
+{
+  "schema": "pm036-scope-census-v1",
+  "kind": "owner_report",
+  "workspace": "Skogssikt AI",
+  "repository_id": 1503434851,
+  "project_main": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "review_main": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "rows": [
+    {"field": "workspace_github_mode", "value": "unknown", "observed_at": "2026-01-02T00:00:00Z"}
+  ]
+}
+```
+
+Insamlaren väljer fasta koder från `FIELDS` i modulen och exakt UTC-tid för varje observation från respektive sida enligt #015, inte en påstådd signerad receipt. Huvud-AI jämför vid aktuell verifierad bas; revisioner som flyttas kräver ny bindning/observation, inte blind omskrivning av äldre paket. Ingen annan workspace, repo eller extern aktör inkluderas. Detta är hjälp för manuell disposition, inte ersättning för ägarbilder eller ny administrativ åtkomst.
+
+### Verifiering
+
+EC01–18: 18/18 riktade syntetiska tester PASS. Kontroll av helt saknade underlag, komplett match men HOLD, konflikt, breda permissions och Default-ändring, ofullständig katalog, `read_resource` ej listad, explicit unknown/saknad, 24h-gräns/future/stale, fel workspace/repo/pin, kanalspoof, dubbletter, typos/okända nycklar, fel typer/tid/bounds, inert privat markör utan echo, ogiltig kontext och att hela paketet avvisas, deterministisk ordningsoberoende bedömning, ingen falsk attest. 312/312 riktad lokal regression PASS (12.247 s), compile PASS.
+
+Separat huvud-AI GET av samma review-repots ruleset 29991134, `branches/main` och exakt pinnat recursive tree 2026-12-24T23:24:14Z återbekräftar review-main `fe499094a8db9712bcd2f1b45bb2a136eb9b407a`, tree `6acc8d5bbf45539702beff888e544a5461100f3c`, fyra entries och inga workflow-paths. Fem sanerade koder (active default, update/deletion/non-fast-forward, inga rapporterade bypassaktörer, branch protected, inga workflows i main-tree) inlästa i connector-kanalen med noll nya ägarkoder: 5 connector_only, 18 unknown, all RG01–12 HOLD. Detta var tre separata read-only GitHub GET från huvud-AI utanför modulen; modulens actual_github_calls=0. Ingen Mistral-actor observerad, ingen ny auth, ingen policyändring, ingen negativ write-/merge-test och ingen publicering av råsvar.
+
+### Uppdaterad utvecklingsordning
+
+1. Ägaren lämnar sanerade observationer enligt #015, i första hand Skogssikt AI Permissions/Connections och verklig GitHub-app repo-/permission-scope; därefter review-repo Rules/Branches, Actions/General och Webhooks/Integrations/events. För andra projekt ska Default Workspace fortsatt vara Allowed. Inga nya inställningar, credentials, installationer eller Mistral-körningar.
+2. Huvud-AI klassificerar separat verifierbara dokumentära observationer, owner report, unknown och konflikter. Ingen automatisk readiness-promotion. Operativa krav RG01–12, inklusive oberoende effektiv policy/denial/effects, förblir HOLD även när dokumentärt underlag blir komplett.
+3. Efter census och separat godkänt auth/trust/host/rights/budget-val: extern attempt-cap/witness och staged transport utan GitHub skrivcredential. Verklig syntetisk submit-only-pilot kräver separat ägarbeslut och alla operativa grindar. Manuell retur gäller tills dess.
+
+Publiceringskontroll: #2248 överlappade central handover och inväntades; verifierad merge till `8231bfef20f3eba4633a01fb5a9f793aee53a96c`. Compare visar endast PM-035-kod/test och dess dokumentation/central handover; tidigare PM-036-baserade tester och källpinnar oförändrade, ny kandidat bygger på färsk main. 23 öppna PR i observerad paginerad listning 2026-12-24T23:26:18Z, nio äldre överlapp endast AI_HANDOVER.md (#1255/#1229/#1223/#1186/#1168/#1157/#1072/#839/#595), inga aktuella överlapp eller saknad känd fillista; REVIEW exit 2. Endast två nya isolerade kod/testfiler och tre unika dokumentappend, befintliga rader bevaras. Ny kontroll efter publicering; ägargranskning och gröna checks före merge, ingen auto-merge.
