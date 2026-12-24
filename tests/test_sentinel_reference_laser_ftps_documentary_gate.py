@@ -4714,12 +4714,125 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
                          (2,b'{"decision":"HOLD","reason":"inert_archive_restore_contract"}',b""))
 
+    def exercise_laser_archive_chain_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_archive_chain_contract as chain
+        from scripts import sentinel_reference_laser_archive_target_contract as route
+        from scripts import sentinel_reference_laser_archive_selection_contract as selection
+        script=pathlib.Path(chain.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "3b68fd1ba5b0c5b59fa2a0cbb36ad0c1708181a1d0eab825b124a59c718b8a7c")
+        generation="fixture-private-generation"
+        source={"a.tif":b"abc","b.tif":b"12345"}
+        def digest(raw): return hashlib.sha256(raw).hexdigest()
+        def canon(obj):
+            return digest(json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("ascii"))
+        def row(g,n,b):
+            return dict(generation=g,name=n,declared_bytes=len(b),sha256=digest(b))
+        raw=b"type=file;size=3; a.tif\r\ntype=file;size=5; b.tif\r\n"
+        transcript=[dict(phase=p,value=v,elapsed_ms=i) for i,(p,v) in enumerate([
+            ("greeting",220),("explicit_tls",234),("peer_verified",True),("fixture_authenticated",230),
+            ("pbsz_zero",200),("protected_data",200),("single_inventory_start",150),
+            ("data_peer_verified",True),("inventory_data",[raw]),("inventory_complete",226),("session_closed",221)])]
+        selected=selection.select_synthetic(transcript,generation,list(source))["synthetic_selection_sha256"]
+        self.assertEqual(selected,canon(dict(version="fixture-selection-v1",generation=generation,
+                                             scope="fixture-small-sample",wire_sha256=digest(raw),names=list(source))))
+        entries=[dict(name=n,declared_bytes=len(b),sha256=digest(b),retrieved_utc="2025-01-02T00:00:00Z",
+                      remote_modified_utc=None,scan_date=None,scan_date_source="unverified") for n,b in source.items()]
+        fixture=dict(scope="fixture-small-sample",generation=generation,entries=entries,prior=[],synthetic_only=True,
+                     prior_complete=True,capacity=dict(local_free_bytes=30,cloud_free_bytes=13,local_reserve_bytes=6,
+                                                      cloud_reserve_bytes=5,transfer_budget_bytes=8))
+        copies=[dict(name=n,staged=b,archive=b,working=b,archive_local_available=True,
+                     working_local_available=True,sync_complete=True) for n,b in source.items()]
+        manifest=route._fixture_manifest([3,5])
+        plan=dict(route.PLAN,manifest_sha256=digest(manifest))
+        local=dict(free_bytes=30,reserve_bytes=6,transfer_budget_bytes=8)
+        target=dict(kind="onedrive",fixture_target=route.TARGETS["onedrive"],private=True,separate_scope=True,
+                    synthetic_only=True,exact_quota_free_bytes=13,cloud_reserve_bytes=5)
+        azure=dict(kind="azure_blob",fixture_target=route.TARGETS["azure_blob"],private=True,separate_scope=True,
+                   synthetic_only=True,allocation_ceiling_bytes=13,cloud_reserve_bytes=5,estimated_all_in_minor=1,
+                   spend_ceiling_minor=1,currency="SEK",cost_scope_complete=True)
+        args=[transcript,selected,fixture,copies,plan,manifest,local,target]
+        archived=[row(generation,n,b) for n,b in source.items()]
+        recovery=dict(generation="fixture-recovered",archive_before=archived,archive_after=copy.deepcopy(archived),
+                      working_before=[],working_after=[row("fixture-recovered",n,b) for n,b in source.items()],
+                      observations=[dict(name=n,archive=b,recovered=b,read_attempts=1,create_attempts=1,
+                                         readback_attempts=1,create_only_observed=True) for n,b in source.items()],
+                      capacity=dict(local_free_bytes=21,local_reserve_bytes=5,read_budget_bytes=8),
+                      inventories_complete=True)
+        original=copy.deepcopy((args,recovery))
+        def check(r,reason):
+            self.assertEqual(r["reason"],reason)
+            self.assertEqual(r["decision"],"HOLD")
+            for key in ("actual_selection_verified","actual_archive_verified","actual_recovery_verified",
+                        "actual_target_capacity_verified","actual_storage_write_authorized",
+                        "actual_download_authorized","actual_restore_authorized","owner_approval_consumed"):
+                self.assertFalse(r[key],key)
+            self.assertEqual((r["network_requests"],r["storage_writes"]),(0,0))
+            if reason not in ("synthetic_archive_retained","synthetic_archive_chain_verified"):
+                self.assertIsNone(r["synthetic_retained_receipt"])
+                self.assertIsNone(r["synthetic_chain_receipt"])
+        with patch("builtins.open",side_effect=AssertionError("unexpected_io")), \
+                patch("socket.socket",side_effect=AssertionError("unexpected_network")):
+            retained=chain.retain_synthetic(*args)
+            check(retained,"synthetic_archive_retained")
+            pin=retained["synthetic_retained_receipt"]
+            binding=selection.verify_synthetic_binding(transcript,selected,fixture,copies)
+            expected=canon(dict(version="fixture-retained-archive-v1",generation=generation,selection_sha256=selected,
+                                archive_manifest_sha256=binding["synthetic_manifest_sha256"],
+                                archive_binding_sha256=binding["synthetic_binding_sha256"],
+                                route_manifest_sha256=digest(manifest),local=local,target=target,
+                                route_envelope=dict(target_kind="onedrive",sample_files=2,source_bytes=8,
+                                                    local_copy_bytes=24,cloud_bytes=8)))
+            self.assertEqual(pin,expected)
+            def run(change=None,reason="synthetic_archive_chain_verified",retained_pin=pin):
+                a,rec=copy.deepcopy((args,recovery))
+                if change: change(a,rec)
+                before=copy.deepcopy((a,rec))
+                r=chain.recover_synthetic(retained_pin,*a,rec)
+                self.assertEqual((a,rec),before)
+                check(r,reason)
+                return r
+            r=run()
+            self.assertEqual((r["synthetic_chain_receipt"]["files"],r["synthetic_chain_receipt"]["read_bytes"],
+                              r["synthetic_chain_receipt"]["additional_local_bytes"]),(2,8,16))
+            self.assertEqual(r["synthetic_chain_receipt"]["target_kind"],"onedrive")
+            self.assertEqual(run()["synthetic_chain_receipt"],r["synthetic_chain_receipt"])
+            alternate=copy.deepcopy(args)
+            alternate[7]=azure
+            alt=chain.retain_synthetic(*alternate)
+            check(alt,"synthetic_archive_retained")
+            self.assertNotEqual(pin,alt["synthetic_retained_receipt"])
+            run(lambda a,r:a.__setitem__(7,azure),"chain_retained_receipt_mismatch")
+            a=run(lambda a,r:a.__setitem__(7,azure),retained_pin=alt["synthetic_retained_receipt"])
+            self.assertEqual(a["synthetic_chain_receipt"]["target_kind"],"azure_blob")
+            run(retained_pin="0"*64,reason="chain_retained_receipt_mismatch")
+            run(lambda a,r:a.__setitem__(1,"0"*64),"selection_receipt_mismatch")
+            run(lambda a,r:a[3][0].update(archive=b"abd"),"copy_digest_mismatch")
+            run(lambda a,r:a[6].update(free_bytes=31),"chain_local_capacity_mismatch")
+            run(lambda a,r:a[7].update(exact_quota_free_bytes=14),"chain_cloud_capacity_mismatch")
+            run(lambda a,r:a[4].update(fallback=True),"chain_private_target_required")
+            run(lambda a,r:a.__setitem__(5,route._fixture_manifest([5,3])),"chain_private_target_required")
+            run(lambda a,r:a.__setitem__(7,dict(kind="local_only",fixture_target=route.TARGETS["local_only"],
+                                               private=True,separate_scope=True,synthetic_only=True)),
+                "chain_private_target_required")
+            run(lambda a,r:r["archive_after"].pop(),"restore_archive_changed")
+            run(lambda a,r:r["observations"][0].update(recovered=b"abd"),"restore_digest_mismatch")
+            run(lambda a,r:r["capacity"].update(local_free_bytes=20),"restore_local_capacity")
+            run(lambda a,r:r.update(extra=True),"chain_recovery_shape")
+        self.assertEqual((args,recovery),original)
+        result=subprocess.run([sys.executable,"-I","-S","-B",str(script),"--owner-approved"],
+                              capture_output=True,timeout=5)
+        self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                         (2,b'{"decision":"HOLD","reason":"inert_archive_chain_contract"}',b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
         self.exercise_windows_chain_policy_contract()
         self.exercise_archive_target_contract()
         self.exercise_laser_archive_restore_contract()
+        self.exercise_laser_archive_chain_contract()
         self.exercise_catalog_review_contract()
         self.exercise_source_scope_contract()
         self.exercise_laser_local_pilot_contract()
