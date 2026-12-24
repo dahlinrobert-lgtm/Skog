@@ -4620,11 +4620,106 @@ class DocumentaryGateTests(unittest.TestCase):
             for root in paths:
                 shutil.rmtree(root)
 
+    def exercise_laser_archive_restore_contract(self):
+        import json
+        from scripts import sentinel_reference_laser_archive_restore_contract as restore
+        from scripts import sentinel_reference_laser_private_archive_contract as archive
+        script = pathlib.Path(restore.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "97f02fc90dc1a5ca352165d5c2dddc4036d4bf4bdfe3f826a81b081f9e8f3a84")
+        source, prior, dest = "fixture-source","fixture-older","fixture-recovery"
+        payloads={"A.tif":b"abc","b.tif":b"12345"}
+        def digest(raw):
+            return hashlib.sha256(raw).hexdigest()
+        def canon(obj):
+            return digest(json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("ascii"))
+        def row(g,name,raw):
+            return dict(generation=g,name=name,declared_bytes=len(raw),sha256=digest(raw))
+        entries=[dict(name=n,declared_bytes=len(b),sha256=digest(b),
+                      retrieved_utc="2025-01-02T00:00:00Z",remote_modified_utc=None,
+                      scan_date=None,scan_date_source="unverified") for n,b in payloads.items()]
+        fixture=dict(scope="fixture-small-sample",generation=source,entries=entries,
+                     prior=[dict(generation=prior,name="old.tif")],synthetic_only=True,prior_complete=True,
+                     capacity=dict(local_free_bytes=100,cloud_free_bytes=100,local_reserve_bytes=0,
+                                   cloud_reserve_bytes=0,transfer_budget_bytes=8))
+        pin=canon(dict(scope=fixture["scope"],generation=source,entries=entries,synthetic_only=True))
+        copies=[dict(name=n,staged=b,archive=b,working=b,archive_local_available=True,
+                     working_local_available=True,sync_complete=True) for n,b in payloads.items()]
+        self.assertEqual(archive.verify_synthetic_copies(fixture,copies)["synthetic_manifest_sha256"],pin)
+        archived=[row(prior,"old.tif",b"old")]+[row(source,n,b) for n,b in payloads.items()]
+        working=[row("fixture-work-old","old.tif",b"keep")]
+        recovered=working+[row(dest,n,b) for n,b in payloads.items()]
+        obs=[dict(name=n,archive=b,recovered=b,read_attempts=1,create_attempts=1,
+                  readback_attempts=1,create_only_observed=True) for n,b in payloads.items()]
+        cap=dict(local_free_bytes=21,local_reserve_bytes=5,read_budget_bytes=8)
+        args=[fixture,pin,dest,archived,copy.deepcopy(archived),working,recovered,obs,cap]
+        original=copy.deepcopy(args)
+        def run(changes=None,complete=True,reason="synthetic_restore_verified"):
+            a=copy.deepcopy(args)
+            if changes: changes(a)
+            before=copy.deepcopy(a)
+            r=restore.rehearse_restore(*a,inventories_complete=complete)
+            self.assertEqual(a,before)
+            self.assertEqual(r["reason"],reason)
+            self.assertEqual(r["decision"],"HOLD")
+            self.assertEqual(r["synthetic_restore_verified"],reason=="synthetic_restore_verified")
+            for key in ("actual_readback_verified","actual_recovery_verified",
+                        "actual_prior_generation_preserved","actual_storage_write_authorized",
+                        "actual_restore_authorized","actual_delete_authorized","owner_approval_consumed"):
+                self.assertFalse(r[key],key)
+            self.assertEqual(r["network_requests"],0)
+            if reason!="synthetic_restore_verified":
+                self.assertIsNone(r["synthetic_restore_receipt"])
+            return r
+        with patch("builtins.open",side_effect=AssertionError("unexpected_io")), \
+                patch("socket.socket",side_effect=AssertionError("unexpected_network")):
+            r=run()
+            receipt=r["synthetic_restore_receipt"]
+            self.assertEqual((receipt["files"],receipt["read_bytes"],receipt["additional_local_bytes"]),(2,8,16))
+            self.assertTrue(receipt["archive_snapshot_unchanged"])
+            def ordered(rows):
+                return sorted(rows,key=lambda x:(x["generation"],x["name"]))
+            expected=canon(dict(version="fixture-restore-v1",manifest_sha256=pin,source_generation=source,
+                                recovery_generation=dest,archive_inventory_sha256=canon(ordered(archived)),
+                                working_before_sha256=canon(ordered(working)),working_after_sha256=canon(ordered(recovered)),
+                                files=2,read_bytes=8,additional_local_bytes=16,local_reserve_bytes=5))
+            self.assertEqual(receipt["receipt_sha256"],expected)
+            self.assertEqual(run(lambda a:a[4].reverse())["synthetic_restore_receipt"],receipt)
+            run(complete=False,reason="restore_inventory_incomplete")
+            run(lambda a:a.__setitem__(1,"0"*64),reason="restore_manifest_pin_mismatch")
+            run(lambda a:a[0]["entries"][0].update(sha256=digest(b"bad")),reason="restore_manifest_pin_mismatch")
+            run(lambda a:a.__setitem__(2,source),reason="restore_generation_collision")
+            run(lambda a:a.__setitem__(2,"fixture-work-old"),reason="restore_generation_collision")
+            run(lambda a:a[4].pop(0),reason="restore_archive_changed")
+            run(lambda a:a[4][1].update(name="a.tif"),reason="restore_archive_changed")
+            run(lambda a:(a[3].pop(0),a[4].pop(0)),reason="restore_prior_generation_missing")
+            run(lambda a:(a[3].pop(),a[4].pop()),reason="restore_source_inventory_mismatch")
+            run(lambda a:a[4].append(dict(a[4][1],name="a.tif")),reason="restore_inventory_duplicate")
+            run(lambda a:a[6].pop(0),reason="restore_working_inventory_mismatch")
+            run(lambda a:a[6].append(row(dest,"extra.tif",b"x")),reason="restore_working_inventory_mismatch")
+            run(lambda a:a[7][0].update(archive=b"abd",recovered=b"abd"),reason="restore_digest_mismatch")
+            run(lambda a:a[7][0].update(recovered=b"abd"),reason="restore_digest_mismatch")
+            run(lambda a:a[7][0].update(archive=b"ab"),reason="restore_size_mismatch")
+            run(lambda a:a[7][0].update(read_attempts=2),reason="restore_attempt_count")
+            run(lambda a:a[7][0].update(create_attempts=True),reason="restore_attempt_count")
+            run(lambda a:a[7][0].update(create_only_observed=False),reason="restore_create_only_unverified")
+            run(lambda a:a[7].pop(),reason="restore_observation_shape")
+            run(lambda a:a[7][1].update(name="A.tif"),reason="restore_observation_identity")
+            run(lambda a:a[8].update(read_budget_bytes=7),reason="restore_read_budget")
+            run(lambda a:a[8].update(local_free_bytes=20),reason="restore_local_capacity")
+            run(lambda a:a[8].update(local_free_bytes=True),reason="restore_capacity_value")
+        self.assertEqual(args,original)
+        result=subprocess.run([sys.executable,"-I","-S","-B",str(script),"--owner-approved"],
+                              capture_output=True,timeout=5)
+        self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                         (2,b'{"decision":"HOLD","reason":"inert_archive_restore_contract"}',b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
         self.exercise_windows_chain_policy_contract()
         self.exercise_archive_target_contract()
+        self.exercise_laser_archive_restore_contract()
         self.exercise_catalog_review_contract()
         self.exercise_source_scope_contract()
         self.exercise_laser_local_pilot_contract()
