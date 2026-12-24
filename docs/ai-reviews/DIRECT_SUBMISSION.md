@@ -146,3 +146,104 @@ Publiceringspreflight: 23 observerade öppna PR, direkt state/head/filer,
 nio äldre överlapp endast AI_HANDOVER.md; inget aktuellt, REVIEW exit 2.
 Unika append på färsk main bevarar tidigare historik, ingen auto-merge.
 Ny kontroll omedelbart före och efter PR-publicering.
+
+
+## 2026-12-24 – PM-036-PCP-DIRECT-RETURN-002: ägarkedjad GitHub-connector-läsning
+
+[#2202](https://github.com/dahlinrobert-lgtm/Skog/pull/2202) verifierad
+mergad på `5f14ad362ed4328be75ecca5130081ee61d28ada`; kund-UI CI success.
+Robert godkände en avgränsad UI-inventering genom att lämna visningar av
+befintliga inställningar, därefter ett verkligt engångsläsprov via
+befintlig Mistral GitHub-connector (max ett filläsförsök, fem minuter,
+0 SEK extra, ingen fallback/skrivning) och slutligen publicering av
+denna sanerade sammanfattning. Ägaren bekräftade ingen extra kostnad;
+inte oberoende faktura, usage- eller tidsattest. Ingen privat chatttext,
+skärmbild, tool-trace-text, credential eller användarprofil publiceras.
+
+### Observerad installation och risk
+
+Ägarens aktuella UI-bilder visar installerad och auktoriserad MistralAI
+GitHub App, ansluten GitHub-connector i faktisk Mistral-klient, endast
+Selected repositories med ett repo (skogssikt-ai-reviews). Offentliga
+repo kan läsas. Visade app-permissions: read för actions, commit
+statuses, metadata; read/write för checks, code, discussions, issues,
+pull requests, repository hooks och workflows. Suspend/uninstall
+respektive revoke-val synliga, inte körda eller negativtestade.
+Detta är ägarvisad konfiguration, inte självständigt hämtad
+installationstoken/effektiv rättighet eller modellidentitet. Varken
+teknisk create-only/path-only-grind eller current Actions-disabled /
+tomma secrets, hooks och environments bevisade. Repoisolering plus
+skyddad main hjälper men räcker inte för autonom skrivning med bred
+workflow/hook/code-behörighet. Ägarvisad klientnotis anger att
+connections knyts till respektive workspace från 2027-01-06;
+kontrollera fortsatt faktisk anslutning och scope efter eventuell
+migrering, ingen ny anslutning genom denna PR.
+
+### Avgränsad verklig läsning: sanerad evidens
+
+* Endast redan publicerad syntetisk fil
+  [AI-COMM-PILOT-002-Q2.UTKAST.md](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/blob/51afc98bcfb7bb34ddace2270ef8aca565498d3d/communications/AI-COMM-PILOT-002-Q2.UTKAST.md)
+  på exakt commit `51afc98bcfb7bb34ddace2270ef8aca565498d3d`.
+  Huvud-AI separat base64-readback före/efter: 1024 bytes,
+  SHA-256 `8d0355dd73e11c15151410f923c84c852fdd231248a0361e8d44e1444c322208`,
+  Git-blob `b300de8a488852a111b562578be300ced334345d`; matchar
+  ursprunglig [syntetisk PR #6](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/pull/6).
+* Robert lämnade en UTKAST-rapport märkt Mistral/Vibe (modellversion
+  självrapporterad, ej identitetsattest) samt UI-observation. Tre
+  synliga actions: verktygssökning, verktygsinstruktion, en GitHub Get
+  File Contents. Inga andra synliga filläsningar eller writes. En
+  observerad filläsoperation överensstämmer med engångsgränsen;
+  underliggande HTTP-försök/retries/telemetri och exekveringstid
+  ej oberoende verifierade. Inget ytterligare modellförsök.
+* 7/7 jämförda källfält överensstämmer med oberoende pinnad referens:
+  källcommit, Git-blob, message_id, in_reply_to, sender_role,
+  recipient_role, parent_revision. Källans work-ID matchar också.
+  Piloten hade separat work-ID, men promptens work_id var tvetydigt
+  och svaret använde källans ID. Behåll skillnaden; ingen godkänd
+  exakt pilot-receipt enligt ett strikt strukturerat kontrakt.
+  Vid nästa uppdrag håll pilot_work_id och source_work_id separata.
+  Korrekt fält och blob-ID är inte Mistrals självberäknade
+  originalbyte-SHA/antal eller autentiserad receipt; källcommit gavs
+  i prompt. Rapporterat ingen fallback, rapporterad ingen utförd
+  inbäddad arbetsuppgift; utkastets innehåll svarar inte på den.
+* Före/efter synlig GitHub-metadata: isolerad main
+  `fe499094a8db9712bcd2f1b45bb2a136eb9b407a` oförändrad, ruleset
+  29991134 active med samma default-branch-regler och tom bypass;
+  befintliga fem öppna #2–#6 oförändrade head, ingen ny PR i all-state
+  listan (#1 historiskt stängd), inga issues, Actions-runs 0.
+  Ingen observerad ny skrivning i dessa ytor, inte komplett
+  revisionslogg för alla mutationer eller bevis att Actions är disabled.
+  Skog-inkorg: inga öppna AI-REVIEW-issues på lästa sidor, oförändrad
+  incoming-lista.
+
+**Disposition:** faktisk klientförmåga för avgränsad GitHub-läsning
+stöds av owner-UI och korrekt källmetadata; läsprovet godtagbart som
+rådgivande kapabilitetsobservation. Ingen verifierad direkt
+Mistral-till-ChatGPT-retur ännu (Robert förmedlade svaret), ingen
+behörighetspromotion, verifierad faktisk avsändaridentitet, fullständig
+råbyte-/exekverings-/usageattest eller production readiness.
+Skrivpilot HOLD.
+
+### Nästa praktiska steg
+
+Fortsätt använd redan fungerande read-only rådgivande uppgifter via
+ägarklarering och befintlig privat retur. Ingen ny syntetisk broker-
+eller validerarkod behövs för denna observation. För en faktisk
+direktretur: först inspektera om verklig klient/connector kan begränsas
+till en exakt inlämningsoperation och verifiera settings/revocation.
+Om ingen sådan teknisk spärr kan visas, behåll manuell väg och bedöm
+en separat submit-only grind som en minsta kapslad transport till
+befintlig PR-intake (ingen ny kö eller sanningskälla); särskild
+arkitektur-/drift-/budget-/identitetsbedömning och ägarbeslut före
+implementation/installation. Ingen prompt ensam som behörighetsgräns.
+Ingen ny extern kontakt, API, skrivning, access, drift eller kostnad
+genom denna sammanfattning.
+
+27/27 befintliga kod-/test-/preflight-/fixtureblobbar matchade aktuell
+Skog main; 211/211 lokala regressionsprov Python 3.12.16 Linux
+(6.567 s), compile PASS. Inga nya testfall; verifierar oförändrad lokal
+bas, inte liveconnector. Endast append i denna guide och AI_HANDOVER,
+inga käll/data-, workflow-, produktions-, backlogg- eller permission-
+ändringar. Preflight: 23 observerade öppna PR, nio äldre handover-only
+overlap, inga aktuella; REVIEW exit 2, unik append på färsk main.
+Ny kontroll före/efter PR-creation; ingen auto-merge.
