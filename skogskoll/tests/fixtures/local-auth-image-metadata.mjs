@@ -121,3 +121,74 @@ export function checkCandidateMetadata(entries){
   return {metadata:"CONSISTENT",reports,compressedBytes,provenanceVerified:false,
     layerBytesVerified:false,release:"HOLD",executionAuthorized:false};
 }
+
+// Synthetic receipt contract only: no URL, host, token, request implementation,
+// filesystem or clock access. All timing/status/transport fields are claims supplied
+// by the caller, not wire evidence. A future acquisition adapter needs separate review.
+export const receiptBudget=Object.freeze({
+  calls:12, bodyBytes:12*MiB, callMs:20_000, totalMs:300_000,
+});
+const receiptFields=["service","stage","target","method","status","redirected","credentialed",
+  "encoding","startedMs","finishedMs","mediaType","responseDigest","contentLength","body"];
+export function checkMetadataReceipts(receipts){
+  const hold=reason=>({receipts:"HOLD",reason,release:"HOLD",executionAuthorized:false});
+  try{
+    if(!Array.isArray(receipts)||receipts.length<8||receipts.length>receiptBudget.calls)fail("receipt-count");
+    let i=0,bytes=0,previousEnd=0;
+    const entries=[];
+    function take(service,stage,target,types,expected){
+      const r=receipts[i++];
+      if(!r||Object.getPrototypeOf(r)!==Object.prototype||
+         Reflect.ownKeys(r).length!==receiptFields.length||
+         !receiptFields.every(k=>{const d=Object.getOwnPropertyDescriptor(r,k);return d?.enumerable===true&&Object.hasOwn(d,"value");}))fail("receipt-shape");
+      if(r.service!==service||r.stage!==stage||r.target!==target)fail("receipt-order");
+      if(r.method!=="GET"||r.status!==200||r.redirected!==false||
+         r.credentialed!==false||r.encoding!=="identity")fail("receipt-transport");
+      if(!Number.isSafeInteger(r.startedMs)||!Number.isSafeInteger(r.finishedMs)||
+         r.startedMs<previousEnd||r.finishedMs<r.startedMs||
+         r.finishedMs-r.startedMs>receiptBudget.callMs||
+         r.finishedMs>receiptBudget.totalMs)fail("receipt-time");
+      previousEnd=r.finishedMs;
+      if(!Buffer.isBuffer(r.body)||r.body.length<1||r.body.length>metadataBudget.documentBytes||
+         r.contentLength!==r.body.length)fail("receipt-size");
+      bytes+=r.body.length;
+      if(bytes>receiptBudget.bodyBytes)fail("receipt-budget");
+      const d={mediaType:r.mediaType,digest:r.responseDigest,size:r.contentLength};
+      descriptor(d,types,metadataBudget.documentBytes);
+      if(expected){
+        descriptor(expected,types,metadataBudget.documentBytes);
+        if(d.mediaType!==expected.mediaType||d.digest!==expected.digest||d.size!==expected.size)fail("receipt-binding");
+      }
+      const value=read(r.body,d,types);
+      return {d,body:r.body,value};
+    }
+    // A conservative canonical service order makes repeats/fallbacks and omissions
+    // unrepresentable in an accepted receipt. Targets are logical reference/digest
+    // strings, not network addresses.
+    for(const [service,reference] of Object.entries(expectedReferences)){
+      const root=take(service,"root",reference,[...media.index,...media.manifest]);
+      let manifest=root,platformBytes;
+      if(media.index.includes(root.d.mediaType)){
+        if(!Array.isArray(root.value.manifests)||root.value.manifests.length>128)fail("receipt-binding");
+        const matches=root.value.manifests.filter(d=>d?.platform?.os==="linux"&&d?.platform?.architecture==="amd64");
+        if(matches.length!==1||matches[0].platform.variant)fail("receipt-binding");
+        manifest=take(service,"platform",matches[0].digest,media.manifest,matches[0]);
+        platformBytes=manifest.body;
+      }
+      const config=manifest.value.config;
+      descriptor(config,media.config,metadataBudget.documentBytes);
+      const c=take(service,"config",config.digest,media.config,config);
+      entries.push({service,reference,evidence:{rootDescriptor:root.d,rootBytes:root.body,platformBytes,configBytes:c.body}});
+    }
+    if(i!==receipts.length)fail("receipt-order");
+    const result=checkCandidateMetadata(entries);
+    if(result.metadata!=="CONSISTENT")fail("receipt-metadata");
+    return {receipts:"CONSISTENT",calls:i,metadataBytes:bytes,elapsedMs:previousEnd,
+      compressedBytes:result.compressedBytes,provenanceVerified:false,transportVerified:false,
+      layerBytesVerified:false,release:"HOLD",executionAuthorized:false};
+  }catch(e){
+    const fixed=["receipt-count","receipt-shape","receipt-order","receipt-transport","receipt-time",
+      "receipt-size","receipt-budget","receipt-binding","receipt-metadata"];
+    return hold(fixed.includes(e?.message)?e.message:"receipt-metadata");
+  }
+}
