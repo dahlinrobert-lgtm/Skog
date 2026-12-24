@@ -4152,6 +4152,99 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_delivery_pair_contract"}', b""))
 
+        self.exercise_laser_geographic_nomination_contract(before, after, delivery, pin)
+
+    def exercise_laser_geographic_nomination_contract(self, before, after, delivery, pair_pin):
+        import json
+        from scripts import sentinel_reference_laser_geographic_nomination_contract as geo
+        script = pathlib.Path(geo.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "b48d6ddb1718537671842507fe2069e56bde37e2e2d876672adc1c8000036ec7")
+
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
+                                             ensure_ascii=True).encode("ascii")).hexdigest()
+
+        def row(label, plan):
+            return {"cell_id": "fixture-cell-" + label, "pilot": plan["pilot"]}
+
+        def at(extent):
+            return delivery("after", ["2026-07-01"], [50, 100, 100, 120], extent)
+
+        # Independent literal geometry: partial a, full b/c, boundary-only d.
+        rows = [row("a", at((0, 2, 2, 4))), row("b", before),
+                row("c", at((2, 0, 4, 2))), row("d", at((2, 3, 4, 4)))]
+        scope = {"synthetic_only": True, "scope": "fixture-lulea-nomination",
+                 "geometry": "fixture-integer-rectangles", "census_complete": True,
+                 "municipality_bounds": [0, 0, 4, 3],
+                 "expected_ids": ["fixture-cell-a", "fixture-cell-b", "fixture-cell-c", "fixture-cell-d"]}
+
+        def receipt(s, candidates):
+            roster = [{"cell_id": x["cell_id"], "pilot_receipt_sha256": digest(x["pilot"]["receipt"])}
+                      for x in sorted(candidates, key=lambda x: x["cell_id"])]
+            return {"synthetic_only": True, "scope_sha256": digest(s), "roster_sha256": digest(roster)}
+
+        proof = receipt(scope, rows)
+        expected = {"candidate_cells": 4, "fully_covered_cells": 2, "partial_cells": 1,
+                    "outside_or_boundary_only_cells": 1, "nominated_fixture_cell": "fixture-cell-b",
+                    "pilot_receipt_sha256": digest(before["pilot"]["receipt"])}
+        def check(reason, s=scope, candidates=rows, rec=proof, census=None):
+            out = geo.rehearse_nomination(s, candidates, rec)
+            self.assertEqual(out["reason"], reason)
+            self.assertEqual(out["decision"], "HOLD")
+            self.assertIs(out["synthetic_nomination_consistent"], census is not None)
+            self.assertEqual(out["synthetic_nomination_census"], census)
+            self.assertIs(out["synthetic_pair_bound"], False)
+            for key, value in out.items():
+                if key.startswith("actual_") or key.endswith("_authorized") or key == "owner_approval_verified":
+                    self.assertIs(value, False)
+            self.assertEqual(out["network_requests"], 0)
+
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            check("synthetic_geographic_nomination_complete", census=expected)
+            check("synthetic_geographic_nomination_complete", candidates=rows[::-1], census=expected)
+            check("fixture_roster_incomplete", candidates=rows[:-1])
+            check("fixture_candidate_shape_or_identity_rejected", candidates=rows[:-1]+[rows[0]])
+            check("fixture_geographic_scope_rejected", s=dict(scope, census_complete=1))
+            check("fixture_geographic_scope_rejected", s=dict(scope, expected_ids=scope["expected_ids"][::-1]))
+            check("fixture_geographic_scope_rejected", s=dict(scope, owner_approved=True))
+            check("fixture_geographic_scope_rejected", s=dict(scope, municipality_bounds=[0, 0, True, 3]))
+            check("fixture_candidate_shape_or_identity_rejected",
+                  candidates=[dict(rows[0], predicted_class="clearcut")]+rows[1:])
+            check("fixture_candidate_whole_object_plan_rejected",
+                  candidates=[dict(rows[0], pilot=dict(rows[0]["pilot"], mappings=[]))]+rows[1:])
+            overlap = rows[:-1]+[row("d", before)]
+            check("fixture_overlapping_index_cells_rejected", candidates=overlap)
+            check("fixture_nomination_receipt_rejected", rec=dict(proof, roster_sha256="wrong"))
+            check("fixture_nomination_receipt_rejected", rec=dict(proof, download_authorized=True))
+            none = dict(scope, municipality_bounds=[10, 10, 12, 12])
+            check("fixture_no_fully_covered_cell", s=none, rec=receipt(none, rows))
+            with patch.object(geo.pair, "rehearse_delivery_pair", wraps=geo.pair.rehearse_delivery_pair) as child:
+                linked = geo.rehearse_nominated_pair(scope, rows, proof, before, after, pair_pin(before, after))
+                child.assert_called_once_with(before, after, pair_pin(before, after))
+            self.assertEqual(linked["reason"], "synthetic_nominated_pair_complete")
+            self.assertEqual(linked["synthetic_nomination_census"], expected)
+            self.assertIs(linked["synthetic_pair_bound"], True)
+            self.assertEqual(linked["decision"], "HOLD")
+            self.assertIs(linked["download_authorized"], False)
+            self.assertEqual(geo.rehearse_nominated_pair(scope, rows, proof, before, after, {})["reason"],
+                             "fixture_delivery_pair_rejected")
+            other = dict(scope, municipality_bounds=[2, 0, 4, 3])
+            self.assertEqual(geo.rehearse_nominated_pair(other, rows, receipt(other, rows), before, after,
+                                                        pair_pin(before, after))["reason"],
+                             "fixture_pair_not_bound_to_nomination")
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"], ["--download"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=5)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_geographic_nomination_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
