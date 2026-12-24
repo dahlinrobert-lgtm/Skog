@@ -4245,6 +4245,123 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_geographic_nomination_contract"}', b""))
 
+        self.exercise_laser_nomination_readiness_contract(scope, rows, proof, digest)
+
+    def exercise_laser_nomination_readiness_contract(self, scope, rows, nomination, digest):
+        from scripts import sentinel_reference_laser_nomination_readiness_contract as readiness
+        script = pathlib.Path(readiness.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "f9cfd4a87dc27b9f59702f08a6226e0bea5b2e9ab5974b19775dccb55e5d883d")
+
+        def pin(label):
+            return hashlib.sha256(("fixture-readiness-v1:" + label).encode("ascii")).hexdigest()
+
+        chosen = rows[1]["pilot"]
+        observations = {
+            "boundary": {"synthetic_only": True, "reference": "fixture-fixed-2025-study",
+                         "municipality": "fixture-2580", "crs": "EPSG:3006",
+                         "geometry_type": "MultiPolygon", "source_sha256": pin("boundary-source"),
+                         "geometry_sha256": pin("boundary-geometry"), "valid": True,
+                         "native_unchanged": True, "historical_equivalence_claimed": False},
+            "index": {"synthetic_only": True, "product": "fixture_laser_skog",
+                      "source_sha256": pin("index-source"), "crs": "EPSG:3006",
+                      "census_receipt_sha256": nomination["roster_sha256"], "cell": "fixture-cell-b",
+                      "geometry_sha256": pin("index-geometry:fixture-cell-b"), "valid": True,
+                      "native_unchanged": True},
+            "coverage": {"synthetic_only": True,
+                         "boundary_geometry_sha256": pin("boundary-geometry"),
+                         "index_geometry_sha256": pin("index-geometry:fixture-cell-b"),
+                         "predicate": "covers", "covers": True, "intersects": True,
+                         "buffer_or_repair": False, "used_bbox_or_centroid": False,
+                         "runtime_sha256": pin("geometry-runtime")},
+            "catalog": {"synthetic_only": True, "product": "fixture_laser_skog",
+                        "pilot_receipt_sha256": digest(chosen["receipt"]),
+                        "catalog_sha256": pin("catalog"), "metadata_only_observation": True,
+                        "whole_objects": 1, "declared_bytes": 12},
+            "rights": {"synthetic_only": True, "scope_sha256": chosen["receipt"]["source_scope_sha256"],
+                       "terms_sha256": pin("terms"), "review": "fixture-private-analysis-only",
+                       "no_customer_release": True, "no_second_object": True},
+            "transport": {"synthetic_only": True, "profile_sha256": pin("service-profile"),
+                          "isolation_sha256": pin("isolation"), "tls_sha256": pin("tls"),
+                          "actual_runtime_started": False},
+        }
+        limits = {"synthetic_only": True, "target": "local_only",
+                  "owner_decision": "not_requested", "extra_cost_minor": 0,
+                  "second_object": False, "stage_outside_sync": True,
+                  "max_seconds": 10, "transfer_budget_bytes": 12, "free_bytes": 41,
+                  "reserve_bytes": 5}
+
+        def receipt(obs, lim):
+            return {"synthetic_only": True, "nomination_sha256": digest(nomination),
+                    "observations_sha256": digest(obs), "limits_sha256": digest(lim)}
+
+        proof = receipt(observations, limits)
+        expected = {"whole_objects": 1, "declared_fixture_bytes": 12,
+                    "max_fixture_seconds": 10, "local_coexistence_fixture_bytes": 36,
+                    "reserve_fixture_bytes": 5, "cloud_bytes": 0,
+                    "owner_decision": "not_requested"}
+
+        def check(reason, *, obs=observations, lim=limits, rec=None, candidates=rows, census=None):
+            result = readiness.rehearse_readiness(scope, candidates, nomination, obs, lim,
+                                                  receipt(obs, lim) if rec is None else rec)
+            self.assertEqual(result["reason"], reason)
+            self.assertEqual(result["decision"], "HOLD")
+            self.assertIs(result["synthetic_decision_packet_consistent"], census is not None)
+            self.assertEqual(result["synthetic_packet_census"], census)
+            for k, v in result.items():
+                if k.startswith("actual_") or k.endswith("_authorized") or k == "owner_approval_verified":
+                    self.assertIs(v, False)
+            self.assertEqual(result["network_requests"], 0)
+
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            with patch.object(readiness.geo, "rehearse_nomination",
+                              wraps=readiness.geo.rehearse_nomination) as nominate, \
+                    patch.object(readiness.archive, "rehearse_target",
+                                 wraps=readiness.archive.rehearse_target) as target:
+                check("synthetic_private_decision_packet_complete", census=expected)
+                nominate.assert_called_once_with(scope, rows, nomination)
+                self.assertEqual(target.call_count, 1)
+                self.assertEqual(target.call_args.args[2], [12])
+            check("synthetic_private_decision_packet_complete", candidates=rows[::-1], census=expected)
+            check("fixture_nomination_required", candidates=rows[:-1])
+            for lane, key, wrong in (
+                    ("boundary", "crs", "EPSG:4326"), ("boundary", "valid", False),
+                    ("boundary", "historical_equivalence_claimed", True),
+                    ("index", "cell", "fixture-cell-c"), ("index", "census_receipt_sha256", "wrong"),
+                    ("coverage", "covers", False), ("coverage", "predicate", "intersects"),
+                    ("coverage", "buffer_or_repair", True), ("coverage", "used_bbox_or_centroid", True),
+                    ("coverage", "index_geometry_sha256", pin("boundary-geometry")),
+                    ("catalog", "whole_objects", 2), ("catalog", "declared_bytes", 11),
+                    ("rights", "no_second_object", False), ("rights", "terms_sha256", ""),
+                    ("transport", "actual_runtime_started", True), ("transport", "tls_sha256", "wrong")):
+                check("fixture_independent_review_observations_rejected",
+                      obs=dict(observations, **{lane: dict(observations[lane], **{key: wrong})}))
+            check("fixture_independent_review_observations_rejected",
+                  obs=dict(observations, owner_approved=True))
+            check("fixture_independent_review_observations_rejected",
+                  obs={k: v for k, v in observations.items() if k != "rights"})
+            for key, wrong in (("target", "onedrive"), ("owner_decision", "approved"),
+                               ("extra_cost_minor", 1), ("second_object", True),
+                               ("stage_outside_sync", False), ("max_seconds", 11),
+                               ("transfer_budget_bytes", 25), ("max_seconds", True)):
+                check("fixture_private_limits_rejected", lim=dict(limits, **{key: wrong}))
+            for changes in ({"free_bytes": 40}, {"reserve_bytes": 0}, {"transfer_budget_bytes": 11},
+                            {"free_bytes": True}):
+                check("fixture_capacity_envelope_rejected", lim=dict(limits, **changes))
+            check("fixture_readiness_receipt_rejected", lim=dict(limits, free_bytes=42), rec=proof)
+            check("fixture_readiness_receipt_rejected", rec=dict(proof, download_authorized=True))
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"], ["--download"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=5)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_nomination_readiness_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
