@@ -54,3 +54,75 @@ test("four individually acceptable images can exceed aggregate budget",()=>{
   assert.equal(checkCandidateMetadata(entries).reason,"aggregate-budget");
   entries[0].evidence=undefined;assert.equal(checkCandidateMetadata(entries).reason,"image-metadata");
 });
+
+// Recompute every enclosing descriptor after changing raw bytes. These cases
+// exercise JSON interpretation, not the already-covered digest/length mismatch.
+function rawDoc(bytes,type){
+  bytes=Buffer.isBuffer(bytes)?bytes:Buffer.from(bytes);
+  return {bytes,descriptor:{mediaType:type,digest:digest(bytes),size:bytes.length}};
+}
+function rebind({root,child,config,direct=false}={}){
+  const f=fixture();
+  const c=rawDoc(config??f.configBytes,types.config);
+  const manifest=JSON.parse(f.platformBytes);
+  manifest.config=c.descriptor;
+  const m=rawDoc(child?child(JSON.stringify(manifest)):JSON.stringify(manifest),types.manifest);
+  const index=JSON.parse(f.rootBytes);
+  index.manifests[0]={...m.descriptor,platform:{os:"linux",architecture:"amd64"}};
+  const r=rawDoc(root?root(JSON.stringify(index)):JSON.stringify(index),types.index);
+  return {rootDescriptor:direct?m.descriptor:r.descriptor,rootBytes:direct?m.bytes:r.bytes,
+    platformBytes:direct?undefined:m.bytes,configBytes:c.bytes};
+}
+const prepend=(text,member)=>"{"+member+","+text.slice(1);
+test("raw duplicate root, child, config and direct-manifest names fail even with rebound digests",()=>{
+  const f=fixture();
+  const config=prepend(f.configBytes.toString(),"\"os\":\"windows\"");
+  for(const entry of [
+    rebind({root:s=>prepend(s,'"schemaVersion":1')}),
+    rebind({child:s=>prepend(s,'"schemaVersion":1')}),
+    rebind({config}),
+    rebind({direct:true,child:s=>prepend(s,'"schemaVersion":1')})
+  ]){
+    const r=checkImageMetadata(entry);
+    assert.equal(r.reason,"duplicate-key");
+    assert.equal(r.metadata,"HOLD");assert.equal(r.executionAuthorized,false);
+  }
+});
+test("escaped-equivalent and nested member names cannot bypass duplicate checking",()=>{
+  const f=fixture();
+  for(const child of [
+    s=>prepend(s,'"schema\\u0056ersion":2'), 
+    s=>prepend(s,'"annotations":{"label":1,"label":2}'),
+    s=>prepend(s,'"annotations":[{"__proto__":1,"__proto__":2}]')
+  ]) assert.equal(checkImageMetadata(rebind({child})).reason,"duplicate-key");
+  const config=prepend(f.configBytes.toString(),'"rootfs":{"type":"layers"}');
+  assert.equal(checkImageMetadata(rebind({config})).reason,"duplicate-key");
+});
+test("same names in distinct objects, escaped strings and JSON whitespace remain valid",()=>{
+  const annotations={arr:[{label:'\\" } ] : "{',nested:{label:"a"}},{label:"b"}],
+    text:'"schemaVersion": 1, "schemaVersion": 2'};
+  const r=checkImageMetadata(rebind({root:s=>"\n\t"+prepend(s,'"annotations":'+JSON.stringify(annotations))+"\r\n",
+    child:s=>s.replace('"schemaVersion":2','"schema\\u0056ersion" : 2')}));
+  assert.equal(r.metadata,"CONSISTENT");assert.equal(r.executionAuthorized,false);
+});
+test("malformed UTF-8, BOM and invalid JSON grammar remain HOLD with valid digests",()=>{
+  const f=fixture();
+  for(const config of [Buffer.concat([Buffer.from([0xef,0xbb,0xbf]),f.configBytes]),
+    Buffer.concat([Buffer.from([0xff]),f.configBytes]),Buffer.from(f.configBytes.toString()+" true"),
+    Buffer.from(f.configBytes.toString().replace('"linux"','"lin\\q"'))]){
+    assert.equal(checkImageMetadata(rebind({config})).reason,"json");
+  }
+});
+test("metadata nesting limit is exact and applies to objects and arrays",()=>{
+  for(const [left,right] of [["[","]"],['{"a":','}']]){
+    const nested=n=>left.repeat(n)+"0"+right.repeat(n);
+    const good=checkImageMetadata(rebind({root:s=>prepend(s,'"annotations":'+nested(63))}));
+    assert.equal(good.metadata,"CONSISTENT");
+    assert.equal(checkImageMetadata(rebind({root:s=>prepend(s,'"annotations":'+nested(64))})).reason,"json-depth");
+  }
+});
+test("candidate-level rejection of ambiguous raw metadata never authorizes or leaks member names",()=>{
+  const entries=candidate();
+  entries[0].evidence=rebind({child:s=>prepend(s,'"synthetic-secret-marker":1,"synthetic-secret-marker":2')});
+  assert.deepEqual(checkCandidateMetadata(entries),{metadata:"HOLD",reason:"image-metadata",release:"HOLD",executionAuthorized:false});
+});

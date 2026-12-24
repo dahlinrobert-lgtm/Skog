@@ -16,13 +16,48 @@ function descriptor(d,types,max=Number.MAX_SAFE_INTEGER){
       !Number.isSafeInteger(d.size)||d.size<=0||d.size>max||
       Object.hasOwn(d,"urls")||Object.hasOwn(d,"data")) fail("descriptor");
 }
+// Check raw member names before JSON.parse loses duplicates. JSON.parse remains the
+// grammar authority; the scanner only tracks strings, containers and member names.
+// The depth cap is a conservative local policy, not an OCI specification limit.
+function strictMetadataJson(raw){
+  const text=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(raw);
+  const stack=[];
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(ch==='"'){
+      const start=i;
+      for(i++;i<text.length;i++){
+        if(text[i]==="\\")i++;
+        else if(text[i]==='"')break;
+      }
+      if(i>=text.length)fail("json");
+      let next=i+1;
+      while(next<text.length && " \t\r\n".includes(text[next]))next++;
+      if(text[next]===":"){
+        const names=stack.at(-1);
+        if(!(names instanceof Set))fail("json");
+        const name=JSON.parse(text.slice(start,i+1));
+        if(names.has(name))fail("duplicate-key");
+        names.add(name);
+      }
+    }else if(ch==="{"||ch==="["){
+      if(stack.length>=64)fail("json-depth");
+      stack.push(ch==="{"?new Set():null);
+    }else if(ch==="}"||ch==="]"){
+      if(!stack.length||(ch==="}")!==(stack.at(-1) instanceof Set))fail("json");
+      stack.pop();
+    }
+  }
+  if(stack.length)fail("json");
+  return JSON.parse(text);
+}
 function read(raw,d,types){
   descriptor(d,types,metadataBudget.documentBytes);
   if(!Buffer.isBuffer(raw)||raw.length!==d.size) fail("size");
   if("sha256:"+createHash("sha256").update(raw).digest("hex")!==d.digest) fail("digest");
   let value;
-  try { value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(raw)); }
-  catch { fail("json"); }
+  try { value=strictMetadataJson(raw); }
+  catch(e) { fail(["duplicate-key","json-depth"].includes(e?.message)?e.message:"json"); }
   if(!value||typeof value!=="object"||Array.isArray(value)) fail("json");
   if(Object.hasOwn(value,"mediaType")&&value.mediaType!==d.mediaType) fail("media-type");
   return value;
@@ -57,7 +92,7 @@ export function checkImageMetadata(input){
     return {metadata:"CONSISTENT",platformDigest:selected.digest,compressedBytes,
       layerCount:manifest.layers.length,provenanceVerified:false,layerBytesVerified:false,release:"HOLD",executionAuthorized:false};
   }catch(e){
-    const fixed=["descriptor","size","digest","json","media-type","schema","index","platform","unexpected-platform","layers","rootfs","budget"];
+    const fixed=["descriptor","size","digest","json","duplicate-key","json-depth","media-type","schema","index","platform","unexpected-platform","layers","rootfs","budget"];
     return {metadata:"HOLD",reason:fixed.includes(e?.message)?e.message:"invalid-input",provenanceVerified:false,layerBytesVerified:false,release:"HOLD",executionAuthorized:false};
   }
 }
