@@ -75,3 +75,37 @@ bounded completion candidate, reusing historical affine/OSV only as historical e
 up to 78 new metadata GETs for 39 remaining packages and within original combined
 response budget. Do not execute it or treat historical zero hits as current security
 clearance. Reassess OSV freshness before security acceptance.
+
+## 2026-12-25 — integrated offline completion response rehearsal (HOLD)
+
+Work-ID CI-SNAPSHOT-REPRODUCIBILITY-001-METADATA-COMPLETION. #2249 merged.
+Separate inert module and synthetic tests; original collector, ledger and workflow
+unchanged. No real transport opener, live CLI, dispatch, wheel fetch or provider request.
+
+The exact old ZIP and inner receipt SHA-256, bounded single member, historical
+HOLD flags, first-package identity, 40-row OSV result cohort and reconstructed OSV
+query digest must match before replay. The actual retained artifact remains outside
+the repository; tests generate synthetic receipts and explicitly patch test pins.
+The offline replay subclass inherits the merged transport response checks and
+package validator but uses only an in-memory fixture opener; refuses POST, affine,
+out-of-scope URLs, duplicate access and more than 78 new requests. Historical and
+synthetic results are separately named. First error stops; all deny flags remain
+false and status remains HOLD, including a complete replay.
+
+Original 5 attempts and 68,526 recorded response bytes seed the budget. At most
+78 new attempts (83 combined, <=85); reserve 524,289 extra bytes for potentially
+uncredited fifth sidecar read (one OSV batch + two affine + two attrs requests)
+and one extra byte for a new overflow sentinel. Original 100 MiB cap is shared
+with this reserve. Completed response bytes are not network wire counters; the
+historical elapsed time and uncredited partial read amount are unknown. Actual
+wire counting, owner/ref/revision/attempt guards, bounded runtime and exact receipt
+custody must be reviewed separately before any live adapter/dispatch.
+
+Local 31/31 methods (18 existing + 13 new); compile PASS. Separately replayed
+the exact original retained receipt with 39 synthetic package responses: 78
+simulated GET attempts, zero real HTTP requests, 24,169 completed synthetic bytes,
+92,695 combined recorded bytes, 524,290 reserved, 616,985 budget-accounted bytes.
+No raw historical artifact or receipt payload added in this PR. No new OSV query;
+historical zero returned IDs are not current security clearance. No lock/install
+approval. Future live adapter/workflow and actual dispatch need separate review
+and owner authorization.
