@@ -364,3 +364,77 @@ oförändrad offline-regression (7.473 s), compile PASS.
 23 observerade öppna PR, nio äldre handover-only overlap,
 inga aktuella; REVIEW exit 2, unik append och no auto-merge.
 Ny kontroll före och efter PR-creation.
+
+
+## 2026-12-24 – PM-036-PCP-DIRECT-RETURN-004: bevara övriga arbetsområden
+
+[#2204](https://github.com/dahlinrobert-lgtm/Skog/pull/2204) verifierad
+mergad på `dc030a0d14e8540458a7d6f1b68d7f851041710b`; kund-UI PR CI success.
+Ägaren väljer uttryckligen att inte begränsa andra projekt genom
+en organisationsövergripande connector-ändring. Respektera beslutet:
+ingen ändring av befintlig konfiguration, ingen Restricted/Blocked
+på organisationsnivå, ingen revoke eller ny grant. Föregående förslag
+om gemensam läsallowlist verkställs inte. Ingen privat kontoskärmbild,
+kontospecifik verktygslista, connector-ID eller rå konfiguration
+publiceras här. Detta beslut ger inte Skogssikt mandat att skriva med
+bred connector. Skrivpilot HOLD.
+
+### Alternativ utan påverkan på andra arbetsområden
+
+- [Workspace-dokumentationen](https://docs.mistral.ai/admin/workspaces)
+  beskriver separation av roller, resurser, connector-inställningar
+  och budgeter per workspace. Ett Vibe-projekt är inte i sig en
+  separat administrativ workspace. Kontrollera faktiskt befintligt
+  workspace och dess feature-/connector-inställningar, inga nya
+  resurser eller kostnader genom dokumentationen.
+- [Workspace scoping](https://docs.mistral.ai/studio/connectors/required-changes/workspace-scoping)
+  beskriver att den aviserade utrullningen från 2027-01-06
+  avgränsar privata connectors och personliga anslutningar.
+  Organisationens GitHub App-installationer och
+  organisationsövergripande verktygsregler ändras enligt dokumentationen
+  inte av detta. Utgå inte från att en ny workspace eller
+  januariförändringen ensam ger path-/branch-/operation-spärr.
+- [Vibe Work / workspace](https://docs.mistral.ai/vibe/work/web/switch-organization-workspace)
+  beskriver att resurser som chattar, projekt och vissa credentials
+  är separerade. Ingen flytt, kopiering, ny workspace, inloggning
+  eller ny anslutning utan separat ägarbeslut.
+- [Vibe Work / safety and approvals](https://docs.mistral.ai/vibe/work/web/safety-and-approvals)
+  beskriver möjlighet att stänga en connector per workspace.
+  Utred först om det finns i den faktiska klienten och på ägarens
+  plan. Detta skulle kunna utesluta den breda native-vägen i en
+  framtida särskild returkontext, inte göra den begränsad i nuvarande
+  workspace. Prioritera återanvändning av befintlig PR-intake,
+  ingen ny granskningskö.
+- [Ny organisation](https://docs.mistral.ai/admin/set-up-organization/create-organization)
+  kan innebära betald plan; rekommenderas inte som första åtgärd.
+  Inga kostnader godkända.
+
+### Nästa beslut och stoppgrind
+
+1. Fortsatt fungerande read-only rådgivning med exakt ägarklarering
+   och ägarmedierad retur; ingen obevakad GitHub-skrivning.
+2. Inspektera om befintlig eller separat Skogssikt-workspace kan
+   ha egna connector-regler utan org-global förändring. Endast
+   read-only inställningsöversikt, ingen Create/Save/Connect.
+3. Om teknisk blockering av bred connector kan visas i den valda
+   returkontexten, bedöm därefter separat submit-only MCP-grind mot
+   befintlig isolerad gransknings-PR-intake enligt föregående
+   avsnitt. Exakt destination/path/operation/mandat/anti-replay
+   och minimal server-side credential behövs även då. Inget
+   arkitektur-, hosting-, autentiserings-, kostnads- eller
+   implementeringsbeslut är godkänt här. Om sådan avgränsning inte
+   går att upprätthålla, kvarstår manuell retur.
+4. Separat exakt pilotgodkännande först när faktisk teknisk scope,
+   modell/klient, identitet, budget, stopp och oberoende evidens
+   är bedömda. Ingen riskhöjning genom enbart prompt eller en
+   Always allow-toggle.
+
+Isolerad main och ruleset fortsatt oförändrade; fem öppna
+gransknings-PR observerade. Ingen ny providerkontakt eller
+modellkörning, ny behörighet, workflow, backlogg, källdata eller
+produktion. 27/27 befintliga kod-/test-/preflight-/fixtureblobbar
+matchade Skog main, 211/211 befintliga offline-regressionstester
+Python 3.12.16 Linux (7.556 s), compile PASS. Inga nya testfall.
+Publiceringspreflight: 23 observerade öppna PR, nio äldre endast
+handover-överlapp, inget aktuellt; REVIEW exit 2, unik append på
+färsk main, ingen auto-merge. Kontroll före och efter PR-creation.
