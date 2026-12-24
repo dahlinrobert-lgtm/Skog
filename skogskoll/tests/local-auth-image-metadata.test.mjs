@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import {checkImageMetadata,checkCandidateMetadata,metadataBudget,checkMetadataReceipts} from "./fixtures/local-auth-image-metadata.mjs";
+import {checkImageMetadata,checkCandidateMetadata,metadataBudget,checkMetadataReceipts,checkSyntheticRegistryRoutePlan} from "./fixtures/local-auth-image-metadata.mjs";
 const types={index:"application/vnd.oci.image.index.v1+json",manifest:"application/vnd.oci.image.manifest.v1+json",config:"application/vnd.oci.image.config.v1+json",layer:"application/vnd.oci.image.layer.v1.tar+gzip"};
 const digest=x=>"sha256:"+createHash("sha256").update(x).digest("hex");
 function doc(value,type){const bytes=Buffer.from(JSON.stringify(value));return {bytes,descriptor:{mediaType:type,digest:digest(bytes),size:bytes.length}};}
@@ -228,4 +228,99 @@ test("receipt rejection is fixed shape and does not leak arbitrary caller fields
   assert.deepEqual(checkMetadataReceipts(r),{receipts:"HOLD",reason:"receipt-order",release:"HOLD",executionAuthorized:false});
   assert.equal(JSON.stringify(checkMetadataReceipts(r)).includes("synthetic-secret-marker"),false);
   for(const input of [null,{},[],Array(8).fill(null)])assert.equal(checkMetadataReceipts(input).receipts,"HOLD");
+});
+
+// Synthetic .invalid URLs are data strings only. Independently build expected
+// route claims from the generated receipt fixture; no real endpoints or tokens.
+const syntheticRepositories={"api-gw":"envoyproxy/envoy",auth:"supabase/gotrue",
+  rest:"postgrest/postgrest",db:"supabase/postgres"};
+const syntheticTags={"api-gw":"v1.39.6",auth:"v2.199.0",rest:"v14.18",db:"17.6.1.136"};
+function routeFixture(direct=false){
+  const receipts=receiptFixture({direct});
+  const routes=receipts.map(r=>({
+    service:r.service,stage:r.stage,target:r.target,responseDigest:r.responseDigest,
+    url:"https://registry.fixture.invalid/v2/"+syntheticRepositories[r.service]+"/"+
+      (r.stage==="config"?"blobs":"manifests")+"/"+(r.stage==="root"?syntheticTags[r.service]:r.target),
+    method:"GET",redirected:false,credentialed:false
+  }));
+  const challenges=Object.entries(syntheticRepositories).map(([service,repo])=>({
+    service,scheme:"Bearer",realm:"https://token.fixture.invalid/token",
+    audience:"registry.fixture.invalid",scope:"repository:"+repo+":pull"
+  }));
+  return {receipts,routes,challenges};
+}
+const assess=x=>checkSyntheticRegistryRoutePlan(x.receipts,x.routes,x.challenges);
+test("synthetic registry origin plan binds direct and indexed raw receipts without authorizing transport",()=>{
+  for(const direct of [true,false]){
+    const x=routeFixture(direct);
+    assert.deepEqual(assess(x),{routePlan:"CONSISTENT",routes:direct?8:12,challengeIntents:4,
+      originVerified:false,transportVerified:false,provenanceVerified:false,
+      tokenExchangeAuthorized:false,release:"HOLD",executionAuthorized:false});
+    x.challenges=[];assert.equal(assess(x).challengeIntents,0);
+  }
+});
+test("synthetic route origin rejects cross-origin and noncanonical URL variations",()=>{
+  const base="https://registry.fixture.invalid/v2/envoyproxy/envoy/manifests/v1.39.6";
+  for(const url of [
+    base.replace("https:","http:"),base.replace("registry.fixture.invalid","registry.fixture.invalid.evil.invalid"),
+    base.replace("registry.fixture.invalid","registry.fixture.invalid@evil.invalid"),
+    base.replace("registry.fixture.invalid","user@registry.fixture.invalid"),
+    base.replace("registry.fixture.invalid","registry.fixture.invalid:443"),
+    base.replace("registry.fixture.invalid","REGISTRY.fixture.invalid"),
+    base.replace("/v2/","/v2/../v2/"),base.replace("envoyproxy","%65nvoyproxy"),
+    base+"?scope=other",base+"#fragment",base.replace("v1.39.6","latest"),
+    base.replace("envoyproxy/envoy","supabase/gotrue")
+  ]){
+    const x=routeFixture();x.routes[0].url=url;
+    assert.equal(assess(x).reason,"route-origin");
+  }
+});
+test("synthetic route plan cannot detach response digest or permit layer route and reorder",()=>{
+  for(const mutate of [
+    x=>{x.routes[0].responseDigest=digest("wrong");},
+    x=>{x.routes[1].target=digest("wrong");},
+    x=>{[x.routes[0],x.routes[1]]=[x.routes[1],x.routes[0]];},
+    x=>{x.routes[0].service="rest";},
+  ]){
+    const x=routeFixture();mutate(x);assert.equal(assess(x).reason,"route-binding");
+  }
+  const x=routeFixture();x.routes[2].url=x.routes[2].url.replace(x.routes[2].target,digest("layer"));
+  assert.equal(assess(x).reason,"route-origin");
+  const y=routeFixture();y.routes[2].url=y.routes[2].url.replace("/blobs/","/manifests/");
+  assert.equal(assess(y).reason,"route-origin");
+});
+test("synthetic route requires full valid receipts, exact shape and no credential or redirect",()=>{
+  for(const patch of [{credentialed:true},{redirected:true},{method:"POST"}]){
+    const x=routeFixture();Object.assign(x.routes[0],patch);assert.equal(assess(x).reason,"route-transport");
+  }
+  const x=routeFixture();x.routes.pop();assert.equal(assess(x).reason,"route-count");
+  const y=routeFixture();y.receipts[0].credentialed=true;assert.equal(assess(y).reason,"route-receipt");
+  const z=routeFixture();z.routes[0].authorization="synthetic-secret";assert.equal(assess(z).reason,"route-shape");
+  const k=routeFixture();let invoked=false;Object.defineProperty(k.routes[0],"url",{get(){invoked=true;return "";}});
+  assert.equal(assess(k).reason,"route-shape");assert.equal(invoked,false);
+});
+test("synthetic challenge intent restricts realm audience scheme and exact repository pull-only scope",()=>{
+  for(const patch of [
+    {scheme:"Basic"},{realm:"http://token.fixture.invalid/token"},
+    {realm:"https://token.fixture.invalid.evil.invalid/token"},
+    {realm:"https://token.fixture.invalid/token?service=other"},
+    {realm:"https://attacker@token.fixture.invalid/token"},
+    {audience:"other"},{scope:"repository:envoyproxy/envoy:pull,push"},
+    {scope:"repository:envoyproxy/envoy:*"},{scope:"repository:supabase/gotrue:pull"},
+    {scope:"repository:envoyproxy/envoy:pull repository:supabase/gotrue:pull"}
+  ]){
+    const x=routeFixture();Object.assign(x.challenges[0],patch);assert.equal(assess(x).reason,"challenge-scope");
+  }
+});
+test("synthetic challenge plan refuses duplicate service unknown service and extra token fields",()=>{
+  const x=routeFixture();x.challenges[1]=x.challenges[0];assert.equal(assess(x).reason,"challenge-service");
+  const y=routeFixture();y.challenges[0].service="unknown";assert.equal(assess(y).reason,"challenge-service");
+  const z=routeFixture();z.challenges[0].token="synthetic-secret";assert.equal(assess(z).reason,"challenge-shape");
+  const w=routeFixture();w.challenges.push(w.challenges[0]);assert.equal(assess(w).reason,"route-count");
+});
+test("synthetic route failure returns fixed sanitized shape and cannot convey an origin proof",()=>{
+  const x=routeFixture();x.routes[0].url="https://synthetic-secret.invalid/";
+  assert.deepEqual(assess(x),{routePlan:"HOLD",reason:"route-origin",release:"HOLD",executionAuthorized:false});
+  assert.equal(JSON.stringify(assess(x)).includes("synthetic-secret"),false);
+  assert.equal(checkSyntheticRegistryRoutePlan(null,null,null).routePlan,"HOLD");
 });
