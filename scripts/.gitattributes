@@ -59,3 +59,4 @@ sentinel_reference_laser_nomination_readiness_contract.py text eol=lf
 sentinel_reference_laser_boundary_header_contract.py text eol=lf
 sentinel_reference_laser_boundary_private_review.py text eol=lf
 sentinel_reference_laser_boundary_transfer_rehearsal.py text eol=lf
+sentinel_reference_laser_archive_restore_contract.py text eol=lf
