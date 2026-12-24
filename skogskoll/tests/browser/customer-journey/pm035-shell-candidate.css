@@ -1,0 +1,81 @@
+:root {
+  --skog-forest: #102f22;
+  --skog-green: #204b36;
+  --skog-ink: #20352a;
+  --skog-muted: #52675a;
+  --skog-paper: #f6f7f2;
+  --skog-surface: #ffffff;
+  --skog-line: #d8e1d7;
+  --skog-control: #748779;
+  --skog-selected: #e1ebdf;
+  --skog-focus: #91601b;
+  --skog-reserve: #e2e8de;
+  --skog-reserve-ink: #304e3d;
+  --skog-notice-bg: #e1ebdf;
+  --skog-notice-ink: #204b36;
+  --skog-uncertain-bg: #f5e8cc;
+  --skog-uncertain-ink: #644517;
+  --skog-accent: #d7ad67;
+  --skog-map-done-ink: #743343;
+  --skog-map-done-bg: #f5e3e7;
+  --skog-map-watch: #24596b;
+  --skog-map-watch-bg: #e1edf0;
+  --skog-map-boundary: #52675a;
+  --skog-space: 4px;
+  --skog-radius-control: 8px;
+  --skog-radius-card: 16px;
+  --skog-target: 44px;
+  --skog-font: "Source Sans 3", system-ui, sans-serif;
+  --skog-weight-body: 400;
+  --skog-weight-heading: 500;
+  --skog-size-body: 1rem;
+  --skog-size-small: .875rem;
+  --skog-size-heading: clamp(1.65rem, 4vw, 2.25rem);
+  --skog-size-subheading: 1.25rem;
+  --skog-leading-body: 1.5;
+  --skog-leading-heading: 1.2;
+  --skog-content-width: 64rem;
+}
+/* Separate synthetic journey only. No imports, font files, external assets or production selectors. */
+:root{color-scheme:light;font-family:var(--skog-font);background:var(--skog-paper);color:var(--skog-ink);scroll-padding-block:1rem 10rem}
+body{margin:0;font:var(--skog-weight-body) var(--skog-size-body)/var(--skog-leading-body) var(--skog-font)}
+[hidden]{display:none!important}
+header{background:var(--skog-surface);color:var(--skog-ink);border-bottom:1px solid var(--skog-line);padding:12px max(16px,calc((100% - var(--skog-content-width))/2))}
+.pm035-brand{display:flex;gap:12px;align-items:center}
+.pm035-brand svg{width:44px;height:44px;flex:none;display:block}
+header h1{font-size:1.375rem;font-weight:var(--skog-weight-heading);margin:0}
+header p{font-size:var(--skog-size-small);color:var(--skog-muted);margin:8px 0 0}
+main{max-width:var(--skog-content-width);padding:16px;margin:auto}
+section{background:var(--skog-surface);border:1px solid var(--skog-line);border-radius:var(--skog-radius-card);padding:16px;margin-bottom:12px;min-width:0}
+#workspace{padding:0;border:0;background:transparent;min-width:0}
+h2,h3,strong{font-weight:var(--skog-weight-heading);line-height:var(--skog-leading-heading)}
+h2{font-size:var(--skog-size-subheading);margin:0 0 12px}
+h3{font-size:1rem}
+button,input,select{font:inherit;min-height:var(--skog-target);min-width:0;max-width:100%;border:1px solid var(--skog-control);border-radius:var(--skog-radius-control);padding:8px 12px;overflow-wrap:anywhere}
+button{color:var(--skog-green);background:var(--skog-surface);font-weight:var(--skog-weight-heading)}
+button[aria-current="page"]{color:var(--skog-forest);background:var(--skog-selected);box-shadow:inset 0 -3px var(--skog-forest);font-weight:600}
+button[aria-pressed="true"]{border:2px solid var(--skog-forest);background:var(--skog-selected);color:var(--skog-forest)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--skog-focus);outline-offset:3px}
+#add,#property-confirm,#login-a,#login-b{background:var(--skog-green);color:var(--skog-surface)}
+#status{background:var(--skog-notice-bg);color:var(--skog-notice-ink);border-radius:var(--skog-radius-control)}
+#status[data-status="unavailable"],#status[data-status="denied"]{background:var(--skog-uncertain-bg);color:var(--skog-uncertain-ink)}
+#map-grid{background:var(--skog-reserve);border:1px dashed var(--skog-control);border-radius:var(--skog-radius-control)}
+#property-preview{background:var(--skog-notice-bg);color:var(--skog-notice-ink)}
+#detail,.property-search,.result-grid>div,#inbox-list li{border-color:var(--skog-line);border-radius:var(--skog-radius-card)}
+.pm035-primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px;position:sticky;bottom:0;z-index:5;background:var(--skog-surface);border:1px solid var(--skog-line);border-radius:var(--skog-radius-card);margin:12px 0 0;align-items:stretch}
+.pm035-primary button{width:100%;font-size:var(--skog-size-small);padding:8px 4px;line-height:1.25}
+.pm035-primary button:focus-visible{outline-offset:-3px}
+.pm035-secondary{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.pm035-photo-reserve{display:none;background:var(--skog-reserve);color:var(--skog-reserve-ink);border-radius:var(--skog-radius-card);min-height:8rem;aspect-ratio:2 / 1;place-items:center;padding:16px;text-align:center;margin:0 0 16px}
+#workspace:has(.pm035-primary [data-view="overview"][aria-current="page"]) .pm035-photo-reserve{display:grid}
+.account{padding:8px 0;min-width:0}
+#revoke{font-size:var(--skog-size-small)}
+@media(min-width:64rem){
+ #workspace:not([hidden]){display:grid;grid-template-columns:minmax(12rem,15rem) minmax(0,1fr);grid-template-areas:"account account" "primary content" "secondary content" "tools content";gap:12px;align-items:start}
+ .account{grid-area:account;margin:0}
+ .pm035-primary{grid-area:primary;position:static;grid-template-columns:1fr;margin:0}
+ .pm035-primary button{text-align:left;padding:10px 12px}
+ .pm035-secondary{grid-area:secondary;margin:0}
+ #watch,#results,#inbox-panel{grid-area:content;margin:0}
+ #revoke{grid-area:tools}
+}
