@@ -4547,6 +4547,79 @@ class DocumentaryGateTests(unittest.TestCase):
         self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
                          (2,b'{"decision":"HOLD","reason":"supervised_reader_required"}',b""))
 
+        self.exercise_laser_boundary_transfer_rehearsal()
+
+    def exercise_laser_boundary_transfer_rehearsal(self):
+        import os
+        import shutil
+        from scripts import sentinel_reference_laser_boundary_transfer_rehearsal as transfer
+        script = pathlib.Path(transfer.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "f8583e8ac8f74de64628dd323cb7628088120eaff64d61563285b69ff4746769")
+        def check(r):
+            self.assertEqual(r["decision"], "HOLD")
+            for key in ("actual_transport_verified","actual_cleanup_verified",
+                        "actual_hard_deadline_verified","actual_source_read",
+                        "owner_approval_consumed","actual_cell_selected"):
+                self.assertFalse(r[key],key)
+            self.assertEqual((r["network_requests"],r["raster_requests"]),(0,0))
+        for args in (("bad",10),("complete",True),("complete",float("nan")),("complete",300)):
+            r=transfer.rehearse_boundary_transfer(*args)
+            check(r)
+            self.assertFalse(r["worker_started"])
+        result = subprocess.run([sys.executable,"-I","-S","-B",str(script),"--owner-approved"],
+                                capture_output=True,timeout=5)
+        self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                         (2,b'{"decision":"HOLD","reason":"inert_boundary_transfer_rehearsal"}',b""))
+        if os.name!="posix" or not shutil.rmtree.avoids_symlink_attacks:
+            r=transfer.rehearse_boundary_transfer()
+            check(r)
+            self.assertEqual(r["reason"],"fixture_platform_unsupported")
+            return
+        r=transfer.rehearse_boundary_transfer()
+        check(r)
+        self.assertTrue(r["synthetic_accepted"])
+        self.assertEqual(r["synthetic_attempts"],[1,1])
+        for key in ("worker_exit_confirmed","worker_handle_released",
+                    "stage_cleanup_observed","completed_within_budget"):
+            self.assertTrue(r[key],key)
+        for scenario in ("short","overflow","drift","crash","extra_artifact","symlink","receipt_missing"):
+            with self.subTest(scenario=scenario):
+                r=transfer.rehearse_boundary_transfer(scenario)
+                check(r)
+                self.assertFalse(r["synthetic_accepted"])
+                self.assertEqual(r["synthetic_attempts"],[1,1])
+                self.assertTrue(r["worker_exit_confirmed"])
+                self.assertTrue(r["stage_cleanup_observed"])
+        for scenario,marker,attempts in (("first_stall",1,[1,0]),("second_stall",2,[1,1]),
+                                         ("after_receipt_stall",3,[1,1])):
+            with self.subTest(scenario=scenario):
+                r=transfer.rehearse_boundary_transfer(scenario,3.5)
+                check(r)
+                self.assertFalse(r["synthetic_accepted"])
+                self.assertTrue(r["timed_out"])
+                self.assertEqual(r["stall_marker"],marker)
+                self.assertEqual(r["synthetic_attempts"],attempts)
+                self.assertTrue(r["worker_exit_confirmed"])
+                self.assertTrue(r["worker_handle_released"])
+                self.assertTrue(r["stage_cleanup_observed"])
+        # Deliberately deny cleanup, then remove only our invented fixture.
+        paths=[]
+        def fail(root):
+            paths.append(root)
+            raise OSError("fixture_cleanup_denied")
+        try:
+            with patch.object(transfer.shutil,"rmtree",side_effect=fail):
+                r=transfer.rehearse_boundary_transfer()
+            check(r)
+            self.assertEqual(r["reason"],"fixture_cleanup_unverified")
+            self.assertFalse(r["stage_cleanup_observed"])
+            self.assertFalse(r["synthetic_accepted"])
+            self.assertEqual(len(paths),1)
+        finally:
+            for root in paths:
+                shutil.rmtree(root)
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
