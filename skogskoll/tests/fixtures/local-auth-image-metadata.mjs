@@ -192,3 +192,61 @@ export function checkMetadataReceipts(receipts){
     return hold(fixed.includes(e?.message)?e.message:"receipt-metadata");
   }
 }
+
+// Documentary-only origin/challenge rehearsal. These reserved .invalid origins
+// are deliberately fictional, not registry endpoints. No HTTP, DNS, token
+// acquisition, raw header parsing, credential forwarding or real origin proof.
+const syntheticRegistryOrigin="https://registry.fixture.invalid";
+const syntheticTokenRealm="https://token.fixture.invalid/token";
+const routeFields=["service","stage","target","responseDigest","url","method","redirected","credentialed"];
+const challengeFields=["service","scheme","realm","audience","scope"];
+function plainFields(value,fields){
+  return value!==null&&typeof value==="object"&&Object.getPrototypeOf(value)===Object.prototype&&
+    Reflect.ownKeys(value).length===fields.length&&fields.every(k=>{
+      const d=Object.getOwnPropertyDescriptor(value,k);
+      return d?.enumerable===true&&Object.hasOwn(d,"value");
+    });
+}
+export function checkSyntheticRegistryRoutePlan(receipts,routes,challenges){
+  const hold=reason=>({routePlan:"HOLD",reason,release:"HOLD",executionAuthorized:false});
+  try{
+    // Do not accept origin claims detached from the already validated raw-byte chain.
+    if(checkMetadataReceipts(receipts).receipts!=="CONSISTENT")fail("route-receipt");
+    if(!Array.isArray(routes)||routes.length!==receipts.length||
+       !Array.isArray(challenges)||challenges.length>4)fail("route-count");
+    for(let i=0;i<receipts.length;i++){
+      const r=receipts[i],route=routes[i];
+      if(!plainFields(route,routeFields))fail("route-shape");
+      if(route.service!==r.service||route.stage!==r.stage||route.target!==r.target||
+         route.responseDigest!==r.responseDigest)fail("route-binding");
+      const reference=expectedReferences[r.service],split=reference.lastIndexOf(":");
+      const repository=reference.slice(0,split),tag=reference.slice(split+1);
+      const path=r.stage==="config"?"blobs":"manifests";
+      const selector=r.stage==="root"?tag:r.target;
+      // Exact raw URL equality, not URL normalization or hostname suffix matching.
+      // The digest and stage came from the validated receipt chain (config only,
+      // never a layer digest). No arbitrary URL is passed to a network client.
+      if(route.url!==syntheticRegistryOrigin+"/v2/"+repository+"/"+path+"/"+selector)fail("route-origin");
+      if(route.method!=="GET"||route.redirected!==false||route.credentialed!==false)fail("route-transport");
+    }
+    const seen=new Set();
+    for(const c of challenges){
+      if(!plainFields(c,challengeFields))fail("challenge-shape");
+      if(typeof c.service!=="string"||!Object.hasOwn(expectedReferences,c.service)||
+         seen.has(c.service))fail("challenge-service");
+      seen.add(c.service);
+      const reference=expectedReferences[c.service],repository=reference.slice(0,reference.lastIndexOf(":"));
+      if(c.scheme!=="Bearer"||c.realm!==syntheticTokenRealm||
+         c.audience!=="registry.fixture.invalid"||c.scope!=="repository:"+repository+":pull")fail("challenge-scope");
+    }
+    // A structured challenge intent does NOT support a credentialed receipt, a
+    // real token exchange or a verified origin. Those require separate design.
+    return {routePlan:"CONSISTENT",routes:routes.length,challengeIntents:seen.size,
+      originVerified:false,transportVerified:false,provenanceVerified:false,
+      tokenExchangeAuthorized:false,release:"HOLD",executionAuthorized:false};
+  }catch(e){
+    const fixed=["route-receipt","route-count","route-shape","route-binding","route-origin","route-transport",
+      "challenge-shape","challenge-service","challenge-scope"];
+    return hold(fixed.includes(e?.message)?e.message:"route-invalid");
+  }
+}
