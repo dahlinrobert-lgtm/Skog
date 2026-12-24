@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LPv57d6utpJnqhTSrxuE8DsY38A1SUtQ3iEX7zGiwZY='; style-src 'sha256-n3eP5c4qfEuS4VotUAR0J4c9xK7Z7zOWF4TU1BjAgx0='; img-src blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Skogssikt – privat bildgranskning</title><style> 
+:root{--forest:#102f22;--green:#204b36;--ink:#20352a;--muted:#52675a;--line:#d8e1d7;--paper:#f6f7f2;--focus:#91601b;font:400 16px/1.5 "Source Sans 3",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:auto;padding:20px 16px 48px}h1,h2,h3{line-height:1.2;font-weight:500}h1{font-size:clamp(1.7rem,5vw,2.4rem);margin:0 0 8px}h2{font-size:1.2rem;margin:20px 0 8px}p{margin:0 0 12px}.muted{color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+fieldset{min-width:0;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:white}legend{font-weight:500}label{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 9px}input,button{font:inherit}input[type=file]{max-width:100%;display:block;padding:8px 0;min-height:44px}button{background:white;border:1px solid #748779;border-radius:8px;color:var(--ink);min-height:44px;padding:8px 12px}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}input[type=radio]{accent-color:var(--green)}#status{padding:10px 12px;border-left:4px solid var(--green);background:#e1ebdf;overflow-wrap:anywhere}
+#preview{width:min(100%,390px);margin:20px auto;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}#preview[data-profile=narrow]{width:min(100%,320px);--banner:572/252}#preview[data-profile=mobile]{width:min(100%,390px);--banner:712/252}#preview[data-profile=desktop]{width:min(100%,760px);--banner:1452/500}
+.app-header{display:flex;align-items:center;gap:9px;padding:12px;border-bottom:1px solid var(--line);font-size:1.15rem;font-weight:500}.app-header svg{width:44px;height:44px;flex:none}.app-body{padding:16px 15px 12px}.app-body h2{font-size:1.65rem;letter-spacing:-.02em;margin:0 0 8px}.app-body>p{color:var(--muted)}figure{margin:16px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}.stage{position:relative;display:grid;place-items:center;aspect-ratio:var(--banner);background:#e2e8de;color:#304e3d;overflow:hidden}.stage>img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center}.stage>span{text-align:center;padding:12px}.stage[data-ratio=wide]{aspect-ratio:2/1}.stage[data-ratio=full]{aspect-ratio:3/2}.stage[data-focus=top]>img{object-position:center top}.stage[data-focus=bottom]>img{object-position:center bottom}.stage[data-ratio=full]>img{object-fit:contain;object-position:center}
+figcaption{padding:10px 12px;font-size:.875rem;color:var(--muted);overflow-wrap:anywhere}.flow{border:1px solid var(--line);border-radius:12px;overflow:hidden}.flow article{padding:10px 12px}.flow article+article{border-top:1px solid var(--line)}.flow small{display:block;color:var(--muted)}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding:6px;gap:2px}.tabs span{font-size:.78rem;text-align:center;padding:9px 2px;overflow-wrap:anywhere}.tabs span:first-child{background:#e1ebdf;border-radius:8px}.app-footer{margin:8px 12px;font-size:.75rem;color:var(--muted)}[hidden]{display:none!important}
+</style></head>
+<body><main>
+<h1>Privat bildgranskning</h1><p>Jämför bildytan och hur mycket av flödet som ryms. Ingen produktionsvy.</p>
+<fieldset><legend>Exakt originalfil (valfritt)</legend><label for="original">Bottnaryds urskog 08.jpg</label><input id="original" type="file" accept=".jpg,image/jpeg" aria-describedby="file-help"><p id="file-help" class="muted">Välj endast den godkända originalfilen på din privata enhet. Den lokala bytekontrollen är inte en licens- eller publiceringsattest. Inga bilder laddas upp.</p><button id="reset" type="button">Ta bort förhandsbild</button></fieldset>
+<p id="status" role="status" aria-live="polite">Ingen originalbild laddad. Endast privat förhandsgranskning.</p>
+<fieldset><legend>Provbredd</legend><label><input type="radio" name="profile" value="narrow">Smal mobil</label><label><input type="radio" name="profile" value="mobile" checked>Mobil</label><label><input type="radio" name="profile" value="desktop">Dator</label></fieldset>
+<fieldset><legend>Bildproportion</legend><label><input type="radio" name="ratio" value="banner" checked>Tidigare banner</label><label><input type="radio" name="ratio" value="wide">2:1</label><label><input type="radio" name="ratio" value="full">3:2</label></fieldset>
+<fieldset><legend>Vertikal fokuspunkt (beskärning)</legend><label><input type="radio" name="focus" value="top">Upptill</label><label><input type="radio" name="focus" value="center" checked>Centrerad</label><label><input type="radio" name="focus" value="bottom">Nedtill</label></fieldset>
+<p class="muted">Bredderna är tidigare preliminära bildmått, inte riktiga viewportmätningar. Förhandsvisningen krymper vid smal skärm. Exakt Source Sans 3 är inte medföljande; systemfont kan användas.</p>
+<section id="preview" data-profile="mobile" aria-label="Isolerad startvy">
+<div class="app-header"><svg xmlns="http://www.w3.org/2000/svg" width="216" height="216" viewBox="0 0 216 216" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  
+  <rect width="216" height="216" rx="54" fill="#102c20"/>
+  <g>
+    <rect x="99.25" y="30.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="99.25" y="49.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="79.75" y="69.25" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="69.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="118.75" y="69.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="79.75" y="88.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="88.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="118.75" y="88.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="60.25" y="108.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="79.75" y="108.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="108.25" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="118.75" y="108.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="138.25" y="108.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="40.75" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="60.25" y="127.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="79.75" y="127.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="118.75" y="127.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="138.25" y="127.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="157.75" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="147.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="166.75" width="17.5" height="17.5" fill="#91c64e"/>
+  </g>
+</svg><span>Skogssikt</span></div>
+<div class="app-body"><h2>Se skogen med nya ögon.</h2><p>Följ förändringar i skogen och upptäck vad som händer nära dina områden.</p>
+<figure><div id="stage" class="stage" data-ratio="banner" data-focus="center"><span id="placeholder">Naturfoto kommer här</span><img id="photo" alt="Privat förhandsvisning av naturfotot" hidden></div><figcaption id="credit">Ingen originalbild laddad. Fotografkreditering visas efter bytekontroll.</figcaption></figure>
+<h3>Aktuellt i skogen</h3><div class="flow"><article><strong>Ny avverkningsanmälan</strong><small>Fiktiv händelse · exempelområde A</small></article><article><strong>Möjlig förändring i bestånd</strong><small>Fiktiv satellitobservation · exempelområde B</small></article></div></div>
+<div class="tabs" aria-label="Navigationsprov, ej aktivt"><span>Start</span><span>Flöde</span><span>Min bevakning</span><span>Sök / Utforska</span></div><p class="app-footer">Fiktiv startvy · inga aktiva navigationslänkar</p>
+</section>
+</main><script>
+'use strict';
+(() => {
+  const EXPECTED=Object.freeze({name:'Bottnaryds urskog 08.jpg',size:5990130,sha1:'c545bf813077b7b6e704293be93ecc1007a08533',width:6192,height:4128});
+  const byId=id=>document.getElementById(id);
+  const input=byId('original'),image=byId('photo'),placeholder=byId('placeholder'),credit=byId('credit'),status=byId('status'),stage=byId('stage'),preview=byId('preview');
+  let generation=0,activeUrl=null,pendingUrl=null;
+  const revoke=url=>{if(url)URL.revokeObjectURL(url);};
+  function clear(message='Ingen originalbild laddad. Endast privat förhandsgranskning.'){
+    generation++; image.hidden=true;image.removeAttribute('src');placeholder.hidden=false;
+    revoke(activeUrl);revoke(pendingUrl);activeUrl=null;pendingUrl=null;
+    credit.textContent='Ingen originalbild laddad. Fotografkreditering visas efter bytekontroll.';
+    status.textContent=message;
+  }
+  async function selected(){
+    clear(); const token=generation;
+    let url=null;
+    try{
+      const files=input.files;
+      if(!files || files.length!==1)throw new Error('one-file');
+      const file=files[0];
+      if(file.name!==EXPECTED.name || file.size!==EXPECTED.size || (file.type!=='' && file.type!=='image/jpeg'))throw new Error('file-contract');
+      if(!globalThis.crypto?.subtle || typeof Image!=='function')throw new Error('runtime');
+      status.textContent='Kontrollerar lokala bildbytes …';
+      const buffer=await file.arrayBuffer();
+      if(token!==generation)return;
+      if(buffer.byteLength!==EXPECTED.size)throw new Error('length');
+      const u8=new Uint8Array(buffer);
+      if(u8[0]!==255 || u8[1]!==216 || u8[2]!==255)throw new Error('signature');
+      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',buffer)),b=>b.toString(16).padStart(2,'0')).join('');
+      if(token!==generation)return;
+      if(hash!==EXPECTED.sha1)throw new Error('checksum');
+      // Bind the preview to the exact checked buffer, not a second read of File.
+      url=URL.createObjectURL(new Blob([buffer],{type:'image/jpeg'}));pendingUrl=url;
+      const probe=new Image();probe.src=url;await probe.decode();
+      if(token!==generation)return;
+      if(probe.naturalWidth!==EXPECTED.width || probe.naturalHeight!==EXPECTED.height)throw new Error('dimensions');
+      activeUrl=url;pendingUrl=null;image.src=url;image.hidden=false;placeholder.hidden=true;
+      credit.textContent='Bottnaryds urskog, oktober 2024 · Foto: Nasko · CC BY 4.0 (källuppgift).';
+      status.textContent='Källuppgiven bytepin och bildmått matchar. Privat prov; rättighets- och visuell acceptans återstår. Publicering spärrad.';
+    }catch(error){
+      if(token===generation){input.value='';clear('Bilden kunde inte verifieras. Ingen bild visas. Kontrollera exakt original och kompatibel lokal miljö.');}
+    }finally{
+      if(url && url!==activeUrl && url===pendingUrl){revoke(url);pendingUrl=null;}
+      if(token===generation)input.value='';
+    }
+  }
+  function selection(name,allowed,element,key){
+    for(const radio of document.querySelectorAll('input[name="'+name+'"]')){
+      radio.addEventListener('change',()=>{if(radio.checked && allowed.includes(radio.value))element.dataset[key]=radio.value;});
+    }
+  }
+  input.addEventListener('change',selected);
+  byId('reset').addEventListener('click',()=>{input.value='';clear();});
+  selection('profile',['narrow','mobile','desktop'],preview,'profile');
+  selection('ratio',['banner','wide','full'],stage,'ratio');
+  selection('focus',['top','center','bottom'],stage,'focus');
+  window.addEventListener('pagehide',()=>{input.value='';clear();});
+})();
+</script></body></html>
