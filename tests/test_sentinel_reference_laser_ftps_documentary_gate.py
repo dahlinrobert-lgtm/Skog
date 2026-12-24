@@ -3506,6 +3506,107 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
                              (2,b'{"decision":"HOLD","reason":"inert_calibration_holdout_contract"}',b""))
 
+        self.exercise_laser_holdout_metric_contract(rows, labels, policy, bind, digest)
+
+    def exercise_laser_holdout_metric_contract(self, rows, labels, policy, bind, digest):
+        from scripts import sentinel_reference_laser_holdout_metric_contract as bridge
+        script = pathlib.Path(bridge.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "95af3f280a9e96a54c395582c4d338b63e8dcf4003edadffe8e5eae385560900")
+        rr,lr,cr,hr = bind(rows,labels)
+        outcomes = [
+            {"group":"fixture_g03","decision":"fixture_clearcut_candidate"},
+            {"group":"fixture_g04","decision":"fixture_thinning_candidate"},
+            {"group":"fixture_g05","decision":"fixture_clearcut_candidate"},
+            {"group":"fixture_g06","decision":"fixture_indeterminate"},
+            {"group":"fixture_g07","decision":"fixture_missing_prediction"},
+            {"group":"fixture_g08","decision":"fixture_thinning_candidate"},
+            {"group":"fixture_g09","decision":"fixture_unsupported_reference"},
+        ]
+        def pin(roster,refs,holdout,results):
+            by_group = {x["group"]:x for x in refs}
+            projection = [{"group":r["group"],"family":r["family"],
+                           "split":"test" if r["split"]=="holdout" else "validation",
+                           "reference_class":by_group[r["group"]]["reference_class"],
+                           "support":by_group[r["group"]]["support"]} for r in roster]
+            mp = {"synthetic_only":True,"target":"fixture_explicit_two_class",
+                  "roster_sha256":digest(projection)}
+            rp = {"synthetic_only":True,"roster_receipt_sha256":digest(mp),"results_sha256":digest(results)}
+            return {"synthetic_only":True,"holdout_receipt_sha256":digest(holdout),
+                    "metric_result_receipt_sha256":digest(rp)}
+        expected_pin = pin(rows,labels,hr,outcomes)
+        def run(results=outcomes, receipt=expected_pin, roster=rows, refs=labels, pins=None):
+            rp,lp,cp,hp = (rr,lr,cr,hr) if pins is None else pins
+            report = bridge.rehearse_holdout_metrics(roster,rp,refs,lp,policy,cp,hp,results,receipt)
+            self.assertEqual(report["decision"],"HOLD")
+            self.assertEqual(report["network_requests"],0)
+            for k,v in report.items():
+                if k.startswith("actual_") or k.endswith("_authorized"):
+                    self.assertIs(v,False)
+            return report
+        def reject(reason, **kwargs):
+            report = run(**kwargs)
+            self.assertEqual(report["reason"],reason)
+            self.assertIs(report["synthetic_holdout_metric_consistent"],False)
+            self.assertIsNone(report["synthetic_holdout_metric_census"])
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket","socket.create_connection","socket.getaddrinfo",
+                                     "ssl.SSLContext","ssl.create_default_context","builtins.open",
+                                     "pathlib.Path.open","subprocess.Popen")]
+            report = run()
+            self.assertEqual(report["reason"],"synthetic_holdout_metric_complete")
+            self.assertIs(report["synthetic_holdout_metric_consistent"],True)
+            census = report["synthetic_holdout_metric_census"]
+            for key in ("holdout_receipt_sha256","metric_result_receipt_sha256"):
+                self.assertEqual(census[key],expected_pin[key])
+            m = census["holdout_metrics"]
+            self.assertEqual((m["roster_groups"],m["non_test_groups"],m["test_groups"],m["supported_test_groups"]),
+                             (10,3,7,6))
+            self.assertEqual(m["unsupported_reference_by_class"]["fixture_indeterminate"],1)
+            self.assertEqual(m["supported_stratum_groups"],{"known":3,"challenge":3,"uncertain":0})
+            self.assertEqual(m["supported_outcome_totals"],{"fixture_clearcut_candidate":2,
+                "fixture_thinning_candidate":2,"fixture_indeterminate":1,"fixture_missing_prediction":1})
+            self.assertEqual(m["all_test_candidate_coverage"],{"numerator":4,"denominator":7})
+            self.assertEqual(m["class_metrics"]["fixture_clearcut"]["counts"],
+                             {"tp":1,"fp":1,"tn":1,"fn":0,"positive_abstain":0,
+                              "negative_abstain":0,"positive_missing":0,"negative_missing":0})
+            self.assertEqual(m["class_metrics"]["fixture_thinning"]["all_supported_negative_specificity"],
+                             {"numerator":2,"denominator":2})
+            reordered = list(reversed(outcomes))
+            self.assertEqual(run(results=reordered,receipt=pin(rows,labels,hr,reordered))
+                             ["synthetic_holdout_metric_census"]["holdout_metrics"],m)
+            reject("fixture_holdout_metric_receipt_rejected",results=reordered)
+            for key in expected_pin:
+                reject("fixture_holdout_metric_receipt_rejected",receipt=dict(expected_pin,**{key:"wrong"}))
+            reject("fixture_holdout_metric_receipt_rejected",receipt=dict(expected_pin,owner_approved=True))
+            for invalid in (outcomes[:-1],outcomes+[outcomes[0]],None,
+                            [dict(outcomes[0],decision=[]),*outcomes[1:]],
+                            [dict(outcomes[0],owner_approved=True),*outcomes[1:]]):
+                reject("fixture_holdout_results_rejected",results=invalid)
+            for group,decision in (("fixture_g00","fixture_clearcut_candidate"),
+                                   ("fixture_g04","fixture_clearcut_candidate"),
+                                   ("fixture_g03","fixture_unsupported_reference")):
+                changed = [dict(group=group,decision=decision),*outcomes[1:]]
+                reject("fixture_holdout_metric_rejected",results=changed,
+                       receipt=pin(rows,labels,hr,changed))
+            changed = outcomes[:-1]+[dict(outcomes[-1],decision="fixture_indeterminate")]
+            reject("fixture_holdout_metric_rejected",results=changed,receipt=pin(rows,labels,hr,changed))
+            refs = copy.deepcopy(labels)
+            refs[3]["source_kind"] = "fixture_separate_orthophoto_reference"
+            new_pins = bind(rows,refs)
+            reject("fixture_holdout_metric_receipt_rejected",refs=refs,pins=new_pins)
+            reject("fixture_holdout_custody_rejected",refs=refs)
+            self.assertEqual(run(refs=refs,pins=new_pins,receipt=pin(rows,refs,new_pins[-1],outcomes))
+                             ["synthetic_holdout_metric_census"]["holdout_metrics"],m)
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([],["--owner-approved"]):
+            result = subprocess.run([sys.executable,"-I","-S","-B",str(script),*args],
+                                    capture_output=True,timeout=10)
+            self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                             (2,b'{"decision":"HOLD","reason":"inert_holdout_metric_contract"}',b""))
+
     def exercise_laser_map_projection_contract(self):
         import json
         import struct
