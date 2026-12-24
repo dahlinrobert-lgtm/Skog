@@ -54,3 +54,4 @@ sentinel_reference_laser_map_projection_contract.py text eol=lf
 sentinel_reference_laser_shared_review_contract.py text eol=lf
 sentinel_reference_laser_local_pilot_contract.py text eol=lf
 sentinel_reference_laser_delivery_pair_contract.py text eol=lf
+sentinel_reference_laser_geographic_nomination_contract.py text eol=lf
