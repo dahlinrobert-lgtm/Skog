@@ -738,3 +738,8 @@ Efter #2237: [teknisk disposition](PCP_SUBMIT_REVIEW_DISPOSITION_20261224.md) ve
 
 
 Publiceringskontroll 2026-12-25 efter #2243: 33/33 tidigare beroendeblobbar matchar `d1211d8f1bce7df83c1480a39b48ff3d5345635a`; oförändrad checkpoint, 17/17 nya och 294/294 riktad regression omkörda PASS, compile PASS. Inget livebevis.
+
+
+## 2026-12-25 – PM-036-PCP-DIRECT-RETURN-015: ruleset-evidens och kvarstående ägarobservation
+
+[Disposition och ägarchecklista](PCP_SUBMIT_REVIEW_DISPOSITION_20261224.md#9-pm-036-pcp-direct-return-015--read-only-ruleset-evidens-och-ägarledd-komplettering-2026-12-25): #2245 merged, CI success, 35/35 blobs och 294/294 lokal regression + compile PASS. Review-repot har observerat aktivt default-branch-ruleset [Protect main](https://github.com/dahlinrobert-lgtm/skogssikt-ai-reviews/rules/29991134) (update/deletion/non-fast-forward, tom rapporterad bypass-lista; current-user-bypass avser läsande integration). Branch protected=true; klassisk protection detail 403. Pinnat review-main-träd innehåller inga .github-paths, ej bevis Actions off eller exekveringsisolering. Mistrals effektiva aktör/connector/installation, samlad denial/effects fortfarande ej attest. Read-only Mistral-admin stoppad före auth; inga behörighetsändringar. RG01–12 PCP/write/production HOLD. Nästa: ägarledd sanerad observation av workspace Permissions/Connections, GitHub App scope, Rules/Branches, Actions/Integrations/Webhooks; därefter separat auth/trust/host/rights/budget och staged transport utan skrivcredential. Ingen ny modellkörning eller mutation i review-repot; manuell retur kvar.
