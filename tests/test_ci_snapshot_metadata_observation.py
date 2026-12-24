@@ -115,3 +115,94 @@ class MetadataObservationTests(unittest.TestCase):
         self.assertEqual(r["failure_at"]["source"],ROWS[1]["distribution"])
         self.assertTrue(all(x["complete"] for x in r["osv"]["results"]))
         self.assertFalse(r["security_review_complete"])
+
+    def test_diagnostic_stages_stop_after_first_failure(self):
+        row=ROWS[1]
+        cases={
+            "index_identity":lambda i,f:i.update(name="wrong"),
+            "wheel_lookup":lambda i,f:i.update(files=[]),
+            "wheel_digest":lambda i,f:f["hashes"].update(sha256="0"*64),
+            "wheel_yanked":lambda i,f:f.update(yanked=True),
+            "metadata_descriptor":lambda i,f:f.update({"core-metadata":False}),
+            "metadata_url":lambda i,f:f.update(url="https://invalid.example/secret.whl"),
+        }
+        for stage,mutate in cases.items():
+            with self.subTest(stage=stage):
+                i,md=fixtures(row)
+                mutate(i,i["files"][0])
+                calls=[]
+                def fetch(m,u,b,l):
+                    calls.append(u)
+                    if m=="POST":return encode({"results":[{}]})
+                    return encode(i)
+                r=obs.observe([row],fetch)
+                self.assertEqual(len(calls),2)
+                self.assertEqual(r["failure_at"],{"source":"attrs","error":"ValueError","stage":stage})
+                self.assertEqual(r["packages"],[])
+                self.assertNotIn("invalid.example",json.dumps(r))
+                self.assertFalse(r["security_review_complete"])
+
+    def test_diagnostic_request_decode_and_sidecar_stages(self):
+        row=ROWS[1]
+        for stage in ("index_request","index_decode","sidecar_request","sidecar_digest","sidecar_fields"):
+            with self.subTest(stage=stage):
+                i,md=fixtures(row)
+                if stage=="sidecar_fields":
+                    md=md.replace(b"Name: attrs",b"Name: wrong")
+                    i["files"][0]["core-metadata"]["sha256"]=obs.sha(md)
+                calls=[]
+                def fetch(m,u,b,l):
+                    calls.append(u)
+                    if m=="POST":return encode({"results":[{},{}]})
+                    if "pypi.org/simple/" in u:
+                        if stage=="index_request":raise OSError("private-shaped raw transport detail")
+                        if stage=="index_decode":return b"private-shaped invalid JSON"
+                        return encode(i)
+                    if stage=="sidecar_request":raise OSError("private-shaped raw transport detail")
+                    return md+b"x" if stage=="sidecar_digest" else md
+                r=obs.observe(ROWS[1:3],fetch)
+                self.assertEqual(r["status"],"HOLD_PARTIAL_OR_FAILED")
+                self.assertEqual(r["failure_at"]["stage"],stage)
+                self.assertEqual(r["failure_at"]["source"],"attrs")
+                self.assertEqual(len(calls),2 if stage.startswith("index") else 3)
+                self.assertTrue(all(x["complete"] for x in r["osv"]["results"]))
+                self.assertEqual(r["packages"],[])
+                self.assertNotIn("private-shaped",json.dumps(r))
+                self.assertFalse(r["installation_authorized"])
+
+    def test_diagnostic_preserves_partial_prefix(self):
+        i,md=fixtures(ROWS[0])
+        calls=[]
+        def fetch(m,u,b,l):
+            calls.append(u)
+            if m=="POST":return encode({"results":[{} for _ in ROWS]})
+            if len(calls)==2:return encode(i)
+            if len(calls)==3:return md
+            raise ValueError("private-shaped raw exception")
+        r=obs.observe(ROWS,fetch)
+        self.assertEqual(len(calls),4)
+        self.assertEqual(r["failure_at"],{"source":"attrs","error":"ValueError","stage":"index_request"})
+        self.assertEqual([x["distribution"] for x in r["packages"]],["affine"])
+        self.assertTrue(all(x["complete"] for x in r["osv"]["results"]))
+        for k in ("artifact_bytes_verified","security_review_complete","dependency_graph_verified",
+                  "installation_authorized","workflow_change_authorized"):
+            self.assertIs(r[k],False)
+
+    def test_malformed_index_identity_stays_hold(self):
+        row=ROWS[1]
+        calls=[]
+        def fetch(m,u,b,l):
+            calls.append(u)
+            if m=="POST":return encode({"results":[{}]})
+            return encode({"name":None,"files":[]})
+        r=obs.observe([row],fetch)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(r["failure_at"],{"source":"attrs","error":"TypeError","stage":"index_identity"})
+
+    def test_source_pin_matches_and_manual_trigger_remains(self):
+        workflow=(ROOT/".github/workflows/snapshot-metadata-observation.yml").read_text()
+        self.assertIn(obs.sha((ROOT/"scripts/ci_snapshot_metadata_observation.py").read_bytes()),workflow)
+        self.assertIn(obs.LEDGER_SHA,workflow)
+        self.assertIn("on:\n  workflow_dispatch:",workflow)
+        self.assertIn("github.run_attempt == 1",workflow)
+        self.assertIn("test \"$APPROVED_REVISION\" = \"$GITHUB_SHA\"",workflow)

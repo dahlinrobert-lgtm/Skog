@@ -39,7 +39,7 @@ jobs:
           set -eu
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           printf '%s  %s\n' \
-            1f06487785f51869d71dc6f248dcc315bdc11072cb8fcd3fb7b8c8620b6678d4 scripts/ci_snapshot_metadata_observation.py \
+            693c216df421bc5643d07ad9c498e0f39e55bc4bd5c7d00427820acf0327723d scripts/ci_snapshot_metadata_observation.py \
             d13d33ce7eaa4aa764866c6a2d147db12a560ad8c526d6168b596ecd7f8889c9 .github/ci/snapshot-metadata-observation-ledger.json | sha256sum --strict --check
       - name: Run bounded metadata-only observation (never qualification)
         id: observation

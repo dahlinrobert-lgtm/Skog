@@ -114,6 +114,9 @@ class Transport:
 
 def core_fields(raw,row,expected):
     if sha(raw)!=expected:raise ValueError("core metadata hash mismatch")
+    return _parse_core_fields(raw,row)
+
+def _parse_core_fields(raw,row):
     msg=BytesParser(policy=default).parsebytes(raw,headersonly=True)
     if msg.defects:raise ValueError("malformed core metadata")
     def single(k,required=False):
@@ -133,26 +136,54 @@ def core_fields(raw,row,expected):
     return {"metadata_version":single("Metadata-Version",True),"requires_python":single("Requires-Python"),
             "requires_dist":deps,"provides_extra":extras}
 
+class PackageFailure(ValueError):
+    """Fixed diagnostic stage and error category; never serialize exception text."""
+    def __init__(self,stage,error):
+        super().__init__(stage)
+        self.stage=stage
+        self.error=error
+
 def package_observation(row,fetch):
-    index_url=f"https://pypi.org/simple/{row['distribution']}/"
-    raw=fetch("GET",index_url,None,MAX_INDEX);index=unique_json(raw)
-    if norm(index["name"])!=row["distribution"]:raise ValueError("index identity mismatch")
-    files=[f for f in index["files"] if f["filename"]==row["observed_wheel_filename"]]
-    if len(files)!=1:raise ValueError("observed wheel missing or duplicate")
-    f=files[0];wheel_hash=checked_hash(f["hashes"]["sha256"])
-    old=row["pypi_published_sha256"]
-    if old is not None and old!=wheel_hash:raise ValueError("published wheel hash changed")
-    if f.get("yanked",False) is not False:raise ValueError("yanked file")
-    core=f.get("core-metadata",f.get("dist-info-metadata"))
-    if "core-metadata" in f and "dist-info-metadata" in f and f["core-metadata"]!=f["dist-info-metadata"]:
-        raise ValueError("conflicting metadata descriptors")
-    if type(core) is not dict:raise ValueError("no independently published metadata digest")
-    mh=checked_hash(core["sha256"]);u=metadata_url(f["url"],row["observed_wheel_filename"])
-    md=fetch("GET",u,None,MAX_METADATA)
-    return {"distribution":row["distribution"],"version":row["version"],"filename":row["observed_wheel_filename"],
-            "index_sha256":sha(raw),"pypi_wheel_published_sha256":wheel_hash,"metadata_sha256":mh,
-            "upstream_published_sha256_matches":None if row["upstream_release_sha256"] is None else wheel_hash==row["upstream_release_sha256"],
-            "metadata":core_fields(md,row,mh),"artifact_bytes_verified":False}
+    stage="index_request"
+    try:
+        index_url=f"https://pypi.org/simple/{row['distribution']}/"
+        raw=fetch("GET",index_url,None,MAX_INDEX)
+        stage="index_decode"
+        index=unique_json(raw)
+        stage="index_identity"
+        if norm(index["name"])!=row["distribution"]:raise ValueError("index identity mismatch")
+        stage="wheel_lookup"
+        files=[f for f in index["files"] if f["filename"]==row["observed_wheel_filename"]]
+        if len(files)!=1:raise ValueError("observed wheel missing or duplicate")
+        stage="wheel_digest"
+        f=files[0];wheel_hash=checked_hash(f["hashes"]["sha256"])
+        old=row["pypi_published_sha256"]
+        if old is not None and old!=wheel_hash:raise ValueError("published wheel hash changed")
+        stage="wheel_yanked"
+        if f.get("yanked",False) is not False:raise ValueError("yanked file")
+        stage="metadata_descriptor"
+        core=f.get("core-metadata",f.get("dist-info-metadata"))
+        if "core-metadata" in f and "dist-info-metadata" in f and f["core-metadata"]!=f["dist-info-metadata"]:
+            raise ValueError("conflicting metadata descriptors")
+        if type(core) is not dict:raise ValueError("no independently published metadata digest")
+        mh=checked_hash(core["sha256"])
+        stage="metadata_url"
+        u=metadata_url(f["url"],row["observed_wheel_filename"])
+        stage="sidecar_request"
+        md=fetch("GET",u,None,MAX_METADATA)
+        stage="sidecar_digest"
+        if sha(md)!=mh:raise ValueError("core metadata hash mismatch")
+        stage="sidecar_fields"
+        fields=_parse_core_fields(md,row)
+        return {"distribution":row["distribution"],"version":row["version"],"filename":row["observed_wheel_filename"],
+                "index_sha256":sha(raw),"pypi_wheel_published_sha256":wheel_hash,"metadata_sha256":mh,
+                "upstream_published_sha256_matches":None if row["upstream_release_sha256"] is None else wheel_hash==row["upstream_release_sha256"],
+                "metadata":fields,"artifact_bytes_verified":False}
+    except (ValueError,TypeError,KeyError,OSError,AttributeError) as exc:
+        # Fixed category instead of messages, provider-specific details or dynamic class names.
+        error=next(t.__name__ for t in (json.JSONDecodeError,ValueError,TypeError,KeyError,OSError,AttributeError)
+                   if isinstance(exc,t))
+        raise PackageFailure(stage,error) from None
 
 def osv_observation(rows,fetch):
     pending=[(i,{"package":{"name":r["distribution"],"ecosystem":"PyPI"},"version":r["version"]}) for i,r in enumerate(rows)]
@@ -193,6 +224,9 @@ def observe(rows,fetch):
         for r in rows:
             current=r["distribution"]
             result["packages"].append(package_observation(r,fetch))
+    except PackageFailure as exc:
+        result["status"]="HOLD_PARTIAL_OR_FAILED"
+        result["failure_at"]={"source":current,"error":exc.error,"stage":exc.stage}
     except (ValueError,TypeError,KeyError,OSError) as exc:
         result["status"]="HOLD_PARTIAL_OR_FAILED"
         result["failure_at"]={"source":current,"error":type(exc).__name__}

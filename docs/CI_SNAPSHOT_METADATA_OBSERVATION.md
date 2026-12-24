@@ -39,3 +39,39 @@ Source specs:
 Test: python -m unittest discover -s tests -p 'test_ci_snapshot_metadata_observation.py'
 Candidate tests use fixture responses; default CLI never executes. No live dispatch.
 R4 early/late observation logic tested offline; R5/R6 remain gated on R3.
+
+## 2026-12-25 — diagnostic integration (HOLD)
+Work-ID CI-SNAPSHOT-REPRODUCIBILITY-001-METADATA-COMPLETION.
+
+Evidence: [run 51684034200](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51684034200)
+failed its revision guard before observation.
+[Run 51684289061](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51684289061),
+attempt 1 at revision d1211d8f1bce7df83c1480a39b48ff3d5345635a, retained a partial HOLD
+receipt. Reviewed locally: five requests, 68,526 response bytes, affine metadata
+complete, attrs ValueError, 40 complete OSV results with no returned advisory IDs.
+Original ZIP SHA256 ebd4deb030db32967a4116410551ff7ad649ba161d9218956fed0b8be9334c19.
+The specific attrs failure cause is unknown. Historical OSV query hash reconstructed
+against exact ledger; raw OSV response is not retained and freshness is not verified.
+No wheel bytes or security qualification established.
+
+A single package validator now emits a fixed stage (index request/decode/identity,
+wheel lookup/digest/yanked, metadata descriptor/URL, sidecar request/digest/fields)
+and bounded error category in the existing failure_at object. No raw exception text,
+URL, or response body in diagnostics. First error still stops; historical evidence
+cannot change the safety flags. Successful output remains HOLD. Core metadata
+hash and field validations are shared; no acceptance relaxation, retries, or fallback.
+The workflow change is solely replacement of the exact reviewed script SHA256;
+ledger, owner/ref/revision/attempt/confirmation, budgets and triggers unchanged.
+
+18/18 targeted local methods pass (13 previous + 5 diagnostic/pin tests with stage
+subcases); compile PASS. Offline replay checkpoint previously passed 25/25 methods
+including 39 synthetic package completions bound to the exact original retained
+receipt. That rehearsal is not a live continuation implementation; no raw artifact
+or fixture credential is added here. No new public metadata request, dispatch,
+package installation, wheel transfer or private access.
+
+Next: independently review the integrated diagnostics and plan a separate owner-approved
+bounded completion candidate, reusing historical affine/OSV only as historical evidence,
+up to 78 new metadata GETs for 39 remaining packages and within original combined
+response budget. Do not execute it or treat historical zero hits as current security
+clearance. Reassess OSV freshness before security acceptance.
