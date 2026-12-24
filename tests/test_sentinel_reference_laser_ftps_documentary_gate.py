@@ -3607,6 +3607,154 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
                              (2,b'{"decision":"HOLD","reason":"inert_holdout_metric_contract"}',b""))
 
+        self.exercise_laser_holdout_candidate_contract(rows, labels, policy, bind, digest)
+
+    def exercise_laser_holdout_candidate_contract(self, rows, labels, policy, bind, digest):
+        import struct
+        from scripts import sentinel_reference_laser_holdout_candidate_contract as replay
+        script = pathlib.Path(replay.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "feafff3f45e9ee797615bc9479a0216f1acf1aad179ca519975ae377351fd415")
+        # Six-by-six invented grids allow actual child-policy replay, not injected decisions.
+        rows = copy.deepcopy(rows)
+        for r in rows:
+            x,y,_,_ = r["bounds"]
+            r["bounds"] = [x,y,x+6,y+6]
+        rr,lr,cr,hr = bind(rows,labels)
+        def observation(row, kind):
+            x,y,e,n = row["bounds"]
+            header = {"synthetic_only":True,"product":"fixture_laser_skog",
+                      "format":"fixture_normalized_g3_cog_header","epsg":3006,
+                      "pixel_type":"signed_int16_le","unit":"dm","band_count":1,
+                      "mask_semantics":"fixture_0_invalid_1_valid","width":6,"height":6,
+                      "transform":[x,1,0,n,0,-1],"bounds":[x,y,e,n]}
+            def obs(values, day):
+                payload = struct.pack("<"+"h"*36,*values)
+                mask = bytes([1])*36
+                rp = {"synthetic_only":True,"header_sha256":digest(header),
+                      "samples_sha256":hashlib.sha256(payload).hexdigest(),
+                      "mask_sha256":hashlib.sha256(mask).hexdigest()}
+                associations = [{"cell":"fixture_index_a","acquisition_day":day} for _ in values]
+                index = [{"cell":"fixture_index_a","scan_days":[day]}]
+                sp = {"synthetic_only":True,"raster_receipt_sha256":digest(rp),
+                      "index_rows_sha256":digest(index),"associations_sha256":digest(associations)}
+                return {"header":header,"payload":payload,"mask":mask,"raster_receipt":rp,
+                        "index_rows":index,"associations":associations,"receipt":sp}
+            a = obs([100]*36,row["before_day"])
+            losses = set(range(28)) if kind=="clearcut" else {7,10,13,16,19,22,25,28}
+            b = obs([20 if i in losses else 100 for i in range(36)],row["after_day"])
+            fr = {"synthetic_only":True,"before_scan_receipt_sha256":digest(a["receipt"]),
+                  "after_scan_receipt_sha256":digest(b["receipt"])}
+            context = {"synthetic_only":True,"epsg":3006,"bounds":row["bounds"],
+                       "before_day":row["before_day"],"after_day":row["after_day"],
+                       "optical_signal":"fixture_extensive_loss" if kind=="clearcut" else "fixture_partial_canopy_loss",
+                       "treatment_context":"fixture_clearcut_indication" if kind=="clearcut" else "fixture_thinning_indication",
+                       "competing_context":"fixture_storm_conflict" if kind=="abstain" else "fixture_no_conflict_observed",
+                       "track_source":"fixture_no_track_indication" if kind=="clearcut" else "fixture_height_track_indication",
+                       "track_observation_day":row["after_day"]}
+            return {"before":a,"after":b,"feature_receipt":fr,"context":context,
+                    "receipt":{"synthetic_only":True,"feature_receipt_sha256":digest(fr),
+                               "context_sha256":digest(context)}}
+        kinds = ["clearcut","thinning","clearcut","abstain",None,"thinning","clearcut"]
+        items = [{"group":r["group"],"input_lineages":r["input_lineages"],
+                  "observation":observation(r,k) if k is not None else None}
+                 for r,k in zip(rows[3:],kinds)]
+        def input_pin(batch, r=rows, hp=hr):
+            by_group = {row["group"]:row for row in r}
+            manifest = [{"group":x["group"],"group_scope_sha256":digest(by_group[x["group"]]),
+                         "candidate_receipt_sha256":digest(x["observation"]["receipt"])
+                         if x["observation"] is not None else None} for x in batch]
+            return {"synthetic_only":True,"policy_sha256":digest(policy),
+                    "holdout_roster_sha256":hp["holdout_roster_sha256"],
+                    "input_manifest_sha256":digest(sorted(manifest,key=lambda x:x["group"]))}
+        ip = input_pin(items)
+        expected = [{"group":r["group"],"decision":d} for r,d in zip(rows[3:],
+            ["fixture_clearcut_candidate","fixture_thinning_candidate","fixture_clearcut_candidate",
+             "fixture_indeterminate","fixture_missing_prediction","fixture_thinning_candidate",
+             "fixture_clearcut_candidate"])]
+        def run(batch=items, pin=ip, refs=labels, pins=None):
+            rp,lp,cp,hp = (rr,lr,cr,hr) if pins is None else pins
+            report = replay.rehearse_holdout_candidates(rows,rp,refs,lp,policy,cp,hp,batch,pin)
+            self.assertEqual(report["decision"],"HOLD")
+            self.assertEqual(report["network_requests"],0)
+            for k,v in report.items():
+                if k.startswith("actual_") or k.endswith("_authorized"):
+                    self.assertIs(v,False)
+            return report
+        def reject(reason, **kwargs):
+            report = run(**kwargs)
+            self.assertEqual(report["reason"],reason)
+            self.assertIs(report["synthetic_holdout_candidate_consistent"],False)
+            self.assertIsNone(report["synthetic_holdout_candidate_census"])
+        def changed(i, **kw):
+            other = copy.deepcopy(items)
+            other[i].update(kw)
+            return other
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket","socket.create_connection","socket.getaddrinfo",
+                                     "ssl.SSLContext","ssl.create_default_context","builtins.open",
+                                     "pathlib.Path.open","subprocess.Popen")]
+            result = run()
+            self.assertEqual(result["reason"],"synthetic_holdout_candidate_complete")
+            self.assertIs(result["synthetic_holdout_candidate_consistent"],True)
+            census = result["synthetic_holdout_candidate_census"]
+            self.assertEqual(census["input_receipt_sha256"],digest(ip))
+            self.assertEqual(census["prediction_rows_sha256"],digest(expected))
+            self.assertEqual(census["prediction_counts"],{"fixture_clearcut_candidate":3,
+                "fixture_thinning_candidate":2,"fixture_indeterminate":1,"fixture_missing_prediction":1})
+            m = census["metric_census"]["holdout_metrics"]
+            self.assertEqual(m["all_test_candidate_coverage"],{"numerator":4,"denominator":7})
+            self.assertEqual(m["supported_test_groups"],6)
+            self.assertEqual(run(batch=list(reversed(items))),result)
+            # Changing labels alone cannot change prediction identity or input seal.
+            refs = copy.deepcopy(labels)
+            refs[9].update(support=True,source_kind="fixture_field_reference",
+                           label_id="fixture_label09",reference_lineage="fixture_l29",
+                           observation_day=rows[9]["after_day"])
+            rejoined = run(refs=refs,pins=bind(rows,refs))["synthetic_holdout_candidate_census"]
+            self.assertEqual(rejoined["prediction_rows_sha256"],census["prediction_rows_sha256"])
+            self.assertEqual(rejoined["input_receipt_sha256"],census["input_receipt_sha256"])
+            self.assertEqual(rejoined["metric_census"]["holdout_metrics"]["all_test_candidate_coverage"],
+                             {"numerator":5,"denominator":7})
+            reject("fixture_holdout_custody_rejected",refs=refs)
+            for key in ip:
+                reject("fixture_candidate_input_receipt_rejected",pin=dict(ip,**{key:"wrong"}))
+            reject("fixture_candidate_input_receipt_rejected",pin=dict(ip,owner_approved=True))
+            reject("fixture_candidate_item_count_rejected",batch=items[:-1])
+            reject("fixture_candidate_item_scope_rejected",batch=changed(0,group=rows[0]["group"]))
+            reject("fixture_candidate_item_scope_rejected",batch=changed(0,group=items[1]["group"],input_lineages=items[1]["input_lineages"]))
+            reject("fixture_candidate_item_scope_rejected",batch=changed(0,decision="fixture_clearcut_candidate"))
+            reject("fixture_candidate_lineage_rejected",batch=changed(0,input_lineages=rows[0]["input_lineages"]))
+            reject("fixture_candidate_observation_rejected",batch=changed(0,observation={}))
+            # Valid replay from another group, re-sealed under this group, is still rejected.
+            wrong = changed(0,observation=items[1]["observation"])
+            reject("fixture_candidate_input_receipt_rejected",batch=wrong)
+            reject("fixture_candidate_group_binding_rejected",batch=wrong,pin=input_pin(wrong))
+            wrong_day = dict(rows[3],before_day="2026-02-01")
+            wrong = changed(0,observation=observation(wrong_day,"clearcut"))
+            reject("fixture_candidate_group_binding_rejected",batch=wrong,pin=input_pin(wrong))
+            bad = copy.deepcopy(items)
+            bad[0]["observation"]["before"]["payload"] = b""
+            reject("fixture_candidate_replay_rejected",batch=bad)
+            bad = copy.deepcopy(items)
+            bad[0]["observation"]["context"]["track_observation_day"] = "2026-06-02"
+            bad[0]["observation"]["receipt"]["context_sha256"] = digest(bad[0]["observation"]["context"])
+            reject("fixture_candidate_replay_rejected",batch=bad,pin=input_pin(bad))
+            missing = changed(0,observation=None)
+            reject("fixture_candidate_input_receipt_rejected",batch=missing)
+            self.assertEqual(run(batch=missing,pin=input_pin(missing))["synthetic_holdout_candidate_census"]
+                             ["prediction_counts"]["fixture_missing_prediction"],2)
+            with patch.object(replay.candidate,"rehearse_two_class_candidate",return_value={}):
+                reject("fixture_candidate_replay_rejected")
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([],["--owner-approved"]):
+            result = subprocess.run([sys.executable,"-I","-S","-B",str(script),*args],
+                                    capture_output=True,timeout=10)
+            self.assertEqual((result.returncode,result.stdout.strip(),result.stderr),
+                             (2,b'{"decision":"HOLD","reason":"inert_holdout_candidate_contract"}',b""))
+
     def exercise_laser_map_projection_contract(self):
         import json
         import struct
