@@ -4362,6 +4362,88 @@ class DocumentaryGateTests(unittest.TestCase):
             self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
                              (2, b'{"decision":"HOLD","reason":"inert_nomination_readiness_contract"}', b""))
 
+        self.exercise_laser_boundary_header_contract()
+
+    def exercise_laser_boundary_header_contract(self):
+        import struct
+        from scripts import sentinel_reference_laser_boundary_header_contract as header
+        script = pathlib.Path(header.__file__)
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(),
+                         "f0c2006aa35cc4dee594cdd0106332ae5c07456419a0f79c70f6b1704918d74f")
+
+        def fixture(h=1, w=1, envelope=True, *, crs=3006, parts=2, root=6,
+                    bounds=(100000.0, 100010.0, 6100000.0, 6100010.0)):
+            ho, wo = ("<" if h else ">"), ("<" if w else ">")
+            return (b"GP\x00" + bytes([h + (2 if envelope else 0)]) + struct.pack(ho+"i", crs)
+                    + (struct.pack(ho+"4d", *bounds) if envelope else b"")
+                    + bytes([w]) + struct.pack(wo+"II", root, parts))
+
+        raw = fixture()
+        def mutate(data, start, replacement):
+            return data[:start]+replacement+data[start+len(replacement):]
+
+        def check(reason, prefix=raw, size=249, summary=None):
+            result = header.screen_boundary_header(prefix, size)
+            self.assertEqual(result["reason"], reason)
+            self.assertEqual(result["decision"], "HOLD")
+            self.assertIs(result["header_screen_consistent"], summary is not None)
+            self.assertEqual(result["header_summary"], summary)
+            for k, v in result.items():
+                if k.startswith("actual_") or k.endswith("_authorized") or k=="owner_approval_verified":
+                    self.assertIs(v, False)
+            self.assertEqual(result["network_requests"], 0)
+
+        with ExitStack() as stack:
+            guards = [stack.enter_context(patch(target, side_effect=AssertionError("offline only")))
+                      for target in ("socket.socket", "socket.create_connection", "socket.getaddrinfo",
+                                     "ssl.SSLContext", "ssl.create_default_context", "builtins.open",
+                                     "pathlib.Path.open", "subprocess.Popen")]
+            # Independent root-header oracles: both endian flags may differ and
+            # no envelope is allowed. No polygon body is fabricated or read.
+            for h in (0, 1):
+                for w in (0, 1):
+                    for envelope in (False, True):
+                        prefix = fixture(h, w, envelope)
+                        check("boundary_header_screen_complete", prefix, 249, {
+                            "prefix_bytes": 49 if envelope else 17,
+                            "declared_geometry_bytes": 249, "declared_srs": 3006,
+                            "declared_wkb_root_type": "MultiPolygon", "declared_parts": 2,
+                            "xy_envelope_present": envelope,
+                            "header_byte_order": "little" if h else "big",
+                            "root_byte_order": "little" if w else "big",
+                            "prefix_sha256": hashlib.sha256(prefix).hexdigest(),
+                            "wkb_body_read": False, "coordinates_reported": False})
+            for bad, size in ((raw[:-1], 249), (raw+b"X", 249), (bytearray(raw), 249),
+                              (raw, True), (raw, len(raw)), (raw, 10981377)):
+                check("boundary_prefix_or_size_rejected", bad, size)
+            for bad in (b"XX"+raw[2:], mutate(raw, 2, b"\x01")):
+                check("boundary_magic_or_version_rejected", bad)
+            for flag in (0x10, 0x20, 0x40, 0x80):
+                check("boundary_reserved_extended_or_empty_flag_rejected",
+                      mutate(raw, 3, bytes([raw[3] | flag])))
+            for code in (2, 3, 4, 5, 6, 7):
+                check("boundary_non_2d_envelope_rejected", mutate(raw, 3, bytes([1+2*code])))
+            check("boundary_prefix_extent_rejected", mutate(raw, 3, b"\x01"))
+            check("boundary_srs_rejected", fixture(crs=4326))
+            for bounds in ((float("nan"), 100010, 6100000, 6100010),
+                           (100000, float("inf"), 6100000, 6100010),
+                           (100010, 100000, 6100000, 6100010),
+                           (100000, 100000, 6100000, 6100010),
+                           (100000, 100010, 10, 20)):
+                check("boundary_envelope_plausibility_rejected", fixture(bounds=bounds))
+            check("boundary_wkb_endian_rejected", mutate(raw, 40, b"\x02"))
+            for root in (3, 1006, 2006, 3006, 0x80000006):
+                check("boundary_wkb_root_type_rejected", fixture(root=root))
+            for parts, size in ((0, 249), (100001, 10981376), (3, len(raw)+26)):
+                check("boundary_declared_part_count_rejected", fixture(parts=parts), size)
+            for guard in guards:
+                guard.assert_not_called()
+        for args in ([], ["--owner-approved"], ["--read-boundary"]):
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", str(script), *args],
+                                    capture_output=True, timeout=5)
+            self.assertEqual((result.returncode, result.stdout.strip(), result.stderr),
+                             (2, b'{"decision":"HOLD","reason":"inert_boundary_header_contract"}', b""))
+
     def test_success_is_still_blocked(self):
         self.check("synthetic_documentary_binding_complete", consistent=True)
         self.exercise_disposable_review_contract()
