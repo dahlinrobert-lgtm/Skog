@@ -66,3 +66,62 @@ Actual candidate action execution and hosted transfer remain unverified.
 No latest-release or security clearance claim. Separate decision required
 for the next synthetic hosted qualification or controlled rollout.
 Actual external observation remains HOLD.
+
+## Controlled production migration candidate after #2293
+
+Main `4c9911f44dcbce752c2633dbba96b88a343aaf64`: #2293 verified merged, manual synthetic
+qualification no longer in .github/workflows. Run 51818274592 verified
+5/5 jobs, independent ZIP and original HOLD receipt readback. The four
+exact candidate action pins were exercised on hosted synthetic jobs
+(checkout/setup-python/upload/download), not the full production suite.
+Historical review wording above is retained, not a current claim.
+
+Proposed active workflow = exact existing candidate.yml blob
+`0f19ccacf1db627df7ad634a69946dce7ab3dbe2`. Original baseline blob
+`91b7e85572fd036599acdad845add5e696461191` retained. Only 11 uses
+lines differ, four checkout, four setup-python, two upload, one download.
+No changed route, triggers, job names, permissions, requirements, package
+installation command, credential persistence, test inventory/discovery,
+timing profile, gate or artifact contract. Offline parity assertion now
+requires promoted candidate bytes instead of old baseline. Existing
+artifacts and historical synthetic evidence remain unmodified. 30 relevant
+blobs verified against main (13 workflow/code/config/evidence + 17
+manifest/pin/license files). Local 10 parity +23 benchmark +11 retirement
+qualification =44/44 methods PASS, py_compile and bash syntax PASS.
+No full production suite executed locally; no dependencies installed.
+No active GitHub workflow changed yet.
+
+### Historical performance reference (read-only metadata)
+
+Three recently observed successful PR runs of the old workflow, parallel
+route, same baseline YAML, route file, requirements, timing profile and
+benchmark source blob. Not same revisions or resolved dependency/runtime
+versions; success-only sample and no controlled A/B experiment.
+
+| Run | Run timestamp span (s) | Summed executed job seconds |
+|---|---:|---:|
+| 51813464100 | 194 | 555 |
+| 51811845809 | 191 | 534 |
+| 51810137978 | 229 | 574 |
+
+Median 194 s and 555 job seconds; not billing, not promise of acceleration.
+Track candidate PR gate, exact four-worker cohort, revision, receipt,
+test inventory/denominator and package fingerprint if available, then post-
+merge run on same workflow. Compare only equivalent suites/runtimes and
+describe confounders. Hosted Node24 synthetic test time not comparable.
+Do not rerun failed jobs automatically or weaken cohort gate.
+
+### Publication and rollback
+
+Separate owner approval for publication: ordinary pull_request CI will
+exercise the real existing parallel suite and existing pip requirements
+installation (plus other normal PR checks); successful merge triggers
+normal push/main CI. No additional manual dispatch, new dependencies or
+provider/private-data collection. Parallel snapshot route nominal timeout
+sum 70 job-minutes (route 5, four workers 15 each, gate 5); not an overall
+repository/billing limit, serial timeout unchanged. If candidate PR fails,
+hold merge and inspect evidence; no fallbacks silently enabled. If after
+merge a verified regression occurs, propose separate revert PR restoring
+exact baseline workflow and corresponding local parity assertion; no force
+reset, check relaxation or automatic replay. Further release decisions and
+external metadata observation remain HOLD.

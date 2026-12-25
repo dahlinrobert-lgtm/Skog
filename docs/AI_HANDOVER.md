@@ -14129,3 +14129,40 @@ Owner approved retirement PR publication. Initial publication preflight held on 
 ### PM-036-MISTRAL-OIDC-003 — connectorvy observerad (2026-12-25)
 
 #2294 verifierat merged `2fae616fbac954d16093ed9b8eab5501fab7f57d`. [Sanerad evidens §5](../.github/ci/pm036-mistral-oidc/READINESS_20261225.md#5-pm-036-mistral-oidc-003--owner-connector-view-observation-2026-12-25): två ägarbilder, 16 synliga Featured connectors Allowed; GitLab proxy Allowed; GitHub Overview Organization/OAuth2/Interactive+Read-only, 19 Interactive verktyg indikerade inkl synliga write/delete/create-operationer. Catalog/Allowed ej faktisk anslutning/effektiv rättighet, Read-only label ej global deny; workspace_connector_scope fortsatt unknown. Ingen råbild/privat ID publicerad. Vendor workspace migration 2027-01-06 (GitHub App/Slack App legacy-undantag), ingen automatisk omanslutning. Nästa owner read-only GitHub Connections + Permissions (maskera identiteter, ej toggle/save/Connect), Limits workspace/API/currency/window, därefter Subscription/JWKS och faktisk app-scope. Ingen settings-, role-, API-, repo- eller credential-aktivering, PCP RG01–12 HOLD. Docs-only append, inga nya tester (kod oförändrad), preflight 23 observerade öppna PR, nio äldre handover-only REVIEW, inget aktivt överlapp; census ej komplett verifierad. Ingen auto-merge/dispatch.
+
+
+### CI-SNAPSHOT-REPRODUCIBILITY-001 — narrow Node24 production migration candidate
+
+#2293 verified merged main 4c9911f44dcbce752c2633dbba96b88a343aaf64; synthetic one-shot active path
+absent, verified evidence retained. 13 relevant current code/workflow/config/
+evidence blobs +17 manifest/pin/license blobs =30/30 exact. Local proposed
+active snapshot-store-tests.yml equals prior inactive candidate blob
+0f19ccacf1db627df7ad634a69946dce7ab3dbe2 byte-for-byte; baseline
+91b7e85572fd036599acdad845add5e696461191 retains rollback source.
+Exactly 11 uses changes only, same four pinned actions as hosted synthetic
+qualification. Existing worker/serial route, job checks, full unittest
+discovery, requirements installation, profile, credentials, permissions,
+fail-closed gate, artifact contract and triggers remain unchanged. Adapt
+explicit local parity assertion, document migration and baseline; 10/10
+parity +23/23 benchmark +11/11 retired synthetic =44/44 pass, compile/YAML/bash
+PASS; no local full suite, install, dispatch, active workflow or private
+data changes. History read-only: successful PR runs 51813464100, 51811845809,
+51810137978, duration 194/191/229 s, summed job seconds 555/534/574;
+same workflow/route/requirements/profile/benchmark blobs, different revisions,
+resolved packages/runtime not proven equal; not billing or controlled A/B.
+
+Owner approved publication including ordinary existing PR/push CI
+full suite and existing dependency installation on 2026-12-25; no extra
+dispatch or new dependency/provider/private access. On PR failure HOLD merge, inspect
+cohort receipts and real test counts; no automatic rerun. After green PR
+review and owner merge validate main run; if regression propose revert
+PR of exact baseline + test assertion without reducing required checks.
+Production full-suite parity and speed gain not established. External
+metadata observation remains HOLD.
+
+Publication preflight after #2295 on main 590ab62f1c210e777b931e689ffb19184eca8dde: 30/30 unchanged
+checkpoint blobs match; active baseline and prior parity README/test blob
+verified separately. 44/44 explicit local tests rerun PASS; compile PASS.
+Direct open PR REST census 23, all known filenames checked; nine older
+handover-only overlaps REVIEW, no active overlap; unique append retains
+all previous text. No auto-merge or manual dispatch. Recheck before merge.
