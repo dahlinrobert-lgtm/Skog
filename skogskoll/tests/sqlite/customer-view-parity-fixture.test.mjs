@@ -402,3 +402,173 @@ test("PM-021 exact preview script distinguishes unavailable from empty and recov
  previewSelected(d,null);
  assert(d.nodes.status.textContent.includes("2 händelser"));
 });
+
+/* PM-025-B: positive observation evidence is separate from the event-list result.
+ * This is a new test-only adapter; legacy view/preview bytes are unchanged. */
+import { createObservedDayViewFixture } from "../fixtures/pm025-observed-day-view-fixture.mjs";
+import { readBaselineObservationFixture } from "../fixtures/durable-baseline-fixture.mjs";
+import { DatabaseSync } from "node:sqlite";
+
+function observed(f,overrides={}){
+ const {path,ctx}=f;
+ return createObservedDayViewFixture({baselinePath:path,resolvePrincipal:()=>ctx.principal,
+  clock:()=>ctx.now,readPolicy:()=>ctx.policy,readGeometry:()=>{ctx.geometryReads++;return ctx.shapes;},...overrides});
+}
+const observedMark=status=>({status,whole_day_verified:false});
+function candidateAt(time,payloads,{partial=false,run="run-"+time,rights=evidence}={}){
+ const records=Object.entries(payloads).map(([source_id,p])=>({source_id,
+  content_hash:fixtureViewRecordHash(p),source_event_at:null,source_published_at:null}));
+ const n=records.length,k=partial?n-1:n;
+ const x=mapWorkerScanToSnapshotEnvelope({
+  pollRun:{id:run,source,status:partial?"warning":"success",fetched_count:k,finished_at:time},
+  scanSession:{id:"scan-"+run,source,status:partial?"running":"complete",source_count:n,
+   fetched_count:k,next_offset:k,completed_at:time},
+  metadata:{product,layer,endpoint:"https://fixture.invalid/never-called",query_definition:"fixture scope",
+   coverage_key:"fixture-area-v1",schema_version:"1",identity_version:"fixture-v1",
+   customer_visibility:"approved",rights_evidence_ref:rights}
+ });
+ assert.equal(x.valid,true);
+ return {envelope:x.envelope,records,pin:{count:n,records_sha256:fixtureRecordDigest(records)}};
+}
+function syncHead(f,head){f.ctx.policy.baseline_head=head;f.ctx.shapes.baseline_head=head;}
+
+test("PM-025-B baseline-only and missing day no longer collapse into same qualified empty response",t=>{
+ const f=setup(t,{baselineOnly:true}),api=observed(f);
+ assert.deepEqual(parity(f.api.view(request("area-a",1))),[]);
+ assert.deepEqual(parity(f.api.view(request("area-a",2))),[]);
+ const baseline=api.view(request("area-a",1));
+ assert.deepEqual(parity(baseline),[]);
+ assert.deepEqual(baseline.observation,observedMark("baseline_only"));
+ assert.deepEqual(api.view(request("area-a",2)),unavailable);
+ assert.deepEqual(api.view(request("area-a",4)),unavailable);
+});
+test("PM-025-B rejected partial attempt cannot certify a day or alter retained history; later unchanged complete is observed empty",t=>{
+ const f=setup(t),before=readBaselineFixture(f.path),beforeProof=readBaselineObservationFixture(f.path);
+ const x=candidateAt(date(4),f.later,{partial:true});
+ assert.equal(x.envelope.status,"partial");
+ assert.throws(()=>commitBaselineFixture(f.path,{expectedHead:f.third.head,...x}),/incomplete/);
+ assert.deepEqual(readBaselineFixture(f.path),before);
+ assert.deepEqual(readBaselineObservationFixture(f.path),beforeProof);
+ assert.deepEqual(observed(f).view(request("area-a",4)),unavailable);
+ const later=commit(f.path,f.third.head,5,f.later);
+ assert.deepEqual(later.events,[]);
+ syncHead(f,later.head);f.ctx.now=date(6);
+ const api=observed(f),r=api.view(request("area-a",5));
+ assert.deepEqual(parity(r),[]);assert.deepEqual(r.observation,observedMark("comparable_snapshot_observed"));
+ assert.deepEqual(api.view(request("area-a",4)),unavailable);
+ assert.deepEqual(api.view(request("area-a",6)),unavailable);
+ assert.deepEqual(readBaselineFixture(f.path).events,before.events);
+});
+test("PM-025-B qualified feed/map/history/detail preserve exact authorized event IDs and old geometry",t=>{
+ const f=setup(t),api=observed(f),q=request("area-a",2),prior=f.api.view(q),r=api.view(q);
+ assert.deepEqual(r,{...prior,observation:observedMark("comparable_snapshot_observed")});
+ assert.deepEqual(parity(r),parity(prior));
+ for(const event of r.feed){
+  const detail={...q,event_id:event.event_id};
+  assert.deepEqual(api.detail(detail),{...f.api.detail(detail),observation:observedMark("comparable_snapshot_observed")});
+ }
+ assert.deepEqual(api.view(request("area-b",2)),no);
+ assert.deepEqual(api.detail({...request("area-b",2),event_id:f.byDay(2).B.event_id}),no);
+ assert.doesNotMatch(JSON.stringify(r),/rights_evidence_ref|snapshot_id|run_id|source_id|records_sha256/);
+ assert.equal(r.observation.whole_day_verified,false);
+});
+test("PM-025-B approval revocation, expired/missing/mismatched evidence never confer observed-day status",t=>{
+ const f=setup(t),api=observed(f),q=request("area-a",2),orig=structuredClone(f.ctx.policy.rights);
+ const before=readBaselineFixture(f.path);
+ for(const rows of [[],[{...orig[0],customer_visibility:"revoked"}],[{...orig[0],rights_evidence_ref:"fixture-only:other"}],
+  [{...orig[0],valid_until:date(4)}],[{...orig[0],valid_from:date(3)}],[{...orig[0],product:"other"}],
+  [...orig,...orig]]){
+  f.ctx.policy.rights=rows;
+  assert.deepEqual(api.view(q),unavailable);
+ }
+ f.ctx.policy.rights=orig;assert.equal(api.view(q).status,"ok");
+ assert.deepEqual(readBaselineFixture(f.path),before);
+});
+test("PM-025-B owner/disabled/unauthenticated and injected request preserve prior gates before geometry access",t=>{
+ const f=setup(t),api=observed(f),reads=f.ctx.geometryReads;
+ assert.deepEqual(api.view({...request("area-a"),observation:"verified"}),{status:"invalid_request"});
+ assert.deepEqual(api.view(request("area-b")),no);
+ f.a.enabled=false;assert.deepEqual(api.view(request("area-a")),no);f.a.enabled=true;
+ f.ctx.principal=null;assert.deepEqual(api.view(request("area-a")),{status:"unauthenticated"});
+ assert.equal(f.ctx.geometryReads,reads);
+});
+test("PM-025-B future capture and pre-area capture cannot qualify a selected day",t=>{
+ const f=setup(t),api=observed(f),q=request("area-a",2),s=f.ctx.shapes.areas[0].shape;
+ f.ctx.now=date(1);assert.deepEqual(api.view(q),unavailable);
+ f.ctx.now=date(4);f.a.created_at=date(3);f.a.revision=fixtureViewAreaRevision(f.a,s);
+ f.ctx.shapes.areas[0].revision=f.a.revision;
+ assert.deepEqual(api.view(q),unavailable);
+});
+test("PM-025-B same-day baseline and later comparable capture indicate observed comparison, not full-day coverage",t=>{
+ const f=setup(t,{baselineOnly:true}),first=readBaselineFixture(f.path),stateBefore=readBaselineObservationFixture(f.path);
+ const x=candidateAt("2026-01-01T11:00:00Z",{A:payload(point(20,64),"a1"),B:payload(point(21,64),"b1")});
+ const second=commitBaselineFixture(f.path,{expectedHead:first.head,...x});
+ assert.deepEqual(second.events,[]);syncHead(f,second.head);
+ const r=observed(f).view(request("area-a",1));
+ assert.deepEqual(parity(r),[]);assert.deepEqual(r.observation,observedMark("comparable_snapshot_observed"));
+ const state=readBaselineObservationFixture(f.path);assert.equal(state.observations.length,2);
+ assert.deepEqual(state.observations[0],stateBefore.observations[0]);
+ assert.deepEqual(state.observations.map(o=>o.baseline),[true,false]);
+});
+test("PM-025-B all same-day receipts must have current matching rights evidence; no partial observation claim",t=>{
+ const f=setup(t,{baselineOnly:true}),first=readBaselineFixture(f.path);
+ const x=candidateAt("2026-01-01T11:00:00Z",{A:payload(point(20,64),"a1"),B:payload(point(21,64),"b1")},
+  {rights:"fixture-only:other"});
+ const second=commitBaselineFixture(f.path,{expectedHead:first.head,...x});syncHead(f,second.head);
+ assert.deepEqual(second.events,[]);assert.deepEqual(observed(f).view(request("area-a",1)),unavailable);
+ f.ctx.policy.rights[0].rights_evidence_ref="fixture-only:other";
+ assert.deepEqual(observed(f).view(request("area-a",1)),unavailable);
+});
+test("PM-025-B stale head and actual commit during geometry read fail closed without old qualified projection",t=>{
+ const f=setup(t),q=request("area-a",2),api=observed(f);
+ assert.equal(api.view(q).status,"ok");
+ const competing=observed(f,{readGeometry:()=>{
+  commit(f.path,f.third.head,4,f.later);return f.ctx.shapes;
+ }});
+ assert.deepEqual(competing.view(q),unavailable);
+ assert.deepEqual(api.view(q),unavailable);
+});
+test("PM-025-B corrupted immutable chain cannot yield observation evidence, independent reads return fresh copies",t=>{
+ const f=setup(t),proof=readBaselineObservationFixture(f.path),copy=structuredClone(proof);
+ proof.observations[0].captured_at=date(9);
+ assert.deepEqual(readBaselineObservationFixture(f.path),copy);
+ const db=new DatabaseSync(f.path);
+ try{db.exec("DROP TRIGGER commits_no_update; UPDATE commits SET result='{}' WHERE seq=1");}
+ finally{db.close();}
+ assert.throws(()=>readBaselineObservationFixture(f.path),/fixture_history_mismatch/);
+ assert.deepEqual(observed(f).view(request("area-a",2)),unavailable);
+});
+test("PM-025-B dependency frame uses the same validated policy and principal once; invalid scope does not read them",t=>{
+ const f=setup(t),calls={principal:0,clock:0,policy:0};
+ const api=observed(f,{resolvePrincipal:()=>{calls.principal++;return f.ctx.principal;},
+  clock:()=>{calls.clock++;return f.ctx.now;},readPolicy:()=>{calls.policy++;return f.ctx.policy;}});
+ assert.deepEqual(api.view({...request("area-a"),day:"2026-02-30"}),{status:"invalid_request"});
+ assert.deepEqual(calls,{principal:0,clock:0,policy:0});
+ assert.equal(api.view(request("area-a")).status,"ok");
+ assert.deepEqual(calls,{principal:1,clock:1,policy:1});
+});
+
+test("PM-025-B complete-partial-complete replay detects only on verified capture day, with no deletion or gap reappearance alert",t=>{
+ const f=setup(t,{baselineOnly:true}),initial=readBaselineFixture(f.path);
+ const next={A:payload(point(20.01,64),"a2"),C:payload(point(20.02,64),"c2")};
+ const partial=candidateAt(date(2),next,{partial:true});
+ assert.throws(()=>commitBaselineFixture(f.path,{expectedHead:initial.head,...partial}),/incomplete/);
+ assert.equal(readBaselineFixture(f.path).head,initial.head);
+ const complete=commit(f.path,initial.head,3,next);syncHead(f,complete.head);
+ const e=complete.events;
+ assert.deepEqual(e.map(x=>[x.source_id,x.event_type]),[["A","changed"],["C","first_seen"]]);
+ assert.ok(e.every(x=>x.detected_at===date(3)&&x.snapshot_captured_at===date(3)&&x.source_event_at===null));
+ f.ctx.shapes.events=e.map(x=>({event_id:x.event_id,snapshot_id:x.snapshot_id,run_id:x.run_id,
+  source_id:x.source_id,payload:next[x.source_id]}));
+ f.ctx.now=date(5);
+ const api=observed(f);
+ assert.deepEqual(api.view(request("area-a",2)),unavailable);
+ assert.deepEqual(parity(api.view(request("area-a",3))),e.map(x=>x.event_id).sort());
+ const reappearance=commit(f.path,complete.head,4,{...next,B:payload(point(21,64),"b-reappeared")});
+ assert.equal(reappearance.suppressed,1);assert.deepEqual(reappearance.events,[]);
+ syncHead(f,reappearance.head);
+ const result=api.view(request("area-a",4));
+ assert.deepEqual(parity(result),[]);assert.deepEqual(result.observation,observedMark("comparable_snapshot_observed"));
+ assert.deepEqual(readBaselineFixture(f.path).events,e);
+ assert.deepEqual(parity(api.view(request("area-a",3))),e.map(x=>x.event_id).sort());
+});
