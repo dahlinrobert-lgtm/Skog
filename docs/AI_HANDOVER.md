@@ -14285,3 +14285,8 @@ Reconciliation: #2303 verifierat merged, ny bas `d6fac94ce97c5b8ebc95fa38e654167
 
 
 **Publiceringspreflight:** #2308 nu verifierat merged; ny main `1589fc42cc493d5559c8e899f2f1d09918d9abee`. 23 observerade öppna PR med direkt status/head/filkontroll; nio äldre handover-only overlap REVIEW, inget observerat aktuellt HOLD, fullständighet okänd. Append på färsk main; inga nya kodtester.
+
+
+### PM-036-MISTRAL-OIDC-019 — separat ägargodkännande GitLab workspace raw HTTP (2026-12-25)
+
+#2309 verifierat merged, main `fe6f5e7aa3885fb0f875a495b77c72f1b564427c`. [Avgränsning och ägarprocedur §21](../.github/ci/pm036-mistral-oidc/READINESS_20261225.md#21-pm-036-mistral-oidc-019--owner-approval-for-single-workspace-gitlab-raw-http-block-2026-12-25). Ägaren godkände endast GitLab raw HTTP Allowed→Blocked i Skogssikt AI. Kontrollera workspace-scope, tool Blocked/raw HTTP Allowed och kända beroenden före ändring; inga dokumenterade operativa GitLab-beroenden i de tre statusdocs, ej komplett census. Nedre raw HTTP-reglaget endast, behåll tool Blocked. Återbesök/reload workspace och observera båda Blocked, org båda Allowed samt GitHub Restricted med exakt tre tillåtna läsverktyg och 19 interaktiva Blocked; stoppa vid avvikelse. Status APPROVED / EXECUTION AND UI READBACK PENDING, ingen adminåtgärd utförd, ägaren har portalstyrning. Ingen org-/GitHub-/annan connector-ändring, kostnad, API/model, token/credential, OIDC-registration, dispatch eller live denial-test. Övriga 14 separat beslut, 6 dokumentära match/10 unknown, OIDC/PCP RG01–12 HOLD. Preflight 23 observerade öppna PR med direkt state/head/fillista, nio äldre handover-only REVIEW, inget observerat aktuellt HOLD, fullständighet okänd; docs-only append, inga nya kodtester/auto-merge.
