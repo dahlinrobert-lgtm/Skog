@@ -1041,3 +1041,42 @@ Preflight 23 observed open PRs with direct state/head/file-list checks,
 nine older handover-only overlap REVIEW, no observed current overlap
 or missing known list; completeness unknown. Docs-only append, no code
 tests or auto-merge.
+
+
+## 28. PM-036-MISTRAL-OIDC-026 — Stripe workspace read-only evidence and proposed tool block (2026-12-25)
+
+#2315 verified merged at `692817ba6f81569e1f19f2a3a205b14f6f3e9e98`. Two new owner screenshots:
+Skogssikt AI workspace name, workspace-scoped URL and Permissions text
+explicit "for this workspace"; Stripe tool policy Allowed selected,
+Restricted appears disabled, Blocked available; no separate raw HTTP
+control visible in the supplied view. Connections tab displays
+"No connections yet" and Connect button, zero displayed connections.
+No connection action or user/payment data opened in the supplied evidence.
+This corroborates prior organization zero connected users and limited
+dependency search in §27, not proof of no other credential, shared
+access, runtime reach or actual dependency. No fresh organization Stripe
+detail observation in these screenshots; prior organization catalog
+Allowed only. Do not infer HTTP denial from absent control or catalog dash.
+
+Propose separate explicit owner approval for one change only: Stripe tool
+Allowed to Blocked in Skogssikt AI, conditional on owner confirmation of
+no known dependent workload, fresh scope/selection still matching and
+read-only organization Stripe baseline (Allowed as expected; stop if
+different). No raw HTTP change, organization permission change, Connect,
+account disconnection, GitHub/GitLab change, other connector or live
+request. After approval and owner execution, revisit/reload workspace
+Permissions, confirm Blocked and Connections still empty, read-only
+organization Stripe policy unchanged, and check workspace GitHub detailed
+Restricted policy remains as §26 (three exact allowed and 19 interactive
+blocked); stop on unexpected scope or drift. No bulk action. Separate
+owner review before proceeding to batch B. Status UI PREFLIGHT OBSERVED /
+BLOCK APPROVAL PENDING, actual denial untested. No Mistral API/model,
+token, registration, credential, dispatch or extra spend initiated by
+assistant. OIDC/PCP RG01–12 HOLD; six documentary matches and ten unknown
+unchanged.
+
+Preflight 24 observed open PRs with direct state/head/file-list checks;
+#2314 active central handover overlap HOLD, nine older handover-only
+overlap REVIEW, completeness unknown. Append-only candidate preserved
+until #2314 terminal and fresh main/preflight. Docs only, no code tests
+or auto-merge.
