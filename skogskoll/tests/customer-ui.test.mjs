@@ -187,3 +187,62 @@ for (const [label, html] of [["source", sourceHtml], ["Pages", publishedHtml]]) 
     assert.equal(h.elements.nextFeedDay.disabled, false);
   });
 }
+
+
+// Standalone owner preview: exercise the exact shipped feed, not a second implementation.
+const previewHtml = readFileSync(new URL("./fixtures/pm028-feed-mobile-preview.html", import.meta.url), "utf8");
+const { createHash } = await import("node:crypto");
+const previewScript = previewHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+const previewStyle = previewHtml.match(/<style>([\s\S]*?)<\/style>/)?.[1];
+
+test("PM-028 preview preserves exact merged feed markup, handler and styling", () => {
+  assert.deepEqual(feedParts(previewHtml), feedParts(sourceHtml));
+  assert.deepEqual(feedParts(previewHtml), feedParts(publishedHtml));
+  const tokens = readFileSync(new URL("../assets/css/tokens.css", import.meta.url), "utf8");
+  const shell = readFileSync(new URL("../assets/css/app-shell.css", import.meta.url), "utf8");
+  assert.equal(previewStyle, "\n" + sourceHtml.match(/<style>([\s\S]*?)<\/style>/)[1] + "\n" + tokens + "\n" + shell + "\n");
+  assert.match(previewHtml, /Isolerad testvy · inga verkliga data/);
+  assert.match(previewHtml, /name="viewport" content="width=device-width, initial-scale=1"/);
+});
+
+test("PM-028 preview has only hash-pinned inline script and style and no external references", () => {
+  assert.ok(previewScript && previewStyle);
+  const digest = value => createHash("sha256").update(value).digest("base64");
+  const policy = "default-src 'none'; script-src 'sha256-" + digest(previewScript) + "'; style-src 'sha256-" + digest(previewStyle) + "'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
+  assert.ok(previewHtml.includes('<meta http-equiv="Content-Security-Policy" content="' + policy + '">'));
+  assert.ok(previewHtml.indexOf("Content-Security-Policy") < previewHtml.indexOf("<style>"));
+  assert.equal((previewHtml.match(/<script\b/gi) || []).length, 1);
+  assert.equal((previewHtml.match(/<style\b/gi) || []).length, 1);
+  assert.doesNotMatch(previewHtml, /\b(?:src|href|srcset|action|poster|on[a-z]+|style)\s*=|<(?:link|iframe|img|object|embed|form|base)\b|@import\b|url\s*\(/i);
+  assert.equal(previewScript, '\nconst byId=id=>document.getElementById(id);\n' + feedParts(sourceHtml).code + '\nbyId("previewClearDate").addEventListener("click",()=>{\n flowDate.value="";\n flowDate.dispatchEvent(new Event("change"));\n});\n');
+});
+
+test("PM-028 preview exact handler passes invalid date and civil day tests", () => {
+  const h = feedHarness(previewHtml);
+  h.check("2026-12-25");
+  h.change("2024-02-29"); h.check("2024-02-29");
+  h.change(""); h.check("2024-02-29");
+  h.next(); h.check("2024-03-01");
+  h.previous(); h.check("2024-02-29");
+  h.change("9999-12-31"); h.next(); h.check("9999-12-31");
+});
+
+test("PM-028 preview test-only clear button executes the real change listener", () => {
+  const handlers = new Map();
+  const elements = Object.fromEntries(["flowDate", "previousFeedDay", "nextFeedDay", "feedSelectedDay", "previewClearDate"].map(id => [id, {
+    value: "", disabled: false, textContent: "",
+    addEventListener(event, callback) { handlers.set(id + ":" + event, callback); },
+    dispatchEvent(event) { handlers.get(id + ":" + event.type)(); }
+  }]));
+  class LocalEvent { constructor(type) { this.type = type; } }
+  runInNewContext(previewScript, { Date, Event: LocalEvent, document: {
+    getElementById(id) { assert.ok(Object.hasOwn(elements, id)); return elements[id]; }
+  }}, { timeout: 1000 });
+  elements.flowDate.value = "2024-12-31";
+  handlers.get("flowDate:change")();
+  handlers.get("previewClearDate:click")();
+  assert.equal(elements.flowDate.value, "2024-12-31");
+  assert.equal(elements.feedSelectedDay.textContent, "Snapshot för vald dag: 2024-12-31");
+  handlers.get("nextFeedDay:click")();
+  assert.equal(elements.flowDate.value, "2025-01-01");
+});
