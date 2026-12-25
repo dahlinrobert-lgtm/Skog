@@ -1,0 +1,106 @@
+{
+  "feature-delta-v1": {
+    "files": [
+      {
+        "path": "20261208T211453Z.json",
+        "before": 164,
+        "after": 164,
+        "added": 161,
+        "updated": 0,
+        "removed": 161
+      },
+      {
+        "path": "20261210T205745Z.json",
+        "before": 164,
+        "after": 164,
+        "added": 161,
+        "updated": 0,
+        "removed": 161
+      },
+      {
+        "path": "20261210T212119Z.json",
+        "before": 164,
+        "after": 164,
+        "added": 0,
+        "updated": 0,
+        "removed": 0
+      },
+      {
+        "path": "20261210T221422Z.json",
+        "before": 164,
+        "after": 164,
+        "added": 0,
+        "updated": 0,
+        "removed": 0
+      }
+    ],
+    "source_archive_bytes": 1742087,
+    "gzip_same_expanded_bytes": 478170,
+    "frame_bytes": 320937,
+    "geometry_pool_bytes": 91102,
+    "manifest_bytes": 494,
+    "pooled_bytes": 412533,
+    "exact_expanded_archive_files": 4,
+    "geometry_occurrences": 322,
+    "unique_geometries": 161,
+    "payload_overlap": {
+      "previous_payloads": 161,
+      "current_payloads": 161,
+      "content_multiset_overlap": 161,
+      "geometry_multiset_overlap": 161
+    },
+    "full_snapshot_reconstruction_verified": false
+  },
+  "completed-feature-delta-v1": {
+    "files": [
+      {
+        "path": "completed_20261208T211512Z.geojson.gz",
+        "before": 1631,
+        "after": 1631,
+        "added": 1057,
+        "updated": 1,
+        "removed": 1057
+      },
+      {
+        "path": "completed_20261210T205804Z.geojson.gz",
+        "before": 1631,
+        "after": 1631,
+        "added": 1057,
+        "updated": 1,
+        "removed": 1057
+      },
+      {
+        "path": "completed_20261210T212134Z.geojson.gz",
+        "before": 1631,
+        "after": 1631,
+        "added": 0,
+        "updated": 0,
+        "removed": 0
+      },
+      {
+        "path": "completed_20261210T221441Z.geojson.gz",
+        "before": 1631,
+        "after": 1631,
+        "added": 0,
+        "updated": 0,
+        "removed": 0
+      }
+    ],
+    "source_archive_bytes": 9243405,
+    "gzip_same_expanded_bytes": 9243405,
+    "frame_bytes": 347133,
+    "geometry_pool_bytes": 4468129,
+    "manifest_bytes": 515,
+    "pooled_bytes": 4815777,
+    "exact_expanded_archive_files": 4,
+    "geometry_occurrences": 2116,
+    "unique_geometries": 1058,
+    "payload_overlap": {
+      "previous_payloads": 1058,
+      "current_payloads": 1058,
+      "content_multiset_overlap": 1058,
+      "geometry_multiset_overlap": 1058
+    },
+    "full_snapshot_reconstruction_verified": false
+  }
+}
