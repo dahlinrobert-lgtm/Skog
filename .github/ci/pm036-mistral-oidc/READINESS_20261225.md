@@ -1467,3 +1467,40 @@ Preflight: 23 observed open PRs with direct state/head/file-list checks;
 nine older handover-only overlap REVIEW, no observed current overlap or
 missing known list; completeness unknown. Three status documents and
 readiness fetched. Docs-only append, no code tests or auto-merge.
+
+
+## 39. PM-036-MISTRAL-OIDC-037 — Outlook organization restoration and workspace block observed (2026-12-25)
+
+#2327 verified merged; pinned main 55ec091b98d7b0175822a1285eb132ca63376ce7. Two new owner screenshots:
+(1) Outlook organization Permissions, explicit whole organization and
+organization URL, Allowed selected and Saved visible; (2) Skogssikt AI
+workspace Outlook Permissions, explicit this workspace and workspace URL,
+Blocked selected. These are separate UI observations matching the desired
+scope split of §37 and correcting the organization deviation in §38.
+No assistant portal mutation. The workspace target is already observed;
+do not repeat or undo it merely to obtain evidence. The renewed review
+before workspace mutation requested by §38, accidental-change confirmation,
+no-known-dependency attestation and fresh GitHub 28 comparison were not
+supplied before the observed state; do not mark these gates satisfied.
+No independent reload/audit, effective runtime denial, impact assessment,
+connection-count recheck or proof of simultaneous state inferred.
+
+HOLD further connector changes. Obtain read-only Outlook workspace
+Connections (expected No connections yet / zero displayed), verify
+organization Allowed remains after the workspace change, and obtain owner
+confirmation of the scope correction, any intentional concurrent change
+and no known Mistral Outlook-dependent workload. Complete pending GitHub
+workspace read-only 28 comparison: exactly get_commit, get_file_contents,
+pull_request_read Allowed, other 25 Blocked; explicit owner observation
+or screenshots accepted, distinguish evidence type. Prior GitHub interactive
+19 group Blocked and Restricted are historical collateral observations.
+Stop on drift, connection or dependency; no repeat toggles and no other
+policy change pending review. Slack/Teams HOLD; Outlook Calendar separate.
+No Connect/revoke/disconnect/HTTP/mail/account/API/model/token/credential/
+dispatch/spend/live-denial initiated. OIDC/PCP RG01–12 HOLD; six documentary
+matches and ten unknown unchanged.
+
+Preflight: 23 observed open PRs with direct state/head/file-list checks;
+nine older handover-only overlap REVIEW, no observed current overlap or
+missing known list; completeness unknown. Three status documents and
+readiness fetched. Docs-only append, no code tests or auto-merge.
