@@ -86,9 +86,10 @@ class QualificationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/"scripts").mkdir();p=root/"scripts/ci_snapshot_benchmark.py";p.write_text("raise RuntimeError('not executed')")
             with self.assertRaises(ValueError):q.load_benchmark(root)
-    def test_inert_yaml_actions_pins_no_provider_calls(self):
-        path=ROOT/".github/ci/snapshot-node24-synthetic-qualification.yml"
-        self.assertFalse((ROOT/".github/workflows/snapshot-node24-synthetic-qualification.yml").exists())
+    def test_activation_yaml_actions_pins_no_provider_calls(self):
+        path=ROOT/".github/workflows/snapshot-node24-synthetic-qualification.yml"
+        self.assertFalse((ROOT/".github/ci/snapshot-node24-synthetic-qualification.yml").exists())
+        self.assertEqual(q.WORKFLOW_REF,q.REPO+"/.github/workflows/"+path.name+"@refs/heads/main")
         s=path.read_text();y=yaml.load(s,Loader=yaml.BaseLoader)
         self.assertEqual(set(y["on"]),{"workflow_dispatch"});self.assertEqual(y["permissions"],{"contents":"read"})
         self.assertEqual(set(y["jobs"]),{"worker","gate"})
@@ -113,3 +114,11 @@ class QualificationTests(unittest.TestCase):
         dl=next(k for k in y["jobs"]["gate"]["steps"] if k.get("uses","").startswith("actions/download-artifact@"))
         self.assertEqual(dl["with"]["pattern"],"snapshot-worker-*")
         self.assertNotIn("merge-multiple",dl["with"])
+
+    def test_activation_changes_only_reviewed_workflow_comment(self):
+        path=ROOT/".github/workflows/snapshot-node24-synthetic-qualification.yml"
+        b=path.read_bytes()
+        active='# MANUAL SYNTHETIC QUALIFICATION ONLY — separate owner approval for one dispatch.'.encode()
+        self.assertTrue(b.startswith(active+b"\n"))
+        restored=b.replace(active,'# INERT CANDIDATE. Move to .github/workflows only by separate owner approval.'.encode(),1)
+        self.assertEqual(hashlib.sha256(restored).hexdigest(),"788a0bd517dff19b7f25219dcedc07ba603218bd8017b11a5c81c50e7f595008")

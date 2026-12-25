@@ -1,4 +1,4 @@
-# INERT CANDIDATE. Move to .github/workflows only by separate owner approval.
+# MANUAL SYNTHETIC QUALIFICATION ONLY — separate owner approval for one dispatch.
 name: Snapshot Node24 synthetic artifact qualification (HOLD)
 on:
   workflow_dispatch:
