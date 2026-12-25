@@ -169,3 +169,66 @@ input/revision/mandat/budget/förfallotid, duplicate/stale/unknown-stop och
 inga API-anrop. Därefter separat ägarbedömning av manuellt syntetiskt
 prov enligt Etapp B. Ingen faktisk delegation eller automatiserad
 överföring förrän separat klarerad och kvalificerad.
+
+
+## 6. Etapp A2 – beställningsutkast och en prompt, flera modeller (2026-12-25)
+
+Ägaren bad fortsätta efter #2344 och frågade om en enda ChatGPT-prompt kan
+delas upp så Mistral arbetar med en del parallellt, med redovisning av
+AI-bidraget. Målbild: ChatGPT huvudsamordnare, Robert beslutsägare, Mistral
+begränsad specialist. Detta är inte etablerad direktkommunikation i dagens
+ChatGPT-session och inte stående mandat, verifierad integration eller en
+produktutfästelse om bakgrundskörning.
+
+1. ChatGPT delar prompten i självständiga deluppgifter, behåller huvudbeslut
+   och integration och tillämpar urvalet i §5. Ingen automatisk vidarebefordran
+   av hela prompten eller privata projektfiler.
+2. För en vald kandidat förbereds ett exakt beställningsutkast med work-ID,
+   nytt oföränderligt message-ID vid ändring, pinned indata/revision,
+   referens till överordnad prompt (hash, ej text), separat reviewer, modell,
+   scope/villkor, rubric, token-/kostnadstak för modell **och** granskning,
+   förfallotid och förbud. Verkligt modellval ska grundas på uppgiftens
+   behov samt aktuell verifierad tillgänglighet, pris och resultatkvalitet;
+   kod-, snabb- och allmänmodell är enbart mock-kategorier i detta prov.
+3. En framtida separat kvalificerad samordnare/API-broker får efter specifikt
+   ägarbeslut anropa godkänd Mistral-modell för minsta uttryckligt klarerade
+   input, medan ChatGPT gör oberoende arbete. Första prov: exakt ett
+   syntetiskt uppdrag, inga skrivverktyg, ingen retry. Senare kan Robert
+   besluta separat om ett snävt stående mandat och budget för lågriskarbete,
+   med verkställbara gränser och revocation; inte behöva godkänna varje
+   prompt inom ett sådant faktiskt etablerat mandat. Automatisk fortsättning
+   efter avslutad chatt kräver separat auktoriserad jobbtjänst; ingen sådan
+   etableras här.
+4. Svar är UTKAST, inte instruktioner eller auktoritet. Validera transport,
+   identitet, pin, schema, budget, freshness och reviewer. Oberoende
+   granskning innan integrering; okänd/utebliven leverans stoppar
+   Mistral-spåret, inte nödvändigtvis oberoende ChatGPT-arbete.
+5. Redovisa normalt även i den samlade slutrapporten: om Mistral faktiskt
+   kontaktades, verifierad modell/version, deluppgift, work/message-ID,
+   resultatstatus, oberoende granskning, faktiska tokens/kostnad om verifierade
+   (annars unknown). Skilj föreslagen, skickad, mottagen och granskad;
+   skriv uttryckligen ingen Mistralkontakt när sådan inte skett.
+
+Offline-referens: [delegation_order_rehearsal.py](../.github/ci/pm036-mistral-oidc/delegation_order_rehearsal.py).
+Den omklassificerar vald syntetisk kandidat från batchen (litar inte på
+caller-advice), kräver exakt pin/reviewer-match och slutet kontrakt, räknar
+kanoniskt SHA-256 av syntetisk order + selector-input (mock-work-/mock-msg-ID,
+ej faktiska PCP-ID), separata heltalsbudgetar inklusive reviewertokens/
+mikrokostnad i fiktiv EUR, max 300 s fönster från observation, kända
+mock-modeller och caller-supplied historik. Ändrat innehåll ger nytt
+message-ID men oförändrat work-ID; känd tidigare work/message-ID -> HOLD
+oavsett ny variant. Tom explicit historik är en fixture, inte bevis på
+frånvaro av verkliga försök. Okänd historik, fel, överbudget eller utgånget
+underlag -> HOLD. Ägarreferens är endast syntetisk hash, inte verifierat
+mandat. Ingen textprompt, verklig modell/pris, faktisk kryptografisk attest,
+autentisering, persistent ledger, transport eller runtime; samtliga
+authority-flaggor false även vid fixture-approved. 18 nya + 94 tidigare =
+112/112 lokala testmetoder PASS (Python 3.12.16).
+
+Nästa: separat offline kontroll av mottaget syntetiskt svar och
+attribueringskvitto, exakt korrelation, modell-/usage-/cost-status, reviewer,
+failure/timeout/unknown och ingen retry eller verkställighet. Därefter
+separat ägarbedömning av manuellt syntetiskt prov enligt etapp B. Befintliga
+PCP-/konsult-/routing-/OIDC-grindar, ChatGPT:s AI-lagringsroll och
+Mistrals read-only avgränsning oförändrade. Inga verkliga anrop, credentials,
+nya behörigheter, datadelning eller kostnader.
