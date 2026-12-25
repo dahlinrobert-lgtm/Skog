@@ -142,3 +142,37 @@ replayed: 78 simulated requests, 83 combined, 24,169 delivered synthetic bytes,
 HOLD preserved. Raw receipt excluded from repository. Next: separate live
 opener and outer process deadline qualification candidate; actual external
 observation remains independently authorized.
+
+## 2026-12-25 — offline HTTPS contract and independent outer deadline (HOLD)
+
+Work-ID CI-SNAPSHOT-REPRODUCIBILITY-001-METADATA-COMPLETION. #2254 merged.
+Owner-approved PR only; original collector, replay, boundary, ledger and workflow
+unchanged. New unconnected HTTPS opener and fixed local POSIX subprocess fixture.
+No live continuation CLI/worker, workflow or dispatch wiring.
+
+HTTPS-only director with mandatory certificate and hostname validation, TLS >=1.2,
+no proxy/auth/cookie or alternate protocol handlers. Ambient certificate override
+and keylog variables refused. Exact pinned remaining ledger package scope, GET
+without payload, fixed headers and timeout <=8 s. Reconstructs request from
+validated intent rather than trusting mutable host/selector. Redirect responses
+301/302/303/307/308 close and refuse before follow; HTTP errors close and latch
+refusal. All HTTPS dispatch in tests replaced with synthetic responses; no actual
+TLS handshake or provider compatibility claim. The staged opener can only make
+network requests if explicitly invoked by future code, not by this PR's workflow.
+
+Sealed synthetic subprocess fixture (success, nonzero exit, or sleep) starts a
+separate POSIX session without shell, controlled environment; outer timeout
+kills process group and reaps child. Actual local sleep child returned SIGKILL
+(-9) at nominal 0.5 s timeout. Startup/scheduling/reap may exceed nominal
+deadline; this tests synthetic process termination, not live blocked socket
+cancellation, hard elapsed-time guarantee or escaping descendant cases.
+
+61/61 targeted local methods (48 previous +13 new); compile PASS. Separately
+replayed exact private historical receipt through merged package/response
+boundary and mocked HTTPS dispatch: all 39 synthetic packages, 78 simulated
+GETs, 83 combined attempts, 24,169 synthetic delivered body bytes, 616,984
+budget-accounted bytes. Zero real metadata requests. HOLD, all deny flags false.
+Raw artifact stays outside repository. No new OSV, install or lock approval.
+Next: sealed integrated worker and owner/ref/revision/attempt/receipt custody
+guards offline; live transport, wire accounting, independent live deadline and
+actual external observation separately gated.
