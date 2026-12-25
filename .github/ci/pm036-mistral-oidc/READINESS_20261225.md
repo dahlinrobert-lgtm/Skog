@@ -1656,3 +1656,54 @@ Preflight: all three status documents plus readiness fetched; 23 observed
 open PRs with direct state/head/file-list checks; nine older handover-only
 REVIEW, no observed current overlap or missing known list; completeness
 unknown. Docs-only append, no code tests or auto-merge.
+
+
+## 43. PM-036-MISTRAL-OIDC-041 — Slack/Teams workspace blocks observed and batch C read-only checkpoint (2026-12-25)
+
+#2331 verified merged (304471a3e8bfc379d0b6ce47d6e4b2a3d005a2c8); pinned main 304471a3e8bfc379d0b6ce47d6e4b2a3d005a2c8.
+Two owner screenshots explicitly scoped to Skogssikt AI workspace:
+Slack Permissions Blocked selected and Saved visible; Teams Permissions
+Blocked selected, no Saved label visible. This records observed target
+state, not an assistant action. Both contrast with §42 catalog Allowed
+baseline; §42 had zero workspace connections individually displayed and
+organization Allowed catalog rows. No separate pre-action detailed Allowed
+selection, explicit per-connector approval or no-known-dependency attestation
+received before the observed state. Retain the evidence gap; no retroactive
+approval or assertion of actor/actual changes beyond UI observation. Do not
+repeat or undo either block merely to obtain evidence. No claim of actual
+runtime denial, separate HTTP control, audited persistence or dependency absence.
+
+For batch B closeout, obtain combined owner read-only confirmation that Slack
+and Teams still have zero workspace connections and no known Mistral-workspace
+dependency, and one shared organization catalog comparison (Allowed rows)
+when convenient; retain previous baseline until then. Include outstanding
+Outlook dependency/concurrent-change attestation if known. No duplicate
+Slack/Teams Permissions screenshots needed absent drift. Pending checks are
+not passed, but do not prevent unrelated read-only inventory. GitHub final
+review schedule §41 unchanged; no GitHub detail now.
+
+Batch C read-only checkpoint: Box, Google Drive, SharePoint, BigQuery.
+§42 catalogs each Allowed at both scopes, organization zero connected users
+and HTTP dash. Counts of matching exact case-insensitive word/phrase lines in
+pinned AI_HANDOVER / SOURCE_STATUS / DATA_OVERVIEW respectively: Box 3/1/1
+(two planning lines and bounding-box technical reference repeated across docs);
+Google Drive 3/0/2 (including NVR manual backup/restore and PM-031 recheck);
+SharePoint 2/0/0; BigQuery 2/0/0 (planning references). Limited search, not a
+complete dependency or connected-workload census. NVR Google Drive backup is
+real project relevance, manual operator workflow per docs, not evidence that
+Mistral's Google Drive connector is needed; retain backups, OneDrive, Google
+account and other integrations unchanged. Treat Google Drive with particular
+care; no reading or listing backup files. For all four, inspect explicit
+workspace Permissions and Connections count only; reuse org catalog baseline;
+confirm each connector's Mistral-specific dependency/unknowns. No change until
+fresh scope/zero/dependency check and separate explicit owner approval for each
+eligible workspace-only block. If unsure, dependent or connected, hold that
+item. No bulk or organization changes; no Connect, revoke, disconnect, HTTP,
+account/content, API/model/token/credential/dispatch/spend/live-denial or portal
+mutation by assistant. OIDC/PCP RG01–12 HOLD; six documentary matches and ten
+unknown unchanged.
+
+Preflight: all three status documents plus readiness fetched; 23 observed
+open PRs with direct state/head/file-list checks; nine older handover-only
+REVIEW, no observed current overlap or missing known list; completeness
+unknown. Docs-only append, no code tests or auto-merge.
