@@ -21,7 +21,7 @@ jobs:
   offline-rehearsal:
     # Owner must check visibility, standard runner and no prior run.
     # Run 1 / attempt 1 only: no automatic retry or second manual dispatch.
-    if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'dahlinrobert-lgtm/Skog' && github.ref == 'refs/heads/main' && github.actor == 'dahlinrobert-lgtm' && github.triggering_actor == 'dahlinrobert-lgtm' && github.run_number == '1' && github.run_attempt == '1' && inputs.confirmation == 'RUN-OFFLINE-REHEARSAL-ONCE' }}
+    if: ${{ false && github.event_name == 'workflow_dispatch' && github.repository == 'dahlinrobert-lgtm/Skog' && github.ref == 'refs/heads/main' && github.actor == 'dahlinrobert-lgtm' && github.triggering_actor == 'dahlinrobert-lgtm' && github.run_number == '1' && github.run_attempt == '1' && inputs.confirmation == 'RUN-OFFLINE-REHEARSAL-ONCE' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
