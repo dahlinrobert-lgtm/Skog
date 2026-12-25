@@ -55,6 +55,20 @@ def expected(fixture):
     return source.replace(OLD_HEADER, NEW_HEADER).replace(OLD_GUARD, NEW_GUARD).encode()
 
 
+ACTIVE_SHA = "f07eb5028f75dcf5a3d1a077b9796487a1864e978cb0d7d180ddd3c9464c15bb"
+RETIRED_GUARD = NEW_GUARD.replace("if: ${{ ", "if: ${{ false && ", 1)
+
+
+def retired(active):
+    """Retirement is a single exact guard change; historical workflow stays reconstructible."""
+    if hashlib.sha256(active).hexdigest() != ACTIVE_SHA:
+        raise ValueError("active workflow pin drift")
+    source = active.decode()
+    if source.count(NEW_GUARD) != 1:
+        raise ValueError("retirement seam drift")
+    return source.replace(NEW_GUARD, RETIRED_GUARD).encode()
+
+
 def eligible(values):
     """Models only the literal equality conjunction; not a GitHub integration test."""
     return all(values.get(key) == value for key, value in CONDITIONS.items())
@@ -62,7 +76,24 @@ def eligible(values):
 
 class ActivationTests(unittest.TestCase):
     def test_exact_projection(self):
-        self.assertEqual(WORKFLOW.read_bytes(), expected(FIXTURE.read_bytes()))
+        active = expected(FIXTURE.read_bytes())
+        self.assertEqual(hashlib.sha256(active).hexdigest(), ACTIVE_SHA)
+        self.assertEqual(WORKFLOW.read_bytes(), retired(active))
+
+    def test_retirement_rejects_modified_active(self):
+        active = expected(FIXTURE.read_bytes())
+        with self.assertRaises(ValueError):
+            retired(active + b"x")
+
+    def test_retirement_only_changes_guard(self):
+        active = expected(FIXTURE.read_bytes())
+        actual = WORKFLOW.read_bytes()
+        self.assertEqual(actual, retired(active))
+        self.assertNotEqual(actual, active)
+        self.assertEqual(actual.replace(RETIRED_GUARD.encode(), NEW_GUARD.encode()), active)
+        self.assertEqual(actual.count(RETIRED_GUARD.encode()), 1)
+        self.assertNotIn(NEW_GUARD.encode(), actual)
+        self.assertIn(b"if: ${{ false && ", actual)
 
     def test_reject_modified_fixture(self):
         with self.assertRaises(ValueError):
@@ -94,7 +125,7 @@ class ActivationTests(unittest.TestCase):
         self.assertIn("    runs-on: ubuntu-24.04",text)
         self.assertIn("    timeout-minutes: 5",text)
         self.assertNotRegex(text, r"(?m)^\s+uses:")
-        self.assertIn("    if: ${{ " + EXPR + " }}", text)
+        self.assertIn("    if: ${{ false && " + EXPR + " }}", text)
 
     def test_shell_syntax(self):
         bash = shutil.which("bash")
