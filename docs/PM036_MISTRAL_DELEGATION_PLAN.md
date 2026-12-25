@@ -111,3 +111,61 @@ eller tysta uppgraderingar.
 Aktuellt: endast planeringsdokumentet; ingen dispatch, schemaläggning,
 modellkontakt, faktisk delegation, datadelning, kostnad, behörighet,
 backloggstatus eller ny huvudroll. RG01–12 och Mistral OIDC/API HOLD.
+
+
+## 5. Etapp A – syntetiskt uppgiftsurval (2026-12-25)
+
+Ägaren bedömde upplägget positivt och bad fortsätta efter #2341 (merge
+7df3576709ec5df5c29a9701617e3aebb5dfe11a). Detta är inte ett godkännande av externa
+anrop eller stående mandat. Bas b7947bed060c7876691f3f317b4553c492a08722 inkluderar oberoende #2342.
+
+Ny fristående offline-referens i
+[delegation_selection_rehearsal.py](../.github/ci/pm036-mistral-oidc/delegation_selection_rehearsal.py).
+Den ligger före befintlig Task/Grant/BudgetFixture i
+[project_manager_ai_routing.py](../scripts/project_manager_ai_routing.py),
+[ansvarspolicyn](../scripts/project_manager_ai_responsibility.py) och
+[konsultmandatet](../scripts/project_manager_ai_consultant.py).
+Ingen import, mutation eller ersättning av dessa grindar. PM-038:s
+prioriterings-/arbetsmiljöfilter förblir separat; ingen faktisk backlogg
+lästes in i urvalsmodellen och ingen prioritet ändras.
+
+| Syntetisk situation | Rådgivande disposition |
+| --- | --- |
+| PM-033–038 avgränsad second opinion, parallell låg-risk-analys eller dokumenterad felhypotes, klarerad syntetisk indata, separat reviewer, känd kostnad och rimlig nytta | PROPOSE_MISTRAL |
+| Normal uppgift utan signal, huvudbeslut, implementation eller deterministisk compute | KEEP_CHATGPT (befintlig behörig process; ej exekveringsmandat) |
+| Godkännande väntar, nyttan okänd eller en resursbesparing behöver mätas | AWAIT_OWNER |
+| Klarerat offentligt/sanerat (inte syntetiskt) underlag | AWAIT_OWNER – endast separat manuell konsultbedömning som nästa steg |
+| ChatGPT otillgänglig och annan oberoende reviewer tillgänglig | MANUAL_RESERVE_REVIEW, Robert initierar enligt kontinuitetsguiden |
+| Ej klarerat/känsligt underlag, stopp, driftad main, saknad reviewer, kostnads-/scope-/risk-/kapacitetsoklarhet, aktiv krock, blockerare eller faktisk live-/behörighetsåtgärd | HOLD |
+
+Input enbart ett slutet syntetiskt metadatakontrakt med mock-work-ID,
+syntetisk input-hash, två revisionspinnar, observationstid, PM-område,
+uppgiftstyp, signal, risk, dataklass, scope/koordination, reviewer,
+kostnads-/usage-status, kandidatens lämplighet/tillgänglighet,
+huvud-AI-status, nytta och ägarstatus. Categorical flags är calleruppgifter,
+inte autentiserad attest, faktisk dataklarering, pris eller aktiv
+modellstatus. Fem minuters syntetisk observationstid följer tidigare
+PR-preflight-heuristik, inte faktisk godkännande- eller provider-TTL.
+Ingen råtext, secrets, exakta verkliga uppgifts-ID, credential, uppgiftsdata
+eller verktyg. För resursbelastning krävs uppgiven positiv mätning för
+förslag; okänd eller endast plausibel nytta leder till avstämning om
+mätning. Ingen verklig mätning eller kostnadsfördelning utförd.
+
+Samtliga dispositioner har owner_review_required=true (avser eventuell
+delegering); dispatch/execution/budget/grant/promotion/transport=false,
+även vid fixture_approved. Batch 1–32 i inputordning, ingen ranking eller
+kö: ogiltig medlem håller hela batchen, identiska work-ID eller input-pin
+håller berörda kandidater. Ingen persistent deduplicering över nya
+körningar, faktisk prioriterings-/kollisionsmotor eller verifierad
+autentisering. Ett förslag behöver separat beställning, ägarbeslut,
+reviewer, exakt inputpin, budget, ansvarsnivå, kvalificerad kanal och
+samtliga redan etablerade grindar.
+
+18 nya lokala testmetoder, 76 tidigare = 94/94 PASS Python 3.12.16.
+Endast syntetiska kategorier, inga riktiga uppdrag valda. Nästa Etapp A2:
+förbered ett inert, versionspinnat beställningsutkast från ett valt
+syntetiskt förslag med stabil work/message-ID, exakt bindning av
+input/revision/mandat/budget/förfallotid, duplicate/stale/unknown-stop och
+inga API-anrop. Därefter separat ägarbedömning av manuellt syntetiskt
+prov enligt Etapp B. Ingen faktisk delegation eller automatiserad
+överföring förrän separat klarerad och kvalificerad.
