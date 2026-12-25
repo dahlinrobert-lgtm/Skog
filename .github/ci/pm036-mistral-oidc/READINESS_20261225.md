@@ -378,3 +378,40 @@ Publication HOLD: 24 observed open PRs with direct state/head/time and filenames
 #2298 active and overlaps docs/AI_HANDOVER.md, nine older handover-only overlaps,
 inventory completeness unknown. Preserve candidate branch; rebuild append-only
 against new main after #2298 terminal and fresh preflight. No new code tests.
+
+
+## 11. PM-036-MISTRAL-OIDC-009 — GitHub App user authorization (2026-12-25)
+
+Owner screenshot of MistralAI GitHub authorization details shows an existing
+user authorization, with last use displayed as within the last week and one
+installed account. The permission summary indicates identity verification,
+visibility of accessible resources, and actions on the user's behalf. This is
+documentary observation, not an actual user access token, effective permission
+test, token lifetime or proof of the most recent specific action. No account
+identifier, app/client/installation ID, screenshot or authorization URL stored.
+
+GitHub [Authorizing GitHub Apps](https://docs.github.com/en/apps/using-github-apps/authorizing-github-apps)
+and [user authentication](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-with-a-github-app-on-behalf-of-a-user)
+describe the intersection of user and app permissions for actions on behalf
+of the user. Therefore the user authorization is not by itself a grant of all
+the owner's repository write rights; the separate selected-repository
+installation observation in section 10 still matters. Public read access,
+account-level app permissions, actual token scope, other authorizations,
+shared connector context and effective enforcement remain distinct questions.
+Do not infer a separate legacy OAuth App grant from this GitHub App authorization,
+even though GitHub App user tokens use OAuth. The Authorized OAuth Apps list
+has not yet been observed; record it as unknown, not absent.
+
+Keep the current installation and user authorization unchanged at this step;
+no Revoke access, reconnect, token issuance, new grant or scope change.
+Next owner read-only observation: Settings → Applications → Authorized OAuth
+Apps, whether a distinct Mistral-related entry exists (do not disclose other
+apps or account details). Then recheck workspace service-account roles and
+credential/API-key absence, plus workspace shared resources. No role toggles
+or creation. The user-based GitHub connector is separate from GitHub Actions
+OIDC into the Mistral service account. No real API/model calls, registration,
+credentials, cost or workflow dispatch. OIDC/PCP RG01–12 remain HOLD.
+
+#2298 rechecked open and overlapping central handover; publication remains
+HOLD. Existing candidate appended and preserved; fresh main/preflight after
+terminal PR. No new code tests.
