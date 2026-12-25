@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "scope": "Samrad configured pilot only",
+  "window_utc": [
+    "2026-12-03",
+    "2026-12-25"
+  ],
+  "main_sha": "eafea0256e9ca0f0a036debb70c2cb43a6102bee",
+  "review_head_sha": "c99d16d8805956e1b975a534235f111be5f8b2f5",
+  "workflow_id": 405044649,
+  "scheduled_run_count": 23,
+  "runs": [
+    {
+      "id": 51796774809,
+      "created_at": "2026-12-25T14:04:30Z",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 51601089451,
+      "created_at": "2026-12-24T14:06:45Z",
+      "conclusion": "failure"
+    },
+    {
+      "id": 51351157270,
+      "created_at": "2026-12-23T14:04:26Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 51081299905,
+      "created_at": "2026-12-22T14:23:24Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 50838489190,
+      "created_at": "2026-12-21T15:49:39Z",
+      "conclusion": "failure"
+    },
+    {
+      "id": 50626299094,
+      "created_at": "2026-12-20T12:39:29Z",
+      "conclusion": "failure"
+    },
+    {
+      "id": 50487881044,
+      "created_at": "2026-12-19T12:33:26Z",
+      "conclusion": "failure"
+    },
+    {
+      "id": 50300863521,
+      "created_at": "2026-12-18T13:02:57Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 50064311581,
+      "created_at": "2026-12-17T13:30:12Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 49858838318,
+      "created_at": "2026-12-16T17:25:14Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 49701910009,
+      "created_at": "2026-12-16T02:29:04Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 49445091554,
+      "created_at": "2026-12-15T02:14:37Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 49169325992,
+      "created_at": "2026-12-13T21:57:52Z",
+      "conclusion": "failure"
+    },
+    {
+      "id": 49034631908,
+      "created_at": "2026-12-12T22:30:02Z",
+      "conclusion": "failure"
+    },
+    {
+      "id": 48900442437,
+      "created_at": "2026-12-11T23:45:12Z",
+      "conclusion": "failure"
+    },
+    {
+      "id": 48669695999,
+      "created_at": "2026-12-10T23:10:05Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 48408774057,
+      "created_at": "2026-12-09T21:24:33Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 48134843627,
+      "created_at": "2026-12-08T18:49:43Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 47905473700,
+      "created_at": "2026-12-07T19:56:27Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 47669229157,
+      "created_at": "2026-12-06T15:49:11Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 47538224379,
+      "created_at": "2026-12-05T15:47:28Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 47360968468,
+      "created_at": "2026-12-04T15:05:38Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 47061563940,
+      "created_at": "2026-12-03T07:52:37Z",
+      "conclusion": "success"
+    }
+  ],
+  "observed_snapshots": [
+    {
+      "run": 51351157270,
+      "job": 158646859187,
+      "commit": "c99d16d8805956e1b975a534235f111be5f8b2f5",
+      "path": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz",
+      "bytes": 400414,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-23T14:05:29.229653Z",
+      "commit_available": true,
+      "blob": "aa7e92d850e868b51147b7a59671c6bceefed4d4",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "1a7b353fe620451ee8650f37b5eec5e43ec2d023f10d18829a602e10f3dec317",
+      "on_main": false,
+      "on_review": true
+    },
+    {
+      "run": 51081299905,
+      "job": 157726843675,
+      "commit": "f6d9d910fa14c71ffc10836c62ef38eb5d98cca5",
+      "path": "data/samrad_snapshots/samrad_20261222T142450Z.json.gz",
+      "bytes": 400406,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-22T14:24:50.517470Z",
+      "commit_available": true,
+      "blob": "59bac9c519f56c915a29a9b58fc82351a7603642",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "c2dddb2badb765a24306aaf9055972eb2621f3f4c16e235102f62cd55bac5561",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 50300863521,
+      "job": 155154242136,
+      "commit": "1cfb01f614cf2fbeef32fe5b0833a47eb70a4518",
+      "path": "data/samrad_snapshots/samrad_20261218T130358Z.json.gz",
+      "bytes": 400406,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-18T13:03:58.936720Z",
+      "commit_available": true,
+      "blob": "0999743e36b9a93825d038cd6d859e896cb7683f",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "ea5c123aeda0728b16b95645096a15f35ef475aa337022fdb9ff0420f94e57f8",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 50064311581,
+      "job": 154342956032,
+      "commit": "c7e2fe03abf60a265064f682f118ee6359cbbcab",
+      "path": "data/samrad_snapshots/samrad_20261217T133059Z.json.gz",
+      "bytes": 400418,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-17T13:30:59.876648Z",
+      "commit_available": true,
+      "blob": "b74410939ffd9b76bf992112599e6211fa847990",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "b5edb2acd2ff2160c1c5312a7ab496ebf6cac135f79c3d62b32e50f1b612d3f4",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 49858838318,
+      "job": 153637791918,
+      "commit": "2f45a56c30220aac14d4d5aa1d02e32d677dfd6c",
+      "path": "data/samrad_snapshots/samrad_20261216T172624Z.json.gz",
+      "bytes": 400407,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-16T17:26:24.631460Z",
+      "commit_available": true,
+      "blob": "00128d84dce60882416280affaba75f8db8e2496",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "170f82fb7d64cb96b55614da19623843dfd1276738b5545f45c964108b4ecece",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 49701910009,
+      "job": 153101065528,
+      "commit": "95c2528a2ee6d4287e41c99628af6e787c6d0b59",
+      "path": "data/samrad_snapshots/samrad_20261216T022956Z.json.gz",
+      "bytes": 400407,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-16T02:29:56.400082Z",
+      "commit_available": true,
+      "blob": "670f5c8522aebaa95348173f8737d59248a59a68",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "6a93fc12aae7902603b545c88e2c2b9ab3d73ae82b97f6d4c8a1c0bdaedfa72e",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 49445091554,
+      "job": 152204079066,
+      "commit": "d055dec45e4db75de56a9e42b2a9b9fa3d1e9faa",
+      "path": "data/samrad_snapshots/samrad_20261215T021526Z.json.gz",
+      "bytes": 400418,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-15T02:15:26.986993Z",
+      "commit_available": true,
+      "blob": "80de93adde13d02e133d9a0b7f1be4ced5658aeb",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "140b02911a6267abb164a92428a681934f4f54ff3a37381ab842bef43ba0c58e",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 48669695999,
+      "job": 149592154263,
+      "commit": "11a11640ccab19f4cacbb0f0ee979aa69a5ca258",
+      "path": "data/samrad_snapshots/samrad_20261210T231050Z.json.gz",
+      "bytes": 400417,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-10T23:10:50.312202Z",
+      "commit_available": true,
+      "blob": "fcca5df444c24e9446ac98f6694b6b05a06ed6fe",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "fe5b5fb2e9ec4fa61adf8a46cf4d53b42f1d7cbb430e3d0e73c7120f2ff69534",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 48408774057,
+      "job": 148678285929,
+      "commit": "f715c0be99ed2d48655b99eae2daa86f078173d9",
+      "path": "data/samrad_snapshots/samrad_20261209T212527Z.json.gz",
+      "bytes": 400406,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-09T21:25:27.133842Z",
+      "commit_available": true,
+      "blob": "32dcc25fc35cd38dde4d7d84574f9984b2eb9060",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "6320b9d4f805fd470659bd0f2dd456b451da360b4e0bf7f6ad2bff4d8008469a",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 48134843627,
+      "job": 147720447757,
+      "commit": "a8c8ac00f657eed7c6bec799da4f85d0485161ad",
+      "path": "data/samrad_snapshots/samrad_20261208T185034Z.json.gz",
+      "bytes": 400417,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-08T18:50:34.227796Z",
+      "commit_available": true,
+      "blob": "573f761823801c74128a7f9cf9f72caa33c26a26",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "cec3b36f6fd16565c0acd95d1d3aaac24380e7f488161913d448bfc8cfd4d23b",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 47905473700,
+      "job": 146928716848,
+      "commit": "1114c68c24577a63b2783b8e3b07339d6c8cda72",
+      "path": "data/samrad_snapshots/samrad_20261207T195718Z.json.gz",
+      "bytes": 400406,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-07T19:57:18.760234Z",
+      "commit_available": true,
+      "blob": "0bb9f7a4aa6f467d0f07941ca8a589b066000cd8",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "feb0c65d766bf90af6ca45715891a206c083d439c1c528fd3d41de9983da0f14",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 47669229157,
+      "job": 146144206664,
+      "commit": "e9d3eee2de3b288bfd3dfe7129b4a62eef631623",
+      "path": "data/samrad_snapshots/samrad_20261206T154956Z.json.gz",
+      "bytes": 400405,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-06T15:49:56.824984Z",
+      "commit_available": true,
+      "blob": "ac2dde20518426fbca99c4786d5fec857f977533",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "528db6f838a0841f8570f8670fb546fe6c46da454f46f94965f431e148dc64c6",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 47538224379,
+      "job": 145730367402,
+      "commit": "fbba593182d61f757ea8f6d5d503362c7c7a76c6",
+      "path": "data/samrad_snapshots/samrad_20261205T154823Z.json.gz",
+      "bytes": 400408,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-05T15:48:23.788647Z",
+      "commit_available": true,
+      "blob": "026b63fa96121fed8dacf1d33255151e4afb2b95",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "a861ad8d57fee3ea0788b15ed41a5e83def0de8903e4d4d14a71bad71c97bca5",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 47360968468,
+      "job": 145138051409,
+      "commit": "4d08983ef479872eadfe023a56733ab5ab3586b6",
+      "path": "data/samrad_snapshots/samrad_20261204T150632Z.json.gz",
+      "bytes": 400414,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-04T15:06:32.622315Z",
+      "commit_available": true,
+      "blob": "67bcb46202ae78363826e6194a20ce004ccea15a",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "38b7b95be3266f86f2ed113e381ea6efafb84457bdf3099ad7974795eaa936e3",
+      "on_main": false,
+      "on_review": false
+    },
+    {
+      "run": 47061563940,
+      "job": 144098067759,
+      "commit": "edc2e80f1ddb4e28d1855b9c311b98116e5111d1",
+      "path": "data/samrad_snapshots/samrad_20261203T075321Z.json.gz",
+      "bytes": 400407,
+      "scope": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "status": "complete_for_configured_scope",
+      "checked_at": "2026-12-03T07:53:21.080827Z",
+      "commit_available": true,
+      "blob": "f5e2cfbbd1b22e74c8b2e7b56b98935d0be886bb",
+      "added": true,
+      "manifest_match": true,
+      "sha256": "9cc20aed796a8d9c59d09587643e489d2f20ad2ad9ac2932a0b3291a9f3c746e",
+      "on_main": false,
+      "on_review": false
+    }
+  ],
+  "payload_bytes_verified": false,
+  "private_copies": "unknown"
+}
