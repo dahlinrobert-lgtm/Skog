@@ -2287,3 +2287,37 @@ nine older handover-only overlap, no observed recent overlap,
 authoritative census unknown: REVIEW exit 2, no HOLD. AI-REVIEW
 title search zero, six review PRs visible, incoming not enumerated.
 Append-only, no auto-merge.
+
+
+## 55. PM-036-MISTRAL-OIDC-053 — manual pilot outcome, UI evidence and closeout (2026-12-26)
+
+#2350 verified merged f552f78e3f989abe3588559fcc3980f33040be9f.
+Current pinned base 03b3c766d2cd8b735778b1720c957bb18475a5e3. Owner approved manual scope,
+returned pasted response and screenshot, continued after sanitized
+publication question. [PM036-MANUAL-002 §5](../../../docs/PM036_MISTRAL_MANUAL_PILOT_002.md#5-mottagen-manuell-leverans-och-oberoende-granskning-2026-12-26)
+records limited outcome only; no screenshot or raw text published.
+UI label Mistral 5 Flash High Preview, displayed thought time 4 s;
+not verified backend/API model version, actual usage/cost, total latency,
+tool activity or global attempt count. Full received UTF-8 text
+HOLD/invalid_json; explicit removal of surrounding UI/copied text only
+and extracted JSON matches all 12 pre-registered criteria
+(RUBRIC_MATCH_DRAFT, manual review still required).
+Screenshot supports separate thought-time UI and no visible suffix
+inside JSON; exact suffix origin unknown. Both received and extracted
+text SHA-256 logged as received-text hashes, not provider bytes.
+16/16 local rubric test methods rerun PASS Python 3.12.16,
+150/150 previous regression historical, not rerun. Documentation-only,
+no code/workflow change or hosted CI assertion. Non-blind limited
+manual result; no qualification, authority, API, promotion, refund,
+retry, actual spend verification or integration.
+Next C0 read-only architecture/provider/broker readiness inventory
+against current official docs and actual available integration,
+separate durable pre-dispatch/witness/trust/revocation under existing
+contracts; no credentials or provider call before explicit owner
+decision. RG01–12 HOLD. No storage/connector permissions changes.
+Preflight: mandatory main docs plus rules/backlog/roadmap/decisions/
+pilot/consultant/inbox read. 23 observed open PRs with direct state/head/
+file-list checks, nine older handover-only overlap, no observed current
+overlap, authoritative census unverified: REVIEW exit 2, no HOLD.
+AI-REVIEW title search zero, six review PRs visible, incoming not
+enumerated, inbox partial. Append-only, no auto-merge.
