@@ -1591,3 +1591,68 @@ Preflight: all three status documents plus readiness fetched; 23 observed
 open PRs with direct state/head/file-list checks; nine older handover-only
 REVIEW, no observed current overlap or missing known list; completeness
 unknown. Docs-only append, no code tests or auto-merge.
+
+
+## 42. PM-036-MISTRAL-OIDC-040 — connector catalog census and Slack/Teams partial preflight (2026-12-25)
+
+#2330 verified merged (b3d4829b1ddbc3b7e0e000c5273f0d3dc5ace16d); pinned main b3d4829b1ddbc3b7e0e000c5273f0d3dc5ace16d.
+Four new owner screenshots: workspace Skogssikt AI catalog and organization
+All Connectors catalog, each showing the same 16 Featured entries; individual
+Slack and Teams workspace Connections pages explicitly show "No connections
+yet" (zero displayed each). No user content or credential values shown.
+
+| Connector | Workspace catalog tool policy | Organization catalog tool policy | Organization connected users displayed | Workspace / organization HTTP proxy catalog |
+| --- | --- | --- | ---: | --- |
+| Atlassian | Allowed | Allowed | 0 | dash / dash |
+| BigQuery | Allowed | Allowed | 0 | dash / dash |
+| Box | Allowed | Allowed | 0 | dash / dash |
+| GitHub | Allowed (summary only) | Allowed | 1 | dash / dash |
+| GitLab | Blocked | Allowed | 0 | Blocked / Allowed |
+| Gmail | Blocked | Allowed | 0 | dash / dash |
+| Google Calendar | Allowed | Allowed | 0 | dash / dash |
+| Google Drive | Allowed | Allowed | 0 | dash / dash |
+| Linear | Allowed | Allowed | 0 | dash / dash |
+| Notion | Allowed | Allowed | 0 | dash / dash |
+| Outlook | Blocked | Allowed | 0 | dash / dash |
+| Outlook Calendar | Allowed | Allowed | 0 | dash / dash |
+| SharePoint | Allowed | Allowed | 0 | dash / dash |
+| Slack | Allowed | Allowed | 0 | dash / dash |
+| Stripe | Blocked | Allowed | 0 | dash / dash |
+| Teams | Allowed | Allowed | 0 | dash / dash |
+
+Workspace catalog totals: 4 Blocked, 12 Allowed summaries; organization
+16 Allowed summaries, GitHub one connected user, other 15 zero displayed.
+Counts are catalog metadata, not credentials or connection census for each
+workspace. A dash is not proof of no HTTP access/denial. GitHub summary
+Allowed versus historical detailed Restricted is the known §26 difference;
+no new detailed comparison or drift established, no change to §41 final
+review schedule. Both banners repeat 2027-01-06 workspace migration notice;
+record as UI-reported planned change, not verified post-migration behavior.
+GitLab, Stripe, Gmail, Outlook workspace Blocked re-observed in catalog.
+
+Slack and Teams partial preflight: catalog Allowed on both scopes and
+workspace zero connections individually observed, organization 0 connected
+users each, HTTP dash. Reuse shared organization catalog as summary-level
+baseline for all 16; do not request duplicate catalog images per item.
+Before a workspace mutation require each detailed workspace Permissions
+selection explicitly scoped to Skogssikt AI, fresh match to zero connections,
+owner no-known-Mistral-dependency confirmation and explicit separate approval
+for each connector. Organization detail only if scope/summary ambiguity or
+needed to resolve discrepancy; no organization changes. No Slack/Teams
+mutation approved yet; no-known-dependency not attested. Prior limited
+§32 search is not a dependency census. Next capture two workspace Permissions
+screens (or explicit scope/selection attestation); owner confirm whether
+Slack or Teams needed, then propose workspace-only block for unused eligible
+items. Compare after each approved action, can submit both in one evidence
+batch; no bulk toggle. Continue C–E read-only inventory in parallel if useful;
+reuse catalog baseline, detailed workspace Connections/Permissions and
+individual dependency/approval still required. Outstanding Outlook attestations
+remain open; no repeat Outlook images or GitHub detail now. No connection,
+account or portal mutation by assistant, Connect/revoke/disconnect/HTTP/mail/
+API/model/token/credential/dispatch/spend/live-denial. OIDC/PCP RG01–12 HOLD;
+six documentary matches and ten unknown unchanged.
+
+Preflight: all three status documents plus readiness fetched; 23 observed
+open PRs with direct state/head/file-list checks; nine older handover-only
+REVIEW, no observed current overlap or missing known list; completeness
+unknown. Docs-only append, no code tests or auto-merge.
