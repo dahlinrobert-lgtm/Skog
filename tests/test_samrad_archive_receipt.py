@@ -198,6 +198,19 @@ class ReceiptTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "manifest snapshot identity mismatch"):
             self.qualify(pins)
 
+    def test_real_receipt_persisted_after_reader_validation(self):
+        from scripts.samrad_receipt_ledger import initialize, stage_intent, finish, recovery_status
+        pins = self.observation()
+        ledger = self.root / "receipt.sqlite"
+        anchor = initialize(ledger, self.seed, pins["scope_hash"])
+        pending = stage_intent(ledger, self.seed, pins["scope_hash"], anchor, pins)
+        self.assertEqual(recovery_status(ledger, self.seed, pins["scope_hash"], pending, pins["commit"])["status"],
+                         "pending_readback_required_hold")
+        result = finish(ledger, self.seed, pins["scope_hash"], pending, pins, self.source, self.reader)
+        self.assertEqual(result["receipt"], self.qualify(pins))
+        self.assertEqual(recovery_status(ledger, self.seed, pins["scope_hash"], result["tail"], pins["commit"])["status"],
+                         "settled_local_only")
+
     def test_same_repo_rejected(self):
         pins = self.observation()
         with self.assertRaises(ValueError):
