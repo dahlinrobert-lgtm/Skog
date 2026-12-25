@@ -146,7 +146,7 @@ function summary(area){return area.type==="radius"?"Cirkel · "+(area.radiusM/10
 function renderAreas(){
  const areas=getAreas();
  if(!areas.length){byId("savedAreas").innerHTML='<div class="empty">Inga sparade bevakningar ännu.</div>';return}
- byId("savedAreas").innerHTML=areas.map(area=>'<article class="saved-item"><strong>'+escapeHtml(area.name)+'</strong><span class="muted small">'+escapeHtml(summary(area))+'</span><div class="item-actions"><button class="secondary" data-load="'+escapeHtml(area.id)+'">Redigera</button><button class="secondary" data-map="'+escapeHtml(area.id)+'">Visa i kartan</button><button class="danger" data-delete="'+escapeHtml(area.id)+'">Ta bort</button></div></article>').join("");
+ byId("savedAreas").innerHTML=areas.map(area=>'<article class="saved-item"><strong>'+escapeHtml(area.name)+'</strong><span class="muted small">'+escapeHtml(summary(area))+' · '+(area.enabled===false?'Pausad':area.enabled===true?'Aktiv':'Status okänd')+'</span><div class="item-actions"><button class="secondary" data-load="'+escapeHtml(area.id)+'">Redigera</button><button class="secondary" data-map="'+escapeHtml(area.id)+'">Visa i kartan</button><button class="danger" data-delete="'+escapeHtml(area.id)+'">Ta bort</button></div></article>').join("");
 }
 function clearAreaEditor(){
  selectedAreaId=null;
@@ -283,6 +283,7 @@ byId("runMatchPreview").addEventListener("click",()=>{
  try{
   const areas=getAreas();
   if(!areas.length){byId("matchPreviewStatus").textContent="Inget sparat bevakningsområde tillgängligt. Logga in för att använda dina sparade områden, eller spara ett område i bevakningsvyn.";return}
+  if(!areas.some(area=>area.enabled!==false)){byId("matchPreviewStatus").textContent="Inga aktiva bevakningsområden. Dina sparade bevakningar är pausade.";return}
   const results=matchPreview.run({areas});
   const matchedCount=results.filter(item=>item.match===true).length;
   byId("matchPreviewStatus").textContent="Matchningstest klart: "+results.length+" visade testpar, varav "+matchedCount+" geografiska matchningar. Beräkningen kördes lokalt; inga nätverksanrop eller aviseringar gjordes.";
