@@ -330,3 +330,93 @@ Publication preflight: 23 observed open PRs with direct state/head/time and
 file lists, nine older handover-only overlaps, no observed recent overlap
 or missing known list; completeness unknown, REVIEW. Append only, no code
 changes or new code tests; owner review before merge. PCP RG01–12/OIDC HOLD.
+
+
+## 10. PM-036-MISTRAL-OIDC-008 — GitHub App scope and residual permissions (2026-12-25)
+
+#2299 verified merged at `07325764a2ab3d53c5b1c6f3f0ed7fb8ff20d3b9`. Owner screenshot of the existing
+MistralAI GitHub App installation settings (sanitized observation only):
+Only select repositories is selected, exactly one repository listed:
+dahlinrobert-lgtm/skogssikt-ai-reviews. Skog is not in the selected list.
+The permissions summary displays read access to actions, commit statuses
+and metadata; read/write access to checks, code, discussions, issues, pull
+requests, repository hooks and workflows. This is NOT a read-only GitHub
+App grant. The restricted Mistral workspace tool catalog from sections 6–7
+is an additional layer, not a revocation of the GitHub App's write grants.
+No runtime denial, token attenuation, user-authorization scope or alternate
+connection path verified. Do not select Skog or other repositories.
+
+GitHub's [third-party app installation documentation](https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-a-third-party)
+confirms baseline public-repository read access; the UI also explicitly
+states this. Independent GitHub repository metadata reports both Skog and
+skogssikt-ai-reviews public. Consequently the selected-repo restriction is
+a boundary for this installation's extra repository grants, not a promise
+that Mistral cannot read public Skog content. Neither screenshot nor
+repository metadata tests actual connector access. Do not mark the overall
+workspace_connector_scope effective-isolation gate as matched solely on UI.
+
+Prior review-repo evidence: PM-036-PCP-DIRECT-RETURN-019 owner UI shows Actions
+disabled, main update/delete/force-push restrictions, empty bypass list and
+no visible repository webhooks. These are historical settings, not live
+enforcement or protection of every branch. Keep these safeguards unchanged.
+The review repository is for synthetic/review material only, not a candidate
+for enabling OIDC Actions. No new historical data, private files or secrets.
+
+Mistral's [service accounts guide](https://docs.mistral.ai/admin/identity-access/service-accounts)
+states Member grants no separate role permissions but can reach workspace-shared
+resources. Thus no role-granted permissions is not equivalent to no access.
+Next read-only check GitHub Authorized GitHub Apps / OAuth Apps for Mistral
+authorization status without changing it, then current service account Member,
+credential/API key absence and shared-resource inventory. Do not toggle roles
+(the vendor notes changes save automatically), reconnect, remove, or request
+new scopes. Actual OIDC binding, approved isolated identity repo/runner,
+confidential proof handoff, role effectiveness and runtime budget/isolation
+remain unresolved. Keep OIDC/PCP RG01–12 HOLD. No registration, token, Mistral
+API/model call, credential, permission or budget change, no workflow dispatch.
+
+Publication HOLD: 24 observed open PRs with direct state/head/time and filenames;
+#2298 active and overlaps docs/AI_HANDOVER.md, nine older handover-only overlaps,
+inventory completeness unknown. Preserve candidate branch; rebuild append-only
+against new main after #2298 terminal and fresh preflight. No new code tests.
+
+
+## 11. PM-036-MISTRAL-OIDC-009 — GitHub App user authorization (2026-12-25)
+
+Owner screenshot of MistralAI GitHub authorization details shows an existing
+user authorization, with last use displayed as within the last week and one
+installed account. The permission summary indicates identity verification,
+visibility of accessible resources, and actions on the user's behalf. This is
+documentary observation, not an actual user access token, effective permission
+test, token lifetime or proof of the most recent specific action. No account
+identifier, app/client/installation ID, screenshot or authorization URL stored.
+
+GitHub [Authorizing GitHub Apps](https://docs.github.com/en/apps/using-github-apps/authorizing-github-apps)
+and [user authentication](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-with-a-github-app-on-behalf-of-a-user)
+describe the intersection of user and app permissions for actions on behalf
+of the user. Therefore the user authorization is not by itself a grant of all
+the owner's repository write rights; the separate selected-repository
+installation observation in section 10 still matters. Public read access,
+account-level app permissions, actual token scope, other authorizations,
+shared connector context and effective enforcement remain distinct questions.
+Do not infer a separate legacy OAuth App grant from this GitHub App authorization,
+even though GitHub App user tokens use OAuth. The Authorized OAuth Apps list
+has not yet been observed; record it as unknown, not absent.
+
+Keep the current installation and user authorization unchanged at this step;
+no Revoke access, reconnect, token issuance, new grant or scope change.
+Next owner read-only observation: Settings → Applications → Authorized OAuth
+Apps, whether a distinct Mistral-related entry exists (do not disclose other
+apps or account details). Then recheck workspace service-account roles and
+credential/API-key absence, plus workspace shared resources. No role toggles
+or creation. The user-based GitHub connector is separate from GitHub Actions
+OIDC into the Mistral service account. No real API/model calls, registration,
+credentials, cost or workflow dispatch. OIDC/PCP RG01–12 remain HOLD.
+
+#2298 rechecked open and overlapping central handover; publication remains
+HOLD. Existing candidate appended and preserved; fresh main/preflight after
+terminal PR. No new code tests.
+
+Reconciliation: #2298 verified merged; rebuild against main b8141ac4aeeb1789c0d90342704ed481a364b3c9.
+23 observed open PRs with direct state/head/time/file lists; nine older
+handover-only overlaps, no observed current overlap or missing known list;
+completeness unknown, REVIEW. Append-only, owner review, no auto-merge.
