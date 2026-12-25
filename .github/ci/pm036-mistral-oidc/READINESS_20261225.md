@@ -803,3 +803,36 @@ Other 14 non-GitHub connectors remain separate owner decisions. Preflight:
 23 observed open PRs with direct state/head/file-list checks, nine older
 handover-only overlap REVIEW, no observed current overlap or missing known
 list; completeness unknown. Docs-only append, no new code tests or auto-merge.
+
+
+## 22. PM-036-MISTRAL-OIDC-020 — organization GitLab raw HTTP scope deviation (2026-12-25)
+
+New owner screenshot shows the organization-level GitLab Permissions page
+(not the Skogssikt AI workspace), with explicit whole-organization labels.
+Organization tools remain Allowed, organization raw HTTP now Blocked
+(selected), whereas §20 observed both Allowed. This is outside the
+workspace-only approval in §21. Actual workspace raw HTTP state, other
+workspaces, persistence, runtime impact and timing/cause beyond the
+observed UI difference are unknown. No claims of operational impact,
+effective denial or successful workspace pilot. No live calls, credentials
+or provider changes performed by assistant.
+
+HOLD further portal mutations, including rollback, pending explicit owner
+decision. Suggested recovery for owner review: confirm organization scope
+and previously observed Allowed baseline, check known dependencies and
+security impact of restoring organization raw HTTP Allowed (which may
+re-enable that path for other workspaces), then only if separately approved
+restore that single setting and re-observe organization both Allowed.
+Keep organization tools Allowed, GitHub unchanged. Re-observe workspace
+GitLab both settings and reassess approved workspace-only action with
+fresh evidence; do not assume organization policy inheritance. Stop on
+any unexpected state; no live denial test. Other 14 connectors, OIDC/PCP
+RG01–12 remain HOLD. No API/model call, token, credential, registration,
+dispatch or extra spend initiated.
+
+#2310 was still open at pinned main `fe6f5e7aa3885fb0f875a495b77c72f1b564427c`. Append this
+deviation to the existing approval PR before merge so its pending approval
+is not mistaken for completed intended execution. Observed 24 open PRs
+including #2310 itself, nine older handover-only overlap (REVIEW), no other
+observed current overlap; census completeness unknown. Docs only, no code
+tests or auto-merge.
