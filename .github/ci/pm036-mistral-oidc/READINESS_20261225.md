@@ -2058,3 +2058,66 @@ overlap, census completeness unknown; advisory script REVIEW exit 2, no HOLD.
 Unique append, no auto-merge.
 
 Reconciliation: #2338 merged during preparation. Compare against new main 832954ae69d28c2c2ff16567496217a3c83e6edf shows five disjoint daily-delta paths only; all mandatory status, rule, readiness and prior OIDC blobs unchanged. Re-fetched and 63/63 tests repeated, refreshed advisory preflight REVIEW, no HOLD. Original candidate branch retained without PR; replacement based on new main.
+
+
+## 50. PM-036-MISTRAL-OIDC-048 — synthetic separate witness and delegation planning (2026-12-25)
+
+#2339 verified merged (eb4bc7ad2cd9b399a3dc0819438edf820265f73c); pinned main 2fa481d7e67e6e5c5f03cc2ef25565bcaffb152e,
+including independent #2340 daily-delta change. Existing §49 fixture unchanged.
+Reviewed existing PROJECT_MANAGER_AI_ANCHOR_CUSTODY, READINESS_CUSTODY,
+witness authority code and PCP_BROKER_WITNESS design. Reuse reserve-before-
+commit and separate reconciliation pattern without repurposing their state,
+creating a new operational registry or selecting infrastructure. Two new
+standalone enrollment_witness_rehearsal.py and test files compose the existing
+synthetic SQLite custody with two disposable local paths. Caller-retained
+fixed synthetic namespace and exact paths, reject same path/hardlink/symlink,
+missing or wrong path. This is path comparison, not authenticated identity
+or hostile-filesystem protection. A fixed synthetic one-shot witness commits
+before the enrollment ledger is touched; exactly one local witness CAS wins.
+A retained spent witness blocks retry when the ledger is restored or a commit
+is unresolved, including injected ambiguous witness commit after persistence.
+Read-only reconciliation returns categorical HOLD observation only, never
+a provider success, repair, adoption or automatic retry.
+
+13 new local tests: successful dual synthetic commits, wrong namespace/store,
+hardlink/symlink, expiry/stop/missing, either single-file restoration,
+interruption after witness, ambiguous committed witness, eight concurrent
+threads, and deliberately successful double consumption after restoring both
+files. Total 76/76 with previous 63 on Python 3.12.16; old process-exit tests
+also rerun. No actual provider call, external credential, storage selection,
+workflow or hosted CI claimed. Limitations: no separate admin/trust domain,
+authenticated namespace, trusted clock, real monotonic external witness,
+power-loss or distributed atomicity; both files/expectation rollback defeats
+local checks. A failure before witness commits may leave unused; unknown
+before witness persistence is not durably marked and cannot be retried
+automatically under policy, but separate caller invocation is not prevented.
+Direct original fixture calls bypass this wrapper. Receipt is synthetic,
+unsigned, separate read transactions, not external execution evidence.
+Next offline: compare fit of existing authority reservation/signed witness
+design and a genuinely independent monotonic trust boundary; model loss,
+freshness, intent pre-reservation and no automatic unknown-state retry.
+No real service, store, identity registration, token or API without separate
+owner decision. Confidential proof handoff and provider-binding remain HOLD.
+
+Owner requests advance planning for when and what to delegate if automation
+is established. New [delegation planning draft](../../../docs/PM036_MISTRAL_DELEGATION_PLAN.md)
+extends the existing task-allocation/consultant/continuity/responsibility
+guides without altering their authority. Suggest candidates when independent
+review, parallel isolated low-risk work, bounded analytical workload or
+manual continuity benefit; never delegate a security/approval blocker.
+Draft PM-033–038 examples, stable task envelope, separate reviewer, stops,
+cost/usage tracking and staged offline selector -> approved manual -> one
+separately approved automated synthetic call -> evaluate -> role qualification.
+No fixed delegation quota or standing dispatch authority. ChatGPT retains
+lead role, Robert approval, private Drive/OneDrive no direct Mistral access.
+No connector rechecks without drift. No task actually assigned, sent or
+scheduled. Existing UI gaps and migration check remain. RG01–12 HOLD,
+six documentary matches and ten unknown unchanged.
+
+Preflight: mandatory main status docs, rules/backlog/roadmap/decisions and
+applicable guides fetched; #2340 terminal checked after search race,
+main stable. 23 observed open PRs with direct state/head/file-list checks;
+nine older handover-only overlap, no current observed overlap, completeness
+unknown. Advisory REVIEW exit 2, no HOLD. AI-REVIEW title search zero,
+five visible review repo PRs, incoming directory not enumerated; inbox
+partial. Append-only documentation, no auto-merge.
