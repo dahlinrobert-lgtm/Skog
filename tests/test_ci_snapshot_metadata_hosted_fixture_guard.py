@@ -76,10 +76,12 @@ class HostedGuardTests(unittest.TestCase):
             r=json.loads(stream.getvalue())
             self.assertEqual(r["status"],"HOLD_SYNTHETIC_HOSTED_PASS")
             for key in g.DENIALS:self.assertIs(r[key],False)
-    def test_activation_yaml_exact_pins_and_fixed_manual_only(self):
-        path=ROOT/".github/workflows/snapshot-metadata-synthetic-qualification.yml"
+    def test_retired_yaml_exact_pins_and_no_active_route(self):
+        path=ROOT/".github/ci/snapshot-metadata-synthetic-qualification-retired.yml"
         self.assertFalse((ROOT/".github/ci/snapshot-metadata-synthetic-qualification.yml").exists())
-        self.assertEqual(g.WORKFLOW_REF,g.REPO+"/.github/workflows/"+path.name+"@refs/heads/main")
+        self.assertFalse((ROOT/".github/workflows/snapshot-metadata-synthetic-qualification.yml").exists())
+        self.assertEqual(g.WORKFLOW_REF,g.REPO+"/.github/workflows/snapshot-metadata-synthetic-qualification.yml@refs/heads/main")
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),"c72d982f28335819a7dea9f1b4d3b17e5815c064fc44c53bcaf98d8674555754")
         s=path.read_text()
         self.assertIn("on:\n  workflow_dispatch:",s)
         self.assertNotIn("pull_request:",s)
@@ -106,7 +108,7 @@ class HostedGuardTests(unittest.TestCase):
 
     def test_exact_sparse_projection_runs_full_fixed_cohort(self):
         # Exercise only the actual workflow-declared inputs, never the full tree.
-        workflow=(ROOT/".github/workflows/snapshot-metadata-synthetic-qualification.yml").read_text()
+        workflow=(ROOT/".github/ci/snapshot-metadata-synthetic-qualification-retired.yml").read_text()
         sparse=re.search(r"          sparse-checkout: \|\n((?:            /[^\n]+\n)+)",workflow).group(1)
         paths=[line.strip()[1:] for line in sparse.splitlines()]
         with tempfile.TemporaryDirectory() as d:
