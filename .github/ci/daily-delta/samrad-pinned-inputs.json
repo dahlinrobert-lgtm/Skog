@@ -1,0 +1,227 @@
+[
+  {
+    "path": "data/samrad_snapshots/samrad_20261102T220527Z.json.gz",
+    "size": 401612,
+    "sha": "0b5eda8d863b2c6e21e8d51d067860285c953668"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261102T220731Z.json.gz",
+    "size": 401613,
+    "sha": "9500b8a522b4aba6b279315adce6e021cd628bfe"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261102T220816Z.json.gz",
+    "size": 401611,
+    "sha": "5c4eed748e2d3c699f9c59541a5e2fafeb3ff828"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261102T221121Z.json.gz",
+    "size": 401611,
+    "sha": "6c02d3f619621d7198e9a9bada29b1b3e8a6bf03"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261103T142918Z.json.gz",
+    "size": 401178,
+    "sha": "e8e45d5c22d4a118f31eebddfa38e42cfefe065c"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261104T144305Z.json.gz",
+    "size": 401199,
+    "sha": "c274b9f6c88bc9de3b582ebe9019af5cf5e90cbd"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261105T144923Z.json.gz",
+    "size": 401179,
+    "sha": "2a29d9712f59a95492f15010e0bd35c06a119764"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261106T142650Z.json.gz",
+    "size": 401199,
+    "sha": "c7f61f1e60a662bea2386491372ff7ccaa661f96"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261107T131947Z.json.gz",
+    "size": 401179,
+    "sha": "38d7286861c0a9fe39f6f5bd2cb6bd7120e7862a"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261108T133947Z.json.gz",
+    "size": 401177,
+    "sha": "eedbf76626c1eeb72754814c0c935222386de023"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261109T163956Z.json.gz",
+    "size": 401180,
+    "sha": "4d5b73d2fa7da5bdc2e4bd0ab0b65499f0c1dcab"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261110T150409Z.json.gz",
+    "size": 401199,
+    "sha": "e9a717ea0f751724b83c0fe4607e130520c06e44"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261111T143452Z.json.gz",
+    "size": 401178,
+    "sha": "344219322f5758195a6e23b28541636e954c0032"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261111T144331Z.json.gz",
+    "size": 401179,
+    "sha": "90bed26a85f3a82efa467692570efd98406511a2"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261112T152746Z.json.gz",
+    "size": 401197,
+    "sha": "421d6b1f0e9e9601b9a125f0f7d89d8471440014"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261113T144410Z.json.gz",
+    "size": 401177,
+    "sha": "71621d5fc26b9cf24cccf3dcbeb363fb0f19254b"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261114T134056Z.json.gz",
+    "size": 401197,
+    "sha": "3177d1872a10d446e1e59ab7284358775b24e6bc"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261115T121700Z.json.gz",
+    "size": 401197,
+    "sha": "e2028a70a5023d86f211c434cbf8fe0978b6e075"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261115T140810Z.json.gz",
+    "size": 401199,
+    "sha": "40f365a9300c500c244a25ce168c58adc5438ce8"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261116T160723Z.json.gz",
+    "size": 401199,
+    "sha": "216a7643fdbf37e0b688739b7cb6247b8a3843a8"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261117T161636Z.json.gz",
+    "size": 401178,
+    "sha": "311b93c25c8ad977d9ee16dde2462a48d366d7fc"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261118T155041Z.json.gz",
+    "size": 401196,
+    "sha": "122811eef8cc442908b28b77b0de856dff7bfd06"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261122T143240Z.json.gz",
+    "size": 401155,
+    "sha": "a54024b0e157c806cfe0453dc2628a28325f37eb"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261122T151716Z.json.gz",
+    "size": 401155,
+    "sha": "b0deb3b821604d01046ec3f09c62bead6dc5fe93"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261125T151917Z.json.gz",
+    "size": 400407,
+    "sha": "0564ab162b0ca573a3c46544f8412de9fc0b34cb"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261125T160341Z.json.gz",
+    "size": 400406,
+    "sha": "046ab1432d0cd199ce7f15427ccbb93b9de3f99d"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261125T164133Z.json.gz",
+    "size": 400407,
+    "sha": "efce55f44b2916ff35490d9c6221de154b6d2864"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261125T172634Z.json.gz",
+    "size": 400407,
+    "sha": "e9d70e578617c8b13e6946afb59890995213df6c"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261127T165048Z.json.gz",
+    "size": 400407,
+    "sha": "bb9560a4d4195e905cca0275a408b73921d8271b"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz",
+    "size": 400419,
+    "sha": "990f73e4842f88c9260b8cf91e69152a8c287ebf"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261203T075321Z.json.gz",
+    "size": 400407,
+    "sha": "f5e2cfbbd1b22e74c8b2e7b56b98935d0be886bb"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261204T150632Z.json.gz",
+    "size": 400414,
+    "sha": "67bcb46202ae78363826e6194a20ce004ccea15a"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261205T154823Z.json.gz",
+    "size": 400408,
+    "sha": "026b63fa96121fed8dacf1d33255151e4afb2b95"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261206T154956Z.json.gz",
+    "size": 400405,
+    "sha": "ac2dde20518426fbca99c4786d5fec857f977533"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261207T195718Z.json.gz",
+    "size": 400406,
+    "sha": "0bb9f7a4aa6f467d0f07941ca8a589b066000cd8"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261208T185034Z.json.gz",
+    "size": 400417,
+    "sha": "573f761823801c74128a7f9cf9f72caa33c26a26"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261209T212527Z.json.gz",
+    "size": 400406,
+    "sha": "32dcc25fc35cd38dde4d7d84574f9984b2eb9060"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261210T231050Z.json.gz",
+    "size": 400417,
+    "sha": "fcca5df444c24e9446ac98f6694b6b05a06ed6fe"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261215T021526Z.json.gz",
+    "size": 400418,
+    "sha": "80de93adde13d02e133d9a0b7f1be4ced5658aeb"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261216T022956Z.json.gz",
+    "size": 400407,
+    "sha": "670f5c8522aebaa95348173f8737d59248a59a68"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261216T172624Z.json.gz",
+    "size": 400407,
+    "sha": "00128d84dce60882416280affaba75f8db8e2496"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261217T133059Z.json.gz",
+    "size": 400418,
+    "sha": "b74410939ffd9b76bf992112599e6211fa847990"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261218T130358Z.json.gz",
+    "size": 400406,
+    "sha": "0999743e36b9a93825d038cd6d859e896cb7683f"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261222T142450Z.json.gz",
+    "size": 400406,
+    "sha": "59bac9c519f56c915a29a9b58fc82351a7603642"
+  },
+  {
+    "path": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz",
+    "size": 400414,
+    "sha": "aa7e92d850e868b51147b7a59671c6bceefed4d4"
+  }
+]

@@ -1,0 +1,96 @@
+{
+  "observations": 45,
+  "days": 35,
+  "first": "samrad_20261102T220527Z.json.gz",
+  "last": "samrad_20261223T140529Z.json.gz",
+  "original_gzip_bytes": 18038753,
+  "expanded_bytes": 47071705,
+  "variants": [
+    {
+      "mode": "whole_feature",
+      "checkpoint_every": 15,
+      "frames_bytes": 9650292,
+      "pool_bytes": 0,
+      "manifest_bytes": 6091,
+      "total_bytes": 9656383,
+      "reconstructed": 45,
+      "checkpoints": 3,
+      "max_replay_frames": 15,
+      "unique_geometries": null,
+      "adjacent_feature_counts": {
+        "added": 507,
+        "removed": 510,
+        "changed": 0,
+        "unchanged": 466
+      }
+    },
+    {
+      "mode": "geometry_pool",
+      "checkpoint_every": 15,
+      "frames_bytes": 118332,
+      "pool_bytes": 397607,
+      "manifest_bytes": 6126,
+      "total_bytes": 522065,
+      "reconstructed": 45,
+      "checkpoints": 3,
+      "max_replay_frames": 15,
+      "unique_geometries": 24,
+      "adjacent_feature_counts": {
+        "added": 507,
+        "removed": 510,
+        "changed": 0,
+        "unchanged": 466
+      }
+    },
+    {
+      "mode": "whole_feature",
+      "checkpoint_every": 45,
+      "frames_bytes": 9650450,
+      "pool_bytes": 0,
+      "manifest_bytes": 6081,
+      "total_bytes": 9656531,
+      "reconstructed": 45,
+      "checkpoints": 1,
+      "max_replay_frames": 45,
+      "unique_geometries": null,
+      "adjacent_feature_counts": {
+        "added": 507,
+        "removed": 510,
+        "changed": 0,
+        "unchanged": 466
+      }
+    },
+    {
+      "mode": "geometry_pool",
+      "checkpoint_every": 45,
+      "frames_bytes": 118514,
+      "pool_bytes": 397607,
+      "manifest_bytes": 6121,
+      "total_bytes": 522242,
+      "reconstructed": 45,
+      "checkpoints": 1,
+      "max_replay_frames": 45,
+      "unique_geometries": 24,
+      "adjacent_feature_counts": {
+        "added": 507,
+        "removed": 510,
+        "changed": 0,
+        "unchanged": 466
+      }
+    }
+  ],
+  "identity_census": {
+    "unique_layer_oid": 49,
+    "unique_layer_uuid": 24,
+    "uuid_with_multiple_oids": 23,
+    "counts": {
+      "uuid_added": 0,
+      "uuid_removed": 3,
+      "uuid_shared": 973,
+      "oid_changed_on_uuid": 507,
+      "geometry_changed_on_uuid": 0,
+      "non_oid_properties_changed_on_uuid": 1,
+      "exact_same_on_uuid": 466
+    }
+  }
+}
