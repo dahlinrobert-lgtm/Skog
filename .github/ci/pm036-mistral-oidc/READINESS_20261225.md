@@ -1080,3 +1080,34 @@ Preflight 24 observed open PRs with direct state/head/file-list checks;
 overlap REVIEW, completeness unknown. Append-only candidate preserved
 until #2314 terminal and fresh main/preflight. Docs only, no code tests
 or auto-merge.
+
+
+## 29. PM-036-MISTRAL-OIDC-027 — approved Stripe workspace tool block observed (2026-12-25)
+
+Owner explicitly approved the conditional scope of §28 and provided a
+new screenshot of Stripe Permissions showing Skogssikt AI workspace name,
+workspace-scoped URL and explicit "for this workspace" text, tool Blocked
+selected. This matches the target policy. Owner action observed in UI,
+not performed by assistant. Earlier Connections screenshot showed zero
+displayed connections; current post-change Connections and organization
+Stripe detail are not yet re-observed, no direct attestation of the
+pre-change organization detail or dependency condition beyond the prior
+limited documentary checks and conditional owner approval. Do not claim
+full completion or effective denial. No separate HTTP control shown;
+no HTTP-path enforcement inference.
+
+Next read-only: revisit/reload workspace Stripe Permissions and
+Connections; verify Blocked and empty list. Observe organization Stripe
+Permissions Allowed without changes (compare earlier catalog baseline),
+then recheck workspace GitHub detailed Restricted, exact three read tools
+Allowed, other 25 read-only and 19 interactive Blocked. Stop on drift or
+unexpected connections; do not change another setting. Batch A UI target
+observed, final comparison pending. Batch B remains separate owner
+review/approval. No Mistral API/model invocation, token, registration,
+credential, dispatch, spend or permission mutation initiated by assistant;
+no customer/payment data, no actual denial test. OIDC/PCP RG01–12 HOLD,
+six documentary matches and ten unknown unchanged.
+
+Preflight 24 observed open PRs, #2314 current handover overlap HOLD, nine
+older handover-only overlap REVIEW, completeness unknown. Append to
+existing candidate; wait for #2314 terminal and fresh main/preflight.
