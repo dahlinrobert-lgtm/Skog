@@ -1041,3 +1041,103 @@ Preflight 23 observed open PRs with direct state/head/file-list checks,
 nine older handover-only overlap REVIEW, no observed current overlap
 or missing known list; completeness unknown. Docs-only append, no code
 tests or auto-merge.
+
+
+## 28. PM-036-MISTRAL-OIDC-026 — Stripe workspace read-only evidence and proposed tool block (2026-12-25)
+
+#2315 verified merged at `692817ba6f81569e1f19f2a3a205b14f6f3e9e98`. Two new owner screenshots:
+Skogssikt AI workspace name, workspace-scoped URL and Permissions text
+explicit "for this workspace"; Stripe tool policy Allowed selected,
+Restricted appears disabled, Blocked available; no separate raw HTTP
+control visible in the supplied view. Connections tab displays
+"No connections yet" and Connect button, zero displayed connections.
+No connection action or user/payment data opened in the supplied evidence.
+This corroborates prior organization zero connected users and limited
+dependency search in §27, not proof of no other credential, shared
+access, runtime reach or actual dependency. No fresh organization Stripe
+detail observation in these screenshots; prior organization catalog
+Allowed only. Do not infer HTTP denial from absent control or catalog dash.
+
+Propose separate explicit owner approval for one change only: Stripe tool
+Allowed to Blocked in Skogssikt AI, conditional on owner confirmation of
+no known dependent workload, fresh scope/selection still matching and
+read-only organization Stripe baseline (Allowed as expected; stop if
+different). No raw HTTP change, organization permission change, Connect,
+account disconnection, GitHub/GitLab change, other connector or live
+request. After approval and owner execution, revisit/reload workspace
+Permissions, confirm Blocked and Connections still empty, read-only
+organization Stripe policy unchanged, and check workspace GitHub detailed
+Restricted policy remains as §26 (three exact allowed and 19 interactive
+blocked); stop on unexpected scope or drift. No bulk action. Separate
+owner review before proceeding to batch B. Status UI PREFLIGHT OBSERVED /
+BLOCK APPROVAL PENDING, actual denial untested. No Mistral API/model,
+token, registration, credential, dispatch or extra spend initiated by
+assistant. OIDC/PCP RG01–12 HOLD; six documentary matches and ten unknown
+unchanged.
+
+Preflight 24 observed open PRs with direct state/head/file-list checks;
+#2314 active central handover overlap HOLD, nine older handover-only
+overlap REVIEW, completeness unknown. Append-only candidate preserved
+until #2314 terminal and fresh main/preflight. Docs only, no code tests
+or auto-merge.
+
+
+## 29. PM-036-MISTRAL-OIDC-027 — approved Stripe workspace tool block observed (2026-12-25)
+
+Owner explicitly approved the conditional scope of §28 and provided a
+new screenshot of Stripe Permissions showing Skogssikt AI workspace name,
+workspace-scoped URL and explicit "for this workspace" text, tool Blocked
+selected. This matches the target policy. Owner action observed in UI,
+not performed by assistant. Earlier Connections screenshot showed zero
+displayed connections; current post-change Connections and organization
+Stripe detail are not yet re-observed, no direct attestation of the
+pre-change organization detail or dependency condition beyond the prior
+limited documentary checks and conditional owner approval. Do not claim
+full completion or effective denial. No separate HTTP control shown;
+no HTTP-path enforcement inference.
+
+Next read-only: revisit/reload workspace Stripe Permissions and
+Connections; verify Blocked and empty list. Observe organization Stripe
+Permissions Allowed without changes (compare earlier catalog baseline),
+then recheck workspace GitHub detailed Restricted, exact three read tools
+Allowed, other 25 read-only and 19 interactive Blocked. Stop on drift or
+unexpected connections; do not change another setting. Batch A UI target
+observed, final comparison pending. Batch B remains separate owner
+review/approval. No Mistral API/model invocation, token, registration,
+credential, dispatch, spend or permission mutation initiated by assistant;
+no customer/payment data, no actual denial test. OIDC/PCP RG01–12 HOLD,
+six documentary matches and ten unknown unchanged.
+
+Preflight 24 observed open PRs, #2314 current handover overlap HOLD, nine
+older handover-only overlap REVIEW, completeness unknown. Append to
+existing candidate; wait for #2314 terminal and fresh main/preflight.
+
+
+## 30. PM-036-MISTRAL-OIDC-028 — Stripe workspace repeated observation (2026-12-25)
+
+Two additional owner screenshots show Skogssikt AI workspace name and
+workspace-scoped Stripe URLs: Permissions tool Blocked is selected;
+Connections displays "No connections yet". This is a repeated UI
+observation of the target and zero displayed connections after the
+approved action. Reload execution and runtime enforcement are not
+independently attested. No new connection or separate HTTP control shown.
+No claim of organization-policy preservation from these images alone.
+
+Remaining read-only comparison: organization Stripe Permissions Allowed
+(expected from prior catalog; no change); workspace GitHub detailed
+Restricted with exact get_commit, get_file_contents, pull_request_read
+Allowed; other 25 read-only and 19 interactive tools Blocked. Stop on
+unexpected state. Batch A UI target and empty connection view re-observed,
+closeout comparison pending. Batch B remains separate owner decision.
+No Connect, policy change, customer/payment data, live denial test,
+Mistral API/model invocation, token, credential, registration, dispatch
+or extra spend initiated by assistant. OIDC/PCP RG01–12 HOLD; six
+documentary matches and ten unknown unchanged.
+
+#2314 verified merged; refreshed main at c79bf948ba776a2a26ca2dc6be6433468dba7dbb, all three project
+status documents and this readiness document fetched. 23 observed open PRs
+with direct state/head/file-list checks; nine older handover-only overlap
+REVIEW, no observed current overlap or missing known list; completeness
+unknown. Prior HOLD in §§28–29 superseded for this docs-only publication
+preflight; append historical candidate to fresh main, preserve intervening
+changes. No code tests or auto-merge.
