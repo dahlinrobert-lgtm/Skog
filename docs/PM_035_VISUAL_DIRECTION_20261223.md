@@ -969,3 +969,34 @@ Exakt sanerat kvitto från jobbets faktiska stdout 15:29:30.8017622Z: `{"decisio
 
 
 Slutkontroll för föregående retirement-kandidat gav #2280 HOLD 2026-12-25T15:53:04Z, enbart central handover-överlapp; ingen PR öppnades. #2280 verifierad mergad nu på `5856f8536d2dab36c8187e9c92c780c36ce16196`; compare visar bara oberoende snapshot-CI-filer inklusive AI_HANDOVER. Tre obligatoriska main-dokument och relevanta projektregler återlästa. 14/14 lokala tidigare original- och nya kandidatblobbar matchade (inkl duplicerad inert fixture), 8/8 activation/retirement +7/7 rehearsal (nested 34/34) återkörda PASS, compile PASS; oförändrad retirement SHA-256 8bc085eb2e4d3d3f3f909f8c3a9cea1d9d594e42395643057ef7ebb118f96ffb. Färsk repoövergripande runs-lista (100, avtagande created_at, täcker registreringstid) visar alltjämt en PM035-run 51807273712, attempt 1 completed/success; workflow-state aktiv tills separat retirement-merge. Tidigare faktiskt kvitto och historik oförändrade, ingen ny dispatch/start/auto-merge. Tidigare kandidatgren bevarad; färsk publiceringskontroll före och efter PR.
+
+
+## PM-035-V1-VISUAL-PROTOTYPE — portalens separata V2-revisionskandidat (2026-12-25)
+
+#2281 verifierad mergad på `ec3a04e5963cb4b522771e8723a8167b11ea6e67`: exakt retirement-workflowblob `3f5d3b02f626a7348127cc490f5b2716addde66c`, enda job-guard har bokstavligt `false &&`. Historisk [engångskörning](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51807273712) förblir run 1/attempt 1 completed/success; ingen ny dispatch/retry. Ordinarie main UI/source probe 51811074651/51811074695 success enligt GitHub runs-metadata; inga nya loggbevis för enskilda CI-test hävdas. En oberoende snapshot-metadata-run 51811474218 har failure, utanför PM-035:s scope. Ingen ändring av den.
+
+### Avgränsad omkvalificering, steg 1 av 2
+
+Efter #2269/#2270 har exakt tre av tidigare 18 pinnade portalassets förändrats. [Separat V2-manifest](../skogskoll/tests/fixtures/pm035-entry-requalification-assets.json) baserat på aktuell main: 18/18 faktiska lokalt kontrollerade Git-blobbar matchar main tree; 15 av 18 är byteidentiska mot originalmanifestet, de tre nya är:
+
+| Fil | Tidigare blob | V2-blob |
+|---|---|---|
+| `skogskoll/tests/browser/supabase-fixture.mjs` | `924e90dcb56ada0e1248b2d902aabdf26564fa5b` | `d4eb28b7147c6baa593c29514dc757b508b6a357` |
+| `skogskoll/src/watch-area-preview.mjs` | `ac32800e27fd378f4c21fab5465f7949b537cfe5` | `ce6a9e367d61d12600149b90bdfaff2d784feb4d` |
+| `skogskoll/src/watch-area-repository.mjs` | `dba7127fb59fabaa3d4996f0f3a6ab219be4a7df` | `4e241151266c0f06f06a0e505a448506e8e2e1b6` |
+
+V1 manifest SHA-256 `2d1c98521ad94fbfc16514a3808a86dca3af02ac8d3358156c79ce599fa6faa5` bevaras; V2 `ee226b1ed582e8cf6d9a35ce5d196a62767c8cd7d7b42f02a9ff398648e7c65a`, exakt samma ordnade filmedlemskap, 90 765 bytes. De tre ändrade modulernas statiska import-rader är oförändrade. Separat [offlinekontroll](../skogskoll/tests/fixtures/pm035-entry-requalification.cjs) binder båda manifestrevisioner, gräns 128 KiB per asset, exakta SHA-256, Git blob SHA-1, storlek och medlemsskap; CLI endast --preflight. Ingen dynamisk ompinning eller mutation. V1-matris, bridge, samtliga collectors, kvalificeringsindex och preview-paket är orörda och fortsatt V1-pinnade. V2 är ett granskningsunderlag, inte en andra aktiv sanningskälla eller release. Kvitto anger historicalMatrixRebound/collectorParityVerified/qualificationRebound/previewRebound=false, faktisk browser 0, release HOLD.
+
+### Verifiering
+
+Node 24.24.0: 7/7 nya testmetoder i `pm035-entry-requalification.test.cjs` + 26/26 tidigare relevanta syntetiska journey/repository/preview/fixture/acceptance-tester = 33/33. Båda .cjs syntax PASS. 18 individuella lika-långa byteförändringar, saknade/extra assets, stale/mixed manifest, fel ordning och avvikande 15 oförändrade poster avvisas. Separat exakt lokal jämförelse mot tidigare pinnad kopia: båda korrekta revisioner tillåts endast av respektive verifierare, båda cross-revisioner och tre enskilda substitutionsfall i vardera riktning avvisas (8/8 negativa kontroller). 17 befintliga test-/fixtureblobbar matchar main, 80/80 tidigare Node-metoder + 7/7 Python preview-paketeringsmetoder återkörda endast mot historisk V1-kopia, ej V2. Faktisk V1-preflight returnerade HOLD/exit 2 på V2.
+
+Riktad ny syntetisk kontroll på exakt V2: radius/polygon pause/resume, ordinary rename utan statusvärde bevarar paus, statusändring bevarar geometri/nämnd data; två delade in-memory-konton, foreign-ID denial åt båda håll, stale owner och utloggad nekas; explicit false/null-status utesluts från lokal match-preview i båda lägen, legacy undefined bibehålls. Befintlig workspace med separata klienter kan fortfarande disable/rename, rensar projektioner och växlar konto. Detta visar inte verklig RLS, produktionssession, responsiv UI, ny pause/resume-knapp i PM035-skalet eller null-exclusion i dess workspace. Modellens legacy disable/rename använder alltjämt ordinary update, reactivation och owner-bound statusflöde behöver uttrycklig modell/UI- och acceptansbedömning innan ny faktisk portalpilot. Inga privata data, foto/font, browser, provider, installation eller release.
+
+Preflight 2026-12-25T16:06:13Z: 23 direkt observerade öppna PR, paginerad listning och verifierade filvägar; nio äldre handover-only overlap REVIEW, ingen aktiv HOLD. Unikt append bevarar all tidigare dokumentation; ägare granskar, ingen auto-merge. Kontrollera direkt igen före publicering och före merge.
+
+### Nästa konkreta utvecklingssteg
+
+1. Granska/merga V2-revisionskandidaten och verifiera CI. Utvärdera PM035-workspace mot PM025:s aktuella paus/återaktivering/okänd status/ägarscope innan ny UI-acceptans. Ingen automatisk ändring av produktionsvyn.
+2. Separat versionsbunden V2-matris, route bridge, DOM collectors, kvalificeringsindex och deterministiskt syntetiskt previewpaket med negativa cross-revisionstester. Behåll V1-historik, inte en allmän bypass. Fastställ ny 33-fallsmatris eller explicit delta efter semantikgranskning. 0/33 verkliga browserfall och 0/8 kvalificeringskvitton.
+3. Oberoende metadata-only providerplan: säker custody, 5 fasta GET/2 MiB per svar/120 s parent-deadline, värd/proveniens/full closure/versionsaktualitet/budget; nytt separat ägarbeslut före providerfas. Därefter isolerad runtime-/host-/no-egress-/supervisor-/cleanup-granskning och separat browsergodkännande för första sju fall. Ingen publik beta ännu; beta, valfri RC och skarp fortsätter att vara olika kanaler.
