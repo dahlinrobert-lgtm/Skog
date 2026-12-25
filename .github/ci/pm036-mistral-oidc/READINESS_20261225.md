@@ -1542,3 +1542,52 @@ Preflight: all three status documents plus readiness fetched; 23 observed
 open PRs with direct state/head/file-list checks; nine older handover-only
 REVIEW, no observed current overlap or missing known list; completeness
 unknown. Docs-only append, no code tests or auto-merge.
+
+
+## 41. PM-036-MISTRAL-OIDC-039 — Outlook scope comparison and owner-directed final GitHub recheck (2026-12-25)
+
+#2329 verified merged (49ca2a1e2880a45a9e89b1dd2b44abbc3e6a04bb); pinned main 49ca2a1e2880a45a9e89b1dd2b44abbc3e6a04bb.
+Two new owner screenshots: Skogssikt AI workspace Outlook Connections
+"No connections yet" (zero displayed) and organization Outlook Permissions
+explicit whole organization Allowed. Together with §40 workspace Blocked,
+Outlook scope/connection UI comparison is now complete. No new mutation,
+no actual runtime denial, independent audit, or dependency absence inferred.
+The earlier §38–39 scope deviation and pre-action condition gap remain
+historical; explicit no-known-dependency and concurrent-change attestations
+not supplied, do not mark them satisfied or retroactively approve action.
+No repeat Outlook screenshots or toggles unless drift is suspected.
+
+Owner explicitly changes cadence: GitHub permissions probably unchanged;
+review GitHub once after all apps/connections have been reviewed, not after
+each unrelated connector change. This is a scheduling decision, not a
+fresh GitHub attestation. Supersedes recurring collateral recheck sequencing
+in §§32–40; carry pending GitHub comparison as DEFERRED TO FINAL REVIEW.
+Before API/live qualification or any GitHub-specific scope/identity change,
+complete detailed workspace Restricted / 19 interactive Blocked / 28 read-only
+exactly get_commit, get_file_contents, pull_request_read Allowed, other 25
+Blocked, connection status and organization baseline. Trigger an earlier
+review only on observed/suspected drift, relevant identity/policy/migration
+change or a GitHub-dependent live gate, not routine unrelated changes.
+Keep prior full UI observations historical; no assumption of effective access.
+
+Resume independent connector read-only inventory, no GitHub recheck between
+items. Next Slack and Teams together (remaining batch B): workspace
+Permissions and Connections count, organization Permissions baseline,
+any separate raw HTTP option, and owner no-known-Mistral-dependency
+confirmation per connector. No user/account content or Connect action.
+Then batches C (Box, Google Drive, SharePoint, BigQuery), D (Atlassian,
+Linear, Notion), E (Google Calendar, Outlook Calendar), as proposed §26.
+Group read-only evidence to reduce overhead; per-connector mutation still
+requires fresh scope/connection/dependency review and separate explicit
+owner approval; no blanket authorization. Pending Outlook dependency/scope
+attestations remain open for closure, do not block unrelated read-only
+inventory. Stop affected scope on drift, unknown connection, dependency
+or ambiguous permission; no organization changes or bulk toggles.
+No portal mutation by assistant, Connect/revoke/disconnect/HTTP/mail/account/
+API/model/token/credential/dispatch/spend/live-denial. OIDC/PCP RG01–12 HOLD;
+six documentary matches and ten unknown unchanged.
+
+Preflight: all three status documents plus readiness fetched; 23 observed
+open PRs with direct state/head/file-list checks; nine older handover-only
+REVIEW, no observed current overlap or missing known list; completeness
+unknown. Docs-only append, no code tests or auto-merge.
