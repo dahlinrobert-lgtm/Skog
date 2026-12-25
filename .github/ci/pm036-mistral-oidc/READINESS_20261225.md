@@ -1343,3 +1343,7 @@ Preflight: 23 observed open PRs with direct state/head/file-list checks;
 nine older handover-only overlap REVIEW, no observed current overlap or
 missing known list, completeness unknown. Three status documents and
 readiness fetched. Docs-only append, no code tests or auto-merge.
+
+Publication recheck: #2323 appeared after initial census and is open
+with a current AI_HANDOVER overlap. HOLD; preserve candidate branch,
+wait for terminal #2323 and fresh main/preflight before PR.
