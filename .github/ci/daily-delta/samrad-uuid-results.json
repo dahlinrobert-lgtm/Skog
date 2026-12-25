@@ -1,0 +1,43 @@
+{
+  "profile": "samrad-layer-uuid-v1-shadow",
+  "publication_authorized": false,
+  "unique_scope_layer_uuid": 24,
+  "unique_scope_layer_oid": 49,
+  "cross_layer_uuid": 0,
+  "historical_diagnostic": {
+    "observations": 45,
+    "rows": 997,
+    "segments": 1,
+    "transitions": 44,
+    "excluded": 0,
+    "matched": 973,
+    "observed_absence": 3,
+    "first_seen_in_segment": 0,
+    "observed_again": 0,
+    "oid_changed": 507,
+    "geometry_changed": 0,
+    "attributes_changed": 1,
+    "content_changed": 1,
+    "technical_only": 506,
+    "unchanged": 466,
+    "segment_baseline_rows": 24
+  },
+  "strict_counter_diagnostic": {
+    "observations": 21,
+    "rows": 441,
+    "segments": 1,
+    "transitions": 20,
+    "excluded": 24,
+    "matched": 420,
+    "observed_absence": 0,
+    "first_seen_in_segment": 0,
+    "observed_again": 0,
+    "oid_changed": 231,
+    "geometry_changed": 0,
+    "attributes_changed": 0,
+    "content_changed": 0,
+    "technical_only": 231,
+    "unchanged": 189,
+    "segment_baseline_rows": 21
+  }
+}
