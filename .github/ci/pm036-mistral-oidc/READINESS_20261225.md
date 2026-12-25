@@ -420,3 +420,42 @@ Reconciliation: #2298 verified merged; rebuild against main b8141ac4aeeb1789c0d9
 23 observed open PRs with direct state/head/time/file lists; nine older
 handover-only overlaps, no observed current overlap or missing known list;
 completeness unknown, REVIEW. Append-only, owner review, no auto-merge.
+
+
+## 12. PM-036-MISTRAL-OIDC-010 — three GitHub application views (2026-12-25)
+
+#2300 verified merged (merge aa4a108ef72f0af1228c20d84198ee77fef098c2);
+current main `9f98d54c1be64e3f946d27456b64237d59e774b0`. Three owner screenshots of the personal account
+GitHub Applications settings, documentary only:
+- Installed GitHub Apps: MistralAI appears, consistent with the separate
+  selected-review-repo installation in section 10.
+- Authorized GitHub Apps: two entries visible, including MistralAI; consistent
+  with the user authorization in section 11 (not a new grant).
+- Authorized OAuth Apps: UI count five, five rows visible; no Mistral-related
+  entry identified in this displayed list. Record distinct OAuth App as
+  not observed in the owner UI at this observation, superseding unknown
+  for that list only. Do not equate this with no OAuth protocol/token use by
+  the GitHub App, no other access routes, or an exhaustive security attestation.
+
+No names of unrelated applications, identifiers, screenshots or tokens retained.
+No revoke, install, grant, connector/role/scope or billing change. Existing
+GitHub App write grants, public-read exception and workspace tool restrictions
+remain separate; actual provider enforcement and shared-resource isolation
+unknown. Keep the existing review-repo selection and Actions-disabled
+boundary; no main-repo add or subject alteration. OIDC/PCP RG01–12 HOLD.
+
+Next owner read-only check: Mistral Admin → Workspaces → Skogssikt AI →
+Service accounts → skogssikt-ai-bridge. Confirm current Roles (Member only
+or otherwise), Workload Identity credential list and API keys list without
+opening credential creation or toggling roles. Then inspect workspace
+shared-resource/connector connection scope (no connect, permissions changes
+or private contents). Capture only sanitized labels/count/status; redact
+account IDs, tokens, keys, private content. Member role effectiveness and
+actual resource access must not be inferred from label. If no safe visibility
+retain unknown. No Mistral API/model invocation, identity registration,
+token issuance, extra spend or workflow dispatch authorized.
+
+Publication preflight 23 observed open PRs with direct state/head/time and
+file lists; nine older handover-only overlaps, no observed current overlap
+or missing known list, completeness unknown, REVIEW. Append-only, no new
+code or code tests, owner review and no auto-merge.
