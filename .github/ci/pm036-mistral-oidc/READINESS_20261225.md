@@ -2185,3 +2185,33 @@ search zero, five visible review-repo PRs, incoming directory not enumerated,
 partial inbox. Unique append, no auto-merge.
 
 Reconciliation: #2343 merged during publication preparation to bc8aa00d47dbab3e8c2196b369ef5940f78ce509. Compared four changed paths, including nine appended handover lines; prior handover content byte-preserved, all other relevant documents and previous OIDC blobs identical. New unique append on fresh base, 94/94 tests rerun, refreshed preflight REVIEW exit 2, no HOLD. First candidate branch retained without PR.
+
+
+## 52. PM-036-MISTRAL-OIDC-050 — inert work order and parallel delegation design (2026-12-25)
+
+#2344 verified merged at 8b6664c7a4f7e3b57021b6684225a5c279500097.
+Current base 3de89e5c2fc056a0fc6cf6b7d26fc0d51f1479d7 after #2345 (six disjoint daily-delta paths).
+Owner requests continued development and single-prompt, parallel model
+collaboration with transparent attribution. This is a future broker design,
+not live ChatGPT-to-Mistral capability or standing approval.
+New delegation_order_rehearsal.py and tests: reclassify candidate, exact
+input/revision/reviewer binding, synthetic parent-prompt and scope/rubric/
+data/terms hash references, closed mock model labels, distinct reviewer
+and model token/cost caps, bounded expiry from observations and caller
+history, domain/version-bound canonical mock message ID. Stable work ID;
+modified order yields new message ID; existing work/message ID holds.
+No raw prompt, real PCP IDs, budget reservation, grant, authenticated
+approval, persistent history, provider, transport or execution. Explicit
+empty history is merely synthetic. All authority flags false.
+18 new + 94 prior local tests = 112/112 PASS Python 3.12.16; no hosted CI
+asserted. [Plan §6](../../../docs/PM036_MISTRAL_DELEGATION_PLAN.md#6-etapp-a2--beställningsutkast-och-en-prompt-flera-modeller-2026-12-25)
+documents future in-turn parallel coordination and contribution reporting,
+not automatic background continuation. Next offline: receipt/correlation,
+independent review and outcome/attribution, then separately approved
+manual synthetic pilot. RG01–12 HOLD; no security qualification, real
+delegation, calls, budget, storage access, credential or permissions change.
+Preflight: mandatory main docs re-fetched at current base plus rules,
+coordination and delegation/PCP guides; 23 observed open PRs with direct
+state/head/file-list checks, nine older handover-only overlap, no observed
+current overlap, authoritative census unverified -> REVIEW exit 2, no HOLD.
+AI-REVIEW title search zero; inbox incomplete. Append-only, no auto-merge.
