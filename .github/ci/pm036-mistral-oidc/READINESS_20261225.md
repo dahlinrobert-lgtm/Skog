@@ -1141,3 +1141,53 @@ REVIEW, no observed current overlap or missing known list; completeness
 unknown. Prior HOLD in §§28–29 superseded for this docs-only publication
 preflight; append historical candidate to fresh main, preserve intervening
 changes. No code tests or auto-merge.
+
+
+## 31. PM-036-MISTRAL-OIDC-029 — Stripe scope comparison and bounded GitHub recheck (2026-12-25)
+
+#2316 verified merged (345496249041a760a56bcb28aad2bccfd73c6eaf); latest pinned main
+3cc3c9bd9b8c7c814049094a58133c18fc65ba48. Three new owner images: workspace Stripe Permissions explicitly
+Blocked, organization Stripe Permissions explicitly Allowed for whole
+organization, and GitHub workspace middle read-only group (28 Mixed).
+The first two match intended scope and previous organization catalog
+baseline. Together with §30 zero displayed connections, the Stripe
+scope/connection UI observations are complete. No independent proof of
+absence of intervening changes, runtime denial, or reload/audit evidence.
+The GitHub middle screenshot shows 20 complete read-only rows from
+get_commit through pull_request_read: 3 Allowed (get_commit,
+get_file_contents, pull_request_read) and 17 Blocked; matches §26 for
+those rows. The remaining 8 read-only rows and interactive group header
+and complete 19 rows are not freshly shown (one cropped interactive row
+does not establish group status). §26 remains the prior full observation;
+current detailed Restricted selection and complete 47-tool comparison
+not fully re-attested. No discrepancy in supplied rows. Batch A Stripe
+scope UI complete, GitHub collateral recheck partial; no permission
+mutation until remainder confirmed. Only two additional GitHub images
+needed: top with Restricted and Interactive tools 19 Blocked group;
+bottom from pull_request_read through ui_get, with final eight read-only
+rows Blocked. If group header not clearly Blocked, obtain full list;
+stop on drift. No need to recapture matching Stripe or middle GitHub views.
+
+Batch B next: Gmail, Outlook, Slack, Teams (proposal from §26). Prepare
+read-only workspace Permissions and connection counts per connector,
+compare organization-level permission baseline read-only, and obtain
+owner confirmation of no dependent workload. Previous zero connected
+users/catalog Allowed are historical, not proof of no access/dependency.
+Inspect only configuration; no data, login, Connect, raw HTTP toggle,
+account disconnection or permission mutation. Because communications
+may be used by other project workflows (including separate integrations),
+do not generalize from connector inventory or name matches. Preserve
+ChatGPT/GitHub/other service integrations. On unknown or nonzero
+connection, dependency, unexpected policy or unclear scope, stop that
+connector for review. After complete GitHub collateral recheck and
+individual baseline/dependency evidence, propose separate explicit
+owner approval for one or more specifically identified workspace-only
+blocks; no bulk changes or organization updates. No live Mistral
+API/model, token, credential, registration, dispatch or spend initiated.
+OIDC/PCP RG01–12 HOLD; six documentary matches and ten unknown unchanged.
+
+Publication preflight: latest three status documents and readiness
+fetched; #2317 terminal merged, 23 directly observed open PRs, nine older
+handover-only overlaps REVIEW, no observed current overlap or missing
+known list; completeness unknown. Docs-only append, no code tests or
+auto-merge.
