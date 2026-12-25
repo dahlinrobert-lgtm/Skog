@@ -167,3 +167,49 @@ directory not enumerated, incomplete inbox check. Preflight REVIEW against
 fresh main, 23 observed open PRs, 9 older handover-only overlaps and no
 active overlap or missing known list; completeness unknown. Unique append,
 no auto-merge or dispatch.
+
+
+## 6. PM-036-MISTRAL-OIDC-004 — connection and restricted tools (2026-12-25)
+
+#2295 verified merged at `590ab62f1c210e777b931e689ffb19184eca8dde`.
+Three additional owner screenshots, observation time not independently attested.
+
+- Connections: one visible default User connection marked Valid, UI reports
+  last verified five minutes earlier; no absolute verification time, account
+  identity, GitHub installation target or service-account grant established.
+  User OAuth connection is not the GitHub Actions workload identity credential.
+- Permissions: Restricted is visibly selected. Interactive tools group
+  (19 indicated) displays Blocked. Thirteen visible individual rows show
+  Blocked: add_comment_to_pending_review, add_issue_comment,
+  add_reply_to_pull_request_comment, create_branch, create_or_update_file,
+  create_pull_request, create_repository, delete_file, fork_repository,
+  issue_write, merge_pull_request, pull_request_review_write, push_files.
+  The remaining six rows and Read-only tool section are not visible; do not
+  independently claim 19/19 or all required reads verified. This is a more
+  granular UI observation than earlier list-level Allowed in §5, not a proven
+  chronology, persisted policy readback or effective runtime denial. No
+  permission-changing operation was performed by this development task.
+- Overview repeats Organization/OAuth2/Featured, Interactive and Read-only;
+  catalog lists are not permission readback. No Limits screen supplied.
+
+Disposition: documented least-privilege intent is improved; keep
+workspace_connector_scope unknown until actual installed scope and effective
+tool boundary are independently reviewed. Do not select Allowed, connect
+another account, reauthorize or enable write tools. Preserve the separate
+review-repo isolation and manual return; historical approved write exercises
+do not authorize new writes. No permission/credential/provider/model changes.
+No actual destructive or write denial test attempted.
+
+Next: owner scrolls Permissions down to capture remaining Interactive rows
+and Read-only group (only tool names/state, no identities/credentials);
+then workspace Limits (active amount/currency/window/API scope). No toggle
+or save. Afterwards Subscription/JWKS and separately actual GitHub App
+installation scope. OIDC registration and confidential proof handoff remain
+HOLD; no API/cost/runner/repository activation authorized.
+
+Docs-only append; no code or workflow changes and no new tests run.
+Two mandatory data status docs and central handover retrieved; inbox search
+zero open intake issues, five visible review-repo PRs, directory not
+enumerated. Preflight REVIEW, 23 observed open PRs, nine older handover-only
+overlaps, no current observed overlap or missing known list; completeness
+unknown. Unique append, no auto-merge or dispatch.
