@@ -1821,3 +1821,51 @@ Preflight: all three status documents plus readiness fetched; 23 observed
 open PRs with direct state/head/file-list checks; nine older handover-only
 REVIEW, no observed current overlap or missing known list; completeness
 unknown. Docs-only append, no code tests or auto-merge.
+
+
+## 46. PM-036-MISTRAL-OIDC-044 — GitHub tool allowlist owner confirmation (2026-12-25)
+
+#2334 verified merged (71ea95e8fa4101259ef54dabd7ceaea902679fa3); pinned main 71ea95e8fa4101259ef54dabd7ceaea902679fa3.
+Owner explicitly confirms "bara dessa 3 är allowed i github". New Skogssikt
+AI GitHub workspace Permissions screenshot (workspace URL, workspace header)
+shows Read-only tools 28 Mixed; 20 named rows visible through
+pull_request_read, exactly get_commit, get_file_contents, pull_request_read
+Allowed and 17 other visible rows Blocked. Eight read-only rows below crop
+and interactive group/top policy not directly visible. Based on owner
+confirmation that only these three tools are Allowed in GitHub and prior
+full §32 inventory (28 read-only and 19 interactive), documentary tool
+allowlist comparison accepted: three Allowed, expected 25 other read-only
+and 19 interactive Blocked (44 total), owner-attested beyond crop, not a
+fresh image census of all 47. No drift observed. No additional read-only
+list screenshots needed for this review. Restricted top selection and
+connection Valid were last observed earlier; not newly shown. No claim of
+runtime denial, exact effective repository scope, token validity at use,
+independent audit or broad GitHub App grant reduction.
+
+Second new screenshot organization All Connectors 16 Featured, all Allowed;
+GitHub one connected user and other 15 zero displayed; GitLab HTTP Allowed,
+others dash. Consistent with §45; no workspace catalog change shown now.
+Workspace 14 Blocked, GitHub/Drive Allowed summaries remain last observed
+§45. Organization connected-user count does not prove workspace default
+connection currently Valid. Banner again reports 2027-01-06 scope change.
+
+This completes owner-attested tool allowlist portion of §41/45 review,
+before Drive decision. Require only final workspace GitHub default Valid
+and Restricted top selection confirmation (owner observation or screenshot),
+not repeat all tool rows absent drift. Google Drive separate choice still
+pending: workspace Permissions/Connections and Mistral-specific dependency;
+preserve actual NVR backup, no Connect or file read. Remaining blocked
+connector individual/connection/dependency attestations per §45 may be
+combined in one owner response, identify unknowns/exceptions; prior evidence
+and historic condition gaps retained, no retroactive approval. No need for
+more organization catalog screenshots. Overall closeout not yet complete;
+no API/live qualification until reviewed, migration recheck separate.
+No portal mutation by assistant, bulk/organization updates, Connect/revoke/
+disconnect/HTTP/file/account/API/model/token/credential/dispatch/spend/
+live-denial. OIDC/PCP RG01–12 HOLD; six documentary matches and ten unknown
+unchanged.
+
+Preflight: all three status documents plus readiness fetched; 23 observed
+open PRs with direct state/head/file-list checks; nine older handover-only
+REVIEW, no observed current overlap or missing known list; completeness
+unknown. Docs-only append, no code tests or auto-merge.
