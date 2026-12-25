@@ -211,3 +211,43 @@ workflow activation, dispatch, fresh OSV, install or lock approval.
 Next: separately approved hosted synthetic qualification with exact owner,
 event and revision binding, without provider requests or raw historical
 artifact transfer. Actual external observation separately gated.
+
+## 2026-12-25 — inactive hosted synthetic qualification candidate (HOLD)
+
+Work-ID CI-SNAPSHOT-REPRODUCIBILITY-001-METADATA-COMPLETION. #2275,
+#2276 and #2277 merged. Existing collector, ledger, active observation
+workflow and source fixtures unchanged. Owner approved publication only.
+Candidate YAML lives under .github/ci, not .github/workflows; no trigger
+or dispatch is enabled by this change.
+
+Future candidate: manual workflow_dispatch only, exact repository, owner,
+actor and triggering actor, main, attempt 1, exact approved revision and
+synthetic-only confirmation. Read-only contents permission, pinned checkout
+and artifact actions, exact sparse checkout and SHA-256 validation of 12
+inputs before import. No dependency installation. Five-minute job limit,
+150-second test process timeout plus five-second kill grace. Fixed five
+existing modules (71 tests), zero skipped/failures/errors/expected failures/
+unexpected successes required for synthetic success. Single sanitized
+bounded HOLD receipt, seven-day retention; no raw historical archive.
+Hosted checkout/artifact services would be contacted in an actual run,
+not provider metadata endpoints. Attempt 1 is not durable one-shot
+enforcement; a new dispatch is possible, and separately gated.
+
+Guard checks runner claims and actual checked-out commit and fixed source
+bytes. Local mocked runner claims do not establish independently
+authenticated owner identity. Hosted runtime compatibility, live TLS,
+wire accounting and actual network cancellation remain unqualified.
+Application-level socket tripwires are not OS-level egress isolation.
+No production or external observation authorization is granted.
+
+80/80 targeted local tests (71 existing + 9 guard); fixed 71-test cohort
+separately PASS under isolated Python -I -B; compile, YAML parse and bash
+syntax PASS. All 12 existing code/test/ledger/workflow blobs matched
+fresh main 7351f320c74f6714f521bd89325658732dac1417 after #2276.
+No workflow dispatch, provider calls, install or new required checks.
+Guard test asserts inert path; later activation PR must deliberately
+update that assertion and requalify pins and controls.
+
+Next: review and merge inactive candidate, then separate owner-approved
+activation PR and at most one synthetic manual run; review receipt before
+considering any real metadata request.

@@ -1,0 +1,92 @@
+# INERT CANDIDATE — outside .github/workflows; move only after separate owner approval.
+name: Snapshot synthetic metadata qualification (HOLD)
+on:
+  workflow_dispatch:
+    inputs:
+      approved_revision:
+        description: Exact reviewed main commit SHA
+        required: true
+        type: string
+      confirmation:
+        description: Type I_APPROVE_SYNTHETIC_QUALIFICATION_ONLY
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.repository == 'dahlinrobert-lgtm/Skog'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require exact owner-approved revision and synthetic confirmation
+        env:
+          APPROVED_REVISION: ${{ inputs.approved_revision }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -eu
+          test "$CONFIRMATION" = I_APPROVE_SYNTHETIC_QUALIFICATION_ONLY
+          test "$APPROVED_REVISION" = "$GITHUB_SHA"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/ci/snapshot-metadata-observation-ledger.json
+            /scripts/ci_snapshot_metadata_completion_boundary.py
+            /scripts/ci_snapshot_metadata_continuation.py
+            /scripts/ci_snapshot_metadata_hosted_fixture_guard.py
+            /scripts/ci_snapshot_metadata_network_contract.py
+            /scripts/ci_snapshot_metadata_observation.py
+            /scripts/ci_snapshot_metadata_sealed_worker.py
+            /tests/test_ci_snapshot_metadata_completion_boundary.py
+            /tests/test_ci_snapshot_metadata_continuation.py
+            /tests/test_ci_snapshot_metadata_network_contract.py
+            /tests/test_ci_snapshot_metadata_observation.py
+            /tests/test_ci_snapshot_metadata_sealed_worker.py
+          sparse-checkout-cone-mode: false
+      - name: Verify reviewed input bytes before synthetic tests
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum --strict --check <<'PINS'
+          d13d33ce7eaa4aa764866c6a2d147db12a560ad8c526d6168b596ecd7f8889c9  .github/ci/snapshot-metadata-observation-ledger.json
+          255aa9ad3b4c73ee589764b7c6ae9b45402a23405fb0748a67c1056b24c48c7d  scripts/ci_snapshot_metadata_completion_boundary.py
+          1bc08b43b518d1466af790cfa7dd33f05e85c9bc59a8dded2b473bbe91f7316a  scripts/ci_snapshot_metadata_continuation.py
+          d3a61401f459f39cef64837abcec9b0b0662917df164394de477a1f5a4a57b83  scripts/ci_snapshot_metadata_hosted_fixture_guard.py
+          2beb040acd714729e7ee5daf6f6ffbb62c1bec07fbd3cb2ea455e1fa730f01ad  scripts/ci_snapshot_metadata_network_contract.py
+          693c216df421bc5643d07ad9c498e0f39e55bc4bd5c7d00427820acf0327723d  scripts/ci_snapshot_metadata_observation.py
+          8788a727d6f59144794078ad2402ec593d13b3add2de032ef302645bc5b67732  scripts/ci_snapshot_metadata_sealed_worker.py
+          944fd03ca0fb5b47eaa773d22fbae97ab30a8015d35df54f933a8bbbbc688191  tests/test_ci_snapshot_metadata_completion_boundary.py
+          7326893805234072b731e00bd41a905f6a569aebf9463afbfe69f03a86edbaa4  tests/test_ci_snapshot_metadata_continuation.py
+          a5587492cf3e7802861cc0bc4a10f5dbdb9ac0e9725e36c33225acc5c981cd29  tests/test_ci_snapshot_metadata_network_contract.py
+          544c425da8299bc2e91138fa0c9d302c6e1330e4dc867e37adc6ad4aeeddba26  tests/test_ci_snapshot_metadata_observation.py
+          21e3f2944bf5481725696de0447978d0c6731c16fedb763a441688e0f8fc1786  tests/test_ci_snapshot_metadata_sealed_worker.py
+          PINS
+      - name: Run exact 71 synthetic tests (never provider qualification)
+        id: rehearsal
+        env:
+          APPROVED_REVISION: ${{ inputs.approved_revision }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -eu
+          umask 077
+          dir="$(mktemp -d "$RUNNER_TEMP/snapshot-synthetic.XXXXXXXX")"
+          printf 'receipt_dir=%s\n' "$dir" >> "$GITHUB_OUTPUT"
+          rc=0
+          timeout --signal=TERM --kill-after=5s 150s python3 -I -B scripts/ci_snapshot_metadata_hosted_fixture_guard.py --execute-reviewed-synthetic > "$dir/receipt.tmp" || rc=$?
+          if test "$rc" -eq 0 || test "$rc" -eq 2; then
+            python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"].startswith("HOLD_"); assert d["external_observation_authorized"] is False' "$dir/receipt.tmp"
+            mv "$dir/receipt.tmp" "$dir/synthetic-qualification-HOLD.json"
+          else
+            rm -f "$dir/receipt.tmp"
+          fi
+          exit "$rc"
+      - name: Retain single synthetic HOLD receipt
+        if: always() && steps.rehearsal.outputs.receipt_dir != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: snapshot-synthetic-qualification-HOLD-${{ github.run_id }}
+          path: ${{ steps.rehearsal.outputs.receipt_dir }}/synthetic-qualification-HOLD.json
+          if-no-files-found: warn
+          retention-days: 7
