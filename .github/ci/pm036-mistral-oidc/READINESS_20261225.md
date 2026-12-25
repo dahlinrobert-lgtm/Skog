@@ -999,3 +999,45 @@ Publication preflight supersedes earlier HOLD: #2312 verified merged;
 fresh main `08ce98b99ee29ea39e042874ff90d66ceb644e7d`, 23 observed open PRs with state/head/file-list checks,
 nine older handover-only overlap REVIEW, no observed current overlap or missing
 known list; completeness unknown. New main prefix retained; docs-only append.
+
+
+## 27. PM-036-MISTRAL-OIDC-025 — Stripe batch A read-only readiness checkpoint (2026-12-25)
+
+#2313 verified merged at `3af18781ba6bfb0cf92eedf405eff924a880321a`. Owner requested continuation
+of the development plan. Treat this as proceeding with the read-only
+first batch checkpoint; not a new unconditional authorization for a
+permission mutation, other batches, or a provider action. Search for
+Stripe in the three mandatory status documents on pinned main: one
+matching line in AI_HANDOVER (the §26 connector proposal), zero in
+SKOGSKOLL_SOURCE_STATUS and zero in SKOGSKOLL_DATA_OVERVIEW. No documented
+operational Stripe dependency identified in this limited corpus; not a
+complete repository, connected-account, deployed workload or dependency
+census. The current payment integration remains future planning; do not
+infer absence of actual Mistral Stripe access. §26 observed workspace
+catalog Stripe Allowed/HTTP dash, earlier §16 organization zero connected
+users; these are prior screenshots and not fresh Stripe-specific connection
+or permission evidence.
+
+Owner read-only checkpoint: navigate by Workspaces > Skogssikt AI >
+Connectors > Stripe (not organization Connectors). Observe workspace
+header, workspace-scoped URL and Permissions explicit workspace wording
+and selected policy; capture the Connections list/count only (no connect,
+test, open account details, tokens, customer or payment data). Mask any
+personal/account identifiers. Identify any connected account, dependency
+or separate HTTP control; do not infer HTTP denial from a dash. If
+scope unclear, connection present/unknown, dependency or unexpected policy,
+HOLD and review. If the detailed view confirms workspace Allowed and no
+known dependency/connection, propose one separate explicit owner approval
+to set only workspace Stripe tool policy Blocked. No raw HTTP toggle,
+account disconnection, organization/GitHub/GitLab changes, bulk operation
+or subsequent batches under this checkpoint. After any separately
+authorized change, observe workspace Blocked, organization unchanged and
+GitHub unchanged. No live connector invocation, Mistral API/model,
+token, registration, credential, dispatch or extra spend initiated.
+OIDC/PCP RG01–12 HOLD, six documentary matches and ten unknown unchanged.
+No Mistral admin connector in available tools; owner controls portal.
+
+Preflight 23 observed open PRs with direct state/head/file-list checks,
+nine older handover-only overlap REVIEW, no observed current overlap
+or missing known list; completeness unknown. Docs-only append, no code
+tests or auto-merge.
