@@ -666,3 +666,104 @@ Preflight 23 observed open PRs with direct state/head/time/file lists,
 nine older handover-only overlap, no observed current overlap or missing
 known list, completeness unknown, REVIEW. Append-only docs, no code/tests
 changed, no auto-merge.
+
+
+## 18. PM-036-MISTRAL-OIDC-016 — GitLab workspace tool block observed (2026-12-25)
+
+#2306 verified merged at `390687a3fc1be3f64d909dd2457c8e5c861b5f55`. Two consecutive owner UI observations
+of Skogssikt AI workspace GitLab Permissions (not organization view):
+baseline tool Allowed and raw HTTP Allowed; subsequent screenshot shows
+tool Blocked selected with text "This connector is blocked for this
+workspace", raw HTTP Allowed still selected. This is the intended
+owner-approved single tool-policy change, observed visually. The assistant
+did not change settings. No documented operational GitLab dependency found
+in the three mandatory status documents; not an exhaustive dependency
+census. The later screenshot is after the instruction to reload, but
+reload persistence is not independently attested.
+
+Raw HTTP remains Allowed, so full GitLab access denial is not established.
+No live tool invocation, credential/session check, HTTP request or
+provider-denial test. GitHub policy and organization GitLab baseline
+have not been freshly re-observed after the change; no claim that these
+are verified unchanged. Next owner read-only check GitHub workspace
+Permissions (Restricted, all 19 interactive blocked, three allowed read
+tools get_commit/get_file_contents/pull_request_read), then verify the
+organization-level GitLab tool/HTTP Allowed state unchanged and reload
+workspace GitLab if not yet done. No changes to those controls.
+Whether to block raw HTTP in this workspace or the other 14 connectors
+requires separate owner decision after this review, not implied by the
+single-pilot approval.
+
+No private IDs or screenshots retained. Six documentary matches/ten
+unknown remain; workspace_connector_scope and runtime enforcement unknown,
+OIDC/PCP RG01–12 HOLD. No Mistral API/model invocation, token mint,
+registration, role/credential, workflow dispatch or extra spend initiated.
+Preflight 24 observed open PRs with direct state/head/time/file lists,
+nine older handover-only overlap, no observed current overlap or missing
+known list; completeness unknown, REVIEW. Append-only documentation,
+no code changes or new code tests; no auto-merge.
+
+
+## 19. PM-036-MISTRAL-OIDC-017 — GitHub tool policy after GitLab pilot (2026-12-25)
+
+Three new owner screenshots of Skogssikt AI GitHub Permissions after the
+GitLab tool-block observation. Restricted selected, Interactive tools
+group 19 Blocked; reconcile the 13 rows in top image and six additional
+rows in middle image (push_files overlaps): all 19 individually Blocked.
+Read-only group 28 Mixed; reconcile 14 in middle image and 18 in last
+image, deduplicating list_branches, list_commits, list_issue_fields and
+list_issue_types. All 28 individually visible: get_commit,
+get_file_contents, pull_request_read Allowed; other 25 Blocked. Same exact
+visible tool categories and allowlist as sections 6–7, total 47 items,
+3 Allowed / 44 Blocked. No GitHub policy drift observed after pilot.
+Owner screenshots, not authenticated fresh configuration, provider denial
+or actual access; underlying GitHub App grants and public-read exception
+unchanged in prior evidence, no new verification of installation.
+
+Next read-only organization GitLab Permissions check: tool Allowed and
+raw HTTP Allowed retained at organization level (not yet observed after
+pilot), then workspace GitLab reload if not already performed. If drift,
+HOLD and review exact changes; no organization or GitHub mutation.
+Tool block is distinct from workspace raw HTTP Allowed. Separate owner
+approval required for blocking raw HTTP or other 14 connectors; no live
+attempt to confirm denial. No new code/tests, private data/IDs, Mistral
+API/model, token/registration/credentials, permissions, spend or workflow
+dispatch initiated. Six documentary matches, ten unknown remain; effective
+scope/role/runtime enforcement unknown, OIDC/PCP RG01–12 HOLD.
+
+#2308 verified open with central handover overlap. Candidate branch preserved
+and appended; publication HOLD pending terminal PR and fresh main/preflight.
+
+
+## 20. PM-036-MISTRAL-OIDC-018 — GitLab pilot documentary closeout (2026-12-25)
+
+Two further owner screenshots of GitLab Permissions after GitHub recheck:
+Skogssikt AI workspace tool Blocked/raw HTTP Allowed; organization tool
+Allowed/raw HTTP Allowed (explicit whole-organization labels). Both match
+intended scope and original organization baseline. Revisited workspace
+view supports persistence across observations (reload not independently
+attested), organization controls visually unchanged. With §19, the
+single approved tool-policy pilot meets its UI observation acceptance:
+workspace GitLab tools Blocked, separate raw HTTP unchanged, GitHub
+Restricted exact three read tools retained, organization GitLab unchanged.
+Not proof of actual denial, exhaustive other-workspace policy, or signed
+attestation. No live requests/credential inspection. GitLab raw HTTP
+remains Allowed, so no complete GitLab isolation claim.
+
+Proposed next owner decision: block GitLab raw HTTP only within Skogssikt AI,
+after confirming scope and dependencies. Observe both workspace GitLab
+controls Blocked and organization controls still Allowed; keep GitHub
+unchanged. This is separate from earlier approval and not yet authorized.
+Then consider remaining 14 non-GitHub connectors under separate owner
+decision, workspace-only and no broad org changes. No change until explicit
+approval; no live denial test. No new code/tests, token, credential,
+Mistral API/model invocation, cost or workflow dispatch initiated.
+Six documentary matches, ten unknown remain; OIDC/PCP RG01–12 HOLD.
+#2308 remains open with central handover overlap; candidate preserved,
+publication HOLD until terminal and fresh main/preflight.
+
+Publication preflight supersedes the earlier HOLD: #2308 verified merged;
+fresh main `1589fc42cc493d5559c8e899f2f1d09918d9abee`, 23 observed open PRs
+with direct state/head/file-list checks; nine older handover-only overlap
+REVIEW, no observed current overlap or missing known list; completeness
+unknown. Append-only on fresh main, no new code tests or auto-merge.
