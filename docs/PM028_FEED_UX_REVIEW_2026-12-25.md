@@ -65,3 +65,33 @@ Publiceringspreflight med befintligt offlineverktyg: 23 observerade öppna PR, n
 Verifiering: Node 24, `node --test skogskoll/tests/customer-ui.test.mjs`: 22/22 i Europe/Stockholm, America/Los_Angeles, Pacific/Auckland; fyra nya tester för exakt markup/handler/CSS, hash/CSP och externa referenser, ogiltigt datum/civil stegring, samt körning av hela testvyns skript i DOM-shim inklusive testknappen. Två temporära mutationer (externt script src, borttagen connect-src-policy) avvisade; återställt 22/22. Ingen browser eller extern provider anropad. Ingen auktoritativ backlogg-, status- eller rättighetsändring. Preflight REVIEW, 23 observerade öppna PR, nio äldre handover-only overlap, ingen ny observerad överlapp; census ej komplett verifierad. Unik append, ingen auto-merge.
 
 Ägarprov: efter nedladdning av HTML, öppna lokalt i webbläsare (om enhetens filhantering stödjer det), gärna flygplansläge. Välj dag, föregående/nästa över månadsskifte, simulera tomt datum och se att vald dag återställs; status ska vara frånkopplad/okänd, inte noll. Granska läsbarhet/knappar och rapportera enhet, webbläsare, resultat och ev. skärmbild utan privata data. Separat 360/390px, 200% zoom och fokus/läsordning när lämplig browser-testmiljö godkänts. Om filen inte kan öppnas är det ett distributionshinder, inte UX-resultat. Nästa: verifiera PR/main CI och invänta ägarprov eller separat godkänd browseracceptans. Ingen testdata får tolkas som verkliga händelser.
+
+
+## 2026-12-25 – PM-028-D-FEED-ACCEPTANCE-001: evidens och avgränsad acceptansgrind efter #2258
+
+#2258 verifierad mergad till `60f00fc26c776cd63736bc4f4ce5cc12563ac314`. Exakt PR-head 23a929bbee0701f4d68d8a9fabdca6f30a555110. Ordinarie UI-CI PR/main 51771627435/51771971171, job 160050105031/160051243128: råa loggar 231/231, fail 0 i huvudsviten, nya previewfall 68–71 PASS i båda; source probe 51771627430/51771971145 success. Pages separat observerad queued, inget nytt kundflöde i Pages från #2258. Ingen ny dispatch. Den faktiska lokala filöppningen, browser-rendering, touch, tangentbord och skärmläsare är ännu ej verifierade.
+
+### Statisk förkontroll (inte visuell acceptans)
+
+Lokalt Python HTMLParser mot exakt main-fixture blob 0f9c5a1f2de6372d41724edb87de4499d5ec42e8: 9/9 kontroller PASS: unika id, lang=sv, label kopplad till native date-input, namngivna native föregående/nästa-knappar, artig live-region för vald dag, giltiga aria-labelledby-referenser, inget explicit tabindex-övertagande, ingen explicit zoombegränsning i viewport-meta, tydlig okänd/frånkopplad status. Källbaserad CSS-observation: 760px brytpunkt för staplade feedkontroller och snapshotkort, 700px för grid. Bredder, kontrast, fokusmarkering, faktisk tillgänglighetsordning och native datumkontroll måste mätas/observeras; statisk markup är inte PASS för dem.
+
+### Planerad avgränsad granskning (PM-028-D, stöder PM-021-B/D)
+
+Målgrupp: privat skogsägare som orienterar sig dag för dag, utan att förväxla okänd data med inga förändringar. Använd exakt redan mergad fil `skogskoll/tests/fixtures/pm028-feed-mobile-preview.html` från bas ovan, lokalt/offline. Ingen inloggning, live-feed, produktions-URL, geolokalisering eller privat data. Ägarens frivilliga manuella observation är separat från framtida representativt användartest.
+
+| Fall | Miljö/handling | Godkänt endast om observerat |
+|---|---|---|
+| M01 | Mobil, öppna nedladdad fil, gärna flygplansläge | Vyn renderas och datumkontroller fungerar; filvisare som bara visar källkod = BLOCKED, inte UI FAIL |
+| M02 | Mobil, välj 2024-02-29, nästa/föregående | 2024-03-01 respektive 2024-02-29, synkron etikett |
+| M03 | Mobil, 2026-12-31, nästa/föregående och Simulera tömt datum | 2027-01-01 och tillbaka, tomt värde återgår till senast giltiga dag |
+| M04 | Alla valda dagar | Frånkopplad/okänd, inte noll eller autentiska händelser |
+| R01 | Isolerad browser, 360 och 390 CSS-px, normal zoom | Inga klippta kontroller, inget oavsiktligt horisontellt sidskroll, rubrik/status läsbara, alla kontroller nåbara |
+| R02 | Isolerad browser, 200% zoom i dokumenterad viewport | Text och funktion kvar; ingen överlappning/klippning, kontrollen går att nå; rapportera uppmätt CSS-viewport |
+| A01 | Jobbdator/privat dator eller isolerad browser, tangentbord | Tab/Shift+Tab följer begriplig ordning, synlig fokus, native aktivering med Enter/Space där tillämpligt, ingen tangentbordsfälla |
+| A02 | Tillgänglig skärmläsare, om godkänd och redan tillgänglig | Datumfält och pilar har begripligt namn, vald dag annonseras vid ändring, frånkopplad status går att läsa; inga påståenden om otestad kombination |
+| A03 | Isolerad browser, granskning av synliga färger/fokus | Mät faktisk text-/bakgrundskontrast och fokuskontrast (även gradient/disabled skilda); dokumentera färgpar, metod och utfall, ingen automatisk tillgänglighetscertifiering |
+| N01 | Isolerad browser med offline/request-logg, om separat godkänd | Ingen extern request från fixture; vi skiljer browserns egna interna trafik från dokumentförfrågningar; blockerad CSP-request registreras som avvikelse |
+
+Ägarens mobilminimum M01–M04 plus enkel läsbarhets-/knappobservation; exakta CSS-bredder, zoom, fokus, kontrast och skärmläsare behöver inte pressas fram på mobil eller jobbdator. Registrera per fall PASS / FAIL / BLOCKED / NOT_RUN; okänt eller saknad evidens är aldrig PASS. Rapport: revision/fixture-blob, enhetskategori, browser/version om känd, viewport/zoom om mätt, exakt test-ID/resultat, kort observation; inga privata uppgifter eller skärmbilder med annan information. Om blockerad filöppning: stanna där, ingen installation eller uppladdning. Ingen automatisk statusändring, ingen merge eller ny browserkörning utan separat klarering; faktisk testmiljö/verktyg, eventuella resurser och tidsgräns beslutas före sådan körning. Nästa: ägarprov eller separat godkänd isolerad browseracceptans; håll PM-028-D, PM-021-B/D öppna tills deras egna evidenskrav uppfylls.
+
+Preflight: 23 observerade öppna PR, nio äldre handover-only overlap, inga nya observerade overlap, REVIEW (ej auktoritativt komplett). Unika append i två dokument; ingen ändring av fixture, produktionskod, data, rättigheter, kostnad, status eller prioritet.
