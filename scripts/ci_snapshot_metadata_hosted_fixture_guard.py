@@ -16,6 +16,7 @@ CONFIRMATION = "I_APPROVE_SYNTHETIC_QUALIFICATION_ONLY"
 EXPECTED_TESTS = 71
 MAX_FILE = 131072
 PINS = {
+    ".github/workflows/snapshot-metadata-observation.yml":"791235a2f43ccb50c21c1c5c68d792b28ce042f552f6f70afc5ac6decbe8f1c9",
     "scripts/ci_snapshot_metadata_completion_boundary.py":"255aa9ad3b4c73ee589764b7c6ae9b45402a23405fb0748a67c1056b24c48c7d",
     "scripts/ci_snapshot_metadata_continuation.py":"1bc08b43b518d1466af790cfa7dd33f05e85c9bc59a8dded2b473bbe91f7316a",
     "scripts/ci_snapshot_metadata_network_contract.py":"2beb040acd714729e7ee5daf6f6ffbb62c1bec07fbd3cb2ea455e1fa730f01ad",

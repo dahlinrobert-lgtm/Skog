@@ -2,6 +2,8 @@ import hashlib
 import io
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -74,9 +76,10 @@ class HostedGuardTests(unittest.TestCase):
             r=json.loads(stream.getvalue())
             self.assertEqual(r["status"],"HOLD_SYNTHETIC_HOSTED_PASS")
             for key in g.DENIALS:self.assertIs(r[key],False)
-    def test_inert_yaml_exact_pins_and_fixed_manual_only(self):
-        path=ROOT/".github/ci/snapshot-metadata-synthetic-qualification.yml"
-        self.assertFalse((ROOT/".github/workflows/snapshot-metadata-synthetic-qualification.yml").exists())
+    def test_activation_yaml_exact_pins_and_fixed_manual_only(self):
+        path=ROOT/".github/workflows/snapshot-metadata-synthetic-qualification.yml"
+        self.assertFalse((ROOT/".github/ci/snapshot-metadata-synthetic-qualification.yml").exists())
+        self.assertEqual(g.WORKFLOW_REF,g.REPO+"/.github/workflows/"+path.name+"@refs/heads/main")
         s=path.read_text()
         self.assertIn("on:\n  workflow_dispatch:",s)
         self.assertNotIn("pull_request:",s)
@@ -90,8 +93,39 @@ class HostedGuardTests(unittest.TestCase):
         self.assertNotIn("--execute-reviewed >",s)
         self.assertNotIn("pip install",s)
         self.assertNotIn("snapshot-public-metadata-HOLD-",s)
-        import re
         pins=dict((p,h) for h,p in re.findall(r"^          ([0-9a-f]{64})  (\S+)$",s,re.M))
         expected={**g.PINS,"scripts/ci_snapshot_metadata_hosted_fixture_guard.py":hashlib.sha256((ROOT/"scripts/ci_snapshot_metadata_hosted_fixture_guard.py").read_bytes()).hexdigest()}
         self.assertEqual(pins,expected)
-        for rel in expected:self.assertIn("            /"+rel+"\n",s)
+        sparse=re.search(r"          sparse-checkout: \|\n((?:            /[^\n]+\n)+)",s).group(1)
+        paths=[line.strip()[1:] for line in sparse.splitlines()]
+        self.assertEqual(len(paths),13)
+        self.assertEqual(len(paths),len(set(paths)))
+        self.assertEqual(set(paths),set(expected))
+        self.assertEqual(s.split("permissions:",1)[0].split("on:",1)[1].splitlines()[1].strip(),"workflow_dispatch:")
+        self.assertIn("  contents: read\n",s)
+
+    def test_exact_sparse_projection_runs_full_fixed_cohort(self):
+        # Exercise only the actual workflow-declared inputs, never the full tree.
+        workflow=(ROOT/".github/workflows/snapshot-metadata-synthetic-qualification.yml").read_text()
+        sparse=re.search(r"          sparse-checkout: \|\n((?:            /[^\n]+\n)+)",workflow).group(1)
+        paths=[line.strip()[1:] for line in sparse.splitlines()]
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for rel in paths:
+                target=root/rel
+                target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(ROOT/rel,target)
+            self.assertEqual({str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()},set(paths))
+            code=("import sys,pathlib,json; root=pathlib.Path.cwd(); sys.path.insert(0,str(root)); "
+                  "from scripts.ci_snapshot_metadata_hosted_fixture_guard import run_suite; "
+                  "print(json.dumps(run_suite(root)))")
+            result=subprocess.run([sys.executable,"-I","-B","-c",code],cwd=root,capture_output=True,text=True,timeout=30,check=True)
+            self.assertEqual(json.loads(result.stdout),{"tests_run":71,"failures":0,"errors":0,"skipped":0,
+                "expected_failures":0,"unexpected_successes":0,"synthetic_tests_passed":True})
+            # Old sparse projection omitted this needed test dependency.
+            observation=root/".github/workflows/snapshot-metadata-observation.yml"
+            raw=observation.read_bytes()
+            observation.unlink()
+            with self.assertRaises(ValueError):g.verify_pins(root)
+            observation.write_bytes(raw+b" ")
+            with self.assertRaises(ValueError):g.verify_pins(root)

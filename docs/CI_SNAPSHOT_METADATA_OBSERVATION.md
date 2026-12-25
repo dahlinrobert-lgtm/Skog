@@ -251,3 +251,43 @@ update that assertion and requalify pins and controls.
 Next: review and merge inactive candidate, then separate owner-approved
 activation PR and at most one synthetic manual run; review receipt before
 considering any real metadata request.
+
+## 2026-12-25 — proposed manual synthetic activation (HOLD)
+
+#2278 verified merged at 9e46fb50cb02ec0dccf803da1c34e62091c2396b.
+16/16 local relevant input/document blobs matched main. Before activation,
+an exact 12-file sparse projection of the merged candidate reproduced
+70 passing tests and one error: the observation test reads the existing
+manual observation workflow, which the candidate failed to check out.
+No provider request was made. Add the existing workflow as the thirteenth
+pinned read-only input in both the YAML and the guard, re-pin the guard,
+and add a regression executing only the exact workflow-declared sparse
+projection in an isolated interpreter. Its omission or tampering is now
+refused before test execution. Observation workflow itself unchanged.
+Move candidate YAML from .github/ci to .github/workflows only on approval;
+update guard path assertion. No push, pull_request, or scheduled trigger.
+
+81/81 local methods (71 fixed cohort + 10 guard); actual local git
+non-cone sparse checkout 13/13 files, unrelated sentinel absent, exact
+71/71 fixed cohort under Python -I -B with locally simulated GitHub claims
+and actual local Git HEAD. HOLD_SYNTHETIC_HOSTED_PASS label refers to this
+synthetic fixture only; not a hosted run or authenticated owner. No failures,
+errors, skips, expected failures or unexpected successes. All denial fields
+false. YAML and shell syntax and compile PASS. Original limits unchanged:
+5-minute hosted job, 150-second test process timeout plus 5s kill grace.
+One manual run maximum by owner mandate, not enforced across new run IDs.
+Future owner approval must explicitly cover activation PR and at most
+one manual synthetic run; separate actual external observation decision.
+No provider calls, private data, install, dispatch, or workflow activation
+has been performed while preparing this local candidate.
+
+Publication recheck after verified #2279 merge to
+532e935ee9f4adb1f0dbff5a64c89537d0997f7e: only PM-036 documentation
+and central handover changed; 16/16 original relevant local blobs match.
+81/81 tests rerun PASS (including exact projected 71-test cohort),
+compile/YAML/bash PASS. Owner explicitly approved activation PR and at
+most one separate manual synthetic run after merge and green checks.
+No dispatch at publication. Fresh preflight 23 open PRs observed, nine
+older handover-only overlaps reviewed; no current overlap or base drift.
+Preserve existing main handover and recheck before merge. No automatic
+merge or change to repository-wide Actions settings.

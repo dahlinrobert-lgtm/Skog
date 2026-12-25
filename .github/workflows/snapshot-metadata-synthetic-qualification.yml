@@ -1,4 +1,4 @@
-# INERT CANDIDATE — outside .github/workflows; move only after separate owner approval.
+# MANUAL SYNTHETIC QUALIFICATION ONLY — separate owner approval for one dispatch.
 name: Snapshot synthetic metadata qualification (HOLD)
 on:
   workflow_dispatch:
@@ -33,6 +33,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /.github/ci/snapshot-metadata-observation-ledger.json
+            /.github/workflows/snapshot-metadata-observation.yml
             /scripts/ci_snapshot_metadata_completion_boundary.py
             /scripts/ci_snapshot_metadata_continuation.py
             /scripts/ci_snapshot_metadata_hosted_fixture_guard.py
@@ -51,9 +52,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum --strict --check <<'PINS'
           d13d33ce7eaa4aa764866c6a2d147db12a560ad8c526d6168b596ecd7f8889c9  .github/ci/snapshot-metadata-observation-ledger.json
+          791235a2f43ccb50c21c1c5c68d792b28ce042f552f6f70afc5ac6decbe8f1c9  .github/workflows/snapshot-metadata-observation.yml
           255aa9ad3b4c73ee589764b7c6ae9b45402a23405fb0748a67c1056b24c48c7d  scripts/ci_snapshot_metadata_completion_boundary.py
           1bc08b43b518d1466af790cfa7dd33f05e85c9bc59a8dded2b473bbe91f7316a  scripts/ci_snapshot_metadata_continuation.py
-          d3a61401f459f39cef64837abcec9b0b0662917df164394de477a1f5a4a57b83  scripts/ci_snapshot_metadata_hosted_fixture_guard.py
+          6bf5c36f1dc57a6c70bfef09430188db111279cc43ac69db4190e0ecbb941a87  scripts/ci_snapshot_metadata_hosted_fixture_guard.py
           2beb040acd714729e7ee5daf6f6ffbb62c1bec07fbd3cb2ea455e1fa730f01ad  scripts/ci_snapshot_metadata_network_contract.py
           693c216df421bc5643d07ad9c498e0f39e55bc4bd5c7d00427820acf0327723d  scripts/ci_snapshot_metadata_observation.py
           8788a727d6f59144794078ad2402ec593d13b3add2de032ef302645bc5b67732  scripts/ci_snapshot_metadata_sealed_worker.py
