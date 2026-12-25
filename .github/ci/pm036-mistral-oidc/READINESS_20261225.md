@@ -1,0 +1,112 @@
+# PM-036-MISTRAL-OIDC-002 — scope and documentary readiness (HOLD)
+
+Base main 77815be828939b60ac0c830f9d68bd5e2713cebe; #2292 confirmed merged.
+The earlier registration candidate and tests are unchanged. GitHub run metadata
+could not be obtained (connector argument binding error); do not infer hosted
+CI success. Three mandatory main status documents and applicable project rules,
+backlog/roadmap/decisions and inbox guide retrieved. No open AI-REVIEW issue
+returned by title search; five visible review-repo PRs #2–6 observed; incoming
+directory not enumerated, inbox check partial. No associated disposition.
+
+## 1. Observations requested from the owner (read-only)
+
+Close/cancel the Add credential dialog without creating the registration.
+In Admin → Workspaces → Skogssikt AI, inspect the following tabs:
+
+| View | Required observation; redact identifiers and private details |
+| --- | --- |
+| Connectors | Is the list empty? If not, names/types and scope of shared connectors; do not connect, open secrets, or grant access. |
+| Limits | Actual workspace limit amount, currency, recurring window, product/API scope, and whether active. A user/key-only or overage cap is not a workspace cap. |
+| Subscription | Pay-as-you-go state and existing API allowance/plan status; no payment change. |
+| Trusted issuers | Registered issuer URL and JWKS URL if editable/readable without saving; no credential reveal. |
+| Service accounts | Member role and zero active credentials/API keys, without creating any. |
+
+Use the first two views first. Do not send proof tokens, API keys, real
+registration audiences/nonces, account IDs, payment data, raw config
+exports, or unredacted private screens to chat/repo.
+
+Prior owner UI screenshots support selected issuer, workspace and Member,
+no active service-account credentials at that observation, not current
+effective permissions or a signed attestation. Earlier 1 EUR/month and
+pay-as-you-go off reports are not independent current workspace enforcement
+or proof of no extra cost. JWKS setting not yet independently verified.
+Mistral [Limits](https://docs.mistral.ai/admin/billing-usage/limits) describes
+workspace/product spending limits and HTTP 402 on reaching a limit; these
+are distinct from overage/rate limits. Do not intentionally exhaust budget.
+Member can see resources shared with the workspace.
+
+## 2. Scope design: prefer isolated path, no new repository yet
+
+GitHub [OIDC REST reference](https://docs.github.com/en/rest/actions/oidc)
+documents a read-only GET for repository subject customization:
+GET /repos/{owner}/{repo}/actions/oidc/customization/sub, requiring Actions
+read permission (documented public-resource exception).
+Available GitHub connector does not expose this exact read. Public web
+retrieval of the endpoint was inaccessible; no response value inferred.
+Do not request a PAT, change the existing subject or use alternative
+credentials. Current subject format in Skog remains unknown.
+
+| Option | Disposition |
+| --- | --- |
+| Modify Skog subject template | HOLD; repo-wide effect may break existing Azure federated identities. No change or migration proposed here. |
+| Enable Actions in review repo | Rejected for this design: keep the existing isolation boundary unchanged. |
+| Separate minimal identity-only repo | Preferred feasibility candidate; requires explicit owner decision on creation, visibility, plan/features, policies and budget. No app installation, source data, existing secrets or repo writes delegated to Mistral. |
+| Existing main/default environment subject | Insufficient alone; other eligible jobs can mint an equivalent subject, and an environment can replace branch in default subject. |
+
+For a future separate repo: verify actual stable owner/repo ID claims,
+custom exact subject template including caller repo, desired ref and
+workflow identity and event context (provider-supported tested keys only).
+A reusable workflow's job_workflow_ref is distinct from the caller;
+verify both and exactly reviewed workflow revision/permission boundary.
+GitHub [custom claims](https://docs.github.com/en/actions/reference/security/oidc)
+and [reusable workflow OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-with-reusable-workflows)
+document possible subject customization; they do not prove all required
+keys/immutable semantics are enabled here, nor Mistral acceptance.
+No wildcard or broad alternative subject. Protected context and changes to
+workflow/template need an independent review; actual provider-side denial
+of an alternate repo/ref/workflow/event must be demonstrated separately.
+A static path/ref does not pin immutable code, and a local claim check does
+not constrain a different job from enrolling/minting.
+
+## 3. Proof-token handoff is an explicit unresolved blocker
+
+Mistral [federation guide](https://docs.mistral.ai/admin/identity-access/workload-identity)
+describes the one-time registration audience and signed proof, with runtime
+audience distinct. Its example uses an owned Kubernetes worker. There is
+no verified supported secure handoff from GitHub-hosted runner into owner UI
+for this project. Do not put proof JWT in logs, artifact, output, chat,
+email, repository, public paste, or shared clipboard; masking is not a
+handoff mechanism. Do not add a relay or use undocumented endpoints.
+Before activation compare supported vendor enrollment routes; an alternative
+isolated owner-controlled runner may be assessed only under a new explicit
+host/trust/deadline/cost decision (no install or runner enrollment now).
+If no supported confidential route, remain on manual AI communication.
+No live token request, registration, API call, role change or creation.
+
+## 4. Documentary inventory
+
+New readiness_inventory.py accepts exactly 16 categorical observations.
+Working view: only historical documentary evidence exists for account, role,
+credential absence and issuer-name/URL (not JWKS). Current complete packet
+not supplied by owner, therefore no actual 16-field readiness count asserted.
+The inventory distinguishes unknown, mismatch and insufficient source:
+a claim of match from owner report/vendor docs cannot establish a current
+portal setting; owner UI cannot establish effective budget enforcement,
+provider subject binding, confidential transfer, runtime security or durable
+attempt custody. All source labels are caller declarations, no authentication,
+timestamps, pins, independent trust or freshness attested. Even all 16
+matching declarations yield HOLD and every authority flag false.
+No real claims/JWT or source data accepted; no API/dispatch implementation.
+Existing rehearsal stays separate (offline-only), no active workflow change.
+
+Executed local Python 3.12.16: 11/11 new + 11/11 prior tests = 22/22 PASS;
+prior YAML/code/test Git blob hashes match main exactly. Explicit commands:
+PYTHONDONTWRITEBYTECODE=1 python .github/ci/pm036-mistral-oidc/test_readiness_inventory.py -v
+PYTHONDONTWRITEBYTECODE=1 python .github/ci/pm036-mistral-oidc/test_candidate.py -q
+No new dependency, no runtime or provider traffic from tests.
+Next: owner views Connectors and Limits (sanitized), then issuer/JWKS and
+remaining subscription/account state; independent exact subject design and
+secure handoff before separate isolated-repo or activation approval.
+PCP RG01–12 remain HOLD and manual return is available.
+
+Reconciliation: main advanced to 4c9911f44dcbce752c2633dbba96b88a343aaf64 via independent snapshot retirement plus handover. All four prior OIDC files and preflight script match original base; three mandatory docs reloaded; 22/22 local tests and syntax PASS. Preflight REVIEW, 23 observed open PRs with direct state/head/time/file lists; nine older handover-only overlap, no active overlap or missing known list; completeness unknown. Unique append only, no automatic merge or dispatch.
