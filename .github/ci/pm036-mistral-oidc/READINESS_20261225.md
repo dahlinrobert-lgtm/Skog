@@ -2324,3 +2324,8 @@ enumerated, inbox partial. Append-only, no auto-merge.
 
 
 Publiceringsavstämning: #2352 mergades under publicering till a3b213ea63623ec056c2851eb971dd7f2b97e6e3; fem disjunkta daily-delta/workflow paths, samtliga hämtade status-/pilot-/rubric-blobbar oförändrade. Första kandidatgren bevarad utan PR; ny basgren och färsk preflight. Ingen ny modellkontakt.
+
+
+## 56. PM-036-MISTRAL-OIDC-054 — documented API route and broker readiness (2026-12-26)
+
+#2354 verified merged, base ad2cddec6b194cc081dba1e3b2e1f092f4e55b8e. [C0 route inventory](../../../docs/PM036_MISTRAL_API_ROUTE_READINESS.md) records current public official native completions, authenticated model-list endpoint, Flash/Nano preview candidates and published USD prices, WIF/service accounts, API key alternative (not approved), and OpenAI custom MCP. No live entitlement, backend identity, effective cost/region, GitHub WIF compatibility or account-specific MCP path confirmed. No exposed Mistral inference tool found in this session or relevant plugin in bounded catalog search. Preserve isolated identity-only repo as unapproved provider-facing candidate; separate ChatGPT-facing broker with strict authorization, no credentials in prompts, no data/storage access, no parallel authoritative ledger. Next C1 inert injected mock transport, native envelope/metadata census contract, strict correlation and bounds, no live client/network or authority; then separate owner-gated metadata GET and later separate completion pilot. RG01–12 HOLD. No code/workflow, provider contact, credential or permissions change. Preflight 23 directly checked observed open PRs, nine older handover-only, no observed current overlap; REVIEW exit 2, census/inbox incomplete, append-only, no auto-merge.
