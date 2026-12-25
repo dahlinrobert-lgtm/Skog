@@ -1763,3 +1763,61 @@ Preflight: all three status documents plus readiness fetched; 23 observed
 open PRs with direct state/head/file-list checks; nine older handover-only
 REVIEW, no observed current overlap or missing known list; completeness
 unknown. Docs-only append, no code tests or auto-merge.
+
+
+## 45. PM-036-MISTRAL-OIDC-043 — fourteen workspace blocks at catalog level and closeout checkpoint (2026-12-25)
+
+#2333 verified merged (d4d376275343732ec3f22f099306e2e1f56a2b92); pinned main d4d376275343732ec3f22f099306e2e1f56a2b92.
+Two new owner screenshots show Skogssikt AI workspace and organization
+catalogs, 16 Featured entries each. Workspace catalog 14 Blocked:
+Atlassian, BigQuery, Box, GitLab, Gmail, Google Calendar, Linear, Notion,
+Outlook, Outlook Calendar, SharePoint, Slack, Stripe, Teams. Only GitHub
+and Google Drive display Allowed summaries. Compared with §44, additions
+to the Blocked rows are Atlassian, Google Calendar, Linear, Notion,
+Outlook Calendar. Organization all 16 Allowed, GitHub one connected user,
+15 others zero displayed. GitLab HTTP proxy Blocked workspace/Allowed org;
+others dash, no HTTP denial inferred. Prior workspace block rows remain
+consistent at catalog level. Both banners repeat 2027-01-06 scope change
+notice; future behavior not verified.
+
+New D/E blocks are catalog observations only; individual detailed workspace
+Permissions, workspace Connections count, separate pre-action approval and
+no-known-dependency attestations not supplied. Preserve earlier evidence gaps
+from §§38–44. No retrospective approval, no assumption of actor, effective
+runtime denial, credential revocation or no dependency. Do not repeat/undo
+observed block states for evidence. Organization connected users zero is not
+proof of individual workspace connection count. All 16 catalog rows have
+now been reviewed; final scope/runtime qualification still open.
+
+Closeout: Google Drive is the outstanding non-GitHub policy decision.
+Keep unchanged until explicit workspace Permissions/Connections observation
+and Mistral-specific dependency confirmation, especially documented manual
+NVR backup (§43). If no connection and no known Mistral use, propose
+workspace-only Blocked with separate approval; if needed/unknown, retain and
+record exception, no Connect or file access. Preserve actual Google Drive
+backup, OneDrive, account and other integrations. No more organization
+catalog images required unless change/drift. Collect one grouped owner
+attestation (or images where necessary) for remaining blocked connectors:
+workspace detailed Blocked/zero connections and no known Mistral-specific
+workload, identify any unknown/exception, plus outstanding Outlook scope
+and dependency confirmation. Do not backdate approvals. Earlier explicit
+scope and connection evidence can be reused where applicable; catalog-only
+D/E and C need individual attestation, Slack/Teams post-connection pending.
+
+Stage the single consolidated GitHub detail review per §41 after Drive policy
+resolved, or collect read-only evidence alongside Drive review and record it
+as pre-closeout until then. Check workspace default connection Valid, explicit
+Restricted, all 19 interactive Blocked, all 28 read-only exactly get_commit,
+get_file_contents, pull_request_read Allowed and remaining 25 Blocked;
+organization Allowed already re-observed at catalog level, detailed check
+if ambiguous. GitHub catalog Allowed vs Restricted detail is known §26.
+No live/API qualification until reviewed; later workspace migration recheck
+separate. No assistant portal mutation, bulk/organization updates, Connect/
+revoke/disconnect/HTTP/file/account/API/model/token/credential/dispatch/
+spend/live-denial. OIDC/PCP RG01–12 HOLD; six documentary matches and ten
+unknown unchanged.
+
+Preflight: all three status documents plus readiness fetched; 23 observed
+open PRs with direct state/head/file-list checks; nine older handover-only
+REVIEW, no observed current overlap or missing known list; completeness
+unknown. Docs-only append, no code tests or auto-merge.
