@@ -1,0 +1,54 @@
+# INERT TEMPLATE: do not copy into .github/workflows without owner approval.
+name: Completed archive pinned checkpoint replay (one-shot)
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Owner-approved single replay: COMPLETED-CHECKPOINT-ONCE"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: completed-checkpoint-one-shot
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.repository == 'dahlinrobert-lgtm/Skog' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'COMPLETED-CHECKPOINT-ONCE'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout only qualification code and pinned production reader
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/ci/daily-delta/qualify_completed_replay.py
+            /scripts/completed_snapshot_store.py
+      - name: Checkout only the three pinned public archive paths
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: 501b7e115bed2cefdc765f8a4518ee6a11a6114e
+          path: archive
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/snapshots/completed_20261024T220425Z.geojson.gz
+            /data/snapshots/completed_20261024T222145Z.geojson.gz
+            /data/snapshots/completed_20261024T222906Z.geojson.gz
+      - name: Verify pinned Git heads and reconstruct
+        shell: bash
+        env:
+          EXPECTED_CANDIDATE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_CANDIDATE"
+          test "$(git -C archive rev-parse HEAD)" = "501b7e115bed2cefdc765f8a4518ee6a11a6114e"
+          timeout 120s python3 -I candidate/.github/ci/daily-delta/qualify_completed_replay.py \
+            --reader candidate/scripts/completed_snapshot_store.py \
+            --archive-dir archive/data/snapshots
