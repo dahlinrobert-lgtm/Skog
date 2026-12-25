@@ -50,3 +50,27 @@ B. Efter granskad metadata: separat förregistrerad pilot med en native completi
 
 ## 6. Verifiering
 Dokumentationsetapp; ingen ny kod, workflow, runtime, API-kallelse, credentials, dataöverföring, kostnad eller ändrade permissions. Publika källor observerade, kontospecifik tillgänglighet och faktisk transport ej verifierade. Aktuell main/status/rules/PCP/plan granskade; 23 observerade öppna PR med direkt metadata/fillistor, nio äldre handover-only overlap, inga observerade aktuella överlapp, completeness unknown: REVIEW exit 2. AI-REVIEW öppna intake-issues sökning noll, sex synliga review-repo PR; incoming ej enumererat, partiell inkorg. Append-only, ingen auto-merge. RG01–12 HOLD.
+
+
+## 7. Etapp C1 – inert native envelope-rehearsal (2026-12-26)
+
+#2355 verifierat merged f099ecde2f9f83c4419b6be1af7bcd65566bdfcc; #2356 mergades till a446972bf12567671882c227ee65fd001bfd23eb (två disjunkta regional-metadata/workflow paths). 41/41 hämtade dokument-/kod-/test-/fixtureblobbar oförändrade mot ny main.
+
+Ny `api_route_rehearsal.py` och `test_api_route_rehearsal.py` under `.github/ci/pm036-mistral-oidc/` (utanför workflows). Ingen nätverksklient eller callable transport; en explicit fryst MockExchange tillförs som **data**, aldrig en funktion att anropa. Positivt resultat är ett utkast/no authority.
+
+| Gräns | Testkontrakt |
+| --- | --- |
+| Metadata | GET exakt origin/path, tom body och separat pinnad syntetisk census-scope. 30 s/256 KiB. Sluten reducerad katalog med Flash/Nano ID och chat capability; okänd/duplicerad/alias-ID eller saknad Flash HOLD. Ingen verklig inferens eller entitlement. En faktisk full providerkatalog behöver separat kvalificerad parser/projektion. |
+| Completion | POST exakt native origin/path, oföränderlig liten syntetisk prompt, pinnad mock order med mock-mistral-general → dokumenterat Flash-ID som planeringskandidat (ingen runtimeattest), n=1, non-stream, max_tokens=24, tool_choice=none. Ingen dynamisk URL, credential eller connector. 30 s/8 KiB. Inga omdirigeringar/omförsök. |
+| Korrelationsgrind | Räkna om befintlig selector/order och work/message/attempt ordinal=1; bind kanonisk request/payload-hash och separat förväntad fixture witness (mock_spent, exakt attempt/request/message, samma fixturesekund) med separat caller-pin. Matcha transportens echo, status, tid, route och lokal history. Ingen verklig reservation eller faktisk tids-/TLS-attest. |
+| JSON | Strict UTF-8 bytes, duplicate keys, nonfinite/floats, depth >16, fel schema/typ, uppgiven model/id/created, val/finish och verktyg/structured reasoning-chunks stoppas; svarsinnehåll returneras inte, endast hash, application-rubric separat. Inga instruktioner körs. |
+| Resurs | Syntetisk input 48, output 24, 72 totalt; fast fiktiv EUR-tariff pin 1/2 mikrouniter per token, 4 för host. Rundning uppåt integer per del, max 96 modellmikrouniter; review- och hostcap måste också rymmas i befintlig totalcap. Inte offentlig prislista, verklig tokenizer/usage/FX/budgetspärr eller förbrukningsbevis. Faktisk pris-/region-/terms-pin krävs senare. Okänd usage HOLD; korrelerad känd syntetisk usage bevaras vid budget/choice/content-HOLD; felbindad eller försenad transport attribueras inte. Metadata saknar inferensusage (unknown, inte 0). |
+| Receipt | Översätt endast verifierad fixture-envelope till befintlig receipt.observe med mock-modell, work/message/input/revision/attempt och output-hash; AWAIT_REVIEW, aldrig review/promotion. Metadata FIXTURE_CENSUS_DRAFT eller HOLD. Samtliga actual provider/model/usage/cost/authority/dispatch/retry/integration-flaggor false. |
+
+Request anger native form utifrån C0, inte ett verifierat komplett API-schema eller bevis på att provider accepterar parametrarna. Ingen faktisk HTTP, token, bodyförsändelse, autentisering, hård timeout/egress, tokenizer, separat persistent witness, verklig reviewer eller kostnad. Injected pins och klocka är inte autentiserade; identisk omspelning kan ge samma draft, inget globalt konsumtionsskydd. Ingen konkurrerande ledger. Rå innehålls-/reasoningbytes sparas inte i resultat eller logg; felaktiga content chunks avvisas helt. Dokumentationsgrind RG01–12 HOLD.
+
+24 nya + 150 befintliga = 174/174 lokala unittest-metoder PASS (Python 3.12.16; 2.632 s); separat delegation-regression 82/82 PASS och riktad py_compile PASS. Inledande djup-JSON-test avvek; explicit nesting cap 16 infördes, samtliga därefter PASS. Ingen hosted CI-verifiering påstås.
+
+Nästa C2: kvalificera separat **pre-dispatch custody och trust/host** genom befintliga PCP/konsult/authority-kontrakt (inte enrollment-witness återanvänd som verkligt inference-mandat). Exakt operation/census vs completion, request digest, ordinal/intent, oberoende witness före transport, rollback/race/stop/revoke/unknown outcome, fail-closed no retry; undersök isolerat identity-only repo/ägarlokal host och confidential WIF proof handoff utan att ändra huvudrepo/issuer/credential. Separat ägarbeslut för host/region/principal/budget/villkor först efter kvalificering; C3 metadata-GET och C4 completion är fortfarande HOLD. Inga nya connector/storage permissions, ingen datadelning eller kostnad.
+
+Preflight REVIEW exit 2: 23 observerade öppna PR med direkt state/head/updated_at/fillistor, nio äldre handover-only overlap, inga observerade aktuella överlapp; auktoritativ census okänd. AI-REVIEW öppna intake-issues noll, sex synliga review-repo PR, incoming ej enumererat, partiell inkorg. Append-only, ingen auto-merge.
