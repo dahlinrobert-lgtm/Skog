@@ -587,3 +587,41 @@ No new code/test execution, Mistral API/model invocation, role/credential,
 permission, budget change or dispatch. OIDC/PCP RG01–12 remain HOLD.
 #2303 rechecked open, handover overlap persists; append to existing candidate
 branch, PR publication HOLD pending terminal PR and fresh main/preflight.
+
+
+## 16. PM-036-MISTRAL-OIDC-014 — organization connected-user census (2026-12-25)
+
+New owner screenshot at organization Administration > Connectors, All
+Connectors. Pagination 1–16 of 16, all 16 visible Featured/Allowed at
+organization list level. Connected users column: GitHub 1; each of the
+other 15 rows 0. GitLab alone still displays HTTP proxy Allowed, other
+rows dash. No separate App Connections section visible in this capture.
+This is a full displayed connected-user census, not a census of credentials,
+shared/service-account access, non-user integrations, sessions or effective
+permissions; zero connected users does not establish zero shared access.
+The one GitHub count is consistent with the earlier default User connection;
+not proof of the same identity or of no other access path. No private
+identifiers, screenshot or account-specific URLs retained.
+
+Six documentary matches / ten unknown remain unchanged. The organization
+count does not resolve workspace_connector_scope, connector enforcement or
+service-account reach. Mistral workspace-scoping notice and exceptions in
+§15 remain relevant; no current isolation claim.
+
+Proposed next owner decision (not applied): keep organization policy and
+other workspaces unchanged; in Skogssikt AI only, adopt deny-by-default for
+the 15 non-GitHub catalog entries, retain GitHub Restricted and its three
+previously approved read tools. Possible impact: unused connectors cannot be
+invoked or newly used in this workspace; verify any actual dependencies
+before changes. First inspect workspace GitLab Permissions (read-only),
+then if explicitly approved test one reversible UI policy change on GitLab
+only, verify retained Blocked status and unchanged GitHub policy; do not
+assume HTTP proxy status follows connector block. Separate approval/review
+before remaining changes. Do not disconnect accounts, change organization
+permissions, or call tools to test denial. If no approval, keep settings
+and continue offline identity design. No new code/tests, token, registration,
+Mistral API/model invocation, cost or workflow dispatch. OIDC/PCP RG01–12
+remain HOLD.
+
+#2303 still open and intersects central handover. Append to existing
+candidate; PR publication HOLD pending terminal PR and fresh main/preflight.
