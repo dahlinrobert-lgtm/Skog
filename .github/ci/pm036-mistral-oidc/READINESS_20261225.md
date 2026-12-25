@@ -504,3 +504,54 @@ Preflight: 23 observed open PRs with direct state/head/time and filenames,
 nine older handover-only overlap, no observed current overlap or missing
 known filename list, completeness unknown, REVIEW. Append-only documentation,
 new standalone offline code/test only, no auto-merge.
+
+
+## 14. PM-036-MISTRAL-OIDC-012 — owner account-view observation (2026-12-25)
+
+#2304 verified merged at `eafea0256e9ca0f0a036debb70c2cb43a6102bee`. New owner UI screenshot of the
+Skogssikt AI service account shows expected skogssikt-ai-bridge, Member only,
+Workload Identity "No credentials", API keys "There are no active API keys".
+Shared resources not visible on this page. No screenshot, IDs or sensitive
+configuration retained. The labels describe the observation only, not a
+signed/fresh provider attestation, no pending registration, no cached sessions,
+or proof of effective permission or denial.
+
+Ran exact main account_view_rehearsal.py (blob
+36c4d523ae536c21aadbbbd2bc93c6f3e13894d7) and readiness_inventory.py
+(6391234b72d124183eeb7db1d31b150eb9c35efb) with the sanitized categorical
+declaration account=expected, roles=member_only, workload_identity=empty,
+api_keys=empty, shared_resources=not_visible. Offline Python 3.12.16; network
+and subprocess guarded during replay. Account-view valid; three documentary
+matches, 13 unknown, zero mismatches/insufficient source, always HOLD.
+Explicit 11/11 existing account-view unittest methods rerun PASS (including
+243 synthetic combinations); no code changes.
+
+Combined the three account observations with three earlier owner_ui matches
+(issuer_jwks §9, workspace_api_monthly_cap §7, pay_as_you_go_off §8) in
+the existing 16-gate inventory. Six documentary matches, ten unknown,
+zero mismatch/insufficient source, documentary_complete=false; all four
+authority flags false, provider_calls=0. This is a compilation of separate
+UI observations, not simultaneous live verification or percentage of
+activation readiness. Unknowns: workspace_connector_scope,
+effective_budget_enforcement, repository_subject_template,
+workflow_subject_binding, protected_execution_context,
+provider_subject_enforcement, confidential_proof_handoff,
+credential_expiry_revocation, durable_attempt_custody,
+owner_exact_activation_approval. No role toggles, registration, token,
+Mistral API/model invocation, cost or workflow dispatch.
+
+Next owner read-only observation: workspace Connectors and its Connections
+view where available. Prior GitHub default User connection and Restricted
+tools already recorded; check if any connection is workspace-shared or
+organization-shared, and whether other connectors have actual configured
+connections (not merely Allowed catalog entries). If no aggregate view,
+record unknown and inspect only relevant visible scope labels without
+opening content, connecting, granting, toggling or changing. Redact private
+app/account IDs; no credential/secret reveal. Shared-resource effective
+isolation cannot be inferred from empty/visible list alone. OIDC/PCP
+RG01–12 remain HOLD; subject/runner and confidential enrollment unresolved.
+
+Publication HOLD: 24 observed open PRs with direct state/head/time and
+filenames, #2303 active central-handover overlap, nine older handover-only
+overlaps, completeness unknown. Preserve candidate branch and recheck
+fresh main after #2303 terminal; no PR yet, no auto-merge.
