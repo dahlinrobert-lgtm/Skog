@@ -120,7 +120,7 @@ function inspect(db) {
   const rows=db.prepare("SELECT * FROM commits ORDER BY seq LIMIT ?").all(MAX_SNAPSHOTS+1);
   check(rows.length<=MAX_SNAPSHOTS,"snapshot_budget");
   let previous=null,head=null;
-  const known=new Set(), events=[], bySnapshot=new Map(), byRun=new Set();
+  const known=new Set(), events=[], observations=[], bySnapshot=new Map(), byRun=new Set();
   for(const [i,row] of rows.entries()) {
     const p=JSON.parse(row.payload);
     const prepared=prepare(p.envelope,p.records,p.pin);
@@ -135,8 +135,12 @@ function inspect(db) {
     bySnapshot.set(row.snapshot_id,{payload_sha:row.payload_sha,head});
     byRun.add(row.run_id); for(const rec of p.records) known.add(rec.source_id);
     events.push(...result.events);
+    // Only receipts that have just passed immutable chain and comparison validation.
+    const e=prepared.payload.envelope;
+    observations.push({captured_at:e.captured_at,source:e.source,product:e.product,layer:e.layer,
+      rights_evidence_ref:e.rights_evidence_ref,baseline:result.baseline});
   }
-  return {head,previous,known,events,bySnapshot,byRun,count:rows.length};
+  return {head,previous,known,events,observations,bySnapshot,byRun,count:rows.length};
 }
 
 export function readBaselineFixture(path) {
@@ -147,6 +151,18 @@ export function readBaselineFixture(path) {
     db.exec("COMMIT;");
     return {head:s.head, snapshot_id:s.previous?.envelope.snapshot_id??null,
       snapshots:s.count,events:s.events};
+  } finally { db.close(); }
+}
+
+// Internal synthetic evidence, never a customer response. No raw records or even snapshot IDs.
+// Reuses the same integrity-checked chain, not an independent inventory or an event-derived day index.
+export function readBaselineObservationFixture(path) {
+  const db=openDB(path);
+  try {
+    db.exec("BEGIN;");
+    const s=inspect(db);
+    db.exec("COMMIT;");
+    return {head:s.head,observations:s.observations};
   } finally { db.close(); }
 }
 
