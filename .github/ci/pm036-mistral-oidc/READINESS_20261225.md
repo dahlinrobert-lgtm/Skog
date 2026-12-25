@@ -733,3 +733,31 @@ scope/role/runtime enforcement unknown, OIDC/PCP RG01–12 HOLD.
 
 #2308 verified open with central handover overlap. Candidate branch preserved
 and appended; publication HOLD pending terminal PR and fresh main/preflight.
+
+
+## 20. PM-036-MISTRAL-OIDC-018 — GitLab pilot documentary closeout (2026-12-25)
+
+Two further owner screenshots of GitLab Permissions after GitHub recheck:
+Skogssikt AI workspace tool Blocked/raw HTTP Allowed; organization tool
+Allowed/raw HTTP Allowed (explicit whole-organization labels). Both match
+intended scope and original organization baseline. Revisited workspace
+view supports persistence across observations (reload not independently
+attested), organization controls visually unchanged. With §19, the
+single approved tool-policy pilot meets its UI observation acceptance:
+workspace GitLab tools Blocked, separate raw HTTP unchanged, GitHub
+Restricted exact three read tools retained, organization GitLab unchanged.
+Not proof of actual denial, exhaustive other-workspace policy, or signed
+attestation. No live requests/credential inspection. GitLab raw HTTP
+remains Allowed, so no complete GitLab isolation claim.
+
+Proposed next owner decision: block GitLab raw HTTP only within Skogssikt AI,
+after confirming scope and dependencies. Observe both workspace GitLab
+controls Blocked and organization controls still Allowed; keep GitHub
+unchanged. This is separate from earlier approval and not yet authorized.
+Then consider remaining 14 non-GitHub connectors under separate owner
+decision, workspace-only and no broad org changes. No change until explicit
+approval; no live denial test. No new code/tests, token, credential,
+Mistral API/model invocation, cost or workflow dispatch initiated.
+Six documentary matches, ten unknown remain; OIDC/PCP RG01–12 HOLD.
+#2308 remains open with central handover overlap; candidate preserved,
+publication HOLD until terminal and fresh main/preflight.
