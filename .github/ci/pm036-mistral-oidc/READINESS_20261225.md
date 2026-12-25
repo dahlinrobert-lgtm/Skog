@@ -290,3 +290,43 @@ credential or registration. OIDC and PCP RG01–12 remain HOLD. No private data.
 handover-only overlaps, no observed recent overlap or missing known file list;
 inventory not proven complete, REVIEW (not authorization or lock).
 No new code tests; documentary append only. Owner review before merge.
+
+
+## 9. PM-036-MISTRAL-OIDC-007 — issuer and JWKS match (2026-12-25)
+
+#2297 verified merged at `f298adb56e0a4d4c679ec94be4c40e3f1dbc7e65`. Owner UI screenshot of Edit trusted
+issuer shows all three fields prefilled: GitHub Actions (name),
+https://token.actions.githubusercontent.com (issuer), and
+https://token.actions.githubusercontent.com/.well-known/jwks (JWKS URI).
+Exact issuer/JWKS strings agree with GitHub's published
+[OIDC discovery metadata](https://token.actions.githubusercontent.com/.well-known/openid-configuration),
+consulted as public metadata, and the [OIDC reference](https://docs.github.com/en/actions/reference/security/oidc).
+Record issuer_jwks as documentary owner_ui match (not signed configuration
+attestation). Cancel the dialog without saving; no change requested.
+No live key retrieval, token generation, signature validation, or Mistral
+authentication test. No raw image or account identifiers retained.
+
+Mistral's [federation guide](https://docs.mistral.ai/admin/identity-access/workload-identity)
+describes distinct one-time proof and runtime audiences and a credential
+derived from the signed subject. The guide's Kubernetes example is not
+proof of GitHub-hosted runner support, exact subject policy, or confidential
+proof handoff. No new registration; keep all activation gates HOLD.
+
+Next owner observation: GitHub Settings → Applications → Installed GitHub
+Apps, locate the Mistral-related installation if present, open Configure
+without saving, and report only repository access mode (all vs selected)
+and whether the intended repo is included. Check Authorized GitHub Apps
+or OAuth Apps if no installation is visible; absence from one list is
+not proof of no access. Do not select any repo, change permissions, install
+another app, revoke, or reveal unrelated private repo names. This is only
+the existing connector's scope, not the separate federated subject.
+Repository choice for identity-only OIDC remains unapproved; do not modify
+Skog's subject template, review-repo Actions, or existing Azure identities.
+The Member role, actual enforcement, secure enrollment, and isolated
+repo/runner decision remain unresolved. No additional spend or private
+data, Mistral API/model invocation, credentials, or workflow dispatch.
+
+Publication preflight: 23 observed open PRs with direct state/head/time and
+file lists, nine older handover-only overlaps, no observed recent overlap
+or missing known list; completeness unknown, REVIEW. Append only, no code
+changes or new code tests; owner review before merge. PCP RG01–12/OIDC HOLD.
