@@ -1,7 +1,0 @@
-SKOGSSIKT SYNTHETIC TEXT VIEW v1
-work_id: PM-036-PCP-MOCK-001
-message_id: mock-shared-read-001
-display_id: mock-shared-view-001
-body: Helt syntetiskt läsprov: blå måne, två gröna cirklar. Kontrollord: ÅÄÖ-47.
-challenge: A1E2E7946975
-classification: text-only; no authority
