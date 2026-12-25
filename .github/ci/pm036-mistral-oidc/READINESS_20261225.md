@@ -2215,3 +2215,40 @@ coordination and delegation/PCP guides; 23 observed open PRs with direct
 state/head/file-list checks, nine older handover-only overlap, no observed
 current overlap, authoritative census unverified -> REVIEW exit 2, no HOLD.
 AI-REVIEW title search zero; inbox incomplete. Append-only, no auto-merge.
+
+
+## 53. PM-036-MISTRAL-OIDC-051 — synthetic response correlation and attribution (2026-12-26)
+
+#2347 verified merged at ed73728c2fe61e9ea02ed0c07ac29b387a8f53a3.
+Base 6a8273fa2889fc4b4db41a0290a9f7a0921c9ef0 after #2346 (four disjoint daily-delta paths).
+Owner requests continuation. New standalone delegation_receipt_rehearsal.py
++ tests: rederive order from retained fixture inputs, correlate first
+hypothetical attempt via domain-separated hash and exact work/message ID,
+model/provider, input/revision, output digest, status, time and usage.
+Independent review binds response digest, assigned reviewer, rubric and
+time; separate review caps and total bounds. AWAIT_REVIEW,
+REVIEWED_FIXTURE_DRAFT or HOLD; timeout/failed/unknown, duplicates,
+mismatch, stale, malformed, unknown usage, overrun and rejected review
+never permit retry, dispatch or integration. Retain known individually
+valid fixture usage in terminal holds; valid bound reviewer measurements
+also retained on model HOLD or expiry. Uncorrelated/malformed review
+usage is not attributed; no refund or real settlement. All actual
+provider/model/usage/review and execution/authority flags false. Caller
+history and packet digests are unauthenticated, not a persistent receipt
+ledger or anti-replay; no raw output or tool instructions. Replaying a
+fixture can reproduce a result, not consume real authorization.
+22 new + 112 prior local test methods = 134/134 PASS Python 3.12.16
+and targeted py_compile PASS. No hosted CI asserted. Plan §7 updated.
+Next: prepare bounded manual synthetic pilot scope/review/attribution
+template for separate owner decision; no actual dispatch, exact model,
+terms, cost or channel authorization yet. Continue separate pre-dispatch
+durable witness and trust/revocation qualification under existing PCP
+authority contracts, no competing ledger. RG01–12 HOLD.
+Preflight: mandatory main docs plus rules/roadmap/backlog/decisions and
+PCP/consultant/plan/inbox retrieved; #2346 terminal/disjoint; 23 observed
+open PRs direct state/head/file-list checks, nine older handover-only
+overlap, no current observed overlap, authoritative census unverified:
+REVIEW exit 2, no HOLD. AI-REVIEW title search zero, six visible
+review-repo PRs, incoming directory not enumerated, inbox partial.
+Append-only, no auto-merge. No provider, external cost, credential,
+storage, permissions or production action.
