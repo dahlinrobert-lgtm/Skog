@@ -291,3 +291,61 @@ No dispatch at publication. Fresh preflight 23 open PRs observed, nine
 older handover-only overlaps reviewed; no current overlap or base drift.
 Preserve existing main handover and recheck before merge. No automatic
 merge or change to repository-wide Actions settings.
+
+## 2026-12-25 — hosted synthetic qualification completed; retirement (HOLD)
+
+Owner approved exactly one initial synthetic dispatch and separately approved
+one new dispatch after the first failed. Both were attempt 1 (distinct run IDs).
+No additional dispatch or re-run authorized or performed by this change.
+
+- Run 51811474218, job 160177263234, completed failure. Owner/triggering actor
+  claims matched. Confirmation correct, approved SHA
+  5856f8536d2dab36c8187e9c92c780c36ce16196 differed from actual head
+  ec3a04e5963cb4b522771e8723a8167b11ea6e67 after unrelated #2281 merge.
+  First required revision step failed (exit 1); checkout, SHA checks, tests
+  and artifact upload skipped. Zero tests executed, no receipt. Expected
+  fail-closed revision gate, not evidence of synthetic test failure.
+- Run 51811842999, job 160178437044, workflow 468202394, completed success
+  at exact approved head ec3a04e5963cb4b522771e8723a8167b11ea6e67.
+  Job start 16:06:30Z to 16:06:40Z, 10 seconds (run created 16:06:22Z,
+  completed 16:06:40Z, 18 seconds including queue). All steps successful;
+  all 13 SHA-256 input checks OK. Artifact 17858547143, 562 bytes,
+  SHA-256 fcb349fdaa5e9ac3f3b818729b5241b1f4c54c1e4b81265ecc66be58f06bcc58:
+  downloaded and independently verified exact ZIP bytes and single JSON
+  member. Status HOLD_SYNTHETIC_HOSTED_PASS, exact revision/run/attempt and
+  claimed context; 71 tests run, zero failures/errors/skips/expected failures/
+  unexpected successes; synthetic_tests_passed true, all authority/live/
+  security/custody denial flags false (including artifact_bytes_verified in
+  the worker receipt; external ZIP check is separate, not a rewritten receipt).
+  Raw ZIP/log not committed. GitHub context claims are not independently
+  authenticated owner identity. No real provider requests in the fixed
+  synthetic suite; no live-network/TLS/wire/accounting or OS-egress proof.
+
+Hosted synthetic qualification PASS, external observation HOLD. The successful
+job logged a Node.js 20 deprecation warning: pinned checkout
+11d5960a326750d5838078e36cf38b85af677262 and upload-artifact
+ea165f8d65b6e75b540449e92b4886f43607fa02 targeted Node 20 but GitHub forced
+Node 24. Future review of action runtime, release evidence and exact pins is
+separate; no blind upgrade, dependency install or lock approval here.
+
+Owner approved retirement PR. Move the exact executed YAML out of
+.github/workflows into .github/ci/snapshot-metadata-synthetic-qualification-retired.yml
+as an inert historical fixture (SHA-256
+c72d982f28335819a7dea9f1b4d3b17e5815c064fc44c53bcaf98d8674555754).
+Byte-for-byte unchanged; historical workflow ref in guard unchanged.
+Retirement test asserts active and old inert candidate paths absent plus
+exact archived YAML digest, 13 source pins and sparse projection. Fixed
+71-test cohort unchanged; 81/81 targeted local tests PASS including nested
+exact sparse cohort 71/71; compile, archived YAML and bash syntax PASS.
+No changes to original observation workflow, ledger, guard, permissions,
+existing CI checks or repository-wide settings. GitHub registration state
+and active file absence must be checked after merge; no claim of current
+retirement before merge. No provider requests, dispatch or auto-merge.
+
+Fresh main 50c91649f4c7e68bcf7901ae6d7da43fd850b9e3 after #2282;
+16/16 original relevant local blobs match. 23 open PRs directly observed,
+nine older handover-only overlap reviewed, no current observed overlap.
+Two synthetic dispatches only as observed, both terminal. Next: verify
+retirement after merge, then offline action-runtime/CI architecture review
+and separate bounded external metadata-observation decision. Private laser,
+geographic/raster and Sentinel work still separately gated.
