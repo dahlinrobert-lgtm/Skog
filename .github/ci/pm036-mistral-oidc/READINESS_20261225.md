@@ -459,3 +459,48 @@ Publication preflight 23 observed open PRs with direct state/head/time and
 file lists; nine older handover-only overlaps, no observed current overlap
 or missing known list, completeness unknown, REVIEW. Append-only, no new
 code or code tests, owner review and no auto-merge.
+
+
+## 13. PM-036-MISTRAL-OIDC-011 — offline account-view rehearsal (2026-12-25)
+
+#2302 verified merged at `d4f931ca4cf99095c0ab1edd380bc9959d7941e1`. No new portal screenshot since §12;
+actual current account/roles/credentials/shared resource view stays unknown
+until owner observation. No new role grants or estimated actual readiness
+count. Introduce account_view_rehearsal.py alongside the unchanged categorical
+inventory and inert claim rehearsal. Fixed five fields, each three allowed
+categorical values: account (expected/other/not_visible), roles
+(member_only/other/not_visible), workload_identity and api_keys
+(empty/present/not_visible), shared_resources (none_visible/present/not_visible).
+No raw names, counts, IDs, secrets, JWTs, URLs, external calls or executable
+workflow. Only synthetic tests here; declarations are not attestations.
+
+Expected account required to credit child fields. Other role or visible
+credential mismatches; either credential list unseen prevents an absence
+match unless the other visibly contains a credential (mismatch). Both empty
+can give documentary no_active_credentials match only, never provider denial,
+pending-registration or cached-session proof. Shared-resource display is
+reported categorically, not a match for workspace_connector_scope. No
+effective access, activation, registration, token mint, or API authorization.
+
+Python 3.12.16 tests explicitly run offline: 11/11 new test methods including
+243 total categorical combinations, mismatch/unknown/malformed/payload
+checks, network/process guard, repeatability; 11/11 prior readiness and
+11/11 prior claim/workflow candidate methods passed, 33/33 total.
+No new dependency, registration-candidate.yml remains inert and outside
+.github/workflows, previous four code/test files unchanged. No real API/model
+call, identity registration, credentials, cost or workflow dispatch.
+
+Next owner step remains Mistral Admin > Workspaces > Skogssikt AI > Service
+accounts > skogssikt-ai-bridge, current Role(s), Workload Identity credentials
+and API keys, then shared-resource/connector view without modification.
+Supply only sanitized categorical labels/empty-present-not_visible status;
+no identifiers/tokens/keys/private content. If no owner evidence, continue
+offline design and preserve HOLD. Scope-specific repo/runner, protected
+subject binding, confidential proof handoff and actual enforcement remain
+unknown/unapproved. OIDC/PCP RG01–12 HOLD. No actual provider test until
+separate explicit owner approval and all security prerequisites.
+
+Preflight: 23 observed open PRs with direct state/head/time and filenames,
+nine older handover-only overlap, no observed current overlap or missing
+known filename list, completeness unknown, REVIEW. Append-only documentation,
+new standalone offline code/test only, no auto-merge.
