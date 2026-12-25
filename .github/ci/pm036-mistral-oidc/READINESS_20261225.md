@@ -504,3 +504,129 @@ Preflight: 23 observed open PRs with direct state/head/time and filenames,
 nine older handover-only overlap, no observed current overlap or missing
 known filename list, completeness unknown, REVIEW. Append-only documentation,
 new standalone offline code/test only, no auto-merge.
+
+
+## 14. PM-036-MISTRAL-OIDC-012 — owner account-view observation (2026-12-25)
+
+#2304 verified merged at `eafea0256e9ca0f0a036debb70c2cb43a6102bee`. New owner UI screenshot of the
+Skogssikt AI service account shows expected skogssikt-ai-bridge, Member only,
+Workload Identity "No credentials", API keys "There are no active API keys".
+Shared resources not visible on this page. No screenshot, IDs or sensitive
+configuration retained. The labels describe the observation only, not a
+signed/fresh provider attestation, no pending registration, no cached sessions,
+or proof of effective permission or denial.
+
+Ran exact main account_view_rehearsal.py (blob
+36c4d523ae536c21aadbbbd2bc93c6f3e13894d7) and readiness_inventory.py
+(6391234b72d124183eeb7db1d31b150eb9c35efb) with the sanitized categorical
+declaration account=expected, roles=member_only, workload_identity=empty,
+api_keys=empty, shared_resources=not_visible. Offline Python 3.12.16; network
+and subprocess guarded during replay. Account-view valid; three documentary
+matches, 13 unknown, zero mismatches/insufficient source, always HOLD.
+Explicit 11/11 existing account-view unittest methods rerun PASS (including
+243 synthetic combinations); no code changes.
+
+Combined the three account observations with three earlier owner_ui matches
+(issuer_jwks §9, workspace_api_monthly_cap §7, pay_as_you_go_off §8) in
+the existing 16-gate inventory. Six documentary matches, ten unknown,
+zero mismatch/insufficient source, documentary_complete=false; all four
+authority flags false, provider_calls=0. This is a compilation of separate
+UI observations, not simultaneous live verification or percentage of
+activation readiness. Unknowns: workspace_connector_scope,
+effective_budget_enforcement, repository_subject_template,
+workflow_subject_binding, protected_execution_context,
+provider_subject_enforcement, confidential_proof_handoff,
+credential_expiry_revocation, durable_attempt_custody,
+owner_exact_activation_approval. No role toggles, registration, token,
+Mistral API/model invocation, cost or workflow dispatch.
+
+Next owner read-only observation: workspace Connectors and its Connections
+view where available. Prior GitHub default User connection and Restricted
+tools already recorded; check if any connection is workspace-shared or
+organization-shared, and whether other connectors have actual configured
+connections (not merely Allowed catalog entries). If no aggregate view,
+record unknown and inspect only relevant visible scope labels without
+opening content, connecting, granting, toggling or changing. Redact private
+app/account IDs; no credential/secret reveal. Shared-resource effective
+isolation cannot be inferred from empty/visible list alone. OIDC/PCP
+RG01–12 remain HOLD; subject/runner and confidential enrollment unresolved.
+
+Publication HOLD: 24 observed open PRs with direct state/head/time and
+filenames, #2303 active central-handover overlap, nine older handover-only
+overlaps, completeness unknown. Preserve candidate branch and recheck
+fresh main after #2303 terminal; no PR yet, no auto-merge.
+
+
+## 15. PM-036-MISTRAL-OIDC-013 — workspace connector catalog re-observation (2026-12-25)
+
+New owner screenshot of Skogssikt AI workspace Connectors matches section 5:
+16 visible Featured entries, all list-level Allowed; GitLab alone displays
+HTTP proxy Allowed, others dash. This repeats catalog metadata, not actual
+connection or tool invocation permissions, and is consistent with the earlier
+GitHub granular Restricted UI. No other connector active connection or
+shared-resource status can be inferred. No change to six documentary matches
+and ten unknown gates from section 14; workspace_connector_scope remains
+unknown. No screenshot or private identifiers retained.
+
+Banner again announces workspace scoping from 2027-01-06. Mistral's
+[workspace scoping guide](https://docs.mistral.ai/studio/connectors/required-changes/workspace-scoping)
+documents Serverless rollout and existing organization-level GitHub/Slack App
+exceptions. Do not treat scheduled change as currently enforced isolation.
+The [Admin connector guide](https://docs.mistral.ai/admin/identity-access/connectors)
+describes the organization-level App Connections and All Connectors views.
+Next read-only: select Administration > Connectors in left sidebar (not
+workspace tab); observe App Connections statuses, scope labels if available,
+and any configured organization-shared credentials without revealing private
+details. No Connect, grant, revoke, toggle or content. Continue workspace
+connection detail only where necessary. A proposed future deny-by-default
+workspace tool policy (block unused connectors, retain intended restricted
+GitHub) requires explicit owner decision and impact review; not applied.
+Organization or other workspace settings unchanged.
+
+No new code/test execution, Mistral API/model invocation, role/credential,
+permission, budget change or dispatch. OIDC/PCP RG01–12 remain HOLD.
+#2303 rechecked open, handover overlap persists; append to existing candidate
+branch, PR publication HOLD pending terminal PR and fresh main/preflight.
+
+
+## 16. PM-036-MISTRAL-OIDC-014 — organization connected-user census (2026-12-25)
+
+New owner screenshot at organization Administration > Connectors, All
+Connectors. Pagination 1–16 of 16, all 16 visible Featured/Allowed at
+organization list level. Connected users column: GitHub 1; each of the
+other 15 rows 0. GitLab alone still displays HTTP proxy Allowed, other
+rows dash. No separate App Connections section visible in this capture.
+This is a full displayed connected-user census, not a census of credentials,
+shared/service-account access, non-user integrations, sessions or effective
+permissions; zero connected users does not establish zero shared access.
+The one GitHub count is consistent with the earlier default User connection;
+not proof of the same identity or of no other access path. No private
+identifiers, screenshot or account-specific URLs retained.
+
+Six documentary matches / ten unknown remain unchanged. The organization
+count does not resolve workspace_connector_scope, connector enforcement or
+service-account reach. Mistral workspace-scoping notice and exceptions in
+§15 remain relevant; no current isolation claim.
+
+Proposed next owner decision (not applied): keep organization policy and
+other workspaces unchanged; in Skogssikt AI only, adopt deny-by-default for
+the 15 non-GitHub catalog entries, retain GitHub Restricted and its three
+previously approved read tools. Possible impact: unused connectors cannot be
+invoked or newly used in this workspace; verify any actual dependencies
+before changes. First inspect workspace GitLab Permissions (read-only),
+then if explicitly approved test one reversible UI policy change on GitLab
+only, verify retained Blocked status and unchanged GitHub policy; do not
+assume HTTP proxy status follows connector block. Separate approval/review
+before remaining changes. Do not disconnect accounts, change organization
+permissions, or call tools to test denial. If no approval, keep settings
+and continue offline identity design. No new code/tests, token, registration,
+Mistral API/model invocation, cost or workflow dispatch. OIDC/PCP RG01–12
+remain HOLD.
+
+#2303 still open and intersects central handover. Append to existing
+candidate; PR publication HOLD pending terminal PR and fresh main/preflight.
+
+Reconciliation: #2303 verified merged; rebuild against main d6fac94ce97c5b8ebc95fa38e654167dfe1315f9.
+23 observed open PRs with direct state/head/time/file lists; nine older
+handover-only overlaps, no observed current overlap or missing known list;
+completeness unknown, REVIEW. Append-only, owner review, no auto-merge.
