@@ -14124,3 +14124,35 @@ Owner approved retirement PR publication. Initial publication preflight held on 
 ### PM-036-MISTRAL-OIDC-002 – dokumentär readiness och scope (2026-12-25)
 
 #2292 verifierat merged `77815be828939b60ac0c830f9d68bd5e2713cebe`; run-metadata ej hämtbar (connector argumentbinding), ingen hosted PASS påstås. [Readiness och owner-inventering](../.github/ci/pm036-mistral-oidc/READINESS_20261225.md): 16 fasta kategoriska kontrollfält med unknown/mismatch/insufficient source, ingen faktisk aktuell fullständig inventory, alla authorityflaggor false även vid 16/16 deklarerade matchningar. 11 nya +11 föregående explicit offline PASS, 4/4 tidigare kandidatblobbar samt preflight oförändrade på ny bas `4c9911f44dcbce752c2633dbba96b88a343aaf64` efter oberoende snapshot retirement. GitHub dokumenterar repo-specifik GET för subject customization, connector saknar exakt metod och public web endpoint otillgänglig; Skogs template unknown. Föredragen feasibility-väg separat minimal identity-only repo med exakt immutable workflow/ref/event subject och providergrind, inte skapad; ingen ändring av Skogs Azure-OIDC eller review-repots Actions. Owner först read-only Connectors/Limits (workspace API, currency/window/scope), därefter Subscription/JWKS/roll/credentials; 1 EUR rapporterat men effektiv budget ej verifierad. Confidential bearer-proof handoff fortsatt blockerare, inga loggar/artifacts/chat/relay/undokumenterade endpoints. Separat owner-beslut om repo/runner/trust/budget och senare registration/dispatch; inga credentials, modellrequests, provideranrop eller aktivering. PCP RG01–12 HOLD. Preflight 23 observerade öppna PR, nio äldre handover-only REVIEW, inget aktuellt överlapp; census ej komplett verifierad. Unik append, ingen auto-merge.
+
+
+### CI-SNAPSHOT-REPRODUCIBILITY-001 — narrow Node24 production migration candidate
+
+#2293 verified merged main 4c9911f44dcbce752c2633dbba96b88a343aaf64; synthetic one-shot active path
+absent, verified evidence retained. 13 relevant current code/workflow/config/
+evidence blobs +17 manifest/pin/license blobs =30/30 exact. Local proposed
+active snapshot-store-tests.yml equals prior inactive candidate blob
+0f19ccacf1db627df7ad634a69946dce7ab3dbe2 byte-for-byte; baseline
+91b7e85572fd036599acdad845add5e696461191 retains rollback source.
+Exactly 11 uses changes only, same four pinned actions as hosted synthetic
+qualification. Existing worker/serial route, job checks, full unittest
+discovery, requirements installation, profile, credentials, permissions,
+fail-closed gate, artifact contract and triggers remain unchanged. Adapt
+explicit local parity assertion, document migration and baseline; 10/10
+parity +23/23 benchmark +11/11 retired synthetic =44/44 pass, compile/YAML/bash
+PASS; no local full suite, install, dispatch, active workflow or private
+data changes. History read-only: successful PR runs 51813464100, 51811845809,
+51810137978, duration 194/191/229 s, summed job seconds 555/534/574;
+same workflow/route/requirements/profile/benchmark blobs, different revisions,
+resolved packages/runtime not proven equal; not billing or controlled A/B.
+
+Await separate publication approval including ordinary existing PR/push CI
+full suite and existing dependency installation; no extra dispatch or new
+dependency/provider/private access. On PR failure HOLD merge, inspect
+cohort receipts and real test counts; no automatic rerun. After green PR
+review and owner merge validate main run; if regression propose revert
+PR of exact baseline + test assertion without reducing required checks.
+Production full-suite parity and speed gain not established. External
+metadata observation remains HOLD.
+
+Owner approved publication including ordinary automatic PR/main CI and existing Python dependency installation. Renewed preflight on main 2fae616fbac954d16093ed9b8eab5501fab7f57d: all 32 relevant source, config, manifest, evidence, historical qualification guard/test blobs match; 44/44 tests rerun PASS. 23 directly observed open PRs, nine older handover-only overlaps reviewed, no recent overlap or missing known list. Unique append preserves prior documentation. No automatic merge or extra dispatch. Actual full-suite PR and main evidence still pending.

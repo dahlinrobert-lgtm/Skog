@@ -59,10 +59,11 @@ class Node24ParityTests(unittest.TestCase):
         self.old=(ROOT/"baseline.yml").read_text()
         self.new=(ROOT/"candidate.yml").read_text()
         self.values=pins()
-    def test_exact_fresh_baseline_and_action_only_diff(self):
+    def test_reviewed_baseline_and_exact_promoted_candidate(self):
         self.assertEqual(blob(self.old.encode()),"91b7e85572fd036599acdad845add5e696461191")
         validate(self.old,self.new,self.values)
-        self.assertEqual((REPO/".github/workflows/snapshot-store-tests.yml").read_text(),self.old)
+        self.assertEqual(blob(self.new.encode()),"0f19ccacf1db627df7ad634a69946dce7ab3dbe2")
+        self.assertEqual((REPO/".github/workflows/snapshot-store-tests.yml").read_bytes(),(ROOT/"candidate.yml").read_bytes())
     def test_fixed_job_graph_routes_permissions_and_count(self):
         job=validate(self.old,self.new,self.values)
         self.assertEqual(set(job["on"]),{"pull_request","push"})

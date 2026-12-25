@@ -41,14 +41,14 @@ jobs:
     outputs:
       mode: ${{ steps.select.outputs.mode }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
           sparse-checkout: |
             /scripts/ci_snapshot_candidate_mode.py
             /.github/ci/snapshot-route.json
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
           python-version: "3.12"
       - name: Read explicit versioned route
@@ -63,10 +63,10 @@ jobs:
     if: needs.snapshot_route.outputs.mode == 'serial'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
           python-version: "3.12"
       - name: Install same dependencies as Snapshot storage tests
@@ -84,10 +84,10 @@ jobs:
       matrix:
         index: [0, 1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
           python-version: "3.12"
       - name: Install same dependencies as Snapshot storage tests
@@ -96,7 +96,7 @@ jobs:
         env:
           SHARD_INDEX: ${{ matrix.index }}
         run: python -m scripts.ci_snapshot_benchmark run --count 4 --index "$SHARD_INDEX" --revision "$GITHUB_SHA" --profile .github/ci/snapshot-timing-profile.json --output "$RUNNER_TEMP/shard.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: snapshot-worker-${{ matrix.index }}
           path: ${{ runner.temp }}/shard.json
@@ -116,7 +116,7 @@ jobs:
     steps:
       - name: Fail closed if route selection did not succeed
         run: test "$ROUTE_RESULT" = success
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -124,12 +124,12 @@ jobs:
             /scripts/ci_snapshot_benchmark.py
             /.github/ci/snapshot-timing-profile.json
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
           python-version: "3.12"
       - name: Require only the chosen route to succeed
         run: python -I scripts/ci_snapshot_candidate_mode.py --mode "$CANDIDATE_MODE" --serial-result "$SERIAL_RESULT" --workers-result "$WORKERS_RESULT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         if: success() && env.CANDIDATE_MODE == 'parallel'
         with:
           pattern: snapshot-worker-*
@@ -141,7 +141,7 @@ jobs:
             --profile .github/ci/snapshot-timing-profile.json --revision "$GITHUB_SHA" --count 4 \
             --reports "$RUNNER_TEMP"/promotion-reports/snapshot-worker-*/shard.json \
             --output "$RUNNER_TEMP/promotion-qualification.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: success() && env.CANDIDATE_MODE == 'parallel'
         with:
           name: snapshot-qualification
