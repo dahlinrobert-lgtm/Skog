@@ -1191,3 +1191,60 @@ fetched; #2317 terminal merged, 23 directly observed open PRs, nine older
 handover-only overlaps REVIEW, no observed current overlap or missing
 known list; completeness unknown. Docs-only append, no code tests or
 auto-merge.
+
+
+## 32. PM-036-MISTRAL-OIDC-030 — complete GitHub collateral UI recheck and batch B read-only checkpoint (2026-12-25)
+
+#2318 verified merged; pinned main 1e60506377f86ee2136fbdc59f614e085800b638. Four owner UI images
+explicitly in Skogssikt AI workspace GitHub connector. Connections shows
+one default User connection marked Valid, "Last verified just now". This
+is provider UI metadata, not our invocation, proof of service-account
+identity, credential scope, token validity at use, or independent runtime
+verification. Do not reconnect or revoke. No account identifiers retained.
+Permissions top explicitly Restricted; interactive group 19 Blocked;
+13 visible rows in first view and 7 in next with push_files overlap,
+19 unique all Blocked. Read-only group 28 Mixed; 14 rows in middle and
+18 at bottom, with four overlaps (list_branches, list_commits,
+list_issue_fields, list_issue_types), 28 unique; only get_commit,
+get_file_contents, pull_request_read Allowed; 25 Blocked. Total 47,
+3 Allowed and 44 Blocked. Matches §26, completes §31 collateral recheck.
+Together with §§30–31 Stripe Blocked in workspace, empty Connections,
+organization Allowed, batch A documentary UI comparison complete. No
+claim of effective denial, broad GitHub App scope reduction, repository
+boundary enforcement, organization policy recheck beyond earlier images,
+OIDC readiness, or audit proof. No provider invocation by assistant.
+
+Batch B read-only checkpoint (no mutation): Gmail, Outlook, Slack, Teams.
+Search pinned three status documents for exact words (case-insensitive):
+Gmail 6 handover lines and 1 each source/data overview; Outlook 2 handover,
+Slack 4 handover, Teams 2 handover; note counts include prior connector
+planning. Gmail mentions original SIS correspondence and proposed email
+adapter with real-access HOLD; these establish project email relevance,
+not a Mistral connector dependency. Outlook, Slack and Teams hits are
+connector planning/Slack migration exception, not evidence of no actual
+workload. Limited corpus only; no mailbox, logs or account data accessed.
+Preserve separate ChatGPT/Gmail and existing project workflows. Owner
+inspect only workspace Connections count and Permissions for each
+connector, plus organization Permissions baseline (explicit whole org
+scope), note any separate HTTP control without toggling. Use no Connect,
+permissions changes, data reads, account details, disconnect, live test,
+credential, dispatch, token or model calls. Mask identifiers if present.
+Owner confirm no known Mistral-workspace dependency individually; if
+connected, unknown, dependent or unexpected scope/policy, stop that item.
+After observations propose separate explicit approval for each eligible
+workspace tool block, no organization or bulk mutation. Gmail first as
+it has documented project relevance; inspect without touching separate
+ChatGPT Gmail integration. No cost or API activation. OIDC/PCP RG01–12
+HOLD; six documentary matches and ten unknown unchanged.
+
+Preflight 24 observed open PRs with direct state/head/file-list checks;
+#2319 current central handover overlap HOLD, nine older handover-only
+REVIEW, census completeness unknown. Preserve append-only candidate;
+await terminal #2319 and fresh main/preflight before opening PR. Docs-only,
+no code tests or auto-merge.
+
+Publication preflight supersedes earlier HOLD: #2319 verified merged,
+fresh main d81e8d8648b16d289dc9ff8665643f8227228f81; all three status documents and readiness re-fetched.
+23 observed open PRs, nine older handover-only overlaps REVIEW, no
+observed current overlap or missing known list; completeness unknown.
+Preserve intervening PM-035 append, no auto-merge.
