@@ -213,3 +213,49 @@ zero open intake issues, five visible review-repo PRs, directory not
 enumerated. Preflight REVIEW, 23 observed open PRs, nine older handover-only
 overlaps, no current observed overlap or missing known list; completeness
 unknown. Unique append, no auto-merge or dispatch.
+
+
+## 7. PM-036-MISTRAL-OIDC-005 — full visible tool census and workspace limit (2026-12-25)
+
+Three additional owner screenshots supplement §6. No absolute capture time
+or independent attestation; no images, private IDs or credentials stored.
+
+- The six previously missing Interactive rows (request_copilot_review,
+  sub_issue_write, update_issue_comment, update_issue_status,
+  update_pull_request, update_pull_request_branch) show Blocked. Together
+  with the 13 rows in §6, 19/19 distinct catalogued Interactive tools are
+  individually observed Blocked across the owner captures, not runtime denial.
+- The Read-only group indicates 28 and Mixed. Across two overlapping views,
+  28 distinct individually displayed rows are reconciled (deduplicate
+  list_branches and list_commits). Exactly three Allowed: get_commit,
+  get_file_contents, pull_request_read. The 25 Blocked rows are get_label,
+  get_latest_release, get_me, get_release_by_tag, get_tag, get_team_members,
+  get_teams, issue_read, list_branches, list_commits, list_issue_fields,
+  list_issue_types, list_issues, list_pull_requests, list_releases,
+  list_repository_collaborators, list_tags, run_secret_scanning, search_code,
+  search_commits, search_issues, search_pull_requests, search_repositories,
+  search_users, ui_get. Total 47 distinct tool rows across all captures,
+  3 Allowed/44 Blocked. No observation that these are all possible routes
+  outside this connector. Do not enable more tools or test blocked writes.
+- Workspace Limits row shows EUR 1 per month, product API, Used EUR 0 of
+  EUR 1, resets 2027-01-01 00:00 UTC. This is documentary evidence of a
+  configured workspace API monthly cap (workspace_api_monthly_cap match
+  from owner_ui), not verified provider enforcement, subscription/overage
+  state, unrounded usage or invoice/total cost assurance. Do not exhaust
+  the cap to test it; no spend or API call authorized.
+
+Keep effective workspace_connector_scope unknown until actual GitHub App
+installation scope, service-account access and provider enforcement are
+independently reviewed. Documented policy is consistent with narrow
+read-only review of explicitly pinned file/commit/PR, not proof of
+repository authorization or authorization to enumerate arbitrary files.
+No new model call or actual Mistral access test; previous manual routes
+remain unchanged. Next owner read-only Subscription (pay-as-you-go and
+API allowance/plan; mask payment/profile data), Trusted issuers details
+(issuer and JWKS URL only, no save/credential), then actual installed
+GitHub App repository scope. Keep service-account federation inactive;
+OIDC and PCP RG01–12 remain HOLD, no new repo/runner/role/cost decision.
+
+#2296 was open and changes central handover at latest preflight: HOLD
+publication, preserve candidate branch, append only; redo review on fresh main
+after terminal PR. No new code/tests, no PR or dispatch initiated.
