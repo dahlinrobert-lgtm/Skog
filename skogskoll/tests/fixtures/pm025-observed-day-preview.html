@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Iii5DSSkgm1h0QOtkzefWTe7tmLZisU8x5j0nmjMWIg='; style-src 'sha256-bGC/niKH2otTWtN6ewe4UqlPL/oeECyMf3Gd5JDakSA='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skogssikt – syntetisk observationsstatus</title>
+<!-- Generated from selection fixture SHA-256 fa94fd27caf5fb129b7ec482b069425d4664ffff110e166c3c36d80d6f0ec43c; observation adapter SHA-256 db875fff828a50c27eef6f757bbf029d38dc5b75aff8b541fbd3707bddf2696b; no production integration. -->
+<style>
+:root {
+  color-scheme: light;
+  --skk-forest-950: #102f22; --skk-forest-800: #204b36; --skk-forest-100: #e7efe8;
+  --skk-ink: #1e2b23; --skk-muted: #607066; --skk-border: #dce5dd;
+  --skk-surface: #ffffff; --skk-canvas: #f4f7f3; --skk-accent: #d7ad67;
+  --skk-radius-card: 14px; --skk-space-1: 4px; --skk-space-2: 8px;
+  --skk-space-3: 12px; --skk-space-4: 16px; --skk-space-6: 24px;
+  --skk-content-width: 1250px;
+}
+
+*{box-sizing:border-box}body{margin:0;background:var(--skk-canvas);color:var(--skk-ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--skk-forest-950);color:white;padding:22px max(16px,calc((100% - 1040px)/2))}h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0}header p{margin:4px 0 0;color:#e7efe8}
+main{max-width:1072px;margin:auto;padding:16px}.controls,.card{background:var(--skk-surface);border:1px solid var(--skk-border);border-radius:var(--skk-radius-card);padding:16px;min-width:0}
+.controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}label{display:block;font-weight:650}select,button{font:inherit;min-height:44px;border:1px solid var(--skk-border);border-radius:8px;padding:8px 12px;color:var(--skk-ink);background:white;max-width:100%}select{width:100%}button{cursor:pointer;text-align:left}button:focus-visible,select:focus-visible{outline:3px solid var(--skk-forest-800);outline-offset:3px}
+.panes{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px}h2{font-size:1.15rem;margin:0 0 8px}p{margin:8px 0;overflow-wrap:anywhere}.items{display:grid;gap:8px}.items button{width:100%;overflow-wrap:anywhere}
+.schematic{min-height:180px;border-radius:10px;padding:18px;background:repeating-linear-gradient(45deg,#e7efe8,#e7efe8 20px,#f3f6f1 20px,#f3f6f1 40px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}.schematic button{min-width:44px;text-align:center;border-radius:50%;font-weight:750}
+button[aria-pressed=true]{background:var(--skk-forest-800);color:white;border-color:var(--skk-forest-950)}.detail{margin-top:12px}.muted{color:var(--skk-muted);font-size:.9rem}
+@media(max-width:720px){.controls,.panes{grid-template-columns:1fr}.controls button{width:100%}.schematic{min-height:140px}}
+</style>
+</head>
+<body>
+<header><h1>Skogssikt</h1><p>Isolerad observationsvy · endast syntetiska testdata</p></header>
+<main><section class="controls" aria-label="Testurval"><div><label for="area">Bevakningsområde</label><select id="area"></select></div><div><label for="day">Vald observationsdag (UTC)</label><select id="day"></select></div><button id="availability" type="button">Simulera otillgängliga data</button></section>
+<p id="status" role="status">Laddar testurval…</p><p id="coverage" class="muted">Hela dygnets täckning är inte verifierad.</p>
+<div class="panes"><section class="card"><h2>Flöde</h2><div id="feed" class="items"></div></section><section class="card"><h2>Karta</h2><p class="muted">Schematisk testkarta, inte geografiskt kartunderlag.</p><div id="map" class="schematic"></div></section><section class="card"><h2>Historik</h2><div id="history" class="items"></div></section></div>
+<section class="card detail"><h2>Vald händelse</h2><p id="detail" aria-live="polite">Ingen händelse vald.</p></section>
+<p class="muted">Välj en händelse i någon av vyerna. Samma testhändelse ska markeras i alla tre. Ingen inloggning, datahämtning eller verklig karttjänst.</p></main>
+<script>
+// Test-only interaction coordinator on the existing customer-view fixture.
+// Not a network client, auth layer, production state store or browser acceptance.
+const same=function jsonSame(a,b){
+ if(Object.is(a,b))return true;
+ if(a===null||b===null||typeof a!=="object"||typeof b!=="object"||
+  Object.getPrototypeOf(a)!==Object.getPrototypeOf(b)||Array.isArray(a)!==Array.isArray(b))return false;
+ if(Array.isArray(a)&&a.length!==b.length)return false;
+ const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();
+ return ak.length===bk.length&&ak.every((key,i)=>key===bk[i]&&jsonSame(a[key],b[key]));
+};
+
+const id=v=>typeof v==="string"&&/^[A-Za-z0-9:_-]{1,128}$/.test(v);
+const sha=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+const day=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+const exact=(v,k)=>v!==null&&typeof v==="object"&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype&&same(Object.keys(v).sort(),[...k].sort());
+const eventKeys=["event_id","watch_area_id","event_type","detected_at","source_event_at","source_published_at","snapshot_captured_at","source","product","layer"];
+const scopes=["feed","history","map"];
+const MAX=2000;
+const clone=structuredClone;
+
+function validScope(q){return exact(q,["watch_area_id","day"])&&id(q.watch_area_id)&&day(q.day);}
+function validView(r,q){
+ if(!exact(r,["status","day","feed","history","map"])||r.status!=="ok"||r.day!==q.day||
+  !Array.isArray(r.feed)||r.feed.length>MAX||!same(r.feed,r.history)||
+  !exact(r.map,["type","features"])||r.map.type!=="FeatureCollection"||
+  !Array.isArray(r.map.features)||r.map.features.length!==r.feed.length)return false;
+ const seen=new Set();
+ return Array.from(r.feed).every((e,i)=>{
+  if(!exact(e,eventKeys)||!sha(e.event_id)||seen.has(e.event_id)||e.watch_area_id!==q.watch_area_id||
+   typeof e.detected_at!=="string"||e.detected_at.slice(0,10)!==q.day)return false;
+  seen.add(e.event_id);
+  const f=r.map.features[i];
+  return exact(f,["type","id","geometry","properties"])&&f.type==="Feature"&&f.id===e.event_id&&
+   f.geometry&&["Point","Polygon"].includes(f.geometry.type)&&
+   same(f.properties,{event_id:e.event_id,watch_area_id:e.watch_area_id,event_type:e.event_type});
+ });
+}
+function blank(status="idle",scope=null){
+ return {status,scope,feed:[],history:[],map:{type:"FeatureCollection",features:[]},selectedEventId:null,detail:null,detailStatus:"idle"};
+}
+
+// readRevision is a trusted synthetic caller callback, not a proof of server
+// freshness. It must change for principal/policy/area/baseline changes, and
+// the caller must explicitly invalidate on session transitions. No polling.
+function createCustomerViewSelectionFixture({view,detail,readRevision}){
+ if(![view,detail,readRevision].every(f=>typeof f==="function"))throw Error("invalid fixture dependencies");
+ let state=blank(),revision=null,generation=0;
+ function currentRevision(){try{const r=readRevision();return sha(r)?r:null;}catch{return null;}}
+ function reset(status="idle",scope=null){generation++;revision=null;state=blank(status,scope);}
+ function checkRevision(){
+  if(revision!==null&&currentRevision()!==revision){reset("blocked");return false;}
+  return true;
+ }
+ function snapshot(){
+  checkRevision();
+  const s=clone(state),selected=s.selectedEventId;
+  return {...s,selection:{feed:selected,history:selected,map:selected}};
+ }
+ function result(ticket){return generation===ticket?{status:"applied",state:snapshot()}:{status:"superseded"};}
+ function blocked(ticket){
+  if(generation!==ticket)return {status:"superseded"};
+  reset("blocked");
+  return {status:"applied",state:snapshot()};
+ }
+ async function changeScope(q){
+  reset();
+  if(!validScope(q)){state=blank("blocked");return {status:"applied",state:snapshot()};}
+  const scope=clone(q),ticket=generation,rev=currentRevision();
+  if(rev===null)return blocked(ticket);
+  revision=rev;state=blank("loading",scope);
+  try{
+   const r=await view(clone(scope));
+   if(generation!==ticket)return {status:"superseded"};
+   if(currentRevision()!==rev||!validView(r,scope))return blocked(ticket);
+   const v=clone(r);
+   state={...blank(v.feed.length?"ready":"empty",scope),feed:v.feed,history:v.history,map:v.map};
+   return result(ticket);
+  }catch{return blocked(ticket);}
+ }
+ async function selectEvent(q){
+  if(!checkRevision()||state.status!=="ready")return {status:"not_ready"};
+  // Supersede an earlier selection even when the new event is invalid.
+  const ticket=++generation,rev=revision;
+  state={...state,selectedEventId:null,detail:null,detailStatus:"idle"};
+  if(!exact(q,["origin","event_id"])||!scopes.includes(q.origin)||!sha(q.event_id))return {status:"not_found"};
+  const i=state.feed.findIndex(e=>e.event_id===q.event_id);
+  if(i<0)return {status:"not_found"};
+  const event=clone(state.feed[i]),feature=clone(state.map.features[i]),scope=clone(state.scope);
+  state.detailStatus="loading";
+  try{
+   const r=await detail({...scope,event_id:event.event_id});
+   if(generation!==ticket)return {status:"superseded"};
+   // A denial, missing or different detail may be revocation or stale release.
+   // Clear every projection rather than leave previously displayed cards/map.
+   if(currentRevision()!==rev||!exact(r,["status","event","feature"])||r.status!=="ok"||
+    !same(r.event,event)||!same(r.feature,feature))return blocked(ticket);
+   state={...state,selectedEventId:event.event_id,detail:clone(r),detailStatus:"ready"};
+   return result(ticket);
+  }catch{return blocked(ticket);}
+ }
+ return Object.freeze({changeScope,selectEvent,snapshot,invalidate(){reset();}});
+}
+
+// Explicitly test-only. Observation metadata stays outside the existing strict selection contract.
+function createObservedPreviewSelection({view,detail,readRevision,makeSelection}){
+ if(![view,detail,readRevision,makeSelection].every(f=>typeof f==="function"))throw TypeError("fixture dependencies required");
+ const unavailable=()=>({status:"unavailable"});
+ const sameScope=(a,b)=>a?.watch_area_id===b?.watch_area_id&&a?.day===b?.day;
+ const validObservation=o=>o!==null&&typeof o==="object"&&!Array.isArray(o)&&
+  Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).sort().join(",")==="status,whole_day_verified"&&
+  ["baseline_only","comparable_snapshot_observed"].includes(o.status)&&o.whole_day_verified===false;
+ let epoch=0,candidate=null,accepted=null;
+ const model=makeSelection({readRevision,
+  async view(q){
+   const ticket=epoch,raw=await view(q);
+   if(ticket!==epoch||raw?.status!=="ok")return unavailable();
+   const {observation,...projection}=raw;
+   if(!validObservation(observation)||!Array.isArray(projection.feed)||
+    (observation.status==="baseline_only"&&projection.feed.length!==0))return unavailable();
+   candidate={ticket,scope:structuredClone(q),observation:structuredClone(observation)};
+   // Only the original exact projection is passed to the existing coordinator.
+   return projection;
+  },
+  async detail(q){
+   const tag=accepted;
+   if(!tag||!sameScope(tag.scope,q))return unavailable();
+   const raw=await detail(q);
+   if(accepted!==tag||tag.ticket!==epoch||raw?.status!=="ok")return unavailable();
+   const {observation,...projection}=raw;
+   if(!validObservation(observation)||observation.status!==tag.observation.status)return unavailable();
+   return projection;
+  }
+ });
+ function snapshot(){
+  const s=model.snapshot();
+  if(s.status==="ready"||s.status==="empty"){
+   if(accepted?.ticket===epoch&&sameScope(accepted.scope,s.scope))
+    return {...s,observation:structuredClone(accepted.observation)};
+   // A narrow interval before the observation is adopted must never expose unqualified rows.
+   return {...s,status:"loading",feed:[],history:[],map:{type:"FeatureCollection",features:[]},
+    selectedEventId:null,selection:{feed:null,history:null,map:null},detail:null,detailStatus:"idle",observation:null};
+  }
+  if(s.status==="blocked"||s.status==="idle"){accepted=null;candidate=null;}
+  return {...s,observation:null};
+ }
+ async function changeScope(q){
+  const ticket=++epoch;accepted=null;candidate=null;
+  const r=await model.changeScope(q);
+  if(ticket!==epoch||r.status==="superseded")return {status:"superseded"};
+  const s=model.snapshot();
+  if((s.status==="ready"||s.status==="empty")&&candidate?.ticket===ticket&&sameScope(candidate.scope,s.scope))
+   accepted=candidate;
+  candidate=null;
+  return {status:r.status,state:snapshot()};
+ }
+ async function selectEvent(q){
+  if(!accepted||snapshot().observation===null)return {status:"not_ready"};
+  const r=await model.selectEvent(q);
+  return r.status==="superseded"?r:{status:r.status,state:snapshot()};
+ }
+ return Object.freeze({changeScope,selectEvent,snapshot,invalidate(){epoch++;candidate=null;accepted=null;model.invalidate();}});
+}
+
+const ready=(function browserApp(data){
+ const el=id=>document.getElementById(id);
+ let revision=0,blocked=false;
+ const lookup=q=>data.responses.find(r=>r.q.watch_area_id===q.watch_area_id&&r.q.day===q.day);
+ const model=createObservedPreviewSelection({
+  makeSelection:createCustomerViewSelectionFixture,
+  view:q=>blocked?{status:"unavailable"}:structuredClone(lookup(q)?.view??{status:"not_found"}),
+  detail:q=>blocked?{status:"unavailable"}:structuredClone(lookup(q)?.details.find(d=>d.event.event_id===q.event_id)??{status:"not_found"}),
+  readRevision:()=>revision.toString(16).padStart(64,"0")
+ });
+ const option=(select,value,label)=>{const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o);};
+ for(const a of data.areas)option(el("area"),a.id,a.label);
+ for(const d of data.days)option(el("day"),d,d);
+ el("area").value=data.areas[0].id;el("day").value=data.days[2];
+ function name(e){return e.event_type==="first_seen"?"Första observation":e.event_type==="changed"?"Ändrad observation":"Syntetisk observation";}
+ function render(){
+  const s=model.snapshot(),focus=document.activeElement?.dataset;
+  const buttons=[];
+  const describe=(e,i)=>String(i+1)+" · "+name(e);
+  for(const origin of ["feed","map","history"]){
+   const parent=el(origin);
+   parent.replaceChildren();
+   const rows=origin==="map"?s.map.features.map(f=>s.feed.find(e=>e.event_id===f.id)):s[origin];
+   for(const [i,e] of rows.entries()){
+    const b=document.createElement("button");b.type="button";b.dataset.origin=origin;b.dataset.eventId=e.event_id;
+    b.setAttribute("aria-pressed",String(s.selection[origin]===e.event_id));
+    b.textContent=origin==="map"?String(i+1):describe(e,i);
+    b.setAttribute("aria-label",describe(e,i)+" · "+e.detected_at.slice(0,10));
+    b.addEventListener("click",async()=>{const p=model.selectEvent({origin,event_id:e.event_id});render();await p;render();});
+    parent.append(b);buttons.push(b);
+   }
+   if(!rows.length){const p=document.createElement("p");p.textContent=s.observation?.status==="baseline_only"?"Första baslinjen – inga historiska händelser.":s.status==="empty"?"Inga registrerade testhändelser i urvalet.":s.status==="loading"?"Laddar testurval…":"Testdata visas inte just nu.";parent.append(p);}
+  }
+  el("status").textContent=s.status==="loading"?"Laddar testurval…":!s.observation?"Okänt – ingen verifierad observation för vald dag.":s.observation.status==="baseline_only"?"Första baslinjen – inga historiska händelser.":s.feed.length?"Jämförbar observation – "+s.feed.length+(s.feed.length===1?" registrerad testhändelse.":" registrerade testhändelser."):"Jämförbar observation – inga registrerade testhändelser i urvalet.";
+  el("coverage").textContent="Hela dygnets täckning är inte verifierad.";
+  el("detail").textContent=s.detail?name(s.detail.event)+" · "+s.detail.event.detected_at.slice(0,10)+" · "+data.areas.find(a=>a.id===s.detail.event.watch_area_id).label+" · Test-ID "+s.detail.event.event_id.slice(0,12):s.detailStatus==="loading"?"Laddar testdetalj…":"Ingen händelse vald.";
+  el("availability").textContent=blocked?"Återställ syntetiskt testläge":"Simulera otillgängliga data";
+  if(focus?.origin&&focus?.eventId)buttons.find(b=>b.dataset.origin===focus.origin&&b.dataset.eventId===focus.eventId)?.focus();
+ }
+ async function load(){
+  const p=model.changeScope({watch_area_id:el("area").value,day:el("day").value});render();await p;render();
+ }
+ el("area").addEventListener("change",load);el("day").addEventListener("change",load);
+ el("availability").addEventListener("click",async()=>{blocked=!blocked;revision++;model.invalidate();await load();});
+ return load();
+})({"areas":[{"id":"area-a","label":"Område A"},{"id":"area-b","label":"Område B"}],"days":["2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05"],"responses":[{"q":{"watch_area_id":"area-a","day":"2026-01-01"},"view":{"status":"ok","day":"2026-01-01","feed":[],"history":[],"map":{"type":"FeatureCollection","features":[]},"observation":{"status":"baseline_only","whole_day_verified":false}},"details":[]},{"q":{"watch_area_id":"area-a","day":"2026-01-02"},"view":{"status":"unavailable"},"details":[]},{"q":{"watch_area_id":"area-a","day":"2026-01-03"},"view":{"status":"ok","day":"2026-01-03","feed":[{"event_id":"9fd893bbef795b81cc896e20554f5b7d891f93240f4ddaa867f45070cdde75c1","watch_area_id":"area-a","event_type":"first_seen","detected_at":"2026-01-03T10:00:00Z","source_event_at":null,"source_published_at":null,"snapshot_captured_at":"2026-01-03T10:00:00Z","source":"synthetic:harvest-notifications","product":"synthetic-harvest","layer":"fixture"},{"event_id":"a8fe2c992d46090c08d9ccffe8705d05558366844b501ee6f383f472a7a4cb13","watch_area_id":"area-a","event_type":"changed","detected_at":"2026-01-03T10:00:00Z","source_event_at":null,"source_published_at":null,"snapshot_captured_at":"2026-01-03T10:00:00Z","source":"synthetic:harvest-notifications","product":"synthetic-harvest","layer":"fixture"}],"history":[{"event_id":"9fd893bbef795b81cc896e20554f5b7d891f93240f4ddaa867f45070cdde75c1","watch_area_id":"area-a","event_type":"first_seen","detected_at":"2026-01-03T10:00:00Z","source_event_at":null,"source_published_at":null,"snapshot_captured_at":"2026-01-03T10:00:00Z","source":"synthetic:harvest-notifications","product":"synthetic-harvest","layer":"fixture"},{"event_id":"a8fe2c992d46090c08d9ccffe8705d05558366844b501ee6f383f472a7a4cb13","watch_area_id":"area-a","event_type":"changed","detected_at":"2026-01-03T10:00:00Z","source_event_at":null,"source_published_at":null,"snapshot_captured_at":"2026-01-03T10:00:00Z","source":"synthetic:harvest-notifications","product":"synthetic-harvest","layer":"fixture"}],"map":{"type":"FeatureCollection","features":[{"type":"Feature","id":"9fd893bbef795b81cc896e20554f5b7d891f93240f4ddaa867f45070cdde75c1","geometry":{"type":"Polygon","coordinates":[[[20.02,64],[20.03,64],[20.03,64.01],[20.02,64.01],[20.02,64]]]},"properties":{"event_id":"9fd893bbef795b81cc896e20554f5b7d891f93240f4ddaa867f45070cdde75c1","watch_area_id":"area-a","event_type":"first_seen"}},{"type":"Feature","id":"a8fe2c992d46090c08d9ccffe8705d05558366844b501ee6f383f472a7a4cb13","geometry":{"type":"Point","coordinates":[20.01,64]},"properties":{"event_id":"a8fe2c992d46090c08d9ccffe8705d05558366844b501ee6f383f472a7a4cb13","watch_area_id":"area-a","event_type":"changed"}}]},"observation":{"status":"comparable_snapshot_observed","whole_day_verified":false}},"details":[{"status":"ok","event":{"event_id":"9fd893bbef795b81cc896e20554f5b7d891f93240f4ddaa867f45070cdde75c1","watch_area_id":"area-a","event_type":"first_seen","detected_at":"2026-01-03T10:00:00Z","source_event_at":null,"source_published_at":null,"snapshot_captured_at":"2026-01-03T10:00:00Z","source":"synthetic:harvest-notifications","product":"synthetic-harvest","layer":"fixture"},"feature":{"type":"Feature","id":"9fd893bbef795b81cc896e20554f5b7d891f93240f4ddaa867f45070cdde75c1","geometry":{"type":"Polygon","coordinates":[[[20.02,64],[20.03,64],[20.03,64.01],[20.02,64.01],[20.02,64]]]},"properties":{"event_id":"9fd893bbef795b81cc896e20554f5b7d891f93240f4ddaa867f45070cdde75c1","watch_area_id":"area-a","event_type":"first_seen"}},"observation":{"status":"comparable_snapshot_observed","whole_day_verified":false}},{"status":"ok","event":{"event_id":"a8fe2c992d46090c08d9ccffe8705d05558366844b501ee6f383f472a7a4cb13","watch_area_id":"area-a","event_type":"changed","detected_at":"2026-01-03T10:00:00Z","source_event_at":null,"source_published_at":null,"snapshot_captured_at":"2026-01-03T10:00:00Z","source":"synthetic:harvest-notifications","product":"synthetic-harvest","layer":"fixture"},"feature":{"type":"Feature","id":"a8fe2c992d46090c08d9ccffe8705d05558366844b501ee6f383f472a7a4cb13","geometry":{"type":"Point","coordinates":[20.01,64]},"properties":{"event_id":"a8fe2c992d46090c08d9ccffe8705d05558366844b501ee6f383f472a7a4cb13","watch_area_id":"area-a","event_type":"changed"}},"observation":{"status":"comparable_snapshot_observed","whole_day_verified":false}}]},{"q":{"watch_area_id":"area-a","day":"2026-01-04"},"view":{"status":"ok","day":"2026-01-04","feed":[],"history":[],"map":{"type":"FeatureCollection","features":[]},"observation":{"status":"comparable_snapshot_observed","whole_day_verified":false}},"details":[]},{"q":{"watch_area_id":"area-a","day":"2026-01-05"},"view":{"status":"unavailable"},"details":[]},{"q":{"watch_area_id":"area-b","day":"2026-01-01"},"view":{"status":"ok","day":"2026-01-01","feed":[],"history":[],"map":{"type":"FeatureCollection","features":[]},"observation":{"status":"baseline_only","whole_day_verified":false}},"details":[]},{"q":{"watch_area_id":"area-b","day":"2026-01-02"},"view":{"status":"unavailable"},"details":[]},{"q":{"watch_area_id":"area-b","day":"2026-01-03"},"view":{"status":"ok","day":"2026-01-03","feed":[{"event_id":"174a2f47071317437c21f0acc07c7f0e745be9543e5b162b40eb3026ee3e3f22","watch_area_id":"area-b","event_type":"changed","detected_at":"2026-01-03T10:00:00Z","source_event_at":null,"source_published_at":null,"snapshot_captured_at":"2026-01-03T10:00:00Z","source":"synthetic:harvest-notifications","product":"synthetic-harvest","layer":"fixture"}],"history":[{"event_id":"174a2f47071317437c21f0acc07c7f0e745be9543e5b162b40eb3026ee3e3f22","watch_area_id":"area-b","event_type":"changed","detected_at":"2026-01-03T10:00:00Z","source_event_at":null,"source_published_at":null,"snapshot_captured_at":"2026-01-03T10:00:00Z","source":"synthetic:harvest-notifications","product":"synthetic-harvest","layer":"fixture"}],"map":{"type":"FeatureCollection","features":[{"type":"Feature","id":"174a2f47071317437c21f0acc07c7f0e745be9543e5b162b40eb3026ee3e3f22","geometry":{"type":"Point","coordinates":[21.01,64]},"properties":{"event_id":"174a2f47071317437c21f0acc07c7f0e745be9543e5b162b40eb3026ee3e3f22","watch_area_id":"area-b","event_type":"changed"}}]},"observation":{"status":"comparable_snapshot_observed","whole_day_verified":false}},"details":[{"status":"ok","event":{"event_id":"174a2f47071317437c21f0acc07c7f0e745be9543e5b162b40eb3026ee3e3f22","watch_area_id":"area-b","event_type":"changed","detected_at":"2026-01-03T10:00:00Z","source_event_at":null,"source_published_at":null,"snapshot_captured_at":"2026-01-03T10:00:00Z","source":"synthetic:harvest-notifications","product":"synthetic-harvest","layer":"fixture"},"feature":{"type":"Feature","id":"174a2f47071317437c21f0acc07c7f0e745be9543e5b162b40eb3026ee3e3f22","geometry":{"type":"Point","coordinates":[21.01,64]},"properties":{"event_id":"174a2f47071317437c21f0acc07c7f0e745be9543e5b162b40eb3026ee3e3f22","watch_area_id":"area-b","event_type":"changed"}},"observation":{"status":"comparable_snapshot_observed","whole_day_verified":false}}]},{"q":{"watch_area_id":"area-b","day":"2026-01-04"},"view":{"status":"ok","day":"2026-01-04","feed":[],"history":[],"map":{"type":"FeatureCollection","features":[]},"observation":{"status":"comparable_snapshot_observed","whole_day_verified":false}},"details":[]},{"q":{"watch_area_id":"area-b","day":"2026-01-05"},"view":{"status":"unavailable"},"details":[]}]});
+</script>
+</body>
+</html>

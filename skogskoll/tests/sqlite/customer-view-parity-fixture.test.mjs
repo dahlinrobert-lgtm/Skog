@@ -572,3 +572,122 @@ test("PM-025-B complete-partial-complete replay detects only on verified capture
  assert.deepEqual(readBaselineFixture(f.path).events,e);
  assert.deepEqual(parity(api.view(request("area-a",3))),e.map(x=>x.event_id).sort());
 });
+
+
+// PM-025-B isolated observation preview: new fixture only, no browser/production authority.
+import { createObservedPreviewSelection } from "../fixtures/pm025-observed-preview-selection.mjs";
+import { buildObservedData, buildObservedPreview, PREVIEW as OBSERVED_PREVIEW } from "../fixtures/pm025-observed-day-preview-build.mjs";
+const observedHTML=()=>readFileSync(new URL("../fixtures/"+OBSERVED_PREVIEW,import.meta.url),"utf8");
+const observedScript=()=>observedHTML().match(/<script>([\s\S]*?)<\/script>/)[1];
+const observedScope=n=>({watch_area_id:"area-a",day:"2026-01-0"+n});
+function observedCoordinator(overrides={}){
+ const data=buildObservedData();let rev=0;
+ const lookup=q=>data.responses.find(r=>r.q.watch_area_id===q.watch_area_id&&r.q.day===q.day);
+ const view=q=>structuredClone(lookup(q)?.view??{status:"unavailable"});
+ const detail=q=>structuredClone(lookup(q)?.details.find(d=>d.event.event_id===q.event_id)??{status:"unavailable"});
+ const model=createObservedPreviewSelection({makeSelection:createCustomerViewSelectionFixture,view,detail,
+  readRevision:()=>rev.toString(16).padStart(64,"0"),...overrides});
+ return {model,view,detail,bump:()=>rev++};
+}
+test("PM-025 preview ten actual synthetic scope responses distinguish baseline partial comparison and missing",()=>{
+ const data=buildObservedData();
+ assert.equal(data.responses.length,10);
+ for(const [i,r] of data.responses.entries()){
+  const day=i%5;
+  if(day===1||day===4){assert.deepEqual(r.view,{status:"unavailable"});assert.deepEqual(r.details,[]);continue;}
+  assert.equal(r.view.status,"ok");
+  assert.deepEqual(r.view.observation,observedMark(day===0?"baseline_only":"comparable_snapshot_observed"));
+  assert.equal(r.view.feed.length,day===2?(i<5?2:1):0);
+  assert.deepEqual(r.view.feed,r.view.history);
+  assert.deepEqual(r.view.map.features.map(f=>f.id),r.view.feed.map(e=>e.event_id));
+  assert.deepEqual(r.details,r.view.feed.map((event,j)=>({status:"ok",event,feature:r.view.map.features[j],observation:r.view.observation})));
+ }
+ assert.doesNotMatch(JSON.stringify(data),/synthetic-owner|rights_evidence_ref|snapshot_id|run_id|source_id|records_sha256/);
+});
+test("PM-025 preview deterministic separate HTML, same old style and exact script/style pins",()=>{
+ const html=observedHTML();assert.equal(html,buildObservedPreview());assert.equal(previewHTML(),buildPreview());
+ assert.equal(html.match(/<style>([\s\S]*?)<\/style>/)[1],previewHTML().match(/<style>([\s\S]*?)<\/style>/)[1]);
+ for(const tag of ["script","style"]){
+  const inner=html.match(new RegExp("<"+tag+">([\\s\\S]*?)</"+tag+">"))[1];
+  assert(html.includes(tag+"-src 'sha256-"+createHash("sha256").update(inner).digest("base64")+"'"));
+ }
+ assert(html.includes("default-src 'none'")&&html.includes("connect-src 'none'")&&html.includes("form-action 'none'"));
+ assert(!/\b(?:src|href)\s*=|https?:\/\//i.test(html));
+ const src=readFileSync(new URL("../fixtures/pm025-observed-preview-selection.mjs",import.meta.url),"utf8");
+ assert(observedScript().includes(src.replace("export function createObservedPreviewSelection(","function createObservedPreviewSelection(")));
+});
+test("PM-025 preview coordinator separates observed empty baseline unavailable and synchronized selection",async()=>{
+ const {model}=observedCoordinator();
+ await model.changeScope(observedScope(1));cleared(model.snapshot(),"empty");assert.deepEqual(model.snapshot().observation,observedMark("baseline_only"));
+ await model.changeScope(observedScope(2));cleared(model.snapshot(),"blocked");assert.equal(model.snapshot().observation,null);
+ await model.changeScope(observedScope(3));let s=model.snapshot();assert.equal(s.status,"ready");assert.deepEqual(s.observation,observedMark("comparable_snapshot_observed"));
+ for(const origin of ["feed","map","history"]){const id=s.feed[0].event_id;await model.selectEvent({origin,event_id:id});selected(model.snapshot(),id,"area-a");}
+ await model.changeScope(observedScope(4));cleared(model.snapshot(),"empty");assert.deepEqual(model.snapshot().observation,observedMark("comparable_snapshot_observed"));
+ await model.changeScope(observedScope(5));cleared(model.snapshot(),"blocked");assert.equal(model.snapshot().observation,null);
+});
+test("PM-025 preview coordinator rejects missing malformed full-day and baseline-with-events markers",async()=>{
+ const normal=observedCoordinator();
+ for(const mutate of [r=>delete r.observation,r=>r.observation.whole_day_verified=true,r=>r.observation.extra=1,
+  r=>r.observation.status="baseline_only",r=>r.observation.status="unexpected"]){
+  const {model}=observedCoordinator({view:q=>{const r=normal.view(q);mutate(r);return r;}});
+  await model.changeScope(observedScope(3));cleared(model.snapshot(),"blocked");assert.equal(model.snapshot().observation,null);
+ }
+});
+test("PM-025 preview coordinator rejects mismatched detail markers and revision drift",async()=>{
+ const normal=observedCoordinator();
+ for(const mutate of [r=>r.observation.status="baseline_only",r=>r.observation.whole_day_verified=true,r=>delete r.observation]){
+  const {model}=observedCoordinator({detail:q=>{const r=normal.detail(q);mutate(r);return r;}});
+  await model.changeScope(observedScope(3));await model.selectEvent({origin:"map",event_id:model.snapshot().feed[0].event_id});
+  cleared(model.snapshot(),"blocked");assert.equal(model.snapshot().observation,null);
+ }
+ await normal.model.changeScope(observedScope(3));normal.bump();cleared(normal.model.snapshot(),"blocked");assert.equal(normal.model.snapshot().observation,null);
+});
+test("PM-025 preview coordinator discards delayed view of same scope and delayed detail after invalidation",async()=>{
+ const normal=observedCoordinator(),viewHold=deferred(),detailHold=deferred();let calls=0;
+ const {model}=observedCoordinator({view:q=>{const r=normal.view(q);return ++calls===1?viewHold.promise.then(()=>r):r;},
+  detail:q=>{const r=normal.detail(q);return detailHold.promise.then(()=>r);}});
+ const pending=model.changeScope(observedScope(3));assert.equal(model.snapshot().observation,null);
+ await model.changeScope(observedScope(4));await model.changeScope(observedScope(3));
+ const current=model.snapshot();viewHold.resolve();assert.deepEqual(await pending,{status:"superseded"});assert.deepEqual(model.snapshot(),current);
+ const detail=model.selectEvent({origin:"map",event_id:current.feed[0].event_id});model.invalidate();
+ detailHold.resolve();assert.deepEqual(await detail,{status:"superseded"});cleared(model.snapshot(),"idle");assert.equal(model.snapshot().observation,null);
+});
+async function observedDom(){
+ let doc;
+ class El{
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.handlers={};this.value="";this.textContent="";}
+  append(...children){this.children.push(...children);}
+  replaceChildren(...children){this.children=children;}
+  setAttribute(k,v){this.attrs[k]=v;}
+  getAttribute(k){return this.attrs[k];}
+  addEventListener(k,f){this.handlers[k]=f;}
+  async fire(k){assert.equal(typeof this.handlers[k],"function");await this.handlers[k]();}
+  focus(){doc.activeElement=this;}
+ }
+ const nodes=Object.fromEntries(["area","day","availability","status","coverage","feed","map","history","detail"].map(k=>[k,new El(k)]));
+ doc={getElementById:k=>nodes[k],createElement:k=>new El(k),activeElement:null};
+ const ctx=createContext({document:doc});
+ // JSON-only clone in the same realm: not a browser structuredClone proof.
+ runInContext("globalThis.structuredClone=v=>JSON.parse(JSON.stringify(v));",ctx);
+ runInContext(observedScript(),ctx,{timeout:1000});
+ await runInContext("ready",ctx);
+ return {nodes,buttons:k=>nodes[k].children.filter(x=>x.tag==="button")};
+}
+test("PM-025 preview exact inline script labels all five days and always denies full-day proof",async()=>{
+ const d=await observedDom();
+ const check=(count,word)=>{
+  for(const k of previewOrigins)assert.equal(d.buttons(k).length,count);
+  assert(d.nodes.status.textContent.includes(word),d.nodes.status.textContent);
+  assert.equal(d.nodes.coverage.textContent,"Hela dygnets täckning är inte verifierad.");
+ };
+ check(2,"2 registrerade testhändelser");
+ for(const origin of previewOrigins){const b=d.buttons(origin)[0];await b.fire("click");previewSelected(d,b.dataset.eventId);}
+ for(const [n,count,word] of [[1,0,"Första baslinjen"],[2,0,"Okänt"],[3,2,"2 registrerade"],[4,0,"inga registrerade"],[5,0,"Okänt"]]){
+  d.nodes.day.value=observedScope(n).day;await d.nodes.day.fire("change");check(count,word);
+  previewSelected(d,null);assert.equal(d.nodes.detail.textContent,"Ingen händelse vald.");
+ }
+ d.nodes.day.value=observedScope(3).day;await d.nodes.day.fire("change");
+ d.nodes.area.value="area-b";await d.nodes.area.fire("change");check(1,"1 registrerad");
+ await d.buttons("history")[0].fire("click");await d.nodes.availability.fire("click");check(0,"Okänt");
+ await d.nodes.availability.fire("click");check(1,"1 registrerad");previewSelected(d,null);
+});
