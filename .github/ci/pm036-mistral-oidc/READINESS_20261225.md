@@ -836,3 +836,34 @@ is not mistaken for completed intended execution. Observed 24 open PRs
 including #2310 itself, nine older handover-only overlap (REVIEW), no other
 observed current overlap; census completeness unknown. Docs only, no code
 tests or auto-merge.
+
+
+## 23. PM-036-MISTRAL-OIDC-021 — organization GitLab baseline restored in owner UI (2026-12-25)
+
+Owner reports changing the setting back and provides a new screenshot of
+organization GitLab Permissions. Explicit whole-organization labels;
+tools Allowed and raw HTTP Allowed are both selected. This matches the
+organization baseline observed in §20, resolving the visible scope
+deviation in §22 at documentary/UI level. Restoration performed by owner,
+not assistant; no independent reload, audit log, effective authorization,
+other-workspace impact or runtime access test. No evidence that workspace
+raw HTTP changed; its current state remains unknown.
+
+Next read-only checkpoint: navigate by Workspaces in the left navigation,
+select Skogssikt AI, then its Connectors tab > GitLab > Permissions. Do not
+use the organization Connectors item. Verify the workspace name, explicit
+"for this workspace" wording and the workspace-scoped URL; capture both
+selected controls before any further mutation. If the UI redirects, scope
+is ambiguous, or the observed baseline differs, stop. The workspace-only
+approval in §21 is not evidence of execution; keep change HOLD pending
+fresh workspace observation and review. GitHub policy/readback and any
+other connector decisions remain separate; no OIDC registration,
+credential, live tool/API/model invocation, dispatch or extra spend
+initiated by assistant. OIDC/PCP RG01–12 HOLD. Six documentary matches, ten
+unknown.
+
+Pinned main `fe6f5e7aa3885fb0f875a495b77c72f1b564427c`; #2310 still returned open by
+GitHub at preflight. Append the restoration observation to that same
+pending PR; 24 observed open PRs including #2310, nine older handover-only
+overlap REVIEW, no other observed current overlap, census completeness
+unknown. Docs-only append, no new code tests or auto-merge.
