@@ -666,3 +666,39 @@ Preflight 23 observed open PRs with direct state/head/time/file lists,
 nine older handover-only overlap, no observed current overlap or missing
 known list, completeness unknown, REVIEW. Append-only docs, no code/tests
 changed, no auto-merge.
+
+
+## 18. PM-036-MISTRAL-OIDC-016 — GitLab workspace tool block observed (2026-12-25)
+
+#2306 verified merged at `390687a3fc1be3f64d909dd2457c8e5c861b5f55`. Two consecutive owner UI observations
+of Skogssikt AI workspace GitLab Permissions (not organization view):
+baseline tool Allowed and raw HTTP Allowed; subsequent screenshot shows
+tool Blocked selected with text "This connector is blocked for this
+workspace", raw HTTP Allowed still selected. This is the intended
+owner-approved single tool-policy change, observed visually. The assistant
+did not change settings. No documented operational GitLab dependency found
+in the three mandatory status documents; not an exhaustive dependency
+census. The later screenshot is after the instruction to reload, but
+reload persistence is not independently attested.
+
+Raw HTTP remains Allowed, so full GitLab access denial is not established.
+No live tool invocation, credential/session check, HTTP request or
+provider-denial test. GitHub policy and organization GitLab baseline
+have not been freshly re-observed after the change; no claim that these
+are verified unchanged. Next owner read-only check GitHub workspace
+Permissions (Restricted, all 19 interactive blocked, three allowed read
+tools get_commit/get_file_contents/pull_request_read), then verify the
+organization-level GitLab tool/HTTP Allowed state unchanged and reload
+workspace GitLab if not yet done. No changes to those controls.
+Whether to block raw HTTP in this workspace or the other 14 connectors
+requires separate owner decision after this review, not implied by the
+single-pilot approval.
+
+No private IDs or screenshots retained. Six documentary matches/ten
+unknown remain; workspace_connector_scope and runtime enforcement unknown,
+OIDC/PCP RG01–12 HOLD. No Mistral API/model invocation, token mint,
+registration, role/credential, workflow dispatch or extra spend initiated.
+Preflight 24 observed open PRs with direct state/head/time/file lists,
+nine older handover-only overlap, no observed current overlap or missing
+known list; completeness unknown, REVIEW. Append-only documentation,
+no code changes or new code tests; no auto-merge.
