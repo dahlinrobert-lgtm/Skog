@@ -899,3 +899,37 @@ Pinned main `fe6f5e7aa3885fb0f875a495b77c72f1b564427c`; #2310 still returned ope
 Append to the same PR, 24 observed open PRs including #2310, nine older
 handover-only overlap REVIEW, no other observed current overlap or missing
 known list; completeness unknown. Docs only, no new code tests or auto-merge.
+
+
+## 25. PM-036-MISTRAL-OIDC-023 — GitLab post-change repeated UI observation (2026-12-25)
+
+#2310 verified merged at `a763d9300b503247426864e7d08fa858e2d7fd15`. Owner provides two new
+GitLab Permissions screenshots in response to the requested recheck:
+workspace Skogssikt AI, explicit workspace-scoped URL and wording, tool
+Blocked/raw HTTP Blocked; organization page explicit whole-organization
+wording, tool Allowed/raw HTTP Allowed. Both match §24; repeated UI
+observation supports persistence of the intended workspace-only policy and
+restored organization baseline. A browser reload itself, audit log and
+effective authorization are not independently attested. No new mutation
+reported or initiated by assistant. No proof of runtime denial or isolation
+of all other connectors. GitHub has not been re-observed after the raw HTTP
+pilot: the two current screenshots are GitLab, not GitHub.
+
+Next and only portal checkpoint before closing the documentary pilot:
+read-only workspace GitHub Permissions, Restricted, all 19 interactive
+tools Blocked and exactly get_commit/get_file_contents/pull_request_read
+Allowed of 28 read-only tools, remaining 25 Blocked; stop on drift, no
+permission changes. Once observed, propose a separate owner-approved
+workspace-only plan for the 14 other non-GitHub/non-GitLab connectors from
+the prior census (do not assume their connection status or exact policy
+from old evidence); no organization settings, bulk actions or live calls.
+The OIDC repo/branch/workflow claim binding, effective Member scope,
+credential exchange, budget enforcement and synthetic communication
+remain separate unverified gates. No Mistral API/model invocation, token,
+registration, credential, dispatch or extra spend initiated by assistant;
+OIDC/PCP RG01–12 HOLD, six documentary matches and ten unknown unchanged.
+
+Preflight 23 observed open PRs with direct state/head/file-list checks,
+nine older handover-only overlap REVIEW, no observed current overlap or
+missing known list; completeness unknown. New docs-only append on fresh
+main, no code or new tests, no auto-merge.
