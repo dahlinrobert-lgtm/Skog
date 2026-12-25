@@ -630,3 +630,39 @@ Reconciliation: #2303 verified merged; rebuild against main d6fac94ce97c5b8ebc95
 23 observed open PRs with direct state/head/time/file lists; nine older
 handover-only overlaps, no observed current overlap or missing known list;
 completeness unknown, REVIEW. Append-only, owner review, no auto-merge.
+
+
+## 17. PM-036-MISTRAL-OIDC-015 — owner-approved workspace-only GitLab pilot (2026-12-25)
+
+#2305 verified merged at `052efe9078981113ad7ebab00b650cf01cb7b44f`. Owner explicitly approved preparing
+one GitLab block in Skogssikt AI only and verifying the result, not a bulk
+change, organizational policy change, other workspace, HTTP proxy change,
+credential action or live denial test. No actual setting changed by this
+task. Owner screenshot is GitLab Permissions at organization level:
+tool policy Allowed selected, text "whole organization"; raw HTTP policy
+Allowed selected, also organization-wide. Independent controls; raw HTTP
+Blocked text says tools keep working. This is the wrong scope for the
+approved pilot. STOP here, no clicks on either Blocked control on this page.
+The approval does not extend to organization permissions.
+
+Return to Workspaces > Skogssikt AI > Connectors > GitLab > Permissions.
+Check workspace header, scope text, current selection, and dependencies
+before the one reversible change. If only organization-wide controls exist,
+HOLD and report; do not broaden approval. If explicitly workspace-scoped
+tool policy is available and no dependency conflict, owner may select
+Blocked for GitLab tools only under existing approval; no separate raw HTTP
+toggle even if visible, no other connector changes. Obtain post-reload
+workspace policy readback and verify GitHub Restricted and its three read
+tools unchanged. If unexpected scope or policy drift, stop and review
+rollback of exact pilot change; no live tool/API test. Raw HTTP policy
+requires separate consideration. Remaining 14 connectors require separate
+owner decision. Report effect and any residual HTTP path separately.
+
+Existing documentary inventory unchanged (6 match/10 unknown), no effective
+scope or denial attest. No screenshot, portal IDs or credentials retained.
+No Mistral model/API calls, registration, token mint, cost, role/credential,
+workflow dispatch or permission changes initiated. OIDC/PCP RG01–12 HOLD.
+Preflight 23 observed open PRs with direct state/head/time/file lists,
+nine older handover-only overlap, no observed current overlap or missing
+known list, completeness unknown, REVIEW. Append-only docs, no code/tests
+changed, no auto-merge.
