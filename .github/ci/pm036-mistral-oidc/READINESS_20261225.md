@@ -867,3 +867,35 @@ GitHub at preflight. Append the restoration observation to that same
 pending PR; 24 observed open PRs including #2310, nine older handover-only
 overlap REVIEW, no other observed current overlap, census completeness
 unknown. Docs-only append, no new code tests or auto-merge.
+
+
+## 24. PM-036-MISTRAL-OIDC-022 — approved workspace GitLab tool and raw HTTP blocks observed (2026-12-25)
+
+Owner reports having changed GitLab in Skogssikt AI and supplies two new
+screenshots: organization GitLab Permissions shows tool Allowed and raw
+HTTP Allowed (explicit whole-organization labels); Skogssikt AI workspace
+Permissions, workspace-scoped URL and explicit "for this workspace" text,
+shows tool Blocked and raw HTTP Blocked both selected. Both scopes match
+the intended §21 target configuration and the restored organization
+baseline in §23. Earlier organization deviation and restoration remain
+documented. The owner performed the change; the assistant did not. No
+claim of independently attested reload, policy inheritance, other-workspace
+impact or actual request denial. No GitHub re-observation after this
+second pilot yet. Documentary status: intended GitLab settings observed,
+final read-only persistence/GitHub comparison pending; no further toggles.
+
+Next read-only checkpoint: revisit/reload workspace GitLab Permissions
+and confirm both Blocked; verify organization both Allowed if not already
+revisited. Recheck workspace GitHub Permissions Restricted, 19/19 interactive
+Blocked and exactly get_commit, get_file_contents, pull_request_read
+Allowed of 28 read-only tools, other 25 Blocked. Stop on drift; do not
+alter GitHub. Remaining 14 non-GitHub connectors need separate decisions;
+no production access test, model/API call, token, credential, registration,
+dispatch or extra spend initiated by assistant. OIDC/PCP RG01–12 HOLD;
+six documentary matches and ten unknown unchanged pending actual gate
+evidence. The screenshots are owner UI evidence, not effective isolation.
+
+Pinned main `fe6f5e7aa3885fb0f875a495b77c72f1b564427c`; #2310 still returned open.
+Append to the same PR, 24 observed open PRs including #2310, nine older
+handover-only overlap REVIEW, no other observed current overlap or missing
+known list; completeness unknown. Docs only, no new code tests or auto-merge.
