@@ -2252,3 +2252,38 @@ REVIEW exit 2, no HOLD. AI-REVIEW title search zero, six visible
 review-repo PRs, incoming directory not enumerated, inbox partial.
 Append-only, no auto-merge. No provider, external cost, credential,
 storage, permissions or production action.
+
+
+## 54. PM-036-MISTRAL-OIDC-052 — pinned manual pilot and preregistered rubric (2026-12-26)
+
+#2349 verified merged b7ab453562304edbba51b7aa04acf2b00ddc60d6,
+base d2acbd45ef1dc1eefda9dc4646dc2133f26e8d02 after #2348 (four disjoint daily-delta paths).
+Prior AI-CONSULT-001 read: earlier manually reported Flash response,
+technically passed limited synthetic rubric and 9/9 local review tests,
+not authenticated model or usage/price, not API qualification.
+New [PM036-MANUAL-002](../../../docs/PM036_MISTRAL_MANUAL_PILOT_002.md)
+is a new standardized, fixed synthetic manual pilot draft: exact
+UTF-8 prompt/fixture SHA-256 pins, ten fictitious quality-gate scenarios,
+two new boundary/priority cases. No genuine forest thresholds, data,
+code, prompts or links to send. Strict bounded JSON rubric and
+independent explicit reference vectors, rejects duplicate keys, invalid
+schema/correlation, wrong answers or extra case duplicates.
+RUBRIC_MATCH_DRAFT requires manual review; all actual verified,
+authority, integration, retry and transport flags false. Caller raw
+response hash is not provider provenance. 16 new + 134 prior local
+test methods = 150/150 PASS Python 3.12.16, targeted py_compile PASS.
+No actual response, external contact, model version, usage or cost;
+no hosted CI asserted. Proposed owner-manual existing chat, Flash
+only if confirmed and approved, one attempt, 5 minutes, 8 KiB, zero
+extra spend if existing usage frame confirmed; no tool/connector/API
+access. All require separate owner decision after merge and fresh pins.
+RG01–12 HOLD; no runtime or authority change. Next actual response
+only after explicit owner approval, compare to pre-registered rubric,
+report independently with unknown preserved; separate durable
+pre-dispatch/witness qualification remains. Preflight: mandatory main
+docs, rules/backlog/roadmap/decisions, continuity/consultant/PCP/pilot
+read; 23 observed open PRs with direct state/head/file-list checks,
+nine older handover-only overlap, no observed recent overlap,
+authoritative census unknown: REVIEW exit 2, no HOLD. AI-REVIEW
+title search zero, six review PRs visible, incoming not enumerated.
+Append-only, no auto-merge.

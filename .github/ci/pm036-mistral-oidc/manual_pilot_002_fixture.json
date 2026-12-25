@@ -1,0 +1,16 @@
+{
+  "work_id": "PM036-MANUAL-002",
+  "challenge": "mock-forest-qa-002-f1c7",
+  "cases": [
+    {"id":"C01","complete":false,"baseline":true,"aligned":true,"coverage":100,"score":99},
+    {"id":"C02","complete":true,"baseline":false,"aligned":true,"coverage":100,"score":99},
+    {"id":"C03","complete":true,"baseline":true,"aligned":false,"coverage":100,"score":99},
+    {"id":"C04","complete":true,"baseline":true,"aligned":true,"coverage":89,"score":99},
+    {"id":"C05","complete":true,"baseline":true,"aligned":true,"coverage":90,"score":null},
+    {"id":"C06","complete":true,"baseline":true,"aligned":true,"coverage":90,"score":59},
+    {"id":"C07","complete":true,"baseline":true,"aligned":true,"coverage":90,"score":60},
+    {"id":"C08","complete":null,"baseline":false,"aligned":false,"coverage":null,"score":null},
+    {"id":"C09","complete":true,"baseline":true,"aligned":true,"coverage":null,"score":0},
+    {"id":"C10","complete":true,"baseline":true,"aligned":true,"coverage":100,"score":0}
+  ]
+}

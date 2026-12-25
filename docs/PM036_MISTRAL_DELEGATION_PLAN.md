@@ -291,3 +291,34 @@ obetydlig/okänd förbrukning får inte återställa mandat, kvalificerad
 transport och faktisk trust-root/revocation. Återanvänd befintliga
 kontrakt, bygg ingen konkurrerande auktoritativ ledger. Ett manuellt
 positivt resultat är inte en automatiserad API-kvalificering.
+
+
+## 8. Etapp B1 – förregistrerat manuellt konsultprov (2026-12-26)
+
+#2349 verifierat merged (b7ab453562304edbba51b7aa04acf2b00ddc60d6).
+Robert bad fortsätta. Den tidigare [AI-CONSULT-001](PROJECT_MANAGER_AI_PILOT_001.md)
+är verifierad dokumenterad manuell syntetisk konsultövning, inte
+autentiserad modell/usage eller API-kvalificering. Därefter nytt
+[PM036-MANUAL-002](PM036_MISTRAL_MANUAL_PILOT_002.md): exakt pinnad
+minsta syntetiska prompt/fixture, tio fiktiva kvalitetsgrindfall och två
+nya gräns-/prioriteringsfall, sluten JSON och separat lokal rubric.
+Ingen verklig skoglig tröskel, kod, geodata eller lagringsåtkomst.
+16 nya + 134 tidigare = 150/150 lokala testmetoder PASS; targeted
+py_compile PASS. Match ger RUBRIC_MATCH_DRAFT, aldrig integration,
+promotion, auth, faktiskt model/usage eller API-bevis. Ett observerat
+svar kan senare bedömas oberoende med förregistrerade kriterier;
+okänt förblir okänt. Ingen actual Mistral-output ännu.
+
+Föreslå befintlig Mistral-chatt (Flash om Robert bekräftar tillgänglighet/val),
+manuell kopiering av enbart exakt prompttext efter ny uttrycklig
+ägargrind, ett försök, högst 5 minuter, max 8 KiB svar, noll extra
+betalning inom bekräftad befintlig ram, inga verktyg, ingen retry.
+Verkligt modellval, version/usage, villkor, kostnad och scope kräver
+separat avstämning; ingen gissning och ingen ersättningsmodell.
+Därefter Robert återger komplett svar, ChatGPT granskar lokalt,
+rapporterar status/kvalitet/usage/cost med proveniens, unknown om ej
+styrkt. Ingen ny provider-/API-/connector-/credential- eller
+lagringsåtkomst och inga operativa ändringar. RG01–12 HOLD.
+Nästa efter merge: färsk pin/main och separat ägarbeslut om manuell
+pilot, alternativt HOLD; parallellt kvalificera separat pre-dispatch
+durable witness enligt befintliga PCP/konsultkontrakt (ingen livekontakt).

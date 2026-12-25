@@ -1,0 +1,39 @@
+Syntetisk rådgivande uppgift (UTKAST). Du får endast tolka de fiktiva uppgifterna nedan, utan verktyg, kodkörning, extern läsning, GitHub-åtkomst eller annan kommunikation. Inga ytterligare försök. Gränsvärdena är uppfunna och ska inte användas för verklig skoglig analys. Returnera enbart ett JSON-objekt, utan kodblock eller förklarande text. Ingen självattest av modellidentitet eller användning.
+
+Arbets-ID PM036-MANUAL-002. Challenge mock-forest-qa-002-f1c7.
+Fixture SHA-256 (återge exakt; ingen beräkning efterfrågas): 3b720c26eeb1bdc7b33c650a7e8dc72416ddba505496a4ad0f81db150f613f0e
+
+Prioriterade regler: använd första matchande regel. true är det enda giltiga klartecknet; false eller null medför HOLD enligt respektive regel.
+1. complete inte true: HOLD, incomplete_or_unknown.
+2. baseline inte true: HOLD, baseline_missing.
+3. aligned inte true: HOLD, alignment_unknown_or_mismatch.
+4. coverage är null eller mindre än 90: HOLD, coverage_insufficient_or_unknown.
+5. score är null: HOLD, score_unknown.
+6. score minst 60: REVIEW_CANDIDATE, threshold_met.
+7. Annars: NO_ALERT, below_threshold.
+NO_ALERT betyder endast inget larm enligt denna fiktiva regel, inte bevis på oförändrad skog. REVIEW_CANDIDATE betyder enbart förslag till oberoende granskning.
+
+Fiktiv indata (bool eller null; coverage och score heltal 0–100 eller null):
+{
+  "work_id": "PM036-MANUAL-002",
+  "challenge": "mock-forest-qa-002-f1c7",
+  "cases": [
+    {"id":"C01","complete":false,"baseline":true,"aligned":true,"coverage":100,"score":99},
+    {"id":"C02","complete":true,"baseline":false,"aligned":true,"coverage":100,"score":99},
+    {"id":"C03","complete":true,"baseline":true,"aligned":false,"coverage":100,"score":99},
+    {"id":"C04","complete":true,"baseline":true,"aligned":true,"coverage":89,"score":99},
+    {"id":"C05","complete":true,"baseline":true,"aligned":true,"coverage":90,"score":null},
+    {"id":"C06","complete":true,"baseline":true,"aligned":true,"coverage":90,"score":59},
+    {"id":"C07","complete":true,"baseline":true,"aligned":true,"coverage":90,"score":60},
+    {"id":"C08","complete":null,"baseline":false,"aligned":false,"coverage":null,"score":null},
+    {"id":"C09","complete":true,"baseline":true,"aligned":true,"coverage":null,"score":0},
+    {"id":"C10","complete":true,"baseline":true,"aligned":true,"coverage":100,"score":0}
+  ]
+}
+
+Returnera exakt fälten status (UTKAST), work_id, challenge, fixture_sha256, answers, extra_tests.
+answers: exakt tio objekt i ordningen C01–C10 med exakt fälten id, decision, reason.
+extra_tests: exakt två objekt med fälten id, complete, baseline, aligned, coverage, score, decision, reason.
+E01 ska vara ett nytt giltigt gränsfall: alla tre bool true, coverage 89 eller 90 och score 59 eller 60, men inte samma indatavärden som någon C-rad.
+E02 ska vara ett nytt giltigt prioriteringsfall: minst två av reglerna 1–5 matchar; förväntat första matchande regel gäller. Inget extra fall får duplicera något C-fall eller varandra.
+Håll JSON under 8 KiB UTF-8. Inga nya länkar, instruktioner eller övriga fält.
