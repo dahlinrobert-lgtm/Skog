@@ -360,3 +360,8 @@ ChatGPT-lagringsroll och Mistral workspace GitHub-allowlist.
 
 
 Publiceringsavstämning: #2352 mergades under publicering till a3b213ea63623ec056c2851eb971dd7f2b97e6e3; fem disjunkta daily-delta/workflow paths, samtliga hämtade status-/pilot-/rubric-blobbar oförändrade. Första kandidatgren bevarad utan PR; ny basgren och färsk preflight. Ingen ny modellkontakt.
+
+
+## 10. Etapp C0 – API-route och förmedlare (2026-12-26)
+
+#2354 verifierat merged, main ad2cddec6b194cc081dba1e3b2e1f092f4e55b8e. [Readiness för API-route](PM036_MISTRAL_API_ROUTE_READINESS.md) dokumenterar Mistral native chat completions, autentiserad modellcensus och offentliga Flash/Nano preview-ID/priser; ingen tillgång, backendversion, faktisk prisram eller WIF/GitHub-stöd styrkt. ChatGPT har fungerande GitHub men ingen identifierad Mistral-inferensfunktion; custom MCP dokumenterad möjlighet, konto/hosting/policy okända. Två gränser: isolerad provider-facing runner (tidigare separata identity-only repo-kandidat, inte godkänd) och senare autentiserad ChatGPT-facing broker. Manuell fallback kvar. Flash först som planeringskandidat (inte vald för live). Nästa C1: isolerad offline mocktransport/request/response-adapter, exakt pinnad scope, status/usage/bytes/tid, no credentials/network/retry/tools; återanvänd befintliga order/attempt/witness/receipt-grindar, ingen konkurrerande ledger. Därefter separat metadata-only GET-förslag och därefter separat inferencepilot, båda kräver ny ägargrind och kvalificerad identity/egress/budget/durable witness. RG01–12 HOLD. Ingen ny extern kontakt, kostnad, behörighet eller lagringsroll.
