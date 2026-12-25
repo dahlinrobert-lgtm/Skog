@@ -1,0 +1,17 @@
+# Inert design candidate: do not move into .github/workflows without review.
+name: PM036 Mistral OIDC registration candidate (inert)
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  registration:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Explicit HOLD
+        shell: bash
+        run: |
+          printf '%s\n' 'HOLD: no identity token, credential or provider request'
+          exit 1
