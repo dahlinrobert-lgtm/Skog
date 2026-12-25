@@ -23,7 +23,7 @@ export function createClient() {
     return {
       select() { return {order:async()=>ok([...rows.values()])}; },
       insert(payload) { check(payload); const id='fixture-'+(++sequence); const value=row(id,payload); rows.set(id,value); return {select:()=>({single:async()=>ok(value)})}; },
-      update(payload) { check(payload); return {eq(column,id) { if(column!=='id'||!rows.has(id)) throw new Error('unknown fixture row'); const value=row(id,payload); rows.set(id,value); return {select:()=>({single:async()=>ok(value)})}; }}; },
+      update(payload) { check(payload); return {eq(column,id) { if(column!=='id'||!rows.has(id)) throw new Error('unknown fixture row'); const value=row(id,{...rows.get(id),...payload}); rows.set(id,value); return {select:()=>({single:async()=>ok(value)})}; }}; },
       delete() { return {eq:async(column,id)=>{ if(column!=='id'||!rows.delete(id)) throw new Error('unknown fixture row'); return ok(null); }}; },
     };
   }};

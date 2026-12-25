@@ -80,6 +80,8 @@ export function createLocalMatchPreview({
       const requireMatch = preferences.matchPref !== false;
       const results = [];
       for (const area of areas) {
+        // Explicitly paused areas are excluded even in the unfiltered test mode.
+        if (area.enabled === false) continue;
         for (const observation of observations) {
           const matched = matchesLocally(observation, area);
           if (requireMatch && !matched) continue;

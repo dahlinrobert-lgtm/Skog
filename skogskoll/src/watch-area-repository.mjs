@@ -41,6 +41,8 @@ export function createWatchAreaRepository(client) {
       if (!id) throw new TypeError("Watch-area id is required.");
       const userId = await requireUser();
       const payload = toDatabaseArea(area, userId);
+      // An ordinary editor omits enabled; do not overwrite a newer paused/active state.
+      if (typeof area.enabled !== "boolean") delete payload.enabled;
       const result = await client.from("watch_areas").update(payload).eq("id", id).select("id,name,geom,radius_m,enabled,created_at,updated_at").single();
       return fromDatabaseArea(unwrap(result));
     },
