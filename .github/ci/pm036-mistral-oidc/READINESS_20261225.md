@@ -1312,3 +1312,34 @@ fresh main 073d4d0d2d48e9ec64f337be3f2a3194092abbd2; all three status documents 
 23 observed open PRs, nine older handover-only overlaps REVIEW, no
 observed current overlap or missing known list; completeness unknown.
 Preserve intervening append, no auto-merge.
+
+
+## 35. PM-036-MISTRAL-OIDC-033 — approved Gmail workspace block observed (2026-12-25)
+
+#2322 verified merged (da6ddf5d9ebf45912758ff8b7d320555461c5293); pinned main
+da6ddf5d9ebf45912758ff8b7d320555461c5293. New owner screenshot shows Skogssikt AI workspace name,
+workspace-scoped Gmail URL and explicit "for this workspace" text;
+Blocked selected, Allowed not selected, Restricted appears disabled.
+Target of §34 owner-approved conditional action observed in UI. Owner
+performed action, not assistant. Dependency condition and immediate
+pre-change selection not independently attested beyond §33 evidence and
+conditional approval. No separate HTTP control visible, no HTTP denial
+inferred. Post-change connection count, organization baseline and GitHub
+comparison remain pending. No claim of actual denial, independence or
+absence of intervening changes.
+
+Next read-only: revisit/reload Gmail workspace Permissions Blocked and
+Connections "No connections yet"; organization Gmail Allowed; check
+GitHub workspace detailed Restricted, interactive group 19 Blocked and
+read-only 28 with get_commit/get_file_contents/pull_request_read Allowed
+and other 25 Blocked. Stop on drift or unexpected connection. No account,
+mail, Connect, revoke, disconnect, Google OAuth, raw HTTP or permissions
+changes; preserve separate ChatGPT Gmail and other connectors. After
+Gmail UI comparison, Outlook read-only next. No Mistral API/model, token,
+credential, dispatch, spend or live denial test initiated by assistant.
+OIDC/PCP RG01–12 HOLD, six documentary matches and ten unknown unchanged.
+
+Preflight: 23 observed open PRs with direct state/head/file-list checks;
+nine older handover-only overlap REVIEW, no observed current overlap or
+missing known list, completeness unknown. Three status documents and
+readiness fetched. Docs-only append, no code tests or auto-merge.
