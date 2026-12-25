@@ -1,0 +1,44 @@
+{
+  "publication_authorized": false,
+  "original_gzip_bytes": 18038753,
+  "sqlite_bytes": 614400,
+  "page_size": 4096,
+  "pages": 150,
+  "compressed_payload_bytes": 518714,
+  "index_metadata_and_page_overhead_bytes": 95686,
+  "rows_by_table": {
+    "observation": 45,
+    "geometry": 24,
+    "identity": 24,
+    "interval": 46
+  },
+  "exact_random_restores": 45,
+  "utc_day_index_verified": 35,
+  "utc_missing_days_verified": 17,
+  "object_histories_verified": 24,
+  "verified_object_observations": 997,
+  "max_frames_per_read": 15,
+  "max_geometry_lookups_per_read": 24,
+  "first_last_comparison": {
+    "matched": 21,
+    "observed_only_first": 3,
+    "observed_only_last": 0,
+    "semantic_changed": 1,
+    "technical_only": 20,
+    "strict_endpoints": false,
+    "publication_authorized": false
+  },
+  "day_query_plan": [
+    "SEARCH observation USING INDEX observation_day (day=?)"
+  ],
+  "object_query_plan": [
+    "SEARCH k USING COVERING INDEX sqlite_autoindex_identity_1 (scope=? AND layer=? AND uuid=?)",
+    "SEARCH i USING PRIMARY KEY (object_id=?)"
+  ],
+  "build_ms": 14688.5,
+  "utc_day_lookup_us_p50": 9.4,
+  "object_history_lookup_us_p50": 8.3,
+  "direct_gzip_read_ms_p50": 4.4,
+  "random_read_ms_p50": 168.8,
+  "random_read_ms_p95": 231.8
+}
