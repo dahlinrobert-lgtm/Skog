@@ -1,0 +1,102 @@
+# INERT TEMPLATE — requires separate owner approval for activation and one run.
+name: Samråd retained history repair rebuild (one-shot)
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Owner-approved single rebuild: SAMRAD-REPAIR-ONCE"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: samrad-retained-repair-one-shot
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    if: github.repository == 'dahlinrobert-lgtm/Skog' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'SAMRAD-REPAIR-ONCE'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout reviewed candidate
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/ci/daily-delta/build_samrad_repair_candidate.py
+            /.github/ci/daily-delta/samrad-repair-pins.json
+      - name: Checkout exact base builder and planned inputs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: dd00f3d73b444cb213cbd94b851ac85ad3615234
+          path: base
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/build_harvest_event_bundle.py
+            /scripts/samrad_archive_receipt.py
+            /scripts/samrad_archive_custody.py
+            /scripts/samrad_archive_writer.py
+            /data/latest.json
+            /data/notification_history.json
+            /data/samrad_latest.json
+            /data/samrad_latest_manifest.json
+            /data/harvest_event_bundle.json
+            /docs/data/harvest_event_bundle.json
+            /data-platform/scripts/validate_event_bundle.py
+            /data-platform/schemas/event-bundle.schema.json
+      - name: Checkout 45 protected originals
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: c317e0c953b3cc877ea6b668e19b912c1d47a4bb
+          path: history
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/samrad_snapshots/
+      - name: Checkout exact review pair
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: c99d16d8805956e1b975a534235f111be5f8b2f5
+          path: review
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/samrad_latest.json
+            /data/samrad_latest_manifest.json
+      - name: Install only builder dependencies in disposable venv
+        shell: bash
+        env:
+          PIP_DISABLE_PIP_VERSION_CHECK: "1"
+          PIP_CONFIG_FILE: /dev/null
+          EXPECTED_CANDIDATE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "$EXPECTED_CANDIDATE"
+          python3 -m venv "$RUNNER_TEMP/samrad-repair-venv"
+          timeout -k 2s 120s "$RUNNER_TEMP/samrad-repair-venv/bin/python" -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --retries 0 --timeout 15 "shapely>=2.0,<3" "pyproj>=3.6,<4" "jsonschema>=4.22,<5"
+      - name: Rebuild without source requests
+        shell: bash
+        env:
+          PROJ_NETWORK: "OFF"
+        run: |
+          set -euo pipefail
+          timeout -k 2s 210s "$RUNNER_TEMP/samrad-repair-venv/bin/python" -I candidate/.github/ci/daily-delta/build_samrad_repair_candidate.py \
+            --base base --history history --review review \
+            --pins candidate/.github/ci/daily-delta/samrad-repair-pins.json --output "$RUNNER_TEMP/samrad-repair-result"
+      - name: Retain review-only derived bundle and receipt
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: samrad-repair-review-only
+          path: |
+            ${{ runner.temp }}/samrad-repair-result/harvest_event_bundle.json
+            ${{ runner.temp }}/samrad-repair-result/receipt.json
+          retention-days: 1
+          if-no-files-found: error
