@@ -110,3 +110,60 @@ secure handoff before separate isolated-repo or activation approval.
 PCP RG01–12 remain HOLD and manual return is available.
 
 Reconciliation: main advanced to 4c9911f44dcbce752c2633dbba96b88a343aaf64 via independent snapshot retirement plus handover. All four prior OIDC files and preflight script match original base; three mandatory docs reloaded; 22/22 local tests and syntax PASS. Preflight REVIEW, 23 observed open PRs with direct state/head/time/file lists; nine older handover-only overlap, no active overlap or missing known list; completeness unknown. Unique append only, no automatic merge or dispatch.
+
+
+## 5. PM-036-MISTRAL-OIDC-003 — owner connector-view observation (2026-12-25)
+
+#2294 verified merged at `2fae616fbac954d16093ed9b8eab5501fab7f57d`.
+Two owner-supplied screenshots of Skogssikt AI, capture time not independently
+verified. Sanitized metadata only; no screenshot, connector ID, account
+identifier, credential or private content is retained in this repository.
+
+- Workspace Connectors list: 16 visible Featured entries, each labeled Allowed.
+  GitLab additionally showed Allowed in HTTP proxy column; other visible rows
+  showed a dash (not evidence of a globally enforced proxy denial).
+- GitHub Overview: Access Organization, authentication OAuth2, origin Featured,
+  capabilities Interactive and Read-only, 19 Interactive tools indicated.
+  Visible examples include comment/reply, create branch, create/update file,
+  create PR/repository, delete file, fork repository, and issue write.
+  These are catalogued capabilities, not verified effective grants. A Read-only
+  capability label alongside Interactive does not make the entire connector
+  read-only. No action was invoked. The Connections and Permissions subviews
+  have not been observed in this packet; actual connections, shared account,
+  installation/repository scope, policy exceptions and service-account access
+  are unknown. Allowed is not proof every connector has a connected account.
+- Banner announces workspace scoping from 2027-01-06. Vendor
+  [workspace scoping](https://docs.mistral.ai/studio/connectors/required-changes/workspace-scoping)
+  describes retirement of legacy organization-wide connections except GitHub
+  App and Slack App installations, applies to Serverless. Do not assume the
+  migration removes existing GitHub App access or reconnect anything.
+- Vendor [connector admin guide](https://docs.mistral.ai/admin/identity-access/connectors)
+  describes Allowed (all tools available), Restricted (selected tools),
+  and Blocked (disabled) at workspace level. Any actual permission change
+  requires owner review, impact analysis and separate decision.
+
+Disposition: broad catalog permissions are observed and not a least-privilege
+allowlist. Keep workspace_connector_scope unknown for effective scope; do not
+promote the existing readiness gate or infer active authorization from the
+screenshots. Existing review-repo isolation, manual return, PCP RG01–12
+HOLD and OIDC HOLD unchanged. No model/API/access test or provider mutation.
+
+Next owner read-only observations, in order:
+1. GitHub → Connections: counts/types/scope only; mask personal account names,
+   email/IDs and any credential; no Connect/Reconnect/Disconnect.
+2. GitHub → Permissions: current allowed/restricted/blocked selection and
+   visible tool rules; no toggle/save. Confirm historic review-repo-only app
+   grant separately from current actual installed scope. A future narrow
+   policy would permit required read operations only, and handle any
+   previously qualified review write pilot separately; no blanket change.
+3. Workspace Limits: amount/currency/window/active API/workspace scope.
+4. Subscription and JWKS, then actual effective connector/credential scope
+   review; isolate only after separate owner decision. No cost or registration.
+
+Current PR is documentation-only; no code or workflow changes, no new tests
+run. Readiness code and previous tests remain untouched. Inbox title search
+returned zero open intake issues; five review repo PRs visible; incoming
+directory not enumerated, incomplete inbox check. Preflight REVIEW against
+fresh main, 23 observed open PRs, 9 older handover-only overlaps and no
+active overlap or missing known list; completeness unknown. Unique append,
+no auto-merge or dispatch.
