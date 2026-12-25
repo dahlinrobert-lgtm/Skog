@@ -1,0 +1,31 @@
+# PM-021-C – karta och historik: avgränsad kund-UX-granskning (2026-12-25)
+
+Work-ID PM-021-C-HISTORY-UX-001 (befintligt P1 PM-021-C, stödjer PM-028/PM-021-D). Robert bad fortsätta efter #2260. Verifierad main `fef3c084c4c4891a23429ff2175187254f2038aa`. Ordinarie UI-CI PR/main 51773516413/51777308355, jobs 160056307934/160068335369: råa loggar 240/240 huvudsvit, 0 fail, nio collectorfall 166–174 PASS; source probe 51773516424/51777308312 success. PM-028-D verklig browseracceptans kvarstår. Gemensam PM035/F1R runtimeväg fortfarande HOLD: senaste PM035 dokument anger offline metadata-rehearsal som separat nästa steg, ej kvalificerad browser. Inget nytt browser-/providerjobb.
+
+## Uppgift och befintligt kontrakt
+
+Privat skogsägare ska förstå vilka geografiska observationer som matchar ett bevakningsområde, när de upptäcktes och om det finns verifierad historik. Första baslinje får inte generera retroaktiva larm, ofullständiga körningar får inte ge falska borttagningar, okänd data är inte noll. Kartan/historiken ska på sikt använda samma behörighets- och rättighetsgrindade selected-day-resultat som flödet. Befintlig [syntetisk kundvyfixture](../skogskoll/tests/fixtures/customer-view-parity-fixture.mjs) verifierar same event ID/revision, owner, rights och geometri; den är inte ansluten till nuvarande kund-UI och ska inte ersättas med en ny parallell domänmodell.
+
+Observerat i exakt main kundkälla och Pages: identisk historia- och kartsektion, matchpreview-handler, escapeHtml och getAreas. Map använder Leaflet/OSM extern laddning vid områdesvisning och visar ett valt bevakningsområde, inte verifierat dagshändelselager; texten uttrycker framtida samordning. Inget kartanrop har körts. Historik är frånkopplad men erbjuder lokalt syntetiskt matchningstest mot getAreas() = remoteAreas (befintlig kontobaserad lista, inte en separat lokalt skapad bevakningslista). Testobservationer/prefs är lokala; ingen faktisk data-, kontohämtning eller kundvisningsrätt bedöms genom detta prov.
+
+## Observationer
+
+| ID | Observation i kod/avgränsat prov | Konsekvens och rekommendation |
+|---|---|---|
+| H01 | Med matchPref=true/default: 1 geografiskt matchande par. Med matchPref=false returnerar befintlig modul 2 par (1 match, 1 icke-match), men UI skriver 2 matchande område/post-par. | Missvisande räkning. Visa antal visade testpar separat från antal geografiska matchningar, bevara filtreringssemantiken. |
+| H02 | Efter tidigare resultat och därefter tom getAreas() visar UI ”Skapa först minst ett lokalt bevakningsområde” och lämnar tidigare kort kvar. | Felaktig nästa åtgärd och kvarvarande tidigare resultat. Rensa på nytt försök utan områden; förklara att sparat område behövs via befintligt kundflöde, skapa ingen ny lagring. |
+| H03 | Efter tidigare resultat och injicerat undantag i matchPreview.run visar UI feltext men behåller de äldre korten. | Felresultat kan misstas för aktuellt. Rensa/ersätt resultat vid misslyckat försök utan att ändra autentiserings-/sessionskontrakt. |
+| H04 | Frånkopplad historik visar statiskt ”0 Verifierade larm”. | Risk för samma okänd-vs-noll-förväxling som korrigerades i flödet #2257. Visa okänt/ej tillgängligt, inte verifierad noll. |
+| H05 | Map-texten lovar framtida vald-dag/händelse-paritet, men kartvisningen avser nu sparat eller förhandsvisat område. | Separat framtida integration med befintligt kundvykontrakt. Ingen livekarta, provider, ny auth eller juridisk rättighetsbedömning nu. |
+
+H01/H02 verkligt reproducerade i syntetisk DOM-shim med exakt aktuell kod och verklig matchningsmodul; H03 är avsiktligt injicerat fel (inte påstående om live-incident). H04/H05 statiska observationer. Ingen faktisk browser, touch, visuell, skärmläsar- eller användaracceptans. Autentiserings-/logout-/stale sessionsgränser ägs också av SEC-C2 och behöver separat samordning om berörda; inget sådant ändras eller färdigförklaras av denna review.
+
+## Reproducerbart offlinebevis
+
+Kör `node skogskoll/tests/fixtures/pm021-history-source-review.mjs` från repo. Scriptet ligger avsiktligt utanför ordinarie *.test.mjs-glob; pre-fix-karakterisering får inte bli krav på fortsatt defekt. Exakt käll-/Pages-fragment körs i Node vm med in-memory storage, endast syntetiskt område och befintliga två syntetiska testobservationer. Anropar riktiga respektive source-/Pages-versioner av watch-area-preview och geometry-match. Resultat lika: filteredPairs=1, unfilteredPairs=2, geographicallyMatchingPairs=1, displayedMatchingCount=2, staleCardsAfterNoAreas=true, staleCardsAfterInjectedFailure=true, clearRemovesCards=true, disconnectedHistoryDisplaysZero=true, mapFutureDayLinkText=true. Node syntax PASS och offlinekörning exit 0. Det är karakteriseringsbevis, inte en produkt-QA PASS. Vid fix ska önskade regressioner ersätta pre-fix-observationen i ordinarie testsuite; bevara reviewhistoriken, inte buggbeteendet.
+
+## Rekommenderad avgränsad iteration (ägargodkännande före produktkod)
+
+A (rekommenderad): behåll den lokala syntetiska matchningspreviewn och gör endast H01–H04 tydliga/korrekta: två räknare, rensa stale cards på nytt tomt/felaktigt försök, korrekt instruktion om sparat område, okänd larmstatus. Exakt source/Pages-paritet, test för matchPref true/false, inga områden, fel, rensning, syntetisk märkning, ingen falsk noll. B: dölj/inaktivera hela matchningspreviewn tills komplett kundresa, mindre risk för feltolkning men tappar möjligheten att granska planerad upplevelse. Ingen ny data, lagring, auth, kartprovider, rättighet, schema eller aviseringsändring i A/B. Faktisk kart-/historik-/flödesparitet kräver separat syntetisk integration och kundacceptans.
+
+Tre obligatoriska main-dokument, backlog/rules/roadmap/decisions, enhetsmatris, produktskal och relevanta fixture-/modulkällor lästa. AI-inkorg observerad (inga matchande öppna AI-REVIEW-titlar i observerad lista, incoming tidigare 001 utkast + README, fem separata gransknings-PR; ingen disposition). Preflight: 23 observerade öppna PR, nio äldre handover-only overlap, inga nya observerade overlap, REVIEW, census ej auktoritativt komplett; unikt tillägg. Ingen produktionskod eller backloggstatus ändrad, ingen ny kostnad/privat åtkomst/dispatch/release. Nästa: Robert väljer A/B före UI-iteration; browsergrind samordnas fortsatt med PM035/F1R.
