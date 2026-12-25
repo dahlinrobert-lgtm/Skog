@@ -1353,3 +1353,79 @@ fresh main 760f9888b91c65b46042936614b9c989d3f456c0; all three status documents 
 23 observed open PRs, nine older handover-only overlaps REVIEW, no
 observed current overlap or missing known list; completeness unknown.
 Preserve intervening append, no auto-merge.
+
+
+## 36. PM-036-MISTRAL-OIDC-034 — Gmail workspace and organization scope comparison (2026-12-25)
+
+#2324 verified merged (fc3df9870bb56a6f6560d933694ecaa965ebdb64); pinned main
+fc3df9870bb56a6f6560d933694ecaa965ebdb64. Three additional owner screenshots: Gmail workspace explicit
+Skogssikt AI scope and Blocked selected; workspace Connections shows
+"No connections yet" (zero displayed); organization Permissions explicit
+whole organization Allowed selected. These match §§33–35 intended scope
+and pre-change organization detail. Gmail scope/connection UI comparison
+complete, repeated Blocked after approved action. No separately visible
+raw HTTP control, no independent reload/audit proof or runtime denial,
+no assertion of all effective access/dependencies or intervening state.
+No mailbox/account data or Connect action shown. GitHub is not in these
+three images: §32 prior full comparison remains valid historical evidence,
+post-Gmail collateral recheck remains pending. No new mutation until
+GitHub workspace detailed Restricted, 19 interactive Blocked, 28 read-only
+with exactly get_commit/get_file_contents/pull_request_read Allowed and
+25 Blocked re-observed; stop on drift. No further Gmail screenshots
+needed. Outlook next read-only checkpoint after review; no other
+permission changes, organization updates, Google OAuth, ChatGPT Gmail,
+Connect/revoke/disconnect/HTTP, mail, live denial test, API/model, token,
+credential, dispatch or spend initiated. OIDC/PCP RG01–12 HOLD; six
+documentary matches and ten unknown unchanged.
+
+Preflight: 24 observed open PRs with direct state/head/file-list checks;
+#2325 active central handover overlap HOLD, nine older handover-only
+REVIEW, completeness unknown. Three status documents and readiness
+fetched. Preserve append-only candidate; wait for terminal #2325 and
+fresh main/preflight before PR. Docs-only, no code tests or auto-merge.
+
+
+## 37. PM-036-MISTRAL-OIDC-035 — GitHub partial collateral and Outlook read-only baseline (2026-12-25)
+
+Seven new owner images. GitHub organization Permissions Allowed and one
+default User connection marked Valid (relative verification age shown);
+workspace also one default User Valid (Last verified just now). These
+are UI labels, not independent token/identity/repository/runtime proof;
+no user name retained. Workspace detailed Permissions explicitly
+Restricted; Interactive tools 19 group Blocked, 13 visible individual
+rows all Blocked. Remaining six interactive rows are not individually
+re-shown but the group header is clear. No current read-only rows shown;
+§32 prior full comparison (3 Allowed/44 Blocked) is historical. Post-
+Gmail collateral comparison still lacks fresh confirmation of 28 read-only
+rows. No discrepancy in supplied evidence. No more Gmail or GitHub top/
+connection images required. Obtain remaining read-only list images or
+explicit owner read-only observation of all 28 and exact selected three
+(get_commit, get_file_contents, pull_request_read); distinguish owner
+attestation from screenshot evidence; stop on drift. Mutation gate HOLD
+until this confirmation, not a new whole-list screenshot demand.
+
+Outlook three owner images: Skogssikt AI workspace explicit Allowed,
+Restricted appears disabled, Blocked available; Connections "No
+connections yet" (zero displayed); organization Permissions explicit
+whole organization Allowed. No separate HTTP control visible; no denial
+inferred. Outlook description read/send email; no mail/account data or
+connection action shown. Read-only preflight received alongside GitHub,
+no actual policy change. Prior §32 word search limited; does not establish
+lack of dependency. Propose separate owner approval only if no known
+Mistral workspace Outlook-dependent workload, fresh scope/Allowed/empty
+Connections still match and collateral GitHub read-only confirmation
+complete. Change only Outlook tool policy to Blocked in Skogssikt AI;
+preserve organization Allowed, existing Microsoft/ChatGPT integrations,
+Outlook Calendar (separate connector), GitHub, Gmail and others. No
+Connect/revoke/disconnect/HTTP/mail/Google or Microsoft account changes,
+API/model/token/credential/dispatch/spend/live-denial. After approved
+owner change observe workspace Blocked, empty Connections, org Allowed
+and collateral GitHub check. Slack/Teams separate, no bulk action.
+OIDC/PCP RG01–12 HOLD; six documentary matches and ten unknown unchanged.
+
+Publication preflight supersedes §36 HOLD: #2325 confirmed merged;
+reported #2335 not found (404), do not assert merge. Main dd52e1919f3054dfda57b41f05c2008b452ad7e7;
+three mandatory status documents plus readiness fetched; 23 observed
+open PRs, nine older handover-only overlap REVIEW, no observed current
+overlap or missing known list; completeness unknown. Preserve
+intervening append. Docs-only, no code tests or auto-merge.
