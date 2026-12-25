@@ -232,3 +232,62 @@ separat ägarbedömning av manuellt syntetiskt prov enligt etapp B. Befintliga
 PCP-/konsult-/routing-/OIDC-grindar, ChatGPT:s AI-lagringsroll och
 Mistrals read-only avgränsning oförändrade. Inga verkliga anrop, credentials,
 nya behörigheter, datadelning eller kostnader.
+
+
+## 7. Etapp A3 – mottagning, oberoende granskning och bidragskvitto (2026-12-26)
+
+#2347 verifierat merged (ed73728c2fe61e9ea02ed0c07ac29b387a8f53a3);
+ägaren bad fortsätta. Ny fristående
+[delegation_receipt_rehearsal.py](../.github/ci/pm036-mistral-oidc/delegation_receipt_rehearsal.py)
+med syntetiskt, slutet metadatakontrakt. Återberäkna §6:s exakta order från
+retained fixtureindata och preparationstid; korrelera en fiktiv attempt
+(ordinal 1, mock-only, work/message-ID, tidsgräns) via domänseparerad
+SHA-256. Response binder attempt-pin, work/message-ID, modell/provider,
+input-hash, revision, status, observationstid, output-hash och usage.
+Ingen svarstext, råprompt, verktygsinstruktion, credential eller faktisk
+PCP-message-ID. Separat review binder exakt response-digest, utsedd
+reviewer, rubric, tid, beslut och egna usage-värden. Samtliga pins,
+statusar, historik och klockslag är caller-supplied fixtures, inte
+autentiserade, oberoende attester eller verkliga leveranskvitton.
+
+| Syntetiskt utfall | Disposition |
+| --- | --- |
+| Korrelerat mottaget utkast med känd förbrukning inom budget, reviewer saknas | AWAIT_REVIEW |
+| Samma utkast + bunden separat positiv review, giltig tid och båda budgetar | REVIEWED_FIXTURE_DRAFT |
+| Fel scope/ID/revision/modell, dubblett/okänd historik, fel schema, försenat svar, avslag, timeout, okänd status/usage, överdrag eller fel valuta | HOLD |
+
+Kända individuella giltiga syntetiska token-/kostnadsvärden redovisas
+även på terminalt misslyckande; separat korrelerad review-förbrukning
+bevaras även vid expiry eller modellens budget-/usage-HOLD. Okänt
+värde = None, inte 0; fel valuta gör kostnad okänd, aldrig omräkning.
+Felbindad eller malformed receipt kan inte tillskrivas ett uppdrag;
+ej korrelerad review tillskrivs inte kostnad. Vid failure/timeout/unknown
+finns inget output-hash och ingen godkänd review; eventuell oberoende
+okorrelerad kostnad kräver separat avstämning. Inget refund-, retry-
+eller faktiskt kostnadsredovisningskontrakt. Inte en persistent
+receipt ledger; samma fixture kan ge samma resultat vid omspelning,
+caller-historik är inte anti-replay mellan processer. Alla auktoritets-,
+provider-contacted-, actual-model-/usage-/review-verified-, dispatch-,
+retry-, integration-, transport- och execution-flaggor false även vid
+positivt fixtureutfall. Inget verkligt modellbidrag påstås.
+
+22 nya testmetoder + 112 tidigare = 134/134 PASS lokalt Python 3.12.16.
+Inga hosted CI-resultat påstås. Befintliga PCP-, konsult-, routing-
+och enrollment-/witness-grindar ändras inte. RG01–12 HOLD. Ingen nätkontakt,
+modellaktivering, datadelning, kostnad, behörighet eller ändrad lagringsroll.
+
+### Nästa praktiska steg mot första Mistral-uppdraget
+
+Förbered en separat **manuell syntetisk pilotbeställning** (etapp B)
+med exakt klarerat minimalt underlag, rubric, fast task-ID och
+korrelationsschema, kriterier för oberoende review och rapportmall för
+faktisk modell/version/usage/kostnad (unknown om obestyrkt). Ingen
+publicering av en faktisk beställning till Mistral före nytt ägarbeslut
+om provider, exakt modell/version, data, villkor, kanal, reviewer,
+tid och budget; ingen automatisk retry. Om dessa inte kan verifieras,
+håll uppdraget; ChatGPT kan fortsätta oberoende arbete. Samtidigt kvarstår
+separat säkerhetsspår för durable pre-dispatch intent/attempt/witness,
+obetydlig/okänd förbrukning får inte återställa mandat, kvalificerad
+transport och faktisk trust-root/revocation. Återanvänd befintliga
+kontrakt, bygg ingen konkurrerande auktoritativ ledger. Ett manuellt
+positivt resultat är inte en automatiserad API-kvalificering.
