@@ -45,7 +45,7 @@ function view(html,options){
   if(!elements.has(id))elements.set(id,{value:"",innerHTML:"",textContent:"",addEventListener:(event,fn)=>listeners.set(id+":"+event,fn)});
   return elements.get(id);
  };
- const ctx={byId,...options};
+ const ctx={byId,currentSession:null,areaStatusPending:null,...options};
  const f=fragments(html);
  runInNewContext([f.escape,f.editor,f.save,f.history,"renderAreas();"].join("\n"),ctx,{timeout:1000});
  return {ctx,byId,click:id=>listeners.get(id+":click")(),render:()=>runInNewContext("renderAreas()",ctx,{timeout:1000})};
@@ -86,12 +86,12 @@ for(const [label,html,makeRepo,makePreview] of [["source",source,sourceRepositor
    else assert.deepEqual(JSON.parse(JSON.stringify(saved.geometry)),area.geometry);
   });
  }
- test(label+" saved-list labels active, paused and unknown without new status controls",()=>{
+ test(label+" saved-list labels active, paused and unknown with explicit status controls",()=>{
   let areas=[{...radius,id:"a",name:"<active>",enabled:true},{...polygon,id:"b",name:"Paused",enabled:false},{...radius,id:"legacy",name:"Legacy"}];
   const h=view(html,{getAreas:()=>areas});
   const cards=h.byId("savedAreas").innerHTML.split("</article>");
   assert.match(cards[0],/&lt;active&gt;.*Aktiv/);assert.match(cards[1],/Paused.*Pausad/);assert.match(cards[2],/Legacy.*Status okänd/);
-  assert.doesNotMatch(h.byId("savedAreas").innerHTML,/data-pause|data-resume/);
+  assert.match(cards[0],/Pausa bevakning/);assert.match(cards[1],/Återaktivera bevakning/);assert.doesNotMatch(cards[2],/data-enabled/);
   areas=[];h.render();assert.match(h.byId("savedAreas").innerHTML,/Inga sparade bevakningar ännu/);
  });
  for(const matchPref of [true,false]){

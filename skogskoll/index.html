@@ -59,7 +59,7 @@
 <p id="areaStatus" class="muted" aria-live="polite">Logga in för att spara bevakningsområden i testdatabasen.</p>
 </section>
 <section class="card" id="saved-areas">
-<h2>Mina bevakningsområden</h2><p class="muted">Dina bevakningsområden hämtas från ditt konto i testdatabasen.</p><div id="savedAreas"><div class="empty">Inga sparade bevakningar ännu.</div></div>
+<h2>Mina bevakningsområden</h2><p class="muted">Dina bevakningsområden hämtas från ditt konto i testdatabasen.</p><div class="actions"><button id="refreshAreas" class="secondary" type="button" disabled>Uppdatera bevakningar</button></div><div id="savedAreas"><div class="empty">Inga sparade bevakningar ännu.</div></div>
 </section>
 <section class="card wide" id="history">
 <h2>Historik och upptäckter</h2>
@@ -126,6 +126,7 @@ const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<"
 let selectedAreaId=null;
 let remoteAreas=[];
 let currentSession=null;
+let areaSessionRevision=0,areaReadRevision=0,areaStatusPending=null;
 function getAreas(){return remoteAreas}
 function getCurrentArea(){
  const name=byId("areaName").value.trim();
@@ -146,7 +147,12 @@ function summary(area){return area.type==="radius"?"Cirkel · "+(area.radiusM/10
 function renderAreas(){
  const areas=getAreas();
  if(!areas.length){byId("savedAreas").innerHTML='<div class="empty">Inga sparade bevakningar ännu.</div>';return}
- byId("savedAreas").innerHTML=areas.map(area=>'<article class="saved-item"><strong>'+escapeHtml(area.name)+'</strong><span class="muted small">'+escapeHtml(summary(area))+' · '+(area.enabled===false?'Pausad':area.enabled===true?'Aktiv':'Status okänd')+'</span><div class="item-actions"><button class="secondary" data-load="'+escapeHtml(area.id)+'">Redigera</button><button class="secondary" data-map="'+escapeHtml(area.id)+'">Visa i kartan</button><button class="danger" data-delete="'+escapeHtml(area.id)+'">Ta bort</button></div></article>').join("");
+ byId("savedAreas").innerHTML=areas.map(area=>'<article class="saved-item"><strong>'+escapeHtml(area.name)+'</strong><span class="muted small">'+escapeHtml(summary(area))+' · '+(area.enabled===false?'Pausad':area.enabled===true?'Aktiv':'Status okänd')+'</span><div class="item-actions"><button class="secondary" data-load="'+escapeHtml(area.id)+'">Redigera</button><button class="secondary" data-map="'+escapeHtml(area.id)+'">Visa i kartan</button>'+areaStatusButton(area)+'<button class="danger" data-delete="'+escapeHtml(area.id)+'">Ta bort</button></div></article>').join("");
+}
+function areaStatusButton(area){
+ if(typeof area.enabled!=="boolean")return "";
+ const label=area.enabled?"Pausa bevakning":"Återaktivera bevakning";
+ return '<button class="secondary" type="button" data-enabled="'+escapeHtml(area.id)+'" data-expected="'+area.enabled+'" aria-label="'+escapeHtml(label+": "+area.name)+'"'+(areaStatusPending||!currentSession?' disabled':'')+'>'+label+'</button>';
 }
 function clearAreaEditor(){
  selectedAreaId=null;
@@ -215,6 +221,7 @@ byId("areaType").addEventListener("change",toggleType);
 byId("saveArea").addEventListener("click",async()=>{
  try{
   if(!currentSession){byId("areaStatus").textContent="Logga in innan du sparar ett bevakningsområde.";return}
+  if(areaStatusPending)return;
   const area=getCurrentArea(),editing=Boolean(selectedAreaId);
   if(editing) await watchAreaRepository.update(selectedAreaId,area);
   else await watchAreaRepository.create(area);
@@ -232,6 +239,9 @@ byId("preview").addEventListener("click",async()=>{
  catch(error){byId("areaStatus").textContent="Kunde inte visa området på kartan: "+error.message}
 });
 byId("savedAreas").addEventListener("click",event=>{
+ if(areaStatusPending)return;
+ const status=event.target.closest("[data-enabled]");
+ if(status)return changeAreaEnabled(status.dataset.enabled,status.dataset.expected);
  const load=event.target.closest("[data-load]"),map=event.target.closest("[data-map]"),del=event.target.closest("[data-delete]");
  const areas=getAreas();
  if(load){const area=areas.find(item=>item.id===load.dataset.load);if(area)loadArea(area)}
@@ -255,6 +265,62 @@ byId("savedAreas").addEventListener("click",event=>{
     }
    }).catch(error=>{byId("areaStatus").textContent="Kunde inte ta bort bevakningen: "+error.message});
   }
+ }
+});
+function clearAreaMatchResults(message){
+ byId("matchPreviewResults").innerHTML="";
+ byId("matchPreviewStatus").textContent=message;
+}
+async function changeAreaEnabled(id,expected){
+ const owner=currentSession?.user?.id,area=getAreas().find(item=>item.id===id);
+ if(!owner||areaStatusPending||typeof area?.enabled!=="boolean"||String(area.enabled)!==expected)return;
+ const revision=areaSessionRevision,enabled=!area.enabled;
+ const sameSession=()=>areaSessionRevision===revision&&currentSession?.user?.id===owner;
+ areaStatusPending={id,revision};++areaReadRevision;
+ renderAreas();byId("refreshAreas").disabled=true;
+ clearAreaMatchResults("Statusändring pågår. Kör matchningstestet igen när statusen är bekräftad.");
+ byId("areaStatus").textContent="Uppdaterar bevakningens status…";
+ try{
+  await watchAreaRepository.setEnabled(id,enabled,owner);
+  if(!sameSession())return;
+  ++areaReadRevision;
+  const present=remoteAreas.some(item=>item.id===id);
+  remoteAreas=remoteAreas.map(item=>item.id===id?{...item,enabled}:item);
+  byId("areaStatus").textContent=present?(enabled?"Bevakningen har återaktiverats.":"Bevakningen har pausats."):"Statusändringen bekräftades, men området saknas i aktuell lista. Uppdatera bevakningarna.";
+ }catch(error){
+  if(!sameSession())return;
+  ++areaReadRevision;
+  remoteAreas=remoteAreas.map(item=>item.id===id?{...item,enabled:null}:item);
+  renderAreas();
+  byId("areaStatus").textContent="Statusändringen kunde inte bekräftas. Uppdaterar listan…";
+  try{
+   const applied=await refreshRemoteAreas();
+   if(sameSession())byId("areaStatus").textContent=applied?"Statusändringen kunde inte bekräftas. Listan har uppdaterats.":"Status okänd. Uppdatera bevakningarna igen.";
+  }catch{
+   if(sameSession())byId("areaStatus").textContent="Status okänd. Uppdatera bevakningarna innan du försöker igen.";
+  }
+ }finally{
+  if(sameSession()){
+   areaStatusPending=null;renderAreas();byId("refreshAreas").disabled=false;
+   clearAreaMatchResults("Bevakningarnas status kan ha ändrats. Kör matchningstestet igen.");
+   // Restore focus only if the rerender removed it; do not steal focus from other controls.
+   if(typeof document!=="undefined"&&document.activeElement===document.body){
+    const button=[...byId("savedAreas").querySelectorAll("[data-enabled]")].find(node=>node.dataset.enabled===id);
+    (button??byId("refreshAreas")).focus();
+   }
+  }
+ }
+}
+byId("refreshAreas").addEventListener("click",async()=>{
+ if(!currentSession||areaStatusPending)return;
+ const revision=areaSessionRevision;
+ try{
+  if(await refreshRemoteAreas()&&revision===areaSessionRevision&&!areaStatusPending){
+   clearAreaMatchResults("Bevakningarna har uppdaterats. Kör matchningstestet igen.");
+   byId("areaStatus").textContent="Bevakningarna har uppdaterats.";
+  }
+ }catch{
+  if(revision===areaSessionRevision&&!areaStatusPending)byId("areaStatus").textContent="Kunde inte uppdatera bevakningarna. Försök igen.";
  }
 });
 const prefFields=["emailPref","pushPref","newPref","changePref","matchPref"];
@@ -283,10 +349,11 @@ byId("runMatchPreview").addEventListener("click",()=>{
  try{
   const areas=getAreas();
   if(!areas.length){byId("matchPreviewStatus").textContent="Inget sparat bevakningsområde tillgängligt. Logga in för att använda dina sparade områden, eller spara ett område i bevakningsvyn.";return}
-  if(!areas.some(area=>area.enabled!==false)){byId("matchPreviewStatus").textContent="Inga aktiva bevakningsområden. Dina sparade bevakningar är pausade.";return}
+  if(areaStatusPending){byId("matchPreviewStatus").textContent="Statusändring pågår. Vänta innan du kör matchningstestet.";return}
+  if(!areas.some(area=>area.enabled!==false&&area.enabled!==null)){byId("matchPreviewStatus").textContent=areas.some(area=>area.enabled===null)?"Status okänd. Uppdatera bevakningarna innan du kör matchningstestet.":"Inga aktiva bevakningsområden. Dina sparade bevakningar är pausade.";return}
   const results=matchPreview.run({areas});
   const matchedCount=results.filter(item=>item.match===true).length;
-  byId("matchPreviewStatus").textContent="Matchningstest klart: "+results.length+" visade testpar, varav "+matchedCount+" geografiska matchningar. Beräkningen kördes lokalt; inga nätverksanrop eller aviseringar gjordes.";
+  byId("matchPreviewStatus").textContent="Matchningstest klart: "+results.length+" visade testpar, varav "+matchedCount+" geografiska matchningar. Beräkningen kördes lokalt; inga nätverksanrop eller aviseringar gjordes."+(areas.some(area=>area.enabled===null)?" Bevakningar med okänd status utelämnades.":"");
   byId("matchPreviewResults").innerHTML=results.length?results.map(item=>'<article class="history-item"><strong>'+escapeHtml(item.observationLabel)+'</strong><span class="muted small">Bevakning: '+escapeHtml(item.areaName)+' · '+(item.match?'Geografisk match':'Ingen geografisk match')+'</span><span class="muted small">ID: '+escapeHtml(item.observationId??'saknas')+' · syntetisk testdata</span></article>').join(""):'<div class="empty">Inga matchningar för de sparade lokala testposterna.</div>';
  }catch(error){byId("matchPreviewResults").innerHTML="";byId("matchPreviewStatus").textContent="Matchningstestet misslyckades: "+error.message}
 });
@@ -323,13 +390,23 @@ setFeedDay(lastFeedDay);
 toggleType();renderAreas();loadPrefs();
 
 async function refreshRemoteAreas(){
- if(!currentSession){remoteAreas=[];renderAreas();return}
- const rows=await watchAreaRepository.list();
- remoteAreas=rows;
- renderAreas();
+ const owner=currentSession?.user?.id,sessionRevision=areaSessionRevision,readRevision=++areaReadRevision;
+ if(!owner){remoteAreas=[];renderAreas();return false}
+ const current=()=>sessionRevision===areaSessionRevision&&readRevision===areaReadRevision&&currentSession?.user?.id===owner;
+ try{
+  const rows=await watchAreaRepository.list(owner);
+  if(!current())return false;
+  remoteAreas=rows;renderAreas();return true;
+ }catch(error){if(current())throw error;return false}
 }
 function renderAuth(session){
+ const previousOwner=currentSession?.user?.id,changed=previousOwner!==session?.user?.id;
  currentSession=session;
+ if(changed){
+  ++areaSessionRevision;++areaReadRevision;areaStatusPending=null;remoteAreas=[];if(previousOwner)clearAreaEditor();renderAreas();
+  clearAreaMatchResults("Inloggningen har ändrats. Kör matchningstestet igen.");
+ }
+ byId("refreshAreas").disabled=!session||Boolean(areaStatusPending);
  byId("signOut").hidden=!session;
  byId("signIn").hidden=!!session;
  byId("signUp").hidden=!!session;

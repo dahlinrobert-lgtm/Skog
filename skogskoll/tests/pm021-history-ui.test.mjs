@@ -28,7 +28,7 @@ function harness(html,createPreview){
   textContent:"",innerHTML:"",addEventListener:(event,fn)=>handlers.set(id+":"+event,fn)
  }]));
  const area={id:"synthetic-area",name:"Syntetiskt område",type:"radius",center:[19.67,63.75],radiusM:500};
- const env={createLocalMatchPreview:()=>wrapper,remoteAreas:[area],byId(id){assert(Object.hasOwn(elements,id));return elements[id];}};
+ const env={createLocalMatchPreview:()=>wrapper,remoteAreas:[area],areaStatusPending:null,byId(id){assert(Object.hasOwn(elements,id));return elements[id];}};
  runInNewContext(p.escape+"\n"+p.areas+"\n"+p.handler,env,{timeout:1000});
  const click=id=>handlers.get(id+":click")();
  return {area,preview,click,env,fail:v=>{injectedFailure=v;},runs:()=>runs,
