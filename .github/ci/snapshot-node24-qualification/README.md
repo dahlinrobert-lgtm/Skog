@@ -67,3 +67,14 @@ explicit qualification methods rerun PASS, compile/YAML/bash PASS.
 no current overlap or base drift at preflight. Existing active workflow,
 benchmark, parity candidate unchanged; inactive path only. No activation,
 dispatch or auto-merge authorized at this stage.
+
+Activation candidate after #2287 (local only; approval pending):
+main dfe23b90503df799b0da0a1226689c809a6b4e98 verified, seven relevant
+blobs match including previous inert qualification and unchanged active
+snapshot-store-tests.yml. Move qualification YAML from .github/ci into
+.github/workflows, change first comment only, and update explicit offline
+test path and historical YAML byte digest assertion. Qualification 10/10,
+parity 10/10, benchmark 23/23, compile and YAML/bash PASS. No real hosted
+run, no publication, no production action change. Separate owner approval
+required before activation PR and at most one manual dispatch after merge
+and fresh main review; no automatic triggers. Retire on terminal run.

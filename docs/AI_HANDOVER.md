@@ -14048,3 +14048,29 @@ Publiceringspreflight: 23 direkt observerade öppna PR, nio äldre handover-only
 ### PM-035-STATUS-PORTAL-001 – statusreviderad ingång och deterministisk syntetisk preview (2026-12-25)
 
 Work-ID PM-035-V1-VISUAL-PROTOTYPE. #2286 verifierat merged `8a6e4c619f306e84e114d91b699f080d8a2bdb5d`; main source probe 51815979749 och customer UI 51815979672 success (run-metadata, inte råa loggar). [Designmanual, PM-035-STATUS-PORTAL-001](PM_035_VISUAL_DIRECTION_20261223.md): separat ingång till exakt status-app och nytt webbderivat med retur till samma ingång, två skarpa alternativ disabled, ingen aktiv RC eller publicerad beta. Ny statusmanifest 18 assets/96 950 bytes, 12 oförändrade + sex nya paths, SHA-256 db324509c87bdb96d185f9f4c4f357b74826e3ed7d4bb6278d0a8999f600d9e7, V1/V2 oförändrade. Syntetisk lokal route, strikt bytes/graph/limits, 45 planerade browserfall (33 gamla former +12 status), **0/45 verkliga browserfall**, ny qualification/DOM-collectors och status-felinjektionsseam återstår. Deterministisk temporär ZIP 21 members/106 816 bytes SHA-256 fded1a848740a49e279cffa38e21a86cf3b9e3cc27d3c328ab475abad9c7c6d4, extraherad syntetisk Node statusresa PASS; ZIP borttagen, ingen publicering. 57/57 Node +8/8 Python, syntax/compile PASS, 51/51 tidigare blobbar exakt mot ny bas `dfe23b90503df799b0da0a1226689c809a6b4e98`, återkörda 65/65, sju nya filer, två dokument append utan borttagningar. Ny bas efter oberoende snapshotarbete; obligatoriska docs återlästa. Ingen browser/runtimeanskaffning/installation/provider/CI-workflow/dispatch, produktionsändring eller releaseauthority. Nästa: ägargranska och merga, verifiera ordinarie checks; därefter separat versionsbunden measurement/DOM/qualification inklusive statusfall och negativ revisionsparitet, sedan separat godkännande av metadata-only GET/runtime och isolerad första browserpilot. Beta-åtkomst efter verklig acceptans/ägarbeslut, valfri RC och skarp separata. Inga gamla bevis uppgraderade.
+
+
+### CI-SNAPSHOT-REPRODUCIBILITY-001 — Node24 synthetic activation candidate (HOLD)
+#2287 verified merged at dfe23b90503df799b0da0a1226689c809a6b4e98.
+Seven relevant baseline blobs identical to local sources. The only proposed
+workflow change is moving the inert qualification YAML to .github/workflows
+with a first-comment change; the original byte digest is tested. Explicit
+qualification test path adjusted with exact guard workflow reference and
+historical digest regression; 10/10 qualification + 10/10 parity + 23/23
+benchmark methods pass offline. All pinned actions, guard, benchmark, and
+existing active snapshot workflow unchanged. No activation or dispatch yet.
+
+Separate owner approval for activation publication and at most one owner
+manual workflow_dispatch after merge and fresh exact main revision review.
+Four independent matrix workers plus one gate, each timeout 5 min (25
+nominal job-minutes, not a billing or elapsed-time guarantee), Python 3.12
+setup may provision runtime, standard GitHub checkout and artifacts,
+no pip install or provider traffic/private data. Python commands 60 s + 5 s
+kill grace; four synthetic reports plus one HOLD receipt, 7-day retention.
+First attempt restriction is not a durable cross-run cap. No actual
+production tests in the synthetic cohort; hosted transport and action
+runtime unverified until run. Retire on terminal outcome and verify receipt,
+then separately decide narrowly scoped production action promotion. No
+external metadata observation or source access authorized.
+
+#2288 subsequently verified merged into 1b145caff9601c101af871ee23b0601148ce84b6; all seven relevant blobs still identical, 43/43 explicit tests rerun PASS. Owner approved publication and at most one manual synthetic dispatch only after merge and green checks, with fresh reviewed main revision. Publication preflight: 23 directly observed open PRs, nine older handover-only overlaps reviewed, no active overlap or missing known list. Existing documentation retained by append; no auto-merge or dispatch. Actual hosted results pending.
