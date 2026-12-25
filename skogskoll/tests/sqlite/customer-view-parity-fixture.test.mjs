@@ -184,3 +184,116 @@ test("commit during geometry retrieval is detected by final serving gate",t=>{
     }});
   assert.deepEqual(api.view(request("area-a")),unavailable);
 });
+
+
+// PM-021-C test-only selection across the already verified authorized view fixture.
+import { createCustomerViewSelectionFixture } from "../fixtures/pm021-customer-view-selection-fixture.mjs";
+function selection(api,overrides={}){
+ let revision=0;
+ const model=createCustomerViewSelectionFixture({view:q=>api.view(q),detail:q=>api.detail(q),
+  readRevision:()=>revision.toString(16).padStart(64,"0"),...overrides});
+ return {model,bump:()=>{revision++;}};
+}
+function cleared(s,status){
+ assert.equal(s.status,status);assert.deepEqual(s.feed,[]);assert.deepEqual(s.history,[]);
+ assert.deepEqual(s.map,{type:"FeatureCollection",features:[]});
+ assert.equal(s.selectedEventId,null);assert.equal(s.detail,null);
+ assert.deepEqual(s.selection,{feed:null,history:null,map:null});
+}
+function selected(s,eventId,areaId){
+ assert.equal(s.status,"ready");assert.equal(s.selectedEventId,eventId);assert.equal(s.detailStatus,"ready");
+ assert.deepEqual(s.selection,{feed:eventId,history:eventId,map:eventId});
+ assert.equal(s.detail.event.event_id,eventId);assert.equal(s.detail.event.watch_area_id,areaId);
+ assert.equal(s.detail.feature.id,eventId);assert.equal(s.detail.feature.properties.watch_area_id,areaId);
+ assert.deepEqual(s.feed,s.history);assert.deepEqual(s.feed.map(e=>e.event_id),s.map.features.map(f=>f.id));
+}
+function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};}
+test("PM-021 selection from feed, map or history highlights the same authorized event and geometry",async t=>{
+ const {api,byDay}=setup(t),{model}=selection(api),q=request("area-a"),e=byDay(2);
+ await model.changeScope(q);assert.deepEqual(parity({...model.snapshot(),status:"ok"}),[e.A.event_id,e.C.event_id].sort());
+ for(const origin of ["feed","map","history"]){
+  const r=await model.selectEvent({origin,event_id:e.A.event_id});assert.equal(r.status,"applied");
+  selected(r.state,e.A.event_id,"area-a");assert.deepEqual(r.state.detail.feature.geometry,point(20.01,64));
+ }
+ await model.selectEvent({origin:"map",event_id:e.C.event_id});selected(model.snapshot(),e.C.event_id,"area-a");
+});
+test("PM-021 changing day or area clears old selection, including same event in overlapping area",async t=>{
+ const {api,byDay}=setup(t),{model}=selection(api),event_id=byDay(2).A.event_id;
+ await model.changeScope(request("area-a"));await model.selectEvent({origin:"feed",event_id});
+ await model.changeScope(request("area-c"));const s=model.snapshot();assert.equal(s.selectedEventId,null);
+ assert(s.feed.every(e=>e.watch_area_id==="area-c"));await model.selectEvent({origin:"history",event_id});selected(model.snapshot(),event_id,"area-c");
+ await model.changeScope(request("area-a",3));cleared(model.snapshot(),"empty");assert.equal(model.snapshot().scope.day,day(3));
+});
+test("PM-021 foreign area, invalid day and unknown event do not expose a detail",async t=>{
+ const {api,byDay}=setup(t);let calls=0;const {model}=selection(api,{detail:q=>{calls++;return api.detail(q);}});
+ await model.changeScope(request("area-a"));await model.selectEvent({origin:"map",event_id:byDay(2).B.event_id});
+ assert.equal(calls,0);assert.equal(model.snapshot().selectedEventId,null);
+ await model.changeScope(request("area-b"));cleared(model.snapshot(),"blocked");
+ await model.changeScope({watch_area_id:"area-a",day:"2026-02-30"});cleared(model.snapshot(),"blocked");
+ await model.changeScope({...request("area-a"),user_id:"bob"});cleared(model.snapshot(),"blocked");
+});
+test("PM-021 first baseline and authorized empty day are distinguished from unavailable",async t=>{
+ const {api,ctx}=setup(t,{baselineOnly:true}),{model}=selection(api);
+ await model.changeScope(request("area-a",1));cleared(model.snapshot(),"empty");
+ ctx.principal=null;await model.changeScope(request("area-a",1));cleared(model.snapshot(),"blocked");
+});
+test("PM-021 denied detail after rights revocation clears every previously visible projection",async t=>{
+ const {api,ctx,byDay}=setup(t),{model}=selection(api),event_id=byDay(2).A.event_id;
+ await model.changeScope(request("area-a"));await model.selectEvent({origin:"feed",event_id});selected(model.snapshot(),event_id,"area-a");
+ ctx.policy.rights[0].customer_visibility="revoked";
+ await model.selectEvent({origin:"history",event_id});cleared(model.snapshot(),"blocked");
+});
+test("PM-021 revision change and explicit invalidation clear all panes without another selection",async t=>{
+ const {api,ctx,byDay}=setup(t),{model,bump}=selection(api);
+ await model.changeScope(request("area-a"));await model.selectEvent({origin:"feed",event_id:byDay(2).A.event_id});
+ bump();cleared(model.snapshot(),"blocked");
+ ctx.principal={user_id:"bob",authenticated:true};model.invalidate();cleared(model.snapshot(),"idle");
+ await model.changeScope(request("area-b",3));await model.selectEvent({origin:"map",event_id:byDay(3).A.event_id});
+ selected(model.snapshot(),byDay(3).A.event_id,"area-b");model.invalidate();cleared(model.snapshot(),"idle");
+});
+test("PM-021 delayed scope response cannot replace newer day/area, even on repeated scope",async t=>{
+ const {api}=setup(t),hold=deferred();let calls=0;
+ const {model}=selection(api,{view:q=>{const r=api.view(q);return ++calls===1?hold.promise.then(()=>r):r;}});
+ const old=model.changeScope(request("area-a"));cleared(model.snapshot(),"loading");
+ await model.changeScope(request("area-a",3));cleared(model.snapshot(),"empty");
+ await model.changeScope(request("area-a"));assert.equal(model.snapshot().status,"ready");
+ const current=model.snapshot();hold.resolve();assert.deepEqual(await old,{status:"superseded"});assert.deepEqual(model.snapshot(),current);
+});
+test("PM-021 delayed detail cannot replace newer event or restore a cleared session",async t=>{
+ const {api,byDay}=setup(t),first=deferred(),third=deferred();let calls=0;
+ const {model}=selection(api,{detail:q=>{const r=api.detail(q);calls++;return calls===1?first.promise.then(()=>r):calls===3?third.promise.then(()=>r):r;}});
+ await model.changeScope(request("area-a"));const e=byDay(2);
+ const a=model.selectEvent({origin:"feed",event_id:e.A.event_id});
+ assert.equal(model.snapshot().selectedEventId,null);assert.equal(model.snapshot().detailStatus,"loading");
+ await model.selectEvent({origin:"map",event_id:e.C.event_id});selected(model.snapshot(),e.C.event_id,"area-a");
+ first.resolve();assert.deepEqual(await a,{status:"superseded"});selected(model.snapshot(),e.C.event_id,"area-a");
+ const c=model.selectEvent({origin:"history",event_id:e.A.event_id});model.invalidate();
+ third.resolve();assert.deepEqual(await c,{status:"superseded"});cleared(model.snapshot(),"idle");
+});
+test("PM-021 response mismatch or malformed parity never populates any pane",async t=>{
+ const {api}=setup(t);
+ for(const mutate of [r=>r.day="2026-01-03",r=>r.history.pop(),r=>r.map.features.reverse(),
+  r=>{r.feed[0].watch_area_id="area-b";r.history[0].watch_area_id="area-b";},
+  r=>{r.feed[1]=r.feed[0];r.history[1]=r.history[0];r.map.features[1]=r.map.features[0];},
+  r=>{delete r.feed[0];delete r.history[0];},r=>r.map.features[0].properties.raw_owner="secret"]){
+  const {model}=selection(api,{view:q=>{const r=api.view(q);mutate(r);return r;}});
+  await model.changeScope(request("area-a"));cleared(model.snapshot(),"blocked");
+ }
+});
+test("PM-021 mismatched detail geometry, error and revision drift fail closed",async t=>{
+ const {api,byDay}=setup(t),event_id=byDay(2).A.event_id;
+ for(const detail of [q=>{const r=api.detail(q);r.feature.geometry=point(22,64);return r;},()=>{throw Error("synthetic error");}]){
+  const {model}=selection(api,{detail});await model.changeScope(request("area-a"));
+  await model.selectEvent({origin:"map",event_id});cleared(model.snapshot(),"blocked");
+ }
+ const wait=deferred(),{model,bump}=selection(api,{view:q=>{const r=api.view(q);return wait.promise.then(()=>r);}});
+ const p=model.changeScope(request("area-a"));bump();wait.resolve();await p;cleared(model.snapshot(),"blocked");
+});
+test("PM-021 returned snapshots are isolated copies and invalid selections clear highlight",async t=>{
+ const {api,byDay}=setup(t),{model}=selection(api),event_id=byDay(2).A.event_id;
+ await model.changeScope(request("area-a"));await model.selectEvent({origin:"feed",event_id});
+ const s=model.snapshot();s.feed.length=0;s.detail.feature.geometry.coordinates=[];s.selection.feed="fake";
+ selected(model.snapshot(),event_id,"area-a");
+ assert.equal((await model.selectEvent({origin:"invalid",event_id})).status,"not_found");
+ assert.equal(model.snapshot().selectedEventId,null);assert.equal(model.snapshot().detail,null);
+});
