@@ -1248,3 +1248,67 @@ fresh main d81e8d8648b16d289dc9ff8665643f8227228f81; all three status documents 
 23 observed open PRs, nine older handover-only overlaps REVIEW, no
 observed current overlap or missing known list; completeness unknown.
 Preserve intervening PM-035 append, no auto-merge.
+
+
+## 33. PM-036-MISTRAL-OIDC-031 — Gmail batch B workspace read-only evidence (2026-12-25)
+
+#2320 verified merged; pinned main a8e0f9468b08f7b62b08ba013820bd1bed24f755. Three owner images:
+Skogssikt AI workspace Gmail Permissions explicitly Allowed for this
+workspace, Restricted appears disabled, Blocked available; Connections
+shows "No connections yet" (zero displayed); organization Gmail
+Permissions explicitly Allowed for whole organization. No separate raw
+HTTP control is visible in the supplied views; do not infer HTTP denial.
+Connector description says read and send emails. No account data, mail,
+credential or connection action shown. Prior §32 establishes project
+Gmail relevance (SIS correspondence and future email adapter), not a
+Mistral dependency. Zero displayed connections is not proof of no other
+access, shared credentials or actual dependencies. Owner dependency
+confirmation and explicit policy-change approval remain pending.
+
+Propose one conditional owner action only: if owner confirms no known
+Mistral-workspace Gmail-dependent workflow and fresh scope/selection
+still matches, set the Gmail tool policy Allowed to Blocked only in
+Skogssikt AI workspace. Preserve organization Allowed, existing separate
+ChatGPT Gmail integration, Google OAuth/account settings, GitHub/GitLab,
+Stripe and other connectors. No Connect/revoke/disconnect/HTTP toggle,
+mail read/send, credential, token, model/API invocation, dispatch or cost.
+After separate approval and owner execution, re-observe workspace Blocked,
+Connections empty and organization Allowed, and compare GitHub detailed
+Restricted baseline (3 exact Allowed, 44 Blocked); stop if drift or
+unexpected dependency. No claim of actual runtime denial. Next Outlook
+read-only only after Gmail checkpoint review; no bulk approval. OIDC/PCP
+RG01–12 HOLD, six documentary matches and ten unknown unchanged.
+
+Preflight 24 observed open PRs with direct state/head/file-list checks;
+#2321 current central handover overlap HOLD, nine older handover-only
+REVIEW, census completeness unknown. Preserve append-only candidate;
+await terminal #2321 and fresh main/preflight before opening PR. Docs-only,
+no code tests or auto-merge.
+
+
+## 34. PM-036-MISTRAL-OIDC-032 — owner conditionally approves Gmail workspace tool block (2026-12-25)
+
+Owner reply "jag godkänner" to §33 conditional proposal. Approval covers
+only Gmail tool Allowed to Blocked in Skogssikt AI workspace if owner
+knows of no Mistral-workspace Gmail dependency and fresh scope, current
+Allowed selection and empty Connections still match. No independent
+attestation of dependency absence; if uncertain or changed, stop.
+Owner performs portal operation; no Mistral admin mutation by assistant.
+Preserve organization Allowed, ChatGPT Gmail and Google account/OAuth
+settings, all other connectors and raw HTTP. No Connect, disconnect,
+revoke, email, live denial test, token, API/model, dispatch or spend.
+After action collect workspace Blocked, empty Connections, organization
+Allowed; then compare GitHub detailed Restricted baseline (three exact
+Allowed, 44 Blocked). No completion or effective denial claim before
+observation. Outlook remains next read-only checkpoint after review.
+OIDC/PCP RG01–12 HOLD, six documentary matches and ten unknown unchanged.
+Fresh main a8e0f9468b08f7b62b08ba013820bd1bed24f755, mandatory status documents and readiness fetched;
+#2321 still open active handover overlap, 24 observed open PRs, nine older
+handover-only REVIEW, completeness unknown. Preserve candidate branch;
+wait for terminal and fresh main/preflight before PR. Docs only.
+
+Publication preflight supersedes earlier HOLD: #2321 verified merged,
+fresh main 073d4d0d2d48e9ec64f337be3f2a3194092abbd2; all three status documents and readiness re-fetched.
+23 observed open PRs, nine older handover-only overlaps REVIEW, no
+observed current overlap or missing known list; completeness unknown.
+Preserve intervening append, no auto-merge.
