@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 
 const sourceHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const publishedHtml = readFileSync(new URL("../../docs/skogskoll/index.html", import.meta.url), "utf8");
@@ -30,7 +31,7 @@ test("daily change feed is primary and clearly marks disconnected data", () => {
   assert.match(publishedHtml, /id="flow"/);
   assert.match(publishedHtml, /Förändringar – dag för dag/);
   assert.match(publishedHtml, /id="flowDate"/);
-  assert.match(publishedHtml, /Inga verifierade snapshots är anslutna ännu/);
+  assert.match(publishedHtml, /Flödet är inte anslutet ännu/);
   assert.match(publishedHtml, /kompletta, jämförbara snapshots/);
 });
 
@@ -96,3 +97,93 @@ test("password recovery is supported by the published and source customer pages"
   }
   assert.match(publishedHtml, /window\.location\.origin\+window\.location\.pathname/);
 });
+
+
+// Execute only the exact inline date handling, without fetching scripts or data.
+function feedParts(html) {
+  const section = html.match(/<section class="card wide feed-card" id="flow"[\s\S]*?<\/section>/)?.[0];
+  const code = html.match(/const flowDate=byId\("flowDate"\);[\s\S]*?setFeedDay\(lastFeedDay\);/)?.[0];
+  assert.ok(section && code, "missing feed fragment");
+  return { section, code };
+}
+
+function feedHarness(html) {
+  const { code } = feedParts(html);
+  const handlers = {};
+  const elements = Object.fromEntries(["flowDate", "previousFeedDay", "nextFeedDay", "feedSelectedDay"].map(id => [id, {
+    value: "", disabled: false, textContent: "",
+    addEventListener(event, callback) { handlers[id + ":" + event] = callback; }
+  }]));
+  class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [2026, 11, 25, 12])); }
+  }
+  runInNewContext(code, { Date: FixedDate, byId(id) {
+    assert.ok(Object.hasOwn(elements, id), "unexpected element: " + id);
+    return elements[id];
+  }}, { timeout: 1000 });
+  const date = elements.flowDate;
+  return {
+    elements, date,
+    change(value) { date.value = value; handlers["flowDate:change"](); },
+    previous() { handlers["previousFeedDay:click"](); },
+    next() { handlers["nextFeedDay:click"](); },
+    check(value) {
+      assert.equal(date.value, value);
+      assert.equal(elements.feedSelectedDay.textContent, "Snapshot för vald dag: " + value);
+    }
+  };
+}
+
+test("source and Pages feed markup and executed date handler stay identical", () => {
+  assert.deepEqual(feedParts(sourceHtml), feedParts(publishedHtml));
+});
+
+for (const [label, html] of [["source", sourceHtml], ["Pages", publishedHtml]]) {
+  test(label + ": disconnected status is unknown, not zero or a verified empty day", () => {
+    const { section } = feedParts(html);
+    assert.match(section, /PROTOTYP · EJ ANSLUTEN/);
+    assert.match(section, /Flödet är inte anslutet ännu/);
+    assert.match(section, /Okänt – data saknas/);
+    assert.match(section, /Datumvalet hämtar inga data/);
+    assert.match(section, /kompletta, jämförbara snapshots med verifierad kundvisningsrätt/);
+    assert.match(section, /id="feedSelectedDay" aria-live="polite"/);
+    assert.match(section, /id="flowDate" type="date" min="0001-01-01" max="9999-12-31"/);
+    assert.doesNotMatch(section, /Dagens snapshot|Inga publicerade|Inga verifierade snapshots för vald dag/);
+    const h = feedHarness(html);
+    h.check("2026-12-25");
+    h.previous(); h.check("2026-12-24");
+    h.next(); h.check("2026-12-25");
+  });
+
+  test(label + ": empty, malformed and impossible dates restore last valid day", () => {
+    const h = feedHarness(html);
+    h.change("2024-02-29"); h.check("2024-02-29");
+    for (const value of ["", "NaN-NaN-NaN", "2023-02-29", "2026-04-31", "2026-00-05", "2026-13-01", "2026-01-00", "0000-01-01", "10000-01-01", "2026-1-01", " 2026-01-01", "2026-01-01\n"]) {
+      h.change(value); h.check("2024-02-29");
+    }
+    h.date.value = ""; h.previous(); h.check("2024-02-28");
+    h.date.value = ""; h.next(); h.check("2024-02-29");
+  });
+
+  test(label + ": stepping handles calendar boundaries and leap years", () => {
+    const h = feedHarness(html);
+    for (const [from, to] of [["2026-12-31", "2027-01-01"], ["2024-02-28", "2024-02-29"], ["2024-02-29", "2024-03-01"], ["2023-02-28", "2023-03-01"], ["1900-02-28", "1900-03-01"], ["2000-02-28", "2000-02-29"], ["2026-03-29", "2026-03-30"], ["2026-10-25", "2026-10-26"], ["0099-12-31", "0100-01-01"]]) {
+      h.change(from); h.next(); h.check(to);
+      h.previous(); h.check(from);
+    }
+  });
+
+  test(label + ": date limits remain valid and arrows recover after changing date", () => {
+    const h = feedHarness(html);
+    h.change("0001-01-01"); h.check("0001-01-01");
+    assert.equal(h.elements.previousFeedDay.disabled, true);
+    h.previous(); h.check("0001-01-01");
+    h.next(); h.check("0001-01-02");
+    assert.equal(h.elements.previousFeedDay.disabled, false);
+    h.change("9999-12-31"); h.check("9999-12-31");
+    assert.equal(h.elements.nextFeedDay.disabled, true);
+    h.next(); h.check("9999-12-31");
+    h.previous(); h.check("9999-12-30");
+    assert.equal(h.elements.nextFeedDay.disabled, false);
+  });
+}

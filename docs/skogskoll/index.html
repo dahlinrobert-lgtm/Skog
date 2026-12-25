@@ -32,16 +32,16 @@
     <h2 id="flow-title">Förändringar – dag för dag</h2>
     <p class="muted">Ett sammanhängande flöde byggt av daterade snapshots. Följ vad som tillkommer, ändras och senare kan försvinna ur källorna – med karta och historik kopplade till varje observation.</p>
   </div><span class="pill">PROTOTYP · EJ ANSLUTEN</span></div>
-  <div class="feed-controls"><div><label for="flowDate">Visa dag</label><input id="flowDate" type="date"></div>
+  <div class="feed-controls"><div><label for="flowDate">Visa dag</label><input id="flowDate" type="date" min="0001-01-01" max="9999-12-31"></div>
     <div class="feed-date-actions"><button type="button" class="secondary" id="previousFeedDay" aria-label="Föregående dag">← Föregående</button><button type="button" class="secondary" id="nextFeedDay" aria-label="Nästa dag">Nästa →</button></div>
   </div>
   <div class="snapshot-strip" aria-label="Snapshotstatus">
-    <div><span class="small muted">Dagens snapshot</span><strong id="feedSnapshotStatus">Inte ansluten</strong></div>
+    <div><span class="small muted" id="feedSelectedDay" aria-live="polite">Snapshot för vald dag</span><strong id="feedSnapshotStatus">Inte ansluten</strong></div>
     <div><span class="small muted">Jämförelse</span><strong>Ej tillgänglig</strong></div>
-    <div><span class="small muted">Verifierade händelser</span><strong>Inga publicerade</strong></div>
+    <div><span class="small muted">Verifierade händelser</span><strong>Okänt – data saknas</strong></div>
   </div>
-  <div class="feed-empty" id="feedDayState" aria-live="polite"><strong>Inga verifierade snapshots är anslutna ännu</strong>
-    <p>Dag-för-dag-flödet aktiveras när det finns kompletta, jämförbara snapshots med verifierad kundvisningsrätt. Vi visar inte syntetiska eller obekräftade händelser som verkliga upptäckter.</p>
+  <div class="feed-empty" id="feedDayState" aria-live="polite"><strong>Flödet är inte anslutet ännu</strong>
+    <p>Vi kan inte avgöra vad som har hänt den valda dagen. Verifierade förändringar visas först när kompletta, jämförbara snapshots med verifierad kundvisningsrätt är anslutna. Datumvalet hämtar inga data. Vi visar inte syntetiska eller obekräftade händelser som verkliga upptäckter.</p>
   </div>
   <p class="feed-footnote">Varje framtida händelse ska kunna följas tillbaka till källa, snapshot, körnings-ID och upptäcktsdatum. Ofullständiga körningar får aldrig skapa falska borttagningar.</p>
 </section>
@@ -288,21 +288,35 @@ byId("runMatchPreview").addEventListener("click",()=>{
  }catch(error){byId("matchPreviewStatus").textContent="Matchningstestet misslyckades: "+error.message}
 });
 const flowDate=byId("flowDate");
-function setFeedDay(date){
- const year=date.getFullYear(),month=String(date.getMonth()+1).padStart(2,"0"),day=String(date.getDate()).padStart(2,"0");
- flowDate.value=year+"-"+month+"-"+day;
- byId("feedDayState").querySelector("strong").textContent="Inga verifierade snapshots för vald dag";
+const previousFeedDay=byId("previousFeedDay"),nextFeedDay=byId("nextFeedDay");
+const feedToday=new Date();
+let lastFeedDay=String(feedToday.getFullYear()).padStart(4,"0")+"-"+String(feedToday.getMonth()+1).padStart(2,"0")+"-"+String(feedToday.getDate()).padStart(2,"0");
+function parseFeedDay(value){
+ if(value.length!==10||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+ const [year,month,day]=value.split("-").map(Number);
+ if(year<1||month<1||month>12||day<1||day>31)return null;
+ const date=new Date(0);
+ date.setUTCFullYear(year,month-1,day);
+ if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return null;
+ return date;
 }
-flowDate.addEventListener("change",()=>{
- if(flowDate.value){const [year,month,day]=flowDate.value.split("-").map(Number);setFeedDay(new Date(year,month-1,day));}
-});
-byId("previousFeedDay").addEventListener("click",()=>{
- const [year,month,day]=flowDate.value.split("-").map(Number);setFeedDay(new Date(year,month-1,day-1));
-});
-byId("nextFeedDay").addEventListener("click",()=>{
- const [year,month,day]=flowDate.value.split("-").map(Number);setFeedDay(new Date(year,month-1,day+1));
-});
-setFeedDay(new Date());
+function setFeedDay(value){
+ if(parseFeedDay(value))lastFeedDay=value;
+ flowDate.value=lastFeedDay;
+ byId("feedSelectedDay").textContent="Snapshot för vald dag: "+lastFeedDay;
+ previousFeedDay.disabled=lastFeedDay==="0001-01-01";
+ nextFeedDay.disabled=lastFeedDay==="9999-12-31";
+}
+function stepFeedDay(offset){
+ const date=parseFeedDay(flowDate.value)||parseFeedDay(lastFeedDay);
+ date.setUTCDate(date.getUTCDate()+offset);
+ const value=String(date.getUTCFullYear()).padStart(4,"0")+"-"+String(date.getUTCMonth()+1).padStart(2,"0")+"-"+String(date.getUTCDate()).padStart(2,"0");
+ setFeedDay(value);
+}
+flowDate.addEventListener("change",()=>setFeedDay(flowDate.value));
+previousFeedDay.addEventListener("click",()=>stepFeedDay(-1));
+nextFeedDay.addEventListener("click",()=>stepFeedDay(1));
+setFeedDay(lastFeedDay);
 toggleType();renderAreas();loadPrefs();
 
 async function refreshRemoteAreas(){
