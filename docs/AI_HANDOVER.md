@@ -14089,3 +14089,33 @@ Work-ID PM-035-V1-VISUAL-PROTOTYPE. #2290 verifierad merged `fac005c33017b8cd4f0
 ### PM-036-MISTRAL-OIDC-001 – inaktiv registreringsrepetition (2026-12-25)
 
 [Separat kandidat och runbook](../.github/ci/pm036-mistral-oidc/README.md): ägarbilder visar registrerad GitHub Actions issuer, separat Skogssikt AI, skogssikt-ai-bridge Member, inga synliga credentials/API keys, val av issuer men stopp före Create registration. Dokumentärt, inte faktisk API-konfigurationsattest. Ny YAML utanför workflows, permanent false, permissions {}, ingen checkout/token/provider eller aktiv adapter; fast fiktiv claim-tuple, 11/11 lokal offline PASS, alltid HOLD även positiv mock, ingen verklig JWT/signatur/identitet eller engångsspärr. Mistral subject-bindning måste separat kvalificeras för exakt workflow/ref; default environment/branch-subject är inte workflow-/eventgrind. Ändra inte Skogs globala OIDC eller review-repots Actions. Budget, JWKS, delade connectors, exakta servervillkor, proof-token privat handoff (aldrig logg/artifact/chatt), revocation och separat ägarmandat kvar. Ingen modell-/API-körning eller kostnadsauktorisation, PCP RG01–12 och manuell retur kvar. #2291 terminal, ny bas e4437434acb7a7d4b9044fba99608b5282ad43ae; tidigare kandidat bevarad, 23 observerade öppna PR, nio äldre handover-only REVIEW, ingen aktuell överlapp vid kontroll. Nästa: read-only portalinventering och verifiera faktisk workflow-bound subject/runner/trust innan separat registreringsmandat; ingen auto-merge eller dispatch.
+
+
+### CI-SNAPSHOT-REPRODUCIBILITY-001 — Node24 hosted qualification verified and retirement candidate (2026-12-25)
+
+#2289 verified merged; owner-approved manual run 51818274592 attempt 1
+at exact main 379a1e39110fafece4aed03d0b206e2237f78aa5 terminal success.
+5/5 jobs, all pinned action steps success, five log readbacks, Python
+3.12.16; 30 s run timestamp span, 38 summed job seconds not billing or
+production performance evidence. Five ZIPs independently downloaded,
+all five size/SHA-256 and exact single member checks PASS; four worker
+payloads byte-identical to recomputed deterministic fixtures; local pinned
+benchmark gate and receipt exact bytes PASS. 5 synthetic occurrences,
+0 actual production tests. Original HOLD receipt unchanged, recorded
+ZIP verification separately; all denial fields retained. Evidence metadata
+in .github/ci/snapshot-node24-qualification/hosted-evidence-51818274592.json.
+GitHub retention to 2027-01-01. No further dispatch, no private access,
+provider or production rollout authorized by this success.
+
+Retirement candidate moves executed workflow byte-for-byte to inactive
+.github/ci/snapshot-node24-synthetic-qualification-retired.yml, removes
+active path, adapts explicit test + historical receipt replay, documentation.
+Seven relevant baseline blobs matched fresh main
+fac005c33017b8cd4f0a3acf378c21d4b48e3864; 11 qualification +10 parity +23
+benchmark methods PASS, compile/YAML/bash PASS. Existing production CI,
+guard, pinned action candidate unchanged. Publication and merge pending;
+no changes to GitHub yet. Next inspect bounded production migration with
+unchanged architecture, required checks and fail-closed cohort safeguards,
+separate rollout owner decision; external metadata remains HOLD.
+
+Owner approved retirement PR publication. Initial publication preflight held on active #2292 handover overlap. #2292 verified merged; renewed preflight on main 77815be828939b60ac0c830f9d68bd5e2713cebe: seven relevant source blobs match, 44/44 tests rerun PASS. 23 directly observed open PRs, nine older handover-only overlaps reviewed, no recent overlap or missing known list. Unique append preserves prior documentation. No automatic merge, dispatch or production promotion; PR review and green checks required.

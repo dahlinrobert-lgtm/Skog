@@ -86,10 +86,11 @@ class QualificationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/"scripts").mkdir();p=root/"scripts/ci_snapshot_benchmark.py";p.write_text("raise RuntimeError('not executed')")
             with self.assertRaises(ValueError):q.load_benchmark(root)
-    def test_activation_yaml_actions_pins_no_provider_calls(self):
-        path=ROOT/".github/workflows/snapshot-node24-synthetic-qualification.yml"
+    def test_retired_yaml_actions_pins_no_provider_calls(self):
+        path=ROOT/".github/ci/snapshot-node24-synthetic-qualification-retired.yml"
+        self.assertFalse((ROOT/".github/workflows/snapshot-node24-synthetic-qualification.yml").exists())
         self.assertFalse((ROOT/".github/ci/snapshot-node24-synthetic-qualification.yml").exists())
-        self.assertEqual(q.WORKFLOW_REF,q.REPO+"/.github/workflows/"+path.name+"@refs/heads/main")
+        self.assertEqual(q.WORKFLOW_REF,q.REPO+"/.github/workflows/snapshot-node24-synthetic-qualification.yml@refs/heads/main")
         s=path.read_text();y=yaml.load(s,Loader=yaml.BaseLoader)
         self.assertEqual(set(y["on"]),{"workflow_dispatch"});self.assertEqual(y["permissions"],{"contents":"read"})
         self.assertEqual(set(y["jobs"]),{"worker","gate"})
@@ -115,10 +116,27 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(dl["with"]["pattern"],"snapshot-worker-*")
         self.assertNotIn("merge-multiple",dl["with"])
 
-    def test_activation_changes_only_reviewed_workflow_comment(self):
-        path=ROOT/".github/workflows/snapshot-node24-synthetic-qualification.yml"
+    def test_retirement_preserves_executed_workflow_bytes(self):
+        path=ROOT/".github/ci/snapshot-node24-synthetic-qualification-retired.yml"
         b=path.read_bytes()
+        self.assertEqual(hashlib.sha256(b).hexdigest(),"85847050a3a225b825570db81f1970a07d679fcafef44bccb8309d4c84c8fb2e")
         active='# MANUAL SYNTHETIC QUALIFICATION ONLY — separate owner approval for one dispatch.'.encode()
         self.assertTrue(b.startswith(active+b"\n"))
         restored=b.replace(active,'# INERT CANDIDATE. Move to .github/workflows only by separate owner approval.'.encode(),1)
         self.assertEqual(hashlib.sha256(restored).hexdigest(),"788a0bd517dff19b7f25219dcedc07ba603218bd8017b11a5c81c50e7f595008")
+
+    def test_recorded_hosted_receipt_replays_exact_synthetic_cohort(self):
+        evidence=json.loads((ROOT/".github/ci/snapshot-node24-qualification/hosted-evidence-51818274592.json").read_text())
+        context={"repository":q.REPO,"revision":"379a1e39110fafece4aed03d0b206e2237f78aa5","run_id":"51818274592","run_attempt":1}
+        self.assertEqual(evidence["run"]["id"],51818274592)
+        self.assertEqual(evidence["run"]["revision"],context["revision"])
+        self.assertEqual(evidence["run"]["conclusion"],"success")
+        self.assertEqual({j["name"] for j in evidence["jobs"]},{"worker (0)","worker (1)","worker (2)","worker (3)","gate"})
+        self.assertTrue(all(j["conclusion"]=="success" for j in evidence["jobs"]))
+        self.assertEqual(len(evidence["artifacts"]),5)
+        self.assertEqual({a["name"] for a in evidence["artifacts"]},{f"snapshot-worker-{i}" for i in range(4)}|{"snapshot-node24-qualification-HOLD-51818274592"})
+        self.assertTrue(all(re.fullmatch(r"[a-f0-9]{64}",a["zip_sha256"]) for a in evidence["artifacts"]))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for i in range(4):q.worker(self.bench,context,i,root/f"snapshot-worker-{i}")
+            self.assertEqual(q.gate(self.bench,context,root),evidence["receipt"])

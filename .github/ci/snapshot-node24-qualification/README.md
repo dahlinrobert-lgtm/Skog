@@ -78,3 +78,33 @@ parity 10/10, benchmark 23/23, compile and YAML/bash PASS. No real hosted
 run, no publication, no production action change. Separate owner approval
 required before activation PR and at most one manual dispatch after merge
 and fresh main review; no automatic triggers. Retire on terminal run.
+
+## Hosted qualification completed; retirement candidate
+
+Run [51818274592](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51818274592),
+attempt 1, exact approved main revision
+`379a1e39110fafece4aed03d0b206e2237f78aa5`, owner/triggering actor claims
+match, terminal success. All four workers and the gate completed; actual
+pinned checkout/setup-python/upload/download steps succeeded. Logs for all
+five jobs read, Python 3.12.16 observed, GitHub timestamps span 30 seconds,
+38 summed job seconds (not billable minutes or a production benchmark).
+All five artifacts independently downloaded, exact sizes, SHA-256 ZIP
+digests and single safe member names checked; four synthetic payloads and
+receipt byte-for-byte matched an independent local replay of the existing
+pinned gate, including 5 declared fixture event occurrences and 0 actual
+production tests. The original receipt keeps all denial fields false,
+including raw_zip_digest_verified: separate post-run evidence verifies the
+ZIP bytes, not a rewritten receipt. See hosted-evidence-51818274592.json.
+GitHub metadata gives retention until 2027-01-01. No provider data or
+private inputs; no claim of OS egress isolation or production parity.
+One successful run is not proof of global one-shot enforcement.
+
+Retirement candidate moves the exact executed YAML to
+.github/ci/snapshot-node24-synthetic-qualification-retired.yml, preserving
+its bytes and logical run-reference guard. Active path must be absent;
+the ordinary snapshot-store-tests.yml, parity candidate and guard remain
+unchanged. 11 qualification + 10 parity + 23 benchmark tests PASS offline.
+Fresh main fac005c33017b8cd4f0a3acf378c21d4b48e3864; seven relevant
+blobs match. Publication/merge still pending. No new dispatch or production
+promotion. After retirement, separately review the existing action-pin
+candidate and bounded production snapshot CI rollout.
