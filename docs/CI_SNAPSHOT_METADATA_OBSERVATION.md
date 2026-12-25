@@ -109,3 +109,36 @@ No raw historical artifact or receipt payload added in this PR. No new OSV query
 historical zero returned IDs are not current security clearance. No lock/install
 approval. Future live adapter/workflow and actual dispatch need separate review
 and owner authorization.
+
+## 2026-12-25 — stricter offline completion response boundary (HOLD)
+
+Work-ID CI-SNAPSHOT-REPRODUCIBILITY-001-METADATA-COMPLETION. #2251 merged.
+Owner-approved inert boundary candidate PR only. Original collector, continuation
+replay, tests, ledger and workflow unchanged; no live opener or dispatch.
+
+Checks exact index/sidecar order by ledger row, GET without payload only, fixed
+per-response and combined request/body limits, status/final-URL/content headers
+and optional declared length. Reuses merged package validator and historical
+receipt custody. Counts every delivered body byte before validation and deadline
+checks. A raised or invalid read reserves the requested size; latches first
+boundary refusal, stops, no retries. No overflow sentinel is read (an exactly
+at-limit response may conservatively fail without room for EOF). A nonconforming
+opener returning more than requested is detected and refused after return.
+Fixed sanitized stage codes; no raw exception or provider text in diagnostics.
+
+Historical counted bytes plus 524,289 reserve for potentially uncredited fifth
+sidecar read. New simulated body accounting is not network wire accounting;
+header, buffered and TLS bytes are not qualified. Deadline checked before and
+after opening/reading/closing; late bytes still counted, but blocking I/O cannot
+be interrupted by this candidate. A future adapter must separately qualify
+direct TLS, no proxy/redirect before follow, cancellation/outer deadline,
+owner/ref/revision/attempt and receipt custody. No runtime CLI, real opener
+factory, live transport qualification, fresh OSV, install or lock approval.
+
+48/48 targeted local methods (31 previous + 17 new), compile PASS. Exact
+private historical receipt plus 39 synthetic package responses separately
+replayed: 78 simulated requests, 83 combined, 24,169 delivered synthetic bytes,
+616,984 budget-accounted bytes, zero real requests. All deny flags false,
+HOLD preserved. Raw receipt excluded from repository. Next: separate live
+opener and outer process deadline qualification candidate; actual external
+observation remains independently authorized.
