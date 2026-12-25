@@ -702,3 +702,34 @@ Preflight 24 observed open PRs with direct state/head/time/file lists,
 nine older handover-only overlap, no observed current overlap or missing
 known list; completeness unknown, REVIEW. Append-only documentation,
 no code changes or new code tests; no auto-merge.
+
+
+## 19. PM-036-MISTRAL-OIDC-017 — GitHub tool policy after GitLab pilot (2026-12-25)
+
+Three new owner screenshots of Skogssikt AI GitHub Permissions after the
+GitLab tool-block observation. Restricted selected, Interactive tools
+group 19 Blocked; reconcile the 13 rows in top image and six additional
+rows in middle image (push_files overlaps): all 19 individually Blocked.
+Read-only group 28 Mixed; reconcile 14 in middle image and 18 in last
+image, deduplicating list_branches, list_commits, list_issue_fields and
+list_issue_types. All 28 individually visible: get_commit,
+get_file_contents, pull_request_read Allowed; other 25 Blocked. Same exact
+visible tool categories and allowlist as sections 6–7, total 47 items,
+3 Allowed / 44 Blocked. No GitHub policy drift observed after pilot.
+Owner screenshots, not authenticated fresh configuration, provider denial
+or actual access; underlying GitHub App grants and public-read exception
+unchanged in prior evidence, no new verification of installation.
+
+Next read-only organization GitLab Permissions check: tool Allowed and
+raw HTTP Allowed retained at organization level (not yet observed after
+pilot), then workspace GitLab reload if not already performed. If drift,
+HOLD and review exact changes; no organization or GitHub mutation.
+Tool block is distinct from workspace raw HTTP Allowed. Separate owner
+approval required for blocking raw HTTP or other 14 connectors; no live
+attempt to confirm denial. No new code/tests, private data/IDs, Mistral
+API/model, token/registration/credentials, permissions, spend or workflow
+dispatch initiated. Six documentary matches, ten unknown remain; effective
+scope/role/runtime enforcement unknown, OIDC/PCP RG01–12 HOLD.
+
+#2308 verified open with central handover overlap. Candidate branch preserved
+and appended; publication HOLD pending terminal PR and fresh main/preflight.
