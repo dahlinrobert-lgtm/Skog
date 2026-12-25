@@ -322,3 +322,41 @@ lagringsåtkomst och inga operativa ändringar. RG01–12 HOLD.
 Nästa efter merge: färsk pin/main och separat ägarbeslut om manuell
 pilot, alternativt HOLD; parallellt kvalificera separat pre-dispatch
 durable witness enligt befintliga PCP/konsultkontrakt (ingen livekontakt).
+
+
+## 9. Etapp B2 – manuell leverans granskad (2026-12-26)
+
+[PM036-MANUAL-002 §5](PM036_MISTRAL_MANUAL_PILOT_002.md#5-mottagen-manuell-leverans-och-oberoende-granskning-2026-12-26):
+Robert godkände avgränsat manuellt prov, återgav svar och skärmbild,
+bad fortsätta med sanerad rapport. UI-modellbeteckning
+Mistral 5 Flash High Preview; 4 s visad tanketid, inte total latens.
+Exakt backend-/API-version, faktisk usage/kostnad, externa verktyg och
+globalt försöksantal unknown. Ingen ChatGPT→Mistral API-kontakt.
+Oförändrade prompt-/fixturepins; full mottagen text HOLD/invalid_json.
+Explicit manuell extraktion av JSON utan innehållsändring;
+C01–C10 + E01–E02 samtliga PASS, RUBRIC_MATCH_DRAFT. Skärmbild visar
+tanketid separat, suffix syns ej i JSON; kopieringsartefakt plausibel,
+ej verifierad. 16/16 lokala reviewer-testmetoder omkörda PASS.
+Detta är ett positivt avgränsat, icke-blint rådgivande innehållsprov.
+Ingen autentiserad telemetri, kostnadsmätning, grant, promotion,
+integration, faktisk API- eller säkerhetskvalificering.
+Inga raw responsebytes eller skärmbilder i repo.
+
+### Nästa tekniska etapp C0 – kvalificera vägen till direktkontakt
+
+Prioritera en konkret **read-only arkitektur-/readinessinventering**
+före ytterligare likartade manuella övningar: verifiera vilka aktuella
+provider-API-/modell-ID, auth-/egress-/transportalternativ som verkligen
+finns (officiella aktuella källor), skilj ChatGPT-sessionens faktiska
+verktygsmöjlighet från en separat broker. Dokumentera exakt föreslagen
+host, credential-/trustdomän, scope, cost/usage, revocation och spårning;
+jämför manual fallback med en framtida separat godkänd en-anropspilot.
+Första livekontakt kräver kvalificerad kanal, verifierad målmodell och
+prissättning, data-/villkorsgodkännande, ägarbeslut, budget inklusive
+reviewer och durable pre-dispatch intent/attempt/witness med ingen retry.
+RG01–12 HOLD. Ingen sådan kontakt, providerkontoändring, credential,
+nya behörigheter, API-kostnad eller modellval här. Bevara befintlig
+ChatGPT-lagringsroll och Mistral workspace GitHub-allowlist.
+
+
+Publiceringsavstämning: #2352 mergades under publicering till a3b213ea63623ec056c2851eb971dd7f2b97e6e3; fem disjunkta daily-delta/workflow paths, samtliga hämtade status-/pilot-/rubric-blobbar oförändrade. Första kandidatgren bevarad utan PR; ny basgren och färsk preflight. Ingen ny modellkontakt.
