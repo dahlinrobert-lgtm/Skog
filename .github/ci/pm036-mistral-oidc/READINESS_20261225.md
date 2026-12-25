@@ -1869,3 +1869,68 @@ Preflight: all three status documents plus readiness fetched; 23 observed
 open PRs with direct state/head/file-list checks; nine older handover-only
 REVIEW, no observed current overlap or missing known list; completeness
 unknown. Docs-only append, no code tests or auto-merge.
+
+
+## 47. PM-036-MISTRAL-OIDC-045 — owner storage role decision and fifteen catalog blocks (2026-12-25)
+
+#2335 verified merged (0ce2aa9d3a952cadb7ad71a113c53d8a57653f94); pinned main 0ce2aa9d3a952cadb7ad71a113c53d8a57653f94.
+Owner decision: "vi kan låta chatgpt få exklusiv kontroll över google drive
+och onedrive". Interpret as exclusivity among project AI collaborators:
+ChatGPT is the designated AI for approved project storage operations, Mistral
+and other AI collaborators must not be granted direct access to either store.
+This is not exclusive account ownership, removal of owner rights, a blanket
+read/write/delete grant, new connector authorization, access to all private
+files or a change to existing backup/sync/production workflows. Existing
+operator-controlled NVR Drive backup, OneDrive original custody, approved
+scoped routines, human access and separate data-rights/secret boundaries
+remain unchanged. Future ChatGPT access requires available authorized
+connector and task-specific scope/approvals; no access verified or granted
+by this policy record. Mistral receives only separately approved sanitized
+synthetic/review material through the controlled GitHub channel, not private
+storage links, credentials, original data or a storage proxy.
+
+Four owner screenshots: GitHub workspace Connections default User Valid
+(last verified three minutes ago); Google Drive workspace Connections
+"No connections yet" (zero displayed); workspace catalog 16 Featured,
+15 Blocked (all except GitHub), including Google Drive newly Blocked;
+organization catalog 16 Allowed, GitHub one connected user, other 15 zero.
+GitLab HTTP proxy Blocked workspace/Allowed organization, all others dash.
+Prior tool allowlist owner confirmation §46 remains accepted (three of prior
+47 tools). Current top-level Restricted radio not re-shown; consistent with
+§46 Mixed/read-only evidence, prior Restricted and owner confirmation, not
+new top-selection image proof. GitHub connection UI confirmation complete;
+no token/identity/runtime verification. Drive catalog block matches owner's
+AI role decision, but detailed workspace Permissions and timing/sequence of
+screens not independently shown. No distinct OneDrive entry in 16 catalogs;
+SharePoint Blocked is observed, not proof of all Microsoft/OneDrive access
+routes being denied; owner AI role policy applies regardless. Do not reconnect,
+repeat toggles or ask for another full catalog without drift. No inference of
+actual access, runtime denial, cross-account isolation or OAuth revocation.
+Both catalogs repeat scheduled 2027-01-06 scope banner; recheck after migration.
+
+Administrative catalog review complete; GitHub allowlist and default connection
+documented. Preserve historical pre-action gaps and unresolved individual
+workspace detailed/connection/dependency observations from §§38–46, including
+Drive detailed block and current Restricted top selection; grouped owner
+attestation (state exceptions/unknowns) may close remaining UI items before
+live qualification. No repeat 47 tool rows. Do not deem effective
+workspace_connector_scope matched. No new provider permissions, storage
+reads/writes, file moves/deletes, Connect/revoke/disconnect/HTTP/API/model/
+token/credential/dispatch/spend/live-denial or portal mutation by assistant.
+
+Next technical phase can proceed offline without reopening routine connector
+checks: compare isolated identity-only repo/owner-controlled runner feasibility
+and supported confidential enrollment/handoff options against §§2–3, §9 and
+§14 unresolved gates; stage inert synthetic subject/context/expiry/attempt
+custody admission tests, with no executable workflow or provider secrets.
+Existing Skog subject, Azure federation, review repo Actions-disabled boundary,
+GitHub App selected-review-repo grant (including residual write privileges),
+manual AI return and approved current routines unchanged. Separate owner
+approval required for any actual repo/runner, credential, token, API or cost
+action; never infer permission from catalog closure. OIDC/PCP RG01–12 HOLD;
+six documentary matches and ten unknown unchanged.
+
+Preflight: all three status documents plus readiness fetched; 23 observed
+open PRs with direct state/head/file-list checks; nine older handover-only
+REVIEW, no observed current overlap or missing known list; completeness
+unknown. Docs-only append, no code tests or auto-merge.
