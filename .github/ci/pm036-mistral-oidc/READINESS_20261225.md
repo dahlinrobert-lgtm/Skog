@@ -1284,3 +1284,25 @@ Preflight 24 observed open PRs with direct state/head/file-list checks;
 REVIEW, census completeness unknown. Preserve append-only candidate;
 await terminal #2321 and fresh main/preflight before opening PR. Docs-only,
 no code tests or auto-merge.
+
+
+## 34. PM-036-MISTRAL-OIDC-032 — owner conditionally approves Gmail workspace tool block (2026-12-25)
+
+Owner reply "jag godkänner" to §33 conditional proposal. Approval covers
+only Gmail tool Allowed to Blocked in Skogssikt AI workspace if owner
+knows of no Mistral-workspace Gmail dependency and fresh scope, current
+Allowed selection and empty Connections still match. No independent
+attestation of dependency absence; if uncertain or changed, stop.
+Owner performs portal operation; no Mistral admin mutation by assistant.
+Preserve organization Allowed, ChatGPT Gmail and Google account/OAuth
+settings, all other connectors and raw HTTP. No Connect, disconnect,
+revoke, email, live denial test, token, API/model, dispatch or spend.
+After action collect workspace Blocked, empty Connections, organization
+Allowed; then compare GitHub detailed Restricted baseline (three exact
+Allowed, 44 Blocked). No completion or effective denial claim before
+observation. Outlook remains next read-only checkpoint after review.
+OIDC/PCP RG01–12 HOLD, six documentary matches and ten unknown unchanged.
+Fresh main a8e0f9468b08f7b62b08ba013820bd1bed24f755, mandatory status documents and readiness fetched;
+#2321 still open active handover overlap, 24 observed open PRs, nine older
+handover-only REVIEW, completeness unknown. Preserve candidate branch;
+wait for terminal and fresh main/preflight before PR. Docs only.
