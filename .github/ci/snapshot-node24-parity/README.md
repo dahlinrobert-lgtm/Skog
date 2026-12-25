@@ -1,0 +1,68 @@
+# CI-SNAPSHOT-REPRODUCIBILITY-001 — Node.js 24 offline parity (HOLD)
+
+Approved scope: local offline comparison only; no installation, active workflow
+change, new GitHub Actions run, provider request or PR publication.
+Initial main e32f60ee750832676144c5ad6a200ae1789b9dc3 (#2283); refreshed
+main d773f3fe97a64e59242a32a0d2830a940d65e523 (#2284).
+Compare shows unrelated PM-035 docs and assets/tests only; seven existing
+code/config/workflow/test blobs match both revisions. Baseline workflow Git
+blob 91b7e85572fd036599acdad845add5e696461191.
+
+Only 11 uses lines changed: 4 checkout, 4 setup-python, 2 upload-artifact,
+1 download-artifact. Exact candidate tags (not a latest/security guarantee):
+checkout v5.1.0 fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09;
+setup-python v6.0.0 e797f83bcb11b83ae66e0230d6156d7c80228e7c;
+upload-artifact v6.0.0 b7c566a772e6b6bfb58ed0dc250532a479d7789f;
+download-artifact v7.0.0 37930b1c2abaa49bbe596cd826c3c89aef350131.
+Exact action.yml blobs captured in manifests/. All four candidate manifests
+declare node24, old executed refs node20. Checkout v5.0.0 rejected because
+its manifest lacks existing allow-unsafe-pr-checkout control; v5.1.0 retains
+the input with default false, release explicitly backports control. No claim
+that manifests alone prove behavior or absence of vulnerability.
+Setup-python candidate adds optional pip-version with no default, unused.
+All common input default/required fields and output names matched. Existing
+download pattern and merge-multiple default false, upload overwrite and
+include-hidden-files false matched. Archive id-specific path semantics can
+differ across artifact major releases; this workflow uses wildcard pattern
+not artifact IDs. Actual hosted extraction/provenance remains unqualified.
+
+Exact raw substitution plus duplicate-key-rejecting YAML comparison restored
+all old action refs and demonstrated semantic equality. Triggers, read-only
+permissions, credential persistence false, Python 3.12, four worker matrix,
+serial fallback, final gate, artifact names/paths/retention, installation
+commands and requirements file unchanged. 14 negative mutations refused.
+Both route gates tested across combinations. Local synthetic ZIP projection
+emulates named directories and executes existing qualification CLI; complete
+four-worker synthetic cohort accepted; missing worker rejected. No action
+JavaScript actually run. 10/10 new local parity tests and 23/23 existing
+benchmark tests PASS, all shell blocks bash -n, compile PASS. Existing
+PyYAML used locally, not added to repository CI or requirements. No complete
+full suite run, no hosted runtime/performance/security or package lock claim.
+Historical hosted run 51810616887 test job 160175802596 observed runner
+2.338.2 and Node20-to-24 forced warning; not proof for future runner compatibility.
+
+## Inert review publication
+
+Owner approved the inactive review PR only. Both YAML files, public action
+manifest snapshots and offline test live outside .github/workflows and
+outside root tests/. Active snapshot-store-tests.yml is untouched.
+No change to automatic workflow definitions, triggers, required checks
+or dependencies. The explicit local test uses existing PyYAML; it is not
+added to unittest discovery nor installed in CI. From repository root:
+
+    python -m unittest discover -s .github/ci/snapshot-node24-parity -p test_snapshot_node24_parity.py -v
+    python -m unittest discover -s tests -p test_ci_snapshot_benchmark.py -v
+
+10/10 + 23/23 rerun against the exact fresh baseline in review layout.
+The local test requires active baseline still equal to archived baseline;
+any future activation PR must deliberately update the assertion.
+Manifest snapshots are the exact public action.yml at each Git SHA listed
+in manifests/*-pins.json; upstream MIT notices in licenses/ are byte-exact
+at both old and candidate refs (and rejected checkout ref). Upstream
+sources: https://github.com/actions/checkout, https://github.com/actions/setup-python,
+https://github.com/actions/upload-artifact, https://github.com/actions/download-artifact.
+No upstream JavaScript, packages, secrets, or run artifacts included.
+Actual candidate action execution and hosted transfer remain unverified.
+No latest-release or security clearance claim. Separate decision required
+for the next synthetic hosted qualification or controlled rollout.
+Actual external observation remains HOLD.
