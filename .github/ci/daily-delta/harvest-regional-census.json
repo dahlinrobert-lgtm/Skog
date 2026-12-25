@@ -1,0 +1,75 @@
+{
+  "history_ref": "501b7e115bed2cefdc765f8a4518ee6a11a6114e",
+  "planned": {
+    "paths": 459,
+    "path_bytes": 87903989,
+    "observed_utc_dates": 40,
+    "first": "2026-10-24",
+    "last": "2026-12-10"
+  },
+  "completed": {
+    "paths": 458,
+    "path_bytes": 233416278,
+    "observed_utc_dates": 40,
+    "first": "2026-10-24",
+    "last": "2026-12-10"
+  },
+  "main_missing_paths": 52,
+  "main_conflicting_paths": 0,
+  "planned_early_reader_replay": {
+    "observations": 3,
+    "features_per_observation": 164,
+    "zero_change_deltas": 2,
+    "feature_map_parity": true
+  },
+  "completed_early_reader_replay": {
+    "status": "HOLD_missing_checkpoint_readback",
+    "deltas_read": 2
+  },
+  "early_input_pins": [
+    {
+      "path": "data/snapshots/20261024T215434Z.json",
+      "size": 902708,
+      "sha": "9bad5adf445df145c35956bf2bd07bf588b35c19",
+      "readback": "verified"
+    },
+    {
+      "path": "data/snapshots/20261024T220413Z.json",
+      "size": 117556,
+      "sha": "dc6a3c4cd0491a647a03b09ca4c15318a51ab8e5",
+      "readback": "verified"
+    },
+    {
+      "path": "data/snapshots/20261024T222134Z.json",
+      "size": 117556,
+      "sha": "b4736a8cbbd1ec2b4f891e21d9ca9b68d9c1c674",
+      "readback": "verified"
+    },
+    {
+      "path": "data/snapshots/completed_20261024T220425Z.geojson.gz",
+      "size": 6217018,
+      "sha": "38f425bdb7b05c20480bbe9a3db9fa1d027f7303",
+      "readback": "unavailable_connector"
+    },
+    {
+      "path": "data/snapshots/completed_20261024T222145Z.geojson.gz",
+      "size": 476,
+      "sha": "3d81277d8a98c580288b6c6a49da684918baae0a",
+      "readback": "verified"
+    },
+    {
+      "path": "data/snapshots/completed_20261024T222906Z.geojson.gz",
+      "size": 476,
+      "sha": "5b5bf2adb6e17a35a2b37fb4072eeddf2f0ab2c1",
+      "readback": "verified"
+    }
+  ],
+  "national_git_latest_manifest": {
+    "status": "complete",
+    "snapshot_id": "20261202T180727Z",
+    "records": 133809,
+    "captured_at_utc": "2026-12-02T18:07:27.261546Z"
+  },
+  "regional_workflow": "manual_only_network_HOLD",
+  "publication_authorized": false
+}

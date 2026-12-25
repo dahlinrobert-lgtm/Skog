@@ -1,0 +1,42 @@
+[
+  {
+    "path": "data/snapshots/20261208T211453Z.json",
+    "size": 752132,
+    "sha": "c4e4ad65802e5ea432746eb262c32f570863568b"
+  },
+  {
+    "path": "data/snapshots/20261210T205745Z.json",
+    "size": 752955,
+    "sha": "8e94c5ce9945e2ebfeb86b209056f98e1f4b0631"
+  },
+  {
+    "path": "data/snapshots/20261210T212119Z.json",
+    "size": 118500,
+    "sha": "cfd4062f1f177b0a21333a3ea3e7ca6431032894"
+  },
+  {
+    "path": "data/snapshots/20261210T221422Z.json",
+    "size": 118500,
+    "sha": "bbce7c1978bcbaa8490141613cb0041e0843d1ed"
+  },
+  {
+    "path": "data/snapshots/completed_20261208T211512Z.geojson.gz",
+    "size": 4621742,
+    "sha": "ccaa74a7dec5916faf5cc9fbc40da1bb58208276"
+  },
+  {
+    "path": "data/snapshots/completed_20261210T205804Z.geojson.gz",
+    "size": 4620710,
+    "sha": "058b8416a2bb1f0e8584887e92a39b8e8c8e6dd2"
+  },
+  {
+    "path": "data/snapshots/completed_20261210T212134Z.geojson.gz",
+    "size": 477,
+    "sha": "002e11ee34ba004bca99ba811609aa2002f30794"
+  },
+  {
+    "path": "data/snapshots/completed_20261210T221441Z.geojson.gz",
+    "size": 476,
+    "sha": "3b7dbb61af6d578d32c7c4e13bf50d4b5fa0cf22"
+  }
+]
