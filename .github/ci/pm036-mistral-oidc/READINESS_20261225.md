@@ -1707,3 +1707,59 @@ Preflight: all three status documents plus readiness fetched; 23 observed
 open PRs with direct state/head/file-list checks; nine older handover-only
 REVIEW, no observed current overlap or missing known list; completeness
 unknown. Docs-only append, no code tests or auto-merge.
+
+
+## 44. PM-036-MISTRAL-OIDC-042 — catalog batch C blocks and remaining connector checkpoint (2026-12-25)
+
+#2332 verified merged (e110a26a830196b9c88f12f87222a56b0b734a72); pinned main e110a26a830196b9c88f12f87222a56b0b734a72.
+Two new owner screenshots: Skogssikt AI workspace catalog and organization
+All Connectors catalog. Both show 16 Featured entries. Workspace now shows
+nine Blocked (BigQuery, Box, GitLab, Gmail, Outlook, SharePoint, Slack,
+Stripe, Teams) and seven Allowed summaries (Atlassian, GitHub, Google
+Calendar, Google Drive, Linear, Notion, Outlook Calendar). Organization
+all 16 Allowed, GitHub one connected user and other 15 zero displayed.
+GitLab HTTP proxy Blocked workspace/Allowed organization, all others dash.
+This matches earlier workspace blocks and additionally shows BigQuery,
+Box, SharePoint Blocked against §42 Allowed catalog baseline. Slack/Teams
+organization Allowed catalog comparison now supplied. Google Drive remains
+Allowed in both catalogs, no need to change until dependency reviewed.
+GitHub summary Allowed vs historical detailed Restricted is known §26
+and final review remains deferred §41; not fresh detailed evidence. Both
+banners repeat scheduled 2027-01-06 change, not post-migration proof.
+
+New batch C block evidence is catalog-level only: no individual detailed
+Permissions or workspace Connections screenshots, pre-action dependency
+attestations or explicit per-connector approvals supplied. Record target
+state as observed, not assistant mutation, verified runtime denial or
+retroactive approval. Organization connected-user count zero does not prove
+workspace connections zero or absence of dependencies. Do not undo/repeat
+blocks merely for evidence. For Box, BigQuery, SharePoint and Slack/Teams
+collect remaining workspace detail/connection observations or explicit
+owner attestation and no-known-Mistral-dependency confirmation; compare
+org catalog already captured. No extra organization screenshots now.
+Outlook historical scope/dependency gap remains. Consolidate unresolved
+attestations at closeout; unrelated read-only review may proceed.
+
+Remaining read-only inventory can be grouped: Google Drive plus D
+(Atlassian, Linear, Notion) and E (Google Calendar, Outlook Calendar).
+Pinned status-document exact case-insensitive word/phrase line counts
+AI_HANDOVER / SOURCE_STATUS / DATA_OVERVIEW: Atlassian 2/0/0, Linear 6/4/4
+(two planning lines and technical non-product uses), Notion 2/0/0, Google
+Calendar 2/0/0, Outlook Calendar 6/0/0 (planning/scope separation). Limited
+search not a complete dependency census. Preserve actual Google Drive NVR
+manual backup and other existing integrations (§43). Explicit workspace
+Permissions/Connections inspection or scoped owner observation for each
+of six remaining connectors, plus known dependency/unknowns. Only if
+fresh scope, zero connections, no known Mistral-specific dependency and
+separate explicit approval per connector, consider workspace-only tool
+block; no action for unknown/needed/connected cases. No blanket approval;
+Google Drive separate decision because documented project relevance.
+No portal mutation by assistant, bulk/organization updates, Connect/revoke/
+disconnect/HTTP/account/file/calendar content/API/model/token/credential/
+dispatch/spend/live-denial. OIDC/PCP RG01–12 HOLD; six documentary matches
+and ten unknown unchanged.
+
+Preflight: all three status documents plus readiness fetched; 23 observed
+open PRs with direct state/head/file-list checks; nine older handover-only
+REVIEW, no observed current overlap or missing known list; completeness
+unknown. Docs-only append, no code tests or auto-merge.
