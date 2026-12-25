@@ -176,3 +176,38 @@ Raw artifact stays outside repository. No new OSV, install or lock approval.
 Next: sealed integrated worker and owner/ref/revision/attempt/receipt custody
 guards offline; live transport, wire accounting, independent live deadline and
 actual external observation separately gated.
+
+## 2026-12-25 — sealed synthetic worker and claimed context contract (HOLD)
+
+Work-ID CI-SNAPSHOT-REPRODUCIBILITY-001-METADATA-COMPLETION. #2273 merged.
+Owner-approved PR only; original collector, replay, boundary, opener, ledger
+and workflows unchanged. Fixed claimed synthetic context (repository, owner,
+actor and triggering actor, main, event, attempt 1, exact fixture revision,
+synthetic-only confirmation and historical run/revision/ZIP/receipt/ledger
+bindings); mismatch/missing/extra fields denied before spawning a child.
+Not authenticated GitHub event claims or real owner authorization.
+
+Bounded parent source pins, private staging, worker self-consistency hash
+(not independent self review), packet digest and child pre-import digest check.
+Optional exact historical archive checked by merged loader in both parent and
+child; absent archive explicitly fixture-only budget, not historical custody.
+Raw prior artifact excluded from repository. Isolated Python -I -B child, no
+shell, limited environment, separate POSIX session, bounded result file and
+schema/packet/count/deny-flag checks. Timeout kills/reaps process group;
+late/nonzero/malformed outputs not accepted. No retries. Mock HTTPS dispatch
+and socket connect tripwires are not OS-level network isolation. Synthetic
+process deadline is not a hard live deadline; spawn/reap and network blocking
+remain unqualified. The integrated supervisor duplicates a narrow prior
+fixture wait/kill sequence; consider a shared helper after review.
+
+71/71 local methods (61 previous +10 new), compile PASS. Separately staged
+the exact private historical receipt in parent and child: 39/39 synthetic
+packages, 78 simulated GET attempts, 83 combined, 24,169 synthetic delivered
+body bytes and 616,984 budget-accounted bytes. Zero real metadata requests.
+HOLD; all deny flags false, including owner_authenticated, live_tls_verified,
+wire_bytes_verified and external_observation_authorized. No live worker,
+workflow activation, dispatch, fresh OSV, install or lock approval.
+
+Next: separately approved hosted synthetic qualification with exact owner,
+event and revision binding, without provider requests or raw historical
+artifact transfer. Actual external observation separately gated.
