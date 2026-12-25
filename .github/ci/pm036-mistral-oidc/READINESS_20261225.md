@@ -555,3 +555,35 @@ Publication HOLD: 24 observed open PRs with direct state/head/time and
 filenames, #2303 active central-handover overlap, nine older handover-only
 overlaps, completeness unknown. Preserve candidate branch and recheck
 fresh main after #2303 terminal; no PR yet, no auto-merge.
+
+
+## 15. PM-036-MISTRAL-OIDC-013 — workspace connector catalog re-observation (2026-12-25)
+
+New owner screenshot of Skogssikt AI workspace Connectors matches section 5:
+16 visible Featured entries, all list-level Allowed; GitLab alone displays
+HTTP proxy Allowed, others dash. This repeats catalog metadata, not actual
+connection or tool invocation permissions, and is consistent with the earlier
+GitHub granular Restricted UI. No other connector active connection or
+shared-resource status can be inferred. No change to six documentary matches
+and ten unknown gates from section 14; workspace_connector_scope remains
+unknown. No screenshot or private identifiers retained.
+
+Banner again announces workspace scoping from 2027-01-06. Mistral's
+[workspace scoping guide](https://docs.mistral.ai/studio/connectors/required-changes/workspace-scoping)
+documents Serverless rollout and existing organization-level GitHub/Slack App
+exceptions. Do not treat scheduled change as currently enforced isolation.
+The [Admin connector guide](https://docs.mistral.ai/admin/identity-access/connectors)
+describes the organization-level App Connections and All Connectors views.
+Next read-only: select Administration > Connectors in left sidebar (not
+workspace tab); observe App Connections statuses, scope labels if available,
+and any configured organization-shared credentials without revealing private
+details. No Connect, grant, revoke, toggle or content. Continue workspace
+connection detail only where necessary. A proposed future deny-by-default
+workspace tool policy (block unused connectors, retain intended restricted
+GitHub) requires explicit owner decision and impact review; not applied.
+Organization or other workspace settings unchanged.
+
+No new code/test execution, Mistral API/model invocation, role/credential,
+permission, budget change or dispatch. OIDC/PCP RG01–12 remain HOLD.
+#2303 rechecked open, handover overlap persists; append to existing candidate
+branch, PR publication HOLD pending terminal PR and fresh main/preflight.
