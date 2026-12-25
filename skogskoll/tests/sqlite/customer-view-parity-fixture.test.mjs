@@ -297,3 +297,108 @@ test("PM-021 returned snapshots are isolated copies and invalid selections clear
  assert.equal((await model.selectEvent({origin:"invalid",event_id})).status,"not_found");
  assert.equal(model.snapshot().selectedEventId,null);assert.equal(model.snapshot().detail,null);
 });
+
+
+// Offline HTML preview evidence; simulated DOM only, not browser acceptance.
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createContext, runInContext } from "node:vm";
+import { isDeepStrictEqual } from "node:util";
+import { buildData, buildPreview, jsonSame, browserSelectionSource, PREVIEW } from "../fixtures/pm021-customer-view-preview-build.mjs";
+const previewFile=new URL("../fixtures/"+PREVIEW,import.meta.url);
+const previewHTML=()=>readFileSync(previewFile,"utf8");
+const previewScript=()=>previewHTML().match(/<script>([\s\S]*?)<\/script>/)[1];
+test("PM-021 offline preview deterministic bytes and exact CSP pins",()=>{
+ const html=previewHTML(),src=readFileSync(new URL("../fixtures/pm021-customer-view-selection-fixture.mjs",import.meta.url),"utf8");
+ assert.equal(html,buildPreview());
+ assert.equal((html.match(/<script>/g)||[]).length,1);
+ assert.equal((html.match(/<style>/g)||[]).length,1);
+ for(const tag of ["script","style"]){
+  const inner=html.match(new RegExp("<"+tag+">([\\s\\S]*?)</"+tag+">"))[1];
+  assert(html.includes(tag+"-src 'sha256-"+createHash("sha256").update(inner).digest("base64")+"'"));
+ }
+ assert(html.includes("default-src 'none'")&&html.includes("connect-src 'none'")&&html.includes("form-action 'none'"));
+ assert(!/\b(?:src|href)\s*=|https?:\/\//i.test(html));
+ assert(previewScript().includes(browserSelectionSource(src)));
+ assert(html.includes(createHash("sha256").update(src).digest("hex")));
+});
+test("PM-021 preview embeds six real synthetic fixture responses without baseline alerts",()=>{
+ const data=buildData();
+ assert.deepEqual(data.responses.map(r=>r.view.feed.length),[0,2,0,0,1,1]);
+ assert.equal(data.responses.length,6);
+ for(const r of data.responses){
+  assert.deepEqual(r.view.feed,r.view.history);
+  assert.deepEqual(r.view.map.features.map(f=>f.id),r.view.feed.map(e=>e.event_id));
+  assert.deepEqual(r.details,r.view.feed.map((event,i)=>({status:"ok",event,feature:r.view.map.features[i]})));
+ }
+ assert(!JSON.stringify(data).includes("synthetic-owner"));
+});
+test("PM-021 JSON equality adapter matches Node deep equality for JSON contract",()=>{
+ for(const a of [null,1,"1",false,[],[1,2],{a:1,b:[2]}, {b:[2],a:1},{a:1,b:[3]}, {a:null}])
+ for(const b of [null,1,"1",false,[],[1,2],{a:1,b:[2]}, {b:[2],a:1},{a:1,b:[3]}, {a:null}])
+  assert.equal(jsonSame(a,b),isDeepStrictEqual(a,b));
+});
+async function previewDom(){
+ let doc;
+ class El{
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.handlers={};this.value="";this.textContent="";}
+  append(...children){this.children.push(...children);}
+  replaceChildren(...children){this.children=children;}
+  setAttribute(k,v){this.attrs[k]=v;}
+  getAttribute(k){return this.attrs[k];}
+  addEventListener(k,f){this.handlers[k]=f;}
+  async fire(k){assert.equal(typeof this.handlers[k],"function");await this.handlers[k]();}
+  focus(){doc.activeElement=this;}
+ }
+ const nodes=Object.fromEntries(["area","day","availability","status","feed","map","history","detail"].map(k=>[k,new El(k)]));
+ doc={getElementById:k=>nodes[k],createElement:k=>new El(k),activeElement:null};
+ const ctx=createContext({document:doc});
+ // JSON-only clone in the same realm: not a browser structuredClone proof.
+ runInContext("globalThis.structuredClone=v=>JSON.parse(JSON.stringify(v));",ctx);
+ runInContext(previewScript(),ctx,{timeout:1000});
+ await runInContext("ready",ctx);
+ return {nodes,buttons:k=>nodes[k].children.filter(x=>x.tag==="button")};
+}
+const previewOrigins=["feed","map","history"];
+function previewSelected(d,id){
+ for(const k of previewOrigins){
+  const buttons=d.buttons(k);
+  assert.deepEqual(buttons.filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.dataset.eventId),id?[id]:[]);
+ }
+}
+test("PM-021 exact preview script selects the same event from each pane",async()=>{
+ const d=await previewDom();
+ for(const k of previewOrigins)assert.equal(d.buttons(k).length,2);
+ previewSelected(d,null);
+ for(const [k,i] of [["map",1],["feed",0],["history",1]]){
+  const b=d.buttons(k)[i],id=b.dataset.eventId;
+  await b.fire("click");previewSelected(d,id);
+  assert(d.nodes.detail.textContent.includes(id.slice(0,12)));
+  assert(d.nodes.detail.textContent.includes("Område A"));
+ }
+});
+test("PM-021 exact preview script clears selection across day and area scope",async()=>{
+ const d=await previewDom();
+ await d.buttons("feed")[0].fire("click");
+ d.nodes.day.value="2026-01-01";await d.nodes.day.fire("change");
+ for(const k of previewOrigins)assert.equal(d.buttons(k).length,0);
+ assert(d.nodes.status.textContent.includes("inga händelser"));assert.equal(d.nodes.detail.textContent,"Ingen händelse vald.");
+ d.nodes.day.value="2026-01-03";await d.nodes.day.fire("change");
+ d.nodes.area.value="area-b";await d.nodes.area.fire("change");
+ for(const k of previewOrigins)assert.equal(d.buttons(k).length,1);
+ previewSelected(d,null);
+ const id=d.buttons("history")[0].dataset.eventId;
+ await d.buttons("history")[0].fire("click");previewSelected(d,id);
+ assert(d.nodes.detail.textContent.includes("Område B"));
+});
+test("PM-021 exact preview script distinguishes unavailable from empty and recovers without stale selection",async()=>{
+ const d=await previewDom();
+ await d.buttons("map")[0].fire("click");
+ await d.nodes.availability.fire("click");
+ for(const k of previewOrigins)assert.equal(d.buttons(k).length,0);
+ assert(d.nodes.status.textContent.includes("Okänt"));assert.equal(d.nodes.detail.textContent,"Ingen händelse vald.");
+ await d.nodes.availability.fire("click");
+ for(const k of previewOrigins)assert.equal(d.buttons(k).length,2);
+ previewSelected(d,null);
+ assert(d.nodes.status.textContent.includes("2 händelser"));
+});
