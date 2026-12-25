@@ -1,0 +1,133 @@
+{
+  "artifacts": [
+    {
+      "expires_at": "2027-01-01T16:59:10Z",
+      "id": 17860328733,
+      "name": "snapshot-node24-qualification-HOLD-51818274592",
+      "zip_bytes": 784,
+      "zip_sha256": "12c4dab6bbb8343838515ea0cf683299b366752da533eeb56f7a98a4ac038a9b"
+    },
+    {
+      "expires_at": "2027-01-01T16:58:55Z",
+      "id": 17861372261,
+      "name": "snapshot-worker-0",
+      "zip_bytes": 528,
+      "zip_sha256": "d2986ca98ad04da9d8b36b98f205b21f00e0116b5ee91f01092fa923caff7671"
+    },
+    {
+      "expires_at": "2027-01-01T16:58:53Z",
+      "id": 17860944294,
+      "name": "snapshot-worker-1",
+      "zip_bytes": 530,
+      "zip_sha256": "2f757f48b2546a09eb6768973290b74fcfdd07ba524570aafc1aa37395215712"
+    },
+    {
+      "expires_at": "2027-01-01T16:58:55Z",
+      "id": 17861262672,
+      "name": "snapshot-worker-2",
+      "zip_bytes": 531,
+      "zip_sha256": "a75bc40793233f2c14aa75265fc7921f58140ae79325e824ed0a46a539558561"
+    },
+    {
+      "expires_at": "2027-01-01T16:58:55Z",
+      "id": 17861415810,
+      "name": "snapshot-worker-3",
+      "zip_bytes": 549,
+      "zip_sha256": "2ea40030745d85a7d3504c9fda982b7993016ec66de25c3e31c148af26897782"
+    }
+  ],
+  "independent_readback": {
+    "exact_zip_members": 5,
+    "logs_read": 5,
+    "receipt_bytes_match": true,
+    "replayed_existing_gate": true,
+    "worker_payload_bytes_match": 4,
+    "zip_digest_matches": 5
+  },
+  "jobs": [
+    {
+      "completed_at": "2026-12-25T16:59:12Z",
+      "conclusion": "success",
+      "id": 160199127895,
+      "name": "gate",
+      "seconds": 5,
+      "started_at": "2026-12-25T16:59:07Z"
+    },
+    {
+      "completed_at": "2026-12-25T16:59:02Z",
+      "conclusion": "success",
+      "id": 160199022958,
+      "name": "worker (0)",
+      "seconds": 11,
+      "started_at": "2026-12-25T16:58:51Z"
+    },
+    {
+      "completed_at": "2026-12-25T16:58:56Z",
+      "conclusion": "success",
+      "id": 160199023004,
+      "name": "worker (1)",
+      "seconds": 6,
+      "started_at": "2026-12-25T16:58:50Z"
+    },
+    {
+      "completed_at": "2026-12-25T16:58:59Z",
+      "conclusion": "success",
+      "id": 160199022662,
+      "name": "worker (2)",
+      "seconds": 7,
+      "started_at": "2026-12-25T16:58:52Z"
+    },
+    {
+      "completed_at": "2026-12-25T16:58:59Z",
+      "conclusion": "success",
+      "id": 160199022898,
+      "name": "worker (3)",
+      "seconds": 9,
+      "started_at": "2026-12-25T16:58:50Z"
+    }
+  ],
+  "receipt": {
+    "actual_tests_executed": 0,
+    "complete": true,
+    "context": {
+      "repository": "dahlinrobert-lgtm/Skog",
+      "revision": "379a1e39110fafece4aed03d0b206e2237f78aa5",
+      "run_attempt": 1,
+      "run_id": "51818274592"
+    },
+    "dependency_installation_authorized": false,
+    "external_observation_authorized": false,
+    "full_suite_parity_verified": false,
+    "global_one_shot_enforced": false,
+    "live_network_verified": false,
+    "os_egress_verified": false,
+    "owner_authenticated": false,
+    "payload_sha256": {
+      "snapshot-worker-0": "2bc325270b3eaa114e04c115f76df88c6328cb6c3ccab81f763d6e031612d3b6",
+      "snapshot-worker-1": "15a68e3205f5754e1f65e555f0f92b5fedae657c77a28de9dd468d9d5697f91b",
+      "snapshot-worker-2": "8d0484916554fc64a2b38896ebe9831e2e3b4468a96c408c565881650ed08078",
+      "snapshot-worker-3": "cb7e607d8973d6e07b4ef68906903e2395a03bc1176cedfdd4e9fbb032783a8a"
+    },
+    "performance_qualified": false,
+    "production_rollout_authorized": false,
+    "raw_zip_digest_verified": false,
+    "security_review_complete": false,
+    "status": "HOLD_NODE24_SYNTHETIC_ARTIFACT_PASS",
+    "synthetic_artifacts": 4,
+    "synthetic_test_occurrences": 5,
+    "wire_bytes_verified": false
+  },
+  "run": {
+    "attempt": 1,
+    "completed_at": "2026-12-25T16:59:13Z",
+    "conclusion": "success",
+    "elapsed_seconds": 30,
+    "event": "workflow_dispatch",
+    "id": 51818274592,
+    "revision": "379a1e39110fafece4aed03d0b206e2237f78aa5",
+    "started_at": "2026-12-25T16:58:43Z",
+    "workflow_id": 468255050
+  },
+  "schema": 1,
+  "total_job_seconds": 38
+}
