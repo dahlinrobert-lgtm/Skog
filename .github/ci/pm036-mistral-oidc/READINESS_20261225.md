@@ -1429,3 +1429,41 @@ three mandatory status documents plus readiness fetched; 23 observed
 open PRs, nine older handover-only overlap REVIEW, no observed current
 overlap or missing known list; completeness unknown. Preserve
 intervening append. Docs-only, no code tests or auto-merge.
+
+
+## 38. PM-036-MISTRAL-OIDC-036 — Outlook conditional approval and organization scope stop (2026-12-25)
+
+#2326 verified merged (b0dfd9d660142a49ce1f74579bb11632a0f95488); pinned main
+b0dfd9d660142a49ce1f74579bb11632a0f95488. Owner reply "jag godkänner" to conditional workspace-only
+Outlook proposal in §37. No separate current GitHub read-only 28
+confirmation supplied, no independent dependency attestation. One new
+screenshot explicitly organization-level Outlook Permissions (organization
+URL, whole organization text, no workspace header), Blocked selected.
+Contradicts §37 baseline organization Allowed and approved workspace-only
+scope. This is a scope deviation observation, not evidence that the
+workspace tool setting was changed. Do not infer cross-workspace impact,
+actual denial, actor, or effective runtime access. STOP all further
+connector changes. No assistant portal mutation.
+
+Owner recovery recommendation: confirm whether this organization change
+was accidental and no other intentional concurrent policy change; if so,
+restore only organization Outlook tool policy to previous Allowed at
+same organization page, then provide screenshot with explicit whole
+organization Allowed. If uncertain, do not toggle; investigate with owner.
+After restoration inspect workspace Skogssikt AI Outlook Permissions and
+Connections read-only; verify scope and baseline (Allowed, zero shown)
+or stop on drift. Complete pending GitHub 28 read-only comparison by
+explicit owner observation or screenshots (exact three Allowed:
+get_commit/get_file_contents/pull_request_read; 25 Blocked). Only after
+scope recovery and confirmation of no known Outlook dependency and fresh
+baseline may owner proceed with workspace-only approved action; separate
+renewed review before mutation due to scope deviation. No organization
+block approval; no Outlook Calendar, other integrations, account access,
+Connect/revoke/disconnect/HTTP/mail, API/model/token/credential/dispatch/
+spend or live denial test. Slack/Teams HOLD. OIDC/PCP RG01–12 HOLD; six
+documentary matches and ten unknown unchanged.
+
+Preflight: 23 observed open PRs with direct state/head/file-list checks;
+nine older handover-only overlap REVIEW, no observed current overlap or
+missing known list; completeness unknown. Three status documents and
+readiness fetched. Docs-only append, no code tests or auto-merge.
