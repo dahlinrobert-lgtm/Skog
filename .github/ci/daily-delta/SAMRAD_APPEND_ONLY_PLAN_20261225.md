@@ -123,3 +123,39 @@ new source, actual provider checks, secrets or cost. Current user bypass
 metadata does not establish effective privileges of the future Actions
 identity. Need bounded real hosted evidence of protected writer and
 independently retained expected head before production publication.
+
+## 2026-12-25 — owner-approved hosted local-transport rehearsal
+
+#2314 merged at c79bf948ba776a2a26ca2dc6be6433468dba7dbb.
+PR snapshot run 51847005212: route, four workers and test success;
+serial skipped by the selected route. Customer UI PR run 51847005117
+success. Main verification observed in progress, not claimed complete.
+Read-only protected branch remains at seed, exact ruleset shape unchanged.
+
+Owner approves at most one manual standard-hosted job, five minutes,
+synthetic Git only, no dependency install, external forestry data source,
+production archive write, private data or new resource. New workflow
+samrad-archive-hosted-rehearsal.yml is workflow_dispatch only; owner
+confirmation SAMRAD-SYNTHETIC-ONCE; main, repository and attempt=1 guard;
+read-only contents, checkout pinned and credentials not persisted, sparse
+exact paths, four existing code/test blob pins. No setup-python or pip,
+host Python and Git only. Two 90-second command limits inside five-minute
+job. Git subprocesses limited to file protocol, system/global configs
+disabled, no interactive credentials. This is not a network sandbox.
+
+New hosted_archive_rehearsal.py uses generated deterministic gzip blobs,
+a disposable bare repository with local non-fast-forward/deletion settings,
+two separate writer clones and independent reader clone (no hardlinks).
+Checks stale normal push rejected, one bounded replan, exact three-blob
+union, original gzip byte restoration, two-transition prefix, idempotent
+retry and ordinary deletion rejected by guard without pushing deletion.
+Synthetic ruleset fixture is NOT evidence about actual GitHub enforcement.
+No real ref/ruleset/credential mutation. Local PASS of rehearsal and 13/13
+existing tests, compile PASS. Workflow has no schedule, PR or push trigger.
+Attempt guard prevents retries, not multiple new dispatches: one-shot
+enforced by owner/operator and preflight run census, then retire dispatch.
+Do not start if prior run exists or pins/host/scope changed; no retry.
+The connector exposes no dispatch operation; owner must trigger exactly
+once after merge and fresh main/workflow/run census. Read back result and
+retire workflow separately. Protected remote writer identity, effective
+rule enforcement, failure custody and both collectors remain future gates.

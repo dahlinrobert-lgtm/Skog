@@ -1,0 +1,55 @@
+name: Samråd archive synthetic hosted rehearsal (one-shot)
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Owner-approved one-shot: enter SAMRAD-SYNTHETIC-ONCE"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: samrad-archive-synthetic-one-shot
+  cancel-in-progress: false
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require authorized dispatch shape
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          test "$GITHUB_REPOSITORY" = dahlinrobert-lgtm/Skog
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRMATION" = SAMRAD-SYNTHETIC-ONCE
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/samrad_archive_custody.py
+            /scripts/samrad_archive_writer.py
+            /tests/test_samrad_archive_custody.py
+            /tests/test_samrad_archive_writer.py
+            /.github/ci/daily-delta/hosted_archive_rehearsal.py
+          sparse-checkout-cone-mode: false
+      - name: Verify qualified code and execute local-only synthetic rehearsal
+        env:
+          GIT_ALLOW_PROTOCOL: file
+          GIT_CONFIG_NOSYSTEM: "1"
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: "0"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          test "$(git hash-object scripts/samrad_archive_custody.py)" = 326789cc18683754e7e77a4d0dce2f707db23d02
+          test "$(git hash-object scripts/samrad_archive_writer.py)" = dcd8093bcc6db9985e0a6bdac96d74e54ed2000c
+          test "$(git hash-object tests/test_samrad_archive_custody.py)" = c8224dd0cd751a1fdd3f573732944021a3107ca1
+          test "$(git hash-object tests/test_samrad_archive_writer.py)" = 4fbba5723a714b66904c6275e04d689362d14094
+          python3 --version
+          git --version
+          timeout 90s python3 -m unittest discover -s tests -p 'test_samrad_archive_*.py' -v
+          timeout 90s python3 .github/ci/daily-delta/hosted_archive_rehearsal.py
