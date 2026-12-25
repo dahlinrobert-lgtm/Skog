@@ -1989,3 +1989,72 @@ observed overlap, completeness unknown. Offline advisory preflight REVIEW
 (exit 2), no HOLD after timestamp normalization; unique append, no auto-merge.
 Inbox control partial (incoming directory not enumerated). No new review
 disposition or external publication of sensitive material.
+
+
+## 49. PM-036-MISTRAL-OIDC-047 — local synthetic one-shot custody and crash rehearsal (2026-12-25)
+
+#2337 verified merged; pin main a8ce25408b495d5c834acaab370854192793a972. New standalone
+enrollment_custody_rehearsal.py and test_enrollment_custody_rehearsal.py
+retain the previous inert admission model unchanged. Design choice: Python
+stdlib SQLite in an isolated disposable local test directory, not selection,
+creation or approval of actual identity infrastructure or production storage.
+Single fixed synthetic attempt and exact approved fixture (including artificial
+time windows); no real token, account, endpoint, payload or provider evidence.
+
+Explicit exclusive initialization; existing-only open, fixed single-row
+schema, integrity/state checks and an immediate transaction with conditional
+unused-to-spent UPDATE (CAS), commit before any hypothetical handoff.
+Local rollback journal, synchronous FULL, bounded 2-second lock timeout.
+No reset, automatic initialization on read or automatic retry.
+Sanitized receipt contains fixed categorical reason/state, local commit
+observed bit and permanently false authority/production-verification flags.
+All results HOLD. A spent row is never evidence of provider delivery;
+reopening spent yields spent_outcome_unknown, never a new attempt.
+Missing/corrupt/empty/uninitialized state, locked store, error or ambiguous
+commit yields custody_unknown, no authority or automatic retry.
+No external operations or real handoff exist in this module.
+
+Local tests demonstrate exactly one committed result among eight simultaneous
+thread-owned SQLite connections to the same file, refusal of spent replay and
+reinitialization, fixed intent and expiry, closed failure behavior, injected
+commit exceptions and actual child Python hard exit before and after commit
+(with bounded timeout; not an OS/power-loss test). Before-commit exit leaves
+unused state on reopen; after-commit exit leaves spent with unknown outcome.
+A before-commit error or lock does not store a durable unknown marker: a
+later observation can be unused, and this standalone fixture cannot enforce
+the separate owner review/no-live-retry rule across a later invocation.
+A copied pre-commit database can independently consume the same attempt;
+local CAS does not provide external identity, authenticated evidence,
+anti-rollback, copy/backup/restore protection or cross-host exclusivity.
+Mutable caller clock/fixture, path, process trust and SQLite schema are not
+trusted production controls; no hostile writer or power-loss durability claim.
+No storage selection or production qualification from this exercise.
+
+Executed locally Python 3.12.16 / SQLite 3.55.0 in temporary repo-shaped tree
+with fetched pinned files: 16 new tests (including lock, hard child exit and
+copy/rollback gap) + 47 prior tests = 63/63 PASS, two runs with 15 then 16 new
+tests; no hosted CI asserted. The child processes run only the synthetic local
+test; no provider/network or credentials. Temp SQLite files managed by tests,
+no repo data/real storage access and no workflow changes.
+
+Next offline: independently pin intended attempt and custody namespace to a
+single authoritative non-replayable ledger, design rollback/copy/restore
+detection, persistent unknown/outcome policy and restart reconciliation with
+a separately trusted monotonic witness; test synthetic wrong-store, stale
+snapshot, copied ledger, ambiguous commit and receipt validation. No real
+ledger choice/setup, new service, runner, repo, provider call, credential,
+secret, cost or live enrollment without separate decision. Confidential
+enrollment/handoff and actual subject/provider-binding remain unresolved.
+Existing §47 connector/storage controls and manual return untouched, no
+routine UI rechecks; migration recheck separate. RG01–12 HOLD, six
+documentary matches and ten unknown unchanged.
+
+Publication preflight: all three mandatory status documents, readiness,
+rules/backlog/roadmap/decisions and inbox guide fetched. No open AI-REVIEW
+issues returned by title search; five review-repo PRs visible; incoming
+directory not enumerated, inbox partial. 23 observed open PRs with direct
+state/head/file lists, nine older handover-only overlap, no observed current
+overlap, census completeness unknown; advisory script REVIEW exit 2, no HOLD.
+Unique append, no auto-merge.
+
+Reconciliation: #2338 merged during preparation. Compare against new main 832954ae69d28c2c2ff16567496217a3c83e6edf shows five disjoint daily-delta paths only; all mandatory status, rule, readiness and prior OIDC blobs unchanged. Re-fetched and 63/63 tests repeated, refreshed advisory preflight REVIEW, no HOLD. Original candidate branch retained without PR; replacement based on new main.
