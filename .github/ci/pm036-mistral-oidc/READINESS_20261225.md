@@ -1934,3 +1934,58 @@ Preflight: all three status documents plus readiness fetched; 23 observed
 open PRs with direct state/head/file-list checks; nine older handover-only
 REVIEW, no observed current overlap or missing known list; completeness
 unknown. Docs-only append, no code tests or auto-merge.
+
+
+## 48. PM-036-MISTRAL-OIDC-046 — offline enrollment admission rehearsal (2026-12-25)
+
+#2336 verified merged; pinned main e137483d27f694353a6d5c99d40a936c6c610656.
+Administrative catalog and storage-role disposition §47 unchanged. No repeated
+connector checks without drift. No new provider observations.
+
+| Candidate | Feasibility / blocker |
+| --- | --- |
+| Minimal separate identity-only GitHub repo | Preferred design candidate; no project data, existing secrets or Mistral App access. Need separate owner creation/visibility/plan/cost decision; actual immutable owner/repo/workflow/event/context binding, protected boundary and provider-supported exact subject remain unverified. Hosted confidential enrollment handoff unresolved. |
+| Isolated owner-controlled runner | Possible alternative assessment only if independently trusted host, protected execution, documented vendor-supported confidential proof handling and bounded one-time operation are established. No install or enrollment approved; neither runner ownership nor local display proves confidentiality. |
+| Existing Skog or review repo | No repo-wide subject changes, preserve Azure federation, review repo Actions disabled; no new runtime path. Existing manual review return remains available. |
+
+Based on existing documentary §§2–3, 9 and 14; no fresh vendor lookup,
+provider call or compatibility claim. No JWT in logs/artifacts/outputs/chat,
+email, shared clipboard or unapproved relay. If confidential route cannot be
+qualified, retain manual route.
+
+Two new standalone Python files implement a deliberately inert model with
+closed fixture fields: synthetic owner/repo, exact subject/enrollment audience,
+distinct caller/reusable workflow and revisions, ref/event/environment, host,
+route, one attempt ID. Exact conditions and integer artificial time windows;
+approval <=120 and proof <=60 fixture seconds, not real provider TTLs. Stop,
+unknown/spent custody, missing/extra/wrong fields, alternate bindings, stale
+and future evidence fail closed. Positive fixture changes only the returned
+synthetic state to spent; every result remains HOLD, authority flags false.
+No actual JWT parsing, verification, storage, network, provider authentication,
+handoff, dispatch or workflow. The clock, flags and custody are caller-supplied
+and untrusted. Replaying a copied unused state can simulate consumption twice;
+test explicitly demonstrates that this is NOT durable or atomic replay
+protection. No qualification credit. Next offline task: design independent
+durable one-shot custody with compare-and-set, crash/unknown disposition and
+sanitized receipt; validate separately with synthetic concurrent/restart
+cases before any live-approval request. Do not select or create actual storage
+or identity infrastructure in this task.
+
+Executed locally Python 3.12.16 on fetched pinned files in temporary
+repository-shaped directory: test_candidate.py 11/11,
+test_readiness_inventory.py 11/11, test_account_view_rehearsal.py 11/11,
+test_enrollment_admission_rehearsal.py 14/14 = 47/47 PASS. New tests
+guard socket/process creation; no hosted CI result asserted. No active
+workflow change. Initial flat temporary-path regression invocation failed
+because old test expects repo layout; corrected directory layout and all
+four suites passed. OIDC/PCP RG01–12 HOLD; six documentary matches and
+ten unknown unchanged. Existing UI attestation gaps and Jan 6 migration
+check remain; no credential, provider, account, storage or budget change.
+
+Preflight: main and three mandatory status documents plus readiness,
+applicable project rules and inbox guide fetched. 23 observed open PRs with
+direct metadata and file lists; nine older handover-only REVIEW, no active
+observed overlap, completeness unknown. Offline advisory preflight REVIEW
+(exit 2), no HOLD after timestamp normalization; unique append, no auto-merge.
+Inbox control partial (incoming directory not enumerated). No new review
+disposition or external publication of sensitive material.
