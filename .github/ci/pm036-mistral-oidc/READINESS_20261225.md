@@ -2121,3 +2121,65 @@ nine older handover-only overlap, no current observed overlap, completeness
 unknown. Advisory REVIEW exit 2, no HOLD. AI-REVIEW title search zero,
 five visible review repo PRs, incoming directory not enumerated; inbox
 partial. Append-only documentation, no auto-merge.
+
+
+## 51. PM-036-MISTRAL-OIDC-049 — offline task preselection and authority fit (2026-12-25)
+
+#2341 verified merged (7df3576709ec5df5c29a9701617e3aebb5dfe11a); pinned main b7947bed060c7876691f3f317b4553c492a08722
+after independent #2342 daily-delta merge (five disjoint files, all mandatory
+status/guide/routing/authority-related blobs unchanged on re-fetch).
+Owner reports good plan and asks to continue; no new external mandate.
+New delegation_selection_rehearsal.py + test in same offline directory:
+closed synthetic metadata, fixed mock IDs, source/current pin equality,
+bounded artificial freshness, dependency/overlap/scope/stop/data/risk gates,
+candidate fit and availability, independent reviewer, cost/usage known,
+benefit and owner/lead state. Five advisory dispositions: KEEP_CHATGPT,
+PROPOSE_MISTRAL, AWAIT_OWNER, MANUAL_RESERVE_REVIEW, HOLD. No actual model
+selection, no live Task/Grant/BudgetFixture or consultant authorization,
+no actual backlog mutation, rank, queue, dispatch, token, API or spend.
+Preselection precedes existing project_manager_ai_routing.py BudgetFixture,
+responsibility and consultant policy; leave unchanged. Scope PM-033–038
+synthetic only. Batch input order, 1–32, malformed member holds whole
+batch, duplicate mock work-ID or input pin holds those candidates.
+All results owner_review_required (for potential delegation), all other
+authority flags false, even fixture-approved. Caller category claims,
+clock and hashes not authenticated; no persistent dedup, model performance
+or real availability/cost/approval evidence.
+
+Executed locally Python 3.12.16: 18 new tests + 76 previous = 94/94 PASS
+in temporary repository-shaped tree; full suites rerun after adjustment
+to whole-batch invalid-member hold and candidate availability/fit.
+Network/process calls guarded in selector tests; earlier hard-exit
+custody tests run only isolated local child processes. No hosted CI asserted.
+[Delegation plan](../../../docs/PM036_MISTRAL_DELEGATION_PLAN.md#5-etapp-a--syntetiskt-uppgiftsurval-2026-12-25)
+updated. Next selection track: inert version-pinned draft envelope with
+stable work/message-ID and exact input/revision/mandate/budget/deadline
+binding, duplicate/stale/unknown denial, no dispatch; reuse existing PCP
+message and consultant contracts. Later separate owner manual synthetic
+pilot before any automated call.
+
+Security track fit: existing PROJECT_MANAGER_AI_WITNESS_AUTHORITY.md
+describes pre-reservation, exact retained AuthorityHead/pending, monotonic
+generation and explicit seal; all local files plus retained head can be
+rolled back together. The OIDC one-shot witness §50 must not repurpose that
+readiness register or invent competing production custody. Reuse
+reserve-before-stage, exact retained predecessor/intent, no automatic
+adoption and explicit unresolved-stop pattern in future synthetic design;
+actual trust-root pin, domain/challenge, monotonic freshness/lineage,
+key-revocation and independently retained authoritative receipt still
+require separate proof. No independent authority/security advance claimed
+from task selection, no new ledger/service or real credential. OIDC/PCP
+RG01–12 HOLD; six documentary matches and ten unknown unchanged,
+confidential enrollment/handoff/provider binding and UI/migration gaps
+remain. ChatGPT exclusive AI storage policy unchanged; no routine connector
+rechecks without drift. No real task assigned, external call, new
+permissions, API, account, storage, workflow or cost.
+
+Preflight: mandatory main docs plus rules/backlog/roadmap/decisions,
+delegation/continuity/consultant/responsibility/routing and witness
+authority guide retrieved. #2342 verified terminal and disjoint, refreshed
+main. 23 observed open PRs with direct state/head/file-list checks,
+nine older handover-only overlap, no observed recent overlap; census
+completeness unknown, advisory REVIEW exit 2, no HOLD. AI-REVIEW title
+search zero, five visible review-repo PRs, incoming directory not enumerated,
+partial inbox. Unique append, no auto-merge.
