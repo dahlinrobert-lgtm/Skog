@@ -933,3 +933,64 @@ Preflight 23 observed open PRs with direct state/head/file-list checks,
 nine older handover-only overlap REVIEW, no observed current overlap or
 missing known list; completeness unknown. New docs-only append on fresh
 main, no code or new tests, no auto-merge.
+
+
+## 26. PM-036-MISTRAL-OIDC-024 — GitHub comparison complete and remaining connector plan (2026-12-25)
+
+#2311 verified merged at `4bb1650d2b67f74ce1b1734414d6db6d4b7c834e`. Five new owner UI screenshots:
+organization GitHub Permissions Allowed, explicit whole-organization scope;
+workspace Skogssikt AI catalog lists 16 Featured entries, GitLab
+Permissions/HTTP proxy both Blocked, all other entries Permissions Allowed,
+HTTP proxy dash for all except GitLab. Catalog GitHub summary says Allowed
+while its detailed workspace Permissions screen explicitly selects
+Restricted. Record both; do not infer effective policy from the summary,
+or attempt to change organization or workspace GitHub to reconcile UI
+labels. Detailed GitHub screenshots match §7 and §19: Interactive group
+19 Blocked; 13 full rows in first detail and 7 in next with push_files
+overlap => 19 unique Blocked. Read-only group 28 Mixed; 14 rows in middle,
+18 in bottom with list_branches, list_commits, list_issue_fields and
+list_issue_types overlap => 28 unique; only get_commit, get_file_contents,
+pull_request_read Allowed, 25 Blocked. Total 47, 3 Allowed/44 Blocked.
+This completes the intended GitLab pilot documentary comparison at UI
+level; no runtime denial, independent scope enforcement, App-installation
+permission change, credentials or audit log verified. The prior broad
+GitHub App grant and public-read exception remain relevant. No new
+permission change reported or initiated by assistant.
+
+Remaining 14 workspace catalog entries all display Allowed and HTTP proxy
+dash; dash does not prove a separate HTTP path is absent or blocked.
+Prior §16 shows zero connected users for each at organization level, not
+proof of no shared/other credentials or dependencies. Fresh workspace
+connection status and dependency check needed per connector, no opening
+data or accounts. Proposed deny-by-default batches, for owner decision
+(not authorized or applied):
+- A (1) payments: Stripe.
+- B (4) messages: Gmail, Outlook, Slack, Teams.
+- C (4) documents/data: Box, Google Drive, SharePoint, BigQuery.
+- D (3) work management: Atlassian, Linear, Notion.
+- E (2) calendars: Google Calendar, Outlook Calendar.
+
+Priority grouping is a proposal based on potential data/action sensitivity,
+not a measured risk ranking or documented lack of business need. Retain
+GitHub and GitLab as currently observed. First obtain owner decision for
+the plan and first batch only; if approved, inspect each connector's
+workspace Connections and Permissions without reading user data; confirm
+no dependency or unexpected connection and explicit workspace scope and
+baseline; change only the tool policy to Blocked if separately approved.
+If a separate raw HTTP option is present, do not toggle it without
+explicit scope-specific approval; dash is not proof of denial. Check
+post-change UI/revisit, and organization policy unchanged; stop on drift,
+ambiguous scope, dependency, unknown connection, redirect or permission
+mismatch; no bulk actions, account disconnects, live tool/API/model,
+token, registration, credential, dispatch or extra spend. Owner review of
+each batch before the next. First suggested checkpoint Stripe; current
+project payment design remains deferred, not evidence that Stripe has no
+actual Mistral dependency. Banner again announces 2027-01-06 workspace
+connection scoping; recheck after change rather than assuming migration.
+OIDC/PCP RG01–12 HOLD; six documentary matches and ten unknown unchanged,
+including effective scope and budget enforcement. No live access test.
+
+Preflight 24 observed open PRs with direct state/head/file-list checks;
+#2312 current central handover overlap HOLD, nine older handover-only
+overlap REVIEW, census completeness unknown. Preserve append-only candidate;
+no PR publication until terminal #2312 and fresh main/preflight.
