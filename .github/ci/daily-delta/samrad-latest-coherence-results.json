@@ -1,0 +1,48 @@
+{
+  "archive_paths": {
+    "conflicts": 0,
+    "daily_review": 31,
+    "main": 44,
+    "monthly_review": 30,
+    "protected": 45
+  },
+  "automation": {
+    "checked_at": "2026-12-23T14:05:29.229653Z",
+    "expected_latest_blob": "f3f1b5b096e0819e23288e52c571fc3015acb3e2",
+    "latest_byte_identity_matches": true,
+    "manifest_blob": "8f626962713061e24ab882ebdf98db52c06d2526",
+    "manifest_payload_validated": true,
+    "publication_authorized": false,
+    "records_in_scope": 21,
+    "rendered_latest_blob": "f3f1b5b096e0819e23288e52c571fc3015acb3e2",
+    "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+    "snapshot_blob": "aa7e92d850e868b51147b7a59671c6bceefed4d4",
+    "source_total_reconciled": false,
+    "status": "PASS"
+  },
+  "main": {
+    "checked_at": "2026-11-27T16:50:48.761443Z",
+    "expected_latest_blob": "1095859ed39d534fa88c494bb477086bbed687b2",
+    "latest_byte_identity_matches": false,
+    "manifest_blob": "99d80a5fbb149bfc229baa450171499248bcf210",
+    "manifest_payload_validated": true,
+    "publication_authorized": false,
+    "records_in_scope": 21,
+    "rendered_latest_blob": "21eaa0fad44b1bd099150fb693fd480e1ae51e98",
+    "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+    "snapshot_blob": "bb9560a4d4195e905cca0275a408b73921d8271b",
+    "source_total_reconciled": false,
+    "status": "HOLD"
+  },
+  "main_actual_latest_observation": {
+    "checked_at": "2026-12-02T04:30:14.475065Z",
+    "rendered_latest_blob_matches": true,
+    "snapshot_blob": "990f73e4842f88c9260b8cf91e69152a8c287ebf"
+  },
+  "refs": {
+    "daily_review": "c99d16d8805956e1b975a534235f111be5f8b2f5",
+    "main": "a446972bf12567671882c227ee65fd001bfd23eb",
+    "monthly_review": "cd978abae868fac7da1eddbdeeb306c5428302d8",
+    "protected_seed": "c317e0c953b3cc877ea6b668e19b912c1d47a4bb"
+  }
+}
