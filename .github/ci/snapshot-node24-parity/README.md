@@ -125,3 +125,34 @@ merge a verified regression occurs, propose separate revert PR restoring
 exact baseline workflow and corresponding local parity assertion; no force
 reset, check relaxation or automatic replay. Further release decisions and
 external metadata observation remain HOLD.
+
+
+## Production migration closeout after #2296 (2026-12-25)
+
+[PR #2296](https://github.com/dahlinrobert-lgtm/Skog/pull/2296) verified merged at `c74b47469ed972bfba1adf8e6584f16d97bf19ca`. The PR CI tested merge revision `f91fc266ccc25aaff5e7e2f108b98fcbc3af2000`; both Git commit trees equal `43d8f5967ef289713ea02553d63b00e7a9f7c9d8` with identical parents. The active workflow remains exact candidate blob `0f19ccacf1db627df7ad634a69946dce7ab3dbe2`. No additional workflow/configuration/code changes proposed.
+
+| Ordinary run | Trigger | Route / workers / gate | Discovered | Unique IDs | Run | Fixture skips | Complete |
+|---|---|---|---:|---:|---:|---:|---|
+| [51829146955](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51829146955) | PR | 1 + 4 + 1 success | 5798 | 5702 | 5795 | 3 | true |
+| [51829715348](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/51829715348) | push | 1 + 4 + 1 success | 5798 | 5702 | 5795 | 3 | true |
+
+Both serial jobs skipped by the selected parallel route; both customer UI runs (51829146923 and 51829715341) completed successfully. Both gate log receipts independently read; revision matches the corresponding tested tree/commit, profile SHA-256 `6abedd682fe170cc85cd95a82af68ff0e4a8d846b6034599d4a86db1325119a8`, 4 shards, serial_parity_asserted=false. Python 3.12.16 observed in both gate logs. 5/5 live-listed artifacts per run (4 worker + qualification), digest metadata present; PR qualification ID 17865961079, main ID 17866215944. Artifact ZIP contents not independently downloaded/replayed for this closeout; actual gate log results, not just artifact name inference. Counts are test occurrences, not line/branch coverage or distinct IDs. Exact per-test membership equivalence across historical revisions is not separately asserted.
+
+### Timing comparison
+
+Run timestamp span = updated_at minus created_at for completed run; summed job seconds = successful job completed_at minus started_at, excludes skipped serial; includes ordinary setup/transport; not billing. Read back the three prior gate logs: first two historical runs have same profile, 5798/5702/5795/3 counts, Python 3.12.16 in gate; third has 5780/5684/5777/3, so separate from like-count comparison.
+
+| Run | Discovered / executed | Run span (s) | Executed job seconds |
+|---|---:|---:|---:|
+| 51813464100 old PR | 5798 / 5795 | 194 | 555 |
+| 51811845809 old PR | 5798 / 5795 | 191 | 534 |
+| 51810137978 old PR (different denominator) | 5780 / 5777 | 229 | 574 |
+| Comparable prior median (first two) | 5798 / 5795 | 192.5 | 544.5 |
+| 51829146955 Node24 PR | 5798 / 5795 | 184 | 556 |
+| 51829715348 Node24 main | 5798 / 5795 | 210 | 597 |
+
+PR span -4.4%, job seconds +2.1%; main span +9.1%, job seconds +9.6% vs comparable median. Different revisions/events, possibly different runners/queues/resolved packages; no controlled A/B or package fingerprint equality verified. Neither sustained speed gain nor persistent regression established. Keep qualified pins with unchanged gates; no cost-savings claim. Observe routine CI on future relevant PRs as normal maintenance, no special dispatch/rerun or new synthetic layers required. If a repeatable regression or failure appears, investigate and propose exact archived baseline workflow plus matching parity assertion as a separate reviewable revert, not relaxed gates. Node24 migration technically qualified; closeout pending documentation merge/owner acceptance. Broader external metadata observation remains HOLD, no new authority or scope.
+
+Publication preflight after #2297: fresh main `f298adb56e0a4d4c679ec94be4c40e3f1dbc7e65`; compare to #2296 merge shows only PM-036 README and central handover changes; this runbook unchanged. Direct REST open list 23, complete known changed filenames, nine older handover-only overlaps REVIEW, no active observed overlap. Append-only documentation, no new tests or execution (code unchanged); no automatic merge.
+
+Renewed publication preflight after #2298, #2299 and #2300 merged: fresh main `aa4a108ef72f0af1228c20d84198ee77fef098c2`; Node24 runbook unchanged, new handover append preserved. Direct REST open list 23, complete known changed filenames; nine older handover-only overlaps REVIEW, no active observed overlap; no HOLD. Exact prior closeout evidence retained, docs-only append, no additional tests or dispatch. Owner review/merge only.
