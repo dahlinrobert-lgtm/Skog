@@ -767,3 +767,39 @@ fresh main `1589fc42cc493d5559c8e899f2f1d09918d9abee`, 23 observed open PRs
 with direct state/head/file-list checks; nine older handover-only overlap
 REVIEW, no observed current overlap or missing known list; completeness
 unknown. Append-only on fresh main, no new code tests or auto-merge.
+
+
+## 21. PM-036-MISTRAL-OIDC-019 — owner approval for single workspace GitLab raw HTTP block (2026-12-25)
+
+#2309 verified merged; pinned main `fe6f5e7aa3885fb0f875a495b77c72f1b564427c`. Owner
+explicitly approved the immediately preceding proposal to change only
+GitLab raw HTTP from Allowed to Blocked in workspace Skogssikt AI.
+No organization-level change, no other connector change, no GitHub policy
+change, no connection or credential creation, no OIDC registration,
+workflow dispatch, live request or extra expenditure authorized by this
+decision. Prior section 20 is the last observed baseline, not a fresh
+authenticated portal read. Review of the three mandatory status documents
+found no documented operational GitLab dependency outside these PM-036
+observations; this is not exhaustive dependency or usage verification.
+
+Owner UI procedure: from Workspaces > Skogssikt AI > Connectors > GitLab >
+Permissions, verify explicit "for this workspace" text, tool Blocked and
+raw HTTP Allowed, and no known dependent workload. Stop if scope/state
+differs. Set only raw HTTP to Blocked (the lower permission group), leave
+the upper tool setting Blocked, then revisit/reload that page. Record both
+workspace controls Blocked and organization GitLab controls both Allowed
+via read-only observation; recheck GitHub workspace Restricted with exact
+three allowed read tools (get_commit, get_file_contents, pull_request_read)
+and all 19 interactive blocked, without changing any of those controls.
+Stop on unexpected mutation or policy drift; any reversal or further
+connector change requires owner review. No raw HTTP call or live access
+denial test is part of this approval.
+
+Status: APPROVED / EXECUTION AND UI READBACK PENDING. No Mistral admin
+connector tool available in this session; owner retains portal control.
+No new provider action performed. Six documentary matches, ten unknown,
+OIDC/PCP RG01–12 HOLD; no claim about effective runtime enforcement.
+Other 14 non-GitHub connectors remain separate owner decisions. Preflight:
+23 observed open PRs with direct state/head/file-list checks, nine older
+handover-only overlap REVIEW, no observed current overlap or missing known
+list; completeness unknown. Docs-only append, no new code tests or auto-merge.
