@@ -167,3 +167,126 @@ directory not enumerated, incomplete inbox check. Preflight REVIEW against
 fresh main, 23 observed open PRs, 9 older handover-only overlaps and no
 active overlap or missing known list; completeness unknown. Unique append,
 no auto-merge or dispatch.
+
+
+## 6. PM-036-MISTRAL-OIDC-004 — connection and restricted tools (2026-12-25)
+
+#2295 verified merged at `590ab62f1c210e777b931e689ffb19184eca8dde`.
+Three additional owner screenshots, observation time not independently attested.
+
+- Connections: one visible default User connection marked Valid, UI reports
+  last verified five minutes earlier; no absolute verification time, account
+  identity, GitHub installation target or service-account grant established.
+  User OAuth connection is not the GitHub Actions workload identity credential.
+- Permissions: Restricted is visibly selected. Interactive tools group
+  (19 indicated) displays Blocked. Thirteen visible individual rows show
+  Blocked: add_comment_to_pending_review, add_issue_comment,
+  add_reply_to_pull_request_comment, create_branch, create_or_update_file,
+  create_pull_request, create_repository, delete_file, fork_repository,
+  issue_write, merge_pull_request, pull_request_review_write, push_files.
+  The remaining six rows and Read-only tool section are not visible; do not
+  independently claim 19/19 or all required reads verified. This is a more
+  granular UI observation than earlier list-level Allowed in §5, not a proven
+  chronology, persisted policy readback or effective runtime denial. No
+  permission-changing operation was performed by this development task.
+- Overview repeats Organization/OAuth2/Featured, Interactive and Read-only;
+  catalog lists are not permission readback. No Limits screen supplied.
+
+Disposition: documented least-privilege intent is improved; keep
+workspace_connector_scope unknown until actual installed scope and effective
+tool boundary are independently reviewed. Do not select Allowed, connect
+another account, reauthorize or enable write tools. Preserve the separate
+review-repo isolation and manual return; historical approved write exercises
+do not authorize new writes. No permission/credential/provider/model changes.
+No actual destructive or write denial test attempted.
+
+Next: owner scrolls Permissions down to capture remaining Interactive rows
+and Read-only group (only tool names/state, no identities/credentials);
+then workspace Limits (active amount/currency/window/API scope). No toggle
+or save. Afterwards Subscription/JWKS and separately actual GitHub App
+installation scope. OIDC registration and confidential proof handoff remain
+HOLD; no API/cost/runner/repository activation authorized.
+
+Docs-only append; no code or workflow changes and no new tests run.
+Two mandatory data status docs and central handover retrieved; inbox search
+zero open intake issues, five visible review-repo PRs, directory not
+enumerated. Preflight REVIEW, 23 observed open PRs, nine older handover-only
+overlaps, no current observed overlap or missing known list; completeness
+unknown. Unique append, no auto-merge or dispatch.
+
+
+## 7. PM-036-MISTRAL-OIDC-005 — full visible tool census and workspace limit (2026-12-25)
+
+Three additional owner screenshots supplement §6. No absolute capture time
+or independent attestation; no images, private IDs or credentials stored.
+
+- The six previously missing Interactive rows (request_copilot_review,
+  sub_issue_write, update_issue_comment, update_issue_status,
+  update_pull_request, update_pull_request_branch) show Blocked. Together
+  with the 13 rows in §6, 19/19 distinct catalogued Interactive tools are
+  individually observed Blocked across the owner captures, not runtime denial.
+- The Read-only group indicates 28 and Mixed. Across two overlapping views,
+  28 distinct individually displayed rows are reconciled (deduplicate
+  list_branches and list_commits). Exactly three Allowed: get_commit,
+  get_file_contents, pull_request_read. The 25 Blocked rows are get_label,
+  get_latest_release, get_me, get_release_by_tag, get_tag, get_team_members,
+  get_teams, issue_read, list_branches, list_commits, list_issue_fields,
+  list_issue_types, list_issues, list_pull_requests, list_releases,
+  list_repository_collaborators, list_tags, run_secret_scanning, search_code,
+  search_commits, search_issues, search_pull_requests, search_repositories,
+  search_users, ui_get. Total 47 distinct tool rows across all captures,
+  3 Allowed/44 Blocked. No observation that these are all possible routes
+  outside this connector. Do not enable more tools or test blocked writes.
+- Workspace Limits row shows EUR 1 per month, product API, Used EUR 0 of
+  EUR 1, resets 2027-01-01 00:00 UTC. This is documentary evidence of a
+  configured workspace API monthly cap (workspace_api_monthly_cap match
+  from owner_ui), not verified provider enforcement, subscription/overage
+  state, unrounded usage or invoice/total cost assurance. Do not exhaust
+  the cap to test it; no spend or API call authorized.
+
+Keep effective workspace_connector_scope unknown until actual GitHub App
+installation scope, service-account access and provider enforcement are
+independently reviewed. Documented policy is consistent with narrow
+read-only review of explicitly pinned file/commit/PR, not proof of
+repository authorization or authorization to enumerate arbitrary files.
+No new model call or actual Mistral access test; previous manual routes
+remain unchanged. Next owner read-only Subscription (pay-as-you-go and
+API allowance/plan; mask payment/profile data), Trusted issuers details
+(issuer and JWKS URL only, no save/credential), then actual installed
+GitHub App repository scope. Keep service-account federation inactive;
+OIDC and PCP RG01–12 remain HOLD, no new repo/runner/role/cost decision.
+
+#2296 was open and changes central handover at latest preflight: HOLD
+publication, preserve candidate branch, append only; redo review on fresh main
+after terminal PR. No new code/tests, no PR or dispatch initiated.
+
+
+## 8. PM-036-MISTRAL-OIDC-006 — subscription and trusted issuer UI (2026-12-25)
+
+Owner screenshots, documentary only; neither screenshot nor account identifiers
+or subscription price is included in this repository.
+
+- Subscription shows Pro Active, included monthly API usage displayed as 0%
+  used. Both API pay-as-you-go and Vibe pay-as-you-go display Enable, consistent
+  with disabled settings at observation. Record pay_as_you_go_off match from
+  owner UI, not invoice, entitlement, hard-stop or runtime enforcement proof.
+  The workspace EUR 1/month API cap is separate from the existing subscription.
+  No additional spending or model invocation authorized.
+- Trusted issuers lists GitHub Actions, created 2026-12-25, with exact issuer
+  URL https://token.actions.githubusercontent.com. The JWKS URI is not visible:
+  retain unknown for issuer_jwks until a read-only details observation.
+  Registration of the organization issuer does not establish a service-account
+  credential, exact repository/ref/audience/subject binding or token exchange.
+- Next: inspect the issuer details without saving, deleting or registering;
+  inspect actual installed GitHub App repository selection without modifying it.
+  Verify service-account Member role permissions and federation restrictions
+  separately before proposing any live synthetic authentication test.
+  If a detail is unavailable keep unknown, not an inferred match.
+
+No new Mistral API call, token, connector/role/budget change, workflow dispatch,
+credential or registration. OIDC and PCP RG01–12 remain HOLD. No private data.
+#2296 verified merged; candidate rebuilt append-only on main c74b47469ed972bfba1adf8e6584f16d97bf19ca.
+23 observed open PRs with direct metadata and file names: nine older
+handover-only overlaps, no observed recent overlap or missing known file list;
+inventory not proven complete, REVIEW (not authorization or lock).
+No new code tests; documentary append only. Owner review before merge.
