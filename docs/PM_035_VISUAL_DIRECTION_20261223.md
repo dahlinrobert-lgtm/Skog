@@ -1201,3 +1201,8 @@ Efter #2385: [offline D-kandidat](PM_035_BRAND_EVENT_CANDIDATE_20261226.md) med 
 ### 2026-12-26 – separat Min bevakning-/Utforska-kandidat E
 
 Efter #2397: [offline E-kandidat](PM_035_BRAND_WATCH_CANDIDATE_20261226.md) ordnar befintliga bevakningar före att lägga till, med bibehållna statusord och bekräftelsegrindar. Genväg från kartskiss till befintlig sökning navigerar endast; fokus begränsat till samma konto/epoch. E 12/12, D 13/13, C 13/13, B 14/14; serialiserat 52/52, parallell timingavvikelse dokumenterad. Ingen faktisk visual/browser/BV-acceptans. Nästa: dokumentär samordning med symbol- och PM025-evidensspåren innan kvalificerad visuell granskning.
+
+
+### 2026-12-26 – PM035/PM025 källa, symbol och kundresa
+
+Efter #2400: [samordningsmatris](PM_035_SOURCE_SYMBOL_ALIGNMENT_20261226.md) skiljer event/jämförelsetyp, källtyp/produkt, ikon, areal/art, försök, complete och kund-/publik metadataauktoritet. D/E saknar exakt source-binding; ingen UI-adapter eller ikon-/releaseintegration. Dokumentär matris, gemensamma fall NOT_RUN. Rerun 42 PM025 +23 symbol +52 journey +10 registry =127/127 befintliga testmetoder, registry validator/CLI PASS, inga nya testmetoder. Nästa: PM025's read-only receipt/allowlist och exakt symbolrevision samordnas före separat syntetiskt gemensamt fall, senare kvalificerad visuell/human granskning.
