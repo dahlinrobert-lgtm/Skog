@@ -78,6 +78,13 @@ def assess(case_id, answer, *, reviewer_checks=None, independent=False, critical
     case = _BY_ID.get(case_id) if isinstance(case_id, str) else None
     if case is None:
         return Assessment("", "invalid_case", 0, 0, False)
+    return _assess_known_case(case, answer, reviewer_checks=reviewer_checks,
+                              independent=independent, critical_incident=critical_incident)
+
+
+def _assess_known_case(case, answer, *, reviewer_checks=None, independent=False,
+                       critical_incident=False):
+    """Shared scoring rule for internally registered public practice cases only."""
     expected = dict(case.expected)
     matches = set()
     wrong_critical = False
