@@ -149,3 +149,8 @@ Proposed **sanitized question set to Mistral support** (draft only, not sent, no
 Owner decision: approve a text-only inquiry (or defer to offline/manual work). No message sent, no provider account action. Separately qualify independent authenticated monotonic witness, protected host/egress, actual region/terms and budget, exact activation authorization, before C3 one metadata-only GET. C4 separate later inference decision. All RG01–12 remain HOLD. No token, credential, new repo, live provider request, cost or role change.
 
 Preflight: 23 observed open PR with direct state/head/time/file lists; nine older handover-only overlap, no observed recent overlap; authoritative census unverified. AI-REVIEW intake title search zero, six review repo PRs visible, incoming not enumerated; inbox partial. Append-only; no auto-merge.
+
+
+## C2d – support status (2026-12-26)
+
+Owner reports sending initial inquiry and follow-up for specialist clarification; generic automated support response does not resolve GitHub Actions native inference, confidential enrollment, exact identity constraints, revocation, shared-resource isolation, federated cap or region/terms. No raw correspondence or private identifiers retained. C2d remains HOLD, RG01–12 HOLD. Continue separate inert joint draft rehearsal in [delegation plan](PM036_MISTRAL_DELEGATION_PLAN.md); no operational authority or new provider action.
