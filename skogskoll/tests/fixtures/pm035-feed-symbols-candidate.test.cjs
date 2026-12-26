@@ -50,8 +50,8 @@ test('approved pine reused byte-identically as standing and felled event icon wi
   const standing=[...candidate.matchAll(/<g data-event-tree="standing" transform="translate\(11 1\) scale\(\.88\)">([\s\S]*?)<\/g><g data-axe="planned">([\s\S]*?)<\/g>/g)];
   const felled=[...candidate.matchAll(/<g data-event-tree="felled" transform="translate\(43 5\) rotate\(90\) scale\(\.9\)">([\s\S]*?)<\/g><g data-stump="completed">([\s\S]*?)<\/g>/g)];
   assert.equal(standing.length,2);assert.equal(felled.length,1);for(const m of [...standing,...felled])assert.equal(m[1],pine);
-  assert.ok(standing.every(m=>[...m[2].matchAll(/<rect /g)].length===107&&m[2].includes('#b2bdb6')&&m[2].includes('#895b3e')));
+  assert.ok(standing.every(m=>[...m[2].matchAll(/<rect /g)].length===105&&m[2].includes('#b2bdb6')&&m[2].includes('#895b3e')));
   assert.equal(standing[0][2],standing[1][2]);
-  const axe=[...standing[0][2].matchAll(/<rect x="([^"]+)" y="([^"]+)" width="0.8" height="0.8" fill="([^"]+)"\/>/g)].map(m=>[+m[1],+m[2],m[3]]);assert.equal(axe.length,107);assert.equal(new Set(axe.map(([x,y])=>x+','+y)).size,107);assert.ok(axe.some(([x,y,c])=>x===26&&y===20&&c==='#b2bdb6'));assert.ok(axe.some(([x,y,c])=>x===44.4&&y===10.4&&c==='#895b3e'));assert.equal([...felled[0][2].matchAll(/<rect /g)].length,14);
+  const axe=[...standing[0][2].matchAll(/<rect x="([^"]+)" y="([^"]+)" width="0.8" height="0.8" fill="([^"]+)"\/>/g)].map(m=>[+m[1],+m[2],m[3]]);assert.equal(axe.length,105);assert.equal(new Set(axe.map(([x,y])=>x+','+y)).size,105);assert.ok(axe.some(([x,y,c])=>x===26&&y===16&&c==='#b2bdb6'));assert.ok(axe.some(([x,y,c])=>x===40.4&&y===30.4&&c==='#895b3e'));assert.equal([...felled[0][2].matchAll(/<rect /g)].length,14);
   assert.ok(candidate.includes('Stående tall med huggande yxa vid stammen betyder avverkningsanmälan – utförande ej verifierat.'));assert.ok(!candidate.includes('Bågsåg på hel liggande stock betyder'));
 });

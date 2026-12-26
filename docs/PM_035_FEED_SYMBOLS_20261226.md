@@ -46,3 +46,7 @@ Ingen ändring av befintlig fixture, produktstatus, källdata, liveflöde, porta
 ## Ägariteration – huggande yxa, utförd ikon godkänd
 
 Ägaren godkänner designen för utförd avverkning (fälld tall med stubbe) och vill ha fler pixlar och huggande yxa i planerad-symbolen. Kandidaten behåller stående tall byteidentiskt, ersätter fyra ockramarkeringar med detaljerad yxa på 107 skarphörniga 0,8×0,8 celler (brunt diagonalt skaft, stålfärgat huvud mot stammen). Ingen förändring av yttermått, fälld tall/stubbe, gran/tall som trädslagsikoner eller hektarbollar. Händelseikon visar anmälan, inte utförandebevis. 7/7 lokala testmetoder PASS; kontroll av 107 unika yxceller, kontaktgeometri, identisk stående/fälld tall, dekorativa SVG:er, status och originalfixture. Återställning av endast yxans markerade grupp och legend återger exakt föregående kandidat. Öppet #2391 uppdateras utan force-push. Ingen verklig browserrendering/acceptans, verkliga data eller driftändringar.
+
+## Ägariteration – korrigerad yxvinkel
+
+Ägaren bedömer föregående yxvinkel som fel. Provet ritar om endast yxans pixlar: stålegg snett mot stammen från höger, brett huvud vid kontaktpunkten, brunt skaft från yxhuvudets öga nedåt åt höger i stället för uppåt. 105 kvadratiska celler om 0,8 × 0,8; exakt samma tall, utförd ikon, hektarbollar och övrigt gränssnitt som föregående revision. Vinkeln är ett nytt designförslag, inte ägargodkänd. 7/7 lokala testmetoder PASS; ingen browserrendering eller produktion. Samma öppna #2391 utan force-push.
