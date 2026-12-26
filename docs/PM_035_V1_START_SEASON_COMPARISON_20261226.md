@@ -30,3 +30,8 @@ node skogskoll/tests/fixtures/pm035-v1-start-season-comparison.cjs preview 390 u
 Separat offline kvalificering av direkt kartmarkörinteraktion/zoom/filter och otillgängligt val med bevarade exakta symboler. B fortsätter endast som kandidat; faktisk browser-/mänsklig granskning, nav/scroll och PM025 evidence/rights gate före kundintegration. Ingen ny runtime-/host-dispatch eller automatisk årstids-/releaseaktivering.
 
 Publiceringsavstämning: första kandidat `26a45d652ea8ebd5508f2eff62f65cfd86b0fbd4` bevaras efter HOLD candidate_base_not_current. Ny main `a8a98ab0e5601fcb4551bcb52a13be02223c3501` innehåller oberoende consolidated qualification proposal; ny dokumentation append-only, källstatus/dataöversikt byteidentiska, diff berör inte tidigare Start-/symbol-/årstidsunderlag. Fem nya fixtureblobbar oförändrade, 95/95 lokala test omkörda PASS. Ingen ändring av kvalificeringsgrindar, workflow eller historiska körningar; ingen dispatch eller auto-merge.
+
+
+## Ägarens riktning efter merge (2026-12-26)
+
+#2421 verifierad merged. Ägarens besked ”bra med B” registreras som vald fortsatt designriktning: villkorat dekorativt vilomotiv under händelselistan. A bevaras som jämförelse. Ingen ändring av illustrationens gate, 153 ritade px extra i empty-skissen, faktisk scroll/navigation, browser/AT och slutlig designacceptans återstår. Ingen produkt-/releaseaktivering.
