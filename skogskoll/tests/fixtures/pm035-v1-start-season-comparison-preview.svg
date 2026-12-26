@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="804" height="815" viewBox="0 0 804 815" font-family="DejaVu Sans,sans-serif" role="img" aria-labelledby="review-title"><title id="review-title">A/B Start – syntetisk designskiss, inte webbläsarprov</title><rect width="100%" height="100%" fill="#ffffff"/><text x="12" y="24" font-size="20" font-weight="600" fill="#20352a">Start · jämförande designprov</text>
+<text x="12" y="43" font-size="12" font-weight="400" fill="#20352a">Syntetisk skiss – inte en webbläsarrendering.</text>
+<g data-variant="A" transform="translate(6 67)">
+<text x="0" y="0" font-size="15" font-weight="600" fill="#20352a">A · Utan illustration</text>
+<rect x="0" y="12" width="390" height="570" rx="14" fill="#f6f7f2" stroke="#a9b5a5"/>
+<svg x="12" y="24" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 216 216" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="logo-A">
+  <title id="logo-A">Skogssikt – pixelträd, referenspalett</title>
+  <rect width="216" height="216" rx="54" fill="#102c20"/>
+  <g>
+    <rect x="99.25" y="30.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="99.25" y="49.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="79.75" y="69.25" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="69.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="118.75" y="69.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="79.75" y="88.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="88.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="118.75" y="88.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="60.25" y="108.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="79.75" y="108.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="108.25" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="118.75" y="108.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="138.25" y="108.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="40.75" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="60.25" y="127.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="79.75" y="127.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="118.75" y="127.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="138.25" y="127.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="157.75" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="147.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="166.75" width="17.5" height="17.5" fill="#91c64e"/>
+  </g>
+</svg>
+<text x="59" y="47" font-size="20" font-weight="600" fill="#20352a">Skogssikt</text>
+<text x="12" y="77" font-size="11" font-weight="400" fill="#52675a">Statusprov · Syntetisk testmiljö</text>
+<g data-core="intro">
+<text x="12" y="106" font-size="22" font-weight="600" fill="#20352a">Skogen i förändring</text>
+<text x="12" y="127" font-size="12" font-weight="400" fill="#20352a">Följ förändringar i skogen och upptäck</text>
+<text x="12" y="143" font-size="12" font-weight="400" fill="#20352a">vad som händer nära dina områden.</text>
+</g>
+<rect x="12" y="157" width="366" height="38" rx="9" fill="#e2e8de" stroke="#d8e1d7"/>
+<text x="22" y="180" font-size="11" font-weight="400" fill="#52675a">Naturfoto reserverat för privat bildprov</text>
+<text x="12" y="215" font-size="11" font-weight="600" fill="#20352a">Vald bevakning</text>
+<text x="12" y="233" font-size="12" font-weight="400" fill="#20352a">Testområde Norr</text>
+<text x="195" y="215" font-size="11" font-weight="600" fill="#20352a">Snapshotdag (UTC)</text>
+<text x="195" y="233" font-size="12" font-weight="400" fill="#20352a">Testdag</text>
+<g data-core="status">
+<text x="12" y="257" font-size="17" font-weight="600" fill="#20352a">Min översikt</text>
+<rect x="12" y="266" width="366" height="43" rx="9" fill="#e1ebdf" stroke="#d8e1d7"/>
+<text x="22" y="283" font-size="12" font-weight="600" fill="#20352a">Inga matchande</text>
+<text x="22" y="299" font-size="12" font-weight="400" fill="#20352a">syntetiska händelser</text>
+</g>
+<g data-core="map">
+<rect x="12" y="320" width="366" height="49" rx="9" fill="#ffffff" stroke="#d8e1d7"/>
+<text x="22" y="339" font-size="14" font-weight="600" fill="#20352a">Kartskiss</text>
+<text x="22" y="355" font-size="10" font-weight="400" fill="#20352a">Syntetiska punkter, inte en geografisk karta.</text>
+</g>
+<g data-core="feed">
+<rect x="12" y="380" width="366" height="50" rx="9" fill="#ffffff" stroke="#d8e1d7"/>
+<text x="22" y="400" font-size="15" font-weight="600" fill="#20352a">Förändringsflöde</text>
+<text x="22" y="417" font-size="11" font-weight="400" fill="#20352a">Inga matchande poster i testet.</text>
+</g>
+<g data-core="history">
+<rect x="12" y="440" width="366" height="39" rx="9" fill="#ffffff" stroke="#d8e1d7"/>
+<text x="22" y="464" font-size="14" font-weight="600" fill="#20352a">Historik</text>
+</g>
+<g data-core="nav">
+<rect x="8" y="494" width="374" height="68" rx="9" fill="#ffffff" stroke="#d8e1d7"/>
+<rect x="12" y="505" width="87.5" height="45" rx="6" fill="#e1ebdf" stroke="#748779"/>
+<text x="19" y="531" font-size="11" font-weight="600" fill="#20352a">Start</text>
+<rect x="103.5" y="505" width="87.5" height="45" rx="6" fill="#ffffff" stroke="#748779"/>
+<text x="110.5" y="531" font-size="11" font-weight="600" fill="#20352a">Flöde</text>
+<rect x="195" y="505" width="87.5" height="45" rx="6" fill="#ffffff" stroke="#748779"/>
+<text x="202" y="522" font-size="10" font-weight="600" fill="#20352a">Min</text>
+<text x="202" y="536" font-size="10" font-weight="400" fill="#20352a">bevakning</text>
+<rect x="286.5" y="505" width="87.5" height="45" rx="6" fill="#ffffff" stroke="#748779"/>
+<text x="293.5" y="531" font-size="11" font-weight="600" fill="#20352a">Utforska</text>
+</g></g>
+<g data-variant="B" transform="translate(408 67)">
+<text x="0" y="0" font-size="15" font-weight="600" fill="#20352a">B · Med illustration</text>
+<rect x="0" y="12" width="390" height="723" rx="14" fill="#f6f7f2" stroke="#a9b5a5"/>
+<svg x="12" y="24" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 216 216" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="logo-B">
+  <title id="logo-B">Skogssikt – pixelträd, referenspalett</title>
+  <rect width="216" height="216" rx="54" fill="#102c20"/>
+  <g>
+    <rect x="99.25" y="30.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="99.25" y="49.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="79.75" y="69.25" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="69.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="118.75" y="69.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="79.75" y="88.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="88.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="118.75" y="88.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="60.25" y="108.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="79.75" y="108.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="108.25" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="118.75" y="108.25" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="138.25" y="108.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="40.75" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="60.25" y="127.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="79.75" y="127.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="118.75" y="127.75" width="17.5" height="17.5" fill="#91c64e"/>
+    <rect x="138.25" y="127.75" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="157.75" y="127.75" width="17.5" height="17.5" fill="#60953d"/>
+    <rect x="99.25" y="147.25" width="17.5" height="17.5" fill="#c5e87c"/>
+    <rect x="99.25" y="166.75" width="17.5" height="17.5" fill="#91c64e"/>
+  </g>
+</svg>
+<text x="59" y="47" font-size="20" font-weight="600" fill="#20352a">Skogssikt</text>
+<text x="12" y="77" font-size="11" font-weight="400" fill="#52675a">Statusprov · Syntetisk testmiljö</text>
+<g data-core="intro">
+<text x="12" y="106" font-size="22" font-weight="600" fill="#20352a">Skogen i förändring</text>
+<text x="12" y="127" font-size="12" font-weight="400" fill="#20352a">Följ förändringar i skogen och upptäck</text>
+<text x="12" y="143" font-size="12" font-weight="400" fill="#20352a">vad som händer nära dina områden.</text>
+</g>
+<rect x="12" y="157" width="366" height="38" rx="9" fill="#e2e8de" stroke="#d8e1d7"/>
+<text x="22" y="180" font-size="11" font-weight="400" fill="#52675a">Naturfoto reserverat för privat bildprov</text>
+<text x="12" y="215" font-size="11" font-weight="600" fill="#20352a">Vald bevakning</text>
+<text x="12" y="233" font-size="12" font-weight="400" fill="#20352a">Testområde Norr</text>
+<text x="195" y="215" font-size="11" font-weight="600" fill="#20352a">Snapshotdag (UTC)</text>
+<text x="195" y="233" font-size="12" font-weight="400" fill="#20352a">Testdag</text>
+<g data-core="status">
+<text x="12" y="257" font-size="17" font-weight="600" fill="#20352a">Min översikt</text>
+<rect x="12" y="266" width="366" height="43" rx="9" fill="#e1ebdf" stroke="#d8e1d7"/>
+<text x="22" y="283" font-size="12" font-weight="600" fill="#20352a">Inga matchande</text>
+<text x="22" y="299" font-size="12" font-weight="400" fill="#20352a">syntetiska händelser</text>
+</g>
+<g data-core="map">
+<rect x="12" y="320" width="366" height="49" rx="9" fill="#ffffff" stroke="#d8e1d7"/>
+<text x="22" y="339" font-size="14" font-weight="600" fill="#20352a">Kartskiss</text>
+<text x="22" y="355" font-size="10" font-weight="400" fill="#20352a">Syntetiska punkter, inte en geografisk karta.</text>
+</g>
+<g data-core="feed">
+<rect x="12" y="380" width="366" height="50" rx="9" fill="#ffffff" stroke="#d8e1d7"/>
+<text x="22" y="400" font-size="15" font-weight="600" fill="#20352a">Förändringsflöde</text>
+<text x="22" y="417" font-size="11" font-weight="400" fill="#20352a">Inga matchande poster i testet.</text>
+</g>
+<g data-decoration="winter">
+<rect x="12" y="438" width="366" height="145" rx="9" fill="#f6f7f2" stroke="#d8e1d7"/>
+<g transform="translate(107 445) scale(4)" shape-rendering="crispEdges"><rect x="0" y="0" width="44" height="1" fill="#DDE6E9"/><rect x="0" y="1" width="44" height="1" fill="#DDE6E9"/><rect x="0" y="2" width="44" height="1" fill="#DDE6E9"/><rect x="0" y="3" width="27" height="1" fill="#DDE6E9"/><rect x="27" y="3" width="12" height="1" fill="#EEF2F0"/><rect x="39" y="3" width="5" height="1" fill="#DDE6E9"/><rect x="0" y="4" width="2" height="1" fill="#DDE6E9"/><rect x="2" y="4" width="8" height="1" fill="#EEF2F0"/><rect x="10" y="4" width="1" height="1" fill="#496860"/><rect x="11" y="4" width="1" height="1" fill="#E4EDEB"/><rect x="12" y="4" width="3" height="1" fill="#EEF2F0"/><rect x="15" y="4" width="29" height="1" fill="#DDE6E9"/><rect x="0" y="5" width="4" height="1" fill="#DDE6E9"/><rect x="4" y="5" width="5" height="1" fill="#EEF2F0"/><rect x="9" y="5" width="1" height="1" fill="#496860"/><rect x="10" y="5" width="1" height="1" fill="#E4EDEB"/><rect x="11" y="5" width="1" height="1" fill="#EEF2F0"/><rect x="12" y="5" width="32" height="1" fill="#DDE6E9"/><rect x="0" y="6" width="9" height="1" fill="#DDE6E9"/><rect x="9" y="6" width="1" height="1" fill="#496860"/><rect x="10" y="6" width="1" height="1" fill="#E4EDEB"/><rect x="11" y="6" width="1" height="1" fill="#496860"/><rect x="12" y="6" width="19" height="1" fill="#DDE6E9"/><rect x="31" y="6" width="1" height="1" fill="#E4EDEB"/><rect x="32" y="6" width="12" height="1" fill="#DDE6E9"/><rect x="0" y="7" width="8" height="1" fill="#DDE6E9"/><rect x="8" y="7" width="1" height="1" fill="#496860"/><rect x="9" y="7" width="1" height="1" fill="#E4EDEB"/><rect x="10" y="7" width="2" height="1" fill="#496860"/><rect x="12" y="7" width="20" height="1" fill="#DDE6E9"/><rect x="32" y="7" width="1" height="1" fill="#E4EDEB"/><rect x="33" y="7" width="1" height="1" fill="#F5F5EA"/><rect x="34" y="7" width="4" height="1" fill="#DDE6E9"/><rect x="38" y="7" width="1" height="1" fill="#E4EDEB"/><rect x="39" y="7" width="5" height="1" fill="#DDE6E9"/><rect x="0" y="8" width="7" height="1" fill="#DDE6E9"/><rect x="7" y="8" width="1" height="1" fill="#496860"/><rect x="8" y="8" width="2" height="1" fill="#E4EDEB"/><rect x="10" y="8" width="3" height="1" fill="#496860"/><rect x="13" y="8" width="16" height="1" fill="#DDE6E9"/><rect x="29" y="8" width="1" height="1" fill="#E4EDEB"/><rect x="30" y="8" width="3" height="1" fill="#DDE6E9"/><rect x="33" y="8" width="1" height="1" fill="#6F8586"/><rect x="34" y="8" width="3" height="1" fill="#DDE6E9"/><rect x="37" y="8" width="1" height="1" fill="#E4EDEB"/><rect x="38" y="8" width="6" height="1" fill="#DDE6E9"/><rect x="0" y="9" width="8" height="1" fill="#DDE6E9"/><rect x="8" y="9" width="1" height="1" fill="#496860"/><rect x="9" y="9" width="1" height="1" fill="#E4EDEB"/><rect x="10" y="9" width="3" height="1" fill="#496860"/><rect x="13" y="9" width="11" height="1" fill="#DDE6E9"/><rect x="24" y="9" width="5" height="1" fill="#BACBCB"/><rect x="29" y="9" width="1" height="1" fill="#DDE6E9"/><rect x="30" y="9" width="1" height="1" fill="#6F8586"/><rect x="31" y="9" width="3" height="1" fill="#DDE6E9"/><rect x="34" y="9" width="1" height="1" fill="#6F8586"/><rect x="35" y="9" width="1" height="1" fill="#9BAFB0"/><rect x="36" y="9" width="1" height="1" fill="#6F8586"/><rect x="37" y="9" width="7" height="1" fill="#DDE6E9"/><rect x="0" y="10" width="4" height="1" fill="#DDE6E9"/><rect x="4" y="10" width="1" height="1" fill="#9BAFB0"/><rect x="5" y="10" width="1" height="1" fill="#DDE6E9"/><rect x="6" y="10" width="1" height="1" fill="#496860"/><rect x="7" y="10" width="2" height="1" fill="#E4EDEB"/><rect x="9" y="10" width="5" height="1" fill="#496860"/><rect x="14" y="10" width="5" height="1" fill="#DDE6E9"/><rect x="19" y="10" width="9" height="1" fill="#BACBCB"/><rect x="28" y="10" width="1" height="1" fill="#9BAFB0"/><rect x="29" y="10" width="2" height="1" fill="#BACBCB"/><rect x="31" y="10" width="1" height="1" fill="#6F8586"/><rect x="32" y="10" width="2" height="1" fill="#DDE6E9"/><rect x="34" y="10" width="1" height="1" fill="#F5F5EA"/><rect x="35" y="10" width="1" height="1" fill="#6F8586"/><rect x="36" y="10" width="6" height="1" fill="#DDE6E9"/><rect x="42" y="10" width="1" height="1" fill="#9BAFB0"/><rect x="43" y="10" width="1" height="1" fill="#DDE6E9"/><rect x="0" y="11" width="4" height="1" fill="#DDE6E9"/><rect x="4" y="11" width="1" height="1" fill="#9BAFB0"/><rect x="5" y="11" width="1" height="1" fill="#496860"/><rect x="6" y="11" width="3" height="1" fill="#E4EDEB"/><rect x="9" y="11" width="6" height="1" fill="#496860"/><rect x="15" y="11" width="13" height="1" fill="#BACBCB"/><rect x="28" y="11" width="1" height="1" fill="#9BAFB0"/><rect x="29" y="11" width="3" height="1" fill="#BACBCB"/><rect x="32" y="11" width="1" height="1" fill="#6F8586"/><rect x="33" y="11" width="1" height="1" fill="#DDE6E9"/><rect x="34" y="11" width="1" height="1" fill="#6F8586"/><rect x="35" y="11" width="1" height="1" fill="#9BAFB0"/><rect x="36" y="11" width="2" height="1" fill="#DDE6E9"/><rect x="38" y="11" width="1" height="1" fill="#E4EDEB"/><rect x="39" y="11" width="3" height="1" fill="#DDE6E9"/><rect x="42" y="11" width="1" height="1" fill="#9BAFB0"/><rect x="43" y="11" width="1" height="1" fill="#DDE6E9"/><rect x="0" y="12" width="1" height="1" fill="#BACBCB"/><rect x="1" y="12" width="1" height="1" fill="#9BAFB0"/><rect x="2" y="12" width="1" height="1" fill="#BACBCB"/><rect x="3" y="12" width="1" height="1" fill="#DDE6E9"/><rect x="4" y="12" width="1" height="1" fill="#9BAFB0"/><rect x="5" y="12" width="2" height="1" fill="#DDE6E9"/><rect x="7" y="12" width="1" height="1" fill="#496860"/><rect x="8" y="12" width="2" height="1" fill="#E4EDEB"/><rect x="10" y="12" width="4" height="1" fill="#496860"/><rect x="14" y="12" width="11" height="1" fill="#BACBCB"/><rect x="25" y="12" width="1" height="1" fill="#9BAFB0"/><rect x="26" y="12" width="2" height="1" fill="#BACBCB"/><rect x="28" y="12" width="1" height="1" fill="#9BAFB0"/><rect x="29" y="12" width="2" height="1" fill="#BACBCB"/><rect x="31" y="12" width="1" height="1" fill="#9BAFB0"/><rect x="32" y="12" width="1" height="1" fill="#BACBCB"/><rect x="33" y="12" width="1" height="1" fill="#E4EDEB"/><rect x="34" y="12" width="1" height="1" fill="#F5F5EA"/><rect x="35" y="12" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="12" width="1" height="1" fill="#9BAFB0"/><rect x="37" y="12" width="1" height="1" fill="#DDE6E9"/><rect x="38" y="12" width="1" height="1" fill="#6F8586"/><rect x="39" y="12" width="1" height="1" fill="#9BAFB0"/><rect x="40" y="12" width="2" height="1" fill="#BACBCB"/><rect x="42" y="12" width="1" height="1" fill="#9BAFB0"/><rect x="43" y="12" width="1" height="1" fill="#BACBCB"/><rect x="0" y="13" width="1" height="1" fill="#BACBCB"/><rect x="1" y="13" width="1" height="1" fill="#9BAFB0"/><rect x="2" y="13" width="1" height="1" fill="#BACBCB"/><rect x="3" y="13" width="2" height="1" fill="#9BAFB0"/><rect x="5" y="13" width="1" height="1" fill="#496860"/><rect x="6" y="13" width="3" height="1" fill="#E4EDEB"/><rect x="9" y="13" width="6" height="1" fill="#496860"/><rect x="15" y="13" width="10" height="1" fill="#BACBCB"/><rect x="25" y="13" width="1" height="1" fill="#9BAFB0"/><rect x="26" y="13" width="1" height="1" fill="#BACBCB"/><rect x="27" y="13" width="3" height="1" fill="#9BAFB0"/><rect x="30" y="13" width="1" height="1" fill="#BACBCB"/><rect x="31" y="13" width="1" height="1" fill="#9BAFB0"/><rect x="32" y="13" width="2" height="1" fill="#BACBCB"/><rect x="34" y="13" width="1" height="1" fill="#6F8586"/><rect x="35" y="13" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="13" width="1" height="1" fill="#9BAFB0"/><rect x="37" y="13" width="1" height="1" fill="#6F8586"/><rect x="38" y="13" width="1" height="1" fill="#BACBCB"/><rect x="39" y="13" width="1" height="1" fill="#9BAFB0"/><rect x="40" y="13" width="1" height="1" fill="#BACBCB"/><rect x="41" y="13" width="3" height="1" fill="#9BAFB0"/><rect x="0" y="14" width="1" height="1" fill="#BACBCB"/><rect x="1" y="14" width="1" height="1" fill="#9BAFB0"/><rect x="2" y="14" width="1" height="1" fill="#BACBCB"/><rect x="3" y="14" width="1" height="1" fill="#9BAFB0"/><rect x="4" y="14" width="1" height="1" fill="#496860"/><rect x="5" y="14" width="4" height="1" fill="#E4EDEB"/><rect x="9" y="14" width="7" height="1" fill="#496860"/><rect x="16" y="14" width="9" height="1" fill="#BACBCB"/><rect x="25" y="14" width="1" height="1" fill="#9BAFB0"/><rect x="26" y="14" width="1" height="1" fill="#BACBCB"/><rect x="27" y="14" width="3" height="1" fill="#9BAFB0"/><rect x="30" y="14" width="1" height="1" fill="#BACBCB"/><rect x="31" y="14" width="1" height="1" fill="#9BAFB0"/><rect x="32" y="14" width="2" height="1" fill="#BACBCB"/><rect x="34" y="14" width="1" height="1" fill="#6F8586"/><rect x="35" y="14" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="14" width="1" height="1" fill="#6F8586"/><rect x="37" y="14" width="2" height="1" fill="#BACBCB"/><rect x="39" y="14" width="1" height="1" fill="#9BAFB0"/><rect x="40" y="14" width="1" height="1" fill="#BACBCB"/><rect x="41" y="14" width="3" height="1" fill="#9BAFB0"/><rect x="0" y="15" width="6" height="1" fill="#9BAFB0"/><rect x="6" y="15" width="1" height="1" fill="#496860"/><rect x="7" y="15" width="3" height="1" fill="#E4EDEB"/><rect x="10" y="15" width="5" height="1" fill="#496860"/><rect x="15" y="15" width="9" height="1" fill="#BACBCB"/><rect x="24" y="15" width="10" height="1" fill="#9BAFB0"/><rect x="34" y="15" width="1" height="1" fill="#F5F5EA"/><rect x="35" y="15" width="1" height="1" fill="#6F8586"/><rect x="36" y="15" width="8" height="1" fill="#9BAFB0"/><rect x="0" y="16" width="3" height="1" fill="#9BAFB0"/><rect x="3" y="16" width="1" height="1" fill="#496860"/><rect x="4" y="16" width="4" height="1" fill="#E4EDEB"/><rect x="8" y="16" width="9" height="1" fill="#496860"/><rect x="17" y="16" width="7" height="1" fill="#BACBCB"/><rect x="24" y="16" width="10" height="1" fill="#9BAFB0"/><rect x="34" y="16" width="1" height="1" fill="#F5F5EA"/><rect x="35" y="16" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="16" width="8" height="1" fill="#9BAFB0"/><rect x="0" y="17" width="4" height="1" fill="#9BAFB0"/><rect x="4" y="17" width="1" height="1" fill="#496860"/><rect x="5" y="17" width="4" height="1" fill="#E4EDEB"/><rect x="9" y="17" width="8" height="1" fill="#496860"/><rect x="17" y="17" width="9" height="1" fill="#F0F2EA"/><rect x="26" y="17" width="8" height="1" fill="#9BAFB0"/><rect x="34" y="17" width="1" height="1" fill="#6F8586"/><rect x="35" y="17" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="17" width="2" height="1" fill="#9BAFB0"/><rect x="38" y="17" width="6" height="1" fill="#F0F2EA"/><rect x="0" y="18" width="6" height="1" fill="#F0F2EA"/><rect x="6" y="18" width="1" height="1" fill="#496860"/><rect x="7" y="18" width="3" height="1" fill="#E4EDEB"/><rect x="10" y="18" width="5" height="1" fill="#496860"/><rect x="15" y="18" width="11" height="1" fill="#F0F2EA"/><rect x="26" y="18" width="1" height="1" fill="#BECDD0"/><rect x="27" y="18" width="4" height="1" fill="#90ADB7"/><rect x="31" y="18" width="1" height="1" fill="#BECDD0"/><rect x="32" y="18" width="2" height="1" fill="#F0F2EA"/><rect x="34" y="18" width="1" height="1" fill="#F5F5EA"/><rect x="35" y="18" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="18" width="8" height="1" fill="#F0F2EA"/><rect x="0" y="19" width="9" height="1" fill="#F0F2EA"/><rect x="9" y="19" width="2" height="1" fill="#6F8586"/><rect x="11" y="19" width="13" height="1" fill="#F0F2EA"/><rect x="24" y="19" width="1" height="1" fill="#BECDD0"/><rect x="25" y="19" width="3" height="1" fill="#90ADB7"/><rect x="28" y="19" width="1" height="1" fill="#D9E5E6"/><rect x="29" y="19" width="2" height="1" fill="#90ADB7"/><rect x="31" y="19" width="1" height="1" fill="#BECDD0"/><rect x="32" y="19" width="2" height="1" fill="#F0F2EA"/><rect x="34" y="19" width="1" height="1" fill="#F5F5EA"/><rect x="35" y="19" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="19" width="8" height="1" fill="#F0F2EA"/><rect x="0" y="20" width="1" height="1" fill="#F0F2EA"/><rect x="1" y="20" width="1" height="1" fill="#BECDD0"/><rect x="2" y="20" width="7" height="1" fill="#F0F2EA"/><rect x="9" y="20" width="2" height="1" fill="#6F8586"/><rect x="11" y="20" width="3" height="1" fill="#F0F2EA"/><rect x="14" y="20" width="1" height="1" fill="#BECDD0"/><rect x="15" y="20" width="7" height="1" fill="#F0F2EA"/><rect x="22" y="20" width="1" height="1" fill="#BECDD0"/><rect x="23" y="20" width="8" height="1" fill="#90ADB7"/><rect x="31" y="20" width="1" height="1" fill="#BECDD0"/><rect x="32" y="20" width="2" height="1" fill="#F0F2EA"/><rect x="34" y="20" width="1" height="1" fill="#6F8586"/><rect x="35" y="20" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="20" width="6" height="1" fill="#F0F2EA"/><rect x="42" y="20" width="1" height="1" fill="#BECDD0"/><rect x="43" y="20" width="1" height="1" fill="#F0F2EA"/><rect x="0" y="21" width="6" height="1" fill="#F0F2EA"/><rect x="6" y="21" width="1" height="1" fill="#BECDD0"/><rect x="7" y="21" width="2" height="1" fill="#F0F2EA"/><rect x="9" y="21" width="2" height="1" fill="#6F8586"/><rect x="11" y="21" width="9" height="1" fill="#F0F2EA"/><rect x="20" y="21" width="1" height="1" fill="#BECDD0"/><rect x="21" y="21" width="3" height="1" fill="#90ADB7"/><rect x="24" y="21" width="2" height="1" fill="#D9E5E6"/><rect x="26" y="21" width="6" height="1" fill="#90ADB7"/><rect x="32" y="21" width="1" height="1" fill="#BECDD0"/><rect x="33" y="21" width="1" height="1" fill="#F0F2EA"/><rect x="34" y="21" width="1" height="1" fill="#F5F5EA"/><rect x="35" y="21" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="21" width="3" height="1" fill="#F0F2EA"/><rect x="39" y="21" width="1" height="1" fill="#BECDD0"/><rect x="40" y="21" width="4" height="1" fill="#F0F2EA"/><rect x="0" y="22" width="6" height="1" fill="#E4EDEB"/><rect x="6" y="22" width="3" height="1" fill="#F0F2EA"/><rect x="9" y="22" width="2" height="1" fill="#6F8586"/><rect x="11" y="22" width="7" height="1" fill="#F0F2EA"/><rect x="18" y="22" width="1" height="1" fill="#BECDD0"/><rect x="19" y="22" width="13" height="1" fill="#90ADB7"/><rect x="32" y="22" width="1" height="1" fill="#BECDD0"/><rect x="33" y="22" width="1" height="1" fill="#F0F2EA"/><rect x="34" y="22" width="1" height="1" fill="#F5F5EA"/><rect x="35" y="22" width="1" height="1" fill="#A1AEB0"/><rect x="36" y="22" width="8" height="1" fill="#F0F2EA"/><rect x="0" y="23" width="3" height="1" fill="#F0F2EA"/><rect x="3" y="23" width="1" height="1" fill="#BECDD0"/><rect x="4" y="23" width="10" height="1" fill="#F0F2EA"/><rect x="14" y="23" width="1" height="1" fill="#BECDD0"/><rect x="15" y="23" width="3" height="1" fill="#90ADB7"/><rect x="18" y="23" width="4" height="1" fill="#D9E5E6"/><rect x="22" y="23" width="10" height="1" fill="#90ADB7"/><rect x="32" y="23" width="1" height="1" fill="#BECDD0"/><rect x="33" y="23" width="3" height="1" fill="#F0F2EA"/><rect x="36" y="23" width="8" height="1" fill="#E4EDEB"/><rect x="0" y="24" width="9" height="1" fill="#F0F2EA"/><rect x="9" y="24" width="1" height="1" fill="#BECDD0"/><rect x="10" y="24" width="1" height="1" fill="#F0F2EA"/><rect x="11" y="24" width="1" height="1" fill="#BECDD0"/><rect x="12" y="24" width="22" height="1" fill="#90ADB7"/><rect x="34" y="24" width="1" height="1" fill="#BECDD0"/><rect x="35" y="24" width="5" height="1" fill="#F0F2EA"/><rect x="40" y="24" width="1" height="1" fill="#BECDD0"/><rect x="41" y="24" width="3" height="1" fill="#F0F2EA"/><rect x="0" y="25" width="7" height="1" fill="#F0F2EA"/><rect x="7" y="25" width="1" height="1" fill="#BECDD0"/><rect x="8" y="25" width="3" height="1" fill="#90ADB7"/><rect x="11" y="25" width="6" height="1" fill="#D9E5E6"/><rect x="17" y="25" width="18" height="1" fill="#90ADB7"/><rect x="35" y="25" width="1" height="1" fill="#BECDD0"/><rect x="36" y="25" width="8" height="1" fill="#F0F2EA"/><rect x="0" y="26" width="3" height="1" fill="#F0F2EA"/><rect x="3" y="26" width="1" height="1" fill="#BECDD0"/><rect x="4" y="26" width="34" height="1" fill="#90ADB7"/><rect x="38" y="26" width="1" height="1" fill="#BECDD0"/><rect x="39" y="26" width="5" height="1" fill="#F0F2EA"/><rect x="0" y="27" width="3" height="1" fill="#90ADB7"/><rect x="3" y="27" width="11" height="1" fill="#D9E5E6"/><rect x="14" y="27" width="30" height="1" fill="#90ADB7"/></g>
+<text x="22" y="574" font-size="11" font-weight="400" fill="#52675a">Illustration – inte aktuellt naturläge.</text>
+</g>
+<g data-core="history">
+<rect x="12" y="593" width="366" height="39" rx="9" fill="#ffffff" stroke="#d8e1d7"/>
+<text x="22" y="617" font-size="14" font-weight="600" fill="#20352a">Historik</text>
+</g>
+<g data-core="nav">
+<rect x="8" y="647" width="374" height="68" rx="9" fill="#ffffff" stroke="#d8e1d7"/>
+<rect x="12" y="658" width="87.5" height="45" rx="6" fill="#e1ebdf" stroke="#748779"/>
+<text x="19" y="684" font-size="11" font-weight="600" fill="#20352a">Start</text>
+<rect x="103.5" y="658" width="87.5" height="45" rx="6" fill="#ffffff" stroke="#748779"/>
+<text x="110.5" y="684" font-size="11" font-weight="600" fill="#20352a">Flöde</text>
+<rect x="195" y="658" width="87.5" height="45" rx="6" fill="#ffffff" stroke="#748779"/>
+<text x="202" y="675" font-size="10" font-weight="600" fill="#20352a">Min</text>
+<text x="202" y="689" font-size="10" font-weight="400" fill="#20352a">bevakning</text>
+<rect x="286.5" y="658" width="87.5" height="45" rx="6" fill="#ffffff" stroke="#748779"/>
+<text x="293.5" y="684" font-size="11" font-weight="600" fill="#20352a">Utforska</text>
+</g></g></svg>
