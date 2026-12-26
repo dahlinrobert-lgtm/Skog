@@ -24,6 +24,13 @@ TARGETS = (
     ('planned_zip', 'range', '/geodataport/data/sksAvverkAnm_gpkg.zip'),
     ('completed_zip', 'range', '/geodataport/data/sksUtfordAvverk_gpkg.zip'),
 )
+SCOPES = {
+    'all': ('samrad', 'planned', 'completed'),
+    'priority': ('samrad', 'planned'),
+    'samrad': ('samrad',),
+    'planned': ('planned',),
+    'completed': ('completed',),
+}
 MAX_BYTES = 256 * 1024
 TIMEOUT = 8
 ATOM = '{http://www.w3.org/2005/Atom}'
@@ -135,10 +142,13 @@ def probe(target):
     return result
 
 
-def run():
+def run(scope='all'):
+    streams = SCOPES[scope]
+    targets = tuple(t for t in TARGETS if t[0].split('_', 1)[0] in streams)
+    excluded = [t[0] for t in TARGETS if t not in targets]
     reports = []
     stop = False
-    for target in TARGETS:
+    for target in targets:
         if stop:
             reports.append({'route': target[0], 'status': 'NOT_ATTEMPTED', 'reason': 'shared_host_connect_failed_or_access_denied'})
             continue
@@ -148,7 +158,15 @@ def run():
         stop = ((result['stage'] == 'connect' and result['status'] != 'PASS')
                 or result['http_status'] in (401, 403, 429))
     all_pass = all(r['status'] == 'PASS' for r in reports)
+    stream_status = {}
+    for stream in SCOPES['all']:
+        selected = [r for r in reports if r['route'].split('_', 1)[0] == stream]
+        stream_status[stream] = ('NOT_SELECTED' if not selected else
+                                 'PASS_METADATA_ONLY' if all(r['status'] == 'PASS' for r in selected)
+                                 else 'HOLD')
     print(json.dumps({'status': 'PASS_METADATA_ONLY' if all_pass else 'HOLD',
+                      'scope': scope, 'excluded_routes': excluded,
+                      'stream_status': stream_status,
                       'observed_at_utc': datetime.now(timezone.utc).isoformat(),
                       'routes': reports, 'source_query_or_collection': False,
                       'zip_body_read': False, 'files_written': False}, indent=2))
@@ -158,16 +176,17 @@ def run():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--confirm-metadata-only', action='store_true')
+    parser.add_argument('--scope', choices=tuple(SCOPES), default='all')
     parser.add_argument('--_worker', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     if not args.confirm_metadata_only:
         parser.error('Explicit --confirm-metadata-only required; no requests made')
     if args._worker:
-        return run()
+        return run(args.scope)
     try:
-        return subprocess.run([sys.executable, '-B', __file__, '--confirm-metadata-only', '--_worker'], timeout=100).returncode
+        return subprocess.run([sys.executable, '-B', __file__, '--confirm-metadata-only', '--scope', args.scope, '--_worker'], timeout=100).returncode
     except subprocess.TimeoutExpired:
-        print(json.dumps({'status': 'HOLD', 'reason': 'overall_100s_deadline', 'source_query_or_collection': False}))
+        print(json.dumps({'status': 'HOLD', 'reason': 'overall_100s_deadline', 'scope': args.scope, 'source_query_or_collection': False}))
         return 2
 
 
