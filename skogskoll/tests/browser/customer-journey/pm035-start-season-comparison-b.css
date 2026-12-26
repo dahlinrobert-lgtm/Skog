@@ -1,0 +1,5 @@
+/* Synthetic Start B only. Default hidden; no data or status writes. */
+.pm035-season-idle { display: none; }
+body.pm035-brand-start #workspace:not([hidden]):has(.pm035-primary [data-view="overview"][aria-current="page"]) #results:not([hidden]):has(> #status[data-status="empty"]) #event-panel:not([hidden]) .pm035-season-idle { display: block; margin: 12px 0 0; padding: 8px; border: 1px solid var(--skog-line); border-radius: var(--skog-radius-control); background: var(--skog-paper); }
+.pm035-season-idle svg { display: block; width: 100%; max-width: 176px; height: auto; margin: 0 auto; }
+.pm035-season-idle figcaption { color: var(--skog-muted); font-size: var(--skog-size-small); margin-top: 6px; }
