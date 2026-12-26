@@ -1465,3 +1465,8 @@ Omprövning före PR efter #2461: ny main `575f4c7bf5a89106556fd21c5604cd36e2c64
 ## 2026-12-26 – PM-035 documentary version review and inert patch rehearsal
 
 #2468 merged verified. [Private qualification plan §19](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md): upstream stable 1.66.1 identified after 1.66.0; separately generated version-specific inert candidate, historical 1.66.0 retained. 84/84 baseline, 8/8 patch review (75/75 nested derived regressions) PASS. Upstream license/source documented but actual image, package bytes, support/security, dependency/third-party terms and runtime remain unverified. Proposed 1.66.1 requires owner selection, exact private PR and separate run approval. No portal visual change, actual browser cases 0/45, no production/hosting; Azure HOLD #2466 independent.
+
+
+## 2026-12-26 – PM-035 owner-selected 1.66.1, private PR held
+
+#2470 merged. Owner selects 1.66.1 as the test candidate but expressly holds the private PR. [Private qualification plan §20](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md): separate synthetic readback format, bounded exact byte custody and full semantic replay with exact pinned gate; 11/11 new tests plus prior 84/84 + 8/8 (75/75 nested derived) PASS. No private write, actual artifact, metadata provider GET, browser, release or hosting authority; previous actual V3 browser cases 0/45. Azure regional HOLD #2466 independent.
