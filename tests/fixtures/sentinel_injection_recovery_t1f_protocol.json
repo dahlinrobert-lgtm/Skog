@@ -1,0 +1,103 @@
+{
+  "evaluator_sha256": "40b57c84ec8061552e3faea88b2242f3aaa894453c9083d65ed80e96271d2461",
+  "generator_sha256": "67555f925ad9a408ebffb0b554e091da5329af775799747c7644e16685b367fd",
+  "protocol": {
+    "amplitudes": [
+      0,
+      0.01,
+      0.025,
+      0.05,
+      0.075,
+      0.1,
+      0.15
+    ],
+    "counterfactual": "paired null no candidate anywhere; no causal claim",
+    "dev_seeds": [
+      1801,
+      1802
+    ],
+    "eval_seeds": [
+      1803,
+      1804
+    ],
+    "methods": {
+      "control": [
+        [
+          1,
+          1
+        ]
+      ],
+      "raw": [
+        [
+          1,
+          1
+        ]
+      ],
+      "stack": [
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          10
+        ]
+      ]
+    },
+    "null_budget_percent": 5,
+    "repeats": 32,
+    "scenarios": [
+      "clean",
+      "common",
+      "correlated",
+      "missing",
+      "differential",
+      "contaminated",
+      "transient",
+      "declared_unsafe"
+    ],
+    "selection": "max conservative hits, min early, min null false, shorter stack, lower threshold",
+    "thresholds": [
+      0.015,
+      0.02,
+      0.025,
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05,
+      0.055,
+      0.06,
+      0.065,
+      0.07,
+      0.075,
+      0.08,
+      0.085,
+      0.09,
+      0.095,
+      0.1,
+      0.105,
+      0.11,
+      0.115,
+      0.12,
+      0.125,
+      0.13,
+      0.135,
+      0.14,
+      0.145,
+      0.15,
+      0.155,
+      0.16,
+      0.165,
+      0.17,
+      0.175,
+      0.18,
+      0.185,
+      0.19,
+      0.195,
+      0.2,
+      0.3
+    ],
+    "version": "SAT-FUSION-T1F-1"
+  }
+}
