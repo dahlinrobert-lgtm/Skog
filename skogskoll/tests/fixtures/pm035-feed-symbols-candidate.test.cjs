@@ -42,3 +42,13 @@ test('planned and completed pixel icons are restricted to the matching synthetic
   for(const m of tags){assert.ok(m[2].includes('aria-hidden="true" focusable="false"'));assert.ok([...m[2].matchAll(/<rect [^>]+>/g)].every(r=>r[0].includes('width="1" height="1"')));if(m[1]==='completed'){const cells=[...m[2].matchAll(/<rect x="(\d+)" y="(\d+)"/g)].map(r=>Number(r[1]));assert.ok(cells.some(x=>x<=10)&&cells.some(x=>x>=14));assert.ok(!cells.some(x=>x>10&&x<14));}}
   assert.ok(candidate.includes('En osäker satellitobservation får ingen av dessa symboler.'));
 });
+
+test('spruce and pine share actual 24 by 28 CSS pixel box; planned icon uses axe and intact log',()=>{
+  assert.ok(candidate.includes('.feed-symbol{width:24px;height:28px;flex:none;display:block}'));
+  const solo=[...candidate.matchAll(/<svg class="feed-symbol" viewBox="([^"]+)"[^>]*>/g)];assert.equal(solo.length,3);assert.ok(solo.every(m=>m[1]==='0 0 29 34'));
+  const tags=[...candidate.matchAll(/<svg class="feed-event-icon" data-event-icon="planned"[^>]*>([\s\S]*?)<\/svg>/g)];assert.equal(tags.length,2);assert.equal(tags[0][1],tags[1][1]);
+  const cells=[...tags[0][1].matchAll(/<rect x="(\d+)" y="(\d+)" width="1" height="1" fill="([^"]+)"\/>/g)].map(m=>[+m[1],+m[2],m[3]]);
+  assert.equal(cells.filter(c=>c[1]>=10).length,116);assert.equal(cells.filter(c=>c[1]<10).length,55);
+  for(let y=4;y<=9;y++)assert.ok(cells.some(([x,yy,c])=>x===15-y&&yy===y&&c==='#895b3e'));
+  assert.ok(candidate.includes('Yxa och hel stock betyder avverkningsanmälan'));assert.ok(!candidate.includes('Motorsåg och hel stock betyder avverkningsanmälan'));
+});
