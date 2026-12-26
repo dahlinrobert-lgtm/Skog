@@ -1239,3 +1239,8 @@ Verifiering: 9/9 nya offline Python, 8/8 tidigare retirement-test omkörda PASS,
 ## PM-035-V1-SYMBOL-BOARD-009 – gemensam nio-motivstavla (2026-12-26)
 
 #2396/#2405 merged verifierat. Se [samlad symboltavla och fortsatt gemensam utvecklingsplan](PM_035_V1_SYMBOL_BOARD_NINE_20261226.md). Bevarar gamla tavlan och all artwork, kompletterar två reserverade platser. 34/34 lokala testmetoder, offline raster 320/390 inspekterad; PD05–07/BV01–08 NOT_RUN. Nästa efter granskad merge: separat syntetisk kartkontext och textlegend, därefter mänsklig visuell/semantisk granskning samt separat PM025 evidence/rights gate; årstidsillustrationer separat utan logotypändring.
+
+
+## PM-035-V1-MAP-LEGEND-010 – syntetisk kartlegend (2026-12-26)
+
+#2408 verifierad merged. [Separat kartkontext](PM_035_V1_MAP_LEGEND_20261226.md) visar nio exakt återanvända motiv och textlegend A–I, separat påhittad yta vid skyddsmotivet, källstatus endast som explicita syntetiska exempel. 41/41 Node PASS, XML parse och två offline rasterprov inspekterade. PD05–07/BV01–08 NOT_RUN. Nästa efter ägarm merge: separat D/E-liknande offline kartprov med syntetisk täthet, markeringsval och status; kvalificerad browser-/mänsklig granskning och PM025 evidence/rights gate separat före kundintegration.
