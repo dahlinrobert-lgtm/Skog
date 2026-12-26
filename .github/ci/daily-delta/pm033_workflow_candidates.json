@@ -1,0 +1,257 @@
+{
+  "schema": "pm033-inert-workflow-candidates-v1",
+  "deployable": false,
+  "dispatch_allowed": false,
+  "phase": "test_only_candidate",
+  "candidates": {
+    "planned": {
+      "source_scope": "national-planned-notifications",
+      "source_fixture": "fixture-planned",
+      "reviewed_live_path": ".github/workflows/national-monitor.yml",
+      "reviewed_live_blob": "ac5845c2bbe1d1882eba04421ea3db1c79fbbe9b",
+      "future_collection": {
+        "collector": "scripts/monitor_national.py",
+        "failure_artifact": {
+          "name": "national-scan-failure-diagnostics",
+          "path": "national-scan-diagnostics.json",
+          "retention_days": 30
+        },
+        "archive_paths": [
+          "data/national/latest-manifest.json",
+          "data/national/snapshots"
+        ],
+        "activation": "HOLD",
+        "archive_requires": [
+          "authorized_run",
+          "complete_stable_inventory",
+          "qualified_private_custody",
+          "independent_checkpoint",
+          "separate_archive_write_authority"
+        ]
+      },
+      "workflow_shape": {
+        "name": "PM033 planned test-only candidate",
+        "on": {
+          "pull_request": {
+            "paths": [
+              "scripts/monitor_national.py",
+              "tests/test_monitor_national.py",
+              ".github/workflows/national-monitor.yml"
+            ]
+          },
+          "push": {
+            "branches": [
+              "main"
+            ],
+            "paths": [
+              "scripts/monitor_national.py",
+              "tests/test_monitor_national.py",
+              ".github/workflows/national-monitor.yml"
+            ]
+          },
+          "workflow_dispatch": {}
+        },
+        "permissions": {
+          "contents": "read"
+        },
+        "concurrency": {
+          "group": "national-planned-harvest-archive",
+          "cancel-in-progress": false
+        },
+        "jobs": {
+          "test": {
+            "if": "github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
+            "runs-on": "ubuntu-latest",
+            "timeout-minutes": 30,
+            "steps": [
+              {
+                "uses": "actions/checkout@v4",
+                "with": {
+                  "persist-credentials": false
+                }
+              },
+              {
+                "uses": "actions/setup-python@v5",
+                "with": {
+                  "python-version": "3.12"
+                }
+              },
+              {
+                "run": "python -m pip install -r requirements.txt"
+              },
+              {
+                "run": "python -m unittest discover -s tests -p 'test_monitor_national.py' -v"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "samrad": {
+      "source_scope": "regional-samrad-pilot",
+      "source_fixture": "fixture-samrad",
+      "reviewed_live_path": ".github/workflows/collect-samrad.yml",
+      "reviewed_live_blob": "13153bcc98b8f5176d89de0695ef7219b3335d99",
+      "future_collection": {
+        "collector": "scripts/collect_samrad.py",
+        "failure_artifact": null,
+        "archive_paths": [
+          "data/samrad_latest.json",
+          "data/samrad_latest_manifest.json",
+          "data/harvest_event_bundle.json",
+          "docs/data/harvest_event_bundle.json",
+          "data/samrad_snapshots"
+        ],
+        "activation": "HOLD",
+        "archive_requires": [
+          "authorized_run",
+          "complete_configured_scope",
+          "qualified_private_custody",
+          "independent_checkpoint",
+          "separate_event_bundle_review",
+          "separate_archive_write_authority"
+        ]
+      },
+      "workflow_shape": {
+        "name": "PM033 samrad test-only candidate",
+        "on": {
+          "pull_request": {
+            "paths": [
+              "scripts/collect_samrad.py",
+              "scripts/build_harvest_event_bundle.py",
+              "tests/test_collect_samrad.py",
+              "tests/test_harvest_event_bundle.py",
+              "data-platform/schemas/event-bundle.schema.json",
+              "data-platform/scripts/validate_event_bundle.py",
+              "config/area.json",
+              "requirements.txt",
+              ".github/workflows/collect-samrad.yml"
+            ]
+          },
+          "push": {
+            "branches": [
+              "main"
+            ],
+            "paths": [
+              "scripts/collect_samrad.py",
+              "scripts/build_harvest_event_bundle.py",
+              "tests/test_collect_samrad.py",
+              "tests/test_harvest_event_bundle.py",
+              "data-platform/schemas/event-bundle.schema.json",
+              "data-platform/scripts/validate_event_bundle.py",
+              "config/area.json",
+              "requirements.txt",
+              ".github/workflows/collect-samrad.yml"
+            ]
+          },
+          "workflow_dispatch": {}
+        },
+        "permissions": {
+          "contents": "read"
+        },
+        "concurrency": {
+          "group": "samrad-pilot-archive",
+          "cancel-in-progress": false
+        },
+        "jobs": {
+          "test": {
+            "if": "github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
+            "runs-on": "ubuntu-latest",
+            "timeout-minutes": 30,
+            "steps": [
+              {
+                "uses": "actions/checkout@v4",
+                "with": {
+                  "persist-credentials": false
+                }
+              },
+              {
+                "uses": "actions/setup-python@v5",
+                "with": {
+                  "python-version": "3.12"
+                }
+              },
+              {
+                "run": "python -m pip install -r requirements.txt"
+              },
+              {
+                "run": "python -m unittest discover -s tests -p 'test_collect_samrad.py' -v\npython -m unittest discover -s tests -p 'test_harvest_event_bundle.py' -v"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "diagnostic": {
+      "source_scope": "national-planned-final-id-diagnostic",
+      "source_fixture": null,
+      "reviewed_live_path": null,
+      "reviewed_live_blob": null,
+      "future_collection": {
+        "collector": null,
+        "failure_artifact": null,
+        "archive_paths": [],
+        "activation": "HOLD",
+        "archive_requires": []
+      },
+      "workflow_shape": {
+        "name": "PM033 diagnostic test-only candidate",
+        "on": {
+          "pull_request": {
+            "paths": [
+              ".github/ci/daily-delta/national_partial_diagnostic_fixture.py",
+              ".github/ci/daily-delta/test_national_partial_diagnostic_fixture.py",
+              ".github/ci/daily-delta/pm033_workflow_candidates.json",
+              ".github/ci/daily-delta/pm033_workflow_candidate_fixture.py",
+              ".github/ci/daily-delta/test_pm033_workflow_candidate_fixture.py"
+            ]
+          },
+          "push": {
+            "branches": [
+              "main"
+            ],
+            "paths": [
+              ".github/ci/daily-delta/national_partial_diagnostic_fixture.py",
+              ".github/ci/daily-delta/test_national_partial_diagnostic_fixture.py",
+              ".github/ci/daily-delta/pm033_workflow_candidates.json",
+              ".github/ci/daily-delta/pm033_workflow_candidate_fixture.py",
+              ".github/ci/daily-delta/test_pm033_workflow_candidate_fixture.py"
+            ]
+          },
+          "workflow_dispatch": {}
+        },
+        "permissions": {
+          "contents": "read"
+        },
+        "concurrency": {
+          "group": "pm033-final-inventory-diagnostic-test-only",
+          "cancel-in-progress": false
+        },
+        "jobs": {
+          "test": {
+            "if": "github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
+            "runs-on": "ubuntu-latest",
+            "timeout-minutes": 30,
+            "steps": [
+              {
+                "uses": "actions/checkout@v4",
+                "with": {
+                  "persist-credentials": false
+                }
+              },
+              {
+                "uses": "actions/setup-python@v5",
+                "with": {
+                  "python-version": "3.12"
+                }
+              },
+              {
+                "run": "python -B -m unittest discover -s .github/ci/daily-delta -p 'test_national_partial_diagnostic_fixture.py' -v"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
