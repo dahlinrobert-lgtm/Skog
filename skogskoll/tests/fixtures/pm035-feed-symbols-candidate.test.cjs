@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const base = fs.readFileSync(path.join(__dirname,'pm035-integrated-layout.html'),'utf8');
 const candidate = fs.readFileSync(path.join(__dirname,'pm035-feed-symbols-candidate.html'),'utf8');
-const strip = s => s.replace(/<!-- FEED-SYMBOLS-([abc]) -->[\s\S]*?<!-- \/FEED-SYMBOLS-\1 -->/g,'').replace(/<!-- FEED-SYMBOLS-LEGEND -->[\s\S]*?<!-- \/FEED-SYMBOLS-LEGEND -->/g,'').replace(/\n\/\* FEED-SYMBOLS-STYLE \*\/[\s\S]*?\/\* \/FEED-SYMBOLS-STYLE \*\/\n/,'').replace('<title>Skogssikt – PM-035 flödessymbolprov</title>','<title>Skogssikt – PM-035 integrerat fyrvyprov</title>');
+const strip = s => s.replace(/<!-- FEED-EVENT-ICON-(planned|completed) -->[\s\S]*?<!-- \/FEED-EVENT-ICON-\1 -->/g,'').replace(/<!-- FEED-SYMBOLS-([abc]) -->[\s\S]*?<!-- \/FEED-SYMBOLS-\1 -->/g,'').replace(/<!-- FEED-SYMBOLS-LEGEND -->[\s\S]*?<!-- \/FEED-SYMBOLS-LEGEND -->/g,'').replace(/\n\/\* FEED-SYMBOLS-STYLE \*\/[\s\S]*?\/\* \/FEED-SYMBOLS-STYLE \*\/\n/,'').replace('<title>Skogssikt – PM-035 flödessymbolprov</title>','<title>Skogssikt – PM-035 integrerat fyrvyprov</title>');
 test('candidate consists solely of marked card decorations, legend, style and title',()=>assert.equal(strip(candidate),base));
 test('existing navigation, filter, logo and journey script is unchanged and parses',()=>{
   const scripts=s=>[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
@@ -20,11 +20,37 @@ test('Start and Flow use identical synthetic metadata per area',()=>{
     const card=cards[0]; assert.ok(card.includes('Fiktiva exempelvärden')); assert.ok(card.includes('data-species="'+type+'"'));assert.ok(card.includes(label));
     assert.ok(card.includes('data-area-ha="'+ha+'" data-area-dots="'+dots+'"'));assert.ok(card.includes(ha.replace('.',',')+' ha'));
     assert.equal([...card.matchAll(/<circle /g)].length,dots);
-    assert.ok([...card.matchAll(/<rect [^>]+>/g)].every(m=>m[0].includes('width="3" height="3"')));
+    assert.ok([...card.matchAll(/<rect [^>]+>/g)].every(m=>(m[0].includes('width="3" height="3"')||m[0].includes('width="1.65" height="1.65"'))));
     assert.equal([...card.matchAll(/<svg [^>]+>/g)].length,2);
     assert.ok([...card.matchAll(/<svg [^>]+>/g)].every(m=>m[0].includes('aria-hidden="true" focusable="false"')));
   }
 });
 test('legend has explicit nonoverlapping thresholds and fail-closed unknown semantics',()=>{
   for(const s of ['Över 0 till och med 5 ha','Över 5 till och med 10 ha','Över 10 till och med 20 ha','Över 20 ha','Saknat eller ej kvalificerat underlag: ingen träd-/arealsymbol','texten ”Okänt”'])assert.ok(candidate.includes(s));
+});
+
+test('detailed pine is identical in all three placements, 73 fine square cells and brown trunk',()=>{
+  const trees=[...candidate.matchAll(/<svg class="feed-symbol(?: tree-pair)?"[^>]*>([\s\S]*?)<\/svg>/g)].map(m=>m[1]).filter(s=>s.includes('width="1.65"')).map(s=>s.includes('translate(30 0)')?s.split('<g transform="translate(30 0)">')[1]:s.replace(/<\/g>/g,''));
+  assert.equal(trees.length,3); assert.equal(new Set(trees.map(s=>s.replace(/<\/g>/g,''))).size,1);
+  for(const s of trees){const cells=[...s.matchAll(/<rect x="([^"]+)" y="([^"]+)" width="1.65" height="1.65" fill="([^"]+)"\/>/g)].map(m=>[Number(m[1]),Number(m[2]),m[3]]);assert.equal(cells.length,73);assert.equal(new Set(cells.map(([x,y])=>x+','+y)).size,73);for(let y=3;y<=15;y++){assert.ok(cells.some(([x,yy,c])=>x===13.65&&yy===0.5+2*y&&c==='#895b3e'));assert.ok(cells.some(([x,yy,c])=>x===15.55&&yy===0.5+2*y&&c==='#a4744f'));}}
+});
+test('planned and completed pixel icons are restricted to the matching synthetic event titles',()=>{
+  const tags=[...candidate.matchAll(/<b><!-- FEED-EVENT-ICON-(planned|completed) -->(<svg[^>]*>[\s\S]*?<\/svg>)<!-- \/FEED-EVENT-ICON-\1 -->([^<]+)<\/b>/g)];assert.equal(tags.length,3);
+  assert.equal(tags.filter(m=>m[1]==='planned'&&m[3]==='Ny avverkningsanmälan').length,2);
+  assert.equal(tags.filter(m=>m[1]==='completed'&&m[3]==='Utförd avverkning – fiktivt exempel').length,1);
+  assert.equal(new Set(tags.filter(m=>m[1]==='planned').map(m=>m[2])).size,1);
+  for(const m of tags){assert.ok(m[2].includes('aria-hidden="true" focusable="false"'));assert.ok([...m[2].matchAll(/<rect [^>]+>/g)].every(r=>r[0].includes('width="1" height="1"')));if(m[1]==='completed'){const cells=[...m[2].matchAll(/<rect x="(\d+)" y="(\d+)"/g)].map(r=>Number(r[1]));assert.ok(cells.some(x=>x<=10)&&cells.some(x=>x>=14));assert.ok(!cells.some(x=>x>10&&x<14));}}
+  assert.ok(candidate.includes('En osäker satellitobservation får ingen av dessa symboler.'));
+});
+
+test('spruce and pine share actual 24 by 28 CSS pixel box; planned icon uses bow saw and intact log',()=>{
+  assert.ok(candidate.includes('.feed-symbol{width:24px;height:28px;flex:none;display:block}'));
+  const solo=[...candidate.matchAll(/<svg class="feed-symbol" viewBox="([^"]+)"[^>]*>/g)];assert.equal(solo.length,3);assert.ok(solo.every(m=>m[1]==='0 0 29 34'));
+  const tags=[...candidate.matchAll(/<svg class="feed-event-icon" data-event-icon="planned"[^>]*>([\s\S]*?)<\/svg>/g)];assert.equal(tags.length,2);assert.equal(tags[0][1],tags[1][1]);
+  const cells=[...tags[0][1].matchAll(/<rect x="(\d+)" y="(\d+)" width="1" height="1" fill="([^"]+)"\/>/g)].map(m=>[+m[1],+m[2],m[3]]);
+  assert.equal(cells.filter(c=>c[1]>=10).length,116);assert.equal(cells.filter(c=>c[1]<10).length,50);
+  for(let x=9;x<=16;x++)assert.ok(cells.some(([xx,y,c])=>xx===x&&y===1&&c==='#b17a43'));
+  for(let x=5;x<=20;x++)assert.ok(cells.some(([xx,y])=>xx===x&&y===9));
+  for(let y=5;y<=8;y++)assert.ok(cells.some(([x,yy,c])=>x===21&&yy===y&&c==='#344238'));
+  assert.ok(candidate.includes('Bågsåg på hel liggande stock betyder avverkningsanmälan'));assert.ok(!candidate.includes('Yxa och hel stock betyder avverkningsanmälan'));
 });
