@@ -204,3 +204,53 @@ Deterministisk stdout-rendering (Python `-I -S -B`); adapter och fyra tidigare k
 **Nästa utvecklingsordning:** 1) Ägaren granskar och mergar denna isolerade kandidat-PR. 2) Konkret dokumentär support/origin/licensgranskning för 1.66.0 och kvarvarande scope/retention, separat uttryckligt val av exakt privat workflow-PR (utan dispatch eller automatisk körning; aktuell restricted policy och frånvaro av oväntade workflows kontrolleras). 3) Efter separat merge: färsk private/main/head/revision/policy/zero-run/owner och compute/storage/hard-stop samt explicit beslut om högst en live metadata-only run, max 5 min, ingen retry. 4) Individuell privat originalbyte-readback och bedömning, retire workflow. Vid HOLD ingen automatisk omkörning; B runtime byte-lock, C isolation rehearsal, D första sju riktiga portalfall och E privat beta separata beslut. Azure regional access HOLD #2466 kvar oberoende; ingen ny Azure-resurs eller hosting.
 
 Publiceringspreflight 2026-12-26T21:13:57Z: bas `79fde2c23ba856554f1cdf0f12f8a6f3236599ca`, 23 observerade öppna PR, komplett paginerad observation, nio äldre handover-only REVIEW, inga aktiva HOLD; offline preflight exit 2. Unika append-only sektioner på färsk main; äldre PR får inte stängas eller antas säkra. Ägargranskning och ny kontroll före merge, ingen auto-merge.
+
+
+## 19. 2026-12-26 – dokumentär Playwright-version/provenance/licens och separat 1.66.1 patch rehearsal
+
+#2468 merged verifierad. §18:s 1.66.0-fil, tidigare godkända privata fyra source blobs och förbrukad custody-workflow behålls exakt och historiskt. Nyare dokumentär releaseobservation motiverar ett **föreslaget**, ännu inte valt, versionsbyte innan första verkliga metadata-engångsprov. Ingen runtime- eller privat transferautorisation.
+
+### Dokumentära källor (lästa 2026-12-26)
+
+| Underlag | Verifierad observation / begränsning |
+| --- | --- |
+| [Microsoft Playwright releases](https://github.com/microsoft/playwright/releases), [v1.66.1](https://github.com/microsoft/playwright/releases/tag/v1.66.1) | 1.66.0 publicerad 10 dec, 1.66.1 publicerad 18 dec och märkt Latest vid läsning. Release notes anger senare browser revisions, uppdaterad Node LTS i Docker och Firefox-relaterade korrigeringar. Detta bevisar inte sluten CVE-/patchstatus eller att nyare version är tillgänglig i registry. |
+| [Docker](https://playwright.dev/docs/docker) och [installation](https://playwright.dev/docs/intro) | Microsoft beskriver MCR som publiceringskanal, Noble 24.04, test/dev och att browser/system dependencies ingår men separat Playwright-paket behövs; exakt test/image-version ska matcha. Läsningen visar exempel för 1.66.0, inte faktiskt 1.66.1-tagmanifest. Aktuella installationskrav anger stödda Node 22.x/24.x/26.x och Ubuntu 24.04 bland plattformar; exakt image Node version måste senare verifieras. Root deaktiverar Chromium sandbox; ingen sänkning av Skogssikts isolation/privilege-grindar, ingen publik server eller extern site-test här. |
+| [Security policy](https://github.com/microsoft/playwright/security/policy), [repo advisories](https://github.com/microsoft/playwright/security/advisories) | Microsofts reporting policy och vid läsning ingen publicerad repo-advisory i visad lista. Detta är inte uttömmande ekosystem-/browser-/OS-CVE-bedömning, versionens supportperiod/garanti är inte fastställd. |
+| [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) och taggade LICENSE/NOTICE/package.json | Källprojektet och båda paketdeklarationerna anger Apache-2.0; Microsoft NOTICE anger härledd Puppeteer-kod. Privata testförberedelser är inte redistribution av runtime. Vid eventuell distribution bevara licens/attribution, markera ändringar och beakta NOTICE enligt villkoren; varje browser, FFmpeg, Node, OS-paket och alla transitive notices/licenser i den faktiska bilden måste granskas separat. Ingen full binär/SBOM/licensattest, inga nya redistribution- eller publiceringsrättigheter. |
+
+GitHub read-only identifierade taggobjekten som direkta commits: `3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4` (1.66.0), `4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd` (1.66.1). 12/12 filer återlästa på de exakta commits och matchade taggfilernas content/blob. För båda versionerna: LICENSE `df112373eb2e23e459bf93ec412be1764dc5a38b`, NOTICE `814ec1696f7ad36c1b524fb6adeef14b4b367fec`, SECURITY.md `6b906d43bc2057e6a832c3236897b2e514d6e1e7`, utils/docker/Dockerfile.noble `9b4024d8959b18b8c711d310de13af14fd9b8fa7`. Källfilen använder Noble, installerar Node, browseravhängigheter och Chromium/Firefox/WebKit under build samt definierar source/version labels; detta är källkod, inte faktisk image config. Package manifests:
+
+| Version | packages/playwright/package.json | packages/playwright-core/package.json |
+| --- | --- | --- |
+| 1.66.0 | `fc41cf47f49aff08d66d45ee4c37c44d5a0d813d` | `ca96828b79f3dd6df84d50d88c85b21fa41a02c3` |
+| 1.66.1 | `bf2235589757b069705677e287f2ffe09334a942` | `a7376e45892254fe0c30f581106c751194e1b04b` |
+
+Källmanifest: exakta names/versions, Microsoft author, repo URL, Apache-2.0, `engines.node >=20`, playwright dependency exakt matchad playwright-core. Varken källtagg, dokumentär support, npm-deklaration, framtida OCI tag/digest eller SRI ersätter byte/signatur/provenance/SBOM kontroll. Ingen av de fem faktiska runtime-metadata GET-routes kördes; inga npm-/MCR-requests, downloads, installations eller browserstarts. Dokumentära webb-/GitHub source-läsningar skilda från engångsprovet.
+
+### Inert patch rehearsal
+
+Föreslå 1.66.1 i stället för 1.66.0 för kommande prov (nyare stable med browserkorrigeringar, undvik dubbelt faktisk kvalificeringsarbete); **ägaren väljer först efter granskning**. Inga ändringar av mergad v1.66.0, inte flytande latest. Tre nya review-fixtures i `skogskoll/tests/fixtures/`:
+
+- `pm035-metadata-patch-review.py`: 5972 bytes SHA-256 `9974d270d8864b92948c2caed7efe834492804cf0780a410fd95c1573cf90c15`; 12 fasta baseline SHA-pins, exact count-checked version/identity/derived-pin substitutions. Ingen CLI; fresh tempdir och deterministisk renderer, ingen workflow installation/aktivering eller baseline overwrite.
+- `pm035-metadata-patch-review.test.py`: 6506 bytes SHA-256 `bc79b27e34e94c352888cd187c28cbc29f9904813eab1aa4ae8a76706ba45101`; åtta testmetoder, inklusive 75 nested derived regressions.
+- `pm035-private-metadata-runner-v1661.yml.txt`: 70551 bytes SHA-256 `fc425ab00ecbd115e9a9c96dff0c57afa5f9059d60e42cfdbf2b35a39001540e`; exakt inert render, ej workflow. Föreslagen separat framtida workflow path `.github/workflows/pm035-consolidated-metadata-1661-01.yml`, archive `pm035-private-metadata-1661-01.zip`, new receipt/schema identity; 1.66.0 gamla paths/status/pins lämnas. Ingen ny checkout/action, budget, 5 GET/2 MiB/120 s transport/135 s supervisor/300 s job, private permissions={}, 3-day retention och HOLD authority oförändrade.
+
+Härledda fyra versionerade source bytes (samma filnamn endast inne i tillfällig derived katalog, inte ersättningar i main/private):
+
+| Fil | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `pm035-playwright-metadata-preflight.py` | 7540 | `3d87a8730083a3f54c8ccdd8d3cb193d7d4eada2afbf958a6d960bfed548766a` |
+| `pm035-playwright-metadata-preflight.test.py` | 5542 | `92d19847b865f19676c763ce09f62984f55b3def36933d9f09c912e091c4a567` |
+| `pm035-playwright-metadata-transport.py` | 11622 | `5dd0ed111fb3067788c993fe24e285da3276ba33f7d2bd4cceaa1417e9a9e7d5` |
+| `pm035-playwright-metadata-transport.test.py` | 9995 | `bcd06355e6222fd2141aef78132f1c8158b2a53f37b2cdcc4a52da12a383d412` |
+
+Övriga härledda bytes (namn i generatorn): custody.py `88b71891ef375c9dfbf19602ae8e548ef8712d4037f7bb9eee9b758f9b4d941e`, archive.py `6d5befe2b0cdb146a717ee3b45ae2b024268bac5328b372a6e200662cdd85f2f`, adapter.py (runner.py) `d8a1f13491a1c65822166f7252b3e8e6a8067dcf88799fe562e1450ffd398b50`, runner-render.py `b932ff5d0679eb1ebb81d5d55e18b694b066d68206f722545b589464e68e6252`, runner.test.py `63795652c4b94ec4b2fe0f4b268c688b2c126e0768e0ccfd41559e14df05c9f9`; custody/archive test bytes oförändrade. Generatorn och de exakta gamla pins är auktoritativa för reproduktion av kandidaten, härledda kopior är inte en andra levande source path.
+
+**Verifiering:** 15/15 tidigare public blobs och 4/4 private/main gamla source match. Read-only privat repo/tree: exakt tidigare workflow (disabled_manually), exakt en tidigare success-run, 0 privata öppna PR. Workflow collection connector var ej tillgänglig men exakt trädfil och individuell state lästa; policy/budget ej verifierade nu. Python 3.12.16 `-I -S -B`: tidigare 84/84 omkört, 8/8 patch review inklusive 75/75 derived regression methods PASS (84+8+75=167 metodexekveringar, ej 167 unika funktioner). Cross-version tests: exact drift rejection, source mix, old/new allowed paths, invocation, summary/receipt, schemas, archive names and unchanged budgets/authority; YAML structure och Bash syntax båda PASS. 12/12 upstream tag-to-commit source file matches. Ej live Github host, support/SBOM/signatur, actual runtime metadata, artifact readback, browser; 0/8 real gates, 0/45 actual portal browser cases.
+
+**Nästa arbetssteg:** owner väljer exakt kandidatversion före privat PR; rekommendation 1.66.1. Vid val: verifiera ny versioned source custody (fyra nya härledda bytes i separat versionerad privat plats, utan overwrite av gamla) och exakt ny sealed candidate; granska artifact/readback, budget inklusive hard-stop, policy och workflow availability. Separat konkret godkännande av exakt privat PR utan körning, följt av separat färsk preflight/one-shot-beslut (max fem metadata GET, max fem min, 0 extra betalda resurser, ingen retry). Fullständigt support/secure-runtime/licensbeslut kvarstår före anskaffning, B byte-lock, C isolation, D första sju riktiga portalfall. Ingen produktions- eller hostingändring. Azure regional access HOLD #2466 oberoende, ingen ny Azure-kontakt.
+
+#2469 merged före publicering: jämförelse från föregående bas visar endast central handover, separat flow-start-filterdoc och två Node-fixtures; alla 15 tidigare metadata source/test/YAML blobs exakt återlästa mot nya main. Den nya radvisa startvyn och kommun-/kategori-filterkandidaten hanteras i eget designspår; den befintliga 45-fallsmatrisen är historisk för portal V3 och behöver separat requalification för nya layoutval, inte täckt av detta metadataarbete.
+
+Publiceringspreflight 2026-12-26T21:26:38Z: bas `5ee5ac45f09dd339ea198df9e15109169c1176b9`, 23 observerade öppna PR, komplett paginerad observation, nio äldre handover-only REVIEW, inga aktiva HOLD; offline preflight exit 2. Föregående HOLD på #2469 löst genom merge och ny bas; unika append-only sektioner, inga äldre PR stängda. Ägargranskning och ny kontroll före merge, ingen auto-merge.

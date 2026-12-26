@@ -1460,3 +1460,8 @@ Omprövning före PR efter #2461: ny main `575f4c7bf5a89106556fd21c5604cd36e2c64
 ## 2026-12-26 – PM-035 sealed metadata adapter candidate
 
 #2467 merged verified. [Private qualification plan §18](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md): inert adapter + deterministic sealed .yml.txt + offline tests, no workflow installation. 84/84 offline Python methods, 11/11 inherited public blobs and 4/4 public/private source pins matched; YAML/Bash syntax PASS. Bounded exact original ZIP/partial HOLD custody; future actual host/network/support/readback/budget and private transfer/dispatch require separate review. No visual or portal asset change, no actual browser (0/45), no production or hosting change. Azure regional access HOLD #2466 remains independently open. Owner review, no auto-merge.
+
+
+## 2026-12-26 – PM-035 documentary version review and inert patch rehearsal
+
+#2468 merged verified. [Private qualification plan §19](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md): upstream stable 1.66.1 identified after 1.66.0; separately generated version-specific inert candidate, historical 1.66.0 retained. 84/84 baseline, 8/8 patch review (75/75 nested derived regressions) PASS. Upstream license/source documented but actual image, package bytes, support/security, dependency/third-party terms and runtime remain unverified. Proposed 1.66.1 requires owner selection, exact private PR and separate run approval. No portal visual change, actual browser cases 0/45, no production/hosting; Azure HOLD #2466 independent.
