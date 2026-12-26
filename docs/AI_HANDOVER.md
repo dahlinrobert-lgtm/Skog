@@ -14963,3 +14963,8 @@ Privat #2 och #2449 merged. [Privat kvalificeringsplan §12](PM_035_PRIVATE_BETA
 
 
 **Omprövning efter #2449/#2451:** båda merges verifierade; färsk main `62a5d59ba0ac0e726129ca4e14bd353ab7773b4e`. Tidigare kandidat `aaffb4a5d4f66a4eeb3915b3d9698dec29d683c3` bevaras. Parallella snapshot-/betadokument och privata kvalificeringsgrindar bevarade; 59 ärvda blobbar matchade. 178/178 Node + 10/10 Python omkörda PASS, båda leveransfilerna verifierade (18/18 portalassets och exakt preview). Ingen hosting/browser/AT, privat repo eller aktiveringsåtgärd. Färsk preflight 2026-12-26T19:08:49Z: 24 observerade öppna, nio äldre handover-only REVIEW, inga aktiva HOLD.
+
+
+## 2026-12-26 – PM-035 privat betakvalificering: sparad policy och budgetobservation
+
+#2451/#2453 merged verifierade. [Separat kvalificeringsplan §13](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md): owner sparade begränsad extern Actions-policy med full SHA, read-only default-token och sharing/fork/PR-write off; inkluderad kapacitet och nollbudget med kostnadsspärr observerade via owner's UI, settings/budget ej API-attesterade. Privat main oförändrad, exakt sex blobbar/enda godkänd workflow, 0 runs/artifacts/öppna PR. Upstream exakt action.yml återläst, officiellt dokumentärt standard Ubuntu/Node24/direct-upload-stöd; lokalt 1112 bytes/SHA/åtta syntetiska ZIP-medlemmar PASS. Ingen faktisk hosted runtime, upload/download eller settings write här. Nästa: efter merge och färsk preflight separat uttryckligt ownergodkännande för högst en manuell owner-dispatch max 3 min, ingen retry/extra kostnad; separat privat byte-readback. 0/8 real gates, 0/45 browser; ingen hosting/release.
