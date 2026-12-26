@@ -28,3 +28,17 @@ test('Start and Flow use identical synthetic metadata per area',()=>{
 test('legend has explicit nonoverlapping thresholds and fail-closed unknown semantics',()=>{
   for(const s of ['Över 0 till och med 5 ha','Över 5 till och med 10 ha','Över 10 till och med 20 ha','Över 20 ha','Saknat eller ej kvalificerat underlag: ingen träd-/arealsymbol','texten ”Okänt”'])assert.ok(candidate.includes(s));
 });
+
+test('pine has a fully brown continuous stem, three branch cells and three green tips in all uses',()=>{
+  const expected = [[13,1,'#895b3e'],[5,5,'#527d49'],[9,5,'#895b3e'],[13,5,'#895b3e'],[17,5,'#895b3e'],[21,5,'#527d49'],[13,9,'#895b3e'],[5,13,'#527d49'],[9,13,'#895b3e'],[13,13,'#895b3e'],[13,17,'#895b3e'],[13,21,'#895b3e'],[13,25,'#895b3e'],[13,29,'#895b3e']];
+  const pineCells = [...candidate.matchAll(/<svg class="feed-symbol(?: tree-pair)?"[^>]*>([\s\S]*?)<\/svg>/g)].map(m=>m[1]).filter(s=>s.includes('#895b3e')).map(s=>s.includes('translate(30 0)')?s.split('<g transform="translate(30 0)">')[1]:s);
+  assert.equal(pineCells.length,3);
+  for(const s of pineCells){
+    const cells=[...s.matchAll(/<rect x="(\d+)" y="(\d+)" width="3" height="3" fill="([^"]+)"\/>/g)].map(m=>[Number(m[1]),Number(m[2]),m[3]]);
+    assert.deepEqual(cells,expected);
+    assert.equal(cells.filter(([x,,color])=>x===13&&color==='#895b3e').length,8);
+    assert.equal(cells.filter(([x,,color])=>x!==13&&color==='#895b3e').length,3);
+    assert.equal(cells.filter(([,,color])=>color==='#527d49').length,3);
+  }
+  assert.ok(candidate.includes('genomgående brun stam och tre glesa grenar'));
+});
