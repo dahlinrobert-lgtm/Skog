@@ -1,0 +1,37 @@
+/* Separate watch candidate; no new palette, external resource or hidden status. */
+.pm035-brand-watch .pm035-watch-current {
+  border: 1px solid var(--skog-line);
+  border-radius: var(--skog-radius-card);
+  padding: 12px;
+  margin-bottom: calc(3 * var(--skog-space));
+}
+.pm035-brand-watch #areas {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 calc(2 * var(--skog-space));
+}
+.pm035-brand-watch #areas button {
+  width: 100%;
+  text-align: left;
+  min-height: var(--skog-target);
+  overflow-wrap: anywhere;
+}
+.pm035-brand-watch #watch-status {
+  background: var(--skog-reserve);
+  color: var(--skog-reserve-ink);
+  padding: 8px 12px;
+  border-radius: var(--skog-radius-control);
+}
+.pm035-brand-watch #watch-status[data-area-state="active"] {
+  background: var(--skog-notice-bg);
+  color: var(--skog-notice-ink);
+}
+.pm035-brand-watch #watch-status[data-area-state="unknown"] {
+  background: var(--skog-uncertain-bg);
+  color: var(--skog-uncertain-ink);
+}
+.pm035-brand-watch #watch-search-route {
+  width: 100%;
+  margin-bottom: calc(2 * var(--skog-space));
+  min-height: var(--skog-target);
+}
