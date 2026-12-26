@@ -1,12 +1,14 @@
 """PM-033 synthetic-only as-of availability projection.
 
-Read exactly the separately pinned custody fixture, not a production feed.
+Read exactly the separately pinned custody or committed restart fixture,
+not a production feed. Quarantined packets cannot contribute observations.
 Capture age is not source event age, geographical coverage or a freshness SLA.
 """
 from national_partial_observation_fixture import SCOPE, _ids, _timestamp
 from national_partial_custody_fixture import (
     PRODUCT, LAYER, RIGHTS, baseline_pin, read,
 )
+from national_partial_restart_fixture import audit as audit_committed
 
 
 def _age_seconds(as_of, instant):
@@ -20,6 +22,36 @@ def project(conn, *, scope, product, layer, rights, baseline, pin,
     The caller holds a synthetic external baseline pin and custody checkpoint.
     No source discovery, attempt ledger, customer view, event or alert.
     """
+    return _project_verified_read(
+        lambda: read(conn, pin=pin, expected_head=expected_head)["captures"],
+        scope=scope, product=product, layer=layer, rights=rights, baseline=baseline,
+        pin=pin, as_of=as_of, recent_window_hours=recent_window_hours,
+        requested_ids=requested_ids,
+    )
+
+
+def project_committed(writer, reader, anchor, *, scope, product, layer, rights,
+                      baseline, pin, expected_head, as_of, recent_window_hours,
+                      requested_ids):
+    """Same as-of semantics over only audited, committed SQLite receipts.
+
+    The caller provides a separately retained expected checkpoint. The audit
+    verifies the entire committed lineage, including captures after the cutoff.
+    Its quarantine roster is deliberately not exposed to the projection.
+    No extra ledger, write, event authority or current source/presence claim.
+    """
+    return _project_verified_read(
+        lambda: audit_committed(writer, reader, anchor, pin=pin,
+                                expected_head=expected_head)["packets"],
+        scope=scope, product=product, layer=layer, rights=rights, baseline=baseline,
+        pin=pin, as_of=as_of, recent_window_hours=recent_window_hours,
+        requested_ids=requested_ids,
+    )
+
+
+def _project_verified_read(read_verified, *, scope, product, layer, rights,
+                           baseline, pin, as_of, recent_window_hours, requested_ids):
+    """Private shared reduction; both public wrappers own the verified read."""
     if (scope, product, layer, rights) != (SCOPE, PRODUCT, LAYER, RIGHTS):
         raise ValueError("fixture provenance mismatch")
     cutoff = _timestamp(as_of)
@@ -40,9 +72,8 @@ def project(conn, *, scope, product, layer, rights, baseline, pin,
     if baseline_pin(baseline) != pin:
         raise ValueError("baseline pin mismatch")
 
-    # Actual #2434 transactionally verified read, not a user-supplied list.
-    retained = read(conn, pin=pin, expected_head=expected_head)
-    visible = [p for p in retained["captures"]
+    # The wrapper selects a fixed audited read; no public raw-list input.
+    visible = [p for p in read_verified()
                if _timestamp(p["decision"]["observed_at"]) <= cutoff]
     latest = visible[-1] if visible else None
     latest_ids = set(latest["decision"]["positive_fixture_ids"]) if latest else set()
