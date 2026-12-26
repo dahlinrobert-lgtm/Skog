@@ -1267,3 +1267,8 @@ Verifiering: 7/7 nya receipt/aktiveringstest, 9/9 frozen census och 8/8 tidigare
 ## PM-035-V1-MAP-WATCH-JOURNEY-012 – syntetisk navigationskedja (2026-12-26)
 
 #2414 verifierad merged. [Offline flödesprov](PM_035_V1_MAP_WATCH_JOURNEY_20261226.md) återanvänder pinad kartgrupp E/F/G i 16 nåbara tillstånd; händelsekort och Min bevakning separerar källstatus från områdesbevakning. Ingen automatiskt skapad bevakning, ingen verifierad områdesgeometri; partial döljer detaljer och referens utan falsk borttagning. 63/63 Node PASS, tio rastergranskningar, fake-DOM endast; PD05–07/BV01–08 NOT_RUN. Nästa: separat illustrativ årstidsstudie utan logotyp-/symboländring; separat direkt markeringsinteraktion/zoom/filter och PM025 evidence/rights samt mänsklig/browser-granskning före kundintegration.
+
+
+## PM-035-V1-SEASON-BOARD-013 – illustrativ årstidstavla (2026-12-26)
+
+#2416 verifierad merged. [Skogen genom året](PM_035_V1_SEASON_BOARD_20261226.md): fyra originalritade stiliserade 44 × 28-pixelgläntor med gemensamt landskap, ljust vårgrönt, djup sommargrönska, höstocker och blågrå vinter. Ägarvald referenslogotyp exakt bevarad (endast skalad viewport), nio funktionella V1-symboler oförändrade. Separat dekorativ illustration, inte fenologi, aktuellt naturläge eller källstatus. 73/73 Node PASS, tre 2× rasterprov inspekterade 320/390/720; verklig browser/AT/PD05–07/BV01–08 NOT_RUN. Nästa efter merge: separat offline Start-jämförelse med/utan motiv i viloläge; separat markörinteraktion/zoom/filter och PM025 evidence/rights före kundintegration. Ingen ändring av fontbeslut, produkt, karta, data eller rättigheter.
