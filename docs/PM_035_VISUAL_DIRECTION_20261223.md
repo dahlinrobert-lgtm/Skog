@@ -1181,3 +1181,8 @@ Ny offline `pm035-github-host-activation.test.py` SHA-256 `0db523013999101838336
 ## Varumärkesupplevelse och emotionell riktning – 2026-12-26
 
 Robert bekräftar riktningen **naturnära kunskaps- och upptäckartjänst med hög teknisk trovärdighet** och ber fortsätta. [PM-035 varumärkesupplevelse](PM_035_BRAND_EXPERIENCE_20261226.md) konkretiserar sex designprinciper, mänsklig och saklig tonalitet, egna identitetsankare och BV01–BV08 framtida kvalitativa granskningsfall (alla NOT_RUN). Mjuk nordisk A, Source Sans 3, fast kvadratpixelträd, befintliga tokens/fyrvyer och rättighetsgranskad fotoredaktion kvar; huvudslogan fortsatt förslag. Ingen ny prioritet, V1-scope, fotolicens, releasegrind eller UI-implementation. Nästa är avgränsad offline granskningsmatris på befintliga prototyper; faktisk browser-/användar-/fotoacceptans under separat kvalificerat mandat.
+
+
+## Fyrvygranskning mot varumärkesupplevelsen – 2026-12-26
+
+[PM035 brand review](PM_035_BRAND_FOUR_VIEW_REVIEW_20261226.md) granskar den integrerade fyrvyn A separat från modellbundna status-app/webb B, med konkret BV01–BV08-matris (human NOT_RUN). A:s “Skogen i förändring”, introduktion, fotoreserv med kreditplats och flödesväg jämförs med B:s kontrollerade status-/bevakningsfunktion. Befintlig integrerad regression PASS (36 tokens, 22 alias, 12 avvisade mutationer, 23 deklarerade kontrastpar); B 14/14 status-journey PASS, ej faktisk rendering. Nästa: en avgränsad offline Start-copy-/hierarkikandidat mot B med bibehållen syntetisk etikett, status, funktion, logga, nav och rättighetsgrind; käll-/aktualitetsredovisning separat PM025. Ingen foto/font/browser/produktion eller ändrad prioritet.
