@@ -14875,3 +14875,8 @@ Publiceringsavstämning: första kandidat `26a45d652ea8ebd5508f2eff62f65cfd86b0f
 
 
 **Publiceringsavstämning:** ursprunglig kandidat `45120022bc105fe82b0b2d161c45131c6bfe2a3a` bevaras efter HOLD för #2423. #2423 verifierad merged, ny bas `ae63d18941d905d62d118ef2c5546facc34d0bb5`. Äldre bas `e672f92e9b04d924e5ff469c2a7056d75e60bb2c` till ny main: endast dokumentförändringar, 40 tidigare lokala inputblobbar matchar ny main; båda nya fixtureblobbarna exakt oförändrade, 107/107 lokala Node-test omkörda PASS. Append bevarar nya privat beta-beslut och tidigare Start-beslut; ingen privat repo-resurs, överföring eller aktivering. Källstatus/dataöversikt oförändrade. Komplett preflight 2026-12-26T17:22:02Z: 23 open, nio äldre handover-only REVIEW, inga aktiva HOLD; unik append, ägaren granskar, ingen auto-merge.
+
+
+## 2026-12-26 – PM-035-V2-CHANGE-MOTIFS-016
+
+#2424 merged verifierad. [Separat V2-motivstudie](PM_035_V2_CHANGE_MOTIFS_20261226.md): tre originalmotiv 36×24 (kalavverkning, gallring, plockhuggning), 1×/2×/3×, V1 oförändrad och exakt utförd-avverkning som jämförelse. 117/117 Node PASS (10 nya), två XML/rastervyer 320/390 inspekterade, 42 tidigare inputblobbar matchade main. Illustrationer utan klassbevis, inga val av V2 vid okänt underlag; igenkänning gallring/plockhuggning vid 1× kräver mänskligt prov. Nästa separat offline igenkännings-/kontraststudie inkl okänd metod, sedan faktisk browser-/AT-/mänsklig kvalificering och PM025 rights/evidence innan integration. B och privat beta-grindar oförändrade; inget nytt workflow, data, rättighet, drift eller kostnadsbeslut.

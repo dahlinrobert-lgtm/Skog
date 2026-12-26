@@ -1332,3 +1332,8 @@ Robert väljer nytt privat GitHub-repo. [Bootstrap och kontrollplan](PM_035_PRIV
 
 
 **Publiceringsavstämning:** ursprunglig kandidat `45120022bc105fe82b0b2d161c45131c6bfe2a3a` bevaras efter HOLD för #2423. #2423 verifierad merged, ny bas `ae63d18941d905d62d118ef2c5546facc34d0bb5`. Äldre bas `e672f92e9b04d924e5ff469c2a7056d75e60bb2c` till ny main: endast dokumentförändringar, 40 tidigare lokala inputblobbar matchar ny main; båda nya fixtureblobbarna exakt oförändrade, 107/107 lokala Node-test omkörda PASS. Append bevarar nya privat beta-beslut och tidigare Start-beslut; ingen privat repo-resurs, överföring eller aktivering. Källstatus/dataöversikt oförändrade. Komplett preflight 2026-12-26T17:22:02Z: 23 open, nio äldre handover-only REVIEW, inga aktiva HOLD; unik append, ägaren granskar, ingen auto-merge.
+
+
+## PM-035-V2-CHANGE-MOTIFS-016 (2026-12-26)
+
+#2424 verifierad merged. [Tre separata V2-motiv](PM_035_V2_CHANGE_MOTIFS_20261226.md), transparenta 36×24 pixelmatriser: låg stubbyta, glesare likhöga träd, oregelbunden höjd och lokal lucka. Flat naturnära form, dämpad färg, status utanför motiv; endast illustrativa förenklingar, inget bevis på verklig avverkningsmetod. 117/117 lokala Node PASS, 320/390 raster inspekterade, exakt V1 jämförelse. Human recognition, browser, AT och PM025 evidence/rights återstår; särskilt gallring/plockhuggning i normal skala. Nästa separat igenkännings-/kontrastprov, okänt metodläge utan V2-typ; senare sammanhållen betakandidat. Produktion, brand A/B, logo och all originalgrafik oförändrade.
