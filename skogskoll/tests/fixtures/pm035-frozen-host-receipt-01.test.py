@@ -32,12 +32,15 @@ def report():
 
 
 class Tests(unittest.TestCase):
-    def test_exact_activation_projection(self):
+    def test_exact_retirement_projection(self):
         actual=WORKFLOW.read_bytes()
-        self.assertEqual(hashlib.sha256(actual).hexdigest(),R.WORKFLOW_SHA)
-        self.assertEqual(actual,P["proposed_projection"](P["SOURCE"].read_bytes()))
+        active=P["proposed_projection"](P["SOURCE"].read_bytes())
+        self.assertEqual(hashlib.sha256(active).hexdigest(),R.WORKFLOW_SHA)
+        seam=b"    if: ${{ github.event_name"
+        self.assertEqual(active.count(seam),1)
+        self.assertEqual(actual,active.replace(seam,b"    if: ${{ false && github.event_name",1))
         self.assertIn(b"refs/heads/ci/pm035-host-census-frozen-01",actual)
-        self.assertNotIn(b"    if: ${{ false && ",actual)
+        self.assertEqual(actual.count(b"    if: ${{ false && "),1)
         self.assertEqual(actual.split(b"        run: |\n",1)[1],P["FIXTURE"].read_bytes().split(b"        run: |\n",1)[1])
 
     def test_missing_and_matching_receipt_remain_hold(self):
