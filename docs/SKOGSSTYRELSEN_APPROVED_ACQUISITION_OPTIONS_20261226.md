@@ -50,3 +50,16 @@ Illustrative workload: one replica, 1 vCPU / 2 GiB, 5 minutes daily x 30 days = 
 - After actual source access, source-valid complete observations and independent archive receipt: canary Samråd handoff, then planned and completed qualification. Schedule only after individual gates pass; distinguish observed source date vs fetched date and missing/partial/unchanged days. Use prior protected archive and durable journal, feature/geometry delta policy, no destructive history changes. Test storage and traffic efficiency from real measured consecutive deliveries.
 
 No new source reachability evidence is claimed from search-index pages. This standalone handoff avoids concurrent shared `AI_HANDOVER.md` writes.
+
+
+## 2026-12-26 – owner-observed Google Apps Script one-shot (HOLD)
+
+Owner requested trying Google because Azure required settings changes. User-provided screenshots from Apps Script editor/execution history show exactly one visible manual editor execution (Head) in the seven-day view, function `testaSkogsstyrelsen`, displayed local start 26 Dec 2026 16:32:05, duration 50.432 s, execution status Slutfört (completed). The structured cloud-log result shows:
+
+```json
+{"miljo":"Google Apps Script","kalla":"Skogsstyrelsen - Samrad","status":"HOLD","fel":"Anslutning_eller_metadata_misslyckades","tid_ms":50150}
+```
+
+The shown code requests official Samråd MapServer service metadata (`?f=json`) once with GET, TLS validation, no redirect follow, muted HTTP status exceptions, no feature query, ZIP download, Drive data write, trigger or retry. It sets `http_status` only after a response is obtained; no such field appears in the log. Generic catch intentionally did not record exception details. Evidence is therefore a failed metadata observation without recorded HTTP response status, consistent with but not proof of network timeout/filtering; exact cause and Google egress country/IP remain unknown. Script execution completed is not source-access success. Owner screenshots are not independently retrieved API logs; no Google project/account identifier, screenshot, personal IP or raw response is published. No new cloud resource or cost reported; no Azure probe performed here; settings not changed.
+
+Decision: do not retry Google or start any alternate source access after a denial; no positive route qualification. Retain prior GitHub timeout and private Windows 11–12 Dec success as separate historical observations. Prefer official provider guidance on supported cloud egress/delivery, and the still-prepared #2401 private-PC observation when owner can run it under separately approved scope. No production restart, source snapshot, change to archive custody, fresh data request or schedule. #2406 national GeoPackage inventory remains prepared, not executed on real source bytes. No additional synthetic workflow justified by this result.
