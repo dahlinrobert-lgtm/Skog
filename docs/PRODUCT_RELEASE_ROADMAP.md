@@ -82,6 +82,21 @@ Ordningen kan ändras efter användarvärde, beroenden, kvalitet, driftkostnad o
 
 Ägarbeslut 2026-12-18: NVR:s individuella viltolyckor får ett separat framtida releasespår; versionsnummer, tidsordning och modultillhörighet är ännu inte beslutade. NVR ingår inte som krav i 1.0, 1.1 eller 1.3. Den äldre maskinläsbara planeringsklassningen wildlife/1.1 i sources.yml och tabellen nedan är en historisk placeholder, inte gällande kundreleasebeslut. Schema och klassningsfält lämnas oförändrade tills en giltig ny placering har beslutats; använd inte placeholdern för att publicera NVR. NVDB:s aggregerade data kvarstår separat i wildlife + traffic/1.3. Ingen ändring av rättigheter, teknisk status, insamling eller historik. Se [aktuell lanseringsinventering](SKOGSSIKT_V1_WEB_LAUNCH_READINESS_2026-12-18.md).
 
+### Version X – långsiktiga bevakningsmoduler (ägarnotering 2026-12-26)
+
+**Status:** Idéportfölj, inte beslutad utvecklingsstart. Version X är ett arbetsnamn för en framtida, ännu onumrerad kundversion. Den är inte ett värde för `target_release`, ett lanseringslöfte eller en ändring av v1.0–1.5, P0–P3 eller första kompletta kundresans prioritet.
+
+| Tilltänkt modul | Kundvärde och preliminärt innehåll | Begränsning |
+|---|---|---|
+| Naturens kalender / personlig årstidsbevakning | Följa en vald plats: lövsprickning, lövutveckling mot sommarnivå, snösmältning, första snö, höstfärger och lövfällning; jämföra år och få valbara notiser. | Växtsignal är inte direkt observation av enskilda löv. Snöindex med 20 m-band får inte påstås ge äkta 10 m snöprecision; dold snö, moln, skuggor och observationsluckor kan ge okänt. |
+| Väg- och markbevakning | Tjällossning/återfrysning, lerighetsrisk särskilt på mindre vägar och skogsbilvägar, markfukt/vattenmättnad, upptorkning, översvämmade vägpartier och prognostiserad risk för försämrad bärighet. | Smala vägar är ofta mindre än en satellitpixel; modellerad risk är inte observerad vägstatus, verifierad framkomlighet eller bärighetsgaranti för ett visst fordon. |
+| Vattenbevakning (närliggande idé) | Islossning, igenfrysning, förändrad vattenutbredning och översvämning. | Skilj observation från prognos; faktisk säkerhet eller farbarhet på is kan inte härledas enbart från satellitbilder. |
+| Landskapsbevakning (närliggande idé) | Större markarbeten, exploatering, byggnation och infrastruktur; följ utveckling över tid där tillräcklig yta och kontrast finns. | Grund, stomme och färdig byggnad är inte säkert urskiljbara med Sentinel; inga löften för enskilda småhus. |
+
+**Möjlig metod och återanvändning (ej kvalificerad):** Undersök återanvändning av befintlig Sentinel-/snapshot- och förändringsanalys, geografiska bevakningsområden, historik, karta, flöde och aviseringar. För naturbevakning: Sentinel-2:s vegetations- och snösignaler i tidsserier, med 10 × 10 m som möjlig visnings-/bevakningsruta där underlaget medger det. För väg/mark: potentiell kombination av Sentinel-1/2, meteorologiskt underlag (SMHI), jordarter (SGU), höjd-/terrängdata, NVDB och tillgängliga rapporterade restriktioner eller fältobservationer. Källornas faktiska åtkomst, upplösning, aktualitet, kvalitet och rättigheter måste verifieras separat.
+
+**Framtida förstudiegrind:** jämför kundnytta, datatäckning, observationsintervall, osäkerhet, validering mot oberoende referensdata, kostnad och arkitekturpassning. Skilj registrerad, observerad, modellerad, prognostiserad och okänd status; visa observationstid och osäkerhet i kundvyn. Ingen ny parallell dataplattform föreslås. Ingen modulaktivering, datainsamling, kundavisering, källregisterändring, kostnad, rättighets- eller produktionsändring är godkänd här. Ny förstudie och eventuell utvecklingsstart kräver separat prioriterings- och ägarbeslut.
+
 ## 5. Källornas produktklassificering
 
 | Fält | Tillåtna värden / betydelse |
