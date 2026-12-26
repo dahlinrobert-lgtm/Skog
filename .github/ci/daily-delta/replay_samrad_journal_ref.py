@@ -34,7 +34,7 @@ def clone(source, target):
     git(target,'config','user.name','Local replay'); git(target,'config','user.email','local@invalid')
 
 
-def run(manifest, snapshot, previous):
+def run(manifest, snapshot, previous, *, anchored=False):
     with TemporaryDirectory(prefix='samrad-real-journal-') as tmp:
         d=Path(tmp); producer=d/'producer'; repo=d/'old-runner'; repo.mkdir()
         subprocess.run(['git','init','-q',str(repo)],check=True)
@@ -48,7 +48,7 @@ def run(manifest, snapshot, previous):
         assert blob_id(latest)=='f3f1b5b096e0819e23288e52c571fc3015acb3e2'
         (producer/'data/samrad_latest.json').write_bytes(latest); shutil.copyfile(previous,repo/PRIOR)
         git(repo,'add',PRIOR); git(repo,'commit','-qm','retained preceding original')
-        seed=git(repo,'rev-parse','HEAD').decode().strip(); root=bootstrap(repo,seed,SCOPE)
+        seed=git(repo,'rev-parse','HEAD').decode().strip(); root=bootstrap(repo,seed,SCOPE,anchored=anchored)
         handoff=stage(producer,repo,'daily',CHECKED,CHECKED,SCOPE,PRIOR)
         candidate=prepare_append(repo,seed,seed,handoff['source_commit'],handoff['approved_blobs'],RULES)['commit']
         pins={k:handoff[k] for k in ('source_commit','scope_hash','checked_at','manifest_sha256','snapshot_sha256','path')}
@@ -86,13 +86,19 @@ def run(manifest, snapshot, previous):
         reject(lambda: verify(new,root,wrong,seed,SCOPE,tail1))
         reject(lambda: check_intent_objects(new,{**pins,'source_commit':root}))
         reject(lambda: check_intent_objects(new,{**pins,'commit':pins['source_commit']}))
+        genesis_raw=git(new,'show',root+':genesis.json')
+        foreign=create_commit(new,pins['source_commit'],[],'genesis.json',genesis_raw,inherit=False)
+        reject(lambda: verify(new,foreign,foreign,seed,SCOPE,tail0))
+        inherited=create_commit(new,seed,[],'genesis.json',genesis_raw)
+        reject(lambda: verify(new,inherited,inherited,seed,SCOPE,tail0))
         metadata_bytes=sum(len(git(new,'show',final+':'+p)) for p in ['genesis.json','events/000001.json','events/000002.json'])
-        print(json.dumps({'status':'PASS','events':2,'negative_cases':8,'original_survives_runner_loss':True,
+        print(json.dumps({'status':'PASS','events':2,'negative_cases':10,'original_survives_runner_loss':True,
                           'candidate_survives_runner_loss':True,'restored_receipt_exact':True,'metadata_bytes':metadata_bytes,
-                          'publication_authorized':False},sort_keys=True))
+                          'bootstrap_mode':'archive_seed_parent' if anchored else 'parentless', 'publication_authorized':False},sort_keys=True))
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for arg in ('manifest','snapshot','previous'): p.add_argument('--'+arg,type=Path,required=True)
-    a=p.parse_args(); run(a.manifest,a.snapshot,a.previous)
+    p.add_argument('--anchored', action='store_true')
+    a=p.parse_args(); run(a.manifest,a.snapshot,a.previous,anchored=a.anchored)
