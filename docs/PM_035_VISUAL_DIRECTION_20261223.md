@@ -1196,3 +1196,8 @@ Efter #2382: [offline C-kandidat](PM_035_BRAND_START_CANDIDATE_20261226.md) åte
 ### 2026-12-26 – separat händelsekortskandidat D
 
 Efter #2385: [offline D-kandidat](PM_035_BRAND_EVENT_CANDIDATE_20261226.md) med befintliga label, två neutrala svenska testtypord och befintlig testsnapshotdag (inte observationstid); C:s HTML härleds exakt, separat handler har endast eventList-presentation ändrad. Ärver tokens, neutral status och explicit osäkerhetstext; ingen ändring av modell, kontroller, rights, source, nav eller portal. 13/13 nya prov inklusive tio mutationer och syntetisk DOM, fem deklarerade kontrastpar; C 13/13, B 14/14, 40/40 avgränsat. Verklig visuell/browser/BV01–BV08 NOT_RUN. Nästa: kompakt Min bevakning och väg från Utforska till befintligt testfastighetssök.
+
+
+### 2026-12-26 – separat Min bevakning-/Utforska-kandidat E
+
+Efter #2397: [offline E-kandidat](PM_035_BRAND_WATCH_CANDIDATE_20261226.md) ordnar befintliga bevakningar före att lägga till, med bibehållna statusord och bekräftelsegrindar. Genväg från kartskiss till befintlig sökning navigerar endast; fokus begränsat till samma konto/epoch. E 12/12, D 13/13, C 13/13, B 14/14; serialiserat 52/52, parallell timingavvikelse dokumenterad. Ingen faktisk visual/browser/BV-acceptans. Nästa: dokumentär samordning med symbol- och PM025-evidensspåren innan kvalificerad visuell granskning.
