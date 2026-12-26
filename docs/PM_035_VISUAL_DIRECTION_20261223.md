@@ -1257,3 +1257,8 @@ Verifiering: 7/7 nya receipt/aktiveringstest, 9/9 frozen census och 8/8 tidigare
 ## PM-035-V1-MAP-LEGEND-010 – syntetisk kartlegend (2026-12-26)
 
 #2408 verifierad merged. [Separat kartkontext](PM_035_V1_MAP_LEGEND_20261226.md) visar nio exakt återanvända motiv och textlegend A–I, separat påhittad yta vid skyddsmotivet, källstatus endast som explicita syntetiska exempel. 41/41 Node PASS, XML parse och två offline rasterprov inspekterade. PD05–07/BV01–08 NOT_RUN. Nästa efter ägarm merge: separat D/E-liknande offline kartprov med syntetisk täthet, markeringsval och status; kvalificerad browser-/mänsklig granskning och PM025 evidence/rights gate separat före kundintegration.
+
+
+## PM-035-V1-MAP-DENSITY-011 – syntetisk täthet och val (2026-12-26)
+
+#2411 verifierad merged. [Separat kartprov](PM_035_V1_MAP_DENSITY_20261226.md): 12 fiktiva objekt med sex markörer, neutral gruppantal, individuell källstatus och eget objektkort. 51/51 Node PASS, sex offline rasterprov inspekterade; HTML-knappar och fake-DOM, inte verklig browser/AT eller direkt markörinteraktion. Nästa efter ägarm merge: syntetiskt samspel kartval/händelsekort/Min bevakning inklusive unknown/partial och otillgängligt val. PD05–07/BV01–08 och PM025 evidence/rights gate separat före kundintegration.
