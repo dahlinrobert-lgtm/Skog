@@ -1470,3 +1470,8 @@ Omprövning före PR efter #2461: ny main `575f4c7bf5a89106556fd21c5604cd36e2c64
 ## 2026-12-26 – PM-035 owner-selected 1.66.1, private PR held
 
 #2470 merged. Owner selects 1.66.1 as the test candidate but expressly holds the private PR. [Private qualification plan §20](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md): separate synthetic readback format, bounded exact byte custody and full semantic replay with exact pinned gate; 11/11 new tests plus prior 84/84 + 8/8 (75/75 nested derived) PASS. No private write, actual artifact, metadata provider GET, browser, release or hosting authority; previous actual V3 browser cases 0/45. Azure regional HOLD #2466 independent.
+
+
+### 2026-12-26 – PM-035 separate Phase C synthetic receipt rehearsal
+
+See [private beta qualification §21](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md). #2473 verified merged; independent offline 1.66.1 isolation contract model with pinned plans and metadata readback, fictional normal and deadline-kill cases, exact nonroot/read-only/namespace/probe/supervisor/cleanup receipt, explicit denial not timeout, fail-closed HOLD. 12 new tests, 178 previous method executions rerun PASS; 0/8 actual gates and 0/45 actual historic V3 browser cases. Proposed synthetic resource/time values not real authority or browser sandbox evidence. Private PR remains paused; no container, runtime, actual egress probe, browser, provider, permission, cost or hosting change. Separate current filter design requalification retained; actual C and D require distinct owner decisions and same-job evidence. Azure HOLD independent.
