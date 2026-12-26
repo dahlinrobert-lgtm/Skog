@@ -14888,3 +14888,8 @@ Publiceringsavstämning: första kandidat `26a45d652ea8ebd5508f2eff62f65cfd86b0f
 
 
 **Publiceringsavstämning:** ursprunglig kandidat `a3b3cfd0e2ff581f656b37c13152270a23d66611` bevaras efter HOLD för #2426. #2426 verifierad merged, ny bas `807cc58e8c0eb93dd2165031772f5e072dd6d61a`. Diff från `a659a761f8cff1d4c21fcc3a335f18f3d1e48519` endast dokumentförändringar, 42 tidigare lokala inputblobbar matchar ny main; tre nya fixture/preview-blobbar exakt oförändrade, 117/117 Node omkörda PASS. Append bevarar privat beta-repots nya settings review och bootstrap HOLD, inga nya resurs-/driftåtgärder. Källstatus/dataöversikt byteidentiska. Komplett preflight 2026-12-26T17:39:39Z: 23 open, nio äldre handover-only REVIEW, inga aktiva HOLD; unik append, ägargranskning och ingen auto-merge.
+
+
+## 2026-12-26 – PM-035-V2-RECOGNITION-017
+
+#2429 merged verifierad. [Separat kontrast- och igenkänningsprov](PM_035_V2_RECOGNITION_20261226.md): V2 original 1×, två fiktiva kartteman, direkt färg/platta/mono. Monokrom mask 11,37:1 mot platta; originalets ljusa pixlar har kvar låg kontrast. Konservativ pixelmetrik, ej WCAG/igenkänningsbevis. Neutral ”Metod okänd” vid fiktiv observation utan verifierad metod; ofullständig läsning ingen aktuell markör och inget bevis på noll förändringar. 126/126 Node PASS (9 nya), 36 dispositioner, två 12-falls A/B-formulär och sex XML/rastervyer 320/390, 45 ärvda inputblobbar matchade. Ingen verklig deltagare/browser/AT/evidence/rights. Nästa separat mockad kartkandidat med text/neutral/mono-komparator, sedan separat mänsklig/browser/AT-kvalificering före integration. V1/V2-original, B:s Start och privat beta-grindar oförändrade; ingen live-, workflow-, kostnads- eller driftaktivering.

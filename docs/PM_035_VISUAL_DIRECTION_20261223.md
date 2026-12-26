@@ -1345,3 +1345,8 @@ Robert väljer nytt privat GitHub-repo. [Bootstrap och kontrollplan](PM_035_PRIV
 
 
 **Publiceringsavstämning:** ursprunglig kandidat `a3b3cfd0e2ff581f656b37c13152270a23d66611` bevaras efter HOLD för #2426. #2426 verifierad merged, ny bas `807cc58e8c0eb93dd2165031772f5e072dd6d61a`. Diff från `a659a761f8cff1d4c21fcc3a335f18f3d1e48519` endast dokumentförändringar, 42 tidigare lokala inputblobbar matchar ny main; tre nya fixture/preview-blobbar exakt oförändrade, 117/117 Node omkörda PASS. Append bevarar privat beta-repots nya settings review och bootstrap HOLD, inga nya resurs-/driftåtgärder. Källstatus/dataöversikt byteidentiska. Komplett preflight 2026-12-26T17:39:39Z: 23 open, nio äldre handover-only REVIEW, inga aktiva HOLD; unik append, ägargranskning och ingen auto-merge.
+
+
+## PM-035-V2-RECOGNITION-017 (2026-12-26)
+
+#2429 merged. [Kontrast och igenkänning](PM_035_V2_RECOGNITION_20261226.md) – exakt V2-färg i 1×, ljus/mörk fiktiv kartbakgrund, platta och härledd monokrom mask. Direkt färg på mörk karta svag i konservativ screening; monokrom 11,37:1 mot platta, ej mänsklig/WCAG-acceptans. Neutral frågetecken + etikett för okänd metod, inget påhittat V2-motiv. 126/126 Node PASS, sex XML/rastervyer, två blinda 12-falls formulär (0 deltagare). Nästa separat integrerad mock med text/neutral/mono, verklig användar-/browser-/AT-kvalificering och PM025 rights/evidence senare. Originalgrafik, logotyp, B och privat beta-grindar oförändrade.
