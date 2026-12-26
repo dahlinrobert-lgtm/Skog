@@ -1,0 +1,20 @@
+# PM-035 – fullständigt kommunregister i offlinefilter (028)
+
+#2469 verifierad mergad på 5ee5ac45f09dd339ea198df9e15109169c1176b9. Main ordinära [kund-UI](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/52010868155) och [source probe](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/52010868146) rapporterade success; inte direkt evidens för de separata PM035 fixture-testfallen eller browseracceptans. Ägaren önskar fortsatt utvecklingsordning från #2469: komplett kommunval före inställningspersistens.
+
+## Återbruk
+- Exakt befintlig [SCB 2026-förteckning](../data-platform/reference/municipality_codes_scb_2026.csv), Git-blob 964256dc19025a37d9a1fcbd69218f1039a9e0c1, SHA-256 09ebdcaafab30c125cc9f87e8f94f04ab6af45a25745fc2195c3b1d365e961b2. 290 unika fyrsiffriga kommunkoder och kommunnamn, 2026, SCB/CC0 enligt det versionshanterade källdokumentet. Ingen ny extern kontroll, hämtning, kopia av register i repo eller generell rättighetsattest.
+- Ny separat `skogskoll/tests/fixtures/pm035-municipality-register-candidate.cjs` och riktat test, bygger på exakt #2469-generator (SHA-256 e4dc54f265287c115f677d26df9df55ff0d7b4265a0acabb6bbe9d0c7ee19c9f). Strikt bytepin och källrad/kolumnvalidering, svensk namnordning; bevarar inledande nollor. Matchar samtliga nio befintliga fiktiva objekt med exakt kommunnamn till kod, ingen ny observation eller geometri. Klientvalet utgår från kod eller separat ALL, inte ortnamn.
+- Native sökfält på namn eller kod (accenttolerant, max 64 tecken), native dropdown, visat antal träffar av 290. Aktuellt val bevaras även om sökningen döljer namnet; sökningen väljer inte kommun automatiskt. Karta/flöde delar fortsatt samma urval och kategori; söktexten bevaras under vynavigering i minnet. Vid tomt fiktivt urval påstås ingenting om kommunens verkliga aktivitet. Partial visar okänt antal, sparade objekt bevaras; ingen kund-/källoperation, persistens, lagring, extern request, produktions-/rättighets-/workflowändring. Tre vyer kvar, separat Utforska/sök senare.
+
+## Test
+```sh
+node --test skogskoll/tests/fixtures/pm035-municipality-register-candidate.test.cjs skogskoll/tests/fixtures/pm035-flow-start-filter-candidate.test.cjs skogskoll/tests/fixtures/pm035-journey-selection-candidate.test.cjs skogskoll/tests/fixtures/pm035-v2-change-motifs.test.cjs
+node skogskoll/tests/fixtures/pm035-municipality-register-candidate.cjs 390 > /tmp/skogssikt-municipality-390.html
+```
+Node 24.24.0: 40/40 riktade testmetoder PASS (9 nya, 31 regression), 291 kommunval inkl ALL × 4 kategorier × 2 bredder = 2328 syntetiska kombinationer med modellparitet, representativ faktisk inline-JS i VM mock-DOM, bibehållen selection, kodpin/validering, ogiltiga värden, partial/restore, tidigare CSP och nio objekt. 23 tidigare input-/testfiler (inkl CSV) matchade Git-blob på färsk main. Ordinarie kund-UI kör top-level .test.mjs, ej direkt denna .test.cjs; inga workflowändringar. Mock är inte faktisk browser/layout/AT/visuell acceptans eller verklig kommun-/källtäckning. 0 nya faktiska browserfall; tidigare privata beta 0/8 real gates, 0/45 actual portal browser kvar.
+ 
+## Nästa
+Separat ägargranskning av offlinefil, därefter avgränsad syntetisk inställningspersistens (versionerat kommun-ID och kategori, validering/fel/återställning; ingen auth/backend) och senare kontroll av verklig käll-/scopeprojektion. Källa och dataöversikt bedömda, ej ändrade. Azure regional access HOLD och privat runtime/hosting kvalificeras separat. Preflight 23 observerade öppna PR med fillistor, 9 äldre handover-only REVIEW, inget observerat aktuellt målfilsöverlapp; census ej oberoende komplett. Ingen auto-merge.
+
+**Ny preflight:** under arbetet gick main vidare till de51111c283b19aabce13472a9ae63e85dd5dba5. Compare visade endast tre separata metadata-fixturer och tre dokumentationsappend, inklusive central handover. Samtliga 23 tidigare input-/testblobbar matchade även denna nya bas; tidigare testresultat gäller oförändrade bytes. Samma öppna PR-lista observerad. Befintligt metadata-/betaspår bevaras.
