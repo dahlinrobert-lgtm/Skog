@@ -515,3 +515,42 @@ Pause review only inventories; no authorization returned. Drain review requires 
 Verification: 142 partial fixture tests + 71 PM-033 tests (44 previous, 27 new) + 18 national guard tests = 231/231 PASS locally, compileall PASS. Mutation cases include missing source probe/monthly audit, unknown permission/custody/state, wrong revision/blob, incomplete pagination, active/late/retried/missing/rewritten/duplicate runs, terminal failure, quiet window, expiry/scope, protected workflow state and restore candidate drift. Socket/DNS/create_connection denied in new tests; no hosted workflow invocation. 24 observed open PRs with no target overlap and ten central AI_HANDOVER overlaps; no central handover change, this dedicated runbook is next-work handoff. Source/data overview unchanged.
 
 Next under Option B: reconcile independent read-only evidence availability for actual workflow IDs/state, runs across revisions, effective permissions and scope, and stage a bounded normalized evidence intake/reconciliation (synthetic only; actual unknowns preserved). Do not claim empty queues or install/disable/re-enable anything without separate owner decision. Once actual evidence and approved safe host are available, independently qualify exact #2418 access probe and partial/complete custody/checkpoint; only later consider separately approved manual canaries. Sporadic positive data better than no data, never false deletion, no completed harvesting in winter priority.
+
+
+### PM-033 read-only workflow state observation and normalized queue-evidence intake (2026-12-26, after #2452)
+
+#2452 verified merged at `5b799407bae5de8c5883479fa490245075dd35e5`. Independent source readback at that revision: 13 pinned workflow definition blobs unchanged. The GitHub connector newly exposes generic GET for an individual workflow and repository-level Actions runs. Read-only queries made against the existing Skog repository; no external data-source requests, no workflow state or owner computer changes. Observations from 2026-12-26, not an authenticated durable runtime snapshot or atomic inventory.
+
+**Actual workflow registration observation (GET /repos/dahlinrobert-lgtm/Skog/actions/workflows/{filename}):**
+
+| Workflow | Reported ID | Reported state |
+| --- | ---: | --- |
+| national-monitor.yml | 395483096 | active |
+| collect-samrad.yml | 405044649 | active |
+| monitor.yml | 394661472 | active |
+| skogsstyrelsen-monthly-source-audit.yml | 426853244 | active |
+| skogskoll-source-probe.yml | 395541894 | active |
+| national-harvest-worm-auto-lock.yml | 434026017 | active |
+| national-harvest-event-pilot.yml | 444689086 | active |
+| national-archive-readonly-audit.yml | 433834631 | active |
+
+The five additional pinned test workflows also returned active: national-harvest-event-pilot-tests 444686268, skogskoll-customer-ui-tests 426831432, lantmateriet-gpkg-tests 441351881, completed-snapshot-store-tests 395464332, test-completed-evidence-transitions 395449561. 13/13 individual reads successful. Active is the reported workflow registration state; not proof of effective repository/org Actions policy, running collection, access, permission, scheduling, complete dependency closure, or authority to change state. None of the five source-capable registrations was reported disabled.
+
+**Actual bounded run enumeration**: repository-level GET /actions/runs with status and per_page=10. Per-workflow run collection by filename (two read attempts) and workflow collection returned connector unsupported endpoint (HTTP 400); accepted repository-wide route instead. The filtered response observations:
+
+| Filter/page | Reported total_count | Returned rows | Interpretation |
+| --- | ---: | ---: | --- |
+| in_progress page 1 | 174 | 0 | incompatible count/rows |
+| in_progress page 2 | 164 | 0 | incompatible count/rows and count drift |
+| queued page 1 | 2 | 2 | both dynamic Pages deployments, not the eight target workflows |
+| pending page 1 | 6 | 0 | incompatible count/rows |
+| waiting page 1 | 0 | 0 | only bounded observed result |
+| requested page 1 | 0 | 0 | only bounded observed result |
+
+Unfiltered page 1 per_page=3 reported total_count=16886 and three rows: Pages deployment on #2452 merge SHA completed success; source probe and customer UI tests on another revision (`edeceba953ebd467f3448187d17a72848d7b22bc`) both pull_request completed success. These are unrelated limited observations, not actual source collection proof or comprehensive check result. Do not equate reported 174 with confirmed active runs, or empty rows with an empty queue. Actual queue status, global policy/effective permissions, independent protected coordination and exhaustive dependency closure remain UNKNOWN/HOLD. No source or archive calls, workflow installation, pause/re-enable, retry/cancel, dispatch, or resources/settings changes.
+
+New pure offline fixture `.github/ci/daily-delta/pm033_state_intake_fixture.py` and companion tests reconcile synthetic normalized metadata and repository-wide status pages. Pin eight workflow IDs+paths to the observed identity roster plus 13 reviewed Git definition blobs; distinct freshness/shape checks preserve valid reported workflow states even when pages disagree. Explicit per-status page order, size/total/count consistency, max 10 pages x10 rows, duplicates within/across status, identity/path mismatch, unknown/stale observations, nonterminal status and conclusion, malformed fields, and all revisions (no head filter) checked. Incomplete/inconsistent evidence produces null listed counts. Consistent supplied pages may yield listed counts only; never queue_empty_verified, actual_state_verified, actual_permissions_verified, dependency_closure_verified or any operational authority. Caller input and times are symbolically modeled, not authenticated API acquisition; 120 s/max pages are fixture bounds only. Does not pass actual observations into pause/restore fixture or invent actual data. No SDK/network/API in module.
+
+Verification: 142 partial fixture tests + 92 PM-033 tests (71 previous, 21 new) + 18 national guard tests = 252/252 PASS locally, compileall PASS; socket/DNS/create_connection denied in new tests. Reviewed 24 open PRs then 23 after unrelated PM-035 merge; no target overlap, ten central-handover overlaps at first census. Main advanced only through unrelated PM-035 changes; PM-033 runbook/blob and relevant test inputs unchanged. Dedicated runbook updated rather than conflicting central handover; source/data overview and live workflows unchanged.
+
+Next decision under Option B: no additional speculative activation fixture is required to establish the main blockage. Obtain a fresh independently verifiable full run census (all revisions/status pages with consistent totals and row lists) and effective Actions/permission/source scope evidence via a qualified read-only interface or owner-visible GitHub Actions listing/settings evidence. If unavailable, keep actual queue HOLD. Do not use partial/empty count to approve paused/drained. Owner may review Actions UI read-only without saving settings; any actual pause or test-only workflow installation requires separate narrow approval with mixed-scope/protected custody impact, then repeat observed state. In parallel prepare the already scoped #2418 priority access decision (Samråd two, planned three; no completed) in an independently approved suitable host only; no real source calls under current B. Partial positive data remains valuable, never false deletion or complete inventory evidence. Recurring operation still requires independent authority.
