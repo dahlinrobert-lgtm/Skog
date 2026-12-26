@@ -14671,3 +14671,11 @@ Robert confirms product/design direction: **naturnära kunskaps- och upptäckart
 
 
 Reconciliation: #2374 verified merged; refreshed main `de757fbc74d0df6056636ed32f6a84b890062c28`. Compared with `6a1356434b485306d1e5dd5780b71ebd5bd052d0`, only separate PM-036 additions including the shared handover changed; relevant design/portfolio inputs unchanged. Original candidate branch preserved; new append preserves #2374 in full. No user/browser tests or code changes.
+
+
+### PM-035-BRAND-REVIEW-002 – fyrvygranskning (2026-12-26)
+
+#2376 verified merged at `fe9841e44449378eaf6a17b86ed64eb4850c35a3`; main UI/build success, report/deploy queued at check. [Four-view review and BV01–BV08 matrix](PM_035_BRAND_FOUR_VIEW_REVIEW_20261226.md) compares existing integrated four-view fixture A (warm Start intro, photo reserve with separate caption, flow, independent map legend) and status app/web B (controlled watch state, day/status/model, shared UI). Separate synthetic domains, not production or actual rendering. Gaps: actual photo/first impression, source/observation/last complete evidence, B's task-heavy Start and discoverability of existing property search; no speculative real data or claims. All human cases NOT_RUN. 30 exact local blobs; Node24 integrated regression PASS (36 tokens, 22 aliases, 12 mutations rejected, prior map/navigation synthetic DOM, 23 declared contrast pairs) and 14/14 status-journey PASS; no full-suite/browser/real user claim. Next: separate bounded offline Start copy/hierarchy candidate against B reusing A; preserve status/synthetic notice, nav, control semantics, identity, data/rights gates, no new asset/runtime. PM025 separately qualifies source and snapshot evidence. No production/source/rights/priority/workflow/resource changes. AI-review title-search zero, two incoming files, separate repo census partial. Append-only; no auto-merge.
+
+
+Reconciliation: refreshed candidate base `13a078ed768e958d8ed53c90eff04425b002064d` advanced only through disjoint Samråd producer-handoff files; all reviewed PM035 input blobs unchanged by compare. No change to prior local results or human NOT_RUN statuses.
