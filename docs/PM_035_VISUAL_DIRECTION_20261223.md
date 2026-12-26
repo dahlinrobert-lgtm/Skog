@@ -1353,3 +1353,11 @@ Robert väljer nytt privat GitHub-repo. [Bootstrap och kontrollplan](PM_035_PRIV
 
 
 **Publiceringsavstämning:** ursprunglig kandidat `81a82800e9587047fc3777dd55109c8989fae248` bevaras efter HOLD candidate_base_not_current. Ny bas `0707419afe0c22a0cc02a8ed5ba6b2480da253f5` från `a1defbf9cb98cddecfe68df84541631b3c6f057d`; endast oberoende leveransdokumentation ändrad, tre statusfiler och grafisk riktning byteidentiska, 45 tidigare inputblobbar matchar. Fyra nya fixture/preview-blobbar exakt oförändrade, 126/126 Node omkörda PASS. Ny fullständig preflight före publicering; ingen auto-merge eller driftaktivering.
+
+
+## PM-035-V2-INTEGRATED-MAP-018 – sammanhållen kartkandidat (2026-12-26)
+
+#2431 merged. [Offline mock](PM_035_V2_INTEGRATED_MAP_20261226.md) med sju fiktiva objekt, exakt V1/V2-grafik 1×, kontrastplatta med etikett, ljus/mörk och V2 mono, neutral metod och separat källstatus. 137/137 Node PASS, 128 modellerade tillstånd, åtta schematiska rastervyer 320/390; täthet, verklig träffyta/fokus/scroll, mänsklig/browser/AT och PM025 rights/evidence ej kvalificerade. Ofullständig läsning inte noll förändringar; ingen substitution, tidigare komplett underlag bevaras. Nästa sammanhållen brand-/kart-/kundresa med flöde/bevakning och granskning av täthet, etiketter och separat deldata, sedan kvalificering. Inga originalgrafik-, produkt- eller driftändringar.
+
+
+**Publiceringsavstämning:** ursprunglig läsbas `ed855bd0e514a8e32067e0e18aea8a56f0bdb0f9` flyttad till `fc20ecdf4d5c8bd1db1e6622816cca1a6496b58e` (oberoende national partial-observation fixture och leveransdokumentation); tre statusfiler och grafisk riktning byteidentiska, 49 tidigare inputblobbar matchar, 137/137 Node omkörda PASS. Ny aktuell bas för sparad kandidat. Fullständig preflight 2026-12-26T17:58:08Z: 24 open PR, nio äldre handover-only REVIEW, aktivt dokumentationsöverlapp #2433 (AI_HANDOVER och PM035 visual direction). HOLD för PR-publicering, separat branch; ny kontroll efter merge, ingen auto-merge.

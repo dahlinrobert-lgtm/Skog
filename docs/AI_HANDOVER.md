@@ -14896,3 +14896,11 @@ Publiceringsavstämning: första kandidat `26a45d652ea8ebd5508f2eff62f65cfd86b0f
 
 
 **Publiceringsavstämning:** ursprunglig kandidat `81a82800e9587047fc3777dd55109c8989fae248` bevaras efter HOLD candidate_base_not_current. Ny bas `0707419afe0c22a0cc02a8ed5ba6b2480da253f5` från `a1defbf9cb98cddecfe68df84541631b3c6f057d`; endast oberoende leveransdokumentation ändrad, tre statusfiler och grafisk riktning byteidentiska, 45 tidigare inputblobbar matchar. Fyra nya fixture/preview-blobbar exakt oförändrade, 126/126 Node omkörda PASS. Ny fullständig preflight före publicering; ingen auto-merge eller driftaktivering.
+
+
+## 2026-12-26 – PM-035-V2-INTEGRATED-MAP-018
+
+#2431 merged verifierad. [Separat sammanhållen kartkandidat](PM_035_V2_INTEGRATED_MAP_20261226.md): sju fiktiva X01–X07, tre exakta V1 + tre exakta V2 + neutral metod, etiketter på ljus platta, två teman och V2-monokromkomparator, native markör/listval och separat källstatus. 137/137 Node PASS (11 nya), 128 tillstånd, åtta XML/rastervyer 320/390, 49 ärvda inputblobbar matchade. Ofullständig läsning av detta utsnitt visar ingen aktuell markör, tidigare komplett underlag bevaras, inget nollförändringsbevis; oberoende kvalificerad deldata separat modell. Ingen verklig browser/AT, rättighet eller klassificering. Nästa separat integrerad brand-/kart-/kundresa med flöde/bevakning, täthet/etiketter/deldata, verklig användar-/browseracceptans senare; B och privat beta-grindar oförändrade. Ingen produkt-, käll-, workflow- eller driftaktivering.
+
+
+**Publiceringsavstämning:** ursprunglig läsbas `ed855bd0e514a8e32067e0e18aea8a56f0bdb0f9` flyttad till `fc20ecdf4d5c8bd1db1e6622816cca1a6496b58e` (oberoende national partial-observation fixture och leveransdokumentation); tre statusfiler och grafisk riktning byteidentiska, 49 tidigare inputblobbar matchar, 137/137 Node omkörda PASS. Ny aktuell bas för sparad kandidat. Fullständig preflight 2026-12-26T17:58:08Z: 24 open PR, nio äldre handover-only REVIEW, aktivt dokumentationsöverlapp #2433 (AI_HANDOVER och PM035 visual direction). HOLD för PR-publicering, separat branch; ny kontroll efter merge, ingen auto-merge.
