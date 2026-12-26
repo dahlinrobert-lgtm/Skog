@@ -14950,3 +14950,8 @@ Publiceringsavstämning: första kandidat `26a45d652ea8ebd5508f2eff62f65cfd86b0f
 ## PM-035 – exakt privat custody-workflow PR efter #2447 (2026-12-26)
 
 #2447 merged; [kvalificeringsplan §11](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md#11-ägargodkänd-exakt-privat-workflow-pr-2026-12-26). Ägare godkände exakt en YAML-fixture till privat PR #2, Actions disabled bekräftat av ägare, settings-API ej tillgänglig. 4151 bytes source/dest exakt readback, 1 fil added/0 deletions; privat PR open/mergeable, main oförändrad, 0 observerade runs. 68/68 lokala omkörda PASS. Ny artifact-download-capability annonserad men ej anropad eller kvalificerad; actual originalbyte-readback separat. Nästa privat #2 merge, fresh policy/retention/budget review, separat activation- och one-shot-beslut, ingen data/provider/browser/hosting. Inga privata kontobelopp/revisioner/public artifact, ingen auto-merge.
+
+
+## PM-035 – privat workflow merged och avgränsad aktiveringsgranskning (2026-12-26)
+
+Privat #2 och #2449 merged. [Privat kvalificeringsplan §12](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md#12-privat-workflow-merged--avgränsad-aktiveringsgranskning-2026-12-26): exakt sex privata blobbar, enda workflow content match, workflow state active ej övergripande policyattest, 0 runs. 68/68 lokala omkörda PASS. Föreslagen separat owner-aktivering: restricted selected external full-SHA upload-artifact allowlist only, blanket GitHub/Marketplace off, full-SHA require on; owner/local fortfarande tillåtna, no wildcard/no broad-policy fallback. Behåll token/PR/fork/crossrepo/budget, visa inställning före Save, kontrollera retention och fresh budget före separat run. Inga settings/activation/dispatch/provider/browser/hosting writes, 0/8 gates, 0/45 browser.
