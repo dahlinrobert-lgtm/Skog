@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T22:57:35.799105Z",
+  "generated_at": "2026-12-23T14:05:29.229653Z",
   "source_runs": [
     {
       "run_id": "skogsstyrelsen.harvest_notifications:2026-12-08T22:57:35.799105Z:0ab75d7b12ac",
@@ -254,6 +254,666 @@
       "records_rejected": 0,
       "snapshot_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz",
       "checksum": "sha256:83b396c8bda94317ce4c532ce68990fb4b5600b73b5ddf06feb2ecd428f314bd",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-03T07:53:21.080827Z:9c5977588972:fe9f58d2f7af",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-03T07:53:21.080827Z",
+      "finished_at": "2026-12-03T07:53:21.080827Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-03T07:53:21.080827Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261203T075321Z.json.gz",
+      "checksum": "sha256:fe9f58d2f7af277aabf66cd335ec1fcf51e4961e3803800f257b65f74b86e03c",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-04T15:06:32.622315Z:9c5977588972:ac90f767f143",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-04T15:06:32.622315Z",
+      "finished_at": "2026-12-04T15:06:32.622315Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-04T15:06:32.622315Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261204T150632Z.json.gz",
+      "checksum": "sha256:ac90f767f1437e167de68ca7d9a34c5ea654673f2e883087640ce857cd6e964b",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-05T15:48:23.788647Z:9c5977588972:9427e81345e6",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-05T15:48:23.788647Z",
+      "finished_at": "2026-12-05T15:48:23.788647Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-05T15:48:23.788647Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261205T154823Z.json.gz",
+      "checksum": "sha256:9427e81345e616eb2c60aee6586e1a61e4cdaa74024de7fe7affbbcf8dc65762",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-06T15:49:56.824984Z:9c5977588972:6054e76ed3d2",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-06T15:49:56.824984Z",
+      "finished_at": "2026-12-06T15:49:56.824984Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-06T15:49:56.824984Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261206T154956Z.json.gz",
+      "checksum": "sha256:6054e76ed3d2120d8e52ae7293705e3c5e774c4454d559448375ba0356465c98",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-07T19:57:18.760234Z:9c5977588972:e3d470b68d8e",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-07T19:57:18.760234Z",
+      "finished_at": "2026-12-07T19:57:18.760234Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-07T19:57:18.760234Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261207T195718Z.json.gz",
+      "checksum": "sha256:e3d470b68d8e0c721eb4c235147a94407ae11254ebf05578975ef7464bc92917",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-08T18:50:34.227796Z:9c5977588972:56a00e9a0548",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-08T18:50:34.227796Z",
+      "finished_at": "2026-12-08T18:50:34.227796Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-08T18:50:34.227796Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261208T185034Z.json.gz",
+      "checksum": "sha256:56a00e9a05483ac6f0f177f1aea27b8b066eb21c66955808a9bd07a1fcb5521e",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-09T21:25:27.133842Z:9c5977588972:3f8e9ee2ad16",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-09T21:25:27.133842Z",
+      "finished_at": "2026-12-09T21:25:27.133842Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-09T21:25:27.133842Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261209T212527Z.json.gz",
+      "checksum": "sha256:3f8e9ee2ad1697759d22d1ef3da6316651e3babecd348cbbc552fbc542bae474",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-10T23:10:50.312202Z:9c5977588972:3ae4ea9c496c",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-10T23:10:50.312202Z",
+      "finished_at": "2026-12-10T23:10:50.312202Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-10T23:10:50.312202Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261210T231050Z.json.gz",
+      "checksum": "sha256:3ae4ea9c496c5382fb5f14f537a1324eb045a5b663226f9d479a6467627deeee",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-15T02:15:26.986993Z:9c5977588972:47feb0e2343b",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-15T02:15:26.986993Z",
+      "finished_at": "2026-12-15T02:15:26.986993Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-15T02:15:26.986993Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261215T021526Z.json.gz",
+      "checksum": "sha256:47feb0e2343bfb57c76e8387f56233995c6a70f5eb80a79955fdd54b979deb5c",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-16T02:29:56.400082Z:9c5977588972:a50b9eea6b7a",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-16T02:29:56.400082Z",
+      "finished_at": "2026-12-16T02:29:56.400082Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-16T02:29:56.400082Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261216T022956Z.json.gz",
+      "checksum": "sha256:a50b9eea6b7a064d37a2a465cffda78e9d4ba524f9ebccdb2d0c64857d19d444",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-16T17:26:24.631460Z:9c5977588972:b085a0fbe49a",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-16T17:26:24.631460Z",
+      "finished_at": "2026-12-16T17:26:24.631460Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-16T17:26:24.631460Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261216T172624Z.json.gz",
+      "checksum": "sha256:b085a0fbe49a31c123577ede50f7ce48d3aabf9e560e860e75bf248f2f5feb02",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-17T13:30:59.876648Z:9c5977588972:6ae866e65fd1",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-17T13:30:59.876648Z",
+      "finished_at": "2026-12-17T13:30:59.876648Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-17T13:30:59.876648Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261217T133059Z.json.gz",
+      "checksum": "sha256:6ae866e65fd16921175b31be6a3997eabb8189857cb9ed1259ee8eb76fcf54c8",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-18T13:03:58.936720Z:9c5977588972:f3cfb3935a0c",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-18T13:03:58.936720Z",
+      "finished_at": "2026-12-18T13:03:58.936720Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-18T13:03:58.936720Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261218T130358Z.json.gz",
+      "checksum": "sha256:f3cfb3935a0ca3935b72e3acadb0ce985c71f04fd5c8a0c1cd46310e66164e2e",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-22T14:24:50.517470Z:9c5977588972:a7bd1c222a97",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-22T14:24:50.517470Z",
+      "finished_at": "2026-12-22T14:24:50.517470Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-22T14:24:50.517470Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261222T142450Z.json.gz",
+      "checksum": "sha256:a7bd1c222a974f75e040e7da6791e16db55e80376235982301512faf3ff9e512",
+      "diagnostics": {
+        "layer_counts": {
+          "points": {
+            "records_fetched_in_envelope": 0,
+            "records_in_scope": 0,
+            "records_outside_scope": 0,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 0
+          },
+          "lines": {
+            "records_fetched_in_envelope": 18,
+            "records_in_scope": 9,
+            "records_outside_scope": 9,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          },
+          "areas": {
+            "records_fetched_in_envelope": 14,
+            "records_in_scope": 12,
+            "records_outside_scope": 2,
+            "records_missing_geometry": 0,
+            "records_geometry_error": 0,
+            "pages": 1
+          }
+        },
+        "history_eligibility": "complete_for_configured_scope",
+        "note": "Complete archived observation; absence is not interpreted as cancellation, deletion or completion."
+      }
+    },
+    {
+      "run_id": "skogsstyrelsen.samrad:2026-12-23T14:05:29.229653Z:9c5977588972:b8a9b1301ed0",
+      "source_id": "skogsstyrelsen.samrad",
+      "started_at": "2026-12-23T14:05:29.229653Z",
+      "finished_at": "2026-12-23T14:05:29.229653Z",
+      "status": "success",
+      "scope_hash": "9c597758897297d34eb6ae733e56c5998587de4ff478fd8e82ae1a510dcfa76a",
+      "source_snapshot_at": "2026-12-23T14:05:29.229653Z",
+      "records_seen": 21,
+      "records_valid": 21,
+      "records_rejected": 0,
+      "snapshot_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz",
+      "checksum": "sha256:b8a9b1301ed02259c52c4325719dacd4d164dcbe08c39848eb8cc32045ffb57d",
       "diagnostics": {
         "layer_counts": {
           "points": {
@@ -9594,8 +10254,8 @@
       "event_time_start": "2021-12-29T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/6817/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/6817/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9608,8 +10268,8 @@
       "event_time_start": "2023-04-27T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/lines/features/38077/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/lines/features/38077/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9622,8 +10282,8 @@
       "event_time_start": "2023-05-02T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/lines/features/46513/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/lines/features/46513/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9636,8 +10296,8 @@
       "event_time_start": "2021-12-29T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/9333/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/9333/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9650,8 +10310,8 @@
       "event_time_start": "2026-10-06T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/lines/features/77466/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/lines/features/77466/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9664,8 +10324,8 @@
       "event_time_start": "2021-12-29T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/7111/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/7111/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9678,8 +10338,8 @@
       "event_time_start": "2025-10-14T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/lines/features/56264/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/lines/features/56264/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9692,8 +10352,8 @@
       "event_time_start": "2025-11-16T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/lines/features/57285/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/lines/features/57285/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9706,8 +10366,8 @@
       "event_time_start": "2025-12-05T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/lines/features/57714/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/lines/features/57714/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9720,8 +10380,8 @@
       "event_time_start": "2022-01-20T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/lines/features/43740/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/lines/features/43740/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9734,8 +10394,8 @@
       "event_time_start": "2023-11-20T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/6789/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/6789/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9748,8 +10408,8 @@
       "event_time_start": "2023-11-20T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/7229/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/7229/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9762,8 +10422,8 @@
       "event_time_start": "2023-11-20T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/9572/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/9572/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9776,8 +10436,8 @@
       "event_time_start": "2026-02-17T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/22169/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/22169/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9790,8 +10450,8 @@
       "event_time_start": "2026-02-17T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/22218/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/22218/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9804,8 +10464,8 @@
       "event_time_start": "2022-08-03T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/lines/features/43730/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/lines/features/43730/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9818,8 +10478,8 @@
       "event_time_start": "2026-02-17T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/22217/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/22217/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9832,8 +10492,8 @@
       "event_time_start": "2026-02-18T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/22289/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/22289/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9846,8 +10506,8 @@
       "event_time_start": "2025-02-13T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/14291/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/14291/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9860,8 +10520,8 @@
       "event_time_start": "2022-12-19T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/lines/features/36770/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/lines/features/36770/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     },
@@ -9874,8 +10534,8 @@
       "event_time_start": "2021-11-19T00:00:00Z",
       "event_time_end": null,
       "first_observed_at": "2026-11-25T15:19:17.791517Z",
-      "last_observed_at": "2026-12-02T04:30:14.475065Z",
-      "geometry_ref": "data/samrad_snapshots/samrad_20261202T043014Z.json.gz#/layers/areas/features/827/geometry",
+      "last_observed_at": "2026-12-23T14:05:29.229653Z",
+      "geometry_ref": "data/samrad_snapshots/samrad_20261223T140529Z.json.gz#/layers/areas/features/827/geometry",
       "confidence_class": "verified",
       "interpretation_version": "samrad-event-history-v2"
     }
