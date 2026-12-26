@@ -403,6 +403,8 @@ PM-025 är en styrningspost, inte ett påstående om att produkten är färdig. 
 
 **Omvärldsbevakning 2026-12-26:** [Daterad Skogsradar-jämförelse](SKOGSSIKT_SKOGSRADAR_COMPETITIVE_REVIEW_2026-12-26.md) är ett rekommendationsunderlag för befintligt kärnflöde, snapshot/historik och källredovisning. Samordna med PM-035 (självständig kundresa), PM-034 (historikens portabilitet) och PM-038-C/D/E (daterad konkurrensevidens, ägargranskad prioritering). Ingen ny PM-post, ändring av prioritet, V1-scope, rättighet eller acceptansgrind. Nytt förslag till separat offline-kandidat för käll-/licens-/aktualitetsredovisning efter dokumentationsmerge.
 
+**Källinformationsprov:** [PM-025-SOURCE-INFORMATION-001](SKOGSSIKT_SOURCE_INFORMATION_REHEARSAL_2026-12-26.md) inventerar befintligt schema-2-register och provar en sluten syntetisk projektion, inklusive separat försök/complete, licens/attribution och kundvisningsstatus. 19 nya och 36 befintliga lokala tester PASS; ej produktionsintegration. Nästa: pinad dokumentär registerprojektion och separat verifierad snapshotbindning före metadata-allowlist och UI-acceptans. Befintliga PM-025-D-grindar oförändrade.
+
 ## PM-026 – Nationell insamling per relevant datakälla
 
 | Fält | Värde |
