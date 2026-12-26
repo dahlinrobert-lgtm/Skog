@@ -50,3 +50,7 @@ Ingen ändring av befintlig fixture, produktstatus, källdata, liveflöde, porta
 ## Ägariteration – korrigerad yxvinkel
 
 Ägaren bedömer föregående yxvinkel som fel. Provet ritar om endast yxans pixlar: stålegg snett mot stammen från höger, brett huvud vid kontaktpunkten, brunt skaft från yxhuvudets öga nedåt åt höger i stället för uppåt. 105 kvadratiska celler om 0,8 × 0,8; exakt samma tall, utförd ikon, hektarbollar och övrigt gränssnitt som föregående revision. Vinkeln är ett nytt designförslag, inte ägargodkänd. 7/7 lokala testmetoder PASS; ingen browserrendering eller produktion. Samma öppna #2391 utan force-push.
+
+## Ägariteration – stor upprätt yxa med skarp egg
+
+Ägaren vill ha stående yxa nästan lika stor som trädet och vasst utseende på yxbladet. Endast planerad yxgrupp och motsvarande legendtext ändras: 207 kvadratiska celler om 0,8 × 0,8, uppåtvänt stålfärgat huvud med bred utfläkt egg, ljus enkelpixelkant och separat fasnyans, upprätt brunt skaft med svag kurva. Yxans pixelyta är 26,4 modellenheter hög, jämfört med tallens återanvända ca 27,9; samma 48×32 viewBox, samma placering av tall, bevarad utförd ikon och övrigt gränssnitt. 7/7 lokala testmetoder PASS; kontroll av eggfärg, höjd, cellstorlek, unika pixlar och ikonens gränser. Ny designkandidat, ej ägargodkänd eller browserverifierad. Samma öppna #2391 utan force-push, ingen produktionsändring.

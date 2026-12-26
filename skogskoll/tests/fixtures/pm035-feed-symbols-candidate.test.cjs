@@ -50,8 +50,8 @@ test('approved pine reused byte-identically as standing and felled event icon wi
   const standing=[...candidate.matchAll(/<g data-event-tree="standing" transform="translate\(11 1\) scale\(\.88\)">([\s\S]*?)<\/g><g data-axe="planned">([\s\S]*?)<\/g>/g)];
   const felled=[...candidate.matchAll(/<g data-event-tree="felled" transform="translate\(43 5\) rotate\(90\) scale\(\.9\)">([\s\S]*?)<\/g><g data-stump="completed">([\s\S]*?)<\/g>/g)];
   assert.equal(standing.length,2);assert.equal(felled.length,1);for(const m of [...standing,...felled])assert.equal(m[1],pine);
-  assert.ok(standing.every(m=>[...m[2].matchAll(/<rect /g)].length===105&&m[2].includes('#b2bdb6')&&m[2].includes('#895b3e')));
+  assert.ok(standing.every(m=>[...m[2].matchAll(/<rect /g)].length===207&&m[2].includes('#b2bdb6')&&m[2].includes('#895b3e')));
   assert.equal(standing[0][2],standing[1][2]);
-  const axe=[...standing[0][2].matchAll(/<rect x="([^"]+)" y="([^"]+)" width="0.8" height="0.8" fill="([^"]+)"\/>/g)].map(m=>[+m[1],+m[2],m[3]]);assert.equal(axe.length,105);assert.equal(new Set(axe.map(([x,y])=>x+','+y)).size,105);assert.ok(axe.some(([x,y,c])=>x===26&&y===16&&c==='#b2bdb6'));assert.ok(axe.some(([x,y,c])=>x===40.4&&y===30.4&&c==='#895b3e'));assert.equal([...felled[0][2].matchAll(/<rect /g)].length,14);
-  assert.ok(candidate.includes('Stående tall med huggande yxa vid stammen betyder avverkningsanmälan – utförande ej verifierat.'));assert.ok(!candidate.includes('Bågsåg på hel liggande stock betyder'));
+  const axe=[...standing[0][2].matchAll(/<rect x="([^"]+)" y="([^"]+)" width="0.8" height="0.8" fill="([^"]+)"\/>/g)].map(m=>[+m[1],+m[2],m[3]]);assert.equal(axe.length,207);assert.equal(new Set(axe.map(([x,y])=>x+','+y)).size,207);assert.ok(axe.some(([x,y,c])=>x===34&&y===7.2&&c==='#e0e6df'));assert.ok(axe.some(([x,y,c])=>x===42.8&&y===28.8&&c==='#895b3e'));assert.equal(Math.min(...axe.map(c=>c[1])),3.2);assert.equal(Math.max(...axe.map(c=>c[1])),28.8);assert.ok(axe.every(([x,y])=>x>=34&&x+.8<=48&&y>=0&&y+.8<=32));assert.equal([...felled[0][2].matchAll(/<rect /g)].length,14);
+  assert.ok(candidate.includes('Stående tall med upprätt yxa betyder avverkningsanmälan – utförande ej verifierat.'));assert.ok(!candidate.includes('Bågsåg på hel liggande stock betyder'));
 });
