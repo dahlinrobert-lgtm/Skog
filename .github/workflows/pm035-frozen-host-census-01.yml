@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   host-census:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'dahlinrobert-lgtm/Skog' && github.ref == 'refs/heads/ci/pm035-host-census-frozen-01' && github.actor == 'dahlinrobert-lgtm' && github.triggering_actor == 'dahlinrobert-lgtm' && github.run_number == '1' && github.run_attempt == '1' && inputs.confirmation == 'RUN-FROZEN-HOST-CENSUS-01' && github.sha == inputs.reviewed_revision && github.workflow_sha == inputs.reviewed_revision }}
+    if: ${{ false && github.event_name == 'workflow_dispatch' && github.repository == 'dahlinrobert-lgtm/Skog' && github.ref == 'refs/heads/ci/pm035-host-census-frozen-01' && github.actor == 'dahlinrobert-lgtm' && github.triggering_actor == 'dahlinrobert-lgtm' && github.run_number == '1' && github.run_attempt == '1' && inputs.confirmation == 'RUN-FROZEN-HOST-CENSUS-01' && github.sha == inputs.reviewed_revision && github.workflow_sha == inputs.reviewed_revision }}
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
