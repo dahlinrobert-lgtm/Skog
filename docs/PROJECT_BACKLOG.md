@@ -401,6 +401,8 @@ PR #498 är mergad (merge commit `21cfa30af358588eb6889d27f78b4e8bffc1fa9a`) och
 
 PM-025 är en styrningspost, inte ett påstående om att produkten är färdig. Datakällor som inte bidrar till prioriterade kundflöden ska inte automatiskt tränga undan blockerande kärnarbete.
 
+**Omvärldsbevakning 2026-12-26:** [Daterad Skogsradar-jämförelse](SKOGSSIKT_SKOGSRADAR_COMPETITIVE_REVIEW_2026-12-26.md) är ett rekommendationsunderlag för befintligt kärnflöde, snapshot/historik och källredovisning. Samordna med PM-035 (självständig kundresa), PM-034 (historikens portabilitet) och PM-038-C/D/E (daterad konkurrensevidens, ägargranskad prioritering). Ingen ny PM-post, ändring av prioritet, V1-scope, rättighet eller acceptansgrind. Nytt förslag till separat offline-kandidat för käll-/licens-/aktualitetsredovisning efter dokumentationsmerge.
+
 ## PM-026 – Nationell insamling per relevant datakälla
 
 | Fält | Värde |
