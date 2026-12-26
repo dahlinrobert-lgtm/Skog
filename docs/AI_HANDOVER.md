@@ -14896,3 +14896,8 @@ Publiceringsavstämning: första kandidat `26a45d652ea8ebd5508f2eff62f65cfd86b0f
 
 
 **Publiceringsavstämning:** ursprunglig kandidat `81a82800e9587047fc3777dd55109c8989fae248` bevaras efter HOLD candidate_base_not_current. Ny bas `0707419afe0c22a0cc02a8ed5ba6b2480da253f5` från `a1defbf9cb98cddecfe68df84541631b3c6f057d`; endast oberoende leveransdokumentation ändrad, tre statusfiler och grafisk riktning byteidentiska, 45 tidigare inputblobbar matchar. Fyra nya fixture/preview-blobbar exakt oförändrade, 126/126 Node omkörda PASS. Ny fullständig preflight före publicering; ingen auto-merge eller driftaktivering.
+
+
+## PM-035 – begränsad connectoråtkomst och privat fyrfilers bootstrap-PR (2026-12-26)
+
+[Bootstrap och verifiering](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md#7-ägarvald-repoåtkomst-och-första-privata-bootstrap-pr-2026-12-26): #2426/#2431 merged; owner sparade Disable actions och Only select repositories, 9/9 avsedda repoåtkomster direkt verifierade, betarepo 404 löst. Owner godkände exakt §4:s fyra offentliga test-/metadatafiler; privat separat PR öppen, 34 699 bytes, 4/4 pinnad SHA-256/Git blob och 4/4 exakt branchåterläsning, README bevarad, 0 deletions, 0 registrerade Actions-runs; privat main oförändrad, ingen workflow, testkörning, provider, runtime, browser eller dataöverföring utöver fyrfilers scope. Nästa: owner merge privat PR, read-only recheck, separat cost/custody/token/retention och inert wrapper-kandidat; 0/8 real gates, 0/45 actual browser cases, HOLD för live och hosting. Endast append-dokumentation i huvudrepo, owner review/merge.
