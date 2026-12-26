@@ -120,3 +120,32 @@ After owner observation, compare declared results with §§7–14 and report unk
 Preflight: 23 observed open PRs with direct state/head/time/file lists; nine older handover-only overlap, no observed recent overlap; authoritative census unverified. AI-REVIEW intake title search zero, six review repo PRs visible, incoming not enumerated; inbox partial. Append-only; no auto-merge.
 
 Reconciliation: #2361 merged into 73220bceca32328074208f61cbd8f72bc52bda02; one disjoint Samråd workflow file, 15/15 read input blobs unchanged. Fresh preflight REVIEW exit 2, no HOLD. No workflow changed here.
+
+
+## 11. C2c – owner observation outcome and C2d route questions (2026-12-26)
+
+#2363 verified merged; publication deferred while #2364 and #2365 changed shared handover. Both now verified merged; pinned main 4675168ed48ac8d49fe938fb62e56257b607a356. Owner supplied the requested read-only UI observations in chat 2026-12-26. No raw image, account ID, private URL, secret or token retained in repo. Absolute capture time/duration not independently attested. Observations, not live verification by assistant:
+
+| View | Sanitized observation | Limitation |
+| --- | --- | --- |
+| Workspace account list and detail | Expected bridge, Member only; Workload Identity empty, no active API keys | Shared resources not visible; no pending-registration/cached session/effective access proof. |
+| Workspace/API keys and organization/API keys | Both active lists empty; workspace key expiry policy 7 days, organization policy not required | Does not establish expiry for WIF or actual enforcement. No change requested. |
+| Trusted issuers | Existing GitHub Actions issuer URL matches prior §9 | JWKS not shown in current image; prior documentary match only, no fresh JWKS observation. |
+| Workspace Limits | API EUR 1/month, displayed used EUR 0 of EUR 1, reset 2027-01-01 00:00 UTC | Not exact unrounded usage or enforced limit proof. Subscription/pay-as-you-go not re-observed; prior documentary evidence only. |
+
+C2c bounded administrative observation completed as owner UI evidence. No reported conflict with previous observed values; underlying effective permission, shared scopes and remaining technical controls unknown. Existing allowlist, catalog blocks and storage role are unchanged as policy, not newly inspected. No repeated portal/connector checks unless drift or new exact scope necessitates them. Readiness replay on exact main account_view_rehearsal.py (36c4d523ae536c21aadbbbd2bc93c6f3e13894d7), readiness_inventory.py (6391234b72d124183eeb7db1d31b150eb9c35efb) and their test modules: local Python 3.12.16, 22/22 existing unittest methods PASS (0.008 s), four blobs locally hash-matched. Sanitized account view expected/member_only/empty/empty/not_visible yields 3 documentary matches/13 unknown. Combining with current cap and historical issuer/JWKS and pay-as-you-go observations yields 6 matches/10 unknown, zero mismatches/insufficient source, all authority flags false, status HOLD. Aggregation across separate times, not completeness or live readiness score. Socket/process guarded during replay. No new code/tests or hosted CI claim; 222/222 earlier regression remains historical.
+
+## Next C2d: qualify the vendor-supported route before activation
+
+Documentary comparison from C0/C2b/C2c: GitHub identity-only candidate remains preferred for assessment, no repo or runner created. Mistral's published WIF example describes a local Kubernetes worker; does not establish a safe GitHub-hosted credential-enrollment handoff or native inference permission for this principal. Avoid API-key fallback, self-built proof relay, credential output/artifact or storage in GitHub/ChatGPT. Do not change Skog's subject template, review-repo Actions, existing Azure identity or connectors. Owner-local route also unqualified. If no supported path, retain reviewed manual return.
+
+Proposed **sanitized question set to Mistral support** (draft only, not sent, no account/project IDs or secrets; separately owner-approved channel required):
+
+- Is workload identity federation with GitHub Actions supported for service-account authentication to the native model-list and chat-completions endpoints, rather than only workflow workers? What documented token handling and API audience apply?
+- What supported confidential enrollment method allows the GitHub-hosted workload proof to reach the registration endpoint/UI without exposing the proof to logs, artifacts, chats or third-party relays? Is owner-controlled direct enrollment supported?
+- Which exact issuer/subject claims and immutable context constraints are enforced, including separate caller/reusable workflow bindings and alternate context denial; how should expiry, revocation and cached session behavior be verified safely?
+- Can a workspace-restricted Member principal invoke only approved native operations with no connector/storage access, and does the workspace API spending cap cover federated requests? What region/terms apply? Request documentary guidance only, no account changes or test call.
+
+Owner decision: approve a text-only inquiry (or defer to offline/manual work). No message sent, no provider account action. Separately qualify independent authenticated monotonic witness, protected host/egress, actual region/terms and budget, exact activation authorization, before C3 one metadata-only GET. C4 separate later inference decision. All RG01–12 remain HOLD. No token, credential, new repo, live provider request, cost or role change.
+
+Preflight: 23 observed open PR with direct state/head/time/file lists; nine older handover-only overlap, no observed recent overlap; authoritative census unverified. AI-REVIEW intake title search zero, six review repo PRs visible, incoming not enumerated; inbox partial. Append-only; no auto-merge.
