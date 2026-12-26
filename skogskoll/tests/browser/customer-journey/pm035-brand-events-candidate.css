@@ -1,0 +1,49 @@
+/* Separate synthetic event-card candidate; existing semantic tokens only. */
+.pm035-brand-events #events,
+.pm035-brand-events #history-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.pm035-brand-events #events li,
+.pm035-brand-events #history-list li {
+  margin: 0 0 calc(2 * var(--skog-space));
+}
+.pm035-brand-events #events button[data-event-id],
+.pm035-brand-events #history-list button[data-event-id] {
+  display: grid;
+  gap: var(--skog-space);
+  margin: 0;
+  padding: 12px;
+  min-height: var(--skog-target);
+  width: 100%;
+  text-align: left;
+  background: var(--skog-surface);
+  border: 1px solid var(--skog-control);
+  border-radius: var(--skog-radius-control);
+  color: var(--skog-ink);
+  overflow-wrap: anywhere;
+}
+.pm035-brand-events .pm035-event-label {
+  font-weight: var(--skog-weight-heading);
+  font-size: var(--skog-size-body);
+  color: var(--skog-forest);
+}
+.pm035-brand-events .pm035-event-kind,
+.pm035-brand-events .pm035-event-day {
+  font-weight: var(--skog-weight-body);
+  font-size: var(--skog-size-small);
+  color: var(--skog-muted);
+}
+.pm035-brand-events #status[data-status="status-unknown"] {
+  background: var(--skog-uncertain-bg);
+  color: var(--skog-uncertain-ink);
+}
+.pm035-brand-events #status[data-status="baseline"],
+.pm035-brand-events #status[data-status="empty"],
+.pm035-brand-events #status[data-status="paused"],
+.pm035-brand-events #status[data-status="loading"],
+.pm035-brand-events #status[data-status="choose-area"] {
+  background: var(--skog-reserve);
+  color: var(--skog-reserve-ink);
+}

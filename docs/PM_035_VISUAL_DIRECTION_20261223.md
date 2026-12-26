@@ -1191,3 +1191,8 @@ Robert bekräftar riktningen **naturnära kunskaps- och upptäckartjänst med h�
 ### 2026-12-26 – separat Start-hierarkikandidat
 
 Efter #2382: [offline C-kandidat](PM_035_BRAND_START_CANDIDATE_20261226.md) återanvänder A:s befintliga rubrik/intro på separat B-app-härledning. Original A/B, status, nav, funktion och CSP oförändrade. 13/13 manuella kontrakt/mutationer och befintliga 14/14 statusmetoder i både baslinje och disponibel C-substitution. Ingen browser eller faktisk visuell/produktacceptans; BV01–BV08 NOT_RUN. Nästa: kompakt status/Min bevakning och begriplig väg till befintlig sökning, separat kvalificering för faktisk visuell granskning.
+
+
+### 2026-12-26 – separat händelsekortskandidat D
+
+Efter #2385: [offline D-kandidat](PM_035_BRAND_EVENT_CANDIDATE_20261226.md) med befintliga label, två neutrala svenska testtypord och befintlig testsnapshotdag (inte observationstid); C:s HTML härleds exakt, separat handler har endast eventList-presentation ändrad. Ärver tokens, neutral status och explicit osäkerhetstext; ingen ändring av modell, kontroller, rights, source, nav eller portal. 13/13 nya prov inklusive tio mutationer och syntetisk DOM, fem deklarerade kontrastpar; C 13/13, B 14/14, 40/40 avgränsat. Verklig visuell/browser/BV01–BV08 NOT_RUN. Nästa: kompakt Min bevakning och väg från Utforska till befintligt testfastighetssök.
