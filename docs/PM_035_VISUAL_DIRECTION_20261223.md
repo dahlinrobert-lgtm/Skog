@@ -1332,3 +1332,8 @@ Robert väljer nytt privat GitHub-repo. [Bootstrap och kontrollplan](PM_035_PRIV
 
 
 **Publiceringsavstämning:** ursprunglig kandidat `45120022bc105fe82b0b2d161c45131c6bfe2a3a` bevaras efter HOLD för #2423. #2423 verifierad merged, ny bas `ae63d18941d905d62d118ef2c5546facc34d0bb5`. Äldre bas `e672f92e9b04d924e5ff469c2a7056d75e60bb2c` till ny main: endast dokumentförändringar, 40 tidigare lokala inputblobbar matchar ny main; båda nya fixtureblobbarna exakt oförändrade, 107/107 lokala Node-test omkörda PASS. Append bevarar nya privat beta-beslut och tidigare Start-beslut; ingen privat repo-resurs, överföring eller aktivering. Källstatus/dataöversikt oförändrade. Komplett preflight 2026-12-26T17:22:02Z: 23 open, nio äldre handover-only REVIEW, inga aktiva HOLD; unik append, ägaren granskar, ingen auto-merge.
+
+
+## PM-035 – privat betakvalificeringsyta skapad, bootstrap fortsatt HOLD (2026-12-26)
+
+[Bootstrap och verifiering](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md#6-ägarens-skapade-privata-yta--read-only-verifiering-och-kvarvarande-bootstrapgrind-2026-12-26): #2423/#2424 merged, privat repo bekräftat av connector, endast neutral README, 0 Actions-runs och inga PR. Ägarens Settings-bilder visar noll direkt inbjudna collaborators, Actions allmänt tillåtet, SHA-pinning ej på, fork-PR-körning av, retention 90 d. Fullständiga integrationer, token-default och kostnadsgräns ej verifierade. Rekommenderat tillfälligt Disable actions + Save i privata repot, GitHub Apps-kontroll, separat ägarbeslut om exakt fyra redan pinnade metadata-/testfiler; ingen överföring, workflow, körning, kostnad, realdata, browser eller hosting. 0/8 real gates, 0/45 real browser. Endast dokumentation, tidigare material bevarat, owner review/merge.
