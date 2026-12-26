@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from scripts.samrad_archive_custody import git, identity, archive_entries
-from scripts.samrad_archive_writer import verify_transition
+from scripts.samrad_archive_writer import verify_transition, archive_only
 from scripts.samrad_archive_receipt import (canonical, decode, require, tree_blob, read_blob, digest, sha,
     validate_payload, MAX_MANIFEST, MAX_COMPRESSED, MAX_EXPANDED, PINS)
 from scripts.samrad_receipt_ledger import (genesis, initialize, connection, replay, event_digest,
@@ -33,11 +33,11 @@ def path_for(seq):
     return f'events/{seq:06d}.json'
 
 
-def create_commit(repo, before, extra, path, raw):
+def create_commit(repo, before, extra, path, raw, *, inherit=True):
     # Local objects only; temporary index. No ref or normal index mutation.
     with TemporaryDirectory(prefix='samrad-receipt-index-') as tmp:
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / 'index'))
-        if before:
+        if before and inherit:
             git(repo, 'read-tree', before, env=env)
         oid = git(repo, 'hash-object', '-w', '--stdin', env=env, data=raw).decode().strip()
         git(repo, 'update-index', '--add', '--cacheinfo', '100644', oid, path, env=env)
@@ -48,10 +48,13 @@ def create_commit(repo, before, extra, path, raw):
         return git(repo, *args, '-m', 'data(samrad): local receipt journal candidate', env=env).decode().strip()
 
 
-def bootstrap(repo, seed, scope):
-    """Explicit detached genesis only. Never creates a branch or trusts a witness."""
+def bootstrap(repo, seed, scope, *, anchored=False):
+    """Detached genesis; optional exact archive-seed parent for connector bootstrap."""
     identity(seed); digest(scope)
     raw = canonical({'schema': 1, 'seed': seed, 'scope_hash': scope, 'tail': genesis(seed, scope)})
+    if anchored:
+        archive_only(repo, seed)
+        return create_commit(repo, seed, [], GENESIS, raw, inherit=False)
     return create_commit(repo, None, [], GENESIS, raw)
 
 
@@ -105,7 +108,10 @@ def verify(repo, root, head, seed, scope, expected_tail):
     root/head/tail must be independently authenticated; this does not authenticate them.
     """
     identity(root); identity(head); digest(expected_tail)
-    require(not parents(repo, root), 'journal genesis must be parentless')
+    root_parents = parents(repo, root)
+    require(root_parents in ([], [seed]), 'journal genesis parent not exact archive seed')
+    if root_parents:
+        archive_only(repo, seed)
     expected = canonical({'schema': 1, 'seed': seed, 'scope_hash': scope, 'tail': genesis(seed, scope)})
     require(read_blob(repo, tree_blob(repo, root, GENESIS), MAX_ENVELOPE) == expected, 'wrong genesis')
     require(git(repo, 'ls-tree', '-r', '--name-only', '-z', root) == b'genesis.json\0', 'foreign genesis paths')
