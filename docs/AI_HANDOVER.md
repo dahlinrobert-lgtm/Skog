@@ -14717,3 +14717,8 @@ Reconciliation: #2377 verified merged; refreshed main `50ab616f48743b3ae8e74751c
 
 
 Reconciliation: #2380 verified merged; refreshed main `9f7a597cc938dd086ab5611ebd52ff4bb3774dc4`. Compared with `50ab616f48743b3ae8e74751c4724013bbd57d63`, only separate PM036 documentation and handover append; all PM035 test/fixture inputs unchanged. Original candidate branches retained; #2380 handover preserved in full. Prior local results apply to identical inputs; no new tests or browser/user activity.
+
+
+## 2026-12-26 – PM-035 separat offline Start-hierarkikandidat efter #2382
+
+Base `c5de3d1c5e51ed29986ca1b45ddc100e703cf2cd`. See `docs/PM_035_BRAND_START_CANDIDATE_20261226.md` and visual direction append. Separate C app-derived HTML/local CSS retains A/B, existing A headline/intro, synthetic notice, existing nav/IDs/CSP/shared status handler/models, no external assets; overview-only intro and compact neutral photo reserve. 13/13 manual pinned comparison (10 mutation cases rejected); existing 14/14 status methods pass baseline and disposable C substitution, synthetic DOM not browser. Human BV01–BV08 NOT_RUN; no visual acceptance, production/portal, workflow, provider, rights, source or priority change. Next after reviewed merge: compact status/Min bevakning and clarify path from Utforska to existing search, preserving status/access/confirmation; separately qualify actual visual evaluation and PM025 evidence. Append-only; no auto-merge.

@@ -1,0 +1,26 @@
+/* Separate synthetic Start variant. Inherit the status shell; no external assets. */
+.pm035-brand-start .pm035-start-intro {
+  display: none;
+}
+body.pm035-brand-start #workspace:not([hidden]):has(.pm035-primary [data-view="overview"][aria-current="page"]) #results:not([hidden]) .pm035-start-intro {
+  display: block;
+  margin-bottom: calc(4 * var(--skog-space));
+}
+.pm035-brand-start .pm035-start-intro h2 {
+  color: var(--skog-forest);
+  font-size: var(--skog-size-heading);
+  font-weight: var(--skog-weight-heading);
+  margin: 0 0 calc(2 * var(--skog-space));
+}
+.pm035-brand-start .pm035-start-intro p {
+  color: var(--skog-muted);
+  font-size: var(--skog-size-body);
+  line-height: var(--skog-leading-body);
+  max-width: 52ch;
+  margin: 0;
+}
+body.pm035-brand-start #workspace:not([hidden]):has(.pm035-primary [data-view="overview"][aria-current="page"]) #results:not([hidden]) .pm035-photo-reserve {
+  min-height: 6rem;
+  aspect-ratio: auto;
+  padding: 12px 16px;
+}

@@ -1186,3 +1186,8 @@ Robert bekräftar riktningen **naturnära kunskaps- och upptäckartjänst med h�
 ## Fyrvygranskning mot varumärkesupplevelsen – 2026-12-26
 
 [PM035 brand review](PM_035_BRAND_FOUR_VIEW_REVIEW_20261226.md) granskar den integrerade fyrvyn A separat från modellbundna status-app/webb B, med konkret BV01–BV08-matris (human NOT_RUN). A:s “Skogen i förändring”, introduktion, fotoreserv med kreditplats och flödesväg jämförs med B:s kontrollerade status-/bevakningsfunktion. Befintlig integrerad regression PASS (36 tokens, 22 alias, 12 avvisade mutationer, 23 deklarerade kontrastpar); B 14/14 status-journey PASS, ej faktisk rendering. Nästa: en avgränsad offline Start-copy-/hierarkikandidat mot B med bibehållen syntetisk etikett, status, funktion, logga, nav och rättighetsgrind; käll-/aktualitetsredovisning separat PM025. Ingen foto/font/browser/produktion eller ändrad prioritet.
+
+
+### 2026-12-26 – separat Start-hierarkikandidat
+
+Efter #2382: [offline C-kandidat](PM_035_BRAND_START_CANDIDATE_20261226.md) återanvänder A:s befintliga rubrik/intro på separat B-app-härledning. Original A/B, status, nav, funktion och CSP oförändrade. 13/13 manuella kontrakt/mutationer och befintliga 14/14 statusmetoder i både baslinje och disponibel C-substitution. Ingen browser eller faktisk visuell/produktacceptans; BV01–BV08 NOT_RUN. Nästa: kompakt status/Min bevakning och begriplig väg till befintlig sökning, separat kvalificering för faktisk visuell granskning.
