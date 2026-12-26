@@ -170,3 +170,37 @@ Failure diagnostic artifact listed by GitHub as `national-scan-failure-diagnosti
 2. Checkout issue: investigate existing sparse checkout qualification/documentation offline, separately from network and completeness. Existing daily producer uses fetch-depth 0 and create-PR/history logic; no naive shallow conversion or workflow change, which can trigger source collection on merge. No extra runtime budget based on one cancellation alone.
 3. National diagnostics: preserve aggregate artifact evidence before expiry, compare existing guard with possible legitimate inventory movement; prepare only bounded owner decision, preserve fail-closed semantics. Real source tests require separately approved scope and provider-approved route.
 4. Observe next existing scheduled jobs via GitHub read-only if desired; no new dispatch or schedule changes. Samråd durable custody, source-qualified delivery, canary and later scheduling remain HOLD. No actual provider call, user equipment action, permissions, production, archive or cost change from this review.
+
+
+## 2026-12-26 — Option B: retrieved historical national failure diagnostics and offline safeguards
+
+[#2427](https://github.com/dahlinrobert-lgtm/Skog/pull/2427) verified merged at `49d1509b1e60c51f9df5beb461d2d9987fa20d18`; review pinned current main `807cc58e8c0eb93dd2165031772f5e072dd6d61a`. One existing GitHub Actions diagnostic artifact (run 49844495706, artifact 17022756951) retrieved through GitHub integration, then returned file bytes read once into isolated cloud Python memory. Listing unchanged, expires 2027-01-15 16:30:08 UTC. Exact ZIP 26016 bytes and SHA-256 `95edff63d5f772550726b1d624524a50c390bddf9f8ebf10032532e106d9fc32` matched listing before parsing. One expected member `national-scan-diagnostics.json` (277819 uncompressed bytes, bounded read, no extraction to disk). No raw object IDs, per-batch ID digests, provider error bodies or raw artifact copied into repository/customer systems. This is retained aggregate evidence, not durable custody of raw ZIP; GitHub expiry unchanged. No source connection, feature payload, new acquisition, dispatch or workstation access.
+
+### Historical diagnostic contents (schema 1, partial)
+
+Checked timestamp 2026-12-16 16:30:05.914952 UTC. Initial inventory 135120, fetched 135117, unresolved 3 unique IDs. Final independent inventory explicitly `not_run_after_unresolved_feature_retries`. All 541 batch diagnostic rows present: 540 x 250 requested, final 120; sum requested 135120, returned and summed per-batch unique count 135117, missing 3, unexpected 0. All rows GeoJSON, one recorded batch request attempt each, no reported transfer-limit flag, no format fallback. 538 complete batches; exactly three one-object gaps:
+
+| Batch | Requested | Returned | Missing | Unexpected |
+|---:|---:|---:|---:|---:|
+| 432 | 250 | 249 | 1 | 0 |
+| 529 | 250 | 249 | 1 | 0 |
+| 541 | 120 | 119 | 1 | 0 |
+
+Three distinct unresolved IDs, attempts=3 each (nine recorded single-ID attempts total), each final recorded error is empty feature list. Last-error field is not a full response history; does not establish that all nine responses were empty. No transfer-limit flag in batch diagnostics does not independently establish a complete source response. Gaps spread across batches and no unexpected records contradict a blanket batch-limit explanation, but do not establish inventory churn, deletion, data rights, service configuration or another cause. The actual final inventory was never checked. A present-day ID read cannot retrospectively establish the inventory at the end of the Dec16 scan. No false-removal inference.
+
+The diagnostic self-reports snapshot/manifest/archive/customer-data/alert writes false and last-good preserved true; historical archive PR step skipped as in #2427, and current main national manifest remains exact blob `ba0a90671f0ac33802a8630f54f50f04111fba2d` (Dec2, 133809). This is manifest/receipt evidence, not byte-level replay of real archive. Current and historical collector both exact blob `20ac69986977ea690a553356a1bdc76a4eae7f65`; current test blob `66688c92e1b42b771656fdcc78c40d22729157ac`.
+
+### Offline guard verification, no production change
+
+Read current `.github/workflows/national-monitor.yml`: modifying collector, existing test file or workflow and merging to main matches a live archive push trigger. Therefore no changes to any of these three paths under Option B. In cloud temp workspace copied exact pinned collector and existing test text; ran all 18 existing unittest methods PASS, with socket creation/DNS/connect denied and get_json mocked by collection tests. Two additional local synthetic scenarios invoked unchanged main() with isolated prior latest, manifest and one archive sentinel file, mocked get_json and sleep, read_archive_rows guarded against access. Both PASS; temporary workspace removed. No new test file committed (avoids live trigger, ad hoc scenarios not persisted as automated CI tests).
+
+- 620 synthetic IDs in 250/250/120 batches, one distinct missing at each batch (617 delivered), nine empty synthetic single-ID attempts. 13 mock calls total (1 initial inventory + 3 batches + 9 single retries), no second inventory; failure report with exact counts; archive read not reached, all three prior files byte-identical and no new snapshot.
+- Same synthetic initial gaps recovered on first individual attempt, then second inventory is equal-sized but exchanges one initial ID for a different ID. 8 mock calls (2 ID inventories + 3 batches + 3 recovery), fail closed on set inequality, archive read not reached, all three prior files byte-identical, no new snapshot. No failure diagnostic on this branch in current implementation; prospective diagnostic enhancement only, not a bug fix or source proof.
+
+### Proposed next steps; HOLD for live use
+
+1. Keep publish gate exact: all requested IDs recovered, no duplicates/unexpected IDs, stable exact independent inventories, no stale-data substitution and no first-baseline historical alerts. Do not lower it based on high percentage completeness or skip failures silently.
+2. If the owner later authorizes an exact source-qualified scan, consider a separate bounded diagnostic-only final ID inventory even on unresolved failure (one additional metadata request, not sole approval for full scan); compare initial/final *sets*, missing IDs still listed vs no longer listed, new IDs, and record unknown if either observation fails. Any unresolved ID or inventory difference still blocks publication, even if a missing ID is no longer listed. Do not reclassify historic December observations or run a retrospective live request under Option B. No extra request implemented or approved here.
+3. Prepare inert offline candidate/rehearsal outside the three live national workflow push paths if further implementation is needed, with independently reviewed no-live-trigger proof before eventual merge of production changes; investigate Samråd checkout cancellation in parallel as a separate cause category. #2418 priority transport and live/custody/canary/scheduling gates remain separately held. No actual provider call, new source snapshot, workflow change, dispatch or computer changes.
+
+Standalone handoff appended to this workstream to avoid nine overlapping older central handover PRs; source status/data overview not changed because no current source observation or architecture changed. Owner reviews and merges ordinary documentation checks; no automatic merge.
