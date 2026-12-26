@@ -1,0 +1,59 @@
+{
+  "protocol_sha": "1ba110f685b362cbecbeb6368e342fe4bdee06af827a440d26d56763a283a67c",
+  "selected": {
+    "control": {
+      "count": 1,
+      "dev": {
+        "abstain": 16604,
+        "ambiguous": 60,
+        "conservative": 743,
+        "early": 66,
+        "mean_delay": 2.41319,
+        "miss": 2203,
+        "null_false": 21,
+        "null_n": 512,
+        "null_quiet": 491,
+        "positive_n": 3072,
+        "slots": 86016
+      },
+      "threshold": 0.13,
+      "window": 1
+    },
+    "raw": {
+      "count": 1,
+      "dev": {
+        "abstain": 7560,
+        "ambiguous": 0,
+        "conservative": 122,
+        "early": 0,
+        "mean_delay": 1.163934,
+        "miss": 2950,
+        "null_false": 0,
+        "null_n": 512,
+        "null_quiet": 512,
+        "positive_n": 3072,
+        "slots": 86016
+      },
+      "threshold": 0.3,
+      "window": 1
+    },
+    "stack": {
+      "count": 5,
+      "dev": {
+        "abstain": 30205,
+        "ambiguous": 108,
+        "conservative": 815,
+        "early": 0,
+        "mean_delay": 3.92638,
+        "miss": 2149,
+        "null_false": 18,
+        "null_n": 512,
+        "null_quiet": 494,
+        "positive_n": 3072,
+        "slots": 86016
+      },
+      "threshold": 0.1,
+      "window": 10
+    }
+  }
+}
