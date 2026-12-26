@@ -1,0 +1,146 @@
+# OWNER-APPROVED ONE-SHOT ONLY: separate frozen-ref review required before dispatch.
+name: PM035 frozen host census 01 (one-shot)
+"on":
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Explicit frozen host census only; no browser, provider or installation
+        type: choice
+        required: true
+        options:
+          - DO-NOT-RUN
+          - RUN-FROZEN-HOST-CENSUS-01
+        default: DO-NOT-RUN
+      reviewed_revision:
+        description: Exact SHA of the fixed test branch, NOT main
+        type: string
+        required: true
+        default: ''
+permissions: {}
+concurrency:
+  group: pm035-frozen-host-census-01
+  cancel-in-progress: false
+jobs:
+  host-census:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'dahlinrobert-lgtm/Skog' && github.ref == 'refs/heads/ci/pm035-host-census-frozen-01' && github.actor == 'dahlinrobert-lgtm' && github.triggering_actor == 'dahlinrobert-lgtm' && github.run_number == '1' && github.run_attempt == '1' && inputs.confirmation == 'RUN-FROZEN-HOST-CENSUS-01' && github.sha == inputs.reviewed_revision && github.workflow_sha == inputs.reviewed_revision }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Sealed sanitized census only
+        shell: bash
+        env:
+          PM035_REVIEWED_REVISION: ${{ inputs.reviewed_revision }}
+          PM035_CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          umask 077
+          exec 2>/dev/null
+          [[ "${PM035_CONFIRMATION:-}" == RUN-FROZEN-HOST-CENSUS-01 ]]
+          [[ "${PM035_REVIEWED_REVISION:-}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${GITHUB_SHA:-}" == "$PM035_REVIEWED_REVISION" ]]
+          [[ "${GITHUB_WORKFLOW_SHA:-}" == "$PM035_REVIEWED_REVISION" ]]
+          [[ "${GITHUB_REF:-}" == refs/heads/ci/pm035-host-census-frozen-01 ]]
+          test -x /usr/bin/python3.12
+          stage="$(/usr/bin/mktemp -d "${RUNNER_TEMP:?}/pm035-frozen-host.XXXXXXXX")"
+          trap '/usr/bin/rm -rf -- "$stage"' EXIT
+          cd -- "$stage"
+          /usr/bin/base64 --decode > census.py <<'SEALED_CENSUS'
+          IiIiQm91bmRlZCBQTS0wMzUgZnJvemVuLXJlZiBob3N0LWludmVudG9yeSBjYW5kaWRhdGUgMDE7
+          IG5vdCBhbiBpc29sYXRpb24gdGVzdC4KCk5vIG5ldHdvcmssIHN1YnByb2Nlc3MsIGluc3RhbGws
+          IERvY2tlciBjYWxsLCBicm93c2VyLCBjaGVja291dCwgYXJ0aWZhY3QsCmNyZWRlbnRpYWwgcmVh
+          ZCBvciBlbnZpcm9ubWVudCBkdW1wLiBBbiBpbmRlcGVuZGVudGx5IGFwcHJvdmVkLCBzZWFsZWQs
+          Cm1hbnVhbCB3b3JrZmxvdyBpcyBSRVFVSVJFRCBiZWZvcmUgYW55IGFjdHVhbCBjb2xsZWN0aW9u
+          LiBUaGlzIGZpbGUgaXMgbm90CnRoYXQgd29ya2Zsb3cuIFN5bnRoZXRpYyB0ZXN0cyBpbmplY3Qg
+          b2JzZXJ2YXRpb25zLCBub3QgdGhlIGxpdmUgaG9zdC4KIiIiCmltcG9ydCBhcmdwYXJzZQppbXBv
+          cnQganNvbgppbXBvcnQgb3MKaW1wb3J0IHJlCmltcG9ydCBzaHV0aWwKaW1wb3J0IHN0YXQKaW1w
+          b3J0IHN5cwoKU0NIRU1BID0gInBtMDM1LWdpdGh1Yi1ob3N0LWNlbnN1cy1mcm96ZW4tMDEiClND
+          T1BFID0gIlBNMDM1LUhPU1QtQ0VOU1VTLUZST1pFTi0wMSIKUkVQTyA9ICJkYWhsaW5yb2JlcnQt
+          bGd0bS9Ta29nIgpXT1JLRkxPVyA9ICIuZ2l0aHViL3dvcmtmbG93cy9wbTAzNS1mcm96ZW4taG9z
+          dC1jZW5zdXMtMDEueW1sIgpSRUYgPSAicmVmcy9oZWFkcy9jaS9wbTAzNS1ob3N0LWNlbnN1cy1m
+          cm96ZW4tMDEiCkhJU1RPUklDQUxfUlVOX0lEUyA9IGZyb3plbnNldCh7IjUxODA3MjczNzEyIiwg
+          IjUxOTY1NzQxNDEwIiwgIjUxOTY2NjY2NDEwIn0pCk9XTkVSID0gImRhaGxpbnJvYmVydC1sZ3Rt
+          IgpNQVhfQllURVMgPSA4MTkyClBMQU5fU0hBID0gIjkzYjkzMjAyM2I3ZTY1ZmE3NmU2NTQ2YzQz
+          MjgxM2NiMTJkMjM2ZjMwNzA3NTJlNDM5YzE5Y2MxNTQ4Mzc1ZDIiCgoKZGVmIHJlcXVpcmUob2ss
+          IHJlYXNvbik6CiAgICBpZiBub3Qgb2s6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcihyZWFzb24p
+          CgoKZGVmIHNoYTQwKHZhbHVlKToKICAgIHJldHVybiBpc2luc3RhbmNlKHZhbHVlLCBzdHIpIGFu
+          ZCByZS5mdWxsbWF0Y2gociJbYS1mMC05XXs0MH0iLCB2YWx1ZSkgaXMgbm90IE5vbmUKCgpkZWYg
+          cG9zaXRpdmVfaWQodmFsdWUpOgogICAgcmV0dXJuIGlzaW5zdGFuY2UodmFsdWUsIHN0cikgYW5k
+          IHJlLmZ1bGxtYXRjaChyIlsxLTldWzAtOV17MCwxNX0iLCB2YWx1ZSkgaXMgbm90IE5vbmUKCgpk
+          ZWYgZ2F0ZShlbnYsIHJldmlld2VkX3JldmlzaW9uLCBzY29wZSk6CiAgICByZXF1aXJlKHNjb3Bl
+          ID09IFNDT1BFIGFuZCBzaGE0MChyZXZpZXdlZF9yZXZpc2lvbiksICJzY29wZSIpCiAgICBleHBl
+          Y3RlZCA9IHsKICAgICAgICAiR0lUSFVCX0FDVElPTlMiOiAidHJ1ZSIsICJHSVRIVUJfUkVQT1NJ
+          VE9SWSI6IFJFUE8sCiAgICAgICAgIkdJVEhVQl9SRUYiOiBSRUYsICJHSVRIVUJfRVZFTlRfTkFN
+          RSI6ICJ3b3JrZmxvd19kaXNwYXRjaCIsCiAgICAgICAgIkdJVEhVQl9BQ1RPUiI6IE9XTkVSLCAi
+          R0lUSFVCX1RSSUdHRVJJTkdfQUNUT1IiOiBPV05FUiwKICAgICAgICAiR0lUSFVCX1JVTl9OVU1C
+          RVIiOiAiMSIsICJHSVRIVUJfUlVOX0FUVEVNUFQiOiAiMSIsCiAgICAgICAgIkdJVEhVQl9XT1JL
+          RkxPV19SRUYiOiBmIntSRVBPfS97V09SS0ZMT1d9QHtSRUZ9IiwKICAgICAgICAiR0lUSFVCX1NI
+          QSI6IHJldmlld2VkX3JldmlzaW9uLCAiR0lUSFVCX1dPUktGTE9XX1NIQSI6IHJldmlld2VkX3Jl
+          dmlzaW9uLAogICAgICAgICJSVU5ORVJfRU5WSVJPTk1FTlQiOiAiZ2l0aHViLWhvc3RlZCIsICJS
+          VU5ORVJfT1MiOiAiTGludXgiLAogICAgICAgICJSVU5ORVJfQVJDSCI6ICJYNjQiLCAiSW1hZ2VP
+          UyI6ICJ1YnVudHUyNCIsCiAgICB9CiAgICBmb3Iga2V5LCB2YWx1ZSBpbiBleHBlY3RlZC5pdGVt
+          cygpOgogICAgICAgIHJlcXVpcmUoZW52LmdldChrZXkpID09IHZhbHVlLCAid3JvbmcgZXhlY3V0
+          aW9uIGlkZW50aXR5IikKICAgIHJ1bl9pZCA9IGVudi5nZXQoIkdJVEhVQl9SVU5fSUQiKQogICAg
+          aW1hZ2UgPSBlbnYuZ2V0KCJJbWFnZVZlcnNpb24iKQogICAgcmVxdWlyZShwb3NpdGl2ZV9pZChy
+          dW5faWQpIGFuZCBydW5faWQgbm90IGluIEhJU1RPUklDQUxfUlVOX0lEUywgInJ1biBpZGVudGl0
+          eSIpCiAgICByZXF1aXJlKGlzaW5zdGFuY2UoaW1hZ2UsIHN0cikgYW5kIHJlLmZ1bGxtYXRjaChy
+          IlswLTldezh9XC5bMC05XXsxLDZ9XC5bMC05XXsxLDZ9IiwgaW1hZ2UpLCAiaW1hZ2UgdmVyc2lv
+          biIpCiAgICByZXR1cm4geyJyZXBvc2l0b3J5IjogUkVQTywgInJlZiI6IFJFRiwgImV2ZW50Ijog
+          IndvcmtmbG93X2Rpc3BhdGNoIiwKICAgICAgICAgICAgImFjdG9yIjogT1dORVIsICJ0cmlnZ2Vy
+          aW5nQWN0b3IiOiBPV05FUiwgInJ1bk51bWJlciI6IDEsICJydW5BdHRlbXB0IjogMSwKICAgICAg
+          ICAgICAgInJ1bklkIjogcnVuX2lkLCAicmV2aWV3ZWRSZXZpc2lvbiI6IHJldmlld2VkX3Jldmlz
+          aW9uLCAid29ya2Zsb3dQYXRoIjogV09SS0ZMT1csCiAgICAgICAgICAgICJ3b3JrZmxvd0NvbW1p
+          dCI6IHJldmlld2VkX3JldmlzaW9uLCAicnVubmVyRW52aXJvbm1lbnQiOiAiZ2l0aHViLWhvc3Rl
+          ZCIsCiAgICAgICAgICAgICJydW5uZXJPUyI6ICJMaW51eCIsICJydW5uZXJBcmNoIjogIlg2NCIs
+          ICJpbWFnZU9TIjogInVidW50dTI0IiwgImltYWdlVmVyc2lvbiI6IGltYWdlfQoKCmRlZiBhdmFp
+          bGFibGUobmFtZSk6CiAgICAiIiJPbmx5IGV4aXN0ZW5jZS90eXBlL21vZGUgdmlhIGZpeGVkIGV4
+          ZWN1dGFibGUgbmFtZXM7IG5vIGJpbmFyeSBpbnZvY2F0aW9uLiIiIgogICAgaXRlbSA9IHNodXRp
+          bC53aGljaChuYW1lKQogICAgaWYgbm90IGl0ZW06CiAgICAgICAgcmV0dXJuIEZhbHNlCiAgICB0
+          cnk6CiAgICAgICAgcmV0dXJuIHN0YXQuU19JU1JFRyhvcy5zdGF0KGl0ZW0pLnN0X21vZGUpCiAg
+          ICBleGNlcHQgT1NFcnJvcjoKICAgICAgICByZXR1cm4gRmFsc2UKCgpkZWYgb2JzZXJ2ZV9sb2Nh
+          bCgpOgogICAgcmV0dXJuIHsibWFjaGluZSI6IG9zLnVuYW1lKCkubWFjaGluZSwgInVpZENsYXNz
+          IjogInJvb3QiIGlmIG9zLmdldGV1aWQoKSA9PSAwIGVsc2UgIm5vbnJvb3QiLAogICAgICAgICAg
+          ICAicHl0aG9uVmVyc2lvbiI6ICIuIi5qb2luKG1hcChzdHIsIHN5cy52ZXJzaW9uX2luZm9bOjNd
+          KSksCiAgICAgICAgICAgICJub2RlRXhlY3V0YWJsZVByZXNlbnQiOiBhdmFpbGFibGUoIm5vZGUi
+          KSwgImRvY2tlckV4ZWN1dGFibGVQcmVzZW50IjogYXZhaWxhYmxlKCJkb2NrZXIiKSwKICAgICAg
+          ICAgICAgInRpbWVvdXRFeGVjdXRhYmxlUHJlc2VudCI6IGF2YWlsYWJsZSgidGltZW91dCIpfQoK
+          CmRlZiBjb2xsZWN0KGVudiwgcmV2aWV3ZWRfcmV2aXNpb24sIHNjb3BlLCBvYnNlcnZlKToKICAg
+          IGlkZW50aXR5ID0gZ2F0ZShlbnYsIHJldmlld2VkX3JldmlzaW9uLCBzY29wZSkgICMgTm8gaG9z
+          dCByZWFkIGFoZWFkIG9mIGlkZW50aXR5IGdhdGUuCiAgICBmYWN0cyA9IG9ic2VydmUoKQogICAg
+          cmVxdWlyZSh0eXBlKGZhY3RzKSBpcyBkaWN0IGFuZCBzZXQoZmFjdHMpID09IHsibWFjaGluZSIs
+          ICJ1aWRDbGFzcyIsICJweXRob25WZXJzaW9uIiwKICAgICAgICAgICAgIm5vZGVFeGVjdXRhYmxl
+          UHJlc2VudCIsICJkb2NrZXJFeGVjdXRhYmxlUHJlc2VudCIsICJ0aW1lb3V0RXhlY3V0YWJsZVBy
+          ZXNlbnQifSwgImZhY3RzIHNoYXBlIikKICAgIHJlcXVpcmUoZmFjdHNbIm1hY2hpbmUiXSA9PSAi
+          eDg2XzY0IiwgIm1hY2hpbmUgbWlzbWF0Y2giKQogICAgcmVxdWlyZShmYWN0c1sidWlkQ2xhc3Mi
+          XSBpbiAoInJvb3QiLCAibm9ucm9vdCIpLCAidWlkIGNsYXNzIikKICAgIHJlcXVpcmUoaXNpbnN0
+          YW5jZShmYWN0c1sicHl0aG9uVmVyc2lvbiJdLCBzdHIpIGFuZCByZS5mdWxsbWF0Y2gociIzXC5b
+          MC05XXsxLDJ9XC5bMC05XXsxLDN9IiwgZmFjdHNbInB5dGhvblZlcnNpb24iXSksICJQeXRob24g
+          dmVyc2lvbiIpCiAgICByZXF1aXJlKGFsbCh0eXBlKGZhY3RzW2tdKSBpcyBib29sIGZvciBrIGlu
+          ICgibm9kZUV4ZWN1dGFibGVQcmVzZW50IiwgImRvY2tlckV4ZWN1dGFibGVQcmVzZW50IiwgInRp
+          bWVvdXRFeGVjdXRhYmxlUHJlc2VudCIpKSwgImV4ZWN1dGFibGUgc2hhcGUiKQogICAgcmV0dXJu
+          IHsic2NoZW1hIjogU0NIRU1BLCAic2NvcGUiOiBTQ09QRSwgInBvcnRhbFBsYW5TaGEyNTYiOiBQ
+          TEFOX1NIQSwgImlkZW50aXR5IjogaWRlbnRpdHksCiAgICAgICAgICAgICJmYWN0cyI6IGRpY3Qo
+          ZmFjdHMpLCAiZXhwbGljaXRQcm92aWRlckNhbGxzIjogMCwgImJyb3dzZXJTdGFydHMiOiAwLCAi
+          aW5zdGFsbGF0aW9ucyI6IDAsCiAgICAgICAgICAgICJjb250YWluZXJTdGFydHMiOiAwLCAiY2Fw
+          dHVyZXMiOiAwLCAicmF3QXJ0aWZhY3RVcGxvYWRzIjogMCwKICAgICAgICAgICAgImlzb2xhdGlv
+          blZlcmlmaWVkIjogRmFsc2UsICJydW50aW1lUXVhbGlmaWVkIjogRmFsc2UsICJicm93c2VyQXV0
+          aG9yaXplZCI6IEZhbHNlLAogICAgICAgICAgICAiYWNxdWlzaXRpb25BdXRob3JpemVkIjogRmFs
+          c2UsICJyZWxlYXNlIjogIkhPTEQifQoKCmRlZiBlbmNvZGUocmVwb3J0KToKICAgIHJlc3VsdCA9
+          IGpzb24uZHVtcHMocmVwb3J0LCBzb3J0X2tleXM9VHJ1ZSwgc2VwYXJhdG9ycz0oIiwiLCAiOiIp
+          LCBlbnN1cmVfYXNjaWk9VHJ1ZSkuZW5jb2RlKCJhc2NpaSIpICsgYiJcbiIKICAgIHJlcXVpcmUo
+          MCA8IGxlbihyZXN1bHQpIDw9IE1BWF9CWVRFUywgInJlY2VpcHQgY2VpbGluZyIpCiAgICByZXR1
+          cm4gcmVzdWx0CgoKZGVmIG1haW4oKToKICAgIHBhcnNlciA9IGFyZ3BhcnNlLkFyZ3VtZW50UGFy
+          c2VyKGRlc2NyaXB0aW9uPV9fZG9jX18pCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KCItLXJldmll
+          d2VkLXJldmlzaW9uIiwgcmVxdWlyZWQ9VHJ1ZSkKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0t
+          cmV2aWV3ZWQtc2NvcGUiLCByZXF1aXJlZD1UcnVlKQogICAgYXJncyA9IHBhcnNlci5wYXJzZV9h
+          cmdzKCkKICAgIHRyeToKICAgICAgICByZXBvcnQgPSBjb2xsZWN0KG9zLmVudmlyb24sIGFyZ3Mu
+          cmV2aWV3ZWRfcmV2aXNpb24sIGFyZ3MucmV2aWV3ZWRfc2NvcGUsIG9ic2VydmVfbG9jYWwpCiAg
+          ICAgICAgc3lzLnN0ZG91dC5idWZmZXIud3JpdGUoZW5jb2RlKHJlcG9ydCkpCiAgICBleGNlcHQg
+          KFZhbHVlRXJyb3IsIE9TRXJyb3IsIFR5cGVFcnJvcikgYXMgZXhjOgogICAgICAgICMgTmV2ZXIg
+          b3V0cHV0IHJhdyBlbnZpcm9ubWVudCB2YWx1ZXMsIGVycm9ycywgcGF0aHMgb3IgZmFjdHMgb24g
+          ZmFpbHVyZS4KICAgICAgICBwcmludCgneyJyZWxlYXNlIjoiSE9MRCIsInN0YXR1cyI6IkhPU1Rf
+          Q0VOU1VTX1JFSkVDVEVEIiwiYnJvd3NlckF1dGhvcml6ZWQiOmZhbHNlfScpCiAgICAgICAgcmV0
+          dXJuIDIKICAgIHJldHVybiAwCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIHN5cy5l
+          eGl0KG1haW4oKSkK
+          SEALED_CENSUS
+          printf '%s  census.py\n' 'a442833086b6a150a2f15bc9462f735d2f58ec69b2ea619de4bd4a188dc635b5' | /usr/bin/sha256sum --check --status
+          /usr/bin/python3.12 -I -S -B census.py --reviewed-revision "$PM035_REVIEWED_REVISION" --reviewed-scope PM035-HOST-CENSUS-FROZEN-01
