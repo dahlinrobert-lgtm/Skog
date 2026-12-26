@@ -34,23 +34,24 @@ test('detailed pine is identical in all three placements, 73 fine square cells a
   assert.equal(trees.length,3); assert.equal(new Set(trees.map(s=>s.replace(/<\/g>/g,''))).size,1);
   for(const s of trees){const cells=[...s.matchAll(/<rect x="([^"]+)" y="([^"]+)" width="1.65" height="1.65" fill="([^"]+)"\/>/g)].map(m=>[Number(m[1]),Number(m[2]),m[3]]);assert.equal(cells.length,73);assert.equal(new Set(cells.map(([x,y])=>x+','+y)).size,73);for(let y=3;y<=15;y++){assert.ok(cells.some(([x,yy,c])=>x===13.65&&yy===0.5+2*y&&c==='#895b3e'));assert.ok(cells.some(([x,yy,c])=>x===15.55&&yy===0.5+2*y&&c==='#a4744f'));}}
 });
-test('planned and completed pixel icons are restricted to the matching synthetic event titles',()=>{
+test('planned and completed pine event icons are restricted to matching synthetic event titles',()=>{
   const tags=[...candidate.matchAll(/<b><!-- FEED-EVENT-ICON-(planned|completed) -->(<svg[^>]*>[\s\S]*?<\/svg>)<!-- \/FEED-EVENT-ICON-\1 -->([^<]+)<\/b>/g)];assert.equal(tags.length,3);
   assert.equal(tags.filter(m=>m[1]==='planned'&&m[3]==='Ny avverkningsanmälan').length,2);
   assert.equal(tags.filter(m=>m[1]==='completed'&&m[3]==='Utförd avverkning – fiktivt exempel').length,1);
   assert.equal(new Set(tags.filter(m=>m[1]==='planned').map(m=>m[2])).size,1);
-  for(const m of tags){assert.ok(m[2].includes('aria-hidden="true" focusable="false"'));assert.ok([...m[2].matchAll(/<rect [^>]+>/g)].every(r=>r[0].includes('width="1" height="1"')));if(m[1]==='completed'){const cells=[...m[2].matchAll(/<rect x="(\d+)" y="(\d+)"/g)].map(r=>Number(r[1]));assert.ok(cells.some(x=>x<=10)&&cells.some(x=>x>=14));assert.ok(!cells.some(x=>x>10&&x<14));}}
+  for(const m of tags){assert.ok(m[2].includes('aria-hidden="true" focusable="false"'));assert.ok(m[2].includes('viewBox="0 0 48 32"'));assert.ok([...m[2].matchAll(/<rect [^>]+>/g)].every(r=>['1.65','0.8','1.8'].some(s=>r[0].includes('width="'+s+'" height="'+s+'"'))));}
   assert.ok(candidate.includes('En osäker satellitobservation får ingen av dessa symboler.'));
+  assert.ok(candidate.includes('Tallen i händelseikonen är en symbol för ett träd, inte en uppgift om trädslag.'));
 });
-
-test('spruce and pine share actual 24 by 28 CSS pixel box; planned icon uses bow saw and intact log',()=>{
+test('approved pine reused byte-identically as standing and felled event icon with detailed axe/stump',()=>{
   assert.ok(candidate.includes('.feed-symbol{width:24px;height:28px;flex:none;display:block}'));
   const solo=[...candidate.matchAll(/<svg class="feed-symbol" viewBox="([^"]+)"[^>]*>/g)];assert.equal(solo.length,3);assert.ok(solo.every(m=>m[1]==='0 0 29 34'));
-  const tags=[...candidate.matchAll(/<svg class="feed-event-icon" data-event-icon="planned"[^>]*>([\s\S]*?)<\/svg>/g)];assert.equal(tags.length,2);assert.equal(tags[0][1],tags[1][1]);
-  const cells=[...tags[0][1].matchAll(/<rect x="(\d+)" y="(\d+)" width="1" height="1" fill="([^"]+)"\/>/g)].map(m=>[+m[1],+m[2],m[3]]);
-  assert.equal(cells.filter(c=>c[1]>=10).length,116);assert.equal(cells.filter(c=>c[1]<10).length,50);
-  for(let x=9;x<=16;x++)assert.ok(cells.some(([xx,y,c])=>xx===x&&y===1&&c==='#b17a43'));
-  for(let x=5;x<=20;x++)assert.ok(cells.some(([xx,y])=>xx===x&&y===9));
-  for(let y=5;y<=8;y++)assert.ok(cells.some(([x,yy,c])=>x===21&&yy===y&&c==='#344238'));
-  assert.ok(candidate.includes('Bågsåg på hel liggande stock betyder avverkningsanmälan'));assert.ok(!candidate.includes('Yxa och hel stock betyder avverkningsanmälan'));
+  const pine=[...candidate.matchAll(/<svg class="feed-symbol" viewBox="0 0 29 34"[^>]*>([\s\S]*?)<\/svg>/g)].find(m=>m[1].includes('width="1.65"'))[1];assert.equal([...pine.matchAll(/<rect /g)].length,73);
+  const standing=[...candidate.matchAll(/<g data-event-tree="standing" transform="translate\(11 1\) scale\(\.88\)">([\s\S]*?)<\/g><g data-axe="planned">([\s\S]*?)<\/g>/g)];
+  const felled=[...candidate.matchAll(/<g data-event-tree="felled" transform="translate\(43 5\) rotate\(90\) scale\(\.9\)">([\s\S]*?)<\/g><g data-stump="completed">([\s\S]*?)<\/g>/g)];
+  assert.equal(standing.length,2);assert.equal(felled.length,1);for(const m of [...standing,...felled])assert.equal(m[1],pine);
+  assert.ok(standing.every(m=>[...m[2].matchAll(/<rect /g)].length===207&&m[2].includes('#b2bdb6')&&m[2].includes('#895b3e')));
+  assert.equal(standing[0][2],standing[1][2]);
+  const axe=[...standing[0][2].matchAll(/<rect x="([^"]+)" y="([^"]+)" width="0.8" height="0.8" fill="([^"]+)"\/>/g)].map(m=>[+m[1],+m[2],m[3]]);assert.equal(axe.length,207);assert.equal(new Set(axe.map(([x,y])=>x+','+y)).size,207);assert.ok(axe.some(([x,y,c])=>x===34&&y===7.2&&c==='#e0e6df'));assert.ok(axe.some(([x,y,c])=>x===42.8&&y===28.8&&c==='#895b3e'));assert.equal(Math.min(...axe.map(c=>c[1])),3.2);assert.equal(Math.max(...axe.map(c=>c[1])),28.8);assert.ok(axe.every(([x,y])=>x>=34&&x+.8<=48&&y>=0&&y+.8<=32));assert.equal([...felled[0][2].matchAll(/<rect /g)].length,14);
+  assert.ok(candidate.includes('Stående tall med upprätt yxa betyder avverkningsanmälan – utförande ej verifierat.'));assert.ok(!candidate.includes('Bågsåg på hel liggande stock betyder'));
 });
