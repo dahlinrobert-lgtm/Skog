@@ -1369,3 +1369,8 @@ Robert väljer nytt privat GitHub-repo. [Bootstrap och kontrollplan](PM_035_PRIV
 
 
 **Slutlig basavstämning:** granskad kandidat `5bff51071f8da93dc0e3475a32fab8d84e87aa83` bevaras efter HOLD candidate_base_not_current. Ny bas `c011704bbfcccdbf8febbae99fb2e044c44959f1` från `d2500b44d0db204d4b3c1081d61c6d15e1eff5e4`: endast oberoende nationell partial-custody-fixture och leveransdokumentation, tre statusfiler och grafisk riktning byteidentiska, 49 tidigare inputblobbar matchar och 137/137 lokala Node PASS igen. Tre nya fixtureblobbar oförändrade; ny preflight före publicering, ingen auto-merge.
+
+
+## PM-035 – privat bootstrap merged och inert custody/wrapper-kandidat (2026-12-26)
+
+[Privat bootstrap och wrapper-/custody-kandidat](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md#8-privat-bootstrap-merged-och-inert-custodywrapper-kandidat-2026-12-26): privat #1 och #2433 merged, privat main 4/4 pins och unchanged README, 0 runs. Separat offentlig inert `pm035-private-metadata-custody.py` + test läser inga filer, nätverkar inte, inga workflow/privat writes; deklarativ plan och syntetisk exakt byte-/hash-/prefixroster med sanerad HOLD även all-eight complete-shape. 12 nya + 34 tidigare offline testmetoder = 46/46 PASS, compile PASS; ingen faktisk artifact/runner/budget/provenance/metadata/browser kvalificering, 0/8 gates, 0/45 browser. Nästa: owner read-only budget/stop-spending/default-token/retention, separat vald syntetisk privat custody-readback och explicit scope/aktivering/körningsbeslut; ingen provider, kostnad eller hosting. Återanvänd fyra befintliga pins, ingen extra privat överföring. Ägare granskar, ingen auto-merge.
