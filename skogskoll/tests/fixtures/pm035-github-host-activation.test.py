@@ -93,6 +93,19 @@ def expected_workflow(source):
     return (HEADER + textwrap.indent(body, " " * 10)).encode("ascii")
 
 
+ACTIVE_WORKFLOW_SHA = "d2a16a33f4e0c13d96cf9b24ff17c4495bf21c2645b6df74268fd97256cde1f3"
+
+
+def expected_retired_workflow(source):
+    active = expected_workflow(source)
+    if hashlib.sha256(active).hexdigest() != ACTIVE_WORKFLOW_SHA:
+        raise ValueError("reviewed active workflow drift")
+    seam = b"    if: ${{ github.event_name"
+    if active.count(seam) != 1:
+        raise ValueError("activation seam drift")
+    return active.replace(seam, b"    if: ${{ false && github.event_name", 1)
+
+
 def eligible(values):
     """Literal conjunction model only; actual GitHub evaluation not exercised."""
     if not all(values.get(key) == value for key, value in CONDITIONS.items()):
@@ -108,7 +121,16 @@ class HostActivationTests(unittest.TestCase):
         self.workflow = WORKFLOW.read_bytes()
 
     def test_exact_reviewed_projection(self):
-        self.assertEqual(self.workflow, expected_workflow(self.source))
+        self.assertEqual(self.workflow, expected_retired_workflow(self.source))
+
+    def test_retirement_only_disables_the_exact_historical_guard(self):
+        active = expected_workflow(self.source)
+        marker = b"    if: ${{ false && github.event_name"
+        self.assertEqual(self.workflow.count(marker), 1)
+        self.assertEqual(self.workflow.replace(marker, b"    if: ${{ github.event_name", 1), active)
+        self.assertNotEqual(self.workflow, active)
+        self.assertEqual(self.workflow.split(b"        run: |\n", 1)[1],
+                         active.split(b"        run: |\n", 1)[1])
 
     def test_seal_rejects_source_drift(self):
         with self.assertRaises(ValueError):
@@ -155,7 +177,7 @@ class HostActivationTests(unittest.TestCase):
                          (b"--check --status", b"--version"),
                          (b"github.run_attempt == '1'", b"github.run_attempt == '2'")):
             self.assertIn(old, self.workflow)
-            self.assertNotEqual(self.workflow.replace(old, new, 1), expected_workflow(self.source))
+            self.assertNotEqual(self.workflow.replace(old, new, 1), expected_retired_workflow(self.source))
 
     def test_shell_syntax_only(self):
         bash = shutil.which("bash")
