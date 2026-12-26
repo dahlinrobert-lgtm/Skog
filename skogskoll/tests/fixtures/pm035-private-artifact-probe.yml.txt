@@ -1,0 +1,62 @@
+# INERT REVIEW FIXTURE ONLY. Not installed or authorized as a workflow.
+name: PM035 synthetic custody 01 (one-shot candidate)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Explicit approved synthetic custody challenge
+        required: true
+        type: string
+        default: DO-NOT-RUN
+      reviewed_sha:
+        description: Reviewed exact main commit SHA
+        required: true
+        type: string
+        default: DO-NOT-RUN
+permissions: {}
+jobs:
+  synthetic-custody:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Validate scope and prepare fixed synthetic bytes
+        id: prepare
+        shell: bash
+        env:
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          IS_PRIVATE: ${{ github.event.repository.private }}
+          ACTOR: ${{ github.actor }}
+          TRIGGER: ${{ github.triggering_actor }}
+          EVENT: ${{ github.event_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          CONFIRM: ${{ inputs.confirm }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          HEAD_SHA: ${{ github.sha }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$REPO" == "dahlinrobert-lgtm/skogssikt-beta-qualification" && "$REF" == "refs/heads/main" && "$IS_PRIVATE" == "true" ]]
+          [[ "$ACTOR" == "dahlinrobert-lgtm" && "$TRIGGER" == "dahlinrobert-lgtm" && "$EVENT" == "workflow_dispatch" ]]
+          [[ "$RUN_NUMBER" == "1" && "$RUN_ATTEMPT" == "1" && "$CONFIRM" == "RUN-SYNTHETIC-CUSTODY-01" ]]
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" == "$REVIEWED_SHA" && "$WORKFLOW_SHA" == "$REVIEWED_SHA" ]]
+          [[ -d "$RUNNER_TEMP" && -n "$GITHUB_OUTPUT" ]]
+          out=$(mktemp -d "$RUNNER_TEMP/pm035-custody-XXXXXXXX")
+          file="$out/pm035-synthetic-custody-01.zip"
+          printf '%s' 'UEsDBBQAAAAAAAAAIVCmyZ7jJAAAACQAAAAUAAAAYXR0ZW1wdC1zdGFydGVkLmpzb25TWU5USEVUSUMtT05MWTphdHRlbXB0LXN0YXJ0ZWQuanNvbgpQSwMEFAAAAAAAAAAhUDI0q4YaAAAAGgAAAAoAAABpbmRleC5qc29uU1lOVEhFVElDLU9OTFk6aW5kZXguanNvbgpQSwMEFAAAAAAAAAAhUHtSOnggAAAAIAAAABAAAAB0YWctcmVjZWlwdC5qc29uU1lOVEhFVElDLU9OTFk6dGFnLXJlY2VpcHQuanNvbgpQSwMEFAAAAAAAAAAhUE/KEUAdAAAAHQAAAA0AAABtYW5pZmVzdC5qc29uU1lOVEhFVElDLU9OTFk6bWFuaWZlc3QuanNvbgpQSwMEFAAAAAAAAAAhUD24714fAAAAHwAAAA8AAABwbGF5d3JpZ2h0Lmpzb25TWU5USEVUSUMtT05MWTpwbGF5d3JpZ2h0Lmpzb24KUEsDBBQAAAAAAAAAIVAignxlJAAAACQAAAAUAAAAcGxheXdyaWdodC1jb3JlLmpzb25TWU5USEVUSUMtT05MWTpwbGF5d3JpZ2h0LWNvcmUuanNvbgpQSwMEFAAAAAAAAAAhUJG3vqIcAAAAHAAAAAwAAAByZWxlYXNlLmpzb25TWU5USEVUSUMtT05MWTpyZWxlYXNlLmpzb24KUEsDBBQAAAAAAAAAIVD46r3NHAAAABwAAAAMAAAAc3VtbWFyeS5qc29uU1lOVEhFVElDLU9OTFk6c3VtbWFyeS5qc29uClBLAQIUAxQAAAAAAAAAIVCmyZ7jJAAAACQAAAAUAAAAAAAAAAAAAACAgQAAAABhdHRlbXB0LXN0YXJ0ZWQuanNvblBLAQIUAxQAAAAAAAAAIVAyNKuGGgAAABoAAAAKAAAAAAAAAAAAAACAgVYAAABpbmRleC5qc29uUEsBAhQDFAAAAAAAAAAhUHtSOnggAAAAIAAAABAAAAAAAAAAAAAAAICBmAAAAHRhZy1yZWNlaXB0Lmpzb25QSwECFAMUAAAAAAAAACFQT8oRQB0AAAAdAAAADQAAAAAAAAAAAAAAgIHmAAAAbWFuaWZlc3QuanNvblBLAQIUAxQAAAAAAAAAIVA9uO9eHwAAAB8AAAAPAAAAAAAAAAAAAACAgS4BAABwbGF5d3JpZ2h0Lmpzb25QSwECFAMUAAAAAAAAACFQIoJ8ZSQAAAAkAAAAFAAAAAAAAAAAAAAAgIF6AQAAcGxheXdyaWdodC1jb3JlLmpzb25QSwECFAMUAAAAAAAAACFQkbe+ohwAAAAcAAAADAAAAAAAAAAAAAAAgIHQAQAAcmVsZWFzZS5qc29uUEsBAhQDFAAAAAAAAAAhUPjqvc0cAAAAHAAAAAwAAAAAAAAAAAAAAICBFgIAAHN1bW1hcnkuanNvblBLBQYAAAAACAAIAOYBAABcAgAAAAA=' | base64 --decode > "$file"
+          [[ $(wc -c < "$file") -eq 1112 ]]
+          printf '%s  %s\n' 'bf225b0a493e2bb41c2e30ef6b0226fb9c643884ea5cc1f5d10316b04bf66595' "$file" | sha256sum --check --status
+          printf 'path=%s\n' "$file" >> "$GITHUB_OUTPUT"
+          printf '%s\n' 'SYNTHETIC_BYTES_PREPARED_ONLY'
+      - name: Upload single exact synthetic ZIP without re-archiving
+        id: upload
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          path: ${{ steps.prepare.outputs.path }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: false
+          include-hidden-files: false

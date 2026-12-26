@@ -1397,3 +1397,8 @@ Robert väljer nytt privat GitHub-repo. [Bootstrap och kontrollplan](PM_035_PRIV
 
 
 **Efter #2439:** tidigare arkivkandidat bevarad, nya main-tillägg oförändrade, 59/59 tester omkörda PASS. Ägarlämnad visuell kontokontroll visar inkluderad compute kvar och kontoomfattande spärr för ytterligare debiterbar Actions-användning. Inga kontobelopp/spårbara skärmbilder i repot, ingen operativ attest/aktivering eller budgetändring. Se §9 i privata kvalificeringsplanen. Nästa read-only token/retention/policy, separat syntetiskt provbeslut.
+
+
+## PM-035 – inert syntetisk privat custody-probe och policyobservation (2026-12-26)
+
+#2445 merged. [Privat kvalificeringsplan §10](PM_035_PRIVATE_BETA_QUALIFICATION_20261226.md#10-syntetisk-privat-custody-engångskandidat-och-repo-policyobservation-2026-12-26) owner visade restricted default token, PR create/approve off, forks off, cross-repo not accessible; cache != artifact retention. Privat main oförändrad, 0 observerade runs. Ny inert generator/test/YAML.txt utanför workflows, fast 1112-byte syntetisk ZIP, local worker first-step explicit fail/revision guard, pinned upload-artifact v7.0.0 archive:false, 3 min/3 dagars retention endast kandidat. 68/68 lokala PASS, compile/Bash/YAML PASS, actual artifact/service/readback ej kvalificerad, 0/8 gates och 0/45 browser. Nästa separat ownergodkännande för exakt en YAML-fixture till privat PR medan Actions disabled, därefter separat policy/aktivering/one-shot-beslut och privat originalbyte-readback. Inga workflow-installationer, privat writes/inställningar, körningar, budgetändringar, data/browser/hosting här.
