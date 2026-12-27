@@ -1,0 +1,458 @@
+{
+  "schema_version": 1,
+  "scope": "gd9_4c_documentary_extension",
+  "documented_on": "2026-12-27",
+  "coverage": "partial",
+  "base_register_sha256": "a84fa6eebf9501de5b294d5e07b1247139ca57b90e336b6b0789d5bce28a9fe0",
+  "source_doc_blobs": {
+    "storage": "79768a75ed36ba0a8ef1fe9088ff311fd8cbc0b9",
+    "overview": "21af314f6ededd02746e45a3449c1d6adcaaff7b",
+    "status": "d2136122d9d3916243bd0d64e653be53badfc921"
+  },
+  "rows": [
+    {
+      "alias": "completed-harvest",
+      "kind": "source",
+      "custody": [
+        "onedrive_documented_reserve",
+        "github_regional_pilot"
+      ],
+      "observations": [
+        {
+          "scope": "national_zip_owner_readback",
+          "codes": [
+            "B",
+            "Q"
+          ],
+          "source": "storage",
+          "observed_on": "2026-12-12"
+        },
+        {
+          "scope": "regional_snapshot_pilot",
+          "codes": [
+            "M",
+            "Q"
+          ],
+          "source": "status",
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "national_zip_owner_readback",
+          "unit": "bytes",
+          "value": 2690834814
+        },
+        {
+          "scope": "national_zip_owner_readback",
+          "unit": "records",
+          "value": 1385498
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "trafikverket-miljowebb",
+      "kind": "source",
+      "custody": [
+        "github_historical_outputs"
+      ],
+      "observations": [
+        {
+          "scope": "grasmyr_20261125_pilot",
+          "codes": [
+            "M",
+            "Q"
+          ],
+          "source": "overview",
+          "observed_on": "2026-11-25"
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "grasmyr_20261125_pilot",
+          "unit": "layers",
+          "value": 27
+        },
+        {
+          "scope": "grasmyr_20261125_pilot",
+          "unit": "records",
+          "value": 2396
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "trafikverket-nvdb-wildlife-frequency",
+      "kind": "source",
+      "custody": [
+        "github_historical_outputs"
+      ],
+      "observations": [
+        {
+          "scope": "grasmyr_20261125_pilot",
+          "codes": [
+            "M",
+            "Q"
+          ],
+          "source": "overview",
+          "observed_on": "2026-11-25"
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "grasmyr_20261125_pilot",
+          "unit": "layers",
+          "value": 7
+        },
+        {
+          "scope": "grasmyr_20261125_pilot",
+          "unit": "records",
+          "value": 5278
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "trafikverket-nvdb-lastkajen",
+      "kind": "source",
+      "custody": [
+        "onedrive_documented_originals"
+      ],
+      "observations": [
+        {
+          "scope": "county_zip_metadata",
+          "codes": [
+            "M"
+          ],
+          "source": "storage",
+          "observed_on": "2026-11-16"
+        },
+        {
+          "scope": "county_geometry_sample",
+          "codes": [
+            "Q"
+          ],
+          "source": "storage",
+          "observed_on": "2026-11-17"
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "county_zip_metadata",
+          "unit": "files",
+          "value": 21
+        },
+        {
+          "scope": "county_zip_metadata",
+          "unit": "bytes",
+          "value": 10677114317
+        },
+        {
+          "scope": "county_zip_metadata",
+          "unit": "metadata_records",
+          "value": 456444
+        },
+        {
+          "scope": "county_geometry_sample",
+          "unit": "sample_records",
+          "value": 10500
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "lm-ortnamn",
+      "kind": "source",
+      "custody": [
+        "onedrive_documented_originals",
+        "supabase_historical_test_partition",
+        "local_historical_index"
+      ],
+      "observations": [
+        {
+          "scope": "original_zip_and_gpkg",
+          "codes": [
+            "M",
+            "Q"
+          ],
+          "source": "storage",
+          "observed_on": "2026-11-30"
+        },
+        {
+          "scope": "lulea_test_partition_readback",
+          "codes": [
+            "B",
+            "Q"
+          ],
+          "source": "overview",
+          "observed_on": "2026-12-01"
+        },
+        {
+          "scope": "national_local_index",
+          "codes": [
+            "M"
+          ],
+          "source": "status",
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "original_zip",
+          "unit": "bytes",
+          "value": 58553634
+        },
+        {
+          "scope": "original_gpkg",
+          "unit": "bytes",
+          "value": 156000256
+        },
+        {
+          "scope": "national_local_index",
+          "unit": "records",
+          "value": 990073
+        },
+        {
+          "scope": "national_local_index",
+          "unit": "partitions",
+          "value": 290
+        },
+        {
+          "scope": "lulea_test_partition_readback",
+          "unit": "bytes",
+          "value": 89091
+        },
+        {
+          "scope": "lulea_test_partition_readback",
+          "unit": "records",
+          "value": 6239
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "rovbase-four-species",
+      "kind": "source",
+      "custody": [
+        "onedrive_documented_originals"
+      ],
+      "observations": [
+        {
+          "scope": "original_zip",
+          "codes": [
+            "M"
+          ],
+          "source": "storage",
+          "observed_on": "2026-11-18"
+        },
+        {
+          "scope": "first_geography_qa",
+          "codes": [
+            "Q"
+          ],
+          "source": "overview",
+          "observed_on": "2026-11-18"
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "original_zip",
+          "unit": "bytes",
+          "value": 65735567
+        },
+        {
+          "scope": "first_geography_qa",
+          "unit": "records",
+          "value": 15561
+        },
+        {
+          "scope": "first_geography_qa",
+          "unit": "species_files",
+          "value": 4
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "viltdata-kill-statistics",
+      "kind": "source",
+      "custody": [
+        "original_custody_unknown",
+        "azure_synthetic_only"
+      ],
+      "observations": [
+        {
+          "scope": "azure_synthetic_payload",
+          "codes": [
+            "S",
+            "B"
+          ],
+          "source": "overview",
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "azure_synthetic_payload",
+          "unit": "bytes",
+          "value": 235
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "skogsstyrelsen-burned-areas",
+      "kind": "source",
+      "custody": [
+        "github_historical_outputs"
+      ],
+      "observations": [
+        {
+          "scope": "national_report_20261202",
+          "codes": [
+            "M",
+            "Q"
+          ],
+          "source": "overview",
+          "observed_on": "2026-12-02"
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "national_report_20261202",
+          "unit": "records",
+          "value": 1751
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "police-events-raw-archive",
+      "kind": "source",
+      "custody": [
+        "azure_documented_raw_archive"
+      ],
+      "observations": [
+        {
+          "scope": "azure_restore_20261111",
+          "codes": [
+            "R",
+            "B"
+          ],
+          "source": "overview",
+          "observed_on": "2026-11-11"
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "azure_restore_20261111",
+          "unit": "archive_objects",
+          "value": 4
+        },
+        {
+          "scope": "azure_restore_20261111",
+          "unit": "parsed_records",
+          "value": 22000
+        },
+        {
+          "scope": "azure_restore_20261111",
+          "unit": "unique_event_ids",
+          "value": 10000
+        }
+      ],
+      "historical_restore": "scoped_historical",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "nvr",
+      "kind": "supplement",
+      "custody": [
+        "onedrive_documented_production_original",
+        "usb_historical_backup",
+        "google_drive_historical_backup"
+      ],
+      "observations": [
+        {
+          "scope": "usb_20261113_restore",
+          "codes": [
+            "R",
+            "B"
+          ],
+          "source": "overview",
+          "observed_on": null
+        },
+        {
+          "scope": "google_drive_20261110_readback",
+          "codes": [
+            "B"
+          ],
+          "source": "overview",
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "usb_20261113_restore",
+          "unit": "files",
+          "value": 44
+        },
+        {
+          "scope": "usb_20261113_restore",
+          "unit": "bytes",
+          "value": 909928362
+        },
+        {
+          "scope": "google_drive_20261110_readback",
+          "unit": "files",
+          "value": 22
+        },
+        {
+          "scope": "google_drive_20261110_readback",
+          "unit": "bytes",
+          "value": 712774943
+        }
+      ],
+      "historical_restore": "scoped_historical",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    }
+  ]
+}
