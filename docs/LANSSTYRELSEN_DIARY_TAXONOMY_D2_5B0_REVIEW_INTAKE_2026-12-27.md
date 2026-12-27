@@ -1,0 +1,32 @@
+# D2.5b0 — blind diary title review intake and reconciliation contract
+
+2026-12-27. [#2557](https://github.com/dahlinrobert-lgtm/Skog/pull/2557) verified merged at `eebaaffd29798cdb7ae5b4924f50689e7ad280b2`. Owner requests **pause Life2Taiga** (no follow-up, catalog retry, or sample) and prioritize Länsstyrelsen diary data. [D2.5a](LANSSTYRELSEN_DIARY_TAXONOMY_D2_5A_2026-12-27.md) freezes untouched synthetic title packet; [D2.2b](LANSSTYRELSEN_DIARY_INCREMENTAL_D2_2B_2026-12-27.md) and [D1.4](LANSSTYRELSEN_DIARY_DELTA_D1_4_2026-12-27.md) remain separate storage/coverage proofs. **Structural intake rehearsal PASS; no actual reviewer, gold freeze or title inference; quality HOLD.**
+
+## Reviewer-only package
+
+Give only the following two exact files (do not direct reviewer to the entire preregistration document, repository, provisional labels, classifier code or results). No dispatch or external cost/authority in this PR. Independent qualified human or separately owner-authorized and genuinely independent review lane; no claim that an AI/system is independent just because it has another name.
+
+- [96 title-only synthetic cases](../tests/fixtures/diary_nature_title_d25_review_packet.json), unchanged SHA-256 `f29c9adf407f8529b8642a67e0ef163e2de83584cc13d3886c51487db6f795bd`.
+- [Standalone reviewer-only rubric and format](LANSSTYRELSEN_DIARY_D2_5_REVIEWER_RUBRIC.md), SHA-256 `f998d5aac9afc14d73f615b35faefa803c2c14dd96d4a5e22eab0c8c7816eae6`. Swedish restatement of frozen D2.5a taxonomy, no predicted or provisional labels, examples only a non-case schema placeholder. Adds explicit receipt shape, 512-character rationale cap and documented uncertainty flag requiring REVIEW; no threshold/tag/stratum changes. This is format qualification before inference, not model remediation.
+- A reviewer receives only files and exact two hashes, returns all ordered IDs, labels, rationale, uncertainty, alias/role and explicit attestation. Do not copy private details or actual review results into an open repo without separate decision. Keep submitted bytes exact and independently confirm reviewer identity/independence and evidence custody.
+
+## Intake contract
+
+[Module](../scripts/diary_nature_title_d25_review_intake.py), [tests](../tests/test_diary_nature_title_d25_review_intake.py). Packet/rubric SHA binding, strict exact fields, JSON duplicate rejection, 192 KiB receipt byte cap, exact ordered ID coverage, allowed tags/strata, no strong tags for abstention/no-signal, no extra authority/prediction fields, nonempty bounded rationale, uncertainty requires REVIEW. Attestation true must be Boolean, not numeric 1. No classifier import. The actual-pinned wrapper verifies review structure before opening unchanged P1c-independent D2.5a draft labels, rechecks all eight prior pins and exact packet/draft pairing. It has not been run on an actual receipt, since none exists. The local packet inspector verifies title-only fixture and rubric only, no provisional labels read by that function.
+
+Pure reconciliation contract: compare semantic labels (topic order irrelevant), account for every disagreement and any declared reviewer uncertainty. Without adjudication all such IDs remain unresolved, no proposed gold hash. Adjudication references exact packet and rubric, original review bytes SHA-256 and canonical provisional row-list bytes SHA-256 (the source provisional file is separately pinned); requires distinct alias, attestation, ordered exact disputed rows, non-uncertain rationale. No silent use of draft or dropped case. Complete candidate gold projection can be hashed for a later separately reviewed freeze; checks all required strata and topics present, not model-dependent denominators such as predicted candidates. All outputs have independence_verified=false, gold_frozen=false, scoring_allowed=false, production_allowed=false, inference_count=0, decision=HOLD even with a structurally complete receipt. No reviewer identity cryptographic authentication, durable receipt storage or timestamp authority; alias distinction/self-attestation cannot prove actual independence. Those remain explicit pre-score gates.
+
+## Tests
+
+12 new local tests, all contract examples use unrelated invented TEST/X identities, never construct a fake review of the 96 frozen J IDs. One test inspects packet pin/count only; one rejects test receipt against actual packet. Checks missing/repeated/reordered IDs, malformed/oversize JSON, wrong packet/rubric hashes, incomplete/false attestations, invalid semantics and uncertainty, unresolved disagreement, wrong adjudicator/draft/review binding, topic order invariance, and even fully structurally covered proposed labels remain HOLD. No classifier prediction on D2.5 packet; previous regression suite scores only old material as before.
+
+12 new +229 previous local tests = **241/241 PASS**, compileall PASS; 36 prior source/test blobs match starting main. No hosted CI claim, new source requests, real diary reads, workflow/schema/release changes or external reviewer dispatch.
+
+## Diary-first next sequence
+
+1. **D2.5b1**: obtain owner decision on independent review lane and exact package, receive actual structured reviewer evidence and adjudicate discrepancies before separately freezing gold. No model evaluation beforehand.
+2. **D2.5b2**: only after validated, independently reviewed and frozen labels, score both already pinned classifiers exactly once against unchanged D2.5a thresholds. No real query expansion or deployment.
+3. **D2.2c / diary readiness**: documentary collection method, finite budgets, supported exact registration/window contract, overlap and reconciliation; prior 7 Dec historical diary response is not proof of modification feed, actual source collection authority or privacy scope. No actual provider requests without a separate approved scope. May progress while awaiting independent review.
+4. **D1.4b** conditional for authenticated external anchor/retention/concurrency, with no pruning or migration. Diary actual historical sample P1c diary B was previously sequenced after Life2Taiga A; do not silently waive or reorder actual access. Stage a new diary-only documentary proposal if owner wishes, distinct grant still required. P1d/DERIVATIVE-C/RELEASE-D HOLD.
+
+Life2Taiga P1c.0c paused per owner, no email or catalog recheck; preserved existing status. No source/data overview changes because this is purely synthetic review intake and priority decision, not a source status change.
