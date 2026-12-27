@@ -63,3 +63,5 @@ Existing [collection policy](LANSSTYRELSEN_DIARY_COLLECTION_POLICY.md) and [hist
 4. C1c.1/2 custody rights/method/privacy/owner/transport separate; C1b optional original ZIP quarantine separate (expiry not rechecked); C1d/DERIVATIVE-C/RELEASE-D HOLD.
 
 Verification: repository-only static inspection of the three main status docs, implementation and workflows, historical handover and policy, at pinned main. No new code, runtime or live tests; no data/artifact payloads, private storage, workflow execution or production changes. 23 older open PR file sets reviewed; central overlap is older REVIEW, no newer active overlap at preflight. Source/data overview unchanged because source status and architecture unchanged. No auto-merge.
+
+Publication preflight: concurrent main advance to `f54953f35cdb5c057db0dae08c5a38551ee9d85e` compared; changed only AI_HANDOVER and two infrastructure transport decision/plan paths. Reread all three current main docs; source/data overview unchanged, reviewed diary code untouched. Reconcile additive handover on latest main, preserving GD8d.3/GD9.1 and all preceding text exactly; 23 open PR numbers still unchanged.
