@@ -1,0 +1,611 @@
+{
+  "schema": 1,
+  "id": "synthetic-d2.3-holdout-v1",
+  "rubric": "explicit-topic-review-no-clear-signal-v1",
+  "cases": [
+    {
+      "id": "H01",
+      "title": "Naturvårdsbränningar i äldre tallbestånd inför hösten",
+      "gold": "CANDIDATE",
+      "topics": [
+        "burn"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H02",
+      "title": "Kontrollerad bränning för att gynna brandberoende skalbaggar",
+      "gold": "CANDIDATE",
+      "topics": [
+        "burn"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H03",
+      "title": "Eldning i naturvårdssyfte på tidigare brandfält",
+      "gold": "CANDIDATE",
+      "topics": [
+        "burn"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H04",
+      "title": "Naturvårds–bränning på sandiga marker",
+      "gold": "CANDIDATE",
+      "topics": [
+        "burn"
+      ],
+      "stratum": "orthography"
+    },
+    {
+      "id": "H05",
+      "title": "Planerad naturvårdsbränning utan påverkan på intilliggande väg",
+      "gold": "CANDIDATE",
+      "topics": [
+        "burn"
+      ],
+      "stratum": "clause"
+    },
+    {
+      "id": "H06",
+      "title": "Återvätningar av torvjord i tidigare odlingsmark",
+      "gold": "CANDIDATE",
+      "topics": [
+        "wetland"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H07",
+      "title": "Proppning av diken för att höja vattennivån i myren",
+      "gold": "CANDIDATE",
+      "topics": [
+        "wetland"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H08",
+      "title": "Återställning av hydrologin i ett dikat kärr för våtmarksarter",
+      "gold": "CANDIDATE",
+      "topics": [
+        "wetland"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H09",
+      "title": "Våtmarks-restaurering för groddjur",
+      "gold": "CANDIDATE",
+      "topics": [
+        "wetland"
+      ],
+      "stratum": "orthography"
+    },
+    {
+      "id": "H10",
+      "title": "Återställande av tidigare torrlagd våtmark som fågelmiljö",
+      "gold": "CANDIDATE",
+      "topics": [
+        "wetland"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H11",
+      "title": "Vattendragsrestaureringar i biflöden till ån",
+      "gold": "CANDIDATE",
+      "topics": [
+        "watercourse"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H12",
+      "title": "Utläggning av sten och lekbottnar för att återställa bäckmiljön",
+      "gold": "CANDIDATE",
+      "topics": [
+        "watercourse"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H13",
+      "title": "Återställning av flottleden för fiskens lekplatser",
+      "gold": "CANDIDATE",
+      "topics": [
+        "watercourse"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H14",
+      "title": "Restaurering av vattendraget genom återskapade meandrar",
+      "gold": "CANDIDATE",
+      "topics": [
+        "watercourse"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H15",
+      "title": "Återöppnande av avsnörda sidofåror för fisk och bottenfauna",
+      "gold": "CANDIDATE",
+      "topics": [
+        "watercourse"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H16",
+      "title": "Naturvårdsröjningen kring gamla aspar",
+      "gold": "CANDIDATE",
+      "topics": [
+        "forest_care"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H17",
+      "title": "Friställning av grova lövträd för vedlevande insekter",
+      "gold": "CANDIDATE",
+      "topics": [
+        "forest_care"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H18",
+      "title": "Frihuggningarna av vidkroniga hagmarksekar",
+      "gold": "CANDIDATE",
+      "topics": [
+        "forest_care"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H19",
+      "title": "Naturvårds-gallring för att gynna lövträd",
+      "gold": "CANDIDATE",
+      "topics": [
+        "forest_care"
+      ],
+      "stratum": "orthography"
+    },
+    {
+      "id": "H20",
+      "title": "Kapning av konkurrerande granar för att bevara gamla ekar",
+      "gold": "CANDIDATE",
+      "topics": [
+        "forest_care"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H21",
+      "title": "Biotopvårdsarbete i fuktängarnas kantzoner",
+      "gold": "CANDIDATE",
+      "topics": [
+        "habitat_care"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H22",
+      "title": "Återskapande av solbelysta sandblottor åt vildbin",
+      "gold": "CANDIDATE",
+      "topics": [
+        "habitat_care"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H23",
+      "title": "Skapande av död ved för hotade vedlevande arter",
+      "gold": "CANDIDATE",
+      "topics": [
+        "habitat_care"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H24",
+      "title": "Slåtter för bevarande av hävdgynnade ängsväxter",
+      "gold": "CANDIDATE",
+      "topics": [
+        "habitat_care"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H25",
+      "title": "Biotopvården i kantzonen för groddjur",
+      "gold": "CANDIDATE",
+      "topics": [
+        "habitat_care"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H26",
+      "title": "Bildande av naturreservat för värdefull kalkbarrskog",
+      "gold": "CANDIDATE",
+      "topics": [
+        "area_protection"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H27",
+      "title": "Utvidgning av naturreservatets gränser för att skydda gammal skog",
+      "gold": "CANDIDATE",
+      "topics": [
+        "area_protection"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H28",
+      "title": "Inrättande av biotopskyddsområden kring äldre lövbestånd",
+      "gold": "CANDIDATE",
+      "topics": [
+        "area_protection"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H29",
+      "title": "Ingående av naturvårdsavtalet för en artrik skog",
+      "gold": "CANDIDATE",
+      "topics": [
+        "area_protection"
+      ],
+      "stratum": "explicit"
+    },
+    {
+      "id": "H30",
+      "title": "Nytt långsiktigt områdesskydd för en hotad rikkärrsmiljö",
+      "gold": "CANDIDATE",
+      "topics": [
+        "area_protection"
+      ],
+      "stratum": "paraphrase"
+    },
+    {
+      "id": "H31",
+      "title": "Återvätning av kärr och biotopvård i angränsande äng",
+      "gold": "CANDIDATE",
+      "topics": [
+        "wetland",
+        "habitat_care"
+      ],
+      "stratum": "multitag"
+    },
+    {
+      "id": "H32",
+      "title": "Naturvårdsröjning tillsammans med naturvårdsbränning i tallskog",
+      "gold": "CANDIDATE",
+      "topics": [
+        "burn",
+        "forest_care"
+      ],
+      "stratum": "multitag"
+    },
+    {
+      "id": "H33",
+      "title": "Friläggning av grova ekar och återskapande av sandblottor för insekter",
+      "gold": "CANDIDATE",
+      "topics": [
+        "forest_care",
+        "habitat_care"
+      ],
+      "stratum": "multitag"
+    },
+    {
+      "id": "H34",
+      "title": "Tecknande av naturvårdsavtal och restaurering av vattendrag inom området",
+      "gold": "CANDIDATE",
+      "topics": [
+        "area_protection",
+        "watercourse"
+      ],
+      "stratum": "multitag"
+    },
+    {
+      "id": "H35",
+      "title": "Naturvårdsbränning skjuts upp till obestämd tid",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "negative"
+    },
+    {
+      "id": "H36",
+      "title": "Avstår från biotopvård under innevarande år",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "negative"
+    },
+    {
+      "id": "H37",
+      "title": "Återvätningen kommer inte att genomföras",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "negative"
+    },
+    {
+      "id": "H38",
+      "title": "Beslut att ställa in naturvårdsröjningen",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "negative"
+    },
+    {
+      "id": "H39",
+      "title": "Naturvårdsbränning struken från åtgärdslistan",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "negative"
+    },
+    {
+      "id": "H40",
+      "title": "Avslag avseende bildande av naturreservat",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "negative"
+    },
+    {
+      "id": "H41",
+      "title": "Samråd om möjlig restaurering av vattendraget",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "H42",
+      "title": "Vilket alternativ för återvätning är lämpligt?",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "H43",
+      "title": "Åtgärdsförslag för torvmarkens vattenhushållning",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "H44",
+      "title": "Vattenverksamhet – ospecificerat ingrepp i åfåra",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "H45",
+      "title": "Naturreservatets framtida förvaltning",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "H46",
+      "title": "Skydd av strandmiljö, åtgärd ännu okänd",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "H47",
+      "title": "Våtmarksanläggning i anslutning till industrimark",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "H48",
+      "title": "Ansökan om tillstånd till fiskväg vid gammalt kraftverk",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "ambiguous"
+    },
+    {
+      "id": "H49",
+      "title": "Informationsblad där naturvårdsbränning nämns som exempel",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "administrative"
+    },
+    {
+      "id": "H50",
+      "title": "Protokoll från möte om naturvårdsgallring",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "administrative"
+    },
+    {
+      "id": "H51",
+      "title": "Redovisning av kostnader för naturvårdsröjning",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "administrative"
+    },
+    {
+      "id": "H52",
+      "title": "Remiss om ingående av naturvårdsavtal",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "administrative"
+    },
+    {
+      "id": "H53",
+      "title": "Komplettering av statistisk rapport om frihuggning",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "administrative"
+    },
+    {
+      "id": "H54",
+      "title": "Faktura för biotopvårdsarbete",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "administrative"
+    },
+    {
+      "id": "H55",
+      "title": "Återvätning samt byte av trumma under väg",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "mixed"
+    },
+    {
+      "id": "H56",
+      "title": "Muddring för båttrafik och restaurering av vattendraget",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "mixed"
+    },
+    {
+      "id": "H57",
+      "title": "Ny brygga och biotopvård vid samma strand",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "mixed"
+    },
+    {
+      "id": "H58",
+      "title": "Dikesrensning eller dikespluggning i skogsbryn",
+      "gold": "REVIEW",
+      "topics": [],
+      "stratum": "mixed"
+    },
+    {
+      "id": "H59",
+      "title": "Vattenverksamhet för omläggning av dricksvattenledning",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "conventional"
+    },
+    {
+      "id": "H60",
+      "title": "Vattenverksamhet för schaktning vid pumpstation",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "conventional"
+    },
+    {
+      "id": "H61",
+      "title": "Vattenverksamhet – reparation av brofundament",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "conventional"
+    },
+    {
+      "id": "H62",
+      "title": "Vattenverksamhet för förlängning av befintlig brygga",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "conventional"
+    },
+    {
+      "id": "H63",
+      "title": "Anläggning av smådamm för bevattning av odling",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "conventional"
+    },
+    {
+      "id": "H64",
+      "title": "Avverkning inför breddning av transportväg",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "conventional"
+    },
+    {
+      "id": "H65",
+      "title": "Rensning av diken för förbättrad skogsproduktion",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "conventional"
+    },
+    {
+      "id": "H66",
+      "title": "Gallring inför ny kraftledningsgata",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "conventional"
+    },
+    {
+      "id": "H67",
+      "title": "Naturvårdsbränningsutrustning – lagerinventering",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "lexical"
+    },
+    {
+      "id": "H68",
+      "title": "Biotopvårdskursens deltagarlista",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "lexical"
+    },
+    {
+      "id": "H69",
+      "title": "Våtmarksrestaureringsprojektets logotyp",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "lexical"
+    },
+    {
+      "id": "H70",
+      "title": "Renovering av naturreservatsvägens beläggning",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "lexical"
+    },
+    {
+      "id": "H71",
+      "title": "Vattenverksamhetsavgift avseende äldre ärende",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "lexical"
+    },
+    {
+      "id": "H72",
+      "title": "Ombyggnad av brandövningsplats vid industriområde",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "unrelated"
+    },
+    {
+      "id": "H73",
+      "title": "Ansökan om ändring av busshållplats",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "unrelated"
+    },
+    {
+      "id": "H74",
+      "title": "Förteckning över kommunala parkeringsplatser",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "unrelated"
+    },
+    {
+      "id": "H75",
+      "title": "Renovering av träfasader på förråd",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "unrelated"
+    },
+    {
+      "id": "H76",
+      "title": "Anmälan om buller från ventilationsanläggning",
+      "gold": "NO_SIGNAL",
+      "topics": [],
+      "stratum": "unrelated"
+    }
+  ]
+}
