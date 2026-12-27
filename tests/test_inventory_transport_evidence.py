@@ -378,5 +378,96 @@ class OwnerAttachmentStatusTest(unittest.TestCase):
         self.denied("status_unusable", bad, pin=(len(bad), hashlib.sha256(bad).hexdigest()),
                     matched=True)
 
+
+class RawReadPreflightTest(unittest.TestCase):
+    def setUp(self):
+        from scripts.inventory_transport_evidence import RAW_PREFLIGHT_CONTROLS
+        self.expected = dict(drive_id="fictional-drive", item_id="fictional-item",
+                             filename="synthetic.json", version_id="1.0",
+                             entity_tag='"synthetic,2"', content_tag='"c:synthetic,1"',
+                             size=792)
+        self.digest = "a" * 64  # fictional pin, no bytes or actual item involved
+        self.envelope = dict(max_payload_bytes=1024, max_total_ms=120000,
+                             max_content_reads=1)
+        self.controls = dict.fromkeys(RAW_PREFLIGHT_CONTROLS, True)
+
+    def evaluate(self):
+        from scripts.inventory_transport_evidence import assess_raw_read_preflight
+        snapshot = copy.deepcopy((self.expected, self.digest, self.envelope, self.controls))
+        result = assess_raw_read_preflight(self.expected, self.digest, self.envelope, self.controls)
+        self.assertEqual(snapshot, (self.expected, self.digest, self.envelope, self.controls))
+        self.assertEqual(result["decision"], "HOLD")
+        for flag in ("control_enforcement_verified", "transport_verified",
+                     "file_read_authorized", "pilot_authorized", "publication_authorized"):
+            self.assertIs(result[flag], False)
+        for value in ("fictional-item", "fictional-drive", self.digest):
+            if isinstance(value, str) and value:
+                self.assertNotIn(value, json.dumps(result))
+        return result
+
+    def test_complete_declaration_is_not_permission(self):
+        result = self.evaluate()
+        self.assertEqual(result["classification"], "complete_declaration_for_review")
+        self.assertEqual(result["reason"], "independent_verification_and_consent_required")
+        self.assertEqual(result["unmet_controls"], ())
+
+    def test_current_contract_gaps_remain_hold(self):
+        gaps = ("atomic_current_version_binding", "hard_payload_cap",
+                "hard_total_deadline_including_cleanup", "inline_bytes_only",
+                "independent_enforcement_review")
+        for key in gaps:
+            self.controls[key] = None
+        result = self.evaluate()
+        self.assertEqual(result["reason"], "unmet_controls")
+        self.assertEqual(result["unmet_controls"], gaps)
+
+    def test_each_control_missing_or_unknown_or_false(self):
+        for key in tuple(self.controls):
+            for value in (False, None):
+                with self.subTest(key=key, value=value):
+                    self.controls[key] = value
+                    self.assertEqual(self.evaluate()["unmet_controls"], (key,))
+                    self.controls[key] = True
+            with self.subTest(key=key, value="missing"):
+                del self.controls[key]
+                self.assertEqual(self.evaluate()["reason"], "invalid_control_declaration")
+                self.controls[key] = True
+
+    def test_invalid_claims_and_extra_fields(self):
+        for value in (0, 1, "true", [], {}):
+            with self.subTest(value=value):
+                self.controls["hard_payload_cap"] = value
+                self.assertEqual(self.evaluate()["reason"], "invalid_control_declaration")
+        self.controls["hard_payload_cap"] = True
+        self.controls["authorization"] = True
+        self.assertEqual(self.evaluate()["reason"], "invalid_control_declaration")
+
+    def test_envelope_limits_and_types(self):
+        for key, bad in (("max_payload_bytes", 791), ("max_payload_bytes", 1025),
+                         ("max_total_ms", 0), ("max_total_ms", 120001),
+                         ("max_total_ms", 120000.0), ("max_content_reads", 0),
+                         ("max_content_reads", 2), ("max_content_reads", True)):
+            with self.subTest(key=key, bad=bad):
+                old = self.envelope[key]
+                self.envelope[key] = bad
+                self.assertEqual(self.evaluate()["reason"], "invalid_envelope")
+                self.envelope[key] = old
+        self.envelope["max_payload_bytes"] = 792
+        self.envelope["max_total_ms"] = 1
+        self.assertEqual(self.evaluate()["classification"], "complete_declaration_for_review")
+        self.envelope["retry"] = False
+        self.assertEqual(self.evaluate()["reason"], "invalid_envelope")
+
+    def test_metadata_and_digest_pin_strict(self):
+        for size in (791, 793, True, 792.0):
+            self.expected["size"] = size
+            self.assertEqual(self.evaluate()["reason"], "invalid_expected_pin")
+        self.expected["size"] = 792
+        self.expected["entity_tag"] = ""
+        self.assertEqual(self.evaluate()["reason"], "invalid_expected_pin")
+        self.expected["entity_tag"] = '"synthetic,2"'
+        self.digest = "A" * 64
+        self.assertEqual(self.evaluate()["reason"], "invalid_expected_pin")
+
 if __name__ == "__main__":
     unittest.main()
