@@ -1,0 +1,1041 @@
+{
+  "schema": 1,
+  "scope": "Life2Taiga historical Git metadata only",
+  "c0_manifest_git_blob": "99ed7c8e450ea5d739f3b226b2b166fd5f825c08",
+  "c1a_checkpoint_git_blob": "fddf5eb04fcb745cce60928ee67ed0a69e64200f",
+  "new_metadata_gets": 120,
+  "prior_metadata_gets": 15,
+  "raw_payloads_retrieved": false,
+  "records": [
+    {
+      "run_id": "46498673318",
+      "observed_at": "2026-11-30T19:45:51.474346+00:00",
+      "commit": "21eee9bcdf66349c93efbe74cced819d019959ae",
+      "root_tree": "a2448637593660d211be6e5ce7f96e47cf946471",
+      "data_tree": "275a0b361315f72d02c686e1a133874584ad02f2",
+      "source_tree": "79b767c5e5d72ad7d566479537d309168d7c5559",
+      "history_tree": "abc45b744b7c217c7f37a30a3585d58b920a3969",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "722061b63e5605a897a0d9507b4ef45e4b6f4ac8",
+          "size": 360207
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3055cae1652c9a3ff188ae6de911d77bf6a00b34",
+          "size": 1640
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2711b54948867de49f0355bf7e41c427ccf1dfe9",
+          "size": 883
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a_prior"
+    },
+    {
+      "run_id": "46804262896",
+      "observed_at": "2026-12-02T03:40:48.161054+00:00",
+      "commit": "e58dd437a2df5dd5bd635ae8a4e2302ab4af9f0c",
+      "root_tree": "172d7b8bd71a95b3dc46f8c946efa6cb8f76a52a",
+      "data_tree": "7edcdf8b209cb6fb6d2076e04465c00c0b9edb9a",
+      "source_tree": "511befcc6def25a674ea4296a38924e5cc3bb39c",
+      "history_tree": "abc45b744b7c217c7f37a30a3585d58b920a3969",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "722061b63e5605a897a0d9507b4ef45e4b6f4ac8",
+          "size": 360207
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "61b592f98fab97c2c6fafa67e3624652627c79f9",
+          "size": 1640
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2711b54948867de49f0355bf7e41c427ccf1dfe9",
+          "size": 883
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "47065677262",
+      "observed_at": "2026-12-03T08:21:16.159885+00:00",
+      "commit": "425d5f02b005ad968dc09ce6760316cf5c2c5fc5",
+      "root_tree": "7c6ba8f3530bb396fb1b00cd238e119f1eb73788",
+      "data_tree": "c9222bf732a4e058bb7c2ee1d64a8bc0634f24be",
+      "source_tree": "e300f9a6d990c0c3d4ffc792dfd7cb10a149d3de",
+      "history_tree": "cf74b218969b56beb5f9f3c2669f5e71fdb13ebd",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2235675e20edf0facb019a3beb64756b369edcd9",
+          "size": 362038
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "92b68ddc1969f7e18f5bc5fc402af2f24e450186",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c548054cdfe6c2bda1c0e4ab108716af192b5150",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a_prior"
+    },
+    {
+      "run_id": "47364514064",
+      "observed_at": "2026-12-04T15:25:22.365684+00:00",
+      "commit": "92c04a950a65fab085261804489dc58913e159b0",
+      "root_tree": "dced4b4935b81ad5fd16745a69bbf9e261f5b3f4",
+      "data_tree": "e88145b0fc305c0a67f10e1a0d1d654c43acf416",
+      "source_tree": "db142cecaeb180a50405049331953e205ac62e3f",
+      "history_tree": "614a6120340a66e0cd03c6e957d6365727a2e92f",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1e8fb4741d26693f2bff8e80f9fa02c924a53624",
+          "size": 362034
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "af066afe7794bcc378690ac6a700f3c851b6c9a6",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "58697af09ddac42477319b7451bbc70f7e4c4003",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "47539147952",
+      "observed_at": "2026-12-05T15:57:42.222804+00:00",
+      "commit": "d1fdc9ca980f4de1a8cacba25c385693293738f7",
+      "root_tree": "74b0c2667a1776a990b5e99b25ba07a702745cac",
+      "data_tree": "76a8baafa96ae3a94920a38bab7f718c5be2f694",
+      "source_tree": "a3c4236c6b1628bd574e8323aa3d90ba9a0c2daf",
+      "history_tree": "f071b46f3e3e4dcbc13db738bae00cd92dbffaf3",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "83a17303533833a6872bf488b37c61d8d9776bfe",
+          "size": 362038
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a81435a426771de5db95c8a4a42d63ce7c3bd462",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a8f982fb337c2ecff24929f92528dd4dfc921d43",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "47670168309",
+      "observed_at": "2026-12-06T15:59:17.770096+00:00",
+      "commit": "a3e015ea03744b6e84d0c9a1652995458129e38b",
+      "root_tree": "32614e7eeac443adeb5e6c7c6d03d3451a9cec87",
+      "data_tree": "7303c449fae5cab40d40298a296d983c88d960a8",
+      "source_tree": "20f8212e653b152b3cb3e971bb84fa88044b140d",
+      "history_tree": "fa3e26bc4cc2950e6c23f26e21b777f862968a8d",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "8a138d87a80b17a5d69e0d7ec8cfb47446cb4449",
+          "size": 362036
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5752aef8842e73a271c583b1d9629f5d914c8687",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "38297e39cbfa3b3f6fba57d375ea652b97af7938",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "47909414473",
+      "observed_at": "2026-12-07T20:16:58.064974+00:00",
+      "commit": "4893d496c3aeb4a173dc81b1cdb184b1c3ce06fd",
+      "root_tree": "a0808f62bf9fb3c8e9491394eb03fcc6ac16dac6",
+      "data_tree": "f8a2e451377c4cda5274ae9624cc18b096999f23",
+      "source_tree": "b6055a06f6982715593bac57f31bc1231033fc62",
+      "history_tree": "028164ea75280d745c7ebc49a21856a91c4d6f49",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3a47a93f7a4694bc33646889c940b338525ca7aa",
+          "size": 362038
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3345847cc6dc99e7ec2cafc81a4d206f2d184950",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e5bb6bb2a8e73776a2600dbbd8a454076ce545a7",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "48138308859",
+      "observed_at": "2026-12-08T19:08:08.070428+00:00",
+      "commit": "e77eb8d3a435776fb3c85ba18a3febb2a156fd2e",
+      "root_tree": "c43f6aa17ad0959a432a1494aef253e608b106df",
+      "data_tree": "c899bc301599e21cc6aa7f191775458db7abdbf6",
+      "source_tree": "84fcb7a9d4d64149766f47823e2f6ad711aabeda",
+      "history_tree": "f690001edf70db3a40f1b36aa9db9b2df2583b8a",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b4f1253be2b863f326eebaefcd95c09e45d7deee",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "66a7b3a9096e4d945cacbc40394e275f3a045a0a",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7fe3e8a459a6be3c77537c9c0a7312f76256933d",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "48412988313",
+      "observed_at": "2026-12-09T21:47:37.872549+00:00",
+      "commit": "4c84b10eefde9df8c5b88e0dcf33672f1c989134",
+      "root_tree": "bf3309a76b31504a77e4ead503ba8ca5f43c56a5",
+      "data_tree": "3e8f4bac1b82687de00ce3d5be77c47c33ee0d25",
+      "source_tree": "f6d2a1b95a22b0806c5e5e8c5fb137ddac1620da",
+      "history_tree": "e5a5fed2fec6465cc62ffdbd3289ce07ce4c4a00",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9069bedbfec4e87f6e38cabb00ee878d83c686be",
+          "size": 362038
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2ba8cb7b17987d239c58f4482bf4e84f9aa1b9b7",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e61a5781b9635a4382bdf331dc05e244d2666893",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "48673903458",
+      "observed_at": "2026-12-10T23:36:31.410991+00:00",
+      "commit": "07ed15a2e949b2954dfd5b7b451747d56d8b55e1",
+      "root_tree": "0d0ad06ac129a6dade4246bfd36d0f82ad945acb",
+      "data_tree": "6a37e0676c0f91628a0db310ae6a01e55123c705",
+      "source_tree": "711a7ae13b82c40330550eb0426ffa3f6c06a8f9",
+      "history_tree": "d656fed886af423b843af304e1c3233106f077a5",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5419029e5f3409b2eb515a89402df91b1ebf569f",
+          "size": 362034
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b5b009b8a19f113ac8c5edacfe2094c08aa0410d",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b38b626e3b81ad7a0d8ee85ccbcb2badb95efc8d",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "48902003907",
+      "observed_at": "2026-12-11T23:57:45.795316+00:00",
+      "commit": "e2c5819336893d4e5eed1caa5097a77234bfc6da",
+      "root_tree": "b3d18367c4a406151946489e5f2378f9d4ddf38f",
+      "data_tree": "31b615055ca854d46c887c4e348beb6677e21171",
+      "source_tree": "78814bd5e76d5c81914061a6e0d0168c26fb3ef6",
+      "history_tree": "a75573bac844425e3cacaf59ccd345ce30ffbe56",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7ca812051a364c2c26580761b4626f0b11f83e2d",
+          "size": 362035
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e7b78cf14da4c7370ba215541b47cce72d21b66b",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "05668293e9def3aac419c125447715762632cb32",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "49036244599",
+      "observed_at": "2026-12-12T22:46:57.208883+00:00",
+      "commit": "7fd60b17a0b66a23311a5e3f7a0adac57c79c77e",
+      "root_tree": "ecb759cb027cb467f961a688e279fb2b0c3cb5f0",
+      "data_tree": "9d6042462c3d33c8bf875a15c1a931867c9988a5",
+      "source_tree": "d636467c46ce9bf576b13c8ca423316c451a1e4f",
+      "history_tree": "af467cefa465bc18355fd20c921117b2b043f531",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6da7e9e4d0de71b42a015fc94c6158f5eab71647",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "50477407728bcfad619a2ab20460f7f7551b66b7",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "cc983e3f9380ef4ba63ea0eea67f20447738b445",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "49171789832",
+      "observed_at": "2026-12-13T22:21:11.860343+00:00",
+      "commit": "6a43f4adcb7a130ac15aad1e27733385f6b08eab",
+      "root_tree": "079e12993b7d22098a2b1c43ecc7c36df2d0692a",
+      "data_tree": "a2298bb222169973fefde8a7ce80ce97e992af11",
+      "source_tree": "47278d2dc75fa29dd6fd73aab9d6624db7c3eb68",
+      "history_tree": "10349a0d8d44f93fe4c00dae7a59252cb58ec750",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "81751c4694c163fa5c09d08caec33b15948e55fc",
+          "size": 362038
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9ae8d765a70f6600388d11060f13f1cb993fcf90",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "83e4643573a113c9c1e9ee48a80fd564db03d99c",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "49450202663",
+      "observed_at": "2026-12-15T02:51:59.732970+00:00",
+      "commit": "592058196c0dc94c32effb603b6f1d5b94a41dd3",
+      "root_tree": "a98c4b35ccda5e39647a7bd0a84efb34c42f5540",
+      "data_tree": "b97124db513a70863b2c4c33e5f33d34442d2537",
+      "source_tree": "b02d3d6ad3626472941669b6ca7eb40d7be5805b",
+      "history_tree": "fde1da263fe901739263015be9e6a9d6e3a8ca16",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "80d352ac09efd06989b9954189461171dcd70aab",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d76b0515d6b61d52e2c385790f7191e8ed77fcb7",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "449e7e47626ede4b6e9c5d303ffb9c877847e337",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "49703546916",
+      "observed_at": "2026-12-16T02:41:13.296963+00:00",
+      "commit": "61694e409ce90707e7e40e046dcf452cbc2ae48f",
+      "root_tree": "7a4293d1167319943700678336cfc34440fd2cef",
+      "data_tree": "de69d89d221fc8050721e15cb16c89dd19058d0e",
+      "source_tree": "98d1118037dfd20abf18df274fe08e2b7907f859",
+      "history_tree": "ecf9f28b3cf4d9115b7e81cc9e7fbb2be57dab9f",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "affb8503b0c56e4a4b2b2ae10491538a3e4aaa16",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9387299423025da46a5e853118c3439d6d94c6f8",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bd4d53c97579e0d69f241605738abf28624c8915",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "49861475833",
+      "observed_at": "2026-12-16T17:38:11.781296+00:00",
+      "commit": "cd341f56af570d97c1395d7b5e01b28fb5e9cb27",
+      "root_tree": "e57e0a4df7dde3e0fe7b20953f9bf7ed147384cf",
+      "data_tree": "1ff677e8b514a91b18df62e38d9a0325f0cb942c",
+      "source_tree": "9ed21172a31032f2ae4f2e9241e70b4a53e7e648",
+      "history_tree": "6cb32ec08407836714583875043f7a7fbcfedba5",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6632167617168c502623789e03efb220fe0406ee",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1c57df360b3e15e367e5f08248f2b032e485228d",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0c3dcdf310f699f46d51445db8558274364ef11f",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "50068103604",
+      "observed_at": "2026-12-17T13:50:39.222697+00:00",
+      "commit": "9feeff4c514ab5251d0c4015d812158b9ae85dd5",
+      "root_tree": "3c7df1a59c36a081934af04c5e3200e64281fb82",
+      "data_tree": "2cf883a5f1608c50667e57d22d3ef4cc8793ca6a",
+      "source_tree": "4d5cddfb26347e8a06e0e98e5bb044dcd978563f",
+      "history_tree": "d61446c741d1cdaa57921ad5fde5dedd1ff4f010",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "558fcca9fecdf65b3350a053d4f5e23a54c247cb",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f562e4e82013d6f91edadc756ac8e4a144aa5254",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f2ec35e521326de493a766ef4da9bf662d0ebf1f",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "50304782327",
+      "observed_at": "2026-12-18T13:27:18.860334+00:00",
+      "commit": "af53aadfa6e39b79499589cd29dc6a3edf928e41",
+      "root_tree": "58fbc660583d7dcafd6668fb28c79d5d8f13d0da",
+      "data_tree": "c1c32a72e35a24376579640760155f841b6a4bad",
+      "source_tree": "91a7138e0e6ba6d404bbddfe73eb0468a13640b9",
+      "history_tree": "b80c08983a88fb5694140dc8a803f097334a577c",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f114231bd6f5b7a67e79b899c6b2ee2f735c74b7",
+          "size": 362038
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "29ea03689aa5ce59f52309376d810bee8794ca33",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9c7a19ae768eeaf4a7db056cdd84a12262f4d88d",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "50489335822",
+      "observed_at": "2026-12-19T12:49:37.508314+00:00",
+      "commit": "b77b74f05f84830b8d89fe0e4911df597b20c52e",
+      "root_tree": "f5ed4a050a0449a0ac122cc83cb6240109052818",
+      "data_tree": "276e7bd97b55503f25ff422b892d3cf3ff04f9dc",
+      "source_tree": "62973644c40caea782f192078e2fdb0f32777a56",
+      "history_tree": "729472d0f4fd2fffaba96b0ab26983ea1cea3644",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f25eadfcec9296ff5ddf2e7f4ee046ecf7df4580",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3d8ec0f480c9f41a09c91b3c08568b7a5c5eaf36",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a482421137933297d05b60457f800e68d4de3032",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "50627774584",
+      "observed_at": "2026-12-20T12:55:05.948382+00:00",
+      "commit": "aa332db8e38b8c2507a6b0fcaa27b4dcb90500f8",
+      "root_tree": "b60cf725dd34fc2b262eecb5526494c6c2d90685",
+      "data_tree": "f304113e74f76bf1c4feafcc3da34ee2ea846259",
+      "source_tree": "a10e000f807b15b58ca3cbdd864b123b25dcd9da",
+      "history_tree": "ca73de3dbcc7087d006f3a742ec393db4617b7aa",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4870e05b84a45d083595508002e8908496afe3e3",
+          "size": 362038
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "681f2e42fbea8194e3a809373fe0ddf34e22cb6a",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c5c87ff49ab2db6877bdaad4c5ef28b39eaddab2",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "50844255998",
+      "observed_at": "2026-12-21T16:19:14.690790+00:00",
+      "commit": "c9155fbd4fbd9a516e59f96ceb12a650bfe4d2b4",
+      "root_tree": "945ee714464995bb287eb94e8f40ccb48a9a8989",
+      "data_tree": "65668adf0e00f427df06141db1cea5b9e7a758c3",
+      "source_tree": "d47506f19bf5cb85ecd475ba37993faf1c5b0bc0",
+      "history_tree": "42aa8e8108585a811b45fedc62a4a861e9cb12cc",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1238d0978ae92f5be850043f169f536edd339f2c",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1909b8e6ed837d928bfab7a9d341e0a67ab5ff2b",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0d8b28432ffad3610dcb7660abe014aad10a3ec2",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "51084915333",
+      "observed_at": "2026-12-22T14:40:37.025640+00:00",
+      "commit": "a50b4d5e7adb04f4ed61892f4222adb5aabb9ce4",
+      "root_tree": "6cacbf9c347acd6cddb452b193cbdecdd258ccc0",
+      "data_tree": "04ac94764fcb12b106b1ab43866ea6fcd559d5b3",
+      "source_tree": "1ca87da56a0dc93962c381ecb37a0ad1d16f6c9f",
+      "history_tree": "b4f4b7a48b93eb36a9df337babe2325944f52829",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "afd8ad9b0610d4dac54219257eb008ee35794c1b",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d3bd90e98ff9d6e5365a74930c1d816a8a06d873",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d322d0d1d16d9b16de3f973af9fad53cac339eb1",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "51355576806",
+      "observed_at": "2026-12-23T14:26:58.884902+00:00",
+      "commit": "f564a481634d0b53efc235b3cacf28c3e9d85759",
+      "root_tree": "0665980f360c61abc642b4824500b3b71ee8406f",
+      "data_tree": "ed115d440f140cc2d23ed3f11c708dc0e9247192",
+      "source_tree": "212625cfee3a36511acd7c91c0228505be590cd0",
+      "history_tree": "f88b71f5c54fe51c933e6f1a47721d833cb4332f",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3ed0a9f45f592209a278f35e26cf80b73dfb7e16",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c5b405670a6e77042a0639d93a13924195f02c49",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c3a1af3fcbad1462bcb54c13a7cb319de09557d0",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "51604406710",
+      "observed_at": "2026-12-24T14:27:10.779825+00:00",
+      "commit": "05a1933a062918f6d651683cde0fbfb9c65d86ca",
+      "root_tree": "1ca8d048fbcdb29482371acd73e7ba81c9d4f19c",
+      "data_tree": "7b308924ae32079404a564859168abf339da42e4",
+      "source_tree": "069db0230db1535f4d68b2b8972a806acd269db3",
+      "history_tree": "9cab29c6fb3b0b37b062a3c4668d3fd99c39ded6",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "dc66673af7988f5473d56a594a0dae4bd34eb928",
+          "size": 362034
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ad6461f8d4373c185759651eca82cb8e4e3e2fcd",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e36169ba1991394b38fcdf75caccedc834a136f2",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "51798730997",
+      "observed_at": "2026-12-25T14:21:28.866422+00:00",
+      "commit": "e026bc4f856ac4f0ad52d0774c0ea0b642250a14",
+      "root_tree": "5e1557c1757d8cce3bfcc89ef727a17d9cd762b4",
+      "data_tree": "762ac0a92685844a57af8b97abd7c6377aaecd63",
+      "source_tree": "d2f568651cede88f0330892b31b25c6b251f58c7",
+      "history_tree": "51f5181a9d0c06cf6d48243b2944018303973ec9",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d3669a384511edd5d828f16adc7bdc4b9622f2db",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "41b408d19f0ddb2a575a612d8fa065c6c8e19257",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "89058f1dd1d32b790f9ec7971222e62d2d7636a2",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "51956467759",
+      "observed_at": "2026-12-26T13:47:33.383826+00:00",
+      "commit": "e588d9452a896d367564c03379034fc687e3b5b2",
+      "root_tree": "931db7802c4922bd4d9dd34e15434f5cca7a1d92",
+      "data_tree": "ebc05d7e1fc6f2c196c620c363a6fde29db779a6",
+      "source_tree": "fe2853553fc5ce4b296ba8fff3facbbb6e6e99bd",
+      "history_tree": "5de04061c1c6d3028c4160f530f1104783815eac",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d3c15ee03eeff91bd6d435aa8083c7e8d023a373",
+          "size": 362037
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ba2285b150ad92b543884c7358ecd0aa3e54ab04",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f197ed26c2fb44830d40665255321ead430faa17",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a.2"
+    },
+    {
+      "run_id": "52119538033",
+      "observed_at": "2026-12-27T14:02:15.320421+00:00",
+      "commit": "caef13d5ec03ab940c34db434b23e99d46b8cb11",
+      "root_tree": "fd46dfe1506767fd5bde330f4fe79f98d5abb5d6",
+      "data_tree": "3d592e682a7638e09b2dd1120f479c024852a0a3",
+      "source_tree": "ee2c313317d2c856aa781a760fb12de97d01e81c",
+      "history_tree": "9697a8535470be2a3bfbda130897bc33c231d674",
+      "files": [
+        {
+          "path": "current.json.gz",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b47c4fe60f50bb2915df23360e8b62d99368edee",
+          "size": 362036
+        },
+        {
+          "path": "latest-report.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d2a79c23cf8f51a28a92b5e860b0e7ded8849c5c",
+          "size": 1486
+        },
+        {
+          "path": "history/events.jsonl",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "86ed2495a4de38cfd28a1c1e40082e858d44413d",
+          "size": 27541
+        }
+      ],
+      "report_pin_match": true,
+      "history_pin_match": true,
+      "report_size_match": true,
+      "receipt_origin": "C1a_prior"
+    }
+  ],
+  "totals": {
+    "current.json.gz": {
+      "entries": 27,
+      "logical_bytes": 9771333,
+      "unique_objects": 26,
+      "unique_bytes": 9411126
+    },
+    "latest-report.json": {
+      "entries": 27,
+      "logical_bytes": 40430,
+      "unique_objects": 27,
+      "unique_bytes": 40430
+    },
+    "history/events.jsonl": {
+      "entries": 27,
+      "logical_bytes": 690291,
+      "unique_objects": 26,
+      "unique_bytes": 689408
+    }
+  },
+  "total": {
+    "entries": 81,
+    "logical_bytes": 10502054,
+    "unique_objects": 79,
+    "unique_bytes": 10140964
+  },
+  "duplicate_groups": {
+    "current.json.gz": [
+      {
+        "sha": "722061b63e5605a897a0d9507b4ef45e4b6f4ac8",
+        "runs": [
+          {
+            "run_id": "46498673318",
+            "observed_at": "2026-11-30T19:45:51.474346+00:00"
+          },
+          {
+            "run_id": "46804262896",
+            "observed_at": "2026-12-02T03:40:48.161054+00:00"
+          }
+        ]
+      }
+    ],
+    "history/events.jsonl": [
+      {
+        "sha": "2711b54948867de49f0355bf7e41c427ccf1dfe9",
+        "runs": [
+          {
+            "run_id": "46498673318",
+            "observed_at": "2026-11-30T19:45:51.474346+00:00"
+          },
+          {
+            "run_id": "46804262896",
+            "observed_at": "2026-12-02T03:40:48.161054+00:00"
+          }
+        ]
+      }
+    ]
+  }
+}
