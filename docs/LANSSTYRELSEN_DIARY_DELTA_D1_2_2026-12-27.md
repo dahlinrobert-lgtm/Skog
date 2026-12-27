@@ -128,3 +128,12 @@ overlaps REVIEW (#1072 source policy, #1073 data PR untouched), no active
 D1.2-specific overlap. Additive central handover, preserve entire main;
 source/data overview unchanged because source status/production unchanged.
 No auto-merge.
+
+Publication reconciliation: #2531 merged while #2532 was open; main advanced to
+`16f84a7c4f9630123853855b07878d973865e99a` with infrastructure plan, handover and new synthetic GeoJSON
+module/tests. Fresh main three-doc preflight and compare: both handover
+variants preserved complete prior main, so prepend only D1.2 addition to
+complete new main. Preserve all unrelated infrastructure changes and D1.2
+code/test blobs exactly. Merge current main into the PR branch without
+updating main or rewriting branch history. Earlier local test results stand;
+no claim of new test run in this reconciliation.
