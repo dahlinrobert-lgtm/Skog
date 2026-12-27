@@ -1,0 +1,357 @@
+{
+  "schema": "diary_workflow_census_v1",
+  "reviewed_main": "e7d2a9633b67670eca5b18ebccb7a9dcda28ff73",
+  "observation_date_local": "2026-12-28",
+  "scope": "20 workflow filenames containing lansstyrelsen or diary from pinned directory listing (301 entries); not exhaustive dependency tracing across all workflows",
+  "observed_enablement_note": "GitHub workflow metadata state, not runtime or source availability",
+  "routes": [
+    {
+      "path": ".github/workflows/diary-history-audit.yml",
+      "git_blob_sha": "1987e01425539cb65729f7d4f62f1fde032a71d1",
+      "workflow_id": 399625007,
+      "observed_enablement": "active",
+      "route_class": "processing_or_tests",
+      "triggers": [
+        "pull_request",
+        "push",
+        "workflow_run"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 10,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-action-discovery.yml",
+      "git_blob_sha": "029410b7a46efc92f88928d19a379d7bdade9d77",
+      "workflow_id": 403635622,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": "lansstyrelsen-action-discovery",
+      "configured_job_timeout_minutes": 35,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-burn-event-timeline.yml",
+      "git_blob_sha": "48e3810e4c0bc40f72210f87e652dcd6546773e9",
+      "workflow_id": 399788111,
+      "observed_enablement": "active",
+      "route_class": "processing_or_tests",
+      "triggers": [
+        "pull_request",
+        "push",
+        "workflow_dispatch",
+        "schedule"
+      ],
+      "cron": [
+        "10 7 * * *"
+      ],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 15,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-case-detail-probe.yml",
+      "git_blob_sha": "2bf1f27699275ea2b09b6f1ec1b6461606e169e8",
+      "workflow_id": 403107759,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 15,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-case-handling-history.yml",
+      "git_blob_sha": "26a7e95c56300273ae058d5d459d855eb6346e15",
+      "workflow_id": 403143015,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch",
+        "schedule"
+      ],
+      "cron": [
+        "43 5 * * *"
+      ],
+      "configured_concurrency": "lansstyrelsen-case-handling-history",
+      "configured_job_timeout_minutes": 45,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-date-filter-probe.yml",
+      "git_blob_sha": "75de1ac949e1aa0aad67bffd9c110ba6f42ffd86",
+      "workflow_id": 403865472,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 15,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-diary-all-county-validation.yml",
+      "git_blob_sha": "defdff4fe8064a80ecb4dc6e0272a10f5d05f9cb",
+      "workflow_id": 399578380,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 60,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-diary-form-debug.yml",
+      "git_blob_sha": "1043866180ce8c425d46e80151cb71874b25f8cf",
+      "workflow_id": 398450393,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 10,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-diary-form-probe.yml",
+      "git_blob_sha": "b9034473dec4ce5d0ccc066ba41d0ce287e0b85e",
+      "workflow_id": 403856579,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 10,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-diary-geocoding-integration.yml",
+      "git_blob_sha": "2fd67694b4cdcd4a23f762a41b71a7fde3767264",
+      "workflow_id": 399709562,
+      "observed_enablement": "active",
+      "route_class": "other_source_or_enrichment",
+      "triggers": [
+        "pull_request",
+        "push",
+        "workflow_dispatch",
+        "schedule"
+      ],
+      "cron": [
+        "45 6 * * *"
+      ],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 30,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-diary-geocoding-pilot.yml",
+      "git_blob_sha": "95f31b86527275e3bafd3a4feda8743e04bca8b6",
+      "workflow_id": 399699064,
+      "observed_enablement": "active",
+      "route_class": "processing_or_tests",
+      "triggers": [
+        "workflow_dispatch",
+        "pull_request"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": null,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-diary-probe.yml",
+      "git_blob_sha": "63b5b4feac2a8b0c89d710468f25d6dd716772b3",
+      "workflow_id": 398426664,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 10,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-diary-protected-area-match-tests.yml",
+      "git_blob_sha": "16a204f2ecec9b19426bdfbda8c85d846bf8956e",
+      "workflow_id": 399703405,
+      "observed_enablement": "active",
+      "route_class": "processing_or_tests",
+      "triggers": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": null,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-diary-search.yml",
+      "git_blob_sha": "f79c553b2b0a7efa7f2b15eba39cb084e85320a9",
+      "workflow_id": 398431145,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch",
+        "schedule",
+        "push",
+        "pull_request"
+      ],
+      "cron": [
+        "17 4 * * *"
+      ],
+      "configured_concurrency": "${{ github.event_name == 'pull_request' && format('lansstyrelsen-validation-{0}', github.workflow) || 'lansstyrelsen-diary-archive' }}",
+      "configured_job_timeout_minutes": 30,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-geodatakatalog-probe.yml",
+      "git_blob_sha": "adb19dc1c84fb98961facf597e00edbf49449f95",
+      "workflow_id": 403644030,
+      "observed_enablement": "active",
+      "route_class": "other_source_or_enrichment",
+      "triggers": [
+        "workflow_dispatch",
+        "pull_request"
+      ],
+      "cron": [],
+      "configured_concurrency": "lansstyrelsen-geodata-catalogue-probe",
+      "configured_job_timeout_minutes": 30,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-monthly-partition-probe.yml",
+      "git_blob_sha": "9a128bedb60b9109e8adaedff899ec468d781380",
+      "workflow_id": 403886419,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 25,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-monthly-snapshots.yml",
+      "git_blob_sha": "8ab508a34f9118171d6e5eba3c1d102a191f7398",
+      "workflow_id": 403908563,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch",
+        "pull_request"
+      ],
+      "cron": [],
+      "configured_concurrency": "${{ github.event_name == 'pull_request' && format('lansstyrelsen-validation-{0}', github.workflow) || 'lansstyrelsen-diary-archive' }}",
+      "configured_job_timeout_minutes": 90,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-national-diary-discovery.yml",
+      "git_blob_sha": "5167057682bd314c3449c994a709a9d3948a80c5",
+      "workflow_id": 420995812,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": "lansstyrelsen-national-diary-discovery",
+      "configured_job_timeout_minutes": 90,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-nature-action-discovery.yml",
+      "git_blob_sha": "3ac7a585ca65a7d832b9ac0b4ac67588affa5085",
+      "workflow_id": 409695961,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": null,
+      "configured_job_timeout_minutes": 90,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    },
+    {
+      "path": ".github/workflows/lansstyrelsen-unbounded-diagnostics.yml",
+      "git_blob_sha": "fa5bd536ceeb5c01a0f8b9a47d14469aadfba83b",
+      "workflow_id": 433226495,
+      "observed_enablement": "active",
+      "route_class": "direct_diary",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "configured_concurrency": "lansstyrelsen-unbounded-diagnostics",
+      "configured_job_timeout_minutes": 45,
+      "actual_request_count": null,
+      "actual_recent_execution": null,
+      "authority": false
+    }
+  ],
+  "actual_source_requests_authorized": 0,
+  "actual_source_bytes_authorized": 0
+}
