@@ -219,3 +219,54 @@ def assess_owner_attachment_status(expected_size, expected_sha256, payload, now_
            for phase in triage["phases"] for row in phase["observed_candidates"]):
         return result("status_unusable", matched=True)
     return result("independent_owner_pin_matches", matched=True, triage=triage)
+
+
+# Proposed envelope for the existing 792-byte synthetic canary only. This is
+# a declaration checker before dispatch, not a transport implementation.
+RAW_PREFLIGHT_CONTROLS = (
+    "exact_item_binding", "atomic_current_version_binding",
+    "hard_payload_cap", "hard_total_deadline_including_cleanup",
+    "inline_bytes_only", "no_automatic_retry", "no_fallback",
+    "read_only", "synthetic_scope_only", "independent_enforcement_review",
+)
+RAW_PREFLIGHT_ENVELOPE = frozenset(("max_payload_bytes", "max_total_ms",
+                                   "max_content_reads"))
+
+
+def assess_raw_read_preflight(expected, expected_sha256, envelope, controls):
+    """Review caller-declared synthetic read prerequisites without dispatch.
+
+    True control values are declarations, not proof of enforcement, consent,
+    or access. Even a complete declaration remains HOLD and cannot authorize
+    a request. No clock, URL, network, token, or payload is used or returned.
+    """
+    result = dict(schema_version="inventory-raw-read-preflight-candidate-1",
+                  decision="HOLD", classification="incomplete_declaration",
+                  reason="invalid_expected_pin", unmet_controls=(),
+                  control_enforcement_verified=False, transport_verified=False,
+                  file_read_authorized=False, pilot_authorized=False,
+                  publication_authorized=False)
+    if (not _metadata(expected) or expected["size"] != 792
+            or type(expected_sha256) is not str
+            or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256)):
+        return result
+    result["reason"] = "invalid_envelope"
+    if (type(envelope) is not dict or envelope.keys() != RAW_PREFLIGHT_ENVELOPE
+            or any(type(envelope[k]) is not int for k in RAW_PREFLIGHT_ENVELOPE)
+            or not 792 <= envelope["max_payload_bytes"] <= 1024
+            or not 1 <= envelope["max_total_ms"] <= 120000
+            or envelope["max_content_reads"] != 1):
+        return result
+    result["reason"] = "invalid_control_declaration"
+    if (type(controls) is not dict or controls.keys() != set(RAW_PREFLIGHT_CONTROLS)
+            or any(v is not True and v is not False and v is not None
+                   for v in controls.values())):
+        return result
+    unmet = tuple(k for k in RAW_PREFLIGHT_CONTROLS if controls[k] is not True)
+    result["unmet_controls"] = unmet
+    if unmet:
+        result["reason"] = "unmet_controls"
+    else:
+        result.update(classification="complete_declaration_for_review",
+                      reason="independent_verification_and_consent_required")
+    return result
