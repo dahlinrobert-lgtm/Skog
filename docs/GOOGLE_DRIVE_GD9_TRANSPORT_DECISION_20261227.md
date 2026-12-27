@@ -1,0 +1,49 @@
+# GD9 – samlad kapacitets-, säkerhets- och rättighetsbedömning (2026-12-27)
+
+Work-ID INFRA-ONEDRIVE-ACCESS-001 / GD9.1. Dokumentär, offline och inert bedömning, ingen ny behörighet. #2534 verifierad merged, bas `68dbdb8cfdb89ec4cf7c44463832661287001ab4`. Tidigare GD8d.3-kvitto återförenas med fullständig main. Ingen ny Google Drive/OneDrive-/leverantörsåtkomst, uppladdning, hämtning, privat data, kostnad eller produktionsåtgärd.
+
+## 1. Verifierade enskilda syntetiska transportprov
+
+Källa: [transportplanens mottagningskvitton](PROPERTY_INVENTORY_ONEDRIVE_TRANSPORT_PLAN_20261221.md) samt respektive sanerade issue-kommentar. Alla prov på separata explicit godkända engångsåtgärder. Storlek och båda digest-värden jämfördes på faktiskt mottagna bytes före respektive formatkontroll. Uppgifterna nedan är observerade, avrundade enskilda wall-clock-tider, inte benchmark eller garanterad deadline.
+
+| Format/kvitto | Byte | Raw-reference (s) | Materialisering (s) | Resultat |
+|---|---:|---:|---:|---|
+| [JSON GD7b](https://github.com/dahlinrobert-lgtm/Skog/issues/2499#issuecomment-8127338086) | 792 | 0.803 | 0.104 | Exakt syntetisk JSON |
+| [ZIP GD8a.3](https://github.com/dahlinrobert-lgtm/Skog/issues/2499#issuecomment-8127859469) | 640 | 0.932 | 0.109 | Exakta två medlemmar/CRC |
+| [GML GD8b.3](https://github.com/dahlinrobert-lgtm/Skog/issues/2499#issuecomment-8128307146) | 627 | 1.174 | 0.155 | Exakt syntetisk XML/geometri |
+| [GeoPackage GD8c.3](https://github.com/dahlinrobert-lgtm/Skog/issues/2499#issuecomment-8128976194) | 11264 | 1.782 | 0.256 | Exakt syntetisk SQLite/punkt |
+| [GeoJSON GD8d.3](https://github.com/dahlinrobert-lgtm/Skog/issues/2499#issuecomment-8129449979) | 373 | 1.483 | 0.555 | Exakt syntetisk punkt/polygon |
+| Summa | 13696 | – | – | Fem separata små filer |
+
+Största enskilda observerade fil 11264 byte (11 KiB), total 13696 byte (~13,37 KiB). Ingen uppmätt skalning, upprepningsstatistik, parallellitet eller uthållighet. Metadata före läsning 11/11 per kvitto; uppladdningens providerrapporterade checksum är **inte** i sig råbytesbevis. Råreferensens artifact-ID är inte Drive-item-ID. Testresultatet är funktionell exakt transport för dessa fem fasta prover, inte generic parser-kompatibilitet, formell OGC/GDAL-validering eller produktionsbehörighet. Samtliga existerande fixture-bedömningar har authority flags false / HOLD.
+
+## 2. Kapacitetsgap – konkret PM-035 032
+
+Den [tidigare dokumentära arkivpreflighten](PM_035_REAL_HARVEST_ARCHIVE_PREFLIGHT_20261226.md) anger exakt historiskt ZIP 103771805 byte (~98,96 MiB) och inre JSON 319998857 byte (~305,17 MiB), snapshot 20261202T180727Z, 133809 nationella poster. Detta är dokumenterade historiska värden, inte ny observation av fysisk filresidency, råinnehåll eller aktualitet. Arkivet är cirka 9213 gånger större än största enskilda GD-prov. Att begränsa output till 20 Boden-rader begränsar inte mängden input som måste läsas och valideras. Inga extrapolerade transfer-tider, kvoter, fria utrymmen eller abonnemangslöften.
+
+| Grind | Status | Krav innan uppgradering av status |
+|---|---|---|
+| Individuell exakt syntetisk roundtrip | PASS i fast scope | Bevara kvitton, inte köra om |
+| Hård överföringsgräns, total deadline/cancel, interna retries | HOLD | Dokumenterat och oberoende verifierat faktiskt verkställande på vald väg; lokalt läsbuffer/timeout räcker inte |
+| Atomisk item/revision/bytes-bindning | HOLD | Bevisad exakt versionsbunden råbytesmekanism; metadata före/efter räcker inte |
+| Storleks-/minnes-/parserkapacitet, felhantering | HOLD | Separat kontrollerat inert representativt syntetiskt test med budget och fail-closed, efter hard-control design; ingen automatisk skala eller verklig fil |
+| Lagring, retention, kostnad/kvot | UNKNOWN/HOLD | Aktuell verifierad kapacitets- och kostnadsbudget, ägarbeslut; ingen ny prenumeration eller kostnad |
+| Privat custody och minsta behörighet | PARTIAL/HOLD | Owner-only observerat i testmappen; teknisk connectorbegränsning, konto-/AI-åtkomst, retention/deletion och audit ej etablerade. Ingen cross-AI access eller permanent arbetsyta |
+| Källrättigheter, personuppgifter, kommersiell visning | HOLD | Produktspecifik källa/licens/ändamål och fält-/länkningsrisk, separat kundpubliceringsbeslut. Tidigare dokumenterad conditional_green/pending_product_layer_check ej generellt klartecken |
+| Verklig transport/migration/produktion | HOLD | Samtliga relevanta grindar och oberoende exakt owner-go; aldrig ärvda syntetiska undantag |
+
+Beslut: Google Drive kvar som existerande privat syntetisk testyta, inte godkänd permanent realdata-/produktionsyta. OneDrive förblir original custody; ingen kopiering eller migration. Om en ny kanal senare övervägs ska riktiga filer först kräva tekniskt verkställda budgetar, version, källrätt och avgränsat ägarbeslut. Inga nya verkliga filer, nya behörigheter, settings, rutiner eller provideranrop. Vid okänd/avvikande status HOLD, ingen retry/fallback, ingen falsk borttagning eller larm från första baslinjen.
+
+## 3. Rekommenderad snabbaste väg till första verkliga privatgranskade rader
+
+Välj redan förberedd [PM-035 032B ägarlokal väg](PM_035_LOCAL_HARVEST_OWNER_PREFLIGHT_20261226.md) framför att flytta det stora originalarkivet till Google Drive. Inget nytt körkommando/direktiv i denna bedömning. Relevant tidigare [main Snapshot CI #52020868453](https://github.com/dahlinrobert-lgtm/Skog/actions/runs/52020868453) på exakt `748b5817bcf637194dc38dc9f30bc29f2f4e6cd0` observerad completed/success; detta ersätter tidigare in_progress i 032B-doc som historisk observation och bevisar inte faktisk Windows-residency eller lokala resurs-/isoleringsgrindar. Befintlig [projektorkandidat](PM_035_LOCAL_HARVEST_PROJECTION_20261226.md) har tidigare 18 syntetiska testmetoder PASS; inte nya tester nu. Ingen faktisk Windows-körning.
+
+1. GD9.1 dokumentärt beslut: functional synthetic PASS, real transport HOLD; ägaren granskar och mergar.
+2. GD9.2, parallellt men utan dataåtkomst: välj privat Windowsdator, bekräfta att den exakta tidigare ZIP-kopian redan är tillgänglig lokalt utanför sync, utan öppning/hash/hydration/hämtning; kontrollera redan installerad Python 3.12 och exakt kodpin, minst 8 GiB ledig RAM, minst 1 GiB ledig lokal disk samt offline-/isoleringsförutsättningar enligt 032B. Inga privata sökvägar i chatten, ingen installation/policyändring/bypass. Status endast ja/nej/unknown. Om saknas HOLD.
+3. Separat owner-go först efter komplett preflight: exakt lokal ZIP enligt befintliga pins, ett försök, 10 min, max 20 Boden, ingen ny leverantör/molnrequest, inga råattribut/ID/geometri/larm. Inte auktoriserat av detta dokument. Granskat aktiveringskommando först då. Observerad timeout/minneslast/Windows-isolering inte garanterad av tidigare syntetiska tester.
+4. Efter eventuellt PASS separat minimerad output- och länkningsriskgranskning och eget beslut om privat preview. Inga osäkra datum-/arealfält, ingen framställning som livefeed/utförd avverkning, inga kartmarkörer eller kundvisning automatiskt. 0/20 verkliga rader i nuläget.
+5. GD9.3 för långsiktig transport: separat offline kontrollkontrakt och syntetiskt testprotokoll för begränsningar, kapacitet, custody/retention och rättigheter; inte prerequisite för redan lokalt resident offline 032B om dess egna grindar är uppfyllda. Inget molnprov före separat godkännande och relevanta tekniska krav.
+
+## 4. Granskning
+
+Tre obligatoriska main docs samt PM-035 031, 032 projektor och 032B ägarpreflight lästa. Tidigare fem kvitton sammanställda; aritmetik från dokumenterade storlekar. Dokumentation-only, inga programtester eller CI workflows ändrade, ingen påstådd ny hosted verifiering. #2534 mergad, tidigare GD8d.3 kvitto och hela aktuella main bevarade. 23 observerade öppna PR sets, nio äldre handover-only REVIEW, inget aktivt målöverlapp observerat. Ingen auto-merge. Källa/dataöversikt oförändrade; kundpublicering, Windows faktisk körning och realdataanrop HOLD.
