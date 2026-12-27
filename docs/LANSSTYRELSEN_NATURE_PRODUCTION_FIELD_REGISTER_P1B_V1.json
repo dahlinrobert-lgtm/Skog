@@ -1,0 +1,1043 @@
+{
+  "schema": 1,
+  "id": "lst-p1b-field-quality-register-v1",
+  "evidence_main": "04d941b746e6f56f32da8f7f14e4e1a6b127b82e",
+  "scope": "documentary_only",
+  "evidence": {
+    "diary_state": {
+      "path": "scripts/persist_lansstyrelsen_diary.py",
+      "git_blob": "641287a8fbb70ac8854c905a2c32bc7a6ac119b3",
+      "kind": "collector_code"
+    },
+    "diary_snapshot": {
+      "path": "scripts/persist_lansstyrelsen_snapshots.py",
+      "git_blob": "a65cb3bfd6deeb365d38864f1913ba8bb5698f95",
+      "kind": "collector_code"
+    },
+    "diary_detail": {
+      "path": "scripts/collect_lansstyrelsen_case_handlings.py",
+      "git_blob": "63aeeee2c12f77efc1dfe712a311b6ea4d219d7f",
+      "kind": "collector_code"
+    },
+    "life_archive": {
+      "path": "scripts/archive_lifetaiga_naturvardsatgarder.py",
+      "git_blob": "801b423bf456e0176f9d617ba8498717ae305368",
+      "kind": "collector_code"
+    },
+    "life_geojson": {
+      "path": "scripts/lifetaiga_fetch_naturvardsatgarder.py",
+      "git_blob": "f96b1bae27c35e81138149a401601e14955e5a51",
+      "kind": "collector_code"
+    },
+    "diary_history": {
+      "path": "docs/LANSSTYRELSEN_NATURE_SNAPSHOT_RECOVERY_C1A3_2026-12-27.md",
+      "git_blob": "86a8fdfaf1620f9be37ac069b8ca4aaac213dd60",
+      "kind": "historical_metadata"
+    },
+    "life_history": {
+      "path": "docs/LANSSTYRELSEN_NATURE_SNAPSHOT_RECOVERY_C1A2_2026-12-27.md",
+      "git_blob": "29d74ac4ae4bfe2879c3c790a2525e5648c2a53b",
+      "kind": "historical_metadata"
+    },
+    "diary_rights": {
+      "path": "docs/LANSSTYRELSEN_DIARY_REUSE_CLARIFICATION_2026-12-07.md",
+      "git_blob": "32ef65e4e25b9502a4a2edd07b119829caba5260",
+      "kind": "historical_rights"
+    },
+    "life_rights": {
+      "path": "docs/source-rights-reviews/2026-11-29-life2taiga.md",
+      "git_blob": "51df4d8d178deb63724a91b2ff779f6a57c45fc7",
+      "kind": "historical_rights"
+    },
+    "p1a": {
+      "path": "docs/LANSSTYRELSEN_NATURE_PRODUCTION_READINESS_P1_2026-12-27.md",
+      "git_blob": "00c612d7fdff60ebd2e535d62eb4a47adbb7b21c",
+      "kind": "documentary"
+    },
+    "d24": {
+      "path": "docs/LANSSTYRELSEN_DIARY_TAXONOMY_D2_4_2026-12-27.md",
+      "git_blob": "7eb17ec2529b1a4633a09f030efe557a2e6e12e1",
+      "kind": "synthetic"
+    },
+    "d22b": {
+      "path": "docs/LANSSTYRELSEN_DIARY_INCREMENTAL_D2_2B_2026-12-27.md",
+      "git_blob": "64e7f4fcb3feb09904b0da36c49fe893a0559ad8",
+      "kind": "synthetic"
+    }
+  },
+  "products": {
+    "diary": {
+      "views": [
+        "diary_state",
+        "diary_snapshot",
+        "diary_detail"
+      ],
+      "rights_evidence": "diary_rights",
+      "rights_status": "historical_favorable_bounded_method_and_privacy_unresolved",
+      "history": {
+        "evidence": "diary_history",
+        "kind": "historical_git_metadata_only",
+        "successful_output_commits": 20,
+        "file_entries": 60,
+        "distinct_blobs": 60,
+        "unique_metadata_bytes": 702678205,
+        "utc_gap_dates": [
+          "2026-12-15"
+        ],
+        "failed_diagnostic_date": "2026-12-16"
+      },
+      "proposed_customer_fields": [
+        "source_label",
+        "scope_freshness",
+        "observation_date",
+        "source_date_label",
+        "decision_date_label",
+        "derived_case_category",
+        "mapped_source_status",
+        "verified_county",
+        "verified_municipality",
+        "uncertain_unlinked_status"
+      ],
+      "current_freshness": "unknown",
+      "current_coverage": "unknown",
+      "current_custody": "unknown",
+      "freshness_limit": null,
+      "gates": [
+        {
+          "id": "authority",
+          "condition": "Current source/product-specific supported method, exact allowed purpose/rights, privacy, retention and owner-reviewed scope all documented before access; separate customer/export grants.",
+          "evidence": [
+            "p1a",
+            "diary_rights"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "custody",
+          "condition": "Exact authorized raw identity, bytes, immutable provenance and independent restore/readback for selected scope; no hash-only custody inference.",
+          "evidence": [
+            "p1a",
+            "diary_history"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "scope",
+          "condition": "Every expected query/layer, run, product/schema revision and requested interval bound to an immutable plan; zero unknown or mismatched scope.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "coverage",
+          "condition": "All predeclared expected pages/IDs/counts reconcile; no missing terminal, partial/truncated page, unexplained duplicate or gap. Explicit successful zero distinct from failure. Reconcile county × exact phrase × filter/registration interval separately; #157 historical scoped result only; no verified modification cursor.",
+          "evidence": [
+            "p1a",
+            "diary_history"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "identity",
+          "condition": "All selected rows have valid scoped identity; zero unresolved conflicts/collisions. Overlap duplicates reported separately; no global identity from local IDs. County/diary + diary number; detail key case + handling number; compare overlapping rows before dedup.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "dates",
+          "condition": "Every customer-eligible date has independently verified meaning and parsing; source/observation/decision/action labels separate; ambiguous or missing stays unknown.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "geography",
+          "condition": "Every customer-eligible location has verified granularity, scope and meaning; unknown/invalid excluded from spatial use. Municipality/county only if validated; no point, parcel or proximity link inferred from municipality/postal place.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "semantics",
+          "condition": "Every displayed category/status has independently reviewed mapping and preregistered quality rubric; disputed/ambiguous values abstain; no action completion inferred. D2.5 independent title quality and later authorized actual-data review; water activity alone not nature care.",
+          "evidence": [
+            "p1a",
+            "d24"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "privacy",
+          "condition": "Zero raw restricted fields in derived display/export/logs; minimization, sensitive geography, per-record eligibility and access boundaries reviewed.",
+          "evidence": [
+            "p1a",
+            "diary_rights"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "freshness",
+          "condition": "Owner-reviewed TTL/frequency and source availability evidence required; distinguish source age from observed age; stale/gap UI, no freshness inference from success or historical gap.",
+          "evidence": [
+            "p1a",
+            "diary_history"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "continuity",
+          "condition": "Baseline emits zero historical alerts; incomplete/absent/quarantined observations cause zero deletions or closure assertions; exact replay and rollback verified.",
+          "evidence": [
+            "p1a",
+            "d22b"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "release",
+          "condition": "Independent review of exact surface, confirmed rights/projection and recovery, explicit owner release decision. No implied authority from technical pass.",
+          "evidence": [
+            "p1a",
+            "diary_rights"
+          ],
+          "current": "unknown"
+        }
+      ],
+      "decision": "HOLD"
+    },
+    "life2taiga": {
+      "views": [
+        "life_archive",
+        "life_geojson"
+      ],
+      "rights_evidence": "life_rights",
+      "rights_status": "layer_owner_and_terms_unresolved",
+      "history": {
+        "evidence": "life_history",
+        "kind": "historical_git_metadata_only",
+        "successful_output_commits": 27,
+        "file_entries": 81,
+        "distinct_blobs": 79,
+        "unique_metadata_bytes": 10140964,
+        "utc_gap_dates": [
+          "2026-12-01",
+          "2026-12-14"
+        ],
+        "failed_diagnostic_date": null
+      },
+      "proposed_customer_fields": [
+        "source_label",
+        "scope_freshness",
+        "observation_date",
+        "derived_action_category",
+        "verified_county",
+        "verified_source_area",
+        "approved_derived_polygon",
+        "uncertain_unlinked_status"
+      ],
+      "current_freshness": "unknown",
+      "current_coverage": "unknown",
+      "current_custody": "unknown",
+      "freshness_limit": null,
+      "gates": [
+        {
+          "id": "authority",
+          "condition": "Current source/product-specific supported method, exact allowed purpose/rights, privacy, retention and owner-reviewed scope all documented before access; separate customer/export grants.",
+          "evidence": [
+            "p1a",
+            "life_rights"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "custody",
+          "condition": "Exact authorized raw identity, bytes, immutable provenance and independent restore/readback for selected scope; no hash-only custody inference.",
+          "evidence": [
+            "p1a",
+            "life_history"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "scope",
+          "condition": "Every expected query/layer, run, product/schema revision and requested interval bound to an immutable plan; zero unknown or mismatched scope.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "coverage",
+          "condition": "All predeclared expected pages/IDs/counts reconcile; no missing terminal, partial/truncated page, unexplained duplicate or gap. Explicit successful zero distinct from failure. Exact layer 13 and expected/returned ObjectID set; compare archive and filtered GeoJSON omissions; no national completeness.",
+          "evidence": [
+            "p1a",
+            "life_history"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "identity",
+          "condition": "All selected rows have valid scoped identity; zero unresolved conflicts/collisions. Overlap duplicates reported separately; no global identity from local IDs. Valid normalized scoped GlobalID; ObjectID paging only, projection fallback ID not stable case identity.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "dates",
+          "condition": "Every customer-eligible date has independently verified meaning and parsing; source/observation/decision/action labels separate; ambiguous or missing stays unknown.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "geography",
+          "condition": "Every customer-eligible location has verified granularity, scope and meaning; unknown/invalid excluded from spatial use. Validate CRS, finite range, polygon topology and source/derived transform; retain null/invalid originals; no map for unqualified geometry.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "semantics",
+          "condition": "Every displayed category/status has independently reviewed mapping and preregistered quality rubric; disputed/ambiguous values abstain; no action completion inferred. Confirm symbology action vocabulary and area_ha unit/meaning; project polygon is not actual execution or legal status.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "privacy",
+          "condition": "Zero raw restricted fields in derived display/export/logs; minimization, sensitive geography, per-record eligibility and access boundaries reviewed.",
+          "evidence": [
+            "p1a",
+            "life_rights"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "freshness",
+          "condition": "Owner-reviewed TTL/frequency and source availability evidence required; distinguish source age from observed age; stale/gap UI, no freshness inference from success or historical gap.",
+          "evidence": [
+            "p1a",
+            "life_history"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "continuity",
+          "condition": "Baseline emits zero historical alerts; incomplete/absent/quarantined observations cause zero deletions or closure assertions; exact replay and rollback verified.",
+          "evidence": [
+            "p1a"
+          ],
+          "current": "unknown"
+        },
+        {
+          "id": "release",
+          "condition": "Independent review of exact surface, confirmed rights/projection and recovery, explicit owner release decision. No implied authority from technical pass.",
+          "evidence": [
+            "p1a",
+            "life_rights"
+          ],
+          "current": "unknown"
+        }
+      ],
+      "decision": "HOLD"
+    }
+  },
+  "views": {
+    "diary_state": {
+      "product": "diary",
+      "evidence": "diary_state",
+      "fields": [
+        {
+          "path": "diary_number",
+          "expected_type": "string",
+          "basis": "identity_input",
+          "on_missing": "reject_identity",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Nonempty within a verified diary/county identity namespace; not globally unique."
+        },
+        {
+          "path": "diary",
+          "expected_type": "string",
+          "basis": "identity_input",
+          "on_missing": "reject_identity",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Validate county/diary scope and aliases before any county label."
+        },
+        {
+          "path": "record_key",
+          "expected_type": "string",
+          "basis": "collector_generated",
+          "on_missing": "reject_identity",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Recompute scoped key; compare exact identity and collisions."
+        },
+        {
+          "path": "title",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Classify after privacy-safe handling; raw text never displayed; abstain on uncertainty."
+        },
+        {
+          "path": "status",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Map only independently confirmed source vocabulary; no inferred decision or execution."
+        },
+        {
+          "path": "source_date",
+          "expected_type": "date_text",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "In/Upp-datum ambiguous; preserve raw internally and label source date, not modified/action date."
+        },
+        {
+          "path": "columns.Beslutsdatum",
+          "expected_type": "date_text",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Separate source decision date; check parsing and semantics, never infer from status."
+        },
+        {
+          "path": "columns.Kommun",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Validate municipality against documented scope; no point or parcel inference."
+        },
+        {
+          "path": "columns.Postort",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Postal place is not a municipality or geometry."
+        },
+        {
+          "path": "columns.Avsändare/mottagare",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Potential personal data; no customer text, export or search index."
+        },
+        {
+          "path": "columns",
+          "expected_type": "object",
+          "basis": "source_passthrough",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Unrestricted raw fields; don't expose or assume known schema."
+        },
+        {
+          "path": "links",
+          "expected_type": "array",
+          "basis": "source_passthrough",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Potential identifying URLs; no direct customer links without separate approval."
+        },
+        {
+          "path": "source_url",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Bind source identity; customer attribution controlled separately."
+        },
+        {
+          "path": "query_term",
+          "expected_type": "string",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Bind query to scope; a query term is not a classification."
+        },
+        {
+          "path": "queries_seen",
+          "expected_type": "array",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Query overlap is not multiple independent events."
+        },
+        {
+          "path": "last_query_total",
+          "expected_type": "integer",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Historical per-query total, reconcile with exact coverage receipt."
+        },
+        {
+          "path": "last_query_page",
+          "expected_type": "integer",
+          "basis": "source_projection",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Page context only; not proof of terminal coverage."
+        },
+        {
+          "path": "content_hash",
+          "expected_type": "digest",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Recompute documented source projection hash; not raw-byte or provider proof."
+        },
+        {
+          "path": "first_observed_at",
+          "expected_type": "utc_timestamp",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Local first-observed, not case creation; no baseline alert."
+        },
+        {
+          "path": "last_observed_at",
+          "expected_type": "utc_timestamp",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Local last-observed, not source modification time."
+        },
+        {
+          "path": "observation_count",
+          "expected_type": "integer",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Count observations, not actions or independent changes."
+        }
+      ]
+    },
+    "diary_snapshot": {
+      "product": "diary",
+      "evidence": "diary_snapshot",
+      "fields": [
+        {
+          "path": "county",
+          "expected_type": "string",
+          "basis": "identity_input",
+          "on_missing": "reject_identity",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Bind exact county scope; compare with row namespace."
+        },
+        {
+          "path": "diary_number",
+          "expected_type": "string",
+          "basis": "identity_input",
+          "on_missing": "reject_identity",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "County/diary-scoped identity; overlap allowed, conflicting row versions held."
+        },
+        {
+          "path": "run_id",
+          "expected_type": "string",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Bind exact immutable receipt and original bytes."
+        },
+        {
+          "path": "observed_at",
+          "expected_type": "utc_timestamp",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Local observation only, not source date."
+        },
+        {
+          "path": "registration_interval",
+          "expected_type": "date_interval",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Validate exact filter and endpoints; no assumed modification cursor."
+        },
+        {
+          "path": "matching_intervals",
+          "expected_type": "array",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Record overlap; first encountered row not proof of equivalent duplicate."
+        },
+        {
+          "path": "search_terms",
+          "expected_type": "array",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Exact query set; no term expansion authorization."
+        },
+        {
+          "path": "source_date",
+          "expected_type": "date_text",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "In/Upp-datum; keep interpretation separate from interval and observation."
+        },
+        {
+          "path": "title",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Only minimized independently evaluated derived category; no raw title."
+        },
+        {
+          "path": "status",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Only mapped source status; no inferred completion."
+        },
+        {
+          "path": "public_case_url",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Identifying URL may be present or null; no raw display."
+        },
+        {
+          "path": "columns",
+          "expected_type": "object",
+          "basis": "source_passthrough",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Unrestricted raw record; no raw customer use."
+        },
+        {
+          "path": "content_hash",
+          "expected_type": "digest",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Recompute snapshot-specific hash excluding stated provenance fields; do not compare hash algorithms by name alone."
+        }
+      ]
+    },
+    "diary_detail": {
+      "product": "diary",
+      "evidence": "diary_detail",
+      "fields": [
+        {
+          "path": "case.diary",
+          "expected_type": "string",
+          "basis": "identity_input",
+          "on_missing": "reject_identity",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Potentially fallback; bind to requested scope."
+        },
+        {
+          "path": "case.diary_number",
+          "expected_type": "string",
+          "basis": "identity_input",
+          "on_missing": "reject_identity",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Compare requested versus returned case identity."
+        },
+        {
+          "path": "case_key",
+          "expected_type": "string",
+          "basis": "collector_generated",
+          "on_missing": "reject_identity",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Verify scoped joined identity."
+        },
+        {
+          "path": "case.registered_date",
+          "expected_type": "date_text",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Label In/Upp-datum, not established registration clock."
+        },
+        {
+          "path": "case.title",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Case text can identify persons; no customer display or index."
+        },
+        {
+          "path": "case.status",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Source status only."
+        },
+        {
+          "path": "case.decision_date",
+          "expected_type": "date_text",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Not proof of actual nature action."
+        },
+        {
+          "path": "case.sender_recipient",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Potential personal data."
+        },
+        {
+          "path": "case.municipality",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Only internal detail lane, not default customer projection."
+        },
+        {
+          "path": "handlings[].handling_number",
+          "expected_type": "string",
+          "basis": "identity_input",
+          "on_missing": "reject_identity",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Scoped to case; blank rows skipped by collector; measure omission separately."
+        },
+        {
+          "path": "handlings[].handling_key",
+          "expected_type": "string",
+          "basis": "collector_generated",
+          "on_missing": "reject_identity",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Case plus handling number; check duplicates/conflicts."
+        },
+        {
+          "path": "handlings[].title",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Potentially personal/sensitive metadata; no body or attachment ingestion."
+        },
+        {
+          "path": "handlings[].date",
+          "expected_type": "date_text",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "In/Upp-datum of handling, separate from case/observation."
+        },
+        {
+          "path": "handlings[].sender_recipient",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Potential personal data."
+        },
+        {
+          "path": "source_url",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Potential identifying URL; no raw customer use."
+        },
+        {
+          "path": "observed_at",
+          "expected_type": "utc_timestamp",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Local read time only; partial rendering never implies removal."
+        },
+        {
+          "path": "content_hash",
+          "expected_type": "digest",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Hash case/handling metadata; verify actual exact bytes separately."
+        }
+      ]
+    },
+    "life_archive": {
+      "product": "life2taiga",
+      "evidence": "life_archive",
+      "fields": [
+        {
+          "path": "features[].attributes.globalid",
+          "expected_type": "string",
+          "basis": "metadata_required",
+          "on_missing": "reject_identity",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Required metadata field; stable GlobalID normalization; verify valid UUID/nonblank and conflicts; layer-scoped."
+        },
+        {
+          "path": "features[].attributes.objectid",
+          "expected_type": "integer",
+          "basis": "metadata_required",
+          "on_missing": "reject_identity",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Query paging ID; reconcile exact expected/returned set, not durable global identity."
+        },
+        {
+          "path": "features[].attributes.symbology",
+          "expected_type": "string",
+          "basis": "metadata_required",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Field presence in metadata is not non-null value or verified action meaning."
+        },
+        {
+          "path": "features[].attributes.area_ha",
+          "expected_type": "number",
+          "basis": "metadata_required",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Verify finite nonnegative source hectares and semantics; do not substitute computed area silently."
+        },
+        {
+          "path": "features[].attributes.lan",
+          "expected_type": "string",
+          "basis": "source_passthrough",
+          "on_missing": "unknown",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Used for county counts; vocabulary and spatial correspondence unverified."
+        },
+        {
+          "path": "features[].attributes",
+          "expected_type": "object",
+          "basis": "source_passthrough",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Other attribute schema unknown; no raw export."
+        },
+        {
+          "path": "features[].geometry",
+          "expected_type": "arcgis_polygon",
+          "basis": "source_passthrough",
+          "on_missing": "exclude_spatial",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Null retained; check rings, finite coordinates, topology and CRS before any spatial derivative."
+        },
+        {
+          "path": "spatial_reference",
+          "expected_type": "object",
+          "basis": "source_projection",
+          "on_missing": "exclude_spatial",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Metadata extent/source spatialReference; validate actual CRS/axis, not assume WGS84."
+        },
+        {
+          "path": "source_extent",
+          "expected_type": "object",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Layer extent not proof of record location or full coverage."
+        },
+        {
+          "path": "layer_name",
+          "expected_type": "string",
+          "basis": "source_projection",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Bind exact layer 13 identity and source metadata revision."
+        },
+        {
+          "path": "source",
+          "expected_type": "string",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Pin source product; customer attribution controlled separately."
+        },
+        {
+          "path": "observed_at",
+          "expected_type": "utc_timestamp",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Local observation; current snapshot may remain old on no-change runs."
+        },
+        {
+          "path": "feature_count",
+          "expected_type": "integer",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Reconcile exact expected OIDs and returned count; no source completeness from snapshot count alone."
+        }
+      ]
+    },
+    "life_geojson": {
+      "product": "life2taiga",
+      "evidence": "life_geojson",
+      "fields": [
+        {
+          "path": "features[].properties",
+          "expected_type": "object",
+          "basis": "source_passthrough",
+          "on_missing": "unknown",
+          "display_lane": "restricted",
+          "current_population": "unknown",
+          "check": "Projection retains properties; no claim exact parity to archive attributes."
+        },
+        {
+          "path": "features[].properties.[object_id_field]",
+          "expected_type": "string_or_integer",
+          "basis": "source_projection",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Dynamic key from metadata.objectIdField or OBJECTID, not a literal field name; verify actual identity and omitted duplicates."
+        },
+        {
+          "path": "features[].id",
+          "expected_type": "string_or_integer",
+          "basis": "source_passthrough",
+          "on_missing": "unknown",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Fallback ID only when dynamic property absent; confirm actual ObjectID and stable GlobalID before joining."
+        },
+        {
+          "path": "features[].geometry",
+          "expected_type": "geojson_polygon",
+          "basis": "source_passthrough",
+          "on_missing": "exclude_spatial",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Projection skips non-object geometries and duplicate keys; not complete archival input."
+        },
+        {
+          "path": "spatial_reference",
+          "expected_type": "string",
+          "basis": "collector_generated",
+          "on_missing": "exclude_spatial",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Requests outSR 4326 and labels EPSG:4326; verify actual axis order, coordinate range and transformation."
+        },
+        {
+          "path": "source_layer_id",
+          "expected_type": "integer",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Layer 13; no inferred coverage beyond project."
+        },
+        {
+          "path": "source_editing_info",
+          "expected_type": "object",
+          "basis": "source_projection",
+          "on_missing": "unknown",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Layer metadata, not record-level modification or completion timestamp."
+        },
+        {
+          "path": "generated_at",
+          "expected_type": "utc_timestamp",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "derived_candidate",
+          "current_population": "unknown",
+          "check": "Projection generation time, not source observation or action time."
+        },
+        {
+          "path": "feature_count",
+          "expected_type": "integer",
+          "basis": "collector_generated",
+          "on_missing": "hold_scope",
+          "display_lane": "internal",
+          "current_population": "unknown",
+          "check": "Count of filtered projection; compare archive scope and omissions explicitly."
+        }
+      ]
+    }
+  }
+}
