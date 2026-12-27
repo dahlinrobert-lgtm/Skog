@@ -1,0 +1,204 @@
+{
+  "higher_churn": {
+    "admitted": 42,
+    "anchor_bytes": 3648,
+    "anchor_sha": "5b12e80731b0904a6af7465d39fd98a7dc0aae62b3690f24fde873038be6c097",
+    "attempts": 45,
+    "baseline_first_seen": 1600,
+    "cases_initial": 1600,
+    "changes": 2754,
+    "churn_per_mille": 40,
+    "later_first_seen": 2,
+    "latest_cases": 1602,
+    "matched_full_group_payload": {
+      "30": {
+        "gzip_bytes": 16942278,
+        "raw_bytes": 56112348,
+        "segments": 2
+      },
+      "7": {
+        "gzip_bytes": 16944000,
+        "raw_bytes": 56112593,
+        "segments": 7
+      },
+      "whole": {
+        "gzip_bytes": 16941890,
+        "raw_bytes": 56112299,
+        "segments": 1
+      }
+    },
+    "migration_allowed": false,
+    "models": {
+      "delta30_compacted": {
+        "actual_file_bytes": 5225719,
+        "build_seconds": 4.1456,
+        "checkpoint_attempt": 30,
+        "checkpoint_count": 1,
+        "checkpoint_gzip_bytes": 512340,
+        "checkpoint_raw_bytes": 1627616,
+        "checkpoint_restore_seconds": 0.707,
+        "full_audit_seconds": 1.7081,
+        "index_bytes": 531,
+        "last_attempt_seconds": 0.5651,
+        "segment_count": 2,
+        "segment_gzip_bytes": 4712848,
+        "segment_raw_bytes": 12294127,
+        "tail_attempts": 15
+      },
+      "delta7": {
+        "actual_file_bytes": 9291222,
+        "build_seconds": 4.0886,
+        "checkpoint_attempt": 42,
+        "checkpoint_count": 6,
+        "checkpoint_gzip_bytes": 2890603,
+        "checkpoint_raw_bytes": 9312682,
+        "checkpoint_restore_seconds": 0.2394,
+        "full_audit_seconds": 2.3556,
+        "index_bytes": 1910,
+        "last_attempt_seconds": 0.146,
+        "segment_count": 7,
+        "segment_gzip_bytes": 6398709,
+        "segment_raw_bytes": 16860818,
+        "tail_attempts": 3
+      },
+      "full": {
+        "actual_file_bytes": 16961164,
+        "build_seconds": 2.2702,
+        "checkpoint_attempt": 0,
+        "checkpoint_count": 0,
+        "checkpoint_gzip_bytes": 0,
+        "checkpoint_raw_bytes": 0,
+        "checkpoint_restore_seconds": 1.9364,
+        "full_audit_seconds": 1.8073,
+        "index_bytes": 6877,
+        "last_attempt_seconds": 0.047,
+        "segment_count": 45,
+        "segment_gzip_bytes": 16954287,
+        "segment_raw_bytes": 56112205,
+        "tail_attempts": 45
+      },
+      "whole_delta": {
+        "actual_file_bytes": 4376156,
+        "build_seconds": 4.0851,
+        "checkpoint_attempt": 0,
+        "checkpoint_count": 0,
+        "checkpoint_gzip_bytes": 0,
+        "checkpoint_raw_bytes": 0,
+        "checkpoint_restore_seconds": 1.7082,
+        "full_audit_seconds": 1.8194,
+        "index_bytes": 255,
+        "last_attempt_seconds": 1.4071,
+        "segment_count": 1,
+        "segment_gzip_bytes": 4375901,
+        "segment_raw_bytes": 11374722,
+        "tail_attempts": 45
+      }
+    },
+    "original_bytes_preserved": true,
+    "production_qualified": false,
+    "projection_sha": "e003254da12bbe3d1d4c36126ca056b9dd7c939384a34e7ef05c0d0eb89ef01c",
+    "quarantined": 3,
+    "rows": 93714
+  },
+  "low_churn": {
+    "admitted": 42,
+    "anchor_bytes": 3648,
+    "anchor_sha": "471345632bc55168ff84dfd49e28b86a59e2993bebecbb222a597fe9e69b0a65",
+    "attempts": 45,
+    "baseline_first_seen": 1600,
+    "cases_initial": 1600,
+    "changes": 346,
+    "churn_per_mille": 5,
+    "later_first_seen": 2,
+    "latest_cases": 1602,
+    "matched_full_group_payload": {
+      "30": {
+        "gzip_bytes": 16759518,
+        "raw_bytes": 55222697,
+        "segments": 2
+      },
+      "7": {
+        "gzip_bytes": 16761159,
+        "raw_bytes": 55222942,
+        "segments": 7
+      },
+      "whole": {
+        "gzip_bytes": 16759207,
+        "raw_bytes": 55222648,
+        "segments": 1
+      }
+    },
+    "migration_allowed": false,
+    "models": {
+      "delta30_compacted": {
+        "actual_file_bytes": 4564791,
+        "build_seconds": 3.989,
+        "checkpoint_attempt": 30,
+        "checkpoint_count": 1,
+        "checkpoint_gzip_bytes": 376292,
+        "checkpoint_raw_bytes": 1296727,
+        "checkpoint_restore_seconds": 0.6126,
+        "full_audit_seconds": 1.7138,
+        "index_bytes": 531,
+        "last_attempt_seconds": 0.5038,
+        "segment_count": 2,
+        "segment_gzip_bytes": 4187968,
+        "segment_raw_bytes": 10828447,
+        "tail_attempts": 15
+      },
+      "delta7": {
+        "actual_file_bytes": 8158826,
+        "build_seconds": 4.2259,
+        "checkpoint_attempt": 42,
+        "checkpoint_count": 6,
+        "checkpoint_gzip_bytes": 2233927,
+        "checkpoint_raw_bytes": 7718084,
+        "checkpoint_restore_seconds": 0.1851,
+        "full_audit_seconds": 2.0083,
+        "index_bytes": 1910,
+        "last_attempt_seconds": 0.1349,
+        "segment_count": 7,
+        "segment_gzip_bytes": 5922989,
+        "segment_raw_bytes": 15483351,
+        "tail_attempts": 3
+      },
+      "full": {
+        "actual_file_bytes": 16778486,
+        "build_seconds": 2.4334,
+        "checkpoint_attempt": 0,
+        "checkpoint_count": 0,
+        "checkpoint_gzip_bytes": 0,
+        "checkpoint_raw_bytes": 0,
+        "checkpoint_restore_seconds": 2.1972,
+        "full_audit_seconds": 2.1199,
+        "index_bytes": 6877,
+        "last_attempt_seconds": 0.0416,
+        "segment_count": 45,
+        "segment_gzip_bytes": 16771609,
+        "segment_raw_bytes": 55222554,
+        "tail_attempts": 45
+      },
+      "whole_delta": {
+        "actual_file_bytes": 3840637,
+        "build_seconds": 3.5589,
+        "checkpoint_attempt": 0,
+        "checkpoint_count": 0,
+        "checkpoint_gzip_bytes": 0,
+        "checkpoint_raw_bytes": 0,
+        "checkpoint_restore_seconds": 1.5333,
+        "full_audit_seconds": 1.6052,
+        "index_bytes": 254,
+        "last_attempt_seconds": 1.381,
+        "segment_count": 1,
+        "segment_gzip_bytes": 3840383,
+        "segment_raw_bytes": 9896313,
+        "tail_attempts": 45
+      }
+    },
+    "original_bytes_preserved": true,
+    "production_qualified": false,
+    "projection_sha": "832ed56c466bd15fe1649db1bb31bd37ebf390d3783882644a07a75db8b2f676",
+    "quarantined": 3,
+    "rows": 93714
+  }
+}
