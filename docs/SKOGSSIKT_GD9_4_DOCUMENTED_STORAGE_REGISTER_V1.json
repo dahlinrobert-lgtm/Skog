@@ -1,0 +1,483 @@
+{
+  "schema_version": 1,
+  "scope": "gd9_4a_prioritized_subset",
+  "documented_on": "2026-12-27",
+  "source_doc_blob": "44715dd8832eca89e316b9df3fecc6492747dc44",
+  "coverage": "partial",
+  "rows": [
+    {
+      "alias": "national-harvest",
+      "kind": "source",
+      "custody": [
+        "github_authoritative_original",
+        "onedrive_historical_analysis_copy",
+        "azure_historical_analysis_copy"
+      ],
+      "observations": [
+        {
+          "scope": "git_five_snapshots",
+          "codes": [
+            "R"
+          ],
+          "observed_on": "2026-12-11"
+        },
+        {
+          "scope": "onedrive_zip",
+          "codes": [
+            "M"
+          ],
+          "observed_on": null
+        },
+        {
+          "scope": "azure_three_byte_matches",
+          "codes": [
+            "B"
+          ],
+          "observed_on": "2026-12-12"
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "git_five_snapshots",
+          "unit": "records",
+          "value": 133809
+        },
+        {
+          "scope": "onedrive_zip",
+          "unit": "bytes",
+          "value": 103771805
+        },
+        {
+          "scope": "azure_json",
+          "unit": "bytes",
+          "value": 319998857
+        }
+      ],
+      "historical_restore": "scoped_historical",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "scb-municipality",
+      "kind": "source",
+      "custody": [
+        "onedrive_documented_originals",
+        "github_separate_register"
+      ],
+      "observations": [
+        {
+          "scope": "gml_2024_2026_qa",
+          "codes": [
+            "B",
+            "Q"
+          ],
+          "observed_on": "2026-12-06"
+        },
+        {
+          "scope": "gml_2016_2026",
+          "codes": [
+            "M"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "gml_2016_2026",
+          "unit": "files",
+          "value": 11
+        },
+        {
+          "scope": "gml_2026",
+          "unit": "bytes",
+          "value": 16187762
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "lm-property",
+      "kind": "source",
+      "custody": [
+        "azure_candidate",
+        "original_custody_unknown"
+      ],
+      "observations": [
+        {
+          "scope": "two_municipality_pilot",
+          "codes": [
+            "Q"
+          ],
+          "observed_on": null
+        },
+        {
+          "scope": "azure_container_metadata",
+          "codes": [
+            "M"
+          ],
+          "observed_on": null
+        },
+        {
+          "scope": "azure_create_only_candidate",
+          "codes": [
+            "S"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "lm-municipality-county-country",
+      "kind": "source",
+      "custody": [
+        "onedrive_documented_copies"
+      ],
+      "observations": [
+        {
+          "scope": "zip_and_standalone_gpkg",
+          "codes": [
+            "B",
+            "Q"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "zip",
+          "unit": "bytes",
+          "value": 5962980
+        },
+        {
+          "scope": "gpkg",
+          "unit": "bytes",
+          "value": 10981376
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "life2taiga",
+      "kind": "source",
+      "custody": [
+        "github_historical_outputs"
+      ],
+      "observations": [
+        {
+          "scope": "output_tree_census",
+          "codes": [
+            "M"
+          ],
+          "observed_on": null
+        },
+        {
+          "scope": "report_copy_metadata",
+          "codes": [
+            "M"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "output_tree_census",
+          "unit": "commits",
+          "value": 27
+        },
+        {
+          "scope": "output_tree_census",
+          "unit": "entries",
+          "value": 81
+        },
+        {
+          "scope": "output_tree_census",
+          "unit": "distinct_blobs",
+          "value": 79
+        },
+        {
+          "scope": "output_tree_census",
+          "unit": "logical_metadata_bytes",
+          "value": 10502054
+        },
+        {
+          "scope": "output_tree_census",
+          "unit": "unique_metadata_bytes",
+          "value": 10140964
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "lansstyrelsen-diary",
+      "kind": "source",
+      "custody": [
+        "github_historical_outputs"
+      ],
+      "observations": [
+        {
+          "scope": "output_tree_census",
+          "codes": [
+            "M"
+          ],
+          "observed_on": null
+        },
+        {
+          "scope": "synthetic_storage_replay",
+          "codes": [
+            "S"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "output_tree_census",
+          "unit": "commits",
+          "value": 20
+        },
+        {
+          "scope": "output_tree_census",
+          "unit": "entries",
+          "value": 60
+        },
+        {
+          "scope": "output_tree_census",
+          "unit": "distinct_blobs",
+          "value": 60
+        },
+        {
+          "scope": "output_tree_census",
+          "unit": "logical_metadata_bytes",
+          "value": 702678205
+        },
+        {
+          "scope": "output_tree_census",
+          "unit": "unique_metadata_bytes",
+          "value": 702678205
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "samrad",
+      "kind": "source",
+      "custody": [
+        "github_historical_outputs"
+      ],
+      "observations": [
+        {
+          "scope": "configured_scope_snapshots",
+          "codes": [
+            "M",
+            "Q"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "configured_scope_snapshots",
+          "unit": "snapshots",
+          "value": 26
+        },
+        {
+          "scope": "configured_scope_snapshots",
+          "unit": "reported_observations",
+          "value": 21
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "nvr",
+      "kind": "source",
+      "custody": [
+        "onedrive_documented_archive"
+      ],
+      "observations": [
+        {
+          "scope": "historical_comparison_reports",
+          "codes": [
+            "Q"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "historical_comparison_reports",
+          "unit": "reports",
+          "value": 10
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "algdata",
+      "kind": "source",
+      "custody": [
+        "separate_repo_historical_outputs",
+        "original_custody_unknown"
+      ],
+      "observations": [
+        {
+          "scope": "two_historical_runs",
+          "codes": [
+            "M",
+            "Q"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "each_historical_run",
+          "unit": "afo_files",
+          "value": 129
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "satmosaik",
+      "kind": "analysis",
+      "custody": [
+        "private_historical_archive"
+      ],
+      "observations": [
+        {
+          "scope": "archive_pin_and_local_qa",
+          "codes": [
+            "B",
+            "Q"
+          ],
+          "observed_on": "2026-12-14"
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "archive_pin_and_local_qa",
+          "unit": "records",
+          "value": 3747
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "sentinel-laser",
+      "kind": "analysis",
+      "custody": [
+        "original_custody_unknown",
+        "synthetic_routing_candidate"
+      ],
+      "observations": [
+        {
+          "scope": "synthetic_archive_chain",
+          "codes": [
+            "S"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "synthetic_archive_chain",
+          "unit": "files",
+          "value": 2
+        },
+        {
+          "scope": "synthetic_archive_chain",
+          "unit": "bytes",
+          "value": 8
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    },
+    {
+      "alias": "ai-workspace-synthetic",
+      "kind": "synthetic",
+      "custody": [
+        "google_drive_synthetic_test_area",
+        "github_synthetic_fixtures"
+      ],
+      "observations": [
+        {
+          "scope": "five_exact_fixture_roundtrips",
+          "codes": [
+            "B",
+            "S"
+          ],
+          "observed_on": null
+        },
+        {
+          "scope": "offline_capacity_plan",
+          "codes": [
+            "S"
+          ],
+          "observed_on": null
+        }
+      ],
+      "metrics": [
+        {
+          "scope": "five_exact_fixture_roundtrips",
+          "unit": "bytes",
+          "value": 13696
+        },
+        {
+          "scope": "largest_fixture",
+          "unit": "bytes",
+          "value": 11264
+        }
+      ],
+      "historical_restore": "unknown",
+      "current_availability": "unknown",
+      "current_freshness": "unknown",
+      "absence": "unknown",
+      "independent_backup": "unknown"
+    }
+  ]
+}
