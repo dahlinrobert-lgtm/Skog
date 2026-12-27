@@ -1,0 +1,1959 @@
+{
+  "schema": 1,
+  "scope": "historical_metadata_only_not_authorization",
+  "census_git_blob": "56c4f1c4b530c0e2bb991f8ec147b311c9e7a4ce",
+  "report_custody_git_blob": "e8b6bd7e919283972ad738d41a6414c7270da73b",
+  "availability_rechecked": false,
+  "raw_payloads_retrieved": false,
+  "records": [
+    {
+      "source": "life",
+      "run_number": 40,
+      "run_id": "46498673318",
+      "job_id": "142130373081",
+      "status": "success",
+      "observed_at": "2026-11-30T19:45:51.474346+00:00",
+      "input_commit": "4a74ced7f94b76da3fb2e1850a97afe9e4d68eb9",
+      "output_commit": "21eee9bcdf66349c93efbe74cced819d019959ae",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "3055cae1652c9a3ff188ae6de911d77bf6a00b34",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1640,
+          "sha256": "2c7922e6310fab3dccd0a781d496d5154db44358e4e98260b19a10d9b8648205"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "2711b54948867de49f0355bf7e41c427ccf1dfe9",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "1 full / 1"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "15416550045",
+        "advertised_bytes": 882,
+        "advertised_sha256": "e0528deb1f4fd20e739c6b34fc754f59f5526f1461bbee1deaa5a54375fe832f",
+        "stated_expiry_utc": "2026-12-30T19:45:56Z",
+        "status": "prior_identity_mismatch_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "0/0/0; 0"
+    },
+    {
+      "source": "life",
+      "run_number": 41,
+      "run_id": "46804262896",
+      "job_id": "143198188697",
+      "status": "success",
+      "observed_at": "2026-12-02T03:40:48.161054+00:00",
+      "input_commit": "567c83d6c3d5d07578e2d4d57848fda2af5740c7",
+      "output_commit": "e58dd437a2df5dd5bd635ae8a4e2302ab4af9f0c",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "61b592f98fab97c2c6fafa67e3624652627c79f9",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1640,
+          "sha256": "c0e499de1d847e4478728de44449854c6542b8fa20b7c9f23faac3923571447e"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "2711b54948867de49f0355bf7e41c427ccf1dfe9",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "1 full / 1"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "15567787121",
+        "advertised_bytes": 882,
+        "advertised_sha256": "c0d7a170185efa7e058534a15a4a316cfd339df0866537c15039855d7b20897d",
+        "stated_expiry_utc": "2027-01-01T03:40:52Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "0/0/0; 0"
+    },
+    {
+      "source": "life",
+      "run_number": 42,
+      "run_id": "47065677262",
+      "job_id": "144111931511",
+      "status": "success",
+      "observed_at": "2026-12-03T08:21:16.159885+00:00",
+      "input_commit": "9a9fb56bb7a25a8ea4993776793fa7b6e9eb90f3",
+      "output_commit": "425d5f02b005ad968dc09ce6760316cf5c2c5fc5",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "92b68ddc1969f7e18f5bc5fc402af2f24e450186",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "26fc14bb1451887f5a05edb43d9c7364c2deb75c9f8ac32a48e9bc7a4b3fd5df"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "c548054cdfe6c2bda1c0e4ab108716af192b5150",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "15698647912",
+        "advertised_bytes": 882,
+        "advertised_sha256": "c68856c398932bac6a0f1664c276864cf8d1337dc138ed7f79315a0c30eb586b",
+        "stated_expiry_utc": "2027-01-02T08:21:22Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "life",
+      "run_number": 43,
+      "run_id": "47364514064",
+      "job_id": "145150579272",
+      "status": "success",
+      "observed_at": "2026-12-04T15:25:22.365684+00:00",
+      "input_commit": "ecb74eb756faf4727cfcc4bb1271654f82277b4d",
+      "output_commit": "92c04a950a65fab085261804489dc58913e159b0",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "af066afe7794bcc378690ac6a700f3c851b6c9a6",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "889b8a8d84fad37e3dfbef5da1dffbb1da78cc5918b4ce0dc7ea18ff21fc7f41"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "58697af09ddac42477319b7451bbc70f7e4c4003",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "15856835833",
+        "advertised_bytes": 882,
+        "advertised_sha256": "f1d5ec98880e552f7a39954cb4a7e85bb6e21097ce03ef1435e0526ff34545ee",
+        "stated_expiry_utc": "2027-01-03T15:25:29Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "life",
+      "run_number": 44,
+      "run_id": "47539147952",
+      "job_id": "145733240648",
+      "status": "success",
+      "observed_at": "2026-12-05T15:57:42.222804+00:00",
+      "input_commit": "284278c4031ff96e6755450ec509d46d7f5b5e68",
+      "output_commit": "d1fdc9ca980f4de1a8cacba25c385693293738f7",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "a81435a426771de5db95c8a4a42d63ce7c3bd462",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "a9856fe6b2506269fb39a5fba79cdc3d3641b0e62ea1ba65eead23088e58c7cd"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "a8f982fb337c2ecff24929f92528dd4dfc921d43",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "15940756375",
+        "advertised_bytes": 882,
+        "advertised_sha256": "8b008e1d04c95280cb420a21f3e26a49799c535b36665878041e7b9d54c7ddf6",
+        "stated_expiry_utc": "2027-01-04T15:57:48Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "life",
+      "run_number": 45,
+      "run_id": "47670168309",
+      "job_id": "146147207038",
+      "status": "success",
+      "observed_at": "2026-12-06T15:59:17.770096+00:00",
+      "input_commit": "f712531a8f6fb9d7e27c48cfbe0a794a9f655bb3",
+      "output_commit": "a3e015ea03744b6e84d0c9a1652995458129e38b",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "5752aef8842e73a271c583b1d9629f5d914c8687",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "bb9caa63a9be733660622f3992f41d9e78fd7682f805f5d8c1170a3a81626925"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "38297e39cbfa3b3f6fba57d375ea652b97af7938",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "15996751134",
+        "advertised_bytes": 882,
+        "advertised_sha256": "67533802f49f04cf6b320d765124dea8d16c00114a575be0644e6b29887759aa",
+        "stated_expiry_utc": "2027-01-05T15:59:24Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 159,
+      "run_id": "47854457593",
+      "job_id": "146751549294",
+      "status": "success",
+      "observed_at": "2026-12-07T15:32:23.606641+00:00",
+      "input_commit": "1799eccd5c3e9e20845ac33fbd9a6c2d228a2b1b",
+      "output_commit": "a6c2305d2466c1ac3b1e619df936a88a79f36794",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "5c3188ab416edc9f56c32b02c04739d2dab15780",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "cc67e300341e7781d43b19e9a7c74be3d591ee5d",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55294"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16074559605",
+        "advertised_bytes": 633817,
+        "advertised_sha256": "e97292b188714a047a11ed185a1c95a8bdbba71a35db91acea1565033acc383a",
+        "stated_expiry_utc": "2027-01-06T15:37:49Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3607/3607",
+      "reported_changes": "8/23/3576; 4123→4131"
+    },
+    {
+      "source": "life",
+      "run_number": 46,
+      "run_id": "47909414473",
+      "job_id": "146942497719",
+      "status": "success",
+      "observed_at": "2026-12-07T20:16:58.064974+00:00",
+      "input_commit": "63f61a633ba47b3eb735d5fbbd3f38101070e7db",
+      "output_commit": "4893d496c3aeb4a173dc81b1cdb184b1c3ce06fd",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "3345847cc6dc99e7ec2cafc81a4d206f2d184950",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "0bab99094477df402c43d798e93c88a5f3f6d048041d7842b40565d3b91dcb85"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "e5bb6bb2a8e73776a2600dbbd8a454076ce545a7",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16099642727",
+        "advertised_bytes": 882,
+        "advertised_sha256": "a2248ed6352273afa82ac481799d08b92ed77c272b65b8cb57adb18ddc1068a4",
+        "stated_expiry_utc": "2027-01-06T20:17:03Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 160,
+      "run_id": "48094763773",
+      "job_id": "147577752081",
+      "status": "success",
+      "observed_at": "2026-12-08T15:33:22.393143+00:00",
+      "input_commit": "93b492b2c2add2d5978d8dc2f2e882f062247fc2",
+      "output_commit": "a0ef7adf4b9f689def6b95bedf109d44e2bdb11f",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "ec69cd1ed16c28add8c0b6dd2357c84500d1a9a0",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "04ff02c7dded1b5891ddeff89e1ede1582143937",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55026"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16182194917",
+        "advertised_bytes": 598881,
+        "advertised_sha256": "d846e9b758a5f0daacc989c25f0ba5e74aedd0ba8dde0e755a7153c965730e18",
+        "stated_expiry_utc": "2027-01-07T15:39:33Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3339/3339",
+      "reported_changes": "22/50/3267; 4123→4145"
+    },
+    {
+      "source": "life",
+      "run_number": 47,
+      "run_id": "48138308859",
+      "job_id": "147732691765",
+      "status": "success",
+      "observed_at": "2026-12-08T19:08:08.070428+00:00",
+      "input_commit": "f375cbad3d025f511ba683eb4cbc4d2246a9add2",
+      "output_commit": "e77eb8d3a435776fb3c85ba18a3febb2a156fd2e",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "66a7b3a9096e4d945cacbc40394e275f3a045a0a",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "1dc9fb8be92d8a7643b471671f7a276864dc282a98b686ae8c0f37cd955a5646"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "7fe3e8a459a6be3c77537c9c0a7312f76256933d",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16200844828",
+        "advertised_bytes": 882,
+        "advertised_sha256": "c680d0842a7f4f5decf95dbee40122595332b1eef597dbe1f0c61e66d4a6f011",
+        "stated_expiry_utc": "2027-01-07T19:08:13Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 161,
+      "run_id": "48367851916",
+      "job_id": "148531595033",
+      "status": "success",
+      "observed_at": "2026-12-09T17:58:10.007182+00:00",
+      "input_commit": "3a53d04cf0746d22afc3e90fe5f53b56822f4d8b",
+      "output_commit": "794cfa670df1f5832aaaa7621ea423a8febc2bef",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "0b13dfcbd6af8a1a3755f3b8a68b0d9e83539ea0",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "12f8d29d83f2efa5b408b91bed72ba3f1f7b7722",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 54880"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16316780921",
+        "advertised_bytes": 574443,
+        "advertised_sha256": "141704061cd804dc955143524e044fb46562b64a780d8130a89a1987f08031e3",
+        "stated_expiry_utc": "2027-01-08T18:04:20Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3193/3193",
+      "reported_changes": "35/67/3091; 4123→4158"
+    },
+    {
+      "source": "life",
+      "run_number": 48,
+      "run_id": "48412988313",
+      "job_id": "148693329994",
+      "status": "success",
+      "observed_at": "2026-12-09T21:47:37.872549+00:00",
+      "input_commit": "f3f2da71554d8f92e4279cbd962a09da22a4c10b",
+      "output_commit": "4c84b10eefde9df8c5b88e0dcf33672f1c989134",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "2ba8cb7b17987d239c58f4482bf4e84f9aa1b9b7",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "3a801ef0c7f7a92d55e92bd0b95a1c29f03a539f5ab4970526f23f1facf205fd"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "e61a5781b9635a4382bdf331dc05e244d2666893",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16338886560",
+        "advertised_bytes": 882,
+        "advertised_sha256": "dd5a39e6c0d2f29fa565f029f1838635c19d4c09dbc4af8ab42f50f5faa50766",
+        "stated_expiry_utc": "2027-01-08T21:47:43Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 162,
+      "run_id": "48631669752",
+      "job_id": "149456959673",
+      "status": "success",
+      "observed_at": "2026-12-10T19:45:39.307444+00:00",
+      "input_commit": "0e39b7319ac99597b560c2114ae75c006a4edc6e",
+      "output_commit": "daa44c7e48121f4aa3b08a5f1afaf15db07a9340",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "4c1d2964876133ebcbbc29a7c3f30908a79f565c",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "2fb7677538f798cf29e44ece7a72ec961f73cfd5",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55108"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16450786088",
+        "advertised_bytes": 608240,
+        "advertised_sha256": "8a6d9da3e1086d1fb91d81aa25df1572526a0ec8664ab8c96125e589d95a7027",
+        "stated_expiry_utc": "2027-01-09T19:51:14Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3421/3421",
+      "reported_changes": "57/92/3272; 4123→4180"
+    },
+    {
+      "source": "life",
+      "run_number": 49,
+      "run_id": "48673903458",
+      "job_id": "149606790903",
+      "status": "success",
+      "observed_at": "2026-12-10T23:36:31.410991+00:00",
+      "input_commit": "811d2fbb4f7094d7e8aa15d7a146a79c2111f075",
+      "output_commit": "07ed15a2e949b2954dfd5b7b451747d56d8b55e1",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "b5b009b8a19f113ac8c5edacfe2094c08aa0410d",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "8426de005838ae84424ea9715e7c45c1cb128ec2c6af14eeebfd44d8c230caed"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "b38b626e3b81ad7a0d8ee85ccbcb2badb95efc8d",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16468291949",
+        "advertised_bytes": 882,
+        "advertised_sha256": "b3778aa39bcbee127332b6b65aba144d14c7bb626e33cfb472f63ed668fbffd8",
+        "stated_expiry_utc": "2027-01-09T23:36:37Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 163,
+      "run_id": "48874188457",
+      "job_id": "150298393720",
+      "status": "success",
+      "observed_at": "2026-12-11T20:58:27.908731+00:00",
+      "input_commit": "dd1adf2e05637fdc038e6132f3290f247e7e69f8",
+      "output_commit": "c830091ce27d1266aef3aeb0e854d615f0076125",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "33d165385b1d3eaec6a0ccf07da932ef8404d513",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "8b26f14936e861f363215cc04150e6967652662a",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55272"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16567599672",
+        "advertised_bytes": 628794,
+        "advertised_sha256": "84a5b3f53ad3b1b7bc8a52f16d78a2a79b197db1e15657bda3f2a919d45c3f83",
+        "stated_expiry_utc": "2027-01-10T21:04:02Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3585/3585",
+      "reported_changes": "68/118/3399; 4123→4191"
+    },
+    {
+      "source": "life",
+      "run_number": 50,
+      "run_id": "48902003907",
+      "job_id": "150395149373",
+      "status": "success",
+      "observed_at": "2026-12-11T23:57:45.795316+00:00",
+      "input_commit": "69bcc03c235bc2790a4c31ac11f6e36d139c5177",
+      "output_commit": "e2c5819336893d4e5eed1caa5097a77234bfc6da",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "e7b78cf14da4c7370ba215541b47cce72d21b66b",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "b31e5100459626243f716b98b1b256eeabe29176a93cc457fc2113a0d07ddc46"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "05668293e9def3aac419c125447715762632cb32",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16584222142",
+        "advertised_bytes": 882,
+        "advertised_sha256": "9e3a59a6e8524edce23382b6fd32b86aa1188d0fa059c28214502fe12fbbf506",
+        "stated_expiry_utc": "2027-01-10T23:57:52Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 164,
+      "run_id": "49017737747",
+      "job_id": "150771751700",
+      "status": "success",
+      "observed_at": "2026-12-12T19:43:40.847148+00:00",
+      "input_commit": "650dfbab2e5d4367c642d6e12f9259fce99b7c31",
+      "output_commit": "6a922c4fa2091811d458f018040fc2ec90330325",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "911ff0a422003c5026bf36f18f551627c8d34c23",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "12e57ed517704d090d96f25fd89ac493b10505b0",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55246"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16634849585",
+        "advertised_bytes": 624147,
+        "advertised_sha256": "f1a52b541d53946a652d8d1ce52085153b69a105ac17127e2a0ed4155267ea67",
+        "stated_expiry_utc": "2027-01-11T19:50:14Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3559/3559",
+      "reported_changes": "68/118/3373; 4123→4191"
+    },
+    {
+      "source": "life",
+      "run_number": 51,
+      "run_id": "49036244599",
+      "job_id": "150831661186",
+      "status": "success",
+      "observed_at": "2026-12-12T22:46:57.208883+00:00",
+      "input_commit": "8cc1d1ca07dc266a4ca8399a9bb4c446411acc77",
+      "output_commit": "7fd60b17a0b66a23311a5e3f7a0adac57c79c77e",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "50477407728bcfad619a2ab20460f7f7551b66b7",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "d0886f8e1155b414a336863cd8ce4bda80f153471d916bed67291f3a6a37126d"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "cc983e3f9380ef4ba63ea0eea67f20447738b445",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16643291693",
+        "advertised_bytes": 882,
+        "advertised_sha256": "61cabf44cbca5e42f7d9a178908c825b5326d5619fe546bea1e131f9b5e7fcd8",
+        "stated_expiry_utc": "2027-01-11T22:47:02Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 165,
+      "run_id": "49151273200",
+      "job_id": "151198480177",
+      "status": "success",
+      "observed_at": "2026-12-13T19:10:40.697688+00:00",
+      "input_commit": "e71d1f3dbb662693dbd17f86eca1299950091043",
+      "output_commit": "c8738bcc021bf04181fe6f29ee4e0b25a06e973d",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "4978252cb9e0622105a4bb3db618c5656318f194",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "d833e4f541c1f260e9bd1dc31df342feced6e746",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55246"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16692431387",
+        "advertised_bytes": 624088,
+        "advertised_sha256": "d2728ffc07cc012b26f92a08c1280be686bf28c480f30533b5836caa7cacc7a9",
+        "stated_expiry_utc": "2027-01-12T19:16:43Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3559/3559",
+      "reported_changes": "68/118/3373; 4123→4191"
+    },
+    {
+      "source": "life",
+      "run_number": 52,
+      "run_id": "49171789832",
+      "job_id": "151264047458",
+      "status": "success",
+      "observed_at": "2026-12-13T22:21:11.860343+00:00",
+      "input_commit": "52c666dadf08a5ee68e02001488bed097b444bdb",
+      "output_commit": "6a43f4adcb7a130ac15aad1e27733385f6b08eab",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "9ae8d765a70f6600388d11060f13f1cb993fcf90",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "397415a189021fefd80126d648ddf0189d68d20add0df687e92ab607b20efcb5"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "83e4643573a113c9c1e9ee48a80fd564db03d99c",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16700162770",
+        "advertised_bytes": 882,
+        "advertised_sha256": "09f3de276d75d05c942834765f0988c450420c65bd8b1f79e700fa8f44cb4955",
+        "stated_expiry_utc": "2027-01-12T22:21:17Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 166,
+      "run_id": "49390941882",
+      "job_id": "152014665714",
+      "status": "success",
+      "observed_at": "2026-12-14T20:58:19.843182+00:00",
+      "input_commit": "253b7ca7c10cf30e4a194b136f0afcfe01b6934f",
+      "output_commit": "1a6be3bd97a8ff7d65271cbbfcb9ce75f7ab4fd0",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "5d9207900f69a4b80b3494bc3f0cebb3ac7dadb8",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "df9ca40ca8b112f1724ab0ab42838069939ec45d",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55262"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16808817696",
+        "advertised_bytes": 626864,
+        "advertised_sha256": "7afae657c1090718ba23ca1a26d323e0bd74121e44c2cd14c0b8acd6f875622d",
+        "stated_expiry_utc": "2027-01-13T21:03:53Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3575/3575",
+      "reported_changes": "84/140/3351; 4123→4207"
+    },
+    {
+      "source": "life",
+      "run_number": 53,
+      "run_id": "49450202663",
+      "job_id": "152221479277",
+      "status": "success",
+      "observed_at": "2026-12-15T02:51:59.732970+00:00",
+      "input_commit": "e4ff0481eeac09a803a2a140e3f10d9bff371dae",
+      "output_commit": "592058196c0dc94c32effb603b6f1d5b94a41dd3",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "d76b0515d6b61d52e2c385790f7191e8ed77fcb7",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "35d4699cb4a8297a50b91af5dc5ec31e2e015f283882200bbf3d04f01cdd5529"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "449e7e47626ede4b6e9c5d303ffb9c877847e337",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16836213948",
+        "advertised_bytes": 882,
+        "advertised_sha256": "435e9e2bca4dccb741deaa47f641f13f19085916d2a8d9f492d2703e99732aad",
+        "stated_expiry_utc": "2027-01-14T02:52:05Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 167,
+      "run_id": "49683211652",
+      "job_id": "153037698077",
+      "status": "failure",
+      "observed_at": null,
+      "input_commit": "542ec5fec61ffc96f9d269b31e1b693eb2258017",
+      "output_commit": null,
+      "report": null,
+      "history": null,
+      "full_state_candidate": null,
+      "artifact": {
+        "id": "16946703415",
+        "advertised_bytes": 2630,
+        "advertised_sha256": "340a15ef5158512497614f71afb18d524b3a07fec2b9c5341055ee5df5ac7cdc",
+        "stated_expiry_utc": "2027-01-15T00:27:09Z",
+        "status": "diagnostic_only_not_retrieved"
+      },
+      "reported_count": null,
+      "reported_changes": null
+    },
+    {
+      "source": "life",
+      "run_number": 54,
+      "run_id": "49703546916",
+      "job_id": "153106494031",
+      "status": "success",
+      "observed_at": "2026-12-16T02:41:13.296963+00:00",
+      "input_commit": "542ec5fec61ffc96f9d269b31e1b693eb2258017",
+      "output_commit": "61694e409ce90707e7e40e046dcf452cbc2ae48f",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "9387299423025da46a5e853118c3439d6d94c6f8",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "544d897d15157b69e1fb7a5735bdac2c1180855bbc118f933f9df005426c499b"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "bd4d53c97579e0d69f241605738abf28624c8915",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "16956332904",
+        "advertised_bytes": 882,
+        "advertised_sha256": "1c5332e3e803ed39a96e270a6d3ad9f56ccdf44f4c5b39651e77700a92da19c4",
+        "stated_expiry_utc": "2027-01-15T02:41:19Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 168,
+      "run_id": "49832426049",
+      "job_id": "153543709309",
+      "status": "success",
+      "observed_at": "2026-12-16T15:26:34.105131+00:00",
+      "input_commit": "542ec5fec61ffc96f9d269b31e1b693eb2258017",
+      "output_commit": "d59fb3d67c6c2683572378b530529291616667ad",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "7d5c06576424728ebd8cb0d5c5a6874d12a8f6f1",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "49854323f1df596474ce8bfed6aa949895a95269",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55251"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17016886745",
+        "advertised_bytes": 624966,
+        "advertised_sha256": "6f4829d32b96c36da21443479b57323bccbd40f83c367aed2a72c3f82fe69b55",
+        "stated_expiry_utc": "2027-01-15T15:32:56Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3564/3564",
+      "reported_changes": "113/182/3269; 4123→4236"
+    },
+    {
+      "source": "life",
+      "run_number": 55,
+      "run_id": "49861475833",
+      "job_id": "153647157189",
+      "status": "success",
+      "observed_at": "2026-12-16T17:38:11.781296+00:00",
+      "input_commit": "f4d896f0ac8e3a555f8bfe70a8988eff539addc6",
+      "output_commit": "cd341f56af570d97c1395d7b5e01b28fb5e9cb27",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "1c57df360b3e15e367e5f08248f2b032e485228d",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "64f89b04e8ea3b24d95c8dd96ce1ab092ca8010ea7a4f988a86e3c8d6b7b4c4d"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "0c3dcdf310f699f46d51445db8558274364ef11f",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17029272910",
+        "advertised_bytes": 882,
+        "advertised_sha256": "b7a4d183936f32e24975db801b88be179b052c46eae7eb10fc670835b16a162c",
+        "stated_expiry_utc": "2027-01-15T17:38:17Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 169,
+      "run_id": "50037068321",
+      "job_id": "154249354023",
+      "status": "success",
+      "observed_at": "2026-12-17T11:00:08.117570+00:00",
+      "input_commit": "911f3cdd18d7839fd9cc3fa4bdceeeb9a55473b9",
+      "output_commit": "13e48ad753b113ef169e36b9dd1247026da477e5",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "cecf752eea077de781b74dee35cd7fa1c1f93d59",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "d03a7f85c405f363b87a6b7bb480e37fa79a74c3",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55229"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17107487842",
+        "advertised_bytes": 622502,
+        "advertised_sha256": "89af840056d5f6b2349ce3e665767249ce33a582bb5998a157595d1f031300a0",
+        "stated_expiry_utc": "2027-01-16T11:05:30Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3542/3542",
+      "reported_changes": "119/191/3232; 4123→4242"
+    },
+    {
+      "source": "life",
+      "run_number": 56,
+      "run_id": "50068103604",
+      "job_id": "154356092044",
+      "status": "success",
+      "observed_at": "2026-12-17T13:50:39.222697+00:00",
+      "input_commit": "911f3cdd18d7839fd9cc3fa4bdceeeb9a55473b9",
+      "output_commit": "9feeff4c514ab5251d0c4015d812158b9ae85dd5",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "f562e4e82013d6f91edadc756ac8e4a144aa5254",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "4a9e54a8bffab2473c90be0dc4262ba363ed0525d7fd0bfdd1c348a42680c6cd"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "f2ec35e521326de493a766ef4da9bf662d0ebf1f",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17122393460",
+        "advertised_bytes": 882,
+        "advertised_sha256": "83440a0b707488e0213aeb148dd337c244a6d981355f463568f90d0578bcc41f",
+        "stated_expiry_utc": "2027-01-16T13:50:44Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 170,
+      "run_id": "50277451297",
+      "job_id": "155074864451",
+      "status": "success",
+      "observed_at": "2026-12-18T10:37:26.470612+00:00",
+      "input_commit": "e0c5653745ebb57382d563db3caced0bca350847",
+      "output_commit": "a3de0f774255f0d4c87c8ed9ea239c887165ddc0",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "9013e0c08190a35c8b3022dd27da88ddf22a494c",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "47e69d9633358d1b0243f57121bded5e32df73ba",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55230"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17216569966",
+        "advertised_bytes": 622976,
+        "advertised_sha256": "b4ce980a5880e90dd692acb910eab70fabc9a54d23fddac421c9ae065329476d",
+        "stated_expiry_utc": "2027-01-17T10:43:19Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3543/3543",
+      "reported_changes": "146/215/3182; 4123→4269"
+    },
+    {
+      "source": "life",
+      "run_number": 57,
+      "run_id": "50304782327",
+      "job_id": "155167615894",
+      "status": "success",
+      "observed_at": "2026-12-18T13:27:18.860334+00:00",
+      "input_commit": "e0c5653745ebb57382d563db3caced0bca350847",
+      "output_commit": "af53aadfa6e39b79499589cd29dc6a3edf928e41",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "29ea03689aa5ce59f52309376d810bee8794ca33",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "041e66a89baafffa1df8155c784f46b5d2834de11ca50c9d688b29355550d64a"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "9c7a19ae768eeaf4a7db056cdd84a12262f4d88d",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17229683392",
+        "advertised_bytes": 882,
+        "advertised_sha256": "a60e904d3766d7d3eae1e88e6b94b62c36c7b15115ba611e4f38c0a86e130ca7",
+        "stated_expiry_utc": "2027-01-17T13:27:24Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 171,
+      "run_id": "50474163707",
+      "job_id": "155741713012",
+      "status": "success",
+      "observed_at": "2026-12-19T10:06:06.866280+00:00",
+      "input_commit": "1af16b6bc219cfb229942215d8dfa8b5ce464374",
+      "output_commit": "c22ecae32f2a78ed111f5ca044024c9cec145d15",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "ea57d67fe2e389d60ab4d2908845abe2e8cf9943",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "f4461b2c4ffe4d0800b03ea153f48a586e800bb8",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55247"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17303873612",
+        "advertised_bytes": 625233,
+        "advertised_sha256": "0c4ae2d6fe184b1ca1acbd886aa8d1e910c6cfe66e8d7b47868e6b2d5b103188",
+        "stated_expiry_utc": "2027-01-18T10:11:42Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3560/3560",
+      "reported_changes": "163/234/3163; 4123→4286"
+    },
+    {
+      "source": "life",
+      "run_number": 58,
+      "run_id": "50489335822",
+      "job_id": "155788302577",
+      "status": "success",
+      "observed_at": "2026-12-19T12:49:37.508314+00:00",
+      "input_commit": "ae591e9a6029385f85ce0d239ff0a2a2d6e92623",
+      "output_commit": "b77b74f05f84830b8d89fe0e4911df597b20c52e",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "3d8ec0f480c9f41a09c91b3c08568b7a5c5eaf36",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "8d8e9c9629dbf226a8831d28cf77de961834d354a1d6197905f29ab1852e7b83"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "a482421137933297d05b60457f800e68d4de3032",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17309927653",
+        "advertised_bytes": 882,
+        "advertised_sha256": "d5dd120dabe3cd5589f35927c418510fc9b0dfa3305daeab0baf28620b7f405f",
+        "stated_expiry_utc": "2027-01-18T12:49:43Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 172,
+      "run_id": "50611701457",
+      "job_id": "156169291884",
+      "status": "success",
+      "observed_at": "2026-12-20T10:11:39.345195+00:00",
+      "input_commit": "16832e68ca74c40e9a88e56b7b7364e625458135",
+      "output_commit": "63e6609cb5eed632fb64a763dc95ab192db312cf",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "00af3a74c2c6f4b9efc6e46e726e68ea585bd8a1",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "1e4db704508e45f89d42fd5ce2decc3f374507bc",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55247"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17360164105",
+        "advertised_bytes": 625639,
+        "advertised_sha256": "5a3a4fe873279c33877c54431b63828a93b07c2c7b4ee1b9e77a235cb683ab20",
+        "stated_expiry_utc": "2027-01-19T10:17:30Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3560/3560",
+      "reported_changes": "163/234/3163; 4123→4286"
+    },
+    {
+      "source": "life",
+      "run_number": 59,
+      "run_id": "50627774584",
+      "job_id": "156219479608",
+      "status": "success",
+      "observed_at": "2026-12-20T12:55:05.948382+00:00",
+      "input_commit": "cd4e7026a77a65ae43febb691d79a5a8e0b2edcc",
+      "output_commit": "aa332db8e38b8c2507a6b0fcaa27b4dcb90500f8",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "681f2e42fbea8194e3a809373fe0ddf34e22cb6a",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "db2db34deb9604ea88a294b8ac0382fecdb4f621f40efb3504e5f90ab0618e0b"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "c5c87ff49ab2db6877bdaad4c5ef28b39eaddab2",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17366383343",
+        "advertised_bytes": 882,
+        "advertised_sha256": "60447a8c6fd4556d62e57f37b37ff396bfbdc1b0954ae2793d8b4c91ba9de39c",
+        "stated_expiry_utc": "2027-01-19T12:55:13Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 173,
+      "run_id": "50794628458",
+      "job_id": "156753238830",
+      "status": "success",
+      "observed_at": "2026-12-21T11:53:48.354480+00:00",
+      "input_commit": "a3857319d2c9c810a42c06d3de86254567529279",
+      "output_commit": "d00295348903b21311c314bd878b73ae05cf9308",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "e0ce827575a6c6473b3931883e444422eef16eeb",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "95da16d9d47882a0fc6818617c03b33b5821e3c6",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55259"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17435496737",
+        "advertised_bytes": 627726,
+        "advertised_sha256": "4fd51079837e3160f9a675c309e2e258c4a0c522172958b2621f2fde3cfbc230",
+        "stated_expiry_utc": "2027-01-20T11:59:49Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3572/3572",
+      "reported_changes": "175/244/3153; 4123→4298"
+    },
+    {
+      "source": "life",
+      "run_number": 60,
+      "run_id": "50844255998",
+      "job_id": "156924198058",
+      "status": "success",
+      "observed_at": "2026-12-21T16:19:14.690790+00:00",
+      "input_commit": "64c43dfeaecb05ac0151654317c72574d493db37",
+      "output_commit": "c9155fbd4fbd9a516e59f96ceb12a650bfe4d2b4",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "1909b8e6ed837d928bfab7a9d341e0a67ab5ff2b",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "4f4da4b789577284ce70540a9979e78cfd8d1d24aaa28280a347ecc5978aa8c1"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "0d8b28432ffad3610dcb7660abe014aad10a3ec2",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17457305575",
+        "advertised_bytes": 882,
+        "advertised_sha256": "185a32065876f252b5d792e8aa3fd497c91a6749b6b5d828bcfa1af8a5abbd59",
+        "stated_expiry_utc": "2027-01-20T16:19:20Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 174,
+      "run_id": "51048174066",
+      "job_id": "157613229602",
+      "status": "success",
+      "observed_at": "2026-12-22T11:41:28.871451+00:00",
+      "input_commit": "f551f8779610e485e14e419fe3b9c091586cf417",
+      "output_commit": "fa7f6d372e229484829bb73be860b48fdf197994",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "83e88ade636a3446895b7dba24536cd35b96d5fa",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "c14ac9f40f58be4da27f44e33ddf2b9ccd8db6b9",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55255"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17542287848",
+        "advertised_bytes": 627151,
+        "advertised_sha256": "3bf3a75e56a3b8566f5db9e0b20576c7be989dca6bbd727f039345210fa943ea",
+        "stated_expiry_utc": "2027-01-21T11:47:17Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3568/3568",
+      "reported_changes": "194/270/3104; 4123→4317"
+    },
+    {
+      "source": "life",
+      "run_number": 61,
+      "run_id": "51084915333",
+      "job_id": "157739457059",
+      "status": "success",
+      "observed_at": "2026-12-22T14:40:37.025640+00:00",
+      "input_commit": "f551f8779610e485e14e419fe3b9c091586cf417",
+      "output_commit": "a50b4d5e7adb04f4ed61892f4222adb5aabb9ce4",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "d3bd90e98ff9d6e5365a74930c1d816a8a06d873",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "b5f4372909fdd98688598eecdd6ea3d29bfa3c105e75938ca6f5655d4e623942"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "d322d0d1d16d9b16de3f973af9fad53cac339eb1",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17556484112",
+        "advertised_bytes": 882,
+        "advertised_sha256": "262c3cc838955c663f0c0443951183f874e6c55d1558b00b63999f344dee57c5",
+        "stated_expiry_utc": "2027-01-21T14:40:43Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 175,
+      "run_id": "51321523441",
+      "job_id": "158545679180",
+      "status": "success",
+      "observed_at": "2026-12-23T11:32:21.496169+00:00",
+      "input_commit": "f5ad9f4bbdb80c735841ec227f24dbd156fd912e",
+      "output_commit": "5b5c0bca4575b9a9daf293845db9921961da8b45",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "3782c6304aea145151749da4019d1b2bdfc3288d",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "d165480d1b49bd702f3dad3716cf9531eae48966",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55247"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17658840690",
+        "advertised_bytes": 625747,
+        "advertised_sha256": "8004e8b2f1011ee496a7881f4d2216f3d0e0070ba0a0ac1da7e361217b5ef5ef",
+        "stated_expiry_utc": "2027-01-22T11:37:50Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3560/3560",
+      "reported_changes": "209/282/3069; 4123→4332"
+    },
+    {
+      "source": "life",
+      "run_number": 62,
+      "run_id": "51355576806",
+      "job_id": "158662106911",
+      "status": "success",
+      "observed_at": "2026-12-23T14:26:58.884902+00:00",
+      "input_commit": "4ca2d1df822eda3e82bbb36abc5bfeb589bd2608",
+      "output_commit": "f564a481634d0b53efc235b3cacf28c3e9d85759",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "c5b405670a6e77042a0639d93a13924195f02c49",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "e21457e8b8265206303b64bd260d4400bd8ca0f1fd5dd005c33336b28e13e8db"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "c3a1af3fcbad1462bcb54c13a7cb319de09557d0",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17671722661",
+        "advertised_bytes": 882,
+        "advertised_sha256": "101afa8f9d3d4e23be21fd381eab03a3199f254408e82eeafa5f8b3468f7b42e",
+        "stated_expiry_utc": "2027-01-22T14:27:05Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 176,
+      "run_id": "51576090115",
+      "job_id": "159406332594",
+      "status": "success",
+      "observed_at": "2026-12-24T11:33:23.753623+00:00",
+      "input_commit": "5f14ad362ed4328be75ecca5130081ee61d28ada",
+      "output_commit": "e074f1e7af71f3c6c0760e49a06f8662a6414c78",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "08e01800a9d475965b1519cf9edca8bd9314ea1f",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "e03e8e94185e152459bfee1f93fc10283669cad6",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55239"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17762884289",
+        "advertised_bytes": 624168,
+        "advertised_sha256": "d3604368f33486251a9aa7283a13427a4b860bde28b49eab9e35ed79e4947aef",
+        "stated_expiry_utc": "2027-01-23T11:39:32Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3552/3552",
+      "reported_changes": "216/283/3053; 4123→4339"
+    },
+    {
+      "source": "life",
+      "run_number": 63,
+      "run_id": "51604406710",
+      "job_id": "159500827554",
+      "status": "success",
+      "observed_at": "2026-12-24T14:27:10.779825+00:00",
+      "input_commit": "dc030a0d14e8540458a7d6f1b68d7f851041710b",
+      "output_commit": "05a1933a062918f6d651683cde0fbfb9c65d86ca",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "ad6461f8d4373c185759651eca82cb8e4e3e2fcd",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "8444f51d7f2baa5f27db6dc249bcd0aa48d4afa30b523bd8f4c5f09b1c419fdd"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "e36169ba1991394b38fcdf75caccedc834a136f2",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17776046125",
+        "advertised_bytes": 882,
+        "advertised_sha256": "314886c7519b9f16c6919eef19c67e6859bcc747d57608d6a1723a306d7fb94f",
+        "stated_expiry_utc": "2027-01-23T14:27:15Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 177,
+      "run_id": "51778591971",
+      "job_id": "160072457887",
+      "status": "success",
+      "observed_at": "2026-12-25T11:34:58.820017+00:00",
+      "input_commit": "fef3c084c4c4891a23429ff2175187254f2038aa",
+      "output_commit": "9868747b2320ee1d73ed00518d14d4782821b1d5",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "089563f0d21fe09872423031c17ad37efbdcafa9",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "1f6581084c4e129c23b3546eeeb4008c60fd1512",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55216"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17845812633",
+        "advertised_bytes": 620127,
+        "advertised_sha256": "93dabdb92f628445b424e560f58a9bf14228690fb0620c9bddbec88b904bffe3",
+        "stated_expiry_utc": "2027-01-24T11:39:54Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3529/3529",
+      "reported_changes": "216/284/3029; 4123→4339"
+    },
+    {
+      "source": "life",
+      "run_number": 64,
+      "run_id": "51798730997",
+      "job_id": "160136712479",
+      "status": "success",
+      "observed_at": "2026-12-25T14:21:28.866422+00:00",
+      "input_commit": "a004470f1ff1a67fee7a82a07e5664a39c1c6048",
+      "output_commit": "e026bc4f856ac4f0ad52d0774c0ea0b642250a14",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "41b408d19f0ddb2a575a612d8fa065c6c8e19257",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "efa8185d0fe0d9ac25c60925a56a28a9fd50888341edb77abeaec2dcbcd54a42"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "89058f1dd1d32b790f9ec7971222e62d2d7636a2",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17853484311",
+        "advertised_bytes": 882,
+        "advertised_sha256": "19ea8dd3d0e1b2340e663980c09f7956365c283450f3afbea772355016091457",
+        "stated_expiry_utc": "2027-01-24T14:21:35Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 178,
+      "run_id": "51938073402",
+      "job_id": "160582138577",
+      "status": "success",
+      "observed_at": "2026-12-26T11:01:31.267906+00:00",
+      "input_commit": "7ce27a2187a8e15ba049abb12114b6e0527c372d",
+      "output_commit": "1d527298ac38f5076ae35d87d128e50798af09d4",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "1052112dee3442a18fbfe759fccc9f49aca473eb",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "09ef3f62f0e882f3e995d97b24a8902e4aae7659",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55195"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17908392708",
+        "advertised_bytes": 616738,
+        "advertised_sha256": "70186259866d7a6e422b0ca334dfbe10c2f6677e26ffbbc8cdd8ca6052108ce8",
+        "stated_expiry_utc": "2027-01-25T11:07:27Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3508/3508",
+      "reported_changes": "216/284/3008; 4123→4339"
+    },
+    {
+      "source": "life",
+      "run_number": 65,
+      "run_id": "51956467759",
+      "job_id": "160639815943",
+      "status": "success",
+      "observed_at": "2026-12-26T13:47:33.383826+00:00",
+      "input_commit": "908171ffe7a7acc39475ffe948785e13365921b4",
+      "output_commit": "e588d9452a896d367564c03379034fc687e3b5b2",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "ba2285b150ad92b543884c7358ecd0aa3e54ab04",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "84b0f6f7d1da4b09975ac5cfbc1f7cead89346d821d875853914f5e01046f783"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "f197ed26c2fb44830d40665255321ead430faa17",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17915716066",
+        "advertised_bytes": 882,
+        "advertised_sha256": "2ac98e14d66c179735b5d0d6d21d1120034982f861e1eba822033952635aa235",
+        "stated_expiry_utc": "2027-01-25T13:47:39Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    },
+    {
+      "source": "diary",
+      "run_number": 179,
+      "run_id": "52099742289",
+      "job_id": "161097630074",
+      "status": "success",
+      "observed_at": "2026-12-27T11:12:24.851610+00:00",
+      "input_commit": "1738c5373d42d63e98f37ec0bd19bc5f35d5ddb2",
+      "output_commit": "4f334ec197e6cb1006bea6f95a4df65013ffcc2b",
+      "report": {
+        "path": "data/lansstyrelsen-diary/last-run-summary.json",
+        "git_blob": "345e4069d4d3066269ebbadedc90d64b6a64d56f",
+        "custody": null
+      },
+      "history": {
+        "path": "data/lansstyrelsen-diary/events.jsonl",
+        "git_blob": "fb44e74cf763ebdb11b20d585bd5d502e553d4e9",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "2 tail / 55195"
+      },
+      "full_state_candidate": {
+        "path": "data/lansstyrelsen-diary/state.json",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17972746113",
+        "advertised_bytes": 616695,
+        "advertised_sha256": "57ba523ec66eecfc1d44207146361163af8fbfbe1374ce493122078ca60d1778",
+        "stated_expiry_utc": "2027-01-26T11:18:17Z",
+        "status": "not_retrieved_privacy_hold"
+      },
+      "reported_count": "3508/3508",
+      "reported_changes": "216/284/3008; 4123→4339"
+    },
+    {
+      "source": "life",
+      "run_number": 66,
+      "run_id": "52119538033",
+      "job_id": "161160938468",
+      "status": "success",
+      "observed_at": "2026-12-27T14:02:15.320421+00:00",
+      "input_commit": "0b512be83461aba3c1fd2a0718e27cba6c43972d",
+      "output_commit": "caef13d5ec03ab940c34db434b23e99d46b8cb11",
+      "report": {
+        "path": "data/lifetaiga-naturvardsatgarder/latest-report.json",
+        "git_blob": "d2a79c23cf8f51a28a92b5e860b0e7ded8849c5c",
+        "custody": {
+          "status": "prior_provider_metadata_match_not_raw_readback",
+          "bytes": 1486,
+          "sha256": "f371f834d6da11d22c13654835a77763693a30f19e779ce77b3a692360f5e4b6"
+        }
+      },
+      "history": {
+        "path": "data/lifetaiga-naturvardsatgarder/history/events.jsonl",
+        "git_blob": "86ed2495a4de38cfd28a1c1e40082e858d44413d",
+        "byte_size": null,
+        "raw_sha256": null,
+        "prior_evidence": "18 full / 18"
+      },
+      "full_state_candidate": {
+        "path": "data/lifetaiga-naturvardsatgarder/current.json.gz",
+        "git_blob": null,
+        "byte_size": null,
+        "raw_sha256": null,
+        "status": "unverified_metadata_discovery_required"
+      },
+      "artifact": {
+        "id": "17979738360",
+        "advertised_bytes": 882,
+        "advertised_sha256": "038a536d0f5b7b6f8850611e432cc9a31407e5ab41eeee73dbb78d478785583e",
+        "stated_expiry_utc": "2027-01-26T14:02:20Z",
+        "status": "not_retrieved_no_custody"
+      },
+      "reported_count": "339/339",
+      "reported_changes": "3/11/3; 17"
+    }
+  ],
+  "totals": {
+    "life": {
+      "runs": 27,
+      "success": 27,
+      "fail": 0,
+      "distinct_dates": 26,
+      "missing_success_dates": [
+        "2026-12-01",
+        "2026-12-14"
+      ],
+      "distinct_report_blobs": 27,
+      "distinct_history_blobs": 26,
+      "artifact_bytes": 23814,
+      "first_expiry": "2026-12-30T19:45:56Z",
+      "prior_custody_count": 27,
+      "prior_custody_bytes": 40430
+    },
+    "diary": {
+      "runs": 21,
+      "success": 20,
+      "fail": 1,
+      "distinct_dates": 20,
+      "missing_success_dates": [
+        "2026-12-15"
+      ],
+      "distinct_report_blobs": 20,
+      "distinct_history_blobs": 20,
+      "artifact_bytes": 12401572,
+      "first_expiry": "2027-01-06T15:37:49Z",
+      "prior_custody_count": 0,
+      "prior_custody_bytes": 0
+    }
+  }
+}
