@@ -60,3 +60,5 @@ python -m compileall -q scripts/diary_nature_title_holdout_rehearsal.py tests/te
 Preflight: #2539 merged, three latest main docs read; 23 old open PR path sets checked, older central overlaps REVIEW, #1072/#1073/#466 untouched. Additive central handover; source/data overview unchanged, no source changes or auto-merge.
 
 Publication preflight: new active #2540 overlaps AI_HANDOVER only (infra GD9.3b/GD9.4a). Hold PR opening pending merge and fresh main/PR-path check, preserving the complete current handover. 24 open PR file sets now inspected; no D2.3 code/fixture intersection.
+
+ Publication HOLD resolved after #2540 verified merge `d19f3f446254b0d159bb5e4556adbd35b345e914`; compare only GD9.3b/GD9.4a docs and central handover, three main docs reread, 23 older PR file sets rechecked unchanged. All new code/test/fixture blobs preserved exactly; fresh 139/139 local regression rerun PASS. Entire latest handover preserved, no auto-merge.
