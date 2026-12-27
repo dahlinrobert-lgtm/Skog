@@ -118,3 +118,10 @@ overlaps REVIEW (#1072 includes related source policy; not changed),
 D1.1-specific overlap. Central handover adds concise checkpoint without
 changing existing text; source/data overview unchanged because source
 status, data coverage and production configuration unchanged. No auto-merge.
+
+Publication reconciliation: #2529 merged while #2530 was opened; main advanced to
+`37c61eec9daecb5f81910242cb18889f4ea983d3` with only central handover and
+infrastructure plan changed. Fresh three-doc preflight and compare; new main
+handover contains the entire previous handover intact. Merge main into the
+PR branch preserving full new infrastructure checkpoint and all D1.1 files.
+No main ref update or history rewrite.
