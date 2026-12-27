@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "lst-p1c-preflight-historical-sample-v1",
+  "evidence_main": "96252b332a7df6c372242f388b30185482459105",
+  "scope": "documentary_synthetic_only",
+  "order": [
+    "life2taiga",
+    "diary"
+  ],
+  "products": {
+    "life2taiga": {
+      "manifest": {
+        "path": "docs/LANSSTYRELSEN_NATURE_SNAPSHOT_RECOVERY_C1A2_MANIFEST_2026-12-27.json",
+        "sha256": "2fb4f2cc8c8f1177ba9cacb343d471129801923841439e54c33027df3c365f7a",
+        "git_blob": "c15c1998626d4476f1f2d6ec0271202470c7b220"
+      },
+      "candidate": {
+        "run_id": "46498673318",
+        "run_observed_at": "2026-11-30T19:45:51.474346+00:00",
+        "commit": "21eee9bcdf66349c93efbe74cced819d019959ae",
+        "path": "current.json.gz",
+        "git_blob": "722061b63e5605a897a0d9507b4ef45e4b6f4ac8",
+        "advertised_raw_bytes": 360207
+      },
+      "excluded_siblings": [
+        "latest-report.json",
+        "history/events.jsonl"
+      ],
+      "candidate_role": "identity_canary_then_separately_approved_content_frame",
+      "rights_evidence": "docs/source-rights-reviews/2026-11-29-life2taiga.md",
+      "rights_status": "layer_owner_and_terms_unresolved",
+      "frame_kind": "archive_feature_rows_not_geojson",
+      "strata": [
+        "geometry_object",
+        "geometry_null_or_missing",
+        "geometry_nonobject",
+        "geometry_indeterminate"
+      ],
+      "proposed_max_decoded_bytes": 16777216,
+      "proposed_max_frame_rows": 10000,
+      "proposed_max_attempts_per_separate_future_grant": 1,
+      "proposed_max_exact_raw_bytes_per_separate_future_grant": 360207,
+      "current_content_count": null,
+      "production_decision": "HOLD"
+    },
+    "diary": {
+      "manifest": {
+        "path": "docs/LANSSTYRELSEN_NATURE_SNAPSHOT_RECOVERY_C1A3_MANIFEST_2026-12-27.json",
+        "sha256": "69a8892520b7e424cb13964c8fe9e900dd128a5705aaa78ff9560418cef44ca8",
+        "git_blob": "0cb7cd7e3fa1eac046c429ebdcdb5dd2825fd144"
+      },
+      "candidate": {
+        "run_id": "47854457593",
+        "run_observed_at": "2026-12-07T15:32:23.606641+00:00",
+        "commit": "a6c2305d2466c1ac3b1e619df936a88a79f36794",
+        "path": "state.json",
+        "git_blob": "5d8bb82147249ac6961d503268bb68c535f5b252",
+        "advertised_raw_bytes": 7990770
+      },
+      "excluded_siblings": [
+        "last-run-summary.json",
+        "events.jsonl"
+      ],
+      "candidate_role": "separate_state_only_candidate_after_life_decision",
+      "rights_evidence": "docs/LANSSTYRELSEN_DIARY_REUSE_CLARIFICATION_2026-12-07.md",
+      "rights_status": "historical_favorable_bounded_method_and_privacy_unresolved",
+      "frame_kind": "materialized_scoped_case_state_not_run_result",
+      "strata": [
+        "nature_only",
+        "water_only",
+        "both",
+        "unknown_or_other"
+      ],
+      "proposed_max_decoded_bytes": 7990770,
+      "proposed_max_frame_rows": 10000,
+      "proposed_max_attempts_per_separate_future_grant": 1,
+      "proposed_max_exact_raw_bytes_per_separate_future_grant": 7990770,
+      "current_content_count": null,
+      "production_decision": "HOLD"
+    }
+  },
+  "common": {
+    "mode": "historical_only",
+    "independent_owner_approval_per_product": true,
+    "current_authorization": false,
+    "actual_attempt_budget": 0,
+    "actual_raw_byte_budget": 0,
+    "actual_wire_byte_budget": null,
+    "actual_deadline_seconds": null,
+    "approved_transport": null,
+    "approved_private_destination": null,
+    "approved_retention": null,
+    "independent_reviewer": null,
+    "actual_expected_frame_rows": null,
+    "source_freshness_limit": null,
+    "decision": "HOLD"
+  },
+  "sample": {
+    "algorithm": "domain_separated_hmac_sha256_rank_without_replacement",
+    "per_stratum_proposed_max": 8,
+    "per_product_proposed_max": 32,
+    "seed_commitment_required_before_decode": true,
+    "actual_key_commitment": null,
+    "synthetic_frame_max": 256,
+    "no_refill": true,
+    "unknown_stratum_retained": true,
+    "frame_conflict": "HOLD",
+    "unknown_counts": "HOLD"
+  },
+  "gates": [
+    "scope_and_owner",
+    "rights_and_purpose",
+    "privacy_and_minimization",
+    "route_hard_limits",
+    "exact_raw_identity",
+    "private_create_only_readback",
+    "decoded_parser_bounds",
+    "frame_identity_and_coverage",
+    "independent_metric_review",
+    "separate_release"
+  ],
+  "gate_status": "unknown",
+  "decision": "HOLD"
+}
