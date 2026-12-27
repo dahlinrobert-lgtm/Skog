@@ -1,0 +1,390 @@
+{
+  "schema": 1,
+  "id": "synthetic-d2.5-blind-title-packet-v1",
+  "cases": [
+    {
+      "id": "J001",
+      "title": "Frigöra kronorna på veteranekar från konkurrerande gran för vedlevande arter"
+    },
+    {
+      "id": "J002",
+      "title": "Biotopvård på sandmark och upplag för byggmassor i gemensam ansökan"
+    },
+    {
+      "id": "J003",
+      "title": "Samråd avseende naturvårdsgallring i äldre blandskog"
+    },
+    {
+      "id": "J004",
+      "title": "Utvidgning av naturreservat eller förändring av vägsträckning"
+    },
+    {
+      "id": "J005",
+      "title": "Tillstånd för skylt vid parkeringsanläggning"
+    },
+    {
+      "id": "J006",
+      "title": "Anmälan om buller från ventilationsfläkt"
+    },
+    {
+      "id": "J007",
+      "title": "Naturvårdsröjning för att gynna gamla lövträd vid skogsbryn"
+    },
+    {
+      "id": "J008",
+      "title": "Dikespluggning för återställning av kärrmiljö"
+    },
+    {
+      "id": "J009",
+      "title": "Byte av vägtrumma under allmän väg"
+    },
+    {
+      "id": "J010",
+      "title": "Fotodokumentation till kursmoment om frihuggning"
+    },
+    {
+      "id": "J011",
+      "title": "Eventuell återföring av vatten till den torra myren"
+    },
+    {
+      "id": "J012",
+      "title": "Genomföra planerad hyggesfri naturvårdseldning för brandgynnad flora"
+    },
+    {
+      "id": "J013",
+      "title": "Sammanställning av ekonomiskt utfall för återvätning"
+    },
+    {
+      "id": "J014",
+      "title": "Avverkning inför ombyggnad av terminalområde"
+    },
+    {
+      "id": "J015",
+      "title": "Selektiv avveckling av gran för att återge äldre aspar ljus"
+    },
+    {
+      "id": "J016",
+      "title": "Tecknande av naturvårdsavtal avseende lövrik strandskog"
+    },
+    {
+      "id": "J017",
+      "title": "Ansökan avseende återvätning av dikad mossmark"
+    },
+    {
+      "id": "J018",
+      "title": "Anmälan för restaurering av vattendrag nedströms den gamla kvarnen"
+    },
+    {
+      "id": "J019",
+      "title": "Bildande av naturreservat och återvätning av dikad mosse"
+    },
+    {
+      "id": "J020",
+      "title": "Återvätning av kärr och återställning av naturlig bäckfåra för fisk"
+    },
+    {
+      "id": "J021",
+      "title": "Naturreservatets skötselplan, oklar åtgärdstidpunkt"
+    },
+    {
+      "id": "J022",
+      "title": "Restaurering av vattendrag och muddring inför båtplats"
+    },
+    {
+      "id": "J023",
+      "title": "Kontrollerad eld för att skapa brandpräglad livsmiljö åt insekter"
+    },
+    {
+      "id": "J024",
+      "title": "Våtmarksrestaurering – under förutsättning att ... [avkortad rubrik]"
+    },
+    {
+      "id": "J025",
+      "title": "Vattendragsrestaurering med sten och död ved för naturlig strömfåra"
+    },
+    {
+      "id": "J026",
+      "title": "Frihuggning vid exploateringsområde eller avverkning för tomtmark"
+    },
+    {
+      "id": "J027",
+      "title": "Intern budgetomfördelning för biotopvård"
+    },
+    {
+      "id": "J028",
+      "title": "Anmälan om vattenverksamhet för service av bryggfundament"
+    },
+    {
+      "id": "J029",
+      "title": "Röjning av sly för tillfart till ny nätstation"
+    },
+    {
+      "id": "J030",
+      "title": "Skapa solbelysta vedmiljöer för rödlistade insekter"
+    },
+    {
+      "id": "J031",
+      "title": "Fråga om framtida områdesskydd för skogsbete"
+    },
+    {
+      "id": "J032",
+      "title": "Anläggande av torvdammar för att återställa hydrologin i utdikad mosse"
+    },
+    {
+      "id": "J033",
+      "title": "Revisionsrapport rörande naturvårdsavtal"
+    },
+    {
+      "id": "J034",
+      "title": "Vattenverksamhet för erosionsskydd vid industribyggnad"
+    },
+    {
+      "id": "J035",
+      "title": "Utöka gränsen för befintligt reservat för bestående skydd av naturskog"
+    },
+    {
+      "id": "J036",
+      "title": "Undersökning av behov av frihuggning kring lövträd"
+    },
+    {
+      "id": "J037",
+      "title": "Anmälan om dikespluggning har lämnats utan åtgärd"
+    },
+    {
+      "id": "J038",
+      "title": "Tillstånd till transport av farligt gods inom industriområde"
+    },
+    {
+      "id": "J039",
+      "title": "Biotopvårdsåtgärden utgår ur årets plan"
+    },
+    {
+      "id": "J040",
+      "title": "Bildande av naturreservat för skydd av gammal kalkskog"
+    },
+    {
+      "id": "J041",
+      "title": "Uppföljning av energianvändning i förrådsbyggnad"
+    },
+    {
+      "id": "J042",
+      "title": "Bränning i bevarandesyfte på äldre ljungmark"
+    },
+    {
+      "id": "J043",
+      "title": "Återskapa slingrande fåra och strömlek för öring i rätad bäck"
+    },
+    {
+      "id": "J044",
+      "title": "Röjning kring stora sälgar i bevarandesyfte för pollinatörer"
+    },
+    {
+      "id": "J045",
+      "title": "Vattenverksamhet för omläggning av spillvattenrör"
+    },
+    {
+      "id": "J046",
+      "title": "Kapning av grova ekar vid vägprojekt; planerad bevarandeåtgärd på annan plats"
+    },
+    {
+      "id": "J047",
+      "title": "Remiss om ändring av busslinjens sträckning"
+    },
+    {
+      "id": "J048",
+      "title": "FRIHUGGNING kring veteranträd; biotopvård genom sandblottor åt bin"
+    },
+    {
+      "id": "J049",
+      "title": "Återvätningen har avförts ur åtgärdsprogrammet"
+    },
+    {
+      "id": "J050",
+      "title": "Återföring av vatten till den tidigare torrlagda fuktängen för våtmarksarter"
+    },
+    {
+      "id": "J051",
+      "title": "Fri passage för besökare vid entrébyggnad"
+    },
+    {
+      "id": "J052",
+      "title": "Beställning av informationsskylt om naturreservat"
+    },
+    {
+      "id": "J053",
+      "title": "Restaurering av vattendrag samt tecknande av naturvårdsavtal för strandzonen"
+    },
+    {
+      "id": "J054",
+      "title": "Ansökan om biotopvård med död ved för vedlevande skalbaggar"
+    },
+    {
+      "id": "J055",
+      "title": "Beslut om byggnation av teknikhus"
+    },
+    {
+      "id": "J056",
+      "title": "Vattenverksamhet för åtgärd vid äldre kvarndamm"
+    },
+    {
+      "id": "J057",
+      "title": "Utvärdering av anbud för naturvårdsgallring"
+    },
+    {
+      "id": "J058",
+      "title": "Biotopvård på sandig slänt för hotade vildbin"
+    },
+    {
+      "id": "J059",
+      "title": "Avlägsnande av vandringshinder för att återge ån naturlig fiskpassage"
+    },
+    {
+      "id": "J060",
+      "title": "Skötsel av våtmark i kombination med oklar produktionshöjande markåtgärd"
+    },
+    {
+      "id": "J061",
+      "title": "Vård av betongkonstruktion efter frostsprängning"
+    },
+    {
+      "id": "J062",
+      "title": "Bränning av tegel i äldre hantverksugn"
+    },
+    {
+      "id": "J063",
+      "title": "Naturvårdsbränning samt kabeldragning genom angränsande skog"
+    },
+    {
+      "id": "J064",
+      "title": "Vattenverksamhet för dikespluggning eller förstärkt avvattning"
+    },
+    {
+      "id": "J065",
+      "title": "Anteckningar från temadag om naturvårdsbränningar"
+    },
+    {
+      "id": "J066",
+      "title": "Blottläggning av sand och anläggande av boplatser åt solitära bin"
+    },
+    {
+      "id": "J067",
+      "title": "Återställning av vattenledning efter läcka"
+    },
+    {
+      "id": "J068",
+      "title": "Förslag till naturvårdsinsats längs vattendrag – omfattning ännu oklar"
+    },
+    {
+      "id": "J069",
+      "title": "Planen för restaurering av bäcken läggs på is"
+    },
+    {
+      "id": "J070",
+      "title": "Ingen frihuggning får ske under den aktuella perioden"
+    },
+    {
+      "id": "J071",
+      "title": "Naturvårdsbränning i tallskog samt frihuggning av gamla ekar"
+    },
+    {
+      "id": "J072",
+      "title": "Brandpräglad skog och kommande skötselfrågor"
+    },
+    {
+      "id": "J073",
+      "title": "Ersättningsärende efter tidigare våtmarksrestaurering"
+    },
+    {
+      "id": "J074",
+      "title": "Restaurerande slåtter med bortförsel av biomassa för artrik ängsflora"
+    },
+    {
+      "id": "J075",
+      "title": "Underhållsrensning av jordbruksdiken för förbättrad dränering"
+    },
+    {
+      "id": "J076",
+      "title": "Återföra block och grus till tidigare rensad strömsträcka för flodpärlmussla"
+    },
+    {
+      "id": "J077",
+      "title": "Beslut om att inrätta ett nytt skogligt biotopskyddsområde"
+    },
+    {
+      "id": "J078",
+      "title": "Skyddsutrustning för arbete i brandfarlig miljö"
+    },
+    {
+      "id": "J079",
+      "title": "Vård av brandfält genom småskalig avsiktlig bränning för naturvärden"
+    },
+    {
+      "id": "J080",
+      "title": "Anläggande av bevattningsmagasin för kommersiell odling"
+    },
+    {
+      "id": "J081",
+      "title": "Avstyrkt förslag om bildande av naturreservat"
+    },
+    {
+      "id": "J082",
+      "title": "Återvätning av mosse och utbyggnad av industrins vattenuttag inom samma ärende"
+    },
+    {
+      "id": "J083",
+      "title": "Ingå långsiktigt skyddsavtal för den artrika sumpskogen"
+    },
+    {
+      "id": "J084",
+      "title": "Ansökan om ny utfart från verkstadstomt"
+    },
+    {
+      "id": "J085",
+      "title": "Ändring av vattennivå i våtmark utan angivet syfte"
+    },
+    {
+      "id": "J086",
+      "title": "Naturvårdsbränningen kommer inte längre att genomföras"
+    },
+    {
+      "id": "J087",
+      "title": "Ansökan om tillstånd för NATURVÅRDS‑BRÄNNING i tallhed"
+    },
+    {
+      "id": "J088",
+      "title": "Vattenverksamhet avseende muddring av farled för godstrafik"
+    },
+    {
+      "id": "J089",
+      "title": "Stängning av avvattningsstråk för att höja kärrens grundvatten"
+    },
+    {
+      "id": "J090",
+      "title": "Åtgärdsförslag för våtmarksrestaurering ersätts av fortsatt dränering"
+    },
+    {
+      "id": "J091",
+      "title": "Förslaget om naturvårdsgallring återtas tills vidare"
+    },
+    {
+      "id": "J092",
+      "title": "Utställningsmaterial med exempel på vattendragsrestaurering"
+    },
+    {
+      "id": "J093",
+      "title": "Gallring av gamla arkivhandlingar"
+    },
+    {
+      "id": "J094",
+      "title": "Naturvårds–bränning i tallmark och biotopvård för hotade ängsinsekter"
+    },
+    {
+      "id": "J095",
+      "title": "Ansökan om ändrad öppettid för återvinningscentral"
+    },
+    {
+      "id": "J096",
+      "title": "Restaurering av målade träfönster vid kulturbyggnad"
+    }
+  ]
+}
