@@ -1,0 +1,662 @@
+{
+  "schema": 1,
+  "id": "synthetic-d2.5-provisional-labels-v1",
+  "title_packet_sha256": "f29c9adf407f8529b8642a67e0ef163e2de83584cc13d3886c51487db6f795bd",
+  "review_status": "same_author_provisional_not_independent",
+  "cases": [
+    {
+      "id": "J001",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "forest_care"
+      ]
+    },
+    {
+      "id": "J002",
+      "gold": "REVIEW",
+      "stratum": "mixed",
+      "topics": []
+    },
+    {
+      "id": "J003",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "forest_care"
+      ]
+    },
+    {
+      "id": "J004",
+      "gold": "REVIEW",
+      "stratum": "mixed",
+      "topics": []
+    },
+    {
+      "id": "J005",
+      "gold": "NO_SIGNAL",
+      "stratum": "unrelated",
+      "topics": []
+    },
+    {
+      "id": "J006",
+      "gold": "NO_SIGNAL",
+      "stratum": "unrelated",
+      "topics": []
+    },
+    {
+      "id": "J007",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "forest_care"
+      ]
+    },
+    {
+      "id": "J008",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "wetland"
+      ]
+    },
+    {
+      "id": "J009",
+      "gold": "NO_SIGNAL",
+      "stratum": "conventional",
+      "topics": []
+    },
+    {
+      "id": "J010",
+      "gold": "REVIEW",
+      "stratum": "administrative",
+      "topics": []
+    },
+    {
+      "id": "J011",
+      "gold": "REVIEW",
+      "stratum": "ambiguous",
+      "topics": []
+    },
+    {
+      "id": "J012",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "burn"
+      ]
+    },
+    {
+      "id": "J013",
+      "gold": "REVIEW",
+      "stratum": "administrative",
+      "topics": []
+    },
+    {
+      "id": "J014",
+      "gold": "NO_SIGNAL",
+      "stratum": "conventional",
+      "topics": []
+    },
+    {
+      "id": "J015",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "forest_care"
+      ]
+    },
+    {
+      "id": "J016",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "area_protection"
+      ]
+    },
+    {
+      "id": "J017",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "wetland"
+      ]
+    },
+    {
+      "id": "J018",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "watercourse"
+      ]
+    },
+    {
+      "id": "J019",
+      "gold": "CANDIDATE",
+      "stratum": "multitag",
+      "topics": [
+        "area_protection",
+        "wetland"
+      ]
+    },
+    {
+      "id": "J020",
+      "gold": "CANDIDATE",
+      "stratum": "multitag",
+      "topics": [
+        "wetland",
+        "watercourse"
+      ]
+    },
+    {
+      "id": "J021",
+      "gold": "REVIEW",
+      "stratum": "ambiguous",
+      "topics": []
+    },
+    {
+      "id": "J022",
+      "gold": "REVIEW",
+      "stratum": "mixed",
+      "topics": []
+    },
+    {
+      "id": "J023",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "burn"
+      ]
+    },
+    {
+      "id": "J024",
+      "gold": "REVIEW",
+      "stratum": "ambiguous",
+      "topics": []
+    },
+    {
+      "id": "J025",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "watercourse"
+      ]
+    },
+    {
+      "id": "J026",
+      "gold": "REVIEW",
+      "stratum": "mixed",
+      "topics": []
+    },
+    {
+      "id": "J027",
+      "gold": "REVIEW",
+      "stratum": "administrative",
+      "topics": []
+    },
+    {
+      "id": "J028",
+      "gold": "NO_SIGNAL",
+      "stratum": "conventional",
+      "topics": []
+    },
+    {
+      "id": "J029",
+      "gold": "NO_SIGNAL",
+      "stratum": "lexical",
+      "topics": []
+    },
+    {
+      "id": "J030",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "habitat_care"
+      ]
+    },
+    {
+      "id": "J031",
+      "gold": "REVIEW",
+      "stratum": "ambiguous",
+      "topics": []
+    },
+    {
+      "id": "J032",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "wetland"
+      ]
+    },
+    {
+      "id": "J033",
+      "gold": "REVIEW",
+      "stratum": "administrative",
+      "topics": []
+    },
+    {
+      "id": "J034",
+      "gold": "NO_SIGNAL",
+      "stratum": "conventional",
+      "topics": []
+    },
+    {
+      "id": "J035",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "area_protection"
+      ]
+    },
+    {
+      "id": "J036",
+      "gold": "REVIEW",
+      "stratum": "ambiguous",
+      "topics": []
+    },
+    {
+      "id": "J037",
+      "gold": "REVIEW",
+      "stratum": "negative",
+      "topics": []
+    },
+    {
+      "id": "J038",
+      "gold": "NO_SIGNAL",
+      "stratum": "unrelated",
+      "topics": []
+    },
+    {
+      "id": "J039",
+      "gold": "REVIEW",
+      "stratum": "negative",
+      "topics": []
+    },
+    {
+      "id": "J040",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "area_protection"
+      ]
+    },
+    {
+      "id": "J041",
+      "gold": "NO_SIGNAL",
+      "stratum": "unrelated",
+      "topics": []
+    },
+    {
+      "id": "J042",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "burn"
+      ]
+    },
+    {
+      "id": "J043",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "watercourse"
+      ]
+    },
+    {
+      "id": "J044",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "forest_care"
+      ]
+    },
+    {
+      "id": "J045",
+      "gold": "NO_SIGNAL",
+      "stratum": "conventional",
+      "topics": []
+    },
+    {
+      "id": "J046",
+      "gold": "REVIEW",
+      "stratum": "mixed",
+      "topics": []
+    },
+    {
+      "id": "J047",
+      "gold": "NO_SIGNAL",
+      "stratum": "unrelated",
+      "topics": []
+    },
+    {
+      "id": "J048",
+      "gold": "CANDIDATE",
+      "stratum": "multitag",
+      "topics": [
+        "forest_care",
+        "habitat_care"
+      ]
+    },
+    {
+      "id": "J049",
+      "gold": "REVIEW",
+      "stratum": "negative",
+      "topics": []
+    },
+    {
+      "id": "J050",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "wetland"
+      ]
+    },
+    {
+      "id": "J051",
+      "gold": "NO_SIGNAL",
+      "stratum": "lexical",
+      "topics": []
+    },
+    {
+      "id": "J052",
+      "gold": "REVIEW",
+      "stratum": "administrative",
+      "topics": []
+    },
+    {
+      "id": "J053",
+      "gold": "CANDIDATE",
+      "stratum": "multitag",
+      "topics": [
+        "watercourse",
+        "area_protection"
+      ]
+    },
+    {
+      "id": "J054",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "habitat_care"
+      ]
+    },
+    {
+      "id": "J055",
+      "gold": "NO_SIGNAL",
+      "stratum": "unrelated",
+      "topics": []
+    },
+    {
+      "id": "J056",
+      "gold": "REVIEW",
+      "stratum": "ambiguous",
+      "topics": []
+    },
+    {
+      "id": "J057",
+      "gold": "REVIEW",
+      "stratum": "administrative",
+      "topics": []
+    },
+    {
+      "id": "J058",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "habitat_care"
+      ]
+    },
+    {
+      "id": "J059",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "watercourse"
+      ]
+    },
+    {
+      "id": "J060",
+      "gold": "REVIEW",
+      "stratum": "mixed",
+      "topics": []
+    },
+    {
+      "id": "J061",
+      "gold": "NO_SIGNAL",
+      "stratum": "lexical",
+      "topics": []
+    },
+    {
+      "id": "J062",
+      "gold": "NO_SIGNAL",
+      "stratum": "lexical",
+      "topics": []
+    },
+    {
+      "id": "J063",
+      "gold": "REVIEW",
+      "stratum": "mixed",
+      "topics": []
+    },
+    {
+      "id": "J064",
+      "gold": "REVIEW",
+      "stratum": "mixed",
+      "topics": []
+    },
+    {
+      "id": "J065",
+      "gold": "REVIEW",
+      "stratum": "administrative",
+      "topics": []
+    },
+    {
+      "id": "J066",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "habitat_care"
+      ]
+    },
+    {
+      "id": "J067",
+      "gold": "NO_SIGNAL",
+      "stratum": "lexical",
+      "topics": []
+    },
+    {
+      "id": "J068",
+      "gold": "REVIEW",
+      "stratum": "ambiguous",
+      "topics": []
+    },
+    {
+      "id": "J069",
+      "gold": "REVIEW",
+      "stratum": "negative",
+      "topics": []
+    },
+    {
+      "id": "J070",
+      "gold": "REVIEW",
+      "stratum": "negative",
+      "topics": []
+    },
+    {
+      "id": "J071",
+      "gold": "CANDIDATE",
+      "stratum": "multitag",
+      "topics": [
+        "burn",
+        "forest_care"
+      ]
+    },
+    {
+      "id": "J072",
+      "gold": "REVIEW",
+      "stratum": "ambiguous",
+      "topics": []
+    },
+    {
+      "id": "J073",
+      "gold": "REVIEW",
+      "stratum": "administrative",
+      "topics": []
+    },
+    {
+      "id": "J074",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "habitat_care"
+      ]
+    },
+    {
+      "id": "J075",
+      "gold": "NO_SIGNAL",
+      "stratum": "conventional",
+      "topics": []
+    },
+    {
+      "id": "J076",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "watercourse"
+      ]
+    },
+    {
+      "id": "J077",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "area_protection"
+      ]
+    },
+    {
+      "id": "J078",
+      "gold": "NO_SIGNAL",
+      "stratum": "lexical",
+      "topics": []
+    },
+    {
+      "id": "J079",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "burn"
+      ]
+    },
+    {
+      "id": "J080",
+      "gold": "NO_SIGNAL",
+      "stratum": "conventional",
+      "topics": []
+    },
+    {
+      "id": "J081",
+      "gold": "REVIEW",
+      "stratum": "negative",
+      "topics": []
+    },
+    {
+      "id": "J082",
+      "gold": "REVIEW",
+      "stratum": "mixed",
+      "topics": []
+    },
+    {
+      "id": "J083",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "area_protection"
+      ]
+    },
+    {
+      "id": "J084",
+      "gold": "NO_SIGNAL",
+      "stratum": "unrelated",
+      "topics": []
+    },
+    {
+      "id": "J085",
+      "gold": "REVIEW",
+      "stratum": "ambiguous",
+      "topics": []
+    },
+    {
+      "id": "J086",
+      "gold": "REVIEW",
+      "stratum": "negative",
+      "topics": []
+    },
+    {
+      "id": "J087",
+      "gold": "CANDIDATE",
+      "stratum": "explicit",
+      "topics": [
+        "burn"
+      ]
+    },
+    {
+      "id": "J088",
+      "gold": "NO_SIGNAL",
+      "stratum": "conventional",
+      "topics": []
+    },
+    {
+      "id": "J089",
+      "gold": "CANDIDATE",
+      "stratum": "paraphrase",
+      "topics": [
+        "wetland"
+      ]
+    },
+    {
+      "id": "J090",
+      "gold": "REVIEW",
+      "stratum": "negative",
+      "topics": []
+    },
+    {
+      "id": "J091",
+      "gold": "REVIEW",
+      "stratum": "negative",
+      "topics": []
+    },
+    {
+      "id": "J092",
+      "gold": "REVIEW",
+      "stratum": "administrative",
+      "topics": []
+    },
+    {
+      "id": "J093",
+      "gold": "NO_SIGNAL",
+      "stratum": "lexical",
+      "topics": []
+    },
+    {
+      "id": "J094",
+      "gold": "CANDIDATE",
+      "stratum": "multitag",
+      "topics": [
+        "burn",
+        "habitat_care"
+      ]
+    },
+    {
+      "id": "J095",
+      "gold": "NO_SIGNAL",
+      "stratum": "unrelated",
+      "topics": []
+    },
+    {
+      "id": "J096",
+      "gold": "NO_SIGNAL",
+      "stratum": "lexical",
+      "topics": []
+    }
+  ]
+}
