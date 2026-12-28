@@ -1,0 +1,524 @@
+{
+  "schema_version": "gd9.6e6f.2b.4a.1-v1",
+  "scope": "documentary_synthetic_owner_local_preparation",
+  "reference_main": "275ec907743c4a683e58bad4855e8d708ec63c89",
+  "decision": "HOLD",
+  "authority": {
+    "owner_execution": false,
+    "provider_access": false,
+    "private_data_access": false,
+    "private_receipt_write": false,
+    "package_distribution": false,
+    "production": false
+  },
+  "selected_owner_package": null,
+  "independent_reviewer": null,
+  "pins": [
+    {
+      "path": "tests/test_sentinel_reference_laser_ftps_documentary_gate.py",
+      "git_blob": "3f3e8cb881cb3baea140d98400574d4951771ea6",
+      "sha256": "422f4c173756c14e213f91f9eff1e45d30ff294ee9bb24dbf2dcc67aa8592541",
+      "bytes": 373972,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "git_blob": "ee151718cf488161fd6b1350a4a3c1ab7ae43e4d",
+      "sha256": "86c69314afc934a3734ba538124bc6df741d6284821afb43c00ba4659aad4e0b",
+      "bytes": 11793,
+      "existing_test_pin": "86c69314afc934a3734ba538124bc6df741d6284821afb43c00ba4659aad4e0b"
+    },
+    {
+      "path": "scripts/.gitattributes",
+      "git_blob": "cb08b851f0cd73181052616becfaa0d50e3dc4f4",
+      "sha256": "37a572a84950eb3336faec3330c13dd2f8318c6e62e1b34dfcdf3c5e65cfcc26",
+      "bytes": 4297,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_evidence_contract.py",
+      "git_blob": "1770a0aa2118381d9aa77e8c2bef2ad0773eab5b",
+      "sha256": "aeef55b842211779284f50ca1a2267b5a9e246658595112111055b92d7b5bdb8",
+      "bytes": 5842,
+      "existing_test_pin": "aeef55b842211779284f50ca1a2267b5a9e246658595112111055b92d7b5bdb8"
+    },
+    {
+      "path": "scripts/test_inventory_owner_status_fixture.ps1",
+      "git_blob": "6268871a3fd49ff6b9bb2aa2918ef2fab6b41423",
+      "sha256": "87753c0bcdd52996aafed3c1157243f79d3280f89038cfc0289997159636f1b0",
+      "bytes": 21840,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py",
+      "git_blob": "66327f923fa7936f12177f33c07b92fd90703a18",
+      "sha256": "84220d3200f346a3e085a3f3f7213eaf661529a7d1b8d8f50cac7db21e8eeafc",
+      "bytes": 7612,
+      "existing_test_pin": "84220d3200f346a3e085a3f3f7213eaf661529a7d1b8d8f50cac7db21e8eeafc"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_build_origin_contract.py",
+      "git_blob": "109b82a54ee12332640df39007652532084791cf",
+      "sha256": "7f01dbe294bf24a3f896e314545bc69813fc5b250acf6381841a3617d1372680",
+      "bytes": 5439,
+      "existing_test_pin": "7f01dbe294bf24a3f896e314545bc69813fc5b250acf6381841a3617d1372680"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_linux_namespace_fixture.py",
+      "git_blob": "f06c135f47ef43b562fa0eab66d15a08278b1318",
+      "sha256": "c609e1f3e77dff03912d2ed39e0aeff48ad5aa23354df4e3408067647ccceb19",
+      "bytes": 9474,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c",
+      "git_blob": "48f415e34ed5fe94ca2f6bfca3a57cf2e20a5c3a",
+      "sha256": "6ec057f8794fde1f6972da14f0bfa74c1e745f1b11a4ffc987a2cd0527275f84",
+      "bytes": 28682,
+      "existing_test_pin": "6ec057f8794fde1f6972da14f0bfa74c1e745f1b11a4ffc987a2cd0527275f84"
+    },
+    {
+      "path": "scripts/diary_aiv_https_custody_rehearsal.py",
+      "git_blob": "d5799b633dbee337b4ed4e93c35e43bd26f35ef9",
+      "sha256": "8d482c75cc5ba7fd44f77cb3303d5edebdece7102ae53e83de7c5da7ef23b949",
+      "bytes": 11036,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/source_acquisition_https_rehearsal.py",
+      "git_blob": "3f2c71d5c9edec41da399e6e12b15c984c55fb9f",
+      "sha256": "77528a2a2c75bd63fc3ba5fe332082996628b7042e57495f080a1df2ecd75825",
+      "bytes": 12148,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/source_acquisition_metadata_mappers.py",
+      "git_blob": "dab61272de988bb23a5b5102a88655f2b9ccc00b",
+      "sha256": "4d3eddb775a7e88218c136cc380d480ef54171b55c180b157b0ec4925286f659",
+      "bytes": 12573,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/source_acquisition_policy_rehearsal.py",
+      "git_blob": "1d72652215f4d8b14282522f58e25912b6bcfa63",
+      "sha256": "29b79fabfa47b020c475b84f69427240f625750539364a78f9fee0a741c30f7e",
+      "bytes": 9299,
+      "existing_test_pin": null
+    },
+    {
+      "path": "tests/test_source_acquisition_https_rehearsal.py",
+      "git_blob": "bd4572e40ce11cea112f28be2c3503894f7b0fcb",
+      "sha256": "0bb9853eaeaeb89d2e2fff9baa32fb6b170b761fe5453a96f7999289f0600a3e",
+      "bytes": 6315,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_https_transport.py",
+      "git_blob": "713e53e36c4e1c53bb3a786526bc79d23d02e35d",
+      "sha256": "fe5e7854fc6660cd06dd6948c009187558eec761c99c6770b493f01f0bc054e9",
+      "bytes": 7513,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "git_blob": "d4b1f4269f3bdbfd175ab55142f70fb6ceee1d0e",
+      "sha256": "6f178cc04acc0c4f96d554a923ed515451891b05a36c8dc11d7c349822c69b66",
+      "bytes": 11454,
+      "existing_test_pin": null
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4_NATIVE_METHOD_QUALIFICATION_20261228.md",
+      "git_blob": "42b3008424027bcb1ce3a25e75b4f4007d529cac",
+      "sha256": "b993ea022e348fd150444697cf35c0ed3588f5039872c924cfc7df86d55c4371",
+      "bytes": 14062,
+      "existing_test_pin": null
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_file_contract.c",
+      "git_blob": "62ae3eed37a75c71d44fcc4e549e5e3ed11253ed",
+      "sha256": "85b3babed7e28fb2caa53a50cc24618c7f3477e315967ef5736183d833af586d",
+      "bytes": 5945,
+      "existing_test_pin": "85b3babed7e28fb2caa53a50cc24618c7f3477e315967ef5736183d833af586d"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+      "git_blob": "a61647e1e3b667f217847a519e765a0570b3b401",
+      "sha256": "ffd19bbc87701bd41fec25e2e50b1ec35128f9bd0415de7b9fba4c2d726e2c45",
+      "bytes": 7747,
+      "existing_test_pin": "ffd19bbc87701bd41fec25e2e50b1ec35128f9bd0415de7b9fba4c2d726e2c45"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_job_fixture.c",
+      "git_blob": "994504e9d53f0e12e7a4f2f50a0be2cfe1a29607",
+      "sha256": "278b32ff5e855020e30fef7846294268e01dcb03b9d27d8c0e7eecee801a0f83",
+      "bytes": 12550,
+      "existing_test_pin": "278b32ff5e855020e30fef7846294268e01dcb03b9d27d8c0e7eecee801a0f83"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_job_composition.c",
+      "git_blob": "a1d9c42332ded0d236f215138423758e914c3281",
+      "sha256": "775fbf8b9a5192d97456ea8d0f59dcdbe4919cf0848f4a3c8ea5295a4d6669b5",
+      "bytes": 613,
+      "existing_test_pin": "775fbf8b9a5192d97456ea8d0f59dcdbe4919cf0848f4a3c8ea5295a4d6669b5"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "git_blob": "2eb80887c4aef47fdf736b2362afce8cab1ac96e",
+      "sha256": "514887165775766035a3ab5410688aeae6196ba92194bc0e583ae93df3c1098c",
+      "bytes": 9228,
+      "existing_test_pin": "514887165775766035a3ab5410688aeae6196ba92194bc0e583ae93df3c1098c"
+    },
+    {
+      "path": "scripts/source_acquisition_transport_rehearsal.py",
+      "git_blob": "37fe1cab0df3b8122dca681f5804db277b46865c",
+      "sha256": "e0d085b862ecc2f06b5ff2999e5e2735dfc835f6a53a045c7377b41b13c358f6",
+      "bytes": 7887,
+      "existing_test_pin": null
+    },
+    {
+      "path": "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_20261228.md",
+      "git_blob": "ced238acf22050af207a9fff82fa832f114247b4",
+      "sha256": "de5283ac1b705af9d29c5f0fd2d49d64d5ecd99361276f18dc7bd71c1aefa470",
+      "bytes": 10813,
+      "existing_test_pin": null
+    }
+  ],
+  "workflow_reference": {
+    "path": ".github/workflows/sentinel-reference-eligibility.yml",
+    "git_blob": "8c17a4312b5fd0889d0f230f492680fb55f78e49",
+    "scope": "hosted_reference_only"
+  },
+  "historical_prs": [
+    {
+      "number": 2081,
+      "head_sha": "663c3ee90e9e2f39074837481ad759e9cbcb1b2b",
+      "merge_sha": "af68589f989ab3f35c7f9bd530cf97d2a24eccee",
+      "merged": true,
+      "observed_runs": [
+        {
+          "id": 50891611784,
+          "name": "Sentinel independent reference synthetic contract",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 50891611708,
+          "name": "Snapshot storage tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 50891611826,
+          "name": "Skogskoll customer UI tests",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "number": 2103,
+      "head_sha": "f90ce9261cb5ccf90b33b3ff4653b6424157f150",
+      "merge_sha": "1622d8f952515eda348971080be05f8d32ff6438",
+      "merged": true,
+      "observed_runs": []
+    },
+    {
+      "number": 2104,
+      "head_sha": "137234d5f3aefea37b53f6bae7bfc97a9bb01454",
+      "merge_sha": "b5a989fc2f06ed665926dde5197acfc92e2ba73b",
+      "merged": true,
+      "observed_runs": []
+    },
+    {
+      "number": 2105,
+      "head_sha": "20d2079af41dd3b7692e9091094a031e8d044158",
+      "merge_sha": "c4f5cee5c7063f92601ac3c2b4408dcbeee95238",
+      "merged": true,
+      "observed_runs": [
+        {
+          "id": 51104373832,
+          "name": "Validate storage inventory scripts",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51104373902,
+          "name": "Snapshot storage tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51104374674,
+          "name": "Sentinel independent reference synthetic contract",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51104373886,
+          "name": "Skogskoll customer UI tests",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "number": 2106,
+      "head_sha": "98ebfb0a5231e50cf0e400a44a4c6caae8a80e23",
+      "merge_sha": "667fee4d985ba24349ce6bcfc93e51a915b4bdd4",
+      "merged": true,
+      "observed_runs": [
+        {
+          "id": 51106130174,
+          "name": "Skogskoll customer UI tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51106130326,
+          "name": "Snapshot storage tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51106130562,
+          "name": "Sentinel independent reference synthetic contract",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "number": 2107,
+      "head_sha": "843fbdf92b89a9d51970982348c27d106e2caa73",
+      "merge_sha": "877159bbbb7e93b86fbdb88d4bac7bde10a72a7b",
+      "merged": true,
+      "observed_runs": [
+        {
+          "id": 51121664953,
+          "name": "Skogskoll customer UI tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51121664996,
+          "name": "Sentinel independent reference synthetic contract",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51121664904,
+          "name": "Snapshot storage tests",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "number": 2108,
+      "head_sha": "dfbcecfb11f47ca5a2b88ba3df8ddad8319aa2a1",
+      "merge_sha": "916a9ff97497bbfab8e4985cb488e9658f48813b",
+      "merged": true,
+      "observed_runs": [
+        {
+          "id": 51157802839,
+          "name": "Snapshot storage tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51157802906,
+          "name": "Skogskoll customer UI tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51157802841,
+          "name": "Sentinel independent reference synthetic contract",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "number": 2109,
+      "head_sha": "75ec7bfc75cd97fc5be3069a1bf33dbca9abf8aa",
+      "merge_sha": "5fdc0860f0d4c7ca46801483d7d705e07c13cc2b",
+      "merged": true,
+      "observed_runs": []
+    },
+    {
+      "number": 2115,
+      "head_sha": "b3a2b252d69fd2869dd77d735bee00ef6e8516a8",
+      "merge_sha": "1bd4dee4296048cfa4e89202452cc8e371548a5a",
+      "merged": true,
+      "observed_runs": [
+        {
+          "id": 51170806434,
+          "name": "Snapshot storage tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51170806756,
+          "name": "Skogskoll customer UI tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51170806525,
+          "name": "Sentinel independent reference synthetic contract",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "number": 2123,
+      "head_sha": "7b2ec48705e47b1626a6466d50578cffdc244da5",
+      "merge_sha": "77e9578be63c01dba333937520b5cc15c77c4a6b",
+      "merged": true,
+      "observed_runs": [
+        {
+          "id": 51180130291,
+          "name": "Snapshot storage tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51180130411,
+          "name": "Sentinel independent reference synthetic contract",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 51180130279,
+          "name": "Skogskoll customer UI tests",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "number": 2610,
+      "head_sha": "612f25bdda0a2d349b7e0dfa15e1c520662c38b6",
+      "merge_sha": "dd5fe409a875b96ee4927407cdcd09790355d8e1",
+      "merged": true,
+      "observed_runs": [
+        {
+          "id": 52388002843,
+          "name": "Snapshot storage tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 52388002852,
+          "name": "Skogskoll customer UI tests",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "native_pattern",
+      "bytes": 4096,
+      "sha256": "8f04c27407f8082faf5e54b853caf7889a5fccca357e8f653799ab5a10d0d114"
+    },
+    {
+      "kind": "synthetic_zip",
+      "bytes": 144,
+      "sha256": "636eb0a4500eae642ac2e51f7dcf21cc5a600103cde2d3f351a66551fc01080a"
+    }
+  ],
+  "build_reference": {
+    "target": "x86_64-w64-mingw32",
+    "gcc_version": "15.2.0",
+    "observed_compiler_sha256": "0aeaac2ec1ba2fb290ad3a4bbe7b76d5baedd3743530e5da6d64fb57a2d71850",
+    "compiler_origin_verified": false,
+    "full_build_graph_verified": false,
+    "independent_reproducibility_verified": false,
+    "loaded_dependencies_verified": false,
+    "owner_binary_sha256": null
+  },
+  "gates": {
+    "W0": "HOLD",
+    "W1": "HOLD",
+    "W2": "HOLD",
+    "W3": "HOLD",
+    "W4": "HOLD",
+    "W5": "HOLD",
+    "W6-I": "HOLD",
+    "W6-F": "HOLD",
+    "HTTPS_NATIVE": "HOLD",
+    "PRIVATE_CUSTODY": "HOLD"
+  },
+  "proposed_receipt": {
+    "max_bytes": 4096,
+    "scope": "synthetic_owner_local",
+    "status_values": [
+      "PASS",
+      "FAIL",
+      "UNKNOWN",
+      "NOT_RUN"
+    ],
+    "fixed_gate_keys": [
+      "runtime_pin",
+      "normal_os_loading",
+      "fixture_identity",
+      "reader_framing",
+      "process_cleanup",
+      "no_egress",
+      "owned_file_cleanup",
+      "receipt_integrity"
+    ],
+    "limits": {
+      "session_candidate_ms": 60000,
+      "metadata_header_bytes": 4096,
+      "metadata_body_per_response_bytes": 262144,
+      "metadata_response_count": 4,
+      "metadata_aggregate_body_bytes": 1048576,
+      "reject_sentinel_bytes": 1,
+      "kill_reap_deadline_ms": null,
+      "provider_requests": 0,
+      "private_files_read": 0
+    },
+    "example_not_run": {
+      "schema_version": "gd9-owner-synthetic-receipt-v1",
+      "scope": "synthetic_owner_local",
+      "fixture_revision": "275ec907743c4a683e58bad4855e8d708ec63c89",
+      "gate_status": {
+        "runtime_pin": "NOT_RUN",
+        "normal_os_loading": "NOT_RUN",
+        "fixture_identity": "NOT_RUN",
+        "reader_framing": "NOT_RUN",
+        "process_cleanup": "NOT_RUN",
+        "no_egress": "NOT_RUN",
+        "owned_file_cleanup": "NOT_RUN",
+        "receipt_integrity": "NOT_RUN"
+      },
+      "counters": {
+        "sessions_started": 0,
+        "fixture_bytes_verified": 0,
+        "synthetic_metadata_responses": 0,
+        "header_bytes": 0,
+        "body_bytes": 0,
+        "reject_sentinel_bytes": 0,
+        "provider_requests": 0,
+        "private_files_read": 0
+      },
+      "elapsed_ms": null,
+      "deadline_status": "NOT_RUN",
+      "cleanup_status": "NOT_RUN",
+      "decision": "HOLD"
+    }
+  },
+  "verification": {
+    "method": "offline SHA-256 on exact UTF-8 repository text; separately decoded synthetic ZIP and generated pattern",
+    "known_vector_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "existing_test_pins_match": 10,
+    "existing_test_pins_mismatch": 0,
+    "runtime_tests_run": 0,
+    "independent_review_completed": false
+  }
+}
