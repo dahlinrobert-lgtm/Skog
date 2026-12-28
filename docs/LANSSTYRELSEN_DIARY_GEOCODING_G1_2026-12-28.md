@@ -1,0 +1,35 @@
+# Länsstyrelsens diarier – G1 isolated reference matching and complementary-source path
+
+Date: 2026-12-28. Decision: synthetic rehearsal PASS; real geocoding, acquisition and publication HOLD.
+
+## Scope and evidence
+
+#2566 merged D2.2e.1/G0. See [G0](LANSSTYRELSEN_DIARY_GEOCODING_G0_2026-12-28.md) and [method evidence](LANSSTYRELSEN_DIARY_METHOD_EVIDENCE_D2_2E1_2026-12-28.md). The diary's technical method and public metadata reuse are separate; an unattended collection method is not established. D2.2e.2 remains a separate owner decision. Historic 81 reference-point features / 4096 rows are neither a verified geocoding rate nor verified action sites. No legacy collector, exporter, maps, snapshots, workflow, source status, reference download or customer view changed.
+
+Two isolated standard-library files implement a narrow grammar and an abstention-only-or-reference result. Seven invented reference records, pinned canonical SHA-256, explicit case-sensitive name grammar and NFC/casefold comparisons, exact reference kind and municipality if stated, unique match only. Genitive suffix interpretation is limited to explicit type suffix, and competes with exact name; duplicates and mismatches fail closed. No sender/postort, fuzzy or accent-insensitive matching, or municipality-centre substitution. Multi-site resolution is all-or-nothing. Subsite with enclosing reserve remains HOLD, including the prefix-form fixture identified in G0; a reserve is not the subsite. Ambiguous context, unsupported grammar and unverified inventory fail closed. Positive result is REFERENCE_ONLY, with product/version/object ID and point semantics, never a site coordinate, action extent, completion, commercial authority or customer field. Coordinates in the synthetic catalogue undergo finite numeric/global bounds and CRS label checks only, no projection/geometry or locality validation. SHA pin proves equality to a fixture, not authentic source provenance or rights. No inferential match from a postal address.
+
+Local tests: 9 new methods, including 24 explicit title oracle cases (independently specified IDs; 7 reference-only, 17 HOLD); fixed pin, invalid identities, CRS, bounds, duplicate IDs and all-or-nothing tested. Initial combined run 153 diary + 69 nature + 54 Länsstyrelsen = 276 passed (including 9 new); final fixed-pin G1 rerun 9 passed. The old collector extractor failure documented by G0 is not fixed or rerun here. Synthetic test titles are deliberately limited, no real-data accuracy or recall claim. One pre-existing extractor regression title is reused as a test; no fresh diary content. No current external service calls, real data, private access, production or cost changes in this work.
+
+## G2a – supplementary evidence inventory (next, repo evidence only at first)
+
+Existing source registry [sources.yml](../data-platform/config/sources.yml) at blob 0d9135d808f518a96d06c910eeae01b91a3beabb is the basis for the following candidate order. Historical review states below are not fresh legal/service verification or authority to retrieve. Do not silently generalize between layers.
+
+| Priority | Candidate | Intended role | Existing evidence / limitation |
+|---|---|---|---|
+| 1 | lansstyrelsen.actions_in_water (Åtgärder i vatten, Länsstyrelserna + HaV) | Action record with own point/line/polygon and lifecycle, possible explicit diary ID linkage to investigate | Registry 2026-11-02 conditional green for published reuse with attribution. REST read MapServer points/lines/polygons EPSG:3006, MaxRecordCount 2000 recorded; connector not implemented; method, pagination, changes, exact layer/rights and actual linkage fields unverified. Not a completed action by default. |
+| 2 | Länsstyrelsen case-linked official decision / action map / other structured action register, if available | Strong direct case link where diary title lacks site | No confirmed product, ID field, access method, custody or rights; catalogue/metadata and existing correspondence inventory before any request; avoid broad document or personal-data collection. |
+| 3 | naturvardsverket.protected_areas / exact Länsstyrelsen protected-area components | Named reserve/object context | Central register layer-level rights amber, unknown exact products; no CC0 inheritance; not action footprint. |
+| 4 | lantmateriet.ortnamn | Name reference only, label points not true location boundaries | Exact product CC BY 4.0 with attribution recorded 2026-11-30; authorized STAC access required; no new query/custody authority. |
+| 5 | lansstyrelsen.vb_valuable_nature_areas; lansstyrelsen.norrbotten_gi_wetland_analysis | Regional candidate/landscape context, not action evidence | 2026-11-01 amber per-layer or exact record; incomplete coverage; no inferred rights. |
+| 6 | lansstyrelsen.gi_vg_small_waters | Regional context-only example | Registry CC0 for exact Västra Götaland component, not national coverage or inferred reuse of other GI layers. |
+| HOLD | Life2Taiga action sources | Potential direct action data, separate workstream | Owner pause and outstanding purpose/rights/custody remain; no retrieval or assumption that status changes. |
+
+G2a first inventory existing product roles, exact metadata/version/license evidence, coverage, spatial semantics, update/delete signals, attribution, secrecy/personal-data risk, and stable action ID vs diary ID fields (unknown stays unknown). Official metadata checks/new contact/acquisition separately bounded and approved if needed; no email sent here. No sample acquisition or reference data download.
+
+## G2b – separate synthetic cross-source join contract
+
+Preserve immutable original observations and independent source identities. Exact explicit shared case identifier (including authority/year/namespace) with verified source binding and independent semantic agreement is a candidate for confirmed linkage, not automatic publication. Independently reviewed case-specific evidence may support linkage when explicit common ID is absent. Conflicting IDs, stale/partial references, non-unique or many-to-many links, mismatched action status/geometry, proximity/date/topic/name-only correlations remain unresolved or review-only. Retain each matching reason and source version; no silently merged action or duplicate event. Multi-object case and one action with multiple cases must retain distinct provenance. Separate named-area reference, action geometry, approximate context, and unlocated. Reject sensitive data/publication unless separately reviewed.
+
+G3 preregister representative bounded real sample, frozen independent adjudication, metrics by reference precision, case-link accuracy, abstention, multi-site and coverage; new explicit owner approval, verified rights and private custody before actual bytes. G4 release only from independent gates; unlocated records can remain non-map internal observation candidates, not fake points. No baseline historical alerts, no false deletions on incomplete coverage.
+
+Next: G2a existing evidence inventory, then G2b synthetic join; schedule/method D2.2e.2, blind taxonomy D2.5 and Life2Taiga remain separate.
