@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "id": "D2.2e.5c",
+  "base": "4a824cf8b8cf2dcad09f62b29c1ff2fb7f6be244",
+  "source_id": "lansstyrelsen.public_diary",
+  "scope": "documentary_decision_packet_only",
+  "assessment_model": "P0.2a",
+  "pins": {
+    "docs/LANSSTYRELSEN_DIARY_METHOD_CLARIFICATION_2026-12-28.md": "f64165004a988d63fd2e006cb74d5cc295dcee4c",
+    "docs/LANSSTYRELSEN_DIARY_METHOD_EVIDENCE_D2_2E1_2026-12-28.md": "0ebbe075c5ba67ec0476bcd9f1981a95e315f5a1",
+    "docs/LANSSTYRELSEN_DIARY_FIELD_METHOD_D2_2E5A_V1.json": "52c44cae2ae88fb03c29324e2dcf43ede35796bd",
+    "docs/LANSSTYRELSEN_DIARY_PHRASE_MONTH_METHOD_D2_2E5B_2026-12-28.md": "baee2439beb52cde9d6200ec6659537ee9b9b305",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_V1.json": "2431de407cc02862792fb3e2b3b86a6a7058191d",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P01_20261228.md": "1532343d408bf453823cd23f44bdfa9bcf028f39",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P02A_20261228.md": "11be72fc69cfc949a4e1fa7f0d1eda2fc48518eb",
+    "scripts/shared_field_privacy_rehearsal.py": "3ca46c0fcbf7d0b46f05c9c80edac404ed18a5db",
+    "docs/LANSSTYRELSEN_DIARY_PAUSE_TRIGGER_CENSUS_D2_2E4_2026-12-28.md": "9508a20a44f1732b7bcbb4d824def9b995d55537",
+    "docs/LANSSTYRELSEN_DIARY_INTEGRATION_READINESS_D2_2F3_2026-12-28.md": "bbf7813183d226d81b751452a0ae6918c2174adb",
+    "docs/SKOGSSIKT_GD9_6E6F2B4A1_OWNER_LOCAL_PROVENANCE_20261228.md": "9a70aad54b6e4c32f430f52a254def9c8a3d492c",
+    "data-platform/config/sources.yml": "0d9135d808f518a96d06c910eeae01b91a3beabb"
+  },
+  "method_candidate": {
+    "county": "Länsstyrelsen i Norrbottens län",
+    "phrase": "naturvårdsbränning",
+    "calendar_month": "2026-12",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "not_before": "2027-01-01",
+    "proposal_only": true,
+    "filter_semantics": "unknown_requires_confirmation",
+    "run_kind": "one_manual_one_shot_no_schedule",
+    "scope_count": 1,
+    "ceiling": {
+      "sessions": 1,
+      "concurrent_sessions": 1,
+      "http_attempts_all_origins": 12,
+      "wire_bytes_both_directions": 1048576,
+      "decoded_response_bytes": 1048576,
+      "wall_seconds": 120,
+      "automatic_retries": 0,
+      "automatic_redirects": 0,
+      "detail_requests": 0,
+      "attachment_requests": 0
+    },
+    "ceiling_status": "unmeasured_discussion_only",
+    "actual_runtime_qualified": false,
+    "recurring_allowed": false
+  },
+  "pilot_levels": {
+    "method_only": {
+      "objective": "transport_and_scope_diagnostic_only",
+      "receipt": "minimized_internal_aggregate_candidate_only",
+      "row_identity": "not_retained_or_classified",
+      "coverage": "unknown_no_complete_observation_claim",
+      "unavoidable_raw_response_requires_prior_review": true,
+      "authorized": false
+    },
+    "coverage_probe": {
+      "objective": "separate_transient_scope_and_membership_quality",
+      "receipt": "aggregate_only_if_approved",
+      "row_identity": "separately_necessary_scoped_transient_identity_only_if_approved",
+      "coverage": "requires_independently_qualified_B3_B4_evidence",
+      "authorized": false
+    }
+  },
+  "requirements": {
+    "controller_and_role": {
+      "assessment": "INSUFFICIENT_EVIDENCE",
+      "needed": "identify accountable owner/controller, reviewer, operator, recipients and roles",
+      "verified": false
+    },
+    "purpose_and_necessity": {
+      "assessment": "QUALITATIVE_REVIEW",
+      "needed": "compare method-only technical receipt with transient field-level coverage and no-probe alternative",
+      "verified": false
+    },
+    "identifiability_and_join_risk": {
+      "assessment": "QUALITATIVE_REVIEW",
+      "needed": "unavoidable HTML and indirectly identifying case keys, sparse aggregates, no joins; verify minimization",
+      "verified": false
+    },
+    "source_rights_and_method": {
+      "assessment": "CONDITIONAL_SUPPORT",
+      "needed": "principle-level scraping support; actual scope/cap/method and current applicable terms missing",
+      "verified": false
+    },
+    "lawful_basis_or_documented_non_personal_scope": {
+      "assessment": "INSUFFICIENT_EVIDENCE",
+      "needed": "actual reception and derived receipt assessed per operation; no default legal basis",
+      "verified": false
+    },
+    "article_9_10_screen": {
+      "assessment": "INSUFFICIENT_EVIDENCE",
+      "needed": "risk from titles/unknown fields, no actual population checked; screen before real processing",
+      "verified": false
+    },
+    "retention_and_review_date": {
+      "assessment": "INSUFFICIENT_EVIDENCE",
+      "needed": "P0.3 verify no raw writes and correction/backup/restore controls, decide receipt lifetime separately",
+      "verified": false
+    },
+    "access_security_and_recipients": {
+      "assessment": "INSUFFICIENT_EVIDENCE",
+      "needed": "qualify actual supervised environment, no work-PC assumption, exact egress and lease",
+      "verified": false
+    },
+    "transparency_and_rights_workflow": {
+      "assessment": "INSUFFICIENT_EVIDENCE",
+      "needed": "document actual responsible process and rights workflow before any applicable processing",
+      "verified": false
+    },
+    "impact_assessment_screen": {
+      "assessment": "INSUFFICIENT_EVIDENCE",
+      "needed": "document screening and appropriate reviewer; no conclusion",
+      "verified": false
+    },
+    "independent_approval_and_revision": {
+      "assessment": "INSUFFICIENT_EVIDENCE",
+      "needed": "source method decision, independent evidence, owner grant and recheck, separate pause activation",
+      "verified": false
+    }
+  },
+  "rights": {
+    "documentary_method_principle": "CONDITIONAL_SUPPORT",
+    "exact_operational_method": "INSUFFICIENT_EVIDENCE",
+    "lawful_basis": null,
+    "retention_days": null,
+    "customer_release": "not_requested",
+    "assessment_is_not_authority": true
+  },
+  "execution": {
+    "environment": null,
+    "receipt_storage": null,
+    "actual_scope_grant": null,
+    "pause_activation_grant": null,
+    "source_contact_grant": null
+  },
+  "owner_options": {
+    "A": "approve_only_one_method_question_in_existing_thread_after_review_of_exact_draft",
+    "B": "no_contact_continue_offline_preview_and_shared_qualification",
+    "selected": null
+  },
+  "authority": {
+    "source_contact": false,
+    "source_requests": false,
+    "real_processing": false,
+    "raw_storage": false,
+    "derived_storage": false,
+    "recurring_automation": false,
+    "pause_activation": false,
+    "customer_release": false,
+    "production": false
+  },
+  "decision": "HOLD"
+}
