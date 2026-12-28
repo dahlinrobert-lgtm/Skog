@@ -85,9 +85,9 @@ def _transfer(source, dest):
         dest.write(source.read(min(READ_CHUNK, source.pending)))
 
 
-def _pair(client_ctx, server_ctx, end):
+def _pair(client_ctx, server_ctx, end, *, hostname=FIXTURE_HOST):
     ci, co, si, so = (ssl.MemoryBIO() for _ in range(4))
-    c = client_ctx.wrap_bio(ci, co, server_side=False, server_hostname=FIXTURE_HOST)
+    c = client_ctx.wrap_bio(ci, co, server_side=False, server_hostname=hostname)
     s = server_ctx.wrap_bio(si, so, server_side=True)
     done = [False, False]
     for _ in range(64):
@@ -120,13 +120,12 @@ def _send(peer, outgoing, incoming, data, end):
         _transfer(outgoing, incoming)
 
 
-def _parse_headers(data):
+def _header_fields(data):
     _need(data.endswith(b"\r\n\r\n"), "http_header")
     try:
         lines = data[:-4].decode("ascii").split("\r\n")
     except UnicodeError:
         raise Hold("http_header") from None
-    _need(lines[0] == "HTTP/1.1 200 OK", "http_status")
     pairs = []
     seen = set()
     for line in lines[1:]:
@@ -140,17 +139,23 @@ def _parse_headers(data):
         else:
             pairs.append((name, value))
     _need("connection" in seen and "content-length" in seen, "http_framing")
-    return _headers(tuple(pairs))
+    return lines[0], tuple(pairs)
 
 
-def _read_response(peer, end):
+def _parse_headers(data):
+    status, pairs = _header_fields(data)
+    _need(status == "HTTP/1.1 200 OK", "http_status")
+    return _headers(pairs)
+
+
+def _read_response(peer, end, *, parse_header=_parse_headers):
     header = bytearray()
     while not header.endswith(b"\r\n\r\n"):
         _deadline(end)
         b = peer.read(1)
         _need(bool(b) and len(header) + 1 <= HEADER_CAP, "http_header_cap_or_eof")
         header.extend(b)
-    length = _parse_headers(bytes(header))
+    length = parse_header(bytes(header))
     body = bytearray()
     while True:
         _deadline(end)
@@ -164,9 +169,10 @@ def _read_response(peer, end):
     return bytes(body)
 
 
-def _exchange(client_ctx, server_ctx, fixture, index, end):
-    c, s, ci, co, si, so = _pair(client_ctx, server_ctx, end)
-    request = _request(index)
+def _exchange_request(client_ctx, server_ctx, fixture, request, end, *,
+                      hostname=FIXTURE_HOST, parse_header=_parse_headers):
+    """Private fixture-only TLS exchange; no socket or real provider route."""
+    c, s, ci, co, si, so = _pair(client_ctx, server_ctx, end, hostname=hostname)
     _send(c, co, si, request, end)
     received = bytearray()
     while len(received) < len(request):
@@ -182,10 +188,15 @@ def _exchange(client_ctx, server_ctx, fixture, index, end):
         _transfer(so, ci)
     else:
         ci.write_eof()
-    body = _read_response(c, end)
+    body = _read_response(c, end, parse_header=parse_header)
     # Require the peer close_notify: an abrupt TLS EOF is an SSL error during read.
     _need(fixture.close_notify, "tls_truncation")
     _deadline(end)
+    return body, bytes(received)
+
+
+def _exchange(client_ctx, server_ctx, fixture, index, end):
+    body, _ = _exchange_request(client_ctx, server_ctx, fixture, _request(index), end)
     return body
 
 
