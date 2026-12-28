@@ -1,0 +1,55 @@
+name: Search Länsstyrelsen public diary
+
+# Review candidate: no live acquisition or publication while method is unresolved.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/lansstyrelsen_pager.py"
+      - "tests/test_lansstyrelsen_pager.py"
+      - "scripts/search_lansstyrelsen_diary.py"
+      - "scripts/search_lansstyrelsen_diary_browser.py"
+      - "scripts/persist_lansstyrelsen_diary.py"
+      - "scripts/test_persist_lansstyrelsen_diary.py"
+      - "scripts/audit_lansstyrelsen_diary_history.py"
+      - "scripts/test_audit_lansstyrelsen_diary_history.py"
+      - "scripts/test_lansstyrelsen_workflow_publication.py"
+      - ".github/workflows/lansstyrelsen-diary-search.yml"
+  pull_request:
+    paths:
+      - "scripts/lansstyrelsen_pager.py"
+      - "tests/test_lansstyrelsen_pager.py"
+      - "scripts/search_lansstyrelsen_diary.py"
+      - "scripts/search_lansstyrelsen_diary_browser.py"
+      - "scripts/persist_lansstyrelsen_diary.py"
+      - "scripts/test_persist_lansstyrelsen_diary.py"
+      - "scripts/audit_lansstyrelsen_diary_history.py"
+      - "scripts/test_audit_lansstyrelsen_diary_history.py"
+      - "scripts/test_lansstyrelsen_workflow_publication.py"
+      - ".github/workflows/lansstyrelsen-diary-search.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lansstyrelsen-diary-paused-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test diary history, source-response validation and publication contract
+        run: python -m unittest scripts.test_persist_lansstyrelsen_diary scripts.test_lansstyrelsen_diary_validation scripts.test_audit_lansstyrelsen_diary_history scripts.test_diary_county_coverage scripts.test_lansstyrelsen_workflow_publication tests.test_lansstyrelsen_pager tests.test_lansstyrelsen_action_leads
+      - name: Report acquisition not run
+        run: echo "DIARY_ACQUISITION_PAUSED; validation only; no observation or data publication."
