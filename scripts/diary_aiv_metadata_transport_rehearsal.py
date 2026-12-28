@@ -19,29 +19,8 @@ HEADER_CAP = 4096  # includes the newline; one reject sentinel may be read
 READ_CHUNK = 8192
 CLEANUP_SECONDS = 1.0
 
-# Only this constant program is spawned, with an index and an allowlisted scenario.
-# It does not import network, open files, receive arbitrary bodies or spawn children.
-_WORKER = r"""
-import json, os, sys, time
-index, scenario = int(sys.argv[1]), sys.argv[2]
-base = ("https://ext-geodata-acc.lansstyrelsen.se/arcgis/rest/services/"
-        "atgarderivatten/lst_aiv_read/MapServer")
-url = base + (("", "/0", "/1", "/2")[index]) + "?f=json"
-layers = [{"id": i, "name": n, "geometryType": g} for i, (n, g) in enumerate((
-    ("Punkt", "esriGeometryPoint"), ("Linje", "esriGeometryPolyline"),
-    ("Polygon", "esriGeometryPolygon")))]
-if index == 0:
-    obj = {"currentVersion": 11.1, "spatialReference": {"wkid": 3006},
-           "layers": layers, "maxRecordCount": 2000}
-else:
-    obj = dict(layers[index-1], type="Feature Layer", spatialReference={"wkid": 3006},
-               fields=[{"name":"FictionalOID","type":"esriFieldTypeOID"},
-                       {"name":"FictionalAction","type":"esriFieldTypeString"}],
-               objectIdField="FictionalOID", maxRecordCount=2000, hasAttachments=False)
-if scenario == "wrong_schema":
-    obj["features"] = [{"synthetic_marker": "NOT_FOR_OUTPUT"}]
-body = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode()
-if scenario == "max":
+_PIPE_EMITTER = r"""
+if scenario in ("max", "max_extra"):
     body = body.ljust(262144, b" ")
 if scenario == "oversize_body":
     body = body.ljust(262145, b" ")
@@ -84,12 +63,38 @@ else:
         write_all(body[:-1])
     else:
         write_all(body)
+        if scenario in ("extra_body", "max_extra"):
+            write_all(b"x")
 if scenario == "stall_exit":
     os.close(1)
     time.sleep(10)
 if scenario == "nonzero":
     sys.exit(7)
 """
+
+# Only this constant program is spawned, with an index and an allowlisted scenario.
+# It does not import network, open files, receive arbitrary bodies or spawn children.
+_WORKER = r"""
+import json, os, sys, time
+index, scenario = int(sys.argv[1]), sys.argv[2]
+base = ("https://ext-geodata-acc.lansstyrelsen.se/arcgis/rest/services/"
+        "atgarderivatten/lst_aiv_read/MapServer")
+url = base + (("", "/0", "/1", "/2")[index]) + "?f=json"
+layers = [{"id": i, "name": n, "geometryType": g} for i, (n, g) in enumerate((
+    ("Punkt", "esriGeometryPoint"), ("Linje", "esriGeometryPolyline"),
+    ("Polygon", "esriGeometryPolygon")))]
+if index == 0:
+    obj = {"currentVersion": 11.1, "spatialReference": {"wkid": 3006},
+           "layers": layers, "maxRecordCount": 2000}
+else:
+    obj = dict(layers[index-1], type="Feature Layer", spatialReference={"wkid": 3006},
+               fields=[{"name":"FictionalOID","type":"esriFieldTypeOID"},
+                       {"name":"FictionalAction","type":"esriFieldTypeString"}],
+               objectIdField="FictionalOID", maxRecordCount=2000, hasAttachments=False)
+if scenario == "wrong_schema":
+    obj["features"] = [{"synthetic_marker": "NOT_FOR_OUTPUT"}]
+body = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode()
+""" + _PIPE_EMITTER
 
 SCENARIOS = frozenset({
     "ok", "max", "fragment", "paced", "stall_header", "stall_body", "stall_exit",
@@ -188,11 +193,12 @@ def _frame(raw, index):
     return _headers(tuple(tuple(pair) for pair in pairs))
 
 
-def _exchange(root, index, scenario, deadline, counts):
+def _exchange_frame(root, command, parse_header, consume, deadline, counts):
+    """Private fixture-only pipe seam; callers supply fixed worker programs."""
     _deadline(deadline)
     counts[0] += 1
     proc = subprocess.Popen(
-        [sys.executable, "-I", "-S", "-c", _WORKER, str(index), scenario],
+        command,
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         env={}, cwd=root, close_fds=True, start_new_session=True,
     )
@@ -209,7 +215,7 @@ def _exchange(root, index, scenario, deadline, counts):
             header.extend(chunk)
             if chunk == b"\n":
                 break
-        declared = _frame(bytes(header), index)
+        declared = parse_header(bytes(header))
         body = bytearray()
         while True:
             room = min(PER_RESPONSE - len(body), TOTAL_BYTES - counts[2])
@@ -232,13 +238,9 @@ def _exchange(root, index, scenario, deadline, counts):
             raise Hold("deadline") from None
         _deadline(deadline)
         _need(status == 0, "worker_exit")
-        raw = bytes(body)
-        schema = _schema(raw, index)
+        result = consume(bytes(body))
         _deadline(deadline)
-        receipt = MetadataReceipt(PLAN[index].url, len(raw), hashlib.sha256(raw).hexdigest(),
-                                  "root" if index == 0 else str(index - 1), schema)
-        _deadline(deadline)
-        return receipt
+        return result
     finally:
         try:
             if proc.poll() is None:
@@ -250,6 +252,18 @@ def _exchange(root, index, scenario, deadline, counts):
             counts[3] += 1
         finally:
             proc.stdout.close()
+
+
+def _exchange(root, index, scenario, deadline, counts):
+    def consume(raw):
+        schema = _schema(raw, index)
+        _deadline(deadline)
+        return MetadataReceipt(PLAN[index].url, len(raw), hashlib.sha256(raw).hexdigest(),
+                               "root" if index == 0 else str(index - 1), schema)
+    return _exchange_frame(
+        root, [sys.executable, "-I", "-S", "-c", _WORKER, str(index), scenario],
+        lambda raw: _frame(raw, index), consume, deadline, counts)
+
 
 
 def run(root, grant, scenarios, *, session_seconds=TOTAL_MS / 1000):

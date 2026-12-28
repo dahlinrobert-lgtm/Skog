@@ -105,6 +105,20 @@ def _canonical(value):
                       allow_nan=False).encode("ascii")
 
 
+def _metadata_length(pairs):
+    # Reuse the common bounded header validator; no second header grammar.
+    headers = core._headers(pairs)
+    _need(not ({"location", "transfer-encoding", "set-cookie"} & headers.keys())
+          and headers.get("content-type") == "application/json"
+          and headers.get("content-encoding", "identity") == "identity", "metadata_headers")
+    size = headers.get("content-length")
+    _need(type(size) is str and re.fullmatch(r"[1-9][0-9]{0,8}", size) is not None,
+          "metadata_length")
+    count = int(size)
+    _need(count <= PER_RESPONSE, "metadata_budget")
+    return count
+
+
 def _frames(frames, urls):
     """Model bounded framed reads; inputs are already resident, not wire proof."""
     _need(type(frames) is tuple and len(frames) == len(urls) <= 4, "request_count")
@@ -117,15 +131,7 @@ def _frames(frames, urls):
         _need(_int(frame.elapsed_ms, 0, MAX_MS), "deadline")
         elapsed += frame.elapsed_ms
         _need(elapsed <= MAX_MS, "deadline")
-        # Reuse the common bounded header validator; no second header grammar.
-        headers = core._headers(frame.headers)
-        _need(not ({"location", "transfer-encoding", "set-cookie"} & headers.keys())
-              and headers.get("content-type") == "application/json"
-              and headers.get("content-encoding", "identity") == "identity", "metadata_headers")
-        size = headers.get("content-length")
-        _need(type(size) is str and re.fullmatch(r"[1-9][0-9]{0,8}", size) is not None,
-              "metadata_length")
-        count = int(size)
+        count = _metadata_length(frame.headers)
         _need(count <= PER_RESPONSE and total + count <= TOTAL_BYTES
               and type(frame.chunks) is tuple and 0 < len(frame.chunks) <= core.MAX_CHUNKS,
               "metadata_budget")
