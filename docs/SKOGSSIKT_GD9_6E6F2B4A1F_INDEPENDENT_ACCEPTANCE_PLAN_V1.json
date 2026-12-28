@@ -1,0 +1,488 @@
+{
+  "schema_version": "skogssikt_owner_witness_acceptance_plan_v1",
+  "task_id": "GD9.6e6f.2b.4a.1f",
+  "reference_base": "00a9015ebf3c54c76e3cfde07f391368c1b4d3a3",
+  "scope": "documentary_synthetic_owner_local_only",
+  "references": [
+    {
+      "path": "tests/test_sentinel_reference_laser_ftps_documentary_gate.py",
+      "git_blob": "3f3e8cb881cb3baea140d98400574d4951771ea6"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "git_blob": "ee151718cf488161fd6b1350a4a3c1ab7ae43e4d"
+    },
+    {
+      "path": "scripts/.gitattributes",
+      "git_blob": "cb08b851f0cd73181052616becfaa0d50e3dc4f4"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_evidence_contract.py",
+      "git_blob": "1770a0aa2118381d9aa77e8c2bef2ad0773eab5b"
+    },
+    {
+      "path": "scripts/test_inventory_owner_status_fixture.ps1",
+      "git_blob": "6268871a3fd49ff6b9bb2aa2918ef2fab6b41423"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py",
+      "git_blob": "66327f923fa7936f12177f33c07b92fd90703a18"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_build_origin_contract.py",
+      "git_blob": "109b82a54ee12332640df39007652532084791cf"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_linux_namespace_fixture.py",
+      "git_blob": "f06c135f47ef43b562fa0eab66d15a08278b1318"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c",
+      "git_blob": "48f415e34ed5fe94ca2f6bfca3a57cf2e20a5c3a"
+    },
+    {
+      "path": "scripts/diary_aiv_https_custody_rehearsal.py",
+      "git_blob": "d5799b633dbee337b4ed4e93c35e43bd26f35ef9"
+    },
+    {
+      "path": "scripts/source_acquisition_https_rehearsal.py",
+      "git_blob": "3f2c71d5c9edec41da399e6e12b15c984c55fb9f"
+    },
+    {
+      "path": "scripts/source_acquisition_metadata_mappers.py",
+      "git_blob": "dab61272de988bb23a5b5102a88655f2b9ccc00b"
+    },
+    {
+      "path": "scripts/source_acquisition_policy_rehearsal.py",
+      "git_blob": "1d72652215f4d8b14282522f58e25912b6bcfa63"
+    },
+    {
+      "path": "tests/test_source_acquisition_https_rehearsal.py",
+      "git_blob": "bd4572e40ce11cea112f28be2c3503894f7b0fcb"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_https_transport.py",
+      "git_blob": "713e53e36c4e1c53bb3a786526bc79d23d02e35d"
+    },
+    {
+      "path": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "git_blob": "d4b1f4269f3bdbfd175ab55142f70fb6ceee1d0e"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4_NATIVE_METHOD_QUALIFICATION_20261228.md",
+      "git_blob": "42b3008424027bcb1ce3a25e75b4f4007d529cac"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_file_contract.c",
+      "git_blob": "62ae3eed37a75c71d44fcc4e549e5e3ed11253ed"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+      "git_blob": "a61647e1e3b667f217847a519e765a0570b3b401"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_job_fixture.c",
+      "git_blob": "994504e9d53f0e12e7a4f2f50a0be2cfe1a29607"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_job_composition.c",
+      "git_blob": "a1d9c42332ded0d236f215138423758e914c3281"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "git_blob": "2eb80887c4aef47fdf736b2362afce8cab1ac96e"
+    },
+    {
+      "path": "scripts/source_acquisition_transport_rehearsal.py",
+      "git_blob": "37fe1cab0df3b8122dca681f5804db277b46865c"
+    },
+    {
+      "path": "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_20261228.md",
+      "git_blob": "ced238acf22050af207a9fff82fa832f114247b4"
+    },
+    {
+      "path": ".github/workflows/sentinel-reference-eligibility.yml",
+      "git_blob": "8c17a4312b5fd0889d0f230f492680fb55f78e49"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_route.py",
+      "git_blob": "111467d8419ff6111afabb4e41e37acc56a0a895"
+    },
+    {
+      "path": "tests/test_ci_sentinel_windows_route.py",
+      "git_blob": "11603c987c794c78946a432a379732548e3a3567"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_benchmark.py",
+      "git_blob": "7648d8afae299031ef835044ad8788535937dad2"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1D_BUILD_EVIDENCE_MATRIX_V1.json",
+      "git_blob": "630a6c224b1a87c102aff0d41710e67543b10215"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1E_SHARED_WINDOWS_SUPERVISOR_20261228.md",
+      "git_blob": "efb0425faaed2fb893185d54af57c9876a18efa2"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1E_SHARED_WINDOWS_SUPERVISOR_V1.json",
+      "git_blob": "18a98650f07f3e0ffc69ca53b4a1a5c27792d909"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1_OWNER_LOCAL_PROVENANCE_V1.json",
+      "git_blob": "5bdd2a06397e312d7f14aeb3acb6e0466c416aff"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A_OWNER_LOCAL_ACCEPTANCE_20261228.md",
+      "git_blob": "8d97a61f2399baa4ae13ce5d2a10e11a16fb7943"
+    },
+    {
+      "path": "docs/WINDOWS_OWNER_EXECUTION_READINESS.md",
+      "git_blob": "6827f35cebdec4c9a3c47fd5be3690e5972bb67b"
+    }
+  ],
+  "supervisor": {
+    "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1E_SHARED_WINDOWS_SUPERVISOR_V1.json",
+    "git_blob": "18a98650f07f3e0ffc69ca53b4a1a5c27792d909"
+  },
+  "prior_receipt": {
+    "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1_OWNER_LOCAL_PROVENANCE_V1.json",
+    "git_blob": "5bdd2a06397e312d7f14aeb3acb6e0466c416aff",
+    "schema": "gd9-owner-synthetic-receipt-v1",
+    "compatibility": "v2_candidate_not_runtime_or_automatic_migration"
+  },
+  "limits": {
+    "plaintext_http_header_bytes": 4096,
+    "internal_pipe_header_bytes": 4096,
+    "logical_body_bytes_per_response": 262144,
+    "logical_body_aggregate_bytes": 1048576,
+    "metadata_responses_max": 4,
+    "reject_sentinel_bytes_per_failing_reader": 1,
+    "native_existing_stdout_receipt_bytes": 1024,
+    "native_existing_stderr_bytes": 0,
+    "aggregate_sanitized_receipt_bytes": 4096,
+    "session_candidate_ms": 60000,
+    "kill_reap_cleanup_budget_ms": null,
+    "hard_wire_cap_bytes": null,
+    "allowed_live_requests": 0,
+    "authorized_owner_sessions": 0
+  },
+  "fixtures": [
+    {
+      "kind": "native_pattern",
+      "bytes": 4096,
+      "sha256": "8f04c27407f8082faf5e54b853caf7889a5fccca357e8f653799ab5a10d0d114"
+    },
+    {
+      "kind": "synthetic_zip",
+      "bytes": 144,
+      "sha256": "636eb0a4500eae642ac2e51f7dcf21cc5a600103cde2d3f351a66551fc01080a"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "P01",
+      "dimension": "runtime_pin",
+      "requirements": [
+        "S01",
+        "S03"
+      ],
+      "criteria": "Exact candidate source/build/dependency closure, legitimate distribution, reviewer verification and normal OS policy before owner activation; no package selected.",
+      "status": "UNKNOWN",
+      "decision": "HOLD"
+    },
+    {
+      "id": "P02",
+      "dimension": "scope_and_grant",
+      "requirements": [
+        "S01",
+        "S02",
+        "S07",
+        "S12"
+      ],
+      "criteria": "Exact fixed phase plan and separately approved one-shot scope, expiry, no retry/fallback, private device confirmed; no grant now.",
+      "status": "UNKNOWN",
+      "decision": "HOLD"
+    },
+    {
+      "id": "P03",
+      "dimension": "resident_root",
+      "requirements": [
+        "S01",
+        "S10"
+      ],
+      "criteria": "Approved disposable root creation and no-recall design qualified on separate evidence; no existing data, hardlinks/reparse/remote objects.",
+      "status": "UNKNOWN",
+      "decision": "HOLD"
+    },
+    {
+      "id": "P04",
+      "dimension": "process_and_framing",
+      "requirements": [
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S09"
+      ],
+      "criteria": "Independent qualification of Windows Job/pipe, logical framing and cancellation, parent time and separately reviewed cleanup budget; prior negative tests on qualified disposable environment.",
+      "status": "UNKNOWN",
+      "decision": "HOLD"
+    },
+    {
+      "id": "P05",
+      "dimension": "isolation",
+      "requirements": [
+        "S08"
+      ],
+      "criteria": "Independent no-egress evidence for exact selected environment/operation, without extrapolating AppContainer refusal or Linux evidence; any diagnostic needs distinct approval.",
+      "status": "UNKNOWN",
+      "decision": "HOLD"
+    },
+    {
+      "id": "P06",
+      "dimension": "witness_and_custody",
+      "requirements": [
+        "S10",
+        "S11",
+        "S12"
+      ],
+      "criteria": "Independent qualified reviewer, exact expectations, sanitized receipt method, proof of cleanup and retention/correction scope; durable actual custody separate.",
+      "status": "UNKNOWN",
+      "decision": "HOLD"
+    }
+  ],
+  "gate_observations": [
+    {
+      "id": "runtime_pin",
+      "requirements": [
+        "S01",
+        "S03"
+      ],
+      "preflight": "P01",
+      "observation": "Compare actual loaded reviewed package/runtime identity to independent preflight pin; actual runtime facts not published.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "normal_os_loading",
+      "requirements": [
+        "S01",
+        "S03"
+      ],
+      "preflight": "P01",
+      "observation": "Observe normal OS loading without bypass; deny/refusal/unknown stops.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "fixture_identity",
+      "requirements": [
+        "S01",
+        "S10"
+      ],
+      "preflight": "P03",
+      "observation": "Owned create-new fixture identity before/during/after, independent 4096/144-byte exact readback and digest only within fixed approved plan.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "reader_framing",
+      "requirements": [
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "preflight": "P04",
+      "observation": "Separate HTTP and IPC bounded framing, exact phase plan, logical caps and EOF, sentinel separation; parent validates before next phase.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "process_cleanup",
+      "requirements": [
+        "S02",
+        "S03",
+        "S06",
+        "S09"
+      ],
+      "preflight": "P04",
+      "observation": "Independent parent observes single lease, fixed child, assignment before resume, direct exit/empty Job and handles closed; no late success or replay.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "no_egress",
+      "requirements": [
+        "S08"
+      ],
+      "preflight": "P05",
+      "observation": "Independently qualified no-egress plus exact observed scope; absence of calls or socket error alone not PASS.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "owned_file_cleanup",
+      "requirements": [
+        "S02",
+        "S09",
+        "S10"
+      ],
+      "preflight": "P03",
+      "observation": "Verify only known owned payload objects cleaned; retain lease anti-replay evidence as reviewed; unknown object or cleanup HOLD.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "receipt_integrity",
+      "requirements": [
+        "S11",
+        "S12"
+      ],
+      "preflight": "P06",
+      "observation": "Independent comparison to fixed expected scope/revision, counters and result; no self-attest or automatic authority.",
+      "status": "NOT_RUN"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "T01",
+      "case_id": "candidate_identity_or_policy_mismatch",
+      "stage": "preflight",
+      "expected": "Reject before owner activation; no process created.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T02",
+      "case_id": "root_collision_or_cloud_recall_risk",
+      "stage": "preflight",
+      "expected": "Reject before content; preserve existing objects.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T03",
+      "case_id": "duplicate_lease_or_restart",
+      "stage": "qualification",
+      "expected": "No second dispatch; retained marker/independent replay evidence.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T04",
+      "case_id": "unexpected_child_or_handle",
+      "stage": "qualification",
+      "expected": "No resume on mismatch; cancel and verify closure.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T05",
+      "case_id": "malformed_or_duplicate_http_header",
+      "stage": "qualification",
+      "expected": "Reject before body delivery.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T06",
+      "case_id": "oversize_or_truncated_pipe_frame",
+      "stage": "qualification",
+      "expected": "Reject before body on header failure; bounded sentinel and no next phase.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T07",
+      "case_id": "aggregate_or_phase_mismatch",
+      "stage": "qualification",
+      "expected": "Stop prior to next dispatch; no promotion.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T08",
+      "case_id": "stall_late_success_or_exit_failure",
+      "stage": "qualification",
+      "expected": "Reject late/failed result; cancel/kill/reap bounded and independently observe empty Job.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T09",
+      "case_id": "partial_write_or_readback_mismatch",
+      "stage": "qualification",
+      "expected": "No accepted fixture; owned cleanup only.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T10",
+      "case_id": "egress_evidence_missing_or_contradictory",
+      "stage": "preflight",
+      "expected": "HOLD without socket/DNS probe.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T11",
+      "case_id": "cleanup_unknown_or_unexpected_object",
+      "stage": "qualification",
+      "expected": "Quarantine session; no recursive delete or restart.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T12",
+      "case_id": "receipt_or_expected_pin_mismatch",
+      "stage": "qualification",
+      "expected": "HOLD; no receipt acceptance or promotion.",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "T13",
+      "case_id": "fixed_positive_owner_candidate",
+      "stage": "future_owner_once",
+      "expected": "Only after full preflight and new grant: fixed signed-off phase plan; independent positive observation; live HOLD.",
+      "status": "NOT_RUN"
+    }
+  ],
+  "receipt_contract": {
+    "max_bytes": 4096,
+    "status_values": [
+      "PASS",
+      "FAIL",
+      "UNKNOWN",
+      "NOT_RUN"
+    ],
+    "counter_null_semantics": "NOT_RUN_or_unknown_not_observed",
+    "counter_zero_semantics": "independently_observed_zero_only",
+    "example_not_run": {
+      "schema_version": "gd9-owner-synthetic-receipt-v2-candidate",
+      "scope": "synthetic_owner_local",
+      "fixture_revision": null,
+      "gate_status": {
+        "runtime_pin": "NOT_RUN",
+        "normal_os_loading": "NOT_RUN",
+        "fixture_identity": "NOT_RUN",
+        "reader_framing": "NOT_RUN",
+        "process_cleanup": "NOT_RUN",
+        "no_egress": "NOT_RUN",
+        "owned_file_cleanup": "NOT_RUN",
+        "receipt_integrity": "NOT_RUN"
+      },
+      "counters": {
+        "sessions_started": null,
+        "fixture_bytes_verified": null,
+        "synthetic_metadata_responses": null,
+        "http_header_max_bytes": null,
+        "pipe_header_max_bytes": null,
+        "logical_body_max_response_bytes": null,
+        "logical_body_aggregate_bytes": null,
+        "http_reject_sentinel_bytes": null,
+        "pipe_reject_sentinel_bytes": null,
+        "provider_requests": null,
+        "private_files_read": null
+      },
+      "elapsed_ms": null,
+      "deadline_status": "NOT_RUN",
+      "cleanup_status": "NOT_RUN",
+      "review_status": "NOT_RUN",
+      "decision": "HOLD"
+    }
+  },
+  "owner_candidate": null,
+  "independent_reviewer": null,
+  "exact_phase_plan": null,
+  "actual_owner_grant": null,
+  "qualification_evidence": null,
+  "execution_authorized": false,
+  "provider_access": false,
+  "private_receipt_write": false,
+  "production": false,
+  "decision": "HOLD"
+}
