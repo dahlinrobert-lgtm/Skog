@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "id": "D2.2e.5a",
+  "base": "051c97700c356566722829cd3fe8cf8fc2413be2",
+  "source_id": "lansstyrelsen.public_diary",
+  "status": "DOCUMENTARY_HOLD",
+  "pins": {
+    "docs/LANSSTYRELSEN_DIARY_METHOD_CLARIFICATION_2026-12-28.md": "f64165004a988d63fd2e006cb74d5cc295dcee4c",
+    "docs/LANSSTYRELSEN_DIARY_COLLECTION_POLICY.md": "61e990c0a1976b4d9ae948a38e87578cac25c332",
+    "docs/LANSSTYRELSEN_DIARY_METHOD_EVIDENCE_D2_2E1_2026-12-28.md": "0ebbe075c5ba67ec0476bcd9f1981a95e315f5a1",
+    "docs/LANSSTYRELSEN_DIARY_PAUSE_TRIGGER_CENSUS_D2_2E4_2026-12-28.md": "9508a20a44f1732b7bcbb4d824def9b995d55537",
+    "docs/LANSSTYRELSEN_DIARY_INCREMENTAL_D2_2C_2026-12-27.md": "a3d1c126701d83cb4a7e0b391db7d0c3419fac14",
+    "docs/LANSSTYRELSEN_DIARY_INCREMENTAL_D2_2D_2026-12-27.md": "4cee4c1fc000677d761c626e65b5c77dfb373ed9",
+    "docs/LANSSTYRELSEN_DIARY_GEOCODING_G0_2026-12-28.md": "cfbb941063dc657d80dfae169dd82971e0dc8226",
+    "docs/LANSSTYRELSEN_NATURE_PRODUCTION_FIELD_REGISTER_P1B_V1.json": "332d2a57bd7afc04c9e3116c5cdeff40a63e7d5d",
+    "docs/LANSSTYRELSEN_NATURE_PRODUCTION_FIELD_QUALITY_P1B_2026-12-27.md": "41bbeb3254cd73b9922ae278cae85a12918e642a",
+    "scripts/search_lansstyrelsen_diary.py": "a86f30231105b70acbce5dd0047585fe6694f4df",
+    "scripts/search_lansstyrelsen_diary_browser.py": "2fe8c67642b619668ded1bc3c9c68e85ebc4d48d",
+    "scripts/persist_lansstyrelsen_diary.py": "641287a8fbb70ac8854c905a2c32bc7a6ac119b3",
+    "scripts/collect_lansstyrelsen_monthly_snapshot.py": "47a6c430e3a15a43f4020ccf7c5dc6835187a385",
+    "scripts/persist_lansstyrelsen_snapshots.py": "a65cb3bfd6deeb365d38864f1913ba8bb5698f95",
+    "scripts/collect_lansstyrelsen_case_handlings.py": "63aeeee2c12f77efc1dfe712a311b6ea4d219d7f",
+    "scripts/lansstyrelsen_diary_web_export.py": "10cfcd44bdde0c3ccf72370e5d105ea4e90fc5c9",
+    "scripts/lansstyrelsen_diary_geocoding.py": "4e626fdd47d8d4016b4e52ddf2daaf0ae25dd8c1",
+    "scripts/diary_collection_budget_rehearsal.py": "a1904bd7e52b52ddf7e9ee7d51ccc5c7499ff13c",
+    "scripts/diary_incremental_cursor_rehearsal.py": "6c59c18bc25b773d831cafffbe9048cfdde3222f",
+    "scripts/diary_delta_durable_compaction_rehearsal.py": "94a6de988d015f0aa723e6e8dad16a2af5caf38e",
+    ".github/workflows/lansstyrelsen-diary-search.yml": "f79c553b2b0a7efa7f2b15eba39cb084e85320a9",
+    ".github/workflows/lansstyrelsen-case-handling-history.yml": "26a7e95c56300273ae058d5d459d855eb6346e15",
+    ".github/workflows/lansstyrelsen-monthly-snapshots.yml": "8ab508a34f9118171d6e5eba3c1d102a191f7398",
+    ".github/workflows/lansstyrelsen-diary-geocoding-integration.yml": "2fd67694b4cdcd4a23f762a41b71a7fde3767264",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_V1.json": "2431de407cc02862792fb3e2b3b86a6a7058191d",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_20261228.md": "ced238acf22050af207a9fff82fa832f114247b4",
+    ".github/workflows/lansstyrelsen-nature-action-discovery.yml": "3ac7a585ca65a7d832b9ac0b4ac67588affa5085",
+    ".github/workflows/lansstyrelsen-action-discovery.yml": "029410b7a46efc92f88928d19a379d7bdade9d77",
+    ".github/workflows/lansstyrelsen-national-diary-discovery.yml": "5167057682bd314c3449c994a709a9d3948a80c5",
+    "data-platform/config/sources.yml": "0d9135d808f518a96d06c910eeae01b91a3beabb"
+  },
+  "p0": {
+    "profile": "lansstyrelsen.public_diary",
+    "field_occurrences": 51,
+    "views": {
+      "diary_state": 21,
+      "diary_snapshot": 13,
+      "diary_detail": 17
+    },
+    "classes": {
+      "linked_identity": 10,
+      "scoped_context": 20,
+      "opaque_container": 6,
+      "free_text": 4,
+      "direct_identifier": 3,
+      "location_linkage": 1,
+      "restricted_context": 7
+    },
+    "legal_basis": null,
+    "retention_days": null,
+    "customer_fields_approved": []
+  },
+  "proposed_operations": {
+    "linked_identity": "restricted_necessary_identity_only_if_approved",
+    "scoped_context": "minimized_context_only_if_approved",
+    "opaque_container": "exclude_whole_raw_container_and_identifying_urls",
+    "free_text": "exclude_default_review_transient_classification_only_if_approved",
+    "direct_identifier": "exclude_default",
+    "location_linkage": "exclude_default_no_postal_place_geocoding",
+    "restricted_context": "separate_detail_gate_no_collection"
+  },
+  "detail_override": "all_diary_detail_fields_excluded_from_initial_method",
+  "candidate_method": {
+    "state": "proposal_only_not_approved",
+    "route": "existing_public_browser_phrase_month_form_only_after_qualification",
+    "county": "Länsstyrelsen i Norrbottens län",
+    "phrase": "naturvårdsbränning",
+    "interval": "one_explicit_calendar_month_fixed_before_grant",
+    "scope_count": 1,
+    "launch": "one_manual_one_shot_first_no_schedule",
+    "recurring_review_option": {
+      "cadence": "at_most_weekly_same_current_calendar_month",
+      "minimum_hours_between_sessions": 168,
+      "scope_count_per_session": 1,
+      "rollover": "new_month_explicit_scope_review",
+      "not_approved": true
+    },
+    "proposed_ceiling": {
+      "sessions": 1,
+      "concurrent_sessions": 1,
+      "http_attempts_all_origins": 12,
+      "wire_bytes_both_directions": 1048576,
+      "decoded_response_bytes": 1048576,
+      "wall_seconds": 120,
+      "automatic_retries": 0,
+      "automatic_redirects": 0,
+      "detail_requests": 0,
+      "attachment_requests": 0
+    },
+    "budget_basis": "conservative_unmeasured_discussion_ceiling_not_fixture_or_provider_limit",
+    "hard_boundary_verified": false,
+    "method_approved": false,
+    "retention_approved": false
+  },
+  "keyword_sets": {
+    "daily": [
+      "naturvårdsbränning",
+      "vattenverksamhet"
+    ],
+    "wetlands": [
+      "våtmarksrestaurering",
+      "återvätning",
+      "dikespluggning",
+      "hydrologisk restaurering",
+      "igenläggning av diken",
+      "våtmarksanläggning"
+    ],
+    "forest_management": [
+      "naturvårdande skötsel",
+      "frihuggning",
+      "veteranisering",
+      "skapande av död ved",
+      "restaurering lövskog",
+      "skötselåtgärder skog"
+    ],
+    "watercourses": [
+      "biotopvård",
+      "vattendragsrestaurering",
+      "flottledsåterställning",
+      "utrivning vandringshinder",
+      "fiskväg",
+      "lekbotten"
+    ],
+    "meadows_pastures": [
+      "ängsrestaurering",
+      "betesrestaurering",
+      "naturbetesmark",
+      "slåtter",
+      "hamling",
+      "restaurering betesmark"
+    ],
+    "physical_works": [
+      "skogsbilväg",
+      "vägbyggnad",
+      "ledningsdragning",
+      "schaktning",
+      "utfyllnad",
+      "massupplag"
+    ],
+    "water_operations": [
+      "vattenverksamhet",
+      "markavvattning",
+      "dikesrensning",
+      "trumma",
+      "våtmarksanläggning",
+      "omgrävning av vattendrag"
+    ]
+  },
+  "authority": {
+    "real_collection": false,
+    "recurring_automation": false,
+    "personal_data_processing": false,
+    "private_storage": false,
+    "historical_migration": false,
+    "customer_release": false,
+    "workflow_activation": false,
+    "source_contact": false
+  },
+  "gate": "HOLD"
+}
