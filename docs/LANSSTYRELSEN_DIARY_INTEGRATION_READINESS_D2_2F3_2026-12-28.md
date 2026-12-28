@@ -22,7 +22,7 @@ Default-branch code search for exact geocoding filename returned exporter/map/wo
 
 | ID | Input / observation |
 | --- | --- |
-| O1 | Legacy fixture with features only -> two drawing objects (circle + marker) for one location; no receipt accepted. |
+| O1 | Legacy fixture with features only -> two drawing objects (circle + marker) for one location; no receipt required. |
 | O2 | After O1, HTTP 404 -> error message but previous two objects remain. |
 | O3 | After O1, missing features array -> previous objects remain. |
 | O4 | After O1, unchecked diary checkbox + applyVisibility in ordinary view -> diary layer still attached. |
