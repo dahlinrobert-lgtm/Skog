@@ -204,19 +204,23 @@ def _github_record(value, scope, p):
     return core.Record(scope, str(p.artifact_id), stamp, value["size_in_bytes"], digest[7:], expires)
 
 
+def _github_evidence(p, frames):
+    before, listed, exact, after = _frames(frames, github_routes(p))
+    scope, final = _github_scope(before, p), _github_scope(after, p)
+    _need(type(listed.get("total_count")) is int and listed["total_count"] == 1
+          and type(listed.get("artifacts")) is list and len(listed["artifacts"]) == 1,
+          "github_selection")
+    policy = core.Policy(scope, str(p.artifact_id),
+                         f"{GH}/artifacts/{p.artifact_id}/zip", "github-objects.invalid",
+                         "application/zip", p.byte_limit, MAX_MS)
+    obs = core.Observation(scope, final, (_github_record(listed["artifacts"][0], scope, p),),
+                           1, _github_record(exact, scope, p), p.observed_at)
+    return policy, obs
+
+
 def review_github(p, frames):
     try:
-        before, listed, exact, after = _frames(frames, github_routes(p))
-        scope, final = _github_scope(before, p), _github_scope(after, p)
-        _need(type(listed.get("total_count")) is int and listed["total_count"] == 1
-              and type(listed.get("artifacts")) is list and len(listed["artifacts"]) == 1,
-              "github_selection")
-        policy = core.Policy(scope, str(p.artifact_id),
-                             f"{GH}/artifacts/{p.artifact_id}/zip", "github-objects.invalid",
-                             "application/zip", p.byte_limit, MAX_MS)
-        obs = core.Observation(scope, final, (_github_record(listed["artifacts"][0], scope, p),),
-                               1, _github_record(exact, scope, p), p.observed_at)
-        return core.review_pin(policy, obs)
+        return core.review_pin(*_github_evidence(p, frames))
     except _Reject as e:
         return core.Result("unverified", str(e))
     except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
@@ -263,26 +267,30 @@ def _stac_record(entry, p, scope):
                        entry["expected_sha256"], p.lease_expires_at)
 
 
+def _stac_evidence(p, frames):
+    before, exact, after = _frames(frames, stac_routes(p))
+    first, item = _stac_inventory(before, p)
+    final, last_item = _stac_inventory(after, p)
+    _need(_canonical(item) == _canonical(exact) == _canonical(last_item),
+          "stac_exact_item")
+    # A normalized single-item readback is run through the same existing plan.
+    exact_entry, = build_download_plan({"status": "complete", "item_count": 1, "items": [exact]},
+                                       expected_codes=[p.selected], selected_codes=[p.selected],
+                                       allowed_hosts={"stac-assets.invalid"},
+                                       max_package_bytes=p.byte_limit, max_total_bytes=p.byte_limit)
+    scope = core.Scope("stac", p.collection, p.inventory_sha256)
+    policy = core.Policy(scope, p.selected, p.href, None, "application/zip", p.byte_limit, MAX_MS)
+    rec, end = _stac_record(first, p, scope), _stac_record(final, p, scope)
+    _need(rec == end, "stac_final")
+    obs = core.Observation(scope, scope, (rec,), 1, _stac_record(exact_entry, p, scope),
+                           p.observed_at)
+    return policy, obs
+
+
 def review_stac(p, frames):
     """STAC-shaped *normalized inventory* not a parser for raw STAC Features."""
     try:
-        before, exact, after = _frames(frames, stac_routes(p))
-        first, item = _stac_inventory(before, p)
-        final, last_item = _stac_inventory(after, p)
-        _need(_canonical(item) == _canonical(exact) == _canonical(last_item),
-              "stac_exact_item")
-        # A normalized single-item readback is run through the same existing plan.
-        exact_entry, = build_download_plan({"status": "complete", "item_count": 1, "items": [exact]},
-                                           expected_codes=[p.selected], selected_codes=[p.selected],
-                                           allowed_hosts={"stac-assets.invalid"},
-                                           max_package_bytes=p.byte_limit, max_total_bytes=p.byte_limit)
-        scope = core.Scope("stac", p.collection, p.inventory_sha256)
-        policy = core.Policy(scope, p.selected, p.href, None, "application/zip", p.byte_limit, MAX_MS)
-        rec, end = _stac_record(first, p, scope), _stac_record(final, p, scope)
-        _need(rec == end, "stac_final")
-        obs = core.Observation(scope, scope, (rec,), 1, _stac_record(exact_entry, p, scope),
-                               p.observed_at)
-        return core.review_pin(policy, obs)
+        return core.review_pin(*_stac_evidence(p, frames))
     except _Reject as e:
         return core.Result("unverified", str(e))
     except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
