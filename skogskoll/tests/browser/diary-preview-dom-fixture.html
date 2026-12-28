@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syntetiskt kartprov</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./diary-preview-dom-fixture.css">
+<script type="module" src="./diary-preview-dom-fixture.mjs"></script>
+</head>
+<body>
+<main>
+<h1>Syntetiskt kartprov</h1>
+<button id="toggle" type="button" aria-pressed="false">Förhandsvisning</button>
+<button id="focus-switch" type="button">Byt kartfokus</button>
+<p id="status" role="status" aria-live="polite" aria-atomic="true">Förhandsvisningen är avstängd.</p>
+<section id="shell" aria-label="Syntetisk kartyta">
+  <div id="base" aria-hidden="true">Ingen bakgrundskarta</div>
+  <div id="pane" hidden inert aria-hidden="true"></div>
+</section>
+<button id="after" type="button">Efter kartytan</button>
+</main>
+</body>
+</html>
