@@ -1,0 +1,326 @@
+{
+  "schema_version": "skogssikt_shared_windows_supervisor_contract_v1",
+  "task_id": "GD9.6e6f.2b.4a.1e",
+  "reference_base": "0a66cde7fb81a0bcf5b3cb5be9d4ef54976036a5",
+  "scope": "documentary_synthetic_owner_local_only",
+  "references": [
+    {
+      "id": "E01",
+      "path": "scripts/diary_aiv_https_custody_rehearsal.py",
+      "locator": "123-195,203-229",
+      "role": "HTTP plaintext framing, fixture TLS, disposable write/readback",
+      "git_blob": "d5799b633dbee337b4ed4e93c35e43bd26f35ef9"
+    },
+    {
+      "id": "E02",
+      "path": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "locator": "134-255",
+      "role": "POSIX lease, read and parent pipe supervision",
+      "git_blob": "d4b1f4269f3bdbfd175ab55142f70fb6ceee1d0e"
+    },
+    {
+      "id": "E03",
+      "path": "scripts/source_acquisition_https_rehearsal.py",
+      "locator": "80-251",
+      "role": "fixed profile, request binding, policy and custody",
+      "git_blob": "3f2c71d5c9edec41da399e6e12b15c984c55fb9f"
+    },
+    {
+      "id": "E04",
+      "path": "scripts/source_acquisition_metadata_mappers.py",
+      "locator": "17-19,108-150,151-299",
+      "role": "strict stage/mappers and metadata caps",
+      "git_blob": "dab61272de988bb23a5b5102a88655f2b9ccc00b"
+    },
+    {
+      "id": "E05",
+      "path": "scripts/source_acquisition_policy_rehearsal.py",
+      "locator": "176-269",
+      "role": "normalized hop, redirect, digest and scope validation",
+      "git_blob": "1d72652215f4d8b14282522f58e25912b6bcfa63"
+    },
+    {
+      "id": "E06",
+      "path": "scripts/sentinel_reference_laser_windows_job_fixture.c",
+      "locator": "138-231",
+      "role": "fixed child, suspended assignment, Job accounting and cleanup",
+      "git_blob": "994504e9d53f0e12e7a4f2f50a0be2cfe1a29607"
+    },
+    {
+      "id": "E07",
+      "path": "scripts/sentinel_reference_laser_windows_evidence_contract.py",
+      "locator": "14-105",
+      "role": "bounded separate native receipt and independent parent facts",
+      "git_blob": "1770a0aa2118381d9aa77e8c2bef2ad0773eab5b"
+    },
+    {
+      "id": "E08",
+      "path": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "locator": "entire",
+      "role": "owned guarded fixtures, existing reader/job composition",
+      "git_blob": "ee151718cf488161fd6b1350a4a3c1ab7ae43e4d"
+    },
+    {
+      "id": "E09",
+      "path": "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "locator": "entire",
+      "role": "fixed owned path fixture observation",
+      "git_blob": "2eb80887c4aef47fdf736b2362afce8cab1ac96e"
+    },
+    {
+      "id": "E10",
+      "path": "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c",
+      "locator": "entire",
+      "role": "hosted fixed AppContainer separate no-egress gap",
+      "git_blob": "48f415e34ed5fe94ca2f6bfca3a57cf2e20a5c3a"
+    },
+    {
+      "id": "E11",
+      "path": "scripts/sentinel_reference_laser_https_transport.py",
+      "locator": "44-173",
+      "role": "native candidate HTTPConnection and spawn gaps",
+      "git_blob": "713e53e36c4e1c53bb3a786526bc79d23d02e35d"
+    },
+    {
+      "id": "E12",
+      "path": "tests/test_source_acquisition_https_rehearsal.py",
+      "locator": "entire",
+      "role": "prior fixed HTTPS synthetic tests",
+      "git_blob": "bd4572e40ce11cea112f28be2c3503894f7b0fcb"
+    },
+    {
+      "id": "E13",
+      "path": "tests/test_sentinel_reference_laser_ftps_documentary_gate.py",
+      "locator": "1013-1179,1538-1590",
+      "role": "repeat, parent capture and prior hosted fixture tests",
+      "git_blob": "3f3e8cb881cb3baea140d98400574d4951771ea6"
+    },
+    {
+      "id": "E14",
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1D_BUILD_EVIDENCE_MATRIX_V1.json",
+      "locator": "entire",
+      "role": "seven build/provenance HOLD dimensions",
+      "git_blob": "630a6c224b1a87c102aff0d41710e67543b10215"
+    }
+  ],
+  "inherited_matrix": {
+    "path": "docs/SKOGSSIKT_GD9_6E6F2B4A1D_BUILD_EVIDENCE_MATRIX_V1.json",
+    "git_blob": "630a6c224b1a87c102aff0d41710e67543b10215",
+    "matched_pins": 28
+  },
+  "limits": {
+    "plaintext_http_header_bytes": 4096,
+    "internal_pipe_header_bytes": 4096,
+    "logical_body_bytes_per_response": 262144,
+    "logical_body_aggregate_bytes": 1048576,
+    "metadata_responses_max": 4,
+    "reject_sentinel_bytes_per_failing_reader": 1,
+    "native_existing_stdout_receipt_bytes": 1024,
+    "native_existing_stderr_bytes": 0,
+    "aggregate_sanitized_receipt_bytes": 4096,
+    "session_candidate_ms": 60000,
+    "kill_reap_cleanup_budget_ms": null,
+    "hard_wire_cap_bytes": null,
+    "allowed_live_requests": 0,
+    "authorized_owner_sessions": 0
+  },
+  "fixtures": {
+    "owned_file_bytes": 4096,
+    "invented_zip_bytes": 144,
+    "invented_zip_sha256": "636eb0a4500eae642ac2e51f7dcf21cc5a600103cde2d3f351a66551fc01080a",
+    "historical_profiles": {
+      "github_total_synthetic_exchanges": 6,
+      "stac_total_synthetic_exchanges": 4
+    },
+    "owner_exact_phase_plan": null
+  },
+  "phases": [
+    "preflight",
+    "lease",
+    "fixed_child",
+    "http_header",
+    "http_body",
+    "pipe_header",
+    "pipe_body",
+    "exit_and_reap",
+    "stage_validation",
+    "fixture_readback",
+    "owned_cleanup",
+    "independent_receipt",
+    "terminal_hold"
+  ],
+  "requirements": [
+    {
+      "id": "S01",
+      "dimension": "preflight_and_identity",
+      "evidence": [
+        "E07",
+        "E08",
+        "E14"
+      ],
+      "coverage": "partial",
+      "requirement": "Fixed reviewed runtime and source/fixture pins, trusted resident owned root, no existing private input. Verify provenance and W0-W4 before separately approved owner session; no chosen executable.",
+      "gap": "Exact package, trusted source-to-binary, policy, normal OS-loading, qualified reviewer.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S02",
+      "dimension": "single_lease",
+      "evidence": [
+        "E02",
+        "E03"
+      ],
+      "coverage": "partial",
+      "requirement": "Retain one-shot semantics: consume before first attempted dispatch, serialize, no retry/fallback, fail closed on ambiguity or collision. Marker only in approved owned scope; cleanup payload not replay state prematurely.",
+      "gap": "Windows-specific create-only lease/identity and crash/restart custody; POSIX flock not Windows.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S03",
+      "dimension": "fixed_process",
+      "evidence": [
+        "E06",
+        "E07",
+        "E13"
+      ],
+      "coverage": "partial",
+      "requirement": "Bind fixed reviewed child to session/phase; suspended creation, assign Job before resume, restricted inherited handles, independent process identity, no arbitrary executable/URL/command. No unexpected descendants.",
+      "gap": "Windows fixture has one ready event, no approved shared pipe/TLS binding, no qualified package.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S04",
+      "dimension": "http_plaintext",
+      "evidence": [
+        "E01",
+        "E03",
+        "E04",
+        "E11"
+      ],
+      "coverage": "partial",
+      "requirement": "Read header through CRLFCRLF within logical 4096 bytes before any body delivery; strict ASCII/closed framing, length and source-specific status/type. Reject malformed, duplicated fields, transfer coding, truncation or trailing bytes. Separate 256 KiB logical body limit and ≤1 reject sentinel at boundary per failed read layer.",
+      "gap": "Native HTTPConnection getresponse/read(size) cannot prove exact pre-buffer header/trailing-byte bounds; physical wire not bounded.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S05",
+      "dimension": "internal_pipe",
+      "evidence": [
+        "E02",
+        "E03",
+        "E06",
+        "E07"
+      ],
+      "coverage": "partial",
+      "requirement": "Parent independently bounds newline-delimited internal frame header to 4096 bytes; validates exact stage url/status/headers/auth/cookie shape before body. Per-stage body cap and aggregate; count reject sentinel separately and stop on first rejection. Pipe bytes are not additional provider body.",
+      "gap": "POSIX select/os.read and fcntl are not Windows; Windows bounded cancellable pipe/EOF and separate stderr evidence not qualified.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S06",
+      "dimension": "budget_and_deadline",
+      "evidence": [
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E11"
+      ],
+      "coverage": "partial",
+      "requirement": "One parent monotonic 60 s candidate session deadline starts before lease attempt and includes all subsequent work to final acceptance, no fresh budget per child; 4 metadata responses, 256 KiB each, 1 MiB logical aggregate. Outer timeout must reject late success, terminate/reap; cleanup limit is separate and not yet set.",
+      "gap": "Prior child local 60s and fixture waits not proof of shared hard deadline; spawn, storage, parsing and actual cancellation not proven.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S07",
+      "dimension": "source_validation_and_phase",
+      "evidence": [
+        "E03",
+        "E04",
+        "E05"
+      ],
+      "coverage": "partial",
+      "requirement": "Reuse exact stage and source metadata mappers; parent validates expected phase + independently expected plan before next dispatch; complete evidence before transfer. Different native source adapter semantics stay separate.",
+      "gap": "Windows binding and actual stage response/identity not proved; synthetic 6/4 profiles are not four approved live GETs.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S08",
+      "dimension": "no_egress_and_auth",
+      "evidence": [
+        "E01",
+        "E03",
+        "E05",
+        "E10"
+      ],
+      "coverage": "partial",
+      "requirement": "4a.2 in-memory synthetic only, no sockets/DNS/system CA/actual auth. Marker flags derived from actual fixed synthetic request, not caller assertion. Actual system trust/credential/egress and original redirect target separately gated in 4a.3/2c.",
+      "gap": "No-egress enforcement unqualified; no socket-provider error or omission of network activity may be promoted.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S09",
+      "dimension": "kill_reap_and_cleanup",
+      "evidence": [
+        "E02",
+        "E06",
+        "E07",
+        "E13"
+      ],
+      "coverage": "partial",
+      "requirement": "On all terminal failures cancel, terminate/reap direct child or assigned Job, observe empty Job and closed handles, independently confirm owned cleanup; never recursively delete unknown objects. Unknown cleanup quarantines session, no subsequent phase.",
+      "gap": "Actual total kill/reap/cleanup budget null; prior fixture waits are not hard process-tree guarantee, POSIX direct kill does not prove process-group cleanup.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S10",
+      "dimension": "fixture_custody",
+      "evidence": [
+        "E01",
+        "E03",
+        "E07",
+        "E08",
+        "E09"
+      ],
+      "coverage": "partial",
+      "requirement": "Only 4096-byte fixed owned fixture and pinned 144-byte invented ZIP; create-new, exact handle identity and independent readback/digest; no recall, overwrite or actual archive extraction. Disposable stage cleanup before positive synthetic observation.",
+      "gap": "Windows durable/ephemeral semantics, resident owned root, no-recall and identity before/during/after remain unqualified.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S11",
+      "dimension": "witness_and_receipt",
+      "evidence": [
+        "E06",
+        "E07",
+        "E13",
+        "E14"
+      ],
+      "coverage": "partial",
+      "requirement": "Separate native stdout receipt ≤1024 bytes with empty stderr for its existing fixture; private internal pipe header ≤4096 bytes; proposed aggregate sanitized receipt ≤4096 bytes under independent parent observations. Distinguish NOT_RUN from measured zero. No raw fields, provider IDs or private paths.",
+      "gap": "Independent reviewer unassigned and aggregate schema/witness acceptance plan not yet a qualified runtime; POSIX DEVNULL does not establish empty stderr.",
+      "decision": "HOLD"
+    },
+    {
+      "id": "S12",
+      "dimension": "operational_separation",
+      "evidence": [
+        "E03",
+        "E05",
+        "E14"
+      ],
+      "coverage": "missing",
+      "requirement": "All receipts HOLD for live even on synthetic consistency. Separate explicit grants for owner session, actual HTTPS trust/egress/runtime/private custody, metadata, original and archive. No fallback or automatic promotion.",
+      "gap": "No eligible selected owner package, actual transport or private destination qualified.",
+      "decision": "HOLD"
+    }
+  ],
+  "independent_reviewer": null,
+  "owner_candidate": null,
+  "actual_windows_binding_verified": false,
+  "actual_egress_verified": false,
+  "hard_deadline_verified": false,
+  "actual_private_custody_verified": false,
+  "execution_authorized": false,
+  "decision": "HOLD"
+}
