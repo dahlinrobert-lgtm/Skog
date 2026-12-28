@@ -200,6 +200,28 @@ def _hop(h):
     return _headers(h.headers)
 
 
+def _redirect_location(policy, status, headers):
+    _need(policy.redirect_host is not None and status == 302
+          and headers.get("content-length") == "0"
+          and not ({"transfer-encoding", "content-encoding", "set-cookie"} & headers.keys())
+          and "location" in headers, "redirect")
+    location = headers["location"]
+    target = _url(location)
+    _need(target.hostname == policy.redirect_host, "redirect_origin")
+    return location
+
+
+def _response_length(policy, rec, status, headers):
+    _need(status == 200 and not ({"location", "transfer-encoding", "set-cookie"} & headers.keys())
+          and headers.get("content-encoding", "identity") == "identity"
+          and headers.get("content-type") == policy.media_type,
+          "response_policy")
+    length = headers.get("content-length")
+    _need(type(length) is str and re.fullmatch(r"[1-9][0-9]{0,9}", length)
+          and int(length) == rec.size, "length")
+    return int(length)
+
+
 def review_transfer(policy, observation, transfer):
     """Check normalized trace and resident synthetic chunks, not wire limits.
 
@@ -218,26 +240,14 @@ def review_transfer(policy, observation, transfer):
         _need(first.request_url == policy.source_url and not first.cookie_present,
               "request_binding")
         if len(transfer.hops) == 2:
-            _need(policy.redirect_host is not None and first.status == 302
-                  and headers.get("content-length") == "0"
-                  and not ({"transfer-encoding", "content-encoding", "set-cookie"} & headers.keys())
-                  and "location" in headers, "redirect")
-            location = headers["location"]
-            target = _url(location)
-            _need(target.hostname == policy.redirect_host, "redirect_origin")
+            location = _redirect_location(policy, first.status, headers)
             last = transfer.hops[1]
             headers = _hop(last)
             _need(last.request_url == location
                   and not last.auth_present and not last.cookie_present, "redirect_binding_or_auth")
         else:
             last = first
-        _need(last.status == 200 and not ({"location", "transfer-encoding", "set-cookie"} & headers.keys())
-              and headers.get("content-encoding", "identity") == "identity"
-              and headers.get("content-type") == policy.media_type,
-              "response_policy")
-        length = headers.get("content-length")
-        _need(type(length) is str and re.fullmatch(r"[1-9][0-9]{0,9}", length)
-              and int(length) == rec.size, "length")
+        _response_length(policy, rec, last.status, headers)
         _need(_integer(transfer.body_elapsed_ms, 0, MAX_TIME_MS)
               and sum(h.elapsed_ms for h in transfer.hops) + transfer.body_elapsed_ms
               <= policy.time_limit_ms, "deadline")
