@@ -1,0 +1,42 @@
+{
+  "active": false,
+  "base": "2f394e463cf12dee1f0a889091be406b5161814b",
+  "monthly_unchanged_git_blob": "8ab508a34f9118171d6e5eba3c1d102a191f7398",
+  "files": [
+    {
+      "candidate": "lansstyrelsen-case-handling-history.yml.txt",
+      "target": ".github/workflows/lansstyrelsen-case-handling-history.yml",
+      "original_git_blob": "26a7e95c56300273ae058d5d459d855eb6346e15",
+      "candidate_sha256": "7d04668a0620b6dd403b28ada75d224824d30dd16dbc6f8d88b8612924ac9aab",
+      "bytes": 3263
+    },
+    {
+      "candidate": "lansstyrelsen-diary-all-county-validation.yml.txt",
+      "target": ".github/workflows/lansstyrelsen-diary-all-county-validation.yml",
+      "original_git_blob": "defdff4fe8064a80ecb4dc6e0272a10f5d05f9cb",
+      "candidate_sha256": "4f4a09e7c6fea4309de9ed5b74376f98e8fe18a7c56faaa26fe82b6f671aae71",
+      "bytes": 1180
+    },
+    {
+      "candidate": "lansstyrelsen-diary-form-debug.yml.txt",
+      "target": ".github/workflows/lansstyrelsen-diary-form-debug.yml",
+      "original_git_blob": "1043866180ce8c425d46e80151cb71874b25f8cf",
+      "candidate_sha256": "58e3e6d7c0e63925557d53918f6e14ac3d500c137bfe07b6408cbd7c8ca9f581",
+      "bytes": 725
+    },
+    {
+      "candidate": "lansstyrelsen-diary-search.yml.txt",
+      "target": ".github/workflows/lansstyrelsen-diary-search.yml",
+      "original_git_blob": "f79c553b2b0a7efa7f2b15eba39cb084e85320a9",
+      "candidate_sha256": "aad7f9e3f2645c91ac7802cd5a87f382be8529358b82563dd43c1b91b30ff42a",
+      "bytes": 2279
+    },
+    {
+      "candidate": "test_lansstyrelsen_workflow_publication.py.txt",
+      "target": "scripts/test_lansstyrelsen_workflow_publication.py",
+      "original_git_blob": "ce4eaa6185fa905753672ede9776cbf4990dbec6",
+      "candidate_sha256": "8f4f4c926cebc4fa3fcf5f84c1ef40dd65ac9c79738e7547562f75598ea19c64",
+      "bytes": 3875
+    }
+  ]
+}
