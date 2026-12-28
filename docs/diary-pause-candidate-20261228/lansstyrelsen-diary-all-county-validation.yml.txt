@@ -1,0 +1,34 @@
+name: Validate Länsstyrelsen all-county diary search
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/lansstyrelsen-diary-all-county-validation.yml"
+      - "scripts/search_lansstyrelsen_diary_browser.py"
+      - "scripts/lansstyrelsen_diary_validation.py"
+      - "scripts/lansstyrelsen_pager.py"
+      - "scripts/test_lansstyrelsen_diary_validation.py"
+      - "scripts/test_diary_county_coverage.py"
+      - "tests/test_lansstyrelsen_pager.py"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test diary history and source-response validation
+        run: |
+          python -m unittest scripts.test_persist_lansstyrelsen_diary scripts.test_lansstyrelsen_diary_validation scripts.test_diary_county_coverage
+          python -m unittest tests.test_lansstyrelsen_pager
+      - name: Report acquisition not run
+        run: echo "DIARY_ACQUISITION_PAUSED; fixture validation only; no all-county observation."

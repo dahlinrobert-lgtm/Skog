@@ -1,0 +1,71 @@
+"""Proposed replacement scoped to paused daily and retained monthly contracts.
+
+Apply only together with the four reviewed workflow replacements after approval.
+"""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+WF = ROOT / ".github/workflows"
+DAILY = (WF / "lansstyrelsen-diary-search.yml").read_text(encoding="utf-8")
+MONTHLY = (WF / "lansstyrelsen-monthly-snapshots.yml").read_text(encoding="utf-8")
+COUNTY = (WF / "lansstyrelsen-diary-all-county-validation.yml").read_text(encoding="utf-8")
+FORM = (WF / "lansstyrelsen-diary-form-debug.yml").read_text(encoding="utf-8")
+RESTORE = (WF / "lansstyrelsen-case-handling-history.yml").read_text(encoding="utf-8")
+
+
+class DiaryWorkflowPublicationTests(unittest.TestCase):
+    def test_daily_has_only_validation_route(self):
+        for text in (DAILY, COUNTY, FORM):
+            self.assertIn("contents: read", text)
+            self.assertIn("DIARY_ACQUISITION_PAUSED", text)
+            self.assertNotIn("schedule:", text)
+            self.assertNotIn("pull-requests: write", text)
+            self.assertNotIn("create-pull-request", text)
+            self.assertNotIn("playwright install", text)
+            self.assertNotIn("python scripts/search_lansstyrelsen_diary_browser.py", text)
+            self.assertNotIn("python scripts/persist_lansstyrelsen_diary.py", text)
+            self.assertNotIn("python scripts/probe_lansstyrelsen_diary.py", text)
+            self.assertNotIn("actions/upload-artifact", text)
+        self.assertIn("pull_request:", DAILY)
+        self.assertIn("push:", DAILY)
+        self.assertIn("workflow_dispatch:", DAILY)
+        self.assertIn("python -m unittest", DAILY)
+        self.assertIn("python -m unittest", COUNTY)
+        self.assertIn("python -m py_compile scripts/probe_lansstyrelsen_diary.py", FORM)
+
+    def test_restore_only_retains_reviewed_publication_branch_and_baseline(self):
+        self.assertNotIn("schedule:", RESTORE)
+        self.assertNotIn("push:", RESTORE)
+        self.assertNotIn("pull_request:", RESTORE)
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.restore_only == true && github.ref == 'refs/heads/main'", RESTORE)
+        self.assertNotIn("python scripts/collect_lansstyrelsen_case_handlings.py", RESTORE)
+        self.assertNotIn("playwright install", RESTORE)
+        self.assertNotIn("inputs.limit", RESTORE)
+        self.assertIn("e5e10effd88ce693e6f008ad1ea543166331dffe", RESTORE)
+        self.assertIn("python scripts/restore_lansstyrelsen_case_history.py", RESTORE)
+        self.assertIn("branch: automation/lansstyrelsen-case-handling-history", RESTORE)
+        self.assertIn("delete-branch: false", RESTORE)
+        self.assertNotIn("git push origin HEAD:main", RESTORE)
+
+    def test_monthly_existing_serialized_pr_publication_contract(self):
+        self.assertIn("pull-requests: write", MONTHLY)
+        self.assertIn("lansstyrelsen-diary-archive", MONTHLY)
+        self.assertIn("lansstyrelsen-validation-", MONTHLY)
+        self.assertIn("uses: peter-evans/create-pull-request@v7", MONTHLY)
+        self.assertIn("branch: automation/lansstyrelsen-diary-history", MONTHLY)
+        self.assertIn("pull_request:", MONTHLY)
+        self.assertNotIn("git push origin HEAD:main", MONTHLY)
+
+    def test_monthly_writer_publishes_only_snapshots_and_manifest(self):
+        self.assertIn("data/lansstyrelsen-diary/snapshots/", MONTHLY)
+        self.assertIn("data/lansstyrelsen-diary/snapshot-runs.jsonl", MONTHLY)
+        self.assertIn("if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'", MONTHLY)
+
+    def test_monthly_pr_validation_does_not_run_browser_collection(self):
+        self.assertIn("if: github.event_name != 'pull_request'", MONTHLY)
+        self.assertIn("workflow_dispatch:", MONTHLY)
+
+
+if __name__ == "__main__":
+    unittest.main()
