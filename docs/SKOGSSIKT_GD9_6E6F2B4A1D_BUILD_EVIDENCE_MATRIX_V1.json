@@ -1,0 +1,406 @@
+{
+  "schema_version": "skogssikt_build_evidence_matrix_v1",
+  "task_id": "GD9.6e6f.2b.4a.1d",
+  "reference_base": "9dead921c35c8e1f0e0d424e2fafa8078cceac17",
+  "scope": "documentary_existing_hosted_windows_fixtures_only",
+  "inherited_pins": 24,
+  "pins": [
+    {
+      "path": "tests/test_sentinel_reference_laser_ftps_documentary_gate.py",
+      "git_blob": "3f3e8cb881cb3baea140d98400574d4951771ea6"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "git_blob": "ee151718cf488161fd6b1350a4a3c1ab7ae43e4d"
+    },
+    {
+      "path": "scripts/.gitattributes",
+      "git_blob": "cb08b851f0cd73181052616becfaa0d50e3dc4f4"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_evidence_contract.py",
+      "git_blob": "1770a0aa2118381d9aa77e8c2bef2ad0773eab5b"
+    },
+    {
+      "path": "scripts/test_inventory_owner_status_fixture.ps1",
+      "git_blob": "6268871a3fd49ff6b9bb2aa2918ef2fab6b41423"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_pe_dependency_contract.py",
+      "git_blob": "66327f923fa7936f12177f33c07b92fd90703a18"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_build_origin_contract.py",
+      "git_blob": "109b82a54ee12332640df39007652532084791cf"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_linux_namespace_fixture.py",
+      "git_blob": "f06c135f47ef43b562fa0eab66d15a08278b1318"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c",
+      "git_blob": "48f415e34ed5fe94ca2f6bfca3a57cf2e20a5c3a"
+    },
+    {
+      "path": "scripts/diary_aiv_https_custody_rehearsal.py",
+      "git_blob": "d5799b633dbee337b4ed4e93c35e43bd26f35ef9"
+    },
+    {
+      "path": "scripts/source_acquisition_https_rehearsal.py",
+      "git_blob": "3f2c71d5c9edec41da399e6e12b15c984c55fb9f"
+    },
+    {
+      "path": "scripts/source_acquisition_metadata_mappers.py",
+      "git_blob": "dab61272de988bb23a5b5102a88655f2b9ccc00b"
+    },
+    {
+      "path": "scripts/source_acquisition_policy_rehearsal.py",
+      "git_blob": "1d72652215f4d8b14282522f58e25912b6bcfa63"
+    },
+    {
+      "path": "tests/test_source_acquisition_https_rehearsal.py",
+      "git_blob": "bd4572e40ce11cea112f28be2c3503894f7b0fcb"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_https_transport.py",
+      "git_blob": "713e53e36c4e1c53bb3a786526bc79d23d02e35d"
+    },
+    {
+      "path": "scripts/diary_aiv_metadata_transport_rehearsal.py",
+      "git_blob": "d4b1f4269f3bdbfd175ab55142f70fb6ceee1d0e"
+    },
+    {
+      "path": "docs/SKOGSSIKT_GD9_6E6F2B4_NATIVE_METHOD_QUALIFICATION_20261228.md",
+      "git_blob": "42b3008424027bcb1ce3a25e75b4f4007d529cac"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_file_contract.c",
+      "git_blob": "62ae3eed37a75c71d44fcc4e549e5e3ed11253ed"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+      "git_blob": "a61647e1e3b667f217847a519e765a0570b3b401"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_job_fixture.c",
+      "git_blob": "994504e9d53f0e12e7a4f2f50a0be2cfe1a29607"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_reader_job_composition.c",
+      "git_blob": "a1d9c42332ded0d236f215138423758e914c3281"
+    },
+    {
+      "path": "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "git_blob": "2eb80887c4aef47fdf736b2362afce8cab1ac96e"
+    },
+    {
+      "path": "scripts/source_acquisition_transport_rehearsal.py",
+      "git_blob": "37fe1cab0df3b8122dca681f5804db277b46865c"
+    },
+    {
+      "path": "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_20261228.md",
+      "git_blob": "ced238acf22050af207a9fff82fa832f114247b4"
+    },
+    {
+      "path": ".github/workflows/sentinel-reference-eligibility.yml",
+      "git_blob": "8c17a4312b5fd0889d0f230f492680fb55f78e49"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_route.py",
+      "git_blob": "111467d8419ff6111afabb4e41e37acc56a0a895"
+    },
+    {
+      "path": "tests/test_ci_sentinel_windows_route.py",
+      "git_blob": "11603c987c794c78946a432a379732548e3a3567"
+    },
+    {
+      "path": "scripts/ci_sentinel_windows_benchmark.py",
+      "git_blob": "7648d8afae299031ef835044ad8788535937dad2"
+    }
+  ],
+  "includes": [
+    {
+      "source": "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c",
+      "local": [
+        "scripts/sentinel_reference_laser_windows_path_fixture.c",
+        "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+        "scripts/sentinel_reference_laser_windows_job_fixture.c"
+      ],
+      "external_headers": []
+    },
+    {
+      "source": "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c",
+      "local": [],
+      "external_headers": [
+        "stdbool.h",
+        "stdio.h",
+        "stdlib.h",
+        "string.h",
+        "wchar.h",
+        "winsock2.h",
+        "windows.h",
+        "userenv.h",
+        "objbase.h",
+        "sddl.h"
+      ]
+    },
+    {
+      "source": "scripts/sentinel_reference_laser_windows_file_contract.c",
+      "local": [],
+      "external_headers": [
+        "stdbool.h",
+        "stddef.h",
+        "stdint.h",
+        "stdio.h",
+        "string.h"
+      ]
+    },
+    {
+      "source": "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+      "local": [],
+      "external_headers": [
+        "stdbool.h",
+        "stdint.h",
+        "stdio.h",
+        "string.h",
+        "windows.h"
+      ]
+    },
+    {
+      "source": "scripts/sentinel_reference_laser_windows_job_fixture.c",
+      "local": [],
+      "external_headers": [
+        "stdbool.h",
+        "stdint.h",
+        "stdio.h",
+        "string.h",
+        "windows.h",
+        "wchar.h"
+      ]
+    },
+    {
+      "source": "scripts/sentinel_reference_laser_windows_reader_job_composition.c",
+      "local": [
+        "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+        "scripts/sentinel_reference_laser_windows_job_fixture.c"
+      ],
+      "external_headers": []
+    },
+    {
+      "source": "scripts/sentinel_reference_laser_windows_path_fixture.c",
+      "local": [],
+      "external_headers": [
+        "stdbool.h",
+        "stdint.h",
+        "stdio.h",
+        "string.h",
+        "wchar.h",
+        "windows.h"
+      ]
+    }
+  ],
+  "external_headers": [
+    "objbase.h",
+    "sddl.h",
+    "stdbool.h",
+    "stddef.h",
+    "stdint.h",
+    "stdio.h",
+    "stdlib.h",
+    "string.h",
+    "userenv.h",
+    "wchar.h",
+    "windows.h",
+    "winsock2.h"
+  ],
+  "recipes": [
+    {
+      "id": "ordinary",
+      "source_paths": [
+        "scripts/sentinel_reference_laser_windows_file_contract.c",
+        "scripts/sentinel_reference_laser_windows_reader_fixture.c",
+        "scripts/sentinel_reference_laser_windows_job_fixture.c",
+        "scripts/sentinel_reference_laser_windows_reader_job_composition.c",
+        "scripts/sentinel_reference_laser_windows_path_fixture.c",
+        "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c"
+      ],
+      "flags": [
+        "-std=c17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-O2",
+        "-static"
+      ],
+      "variant": null,
+      "evidence": "test:L794-797,L838-841,L885-889,L926-930,L957-961,L1062-1065",
+      "slots_per_source": 1
+    },
+    {
+      "id": "repeat",
+      "source_paths": [
+        "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c"
+      ],
+      "flags": [
+        "-std=c17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-O2",
+        "-frandom-seed=skogssikt-native-repeat-v1",
+        "-static",
+        "-Wl,--no-insert-timestamp"
+      ],
+      "variant": null,
+      "evidence": "origin:L37-39; test:L1013-1060",
+      "slots_per_source": 2
+    },
+    {
+      "id": "inventory_1",
+      "source_paths": [
+        "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c"
+      ],
+      "flags": [
+        "-std=c17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-O2",
+        "-static",
+        "-DSKOGSSIKT_INVENTORY_JSON_FIXTURE=1"
+      ],
+      "variant": 1,
+      "evidence": "test:L1197-1218",
+      "slots_per_source": 1
+    },
+    {
+      "id": "inventory_2",
+      "source_paths": [
+        "scripts/sentinel_reference_laser_windows_guarded_reader_job_composition.c"
+      ],
+      "flags": [
+        "-std=c17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-O2",
+        "-static",
+        "-DSKOGSSIKT_INVENTORY_JSON_FIXTURE=2"
+      ],
+      "variant": 2,
+      "evidence": "test:L1197-1218",
+      "slots_per_source": 1
+    },
+    {
+      "id": "appcontainer",
+      "source_paths": [
+        "scripts/sentinel_reference_laser_windows_appcontainer_fixture.c"
+      ],
+      "flags": [
+        "-std=c17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-O2",
+        "-static",
+        "-luserenv",
+        "-ladvapi32",
+        "-lole32",
+        "-lws2_32"
+      ],
+      "variant": null,
+      "evidence": "test:L1507,L1538-1559; library arguments follow output",
+      "slots_per_source": 1
+    }
+  ],
+  "historical_compiler": {
+    "revision": "98ebfb0a5231e50cf0e400a44a4c6caae8a80e23",
+    "compiler_sha256": "0aeaac2ec1ba2fb290ad3a4bbe7b76d5baedd3743530e5da6d64fb57a2d71850",
+    "version": "15.2.0",
+    "target": "x86_64-w64-mingw32",
+    "kind": "historical_hosted_reference_only"
+  },
+  "rows": [
+    {
+      "id": "B01",
+      "dimension": "source_inputs",
+      "evidence_status": "partial",
+      "observed": "Exact 7 C fixture files, direct include graph, 24 inherited pins and exact test/route files.",
+      "missing": "Full candidate source tree, generated inputs, preprocessed include closure, checkout byte normalization and witness closure.",
+      "verification_method": "Independent source inventory + include dependency trace + before/after hashes for exact nominated revision.",
+      "reviewer": "unassigned_qualified_independent",
+      "operational_decision": "HOLD"
+    },
+    {
+      "id": "B02",
+      "dimension": "toolchain",
+      "evidence_status": "partial",
+      "observed": "Historical GCC driver version/target/hash and current code checks bounded driver bytes; no compiler executed here.",
+      "missing": "Verified release origin, actual backend, specs, assembler, linker and build helper identities/versions/digests.",
+      "verification_method": "Review trusted distribution record and capture exact toolchain closure in separate approved disposable build.",
+      "reviewer": "unassigned_qualified_independent",
+      "operational_decision": "HOLD"
+    },
+    {
+      "id": "B03",
+      "dimension": "sdk",
+      "evidence_status": "partial",
+      "observed": "Direct external header names and explicit AppContainer link flags from source/recipe only.",
+      "missing": "Resolved header file paths within reviewed package, recursive includes, SDK/UCRT/import/static library versions/digests, implicit libs/objects and linker resolution.",
+      "verification_method": "Independent include and link-map evidence with package origin; redact owner identifiers; no owner probe now.",
+      "reviewer": "unassigned_qualified_independent",
+      "operational_decision": "HOLD"
+    },
+    {
+      "id": "B04",
+      "dimension": "environment_recipe",
+      "evidence_status": "partial",
+      "observed": "Pinned workflow + route and benchmark source; windows-latest, Python 3.12, revision check, runtime tuple, ordinary/repeat/variant/AppContainer recipes distinct.",
+      "missing": "Immutable image, Actions revision pins, exact interpreter and toolchain environment, complete build input and command record for candidate.",
+      "verification_method": "Independently reviewed exact image/toolchain/recipe manifest and isolated build witness, not floating labels.",
+      "reviewer": "unassigned_qualified_independent",
+      "operational_decision": "HOLD"
+    },
+    {
+      "id": "B05",
+      "dimension": "independent_binary",
+      "evidence_status": "missing",
+      "observed": "Existing same-toolchain two-slot comparison contract and formerly reported hosted result only.",
+      "missing": "Independent builder with trusted source/build closure; exact candidate bytes/hash comparison; no candidate selected.",
+      "verification_method": "Two separately trusted build environments with declared deterministic recipe; document mismatch as HOLD.",
+      "reviewer": "unassigned_qualified_independent",
+      "operational_decision": "HOLD"
+    },
+    {
+      "id": "B06",
+      "dimension": "distribution_publisher",
+      "evidence_status": "missing",
+      "observed": "No approved distribution or owner binary; Git integrity not trusted publisher.",
+      "missing": "Legitimate distribution channel, exact binary version/digest, publisher identity and appropriate signatures/trust policy.",
+      "verification_method": "Separate qualified reviewer verifies package and channel before any owner loading; no installation.",
+      "reviewer": "unassigned_qualified_independent",
+      "operational_decision": "HOLD"
+    },
+    {
+      "id": "B07",
+      "dimension": "loaded_runtime",
+      "evidence_status": "partial",
+      "observed": "Historical ordinary PE import census and static inspector only; static link does not imply no dependencies.",
+      "missing": "Actually resolved OS/API-set/DLL/runtime modules, including dynamic loads of exact nominated binary; normal policy/AV approval.",
+      "verification_method": "Independently observed loaded-module closure on separately authorized qualified runtime; no present owner run.",
+      "reviewer": "unassigned_qualified_independent",
+      "operational_decision": "HOLD"
+    }
+  ],
+  "owner_candidate": null,
+  "independent_reviewer": null,
+  "actual_build_provenance_verified": false,
+  "actual_runtime_provenance_verified": false,
+  "actual_execution_authorized": false,
+  "decision": "HOLD"
+}
