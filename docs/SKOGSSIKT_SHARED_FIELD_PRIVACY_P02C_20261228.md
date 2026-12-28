@@ -1,0 +1,62 @@
+# Skogssikt P0.2c – konkret kvalitativ bedömning av diariets första metod-/täckningskandidater (2026-12-28)
+
+**Dokumentärt beslutsunderlag; ingen ny faktisk behandling eller kundrelease.** [P0.2b #2622](https://github.com/dahlinrobert-lgtm/Skog/pull/2622) verifierad mergad vid `afe2a56fc137f02d6002e89c60b063961fa2b1de`. Återanvänd [D2.2e.5c #2621](LANSSTYRELSEN_DIARY_FIRST_PROBE_DECISION_D2_2E5C_2026-12-28.md), [P0.2a](SKOGSSIKT_SHARED_FIELD_PRIVACY_P02A_20261228.md), [P0.2b](SKOGSSIKT_SHARED_FIELD_PRIVACY_P02B_20261228.md) och [befintlig rättighetsmatris](rights-and-restrictions-matrix.md). Detta är en faktiskt utförd dokumentär bedömning av befintligt underlag, inte en faktisk personuppgiftsinventering, fullständig behandlingsjournal, rättsligt utlåtande, körinstruktion eller nytt tillstånd. Den [maskinläsbara sammanställningen](SKOGSSIKT_SHARED_FIELD_PRIVACY_P02C_V1.json) kan granskas och senare återanvändas av gemensam metodik; ingen ny källspecifik runtime-policy.
+
+## 1. Vad underlaget faktiskt stöder
+
+- **Metod:** 28 dec-beskedet är positiv vägledning på principnivå med undantag; tidigare 7 dec-besked beskriver öppet visade uppgifter, sparande/jämförelse och kommersiellt återbruk inom sin avgränsning. Detta är inte ett generellt förbud; inte heller ett formellt godkännande av exakt anropsfrekvens, nationell omfattning eller automatiserad drift. [Sanerat besked #2609](LANSSTYRELSEN_DIARY_METHOD_CLARIFICATION_2026-12-28.md), [historisk korrespondensgranskning](LANSSTYRELSEN_DIARY_METHOD_EVIDENCE_D2_2E1_2026-12-28.md). Ingen ny läsning av privat mejl eller myndighetsportal.
+- **Export/API:** historiskt negativt svar 16 nov för den efterfrågade export-/API-tjänsten; ingen ny tjänst eller förändringsfeed verifierad. Inte återupprepa samma exportfråga; endast separat exakt metodfråga om ägaren godkänner.
+- **Integritet:** myndigheten har uppmärksammat indirekta personuppgifter, särskilt diarienummer. Faktiska förekomster, rå HTML/metadata, rättslig grund och retention ej fastställda. Även en enstaka läsning innan eventuell rensning kan utgöra behandling om personuppgifter tas emot; ett anonymt resultat skulle inte i sig bevisa att tidigare steg var anonyma. Ingen allmän slutsats om varje diariefälts rättsläge.
+- **Öppet datastöd:** [Digg om öppna datalagen och personuppgifter](https://www.digg.se/kunskap-och-stod/oppna-och-delade-data/vagledning-om-oppna-datalagen/krav-vid-tillgangliggorande-av-data-for-vidareutnyttjande/krav-pa-sakerhet-och-skydd-av-personuppgifter) skiljer tillgängliggörande från gällande dataskyddskrav; ingen överföring av myndighetens rättsliga grund till Skogssikt. [GDPR art. 4–6, 9–10, 14–22, 25, 32, 35–36](https://eur-lex.europa.eu/legal-content/SV/TXT/?uri=CELEX%3A32016R0679), [IMY om intresseavvägning](https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/rattslig-grund/intresseavvagning/), [IMY om identifierbarhet](https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/introduktion-till-gdpr/personuppgifter), [IMY om konsekvensbedömning](https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/konsekvensbedomning/nar-ska-en-konsekvensbedomning-genomforas/) kontrollerade som generellt rättsligt stöd 2026-12-28. Eventuella rättsliga särregler och villkor för exakt behandling behöver bedömas separat, ingen ny juridisk slutsats.
+
+## 2. Minsta ändamål före val av uppgifter
+
+| Nivå | Konkret föreslaget ändamål | Mindre ingripande alternativ och disposition |
+|---|---|---|
+| U – offline | Utveckla/validera transport, kontroller, metadata och livscykel med gamla dokumentära/syntetiska fixtures. | Räcker för fortsatt utveckling utan rå mottagning; inte för att bevisa verklig portaltrafik eller kvalitet. Ingen ny källbehandling. |
+| M – metoddiagnostik | Om senare separat godkänt: fastställa om en enda avgränsad form kan fungera inom sagt transport-/scopebehov. | Ingen avsiktlig selektion av enskilda diariefält, ingen ID-matchning/titelklassificering/täckningsclaim. Endast minimerat internt tekniskt aggregatkvitto om nödvändigt, granskat och tillåtet; behov av varje mått, risk för små tal och livslängd prövas. Oundviklig rå HTML kräver föregående prövning, inte utgå från att den kan filtreras bort före mottagning. |
+| C – täckningsdiagnostik | Endast senare separat tillstånd: oberoende kontroll av scope, medlemskap, kollision, dubblett, terminal och fullständighet. | Pröva först om aggregat eller annan verifierbar, mindre identifierande nyckel kan räcka. Om inte: en avgränsad transient identitetskandidat, ingen beständig rå ID. C är inte ett automatiskt nästa nätanrop efter M. B3/B4 bevis krävs, aldrig historiska larm från första baseline. |
+
+För M/C kvarstår exakt **föreslaget**, ej godkänt Norrbotten × naturvårdsbränning × december 2026 efter 1 jan 2027, oförändrad omätt diskussionsram 12 HTTP-försök, 1 MiB wire båda riktningar, separat 1 MiB avkodat svar, 120 s, en session, inga retries/redirects/detaljer/bilagor. Inget nytt eller utökat scope, ingen faktiskt bokad körning. Vid otillräcklig minimering, fysisk hardcap/egress eller filtersemantik HOLD – inte öka budget eller falla tillbaka på äldre collector.
+
+## 3. Fältminimering – 51/51 befintliga P0-förekomster
+
+- **M:** 0 av 51 P0-fält avsiktligt selekterade. Ett tekniskt aggregatkvitto är en separat kandidatrepresentation (inte ny P0-fältväg och inte godkänt lagringsschema). Att ingen avsiktlig fältselektion sker bevisar inte att rå svarspayload saknar fält eller personuppgifter.
+- **C:** endast sex dokumentära kandidater i `diary_snapshot`, inte godkänt payloadschema eller exakt verifierad providerfältmappning. `diary_number` endast om nödvändig transient scoped identitet inte kan ersättas med mindre ingripande bevis; `county`, `registration_interval`, `search_terms` avgränsar konfigurerad kontext (ej oberoende bevis på levererat scope); `run_id` och `observed_at` är lokalt föreslagna metadata, ej bevis på källsemantik. Om identitetskandidaten inte räcker för verkligt kvalitetsbevis blir C HOLD, inte automatiskt lägga till fler fält.
+- Övriga **45/51** förekomster inte valda i första C-designen, inklusive alla 17 detaljförekomster, alla råa rubriker/hela kolumnobjekt, länkar, postort/avsändare och övriga ID/digester. Detta är ändamålsspecifik minimering, **inte** ett nytt generellt förbud. Framtida kategori/geografi/kundvy separat granskning P0.4/P0.5; befintlig historik orörd.
+- Alla 51 har faktisk payloadmappning ej verifierad, all authority false. Exakta P0 source/product/version/view/path/purpose/operation/recipient ska sedan bindas per behandling; verklig produktversion, mottagare och godkänd operation ännu okända. Ingen påhittad komplettering med en fixtureversion eller syntetisk receipt som faktisk evidens. Ingen anonymitetströskel antagen.
+
+## 4. Sex dimensioner, ingen summerad legalpoäng
+
+| Dimension | Dokumentärt utfall för relevanta delfrågor |
+|---|---|
+| Åtkomst/metod | CONDITIONAL_SUPPORT på principnivå; INSUFFICIENT_EVIDENCE exakt form-/frekvens-/filter-/belastningsstöd |
+| Licens/avtal | CONDITIONAL_SUPPORT historiskt avgränsat återbruk; INSUFFICIENT_EVIDENCE exakt aktuell payload/avtal/rättigheter |
+| Rätt/integritet | QUALITATIVE_REVIEW för nödvändighet och intresseavvägning; INSUFFICIENT_EVIDENCE faktisk rå mottagning, grund och art. 9–10 |
+| Säkerhet/retention | INSUFFICIENT_EVIDENCE fysisk runtime, custody, roller, skydd och livscykel |
+| Kvalitet/färskhet | INSUFFICIENT_EVIDENCE aktuell källsemantik, interval/terminal/täckning |
+| Mottagare | QUALITATIVE_REVIEW för minimerat internt kvitto; separat framtida kundderivat, inte begärt i M/C |
+
+Intresseavvägning enligt art. 6.1 f är ett **alternativ att kvalificerat pröva**, inte en utsedd rättslig grund. Möjligt konkret intresse: tekniskt underlag för att korrekt och resurseffektivt avgöra om en naturvårdsbevakning kan byggas. För M: bevisa varför U inte kan möta den specifika tekniska frågan, varför just en rå mottagning behövs och varför lägre belastning/minimerad lösning inte räcker; väg de registrerades rimliga förväntningar, exponering och risker mot det intresset. För C: separat intresse, behov av ID och andra alternativ, inga samkörningar. Dokumentera faktiskt ansvar, verkliga risker, eventuella särskilda kategorier/lagöverträdelser samt tillämpliga krav innan någon körning. Ingen vald legal grund eller verifierad icke-personuppgift, inget automatiskt lågriskantagande och ingen generell rättighetsbedömning för moderna portalen eller andra produkter.
+
+## 5. Beslutsbevis – konkret arbetskö
+
+Elva P0.1-krav behåller exakt status i #2621; tabellen fördjupar bevisbehov, inte påstår stängda krav. Full lista med dokumenterat nuläge och nästa bevis i JSON.
+
+| Arbetsområde | Nästa konkreta bevis före verklig M- eller C-behandling |
+|---|---|
+| Ansvar/roller och öppenhet/rättigheter | Identifiera faktiskt personuppgiftsansvarig, operatör, mottagare/biträden, ansvarig handläggning och kontaktväg; pröva informationsplikten enligt art. 14 när tillämplig, motivera eventuellt undantag, visa rättelse/åtkomst/övriga rättigheter. Roller ännu inte utsedda. |
+| Ändamål/nödvändighet, identifierbarhet, rättslig grund, art. 9–10 | Separat M/C-kvalificering, minsta mottagna svar, möjliga känsliga/lagöverträdelseuppgifter, kvalificerad bedömning av grund och alternativ innan mottagning. Ingen raw-payloadinspektion här. |
+| Källrättigheter och metod, tekniskt stöd | Ägarens A/B-val i #2621, separat källa/metodunderlag, fysisk hardcap/egress/lease/stop, oberoende bevis om filter och vid C medlemskap; ingen antagen rätt till automatiserad veckokörning. |
+| Retention och säkerhet | P0.3: visa versionerad korrigering, minimerat kvitto, ingen oavsiktlig rålogg/lagring, backup/restore och derivat, separat motiverad faktisk receipt-tid och omprövning. Inget valt antal dagar. |
+| Konsekvensbedömning och godkännande | Dokumenterad screening av sannolik hög risk enligt art. 35 (kvalificerad reviewer); erforderlig konsekvensbedömning före behandling om tillämplig, eventuell art. 36-bedömning vid kvarstående hög risk. Oberoende teknisk och behandlingsgranskning, nytt exakt scopegrant och separat trigger-/pausebeslut. |
+
+Ägaren har inte i detta underlag valt A (en exakt metodfråga efter separat avstämning) eller B (fortsätta offline utan kontakt). Inget mejl skickas; separat godkännande behövs. **Fortsätt P0.3 offline** utan att föregripa valet. D2.2e.5d avvaktar konkret underlag/val; #2621:s öppna frågor ska inte ersättas av fler positiva syntetiska receipts. P0.4/5 separat kombination/minimerad kundvisning, P0.6 separat verklig pilot efter kvalificering. D2.2f.7 syntetisk payload admission [#2623](LANSSTYRELSEN_DIARY_PREVIEW_PAYLOAD_D2_2F7_2026-12-28.md) mergad, D2.2f.8 separat offline DOM/browser acceptance; D2.2e.5 aktivering och realdata, P1c/D2.5b1/G3/G4/AIV, privat custody, kundrelease och Life2Taiga fortsatt HOLD/paus. Ingen ändring av befintliga källstatusar, rättigheter eller historik.
+
+## 6. Dokumentkontroll och preflight
+
+Elva exakta Git-blobpins från main, 51/51 exakta vy/path/klass/ändamål mot P0, 11/11 krav-ID/status mot #2621/P0, metodkandidat och cap identiska, ingen detaljselektion eller authority. 8/8 direkta paritets-/strukturkontroller, separat positiv kandidatkontroll och 19/19 negativa dokumentmutationer avvisade (pins, scope/cap, metod, grund/retention/version, fält, val, authority). Engångskontroll av genererad dokumentstruktur, **inte** runtime-test eller ny legal verifiering. #2622:s 83 lokala PASS historiska, ej omkörda för dokumentändringen. Ingen ny workflow, providerkontakt, faktisk data/privat data, originalfil, privat lagring, resursåtgärd eller produktions-/kundändring.
+
+Bas main `afe2a56fc137f02d6002e89c60b063961fa2b1de`, tre centrala dokument lästa. 23 observerade öppna PR-filuppsättningar, åtta äldre överlapp endast central handover kvar för separat REVIEW, ingen aktiv ny målfilöverlapp observerad; inte global reservation. Bevara full tidigare handover. Source/data overview oförändrade, ingen auto-merge.
+
+**Förnyad preflight:** #2623 och #2624 verifierade mergade vid main `9dead921c35c8e1f0e0d424e2fafa8078cceac17`; separat syntetiskt preview-modul/test/dokument, Mistral-disposition och additiv central handover. Elva evidenspins återlästa exakt med oförändrad SHA och text; tre centrala main-dokument återlästa, full tidigare text bevarad. D2.2f.8 ersätter föregående D2.2f.7-plan, utan verklig källa/visning. Ingen extern rådgivning beställd här. Ingen data-/rättighets-/workflowstatus ändrad.
