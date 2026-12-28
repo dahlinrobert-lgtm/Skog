@@ -1,0 +1,741 @@
+{
+  "schema": 1,
+  "id": "P0.2c",
+  "base": "afe2a56fc137f02d6002e89c60b063961fa2b1de",
+  "source_id": "lansstyrelsen.public_diary",
+  "pins": {
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P0_V1.json": "2431de407cc02862792fb3e2b3b86a6a7058191d",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P02A_20261228.md": "11be72fc69cfc949a4e1fa7f0d1eda2fc48518eb",
+    "docs/SKOGSSIKT_SHARED_FIELD_PRIVACY_P02B_20261228.md": "f1999ee9e15cc8389ae9450e6773fe9269979fdc",
+    "docs/LANSSTYRELSEN_DIARY_FIRST_PROBE_DECISION_D2_2E5C_2026-12-28.md": "46702808a5c06091644cee05c12a0d7b586cc5f2",
+    "docs/LANSSTYRELSEN_DIARY_FIRST_PROBE_DECISION_D2_2E5C_V1.json": "720b08a4989bf62e62dbee1746c8bca7574f0308",
+    "docs/LANSSTYRELSEN_DIARY_FIELD_METHOD_D2_2E5A_V1.json": "52c44cae2ae88fb03c29324e2dcf43ede35796bd",
+    "docs/LANSSTYRELSEN_DIARY_METHOD_CLARIFICATION_2026-12-28.md": "f64165004a988d63fd2e006cb74d5cc295dcee4c",
+    "docs/LANSSTYRELSEN_DIARY_METHOD_EVIDENCE_D2_2E1_2026-12-28.md": "0ebbe075c5ba67ec0476bcd9f1981a95e315f5a1",
+    "docs/rights-and-restrictions-matrix.md": "0180dea06e8107d6a62205acc8516b5c42c889f9",
+    "scripts/shared_field_privacy_rehearsal.py": "3ca46c0fcbf7d0b46f05c9c80edac404ed18a5db",
+    "scripts/shared_privacy_assessment_journal_rehearsal.py": "19224d60696d496af4464217f13ab3bda22eb7fd"
+  },
+  "assessment": "documentary_candidate_not_actual_journal_or_authority",
+  "method_reference": "D2.2e.5c",
+  "method_candidate": {
+    "county": "Länsstyrelsen i Norrbottens län",
+    "phrase": "naturvårdsbränning",
+    "calendar_month": "2026-12",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "not_before": "2027-01-01",
+    "proposal_only": true,
+    "filter_semantics": "unknown_requires_confirmation",
+    "run_kind": "one_manual_one_shot_no_schedule",
+    "scope_count": 1,
+    "ceiling": {
+      "sessions": 1,
+      "concurrent_sessions": 1,
+      "http_attempts_all_origins": 12,
+      "wire_bytes_both_directions": 1048576,
+      "decoded_response_bytes": 1048576,
+      "wall_seconds": 120,
+      "automatic_retries": 0,
+      "automatic_redirects": 0,
+      "detail_requests": 0,
+      "attachment_requests": 0
+    },
+    "ceiling_status": "unmeasured_discussion_only",
+    "actual_runtime_qualified": false,
+    "recurring_allowed": false
+  },
+  "owner_option": null,
+  "actual_product_version": null,
+  "actual_recipient": null,
+  "legal_basis": null,
+  "retention_days": null,
+  "levels": {
+    "M": {
+      "purpose": "transport_scope_diagnostic_only",
+      "deliberate_record_fields": 0,
+      "unavoidable_raw_reception": "prior_review_required",
+      "aggregate_receipt": "candidate_only_if_necessary_and_approved",
+      "coverage": "unknown",
+      "authorized": false
+    },
+    "C": {
+      "purpose": "separate_coverage_quality",
+      "identity": "one scoped identifier candidate only if necessary",
+      "context": "configured_or_locally_generated_metadata_candidates",
+      "unavoidable_raw_reception": "prior_review_required",
+      "coverage": "requires_independent_B3_B4_evidence",
+      "authorized": false
+    },
+    "U": {
+      "purpose": "offline_existing_documents_and_synthetic_fixtures_only",
+      "new_source_receipt": false,
+      "authorized": false
+    }
+  },
+  "findings": [
+    {
+      "dimension": "access_method",
+      "question": "principle",
+      "status": "CONDITIONAL_SUPPORT",
+      "reason": "Existing sanitized 28 Dec clarification; exact route not cleared."
+    },
+    {
+      "dimension": "access_method",
+      "question": "exact_method",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "reason": "Proposed one-shot scope/cap, filter and environment unverified."
+    },
+    {
+      "dimension": "license_contract",
+      "question": "limited_reuse",
+      "status": "CONDITIONAL_SUPPORT",
+      "reason": "Historical scoped open-visible information reuse; not a new general license."
+    },
+    {
+      "dimension": "license_contract",
+      "question": "exact_payload_and_terms",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "reason": "No current exact terms and payload review."
+    },
+    {
+      "dimension": "law_privacy",
+      "question": "necessity_and_balance",
+      "status": "QUALITATIVE_REVIEW",
+      "reason": "Potential Article 6(1)(f) assessment; no adopted basis."
+    },
+    {
+      "dimension": "law_privacy",
+      "question": "actual_scope",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "reason": "Actual raw reception, potential identifiers, special categories and offence-data screen unknown."
+    },
+    {
+      "dimension": "security_retention",
+      "question": "actual_controls",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "reason": "P0.3 work, qualified runtime, recipient, actual receipt and retention pending."
+    },
+    {
+      "dimension": "quality_freshness",
+      "question": "source_properties",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "reason": "No verified source interval/terminal/coverage or recent actual observation."
+    },
+    {
+      "dimension": "recipient",
+      "question": "internal_minimized_receipt",
+      "status": "QUALITATIVE_REVIEW",
+      "reason": "Necessity and residual identification risk of aggregate receipt to be assessed."
+    },
+    {
+      "dimension": "recipient",
+      "question": "customer_projection",
+      "status": "QUALITATIVE_REVIEW",
+      "reason": "Not requested in M or C; separate later assessment."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "controller_and_role",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "documented": "Accountability and identity of the actual controller, operator, recipients and any processors are not established.",
+      "next_evidence": "Project owner to identify accountable entity; qualified reviewer must confirm roles and contact process.",
+      "verified": false
+    },
+    {
+      "id": "purpose_and_necessity",
+      "status": "QUALITATIVE_REVIEW",
+      "documented": "M can address transport and scope without deliberately selecting any record fields; C is a different objective and U meets offline needs.",
+      "next_evidence": "Document necessity per receipt item; compare offline simulation, lower-load route and scope-only method before any C identity.",
+      "verified": false
+    },
+    {
+      "id": "identifiability_and_join_risk",
+      "status": "QUALITATIVE_REVIEW",
+      "documented": "Raw HTML content unknown; case numbers may identify indirectly; sparse aggregates and linkage may remain identifying.",
+      "next_evidence": "Separate raw reception, C transient identity, and aggregate receipt; prove minimization and isolation, no joins.",
+      "verified": false
+    },
+    {
+      "id": "source_rights_and_method",
+      "status": "CONDITIONAL_SUPPORT",
+      "documented": "Existing principle-level conditional support and older scoped reuse response; exact method, load and current applicable terms unverified.",
+      "next_evidence": "Owner may separately approve one exact method question; evaluate response or documented evidence, no automatic contact.",
+      "verified": false
+    },
+    {
+      "id": "lawful_basis_or_documented_non_personal_scope",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "documented": "Article 6(1)(f) is a candidate for qualified assessment, not adopted; anonymous receipt cannot prove raw reception anonymous.",
+      "next_evidence": "Determine actual controller, exact interest, necessity, balance, and separate basis/applicability of each operation.",
+      "verified": false
+    },
+    {
+      "id": "article_9_10_screen",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "documented": "Titles/unknown content may pose special-category or offence-data risks; presence or absence not established.",
+      "next_evidence": "Pre-run screen based on documented response schema and qualified reviewer; if unavoidable content cannot be lawfully handled, redesign or hold.",
+      "verified": false
+    },
+    {
+      "id": "retention_and_review_date",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "documented": "No selected duration; raw writes deliberately excluded from M/C design; diagnostic receipt risk persists.",
+      "next_evidence": "P0.3 verify lifecycle, rights correction, backup restore, then choose justified time per actual receipt and review.",
+      "verified": false
+    },
+    {
+      "id": "access_security_and_recipients",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "documented": "No chosen environment, verified physical limits, egress, access or cleanup evidence.",
+      "next_evidence": "Qualify shared supervisory boundary and actual private role/custody; no raw logging/export/AI.",
+      "verified": false
+    },
+    {
+      "id": "transparency_and_rights_workflow",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "documented": "No identified controller or adopted rights workflow; indirect source may trigger Article 14 duties when applicable.",
+      "next_evidence": "Resolve notice content, channels, applicable exceptions and rights/correction verification before real processing.",
+      "verified": false
+    },
+    {
+      "id": "impact_assessment_screen",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "documented": "Public source, aggregation/combination possibilities and unknown received data are risk factors, not a finding of high or low risk.",
+      "next_evidence": "Qualified reviewer document Article 35 screening and complete required assessment before processing if applicable.",
+      "verified": false
+    },
+    {
+      "id": "independent_approval_and_revision",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "documented": "P0.2b verifies synthetic metadata form only; no independent legal or runtime approval.",
+      "next_evidence": "Document evidence and qualified independent review; separately approve exact scope and pause/activation; re-review on change.",
+      "verified": false
+    }
+  ],
+  "fields": [
+    {
+      "view": "diary_state",
+      "path": "diary_number",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "record_key",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "content_hash",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "diary",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "status",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "source_date",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "columns.Beslutsdatum",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "columns.Kommun",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "source_url",
+      "privacy_class": "opaque_container",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "query_term",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "queries_seen",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "last_query_total",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "last_query_page",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "first_observed_at",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "last_observed_at",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "observation_count",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "title",
+      "privacy_class": "free_text",
+      "purpose_candidate": "derived_classification_only_if_necessary",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "columns.Avsändare/mottagare",
+      "privacy_class": "direct_identifier",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "columns",
+      "privacy_class": "opaque_container",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "links",
+      "privacy_class": "opaque_container",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_state",
+      "path": "columns.Postort",
+      "privacy_class": "location_linkage",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "diary_number",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "transient_identity_candidate_only_if_indispensable",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "content_hash",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "county",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "configured_context_candidate_not_source_membership_proof",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "run_id",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "locally_generated_run_metadata_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "observed_at",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "locally_generated_observation_metadata_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "registration_interval",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "configured_context_candidate_not_verified_filter_semantics",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "matching_intervals",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "search_terms",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "configured_context_candidate_not_verified_filter_semantics",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "source_date",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "status",
+      "privacy_class": "scoped_context",
+      "purpose_candidate": "coverage_freshness_or_source_semantics",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "title",
+      "privacy_class": "free_text",
+      "purpose_candidate": "derived_classification_only_if_necessary",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "public_case_url",
+      "privacy_class": "opaque_container",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_snapshot",
+      "path": "columns",
+      "privacy_class": "opaque_container",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "case.diary_number",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "case_key",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "handlings[].handling_number",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "handlings[].handling_key",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "content_hash",
+      "privacy_class": "linked_identity",
+      "purpose_candidate": "identity_reconciliation",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "case.diary",
+      "privacy_class": "restricted_context",
+      "purpose_candidate": "separate_detail_quality_review",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "case.registered_date",
+      "privacy_class": "restricted_context",
+      "purpose_candidate": "separate_detail_quality_review",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "case.status",
+      "privacy_class": "restricted_context",
+      "purpose_candidate": "separate_detail_quality_review",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "case.decision_date",
+      "privacy_class": "restricted_context",
+      "purpose_candidate": "separate_detail_quality_review",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "case.municipality",
+      "privacy_class": "restricted_context",
+      "purpose_candidate": "separate_detail_quality_review",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "handlings[].date",
+      "privacy_class": "restricted_context",
+      "purpose_candidate": "separate_detail_quality_review",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "observed_at",
+      "privacy_class": "restricted_context",
+      "purpose_candidate": "separate_detail_quality_review",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "case.title",
+      "privacy_class": "free_text",
+      "purpose_candidate": "derived_classification_only_if_necessary",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "handlings[].title",
+      "privacy_class": "free_text",
+      "purpose_candidate": "derived_classification_only_if_necessary",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "case.sender_recipient",
+      "privacy_class": "direct_identifier",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "handlings[].sender_recipient",
+      "privacy_class": "direct_identifier",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    },
+    {
+      "view": "diary_detail",
+      "path": "source_url",
+      "privacy_class": "opaque_container",
+      "purpose_candidate": "none_proposed",
+      "M": "not_deliberately_selected",
+      "C": "not_selected_for_initial_coverage_candidate",
+      "actual_payload_mapping_verified": false,
+      "authorized": false
+    }
+  ],
+  "authority": {
+    "source_contact": false,
+    "source_requests": false,
+    "real_processing": false,
+    "raw_storage": false,
+    "derived_storage": false,
+    "recurring_automation": false,
+    "pause_activation": false,
+    "customer_release": false,
+    "production": false
+  },
+  "decision": "HOLD"
+}
