@@ -1,0 +1,77 @@
+name: Collect Länsstyrelsen case handling metadata
+
+on:
+  workflow_dispatch:
+    inputs:
+      restore_only:
+        description: Restore historical data and rebuild analysis without scraping new cases
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: lansstyrelsen-case-handling-history
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.restore_only == true && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright Python package for existing restore and fixture imports
+        run: python -m pip install playwright
+      - name: Fetch trusted pre-regression baseline
+        run: git fetch --no-tags --depth=1 origin e5e10effd88ce693e6f008ad1ea543166331dffe
+      - name: Restore historical fields and handling rows
+        run: |
+          python scripts/restore_lansstyrelsen_case_history.py \
+            --baseline-ref e5e10effd88ce693e6f008ad1ea543166331dffe \
+            --report lansstyrelsen-history-restoration-report.json
+      - name: Test collection retry and history preservation
+        run: python -m unittest discover -s tests -p 'test_lansstyrelsen_case_collection.py'
+      - name: Analyze quality, handling classes and execution leads
+        run: |
+          python -m unittest discover -s tests -p 'test_lansstyrelsen_handlings_analysis.py'
+          python -m unittest discover -s tests -p 'test_lansstyrelsen_action_leads.py'
+          python scripts/analyze_lansstyrelsen_handlings.py
+          python scripts/classify_lansstyrelsen_action_leads.py
+      - name: Create or update restore-only metadata history pull request
+        if: success() && github.ref == 'refs/heads/main'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/lansstyrelsen-case-handling-history
+          delete-branch: false
+          add-paths: |
+            data/lansstyrelsen-diary/case-details.json
+            data/lansstyrelsen-diary/handling-events.jsonl
+            data/lansstyrelsen-diary/analysis/
+            lansstyrelsen-history-restoration-report.json
+          commit-message: "Restore Länsstyrelsen case handling history"
+          title: "Restore and update Länsstyrelsen case handling history"
+          body: |
+            ## Restore-only Länsstyrelsen case-handling history update
+
+            This PR contains conservatively restored historical case metadata and refreshed analysis.
+            No new diary collection is included. Review the restoration report and changes before merging.
+      - name: Upload restoration and analysis reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lansstyrelsen-case-handling-restoration
+          path: |
+            lansstyrelsen-history-restoration-report.json
+            data/lansstyrelsen-diary/analysis/
+          if-no-files-found: warn
+          retention-days: 30
